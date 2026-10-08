@@ -43,6 +43,14 @@ module MGVial
     end
   end
 
+  # Tras derrotar a un jefe (como en MGS1, donde Snake recupera la vida): el equipo se cura del todo. No gasta el Vial.
+  def self.boss_heal
+    $player.heal_party
+    pbMEPlay("Pkmn healing")
+    pbWait(2.0)
+    pbMessage(_INTL("¡El equipo de {1} se ha recuperado por completo!", $player.name))
+  end
+
   def self.use
     if charges <= 0
       pbMessage(_INTL("El Vial está vacío. Se rellena descansando en el catre de una carpa médica."))

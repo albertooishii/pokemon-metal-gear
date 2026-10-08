@@ -153,6 +153,7 @@ def ocelot_events(ev)
   # despues del combate (tambien al cargar una partida guardada justo ahi): el Ninja, Baker...
   page(self_sw: "E", trigger: 3, list: cmds {
     script "MGOcelot.stage(22, #{by + 3}, #{bx}, #{by + 3})"           # (si ya estan en su sitio, sin fundido)
+    script "MGVial.boss_heal"                                          # (como en MGS1, tras un jefe Snake recupera la vida)
     say "Ocelot: Mmm, no está nada mal. Justo lo que esperaba del hombre con el mismo código que el Jefe. Hace mucho que no me enfrentaba a nadie tan bueno..."
     # como un lider de gimnasio, la primera MT: Golpe Aereo, que nunca falla ("¡Esconderse es inutil!")
     say "Ocelot: Tome. Un pistolero sabe reconocer a otro. Con esto, sus Pokémon no fallarán ni un tiro... como yo."
