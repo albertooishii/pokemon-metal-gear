@@ -72,14 +72,15 @@ def set_midi(f, tick):
     rewrite(m, edit); m.save(f)
 
 def ogg_info(f):
-    o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate:format=duration:format_tags",
+    o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate:stream_tags:format=duration",
                         "-of", "default=nw=1", f], capture_output=True, text=True).stdout
     kv = dict(l.split("=", 1) for l in o.splitlines() if "=" in l)
     return int(kv["sample_rate"]), float(kv["duration"]), kv.get("TAG:LOOPSTART"), kv.get("TAG:LOOPLENGTH")
 
 def set_ogg(f, sec):
-    rate, dur, *_ = ogg_info(f); start = round(sec * rate); total = round(dur * rate)
-    tags = ["-metadata", f"LOOPSTART={start}", "-metadata", f"LOOPLENGTH={total - start}"] if sec is not None else ["-metadata", "LOOPSTART=", "-metadata", "LOOPLENGTH="]
+    rate, dur, *_ = ogg_info(f)
+    tags = ["-metadata:s:a:0", "LOOPSTART=", "-metadata:s:a:0", "LOOPLENGTH="]                  # (las etiquetas Vorbis son del flujo)
+    if sec is not None: tags = ["-metadata:s:a:0", f"LOOPSTART={round(sec * rate)}", "-metadata:s:a:0", f"LOOPLENGTH={round(dur * rate) - round(sec * rate)}"]
     tmp = f + ".tmp.ogg"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-map", "0:a", "-c", "copy", *tags, tmp], check=True)
     os.replace(tmp, f)
