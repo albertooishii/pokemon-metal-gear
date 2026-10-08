@@ -35,9 +35,7 @@ TRIO = [
 
 c(104, [2, 0])
 script("MGIntro.start")
-bgm = Marshal.load(Marshal.dump(old.find { |o| o.instance_variable_get(:@code) == 241 }.instance_variable_get(:@parameters)[0]))
-bgm.instance_variable_set(:@name, "Prologo"); bgm.instance_variable_set(:@volume, 90)
-c(241, [bgm])                                 # "Prologue" de MGS1 (referencias/sounds, aportado por el autor)
+script('MGIntro.play_once("Prologo", 90)')   # "Prologue" de MGS1 (referencias/sounds, aportado por el autor): suena una sola vez
 wait(30)
 script('MGIntro.location("MAR DE BERING, ALASKA", "Submarino Discovery")')   # rotulo de lugar, como en MGS1
 wait(20)

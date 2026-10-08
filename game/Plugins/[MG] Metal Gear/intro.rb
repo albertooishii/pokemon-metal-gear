@@ -165,7 +165,21 @@ module MGIntro
     @credit.opacity = (i < 0 || i >= CREDITS.length) ? 0 : (255 * [[local / 1.5, 1].min, [(CARD_TIME - local) / 1.5, 1].min].min).clamp(0, 255)
   end
 
+  # La musica de la intro suena una sola vez: cuando acaba (la posicion vuelve al principio), se detiene
+  def play_once(name, volume = 90)
+    pbBGMPlay(name, volume); @bgm_last = 0.0
+  end
+
+  def check_bgm_once
+    return if !@bgm_last
+    pos = Audio.bgm_pos
+    if pos < @bgm_last - 1.0 then pbBGMStop(0); @bgm_last = nil
+    else @bgm_last = pos
+    end
+  end
+
   def update
+    check_bgm_once
     return if !active?
     t = System.uptime - @t0
     3.times do |i|
@@ -306,6 +320,7 @@ module MGIntro
     @ocean&.dispose; @ocean = nil
     @sprites.each_value(&:dispose); @snow.each { |p| p[0].dispose }; @credit.bitmap.dispose; @credit.dispose; @vp.dispose
     @sprites = nil; @snow = nil; @vp = nil
+    @bgm_last = nil
   end
 end
 
