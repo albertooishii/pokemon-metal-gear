@@ -1,0 +1,220 @@
+#===============================================================================
+# Pokemon Metal Gear: camara y recuerdos en las escenas.
+#   MGCam.look(x, y)  -> la camara se desliza hasta la casilla (sin pasarse del borde del mapa);  MGCam.back -> vuelve a Snake
+#   MGFlash.open("flash_rex") ... mensajes ... MGFlash.teal ... MGFlash.close   (open(pic, teal: true): verdoso desde el principio)
+#     Recuerdo a pantalla completa (Pictures/<nombre>.png, mas grande que la pantalla: la camara sube despacio), con el
+#     tono sepia lavado de MGS1; entra y sale con un fundido a blanco. MGFlash.teal lo pasa al tono verdoso.
+#   MGVision.open("mantis", x, y) ... mensajes ... MGVision.close
+#     Vision (MGS1: Mantis en la mente de Snake): su sprite de mapa flotando sobre la casilla, en verdoso y vibrando.
+#   En el mapa, el evento "Meryl" usa la version en ropa interior cuando ya toca el easter egg (rejillas.rb).
+#===============================================================================
+module MGCam
+  module_function
+
+  def target(x, y)
+    m = $game_map
+    tx = (x * Game_Map::REAL_RES_X) - Game_Player::SCREEN_CENTER_X
+    ty = (y * Game_Map::REAL_RES_Y) - Game_Player::SCREEN_CENTER_Y
+    max_x = (m.width - (Graphics.width.to_f / Game_Map::TILE_WIDTH)) * Game_Map::REAL_RES_X
+    max_y = (m.height - (Graphics.height.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
+    [tx.clamp(0, [max_x, 0].max), ty.clamp(0, [max_y, 0].max)]
+  end
+
+  def glide(tx, ty, secs)
+    m = $game_map; x0, y0 = m.display_x, m.display_y; t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min; e = k * k * (3 - (2 * k))       # suave al arrancar y al parar
+      m.display_x = (x0 + ((tx - x0) * e)).round; m.display_y = (y0 + ((ty - y0) * e)).round
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+  end
+
+  def look(x, y, secs = 1.6) = glide(*target(x, y), secs)
+  def back(secs = 1.6) = glide(*target($game_player.x, $game_player.y), secs)
+end
+
+module MGFlash
+  SEPIA = [Tone.new(110, 60, 20, 255), Color.new(255, 244, 228, 70)]
+  TEAL  = [Tone.new(-15, 20, 25, 255), Color.new(30, 60, 62, 30)]
+  PAN_SECS = 9.0                                                               # lo que tarda la camara en subir
+  module_function
+
+  def active? = !@vp.nil?
+
+  def open(pic, teal: false)                                                 # teal: todo en el tono verdoso
+    close
+    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 9000
+    t, c = teal ? TEAL : SEPIA; @vp.tone = t.clone; @vp.color = c.clone
+    @pic = Sprite.new(@vp); @pic.bitmap = RPG::Cache.picture(pic)
+    @pic.x = -(@pic.bitmap.width - Graphics.width) / 2; @span = @pic.bitmap.height - Graphics.height
+    @white = Sprite.new(@vp); @white.bitmap = Bitmap.new(Graphics.width, Graphics.height); @white.z = 10
+    @white.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.white)
+    @t0 = System.uptime; @tone_from = nil
+    white(0, 255, 0.4, keep_pic_hidden: true)
+    white(255, 0, 0.8)
+  end
+
+  def white(from, to, secs, keep_pic_hidden: false)
+    @pic.visible = !keep_pic_hidden
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min; @white.opacity = from + ((to - from) * k)
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    @pic.visible = true
+  end
+
+  def teal(secs = 1.2) = (@tone_from = [@vp.tone.clone, @vp.color.clone, System.uptime, secs])
+
+  def update
+    return if !active?
+    k = [(System.uptime - @t0) / PAN_SECS, 1].min
+    @pic.y = -(@span * (1 - (k * k * (3 - (2 * k))))).round                   # de abajo (el suelo) hacia arriba (Rex)
+    return if !@tone_from
+    t, c, s, secs = @tone_from; k = [(System.uptime - s) / secs, 1].min
+    tt, tc = TEAL
+    @vp.tone = Tone.new(t.red + ((tt.red - t.red) * k), t.green + ((tt.green - t.green) * k), t.blue + ((tt.blue - t.blue) * k), 255)
+    @vp.color = Color.new(c.red + ((tc.red - c.red) * k), c.green + ((tc.green - c.green) * k), c.blue + ((tc.blue - c.blue) * k), c.alpha + ((tc.alpha - c.alpha) * k))
+  end
+
+  def close
+    return if !active?
+    white(0, 255, 0.5)
+    @pic.visible = false
+    t0 = System.uptime
+    loop do                                                                    # del blanco, de vuelta a la celda
+      k = [(System.uptime - t0) / 0.8, 1].min; @white.opacity = 255 * (1 - k)
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    @white.bitmap.dispose; @white.dispose; @pic.dispose; @vp.dispose
+    @vp = nil; @tone_from = nil
+  end
+end
+
+module MGVision
+  # Vision (MGS1: Psycho Mantis en la cabeza de Snake): su miniatura de mapa flota sobre la casilla (tx, ty), todo pasa al
+  # tono verdoso de los recuerdos y la imagen vibra; al cerrar, desaparece y vuelve el color normal.
+  TONE = Tone.new(-15, 20, 25, 255)
+  module_function
+
+  def active? = !@vp.nil?
+
+  def open(charset, tx, ty)
+    close
+    $game_screen.start_tone_change(TONE, 12)                                   # el mapa, en verdoso
+    $game_screen.start_shake(2, 18, 20 * 600)                                  # y todo vibra un poco
+    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 99; @vp.tone = TONE.clone
+    @spr = Sprite.new(@vp); @spr.bitmap = RPG::Cache.character(charset, 0)
+    fw, fh = @spr.bitmap.width / 4, @spr.bitmap.height / 4
+    @spr.src_rect.set(0, 0, fw, fh); @spr.ox = fw / 2; @spr.oy = fh
+    @tx, @ty = tx, ty; @spr.opacity = 0
+    pbSEPlay("MGS alert", 50, 60)                                              # (grave: un zumbido en la cabeza)
+    fade(0, 1, 0.8)
+  end
+
+  def fade(from, to, secs)
+    t0 = System.uptime
+    loop do
+      @k = from + ((to - from) * [(System.uptime - t0) / secs, 1].min)
+      update; Graphics.update; Input.update; pbUpdateSceneMap
+      break if System.uptime - t0 >= secs
+    end
+  end
+
+  def update
+    return if !active?
+    t = System.uptime; k = @k || 0
+    x, y = MGMoveAnim.tile_screen(@tx, @ty)
+    @spr.x = x + $game_screen.shake; @spr.y = y - 10 + (3 * Math.sin(t * 2.5))  # flota sobre la casilla
+    @spr.opacity = k * (190 + (40 * Math.sin(t * 9)) + (rand < 0.06 ? -90 : 0))   # parpadea, con cortes
+  end
+
+  def close
+    return if !active?
+    fade(1, 0, 0.6)
+    $game_screen.instance_variable_set(:@shake_timer_start, nil); $game_screen.instance_variable_set(:@shake, 0)   # (para la vibracion; con fuerza 0, Game_Screen divide entre 0)
+    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12)
+    @spr.dispose; @vp.dispose; @vp = nil
+  end
+end
+
+# Clips de imagenes reales (MGS1: misiles, bidones... en la conversacion con Baker): fotogramas sueltos de
+# Graphics/Pictures/clips/<clip>/ (tools/clips.py) a 15 por segundo, a pantalla completa por detras del cuadro de
+# dialogo: la conversacion sigue mientras se ven. MGReel.play(["bidones", "operarios"], loop: true) los pone seguidos
+# (con loop, en bucle; si no, se queda en el ultimo fotograma); otro play cambia de clip al momento; MGReel.stop vuelve al
+# mapa con un fundido a negro.
+module MGReel
+  FPS = 15
+  FADE = 0.3
+  module_function
+
+  def active? = !@vp.nil?
+
+  def play(clips, loop: false)
+    clips = Array(clips)
+    if !active?
+      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 9000
+      @spr = Sprite.new(@vp); @spr.zoom_x = @spr.zoom_y = 2
+      @black = Sprite.new(@vp); @black.z = 10; @black.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+      @black.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(0, 0, 0))
+      fade(0, 255); start(clips, loop); draw; fade(255, 0)
+    else
+      start(clips, loop)
+    end
+  end
+
+  def stop
+    return if !active?
+    fade(0, 255)
+    @spr.visible = false
+    fade(255, 0)
+    @black.bitmap.dispose; @black.dispose; @spr.dispose; @vp.dispose
+    @vp = nil
+  end
+
+  def start(clips, loop)
+    @frames = clips.flat_map { |c| Dir["Graphics/Pictures/clips/#{c}/*.png"].sort.map { |f| f.sub(/\.png\z/, "") } }
+    @loop = loop; @t0 = System.uptime; @shown = nil
+  end
+
+  def fade(from, to)
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / FADE, 1].min; @black.opacity = from + ((to - from) * k)
+      draw; Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+  end
+
+  def draw
+    return if !active? || @frames.nil? || @frames.empty?                         # (aun sin clip: durante el primer fundido)
+    k = ((System.uptime - @t0) * FPS).to_i
+    k = @loop ? k % @frames.length : [k, @frames.length - 1].min
+    return if k == @shown
+    @spr.bitmap = RPG::Cache.load_bitmap("", @frames[k]); @shown = k
+  end
+
+  def update = draw
+end
+
+class Scene_Map
+  alias __mg_flash_update_spritesets updateSpritesets unless method_defined?(:__mg_flash_update_spritesets) || private_method_defined?(:__mg_flash_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_flash_update_spritesets(*args)
+    MGFlash.update
+    MGVision.update
+    MGReel.update
+  end
+end
+
+class Game_Event
+  alias __mg_meryl_character_name character_name unless method_defined?(:__mg_meryl_character_name) || private_method_defined?(:__mg_meryl_character_name)
+  def character_name
+    n = __mg_meryl_character_name
+    return n if n != "meryl_situp" || ($PokemonGlobal&.mg_meryl_stage || 0) < MGGrate::MERYL.length - 1
+    "meryl_egg_situp"
+  end
+end

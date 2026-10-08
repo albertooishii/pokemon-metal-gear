@@ -1,0 +1,208 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[ITEM_PORTION_NAME_PLURALS]
+jars of Honey
+botes de Miel
+bags of Stardust
+bolsas de Polvoestelar
+Relic Copper coins
+monedas de Cobre Antiguo
+Relic Silver coins
+monedas de Plata Antigua
+Relic Gold coins
+monedas de Oro Antiguo
+bags of Growth Mulch
+bolsas de Abono Crecimiento
+bags of Damp Mulch
+bolsas de Abono Humedad
+bags of Stable Mulch
+bolsas de Abono Estable
+bags of Gooey Mulch
+bolsas de Abono Pegajoso
+piles of Shoal Salt
+montones de Sal Cardumen
+jars of Red Nectar
+botes de Néctar Rojo
+jars of Yellow Nectar
+botes de Néctar Amarillo
+jars of Pink Nectar
+botes de Néctar Rosa
+jars of Purple Nectar
+botes de Néctar Morado
+bags of Bright Powder
+bolsas de Polvo Brillo
+bags of BrightPowder
+bolsas de Polvo Brillo
+pairs of Safety Goggles
+pares de Gafas Protectoras
+sets of Protective Pads
+juegos de Paracontacto
+pairs of Heavy-Duty Boots
+pares de Botas Gruesas
+pairs of Choice Specs
+pares de Gafas Elección
+lumps of Light Clay
+pegotes de Barrera
+blobs of Black Sludge
+pegotes de Lodo Negro
+servings of Leftovers
+raciones de Restos
+clumps of Luminous Moss
+matas de Musgo Luminoso
+bottles of Throat Spray
+botes de Pulverizador
+vouchers for Room Service
+vales de Servicio Habitación
+pairs of Wise Glasses
+pares de Gafas Especiales
+jars of Lax Incense
+botes de Incienso Suave
+jars of Full Incense
+botes de Incienso Lleno
+jars of Luck Incense
+botes de Incienso Duplo
+jars of Pure Incense
+botes de Incienso Puro
+jars of Sea Incense
+botes de Incienso Marino
+jars of Wave Incense
+botes de Incienso Aqua
+jars of Rose Incense
+botes de Incienso Floral
+jars of Odd Incense
+botes de Incienso Raro
+jars of Rock Incense
+botes de Incienso Roca
+pieces of Charcoal
+trozos de Carbón
+pieces of Never-Melt Ice
+trozos de Antiderretir
+pieces of NeverMeltIce
+trozos de Antiderretir
+bags of Soft Sand
+bolsas de Arena Fina
+piles of Silver Powder
+montones de Polvo Plata
+piles of SilverPowder
+montones de Polvo Plata
+pairs of Black Glasses
+pares de Gafas de Sol
+pairs of BlackGlasses
+pares de Gafas de Sol
+bags of Metal Powder
+bolsas de Polvo Metálico
+bags of Quick Powder
+bolsas de Polvo Rápido
+scraps of Reaper Cloth
+jirones de Telaraña Espectral
+dollops of Whipped Dream
+cucharadas de Nata Montada
+bags of Sacred Ash
+bolsas de Ceniza Sagrada
+bags of Pewter Crunchies
+bolsas de Pewter Crunchies
+cups of Berry Juice
+vasos de Zumo de Baya
+bottles of Fresh Water
+botellas de Agua Fresca
+bottles of Soda Pop
+botellas de Refresco
+cans of Lemonade
+latas de Limonada
+bottles of Moomoo Milk
+botellas de Leche Mu-mu
+doses of Energy Powder
+dosis de Polvo Energía
+doses of EnergyPowder
+dosis de Polvo Energía
+doses of Heal Powder
+dosis de Polvo Curación
+combs of Max Honey
+panales de Miel Máxima
+bottles of PP Up
+botes de Más PP
+bottles of PP Max
+botes de PP Máx.
+bottles of HP Up
+botes de Más PS
+bottles of Protein
+botes de Proteína
+bottles of Iron
+botes de Hierro
+bottles of Calcium
+botes de Calcio
+bottles of Zinc
+botes de Cinc
+bottles of Carbos
+botes de Carburante
+sprigs of Lonely Mint
+ramitas de Menta Huraña
+sprigs of Adamant Mint
+ramitas de Menta Firme
+sprigs of Naughty Mint
+ramitas de Menta Pícara
+sprigs of Brave Mint
+ramitas de Menta Audaz
+sprigs of Bold Mint
+ramitas de Menta Osada
+sprigs of Impish Mint
+ramitas de Menta Agitada
+sprigs of Lax Mint
+ramitas de Menta Floja
+sprigs of Relaxed Mint
+ramitas de Menta Plácida
+sprigs of Modest Mint
+ramitas de Menta Modesta
+sprigs of Mild Mint
+ramitas de Menta Afable
+sprigs of Rash Mint
+ramitas de Menta Alocada
+sprigs of Quiet Mint
+ramitas de Menta Mansa
+sprigs of Calm Mint
+ramitas de Menta Serena
+sprigs of Gentle Mint
+ramitas de Menta Amable
+sprigs of Careful Mint
+ramitas de Menta Cauta
+sprigs of Sassy Mint
+ramitas de Menta Grosera
+sprigs of Timid Mint
+ramitas de Menta Miedosa
+sprigs of Hasty Mint
+ramitas de Menta Activa
+sprigs of Jolly Mint
+ramitas de Menta Alegre
+sprigs of Naive Mint
+ramitas de Menta Ingenua
+sprigs of Serious Mint
+ramitas de Menta Seria
+pieces of Grass Mail
+hojas de Carta Hierba
+pieces of Flame Mail
+hojas de Carta Llama
+pieces of Bubble Mail
+hojas de Carta Burbuja
+pieces of Bloom Mail
+hojas de Carta Flor
+pieces of Tunnel Mail
+hojas de Carta Túnel
+pieces of Steel Mail
+hojas de Carta Acero
+pieces of Heart Mail
+hojas de Carta Corazón
+pieces of Snow Mail
+hojas de Carta Nieve
+pieces of Space Mail
+hojas de Carta Espacio
+pieces of Air Mail
+hojas de Carta Aire
+pieces of Mosaic Mail
+hojas de Carta Mosaico
+pieces of Brick Mail
+hojas de Carta Ladrillo
+clusters of Max Mushrooms
+manojos de Champiñones Máx.
+sets of Reins of Unity
+juegos de Riendas Unión

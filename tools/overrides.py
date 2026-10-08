@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Sobreescrituras Metal Gear sobre la traduccion. Uso: python3 tools/overrides.py (tras trans.py merge)."""
+D = "game/Text_spanish_core"
+# clave inglesa -> (nombre, plural, descripcion)
+ITEMS = {
+ "Potion":       ("Ración", "Raciones", "Una ración de campaña. Restaura 20 PS a un Pokémon."),
+ "Super Potion": ("Ración Doble", "Raciones Dobles", "Una ración de campaña doble. Restaura 60 PS a un Pokémon."),
+ "Hyper Potion": ("Ración Militar", "Raciones Militares", "Una ración militar completa. Restaura 120 PS a un Pokémon."),
+ "Max Potion":   ("Ración Completa", "Raciones Completas", "La ración más completa. Restaura todos los PS de un Pokémon."),
+ "Full Restore": ("Medicina", "Medicinas", "Un medicamento que restaura todos los PS y cura cualquier problema de estado de un Pokémon."),
+ "Full Heal":    ("Pastilla Curalotodo", "Pastillas Curalotodo", "Una pastilla que cura todos los problemas de estado de un Pokémon."),
+ "Awakening":    ("Cafeína", "Cafeínas", "Pastillas de cafeína. Despiertan a un Pokémon dormido."),
+ "Burn Heal":    ("Ungüento", "Ungüentos", "Un ungüento para heridas. Cura a un Pokémon quemado."),
+ "Paralyze Heal":("Diazepam", "Diazepams", "Calma los temblores. Cura la parálisis de un Pokémon."),
+ "Ice Heal":     ("Manta Térmica", "Mantas Térmicas", "Una manta térmica. Descongela a un Pokémon congelado."),
+ "Ether":        ("Cargador", "Cargadores", "Restaura hasta 10 PP de un movimiento de un Pokémon."),
+ "Max Ether":    ("Cargador Máximo", "Cargadores Máximos", "Restaura todos los PP de un movimiento de un Pokémon."),
+ "Elixir":       ("Munición", "Municiones", "Restaura 10 PP de todos los movimientos de un Pokémon."),
+ "Max Elixir":   ("Munición Máxima", "Municiones Máximas", "Restaura todos los PP de todos los movimientos de un Pokémon."),
+ "Repel":        ("Repelente", "Repelentes", "Evita que aparezcan Pokémon salvajes débiles durante 100 pasos."),
+ "Super Repel":  ("Superrepelente", "Superrepelentes", "Evita que aparezcan Pokémon salvajes débiles durante 200 pasos."),
+ "Max Repel":    ("Máximo Repelente", "Máximos Repelentes", "Evita que aparezcan Pokémon salvajes débiles durante 250 pasos."),
+ "Bicycle":      ("Moto", "Motos", "Una moto plegable, mucho más rápida que ir corriendo."),
+ "Escape Rope":  ("Cuerda Huida", "Cuerdas Huida", "Una cuerda larga y resistente. Permite salir al instante de una cueva o un lugar cerrado."),
+}
+# descripcion inglesa (clave) -> se busca en PBS/items.txt
+import re
+pbs = open("game/PBS/items.txt", encoding="utf-8-sig").read()
+NAME2DESC = {}
+for blk in re.split(r"\r?\n(?=\[)", pbs):
+    n, d = re.search(r"Name = (.*)", blk), re.search(r"Description = (.*)", blk)
+    if n and d: NAME2DESC[n.group(1).strip()] = d.group(1).strip()
+
+def load(name):
+    raw = open(f"{D}/{name}.txt", encoding="utf-8-sig", newline="").read().split("\r\n")
+    return raw[:4], raw[4:-1]
+def save(name, head, body):
+    open(f"{D}/{name}.txt", "w", encoding="utf-8-sig", newline="").write("\r\n".join(head + body) + "\r\n")
+
+h, names = load("ITEM_NAMES"); hp, plur = load("ITEM_NAME_PLURALS"); hd, desc = load("ITEM_DESCRIPTIONS")
+for i in range(0, len(names), 2):
+    o = ITEMS.get(names[i])
+    if o: names[i + 1] = o[0]; plur[i + 1] = o[1]
+didx = {desc[i]: i for i in range(0, len(desc), 2)}
+for k, o in ITEMS.items():
+    j = didx.get(NAME2DESC.get(k))
+    if j is not None: desc[j + 1] = o[2]
+    else: print("sin descripcion:", k)
+save("ITEM_NAMES", h, names); save("ITEM_NAME_PLURALS", hp, plur); save("ITEM_DESCRIPTIONS", hd, desc)
+print("overrides aplicados")
+
+# Textos de los plugins (work/tr/PLUGINS.*.en/.es) anadidos al final de SCRIPT_TEXTS si no estan ya
+import glob as _g
+h, st = load("SCRIPT_TEXTS"); have = set(st[0::2])
+for en_f in sorted(_g.glob("work/tr/PLUGINS.*.en")):
+    en = open(en_f, encoding="utf-8").read().split("\n")[:-1]; es = open(en_f[:-2] + "es", encoding="utf-8").read().split("\n")[:len(en)]
+    esc = lambda t: t.replace("[", "<<[>>").replace("]", "<<]>>") if t[:1] in "[]" else t
+    for a, b in zip(en, es):
+        a, b = esc(a), esc(b)
+        if a not in have: st += [a, b]; have.add(a)
+save("SCRIPT_TEXTS", h, st)
+print("textos de plugins anadidos")
+
+# Correccion del extractor de Essentials: "\\n" literal del codigo se guardo como "\" + salto real ("\<<n>>").
+def fix_lit_n(t):
+    if "\\<<n>>" not in t: return t
+    t = t.replace("\\<<n>>", "\\n")
+    if not any(m in t for m in ("<<n>>", "<<r>>", "<<t>>", "<<1>>")) and not t.startswith(("<<[>>", "<<]>>")):
+        t = t.replace("<<[>>", "[").replace("<<]>>", "]")
+    return t
+h, st = load("SCRIPT_TEXTS"); st = [fix_lit_n(t) for t in st]; save("SCRIPT_TEXTS", h, st)
+print("saltos literales corregidos")

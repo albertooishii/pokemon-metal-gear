@@ -1,0 +1,160 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[RIBBON_DESCRIPTIONS]
+Hoenn Cool Contest Normal Rank winner!
+¡Ganador/a del Concurso Guay de Hoenn, rango normal!
+Hoenn Cool Contest Super Rank winner!
+¡Ganador/a del Concurso Guay de Hoenn, rango Super!
+Hoenn Cool Contest Hyper Rank winner!
+¡Ganador/a del Concurso Guay de Hoenn, rango Hiper!
+Hoenn Cool Contest Master Rank winner!
+¡Ganador/a del Concurso Guay de Hoenn, rango Master!
+Hoenn Beauty Contest Normal Rank winner!
+¡Ganador/a del Concurso Belleza de Hoenn, rango normal!
+Hoenn Beauty Contest Super Rank winner!
+¡Ganador/a del Concurso Belleza de Hoenn, rango Super!
+Hoenn Beauty Contest Hyper Rank winner!
+¡Ganador/a del Concurso Belleza de Hoenn, rango Hiper!
+Hoenn Beauty Contest Master Rank winner!
+¡Ganador/a del Concurso Belleza de Hoenn, rango Master!
+Hoenn Cute Contest Normal Rank winner!
+¡Ganador/a del Concurso Linda de Hoenn, rango normal!
+Hoenn Cute Contest Super Rank winner!
+¡Ganador/a del Concurso Linda de Hoenn, rango Super!
+Hoenn Cute Contest Hyper Rank winner!
+¡Ganador/a del Concurso Linda de Hoenn, rango Hiper!
+Hoenn Cute Contest Master Rank winner!
+¡Ganador/a del Concurso Linda de Hoenn, rango Master!
+Hoenn Smart Contest Normal Rank winner!
+¡Ganador/a del Concurso Lista de Hoenn, rango normal!
+Hoenn Smart Contest Super Rank winner!
+¡Ganador/a del Concurso Lista de Hoenn, rango Super!
+Hoenn Smart Contest Hyper Rank winner!
+¡Ganador/a del Concurso Lista de Hoenn, rango Hiper!
+Hoenn Smart Contest Master Rank winner!
+¡Ganador/a del Concurso Lista de Hoenn, rango Master!
+Hoenn Tough Contest Normal Rank winner!
+¡Ganador/a del Concurso Dura de Hoenn, rango normal!
+Hoenn Tough Contest Super Rank winner!
+¡Ganador/a del Concurso Dura de Hoenn, rango Super!
+Hoenn Tough Contest Hyper Rank winner!
+¡Ganador/a del Concurso Dura de Hoenn, rango Hiper!
+Hoenn Tough Contest Master Rank winner!
+¡Ganador/a del Concurso Dura de Hoenn, rango Master!
+Super Contest Cool Category Normal Rank winner!
+¡Ganador/a del Superconcurso, categoría Guay, rango normal!
+Super Contest Cool Category Great Rank winner!
+¡Ganador/a del Superconcurso, categoría Guay, rango Excelente!
+Super Contest Cool Category Ultra Rank winner!
+¡Ganador/a del Superconcurso, categoría Guay, rango Ultra!
+Super Contest Cool Category Master Rank winner!
+¡Ganador/a del Superconcurso, categoría Guay, rango Master!
+Super Contest Beauty Category Normal Rank winner!
+¡Ganador/a del Superconcurso, categoría Belleza, rango normal!
+Super Contest Beauty Category Great Rank winner!
+¡Ganador/a del Superconcurso, categoría Belleza, rango Excelente!
+Super Contest Beauty Category Ultra Rank winner!
+¡Ganador/a del Superconcurso, categoría Belleza, rango Ultra!
+Super Contest Beauty Category Master Rank winner!
+¡Ganador/a del Superconcurso, categoría Belleza, rango Master!
+Super Contest Cute Category Normal Rank winner!
+¡Ganador/a del Superconcurso, categoría Linda, rango normal!
+Super Contest Cute Category Great Rank winner!
+¡Ganador/a del Superconcurso, categoría Linda, rango Excelente!
+Super Contest Cute Category Ultra Rank winner!
+¡Ganador/a del Superconcurso, categoría Linda, rango Ultra!
+Super Contest Cute Category Master Rank winner!
+¡Ganador/a del Superconcurso, categoría Linda, rango Master!
+Super Contest Smart Category Normal Rank winner!
+¡Ganador/a del Superconcurso, categoría Lista, rango normal!
+Super Contest Smart Category Great Rank winner!
+¡Ganador/a del Superconcurso, categoría Lista, rango Excelente!
+Super Contest Smart Category Ultra Rank winner!
+¡Ganador/a del Superconcurso, categoría Lista, rango Ultra!
+Super Contest Smart Category Master Rank winner!
+¡Ganador/a del Superconcurso, categoría Lista, rango Master!
+Super Contest Tough Category Normal Rank winner!
+¡Ganador/a del Superconcurso, categoría Dura, rango normal!
+Super Contest Tough Category Great Rank winner!
+¡Ganador/a del Superconcurso, categoría Dura, rango Excelente!
+Super Contest Tough Category Ultra Rank winner!
+¡Ganador/a del Superconcurso, categoría Dura, rango Ultra!
+Super Contest Tough Category Master Rank winner!
+¡Ganador/a del Superconcurso, categoría Dura, rango Master!
+Ribbon awarded for clearing Hoenn's Battle Tower's Lv. 50 challenge.
+Cinta por completar el desafío de nivel 50 de la Torre Batalla de Hoenn.
+Ribbon awarded for clearing Hoenn's Battle Tower's Lv. 100 challenge.
+Cinta por completar el desafío de nivel 100 de la Torre Batalla de Hoenn.
+A Ribbon awarded for defeating the Tower Tycoon at the Battle Tower.
+Cinta por derrotar al Magnate de la Torre en la Torre Batalla.
+A Ribbon awarded for completing the Battle Tower Double challenge.
+Cinta por completar el desafío Doble de la Torre Batalla.
+A Ribbon awarded for completing the Battle Tower Multi challenge.
+Cinta por completar el desafío Multi de la Torre Batalla.
+A Ribbon awarded for completing the Battle Tower Link Multi challenge.
+Cinta por completar el desafío Multi Link de la Torre Batalla.
+A Ribbon awarded for completing the Wi-Fi Battle Tower challenge.
+Cinta por completar el desafío Wi-Fi de la Torre Batalla.
+Ribbon for clearing the Pokémon League and entering the Hall of Fame in another region.
+Cinta por superar la Liga Pokémon y entrar en el Salón de la Fama en otra región.
+Ribbon awarded for beating the Sinnoh Champion and entering the Hall of Fame.
+Cinta por derrotar al Campeón de Sinnoh y entrar en el Salón de la Fama.
+A Ribbon awarded for setting an incredible record.
+Cinta por batir un récord increíble.
+Pokémon Event Participation Ribbon.
+Cinta de participación en un evento Pokémon.
+A Ribbon awarded for setting a legendary record.
+Cinta por batir un récord legendario.
+An extraordinarily gorgeous and extravagant Ribbon.
+Una Cinta extraordinariamente fastuosa y extravagante.
+An incredibly regal Ribbon with an air of nobility.
+Una Cinta increíblemente regia, con aire de nobleza.
+A gorgeous and regal Ribbon that is the peak of fabulous.
+Una Cinta fastuosa y regia, el colmo de la elegancia.
+A Ribbon for recalling an invigorating event that created life energy.
+Cinta para recordar un suceso vigorizante que dio energía vital.
+A Ribbon for recalling a thrilling event that made life more exciting.
+Cinta para recordar un suceso emocionante que hizo la vida más excitante.
+A Ribbon for recalling feelings of sadness that added spice to life.
+Cinta para recordar una tristeza que dio sabor a la vida.
+A Ribbon for recalling a careless error that helped steer life decisions.
+Cinta para recordar un descuido que ayudó a orientar las decisiones de la vida.
+A Ribbon for recalling a refreshing event that added sparkle to life.
+Cinta para recordar un suceso refrescante que dio brillo a la vida.
+A Ribbon for recalling a deep slumber that made life soothing.
+Cinta para recordar un sueño profundo que hizo la vida más placentera.
+A Ribbon for recalling that smiles enrich the quality of life.
+Cinta para recordar que las sonrisas enriquecen la calidad de vida.
+A Ribbon awarded to a Pokémon deemed to have a top-quality footprint.
+Cinta para un Pokémon con una huella de primerísima calidad.
+Ribbon awarded for being chosen as a super sketch model in Hoenn.
+Cinta por ser elegido supermodelo de dibujo en Hoenn.
+Ribbon awarded for being an exceptionally hard worker.
+Cinta por ser un trabajador excepcional.
+A Ribbon to celebrate a birthday.
+Una Cinta para celebrar un cumpleaños.
+A special Ribbon for a special day.
+Una Cinta especial para un día especial.
+A Ribbon that proclaims love for Pokémon.
+Una Cinta que proclama el amor por los Pokémon.
+Special Holiday Ribbon.
+Cinta especial de vacaciones.
+A Ribbon to cherish a special memory.
+Una Cinta para conservar un recuerdo especial.
+A Ribbon said to make your wish come true.
+Se dice que esta Cinta hace realidad tus deseos.
+A Ribbon awarded for overcoming all difficult challenges.
+Cinta por superar todos los desafíos difíciles.
+Pokémon League Champion Ribbon.
+Cinta de Campeón de la Liga Pokémon.
+Battle Competition Champion Ribbon.
+Cinta de Campeón de la Competición de Combate.
+Pokémon World Championships Regional Champion Ribbon.
+Cinta de Campeón Regional de los Campeonatos Mundiales Pokémon.
+A Ribbon awarded for winning 100 matches in a row.
+Cinta por ganar 100 combates seguidos.
+Pokémon World Championships National Champion Ribbon.
+Cinta de Campeón Nacional de los Campeonatos Mundiales Pokémon.
+Pokémon World Championships World Champion Ribbon.
+Cinta de Campeón Mundial de los Campeonatos Mundiales Pokémon.

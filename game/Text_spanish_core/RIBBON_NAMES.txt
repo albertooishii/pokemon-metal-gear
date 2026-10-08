@@ -1,0 +1,144 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[RIBBON_NAMES]
+Cool Ribbon
+Cinta Guay
+Cool Ribbon Super
+Cinta Guay Súper
+Cool Ribbon Hyper
+Cinta Guay Hiper
+Cool Ribbon Master
+Cinta Guay Master
+Beauty Ribbon
+Cinta Belleza
+Beauty Ribbon Super
+Cinta Belleza Súper
+Beauty Ribbon Hyper
+Cinta Belleza Hiper
+Beauty Ribbon Master
+Cinta Belleza Master
+Cute Ribbon
+Cinta Linda
+Cute Ribbon Super
+Cinta Linda Súper
+Cute Ribbon Hyper
+Cinta Linda Hiper
+Cute Ribbon Master
+Cinta Linda Master
+Smart Ribbon
+Cinta Lista
+Smart Ribbon Super
+Cinta Lista Súper
+Smart Ribbon Hyper
+Cinta Lista Hiper
+Smart Ribbon Master
+Cinta Lista Master
+Tough Ribbon
+Cinta Dura
+Tough Ribbon Super
+Cinta Dura Súper
+Tough Ribbon Hyper
+Cinta Dura Hiper
+Tough Ribbon Master
+Cinta Dura Master
+Cool Ribbon Great
+Cinta Guay Excelente
+Cool Ribbon Ultra
+Cinta Guay Ultra
+Beauty Ribbon Great
+Cinta Belleza Excelente
+Beauty Ribbon Ultra
+Cinta Belleza Ultra
+Cute Ribbon Great
+Cinta Linda Excelente
+Cute Ribbon Ultra
+Cinta Linda Ultra
+Smart Ribbon Great
+Cinta Lista Excelente
+Smart Ribbon Ultra
+Cinta Lista Ultra
+Tough Ribbon Great
+Cinta Dura Excelente
+Tough Ribbon Ultra
+Cinta Dura Ultra
+Winning Ribbon
+Cinta Ganadora
+Victory Ribbon
+Cinta Victoria
+Ability Ribbon
+Cinta Habilidad
+Great Ability Ribbon
+Cinta Gran Habilidad
+Double Ability Ribbon
+Cinta Habilidad Doble
+Multi Ability Ribbon
+Cinta Multihabilidad
+Pair Ability Ribbon
+Cinta Habilidad Pareja
+World Ability Ribbon
+Cinta Habilidad Mundial
+Champion Ribbon
+Cinta Campeón
+Sinnoh Champ Ribbon
+Cinta Campeón Sinnoh
+Record Ribbon
+Cinta Récord
+Event Ribbon
+Cinta Evento
+Legend Ribbon
+Cinta Leyenda
+Gorgeous Ribbon
+Cinta Fastuosa
+Royal Ribbon
+Cinta Real
+Gorgeous Royal Ribbon
+Cinta Real Fastuosa
+Alert Ribbon
+Cinta Alerta
+Shock Ribbon
+Cinta Impacto
+Downcast Ribbon
+Cinta Abatimiento
+Careless Ribbon
+Cinta Descuido
+Relax Ribbon
+Cinta Relax
+Snooze Ribbon
+Cinta Siesta
+Smile Ribbon
+Cinta Sonrisa
+Footprint Ribbon
+Cinta Huella
+Artist Ribbon
+Cinta Artista
+Effort Ribbon
+Cinta Esfuerzo
+Birthday Ribbon
+Cinta Cumpleaños
+Special Ribbon
+Cinta Especial
+Classic Ribbon
+Cinta Clásica
+Premier Ribbon
+Cinta Premier
+Souvenir Ribbon
+Cinta Recuerdo
+Wishing Ribbon
+Cinta Deseo
+National Ribbon
+Cinta Nacional
+Country Ribbon
+Cinta País
+Battle Champion Ribbon
+Cinta Campeón Batalla
+Regional Champion Ribbon
+Cinta Campeón Regional
+Earth Ribbon
+Cinta Tierra
+World Ribbon
+Cinta Mundial
+National Champion Ribbon
+Cinta Campeón Nacional
+World Champion Ribbon
+Cinta Campeón Mundial

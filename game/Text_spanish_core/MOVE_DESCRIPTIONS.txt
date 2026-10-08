@@ -1,0 +1,1642 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[MOVE_DESCRIPTIONS]
+Using its tough and impressive horn, the user rams into the target with no letup.
+El usuario embiste al objetivo sin descanso con su imponente y resistente cuerno.
+The user calls out its underlings to pummel the target. Critical hits land more easily.
+El usuario llama a sus subordinados para que golpeen al objetivo. Los golpes críticos son más probables.
+The user vibrates its wings to generate a damaging sound wave. It may also lower the target's Sp. Def stat.
+El usuario vibra sus alas para generar una onda sonora dañina. También puede bajar la Def. Esp. del objetivo.
+Although this move has great power, it only works the first turn the user is in battle.
+Aunque este movimiento es muy potente, solo funciona el primer turno que el usuario está en combate.
+Fires an exploding pollen puff at enemies, or a HP-restoring one at allies.
+Lanza un polen explosivo a los enemigos o uno que restaura PS a los aliados.
+The user drains the target's blood. The user's HP is restored by half the damage taken by the target.
+El usuario absorbe la sangre del objetivo. Restaura sus PS en la mitad del daño causado.
+The user makes a lunge at the target, attacking with full force. This lowers the target's Attack stat.
+El usuario se abalanza sobre el objetivo y ataca con todas sus fuerzas. Baja el Ataque del objetivo.
+The user slashes at the foe by crossing its scythes or claws as if they were a pair of scissors.
+El usuario corta al rival cruzando sus guadañas o garras como si fueran unas tijeras.
+The user attacks with a sinister beam of light. It may also confuse the target.
+El usuario ataca con un siniestro haz de luz. También puede confundir al objetivo.
+The user skitters behind the target to attack. This also lowers the target's Sp. Atk stat.
+El usuario se escabulle tras el objetivo para atacar. También baja el At. Esp. del objetivo.
+After making its attack, the user rushes back to switch places with a party Pokémon in waiting.
+Tras atacar, el usuario vuelve corriendo para cambiarse por un Pokémon del equipo que esté en espera.
+The user crushes its foes by rolling over them. This attack may make the target flinch.
+El usuario aplasta a sus rivales rodando sobre ellos. Puede amedrentar al objetivo.
+The user bites the target. If the target is holding a Berry, the user eats it and gains its effect.
+El usuario muerde al objetivo. Si este lleva una Baya, el usuario se la come y obtiene su efecto.
+The foe is attacked with powdery scales blown by wind. It may also raise all the user's stats.
+Ataca al rival con escamas polvorientas arrastradas por el viento. También puede subir todas las características del usuario.
+When the user knocks out a target with this move, the user's Attack stat rises drastically.
+Si el usuario debilita a un objetivo con este movimiento, su Ataque sube drásticamente.
+While resisting, the user attacks the opposing Pokémon. The targets' Sp. Atk stat is reduced.
+Mientras se resiste, el usuario ataca a los Pokémon rivales. Reduce el At. Esp. de los objetivos.
+The target is slashed with scythes or claws. Its power increases if it hits in succession.
+Corta al objetivo con guadañas o garras. Su potencia aumenta si acierta de forma consecutiva.
+Sharp spikes are shot at the target in rapid succession. They hit two to five times in a row.
+Dispara afiladas púas al objetivo en rápida sucesión. Golpean de dos a cinco veces seguidas.
+The foe is stabbed twice by a pair of stingers. It may also poison the target.
+Apuñala dos veces al rival con un par de aguijones. También puede envenenar al objetivo.
+The target is infested and unable to flee for four to five turns.
+El objetivo es acosado y no puede huir durante cuatro o cinco turnos.
+The user calls out its underlings to shield its body, raising its Defense and Sp. Def stats.
+El usuario llama a sus subordinados para que protejan su cuerpo, subiendo su Defensa y su Def. Esp.
+The user calls out its underlings to heal it. The user regains up to half of its max HP.
+El usuario llama a sus subordinados para que lo curen. Recupera hasta la mitad de sus PS máximos.
+The target is covered in a powder that explodes and damages it if it uses a Fire-type move.
+Cubre al objetivo con un polvo que explota y lo daña si usa un movimiento de tipo Fuego.
+The user performs a beautiful dance. It boosts the user's Sp. Atk, Sp. Def, and Speed stats.
+El usuario ejecuta un hermoso baile. Sube el At. Esp., la Def. Esp. y la Velocidad del usuario.
+The user scatters irritating powder to draw attention to itself. Opponents aim only at the user.
+El usuario esparce un polvo irritante para llamar la atención. Los oponentes solo apuntan al usuario.
+The user ensnares the target with thin, gooey silk so it can't flee from battle.
+El usuario envuelve al objetivo con una fina y pegajosa seda para que no pueda huir del combate.
+Weaves a sticky net around the opposing team, which lowers their Speed stats upon switching in.
+Teje una red pegajosa alrededor del equipo rival que baja su Velocidad al entrar en combate.
+The foe is bound with silk blown from the user's mouth. This silk reduces the target's Speed.
+El rival queda atado con seda lanzada por la boca del usuario. Esta seda reduce la Velocidad del objetivo.
+The user stares at flashing lights to focus its mind, drastically raising its Sp. Atk stat.
+El usuario mira luces destellantes para concentrar su mente y subir drásticamente su At. Esp.
+Unleashes a barrage of multi-arm attacks, skipping protections. The user's Defense stat falls.
+Desata una lluvia de ataques con múltiples brazos que ignora las protecciones. Baja la Defensa del usuario.
+The user turns the foe's power against it. It does more damage the higher the target's Attack stat.
+El usuario vuelve el poder del rival en su contra. Causa más daño cuanto mayor sea el Ataque del objetivo.
+The user transforms its wrath into a fire-like aura to attack. This may also make foes flinch.
+El usuario convierte su ira en un aura ardiente para atacar. También puede amedrentar a los rivales.
+The user swings both arms and hits the target. Ignores the target's stat changes.
+El usuario balancea ambos brazos y golpea al objetivo. Ignora los cambios de características del objetivo.
+The user lets loose a pitch-black shock wave at its target. It may also lower the target's accuracy.
+El usuario lanza una onda de choque negra como la noche al objetivo. También puede bajar su precisión.
+The user crunches up the target with sharp fangs. It may also lower the target's Defense stat.
+El usuario tritura al objetivo con sus afilados colmillos. También puede bajar su Defensa.
+The user releases a horrible aura imbued with dark thoughts. It may also make the target flinch.
+El usuario libera un horrible aura impregnada de pensamientos oscuros. También puede amedrentar al objetivo.
+The user pretends to bow its head, but then it stabs the target with its disheveled hair. Never misses.
+El usuario finge inclinar la cabeza, pero luego apuñala al objetivo con su pelo desaliñado. Nunca falla.
+This move prevents the user and the target from switching out until either of them faints.
+Este movimiento impide que el usuario y el objetivo se cambien hasta que uno de los dos se debilite.
+The user attacks the target's throat. The target cannot use sound-based moves for two turns.
+El usuario ataca la garganta del objetivo. Este no puede usar movimientos de sonido durante dos turnos.
+Strikes with a fierce blow through mastery of the Dark style. Always results in a critical hit.
+Golpea ferozmente gracias a su dominio del estilo Siniestro. Siempre es un golpe crítico.
+The user lashes out to vent its frustration. Power is doubled if its stats dropped this turn.
+El usuario se desahoga atacando con furia. Su potencia se duplica si sus características bajaron este turno.
+The user slashes the target the instant an opportunity arises. Critical hits land more easily.
+El usuario corta al objetivo en cuanto surge la oportunidad. Los golpes críticos son más probables.
+This move enables the user to attack first. It fails if the target is not readying an attack, however.
+Permite al usuario atacar primero. Falla si el objetivo no se está preparando para atacar.
+The user slaps down the target's held item, preventing that item from being used in the battle.
+El usuario golpea el objeto que lleva el objetivo, impidiendo que se use durante el combate.
+If the target has already taken some damage in the same turn, this attack's power is doubled.
+Si el objetivo ya ha recibido daño en el mismo turno, la potencia de este ataque se duplica.
+The target is bitten with viciously sharp fangs. It may make the target flinch.
+Muerde al objetivo con colmillos cruelmente afilados. Puede amedrentar al objetivo.
+The user swings its body around violently to inflict damage on everything in its vicinity.
+El usuario gira violentamente su cuerpo para dañar a todo lo que lo rodea.
+The user draws up to the foe disarmingly, then throws a sucker punch. It hits without fail.
+El usuario se acerca al rival con aire inofensivo y le lanza un golpe bajo. Nunca falla.
+The user attacks and steals the foe's held item simultaneously. It can't steal if the user holds an item.
+El usuario ataca y le roba el objeto al rival a la vez. No puede robar si el usuario ya lleva un objeto.
+The user yells as if it is ranting about something, making the target's Sp. Atk stat decrease.
+El usuario grita como si despotricara, haciendo que baje el At. Esp. del objetivo.
+If the user moves after the target, this attack's power will be doubled.
+Si el usuario se mueve después del objetivo, la potencia de este ataque se duplica.
+An attack move that inflicts double damage if used on a target that is switching out of battle.
+Ataque que causa el doble de daño si el objetivo se está cambiando para salir del combate.
+The user gets all the party Pokémon to attack the foe. The more party Pokémon, the more damage.
+El usuario consigue que todos los Pokémon del equipo ataquen al rival. Cuantos más haya, más daño.
+The user flings its held item at the target to attack. Its power and effects depend on the item.
+El usuario lanza su objeto al objetivo para atacar. La potencia y los efectos dependen del objeto.
+The user boasts of its strength. Power increases the more the user's stats are raised.
+El usuario alardea de su fuerza. Su potencia aumenta cuanto más hayan subido las características del usuario.
+This attack's power increases the more the target has powered up with stat changes.
+La potencia de este ataque aumenta cuanto más haya mejorado el objetivo con cambios de características.
+Opposing Pokémon are dragged into a world of total darkness that makes them sleep.
+Los Pokémon rivales son arrastrados a un mundo de oscuridad total que los hace dormir.
+It prevents the target from using its held item. Its Trainer is also prevented from using items on it.
+Impide que el objetivo use su objeto. Su Entrenador tampoco puede usar objetos con él.
+The user feigns crying to fluster the target, harshly lowering its Sp. Def stat.
+El usuario finge llorar para desconcertar al objetivo, bajando mucho su Def. Esp.
+Flattery is used to confuse the target. However, it also raises the target's Sp. Atk stat.
+Usa la adulación para confundir al objetivo. Sin embargo, también sube el At. Esp. del objetivo.
+The user sharpens its claws to boost its Attack stat and accuracy.
+El usuario afila sus garras para subir su Ataque y su precisión.
+The user faints when using this move. In return, it harshly lowers the target's Attack and Sp. Atk.
+El usuario se debilita al usar este movimiento. A cambio, baja mucho el Ataque y el At. Esp. del objetivo.
+The user stimulates its brain by thinking bad thoughts. It sharply raises the user's Sp. Atk.
+El usuario estimula su cerebro pensando cosas malas. Sube mucho su At. Esp.
+The user protects itself from all attacks. Direct contact lowers the attacker's Defense.
+El usuario se protege de todos los ataques. El contacto directo baja la Defensa del atacante.
+With a parting threat, the user lowers the target's Attack and Sp. Atk stats. Then it switches out.
+Con una amenaza de despedida, el usuario baja el Ataque y el At. Esp. del objetivo. Luego se cambia.
+The user suppresses the target and makes its move go last.
+El usuario somete al objetivo y hace que su movimiento sea el último.
+The user steals the effects of any healing or stat-changing move the foe attempts to use.
+El usuario roba los efectos de cualquier movimiento curativo o que altere características que intente usar el rival.
+The user trades held items with the target faster than the eye can follow.
+El usuario intercambia objetos con el objetivo más rápido de lo que el ojo puede seguir.
+The target is taunted into a rage that allows it to use only attack moves for three turns.
+El objetivo es provocado hasta enfurecerse y solo puede usar movimientos de ataque durante tres turnos.
+All stat changes affecting the target turn topsy-turvy and become the opposite of what they were.
+Todos los cambios de características del objetivo se invierten y se vuelven lo contrario de lo que eran.
+The user torments and enrages the foe, making it incapable of using the same move twice in a row.
+El usuario atormenta y enfurece al rival, impidiéndole usar el mismo movimiento dos veces seguidas.
+This is Eternatus's most powerful attack in its original form. The user can't move on the next turn.
+Este es el ataque más poderoso de Eternatus en su forma original. El usuario no puede moverse el turno siguiente.
+Converts life-force into power to attack. The lower the user's HP, the lower the move's power.
+Convierte la fuerza vital en poder para atacar. Cuanto menos PS tenga el usuario, menor será la potencia.
+The user blasts the target with power that distorts even time. The user must rest on the next turn.
+El usuario lanza al objetivo un poder que distorsiona hasta el tiempo. El usuario debe descansar el turno siguiente.
+Comets are summoned down from the sky. The attack's recoil harshly reduces the user's Sp. Atk stat.
+Se invocan cometas desde el cielo. El retroceso del ataque baja mucho el At. Esp. del usuario.
+The user rampages and attacks for two to three turns. It then becomes confused, however.
+El usuario se enfurece y ataca durante dos o tres turnos. Después, sin embargo, queda confuso.
+The user rubs its scales and makes a huge noise. Also lowers the user's Defense stat.
+El usuario se frota las escamas y produce un ruido enorme. También baja la Defensa del usuario.
+If the target has already moved this turn, the effect of its Ability is negated.
+Si el objetivo ya se ha movido este turno, se anula el efecto de su Habilidad.
+The user tackles the foe while exhibiting overwhelming menace. It may also make the target flinch.
+El usuario embiste al rival con una amenaza abrumadora. También puede amedrentar al objetivo.
+The user unleashes a strong beam from its core.
+El usuario libera un potente rayo desde su núcleo.
+The user tears the target along with the space around it. Critical hits land more easily.
+El usuario desgarra al objetivo junto con el espacio que lo rodea. Los golpes críticos son más probables.
+The user uses its body like a hammer to attack the target and inflict damage.
+El usuario usa su cuerpo como un martillo para atacar al objetivo y causarle daño.
+The target is attacked with a shock wave generated by the user's gaping mouth.
+Se ataca al objetivo con una onda de choque generada por la boca abierta del usuario.
+The user slashes the target with huge, sharp claws.
+El usuario corta al objetivo con enormes y afiladas garras.
+The user swings its tough tail wildly and attacks all foes. This also lowers their Attack stats.
+El usuario agita salvajemente su robusta cola y ataca a todos los rivales. También baja su Ataque.
+The user exhales a mighty gust that inflicts damage. It may also leave the target with paralysis.
+El usuario exhala una potente ráfaga que causa daño. También puede paralizar al objetivo.
+The user knocks away the target and drags out another Pokémon in its party. In the wild, the battle ends.
+El usuario aparta al objetivo y hace salir a otro Pokémon de su equipo. En estado salvaje, el combate termina.
+The user attacks twice using Dreepy. If there are two targets, this move hits each one once.
+El usuario ataca dos veces con Dreepy. Si hay dos objetivos, este movimiento golpea a cada uno una vez.
+The user attacks its target by hitting it with brutal strikes. The target is hit twice in a row.
+El usuario ataca al objetivo con brutales golpes. El objetivo recibe dos golpes seguidos.
+The user whips up a vicious tornado to tear at the opposing team. It may also make targets flinch.
+El usuario levanta un cruel tornado que desgarra al equipo rival. También puede amedrentar a los objetivos.
+Attacks by shooting scales two to five times in a row. Boosts the user's Speed but lowers its Defense.
+Ataca disparando escamas de dos a cinco veces seguidas. Sube la Velocidad del usuario pero baja su Defensa.
+This attack hits the target with a shock wave of pure rage. This attack always inflicts 40 HP damage.
+Este ataque golpea al objetivo con una onda de choque de pura ira. Siempre inflige 40 PS de daño.
+The user raises all its stats by using some of its HP.
+El usuario sube todas sus características a cambio de parte de sus PS.
+The user vigorously performs a mystic, powerful dance that boosts its Attack and Speed stats.
+El usuario ejecuta con vigor una danza mística y poderosa que sube su Ataque y su Velocidad.
+The user charges at its foe, surrounding itself with lightning. It may also leave the target paralyzed.
+El usuario carga contra el rival rodeado de rayos. También puede paralizar al objetivo.
+The user electrifies itself, then charges at the foe. It causes considerable damage to the user as well.
+El usuario se electriza y carga contra el rival. También le causa un daño considerable a sí mismo.
+The user fires an electric blast like a cannon to inflict damage and cause paralysis.
+El usuario dispara una descarga eléctrica como un cañón para causar daño y paralizar.
+Morpeko attacks and raises its Speed with energy stored in its cheeks. Type changes with the user's form.
+Morpeko ataca y sube su Velocidad con la energía almacenada en sus mofletes. El tipo cambia según la forma del usuario.
+A wicked thunderbolt is dropped on the foe to inflict damage. It may also leave the target paralyzed.
+Se deja caer un perverso rayo sobre el rival para causarle daño. También puede paralizar al objetivo.
+The user throws down a giant thunderbolt. It does more damage if influenced by an enormous flame.
+El usuario lanza un gigantesco rayo. Causa más daño si lo influye una enorme llama.
+The user attacks with electrically charged fists. Normal-type moves become Electric-type.
+El usuario ataca con puños cargados de electricidad. Los movimientos de tipo Normal pasan a ser de tipo Eléctrico.
+A strong electric blast is loosed at the target. It may also leave the target with paralysis.
+Se lanza una potente descarga eléctrica al objetivo. También puede paralizarlo.
+The user shrouds itself in electricity and smashes into its foe. It also damages the user a little.
+El usuario se envuelve en electricidad y se estrella contra el rival. También se daña un poco a sí mismo.
+Stabs the target with an electrified beak. Power is doubled if the user attacks first.
+Apuñala al objetivo con un pico electrificado. La potencia se duplica si el usuario ataca primero.
+A flare of electricity is loosed to strike the area around the user. It may also cause paralysis.
+Se libera un destello de electricidad que golpea a los alrededores del usuario. También puede paralizar.
+The user attacks all foes by twanging a guitar or bass guitar, causing a huge echo and strong vibration.
+El usuario ataca a todos los rivales tocando una guitarra o un bajo, causando un gran eco y una fuerte vibración.
+The user traps the target in a cage of sparking electricity for four to five turns.
+El usuario atrapa al objetivo en una jaula de chispeante electricidad durante cuatro o cinco turnos.
+A strong electric blast crashes down on the target. This may also make the target flinch.
+Una potente descarga eléctrica cae sobre el objetivo. También puede amedrentarlo.
+The target is punched with an electrified fist. It may also leave the target with paralysis.
+Se golpea al objetivo con un puño electrificado. También puede paralizarlo.
+The user attacks with electric voltage rising from the ground. Power is doubled on Electric Terrain.
+El usuario ataca con voltaje eléctrico que surge del suelo. La potencia se duplica en el Campo Eléctrico.
+The user attacks everything around it. The user's HP is restored by half the damage dealt.
+El usuario ataca a todo lo que lo rodea. Restaura sus PS en la mitad del daño causado.
+The user throws an electrically charged tackle at the target. It may also leave the target with paralysis.
+El usuario lanza un placaje cargado de electricidad al objetivo. También puede paralizarlo.
+The user bites with electrified fangs. It may also make the target flinch or leave it with paralysis.
+El usuario muerde con colmillos electrificados. También puede amedrentar o paralizar al objetivo.
+The user strikes the target with a quick jolt of electricity. This attack cannot be evaded.
+El usuario golpea al objetivo con una rápida sacudida eléctrica. Este ataque no se puede esquivar.
+The user captures and attacks foes by using an electric net, which lowers their Speed stat.
+El usuario captura y ataca a los rivales con una red eléctrica que baja su Velocidad.
+The user fires a concentrated bundle of electricity. It may also raise the user's Sp. Atk stat.
+El usuario dispara un haz concentrado de electricidad. También puede subir su At. Esp.
+A jolt of electricity is hurled at the foe to inflict damage. It may also leave the target with paralysis.
+Se lanza una descarga eléctrica al rival para causarle daño. También puede paralizar al objetivo.
+The user nuzzles its electrified cheeks against the target. This also leaves the target with paralysis.
+El usuario frota sus mejillas electrificadas contra el objetivo. También lo paraliza.
+The user hurls an electric orb at the foe. It does more damage the faster the user is.
+El usuario lanza una esfera eléctrica al rival. Causa más daño cuanto más rápido sea el usuario.
+The user boosts the power of the Electric move it uses next. It also raises the user's Sp. Def stat.
+El usuario potencia el siguiente movimiento de tipo Eléctrico que use. También sube su Def. Esp.
+The user's body generates an eerie impulse. Harshly lowers the target's Sp. Atk stat.
+El cuerpo del usuario genera un impulso siniestro. Baja mucho el At. Esp. del objetivo.
+The user electrifies the ground for five turns. Pokémon on the ground no longer fall asleep.
+El usuario electrifica el suelo durante cinco turnos. Los Pokémon en el suelo ya no se duermen.
+If the target uses a move after being electrified, that move becomes Electric-type.
+Si el objetivo usa un movimiento tras ser electrificado, este pasa a ser de tipo Eléctrico.
+The user disperses electrically charged particles. Normal-type moves become Electric-type.
+El usuario dispersa partículas cargadas de electricidad. Los movimientos de tipo Normal pasan a ser de tipo Eléctrico.
+The user levitates using electrically generated magnetism for five turns.
+El usuario levita durante cinco turnos gracias al magnetismo generado eléctricamente.
+Manipulates magnetic fields to raise the Defense and Sp. Def stats of allies with Plus or Minus Abilities.
+Manipula campos magnéticos para subir la Defensa y la Def. Esp. de los aliados con las Habilidades Más o Menos.
+A weak electric charge is launched at the target. It causes paralysis if it hits.
+Se lanza una débil carga eléctrica al objetivo. Lo paraliza si acierta.
+Fires a powerful beam of light drawn from the Eternal Flower. It also damages the user a lot.
+Dispara un potente haz de luz extraído de la Flor Eterna. También daña mucho al usuario.
+The user unleashes a strong beam. The attack's recoil harshly lowers the user's Sp. Atk stat.
+El usuario libera un potente rayo. El retroceso del ataque baja mucho el At. Esp. del usuario.
+The user attacks everything around and faints upon using this move. Power increases on Misty Terrain.
+El usuario ataca a todo lo que lo rodea y se debilita al usarlo. La potencia aumenta en el Campo de Niebla.
+The user attacks by borrowing the power of the moon. This may also lower the target's Sp. Atk stat.
+El usuario ataca tomando prestado el poder de la luna. También puede bajar el At. Esp. del objetivo.
+The user plays rough with the target and attacks it. This may also lower the target's Attack stat.
+El usuario juega bruscamente con el objetivo y lo ataca. También puede bajar su Ataque.
+The user attacks the target by emitting steam. This may also confuse the target.
+El usuario ataca al objetivo emitiendo vapor. También puede confundirlo.
+The user damages opposing Pokémon by emitting a powerful flash.
+El usuario daña a los Pokémon rivales emitiendo un potente destello.
+The user attacks the target with immense force. This also lowers the target's Sp. Atk stat.
+El usuario ataca al objetivo con inmensa fuerza. También baja el At. Esp. del objetivo.
+The user steals the target's HP with a kiss. The user's HP is restored by over half of the damage dealt.
+El usuario roba PS al objetivo con un beso. Restaura sus PS en más de la mitad del daño causado.
+Letting out a charming cry, the user does emotional damage to foes. This attack never misses.
+Con un grito encantador, el usuario causa daño emocional a los rivales. Este ataque nunca falla.
+The user stirs up a fairy wind and strikes the target with it.
+El usuario levanta un viento feérico y golpea al objetivo con él.
+The user hits the target with the force of nature. It halves the target's HP.
+El usuario golpea al objetivo con la fuerza de la naturaleza. Reduce a la mitad los PS del objetivo.
+The user raises the Sp. Def stat of an ally Pokémon by using a mysterious aroma.
+El usuario sube la Def. Esp. de un Pokémon aliado con un misterioso aroma.
+The user stares with its baby-doll eyes, which lowers the target's Attack stat. Always goes first.
+El usuario mira con ojitos tiernos, lo que baja el Ataque del objetivo. Siempre ataca primero.
+The user charmingly gazes at the foe, making it less wary. The target's Attack is harshly lowered.
+El usuario mira encantadoramente al rival, haciendo que baje la guardia. Baja mucho el Ataque del objetivo.
+The user protects itself and its allies from status moves with a mysterious power.
+El usuario se protege a sí mismo y a sus aliados de los movimientos de estado con un poder misterioso.
+The user sharply raises the target's Attack and Sp. Atk stats by decorating the target.
+El usuario sube mucho el Ataque y el At. Esp. del objetivo decorándolo.
+By locking down the battlefield, the user keeps all Pokémon from fleeing during the next turn.
+Al bloquear el campo de batalla, el usuario impide que todos los Pokémon huyan durante el turno siguiente.
+The user restores the target's HP by up to half of its max HP. It restores more HP when the terrain is grass.
+El usuario restaura los PS del objetivo hasta la mitad de sus PS máximos. Restaura más si el terreno es de hierba.
+The user raises the Defense stats of all Grass-type Pokémon in battle with a mysterious power.
+El usuario sube la Defensa de todos los Pokémon de tipo Planta en combate con un poder misterioso.
+The user absorbs energy and sharply raises its Sp. Atk, Sp. Def, and Speed stats on the next turn.
+El usuario absorbe energía y sube mucho su At. Esp., Def. Esp. y Velocidad en el turno siguiente.
+The user covers the ground with mist for five turns. Grounded Pokémon can't gain status conditions.
+El usuario cubre el suelo de niebla durante cinco turnos. Los Pokémon en el suelo no pueden sufrir estados.
+The user restores its own HP. The amount of HP regained varies with the weather.
+El usuario restaura sus propios PS. La cantidad recuperada varía según el clima.
+The user kisses the target with a sweet, angelic cuteness that causes confusion.
+El usuario besa al objetivo con una dulce ternura angelical que causa confusión.
+The user focuses its mind before launching a punch. It will fail if the user is hit before it is used.
+El usuario concentra su mente antes de lanzar un puñetazo. Falla si el usuario recibe un golpe antes de usarlo.
+The user attacks wildly with its thick leek. The user can't move on the next turn.
+El usuario ataca salvajemente con su grueso puerro. No puede moverse el turno siguiente.
+The target is attacked with a knee kick from a jump. If it misses, the user is hurt instead.
+Se ataca al objetivo con una rodillada tras un salto. Si falla, el usuario se hiere a sí mismo.
+The user fights the foe up close without guarding itself. It also cuts the user's Defense and Sp. Def.
+El usuario lucha cuerpo a cuerpo con el rival sin protegerse. También reduce su Defensa y su Def. Esp.
+The user heightens its mental focus and unleashes its power. It may also lower the target's Sp. Def.
+El usuario aumenta su concentración mental y libera su poder. También puede bajar la Def. Esp. del objetivo.
+The user attacks the target with great power. However, it also lowers the user's Attack and Defense.
+El usuario ataca al objetivo con gran poder. Sin embargo, también baja su Ataque y su Defensa.
+The user delivers a double chop with its forearms crossed. Critical hits land more easily.
+El usuario asesta un doble tajo con los antebrazos cruzados. Los golpes críticos son más probables.
+The user punches the target with full, concentrated power. It confuses the target if it hits.
+El usuario golpea al objetivo con todo su poder concentrado. Confunde al objetivo si acierta.
+The user dives down onto the target from the sky. This move is Fighting and Flying type simultaneously.
+El usuario se lanza en picado sobre el objetivo desde el cielo. Este movimiento es a la vez de tipo Lucha y Volador.
+The user swings and hits with its strong and heavy fist. It lowers the user's Speed, however.
+El usuario balancea y golpea con su fuerte y pesado puño. Sin embargo, baja su Velocidad.
+The user jumps up high, then strikes with a kick. If the kick misses, the user hurts itself.
+El usuario salta muy alto y ataca con una patada. Si la patada falla, el usuario se hiere a sí mismo.
+The user attacks by slicing with its long horns. The target's stat changes don't affect the damage.
+El usuario ataca cortando con sus largos cuernos. Los cambios de características del objetivo no afectan al daño.
+Overwhelms the target with lightning-like movement, then kicks. Lowers the target's Defense stat.
+Abruma al objetivo con un movimiento fulgurante y luego lo patea. Baja la Defensa del objetivo.
+The user cuts with its long horn. The odd power contained in it does physical damage to the foe.
+El usuario corta con su largo cuerno. El extraño poder que contiene daña físicamente al rival.
+The user attacks the target with an uppercut thrown skyward with force.
+El usuario ataca al objetivo con un gancho lanzado con fuerza hacia el cielo.
+The user looses a blast of aura power from deep within its body. This move is certain to hit.
+El usuario libera una ráfaga de poder aural desde lo más profundo de su cuerpo. Este movimiento siempre acierta.
+The user attacks by slamming its body into the target. Power increases the higher the user's Defense is.
+El usuario ataca estrellando su cuerpo contra el objetivo. La potencia aumenta cuanto mayor sea su Defensa.
+The user grabs the target and recklessly dives for the ground. It also hurts the user slightly.
+El usuario agarra al objetivo y se lanza temerariamente al suelo. También daña ligeramente al usuario.
+The user attacks with a swift chop. It can also break any barrier such as Light Screen and Reflect.
+El usuario ataca con un tajo veloz. También puede romper barreras como Pantalla de Luz y Reflejo.
+An energy-draining punch. The user's HP is restored by half the damage taken by the target.
+Un puñetazo que drena energía. Restaura los PS del usuario en la mitad del daño causado.
+The user attacks last. In return, this throw move is guaranteed not to miss.
+El usuario ataca en último lugar. A cambio, este movimiento de lanzamiento nunca falla.
+This attack inflicts big damage on a sleeping target. It also wakes the target up, however.
+Este ataque causa gran daño a un objetivo dormido. Sin embargo, también lo despierta.
+The user attacks the target's legs swiftly, reducing the target's Speed stat.
+El usuario ataca rápidamente las piernas del objetivo, reduciendo su Velocidad.
+The user throws the target and drags out another Pokémon in its party. In the wild, the battle ends.
+El usuario lanza al objetivo y hace salir a otro Pokémon de su equipo. En estado salvaje, el combate termina.
+The target is attacked with a shock wave. It may also leave the target with paralysis.
+Se ataca al objetivo con una onda de choque. También puede paralizarlo.
+An attack move that inflicts double the damage if the user has been hurt by the foe in the same turn.
+Ataque que causa el doble de daño si el usuario ha sido herido por el rival en el mismo turno.
+The user lashes out with a quick, spinning kick. It may also make the target flinch.
+El usuario lanza una veloz patada giratoria. También puede amedrentar al objetivo.
+The user strikes the target with a fierce blow. This attack always results in a critical hit.
+El usuario golpea al objetivo con un golpe feroz. Este ataque siempre es un golpe crítico.
+The target is attacked with a sharp chop. Critical hits land more easily.
+Se ataca al objetivo con un tajo afilado. Los golpes críticos son más probables.
+The user throws a punch at blinding speed. It is certain to strike first.
+El usuario lanza un puñetazo a una velocidad cegadora. Siempre ataca primero.
+Striking opponents repeatedly makes the user's fists harder, raising the user's Attack stat.
+Golpear repetidamente a los oponentes endurece los puños del usuario, subiendo su Ataque.
+The user attacks with a punch that can shatter a rock. It may also lower the foe's Defense stat.
+El usuario ataca con un puñetazo capaz de romper una roca. También puede bajar la Defensa del rival.
+The user whirls its fists to send a wave of pure vacuum at the target. This move always goes first.
+El usuario hace girar sus puños para enviar una onda de puro vacío al objetivo. Este movimiento siempre ataca primero.
+The target is quickly kicked twice in succession using both feet.
+Se patea al objetivo dos veces seguidas rápidamente con ambos pies.
+The user looses a flurry of open-palmed arm thrusts that hit two to five times in a row.
+El usuario libera una lluvia de empujones con la palma abierta que golpean de dos a cinco veces seguidas.
+A consecutive three-kick attack that becomes more powerful with each successive hit.
+Un ataque de tres patadas consecutivas que se vuelve más potente con cada golpe sucesivo.
+A retaliation move that counters any physical attack, inflicting double the damage taken.
+Un movimiento de represalia que contraataca cualquier ataque físico, infligiendo el doble del daño recibido.
+The user risks all to attack the foe. The user faints but does damage equal to its HP.
+El usuario lo arriesga todo para atacar al rival. Se debilita, pero causa un daño igual a sus PS.
+A powerful low kick that makes the foe fall over. It inflicts greater damage on heavier foes.
+Una potente patada baja que hace caer al rival. Causa más daño a rivales más pesados.
+An all-out attack that becomes more powerful the less HP the user has.
+Un ataque total que se vuelve más potente cuanto menos PS tiene el usuario.
+The target is thrown using the power of gravity. It inflicts damage equal to the user's level.
+El objetivo es lanzado con el poder de la gravedad. Causa un daño igual al nivel del usuario.
+The user tenses its muscles to bulk up its body, boosting both its Attack and Defense stats.
+El usuario tensa sus músculos para fortalecer su cuerpo, subiendo su Ataque y su Defensa.
+The user properly coaches its ally Pokémon, boosting their Attack and Defense stats.
+El usuario entrena debidamente a sus Pokémon aliados, subiendo su Ataque y su Defensa.
+It enables the user to evade all attacks. Its chance of failing rises if it is used in succession.
+Permite al usuario esquivar todos los ataques. Es más probable que falle si se usa de forma consecutiva.
+Using a pulled-up mat as a shield, the user protects itself and its allies from damaging moves.
+Usando una esterilla levantada como escudo, el usuario se protege a sí mismo y a sus aliados de los movimientos dañinos.
+This move raises all the user's stats but prevents the user from switching out or fleeing.
+Este movimiento sube todas las características del usuario, pero le impide cambiarse o huir.
+Locks the target in and prevents it from fleeing. Also lowers the target's Defense and Sp. Def each turn.
+Fija al objetivo e impide que huya. También baja la Defensa y la Def. Esp. del objetivo cada turno.
+The user protects itself and its allies from priority moves. If may fail if used in succession.
+El usuario se protege a sí mismo y a sus aliados de los movimientos con prioridad. Puede fallar si se usa de forma consecutiva.
+With a fiery forehead, the user hurls itself at the foe. It lowers the user's Defense, Sp. Def, and Speed.
+Con la frente en llamas, el usuario se lanza contra el rival. Baja su Defensa, Def. Esp. y Velocidad.
+The target is razed by a fiery explosion. The user must rest on the next turn, however.
+El objetivo es arrasado por una explosión ardiente. Sin embargo, el usuario debe descansar el turno siguiente.
+The user attacks in an explosive fury. The lower the user's HP, the less powerful this attack becomes.
+El usuario ataca con furia explosiva. Cuanto menos PS tenga el usuario, menos potente será este ataque.
+The user attacks everything by causing its own head to explode. This also damages the user.
+El usuario ataca a todo haciendo explotar su propia cabeza. También daña al usuario.
+The user sets a shell trap. If it is hit by a physical move, the trap explodes and hurt the attacker.
+El usuario prepara una trampa de caparazón. Si recibe un movimiento físico, la trampa explota y hiere al atacante.
+The user attacks by engulfing the foe in a beautiful, yet intense, blue flame. It may also burn the foe.
+El usuario ataca envolviendo al rival en una hermosa pero intensa llama azul. También puede quemarlo.
+To inflict massive damage, the user burns itself out. The user will no longer be Fire type.
+Para causar un daño masivo, el usuario se consume a sí mismo. Deja de ser de tipo Fuego.
+The user attacks the target at full power. The attack's recoil sharply reduces the user's Sp. Atk stat.
+El usuario ataca al objetivo con toda su potencia. El retroceso del ataque baja mucho el At. Esp. del usuario.
+The user cloaks itself in fire and charges at the foe. The user also takes damage and may burn the target.
+El usuario se envuelve en fuego y carga contra el rival. También recibe daño y puede quemar al objetivo.
+Attacks by igniting a small stone and launching it as a fiery ball. May also burn the target.
+Ataca prendiendo una pequeña piedra y lanzándola como una bola de fuego. También puede quemar al objetivo.
+The foe is attacked with an intense blast of all-consuming fire. It may also leave the target with a burn.
+Se ataca al rival con una intensa explosión de fuego devorador. También puede quemar al objetivo.
+The user brings down a giant flame. It does more damage if influenced by an enormous thunderbolt.
+El usuario deja caer una llama gigante. Causa más daño si lo influye un enorme rayo.
+The user attacks by engulfing the target in an intense fire. It leaves the target with a burn.
+El usuario ataca envolviendo al objetivo en un fuego intenso. Deja al objetivo quemado.
+The target becomes trapped within a maelstrom of fire that rages for four to five turns.
+El objetivo queda atrapado en un torbellino de fuego que arde durante cuatro o cinco turnos.
+The target is razed with a mystical fire of great intensity. It may also leave the target with a burn.
+El objetivo es arrasado con un fuego místico de gran intensidad. También puede quemarlo.
+An inferno of scarlet flames torches everything around the user. It may leave the foe with a burn.
+Un infierno de llamas escarlatas calcina todo lo que rodea al usuario. Puede quemar al rival.
+The user attacks by exhaling hot breath on the opposing team. It may also leave targets with a burn.
+El usuario ataca exhalando un aliento ardiente sobre el equipo rival. También puede quemar a los objetivos.
+The target is scorched with an intense blast of fire. It may also leave the target with a burn.
+El objetivo es abrasado con una intensa ráfaga de fuego. También puede quemarlo.
+The user launches a kick with a high critical-hit ratio. It may also leave the target with a burn.
+El usuario lanza una patada con un alto índice de golpe crítico. También puede quemar al objetivo.
+Cloaked in flames, the user dances and flaps its wings. It may also raise the user's Sp. Atk stat.
+Envuelto en llamas, el usuario baila y bate las alas. También puede subir su At. Esp.
+The user strikes the target with a burning lash. This also lowers the target's Defense stat.
+El usuario golpea al objetivo con un látigo ardiente. También baja la Defensa del objetivo.
+A column of fire hits opposing Pokémon. When used with its Grass equivalent, it makes a sea of fire.
+Una columna de fuego golpea a los Pokémon rivales. Si se combina con su equivalente de tipo Planta, crea un mar de fuego.
+An inferno of scarlet flames torches everything around the user. It may leave targets with a burn.
+Un infierno de llamas escarlatas calcina todo lo que rodea al usuario. Puede quemar a los objetivos.
+The target is punched with a fiery fist. It may leave the target with a burn.
+Se golpea al objetivo con un puño ardiente. Puede quemarlo.
+The user attacks by breathing a special, hot fire. This also lowers the target's Sp. Atk stat.
+El usuario ataca exhalando un fuego especial y ardiente. También baja el At. Esp. del objetivo.
+The user attacks with energy from jealousy. This burns all foes that had their stats boosted this turn.
+El usuario ataca con energía nacida de los celos. Quema a todos los rivales que hayan subido sus características este turno.
+The user attacks the foe with a bursting flame. It also damages Pokémon next to the target.
+El usuario ataca al rival con una llama explosiva. También daña a los Pokémon adyacentes al objetivo.
+The user bites with flame-cloaked fangs. It may also make the target flinch or leave it burned.
+El usuario muerde con colmillos envueltos en llamas. También puede amedrentar o quemar al objetivo.
+The user cloaks itself in fire and charges at the target. It may also leave the target with a burn.
+El usuario se envuelve en fuego y carga contra el objetivo. También puede quemarlo.
+The user attacks the foe with fire. The target's held Berry becomes burnt up and unusable.
+El usuario ataca al rival con fuego. La Baya que lleva el objetivo se quema y queda inservible.
+The user cloaks itself in flame and attacks. Building up more power, it raises the user's Speed stat.
+El usuario se envuelve en llamas y ataca. Al acumular más poder, sube su Velocidad.
+The target is attacked with small flames. It may also leave the target with a burn.
+Se ataca al objetivo con pequeñas llamas. También puede quemarlo.
+The target becomes trapped within a fierce vortex of fire that rages for four to five turns.
+El objetivo queda atrapado en un feroz torbellino de fuego que arde durante cuatro o cinco turnos.
+The user slams the foe with its flaming body. The heavier the user is, the greater the damage.
+El usuario embiste al rival con su cuerpo en llamas. Cuanto más pese el usuario, mayor será el daño.
+The user intensifies the sun for five turns, powering up Fire-type moves.
+El usuario intensifica el sol durante cinco turnos, potenciando los movimientos de tipo Fuego.
+The user shoots a sinister, bluish-white flame at the target to inflict a burn.
+El usuario dispara una siniestra llama blanquiazulada al objetivo para quemarlo.
+A second-turn attack move where critical hits land more easily. It may also make the target flinch.
+Ataque de dos turnos con el que los golpes críticos son más probables. También puede amedrentar al objetivo.
+The user tucks in its wings and charges from a low altitude. The user also takes serious damage.
+El usuario pliega las alas y carga desde poca altura. También sufre un daño considerable.
+The user soars upward and drops at high speeds. Its Defense and Sp. Def stats are lowered.
+El usuario se eleva y cae a gran velocidad. Su Defensa y su Def. Esp. bajan.
+The user wraps its foe in a fierce wind that flies up into the sky. It may also confuse the foe.
+El usuario envuelve al rival en un feroz viento que asciende al cielo. También puede confundirlo.
+A vortex of air is shot at the target to inflict damage. Critical hits land more easily.
+Se dispara un vórtice de aire al objetivo para causarle daño. Los golpes críticos son más probables.
+The user heats up its beak before attacking. Making contact in this time results in a burn.
+El usuario calienta su pico antes de atacar. Hacer contacto en ese momento provoca una quemadura.
+The user soars, then strikes on the second turn. It can also be used for flying to any familiar town.
+El usuario se eleva y golpea en el segundo turno. También sirve para volar a cualquier ciudad conocida.
+The user bounces up high, then drops on the foe on the second turn. It may also paralyze the foe.
+El usuario rebota hacia arriba y cae sobre el rival en el segundo turno. También puede paralizarlo.
+A corkscrewing attack with the sharp beak acting as a drill.
+Un ataque en espiral con el afilado pico actuando como un taladro.
+The user absorbs its target's HP. The user's HP is restored by over half of the damage dealt.
+El usuario absorbe los PS del objetivo. Restaura sus PS en más de la mitad del daño causado.
+The user attacks with a blade of air that slices even the sky. It may also make the target flinch.
+El usuario ataca con una cuchilla de aire que corta hasta el cielo. También puede amedrentar al objetivo.
+The user attacks using a sound wave based on words it has learned. It may also confuse the target.
+El usuario ataca con una onda sonora basada en palabras que ha aprendido. También puede confundir al objetivo.
+The user confounds the foe with speed, then slashes. The attack lands without fail.
+El usuario confunde al rival con su velocidad y luego lo corta. El ataque acierta siempre.
+The user launches razor-like wind to slash the opposing team. Critical hits land more easily.
+El usuario lanza un viento afilado como una cuchilla contra el equipo rival. Los golpes críticos son más probables.
+The user pecks the target. If the target is holding a Berry, the user eats it and gains its effect.
+El usuario picotea al objetivo. Si este lleva una Baya, el usuario se la come y obtiene su efecto.
+The user takes the foe into the sky, then drops it on the next turn. The foe cannot attack while airborne.
+El usuario se lleva al rival al cielo y lo deja caer en el turno siguiente. El rival no puede atacar mientras está en el aire.
+The target is struck with large, imposing wings spread wide to inflict damage.
+Se golpea al objetivo con unas grandes e imponentes alas desplegadas para causarle daño.
+The user nimbly strikes the foe. This attack does more damage if the user is not holding an item.
+El usuario golpea ágilmente al rival. Este ataque causa más daño si el usuario no lleva ningún objeto.
+The user slams the target with its wings. The target is hit twice in a row.
+El usuario golpea al objetivo con las alas. El objetivo recibe dos golpes seguidos.
+A gust of wind is whipped up by wings and launched at the target to inflict damage.
+Las alas levantan una ráfaga de viento que se lanza al objetivo para causarle daño.
+The target is jabbed with a sharply pointed beak or horn.
+Se pincha al objetivo con un pico o cuerno muy afilado.
+A strong wind blows away the foe's obstacles such as Light Screen. It also lowers their evasion.
+Un fuerte viento se lleva los obstáculos del rival, como Pantalla de Luz. También baja su evasión.
+The user covers the target's body with a mass of down that harshly lowers its Attack stat.
+El usuario cubre el cuerpo del objetivo con una masa de plumón que baja mucho su Ataque.
+The user counters the target by mimicking the target's last move.
+El usuario contraataca al objetivo imitando el último movimiento de este.
+The user lands and rests its body. It restores the user's HP by up to half of its max HP.
+El usuario aterriza y descansa su cuerpo. Restaura sus PS hasta la mitad de sus PS máximos.
+The user whips up a turbulent whirlwind that ups the Speed of all party Pokémon for four turns.
+El usuario levanta un turbulento torbellino que sube la Velocidad de todos los Pokémon del equipo durante cuatro turnos.
+The user attacks by sending a frightful amount of small ghosts at opposing Pokémon.
+El usuario ataca enviando una cantidad espantosa de pequeños fantasmas contra los Pokémon rivales.
+The user disappears, then strikes the foe on the second turn. It hits even if the foe protects itself.
+El usuario desaparece y golpea al rival en el segundo turno. Acierta aunque el rival se proteja.
+Attacks the target by controlling its item. The move fails if the target doesn't have an item.
+Ataca al objetivo controlando su objeto. Falla si el objetivo no tiene ningún objeto.
+The user emits a sinister ray. This move can be used on the target regardless of its Abilities.
+El usuario emite un rayo siniestro. Este movimiento se puede usar contra el objetivo sin importar su Habilidad.
+The user vanishes somewhere, then strikes on the next turn. Hits through protections.
+El usuario se desvanece en algún lugar y golpea en el turno siguiente. Atraviesa las protecciones.
+The user hides in the target's shadow, steals the target's stat boosts, and then attacks.
+El usuario se oculta en la sombra del objetivo, le roba las mejoras de características y luego ataca.
+The user beats the target with a bone containing a spirit. May lower the target's Defense stat.
+El usuario golpea al objetivo con un hueso que contiene un espíritu. Puede bajar su Defensa.
+The user hurls a shadowy blob at the target. It may also lower the target's Sp. Def stat.
+El usuario lanza una masa sombría al objetivo. También puede bajar su Def. Esp.
+The user attacks while also stitching the target's shadow to the ground to prevent it fleeing.
+El usuario ataca y además cose la sombra del objetivo al suelo para impedir que huya.
+The user slashes with a sharp claw made from shadows. Critical hits land more easily.
+El usuario corta con una afilada garra hecha de sombras. Los golpes críticos son más probables.
+This relentless attack does massive damage to a target affected by status problems.
+Este ataque implacable causa un daño enorme a un objetivo afectado por problemas de estado.
+The user blasts the target with a gust of repulsive wind. It may also raise all the user's stats at once.
+El usuario golpea al objetivo con una ráfaga de viento repulsivo. También puede subir todas sus características a la vez.
+The user throws a punch from the shadows. The punch lands without fail.
+El usuario lanza un puñetazo desde las sombras. El puñetazo siempre acierta.
+The user extends its shadow and attacks the target from behind. This move always goes first.
+El usuario extiende su sombra y ataca al objetivo por la espalda. Este movimiento siempre ataca primero.
+The user attacks the target while shouting in a startling fashion. It may also make the target flinch.
+El usuario ataca al objetivo mientras grita de forma sobrecogedora. También puede amedrentarlo.
+The target is licked with a long tongue, causing damage. It may also leave the target with paralysis.
+Se lame al objetivo con una larga lengua, causándole daño. También puede paralizarlo.
+The user makes the foe see a frightening mirage. It inflicts damage matching the user's level.
+El usuario hace ver al rival un espejismo aterrador. Causa un daño igual al nivel del usuario.
+The target is exposed to a sinister ray that triggers confusion.
+El objetivo es expuesto a un rayo siniestro que provoca confusión.
+A move that works differently for the Ghost type than for all the other types.
+Un movimiento que funciona de forma distinta para el tipo Fantasma que para el resto de tipos.
+When this move is used, if the user faints, the foe that landed the knockout hit also faints.
+Si el usuario se debilita tras usar este movimiento, el rival que le dio el golpe de gracia también se debilita.
+If the user faints, the user's grudge fully depletes the PP of the foe's move that knocked it out.
+Si el usuario se debilita, su rencor agota por completo los PP del movimiento del rival que lo debilitó.
+A sleeping target sees a nightmare that inflicts some damage every turn.
+Un objetivo dormido tiene una pesadilla que le causa daño cada turno.
+The user unleashes its grudge on the move last used by the target by cutting 4 PP from it.
+El usuario descarga su rencor sobre el último movimiento usado por el objetivo, reduciéndole 4 PP.
+The user takes the target trick-or-treating. This adds Ghost type to the target's type.
+El usuario lleva al objetivo a pedir caramelos. Esto añade el tipo Fantasma al tipo del objetivo.
+The user slams the target with an enormous tree. The user can't move on the next turn.
+El usuario golpea al objetivo con un enorme árbol. No puede moverse el turno siguiente.
+A storm of sharp is whipped up. The attack's recoil harshly reduces the user's Sp. Atk stat.
+Se levanta una tormenta de hojas afiladas. El retroceso del ataque baja mucho el At. Esp. del usuario.
+The user gathers light energy into a blade, attacking the target on the next turn.
+El usuario concentra energía luminosa en una hoja y ataca al objetivo en el turno siguiente.
+The user attacks by scattering petals for two to three turns. The user then becomes confused.
+El usuario ataca esparciendo pétalos durante dos o tres turnos. Después queda confuso.
+The user violently whirls its vines or tentacles to harshly lash the target.
+El usuario agita violentamente sus lianas o tentáculos para azotar duramente al objetivo.
+The user generates a shock wave from within its body. It may harshly lower the target's Sp. Def.
+El usuario genera una onda de choque desde el interior de su cuerpo. Puede bajar mucho la Def. Esp. del objetivo.
+A two-turn attack. The user gathers light, then blasts a bundled beam on the second turn.
+Ataque de dos turnos. El usuario acumula luz y dispara un haz concentrado en el segundo turno.
+The user slams its rugged body into the target to attack. The user also sustains serious damage.
+El usuario embiste al objetivo con su robusto cuerpo. También sufre un daño considerable.
+The user draws power from nature and fires it at the target. It may also lower the target's Sp. Def.
+El usuario toma poder de la naturaleza y lo dispara al objetivo. También puede bajar su Def. Esp.
+The user handles a sharp leaf like a sword and attacks by slashing. It has a high critical-hit ratio.
+El usuario maneja una hoja afilada como una espada y ataca cortando. Tiene un alto índice de golpe crítico.
+The user stirs up a violent petal blizzard and attacks everything around it.
+El usuario levanta una violenta ventisca de pétalos y ataca a todo lo que lo rodea.
+Attacks with an acidic liquid created from tart apples. This also lowers the target's Sp. Def.
+Ataca con un líquido ácido hecho de manzanas ácidas. También baja la Def. Esp. del objetivo.
+The user plays its drum, controlling roots to attack. This also lowers the target's Speed stat.
+El usuario toca su tambor, controlando raíces para atacar. También baja la Velocidad del objetivo.
+A column of grass hits the foes. When used with its water equivalent, it creates a vast swamp.
+Una columna de hierba golpea a los rivales. Si se combina con su equivalente de tipo Agua, crea un vasto pantano.
+The user inflicts damage by dropping an apple from high above. This also lowers the target's Defense.
+El usuario causa daño dejando caer una manzana desde muy alto. También baja la Defensa del objetivo.
+The user slams a barrage of hard-shelled seeds down on the target from above.
+El usuario deja caer sobre el objetivo, desde arriba, una lluvia de semillas de duro cascarón.
+A nutrient-draining attack. The user's HP is restored by half the damage taken by the target.
+Un ataque que drena nutrientes. Restaura los PS del usuario en la mitad del daño causado.
+The user drains the foe's energy with its horns. The user's HP is restored by half the damage inflicted.
+El usuario drena la energía del rival con sus cuernos. Restaura sus PS en la mitad del daño causado.
+Gliding on the ground, the user attacks the target. This move always goes first on Grassy Terrain.
+Deslizándose por el suelo, el usuario ataca al objetivo. Este movimiento siempre ataca primero en el Campo de Hierba.
+The user lands an intense tropical kick on the target. This also lowers the target's Attack stat.
+El usuario asesta una intensa patada tropical al objetivo. También baja el Ataque del objetivo.
+The user attacks its foe by encircling it in sharp leaves. This attack may also lower the foe's accuracy.
+El usuario ataca al rival rodeándolo de hojas afiladas. También puede bajar su precisión.
+The user scatters curious leaves that chase the target. This attack will not miss.
+El usuario esparce curiosas hojas que persiguen al objetivo. Este ataque no falla.
+The user attacks by wildly swinging its thorny arms. It may also make the target flinch.
+El usuario ataca agitando salvajemente sus brazos espinosos. También puede amedrentar al objetivo.
+Sharp-edged leaves are launched to slash at the opposing team. Critical hits land more easily.
+Se lanzan hojas de bordes afilados que cortan al equipo rival. Los golpes críticos son más probables.
+The target is struck with slender, whiplike vines to inflict damage.
+Se golpea al objetivo con esbeltas lianas a modo de látigo para causarle daño.
+The user attacks the target by poking it with a sharply pointed branch.
+El usuario ataca al objetivo pinchándolo con una rama muy afilada.
+The user attacks by pelting the target with leaves.
+El usuario ataca bombardeando al objetivo con hojas.
+The user snares the target in a snap trap for four to five turns.
+El usuario atrapa al objetivo en una trampa durante cuatro o cinco turnos.
+The user forcefully shoots seeds at the target. Two to five seeds are shot in rapid succession.
+El usuario dispara semillas con fuerza al objetivo. Se disparan de dos a cinco semillas en rápida sucesión.
+The user snares the target with grass and trips it. The heavier the target, the greater the damage.
+El usuario atrapa al objetivo con hierba y lo hace tropezar. Cuanto más pesado sea el objetivo, mayor será el daño.
+The user releases a soothing scent that heals all status problems affecting the user's party.
+El usuario libera un aroma relajante que cura todos los problemas de estado del equipo del usuario.
+The user protects itself by wrapping its body in soft cotton, drastically raising its Defense stat.
+El usuario se protege envolviendo su cuerpo en suave algodón, subiendo drásticamente su Defensa.
+The user releases cotton-like spores that cling to the foe, harshly reducing its Speed stat.
+El usuario libera esporas de algodón que se adhieren al rival, reduciendo mucho su Velocidad.
+The user puts a forest curse on the target. The target is now Grass type as well.
+El usuario lanza una maldición del bosque sobre el objetivo. Este pasa a ser también de tipo Planta.
+The user plays a pleasant melody that lulls the target into a deep sleep.
+El usuario toca una agradable melodía que arrulla al objetivo hasta dejarlo profundamente dormido.
+The user turns the ground to grass for five turns. Grounded Pokémon restore a little HP every turn.
+El usuario convierte el suelo en hierba durante cinco turnos. Los Pokémon en el suelo restauran unos pocos PS cada turno.
+The user lays roots that restore its HP on every turn. Because it is rooted, it can't switch out.
+El usuario echa raíces que restauran sus PS cada turno. Al estar enraizado, no puede cambiarse.
+The user becomes one with the jungle, and restores HP and cures status conditions of itself and allies.
+El usuario se funde con la jungla y restaura los PS y cura los problemas de estado de sí mismo y de sus aliados.
+A seed is planted on the target. It steals some HP from the target every turn.
+Se planta una semilla en el objetivo. Le roba algunos PS cada turno.
+The user scatters a big cloud of sleep-inducing dust around the target.
+El usuario esparce una gran nube de polvo somnífero alrededor del objetivo.
+Protects the user from attacks. Also damages attackers that make contact with the user.
+Protege al usuario de los ataques. También daña a los atacantes que hacen contacto con el usuario.
+The user scatters bursts of spores that induce sleep.
+El usuario esparce ráfagas de esporas que inducen el sueño.
+The user restores its HP by the target's Attack stat amount. Then lowers the target's Attack stat.
+El usuario restaura sus PS en una cantidad igual al Ataque del objetivo. Luego baja el Ataque del objetivo.
+The user scatters a cloud of paralyzing powder. It may leave the target with paralysis.
+El usuario esparce una nube de polvo paralizante. Puede paralizar al objetivo.
+A seed that causes worry is planted on the foe. It prevents sleep by making its Ability Insomnia.
+Se planta en el rival una semilla que causa preocupación. Impide el sueño al convertir su Habilidad en Insomnio.
+The user attacks its foes by manifesting the power of the land in fearsome blades of stone.
+El usuario ataca a sus rivales manifestando el poder de la tierra en temibles hojas de piedra.
+The user sets off an earthquake that strikes every Pokémon around it.
+El usuario provoca un terremoto que golpea a todos los Pokémon que lo rodean.
+The user fiercely attacks the target using its entire body.
+El usuario ataca ferozmente al objetivo usando todo su cuerpo.
+The user makes the ground under the foe erupt with power. It may also lower the target's Sp. Def.
+El usuario hace que el suelo bajo el rival estalle con poder. También puede bajar la Def. Esp. del objetivo.
+The user gathers the energy of the land and focuses that power on foes to damage them.
+El usuario reúne la energía de la tierra y concentra ese poder en los rivales para dañarlos.
+This move also hits Pokémon that are in the air. Those Pokémon are knocked down to the ground.
+Este movimiento también golpea a los Pokémon que están en el aire, derribándolos al suelo.
+The user attacks with a wave that crawls along the ground. Those it hits can't flee from battle.
+El usuario ataca con una onda que se arrastra por el suelo. Los Pokémon golpeados no pueden huir del combate.
+The user burrows, then attacks on the second turn. It can also be used to exit dungeons.
+El usuario se entierra y ataca en el segundo turno. También sirve para salir de las cuevas.
+The user crashes into its target while rotating its body like a drill. Critical hits land more easily.
+El usuario se estrella contra el objetivo girando su cuerpo como un taladro. Los golpes críticos son más probables.
+The user attacks driven by frustration. Power increases if the user's previous move failed.
+El usuario ataca movido por la frustración. La potencia aumenta si el movimiento anterior del usuario falló.
+The user throws scorching sand at the target to attack. This may also burn the target.
+El usuario lanza arena abrasadora al objetivo para atacar. También puede quemarlo.
+The user clubs the target with a bone. It may also make the target flinch.
+El usuario golpea al objetivo con un hueso. También puede amedrentarlo.
+The user launches a hard-packed mud ball to attack. It may also lower the target's accuracy.
+El usuario lanza una bola de barro muy compacta para atacar. También puede bajar la precisión del objetivo.
+The user strikes everything around it by stomping on the ground. It reduces hit Pokémon's Speed.
+El usuario golpea todo a su alrededor pisoteando el suelo. Reduce la Velocidad de los Pokémon golpeados.
+The user attacks by hurling a blob of mud at the target. It also reduces the target's Speed.
+El usuario ataca lanzando una masa de barro al objetivo. También reduce su Velocidad.
+The user throws the bone it holds. The bone loops to hit the target twice, coming and going.
+El usuario lanza el hueso que sostiene. El hueso vuelve en bucle y golpea al objetivo dos veces, a la ida y a la vuelta.
+The user traps the target inside a harshly raging sandstorm for four to five turns.
+El usuario atrapa al objetivo en una feroz tormenta de arena durante cuatro o cinco turnos.
+The user strikes the target with a hard bone two to five times in a row.
+El usuario golpea al objetivo con un duro hueso de dos a cinco veces seguidas.
+The user hurls mud in the target's face to inflict damage and lower its accuracy.
+El usuario lanza barro a la cara del objetivo para causarle daño y bajar su precisión.
+The user opens up a fissure in the ground and drops the foe in. The target instantly faints if it hits.
+El usuario abre una fisura en el suelo y hace caer al rival. El objetivo se debilita al instante si le alcanza.
+The user looses a ground-shaking quake affecting everyone around the user. Its power varies.
+El usuario desata un temblor que sacude a todos los que lo rodean. Su potencia varía.
+The user covers itself with mud. It weakens Electric-type moves while the user is in the battle.
+El usuario se cubre de barro. Debilita los movimientos de tipo Eléctrico mientras el usuario está en combate.
+The user tills the soil to encourage plant growth. This raises the Attack and Sp. Atk of Grass types.
+El usuario ara la tierra para estimular el crecimiento de las plantas. Sube el Ataque y el At. Esp. de los tipo Planta.
+Sand is hurled in the target's face, reducing its accuracy.
+Se lanza arena a la cara del objetivo, reduciendo su precisión.
+The user regains up to half of its max HP. It restores more HP in a sandstorm.
+El usuario recupera hasta la mitad de sus PS máximos. Recupera más en una tormenta de arena.
+The user lays a trap of spikes at the foe's feet. The trap hurts foes that switch into battle.
+El usuario coloca una trampa de púas a los pies del rival. La trampa daña a los rivales que entran en combate.
+On the second turn, the user hits the foe with electrically charged ice. It may also paralyze the foe.
+En el segundo turno, el usuario golpea al rival con hielo cargado de electricidad. También puede paralizarlo.
+On the second turn, an ultracold, freezing wind surrounds the foe. This may leave it with a burn.
+En el segundo turno, un viento ultrafrío y helado rodea al rival. Puede dejarlo quemado.
+The user attacks by hurling a blizzard-cloaked icicle lance at opposing Pokémon.
+El usuario ataca lanzando una lanza de hielo envuelta en ventisca contra los Pokémon rivales.
+A howling blizzard is summoned to strike the opposing team. It may also freeze them solid.
+Se invoca una aullante ventisca que golpea al equipo rival. También puede congelarlos.
+The user swings and hits with its strong, heavy fist. It lowers the user's Speed, however.
+El usuario balancea y golpea con su fuerte y pesado puño. Sin embargo, baja su Velocidad.
+The target is struck with an icy-cold beam of energy. It may also freeze the target solid.
+Se golpea al objetivo con un haz de energía gélido. También puede congelarlo.
+The user attacks by harshly dropping an icicle onto the foe. It may also make the target flinch.
+El usuario ataca dejando caer duramente un carámbano sobre el rival. También puede amedrentar al objetivo.
+The target is punched with an icy fist. It may also leave the target frozen.
+Se golpea al objetivo con un puño gélido. También puede congelarlo.
+The user rapidly cools the target. This may freeze the target. Is super-effective on Water types.
+El usuario enfría rápidamente al objetivo. Puede congelarlo. Es supereficaz contra los de tipo Agua.
+The target is hit with a rainbow-colored beam. This may also lower the target's Attack stat.
+Se golpea al objetivo con un haz multicolor. También puede bajar su Ataque.
+The user attacks by blowing freezing cold air at the foe. This attack reduces the targets' Speed stat.
+El usuario ataca soplando aire helado al rival. Este ataque reduce la Velocidad de los objetivos.
+The user bites with cold-infused fangs. It may also make the target flinch or leave it frozen.
+El usuario muerde con colmillos impregnados de frío. También puede amedrentar o congelar al objetivo.
+The user blows a cold breath on the target. This attack always results in a critical hit.
+El usuario sopla un aliento gélido sobre el objetivo. Este ataque siempre es un golpe crítico.
+The user attacks with a gust of chilled air. It also lowers the targets' Speed stat.
+El usuario ataca con una ráfaga de aire frío. También baja la Velocidad de los objetivos.
+The user flash freezes chunks of ice and hurls them at the target. This move always goes first.
+El usuario congela al instante trozos de hielo y los lanza al objetivo. Este movimiento siempre ataca primero.
+The user attacks with a chilling gust of powdery snow. It may also freeze the targets.
+El usuario ataca con una ráfaga helada de nieve en polvo. También puede congelar a los objetivos.
+The user continually rolls into the target over five turns. It becomes stronger each time it hits.
+El usuario rueda continuamente contra el objetivo durante cinco turnos. Se hace más fuerte con cada golpe.
+The user launches sharp icicles at the target. It strikes two to five times in a row.
+El usuario lanza afilados carámbanos al objetivo. Golpean de dos a cinco veces seguidas.
+A consecutive three-kick attack that becomes more powerful with each successful hit.
+Un ataque de tres patadas consecutivas que se vuelve más potente con cada golpe acertado.
+The foe is attacked with a blast of absolute-zero cold. The target instantly faints if it hits.
+Se ataca al rival con una ráfaga de frío absoluto. El objetivo se debilita al instante si le alcanza.
+This move reduces damage from attacks for five turns. This can be used only in a hailstorm.
+Este movimiento reduce el daño de los ataques durante cinco turnos. Solo se puede usar con granizo.
+The user summons a hail storm lasting five turns. It damages all Pokémon except the Ice type.
+El usuario invoca una tormenta de granizo que dura cinco turnos. Daña a todos los Pokémon salvo a los de tipo Hielo.
+The user creates a haze that eliminates every stat change among all the Pokémon engaged in battle.
+El usuario crea una neblina que elimina todos los cambios de características de los Pokémon en combate.
+The user cloaks its body with a white mist that prevents any of its stats from being cut for five turns.
+El usuario envuelve su cuerpo en una niebla blanca que impide que le bajen las características durante cinco turnos.
+The user explodes to inflict damage on those around it. The user faints upon using this move.
+El usuario explota para dañar a los que lo rodean. Se debilita al usar este movimiento.
+The user blows up to inflict damage on all Pokémon in battle. The user faints upon using this move.
+El usuario estalla para dañar a todos los Pokémon en combate. Se debilita al usar este movimiento.
+The user charges at the target using every bit of its power. The user must rest on the next turn.
+El usuario carga contra el objetivo con todas sus fuerzas. Debe descansar el turno siguiente.
+The foe is attacked with a powerful beam. The user must rest on the next turn to regain its energy.
+Se ataca al rival con un potente rayo. El usuario debe descansar el turno siguiente para recuperar energía.
+The user attacks everything around it with the destructive power of a terrible, explosive sound.
+El usuario ataca a todo lo que lo rodea con el poder destructivo de un terrible sonido explosivo.
+This move can be used only after the user has used all the other moves it knows in the battle.
+Este movimiento solo se puede usar tras haber usado todos los demás movimientos que conoce el usuario en el combate.
+The user tucks in its head to raise its Defense in the first turn, then rams the foe on the next turn.
+El usuario esconde la cabeza para subir su Defensa en el primer turno y embiste al rival en el siguiente.
+A reckless, life-risking tackle. It also damages the user by a fairly large amount, however.
+Un temerario placaje que arriesga la vida. Sin embargo, también daña bastante al usuario.
+The user charges its head into the foe, using its powerful guard hair. The user also takes damage.
+El usuario lanza la cabeza contra el rival usando su potente pelo protector. También recibe daño.
+The target is attacked by a kick launched with muscle-packed power.
+Se ataca al objetivo con una patada lanzada con una fuerza muscular descomunal.
+Cloaking itself in high energy, the user slams into the target. This move's type depends on the held memory.
+Envuelto en alta energía, el usuario se estrella contra el objetivo. El tipo de este movimiento depende de la memoria que lleve.
+The user fires a beam of light at its target. The type changes depending on the Drive the user holds.
+El usuario dispara un haz de luz al objetivo. El tipo cambia según el módulo que lleve el usuario.
+A large egg is hurled at the target with maximum force to inflict damage.
+Se lanza un gran huevo al objetivo con la máxima fuerza para causarle daño.
+The user releases countless shots of light. Its type varies with the kind of Plate the user is holding.
+El usuario libera incontables disparos de luz. Su tipo varía según la tabla que lleve el usuario.
+The user lets loose a horribly echoing shout with the power to inflict damage.
+El usuario suelta un grito de horrible eco con el poder de causar daño.
+The user attacks the target by dancing very hard. The user's type determines the type of this move.
+El usuario ataca al objetivo bailando con todas sus fuerzas. El tipo del usuario determina el tipo de este movimiento.
+The user attacks the target by smashing into it with incredible force. It may also confuse the target.
+El usuario ataca al objetivo estrellándose contra él con una fuerza increíble. También puede confundirlo.
+A reckless, full-body charge attack for slamming into the foe. It also damages the user a little.
+Una temeraria carga con todo el cuerpo para estrellarse contra el rival. También daña un poco al usuario.
+The user attacks in an uproar for three turns. Over that time, no one can fall asleep.
+El usuario ataca armando un alboroto durante tres turnos. Durante ese tiempo, nadie puede dormirse.
+The user drops onto the target with its full body weight. It may leave the target with paralysis.
+El usuario se deja caer sobre el objetivo con todo su peso. Puede paralizarlo.
+The user charges the target at blinding speed. This attack always goes before any other move.
+El usuario carga contra el objetivo a una velocidad cegadora. Este ataque siempre se realiza antes que cualquier otro movimiento.
+The user bites hard on the target with its sharp front fangs. It may also make the target flinch.
+El usuario muerde con fuerza al objetivo con sus afilados colmillos delanteros. También puede amedrentarlo.
+The target is slugged by a punch thrown with muscle-packed power.
+Se golpea al objetivo con un puñetazo lanzado con una fuerza muscular descomunal.
+A two-turn attack. Blades of wind hit the foe on the second turn. Critical hits land more easily.
+Ataque de dos turnos. Cuchillas de viento golpean al rival en el segundo turno. Los golpes críticos son más probables.
+The target is slammed with a long tail, vines, etc., to inflict damage.
+Se golpea al objetivo con una larga cola, lianas, etc., para causarle daño.
+The target is slugged with a punch thrown at maximum power. It can also be used to move heavy boulders.
+Se golpea al objetivo con un puñetazo lanzado a máxima potencia. También sirve para mover pesadas rocas.
+The user strikes with a simultaneous three-beam attack. May also paralyze, burn, or freeze the target.
+El usuario ataca con tres rayos simultáneos. También puede paralizar, quemar o congelar al objetivo.
+The user slashes the target with hard and sharp claws. It may also lower the target's Defense.
+El usuario corta al objetivo con garras duras y afiladas. También puede bajar su Defensa.
+An ancient song appeals to the hearts of those listening. It may also induce sleep.
+Una canción ancestral apela al corazón de quienes la escuchan. También puede provocar sueño.
+Seeking an opening, the user strikes continually. The foe's stat changes don't affect the damage.
+Buscando una abertura, el usuario ataca sin cesar. Los cambios de características del rival no afectan al daño.
+The target is hit with rhythmically launched punches that may also leave it confused.
+Se golpea al objetivo con puñetazos lanzados rítmicamente que también pueden dejarlo confuso.
+An attack move that doubles its power if the user is poisoned, burned, or has paralysis.
+Un ataque cuya potencia se duplica si el usuario está envenenado, quemado o paralizado.
+The user sticks out its head and attacks by charging into the foe. It may also make the target flinch.
+El usuario saca la cabeza y ataca embistiendo al rival. También puede amedrentar al objetivo.
+Gets revenge for a fainted ally. If an ally fainted in the last turn, this attack's damage increases.
+Venga a un aliado debilitado. Si un aliado se debilitó en el último turno, el daño de este ataque aumenta.
+The user attacks with a secret power. Its added effects vary depending on the user's environment.
+El usuario ataca con un poder secreto. Los efectos añadidos varían según el entorno del usuario.
+The target is attacked with a slash of claws or blades. Critical hits land more easily.
+Se ataca al objetivo con un tajo de garras o cuchillas. Los golpes críticos son más probables.
+This attack inflicts double damage on a paralyzed foe. It also cures the target's paralysis, however.
+Este ataque causa el doble de daño a un rival paralizado. Sin embargo, también cura su parálisis.
+The target is jabbed with a sharply pointed horn to inflict damage.
+Se pincha al objetivo con un cuerno muy afilado para causarle daño.
+The target is stomped with a big foot. It may also make the target flinch.
+Se pisotea al objetivo con un gran pie. También puede amedrentarlo.
+The user endearingly approaches the target, then steals the target's held item.
+El usuario se acerca al objetivo de forma entrañable y le roba el objeto que lleva.
+A unique attack that varies in type and intensity depending on the Pokémon using it.
+Un ataque único cuyo tipo e intensidad varían según el Pokémon que lo use.
+The user attacks with a song. Others can join in the Round and make the attack do greater damage.
+El usuario ataca con una canción. Otros pueden unirse al Canon y hacer que el ataque cause más daño.
+Star-shaped rays are shot at the opposing team. This attack never misses.
+Se disparan rayos en forma de estrella contra el equipo rival. Este ataque nunca falla.
+The target is gripped and squeezed from both sides to inflict damage.
+Se agarra al objetivo y se le aprieta por ambos lados para causarle daño.
+The target is cut with a scythe or a claw. It can also be used to cut down thin trees.
+Se corta al objetivo con una guadaña o una garra. También sirve para cortar árboles finos.
+A spin attack that raises the user's Speed and eliminates the effects of Bind, Spikes, etc.
+Un ataque giratorio que sube la Velocidad del usuario y elimina los efectos de Atadura, Púas, etc.
+An attack that can be used only if the user is asleep. The harsh noise may also make the target flinch.
+Un ataque que solo se puede usar si el usuario está dormido. El ruido estridente también puede amedrentar al objetivo.
+Utilizes the power of the terrain to attack. This move's type and power vary with the terrain.
+Utiliza el poder del terreno para atacar. El tipo y la potencia de este movimiento varían según el terreno.
+An attack move that varies in power and type depending on the weather.
+Un movimiento de ataque cuya potencia y tipo varían según el clima.
+The user attacks the foe with an echoing voice. If this move is used every turn, it does greater damage.
+El usuario ataca al rival con una voz que resuena. Si se usa cada turno, causa más daño.
+An attack that hits first and makes the target flinch. It only works the first turn the user is in battle.
+Un ataque que golpea primero y amedrenta al objetivo. Solo funciona el primer turno que el usuario está en combate.
+A restrained attack that prevents the target from fainting. The target is left with at least 1 HP.
+Un ataque comedido que impide que el objetivo se debilite. El objetivo se queda con al menos 1 PS.
+The user holds back when it attacks, and the target is left with at least 1 HP.
+El usuario se contiene al atacar y el objetivo se queda con al menos 1 PS.
+Numerous coins are hurled at the target to inflict damage. Money is earned after battle.
+Se lanzan numerosas monedas al objetivo para causarle daño. Se gana dinero tras el combate.
+The target is physically pounded with a long tail or a foreleg, etc.
+Se golpea físicamente al objetivo con una larga cola o una pata delantera, etc.
+The user lunges at the target at a speed that makes it almost invisible. It is sure to strike first.
+El usuario se lanza sobre el objetivo a una velocidad que lo hace casi invisible. Siempre ataca primero.
+Hard, pointed, and sharp claws rake the target to inflict damage.
+Unas garras duras, puntiagudas y afiladas arañan al objetivo para causarle daño.
+A physical attack in which the user charges and slams into the target with its whole body.
+Un ataque físico en el que el usuario carga y se estrella contra el objetivo con todo su cuerpo.
+The user slams the target with a long tail, vines, or tentacle. The target is hit twice in a row.
+El usuario golpea al objetivo con una larga cola, lianas o un tentáculo. El objetivo recibe dos golpes seguidos.
+An attack that hits a target using Protect or Detect. It also lifts the effects of those moves.
+Un ataque que golpea a un objetivo que use Protección o Detección. También anula los efectos de esos movimientos.
+The user attacks by striking the target with its hard tail. It hits the Pokémon two to five times in a row.
+El usuario ataca golpeando al objetivo con su dura cola. Golpea de dos a cinco veces seguidas.
+As long as this move is in use, the user's Attack rises each time the user is hit in battle.
+Mientras este movimiento esté activo, el Ataque del usuario sube cada vez que recibe un golpe en combate.
+The target is hit with a flurry of punches that strike two to five times in a row.
+Se golpea al objetivo con una lluvia de puñetazos que golpean de dos a cinco veces seguidas.
+The target is raked with sharp claws or scythes for two to five times in quick succession.
+Se araña al objetivo con garras afiladas o guadañas de dos a cinco veces en rápida sucesión.
+Round objects are hurled at the target to strike two to five times in a row.
+Se lanzan objetos redondos al objetivo para golpearlo de dos a cinco veces seguidas.
+Things such as long bodies or tentacles are used to bind and squeeze the foe for four to five turns.
+Se usan cosas como cuerpos largos o tentáculos para atar y apretar al rival durante cuatro o cinco turnos.
+The target is slapped repeatedly, back and forth, two to five times in a row.
+Se abofetea al objetivo repetidamente, de un lado a otro, de dos a cinco veces seguidas.
+The target is jabbed repeatedly with a horn or beak two to five times in a row.
+Se pincha al objetivo repetidamente con un cuerno o un pico de dos a cinco veces seguidas.
+A long body or vines are used to wrap and squeeze the target for four to five turns.
+Un cuerpo largo o unas lianas se usan para envolver y apretar al objetivo durante cuatro o cinco turnos.
+The foe is attacked with long, creeping tentacles or vines. It may also lower the target's Speed.
+Se ataca al rival con largos tentáculos o lianas rastreras. También puede bajar su Velocidad.
+The user endures attacks for two turns, then strikes back to cause double the damage taken.
+El usuario aguanta los ataques durante dos turnos y luego contraataca causando el doble del daño recibido.
+The target is crushed with great force. The attack is more powerful the more HP the target has left.
+Se aplasta al objetivo con gran fuerza. El ataque es más potente cuantos más PS le queden al objetivo.
+An attack move that cuts down the target's HP to equal the user's HP.
+Un ataque que reduce los PS del objetivo hasta igualarlos a los PS del usuario.
+The user flails about aimlessly to attack. It becomes more powerful the less HP the user has.
+El usuario se agita sin rumbo para atacar. Es más potente cuantos menos PS tenga el usuario.
+A full-power attack that grows more powerful the less the user likes its Trainer.
+Un ataque a plena potencia que es más potente cuanto menos aprecia el usuario a su Entrenador.
+A vicious, tearing attack with big pincers. The target will faint instantly if this attack hits.
+Un ataque cruel y desgarrador con grandes pinzas. El objetivo se debilita al instante si le alcanza.
+The user stabs the foe with a horn that rotates like a drill. If it hits, the target faints instantly.
+El usuario apuñala al rival con un cuerno que gira como un taladro. Si acierta, el objetivo se debilita al instante.
+The user draws power to attack by using its held Berry. The Berry determines its type and power.
+El usuario obtiene poder para atacar usando la Baya que lleva. La Baya determina su tipo y potencia.
+The user attacks by giving the target a gift with a hidden trap. It restores HP sometimes, however.
+El usuario ataca entregando al objetivo un regalo con una trampa oculta. A veces, sin embargo, restaura PS.
+A full-power attack that grows more powerful the more the user likes its Trainer.
+Un ataque a plena potencia que es más potente cuanto más aprecia el usuario a su Entrenador.
+The target is hit with a destructive shock wave that always inflicts 20 HP damage.
+Se golpea al objetivo con una destructiva onda de choque que siempre causa 20 PS de daño.
+The power stored using the move Stockpile is released all at once in an attack.
+El poder almacenado con el movimiento Reserva se libera de golpe en un ataque.
+The user chomps hard on the target with its sharp front fangs. It cuts the target's HP to half.
+El usuario muerde con fuerza al objetivo con sus afilados colmillos delanteros. Reduce a la mitad los PS del objetivo.
+The fewer PP this move has, the greater its attack power.
+Cuantos menos PP le queden a este movimiento, mayor será su potencia.
+The user powerfully wrings the foe. The more HP the foe has, the greater this attack's power.
+El usuario retuerce al rival con fuerza. Cuantos más PS tenga el rival, mayor será la potencia de este ataque.
+The user applies pressure to stress points, sharply boosting one of its stats.
+El usuario presiona puntos de tensión, subiendo mucho una de sus características.
+The user helps the target and makes it use its move right after the user.
+El usuario ayuda al objetivo y hace que use su movimiento justo después del usuario.
+The user hurriedly and randomly uses a move among those known by other Pokémon in the party.
+El usuario usa apresuradamente y al azar un movimiento de entre los que conocen otros Pokémon del equipo.
+If it is the opposite gender of the user, the target becomes infatuated and less likely to attack.
+Si es del sexo opuesto al del usuario, el objetivo se enamora y es menos probable que ataque.
+The user switches places with a party Pokémon in waiting, passing along any stat changes.
+El usuario se cambia por un Pokémon del equipo que esté en espera, transmitiéndole los cambios de características.
+The user maximizes its Attack stat in exchange for HP equal to half its max HP.
+El usuario sube su Ataque al máximo a cambio de PS iguales a la mitad de sus PS máximos.
+The user passes its held item to the target when the target isn't holding an item.
+El usuario pasa su objeto al objetivo si este no lleva ningún objeto.
+The user blocks the target's way with arms spread wide to prevent escape.
+El usuario corta el paso al objetivo con los brazos abiertos de par en par para impedir que escape.
+The user's type is changed depending on its environment, such as at water's edge, in grass, or in a cave.
+El tipo del usuario cambia según su entorno, como la orilla del agua, la hierba o una cueva.
+If it is the opposite gender of the user, the target is charmed into harshly lowering its Sp. Atk stat.
+Si es del sexo opuesto al del usuario, el objetivo queda cautivado y baja mucho su At. Esp.
+The Pokémon congratulates you on your special day!
+¡El Pokémon te felicita por tu día especial!
+The user tells the target a secret. The target loses focus and its Sp. Atk stat is lowered.
+El usuario le cuenta un secreto al objetivo. Este pierde la concentración y le baja el At. Esp.
+The user changes its type to become the same type as one of its moves.
+El usuario cambia su tipo para volverse del mismo tipo que uno de sus movimientos.
+The user changes its type to make itself resistant to the type of the attack the opponent used last.
+El usuario cambia su tipo para hacerse resistente al tipo del último ataque del oponente.
+The user mimics the move used immediately before it. The move fails if no other move has been used yet.
+El usuario imita el movimiento usado inmediatamente antes. Falla si aún no se ha usado ningún otro movimiento.
+With its mysterious power, the user swaps the effects on either side of the field.
+Con su misterioso poder, el usuario intercambia los efectos de ambos lados del campo.
+The user curls up to conceal weak spots and raise its Defense stat.
+El usuario se enrosca para ocultar sus puntos débiles y subir su Defensa.
+For four turns, this move prevents the target from using the move it last used.
+Durante cuatro turnos, este movimiento impide que el objetivo use el último movimiento que usó.
+By moving rapidly, the user makes illusory copies of itself to raise its evasiveness.
+Moviéndose rápidamente, el usuario crea copias ilusorias de sí mismo para subir su evasión.
+The user compels the target to keep using only the move it last used for three turns.
+El usuario obliga al objetivo a seguir usando solo el último movimiento que usó durante tres turnos.
+The user endures any attack with at least 1 HP. Its chance of failing rises if it is used in succession.
+El usuario resiste cualquier ataque con al menos 1 PS. Es más probable que falle si se usa de forma consecutiva.
+The user dances to compel the target to mimic it, making the target's Ability the same as the user's.
+El usuario baila para obligar al objetivo a imitarlo, haciendo que la Habilidad del objetivo sea igual a la del usuario.
+The user flashes a light that cuts the target's accuracy. It can also be used to illuminate caves.
+El usuario emite una luz que reduce la precisión del objetivo. También sirve para iluminar cuevas.
+The user takes a deep breath and focuses so that critical hits land more easily.
+El usuario respira hondo y se concentra para que los golpes críticos sean más probables.
+The user draws attention to itself, making all targets take aim only at the user.
+El usuario llama la atención sobre sí mismo, haciendo que todos los objetivos apunten solo a él.
+Enables the user to hit a Ghost type with any kind of move. It also enables the user to hit an evasive foe.
+Permite al usuario golpear a un tipo Fantasma con cualquier tipo de movimiento. También permite golpear a un rival escurridizo.
+The user intimidates the target with the pattern on its belly to cause paralysis.
+El usuario intimida al objetivo con el dibujo de su vientre para causarle parálisis.
+The user growls in an endearing way, making the foe less wary. The foe's Attack stat is lowered.
+El usuario gruñe de forma entrañable, haciendo que el rival baje la guardia. El Ataque del rival baja.
+The user's body grows all at once, raising the Atk and Sp. Atk stats.
+El cuerpo del usuario crece de golpe, subiendo su Ataque y su At. Esp.
+Using Happy Hour doubles the amount of prize money received after battle.
+Usar Hora Feliz duplica la cantidad de dinero recibido tras el combate.
+The user stiffens all the muscles in its body to raise its Defense stat.
+El usuario tensa todos los músculos de su cuerpo para subir su Defensa.
+The user makes a soothing bell chime to heal the status problems of all the party Pokémon.
+El usuario hace sonar una relajante campanilla que cura los problemas de estado de todos los Pokémon del equipo.
+The user assists an ally by boosting the power of its attack.
+El usuario ayuda a un aliado aumentando la potencia de su ataque.
+The user and an ally hold hands. This makes them very happy.
+El usuario y un aliado se dan la mano. Esto los hace muy felices.
+The user howls loudly to raise the spirit of itself and allies, boosting their Attack stats.
+El usuario aúlla con fuerza para levantar el ánimo propio y el de sus aliados, subiendo su Ataque.
+The user focuses intensely. The attack on the next turn always results in a critical hit.
+El usuario se concentra intensamente. El ataque del turno siguiente siempre es un golpe crítico.
+The user gains an intimidating leer with sharp eyes. The target's Defense stat is reduced.
+El usuario adopta una mirada intimidante con ojos afilados. Baja la Defensa del objetivo.
+The user takes sure aim at the target. It ensures the next attack does not fail to hit the target.
+El usuario apunta con precisión al objetivo. Asegura que el siguiente ataque no falle contra el objetivo.
+With a scary face, the user tries to force a kiss on the target. If it suceeds, the target falls asleep.
+Con una cara aterradora, el usuario intenta robarle un beso al objetivo. Si lo consigue, el objetivo se duerme.
+The user chants an incantation toward the sky, preventing the foe from landing critical hits.
+El usuario entona un conjuro hacia el cielo, impidiendo que el rival asesté golpes críticos.
+The user tries to cut ahead of the foe to steal and use the foe's intended move with greater power.
+El usuario intenta adelantarse al rival para robar y usar con mayor potencia el movimiento que este iba a usar.
+The user pins the target with a dark, arresting look. The target becomes unable to flee.
+El usuario inmoviliza al objetivo con una mirada oscura y cautivadora. El objetivo no puede huir.
+The user waggles a finger and stimulates its brain into randomly using nearly any move.
+El usuario agita un dedo y estimula su cerebro para usar al azar casi cualquier movimiento.
+The user restores its own HP by up to half of its maximum HP. May also be used in the field to heal HP.
+El usuario restaura sus propios PS hasta la mitad de sus PS máximos. También sirve para curar PS fuera del combate.
+The user copies the move last used by the foe. The move can be used until the user is switched out.
+El usuario copia el último movimiento usado por el rival. Se puede usar hasta que el usuario sea cambiado.
+The user senses the foe's movements with its mind to ensure its next attack does not miss the foe.
+El usuario percibe con su mente los movimientos del rival para asegurar que su siguiente ataque no falle.
+The user compresses its body to make itself look smaller, which sharply raises its evasiveness.
+El usuario comprime su cuerpo para parecer más pequeño, lo que sube mucho su evasión.
+An attack that makes use of nature's power. Its effects vary depending on the user's environment.
+Un ataque que usa el poder de la naturaleza. Sus efectos varían según el entorno del usuario.
+Letting out a noble roar, the user intimidates the target and lowers its Attack and Sp. Atk.
+Con un rugido noble, el usuario intimida al objetivo y le baja el Ataque y el At. Esp.
+Enables the user to hit a Ghost type with any type of move. It also enables the user to hit an evasive foe.
+Permite al usuario golpear a un tipo Fantasma con cualquier tipo de movimiento. También permite golpear a un rival escurridizo.
+The user adds its HP to the target's HP, then equally shares the combined HP with the target.
+El usuario suma sus PS a los del objetivo y luego reparte equitativamente los PS combinados con el objetivo.
+Any Pokémon that hears this song faints in three turns, unless it switches out of battle.
+Cualquier Pokémon que oiga esta canción se debilita en tres turnos, a menos que se cambie.
+The user and target become friends. The target loses its will to fight, lowering its Attack stat.
+El usuario y el objetivo se hacen amigos. El objetivo pierde las ganas de luchar y baja su Ataque.
+The user hypnotizes itself into copying any stat change made by the target.
+El usuario se hipnotiza a sí mismo para copiar cualquier cambio de características del objetivo.
+Restoring its own cells, the user restores its own HP by half of its max HP.
+Regenerando sus propias células, el usuario restaura sus PS en la mitad de sus PS máximos.
+The user recycles a held item that has been used in battle so it can be used again.
+El usuario recicla un objeto que llevaba y que se ha usado en combate para poder usarlo de nuevo.
+The user reflects the target's type, making it the same type as the target.
+El usuario refleja el tipo del objetivo, pasando a ser del mismo tipo que este.
+The user rests to cure itself of a poisoning, burn, or paralysis.
+El usuario descansa para curarse de un envenenamiento, quemadura o parálisis.
+The target is scared off and replaced by another Pokémon in its party. In the wild, the battle ends.
+El objetivo se asusta y es sustituido por otro Pokémon de su equipo. En estado salvaje, el combate termina.
+The user creates a protective field that prevents status problems for five turns.
+El usuario crea un campo protector que impide los problemas de estado durante cinco turnos.
+The user frightens the target with a scary face to harshly reduce its Speed stat.
+El usuario asusta al objetivo con una cara aterradora para reducir mucho su Velocidad.
+An earsplitting screech harshly reduces the target's Defense stat.
+Un chirrido ensordecedor reduce mucho la Defensa del objetivo.
+The user reduces its polygon count to make itself more jagged, raising the Attack stat.
+El usuario reduce su número de polígonos para volverse más anguloso, subiendo su Ataque.
+The user breaks its shell, lowering its defenses but sharply raising attacking and Speed stats.
+El usuario rompe su caparazón, bajando sus defensas pero subiendo mucho su Ataque, At. Esp. y Velocidad.
+The user's mysterious psychic wave changes the target's Ability to Simple.
+La misteriosa onda psíquica del usuario cambia la Habilidad del objetivo a Simple.
+A soothing lullaby is sung in a calming voice that puts the target into a deep slumber.
+Una relajante nana cantada con voz calmada sume al objetivo en un profundo sueño.
+It enables the user to permanently learn the move last used by the foe. Once used, Sketch disappears.
+Permite al usuario aprender de forma permanente el último movimiento usado por el rival. Una vez usado, Bosquejo desaparece.
+The user slacks off, restoring its own HP by up to half of its maximum HP.
+El usuario se relaja, restaurando sus propios PS hasta la mitad de sus PS máximos.
+While it is asleep, the user randomly uses one of the moves it knows.
+Mientras está dormido, el usuario usa al azar uno de los movimientos que conoce.
+The user releases an obscuring cloud of smoke or ink. It reduces the target's accuracy.
+El usuario libera una nube de humo o tinta que lo oculta. Reduce la precisión del objetivo.
+The user just flops and splashes around to no effect at all...
+El usuario solo se agita y chapotea sin ningún efecto...
+The user shines a spotlight on the target so that only it will be attacked during the turn.
+El usuario enfoca un foco sobre el objetivo para que solo este reciba ataques durante el turno.
+The user charges up power and raises both its Defense and Sp. Def. The move can be used three times.
+El usuario acumula poder y sube su Defensa y su Def. Esp. El movimiento se puede usar tres veces.
+The user eats its held Berry, then sharply raises its Defense stat.
+El usuario se come la Baya que lleva y luego sube mucho su Defensa.
+The user makes a copy of itself using some of its HP. The copy serves as the user's decoy.
+El usuario crea una copia de sí mismo usando parte de sus PS. La copia sirve de señuelo.
+The user generates odd sound waves from its body. It may confuse the target.
+El usuario genera extrañas ondas sonoras con su cuerpo. Puede confundir al objetivo.
+The user enrages and confuses the target. However, it also sharply raises the target's Attack stat.
+El usuario enfurece y confunde al objetivo. Sin embargo, también sube mucho el Ataque del objetivo.
+The power stored using the move Stockpile is absorbed by the user to heal its HP.
+El usuario absorbe el poder almacenado con el movimiento Reserva para curar sus PS.
+A sweet scent that lowers the foe's evasiveness. It also lures wild Pokémon if used in grass, etc.
+Un dulce aroma que baja la evasión del rival. También atrae a Pokémon salvajes si se usa en la hierba, etc.
+A frenetic dance to uplift the fighting spirit. It sharply raises the user's Attack stat.
+Un baile frenético que levanta el espíritu combativo. Sube mucho el Ataque del usuario.
+The user wags its tail cutely, making opposing Pokémon less wary and lowering their Defense stat.
+El usuario mueve la cola con gracia, haciendo que los Pokémon rivales bajen la guardia y bajando su Defensa.
+Gets teary eyed to make the target lose its will to fight. Lowers the target's Attack and Sp. Atk.
+Se le llenan los ojos de lágrimas para que el objetivo pierda las ganas de luchar. Baja el Ataque y el At. Esp. del objetivo.
+The user has teatime with all the Pokémon in the battle. Each Pokémon eats its held Berry.
+El usuario toma el té con todos los Pokémon del combate. Cada Pokémon se come la Baya que lleva.
+The user performs a wobbly dance that confuses the Pokémon around it.
+El usuario ejecuta un baile tambaleante que confunde a los Pokémon que lo rodean.
+The user tickles the target into laughing, reducing its Attack and Defense stats.
+El usuario hace cosquillas al objetivo hasta hacerlo reír, reduciendo su Ataque y su Defensa.
+The user transforms into a copy of the target right down to having the same move set.
+El usuario se transforma en una copia del objetivo, hasta tener los mismos movimientos.
+The foe is blown away, to be replaced by another Pokémon in its party. In the wild, the battle ends.
+El rival sale despedido y es sustituido por otro Pokémon de su equipo. En estado salvaje, el combate termina.
+One turn after this move is used, the target's HP is restored by half the user's maximum HP.
+Un turno después de usar este movimiento, se restauran los PS del objetivo en la mitad de los PS máximos del usuario.
+The user is roused, and its Attack and Sp. Atk stats increase.
+El usuario se anima y suben su Ataque y su At. Esp.
+The user lets loose a huge yawn that lulls the target into falling asleep on the next turn.
+El usuario suelta un enorme bostezo que arrulla al objetivo hasta dormirlo en el turno siguiente.
+The user lets out a damaging belch at the target. The user must eat a held Berry to use this move.
+El usuario lanza un eructo dañino al objetivo. Debe comerse una Baya que lleve para usar este movimiento.
+The user shoots filthy garbage at the target to attack. It may also poison the target.
+El usuario dispara basura inmunda al objetivo para atacar. También puede envenenarlo.
+It swamps the area around the user with a giant sludge wave. It may also poison those hit.
+Inunda los alrededores del usuario con una gigantesca ola de lodo. También puede envenenar a los golpeados.
+Inflicts physical or special damage, whichever will be more effective. May also poison the target.
+Causa daño físico o especial, el que sea más eficaz. También puede envenenar al objetivo.
+Unsanitary sludge is hurled at the target. It may also poison the target.
+Se lanza lodo insalubre al objetivo. También puede envenenarlo.
+The target is stabbed with a tentacle or arm seeped with poison. It may also poison the target.
+Se apuñala al objetivo con un tentáculo o brazo impregnado de veneno. También puede envenenarlo.
+A slashing attack with a poisonous blade that may also poison the foe. Critical hits land more easily.
+Un ataque cortante con una cuchilla venenosa que también puede envenenar al rival. Los golpes críticos son más probables.
+The user drenches the foe in a special poisonous liquid. Its power doubles if the target is poisoned.
+El usuario empapa al rival con un líquido venenoso especial. Su potencia se duplica si el objetivo está envenenado.
+The user attacks by throwing a clump of special mud. All status changes are returned to normal.
+El usuario ataca lanzando una masa de barro especial. Todos los cambios de características vuelven a la normalidad.
+The user bites the target with toxic fangs. It may also leave the target badly poisoned.
+El usuario muerde al objetivo con colmillos tóxicos. También puede envenenarlo gravemente.
+The user hits the target with its tail. It may also poison the target. Critical hits land more easily.
+El usuario golpea al objetivo con su cola. También puede envenenarlo. Los golpes críticos son más probables.
+The foe is attacked with a spray of harsh acid. It may also lower the target's Sp. Def stat.
+Se ataca al rival con un chorro de ácido corrosivo. También puede bajar la Def. Esp. del objetivo.
+The user spits fluid that works to melt the target. This harshly reduces the target's Sp. Def stat.
+El usuario escupe un fluido que derrite al objetivo. Reduce mucho la Def. Esp. del objetivo.
+The target is attacked with a discharge of filthy gases. It may also poison the target.
+Se ataca al objetivo con una descarga de gases inmundos. También puede envenenarlo.
+The user stabs the target with a poisonous stinger. This may also poison the target.
+El usuario apuñala al objetivo con un aguijón venenoso. También puede envenenarlo.
+The user alters its cellular structure to liquefy itself, sharply raising its Defense stat.
+El usuario altera su estructura celular para licuarse, subiendo mucho su Defensa.
+Protects the user from attacks. Also poisons any attacker that makes contact with the user.
+Protege al usuario de los ataques. También envenena a cualquier atacante que haga contacto con el usuario.
+The user coils up and concentrates. This raises its Attack and Defense stats as well as its accuracy.
+El usuario se enrosca y se concentra. Sube su Ataque, su Defensa y su precisión.
+The user surrounds everything around it with highly acidic gas and melts away items they hold.
+El usuario rodea todo a su alrededor con un gas altamente ácido y derrite los objetos que llevan.
+The user hurls up its stomach acids on the foe. The fluid negates the effect of the target's Ability.
+El usuario vomita sus ácidos gástricos sobre el rival. El fluido anula el efecto de la Habilidad del objetivo.
+A cloud of poison gas is sprayed in the face of opposing Pokémon. It may poison those hit.
+Se rocía una nube de gas venenoso en la cara de los Pokémon rivales. Puede envenenar a los golpeados.
+The user scatters a cloud of poisonous dust on the target. It may poison the target.
+El usuario esparce una nube de polvo venenoso sobre el objetivo. Puede envenenarlo.
+The user heals the target's status condition. If so, it also restores the user's own HP.
+El usuario cura el problema de estado del objetivo. Si lo logra, también restaura sus propios PS.
+A move that leaves the target badly poisoned. Its poison damage worsens every turn.
+Un movimiento que deja al objetivo gravemente envenenado. El daño por veneno empeora cada turno.
+The user lays a trap of poison spikes at the foe's feet. They poison foes that switch into battle.
+El usuario coloca una trampa de púas venenosas a los pies del rival. Envenenan a los rivales que entran en combate.
+The user shoots poisonous threads to poison the target and lower the target's Speed stat.
+El usuario dispara hilos venenosos para envenenar al objetivo y bajar su Velocidad.
+Foes are drenched in an odd liquid that lowers the Attack, Sp. Atk, and Speed of poisoned Pokémon.
+Los rivales quedan empapados en un extraño líquido que baja el Ataque, el At. Esp. y la Velocidad de los Pokémon envenenados.
+The user shoots powerful lasers using the power of a prism. The user can't move on the next turn.
+El usuario dispara potentes láseres usando el poder de un prisma. No puede moverse el turno siguiente.
+The user attacks the target at full power. The attack's recoil harshly reduces the user's Sp. Atk stat.
+El usuario ataca al objetivo con toda su potencia. El retroceso del ataque baja mucho el At. Esp. del usuario.
+Two turns after this move is used, a hunk of psychic energy attacks the target.
+Dos turnos después de usar este movimiento, una masa de energía psíquica ataca al objetivo.
+Using an odd shock wave, the user damages any Pokémon of the same type as the user.
+Con una extraña onda de choque, el usuario daña a cualquier Pokémon del mismo tipo que el usuario.
+The user eats the dreams of a sleeping foe. It absorbs half the damage caused to heal the user's HP.
+El usuario se come los sueños de un rival dormido. Absorbe la mitad del daño causado para curar sus PS.
+The user attacks with a pillar of light. This move the higher of the user's Attack or Sp. Atk stat.
+El usuario ataca con un pilar de luz. Este movimiento usa la mayor entre el Ataque y el At. Esp. del usuario.
+The user materializes an odd psychic wave to attack the target. This attack does physical damage.
+El usuario materializa una extraña onda psíquica para atacar al objetivo. Este ataque causa daño físico.
+The user shoots its psychic power from its eyes to attack. This may also leave the target frozen.
+El usuario dispara su poder psíquico por los ojos para atacar. También puede congelar al objetivo.
+The target is hit by a strong telekinetic force. It may also reduce the target's Sp. Def stat.
+El objetivo recibe el golpe de una fuerte fuerza telequinética. También puede reducir su Def. Esp.
+The user bites the target using psychic capabilities. This can also destroy Light Screen and Reflect.
+El usuario muerde al objetivo con capacidades psíquicas. También puede destruir Pantalla de Luz y Reflejo.
+The user attacks with tremendous psychic power. This also removes 3 PP from the target's last move.
+El usuario ataca con un tremendo poder psíquico. También quita 3 PP al último movimiento del objetivo.
+The user attacks the target with psychic power. Powers up and hits all foes on Psychic Terrain.
+El usuario ataca al objetivo con poder psíquico. Se potencia y golpea a todos los rivales en el Campo Psíquico.
+The user attacks with an odd, unseeable power. It may also make the target flinch.
+El usuario ataca con un extraño poder invisible. También puede amedrentar al objetivo.
+Using a hyperspace hole, the user appears right next to the target and strikes. Skips protections.
+Usando un agujero hiperespacial, el usuario aparece justo al lado del objetivo y golpea. Atraviesa las protecciones.
+The user focuses its willpower to its head and attacks the foe. It may also make the target flinch.
+El usuario concentra su fuerza de voluntad en la cabeza y ataca al rival. También puede amedrentar al objetivo.
+The user lets loose a damaging burst of light. It may also reduce the target's Sp. Def stat.
+El usuario libera una ráfaga de luz dañina. También puede reducir la Def. Esp. del objetivo.
+A mistlike flurry of down envelops and damages the target. It may also lower the target's Sp. Atk.
+Una ráfaga de plumón como una neblina envuelve y daña al objetivo. También puede bajar su At. Esp.
+The user tears at the target with blades formed by psychic power. Critical hits land more easily.
+El usuario desgarra al objetivo con cuchillas formadas por poder psíquico. Los golpes críticos son más probables.
+The target is attacked with a peculiar ray. It may also cause confusion.
+Se ataca al objetivo con un rayo peculiar. También puede causar confusión.
+The user unleashes a vicious blow after its cute act makes the foe less wary. It may also cause flinching.
+El usuario desata un golpe cruel tras un gesto adorable que hace que el rival baje la guardia. También puede amedrentar.
+The target is hit by a weak telekinetic force. It may also leave the target confused.
+El objetivo recibe el golpe de una débil fuerza telequinética. También puede dejarlo confuso.
+The user attacks with stored power. The more the user's stats are raised, the greater the damage.
+El usuario ataca con poder almacenado. Cuanto más hayan subido las características del usuario, mayor será el daño.
+A retaliation move that counters any special attack, inflicting double the damage taken.
+Un movimiento de represalia que contraataca cualquier ataque especial, infligiendo el doble del daño recibido.
+The target is attacked with an odd psychic wave. The attack varies in intensity.
+Se ataca al objetivo con una extraña onda psíquica. El ataque varía en intensidad.
+The user relaxes and lightens its body to move faster. It sharply boosts the Speed stat.
+El usuario se relaja y aligera su cuerpo para moverse más rápido. Sube mucho la Velocidad.
+The user teleports using a strange power and switches its place with one of its allies.
+El usuario se teletransporta con un extraño poder y se cambia por uno de sus aliados.
+The user temporarily empties its mind to forget its concerns. It sharply raises the user's Sp. Def stat.
+El usuario vacía temporalmente su mente para olvidar sus preocupaciones. Sube mucho su Def. Esp.
+The user throws up a sturdy wall that sharply raises its Defense stat.
+El usuario levanta un sólido muro que sube mucho su Defensa.
+The user quietly focuses its mind and calms its spirit to raise its Sp. Atk and Sp. Def stats.
+El usuario concentra tranquilamente su mente y calma su espíritu para subir su At. Esp. y su Def. Esp.
+The user absorbs a mystical power from space to raise its Defense and Sp. Def stats.
+El usuario absorbe un poder místico del espacio para subir su Defensa y su Def. Esp.
+Gravity is intensified for five turns, making moves involving flying unusable and negating Levitation.
+La gravedad se intensifica durante cinco turnos, inutilizando los movimientos de vuelo y anulando Levitación.
+The user employs its psychic power to average its Defense and Sp. Def stats with those of its target.
+El usuario emplea su poder psíquico para igualar su Defensa y su Def. Esp. con las del objetivo.
+The user employs its psychic power to switch changes to its Defense and Sp. Def with the target.
+El usuario emplea su poder psíquico para intercambiar los cambios de su Defensa y su Def. Esp. con el objetivo.
+For five turns, the foe is prevented from using any moves, Abilities, or held items that recover HP.
+Durante cinco turnos, se impide al rival usar movimientos, Habilidades u objetos que recuperen PS.
+The user emits a healing pulse which restores the target's HP by up to half of its max HP.
+El usuario emite un pulso curativo que restaura los PS del objetivo hasta la mitad de sus PS máximos.
+The user faints. In return, the Pokémon taking its place will have its HP restored and status cured.
+El usuario se debilita. A cambio, el Pokémon que ocupe su lugar recuperará sus PS y se curará de sus estados.
+The user employs its psychic power to switch stat changes with the target.
+El usuario emplea su poder psíquico para intercambiar los cambios de características con el objetivo.
+The user employs hypnotic suggestion to make the target fall into a deep sleep.
+El usuario emplea la sugestión hipnótica para hacer que el objetivo caiga en un profundo sueño.
+If the foe knows any move also known by the user, the foe is prevented from using it.
+Si el rival conoce algún movimiento que también conoce el usuario, se le impide usarlo.
+The user instructs the target to use the target's last move again.
+El usuario ordena al objetivo que vuelva a usar el último movimiento que usó.
+The user distracts the target by bending a spoon. It lowers the target's accuracy.
+El usuario distrae al objetivo doblando una cuchara. Baja la precisión del objetivo.
+A wondrous wall of light is put up to suppress damage from special attacks for five turns.
+Se levanta un maravilloso muro de luz que reduce el daño de los ataques especiales durante cinco turnos.
+The user faints. In return, the Pokémon taking its place will have its status and HP fully restored.
+El usuario se debilita. A cambio, el Pokémon que ocupe su lugar recuperará por completo sus PS y se curará de sus estados.
+A barrier reflects back to the target moves like Leech Seed and moves that damage status.
+Una barrera devuelve al objetivo movimientos como Drenadoras y movimientos que dañan con estados.
+The user scatters a cloud of magic powder that changes the target to Psychic type.
+El usuario esparce una nube de polvo mágico que cambia al objetivo a tipo Psíquico.
+The user creates a bizarre area in which Pokémon's held items lose their effects for five turns.
+El usuario crea una zona extraña en la que los objetos que llevan los Pokémon pierden sus efectos durante cinco turnos.
+The user meditates to awaken the power deep within its body and raise its Attack stat.
+El usuario medita para despertar el poder de lo más profundo de su cuerpo y subir su Ataque.
+Enables the user to hit a Dark type with any type of move. It also enables the user to hit an evasive foe.
+Permite al usuario golpear a un tipo Siniestro con cualquier tipo de movimiento. También permite golpear a un rival escurridizo.
+The user employs its psychic power to average its Attack and Sp. Atk stats with those of the target.
+El usuario emplea su poder psíquico para igualar su Ataque y su At. Esp. con los del objetivo.
+The user employs its psychic power to switch changes to its Attack and Sp. Atk with the target.
+El usuario emplea su poder psíquico para intercambiar los cambios de su Ataque y su At. Esp. con el objetivo.
+The user employs its psychic power to switch its Attack with its Defense stat.
+El usuario emplea su poder psíquico para intercambiar su Ataque con su Defensa.
+Protects grounded Pokémon from priority moves and powers up Psychic-type moves for five turns.
+Protege a los Pokémon en el suelo de los movimientos con prioridad y potencia los movimientos de tipo Psíquico durante cinco turnos.
+Using its psychic power of suggestion, the user transfers its status problems to the target.
+Usando su poder psíquico de sugestión, el usuario transfiere sus problemas de estado al objetivo.
+A wondrous wall of light is put up to suppress damage from physical attacks for five turns.
+Se levanta un maravilloso muro de luz que reduce el daño de los ataques físicos durante cinco turnos.
+The user goes to sleep for two turns. It fully restores the user's HP and heals any status problem.
+El usuario se duerme durante dos turnos. Restaura por completo sus PS y cura cualquier problema de estado.
+The user mimics the target completely, copying the target's natural Ability.
+El usuario imita por completo al objetivo, copiando su Habilidad natural.
+The user employs its psychic power to exchange Abilities with the target.
+El usuario emplea su poder psíquico para intercambiar Habilidades con el objetivo.
+The user exchanges Speed stats with the target.
+El usuario intercambia su Velocidad con la del objetivo.
+The user makes the target float with its psychic power. The target is easier to hit for three turns.
+El usuario hace flotar al objetivo con su poder psíquico. El objetivo es más fácil de golpear durante tres turnos.
+The user switches place with a party Pokémon. Also warps to the last Pokémon Center visited.
+El usuario se cambia por un Pokémon del equipo. También se teletransporta al último Centro Pokémon visitado.
+The user catches the target off guard and swaps its held item with its own.
+El usuario pilla desprevenido al objetivo e intercambia el objeto que este lleva por el suyo.
+The user creates a bizarre area in which slower Pokémon get to move first for five turns.
+El usuario crea una zona extraña en la que los Pokémon más lentos se mueven primero durante cinco turnos.
+The user creates a bizarre area in which Pokémon's Defense and Sp. Def stats are swapped for 5 turns.
+El usuario crea una zona extraña en la que se intercambian la Defensa y la Def. Esp. de los Pokémon durante cinco turnos.
+The user attacks the foe with a hazardous, full-power headbutt. The user also takes terrible damage.
+El usuario ataca al rival con un cabezazo peligroso a plena potencia. También sufre un daño terrible.
+The user launches a huge boulder at the target to attack. It must rest on the next turn, however.
+El usuario lanza una enorme roca al objetivo para atacar. Sin embargo, debe descansar el turno siguiente.
+Gathers space power and boosts its Sp. Atk stat on the first turn, attacks on the next turn.
+Reúne poder del espacio y sube su At. Esp. en el primer turno; ataca en el turno siguiente.
+The user whips up a storm of diamonds to damage foes. This may also sharply raise the user's Defense stat.
+El usuario levanta una tormenta de diamantes para dañar a los rivales. También puede subir mucho su Defensa.
+The user stabs the foe with sharpened stones from below. It has a high critical-hit ratio.
+El usuario apuñala al rival desde abajo con piedras afiladas. Tiene un alto índice de golpe crítico.
+The user attacks with a ray of light that sparkles as if it were made of gemstones.
+El usuario ataca con un rayo de luz que centellea como si estuviera hecho de gemas.
+Large boulders are hurled at the foes to inflict damage. It may also make the targets flinch.
+Se lanzan grandes rocas a los rivales para causarles daño. También puede amedrentar a los objetivos.
+The user attacks with a prehistoric power. It may also raise all the user's stats at once.
+El usuario ataca con un poder prehistórico. También puede subir todas sus características a la vez.
+Boulders are hurled at the target. It also lowers the target's Speed by preventing its movement.
+Se lanzan rocas al objetivo. También reduce su Velocidad al impedirle moverse.
+The user picks up and throws a small rock at the target to attack.
+El usuario recoge y lanza una pequeña roca al objetivo para atacar.
+The user throws a stone or projectile to attack. A flying Pokémon will fall to the ground when hit.
+El usuario lanza una piedra o proyectil para atacar. Un Pokémon volador cae al suelo al ser golpeado.
+The user smashes into the target at high speed. This move always goes first.
+El usuario se estrella contra el objetivo a gran velocidad. Este movimiento siempre ataca primero.
+The user hurls hard rocks at the target. Two to five rocks are launched in quick succession.
+El usuario lanza duras rocas al objetivo. Se lanzan de dos a cinco rocas en rápida sucesión.
+The user polishes its body to reduce drag. It can sharply raise the Speed stat.
+El usuario se pule el cuerpo para reducir la resistencia. Puede subir mucho la Velocidad.
+Summons a five-turn sandstorm to hurt all combatants except the Rock, Ground, and Steel types.
+Invoca una tormenta de arena de cinco turnos que daña a todos los combatientes salvo a los de tipo Roca, Tierra y Acero.
+The user lays a trap of levitating stones around the foe. The trap hurts foes that switch into battle.
+El usuario coloca una trampa de piedras levitantes alrededor del rival. La trampa daña a los rivales que entran en combate.
+Pours sticky tar over the target, lowering its Speed and making it weaker to Fire-type moves.
+Vierte alquitrán pegajoso sobre el objetivo, reduciendo su Velocidad y haciéndolo más débil a los movimientos de tipo Fuego.
+The user and its allies are protected from wide-ranging attacks for a turn. May fail if used in succession.
+El usuario y sus aliados quedan protegidos de los ataques de área durante un turno. Puede fallar si se usa de forma consecutiva.
+Two turns after this move is used, the user blasts the target with a concentrated bundle of light.
+Dos turnos después de usar este movimiento, el usuario dispara al objetivo un haz de luz concentrado.
+The user fires a beam of steel that it collected from its entire body. This also damages the user.
+El usuario dispara un rayo de acero que ha reunido de todo su cuerpo. También daña al usuario.
+The user attacks while destroying the terrain. This move fails when the ground isn't a terrain.
+El usuario ataca destruyendo el terreno. Este movimiento falla si el suelo no es un terreno.
+The user becomes a gigantic shield and slams into the target.
+El usuario se convierte en un escudo gigante y se estrella contra el objetivo.
+The user becomes a gigantic sword and cuts the target.
+El usuario se convierte en una espada gigante y corta al objetivo.
+The target is slammed with a steel-hard tail. It may also lower the target's Defense stat.
+Se golpea al objetivo con una cola dura como el acero. También puede bajar su Defensa.
+The user slams into the target with the force of a meteor. Can't be stopped by the target's Ability.
+El usuario se estrella contra el objetivo con la fuerza de un meteoro. La Habilidad del objetivo no puede detenerlo.
+The target is hit with a hard punch fired like a meteor. It may also raise the user's Attack.
+Se golpea al objetivo con un duro puñetazo disparado como un meteoro. También puede subir el Ataque del usuario.
+The user entangles the target with its anchor chain. The target becomes unable to flee.
+El usuario enreda al objetivo con su cadena de ancla. El objetivo no puede huir.
+The user gathers all its light energy and releases it at once. It may also lower the target's Sp. Def stat.
+El usuario reúne toda su energía luminosa y la libera de golpe. También puede bajar la Def. Esp. del objetivo.
+The foe slams the target with its steel-hard head. It may also make the target flinch.
+El usuario golpea al objetivo con su cabeza dura como el acero. También puede amedrentarlo.
+The user stabs the target with a sharp horn. This attack never misses.
+El usuario apuñala al objetivo con un cuerno afilado. Este ataque nunca falla.
+The target is hit with wings of steel. It may also raise the user's Defense stat.
+Se golpea al objetivo con alas de acero. También puede subir la Defensa del usuario.
+The user rotates, centering the hex nut in its chest, and then strikes twice. May cause flinching.
+El usuario gira, centrando la tuerca de su pecho, y luego golpea dos veces. Puede amedrentar.
+The user looses a flash of energy from its polished body. It may also lower the target's accuracy.
+El usuario libera un destello de energía desde su cuerpo pulido. También puede bajar la precisión del objetivo.
+The user launches steel bombs that stick to the target. This attack will not miss.
+El usuario lanza bombas de acero que se pegan al objetivo. Este ataque no falla.
+The user attacks by throwing two steel gears at its target.
+El usuario ataca lanzando dos engranajes de acero contra el objetivo.
+The target is raked with steel claws. It may also raise the user's Attack stat.
+Se araña al objetivo con garras de acero. También puede subir el Ataque del usuario.
+The user strikes the target with tough punches as fast as bullets. This move always goes first.
+El usuario golpea al objetivo con duros puñetazos tan rápidos como balas. Este movimiento siempre ataca primero.
+The user tackles the target with a high-speed spin. The slower the user, the greater the damage.
+El usuario placa al objetivo con un giro a gran velocidad. Cuanto más lento sea el usuario, mayor será el daño.
+The user slams into the foe with its heavy body. The heavier the user, the greater the damage.
+El usuario se estrella contra el rival con su pesado cuerpo. Cuanto más pese el usuario, mayor será el daño.
+The user retaliates with much greater power against the target that last inflicted damage on it.
+El usuario contraataca con mucha más potencia al objetivo que le causó daño por última vez.
+The user sheds part of its body to make itself lighter and sharply raise its Speed stat.
+El usuario se desprende de parte de su cuerpo para aligerarse y subir mucho su Velocidad.
+The user engages its gears to raise the Attack and Sp. Atk of allies with the Plus or Minus Ability.
+El usuario activa sus engranajes para subir el Ataque y el At. Esp. de los aliados con la Habilidad Más o Menos.
+The user hardens its body's surface like iron, sharply raising its Defense stat.
+El usuario endurece la superficie de su cuerpo como el hierro, subiendo mucho su Defensa.
+Protects itself from damage. It also harshly lowers the Attack of attackers that make contact.
+Se protege del daño. También baja mucho el Ataque de los atacantes que hagan contacto.
+A horrible sound like scraping metal harshly reduces the target's Sp. Def stat.
+Un horrible sonido como de metal rozando reduce mucho la Def. Esp. del objetivo.
+The user rotates its gears, raising its Attack and sharply raising its Speed.
+El usuario hace girar sus engranajes, subiendo su Ataque y subiendo mucho su Velocidad.
+The target is hit with a watery blast. The user must rest on the next turn, however.
+Se golpea al objetivo con un chorro de agua. Sin embargo, el usuario debe descansar el turno siguiente.
+The user spouts water to damage the foe. The lower the user's HP, the less powerful it becomes.
+El usuario expulsa agua para dañar al rival. Cuantos menos PS tenga el usuario, menos potente será.
+The target is blasted by a huge volume of water launched under great pressure.
+El objetivo recibe una enorme cantidad de agua lanzada a gran presión.
+The user attacks opposing Pokémon with countless beams of light that glow a deep and brilliant blue.
+El usuario ataca a los Pokémon rivales con incontables rayos de luz de un azul profundo y brillante.
+The user immerses the target in superheated steam. This may also leave the target with a burn.
+El usuario sumerge al objetivo en vapor sobrecalentado. También puede quemarlo.
+The target is hammered with a large pincer. Critical hits land more easily.
+Se golpea al objetivo con una gran pinza. Los golpes críticos son más probables.
+The user attacks by swinging its tail as if it were a vicious wave in a raging storm.
+El usuario ataca agitando su cola como si fuera una ola feroz en plena tormenta.
+The user attacks by shooting muddy water at the opposing team. It may also lower the target's accuracy.
+El usuario ataca disparando agua fangosa al equipo rival. También puede bajar la precisión del objetivo.
+The user bursts into song, emitting many bubbles. Any burnt Pokémon will be healed by these bubbles.
+El usuario rompe a cantar emitiendo muchas burbujas. Estas burbujas curan a cualquier Pokémon quemado.
+It swamps the area around the user with a giant wave. It can also be used for crossing water.
+Inunda los alrededores del usuario con una gigantesca ola. También sirve para cruzar el agua.
+The user rends the target with its hard gills. Power doubles if the user moves first.
+El usuario desgarra al objetivo con sus duras agallas. La potencia se duplica si el usuario se mueve primero.
+The user slams into the target using a full-force blast of water. May lower the target's Defense.
+El usuario se estrella contra el objetivo con una ráfaga de agua a toda fuerza. Puede bajar su Defensa.
+Diving on the first turn, the user rises and hits on the next turn. It can be used to dive in the ocean.
+Buceando en el primer turno, el usuario emerge y golpea en el siguiente. Sirve para bucear en el mar.
+The user shoots boiling hot water at its target. It may also leave the target with a burn.
+El usuario dispara agua hirviendo al objetivo. También puede quemarlo.
+The user ignores any effects that redirect moves, allowing this move to hit the chosen target.
+El usuario ignora cualquier efecto que redirija movimientos, permitiendo que este movimiento golpee al objetivo elegido.
+A column of water strikes the target. When combined with its fire equivalent, it makes a rainbow.
+Una columna de agua golpea al objetivo. Si se combina con su equivalente de tipo Fuego, crea un arcoíris.
+The user charges at the target and may make it flinch. It can also be used to climb a waterfall.
+El usuario carga contra el objetivo y puede amedrentarlo. También sirve para escalar una cascada.
+The user cuts the foe with sharp shells. It may also lower the target's Defense stat.
+El usuario corta al rival con conchas afiladas. También puede bajar su Defensa.
+If the target's HP is down to about half, this attack will hit with double the power.
+Si los PS del objetivo han bajado a la mitad, este ataque golpea con el doble de potencia.
+A spray of bubbles is forcefully ejected at the target. It may also lower its Speed stat.
+Se expulsa con fuerza un chorro de burbujas contra el objetivo. También puede bajar su Velocidad.
+The user attacks by spraying ink in the foe's face or eyes. It may also lower the target's accuracy.
+El usuario ataca rociando tinta en la cara o los ojos del rival. También puede bajar la precisión del objetivo.
+The user attacks the target with a pulsing blast of water. It may also confuse the target.
+El usuario ataca al objetivo con una ráfaga pulsante de agua. También puede confundirlo.
+A spray of countless bubbles is jetted at the opposing team. It may also lower the targets' Speed stats.
+Se lanza un chorro de incontables burbujas contra el equipo rival. También puede bajar la Velocidad de los objetivos.
+The target is blasted with a forceful shot of water.
+El objetivo recibe un potente chorro de agua.
+The target is clamped and squeezed by the user's very thick and sturdy shell for four to five turns.
+El objetivo es apresado y apretado por el grueso y robusto caparazón del usuario durante cuatro o cinco turnos.
+Traps foes in a violent swirling whirlpool for four to five turns.
+Atrapa a los rivales en un violento remolino durante cuatro o cinco turnos.
+Hits three times in a row with mastery of the Water style. This attack always deals critical hits.
+Golpea tres veces seguidas con maestría en el estilo Agua. Este ataque siempre es un golpe crítico.
+The user hits the target with throwing stars 2-5 times in a row. This move always goes first.
+El usuario golpea al objetivo con estrellas arrojadizas de dos a cinco veces seguidas. Este movimiento siempre ataca primero.
+The user envelops itself in a veil made of water. It regains some HP on every turn.
+El usuario se envuelve en un velo hecho de agua. Recupera algunos PS cada turno.
+The user scatters mysterious water around and restores the HP of itself and its allies.
+El usuario esparce agua misteriosa y restaura los PS de sí mismo y de sus aliados.
+The user summons a heavy rain that falls for five turns, powering up Water-type moves.
+El usuario invoca una fuerte lluvia que cae durante cinco turnos, potenciando los movimientos de tipo Agua.
+The user shoots a torrent of water at the target and changes the target's type to Water.
+El usuario dispara un torrente de agua al objetivo y cambia su tipo a Agua.
+The user soaks itself with water. The move weakens Fire-type moves while the user is in the battle.
+El usuario se empapa de agua. Debilita los movimientos de tipo Fuego mientras el usuario está en combate.
+The user withdraws its body into its hard shell, raising its Defense stat.
+El usuario recoge su cuerpo en su duro caparazón, subiendo su Defensa.
+The user vibrates its wings to generate a sound wave. It may also lower the target's Sp. Def stat.
+El movimiento de las alas crea una onda sónica dañina. Puede disminuir la Defensa Especial del objetivo.
+The user slams its body into the target. Deals more damage with a higher Defense stat.
+El usuario embiste al objetivo. Cuanto más alta sea la Defensa del usuario, más daño inflingirá.
+The user cloaks itself in fire and charges at the foe. The user takes damage and may burn the target.
+El Pokémon se cubre de llamas y carga contra el objetivo, aunque él también recibe daños.
+The user switches places with an ally. This move's chance of failing rises if it is used in succession.
+Un extraño poder que intercambia las posiciones del usuario y un aliado sobre el terreno de combate.
+The user may critically hit with its ruinous claws. May also leave the target poisoned, paralyzed, or asleep.
+Ataca al punto débil del objetivo con unas garras letales que pueden envenenarlo, paralizarlo o dormirlo.
+The user wraps winds of fierce emotion around opponents. This may lower their Attack stats.
+Desata una tormenta de amor y odio con la que envuelve al objetivo. Puede reducir su Ataque.
+The user rampages around spewing flames for two to three turns. The user then becomes confused.
+Ataca con unas violentas llamas de dos a tres turnos seguidos y después se queda confuso.
+The user shrouds itself in water and slams into the target. This also damages the user.
+El usuario se envuelve en agua y embiste contra el objetivo, pero también se hiere seriamente a sí mismo.
+The user launches its amassed chlorophyll to inflict damage on the target. This also damages the user.
+El usuario concentra clorofila y la dispara en forma de rayo, pero también se hiere a sí mismo.
+The user hurls giant chunks of ice at the target. This may also make the target flinch.
+Ataca con unos carámbanos grandes como icebergs que pueden amedrentar al objetivo.
+The user rams into the target in a full-body tackle. This lowers the user’s Defense and Sp. Def stats.
+El usuario arremete con todas sus fuerzas, pero se reducen su Defensa y su Defensa Especial.
+Fires toxic barbs which may poison the target. Power is doubled if the target is poisoned.
+Dispara púas tóxicas que pueden envenenar al objetivo. Duplica la potencia si está envenenado.
+The user slashes with aura-enriched wings which boosts its Speed stat. Critical hits land more easily.
+Corta con unas alas imbuidas de aura. Suele asestar un golpe crítico y aumenta la Velocidad.
+The user attacks the target with spine-chilling resentment. This also lowers the target’s Attack stat.
+Ataca al objetivo sometiéndolo a su frío rencor y reduce su Ataque.
+The user fires arrows which may lower the target’s Defense or make it flinch. Critical hits land more easily.
+Asesta un talonazo y lanza tres flechas. Puede amedrentar o bajar la Defensa del objetivo. Alto índice de crítico.
+The user attacks with cold winds that cause opposing Pokémon to tremble. This may lower their Speed stats.
+Viento muy frío que estremece el cuerpo y puede reducir la Velocidad del objetivo.
+The user attacks opposing Pokémon with a thunderous tempest. This may also leave them paralyzed.
+Invoca una tormenta eléctrica que ataca al objetivo con fuertes vientos y relámpagos y puede paralizarlo.
+The user wraps fierce winds and hot sand around opponents. This may leave them with a burn.
+Ataca envolviéndo al objetivo en unas arenas tórridas que pueden causar quemaduras.
+The user is blessed by the moon, restoring HP and curing status conditions of itself and allies.
+Dedica una oración a la luna que restaura PS y los problemas de estado del bando del usuario.
+Cloaking itself in psychic energy, the user slams into the target. This raises the user’s Defense.
+El usuario ataca envuelto en una energía psíquica que además aumenta su Defensa.
+The user swaps its Attack and Defense stats.
+Intercambia su Ataque por su Defensa.
+The user swings at the opponent with its stone axes. May leave floating rocks around the target.
+Ataca con un hacha de piedra y, al hacerlo, se deprenden fragmentos que rodean al objetivo.
+The user attacks by emitting a mysterious power. This also boosts the user’s Sp. Atk stat.
+Ataca desatando un misterioso poder, que también aumenta su Ataque Especial.
+The user performs an intense dance to usher in victory, raising its Attack, Defense, and Speed.
+Ejecuta una danza frenética que invoca la victoria y aumenta el Ataque, la Defensa y la Velocidad.
+The user makes its skin as hard as an iron shield, sharply boosting its Defense stat.
+La piel del usuario se vuelve dura como un escudo de acero, lo que aumenta mucho su Defensa.
+Hurls fireballs which may cause burns. Power is doubled if the target has a status condition.
+Bolas de fuego que pueden causar quemaduras. Duplica la potencia si ya tiene un cambio de estado.
+The user slashes the opponent with its shell blade. May leave spikes around the target.
+Ataca con una espada de forma brusca y, al hacerlo, se desprenden púas que rodean al bando enemigo.
+The user lifts its spirits, curing its own status conditions and boosting its Sp. Atk and Sp. Def stats.
+El usuario se cura de problemas de estado. Aumenta su Ataque Especial y su Defensa Especial.
+The user expels pressurized water to cut at the target like a blade. Critical hits land more easily.
+Corta al objetivo con agua a presión como si de una hoja se tratara. Suele ser crítico.
+The user attacks the target using light and fluid dance steps. This also boosts the user’s Speed stat.
+Ejecuta una elegante y fluida danza y le inflige daño. Aumenta la Velocidad del usuario.
+The user shoots its own armor out as blazing projectiles. This lowers the user’s Defense and Sp. Def.
+Arroja partes de su armadura como proyectiles ardientes. Reduce la Def. y la Def. Esp. del usuario.
+Performs a downward kick which may confuse the target. The user takes damage if it misses.
+Lanza una patada al aire y golpea con el talón. Si falla, se hiere a sí mismo. Puede confundir.
+A spiteful slashing attack. The user’s HP is restored by up to half the damage taken by the target.
+Asesta una estocada llena de rencor. Recupera la mitad de los PS del daño que produce.
+This move is only used by a Starmobile. It may leave the target with a burn.
+Puede causar quemaduras.
+The user showers the target with frigid water. This also lowers the target's Attack stat.
+Ataca al objetivo rociándolo con un agua gélida y desalentadora que reduce su Ataque.
+The user tells a chillingly bad joke and switches out. This summons a snowstorm lasting five turns.
+Cuenta un chiste con una acogida tan fría que hace que nieve, y se cambia por un Pokémon del equipo.
+A massive prehistoric explosion. This move’s power is boosted more than usual if it’s a supereffective hit.
+Choca contra el suelo mientras se transforma. La potencia aumenta si es supereficaz.
+This move is only used by a Starmobile. It may paralyze the target.
+Puede paralizar al objetivo.
+The user retaliates with much greater force against the opponent that last inflicted damage on it.
+Devuelve al rival el último ataque recibido, pero con mucha más fuerza.
+The user captures a quick sketch, changing the Abilities of the user and its allies to the target's.
+Calca la esencia misma del objetivo para atribuir su habilidad a sí mismo y a sus aliados.
+The user attacks by discharging all of its electricity. The user will no longer be Electric type.
+Libera toda la electricidad de su cuerpo para atacar. Pierde el tipo Eléctrico.
+A futuristic electric strike. This move’s power is boosted more than usual if it’s a supereffective hit.
+Se abalanza mientras se transforma y atraviesa al rival. La potencia aumenta si es supereficaz.
+The user sharply boosts its Attack, Sp. Atk, and Speed stats by using its own HP.
+Aumenta mucho el Ataque, el Ataque Especial y la Velocidad del usuario a costa de parte de sus PS.
+The user throws a rigged bouquet of flowers at the target, which always hits and lands a critical hit.
+Lanza un ramo de flores trucado. No falla nunca y siempre asesta un golpe crítico.
+The user attacks with its huge hammer. This move can’t be used twice in a row.
+Golpea con un enorme martillo. No se puede usar dos veces seguidas.
+The user becomes highly vulnerable to attacks until its next turn after using this move.
+En el turno siguiente los ataques del rival no fallarán y causarán el doble de daño.
+The user spins the pointed part of its body at high speed to pierce the target, ignoring protections.
+Ataca rotando la parte puntiaguda de su cuerpo. Ignora movimientos como Protección.
+The user spins into the target with feet covered in thin ice. This also destroys the terrain.
+Recubre las extremidades con una capa de hielo y golpea al rival. Si hay un campo lo rompe.
+The user summons a torrent around its fist and punches at blinding speed. Always goes first.
+Envuelve el puño con un torrente y propina un golpe de alta prioridad.
+The user kowtows to make the target lower its guard, then slashes. This attack never misses.
+Se postra en ademán de reverencia para que el objetivo baje la guardia y aprovecha para atacar. No falla.
+The user attacks to avenge its allies. The move’s power increases for each defeated ally.
+Venga a sus compañeros caídos. Cuantos más se hayan debilitado, mayor será la potencia.
+The user attacks by unleashing a peculiar, mind-bending light that harshly lowers the target’s Sp. Def.
+Ataca proyectando una extraña luz que afecta a la mente y reduce mucho la Def Especial.
+This move is only used by a Starmobile. It may confuse the target.
+Puede confundir al objetivo.
+Throws out a huge mass of coins that lowers its Sp. Atk stat. Money is earned after the battle.
+Ataca arrojando muchas monedas, pero reduce su At. Especial. Aumenta la recompensa.
+Performs a spin that eliminates certain traps and hazards. This also poisons opposing Pokémon.
+Ataque giratorio que envenena al objetivo y anula efectos como atadura, constricción y drenadoras.
+This move is only used by a Starmobile. It may poison the target.
+Puede envenenar al objetivo.
+If used when the user has a Tatsugiri in its mouth, a boost occurs based on its form.
+Si lleva un Tatsugiri en la boca, aumenta una de sus características en función de su forma.
+The user’s fellows gather in droves to perform a combo attack that hits one to ten times in a row.
+Ejecuta un ataque conjunto que golpea al objetivo de una a diez veces seguidas.
+The user attacks by pouncing on the target. This also lowers the target’s Speed stat.
+Ataca abalanzándose sobre el objetivo y le reduce la Velocidad.
+The user converts its rage into energy to attack. The move’s power increases every time the user is hit.
+Convierte su rabia en energía. Cuantos más golpes haya recibido mayor será la potencia.
+The user charges and destroys enemy barriers. This move’s type depends on the user’s form.
+Este movimiento cambia de tipo en función de la forma del usuario. Destruye barreras.
+The user revives a party Pokémon that has fainted and restores half their max HP.
+Oración que revive a un Pokémon del equipo que se haya debilitado y restaura la mitad de sus PS.
+The user summons a ruinous disaster. This cuts the target’s HP in half.
+Provoca una catástrofe devastadora que reduce a la mitad los PS del objetivo.
+The user salt cures the target, inflicting damage every turn. Steel and Water types take more damage.
+El objetivo pierde PS cada turno. Afecta especialmente a Pokémon de tipo Acero y tipo Agua.
+The user creates a substitute and switches places with a party Pokémon in waiting.
+El usuario se cambia por otro Pokémon del equipo dejando un sustituto a cambio de sus PS.
+User spins a silken trap to protect itself. Lowers the Speed of any that make direct contact.
+Trampa sedosa que protege al usuario. Baja la Velocidad de quien lo toca.
+Summons a five-turn snowstorm that boosts the Defense of Ice-type Pokémon.
+Invoca una nevada durante 5 turnos que aumenta la Defensa de los Pokémon de tipo Hielo.
+Emits a spicy extract which raises the target’s Attack and lowers Defense by two stages each.
+Libera un extracto picante que aumenta mucho su Ataque, pero también reduce mucho su Defensa.
+The user inflicts damage on the target with a furious spin. This harshly lowers the user’s Speed.
+Gira violentamente sobre sí. Reduce mucho la Velocidad del usuario.
+Clears hazards and substitutes from the field. This also boosts the user’s Attack and Speed.
+Aumenta el Ataque y la Velocidad. Limpia efectos de efectos como Púas, Trampa Rocas o Sustituto.
+The user blows out raging flames as if singing a song. This also boosts the user’s Sp. Atk stat.
+Expele tórridas llamaradas como si entonara una canción. Aumenta el Ataque Especial.
+The user attacks suddenly as if leaping out from tall grass. This boosts the user's Speed stat.
+Ataca como si saltara desde la hierba alta. Aumenta su Velocidad.
+The user performs a perfectly timed triple dive, hitting the target three times in a row.
+Ejecuta una inmersión triple en perfecta sincronía que golpea al objetivo tres veces seguidas.
+The user shoots mystical beams from its eyes to inflict damage. The target is hit twice in a row.
+Emite dos misteriosos haces lumínicos por los ojos que infligen daño dos veces seguidas.
+This move is only used by a Starmobile. It may put the target to sleep.
+Puede dormir al objetivo.
+The user blasts the target with boiling-hot water whose power is boosted in harsh sunlight.
+Lanza un potente chorro de agua hirviendo al rival que aumenta su poder si hace sol.
+The user rends the target with an ethereal blade whose power is boosted on Electric Terrain.
+El usuario desgarra al objetivo con una espada etérea cuyo poder aumenta en el terreno eléctrico.
+The user unleashes the full brunt of its spirit from a blood moon. This move can't be used twice in a row.
+Ataca con toda su fuerza a través de una luna roja. No puede usarse dos veces seguidas.
+Blasts opponents with hot tea. Heals the user by half the damage dealt and may also burn targets.
+Rocía al objetivo con té y recupera la mitad de los PS del daño que produce. Puede quemar.
+An explosion of sticky candy syrup, which drop the target's Speed stat each turn for three turns.
+Impregna al objetivo con su viscoso néctar, reduciendo su Velocidad durante tres turnos.
+An ivy-wrapped cudgel strike with a high critical-hit ratio. Type changes based on the user's Mask.
+Golpea con un garrote. El tipo varía según la máscara que lleve. Suele ser crítico.
+A two-turn attack. The user boosts its Sp. Atk and then fires a high-voltage shot.
+1º turno: acumula electricidad y aumenta At. Esp. 2º turno: ataca. Si llueve ataca el 1º turno.
+When used by Terapagos in its Stellar Form, this move damages all opposing Pokémon.
+Si Terapagos lo usa en su Forma Astral, inflige daño a todos los rivales.
+Sometimes all of the user's heads shoot beams in unison, doubling this move's power.
+En ocasiones el resto de sus cabezas se unen al ataque haciendo el doble de daño.
+Protects the user from attacks. Also burns any attacker that makes contact with the user.
+Emplea pelaje para protegerse de ataques y causar quemaduras si le tocan.
+The user cleaves the target. This move hits even if the target protects itself.
+Rebana al objetivo con la luz que ha acumulado en la testa. Golpea aunque el rival se proteja.
+The user attacks by launching particle blades at the target twice in a row. This attack never misses.
+Ráfaga de cuchillas formadas por partículas que inflige daño dos veces seguidas. No falla.
+The user raises its allies’ critical hit ratio with a draconic cry. This rouses Dragon types more.
+Bramido que aumenta la probabilidad de golpe crítico de aliados, y en dos niveles si es Dragón.
+Attacks using an angelic voice. This confuses the target if its stats have been raised this turn.
+Canto angelical que confunde al objetivo si sus características han aumentado en ese turno.
+The user drops onto the target with its electrified body. If it misses, the user is hurt instead.
+Electrifica su cuerpo y salta en plancha sobre el objetivo. Si falla, se hiere a sí mismo.
+Attacks the target with unpleasant sound waves. Prevents the target from healing for two turns.
+Onda que impide al objetivo recuperar PS durante 2 turnos con movimientos, habilidades y objetos.
+An attack that hits first and makes the target flinch. Fails if the target isn't using a high priority move.
+Si el objetivo usa movimientos de prioridad se anticipa golpeándolo antes y lo amedrenta.
+Wraps the target in a toxic, corrosive chain. This may also leave the target badly poisoned.
+Apresa al objetivo con una cadena para minarle las fuerzas. Puede envenenar gravemente.
+A powerful light that defies nature, striking Fairy types and ignoring target stat changes.
+Luz devastadora que pega de forma neutra a los Pokémon de tipo hada. Ignora cambios de Def. Esp. y Evasión.

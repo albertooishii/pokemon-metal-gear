@@ -1,0 +1,181 @@
+# Eventos del Muelle (mapa 76), fieles a MGS1: codec de Campbell, 3 guardias Genoma (uno baja en el ascensor), 3 raciones, ascensor.
+require_relative "evlib"
+SW_ELEVATOR_GUARD = 101
+SW_ELEVATOR_SCENE = 102
+SW_ELEVATOR_CALLED = 104
+SW_DOCK_INTRO = 105       # escena inicial (Liquid sube) terminada: aparece el guardia Bravo
+SW_ELEVATOR_UP = 106      # el montacargas esta arriba: se ve el foso
+SW_LIFT_TITLE = 108       # ya se vio el titulo en la subida del ascensor
+LIQUID, SOLDIER, PLATFORM = 11, 12, 26
+PIT_IDS = (20...26).to_a
+HELIPORT = [77, 19, 46, 8]   # mapa, x, y, direccion: plataforma del ascensor en el Helipuerto
+
+# en cada parada de una ronda, el guardia se queda quieto 2 s y mira 8 s a cada lado de su camino (nunca hacia atras:
+# la espalda queda libre para acercarse y estrangularlo). Esperas en veinteavos de segundo.
+def look_after(d) = [[:wait, 40]] + (%i[up down].include?(d) ? [:turn_left, [:wait, 160], :turn_right, [:wait, 160]] : [:turn_up, [:wait, 160], :turn_down, [:wait, 160]])
+
+def guard(id, x, y, n, dir, patrol, switch: nil)
+  battle = cmds {
+    script "pbTrainerIntro(:GENOMESOLDIER)"
+    script "pbNoticePlayer(get_self)"
+    say "\\b¿¡Quién anda ahí!? ¡Intruso! ¡Sacad vuestros Pokémon!"
+    script "pbMGGuardPartner"                               # si otro guardia te persigue pegado a ti: combate doble
+    if_script("TrainerBattle.start(:GENOMESOLDIER, \"#{n}\")") { self_switch "A", true }
+    script "pbTrainerEnd"
+  }
+  # derrotado: se queda "fuera de combate"; al salir del mapa y volver ya no esta (pagina B, la pone sigilo.rb).
+  # Sin mensaje: se le puede pasar por encima y, si estorbaba (p. ej. delante de un conducto), A usa lo de delante.
+  after = cmds {}
+  pages = [page(graphic: "trainer_GENOMESOLDIER", dir: dir, trigger: 2, list: battle, route: patrol && route(patrol), switch: switch, speed: 2, freq: 6),   # ronda a paso tranquilo (0,5 s por casilla)
+           page(graphic: "genome_down", dir: 2, list: after, self_sw: "A", switch: switch, through: true, step_anime: true, dir_fix: true),   # KO en el suelo; no tapa el paso
+           page(self_sw: "B")]
+  pages.unshift(page) if switch            # pagina 0 vacia: invisible hasta que se active el interruptor
+  event(id, "Guard(4)", x, y, pages)
+end
+
+def ration(id, x, y, item = ":POTION", qty = 1)
+  event(id, "Item", x, y, [page(graphic: "Object ball", list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } }),
+                           page(self_sw: "A")])
+end
+
+def dock_events
+  ev = {}
+  # 1: llegada. Snake asoma en el agua; Liquid habla con un soldado en el montacargas y sube; Snake sale y llama al Coronel
+  ev[1] = event(1, "Llegada al muelle", 0, 0, [
+    page(trigger: 3, list: cmds {
+      # Snake ha salido buceando del VOA (16,57) por la cueva: emerge en el agua clara (16,54) y nada hasta (16,52)
+      wait 20
+      script "MGPuddles.emerge($game_player)"                # la cabeza asoma y el agua le baja hasta la cintura
+      wait 10
+      move -1, [:up, :up]
+      wait_moves
+      wait 10
+      script "MGBinoculars.show_view(16, 6, 4)"               # desde el agua, Snake recorre el muelle con los prismaticos
+      wait 20
+      say "Hombre con gabardina: ¡Esté alerta! Llegará por aquí... estoy seguro."
+      say "Soldado Genoma: ¡Sí, señor!"
+      say "Hombre con gabardina: Voy a liquidar un par de malditos y pesados Beedrill."
+      se "Elevator moving"                                    # la plataforma sube por la torre con Liquid encima, quieto
+      move_nowait PLATFORM, [:through_on, [:speed, 2], [:wait, 6]] + [:up] * 5 + [[:opacity, 0]]   # sube hasta salir de plano
+      move_nowait LIQUID, [:dir_fix_on, :walk_anim_off, :through_on, [:speed, 2], [:wait, 6]] + [:up] * 5 + [[:opacity, 0]]
+      wait_moves
+      switch SW_ELEVATOR_UP, true
+      script "pbSEStop; pbSetSelfSwitch(#{LIQUID}, \"A\", true)"
+      wait 20
+      move_nowait SOLDIER, [:turn_down, [:wait, 10]] + [:down] * 4 + [:left] * 9
+      script "MGBinoculars.hide_view"                         # corte directo a Snake
+      move -1, [:up] * 4 + [:left] * 4 + [:up] * 4 + [:left] * 4   # del canal (16,52) sube por la escalera a la cornisa baja (8,44)
+      wait_moves
+      script "pbSetSelfSwitch(#{SOLDIER}, \"A\", true)"
+      switch SW_DOCK_INTRO, true
+      wait 10
+      # Snake llama al Coronel
+      script "MGCodec.open(:campbell, \"140.85\")"
+      say "Snake: Al habla Snake. Coronel, ¿puede oírme?"
+      say "Campbell: Alto y claro. ¿Cuál es la situación, Snake?"
+      say "Snake: Parece que el ascensor que hay detrás es el único camino."
+      say "Campbell: Como yo esperaba. Use el ascensor para subir a la superficie. Y asegúrese de que nadie le vea."
+      say "Campbell: Si es necesario, contácteme por Códec. La frecuencia es 140.85. Puede llamarme desde el menú."
+      say "Campbell: Cuando contactemos con usted, el Códec emitirá un pitido."
+      say "Campbell: El receptor del Códec estimula directamente los huesecillos de su oreja. Sólo usted podrá escucharlo."
+      say "Campbell: Y tenga cuidado: los soldados Genoma llevan Pokémon. Si le descubren, no dudarán en usarlos contra usted."
+      say "Snake: Bien, estoy listo para ir."
+      script "MGCodec.close"
+      self_switch "A", true
+    }),
+    page(self_sw: "A")])
+  # 13: consejo de Campbell al acercarse por primera vez al paso bajo el conducto
+  rx, ry, rw, rh = 6, 37, 3, 3                           # RACK de tools/layout_dock.py
+  # (la deteccion va en paralelo, pero la llamada en autorun: abrir el codec desde un proceso paralelo lo re-ejecuta en bucle)
+  ev[13] = event(13, "Codec arrastrarse", 3, 0, [
+    page(trigger: 4, switch: SW_DOCK_INTRO, list: cmds {
+      if_script("$game_player.y.between?(#{ry + rh}, #{ry + rh + 2}) && $game_player.x.between?(#{rx - 1}, #{rx + rw})") { self_switch "A", true }
+    }),
+    page(trigger: 3, self_sw: "A", list: cmds {
+      script "MGCodec.call(:campbell, \"140.85\")"
+      say "Campbell: Snake, tendrá que gatear para pasar por ahí."
+      say "Campbell: Primero agáchese pulsando el botón de agacharse y luego use la cruceta para gatear en la dirección que quiera."
+      say "Naomi: Ten mucho cuidado. Gateando avanzarás despacio... aunque a los guardias les costará más verte."
+      say "Campbell: Para ponerse de pie, pulse otra vez el botón de agacharse."
+      script "MGCodec.close"
+      self_switch "B", true
+    }),
+    page(self_sw: "B")])
+  # 14: al volver del Helipuerto, Alfa (que se quedo en el muelle) aparece haciendo su ronda, no encima del montacargas
+  ev[14] = event(14, "Alfa vuelve", 4, 0, [
+    page(trigger: 4, switch: SW_ELEVATOR_GUARD, list: cmds {
+      script "a = $game_map.events[3]; (a.moveto(18, 18); a.instance_variable_set(:@move_route_index, 15)) if a && a.x == 16 && a.y == 5 && $game_player.y <= 7 && !$game_switches[#{SW_ELEVATOR_SCENE}]"   # en su ronda: la primera parada (tras 2 a la derecha y 13 abajo)
+      c(116)                                           # borrar evento hasta que se recargue el mapa
+    })])
+  # 27: el VOA posado en el fondo del agua honda, de donde sale Snake buceando
+  ev[27] = event(27, "VOA", 16, 57, [page(graphic: "voa_shadow", dir: 2, through: true, dir_fix: true, opacity: 120)])
+  # 11: Liquid en el montacargas (solo en la escena inicial)
+  ev[LIQUID] = event(LIQUID, "Liquid", 16, 5, [page(graphic: "liquid", dir: 2), page(self_sw: "A")])
+  # 12: soldado que habla con Liquid; despues se va a su puesto (7,11), donde aparece Bravo
+  ev[SOLDIER] = event(SOLDIER, "Soldado escena", 16, 7, [page(graphic: "trainer_GENOMESOLDIER", dir: 8), page(self_sw: "A")])
+  # 20-25: foso del montacargas (tiles extra del tileset), siempre ahi; 26: la plataforma (evento que sube y baja), encima
+  B["pit"].each_with_index do |(x, y, t), i|
+    ev[PIT_IDS[i]] = event(PIT_IDS[i], "Foso", x, y, [page(tile: 384 + t, through: true),             # plataforma abajo: se pisa
+                                                       page(tile: 384 + t, switch: SW_ELEVATOR_UP)])     # arriba: no se pasa
+  end
+  ev[PLATFORM] = event(PLATFORM, "Plataforma", 16, 5, [page(graphic: "lift_platform", dir: 2, through: true, dir_fix: true),
+                                                     page(switch: SW_ELEVATOR_UP)])
+  # 2: tras llamar al ascensor, tarda unos segundos en bajar (tiempo para esconderse) y lanza la cinematica
+  ev[2] = event(2, "Ascensor baja", 1, 0, [
+    page(trigger: 4, switch: SW_ELEVATOR_CALLED, list: cmds {
+      wait 160                                            # ~8 s
+      switch SW_ELEVATOR_SCENE, true
+      self_switch "A", true
+    }),
+    page(self_sw: "A")])
+  # 3-5: guardias
+  ev[3] = guard(3, 16, 5, "Alfa", 2, [:right] * 2 + [:down] * 13 + look_after(:down) + [:right] * 11 + look_after(:right) + [:down] * 10 + look_after(:down) +
+                              [:left] * 11 + look_after(:left) + [:up] * 23 + [:left] * 2 + look_after(:left), switch: SW_ELEVATOR_GUARD)   # del montacargas rodea los contenedores de la derecha y vuelve
+  ev[4] = guard(4, 7, 11, "Bravo", 2, [:down] * 17 + look_after(:down) + [:right] * 10 + look_after(:right) + [:up] * 17 + look_after(:up) + [:left] * 10 + look_after(:left), switch: SW_DOCK_INTRO)   # rodea los contenedores de la izquierda
+  ev[5] = guard(5, 6, 32, "Charlie", 6, [:right] * 24 + look_after(:right) + [:up] * 3 + [:left] * 11 + look_after(:left) + [:down] * 4 + [:left] * 13 + look_after(:left) + [:up])   # sobre el agua, con un bucle a la derecha (no baja a la cornisa de llegada)
+  # 6-8: raciones (noreste tras los palés, este junto a la balsa, suroeste en la cornisa)
+  ev[6] = ration(6, 30, 6, ":POKEBALL"); ev[7] = ration(7, 29, 37); ev[8] = ration(8, 7, 48, ":POKEBALL", 5)   # Poke Balls: esquina tras las cajas (pegada a las vallas) y, al empezar
+                                                                                                    #   (en la cornisa, antes del conducto), cinco; una sola racion
+  # 10: cinematica: la camara va al montacargas, la plataforma baja con el guardia encima y la camara vuelve a Snake
+  ev[10] = event(10, "Escena ascensor", 2, 0, [
+    page(trigger: 3, switch: SW_ELEVATOR_SCENE, list: cmds {
+      script "pbScrollMapTo(16, 10, 4)"
+      switch SW_ELEVATOR_GUARD, true                      # el guardia baja montado en la plataforma
+      script "$game_map.events[#{PLATFORM}].moveto(16, 0); $game_map.events[3].moveto(16, 0)"   # desde lo alto (fuera de plano)
+      switch SW_ELEVATOR_UP, false
+      script "$game_map.refresh"                          # cambiar de pagina ahora: si no, el refresco del siguiente fotograma cancela las rutas
+      move_nowait 3, [:dir_fix_on, :walk_anim_off, :through_on, [:speed, 2]] + [:down] * 5 + [:through_off, :walk_anim_on, :dir_fix_off, [:speed, 3]]
+      move PLATFORM, [:through_on, [:speed, 2]] + [:down] * 5
+      wait_moves
+      script "pbSEStop"                                   # para el sonido del ascensor al llegar
+      wait 30
+      script "pbScrollMapToPlayer(4)"
+      switch SW_ELEVATOR_SCENE, false
+      self_switch "A", true
+    }),
+    page(self_sw: "A")])
+  # 9: panel del ascensor: 1) llamarlo (baja con un guardia); 2) cuando ya ha bajado, subir al helipuerto
+  m, x, y, d = HELIPORT
+  ev[9] = event(9, "Ascensor", 18, 4, [
+    page(dir: 8, list: cmds {
+      say "Es el panel de llamada del ascensor. ¿Llamarlo?"
+      if_yes {
+      se "Elevator moving"
+      say "Snake: (El ascensor está bajando... Será mejor que no me vean aquí.)"
+      switch SW_ELEVATOR_CALLED, true
+      }
+    }),
+    page(dir: 8, switch: SW_ELEVATOR_CALLED, list: cmds { say "El ascensor está bajando." }),
+    page(dir: 8, switch: SW_ELEVATOR_GUARD, list: cmds {
+      say "El ascensor está aquí. ¿Subir al helipuerto?"
+      if_yes {
+      if_else("FileTest.exist?(\"Data/Map%03d.rxdata\")" % m,
+        proc {
+          script "pbBGMFade(1.0); MGLift.ride(!$game_switches[#{SW_LIFT_TITLE}]); $game_switches[#{SW_LIFT_TITLE}] = true"
+          transfer m, x, y, d
+        },
+        proc { say "El ascensor no responde... (el helipuerto todavía está en construcción)" })
+      }
+    })])
+  ev
+end

@@ -1,0 +1,354 @@
+# Aplica todos los cambios de PBS del juego partiendo de tools/orig/. Uso: ruby tools/pbs.rb
+O = "tools/orig"; P = "game/PBS"
+def rd(f) = File.read("#{O}/#{f}", encoding: "UTF-8")
+def wr(f, s) = File.binwrite("#{P}/#{f}", s)
+def add(s, block) = s.sub(/\r?\n?\z/, "\r\n") + "#-------------------------------\r\n" + block.gsub(/\r?\n/, "\r\n")
+
+md = rd("metadata.txt").sub("Home = 3,7,5,8", "Home = 76,8,44,8")
+md = md.sub("WildBattleBGM = Battle wild", "WildBattleBGM = Combate salvaje")   # "Ninja Mode" de MGS VR Missions (MIDI de fans, tools/mid_src/Ninja_Mode.mid)
+md = md.sub("TrainerType = POKEMONTRAINER_Red", "TrainerType = SNAKE").sub("WalkCharset = trainer_POKEMONTRAINER_Red", "WalkCharset = snake_walk").sub("RunCharset = boy_run", "RunCharset = snake_crouch")
+wr("metadata.txt", md)
+
+wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
+  [076]   # Shadow Moses Dock
+  Name = Muelle de Shadow Moses
+  Outdoor = false
+  ShowArea = true
+  BattleBack = dock
+  MapPosition = 0,13,12
+  #-------------------------------
+  [077]   # Shadow Moses Heliport
+  Name = Helipuerto de Shadow Moses
+  Outdoor = true
+  ShowArea = true
+  Weather = Snow,100
+  BattleBack = heliport
+  MapPosition = 0,13,11
+  #-------------------------------
+  [080]   # Heliport Store
+  Name = Almacén del helipuerto
+  Outdoor = false
+  ShowArea = false
+  MapPosition = 0,13,11
+  #-------------------------------
+  [079]   # Heliport Truck
+  Name = Camión del helipuerto
+  Outdoor = false
+  ShowArea = false
+  MapPosition = 0,13,11
+  #-------------------------------
+  [081]   # Heliport Medical Tent
+  Name = Carpa médica
+  Outdoor = false
+  ShowArea = false
+  MapPosition = 0,13,11
+  #-------------------------------
+  [082]   # Heliport Duct Up
+  Name = Conducto de ventilación
+  Outdoor = false
+  ShowArea = true
+  BattleBack = duct
+  MapPosition = 0,13,11
+  #-------------------------------
+  [083]   # Heliport Duct Low
+  Name = Conducto de ventilación
+  Outdoor = false
+  ShowArea = true
+  BattleBack = duct
+  MapPosition = 0,13,11
+  #-------------------------------
+  [078]   # Tank Hangar
+  Name = Hangar de tanques
+  Outdoor = false
+  ShowArea = true
+  BattleBack = hangar
+  MapPosition = 0,13,10
+  #-------------------------------
+  [086]   # Basement B1
+  Name = Sótano B1
+  Outdoor = false
+  ShowArea = true
+  BattleBack = b1
+  MapPosition = 0,13,10
+  #-------------------------------
+  [087]   # Basement B1 Duct
+  Name = Conducto de ventilación
+  Outdoor = false
+  ShowArea = true
+  BattleBack = duct
+  MapPosition = 0,13,10
+  #-------------------------------
+  [088]   # Basement B2 (Armory)
+  Name = Armería
+  Outdoor = false
+  ShowArea = true
+  BattleBack = b2
+  MapPosition = 0,13,10
+  #-------------------------------
+  [089]   # Basement B2 South
+  Name = Armería Sur
+  Outdoor = false
+  ShowArea = true
+  BattleBack = b2
+  MapPosition = 0,13,10
+  #-------------------------------
+  [090]   # Cargo Door
+  Name = Puerta de carga
+  Outdoor = false
+  ShowArea = true
+  BattleBack = hangar
+  MapPosition = 0,13,10
+T
+
+wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
+  [SNAKE]
+  Name = Agente
+  Gender = Male
+  BaseMoney = 60
+  #-------------------------------
+  [GENOMESOLDIER]
+  Name = Soldado Genoma
+  Gender = Male
+  BaseMoney = 40
+  BattleBGM = Combate Genoma
+  #-------------------------------
+  [MERYL]
+  Name = Mujer
+  Gender = Female
+  BaseMoney = 0
+  #-------------------------------
+  [OCELOT]
+  Name = Revolver
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Combate jefe
+T
+
+wr("trainers.txt", add(rd("trainers.txt"), <<~T))
+  [GENOMESOLDIER,Alfa]
+  LoseText = ¡Ugh...! ¿Qué ha sido eso...?
+  Pokemon = ZUBAT,2
+  Pokemon = HOUNDOUR,3
+  #-------------------------------
+  [GENOMESOLDIER,Bravo]
+  LoseText = Tenía que haber pedido refuerzos...
+  Pokemon = VOLTORB,2
+  #-------------------------------
+  [GENOMESOLDIER,Charlie]
+  LoseText = Zzz... ¿eh? ¿Qué...?
+  Pokemon = ZUBAT,2
+  #-------------------------------
+  [GENOMESOLDIER,Delta]
+  LoseText = ¡La puerta...! Tenía que vigilar la puerta...
+  Pokemon = SNOVER,3
+  Pokemon = MAGNEMITE,4
+  #-------------------------------
+  [GENOMESOLDIER,Eco]
+  LoseText = ¿Cómo has llegado hasta aquí...?
+  Pokemon = SWINUB,3
+  #-------------------------------
+  [GENOMESOLDIER,Foxtrot]
+  LoseText = Con este frío no se puede pelear...
+  Pokemon = SNEASEL,4
+  #-------------------------------
+  [GENOMESOLDIER,Golf]
+  LoseText = Me he quedado helado...
+  Pokemon = SNOVER,4
+  #-------------------------------
+  [GENOMESOLDIER,Hotel]
+  LoseText = Desde ahí arriba no te vi venir...
+  Pokemon = SNORUNT,4
+  #-------------------------------
+  [GENOMESOLDIER,India]
+  LoseText = ¿Cómo has subido sin que te viera...?
+  Pokemon = ZUBAT,3
+  #-------------------------------
+  [GENOMESOLDIER,Juliet]
+  LoseText = Solo estaba descansando los ojos...
+  Pokemon = DROWZEE,4
+  #-------------------------------
+  [GENOMESOLDIER,Kilo]
+  LoseText = ¿Cómo has entrado en el hangar...?
+  Pokemon = MACHOP,6
+  #-------------------------------
+  [GENOMESOLDIER,Lima]
+  LoseText = Tenía que haber vigilado los tanques...
+  Pokemon = MAGNEMITE,6
+  #-------------------------------
+  [GENOMESOLDIER,Mike]
+  LoseText = Nadie pasa por el portón... salvo tú.
+  Pokemon = KOFFING,7
+  #-------------------------------
+  [GENOMESOLDIER,Papa]
+  LoseText = ¡Mi Geodude...! Nadie nos dijo que el intruso llevaba Pokémon.
+  Pokemon = GEODUDE,9
+  #-------------------------------
+  [GENOMESOLDIER,Quebec]
+  LoseText = Nos dijeron que solo había una prisionera...
+  Pokemon = MAKUHITA,9
+  #-------------------------------
+  [GENOMESOLDIER,Tango]
+  LoseText = Imposible... ¡son dos!
+  Pokemon = ELEKID,10
+  #-------------------------------
+  [GENOMESOLDIER,Uniform]
+  LoseText = Había que haber traído más hombres...
+  Pokemon = BRONZOR,10
+  #-------------------------------
+  [GENOMESOLDIER,Romeo]
+  LoseText = ¿Cómo has bajado hasta la Armería?
+  Pokemon = MACHOP,11
+  Pokemon = MAGNEMITE,11
+  #-------------------------------
+  [GENOMESOLDIER,Sierra]
+  LoseText = Aquí abajo nadie me oye pedir refuerzos...
+  Pokemon = ZUBAT,11
+  Pokemon = KOFFING,12
+  #-------------------------------
+  [OCELOT,Ocelot]
+  LoseText = Mmm, no está nada mal...
+  Pokemon = SHINX,12
+  Pokemon = CLAUNCHER,12
+  Pokemon = SNEASEL,12
+      Moves = SCRATCH,AERIALACE,TAUNT,QUICKATTACK
+  Pokemon = GLAMEOW,12
+  Pokemon = LIEPARD,12
+      Moves = AERIALACE,SANDATTACK,FAKEOUT,FURYSWIPES
+  Pokemon = MEOWTH,14
+      Moves = FAKEOUT,AERIALACE,SCRATCH,PAYDAY
+  #-------------------------------
+  [MERYL,misteriosa]
+  Pokemon = GROWLITHE,14
+  Pokemon = PAWNIARD,11
+  Pokemon = NIDORANfE,11
+  Pokemon = STARLY,11
+T
+
+wr("encounters.txt", add(rd("encounters.txt"), <<~T))
+  [076] # Shadow Moses Dock
+  Land,7
+      40,ZUBAT,2,3
+      30,KRABBY,2,3
+      20,SHELLDER,2,3
+      10,MAGNEMITE,3
+  #-------------------------------
+  [077] # Shadow Moses Heliport (hierba alta nevada a la derecha)
+  Land,21
+      30,SNORUNT,5,6
+      30,SWINUB,5,6
+      20,SNOVER,5,6
+      10,SNEASEL,6
+      10,DELIBIRD,6
+  #-------------------------------
+  [083] # Heliport Duct Low (ratas del conducto inundado)
+  Cave,4
+      100,RATTATA,3,4
+  #-------------------------------
+  [089] # Basement B2 South (en los pasillos, no en la sala de Ocelot: salvajes.rb)
+  Cave,8
+      25,MAGNEMITE,13,15
+      25,VOLTORB,13,15
+      20,GEODUDE,14,16
+      15,KLINK,14,16
+      15,ARON,14,16
+T
+# objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
+wr("items.txt", add(rd("items.txt"), <<~T))
+  [CARDBOARDBOXA]
+  Name = Caja de cartón A
+  NamePlural = Cajas de cartón A
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Una caja de cartón. Si te metes dentro y no te mueves, los guardias no te ven. Úsala otra vez para salir.
+  #-------------------------------
+  [CHAFFGRENADE]
+  Name = Granada chaff
+  NamePlural = Granadas chaff
+  Pocket = 1
+  Price = 0
+  FieldUse = Direct
+  Description = Esparce láminas metálicas que bloquean durante un rato cámaras, puertas electrónicas... y tu radar.
+  #-------------------------------
+  [STUNGRENADE]
+  Name = Granada aturdidora
+  NamePlural = Granadas aturdidoras
+  Pocket = 1
+  Price = 0
+  FieldUse = Direct
+  Description = Un fogonazo cegador. Los guardias cercanos que la vean quedan aturdidos unos segundos.
+  #-------------------------------
+  [CIGARETTES]
+  Name = Cigarrillos
+  NamePlural = Cigarrillos
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Tabaco de contrabando. Snake los coló en la misión. El humo deja ver cosas que a simple vista no se ven...
+  #-------------------------------
+  [BINOCULARS]
+  Name = Prismáticos
+  NamePlural = Prismáticos
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Permiten mirar a lo lejos. Mueve la vista con la cruceta.
+  #-------------------------------
+  [VIAL]
+  Name = Vial
+  NamePlural = Viales
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Jeringa de primeros auxilios: cura a todo el equipo. Se rellena en las carpas médicas.
+  #-------------------------------
+  [C4]
+  Name = C4
+  NamePlural = C4
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = Explosivo plástico. Vuela las paredes tapadas con cemento: ponte delante de la pared y pulsa el botón A.
+  #-------------------------------
+  [OPTICALDISC]
+  Name = Disco óptico
+  NamePlural = Discos ópticos
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = Se lo dio Baker. La única copia de todos los datos del ejercicio de Metal Gear.
+  #-------------------------------
+  [THERMALGOGGLES]
+  Name = Gafas térmicas
+  NamePlural = Gafas térmicas
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Gafas de visión térmica. Muestran el calor: rayos infrarrojos, trampas y Pokémon enterrados. Úsalas para ponértelas o quitártelas.
+  #-------------------------------
+  [MINEDETECTOR]
+  Name = Detector de minas
+  NamePlural = Detectores de minas
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = Detecta lo que hay enterrado cerca. Los Voltorb ocultos bajo el suelo aparecen en el radar.
+T
+cards = (1..7).map do |n|
+  <<~C
+    [KEYCARD#{n}]
+    Name = Tarjeta Nv#{n}
+    NamePlural = Tarjetas Nv#{n}
+    Pocket = 8
+    Price = 0
+    Flags = KeyItem
+    Description = Tarjeta de seguridad de nivel #{n}. Abre las puertas de nivel #{n} o inferior.
+  C
+end
+wr("items.txt", add(File.read("#{P}/items.txt", encoding: "UTF-8"), cards.join("#-------------------------------\n")))
+puts "PBS aplicados"

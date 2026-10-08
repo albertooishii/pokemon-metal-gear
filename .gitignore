@@ -1,0 +1,25 @@
+# Builds para JoiPlay
+dist/
+
+# Material de referencia (arte, mapas y sonidos de terceros: Konami, Nintendo, kits de la comunidad); solo para consulta local
+referencias/
+
+# Trabajo intermedio: capturas, imagenes de Gemini, descargas (PokeAPI, pack Gen 9), clips, bloques generados y partidas de prueba.
+# Se regenera con las herramientas de tools/ (orden en AGENTS.md). Solo se guardan las copias del arte aprobado.
+work/*
+!work/backup_sprites/
+
+# Motor y bibliotecas (se compilan o se descargan aparte: mkxp-z, Ruby)
+game/mkxp-z.x86_64
+game/Game.exe
+game/animmaker.exe
+game/extendtext.exe
+game/*.dll
+game/stdlib/
+
+# Registros y archivos temporales
+*.log
+*.tar
+*.rar
+__pycache__/
+*.pyc

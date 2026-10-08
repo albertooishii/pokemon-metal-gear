@@ -1,0 +1,236 @@
+# Nombres oficiales en espanol (Espana) que no estan en PokeAPI, comprobados en WikiDex (tipo <tab> ingles <tab> espanol)
+ABILITY_NAMES	Fire Mane	Crin de Fuego
+ABILITY_NAMES	Eelevate	Impulso Anguila
+ABILITY_NAMES	Aura Guard	Aura Protectora
+MOVE_NAMES	Nihil Light	Luz Devastadora
+ITEM_NAMES	Hopo Berry	Baya Lupu
+ITEM_NAMES	Fresh-Start Mochi	Mochi Reinicio
+ITEM_NAMES	Indigo Disk	Disco Índigo
+ITEM_NAMES	Mythical Pecha Berry	Baya Meloc Singular
+ITEM_NAMES	Synchro Machine	Sincromisor
+ITEM_NAMES	Briar's Book	Libro de Brie
+ITEM_NAMES	Mega Shard	Megaesquirla
+ITEM_NAMES	Red Canari Plush	Amuleto de Naria Rojo
+ITEM_NAMES	Gold Canari Plush	Amuleto de Naria Dorado
+ITEM_NAMES	Pink Canari Plush	Amuleto de Naria Rosa
+ITEM_NAMES	Green Canari Plush	Amuleto de Naria Verde
+ITEM_NAMES	Blue Canari Plush	Amuleto de Naria Azul
+ITEM_NAMES	Canari Bread	Pan de Naria
+ITEM_NAMES	Lumiosian Butter	Mantequilla de Luminalia
+ITEM_NAMES	Nice Butter	Supermantequilla
+ITEM_NAMES	Great Butter	Hipermantequilla
+ITEM_NAMES	Amazing Butter	Ultramantequilla
+ITEM_NAMES	Supreme Butter	Mantequilla Máxima
+ITEM_NAMES	Hyperspace Butter	Mantequilla Dimensional
+ITEM_NAMES	Hoennian Salt	Sal Gruesa de Hoenn
+ITEM_NAMES	Épice Noire	Especia Negra
+ITEM_NAMES	Arboliva Oil	Aceite de Arboliva
+SPECIES_FORM_NAMES	Hisuian	de Hisui
+SPECIES_FORM_NAMES	Paldean	de Paldea
+SPECIES_FORM_NAMES	Paldean (Combat Breed)	de Paldea (Raza Combatiente)
+SPECIES_FORM_NAMES	Paldean (Blaze Breed)	de Paldea (Raza Ardiente)
+SPECIES_FORM_NAMES	Paldean (Aqua Breed)	de Paldea (Raza Acuática)
+SPECIES_FORM_NAMES	White-Striped	Rayas Blancas
+SPECIES_FORM_NAMES	Bloodmoon Ursaluna	Luna Carmesí
+SPECIES_FORM_NAMES	Therian Form	Forma Tótem
+SPECIES_FORM_NAMES	Three-Segment Form	Forma Trinodular
+SPECIES_FORM_NAMES	Hero Form	Forma Heroica
+SPECIES_FORM_NAMES	Family of Three	Familia de Tres
+SPECIES_FORM_NAMES	Droopy Form	Forma Lánguida
+SPECIES_FORM_NAMES	Stretchy Form	Forma Recta
+SPECIES_FORM_NAMES	Blue Plumage	Plumaje Azul
+SPECIES_FORM_NAMES	Yellow Plumage	Plumaje Amarillo
+SPECIES_FORM_NAMES	White Plumage	Plumaje Blanco
+SPECIES_FORM_NAMES	Roaming Form	Forma Andante
+SPECIES_FORM_NAMES	Terastal Teal Mask	Máscara Turquesa Teracristal
+SPECIES_FORM_NAMES	Terastal Wellspring Mask	Máscara Fuente Teracristal
+SPECIES_FORM_NAMES	Terastal Hearthflame Mask	Máscara Horno Teracristal
+SPECIES_FORM_NAMES	Terastal Cornerstone Mask	Máscara Cimiento Teracristal
+SPECIES_FORM_NAMES	Mega Magearna (Original Color)	Mega-Magearna (Color Original)
+SPECIES_FORM_NAMES	Mega Tatsugiri (Curly Form)	Mega-Tatsugiri (Forma Curvada)
+SPECIES_FORM_NAMES	Mega Tatsugiri (Droopy Form)	Mega-Tatsugiri (Forma Lánguida)
+SPECIES_FORM_NAMES	Mega Tatsugiri (Stretchy Form)	Mega-Tatsugiri (Forma Recta)
+# Traducciones propias (sin texto oficial en espanol): descripciones de Z-A, mega-habilidades, mensajes de combate del plugin
+# del pack (SCRIPT_TEXTS) y cuatro categorias de megas de Z-A (Plácido, Pesadilla, Clarividencia; Solemne si es oficial: WikiDex)
+ABILITY_DESCRIPTIONS	Uses its moves as if in sunny weather.	Usa sus movimientos como si hiciera sol.
+ABILITY_DESCRIPTIONS	Normal-type moves become Dragon-type and powered.	Sus movimientos de tipo Normal pasan a ser de tipo Dragón y son más potentes.
+ABILITY_DESCRIPTIONS	Contact moves deals a quarter of damage against protections.	Sus movimientos de contacto causan un cuarto del daño aunque el rival se proteja.
+ABILITY_DESCRIPTIONS	Burns the attacker when hit by a damaging move.	Quema al atacante cuando recibe un movimiento que causa daño.
+ABILITY_DESCRIPTIONS	Powers up Fire-type moves.	Potencia los movimientos de tipo Fuego.
+ABILITY_DESCRIPTIONS	Immune to Ground-type moves. Boosts best stat when it deals a KO.	Inmune a los movimientos de tipo Tierra. Al debilitar a un rival, sube su mejor característica.
+ABILITY_DESCRIPTIONS	Halves the damage from contact moves.	Reduce a la mitad el daño de los movimientos de contacto.
+ITEM_DESCRIPTIONS	A Berry that can be fed to a Pokémon to restore its PP.	Una baya que, al dársela a un Pokémon, le restaura PP.
+ITEM_DESCRIPTIONS	A mysterious ball that can be thrown at wild Pokémon in order to catch them.	Una misteriosa Ball que se lanza a los Pokémon salvajes para atraparlos.
+ITEM_DESCRIPTIONS	A mysterious ball that provides a higher success catch rate than a standard Poké Ball.	Una misteriosa Ball con un índice de captura mayor que el de una Poké Ball normal.
+ITEM_DESCRIPTIONS	A mysterious ball that provides an even higher success catch rate than a Great Ball does.	Una misteriosa Ball con un índice de captura aún mayor que el de una Super Ball.
+ITEM_DESCRIPTIONS	A ball that flies fast and true ideal for catching nimble Pokémon or Pokémon that fly high in the air.	Una Ball que vuela rápida y certera, ideal para atrapar Pokémon ágiles o que vuelan alto.
+ITEM_DESCRIPTIONS	An improvement on the original Feather Ball design. It has a higher success rate than the Feather Ball.	Una mejora de la Pluma Ball original. Su índice de captura es mayor que el de la Pluma Ball.
+ITEM_DESCRIPTIONS	The ultimate iteration of the Feather Ball. It has an even higher success rate than the Wing Ball does.	La versión definitiva de la Pluma Ball. Su índice de captura es aún mayor que el de la Ala Ball.
+ITEM_DESCRIPTIONS	A ball that is too heavy to throw, but it is highly effective to an unsuspecting Pokémon.	Una Ball demasiado pesada para lanzarla lejos, pero muy eficaz contra un Pokémon desprevenido.
+ITEM_DESCRIPTIONS	An improvement on the original Heavy Ball design. It has a higher success rate than the Heavy Ball.	Una mejora de la Peso Ball original. Su índice de captura es mayor que el de la Peso Ball.
+ITEM_DESCRIPTIONS	The ultimate iteration of the Heavy Ball. It has an even higher success rate than the Leaden Ball does.	La versión definitiva de la Peso Ball. Su índice de captura es aún mayor que el de la Plomo Ball.
+ITEM_DESCRIPTIONS	An irreplicable Poké Ball that was once used to catch the frenzied Pokémon at the Temple of Sinnoh.	Una Poké Ball irrepetible que se usó para atrapar al Pokémon frenético del Templo de Sinnoh.
+ITEM_DESCRIPTIONS	A strange looking Poke Ball that arrived from the past Sinnoh.	Una Poké Ball de aspecto extraño llegada de la Sinnoh del pasado.
+ITEM_DESCRIPTIONS	The latest model of smartphone. A Rotom lives within it, and it can be used to run all sorts of handy apps.	El último modelo de smartphone. Dentro vive un Rotom y tiene todo tipo de aplicaciones útiles.
+ITEM_DESCRIPTIONS	A device that synchronizes your mind and feelings with your Pokémon's as one. It's still a prototype—hence.	Un aparato que sincroniza tu mente y tus sentimientos con los de tu Pokémon. Aún es un prototipo.
+ITEM_DESCRIPTIONS	A proof copy of the exploration notes, along with Briar's thoughts covering the Area Zero Underdepths.	Una prueba de imprenta de las notas de la expedición, con las reflexiones de Brie sobre el Subsuelo del Área Cero.
+ITEM_DESCRIPTIONS	A mysterious shard found by smashing Mega Crystals. It seems that some people collect these shards.	Un misterioso fragmento que se obtiene al romper Megacristales. Al parecer, hay quien los colecciona.
+ITEM_DESCRIPTIONS	A Canari plush holding a red charm. It slightly boosts the Exp. Points that Pokémon can get.	Un muñeco de Naria con un amuleto rojo. Aumenta un poco los puntos de experiencia que consiguen los Pokémon.
+ITEM_DESCRIPTIONS	A Canari plush holding a red charm. It boosts the Exp. Points that Pokémon can get.	Un muñeco de Naria con un amuleto rojo. Aumenta los puntos de experiencia que consiguen los Pokémon.
+ITEM_DESCRIPTIONS	A Canari plush holding a red charm. It greatly boosts the Exp. Points that Pokémon can get.	Un muñeco de Naria con un amuleto rojo. Aumenta mucho los puntos de experiencia que consiguen los Pokémon.
+ITEM_DESCRIPTIONS	A Canari plush holding a gold charm. It slightly increases the battle's prize money you get.	Un muñeco de Naria con un amuleto dorado. Aumenta un poco el dinero que se gana en los combates.
+ITEM_DESCRIPTIONS	A Canari plush holding a gold charm. It increases the battle's prize money you get.	Un muñeco de Naria con un amuleto dorado. Aumenta el dinero que se gana en los combates.
+ITEM_DESCRIPTIONS	A Canari plush holding a gold charm. It greatly increases the battle's prize money you get.	Un muñeco de Naria con un amuleto dorado. Aumenta mucho el dinero que se gana en los combates.
+ITEM_DESCRIPTIONS	A Canari plush holding a pink charm. It slightly increases the number of Mega Shards you get.	Un muñeco de Naria con un amuleto rosa. Aumenta un poco las Megaesquirlas que se consiguen.
+ITEM_DESCRIPTIONS	A Canari plush holding a pink charm. It increases the number of Mega Shards you get.	Un muñeco de Naria con un amuleto rosa. Aumenta las Megaesquirlas que se consiguen.
+ITEM_DESCRIPTIONS	A Canari plush holding a pink charm. It greatly increases the number of Mega Shards you get.	Un muñeco de Naria con un amuleto rosa. Aumenta mucho las Megaesquirlas que se consiguen.
+ITEM_DESCRIPTIONS	A Canari plush holding a green charm. It makes you a little less likely to black out from taking damage.	Un muñeco de Naria con un amuleto verde. Hace algo más difícil que te debiliten los golpes.
+ITEM_DESCRIPTIONS	A Canari plush holding a green charm. It makes you a less likely to black out from taking damage.	Un muñeco de Naria con un amuleto verde. Hace más difícil que te debiliten los golpes.
+ITEM_DESCRIPTIONS	A Canari plush holding a green charm. It makes you a lot less likely to black out from taking damage.	Un muñeco de Naria con un amuleto verde. Hace mucho más difícil que te debiliten los golpes.
+ITEM_DESCRIPTIONS	A Canari plush holding a blue charm. It slightly boosts your chance of catching Pokémon.	Un muñeco de Naria con un amuleto azul. Aumenta un poco la probabilidad de atrapar Pokémon.
+ITEM_DESCRIPTIONS	A Canari plush holding a blue charm. It boosts your chance of catching Pokémon.	Un muñeco de Naria con un amuleto azul. Aumenta la probabilidad de atrapar Pokémon.
+ITEM_DESCRIPTIONS	A Canari plush holding a blue charm. It greatly boosts your chance of catching Pokémon.	Un muñeco de Naria con un amuleto azul. Aumenta mucho la probabilidad de atrapar Pokémon.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. Its spicy kick is great when added to curries.	Una misteriosa baya de la Luminalia Dimensional. Su toque picante va de maravilla en los curris.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. Its dry flavor offers a good balance in sweet cream.	Una misteriosa baya de la Luminalia Dimensional. Su sabor seco equilibra bien la nata dulce.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. Its sweet flavor makes it a great ingredient for meringue.	Una misteriosa baya de la Luminalia Dimensional. Su dulzor la hace ideal para el merengue.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. Its bitter bite works beautifully in chocolate.	Una misteriosa baya de la Luminalia Dimensional. Su amargor queda de maravilla en el chocolate.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. Its sour bite makes it perfect for stewing into a confiture.	Una misteriosa baya de la Luminalia Dimensional. Su acidez la hace perfecta para hacer confitura.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in curries, meringue, chocolate, and confitures.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris, merengue, chocolate y confituras.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in curries, cream, chocolate, and confitures.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris, nata, chocolate y confituras.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in curries, cream, meringue, and confitures.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris, nata, merengue y confituras.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in curries, cream, meringue, and chocolate.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris, nata, merengue y chocolate.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in curries and meringue.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris y merengue.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in cream and chocolate.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con nata y chocolate.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in meringue and confitures.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con merengue y confituras.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in cream and confitures.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con nata y confituras.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in curries.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in cream.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con nata.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in meringue.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con merengue.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in chocolate.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con chocolate.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in confitures.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con confituras.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in cream and meringue.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con nata y merengue.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in chocolate and confitures.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con chocolate y confituras.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in curries and chocolate.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris y chocolate.
+ITEM_DESCRIPTIONS	A mysterious Berry found in Hyperspace Lumiose. It goes well in curries and confitures.	Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris y confituras.
+ITEM_DESCRIPTIONS	A bun made to look like Canari's face. It can be used to restore 100 HP to a Pokémon.	Un bollo con la cara de Naria. Restaura 100 PS a un Pokémon.
+ITEM_DESCRIPTIONS	Some of the best butter produced in the Kalos region. Highly sought after by the cooks of Lumiose.	Una de las mejores mantequillas de Kalos. Muy codiciada por los cocineros de Luminalia.
+ITEM_DESCRIPTIONS	A nice pack of butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.	Un buen paquete de mantequilla de la Luminalia Dimensional. Con él se pueden hacer dónuts de más calidad.
+ITEM_DESCRIPTIONS	A great pack of butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.	Un paquete de mantequilla excelente de la Luminalia Dimensional. Con él se pueden hacer dónuts de más calidad.
+ITEM_DESCRIPTIONS	An amazing pack of butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.	Un paquete de mantequilla magnífico de la Luminalia Dimensional. Con él se pueden hacer dónuts de más calidad.
+ITEM_DESCRIPTIONS	A supreme pack of butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.	Un paquete de mantequilla supremo de la Luminalia Dimensional. Con él se pueden hacer dónuts de más calidad.
+ITEM_DESCRIPTIONS	The absolute ultimate butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.	La mantequilla definitiva de la Luminalia Dimensional. Con ella se pueden hacer dónuts de más calidad.
+ITEM_DESCRIPTIONS	A coarse salt harvested in the Hoenn region. A tiny pinch will impart a wondrous depth of flavor.	Sal gruesa recogida en Hoenn. Una pizca basta para dar a un plato un sabor de una profundidad asombrosa.
+ITEM_DESCRIPTIONS	A mysterious, highly prized spice of the Rust Syndicate that elevates any dish to dreamlike perfection.	Una misteriosa y muy cotizada especia del Sindicato Óxido que eleva cualquier plato a una perfección de ensueño.
+ITEM_DESCRIPTIONS	Oil from Paldea's Arboliva, said to taste heavenly. How Corbeau obtained it remains a mystery.	Aceite de los Arboliva de Paldea, de sabor celestial. Nadie sabe cómo lo consiguió Corbeau.
+POKEDEX_ENTRIES	They live in frigid seas, forming schools and sharing food among themselves. When the time comes, they return to the river they were born in.	Forman bancos en mares de aguas gélidas y comparten la comida entre ellos. Llegado el momento, regresan al río en el que nacieron.
+POKEDEX_ENTRIES	This special Ursaluna can see in the dark with its left eye and protects itself with mud that is as hard as iron.	Este Ursaluna tan particular se protege el cuerpo con una capa de barro tan dura como el hierro. Su ojo izquierdo le permite ver en la oscuridad.
+POKEDEX_ENTRIES	It can afflict a target with terrifying illusions that are under its control. The deeper the sadness in its friends' souls, the paler Basculegion becomes.	Puede causar alucinaciones horripilantes. Cuanto mayor es la pena de las almas de sus camaradas, más blanco se le vuelve el cuerpo.
+POKEDEX_ENTRIES	A mechanism to remove Magerna's limitations has lain secretly with Magerna for 500 years. This mechanism is triggered by a Mega Stone.	Con la Megapiedra como llave, se acciona un mecanismo implantado en secreto hace 500 años y cuya función es la de desactivar su limitador.
+POKEDEX_ENTRIES	Tatsugiri's brain has been invigorated by Mega Evolution, making it even wilier. It can create and command copies of itself.	La megaevolución le estimula el cerebro y lo vuelve aún más astuto. Puede crear y controlar hábilmente copias de sí mismo.
+POKEDEX_ENTRIES	It solidifies the energy of Mega Evolution, building up an overflowing pile to launch as projectiles. These projectiles explode on contact.	Solidifica la energía de la megaevolución y la libera en forma de esferas que explotan al más mínimo contacto.
+POKEDEX_ENTRIES	Using the energy of Mega Evolution, it creates a dish to ride upon, allowing it to move with total freedom-even through the air.	Usa la energía de la megaevolución para crear un transporte vagamente parecido a una bandeja con el que puede desplazarse libremente por el aire.
+SPECIES_CATEGORIES	Mellow	Plácido
+SPECIES_CATEGORIES	Bad Dreams	Pesadilla
+SPECIES_CATEGORIES	Second Sight	Clarividencia
+SPECIES_CATEGORIES	Imposing	Solemne
+SCRIPT_TEXTS	{1}'s {2} transform into {3}!	¡{2} de {1} se transforma en {3}!
+SCRIPT_TEXTS	Check Moves	Ver movimientos
+SCRIPT_TEXTS	Remember Moves	Recordar movimientos
+SCRIPT_TEXTS	Forget Moves	Olvidar movimientos
+SCRIPT_TEXTS	Use TM's	Usar MT
+SCRIPT_TEXTS	Nickname	Mote
+SCRIPT_TEXTS	{1} forgot how to use {2}.	{1} olvidó cómo usar {2}.
+SCRIPT_TEXTS	Set {1}'s frozen count (0-99).	Fijar el contador de congelación de {1} (0-99).
+SCRIPT_TEXTS	{1} has to use Struggle!	¡{1} tiene que usar Forcejeo!
+SCRIPT_TEXTS	{1} was freed from the jagged splinters!	¡{1} se ha librado de las astillas!
+SCRIPT_TEXTS	{1} was freed from the sticky candy syrup!	¡{1} se ha librado del almíbar pegajoso!
+SCRIPT_TEXTS	{1} is hurt by the jagged splinters!	¡Las astillas hieren a {1}!
+SCRIPT_TEXTS	{1} is hurt by Salt Cure!	¡{1} sufre daño por la Salazón!
+SCRIPT_TEXTS	{1} was revived and is ready to fight again!	¡{1} ha revivido y está listo para volver a luchar!
+SCRIPT_TEXTS	It's extremely effective on {1}!	¡Es extremadamente eficaz contra {1}!
+SCRIPT_TEXTS	It's extremely effective!	¡Es extremadamente eficaz!
+SCRIPT_TEXTS	It's mostly ineffective on {1}...	Apenas es eficaz contra {1}...
+SCRIPT_TEXTS	It's mostly ineffective...	Apenas es eficaz...
+SCRIPT_TEXTS	{1}'s Ability is protected by the effects of its Ability Shield!	¡El Escudo Habilidad protege la habilidad de {1}!
+SCRIPT_TEXTS	{1} comes out of {2}'s mouth!	¡{1} sale de la boca de {2}!
+SCRIPT_TEXTS	{1} was shocked wide awake!	¡La descarga ha despertado a {1} de golpe!
+SCRIPT_TEXTS	{1} warmed up!	¡{1} ha entrado en calor!
+SCRIPT_TEXTS	{1} can't be used twice in a row!	¡{1} no se puede usar dos veces seguidas!
+SCRIPT_TEXTS	{1} can't use {2} in the later turn!	¡{1} no puede usar {2} en este turno!
+SCRIPT_TEXTS	This move can't be used!	¡Este movimiento no se puede usar!
+SCRIPT_TEXTS	Drowsy	Somnolencia
+SCRIPT_TEXTS	Frostbite	Helada
+SCRIPT_TEXTS	Snow is falling.	Está nevando.
+SCRIPT_TEXTS	A harsh hailstorm bellows!	¡Arrecia una fuerte granizada!
+SCRIPT_TEXTS	It started to snow!	¡Ha empezado a nevar!
+SCRIPT_TEXTS	{1} is already drowsy!	¡{1} ya está somnoliento!
+SCRIPT_TEXTS	{1} is already frostbitten!	¡{1} ya sufre una helada!
+SCRIPT_TEXTS	But the uproar kept {1} alert!	¡Pero el alboroto mantiene alerta a {1}!
+SCRIPT_TEXTS	{1} stays alert!	¡{1} sigue alerta!
+SCRIPT_TEXTS	{1} cannot be frostbitten!	¡{1} no puede sufrir una helada!
+SCRIPT_TEXTS	{1} stays alert because of {2}'s {3}!	¡{1} sigue alerta gracias a {3} de {2}!
+SCRIPT_TEXTS	{1} cannot be frostbitten because of {2}'s {3}!	¡{1} no puede sufrir una helada gracias a {3} de {2}!
+SCRIPT_TEXTS	{1}'s {2} prevents drowsiness!	¡{2} de {1} impide la somnolencia!
+SCRIPT_TEXTS	{1}'s {2} prevents frostbites!	¡{2} de {1} impide las heladas!
+SCRIPT_TEXTS	{1} grew drowsy!<<n>>It may be too sleepy to move!	¡{1} tiene somnolencia!<<n>>¡Puede que esté demasiado adormilado para moverse!
+SCRIPT_TEXTS	{1} was frostbitten!	¡{1} ha sufrido una helada!
+SCRIPT_TEXTS	{1} became alert again.	{1} vuelve a estar alerta.
+SCRIPT_TEXTS	{1}'s frostbite was healed.	{1} se ha curado de la helada.
+SCRIPT_TEXTS	{1} is too drowsy to move!	¡{1} está demasiado adormilado para moverse!
+SCRIPT_TEXTS	{1} was hurt by its frostbite!	¡La helada hiere a {1}!
+SCRIPT_TEXTS	Being hit by Tailwind charged {1} with power!	¡Al recibir Viento Afín, {1} se ha llenado de energía!
+SCRIPT_TEXTS	{1} cut its own HP and minimized its Attack!	¡{1} ha sacrificado PS y ha bajado al mínimo su Ataque!
+SCRIPT_TEXTS	{1} cut its own HP and maximized its Attack!	¡{1} ha sacrificado PS y ha subido al máximo su Ataque!
+SCRIPT_TEXTS	Jagged splinters dug into {1}!	¡Las astillas se han clavado en {1}!
+SCRIPT_TEXTS	{1} used up all its electricity!	¡{1} ha gastado toda su electricidad!
+SCRIPT_TEXTS	{1} is being salt cured!	¡{1} está en salazón!
+SCRIPT_TEXTS	The pointed stones disappeared from around {1}!	¡Las piedras puntiagudas que rodeaban a {1} han desaparecido!
+SCRIPT_TEXTS	The pointed steel disappeared from around {1}!	¡El acero puntiagudo que rodeaba a {1} ha desaparecido!
+SCRIPT_TEXTS	The spikes disappeared from the ground around {1}!	¡Las púas que rodeaban a {1} han desaparecido!
+SCRIPT_TEXTS	The poison spikes disappeared from the ground around {1}!	¡Las púas tóxicas que rodeaban a {1} han desaparecido!
+SCRIPT_TEXTS	The sticky web has disappeared from the ground around {1}!	¡La red viscosa que rodeaba a {1} ha desaparecido!
+SCRIPT_TEXTS	Tidying up complete!	¡Limpieza completada!
+SCRIPT_TEXTS	{1} blew away the pointed steel!	¡{1} ha barrido el acero puntiagudo!
+SCRIPT_TEXTS	{1} is preparing to tell a chillingly bad joke!	¡{1} se prepara para contar un chiste malísimo que deja helado!
+SCRIPT_TEXTS	{1} shed its tail to create a decoy!	¡{1} se ha desprendido de la cola para crear un señuelo!
+SCRIPT_TEXTS	{1} got covered in sticky candy syrup!	¡{1} ha quedado cubierto de almíbar pegajoso!
+SCRIPT_TEXTS	{1} absorbed electricity!	¡{1} ha absorbido electricidad!
+SCRIPT_TEXTS	{1} is going all out for this attack!	¡{1} lo da todo en este ataque!
+SCRIPT_TEXTS	{1} is already pumped!	¡{1} ya está a tope!
+SCRIPT_TEXTS	{1}'s {2} made it alert again!	¡{2} de {1} hace que vuelva a estar alerta!
+SCRIPT_TEXTS	{1}'s {2} healed its frostbite!	¡{2} de {1} le ha curado la helada!
+SCRIPT_TEXTS	{1}'s {2} made its partner alert again!	¡{2} de {1} hace que su compañero vuelva a estar alerta!
+SCRIPT_TEXTS	{1}'s {2} healed its partner's frostbite!	¡{2} de {1} ha curado la helada de su compañero!
+SCRIPT_TEXTS	{1}'s {2} made {3} drowsy! It may be too sleepy to move!	¡{2} de {1} ha causado somnolencia a {3}! ¡Puede que esté demasiado adormilado para moverse!
+SCRIPT_TEXTS	{1}'s {2} caused {3} to become frostbitten!	¡{2} de {1} ha provocado una helada a {3}!
+SCRIPT_TEXTS	A lingering aroma clings to {1}!	¡Un aroma persistente envuelve a {1}!
+SCRIPT_TEXTS	{1}'s Ability is protected by the effects of its {2}!	¡{2} protege la habilidad de {1}!
+SCRIPT_TEXTS	{1} gained strength from the fallen!	¡{1} ha recibido la fuerza de los caídos!
+SCRIPT_TEXTS	Being hit by {1} charged {2} with power!	¡Al recibir {1}, {2} se ha llenado de energía!
+SCRIPT_TEXTS	Poison spikes were scattered on the ground all around {1}!	¡Se han esparcido púas tóxicas por el suelo alrededor de {1}!
+SCRIPT_TEXTS	{1} underwent a heroic transformation!	¡{1} ha experimentado una transformación heroica!
+SCRIPT_TEXTS	{1} goes inside the mouth of {2}!	¡{1} se mete en la boca de {2}!
+SCRIPT_TEXTS	{1}'s {2} weakened the {3} of all surrounding Pokémon!	¡{2} de {1} ha debilitado {3} de todos los Pokémon de alrededor!
+SCRIPT_TEXTS	{1} basked in the sunlight, sending its ancient pulse into a frenzy!	¡{1} toma el sol y su pulso ancestral se desata!
+SCRIPT_TEXTS	{1} turned the sunlight harsh, sending its ancient pulse into a frenzy!	¡{1} intensifica el sol y su pulso ancestral se desata!
+SCRIPT_TEXTS	{1} used the Electric Terrain to energize its futuristic engine!	¡{1} aprovecha el Campo Eléctrico para activar su motor futurista!
+SCRIPT_TEXTS	{1} turned the ground into Electric Terrain, energizing its futuristic engine!	¡{1} electrifica el terreno y activa su motor futurista!
+SCRIPT_TEXTS	The effects of {1}'s {2} wore off!	¡Los efectos de {2} de {1} se han disipado!
+SCRIPT_TEXTS	{1} used its {2} to activate its {3}!	¡{1} ha usado {2} para activar {3}!
+SCRIPT_TEXTS	{1}'s {2} was heightened!	¡{2} de {1} ha aumentado!
+SCRIPT_TEXTS	A supersweet aroma is wafting from the syrup covering {1}!	¡El almíbar que cubre a {1} desprende un aroma superdulce!
+SCRIPT_TEXTS	{1} drank down all the matcha that {2} made!	¡{1} se ha bebido todo el té matcha que ha preparado {2}!
+SCRIPT_TEXTS	The {1} worn by {2} shone brilliantly!	¡{1} que lleva {2} brilla con intensidad!
+SCRIPT_TEXTS	{1} made its shell gleam! It's distorting type matchups!	¡{1} hace brillar su caparazón! ¡Está alterando las relaciones entre tipos!
+SCRIPT_TEXTS	The harsh sunlight faded!	¡El sol abrasador se ha desvanecido!
+SCRIPT_TEXTS	The heavy rain has lifted!	¡El diluvio ha cesado!
+SCRIPT_TEXTS	The mysterious air current has dissipated!	¡Las misteriosas turbulencias se han disipado!
+SCRIPT_TEXTS	The weather returned to normal.	El tiempo ha vuelto a la normalidad.
+SCRIPT_TEXTS	The opposing {1} couldn't fully protect itself and got hurt!	¡{1} rival no ha podido protegerse del todo y ha sufrido daño!
+SCRIPT_TEXTS	{1} used its {2} to mirror its opponent's stat changes!	¡{1} ha usado {2} para copiar los cambios de características del rival!
+SCRIPT_TEXTS	{1}'s base points were all reset to zero!	¡Los puntos de base de {1} se han restablecido a cero!
+SCRIPT_TEXTS	Normal Forme	Forma Normal
+SCRIPT_TEXTS	Attack Forme	Forma Ataque
+SCRIPT_TEXTS	Defense Forme	Forma Defensa
+SCRIPT_TEXTS	Speed Forme	Forma Velocidad
+SCRIPT_TEXTS	Which form should {1} change into?	¿En qué forma quieres que cambie {1}?

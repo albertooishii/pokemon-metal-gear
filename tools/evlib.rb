@@ -1,0 +1,93 @@
+# Constructor de eventos RMXP a partir de plantillas reales de Essentials (para obtener las clases RPG::*).
+require_relative "rxdata"
+TPL = rx_load("tools/orig/Map005.rxdata").instance_variable_get(:@events)[11]   # evento "Item" (2 paginas)
+PAGE_TPL = TPL.instance_variable_get(:@pages)[0]
+CMD_CLASS = PAGE_TPL.instance_variable_get(:@list)[0].class
+MR = PAGE_TPL.instance_variable_get(:@move_route)
+MC_CLASS = MR.instance_variable_get(:@list)[0].class
+def dup(o) = Marshal.load(Marshal.dump(o))
+def set(o, h) = (h.each { |k, v| o.instance_variable_set("@#{k}", v) }; o)
+
+class Cmds
+  attr_reader :list
+  def initialize = (@list = []; @ind = 0)
+  def c(code, params = []) = @list << set(CMD_CLASS.allocate, code: code, indent: @ind, parameters: params)
+  def say(t) = c(101, [t])
+  # alguien que habla para si (susurra): su frase en letra mas pequena; "Nombre:" normal. (Con la misma fuente del juego,
+  # Power Clear: Power Green Small se dibuja 8 px mas arriba, sin el ajuste de interfaz.rb, y quedaba subida)
+  def whisper(who, t) = say("#{who}: <fs=21>#{t}</fs>")
+  def script(s) = c(355, [s])
+  def wait(n) = c(106, [n])
+  def exit_event = c(115, [])                                         # terminar ya el evento
+  def se(name, vol = 80) = c(250, [audio(name, vol)])
+  def erase = c(116, [])                                              # borrar el evento (hasta volver a entrar en el mapa)
+  def audio(name, vol) = (a = dup(rx_load("tools/orig/Map002.rxdata").instance_variable_get(:@bgm)); set(a, name: name, volume: vol, pitch: 100))
+  def switch(id, on) = c(121, [id, id, on ? 0 : 1])
+  def self_switch(ch, on) = c(123, [ch, on ? 0 : 1])
+  def transfer(map, x, y, dir) = c(201, [0, map, x, y, dir, 0])
+  def move(char_id, steps) = (c(209, [char_id, route(steps, repeat: false)]); c(210))   # -1 = jugador; espera a que termine
+  def move_nowait(char_id, steps) = c(209, [char_id, route(steps, repeat: false)])
+  def wait_moves = c(210)
+  def if_script(s, &then_blk) = if_else(s, then_blk, nil)
+  def if_else(s, then_blk, else_blk)
+    c(111, [12, s]); @ind += 1; instance_eval(&then_blk); c(0); @ind -= 1
+    if else_blk then c(411); @ind += 1; instance_eval(&else_blk); c(0); @ind -= 1 end
+    c(412)
+  end
+  def if_yes(&blk)                                    # Si/No (cancelar = No); el bloque solo se ejecuta con "Si"
+    c(102, [["Sí", "No"], 2]); c(402, [0, "Sí"]); @ind += 1; instance_eval(&blk); c(0); @ind -= 1
+    c(402, [1, "No"]); @ind += 1; c(0); @ind -= 1; c(404)
+  end
+  # Puertas como en Essentials: al entrar, Snake camina hasta el umbral, desaparece y la pantalla se funde a negro;
+  # al salir, sonido de puerta y fundido. El traslado va sin fundido propio (lo hace el tono de pantalla).
+  def door_enter(map, x, y, dir, animated: false)
+    se "Door enter"
+    move(0, [:turn_left, [:wait, 1], :turn_right, [:wait, 1], :turn_up, [:wait, 1]]) if animated   # se abre (fases)
+    move(-1, [:through_on, :up, :through_off])
+    move(0, [:turn_right, [:wait, 1], :turn_left, [:wait, 1], :turn_down]) if animated   # y se cierra
+    script "$game_player.transparent = true"
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
+    script "$game_player.transparent = false"
+    c(201, [0, map, x, y, dir, 1])
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)"
+  end
+  def door_exit(map, x, y, dir)
+    se "Door exit"
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
+    c(201, [0, map, x, y, dir, 1])
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)"
+  end
+  def done = (c(0); @list)
+end
+def cmds(&b) = (x = Cmds.new; x.instance_eval(&b); x.done)
+
+# ruta: [:down, :down, [:wait, 40], ...]
+MOVES = { down: 1, left: 2, right: 3, up: 4, turn_down: 16, turn_left: 17, turn_right: 18, turn_up: 19, through_on: 37, through_off: 38, dir_fix_on: 35, dir_fix_off: 36, walk_anim_on: 31, walk_anim_off: 32 }
+ARG_MOVES = { wait: 15, speed: 29, opacity: 42 }   # [:wait, n], [:speed, n], [:opacity, n]
+def route(steps, repeat: true)
+  r = dup(MR)
+  l = steps.map { |s| s.is_a?(Array) ? set(MC_CLASS.allocate, code: ARG_MOVES.fetch(s[0]), parameters: [s[1]]) : set(MC_CLASS.allocate, code: MOVES.fetch(s), parameters: []) }
+  set(r, repeat: repeat, skippable: true, list: l + [set(MC_CLASS.allocate, code: 0, parameters: [])])
+end
+
+# page(graphic:, tile:, dir:, trigger:, list:, self_sw:, switch:, route:, through:, step_anime:, blend:, opacity:, dir_fix:)
+def page(graphic: "", tile: 0, dir: 2, trigger: 0, list: cmds {}, self_sw: nil, switch: nil, route: nil, speed: 3, freq: 3, through: false,
+         step_anime: false, blend: 0, opacity: 255, dir_fix: false)
+  p = dup(PAGE_TPL)
+  cond = p.instance_variable_get(:@condition)
+  set(cond, self_switch_valid: !self_sw.nil?, self_switch_ch: self_sw || "A", switch1_valid: !switch.nil?, switch1_id: switch || 1)
+  set(p.instance_variable_get(:@graphic), character_name: graphic, direction: dir, pattern: 0, tile_id: tile, blend_type: blend, opacity: opacity)
+  set(p, trigger: trigger, list: list, move_type: route ? 3 : 0, move_speed: speed, move_frequency: freq, through: through,
+         walk_anime: true, step_anime: step_anime, direction_fix: dir_fix, always_on_top: false)
+  p.instance_variable_set(:@move_route, route) if route
+  p
+end
+def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y, pages: pages)
+
+# Papelera (como en Pokemon): si guarda un objeto, lo da la primera vez; si no (o ya se cogio), solo hay basura
+def trash_can(id, x, y, item = nil)
+  empty = cmds { say "No hay nada más que basura." }
+  return event(id, "Papelera", x, y, [page(list: empty)]) if !item
+  event(id, "Papelera", x, y, [page(list: cmds { say "¡Hay algo dentro de la papelera!"; script "pbReceiveItem(#{item})"; self_switch "A", true }),
+                               page(self_sw: "A", list: empty)])
+end

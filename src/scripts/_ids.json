@@ -1,0 +1,1610 @@
+{
+  "000_Settings.rb": [
+    557516,
+    "Settings"
+  ],
+  "001_BattleSettings.rb": [
+    733274,
+    "BattleSettings"
+  ],
+  "002_.rb": [
+    925791,
+    "=================="
+  ],
+  "003_Technical.rb": [
+    913567,
+    "[[ Technical ]]"
+  ],
+  "004_MKXP_Compatibility.rb": [
+    255231,
+    "MKXP_Compatibility"
+  ],
+  "005_RubyUtilities.rb": [
+    958906,
+    "RubyUtilities"
+  ],
+  "006_Intl_Messages.rb": [
+    743756,
+    "Intl_Messages"
+  ],
+  "007_Input.rb": [
+    437982,
+    "Input"
+  ],
+  "008_PluginManager.rb": [
+    941446,
+    "PluginManager"
+  ],
+  "009_RPG_Sprite.rb": [
+    183669,
+    "RPG_Sprite"
+  ],
+  "010_.rb": [
+    927735,
+    ""
+  ],
+  "011_Debugging.rb": [
+    658535,
+    "[[ Debugging ]]"
+  ],
+  "012_PBDebug.rb": [
+    921756,
+    "PBDebug"
+  ],
+  "013_DebugConsole.rb": [
+    758880,
+    "DebugConsole"
+  ],
+  "014_Errors.rb": [
+    391642,
+    "Errors"
+  ],
+  "015_Validation.rb": [
+    447388,
+    "Validation"
+  ],
+  "016_Deprecation.rb": [
+    535626,
+    "Deprecation"
+  ],
+  "017_.rb": [
+    637272,
+    ""
+  ],
+  "018_Files.rb": [
+    153481,
+    "[[ Files ]]"
+  ],
+  "019_FileTests.rb": [
+    468580,
+    "FileTests"
+  ],
+  "020_FileMixins.rb": [
+    314554,
+    "FileMixins"
+  ],
+  "021_HTTP_Utilities.rb": [
+    505614,
+    "HTTP_Utilities"
+  ],
+  "022_.rb": [
+    629202,
+    "=================="
+  ],
+  "023_Save_data.rb": [
+    367110,
+    "[[ Save data ]]"
+  ],
+  "024_SaveData.rb": [
+    352320,
+    "SaveData"
+  ],
+  "025_SaveData_Value.rb": [
+    9589,
+    "SaveData_Value"
+  ],
+  "026_SaveData_Conversion.rb": [
+    456061,
+    "SaveData_Conversion"
+  ],
+  "027_Game_SaveValues.rb": [
+    508935,
+    "Game_SaveValues"
+  ],
+  "028_Game_SaveConversions.rb": [
+    706843,
+    "Game_SaveConversions"
+  ],
+  "029_.rb": [
+    418669,
+    "=================="
+  ],
+  "030_Game_processing.rb": [
+    978807,
+    "[[ Game processing ]]"
+  ],
+  "031_StartGame.rb": [
+    312799,
+    "StartGame"
+  ],
+  "032_Scene_Map.rb": [
+    359233,
+    "Scene_Map"
+  ],
+  "033_Interpreter.rb": [
+    8172,
+    "Interpreter"
+  ],
+  "034_Interpreter_Commands.rb": [
+    908499,
+    "Interpreter_Commands"
+  ],
+  "035_Event_Handlers.rb": [
+    230093,
+    "Event_Handlers"
+  ],
+  "036_Event_HandlerCollections.rb": [
+    712321,
+    "Event_HandlerCollections"
+  ],
+  "037_.rb": [
+    768826,
+    "=================="
+  ],
+  "038_Game_classes.rb": [
+    594642,
+    "[[ Game classes ]]"
+  ],
+  "039_Game_Screen.rb": [
+    271154,
+    "Game_Screen"
+  ],
+  "040_Game_System.rb": [
+    796986,
+    "Game_System"
+  ],
+  "041_Game_Picture.rb": [
+    589451,
+    "Game_Picture"
+  ],
+  "042_Game_Map.rb": [
+    599037,
+    "Game_Map"
+  ],
+  "043_Game_MapFactory.rb": [
+    628436,
+    "Game_MapFactory"
+  ],
+  "044_Game_Character.rb": [
+    835685,
+    "Game_Character"
+  ],
+  "045_Game_Event.rb": [
+    248867,
+    "Game_Event"
+  ],
+  "046_Game_Player.rb": [
+    142151,
+    "Game_Player"
+  ],
+  "047_Game_CommonEvent.rb": [
+    380475,
+    "Game_CommonEvent"
+  ],
+  "048_Game_Follower.rb": [
+    500782,
+    "Game_Follower"
+  ],
+  "049_Game_FollowerFactory.rb": [
+    641608,
+    "Game_FollowerFactory"
+  ],
+  "050_Game_Stats.rb": [
+    397757,
+    "Game_Stats"
+  ],
+  "051_.rb": [
+    582198,
+    ""
+  ],
+  "052_Switches_and_Variables.rb": [
+    849248,
+    "[[ Switches and Variables ]]"
+  ],
+  "053_Game_Temp.rb": [
+    348990,
+    "Game_Temp"
+  ],
+  "054_Game_Switches.rb": [
+    68134,
+    "Game_Switches"
+  ],
+  "055_Game_Variables.rb": [
+    441769,
+    "Game_Variables"
+  ],
+  "056_Game_SelfSwitches.rb": [
+    622115,
+    "Game_SelfSwitches"
+  ],
+  "057_.rb": [
+    95435,
+    "=================="
+  ],
+  "058_Sprites.rb": [
+    594772,
+    "[[ Sprites ]]"
+  ],
+  "059_Sprite_Picture.rb": [
+    110505,
+    "Sprite_Picture"
+  ],
+  "060_Sprite_Timer.rb": [
+    910223,
+    "Sprite_Timer"
+  ],
+  "061_Sprite_Character.rb": [
+    537119,
+    "Sprite_Character"
+  ],
+  "062_Sprite_Reflection.rb": [
+    24601,
+    "Sprite_Reflection"
+  ],
+  "063_Sprite_SurfBase.rb": [
+    512225,
+    "Sprite_SurfBase"
+  ],
+  "064_Spriteset_Global.rb": [
+    867844,
+    "Spriteset_Global"
+  ],
+  "065_Spriteset_Map.rb": [
+    558172,
+    "Spriteset_Map"
+  ],
+  "066_Sprite_AnimationSprite.rb": [
+    814608,
+    "Sprite_AnimationSprite"
+  ],
+  "067_Sprite_DynamicShadows.rb": [
+    96905,
+    "Sprite_DynamicShadows"
+  ],
+  "068_PictureEx.rb": [
+    947129,
+    "PictureEx"
+  ],
+  "069_ScreenPosHelper.rb": [
+    479788,
+    "ScreenPosHelper"
+  ],
+  "070_.rb": [
+    131633,
+    "=================="
+  ],
+  "071_Map_renderer.rb": [
+    868909,
+    "[[ Map renderer ]]"
+  ],
+  "072_TilemapRenderer.rb": [
+    120451,
+    "TilemapRenderer"
+  ],
+  "073_TilesetWrapper.rb": [
+    755567,
+    "TilesetWrapper"
+  ],
+  "074_AutotileExpander.rb": [
+    911463,
+    "AutotileExpander"
+  ],
+  "075_TileDrawingHelper.rb": [
+    986162,
+    "TileDrawingHelper"
+  ],
+  "076_.rb": [
+    829033,
+    "=================="
+  ],
+  "077_Objects_and_windows.rb": [
+    734169,
+    "[[ Objects and windows ]]"
+  ],
+  "078_RPG_Cache.rb": [
+    457292,
+    "RPG_Cache"
+  ],
+  "079_MessageConfig.rb": [
+    873343,
+    "MessageConfig"
+  ],
+  "080_Window.rb": [
+    342390,
+    "Window"
+  ],
+  "081_SpriteWindow.rb": [
+    373108,
+    "SpriteWindow"
+  ],
+  "082_SpriteWindow_text.rb": [
+    548273,
+    "SpriteWindow_text"
+  ],
+  "083_SpriteWindow_pictures.rb": [
+    982041,
+    "SpriteWindow_pictures"
+  ],
+  "084_BitmapSprite.rb": [
+    937614,
+    "BitmapSprite"
+  ],
+  "085_AnimatedBitmap.rb": [
+    447865,
+    "AnimatedBitmap"
+  ],
+  "086_Planes.rb": [
+    335574,
+    "Planes"
+  ],
+  "087_DrawText.rb": [
+    805231,
+    "DrawText"
+  ],
+  "088_Messages.rb": [
+    410269,
+    "Messages"
+  ],
+  "089_TextEntry.rb": [
+    320725,
+    "TextEntry"
+  ],
+  "090_.rb": [
+    611952,
+    "=================="
+  ],
+  "091_Audio.rb": [
+    182564,
+    "[[ Audio ]]"
+  ],
+  "092_Audio.rb": [
+    473657,
+    "Audio"
+  ],
+  "093_Audio_Play.rb": [
+    488414,
+    "Audio_Play"
+  ],
+  "094_.rb": [
+    228047,
+    "=================="
+  ],
+  "095_Scenes.rb": [
+    402770,
+    "[[ Scenes ]]"
+  ],
+  "096_Transitions.rb": [
+    91518,
+    "Transitions"
+  ],
+  "097_EventScene.rb": [
+    9925,
+    "EventScene"
+  ],
+  "098_.rb": [
+    188137,
+    "=================="
+  ],
+  "099_Data.rb": [
+    772805,
+    "[[ Data ]]"
+  ],
+  "100_GameData.rb": [
+    440523,
+    "GameData"
+  ],
+  "101_.rb": [
+    39087,
+    ""
+  ],
+  "102_Hardcoded_data.rb": [
+    543008,
+    "[[ Hardcoded data ]]"
+  ],
+  "103_GrowthRate.rb": [
+    376299,
+    "GrowthRate"
+  ],
+  "104_GenderRatio.rb": [
+    905734,
+    "GenderRatio"
+  ],
+  "105_EggGroup.rb": [
+    233827,
+    "EggGroup"
+  ],
+  "106_BodyShape.rb": [
+    155976,
+    "BodyShape"
+  ],
+  "107_BodyColor.rb": [
+    594312,
+    "BodyColor"
+  ],
+  "108_Habitat.rb": [
+    317840,
+    "Habitat"
+  ],
+  "109_Evolution.rb": [
+    996450,
+    "Evolution"
+  ],
+  "110_Stat.rb": [
+    697789,
+    "Stat"
+  ],
+  "111_Nature.rb": [
+    335124,
+    "Nature"
+  ],
+  "112_Status.rb": [
+    454413,
+    "Status"
+  ],
+  "113_TerrainTag.rb": [
+    569942,
+    "TerrainTag"
+  ],
+  "114_Weather.rb": [
+    361696,
+    "Weather"
+  ],
+  "115_EncounterType.rb": [
+    709048,
+    "EncounterType"
+  ],
+  "116_Environment.rb": [
+    231405,
+    "Environment"
+  ],
+  "117_BattleWeather.rb": [
+    83664,
+    "BattleWeather"
+  ],
+  "118_BattleTerrain.rb": [
+    794959,
+    "BattleTerrain"
+  ],
+  "119_Target.rb": [
+    831378,
+    "Target"
+  ],
+  "120_.rb": [
+    570150,
+    ""
+  ],
+  "121_PBS_data.rb": [
+    756569,
+    "[[ PBS data ]]"
+  ],
+  "122_MiscPBSData.rb": [
+    829510,
+    "MiscPBSData"
+  ],
+  "123_TownMap.rb": [
+    885843,
+    "TownMap"
+  ],
+  "124_Type.rb": [
+    934181,
+    "Type"
+  ],
+  "125_Ability.rb": [
+    103273,
+    "Ability"
+  ],
+  "126_Move.rb": [
+    258909,
+    "Move"
+  ],
+  "127_Item.rb": [
+    578333,
+    "Item"
+  ],
+  "128_BerryPlant.rb": [
+    929391,
+    "BerryPlant"
+  ],
+  "129_Species.rb": [
+    872593,
+    "Species"
+  ],
+  "130_Species_files.rb": [
+    640021,
+    "Species_files"
+  ],
+  "131_SpeciesMetrics.rb": [
+    168512,
+    "SpeciesMetrics"
+  ],
+  "132_ShadowPokemon.rb": [
+    973055,
+    "ShadowPokemon"
+  ],
+  "133_Ribbon.rb": [
+    24739,
+    "Ribbon"
+  ],
+  "134_Encounter.rb": [
+    730787,
+    "Encounter"
+  ],
+  "135_TrainerType.rb": [
+    4100,
+    "TrainerType"
+  ],
+  "136_Trainer.rb": [
+    342135,
+    "Trainer"
+  ],
+  "137_Metadata.rb": [
+    559744,
+    "Metadata"
+  ],
+  "138_PlayerMetadata.rb": [
+    974081,
+    "PlayerMetadata"
+  ],
+  "139_MapMetadata.rb": [
+    454115,
+    "MapMetadata"
+  ],
+  "140_DungeonTileset.rb": [
+    341006,
+    "DungeonTileset"
+  ],
+  "141_DungeonParameters.rb": [
+    343363,
+    "DungeonParameters"
+  ],
+  "142_PhoneMessage.rb": [
+    487544,
+    "PhoneMessage"
+  ],
+  "143_.rb": [
+    799082,
+    "=================="
+  ],
+  "144_Battle.rb": [
+    179893,
+    "[[ Battle ]]"
+  ],
+  "145_.rb": [
+    659184,
+    ""
+  ],
+  "146_Battle.rb": [
+    29287,
+    "[[ Battle ]]"
+  ],
+  "147_Battle.rb": [
+    814208,
+    "Battle"
+  ],
+  "148_Battle_StartAndEnd.rb": [
+    603932,
+    "Battle_StartAndEnd"
+  ],
+  "149_Battle_ExpAndMoveLearning.rb": [
+    351742,
+    "Battle_ExpAndMoveLearning"
+  ],
+  "150_Battle_ActionAttacksPriority.rb": [
+    836019,
+    "Battle_ActionAttacksPriority"
+  ],
+  "151_Battle_ActionSwitching.rb": [
+    75927,
+    "Battle_ActionSwitching"
+  ],
+  "152_Battle_ActionUseItem.rb": [
+    836989,
+    "Battle_ActionUseItem"
+  ],
+  "153_Battle_ActionRunning.rb": [
+    31760,
+    "Battle_ActionRunning"
+  ],
+  "154_Battle_ActionOther.rb": [
+    396021,
+    "Battle_ActionOther"
+  ],
+  "155_Battle_CommandPhase.rb": [
+    297547,
+    "Battle_CommandPhase"
+  ],
+  "156_Battle_AttackPhase.rb": [
+    820107,
+    "Battle_AttackPhase"
+  ],
+  "157_Battle_EndOfRoundPhase.rb": [
+    563690,
+    "Battle_EndOfRoundPhase"
+  ],
+  "158_.rb": [
+    305100,
+    ""
+  ],
+  "159_Battler.rb": [
+    68582,
+    "[[ Battler ]]"
+  ],
+  "160_Battle_Battler.rb": [
+    892448,
+    "Battle_Battler"
+  ],
+  "161_Battler_Initialize.rb": [
+    580981,
+    "Battler_Initialize"
+  ],
+  "162_Battler_ChangeSelf.rb": [
+    611335,
+    "Battler_ChangeSelf"
+  ],
+  "163_Battler_Statuses.rb": [
+    544275,
+    "Battler_Statuses"
+  ],
+  "164_Battler_StatStages.rb": [
+    739572,
+    "Battler_StatStages"
+  ],
+  "165_Battler_AbilityAndItem.rb": [
+    602973,
+    "Battler_AbilityAndItem"
+  ],
+  "166_Battler_UseMove.rb": [
+    281352,
+    "Battler_UseMove"
+  ],
+  "167_Battler_UseMoveTargeting.rb": [
+    961240,
+    "Battler_UseMoveTargeting"
+  ],
+  "168_Battler_UseMoveSuccessChecks.rb": [
+    393738,
+    "Battler_UseMoveSuccessChecks"
+  ],
+  "169_Battler_UseMoveTriggerEffects.rb": [
+    595140,
+    "Battler_UseMoveTriggerEffects"
+  ],
+  "170_.rb": [
+    559905,
+    ""
+  ],
+  "171_Move.rb": [
+    537072,
+    "[[ Move ]]"
+  ],
+  "172_Battle_Move.rb": [
+    361225,
+    "Battle_Move"
+  ],
+  "173_Move_Usage.rb": [
+    536908,
+    "Move_Usage"
+  ],
+  "174_Move_UsageCalculations.rb": [
+    519948,
+    "Move_UsageCalculations"
+  ],
+  "175_Move_BaseEffects.rb": [
+    832210,
+    "Move_BaseEffects"
+  ],
+  "176_MoveEffects_Misc.rb": [
+    840466,
+    "MoveEffects_Misc"
+  ],
+  "177_MoveEffects_BattlerStats.rb": [
+    967077,
+    "MoveEffects_BattlerStats"
+  ],
+  "178_MoveEffects_BattlerOther.rb": [
+    330852,
+    "MoveEffects_BattlerOther"
+  ],
+  "179_MoveEffects_MoveAttributes.rb": [
+    48243,
+    "MoveEffects_MoveAttributes"
+  ],
+  "180_MoveEffects_MultiHit.rb": [
+    680392,
+    "MoveEffects_MultiHit"
+  ],
+  "181_MoveEffects_Healing.rb": [
+    113863,
+    "MoveEffects_Healing"
+  ],
+  "182_MoveEffects_Items.rb": [
+    521113,
+    "MoveEffects_Items"
+  ],
+  "183_MoveEffects_ChangeMoveEffect.rb": [
+    50829,
+    "MoveEffects_ChangeMoveEffect"
+  ],
+  "184_MoveEffects_SwitchingActing.rb": [
+    36137,
+    "MoveEffects_SwitchingActing"
+  ],
+  "185_.rb": [
+    128365,
+    ""
+  ],
+  "186_Scene.rb": [
+    928379,
+    "[[ Scene ]]"
+  ],
+  "187_Battle_Scene.rb": [
+    700819,
+    "Battle_Scene"
+  ],
+  "188_Scene_Initialize.rb": [
+    129513,
+    "Scene_Initialize"
+  ],
+  "189_Scene_ChooseCommands.rb": [
+    632959,
+    "Scene_ChooseCommands"
+  ],
+  "190_Scene_PlayAnimations.rb": [
+    927658,
+    "Scene_PlayAnimations"
+  ],
+  "191_Battle_Scene_Menus.rb": [
+    160373,
+    "Battle_Scene_Menus"
+  ],
+  "192_Battle_Scene_Objects.rb": [
+    428807,
+    "Battle_Scene_Objects"
+  ],
+  "193_Battle_Scene_BaseAnimation.rb": [
+    268426,
+    "Battle_Scene_BaseAnimation"
+  ],
+  "194_Battle_Scene_Animations.rb": [
+    163626,
+    "Battle_Scene_Animations"
+  ],
+  "195_Battle_DebugScene.rb": [
+    610660,
+    "Battle_DebugScene"
+  ],
+  "196_.rb": [
+    162211,
+    ""
+  ],
+  "197_AI.rb": [
+    519128,
+    "[[ AI ]]"
+  ],
+  "198_Battle_AI.rb": [
+    797096,
+    "Battle_AI"
+  ],
+  "199_AI_Switch.rb": [
+    911071,
+    "AI_Switch"
+  ],
+  "200_AI_UseItem.rb": [
+    778325,
+    "AI_UseItem"
+  ],
+  "201_AI_MegaEvolve.rb": [
+    86354,
+    "AI_MegaEvolve"
+  ],
+  "202_AI_ChooseMove.rb": [
+    686327,
+    "AI_ChooseMove"
+  ],
+  "203_AI_ChooseMove_GenericEffects.rb": [
+    559807,
+    "AI_ChooseMove_GenericEffects"
+  ],
+  "204_AI_ChooseMove_OtherScores.rb": [
+    610680,
+    "AI_ChooseMove_OtherScores"
+  ],
+  "205_AI_Utilities.rb": [
+    636940,
+    "AI_Utilities"
+  ],
+  "206_AITrainer.rb": [
+    97166,
+    "AITrainer"
+  ],
+  "207_AIBattler.rb": [
+    519974,
+    "AIBattler"
+  ],
+  "208_AIMove.rb": [
+    505985,
+    "AIMove"
+  ],
+  "209_.rb": [
+    483704,
+    ""
+  ],
+  "210_AI_MoveEffects.rb": [
+    593770,
+    "[[ AI MoveEffects ]]"
+  ],
+  "211_AI_MoveEffects_Misc.rb": [
+    374904,
+    "AI_MoveEffects_Misc"
+  ],
+  "212_AI_MoveEffects_BattlerStats.rb": [
+    312445,
+    "AI_MoveEffects_BattlerStats"
+  ],
+  "213_AI_MoveEffects_BattlerOther.rb": [
+    453206,
+    "AI_MoveEffects_BattlerOther"
+  ],
+  "214_AI_MoveEffects_MoveAttributes.rb": [
+    419769,
+    "AI_MoveEffects_MoveAttributes"
+  ],
+  "215_AI_MoveEffects_MultiHit.rb": [
+    689275,
+    "AI_MoveEffects_MultiHit"
+  ],
+  "216_AI_MoveEffects_Healing.rb": [
+    483217,
+    "AI_MoveEffects_Healing"
+  ],
+  "217_AI_MoveEffects_Items.rb": [
+    394127,
+    "AI_MoveEffects_Items"
+  ],
+  "218_AI_MoveEffects_ChangeMoveEffect.rb": [
+    957148,
+    "AI_MoveEffects_ChangeMoveEffect"
+  ],
+  "219_AI_MoveEffects_SwitchingActing.rb": [
+    661132,
+    "AI_MoveEffects_SwitchingActing"
+  ],
+  "220_.rb": [
+    187178,
+    ""
+  ],
+  "221_Other_battle_code.rb": [
+    450497,
+    "[[ Other battle code ]]"
+  ],
+  "222_PBEffects.rb": [
+    384710,
+    "PBEffects"
+  ],
+  "223_Battle_ActiveField.rb": [
+    851219,
+    "Battle_ActiveField"
+  ],
+  "224_Battle_DamageState.rb": [
+    156211,
+    "Battle_DamageState"
+  ],
+  "225_Battle_Peers.rb": [
+    322602,
+    "Battle_Peers"
+  ],
+  "226_Battle_CatchAndStoreMixin.rb": [
+    683224,
+    "Battle_CatchAndStoreMixin"
+  ],
+  "227_Battle_Clauses.rb": [
+    686144,
+    "Battle_Clauses"
+  ],
+  "228_BattleAnimationPlayer.rb": [
+    67192,
+    "BattleAnimationPlayer"
+  ],
+  "229_Battle_AbilityEffects.rb": [
+    885335,
+    "Battle_AbilityEffects"
+  ],
+  "230_Battle_ItemEffects.rb": [
+    811608,
+    "Battle_ItemEffects"
+  ],
+  "231_Battle_PokeBallEffects.rb": [
+    308243,
+    "Battle_PokeBallEffects"
+  ],
+  "232_.rb": [
+    506196,
+    ""
+  ],
+  "233_Other_battle_types.rb": [
+    805127,
+    "[[ Other battle types ]]"
+  ],
+  "234_SafariBattle.rb": [
+    601262,
+    "SafariBattle"
+  ],
+  "235_BugContestBattle.rb": [
+    399579,
+    "BugContestBattle"
+  ],
+  "236_BattlePalaceBattle.rb": [
+    537745,
+    "BattlePalaceBattle"
+  ],
+  "237_BattleArenaBattle.rb": [
+    767933,
+    "BattleArenaBattle"
+  ],
+  "238_RecordedBattle.rb": [
+    342504,
+    "RecordedBattle"
+  ],
+  "239_.rb": [
+    394768,
+    "=================="
+  ],
+  "240_Overworld.rb": [
+    542938,
+    "[[ Overworld ]]"
+  ],
+  "241_Overworld.rb": [
+    128533,
+    "Overworld"
+  ],
+  "242_Overworld_Metadata.rb": [
+    953771,
+    "Overworld_Metadata"
+  ],
+  "243_Overworld_Time.rb": [
+    86237,
+    "Overworld_Time"
+  ],
+  "244_Overworld_FieldMoves.rb": [
+    908398,
+    "Overworld_FieldMoves"
+  ],
+  "245_Overworld_Fishing.rb": [
+    262870,
+    "Overworld_Fishing"
+  ],
+  "246_Overworld_BerryPlants.rb": [
+    109831,
+    "Overworld_BerryPlants"
+  ],
+  "247_Overworld_DayCare.rb": [
+    22438,
+    "Overworld_DayCare"
+  ],
+  "248_Overworld_RandomDungeons.rb": [
+    270563,
+    "Overworld_RandomDungeons"
+  ],
+  "249_.rb": [
+    9509,
+    ""
+  ],
+  "250_Overworld_visuals.rb": [
+    706455,
+    "[[ Overworld visuals ]]"
+  ],
+  "251_Overworld_Weather.rb": [
+    292472,
+    "Overworld_Weather"
+  ],
+  "252_Overworld_Overlays.rb": [
+    704575,
+    "Overworld_Overlays"
+  ],
+  "253_Overworld_MapTransitionAnims.rb": [
+    450880,
+    "Overworld_MapTransitionAnims"
+  ],
+  "254_.rb": [
+    880812,
+    ""
+  ],
+  "255_Battle_triggering.rb": [
+    987673,
+    "[[ Battle triggering ]]"
+  ],
+  "256_Overworld_BattleStarting.rb": [
+    514038,
+    "Overworld_BattleStarting"
+  ],
+  "257_Overworld_BattleIntroAnim.rb": [
+    675688,
+    "Overworld_BattleIntroAnim"
+  ],
+  "258_Overworld_WildEncounters.rb": [
+    115230,
+    "Overworld_WildEncounters"
+  ],
+  "259_Overworld_EncounterModifiers.rb": [
+    959462,
+    "Overworld_EncounterModifiers"
+  ],
+  "260_Overworld_RoamingPokemon.rb": [
+    461134,
+    "Overworld_RoamingPokemon"
+  ],
+  "261_.rb": [
+    277489,
+    "=================="
+  ],
+  "262_Items.rb": [
+    997469,
+    "[[ Items ]]"
+  ],
+  "263_Item_Utilities.rb": [
+    490981,
+    "Item_Utilities"
+  ],
+  "264_Item_Effects.rb": [
+    727767,
+    "Item_Effects"
+  ],
+  "265_Item_BattleEffects.rb": [
+    720219,
+    "Item_BattleEffects"
+  ],
+  "266_Item_Phone.rb": [
+    545230,
+    "Item_Phone"
+  ],
+  "267_Item_PokeRadar.rb": [
+    21939,
+    "Item_PokeRadar"
+  ],
+  "268_Item_Mail.rb": [
+    733781,
+    "Item_Mail"
+  ],
+  "269_Item_Sprites.rb": [
+    944256,
+    "Item_Sprites"
+  ],
+  "270_PokemonBag.rb": [
+    458407,
+    "PokemonBag"
+  ],
+  "271_.rb": [
+    449809,
+    "=================="
+  ],
+  "272_Pokemon.rb": [
+    505697,
+    "[[ Pokemon ]]"
+  ],
+  "273_Pokemon.rb": [
+    204002,
+    "Pokemon"
+  ],
+  "274_Pokemon_MegaEvolution.rb": [
+    292340,
+    "Pokemon_MegaEvolution"
+  ],
+  "275_Pokemon_ShadowPokemon.rb": [
+    515191,
+    "Pokemon_ShadowPokemon"
+  ],
+  "276_Pokemon_Move.rb": [
+    232815,
+    "Pokemon_Move"
+  ],
+  "277_Pokemon_Owner.rb": [
+    707348,
+    "Pokemon_Owner"
+  ],
+  "278_.rb": [
+    611863,
+    ""
+  ],
+  "279_Pokemon-related.rb": [
+    755975,
+    "[[ Pokemon-related ]]"
+  ],
+  "280_FormHandlers.rb": [
+    468118,
+    "FormHandlers"
+  ],
+  "281_ShadowPokemon_Other.rb": [
+    246227,
+    "ShadowPokemon_Other"
+  ],
+  "282_Pokemon_Sprites.rb": [
+    331655,
+    "Pokemon_Sprites"
+  ],
+  "283_PokemonStorage.rb": [
+    29384,
+    "PokemonStorage"
+  ],
+  "284_.rb": [
+    762834,
+    "=================="
+  ],
+  "285_Trainers_and_player.rb": [
+    724590,
+    "[[ Trainers and player ]]"
+  ],
+  "286_Trainer.rb": [
+    134053,
+    "Trainer"
+  ],
+  "287_Trainer_LoadAndNew.rb": [
+    832877,
+    "Trainer_LoadAndNew"
+  ],
+  "288_Trainer_Sprites.rb": [
+    598533,
+    "Trainer_Sprites"
+  ],
+  "289_Player.rb": [
+    796177,
+    "Player"
+  ],
+  "290_Player_Pokedex.rb": [
+    459486,
+    "Player_Pokedex"
+  ],
+  "291_.rb": [
+    963701,
+    "=================="
+  ],
+  "292_UI.rb": [
+    540266,
+    "[[ UI ]]"
+  ],
+  "293_UI_PauseMenu.rb": [
+    411905,
+    "UI_PauseMenu"
+  ],
+  "294_UI_Pokedex_Menu.rb": [
+    600567,
+    "UI_Pokedex_Menu"
+  ],
+  "295_UI_Pokedex_Main.rb": [
+    818888,
+    "UI_Pokedex_Main"
+  ],
+  "296_UI_Pokedex_Entry.rb": [
+    446765,
+    "UI_Pokedex_Entry"
+  ],
+  "297_UI_Party.rb": [
+    448709,
+    "UI_Party"
+  ],
+  "298_UI_Summary.rb": [
+    352657,
+    "UI_Summary"
+  ],
+  "299_UI_Bag.rb": [
+    763339,
+    "UI_Bag"
+  ],
+  "300_UI_Pokegear.rb": [
+    921537,
+    "UI_Pokegear"
+  ],
+  "301_UI_RegionMap.rb": [
+    914210,
+    "UI_RegionMap"
+  ],
+  "302_UI_Phone.rb": [
+    796353,
+    "UI_Phone"
+  ],
+  "303_UI_Jukebox.rb": [
+    806851,
+    "UI_Jukebox"
+  ],
+  "304_UI_TrainerCard.rb": [
+    829464,
+    "UI_TrainerCard"
+  ],
+  "305_UI_Load.rb": [
+    588613,
+    "UI_Load"
+  ],
+  "306_UI_Save.rb": [
+    413707,
+    "UI_Save"
+  ],
+  "307_UI_Options.rb": [
+    729601,
+    "UI_Options"
+  ],
+  "308_UI_ReadyMenu.rb": [
+    757721,
+    "UI_ReadyMenu"
+  ],
+  "309_UI_PokemonStorage.rb": [
+    15312,
+    "UI_PokemonStorage"
+  ],
+  "310_UI_ItemStorage.rb": [
+    647454,
+    "UI_ItemStorage"
+  ],
+  "311_UI_PC.rb": [
+    874942,
+    "UI_PC"
+  ],
+  "312_UI_PokeMart.rb": [
+    650988,
+    "UI_PokeMart"
+  ],
+  "313_UI_BattlePointShop.rb": [
+    512786,
+    "UI_BattlePointShop"
+  ],
+  "314_UI_MoveRelearner.rb": [
+    761623,
+    "UI_MoveRelearner"
+  ],
+  "315_UI_PurifyChamber.rb": [
+    116258,
+    "UI_PurifyChamber"
+  ],
+  "316_UI_MysteryGift.rb": [
+    616675,
+    "UI_MysteryGift"
+  ],
+  "317_UI_TextEntry.rb": [
+    970608,
+    "UI_TextEntry"
+  ],
+  "318_.rb": [
+    163363,
+    ""
+  ],
+  "319_Non-interactive_UI.rb": [
+    142567,
+    "[[ Non-interactive UI ]]"
+  ],
+  "320_UI_SplashesAndTitleScreen.rb": [
+    747246,
+    "UI_SplashesAndTitleScreen"
+  ],
+  "321_UI_Controls.rb": [
+    372389,
+    "UI_Controls"
+  ],
+  "322_UI_EggHatching.rb": [
+    512067,
+    "UI_EggHatching"
+  ],
+  "323_UI_Evolution.rb": [
+    195113,
+    "UI_Evolution"
+  ],
+  "324_UI_Trading.rb": [
+    457727,
+    "UI_Trading"
+  ],
+  "325_UI_HallOfFame.rb": [
+    387300,
+    "UI_HallOfFame"
+  ],
+  "326_UI_Credits.rb": [
+    41313,
+    "UI_Credits"
+  ],
+  "327_.rb": [
+    492288,
+    "=================="
+  ],
+  "328_Minigames.rb": [
+    197759,
+    "[[ Minigames ]]"
+  ],
+  "329_Minigame_Duel.rb": [
+    769666,
+    "Minigame_Duel"
+  ],
+  "330_Minigame_TripleTriad.rb": [
+    634770,
+    "Minigame_TripleTriad"
+  ],
+  "331_Minigame_SlotMachine.rb": [
+    983184,
+    "Minigame_SlotMachine"
+  ],
+  "332_Minigame_VoltorbFlip.rb": [
+    479536,
+    "Minigame_VoltorbFlip"
+  ],
+  "333_Minigame_Lottery.rb": [
+    135705,
+    "Minigame_Lottery"
+  ],
+  "334_Minigame_Mining.rb": [
+    955901,
+    "Minigame_Mining"
+  ],
+  "335_Minigame_TilePuzzles.rb": [
+    972817,
+    "Minigame_TilePuzzles"
+  ],
+  "336_.rb": [
+    603640,
+    "=================="
+  ],
+  "337_Alternate_battle_modes.rb": [
+    219252,
+    "[[ Alternate battle modes ]]"
+  ],
+  "338_SafariZone.rb": [
+    598630,
+    "SafariZone"
+  ],
+  "339_BugContest.rb": [
+    399153,
+    "BugContest"
+  ],
+  "340_.rb": [
+    321066,
+    ""
+  ],
+  "341_Battle_Frontier.rb": [
+    268645,
+    "[[ Battle Frontier ]]"
+  ],
+  "342_Challenge_BattleChallenge.rb": [
+    146,
+    "Challenge_BattleChallenge"
+  ],
+  "343_Challenge_Data.rb": [
+    431051,
+    "Challenge_Data"
+  ],
+  "344_Challenge_ChooseFoes.rb": [
+    117043,
+    "Challenge_ChooseFoes"
+  ],
+  "345_Challenge_Battles.rb": [
+    716661,
+    "Challenge_Battles"
+  ],
+  "346_UI_BattleSwap.rb": [
+    858292,
+    "UI_BattleSwap"
+  ],
+  "347_.rb": [
+    825587,
+    ""
+  ],
+  "348_Battle_Frontier_rules.rb": [
+    797659,
+    "[[ Battle Frontier rules ]]"
+  ],
+  "349_Challenge_ChallengeRules.rb": [
+    576324,
+    "Challenge_ChallengeRules"
+  ],
+  "350_Challenge_Rulesets.rb": [
+    232956,
+    "Challenge_Rulesets"
+  ],
+  "351_Challenge_EntryRestrictions.rb": [
+    559349,
+    "Challenge_EntryRestrictions"
+  ],
+  "352_Challenge_LevelAdjustment.rb": [
+    104806,
+    "Challenge_LevelAdjustment"
+  ],
+  "353_Challenge_BattleRules.rb": [
+    588486,
+    "Challenge_BattleRules"
+  ],
+  "354_.rb": [
+    886611,
+    ""
+  ],
+  "355_Battle_Frontier_generator.rb": [
+    651502,
+    "[[ Battle Frontier generator ]]"
+  ],
+  "356_ChallengeGenerator_Data.rb": [
+    735265,
+    "ChallengeGenerator_Data"
+  ],
+  "357_ChallengeGenerator_Pokemon.rb": [
+    909884,
+    "ChallengeGenerator_Pokemon"
+  ],
+  "358_ChallengeGenerator_Trainers.rb": [
+    660027,
+    "ChallengeGenerator_Trainers"
+  ],
+  "359_ChallengeGenerator_BattleSim.rb": [
+    245746,
+    "ChallengeGenerator_BattleSim"
+  ],
+  "360_.rb": [
+    363173,
+    "=================="
+  ],
+  "361_Utilities.rb": [
+    948067,
+    "[[ Utilities ]]"
+  ],
+  "362_Utilities.rb": [
+    705566,
+    "Utilities"
+  ],
+  "363_Utilities_Pokemon.rb": [
+    992374,
+    "Utilities_Pokemon"
+  ],
+  "364_Utilities_BattleAudio.rb": [
+    965849,
+    "Utilities_BattleAudio"
+  ],
+  "365_.rb": [
+    117960,
+    "=================="
+  ],
+  "366_Debug.rb": [
+    402098,
+    "[[ Debug ]]"
+  ],
+  "367_Editor_Utilities.rb": [
+    269172,
+    "Editor_Utilities"
+  ],
+  "368_Editor_DataTypes.rb": [
+    851962,
+    "Editor_DataTypes"
+  ],
+  "369_Editor_Listers.rb": [
+    570199,
+    "Editor_Listers"
+  ],
+  "370_.rb": [
+    670499,
+    ""
+  ],
+  "371_Editor_screens.rb": [
+    884841,
+    "[[ Editor screens ]]"
+  ],
+  "372_EditorScreens.rb": [
+    342755,
+    "EditorScreens"
+  ],
+  "373_EditorScreens_TerrainTags.rb": [
+    107681,
+    "EditorScreens_TerrainTags"
+  ],
+  "374_EditorScreens_MapConnections.rb": [
+    988315,
+    "EditorScreens_MapConnections"
+  ],
+  "375_EditorScreens_SpritePositioning.rb": [
+    617419,
+    "EditorScreens_SpritePositioning"
+  ],
+  "376_.rb": [
+    377775,
+    ""
+  ],
+  "377_Animation_editor.rb": [
+    453954,
+    "[[ Animation editor ]]"
+  ],
+  "378_AnimEditor_SceneElements.rb": [
+    171033,
+    "AnimEditor_SceneElements"
+  ],
+  "379_AnimEditor_ControlsButtons.rb": [
+    388245,
+    "AnimEditor_ControlsButtons"
+  ],
+  "380_AnimEditor_Interpolation.rb": [
+    745958,
+    "AnimEditor_Interpolation"
+  ],
+  "381_AnimEditor_ExportImport.rb": [
+    958638,
+    "AnimEditor_ExportImport"
+  ],
+  "382_AnimEditor_Functions.rb": [
+    200411,
+    "AnimEditor_Functions"
+  ],
+  "383_.rb": [
+    836463,
+    ""
+  ],
+  "384_Debug_menus.rb": [
+    699386,
+    "[[ Debug menus ]]"
+  ],
+  "385_Debug_Menus.rb": [
+    398027,
+    "Debug_Menus"
+  ],
+  "386_Debug_MenuCommands.rb": [
+    381471,
+    "Debug_MenuCommands"
+  ],
+  "387_Debug_MenuExtraCode.rb": [
+    804999,
+    "Debug_MenuExtraCode"
+  ],
+  "388_Debug_BattleCommands.rb": [
+    174903,
+    "Debug_BattleCommands"
+  ],
+  "389_Debug_BattlePkmnCommands.rb": [
+    515416,
+    "Debug_BattlePkmnCommands"
+  ],
+  "390_Debug_BattleExtraCode.rb": [
+    274701,
+    "Debug_BattleExtraCode"
+  ],
+  "391_Debug_PokemonCommands.rb": [
+    450929,
+    "Debug_PokemonCommands"
+  ],
+  "392_Debug_FilenameUpdater.rb": [
+    367723,
+    "Debug_FilenameUpdater"
+  ],
+  "393_.rb": [
+    168723,
+    "=================="
+  ],
+  "394_Compiler.rb": [
+    482290,
+    "[[ Compiler ]]"
+  ],
+  "395_Compiler.rb": [
+    446875,
+    "Compiler"
+  ],
+  "396_Compiler_CompilePBS.rb": [
+    404551,
+    "Compiler_CompilePBS"
+  ],
+  "397_Compiler_WritePBS.rb": [
+    90230,
+    "Compiler_WritePBS"
+  ],
+  "398_Compiler_MapsAndEvents.rb": [
+    800216,
+    "Compiler_MapsAndEvents"
+  ],
+  "399_.rb": [
+    204380,
+    "=================="
+  ],
+  "400_Main.rb": [
+    720079,
+    "[[ Main ]]"
+  ],
+  "401_Main.rb": [
+    809929,
+    "Main"
+  ]
+}

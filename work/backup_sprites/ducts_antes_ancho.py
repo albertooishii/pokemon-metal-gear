@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Conductos de ventilacion entre el Helipuerto y el Hangar de tanques (MGS1), con bloques y la luz de B/N.
+Vistos desde arriba: un tubo de chapa de una casilla de ancho (se va tumbado: etiqueta :Crawl), con sus paredes en
+3/4 (tapa con luz y cara en sombra). Rejillas: en la pared (para asomarse a la sala de los tanques), en el suelo
+(la de la conversacion: se ve a los soldados abajo) y el hueco para bajar.
+  - conducto de arriba (mapa 82): entra del 2F del helipuerto y cae a la pasarela del Hangar
+  - conducto de abajo (mapa 83): entra del conducto bajo, pasa una zona inundada con ratas y cae junto al tanque
+Salida en work/blocks/duct_up_*.  Uso: python3 tools/blocks/ducts.py"""
+import sys, json, os
+sys.path.insert(0, "tools")
+import numpy as np
+from PIL import Image, ImageDraw
+OUT = "work/blocks/"; A = 16
+def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+CRAWL, PUDDLE = 18, 16                                                         # etiquetas de terreno (Puddle: agua que cubre a Snake)
+
+# Autotiles de RPG Maker XP (patrones de tools/autotile.rb), para la vista previa del agua animada
+import re
+AUT = [list(map(int, re.findall(r"\d+", q))) for q in re.findall(r"\[\s*\d+,\s*\d+,\s*\d+,\s*\d+\]", open("tools/autotile.rb").read().split("QCLASS")[0])]
+QC = {}
+for c_, l in {"O": [1, 2, 7, 8, 13, 18, 43, 48], "C": [5, 6, 11, 12], "T": [14, 15, 16, 17], "L": [19, 25, 31, 37], "R": [24, 30, 36, 42], "B": [44, 45, 46, 47]}.items():
+    for q in l: QC[q] = c_
+for q in range(1, 49): QC.setdefault(q, "I")
+def pattern(same):
+    def k(a, b, dg, e, f): return ("I" if dg else "C") if a and b else e if a else f if b else "O"
+    want = [k(same(-1, 0), same(0, -1), same(-1, -1), "T", "L"), k(same(1, 0), same(0, -1), same(1, -1), "T", "R"),
+            k(same(-1, 0), same(0, 1), same(-1, 1), "B", "L"), k(same(1, 0), same(0, 1), same(1, 1), "B", "R")]
+    return next(i for i, q in enumerate(AUT) if [QC[v] for v in q] == want)
+def auto_tile(sheet, pat, frame=0):                                            # sheet en arte (384x64: 8 fotogramas de 48x64)
+    out = np.zeros((A, A, 4), np.uint8)
+    for j, q in enumerate(AUT[pat]):
+        q -= 1; sx, sy = frame * 48 + (q % 6) * 8, (q // 6) * 8
+        out[(j // 2) * 8:(j // 2) * 8 + 8, (j % 2) * 8:(j % 2) * 8 + 8] = sheet[sy:sy + 8, sx:sx + 8]
+    return out
+WATER_SHEET = np.asarray(Image.open("work/blocks/Duct water.png").convert("RGBA"))[::2, ::2]   # tools/duct_water.py
+VOID = "#0a0d10"; FLOOR, FLOOR_L, FLOOR_D = "#3e4a4b", "#4f5c5d", "#2e3738"      # chapa gris verdosa (MGS1)
+TOP, TOP_L, FACE, FACE_D = "#313b3c", "#4a5758", "#263031", "#1a2122"
+JOINT, JOINT_L, RIVET = "#4d5b5c", "#66777a", "#7e8f91"
+RUST, GRIME = (104, 78, 52, 70), (18, 24, 25, 80)
+
+class Duct:
+    def __init__(self, W, H, path, clear=()):
+        self.W, self.H = W, H; self.AW, self.AH = W * A, H * A
+        self.cells = set(); self.order = []; self.clear = set(clear)   # clear: casillas sin junta (trampillas, rejillas)
+        for p in (path if isinstance(path[0], list) else [path]):              # un tramo o varios (ramales)
+            x, y = p[0]
+            if (x, y) not in self.cells: self.cells.add((x, y)); self.order.append((x, y, 0, 0))
+            for (nx, ny) in p[1:]:
+                while (x, y) != (nx, ny):
+                    dx, dy = (nx > x) - (nx < x), (ny > y) - (ny < y)
+                    x += dx; y += dy; self.cells.add((x, y)); self.order.append((x, y, dx, dy))
+        self.im = Image.new("RGBA", (self.AW, self.AH), hexc(VOID) + (255,)); self.d = ImageDraw.Draw(self.im)
+        self.extra_walk = set(); self.blocked = set(); self.water = set()
+        self.draw_base()
+    def R(self, x0, y0, x1, y1, c):
+        c = (hexc(c) + (255,)) if isinstance(c, str) else (c if len(c) == 4 else c + (255,))
+        if c[3] == 255: self.d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+        else: self.im.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+    def draw_base(self):
+        R = self.R; C = self.cells
+        for (x, y) in C:                                                        # suelo de chapa con juntas y remaches
+            X, Y = x * A, y * A
+            R(X, Y, X + A, Y + A, FLOOR)
+            R(X, Y, X + A, Y + 1, FLOOR_L); R(X, Y + A - 1, X + A, Y + A, FLOOR_D)
+            for rx in (X + 3, X + A - 4): R(rx, Y + 3, rx + 1, Y + 4, FLOOR_L); R(rx, Y + A - 4, rx + 1, Y + A - 3, FLOOR_L)
+        for y in range(self.H):                                                 # carcasa: tapa (luz) y, si mira al tubo, cara en sombra
+            for x in range(self.W):
+                if (x, y) in C: continue
+                near = any((x + dx, y + dy) in C for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                if not near: continue
+                X, Y = x * A, y * A
+                R(X, Y, X + A, Y + A, TOP)
+                if (x, y + 1) in C:                                             # pared al norte del tubo: se ve su cara
+                    for k in range(8):
+                        f = k / 7; R(X, Y + 8 + k, X + A, Y + 9 + k, tuple(int(a * (1 - f) + b * f) for a, b in zip(hexc(FACE), hexc(FACE_D))))
+                    R(X, Y + 7, X + A, Y + 8, TOP_L)
+                if (x, y - 1) in C: R(X, Y, X + A, Y + 2, TOP_L)                # canto de abajo del tubo
+                h = 7 if (x, y + 1) in C else A                                 # el canto lateral no baja por la cara de la pared
+                if (x + 1, y) in C: R(X + A - 2, Y, X + A, Y + h, TOP_L)
+                if (x - 1, y) in C: R(X, Y, X + 2, Y + h, FACE)
+        for (x, y) in C:                                                        # sombra de la pared de arriba sobre el suelo
+            if (x, y - 1) not in C: R(x * A, y * A, x * A + A, y * A + 4, (8, 12, 22, 110))
+        self.joints(); self.stains()
+    def joints(self):                                                           # juntas de anillo cada 4 casillas, solo en las paredes (el suelo, liso)
+        R = self.R
+        for i, (x, y, dx, dy) in enumerate(self.order):
+            if i % 4 != 2 or (x, y) in self.clear: continue
+            nb = {d for d in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + d[0], y + d[1]) in self.cells}
+            if nb not in ({(1, 0), (-1, 0)}, {(0, 1), (0, -1)}): continue           # ni en esquinas ni en cruces
+            X, Y = x * A, y * A
+            if dy != 0:                                                         # tramo vertical: el anillo asoma por los cantos de las paredes
+                for side in (-1, 1):                                            # el anillo sigue por las paredes
+                    if (x + side, y) not in self.cells: R(X + side * A + (A - 3 if side < 0 else 0), Y + 6, X + side * A + (A if side < 0 else 3), Y + 10, JOINT)
+            else:                                                               # tramo horizontal: el anillo, en la cara de la pared de arriba
+                if (x, y - 1) not in self.cells:                                # y por la cara de la pared de arriba
+                    R(X + 6, Y - 8, X + 10, Y, JOINT); R(X + 6, Y - 8, X + 7, Y, JOINT_L); R(X + 7, Y - 5, X + 8, Y - 4, RIVET)
+    def stains(self):                                                           # manchas suaves de oxido y suciedad
+        import random
+        rnd = random.Random(7)
+        cells = sorted(self.cells)
+        for (x, y) in cells:
+            if rnd.random() < 0.35:
+                X, Y = x * A + rnd.randrange(2, 10), y * A + rnd.randrange(3, 11)
+                w, h = rnd.randrange(3, 7), rnd.randrange(2, 4)
+                blot = Image.new("RGBA", (w + 1, h + 1), (0, 0, 0, 0))
+                ImageDraw.Draw(blot).ellipse((0, 0, w, h), fill=RUST if rnd.random() < 0.5 else GRIME)
+                self.im.alpha_composite(blot, (X, Y))                          # se mezcla (no hace agujero)
+            if rnd.random() < 0.2 and (x, y - 1) not in self.cells:             # chorreones de oxido en la pared
+                X = x * A + rnd.randrange(2, 13); self.R(X, y * A - 7, X + 1, y * A - 2, RUST)
+    def grate(self, X0, Y0, X1, Y1, cols, rows, pady=0):                           # rejilla cuadrada con marco: huecos de 2 px con la luz de la sala
+        self.R(X0, Y0, X1, Y1, "#1a2122")
+        self.d.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc("#566567") + (255,))
+        for i in range(cols):
+            for j in range(rows):
+                hx, hy = X0 + 1 + 3 * i, Y0 + 1 + pady + 3 * j
+                self.R(hx, hy, hx + 2, hy + 2, "#7fb0ae" if j == 0 else "#a9dcda")   # la fila de arriba, en sombra
+    def wall_grate(self, x, y):                                                 # en la cara de la pared (para asomarse a la sala)
+        self.grate(x * A, y * A + 7, x * A + A, y * A + A, 5, 2, pady=1)
+    def end_grate(self, x, y):                                                  # rejilla en la pared del fondo (lateral, a la derecha del tramo)
+        X, Y = x * A, y * A
+        self.R(X, Y + 1, X + 9, Y + A, "#566567")                               # marco
+        self.R(X + 1, Y + 2, X + 8, Y + A - 1, "#1a2122")
+        for j in range(4):                                                      # 2x4 huecos de 2 px con la luz del hangar
+            for i in range(2):
+                self.R(X + 2 + 3 * i, Y + 3 + 3 * j, X + 4 + 3 * i, Y + 5 + 3 * j, "#7fb0ae" if j == 0 else "#a9dcda")
+    def mouth(self, x, y, side):                                                # boca como los felpudos: la ultima casilla del tubo, mitad dentro y mitad negro
+        X, Y = x * A, y * A                                                     # (x, y) = casilla de fuera (negra); se sale avanzando hacia ella
+        if side == "down":                                                      # el tubo acaba hacia abajo: (x, y - 1) es la ultima casilla
+            self.R(X - A, Y - 8, X + 2 * A, Y + A, VOID)
+            self.R(X, Y - 9, X + A, Y - 8, JOINT_L)                             # canto de la boca
+            self.R(X - A, Y - 9, X, Y - 8, TOP_L); self.R(X + A, Y - 9, X + 2 * A, Y - 8, TOP_L)
+        else:                                                                   # el tubo acaba hacia la izquierda: (x + 1, y) es la ultima casilla
+            self.R(X - A, Y - A, X + A + 8, Y + 2 * A, VOID)
+            self.R(X + A + 8, Y + 1, X + A + 9, Y + A - 1, JOINT_L)
+            self.R(X + A + 8, Y - A, X + A + 9, Y + 1, TOP_L); self.R(X + A + 8, Y + A - 1, X + A + 9, Y + 2 * A, TOP_L)
+        self.spill(x, y, side)
+        self.extra_walk.add((x, y)); self.blocked.add((x, y))
+    def spill(self, x, y, side, n=16):                                          # la luz de fuera entra por la boca y se apaga hacia dentro
+        X, Y = x * A, y * A
+        for k in range(n):                                                      # en bandas de 4 px, como la luz de las puertas de B/N
+            c = (238, 244, 251, (130, 85, 45, 20, 0)[min(k // 4, 4)])
+            if c[3] == 0: continue
+            if side == "down": self.R(X + 1, Y - 9 - k, X + A - 1, Y - 8 - k, c)
+            else: self.R(X + A + 9 + k, Y + 1, X + A + 10 + k, Y + A - 1, c)
+        if side == "down": self.R(X + 1, Y - 9, X + A - 1, Y - 8, (250, 252, 255, 230))   # canto iluminado
+        else: self.R(X + A + 8, Y + 1, X + A + 9, Y + A - 1, (250, 252, 255, 230))
+    def water_run(self, x0, x1, y):                                             # tramo hundido e inundado: autotile animado (Duct water)
+        for x in range(x0, x1 + 1):
+            self.water.add((x, y))
+            same = lambda dx, dy, x=x: (x + dx, y + dy) in self.water or (dy == 0 and x0 <= x + dx <= x1)
+            t = auto_tile(WATER_SHEET, pattern(same))
+            self.im.paste(Image.fromarray(t, "RGBA"), (x * A, y * A))
+    def floor_grate(self, x, y):                                                # en el suelo (abajo, la sala)
+        self.grate(x * A, y * A, x * A + A, y * A + A, 5, 5)
+    def hole(self, x, y):                                                       # hueco para bajar: abajo se ve la luz de la sala
+        X, Y = x * A, y * A
+        self.R(X + 1, Y + 1, X + A - 1, Y + A - 1, "#11171a")
+        self.R(X + 3, Y + 6, X + A - 3, Y + A - 3, "#7fb6b4"); self.R(X + 3, Y + 6, X + A - 3, Y + 7, "#a9dcda")
+        self.R(X + 1, Y + 1, X + A - 1, Y + 5, "#1d2628")                       # canto del hueco (en sombra)
+        self.d.rectangle((X, Y, X + A - 1, Y + A - 1), outline=hexc(JOINT_L) + (255,))
+        for rx, ry in ((X + 1, Y + 1), (X + A - 2, Y + 1), (X + 1, Y + A - 2), (X + A - 2, Y + A - 2)): self.R(rx, ry, rx + 1, ry + 1, RIVET)
+    def save(self, name, tag_cells=None):
+        tag_cells = self.cells if tag_cells is None else tag_cells
+        tiles, attrs, index = [], [], {}
+        def add(t, at):
+            k = (t.tobytes(), at)
+            if k not in index: index[k] = len(tiles); tiles.append(t); attrs.append(at)
+            return index[k]
+        arr = np.asarray(self.im)
+        layers = [[[-1] * self.W for _ in range(self.H)] for _ in range(3)]
+        for y in range(self.H):
+            for x in range(self.W):
+                walk = ((x, y) in self.cells or (x, y) in self.extra_walk) and (x, y) not in self.blocked
+                if (x, y) in self.water: layers[0][y][x] = -2; continue          # autotile 1 (agua; su etiqueta va en autotile_attrs)
+                tag = CRAWL if (x, y) in tag_cells and walk else 0
+                at = (0 if walk else 15, 0, tag)
+                layers[0][y][x] = add(arr[y * A:(y + 1) * A, x * A:(x + 1) * A].copy(), at)
+        cols = 8; rows = (len(tiles) + cols - 1) // cols
+        ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
+        for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
+        tsname = f"Shadow Moses {name}"
+        ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + tsname + ".png")
+        key = name.lower().replace(" ", "_")
+        auto = {"autotiles": ["Duct water"], "autotile_attrs": [[0, 0, PUDDLE]]} if self.water else {}
+        json.dump({"w": self.W, "h": self.H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": tsname, **auto},
+                  open(OUT + f"{key}_blocks.json", "w"))
+        self.im.resize((self.AW * 2, self.AH * 2), Image.NEAREST).save(OUT + f"{key}_preview.png")
+        print(f"{name}: {len(tiles)} tiles")
+
+# Coordenadas = las del Hangar de tanques (plano work/capturas/hangar_plano_propuesta.png); el Helipuerto queda al sur.
+# =============================== CONDUCTO DE ARRIBA (mapa 82) ===============================
+# Recorrido de MGS1 (dibujado por el autor): entra del 2F del helipuerto, sube, a la derecha, sube y otra vez a la
+# derecha por el borde sur del hangar (la rejilla para asomarse); sube recto por el este (la conversacion, por la
+# rejilla del suelo) hasta la esquina y gira a la izquierda: la trampilla que cae a la pasarela norte y luego la Racion.
+UP_PATH = [(26, 32), (26, 30), (31, 30), (31, 28), (35, 28), (35, 5), (23, 5)]
+up = Duct(38, 34, UP_PATH, clear=[(26, 5), (35, 19), (31, 28)])
+up.floor_grate(35, 19)                                                       # la conversacion (la escena se vera al asomarse)
+up.wall_grate(31, 27)                                                        # se asoma a la sala de los tanques
+up.mouth(26, 33, "down")                                                      # boca de entrada (del helipuerto)
+up.hole(26, 5)                                                                # trampilla para bajar a la pasarela
+up.save("Duct Up")
+
+# =============================== CONDUCTO DE ABAJO (mapa 83) ===============================
+# Como en MGS1 (1F Duct): sube del helipuerto hasta un cruce.
+#  - Izquierda: hasta el extremo oeste (la Racion al fondo), sube por fuera del muro oeste y gira a la derecha
+#    hasta una rejilla para asomarse al hangar (sin salida).
+#  - Derecha: recto por todo el lado sur (la zona hundida con agua y las ratas), sube por fuera del muro este y gira
+#    a la izquierda para salir a ras de suelo al hangar, junto a la plataforma giratoria.
+# Desplazado LOX casillas a la derecha respecto al plano para que quepa la carcasa del lado oeste.
+LOX = 2
+def L(x, y): return (x + LOX, y)
+LOW_PATH = [[L(9, 32), L(9, 30), L(-1, 30)], [L(0, 30), L(0, 25), L(1, 25)], [L(9, 30), L(34, 30), L(34, 23), L(32, 23)]]
+low = Duct(40, 34, LOW_PATH, clear=[L(x, 30) for x in range(11, 33)])   # sin juntas en el agua ni en sus bordes
+low.water_run(L(12, 0)[0], L(31, 0)[0], 30)                                   # zona hundida, inundada (casi todo el lado sur)
+for (x, y, s) in ((10, 30, 0), (34, 28, 1), (34, 26, 2), (0, 27, 1)):         # restos y mordiscos de las ratas
+    x, y = L(x, y)
+    low.R(x * A + 4 + s, y * A + 9, x * A + 7 + s, y * A + 11, "#6a6458"); low.R(x * A + 10 - s, y * A + 5, x * A + 12 - s, y * A + 6, "#57524a")
+low.end_grate(*L(2, 25))                                                      # rejilla al fondo del ramal oeste
+low.blocked.add(L(2, 25))
+low.mouth(*L(31, 23), "left")                                                 # salida a ras de suelo al hangar
+low.mouth(*L(9, 33), "down")                                                  # boca de entrada (del helipuerto)
+low.save("Duct Low")

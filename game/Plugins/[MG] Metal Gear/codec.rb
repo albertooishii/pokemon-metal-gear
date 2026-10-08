@@ -1,0 +1,176 @@
+#===============================================================================
+# Pokemon Metal Gear: llamadas de codec (estilo MGS1).
+# Desde un evento: script  MGCodec.call(:campbell, "140.85")  ... mensajes ...  MGCodec.close
+# Los mensajes que empiezan por "Campbell:", "Snake:", "Mei Ling:", "Naomi:", "Nastasha:" o "Miller:" iluminan el
+# retrato de quien habla. Las barras de senal se animan mientras hay texto en pantalla.
+#===============================================================================
+module MGCodec
+  SPEAKERS = { "Campbell" => :campbell, "Coronel" => :campbell, "Mei Ling" => :meiling, "Naomi" => :naomi, "Nastasha" => :nastasha, "Miller" => :miller, "Meryl" => :meryl }   # retrato que se ilumina
+  module_function
+
+  def active? = !@sprites.nil?
+
+  def call(who, freq)
+    pbSEPlay("MGS codec")                                       # te llaman: suena el codec
+    t = System.uptime
+    while System.uptime - t < 2.2
+      Graphics.update; Input.update; pbUpdateSceneMap
+    end
+    open(who, freq, false)
+  end
+
+  # outgoing = false cuando la llamada la recibe Snake (ya sono el aviso); si llama el, suena la apertura
+  def open(who, freq, outgoing = true)
+    close
+    pbSEPlay("MGS codec open") if outgoing
+    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 5200
+    @sprites = {}; @who = who; @speaker = nil; @t0 = System.uptime
+    spr = lambda { |bmp, x, y, z| s = Sprite.new(@vp); s.bitmap = bmp; s.x = x; s.y = y; s.z = z; s }
+    @sprites[:bg]    = spr.call(RPG::Cache.picture("codec_bg"), 0, 0, 0)
+    @sprites[:left]  = spr.call(RPG::Cache.picture("codec_#{who}"), 64, 70, 1)
+    @sprites[:right] = spr.call(RPG::Cache.picture(snake_portrait), 368, 70, 1)
+    @scan = scan_bitmap                                                  # monitor: lineas de barrido que se desplazan
+    @sprites[:left_scan]  = spr.call(@scan, 64, 70, 2)
+    @sprites[:right_scan] = spr.call(@scan, 368, 70, 2)
+    [:left_scan, :right_scan].each { |k| @sprites[k].src_rect.set(0, 0, SCAN_W, SCAN_H) }
+    freq_bmp = freq_bitmap(freq)
+    @sprites[:freq]  = spr.call(freq_bmp, 256 - (freq_bmp.width / 2), 84, 1)
+    @sprites[:bars]  = spr.call(Bitmap.new(150, 14), 181, 140, 1)
+    @sprites.each_value { |s| s.opacity = 0 }
+    fade(0, 255)
+  end
+
+  # Con la capucha y el respirador puestos (muelle), su retrato con ellos
+  def snake_portrait
+    hood = $game_switches[MGHood::SWITCH] && pbResolveBitmap("Graphics/Pictures/codec_snake_hood")
+    hood ? "codec_snake_hood" : "codec_snake"
+  end
+
+  # Bitmap con la frecuencia en digitos de 7 segmentos ("140.85"); "-" = digito apagado
+  def freq_bitmap(freq)
+    digits = RPG::Cache.picture("codec_digits")
+    bmp = Bitmap.new(24 * freq.length, 40)
+    freq.each_char.with_index do |ch, i|
+      if ch == "-" then bmp.blt(i * 24, 0, digits, Rect.new(8 * 24, 0, 24, 40), 50)   # "8" tenue = apagado
+      else bmp.blt(i * 24, 0, digits, Rect.new(((ch == ".") ? 10 : ch.to_i) * 24, 0, 24, 40))
+      end
+    end
+    bmp
+  end
+
+  SCAN_W, SCAN_H, SCAN_LOOP = 80, 96, 48
+  TONE_IDLE = Tone.new(-85, -15, -65, 255)         # monitor apagado: monocromo verde
+  TONE_TALK = Tone.new(-60, 15, -40, 255)          # parpadeo de quien habla
+
+  # Lineas oscuras cada 3 px y una franja clara cada SCAN_LOOP px; al desplazarlo, todo rueda hacia abajo
+  def scan_bitmap
+    b = Bitmap.new(SCAN_W, SCAN_H + SCAN_LOOP)
+    b.fill_rect(0, 0, b.width, b.height, Color.new(60, 130, 95, 55))            # neblina verde: sombras lavadas
+    (0...b.height).step(3) { |y| b.fill_rect(0, y, SCAN_W, 1, Color.new(0, 20, 8, 90)) }
+    (0...b.height).step(SCAN_LOOP) do |y|
+      6.times { |i| b.fill_rect(0, y + i, SCAN_W, 1, Color.new(140, 255, 170, 10 + (i * 6))) }
+    end
+    b
+  end
+
+  def fade(from, to)
+    t = System.uptime
+    loop do
+      k = [(System.uptime - t) / 0.25, 1].min
+      @sprites.each_value { |s| s.opacity = from + ((to - from) * k) }
+      Graphics.update
+      break if k >= 1
+    end
+  end
+
+  def speaker_from(text)
+    return if !active?
+    name = text.to_s[/\A\s*(?:\\\w+(?:\[[^\]]*\])?)*\s*([^:]{1,12}):/, 1]
+    return if !name
+    @speaker = (name.strip == "Snake" || name.strip == $player&.name) ? :snake : (SPEAKERS[name.strip] || @speaker)
+    face(@speaker) if @speaker && @speaker != :snake && !@who.to_s.start_with?(@speaker.to_s)   # varios interlocutores: cambia el retrato
+  end                                                                       # (:meryl_mask sigue siendo Meryl)
+
+  # retrato de la izquierda (p. ej. face(:meryl) cuando se quita el pasamontanas)
+  def face(who) = (@who = who; @sprites[:left].bitmap = RPG::Cache.picture("codec_#{who}"))
+
+  # Ocultar/mostrar el codec sin colgar (para ensenar el mapa mientras se habla)
+  def hide = (fade(255, 0); @hidden = true)
+  def show = (@hidden = false; fade(0, 255))
+
+  def update
+    return if !active? || @hidden
+    talking = $game_temp.message_window_showing
+    roll = SCAN_LOOP - ((System.uptime * 24).to_i % SCAN_LOOP)
+    { left: @speaker != :snake, right: @speaker == :snake }.each do |k, on|
+      @sprites[k].opacity = on || @speaker.nil? ? 255 : 120
+      @sprites[k].tone = (on && talking && (System.uptime * 8).to_i.even?) ? TONE_TALK : TONE_IDLE
+      scan = @sprites[:"#{k}_scan"]
+      scan.opacity = @sprites[k].opacity; scan.src_rect.set(0, roll, SCAN_W, SCAN_H)
+    end
+    b = @sprites[:bars].bitmap
+    return if (@last_bars || 0) > System.uptime - 0.08
+    @last_bars = System.uptime; b.clear
+    10.times do |i|
+      h = talking ? 3 + rand(11) : 2
+      b.fill_rect(i * 15, 14 - h, 11, h, Color.new(90, 200, 120))
+    end
+  end
+
+  def close
+    return if !active?
+    pbSEPlay("MGS codec close")
+    fade(255, 0) if !@hidden
+    @hidden = false
+    @sprites.each_value { |s| s.bitmap.dispose if s.bitmap && [:freq, :bars].include?(@sprites.key(s)); s.dispose }
+    @scan&.dispose; @scan = nil
+    @vp.dispose; @sprites = nil; @vp = nil
+  end
+end
+
+alias __mg_codec_pbMessage pbMessage unless Object.private_method_defined?(:__mg_codec_pbMessage) || Object.method_defined?(:__mg_codec_pbMessage)
+def pbMessage(message, *args, **kwargs, &block)
+  MGCodec.speaker_from(message) if MGCodec.active?
+  __mg_codec_pbMessage(message, *args, **kwargs, &block)
+end
+
+class Scene_Map
+  alias __mg_codec_update_spritesets updateSpritesets unless method_defined?(:__mg_codec_update_spritesets) || private_method_defined?(:__mg_codec_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_codec_update_spritesets(*args)
+    MGCodec.update
+  end
+end
+
+# Filtro del monitor del codec para retratos de otras pantallas (menu de pausa): tono verde y lineas que ruedan
+module MGCodecFX
+  module_function
+
+  def attach(viewport, *portraits)
+    detach
+    @scan = MGCodec.scan_bitmap
+    @pairs = portraits.map do |p|
+      p.tone = MGCodec::TONE_IDLE
+      s = Sprite.new(viewport); s.bitmap = @scan; s.x = p.x; s.y = p.y; s.z = p.z + 1
+      s.src_rect.set(0, 0, MGCodec::SCAN_W, MGCodec::SCAN_H); [p, s]
+    end
+  end
+
+  def update
+    return if !@pairs
+    roll = MGCodec::SCAN_LOOP - ((System.uptime * 24).to_i % MGCodec::SCAN_LOOP)
+    @pairs.each { |p, s| s.src_rect.set(0, roll, MGCodec::SCAN_W, MGCodec::SCAN_H); s.visible = p.visible && !p.bitmap.nil? }
+  end
+
+  def detach
+    @pairs&.each { |_, s| s.dispose }; @scan&.dispose; @pairs = @scan = nil
+  end
+end
+
+class Scene_Map
+  alias __mg_codecfx_update_spritesets updateSpritesets unless method_defined?(:__mg_codecfx_update_spritesets) || private_method_defined?(:__mg_codecfx_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_codecfx_update_spritesets(*args)
+    MGCodecFX.update
+  end
+end

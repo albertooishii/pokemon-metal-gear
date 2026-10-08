@@ -1,0 +1,1632 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[ITEM_DESCRIPTIONS]
+An item that prevents weak wild Pokémon from appearing for 100 steps after its use.
+Evita que aparezcan Pokémon salvajes débiles durante 100 pasos.
+An item that prevents weak wild Pokémon from appearing for 200 steps after its use.
+Evita que aparezcan Pokémon salvajes débiles durante 200 pasos.
+An item that prevents weak wild Pokémon from appearing for 250 steps after its use.
+Evita que aparezcan Pokémon salvajes débiles durante 250 pasos.
+A black flute made from blown glass. Its melody makes wild Pokémon less likely to appear.
+Una flauta negra de vidrio soplado. Su melodía hace que sea menos probable que aparezcan Pokémon salvajes.
+A white flute made from blown glass. Its melody makes wild Pokémon more likely to appear.
+Una flauta blanca de vidrio soplado. Su melodía hace que sea más probable que aparezcan Pokémon salvajes.
+A sweet honey with a lush aroma that attracts wild Pokémon when used in tall grass, in caves, or elsewhere.
+Miel dulce de aroma intenso que atrae a los Pokémon salvajes si se usa en hierba alta, cuevas u otros lugares.
+A small red shard. It appears to be from some sort of implement made long ago.
+Un pequeño fragmento rojo. Parece ser parte de algún utensilio fabricado hace mucho tiempo.
+A small yellow shard. It appears to be from some sort of implement made long ago.
+Un pequeño fragmento amarillo. Parece ser parte de algún utensilio fabricado hace mucho tiempo.
+A small blue shard. It appears to be from some sort of implement made long ago.
+Un pequeño fragmento azul. Parece ser parte de algún utensilio fabricado hace mucho tiempo.
+A small green shard. It appears to be from some sort of implement made long ago.
+Un pequeño fragmento verde. Parece ser parte de algún utensilio fabricado hace mucho tiempo.
+A peculiar stone that makes certain species of Pokémon evolve. It is colored orange.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Es de color naranja.
+A peculiar stone that makes certain species of Pokémon evolve. It has a thunderbolt pattern.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Tiene un dibujo de rayo.
+A peculiar stone that makes certain species of Pokémon evolve. It is a clear, light blue.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Es de un azul claro y transparente.
+A peculiar stone that makes certain species of Pokémon evolve. It has a leaf pattern.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Tiene un dibujo de hoja.
+A peculiar stone that makes certain species of Pokémon evolve. It is as black as the night sky.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Es negra como el cielo nocturno.
+A peculiar stone that makes certain species of Pokémon evolve. It is as red as the sun.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Es roja como el sol.
+A peculiar stone that makes certain species of Pokémon evolve. It is as dark as dark can be.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Es tan oscura como la más profunda oscuridad.
+A peculiar stone that makes certain species of Pokémon evolve. It sparkles like eyes.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Brilla como unos ojos.
+A peculiar stone that makes certain species of Pokémon evolve. It shines with a dazzling light.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Resplandece con una luz deslumbrante.
+A peculiar stone that makes certain species of Pokémon evolve. It has a snowflake pattern.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Tiene un dibujo de copo de nieve.
+A peculiar apple that can make a certain species of Pokémon evolve. It's exceptionally sweet.
+Una manzana peculiar que puede hacer evolucionar a cierta especie de Pokémon. Es excepcionalmente dulce.
+A peculiar apple that can make a certain species of Pokémon evolve. It's exceptionally tart.
+Una manzana peculiar que puede hacer evolucionar a cierta especie de Pokémon. Es excepcionalmente ácida.
+A peculiar cracked teapot that can make a certain species of Pokémon evolve. It makes delicious tea.
+Una tetera agrietada peculiar que puede hacer evolucionar a cierta especie de Pokémon. Prepara un té delicioso.
+A peculiar chipped teapot that can make a certain species of Pokémon evolve. It makes delicious tea.
+Una tetera desportillada peculiar que puede hacer evolucionar a cierta especie de Pokémon. Prepara un té delicioso.
+A cuff made from woven-together Galarica Twigs. Giving it to a Galarian Slowpoke would make it very happy.
+Una pulsera hecha con Ramas de Galarica entrelazadas. Regalársela a un Slowpoke de Galar lo haría muy feliz.
+A wreath made from woven-together Galarica Twigs. A Galarian Slowpoke wearing this would be very happy.
+Una corona hecha con Ramas de Galarica entrelazadas. Un Slowpoke de Galar que la lleve será muy feliz.
+A red Apricorn. It assails your nostrils.
+Una bellota roja. Su olor te golpea la nariz.
+A yellow Apricorn. It has an invigorating scent.
+Una bellota amarilla. Tiene un aroma vigorizante.
+A blue Apricorn. It smells a bit like grass.
+Una bellota azul. Huele un poco a hierba.
+A green Apricorn. It has a mysterious, aromatic scent.
+Una bellota verde. Tiene un aroma misterioso.
+A pink Apricorn. It has a nice, sweet scent.
+Una bellota rosa. Tiene un aroma dulce y agradable.
+A white Apricorn. It doesn't smell like anything.
+Una bellota blanca. No huele a nada.
+A black Apricorn. It has an indescribable scent.
+Una bellota negra. Tiene un olor indescriptible.
+A fossil of an ancient Pokémon that lived in the sea. It appears to be part of a seashell.
+Fósil de un Pokémon antiguo que vivía en el mar. Parece ser parte de una concha marina.
+A fossil of an ancient Pokémon that lived in the sea. It appears to be part of a shell.
+Fósil de un Pokémon antiguo que vivía en el mar. Parece ser parte de un caparazón.
+A piece of amber that contains the genes of an ancient Pokémon. It is clear with a reddish tint.
+Un trozo de ámbar que contiene los genes de un Pokémon antiguo. Es transparente con un tinte rojizo.
+A fossil of an ancient Pokémon that lived in the sea. It appears to be part of a plant root.
+Fósil de un Pokémon antiguo que vivía en el mar. Parece ser parte de una raíz.
+A fossil of an ancient Pokémon that lived in the sea. It appears to be part of a claw.
+Fósil de un Pokémon antiguo que vivía en el mar. Parece ser parte de una garra.
+A fossil from a prehistoric Pokémon that lived on the land. It appears to be part of a head.
+Fósil de un Pokémon prehistórico que vivía en tierra firme. Parece ser parte de una cabeza.
+A fossil from a prehistoric Pokémon that lived on the land. It appears to be part of a collar.
+Fósil de un Pokémon prehistórico que vivía en tierra firme. Parece ser parte de un collar.
+A fossil of an ancient Pokémon that lived in the sea in ancient times. It appears to be part of its back.
+Fósil de un Pokémon antiguo que vivía en el mar en tiempos remotos. Parece ser parte de su espalda.
+A fossil of an ancient Pokémon that flew in the sky in ancient times. It appears to be part of its wing.
+Fósil de un Pokémon antiguo que surcaba el cielo en tiempos remotos. Parece ser parte de un ala.
+A fossil from a prehistoric Pokémon that once lived on the land. It appears to be part of a large jaw.
+Fósil de un Pokémon prehistórico que vivió en tierra firme. Parece ser parte de una gran mandíbula.
+A fossil from a prehistoric Pokémon that once lived on the land. It looks like the impression from a skin sail.
+Fósil de un Pokémon prehistórico que vivió en tierra firme. Parece la huella de una vela de piel.
+The fossil of an ancient Pokémon that once soared through the sky. What it looked like is a mystery.
+Fósil de un Pokémon antiguo que un día surcó el cielo. Su aspecto es todo un misterio.
+The fossil of an ancient Pokémon that once lived in the sea. What it looked like is a mystery.
+Fósil de un Pokémon antiguo que un día vivió en el mar. Su aspecto es todo un misterio.
+The fossil of an ancient Pokémon that once roamed the land. What it looked like is a mystery.
+Fósil de un Pokémon antiguo que un día recorrió la tierra. Su aspecto es todo un misterio.
+Though this feather is beautiful, it's just a regular feather and has no effect on Pokémon.
+Aunque esta pluma es preciosa, es una pluma normal y no tiene ningún efecto en los Pokémon.
+A small and rare mushroom. It is sought after by collectors.
+Una seta pequeña y rara. Los coleccionistas la buscan.
+A large and rare mushroom. It is sought after by collectors.
+Una seta grande y rara. Los coleccionistas la buscan.
+A rare mushroom which gives off a nice fragrance. A maniac will buy it for a high price.
+Una seta rara que desprende una fragancia agradable. Un aficionado la pagará muy cara.
+A somewhat-small pearl that sparkles in a pretty silver color. It can be sold cheaply to shops.
+Una perla algo pequeña que brilla con un bonito color plateado. Se puede vender barata en las tiendas.
+A quite-large pearl that sparkles in a pretty silver color. It can be sold at a high price to shops.
+Una perla bastante grande que brilla con un bonito color plateado. Se puede vender cara en las tiendas.
+Very large pearls that sparkle in a pretty silver color. A maniac will buy them for a high price.
+Perlas muy grandes que brillan con un bonito color plateado. Un aficionado las pagará muy caras.
+Lovely, red-colored sand with a loose, silky feel. It can be sold at a high price to shops.
+Bonita arena roja de tacto suelto y sedoso. Se puede vender cara en las tiendas.
+A shard of a pretty gem that sparkles in a red color. It can be sold at a high price to shops.
+Un fragmento de una bonita gema que brilla en rojo. Se puede vender caro en las tiendas.
+A shard which fell to the ground when a comet approached. A maniac will buy it for a high price.
+Un fragmento que cayó al suelo al acercarse un cometa. Un aficionado lo pagará muy caro.
+A nugget of pure gold that gives off a lustrous gleam. It can be sold at a high price to shops.
+Una pepita de oro puro de brillo lustroso. Se puede vender cara en las tiendas.
+A big nugget of pure gold that gives off a lustrous gleam. A maniac will buy it for a high price.
+Una gran pepita de oro puro de brillo lustroso. Un aficionado la pagará muy cara.
+A pretty, heart-shaped scale that is extremely rare. It glows faintly in the colors of the rainbow.
+Una bonita escama con forma de corazón, extremadamente rara. Brilla tenuemente con los colores del arcoíris.
+A very tasty tail of something. It can be sold at a high price to shops.
+La cola de algo muy sabrosa. Se puede vender cara en las tiendas.
+A bone that is extremely valuable for Pokémon archaeology. It can be sold for a high price to shops.
+Un hueso de enorme valor para la arqueología Pokémon. Se puede vender caro en las tiendas.
+A copper coin used in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+Una moneda de cobre usada en una civilización de hace unos 3000 años. Un aficionado la pagará muy cara.
+A silver coin used in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+Una moneda de plata usada en una civilización de hace unos 3000 años. Un aficionado la pagará muy cara.
+A gold coin used in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+Una moneda de oro usada en una civilización de hace unos 3000 años. Un aficionado la pagará muy cara.
+A vase made in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+Un jarrón fabricado en una civilización de hace unos 3000 años. Un aficionado lo pagará muy caro.
+A bracelet made in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+Un brazalete fabricado en una civilización de hace unos 3000 años. Un aficionado lo pagará muy caro.
+A stone figure made in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+Una figura de piedra fabricada en una civilización de hace unos 3000 años. Un aficionado la pagará muy cara.
+A crown made in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+Una corona fabricada en una civilización de hace unos 3000 años. Un aficionado la pagará muy cara.
+A fertilizer to be spread on soft soil in regions where Berries are grown. A maniac will buy it for a high price.
+Un fertilizante para esparcir sobre suelo blando en las regiones donde se cultivan Bayas. Un aficionado lo pagará muy caro.
+Pure salt that can be discovered deep inside the Shoal Cave. A maniac will buy it for a high price.
+Sal pura que se puede encontrar en lo más profundo de la Cueva Salina. Un aficionado la pagará muy cara.
+A pretty seashell that can be found deep inside the Shoal Cave. A maniac will buy it for a high price.
+Una bonita concha que se puede encontrar en lo más profundo de la Cueva Salina. Un aficionado la pagará muy cara.
+A vital item that is needed to keep a stone tower from collapsing. Voices can be heard from it occasionally.
+Un objeto vital que evita que se derrumbe una torre de piedra. A veces se oyen voces procedentes de él.
+A flower nectar obtained at Ula'ula Meadow. It changes the form of certain species of Pokémon.
+Un néctar de flor obtenido en la Pradera Ula'ula. Cambia la forma de ciertas especies de Pokémon.
+A flower nectar obtained at Melemele Meadow. It changes the form of certain species of Pokémon.
+Un néctar de flor obtenido en la Pradera Melemele. Cambia la forma de ciertas especies de Pokémon.
+A flower nectar obtained from shrubs on Royal Avenue. It changes the form of certain species of Pokémon.
+Un néctar de flor obtenido de los arbustos de la Avenida Real. Cambia la forma de ciertas especies de Pokémon.
+A flower nectar obtained at Poni Meadow. It changes the form of certain species of Pokémon.
+Un néctar de flor obtenido en la Pradera Poni. Cambia la forma de ciertas especies de Pokémon.
+An item to be held by a Pokémon. The holder will float in the air until hit. Once hit, this item will burst.
+Un objeto para que lo lleve un Pokémon. Quien lo lleve flotará en el aire hasta que lo golpeen. Al recibir un golpe, el objeto estalla.
+An item to be held by a Pokémon. It casts a tricky glare that lowers the opponent's accuracy.
+Un objeto para que lo lleve un Pokémon. Lanza una mirada intimidante que reduce la precisión del rival.
+A mysterious evolutionary lump. When held, it raises the Defense and Sp. Def if the holder can still evolve.
+Un misterioso amasijo evolutivo. Si el Pokémon que lo lleva aún puede evolucionar, aumenta su Defensa y su Def. Esp.
+A very light stone. It reduces the weight of a Pokémon when held.
+Una piedra muy ligera. Reduce el peso del Pokémon que la lleva.
+A long, thin, bright-red string to be held by a Pokémon. If the holder becomes infatuated, so does the foe.
+Un hilo largo, fino y de color rojo brillante para que lo lleve un Pokémon. Si el portador se enamora, el rival también.
+If the holder of this item takes damage, the attacker will also be damaged upon contact.
+Si el Pokémon que lo lleva recibe daño, el atacante también sufrirá daño si lo toca.
+An item to be held by a Pokémon. This offensive vest raises Sp. Def but prevents the use of status moves.
+Un objeto para que lo lleve un Pokémon. Este chaleco ofensivo aumenta la Def. Esp., pero impide usar movimientos de estado.
+An item to be held by a Pokémon. They protect the holder from weather-related damage and powder.
+Un objeto para que lo lleve un Pokémon. Protegen al portador de los daños del clima y de los polvos.
+An item to be held by a Pokémon. They protect the holder from effects caused by making contact.
+Un objeto para que lo lleve un Pokémon. Protegen al portador de los efectos del contacto.
+These boots prevent the effects of traps set on the battlefield.
+Estas botas impiden los efectos de las trampas colocadas en el campo de batalla.
+An item to be held by a Pokémon. This sturdy umbrella protects the holder from the effects of rain and sun.
+Un objeto para que lo lleve un Pokémon. Este resistente paraguas protege al portador de los efectos de la lluvia y del sol.
+If the holder is hit by an attack, it will switch with another Pokémon in your party.
+Si el portador recibe un ataque, se cambiará por otro Pokémon de tu equipo.
+An item to be held by a Pokémon. When the holder's stats are lowered, it will be switched out of battle.
+Un objeto para que lo lleve un Pokémon. Si bajan las características del portador, este saldrá del combate.
+A card with a mysterious power. When the holder is struck by a foe, the attacker is removed from battle.
+Una carta con un poder misterioso. Si un rival golpea al portador, el atacante es retirado del combate.
+An item to be held by a Pokémon. This discarded carapace lets the holder switch out of battle without fail.
+Un objeto para que lo lleve un Pokémon. Este caparazón desechado permite al portador salir del combate sin falta.
+An item to be held by a Pokémon. It enables the holder to flee from any wild Pokémon without fail.
+Un objeto para que lo lleve un Pokémon. Permite al portador huir de cualquier Pokémon salvaje sin falta.
+An item to be held by a Pokémon. It is an egg filled with happiness that earns extra Exp. Points in battle.
+Un objeto para que lo lleve un Pokémon. Es un huevo lleno de felicidad que otorga más Puntos de Exp. en combate.
+An item to be held by a Pokémon. The holder gets a share of a battle's Exp. Points without battling.
+Un objeto para que lo lleve un Pokémon. El portador recibe una parte de los Puntos de Exp. del combate sin luchar.
+An item to be held by a Pokémon. It doubles a battle's prize money if the holding Pokémon joins in.
+Un objeto para que lo lleve un Pokémon. Duplica el dinero del premio del combate si el portador participa.
+An item to be held by a Pokémon. The comforting chime of this bell calms the holder, making it friendly.
+Un objeto para que lo lleve un Pokémon. El reconfortante tintineo de esta campana calma al portador y lo vuelve amistoso.
+An item to be held by a Pokémon. It helps keep wild Pokémon away if the holder is the first one in the party.
+Un objeto para que lo lleve un Pokémon. Ayuda a mantener alejados a los Pokémon salvajes si el portador va el primero del equipo.
+An item to be held by a Pokémon. This headband ups Attack, but allows the use of only one move.
+Un objeto para que lo lleve un Pokémon. Esta cinta aumenta el Ataque, pero solo permite usar un movimiento.
+An item to be held by a Pokémon. These curious glasses boost Sp. Atk but allows the use of only one move.
+Un objeto para que lo lleve un Pokémon. Estas curiosas gafas aumentan el At. Esp., pero solo permiten usar un movimiento.
+An item to be held by a Pokémon. This scarf boosts Speed but allows the use of only one move.
+Un objeto para que lo lleve un Pokémon. Este pañuelo aumenta la Velocidad, pero solo permite usar un movimiento.
+A Pokémon held item that extends the duration of the move Sunny Day used by the holder.
+Un objeto que lleva un Pokémon y que prolonga la duración del movimiento Día Soleado usado por el portador.
+A Pokémon held item that extends the duration of the move Rain Dance used by the holder.
+Un objeto que lleva un Pokémon y que prolonga la duración del movimiento Danza Lluvia usado por el portador.
+A Pokémon held item that extends the duration of the move Sandstorm used by the holder.
+Un objeto que lleva un Pokémon y que prolonga la duración del movimiento Tormenta Arena usado por el portador.
+A Pokémon held item that extends the duration of the move Hail used by the holder.
+Un objeto que lleva un Pokémon y que prolonga la duración del movimiento Granizo usado por el portador.
+An item to be held by a Pokémon. It extends the duration of the terrain caused by the holder.
+Un objeto para que lo lleve un Pokémon. Prolonga la duración del campo creado por el portador.
+An item to be held by a Pokémon. Protective moves like Light Screen and Reflect will be effective longer.
+Un objeto para que lo lleve un Pokémon. Los movimientos protectores como Pantalla de Luz y Reflejo durarán más.
+A Pokémon held item that extends the duration of multiturn attacks like Bind and Wrap.
+Un objeto que lleva un Pokémon y que prolonga la duración de los ataques de varios turnos como Atadura y Constricción.
+A band that increases the power of binding moves when held.
+Una banda que aumenta el poder de los movimientos de atadura al llevarla.
+A Pokémon held item that boosts the power of HP-stealing moves to let the holder recover more HP.
+Un objeto que lleva un Pokémon y que aumenta el poder de los movimientos que absorben PS, para que el portador recupere más PS.
+A held item that gradually restores the HP of Poison-type Pokémon. It inflicts damage on all other types.
+Un objeto que restaura gradualmente los PS de los Pokémon de tipo Veneno. Causa daño a los demás tipos.
+An item to be held by a Pokémon. The holder's HP is gradually restored during battle.
+Un objeto para que lo lleve un Pokémon. Los PS del portador se restauran gradualmente durante el combate.
+An item to be held by a Pokémon. The holder's HP is restored a little every time it inflicts damage.
+Un objeto para que lo lleve un Pokémon. Los PS del portador se restauran un poco cada vez que causa daño.
+An item to be held by a Pokémon. It snaps the holder out of infatuation. It can be used only once.
+Un objeto para que lo lleve un Pokémon. Libera al portador del enamoramiento. Solo puede usarse una vez.
+An item to be held by a Pokémon. It restores any lowered stat in battle. It can be used only once.
+Un objeto para que lo lleve un Pokémon. Restaura cualquier característica reducida en combate. Solo puede usarse una vez.
+A single-use item to be held by a Pokémon. It allows the immediate use of a move that charges up first.
+Un objeto de un solo uso para que lo lleve un Pokémon. Permite usar de inmediato un movimiento que requiere carga previa.
+A consumable bulb. If the holder is hit by a Water-type move, its Sp. Atk will rise.
+Un bulbo consumible. Si el portador recibe un movimiento de tipo Agua, su At. Esp. aumentará.
+A consumable battery. If the holder is hit by an Electric-type move, its Attack will rise.
+Una pila consumible. Si el portador recibe un movimiento de tipo Eléctrico, su Ataque aumentará.
+An item to be held by a Pokémon. It boosts Sp. Def if hit by a Water-type attack. It can only be used once.
+Un objeto para que lo lleve un Pokémon. Aumenta la Def. Esp. si recibe un ataque de tipo Agua. Solo puede usarse una vez.
+An item to be held by a Pokémon. It boosts Attack if hit by an Ice-type attack. It can only be used once.
+Un objeto para que lo lleve un Pokémon. Aumenta el Ataque si recibe un ataque de tipo Hielo. Solo puede usarse una vez.
+An item to be held by a Pokémon. The holder's Attack and Sp. Atk sharply increase if hit by a move it's weak to.
+Un objeto para que lo lleve un Pokémon. El Ataque y el At. Esp. del portador aumentan mucho si recibe un movimiento al que es débil.
+Raises Speed sharply when a Pokémon misses with a move because of accuracy.
+Aumenta mucho la Velocidad cuando un Pokémon falla un movimiento por la precisión.
+Raises Sp. Atk when a Pokémon uses a sound-based move.
+Aumenta el At. Esp. cuando un Pokémon usa un movimiento de sonido.
+An item to be held by a Pokémon. It boosts Speed when intimidated. It can be used only once.
+Un objeto para que lo lleve un Pokémon. Aumenta la Velocidad al ser intimidado. Solo puede usarse una vez.
+An item to be held by a Pokémon. Lowers Speed when Trick Room takes effect.
+Un objeto para que lo lleve un Pokémon. Reduce la Velocidad cuando se activa Espacio Raro.
+An item to be held by a Pokémon. It boosts Defense on Electric Terrain. It can only be used once.
+Un objeto para que lo lleve un Pokémon. Aumenta la Defensa en el Campo Eléctrico. Solo puede usarse una vez.
+An item to be held by a Pokémon. It boosts Defense on Grassy Terrain. It can only be used once.
+Un objeto para que lo lleve un Pokémon. Aumenta la Defensa en el Campo de Hierba. Solo puede usarse una vez.
+An item to be held by a Pokémon. It boosts Sp. Def on Misty Terrain. It can only be used once.
+Un objeto para que lo lleve un Pokémon. Aumenta la Def. Esp. en el Campo de Niebla. Solo puede usarse una vez.
+An item to be held by a Pokémon. It boosts Sp. Def on Psychic Terrain. It can only be used once.
+Un objeto para que lo lleve un Pokémon. Aumenta la Def. Esp. en el Campo Psíquico. Solo puede usarse una vez.
+An item to be held by a Pokémon. It boosts the power of moves, but at the cost of some HP on each hit.
+Un objeto para que lo lleve un Pokémon. Aumenta el poder de los movimientos, pero a costa de algunos PS con cada golpe.
+An item to be held by a Pokémon. It is a well-worn belt that slightly boosts the power of supereffective moves.
+Un objeto para que lo lleve un Pokémon. Es un cinturón muy usado que aumenta ligeramente el poder de los movimientos supereficaces.
+A Pokémon held item that boosts a move used consecutively. Its effect is reset if another move is used.
+Un objeto que lleva un Pokémon y que potencia un movimiento usado de forma consecutiva. Su efecto se reinicia si se usa otro movimiento.
+An item to be held by a Pokémon. It is a headband that slightly boosts the power of physical moves.
+Un objeto para que lo lleve un Pokémon. Es una cinta que aumenta ligeramente el poder de los movimientos físicos.
+An item to be held by a Pokémon. It is a thick pair of glasses that slightly boosts the power of special moves.
+Un objeto para que lo lleve un Pokémon. Son unas gafas gruesas que aumentan ligeramente el poder de los movimientos especiales.
+An item to be held by a Pokémon. It is a sharply hooked claw that ups the holder's critical-hit ratio.
+Un objeto para que lo lleve un Pokémon. Es una garra muy afilada y curva que aumenta la probabilidad de asestar golpes críticos.
+An item to be held by a Pokémon. It is a lens that boosts the holder's critical-hit ratio.
+Un objeto para que lo lleve un Pokémon. Es una lente que aumenta la probabilidad de asestar golpes críticos.
+An item to be held by a Pokémon. It is a magnifying lens that slightly boosts the accuracy of moves.
+Un objeto para que lo lleve un Pokémon. Es una lupa que aumenta ligeramente la precisión de los movimientos.
+An item to be held by a Pokémon. If the holder moves after its target, its accuracy will be boosted.
+Un objeto para que lo lleve un Pokémon. Si el portador se mueve después de su objetivo, aumentará su precisión.
+An item to be held by a Pokémon. When the holder inflicts damage, the target may flinch.
+Un objeto para que lo lleve un Pokémon. Cuando el portador causa daño, el objetivo puede retroceder.
+An item to be held by a Pokémon. It may make foes and allies flinch when the holder inflicts damage.
+Un objeto para que lo lleve un Pokémon. Puede hacer retroceder a rivales y aliados cuando el portador causa daño.
+An item to be held by a Pokémon. It is tremendously heavy and makes the holder move slower than usual.
+Un objeto para que lo lleve un Pokémon. Es tremendamente pesado y hace que el portador se mueva más despacio de lo normal.
+An item to be held by a Pokémon. A light, sharp claw that lets the bearer move first occasionally.
+Un objeto para que lo lleve un Pokémon. Una garra ligera y afilada que permite al portador actuar primero de vez en cuando.
+An item to be held by a Pokémon. The holder may endure a potential KO attack, leaving it with just 1 HP.
+Un objeto para que lo lleve un Pokémon. El portador puede aguantar un ataque que lo habría debilitado, quedándose con 1 PS.
+An item to be held by a Pokémon. If it has full HP, the holder will endure one potential KO attack, leaving 1 HP.
+Un objeto para que lo lleve un Pokémon. Si tiene los PS al máximo, el portador aguantará un ataque que lo habría debilitado y se quedará con 1 PS.
+An item to be held by a Pokémon. It is a bizarre orb that inflicts a burn on the holder in battle.
+Un objeto para que lo lleve un Pokémon. Es un orbe extraño que quema al portador en combate.
+An item to be held by a Pokémon. It is a bizarre orb that badly poisons the holder in battle.
+Un objeto para que lo lleve un Pokémon. Es un orbe extraño que envenena gravemente al portador en combate.
+A held item that damages the holder on every turn. It may latch on to Pokémon that touch the holder.
+Un objeto que lleva un Pokémon y que le causa daño en cada turno. Puede engancharse a los Pokémon que toquen al portador.
+A Pokémon held item that cuts Speed. It makes Flying-type and levitating holders susceptible to Ground moves.
+Un objeto que lleva un Pokémon y que reduce la Velocidad. Hace que los portadores de tipo Volador o que levitan sean vulnerables a los movimientos de tipo Tierra.
+Moves that would otherwise have no effect will land on the Pokémon that holds it.
+Los movimientos que de otro modo no tendrían efecto alcanzarán al Pokémon que lo lleve.
+An item to be held by a Pokémon. It is a stiff, heavy brace that promotes strong growth but lowers Speed.
+Un objeto para que lo lleve un Pokémon. Es una pesada y rígida abrazadera que favorece un gran crecimiento, pero reduce la Velocidad.
+A Pokémon held item that promotes HP gain on leveling, but reduces the Speed stat.
+Un objeto que lleva un Pokémon y que favorece el aumento de PS al subir de nivel, pero reduce la Velocidad.
+A Pokémon held item that promotes Attack gain on leveling, but reduces the Speed stat.
+Un objeto que lleva un Pokémon y que favorece el aumento de Ataque al subir de nivel, pero reduce la Velocidad.
+A Pokémon held item that promotes Defense gain on leveling, but reduces the Speed stat.
+Un objeto que lleva un Pokémon y que favorece el aumento de Defensa al subir de nivel, pero reduce la Velocidad.
+A Pokémon held item that promotes Sp. Atk gain on leveling, but reduces the Speed stat.
+Un objeto que lleva un Pokémon y que favorece el aumento de At. Esp. al subir de nivel, pero reduce la Velocidad.
+A Pokémon held item that promotes Sp. Def gain on leveling, but reduces the Speed stat.
+Un objeto que lleva un Pokémon y que favorece el aumento de Def. Esp. al subir de nivel, pero reduce la Velocidad.
+A Pokémon held item that promotes Speed gain on leveling, but reduces the Speed stat.
+Un objeto que lleva un Pokémon y que favorece el aumento de Velocidad al subir de nivel, pero reduce la Velocidad.
+An item to be held by a Pokémon. The tricky aroma of this incense may make attacks miss the holder.
+Un objeto para que lo lleve un Pokémon. El astuto aroma de este incienso puede hacer que los ataques fallen al portador.
+An item to be held by a Pokémon. This exotic-smelling incense makes the holder bloated and slow moving.
+Un objeto para que lo lleve un Pokémon. Este incienso de olor exótico hace que el portador se hinche y se mueva despacio.
+An item to be held by a Pokémon. It has a curious aroma that boosts the power of Water-type moves.
+Un objeto para que lo lleve un Pokémon. Tiene un curioso aroma que aumenta el poder de los movimientos de tipo Agua.
+An item to be held by a Pokémon. This exotic-smelling incense boosts the power of Grass-type moves.
+Un objeto para que lo lleve un Pokémon. Este incienso de olor exótico aumenta el poder de los movimientos de tipo Planta.
+An item to be held by a Pokémon. This exotic-smelling incense boosts the power of Psychic-type moves.
+Un objeto para que lo lleve un Pokémon. Este incienso de olor exótico aumenta el poder de los movimientos de tipo Psíquico.
+An item to be held by a Pokémon. This exotic-smelling incense boosts the power of Rock-type moves.
+Un objeto para que lo lleve un Pokémon. Este incienso de olor exótico aumenta el poder de los movimientos de tipo Roca.
+An item to be held by a Pokémon. It is a combustible fuel that boosts the power of Fire-type moves.
+Un objeto para que lo lleve un Pokémon. Es un combustible que aumenta el poder de los movimientos de tipo Fuego.
+An item to be held by a Pokémon. It is a teardrop-shaped gem that ups the power of Water-type moves.
+Un objeto para que lo lleve un Pokémon. Es una gema en forma de lágrima que aumenta el poder de los movimientos de tipo Agua.
+An item to be held by a Pokémon. It is a powerful magnet that boosts the power of Electric-type moves.
+Un objeto para que lo lleve un Pokémon. Es un potente imán que aumenta el poder de los movimientos de tipo Eléctrico.
+An item to be held by a Pokémon. It is a seed imbued with life that ups the power of Grass-type moves.
+Un objeto para que lo lleve un Pokémon. Es una semilla llena de vida que aumenta el poder de los movimientos de tipo Planta.
+An item to be held by a Pokémon. It is a piece of ice that repels heat and boosts Ice-type moves.
+Un objeto para que lo lleve un Pokémon. Es un trozo de hielo que repele el calor y potencia los movimientos de tipo Hielo.
+An item to be held by a Pokémon. It is a belt that boosts determination and Fighting-type moves.
+Un objeto para que lo lleve un Pokémon. Es un cinturón que aumenta la determinación y los movimientos de tipo Lucha.
+An item to be held by a Pokémon. It is a small, poisonous barb that ups the power of Poison-type moves.
+Un objeto para que lo lleve un Pokémon. Es una pequeña púa venenosa que aumenta el poder de los movimientos de tipo Veneno.
+An item to be held by a Pokémon. It is a loose, silky sand that boosts the power of Ground-type moves.
+Un objeto para que lo lleve un Pokémon. Es una arena fina y sedosa que aumenta el poder de los movimientos de tipo Tierra.
+An item to be held by a Pokémon. It is a long, sharp beak that boosts the power of Flying-type moves.
+Un objeto para que lo lleve un Pokémon. Es un pico largo y afilado que aumenta el poder de los movimientos de tipo Volador.
+An item to be held by a Pokémon. It is a spoon imbued with telekinetic power that boosts Psychic-type moves.
+Un objeto para que lo lleve un Pokémon. Es una cuchara imbuida de poder telequinético que potencia los movimientos de tipo Psíquico.
+An item to be held by a Pokémon. It is a shiny, silver powder that ups the power of Bug-type moves.
+Un objeto para que lo lleve un Pokémon. Es un polvo plateado y brillante que aumenta el poder de los movimientos de tipo Bicho.
+An item to be held by a Pokémon. It is an unbreakable stone that ups the power of Rock-type moves.
+Un objeto para que lo lleve un Pokémon. Es una piedra irrompible que aumenta el poder de los movimientos de tipo Roca.
+An item to be held by a Pokémon. It is a sinister, eerie tag that boosts the power of Ghost-type moves.
+Un objeto para que lo lleve un Pokémon. Es una etiqueta siniestra y espeluznante que aumenta el poder de los movimientos de tipo Fantasma.
+An item to be held by a Pokémon. It is a hard and sharp fang that ups the power of Dragon-type moves.
+Un objeto para que lo lleve un Pokémon. Es un colmillo duro y afilado que aumenta el poder de los movimientos de tipo Dragón.
+An item to be held by a Pokémon. It is a shady-looking pair of glasses that boosts Dark-type moves.
+Un objeto para que lo lleve un Pokémon. Son unas gafas de aspecto sospechoso que potencian los movimientos de tipo Siniestro.
+An item to be held by a Pokémon. It is a special metallic film that ups the power of Steel-type moves.
+Un objeto para que lo lleve un Pokémon. Es una película metálica especial que aumenta el poder de los movimientos de tipo Acero.
+An item to be held by a Pokémon. It is a sumptuous scarf that boosts the power of Normal-type moves.
+Un objeto para que lo lleve un Pokémon. Es un suntuoso pañuelo que aumenta el poder de los movimientos de tipo Normal.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Fire-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Fuego.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Water-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Agua.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Electric-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Eléctrico.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Grass-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Planta.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Ice-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Hielo.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Fighting-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Lucha.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Poison-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Veneno.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Ground-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Tierra.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Flying-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Volador.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Psychic-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Psíquico.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Bug-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Bicho.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Rock-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Roca.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Ghost-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Fantasma.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Dragon-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Dragón.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Dark-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Siniestro.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Steel-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Acero.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Fairy-type moves.
+Un objeto para que lo lleve un Pokémon. Es una tablilla de piedra que aumenta el poder de los movimientos de tipo Hada.
+A gem with an essence of fire. When held, it strengthens the power of a Fire-type move only once.
+Una gema con esencia de fuego. Al llevarla, potencia una sola vez un movimiento de tipo Fuego.
+A gem with an essence of water. When held, it strengthens the power of a Water-type move only once.
+Una gema con esencia de agua. Al llevarla, potencia una sola vez un movimiento de tipo Agua.
+A gem with an essence of electricity. When held, it strengthens the power of an Electric-type move only once.
+Una gema con esencia de electricidad. Al llevarla, potencia una sola vez un movimiento de tipo Eléctrico.
+A gem with an essence of nature. When held, it strengthens the power of a Grass-type move only once.
+Una gema con esencia de naturaleza. Al llevarla, potencia una sola vez un movimiento de tipo Planta.
+A gem with an essence of ice. When held, it strengthens the power of an Ice-type move only once.
+Una gema con esencia de hielo. Al llevarla, potencia una sola vez un movimiento de tipo Hielo.
+A gem with an essence of combat. When held, it strengthens the power of a Fighting-type move only once.
+Una gema con esencia de combate. Al llevarla, potencia una sola vez un movimiento de tipo Lucha.
+A gem with an essence of poison. When held, it strengthens the power of a Poison-type move only once.
+Una gema con esencia de veneno. Al llevarla, potencia una sola vez un movimiento de tipo Veneno.
+A gem with an essence of land. When held, it strengthens the power of a Ground-type move only once.
+Una gema con esencia de tierra. Al llevarla, potencia una sola vez un movimiento de tipo Tierra.
+A gem with an essence of air. When held, it strengthens the power of a Flying-type move only once.
+Una gema con esencia de aire. Al llevarla, potencia una sola vez un movimiento de tipo Volador.
+A gem with an essence of the mind. When held, it strengthens the power of a Psychic-type move only once.
+Una gema con esencia de la mente. Al llevarla, potencia una sola vez un movimiento de tipo Psíquico.
+A gem with an insect-like essence. When held, it strengthens the power of a Bug-type move only once.
+Una gema con esencia de insecto. Al llevarla, potencia una sola vez un movimiento de tipo Bicho.
+A gem with an essence of rock. When held, it strengthens the power of a Rock-type move only once.
+Una gema con esencia de roca. Al llevarla, potencia una sola vez un movimiento de tipo Roca.
+A gem with a spectral essence. When held, it strengthens the power of a Ghost-type move only once.
+Una gema con esencia espectral. Al llevarla, potencia una sola vez un movimiento de tipo Fantasma.
+A gem with a draconic essence. When held, it strengthens the power of a Dragon-type move only once.
+Una gema con esencia dracónica. Al llevarla, potencia una sola vez un movimiento de tipo Dragón.
+A gem with an essence of darkness. When held, it strengthens the power of a Dark-type move only once.
+Una gema con esencia de oscuridad. Al llevarla, potencia una sola vez un movimiento de tipo Siniestro.
+A gem with an essence of steel. When held, it strengthens the power of a Steel-type move only once.
+Una gema con esencia de acero. Al llevarla, potencia una sola vez un movimiento de tipo Acero.
+A gem with an essence of the fey. When held, it strengthens the power of a Fairy-type move only once.
+Una gema con esencia de hada. Al llevarla, potencia una sola vez un movimiento de tipo Hada.
+A gem with an ordinary essence. When held, it strengthens the power of a Normal-type move only once.
+Una gema con esencia ordinaria. Al llevarla, potencia una sola vez un movimiento de tipo Normal.
+An item to be held by Pikachu. It is a puzzling orb that raises the Attack and Sp. Atk stat.
+Un objeto para que lo lleve Pikachu. Es un orbe enigmático que aumenta el Ataque y el At. Esp.
+An item to be held by Chansey. It is a pair of gloves that boosts Chansey's critical-hit ratio.
+Un objeto para que lo lleve Chansey. Es un par de guantes que aumenta la probabilidad de asestar golpes críticos de Chansey.
+An item to be held by Ditto. Extremely fine yet hard, this odd powder boosts the Defense stat.
+Un objeto para que lo lleve Ditto. Este polvo extraño, finísimo pero duro, aumenta la Defensa.
+An item to be held by Ditto. Extremely fine yet hard, this odd powder boosts the Speed stat.
+Un objeto para que lo lleve Ditto. Este polvo extraño, finísimo pero duro, aumenta la Velocidad.
+An item to be held by Cubone or Marowak. It is a hard bone of some sort that boosts the Attack stat.
+Un objeto para que lo lleve Cubone o Marowak. Es un hueso duro de algún tipo que aumenta el Ataque.
+An item to be held by Farfetch'd. It is a very long and stiff stalk of leek that boosts the critical-hit ratio.
+Un objeto para que lo lleve Farfetch'd. Es un puerro larguísimo y rígido que aumenta la probabilidad de asestar golpes críticos.
+A wondrous orb to be held by either Latios or Latias. It raises the power of Psychic- and Dragon-type moves.
+Un orbe prodigioso para que lo lleve Latios o Latias. Aumenta el poder de los movimientos de tipo Psíquico y Dragón.
+An item to be held by Clamperl. A fang that gleams a sharp silver, it raises the Sp. Atk stat.
+Un objeto para que lo lleve Clamperl. Un colmillo de afilado brillo plateado que aumenta el At. Esp.
+An item to be held by Clamperl. A scale that shines a faint pink, it raises the Sp. Def stat.
+Un objeto para que lo lleve Clamperl. Una escama de tenue brillo rosado que aumenta la Def. Esp.
+A brightly gleaming orb to be held by Dialga. It boosts the power of Dragon- and Steel-type moves.
+Un orbe de brillo intenso para que lo lleve Dialga. Aumenta el poder de los movimientos de tipo Dragón y Acero.
+A beautifully glowing orb to be held by Palkia. It boosts the power of Dragon- and Water-type moves.
+Un orbe de hermoso resplandor para que lo lleve Palkia. Aumenta el poder de los movimientos de tipo Dragón y Agua.
+A glowing orb to be held by Giratina. It boosts the power of Dragon- and Ghost-type moves.
+Un orbe resplandeciente para que lo lleve Giratina. Aumenta el poder de los movimientos de tipo Dragón y Fantasma.
+It is said that a hero used this sword to halt a disaster in ancient times. But it's grown rusty and worn.
+Cuentan que un héroe usó esta espada para detener un desastre en la antigüedad. Pero se ha oxidado y desgastado.
+It is said that a hero used this shield to halt a disaster in ancient times. But it's grown rusty and worn.
+Cuentan que un héroe usó este escudo para detener un desastre en la antigüedad. Pero se ha oxidado y desgastado.
+A cassette to be held by Genesect. It changes Techno Blast to a Water-type move.
+Un casete para que lo lleve Genesect. Cambia Tecno Shock a un movimiento de tipo Agua.
+A cassette to be held by Genesect. It changes Techno Blast to an Electric-type move.
+Un casete para que lo lleve Genesect. Cambia Tecno Shock a un movimiento de tipo Eléctrico.
+A cassette to be held by Genesect. It changes Techno Blast to a Fire-type move.
+Un casete para que lo lleve Genesect. Cambia Tecno Shock a un movimiento de tipo Fuego.
+A cassette to be held by Genesect. It changes Techno Blast to an Ice-type move.
+Un casete para que lo lleve Genesect. Cambia Tecno Shock a un movimiento de tipo Hielo.
+A memory disc containing Fire-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Fuego. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Water-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Agua. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Electric-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Eléctrico. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Grass-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Planta. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Ice-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Hielo. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Fighting-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Lucha. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Poison-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Veneno. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Ground-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Tierra. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Flying-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Volador. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Psychic-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Psíquico. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Bug-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Bicho. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Rock-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Roca. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Ghost-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Fantasma. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Dragon-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Dragón. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Dark-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Siniestro. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Steel-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Acero. Cambia el tipo del portador si lo lleva cierto Pokémon.
+A memory disc containing Fairy-type data. It changes the holder's type if held by a certain Pokémon.
+Un disco de memoria con datos de tipo Hada. Cambia el tipo del portador si lo lleva cierto Pokémon.
+An item to be held by a Pokémon. The Pokémon holding this peculiar stone is prevented from evolving.
+Un objeto para que lo lleve un Pokémon. Impide evolucionar al Pokémon que lleve esta peculiar piedra.
+A thick and tough scale. Dragon-type Pokémon may be holding this item when caught.
+Una escama gruesa y resistente. Los Pokémon de tipo Dragón pueden llevarla al ser capturados.
+A transparent device filled with all sorts of data. It was produced by Silph Co.
+Un dispositivo transparente lleno de todo tipo de datos. Fue producido por Silph S.A.
+A transparent device overflowing with dubious data. Its producer is unknown.
+Un dispositivo transparente repleto de datos dudosos. Se desconoce quién lo produjo.
+A protective item of some sort. It is extremely stiff and heavy. It is loved by a certain Pokémon.
+Un objeto protector de algún tipo. Es extremadamente rígido y pesado. Le encanta a cierto Pokémon.
+A box packed with a tremendous amount of electric energy. It is loved by a certain Pokémon.
+Una caja repleta de una enorme cantidad de energía eléctrica. Le encanta a cierto Pokémon.
+A box packed with a tremendous amount of magma energy. It is loved by a certain Pokémon.
+Una caja repleta de una enorme cantidad de energía magmática. Le encanta a cierto Pokémon.
+A cloth imbued with horrifyingly strong spiritual energy. It is loved by a certain Pokémon.
+Una tela imbuida de una energía espiritual terroríficamente fuerte. Le encanta a cierto Pokémon.
+A mysterious scale that evolves certain Pokémon. It shines in rainbow colors.
+Una escama misteriosa que hace evolucionar a ciertos Pokémon. Brilla con los colores del arcoíris.
+A peculiar stone that makes certain species of Pokémon evolve. It is shaped like an egg.
+Una piedra peculiar que hace evolucionar a ciertas especies de Pokémon. Tiene forma de huevo.
+A soft and sweet treat made of fluffy, puffy and whirled cream. It's loved by a certain Pokémon.
+Un dulce blando y suave hecho de nata esponjosa, hinchada y en espiral. Le encanta a cierto Pokémon.
+A sachet filled with slightly overwhelming fragrant perfumes. Yet it's loved by a certain Pokémon.
+Un saquito lleno de perfumes algo abrumadores. Aun así, le encanta a cierto Pokémon.
+A strawberry-shaped sweet. When a Milcery holds this, it will spin around happily.
+Un dulce con forma de fresa. Si un Milcery lo lleva, girará feliz.
+A heart-shaped sweet. When a Milcery holds this, it spins around happily.
+Un dulce con forma de corazón. Si un Milcery lo lleva, girará feliz.
+A berry-shaped sweet. When a Milcery holds this, it spins around happily.
+Un dulce con forma de baya. Si un Milcery lo lleva, girará feliz.
+A clover-shaped sweet. When a Milcery holds this, it spins around happily.
+Un dulce con forma de trébol. Si un Milcery lo lleva, girará feliz.
+A flower-shaped sweet. When a Milcery holds this, it spins around happily.
+Un dulce con forma de flor. Si un Milcery lo lleva, girará feliz.
+A star-shaped sweet. When a Milcery holds this, it spins around happily.
+Un dulce con forma de estrella. Si un Milcery lo lleva, girará feliz.
+A ribbon-shaped sweet. When a Milcery holds this, it spins around happily.
+Un dulce con forma de lazo. Si un Milcery lo lleva, girará feliz.
+One of a variety of mysterious Mega Stones. Have Venusaur hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Venusaur la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Charizard hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Charizard la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Blastoise hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Blastoise la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Beedrill hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Beedrill la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Pidgeot hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Pidgeot la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Alakazam hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Alakazam la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Slowbro hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Slowbro la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Gengar hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Gengar la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Kangaskhan hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Kangaskhan la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Pinsir hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Pinsir la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Gyarados hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Gyarados la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Aerodactyl hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Aerodactyl la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Mewtwo hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Mewtwo la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Ampharos hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Ampharos la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Steelix hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Steelix la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Scizor hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Scizor la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Heracross hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Heracross la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Houndoom hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Houndoom la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Tyranitar hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Tyranitar la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Sceptile hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Sceptile la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Blaziken hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Blaziken la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Swampert hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Swampert la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Gardevoir hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Gardevoir la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Sableye hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Sableye la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Mawile hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Mawile la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Aggron hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Aggron la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Medicham hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Medicham la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Manectric hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Manectric la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Sharpedo hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Sharpedo la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Camerupt hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Camerupt la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Altaria hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Altaria la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Banette hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Banette la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Absol hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Absol la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Glalie hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Glalie la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Salamence hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Salamence la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Metagross hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Metagross la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Latias hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Latias la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Latios hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Latios la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Lopunny hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Lopunny la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Garchomp hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Garchomp la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Lucario hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Lucario la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Abomasnow hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Abomasnow la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Gallade hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Gallade la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Audino hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Audino la lleva, podrá Megaevolucionar.
+One of a variety of mysterious Mega Stones. Have Diancie hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Si Diancie la lleva, podrá Megaevolucionar.
+A shiny red orb that is said to have a legend tied to it. It's known to be connected with the Hoenn region.
+Un orbe rojo brillante que, según dicen, está ligado a una leyenda. Se sabe que está relacionado con la región de Hoenn.
+A shiny blue orb that is said to have a legend tied to it. It's known to be connected with the Hoenn region.
+Un orbe azul brillante que, según dicen, está ligado a una leyenda. Se sabe que está relacionado con la región de Hoenn.
+A spray-type medicine for treating wounds. It can be used to restore 20 HP to a single Pokémon.
+Una ración de campaña. Restaura 20 PS a un Pokémon.
+A spray-type medicine for treating wounds. It can be used to restore 60 HP to a single Pokémon.
+Una ración de campaña doble. Restaura 60 PS a un Pokémon.
+A spray-type medicine for treating wounds. It can be used to restore 120 HP to a single Pokémon.
+Una ración militar completa. Restaura 120 PS a un Pokémon.
+A spray-type medicine for treating wounds. It can completely restore the max HP of a single Pokémon.
+La ración más completa. Restaura todos los PS de un Pokémon.
+A medicine that fully restores the HP and heals any status problems of a single Pokémon.
+Un medicamento que restaura todos los PS y cura cualquier problema de estado de un Pokémon.
+It revives all fainted Pokémon. In doing so, it also fully restores their HP.
+Revive a todos los Pokémon debilitados. Además, les restaura por completo los PS.
+A spray-type medicine. It awakens a Pokémon from the clutches of sleep.
+Pastillas de cafeína. Despiertan a un Pokémon dormido.
+A spray-type medicine. It lifts the effect of poison from one Pokémon.
+Un medicamento en spray. Cura el envenenamiento de un Pokémon.
+A spray-type medicine. It heals a single Pokémon that is suffering from a burn.
+Un ungüento para heridas. Cura a un Pokémon quemado.
+A spray-type medicine. It eliminates paralysis from a single Pokémon.
+Calma los temblores. Cura la parálisis de un Pokémon.
+A spray-type medicine. It defrosts a Pokémon that has been frozen solid.
+Una manta térmica. Descongela a un Pokémon congelado.
+A spray-type medicine. It heals all the status problems of a single Pokémon.
+Una pastilla que cura todos los problemas de estado de un Pokémon.
+Pewter City's famous crunchy snack. They can be used to heal all status conditions of a single Pokémon.
+El famoso aperitivo crujiente de Ciudad Plateada. Cura todos los problemas de estado de un Pokémon.
+Mahogany Town's famous candy. It can be used once to heal all the status conditions of a Pokémon.
+El famoso caramelo de Pueblo Caoba. Se puede usar una vez para curar todos los problemas de estado de un Pokémon.
+Lavaridge Town's local specialty. It heals all the status problems of one Pokémon.
+La especialidad local de Pueblo Lavacalda. Cura todos los problemas de estado de un Pokémon.
+Old Chateau's hidden specialty. It heals all the status problems of a single Pokémon.
+La especialidad oculta del Viejo Château. Cura todos los problemas de estado de un Pokémon.
+Castelia City's specialty, soft-serve ice cream. It heals all the status problems of a single Pokémon.
+La especialidad de Ciudad Porcelana: el helado de cucurucho. Cura todos los problemas de estado de un Pokémon.
+A popular treat in Lumiose City. It can be used once to heal all the status conditions of a Pokémon.
+Un dulce muy popular en Ciudad Luminalia. Se puede usar una vez para curar todos los problemas de estado de un Pokémon.
+Shalour City's famous shortbread. It can be used once to heal all the status conditions of a Pokémon.
+El famoso pastel de Ciudad Sherbe. Se puede usar una vez para curar todos los problemas de estado de un Pokémon.
+The Alola region's specialty--fried bread. It can be used once to heal all the status conditions of a Pokémon.
+La especialidad de la región de Alola: el pan frito. Se puede usar una vez para curar todos los problemas de estado de un Pokémon.
+A medicine that revives a fainted Pokémon. It restores half the Pokémon's maximum HP.
+Un medicamento que revive a un Pokémon debilitado. Restaura la mitad de sus PS máximos.
+A medicine that revives a fainted Pokémon. It fully restores the Pokémon's HP.
+Un medicamento que revive a un Pokémon debilitado. Restaura por completo sus PS.
+A 100% pure juice made of Berries. It restores the HP of one Pokémon by just 20 points.
+Un zumo 100 % puro de Bayas. Restaura solo 20 PS a un Pokémon.
+Very sweet chocolate. It restores the HP of one Pokémon by only 20 points.
+Un chocolate muy dulce. Restaura solo 20 PS a un Pokémon.
+Water with high mineral content. It can be used to restore 30 HP to a single Pokémon.
+Agua con alto contenido en minerales. Restaura 30 PS a un Pokémon.
+A highly carbonated soda drink. It can be used to restore 50 HP to a single Pokémon.
+Un refresco muy gaseoso. Restaura 50 PS a un Pokémon.
+A very sweet and refreshing drink. It can be used to restore 70 HP to a single Pokémon.
+Una bebida muy dulce y refrescante. Restaura 70 PS a un Pokémon.
+Milk with a very high nutrition content. It restores the HP of one Pokémon by 100 points.
+Leche de altísimo valor nutritivo. Restaura 100 PS a un Pokémon.
+A very bitter medicinal powder. It can be used to restore 60 HP to a single Pokémon.
+Un polvo medicinal muy amargo. Restaura 60 PS a un Pokémon.
+An extremely bitter medicinal root. It can be used to restore 120 HP to a single Pokémon.
+Una raíz medicinal extremadamente amarga. Restaura 120 PS a un Pokémon.
+A very bitter medicine powder. It heals all the status problems of a single Pokémon.
+Un polvo medicinal muy amargo. Cura todos los problemas de estado de un Pokémon.
+A very bitter medicinal herb. It revives a fainted Pokémon, fully restoring its HP.
+Una hierba medicinal muy amarga. Revive a un Pokémon debilitado y le restaura por completo los PS.
+Honey that Dynamax Vespiquen produces. It has the same effect as a Max Revive.
+La miel que produce un Vespiquen Dynamax. Tiene el mismo efecto que un Revivir Máximo.
+It restores the PP of a Pokémon's selected move by a maximum of 10 points.
+Restaura hasta 10 PP de un movimiento de un Pokémon.
+It fully restores the PP of a single selected move that has been learned by the target Pokémon.
+Restaura todos los PP de un movimiento de un Pokémon.
+It restores the PP of all the moves learned by the targeted Pokémon by 10 points each.
+Restaura 10 PP de todos los movimientos de un Pokémon.
+It fully restores the PP of all the moves learned by the targeted Pokémon.
+Restaura todos los PP de todos los movimientos de un Pokémon.
+It slightly raises the maximum PP of a selected move that has been learned by the target Pokémon.
+Aumenta ligeramente los PP máximos de un movimiento elegido que haya aprendido el Pokémon.
+It maximally raises the top PP of a selected move that has been learned by the target Pokémon.
+Aumenta al máximo los PP máximos de un movimiento elegido que haya aprendido el Pokémon.
+A nutritious drink for Pokémon. It raises the base HP of a single Pokémon.
+Una bebida nutritiva para Pokémon. Aumenta los PS base de un Pokémon.
+A nutritious drink for Pokémon. It raises the base Attack stat of a single Pokémon.
+Una bebida nutritiva para Pokémon. Aumenta el Ataque base de un Pokémon.
+A nutritious drink for Pokémon. It raises the base Defense stat of a single Pokémon.
+Una bebida nutritiva para Pokémon. Aumenta la Defensa base de un Pokémon.
+A nutritious drink for Pokémon. It raises the base Sp. Atk (Special Attack) stat of a single Pokémon.
+Una bebida nutritiva para Pokémon. Aumenta el At. Esp. (Ataque Especial) base de un Pokémon.
+A nutritious drink for Pokémon. It raises the base Sp. Def (Special Defense) stat of a single Pokémon.
+Una bebida nutritiva para Pokémon. Aumenta la Def. Esp. (Defensa Especial) base de un Pokémon.
+A nutritious drink for Pokémon. It raises the base Speed stat of a single Pokémon.
+Una bebida nutritiva para Pokémon. Aumenta la Velocidad base de un Pokémon.
+An item for use on a Pokémon. It slightly increases the base HP of a single Pokémon.
+Un objeto para usar en un Pokémon. Aumenta ligeramente los PS base de un Pokémon.
+An item for use on a Pokémon. It slightly increases the base Attack stat of a single Pokémon.
+Un objeto para usar en un Pokémon. Aumenta ligeramente el Ataque base de un Pokémon.
+An item for use on a Pokémon. It slightly increases the base Defense stat of a single Pokémon.
+Un objeto para usar en un Pokémon. Aumenta ligeramente la Defensa base de un Pokémon.
+An item for use on a Pokémon. It slightly increases the base Sp. Atk stat of a single Pokémon.
+Un objeto para usar en un Pokémon. Aumenta ligeramente el At. Esp. base de un Pokémon.
+An item for use on a Pokémon. It slightly increases the base Sp. Def stat of a single Pokémon.
+Un objeto para usar en un Pokémon. Aumenta ligeramente la Def. Esp. base de un Pokémon.
+An item for use on a Pokémon. It slightly increases the base Speed stat of a single Pokémon.
+Un objeto para usar en un Pokémon. Aumenta ligeramente la Velocidad base de un Pokémon.
+When a Pokémon smells this mint, its Attack will grow more easily, but its Defense will grow more slowly.
+Cuando un Pokémon huele esta menta, su Ataque crecerá con más facilidad, pero su Defensa crecerá más despacio.
+When a Pokémon smells this mint, its Attack will grow more easily, but its Sp. Atk will grow more slowly.
+Cuando un Pokémon huele esta menta, su Ataque crecerá con más facilidad, pero su At. Esp. crecerá más despacio.
+When a Pokémon smells this mint, its Attack will grow more easily, but its Sp. Def will grow more slowly.
+Cuando un Pokémon huele esta menta, su Ataque crecerá con más facilidad, pero su Def. Esp. crecerá más despacio.
+When a Pokémon smells this mint, its Attack will grow more easily, but its Speed will grow more slowly.
+Cuando un Pokémon huele esta menta, su Ataque crecerá con más facilidad, pero su Velocidad crecerá más despacio.
+When a Pokémon smells this mint, its Defense will grow more easily, but its Attack will grow more slowly.
+Cuando un Pokémon huele esta menta, su Defensa crecerá con más facilidad, pero su Ataque crecerá más despacio.
+When a Pokémon smells this mint, its Defense will grow more easily, but its Sp. Atk will grow more slowly.
+Cuando un Pokémon huele esta menta, su Defensa crecerá con más facilidad, pero su At. Esp. crecerá más despacio.
+When a Pokémon smells this mint, its Defense will grow more easily, but its Sp. Def will grow more slowly.
+Cuando un Pokémon huele esta menta, su Defensa crecerá con más facilidad, pero su Def. Esp. crecerá más despacio.
+When a Pokémon smells this mint, its Defense will grow more easily, but its Speed will grow more slowly.
+Cuando un Pokémon huele esta menta, su Defensa crecerá con más facilidad, pero su Velocidad crecerá más despacio.
+When a Pokémon smells this mint, its Sp. Atk will grow more easily, but its Attack will grow more slowly.
+Cuando un Pokémon huele esta menta, su At. Esp. crecerá con más facilidad, pero su Ataque crecerá más despacio.
+When a Pokémon smells this mint, its Sp. Atk will grow more easily, but its Defense will grow more slowly.
+Cuando un Pokémon huele esta menta, su At. Esp. crecerá con más facilidad, pero su Defensa crecerá más despacio.
+When a Pokémon smells this mint, its Sp. Atk will grow more easily, but its Sp. Def will grow more slowly.
+Cuando un Pokémon huele esta menta, su At. Esp. crecerá con más facilidad, pero su Def. Esp. crecerá más despacio.
+When a Pokémon smells this mint, its Sp. Atk will grow more easily, but its Speed will grow more slowly.
+Cuando un Pokémon huele esta menta, su At. Esp. crecerá con más facilidad, pero su Velocidad crecerá más despacio.
+When a Pokémon smells this mint, its Sp. Def will grow more easily, but its Attack will grow more slowly.
+Cuando un Pokémon huele esta menta, su Def. Esp. crecerá con más facilidad, pero su Ataque crecerá más despacio.
+When a Pokémon smells this mint, its Sp. Def will grow more easily, but its Defense will grow more slowly.
+Cuando un Pokémon huele esta menta, su Def. Esp. crecerá con más facilidad, pero su Defensa crecerá más despacio.
+When a Pokémon smells this mint, its Sp. Def will grow more easily, but its Sp. Atk will grow more slowly.
+Cuando un Pokémon huele esta menta, su Def. Esp. crecerá con más facilidad, pero su At. Esp. crecerá más despacio.
+When a Pokémon smells this mint, its Sp. Def will grow more easily, but its Speed will grow more slowly.
+Cuando un Pokémon huele esta menta, su Def. Esp. crecerá con más facilidad, pero su Velocidad crecerá más despacio.
+When a Pokémon smells this mint, its Speed will grow more easily, but its Attack will grow more slowly.
+Cuando un Pokémon huele esta menta, su Velocidad crecerá con más facilidad, pero su Ataque crecerá más despacio.
+When a Pokémon smells this mint, its Speed will grow more easily, but its Defense will grow more slowly.
+Cuando un Pokémon huele esta menta, su Velocidad crecerá con más facilidad, pero su Defensa crecerá más despacio.
+When a Pokémon smells this mint, its Speed will grow more easily, but its Sp. Atk will grow more slowly.
+Cuando un Pokémon huele esta menta, su Velocidad crecerá con más facilidad, pero su At. Esp. crecerá más despacio.
+When a Pokémon smells this mint, its Speed will grow more easily, but its Sp. Def will grow more slowly.
+Cuando un Pokémon huele esta menta, su Velocidad crecerá con más facilidad, pero su Def. Esp. crecerá más despacio.
+When a Pokémon smells this mint, all of its stats will grow at an equal rate.
+Cuando un Pokémon huele esta menta, todas sus características crecerán al mismo ritmo.
+A capsule that allows a Pokémon with two Abilities to switch between these Abilities when it is used.
+Una cápsula que permite a un Pokémon con dos Habilidades alternar entre ellas al usarla.
+A patch that allows a Pokémon with a regular Ability to have a rare Ability.
+Un parche que permite a un Pokémon con una Habilidad normal tener una Habilidad oculta.
+A candy packed with energy. When consumed, it will grant a Pokémon a very small amount of Exp. Points.
+Un caramelo lleno de energía. Al comerlo, otorga a un Pokémon muy pocos Puntos de Exp.
+A candy packed with energy. When consumed, it will grant a Pokémon a small amount of Exp. Points.
+Un caramelo lleno de energía. Al comerlo, otorga a un Pokémon pocos Puntos de Exp.
+A candy packed with energy. When consumed, it will grant a Pokémon a moderate amount of Exp. Points.
+Un caramelo lleno de energía. Al comerlo, otorga a un Pokémon una cantidad moderada de Puntos de Exp.
+A candy packed with energy. When consumed, it will grant a Pokémon a large amount of Exp. Points.
+Un caramelo lleno de energía. Al comerlo, otorga a un Pokémon muchos Puntos de Exp.
+A candy packed with energy. When consumed, it will grant a Pokémon a very large amount of Exp. Points.
+Un caramelo lleno de energía. Al comerlo, otorga a un Pokémon muchísimos Puntos de Exp.
+A candy that is packed with energy. It raises the level of a single Pokémon by one.
+Un caramelo lleno de energía. Sube un nivel a un Pokémon.
+The best Ball with the ultimate level of performance. It will catch any wild Pokémon without fail.
+La mejor Ball, de rendimiento supremo. Captura a cualquier Pokémon salvaje sin falta.
+An ultra-performance Ball that provides a higher Pokémon catch rate than a Great Ball.
+Una Ball de rendimiento ultra que ofrece más probabilidad de captura que una Super Ball.
+A good, high-performance Ball that provides a higher Pokémon catch rate than a standard Poké Ball.
+Una Ball buena y de alto rendimiento que ofrece más probabilidad de captura que una Poké Ball normal.
+A device for catching wild Pokémon. It is thrown like a ball at the target. It is designed as a capsule system.
+Un dispositivo para capturar Pokémon salvajes. Se lanza como una bola contra el objetivo. Tiene un diseño de sistema de cápsula.
+A special Poké Ball that is used only in the Safari Zone. It is decorated in a camouflage pattern.
+Una Poké Ball especial que solo se usa en la Zona Safari. Está decorada con un estampado de camuflaje.
+A special Poké Ball for the Bug-Catching Contest.
+Una Poké Ball especial para el Concurso de Captura de Bichos.
+A somewhat different Poké Ball that works especially well on Water- and Bug-type Pokémon.
+Una Poké Ball algo distinta que funciona especialmente bien con Pokémon de tipo Agua y Bicho.
+A somewhat different Poké Ball that works especially well on Pokémon that live underwater.
+Una Poké Ball algo distinta que funciona especialmente bien con Pokémon que viven bajo el agua.
+A somewhat different Poké Ball that works especially well on weaker Pokémon in the wild.
+Una Poké Ball algo distinta que funciona especialmente bien con Pokémon salvajes más débiles.
+A somewhat different Poké Ball that works especially well on Pokémon species that were previously caught.
+Una Poké Ball algo distinta que funciona especialmente bien con especies de Pokémon capturadas anteriormente.
+A somewhat different Ball that becomes progressively better the more turns there are in a battle.
+Una Ball algo distinta que mejora progresivamente cuantos más turnos dure el combate.
+A comfortable Poké Ball that makes a caught wild Pokémon quickly grow friendly.
+Una cómoda Poké Ball que hace que un Pokémon salvaje capturado se vuelva amistoso rápidamente.
+A somewhat rare Poké Ball that has been specially made to commemorate an event of some sort.
+Una Poké Ball algo rara fabricada especialmente para conmemorar algún evento.
+A somewhat different Poké Ball that makes it easier to catch wild Pokémon at night or in dark places like caves.
+Una Poké Ball algo distinta que facilita capturar Pokémon salvajes de noche o en lugares oscuros como cuevas.
+A remedial Poké Ball that restores the caught Pokémon's HP and eliminates any status problem.
+Una Poké Ball reparadora que restaura los PS del Pokémon capturado y elimina cualquier problema de estado.
+A somewhat different Poké Ball that provides a better catch rate if used at the start of a wild encounter.
+Una Poké Ball algo distinta que ofrece mayor probabilidad de captura si se usa al principio de un encuentro salvaje.
+A quite rare Poké Ball that has been specially crafted to commemorate an occasion of some sort.
+Una Poké Ball bastante rara fabricada especialmente para conmemorar alguna ocasión.
+A Poké Ball that makes it easier to catch fast Pokémon.
+Una Poké Ball que facilita capturar Pokémon rápidos.
+A Poké Ball for catching Pokémon that are a lower level than your own.
+Una Poké Ball para capturar Pokémon de un nivel inferior al del tuyo.
+A Poké Ball for catching Pokémon hooked by a Rod when fishing.
+Una Poké Ball para capturar Pokémon pescados con una caña.
+A Poké Ball for catching very heavy Pokémon.
+Una Poké Ball para capturar Pokémon muy pesados.
+A Poké Ball for catching Pokémon that are the opposite gender of your Pokémon.
+Una Poké Ball para capturar Pokémon del sexo opuesto al de tu Pokémon.
+A Poké Ball that makes caught Pokémon more friendly.
+Una Poké Ball que hace que los Pokémon capturados sean más amistosos.
+A Poké Ball for catching Pokémon that evolve using the Moon Stone.
+Una Poké Ball para capturar Pokémon que evolucionan con la Piedra Lunar.
+A somewhat different Poké Ball that makes it easier to catch wild Pokémon while they're asleep.
+Una Poké Ball algo distinta que facilita capturar Pokémon salvajes mientras duermen.
+A special Poké Ball designed to catch Ultra Beasts. It has a low success rate for catching others.
+Una Poké Ball especial diseñada para capturar Ultraentes. Tiene poca probabilidad de éxito con los demás.
+The user focuses its mind before launching a punch. This move fails if the user is hit before it is used.
+El usuario concentra su mente antes de lanzar un puñetazo. El movimiento falla si el usuario recibe un golpe antes de usarlo.
+The user slashes the target with huge sharp claws.
+El usuario corta al objetivo con enormes garras afiladas.
+The user attacks the target with a pulsing blast of water. This may also confuse the target.
+El usuario ataca al objetivo con una ráfaga pulsante de agua. También puede confundirlo.
+The user quietly focuses its mind and calms its spirit to raise its Sp. Atk and Sp. Def stats.
+El usuario concentra su mente en silencio y calma su espíritu para aumentar su At. Esp. y su Def. Esp.
+The target is scared off, and a different Pokémon is dragged out. In the wild, this ends the battle.
+El objetivo se asusta y sale otro Pokémon en su lugar. En un combate salvaje, este termina.
+A move that leaves the target badly poisoned. Its poison damage worsens every turn.
+Un movimiento que envenena gravemente al objetivo. El daño del veneno aumenta cada turno.
+The user summons a hailstorm lasting five turns. It damages all Pokémon except Ice types.
+El usuario invoca una granizada que dura cinco turnos. Daña a todos los Pokémon excepto a los de tipo Hielo.
+The user tenses its muscles to bulk up its body, raising both its Attack and Defense stats.
+El usuario tensa sus músculos para aumentar su volumen, subiendo su Ataque y su Defensa.
+The user forcefully shoots seeds at the target two to five times in a row.
+El usuario dispara semillas con fuerza al objetivo de dos a cinco veces seguidas.
+The user is roused, and its Attack and Sp. Atk stats increase.
+El usuario se anima y su Ataque y su At. Esp. aumentan.
+The user intensifies the sun for five turns, powering up Fire-type moves and weakening Water-type moves.
+El usuario intensifica el sol durante cinco turnos, potenciando los movimientos de tipo Fuego y debilitando los de tipo Agua.
+The target is taunted into a rage that allows it to use only attack moves for three turns.
+El objetivo es provocado hasta enfurecerse, y solo puede usar movimientos de ataque durante tres turnos.
+The target is struck with an icy-cold beam of energy. This may also leave the target frozen.
+El objetivo es golpeado con un rayo de energía gélido. También puede congelarlo.
+A howling blizzard is summoned to strike opposing Pokémon. This may also leave them frozen.
+Se invoca una ventisca aullante que golpea a los Pokémon rivales. También puede congelarlos.
+The target is attacked with a powerful beam. The user can't move on the next turn.
+Se ataca al objetivo con un potente rayo. El usuario no puede moverse en el siguiente turno.
+A wondrous wall of light is put up to reduce damage from special attacks for five turns.
+Se levanta una maravillosa pared de luz que reduce el daño de los ataques especiales durante cinco turnos.
+The user protects itself from all attacks. Its chance of failing rises if it is used in succession.
+El usuario se protege de todos los ataques. Es más probable que falle si se usa varias veces seguidas.
+The user summons a heavy rain for five turns, powering up Water-type moves and weakening Fire-type ones.
+El usuario invoca una fuerte lluvia durante cinco turnos, potenciando los movimientos de tipo Agua y debilitando los de tipo Fuego.
+A nutrient-draining attack. The user's HP is restored by half the damage taken by the target.
+Un ataque que drena nutrientes. Los PS del usuario se restauran en la mitad del daño causado al objetivo.
+The user creates a protective field that prevents status conditions for five turns.
+El usuario crea un campo protector que evita los problemas de estado durante cinco turnos.
+The user damages opposing Pokémon by emitting a powerful flash.
+El usuario daña a los Pokémon rivales emitiendo un potente destello.
+In this two-turn attack, the user gathers light, then blasts a bundled beam on the next turn.
+En este ataque de dos turnos, el usuario acumula luz y en el siguiente turno dispara un rayo concentrado.
+The target is slammed with a steel-hard tail. This may also lower the target's Defense stat.
+El objetivo es golpeado con una cola dura como el acero. También puede reducir su Defensa.
+A strong electric blast crashes down on the target. This may also leave the target with paralysis.
+Una potente descarga eléctrica cae sobre el objetivo. También puede paralizarlo.
+A wicked thunderbolt is dropped on the target to inflict damage. This may also leave them with paralysis.
+Un temible rayo cae sobre el objetivo para causarle daño. También puede paralizarlo.
+The user sets off an earthquake that strikes every Pokémon around it.
+El usuario provoca un terremoto que golpea a todos los Pokémon a su alrededor.
+The user makes a swift attack on the target's legs, which lowers the target's Speed stat.
+El usuario lanza un ataque rápido a las patas del objetivo, lo que reduce su Velocidad.
+The user burrows into the ground, then attacks on the next turn. It can also be used to exit dungeons.
+El usuario se esconde bajo tierra y ataca en el siguiente turno. También sirve para salir de mazmorras.
+The target is hit by a strong telekinetic force. This may also lower the target's Sp. Def stat.
+El objetivo es golpeado con una fuerte fuerza telequinética. También puede reducir su Def. Esp.
+The user hurls a shadowy blob at the target. This may also lower the target's Sp. Def stat.
+El usuario lanza una masa sombría al objetivo. También puede reducir su Def. Esp.
+The user attacks with a swift chop. It can also break barriers, such as Light Screen and Reflect.
+El usuario ataca con un tajo veloz. También rompe barreras como Pantalla de Luz y Reflejo.
+By moving rapidly, the user makes illusory copies of itself to raise its evasiveness.
+Moviéndose rápidamente, el usuario crea copias ilusorias de sí mismo para aumentar su evasión.
+A wondrous wall of light is put up to reduce damage from physical attacks for five turns.
+Se levanta una maravillosa pared de luz que reduce el daño de los ataques físicos durante cinco turnos.
+The user strikes the target with a quick jolt of electricity. This attack never misses.
+El usuario golpea al objetivo con una rápida descarga eléctrica. Este ataque nunca falla.
+The target is scorched with an intense blast of fire. This may also leave the target with a burn.
+El objetivo es abrasado con una intensa ráfaga de fuego. También puede quemarlo.
+Unsanitary sludge is hurled at the target. This may also poison the target.
+Se lanza lodo insalubre al objetivo. También puede envenenarlo.
+A five-turn sandstorm is summoned to hurt all combatants except Rock, Ground, and Steel types.
+Se invoca una tormenta de arena de cinco turnos que daña a todos los combatientes excepto a los de tipo Roca, Tierra y Acero.
+The target is attacked with an intense blast of all-consuming fire. This may also leave them with a burn.
+Se ataca al objetivo con una intensa ráfaga de fuego devorador. También puede quemarlo.
+Boulders are hurled at the target. This also lowers the target's Speed stat by preventing its movement.
+Se lanzan peñascos al objetivo. También reduce su Velocidad al impedirle moverse.
+The user confounds the target with speed, then slashes. This attack never misses.
+El usuario confunde al objetivo con su velocidad y luego lo corta. Este ataque nunca falla.
+The user torments and enrages the target, making it incapable of using the same move twice in a row.
+El usuario atormenta y enfurece al objetivo, impidiéndole usar el mismo movimiento dos veces seguidas.
+This attack move doubles its power if the user is poisoned, burned, or paralyzed.
+Este movimiento duplica su potencia si el usuario está envenenado, quemado o paralizado.
+After making its attack, the user rushes back to switch places with a party Pokémon in waiting.
+Tras atacar, el usuario vuelve corriendo para intercambiar su puesto con un Pokémon del equipo que espera.
+The user goes to sleep for two turns. This fully restores the user's HP and heals any status conditions.
+El usuario duerme durante dos turnos. Así restaura por completo sus PS y cura cualquier problema de estado.
+If it is the opposite gender of the user, the target becomes infatuated and less likely to attack.
+Si es del sexo opuesto al del usuario, el objetivo se enamora y es menos probable que ataque.
+The user attacks and steals the target's held item simultaneously.
+El usuario ataca y le roba el objeto al objetivo a la vez.
+The target is hit with wings of steel. This may also raise the user's Defense stat.
+El objetivo es golpeado con alas de acero. También puede aumentar la Defensa del usuario.
+The user employs its psychic power to exchange Abilities with the target.
+El usuario emplea su poder psíquico para intercambiar Habilidades con el objetivo.
+The user shoots boiling hot water at its target. This may also leave the target with a burn.
+El usuario dispara agua hirviendo al objetivo. También puede quemarlo.
+The user attacks the target at full power. The attack's recoil harshly lowers the user's Sp. Atk stat.
+El usuario ataca al objetivo a máxima potencia. El retroceso del ataque reduce drásticamente el At. Esp. del usuario.
+The user lands and rests its body. This move restores the user's HP by up to half of its max HP.
+El usuario aterriza y descansa su cuerpo. Este movimiento restaura hasta la mitad de los PS máximos del usuario.
+The user heightens its mental focus and unleashes its power. This may also lower the target's Sp. Def stat.
+El usuario aumenta su concentración mental y libera su poder. También puede reducir la Def. Esp. del objetivo.
+The user draws power from nature and fires it at the target. This may also lower the target's Sp. Def stat.
+El usuario toma poder de la naturaleza y lo dispara al objetivo. También puede reducir su Def. Esp.
+A restrained attack that prevents the target from fainting. The target is left with at least 1 HP.
+Un ataque contenido que impide que el objetivo se debilite. Le deja al menos 1 PS.
+If the target's HP is half or less, this attack will hit with double the power.
+Si los PS del objetivo están a la mitad o menos, este ataque golpea con el doble de potencia.
+The user flings its held item at the target to attack. This move's power and effects depend on the item.
+El usuario lanza su objeto al objetivo para atacar. La potencia y los efectos del movimiento dependen del objeto.
+The user attacks the target with an electric charge. The user may use any remaining charge to raise its Sp. Atk.
+El usuario ataca al objetivo con una carga eléctrica. Puede usar la carga restante para aumentar su At. Esp.
+The user endures any attack with at least 1 HP. Its chance of failing rises if it is used in succession.
+El usuario aguanta cualquier ataque con al menos 1 PS. Es más probable que falle si se usa varias veces seguidas.
+The target is attacked with a shock wave generated by the user's gaping mouth.
+Se ataca al objetivo con una onda expansiva generada por la boca abierta del usuario.
+An energy-draining punch. The user's HP is restored by half the damage taken by the target.
+Un puñetazo que drena energía. Los PS del usuario se restauran en la mitad del daño causado al objetivo.
+The user shoots a sinister flame at the target to inflict a burn.
+El usuario dispara una llama siniestra al objetivo para quemarlo.
+The user generates a damaging sound wave by vibration. This may also lower the target's Sp. Def stat.
+El usuario genera una onda sonora dañina mediante vibración. También puede reducir la Def. Esp. del objetivo.
+The user stimulates its brain by thinking bad thoughts. This sharply raises the user's Sp. Atk stat.
+El usuario estimula su cerebro pensando cosas malas. Aumenta mucho su At. Esp.
+The user attacks everything around it by causing a tremendous explosion. The user faints upon using this move.
+El usuario ataca a todo lo que le rodea provocando una tremenda explosión. El usuario se debilita al usarlo.
+The user slashes with a sharp claw made from shadows. Critical hits land more easily.
+El usuario corta con una garra afilada hecha de sombras. Los golpes críticos son más probables.
+The user stores power, then attacks. If the user moves after the target, this attack's power will be doubled.
+El usuario acumula poder y luego ataca. Si el usuario se mueve después del objetivo, la potencia de este ataque se duplica.
+The user recycles a held item that has been used in battle so it can be used again.
+El usuario recicla un objeto que ha usado en combate para poder usarlo de nuevo.
+The user charges at the target using every bit of its power. The user can't move on the next turn.
+El usuario carga contra el objetivo con todas sus fuerzas. No puede moverse en el siguiente turno.
+The user polishes its body to reduce drag. This sharply raises the Speed stat.
+El usuario se pule el cuerpo para reducir la resistencia. Aumenta mucho la Velocidad.
+The user flashes a light that lowers the target's accuracy. It can also be used to illuminate caves.
+El usuario emite una luz que reduce la precisión del objetivo. También sirve para iluminar cuevas.
+The user stabs the target from below with sharpened stones. Critical hits land more easily.
+El usuario apuñala al objetivo desde abajo con piedras afiladas. Los golpes críticos son más probables.
+The power of this attack move is doubled if the user has been hurt by the target in the same turn.
+La potencia de este ataque se duplica si el objetivo ha herido al usuario en el mismo turno.
+The user launches a weak jolt of electricity that paralyzes the target.
+El usuario lanza una débil descarga eléctrica que paraliza al objetivo.
+The user tackles with a high-speed spin. This move is stronger the slower the user is than the target.
+El usuario embiste con un giro a gran velocidad. Este movimiento es más fuerte cuanto más lento sea el usuario respecto al objetivo.
+A frenetic dance to uplift the fighting spirit. This sharply raises the user's Attack stat.
+Un baile frenético que eleva el espíritu combativo. Aumenta mucho el Ataque del usuario.
+The user lays a trap of levitating stones around the opposing team that hurt Pokémon that switch in.
+El usuario tiende una trampa de piedras flotantes alrededor del equipo rival que dañan a los Pokémon que entran.
+The user hypnotizes itself into copying any stat change made by the target.
+El usuario se hipnotiza a sí mismo para copiar cualquier cambio de características del objetivo.
+The user yells as if it's ranting about something, which lowers the Sp. Atk stats of opposing Pokémon.
+El usuario grita como si despotricara sobre algo, lo que reduce el At. Esp. de los Pokémon rivales.
+The user releases a horrible aura imbued with dark thoughts. This may also make the target flinch.
+El usuario libera una horrible aura imbuida de pensamientos oscuros. También puede hacer retroceder al objetivo.
+Large boulders are hurled at opposing Pokémon to inflict damage. This may also make them flinch.
+Se lanzan grandes peñascos a los Pokémon rivales para causarles daño. También puede hacerlos retroceder.
+The user slashes at the target by crossing its scythes or claws as if they were a pair of scissors.
+El usuario corta al objetivo cruzando sus guadañas o garras como si fueran unas tijeras.
+While it is asleep, the user randomly uses one of the moves it knows.
+Mientras duerme, el usuario usa al azar uno de los movimientos que conoce.
+The user strikes everything around it by stomping down on the ground. This lowers the Speed of those hit.
+El usuario golpea a todo lo que le rodea pisoteando el suelo. Reduce la Velocidad de los afectados.
+The target is stabbed with a tentacle, arm, or the like steeped in poison. This may also poison them.
+Se apuñala al objetivo con un tentáculo, brazo o similar empapado en veneno. También puede envenenarlo.
+The user eats the dreams of a sleeping target. The user's HP is restored by half the damage dealt.
+El usuario devora los sueños de un objetivo dormido. Sus PS se restauran en la mitad del daño causado.
+The user snares the target with grass and trips it. The heavier the target, the strong the move is.
+El usuario atrapa al objetivo con hierba y lo hace tropezar. Cuanto más pesado es el objetivo, más fuerte es el movimiento.
+The user enrages and confuses the target. However, this also sharply raises the target's Attack stat.
+El usuario enfurece y confunde al objetivo. Sin embargo, también aumenta mucho el Ataque del objetivo.
+The user pecks the target. If the target is holding a Berry, the user eats it and gains its effect.
+El usuario picotea al objetivo. Si el objetivo lleva una Baya, el usuario se la come y obtiene su efecto.
+The user creates a substitute for itself using some of its HP. The substitute serves as a decoy.
+El usuario crea un sustituto de sí mismo con parte de sus PS. El sustituto sirve de señuelo.
+The user gathers all its light energy and releases it all at once. This may also lower the target's Sp. Def stat.
+El usuario reúne toda su energía luminosa y la libera de golpe. También puede reducir la Def. Esp. del objetivo.
+The user creates a bizarre area in which slower Pokémon get to move first for five turns.
+El usuario crea una zona extraña en la que los Pokémon más lentos se mueven primero durante cinco turnos.
+The target is cut with a scythe or claw.
+El objetivo es cortado con una guadaña o garra.
+The user flies up into the sky and then strikes its target on the next turn.
+El usuario vuela hacia el cielo y golpea al objetivo en el siguiente turno.
+The user attacks everything around it by swamping its surroundings with a giant wave.
+El usuario ataca a todo lo que le rodea inundando el entorno con una ola gigante.
+The target is slugged with a punch thrown at maximum power.
+El objetivo recibe un puñetazo lanzado con la máxima potencia.
+A strong wind blows away the target's barriers, such as Reflect, and lowers their evasiveness.
+Un fuerte viento se lleva las barreras del objetivo, como Reflejo, y reduce su evasión.
+The user attacks with a punch that may lower the target's Defense stat.
+El usuario ataca con un puñetazo que puede reducir la Defensa del objetivo.
+The user charges at the target and may make it flinch.
+El usuario carga contra el objetivo y puede hacerlo retroceder.
+A charging attack that may also leave the foe confused.
+Un ataque de embestida que también puede confundir al rival.
+The target is cut with a scythe or claw. This can also be used to cut down thin trees.
+El objetivo es cortado con una guadaña o garra. También sirve para talar árboles delgados.
+The user soars and then strikes on the next turn. This can also be used to fly to any familiar town.
+El usuario se eleva y ataca en el siguiente turno. También sirve para volar a cualquier ciudad conocida.
+Attacks everything by swamping the surroundings with a giant wave. This can also be used to cross water.
+Ataca a todo inundando el entorno con una ola gigante. También sirve para cruzar el agua.
+The target is slugged with a punch thrown at maximum power. This can also be used to move heavy boulders.
+El objetivo recibe un puñetazo lanzado con la máxima potencia. También sirve para mover peñascos pesados.
+The user charges at the target and may make it flinch. It can also be used to climb a waterfall.
+El usuario carga contra el objetivo y puede hacerlo retroceder. También sirve para escalar una cascada.
+Diving on the first turn, the user floats up and attacks on the second. It can be used to dive underwater.
+El usuario se sumerge en el primer turno, emerge y ataca en el segundo. También sirve para bucear.
+It may be used or held by a Pokémon to recover from paralysis.
+Puede usarse o llevarse para curar la parálisis de un Pokémon.
+It may be used or held by a Pokémon to recover from sleep.
+Puede usarse o llevarse para curar el sueño de un Pokémon.
+It may be used or held by a Pokémon to recover from poison.
+Puede usarse o llevarse para curar el envenenamiento de un Pokémon.
+It may be used or held by a Pokémon to recover from a burn.
+Puede usarse o llevarse para curar una quemadura de un Pokémon.
+It may be used or held by a Pokémon to defrost it.
+Puede usarse o llevarse para descongelar a un Pokémon.
+It may be used or held by a Pokémon to restore a move's PP by 10.
+Puede usarse o llevarse para restaurar 10 PP de un movimiento.
+It may be used or held by a Pokémon to heal the user by just 10 HP.
+Puede usarse o llevarse para curar solo 10 PS al Pokémon.
+It may be used or held by a Pokémon to recover from confusion.
+Puede usarse o llevarse para curar la confusión de un Pokémon.
+It may be used or held by a Pokémon to recover from any status problem.
+Puede usarse o llevarse para curar cualquier problema de estado.
+It may be used or held by a Pokémon to heal the user's HP a little.
+Puede usarse o llevarse para curar un poco los PS del Pokémon.
+If held by a Pokémon, it restores the user's HP in a pinch, but will cause confusion if it hates the taste.
+Si un Pokémon la lleva, restaura sus PS en un apuro, pero lo confunde si no le gusta el sabor.
+In the Sinnoh region, they like to make sweets known as Poffins with this Berry.
+En la región de Sinnoh les gusta hacer con esta Baya unos dulces llamados Pokécubos.
+Using it on a Pokémon makes it more friendly, but it also lowers its base HP.
+Al usarla en un Pokémon, este se vuelve más amistoso, pero también se reducen sus PS base.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Attack stat.
+Al usarla en un Pokémon, este se vuelve más amistoso, pero también se reduce su Ataque base.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Defense stat.
+Al usarla en un Pokémon, este se vuelve más amistoso, pero también se reduce su Defensa base.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Sp. Atk stat.
+Al usarla en un Pokémon, este se vuelve más amistoso, pero también se reduce su At. Esp. base.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Sp. Def stat.
+Al usarla en un Pokémon, este se vuelve más amistoso, pero también se reduce su Def. Esp. base.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Speed stat.
+Al usarla en un Pokémon, este se vuelve más amistoso, pero también se reduce su Velocidad base.
+Weakens a supereffective Fire-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Fuego contra el Pokémon que la lleva.
+Weakens a supereffective Water-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Agua contra el Pokémon que la lleva.
+Weakens a supereffective Electric-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Eléctrico contra el Pokémon que la lleva.
+Weakens a supereffective Grass-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Planta contra el Pokémon que la lleva.
+Weakens a supereffective Ice-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Hielo contra el Pokémon que la lleva.
+Weakens a supereffective Fighting-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Lucha contra el Pokémon que la lleva.
+Weakens a supereffective Poison-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Veneno contra el Pokémon que la lleva.
+Weakens a supereffective Ground-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Tierra contra el Pokémon que la lleva.
+Weakens a supereffective Flying-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Volador contra el Pokémon que la lleva.
+Weakens a supereffective Psychic-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Psíquico contra el Pokémon que la lleva.
+Weakens a supereffective Bug-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Bicho contra el Pokémon que la lleva.
+Weakens a supereffective Rock-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Roca contra el Pokémon que la lleva.
+Weakens a supereffective Ghost-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Fantasma contra el Pokémon que la lleva.
+Weakens a supereffective Dragon-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Dragón contra el Pokémon que la lleva.
+Weakens a supereffective Dark-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Siniestro contra el Pokémon que la lleva.
+Weakens a supereffective Steel-type attack against the holding Pokémon.
+Debilita un ataque supereficaz de tipo Acero contra el Pokémon que la lleva.
+If held by a Pokémon, this Berry will lessen the damage taken from one supereffective Fairy-type attack.
+Si un Pokémon la lleva, esta Baya reduce el daño recibido de un ataque supereficaz de tipo Hada.
+Weakens a Normal-type attack against the Pokémon holding this berry.
+Debilita un ataque de tipo Normal contra el Pokémon que lleva esta baya.
+If held by a Pokémon, it raises its Attack stat in a pinch.
+Si un Pokémon la lleva, aumenta su Ataque en un apuro.
+If held by a Pokémon, it raises its Defense stat in a pinch.
+Si un Pokémon la lleva, aumenta su Defensa en un apuro.
+If held by a Pokémon, it raises its Speed stat in a pinch.
+Si un Pokémon la lleva, aumenta su Velocidad en un apuro.
+If held by a Pokémon, it raises its Sp. Atk stat in a pinch.
+Si un Pokémon la lleva, aumenta su At. Esp. en un apuro.
+If held by a Pokémon, it raises its Sp. Def stat in a pinch.
+Si un Pokémon la lleva, aumenta su Def. Esp. en un apuro.
+If held by a Pokémon, it raises its critical-hit ratio in a pinch.
+Si un Pokémon la lleva, aumenta su probabilidad de asestar golpes críticos en un apuro.
+If held by a Pokémon, it sharply raises one of its stats in a pinch.
+Si un Pokémon la lleva, aumenta mucho una de sus características en un apuro.
+If held by a Pokémon, it restores its HP if it is hit by any supereffective attack.
+Si un Pokémon la lleva, restaura sus PS si recibe un ataque supereficaz.
+If held by a Pokémon, it raises the accuracy of a move just once in a pinch.
+Si un Pokémon la lleva, aumenta la precisión de un movimiento una sola vez en un apuro.
+If held by a Pokémon, it gets to move first just once in a pinch.
+Si un Pokémon la lleva, actuará primero una sola vez en un apuro.
+If held by a Pokémon and a physical attack lands, the attacker also takes damage.
+Si un Pokémon la lleva y recibe un ataque físico, el atacante también sufre daño.
+If held by a Pokémon and a special attack lands, the attacker also takes damage.
+Si un Pokémon la lleva y recibe un ataque especial, el atacante también sufre daño.
+If held by a Pokémon, this Berry will increase the holder's Defense if it's hit with a physical move.
+Si un Pokémon la lleva, esta Baya aumenta su Defensa si recibe un movimiento físico.
+If held by a Pokémon, this Berry will increase the holder's Sp. Def if it's hit with a special move.
+Si un Pokémon la lleva, esta Baya aumenta su Def. Esp. si recibe un movimiento especial.
+Stationery featuring a print of a refreshingly green field. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de un refrescante campo verde. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of flames in blazing red. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de unas llamas de un rojo ardiente. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of a blue world underwater. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de un mundo azul submarino. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of pretty floral patterns. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de bonitos motivos florales. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of a dimly lit coal mine. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de una mina de carbón poco iluminada. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of cool mechanical designs. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de unos geniales diseños mecánicos. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of giant heart patterns. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de enormes corazones. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of a chilly, snow-covered world. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de un mundo frío cubierto de nieve. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print depicting the huge expanse of space. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de la inmensidad del espacio. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of colorful letter sets. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de letras de colores. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of a vivid rainbow pattern. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de un vivo arcoíris. Haz que un Pokémon lo lleve para entregarlo.
+Stationery featuring a print of a tough-looking brick pattern. Let a Pokémon hold it for delivery.
+Papel de carta con la imagen de un resistente muro de ladrillos. Haz que un Pokémon lo lleve para entregarlo.
+An item that sharply boosts the Attack stat of a Pokémon while it remains in battle.
+Un objeto que aumenta mucho el Ataque de un Pokémon mientras permanezca en combate.
+It sharply raises the Attack stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta mucho el Ataque de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It drastically raises the Attack stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta drásticamente el Ataque de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It raises the Attack stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+Aumenta enormemente el Ataque de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+An item that sharply boosts the Defense of a Pokémon while it remains in battle.
+Un objeto que aumenta mucho la Defensa de un Pokémon mientras permanezca en combate.
+It sharply raises the Defense stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta mucho la Defensa de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It drastically raises the Defense stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta drásticamente la Defensa de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It raises the Defense stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+Aumenta enormemente la Defensa de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+An item that sharply boosts the Sp. Atk stat of a Pokémon while it remains in battle.
+Un objeto que aumenta mucho el At. Esp. de un Pokémon mientras permanezca en combate.
+It sharply raises the Sp. Atk stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta mucho el At. Esp. de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It drastically raises the Sp. Atk stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta drásticamente el At. Esp. de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It raises the Sp. Atk stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+Aumenta enormemente el At. Esp. de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+An item that sharply boosts the Sp. Def stat of a Pokémon while it remains in battle.
+Un objeto que aumenta mucho la Def. Esp. de un Pokémon mientras permanezca en combate.
+It sharply raises the Sp. Def stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta mucho la Def. Esp. de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It drastically raises the Sp. Def stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta drásticamente la Def. Esp. de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It raises the Sp. Def stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+Aumenta enormemente la Def. Esp. de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+An item that sharply boosts the Speed stat of a Pokémon while it remains in battle.
+Un objeto que aumenta mucho la Velocidad de un Pokémon mientras permanezca en combate.
+It sharply raises the Speed stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta mucho la Velocidad de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It drastically raises the Speed stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta drásticamente la Velocidad de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It raises the Speed stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+Aumenta enormemente la Velocidad de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+An item that sharply boosts the accuracy of a Pokémon while it remains in battle.
+Un objeto que aumenta mucho la precisión de un Pokémon mientras permanezca en combate.
+It sharply raises the accuracy of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta mucho la precisión de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It drastically raises the accuracy of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+Aumenta drásticamente la precisión de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+It raises the accuracy of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+Aumenta enormemente la precisión de un Pokémon en combate. El efecto desaparece si se retira al Pokémon.
+Mushrooms that boost all stats of a Pokémon during battle.
+Setas que aumentan todas las características de un Pokémon durante el combate.
+An item that raises the critical-hit ratio greatly. It wears off if the Pokémon is withdrawn.
+Un objeto que aumenta muchísimo la probabilidad de asestar golpes críticos. El efecto desaparece si se retira al Pokémon.
+It sharply raises the critical-hit ratio. It wears off if the Pokémon is withdrawn.
+Aumenta mucho la probabilidad de asestar golpes críticos. El efecto desaparece si se retira al Pokémon.
+It greatly raises the critical-hit ratio. It wears off if the Pokémon is withdrawn.
+Aumenta bastante la probabilidad de asestar golpes críticos. El efecto desaparece si se retira al Pokémon.
+An item that prevents stat reduction among the Trainer's party Pokémon for five turns after use.
+Un objeto que evita que se reduzcan las características de los Pokémon del equipo del Entrenador durante cinco turnos tras usarlo.
+When used, it restores any stat changes of an ally Pokémon.
+Al usarlo, restaura los cambios de características de un Pokémon aliado.
+When used, it activates the Ability of an ally Pokémon.
+Al usarlo, activa la Habilidad de un Pokémon aliado.
+When used, it causes an ally Pokémon to use its held item.
+Al usarlo, hace que un Pokémon aliado use su objeto equipado.
+When used, it causes an ally Pokémon to drop a held item.
+Al usarlo, hace que un Pokémon aliado suelte su objeto equipado.
+A blue flute made from blown glass. Its melody awakens a single Pokémon from sleep.
+Una flauta azul de vidrio soplado. Su melodía despierta a un Pokémon del sueño.
+A yellow flute made from blown glass. Its melody snaps a single Pokémon out of confusion.
+Una flauta amarilla de vidrio soplado. Su melodía libera a un Pokémon de la confusión.
+A red flute made from blown glass. Its melody snaps a single Pokémon out of infatuation.
+Una flauta roja de vidrio soplado. Su melodía libera a un Pokémon del enamoramiento.
+A doll that attracts Pokémon. Use it to flee from any battle with a wild Pokémon.
+Un muñeco que atrae a los Pokémon. Úsalo para huir de cualquier combate contra un Pokémon salvaje.
+An item that attracts Pokémon. Use it to flee from any battle with a wild Pokémon.
+Un objeto que atrae a los Pokémon. Úsalo para huir de cualquier combate contra un Pokémon salvaje.
+A folding Bicycle that enables much faster movement than the Running Shoes.
+Una moto plegable, mucho más rápida que ir corriendo.
+An old and beat-up fishing rod. Use it by any body of water to fish for wild aquatic Pokémon.
+Una caña de pescar vieja y estropeada. Úsala junto a cualquier masa de agua para pescar Pokémon acuáticos salvajes.
+A new, good-quality fishing rod. Use it by any body of water to fish for wild aquatic Pokémon.
+Una caña de pescar nueva y de buena calidad. Úsala junto a cualquier masa de agua para pescar Pokémon acuáticos salvajes.
+An awesome, high-tech fishing rod. Use it by any body of water to fish for wild aquatic Pokémon.
+Una caña de pescar impresionante y de alta tecnología. Úsala junto a cualquier masa de agua para pescar Pokémon acuáticos salvajes.
+A device used for finding items. If there is a hidden item nearby when it is used, it emits a signal.
+Un dispositivo para encontrar objetos. Si hay un objeto oculto cerca al usarlo, emite una señal.
+It checks for unseen items in the area and makes noise and lights when it finds something.
+Detecta objetos ocultos en la zona y emite sonidos y luces cuando encuentra algo.
+A tool that can search out Pokémon that are hiding in grass. Its battery is recharged as you walk.
+Una herramienta que puede localizar Pokémon escondidos en la hierba. Su batería se recarga mientras caminas.
+A very convenient map that can be viewed anytime. It even shows your present location.
+Un mapa muy práctico que se puede consultar en cualquier momento. Incluso muestra tu ubicación actual.
+A long, durable rope. Use it to escape instantly from a cave or a dungeon.
+Una cuerda larga y resistente. Permite salir al instante de una cueva o un lugar cerrado.
+A case for holding coins obtained at the Game Corner. It holds up to 99,999 coins.
+Un estuche para guardar las fichas obtenidas en el Salón Recreativo. Puede contener hasta 99 999 fichas.
+A flute that is said to instantly awaken any Pokémon. It has a lovely tone.
+Una flauta que, según dicen, despierta al instante a cualquier Pokémon. Tiene un tono precioso.
+A sack used to gather and hold volcanic ash.
+Un saco para recoger y guardar ceniza volcánica.
+A scope that makes unseeable Pokémon visible. It is made by Silph Co.
+Un visor que hace visibles a los Pokémon invisibles. Lo fabrica Silph S.A.
+A device by Devon that signals any unseeable Pokémon.
+Un dispositivo de Devon que detecta a cualquier Pokémon invisible.
+A watering can shaped like a Squirtle. It helps promote healthy growth of Berries planted in soft soil.
+Una regadera con forma de Squirtle. Ayuda a que crezcan sanas las Bayas plantadas en suelo blando.
+A watering can shaped like a Psyduck. It helps promote healthy growth of Berries planted in soft soil.
+Una regadera con forma de Psyduck. Ayuda a que crezcan sanas las Bayas plantadas en suelo blando.
+A nifty watering pail. Use it to promote strong growth in Berries planted in soft soil.
+Un ingenioso cubo de riego. Úsalo para que crezcan fuertes las Bayas plantadas en suelo blando.
+A watering can shaped like a Lotad. It helps promote the healthy growth of any Berries planted in soft soil.
+Una regadera con forma de Lotad. Ayuda a que crezcan sanas las Bayas plantadas en suelo blando.
+A flower sometimes bundled in bouquets to convey gratitude on special occasions like birthdays.
+Una flor que a veces se incluye en los ramos para expresar gratitud en ocasiones especiales como los cumpleaños.
+A glass that reveals the truth. It is a mysterious glass that returns a Pokémon back to its original shape.
+Un cristal que revela la verdad. Es un cristal misterioso que devuelve a un Pokémon a su forma original.
+A bottle believed to have been used to seal away the power of a certain Pokémon long, long ago.
+Una botella que, se cree, se usó hace muchísimo tiempo para sellar el poder de cierto Pokémon.
+A catalog of devices that Rotom like. Use the catalog to have Rotom hop in and out of the devices listed within.
+Un catálogo de aparatos que le gustan a Rotom. Úsalo para que Rotom entre y salga de los aparatos que aparecen en él.
+An item in which Zygarde Cores and Cells are gathered. You can also use it to change Zygarde's forms.
+Un objeto en el que se reúnen Núcleos y Células de Zygarde. También sirve para cambiar las formas de Zygarde.
+A splicer that fuses Kyurem and a certain Pokémon. They are said to have been one in the beginning.
+Un empalmador que fusiona a Kyurem con cierto Pokémon. Se dice que al principio eran uno solo.
+A splicer that separates Kyurem and a certain Pokémon when they have been fused.
+Un empalmador que separa a Kyurem de cierto Pokémon cuando están fusionados.
+A machine to fuse Necrozma, which needs light, and Solgaleo.
+Una máquina para fusionar a Necrozma, que necesita luz, con Solgaleo.
+A machine to separate Necrozma, which needed light, from Solgaleo.
+Una máquina para separar a Necrozma, que necesitaba luz, de Solgaleo.
+A machine to fuse Necrozma, which needs light, and Lunala.
+Una máquina para fusionar a Necrozma, que necesita luz, con Lunala.
+A machine to separate Necrozma, which needed light, from Lunala.
+Una máquina para separar a Necrozma, que necesitaba luz, de Lunala.
+Reins that people presented to the king. They unite Calyrex with its beloved steed.
+Riendas que la gente ofreció al rey. Unen a Calyrex con su amado corcel.
+Reins that people presented to the king. They separate Calyrex and its beloved steed.
+Riendas que la gente ofreció al rey. Separan a Calyrex de su amado corcel.
+An oval charm said to increase the chance of Eggs being found at the Day Care.
+Un amuleto ovalado que, según dicen, aumenta la probabilidad de encontrar Huevos en la Guardería.
+A shiny charm said to increase the chance of finding a Shiny Pokémon.
+Un amuleto brillante que, según dicen, aumenta la probabilidad de encontrar un Pokémon variocolor.
+A charm said to increase the chance of getting a critical catch. The charm doesn't shake much.
+Un amuleto que, según dicen, aumenta la probabilidad de conseguir una captura crítica. El amuleto no se agita mucho.
+A charm that increases the Exp. Points that Pokémon can get. A machine-like object is inside it.
+Un amuleto que aumenta los Puntos de Exp. que pueden obtener los Pokémon. Lleva dentro un objeto parecido a una máquina.
+This ring contains an untold power that somehow enables Pokémon carrying Mega Stones to Mega Evolve.
+Este anillo contiene un poder indescriptible que permite, de algún modo, que los Pokémon con Megapiedras Megaevolucionen.
+A device that allows you to access the Pokémon storage system. There are some places where it won't work.
+Un dispositivo que permite acceder al sistema de almacenamiento de Pokémon. Hay lugares donde no funciona.
+A ticket required to board the ship to Doxy Island. It glows beautifully.
+Un billete necesario para embarcar hacia la Isla Doxy. Brilla con belleza.
+A faded sea chart that shows the way to a certain island.
+Una carta náutica desvaída que muestra el camino a cierta isla.
+A transparent device overflowing with dubious data.  Its producer is unknown.
+Dispositivo transparente que contiene datos misteriosos. Permite evolucionar a Porygon2.
+A glassy black stone that produces a sharp cutting edge when split. It’s loved by a certain Pokémon.
+Mineral de color muy oscuro que permite evolucionar a Scyther.
+A block of muddy material that is for fuel. It’s loved by a certain Pokémon.
+Extraño bloque compuesto de carbón fósil. Permite evolucionar a Ursaring.
+A string exuding a mysterious energy of connection. It’s loved by certain Pokémon.
+Extraño cordón que recuerda a un cable. Permite evolucionar a ciertos Pokémon.
+When held by Dialga, this large, glowing gem wells with power and allows the Pokémon to change form.
+Si se usa en Dialga, esta gran gema le hace cambiar de forma.
+When held by Palkia, this large, glowing orb wells with power and allows the Pokémon to change form.
+Si se usa en Palkia, esta gran gema le hace cambiar de forma.
+A stone tablet to be held by a certain Pokémon. It the holder the power of every type there is.
+Tabla de piedra que convierte a Arceus en función del tipo del rival.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Normal-type moves.
+Tabla de piedra que potencia los movimientos de tipo Normal. Debe llevarla un Pokémon.
+A Berry that can be fed to a Pokémon to restore its PP.
+Una baya que, al dársela a un Pokémon, le restaura PP.
+When held by Giratina, this large, glowing gem wells with power and allows the Pokémon to change form.
+Si se usa en Giratina, esta gran gema le hace cambiar de forma.
+A mysterious ball that can be thrown at wild Pokémon in order to catch them.
+Una misteriosa Ball que se lanza a los Pokémon salvajes para atraparlos.
+A mysterious ball that provides a higher success catch rate than a standard Poké Ball.
+Una misteriosa Ball con un índice de captura mayor que el de una Poké Ball normal.
+A mysterious ball that provides an even higher success catch rate than a Great Ball does.
+Una misteriosa Ball con un índice de captura aún mayor que el de una Super Ball.
+A ball that flies fast and true ideal for catching nimble Pokémon or Pokémon that fly high in the air.
+Una Ball que vuela rápida y certera, ideal para atrapar Pokémon ágiles o que vuelan alto.
+An improvement on the original Feather Ball design. It has a higher success rate than the Feather Ball.
+Una mejora de la Pluma Ball original. Su índice de captura es mayor que el de la Pluma Ball.
+The ultimate iteration of the Feather Ball. It has an even higher success rate than the Wing Ball does.
+La versión definitiva de la Pluma Ball. Su índice de captura es aún mayor que el de la Ala Ball.
+A ball that is too heavy to throw, but it is highly effective to an unsuspecting Pokémon.
+Una Ball demasiado pesada para lanzarla lejos, pero muy eficaz contra un Pokémon desprevenido.
+An improvement on the original Heavy Ball design. It has a higher success rate than the Heavy Ball.
+Una mejora de la Peso Ball original. Su índice de captura es mayor que el de la Peso Ball.
+The ultimate iteration of the Heavy Ball. It has an even higher success rate than the Leaden Ball does.
+La versión definitiva de la Peso Ball. Su índice de captura es aún mayor que el de la Plomo Ball.
+An irreplicable Poké Ball that was once used to catch the frenzied Pokémon at the Temple of Sinnoh.
+Una Poké Ball irrepetible que se usó para atrapar al Pokémon frenético del Templo de Sinnoh.
+A strange looking Poke Ball that arrived from the past Sinnoh.
+Una Poké Ball de aspecto extraño llegada de la Sinnoh del pasado.
+A peculiar set of armor that can make a certain Pokémon evolve. Auspicious wishes live within it.
+Armadura que alberga sentimientos auspiciosos. Permite evolucionar a Charcadet.
+A peculiar set of armor that can make a certain Pokémon evolve. Malicious will lurks within it.
+Armadura que alberga sentimientos de rencor. Permite evolucionar a Charcadet.
+A scroll that evolves certain Pokémon. Written on it are the true secrets of the path of darkness.
+Curioso manuscrito que permite cambiar a Urshifu a su forma Estilo brusco.
+A scroll that evolves certain Pokémon. Written on it are the true secrets of the path of water.
+Curioso manuscrito que permite cambiar a Urshifu a su forma Estilo fluido.
+A shard of what appears to be an old blade of some sort. It is held only by a head of certain Pokémon group.
+Fragmento de lo que parece una cuchilla desgastada. Permite evolucionar a Bisharp.
+An item to be held by Pokémon with certain Abilities. It boosts the strength of the Pokémon.
+Tanque que contiene energía. Si lo lleva un Pokémon que posea cierta habilidad, potenciará su poder.
+An item to be held by a Pokémon. This shield protects the holder from having its Ability changed by others.
+Escudo muy bonito que impide que otros Pokémon cambien la habilidad del Pokémon que lo lleva.
+An item to be held by a Pokémon. It protects the holder from having its stats lowered.
+Amuleto brillante y transparente. Impide que otros Pokémon reduzcan las características de quien lo lleva.
+An item to be held by a Pokémon. This herb will allow the holder to mirror an opponent's stat increases once.
+Quien la lleva aumenta sus características si el rival aumenta las suyas. De un solo uso.
+An item to be held by a Pokémon. It boosts the holder's punching moves and prevents direct contact.
+Guante que aumenta la potencia de los movimientos con puños y evita que hagan contacto con el rival.
+An item to be held by a Pokémon. It conceals the holder, protecting it from move's additional effects.
+Capa con capucha que protege de los efectos secundarios de los movimientos de sus rivales.
+An item to be held by a Pokémon. It ensures the holder's multistrike moves hit more times.
+Dado que siempre cae favorablemente. Los movimientos de ataque múltiple golpearán más veces.
+An item that accidentally dropped by a Pokémon. It seems that Gimmighoul treasure and hoard these.
+Moneda perteneciente al cofre de un Gimmighoul. Permite hacerle evolucionar.
+A small and rare bamboo shoot. It's quite popular with a certain class of gourmands.
+Un pequeño y raro trozo de bambú. Es muy popular entre cierta clase de gourmets.
+A large and rare bamboo shoot. It's extremely popular with a certain class of gourmands.
+Un trozo grande y raro de bambú. Es muy popular entre cierta clase de gourmets.
+The latest model of smartphone. A Rotom lives within it, and it can be used to run all sorts of handy apps.
+El último modelo de smartphone. Dentro vive un Rotom y tiene todo tipo de aplicaciones útiles.
+A record of the Heath's expedition on the Great Crater of Paldea. It has the name "Sada" written on it.
+Antiguo libro de la región de Paldea que habla sobre especies de ensueño del pasado.
+A record of the Heath's expedition on the Great Crater of Paldea. It has the name "Turo" written on it.
+Antiguo libro de la región de Paldea que habla sobre especies de ensueño del futuro.
+A mochi cake with Berries kneaded into its dough. It increases base points for a Pokémon's HP stat.
+Mochi preparado con bayas que aumenta en 10 EVs los PS de un Pokémon.
+A mochi cake with Berries kneaded into its dough. It increases base points for a Pokémon's Attack stat.
+Mochi preparado con bayas que aumenta en 10 EVs el Ataque de un Pokémon.
+A mochi cake with Berries kneaded into its dough. It increases base points for a Pokémon's Defense stat.
+Mochi preparado con bayas que aumenta en 10 EVs la Defensa de un Pokémon.
+A mochi cake with Berries kneaded into its dough. It increases base points for a Pokémon's Sp. Atk stat.
+Mochi preparado con bayas que aumenta en 10 EVs el At. Esp. de un Pokémon.
+A mochi cake with Berries kneaded into its dough. It increases base points for a Pokémon's Sp. Def stat.
+Mochi preparado con bayas que aumenta en 10 EVs la Def. Esp. de un Pokémon.
+A mochi cake with Berries kneaded into its dough. It increases base points for a Pokémon's Speed stat.
+Mochi preparado con bayas que aumenta en 10 EVs la Velocidad de un Pokémon.
+A mochi cake with Berries kneaded into its dough. It causes a Pokémon to lose all its base points.
+Mochi preparado con bayas que reinicia todos los EVs un Pokémon.
+An item to be held by a Pokémon. It boosts the power of the holder's Fairy-type moves.
+Hermosa pluma que brilla si le da el sol. Fortalece los ataques de tipo Hada.
+A peculiar apple that can make a certain species of Pokémon evolve. It's exceptionally syrupy.
+Curiosa manzana recubierta de sirope que permite evolucionar a Applin.
+A peculiar cracked teacup that can make a certain species of Pokémon evolve. It makes delicious tea.
+Cuenco mediocre que permite evolucionar a Poltchageist (forma Fraudulenta).
+A peculiar chipped teacup that can make a certain species of Pokémon evolve. It makes delicious tea.
+Cuenco exquisito que permite evolucionar a Poltchageist (forma Opulenta).
+A carved wooden mask to be held by Ogerpon. It allows Ogerpon to wield the Water type during battle.
+Extraña máscara que permite cambiar a Ogerpon a su forma Máscara Fuente.
+A carved wooden mask to be held by Ogerpon. It allows Ogerpon to wield the Fire type during battle.
+Extraña máscara que permite cambiar a Ogerpon a su forma Máscara Horno.
+A carved wooden mask to be held by Ogerpon. It allows Ogerpon to wield the Rock type during battle.
+Extraña máscara que permite cambiar a Ogerpon a su forma Máscara Cimiento.
+A teal mask patterned after the face of an ogre. Dropped by Ogerpon after visiting the Festival of Masks.
+Máscara que se dice que perteneció a un Pokémon muy fuerte de la región de Noroteo.
+A peculiar metal that can make certain species of Pokémon evolve. It is composed of many layers.
+Metal resultante de la mezcla de otros metales. Permite evolucionar a Duraludon.
+A mysterious disk with an indigo shine to it, given by the Top Champion. It seems to be tied to Area Zero.
+Extraño disco que parece estar relacionado con el Área Cero de Paldea.
+A Pecha Berry of the highest quality. It's one of every a few years berry that carefully tended by an expert.
+Baya Meloc de la más alta calidad. Hay un Pokémon que la adora.
+A device that synchronizes your mind and feelings with your Pokémon's as one. It's still a prototype—hence.
+Un aparato que sincroniza tu mente y tus sentimientos con los de tu Pokémon. Aún es un prototipo.
+A rock that fell to earth from space. It allows a certain species of Pokémon to change forms.
+Extraño meteorito proveniente del espacio. Permite cambiar de forma a Deoxys.
+A proof copy of the exploration notes, along with Briar's thoughts covering the Area Zero Underdepths.
+Una prueba de imprenta de las notas de la expedición, con las reflexiones de Brie sobre el Subsuelo del Área Cero.
+One of a variety of mysterious Mega Stones. Have Clefable hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Clefable en combate.
+One of a variety of mysterious Mega Stones. Have Victreebel hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Victreebel en combate.
+One of a variety of mysterious Mega Stones. Have Starmie hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Starmie en combate.
+One of a variety of mysterious Mega Stones. Have Dragonite hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Dragonite en combate.
+One of a variety of mysterious Mega Stones. Have Meganium hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Meganium en combate.
+One of a variety of mysterious Mega Stones. Have Feraligatr hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Feraligatr en combate.
+One of a variety of mysterious Mega Stones. Have Skarmory hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Skarmory en combate.
+One of a variety of mysterious Mega Stones. Have Froslass hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Froslass en combate.
+One of a variety of mysterious Mega Stones. Haven Emboar hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Emboar en combate.
+One of a variety of mysterious Mega Stones. Haven Excadrill hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Excadril en combate.
+One of a variety of mysterious Mega Stones. Have Scolipede hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Scolipede en combate.
+One of a variety of mysterious Mega Stones. Have Scrafty hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Scrafty en combate.
+One of a variety of mysterious Mega Stones. Have Eelektross hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Eelektross en combate.
+One of a variety of mysterious Mega Stones. Have Chandelure hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Chandelure en combate.
+One of a variety of mysterious Mega Stones. Have Chesnaught hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Chesnaught en combate.
+One of a variety of mysterious Mega Stones. Have Delphox hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Delphox en combate.
+One of a variety of mysterious Mega Stones. Have Greninja hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Greninja en combate.
+One of a variety of mysterious Mega Stones. Have Pyroar hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Pyroar en combate.
+One of a variety of mysterious Mega Stones. Have special Floette hold it to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Floette Flor Eterna en combate.
+One of a variety of mysterious Mega Stones. Have Malamar hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Malamar en combate.
+One of a variety of mysterious Mega Stones. Have Barbaracle hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Barbaracle en combate.
+One of a variety of mysterious Mega Stones. Have Dragalge hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Dragalge en combate.
+One of a variety of mysterious Mega Stones. Have Hawlucha hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Hawlucha en combate.
+One of a variety of mysterious Mega Stones. Have Complete Forme Zygarde hold it to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Zygarde en combate.
+One of a variety of mysterious Mega Stones. Have Drampa hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Drampa en combate.
+One of a variety of mysterious Mega Stones. Have Falinks hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Falinks en combate.
+A mysterious shard found by smashing Mega Crystals. It seems that some people collect these shards.
+Un misterioso fragmento que se obtiene al romper Megacristales. Al parecer, hay quien los colecciona.
+A Canari plush holding a red charm. It slightly boosts the Exp. Points that Pokémon can get.
+Un muñeco de Naria con un amuleto rojo. Aumenta un poco los puntos de experiencia que consiguen los Pokémon.
+A Canari plush holding a red charm. It boosts the Exp. Points that Pokémon can get.
+Un muñeco de Naria con un amuleto rojo. Aumenta los puntos de experiencia que consiguen los Pokémon.
+A Canari plush holding a red charm. It greatly boosts the Exp. Points that Pokémon can get.
+Un muñeco de Naria con un amuleto rojo. Aumenta mucho los puntos de experiencia que consiguen los Pokémon.
+A Canari plush holding a gold charm. It slightly increases the battle's prize money you get.
+Un muñeco de Naria con un amuleto dorado. Aumenta un poco el dinero que se gana en los combates.
+A Canari plush holding a gold charm. It increases the battle's prize money you get.
+Un muñeco de Naria con un amuleto dorado. Aumenta el dinero que se gana en los combates.
+A Canari plush holding a gold charm. It greatly increases the battle's prize money you get.
+Un muñeco de Naria con un amuleto dorado. Aumenta mucho el dinero que se gana en los combates.
+A Canari plush holding a pink charm. It slightly increases the number of Mega Shards you get.
+Un muñeco de Naria con un amuleto rosa. Aumenta un poco las Megaesquirlas que se consiguen.
+A Canari plush holding a pink charm. It increases the number of Mega Shards you get.
+Un muñeco de Naria con un amuleto rosa. Aumenta las Megaesquirlas que se consiguen.
+A Canari plush holding a pink charm. It greatly increases the number of Mega Shards you get.
+Un muñeco de Naria con un amuleto rosa. Aumenta mucho las Megaesquirlas que se consiguen.
+A Canari plush holding a green charm. It makes you a little less likely to black out from taking damage.
+Un muñeco de Naria con un amuleto verde. Hace algo más difícil que te debiliten los golpes.
+A Canari plush holding a green charm. It makes you a less likely to black out from taking damage.
+Un muñeco de Naria con un amuleto verde. Hace más difícil que te debiliten los golpes.
+A Canari plush holding a green charm. It makes you a lot less likely to black out from taking damage.
+Un muñeco de Naria con un amuleto verde. Hace mucho más difícil que te debiliten los golpes.
+A Canari plush holding a blue charm. It slightly boosts your chance of catching Pokémon.
+Un muñeco de Naria con un amuleto azul. Aumenta un poco la probabilidad de atrapar Pokémon.
+A Canari plush holding a blue charm. It boosts your chance of catching Pokémon.
+Un muñeco de Naria con un amuleto azul. Aumenta la probabilidad de atrapar Pokémon.
+A Canari plush holding a blue charm. It greatly boosts your chance of catching Pokémon.
+Un muñeco de Naria con un amuleto azul. Aumenta mucho la probabilidad de atrapar Pokémon.
+One of a variety of mysterious Mega Stones. Have Heatran hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Heatran en combate.
+One of a variety of mysterious Mega Stones. Have Darkrai hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Darkrai en combate.
+One of a variety of mysterious Mega Stones. Have Zeraora hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Zeraora en combate.
+One of a variety of mysterious Mega Stones. Have Raichu hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Raichu en combate.
+One of a variety of mysterious Mega Stones. Have Chimecho hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Chimecho en combate.
+One of a variety of mysterious Mega Stones. Have Staraptor hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Staraptor en combate.
+One of a variety of mysterious Mega Stones. Have Golurk hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Golurk en combate.
+One of a variety of mysterious Mega Stones. Have Meowstic hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Meowstic en combate.
+One of a variety of mysterious Mega Stones. Have Crabominable hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Crabominable en combate.
+One of a variety of mysterious Mega Stones. Have Golisopod hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Golisopod en combate.
+One of a variety of mysterious Mega Stones. Have Magearna hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Magearna en combate.
+One of a variety of mysterious Mega Stones. Have Scovillain hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Scovillain en combate.
+One of a variety of mysterious Mega Stones. Have Baxcalibur hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Baxcalibur en combate.
+One of a variety of mysterious Mega Stones. Have Tatsugiri hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Tatsugiri en combate.
+One of a variety of mysterious Mega Stones. Have Glimmora hold it, and it will be able to Mega Evolve.
+Una de las misteriosas Megapiedras. Permite megaevolucionar a Glimmora en combate.
+A mysterious Berry found in Hyperspace Lumiose. Its spicy kick is great when added to curries.
+Una misteriosa baya de la Luminalia Dimensional. Su toque picante va de maravilla en los curris.
+A mysterious Berry found in Hyperspace Lumiose. Its dry flavor offers a good balance in sweet cream.
+Una misteriosa baya de la Luminalia Dimensional. Su sabor seco equilibra bien la nata dulce.
+A mysterious Berry found in Hyperspace Lumiose. Its sweet flavor makes it a great ingredient for meringue.
+Una misteriosa baya de la Luminalia Dimensional. Su dulzor la hace ideal para el merengue.
+A mysterious Berry found in Hyperspace Lumiose. Its bitter bite works beautifully in chocolate.
+Una misteriosa baya de la Luminalia Dimensional. Su amargor queda de maravilla en el chocolate.
+A mysterious Berry found in Hyperspace Lumiose. Its sour bite makes it perfect for stewing into a confiture.
+Una misteriosa baya de la Luminalia Dimensional. Su acidez la hace perfecta para hacer confitura.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in curries, meringue, chocolate, and confitures.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris, merengue, chocolate y confituras.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in curries, cream, chocolate, and confitures.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris, nata, chocolate y confituras.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in curries, cream, meringue, and confitures.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris, nata, merengue y confituras.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in curries, cream, meringue, and chocolate.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris, nata, merengue y chocolate.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in curries and meringue.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris y merengue.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in cream and chocolate.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con nata y chocolate.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in meringue and confitures.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con merengue y confituras.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in cream and confitures.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con nata y confituras.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in curries.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in cream.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con nata.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in meringue.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con merengue.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in chocolate.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con chocolate.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in confitures.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con confituras.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in cream and meringue.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con nata y merengue.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in chocolate and confitures.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con chocolate y confituras.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in curries and chocolate.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris y chocolate.
+A mysterious Berry found in Hyperspace Lumiose. It goes well in curries and confitures.
+Una misteriosa baya de la Luminalia Dimensional. Combina bien con curris y confituras.
+A bun made to look like Canari's face. It can be used to restore 100 HP to a Pokémon.
+Un bollo con la cara de Naria. Restaura 100 PS a un Pokémon.
+Some of the best butter produced in the Kalos region. Highly sought after by the cooks of Lumiose.
+Una de las mejores mantequillas de Kalos. Muy codiciada por los cocineros de Luminalia.
+A nice pack of butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.
+Un buen paquete de mantequilla de la Luminalia Dimensional. Con él se pueden hacer dónuts de más calidad.
+A great pack of butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.
+Un paquete de mantequilla excelente de la Luminalia Dimensional. Con él se pueden hacer dónuts de más calidad.
+An amazing pack of butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.
+Un paquete de mantequilla magnífico de la Luminalia Dimensional. Con él se pueden hacer dónuts de más calidad.
+A supreme pack of butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.
+Un paquete de mantequilla supremo de la Luminalia Dimensional. Con él se pueden hacer dónuts de más calidad.
+The absolute ultimate butter found in Hyperspace Lumiose. With it, you could make higher quality donuts.
+La mantequilla definitiva de la Luminalia Dimensional. Con ella se pueden hacer dónuts de más calidad.
+A coarse salt harvested in the Hoenn region. A tiny pinch will impart a wondrous depth of flavor.
+Sal gruesa recogida en Hoenn. Una pizca basta para dar a un plato un sabor de una profundidad asombrosa.
+A mysterious, highly prized spice of the Rust Syndicate that elevates any dish to dreamlike perfection.
+Una misteriosa y muy cotizada especia del Sindicato Óxido que eleva cualquier plato a una perfección de ensueño.
+Oil from Paldea's Arboliva, said to taste heavenly. How Corbeau obtained it remains a mystery.
+Aceite de los Arboliva de Paldea, de sabor celestial. Nadie sabe cómo lo consiguió Corbeau.

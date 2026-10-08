@@ -1,0 +1,365 @@
+#===============================================================================
+# Pokemon Metal Gear: utilidades de escenas.
+#   La plataforma del montacargas (evento "Plataforma") se dibuja justo por debajo de quien va encima, y la hoja de una
+#   puerta de celda por encima de quien esta en su casilla (por la mirilla se le ven los ojos).
+#===============================================================================
+class Game_Event
+  alias __mg_platform_screen_z screen_z unless method_defined?(:__mg_platform_screen_z) || private_method_defined?(:__mg_platform_screen_z)
+  def screen_z(height = 0)
+    z = __mg_platform_screen_z(height)
+    return z - 1 if @event.name == "Plataforma"
+    return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
+    z
+  end
+end
+
+#===============================================================================
+# Subida en ascensor (como en MGS1, mientras Snake sube del Muelle aparece el titulo).
+#   MGLift.ride(true)  -> con titulo (la primera vez);  MGLift.ride(false) -> solo el viaje
+#   MGLift.ride(false, down: true) -> bajada (las paredes suben)
+# Al terminar deja la pantalla en negro (sin enseñar el mapa de origen) hasta que el
+# teletransporte ha montado el mapa de destino.
+#===============================================================================
+module MGLift
+  UNMASK_T = 4.0          # en la primera subida (con titulo), segundo en que Snake se quita la capucha y el respirador
+  module_function
+
+  def ride(title = false, down: false)
+    dur = title ? 13.0 : 3.5                                                   # la primera subida va despacio, como en MGS1
+    hooded = title && $game_switches[MGHood::SWITCH] && MGHood.available?("snake_hood")
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 6000
+    black = Sprite.new(vp); black.bitmap = Bitmap.new(Graphics.width, Graphics.height); black.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.black); black.z = 100
+    shaft = Plane.new(vp); shaft.bitmap = RPG::Cache.picture("lift_shaft"); shaft.z = 0
+    floor = Sprite.new(vp); floor.bitmap = RPG::Cache.picture("lift_floor"); floor.z = 1
+    front = Sprite.new(vp); front.bitmap = RPG::Cache.picture("lift_front"); front.z = 3
+    snake = Sprite.new(vp); snake.bitmap = RPG::Cache.character(hooded ? "snake_hood" : "snake_walk", 0); snake.z = 2
+    snake.src_rect.set(0, 0, snake.bitmap.width / 4, snake.bitmap.height / 4)   # mirando a camara
+    snake.zoom_x = snake.zoom_y = 2
+    snake.x = (Graphics.width - (snake.src_rect.width * 2)) / 2; snake.y = 350 - (snake.src_rect.height * 2)
+    logo = Sprite.new(vp); logo.bitmap = Bitmap.new(Graphics.width, Graphics.height); logo.z = 4; logo.opacity = 0
+    puff_bmp = Bitmap.new(16, 12)                                              # vaho en pixel art (bloques de 2 px)
+    [[4, 2], [6, 2], [8, 2], [2, 4], [10, 4], [2, 6], [10, 6], [4, 8], [6, 8], [8, 8], [12, 6]].each { |x, y| puff_bmp.fill_rect(x, y, 2, 2, Color.new(225, 238, 245, 120)) }   # borde tenue
+    [[4, 4], [6, 4], [8, 4], [4, 6], [6, 6], [8, 6]].each { |x, y| puff_bmp.fill_rect(x, y, 2, 2, Color.new(245, 250, 255, 230)) }                                  # nucleo
+    puffs = []; next_puff = hooded ? UNMASK_T + 0.8 : 0.6                     # con el respirador puesto no se ve el vaho
+    mouth_x = snake.x + (16 * 4); mouth_y = snake.y + (17 * 4)                 # boca de Snake en el fotograma de frente
+    MGIntro.draw_title(logo.bitmap, 60) if title
+    t_logo = hooded ? UNMASK_T + 1.5 : 1.5
+    pbSEPlay("Elevator moving")
+    t0 = System.uptime
+    loop do
+      t = System.uptime - t0
+      shaft.oy = ((down ? 1 : -1) * (t * (title ? 55 : 90)).to_i) % shaft.bitmap.height   # subiendo, las paredes bajan; bajando, suben
+      if hooded && t >= UNMASK_T                                               # se quita la capucha y el respirador: se le ve la cara
+        hooded = false; r = snake.src_rect.clone; snake.bitmap = RPG::Cache.character("snake_walk", 0); snake.src_rect = r   # al cambiar el bitmap se reinicia src_rect
+        $game_switches[MGHood::SWITCH] = false; pbSEPlay("GUI storage pick up")
+      end
+      lift = (t > UNMASK_T - 0.3 && t < UNMASK_T + 0.3 && title) ? -2 : 0       # tiron al quitarselo
+      snake.y = 350 - (snake.src_rect.height * 2) + ((t * 6).to_i % 2) + lift   # leve vibracion
+      black.opacity = 255 * [[1 - (t / 0.6), (t - (dur - 0.8)) / 0.8].max, 0].max.clamp(0, 1)
+      logo.opacity = 255 * [[(t - t_logo) / 1.0, 1].min, (dur - 1.2 - t) / 0.8].min.clamp(0, 1) if title
+      if t >= next_puff                                                        # Snake echa vaho por el frio
+        p = Sprite.new(vp); p.bitmap = puff_bmp; p.z = 3; p.ox = 8; p.oy = 6
+        puffs << [p, t, rand < 0.5 ? -1 : 1]; next_puff = t + 1.4 + (rand * 0.6)
+      end
+      puffs.reject! do |p, born, dir|
+        k = (t - born) / 1.3
+        if k >= 1 then p.dispose; next true end
+        p.x = mouth_x + (dir * (14 + (30 * k))); p.y = mouth_y - (26 * k)          # sale de la boca hacia un lado y sube
+        p.zoom_x = p.zoom_y = 2 + (3 * k); p.opacity = 240 * (1 - (k * k))
+        false
+      end
+      Graphics.update; Input.update
+      break if t >= dur || (t > 1.0 && !hooded && t > (title ? UNMASK_T + 1 : 0) && Input.trigger?(Input::USE))
+    end
+    black.opacity = 255
+    pbSEStop
+    puffs.each { |p, *| p.dispose }; puff_bmp.dispose
+    logo.bitmap.dispose                                                        # los demas bitmaps son de la cache
+    [floor, front, snake, logo].each(&:dispose)
+    @cover = [black, vp]                                                       # el negro sigue hasta el teletransporte
+    shaft.dispose
+  end
+
+  # Deja un sprite negro (con su viewport) tapando la pantalla hasta el proximo teletransporte
+  def hold_cover(black, vp)
+    uncover
+    @cover = [black, vp]
+  end
+
+  def uncover
+    return if !@cover
+    black, vp = @cover; black.bitmap.dispose; black.dispose; vp.dispose; @cover = nil
+  end
+end
+
+# Quita el negro justo cuando el teletransporte ya ha congelado la pantalla (en negro) y va a montar el destino
+class Scene_Map
+  alias __mg_lift_transfer_player transfer_player unless method_defined?(:__mg_lift_transfer_player) || private_method_defined?(:__mg_lift_transfer_player)
+  def transfer_player(*args)
+    MGLift.uncover
+    __mg_lift_transfer_player(*args)
+  end
+end
+
+#===============================================================================
+# Capucha y respirador: desde que Snake sale del submarino hasta que se los quita en el ascensor del muelle
+# (MGLift.ride). Mientras el interruptor esta activo, sus graficos se cambian por los de la capucha.
+#===============================================================================
+module MGHood
+  SWITCH = 110
+  SPRITES = { "snake_walk" => "snake_hood", "snake_run" => "snake_hood", "snake_crouch" => "snake_hood_crouch" }
+  def self.available?(name) = (@ok ||= {}).fetch(name) { @ok[name] = !pbResolveBitmap("Graphics/Characters/#{name}").nil? }   # hasta que se instalen
+end
+
+class Game_Player
+  def character_name
+    n = super
+    h = $game_switches && $game_switches[MGHood::SWITCH] && MGHood::SPRITES[n]
+    (h && MGHood.available?(h)) ? h : n
+  end
+end
+
+# En combate, con la capucha puesta, su sprite de espalda con capucha (SNAKE_hood_back) si existe
+module GameData
+  class TrainerType
+    class << self
+      alias __mg_hood_player_back_sprite_filename player_back_sprite_filename unless method_defined?(:__mg_hood_player_back_sprite_filename) || private_method_defined?(:__mg_hood_player_back_sprite_filename)
+      def player_back_sprite_filename(tr_type)
+        if $game_switches && $game_switches[MGHood::SWITCH]
+          hood = pbResolveBitmap("Graphics/Trainers/#{tr_type}_hood_back")
+          return hood if hood
+        end
+        __mg_hood_player_back_sprite_filename(tr_type)
+      end
+    end
+  end
+end
+
+#===============================================================================
+# Un guardia que deja su ronda en una escena (p. ej. el que toca en la celda del Jefe DARPA):
+#   MGDetour.go(id, x, y, dir)  -> camina (por el camino mas corto) hasta (x, y) y se gira hacia dir (2/4/6/8)
+#   MGDetour.back(id)           -> vuelve a la casilla donde dejo la ronda y la sigue donde iba
+#===============================================================================
+module MGDetour
+  module_function
+
+  def walk(ev, tx, ty)
+    loop do
+      Graphics.update; Input.update; pbUpdateSceneMap
+      next if ev.moving?
+      d = (ev.x == tx && ev.y == ty) ? nil : MGGuard.step_toward(ev, tx, ty)
+      break if !d
+      ev.move_generic(d)
+    end
+  end
+
+  def go(id, tx, ty, dir = 8)
+    ev = $game_map.events[id] or return
+    loop { break if !ev.moving?; Graphics.update; Input.update; pbUpdateSceneMap }   # termina el paso que llevaba
+    @home ||= {}; @home[id] = [ev.x, ev.y, ev.direction, ev.instance_variable_get(:@move_type)]
+    ev.instance_variable_set(:@move_type, 0)
+    walk(ev, tx, ty); ev.turn_generic(dir)
+  end
+
+  def back(id)
+    ev = $game_map.events[id] or return
+    x, y, dir, mt = @home.delete(id)
+    walk(ev, x, y); ev.turn_generic(dir); ev.instance_variable_set(:@move_type, mt)
+  end
+end
+
+#===============================================================================
+# Actores de escena (eventos del mapa movidos desde un evento de historia):
+#   MGScene.show(id, "grafico", x, y, dir)  -> aparece en (x, y)        MGScene.walk(id, x, y, dir)  -> camina hasta alli
+#   MGScene.down(id, "genome_down_pesado")  -> cae al suelo (sin bloquear)   MGScene.hide(id)  -> desaparece
+#   MGScene.vanish(id)  -> se desvanece poco a poco y desaparece
+#   MGScene.send_out(id, MGScene.follower(pkmn), x, y, dir) / MGScene.recall(id)  -> saca / devuelve un Pokemon a su Poke Ball
+#===============================================================================
+module MGScene
+  module_function
+
+  def ev(id) = $game_map.events[id]
+  def show(id, graphic, x, y, dir = 2)
+    e = ev(id) or return
+    e.instance_variable_set(:@character_name, graphic); e.moveto(x, y); e.turn_generic(dir); e.transparent = false
+  end
+  def walk(id, x, y, dir = nil, first: nil)                                  # first: :v (vertical y luego horizontal) o :h (al reves)
+    e = ev(id) or return
+    MGDetour.walk(e, e.x, y) if first == :v
+    MGDetour.walk(e, x, e.y) if first == :h
+    MGDetour.walk(e, x, y); dir ? e.turn_generic(dir) : e.turn_toward_player
+  end
+  def down(id, graphic)
+    e = ev(id) or return
+    e.instance_variable_set(:@character_name, graphic); e.through = true; e.instance_variable_set(:@step_anime, true)
+    pbSEPlay("Battle damage normal")
+  end
+  def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
+  # sacar un Pokemon de su Poke Ball delante de su entrenador (y devolverlo)
+  def send_out(id, graphic, x, y, dir) = (pbSEPlay("Battle throw"); pbWait(0.2); show(id, graphic, x, y, dir); pbSEPlay("Battle recall"))
+  def recall(id) = (pbSEPlay("Battle recall"); hide(id))
+  # sprite de mapa de un Pokemon (Characters/Followers/<ESPECIE>[_forma])
+  def follower(pkmn)
+    f = "Followers/#{pkmn.species}_#{pkmn.form}"
+    (pkmn.form > 0 && pbResolveBitmap("Graphics/Characters/#{f}")) ? f : "Followers/#{pkmn.species}"
+  end
+  def vanish(id, secs = 0.6)                                                  # se desvanece (los caidos, como en MGS1) y desaparece
+    e = ev(id) or return
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min; e.opacity = 255 * (1 - k)
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    hide(id); e.opacity = 255
+  end
+end
+
+#===============================================================================
+# Animacion de un movimiento de combate (Data/PkmnAnimations, la misma que en los combates) reproducida en el mapa:
+#   MGMoveAnim.play(:FLAMEWHEEL, id_del_que_ataca, x, y, 0..7)   (x, y: casilla del objetivo; rango: fotogramas)
+# Cada celda se coloca junto al que ataca o junto al objetivo (la que tenga mas cerca en el combate), a mitad de tamano
+# (escala del mapa). Espera a que termine.
+#===============================================================================
+module MGMoveAnim
+  ZOOM = 0.5
+  USER_B, TARGET_B = [128, 224], [384, 96]                                   # donde estan en el combate (coordenadas de la animacion)
+  module_function
+
+  def tile_screen(x, y)
+    m = $game_map
+    [((x * Game_Map::REAL_RES_X - m.display_x) / Game_Map::X_SUBPIXELS).round + 16,
+     ((y * Game_Map::REAL_RES_Y - m.display_y) / Game_Map::Y_SUBPIXELS).round + 32]
+  end
+
+  def play(move, user_id, tx, ty, range = nil, fps: nil, path: false)   # path: lo que va de uno a otro sigue el camino
+    anim = pbLoadBattleAnimations&.get_from_name("Move:#{move}") or return
+    user = $game_map.events[user_id] or return
+    frames = (0...anim.length).map { |i| anim[i] }
+    first = range ? range.first : 0
+    frames = frames[range] if range
+    sounds = anim.timing.select { |t| t.timingType == 0 && t.name && !t.name.empty? }   # sus sonidos, como en el combate
+    played = -1
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99
+    bmp = RPG::Cache.load_bitmap("Graphics/Animations/", anim.graphic)
+    sprites = []
+    t0 = System.uptime
+    loop do
+      k = ((System.uptime - t0) * (fps || anim.speed)).to_i
+      break if k >= frames.length
+      (played + 1..k).each { |f| sounds.each { |t| pbSEPlay("Anim/" + t.name, t.volume, t.pitch) if t.frame == f + first } }   # (Audio/SE/Anim, como en combate)
+      played = k
+      cels = (frames[k] || []).compact.select { |c| c[AnimFrame::PATTERN] >= 0 && c[AnimFrame::VISIBLE] == 1 }
+      sprites << Sprite.new(vp) while sprites.length < cels.length
+      ux, uy = user.screen_x, user.screen_y - 18; txp, typ = tile_screen(tx, ty); typ -= 20
+      sprites.each_with_index do |s, i|
+        c = cels[i]
+        next s.visible = false if !c
+        if path && c[AnimFrame::FOCUS] == 3 && (txp != ux || typ != uy)                 # de uno a otro (monedas, proyectiles): por el camino,
+          v = Complex(TARGET_B[0] - USER_B[0], TARGET_B[1] - USER_B[1])          #   girando el recorrido del combate hacia el objetivo
+          k = Complex(txp - ux, typ - uy) / v                                    #   (si no, saltan de golpe a mitad de vuelo)
+          q = Complex(ux, uy) + (k * Complex(c[AnimFrame::X] - USER_B[0], c[AnimFrame::Y] - USER_B[1]))
+          s.x = q.real; s.y = q.imaginary
+        else                                                                     # sobre uno de los dos: el que este mas cerca
+          near_user = ((c[AnimFrame::X] - USER_B[0])**2) + ((c[AnimFrame::Y] - USER_B[1])**2) <
+                      ((c[AnimFrame::X] - TARGET_B[0])**2) + ((c[AnimFrame::Y] - TARGET_B[1])**2)
+          bx, by = near_user ? USER_B : TARGET_B
+          ax, ay = near_user ? [ux, uy] : [txp, typ]
+          s.x = ax + ((c[AnimFrame::X] - bx) * ZOOM); s.y = ay + ((c[AnimFrame::Y] - by) * ZOOM)
+        end
+        pat = c[AnimFrame::PATTERN]
+        s.bitmap = bmp; s.src_rect.set((pat % 5) * 192, (pat / 5) * 192, 192, 192); s.ox = s.oy = 96
+        s.zoom_x = ZOOM * c[AnimFrame::ZOOMX] / 100.0; s.zoom_y = ZOOM * (c[AnimFrame::ZOOMY] || c[AnimFrame::ZOOMX]) / 100.0
+        s.opacity = c[AnimFrame::OPACITY]; s.angle = c[AnimFrame::ANGLE]; s.mirror = c[AnimFrame::MIRROR] > 0
+        s.blend_type = c[AnimFrame::BLENDTYPE]; s.visible = true
+      end
+      Graphics.update; Input.update; pbUpdateSceneMap
+    end
+    sprites.each(&:dispose); vp.dispose
+  end
+end
+
+#===============================================================================
+# Sangre (escenas): un chorro de gotas que salta de un personaje (p. ej. la mano de Ocelot, cortada por el Ninja), cae
+# y deja algunas manchas en el suelo hasta que se cambia de mapa. MGBlood.burst(id_evento, hacia: 6) (hacia donde salta)
+#===============================================================================
+module MGBlood
+  DROPS, GRAVITY = 30, 520.0                                                     # gotas; px/s^2
+  module_function
+
+  def bitmap(c, w = 4, h = 4)
+    @bmps ||= {}
+    @bmps[[c, w, h]] ||= (b = Bitmap.new(w, h); b.fill_rect(0, 0, w, h, c); b)    # (gotas de 2x2 de arte, a x2)
+  end
+
+  def burst(event_id, toward: 6)
+    ev = $game_map.events[event_id] or return
+    clear if @map != $game_map.map_id
+    @map = $game_map.map_id; @drops ||= []
+    sub = Game_Map::X_SUBPIXELS
+    x0 = (ev.real_x / sub) + 16; floor = (ev.real_y / sub) + 30; y0 = floor - 22   # (a la altura de la mano; el suelo, a sus pies)
+    dir = toward == 4 ? -1 : 1
+    DROPS.times do
+      c = [Color.new(150, 18, 22), Color.new(186, 30, 30), Color.new(110, 12, 16)].sample
+      s = Sprite.new(Spriteset_Map.viewport); s.bitmap = bitmap(c); s.z = 3000
+      @drops << { spr: s, c: c, x: x0 + rand(-3..3), y: y0 + rand(-3..3), vx: (dir * rand(10..90)) + rand(-20..20), vy: -rand(50..170),
+                  ground: floor - rand(0..12), stain: rand < 0.5, done: false }   # (las manchas, en el suelo de su casilla)
+    end
+    @last = System.uptime
+  end
+
+  def update
+    return if !@drops
+    return clear if @map != $game_map.map_id
+    now = System.uptime; dt = [now - @last, 0.05].min; @last = now
+    sub = Game_Map::X_SUBPIXELS
+    @drops.each do |d|
+      if !d[:done]
+        d[:vy] += GRAVITY * dt; d[:x] += d[:vx] * dt; d[:y] += d[:vy] * dt
+        if d[:y] >= d[:ground] && d[:vy] > 0                                       # en el suelo: mancha o desaparece
+          d[:y] = d[:ground]; d[:done] = true
+          d[:spr].visible = false if !d[:stain]
+          (d[:spr].z = 1; d[:spr].bitmap = bitmap(d[:c], [4, 6, 8].sample, [2, 4].sample)) if d[:stain]   # (la mancha, mas ancha y por debajo
+                                                                                                          #   de los personajes)
+        end
+      end
+      d[:spr].x = (d[:x] - ($game_map.display_x / sub)).round; d[:spr].y = (d[:y] - ($game_map.display_y / sub)).round
+    end
+  end
+
+  def clear
+    @drops&.each { |d| d[:spr].dispose }
+    @drops = nil
+  end
+end
+
+class Scene_Map
+  alias __mg_blood_update_spritesets updateSpritesets unless method_defined?(:__mg_blood_update_spritesets) || private_method_defined?(:__mg_blood_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_blood_update_spritesets(*args)
+    MGBlood.update
+  end
+end
+
+#===============================================================================
+# Casillas que cambian con la historia (p. ej. el tanque que se lleva Raven): [x, y, capa1, capa2, capa3] con los
+# indices del tileset del mapa (-1 = vacia). Lo llama un evento paralelo al entrar en el mapa (se pierde al salir).
+#===============================================================================
+module MGTiles
+  def self.swap(cells)
+    d = $game_map.data
+    cells.each { |x, y, *ids| ids.each_with_index { |id, l| d[x, y, l] = id >= 0 ? 384 + id : 0 } }
+  end
+end
+
+# lo que pierden los Pokemon de Snake por una trampa (cables de Ocelot, Voltorb enterrados): nunca por debajo de la mitad
+def pbMGHurtParty(frac)
+  $player.party.each do |pk|
+    next if pk.fainted?
+    floor = (pk.totalhp / 2.0).ceil
+    hp = [pk.hp - [(pk.totalhp * frac).floor, 1].max, floor].max
+    pk.hp = hp if hp < pk.hp
+  end
+  pbSEPlay("Battle damage normal")
+  $game_screen.start_flash(Color.new(255, 80, 60, 140), 8)
+end

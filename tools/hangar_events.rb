@@ -1,0 +1,197 @@
+# Eventos del Hangar de tanques 1F (mapa 78) con sus almacenes en el mismo mapa (arriba, detras de las puertas del muro
+# norte: oeste puerta 1, este puerta 2), segun el plano work/capturas/hangar_plano_v2.png y MGS1. Las casillas salen de
+# work/blocks/hangar_full_points.json (tools/blocks/hangar_full.py: el hangar baja OY filas). El 2F son puentes de
+# Essentials: los enciende/apaga puentes.rb; los almacenes cuentan como 2F.
+require_relative "evlib"
+require_relative "dock_events"            # guard(), look_after(), ration()
+require "json"
+HP = JSON.parse(File.read("work/blocks/hangar_full_points.json"))
+CARGA, SW_CARGA = 90, 132                                        # la puerta de carga (camara estanca al Canon) / Meryl la ha abierto
+CP = JSON.parse(File.read("work/blocks/carga_points.json"))      # (tools/blocks/carga_blocks.py)
+CARGA_IN = [CP["exit"][0][0], CP["exit"][0][1] - 1, 8]           # llegada desde el Hangar: en el felpudo, mirando arriba
+OY = HP["OY"]                                                    # (lo escrito a mano del hangar va + OY)
+RW, RE = HP["rooms"]["w"], HP["rooms"]["e"]                      # esquina de cada almacen en el mapa
+DPH = JSON.parse(File.read("work/blocks/ducts_points.json"))
+HANGAR = 78
+UP_DUCT = [82, DPH["up"]["hole"][0] + 1, DPH["up"]["hole"][1], 6]   # la escalerilla sube al conducto de arriba: a la derecha de la trampilla
+LOW_DUCT = [83, DPH["low"]["exit"][0] + 1, DPH["low"]["exit"][1], 6]   # la boca del muro este vuelve al conducto de abajo
+
+# objeto en el suelo, en su Poke Ball (las MT, en la dorada: Characters/Object ball tm, de tools/item_icons.py)
+def item_ball(id, x, y, item, qty = 1)
+  g = item.start_with?(":TM") && File.exist?("game/Graphics/Characters/Object ball tm.png") ? "Object ball tm" : "Object ball"
+  event(id, "Item", x, y, [page(graphic: g, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } }),
+                           page(self_sw: "A")])
+end
+
+# Canon (minas.rb): Voltorb enterrados y, entre ellos, objetos camuflados. Los dos parecen un objeto en el suelo (como los
+# Voltorb que se hacen pasar por Poke Ball en Pokemon), se pasa por encima y solo se ven con las gafas termicas
+def buried_voltorb(id, x, y) = event(id, "Voltorb", x, y, [page(graphic: "Object ball", through: true), page(self_sw: "A")])
+def buried_item(id, x, y, item, qty = 1)
+  event(id, "Objeto enterrado", x, y, [page(graphic: "Object ball", through: true, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } }),
+                                       page(self_sw: "A")])
+end
+
+OPEN_LEAF = [:turn_left, [:wait, 2], :turn_right, [:wait, 2], :turn_up]   # la hoja se mete en el muro (door_b1 / door_cell)
+
+# Puerta del mismo mapa (hueco del alto de Snake, B1 y B2): la hoja (evento de abajo) y, con block_gap, dos casillas
+# transparentes que cierran el resto del hueco (las celdas: no se entra en el hueco desde dentro); las tres abren igual.
+# Sin block_gap, desde el otro lado del muro (pasando por detras de su cara) se llega hasta la misma hoja.
+# Abierta (interruptor), el hueco queda libre.
+def leaf_door(ev, first_id, x, yb, graphic, sw, name, use, block_gap: true)
+  ev[first_id] = event(first_id, name, x, yb, [page(graphic: graphic, dir: 2, list: use), page(graphic: graphic, dir: 8, switch: sw, through: true)])
+  return if !block_gap
+  [1, 2].each do |k|
+    ev[first_id + k] = event(first_id + k, name, x, yb - k, [page(graphic: "door_block", dir: 2, list: use), page(switch: sw, through: true)])
+  end
+end
+
+# la misma, con tarjeta (como en MGS1): sin la del nivel pedido, suena el zumbido de la puerta y no se abre. Se abre
+# desde la puerta o desde su lector de tarjetas (a su derecha, en el muro: evento reader_id)
+def card_door(ev, first_id, x, yb, level, sw, reader_id)
+  use = cmds {
+    if_else("pbMGKeycardLevel >= #{level}",
+      proc { se "Door enter"; move(first_id, OPEN_LEAF); switch sw, true },
+      proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{level}." })
+  }
+  leaf_door(ev, first_id, x, yb, "door_b1", sw, "Puerta", use, block_gap: false)
+  ev[reader_id] = event(reader_id, "Puerta", x + 1, yb, [page(list: use), page(switch: sw)])   # (abierta: el lector ya no hace nada)
+end
+
+# puerta corredera de los almacenes (hoja de una sola pieza que se mete en el muro hacia la derecha: door_slide)
+# con tarjeta (como en MGS1): sin la del nivel pedido, suena el zumbido de la puerta y no se abre
+def slide_door(id, x, y, dest, card: 1)
+  m, tx, ty, td = dest
+  event(id, "Puerta", x, y, [page(graphic: "door_slide", dir: 2, list: cmds {   # (solo desde la pasarela, no desde el suelo de debajo)
+    if_script("$PokemonGlobal.bridge > 0") {
+      if_else("pbMGKeycardLevel >= #{card}", proc { door_enter m, tx, ty, td, animated: true },
+        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{card}." })
+    }
+  })])
+end
+
+# Ascensor con la cabina dentro del mapa (MGElevator, ascensor.rb; CABINS alli con los mismos x0, y0): las dos hojas
+# (door_lift en la casilla derecha de la puerta), el boton del panel de fuera, que lo llama, y el panel de plantas de
+# dentro (se pulsa A en la casilla de suelo de debajo: en el B1 la pared del fondo cae fuera del mapa)
+def lift_events(ev, ids, x0, y0, button)
+  dl, dr, bt, pn = ids
+  [[dl, x0 + 2, "door_block"], [dr, x0 + 3, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, y0 + 4, [page(graphic: g, dir: 2)]) }   # (door_block: transparente; sin grafico no bloquearia)
+  ev[bt] = event(bt, "Boton del ascensor", *button, [page(list: cmds { script "MGElevator.call" })])
+  ev[pn] = event(pn, "Panel del ascensor", x0 + 4, y0 + 1, [page(through: true, list: cmds { script "MGElevator.panel" })])
+end
+
+def hangar_events
+  ev = {}
+  # puerta 1 (almacen oeste): hoja corredera de nivel 1 (como las del Sotano B1); con la tarjeta se mete en el muro y queda
+  # abierta. La puerta 2 esta abierta (MGS1): solo el hueco, sin evento. Por las dos se cruza el muro andando.
+  ev[1] = event(1, "Puerta", *HP["door1"][0], [
+    page(graphic: "door_b1", dir: 2, list: cmds {
+      if_else("pbMGKeycardLevel >= 1",
+        proc { se "Door enter"; move(0, OPEN_LEAF); self_switch "A", true },
+        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 1." })
+    }),
+    page(graphic: "door_b1", dir: 8, self_sw: "A", through: true)])
+  # escalerilla de mano: sube al conducto de arriba (Snake se tumba al entrar)
+  HP["ladder"].each_with_index do |(x, y), i|
+    ev[3 + i] = event(3 + i, "Escalerilla", x, y, [page(list: cmds {
+      script "MGLadder.climb"                                      # sube de espaldas hasta perderse arriba
+      transfer(*UP_DUCT)
+    })])
+  end
+  # ascensor: las dos hojas (evento de la casilla derecha, door_lift) se abren cada una hacia su lado; menu de plantas
+  lift_events(ev, [5, 6, 19, 20], 12, 11, [16, 15])                          # cabina detras del muro norte (entre los almacenes)
+  HP["canyon"].each_with_index do |(x, y), i|                   # (abierta por Meryl: a la puerta de carga, la camara estanca)
+    ev[7 + i] = event(7 + i, "Puerta al Cañón", x, y, [page(list: cmds { say "Es la compuerta que da al Cañón. Está cerrada." }),
+                                                       page(switch: SW_CARGA, list: cmds { door_exit CARGA, *CARGA_IN })])
+  end
+  # Meryl llama al volver al Hangar despues de hablar con ella (MGS1, cap. 7): ha abierto la puerta de carga
+  # (el evento paralelo solo comprueba; la llamada va en una pagina automatica: el codec, al esperar, actualiza el mapa y
+  # volveria a ejecutar el evento paralelo dentro de si mismo)
+  ev[51] = event(51, "Meryl", 0, 0, [page(trigger: 4, switch: 131, list: cmds {
+    if_script("$PokemonGlobal.mg_meryl_call && !$game_switches[#{SW_CARGA}]") { self_switch "A", true }
+  }), page(trigger: 3, self_sw: "A", list: cmds {
+      wait 60
+      script 'MGCodec.call(:meryl, "140.15")'
+      say "Meryl: Snake, le he abierto la puerta de carga."
+      say "Snake: Gracias, ¿dónde está usted?"
+      say "Meryl: Donde-pue-do-ver-le."
+      say "Snake: No se mueva demasiado."
+      say "Meryl: Tranquilo, voy disfrazada con este uniforme enemigo."
+      say "Snake: No lo estará mucho si sigue con esos andares."
+      say "Meryl: ¿Qué me está diciendo?"
+      say "Snake: Eh, no... nada."
+      say "Meryl: La puerta de carga es como una cámara estanca. Está equipada con sensores infrarrojos. Cuidado. Si detecta a un intruso, expulsa gas."
+      say "Snake: Gas..."
+      say "Meryl: ¡Bien, nos veremos en el almacén de cabezas nucleares!"
+      say "Snake: ¡Espere! ¡Antes dijo que iba a ser una buena chica!"
+      say "Meryl: Cambié de opinión."
+      say "Snake: No se descuide, o las cosas podrían ponerse muy feas."
+      say "Meryl: Lo siento, pero solo así descubriré si estoy hecha para ser un verdadero soldado o no. Tengo que ponerme a prueba."
+      say "Snake: Esos tipos son profesionales. Va a conseguir que la maten."
+      say "Meryl: ¡... Nos veremos!"
+      script "MGCodec.close"
+      switch SW_CARGA, true
+      self_switch "B", true
+  }), page(self_sw: "B")])
+  # boca del conducto de abajo en el muro este, abajo: vuelve al conducto
+  x, y = HP["duct_exit_wall"]
+  ev[9] = event(9, "Conducto", x, y, [page(list: cmds { if_script("MGAction.duct_enter?") { transfer(*LOW_DUCT) } })])
+  # tras la muerte de Baker falta el tanque de la derecha: se lo ha llevado Vulcan Raven al Canon (MGS1, cap. 7)
+  ev[50] = event(50, "Tanque", 0, 0, [page(trigger: 4, switch: 131, list: cmds { script "MGTiles.swap(#{HP['notank']})"; erase })])
+  # camaras (como las del Helipuerto)
+  HP["cameras"].each_with_index { |(cx, cy), i| ev[10 + i] = event(10 + i, "Camara(7)", cx, cy, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)]) }
+  # objetos (MGS1): racion y chaff en la pasarela norte, Poke Balls (la municion) junto al ascensor
+  # objetos como en MGS1: el chaff en la pasarela norte y la municion (Poke Balls) abajo, junto a la escalera oeste
+  # (la racion de esta zona es la del conducto de arriba)
+  ev[13] = item_ball(13, 23, 5 + OY, ":CHAFFGRENADE", 2)
+  ev[14] = item_ball(14, 6, 8 + OY, ":POKEBALL", 3)
+  # nada mas llegar al Hangar (por la escalerilla o por el conducto de abajo), una sola vez: llamada del Coronel (MGS1)
+  ev[18] = event(18, "Llamada del Coronel", 0, 0, [
+    page(trigger: 3, list: cmds {
+      script "MGCodec.call(:campbell, \"140.85\")"
+      say "Campbell: Use el ascensor para ir de un piso a otro. Debería haber uno por aquí, en algún lugar. Encuéntrelo."
+      script "MGCodec.close"
+      self_switch "A", true
+    }),
+    page(self_sw: "A")])
+  # guardias Genoma, como en MGS1: uno arriba y dos abajo. Kilo baja la pasarela oeste y sigue por la sur hasta el final
+  # (una L, ida y vuelta). Lima y Mike dan vueltas en rectangulo a cada lado (columnas 13 y 15, con una casilla entre
+  # medias) y van acompasados: salen juntos de delante del ascensor, se cruzan cara a cara abajo en (13,20)/(15,20)
+  # (Lima espera 16 pasos, 8 s, lo que le saca Mike por el rodeo de la compuerta del Canon) y vuelven a juntarse arriba.
+  # Llevan un Pokemon cada uno: si uno te alcanza con el otro cerca y tienes 2+ Pokemon, combate doble (combate_doble.rb).
+  ev[15] = guard(15, 3, 6 + OY, "Kilo", 2, [:down] * 16 + [:right] * 29 + look_after(:right) + [:left] * 29 + [:up] * 16 + look_after(:up))
+  ev[16] = guard(16, 13, 7 + OY, "Lima", 4, [:left] * 6 + [:down] * 13 + [[:wait, 160]] + [:right] * 6 + look_after(:right) +
+                                       [:up] * 13 + look_after(:up))
+  ev[17] = guard(17, 15, 7 + OY, "Mike", 6, [:right] * 6 + [:down] * 3 + [:right] * 8 + [:down] * 10 + [:left] * 14 + look_after(:left) +
+                                       [:up] * 13 + look_after(:up))
+  store_events(ev)
+  ev
+end
+
+# objeto clave dentro de una caja de municion (chest_ammo): se abre como un cofre y queda abierta. La caja ocupa dos
+# casillas: el evento con el dibujo va en la de la derecha y la de la izquierda abre la misma caja
+def chest_open_cmds(map, id, item)
+  cmds {
+    se "Door enter"
+    move(id, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])
+    script "pbReceiveItem(#{item})"
+    script "$game_self_switches[[#{map}, #{id}, 'A']] = true; $game_map.need_refresh = true"
+  }
+end
+def chest(id, x, y, map, item, graphic = "chest_ammo")
+  event(id, "Caja", x, y, [page(graphic: graphic, dir: 2, list: chest_open_cmds(map, id, item)),
+                           page(graphic: "chest_empty", dir: 8, dir_fix: true, self_sw: "A")])   # abierta y vacia
+end
+def chest_side(id, x, y, map, chest_id)                                           # (door_block: transparente, pero no se pasa por encima)
+  event(id, "Caja", x, y, [page(graphic: "door_block", dir: 2, list: cmds { if_script("!$game_self_switches[[#{map}, #{chest_id}, 'A']]") { script "$game_map.events[#{chest_id}].start" } })])
+end
+
+
+# Almacenes (en el mismo mapa, arriba, detras de sus puertas): cajas-cofre del oeste (Caja A, chaff) y, en el este, el
+# cofre de las gafas termicas y la camara (si te ve, los guardias del hangar suben y entran a buscarte).
+def store_events(ev)
+  wx, wy = RW; ex, ey = RE
+  ev[32] = chest(32, wx + 5, wy + 6, HANGAR, ":CARDBOARDBOXA"); ev[33] = chest_side(33, wx + 4, wy + 6, HANGAR, 32)
+  ev[34] = chest(34, wx + 7, wy + 6, HANGAR, ":CHAFFGRENADE, 2", "chest_chaff"); ev[35] = chest_side(35, wx + 6, wy + 6, HANGAR, 34)
+  ev[38] = chest(38, ex + 7, ey + 2, HANGAR, ":THERMALGOGGLES", "chest_goggles"); ev[39] = chest_side(39, ex + 6, ey + 2, HANGAR, 38)   # entre las estanterias   # MGS1: SOCOM / gafas
+  ev[40] = event(40, "Camara(7)", ex + 6, ey + 1, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)])
+end

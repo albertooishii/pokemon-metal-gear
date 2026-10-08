@@ -1,0 +1,388 @@
+#===============================================================================
+# Pokemon Metal Gear: el menu de pausa es el codec.
+# Fondo del codec, lista de opciones en el panel inferior, Snake a la derecha y a la
+# izquierda el contacto seleccionado (o estatica). Guardar = llamar a Mei Ling (140.96);
+# el Coronel (140.85) recuerda el objetivo actual.
+#===============================================================================
+module MGPause
+  CONTACTS = { "Mei Ling" => [:meiling, "140.96"], "Coronel" => [:campbell, "140.85"], "Nastasha" => [:nastasha, "141.52"], "Miller" => [:miller, "141.80"],
+               "Naomi" => [:naomi, "140.85"], "Meryl" => [:meryl, "140.15"] }   # Naomi interviene en las llamadas al Coronel (misma frecuencia)
+  SW_NASTASHA = 109   # interruptor: Nastasha ya se ha presentado
+  SW_MILLER = 111     # interruptor: Miller ya ha llamado (conductos)
+  SW_JEFE_MUERTO, SW_MUJER = 119, 120   # el Jefe DARPA ha muerto / la mujer ya ha entrado en la celda (b1_events.rb)
+  SW_FUGA_FIN, SW_OCELOT = 122, 130      # la mujer se fue en el ascensor (vision de Mantis) / ya se encontro a Baker (b2_events.rb)
+
+  # Llamadas de MGS1 tras la muerte del Jefe DARPA, hasta que llega la mujer: [contacto, lineas] (sin prefijo = el contacto)
+  AFTER_JEFE = {
+    meiling: ["El Jefe DARPA. Pobre... sufrir un ataque cardíaco justo después de salvarle...",
+              "Esto empieza a olerme muy mal, Snake. Quizás deberías dejar que guarde la partida."],
+    miller: ["¿¡Dijo que el Jefe DARPA está muerto!?",
+             "Snake: Sí... Según Naomi, a causa de un ataque cardiaco.",
+             "No es posible....",
+             "Bien... lo único que puede hacer es encontrar a Kenneth Baker, presidente de ArmsTech.",
+             "Está en el sótano del segundo piso, ¿no?",
+             "Snake: Sí, al otro lado del muro sobre el que pusieron cemento.",
+             "Okay. Buena suerte, Snake. Y ánimo..."],
+    nastasha: ["Estaban llevando a cabo pruebas con este nuevo prototipo de Metal Gear. ¿Es lo que dijo el Jefe DARPA, no?",
+               "Snake: Sí.",
+               "¿¡Qué demonios!?",
+               "Snake: ¿O sea, sabes lo de Metal Gear?",
+               "Sólo rumores. Oí decir que era una especie de tanque andante que puede lanzar un ataque nuclear desde cualquier sitio... montañas, desiertos, marismas, etc.",
+               "Dicen que lo prueban contra Pokémon de tipo Acero y Roca... y que ni se inmutan.",
+               "¿Pero tú eres el verdadero experto en Metal Gear, no?",
+               "Snake: Sí, supongo que sí. ¿Pero, qué hay del sistema PAL que mencionó el Jefe DARPA?",
+               "Es un dispositivo montado en un sistema de armas nucleares para evitar que el misil se arme o sea lanzado.",
+               "Y suele ser necesario un código secreto detonador o una combinación para lanzar el misil.",
+               "Snake: Según el jefe, existen dos códigos y los terroristas de momento ya saben uno de ellos.",
+               "El otro código... si los terroristas también lo descubren...",
+               "Snake: Sí.... debo darme prisa y rescatar al Presidente Baker..."]
+  }
+  NAMES = { meiling: "Mei Ling", miller: "Miller", nastasha: "Nastasha" }
+
+  # Consejo de supervivencia de Miller segun la zona: los tipos de Pokemon que llevan los Genoma de alli
+  def self.miller_tip
+    case $game_map.map_id
+    when 76, 77 then _INTL("Aquí fuera los Genoma llevan Pokémon que aguantan el frío: de Hielo, como Snover o Sneasel. Los de tipo Fuego, Lucha o Acero les plantan cara.")
+    when 78, 79, 80, 81 then _INTL("En el hangar llevan Pokémon de tipo Lucha, Acero y Veneno. Uno de tipo Psíquico le vendrá muy bien ahí dentro.")
+    when 82, 83, 87 then _INTL("En un conducto no se puede luchar. Escuche a los guardias antes de bajar: sabrá qué Pokémon le esperan.")
+    when 86 then _INTL("En el sótano hay Pokémon de tipo Fantasma. Un ataque de tipo Siniestro o Fantasma los derriba en un momento.")
+    else _INTL("Conozca los tipos de sus Pokémon, Snake. Un mal emparejamiento le puede costar la misión.")
+    end
+  end
+
+  # Nastasha comenta el ultimo objeto recogido (en MGS1, la ultima arma): que es, como se usa y un consejo. {1} = su nombre
+  NASTASHA_ITEMS = {
+    C4: ["¡Bien hecho! Hallaste un C4. Un explosivo plástico de uso militar.",
+         "Ponte delante de una pared tapada con cemento y pulsa el botón A para colocarlo.",
+         "Apártate en cuanto lo pegues: la onda expansiva también te alcanzaría.",
+         "Hay gente que lo encuentra delicado de manejar, pero tú no tendrás problemas."],
+    CHAFFGRENADE: ["¡Bien hecho! Hallaste una granada chaff. Esparce láminas metálicas que bloquean los aparatos electrónicos.",
+                   "Equípala y úsala con el botón Select: cámaras y puertas electrónicas quedarán ciegas un rato.",
+                   "Pero ojo: tu radar también deja de funcionar mientras dura."],
+    STUNGRENADE: ["¡Bien hecho! Hallaste una granada aturdidora. Un fogonazo cegador y un estruendo que dejan fuera de combate unos segundos.",
+                  "Úsala con el botón Select: los guardias que la vean quedarán aturdidos.",
+                  "Aprovecha ese momento para pasar sin que te vean... o para evitar un combate."],
+    CARDBOARDBOXA: ["¡Bien hecho! Hallaste una caja de cartón. Parece una broma, pero es un equipo de infiltración excelente.",
+                    "Métete dentro con el botón Select. Si no te mueves, los guardias no te verán.",
+                    "Eso sí: no te muevas cuando te estén mirando. Una caja que anda llama bastante la atención."],
+    THERMALGOGGLES: ["¡Bien hecho! Hallaste unas gafas térmicas. Muestran el calor de lo que te rodea.",
+                     "Póntelas y quítatelas con el botón Select. Con ellas verás rayos infrarrojos y trampas.",
+                     "Los soldados Genoma no son los únicos que desprenden calor: los Pokémon también. Ni enterrados se te escaparán."],
+    MINEDETECTOR: ["¿Un detector de minas? En el Cañón lo vas a necesitar.",
+                   "Dicen que los terroristas han enterrado Voltorb por todo el camino. Si pisas uno, explotará.",
+                   "Con el detector aparecerán en tu radar. Pásales por encima gateando o ponte delante y pulsa el botón A para enfrentarte a ellos."],
+    BINOCULARS: ["Los prismáticos te permiten mirar a lo lejos sin moverte de tu sitio.",
+                 "Úsalos con el botón Select y mueve la vista con la cruceta.",
+                 "Estudia las rondas de los guardias antes de dar un paso."],
+    OPTICALDISC: ["¿Un disco óptico? Eso no es material de combate, Snake.",
+                  "Guárdalo bien. Si es lo que creo, el Coronel querrá saber lo que contiene."],
+    POKEBALL: ["¡Bien hecho! Hallaste una Poké Ball. El equipo básico para capturar Pokémon salvajes.",
+               "Úsala desde la Mochila durante un combate contra un Pokémon salvaje.",
+               "Debilítalo antes de lanzarla: un Pokémon cansado se escapa menos."],
+    GREATBALL: ["¡Bien hecho! Hallaste una Super Ball. Una Poké Ball de alta tecnología, con mejor índice de captura que la normal.",
+                "Úsala desde la Mochila durante un combate contra un Pokémon salvaje.",
+                "Debilítalo antes de lanzarla: un Pokémon cansado se escapa menos."],
+    VIAL: ["¡Bien hecho! Hallaste un vial. Una jeringa de primeros auxilios que cura a todo tu equipo de una vez.",
+           "Se rellena en las carpas médicas: aprovecha cada una que encuentres.",
+           "En una misión larga, saber cuándo curarse es tan importante como saber luchar."]
+  }
+  RATION_LINES = ["¡Bien hecho! Hallaste una {1}. Comida concentrada de campaña: repone las fuerzas de tus Pokémon.",
+                  "Úsala desde la Mochila, en combate o fuera de él.",
+                  "No esperes a estar en las últimas para usarla."]
+  KEYCARD_LINES = ["¡Bien hecho! Hallaste una {1}. Abre las puertas de su nivel y las de nivel inferior.",
+                   "No hace falta que la elijas: las puertas la leen solas cuando te acercas y pulsas el botón A.",
+                   "Las puertas de más nivel tendrán que esperar a que encuentres otra tarjeta."]
+  def self.nastasha_item_lines
+    it = $PokemonGlobal&.mg_last_item or return nil
+    lines = NASTASHA_ITEMS[it] || (%i[POTION SUPERPOTION HYPERPOTION MAXPOTION].include?(it) && RATION_LINES) ||
+            (it.to_s.start_with?("KEYCARD") && KEYCARD_LINES) or return nil
+    name = GameData::Item.get(it).name
+    lines.map { |l| _INTL(l, name) }
+  end
+
+  # Consejo de Nastasha (equipo y objetos) segun la zona, si el ultimo objeto no tiene comentario
+  def self.nastasha_tip
+    case $game_map.map_id
+    when 77 then _INTL("Las cámaras de la fachada son inalámbricas: mandan la imagen a una sala de seguridad. Una granada chaff las deja ciegas un rato... y tu radar también, ojo.")
+    else _INTL("Cada objeto tiene su momento, Snake. Una granada aturdidora a tiempo vale más que diez combates.")
+    end
+  end
+  module_function
+  # la llamada de la historia de este contacto, si toca ahora (si no, nil)
+  def story_lines(who)
+    return nil if !$game_switches[SW_JEFE_MUERTO] || $game_switches[SW_MUJER]
+    AFTER_JEFE[who]
+  end
+
+  # dice las lineas (las de Snake llevan su prefijo; el resto, el nombre del contacto)
+  def say_lines(who, lines)
+    lines.each { |l| pbMessage(l.start_with?("Snake:") ? l : _INTL("{1}: {2}", NAMES[who], l)) }
+  end
+
+  def contact_for(name) = CONTACTS.find { |k, _| name.to_s.start_with?(k) }&.last
+
+  # Lo que dice el Coronel al llamarle (en los conductos, el Modo Intrusion, con Naomi; si no, el objetivo)
+  def colonel_lines
+    return after_mantis_lines if $game_switches[SW_FUGA_FIN] && !$game_switches[SW_OCELOT]
+    return [objective] if ![82, 83, 87].include?($game_map.map_id)
+    [_INTL("Snake, cuando entre en un espacio reducido, se pondrá automáticamente en Modo Intrusión."),
+     _INTL("Use la cruceta para avanzar o retroceder por el conducto. En las esquinas y los cruces, pulse hacia donde quiera girar."),
+     _INTL("Avance mientras se esconde. Preste atención a las acciones del enemigo y asegúrese de que no le descubren."),
+     _INTL("Naomi: Pero ten cuidado. Tampoco puedes atacar estando en Modo Intrusión."),
+     _INTL("Snake, primero tiene que encontrar al Jefe DARPA. Busque pistas.")]
+  end
+
+  # MGS1: llamando al Coronel tras la vision de Mantis (hasta encontrar a Baker). Lo del sotano, solo si aun no esta en el B2
+  def after_mantis_lines
+    l = [_INTL("Naomi: Snake, Psycho Mantis tiene el poder de leer la mente humana. Leyó el código detonador del Jefe DARPA."),
+         _INTL("Naomi: Date prisa o leerá también el de Baker..."),
+         _INTL("Tiene razón. Si los terroristas consiguen el código de Baker, podrán lanzar la bomba cuando quieran."),
+         _INTL("Snake: Sí, utilizarán a Metal Gear para hacerlo... Coronel, ¿sabía que aquí estaban realizando maniobras militares usando a Metal Gear?"),
+         _INTL("... No lo sabía."),
+         _INTL("Snake: ¿De veras?"),
+         _INTL("Snake, tiene que entenderlo. Sólo soy un intermediario en esta operación.")]
+    l << _INTL("En fin, ¡dese prisa y vaya al sótano del segundo piso!") if ![88, 89].include?($game_map.map_id)
+    l << _INTL("Debe salvar al presidente de ArmsTech antes de que los terroristas descubran su código.")
+  end
+
+  # Objetivo segun el mapa (se ampliara con la historia)
+  def objective
+    case $game_map.map_id
+    when 76 then _INTL("Snake, use el ascensor del fondo del muelle para subir a la superficie. Y que nadie le vea.")
+    when 77, 79, 80, 81 then _INTL("Infíltrese en el hangar de tanques. La puerta principal está vigilada: busque un conducto de ventilación. Su objetivo es el jefe DARPA.")
+    else _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.")
+    end
+  end
+end
+
+class PokemonPauseMenu_Scene
+  def pbStartScene
+    @viewport = Viewport.new(0, 0, Graphics.width, Graphics.height); @viewport.z = 99999
+    @sprites = {}
+    @sprites["bg"] = IconSprite.new(0, 0, @viewport); @sprites["bg"].setBitmap("Graphics/Pictures/codec_bg")
+    @sprites["left"] = Sprite.new(@viewport); @sprites["left"].x = 64; @sprites["left"].y = 70
+    @sprites["right"] = IconSprite.new(368, 70, @viewport); @sprites["right"].setBitmap("Graphics/Pictures/#{MGCodec.snake_portrait}")
+    @sprites["freq"] = Sprite.new(@viewport); @sprites["freq"].y = 84
+    @sprites["cmdwindow"] = Window_CommandPokemon.new([])
+    @sprites["cmdwindow"].viewport = @viewport; @sprites["cmdwindow"].visible = false
+    @sprites["cmdwindow"].windowskin = nil
+    @sprites["cmdwindow"].baseColor = Color.new(170, 255, 190); @sprites["cmdwindow"].shadowColor = Color.new(18, 60, 34)
+    @sprites["infowindow"] = Window_UnformattedTextPokemon.newWithSize("", 0, 0, 32, 32, @viewport); @sprites["infowindow"].visible = false
+    @sprites["helpwindow"] = Window_UnformattedTextPokemon.newWithSize("", 0, 0, 32, 32, @viewport); @sprites["helpwindow"].visible = false
+    @infostate = false; @helpstate = false; @shown = nil
+    @static = Bitmap.new(80, 96)
+    @sprites["left"].z = @sprites["right"].z = 1
+    MGCodecFX.attach(@viewport, @sprites["left"], @sprites["right"])   # verde y lineas del monitor, como en las llamadas
+    pbSEPlay("MGS codec open")
+  end
+
+  def mg_show_contact(name)
+    return if @shown == name
+    @shown = name
+    c = MGPause.contact_for(name)
+    who = c&.first == :meryl && !$PokemonGlobal.mg_meryl_call ? :meryl_mask : c&.first   # (con el pasamontanas hasta que se lo quita)
+    @sprites["left"].bitmap = who ? RPG::Cache.picture("codec_#{who}") : @static
+    @sprites["freq"].bitmap&.dispose if @sprites["freq"].bitmap
+    @sprites["freq"].bitmap = MGCodec.freq_bitmap(c ? c[1] : "---.--")
+    @sprites["freq"].x = 256 - (@sprites["freq"].bitmap.width / 2)
+  end
+
+  def mg_update_static
+    return if @sprites["left"].bitmap != @static || (@static_t || 0) > System.uptime - 0.06
+    @static_t = System.uptime; @static.clear
+    200.times { @static.fill_rect(rand(40) * 2, rand(48) * 2, 2, 2, Color.new(40 + rand(60), 110 + rand(100), 70 + rand(50))) }
+  end
+
+  def pbShowCommands(commands)
+    ret = -1
+    cmdwindow = @sprites["cmdwindow"]
+    cmdwindow.commands = commands
+    cmdwindow.index    = $game_temp.menu_last_choice
+    cmdwindow.x = 40; cmdwindow.y = 186; cmdwindow.width = 432; cmdwindow.height = 196
+    cmdwindow.visible = true
+    loop do
+      cmdwindow.update
+      mg_show_contact(commands[cmdwindow.index])
+      mg_update_static
+      MGCodecFX.update
+      Graphics.update
+      Input.update
+      pbUpdateSceneMap
+      if Input.trigger?(Input::BACK) || Input.trigger?(Input::ACTION)
+        ret = -1
+        break
+      elsif Input.trigger?(Input::USE)
+        ret = cmdwindow.index
+        $game_temp.menu_last_choice = ret
+        break
+      end
+    end
+    return ret
+  end
+
+  def pbEndScene
+    MGCodecFX.detach
+    @sprites["freq"].bitmap&.dispose
+    @sprites.delete("freq").dispose; @sprites.delete("left").dispose
+    pbDisposeSpriteHash(@sprites)
+    @static.dispose
+    @viewport.dispose
+  end
+end
+
+# Guardar = llamar a Mei Ling (como en MGS1: se presenta la primera vez y tras guardar cuenta un proverbio)
+module MGMeiLing
+  SW_MET  = 103   # interruptor: ya conoces a Mei Ling
+  VAR_IDX = 101   # variable: siguiente proverbio
+  PROVERBS = [
+    ["Un viaje de mil li comienza con un solo paso.",
+     "Lo dijo Laozi. No importa lo lejos que parezca el objetivo: lo único que cuenta ahora es el siguiente paso."],
+    ["Si no entras en la cueva del Pyroar, no atraparás a su Litleo.",
+     "Quiere decir que sin arriesgarse no se consigue nada. Aunque en tu caso... ¡no te metas en más cuevas de las necesarias!"],
+    ["El Magikarp que salta la Puerta del Dragón se convierte en dragón.",
+     "Es una leyenda muy antigua: el que no se rinde acaba transformándose. Por algo Magikarp evoluciona en Gyarados, ¿no?"],
+    ["El Poliwag del fondo del pozo cree que el cielo es tan grande como la boca del pozo.",
+     "Habla de quien no ve más allá de lo que conoce. Asómate antes de decidir, Snake... y no solo por las rejillas."],
+    ["Dibujar un Ekans y ponerle patas.",
+     "Un pintor ganó una apuesta dibujando una serpiente y, por presumir, le añadió patas... y perdió. A veces, lo que sobra estropea lo que ya estaba bien."],
+    ["Esperar junto al tronco a que otro Buneary choque contra él.",
+     "Un granjero vio a un Buneary chocar contra un tronco y se quedó esperando a que pasara otra vez, sin trabajar. No esperes a la suerte, Snake."],
+    ["Conoce a tu enemigo y conócete a ti mismo, y en cien batallas no correrás peligro.",
+     "Es de Sun Tzu, El arte de la guerra. Observa las rutas de los guardias antes de moverte, Snake."],
+    ["El agua que corre no se pudre.",
+     "Quien se mantiene en movimiento no se estanca. Pero ojo: moverse no es lo mismo que correr sin pensar."],
+    ["Una gota de agua perfora la piedra.",
+     "Con constancia se vence lo que parece imposible. Paciencia, Snake."],
+    ["Cuando bebas agua, recuerda la fuente.",
+     "Hay que ser agradecido con quien te ayuda. Por ejemplo... con la chica que te guarda los datos, ¿no?"],
+    ["El que pregunta es tonto cinco minutos; el que no pregunta lo es para siempre.",
+     "Si tienes dudas, llama al Coronel. Para eso está la radio."],
+    ["Una chispa puede incendiar toda la pradera.",
+     "Un pequeño descuido puede provocar una gran alerta. Muévete con cuidado."],
+    ["Aprender es como remar contra corriente: si no avanzas, retrocedes.",
+     "Tu Pokémon también necesita entrenar. No evites todos los combates."],
+    ["Tres zapateros juntos valen más que un Zhuge Liang.",
+     "Zhuge Liang fue un gran estratega. El proverbio dice que varias personas corrientes unidas superan a un genio. Tú no estás solo, Snake."],
+    ["Mejor encender una vela que maldecir la oscuridad.",
+     "Quejarse no arregla nada. Hay que hacer algo, aunque sea pequeño."],
+    ["El bambú que se dobla es más fuerte que el roble que resiste.",
+     "La flexibilidad también es fuerza. Si un camino está vigilado, busca otro."]
+  ]
+  module_function
+
+  def call(menu)
+    menu.pbHideMenu
+    if !$game_switches[SW_MET]
+      $game_switches[SW_MET] = true
+      pbMessage(_INTL("Mei Ling: ¡Hola, Snake! Soy Mei Ling. Me encargo del radar y de las comunicaciones de la misión."))
+      pbMessage(_INTL("Mei Ling: El códec también sirve para guardar tus datos. Llámame a la frecuencia 140.96 cuando quieras hacerlo."))
+      pbMessage(_INTL("Snake: Entendido."))
+    end
+    MGPause.story_lines(:meiling)&.then { |l| MGPause.say_lines(:meiling, l) }
+    if MGKonami.armed?                                                   # la frecuencia de Meryl: no la dice (MGS1: venia en la caja del CD)
+      pbMessage(_INTL("Snake: Mei Ling, Baker dijo que la frecuencia de Meryl estaba escondida tras el código más famoso de Konami."))
+      pbMessage(_INTL("Mei Ling: ¿El código Konami? Snake... ¿no me digas que nunca has jugado al Contra con 30 vidas?"))
+      pbMessage(_INTL("Snake: ..."))
+      pbMessage(_INTL("Mei Ling: ¡Pues no pienso decírtelo! Hay cosas que un soldado tiene que saber por sí mismo."))
+    end
+    if pbConfirmMessage(_INTL("Mei Ling: ¿Quieres guardar tu progreso?"))
+      if Game.save
+        pbSEPlay("GUI save choice")
+        pbMessage(_INTL("Mei Ling: Datos guardados."))
+        i = $game_variables[VAR_IDX].to_i % PROVERBS.length
+        $game_variables[VAR_IDX] = i + 1
+        proverb, meaning = PROVERBS[i]
+        pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb))
+        pbMessage(_INTL("Mei Ling: {1}", meaning))
+      else
+        pbMessage(_INTL("Mei Ling: Vaya... no he podido guardar los datos. Inténtalo de nuevo."))
+      end
+    else
+      pbMessage(_INTL("Mei Ling: De acuerdo. Llámame cuando quieras, Snake."))
+    end
+    menu.pbRefresh
+    menu.pbShowMenu
+    false
+  end
+end
+
+MenuHandlers.add(:pause_menu, :save, {
+  "name"      => proc { next _INTL("Mei Ling  (Guardar)  140.96") },
+  "order"     => 60,
+  "condition" => proc { next $game_system && !$game_system.save_disabled && !pbInSafari? && !pbInBugContest? && $game_switches[MGMeiLing::SW_MET] },   # tras conocer a Mei Ling
+  "effect"    => proc { |menu| next MGMeiLing.call(menu) }
+})
+
+# Nastasha Romanenko: armas y equipo
+MenuHandlers.add(:pause_menu, :nastasha, {
+  "name"      => proc { next _INTL("Nastasha  141.52") },
+  "order"     => 57,
+  "condition" => proc { next $game_switches[MGPause::SW_NASTASHA] },
+  "effect"    => proc { |menu|
+    menu.pbHideMenu
+    if (l = MGPause.story_lines(:nastasha)) then MGPause.say_lines(:nastasha, l)
+    elsif (l = MGPause.nastasha_item_lines) then l.each { |t| pbMessage(_INTL("Nastasha: {1}", t)) }
+    else pbMessage(_INTL("Nastasha: {1}", MGPause.nastasha_tip))
+    end
+    menu.pbRefresh
+    menu.pbShowMenu
+    next false
+  }
+})
+
+# McDonell Miller: consejos de supervivencia (MGS1, al llamarle tras su presentacion)
+MenuHandlers.add(:pause_menu, :miller, {
+  "name"      => proc { next _INTL("Miller  141.80") },
+  "order"     => 58,
+  "condition" => proc { next $game_switches[MGPause::SW_MILLER] },
+  "effect"    => proc { |menu|
+    menu.pbHideMenu
+    if (l = MGPause.story_lines(:miller)) then MGPause.say_lines(:miller, l)
+    elsif rand(3) == 0                                                  # (de vez en cuando, como en MGS1)
+      pbMessage(_INTL("Miller: También es importante poder controlar las funciones corporales."))
+      pbMessage(_INTL("Miller: Nunca se sabe cuándo va a empezar una larga aventura, por lo que debe estar preparado para sentarse ante el monitor mucho rato si hace falta."))
+    else
+      pbMessage(_INTL("Miller: Snake, tiene que pensar. Su mente es su arma más peligrosa. Si las cosas empiezan a complicarse mucho, trate de simplificar sus pensamientos."))
+      pbMessage(_INTL("Miller: {1}", MGPause.miller_tip))
+      pbMessage(_INTL("Miller: También puede pedirle consejo a Campbell."))
+    end
+    menu.pbRefresh
+    menu.pbShowMenu
+    next false
+  }
+})
+
+# El Coronel recuerda el objetivo
+MenuHandlers.add(:pause_menu, :colonel, {
+  "name"      => proc { next _INTL("Coronel  140.85") },
+  "order"     => 55,
+  "effect"    => proc { |menu|
+    menu.pbHideMenu
+    MGPause.colonel_lines.each do |l|                                  # (menu es la escena del codec)
+      naomi = l.start_with?("Naomi:"); snake = l.start_with?("Snake:")
+      menu.mg_show_contact(naomi ? "Naomi" : "Coronel") if !snake
+      pbMessage(naomi || snake ? l : _INTL("Campbell: {1}", l))
+    end
+    menu.mg_show_contact("Coronel")
+    menu.pbRefresh
+    menu.pbShowMenu
+    next false
+  }
+})
+
+# Salir del juego sin pasar por la pantalla de guardar de Essentials: aqui solo se guarda llamando a Mei Ling (MGS1)
+MenuHandlers.add(:pause_menu, :quit_game, {
+  "name"      => _INTL("Quit Game"),
+  "order"     => 90,
+  "effect"    => proc { |menu|
+    menu.pbHideMenu
+    if pbConfirmMessage(_INTL("¿Seguro que quieres salir del juego? Lo que no hayas guardado con Mei Ling se perderá."))
+      menu.pbEndScene
+      $scene = nil
+      next true
+    end
+    menu.pbRefresh
+    menu.pbShowMenu
+    next false
+  }
+})

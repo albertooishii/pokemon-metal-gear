@@ -1,0 +1,208 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[ITEM_PORTION_NAMES]
+jar of Honey
+bote de Miel
+bag of Stardust
+bolsa de Polvoestelar
+Relic Copper coin
+moneda de Cobre Antiguo
+Relic Silver coin
+moneda de Plata Antigua
+Relic Gold coin
+moneda de Oro Antiguo
+bag of Growth Mulch
+bolsa de Abono Crecimiento
+bag of Damp Mulch
+bolsa de Abono Humedad
+bag of Stable Mulch
+bolsa de Abono Estable
+bag of Gooey Mulch
+bolsa de Abono Pegajoso
+pile of Shoal Salt
+montón de Sal Cardumen
+jar of Red Nectar
+bote de Néctar Rojo
+jar of Yellow Nectar
+bote de Néctar Amarillo
+jar of Pink Nectar
+bote de Néctar Rosa
+jar of Purple Nectar
+bote de Néctar Morado
+bag of Bright Powder
+bolsa de Polvo Brillo
+bag of BrightPowder
+bolsa de Polvo Brillo
+pair of Safety Goggles
+par de Gafas Protectoras
+set of Protective Pads
+juego de Paracontacto
+pair of Heavy-Duty Boots
+par de Botas Gruesas
+pair of Choice Specs
+par de Gafas Elección
+lump of Light Clay
+pegote de Barrera
+blob of Black Sludge
+pegote de Lodo Negro
+serving of Leftovers
+ración de Restos
+clump of Luminous Moss
+mata de Musgo Luminoso
+bottle of Throat Spray
+bote de Pulverizador
+voucher for Room Service
+vale de Servicio Habitación
+pair of Wise Glasses
+par de Gafas Especiales
+jar of Lax Incense
+bote de Incienso Suave
+jar of Full Incense
+bote de Incienso Lleno
+jar of Luck Incense
+bote de Incienso Duplo
+jar of Pure Incense
+bote de Incienso Puro
+jar of Sea Incense
+bote de Incienso Marino
+jar of Wave Incense
+bote de Incienso Aqua
+jar of Rose Incense
+bote de Incienso Floral
+jar of Odd Incense
+bote de Incienso Raro
+jar of Rock Incense
+bote de Incienso Roca
+piece of Charcoal
+trozo de Carbón
+piece of Never-Melt Ice
+trozo de Antiderretir
+piece of NeverMeltIce
+trozo de Antiderretir
+bag of Soft Sand
+bolsa de Arena Fina
+pile of Silver Powder
+montón de Polvo Plata
+pile of SilverPowder
+montón de Polvo Plata
+pair of Black Glasses
+par de Gafas de Sol
+pair of BlackGlasses
+par de Gafas de Sol
+bag of Metal Powder
+bolsa de Polvo Metálico
+bag of Quick Powder
+bolsa de Polvo Rápido
+scrap of Reaper Cloth
+jirón de Telaraña Espectral
+dollop of Whipped Dream
+cucharada de Nata Montada
+bag of Sacred Ash
+bolsa de Ceniza Sagrada
+bag of Pewter Crunchies
+bolsa de Pewter Crunchies
+cup of Berry Juice
+vaso de Zumo de Baya
+bottle of Fresh Water
+botella de Agua Fresca
+bottle of Soda Pop
+botella de Refresco
+can of Lemonade
+lata de Limonada
+bottle of Moomoo Milk
+botella de Leche Mu-mu
+dose of Energy Powder
+dosis de Polvo Energía
+dose of EnergyPowder
+dosis de Polvo Energía
+dose of Heal Powder
+dosis de Polvo Curación
+comb of Max Honey
+panal de Miel Máxima
+bottle of PP Up
+bote de Más PP
+bottle of PP Max
+bote de PP Máx.
+bottle of HP Up
+bote de Más PS
+bottle of Protein
+bote de Proteína
+bottle of Iron
+bote de Hierro
+bottle of Calcium
+bote de Calcio
+bottle of Zinc
+bote de Cinc
+bottle of Carbos
+bote de Carburante
+sprig of Lonely Mint
+ramita de Menta Huraña
+sprig of Adamant Mint
+ramita de Menta Firme
+sprig of Naughty Mint
+ramita de Menta Pícara
+sprig of Brave Mint
+ramita de Menta Audaz
+sprig of Bold Mint
+ramita de Menta Osada
+sprig of Impish Mint
+ramita de Menta Agitada
+sprig of Lax Mint
+ramita de Menta Floja
+sprig of Relaxed Mint
+ramita de Menta Plácida
+sprig of Modest Mint
+ramita de Menta Modesta
+sprig of Mild Mint
+ramita de Menta Afable
+sprig of Rash Mint
+ramita de Menta Alocada
+sprig of Quiet Mint
+ramita de Menta Mansa
+sprig of Calm Mint
+ramita de Menta Serena
+sprig of Gentle Mint
+ramita de Menta Amable
+sprig of Careful Mint
+ramita de Menta Cauta
+sprig of Sassy Mint
+ramita de Menta Grosera
+sprig of Timid Mint
+ramita de Menta Miedosa
+sprig of Hasty Mint
+ramita de Menta Activa
+sprig of Jolly Mint
+ramita de Menta Alegre
+sprig of Naive Mint
+ramita de Menta Ingenua
+sprig of Serious Mint
+ramita de Menta Seria
+piece of Grass Mail
+hoja de Carta Hierba
+piece of Flame Mail
+hoja de Carta Llama
+piece of Bubble Mail
+hoja de Carta Burbuja
+piece of Bloom Mail
+hoja de Carta Flor
+piece of Tunnel Mail
+hoja de Carta Túnel
+piece of Steel Mail
+hoja de Carta Acero
+piece of Heart Mail
+hoja de Carta Corazón
+piece of Snow Mail
+hoja de Carta Nieve
+piece of Space Mail
+hoja de Carta Espacio
+piece of Air Mail
+hoja de Carta Aire
+piece of Mosaic Mail
+hoja de Carta Mosaico
+piece of Brick Mail
+hoja de Carta Ladrillo
+cluster of Max Mushrooms
+manojo de Champiñones Máx.
+set of Reins of Unity
+juego de Riendas Unión

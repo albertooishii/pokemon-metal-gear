@@ -1,0 +1,167 @@
+#===============================================================================
+# Pokemon Metal Gear: aviso del boton A sobre Snake ("A Entrar", "A Estrangular"...) cuando hay algo que hacer
+# delante, y el estrangulamiento por la espalda (MGS1): el guardia cae inconsciente 30 s sin combate y luego se
+# levanta y vuelve a su ronda. Si Snake esta tumbado, al pulsar A se pone de pie y estrangula.
+# Entrar en un conducto: con A (Snake se tumba y entra solo) o tumbado avanzando hacia la boca.
+#===============================================================================
+module MGAction
+  KO_TIME = 30.0
+  LABELS = { "Conducto" => "Entrar", "Ascensor" => "Usar", "Catre" => "Descansar", "PC" => "Usar",
+             "Item" => "Coger", "Vial" => "Coger", "Rejilla" => "Asomarse", "Puerta" => "Abrir",
+             "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Caja" => "Abrir", "Muro de cemento" => "Examinar" }   # (todo evento que se usa con A lleva su aviso)
+  HERE_LABELS = { "Hueco" => "Bajar", "Rejilla del suelo" => "Asomarse" }                            # eventos que se usan desde su propia casilla
+  module_function
+
+  def front = [$game_player.x + ($game_player.direction == 6 ? 1 : $game_player.direction == 4 ? -1 : 0),
+               $game_player.y + ($game_player.direction == 2 ? 1 : $game_player.direction == 8 ? -1 : 0)]
+  def events_in_front = (fx, fy = front; $game_map.events.values.select { |e| e.x == fx && e.y == fy && MGLevel.same?($game_player, e) })
+
+  # Guardia al que se puede estrangular: delante de Snake, de espaldas (mirando hacia donde mira Snake) y sin verle,
+  # o dormido / aturdido (por cualquier lado)
+  def strangle_target
+    events_in_front.find do |e|
+      next false if !e.mg_guard? || e.mg_ko?
+      next false if MGGuard.sleeping?(e)                                        # dormido: con A se despierta (y te ve)
+      next true if e.mg_guard_state == :stunned
+      e.mg_guard_active? && e.direction == $game_player.direction && ![:alert].include?(e.mg_guard_state)
+    end
+  end
+
+  def name(ev) = ev.name.dup.force_encoding(Encoding::UTF_8)
+  def usable?(ev) = ev.list && ev.list.length > 1                    # (una puerta ya abierta, p. ej., no tiene nada que hacer: sin aviso)
+  # Caja-cofre (dos casillas: el evento con dibujo y el de su izquierda, que abre la misma)
+  def chest_of(ev) = !["", "door_block"].include?(ev.character_name) ? ev : $game_map.events.values.find { |c| c.name == "Caja" && !["", "door_block"].include?(c.character_name) && c.y == ev.y && c.x == ev.x + 1 }                     # (los nombres con tilde vienen del mapa en binario)
+
+  def label
+    return "Estrangular" if strangle_target
+    e = events_in_front.find { |ev| LABELS.key?(name(ev)) && usable?(ev) && !(ev.name =~ /Item|Vial/ && ev.character_name == "") &&
+                                    !(ev.name == "Puerta" && $PokemonGlobal.bridge == 0 && MGBridge.data[$game_map.map_id]) &&   # (desde debajo de la pasarela no)
+                                    !(ev.name == "Caja" && chest_of(ev)&.direction == 8) }   # (esa caja ya abierta)
+    return LABELS[name(e)] if e
+    h = here_event
+    h && HERE_LABELS[h.name]
+  end
+
+  # Rejillas del suelo y huecos: se usan desde su casilla o, tumbado, con la cabeza ya encima (desde la de detras, mirandolos)
+  def here_event
+    spots = [[$game_player.x, $game_player.y]]
+    spots << front if $game_player.respond_to?(:mg_crouching?) && $game_player.mg_crouching?
+    $game_map.events.values.find { |ev| spots.include?([ev.x, ev.y]) && HERE_LABELS.key?(ev.name) && usable?(ev) }
+  end
+
+  def busy? = !$game_map || $game_temp.in_menu || $game_temp.message_window_showing || pbMapInterpreterRunning? ||
+              $game_player.move_route_forcing || ($game_player.respond_to?(:mg_boxed?) && $game_player.mg_boxed?)
+
+  # Sprite del aviso, centrado sobre la cabeza de Snake; el texto a media altura del boton
+  def update
+    text = busy? ? nil : label
+    return hide if !text
+    if !@spr
+      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4800
+      @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(200, 44); pbSetSystemFont(@spr.bitmap)
+    end
+    if text != @text
+      @text = text; b = @spr.bitmap; b.clear
+      icon = RPG::Cache.picture("boton_a"); b.blt(0, 2, icon, Rect.new(0, 0, icon.width, icon.height))
+      pbDrawTextPositions(b, [[text, icon.width + 6, 7, :left, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
+      @w = icon.width + 6 + b.text_size(text).width
+    end
+    @spr.x = $game_player.screen_x - (@w / 2); @spr.y = $game_player.screen_y - 64 - 30
+  end
+
+  def hide
+    return if !@spr
+    @spr.bitmap.dispose; @spr.dispose; @vp.dispose; @spr = nil; @text = nil
+  end
+
+  # Estrangular: Snake se pone de pie si estaba tumbado; el guardia forcejea y cae inconsciente
+  def strangle(g)
+    $game_player.mg_set_crouch(false) if $game_player.mg_crouching?
+    g.mg_knockout!(KO_TIME)
+  end
+
+  # Entrar en un conducto (evento "Conducto"): tumbado, entra; con A de pie, se tumba y entra
+  def duct_enter?
+    return true if $game_player.mg_crouching?
+    return false if !@pressed_a
+    $game_player.mg_set_crouch(true); pbWait(0.3)
+    true
+  end
+  def pressed_a=(v)
+    @pressed_a = v
+  end
+end
+
+class Game_Event
+  def mg_ko? = (@mg_state == :ko)
+
+  # Cae inconsciente: no ve, no se puede luchar con el ni tocarlo; sprite en el suelo
+  def mg_knockout!(secs)
+    if !@mg_saved_move_type
+      @mg_saved_move_type = @move_type; @mg_saved_speed = @move_speed
+    end
+    if MGGuard.sleeping?(self)                                     # el dormido pasa a su pagina de "despierto"
+      $game_self_switches[[@map_id, @id, "C"]] = true; $game_map.refresh
+    end
+    pbSEPlay("Battle damage weak")
+    @mg_ko_saved = [@character_name, @trigger, @through, @direction_fix, @step_anime]
+    @move_type = 0; @mg_state = :ko; @mg_seeing = false; @mg_ko_until = System.uptime + secs
+    @character_name = "genome_down"; @trigger = 9; @through = true; @direction = 2; @direction_fix = true; @step_anime = true
+  end
+
+  def mg_ko_recover
+    @character_name, @trigger, @through, @direction_fix, @step_anime = @mg_ko_saved
+    @mg_state = :return                                            # vuelve a su sitio y retoma la ronda
+    $scene.spriteset(map_id)&.addUserAnimation(MGGuard::QUESTION_ANIMATION_ID, x, y, true, 3)
+  end
+
+  alias __mg_ko_update update unless method_defined?(:__mg_ko_update) || private_method_defined?(:__mg_ko_update)
+  def update
+    __mg_ko_update
+    mg_ko_recover if @mg_state == :ko && System.uptime >= @mg_ko_until
+  end
+end
+
+class Game_Player
+  alias __mg_action_update update unless method_defined?(:__mg_action_update) || private_method_defined?(:__mg_action_update)
+  def update
+    if Input.trigger?(Input::USE) && !MGAction.busy? && (g = MGAction.strangle_target)
+      MGAction.strangle(g)                                        # antes que el A normal (que lanzaria el combate)
+    end
+    __mg_action_update
+  end
+
+  alias __mg_action_there check_event_trigger_there unless method_defined?(:__mg_action_there) || private_method_defined?(:__mg_action_there)
+  def check_event_trigger_there(triggers)
+    MGAction.pressed_a = true
+    h = !$game_system.map_interpreter.running? && MGAction.here_event
+    return (h.start; true) if h && [h.x, h.y] != [@x, @y]                     # (tumbado, la rejilla de delante)
+    __mg_action_there(triggers)
+  end
+
+  # Tumbado y avanzando contra la boca de un conducto: se entra (sin pulsar A)
+  alias __mg_action_touch check_event_trigger_touch unless method_defined?(:__mg_action_touch) || private_method_defined?(:__mg_action_touch)
+  def check_event_trigger_touch(dir)
+    MGAction.pressed_a = false
+    if mg_crouching? && !$game_system.map_interpreter.running?
+      fx = @x + (dir == 6 ? 1 : dir == 4 ? -1 : 0); fy = @y + (dir == 2 ? 1 : dir == 8 ? -1 : 0)
+      duct = $game_map.events.values.find { |e| e.name == "Conducto" && e.x == fx && e.y == fy }
+      return (duct.start; true) if duct
+    end
+    __mg_action_touch(dir)
+  end
+end
+
+class Scene_Map
+  alias __mg_action_update_spritesets updateSpritesets unless method_defined?(:__mg_action_update_spritesets) || private_method_defined?(:__mg_action_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_action_update_spritesets(*args)
+    MGAction.update
+  end
+
+  alias __mg_action_dispose_spritesets disposeSpritesets unless method_defined?(:__mg_action_dispose_spritesets) || private_method_defined?(:__mg_action_dispose_spritesets)
+  def disposeSpritesets(*args)
+    MGAction.hide
+    __mg_action_dispose_spritesets(*args)
+  end
+end

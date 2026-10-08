@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Bloques comunes de los sotanos de la instalacion (B1, B2...): un mapa (Floor) con su suelo (capa 1) y sus muros y
+objetos (capa 3), a la luz de B/N:
+  - face(): cara de muro de 3 casillas (mira hacia abajo, mas oscura abajo), con tapa si es interior; acero, piedra o azulejo
+  - door_gaps(): puertas del mismo mapa, un hueco del alto de Snake con el dintel encima (con prioridad: se pasa por
+    debajo) y su marco; cerradas, la hoja (evento door_b1 / door_cell) hace de muro
+  - caps(): muros verticales vistos por arriba (tapa en sombra con canto)
+  - lift(): la puerta del ascensor en el muro del fondo (hojas: evento door_lift; cabina: ascensor.rb)
+  - reader(): lector de tarjetas junto a una puerta
+  - save(): tileset, <nombre>_blocks.json y vista previa en work/blocks/ (prioridades: dintel 3, muros 2, lo alto 1)
+Lo usan tools/blocks/b1_blocks.py y b2_blocks.py."""
+import sys, json, os
+sys.path.insert(0, "tools")
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+from paintlib import dither_levels, rng
+
+OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
+A = 16
+def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+def lerp(c0, c1, f): return tuple(int(a * (1 - f) + b * f) for a, b in zip(hexc(c0), hexc(c1)))
+def ramp(*hs): return np.array([hexc(h) for h in hs], dtype=np.uint8)
+def periodic(n, seed, sig):
+    r = rng(seed); v = sum(ndimage.gaussian_filter(r.random((n, n)), s, mode="wrap") * w for s, w in sig)
+    return (v - v.min()) / (v.max() - v.min() + 1e-9)
+def cells(x0, y0, x1, y1): return {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+def dark(rgb, f): return tuple(int(v * (1 - f)) for v in rgb)
+
+# =============================== SUELOS ===============================
+P = 128
+SLAB = ramp("#3d474a", "#414b4e", "#454f52", "#495356")[dither_levels(0.3 + periodic(P, 61, ((12, 1.0), (3, 0.3))) * 0.45, 4, 0.25)].copy()
+sp = rng(62).random((P, P)); SLAB[sp > 0.992] = hexc("#56626a"); SLAB[sp < 0.008] = hexc("#3a4447")
+for g in (0, 32, 64, 96):                                                       # losas de 2x2 casillas (las del Hangar)
+    SLAB[:, g] = hexc("#353f42"); SLAB[g, :] = hexc("#353f42"); SLAB[1:, g + 1] = hexc("#56616a"); SLAB[g + 1, 1:] = hexc("#56616a")
+CELLF = ramp("#43463a", "#474a3d", "#4b4e40", "#4f5243")[dither_levels(0.3 + periodic(64, 71, ((6, 1.0), (2, 0.4))) * 0.45, 4, 0.3)].copy()
+for g in range(0, 64, 16):                                                      # baldosas de celda: olivas, gastadas
+    CELLF[:, g] = hexc("#393c31"); CELLF[g, :] = hexc("#393c31"); CELLF[1:, g + 1] = hexc("#55584a"); CELLF[g + 1, 1:] = hexc("#55584a")
+WCF = ramp("#4a5559", "#4e595d", "#525d61")[dither_levels(0.3 + periodic(32, 81, ((4, 1.0),)) * 0.4, 3, 0.3)].copy()
+for g in range(0, 32, 8):                                                       # azulejo pequeno del lavabo, mas oscuro que su pared
+    WCF[:, g] = hexc("#3e484c"); WCF[g, :] = hexc("#3e484c"); WCF[1:, g + 1] = hexc("#5a656a"); WCF[g + 1, 1:] = hexc("#5a656a")
+
+# =============================== MUROS ===============================
+W_BASE, W_LITE, W_DARK, W_COL = "#56636b", "#68757d", "#3c464d", "#47525a"
+CAP, CAP_EDGE, CAP_LITE = "#262d33", "#3c464d", "#5a666e"
+STONE = ramp("#5f665c", "#646b60", "#6a7165", "#70776a")[dither_levels(0.3 + periodic(96, 91, ((5, 1.0), (1.5, 0.5))) * 0.5, 4, 0.35)]
+TILEW = ramp("#7c8781", "#818c86")[dither_levels(0.4 + periodic(32, 93, ((3, 1.0),)) * 0.3, 2, 0.3)].copy()
+for g in range(0, 32, 8): TILEW[:, g] = hexc("#66716b"); TILEW[g, :] = hexc("#66716b")
+
+
+class Floor:
+    def __init__(self, W, H):
+        self.W, self.H = W, H; self.AW, self.AH = W * A, H * A
+        self.G = np.zeros((self.AH, self.AW, 3), np.uint8); self.G[:] = hexc("#0b0e12")
+        self.obj = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.d = ImageDraw.Draw(self.obj)
+        self.air = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))   # lo que va en el aire (cables tendidos): capa 2, por encima de todos
+        self.blocked, self.high = set(), set()
+        self.behind, self.lintels, self.lintel_sides, self.cap_cells = set(), set(), set(), set()
+
+    def tiled(self, t): return np.tile(t, (self.AH // t.shape[0] + 1, self.AW // t.shape[1] + 1, 1))[:self.AH, :self.AW]
+    def paint(self, cs, tex):
+        t = self.tiled(tex)
+        for x, y in cs: self.G[y * A:(y + 1) * A, x * A:(x + 1) * A] = t[y * A:(y + 1) * A, x * A:(x + 1) * A]
+
+    @staticmethod
+    def C(c): return (hexc(c) + (255,)) if isinstance(c, str) else (c if len(c) == 4 else c + (255,))
+    def R(self, x0, y0, x1, y1, c):
+        c = self.C(c)
+        if x1 <= x0 or y1 <= y0: return
+        if c[3] == 255: self.d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+        else: self.obj.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+    def block(self, x, y, w, h): self.blocked |= {(x + i, y + j) for i in range(w) for j in range(h)}   # (para los muebles de hangar_rooms.Room)
+    def O(self, x0, y0, x1, y1, c): self.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=self.C(c))
+    def shadow(self, X0, Y, X1, h=6): self.R(X0, Y, X1, Y + h - 2, (8, 12, 22, 100)); self.R(X0, Y + h - 2, X1, Y + h, (8, 12, 22, 45))
+
+    def face(self, x0, x1, yb, kind, top=None):                               # cara de muro: filas yb-2..yb, de x0 a x1
+        R, d = self.R, self.d                                                   # (top: lleva tapa encima, el grosor de un muro interior)
+        X0, X1, Y0, Y1 = x0 * A, (x1 + 1) * A, (yb - 2) * A, (yb + 1) * A
+        for k, yy in enumerate(range(Y0, Y1)):
+            f = k / (Y1 - Y0 - 1) * 0.42                                        # mas oscura hacia abajo
+            if kind == "steel":
+                R(X0, yy, X1, yy + 1, lerp(W_BASE, W_DARK, f / 0.42 * 0.45))
+            else:
+                tex = STONE if kind == "stone" else TILEW
+                row = tex[yy % tex.shape[0]]
+                for xx in range(X0, X1): d.point((xx, yy), fill=dark(row[xx % tex.shape[1]], f * 0.8) + (255,))
+        if kind == "steel":                                                     # paneles con columnas, como el Hangar
+            for xx in range(X0, X1, 48):
+                xe = min(xx + 48, X1)
+                R(xx, Y0, xx + 5, Y1, W_COL); R(xx, Y0, xx + 1, Y1, W_LITE); R(xx + 4, Y0, xx + 5, Y1, W_DARK)
+                if xe - xx > 24: R(xx + 11, Y0 + 12, xe - 6, Y0 + 26, "#4e5a62"); R(xx + 11, Y0 + 12, xe - 6, Y0 + 13, W_LITE); R(xx + 11, Y0 + 25, xe - 6, Y0 + 26, W_DARK)
+        elif kind == "stone":                                                   # piedra: alguna grieta
+            r = rng(x0 * 7 + yb)
+            for _ in range((x1 - x0 + 1) // 2):
+                cx, cy = int(r.integers(X0 + 4, X1 - 8)), int(r.integers(Y0 + 8, Y1 - 10))
+                for k in range(int(r.integers(4, 9))): d.point((cx + k, cy + (k * 3) // 5 + (k % 2)), fill=self.C("#4a5148"))
+            R(X0, Y1 - 6, X1, Y1 - 4, "#55584c")                                # zocalo
+        if top if top is not None else yb > 3:                                  # muro interior: tapa (grosor) en sombra
+            R(X0, Y0, X1, Y0 + 5, CAP); R(X0, Y0, X1, Y0 + 1, CAP_EDGE); Y0 += 5
+        R(X0, Y0, X1, Y0 + 3, "#87939b" if kind == "steel" else "#a3aca6" if kind == "tile" else "#8b9286")   # canto con luz
+        R(X0, Y0 + 3, X1, Y0 + 4, "#4a555c")
+        R(X0, Y1 - 3, X1, Y1, "#2a3137")                                        # pie
+        self.shadow(X0, Y1, X1)
+        self.blocked.update(cells(x0, yb - 2, x1, yb))
+
+    def walls(self, faces, behind):                                             # caras (x0, x1, pie, tipo) y lo que tapan (se pasa detras)
+        for f in faces: self.face(*f)
+        self.behind |= behind; self.blocked.difference_update(behind)
+
+    def door_gaps(self, doors, frame=True):                                     # huecos de las puertas (x, fila del pie): del alto de Snake
+        R = self.R                                                              # (2 filas); encima queda el muro (dintel), con prioridad
+        if not frame: return self.broken_gaps(doors)
+        self.lintels |= {(x, yb - 2) for x, yb in doors}
+        self.lintel_sides |= {(x + s, yb - 2) for x, yb in doors for s in (-1, 1)}   # (Snake es mas ancho que el hueco: lo que asoma, tapado)
+        for x, yb in doors:
+            for k in range(3): self.blocked.discard((x, yb - k))
+            self.high.add((x, yb - 2))
+            Y0, Y1 = (yb - 1) * A, (yb + 1) * A                                  # marco grueso de acero oscuro, con bisagras; la hoja va dentro
+            R(x * A - 3, Y0, (x + 1) * A + 3, Y1, "#2a3137")
+            self.obj.paste((0, 0, 0, 0), (x * A, Y0 + 2, (x + 1) * A, Y1 - 2))  # el hueco: se ve el suelo
+            for hy in (Y0 + 6, Y1 - 7): R(x * A - 3, hy, x * A - 1, hy + 3, "#3f494f")
+            R(x * A, Y0 + 2, (x + 1) * A, Y0 + 5, (8, 12, 22, 110))             # sombra del dintel en el hueco
+        return {(x, yb - k) for x, yb in doors for k in range(3)}
+
+    def broken_gaps(self, doors, lintel=True):                                  # huecos abiertos con explosivo: sin marco, bordes rotos
+        R = self.R                                                              # (lintel=False: de arriba abajo, en un muro grueso)
+        if lintel:
+            self.lintels |= {(x, yb - 2) for x, yb in doors}
+            self.lintel_sides |= {(x + s, yb - 2) for x, yb in doors for s in (-1, 1)}
+        for x, yb in doors:
+            for k in range(3): self.blocked.discard((x, yb - k))
+            if lintel: self.high.add((x, yb - 2))
+            X0, X1, Y0, Y1 = x * A, (x + 1) * A, (yb - 1) * A, (yb + 1) * A
+            top = Y0 + 2 if lintel else Y0 - A
+            self.obj.paste((0, 0, 0, 0), (X0, top, X1, Y1 - 3))
+            r = rng(x * 31 + yb)
+            for yy in range(Y0 - 2 if lintel else top, Y1 - 3, 3):                                  # bordes mordidos: trozos de muro que entran en el hueco
+                for side in (0, 1):
+                    w = int(r.integers(1, 4)); xx = X0 if side == 0 else X1 - w
+                    R(xx, yy, xx + w, yy + 3, "#4a555c"); R(xx + (w - 1 if side == 0 else 0), yy, xx + (w if side == 0 else 1), yy + 3, "#2f383e")
+            if lintel: R(X0 + 2, Y0 - 3, X1 - 2, Y0 + 2, "#3b454c"); R(X0 + 2, Y0 + 2, X1 - 2, Y0 + 4, (8, 12, 22, 110))   # el dintel, roto por abajo
+            for k, (dx, dy) in enumerate(((1, 6), (11, 11), (4, 19), (10, 24))):  # cascotes en el suelo del hueco
+                R(X0 + dx, Y0 + dy, X0 + dx + 3, Y0 + dy + 2, ("#6a6f66", "#585c55")[k % 2]); R(X0 + dx, Y0 + dy + 2, X0 + dx + 3, Y0 + dy + 3, "#34383a")
+        return {(x, yb - k) for x, yb in doors for k in range(3)}
+
+    def caps(self, caps):                                                       # muros verticales (x0, x1, y0, y1): tapa en sombra, cantos
+        R = self.R
+        for x0, x1, y0, y1 in caps:
+            X0, X1, Y0, Y1 = x0 * A, (x1 + 1) * A, y0 * A, (y1 + 1) * A
+            R(X0, Y0, X1, Y1, CAP); R(X0 + 3, Y0, X1 - 3, Y1, "#2c343a")
+            R(X0, Y0, X0 + 2, Y1, CAP_EDGE); R(X1 - 2, Y0, X1, Y1, CAP_EDGE); R(X0 + 2, Y0, X0 + 3, Y1, CAP_LITE)
+            c = cells(x0, y0, x1, y1); self.blocked |= c; self.cap_cells |= c
+
+    def hcaps(self, caps):                                                      # muros horizontales gruesos (x0, x1, fila, corte izq., corte
+        R = self.R                                                              # der.): la tapa vista desde arriba, en sombra, con el canto
+        for x0, x1, y, cl, cr in caps:                                          # de arriba iluminado, que sigue sin junta hasta el canto de la
+            X0, X1, Y0, Y1 = x0 * A, (x1 + 1) * A, y * A, (y + 1) * A + 5       # cara de debajo (su tapa de 5 px); en un corte (un hueco
+            R(X0, Y0, X1, Y1, CAP); R(X0, Y0 + 3, X1, Y1, "#2c343a")            # volado), el borde roto
+            R(X0, Y0, X1, Y0 + 2, CAP_EDGE); R(X0, Y0 + 2, X1, Y0 + 3, CAP_LITE)
+            r = rng(x0 * 13 + y)
+            for xe, cut, sgn in ((X0, cl, 1), (X1, cr, -1)):
+                if not cut:
+                    R(min(xe, xe + sgn * 2), Y0, max(xe, xe + sgn * 2), Y1, CAP_EDGE); continue
+                for yy in range(Y0, Y1, 3):                                     # bordes mordidos: trozos que entran en el hueco
+                    w = int(r.integers(1, 4)); a_ = xe if sgn < 0 else xe - w
+                    R(a_, yy, a_ + w, yy + 3, "#4a555c"); R(a_ if sgn < 0 else a_ + w - 1, yy, (a_ + 1) if sgn < 0 else a_ + w, yy + 3, "#2f383e")
+            c = cells(x0, y, x1, y); self.blocked |= c; self.cap_cells |= c
+
+    def lift(self, lx, fy, lit):                                                # puerta del ascensor (columnas lx, pie en la fila fy): marco
+        R = self.R                                                              # empotrado, cabina oscura (las hojas son el evento door_lift),
+        ly1 = (fy + 1) * A; dx0, dx1 = lx[0] * A, (lx[1] + 1) * A; dy0 = ly1 - 28   # dos luces y el panel 1F / B1 / B2 (lit: la planta)
+        R(dx0 - 6, dy0 - 12, dx1 + 6, ly1, "#3a454c"); R(dx0 - 6, dy0 - 12, dx1 + 6, dy0 - 11, "#76828a")
+        R(dx0 - 3, dy0 - 3, dx1 + 3, ly1, "#2a3137")
+        for lxx in (dx0 + 2, dx1 - 12): R(lxx, dy0 - 9, lxx + 10, dy0 - 5, "#bfe8e4"); R(lxx, dy0 - 5, lxx + 10, dy0 - 4, "#5e8f8c")
+        for k, yy in enumerate(range(dy0, ly1)): R(dx0, yy, dx1, yy + 1, lerp("#161b1f", "#2b3338", k / 27))
+        px_ = dx1 + 6
+        R(px_, dy0 - 2, px_ + 10, ly1 - 2, "#4b565d"); R(px_, dy0 - 2, px_ + 10, dy0 - 1, "#7d8990")
+        for k in range(3):
+            c = "#d8f0ec" if k == lit else "#7aa0c8"
+            R(px_ + 2, dy0 + 1 + k * 7, px_ + 8, dy0 + 6 + k * 7, c); R(px_ + 2, dy0 + 6 + k * 7, px_ + 8, dy0 + 7 + k * 7, "#2a3137")
+        R(dx0 - 6, ly1 - 3, dx1 + 6, ly1, "#22282d")
+        R(dx0, ly1, dx1, ly1 + 4, "#4e5a5f"); R(dx0, ly1, dx1, ly1 + 1, "#6b777c")   # umbral de acero
+
+    def reader(self, X1, Y0): self.R(X1 + 4, Y0 + 8, X1 + 10, Y0 + 18, "#26323e"); self.R(X1 + 5, Y0 + 10, X1 + 9, Y0 + 12, "#e35548")
+
+    # Lo alto de un mueble (estanteria, pila de cajas, columna) tapa a quien pasa por detras: cada fila que sube sobre su base
+    # necesita una prioridad mas (la de justo encima, 1; la siguiente, 2...), o a Snake le asoma la cabeza por encima
+    def rise(self, x, y):
+        for k in range(1, 6):
+            if (x, y + k) in self.blocked: return k
+        return 1
+
+    # =============================== GUARDAR ===============================
+    def save(self, name, tsname, walk, extra_tiles=None, extra=None, rows=None, swaps=None):   # rows: (desde, hasta) para guardar solo esas
+        # filas como mapa; swaps: {nombre: (x, y, baldosa)}, otra version de la capa de objetos de una casilla (con sus mismos
+        # atributos) que pone un evento (p. ej. sin los cables); su id en "extra" (-1: vacia)
+        tiles, attrs, index = [], [], {}
+        def add(t, at):
+            if t.shape[2] == 3: t = np.dstack([t, np.full((A, A), 255, np.uint8)])
+            if not t[..., 3].any(): return -1
+            k = (t.tobytes(), at)
+            if k not in index: index[k] = len(tiles); tiles.append(t); attrs.append(at)
+            return index[k]
+        OBJ = np.asarray(self.obj); AIR = np.asarray(self.air); W, G = self.W, self.G
+        y0, y1 = rows or (0, self.H); H = y1 - y0
+        layers = [[[-1] * W for _ in range(H)] for _ in range(3)]
+        def obj_attr(x, y):                                                     # (paso, prioridad) de la capa de objetos de una casilla
+            pri = (3 if (x, y) in self.lintels | self.lintel_sides else 2 if (x, y) in self.behind | self.cap_cells   # dintel (3: tapa tambien a quien
+                   else 0)                                                       # esta en la casilla de la hoja, dos filas mas abajo) y muros: tapan a Snake
+            if (x, y) in self.high and (x, y) not in self.lintels and ((x, y) in walk or self.rise(x, y) > 1):   # lo alto de un mueble
+                pri = max(pri, self.rise(x, y))                                 # (o sobre un muro, si hay suelo entre medias: tapa la cabeza de quien pasa)
+            return (0 if (x, y) in walk else 15, pri, 0)
+        for y in range(y0, y1):
+            for x in range(W):
+                at = (0, 0, 0) if (x, y) in walk else (15, 0, 0)
+                layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
+                t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
+                if t[..., 3].any(): layers[2][y - y0][x] = add(t, obj_attr(x, y))
+                t = AIR[y * A:(y + 1) * A, x * A:(x + 1) * A]
+                if t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 5, 0))       # (en el aire: no bloquea y tapa a quien pase por debajo)
+        extra = {**{k: add(t, (15, 0, 0)) for k, t in (extra_tiles or {}).items()}, **(extra or {})}   # baldosas sueltas (las pone un evento)
+        extra.update({k: add(np.asarray(t), obj_attr(x, y)) for k, (x, y, t) in (swaps or {}).items()})
+        cols = 8; rows = (len(tiles) + cols - 1) // cols
+        ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
+        for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
+        ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + tsname + ".png")
+        json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": tsname, "extra": extra}, open(OUT + f"{name}_blocks.json", "w"))
+        prev = np.zeros((H * A, self.AW, 3), np.uint8)
+        for li in (0, 2, 1):                                                # (lo del aire, encima de todo)
+            for y in range(H):
+                for x in range(W):
+                    v = layers[li][y][x]
+                    if v < 0: continue
+                    t = tiles[v]; al = t[..., 3:4] / 255.0; dst = prev[y * A:(y + 1) * A, x * A:(x + 1) * A]
+                    dst[:] = (t[..., :3] * al + dst * (1 - al)).astype(np.uint8)
+        Image.fromarray(prev).resize((self.AW * 2, H * A * 2), Image.NEAREST).save(OUT + f"{name}_preview.png")
+        return len(tiles)

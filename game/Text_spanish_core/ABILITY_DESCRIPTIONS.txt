@@ -1,0 +1,616 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[ABILITY_DESCRIPTIONS]
+The stench may cause the target to flinch.
+El hedor puede hacer que el objetivo retroceda.
+The Pokémon makes it rain if it appears in battle.
+Hace llover al entrar en combate.
+Its Speed stat is gradually boosted.
+Aumenta gradualmente su Velocidad.
+The Pokémon is protected against critical hits.
+Lo protege de los golpes críticos.
+It cannot be knocked out with one hit.
+No puede ser debilitado de un solo golpe.
+Prevents the use of self-destructing moves.
+Impide el uso de movimientos autodestructivos.
+The Pokémon is protected from paralysis.
+Lo protege de la parálisis.
+Boosts the Pokémon's evasion in a sandstorm.
+Aumenta su evasión durante una tormenta de arena.
+Contact with the Pokémon may cause paralysis.
+El contacto con el Pokémon puede causar parálisis.
+Restores HP if hit by an Electric-type move.
+Restaura PS si lo alcanza un movimiento de tipo Eléctrico.
+Restores HP if hit by a Water-type move.
+Restaura PS si lo alcanza un movimiento de tipo Agua.
+Prevents it from becoming infatuated.
+Impide que se enamore.
+Eliminates the effects of weather.
+Anula los efectos del clima.
+The Pokémon's accuracy is boosted.
+Aumenta la precisión del Pokémon.
+Prevents the Pokémon from falling asleep.
+Impide que el Pokémon se duerma.
+Changes the Pokémon's type to the foe's move.
+Cambia su tipo al del movimiento del rival.
+Prevents the Pokémon from getting poisoned.
+Impide que el Pokémon se envenene.
+It powers up Fire-type moves if it's hit by one.
+Potencia los movimientos de tipo Fuego si lo alcanza uno.
+Blocks the added effects of attacks taken.
+Bloquea los efectos secundarios de los ataques recibidos.
+Prevents the Pokémon from becoming confused.
+Impide que el Pokémon se confunda.
+Negates all moves that force switching out.
+Anula todos los movimientos que fuerzan el cambio.
+Lowers the foe's Attack stat.
+Reduce el Ataque del rival.
+Prevents the foe from escaping.
+Impide que el rival huya.
+Inflicts damage to the foe on contact.
+Daña al rival si hace contacto.
+Only super-effective moves will hit.
+Solo le afectan los movimientos supereficaces.
+Gives full immunity to all Ground-type moves.
+Inmunidad total a los movimientos de tipo Tierra.
+Contact may poison or cause paralysis or sleep.
+El contacto puede envenenar, paralizar o dormir.
+Passes a burn, poison, or paralysis to the foe.
+Transmite al rival quemaduras, veneno o parálisis.
+Prevents other Pokémon from lowering its stats.
+Impide que otros Pokémon le reduzcan las características.
+All status problems heal when it switches out.
+Cura todos los problemas de estado al ser cambiado.
+Draws in all Electric-type moves to up Sp. Attack.
+Atrae todos los movimientos Eléctricos y sube el At. Esp.
+Boosts the likelihood of added effects appearing.
+Aumenta la probabilidad de efectos secundarios.
+Boosts the Pokémon's Speed in rain.
+Aumenta su Velocidad bajo la lluvia.
+Boosts the Pokémon's Speed in sunshine.
+Aumenta su Velocidad bajo el sol.
+Raises the likelihood of meeting wild Pokémon.
+Aumenta la probabilidad de encontrar Pokémon salvajes.
+The Pokémon copies a foe's Ability.
+Copia la Habilidad del rival.
+Raises the Pokémon's Attack stat.
+Aumenta el Ataque del Pokémon.
+Contact with the Pokémon may poison the attacker.
+El contacto con el Pokémon puede envenenar al atacante.
+The Pokémon is protected from flinching.
+Lo protege de retroceder.
+Prevents the Pokémon from becoming frozen.
+Impide que el Pokémon se congele.
+Prevents the Pokémon from getting a burn.
+Impide que el Pokémon sufra quemaduras.
+Prevents Steel-type Pokémon from escaping.
+Impide que los Pokémon de tipo Acero huyan.
+Gives full immunity to all sound-based moves.
+Inmunidad total a los movimientos sonoros.
+The Pokémon gradually regains HP in rain.
+Recupera PS gradualmente bajo la lluvia.
+The Pokémon summons a sandstorm in battle.
+Provoca una tormenta de arena en combate.
+The Pokémon raises the foe's PP usage.
+Hace que el rival gaste más PP.
+Ups resistance to Fire- and Ice-type moves.
+Aumenta la resistencia a movimientos de tipo Fuego y Hielo.
+The Pokémon awakens quickly from sleep.
+Se despierta rápidamente del sueño.
+Contact with the Pokémon may burn the attacker.
+El contacto con el Pokémon puede quemar al atacante.
+Enables a sure getaway from wild Pokémon.
+Permite huir seguro de Pokémon salvajes.
+Prevents other Pokémon from lowering accuracy.
+Impide que otros Pokémon le reduzcan la precisión.
+Prevents other Pokémon from lowering Attack stat.
+Impide que otros Pokémon le reduzcan el Ataque.
+The Pokémon may pick up items.
+El Pokémon puede recoger objetos.
+Pokémon can't attack on consecutive turns.
+El Pokémon no puede atacar en turnos consecutivos.
+Boosts the Attack stat, but lowers accuracy.
+Aumenta el Ataque, pero reduce la precisión.
+Contact with the Pokémon may cause infatuation.
+El contacto con el Pokémon puede causar enamoramiento.
+Ups Sp. Atk if another Pokémon has Plus or Minus.
+Sube el At. Esp. si otro Pokémon tiene Más o Menos.
+Castform transforms with the weather.
+Castform se transforma según el clima.
+Protects the Pokémon from item theft.
+Protege al Pokémon del robo de objetos.
+The Pokémon may heal its own status problems.
+El Pokémon puede curar sus propios problemas de estado.
+Boosts Attack if there is a status problem.
+Aumenta el Ataque si tiene un problema de estado.
+Ups Defense if there is a status problem.
+Aumenta la Defensa si tiene un problema de estado.
+Damages attackers using any draining move.
+Daña a los atacantes que usan movimientos de drenaje.
+Powers up Grass-type moves in a pinch.
+Potencia los movimientos de tipo Planta en un apuro.
+Powers up Fire-type moves in a pinch.
+Potencia los movimientos de tipo Fuego en un apuro.
+Powers up Water-type moves in a pinch.
+Potencia los movimientos de tipo Agua en un apuro.
+Powers up Bug-type moves in a pinch.
+Potencia los movimientos de tipo Bicho en un apuro.
+Protects the Pokémon from recoil damage.
+Protege al Pokémon del daño de retroceso.
+Turns the sunlight harsh if it is in battle.
+Intensifica el sol al entrar en combate.
+Prevents the foe from fleeing.
+Impide que el rival huya.
+Raises evasion if the Pokémon is confused.
+Aumenta la evasión si el Pokémon está confuso.
+Raises Speed if hit by an Electric-type move.
+Aumenta la Velocidad si lo alcanza un movimiento Eléctrico.
+Deals more damage to a foe of the same gender.
+Causa más daño a un rival del mismo sexo.
+Raises Speed each time the Pokémon flinches.
+Aumenta la Velocidad cada vez que retrocede.
+Raises evasion in a hailstorm.
+Aumenta la evasión durante una granizada.
+Encourages the early use of a held Berry.
+Fomenta el uso anticipado de una Baya equipada.
+Maxes Attack after taking a critical hit.
+Maximiza el Ataque tras recibir un golpe crítico.
+Raises Speed if a held item is used.
+Aumenta la Velocidad si se usa un objeto equipado.
+Weakens the power of Fire-type moves.
+Debilita los movimientos de tipo Fuego.
+The Pokémon is prone to wild stat changes.
+El Pokémon es propenso a cambios de características descontrolados.
+Reduces HP if it is hot. Water restores HP.
+Pierde PS con calor. El agua le restaura PS.
+Adjusts power according to a foe's defenses.
+Ajusta la potencia según las defensas del rival.
+Boosts the power of punching moves.
+Aumenta la potencia de los movimientos de puñetazo.
+Restores HP if the Pokémon is poisoned.
+Restaura PS si el Pokémon está envenenado.
+Powers up moves of the same type.
+Potencia los movimientos de su mismo tipo.
+Increases the frequency of multi-strike moves.
+Aumenta la frecuencia de los movimientos de varios golpes.
+Heals status problems if it is raining.
+Cura los problemas de estado si llueve.
+In sunshine, Sp. Atk is boosted but HP decreases.
+Con sol, aumenta el At. Esp. pero disminuyen los PS.
+Boosts Speed if there is a status problem.
+Aumenta la Velocidad si tiene un problema de estado.
+All the Pokémon's moves become the Normal type.
+Todos los movimientos del Pokémon pasan a ser de tipo Normal.
+Powers up moves if they become critical hits.
+Potencia los movimientos si son golpes críticos.
+The Pokémon only takes damage from attacks.
+Solo recibe daño de los ataques.
+Ensures attacks by or against the Pokémon land.
+Asegura que los ataques del Pokémon y contra él den en el blanco.
+The Pokémon moves after all other Pokémon do.
+El Pokémon se mueve después de todos los demás.
+Powers up the Pokémon's weaker moves.
+Potencia los movimientos más débiles del Pokémon.
+Prevents problems with status in sunny weather.
+Evita los problemas de estado con tiempo soleado.
+The Pokémon can't use any held items.
+El Pokémon no puede usar objetos equipados.
+Moves can be used regardless of Abilities.
+Permite usar movimientos sin importar las Habilidades.
+Heightens the critical-hit ratios of moves.
+Aumenta el índice de golpes críticos de los movimientos.
+Damages the attacker landing the finishing hit.
+Daña al atacante que le da el golpe final.
+Senses a foe's dangerous moves.
+Detecta los movimientos peligrosos del rival.
+Determines what moves a foe has.
+Descubre qué movimientos tiene el rival.
+Ignores any stat changes in the Pokémon.
+Ignora cualquier cambio de características del rival.
+Powers up "not very effective" moves.
+Potencia los movimientos "poco eficaces".
+Reduces damage from super-effective attacks.
+Reduce el daño de los ataques supereficaces.
+Temporarily halves Attack and Speed.
+Reduce a la mitad el Ataque y la Velocidad temporalmente.
+Enables moves to hit Ghost-type Pokémon.
+Permite que los movimientos alcancen a los Pokémon de tipo Fantasma.
+Draws in all Water-type moves to up Sp. Attack.
+Atrae todos los movimientos de tipo Agua y sube el At. Esp.
+The Pokémon gradually regains HP in a hailstorm.
+Recupera PS gradualmente durante una granizada.
+The Pokémon summons a hailstorm in battle.
+Provoca una granizada en combate.
+The Pokémon may gather Honey from somewhere.
+Puede recoger miel de algún sitio.
+The Pokémon can check a foe's held item.
+Permite ver el objeto equipado del rival.
+Powers up moves that have recoil damage.
+Potencia los movimientos con daño de retroceso.
+Changes type to match the held Plate.
+Cambia su tipo al de la Tabla que lleve.
+Powers up party Pokémon when it is sunny.
+Potencia a los Pokémon del equipo cuando hace sol.
+Reduces a sleeping foe's HP.
+Reduce los PS de un rival dormido.
+Steals an item when hit by another Pokémon.
+Roba un objeto cuando otro Pokémon lo golpea.
+Removes added effects to increase move damage.
+Elimina los efectos secundarios para aumentar el daño.
+Makes stat changes have an opposite effect.
+Invierte el efecto de los cambios de características.
+Makes the foe nervous and unable to eat Berries.
+Pone nervioso al rival y no puede comer Bayas.
+When its stats are lowered its Attack increases.
+Si le reducen las características, aumenta su Ataque.
+Lowers stats when HP becomes half or less.
+Reduce sus características si los PS bajan a la mitad o menos.
+May disable a move used on the Pokémon.
+Puede anular un movimiento usado contra el Pokémon.
+May heal an ally's status conditions.
+Puede curar los problemas de estado de un aliado.
+Reduces damage done to allies.
+Reduce el daño que reciben los aliados.
+Physical attacks lower Defense and raise Speed.
+Los ataques físicos reducen la Defensa y aumentan la Velocidad.
+Doubles the Pokémon's weight.
+Duplica el peso del Pokémon.
+Halves the Pokémon's weight.
+Reduce a la mitad el peso del Pokémon.
+Reduces damage when HP is full.
+Reduce el daño cuando los PS están al máximo.
+Powers up physical attacks when poisoned.
+Potencia los ataques físicos si está envenenado.
+Powers up special attacks when burned.
+Potencia los ataques especiales si está quemado.
+May create another Berry after one is used.
+Puede crear otra Baya tras usar una.
+Anticipates an ally's attack and dodges it.
+Prevé el ataque de un aliado y lo esquiva.
+Raises one stat and lowers another.
+Aumenta una característica y reduce otra.
+Protects the Pokémon from damage from weather.
+Protege al Pokémon del daño del clima.
+May poison targets when a Pokémon makes contact.
+Puede envenenar al objetivo cuando un Pokémon hace contacto.
+Restores a little HP when withdrawn from battle.
+Restaura algunos PS al retirarse del combate.
+Protects from Defense-lowering attacks.
+Protege de los ataques que reducen la Defensa.
+Boosts the Pokémon's Speed in a sandstorm.
+Aumenta la Velocidad del Pokémon durante una tormenta de arena.
+Makes status-changing moves more likely to miss.
+Hace que los movimientos de estado fallen más.
+Boosts move power when the Pokémon moves last.
+Aumenta la potencia de los movimientos si el Pokémon se mueve el último.
+Comes out disguised as the Pokémon in back.
+Sale disfrazado del Pokémon que tiene detrás.
+It transforms itself into the Pokémon it is facing.
+Se transforma en el Pokémon al que se enfrenta.
+Passes through the foe's barrier and strikes.
+Atraviesa la barrera del rival y ataca.
+Contact with this Pokémon spreads this Ability.
+El contacto con este Pokémon propaga esta Habilidad.
+Boosts Attack after knocking out any Pokémon.
+Aumenta el Ataque tras debilitar a cualquier Pokémon.
+Raises Attack when hit by a Dark-type move.
+Aumenta el Ataque si lo alcanza un movimiento de tipo Siniestro.
+Some move types scare it and boost its Speed.
+Ciertos tipos de movimiento lo asustan y aumentan su Velocidad.
+Reflects status-changing moves.
+Refleja los movimientos de estado.
+Boosts Attack when hit by a Grass-type move.
+Aumenta el Ataque si lo alcanza un movimiento de tipo Planta.
+Gives priority to a status move.
+Da prioridad a un movimiento de estado.
+Boosts certain moves' power in a sandstorm.
+Aumenta la potencia de ciertos movimientos en una tormenta de arena.
+Inflicts damage to the Pokémon on contact.
+Daña al Pokémon si hace contacto.
+Changes the Pokémon's shape when HP is halved.
+Cambia la forma del Pokémon cuando los PS se reducen a la mitad.
+Boosts the accuracy of its allies and itself.
+Aumenta la precisión de sus aliados y la suya.
+Protects against attacks that limit move choices.
+Protege de los ataques que limitan la elección de movimientos.
+Protects Grass-type allies from stat/status effects.
+Protege a los aliados de tipo Planta de efectos de características y estado.
+Restores HP as well when the Pokémon eats a Berry.
+También restaura PS cuando el Pokémon come una Baya.
+It changes type to that of the move it's about to use.
+Cambia su tipo al del movimiento que va a usar.
+Halves the damage from physical moves.
+Reduce a la mitad el daño de los movimientos físicos.
+Steals the held item of a Pokémon it hits.
+Roba el objeto equipado del Pokémon al que golpea.
+Protects the Pokémon from some ball and bomb moves.
+Protege al Pokémon de algunos movimientos de bola y bomba.
+Sharply boosts Sp. Atk when a stat is lowered.
+Aumenta mucho el At. Esp. cuando le reducen una característica.
+Boosts the power of biting moves.
+Aumenta la potencia de los movimientos de mordisco.
+Normal-type moves become Ice-type and powered up.
+Los movimientos Normales pasan a ser de tipo Hielo y se potencian.
+Prevents itself and allies from falling asleep.
+Impide que él y sus aliados se duerman.
+Changes between Blade and Shield Forme with attacks.
+Cambia entre la forma Filo y la forma Escudo con los ataques.
+Flying-type moves gain priority when its HP is full.
+Los movimientos de tipo Volador ganan prioridad si tiene los PS al máximo.
+Powers up aura and pulse moves.
+Potencia los movimientos de aura y pulso.
+Boosts the Defense stat on Grassy Terrain.
+Aumenta la Defensa en el Campo de Hierba.
+Passes its held item to an ally that has used theirs.
+Pasa su objeto equipado a un aliado que haya usado el suyo.
+Powers up moves that make direct contact.
+Potencia los movimientos que hacen contacto directo.
+Normal-type moves become Fairy-type and powered up.
+Los movimientos Normales pasan a ser de tipo Hada y se potencian.
+Contact with it lowers the attacker's Speed stat.
+El contacto con él reduce la Velocidad del atacante.
+Normal-type moves become Flying-type and power up.
+Los movimientos Normales pasan a ser de tipo Volador y se potencian.
+Parent and child each attacks.
+Padre e hijo atacan por separado.
+Powers up each Pokémon's Dark-type moves.
+Potencia los movimientos de tipo Siniestro de todos los Pokémon.
+Powers up each Pokémon's Fairy-type moves.
+Potencia los movimientos de tipo Hada de todos los Pokémon.
+Reverses "Aura" Abilities to weaken affected moves.
+Invierte las Habilidades "Aura" para debilitar los movimientos afectados.
+Changes the weather to nullify Fire-type moves.
+Cambia el clima para anular los movimientos de tipo Fuego.
+Changes the weather to nullify Water-type moves.
+Cambia el clima para anular los movimientos de tipo Agua.
+Alters weather to remove Flying-type's weaknesses.
+Altera el clima para eliminar las debilidades del tipo Volador.
+Boosts Defense when hit by an attack.
+Aumenta la Defensa cuando lo alcanza un ataque.
+Cowardly switches out if its HP becomes half or less.
+Se retira cobardemente si los PS se reducen a la mitad o menos.
+Switches out if its HP becomes half or less.
+Se retira si los PS se reducen a la mitad o menos.
+Sharply ups Defense when hit by a Water-type move.
+Aumenta mucho la Defensa si lo alcanza un movimiento de tipo Agua.
+Its attacks are critical hits when it is poisoned.
+Sus ataques son golpes críticos si está envenenado.
+Its shell breaks if its HP becomes half or less.
+Su caparazón se rompe si los PS se reducen a la mitad o menos.
+Deals doubles damage to a target's replacement.
+Causa el doble de daño al sustituto del objetivo.
+Weakens incoming Fire-type moves and prevents burns.
+Debilita los movimientos de tipo Fuego recibidos y evita quemaduras.
+Powers up Steel-type moves.
+Potencia los movimientos de tipo Acero.
+Ups Sp. Atk if a hit makes its HP half or less.
+Aumenta el At. Esp. si un golpe reduce sus PS a la mitad o menos.
+Boosts the Pokémon's Speed stat in a hailstorm.
+Aumenta la Velocidad del Pokémon durante una granizada.
+Uses moves without making contact with the target.
+Usa movimientos sin hacer contacto con el objetivo.
+Its sound-based moves become Water-type.
+Sus movimientos sonoros pasan a ser de tipo Agua.
+Gives priority to a healing move.
+Da prioridad a un movimiento curativo.
+Normal-type moves become Electric-type and powered.
+Los movimientos Normales pasan a ser de tipo Eléctrico y se potencian.
+Doubles Speed on Electric Terrain.
+Duplica la Velocidad en el Campo Eléctrico.
+Forms a powerful school while it has a lot of HP.
+Forma un banco poderoso mientras tiene muchos PS.
+Its shroud protects it from an attack just once.
+Su manto lo protege de un ataque una sola vez.
+Defeating a foe lets it become Ash-Greninja.
+Al derrotar a un rival se convierte en Greninja Ash.
+Changes with other Cells if HP becomes half or less.
+Cambia con otras Células si los PS se reducen a la mitad o menos.
+It can poison Steel- and Poison-type targets.
+Puede envenenar a objetivos de tipo Acero y Veneno.
+It's always drowsing, and attacks without waking.
+Siempre está adormilado y ataca sin despertar.
+Makes foes unable to use priority attacks.
+Impide que los rivales usen ataques con prioridad.
+Damages an attacker that lands the finishing hit.
+Daña al atacante que le da el golpe final.
+Repeats another Pokémon's dance move immediately.
+Repite de inmediato el movimiento de baile de otro Pokémon.
+Powers up ally Pokémon's special moves.
+Potencia los movimientos especiales de los aliados.
+Resists contact damage but weaker to Fire-type.
+Resiste el daño por contacto, pero es más débil al tipo Fuego.
+Boosts Sp. Atk each time a Pokémon faints.
+Aumenta el At. Esp. cada vez que un Pokémon se debilita.
+Contact with it lowers the attacker's Speed.
+El contacto con él reduce la Velocidad del atacante.
+Copies the Ability of a defeated ally.
+Copia la Habilidad de un aliado derrotado.
+Boosts its best stat each time it deals a KO.
+Aumenta su mejor característica cada vez que debilita a un rival.
+Its type matches the memory disc it holds.
+Su tipo coincide con el disco de memoria que lleva.
+Turns the ground into Electric Terrain.
+Convierte el terreno en Campo Eléctrico.
+Turns the ground into Psychic Terrain.
+Convierte el terreno en Campo Psíquico.
+Turns the ground into Misty Terrain.
+Convierte el terreno en Campo de Niebla.
+Turns the ground into Grassy Terrain.
+Convierte el terreno en Campo de Hierba.
+Resists damage while its HP is full.
+Resiste el daño mientras tiene los PS al máximo.
+Powers up moves that are super-effective.
+Potencia los movimientos supereficaces.
+Boosts Attack when entering a battle.
+Aumenta el Ataque al entrar en combate.
+Boosts Defense when entering a battle.
+Aumenta la Defensa al entrar en combate.
+Retrieves the first thrown Poké Ball if it failed.
+Recupera la primera Poké Ball lanzada si falló.
+Scatters Speed-lowering cotton fluff when hit.
+Al ser golpeado, esparce pelusa que reduce la Velocidad.
+This Pokémon's moves cannot be redirected.
+Sus movimientos no pueden ser redirigidos.
+Bounces back stat-lowering effects.
+Devuelve los efectos que reducen características.
+Catches prey via Surf or Dive, spits it out when hit.
+Atrapa presas con Surf o Buceo y las escupe al ser golpeado.
+Boosts Speed drastically if hit by a Fire or Water move.
+Aumenta muchísimo la Velocidad si lo alcanza un movimiento de Fuego o Agua.
+Powers up own sound moves. Resists other sound moves.
+Potencia sus movimientos sonoros y resiste los demás.
+Creates a sandstorm when hit by an attack.
+Crea una tormenta de arena al recibir un ataque.
+Halves the damage taken from special moves.
+Reduce a la mitad el daño de los movimientos especiales.
+Ripens Berries and doubles their effect.
+Madura las Bayas y duplica su efecto.
+Blocks a physical hit, but the ice head breaks.
+Bloquea un golpe físico, pero se rompe la cabeza de hielo.
+Just being next to the Pokémon powers up moves.
+Solo con estar junto al Pokémon se potencian los movimientos.
+Changes type depending on the terrain.
+Cambia de tipo según el terreno.
+On entering battle, clears effects of Reflect, etc.
+Al entrar en combate, elimina los efectos de Reflejo, etc.
+Powers up ally Pokémon's Steel-type moves.
+Potencia los movimientos de tipo Acero de los aliados.
+Both Pokémon faint 3 turns after taking a contact hit.
+Ambos Pokémon se debilitan 3 turnos después de recibir un golpe de contacto.
+Swaps Abilities with contact-making Pokémon.
+Intercambia Habilidades con los Pokémon que hacen contacto.
+Boosts Attack, but allows only one move to be used.
+Aumenta el Ataque, pero solo permite usar un movimiento.
+Nullifies the effects of all other Abilities.
+Anula los efectos de todas las demás Habilidades.
+Protects the Pokémon and its allies from poisoning.
+Protege al Pokémon y a sus aliados del envenenamiento.
+Changes between Full Belly and Hangry Mode each turn.
+Alterna entre el modo Saciado y el modo Voraz cada turno.
+Enables the Pokémon to move first occasionally.
+Permite al Pokémon moverse primero de vez en cuando.
+The Pokémon's contact moves ignore protections.
+Los movimientos de contacto del Pokémon ignoran las protecciones.
+Removes all allies' stat changes on joining battle.
+Elimina los cambios de características de los aliados al entrar en combate.
+Powers up Electric-type moves.
+Potencia los movimientos de tipo Eléctrico.
+Powers up Dragon-type moves.
+Potencia los movimientos de tipo Dragón.
+When knocking out a target, raises Attack.
+Al debilitar a un objetivo, aumenta el Ataque.
+When knocking out a target, raises Sp. Atk.
+Al debilitar a un objetivo, aumenta el At. Esp.
+Combines Unnerve and Chilling Neigh Abilities.
+Combina las Habilidades Nerviosismo y Relincho Blanco.
+Combines Unnerve and Grim Neigh Abilities.
+Combina las Habilidades Nerviosismo y Relincho Negro.
+The Pokémon summons a snowstorm in battle.
+Cuando entra en combate invoca una nevada que dura 5 turnos. Si el Pokémon lleva equipada Roca helada durará 8 turnos.
+Changes type to the first selected move.
+Cambia su tipo al del movimiento que va a usar, antes de usarlo. Aunque el ataque falle cambiará su tipo igualmente.
+Defeating a foe powers up the user one time.
+Al derrotar a un rival, los vínculos con su entrenador se refuerzan y se convierte en Greninja Ash.
+Boosts Attack when entering battle one time.
+Aumenta el Ataque del usuario en un nivel la primera vez que entra en combate.
+Boosts Defense when entering battle one time.
+Aumenta la Defensa del usuario en un nivel la primera vez que entra en combate.
+Gets a powerful boost if a hit makes its HP half or less.
+Cuando un ataque reduce sus PS a la mitad, un arrebato de cólera reduce su Defensa y su Defensa Especial, pero aumenta su Ataque, su Ataque Especial y su Velocidad.
+Prevents opposing Pokémon from using priority moves.
+La extraña cola que le envuelve la cabeza impide al rival usar movimientos con prioridad contra él y sus aliados.
+Lowers the Sp. Def of all Pokémon except the user.
+Reduce la Defensa Especial de todos los demás Pokémon con el poder de sus abalorios malditos.
+Pairs up and commands with an active Dondozo.
+Si al entrar en combate coincide con un Dondozo aliado, se cuela en el interior de su boca para tomar el control.
+Copies an ally's stat changes upon entry to battle.
+Al entrar en combate, copia los cambios en las características de su aliado.
+Reuses an eaten Berry at the end of the next turn.
+Cuando ingiere una baya, la regurgita al final del siguiente turno y se la come por segunda vez.
+Restores HP if hit by a Ground-type move.
+Si lo alcanza un movimiento de tipo Tierra, recupera PS en vez de sufrir daño.
+The Pokémon becomes charged upon taking damage.
+Su cuerpo se carga de electricidad al recibir daño, lo que potencia su siguiente movimiento de tipo Eléctrico.
+The Pokémon becomes immune to status moves.
+Su robusto cuerpo de oro inoxidable lo hace inmune frente a movimientos de estado de otros Pokémon.
+Boosts Atk if intimidated and immune to being forced out.
+Aumenta su Ataque si sufre los efectos de Intimidación. También anula movimientos y objetos que fuercen el cambio de Pokémon.
+Turns the ground into Electric Terrain and boosts Sp. Atk.
+Crea un campo eléctrico al entrar en combate. Si hay un campo eléctrico, su Ataque Especial aumenta gracias a su motor futurista.
+Status moves are unimpeded by this Ability but slower to use.
+El Pokémon siempre actúa con lentitud cuando usa movimientos de estado, pero estos no se ven afectados por la habilidad del objetivo.
+Copies an opponent's stat boost during a turn.
+Copia las mejoras en las características del rival, aprovechándose de la situación.
+Turns the sunlight harsh while boosing Attack.
+El tiempo pasa a ser soleado cuando entra en combate. Si hace mucho sol, su Ataque aumenta gracias a su pulso primigenio.
+Boosts its best stat in harsh sunlight.
+Si hace sol o lleva un tanque de Energía Potenciadora, aumenta su característica más alta.
+Gains protection from status effects and Ghost-type moves.
+Su sal pura lo protege de los problemas de estado y reduce a la mitad el daño que recibe de ataques de tipo Fantasma.
+Boosts its best stat in Electric Terrain.
+Si hay un campo eléctrico en el terreno de combate o lleva un tanque de Energía Potenciadora, aumenta su característica más alta.
+Powers up Rock-type moves.
+Potencia los movimientos de tipo Roca del usuario en un 50%.
+Turns the ground into Grassy Terrain upon taking damage.
+Crea un campo de hierba al recibir un ataque.
+Powers up slicing moves.
+Aumenta la potencia de los movimientos cortantes en un 50%.
+Boosts the power of its moves with every fainted ally.
+Al entrar en combate, su Ataque y su Ataque Especial aumentan un poco por cada miembro del equipo que haya sido derrotado hasta el momento.
+Lowers the Defense of all Pokémon except the user.
+Reduce la Defensa de todos los demás Pokémon con el poder de su espada maldita.
+Lowers the Attack of all Pokémon except the user.
+Reduce el Ataque de todos los demás Pokémon con el poder de sus tablillas malditas.
+Boosts Atk when hit by a Fire-type move and prevents burns.
+Evita las quemaduras y, si lo alcanza un movimiento de tipo Fuego, aumenta su Ataque.
+Scatters poison spikes when hit by physical moves.
+Al recibir daño de un ataque físico, lanza una trampa de púas tóxicas a los pies del rival.
+Lowers the Sp. Atk of all Pokémon except the user.
+Reduce el Ataque Especial de todos los demás Pokémon con el poder de su caldero maldito.
+Fire-type moves deal no damage and sharply boost Defense.
+Si lo alcanza un movimiento de tipo Fuego, aumenta mucho su Defensa en vez de sufrir daño.
+The Pokémon becomes charged from taking wind damage.
+Su cuerpo se carga de electricidad si lo alcanza un movimiento que usa viento, lo que potencia su siguiente movimiento de tipo Eléctrico.
+Boosts Attack in Tailwind or when attacked by wind moves.
+Si sopla un Viento Afín o lo alcanza un movimiento que usa viento, aumenta su Ataque. Tampoco recibe daño de este último.
+Transforms into its Hero Form when it switches out.
+Adopta la Forma Heroica cuando se retira del combate.
+Lowers the foe's evasion once per battle.
+Al entrar en combate por primera vez, esparce un aroma dulzón a néctar que reduce la Evasión del rival.
+Restores ally's HP a little when entering battle.
+Al entrar en combate, restaura algunos PS de su aliado como muestra de hospitalidad.
+May badly poison targets when the user attacks.
+Gracias al poder de su cadena impregnada de toxinas, puede envenenar gravemente al Pokémon al que ataque.
+Prevents accuracy loss. Ignores Ghost immunities.
+Alcanza a Pokémon de tipo Fantasma con movimientos de tipo Normal o Lucha. Su Precisión no se puede reducir e ignora los cambios en la Evasión del objetivo.
+The user's shining mask raises its Speed stat.
+Al evocar viejos recuerdos, el Pokémon hace brillar la Máscara Turquesa y aumenta su Velocidad.
+The user's shining mask raises its Sp. Def stat.
+Al evocar viejos recuerdos, el Pokémon hace brillar la Máscara Horno y aumenta su Ataque.
+The user's shining mask raises its Attack stat.
+Al evocar viejos recuerdos, el Pokémon hace brillar la Máscara Fuente y aumenta su Defensa Especial.
+The user's shining mask raises its Defense stat.
+Al evocar viejos recuerdos, el Pokémon hace brillar la Máscara Cimiento y aumenta su Defensa.
+Moves that inflict poison also cause confusion.
+Los rivales que Pecharunt envenene con sus movimientos también sufrirán confusión.
+Enters Terastal Form when sent out.
+Al entrar en combate, adopta la Forma Teracristal tras absorber la energía de su alrededor.
+Resists all types when HP is full.
+Su caparazón encierra energía de todos los tipos. Gracias a ello, si sus PS están al máximo, el movimiento que lo alcance no será muy eficaz.
+Eliminates all weather and terrain.
+Cuando Terapagos adopta la Forma Astral, anula todos los efectos del tiempo atmosférico y de los campos que haya en el terreno gracias a su poder oculto.
+Uses its moves as if in sunny weather.
+Usa sus movimientos como si hiciera sol.
+Normal-type moves become Dragon-type and powered.
+Sus movimientos de tipo Normal pasan a ser de tipo Dragón y son más potentes.
+Contact moves deals a quarter of damage against protections.
+Sus movimientos de contacto causan un cuarto del daño aunque el rival se proteja.
+Burns the attacker when hit by a damaging move.
+Quema al atacante cuando recibe un movimiento que causa daño.
+Powers up Fire-type moves.
+Potencia los movimientos de tipo Fuego.
+Immune to Ground-type moves. Boosts best stat when it deals a KO.
+Inmune a los movimientos de tipo Tierra. Al debilitar a un rival, sube su mejor característica.
+Halves the damage from contact moves.
+Reduce a la mitad el daño de los movimientos de contacto.

@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Caja de municion de los almacenes (MGS1) que se abre como un cofre: la tapa se levanta y dentro esta el objeto clave.
+Hoja de personaje de 4x4 fotogramas de 64x32 de arte (la caja ocupa 9..39 del fotograma: el evento va en la casilla
+derecha de las dos que ocupa): fila abajo = cerrada, izquierda/derecha = abriendose, arriba = abierta (con lo de dentro).
+Los colores y el dibujo son los de ammo_boxes (tools/blocks/hangar_rooms.py). Salida: work/blocks/chest_ammo.png (dentro una
+caja de carton), chest_chaff.png (dentro granadas chaff), chest_c4.png (el C4 de la Armeria) y chest_empty.png (abierta y vacia, cuando ya se cogio)"""
+from PIL import Image, ImageDraw
+def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+def lerp(a, b, f): a, b = hexc(a), hexc(b); return tuple(int(p * (1 - f) + q * f) for p, q in zip(a, b))
+FW, FH = 64, 32
+X0, X1, Y1 = 9, 39, FH - 1                                                      # caja: 30 de ancho
+Y0 = Y1 - 21; TOP = Y0 + 9                                                      # tapa (9) y frente
+def frame(stage, inside):                                                       # 0 cerrada .. 3 abierta
+    im = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    def R(a, b, c, e, col): d.rectangle((a, b, c - 1, e - 1), fill=col if isinstance(col, tuple) else hexc(col))
+    for k, yy in enumerate(range(TOP + 2, Y1)): R(X0, yy, X1, yy + 1, lerp("#525936", "#3a3f26", k / max(1, Y1 - TOP - 3)))   # frente
+    R(X0, TOP, X1, TOP + 2, "#9aa170")                                          # canto iluminado
+    R((X0 + X1) // 2 - 6, TOP + 4, (X0 + X1) // 2 + 6, TOP + 6, "#c9c08a")       # rotulo
+    for hx in (X0 - 1, X1 - 1): R(hx, TOP + 3, hx + 2, TOP + 7, "#2a2d1c")       # asas
+    if stage == 0:
+        R(X0, Y0, X1, TOP, "#717850"); R(X0, Y0, X1, Y0 + 1, "#949b6c"); R(X0 + 1, Y0 + 3, X1 - 1, Y0 + 4, "#5d643f")
+        for cx in (X0 + 4, X1 - 7): R(cx, Y0 + 2, cx + 3, Y0 + 6, "#3f442a"); R(cx, Y0 + 2, cx + 3, Y0 + 3, "#a9a77a")   # cierres
+        d.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc("#2a2d1c"))
+        return im
+    R(X0, Y0, X1, TOP, "#1d2014"); R(X0 + 1, Y0 + 1, X1 - 1, Y0 + 3, "#14170e")  # por dentro, en sombra
+    if stage == 3 and inside == "box":                                          # lo de dentro: una caja de carton doblada
+        R(X0 + 8, Y0 + 3, X1 - 8, TOP - 1, "#b08f5f"); R(X0 + 8, Y0 + 3, X1 - 8, Y0 + 4, "#d2b07a")
+        R((X0 + X1) // 2 - 1, Y0 + 3, (X0 + X1) // 2 + 1, TOP - 1, "#8a6a42")
+    if stage == 3 and inside == "goggles":                                      # gafas termicas: cinta oliva y dos lentes oscuras con brillo
+        R(X0 + 3, Y0 + 4, X1 - 3, Y0 + 6, "#6b7140")                                 # cinta
+        R(X0 + 7, Y0 + 2, X1 - 7, TOP, "#4f5559"); R(X0 + 7, Y0 + 2, X1 - 7, Y0 + 3, "#9aa2a6")   # carcasa acero, canto claro
+        for lx in (X0 + 9, X0 + 16):
+            R(lx, Y0 + 4, lx + 5, TOP - 1, "#2f5a40"); R(lx + 1, Y0 + 4, lx + 3, Y0 + 5, "#8fd0a0")   # lentes verdes con brillo
+    if stage == 3 and inside == "chaff":                                        # dos granadas chaff (cuerpo gris, banda roja, espoleta)
+        for gx in (X0 + 9, X0 + 17):
+            R(gx, Y0 + 3, gx + 5, TOP - 1, "#8d9599"); R(gx, Y0 + 3, gx + 5, Y0 + 4, "#b9c0c3")
+            R(gx, Y0 + 5, gx + 5, Y0 + 6, "#b3473c"); R(gx + 2, Y0 + 2, gx + 4, Y0 + 3, "#5b6266")
+    if stage == 3 and inside == "c4":                                           # C4: bloque de explosivo plastico con su cinta y el detonador
+        R(X0 + 8, Y0 + 3, X1 - 8, TOP - 1, "#cbbf92"); R(X0 + 8, Y0 + 3, X1 - 8, Y0 + 4, "#e6dcb8")
+        for tx in (X0 + 11, X1 - 13): R(tx, Y0 + 3, tx + 2, TOP - 1, "#4d5638")
+        R(X0 + 15, Y0 + 2, X0 + 19, Y0 + 5, "#5f6878"); R(X0 + 16, Y0 + 3, X0 + 17, Y0 + 4, "#e35548")
+    lh = {1: 4, 2: 8, 3: 11}[stage]                                             # la tapa, levantandose hacia atras (se ve su cara de dentro)
+    R(X0, Y0 - lh, X1, Y0 + 1, "#5d643f"); R(X0, Y0 - lh, X1, Y0 - lh + 1, "#949b6c")
+    R(X0 + 1, Y0 - lh + 2, X1 - 1, Y0, "#4a5032")
+    d.rectangle((X0, Y0 - lh, X1 - 1, Y0), outline=hexc("#2a2d1c"))
+    d.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc("#2a2d1c"))
+    return im
+for name, inside in (("chest_ammo", "box"), ("chest_chaff", "chaff"), ("chest_goggles", "goggles"), ("chest_c4", "c4"), ("chest_empty", None)):   # (vacia: ya cogido)
+    sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
+    for row, stage in enumerate((0, 1, 2, 3)):                                  # abajo, izquierda, derecha, arriba
+        for col in range(4): sheet.alpha_composite(frame(stage, inside), (col * FW, row * FH))
+    sheet.resize((FW * 8, FH * 8), Image.NEAREST).save(f"work/blocks/{name}.png")
+    print(f"{name}.png")

@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Animacion VS de entrenadores especiales (la de lider de gimnasio de Essentials, estilo HGSS): por cada uno, su retrato
+(hgss_vs_TIPO.png, 192x128: de la cabeza a la cintura, 96x64 de arte a x2) y su barra (hgss_vsBar_TIPO.png: la de
+ROCKETBOSS de Essentials, recoloreada con dos tonos). Essentials la pone sola si existen los dos archivos.
+Uso: python3 tools/vs_trainer.py"""
+from PIL import Image
+import numpy as np
+
+G = "game/Graphics/Transitions/"
+# tipo: (imagen pixelada del retrato, esquina de arriba a la izquierda del recorte de 96x64, tono oscuro y claro de la barra)
+VS = {"OCELOT": ("work/gemini/b2/tr_ocelot_A_px.png", (2, 2), (46, 30, 24), (226, 210, 196))}   # (el marron de su abrigo)
+
+base = np.array(Image.open(G + "hgss_vsBar_ROCKETBOSS.png").convert("RGBA")).astype(float)
+lum = (0.3 * base[..., 0] + 0.59 * base[..., 1] + 0.11 * base[..., 2]) / 255
+for tr, (src, (x, y), lo, hi) in VS.items():
+    Image.open(src).convert("RGBA").crop((x, y, x + 96, y + 64)).resize((192, 128), Image.NEAREST).save(G + f"hgss_vs_{tr}.png")
+    bar = base.copy(); bar[..., :3] = np.array(lo) + (np.array(hi) - np.array(lo)) * lum[..., None]
+    Image.fromarray(bar.astype(np.uint8)).save(G + f"hgss_vsBar_{tr}.png")
+    print(tr, "listo")

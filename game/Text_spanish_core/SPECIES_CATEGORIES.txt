@@ -1,0 +1,1474 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[SPECIES_CATEGORIES]
+Seed
+Semilla
+Lizard
+Lagarto
+Flame
+Llama
+Tiny Turtle
+Tortuguita
+Turtle
+Tortuga
+Shellfish
+Marisco
+Worm
+Gusano
+Cocoon
+Capullo
+Butterfly
+Mariposa
+Hairy Bug
+Peludo
+Poison Bee
+Abeja Venenosa
+Tiny Bird
+Pajarito
+Bird
+Pájaro
+Mouse
+Ratón
+Beak
+Pico
+Snake
+Serpiente
+Cobra
+Cobra
+Poison Pin
+Aguja Venenosa
+Drill
+Taladro
+Fairy
+Hada
+Fox
+Zorro
+Balloon
+Globo
+Bat
+Murciélago
+Weed
+Hierbajo
+Flower
+Flor
+Mushroom
+Hongo
+Insect
+Insecto
+Poison Moth
+Polilla Venenosa
+Mole
+Topo
+Scratch Cat
+Gato Arañazo
+Classy Cat
+Gato Distinguido
+Duck
+Pato
+Pig Monkey
+Mono Cerdo
+Puppy
+Cachorro
+Legendary
+Legendario
+Tadpole
+Renacuajo
+Psi
+Psi
+Superpower
+Superpoder
+Flycatcher
+Atrapamoscas
+Jellyfish
+Medusa
+Rock
+Roca
+Megaton
+Megatón
+Fire Horse
+Caballo Fuego
+Dopey
+Bobo
+Hermit Crab
+Ermitaño
+Magnet
+Imán
+Wild Duck
+Pato Salvaje
+Twin Bird
+Pájaro Gemelo
+Triple Bird
+Pájaro Triple
+Sea Lion
+León Marino
+Sludge
+Lodo
+Bivalve
+Bivalvo
+Gas
+Gas
+Shadow
+Sombra
+Rock Snake
+Serpiente Roca
+Hypnosis
+Hipnosis
+River Crab
+Cangrejo de Río
+Pincer
+Pinza
+Ball
+Bola
+Egg
+Huevo
+Coconut
+Coco
+Lonely
+Solitario
+Bone Keeper
+Guardahuesos
+Kicking
+Patada
+Punching
+Puñetazo
+Licking
+Lametón
+Poison Gas
+Gas Venenoso
+Spikes
+Púas
+Vine
+Enredadera
+Parent
+Progenitor
+Dragon
+Dragón
+Goldfish
+Pez Dorado
+Star Shape
+Forma de Estrella
+Mysterious
+Misterioso
+Barrier
+Barrera
+Mantis
+Mantis
+Human Shape
+Forma Humana
+Electric
+Eléctrico
+Spitfire
+Escupefuego
+Stag Beetle
+Ciervo Volante
+Wild Bull
+Toro Salvaje
+Fish
+Pez
+Atrocious
+Atroz
+Transport
+Transporte
+Transform
+Transformación
+Evolution
+Evolución
+Bubble Jet
+Chorro de Burbujas
+Lightning
+Rayo
+Virtual
+Virtual
+Spiral
+Espiral
+Fossil
+Fósil
+Sleeping
+Durmiente
+Freeze
+Hielo
+Genetic
+Genético
+New Species
+Nueva Especie
+Leaf
+Hoja
+Herb
+Hierba
+Fire Mouse
+Ratón Fuego
+Volcano
+Volcán
+Big Jaw
+Mandíbula Grande
+Scout
+Explorador
+Long Body
+Cuerpo Largo
+Owl
+Búho
+Five Star
+Cinco Estrellas
+String Spit
+Escupehilo
+Long Leg
+Patilarga
+Angler
+Rape
+Light
+Luz
+Tiny Mouse
+Ratoncito
+Spike Ball
+Bola de Espinas
+Happiness
+Felicidad
+Mystic
+Místico
+Wool
+Lana
+Aqua Mouse
+Ratón Acuático
+Aqua Rabbit
+Conejo Acuático
+Imitation
+Imitación
+Frog
+Rana
+Cottonweed
+Algodón
+Long Tail
+Cola Larga
+Sun
+Sol
+Clear Wing
+Alas Cristalinas
+Water Fish
+Pez de Agua
+Moonlight
+Luz de Luna
+Darkness
+Oscuridad
+Royal
+Real
+Screech
+Chillido
+Symbol
+Símbolo
+Patient
+Paciente
+Long Neck
+Cuello Largo
+Bagworm
+Bolsa de Gusano
+Land Snake
+Serpiente Terrestre
+Fly Scorpion
+Escorpión Volador
+Iron Snake
+Serpiente de Hierro
+Mold
+Moho
+Single Horn
+Cuerno Único
+Sharp Claw
+Garra Afilada
+Little Bear
+Osito
+Hibernator
+Hibernante
+Lava
+Lava
+Pig
+Cerdo
+Swine
+Puerco
+Coral
+Coral
+Jet
+Reactor
+Delivery
+Reparto
+Kite
+Cometa
+Armor Bird
+Pájaro Armadura
+Dark
+Oscuro
+Long Nose
+Nariz Larga
+Armor
+Armadura
+Big Horn
+Cuerno Grande
+Painter
+Pintor
+Scuffle
+Pelea
+Handstand
+Pino
+Kiss
+Beso
+Live Coal
+Ascua
+Milk Cow
+Vaca Lechera
+Thunder
+Trueno
+Aurora
+Aurora
+Rock Skin
+Piel de Roca
+Hard Shell
+Concha Dura
+Diving
+Buceo
+Rainbow
+Arcoíris
+Time Travel
+Viaje en el Tiempo
+Wood Gecko
+Gecko de Madera
+Forest
+Bosque
+Chick
+Polluelo
+Young Fowl
+Ave Joven
+Blaze
+Llamarada
+Mud Fish
+Pez de Lodo
+Bite
+Mordisco
+Tiny Raccoon
+Mapachito
+Rushing
+Arremetida
+Water Weed
+Hierba Acuática
+Jolly
+Jovial
+Carefree
+Despreocupado
+Acorn
+Bellota
+Wily
+Astuto
+Wicked
+Malvado
+Tiny Swallow
+Golondrina Pequeña
+Swallow
+Golondrina
+Seagull
+Gaviota
+Water Bird
+Ave Acuática
+Feeling
+Sentimiento
+Emotion
+Emoción
+Embrace
+Abrazo
+Pond Skater
+Zapatero
+Eyeball
+Globo Ocular
+Slacker
+Holgazán
+Wild Monkey
+Mono Salvaje
+Lazy
+Perezoso
+Trainee
+Aprendiz
+Ninja
+Ninja
+Shed
+Muda
+Whisper
+Susurro
+Big Voice
+Vozarrón
+Loud Noise
+Ruido Fuerte
+Guts
+Agallas
+Arm Thrust
+Empujón
+Polka Dot
+Lunares
+Compass
+Brújula
+Kitten
+Gatito
+Prim
+Remilgado
+Deceiver
+Impostor
+Iron Armor
+Armadura de Hierro
+Meditate
+Meditación
+Discharge
+Descarga
+Cheering
+Ánimo
+Firefly
+Luciérnaga
+Thorn
+Espina
+Stomach
+Estómago
+Poison Bag
+Bolsa Venenosa
+Savage
+Salvaje
+Brutal
+Brutal
+Ball Whale
+Ballena Bola
+Float Whale
+Ballena Flotante
+Numb
+Entumecimiento
+Eruption
+Erupción
+Coal
+Carbón
+Bounce
+Rebote
+Manipulate
+Manipulación
+Spot Panda
+Panda Manchado
+Ant Pit
+Hoyo de Hormigas
+Vibration
+Vibración
+Cactus
+Cactus
+Scarecrow
+Espantapájaros
+Cotton Bird
+Pájaro Algodón
+Humming
+Zumbido
+Cat Ferret
+Gato Hurón
+Fang Snake
+Serpiente Colmillos
+Meteorite
+Meteorito
+Whiskers
+Bigotes
+Ruffian
+Rufián
+Rogue
+Pícaro
+Clay Doll
+Muñeco de Arcilla
+Sea Lily
+Lirio de Mar
+Barnacle
+Percebe
+Old Shrimp
+Camarón Viejo
+Plate
+Placa
+Tender
+Tierno
+Weather
+Clima
+Color Swap
+Cambio de Color
+Puppet
+Marioneta
+Marionette
+Títere
+Requiem
+Réquiem
+Beckon
+Llamada
+Fruit
+Fruta
+Wind Chime
+Carrillón
+Disaster
+Desastre
+Bright
+Brillante
+Snow Hat
+Gorro de Nieve
+Face
+Cara
+Clap
+Aplauso
+Ball Roll
+Bola Rodante
+Ice Break
+Rompehielos
+Deep Sea
+Mar Profundo
+South Sea
+Mar del Sur
+Longevity
+Longevidad
+Rendezvous
+Cita
+Rock Head
+Cabeza de Roca
+Endurance
+Aguante
+Iron Ball
+Bola de Hierro
+Iron Claw
+Garra de Hierro
+Iron Leg
+Pata de Hierro
+Rock Peak
+Pico Rocoso
+Iceberg
+Iceberg
+Iron
+Hierro
+Eon
+Eón
+Sea Basin
+Cuenca Marina
+Continent
+Continente
+Sky High
+Cielo Alto
+Wish
+Deseo
+DNA
+ADN
+Tiny Leaf
+Hojita
+Grove
+Arboleda
+Chimp
+Chimpancé
+Playful
+Juguetón
+Penguin
+Pingüino
+Emperor
+Emperador
+Starling
+Estornino
+Predator
+Depredador
+Plump Mouse
+Ratón Rollizo
+Beaver
+Castor
+Cricket
+Grillo
+Flash
+Destello
+Spark
+Chispa
+Gleam Eyes
+Ojos Brillantes
+Bud
+Capullo
+Bouquet
+Ramo
+Head Butt
+Cabezazo
+Shield
+Escudo
+Moth
+Polilla
+Tiny Bee
+Abejita
+Beehive
+Colmena
+EleSquirrel
+Ardilla Eléctrica
+Sea Weasel
+Comadreja Marina
+Cherry
+Cereza
+Blossom
+Flor
+Sea Slug
+Babosa Marina
+Blimp
+Dirigible
+Rabbit
+Conejo
+Magical
+Mágico
+Big Boss
+Gran Jefe
+Catty
+Gatuno
+Tiger Cat
+Gato Tigre
+Bell
+Campana
+Skunk
+Mofeta
+Bronze
+Bronce
+Bronze Bell
+Campana de Bronce
+Bonsai
+Bonsái
+Mime
+Mimo
+Playhouse
+Casita de Juegos
+Music Note
+Nota Musical
+Forbidden
+Prohibido
+Land Shark
+Tiburón Terrestre
+Cave
+Cueva
+Mach
+Mach
+Big Eater
+Gran Comilón
+Emanation
+Emanación
+Aura
+Aura
+Hippo
+Hipopótamo
+Heavyweight
+Peso Pesado
+Scorpion
+Escorpión
+Ogre Scorpion
+Escorpión Ogro
+Toxic Mouth
+Boca Tóxica
+Bug Catcher
+Cazabichos
+Wing Fish
+Pez Alado
+Neon
+Neón
+Frost Tree
+Árbol de Escarcha
+Magnet Area
+Zona Magnética
+Thunderbolt
+Rayo
+Blast
+Explosión
+Jubilee
+Jubileo
+Ogre Darner
+Libélula Ogro
+Verdant
+Verdoso
+Fresh Snow
+Nieve Fresca
+Fang Scorpion
+Escorpión Colmillo
+Twin Tusk
+Dos Colmillos
+Blade
+Cuchilla
+Gripper
+Agarrador
+Snow Land
+Tierra Nevada
+Plasma
+Plasma
+Knowledge
+Conocimiento
+Willpower
+Voluntad
+Temporal
+Temporal
+Spatial
+Espacial
+Lava Dome
+Cúpula de Lava
+Colossal
+Colosal
+Renegade
+Renegado
+Lunar
+Lunar
+Sea Drifter
+Vagamar
+Seafaring
+Navegante
+Pitch-Black
+Negro Azabache
+Gratitude
+Gratitud
+Alpha
+Alfa
+Victory
+Victoria
+Grass Snake
+Serpiente de Hierba
+Regal
+Regio
+Fire Pig
+Cerdo de Fuego
+Mega Fire Pig
+Mega Cerdo de Fuego
+Sea Otter
+Nutria Marina
+Discipline
+Disciplina
+Formidable
+Formidable
+Lookout
+Vigía
+Loyal Dog
+Perro Leal
+Big-Hearted
+Gran Corazón
+Devious
+Taimado
+Cruel
+Cruel
+Grass Monkey
+Mono de Hierba
+Thorn Monkey
+Mono Espinoso
+High Temp
+Alta Temperatura
+Ember
+Ascua
+Spray
+Rociada
+Geyser
+Géiser
+Dream Eater
+Devorasueños
+Drowsing
+Adormilado
+Tiny Pigeon
+Palomita
+Wild Pigeon
+Paloma Salvaje
+Proud
+Orgulloso
+Electrified
+Electrificado
+Mantle
+Manto
+Ore
+Mena
+Compressed
+Comprimido
+Courting
+Cortejo
+Subterrene
+Subterráneo
+Hearing
+Oído
+Muscular
+Musculoso
+Judo
+Yudo
+Karate
+Kárate
+Sewing
+Costura
+Leaf-Wrapped
+Envuelto en Hojas
+Nurturing
+Cuidador
+Centipede
+Ciempiés
+Curlipede
+Ciempiés Rizado
+Megapede
+Megaciempiés
+Cotton Puff
+Bola de Algodón
+Windveiled
+Velo de Viento
+Bulb
+Bulbo
+Flowering
+Floreciente
+Hostile
+Hostil
+Desert Croc
+Cocodrilo del Desierto
+Intimidation
+Intimidación
+Zen Charm
+Encanto Zen
+Blazing
+Ardiente
+Rock Inn
+Posada de Roca
+Stone Home
+Casa de Piedra
+Shedding
+Muda
+Hoodlum
+Gamberro
+Avianoid
+Avianoide
+Spirit
+Espíritu
+Coffin
+Ataúd
+Prototurtle
+Protortuga
+First Bird
+Primer Pájaro
+Trash Bag
+Bolsa de Basura
+Trash Heap
+Montón de Basura
+Tricky Fox
+Zorro Astuto
+Illusion Fox
+Zorro Ilusión
+Chinchilla
+Chinchilla
+Scarf
+Bufanda
+Fixation
+Fijación
+Astral Body
+Cuerpo Astral
+Cell
+Célula
+Mitosis
+Mitosis
+Multiplying
+Multiplicación
+White Bird
+Pájaro Blanco
+Icy Snow
+Nieve Helada
+Snowstorm
+Tormenta de Nieve
+Season
+Estación
+Sky Squirrel
+Ardilla del Cielo
+Clamping
+Pinza
+Cavalry
+Caballería
+Floating
+Flotante
+Caring
+Cuidador
+Attaching
+Adhesión
+EleSpider
+Araña Eléctrica
+Thorn Seed
+Semilla Espinosa
+Thorn Pod
+Vaina Espinosa
+Gear
+Engranaje
+EleFish
+Pez Eléctrico
+Cerebral
+Cerebral
+Candle
+Vela
+Lamp
+Lámpara
+Luring
+Atracción
+Tusk
+Colmillo
+Axe Jaw
+Mandíbula Hacha
+Chill
+Escalofrío
+Freezing
+Congelación
+Crystallizing
+Cristalización
+Snail
+Caracol
+Shell Out
+Desconchado
+Trap
+Trampa
+Martial Arts
+Artes Marciales
+Automaton
+Autómata
+Sharp Blade
+Hoja Afilada
+Sword Blade
+Hoja de Espada
+Bash Buffalo
+Búfalo Golpeador
+Eaglet
+Aguilucho
+Valiant
+Valiente
+Diapered
+Con Pañal
+Bone Vulture
+Buitre de Huesos
+Anteater
+Oso Hormiguero
+Iron Ant
+Hormiga de Hierro
+Irate
+Iracundo
+Torch
+Antorcha
+Iron Will
+Voluntad de Hierro
+Cavern
+Caverna
+Grassland
+Pradera
+Cyclone
+Ciclón
+Bolt Strike
+Rayo Fulminante
+Vast White
+Blanco Inmenso
+Deep Black
+Negro Profundo
+Abundance
+Abundancia
+Boundary
+Frontera
+Colt
+Potro
+Melody
+Melodía
+Paleozoic
+Paleozoico
+Spiny Nut
+Nuez Espinosa
+Spiny Armor
+Armadura Espinosa
+Bubble Frog
+Rana Burbuja
+Digging
+Excavación
+Tiny Robin
+Petirrojito
+Scorching
+Abrasador
+Scatterdust
+Polvo Disperso
+Scale
+Escama
+Lion Cub
+Cachorro de León
+Single Bloom
+Flor Solitaria
+Garden
+Jardín
+Mount
+Montura
+Daunting
+Intimidante
+Poodle
+Caniche
+Restraint
+Contención
+Constraint
+Restricción
+Sword
+Espada
+Royal Sword
+Espada Real
+Perfume
+Perfume
+Fragrance
+Fragancia
+Cotton Candy
+Algodón de Azúcar
+Meringue
+Merengue
+Revolving
+Giratorio
+Overturning
+Volcador
+Two-Handed
+A Dos Manos
+Collective
+Colectivo
+Mock Kelp
+Falsa Alga
+Water Gun
+Pistola de Agua
+Howitzer
+Obús
+Generator
+Generador
+Royal Heir
+Heredero Real
+Despot
+Déspota
+Tundra
+Tundra
+Intertwining
+Entrelazado
+Wrestling
+Lucha Libre
+Antenna
+Antena
+Jewel
+Joya
+Soft Tissue
+Tejido Blando
+Key Ring
+Llavero
+Stump
+Tocón
+Elder Tree
+Árbol Anciano
+Pumpkin
+Calabaza
+Ice Chunk
+Bloque de Hielo
+Sound Wave
+Onda Sonora
+Life
+Vida
+Destruction
+Destrucción
+Order
+Orden
+Mischief
+Travesura
+Steam
+Vapor
+Grass Quill
+Pluma de Hierba
+Blade Quill
+Pluma Cuchilla
+Arrow Quill
+Pluma Flecha
+Fire Cat
+Gato de Fuego
+Heel
+Talón
+Pop Star
+Estrella del Pop
+Soloist
+Solista
+Woodpecker
+Pájaro Carpintero
+Bugle Beak
+Pico Corneta
+Cannon
+Cañón
+Loitering
+Merodeo
+Stakeout
+Vigilancia
+Larva
+Larva
+Battery
+Batería
+Boxing
+Boxeo
+Woolly Crab
+Cangrejo Lanudo
+Dancing
+Baile
+Bee Fly
+Abeja Mosca
+Wolf
+Lobo
+Small Fry
+Pececillo
+Brutal Star
+Estrella Brutal
+Donkey
+Burro
+Draft Horse
+Caballo de Tiro
+Water Bubble
+Burbuja de Agua
+Sickle Grass
+Hierba Hoz
+Bloom Sickle
+Hoz Florida
+Illuminating
+Iluminador
+Toxic Lizard
+Lagarto Tóxico
+Flailing
+Agitación
+Strong Arm
+Brazo Fuerte
+Posy Picker
+Recolector de Ramilletes
+Sage
+Sabio
+Teamwork
+Trabajo en Equipo
+Turn Tail
+Media Vuelta
+Hard Scale
+Escama Dura
+Sand Heap
+Montón de Arena
+Sand Castle
+Castillo de Arena
+Sea Cucumber
+Pepino de Mar
+Synthetic
+Sintético
+Meteor
+Meteoro
+Blast Turtle
+Tortuga Explosiva
+Roly-Poly
+Bicho Bola
+Disguise
+Disfraz
+Gnash Teeth
+Rechinar de Dientes
+Placid
+Plácido
+Sea Creeper
+Trepador Marino
+Scaly
+Escamoso
+Land Spirit
+Espíritu de la Tierra
+Nebula
+Nebulosa
+Protostar
+Protoestrella
+Sunne
+Sol
+Moone
+Luna
+Parasite
+Parásito
+Swollen
+Hinchado
+Lissome
+Grácil
+Glowing
+Resplandeciente
+Launch
+Lanzamiento
+Drawn Sword
+Espada Desenvainada
+Junkivore
+Chatarrívoro
+Prism
+Prisma
+Artificial
+Artificial
+Gloomdweller
+Habitante de las Sombras
+Rampart
+Baluarte
+Fireworks
+Fuegos Artificiales
+Thunderclap
+Trueno
+Hex Nut
+Tuerca
+Beat
+Ritmo
+Drummer
+Baterista
+Striker
+Delantero
+Water Lizard
+Lagarto Acuático
+Secret Agent
+Agente Secreto
+Cheeky
+Descarado
+Greedy
+Codicioso
+Raven
+Cuervo
+Radome
+Radomo
+Seven Spot
+Siete Puntos
+Cotton Bloom
+Flor de Algodón
+Sheep
+Oveja
+Snapping
+Mordedor
+Dog
+Perro
+Apple Core
+Corazón de Manzana
+Apple Wing
+Ala de Manzana
+Apple Nectar
+Néctar de Manzana
+Sand Snake
+Serpiente de Arena
+Gulp
+Trago
+Rush
+Embestida
+Skewer
+Brocheta
+Baby
+Bebé
+Punk
+Punk
+Radiator
+Radiador
+Tantrum
+Berrinche
+Jujitsu
+Jiu-jitsu
+Black Tea
+Té Negro
+Calm
+Calmado
+Serene
+Sereno
+Silent
+Silencioso
+Bulk Up
+Corpulencia
+Blocking
+Bloqueo
+Viking
+Vikingo
+Comedian
+Cómico
+Grudge
+Rencor
+Cream
+Crema
+Formation
+Formación
+Sea Urchin
+Erizo de Mar
+Frost Moth
+Polilla de Escarcha
+Big Rock
+Gran Roca
+Two-Sided
+Bifaz
+Copperderm
+Piel de Cobre
+Alloy
+Aleación
+Lingering
+Persistente
+Caretaker
+Cuidador
+Stealth
+Sigilo
+Warrior
+Guerrero
+Gigantic
+Gigantesco
+Wushu
+Wushu
+Rogue Monkey
+Mono Pícaro
+Electron
+Electrón
+Dragon Orb
+Orbe Dragón
+Wild Horse
+Caballo Salvaje
+Swift Horse
+Caballo Veloz
+King
+Rey
+Unique Horn
+Cuerno Único
+Strong Legs
+Patas Fuertes
+Malevolent
+Malévolo
+Hexpert
+Hechicero Experto
+High King
+Alto Rey
+Axe
+Hacha
+Peat
+Turba
+Big Fish
+Gran Pez
+Free Climb
+Escalada
+Pin Cluster
+Espinoso
+Love-Hate
+Amorodio
+Grass Cat
+Gato Planta
+Magician
+Mago
+Fire Croc
+Fuegodrilo
+Singer
+Cantante
+Duckling
+Patito
+Practicing
+Disciplinado
+Dancer
+Bailarín
+Hog
+Gorrino
+String Ball
+Ovillo
+Grasshopper
+Saltamontes
+Hands-On
+Palmada
+Couple
+Pareja
+Family
+Familia
+Olive
+Aceituna
+Parrot
+Loro
+Rock Salt
+Halita
+Fire Child
+Piroescudo
+Fire Warrior
+Piroguerrero
+Fire Blades
+Piroespada
+EleTadpole
+Electrocuajo
+EleFrog
+Electrorrana
+Storm Petrel
+Paíño
+Frigatebird
+Fregata
+Rascal
+Rascal
+Boss
+Jefazo
+Toxic Mouse
+Ratón Veneno
+Toxic Monkey
+Mono Veneno
+Tumbleweed
+Estepicursor
+Woodear
+Auricularia
+Ambush
+Emboscada
+Spicy Pepper
+Habanero
+Rolling
+Pelotero
+Frill
+Volantes
+Ostrich
+Avestruz
+Metalsmith
+Forja
+Hammer
+Martillo
+Garden Eel
+Cóngrigo
+Item Drop
+Arrojador
+Dolphin
+Delfín
+Single-Cyl
+Monocilindro
+Multi-Cyl
+Policilindro
+Earthworm
+Lombriz
+Ghost Dog
+Can Fantasma
+Synchronize
+Sincronizado
+Terra Whale
+Geoballena
+Jettison
+Sueltalastre
+Big Catfish
+Gran Siluro
+Mimicry
+Mimetismo
+Rage Monkey
+Mono Furia
+Spiny Fish
+Pez Púas
+Big Blade
+Gran Espada
+Paradox
+Paradoja
+Ice Fin
+Aleta Hielo
+Ice Dragon
+Dragón Hielo
+Coin Chest
+Cofre
+Coin Entity
+Tesoro
+Ruinous
+Debacle
+Candy Apple
+Manzamelo
+Matcha
+Matcha
+Retainer
+Esbirro
+Mask
+Máscara
+Apple Hydra
+Manzanhidra
+Tera
+Teracristal
+Subjugation
+Controlador
+Sphere
+Esfera
+Ghost Flame
+Fuego Fatuo
+Poison Fish
+Pez Veneno
+Spinning
+Pirueta
+Mellow
+Plácido
+Spiteful Fox
+Zorro Rencor
+Baneful Fox
+Maldizorro
+Battle Cry
+Grito Guerra
+Shell Bunker
+Retracción
+Hero
+Héroe
+Coin Hunter
+Cazatesoros
+Double Jaw
+Bifauces
+Bad Dreams
+Pesadilla
+Second Sight
+Clarividencia
+Imposing
+Solemne

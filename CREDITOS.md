@@ -1,0 +1,48 @@
+# Créditos — Pokémon Metal Gear (fangame personal, no comercial)
+
+Un fangame de **Alberto Oishii**. Basado en METAL GEAR SOLID de **Hideo Kojima**.
+
+## Música (versiones MIDI hechas por fans, descargadas de https://www.vgmusic.com/music/console/sony/ps1/)
+Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka y otros.
+- `Intro submarino.mid` — "Introduction", secuenciado por Jay Payne (mgs-Introduction.mid)
+- `Prologo.ogg` — "Prologue" (banda sonora original de Metal Gear Solid, aportado por el autor): intro del submarino
+- `Alerta.mid` — "Encounter", secuenciado por Jay Payne (mgs-Encounter-rv2.mid)
+- `Muelle.mid` — "Cavern", secuencia de "KM" (MGS_Cavern-KM_GM.mid)
+- `Combate Genoma.mid` — "Duel (Genome Remix)" (Metal_Gear_Solid_Battle_Theme_remix.mid), autor no indicado en el archivo
+- Fanfarrias y temas de victoria: los originales de Pokémon Essentials (pendiente buscar unos de MGS; los recortes MIDI probados están en tools/orig/ME_mgs)
+- `Evasion.mid` — tema original del proyecto (tools/music_alert.py)
+- `Combate jefe.mid` — "Battle Against Anubious (Distorted Version)" de Metal Gear Solid 2 (Konami), secuenciado por James Young (vgmusic.com, MGS2Boss.mid; aportado por el autor): combate contra Ocelot
+
+## Motor y plugins
+- Pokémon Essentials v21.1 (Maruno y colaboradores) sobre mkxp-z
+- v21.1 Hotfixes, Deluxe Battle Kit y Animated Pokémon System (Lucidious89 y colaboradores)
+- Sprites animados de Pokémon: proyectos de la comunidad (Smogon y otros; ver créditos del Animated Pokémon System)
+- Generation 9 Pack v3.3.8 para Essentials v21.1 (Eevee Expo, https://eeveeexpo.com/resources/1101/): Pokémon, formas y megas de Leyendas: Arceus, Escarlata/Púrpura y Leyendas: Z-A, sus movimientos, habilidades y objetos, gritos, iconos de objetos y sprites. Scripts: Caruban, Lucidious89, Eskiss, StCooler, PorousMist y curryofthepast; PBS: Caruban, Lucidious89, PorousMist, DJChaos, Futuresushi; sprites e iconos: ver su Credits.txt (work/gen9/ext/Credits.txt)
+
+## Textos
+- Nombres y descripciones oficiales en español: PokéAPI (https://github.com/PokeAPI/pokeapi, datos en data/v2/csv)
+- Categorías, entradas de la Pokédex y descripciones de la 9.ª generación en español: La Base de Sky (Skyflyer, DPertierra y colaboradores; https://github.com/SkyFangames/La-Base-de-Sky), licencia CC BY-NC-SA 4.0: esos textos se mantienen con la misma licencia
+- Nombres de Leyendas: Z-A y formas que faltaban: WikiDex (https://www.wikidex.net)
+
+## Gráficos
+- Kit Essentials-BW (Eronan, https://github.com/Eronan/Essentials-BW): marcos de texto, trama de la Mochila, hierba alta nevada y otros recursos de Blanco/Negro adaptados
+- PC de Pokémon Blanco/Negro (carpa médica) y papelera (celda del Jefe DARPA, recoloreada): "Gen 5 interior tileset" de **Akizakura16, Shiney570 y UltimoSpriter**, recopilado en Eevee Expo (https://eeveeexpo.com/resources/15/)
+- Sprites de mapa de los Pokémon (Graphics/Characters/Followers, estilo HGSS): del "Generation 9 Resource Pack" para Essentials v21.1 (Eevee Expo, https://eeveeexpo.com/resources/1101/). Generaciones 1-5: MissingLukey, help-14 y otros; Gen 6: princess-pheonix, LunarDusk, Wolfang62; Gen 7: Larry Turbo, princess-pheonix; Gen 8: SageDeoxys, Wolfang62, LarryTurbo, tammyclaydon; PLA: Boonzeet, DarkusShadow, princess-phoenix, Ezeart, WolfPP; Gen 9: Azria, DarkusShadow, EduarPokeN, Carmanekko, StarWolff, Caruban
+- Mapas de referencia de Shadow Moses: VGCartography (solo como guía para dibujar los mapas)
+- Iconos de las tarjetas de acceso (Ticket Aurora), de los prismáticos y las gafas térmicas (Silph Scope) y del disco óptico (disco de MT de tipo Acero): iconos de objetos de Pokémon incluidos en Pokémon Essentials, recoloreados (tools/item_icons.py)
+- Barra de la animación VS de Ocelot: la de ROCKETBOSS (hgss_vsBar) y el rótulo VS de Pokémon Essentials, recoloreada (tools/vs_trainer.py)
+
+## Imágenes reales (conversación con Baker; dominio público, gobierno de EE. UU., vía Wikimedia Commons; tools/clips.py)
+- Lanzamiento de prueba de un Minuteman III (GT 245, Vandenberg, 9-2-2023): U.S. Space Force, SSgt Draeke Layman
+- Lanzamiento de un Trident II D5LE desde el USS Wyoming (2021): U.S. Navy
+- Fosa de residuos radiactivos de baja actividad del Nevada Test Site: NNSA / Departamento de Energía de EE. UU.
+- Retirada de bidones de residuos en Hanford: Departamento de Energía de EE. UU.
+- Inspección de bidones en Hanford, bidones de residuos transuránicos de Berkeley Lab y bidones embalados para el WIPP: Departamento de Energía de EE. UU.
+- Prueba nuclear Upshot-Knothole "Grable" (1953): Departamento de Defensa / Departamento de Energía de EE. UU.
+
+## Sonido
+- Efectos de Metal Gear Solid (PS1) aportados por el autor: alerta, códec, puertas, objetos
+
+## Pokémon y Metal Gear
+Pokémon es propiedad de Nintendo/Game Freak/The Pokémon Company. Metal Gear es propiedad de Konami.
+- Combate contra Pokémon salvajes: "Ninja Mode" de Metal Gear Solid: VR Missions (MIDI de fans; volumen ajustado)

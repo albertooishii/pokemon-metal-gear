@@ -1,0 +1,100 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[TRAINER_TYPE_NAMES]
+Pokémon Trainer
+Entrenador Pokémon
+Rival
+Rival
+Aroma Lady
+Dama aromática
+Beauty
+Belleza
+Biker
+Motorista
+Bird Keeper
+Cuidapájaros
+Bug Catcher
+Cazabichos
+Burglar
+Ladrón
+Channeler
+Médium
+Cue Ball
+Skinhead
+Engineer
+Ingeniero
+Fisherman
+Pescador
+Gambler
+Jugador
+Gentleman
+Caballero
+Hiker
+Montañero
+Juggler
+Malabarista
+Lady
+Dama
+Painter
+Pintor
+Poké Maniac
+Poké Maníaco
+Pokémon Breeder
+Criapokémon
+Professor
+Profesor
+Rocker
+Rockero
+Ruin Maniac
+Ruinómano
+Sailor
+Marinero
+Scientist
+Científico
+Super Nerd
+Superfrikí
+Tamer
+Domador
+Black Belt
+Cinturón negro
+Crush Girl
+Chica ruda
+Camper
+Campista
+Picnicker
+Excursionista
+Cool Trainer
+Entrenador guay
+Youngster
+Joven
+Lass
+Chica
+Pokémon Ranger
+Pokémon Ranger
+Psychic
+Psíquico
+Swimmer
+Nadador
+Tuber
+Flotador
+Cool Couple
+Pareja guay
+Crush Kin
+Hermanos ruda
+Sis and Bro
+Hermanos
+Twins
+Gemelas
+Young Couple
+Pareja joven
+Team Rocket
+Team Rocket
+Rocket Boss
+Jefe del Team Rocket
+Gym Leader
+Líder de gimnasio
+Elite Four
+Alto Mando
+Champion
+Campeón

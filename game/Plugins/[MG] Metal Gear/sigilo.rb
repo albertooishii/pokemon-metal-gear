@@ -1,0 +1,349 @@
+#===============================================================================
+# Pokemon Metal Gear: sigilo al estilo MGS (plugin: se carga despues de v21.1 Hotfixes,
+# que redefine Game_Event#update).
+#   Infiltracion -> un guardia te ve: "!", ALERTA (musica de alerta). Te persigue mas
+#   despacio que tu. Si te alcanza: combate.
+#   Si ningun guardia te ve: EVASION (cuenta atras, musica de evasion). Los guardias van
+#   al ultimo sitio donde te vieron y miran alrededor; si te ven, vuelve la ALERTA.
+#   Fin de la cuenta atras: "?", vuelven a su ronda y regresa la musica del mapa.
+# Guardias = eventos con nombre "Guard(n)" (n = alcance de vision), pagina con disparador
+# "Contacto evento" y ruta de patrulla personalizada.
+#===============================================================================
+module MGGuard
+  CHASE_SPEED = 3        # el paso de Snake andando...
+  STEP_DELAY  = 0.0      # ...sin pausa: te persigue a tu mismo paso
+  LOOK_TIME   = 0.9      # en busqueda, segundos mirando en cada direccion
+  LOSE_TIME   = 2.5      # en alerta, segundos sin verte antes de pasar a evasion
+  QUESTION_ANIMATION_ID = 4
+  DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }
+
+  # Un ruido en (x, y): los guardias que esten a menos de range casillas van a mirar (y despierta a los dormidos).
+  # Lo usan los charcos (charcos.rb) y el C4 (c4.rb)
+  def self.noise(x, y, range)
+    $game_map.events.each_value do |g|
+      next if !g.mg_guard? || (g.x - x).abs + (g.y - y).abs > range
+      next wake(g, :hear) if sleeping?(g)
+      next if !g.mg_guard_active?
+      g.mg_guard_hear(x, y)
+    end
+  end
+
+  # Escondido: los guardias no te ven (salvo pegados a ti).
+  # Escondido en el agua (como al bucear en el muelle de MGS1): solo te ven si estan pegados a ti
+  def self.player_hidden?
+    return false if !$game_map || !$game_player
+    return true if $game_player.respond_to?(:mg_boxed_still?) && $game_player.mg_boxed_still?   # caja de carton, quieto
+    $game_map.terrain_tag($game_player.x, $game_player.y).id == :Puddle
+  rescue
+    false
+  end
+
+  # Linea de vision: se recorre la recta casilla a casilla y, cuando pasa entre dos casillas, han de estar
+  # libres las dos (asi una esquina tapa la vista y no se ve "a la vuelta de la esquina")
+  def self.clear_ray?(map, x0, y0, x1, y1)
+    n = [(x1 - x0).abs, (y1 - y0).abs].max
+    (1...n).all? do |i|
+      fx = x0 + ((x1 - x0) * i.to_f / n); fy = y0 + ((y1 - y0) * i.to_f / n)
+      [fx.floor, fx.ceil].uniq.product([fy.floor, fy.ceil].uniq).all? do |x, y|
+        (x == x1 && y == y1) || (x == x0 && y == y0) || (map.passable?(x, y, 0) && !no_go?(x, y))   # el conducto tambien tapa
+      end
+    end
+  end
+
+  SCREEN_REACH = [8, 6]    # casillas visibles en pantalla desde Snake (horizontal, vertical): fuera de ahi no te ven
+
+  # ¿La casilla (dx, dy) relativa al guardia cae dentro de su cono (o de su radio de alerta)?
+  def self.in_cone?(dir, dx, dy, range, alert)
+    fx, fy = DIRS[dir]
+    fwd = (dx * fx) + (dy * fy); lat = (fx != 0 ? dy : dx).abs
+    depth = (2 * range) + (alert ? 2 : 0)
+    (fwd >= 0 && lat <= range && fwd + lat <= depth && !(fwd == 0 && lat == 0)) || (alert && dx.abs + dy.abs <= 2)
+  end
+
+  ARRIVAL_GRACE = 2.0    # segundos tras cambiar de mapa en los que nadie te ve (no te pillan nada mas llegar)
+  def self.grace! = (@grace_until = System.uptime + ARRIVAL_GRACE)
+
+  def self.sees?(ev, range, alert)
+    return false if System.uptime < (@grace_until || 0)
+    px, py = $game_player.x, $game_player.y; dx, dy = px - ev.x, py - ev.y
+    return false if no_go?(px, py)                            # bajo el conducto no te ven ni pegados
+    return false if !MGLevel.same?(ev, $game_player)          # en otro piso (pasarela / suelo) no te ven
+    if dx.abs + dy.abs <= 1                                   # pegado a el te nota, salvo justo a su espalda (para estrangularlo)
+      fx, fy = DIRS[ev.direction]
+      return (dx * fx) + (dy * fy) >= 0
+    end
+    return false if player_hidden?
+    return false if dx.abs > SCREEN_REACH[0] || dy.abs > SCREEN_REACH[1]   # fuera de la pantalla
+    in_cone?(ev.direction, dx, dy, range, alert) && clear_ray?(ev.map, ev.x, ev.y, px, py)
+  end
+
+  # Casillas a las que un guardia no puede entrar (huecos donde solo se pasa tumbado)
+  def self.no_go?(x, y) = ($game_map.terrain_tag(x, y).id == :Crawl rescue false)
+
+  # Primer paso (direccion) del camino mas corto hacia (tx, ty) con BFS; nil si no hay camino.
+  # tlevel: piso al que hay que llegar en los mapas con pasarelas (true arriba, false abajo, nil cualquiera)
+  def self.step_toward(ev, tx, ty, limit = 600, tlevel = nil)
+    return step_toward_levels(ev, tx, ty, [limit, 2400].max, tlevel) if MGLevel.map?   # (con dos pisos hay el doble de casillas que mirar)
+    return nil if ev.x == tx && ev.y == ty
+    start = [ev.x, ev.y]; prev = { start => nil }; queue = [start]
+    until queue.empty? || prev.size > limit
+      cx, cy = queue.shift
+      DIRS.each do |d, (ox, oy)|
+        nx, ny = cx + ox, cy + oy
+        next if prev.key?([nx, ny])
+        target = (nx == tx && ny == ty)
+        next if !target && !ev.passable?(cx, cy, d)
+        next if target && (!ev.map.passable?(cx, cy, d) || no_go?(nx, ny))
+        prev[[nx, ny]] = [cx, cy, d]
+        if target
+          node = [nx, ny]; node = prev[node][0, 2] while prev[node][0, 2] != start
+          return prev[node][2]
+        end
+        queue.push([nx, ny])
+      end
+    end
+    nil
+  end
+end
+
+
+module MGGuard
+  # Igual, pero con los dos pisos: sube y baja por las escaleras (el piso cambia al pisar su peldano de arriba o de abajo)
+  def self.step_toward_levels(ev, tx, ty, limit, tlevel)
+    up0 = MGLevel.upper?(ev)
+    return nil if ev.x == tx && ev.y == ty && (tlevel.nil? || tlevel == up0)
+    start = [ev.x, ev.y, up0]; prev = { start => nil }; queue = [start]
+    until queue.empty? || prev.size > limit
+      cx, cy, cu = queue.shift
+      DIRS.each do |d, (ox, oy)|
+        nx, ny = cx + ox, cy + oy; nu = MGLevel.level_after(nx, ny, cu)
+        node = [nx, ny, nu]
+        next if prev.key?(node)
+        target = (nx == tx && ny == ty && (tlevel.nil? || tlevel == nu))
+        ok = MGLevel.as(ev, cu) do
+          target ? (ev.map.passable?(cx, cy, d, ev) && ev.map.passable?(nx, ny, 10 - d, ev) && !no_go?(nx, ny)) : ev.passable?(cx, cy, d)
+        end
+        next if !ok
+        prev[node] = [cx, cy, cu, d]
+        if target
+          n = node; n = prev[n][0, 3] while prev[n][0, 3] != start
+          return prev[n][3]
+        end
+        queue.push(node)
+      end
+    end
+    nil
+  end
+end
+
+module MGAlert
+  EVASION_TIME = 12.0
+  ALERT_TIME   = 20.0    # segundos sin que te vean hasta pasar a evasion (el contador baja de 99.99 a 0, como en MGS1)
+  module_function
+
+  def phase = (@phase ||= :normal)
+  def evasion_left = [(@until || 0) - System.uptime, 0].max
+  def alert_left = [(@alert_until || 0) - System.uptime, 0].max * 99.99 / ALERT_TIME   # lo que marca el radar
+  def guards = $game_map.events.values.select { |e| e.mg_guard? && e.mg_guard_active? }
+
+  def alert!
+    return if phase == :alert
+    @saved_bgm = $game_system.getPlayingBGM if phase == :normal
+    @map_id = $game_map.map_id
+    @phase = :alert; @alert_until = System.uptime + ALERT_TIME; pbBGMPlay("Alerta")
+  end
+
+  # Alerta de escena (p. ej. los pesados que entran en el bloque de celdas): suena la alarma y el radar marca 99.99
+  # aunque no haya guardias que te persigan, hasta MGAlert.release, que pasa a evasion y acaba sola.
+  def hold!
+    pbSEPlay("MGS alert"); alert!; @scripted = :alert; @alert_until = System.uptime + ALERT_TIME
+  end
+
+  def scripted? = !@scripted.nil?
+
+  def release
+    return if !@scripted
+    @phase = :evasion; @until = System.uptime + EVASION_TIME; pbBGMPlay("Evasion"); @scripted = :evasion
+  end
+
+  def finish(give_up = true)
+    return if phase == :normal
+    @phase = :normal
+    guards.each { |g| g.mg_guard_give_up if give_up && [:alert, :search].include?(g.mg_guard_state) }
+    @saved_bgm ? pbBGMPlay(@saved_bgm) : $game_map.autoplay
+    @saved_bgm = nil
+  end
+
+  def update
+    return hud_hide if phase == :normal
+    return (@phase = :normal; @saved_bgm = nil; @scripted = nil; hud_hide) if @map_id != $game_map.map_id   # cambio de mapa
+    if @scripted                                                            # alerta de escena (hold!): sin guardias que la mantengan
+      @alert_until = System.uptime + ALERT_TIME if @scripted == :alert
+      (@scripted = nil; finish(false)) if @scripted == :evasion && System.uptime >= @until
+      return
+    end
+    hunters = guards.select { |g| [:alert, :search].include?(g.mg_guard_state) }
+    return finish(false) if hunters.empty?                                  # derrotados o sin guardias
+    seeing = hunters.any?(&:mg_seeing)
+    @alert_until = System.uptime + ALERT_TIME if seeing                     # mientras te ven, el contador sigue en 99.99
+    if phase == :alert && !seeing && System.uptime >= (@alert_until || 0)
+      @phase = :evasion; @until = System.uptime + EVASION_TIME; pbBGMPlay("Evasion")
+    elsif phase == :evasion && seeing
+      @phase = :alert; pbBGMPlay("Alerta")
+    elsif phase == :evasion && System.uptime >= @until
+      return finish
+    end
+  end
+
+  def hud_hide
+    return if !@hud
+    @hud.bitmap&.dispose; @hud.dispose; @hud_vp.dispose; @hud = nil; @hud_text = nil
+  end
+end
+
+class Game_Event
+  attr_reader :mg_seeing
+
+  def mg_guard?
+    @mg_guard_range = (@event.name[/Guard\((\d+)\)/i] ? $~[1].to_i : false) if @mg_guard_range.nil?
+    @mg_guard_range
+  end
+  def mg_guard_active? = (@trigger == 2 && @character_name != "")
+  def mg_guard_state = (@mg_state || :patrol)
+
+  alias __mg_guard_update update unless method_defined?(:__mg_guard_update) || private_method_defined?(:__mg_guard_update)
+  def update
+    __mg_guard_update
+    mg_guard_think if mg_guard?
+  end
+
+  def mg_guard_think
+    return if !mg_guard_active? || @starting
+    return if $game_system.map_interpreter.running? || $game_temp.message_window_showing || $game_player.move_route_forcing
+    return if moving? || jumping?
+    now = System.uptime
+    case mg_guard_state
+    when :patrol
+      mg_guard_alert if MGGuard.sees?(self, @mg_guard_range, false)
+    when :alert
+      if MGGuard.sees?(self, @mg_guard_range, true)
+        @mg_last_seen = now; @mg_target = [$game_player.x, $game_player.y]; @mg_target_up = MGLevel.upper?($game_player)
+      end
+      @mg_seeing = now - (@mg_last_seen || 0) < MGGuard::LOSE_TIME   # no te pierde de vista por un paso de lado
+      return if now < (@mg_next_step || 0)
+      d = MGGuard.step_toward(self, *@mg_target, 600, @mg_target_up)
+      if d
+        move_generic(d); @mg_next_step = now + MGGuard::STEP_DELAY
+      elsif !@mg_seeing                                       # llego al ultimo punto (o no puede llegar): a buscar
+        @mg_state = :search; @mg_look_t = now
+      else
+        turn_toward_player                                    # te ve pero no puede llegar: te vigila
+      end
+    when :search
+      if MGGuard.sees?(self, @mg_guard_range, false)
+        mg_guard_alert
+      elsif now - @mg_look_t > MGGuard::LOOK_TIME
+        @mg_look_t = now; turn_right_90
+      end
+    when :investigate                                               # oyo un ruido: va a mirar y, si no hay nada, vuelve
+      if MGGuard.sees?(self, @mg_guard_range, false)
+        mg_guard_alert
+      elsif !@mg_look_t
+        return if now < (@mg_next_step || 0)
+        d = MGGuard.step_toward(self, *@mg_target)
+        if d then move_generic(d); @mg_next_step = now + MGGuard::STEP_DELAY
+        else @mg_look_t = now; @mg_looks = 0
+        end
+      elsif now - @mg_look_t > MGGuard::LOOK_TIME
+        @mg_look_t = now; turn_right_90; @mg_looks += 1
+        if @mg_looks >= 4 then @mg_look_t = nil; mg_guard_give_up end
+      end
+    when :stunned
+      if now - (@mg_spin_t || 0) > 0.6                               # tambaleo
+        turn_right_90; @mg_spin_t = now
+      end
+      @mg_state = :return if now >= @mg_stun_until
+    when :return
+      d = MGGuard.step_toward(self, @event.x, @event.y, 600, false)
+      if d.nil? || (x == @event.x && y == @event.y)
+        @mg_state = :patrol; @move_type = @mg_saved_move_type || @move_type; @move_route_index = 0
+        self.move_speed = @mg_saved_speed || @move_speed
+      else
+        move_generic(d)
+      end
+    end
+  end
+
+  # Granada aturdidora: el guardia se queda quieto, sin ver nada; al despertar vuelve a su ronda
+  def mg_stun!(secs)
+    if !@mg_saved_move_type
+      @mg_saved_move_type = @move_type; @mg_saved_speed = @move_speed
+    end
+    @move_type = 0; @mg_state = :stunned; @mg_seeing = false; @mg_stun_until = System.uptime + secs
+    $scene.spriteset(map_id)&.addUserAnimation(MGGuard::QUESTION_ANIMATION_ID, x, y, true, 3)
+  end
+
+  def mg_guard_alert
+    @mg_state = :alert; @mg_seeing = true; @mg_last_seen = System.uptime; @mg_target = [$game_player.x, $game_player.y]
+    @mg_target_up = MGLevel.upper?($game_player)
+    if !@mg_saved_move_type
+      @mg_saved_move_type = @move_type; @mg_saved_speed = @move_speed
+    end
+    @move_type = 0; self.move_speed = MGGuard::CHASE_SPEED; @mg_next_step = System.uptime + 0.4   # reaccion (con el setter: si no, el paso sigue al ritmo de la ronda)
+    turn_toward_player
+    $scene.spriteset(map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, x, y, true, 3)
+    pbSEPlay("MGS alert")
+    MGAlert.alert!
+  end
+
+  # Ruido en (x, y): se gira, "?" y va a investigar (solo si esta de ronda)
+  def mg_guard_hear(x, y)
+    return if mg_guard_state != :patrol
+    if !@mg_saved_move_type
+      @mg_saved_move_type = @move_type; @mg_saved_speed = @move_speed
+    end
+    @move_type = 0; @mg_state = :investigate; @mg_target = [x, y]; @mg_look_t = nil
+    @mg_next_step = System.uptime + 0.6                                  # se lo piensa un momento
+    dx, dy = x - self.x, y - self.y
+    (dx.abs > dy.abs) ? (dx > 0 ? turn_right : turn_left) : (dy > 0 ? turn_down : turn_up)
+    $scene.spriteset(map_id)&.addUserAnimation(MGGuard::QUESTION_ANIMATION_ID, self.x, self.y, true, 3)
+  end
+
+  def mg_guard_give_up
+    @mg_state = :return; @mg_seeing = false
+    $scene.spriteset(map_id)&.addUserAnimation(MGGuard::QUESTION_ANIMATION_ID, x, y, true, 3)
+  end
+end
+
+# Tambien se comprueba cuando el jugador se mueve (p. ej. se planta delante del guardia)
+EventHandlers.add(:on_player_step_taken, :mg_guard_player_step,
+  proc {
+    $game_map.events.each_value do |ev|
+      next if !ev.mg_guard? || !ev.mg_guard_active? || ![:patrol, :search].include?(ev.mg_guard_state)
+      next if !MGGuard.sees?(ev, ev.mg_guard?, false)
+      ev.mg_guard_alert
+    end
+  }
+)
+
+class Scene_Map
+  alias __mg_alert_update_spritesets updateSpritesets unless method_defined?(:__mg_alert_update_spritesets) || private_method_defined?(:__mg_alert_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_alert_update_spritesets(*args)
+    MGAlert.update
+  end
+end
+
+class Scene_Map
+  alias __mg_grace_transfer_player transfer_player unless method_defined?(:__mg_grace_transfer_player) || private_method_defined?(:__mg_grace_transfer_player)
+  def transfer_player(*args)
+    __mg_grace_transfer_player(*args)
+    MGGuard.grace!
+    # los guardias derrotados en una visita anterior ya no estan al volver
+    $game_map.events.each_value do |e|
+      next if !e.mg_guard? || !$game_self_switches[[$game_map.map_id, e.id, "A"]]
+      $game_self_switches[[$game_map.map_id, e.id, "B"]] = true
+    end
+    $game_map.need_refresh = true
+  end
+end

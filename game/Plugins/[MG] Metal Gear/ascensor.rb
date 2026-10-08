@@ -1,0 +1,165 @@
+#===============================================================================
+# Pokemon Metal Gear: ascensor de la instalacion (Hangar 1F / sotanos B1 y B2), con la cabina dentro del propio mapa.
+#   - Fuera, el boton del panel junto a la puerta (MGElevator.call) abre las hojas (las de siempre: door_lift).
+#   - La cabina esta detras de la puerta (6x5 casillas: x0, y0 en CABINS; puerta en las columnas x0+2..x0+3, fila y0+4).
+#     Por fuera se ve el muro; con Snake dentro se pinta la cabina (Pictures/lift_cabin, y lift_cabin_front por encima de
+#     los personajes: Snake pasa por detras de la pared de delante) y lo de fuera queda en negro. Las hojas, vistas desde dentro, son door_lift_in (sin la cabina pintada en el hueco).
+#   - El panel de dentro (MGElevator.panel: se pulsa A en la casilla de suelo bajo el panel) pregunta la planta, cierra, la cabina vibra con el motor mientras el indicador
+#     va pasando de planta y Snake aparece en la cabina de la otra planta (sin fundido); alli se abre la puerta.
+#   - Si Snake sale y se aleja, la puerta se cierra sola. Si se empieza dentro (cargar partida), la puerta se abre.
+#===============================================================================
+module MGElevator
+  FLOORS = ["1F", "B1", "B2"]
+  CABINS = { 78 => ["1F", 12, 11], 86 => ["B1", 5, -1], 88 => ["B2", 17, 5] }                        # mapa => [planta, x0, y0] (tools/*_events.rb)
+  DOOR_NAME = "Puerta del ascensor"
+  LIGHT_X, LIGHT_Y = 69, 2                                                      # luces del panel de la cabina (arte: tools/lift_cabin.py)
+  module_function
+
+  def cabin(map_id = $game_map&.map_id) = CABINS[map_id]
+  def here = cabin&.first
+
+  # dentro de la cabina: su suelo (4x2) y el hueco de la puerta
+  def inside?(x = $game_player.x, y = $game_player.y)
+    c = cabin or return false
+    _, x0, y0 = c
+    (x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 2)) || (x.between?(x0 + 2, x0 + 3) && y.between?(y0 + 3, y0 + 4))
+  end
+
+  def doors
+    c = cabin or return []
+    $game_map.events.values.select { |e| e.name == DOOR_NAME }
+  end
+
+  # estado de las hojas: 0 cerrada .. 3 abierta (filas del charset: abajo, izquierda, derecha, arriba)
+  def state = (@state ||= 0)
+  def set_state(s)
+    @state = s
+    doors.each { |e| [:turn_down, :turn_left, :turn_right, :turn_up][s].then { |m| e.send(m) }; e.through = (s == 3) }
+  end
+
+  def animate(to)                                                               # abre (to = 3) o cierra (to = 0), paso a paso
+    return if state == to
+    pbSEPlay("Door enter")
+    (to == 3 ? [1, 2, 3] : [2, 1, 0]).each { |s| set_state(s); pbWait(0.08) }
+  end
+
+  # boton de fuera: llega el ascensor y se abre
+  def call
+    return if state == 3
+    pbSEPlay("Elevator end"); pbWait(0.3)
+    animate(3)
+  end
+
+  def choose(cur)
+    opts = FLOORS.map { |f| f == cur ? _INTL("{1} (aquí)", f) : f } + [_INTL("Cancelar")]
+    i = pbMessage(_INTL("¿A qué planta?"), opts, opts.length - 1)
+    @pick = (i < FLOORS.length && FLOORS[i] != cur) ? FLOORS[i] : nil
+    if @pick && CABINS.none? { |_, c| c[0] == @pick }                         # (aun no existe)
+      pbMessage(_INTL("Todavía no hace falta bajar a {1}.", @pick)); @pick = nil
+    end
+    @pick
+  end
+
+  # panel de dentro: se elige planta, se cierra, el viaje y la llegada a la cabina de la otra planta
+  def panel
+    cur = here or return
+    dest = choose(cur) or return
+    animate(0)
+    ride(cur, dest)
+    map_id, (_, x1, y1) = CABINS.find { |_, c| c[0] == dest }
+    _, x0, y0 = cabin
+    $game_temp.player_new_map_id = map_id
+    $game_temp.player_new_x = x1 + ($game_player.x - x0); $game_temp.player_new_y = y1 + ($game_player.y - y0)
+    $game_temp.player_new_direction = $game_player.direction
+    $game_temp.player_transferring = true                                      # (sin fundido: la cabina es la misma)
+  end
+
+  # el viaje: vibra, suena el motor y el indicador pasa de planta en planta
+  def ride(cur, dest)
+    a, b = FLOORS.index(cur), FLOORS.index(dest)
+    pbSEPlay("Elevator moving")
+    (a < b ? (a..b).to_a : a.downto(b).to_a).each do |k|
+      @light = k
+      t0 = System.uptime
+      while System.uptime - t0 < 0.9
+        $game_screen.start_shake(1, 25, 2) if (System.uptime * 10).to_i.even?
+        Graphics.update; Input.update; pbUpdateSceneMap
+      end
+    end
+    pbSEStop; pbSEPlay("Elevator end")
+  end
+
+  #-----------------------------------------------------------------------------
+  # Cada fotograma: la cabina (con Snake dentro), lo de fuera en negro y las hojas vistas desde dentro; y la puerta, que
+  # se abre al llegar (o al empezar dentro) y se cierra cuando Snake se aleja
+  #-----------------------------------------------------------------------------
+  def update
+    c = cabin
+    if c.nil? || @map_id != $game_map.map_id || @door_ev != doors.first     # (otro mapa, o el mismo recargado: puerta cerrada)
+      dispose; @map_id = $game_map.map_id; @state = 0; @auto = nil; @door_ev = doors.first
+      @open_at = System.uptime + 0.4 if c && inside?                          # (al llegar o al cargar dentro)
+      return if c.nil?
+    end
+    if @open_at && System.uptime >= @open_at
+      @open_at = nil; @light = nil; @auto = 3
+    end
+    step_auto
+    near = $game_player.x.between?(c[1] + 1, c[1] + 4) && $game_player.y.between?(c[2] + 5, c[2] + 6)   # delante (y el boton)
+    @auto = 0 if !inside? && !near && state > 0 && !@auto                      # Snake se ha alejado: se cierra
+    draw(c)
+  end
+
+  def step_auto                                                                 # abrir / cerrar sin parar el juego
+    return if !@auto
+    if state == @auto then @auto = nil; return end
+    return if (@auto_t || 0) > System.uptime
+    pbSEPlay("Door enter") if state == (@auto == 3 ? 0 : 3)
+    set_state(state + (@auto > state ? 1 : -1)); @auto_t = System.uptime + 0.08
+  end
+
+  def draw(c)
+    if !inside?
+      doors.each { |e| e.instance_variable_set(:@character_name, "door_lift") if e.character_name == "door_lift_in" }
+      return hide
+    end
+    doors.each { |e| e.instance_variable_set(:@character_name, "door_lift_in") if e.character_name == "door_lift" }
+    _, x0, y0 = c
+    sx, sy = MGMoveAnim.tile_screen(x0, y0); sx -= 16; sy -= 32               # esquina de la cabina en pantalla
+    vp = Spriteset_Map.viewport
+    if !@back
+      @back = Sprite.new(vp); @back.bitmap = RPG::Cache.picture("lift_cabin"); @back.z = 1
+      @front = Sprite.new(vp); @front.bitmap = RPG::Cache.picture("lift_cabin_front"); @front.z = 99_999
+      @lamp = Sprite.new(vp); @lamp.bitmap = Bitmap.new(8, 2); @lamp.bitmap.fill_rect(0, 0, 8, 2, Color.new(216, 240, 236)); @lamp.z = 2
+      @mvp = Viewport.new(0, 0, Graphics.width, Graphics.height); @mvp.z = 100
+      @mask = Sprite.new(@mvp); @mask.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+    end
+    [@back, @front, @lamp, @mask].each { |s| s.visible = true }
+    [@back, @front].each { |s| s.x = sx; s.y = sy }
+    k = @light || FLOORS.index(c[0])
+    @lamp.x = sx + (LIGHT_X * 2); @lamp.y = sy + ((LIGHT_Y + (k * 2)) * 2)
+    if @mask_at != [sx, sy]                                                     # negro alrededor de la cabina
+      @mask_at = [sx, sy]; b = @mask.bitmap
+      b.fill_rect(0, 0, b.width, b.height, Color.black); b.clear_rect(sx, sy, @back.bitmap.width, @back.bitmap.height)
+    end
+    @mask.opacity = 255                                                         # (con Snake dentro, lo de fuera siempre en negro)
+  end
+
+  def hide
+    [@back, @front, @lamp, @mask].each { |s| s.visible = false if s }
+  end
+
+  def dispose
+    return if !@back
+    @lamp.bitmap.dispose; @mask.bitmap.dispose
+    [@back, @front, @lamp, @mask].each(&:dispose); @mvp.dispose
+    @back = @front = @lamp = @mask = @mvp = @mask_at = nil
+  end
+end
+
+class Scene_Map
+  alias __mg_lift_update_spritesets updateSpritesets unless method_defined?(:__mg_lift_update_spritesets) || private_method_defined?(:__mg_lift_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_lift_update_spritesets(*args)
+    MGElevator.update
+  end
+end

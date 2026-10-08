@@ -1,0 +1,372 @@
+#===============================================================================
+# Pokemon Metal Gear: objetos de MGS1 con uso en el mapa.
+#   Caja de carton: Snake se mete dentro; quieto, los guardias no le ven (salvo pegados).
+#   Granada chaff: 15 s de interferencias (camaras, puertas electronicas y el propio radar).
+#   Granada aturdidora: fogonazo; los guardias cercanos que lo vean quedan aturdidos.
+#   Prismaticos: camara libre con las teclas de direccion (salir: accion o cancelar).
+# Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas.
+#===============================================================================
+[:CARDBOARDBOXA, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES].each do |item|
+  ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
+end
+
+ItemHandlers::UseInField.add(:CARDBOARDBOXA, proc { |_item|
+  if !$game_player.mg_boxed? && $game_player.mg_under_something?   # en un conducto o hueco no cabe
+    pbMessage(_INTL("Aquí no hay sitio para meterse en la caja."))
+    next false
+  end
+  $game_player.mg_box_toggle
+  next true
+})
+
+ItemHandlers::UseInField.add(:CHAFFGRENADE, proc { |_item|
+  MGChaff.throw!
+  next true
+})
+
+ItemHandlers::UseInField.add(:STUNGRENADE, proc { |_item|
+  MGGuard.stun_grenade!
+  next true
+})
+
+ItemHandlers::UseInField.add(:CIGARETTES, proc { |_item|
+  MGCigarettes.smoke
+  next true
+})
+
+ItemHandlers::UseInField.add(:BINOCULARS, proc { |_item|
+  MGBinoculars.use
+  next true
+})
+
+# Tarjeta de mayor nivel que lleva Snake (0 si ninguna)
+def pbMGKeycardLevel
+  7.downto(1) { |n| return n if $bag.has?("KEYCARD#{n}".to_sym) }
+  0
+end
+
+#-------------------------------------------------------------------------------
+# Caja de carton
+#-------------------------------------------------------------------------------
+class Game_Player
+  BOX_STILL_TIME = 0.4   # segundos quieto para que la caja "desaparezca" para los guardias
+
+  def mg_boxed? = (@mg_box == true)
+  def mg_boxed_still? = mg_boxed? && !moving? && System.uptime - (@mg_last_move || 0) > BOX_STILL_TIME
+
+  def mg_box_toggle
+    @mg_box = !mg_boxed?
+    @mg_crouch = false
+    pbSEPlay(@mg_box ? "GUI storage pick up" : "GUI storage put down")
+    set_movement_type(:walking_stopped)
+  end
+
+  alias __mg_box_set_movement_type set_movement_type unless method_defined?(:__mg_box_set_movement_type) || private_method_defined?(:__mg_box_set_movement_type)
+  def set_movement_type(type)
+    __mg_box_set_movement_type(type)
+    return if !mg_boxed? || ![:walking, :running, :walking_stopped].include?(type)
+    @character_name = "snake_box"
+    self.move_speed = 2 if !@move_route_forcing                      # dentro de la caja se avanza despacio
+  end
+
+  alias __mg_box_update update unless method_defined?(:__mg_box_update) || private_method_defined?(:__mg_box_update)
+  def update
+    @mg_last_move = System.uptime if moving?
+    __mg_box_update
+  end
+end
+
+#-------------------------------------------------------------------------------
+# Granada chaff
+#-------------------------------------------------------------------------------
+module MGChaff
+  DURATION = 15.0
+  module_function
+
+  def active? = (@until || 0) > System.uptime
+  def throw!
+    pbSEPlay("Battle throw"); @until = System.uptime + DURATION
+  end
+
+  # Destellos metalicos por la pantalla mientras dura
+  def update
+    if !active?
+      @sprite&.bitmap&.dispose; @sprite&.dispose; @vp&.dispose; @sprite = @vp = nil
+      return
+    end
+    if !@sprite
+      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4900
+      @sprite = Sprite.new(@vp); @sprite.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+    end
+    return if (@t || 0) > System.uptime - 0.08
+    @t = System.uptime; b = @sprite.bitmap; b.clear
+    left = (@until - System.uptime) / DURATION
+    (60 * left).to_i.times do
+      v = 170 + rand(85)
+      b.fill_rect(rand(Graphics.width / 2) * 2, rand(Graphics.height / 2) * 2, 2, 2, Color.new(v, v, v + rand(20).clamp(0, 255 - v), 200))
+    end
+  end
+end
+
+#-------------------------------------------------------------------------------
+# Granada aturdidora
+#-------------------------------------------------------------------------------
+module MGGuard
+  STUN_RADIUS = 6
+  STUN_TIME   = 8.0
+
+  # Fogonazo: toda la pantalla se queda blanca un instante y se apaga poco a poco (por encima de todo, tambien
+  # del tono nocturno)
+  def self.fogonazo(hold = 0.15, fade = 1.4)
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_000
+    spr = Sprite.new(vp); spr.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+    spr.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(255, 255, 250))
+    pbSEPlay("Voltorb Flip explosion", 100)
+    t0 = System.uptime
+    loop do
+      e = System.uptime - t0
+      break if e >= hold + fade
+      spr.opacity = (e < hold) ? 255 : (255 * (1 - ((e - hold) / fade))).to_i
+      Graphics.update; Input.update; pbUpdateSceneMap
+    end
+    spr.bitmap.dispose; spr.dispose; vp.dispose
+  end
+
+  # Guardia dormido (pagina con el grafico genome_sleep): se despierta. how = :stun (aturdido), :hear (oyo ruido
+  # y va a mirar) o :alert (te ve)
+  def self.sleeping?(ev) = ev.character_name == "genome_sleep"
+  def self.wake(ev, how)
+    return if !sleeping?(ev)
+    $game_self_switches[[ev.map_id, ev.id, "C"]] = true; $game_map.refresh                 # cambia ya de pagina (si no, el refresco pisa el estado)
+    case how
+    when :stun  then ev.mg_stun!(STUN_TIME)
+    when :hear  then ev.mg_guard_hear($game_player.x, $game_player.y)
+    when :alert then ev.turn_toward_player; ev.mg_guard_alert
+    end
+  end
+
+  def self.stun_grenade!
+    pbSEPlay("Battle throw")
+    pbWait(0.25)
+    fogonazo
+    $game_map.events.each_value do |g|                                  # el fogonazo despierta a los dormidos cercanos
+      next if !sleeping?(g) || (g.x - $game_player.x).abs + (g.y - $game_player.y).abs > STUN_RADIUS
+      wake(g, :stun)
+    end
+    $game_map.events.each_value do |g|
+      next if !g.mg_guard? || !g.mg_guard_active?
+      next if (g.x - $game_player.x).abs + (g.y - $game_player.y).abs > STUN_RADIUS
+      next if !clear_ray?($game_map, g.x, g.y, $game_player.x, $game_player.y)
+      g.mg_stun!(STUN_TIME)
+    end
+  end
+end
+
+#-------------------------------------------------------------------------------
+# Prismaticos: camara libre
+#-------------------------------------------------------------------------------
+module MGBinoculars
+  module_function
+
+  # Visor: negro salvo dos circulos (devuelve [viewport, sprite])
+  def build_mask
+    w, h = Graphics.width, Graphics.height
+    vp = Viewport.new(0, 0, w, h); vp.z = 5300
+    mask = Sprite.new(vp); mask.bitmap = Bitmap.new(w, h); pbSetSmallFont(mask.bitmap)
+    r = 150; cy = h / 2; cxs = [(w / 2) - 92, (w / 2) + 92]
+    h.times do |y|
+      spans = cxs.filter_map do |cx|
+        dy = y - cy; next if dy.abs >= r
+        dx = Math.sqrt((r * r) - (dy * dy)).to_i; [cx - dx, cx + dx]
+      end.sort
+      x = 0
+      spans.each { |a, b| mask.bitmap.fill_rect(x, y, a - x, 1, Color.black) if a > x; x = [x, b].max }
+      mask.bitmap.fill_rect(x, y, w - x, 1, Color.black) if x < w
+    end
+    pbDrawTextPositions(mask.bitmap, [[_INTL("PRISMÁTICOS"), w / 2, h - 30, :center, Color.new(140, 240, 170), Color.new(0, 30, 10)]])
+    [vp, mask]
+  end
+
+  # Para escenas: Snake mira con los prismaticos hacia (x, y) hasta llamar a hide_view.
+  # speed 0 = corte directo; 1-6 = recorre el mapa hasta alli (como pbScrollMapTo)
+  def show_view(x, y, speed = 0)
+    hide_view
+    @view = build_mask
+    pbSEPlay("GUI sel decision")
+    pbScrollMapTo(x, y, speed)
+  end
+
+  def hide_view(speed = 0)
+    return if !@view
+    pbScrollMapToPlayer(speed) if speed > 0                         # vuelve recorriendo el mapa, aun con el visor
+    vp, mask = @view; mask.bitmap.dispose; mask.dispose; vp.dispose; @view = nil
+    $game_player.center($game_player.x, $game_player.y)
+  end
+
+  # Uso libre desde la mochila: camara con las teclas de direccion
+  def use
+    w, h = Graphics.width, Graphics.height
+    vp, mask = build_mask
+    pbSEPlay("GUI sel decision")
+    step = Game_Map::REAL_RES_X / 4
+    loop do
+      Graphics.update; Input.update; pbUpdateSceneMap
+      $game_map.scroll_up(step)    if Input.press?(Input::UP)
+      $game_map.scroll_down(step)  if Input.press?(Input::DOWN)
+      $game_map.scroll_left(step)  if Input.press?(Input::LEFT)
+      $game_map.scroll_right(step) if Input.press?(Input::RIGHT)
+      mx = ($game_map.width - (w.to_f / Game_Map::TILE_WIDTH)) * Game_Map::REAL_RES_X     # sin salirse del mapa
+      my = ($game_map.height - (h.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
+      $game_map.display_x = $game_map.display_x.clamp(0, [mx, 0].max)
+      $game_map.display_y = $game_map.display_y.clamp(0, [my, 0].max)
+      break if Input.trigger?(Input::BACK) || Input.trigger?(Input::USE)
+    end
+    pbSEPlay("GUI sel cancel")
+    mask.bitmap.dispose; mask.dispose; vp.dispose
+    $game_player.center($game_player.x, $game_player.y)
+  end
+end
+
+#-------------------------------------------------------------------------------
+# Cigarrillos: Snake fuma y sale humo; mientras dura (MGCigarettes.active?) el humo deja ver
+# lo invisible (los laseres del Hangar, mas adelante)
+#-------------------------------------------------------------------------------
+module MGCigarettes
+  DURATION = 12.0
+  module_function
+
+  def active? = (@until || 0) > System.uptime
+  def smoke
+    pbSEPlay("GUI sel decision"); @until = System.uptime + DURATION
+    pbMessage(_INTL("Snake: (Nada como un buen cigarrillo...)"))
+  end
+
+  # Volutas de humo saliendo de Snake mientras fuma
+  def update
+    if !active?
+      @puffs&.each { |p, *| p.dispose }; @bmp&.dispose; @vp&.dispose; @puffs = @bmp = @vp = nil
+      return
+    end
+    if !@vp
+      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4950; @puffs = []
+      @bmp = Bitmap.new(12, 10)
+      [[2, 4], [4, 2], [6, 2], [8, 4], [4, 6], [6, 6]].each { |x, y| @bmp.fill_rect(x, y, 2, 2, Color.new(200, 205, 215, 170)) }
+    end
+    now = System.uptime
+    if (@next || 0) < now
+      p = Sprite.new(@vp); p.bitmap = @bmp; p.ox = 6; p.oy = 5
+      @puffs << [p, now, $game_player.screen_x + 8, $game_player.screen_y - 40]; @next = now + 0.5
+    end
+    @puffs.reject! do |p, born, x, y|
+      k = (now - born) / 2.0
+      if k >= 1 then p.dispose; next true end
+      p.x = x + (Math.sin(k * 6) * 4); p.y = y - (30 * k); p.zoom_x = p.zoom_y = 1.5 + (2 * k); p.opacity = 200 * (1 - k)
+      false
+    end
+  end
+end
+
+class Scene_Map
+  alias __mg_items_update_spritesets updateSpritesets unless method_defined?(:__mg_items_update_spritesets) || private_method_defined?(:__mg_items_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_items_update_spritesets(*args)
+    MGChaff.update
+    MGCigarettes.update
+  end
+end
+
+# Pasar andando junto a un guardia dormido lo despierta y va a mirar (gateando, no)
+EventHandlers.add(:on_player_step_taken, :mg_wake_sleepers,
+  proc {
+    next if $game_player.respond_to?(:mg_crouching?) && $game_player.mg_crouching?
+    $game_map.events.each_value do |g|
+      next if !MGGuard.sleeping?(g) || (g.x - $game_player.x).abs + (g.y - $game_player.y).abs > 1
+      MGGuard.wake(g, :hear)
+    end
+  }
+)
+
+#===============================================================================
+# Objetos con uso en el mapa: se asignan solos al boton de objeto (Select), como el cambio de objeto de MGS1; si hay
+# varios, al pulsarlo se elige cual. No se pueden desasignar (la mochila no ofrece "Deseleccionar"). Con el primero que
+# Snake recoge, llama el Coronel y lo explica.
+#===============================================================================
+module MGReady
+  SW_TIP = 114                                                                    # el Coronel ya lo ha explicado
+  module_function
+  def usable?(item) = ItemHandlers.hasUseInFieldHandler(item)
+  def sweep = $bag.pockets.each { |p| p&.each { |it, _| $bag.__mg_sounds_register(it) if it && usable?(it) && !$bag.registered?(it) } }
+
+  # Primer equipo que Snake recoge: llamada del Coronel (la de la primera arma de MGS1, adaptada al boton Select)
+  def tip(item)
+    return if $game_switches[SW_TIP] || !usable?(item)
+    $game_switches[SW_TIP] = true
+    MGCodec.call(:campbell, "140.85")
+    [_INTL("Campbell: Bien, ha conseguido un objeto de equipo."),
+     _INTL("Campbell: Para usarlo, pulse el botón Select."),
+     _INTL("Campbell: Si lleva varios, elija el que quiera con la cruceta y confirme con el botón A."),
+     _INTL("Campbell: No use el equipo sin necesidad o podrían descubrirle."),
+     _INTL("Campbell: Si tiene alguna duda acerca del equipo, debería consultar con nuestra analista militar, Nastasha."),
+     _INTL("Campbell: Su frecuencia es 141.52.")].each { |t| pbMessage(t) }
+    MGCodec.close
+  end
+end
+
+class Object                                                                      # al recoger un objeto (bola o cofre)
+  %i[pbItemBall pbReceiveItem].each do |m|
+    alias_method :"__mg_ready_#{m}", m unless private_method_defined?(:"__mg_ready_#{m}") || method_defined?(:"__mg_ready_#{m}")
+    define_method(m) do |item, quantity = 1|
+      ret = send(:"__mg_ready_#{m}", item, quantity)
+      if ret
+        $PokemonGlobal.mg_last_item = GameData::Item.get(item).id                 # (Nastasha comenta el ultimo objeto recogido: pausa.rb)
+        MGReady.tip($PokemonGlobal.mg_last_item)
+      end
+      ret
+    end
+    private m
+  end
+end
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_last_item                                                     # ultimo objeto recogido (Nastasha)
+end
+
+class PokemonBag
+  alias __mg_ready_add add unless method_defined?(:__mg_ready_add) || private_method_defined?(:__mg_ready_add)
+  def add(item, qty = 1)
+    ret = __mg_ready_add(item, qty)
+    __mg_sounds_register(item) if ret && MGReady.usable?(item) && !registered?(item)   # sin el sonido de equipar
+    ret
+  end
+  def unregister(_item) = nil
+end
+
+class PokemonBag_Scene
+  alias __mg_ready_pbShowCommands pbShowCommands unless method_defined?(:__mg_ready_pbShowCommands) || private_method_defined?(:__mg_ready_pbShowCommands)
+  def pbShowCommands(helptext, commands, index = 0)
+    i = commands.index(_INTL("Deselect"))
+    return __mg_ready_pbShowCommands(helptext, commands, index) if !i
+    ret = __mg_ready_pbShowCommands(helptext, commands.reject.with_index { |_, k| k == i }, index)
+    (ret >= i) ? ret + 1 : ret                                           # los indices de la mochila cuentan con la opcion quitada
+  end
+end
+
+# Cordon Union (Leyendas: Arceus): usado en un Pokemon que evoluciona por intercambio llevando un objeto, lo hace si lo
+# lleva equipado (y el objeto se gasta, como al intercambiarlo). Los que evolucionan por intercambio sin mas usan el metodo
+# Item (tools/pbs_gen9_update.py)
+GameData::Evolution.register({
+  :id                   => :LinkingCordHoldItem,
+  :parameter            => :Item,
+  :use_item_proc        => proc { |pkmn, parameter, item| next item == :LINKINGCORD && pkmn.item_id == parameter },
+  :after_evolution_proc => proc { |pkmn, new_species, parameter, evo_species|
+    next false if evo_species != new_species
+    pkmn.item = nil
+    next true
+  }
+})
+
+# Repartir Experiencia siempre activo (como en Escarlata/Purpura): los Pokemon del equipo que no combaten reciben la mitad
+# de la experiencia (el efecto "Exp. All" de Essentials). Vale tambien para las partidas ya empezadas
+class Player
+  def has_exp_all = true
+end
