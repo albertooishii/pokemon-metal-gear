@@ -330,7 +330,7 @@ def fuga_events(ev)
     # vienen mas: ella cura al equipo y luchan juntos
     move MUJER, [:turn_up]; move -1, [:turn_down]
     say "Mujer: ¡Vienen más! Toma, cura a los tuyos. No pienso cargar contigo."
-    script "$player.heal_party; pbMEPlay(\"Pkmn healing\")"; wait 50
+    script "MGVial.heal_party"
     say "¡El equipo de \\PN se ha recuperado por completo!"
     # los dos ultimos suben a la vez, uno detras del otro (desde la puerta: arriba y luego a la derecha)
     move_nowait s5, [:up] * 7 + [:right] * 4

@@ -43,11 +43,16 @@ module MGVial
     end
   end
 
+  # El equipo se cura del todo con el sonido de usar un objeto curativo (el mismo del Vial)
+  def self.heal_party
+    $player.heal_party
+    pbSEPlay("MGS item used")
+    pbWait(0.6)
+  end
+
   # Tras derrotar a un jefe (como en MGS1, donde Snake recupera la vida): el equipo se cura del todo. No gasta el Vial.
   def self.boss_heal
-    $player.heal_party
-    pbSEPlay("MGS item used")                                                 # (el sonido de usar un objeto curativo, como el del Vial)
-    pbWait(0.6)
+    heal_party
     pbMessage(_INTL("¡El equipo de {1} se ha recuperado por completo!", $player.name))
   end
 
