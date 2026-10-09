@@ -5,7 +5,7 @@ Junta work/blocks/hangar_blocks.json (36x30, tools/blocks/hangar_blocks.py) y lo
 hangar baja OY filas. Los almacenes no tienen muro de abajo: su suelo llega al muro norte del Hangar, que se cruza
 andando por las puertas (como las del Sotano B1: hueco con dintel), asi que los guardias entran solos.
 Salida en work/blocks/: hangar_full_blocks.json, su tileset, hangar_full_points.json y hangar_full_preview.png.
-Uso: python3 tools/blocks/hangar_full.py (despues de hangar_blocks.py, hangar_blocks.py --sin-tanque y hangar_rooms.py)"""
+Uso: python3 tools/blocks/hangar_full.py (despues de hangar_blocks.py, sus versiones --sin-tanque y --puerta=1..4, y hangar_rooms.py)"""
 import json
 import numpy as np
 from PIL import Image
@@ -77,14 +77,19 @@ for y in range(H):
     for x in range(W):
         if all(layers[l][y][x] < 0 for l in range(3)): layers[0][y][x] = void
 
-# sin el tanque de la derecha (hangar_blocks.py --sin-tanque): las casillas que cambian, con sus baldosas en este tileset
-# (las pone el juego al cargar el mapa tras la muerte de Baker: MGTiles.swap)
-nj, ntiles = load("hangar_sintanque"); notank = []
-for y in range(hj["h"]):
-    for x in range(hj["w"]):
-        key = lambda j, ts, l: None if j["layers"][l][y][x] < 0 else (ts[j["layers"][l][y][x]].tobytes(), tuple(j["attrs"][j["layers"][l][y][x]]))
-        if all(key(hj, htiles, l) == key(nj, ntiles, l) for l in range(3)): continue
-        notank.append([x, y + OY] + [add(ntiles[v], nj["attrs"][v]) if v >= 0 else -1 for v in (nj["layers"][l][y][x] for l in range(3))])
+# versiones del hangar que pone el juego cambiando casillas (MGS1, cap. 7; MGTiles.swap): sin el tanque de la derecha
+# (hangar_blocks.py --sin-tanque, tras la muerte de Baker) y la compuerta del Canon abriendose (--puerta=1..4). De cada
+# una, las casillas que cambian respecto al hangar normal, con sus baldosas en este tileset
+def variant(name):
+    nj, ntiles = load(name); out = []
+    for y in range(hj["h"]):
+        for x in range(hj["w"]):
+            key = lambda j, ts, l: None if j["layers"][l][y][x] < 0 else (ts[j["layers"][l][y][x]].tobytes(), tuple(j["attrs"][j["layers"][l][y][x]]))
+            if all(key(hj, htiles, l) == key(nj, ntiles, l) for l in range(3)): continue
+            out.append([x, y + OY] + [add(ntiles[v], nj["attrs"][v]) if v >= 0 else -1 for v in (nj["layers"][l][y][x] for l in range(3))])
+    return out
+notank = variant("hangar_sintanque")
+gate = [variant(f"hangar_puerta{k}") for k in (1, 2, 3, 4)]
 cols = 8; rows = (len(tiles) + cols - 1) // cols
 ts = Image.new("RGBA", (cols * T, rows * T), (0, 0, 0, 0))
 for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * T, (i // cols) * T))
@@ -101,6 +106,7 @@ def shift(v):
 P = shift(json.load(open(OUT + "hangar_points.json")))
 P["OY"] = OY
 P["notank"] = notank
+P["gate"] = gate
 P["rooms"] = {k: [rx, ry] for k, (_, rx, ry) in ROOMS.items()}
 cells = sorted(room_cells)
 P["upper"] = P["upper"] + [list(c) for c in cells]                              # los almacenes estan en el 2F

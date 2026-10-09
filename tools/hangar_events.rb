@@ -125,6 +125,11 @@ def hangar_events
       say "Snake: Esos tipos son profesionales. Va a conseguir que la maten."
       say "Meryl: ¡... Nos veremos!"
       script "MGCodec.close"
+      script "MGCam.look(#{HP['canyon'][0][0]}, #{HP['canyon'][0][1] + 2}, 0.8)"    # la compuerta se abre (la persiana sube)
+      se "Door enter"
+      HP["gate"].each { |cells| script "MGTiles.swap(#{cells})"; wait 6 }
+      wait 20
+      script "MGCam.back(0.8)"
       switch SW_CARGA, true
       self_switch "B", true
   }), page(self_sw: "B")])
@@ -133,6 +138,7 @@ def hangar_events
   ev[9] = event(9, "Conducto", x, y, [page(list: cmds { if_script("MGAction.duct_enter?") { transfer(*LOW_DUCT) } })])
   # tras la muerte de Baker falta el tanque de la derecha: se lo ha llevado Vulcan Raven al Canon (MGS1, cap. 7)
   ev[50] = event(50, "Tanque", 0, 0, [page(trigger: 4, switch: 131, list: cmds { script "MGTiles.swap(#{HP['notank']})"; erase })])
+  ev[53] = event(53, "Compuerta abierta", 0, 0, [page(trigger: 4, switch: SW_CARGA, list: cmds { script "MGTiles.swap(#{HP['gate'][-1]})"; erase })])   # (al volver)
   # camaras (como las del Helipuerto)
   HP["cameras"].each_with_index { |(cx, cy), i| ev[10 + i] = event(10 + i, "Camara(7)", cx, cy, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)]) }
   # objetos (MGS1): racion y chaff en la pasarela norte, Poke Balls (la municion) junto al ascensor
