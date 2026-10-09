@@ -11,8 +11,14 @@ def carga_events
   CP["gate"].each_with_index do |(x, y), i|                     # compuerta del Canon
     ev[11 + i] = event(11 + i, "Compuerta", x, y, [page(list: cmds { say "Es la compuerta que da al Cañón." })])
   end
-  ev[7] = event(7, "Aviso", 0, 0, [page(trigger: 3, list: cmds {   # nada mas entrar, una vez: lo que dijo Meryl
-    say "Snake: (Una cámara estanca... Meryl dijo que tiene sensores infrarrojos. A simple vista no se ven.)"
+  ev[7] = event(7, "Aviso", 0, 0, [page(trigger: 3, list: cmds {   # nada mas entrar, una vez: llama Meryl (MGS1; del volcado de
+    wait 20                                                          #   textos en ingles, traducido; disfrazada, con el pasamontanas)
+    script 'MGCodec.call(:meryl_mask, "140.15")'
+    say "Meryl: Cuidado, Snake. Esa cámara estanca tiene sensores infrarrojos."
+    say "Meryl: Seguramente no los vea a simple vista, pero de esos postes salen rayos infrarrojos."
+    say "Meryl: Si toca alguno, las compuertas se sellarán y la sala se inundará de gas venenoso."
+    say "Meryl: Tiene que arreglárselas para cruzar sin activar los sensores."
+    script "MGCodec.close"
     self_switch "A", true
   }), page(self_sw: "A")])
   ev

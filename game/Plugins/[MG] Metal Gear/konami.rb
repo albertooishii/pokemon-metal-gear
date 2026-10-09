@@ -73,8 +73,10 @@ module MGKonami
           "Meryl: Bien. Conozco el área mejor que usted. Llámeme si tiene alguna duda.",
           "Snake: Tenga cuidado.",
           "Meryl: Cuando abra la puerta de carga, contactaré con usted."]
-  AGAIN = ["Meryl: La puerta de carga está en el primer piso de este edificio, la que conduce al norte.",
+  AGAIN = ["Meryl: Snake... No sea tan impaciente. Tranquilo. Necesito un poco más de tiempo para abrir la puerta de carga.",   # (MGS1)
            "Meryl: Mientras haya guardias en el hangar no puedo acercarme a su panel. En cuanto no quede ninguno en pie, la abriré y contactaré con usted."]
+  OPEN = ["Meryl: La puerta de carga ya está abierta. Si sale por ahí y va hacia el norte, llegará al Almacén de Cabezas Nucleares, donde tienen retenido al Dr. Emmerich."]   # (MGS1)
+  SW_CARGA = 132                                                       # Meryl ya ha abierto la puerta de carga (hangar_events.rb)
   module_function
 
   def found? = $PokemonGlobal&.mg_meryl_freq
@@ -122,7 +124,7 @@ MenuHandlers.add(:pause_menu, :meryl, {
     if MGRadar.jammed?
       pbMessage(_INTL("Snake: ... Solo se oye estática. Aquí abajo hay demasiadas interferencias."))
     elsif $PokemonGlobal.mg_meryl_call
-      MGKonami::AGAIN.each { |l| pbMessage(_INTL(l)) }
+      ($game_switches[MGKonami::SW_CARGA] ? MGKonami::OPEN : MGKonami::AGAIN).each { |l| pbMessage(_INTL(l)) }
     else
       MGKonami::CALL.each do |l|
         next pbMessage(_INTL(l)) if l != :unmask
