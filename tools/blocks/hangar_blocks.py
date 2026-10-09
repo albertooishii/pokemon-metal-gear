@@ -6,7 +6,7 @@ que no se cruzan. La pasarela sur y el tramo este son puentes de verdad (priorid
   capa 1: suelo (losas, marcas, plataforma giratoria) y muros
   capa 2: objetos (tanque, cajas, grua, pilares, sombras) y escaleras / caras de las pasarelas
   capa 3: superficies del 2F (rejilla + barandillas), etiqueta Bridge
-Salida en work/blocks/: tileset, hangar_blocks.json, hangar_points.json y vista previa. Uso: python3 tools/blocks/hangar_blocks.py [--sin-tanque]"""
+Salida en work/blocks/: tileset, hangar_blocks.json, hangar_points.json y vista previa. Uso: python3 tools/blocks/hangar_blocks.py [--sin-tanque | --puerta=1..4]"""
 import sys, json, os
 sys.path.insert(0, "tools")
 import numpy as np
@@ -51,7 +51,8 @@ PILLARS = [(x, y) for x in (8, 14, 21, 27) for y in (24, 25)]                   
 TANKS, CRATES = [(8, 13, 5, 5), (22, 14, 5, 5)], (16, 14, 2, 2)                # x, y, ancho, alto (al principio hay dos tanques)
 NOTANK = "--sin-tanque" in sys.argv                                            # el hangar tras la muerte de Baker: Raven se ha llevado el de la
 if NOTANK: TANKS = TANKS[:1]                                                    # derecha al Canon (MGS1, cap. 7). Lo cambia hangar_full.py
-SUF = "_sintanque" if NOTANK else ""
+GATE = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--puerta=")), 0)   # la compuerta del Canon abriendose (1..4 de 4):
+SUF = "_sintanque" if NOTANK else f"_puerta{GATE}" if GATE else ""             # fotogramas de su animacion (los pone hangar_events.rb)
 LIFT = (13, 16)                                                                 # ascensor (x0..x1, al pie del muro norte)
 CANYON = (25, 28)                                                               # puerta al Canon: en el muro bajo la pasarela norte, a nivel del suelo
 LADDER = (26, 26)                                                               # escalerilla que sube al conducto (muro norte, sobre la pasarela)
@@ -236,10 +237,18 @@ R(cx0 - 4, cy0 - 4, cx1 + 4, cy1, "#262d33")
 for xx in range(cx0 - 4, cx1 + 4):                                                            # marco con rayas de aviso
     for yy in range(cy0 - 4, cy0):
         d.point((xx, yy), fill=C("#a8913e" if ((xx + yy) // 4) % 2 == 0 else "#1c2026"))
-for k, yy in enumerate(range(cy0, cy1)): R(cx0, yy, cx1, yy + 1, lerp("#5d6873", "#3e4851", k / (cy1 - cy0 - 1)))   # compuerta (persiana)
-for yy in range(cy0 + 4, cy1 - 1, 5): R(cx0 + 2, yy, cx1 - 2, yy + 1, "#2f373e"); R(cx0 + 2, yy + 1, cx1 - 2, yy + 2, "#6d7883")
-R(cx0, cy1 - 3, cx1, cy1, "#20262b")
-R(cx1 + 6, cy0 + 8, cx1 + 12, cy0 + 18, "#26323e"); R(cx1 + 7, cy0 + 10, cx1 + 11, cy0 + 12, "#e35548")   # lector de tarjetas
+sy1 = cy0 + round((cy1 - cy0) * (1 - GATE / 4))                                             # donde acaba la persiana (sube al abrirse)
+if GATE:                                                                                      # por el hueco: oscuro (como las puertas
+    for k, yy in enumerate(range(cy0, cy1)):                                                  # del juego), con el suelo de la camara
+        R(cx0, yy, cx1, yy + 1, lerp("#101418", "#283036", k / (cy1 - cy0 - 1)))                 # estanca asomando abajo
+    R(cx0, cy1 - 7, cx1, cy1, "#3b454a"); R(cx0, cy1 - 7, cx1, cy1 - 6, "#56616a")
+    for xx in range(cx0 + 16, cx1, 32): R(xx, cy1 - 6, xx + 1, cy1, "#2f383d")              # (juntas de sus losas)
+for k, yy in enumerate(range(cy0, sy1)): R(cx0, yy, cx1, yy + 1, lerp("#5d6873", "#3e4851", (k + cy1 - sy1) / (cy1 - cy0 - 1)))   # compuerta (persiana)
+for yy in range(sy1 - 30, sy1 - 1, 5):
+    if yy >= cy0: R(cx0 + 2, yy, cx1 - 2, yy + 1, "#2f373e"); R(cx0 + 2, yy + 1, cx1 - 2, yy + 2, "#6d7883")
+if sy1 > cy0: R(cx0, sy1 - 3, cx1, sy1, "#20262b")                                          # su canto de abajo
+if GATE and sy1 < cy1: R(cx0, sy1, cx1, min(cy1, sy1 + 3), (8, 12, 22, 110))                 # y su sombra en el hueco
+R(cx1 + 6, cy0 + 8, cx1 + 12, cy0 + 18, "#26323e"); R(cx1 + 7, cy0 + 10, cx1 + 11, cy0 + 12, "#6fd08a" if GATE else "#e35548")   # lector: verde, abierta
 # escaleras (como en el Helipuerto): suben hacia arriba, 4 peldanos por casilla, zancas a los lados
 def flight_up(x0, y0, x1, y1, X0=None, X1=None):
     X0, X1, Y0, Y1 = (X0 if X0 is not None else x0 * A), (X1 if X1 is not None else (x1 + 1) * A), y0 * A, (y1 + 1) * A; n = (Y1 - Y0) // 4
