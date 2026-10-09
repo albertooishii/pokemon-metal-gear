@@ -11,13 +11,15 @@ def carga_events
   CP["gate"].each_with_index do |(x, y), i|                     # compuerta del Canon
     ev[11 + i] = event(11 + i, "Compuerta", x, y, [page(list: cmds { say "Es la compuerta que da al Cañón." })])
   end
-  ev[7] = event(7, "Aviso", 0, 0, [page(trigger: 3, list: cmds {   # nada mas entrar, una vez: llama Meryl (MGS1; del volcado de
-    wait 20                                                          #   textos en ingles, traducido; disfrazada, con el pasamontanas)
-    script 'MGCodec.call(:meryl_mask, "140.15")'
-    say "Meryl: Cuidado, Snake. Esa cámara estanca tiene sensores infrarrojos."
-    say "Meryl: Seguramente no los vea a simple vista, pero de esos postes salen rayos infrarrojos."
-    say "Meryl: Si toca alguno, las compuertas se sellarán y la sala se inundará de gas venenoso."
-    say "Meryl: Tiene que arreglárselas para cruzar sin activar los sensores."
+  ev[7] = event(7, "Aviso", 0, 0, [page(trigger: 3, list: cmds {   # nada mas entrar, una vez: llama Meryl (MGS1). Va disfrazada:
+    wait 20                                                          #   al llamar se quita el pasamontanas y antes de colgar se lo
+    script 'MGCodec.call(:meryl_mask, "140.15")'                     #   vuelve a poner
+    wait 10; script "MGCodec.face(:meryl)"; wait 10
+    say "Meryl: Cuidado, Snake. La esclusa de aire tiene sensores infrarrojos."
+    say "Meryl: Seguramente no puede verlos a simple vista, pero desde ese muro salen rayos infrarrojos."
+    say "Meryl: Si toca uno de ellos, las puertas se cerrarán herméticamente y el lugar se llenará de gas venenoso."
+    say "Meryl: Snake, tiene que hallar una manera de pasar sin activar esos sensores."
+    script "MGCodec.face(:meryl_mask)"; wait 20
     script "MGCodec.close"
     self_switch "A", true
   }), page(self_sw: "A")])

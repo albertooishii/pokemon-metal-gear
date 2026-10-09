@@ -100,6 +100,16 @@ module MGPause
     lines.map { |l| _INTL(l, name) }
   end
 
+  # Llamadas de Nastasha propias de una zona (MGS1): mandan sobre el comentario del ultimo objeto
+  NASTASHA_ZONE = {
+    90 => ["Snake, en esa sala hay sensores infrarrojos. Deberías poder verlos si tuvieses algo de humo... humo de un pitillo o algo así.",
+           "Snake: Lo siento, pero son cigarrillos especiales.",
+           "¿Quieres decir de esos cigarrillos diseñados para reducir la cantidad de humo que echan?",
+           "Bueno, no importa... si echas el humo en la dirección de los sensores infrarrojos, deberías ser capaz de verlos.",
+           "Fue una buena idea que trajeses los cigarrillos. Pero no fumes demasiado.",
+           "El tabaco te debilita, tanto la mente como el cuerpo. Es malo para ti."]
+  }
+
   # Consejo de Nastasha (equipo y objetos) segun la zona, si el ultimo objeto no tiene comentario
   def self.nastasha_tip
     case $game_map.map_id
@@ -150,6 +160,7 @@ module MGPause
     case $game_map.map_id
     when 76 then _INTL("Snake, use el ascensor del fondo del muelle para subir a la superficie. Y que nadie le vea.")
     when 77, 79, 80, 81 then _INTL("Infíltrese en el hangar de tanques. La puerta principal está vigilada: busque un conducto de ventilación. Su objetivo es el jefe DARPA.")
+    when 90 then _INTL("Parece ser que el lugar está protegido por sensores infrarrojos. Tendrá que sortear de algún modo los rayos.")   # (MGS1)
     else _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.")
     end
   end
@@ -327,6 +338,7 @@ MenuHandlers.add(:pause_menu, :nastasha, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     if (l = MGPause.story_lines(:nastasha)) then MGPause.say_lines(:nastasha, l)
+    elsif (l = MGPause::NASTASHA_ZONE[$game_map.map_id]) then MGPause.say_lines(:nastasha, l.map { |t| _INTL(t) })
     elsif (l = MGPause.nastasha_item_lines) then l.each { |t| pbMessage(_INTL("Nastasha: {1}", t)) }
     else pbMessage(_INTL("Nastasha: {1}", MGPause.nastasha_tip))
     end
@@ -344,9 +356,14 @@ MenuHandlers.add(:pause_menu, :miller, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     if (l = MGPause.story_lines(:miller)) then MGPause.say_lines(:miller, l)
-    elsif rand(3) == 0                                                  # (de vez en cuando, como en MGS1)
-      pbMessage(_INTL("Miller: También es importante poder controlar las funciones corporales."))
-      pbMessage(_INTL("Miller: Nunca se sabe cuándo va a empezar una larga aventura, por lo que debe estar preparado para sentarse ante el monitor mucho rato si hace falta."))
+    elsif (k = rand(4)) < 2                                             # (de vez en cuando, como en MGS1, una de sus charlas)
+      if k == 0
+        pbMessage(_INTL("Miller: También es importante poder controlar las funciones corporales."))
+        pbMessage(_INTL("Miller: Nunca se sabe cuándo va a empezar una larga aventura, por lo que debe estar preparado para sentarse ante el monitor mucho rato si hace falta."))
+      else
+        pbMessage(_INTL("Miller: En la guerra, una fracción de segundo puede suponer la diferencia entre ganar y perder. No dude."))
+        pbMessage(_INTL("Miller: Cuanto más despacio reaccione, más posibilidad tiene de ser derrotado."))
+      end
     else
       pbMessage(_INTL("Miller: Snake, tiene que pensar. Su mente es su arma más peligrosa. Si las cosas empiezan a complicarse mucho, trate de simplificar sus pensamientos."))
       pbMessage(_INTL("Miller: {1}", MGPause.miller_tip))
