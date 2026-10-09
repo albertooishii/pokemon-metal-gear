@@ -54,7 +54,7 @@ for cx in RAILS_X:
     R(cx - 3, Y0 - 2, cx + 3, Y0, "#5a666e"); R(cx - 3, Y1, cx + 3, Y1 + 2, "#2a3137")   # topes
 
 # conductos de los sensores en el suelo de las filas de los rayos fijos (MGS1): una ranura fina de lado a lado, en sombra, con
-# el canto de abajo iluminado; encendido el rayo, brilla en rojo encima (infrarrojos.rb, a la misma altura: el suelo de su fila)
+# el canto de abajo iluminado (siempre oscuro: el rayo no lo ilumina)
 for r in BEAM_ROWS:
     y = (r + 1) * A - 3
     R(FX0 * A + 2, y, (FX1 + 1) * A - 2, y + 1, "#1d2226"); R(FX0 * A + 2, y + 1, (FX1 + 1) * A - 2, y + 2, "#5a656c")

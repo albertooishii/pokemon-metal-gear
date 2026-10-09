@@ -3,8 +3,8 @@
 # lado y, a su ritmo, se apaga o se enciende a una de tres alturas: ALTO (se pasa de pie), MEDIO (hay que gatear) o BAJO
 # (no se pasa). Sus postes-emisores, a los dos lados, tienen un piloto por altura: se enciende el de la altura del rayo y,
 # medio segundo antes de encenderse, parpadea el de la que viene. El rayo se ve solo con las gafas termicas o con humo;
-# encendido, brilla tambien en rojo el conducto del sensor en el suelo (en el mapa, tools/blocks/carga_blocks.py). Todo va en la capa del mapa: el rayo tapa a Snake si esta en su fila o
-# detras, y Snake lo tapa si esta delante; la linea del suelo, siempre debajo; los postes, sobre los muros. El barredor va ademas por unos railes: avanza por el pasillo hacia la
+# el conducto del sensor en el suelo, siempre oscuro, esta en el mapa (tools/blocks/carga_blocks.py). Todo va en la capa del mapa: el rayo tapa a Snake si esta en su fila o
+# detras, y Snake lo tapa si esta delante; los postes, sobre los muros. El barredor va ademas por unos railes: avanza por el pasillo hacia la
 # entrada y vuelve (si te pilla de pie, a retroceder o a tumbarse).
 # Si un rayo detecta a Snake: las compuertas se bloquean y sale gas toxico, que envenena a sus Pokemon (salvo los de tipo
 # Veneno y Acero); despues, Snake vuelve a la entrada.
@@ -72,8 +72,7 @@ module MGBeams
     @gas = false
   end
 
-  # Bitmaps: el poste (acero con luz arriba, sus tres pilotos apagados, base y sombra), el piloto encendido, el rayo y su
-  # brillo en el suelo. El poste se dibuja con la base en su origen (oy)
+  # Bitmaps: el poste (acero con luz arriba, sus tres pilotos apagados, base y sombra), el piloto encendido y el rayo. El poste se dibuja con la base en su origen (oy)
   POST_TOP = (HEIGHTS[:high] * 2) + 8
   def bitmaps(width)
     post = Bitmap.new(18, POST_TOP + 6)
@@ -85,8 +84,7 @@ module MGBeams
     post.fill_rect(1, b - 2, 16, 4, Color.new(70, 80, 88)); post.fill_rect(1, b - 2, 16, 1, Color.new(110, 122, 130))
     led = Bitmap.new(6, 6); led.fill_rect(0, 0, 6, 6, Color.new(255, 95, 75)); led.fill_rect(1, 1, 2, 2, Color.new(255, 200, 180))
     beam = Bitmap.new(width, 6); beam.fill_rect(0, 1, width, 4, Color.new(255, 60, 50, 90)); beam.fill_rect(0, 2, width, 2, Color.new(255, 120, 100, 230))
-    glow = Bitmap.new(width, 2); glow.fill_rect(0, 0, width, 2, Color.new(255, 70, 50, 200))
-    [post, led, beam, glow]
+    [post, led, beam]
   end
 
   def draw
@@ -95,11 +93,11 @@ module MGBeams
     l, r = c[:posts]
     if !@sprites                                                       # en la capa del mapa (la de los personajes), con su profundidad
       @bmps = bitmaps((r - l) * 2)
-      post, led, beam, glow = @bmps
+      post, led, beam = @bmps
       spr = ->(bmp, oy, z) { Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = bmp; s.oy = oy; s.z = z } }
       @sprites = c[:beams].map do
         { posts: [spr.(post, POST_TOP, 999), spr.(post, POST_TOP, 999)], leds: [spr.(led, 0, 1001), spr.(led, 0, 1001)],   # (sobre los
-          beam: spr.(beam, 0, 0), ends: [spr.(beam, 0, 1000), spr.(beam, 0, 1000)], glow: spr.(glow, 0, 1) }                 # muros; el
+          beam: spr.(beam, 0, 0), ends: [spr.(beam, 0, 1000), spr.(beam, 0, 1000)] }                 # muros; el
       end                                                                                                                       # rayo sale del
     end                                                                                                                         # piloto)
     to_x = ->(art) { ((art * 2 * Game_Map::X_SUBPIXELS) - $game_map.display_x) / Game_Map::X_SUBPIXELS }
@@ -109,8 +107,6 @@ module MGBeams
       lit = HEIGHTS[st] || (warn && (System.uptime * 12).to_i.even? ? HEIGHTS[warn] : nil)
       s[:posts].zip([l, r]).each { |p, px| p.x = to_x.(px) - 9; p.y = base.round + 2 }
       s[:leds].zip([l, r]).each { |p, px| p.visible = !lit.nil?; p.x = to_x.(px) - 3; p.y = (base - (lit || 0) * 2).round - 3 + 2 }
-      gx0, gx1 = (c[:x][0] * 16) + 2, ((c[:x][1] + 1) * 16) - 2           # el brillo, sobre el conducto del suelo (lo que mide en el mapa)
-      s[:glow].visible = st != :off; s[:glow].x = to_x.(gx0); s[:glow].y = base.round; s[:glow].src_rect.set(0, 0, (gx1 - gx0) * 2, 2)
       # el rayo, del piloto de un poste al del otro (a la altura de sus ventanillas): el tramo del pasillo, con la profundidad
       # de su fila (por delante de Snake si esta en su fila o detras: z de un personaje alto, fila*32 + 63; por detras si esta
       # en la de delante, fila*32 + 95); los dos trocitos de encima de los muros, sobre ellos (si no, los tapan)
