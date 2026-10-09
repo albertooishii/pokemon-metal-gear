@@ -7,7 +7,14 @@ require "json"
 B2, B2S = 88, 89                                                # la Armeria y su zona sur (mapa aparte)
 B2P = JSON.parse(File.read("work/blocks/b2_points.json"))
 SY = B2P["south_top"]
-CUT = B2P["wire_cells"].map { |x, y| [x, y - SY, JSON.parse(File.read("work/blocks/b2s_blocks.json"))["extra"]["nowire_#{x}_#{y}"]] }   # (sin cables)                                           # fila del plano completo donde empieza el mapa de la zona sur
+# sin cables (para MGTiles.swap): la capa de los cables tendidos, vacia, y las casillas de las cargas, con su baldosa sin cable
+B2SJ = JSON.parse(File.read("work/blocks/b2s_blocks.json"))
+CUT = begin
+  c = {}
+  B2SJ["layers"][1].each_with_index { |row, y| row.each_with_index { |v, x| c[[x, y]] = [x, y, nil, -1, nil] if v >= 0 } }
+  B2P["wire_cells"].each { |x, y| (c[[x, y - SY]] ||= [x, y - SY, nil, nil, nil])[4] = B2SJ["extra"]["nowire_#{x}_#{y}"] }
+  c.values
+end                                           # fila del plano completo donde empieza el mapa de la zona sur
 SW_B2_ROOMS = (123..128).to_a                                   # puertas de las armerias abiertas
 SW_B2_DOOR4 = 129                                               # puerta de nivel 4 (a la sala de Ocelot)
 SW_OCELOT = 130                                                 # ya ha sido la escena de Ocelot (y el Ninja)
@@ -80,9 +87,6 @@ def b2s_events
     self_switch "A", true
   }), page(self_sw: "A")])
   ocelot_events(ev)
-  ev[98] = event(98, "Cables cortados", 0, 0, [page(trigger: 4, switch: SW_OCELOT, list: cmds {   # (al volver al mapa, ya sin cables)
-    script "MGOcelot.clear_cables(#{CUT})"; erase
-  })])
   ev
 end
 

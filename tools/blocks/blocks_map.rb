@@ -49,3 +49,12 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
   end
   puts "#{name} listo #{w}x#{h}, #{n} tiles"
 end
+
+# Casillas que cambian con la historia, segun un interruptor: [[interruptor, casillas], ...] para el mapa (las pone
+# MGTiles al montarlo, escenas.rb). Se guardan en Data/mg_swaps.rxdata junto a las de los demas mapas
+def save_tile_swaps(map_id, list)
+  f = "game/Data/mg_swaps.rxdata"
+  all = File.exist?(f) ? rx_load(f) : {}
+  all[map_id] = list
+  rx_save(f, all)
+end

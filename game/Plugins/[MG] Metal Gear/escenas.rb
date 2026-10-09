@@ -342,14 +342,28 @@ class Scene_Map
 end
 
 #===============================================================================
-# Casillas que cambian con la historia (p. ej. el tanque que se lleva Raven): [x, y, capa1, capa2, capa3] con los
-# indices del tileset del mapa (-1 = vacia). Lo llama un evento paralelo al entrar en el mapa (se pierde al salir).
+# Casillas que cambian con la historia (el tanque que se lleva Raven, la compuerta abierta, los cables cortados): [x, y,
+# capa1, capa2, capa3] con los indices del tileset del mapa (-1 = vacia, nil = esa capa no cambia). Las que dependen de un
+# interruptor estan en Data/mg_swaps.rxdata ({mapa => [[interruptor, casillas], ...]}, tools/blocks/blocks_map.rb) y se
+# ponen al montar el mapa, antes de dibujarlo (con un evento paralelo se veia un momento el mapa sin cambiar)
 #===============================================================================
 module MGTiles
-  def self.swap(cells)
-    d = $game_map.data
-    cells.each { |x, y, *ids| ids.each_with_index { |id, l| d[x, y, l] = id >= 0 ? 384 + id : 0 } }
+  def self.swap(cells, map = $game_map)
+    d = map.data
+    cells.each { |x, y, *ids| ids.each_with_index { |id, l| d[x, y, l] = id >= 0 ? 384 + id : 0 if id } }
   end
+
+  def self.story = (@story ||= (File.exist?("Data/mg_swaps.rxdata") ? load_data("Data/mg_swaps.rxdata") : {}))
+  def self.apply_story(map) = (story[map.map_id] || []).each { |sw, cells| swap(cells, map) if $game_switches && $game_switches[sw] }
+end
+
+class Game_Map
+  alias __mg_tiles_setup setup unless method_defined?(:__mg_tiles_setup) || private_method_defined?(:__mg_tiles_setup)
+  def setup(*args)
+    __mg_tiles_setup(*args)
+    MGTiles.apply_story(self)
+  end
+end
 end
 
 # lo que pierden los Pokemon de Snake por una trampa (cables de Ocelot, Voltorb enterrados): nunca por debajo de la mitad

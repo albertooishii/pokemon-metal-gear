@@ -6,3 +6,4 @@ FileUtils.cp("work/blocks/c4_charge.png", "game/Graphics/Pictures/c4_charge.png"
 build_blocks_map(json: "work/blocks/b2_blocks.json", tileset_id: 33, map_id: B2, name: "Basement B2 Armory", bgm: "Muelle", events: b2_events,
                  switches: SW_B2_ROOMS.each_with_index.to_h { |sw, i| [sw, "B2: armeria #{i + 1} abierta"] }.merge(SW_B2_DOOR4 => "B2: puerta nivel 4 abierta", SW_OCELOT => "B2: escena de Ocelot hecha", SW_BAKER => "B2: Baker ha muerto"))
 build_blocks_map(json: "work/blocks/b2s_blocks.json", tileset_id: 34, map_id: B2S, name: "Basement B2 South", bgm: "Muelle", events: b2s_events)
+save_tile_swaps(B2S, [[SW_OCELOT, CUT]])                                      # sin cables tras la escena de Ocelot

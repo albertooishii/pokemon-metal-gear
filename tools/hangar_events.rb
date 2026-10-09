@@ -136,9 +136,6 @@ def hangar_events
   # boca del conducto de abajo en el muro este, abajo: vuelve al conducto
   x, y = HP["duct_exit_wall"]
   ev[9] = event(9, "Conducto", x, y, [page(list: cmds { if_script("MGAction.duct_enter?") { transfer(*LOW_DUCT) } })])
-  # tras la muerte de Baker falta el tanque de la derecha: se lo ha llevado Vulcan Raven al Canon (MGS1, cap. 7)
-  ev[50] = event(50, "Tanque", 0, 0, [page(trigger: 4, switch: 131, list: cmds { script "MGTiles.swap(#{HP['notank']})"; erase })])
-  ev[53] = event(53, "Compuerta abierta", 0, 0, [page(trigger: 4, switch: SW_CARGA, list: cmds { script "MGTiles.swap(#{HP['gate'][-1]})"; erase })])   # (al volver)
   # camaras (como las del Helipuerto)
   HP["cameras"].each_with_index { |(cx, cy), i| ev[10 + i] = event(10 + i, "Camara(7)", cx, cy, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)]) }
   # objetos (MGS1): racion y chaff en la pasarela norte, Poke Balls (la municion) junto al ascensor

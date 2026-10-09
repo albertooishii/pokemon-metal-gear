@@ -56,12 +56,7 @@ module MGOcelot
 
   # el Ninja corta los cables: fuera los del aire (la capa 1 del mapa: solo hay cables) y los del suelo (cells: [x, y, id de
   # la casilla sin cable, -1 si queda vacia], tools/blocks/b2_blocks.py). Tambien al volver al mapa (evento "Cables cortados")
-  def clear_cables(cells)
-    m = $game_map; d = m.data
-    m.width.times { |x| m.height.times { |y| d[x, y, 1] = 0 } }
-    cells.each { |x, y, id| d[x, y, 2] = id >= 0 ? 384 + id : 0 }
-    @trip = []
-  end
+  def clear_cables(cells) = (MGTiles.swap(cells); @trip = [])          # (cells: sin cables ni cargas tendidas, tools/b2_events.rb)
 
   # tras el combate: cada uno en su sitio para el final de la escena (donde estaban al presentarse), en negro
   def stage(ox, oy, px, py)
