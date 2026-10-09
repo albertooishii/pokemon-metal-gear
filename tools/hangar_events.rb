@@ -81,15 +81,10 @@ end
 
 def hangar_events
   ev = {}
-  # puerta 1 (almacen oeste): hoja corredera de nivel 1 (como las del Sotano B1); con la tarjeta se mete en el muro y queda
-  # abierta. La puerta 2 esta abierta (MGS1): solo el hueco, sin evento. Por las dos se cruza el muro andando.
-  ev[1] = event(1, "Puerta", *HP["door1"][0], [
-    page(graphic: "door_b1", dir: 2, list: cmds {
-      if_else("pbMGKeycardLevel >= 1",
-        proc { se "Door enter"; move(0, OPEN_LEAF); self_switch "A", true },
-        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 1." })
-    }),
-    page(graphic: "door_b1", dir: 8, self_sw: "A", through: true)])
+  # puerta 1 (almacen oeste): de nivel 1. La 2 (almacen este, el de las gafas termicas) esta abierta la primera vez (MGS1);
+  # cuando falta el tanque (Baker ha muerto) se cierra con nivel 4: si no se cogieron las gafas, hasta mucho mas tarde nada
+  ev[1] = store_door(1, HP["door1"][0], 1)
+  ev[52] = store_door(52, HP["door2"][0], 4, closed_on: 131)
   # escalerilla de mano: sube al conducto de arriba (Snake se tumba al entrar)
   HP["ladder"].each_with_index do |(x, y), i|
     ev[3 + i] = event(3 + i, "Escalerilla", x, y, [page(list: cmds {
@@ -101,15 +96,16 @@ def hangar_events
   lift_events(ev, [5, 6, 19, 20], 12, 11, [16, 15])                          # cabina detras del muro norte (entre los almacenes)
   HP["canyon"].each_with_index do |(x, y), i|                   # (abierta por Meryl: a la puerta de carga, la camara estanca)
     ev[7 + i] = event(7 + i, "Puerta al Cañón", x, y, [page(list: cmds { say "Es la compuerta que da al Cañón. Está cerrada." }),
-                                                       page(switch: SW_CARGA, list: cmds { door_exit CARGA, *CARGA_IN })])
+                                                       page(switch: SW_CARGA, trigger: 1, list: cmds { door_exit CARGA, *CARGA_IN })])   # (abierta: se entra andando)
   end
-  # Meryl llama al volver al Hangar despues de hablar con ella (MGS1, cap. 7): ha abierto la puerta de carga
+  # Meryl llama cuando, despues de hablar con ella, no queda ningun guardia del Hangar en pie (MGS1, cap. 7: le dijo que con
+  # guardias cerca no podia llegar al panel): ha abierto la puerta de carga
   # (el evento paralelo solo comprueba; la llamada va en una pagina automatica: el codec, al esperar, actualiza el mapa y
   # volveria a ejecutar el evento paralelo dentro de si mismo)
   ev[51] = event(51, "Meryl", 0, 0, [page(trigger: 4, switch: 131, list: cmds {
-    if_script("$PokemonGlobal.mg_meryl_call && !$game_switches[#{SW_CARGA}]") { self_switch "A", true }
-  }), page(trigger: 3, self_sw: "A", list: cmds {
-      wait 60
+    if_script("$PokemonGlobal.mg_meryl_call && !$game_switches[#{SW_CARGA}] && MGGuard.all_down?") { self_switch "A", true }   # (en cuanto no
+  }), page(trigger: 3, self_sw: "A", list: cmds {                                                                                  #   queda ningun guardia en pie)
+      wait 20
       script 'MGCodec.call(:meryl, "140.15")'
       say "Meryl: Snake, le he abierto la puerta de carga."
       say "Snake: Gracias, ¿dónde está usted?"
@@ -165,6 +161,19 @@ def hangar_events
                                        [:up] * 13 + look_after(:up))
   store_events(ev)
   ev
+end
+
+# puerta de un almacen del Hangar: hoja corredera de los sotanos (door_b1); con la tarjeta del nivel pedido se mete en el
+# muro y queda abierta. closed_on: interruptor desde el que esta cerrada (antes, solo el hueco: se cruza andando)
+def store_door(id, (x, y), level, closed_on: nil)
+  shut = page(graphic: "door_b1", dir: 2, switch: closed_on, list: cmds {
+    if_else("pbMGKeycardLevel >= #{level}",
+      proc { se "Door enter"; move(0, OPEN_LEAF); self_switch "A", true },
+      proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{level}." })
+  })
+  pages = [shut, page(graphic: "door_b1", dir: 8, self_sw: "A", through: true)]
+  pages.unshift(page) if closed_on
+  event(id, "Puerta", x, y, pages)
 end
 
 # objeto clave dentro de una caja de municion (chest_ammo): se abre como un cofre y queda abierta. La caja ocupa dos

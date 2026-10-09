@@ -17,6 +17,9 @@ module MGGuard
   QUESTION_ANIMATION_ID = 4
   DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }
 
+  # Ningun guardia del mapa en pie: todos derrotados o inconscientes (los aturdidos siguen contando como en pie)
+  def self.all_down? = $game_map.events.each_value.none? { |e| e.mg_guard? && e.mg_guard_active? }
+
   # Un ruido en (x, y): los guardias que esten a menos de range casillas van a mirar (y despierta a los dormidos).
   # Lo usan los charcos (charcos.rb) y el C4 (c4.rb)
   def self.noise(x, y, range)

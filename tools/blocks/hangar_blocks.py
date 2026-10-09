@@ -175,7 +175,7 @@ for (rx, ry) in CABLES:
 # puertas 1 y 2: en el muro norte a la altura del 2F, como las del Sotano B1. Detras del muro estan los almacenes (mismo
 # mapa: tools/blocks/hangar_full.py): hueco del alto de Snake (filas 3-4) con el marco grueso de acero, por el que se ve
 # el suelo de rejilla del almacen; encima, el muro hace de dintel (prioridad: tapa a Snake al cruzar). La 1 lleva la hoja
-# corredera de la puerta de nivel 1 (evento door_b1); la 2 esta abierta (MGS1), con la luz verde.
+# corredera de la puerta de nivel 1 (evento door_b1); la 2 esta abierta (MGS1), con la luz verde, hasta que falta el tanque.
 DOOR_COLS = (DOOR1[0], DOOR2[0])
 for (dx0, dx1) in (DOOR1, DOOR2):
     X0, X1, Y0, Y1 = dx0 * A, (dx1 + 1) * A, 3 * A, 5 * A
@@ -188,7 +188,8 @@ for (dx0, dx1) in (DOOR1, DOOR2):
         for xx in range(X0 + 1, X1, 3): wd.point((xx, yy), fill=hexc("#30363e") + (255,))
     for hy in (Y0 + 6, Y1 - 7): WR(X0 - 3, hy, X0 - 1, hy + 3, "#3f494f")                          # bisagras
     WR(X1 + 4, Y0 + 9, X1 + 10, Y0 + 19, "#26323e")                                                # lector de tarjetas: luz roja
-    WR(X1 + 5, Y0 + 11, X1 + 9, Y0 + 13, "#e35548" if (dx0, dx1) == DOOR1 else "#6fd08a")           # (cerrada) o verde (la 2, abierta)
+    WR(X1 + 5, Y0 + 11, X1 + 9, Y0 + 13, "#e35548" if (dx0, dx1) == DOOR1 or NOTANK else "#6fd08a")   # (cerrada) o verde (la 2, abierta
+                                                                                                     # hasta que falta el tanque: nivel 4)
 for x0_, x1_ in ((6 * A, 8 * A),):                                       # bajo el 2F, a los dos lados del peldano de
     for k, yy in enumerate(range(6 * A, 7 * A)):                                              # arriba: el macizo que lo sostiene (cara en
         WR(x0_, yy, x1_, yy + 1, lerp("#4a555c", "#30383e", k / (A - 1)))                       # sombra, mas oscura abajo, canto con luz)

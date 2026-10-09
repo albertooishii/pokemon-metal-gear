@@ -53,6 +53,8 @@ module MGKonami
           "Meryl: ¿Planea enfrentarse a esa cosa usted solo, Snake?",
           "Snake: No sería la primera vez... ¿Cuál es la mejor ruta para entrar en ese edificio?",
           "Meryl: Hay una puerta de carga en el primer piso de este edificio que conduce al norte. Es de nivel cinco, pero tranquilo... Tengo una tarjeta nivel cinco.",
+          "Meryl: Eso sí: el panel que la abre está en el hangar de tanques. Con los guardias rondando por ahí no puedo acercarme sin que me descubran.",
+          "Snake: Entendido. Yo me encargaré de ellos.",
           "Snake: Bien... Tengo que ir a salvar al doctor. Usted vaya a esconderse.",
           "Meryl: ... ¡Yo voy con usted!",
           "Snake: Ni hablar. Está demasiado verde.",
@@ -72,7 +74,7 @@ module MGKonami
           "Snake: Tenga cuidado.",
           "Meryl: Cuando abra la puerta de carga, contactaré con usted."]
   AGAIN = ["Meryl: La puerta de carga está en el primer piso de este edificio, la que conduce al norte.",
-           "Meryl: Cuando la abra, contactaré con usted. ¡No se deje ver!"]
+           "Meryl: Mientras haya guardias en el hangar no puedo acercarme a su panel. En cuanto no quede ninguno en pie, la abriré y contactaré con usted."]
   module_function
 
   def found? = $PokemonGlobal&.mg_meryl_freq
