@@ -1,28 +1,32 @@
 #===============================================================================
 # Pokemon Metal Gear: los rayos infrarrojos de la puerta de carga (MGS1, cap. 7). Cada rayo cruza el pasillo de lado a
-# lado y sube y baja sin parar entre sus emisores (que si se ven, en los railes de los muros). El rayo solo se ve con las
-# gafas termicas puestas o con el humo de un cigarrillo. Si toca a Snake: las compuertas se bloquean y sale gas toxico,
-# que envenena a sus Pokemon (salvo los de tipo Veneno y Acero); despues, Snake vuelve a la entrada.
-# Las casillas salen de tools/blocks/carga_blocks.py (work/blocks/carga_points.json).
+# lado en una fila fija y sube y baja EN ALTURA, entre el suelo y lo alto de sus postes-emisores (la cabeza del emisor,
+# que siempre se ve, va subiendo y bajando por la ranura del poste; el rayo solo se ve con las gafas termicas puestas o con
+# el humo de un cigarrillo). En su fila, el rayo detecta a Snake si pasa por debajo de su cabeza (de pie) o casi a ras de
+# suelo (gateando): se cruza cuando esta arriba, y gateando hay mas tiempo. Si le detecta: las compuertas se bloquean y
+# sale gas toxico, que envenena a sus Pokemon (salvo los de tipo Veneno y Acero); despues, Snake vuelve a la entrada.
+# Las casillas y medidas salen de tools/blocks/carga_blocks.py (work/blocks/carga_points.json).
 #===============================================================================
 module MGBeams
-  MAPS = { 90 => { x: [2, 9], rows: [5, 14], entry: [5, 16], rails: [27, 160],
-                   beams: [[5.0, 0.0], [3.6, 0.45], [4.4, 0.75]] } }   # cada rayo: [segundos de ida y vuelta, desfase]
+  MAPS = { 90 => { x: [2, 9], entry: [5, 16], posts: [27, 165], post_h: 36,                 # postes: centro (px de arte) y alto
+                   beams: [[7, 4.4, 0.0], [10, 3.4, 0.35], [13, 5.0, 0.7]] } }   # cada rayo: [fila, segundos de bajada y subida, desfase]
+  STAND, CRAWL = 26, 9          # alto de Snake (px de arte) de pie y gateando: un rayo mas bajo que eso le toca
   module_function
 
   def conf = $game_map && MAPS[$game_map.map_id]
   def seen? = MGMines.goggles? || MGCigarettes.active?
 
-  # fila (con decimales) de cada rayo ahora: va y viene entre la primera y la ultima fila
-  def rows
-    c = conf; r0, r1 = c[:rows]
-    c[:beams].map { |period, phase| r0 + ((r1 - r0) * (0.5 - (0.5 * Math.cos(2 * Math::PI * ((System.uptime / period) + phase))))) }
+  # alto de cada rayo ahora (px de arte sobre el suelo): baja y sube entre casi el suelo y lo alto del poste
+  def heights
+    c = conf
+    c[:beams].map { |_, period, phase| 2 + ((c[:post_h] - 2) * (0.5 - (0.5 * Math.cos(2 * Math::PI * ((System.uptime / period) + phase))))) }
   end
 
   def touching?
     c = conf; p = $game_player
     return false if !c || @gas || !p.x.between?(*c[:x]) || $game_system.map_interpreter.running? || $game_temp.message_window_showing
-    rows.any? { |r| (p.real_y / Game_Map::REAL_RES_Y.to_f - r).abs < 0.45 }
+    row = p.real_y / Game_Map::REAL_RES_Y.to_f; limit = p.mg_crouching? ? CRAWL : STAND
+    c[:beams].zip(heights).any? { |(r, *), h| (row - r).abs < 0.5 && h < limit }
   end
 
   def gas!
@@ -47,23 +51,25 @@ module MGBeams
     @gas = false
   end
 
-  # dibujo: los emisores siempre; el rayo, solo si se ve
+  # dibujo: las cabezas de los emisores siempre (en la ranura de su poste); el rayo, solo si se ve
   def draw
     c = conf
     return dispose if !c
+    l, r = c[:posts]
     if !@vp
       @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4900
-      w = c[:rails][1] - c[:rails][0] + 5
-      @bmps = [beam = Bitmap.new(w * 2, 6), head = Bitmap.new(w * 2, 10)]
-      beam.fill_rect(0, 1, w * 2, 4, Color.new(255, 60, 50, 90)); beam.fill_rect(0, 2, w * 2, 2, Color.new(255, 120, 100, 230))
-      [0, (w * 2) - 10].each { |hx| head.fill_rect(hx, 0, 10, 10, Color.new(42, 49, 55)); head.fill_rect(hx + 3, 3, 4, 4, Color.new(227, 85, 72)) }
-      @sprites = c[:beams].map { [Sprite.new(@vp).tap { |s| s.bitmap = beam }, Sprite.new(@vp).tap { |s| s.bitmap = head }] }
+      w = (r - l) * 2
+      @bmps = [beam = Bitmap.new(w, 6), head = Bitmap.new(10, 8)]
+      beam.fill_rect(0, 1, w, 4, Color.new(255, 60, 50, 90)); beam.fill_rect(0, 2, w, 2, Color.new(255, 120, 100, 230))
+      head.fill_rect(0, 0, 10, 8, Color.new(42, 49, 55)); head.fill_rect(1, 0, 8, 1, Color.new(110, 122, 130)); head.fill_rect(3, 2, 4, 4, Color.new(227, 85, 72))
+      @sprites = c[:beams].map { [Sprite.new(@vp).tap { |s| s.bitmap = beam }, [l, r].map { Sprite.new(@vp).tap { |s| s.bitmap = head } }] }
     end
-    ox = ((c[:rails][0] * 2 * Game_Map::X_SUBPIXELS) - $game_map.display_x) / Game_Map::X_SUBPIXELS
-    rows.zip(@sprites).each do |r, (beam, head)|
-      sy = (((r + 0.5) * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS
-      beam.x = ox; beam.y = sy - 3; beam.visible = seen?
-      head.x = ox; head.y = sy - 5
+    to_x = ->(art) { ((art * 2 * Game_Map::X_SUBPIXELS) - $game_map.display_x) / Game_Map::X_SUBPIXELS }
+    c[:beams].zip(heights, @sprites).each do |(row, *), h, (beam, heads)|
+      base = ((((row + 1) * 16) - 3) * 2 * Game_Map::Y_SUBPIXELS - $game_map.display_y) / Game_Map::Y_SUBPIXELS   # el suelo de su fila
+      y = base - (h * 2).round
+      beam.x = to_x.(l); beam.y = y - 3; beam.visible = seen?
+      heads.zip([l, r]).each { |s, px| s.x = to_x.(px) - 5; s.y = y - 4 }
     end
   end
 

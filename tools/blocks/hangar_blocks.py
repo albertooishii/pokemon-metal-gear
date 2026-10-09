@@ -573,7 +573,7 @@ ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + f"Shadow Mose
 json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": f"Shadow Moses Hangar Blocks{SUF}"}, open(OUT + f"hangar{SUF}_blocks.json", "w"))
 POINTS = {"upper": sorted(UPPER - DECKS), "arrive": sorted(UPPER), "stairs_top": [(x, s[1]) for s in STAIRS.values() for x in range(s[0], s[2] + 1)],
           "stairs_bottom": [(x, s[3]) for s in STAIRS.values() for x in range(s[0], s[2] + 1)],
-          "lift": [(x, 4) for x in range(LIFT[0] + 1, LIFT[1])], "canyon": [(x, FACES[0][3]) for x in range(CANYON[0] + 1, CANYON[1])],
+          "lift": [(x, 4) for x in range(LIFT[0] + 1, LIFT[1])], "canyon": [(x, FACES[0][3]) for x in range(CANYON[0], CANYON[1] + 1)],
           "door1": [(x, 4) for x in range(DOOR1[0], DOOR1[1] + 1)], "door2": [(x, 4) for x in range(DOOR2[0], DOOR2[1] + 1)], "cameras": CAMERAS, "duct_drop": (LADDER[0], 5), "ladder": [(x, 4) for x in range(LADDER[0], LADDER[1] + 1)], "duct_exit": (DUCT_MOUTH[0] - 1, DUCT_MOUTH[1]), "duct_exit_wall": DUCT_MOUTH}
 if not NOTANK: json.dump(POINTS, open(OUT + "hangar_points.json", "w"))
 prev = np.zeros((AH, AW, 4), np.uint8); prev[..., 3] = 255

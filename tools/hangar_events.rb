@@ -8,7 +8,6 @@ require "json"
 HP = JSON.parse(File.read("work/blocks/hangar_full_points.json"))
 CARGA, SW_CARGA = 90, 132                                        # la puerta de carga (camara estanca al Canon) / Meryl la ha abierto
 CP = JSON.parse(File.read("work/blocks/carga_points.json"))      # (tools/blocks/carga_blocks.py)
-CARGA_IN = [CP["exit"][0][0], CP["exit"][0][1] - 1, 8]           # llegada desde el Hangar: en el felpudo, mirando arriba
 OY = HP["OY"]                                                    # (lo escrito a mano del hangar va + OY)
 RW, RE = HP["rooms"]["w"], HP["rooms"]["e"]                      # esquina de cada almacen en el mapa
 DPH = JSON.parse(File.read("work/blocks/ducts_points.json"))
@@ -94,10 +93,10 @@ def hangar_events
   end
   # ascensor: las dos hojas (evento de la casilla derecha, door_lift) se abren cada una hacia su lado; menu de plantas
   lift_events(ev, [5, 6, 19, 20], 12, 11, [16, 15])                          # cabina detras del muro norte (entre los almacenes)
-  HP["canyon"].each_with_index do |(x, y), i|                   # (abierta por Meryl: a la puerta de carga, la camara estanca)
-    ev[7 + i] = event(7 + i, "Puerta al Cañón", x, y, [page(list: cmds { say "Es la compuerta que da al Cañón. Está cerrada." }),
-                                                       page(switch: SW_CARGA, trigger: 1, list: cmds { door_exit CARGA, *CARGA_IN })])   # (abierta: se entra andando)
-  end
+  HP["canyon"].zip([7, 8, 54, 55], CP["exit"]).each do |(x, y), id, (cx, cy)|   # (abierta por Meryl: a la puerta de carga, la camara
+    ev[id] = event(id, "Puerta al Cañón", x, y, [page(list: cmds { say "Es la compuerta que da al Cañón. Está cerrada." }),   # estanca,
+                                                 page(switch: SW_CARGA, trigger: 1, list: cmds { door_exit CARGA, cx, cy - 1, 8 })])   # en la
+  end                                                                                                   # misma columna; se entra andando)
   # Meryl llama cuando, despues de hablar con ella, no queda ningun guardia del Hangar en pie (MGS1, cap. 7: le dijo que con
   # guardias cerca no podia llegar al panel): ha abierto la puerta de carga
   # (el evento paralelo solo comprueba; la llamada va en una pagina automatica: el codec, al esperar, actualiza el mapa y
@@ -125,7 +124,7 @@ def hangar_events
       say "Snake: Esos tipos son profesionales. Va a conseguir que la maten."
       say "Meryl: ¡... Nos veremos!"
       script "MGCodec.close"
-      script "MGCam.look(#{HP['canyon'][0][0]}, #{HP['canyon'][0][1] + 2}, 0.8)"    # la compuerta se abre (la persiana sube)
+      script "MGCam.look(#{HP['canyon'][1][0]}, #{HP['canyon'][0][1] + 2}, 0.8)"    # la compuerta se abre (la persiana sube)
       se "Door enter"
       HP["gate"].each { |cells| script "MGTiles.swap(#{cells})"; wait 6 }
       wait 20
