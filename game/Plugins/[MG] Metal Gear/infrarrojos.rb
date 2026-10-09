@@ -16,11 +16,11 @@ module MGBeams
   # cada rayo: filas entre las que se mueve y su programa (se repite): [estado, segundos, de, a] (de/a: 0 = la primera
   # fila, 1 = la ultima; estado :off o una altura)
   MAPS = { 90 => { x: [2, 9], entry: [5, 16], posts: [27, 165],
-                   beams: [{ rows: [14, 14], prog: [[:high, 1.6], [:off, 0.9], [:low, 1.4], [:off, 0.9]] },          # las 5 trampas de MGS1
-                           { rows: [12, 12], prog: [[:mid, 2.0], [:off, 1.1], [:low, 1.1], [:off, 1.0]] },
-                           { rows: [10, 10], prog: [[:low, 1.2], [:off, 1.0], [:high, 1.4], [:off, 0.8]] },
-                           { rows: [8, 8], prog: [[:mid, 1.4], [:low, 1.0], [:off, 1.2], [:high, 1.2]] },
-                           { rows: [4, 6], prog: [[:off, 1.2], [:mid, 1.0, 0, 0], [:mid, 1.0, 0, 1], [:mid, 0.6, 1, 1], [:mid, 1.0, 1, 0]] }] } }
+                   beams: [{ rows: [15, 15], prog: [[:high, 1.6], [:off, 0.9], [:low, 1.4], [:off, 0.9]] },          # las 5 trampas de MGS1
+                           { rows: [13, 13], prog: [[:mid, 2.0], [:off, 1.1], [:low, 1.1], [:off, 1.0]] },
+                           { rows: [11, 11], prog: [[:low, 1.2], [:off, 1.0], [:high, 1.4], [:off, 0.8]] },
+                           { rows: [9, 9], prog: [[:mid, 1.4], [:low, 1.0], [:off, 1.2], [:high, 1.2]] },
+                           { rows: [5, 7], prog: [[:off, 1.2], [:mid, 1.0, 0, 0], [:mid, 1.0, 0, 1], [:mid, 0.6, 1, 1], [:mid, 1.0, 1, 0]] }] } }
   module_function
 
   def conf = $game_map && MAPS[$game_map.map_id]

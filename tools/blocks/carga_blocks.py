@@ -13,9 +13,10 @@ FX0, FX1, FY0, FY1 = 2, 9, 4, 16                                                
 GATE = (4, 7)                                                                   # compuerta del Canon (columnas), en el muro norte
 EXIT = GATE                                                                     # salida al Hangar (columnas), en el muro sur: la
                                                                                 #   misma compuerta que se ve desde el hangar (4 de ancho)
-SWEEP = (4, 6)                                                                  # filas entre las que va y viene el barredor
-BEAM_ROWS = (8, 10, 12, 14)                                                     # filas de los rayos fijos (infrarrojos.rb): con el
-                                                                                #   barredor, las 5 trampas de MGS1, con una fila libre entre ellas
+SWEEP = (5, 7)                                                                  # filas entre las que va y viene el barredor
+BEAM_ROWS = (9, 11, 13, 15)                                                     # filas de los rayos fijos (infrarrojos.rb): con el
+                                                                                #   barredor, las 5 trampas de MGS1, con una fila libre entre ellas y
+                                                                                #   otra delante de la compuerta del Canon (la 4)
 
 F = Floor(W, H)
 walk = cells(FX0, FY0, FX1, FY1)
