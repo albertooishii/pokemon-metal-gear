@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: los rayos infrarrojos de la puerta de carga (MGS1, cap. 7). Cada rayo cruza el pasillo de lado a
 # lado y, a su ritmo, se apaga o se enciende a una de tres alturas: ALTO (se pasa de pie), MEDIO (hay que gatear) o BAJO
 # (no se pasa). Sus postes-emisores, a los dos lados, tienen un piloto por altura: se enciende el de la altura del rayo y,
-# medio segundo antes de encenderse, parpadea el de la que viene. El rayo se ve solo con las gafas termicas o con humo;
+# medio segundo antes de encenderse o de cambiar de altura, parpadea el de la que viene. El rayo se ve solo con las gafas termicas o con humo;
 # el conducto del sensor en el suelo, siempre oscuro, esta en el mapa (tools/blocks/carga_blocks.py). Todo va en la capa del mapa: el rayo tapa a Snake si esta en su fila o
 # detras, y Snake lo tapa si esta delante; los postes, sobre los muros. El barredor va ademas por unos railes: avanza por el pasillo hacia la
 # entrada y vuelve (si te pilla de pie, a retroceder o a tumbarse).
@@ -15,12 +15,15 @@ module MGBeams
   WARN = 0.45                               # segundos de aviso (parpadeo) antes de encenderse
   # cada rayo: filas entre las que se mueve y su programa (se repite): [estado, segundos, de, a] (de/a: 0 = la primera
   # fila, 1 = la ultima; estado :off o una altura)
+  # el barredor: apagado (avisa de la altura que viene), aparece, avanza hacia la entrada, se para y vuelve; alterna sus
+  # pasadas a media altura (gatear), baja (hay que retroceder: la fila de detras, la 8, esta a salvo) y alta (de pie)
+  SWEEP = %i[mid low high].flat_map { |h| [[:off, 1.2], [h, 0.8, 0, 0], [h, 1.0, 0, 1], [h, 0.6, 1, 1], [h, 1.0, 1, 0]] }
   MAPS = { 90 => { x: [2, 9], entry: [5, 16], posts: [27, 165],
                    beams: [{ rows: [15, 15], prog: [[:high, 1.6], [:off, 0.9], [:low, 1.4], [:off, 0.9]] },          # las 5 trampas de MGS1
                            { rows: [13, 13], prog: [[:mid, 2.0], [:off, 1.1], [:low, 1.1], [:off, 1.0]] },
                            { rows: [11, 11], prog: [[:low, 1.2], [:off, 1.0], [:high, 1.4], [:off, 0.8]] },
                            { rows: [9, 9], prog: [[:mid, 1.4], [:low, 1.0], [:off, 1.2], [:high, 1.2]] },
-                           { rows: [5, 7], prog: [[:off, 1.2], [:mid, 1.0, 0, 0], [:mid, 1.0, 0, 1], [:mid, 0.6, 1, 1], [:mid, 1.0, 1, 0]] }] } }
+                           { rows: [5, 7], prog: SWEEP } ] } }
   module_function
 
   def conf = $game_map && MAPS[$game_map.map_id]
@@ -33,7 +36,7 @@ module MGBeams
       if c < secs
         r0, r1 = b[:rows]; f = (from || 0) + (((to || from || 0) - (from || 0)) * (c / secs))
         nxt = b[:prog][(i + 1) % b[:prog].length][0]
-        return [st, r0 + ((r1 - r0) * f), (st == :off && nxt != :off && secs - c < WARN) ? nxt : nil]
+        return [st, r0 + ((r1 - r0) * f), (nxt != st && nxt != :off && secs - c < WARN) ? nxt : nil]   # (aviso: tambien al cambiar de altura)
       end
       c -= secs
     end
@@ -96,7 +99,7 @@ module MGBeams
       post, led, beam = @bmps
       spr = ->(bmp, oy, z) { Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = bmp; s.oy = oy; s.z = z } }
       @sprites = c[:beams].map do
-        { posts: [spr.(post, POST_TOP, 999), spr.(post, POST_TOP, 999)], leds: [spr.(led, 0, 1001), spr.(led, 0, 1001)],   # (sobre los
+        { posts: [spr.(post, POST_TOP, 999), spr.(post, POST_TOP, 999)], leds: [spr.(led, 0, 1001), spr.(led, 0, 1001)], warns: [spr.(led, 0, 1001), spr.(led, 0, 1001)],   # (sobre los
           beam: spr.(beam, 0, 0), ends: [spr.(beam, 0, 1000), spr.(beam, 0, 1000)] }                 # muros; el
       end                                                                                                                       # rayo sale del
     end                                                                                                                         # piloto)
@@ -104,9 +107,12 @@ module MGBeams
     c[:beams].zip(@sprites).each do |b, s|
       st, row, warn = state(b)
       base = ((((row + 1) * 16) - 3) * 2 * Game_Map::Y_SUBPIXELS - $game_map.display_y) / Game_Map::Y_SUBPIXELS   # el suelo de su fila
-      lit = HEIGHTS[st] || (warn && (System.uptime * 12).to_i.even? ? HEIGHTS[warn] : nil)
+      lit = HEIGHTS[st]                                                # el piloto de su altura, fijo; el de la que viene, parpadeando
+      blink = warn && (System.uptime * 12).to_i.even? ? HEIGHTS[warn] : nil
       s[:posts].zip([l, r]).each { |p, px| p.x = to_x.(px) - 9; p.y = base.round + 2 }
-      s[:leds].zip([l, r]).each { |p, px| p.visible = !lit.nil?; p.x = to_x.(px) - 3; p.y = (base - (lit || 0) * 2).round - 3 + 2 }
+      [[s[:leds], lit], [s[:warns], blink]].each do |sprs, h|
+        sprs.zip([l, r]).each { |p, px| p.visible = !h.nil?; p.x = to_x.(px) - 3; p.y = (base - (h || 0) * 2).round - 1 }
+      end
       # el rayo, del piloto de un poste al del otro (a la altura de sus ventanillas): el tramo del pasillo, con la profundidad
       # de su fila (por delante de Snake si esta en su fila o detras: z de un personaje alto, fila*32 + 63; por detras si esta
       # en la de delante, fila*32 + 95); los dos trocitos de encima de los muros, sobre ellos (si no, los tapan)
