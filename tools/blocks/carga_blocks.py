@@ -2,8 +2,8 @@
 """La puerta de carga (MGS1, cap. 7): la camara estanca entre el Hangar de tanques y el Canon, con los bloques de los
 sotanos (sotano.py). Un pasillo de acero con una compuerta en cada extremo: la del Canon al fondo (muro norte) y, abajo,
 la del Hangar (del mismo ancho que se ve desde fuera), por la que se sale pulsando abajo desde el felpudo. Los rayos
-infrarrojos y sus postes-emisores los pone infrarrojos.rb (se encienden y apagan a tres alturas); en el mapa, solo los
-railes del barredor, el rayo que avanza por el pasillo hacia la entrada.
+infrarrojos y sus postes-emisores los pone infrarrojos.rb (se encienden y apagan a tres alturas); en el mapa, los
+conductos de los sensores en el suelo de los rayos fijos y los railes del barredor, el rayo que avanza hacia la entrada.
 Salida: work/blocks/carga_blocks.json, carga_points.json y vista previa. Uso: python3 tools/blocks/carga_blocks.py"""
 import json
 from sotano import Floor, A, SLAB, cells, OUT, lerp
@@ -14,6 +14,7 @@ GATE = (4, 7)                                                                   
 EXIT = GATE                                                                     # salida al Hangar (columnas), en el muro sur: la
                                                                                 #   misma compuerta que se ve desde el hangar (4 de ancho)
 SWEEP = (5, 8)                                                                  # filas entre las que va y viene el barredor
+BEAM_ROWS = (10, 13)                                                            # filas de los rayos fijos (infrarrojos.rb)
 
 F = Floor(W, H)
 walk = cells(FX0, FY0, FX1, FY1)
@@ -51,8 +52,14 @@ for cx in RAILS_X:
     R(cx - 2, Y0, cx + 2, Y1, "#1a1f23"); R(cx - 1, Y0, cx, Y1, "#4e5a62"); R(cx + 1, Y0, cx + 2, Y1, "#2f383e")
     R(cx - 3, Y0 - 2, cx + 3, Y0, "#5a666e"); R(cx - 3, Y1, cx + 3, Y1 + 2, "#2a3137")   # topes
 
+# conductos de los sensores en el suelo de las filas de los rayos fijos (MGS1): una ranura fina de lado a lado, en sombra, con
+# el canto de abajo iluminado; encendido el rayo, brilla en rojo encima (infrarrojos.rb, a la misma altura: el suelo de su fila)
+for r in BEAM_ROWS:
+    y = (r + 1) * A - 3
+    R(FX0 * A + 2, y, (FX1 + 1) * A - 2, y + 1, "#1d2226"); R(FX0 * A + 2, y + 1, (FX1 + 1) * A - 2, y + 2, "#5a656c")
+
 F.save("carga", "Shadow Moses Cargo Door", walk)
 json.dump({"floor": [FX0, FY0, FX1, FY1], "gate": [[x, 3] for x in range(GATE[0], GATE[1] + 1)],
-           "exit": [[x, H - 1] for x in range(EXIT[0], EXIT[1] + 1)], "sweep": SWEEP, "posts_x": RAILS_X},
+           "exit": [[x, H - 1] for x in range(EXIT[0], EXIT[1] + 1)], "sweep": SWEEP, "beam_rows": BEAM_ROWS, "posts_x": RAILS_X},
           open(OUT + "carga_points.json", "w"))
 print("puerta de carga lista")
