@@ -1,32 +1,50 @@
 #===============================================================================
 # Pokemon Metal Gear: los rayos infrarrojos de la puerta de carga (MGS1, cap. 7). Cada rayo cruza el pasillo de lado a
-# lado en una fila fija y sube y baja EN ALTURA, entre el suelo y lo alto de sus postes-emisores (la cabeza del emisor,
-# que siempre se ve, va subiendo y bajando por la ranura del poste; el rayo solo se ve con las gafas termicas puestas o con
-# el humo de un cigarrillo). En su fila, el rayo detecta a Snake si pasa por debajo de su cabeza (de pie) o casi a ras de
-# suelo (gateando): se cruza cuando esta arriba, y gateando hay mas tiempo. Si le detecta: las compuertas se bloquean y
-# sale gas toxico, que envenena a sus Pokemon (salvo los de tipo Veneno y Acero); despues, Snake vuelve a la entrada.
-# Las casillas y medidas salen de tools/blocks/carga_blocks.py (work/blocks/carga_points.json).
+# lado y, a su ritmo, se apaga o se enciende a una de tres alturas: ALTO (se pasa de pie), MEDIO (hay que gatear) o BAJO
+# (no se pasa). Sus postes-emisores, a los dos lados, tienen un piloto por altura: se enciende el de la altura del rayo y,
+# medio segundo antes de encenderse, parpadea el de la que viene. El rayo se ve solo con las gafas termicas o con humo;
+# encendido, brilla tambien su linea en el suelo. El barredor va ademas por unos railes: avanza por el pasillo hacia la
+# entrada y vuelve (si te pilla de pie, a retroceder o a tumbarse).
+# Si un rayo detecta a Snake: las compuertas se bloquean y sale gas toxico, que envenena a sus Pokemon (salvo los de tipo
+# Veneno y Acero); despues, Snake vuelve a la entrada.
+# Las filas y los railes salen de tools/blocks/carga_blocks.py (work/blocks/carga_points.json).
 #===============================================================================
 module MGBeams
-  MAPS = { 90 => { x: [2, 9], entry: [5, 16], posts: [27, 165], post_h: 36,                 # postes: centro (px de arte) y alto
-                   beams: [[7, 4.4, 0.0], [10, 3.4, 0.35], [13, 5.0, 0.7]] } }   # cada rayo: [fila, segundos de bajada y subida, desfase]
-  STAND, CRAWL = 26, 9          # alto de Snake (px de arte) de pie y gateando: un rayo mas bajo que eso le toca
+  HEIGHTS = { low: 5, mid: 15, high: 27 }   # alto de cada rayo sobre el suelo (px de arte)
+  WARN = 0.45                               # segundos de aviso (parpadeo) antes de encenderse
+  # cada rayo: filas entre las que se mueve y su programa (se repite): [estado, segundos, de, a] (de/a: 0 = la primera
+  # fila, 1 = la ultima; estado :off o una altura)
+  MAPS = { 90 => { x: [2, 9], entry: [5, 16], posts: [27, 165],
+                   beams: [{ rows: [13, 13], prog: [[:high, 1.6], [:off, 0.9], [:low, 1.4], [:off, 0.9]] },
+                           { rows: [10, 10], prog: [[:mid, 2.0], [:off, 1.1], [:low, 1.1], [:off, 1.0]] },
+                           { rows: [5, 8], prog: [[:off, 1.2], [:mid, 1.0, 0, 0], [:mid, 1.2, 0, 1], [:mid, 0.6, 1, 1], [:mid, 1.2, 1, 0]] }] } }
   module_function
 
   def conf = $game_map && MAPS[$game_map.map_id]
   def seen? = MGMines.goggles? || MGCigarettes.active?
 
-  # alto de cada rayo ahora (px de arte sobre el suelo): baja y sube entre casi el suelo y lo alto del poste
-  def heights
-    c = conf
-    c[:beams].map { |_, period, phase| 2 + ((c[:post_h] - 2) * (0.5 - (0.5 * Math.cos(2 * Math::PI * ((System.uptime / period) + phase))))) }
+  # estado de un rayo ahora: [altura o :off, fila (con decimales), altura que avisa (o nil)]
+  def state(b)
+    total = b[:prog].sum { |s| s[1] }; c = System.uptime % total
+    b[:prog].each_with_index do |(st, secs, from, to), i|
+      if c < secs
+        r0, r1 = b[:rows]; f = (from || 0) + (((to || from || 0) - (from || 0)) * (c / secs))
+        nxt = b[:prog][(i + 1) % b[:prog].length][0]
+        return [st, r0 + ((r1 - r0) * f), (st == :off && nxt != :off && secs - c < WARN) ? nxt : nil]
+      end
+      c -= secs
+    end
   end
 
+  # le toca: en su fila y encendido; a media altura, salvo gateando; alto, nunca
   def touching?
     c = conf; p = $game_player
     return false if !c || @gas || !p.x.between?(*c[:x]) || $game_system.map_interpreter.running? || $game_temp.message_window_showing
-    row = p.real_y / Game_Map::REAL_RES_Y.to_f; limit = p.mg_crouching? ? CRAWL : STAND
-    c[:beams].zip(heights).any? { |(r, *), h| (row - r).abs < 0.5 && h < limit }
+    row = p.real_y / Game_Map::REAL_RES_Y.to_f
+    c[:beams].any? do |b|
+      st, r, = state(b)
+      (row - r).abs < 0.5 && (st == :low || (st == :mid && !p.mg_crouching?))
+    end
   end
 
   def gas!
@@ -51,31 +69,49 @@ module MGBeams
     @gas = false
   end
 
-  # dibujo: las cabezas de los emisores siempre (en la ranura de su poste); el rayo, solo si se ve
+  # Bitmaps: el poste (acero con luz arriba, sus tres pilotos apagados, base y sombra), el piloto encendido, el rayo y su
+  # brillo en el suelo. El poste se dibuja con la base en su origen (oy)
+  POST_TOP = (HEIGHTS[:high] * 2) + 8
+  def bitmaps(width)
+    post = Bitmap.new(18, POST_TOP + 6)
+    b = POST_TOP
+    post.fill_rect(1, b - 1, 16, 4, Color.new(8, 12, 22, 90))
+    post.fill_rect(3, 0, 12, b, Color.new(60, 70, 78)); post.fill_rect(3, 0, 12, 3, Color.new(150, 162, 172))
+    post.fill_rect(3, 0, 2, b, Color.new(105, 118, 128)); post.fill_rect(13, 0, 2, b, Color.new(40, 47, 53))
+    HEIGHTS.each_value { |h| post.fill_rect(6, b - (h * 2) - 3, 6, 6, Color.new(55, 36, 36)) }
+    post.fill_rect(1, b - 2, 16, 4, Color.new(70, 80, 88)); post.fill_rect(1, b - 2, 16, 1, Color.new(110, 122, 130))
+    led = Bitmap.new(6, 6); led.fill_rect(0, 0, 6, 6, Color.new(255, 95, 75)); led.fill_rect(1, 1, 2, 2, Color.new(255, 200, 180))
+    beam = Bitmap.new(width, 6); beam.fill_rect(0, 1, width, 4, Color.new(255, 60, 50, 90)); beam.fill_rect(0, 2, width, 2, Color.new(255, 120, 100, 230))
+    glow = Bitmap.new(width - 40, 2); glow.fill_rect(0, 0, width - 40, 2, Color.new(255, 70, 50, 200))
+    [post, led, beam, glow]
+  end
+
   def draw
     c = conf
     return dispose if !c
     l, r = c[:posts]
     if !@vp
       @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4900
-      w = (r - l) * 2
-      @bmps = [beam = Bitmap.new(w, 6), head = Bitmap.new(10, 8)]
-      beam.fill_rect(0, 1, w, 4, Color.new(255, 60, 50, 90)); beam.fill_rect(0, 2, w, 2, Color.new(255, 120, 100, 230))
-      head.fill_rect(0, 0, 10, 8, Color.new(42, 49, 55)); head.fill_rect(1, 0, 8, 1, Color.new(110, 122, 130)); head.fill_rect(3, 2, 4, 4, Color.new(227, 85, 72))
-      @sprites = c[:beams].map { [Sprite.new(@vp).tap { |s| s.bitmap = beam }, [l, r].map { Sprite.new(@vp).tap { |s| s.bitmap = head } }] }
+      @bmps = bitmaps((r - l) * 2)
+      post, led, beam, glow = @bmps
+      spr = ->(bmp, oy = 0) { Sprite.new(@vp).tap { |s| s.bitmap = bmp; s.oy = oy } }
+      @sprites = c[:beams].map { { posts: [spr.(post, POST_TOP), spr.(post, POST_TOP)], leds: [spr.(led), spr.(led)], beam: spr.(beam), glow: spr.(glow) } }
     end
     to_x = ->(art) { ((art * 2 * Game_Map::X_SUBPIXELS) - $game_map.display_x) / Game_Map::X_SUBPIXELS }
-    c[:beams].zip(heights, @sprites).each do |(row, *), h, (beam, heads)|
+    c[:beams].zip(@sprites).each do |b, s|
+      st, row, warn = state(b)
       base = ((((row + 1) * 16) - 3) * 2 * Game_Map::Y_SUBPIXELS - $game_map.display_y) / Game_Map::Y_SUBPIXELS   # el suelo de su fila
-      y = base - (h * 2).round
-      beam.x = to_x.(l); beam.y = y - 3; beam.visible = seen?
-      heads.zip([l, r]).each { |s, px| s.x = to_x.(px) - 5; s.y = y - 4 }
+      lit = HEIGHTS[st] || (warn && (System.uptime * 12).to_i.even? ? HEIGHTS[warn] : nil)
+      s[:posts].zip([l, r]).each { |p, px| p.x = to_x.(px) - 9; p.y = base.round + 2 }
+      s[:leds].zip([l, r]).each { |p, px| p.visible = !lit.nil?; p.x = to_x.(px) - 3; p.y = (base - (lit || 0) * 2).round - 3 + 2 }
+      s[:glow].visible = st != :off; s[:glow].x = to_x.(l) + 20; s[:glow].y = base.round
+      s[:beam].visible = st != :off && seen?; s[:beam].x = to_x.(l); s[:beam].y = (base - (HEIGHTS[st] || 0) * 2).round - 3
     end
   end
 
   def dispose
     return if !@vp
-    @sprites.flatten.each(&:dispose); @bmps.each(&:dispose)
+    @sprites.each { |s| s.values.flatten.each(&:dispose) }; @bmps.each(&:dispose)
     @vp.dispose; @vp = @sprites = @bmps = nil
   end
 end

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """La puerta de carga (MGS1, cap. 7): la camara estanca entre el Hangar de tanques y el Canon, con los bloques de los
 sotanos (sotano.py). Un pasillo de acero con una compuerta en cada extremo: la del Canon al fondo (muro norte) y, abajo,
-la del Hangar (del mismo ancho que se ve desde fuera), por la que se sale pulsando abajo desde el felpudo. Los rayos infrarrojos (MGS1: suben y bajan en altura)
-cruzan el pasillo en tres filas fijas: en cada una, un poste-emisor a cada lado, contra el muro, por cuya ranura sube y
-baja la cabeza del emisor (la mueve infrarrojos.rb; el rayo solo se ve con las gafas o con humo).
+la del Hangar (del mismo ancho que se ve desde fuera), por la que se sale pulsando abajo desde el felpudo. Los rayos
+infrarrojos y sus postes-emisores los pone infrarrojos.rb (se encienden y apagan a tres alturas); en el mapa, solo los
+railes del barredor, el rayo que avanza por el pasillo hacia la entrada.
 Salida: work/blocks/carga_blocks.json, carga_points.json y vista previa. Uso: python3 tools/blocks/carga_blocks.py"""
 import json
 from sotano import Floor, A, SLAB, cells, OUT, lerp
@@ -13,8 +13,7 @@ FX0, FX1, FY0, FY1 = 2, 9, 4, 16                                                
 GATE = (4, 7)                                                                   # compuerta del Canon (columnas), en el muro norte
 EXIT = GATE                                                                     # salida al Hangar (columnas), en el muro sur: la
                                                                                 #   misma compuerta que se ve desde el hangar (4 de ancho)
-BEAM_ROWS = (7, 10, 13)                                                         # filas de los rayos
-POST_H = 36                                                                     # alto de los postes (px de arte): lo que sube un rayo
+SWEEP = (5, 8)                                                                  # filas entre las que va y viene el barredor
 
 F = Floor(W, H)
 walk = cells(FX0, FY0, FX1, FY1)
@@ -45,21 +44,15 @@ for xx in range(ex0, ex1):                                                      
         d.point((xx, yy), fill=C("#9c8740" if ((xx + yy) // 4) % 2 == 0 else "#2a2e2c"))
 R(ex0, FY1 * A + 8, ex1, FY1 * A + 9, "#6b777c")
 
-# postes-emisores: contra cada muro de los lados, en las filas de los rayos (de pie en el suelo, delante del muro): cuerpo
-# de acero (luz arriba, mas oscuro abajo), la ranura por la que sube y baja la cabeza del emisor, base y su sombra al suelo
-POSTS_X = (FX0 * A - 5, (FX1 + 1) * A + 5)                                      # centro de cada poste (px de arte)
-for r in BEAM_ROWS:
-    base = (r + 1) * A - 3                                                      # el suelo de la fila (donde pisa Snake)
-    for cx in POSTS_X:
-        X0, X1, Y0 = cx - 3, cx + 3, base - POST_H - 4
-        F.R(X0 - 1, base - 1, X1 + 2, base + 2, (8, 12, 22, 90))                # sombra (hacia abajo)
-        for k, yy in enumerate(range(Y0, base)): F.R(X0, yy, X1, yy + 1, lerp("#6b7780", "#3c464d", k / (base - Y0)))
-        F.R(X0, Y0, X1, Y0 + 2, "#9aa5b0"); F.R(X0, Y0, X0 + 1, base, "#7d8990"); F.R(X1 - 1, Y0, X1, base, "#2f383e")   # tapa con luz y cantos
-        F.R(cx - 1, Y0 + 3, cx + 1, base - 2, "#161b1f")                        # ranura
-        F.R(X0 - 2, base - 2, X1 + 2, base + 1, "#3c464d"); F.R(X0 - 2, base - 2, X1 + 2, base - 1, "#6b7780")   # base atornillada
+# railes del barredor: contra cada muro, de su primera a su ultima fila (por ellos corren sus postes, que pinta el juego)
+RAILS_X = (FX0 * A - 5, (FX1 + 1) * A + 5)                                      # centro de los postes (px de arte)
+for cx in RAILS_X:
+    Y0, Y1 = (SWEEP[0] + 1) * A - 6, (SWEEP[1] + 1) * A + 2
+    R(cx - 2, Y0, cx + 2, Y1, "#1a1f23"); R(cx - 1, Y0, cx, Y1, "#4e5a62"); R(cx + 1, Y0, cx + 2, Y1, "#2f383e")
+    R(cx - 3, Y0 - 2, cx + 3, Y0, "#5a666e"); R(cx - 3, Y1, cx + 3, Y1 + 2, "#2a3137")   # topes
 
 F.save("carga", "Shadow Moses Cargo Door", walk)
 json.dump({"floor": [FX0, FY0, FX1, FY1], "gate": [[x, 3] for x in range(GATE[0], GATE[1] + 1)],
-           "exit": [[x, H - 1] for x in range(EXIT[0], EXIT[1] + 1)], "beam_rows": BEAM_ROWS, "posts_x": POSTS_X, "post_h": POST_H},
+           "exit": [[x, H - 1] for x in range(EXIT[0], EXIT[1] + 1)], "sweep": SWEEP, "posts_x": RAILS_X},
           open(OUT + "carga_points.json", "w"))
 print("puerta de carga lista")
