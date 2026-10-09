@@ -3,7 +3,8 @@
 # lado y, a su ritmo, se apaga o se enciende a una de tres alturas: ALTO (se pasa de pie), MEDIO (hay que gatear) o BAJO
 # (no se pasa). Sus postes-emisores, a los dos lados, tienen un piloto por altura: se enciende el de la altura del rayo y,
 # medio segundo antes de encenderse, parpadea el de la que viene. El rayo se ve solo con las gafas termicas o con humo;
-# encendido, brilla tambien su linea en el suelo. El barredor va ademas por unos railes: avanza por el pasillo hacia la
+# encendido, brilla tambien su linea en el suelo. Todo va en la capa del mapa: el rayo tapa a Snake si esta en su fila o
+# detras, y Snake lo tapa si esta delante; la linea del suelo, siempre debajo; los postes, sobre los muros. El barredor va ademas por unos railes: avanza por el pasillo hacia la
 # entrada y vuelve (si te pilla de pie, a retroceder o a tumbarse).
 # Si un rayo detecta a Snake: las compuertas se bloquean y sale gas toxico, que envenena a sus Pokemon (salvo los de tipo
 # Veneno y Acero); despues, Snake vuelve a la entrada.
@@ -90,12 +91,14 @@ module MGBeams
     c = conf
     return dispose if !c
     l, r = c[:posts]
-    if !@vp
-      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4900
+    if !@sprites                                                       # en la capa del mapa (la de los personajes), con su profundidad
       @bmps = bitmaps((r - l) * 2)
       post, led, beam, glow = @bmps
-      spr = ->(bmp, oy = 0) { Sprite.new(@vp).tap { |s| s.bitmap = bmp; s.oy = oy } }
-      @sprites = c[:beams].map { { posts: [spr.(post, POST_TOP), spr.(post, POST_TOP)], leds: [spr.(led), spr.(led)], beam: spr.(beam), glow: spr.(glow) } }
+      spr = ->(bmp, oy, z) { Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = bmp; s.oy = oy; s.z = z } }
+      @sprites = c[:beams].map do
+        { posts: [spr.(post, POST_TOP, 999), spr.(post, POST_TOP, 999)], leds: [spr.(led, 0, 1000), spr.(led, 0, 1000)],   # (sobre los
+          beam: spr.(beam, 0, 0), glow: spr.(glow, 0, 1) }                                                                       # muros)
+      end
     end
     to_x = ->(art) { ((art * 2 * Game_Map::X_SUBPIXELS) - $game_map.display_x) / Game_Map::X_SUBPIXELS }
     c[:beams].zip(@sprites).each do |b, s|
@@ -106,13 +109,15 @@ module MGBeams
       s[:leds].zip([l, r]).each { |p, px| p.visible = !lit.nil?; p.x = to_x.(px) - 3; p.y = (base - (lit || 0) * 2).round - 3 + 2 }
       s[:glow].visible = st != :off; s[:glow].x = to_x.(l) + 20; s[:glow].y = base.round
       s[:beam].visible = st != :off && seen?; s[:beam].x = to_x.(l); s[:beam].y = (base - (HEIGHTS[st] || 0) * 2).round - 3
+      s[:beam].z = (((row * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS).round + 72   # por delante de Snake si
+      # esta en su fila o detras (z de un personaje alto: fila*32 + 63) y por detras si esta en la de delante (fila*32 + 95)
     end
   end
 
   def dispose
-    return if !@vp
+    return if !@sprites
     @sprites.each { |s| s.values.flatten.each(&:dispose) }; @bmps.each(&:dispose)
-    @vp.dispose; @vp = @sprites = @bmps = nil
+    @sprites = @bmps = nil
   end
 end
 
