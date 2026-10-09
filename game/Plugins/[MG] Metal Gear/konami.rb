@@ -76,10 +76,13 @@ module MGKonami
   module_function
 
   def found? = $PokemonGlobal&.mg_meryl_freq
+  # al terminar el codigo, el menu que abre su ultimo boton va directo a la llamada de Meryl (pbShowCommands, pausa.rb)
+  def take_pending = (!!@pending).tap { @pending = false }
   def armed? = $game_switches && $game_switches[SW_BAKER] && !found?
 
   # cada boton pulsado en el mapa: avanza si es el siguiente del codigo; si no, vuelve a empezar
   def update
+    @pending = false if @pending && Graphics.frame_count > @pending_frame + 2        # (el menu no se abrio: no vale mas tarde)
     return if !armed? || $game_temp.in_menu || $game_temp.message_window_showing
     key = CODE.find { |k| Input.trigger?(k) } or return
     i = @i || 0
@@ -90,7 +93,8 @@ module MGKonami
     return if @i < CODE.length
     @i = 0
     $PokemonGlobal.mg_meryl_freq = true
-    pbSEPlay("MGS codec")                                              # (y el boton de menu abre el codec)
+    @pending = true; @pending_frame = Graphics.frame_count
+    pbSEPlay("MGS codec")                                              # (y el boton de menu abre el codec, ya con Meryl al otro lado)
   end
 end
 

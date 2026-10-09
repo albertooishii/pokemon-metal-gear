@@ -195,6 +195,10 @@ class PokemonPauseMenu_Scene
 
   def pbShowCommands(commands)
     ret = -1
+    if MGKonami.take_pending && (i = commands.index { |c| c.to_s.start_with?("Meryl") })   # recien metido el codigo Konami: llama a Meryl
+      $game_temp.menu_last_choice = i; mg_show_contact(commands[i])
+      return i
+    end
     cmdwindow = @sprites["cmdwindow"]
     cmdwindow.commands = commands
     cmdwindow.index    = $game_temp.menu_last_choice
