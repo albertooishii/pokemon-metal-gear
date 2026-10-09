@@ -110,6 +110,7 @@ def hangar_events
       say "Snake: Gracias, ¿dónde está usted?"
       say "Meryl: Donde-pue-do-ver-le."
       say "Snake: No se mueva demasiado."
+      script "MGCodec.face(:meryl_mask)"                                 # (se ha vuelto a poner el pasamontanas del uniforme)
       say "Meryl: Tranquilo, voy disfrazada con este uniforme enemigo."
       say "Snake: No lo estará mucho si sigue con esos andares."
       say "Meryl: ¿Qué me está diciendo?"
