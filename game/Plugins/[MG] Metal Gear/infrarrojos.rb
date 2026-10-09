@@ -97,7 +97,7 @@ module MGBeams
       spr = ->(bmp, oy, z) { Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = bmp; s.oy = oy; s.z = z } }
       @sprites = c[:beams].map do
         { posts: [spr.(post, POST_TOP, 999), spr.(post, POST_TOP, 999)], leds: [spr.(led, 0, 1000), spr.(led, 0, 1000)],   # (sobre los
-          beam: spr.(beam, 0, 0), glow: spr.(glow, 0, 1) }                                                                       # muros)
+          beam: spr.(beam, 0, 0), ends: [spr.(beam, 0, 998), spr.(beam, 0, 998)], glow: spr.(glow, 0, 1) }                   # muros)
       end
     end
     to_x = ->(art) { ((art * 2 * Game_Map::X_SUBPIXELS) - $game_map.display_x) / Game_Map::X_SUBPIXELS }
@@ -108,9 +108,15 @@ module MGBeams
       s[:posts].zip([l, r]).each { |p, px| p.x = to_x.(px) - 9; p.y = base.round + 2 }
       s[:leds].zip([l, r]).each { |p, px| p.visible = !lit.nil?; p.x = to_x.(px) - 3; p.y = (base - (lit || 0) * 2).round - 3 + 2 }
       s[:glow].visible = st != :off; s[:glow].x = to_x.(l) + 20; s[:glow].y = base.round
-      s[:beam].visible = st != :off && seen?; s[:beam].x = to_x.(l); s[:beam].y = (base - (HEIGHTS[st] || 0) * 2).round - 3
-      s[:beam].z = (((row * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS).round + 72   # por delante de Snake si
-      # esta en su fila o detras (z de un personaje alto: fila*32 + 63) y por detras si esta en la de delante (fila*32 + 95)
+      # el rayo, del piloto de un poste al del otro (a la altura de sus ventanillas): el tramo del pasillo, con la profundidad
+      # de su fila (por delante de Snake si esta en su fila o detras: z de un personaje alto, fila*32 + 63; por detras si esta
+      # en la de delante, fila*32 + 95); los dos trocitos de encima de los muros, sobre ellos (si no, los tapan)
+      x0, x1 = c[:x][0] * 16, (c[:x][1] + 1) * 16                     # bordes del pasillo (px de arte)
+      y = (base - (HEIGHTS[st] || 0) * 2).round - 1
+      [[s[:beam], x0, x1], [s[:ends][0], l, x0], [s[:ends][1], x1, r]].each do |sp, from, to|   # (del mismo dibujo, que va de l a r)
+        sp.visible = st != :off && seen?; sp.x = to_x.(from); sp.y = y; sp.src_rect.set((from - l) * 2, 0, (to - from) * 2, 6)
+      end
+      s[:beam].z = (((row * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS).round + 72
     end
   end
 
