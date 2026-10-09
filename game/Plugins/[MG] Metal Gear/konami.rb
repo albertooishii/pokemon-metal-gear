@@ -95,8 +95,8 @@ module MGKonami
     return if @i < CODE.length
     @i = 0
     $PokemonGlobal.mg_meryl_freq = true
-    @pending = true; @pending_frame = Graphics.frame_count
-    pbSEPlay("MGS codec")                                              # (y el boton de menu abre el codec, ya con Meryl al otro lado)
+    @pending = true; @pending_frame = Graphics.frame_count            # (el boton de menu abre el codec, ya llamando a Meryl: suena el
+                                                                       #   codec al abrirse, como al llamar; el de "te llaman" no)
   end
 end
 
@@ -120,7 +120,6 @@ MenuHandlers.add(:pause_menu, :meryl, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     if MGRadar.jammed?
-      pbSEPlay("MGS codec")
       pbMessage(_INTL("Snake: ... Solo se oye estática. Aquí abajo hay demasiadas interferencias."))
     elsif $PokemonGlobal.mg_meryl_call
       MGKonami::AGAIN.each { |l| pbMessage(_INTL(l)) }
