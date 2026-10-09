@@ -96,10 +96,10 @@ module MGBeams
       post, led, beam, glow = @bmps
       spr = ->(bmp, oy, z) { Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = bmp; s.oy = oy; s.z = z } }
       @sprites = c[:beams].map do
-        { posts: [spr.(post, POST_TOP, 999), spr.(post, POST_TOP, 999)], leds: [spr.(led, 0, 1000), spr.(led, 0, 1000)],   # (sobre los
-          beam: spr.(beam, 0, 0), ends: [spr.(beam, 0, 998), spr.(beam, 0, 998)], glow: spr.(glow, 0, 1) }                   # muros)
-      end
-    end
+        { posts: [spr.(post, POST_TOP, 999), spr.(post, POST_TOP, 999)], leds: [spr.(led, 0, 1001), spr.(led, 0, 1001)],   # (sobre los
+          beam: spr.(beam, 0, 0), ends: [spr.(beam, 0, 1000), spr.(beam, 0, 1000)], glow: spr.(glow, 0, 1) }                 # muros; el
+      end                                                                                                                       # rayo sale del
+    end                                                                                                                         # piloto)
     to_x = ->(art) { ((art * 2 * Game_Map::X_SUBPIXELS) - $game_map.display_x) / Game_Map::X_SUBPIXELS }
     c[:beams].zip(@sprites).each do |b, s|
       st, row, warn = state(b)
