@@ -364,7 +364,6 @@ class Game_Map
     MGTiles.apply_story(self)
   end
 end
-end
 
 # lo que pierden los Pokemon de Snake por una trampa (cables de Ocelot, Voltorb enterrados): nunca por debajo de la mitad
 def pbMGHurtParty(frac)
