@@ -73,13 +73,13 @@ end
 
 # page(graphic:, tile:, dir:, trigger:, list:, self_sw:, switch:, route:, through:, step_anime:, blend:, opacity:, dir_fix:)
 def page(graphic: "", tile: 0, dir: 2, trigger: 0, list: cmds {}, self_sw: nil, switch: nil, route: nil, speed: 3, freq: 3, through: false,
-         step_anime: false, blend: 0, opacity: 255, dir_fix: false)
+         step_anime: false, blend: 0, opacity: 255, dir_fix: false, on_top: false)
   p = dup(PAGE_TPL)
   cond = p.instance_variable_get(:@condition)
   set(cond, self_switch_valid: !self_sw.nil?, self_switch_ch: self_sw || "A", switch1_valid: !switch.nil?, switch1_id: switch || 1)
   set(p.instance_variable_get(:@graphic), character_name: graphic, direction: dir, pattern: 0, tile_id: tile, blend_type: blend, opacity: opacity)
   set(p, trigger: trigger, list: list, move_type: route ? 3 : 0, move_speed: speed, move_frequency: freq, through: through,
-         walk_anime: true, step_anime: step_anime, direction_fix: dir_fix, always_on_top: false)
+         walk_anime: true, step_anime: step_anime, direction_fix: dir_fix, always_on_top: on_top)
   p.instance_variable_set(:@move_route, route) if route
   p
 end

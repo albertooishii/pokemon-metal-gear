@@ -2,7 +2,7 @@
 """El tanque de Vulcan Raven en el Canon (MGS1, cap. 7): el M1 del Hangar (tools/blocks/tanque.py), con la torreta aparte
 para que gire hacia Snake (16 direcciones, dibujadas una a una: nada de girar pixeles) y el artillero (el Soldado Genoma)
 asomando por la escotilla. Salida: work/blocks/tank_hull.png, tank_turret.png (16 fotogramas en fila) y una vista previa
-en work/capturas/tanque_canon.png. Con --install, a Graphics/Characters (casco) y Graphics/Pictures (torreta).
+en work/capturas/tanque_canon.png. Con --install, los dos a Graphics/Pictures (los dibuja tanque.rb).
 Uso: python3 tools/tank_sprite.py [--install]"""
 import sys, math, shutil
 sys.path.insert(0, "tools/blocks")
@@ -52,7 +52,8 @@ if __name__ == "__main__":
     T = Image.new("RGBA", (TS * N, TS * 2), (0, 0, 0, 0))                           # fila 0: con el artillero; fila 1: sin el
     for i in range(N):
         T.alpha_composite(turret(i * 2 * math.pi / N), (i * TS, 0)); T.alpha_composite(turret(i * 2 * math.pi / N, False), (i * TS, TS))
-    H.save("work/blocks/tank_hull.png"); T.save("work/blocks/tank_turret.png")
+    H.resize((H.width * 2, H.height * 2), Image.NEAREST).save("work/blocks/tank_hull.png")          # (a la escala del juego, x2)
+    T.resize((T.width * 2, T.height * 2), Image.NEAREST).save("work/blocks/tank_turret.png")
     # vista previa: el tanque sobre la nieve del Canon apuntando a 8 de las 16 direcciones, a la escala del juego (x2)
     snow = Image.open("work/blocks/canon_preview.png").convert("RGBA").resize((1088 // 2, 1856 // 2), Image.NEAREST).crop((60, 160, 60 + 104, 160 + 110))
     prev = Image.new("RGBA", (8 * 104, 110))
@@ -61,6 +62,6 @@ if __name__ == "__main__":
         prev.alpha_composite(tile, (k * 104, 0))
     prev.resize((prev.width * 2, prev.height * 2), Image.NEAREST).save("work/capturas/tanque_canon.png")
     if "--install" in sys.argv:
-        shutil.copy("work/blocks/tank_hull.png", "game/Graphics/Characters/tank_hull.png")
+        shutil.copy("work/blocks/tank_hull.png", "game/Graphics/Pictures/tank_hull.png")
         shutil.copy("work/blocks/tank_turret.png", "game/Graphics/Pictures/tank_turret.png")
     print("tanque listo")
