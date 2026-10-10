@@ -6786,7 +6786,7 @@ NamePlural = Detectores de minas
 Pocket = 8
 Price = 0
 Flags = KeyItem
-Description = Detecta lo que hay enterrado cerca. Los Voltorb ocultos bajo el suelo aparecen en el radar.
+Description = Al llevarlo, los Voltorb enterrados se muestran en la pantalla del radar.
 #-------------------------------
 [KEYCARD1]
 Name = Tarjeta Nv1

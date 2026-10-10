@@ -351,7 +351,7 @@ wr("items.txt", add(rd("items.txt"), <<~T))
   Pocket = 8
   Price = 0
   Flags = KeyItem
-  Description = Detecta lo que hay enterrado cerca. Los Voltorb ocultos bajo el suelo aparecen en el radar.
+  Description = Al llevarlo, los Voltorb enterrados se muestran en la pantalla del radar.
 T
 cards = (1..7).map do |n|
   <<~C

@@ -52,7 +52,8 @@ module MGPause
                  "Mei Ling: Es la única explicación que se me ocurre...",
                  "Snake: Mei Ling, ¿sabes desde dónde se originó esa transmisión?",
                  "Mei Ling: Lo siento. Las ondas de radio eran muy débiles para localizar la fuente.",
-                 "Mei Ling: Pero debe de estar cerca de ti... en algún lugar de la base."],
+                 "Mei Ling: Pero debe de estar cerca de ti... en algún lugar de la base.",
+                 "Snake, deberá cruzar el campo de Voltorb enterrados si quiere avanzar."],
       miller: ["Snake: Master, ¿le dice algo el nombre de Garganta Profunda?",
                "¿Garganta Profunda? ¿Se refiere al tipo del Watergate?",
                "Snake: No. Pero usa el mismo nombre. Quienquiera que sea, no es parte de la operación, pero me ha estado aconsejando por códec.",
@@ -134,7 +135,13 @@ module MGPause
            "¿Quieres decir de esos cigarrillos diseñados para reducir la cantidad de humo que echan?",
            "Bueno, no importa... si echas el humo en la dirección de los sensores infrarrojos, deberías ser capaz de verlos.",
            "Fue una buena idea que trajeses los cigarrillos. Pero no fumes demasiado.",
-           "El tabaco te debilita, tanto la mente como el cuerpo. Es malo para ti."]
+           "El tabaco te debilita, tanto la mente como el cuerpo. Es malo para ti."],
+    91 => ["¿Hay Voltorb enterrados en la zona?",                     # (MGS1: las minas del Canon; su mensaje sobre las minas
+           "Una vez localizados en el radar, gatea hacia ellos y pasarás por encima sin que exploten.",   #   de verdad se mantiene)
+           "Ellos al menos son Pokémon. Las minas antipersona de verdad han matado a más de 20.000 civiles en los últimos 30 años.",
+           "En países como Camboya y Nicaragua, la muerte y mutilación de víctimas inocentes sigue mucho después del final de las guerras.",
+           "Es muy fácil plantar minas, sabes, pero retirarlas es otra historia muy distinta. Requiere más tiempo y esfuerzo del que nadie esté dispuesto a emplear.",
+           "Las superpotencias deben donar más detectores de minas y otros equipos para eliminarlas. Es lo menos que podemos hacer tras plantarlas."]
   }
 
   # Consejo de Nastasha (equipo y objetos) segun la zona, si el ultimo objeto no tiene comentario
@@ -334,6 +341,7 @@ module MGMeiLing
       pbMessage(_INTL("Snake: ..."))
       pbMessage(_INTL("Mei Ling: ¡Pues no pienso decírtelo! Hay cosas que un soldado tiene que saber por sí mismo."))
     end
+    pbMessage(_INTL("Mei Ling: ¿Qué ocurre, Snake?"))
     if pbConfirmMessage(_INTL("Mei Ling: ¿Quieres guardar tu progreso?"))
       if Game.save
         pbSEPlay("GUI save choice")
@@ -347,7 +355,7 @@ module MGMeiLing
         pbMessage(_INTL("Mei Ling: Vaya... no he podido guardar los datos. Inténtalo de nuevo."))
       end
     else
-      pbMessage(_INTL("Mei Ling: De acuerdo. Llámame cuando quieras, Snake."))
+      pbMessage(_INTL("Mei Ling: Hablamos luego, Snake."))
     end
     menu.pbRefresh
     menu.pbShowMenu
