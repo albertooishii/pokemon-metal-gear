@@ -72,7 +72,7 @@ module MGLevel
   def upper_only?(x, y)
     d = map? or return false
     @upper_only ||= {}
-    @upper_only[$game_map.map_id] ||= ((d[:upper] || []) | (d[:arrive] || [])).select { |cx, cy| !with(false) { $game_map.passable?(cx, cy, 0) } }.to_h { |c| [c, true] }
+    @upper_only[$game_map.map_id] ||= ((d[:upper] || []) | (d[:arrive] || [])).select { |cx, cy| !with(false) { $game_map.playerPassable?(cx, cy, 0) } }.to_h { |c| [c, true] }   # (la del jugador: sin contar el puente)
     @upper_only[$game_map.map_id][[x, y]]
   end
   # un guardia vencido o estrangulado se queda en el piso donde ha caido, que es el de Snake (si no, al bajar Snake se le
@@ -156,9 +156,11 @@ class Game_Event                                                                
     z = __mg_level_screen_z(height)
     return z if z >= 999 || !MGLevel.map?
     return z if !MGLevel.upper?(self) || $PokemonGlobal.bridge > 0
-    screen_y_ground + 66                                                        # arriba con Snake abajo: sobre la pasarela de su fila
-                                                                                # (tile y*32+97) y bajo su barandilla delantera (y*32+129),
-                                                                                # este de pie o tumbado (fuera de combate)
+    off = ($game_map.display_y.to_f / Game_Map::Y_SUBPIXELS).round % 32         # arriba con Snake abajo: sobre la pasarela de su fila
+    screen_y_ground + 66 + off                                                  # (tile y*32+97) y bajo su barandilla delantera (y*32+129),
+                                                                                # este de pie o tumbado. La z de las baldosas va por filas
+                                                                                # (TilemapRenderer: no resta lo que la camara se ha movido
+                                                                                # dentro de la casilla, off), la del personaje por pixeles
   end
 end
 
