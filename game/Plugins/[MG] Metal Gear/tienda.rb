@@ -20,13 +20,22 @@ module MGTags
   def spend(n) = ($PokemonGlobal.mg_tags_spent = spent + n)
   def prices = STOCK.select { |sw, _| sw.nil? || $game_switches[sw] }.map(&:last).reduce({}, :merge)
 
-  # la placa del guardia (una vez por guardia)
+  # el nombre del soldado, el de su combate (TrainerBattle.start(:GENOMESOLDIER, "Alfa") en su evento)
+  def name_of(ev)
+    ev.instance_variable_get(:@event).pages.each do |pg|
+      pg.list.each { |c| return $1 if c.code == 355 && c.parameters[0].to_s =~ /GENOMESOLDIER,\s*\\?"([^"\\]+)/ }
+    end
+    nil
+  end
+  def tag_line(name) = name ? _INTL("Placa de identificación: «{1}». Placas: {2}.", name, count) : _INTL("Placa de identificación. Placas: {1}.", count)
+
+  # la placa del guardia (una vez por guardia), con su nombre (como en MGS2)
   def take(ev)
     k = [$game_map.map_id, ev.id]
     return if taken[k]
     taken[k] = true
     pbSEPlay("MGS item equip")
-    pbMessage(_INTL("Snake se ha quedado con la placa de identificación del soldado. Placas: {1}.", count))
+    pbMessage(tag_line(name_of(ev)))
   end
 
   def shop
@@ -98,7 +107,7 @@ class Battle
     return if !ev.is_a?(Game_Event) || MGTags.taken[[$game_map.map_id, ev.id]]
     MGTags.taken[[$game_map.map_id, ev.id]] = true
     pbSEPlay("MGS item equip")
-    pbDisplayPaused(_INTL("¡Te has quedado con su placa de identificación! Placas: {1}.", MGTags.count))
+    pbDisplayPaused(MGTags.tag_line(MGTags.name_of(ev)))
   end
 
   def pbLoseMoney; end
