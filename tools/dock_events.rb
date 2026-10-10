@@ -20,7 +20,7 @@ def guard(id, x, y, n, dir, patrol, switch: nil)
     script "pbNoticePlayer(get_self)"
     say "\\b¿¡Quién anda ahí!? ¡Intruso! ¡Sacad vuestros Pokémon!"
     script "pbMGGuardPartner"                               # si otro guardia te persigue pegado a ti: combate doble
-    if_script("TrainerBattle.start(:GENOMESOLDIER, \"#{n}\")") { self_switch "A", true; script "MGTags.take(get_self); MGDrops.drop" }   # (su placa y lo que suelte: tienda.rb, objetos.rb)
+    if_script("TrainerBattle.start(:GENOMESOLDIER, \"#{n}\")") { self_switch "A", true; script "MGLevel.stay(get_self); MGTags.take(get_self); MGDrops.drop" }   # (su placa y lo que suelte: tienda.rb, objetos.rb)
     script "pbTrainerEnd"
   }
   # derrotado: se queda "fuera de combate"; al salir del mapa y volver ya no esta (pagina B, la pone sigilo.rb).

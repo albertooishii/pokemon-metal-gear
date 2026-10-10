@@ -80,6 +80,7 @@ module MGAction
   def strangle(g)
     $game_player.mg_set_crouch(false) if $game_player.mg_crouching?
     g.mg_knockout!(KO_TIME)
+    MGLevel.stay(g)                                                    # (cae en el piso de Snake: puentes.rb)
     MGTags.take(g)                                                     # (su placa: tienda.rb)
   end
 

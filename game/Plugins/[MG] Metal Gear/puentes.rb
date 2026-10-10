@@ -52,6 +52,7 @@ module MGLevel
   def map? = MGBridge.data[$game_map&.map_id]
   def upper?(ch)
     return $PokemonGlobal.bridge > 0 if ch.is_a?(Game_Player)
+    return true if upper_only?(ch.x, ch.y)                                       # en una pasarela sin suelo debajo: arriba, seguro
     v = ch.instance_variable_get(:@mg_upper)
     if v.nil?
       ev = ch.instance_variable_get(:@event)
@@ -60,6 +61,17 @@ module MGLevel
     end
     v
   end
+  # casillas del 2F sin nada que pisar debajo (las pasarelas pegadas a los muros): quien este ahi, esta arriba aunque su nivel
+  # se haya perdido (al recargar el mapa, p. ej. al cargar partida, los eventos vuelven a calcularlo desde donde empezaron)
+  def upper_only?(x, y)
+    d = map? or return false
+    @upper_only ||= {}
+    @upper_only[$game_map.map_id] ||= ((d[:upper] || []) | (d[:arrive] || [])).select { |cx, cy| !with(false) { $game_map.passable?(cx, cy, 0) } }.to_h { |c| [c, true] }
+    @upper_only[$game_map.map_id][[x, y]]
+  end
+  # un guardia vencido o estrangulado se queda en el piso donde ha caido, que es el de Snake (si no, al bajar Snake se le
+  # podia dibujar en el otro: bajo la pasarela, visto solo por la rejilla)
+  def stay(ev) = (ev.instance_variable_set(:@mg_upper, upper?($game_player)) if map? && ev.is_a?(Game_Event))
   def guard?(ch) = ch.is_a?(Game_Event) && ch.respond_to?(:mg_guard?) && ch.mg_guard?
   def same?(a, b) = !map? || !(guard?(a) || guard?(b)) || upper?(a) == upper?(b)   # (solo cuenta para los guardias)
 
