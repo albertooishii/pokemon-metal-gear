@@ -72,7 +72,7 @@ def raven_events(ev)
   ev[CARD_EV] = item_ball(CARD_EV, 20, 12, ":KEYCARD3", switch: SW_RAVEN)   # (la tarjeta del artillero, a su lado)
   start = cmds {
     if_else("$game_self_switches[[#{CANON}, #{SCENE_EV}, 'D']]", proc {   # reintento: directo a la pelea
-      say "Raven: ¡Vamos, luchemos!"
+      say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel')"
     }, proc {
       script "MGTank.tank.moveto(16, 7); MGTank.who = :raven; $game_self_switches[[#{CANON}, #{TANK_EV}, 'A']] = true; $game_map.need_refresh = true"
       script "MGCam.look(16, 12, 1.2)"
@@ -87,8 +87,8 @@ def raven_events(ev)
       script 'MGIntro.location("VULCAN RAVEN", "Operaciones Especiales FOX-HOUND")'   # (su nombre, como en MGS1, justo antes)
       say "Raven: ¡Ja, ja, ja! Muy bien, tu sitio es el suelo. ¡Debes gatear por el suelo como el Ekans que eres!"
       script "MGTank.who = nil"; se "Door exit"                      # (se mete en el tanque)
-      say "Raven: ¡Vamos, luchemos!"
-      script 'MGIntro.instructions(["Lejos del tanque, su cañón te apunta. Cuando veas el marcador, ¡apártate!", "Una granada chaff lo deja ciego un rato, y las rocas te cubren.", "Cerca del tanque el cañón no te alcanza, pero el artillero asoma y te dispara si estás delante.", "Ponte a un lado o detrás y pulsa el botón A para meter una granada por la escotilla. Con tres bastará."])'
+      say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel')"    # (MGS1: "Duel", toda la pelea)
+      script 'MGIntro.instructions(["Si el tanque no está en tu pantalla, su cañón te apunta. Cuando veas el marcador, ¡apártate!", "Una granada chaff lo deja ciego un rato, y las rocas te cubren.", "Si lo tienes a la vista, el artillero asoma y te dispara.", "Pégate a un lado o detrás del tanque y pulsa el botón A para meter una granada por la escotilla."])'
     })
     script "MGTank.start"
     self_switch "C", true
@@ -102,6 +102,7 @@ def raven_events(ev)
     script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(17, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
     script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(2, 3)"; wait 24
     script "MGTank.crash"                                            # (y el tanque, por la nieve, hasta chocar a la izquierda)
+    script "$game_map.autoplay"                                      # (vuelve la musica del mapa)
     switch SW_RAVEN, true                                            # (aparece su tarjeta a su lado; se cura al entrar en el almacen)
     self_switch "F", true
   }

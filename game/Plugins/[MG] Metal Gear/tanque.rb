@@ -1,12 +1,13 @@
 #===============================================================================
 # Pokemon Metal Gear: el tanque de Vulcan Raven en el Canon (MGS1, cap. 7): la pelea es el propio tanque (sin combate).
 # El tanque (M1, tools/tank_sprite.py) va y viene despacio por la explanada; su torreta gira hacia Snake.
-#   - Lejos: el canon le apunta y, al tenerle en la mira, pone un marcador en su casilla y dispara (un segundo despues): si
-#     sigue ahi o al lado, dana a sus Pokemon. Una granada chaff le deja ciego (la torreta gira sin rumbo) y las rocas
-#     le tapan.
-#   - Cerca (a RANGE_NEAR casillas o menos), el canon ya no le alcanza: el artillero asoma por la escotilla y le dispara si
-#     esta delante del tanque. A los lados o detras no le ve: con el boton A, Snake mete una granada por la escotilla.
-#     Tres granadas: el tanque medio explota, el artillero sale despedido (y suelta la tarjeta) y el tanque se va
+#   - Con el tanque fuera de la pantalla (MGS1): el canon le apunta y, al tenerle en la mira, pone un marcador en su
+#     casilla y dispara (un segundo despues): si sigue ahi o al lado, dana a sus Pokemon. Una granada chaff le deja ciego
+#     (la torreta gira sin rumbo) y las rocas le tapan.
+#   - Juntos en pantalla: el artillero asoma por la escotilla y le dispara rafagas, salvo pegado al tanque por un lado o
+#     por detras (no le ve): desde ahi, con el boton A, Snake mete una granada por la escotilla. Cada granada: el
+#     artillero sale despedido, cae muerto en la nieve y desaparece, y asoma otro (el segundo, con su frase). La tercera:
+#     el tanque medio explota, el ultimo artillero queda en el suelo (con la tarjeta al lado) y el tanque se va
 #     deslizando por la nieve, dando vueltas, hasta chocar a la izquierda (MGTank.crash).
 # Lo que pierde Snake nunca baja a sus Pokemon de la mitad (pbMGHurtParty).
 # La escena es el evento "Raven y el tanque" (tools/canon_events.rb): MGTank.start al acabar la presentacion (en ella
@@ -14,21 +15,18 @@
 # llega (interruptor A del evento del tanque). Por la escotilla, el artillero solo asoma para disparar (cerca de Snake).
 #===============================================================================
 module MGTank
-  MAP, SCENE_EV, TANK_EV = 91, 41, 40
+  MAP, SCENE_EV, TANK_EV, GUNNER_EV = 91, 41, 40, 43
   SW_RAVEN = 133                  # tanque vencido (tools/canon_events.rb): desde entonces, siniestrado en WRECK
   WRECK = [6, 16]                 # donde acaba tras la explosion: a la izquierda, por encima de la torreta (sin tapar la puerta)
   ROWS = [11, 15]                 # filas entre las que va y viene (la fila de delante del casco, la del evento)
   SPEED = 2                       # (Snake anda a 3)
-  RANGE_NEAR = 3                  # a esta distancia del casco (o menos), el canon no le alcanza
-  RANGE_FAR = 9                   # ni mas alla (fuera de la pantalla)
   GRENADE_RANGE = 2               # para meter la granada por la escotilla
   AIM_SPEED = 2.2                 # radianes por segundo
   LOCK, RELOAD = 1.0, 2.4         # segundos con el marcador antes del disparo / entre disparos
   BURST_GAP = 1.4                 # segundos entre rafagas del artillero
   SHELL_HIT, GUN_HIT = 1.0 / 6, 1.0 / 12
   MAX_HITS = 3
-  HIT_LINES = [_INTL("Raven: ¡Ugh! ¿Una granada? Ja, ja... No está mal, Ekans."),
-               _INTL("Raven: ¡Grrr! ¡Cerrad esa escotilla!")]
+  TAUNT = _INTL("Soldado: ¡A ver si te gusta esto!")                 # (el segundo artillero, antes de su primera rafaga)
   TURRET_W = 144                  # fotograma de la torreta (Pictures/tank_turret: 16 direcciones; filas: el artillero, nadie, Raven)
   module_function
 
@@ -48,7 +46,7 @@ module MGTank
 
   def start
     @on = true; @busy = false; @hits = 0
-    @ang ||= 0.0; @t = nil; @lock = nil; @next_shot = now + 2; @next_burst = now + 1; @duck_until = 0; @dir = 1
+    @ang ||= 0.0; @t = nil; @lock = nil; @taunt = false; @next_shot = now + 2; @next_burst = now + 1; @duck_until = 0; @dir = 1
     t = tank; t.through = true; t.move_speed = SPEED
   end
 
@@ -74,7 +72,12 @@ module MGTank
     t = tank; px, py = player_xy
     [[(px - t.x).abs - 2, 0].max, [t.y - 4 - py, py - t.y, 0].max].max
   end
-  def in_front? = $game_player.y > tank.y && ($game_player.x - tank.x).abs <= 3   # (donde le ve el artillero)
+  def in_front? = $game_player.y > tank.y && ($game_player.x - tank.x).abs <= 3
+  def blind? = dist <= GRENADE_RANGE && !in_front?                      # pegado por un lado o por detras: el artillero no le ve
+  def on_screen?                                                        # el tanque, en la pantalla de Snake
+    t = tank; sx, sy = t.screen_x, t.screen_y
+    sx + 80 > 0 && sx - 80 < Graphics.width && sy + 12 > 0 && sy - 180 < Graphics.height
+  end
   def pivot = [tank.x + 0.5, tank.y - 2.0]                              # (centro de la torreta, en casillas)
   def target_angle
     (cx, cy) = pivot; Math.atan2(-($game_player.x + 0.5 - cx), $game_player.y + 0.5 - cy)
@@ -127,15 +130,16 @@ module MGTank
       pbMGHurtParty(SHELL_HIT) if (x - $game_player.x).abs <= 1 && (y - $game_player.y).abs <= 1
       return
     end
-    return if now < @next_shot || d.abs > 0.2 || !dist.between?(RANGE_NEAR + 1, RANGE_FAR) || !clear_shot?
+    return if now < @next_shot || d.abs > 0.2 || on_screen? || !clear_shot?
     pbSEPlay("MGS alert")
     @lock = { xy: player_xy, at: now + LOCK }
   end
 
-  # cerca y delante del tanque: rafagas del artillero (si no esta agachado tras una granada)
+  # juntos en pantalla: rafagas del artillero (si no esta agachado o recien caido, y si le ve)
   def gunner
-    return if now < @next_burst || now < @duck_until || dist > RANGE_NEAR + 1 || !in_front?
+    return if now < @next_burst || now < @duck_until || !on_screen? || blind?
     @next_burst = now + BURST_GAP
+    (pbMessage(TAUNT); @taunt = false) if @taunt
     MGMoveAnim.play(:PINMISSILE, TANK_EV, $game_player.x, $game_player.y, fps: 14, path: true)
     pbMGHurtParty(GUN_HIT)
   end
@@ -151,7 +155,7 @@ module MGTank
     @dir > 0 ? t.move_down : t.move_up
   end
 
-  def grenade_ready? = active? && !pbMapInterpreterRunning? && dist <= GRENADE_RANGE   # (el aviso del boton A, accion.rb)
+  def grenade_ready? = active? && !pbMapInterpreterRunning? && blind?   # (el aviso del boton A, accion.rb)
 
   # tras la explosion: sale despedido por la nieve dando una vuelta entera y frenando, hasta chocar en WRECK
   def crash(secs = 1.8)
@@ -166,26 +170,37 @@ module MGTank
     $game_screen.start_shake(8, 16, 14); pbSEPlay("Battle damage super")
   end
 
-  # granada: con el boton A, cerca del tanque y fuera de la vista del artillero (a un lado o detras)
+  # granada: con el boton A, pegado al tanque y fuera de la vista del artillero (a un lado o detras)
   def use
-    return false if !active? || @busy || $game_player.moving? || dist > GRENADE_RANGE
+    return false if !active? || @busy || $game_player.moving? || !blind?
     @busy = true
     begin
       pbSEPlay("Battle throw")
-      if in_front?                                                      # de frente: el artillero la ve y se aparta
-        pbMessage(_INTL("¡El artillero ha visto la granada y se ha agachado a tiempo!"))
-        @duck_until = now + 1.0
-        return true
-      end
       MGMoveAnim.play(:EXPLOSION, TANK_EV, tank.x, tank.y - 2)
       $game_screen.start_shake(6, 12, 10); pbSEPlay("Battle damage super")
-      @hits += 1; @duck_until = now + 2.5
-      return (finish; true) if @hits >= MAX_HITS
-      pbMessage(HIT_LINES[@hits - 1])
+      @hits += 1
+      return (finish; true) if @hits >= MAX_HITS                       # (el tercero se queda: la escena del final)
+      fallen
+      @duck_until = now + 2.5; @taunt = (@hits == 1)                    # asoma otro (el segundo, con su frase)
     ensure
       @busy = false
     end
     true
+  end
+
+  # un artillero sale despedido por la escotilla, cae muerto en la nieve y desaparece (el evento del artillero, que vuelve
+  # a su sitio sin dibujo)
+  def fallen
+    g = $game_map.events[GUNNER_EV]; x0, y0 = g.x, g.y; t = tank
+    g.instance_variable_set(:@character_name, "genome_down"); g.instance_variable_set(:@step_anime, true)
+    g.through = true; g.opacity = 255; g.moveto(t.x + 1, t.y - 2); g.jump(2, 3)
+    wait = ->(s) { t0 = now; (Graphics.update; Input.update; pbUpdateSceneMap) while now - t0 < s }
+    wait.(1.4)
+    t0 = now
+    while (k = (now - t0) / 0.6) < 1
+      g.opacity = 255 * (1 - k); Graphics.update; Input.update; pbUpdateSceneMap
+    end
+    g.instance_variable_set(:@character_name, ""); g.opacity = 255; g.moveto(x0, y0)
   end
 
   # el tanque en la capa del mapa: el casco con la profundidad de su fila de delante y la torreta encima, mirando a donde
@@ -211,7 +226,7 @@ module MGTank
     end
     @hull.x = sx; @hull.y = sy - 84; @hull.z = sy; @hull.angle = angle   # (girando sobre el centro del casco)
     k = ((@ang || 0) / (2 * Math::PI) * 16).round % 16
-    row = @who == :raven ? 2 : (active? && now >= @duck_until && dist <= RANGE_NEAR + 1) ? 0 : 1   # (el artillero asoma a disparar)
+    row = @who == :raven ? 2 : (active? && now >= @duck_until && on_screen? && !blind?) ? 0 : 1   # (el artillero asoma a disparar)
     @turret.src_rect.set(k * TURRET_W, row * TURRET_W, TURRET_W, TURRET_W)
     @turret.x = sx; @turret.y = sy - 84; @turret.z = sy + 1; @turret.angle = angle   # (su sitio en el casco: el mismo centro)
     @mark.visible = !@lock.nil? && (now * 8).to_i.even?

@@ -12,6 +12,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Fanfarrias y temas de victoria: los originales de Pokémon Essentials (pendiente buscar unos de MGS; los recortes MIDI probados están en tools/orig/ME_mgs)
 - `Evasion.mid` — tema original del proyecto (tools/music_alert.py)
 - `Combate jefe.mid` — "Battle Against Anubious (Distorted Version)" de Metal Gear Solid 2 (Konami), secuenciado por James Young (vgmusic.com, MGS2Boss.mid; aportado por el autor): combate contra Ocelot
+- `Duel.mid` — "Duel" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (vgmusic.com, mgs-Duel.mid; aportado por el autor): la pelea con el tanque de Raven
 
 ## Motor y plugins
 - Pokémon Essentials v21.1 (Maruno y colaboradores) sobre mkxp-z
