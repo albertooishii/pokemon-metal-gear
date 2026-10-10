@@ -1,0 +1,77 @@
+#===============================================================================
+# Pokemon Metal Gear: la ficha de entrenador ("Ficha de agente", en el menu del codec), al estilo de la de Blanco/Negro en
+# los verdes del codec (graficos: tools/ficha.py, Graphics/UI/Ficha/). Dos caras, como la tarjeta de B/N: los datos de
+# Snake (con las placas en vez del dinero) y los jefes vencidos (como las caras de los lideres). Cruceta: cambiar de cara;
+# boton B o A: salir.
+#===============================================================================
+module MGCard
+  # jefes en orden: nombre que se ve, su tira (Graphics/UI/Ficha/strip_<x>) y cuando esta vencido (interruptor)
+  BOSSES = [["OCELOT", "OCELOT", 131], ["NINJA", "NINJA", nil], ["MANTIS", "MANTIS", nil], ["WOLF", "WOLF", nil],
+            ["RAVEN", "RAVEN", 133], ["HIND D", "HINDD", nil], ["REX", "REX", nil], ["LIQUID", "LIQUID", nil]]
+  BASE, SHADOW = Color.new(190, 235, 195), Color.new(24, 60, 40)
+  module_function
+
+  def show
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 100_000
+    bg = Sprite.new(vp); bg.bitmap = RPG::Cache.load_bitmap("Graphics/UI/Ficha/", "bg")
+    page = Sprite.new(vp); page.bitmap = Bitmap.new(Graphics.width, Graphics.height); pbSetSystemFont(page.bitmap)
+    side = 0; draw(page.bitmap, side)
+    loop do
+      Graphics.update; Input.update
+      if Input.trigger?(Input::LEFT) || Input.trigger?(Input::RIGHT)
+        pbSEPlay("GUI menu open"); side = 1 - side; draw(page.bitmap, side)
+      end
+      break if Input.trigger?(Input::BACK) || Input.trigger?(Input::USE)
+    end
+    pbSEPlay("GUI menu close")
+    page.bitmap.dispose; [bg, page].each(&:dispose); vp.dispose
+  end
+
+  def draw(b, side)
+    b.clear
+    side == 0 ? draw_card(b) : draw_bosses(b)
+  end
+
+  def draw_card(b)
+    b.blt(8, 24, RPG::Cache.load_bitmap("Graphics/UI/Ficha/", "card"), Rect.new(0, 0, 496, 336))
+    face = RPG::Cache.picture(MGCodec.snake_portrait)
+    b.stretch_blt(Rect.new(338, 64, 120, 144), face, face.rect)
+    secs = $stats.play_time.to_i
+    time = secs >= 3600 ? _INTL("{1}h {2}m", secs / 3600, secs / 60 % 60) : _INTL("{1}m", secs / 60)
+    st = ($PokemonGlobal.startTime ||= Time.now)
+    rows = [[_INTL("Nombre"), $player.name], [_INTL("Código"), format("%05d", $player.public_ID)],
+            [_INTL("Placas"), MGTags.count.to_s],
+            [_INTL("Pokédex"), "#{$player.pokedex.owned_count}/#{$player.pokedex.seen_count}"],
+            [_INTL("Tiempo"), time], [_INTL("Inicio"), _INTL("{1} {2}", pbGetAbbrevMonthName(st.mon), st.year)]]
+    pos = []
+    rows.each_with_index do |(k, v), i|
+      y = 90 + (i * 40)
+      pos << [k, 38, y, :left, BASE, SHADOW] << [v, 298, y, :right, BASE, SHADOW]
+    end
+    pbDrawTextPositions(b, pos)
+  end
+
+  def draw_bosses(b)
+    pos = [[_INTL("JEFES VENCIDOS"), 256, 40, :center, BASE, SHADOW]]
+    BOSSES.each_with_index do |(name, key, sw), i|
+      won = sw && $game_switches[sw]
+      img = RPG::Cache.load_bitmap("Graphics/UI/Ficha/", won ? "strip_#{key}" : "strip_#{key}_off")
+      b.blt(i * 64, 100, img, img.rect)
+      pos << [won ? name : "???", (i * 64) + 32, 262, :center, BASE, SHADOW]
+    end
+    pos << [_INTL("Cruceta: dar la vuelta a la ficha"), 256, 330, :center, BASE, SHADOW]
+    pbDrawTextPositions(b, pos)
+  end
+end
+
+MenuHandlers.add(:pause_menu, :mg_card, {
+  "name"      => proc { next _INTL("Ficha de agente") },
+  "order"     => 59,
+  "effect"    => proc { |menu|
+    menu.pbHideMenu
+    MGCard.show
+    menu.pbRefresh
+    menu.pbShowMenu
+    next false
+  }
+})
