@@ -87,3 +87,19 @@ class MGTagMartScreen < PokemonMartScreen
     @scene.pbEndBuyScene
   end
 end
+
+# Sin dinero: al ganar a un soldado Genoma, en vez de "Has ganado X $", su placa (la del evento que lanzo el combate; una
+# vez por guardia). Ni se pierde dinero al perder ni se recoge el de Dia de Pago
+class Battle
+  def pbGainMoney
+    return if !@internalBattle || !trainerBattle?
+    return if @opponent.none? { |t| t.trainer_type == :GENOMESOLDIER }
+    ev = pbMapInterpreter&.get_self rescue nil
+    return if !ev.is_a?(Game_Event) || MGTags.taken[[$game_map.map_id, ev.id]]
+    MGTags.taken[[$game_map.map_id, ev.id]] = true
+    pbSEPlay("MGS item equip")
+    pbDisplayPaused(_INTL("¡Te has quedado con su placa de identificación! Placas: {1}.", MGTags.count))
+  end
+
+  def pbLoseMoney; end
+end
