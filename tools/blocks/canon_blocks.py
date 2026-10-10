@@ -28,8 +28,10 @@ for y in range(37, 55): FLOOR |= cells(5, y, 28, y)                             
 FLOOR |= cells(13, 55, 20, 56) | cells(15, 57, 18, 57)                                 # ante la puerta de carga y su hueco
 BUILDING = (9, 1, 24, 6)                                                                # Almacen de Cabezas Nucleares (x0, y0, x1, y1)
 DOOR = (15, 18)                                                                         # su puerta (columnas), en la fila de abajo
-DEPOT = (27, 7, 29, 11)                                                                 # deposito cilindrico, en el rincon (la base, filas 10-11)
-CABINET = (25, 26, 11)                                                                  # el armario de al lado, vertical (columnas, fila de la base)
+DEPOT = (26, 8, 28, 12)                                                                 # deposito cilindrico (la base, filas 11-12): con un
+CABINET = (24, 25, 12)                                                                  #   hueco a su derecha (hasta la pared) y por detras (hasta
+                                                                                        #   los tubos); el armario de al lado, vertical (columnas,
+                                                                                        #   fila de la base)
 TOWERS = (4, 28)                                                                        # torretas de vigilancia, simetricas (columna
 TOWER_ROWS = (21, 22)                                                                   #   izquierda de cada una, 2x2 casillas)
 CAMERAS = [(14, 5), (19, 5), (TOWERS[0] + 1, 21), (TOWERS[1], 21)]                    # camaras (eventos): a los lados de la puerta y
@@ -199,7 +201,7 @@ tower(TOWERS[0], -1); tower(TOWERS[1], 1)
 
 # deposito (MGS1): cilindro de pie (tapa eliptica con nieve, cuerpo sombreado de izquierda a derecha, aros en curva) en el
 # rincon, pegado a la roca, y a su lado un armario de acero vertical; los unen tuberias y de ellos salen otras que se meten
-# en la roca (al fondo y a la derecha)
+# en la roca del fondo; por detras y a la derecha (hasta la pared) se pasa
 def depot(x0, y0, x1, y1, cx0, cx1, cy):
     X0, X1 = x0 * A + 2, (x1 + 1) * A - 2; Y0, Y1 = y0 * A - 6, (y1 + 1) * A - 2; w = X1 - X0
     KX0, KX1, KY1 = cx0 * A + 4, (cx1 + 1) * A - 2, (cy + 1) * A - 2; KY0 = KY1 - 58        # armario
@@ -216,7 +218,6 @@ def depot(x0, y0, x1, y1, cx0, cx1, cy):
         for hy in range(Y0 + 22, Y1 - 10, 18): R(xx, hy + bot - Y1 + 6, xx + 1, hy + bot - Y1 + 8, (40, 46, 56, 120))   # aros (en curva)
     d.ellipse((X0, Y0, X1 - 1, Y0 + 16), fill=C("#dfe6ef"), outline=C("#8a96a6"))       # tapa (con nieve)
     d.ellipse((X0 + 6, Y0 + 3, X0 + 18, Y0 + 9), fill=C("#f2f6fb"))
-    for py in (Y0 + 30, Y0 + 40): hpipe(X1 - 2, wall_x(Y1 - 8, X1, 1) + 10, py)          # a la pared de la derecha
     # armario: tapa con nieve, frente de acero con dos puertas y rejilla, aristas
     R(KX0, KY0, KX1, KY0 + 8, "#d6dee8"); R(KX0, KY0 + 8, KX1, KY0 + 10, "#eef3f9")
     for k, yy in enumerate(range(KY0 + 10, KY1)): R(KX0, yy, KX1, yy + 1, lerp("#7c8693", "#4f5762", k / (KY1 - KY0 - 10)))
@@ -226,7 +227,8 @@ def depot(x0, y0, x1, y1, cx0, cx1, cy):
     R(mx + 3, KY0 + 26, mx + 5, KY0 + 30, "#a3aebb")                                    # tirador
     R(KX0, KY1 - 2, KX1, KY1, "#363d47")
     for py in (KY0 + 18, KY0 + 30): hpipe(KX1, X0 + 6, py)                               # tuberias entre los dos
-    F.blocked |= cells(cx0 - 1, y0, x1, y1)                                             # (el rincon, macizo: deposito, armario y tubos)
+    block(x0, y1 - 1, x1, y1, rise_rows=y1 - y0)                                        # la base; lo de encima tapa a quien pasa por detras
+    block(cx0, cy, cx1, cy, rise_rows=(KY1 - KY0) // A)
 depot(*DEPOT, *CABINET)
 
 # fachada del Almacen de Cabezas Nucleares (MGS1): tejado con barandilla y nieve, frente de paneles de hormigon, la gran

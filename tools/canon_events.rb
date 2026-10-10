@@ -47,8 +47,8 @@ def canon_events
   ev[30] = buried_item(30, 11, 53, ":SUPERPOTION")
   ev[31] = buried_item(31, 20, 48, ":CHAFFGRENADE")
   ev[32] = buried_item(32, 7, 44, ":SUPERPOTION")
-  ev[33] = item_ball(33, 23, 9, ":SUPERPOTION")                  # junto al deposito (MGS1: racion y chaff)
-  ev[34] = item_ball(34, 28, 13, ":CHAFFGRENADE", 2)
+  ev[33] = item_ball(33, 25, 8, ":SUPERPOTION")                  # detras del armario y a la derecha del deposito (MGS1: racion
+  ev[34] = item_ball(34, 29, 9, ":CHAFFGRENADE", 2)                #   y chaff)
   ev
 end
 
@@ -59,6 +59,7 @@ end
 # cuervos encima del acantilado. Si sale del mapa a media pelea, al volver empieza otra vez sin la presentacion (D).
 TANK_EV, SCENE_EV, GUNNER_EV, CARD_EV = 40, 41, 43, 44
 CROWS = { 45 => :ROOKIDEE, 46 => :MURKROW, 47 => :MURKROW, 48 => :HONCHKROW }   # los cuervos de Raven (su equipo)
+DOOR_WALK = [17, 7]                                              # delante de la puerta del almacen (tras coger la tarjeta)
 HATCH = [6, 14]                                                  # la escotilla del tanque siniestrado (MGTank::WRECK)
 CROW_SPOTS = [[9, 12], [9, 14], [4, 10], [8, 10]]                # donde se pone cada cuervo al salir (alrededor del tanque)
 CROW_DOOR = [[15, 4], [17, 3], [16, 5], [18, 4]]                 # sobre la puerta del almacen
@@ -69,7 +70,10 @@ def raven_events(ev)
   ev[TANK_EV] = event(TANK_EV, "Tanque", 16, 11, [page(through: true), page(self_sw: "A", through: true)])   # (lo dibuja tanque.rb)
   ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", 19, 12, [page(through: true),
                                                          page(self_sw: "A", graphic: "genome_down", dir: 2, step_anime: true, list: cmds { say "Está inconsciente." })])   # (con sus estrellitas)
-  ev[CARD_EV] = item_ball(CARD_EV, 20, 12, ":KEYCARD3", switch: SW_RAVEN)   # (la tarjeta del artillero, a su lado)
+  ev[CARD_EV] = item_ball(CARD_EV, 20, 12, ":KEYCARD3", switch: SW_RAVEN, after: proc {   # (la tarjeta del artillero, a su lado; al
+    script "MGDetour.walk($game_player, *#{DOOR_WALK.inspect}); $game_player.turn_up"   #   cogerla, Snake va solo a la puerta y, al
+    instance_exec(&RAVEN_RADIO)                                    #   entrar, la charla por radio de Raven)
+  })
   start = cmds {
     if_else("$game_self_switches[[#{CANON}, #{SCENE_EV}, 'D']]", proc {   # reintento: directo a la pelea
       say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel'); pbBGSPlay('MGS tank engine', 55)"
