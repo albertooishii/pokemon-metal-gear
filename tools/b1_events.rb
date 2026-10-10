@@ -83,7 +83,7 @@ def duct_b1_events
   ev[2] = event(2, "Lavabo", wx, wy + 1, [                          # al acercarse a la rejilla, una sola vez
     page(trigger: 1, list: cmds {
       move -1, [:turn_up, [:wait, 10]]
-      script "MGGrate.open(:b1_wc) { MGGrate.place(382, 290, 2, 'johnny_wc') }"   # (Johnny, sentado en el vater con los pantalones bajados)
+      script "MGGrate.open(:b1_wc) { MGGrate.place(384, 290, 2, 'johnny_wc') }"   # (Johnny, sentado en el vater con los pantalones bajados)
       say "Soldado: ...Este maldito resfriado."
       say "Soldado: Odio Alaska."
       say "Soldado: Cielo santo. Esa mujer tiene un tipazo."
