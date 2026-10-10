@@ -27,22 +27,19 @@ card.alpha_composite(face.resize((120, 144), Image.NEAREST), (330, 40))
 scr.alpha_composite(card, (8, 24))
 # las caras de los jefes (como los lideres de B/N): Ocelot y Raven de sus sprites de combate; el resto, por dibujar (silueta)
 faces = Image.open(K + "leaderfaces.png").convert("RGBA")
-# Ocelot: su sprite de combate, a x2.5, recortado como las tiras de los lideres y con fondo negro. Raven: su retrato propio
-# (work/gemini/raven/strip_<n>.png: el de combate es demasiado tosco para esto)
-RAVEN_STRIP = int(sys.argv[1]) if len(sys.argv) > 1 else 2
-def leader_strip(path, shape):
-    t = Image.open(path).convert("RGBA"); a = np.asarray(t)[..., 3]
-    top = np.nonzero(a.any(1))[0][0]; cols = np.nonzero(a[top:top + 24].any(0))[0]; cx = (cols[0] + cols[-1]) // 2   # (la cabeza)
-    bust = t.crop((cx - 13, top - 2, cx + 13, top - 2 + 60)).resize((65, 150), Image.NEAREST).crop((0, 0, 64, 150))
+# las caras de los jefes salen de su busto (Graphics/Trainers/busts/, el mismo de la presentacion del combate): la cabeza
+# (centro x, arriba y y ancho del recorte, en sus pixeles) llenando la tira, con el fondo negro y la forma de las de los lideres
+BUSTS = {"OCELOT": (45, 4, 40), "RAVEN": (50, 1, 43)}
+def leader_strip(name, shape):
+    cx, top, w = BUSTS[name]; t = Image.open(f"game/Graphics/Trainers/busts/{name}.png").convert("RGBA")
+    bust = t.crop((cx - w // 2, top, cx - w // 2 + w, top + w * 150 // 64)).resize((64, 150), Image.NEAREST)
     out = Image.new("RGBA", (64, 150), (0, 0, 0, 255)); out.alpha_composite(bust)
     out.putalpha(shape.getchannel("A")); return out
 names = ["OCELOT", "NINJA", "MANTIS", "WOLF", "RAVEN", "HIND D", "REX", "LIQUID"]
 for i, n in enumerate(names):
     x = i * 64; strip = codec(faces.crop((i * 64, 150, (i + 1) * 64, 300)))   # (marco en sombra del kit)
-    if n == "OCELOT": strip = leader_strip("game/Graphics/Trainers/OCELOT.png", faces.crop((i * 64, 0, (i + 1) * 64, 150)))
-    if n == "RAVEN":
-        strip = Image.open(f"work/gemini/raven/strip_{RAVEN_STRIP}.png").convert("RGBA"); strip.putalpha(faces.crop((i * 64, 0, (i + 1) * 64, 150)).getchannel("A"))
+    if n in BUSTS: strip = leader_strip(n, faces.crop((i * 64, 0, (i + 1) * 64, 150)))
     scr.alpha_composite(strip, (x, 384 + 40))
     ImageDraw.Draw(scr).text((x + 32, 384 + 194), n, font=F(16), fill=GREENS[4], anchor="ma")
 ImageDraw.Draw(scr).text((256, 384 + 230), "Jefes vencidos (en sombra, los que faltan)", font=F(22), fill=GREENS[4], anchor="ma")
-scr.save(f"work/capturas/ficha_propuesta_r{RAVEN_STRIP}.png"); print("hecho")
+scr.save("work/capturas/ficha_propuesta.png"); print("hecho")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Animacion VS de entrenadores especiales (la de lider de gimnasio de Essentials, estilo HGSS): por cada uno, su retrato
+"""Animacion VS de entrenadores especiales (con su busto, aparte del sprite de cuerpo entero) (la de lider de gimnasio de Essentials, estilo HGSS): por cada uno, su retrato
 (hgss_vs_TIPO.png, 192x128: de la cabeza a la cintura, 96x64 de arte a x2) y su barra (hgss_vsBar_TIPO.png: la de
 ROCKETBOSS de Essentials, recoloreada con dos tonos). Essentials la pone sola si existen los dos archivos.
 Uso: python3 tools/vs_trainer.py"""
@@ -8,8 +8,9 @@ import numpy as np
 
 G = "game/Graphics/Transitions/"
 # tipo: (imagen pixelada del retrato, esquina de arriba a la izquierda del recorte de 96x64, tono oscuro y claro de la barra)
-VS = {"OCELOT": ("work/gemini/b2/tr_ocelot_A_px.png", (2, 2), (46, 30, 24), (226, 210, 196)),   # (el marron de su abrigo)
-      "RAVEN": ("game/Graphics/Trainers/RAVEN.png", (20, 0), (44, 52, 30), (214, 216, 190))}   # (el verde oliva de sus pantalones)
+# (los bustos: Graphics/Trainers/busts/, aparte del cuerpo; tambien los usa la ficha de entrenador)
+VS = {"OCELOT": ("game/Graphics/Trainers/busts/OCELOT.png", (2, 2), (46, 30, 24), (226, 210, 196)),   # (el marron de su abrigo)
+      "RAVEN": ("game/Graphics/Trainers/busts/RAVEN.png", (2, 14), (44, 52, 30), (214, 216, 190))}   # (el verde oliva de sus pantalones)
 
 base = np.array(Image.open(G + "hgss_vsBar_ROCKETBOSS.png").convert("RGBA")).astype(float)
 lum = (0.3 * base[..., 0] + 0.59 * base[..., 1] + 0.11 * base[..., 2]) / 255
