@@ -285,7 +285,9 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       20,ARON,14,16
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
-wr("items.txt", add(rd("items.txt"), <<~T))
+# las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas
+items = rd("items.txt").gsub(/(\[TM\d+\][^\[]*?FieldUse = )TR/) { "#{$1}TM" }
+wr("items.txt", add(items, <<~T))
   [CARDBOARDBOXA]
   Name = Caja de cartón A
   NamePlural = Cajas de cartón A
