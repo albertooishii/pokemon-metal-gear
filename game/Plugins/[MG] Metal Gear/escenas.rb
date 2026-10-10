@@ -376,3 +376,40 @@ def pbMGHurtParty(frac)
   pbSEPlay("Battle damage normal")
   $game_screen.start_flash(Color.new(255, 80, 60, 140), 8)
 end
+
+#===============================================================================
+# Vuelos de escena: eventos que van volando hasta un sitio, en curva y sin ir casilla a casilla (los cuervos de Raven).
+#   MGFly.go({ id => [x, y], ... }, segundos, arc: casillas que se eleva a mitad de camino)
+#===============================================================================
+module MGFly
+  module_function
+
+  def go(targets, secs = 1.6, arc: 1.0)
+    fl = targets.map do |id, (x, y)|
+      ev = $game_map.events[id]; ev.mg_fly = true
+      [ev, ev.real_x, ev.real_y, x * Game_Map::REAL_RES_X, y * Game_Map::REAL_RES_Y, x, y]
+    end
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min; e = k * k * (3 - (2 * k))
+      fl.each do |ev, x0, y0, x1, y1, _, _|
+        ev.instance_variable_set(:@real_x, x0 + ((x1 - x0) * e))
+        ev.instance_variable_set(:@real_y, y0 + ((y1 - y0) * e) - (Math.sin(k * Math::PI) * arc * Game_Map::REAL_RES_Y))
+        dx, dy = x1 - x0, y1 - y0
+        ev.instance_variable_set(:@direction, dx.abs >= dy.abs ? (dx >= 0 ? 6 : 4) : (dy > 0 ? 2 : 8)) if dx != 0 || dy != 0
+      end
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    fl.each { |ev, *, x, y| ev.moveto(x, y); ev.mg_fly = false }
+  end
+end
+
+class Game_Character
+  attr_accessor :mg_fly                                                # (volando con MGFly: su sitio lo pone el vuelo)
+  alias __mg_fly_update_move update_move unless method_defined?(:__mg_fly_update_move) || private_method_defined?(:__mg_fly_update_move)
+  def update_move(*args)
+    return if @mg_fly
+    __mg_fly_update_move(*args)
+  end
+end

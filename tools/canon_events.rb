@@ -57,8 +57,9 @@ end
 # minijuego. Con tres granadas el tanque medio explota, el artillero sale despedido (a su lado queda su tarjeta, en una
 # Poke Ball) y el tanque se va dando vueltas por la nieve hasta chocar a la izquierda, dejando libre la puerta. Al ir a abrir la puerta del almacen, la charla de Raven con su Jefe y Ocelot por radio, con Raven y sus
 # cuervos encima del acantilado. Si sale del mapa a media pelea, al volver empieza otra vez sin la presentacion (D).
-TANK_EV, SCENE_EV, RAVEN_EV, GUNNER_EV, CARD_EV = 40, 41, 42, 43, 44
-CROWS = [45, 46, 47, 48]
+TANK_EV, SCENE_EV, GUNNER_EV, CARD_EV = 40, 41, 43, 44
+CROWS = { 45 => :ROOKIDEE, 46 => :MURKROW, 47 => :MURKROW, 48 => :HONCHKROW }   # los cuervos de Raven (su equipo)
+HATCH = [6, 14]                                                  # la escotilla del tanque siniestrado (MGTank::WRECK)
 SW_RADIO = 135                                                   # ya ha sido la charla por radio de Raven
 TRIGGER_ROW = 36                                                 # al llegar aqui (subiendo desde las rocas)
 def raven_events(ev)
@@ -108,20 +109,25 @@ def raven_events(ev)
     page(self_sw: "C"),                                              # (el minijuego, en tanque.rb)
     page(self_sw: "B", trigger: 3, list: finale),
     page(self_sw: "F")])
-  # la charla por radio (la primera vez que va a abrir la puerta tras el tanque): Raven, encima del acantilado, y sus
-  # cuervos (Murkrow) que pasan volando por encima de la montana hacia la puerta
-  ev[RAVEN_EV] = event(RAVEN_EV, "Raven", 29, 2, [page(through: true), page(self_sw: "A", graphic: "raven", dir: 4, through: true, on_top: true)])
-  CROWS.each_with_index do |id, i|
-    ev[id] = event(id, "Cuervo", 33, i, [page(through: true), page(self_sw: "A", graphic: "Followers/MURKROW", dir: 4, through: true, on_top: true, step_anime: true, speed: 5)])
+  # la charla por radio: Raven, en la escotilla del tanque siniestrado, saca sus cuervos (salen de ella)
+  CROWS.each do |id, sp|
+    ev[id] = event(id, "Cuervo", *HATCH, [page(through: true), page(self_sw: "A", graphic: "Followers/#{sp}", dir: 6, through: true, on_top: true, step_anime: true)])
   end
 end
 
+# la charla por radio de Raven con su Jefe y Ocelot (MGS1), la primera vez que va a abrir la puerta del almacen tras el
+# tanque: Raven, asomado al tanque siniestrado, saca sus cuervos, que vuelan hasta la puerta, alrededor de Snake; al
+# terminar de hablar vuelven con el
 RAVEN_RADIO = proc {
-  script "MGCam.look(23, 5, 1.2)"
-  script (CROWS + [RAVEN_EV]).map { |id| "$game_self_switches[[#{CANON}, #{id}, 'A']] = true" }.join("; ") + "; $game_map.need_refresh = true"
-  CROWS.each_with_index { |id, i| move_nowait id, [[:wait, i * 6]] + [:left] * (12 + i) + [:down] * 2 + [:left] * 2 + [:up] * 5 }
-  move RAVEN_EV, [[:speed, 2], :left, :left, :left, :turn_down]
+  sw = ->(on) { CROWS.keys.map { |id| "$game_self_switches[[#{CANON}, #{id}, 'A']] = #{on}" }.join("; ") + "; $game_map.need_refresh = true" }
+  script "MGCam.look(11, 10, 1.2)"
+  script "MGTank.who = :raven"; se "Door exit"                     # (asoma por la escotilla)
   say "Raven: Bien, Jefe. Espero que esté contento: tiene la tarjeta."
+  CROWS.each do |id, sp|                                           # saca sus Pokemon, uno a uno
+    se "Battle throw"; wait 8
+    script "$game_self_switches[[#{CANON}, #{id}, 'A']] = true; $game_map.need_refresh = true; Pokemon.play_cry(:#{sp})"; wait 14
+  end
+  script "px, py = $game_player.x, $game_player.y; MGFly.go({ #{CROWS.keys.zip([[-2, 1], [2, 1], [-1, 2], [1, 2]]).map { |id, (dx, dy)| "#{id} => [px + #{dx}, py + #{dy}]" }.join(", ")} }, 2.2, arc: 2.5)"
   say "Liquid: Jugaremos con él un ratito más."
   say "Raven: Sería conveniente no subestimarlo."
   say "Liquid: ¿Qué te ha parecido?"
@@ -135,8 +141,9 @@ RAVEN_RADIO = proc {
   say "Raven: Él y yo volveremos a combatir."
   say "Ocelot: ¿La predicción de siempre?"
   say "Raven: Sí. El cuervo de mi cabeza está sediento de su sangre."
-  move RAVEN_EV, [:up, :up]                                        # (se va por lo alto)
-  script (CROWS + [RAVEN_EV]).map { |id| "$game_self_switches[[#{CANON}, #{id}, 'A']] = false" }.join("; ") + "; $game_map.need_refresh = true"
+  script "MGFly.go({ #{CROWS.keys.map { |id| "#{id} => #{HATCH.inspect}" }.join(", ")} }, 2.2, arc: 2.5)"   # vuelven con el
+  se "Battle recall"; script sw.(false)
+  wait 10; script "MGTank.who = nil"; se "Door exit"
   script "MGCam.back(0.8)"
   switch SW_RADIO, true
 }
