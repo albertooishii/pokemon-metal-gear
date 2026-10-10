@@ -51,7 +51,7 @@ def b2_events
   # objetos (MGS1: C4 en la armeria de nivel 1 de arriba; granadas, municion... adaptados a Pokemon)
   ev[44] = chest(44, 20, 16, B2, ":C4", "chest_c4"); ev[59] = chest_side(59, 19, 16, B2, 44)   # el C4, en su caja-cofre (como los objetos clave del Hangar)
   ev[45] = item_ball(45, 9, 29, ":STUNGRENADE")
-  ev[46] = item_ball(46, 20, 29, ":DUSKBALL", 2)                               # (MGS1: municion; aqui abajo, Ocaso Ball)
+  ev[46] = item_ball(46, 20, 29, ":GREATBALL", 2)                               # (MGS1: municion; aqui abajo, Ocaso Ball)
   ev[47] = item_ball(47, 11, 5, ":CHAFFGRENADE")                              # cuartos de detras del muro del fondo (con C4)
   ev[48] = item_ball(48, 28, 5, ":MAGNET")                                     # cuarto del C4 (MGS1: municion y C4): objetos para llevar,
   ev[95] = item_ball(95, 28, 3, ":METALCOAT")                                  #   en medio y al fondo, pegado a la estanteria

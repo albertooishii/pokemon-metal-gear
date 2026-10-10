@@ -370,3 +370,25 @@ GameData::Evolution.register({
 class Player
   def has_exp_all = true
 end
+
+#===============================================================================
+# Los Soldados Genoma sueltan algo al vencerlos (como en MGS1, donde los enemigos sueltan raciones y municion): sin tiendas,
+# es el goteo de objetos. Tabla por zona (el mapa donde se le vence): [objeto, peso]; CHANCE, que suelte algo
+#===============================================================================
+module MGDrops
+  CHANCE = 0.7
+  EARLY = [[:POTION, 40], [:POKEBALL, 30], [:ANTIDOTE, 12], [:PARALYZEHEAL, 10], [:ICEHEAL, 8]]   # Muelle y Helipuerto
+  MID = [[:SUPERPOTION, 35], [:POKEBALL, 15], [:GREATBALL, 12], [:ANTIDOTE, 8], [:PARALYZEHEAL, 8], [:AWAKENING, 6],
+         [:BURNHEAL, 4], [:ETHER, 6], [:REVIVE, 4], [:FULLHEAL, 2]]                                # del Hangar en adelante
+  TABLES = { 76 => EARLY, 77 => EARLY, 79 => EARLY, 80 => EARLY, 81 => EARLY, 82 => EARLY, 83 => EARLY }
+  module_function
+
+  def drop
+    return if rand >= CHANCE
+    table = TABLES[$game_map.map_id] || MID
+    r = rand(table.sum { |_, w| w })
+    item = table.find { |_, w| (r -= w) < 0 }[0]
+    pbMessage(_INTL("El soldado Genoma llevaba algo encima..."))
+    pbReceiveItem(item)
+  end
+end

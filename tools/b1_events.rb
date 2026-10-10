@@ -42,9 +42,9 @@ def b1_events
       proc { say "Snake: Por aquí se sube al conducto... pero todavía no." })
   })])
   # objetos: en MGS1 aqui no hay nada (la municion esta al fondo del conducto: una Racion Doble, duct_b1_events); por
-  # nuestra cuenta, una Racion en la papelera del Jefe
-  ev[19] = trash_can(19, *B1P["bins"][0], ":POTION")                # la Racion, escondida en la papelera del Jefe
-  ev[46] = trash_can(46, *B1P["bins"][1])                           # la de la celda de la mujer: vacia
+  # nuestra cuenta, una Racion Doble en la papelera del Jefe y Cafeina en la otra
+  ev[19] = trash_can(19, *B1P["bins"][0], ":SUPERPOTION")           # la Racion Doble, escondida en la papelera del Jefe
+  ev[46] = trash_can(46, *B1P["bins"][1], ":AWAKENING")                           # la de la celda de la mujer: vacia
   # el Jefe DARPA, sentado en su catre (es la senal del radar: "Objetivo"); tras el ataque, su cuerpo en el suelo
   ev[JEFE] = event(JEFE, "Objetivo Jefe DARPA", 13, 5, [page(graphic: "anderson", dir: 2), page(switch: SW_JEFE_MUERTO)])   # de pie (se sienta en la escena)
   ev[CUERPO] = event(CUERPO, "Jefe DARPA", 13, 5, [page, page(graphic: "anderson_down", dir: 2, switch: SW_JEFE_MUERTO, through: true)])

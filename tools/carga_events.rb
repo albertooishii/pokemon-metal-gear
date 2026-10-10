@@ -20,6 +20,7 @@ def carga_events
     ev[11 + i] = event(11 + i, "Compuerta", x, y, [page(list: open),
                                                   page(switch: SW_CARGA_GATE, trigger: 1, list: cmds { script "MGGate.open"; door_exit CANON, CARGA_TO_CANON.key(x), NP["arrive"][1], 8 })])
   end
+  ev[20] = item_ball(20, 9, 16, ":ANTIDOTE")                     # (por si el gas: en la esquina de la entrada)
   ev[7] = event(7, "Aviso", 0, 0, [page(trigger: 3, list: cmds {   # nada mas entrar, una vez: llama Meryl (MGS1). Va disfrazada:
     wait 20                                                          #   al llamar se quita el pasamontanas y antes de colgar se lo
     script 'MGCodec.call(:meryl_mask, "140.15")'                     #   vuelve a poner

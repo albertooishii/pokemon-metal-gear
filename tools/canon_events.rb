@@ -54,6 +54,7 @@ def canon_events
   ev[32] = buried_item(32, OX + 7, 44, ":SUPERPOTION")
   ev[33] = item_ball(33, OX + 25, 8, ":SUPERPOTION")                  # detras del armario y a la derecha del deposito (MGS1: racion
   ev[34] = item_ball(34, OX + 29, 9, ":CHAFFGRENADE", 2)                #   y chaff)
+  ev[35] = item_ball(35, 8, 46, ":ICEHEAL", 2)                    # (Mantas Termicas, en el paso a la zona de captura)
   ev
 end
 
