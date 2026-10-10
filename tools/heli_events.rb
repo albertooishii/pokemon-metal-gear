@@ -40,7 +40,7 @@ def heli_events
   # 1: llegada en el ascensor y llamada (el codec se aparta para ver el Hind)
   ev[1] = event(1, "Llegada al helipuerto", 3, 0, [
     page(trigger: 3, list: cmds {
-      script "pbBGSPlay('MGS hind rotor', 60)"                         # (el Hind, con el rotor en marcha)
+      script "pbBGSPlay('MGS hind rotor', 90)"                         # (el Hind, con el rotor en marcha)
       wait 20
       move -1, [:up, :up, :right, :right, :right, :right, :turn_up, [:wait, 10]]   # como en MGS1: se esconde detras de las cajas
       script "MGCodec.open(:campbell, \"140.85\")"
@@ -57,7 +57,7 @@ def heli_events
       say "Campbell: No tengo ni idea, pero parece que nuestra estrategia ha dado resultado. Es su oportunidad para entrar sin ser visto."
       move LIQUID_H, [:through_on, :turn_right, [:wait, 6], :right, :right, [:opacity, 0]]   # camina hasta el Hind y sube
       script "pbSetSelfSwitch(#{LIQUID_H}, \"A\", true)"
-      script "pbBGSPlay('MGS hind rotor', 85, 110)"                   # (despega: mas fuerte y mas agudo)
+      script "pbBGSPlay('MGS hind rotor', 100, 110)"                   # (despega: mas fuerte y mas agudo)
       move_nowait SOLDIER_H, [:turn_up, [:wait, 10], :right, :right] + [:up] * 9 + [:left] * 2   # sale por la abertura del helipuerto hasta (18, 22): alli aparece Golf
       move HIND, [[:wait, 30], [:speed, 2], :up, [:speed, 3], :up, :up, [:speed, 4]] + [:up] * 11 + [[:opacity, 0]]   # sube hasta salir de plano
       wait_moves

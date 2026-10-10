@@ -83,17 +83,17 @@ def raven_events(ev)
   })
   start = cmds {
     if_else("$game_self_switches[[#{CANON}, #{SCENE_EV}, 'D']]", proc {   # reintento: directo a la pelea
-      say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel'); pbBGSPlay('MGS tank engine', 55)"
+      say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel'); pbBGSPlay('MGS tank engine', 85)"
     }, proc {
       script "MGTank.tank.moveto(#{OX + 16}, 7); MGTank.who = :raven; $game_self_switches[[#{CANON}, #{TANK_EV}, 'A']] = true; $game_map.need_refresh = true"
       script "MGCam.look(#{OX + 16}, 12, 1.2)"
-      script "pbBGSPlay('MGS tank engine', 55)"                       # (el motor, mientras dura la pelea)
+      script "pbBGSPlay('MGS tank engine', 85)"                       # (el motor, mientras dura la pelea)
       move_nowait TANK_EV, [[:speed, 2]] + [:down] * 4; wait_moves
       say "Raven: Este es territorio de Raven."
       say "Raven: Alaska no es sitio para un Ekans... Y no te dejaré pasar."
       say "Raven: ¡Enviadle un mensaje!"
       script "MGCam.back(0.8)"
-      script "pbSEPlay('MGS tank cannon'); MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, $game_player.x, $game_player.y - 1); $game_screen.start_shake(7, 14, 12)"
+      script "pbSEPlay('MGS tank cannon', 100); MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, $game_player.x, $game_player.y - 1); $game_screen.start_shake(7, 14, 12)"
       script "$game_player.instance_variable_set(:@direction_fix, true); $game_player.jump(0, 1)"   # (salta atras en el ultimo segundo)
       wait 16; script "$game_player.instance_variable_set(:@direction_fix, false)"
       script "MGCam.look(#{OX + 16}, 10, 0.8)"                                 # (otra vez Raven: su nombre, como en MGS1, justo antes)

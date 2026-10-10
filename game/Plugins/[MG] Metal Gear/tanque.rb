@@ -137,7 +137,7 @@ module MGTank
     if @lock                                                            # marcador puesto: dispara al cumplirse
       return if now < @lock[:at]
       x, y = @lock[:xy]; @lock = nil; @next_shot = now + RELOAD
-      pbSEPlay("MGS tank cannon")
+      pbSEPlay("MGS tank cannon", 100)
       MGMoveAnim.play(:EXPLOSION, TANK_EV, x, y)
       $game_screen.start_shake(7, 14, 12)
       hurt(SHELL_HIT) if (x - $game_player.x).abs <= 1 && (y - $game_player.y).abs <= 1
