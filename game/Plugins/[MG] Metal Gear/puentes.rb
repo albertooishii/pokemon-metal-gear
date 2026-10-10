@@ -77,16 +77,7 @@ module MGLevel
   end
   # un guardia vencido o estrangulado se queda en el piso donde ha caido, que es el de Snake (si no, al bajar Snake se le
   # podia dibujar en el otro: bajo la pasarela, visto solo por la rejilla)
-  def stay(ev)
-    return if !map? || !ev.is_a?(Game_Event)
-    old = ev.instance_variable_get(:@mg_upper); ev.instance_variable_set(:@mg_upper, upper?($game_player))
-    log(ev, old, "vencido o estrangulado (Snake #{upper?($game_player) ? 'arriba' : 'abajo'})") if old != upper?($game_player)
-  end
-  # (temporal) cada cambio de piso de un guardia, a game/mg_pisos.log, para encontrar cuando se le pierde
-  def log(ev, old, why)
-    return if !guard?(ev)
-    File.open("mg_pisos.log", "a") { |f| f.puts("[#{Time.now.strftime('%T')}] #{ev.name} (#{ev.id}) en #{ev.x},#{ev.y}: #{old ? 'arriba' : 'abajo'} -> #{ev.instance_variable_get(:@mg_upper) ? 'arriba' : 'abajo'} (#{why}); Snake en #{$game_player.x},#{$game_player.y}, puente #{$PokemonGlobal.bridge}") } rescue nil
-  end
+  def stay(ev) = (ev.instance_variable_set(:@mg_upper, upper?($game_player)) if map? && ev.is_a?(Game_Event))
   def guard?(ch) = ch.is_a?(Game_Event) && ch.respond_to?(:mg_guard?) && ch.mg_guard?
   def same?(a, b) = !map? || !(guard?(a) || guard?(b)) || upper?(a) == upper?(b)   # (solo cuenta para los guardias)
 
@@ -169,8 +160,7 @@ class Game_Event
   def update
     __mg_level_update
     return if !MGLevel.map? || moving?
-    old = @mg_upper; @mg_upper = MGLevel.level_after(@x, @y, MGLevel.upper?(self))
-    MGLevel.log(self, old, "andando") if !old.nil? && old != @mg_upper
+    @mg_upper = MGLevel.level_after(@x, @y, MGLevel.upper?(self))
   end
 
   alias __mg_level_touch check_event_trigger_touch unless method_defined?(:__mg_level_touch)

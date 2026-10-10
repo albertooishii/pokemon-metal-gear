@@ -48,7 +48,7 @@ module MGGuard
     (1...n).all? do |i|
       fx = x0 + ((x1 - x0) * i.to_f / n); fy = y0 + ((y1 - y0) * i.to_f / n)
       [fx.floor, fx.ceil].uniq.product([fy.floor, fy.ceil].uniq).all? do |x, y|
-        (x == x1 && y == y1) || (x == x0 && y == y0) || (map.passable?(x, y, 0) && !no_go?(x, y))   # el conducto tambien tapa
+        (x == x1 && y == y1) || (x == x0 && y == y0) || (see_through?(map, x, y) && !no_go?(x, y))   # el conducto tambien tapa
       end
     end
   end
@@ -81,6 +81,12 @@ module MGGuard
   end
 
   # Casillas a las que un guardia no puede entrar (huecos donde solo se pasa tumbado)
+  # se ve a traves de la casilla: en los mapas con pasarelas, en el piso de Snake (por debajo de una pasarela, su barandilla
+  # no tapa; Game_Map#passable? la contaria)
+  def self.see_through?(map, x, y)
+    return map.passable?(x, y, 0) if !MGLevel.map?
+    MGLevel.with(MGLevel.upper?($game_player)) { map.playerPassable?(x, y, 0) }
+  end
   def self.no_go?(x, y) = ($game_map.terrain_tag(x, y).id == :Crawl rescue false)
 
   # Primer paso (direccion) del camino mas corto hacia (tx, ty) con BFS; nil si no hay camino.
@@ -284,6 +290,13 @@ class Game_Event
     end
     @move_type = 0; @mg_state = :stunned; @mg_seeing = false; @mg_stun_until = System.uptime + secs
     $scene.spriteset(map_id)&.addUserAnimation(MGGuard::QUESTION_ANIMATION_ID, x, y, true, 3)
+  end
+
+  # aturdido no hace nada: ni empieza el combate si Snake le toca (se le puede estrangular)
+  alias __mg_stun_start start unless method_defined?(:__mg_stun_start) || private_method_defined?(:__mg_stun_start)
+  def start
+    return if mg_guard? && mg_guard_state == :stunned && @trigger == 2
+    __mg_stun_start
   end
 
   def mg_guard_alert
