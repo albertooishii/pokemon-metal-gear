@@ -96,7 +96,8 @@ module MGTank
     @busy = true
     begin
       if (@on && !here?) || (!@on && here? && ss("C") && !ss("B"))   # (se ha ido del mapa, o partida cargada a medias: la
-        stop; ss("A", false); ss("C", false); ss("D", true)          #   pelea vuelve a empezar, ya sin la presentacion)
+        stop; ss("A", false); ss("C", false); ss("D", true)          #   pelea vuelve a empezar, ya sin la presentacion; sin el motor)
+        pbBGSStop if !here?
         $game_map.need_refresh = true if here?
       end
       tick if active?
@@ -125,6 +126,7 @@ module MGTank
     if @lock                                                            # marcador puesto: dispara al cumplirse
       return if now < @lock[:at]
       x, y = @lock[:xy]; @lock = nil; @next_shot = now + RELOAD
+      pbSEPlay("MGS tank cannon")
       MGMoveAnim.play(:EXPLOSION, TANK_EV, x, y)
       $game_screen.start_shake(7, 14, 12)
       pbMGHurtParty(SHELL_HIT) if (x - $game_player.x).abs <= 1 && (y - $game_player.y).abs <= 1

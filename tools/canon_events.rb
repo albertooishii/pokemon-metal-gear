@@ -72,16 +72,17 @@ def raven_events(ev)
   ev[CARD_EV] = item_ball(CARD_EV, 20, 12, ":KEYCARD3", switch: SW_RAVEN)   # (la tarjeta del artillero, a su lado)
   start = cmds {
     if_else("$game_self_switches[[#{CANON}, #{SCENE_EV}, 'D']]", proc {   # reintento: directo a la pelea
-      say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel')"
+      say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel'); pbBGSPlay('MGS tank engine', 55)"
     }, proc {
       script "MGTank.tank.moveto(16, 7); MGTank.who = :raven; $game_self_switches[[#{CANON}, #{TANK_EV}, 'A']] = true; $game_map.need_refresh = true"
       script "MGCam.look(16, 12, 1.2)"
+      script "pbBGSPlay('MGS tank engine', 55)"                       # (el motor, mientras dura la pelea)
       move_nowait TANK_EV, [[:speed, 2]] + [:down] * 4; wait_moves
       say "Raven: Este es territorio de Raven."
       say "Raven: Alaska no es sitio para un Ekans... Y no te dejaré pasar."
       say "Raven: ¡Enviadle un mensaje!"
       script "MGCam.back(0.8)"
-      script "MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, $game_player.x, $game_player.y - 1); $game_screen.start_shake(7, 14, 12)"
+      script "pbSEPlay('MGS tank cannon'); MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, $game_player.x, $game_player.y - 1); $game_screen.start_shake(7, 14, 12)"
       script "$game_player.instance_variable_set(:@direction_fix, true); $game_player.jump(0, 1)"   # (salta atras en el ultimo segundo)
       wait 16; script "$game_player.instance_variable_set(:@direction_fix, false)"
       script "MGCam.look(16, 10, 0.8)"                                 # (otra vez Raven: su nombre, como en MGS1, justo antes)
@@ -104,7 +105,7 @@ def raven_events(ev)
     script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(17, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
     script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(2, 3)"; wait 24
     script "MGTank.crash"                                            # (y el tanque, por la nieve, hasta chocar a la izquierda)
-    script "$game_map.autoplay"                                      # (vuelve la musica del mapa)
+    script "pbBGSFade(1.5); $game_map.autoplay"                      # (se para el motor y vuelve la musica del mapa)
     switch SW_RAVEN, true                                            # (aparece su tarjeta a su lado; se cura al entrar en el almacen)
     self_switch "F", true
   }

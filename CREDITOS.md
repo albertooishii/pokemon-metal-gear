@@ -43,6 +43,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 
 ## Sonido
 - Efectos de Metal Gear Solid (PS1) aportados por el autor: alerta, códec, puertas, objetos
+- Motor del tanque, rotor del Hind D y cañonazo (`BGS/MGS tank engine`, `BGS/MGS hind rotor`, `SE/MGS tank cannon`): sintetizados para el proyecto (tools/sfx_synth.py)
 
 ## Pokémon y Metal Gear
 Pokémon es propiedad de Nintendo/Game Freak/The Pokémon Company. Metal Gear es propiedad de Konami.
