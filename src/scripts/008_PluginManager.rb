@@ -103,6 +103,14 @@
 #                     Please give credit when using this.                      #
 #==============================================================================#
 
+# MG: si ya existe el metodo nuevo de un alias (en una clase o modulo, o arriba del todo: los metodos globales)
+module MGPluginGuard
+  def self.defined?(owner, name)
+    owner = Object if !owner.is_a?(Module)
+    owner.method_defined?(name) || owner.private_method_defined?(name)
+  end
+end
+
 module PluginManager
   # Holds all registered plugin data.
   @@Plugins = {}
@@ -627,6 +635,14 @@ module PluginManager
         code = Zlib::Inflate.inflate(scr[1]).force_encoding(Encoding::UTF_8)
         # get rid of tabs
         code.gsub!("\t", "  ")
+        # MG: al reiniciar (F12) mkxp-z vuelve a ejecutar los scripts y los plugins, pero los metodos que un plugin redefinio en
+        # una clase (y no en el modulo de Essentials donde estaban) siguen siendo los suyos: un alias sin proteccion apuntaria
+        # al propio metodo del plugin y se llamaria a si mismo ("stack level too deep", p. ej. pbCaptureCalc del Generation 9
+        # Pack al lanzar una Poke Ball). La segunda vez, los alias que ya existen se dejan como estaban
+        if $mg_plugins_run
+          code.gsub!(/^(\s*)alias\s+(:?[\w?!=]+)\s+(:?[\w?!=]+)[ ]*$/) { "#{$1}alias #{$2} #{$3} unless MGPluginGuard.defined?(self, :#{$2.delete(':')})" }
+          code.gsub!(/^(\s*)alias_method\s*\(?\s*:([\w?!=]+)\s*,\s*:([\w?!=]+)\s*\)?[ ]*$/) { "#{$1}alias_method :#{$2}, :#{$3} unless MGPluginGuard.defined?(self, :#{$2})" }
+        end
         # construct filename
         sname = scr[0].gsub("\\", "/").split("/")[-1]
         fname = "[#{name}] #{sname}"
