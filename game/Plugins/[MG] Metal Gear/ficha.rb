@@ -5,9 +5,11 @@
 # boton B o A: salir.
 #===============================================================================
 module MGCard
-  # jefes en orden: nombre que se ve, su tira (Graphics/UI/Ficha/strip_<x>) y cuando esta vencido (interruptor)
-  BOSSES = [["OCELOT", "OCELOT", 131], ["NINJA", "NINJA", nil], ["MANTIS", "MANTIS", nil], ["WOLF", "WOLF", nil],
-            ["RAVEN", "RAVEN", 133], ["HIND D", "HINDD", nil], ["REX", "REX", nil], ["LIQUID", "LIQUID", nil]]
+  # jefes en orden: nombre que se ve, su tira (Graphics/UI/Ficha/strip_<x>), cuando se le ha visto y cuando se le ha
+  # vencido en combate (interruptores). Tres estados: sin ver ("?"), visto (en sombra, con su nombre) y vencido (en color)
+  BOSSES = [["OCELOT", "OCELOT", 130, 131], ["NINJA", "NINJA", nil, nil], ["MANTIS", "MANTIS", nil, nil], ["WOLF", "WOLF", nil, nil],
+            ["RAVEN", "RAVEN", 133, nil], ["HIND D", "HINDD", nil, nil], ["REX", "REX", nil, nil], ["LIQUID", "LIQUID", nil, nil]]   # (Raven: se
+                                                                                    #   le ve en el tanque; se le vence en el almacen)
   BASE, SHADOW = Color.new(190, 235, 195), Color.new(24, 60, 40)
   module_function
 
@@ -53,11 +55,11 @@ module MGCard
 
   def draw_bosses(b)
     pos = [[_INTL("JEFES VENCIDOS"), 256, 40, :center, BASE, SHADOW]]
-    BOSSES.each_with_index do |(name, key, sw), i|
-      won = sw && $game_switches[sw]
-      img = RPG::Cache.load_bitmap("Graphics/UI/Ficha/", won ? "strip_#{key}" : "strip_#{key}_off")
+    BOSSES.each_with_index do |(name, key, seen, won), i|
+      seen = seen && $game_switches[seen]; won = won && $game_switches[won]
+      img = RPG::Cache.load_bitmap("Graphics/UI/Ficha/", won ? "strip_#{key}" : seen ? "strip_#{key}_off" : "strip_unknown")
       b.blt(i * 64, 100, img, img.rect)
-      pos << [won ? name : "???", (i * 64) + 32, 262, :center, BASE, SHADOW]
+      pos << [seen || won ? name : "???", (i * 64) + 32, 262, :center, BASE, SHADOW]
     end
     pos << [_INTL("Cruceta: dar la vuelta a la ficha"), 256, 330, :center, BASE, SHADOW]
     pbDrawTextPositions(b, pos)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """La ficha de entrenador ("Ficha de agente", menu del codec: ficha.rb), al estilo de la de Blanco/Negro (kit Essentials-BW)
 en los verdes del codec. Dos caras: la tarjeta (los datos los escribe el juego) y la de los jefes, como las caras de los
-lideres de B/N: una tira por jefe, sacada de su busto (Graphics/Trainers/busts/), en color si esta vencido y en sombra si no;
-los que aun no tienen busto, una tira vacia con "?". Salida: game/Graphics/UI/Ficha/ y una vista en work/capturas/.
+lideres de B/N: una tira por jefe, sacada de su busto (Graphics/Trainers/busts/): en color si esta vencido, en sombra si se le
+ha visto y vacia con "?" si aun no (o si aun no tiene busto). Salida: game/Graphics/UI/Ficha/ y una vista en work/capturas/.
 Uso: python3 tools/ficha.py"""
 import os
 import numpy as np
@@ -33,6 +33,7 @@ def strip(name, crop):
     else:
         out = Image.new("RGBA", (64, 150), GREENS[1] + (255,)); ImageDraw.Draw(out).text((32, 52), "?", font=F(48), fill=GREENS[2], anchor="ma")
     out.putalpha(shape); return out
+strip("?", None).save(OUT + "strip_unknown.png")                        # (aun no se le ha visto)
 for name, crop in BOSSES:
     s = strip(name, crop); key = name.replace(" ", "")
     s.save(OUT + f"strip_{key}.png")
