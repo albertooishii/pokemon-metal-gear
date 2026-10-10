@@ -123,6 +123,11 @@ MenuHandlers.add(:pause_menu, :meryl, {
     menu.pbHideMenu
     if MGRadar.jammed?
       pbMessage(_INTL("Snake: ... Solo se oye estática. Aquí abajo hay demasiadas interferencias."))
+    elsif $PokemonGlobal.mg_meryl_call && (l = MGPause.zone_lines(:meryl))   # lo que dice en esta zona: disfrazada, se quita el
+      masked = $game_switches[MGKonami::SW_CARGA]                        #   pasamontanas para hablar y se lo vuelve a poner al colgar
+      (menu.mg_face(:meryl); pbWait(0.4)) if masked
+      MGPause.say_lines(:meryl, l)
+      (menu.mg_face(:meryl_mask); pbWait(0.4)) if masked
     elsif $PokemonGlobal.mg_meryl_call
       ($game_switches[MGKonami::SW_CARGA] ? MGKonami::OPEN : MGKonami::AGAIN).each { |l| pbMessage(_INTL(l)) }
     else

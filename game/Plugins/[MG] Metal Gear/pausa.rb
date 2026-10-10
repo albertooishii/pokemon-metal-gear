@@ -37,7 +37,34 @@ module MGPause
                "El otro código... si los terroristas también lo descubren...",
                "Snake: Sí.... debo darme prisa y rescatar al Presidente Baker..."]
   }
-  NAMES = { meiling: "Mei Ling", miller: "Miller", nastasha: "Nastasha" }
+  NAMES = { meiling: "Mei Ling", miller: "Miller", nastasha: "Nastasha", meryl: "Meryl" }
+
+  # Llamadas de una zona tras algo que ha pasado alli (MGS1): mapa => [condicion, {contacto => lineas}] (sin prefijo = el
+  # contacto; en las del Coronel puede intervenir otro, como Naomi o Mei Ling, en su misma frecuencia)
+  ZONE_CALLS = {
+    91 => [-> { $game_self_switches[[91, 9, "A"]] }, {                  # el Canon, tras la llamada de Garganta Profunda
+      campbell: ["Snake: ¡Coronel, recibí una llamada de códec de alguien ajeno a esta operación!",
+                 "Lo sé. Estábamos controlando la llamada.",
+                 "Mei Ling lo sabe todo sobre el sistema de comunicaciones, así que ella se lo explicará.",
+                 "Mei Ling: Verás, si alguien conoce tu frecuencia, puede llamarte.",
+                 "Mei Ling: Pero la cuestión es cómo se enteró... Es información supersecreta...",
+                 "Snake: ¿Insinúas que alguien ha filtrado la información?",
+                 "Mei Ling: Es la única explicación que se me ocurre...",
+                 "Snake: Mei Ling, ¿sabes desde dónde se originó esa transmisión?",
+                 "Mei Ling: Lo siento. Las ondas de radio eran muy débiles para localizar la fuente.",
+                 "Mei Ling: Pero debe de estar cerca de ti... en algún lugar de la base."],
+      miller: ["Snake: Master, ¿le dice algo el nombre de Garganta Profunda?",
+               "¿Garganta Profunda? ¿Se refiere al tipo del Watergate?",
+               "Snake: No. Pero usa el mismo nombre. Quienquiera que sea, no es parte de la operación, pero me ha estado aconsejando por códec.",
+               "¿Qué?",
+               "Snake: Y además, no utilizaba transmisión a ráfagas. Parece que estaba transmitiendo desde algún lugar de la base.",
+               "¿Desde la misma base?",
+               "Snake: Sí.",
+               "... No sé quién puede ser ese tipo.",
+               "Snake: Ya veo..."],
+      meryl: ["¿Hay Voltorb enterrados? Bien, si usa el detector de minas, podrá verlos en la pantalla de su radar."] }]
+  }
+  def self.zone_lines(who) = (z = ZONE_CALLS[$game_map&.map_id]) && z[0].call ? z[1][who]&.map { |l| _INTL(l) } : nil
 
   # Consejo de supervivencia de Miller segun la zona: los tipos de Pokemon que llevan los Genoma de alli
   def self.miller_tip
@@ -120,7 +147,7 @@ module MGPause
   module_function
   # la llamada de la historia de este contacto, si toca ahora (si no, nil)
   def story_lines(who)
-    return nil if !$game_switches[SW_JEFE_MUERTO] || $game_switches[SW_MUJER]
+    return zone_lines(who) if !$game_switches[SW_JEFE_MUERTO] || $game_switches[SW_MUJER]
     AFTER_JEFE[who]
   end
 
@@ -134,6 +161,7 @@ module MGPause
   # Lo que dice el Coronel al llamarle (en los conductos, el Modo Intrusion, con Naomi; si no, el objetivo)
   def colonel_lines
     return after_mantis_lines if $game_switches[SW_FUGA_FIN] && !$game_switches[SW_OCELOT]
+    return zone_lines(:campbell) if zone_lines(:campbell)
     return [objective] if ![82, 83, 87].include?($game_map.map_id)
     [_INTL("Snake, cuando entre en un espacio reducido, se pondrá automáticamente en Modo Intrusión."),
      _INTL("Use la cruceta para avanzar o retroceder por el conducto. En las esquinas y los cruces, pulse hacia donde quiera girar."),
@@ -188,7 +216,7 @@ class PokemonPauseMenu_Scene
     pbSEPlay("MGS codec open")
   end
 
-  def mg_show_contact(name)
+  def mg_show_contact(name, freq: nil)                                  # (freq: la de la llamada, si no es la suya)
     return if @shown == name
     @shown = name
     c = MGPause.contact_for(name)
@@ -197,9 +225,12 @@ class PokemonPauseMenu_Scene
                                                                                          #   puerta de carga: hangar_events.rb)
     @sprites["left"].bitmap = who ? RPG::Cache.picture("codec_#{who}") : @static
     @sprites["freq"].bitmap&.dispose if @sprites["freq"].bitmap
-    @sprites["freq"].bitmap = MGCodec.freq_bitmap(c ? c[1] : "---.--")
+    @sprites["freq"].bitmap = MGCodec.freq_bitmap(freq || (c ? c[1] : "---.--"))
     @sprites["freq"].x = 256 - (@sprites["freq"].bitmap.width / 2)
   end
+
+  # retrato de la izquierda sin cambiar de contacto (Meryl quitandose el pasamontanas)
+  def mg_face(who) = @sprites["left"].bitmap = RPG::Cache.picture("codec_#{who}")
 
   def mg_update_static
     return if @sprites["left"].bitmap != @static || (@static_t || 0) > System.uptime - 0.06
@@ -382,10 +413,10 @@ MenuHandlers.add(:pause_menu, :colonel, {
   "order"     => 55,
   "effect"    => proc { |menu|
     menu.pbHideMenu
-    MGPause.colonel_lines.each do |l|                                  # (menu es la escena del codec)
-      naomi = l.start_with?("Naomi:"); snake = l.start_with?("Snake:")
-      menu.mg_show_contact(naomi ? "Naomi" : "Coronel") if !snake
-      pbMessage(naomi || snake ? l : _INTL("Campbell: {1}", l))
+    MGPause.colonel_lines.each do |l|                                  # (menu es la escena del codec; quien interviene, en la
+      other = ["Naomi", "Mei Ling"].find { |n| l.start_with?("#{n}:") }; snake = l.start_with?("Snake:")   #   frecuencia del Coronel)
+      menu.mg_show_contact(other || "Coronel", freq: "140.85") if !snake
+      pbMessage(other || snake ? l : _INTL("Campbell: {1}", l))
     end
     menu.mg_show_contact("Coronel")
     menu.pbRefresh
