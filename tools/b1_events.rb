@@ -249,7 +249,10 @@ def fuga_events(ev)
     say "Está inconsciente... y le han dejado sin nada de ropa."
   }), page(switch: SW_FUGA_FIN)])
   # despues, Johnny se encierra en el lavabo, sentado en el vater: ahi atiende la tienda de placas (tienda.rb)
-  ev[52] = event(52, "Johnny", *B1P["wc_toilet"], [page, page(graphic: "johnny_wc_map", dir: 2, switch: SW_FUGA_FIN, list: cmds { script "MGTags.shop" })])
+  # (asoma media casilla a la izquierda del vater, sobre la taza: esa casilla tambien es suya, para que nadie se le meta encima)
+  tx, ty = B1P["wc_toilet"]
+  ev[52] = event(52, "Johnny", tx, ty, [page, page(graphic: "johnny_wc_map", dir: 2, switch: SW_FUGA_FIN, list: cmds { script "MGTags.shop" })])
+  ev[53] = event(53, "Johnny", tx - 1, ty, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_FUGA_FIN, list: cmds { script "MGTags.shop" })])
   ev[MUJER] = event(MUJER, "Mujer", 21, 10, [page, page(graphic: "trainer_GENOMESOLDIER_interior", dir: 4, switch: SW_MUJER), page(switch: SW_FUGA_FIN)])
   ev[POKE] = event(POKE, "Pokemon de la mujer", 18, 10, [page(through: true), page(switch: SW_SOLDADOS, through: true, step_anime: true)])
   (SPOKES + [SNPOKE]).each { |i| ev[i] = event(i, "Pokemon", 13, 22, [page, page(switch: SW_SOLDADOS, through: true, step_anime: true), page(switch: SW_FUGA_FIN)]) }
