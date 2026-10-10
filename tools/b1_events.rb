@@ -9,6 +9,7 @@ B1D = JSON.parse(File.read("work/blocks/duct_b1_points.json"))
 B1_DUCT = 87                                                    # conducto del B1 (encima de las celdas)
 SW_B1_DOOR1, SW_CELL_A, SW_CELL_M = 115, 116, 117               # puertas del bloque de celdas abiertas
 SW_JEFE_ESCENA, SW_JEFE_MUERTO = 118, 119                       # Snake ha bajado a la celda del Jefe / el Jefe ha muerto
+SW_WC = 138                                                     # la puerta del lavabo, abierta
 SW_SOLDADOS, SW_FUGA_FIN = 121, 122                             # entran los soldados pesados / la mujer se ha ido en el ascensor
 JOHNNY, MUJER, POKE, FUGA = 29, 30, 31, 38                      # Johnny en el suelo, la mujer (disfrazada), su Pokemon y la escena
 SOLDADOS = (32..37).to_a                                        # los seis pesados (MGS1: entran por la puerta del bloque)
@@ -27,6 +28,8 @@ def b1_events
   })])
   x, yb = B1P["door1"]
   card_door(ev, 4, x, yb, 1, SW_B1_DOOR1, 49)
+  wx, wyb = B1P["wc_door"]                                         # la del lavabo, sin llave (se llega por detras de su muro)
+  leaf_door(ev, 50, wx, wyb, "door_b1", SW_WC, "Puerta", cmds { se "Door enter"; move(50, OPEN_LEAF); switch SW_WC, true }, block_gap: false)
   B1P["cell_doors"].each_with_index do |(cx, cyb), i|              # puertas de las celdas (se abren con la historia)
     leaf_door(ev, CELL_A_DOOR_ID + i * 3, cx, cyb, "door_cell", [SW_CELL_A, SW_CELL_M][i], "Puerta de celda", cmds {
       say "La puerta de la celda está cerrada a cal y canto."
@@ -80,8 +83,9 @@ def duct_b1_events
     page(trigger: 1, list: cmds {
       move -1, [:turn_up, [:wait, 10]]
       script "MGGrate.open(:b1_wc) { MGGrate.place(368, 224, 2) }"
-      say "Soldado: ¡Achís!... Este maldito resfriado... snif... Odio Alaska."
-      say "Soldado: Cielo santo, esa mujer tiene un tipazo..."
+      say "Soldado: ...Este maldito resfriado."
+      say "Soldado: Odio Alaska."
+      say "Soldado: Cielo santo. Esa mujer tiene un tipazo."
       script "MGGrate.leave(-40); MGGrate.close"
       self_switch "A", true
     }),

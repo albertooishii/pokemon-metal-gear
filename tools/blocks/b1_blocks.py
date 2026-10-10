@@ -19,22 +19,24 @@ blocked, high = F.blocked, F.high
 # =============================== PLANO ===============================
 CORR = cells(5, 4, 10, 25) | cells(11, 22, 26, 25)                              # pasillo en L
 CELL_A, CELL_M = cells(12, 4, 17, 6), cells(19, 4, 24, 6)                        # celdas: Jefe DARPA (izq.) y la mujer (der.)
-OPEN = cells(12, 10, 24, 18) - cells(22, 12, 24, 12)                            # zona abierta del bloque (con el lavabo, abajo a la dcha.)
+OPEN = cells(12, 10, 24, 18) - cells(21, 12, 24, 12) - cells(21, 13, 21, 16) - cells(22, 16, 24, 16)   # zona abierta del bloque (con el
+                                                                                #   lavabo, abajo a la dcha., cerrado: muro a la izquierda y abajo)
 # detras de las paredes de abajo de cada habitacion (las 2 filas que tapa su cara): se pasa pegado a ellas y el muro tapa a
 # Snake; solo bloquea su pie. Frente de las celdas (sin abrir el muro que las separa), muro sur del bloque y el del lavabo
-BEHIND = (cells(12, 7, 24, 8) - cells(18, 7, 18, 8)) | cells(12, 19, 24, 20) | cells(22, 10, 24, 11)
+BEHIND = (cells(12, 7, 24, 8) - cells(18, 7, 18, 8)) | cells(12, 19, 24, 20) | cells(21, 10, 24, 11)
 WC_ROOM = cells(22, 13, 24, 15)
 FACES = [  # x0, x1, fila del pie (la cara ocupa las 3 filas hasta el), tipo
     (5, 10, 3, "steel"), (12, 17, 3, "stone"), (19, 24, 3, "stone"),           # muro del fondo
     (12, 24, 9, "steel"),                                                       # frente de las celdas
-    (22, 24, 12, "tile"),                                                       # muro del lavabo
+    (21, 24, 12, "tile"),                                                       # muro del lavabo (con su puerta: WC_DOOR)
     (11, 26, 21, "steel")]                                                      # muro sur del bloque (al pasillo)
 CAPS = [(4, 4, 0, 25), (11, 11, 0, 18), (18, 18, 0, 6), (25, 27, 0, 18), (27, 27, 19, 25)]   # muros verticales por arriba: x0, x1, y0, y1
 LIFT = (7, 8)                                                                   # ascensor (hojas: evento door_lift)
 DOOR6 = (5, 3)                                                                  # puerta con tarjeta a otra zona (nivel 6): hueco con marco
 DOOR1 = (13, 21)                                                                # puertas del mismo mapa (x, fila del pie): hueco de toda la
 CELL_DOORS = [(16, 9), (23, 9)]                                                 # altura; cerradas, la hoja (evento) hace de muro
-GAPS = {(x, yb - k): fl for (x, yb), fl in [(DOOR1, "slab"), (CELL_DOORS[0], "cell"), (CELL_DOORS[1], "cell")] for k in range(3)}
+WC_DOOR = (23, 12)                                                              # la del lavabo (sin llave)
+GAPS = {(x, yb - k): fl for (x, yb), fl in [(DOOR1, "slab"), (CELL_DOORS[0], "cell"), (CELL_DOORS[1], "cell"), (WC_DOOR, "wc")] for k in range(3)}
 LADDER = (26, 21)                                                               # escalerilla al conducto: al fondo del pasillo, pegada al muro este
 BEDS = [(12, 4), (19, 4)]                                                       # literas (1x2) contra el muro izquierdo de cada celda
 WCS = [(17, 4), (24, 4), (24, 13)]                                              # vateres
@@ -45,12 +47,13 @@ FLOOR = CORR | CELL_A | CELL_M | OPEN | set(GAPS) | BEHIND
 
 # =============================== SUELOS ===============================
 paint((CORR | OPEN | cells(12, 19, 24, 20)) - WC_ROOM, SLAB); paint(CELL_A | CELL_M | cells(12, 7, 24, 8), CELLF); paint(WC_ROOM, WCF)
-paint({c for c, f in GAPS.items() if f == "slab"}, SLAB); paint({c for c, f in GAPS.items() if f == "cell"}, CELLF)   # por el hueco se ve el suelo de detras
+paint({c for c, f in GAPS.items() if f == "slab"}, SLAB); paint({c for c, f in GAPS.items() if f == "cell"}, CELLF); paint({c for c, f in GAPS.items() if f == "wc"}, WCF)   # por el hueco se ve el suelo de detras
 
 # =============================== MUROS Y OBJETOS ===============================
 F.walls(FACES, BEHIND)
-F.door_gaps([DOOR1] + CELL_DOORS)
-R(22 * A, 10 * A + 5, 22 * A + 2, 13 * A, "#5d6863"); R(22 * A, 10 * A + 5, 22 * A + 1, 13 * A, "#8e9993")   # extremo del muro del lavabo
+F.door_gaps([DOOR1] + CELL_DOORS + [WC_DOOR])
+F.caps([(21, 21, 13, 15)]); F.hcaps([(21, 24, 16, False, False)])              # el lavabo: muro a la izquierda y abajo (vistos desde arriba)
+R(21 * A, 10 * A + 5, 21 * A + 2, 13 * A, "#5d6863"); R(21 * A, 10 * A + 5, 21 * A + 1, 13 * A, "#8e9993")   # extremo del muro del lavabo
 
 R(4 * A, 0, 28 * A, A, "#151a1f"); R(4 * A, A - 2, 28 * A, A, "#2a3137")        # techo sobre el muro del fondo
 R(4 * A, 26 * A, 28 * A, 26 * A + 7, "#3e4950"); R(4 * A, 26 * A, 28 * A, 26 * A + 2, "#5a6770"); R(4 * A, 26 * A + 6, 28 * A, 26 * A + 7, "#262d33")   # muro de abajo, fino
@@ -190,6 +193,6 @@ HOLE_TILE = np.asarray(hole_im)[0:A, gx * A:(gx + 1) * A].copy()
 TSNAME = "Shadow Moses B1"
 n = F.save("b1", TSNAME, WALK, {"duct_hole_jefe": HOLE_TILE}, {"duct_hole_x": DUCT_GRATES["jefe"]})
 pts = {"lift": [(x, 3) for x in LIFT], "lift_arrive": [(x, 4) for x in LIFT], "door6": DOOR6, "door1": DOOR1, "cell_doors": CELL_DOORS,
-       "ladder": LADDER, "ladder_foot": (LADDER[0], LADDER[1] + 1), "beds": BEDS, "wcs": WCS, "bins": BINS}
+       "ladder": LADDER, "ladder_foot": (LADDER[0], LADDER[1] + 1), "beds": BEDS, "wcs": WCS, "bins": BINS, "wc_door": WC_DOOR}
 json.dump(pts, open(OUT + "b1_points.json", "w"))
 print(f"B1: {n} tiles, {len(WALK)} casillas transitables")

@@ -6,5 +6,6 @@ require_relative "blocks/blocks_map"; require_relative "b1_events"; require "fil
 build_blocks_map(json: "work/blocks/b1_blocks.json", tileset_id: 31, map_id: B1, name: "Basement B1", bgm: "Muelle", events: b1_events,
                  switches: { SW_B1_DOOR1 => "B1: puerta nivel 1 abierta", SW_CELL_A => "B1: celda del Jefe abierta", SW_CELL_M => "B1: celda de la mujer abierta",
                              SW_JEFE_ESCENA => "B1: Snake en la celda del Jefe", SW_JEFE_MUERTO => "B1: el Jefe ha muerto", SW_MUJER => "B1: la mujer ha entrado en la celda",
-                            SW_SOLDADOS => "B1: entran los pesados", SW_FUGA_FIN => "B1: la mujer se ha ido en el ascensor" })
+                            SW_SOLDADOS => "B1: entran los pesados", SW_FUGA_FIN => "B1: la mujer se ha ido en el ascensor",
+                             SW_WC => "B1: puerta del lavabo abierta" })
 build_blocks_map(json: "work/blocks/duct_b1_blocks.json", tileset_id: 32, map_id: B1_DUCT, name: "Basement B1 Duct", bgm: "Muelle", events: duct_b1_events)
