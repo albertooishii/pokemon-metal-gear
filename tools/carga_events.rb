@@ -9,16 +9,16 @@ GATE_FRAMES = gate_frames("work/blocks/carga_blocks.json", CP["gate_cells"])   #
 def carga_events
   ev = {}
   CP["exit"].zip(HP["canyon"]).each_with_index do |((x, y), (hx, hy)), i|   # salida al Hangar: pulsando abajo desde el felpudo
-    ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit HANGAR, hx, hy + 1, 2 })])   # (por la misma columna)
+    ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { script "MGGate.arrive(#{HANGAR})"; door_exit HANGAR, hx, hy + 1, 2 })])   # (por la misma columna)
   end
   # compuerta del Canon: se abre con la tarjeta de nivel 2 (sin ella, el zumbido), con la animacion de la del Hangar (sube
   # la persiana: casillas de cada fotograma, GATE_FRAMES); abierta, pulsando arriba, al Canon (por la misma columna)
   open = cmds {
-    if_else("pbMGKeycardLevel >= 2", gate_open(GATE_FRAMES, SW_CARGA_GATE), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 2." })
+    if_else("pbMGKeycardLevel >= 2", gate_unlock(SW_CARGA_GATE), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 2." })
   }
   CP["gate"].each_with_index do |(x, y), i|
     ev[11 + i] = event(11 + i, "Compuerta", x, y, [page(list: open),
-                                                  page(switch: SW_CARGA_GATE, trigger: 1, list: cmds { door_exit CANON, CARGA_TO_CANON.key(x), NP["arrive"][1], 8 })])
+                                                  page(switch: SW_CARGA_GATE, trigger: 1, list: cmds { script "MGGate.open"; door_exit CANON, CARGA_TO_CANON.key(x), NP["arrive"][1], 8 })])
   end
   ev[7] = event(7, "Aviso", 0, 0, [page(trigger: 3, list: cmds {   # nada mas entrar, una vez: llama Meryl (MGS1). Va disfrazada:
     wait 20                                                          #   al llamar se quita el pasamontanas y antes de colgar se lo

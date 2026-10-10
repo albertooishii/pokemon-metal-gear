@@ -98,7 +98,7 @@ def hangar_events
   lift_events(ev, [5, 6, 19, 20], 12, 11, [16, 15])                          # cabina detras del muro norte (entre los almacenes)
   HP["canyon"].zip([7, 8, 54, 55], CP["exit"]).each do |(x, y), id, (cx, cy)|   # (abierta por Meryl: a la puerta de carga, la camara
     ev[id] = event(id, "Puerta al Cañón", x, y, [page(list: cmds { say "Es la compuerta que da al Cañón. Está cerrada." }),   # estanca,
-                                                 page(switch: SW_CARGA, trigger: 1, list: cmds { door_exit CARGA, cx, cy - 1, 8 })])   # en la
+                                                 page(switch: SW_CARGA, trigger: 1, list: cmds { script "MGGate.open"; door_exit CARGA, cx, cy - 1, 8 })])   # en la
   end                                                                                                   # misma columna; se entra andando)
   # Meryl llama cuando, despues de hablar con ella, no queda ningun guardia del Hangar en pie (MGS1, cap. 7: le dijo que con
   # guardias cerca no podia llegar al panel): ha abierto la puerta de carga
@@ -129,9 +129,7 @@ def hangar_events
       say "Meryl: ¡... Nos veremos!"
       script "MGCodec.close"
       script "MGCam.look(#{HP['canyon'][1][0]}, #{HP['canyon'][0][1] + 2}, 0.8)"    # la compuerta se abre (la persiana sube)
-      se "Door enter"
-      HP["gate"].each { |cells| script "MGTiles.swap(#{cells})"; wait 6 }
-      wait 20
+      script "MGGate.open"; wait 20
       script "MGCam.back(0.8)"
       switch SW_CARGA, true
       self_switch "B", true

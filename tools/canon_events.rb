@@ -15,16 +15,16 @@ def canon_events
   ev = {}
   NP["gate"].each_with_index do |(x, y), i|                      # salida a la puerta de carga: pulsando abajo desde el felpudo; si
     ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds {   #   Raven ya cayo, al volver las camaras funcionan
-      script "$game_switches[#{SW_CANON_CAMS}] = true if $game_switches[#{SW_RAVEN}]; $game_switches[#{SW_CARGA_GATE}] = true"   # (y la compuerta, abierta: se ha pasado por ella)
+      script "$game_switches[#{SW_CANON_CAMS}] = true if $game_switches[#{SW_RAVEN}]; $game_switches[#{SW_CARGA_GATE}] = true; MGGate.arrive(#{CARGA})"   # (y la compuerta, abierta: se ha pasado por ella)
       door_exit CARGA, CARGA_TO_CANON[x], CP["gate"][0][1] + 1, 2
     })])
   end
   # la puerta del Almacen de Cabezas Nucleares: la compuerta, que se abre con la tarjeta de nivel 3; abierta, al entrar
   # (la primera vez, tras el tanque) la charla por radio de Raven
-  open = cmds { if_else("pbMGKeycardLevel >= 3", gate_open(WH_FRAMES, SW_WH_DOOR), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 3." }) }
+  open = cmds { if_else("pbMGKeycardLevel >= 3", gate_unlock(SW_WH_DOOR), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 3." }) }
   NP["door"].each_with_index do |(x, y), i|
     ev[5 + i] = event(5 + i, "Puerta", x, y, [page(list: open),
-                                              page(trigger: 1, switch: SW_WH_DOOR, list: cmds { if_else("!$game_switches[#{SW_RADIO}]", RAVEN_RADIO, proc { say "Aún no se puede entrar en el almacén de cabezas nucleares." }) })])
+                                              page(trigger: 1, switch: SW_WH_DOOR, list: cmds { if_else("!$game_switches[#{SW_RADIO}]", proc { script "MGGate.open"; instance_exec(&RAVEN_RADIO) }, proc { say "Aún no se puede entrar en el almacén de cabezas nucleares." }) })])
   end
   NP["cameras"].each_with_index do |(x, y), i|                   # (las de la puerta miran mas lejos)
     ev[10 + i] = camera(10 + i, x, y, i < 2 ? 7 : 6, on_switch: SW_CANON_CAMS)
@@ -76,7 +76,7 @@ def raven_events(ev)
                                                          page(self_sw: "A", graphic: "genome_down", dir: 2, step_anime: true, list: cmds { say "Está inconsciente." })])   # (con sus estrellitas)
   ev[CARD_EV] = item_ball(CARD_EV, 12, 12, ":KEYCARD3", switch: SW_RAVEN, after: proc {   # (la tarjeta del artillero, a su lado; al
     script "MGDetour.walk($game_player, *#{DOOR_WALK.inspect}); $game_player.turn_up"   #   cogerla, Snake va solo a la puerta, la abre y, al
-    instance_exec(&gate_open(WH_FRAMES, SW_WH_DOOR)); wait 10       #   entrar, la charla por radio de Raven)
+    instance_exec(&gate_unlock(SW_WH_DOOR)); wait 10       #   entrar, la charla por radio de Raven)
     instance_exec(&RAVEN_RADIO)
   })
   start = cmds {

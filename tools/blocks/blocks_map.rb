@@ -58,3 +58,12 @@ def save_tile_swaps(map_id, list)
   all[map_id] = list
   rx_save(f, all)
 end
+
+# Compuertas que se abren al pasar Snake y se cierran tras el (MGGate, escenas.rb): sus fotogramas abriendose (casillas para
+# MGTiles.swap, del primero al ultimo, abierta del todo), en Data/mg_gates.rxdata ({mapa => fotogramas})
+def save_gate(map_id, frames)
+  f = "game/Data/mg_gates.rxdata"
+  all = File.exist?(f) ? rx_load(f) : {}
+  all[map_id] = frames
+  rx_save(f, all)
+end

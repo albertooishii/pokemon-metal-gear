@@ -92,8 +92,8 @@ def gate_frames(blocks_json, cells)
   extra = JSON.parse(File.read(blocks_json))["extra"]
   (1..4).map { |k| cells.map { |x, y| [x, y, nil, nil, extra["gate#{k}_#{x}_#{y}"]] } }
 end
-# los comandos que la abren (con su sonido) y el interruptor que la deja abierta
-def gate_open(frames, sw) = proc { se "Door enter"; frames.each { |c| script "MGTiles.swap(#{c})"; wait 6 }; switch sw, true }
+# los comandos que la desbloquean: se abre (MGGate, escenas.rb; se cierra sola cuando Snake se aleja) y su interruptor
+def gate_unlock(sw) = proc { script "MGGate.open"; switch sw, true }
 
 # Camara de vigilancia (camaras.rb): "Camara(alcance)", mira al sur y barre. Con on_switch, apagada (quieta, no ve) hasta
 # que se encienda ese interruptor

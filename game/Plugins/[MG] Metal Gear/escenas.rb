@@ -357,11 +357,72 @@ module MGTiles
   def self.apply_story(map) = (story[map.map_id] || []).each { |sw, cells| swap(cells, map) if $game_switches && $game_switches[sw] }
 end
 
+#===============================================================================
+# Compuertas (la del Canon en el Hangar y en la puerta de carga, la del almacen): cerradas; se abren al pasar Snake
+# (MGGate.open desde su evento, antes del traslado) y se cierran tras el. Si llega por una, esta abierta y se cierra en
+# cuanto se aleja (MGGate.arrive(mapa) en el evento de la salida del otro lado). Sus fotogramas: Data/mg_gates.rxdata
+# (save_gate de tools/blocks/blocks_map.rb)
+#===============================================================================
+module MGGate
+  module_function
+  def data = (@data ||= (File.exist?("Data/mg_gates.rxdata") ? load_data("Data/mg_gates.rxdata") : {}))
+  def frames = data[$game_map.map_id]
+  def arrive(map_id) = ($PokemonGlobal.mg_gate_arrival = map_id)
+
+  # al montar el mapa: como esta cerrada (para volver a cerrarla) y, si Snake llega por ella, abierta
+  def setup(map)
+    f = data[map.map_id] or return
+    cells = f.flatten(1).map { |x, y, *| [x, y] }.uniq
+    @closed = cells.map { |x, y| [x, y] + (0..2).map { |l| (id = map.data[x, y, l]) > 0 ? id - 384 : -1 } }
+    @open = false; @closing = nil
+    return if $PokemonGlobal&.mg_gate_arrival != map.map_id
+    $PokemonGlobal.mg_gate_arrival = nil
+    MGTiles.swap(f[-1], map); @open = true; @near = true
+  end
+
+  def open
+    return if @open || !frames
+    pbSEPlay("Door enter")
+    frames.each { |c| MGTiles.swap(c); pbWait(0.1) }
+    @open = true; @near = false
+  end
+
+  # abierta y Snake ya lejos (mas de una casilla de su fila de abajo) tras haber estado delante: se cierra, sin pararle (un
+  # fotograma cada 0,1 s). (Abierta desde lejos, como la que abre Meryl, espera a que llegue.)
+  def update
+    return if !@open || !frames || !$game_map || pbMapInterpreterRunning?
+    if !@closing
+      xs, ys = frames[-1].map { |x, y, *| x }, frames[-1].map { |x, y, *| y }
+      p = $game_player
+      return @near = true if p.y <= ys.max + 1 && p.x.between?(xs.min - 1, xs.max + 1)
+      return if !@near
+      pbSEPlay("Door exit"); @closing = [frames[0..-2].reverse + [@closed], 0.0]
+    end
+    list, t = @closing
+    return if System.uptime < t
+    MGTiles.swap(list.shift); @closing = [list, System.uptime + 0.1]
+    (@closing = nil; @open = false) if list.empty?
+  end
+end
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_gate_arrival                                       # mapa en el que Snake llega por su compuerta
+end
+
 class Game_Map
   alias __mg_tiles_setup setup unless method_defined?(:__mg_tiles_setup) || private_method_defined?(:__mg_tiles_setup)
   def setup(*args)
     __mg_tiles_setup(*args)
     MGTiles.apply_story(self)
+    MGGate.setup(self)
+  end
+end
+
+class Scene_Map
+  alias __mg_gate_update_spritesets updateSpritesets unless method_defined?(:__mg_gate_update_spritesets) || private_method_defined?(:__mg_gate_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_gate_update_spritesets(*args)
+    MGGate.update
   end
 end
 

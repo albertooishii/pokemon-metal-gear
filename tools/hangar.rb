@@ -11,5 +11,6 @@ FileUtils.cp("work/blocks/chest_empty.png", "game/Graphics/Characters/chest_empt
 build_blocks_map(json: "work/blocks/hangar_full_blocks.json", tileset_id: 28, map_id: HANGAR, name: "Tank Hangar", bgm: "Muelle", events: hangar_events)
 bridges = { HANGAR => { upper: HP["upper"], arrive: HP["arrive"], top: HP["stairs_top"], bottom: HP["stairs_bottom"] } }   # arrive: llegadas siempre arriba
 rx_save("game/Data/mg_bridges.rxdata", bridges)
-save_tile_swaps(HANGAR, [[131, HP["notank"]], [SW_CARGA, HP["gate"][-1]]])   # sin el tanque (Baker ha muerto) y con la compuerta abierta
+save_tile_swaps(HANGAR, [[131, HP["notank"]]])                                # sin el tanque (Baker ha muerto)
+save_gate(HANGAR, HP["gate"])                                                 # la compuerta del Canon (MGGate)
 puts "puentes del Hangar: #{HP['upper'].size} casillas de 2F"
