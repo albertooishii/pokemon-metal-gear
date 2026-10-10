@@ -55,3 +55,7 @@ module BattleCreationHelperMethods
     end
   end
 end
+
+# El veneno hace dano al andar, como en los Pokemon clasicos (y el gas de la puerta de carga, infrarrojos.rb): cada 4
+# pasos; no debilita (se queda con 1 PS). La 8.a generacion de Essentials lo trae apagado
+Settings.send(:remove_const, :POISON_IN_FIELD); Settings::POISON_IN_FIELD = true
