@@ -289,6 +289,7 @@ class Game_Event
       @mg_saved_move_type = @move_type; @mg_saved_speed = @move_speed
     end
     @move_type = 0; @mg_state = :stunned; @mg_seeing = false; @mg_stun_until = System.uptime + secs
+    clear_starting                                                   # (si al lanzarla ya iba a por Snake, se queda sin combate)
     $scene.spriteset(map_id)&.addUserAnimation(MGGuard::QUESTION_ANIMATION_ID, x, y, true, 3)
   end
 
