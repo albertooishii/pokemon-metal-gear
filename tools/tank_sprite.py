@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """El tanque de Vulcan Raven en el Canon (MGS1, cap. 7): el M1 del Hangar (tools/blocks/tanque.py), con la torreta aparte
-para que gire hacia Snake (16 direcciones, dibujadas una a una: nada de girar pixeles) y el artillero (el Soldado Genoma)
-asomando por la escotilla. Salida: work/blocks/tank_hull.png, tank_turret.png (16 fotogramas en fila) y una vista previa
+para que gire hacia Snake (16 direcciones, dibujadas una a una: nada de girar pixeles) y quien asoma por la escotilla (el
+artillero, el Soldado Genoma, o Raven en su presentacion). Salida: work/blocks/tank_hull.png, tank_turret.png (16 fotogramas en fila) y una vista previa
 en work/capturas/tanque_canon.png. Con --install, los dos a Graphics/Pictures (los dibuja tanque.rb).
 Uso: python3 tools/tank_sprite.py [--install]"""
 import sys, math, shutil
@@ -12,7 +12,8 @@ from tanque import draw_tank, C
 HW, HH = 80, 90                                                    # casco: 5x5 casillas (y lo que asoma por arriba)
 TS = 72                                                            # lienzo de cada fotograma de la torreta (px de arte)
 N = 16                                                             # direcciones (0 = sur, en el sentido de las agujas)
-GUNNER = Image.open("game/Graphics/Characters/trainer_GENOMESOLDIER.png").convert("RGBA").crop((0, 0, 64, 64)).resize((32, 32), Image.NEAREST)
+def front(charset): return Image.open(f"game/Graphics/Characters/{charset}.png").convert("RGBA").crop((0, 0, 64, 64)).resize((32, 32), Image.NEAREST)
+GUNNER, RAVEN = front("trainer_GENOMESOLDIER"), front("raven")                 # (de frente, en px de arte)
 
 SH = 6                                                             # su sombra al suelo, debajo
 def hull():
@@ -23,8 +24,8 @@ def hull():
     return img
 
 # torreta vista en 3/4: la cuna del M1 (mas estrecha delante), con su costado en sombra debajo, el techo con luz, las
-# escotillas y el canon; el artillero en la escotilla de la izquierda (gunner)
-def turret(a, gunner=True):
+# escotillas y el canon; quien asoma por la escotilla de la izquierda (who: el artillero, Raven o nadie)
+def turret(a, who=None):
     img = Image.new("RGBA", (TS, TS), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     cx, cy = TS // 2, TS // 2 - 4
     ca, sa = math.cos(a), math.sin(a)
@@ -41,24 +42,24 @@ def turret(a, gunner=True):
     x, y = P(13, -12); d.rectangle((x - 1, y - 8, x, y), fill=C("#3a3e2d"))           # antena
     x, y = P(-9, -7); x, y = int(x), int(y)                                           # la del artillero, abierta: el hueco y su tapa
     d.ellipse((x - 6, y - 4, x + 6, y + 4), fill=C("#1d2119"), outline=C("#3a3e2d"))
-    if gunner:                                                                        # el Soldado Genoma, de cintura para arriba: lo de
-        top = GUNNER.crop((0, 0, 32, 21))                                             #   abajo, dentro del hueco (el borde de delante lo tapa)
+    if who:                                                                           # de cintura para arriba: lo de abajo, dentro del
+        top = who.crop((0, 0, 32, 21))                                                #   hueco (el borde de delante lo tapa)
         img.alpha_composite(top, (x - 16, y - 19))
         d.chord((x - 6, y - 4, x + 6, y + 4), 0, 180, fill=C("#1d2119"), outline=C("#3a3e2d"))
     return img
 
 if __name__ == "__main__":
     H = hull()
-    T = Image.new("RGBA", (TS * N, TS * 2), (0, 0, 0, 0))                           # fila 0: con el artillero; fila 1: sin el
+    T = Image.new("RGBA", (TS * N, TS * 3), (0, 0, 0, 0))                           # filas: el artillero, nadie, Raven
     for i in range(N):
-        T.alpha_composite(turret(i * 2 * math.pi / N), (i * TS, 0)); T.alpha_composite(turret(i * 2 * math.pi / N, False), (i * TS, TS))
+        for r, who in enumerate((GUNNER, None, RAVEN)): T.alpha_composite(turret(i * 2 * math.pi / N, who), (i * TS, r * TS))
     H.resize((H.width * 2, H.height * 2), Image.NEAREST).save("work/blocks/tank_hull.png")          # (a la escala del juego, x2)
     T.resize((T.width * 2, T.height * 2), Image.NEAREST).save("work/blocks/tank_turret.png")
     # vista previa: el tanque sobre la nieve del Canon apuntando a 8 de las 16 direcciones, a la escala del juego (x2)
     snow = Image.open("work/blocks/canon_preview.png").convert("RGBA").resize((1088 // 2, 1856 // 2), Image.NEAREST).crop((60, 160, 60 + 104, 160 + 110))
     prev = Image.new("RGBA", (8 * 104, 110))
     for k in range(8):
-        tile = snow.copy(); tile.alpha_composite(H, (12, 14)); tile.alpha_composite(turret(k * 2 * math.pi / 8), (12 + HW // 2 - TS // 2, 14 + 10))
+        tile = snow.copy(); tile.alpha_composite(H, (12, 14)); tile.alpha_composite(turret(k * 2 * math.pi / 8, RAVEN if k == 0 else GUNNER), (12 + HW // 2 - TS // 2, 14 + 10))
         prev.alpha_composite(tile, (k * 104, 0))
     prev.resize((prev.width * 2, prev.height * 2), Image.NEAREST).save("work/capturas/tanque_canon.png")
     if "--install" in sys.argv:

@@ -17,8 +17,10 @@ def canon_events
       door_exit CARGA, CARGA_TO_CANON[x], CP["gate"][0][1] + 1, 2
     })])
   end
-  NP["door"].each_with_index do |(x, y), i|                      # la puerta del Almacen de Cabezas Nucleares (la zona siguiente)
-    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(trigger: 1, list: cmds { say "La puerta del almacén de cabezas nucleares. Está cerrada." })])
+  closed = cmds { say "La puerta del almacén de cabezas nucleares. Está cerrada." }
+  NP["door"].each_with_index do |(x, y), i|                      # la puerta del Almacen de Cabezas Nucleares (la zona siguiente); tras
+    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(trigger: 1, list: closed),   #   el tanque, la primera vez, la charla por radio de Raven
+                                              page(trigger: 1, switch: SW_RAVEN, list: cmds { if_script("!$game_switches[#{SW_RADIO}]") { instance_exec(&RAVEN_RADIO) }; say "La puerta del almacén de cabezas nucleares. Está cerrada." })])
   end
   NP["cameras"].each_with_index do |(x, y), i|                   # (las de la puerta miran mas lejos)
     ev[10 + i] = camera(10 + i, x, y, i < 2 ? 7 : 6, on_switch: SW_CANON_CAMS)
@@ -50,30 +52,28 @@ def canon_events
   ev
 end
 
-# Vulcan Raven y su tanque (MGS1, cap. 7; tanque.rb). Al llegar al campo nevado aparece el tanque, Raven se presenta y le
-# dispara un aviso; despues, el minijuego del tanque; con tres granadas el artillero sale volando y empieza el combate.
-# Ganado: Raven le da la MT89 (Ida y Vuelta) y Snake coge la tarjeta del artillero. Si pierde, al volver a entrar la
-# pelea empieza otra vez sin la presentacion (interruptor D).
-TANK_EV, RAVEN_EV, SCENE_EV, GUNNER_EV = 40, 42, 41, 43
+# Vulcan Raven y su tanque (MGS1, cap. 7; tanque.rb). La pelea es el propio tanque, sin combate Pokemon. Al llegar al campo
+# nevado aparece el tanque y Raven, asomado por la escotilla, se presenta y le dispara un aviso; luego se mete y empieza el
+# minijuego. Con tres granadas el tanque medio explota y el artillero sale despedido: a su lado queda su tarjeta (en una
+# Poke Ball). Al ir a abrir la puerta del almacen, la charla de Raven con su Jefe y Ocelot por radio, con Raven y sus
+# cuervos encima del acantilado. Si sale del mapa a media pelea, al volver empieza otra vez sin la presentacion (D).
+TANK_EV, SCENE_EV, RAVEN_EV, GUNNER_EV, CARD_EV = 40, 41, 42, 43, 44
+CROWS = [45, 46, 47, 48]
+SW_RADIO = 135                                                   # ya ha sido la charla por radio de Raven
 TRIGGER_ROW = 36                                                 # al llegar aqui (subiendo desde las rocas)
-def raven_on(on) = "e = $game_map.events[#{RAVEN_EV}]; $game_self_switches[[#{CANON}, #{RAVEN_EV}, 'A']] = #{on}; $game_map.need_refresh = true"
 def raven_events(ev)
   ev[TANK_EV] = event(TANK_EV, "Tanque", 16, 11, [page(through: true), page(self_sw: "A", through: true)])   # (lo dibuja tanque.rb)
-  ev[RAVEN_EV] = event(RAVEN_EV, "Raven", 16, 9, [page(through: true), page(self_sw: "A", graphic: "raven", dir: 2, through: true, on_top: true)])   # (de pie sobre la torreta)
   ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", 19, 12, [page(through: true),
                                                          page(self_sw: "A", graphic: "genome_down", dir: 2, list: cmds { say "Está inconsciente." })])
+  ev[CARD_EV] = item_ball(CARD_EV, 20, 12, ":KEYCARD3", switch: SW_RAVEN)   # (la tarjeta del artillero, a su lado)
   start = cmds {
-    script "$PokemonGlobal.mg_entrance = [#{CANON}, 16, #{TRIGGER_ROW + 2}, 8]"   # (si cae, CONTINUAR le deja aqui)
     if_else("$game_self_switches[[#{CANON}, #{SCENE_EV}, 'D']]", proc {   # reintento: directo a la pelea
       say "Raven: ¡Vamos, luchemos!"
     }, proc {
-      script "MGTank.tank.moveto(16, 7); $game_self_switches[[#{CANON}, #{TANK_EV}, 'A']] = true; $game_map.need_refresh = true"
+      script "MGTank.tank.moveto(16, 7); MGTank.who = :raven; $game_self_switches[[#{CANON}, #{TANK_EV}, 'A']] = true; $game_map.need_refresh = true"
       script "MGCam.look(16, 12, 1.2)"
-      se "MGS alert"
       move_nowait TANK_EV, [[:speed, 2]] + [:down] * 4; wait_moves
       say "???: Este es territorio de Raven."
-      script raven_on(true)
-      wait 10
       script 'MGIntro.location("VULCAN RAVEN", "Operaciones Especiales FOX-HOUND")'
       say "Raven: Alaska no es sitio para un Ekans... Y no te dejaré pasar."
       say "Raven: ¡Enviadle un mensaje!"
@@ -82,36 +82,22 @@ def raven_events(ev)
       script "$game_player.instance_variable_set(:@direction_fix, true); $game_player.jump(0, 1)"   # (salta atras en el ultimo segundo)
       wait 16; script "$game_player.instance_variable_set(:@direction_fix, false)"
       say "Raven: ¡Ja, ja, ja! Muy bien, tu sitio es el suelo. ¡Debes gatear por el suelo como el Ekans que eres!"
-      script raven_on(false)
+      script "MGTank.who = nil"; se "Door exit"                      # (se mete en el tanque)
       say "Raven: ¡Vamos, luchemos!"
-      script 'MGIntro.instructions(["Lejos del tanque, su cañón te apunta. Cuando veas el marcador, ¡apártate!", "Una granada chaff lo deja ciego un rato, y las rocas te cubren.", "Cerca del tanque el cañón no te alcanza, pero el artillero te dispara si estás delante.", "Ponte a un lado o detrás y pulsa el botón A para meter una granada por la escotilla. Con tres bastará."])'
+      script 'MGIntro.instructions(["Lejos del tanque, su cañón te apunta. Cuando veas el marcador, ¡apártate!", "Una granada chaff lo deja ciego un rato, y las rocas te cubren.", "Cerca del tanque el cañón no te alcanza, pero el artillero asoma y te dispara si estás delante.", "Ponte a un lado o detrás y pulsa el botón A para meter una granada por la escotilla. Con tres bastará."])'
     })
     script "MGTank.start"
     self_switch "C", true
   }
-  battle = cmds {
-    se "Battle damage super"                                        # el artillero sale volando y cae en la nieve
-    script "t = MGTank.tank; g = $game_map.events[#{GUNNER_EV}]; g.moveto(t.x + 1, t.y - 2); g.through = true; $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
+  finale = cmds {
+    script "MGTank.stage(21, 13)"                                    # (el tanque en su sitio)
+    3.times do |k|                                                    # el tanque medio explota...
+      script "MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, #{[16, 15, 17][k]}, #{[9, 10, 8][k]}); $game_screen.start_shake(8, 16, 14)"
+    end
+    se "Battle damage super"                                         # ...y el artillero sale despedido
+    script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(17, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
     script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(2, 3)"; wait 24
-    script raven_on(true) + "; e.moveto(MGTank.tank.x, MGTank.tank.y - 2)"
-    say "Raven: ¡Ja, ja, ja! Eres bueno, Ekans. Pero aún no has visto a mis cuervos."
-    script 'setBattleRule("weather", :Hail)'                         # (nieve: la de la 9.a generacion, no hace dano)
-    if_else('TrainerBattle.start(:RAVEN, "Raven")', proc { self_switch "E", true },
-            proc { script raven_on(false) + "; $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = false"   # (todo como antes de la pelea)
-                   %w[B A C].each { |c| self_switch c, false }; self_switch "D", true })
-  }
-  after = cmds {
-    script "MGTank.stage(#{GUNNER_EV}, 19, 14)"                      # (cada uno en su sitio)
-    script raven_on(true) + "; e.moveto(16, 9)"
-    say "Raven: ¡Ja, ja, ja! Al luchar estás como poseído por un demonio. Los cuervos y yo lo hemos visto."
-    say "Raven: Toma. Los cuervos van y vuelven... como esta técnica."
-    script "pbReceiveItem(:TM89)"
-    say "Raven: Tú y yo volveremos a combatir. El cuervo de mi frente lo ha visto."
-    script raven_on(false); se "Door exit"                           # (vuelve a meterse en el tanque)
-    move -1, [:up]                                                   # el artillero: la tarjeta
-    say "Snake: El soldado llevaba una tarjeta..."
-    script "pbReceiveItem(:KEYCARD3)"
-    switch SW_RAVEN, true
+    switch SW_RAVEN, true                                            # (aparece su tarjeta a su lado)
     script "MGVial.boss_heal"                                        # (como en MGS1, al acabar la escena del jefe)
     self_switch "F", true
   }
@@ -119,7 +105,37 @@ def raven_events(ev)
     page(trigger: 4, list: cmds { if_script("$game_player.y <= #{TRIGGER_ROW}") { self_switch "A", true } }),
     page(self_sw: "A", trigger: 3, list: start),
     page(self_sw: "C"),                                              # (el minijuego, en tanque.rb)
-    page(self_sw: "B", trigger: 3, list: battle),
-    page(self_sw: "E", trigger: 3, list: after),
+    page(self_sw: "B", trigger: 3, list: finale),
     page(self_sw: "F")])
+  # la charla por radio (la primera vez que va a abrir la puerta tras el tanque): Raven, encima del acantilado, y sus
+  # cuervos (Murkrow) que pasan volando por encima de la montana hacia la puerta
+  ev[RAVEN_EV] = event(RAVEN_EV, "Raven", 29, 2, [page(through: true), page(self_sw: "A", graphic: "raven", dir: 4, through: true, on_top: true)])
+  CROWS.each_with_index do |id, i|
+    ev[id] = event(id, "Cuervo", 33, i, [page(through: true), page(self_sw: "A", graphic: "Followers/MURKROW", dir: 4, through: true, on_top: true, step_anime: true, speed: 5)])
+  end
 end
+
+RAVEN_RADIO = proc {
+  script "MGCam.look(23, 5, 1.2)"
+  script (CROWS + [RAVEN_EV]).map { |id| "$game_self_switches[[#{CANON}, #{id}, 'A']] = true" }.join("; ") + "; $game_map.need_refresh = true"
+  CROWS.each_with_index { |id, i| move_nowait id, [[:wait, i * 6]] + [:left] * (12 + i) + [:down] * 2 + [:left] * 2 + [:up] * 5 }
+  move RAVEN_EV, [[:speed, 2], :left, :left, :left, :turn_down]
+  say "Raven: Bien, Jefe. Espero que esté contento: tiene la tarjeta."
+  say "Liquid: Jugaremos con él un ratito más."
+  say "Raven: Sería conveniente no subestimarlo."
+  say "Liquid: ¿Qué te ha parecido?"
+  say "Raven: Es justo como dijo. Al luchar, está como poseído por un demonio. Como usted."
+  say "Ocelot: ¿Lo ve? Ya se lo dije... Pero le mataré."
+  say "Raven: General Iván. Oí decir que le quitó una mano además de la dignidad."
+  say "Ocelot: ¡Mide tus palabras, brujo!"
+  say "Raven: En la lengua de los sioux, «sioux» significa Ekans. Un animal al que hay que temer."
+  say "Ocelot: Ahora es mío. Cuando vuelva a verlo, me encargaré de él."
+  say "Liquid: ¡Aún no! No le mates todavía..."
+  say "Raven: Él y yo volveremos a combatir."
+  say "Ocelot: ¿La predicción de siempre?"
+  say "Raven: Sí. El cuervo de mi cabeza está sediento de su sangre."
+  move RAVEN_EV, [:up, :up]                                        # (se va por lo alto)
+  script (CROWS + [RAVEN_EV]).map { |id| "$game_self_switches[[#{CANON}, #{id}, 'A']] = false" }.join("; ") + "; $game_map.need_refresh = true"
+  script "MGCam.back(0.8)"
+  switch SW_RADIO, true
+}

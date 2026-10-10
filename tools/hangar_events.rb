@@ -15,11 +15,12 @@ HANGAR = 78
 UP_DUCT = [82, DPH["up"]["hole"][0] + 1, DPH["up"]["hole"][1], 6]   # la escalerilla sube al conducto de arriba: a la derecha de la trampilla
 LOW_DUCT = [83, DPH["low"]["exit"][0] + 1, DPH["low"]["exit"][1], 6]   # la boca del muro este vuelve al conducto de abajo
 
-# objeto en el suelo, en su Poke Ball (las MT, en la dorada: Characters/Object ball tm, de tools/item_icons.py)
-def item_ball(id, x, y, item, qty = 1)
+# objeto en el suelo, en su Poke Ball (las MT, en la dorada: Characters/Object ball tm, de tools/item_icons.py); con switch,
+# no aparece hasta que se enciende
+def item_ball(id, x, y, item, qty = 1, switch: nil)
   g = item.start_with?(":TM") && File.exist?("game/Graphics/Characters/Object ball tm.png") ? "Object ball tm" : "Object ball"
-  event(id, "Item", x, y, [page(graphic: g, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } }),
-                           page(self_sw: "A")])
+  ball = page(graphic: g, switch: switch, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } })
+  event(id, "Item", x, y, (switch ? [page(through: true)] : []) + [ball, page(self_sw: "A")])
 end
 
 # Canon (minas.rb): Voltorb enterrados y, entre ellos, objetos camuflados. Los dos parecen un objeto en el suelo (como los

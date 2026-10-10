@@ -1,19 +1,19 @@
 #===============================================================================
-# Pokemon Metal Gear: el tanque de Vulcan Raven en el Canon (MGS1, cap. 7), antes del combate.
+# Pokemon Metal Gear: el tanque de Vulcan Raven en el Canon (MGS1, cap. 7): la pelea es el propio tanque (sin combate).
 # El tanque (M1, tools/tank_sprite.py) va y viene despacio por la explanada; su torreta gira hacia Snake.
 #   - Lejos: el canon le apunta y, al tenerle en la mira, pone un marcador en su casilla y dispara (un segundo despues): si
 #     sigue ahi o al lado, dana a sus Pokemon. Una granada chaff le deja ciego (la torreta gira sin rumbo) y las rocas
 #     le tapan.
 #   - Cerca (a RANGE_NEAR casillas o menos), el canon ya no le alcanza: el artillero asoma por la escotilla y le dispara si
 #     esta delante del tanque. A los lados o detras no le ve: con el boton A, Snake mete una granada por la escotilla.
-#     Tres granadas y el artillero sale volando: el combate con Raven (sus Pokemon pierden 1/6 de vida por granada).
+#     Tres granadas: el tanque medio explota y el artillero sale despedido (y suelta la tarjeta).
 # Lo que pierde Snake nunca baja a sus Pokemon de la mitad (pbMGHurtParty).
-# La escena es el evento "Raven" (tools/canon_events.rb): MGTank.start al acabar la presentacion; al terminar, su
-# interruptor B (pagina del combate). El tanque se ve desde que llega (interruptor A del evento del tanque).
+# La escena es el evento "Raven y el tanque" (tools/canon_events.rb): MGTank.start al acabar la presentacion (en ella
+# Raven asoma por la escotilla: MGTank.who = :raven); al terminar, su interruptor B (el final). El tanque se ve desde que
+# llega (interruptor A del evento del tanque). Por la escotilla, el artillero solo asoma para disparar (cerca de Snake).
 #===============================================================================
 module MGTank
   MAP, SCENE_EV, TANK_EV = 91, 41, 40
-  SW_RAVEN = 133                  # Raven derrotado (tools/canon_events.rb)
   ROWS = [11, 15]                 # filas entre las que va y viene (la fila de delante del casco, la del evento)
   SPEED = 2                       # (Snake anda a 3)
   RANGE_NEAR = 3                  # a esta distancia del casco (o menos), el canon no le alcanza
@@ -26,10 +26,10 @@ module MGTank
   MAX_HITS = 3
   HIT_LINES = [_INTL("Raven: ¡Ugh! ¿Una granada? Ja, ja... No está mal, Ekans."),
                _INTL("Raven: ¡Grrr! ¡Cerrad esa escotilla!")]
-  TURRET_W = 144                  # fotograma de la torreta (Pictures/tank_turret: 16 direcciones; fila 0 con el artillero)
+  TURRET_W = 144                  # fotograma de la torreta (Pictures/tank_turret: 16 direcciones; filas: el artillero, nadie, Raven)
   module_function
 
-  class << self; attr_reader :hits; end
+  class << self; attr_reader :hits; attr_accessor :who; end
   def now = System.uptime
   def ss(ch, v = nil) = v.nil? ? $game_self_switches[[MAP, SCENE_EV, ch]] : ($game_self_switches[[MAP, SCENE_EV, ch]] = v)
   def tank = $game_map.events[TANK_EV]
@@ -56,12 +56,12 @@ module MGTank
     $game_map.need_refresh = true
   end
 
-  # tras el combate: el tanque en su sitio, el artillero tirado a su lado y Snake delante (con un fundido si hace falta)
-  def stage(gunner_ev, px, py)
-    t = tank; g = $game_map.events[gunner_ev]
-    placed = [t.x, t.y, g.x, g.y, $game_player.x, $game_player.y] == [16, ROWS[0], 19, ROWS[0] + 1, px, py]
-    MGFade.fade_out if !placed
-    t.moveto(16, ROWS[0]); g.moveto(19, ROWS[0] + 1)
+  # para el final: el tanque en su sitio (donde se queda) y Snake a un lado (con un fundido si hace falta)
+  def stage(px, py)
+    t = tank
+    return if [t.x, t.y, $game_player.x, $game_player.y] == [16, ROWS[0], px, py]
+    MGFade.fade_out
+    t.moveto(16, ROWS[0])
     $game_player.moveto(px, py); $game_player.turn_up; $game_player.center(px, py)
   end
 
@@ -186,8 +186,8 @@ module MGTank
     sx = t.screen_x; sy = t.screen_y                                    # (abajo en el centro de su casilla)
     @hull.x = sx; @hull.y = sy; @hull.z = sy
     k = ((@ang || 0) / (2 * Math::PI) * 16).round % 16
-    gun = !(@on && now < @duck_until) && !$game_switches[SW_RAVEN] && (@hits || 0) < MAX_HITS
-    @turret.src_rect.set(k * TURRET_W, gun ? 0 : TURRET_W, TURRET_W, TURRET_W)
+    row = @who == :raven ? 2 : (active? && now >= @duck_until && dist <= RANGE_NEAR + 1) ? 0 : 1   # (el artillero asoma a disparar)
+    @turret.src_rect.set(k * TURRET_W, row * TURRET_W, TURRET_W, TURRET_W)
     @turret.x = sx - 80 + 8; @turret.y = sy - 180 + 20; @turret.z = sy + 1
     @mark.visible = !@lock.nil? && (now * 8).to_i.even?
     if @lock
@@ -225,11 +225,3 @@ class Game_Map
     __mg_tank_passable(x, y, d, self_event)
   end
 end
-
-# lo que les han quitado las granadas a sus Pokemon
-EventHandlers.add(:on_trainer_load, :mg_tank_grenades,
-  proc { |tr|
-    next if !tr || tr.trainer_type != :RAVEN || MGTank.hits.to_i <= 0
-    tr.party.each { |pk| pk.hp = pk.totalhp - (pk.totalhp * MGTank.hits / 6) }
-  }
-)
