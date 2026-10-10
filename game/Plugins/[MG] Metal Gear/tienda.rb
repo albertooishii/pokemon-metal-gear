@@ -1,0 +1,89 @@
+#===============================================================================
+# Pokemon Metal Gear: placas de identificacion y la tienda de Johnny Sasaki (como el buhonero de Resident Evil 4).
+#   - Cada guardia estrangulado o vencido deja su placa (una por guardia: MGTags.take, accion.rb y el combate del guardia).
+#   - Johnny las cambia por objetos que no se reparten por el mapa (docs/objetos.md): evolutivos que no son piedras,
+#     equipables buenos y mejoras. Su surtido crece con la historia (STOCK: [interruptor o nil, {objeto => placas}]).
+#===============================================================================
+module MGTags
+  STOCK = [
+    [nil, { HPUP: 2, PROTEIN: 2, IRON: 2, CALCIUM: 2, ZINC: 2, CARBOS: 2, WHITEHERB: 2, MENTALHERB: 2,
+            METALCOAT: 3, KINGSROCK: 3, DRAGONSCALE: 3, UPGRADE: 3, RARECANDY: 5 }],
+    [133, { PPUP: 3, PROTECTOR: 3, ELECTIRIZER: 3, MAGMARIZER: 3, REAPERCLOTH: 3, RAZORCLAW: 3, RAZORFANG: 3,   # (tras el
+            DUBIOUSDISC: 4, PRISMSCALE: 3, DEEPSEATOOTH: 2, DEEPSEASCALE: 2,                                     #   tanque de Raven)
+            FOCUSSASH: 4, EXPERTBELT: 4, LEFTOVERS: 5, ASSAULTVEST: 6, LIFEORB: 7, CHOICEBAND: 8, CHOICESPECS: 8, CHOICESCARF: 8 }]
+  ]
+  module_function
+
+  def taken = ($PokemonGlobal.mg_tags ||= {})                          # [mapa, evento] de cada guardia ya "desplacado"
+  def spent = ($PokemonGlobal.mg_tags_spent ||= 0)
+  def count = taken.size - spent
+  def spend(n) = ($PokemonGlobal.mg_tags_spent = spent + n)
+  def prices = STOCK.select { |sw, _| sw.nil? || $game_switches[sw] }.map(&:last).reduce({}, :merge)
+
+  # la placa del guardia (una vez por guardia)
+  def take(ev)
+    k = [$game_map.map_id, ev.id]
+    return if taken[k]
+    taken[k] = true
+    pbSEPlay("MGS item equip")
+    pbMessage(_INTL("Snake se ha quedado con la placa de identificación del soldado. Placas: {1}.", count))
+  end
+
+  def shop
+    pbMessage(_INTL("Johnny: Ugh... Mi estómago... ¿Eh? ¿Placas? Si me traes placas, te cambio cosas. Aún me queda algo de material..."))
+    loop do
+      cmd = pbMessage(_INTL("Johnny: ¿Qué te llevas? (Placas: {1})", count), [_INTL("Ver el material"), _INTL("Nada")], 2)
+      break if cmd != 0
+      scene = MGTagMart_Scene.new
+      MGTagMartScreen.new(scene, prices.keys).pbBuyScreen
+    end
+    pbMessage(_INTL("Johnny: Vuelve cuando tengas más placas... y si ves papel higiénico, tráemelo."))
+  end
+end
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_tags, :mg_tags_spent
+end
+
+class MGTagAdapter < PokemonMartAdapter
+  def getMoney = MGTags.count
+  def getPrice(item, _selling = false) = MGTags.prices[GameData::Item.get(item).id] || 1
+  def getDisplayPrice(item, selling = false) = _INTL("{1} pl.", getPrice(item, selling))
+  def canSell?(_item) = false
+end
+
+class MGTagMart_Scene < PokemonMart_Scene
+  def pbRefresh
+    super
+    @sprites["moneywindow"].text = _INTL("Placas:\n<r>{1}", MGTags.count)
+  end
+end
+
+class MGTagMartScreen < PokemonMartScreen
+  def initialize(scene, stock)
+    super
+    @adapter = MGTagAdapter.new
+  end
+
+  def pbBuyScreen
+    @scene.pbStartBuyScene(@stock, @adapter)
+    loop do
+      item = @scene.pbChooseBuyItem
+      break if !item
+      name, plural, price = @adapter.getName(item), @adapter.getNamePlural(item), @adapter.getPrice(item)
+      next pbDisplayPaused(_INTL("Johnny: No tienes placas suficientes.")) if @adapter.getMoney < price
+      qty = @scene.pbChooseNumber(_INTL("¿Cuántos {1}?", plural), item, [@adapter.getMoney / price, Settings::BAG_MAX_PER_SLOT].min)
+      next if qty == 0
+      next if !pbConfirm(_INTL("¿{1} {2} por {3} placas?", qty, qty > 1 ? plural : name, price * qty))
+      added = 0
+      qty.times { break if !@adapter.addItem(item); added += 1 }
+      if added < qty
+        added.times { @adapter.removeItem(item) }
+        next pbDisplayPaused(_INTL("No te cabe en la mochila."))
+      end
+      MGTags.spend(price * qty)
+      pbDisplayPaused(_INTL("Johnny: Toma. Y no le digas a nadie de dónde lo has sacado.")) { pbSEPlay("Mart buy item") }
+    end
+    @scene.pbEndBuyScene
+  end
+end

@@ -240,7 +240,7 @@ end
 def fuga_events(ev)
   ev[JOHNNY] = event(JOHNNY, "Johnny", 18, 12, [page, page(graphic: "johnny_down", dir: 2, switch: SW_MUJER, step_anime: true, list: cmds {
     say "Está inconsciente... y le han dejado sin nada de ropa."
-  })])
+  }), page(graphic: "johnny_down", dir: 2, switch: SW_FUGA_FIN, step_anime: true, list: cmds { script "MGTags.shop" })])   # (despues: la tienda de placas)
   ev[MUJER] = event(MUJER, "Mujer", 21, 10, [page, page(graphic: "trainer_GENOMESOLDIER_interior", dir: 4, switch: SW_MUJER), page(switch: SW_FUGA_FIN)])
   ev[POKE] = event(POKE, "Pokemon de la mujer", 18, 10, [page(through: true), page(switch: SW_SOLDADOS, through: true, step_anime: true)])
   (SPOKES + [SNPOKE]).each { |i| ev[i] = event(i, "Pokemon", 13, 22, [page, page(switch: SW_SOLDADOS, through: true, step_anime: true), page(switch: SW_FUGA_FIN)]) }

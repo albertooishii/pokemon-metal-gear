@@ -54,7 +54,7 @@ def b2_events
   ev[46] = item_ball(46, 20, 29, ":GREATBALL", 2)                               # (MGS1: municion; aqui abajo, Ocaso Ball)
   ev[47] = item_ball(47, 11, 5, ":CHAFFGRENADE")                              # cuartos de detras del muro del fondo (con C4)
   ev[48] = item_ball(48, 28, 5, ":MAGNET")                                     # cuarto del C4 (MGS1: municion y C4): objetos para llevar,
-  ev[95] = item_ball(95, 28, 3, ":METALCOAT")                                  #   en medio y al fondo, pegado a la estanteria
+  ev[95] = item_ball(95, 28, 3, ":TM23")                                  #   en medio y al fondo, pegado a la estanteria
   ev[58] = item_ball(58, 30, 29, ":TM34")                                      # armeria de nivel 2 (MGS1: el FA-MAS; con la tarjeta de Baker): las armas son MT
   ev[110] = chest(110, 33, 30, B2, ":MINEDETECTOR"); ev[111] = chest_side(111, 32, 30, B2, 110)   #   y el detector de minas (MGS1, cap. 7)
   # guardias de la Armeria: uno sube y baja por el pasillo del centro; el otro cruza el de en medio
