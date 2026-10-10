@@ -426,11 +426,12 @@ class Scene_Map
   end
 end
 
-# lo que pierden los Pokemon de Snake por una trampa (cables de Ocelot, Voltorb enterrados): nunca por debajo de la mitad
-def pbMGHurtParty(frac)
+# lo que pierden los Pokemon de Snake por una trampa (cables de Ocelot, Voltorb enterrados): nunca por debajo de la mitad;
+# con lethal (el tanque de Raven), hasta debilitarse
+def pbMGHurtParty(frac, lethal = false)
   $player.party.each do |pk|
     next if pk.fainted?
-    floor = (pk.totalhp / 2.0).ceil
+    floor = lethal ? 0 : (pk.totalhp / 2.0).ceil
     hp = [pk.hp - [(pk.totalhp * frac).floor, 1].max, floor].max
     pk.hp = hp if hp < pk.hp
   end

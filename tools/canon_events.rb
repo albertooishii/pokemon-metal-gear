@@ -123,6 +123,10 @@ def raven_events(ev)
     page(trigger: 4, list: cmds { if_script("$game_player.y <= #{TRIGGER_ROW}") { self_switch "A", true } }),
     page(self_sw: "A", trigger: 3, list: start),
     page(self_sw: "C"),                                              # (el minijuego, en tanque.rb)
+    page(self_sw: "G", trigger: 3, list: cmds {                      # el tanque ha acabado con Snake: GAME OVER; al continuar,
+      %w[A C G].each { |c| self_switch c, false }; self_switch "D", true   #   la pelea otra vez, sin la presentacion
+      script "pbStartOver(true)"
+    }),
     page(self_sw: "B", trigger: 3, list: finale),
     page(self_sw: "F")])
   # la charla por radio: Raven, en la escotilla del tanque siniestrado, saca sus cuervos (salen de ella)

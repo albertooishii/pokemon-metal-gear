@@ -10,7 +10,8 @@
 #     artillero sale despedido, cae muerto en la nieve y desaparece, y asoma otro (el segundo, con su frase). La tercera:
 #     el tanque medio explota, el ultimo artillero queda en el suelo (con la tarjeta al lado) y el tanque se va
 #     deslizando por la nieve, dando vueltas, hasta chocar a la derecha, bajo la torreta (MGTank.crash).
-# Lo que pierde Snake nunca baja a sus Pokemon de la mitad (pbMGHurtParty).
+# El tanque puede acabar con Snake: sus golpes pueden debilitar a sus Pokemon (pbMGHurtParty, lethal) y, si caen todos,
+# GAME OVER (pagina G del evento de la escena: al continuar, la pelea empieza otra vez sin la presentacion).
 # La escena es el evento "Raven y el tanque" (tools/canon_events.rb): MGTank.start al acabar la presentacion (en ella
 # Raven asoma por la escotilla: MGTank.who = :raven); al terminar, su interruptor B (el final). El tanque se ve desde que
 # llega (interruptor A del evento del tanque). Por la escotilla, el artillero solo asoma para disparar (cerca de Snake).
@@ -53,6 +54,13 @@ module MGTank
   end
 
   def stop = (@on = false; @lock = nil)
+
+  # dano que puede matar: si caen todos sus Pokemon, se acaba (la pagina G de la escena lanza el GAME OVER)
+  def hurt(frac)
+    pbMGHurtParty(frac, true)
+    return if $player.able_pokemon_count > 0
+    stop; pbBGSStop; ss("G", true); $game_map.need_refresh = true
+  end
 
   def finish
     stop; ss("B", true)
@@ -131,7 +139,7 @@ module MGTank
       pbSEPlay("MGS tank cannon")
       MGMoveAnim.play(:EXPLOSION, TANK_EV, x, y)
       $game_screen.start_shake(7, 14, 12)
-      pbMGHurtParty(SHELL_HIT) if (x - $game_player.x).abs <= 1 && (y - $game_player.y).abs <= 1
+      hurt(SHELL_HIT) if (x - $game_player.x).abs <= 1 && (y - $game_player.y).abs <= 1
       return
     end
     return if now < @next_shot || d.abs > 0.2 || on_screen? || !clear_shot?
@@ -145,7 +153,7 @@ module MGTank
     @next_burst = now + BURST_GAP
     (pbMessage(TAUNT); @taunt = false) if @taunt
     MGMoveAnim.play(:PINMISSILE, TANK_EV, $game_player.x, $game_player.y, fps: 14, path: true)
-    pbMGHurtParty(GUN_HIT)
+    hurt(GUN_HIT)
   end
 
   # va y viene entre sus filas; con Snake a la vista, delante o detras de el, va a por el y, si le pilla, le arrolla
@@ -162,7 +170,7 @@ module MGTank
 
   # le pasa por encima: dana a sus Pokemon y Snake sale despedido a un lado, fuera de las cadenas
   def crush
-    pbSEPlay("Battle damage super"); $game_screen.start_shake(8, 16, 12); pbMGHurtParty(CRUSH_HIT)
+    pbSEPlay("Battle damage super"); $game_screen.start_shake(8, 16, 12); hurt(CRUSH_HIT)
     p = $game_player; side = p.x >= tank.x ? 1 : -1
     [side, -side].each do |sd|
       tx = tank.x + (3 * sd)
