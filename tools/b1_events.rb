@@ -303,26 +303,26 @@ def fuga_events(ev)
     se "Battle recall"; script "MGScene.hide(#{POKE})"
     # van hacia la salida del bloque... y la puerta se abre desde fuera: entran los pesados y salta la alarma
     move_nowait -1, [:down, :down, :down, :down, :down]
-    script "MGScene.walk(#{MUJER}, 17, 15, 2, first: :v)"
+    script "MGScene.walk(#{MUJER}, 17, 15, 2, first: :h)"   # (por fuera del muro del lavabo)
     wait_moves
     se "Door enter"; move(4, OPEN_LEAF); switch SW_B1_DOOR1, true; switch SW_SOLDADOS, true
     script "MGAlert.hold!"                                           # ¡alarma! (musica y radar, hasta que dejan de venir)
     script "MGScene.walk(#{s1}, 14, 18, 8, first: :v); MGScene.walk(#{s3}, 13, 18, 8, first: :v)"   # irrumpen unos pasos
     move -1, [:turn_down]; move MUJER, [:turn_down]
     say "Snake: Parece ser que vamos a retrasarnos."
-    # los soldados avanzan (arriba y luego a la derecha) y les hacen retroceder a la derecha de la sala, sin darles la espalda
-    move_nowait MUJER, [:turn_left, :dir_fix_on, :down, :right, :right, :right, :dir_fix_off]
-    move_nowait -1, [:turn_left, :dir_fix_on, [:wait, 8], :right, :right, :right, :right, :dir_fix_off]   # (despues de que ella deje su casilla)
-    move_nowait s1, [:up, :up, :up, :right, :right, :right]
-    move_nowait s3, [[:wait, 4], :up, :up, :right, :right, :right, :right]
+    # los soldados avanzan (arriba) y les hacen retroceder un poco, sin darles la espalda (todo a la izquierda del lavabo)
+    move_nowait MUJER, [:turn_left, :dir_fix_on, :down, :dir_fix_off]
+    move_nowait -1, [:turn_left, :dir_fix_on, [:wait, 8], :right, :dir_fix_off]   # (despues de que ella deje su casilla)
+    move_nowait s1, [:up, :up, :up]
+    move_nowait s3, [[:wait, 4], :up, :up, :right]
     wait_moves
-    script "MGScene.walk(#{s1}, 17, 15, 6); MGScene.walk(#{s3}, 17, 16, 6)"   # (ya estan; si algun paso se salto, lo completan)
+    script "MGScene.walk(#{s1}, 14, 15, 6); MGScene.walk(#{s3}, 14, 16, 6)"   # (ya estan; si algun paso se salto, lo completan)
     # cada uno saca su primer Pokemon delante: ellos primero; Snake, el primero de su equipo que pueda luchar
-    script "MGScene.send_out(#{SPOKES[0]}, \"Followers/#{SOLDADO_POKE[0]}\", 18, 15, 6); MGScene.send_out(#{SPOKES[2]}, \"Followers/#{SOLDADO_POKE[2]}\", 18, 16, 6)"
-    script "MGScene.send_out(#{SNPOKE}, MGScene.follower($player.first_able_pokemon), 19, 15, 4)"
-    script "MGScene.send_out(#{POKE}, \"Followers/GROWLITHE\", 19, 16, 4)"
+    script "MGScene.send_out(#{SPOKES[0]}, \"Followers/#{SOLDADO_POKE[0]}\", 15, 15, 6); MGScene.send_out(#{SPOKES[2]}, \"Followers/#{SOLDADO_POKE[2]}\", 15, 16, 6)"
+    script "MGScene.send_out(#{SNPOKE}, MGScene.follower($player.first_able_pokemon), 16, 15, 4)"
+    script "MGScene.send_out(#{POKE}, \"Followers/GROWLITHE\", 16, 16, 4)"
     # los que vienen despues entran ya a su sitio, con su Pokemon (ella no se atreve con el suyo)
-    out = proc { |k, y| script "MGScene.walk(#{SOLDADOS[k]}, 17, #{y}, 6, first: :v); MGScene.send_out(#{SPOKES[k]}, \"Followers/#{SOLDADO_POKE[k]}\", 18, #{y}, 6)" }
+    out = proc { |k, y| script "MGScene.walk(#{SOLDADOS[k]}, 14, #{y}, 6, first: :v); MGScene.send_out(#{SPOKES[k]}, \"Followers/#{SOLDADO_POKE[k]}\", 15, #{y}, 6)" }
     pesado_battle([s1], ["Papa"])
     # justo al acabar cada combate de Snake, ella acaba con el suyo (en el mapa, sin jugar)
     say "Snake: ¿Qué está haciendo? No piense, ¡ataque!"
@@ -332,30 +332,30 @@ def fuga_events(ev)
     # entran dos mas: uno frente a cada uno
     instance_exec(1, 15, &out); instance_exec(3, 16, &out)
     script "MGScene.recall(#{POKE})"; wait 10
-    script "MGScene.send_out(#{POKE}, \"Followers/PAWNIARD\", 19, 16, 4)"
+    script "MGScene.send_out(#{POKE}, \"Followers/PAWNIARD\", 16, 16, 4)"
     pesado_battle([s2], ["Quebec"], shout: "¡Está aquí! ¡Abatidle!")
     say "Snake: ¿¡No me oyes!? ¡Ataca!"
     say "Mujer: ¡Pawniard, a por él!"
     instance_exec(&hit); script "MGScene.down(#{s4}, \"genome_down_pesado\"); MGScene.recall(#{SPOKES[3]})"; wait 20; script "MGScene.vanish(#{s4})"
     script "MGScene.recall(#{POKE})"; wait 10
-    script "MGScene.send_out(#{POKE}, \"Followers/GROWLITHE\", 19, 16, 4)"
+    script "MGScene.send_out(#{POKE}, \"Followers/GROWLITHE\", 16, 16, 4)"
     # vienen mas: ella cura al equipo y luchan juntos
     move MUJER, [:turn_up]; move -1, [:turn_down]
     say "Mujer: ¡Vienen más! Toma, cura a los tuyos. No pienso cargar contigo."
     script "MGVial.heal_party"
     say "¡El equipo de \\PN se ha recuperado por completo!"
     # los dos ultimos suben a la vez, uno detras del otro (desde la puerta: arriba y luego a la derecha)
-    move_nowait s5, [:up] * 7 + [:right] * 4
-    move_nowait s6, [[:wait, 20]] + [:up] * 6 + [:right] * 4
+    move_nowait s5, [:up] * 7 + [:right]
+    move_nowait s6, [[:wait, 20]] + [:up] * 6 + [:right]
     wait_moves
-    script "MGScene.walk(#{s5}, 17, 15, 6); MGScene.walk(#{s6}, 17, 16, 6)"   # (ya estan; si algun paso se salto, lo completan)
-    script "MGScene.send_out(#{SPOKES[4]}, \"Followers/#{SOLDADO_POKE[4]}\", 18, 15, 6); MGScene.send_out(#{SPOKES[5]}, \"Followers/#{SOLDADO_POKE[5]}\", 18, 16, 6)"
+    script "MGScene.walk(#{s5}, 14, 15, 6); MGScene.walk(#{s6}, 14, 16, 6)"   # (ya estan; si algun paso se salto, lo completan)
+    script "MGScene.send_out(#{SPOKES[4]}, \"Followers/#{SOLDADO_POKE[4]}\", 15, 15, 6); MGScene.send_out(#{SPOKES[5]}, \"Followers/#{SOLDADO_POKE[5]}\", 15, 16, 6)"
     move -1, [:turn_left]; move MUJER, [:turn_left]
     pesado_battle([s5, s6], ["Tango", "Uniform"], partner: true, shout: "¡Son dos! ¡Acabad con ellos!")
     script "MGScene.recall(#{SNPOKE}); MGScene.recall(#{POKE})"              # cada uno guarda el suyo
     script "MGAlert.release"                                         # ya no vienen mas: evasion, y se acaba sola
     # ya no vienen mas: van juntos hacia la puerta; ella sale al pasillo a asegurarse de que no hay nadie
-    move_nowait -1, [:left, :left, :left, :left, :left, :left, :down, :down, :down, :turn_left]
+    move_nowait -1, [:left, :left, :left, :down, :down, :down, :turn_left]
     script "MGScene.walk(#{MUJER}, 13, 18, 2, first: :h)"
     wait_moves
     script "MGScene.walk(#{MUJER}, 13, 23, 2)"
