@@ -77,7 +77,7 @@ module MGGrate
   # el ultimo personaje de la vista se pone en pie (su charset normal) y anda por el camino [[x, y], ...] (pies)
   def walk(path, charset = CHARSET)
     a = @actors.reject { |c| c[:door] }.last or return
-    a[:spr].bitmap = RPG::Cache.character(charset, 0); a[:cut] = 0; a[:talk] = false
+    a[:spr].bitmap = RPG::Cache.character(charset, 0); a[:cut] = 0; a[:talk] = false; a[:wait] = 0   # (la parada del camino anterior, fuera)
     a[:path] = [[a[:x], a[:y], 0]] + path.map { |x, y| [x, y, 0] } + [[path[-1][0], path[-1][1], 99_999]]; a[:idx] = 1
     loop do
       Graphics.update; Input.update; pbUpdateSceneMap
