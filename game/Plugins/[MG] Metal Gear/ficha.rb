@@ -5,10 +5,10 @@
 # vuelta; boton B: salir.
 #===============================================================================
 module MGCard
-  # jefes en orden: nombre que se ve, su tira (Graphics/UI/Ficha/strip_<x>), cuando se le ha visto y cuando se le ha
+  # jefes en orden (los de FOX-HOUND de la presentacion, con el Ninja en vez de Decoy Octopus): nombre que se ve, su tira (Graphics/UI/Ficha/strip_<x>), cuando se le ha visto y cuando se le ha
   # vencido en combate (interruptores). Tres estados: sin ver ("?"), visto (en sombra, con su nombre) y vencido (en color)
   BOSSES = [["OCELOT", "OCELOT", 130, 131], ["NINJA", "NINJA", nil, nil], ["MANTIS", "MANTIS", nil, nil], ["WOLF", "WOLF", nil, nil],
-            ["RAVEN", "RAVEN", 133, nil], ["REX", "REX", nil, nil], ["LIQUID", "LIQUID", nil, nil]]   # (Raven: se
+            ["RAVEN", "RAVEN", 133, nil], ["LIQUID", "LIQUID", nil, nil]]   # (Raven: se
                                                                                     #   le ve en el tanque; se le vence en el almacen)
   BASE, SHADOW = Color.new(190, 235, 195), Color.new(24, 60, 40)
   ROW_Y = [86, 112, 144, 226, 258, 288]                                # centro de cada dato en la tarjeta (sus franjas: 100-124,
