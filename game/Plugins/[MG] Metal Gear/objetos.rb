@@ -112,7 +112,7 @@ end
 # Granada aturdidora
 #-------------------------------------------------------------------------------
 module MGGuard
-  STUN_RADIUS = 6
+  STUN_REACH  = [Settings::SCREEN_WIDTH / 64, Settings::SCREEN_HEIGHT / 64]   # casillas a cada lado de Snake: lo que se ve en pantalla
   STUN_TIME   = 8.0
 
   # Fogonazo: toda la pantalla se queda blanca un instante y se apaga poco a poco (por encima de todo, tambien
@@ -154,26 +154,16 @@ module MGGuard
     pbWait(0.25)
     held.each { |g, t| g.instance_variable_set(:@move_type, t) }
     @held = false
-    $game_map.events.each_value do |g|                                  # el fogonazo despierta a los dormidos cercanos
-      next if !sleeping?(g) || (g.x - $game_player.x).abs + (g.y - $game_player.y).abs > STUN_RADIUS
-      wake(g, :stun)
-    end
-    log = ["[#{Time.now.strftime('%T')}] aturdidora: mapa #{$game_map.map_id}, Snake en #{$game_player.x},#{$game_player.y}" +
-           (MGLevel.map? ? " (#{MGLevel.upper?($game_player) ? 'arriba' : 'abajo'})" : "")]   # (temporal)
+    $game_map.events.each_value { |g| wake(g, :stun) if sleeping?(g) && in_blast?(g) }   # el fogonazo despierta a los dormidos
     guards.each do |g|                                                  # y aturde a los que lo ven
-      dist = (g.x - $game_player.x).abs + (g.y - $game_player.y).abs
-      ray = clear_ray?($game_map, g.x, g.y, $game_player.x, $game_player.y)
-      log << "  #{g.id} en #{g.x},#{g.y}: activo=#{g.mg_guard_active?} estado=#{g.mg_guard_state} dist=#{dist} rayo=#{ray}" +
-             (MGLevel.map? ? " #{MGLevel.upper?(g) ? 'arriba' : 'abajo'}" : "")
-      next if !g.mg_guard_active? || dist > STUN_RADIUS || !ray
-      g.mg_stun!(STUN_TIME); log[-1] += " -> ATURDIDO"
+      g.mg_stun!(STUN_TIME) if g.mg_guard_active? && in_blast?(g) && clear_ray?($game_map, g.x, g.y, $game_player.x, $game_player.y)
     end
-    File.open("mg_aturdidora.log", "a") { |f| f.puts(log) } rescue nil
     fogonazo
   ensure
     @held = false
   end
   def self.held? = @held
+  def self.in_blast?(g) = (g.x - $game_player.x).abs <= STUN_REACH[0] && (g.y - $game_player.y).abs <= STUN_REACH[1]
 end
 
 #-------------------------------------------------------------------------------
