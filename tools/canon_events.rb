@@ -59,13 +59,13 @@ end
 # Vulcan Raven y su tanque (MGS1, cap. 7; tanque.rb). La pelea es el propio tanque, sin combate Pokemon. Al llegar al campo
 # nevado aparece el tanque y Raven, asomado por la escotilla, se presenta y le dispara un aviso; luego se mete y empieza el
 # minijuego. Con tres granadas el tanque medio explota, el artillero sale despedido (a su lado queda su tarjeta, en una
-# Poke Ball) y el tanque se va dando vueltas por la nieve hasta chocar a la izquierda, dejando libre la puerta. Al ir a abrir la puerta del almacen, la charla de Raven con su Jefe y Ocelot por radio, con Raven y sus
+# Poke Ball) y el tanque se va dando vueltas por la nieve hasta chocar a la derecha, bajo la torreta, dejando libre la puerta. Al ir a abrir la puerta del almacen, la charla de Raven con su Jefe y Ocelot por radio, con Raven y sus
 # cuervos encima del acantilado. Si sale del mapa a media pelea, al volver empieza otra vez sin la presentacion (D).
 TANK_EV, SCENE_EV, GUNNER_EV, CARD_EV = 40, 41, 43, 44
 CROWS = { 45 => :ROOKIDEE, 46 => :MURKROW, 47 => :MURKROW, 48 => :HONCHKROW }   # los cuervos de Raven (su equipo)
 DOOR_WALK = [17, 7]                                              # delante de la puerta del almacen (tras coger la tarjeta)
-HATCH = [6, 14]                                                  # la escotilla del tanque siniestrado (MGTank::WRECK)
-CROW_SPOTS = [[9, 12], [9, 14], [4, 10], [8, 10]]                # donde se pone cada cuervo al salir (alrededor del tanque)
+HATCH = [24, 23]                                                  # la escotilla del tanque siniestrado (MGTank::WRECK)
+CROW_SPOTS = [[21, 22], [21, 24], [23, 20], [26, 20]]               # donde se pone cada cuervo al salir (alrededor del tanque)
 CROW_DOOR = [[15, 4], [17, 3], [16, 5], [18, 4]]                 # sobre la puerta del almacen
 CROW_GONE = [[15, -3], [17, -4], [16, -3], [18, -4]]             # (por encima, fuera del mapa: perdidos de vista)
 SW_RADIO = 135                                                   # ya ha sido la charla por radio de Raven
@@ -113,7 +113,7 @@ def raven_events(ev)
     se "Battle damage super"                                         # ...y el artillero sale despedido
     script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(17, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
     script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(2, 3)"; wait 24
-    script "MGTank.crash"                                            # (y el tanque, por la nieve, hasta chocar a la izquierda)
+    script "MGTank.crash"                                            # (y el tanque, por la nieve, hasta chocar a la derecha)
     script "pbBGSFade(1.5); $game_map.autoplay"                      # (se para el motor y vuelve la musica del mapa)
     switch SW_RAVEN, true                                            # (aparece su tarjeta a su lado; se cura al entrar en el almacen)
     self_switch "F", true

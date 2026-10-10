@@ -9,7 +9,7 @@
 #     por detras (no le ve): desde ahi, con el boton A, Snake mete una granada por la escotilla. Cada granada: el
 #     artillero sale despedido, cae muerto en la nieve y desaparece, y asoma otro (el segundo, con su frase). La tercera:
 #     el tanque medio explota, el ultimo artillero queda en el suelo (con la tarjeta al lado) y el tanque se va
-#     deslizando por la nieve, dando vueltas, hasta chocar a la izquierda (MGTank.crash).
+#     deslizando por la nieve, dando vueltas, hasta chocar a la derecha, bajo la torreta (MGTank.crash).
 # Lo que pierde Snake nunca baja a sus Pokemon de la mitad (pbMGHurtParty).
 # La escena es el evento "Raven y el tanque" (tools/canon_events.rb): MGTank.start al acabar la presentacion (en ella
 # Raven asoma por la escotilla: MGTank.who = :raven); al terminar, su interruptor B (el final). El tanque se ve desde que
@@ -18,7 +18,7 @@
 module MGTank
   MAP, SCENE_EV, TANK_EV, GUNNER_EV = 91, 41, 40, 43
   SW_RAVEN = 133                  # tanque vencido (tools/canon_events.rb): desde entonces, siniestrado en WRECK
-  WRECK = [6, 16]                 # donde acaba tras la explosion: a la izquierda, por encima de la torreta (sin tapar la puerta)
+  WRECK = [24, 25]                # donde acaba tras la explosion: a la derecha, bajo la torreta de la camara (sin tapar la puerta)
   ROWS = [11, 20]                 # filas entre las que va y viene (la fila de delante del casco, la del evento)
   SPEED = 2                       # (Snake anda a 3)
   GRENADE_RANGE = 2               # para meter la granada por la escotilla
