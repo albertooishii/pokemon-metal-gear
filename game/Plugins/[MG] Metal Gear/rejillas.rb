@@ -74,6 +74,24 @@ module MGGrate
     end
   end
 
+  # el ultimo de la vista se va andando (de pie: su charset normal) por el camino [[x, y], ...] (pies) y desaparece al final
+  # (p. ej. por una puerta)
+  def walk_out(path, charset = CHARSET)
+    a = @actors.last or return
+    a[:spr].bitmap = RPG::Cache.character(charset, 0); a[:cut] = 0; a[:talk] = false
+    a[:path] = [[a[:x], a[:y], 0]] + path.map { |x, y| [x, y, 0] } + [[path[-1][0], path[-1][1], 99_999]]; a[:idx] = 1
+    loop do
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if a[:x] == path[-1][0] && a[:y] == path[-1][1]
+    end
+    pbSEPlay("Door exit")
+    t = System.uptime
+    while (k = (System.uptime - t) / 0.4) < 1
+      a[:spr].opacity = 255 * (1 - k); Graphics.update; Input.update; pbUpdateSceneMap
+    end
+    a[:spr].visible = false
+  end
+
   def update                                                                      # por tiempo real (no por fotogramas: va igual a 60 o a 144 Hz)
     return if !active?
     now = System.uptime; dt = [now - (@last || now), 0.1].min; @last = now; @clock = (@clock || 0) + dt

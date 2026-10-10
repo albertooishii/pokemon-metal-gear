@@ -87,7 +87,7 @@ def duct_b1_events
       say "Soldado: ...Este maldito resfriado."
       say "Soldado: Odio Alaska."
       say "Soldado: Cielo santo. Esa mujer tiene un tipazo."
-      script "MGGrate.leave(-40); MGGrate.close"
+      script "MGGrate.walk_out([[412, 258], [412, 196]]); MGGrate.close"   # se levanta y sale por la puerta del lavabo
       self_switch "A", true
     }),
     page(self_sw: "A")])
