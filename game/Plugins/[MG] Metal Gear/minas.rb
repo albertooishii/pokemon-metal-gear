@@ -29,7 +29,7 @@ module MGMines
     pbMessage(_INTL("¡Había un Voltorb enterrado y ha usado Explosión! Tu equipo ha sufrido daños."))
   end
 
-  # boton A delante o encima: un Voltorb localizado, combate (ganado o capturado, ya no esta); un objeto visto, se coge
+  # boton A delante o encima: un Voltorb localizado, combate (salvo si se pierde, ya no esta); un objeto visto, se coge
   def try_use
     return if !Input.trigger?(Input::USE) || $game_player.moving? || $game_system.map_interpreter.running? ||
               $game_temp.message_window_showing || $game_temp.in_menu
@@ -39,7 +39,8 @@ module MGMines
     return if !m
     return m.start if m.name != "Voltorb"
     pbMessage(_INTL("¡Esta Poké Ball es un Voltorb enterrado!"))
-    gone(m) if [1, 4].include?(WildBattle.start_core(Pokemon.new(:VOLTORB, LEVEL)))
+    gone(m) if [1, 3, 4, 5].include?(WildBattle.start_core(Pokemon.new(:VOLTORB, LEVEL)))   # (ganado, huido, capturado o los dos
+                                                                                               #   debilitados: ya no esta)
   end
 
   # visibles solo con las gafas; con ellas, el tinte rojizo de la vision termica
