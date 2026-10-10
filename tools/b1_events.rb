@@ -47,7 +47,8 @@ def b1_events
   # objetos: en MGS1 aqui no hay nada (la municion esta al fondo del conducto: una Racion Doble, duct_b1_events); por
   # nuestra cuenta, una Racion Doble en la papelera del Jefe y Cafeina en la otra
   ev[19] = trash_can(19, *B1P["bins"][0], ":SUPERPOTION")           # la Racion Doble, escondida en la papelera del Jefe
-  ev[46] = trash_can(46, *B1P["bins"][1], ":AWAKENING")                           # la de la celda de la mujer: vacia
+  ev[46] = trash_can(46, *B1P["bins"][1], ":AWAKENING")
+  ev[51] = trash_can(51, *B1P["bins"][2])                           # la del lavabo                           # la de la celda de la mujer: vacia
   # el Jefe DARPA, sentado en su catre (es la senal del radar: "Objetivo"); tras el ataque, su cuerpo en el suelo
   ev[JEFE] = event(JEFE, "Objetivo Jefe DARPA", 13, 5, [page(graphic: "anderson", dir: 2), page(switch: SW_JEFE_MUERTO)])   # de pie (se sienta en la escena)
   ev[CUERPO] = event(CUERPO, "Jefe DARPA", 13, 5, [page, page(graphic: "anderson_down", dir: 2, switch: SW_JEFE_MUERTO, through: true)])
@@ -82,7 +83,7 @@ def duct_b1_events
   ev[2] = event(2, "Lavabo", wx, wy + 1, [                          # al acercarse a la rejilla, una sola vez
     page(trigger: 1, list: cmds {
       move -1, [:turn_up, [:wait, 10]]
-      script "MGGrate.open(:b1_wc) { MGGrate.place(368, 224, 2) }"
+      script "MGGrate.open(:b1_wc) { MGGrate.place(390, 276, 4, sit: 16) }"   # (sentado en el vater, de lado: sin las piernas)
       say "Soldado: ...Este maldito resfriado."
       say "Soldado: Odio Alaska."
       say "Soldado: Cielo santo. Esa mujer tiene un tipazo."

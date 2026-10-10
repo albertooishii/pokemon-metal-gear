@@ -50,7 +50,8 @@ module MGGrate
   end
 
   # un soldado suelto en la vista (x, y de los pies), p. ej. el del lavabo del B1
-  def place(x, y, dir = 2, charset = CHARSET) = (@actors << actor(x, y, dir, nil, charset))
+  # sit: px de abajo que no se ven (sentado: el vater le tapa las piernas)
+  def place(x, y, dir = 2, charset = CHARSET, sit: 0) = (@actors << actor(x, y, dir, nil, charset).merge(cut: sit))
 
   # Snake quita la rejilla: los barrotes desaparecen (se ve la sala sin ellos)
   def remove_bars
@@ -97,7 +98,8 @@ module MGGrate
       end
       a[:frame] = moving ? (@clock * 6).floor % 4 : (a[:talk] ? [0, 0, 2, 0][(@clock * 3).floor % 4] : 0)
       row = { 2 => 0, 4 => 1, 6 => 2, 8 => 3 }[a[:dir]]
-      a[:spr].src_rect.set(a[:frame] * a[:fw], row * a[:fh], a[:fw], a[:fh])
+      a[:spr].src_rect.set(a[:frame] * a[:fw], row * a[:fh], a[:fw], a[:fh] - a[:cut].to_i)
+      a[:spr].oy = a[:fh] - a[:cut].to_i
       a[:spr].x = a[:x].round; a[:spr].y = a[:y].round
     end
   end
