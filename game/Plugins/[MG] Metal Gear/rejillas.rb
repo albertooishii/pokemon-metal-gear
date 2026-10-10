@@ -74,22 +74,27 @@ module MGGrate
     end
   end
 
-  # el ultimo de la vista se va andando (de pie: su charset normal) por el camino [[x, y], ...] (pies) y desaparece al final
-  # (p. ej. por una puerta)
-  def walk_out(path, charset = CHARSET)
-    a = @actors.last or return
+  # el ultimo personaje de la vista se pone en pie (su charset normal) y anda por el camino [[x, y], ...] (pies)
+  def walk(path, charset = CHARSET)
+    a = @actors.reject { |c| c[:door] }.last or return
     a[:spr].bitmap = RPG::Cache.character(charset, 0); a[:cut] = 0; a[:talk] = false
     a[:path] = [[a[:x], a[:y], 0]] + path.map { |x, y| [x, y, 0] } + [[path[-1][0], path[-1][1], 99_999]]; a[:idx] = 1
     loop do
       Graphics.update; Input.update; pbUpdateSceneMap
       break if a[:x] == path[-1][0] && a[:y] == path[-1][1]
     end
-    pbSEPlay("Door exit")
-    t = System.uptime
-    while (k = (System.uptime - t) / 0.4) < 1
-      a[:spr].opacity = 255 * (1 - k); Graphics.update; Input.update; pbUpdateSceneMap
+  end
+
+  # una puerta de hoja en la vista (x, y de su pie), cerrada; open_door la abre como en el mapa (OPEN_LEAF: la hoja se
+  # mete en el muro)
+  def door(x, y, charset = "door_b1") = (@actors << actor(x, y, 2, nil, charset).merge(door: true)).last[:spr].z = 9
+  def open_door
+    d = @actors.find { |a| a[:door] } or return
+    pbSEPlay("Door enter")
+    [4, 6, 8].each do |dir|
+      d[:dir] = dir; t = System.uptime
+      (Graphics.update; Input.update; pbUpdateSceneMap) while System.uptime - t < 0.05
     end
-    a[:spr].visible = false
   end
 
   def update                                                                      # por tiempo real (no por fotogramas: va igual a 60 o a 144 Hz)
@@ -123,8 +128,8 @@ module MGGrate
   end
 
   # asomarse: la vista queda abierta hasta que se pulsa un boton
-  def peek(view)
-    open(view)
+  def peek(view, &blk)
+    open(view, &blk)
     loop do
       Graphics.update; Input.update; pbUpdateSceneMap
       break if Input.trigger?(Input::USE) || Input.trigger?(Input::BACK)

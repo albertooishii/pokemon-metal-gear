@@ -64,7 +64,7 @@ hang.crop((2 * 32, 15 * 32, 2 * 32 + SW, 15 * 32 + SH)).save(OUT + "grate_hangar
 b1 = Image.open(OUT + "b1_preview.png").convert("RGBA")
 import json
 P1 = json.load(open(OUT + "b1_points.json"))
-for name, (x, yb) in [("door_b1", P1["door1"]), ("door_b1", P1["wc_door"])] + [("door_cell", c) for c in P1["cell_doors"]]:
+for name, (x, yb) in [("door_b1", P1["door1"])] + [("door_cell", c) for c in P1["cell_doors"]]:
     ch = Image.open(OUT + name + ".png").convert("RGBA"); fw, fh = ch.width // 4, ch.height // 4
     b1.alpha_composite(ch.crop((0, 0, fw, fh)), (x * 32 + 16 - fw // 2, (yb + 1) * 32 - fh))
 b1.crop((10 * 32 - 12, 9 * 32, 10 * 32 - 12 + SW, 9 * 32 + SH)).save(OUT + "grate_b1_wc.png")   # (sin llegar al conducto, a la derecha)
