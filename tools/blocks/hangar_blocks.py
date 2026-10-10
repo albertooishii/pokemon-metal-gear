@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from paintlib import dither_levels, rng
 from tanque import draw_tank
+from compuerta import draw_gate
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16; W, H = 36, 30; AW, AH = W * A, H * A
@@ -232,24 +233,8 @@ for (x0, y0, x1, y1) in FACES:
     for yy in range(fy0 + 14, fy1 - 10, 16): R(fx0, yy, fx1, yy + 1, "#323b41")            # juntas horizontales
     for xx in range(fx0 + 8, fx1 - 8, 16): R(xx, fy0 + 12, xx + 8, fy0 + 15, "#1d2328")      # rejillas de ventilacion
     R(fx0, fy0, fx1, fy0 + 2, "#8995a0"); R(fx0, fy1 - 3, fx1, fy1, "#1e2328")
-# puerta al Canon (MGS1): compuerta grande en el muro bajo la pasarela norte, a ras de suelo, con marco de aviso
-cx0, cx1 = CANYON[0] * A, (CANYON[1] + 1) * A; cy1 = (FACES[0][3] + 1) * A; cy0 = cy1 - 34
-R(cx0 - 4, cy0 - 4, cx1 + 4, cy1, "#262d33")
-for xx in range(cx0 - 4, cx1 + 4):                                                            # marco con rayas de aviso
-    for yy in range(cy0 - 4, cy0):
-        d.point((xx, yy), fill=C("#a8913e" if ((xx + yy) // 4) % 2 == 0 else "#1c2026"))
-sy1 = cy0 + round((cy1 - cy0) * (1 - GATE / 4))                                             # donde acaba la persiana (sube al abrirse)
-if GATE:                                                                                      # por el hueco: oscuro (como las puertas
-    for k, yy in enumerate(range(cy0, cy1)):                                                  # del juego), con el suelo de la camara
-        R(cx0, yy, cx1, yy + 1, lerp("#101418", "#283036", k / (cy1 - cy0 - 1)))                 # estanca asomando abajo
-    R(cx0, cy1 - 7, cx1, cy1, "#3b454a"); R(cx0, cy1 - 7, cx1, cy1 - 6, "#56616a")
-    for xx in range(cx0 + 16, cx1, 32): R(xx, cy1 - 6, xx + 1, cy1, "#2f383d")              # (juntas de sus losas)
-for k, yy in enumerate(range(cy0, sy1)): R(cx0, yy, cx1, yy + 1, lerp("#5d6873", "#3e4851", (k + cy1 - sy1) / (cy1 - cy0 - 1)))   # compuerta (persiana)
-for yy in range(sy1 - 30, sy1 - 1, 5):
-    if yy >= cy0: R(cx0 + 2, yy, cx1 - 2, yy + 1, "#2f373e"); R(cx0 + 2, yy + 1, cx1 - 2, yy + 2, "#6d7883")
-if sy1 > cy0: R(cx0, sy1 - 3, cx1, sy1, "#20262b")                                          # su canto de abajo
-if GATE and sy1 < cy1: R(cx0, sy1, cx1, min(cy1, sy1 + 3), (8, 12, 22, 110))                 # y su sombra en el hueco
-R(cx1 + 6, cy0 + 8, cx1 + 12, cy0 + 18, "#26323e"); R(cx1 + 7, cy0 + 10, cx1 + 11, cy0 + 12, "#6fd08a" if GATE else "#e35548")   # lector: verde, abierta
+# puerta al Canon (MGS1): compuerta grande en el muro bajo la pasarela norte, a ras de suelo (compuerta.py)
+draw_gate(R, d, C, CANYON[0] * A, (CANYON[1] + 1) * A, (FACES[0][3] + 1) * A, GATE)
 # escaleras (como en el Helipuerto): suben hacia arriba, 4 peldanos por casilla, zancas a los lados
 def flight_up(x0, y0, x1, y1, X0=None, X1=None):
     X0, X1, Y0, Y1 = (X0 if X0 is not None else x0 * A), (X1 if X1 is not None else (x1 + 1) * A), y0 * A, (y1 + 1) * A; n = (Y1 - Y0) // 4

@@ -13,7 +13,7 @@ def canon_events
   ev = {}
   NP["gate"].each_with_index do |(x, y), i|                      # salida a la puerta de carga: pulsando abajo desde el felpudo; si
     ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds {   #   Raven ya cayo, al volver las camaras funcionan
-      script "$game_switches[#{SW_CANON_CAMS}] = true if $game_switches[#{SW_RAVEN}]"
+      script "$game_switches[#{SW_CANON_CAMS}] = true if $game_switches[#{SW_RAVEN}]; $game_switches[136] = true"   # (y la compuerta, abierta: se ha pasado por ella)
       door_exit CARGA, CARGA_TO_CANON[x], CP["gate"][0][1] + 1, 2
     })])
   end

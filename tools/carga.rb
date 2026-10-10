@@ -2,4 +2,5 @@
 # (despues de tools/hangar.rb)
 require_relative "blocks/blocks_map"; require_relative "carga_events"
 build_blocks_map(json: "work/blocks/carga_blocks.json", tileset_id: 35, map_id: CARGA, name: "Cargo Door", bgm: "Muelle", events: carga_events,
-                 switches: { SW_CARGA => "Hangar: Meryl abrio la puerta de carga" })
+                 switches: { SW_CARGA => "Hangar: Meryl abrio la puerta de carga", SW_CARGA_GATE => "Carga: compuerta del Canon abierta" })
+save_tile_swaps(CARGA, [[SW_CARGA_GATE, GATE_FRAMES[-1]]])                     # (abierta: al volver al mapa, ya abierta)
