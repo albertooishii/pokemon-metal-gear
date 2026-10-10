@@ -22,8 +22,8 @@ module MGTank
   SPEED = 2                       # (Snake anda a 3)
   GRENADE_RANGE = 2               # para meter la granada por la escotilla
   AIM_SPEED = 2.2                 # radianes por segundo
-  LOCK, RELOAD = 1.0, 2.4         # segundos con el marcador antes del disparo / entre disparos
-  BURST_GAP = 1.4                 # segundos entre rafagas del artillero
+  LOCK, RELOAD = 1.0, 3.5         # segundos con el marcador antes del disparo / entre disparos
+  BURST_GAP = 4.0                 # segundos entre rafagas del artillero (para poder acercarse)
   SHELL_HIT, GUN_HIT = 1.0 / 6, 1.0 / 12
   MAX_HITS = 3
   TAUNT = _INTL("Soldado: ¡A ver si te gusta esto!")                 # (el segundo artillero, antes de su primera rafaga)
