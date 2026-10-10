@@ -105,7 +105,7 @@ module MGTank
 
   def tick
     return if pbMapInterpreterRunning?
-    dt = [now - (@t || now), 0.1].min; @t = now
+    dt = (now - (@t || now)).clamp(0.0, 0.1); @t = now                   # (nunca hacia atras: p. ej. tras cargar la partida)
     if MGChaff.active?                                                  # ciego: la torreta gira sin rumbo
       @ang += 1.6 * dt; @lock = nil
     else
