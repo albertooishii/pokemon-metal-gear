@@ -18,7 +18,8 @@
 module MGTank
   MAP, SCENE_EV, TANK_EV, GUNNER_EV = 91, 41, 40, 43
   SW_RAVEN = 133                  # tanque vencido (tools/canon_events.rb): desde entonces, siniestrado en WRECK
-  WRECK = [24, 25]                # donde acaba tras la explosion: a la derecha, bajo la torreta de la camara (sin tapar la puerta)
+  PARK_X = 23                     # su columna (la del evento: tools/canon_events.rb)
+  WRECK = [31, 25]                # donde acaba tras la explosion: a la derecha, bajo la torreta de la camara (sin tapar la puerta)
   ROWS = [11, 20]                 # filas entre las que va y viene (la fila de delante del casco, la del evento)
   SPEED = 2                       # (Snake anda a 3)
   GRENADE_RANGE = 2               # para meter la granada por la escotilla
@@ -61,9 +62,9 @@ module MGTank
   # para el final: el tanque en su sitio (donde se queda) y Snake a un lado (con un fundido si hace falta)
   def stage(px, py)
     t = tank
-    return if [t.x, t.y, $game_player.x, $game_player.y] == [16, ROWS[0], px, py]
+    return if [t.x, t.y, $game_player.x, $game_player.y] == [PARK_X, ROWS[0], px, py]
     MGFade.fade_out
-    t.moveto(16, ROWS[0])
+    t.moveto(PARK_X, ROWS[0])
     $game_player.moveto(px, py); $game_player.turn_up; $game_player.center(px, py)
   end
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Texturas del exterior nevado de Shadow Moses, compartidas por los mapas de fuera (Helipuerto, Canon): la nieve (con
-destellos), el vacio y la roca de los acantilados (con vetas claras). Todas se repiten cada 128 px (8x8 casillas)."""
+destellos), el vacio y la roca de los acantilados (con vetas claras). Todas se repiten cada 128 px (8x8 casillas). Y la hierba alta nevada del kit Essentials-BW (snow_grass)."""
 import numpy as np
 from scipy import ndimage
 from paintlib import dither_levels, rng
@@ -21,3 +21,20 @@ def rock(AW, AH):
     tile = lambda t: np.tile(t, (AH // 64 + 1, AW // 64 + 1))[:AH, :AW]
     face = ramp("#2a3550", "#334060", "#3c4b6e", "#4a5a80")[dither_levels(tile(periodic(64, 33, ((2, 1.0),))), 4, 0.8)]
     return face, tile(periodic(64, 34, ((1.2, 1.0),))) > 0.66
+
+# hierba alta nevada del kit Essentials-BW (Outdoor_winter, a sus pixeles reales) en verdes de invierno: la baldosa de cada
+# casilla de una zona (esquinas, bordes y centro segun sus vecinas), de A px. La del Helipuerto (aprobada)
+def snow_grass(cells, A=16):
+    from PIL import Image
+    kit = np.asarray(Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")).astype(float)[128:224:2, 128:224:2]
+    lum = kit[..., :3] @ [0.3, 0.59, 0.11]; sol = kit[..., 3] > 250
+    cut = np.quantile(lum[sol], [0.22, 0.5, 0.78, 0.92])
+    winter = np.array([hexc(h)[:3] for h in ("#1d4a43", "#2c6a5c", "#3f8c74", "#68b092", "#eef4fb")], float)
+    snowy = kit.copy(); snowy[sol, :3] = winter[np.searchsorted(cut, lum[sol])]
+    out = {}
+    for (x, y) in cells:
+        col = 0 if (x - 1, y) not in cells else 2 if (x + 1, y) not in cells else 1
+        row = 0 if (x, y - 1) not in cells else 2 if (x, y + 1) not in cells else 1
+        out[(x, y)] = snowy[row * A:(row + 1) * A, col * A:(col + 1) * A].clip(0, 255).astype(np.uint8)
+    return out
+GRASS_ATTR = (0x40, 0, 2)                                                       # (paso de mata: Snake se hunde; etiqueta 2: hierba)

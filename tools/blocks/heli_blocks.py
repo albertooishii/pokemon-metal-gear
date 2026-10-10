@@ -16,7 +16,7 @@ from layout_heli import *
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16; AW, AH = W * A, H * A
 sys.path.insert(0, "tools/blocks")
-from nieve import P, hexc, ramp, periodic, VOID, SNOW, rock                    # (las mismas del Canon)
+from nieve import P, hexc, ramp, periodic, VOID, SNOW, rock, snow_grass, GRASS_ATTR                    # (las mismas del Canon)
 def tile_of(tex, x, y): return tex[(y % 8) * A:(y % 8 + 1) * A, (x % 8) * A:(x % 8 + 1) * A]
 def cellmask(cl):
     m = np.zeros((AH, AW), bool)
@@ -440,21 +440,12 @@ railing_side(WALK_L[2], WALK_L[3], True); railing_side(WALK_R[0], WALK_R[3], Fal
 railing([(x, y) for x, y in LANDING if (x, y + 1) not in STAIR1])
 PAR = np.asarray(par)
 
-# hierba alta nevada del kit (se deja como estaba: aprobada)
-kit = np.asarray(Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")).astype(float)[128:224:2, 128:224:2]
-lum = kit[..., :3] @ [0.3, 0.59, 0.11]; sol = kit[..., 3] > 250
-cut = np.quantile(lum[sol], [0.22, 0.5, 0.78, 0.92])
-WINTER = np.array([hexc(h)[:3] for h in ("#1d4a43", "#2c6a5c", "#3f8c74", "#68b092", "#eef4fb")], float)
-snowy = kit.copy(); snowy[sol, :3] = WINTER[np.searchsorted(cut, lum[sol])]
-GRASS = {}
-for (x, y) in SNOWGRASS:
-    col = 0 if (x - 1, y) not in SNOWGRASS else 2 if (x + 1, y) not in SNOWGRASS else 1
-    row = 0 if (x, y - 1) not in SNOWGRASS else 2 if (x, y + 1) not in SNOWGRASS else 1
-    GRASS[(x, y)] = snowy[row * A:(row + 1) * A, col * A:(col + 1) * A].clip(0, 255).astype(np.uint8)
+# hierba alta nevada del kit (se deja como estaba: aprobada; nieve.py)
+GRASS = snow_grass(SNOWGRASS, A)
 
 # =============================== CORTAR EN BLOQUES ===============================
 def cell_attr(x, y):
-    if (x, y) in SNOWGRASS: return (0x40, 0, 2)
+    if (x, y) in SNOWGRASS: return GRASS_ATTR
     return (0, 0, 0) if cls[y][x] in WALKABLE and (x, y) not in blocked_obj else (15, 0, 0)
 tiles, attrs, index = [], [], {}
 def add(t, at):

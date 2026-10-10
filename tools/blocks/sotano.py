@@ -59,6 +59,7 @@ class Floor:
         self.blocked, self.high = set(), set()
         self.behind, self.lintels, self.lintel_sides, self.cap_cells = set(), set(), set(), set()
         self.ledges = set()                                                     # saltos (como en Pokemon): se bajan saltando
+        self.grass = {}                                                         # hierba alta (salvajes): casilla -> baldosa (nieve.snow_grass)
 
     def tiled(self, t): return np.tile(t, (self.AH // t.shape[0] + 1, self.AW // t.shape[1] + 1, 1))[:self.AH, :self.AW]
     def paint(self, cs, tex):
@@ -221,7 +222,10 @@ class Floor:
                 t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[2][y - y0][x] = add(t, obj_attr(x, y))
                 t = AIR[y * A:(y + 1) * A, x * A:(x + 1) * A]
-                if t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 5, 0))       # (en el aire: no bloquea y tapa a quien pase por debajo)
+                if (x, y) in self.grass:                                        # hierba alta: capa 2, paso de mata y etiqueta de hierba
+                    g = Image.alpha_composite(Image.fromarray(self.grass[(x, y)]), Image.fromarray(np.ascontiguousarray(t)))
+                    layers[1][y - y0][x] = add(np.asarray(g), (0x40, 0, 2))
+                elif t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 5, 0))   # (en el aire: no bloquea y tapa a quien pase por debajo)
         extra = {**{k: add(t, (15, 0, 0)) for k, t in (extra_tiles or {}).items()}, **(extra or {})}   # baldosas sueltas (las pone un evento)
         extra.update({k: add(np.asarray(t), obj_attr(x, y)) for k, (x, y, t) in (swaps or {}).items()})
         cols = 8; rows = (len(tiles) + cols - 1) // cols

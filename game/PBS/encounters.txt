@@ -335,6 +335,15 @@ Cave,5
     60,RATTATA,6,8
     40,GRIMER,6,8
 #-------------------------------
+[091] # Shadow Moses Canyon (la zona de captura: hierba alta nevada a la izquierda de las rocas)
+Land,21
+    25,CUBCHOO,14,16
+    20,VANILLITE,14,16
+    20,SNEASEL,14,16
+    15,SNOVER,14,16
+    10,SWINUB,14,16
+    10,SNORUNT,14,16
+#-------------------------------
 [087] # Basement B1 Duct
 Cave,4
     100,ZUBAT,8,9

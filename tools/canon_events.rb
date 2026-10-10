@@ -8,6 +8,7 @@ SW_RAVEN = 133                                                   # Raven (el tan
 SW_CANON_CAMS = 134                                              # las camaras del Canon funcionan (al volver tras Raven)
 SW_WH_DOOR = 137                                                 # la puerta del almacen, abierta con la tarjeta de nivel 3
 NP = JSON.parse(File.read("work/blocks/canon_points.json"))
+OX = NP["ox"]                                                    # (columnas anadidas a la izquierda: la zona de captura)
 WH_FRAMES = gate_frames("work/blocks/canon_blocks.json", NP["door_cells"])   # (la puerta del almacen abriendose)
 CARGA_TO_CANON = NP["gate"].map(&:first).zip(CP["gate"].map(&:first)).to_h   # columna del Canon => la de la puerta de carga
 
@@ -44,15 +45,15 @@ def canon_events
     script "MGCodec.close"
     self_switch "A", true
   }), page(self_sw: "A")])
-  [[8, 52], [12, 50], [15, 47], [21, 51], [25, 49], [19, 44], [23, 39], [8, 38], [16, 42], [27, 52]].each_with_index do |(x, y), i|
+  [[8, 52], [12, 50], [15, 47], [21, 51], [25, 49], [19, 44], [23, 39], [8, 38], [16, 42], [27, 52]].map { |x, y| [OX + x, y] }.each_with_index do |(x, y), i|
     ev[20 + i] = buried_voltorb(20 + i, x, y, i == 8 ? "Electrode" : "Voltorb")   # el campo de minas, entre las rocas (uno, un Electrode)
   end
   raven_events(ev)
-  ev[30] = buried_item(30, 11, 53, ":SUPERPOTION")
-  ev[31] = buried_item(31, 20, 48, ":CHAFFGRENADE")
-  ev[32] = buried_item(32, 7, 44, ":SUPERPOTION")
-  ev[33] = item_ball(33, 25, 8, ":SUPERPOTION")                  # detras del armario y a la derecha del deposito (MGS1: racion
-  ev[34] = item_ball(34, 29, 9, ":CHAFFGRENADE", 2)                #   y chaff)
+  ev[30] = buried_item(30, OX + 11, 53, ":SUPERPOTION")
+  ev[31] = buried_item(31, OX + 20, 48, ":CHAFFGRENADE")
+  ev[32] = buried_item(32, OX + 7, 44, ":SUPERPOTION")
+  ev[33] = item_ball(33, OX + 25, 8, ":SUPERPOTION")                  # detras del armario y a la derecha del deposito (MGS1: racion
+  ev[34] = item_ball(34, OX + 29, 9, ":CHAFFGRENADE", 2)                #   y chaff)
   ev
 end
 
@@ -63,18 +64,18 @@ end
 # cuervos encima del acantilado. Si sale del mapa a media pelea, al volver empieza otra vez sin la presentacion (D).
 TANK_EV, SCENE_EV, GUNNER_EV, CARD_EV = 40, 41, 43, 44
 CROWS = { 45 => :ROOKIDEE, 46 => :MURKROW, 47 => :MURKROW, 48 => :HONCHKROW }   # los cuervos de Raven (su equipo)
-DOOR_WALK = [17, 7]                                              # delante de la puerta del almacen (tras coger la tarjeta)
-HATCH = [24, 23]                                                  # la escotilla del tanque siniestrado (MGTank::WRECK)
-CROW_SPOTS = [[21, 22], [21, 24], [23, 20], [26, 20]]               # donde se pone cada cuervo al salir (alrededor del tanque)
-CROW_DOOR = [[15, 4], [17, 3], [16, 5], [18, 4]]                 # sobre la puerta del almacen
-CROW_GONE = [[15, -3], [17, -4], [16, -3], [18, -4]]             # (por encima, fuera del mapa: perdidos de vista)
+DOOR_WALK = [OX + 17, 7]                                             # delante de la puerta del almacen (tras coger la tarjeta)
+HATCH = [OX + 24, 23]                                                 # la escotilla del tanque siniestrado (MGTank::WRECK)
+CROW_SPOTS = [[21, 22], [21, 24], [23, 20], [26, 20]].map { |x, y| [OX + x, y] }               # donde se pone cada cuervo al salir (alrededor del tanque)
+CROW_DOOR = [[15, 4], [17, 3], [16, 5], [18, 4]].map { |x, y| [OX + x, y] }                # sobre la puerta del almacen
+CROW_GONE = [[15, -3], [17, -4], [16, -3], [18, -4]].map { |x, y| [OX + x, y] }            # (por encima, fuera del mapa: perdidos de vista)
 SW_RADIO = 135                                                   # ya ha sido la charla por radio de Raven
 TRIGGER_ROW = 36                                                 # al llegar aqui (subiendo desde las rocas)
 def raven_events(ev)
-  ev[TANK_EV] = event(TANK_EV, "Tanque", 16, 11, [page(through: true), page(self_sw: "A", through: true)])   # (lo dibuja tanque.rb)
-  ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", 13, 12, [page(through: true),
+  ev[TANK_EV] = event(TANK_EV, "Tanque", OX + 16, 11, [page(through: true), page(self_sw: "A", through: true)])   # (lo dibuja tanque.rb)
+  ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", OX + 13, 12, [page(through: true),
                                                          page(self_sw: "A", graphic: "genome_down", dir: 2, step_anime: true, list: cmds { say "Está inconsciente." })])   # (con sus estrellitas)
-  ev[CARD_EV] = item_ball(CARD_EV, 12, 12, ":KEYCARD3", switch: SW_RAVEN, after: proc {   # (la tarjeta del artillero, a su lado; al
+  ev[CARD_EV] = item_ball(CARD_EV, OX + 12, 12, ":KEYCARD3", switch: SW_RAVEN, after: proc {   # (la tarjeta del artillero, a su lado; al
     script "MGDetour.walk($game_player, *#{DOOR_WALK.inspect}); $game_player.turn_up"   #   cogerla, Snake va solo a la puerta, la abre y, al
     instance_exec(&gate_unlock(SW_WH_DOOR)); wait 10       #   entrar, la charla por radio de Raven)
     instance_exec(&RAVEN_RADIO)
@@ -83,8 +84,8 @@ def raven_events(ev)
     if_else("$game_self_switches[[#{CANON}, #{SCENE_EV}, 'D']]", proc {   # reintento: directo a la pelea
       say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel'); pbBGSPlay('MGS tank engine', 55)"
     }, proc {
-      script "MGTank.tank.moveto(16, 7); MGTank.who = :raven; $game_self_switches[[#{CANON}, #{TANK_EV}, 'A']] = true; $game_map.need_refresh = true"
-      script "MGCam.look(16, 12, 1.2)"
+      script "MGTank.tank.moveto(#{OX + 16}, 7); MGTank.who = :raven; $game_self_switches[[#{CANON}, #{TANK_EV}, 'A']] = true; $game_map.need_refresh = true"
+      script "MGCam.look(#{OX + 16}, 12, 1.2)"
       script "pbBGSPlay('MGS tank engine', 55)"                       # (el motor, mientras dura la pelea)
       move_nowait TANK_EV, [[:speed, 2]] + [:down] * 4; wait_moves
       say "Raven: Este es territorio de Raven."
@@ -94,7 +95,7 @@ def raven_events(ev)
       script "pbSEPlay('MGS tank cannon'); MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, $game_player.x, $game_player.y - 1); $game_screen.start_shake(7, 14, 12)"
       script "$game_player.instance_variable_set(:@direction_fix, true); $game_player.jump(0, 1)"   # (salta atras en el ultimo segundo)
       wait 16; script "$game_player.instance_variable_set(:@direction_fix, false)"
-      script "MGCam.look(16, 10, 0.8)"                                 # (otra vez Raven: su nombre, como en MGS1, justo antes)
+      script "MGCam.look(#{OX + 16}, 10, 0.8)"                                 # (otra vez Raven: su nombre, como en MGS1, justo antes)
       script 'MGIntro.location("VULCAN RAVEN", "Operaciones Especiales FOX-HOUND")'
       say "Raven: ¡Ja, ja, ja! Muy bien, tu sitio es el suelo. ¡Debes gatear por el suelo como el Ekans que eres!"
       script "MGTank.who = nil"; se "Door exit"                      # (se mete en el tanque)
@@ -106,12 +107,12 @@ def raven_events(ev)
     self_switch "C", true
   }
   finale = cmds {
-    script "MGTank.stage(11, 14)"                                    # (el tanque en su sitio; Snake a la izquierda: el tanque se va a la derecha)
+    script "MGTank.stage(#{OX + 11}, 14)"                                    # (el tanque en su sitio; Snake a la izquierda: el tanque se va a la derecha)
     3.times do |k|                                                    # el tanque medio explota...
-      script "MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, #{[16, 15, 17][k]}, #{[9, 10, 8][k]}); $game_screen.start_shake(8, 16, 14)"
+      script "MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, #{OX + [16, 15, 17][k]}, #{[9, 10, 8][k]}); $game_screen.start_shake(8, 16, 14)"
     end
     se "Battle damage super"                                         # ...y el artillero sale despedido
-    script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(15, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
+    script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(#{OX + 15}, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
     script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(-2, 3)"; wait 24   # (cae a la izquierda: el tanque se va a la derecha)
     script "MGTank.crash"                                            # (y el tanque, por la nieve, hasta chocar a la derecha)
     script "pbBGSFade(1.5); $game_map.autoplay"                      # (se para el motor y vuelve la musica del mapa)

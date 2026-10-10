@@ -14,32 +14,35 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, cells, OUT
-from nieve import hexc, periodic, SNOW
+from nieve import hexc, periodic, SNOW, snow_grass
 from compuerta import gate_swaps
 from paintlib import rng
 
-W, H = 34, 58
+OX = 7                                                                                  # columnas que se anadieron a la izquierda (la zona de
+W, H = 34 + OX, 58                                                                      #   captura): lo demas del plano, desplazado
 # =============================== PLANO (el aprobado) ===============================
 FLOOR = set()
-for y in range(7, 23): FLOOR |= cells(4, y, 29, y)                                     # explanada del tanque
+for y in range(7, 23): FLOOR |= cells(OX + 4, y, OX + 29, y)                           # explanada del tanque
 for y, (x0, x1) in zip(range(23, 37), [(6, 27), (7, 26), (7, 26), (8, 25), (8, 25), (9, 24), (9, 24), (9, 24), (9, 24),
                                        (8, 25), (8, 25), (7, 26), (6, 27), (6, 27)]):    # campo nevado (se estrecha)
-    FLOOR |= cells(x0, y, x1, y)
-for y in range(37, 55): FLOOR |= cells(5, y, 28, y)                                    # las rocas
-FLOOR |= cells(13, 55, 20, 56) | cells(15, 57, 18, 57)                                 # ante la puerta de carga y su hueco
-BUILDING = (9, 1, 24, 6)                                                                # Almacen de Cabezas Nucleares (x0, y0, x1, y1)
-DOOR = (15, 18)                                                                         # su puerta (columnas), en la fila de abajo
-DEPOT = (26, 8, 28, 12)                                                                 # deposito cilindrico (la base, filas 11-12): con un
-CABINET = (24, 25, 12)                                                                  #   hueco a su derecha (hasta la pared) y por detras (hasta
+    FLOOR |= cells(OX + x0, y, OX + x1, y)
+for y in range(37, 55): FLOOR |= cells(OX + 5, y, OX + 28, y)                          # las rocas
+GRASS = cells(2, 41, 6, 51)                                                                   # la zona de captura (hierba alta nevada), a la
+FLOOR |= GRASS | cells(7, 44, OX + 5, 48)                                              #   izquierda de las rocas, y el paso hasta ella
+FLOOR |= cells(OX + 13, 55, OX + 20, 56) | cells(OX + 15, 57, OX + 18, 57)             # ante la puerta de carga y su hueco
+BUILDING = (OX + 9, 1, OX + 24, 6)                                                      # Almacen de Cabezas Nucleares (x0, y0, x1, y1)
+DOOR = (OX + 15, OX + 18)                                                               # su puerta (columnas), en la fila de abajo
+DEPOT = (OX + 26, 8, OX + 28, 12)                                                               # deposito cilindrico (la base, filas 11-12): con un
+CABINET = (OX + 24, OX + 25, 12)                                                                 #   hueco a su derecha (hasta la pared) y por detras (hasta
                                                                                         #   los tubos); el armario de al lado, vertical (columnas,
                                                                                         #   fila de la base)
-TOWERS = (4, 28)                                                                        # torretas de vigilancia, simetricas (columna
+TOWERS = (OX + 4, OX + 28)                                                                       # torretas de vigilancia, simetricas (columna
 TOWER_ROWS = (21, 22)                                                                   #   izquierda de cada una, 2x2 casillas)
-CAMERAS = [(14, 5), (19, 5), (TOWERS[0] + 1, 21), (TOWERS[1], 21)]                    # camaras (eventos): a los lados de la puerta y
+CAMERAS = [(OX + 14, 5), (OX + 19, 5), (TOWERS[0] + 1, 21), (TOWERS[1], 21)]                    # camaras (eventos): a los lados de la puerta y
                                                                                         #   colgadas del frente de cada torreta
-DRIFTS = [(7, 13, 26), (17, 25, 26), (9, 17, 30), (21, 24, 30), (6, 11, 34), (15, 26, 34)]   # lomas (x0, x1, fila)
-ROCKS = [(10, 40, 14, 43), (9, 46, 13, 48), (24, 41, 27, 46), (17, 38, 20, 40)]          # rocas del sur
-GATE = (15, 18)                                                                         # compuerta de la puerta de carga (fila 57)
+DRIFTS = [(OX + a, OX + b, y) for a, b, y in [(7, 13, 26), (17, 25, 26), (9, 17, 30), (21, 24, 30), (6, 11, 34), (15, 26, 34)]]   # lomas (x0, x1, fila)
+ROCKS = [(OX + a, b, OX + c, d) for a, b, c, d in [(10, 40, 14, 43), (9, 46, 13, 48), (24, 41, 27, 46), (17, 38, 20, 40)]]   # rocas del sur
+GATE = (OX + 15, OX + 18)                                                                        # compuerta de la puerta de carga (fila 57)
 
 F = Floor(W, H)
 AW, AH = W * A, H * A
@@ -58,7 +61,7 @@ fl = cmask(FLOOR)
 nz = np.tile(periodic(64, 41, ((3, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :AW]
 soft = ndimage.gaussian_filter(fl.astype(float), 9.0) + (nz - 0.5) * 0.08                # bordes en curva, sin escalones: el
 valley = soft > 0.22                                                                    #   valle se abre un poco por fuera del suelo
-valley |= fl | cmask(cells(13, 55, 20, H - 1))                                         # (todo lo pisable; la salida, recta hasta el borde)
+valley |= fl | cmask(cells(OX + 13, 55, OX + 20, H - 1))                                         # (todo lo pisable; la salida, recta hasta el borde)
 # cara de acantilado del kit Essentials-BW (Outdoor_winter: la del bloque elevado, dos niveles de roca con vetas), en sus
 # pixeles reales (van al doble) y pasada a la roca gris azulada de MGS segun su luz; se repite cada casilla
 KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
@@ -255,7 +258,7 @@ swaps = gate_swaps(F, DOOR[0] * A, (DOOR[1] + 1) * A, (BUILDING[3] + 1) * A, DOO
 # la puerta de carga (al sur), como la salida de un interior de Pokemon: su muro de acero visto desde arriba (con nieve) y, en
 # medio, la compuerta abierta (hueco oscuro) con el felpudo de rayas de aviso delante; se sale pulsando abajo desde el
 gx0, gx1, gy = GATE[0] * A, (GATE[1] + 1) * A, (H - 1) * A
-for cx0, cx1 in ((13, GATE[0] - 1), (GATE[1] + 1, 20)):
+for cx0, cx1 in ((OX + 13, GATE[0] - 1), (GATE[1] + 1, OX + 20)):
     X0, X1 = cx0 * A, (cx1 + 1) * A
     R(X0, gy, X1, gy + A, "#5d6873"); R(X0, gy, X1, gy + 5, "#e8eef5"); R(X0, gy + 5, X1, gy + 6, "#aeb9c7")   # tapa con nieve
     R(X0, gy + 6, X1, gy + 7, "#7a8692")
@@ -270,8 +273,9 @@ R(gx0, gy - 8, gx1, gy - 7, "#6b777c")
 # se pisa lo que se ve de valle (casi entera la casilla), no lo tapado
 cov = valley.reshape(H, A, W, A).mean(axis=(1, 3))
 walk = {(x, y) for y in range(H) for x in range(W) if cov[y, x] >= 0.75} - F.blocked
+F.grass = snow_grass(GRASS, A)
 F.save("canon", "Shadow Moses Canyon", walk, swaps=swaps)
 json.dump({"floor": sorted(map(list, FLOOR)), "arrive": [16, 56], "gate": [[x, H - 1] for x in range(GATE[0], GATE[1] + 1)],
-           "door": [[x, BUILDING[3]] for x in range(DOOR[0], DOOR[1] + 1)], "door_cells": sorted(DOOR_CELLS), "cameras": CAMERAS, "tank": [16, 14], "raven_meet": [16, 21]},
+           "door": [[x, BUILDING[3]] for x in range(DOOR[0], DOOR[1] + 1)], "door_cells": sorted(DOOR_CELLS), "cameras": CAMERAS, "ox": OX},
           open(OUT + "canon_points.json", "w"))
 print("canon listo")
