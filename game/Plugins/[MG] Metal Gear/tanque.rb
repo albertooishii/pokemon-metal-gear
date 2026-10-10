@@ -5,7 +5,7 @@
 #     casilla y dispara (un segundo despues): si sigue ahi o al lado, dana a sus Pokemon. Una granada chaff le deja ciego
 #     (la torreta gira sin rumbo) y las rocas le tapan.
 #   - Juntos en pantalla: el tanque va a por Snake y, si le pilla delante o detras, le arrolla (dana a sus Pokemon y
-#     le lanza a un lado); el artillero asoma por la escotilla y le dispara rafagas (espaciadas), salvo pegado al tanque por un lado o
+#     le lanza a un lado); el artillero asoma por la escotilla y le dispara rafagas (espaciadas) si esta cerca (GUN_RANGE), salvo pegado al tanque por un lado o
 #     por detras (no le ve): desde ahi, con el boton A, Snake mete una granada por la escotilla. Cada granada: el
 #     artillero sale despedido, cae muerto en la nieve y desaparece, y asoma otro (el segundo, con su frase). La tercera:
 #     el tanque medio explota, el ultimo artillero queda en el suelo (con la tarjeta al lado) y el tanque se va
@@ -24,6 +24,7 @@ module MGTank
   ROWS = [11, 20]                 # filas entre las que va y viene (la fila de delante del casco, la del evento)
   SPEED = 2                       # (Snake anda a 3)
   GRENADE_RANGE = 2               # para meter la granada por la escotilla
+  GUN_RANGE = 5                   # el artillero solo dispara de cerca (casillas hasta el casco)
   AIM_SPEED = 2.2                 # radianes por segundo
   LOCK, RELOAD = 1.0, 3.5         # segundos con el marcador antes del disparo / entre disparos
   BURST_GAP = 7.0                 # segundos entre rafagas del artillero (para poder acercarse)
@@ -149,7 +150,7 @@ module MGTank
 
   # juntos en pantalla: rafagas del artillero (si no esta agachado o recien caido, y si le ve)
   def gunner
-    return if now < @next_burst || now < @duck_until || !on_screen? || blind?
+    return if now < @next_burst || now < @duck_until || !on_screen? || dist > GUN_RANGE || blind?
     @next_burst = now + BURST_GAP
     (pbMessage(TAUNT); @taunt = false) if @taunt
     MGMoveAnim.play(:PINMISSILE, TANK_EV, $game_player.x, $game_player.y, fps: 14, path: true)
@@ -252,7 +253,7 @@ module MGTank
     end
     @hull.x = sx; @hull.y = sy - 84; @hull.z = sy; @hull.angle = angle   # (girando sobre el centro del casco)
     k = ((@ang || 0) / (2 * Math::PI) * 16).round % 16
-    row = @who == :raven ? 2 : (active? && now >= @duck_until && on_screen? && !blind?) ? 0 : 1   # (el artillero asoma a disparar)
+    row = @who == :raven ? 2 : (active? && now >= @duck_until && on_screen? && dist <= GUN_RANGE && !blind?) ? 0 : 1   # (asoma a disparar)
     @turret.src_rect.set(k * TURRET_W, row * TURRET_W, TURRET_W, TURRET_W)
     @turret.x = sx; @turret.y = sy - 84; @turret.z = sy + 1; @turret.angle = angle   # (su sitio en el casco: el mismo centro)
     @mark.visible = !@lock.nil? && (now * 8).to_i.even?
