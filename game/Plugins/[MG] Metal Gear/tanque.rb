@@ -4,7 +4,8 @@
 #   - Con el tanque fuera de la pantalla (MGS1): el canon le apunta y, al tenerle en la mira, pone un marcador en su
 #     casilla y dispara (un segundo despues): si sigue ahi o al lado, dana a sus Pokemon. Una granada chaff le deja ciego
 #     (la torreta gira sin rumbo) y las rocas le tapan.
-#   - Juntos en pantalla: el artillero asoma por la escotilla y le dispara rafagas, salvo pegado al tanque por un lado o
+#   - Juntos en pantalla: el tanque va a por Snake y, si le pilla delante o detras, le arrolla (dana a sus Pokemon y
+#     le lanza a un lado); el artillero asoma por la escotilla y le dispara rafagas (espaciadas), salvo pegado al tanque por un lado o
 #     por detras (no le ve): desde ahi, con el boton A, Snake mete una granada por la escotilla. Cada granada: el
 #     artillero sale despedido, cae muerto en la nieve y desaparece, y asoma otro (el segundo, con su frase). La tercera:
 #     el tanque medio explota, el ultimo artillero queda en el suelo (con la tarjeta al lado) y el tanque se va
@@ -18,13 +19,13 @@ module MGTank
   MAP, SCENE_EV, TANK_EV, GUNNER_EV = 91, 41, 40, 43
   SW_RAVEN = 133                  # tanque vencido (tools/canon_events.rb): desde entonces, siniestrado en WRECK
   WRECK = [6, 16]                 # donde acaba tras la explosion: a la izquierda, por encima de la torreta (sin tapar la puerta)
-  ROWS = [11, 15]                 # filas entre las que va y viene (la fila de delante del casco, la del evento)
+  ROWS = [11, 20]                 # filas entre las que va y viene (la fila de delante del casco, la del evento)
   SPEED = 2                       # (Snake anda a 3)
   GRENADE_RANGE = 2               # para meter la granada por la escotilla
   AIM_SPEED = 2.2                 # radianes por segundo
   LOCK, RELOAD = 1.0, 3.5         # segundos con el marcador antes del disparo / entre disparos
-  BURST_GAP = 4.0                 # segundos entre rafagas del artillero (para poder acercarse)
-  SHELL_HIT, GUN_HIT = 1.0 / 6, 1.0 / 12
+  BURST_GAP = 7.0                 # segundos entre rafagas del artillero (para poder acercarse)
+  SHELL_HIT, GUN_HIT, CRUSH_HIT = 1.0 / 6, 1.0 / 12, 1.0 / 6
   MAX_HITS = 3
   TAUNT = _INTL("Soldado: ¡A ver si te gusta esto!")                 # (el segundo artillero, antes de su primera rafaga)
   TURRET_W = 144                  # fotograma de la torreta (Pictures/tank_turret: 16 direcciones; filas: el artillero, nadie, Raven)
@@ -146,15 +147,29 @@ module MGTank
     pbMGHurtParty(GUN_HIT)
   end
 
-  # va y viene entre sus filas, sin pasar por encima de Snake
+  # va y viene entre sus filas; con Snake a la vista, delante o detras de el, va a por el y, si le pilla, le arrolla
   def drive
     t = tank
     return if t.moving?
+    px, py = player_xy
+    @dir = (py > t.y ? 1 : -1) if on_screen? && (px - t.x).abs <= 2   # (a por el)
     @dir = -1 if t.y >= ROWS[1]; @dir = 1 if t.y <= ROWS[0]
-    ny = t.y + @dir; px, py = player_xy
-    blocked = (px - t.x).abs <= 2 && (@dir > 0 ? py == ny : py == ny - 4)
-    return if blocked
+    ny = t.y + @dir
+    crush if (px - t.x).abs <= 2 && (@dir > 0 ? py == ny : py == ny - 4)
     @dir > 0 ? t.move_down : t.move_up
+  end
+
+  # le pasa por encima: dana a sus Pokemon y Snake sale despedido a un lado, fuera de las cadenas
+  def crush
+    pbSEPlay("Battle damage super"); $game_screen.start_shake(8, 16, 12); pbMGHurtParty(CRUSH_HIT)
+    p = $game_player; side = p.x >= tank.x ? 1 : -1
+    [side, -side].each do |sd|
+      tx = tank.x + (3 * sd)
+      next if !$game_map.passable?(tx, p.y, 0)
+      p.jump(tx - p.x, 0); p.moveto(tx, p.y) if !p.jumping?
+      return
+    end
+    p.moveto(p.x, p.y + (@dir > 0 ? 1 : -1))                            # (sin sitio a los lados: delante de el)
   end
 
   def grenade_ready? = active? && !pbMapInterpreterRunning? && blind?   # (el aviso del boton A, accion.rb)
