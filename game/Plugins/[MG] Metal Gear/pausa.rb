@@ -136,9 +136,11 @@ module MGPause
            "Bueno, no importa... si echas el humo en la dirección de los sensores infrarrojos, deberías ser capaz de verlos.",
            "Fue una buena idea que trajeses los cigarrillos. Pero no fumes demasiado.",
            "El tabaco te debilita, tanto la mente como el cuerpo. Es malo para ti."],
-    91 => ["¿Hay Voltorb enterrados en la zona?",                     # (MGS1: las minas del Canon; su mensaje sobre las minas
-           "Una vez localizados en el radar, gatea hacia ellos y pasarás por encima sin que exploten.",   #   de verdad se mantiene)
-           "Ellos al menos son Pokémon. Las minas antipersona de verdad han matado a más de 20.000 civiles en los últimos 30 años.",
+    91 => ["¿Hay Voltorb enterrados en la zona?",                     # (MGS1: las minas del Canon: los Voltorb, con su Pokedex, y
+           "Una vez localizados en el radar, gatea hacia ellos y pasarás por encima sin que exploten.",   #   el mensaje de MGS1 sobre
+           "Los Voltorb se descubrieron cuando se crearon las Poké Balls. Nadie sabe qué tienen que ver con ellas, pero por eso se camuflan tan bien.",   #   las minas de verdad)
+           "Son tremendamente sensibles: a la más mínima sacudida, explotan. Mucha gente acaba muy mal por confundirlos con una Poké Ball.",
+           "Pero al menos son Pokémon. Las minas antipersona de verdad han matado a más de 20.000 civiles en los últimos 30 años.",
            "En países como Camboya y Nicaragua, la muerte y mutilación de víctimas inocentes sigue mucho después del final de las guerras.",
            "Es muy fácil plantar minas, sabes, pero retirarlas es otra historia muy distinta. Requiere más tiempo y esfuerzo del que nadie esté dispuesto a emplear.",
            "Las superpotencias deben donar más detectores de minas y otros equipos para eliminarlas. Es lo menos que podemos hacer tras plantarlas."]
