@@ -11,6 +11,8 @@ module MGCard
             ["RAVEN", "RAVEN", 133, nil], ["HIND D", "HINDD", nil, nil], ["REX", "REX", nil, nil], ["LIQUID", "LIQUID", nil, nil]]   # (Raven: se
                                                                                     #   le ve en el tanque; se le vence en el almacen)
   BASE, SHADOW = Color.new(190, 235, 195), Color.new(24, 60, 40)
+  ROW_Y = [86, 112, 144, 226, 258, 288]                                # centro de cada dato en la tarjeta (sus franjas: 100-124,
+                                                                       #   132-156 y el recuadro de abajo, 242-302)
   module_function
 
   def show
@@ -46,8 +48,8 @@ module MGCard
             [_INTL("Pokédex"), "#{$player.pokedex.owned_count}/#{$player.pokedex.seen_count}"],
             [_INTL("Tiempo"), time], [_INTL("Inicio"), _INTL("{1} {2}", pbGetAbbrevMonthName(st.mon), st.year)]]
     pos = []
-    rows.each_with_index do |(k, v), i|
-      y = 90 + (i * 40)
+    rows.zip(ROW_Y).each do |(k, v), cy|                               # (centradas en las franjas de la tarjeta)
+      y = cy + 24 - 14
       pos << [k, 38, y, :left, BASE, SHADOW] << [v, 298, y, :right, BASE, SHADOW]
     end
     pbDrawTextPositions(b, pos)
@@ -66,9 +68,10 @@ module MGCard
   end
 end
 
-MenuHandlers.add(:pause_menu, :mg_card, {
-  "name"      => proc { next _INTL("Ficha de agente") },
-  "order"     => 59,
+# la entrada "Snake" del menu (la ficha de entrenador de Essentials) abre esta ficha
+MenuHandlers.add(:pause_menu, :trainer_card, {
+  "name"      => proc { next $player.name },
+  "order"     => 50,
   "effect"    => proc { |menu|
     menu.pbHideMenu
     MGCard.show
