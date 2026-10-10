@@ -1,7 +1,8 @@
 #===============================================================================
 # Pokemon Metal Gear: los Voltorb enterrados (las minas Claymore del Canon de MGS1) y, entre ellos, objetos camuflados.
 # Son eventos "Voltorb" y "Objeto enterrado" (buried_voltorb / buried_item de tools/hangar_events.rb): parecen un objeto
-# en el suelo (Poke Ball, como los Voltorb disfrazados de Pokemon), se pasa por encima y no se ven a simple vista.
+# en el suelo, medio enterrado en la nieve (Poke Ball, como los Voltorb disfrazados de Pokemon), se pasa por encima y no se
+# ven a simple vista.
 #   - Con el Detector de minas los Voltorb (no los objetos) salen en el radar; con las Gafas termicas se ve todo.
 #   - Con el boton A delante o encima: un Voltorb localizado (por lo uno o lo otro), combate; un objeto (con las gafas), se coge.
 #   - Si se pisa andando, explota y dana al equipo; gateando se pasa por encima sin que pase nada.
