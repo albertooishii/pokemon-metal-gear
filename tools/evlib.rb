@@ -20,6 +20,7 @@ class Cmds
   def wait(n) = c(106, [n])
   def exit_event = c(115, [])                                         # terminar ya el evento
   def se(name, vol = 80) = c(250, [audio(name, vol)])
+  def comment(t) = c(108, [t])
   def erase = c(116, [])                                              # borrar el evento (hasta volver a entrar en el mapa)
   def audio(name, vol) = (a = dup(rx_load("tools/orig/Map002.rxdata").instance_variable_get(:@bgm)); set(a, name: name, volume: vol, pitch: 100))
   def switch(id, on) = c(121, [id, id, on ? 0 : 1])
@@ -83,6 +84,14 @@ def page(graphic: "", tile: 0, dir: 2, trigger: 0, list: cmds {}, self_sw: nil, 
   p
 end
 def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y, pages: pages)
+
+# Camara de vigilancia (camaras.rb): "Camara(alcance)", mira al sur y barre. Con on_switch, apagada (quieta, no ve) hasta
+# que se encienda ese interruptor
+def camera(id, x, y, range, on_switch: nil)
+  live = page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true, switch: on_switch)
+  off = page(graphic: "camera", dir: 2, through: true, dir_fix: true, list: cmds { comment "apagada" })
+  event(id, "Camara(#{range})", x, y, on_switch ? [off, live] : [live])
+end
 
 # Papelera (como en Pokemon): si guarda un objeto, lo da la primera vez; si no (o ya se cogio), solo hay basura
 def trash_can(id, x, y, item = nil)

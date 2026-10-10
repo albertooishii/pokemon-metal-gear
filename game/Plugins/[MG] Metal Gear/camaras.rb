@@ -3,13 +3,14 @@
 # Miran al sur desde la pared y barren a izquierda y derecha (pegado a la pared no te ven). Si ven a Snake,
 # todos los guardias del mapa pasan a ALERTA. La granada chaff las deja ciegas.
 # Giran siguiendo el barrido (izquierda / de frente / derecha). En el radar: punto rojo y cono azul.
+# Apagada (p. ej. en el Canon durante el combate con Raven): su pagina lleva el comentario "apagada" (camera de tools/evlib.rb).
 # La primera camara que Snake ve en la partida (en pantalla) le hace decir "¿Una cámara de vigilancia?".
 #===============================================================================
 module MGCamera
   PERIOD = 9.0          # segundos por barrido completo (izquierda y derecha), con una pausa en cada extremo, como en MGS1
   module_function
 
-  def cameras = $game_map.events.values.select { |e| e.mg_camera_range && e.character_name != "" }
+  def cameras = $game_map.events.values.select { |e| e.mg_camera_range && e.character_name != "" && !e.mg_camera_off? }
   def raw_sweep = (Math.sin(System.uptime * 2 * Math::PI / PERIOD) * 1.3).clamp(-1.0, 1.0)   # -1 (izquierda) .. 1 (derecha); se para en los extremos
 
   # Hacia que lados barre cada camara: solo hacia donde hay suelo (una camara en una esquina no mira a la pared)
@@ -65,12 +66,13 @@ end
 
 class Game_Event
   def mg_camera_range = (@event.name[/\ACamara\((\d+)\)/i] ? $~[1].to_i : nil)
+  def mg_camera_off? = @page&.list&.any? { |c| c.code == 108 && c.parameters[0] == "apagada" }
 
   # La camara mira hacia donde barre: fila del charset = postura (2 de frente, 4 izquierda, 6 derecha)
   alias __mg_camera_ev_update update unless method_defined?(:__mg_camera_ev_update) || private_method_defined?(:__mg_camera_ev_update)
   def update
     __mg_camera_ev_update
-    return if !mg_camera_range
+    return if !mg_camera_range || mg_camera_off?
     s = MGCamera.sweep(self)
     @direction = (s < -0.33) ? 4 : (s > 0.33) ? 6 : 2
   end

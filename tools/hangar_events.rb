@@ -137,7 +137,7 @@ def hangar_events
   x, y = HP["duct_exit_wall"]
   ev[9] = event(9, "Conducto", x, y, [page(list: cmds { if_script("MGAction.duct_enter?") { transfer(*LOW_DUCT) } })])
   # camaras (como las del Helipuerto)
-  HP["cameras"].each_with_index { |(cx, cy), i| ev[10 + i] = event(10 + i, "Camara(7)", cx, cy, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)]) }
+  HP["cameras"].each_with_index { |(cx, cy), i| ev[10 + i] = camera(10 + i, cx, cy, 7) }
   # objetos (MGS1): racion y chaff en la pasarela norte, Poke Balls (la municion) junto al ascensor
   # objetos como en MGS1: el chaff en la pasarela norte y la municion (Poke Balls) abajo, junto a la escalera oeste
   # (la racion de esta zona es la del conducto de arriba)
@@ -205,5 +205,5 @@ def store_events(ev)
   ev[32] = chest(32, wx + 5, wy + 6, HANGAR, ":CARDBOARDBOXA"); ev[33] = chest_side(33, wx + 4, wy + 6, HANGAR, 32)
   ev[34] = chest(34, wx + 7, wy + 6, HANGAR, ":CHAFFGRENADE, 2", "chest_chaff"); ev[35] = chest_side(35, wx + 6, wy + 6, HANGAR, 34)
   ev[38] = chest(38, ex + 7, ey + 2, HANGAR, ":THERMALGOGGLES", "chest_goggles"); ev[39] = chest_side(39, ex + 6, ey + 2, HANGAR, 38)   # entre las estanterias   # MGS1: SOCOM / gafas
-  ev[40] = event(40, "Camara(7)", ex + 6, ey + 1, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)])
+  ev[40] = camera(40, ex + 6, ey + 1, 7)
 end

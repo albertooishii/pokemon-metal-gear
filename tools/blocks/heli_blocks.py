@@ -15,12 +15,8 @@ from layout_heli import *
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16; AW, AH = W * A, H * A
-def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
-def ramp(*hs): return np.array([hexc(h) for h in hs], dtype=np.uint8)
-def periodic(n, seed, sig):
-    r = rng(seed); v = sum(ndimage.gaussian_filter(r.random((n, n)), s, mode="wrap") * w for s, w in sig)
-    return (v - v.min()) / (v.max() - v.min() + 1e-9)
-P = 128
+sys.path.insert(0, "tools/blocks")
+from nieve import P, hexc, ramp, periodic, VOID, SNOW, rock                    # (las mismas del Canon)
 def tile_of(tex, x, y): return tex[(y % 8) * A:(y % 8 + 1) * A, (x % 8) * A:(x % 8 + 1) * A]
 def cellmask(cl):
     m = np.zeros((AH, AW), bool)
@@ -29,9 +25,6 @@ def cellmask(cl):
 def cm(*names): return cellmask([(x, y) for y in range(H) for x in range(W) if cls[y][x] in names])
 
 # =============================== TEXTURAS QUE SE REPITEN (cada 8x8 casillas) ===============================
-VOID = ramp("#090c14", "#0d121c", "#121a28", "#182235")[dither_levels(periodic(P, 1, ((10, 0.8), (3, 0.2))), 4, 0.7)]
-SNOW = ramp("#b4c1d6", "#c2cee0", "#cfd9e8", "#dbe3ef")[dither_levels(0.2 + periodic(P, 2, ((14, 1.0), (4, 0.25))) * 0.6, 4, 0.35)].copy()
-sp = rng(3).random((P, P)); SNOW[sp > 0.993] = hexc("#f2f6fb"); SNOW[sp < 0.006] = hexc("#a3b1c8")   # destellos
 ASPH = ramp("#2c313b", "#30353f", "#343a45")[dither_levels(0.3 + periodic(P, 4, ((12, 1.0), (3, 0.3))) * 0.4, 3, 0.25)].copy()
 sp = rng(5).random((P, P)); ASPH[sp > 0.985] = hexc("#3f4652"); ASPH[sp < 0.012] = hexc("#262a33")
 CONC = ramp("#454c59", "#4a5260", "#4f5766")[dither_levels(0.3 + periodic(P, 6, ((12, 1.0), (3, 0.3))) * 0.4, 3, 0.25)].copy()
@@ -52,8 +45,7 @@ snowm = (soft & ndimage.binary_dilation(solid, iterations=10)) | ndimage.binary_
 snowm |= cm("asphalt", "pad", "padface", "stairs", "lift", "ramp").astype(bool)
 G[snowm] = tiled(SNOW)[snowm]
 # acantilado: bajo cada borde sur de la nieve, una pared de roca nevada en sombra que se pierde en el vacio
-ROCKF = ramp("#2a3550", "#334060", "#3c4b6e", "#4a5a80")[dither_levels(np.tile(periodic(64, 33, ((2, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :AW], 4, 0.8)]
-streak = np.tile(periodic(64, 34, ((1.2, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :AW] > 0.66
+ROCKF, streak = rock(AW, AH)
 depth = np.zeros((AH, AW), int); face = np.zeros((AH, AW), bool)
 for k in range(1, 30):
     m = np.roll(snowm, k, 0) & ~snowm & ~face; face |= m; depth[m] = k

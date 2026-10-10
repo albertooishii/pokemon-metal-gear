@@ -145,8 +145,8 @@ def heli_events
   # escalones y vuelve por encima de las cajas (sin asomarse detras de ellas)
   ev[INDIA] = guard(INDIA, 28, 37, "India", 6, INDIA_ROUTE, switch: SW_HELI_INTRO)
   # 23-24: camaras de vigilancia (junto al conducto bajo y junto a la escalera); 25: Nastasha avisa al acercarse
-  ev[23] = event(23, "Camara(6)", 14, 8, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)])
-  ev[24] = event(24, "Camara(6)", 35, 7, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)])
+  ev[23] = camera(23, 14, 8, 6)
+  ev[24] = camera(24, 35, 7, 6)
   # camara del almacen (en MGS1 esta dentro, en la pared del fondo; aqui, como el interior es otro mapa, en la fachada,
   # a la izquierda de la puerta): barre la entrada solo parte del tiempo, asi que se puede esperar y colarse
   # 29: guardia dormido justo delante del conducto de abajo, tapando la entrada (MGS1). Dormido no ve nada.
@@ -160,7 +160,7 @@ def heli_events
                      list: cmds { script "MGGuard.wake(get_self, :alert)" }))                          # dormido
   ev[29] = sleeper
   # camara del almacen (la primera camara que Snake ve en la partida la comenta: camaras.rb)
-  ev[27] = event(27, "Camara(3)", 5, 32, [page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true)])
+  ev[27] = camera(27, 5, 32, 3)
   ev[25] = event(25, "Codec Nastasha", 28, 0, [
     page(trigger: 4, switch: SW_HELI_INTRO, list: cmds {
       if_script("[[14, 8], [35, 7]].any? { |cx, cy| ($game_player.x - cx).abs <= 6 && $game_player.y - cy <= 7 }") { self_switch "A", true }
