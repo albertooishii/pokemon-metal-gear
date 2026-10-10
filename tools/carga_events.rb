@@ -4,7 +4,6 @@ require_relative "evlib"
 require_relative "hangar_events"          # HANGAR, HP, CARGA, CP, SW_CARGA
 require_relative "canon_events"           # CANON, NP, CARGA_TO_CANON
 
-SW_CARGA_GATE = 136                                            # la compuerta del Canon, abierta con la tarjeta de nivel 2
 CJ = JSON.parse(File.read("work/blocks/carga_blocks.json"))
 GATE_FRAMES = (1..4).map { |k| CP["gate_cells"].map { |x, y| [x, y, nil, nil, CJ["extra"]["gate#{k}_#{x}_#{y}"]] } }   # (MGTiles.swap)
 

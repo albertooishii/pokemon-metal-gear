@@ -7,6 +7,7 @@ require_relative "dock_events"            # guard(), look_after(), ration()
 require "json"
 HP = JSON.parse(File.read("work/blocks/hangar_full_points.json"))
 CARGA, SW_CARGA = 90, 132                                        # la puerta de carga (camara estanca al Canon) / Meryl la ha abierto
+SW_CARGA_GATE = 136                                              # su compuerta del Canon, abierta con la tarjeta de nivel 2
 CP = JSON.parse(File.read("work/blocks/carga_points.json"))      # (tools/blocks/carga_blocks.py)
 OY = HP["OY"]                                                    # (lo escrito a mano del hangar va + OY)
 RW, RE = HP["rooms"]["w"], HP["rooms"]["e"]                      # esquina de cada almacen en el mapa
