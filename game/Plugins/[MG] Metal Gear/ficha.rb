@@ -54,7 +54,7 @@ module MGCard
   end
 
   def draw_bosses(b)
-    pos = [[_INTL("JEFES VENCIDOS"), 256, 40, :center, BASE, SHADOW]]
+    pos = [[_INTL("JEFES DE FOX-HOUND"), 256, 40, :center, BASE, SHADOW]]
     BOSSES.each_with_index do |(name, key, seen, won), i|
       seen = seen && $game_switches[seen]; won = won && $game_switches[won]
       img = RPG::Cache.load_bitmap("Graphics/UI/Ficha/", won ? "strip_#{key}" : seen ? "strip_#{key}_off" : "strip_unknown")
