@@ -147,20 +147,33 @@ module MGGuard
 
   def self.stun_grenade!
     pbSEPlay("Battle throw")
-    $game_map.events.each_value do |g|                                  # aturde ya, donde estan (si no, en la pausa del lanzamiento
-                                                                        #   y el fogonazo seguian andando); despierta a los dormidos cercanos
+    guards = $game_map.events.values.select { |g| g.mg_guard? && g.mg_guard_active? }
+    held = guards.map { |g| [g, g.instance_variable_get(:@move_type)] }        # hasta el fogonazo no se mueve nadie
+    held.each { |g, _| g.instance_variable_set(:@move_type, 0) }
+    @held = true
+    pbWait(0.25)
+    held.each { |g, t| g.instance_variable_set(:@move_type, t) }
+    @held = false
+    $game_map.events.each_value do |g|                                  # el fogonazo despierta a los dormidos cercanos
       next if !sleeping?(g) || (g.x - $game_player.x).abs + (g.y - $game_player.y).abs > STUN_RADIUS
       wake(g, :stun)
     end
-    $game_map.events.each_value do |g|
-      next if !g.mg_guard? || !g.mg_guard_active?
-      next if (g.x - $game_player.x).abs + (g.y - $game_player.y).abs > STUN_RADIUS
-      next if !clear_ray?($game_map, g.x, g.y, $game_player.x, $game_player.y)
-      g.mg_stun!(STUN_TIME)
+    log = ["[#{Time.now.strftime('%T')}] aturdidora: mapa #{$game_map.map_id}, Snake en #{$game_player.x},#{$game_player.y}" +
+           (MGLevel.map? ? " (#{MGLevel.upper?($game_player) ? 'arriba' : 'abajo'})" : "")]   # (temporal)
+    guards.each do |g|                                                  # y aturde a los que lo ven
+      dist = (g.x - $game_player.x).abs + (g.y - $game_player.y).abs
+      ray = clear_ray?($game_map, g.x, g.y, $game_player.x, $game_player.y)
+      log << "  #{g.id} en #{g.x},#{g.y}: activo=#{g.mg_guard_active?} estado=#{g.mg_guard_state} dist=#{dist} rayo=#{ray}" +
+             (MGLevel.map? ? " #{MGLevel.upper?(g) ? 'arriba' : 'abajo'}" : "")
+      next if !g.mg_guard_active? || dist > STUN_RADIUS || !ray
+      g.mg_stun!(STUN_TIME); log[-1] += " -> ATURDIDO"
     end
-    pbWait(0.25)
+    File.open("mg_aturdidora.log", "a") { |f| f.puts(log) } rescue nil
     fogonazo
+  ensure
+    @held = false
   end
+  def self.held? = @held
 end
 
 #-------------------------------------------------------------------------------

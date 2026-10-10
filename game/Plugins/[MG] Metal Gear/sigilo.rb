@@ -237,7 +237,7 @@ class Game_Event
   end
 
   def mg_guard_think
-    return if !mg_guard_active? || @starting
+    return if !mg_guard_active? || @starting || MGGuard.held?
     return if $game_system.map_interpreter.running? || $game_temp.message_window_showing || $game_player.move_route_forcing
     return if moving? || jumping?
     now = System.uptime
