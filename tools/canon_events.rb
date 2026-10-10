@@ -6,7 +6,9 @@ require_relative "hangar_events"          # CARGA, CP, item_ball, buried_voltorb
 CANON = 91
 SW_RAVEN = 133                                                   # Raven (el tanque) derrotado
 SW_CANON_CAMS = 134                                              # las camaras del Canon funcionan (al volver tras Raven)
+SW_WH_DOOR = 137                                                 # la puerta del almacen, abierta con la tarjeta de nivel 3
 NP = JSON.parse(File.read("work/blocks/canon_points.json"))
+WH_FRAMES = gate_frames("work/blocks/canon_blocks.json", NP["door_cells"])   # (la puerta del almacen abriendose)
 CARGA_TO_CANON = NP["gate"].map(&:first).zip(CP["gate"].map(&:first)).to_h   # columna del Canon => la de la puerta de carga
 
 def canon_events
@@ -17,10 +19,12 @@ def canon_events
       door_exit CARGA, CARGA_TO_CANON[x], CP["gate"][0][1] + 1, 2
     })])
   end
-  closed = cmds { say "La puerta del almacén de cabezas nucleares. Está cerrada." }
-  NP["door"].each_with_index do |(x, y), i|                      # la puerta del Almacen de Cabezas Nucleares (la zona siguiente); tras
-    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(trigger: 1, list: closed),   #   el tanque, la primera vez, la charla por radio de Raven
-                                              page(trigger: 1, switch: SW_RAVEN, list: cmds { if_else("!$game_switches[#{SW_RADIO}]", RAVEN_RADIO, proc { say "La puerta del almacén de cabezas nucleares. Está cerrada." }) })])
+  # la puerta del Almacen de Cabezas Nucleares: la compuerta, que se abre con la tarjeta de nivel 3; abierta, al entrar
+  # (la primera vez, tras el tanque) la charla por radio de Raven
+  open = cmds { if_else("pbMGKeycardLevel >= 3", gate_open(WH_FRAMES, SW_WH_DOOR), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 3." }) }
+  NP["door"].each_with_index do |(x, y), i|
+    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(list: open),
+                                              page(trigger: 1, switch: SW_WH_DOOR, list: cmds { if_else("!$game_switches[#{SW_RADIO}]", RAVEN_RADIO, proc { say "Aún no se puede entrar en el almacén de cabezas nucleares." }) })])
   end
   NP["cameras"].each_with_index do |(x, y), i|                   # (las de la puerta miran mas lejos)
     ev[10 + i] = camera(10 + i, x, y, i < 2 ? 7 : 6, on_switch: SW_CANON_CAMS)
@@ -71,8 +75,9 @@ def raven_events(ev)
   ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", 19, 12, [page(through: true),
                                                          page(self_sw: "A", graphic: "genome_down", dir: 2, step_anime: true, list: cmds { say "Está inconsciente." })])   # (con sus estrellitas)
   ev[CARD_EV] = item_ball(CARD_EV, 20, 12, ":KEYCARD3", switch: SW_RAVEN, after: proc {   # (la tarjeta del artillero, a su lado; al
-    script "MGDetour.walk($game_player, *#{DOOR_WALK.inspect}); $game_player.turn_up"   #   cogerla, Snake va solo a la puerta y, al
-    instance_exec(&RAVEN_RADIO)                                    #   entrar, la charla por radio de Raven)
+    script "MGDetour.walk($game_player, *#{DOOR_WALK.inspect}); $game_player.turn_up"   #   cogerla, Snake va solo a la puerta, la abre y, al
+    instance_exec(&gate_open(WH_FRAMES, SW_WH_DOOR)); wait 10       #   entrar, la charla por radio de Raven)
+    instance_exec(&RAVEN_RADIO)
   })
   start = cmds {
     if_else("$game_self_switches[[#{CANON}, #{SCENE_EV}, 'D']]", proc {   # reintento: directo a la pelea

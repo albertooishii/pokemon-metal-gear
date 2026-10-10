@@ -1,3 +1,4 @@
+require "json"
 # Constructor de eventos RMXP a partir de plantillas reales de Essentials (para obtener las clases RPG::*).
 require_relative "rxdata"
 TPL = rx_load("tools/orig/Map005.rxdata").instance_variable_get(:@events)[11]   # evento "Item" (2 paginas)
@@ -84,6 +85,15 @@ def page(graphic: "", tile: 0, dir: 2, trigger: 0, list: cmds {}, self_sw: nil, 
   p
 end
 def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y, pages: pages)
+
+# Fotogramas de una compuerta abriendose (tools/blocks/compuerta.py, gate_swaps): para MGTiles.swap, de cada uno las
+# casillas con su baldosa de la capa de objetos (extra "gate<k>_<x>_<y>" del json de bloques del mapa)
+def gate_frames(blocks_json, cells)
+  extra = JSON.parse(File.read(blocks_json))["extra"]
+  (1..4).map { |k| cells.map { |x, y| [x, y, nil, nil, extra["gate#{k}_#{x}_#{y}"]] } }
+end
+# los comandos que la abren (con su sonido) y el interruptor que la deja abierta
+def gate_open(frames, sw) = proc { se "Door enter"; frames.each { |c| script "MGTiles.swap(#{c})"; wait 6 }; switch sw, true }
 
 # Camara de vigilancia (camaras.rb): "Camara(alcance)", mira al sur y barre. Con on_switch, apagada (quieta, no ve) hasta
 # que se encienda ese interruptor

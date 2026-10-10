@@ -4,8 +4,7 @@ require_relative "evlib"
 require_relative "hangar_events"          # HANGAR, HP, CARGA, CP, SW_CARGA
 require_relative "canon_events"           # CANON, NP, CARGA_TO_CANON
 
-CJ = JSON.parse(File.read("work/blocks/carga_blocks.json"))
-GATE_FRAMES = (1..4).map { |k| CP["gate_cells"].map { |x, y| [x, y, nil, nil, CJ["extra"]["gate#{k}_#{x}_#{y}"]] } }   # (MGTiles.swap)
+GATE_FRAMES = gate_frames("work/blocks/carga_blocks.json", CP["gate_cells"])   # (MGTiles.swap)
 
 def carga_events
   ev = {}
@@ -15,11 +14,7 @@ def carga_events
   # compuerta del Canon: se abre con la tarjeta de nivel 2 (sin ella, el zumbido), con la animacion de la del Hangar (sube
   # la persiana: casillas de cada fotograma, GATE_FRAMES); abierta, pulsando arriba, al Canon (por la misma columna)
   open = cmds {
-    if_else("pbMGKeycardLevel >= 2", proc {
-      se "Door enter"
-      GATE_FRAMES.each { |cells| script "MGTiles.swap(#{cells})"; wait 6 }
-      switch SW_CARGA_GATE, true
-    }, proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 2." })
+    if_else("pbMGKeycardLevel >= 2", gate_open(GATE_FRAMES, SW_CARGA_GATE), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 2." })
   }
   CP["gate"].each_with_index do |(x, y), i|
     ev[11 + i] = event(11 + i, "Compuerta", x, y, [page(list: open),

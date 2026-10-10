@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, cells, OUT
 from nieve import hexc, periodic, SNOW
+from compuerta import gate_swaps
 from paintlib import rng
 
 W, H = 34, 58
@@ -243,13 +244,13 @@ def building(x0, y0, x1, y1, d0, d1):
     for k, yy in enumerate(range(ry + 3, Y1)): R(X0, yy, X1, yy + 1, lerp("#7a8594", "#4b5462", k / (Y1 - ry - 3)))   # frente
     for xx in range(X0 + 24, X1 - 8, 32): R(xx, ry + 4, xx + 2, Y1 - 4, "#5b6573"); R(xx + 2, ry + 4, xx + 3, Y1 - 4, "#8d98a6")   # pilares
     R(X0, ry + 24, X1, ry + 26, "#596372")                                               # junta
-    DX0, DX1, DY0 = d0 * A, (d1 + 1) * A, Y1 - 44
-    R(DX0 - 8, DY0 - 8, DX1 + 8, Y1, "#3a424d"); R(DX0 - 8, DY0 - 8, DX1 + 8, DY0 - 6, "#9aa5b4")   # marco
-    for k, yy in enumerate(range(DY0, Y1)): R(DX0, yy, DX1, yy + 1, lerp("#0f1317", "#262d34", k / 44))   # hueco oscuro
     R(X0, Y1 - 3, X1, Y1, "#363d47")
     shadow(X0, Y1, X1, 6)
-    block(x0, y0, x1, y1 - 1); block(x0, y1, d0 - 1, y1); block(d1 + 1, y1, x1, y1)       # (la puerta se pisa: es el evento)
+    block(x0, y0, x1, y1)
 building(*BUILDING, *DOOR)
+# su puerta: la compuerta del Hangar (compuerta.py), cerrada; se abre con la tarjeta de nivel 3 (fotogramas: tools/canon_events.rb)
+DOOR_CELLS = cells(DOOR[0] - 1, BUILDING[3] - 2, DOOR[1] + 1, BUILDING[3])           # (con el marco y el lector)
+swaps = gate_swaps(F, DOOR[0] * A, (DOOR[1] + 1) * A, (BUILDING[3] + 1) * A, DOOR_CELLS)
 
 # la puerta de carga (al sur), como la salida de un interior de Pokemon: su muro de acero visto desde arriba (con nieve) y, en
 # medio, la compuerta abierta (hueco oscuro) con el felpudo de rayas de aviso delante; se sale pulsando abajo desde el
@@ -268,9 +269,9 @@ R(gx0, gy - 8, gx1, gy - 7, "#6b777c")
 
 # se pisa lo que se ve de valle (casi entera la casilla), no lo tapado
 cov = valley.reshape(H, A, W, A).mean(axis=(1, 3))
-walk = {(x, y) for y in range(H) for x in range(W) if cov[y, x] >= 0.75} - F.blocked | cells(DOOR[0], BUILDING[3], DOOR[1], BUILDING[3])
-F.save("canon", "Shadow Moses Canyon", walk)
+walk = {(x, y) for y in range(H) for x in range(W) if cov[y, x] >= 0.75} - F.blocked
+F.save("canon", "Shadow Moses Canyon", walk, swaps=swaps)
 json.dump({"floor": sorted(map(list, FLOOR)), "arrive": [16, 56], "gate": [[x, H - 1] for x in range(GATE[0], GATE[1] + 1)],
-           "door": [[x, BUILDING[3]] for x in range(DOOR[0], DOOR[1] + 1)], "cameras": CAMERAS, "tank": [16, 14], "raven_meet": [16, 21]},
+           "door": [[x, BUILDING[3]] for x in range(DOOR[0], DOOR[1] + 1)], "door_cells": sorted(DOOR_CELLS), "cameras": CAMERAS, "tank": [16, 14], "raven_meet": [16, 21]},
           open(OUT + "canon_points.json", "w"))
 print("canon listo")

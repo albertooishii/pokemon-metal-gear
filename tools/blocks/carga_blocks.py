@@ -6,10 +6,8 @@ infrarrojos y sus postes-emisores los pone infrarrojos.rb (se encienden y apagan
 conductos de los sensores en el suelo de los rayos fijos y los railes del barredor, el rayo que avanza hacia la entrada.
 Salida: work/blocks/carga_blocks.json, carga_points.json y vista previa. Uso: python3 tools/blocks/carga_blocks.py"""
 import json
-import numpy as np
-from PIL import ImageDraw
 from sotano import Floor, A, SLAB, cells, OUT, lerp
-from compuerta import draw_gate
+from compuerta import gate_swaps
 
 W, H = 12, 18
 FX0, FX1, FY0, FY1 = 2, 9, 4, 16                                                # suelo
@@ -35,13 +33,7 @@ R, d, C = F.R, F.d, F.C
 SNOW_FLOOR = ("#aab6c8", "#c9d3e0", "#97a3b5")                                  # (por el hueco, la nieve del Canon, en sombra)
 gx0, gx1, gy1 = GATE[0] * A, (GATE[1] + 1) * A, 4 * A
 GATE_CELLS = cells(GATE[0] - 1, 1, GATE[1] + 1, 3)                              # (con el marco y el lector)
-before = F.obj.copy(); frames = []
-for k in (1, 2, 3, 4):
-    F.obj = before.copy(); F.d = ImageDraw.Draw(F.obj)
-    draw_gate(F.R, F.d, F.C, gx0, gx1, gy1, k, SNOW_FLOOR); frames.append(np.asarray(F.obj).copy())
-F.obj = before; F.d = ImageDraw.Draw(F.obj)
-draw_gate(F.R, F.d, F.C, gx0, gx1, gy1, 0, SNOW_FLOOR)
-swaps = {f"gate{k}_{x}_{y}": (x, y, fr[y * A:(y + 1) * A, x * A:(x + 1) * A]) for k, fr in enumerate(frames, 1) for x, y in sorted(GATE_CELLS)}
+swaps = gate_swaps(F, gx0, gx1, gy1, GATE_CELLS, SNOW_FLOOR)
 
 # salida al Hangar: la otra compuerta, abierta (hueco oscuro en el muro sur, con su umbral de rayas)
 ex0, ex1, ey = EXIT[0] * A, (EXIT[1] + 1) * A, (H - 1) * A
