@@ -23,7 +23,7 @@ d.rectangle((40, 18, 300, 46), fill=GREENS[1] + (255,)); d.text((46, 16), "FICHA
 card.save(OUT + "card.png")
 # jefes (en orden): nombre que se ve y busto (centro x, arriba y y ancho del recorte de la cabeza, en sus pixeles)
 BOSSES = [("OCELOT", (45, 4, 40)), ("NINJA", None), ("MANTIS", None), ("WOLF", None), ("RAVEN", (62, 0, 40)),
-          ("HIND D", None), ("REX", None), ("LIQUID", None)]
+          ("REX", None), ("LIQUID", None)]                              # (el Hind D lo pilota Liquid: no va aparte)
 shape = Image.open(K + "leaderfaces.png").convert("RGBA").crop((0, 0, 64, 150)).getchannel("A")
 def strip(name, crop):
     out = Image.new("RGBA", (64, 150), (0, 0, 0, 255))
