@@ -149,7 +149,7 @@ R(X1 - 20, cy + 9, X1, cy + 11, (8, 12, 22, 90))
 blocked.add((x, y)); high.add((x, y - 1))
 # lavamanos colgado del muro de arriba (sin pie), visto desde arriba: pila de porcelana con su borde, el seno en sombra y
 # el grifo contra la pared; su sombra en el muro, debajo
-x, y = WC_SINK; cx = (x + 1) * A; Y0 = (y + 1) * A - 9                            # (colgado del muro, centrado en su trozo izquierdo)
+x, y = WC_SINK; cx = (x + 1) * A; Y0 = (y + 1) * A - 7                            # (colgado del muro, centrado en su trozo izquierdo)
 R(cx - 6, Y0 + 9, cx + 6, Y0 + 12, (8, 12, 22, 80))                            # sombra en el suelo, justo debajo
 R(cx - 7, Y0, cx + 7, Y0 + 9, "#c9ccc3"); R(cx - 7, Y0, cx + 7, Y0 + 1, "#e6e8e0")   # pila: borde con luz
 R(cx - 5, Y0 + 2, cx + 5, Y0 + 7, "#8f958c"); R(cx - 4, Y0 + 3, cx + 4, Y0 + 7, "#7a8078")   # seno
