@@ -64,10 +64,16 @@ module MGLevel
   end
   # casillas del 2F sin nada que pisar debajo (las pasarelas pegadas a los muros): quien este ahi, esta arriba aunque su nivel
   # se haya perdido (al recargar el mapa, p. ej. al cargar partida, los eventos vuelven a calcularlo desde donde empezaron)
-  def deck?(x, y)                                                                # casilla de pasarela (o del 2F)
+  def deck?(x, y)                                                                # casilla de pasarela (o del 2F) o de escalera
     d = map? or return false
     @deck ||= {}
-    (@deck[$game_map.map_id] ||= ((d[:upper] || []) | (d[:arrive] || []) | (d[:top] || [])).to_h { |c| [c, true] })[[x, y]]
+    @deck[$game_map.map_id] ||= begin
+      stairs = (d[:top] || []).zip(d[:bottom] || []).flat_map do |(tx, ty), b|   # (los peldanos de cada escalera, de arriba abajo:
+        b ? (ty..b[1]).map { |yy| [tx, yy] } : []                                  #   ahi se puede estar en cualquiera de los dos pisos)
+      end
+      ((d[:upper] || []) | (d[:arrive] || []) | stairs).to_h { |c| [c, true] }
+    end
+    @deck[$game_map.map_id][[x, y]]
   end
   def upper_only?(x, y)
     d = map? or return false
