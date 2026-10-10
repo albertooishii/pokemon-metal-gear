@@ -260,11 +260,10 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
   #-------------------------------
   [089] # Basement B2 South (en los pasillos, no en la sala de Ocelot: salvajes.rb)
   Cave,8
-      25,MAGNEMITE,13,15
-      25,VOLTORB,13,15
-      20,GEODUDE,14,16
-      15,KLINK,14,16
-      15,ARON,14,16
+      30,MAGNEMITE,13,15
+      25,GEODUDE,14,16
+      25,KLINK,14,16
+      20,ARON,14,16
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 wr("items.txt", add(rd("items.txt"), <<~T))

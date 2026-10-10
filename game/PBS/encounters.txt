@@ -331,8 +331,7 @@ Cave,4
 #-------------------------------
 [089] # Basement B2 South (en los pasillos, no en la sala de Ocelot: salvajes.rb)
 Cave,8
-    25,MAGNEMITE,13,15
-    25,VOLTORB,13,15
-    20,GEODUDE,14,16
-    15,KLINK,14,16
-    15,ARON,14,16
+    30,MAGNEMITE,13,15
+    25,GEODUDE,14,16
+    25,KLINK,14,16
+    20,ARON,14,16

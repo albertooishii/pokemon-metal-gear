@@ -27,7 +27,7 @@ end
 # Canon (minas.rb): Voltorb enterrados y, entre ellos, objetos camuflados. Los dos parecen un objeto en el suelo (como los
 # Voltorb que se hacen pasar por Poke Ball en Pokemon), medio enterrado en la nieve (Object ball buried, tools/ball_buried.py),
 # se pasa por encima y solo se ven con las gafas termicas
-def buried_voltorb(id, x, y) = event(id, "Voltorb", x, y, [page(graphic: "Object ball buried", through: true), page(self_sw: "A")])
+def buried_voltorb(id, x, y, species = "Voltorb") = event(id, species, x, y, [page(graphic: "Object ball buried", through: true), page(self_sw: "A")])
 def buried_item(id, x, y, item, qty = 1)
   event(id, "Objeto enterrado", x, y, [page(graphic: "Object ball buried", through: true, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } }),
                                        page(self_sw: "A")])

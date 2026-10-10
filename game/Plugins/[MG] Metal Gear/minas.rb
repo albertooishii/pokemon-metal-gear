@@ -1,6 +1,6 @@
 #===============================================================================
 # Pokemon Metal Gear: los Voltorb enterrados (las minas Claymore del Canon de MGS1) y, entre ellos, objetos camuflados.
-# Son eventos "Voltorb" y "Objeto enterrado" (buried_voltorb / buried_item de tools/hangar_events.rb): parecen un objeto
+# Son eventos "Voltorb" (o "Electrode", uno) y "Objeto enterrado" (buried_voltorb / buried_item de tools/hangar_events.rb): parecen un objeto
 # en el suelo, medio enterrado en la nieve (Poke Ball, como los Voltorb disfrazados de Pokemon), se pasa por encima y no se
 # ven a simple vista.
 #   - Con el Detector de minas los Voltorb (no los objetos) salen en el radar; con las Gafas termicas se ve todo.
@@ -10,14 +10,14 @@
 # apagado y rojizo y lo que da calor, casi rojo).
 #===============================================================================
 module MGMines
-  LEVEL = 15
+  MINES = { "Voltorb" => [:VOLTORB, 15], "Electrode" => [:ELECTRODE, 16] }   # nombre del evento => especie y nivel
   HIT = 1.0 / 6                                                        # lo que quita al equipo una explosion
   module_function
 
   def detector? = $bag&.has?(:MINEDETECTOR)
   def goggles? = $PokemonGlobal&.mg_goggles && $bag.has?(:THERMALGOGGLES)
-  def buried = $game_map.events.each_value.select { |e| ["Voltorb", "Objeto enterrado"].include?(e.name) && e.character_name != "" }
-  def mines = buried.select { |e| e.name == "Voltorb" }
+  def buried = $game_map.events.each_value.select { |e| (MINES.key?(e.name) || e.name == "Objeto enterrado") && e.character_name != "" }
+  def mines = buried.select { |e| MINES.key?(e.name) }
   def at(x, y, list = mines) = list.find { |e| e.x == x && e.y == y }
   def gone(m) = ($game_self_switches[[$game_map.map_id, m.id, "A"]] = true; $game_map.need_refresh = true)
 
@@ -28,7 +28,7 @@ module MGMines
     MGMoveAnim.play(:EXPLOSION, m.id, m.x, m.y)
     $game_screen.start_shake(7, 14, 12); pbMGHurtParty(HIT)
     gone(m)
-    pbMessage(_INTL("¡Había un Voltorb enterrado y ha usado Explosión! Tu equipo ha sufrido daños."))
+    pbMessage(_INTL("¡Había un {1} enterrado y ha usado Explosión! Tu equipo ha sufrido daños.", m.name))
   end
 
   # boton A delante o encima: un Voltorb localizado, combate (salvo si se pierde, ya no esta); un objeto visto, se coge
@@ -36,12 +36,12 @@ module MGMines
     return if !Input.trigger?(Input::USE) || $game_player.moving? || $game_system.map_interpreter.running? ||
               $game_temp.message_window_showing || $game_temp.in_menu
     p = $game_player
-    list = buried.select { |e| e.name == "Voltorb" ? detector? || goggles? : goggles? }
+    list = buried.select { |e| MINES.key?(e.name) ? detector? || goggles? : goggles? }
     m = at(p.x, p.y, list) || at(p.x + (p.direction == 6 ? 1 : p.direction == 4 ? -1 : 0), p.y + (p.direction == 2 ? 1 : p.direction == 8 ? -1 : 0), list)
     return if !m
-    return m.start if m.name != "Voltorb"
-    pbMessage(_INTL("¡Esta Poké Ball es un Voltorb enterrado!"))
-    gone(m) if [1, 3, 4, 5].include?(WildBattle.start_core(Pokemon.new(:VOLTORB, LEVEL)))   # (ganado, huido, capturado o los dos
+    return m.start if !MINES.key?(m.name)
+    pbMessage(_INTL("¡Esta Poké Ball es un {1} enterrado!", m.name))
+    gone(m) if [1, 3, 4, 5].include?(WildBattle.start_core(Pokemon.new(*MINES[m.name])))   # (ganado, huido, capturado o los dos
                                                                                                #   debilitados: ya no esta)
   end
 
@@ -49,7 +49,7 @@ module MGMines
   # guardias, lo enterrado) casi rojo del todo (Sprite_Character, abajo)
   THERMAL = Tone.new(20, -75, -85, 190)
   HOT = Color.new(255, 60, 30, 175)
-  def hot?(ch) = ch.is_a?(Game_Player) || (ch.is_a?(Game_Event) && (["Voltorb", "Objeto enterrado"].include?(ch.name) || ch.mg_guard?))
+  def hot?(ch) = ch.is_a?(Game_Player) || (ch.is_a?(Game_Event) && (MINES.key?(ch.name) || ch.name == "Objeto enterrado" || ch.mg_guard?))
 
   def update
     try_use

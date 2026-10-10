@@ -45,7 +45,7 @@ def canon_events
     self_switch "A", true
   }), page(self_sw: "A")])
   [[8, 52], [12, 50], [15, 47], [21, 51], [25, 49], [19, 44], [23, 39], [8, 38], [16, 42], [27, 52]].each_with_index do |(x, y), i|
-    ev[20 + i] = buried_voltorb(20 + i, x, y)                    # el campo de minas, entre las rocas
+    ev[20 + i] = buried_voltorb(20 + i, x, y, i == 8 ? "Electrode" : "Voltorb")   # el campo de minas, entre las rocas (uno, un Electrode)
   end
   raven_events(ev)
   ev[30] = buried_item(30, 11, 53, ":SUPERPOTION")
