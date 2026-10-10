@@ -1,8 +1,8 @@
 #===============================================================================
 # Pokemon Metal Gear: la ficha de entrenador ("Ficha de agente", en el menu del codec), al estilo de la de Blanco/Negro en
 # los verdes del codec (graficos: tools/ficha.py, Graphics/UI/Ficha/). Dos caras, como la tarjeta de B/N: los datos de
-# Snake (con las placas en vez del dinero) y los jefes vencidos (como las caras de los lideres). Cruceta: cambiar de cara;
-# boton B o A: salir.
+# Snake (con las placas en vez del dinero) y los jefes vencidos (como las caras de los lideres). Boton A o cruceta: darle la
+# vuelta; boton B: salir.
 #===============================================================================
 module MGCard
   # jefes en orden: nombre que se ve, su tira (Graphics/UI/Ficha/strip_<x>), cuando se le ha visto y cuando se le ha
@@ -22,10 +22,10 @@ module MGCard
     side = 0; draw(page.bitmap, side)
     loop do
       Graphics.update; Input.update
-      if Input.trigger?(Input::LEFT) || Input.trigger?(Input::RIGHT)
+      if Input.trigger?(Input::LEFT) || Input.trigger?(Input::RIGHT) || Input.trigger?(Input::USE)
         pbSEPlay("GUI menu open"); side = 1 - side; draw(page.bitmap, side)
       end
-      break if Input.trigger?(Input::BACK) || Input.trigger?(Input::USE)
+      break if Input.trigger?(Input::BACK)
     end
     pbSEPlay("GUI menu close")
     page.bitmap.dispose; [bg, page].each(&:dispose); vp.dispose
@@ -63,7 +63,7 @@ module MGCard
       b.blt(i * 64, 100, img, img.rect)
       pos << [seen || won ? name : "???", (i * 64) + 32, 262, :center, BASE, SHADOW]
     end
-    pos << [_INTL("Cruceta: dar la vuelta a la ficha"), 256, 330, :center, BASE, SHADOW]
+    pos << [_INTL("Botón A: dar la vuelta a la ficha"), 256, 330, :center, BASE, SHADOW]
     pbDrawTextPositions(b, pos)
   end
 end
