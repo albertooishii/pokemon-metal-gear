@@ -20,10 +20,10 @@ module MGAction
   # o dormido / aturdido (por cualquier lado)
   def strangle_target
     events_in_front.find do |e|
-      next false if !e.mg_guard? || e.mg_ko?
+      next false if !e.mg_guard? || e.mg_ko? || !e.mg_guard_active?             # (vencido: ya en el suelo, nada que estrangular)
       next false if MGGuard.sleeping?(e)                                        # dormido: con A se despierta (y te ve)
       next true if e.mg_guard_state == :stunned
-      e.mg_guard_active? && e.direction == $game_player.direction && ![:alert].include?(e.mg_guard_state)
+      e.direction == $game_player.direction && ![:alert].include?(e.mg_guard_state)
     end
   end
 
