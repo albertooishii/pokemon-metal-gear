@@ -67,14 +67,7 @@ P1 = json.load(open(OUT + "b1_points.json"))
 for name, (x, yb) in [("door_b1", P1["door1"]), ("door_b1", P1["wc_door"])] + [("door_cell", c) for c in P1["cell_doors"]]:
     ch = Image.open(OUT + name + ".png").convert("RGBA"); fw, fh = ch.width // 4, ch.height // 4
     b1.alpha_composite(ch.crop((0, 0, fw, fh)), (x * 32 + 16 - fw // 2, (yb + 1) * 32 - fh))
-# (desde la rejilla no se ve el conducto por el que va Snake: el muro de la derecha, liso, como se ve desde dentro de la sala)
-from PIL import ImageDraw
-wd = ImageDraw.Draw(b1); wx = 25 * 32
-wd.rectangle((wx, 0, b1.width, b1.height - 1), fill=(0x26, 0x2d, 0x33)); wd.rectangle((wx, 0, wx + 3, b1.height - 1), fill=(0x3c, 0x46, 0x4d))
-wd.rectangle((wx + 4, 0, wx + 5, b1.height - 1), fill=(0x5a, 0x66, 0x6e))
-WC_VIEW = (13 * 32 + 16, 9 * 32)                                                # el lavabo centrado y Johnny por encima del cuadro de texto
-wide = Image.new("RGBA", (b1.width + SW, b1.height), (0x26, 0x2d, 0x33, 255)); wide.alpha_composite(b1)   # (a la derecha del mapa, mas muro)
-wide.crop((WC_VIEW[0], WC_VIEW[1], WC_VIEW[0] + SW, WC_VIEW[1] + SH)).save(OUT + "grate_b1_wc.png")
+b1.crop((10 * 32, 9 * 32, 10 * 32 + SW, 9 * 32 + SH)).save(OUT + "grate_b1_wc.png")   # (sin llegar al conducto, a la derecha)
 import glob, shutil
 for f in glob.glob(OUT + "grate_*.png"): shutil.copy(f, "game/Graphics/Pictures/")          # al juego
 print("vistas de las rejillas listas")
