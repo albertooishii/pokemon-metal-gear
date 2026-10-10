@@ -42,7 +42,7 @@ WCS = [(17, 4), (24, 4)]                                                        
 WC_TOILET, WC_SINK = (24, 16), (22, 15)                                         # el del lavabo (de lado, contra la pared derecha) y el lavamanos
 DESK = (12, 12, 4)                                                              # mesa del vigilante: x, y, ancho (2 filas)
 CHAIR = (14, 14)                                                                # silla del vigilante, delante del monitor
-BINS = [(16, 4), (23, 4), (22, 18)]                                                     # papeleras (la del Jefe DARPA guarda una Racion; la de ella, vacia)
+BINS = [(16, 4), (23, 4), (24, 17)]                                                     # papeleras (la del Jefe DARPA guarda una Racion; la de ella, vacia)
 FLOOR = CORR | CELL_A | CELL_M | OPEN | WC_ROOM | set(GAPS) | BEHIND
 
 # =============================== SUELOS ===============================
@@ -141,13 +141,13 @@ R(X1 - 19, cy - 6, X1 - 8, cy - 5, "#eef0e8")                                   
 R(X1 - 17, cy + 3, X1 - 6, cy + 7, "#a7aba1"); R(X1 - 15, cy + 7, X1 - 7, cy + 9, "#8d9188")   # frente y pie
 R(X1 - 20, cy + 9, X1, cy + 11, (8, 12, 22, 90))
 blocked.add((x, y)); high.add((x, y - 1))
-# lavamanos contra el muro de arriba: pila de porcelana en 3/4 (borde con luz, seno en sombra, grifo) sobre su pie
-x, y = WC_SINK; cx = x * A + 8; Y0 = y * A - 6
-R(cx - 2, Y0 + 8, cx + 2, Y0 + 20, "#a7aba1"); R(cx - 2, Y0 + 8, cx - 1, Y0 + 20, "#c4c8be")   # pie
-d.ellipse((cx - 7, Y0, cx + 7, Y0 + 10), fill=C("#d4d7ce"), outline=C("#9ca197"))            # pila
-d.ellipse((cx - 5, Y0 + 2, cx + 5, Y0 + 8), fill=C("#8f958c")); R(cx - 4, Y0 + 2, cx + 4, Y0 + 3, "#eef0e8")
-R(cx - 1, Y0 - 3, cx + 1, Y0 + 2, "#9aa3a8"); R(cx - 1, Y0 - 3, cx + 3, Y0 - 2, "#c8d0d4")     # grifo
-R(cx - 6, Y0 + 20, cx + 6, Y0 + 22, (8, 12, 22, 90))
+# lavamanos colgado del muro de arriba (sin pie), visto desde arriba: pila de porcelana con su borde, el seno en sombra y
+# el grifo contra la pared; su sombra en el muro, debajo
+x, y = WC_SINK; cx = x * A + 8; Y0 = y * A - 4
+R(cx - 6, Y0 + 9, cx + 6, Y0 + 11, (8, 12, 22, 80))                            # sombra
+R(cx - 7, Y0, cx + 7, Y0 + 9, "#c9ccc3"); R(cx - 7, Y0, cx + 7, Y0 + 1, "#e6e8e0")   # pila: borde con luz
+R(cx - 5, Y0 + 2, cx + 5, Y0 + 7, "#8f958c"); R(cx - 4, Y0 + 3, cx + 4, Y0 + 7, "#7a8078")   # seno
+R(cx - 1, Y0 + 1, cx + 1, Y0 + 3, "#9aa3a8")                                   # grifo
 blocked.add((x, y))
 
 # mesa del vigilante (MGS1: portatil, papeles y un monitor), con cajonera y el hueco en sombra; delante, su silla
