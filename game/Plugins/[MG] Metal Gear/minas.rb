@@ -6,7 +6,8 @@
 #   - Con el Detector de minas los Voltorb (no los objetos) salen en el radar; con las Gafas termicas se ve todo.
 #   - Con el boton A delante o encima: un Voltorb localizado (por lo uno o lo otro), combate; un objeto (con las gafas), se coge.
 #   - Si se pisa andando, explota y dana al equipo; gateando se pasa por encima sin que pase nada.
-# Gafas termicas: se ponen y se quitan desde la mochila o con el boton Select (tinte rojizo mientras se llevan).
+# Gafas termicas: se ponen y se quitan desde la mochila o con el boton Select (vision termica mientras se llevan: el mapa
+# apagado y rojizo y lo que da calor, casi rojo).
 #===============================================================================
 module MGMines
   LEVEL = 15
@@ -44,16 +45,30 @@ module MGMines
                                                                                                #   debilitados: ya no esta)
   end
 
-  # visibles solo con las gafas; con ellas, el tinte rojizo de la vision termica
+  # visibles solo con las gafas; con ellas, la vision termica: el mapa apagado y rojizo, y lo que da calor (Snake, los
+  # guardias, lo enterrado) casi rojo del todo (Sprite_Character, abajo)
+  THERMAL = Tone.new(20, -75, -85, 190)
+  HOT = Color.new(255, 60, 30, 175)
+  def hot?(ch) = ch.is_a?(Game_Player) || (ch.is_a?(Game_Event) && (["Voltorb", "Objeto enterrado"].include?(ch.name) || ch.mg_guard?))
+
   def update
     try_use
     on = goggles?
     buried.each { |m| m.opacity = on ? 255 : 0 }
-    if on && !@tint
-      @tint = Sprite.new(Viewport.new(0, 0, Graphics.width, Graphics.height)); @tint.viewport.z = 5000
-      @tint.bitmap = Bitmap.new(Graphics.width, Graphics.height); @tint.bitmap.fill_rect(@tint.bitmap.rect, Color.new(200, 50, 30, 45))
-    elsif !on && @tint
-      @tint.bitmap.dispose; @tint.viewport.dispose; @tint.dispose; @tint = nil
+    return if !on
+    t = $game_screen.tone                                              # (encima del tono de la pantalla: los fundidos siguen)
+    Spriteset_Map.viewport.tone = Tone.new((t.red + THERMAL.red).clamp(-255, 255), (t.green + THERMAL.green).clamp(-255, 255),
+                                           (t.blue + THERMAL.blue).clamp(-255, 255), [t.gray + THERMAL.gray, 255].min)
+  end
+end
+
+class Sprite_Character
+  alias __mg_thermal_update update unless method_defined?(:__mg_thermal_update) || private_method_defined?(:__mg_thermal_update)
+  def update
+    __mg_thermal_update
+    hot = @character && MGMines.goggles? && MGMines.hot?(@character)
+    if hot then self.color = MGMines::HOT; @mg_hot = true
+    elsif @mg_hot then self.color = Color.new(0, 0, 0, 0); @mg_hot = false
     end
   end
 end
