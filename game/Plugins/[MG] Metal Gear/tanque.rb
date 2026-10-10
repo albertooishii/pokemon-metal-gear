@@ -6,7 +6,8 @@
 #     le tapan.
 #   - Cerca (a RANGE_NEAR casillas o menos), el canon ya no le alcanza: el artillero asoma por la escotilla y le dispara si
 #     esta delante del tanque. A los lados o detras no le ve: con el boton A, Snake mete una granada por la escotilla.
-#     Tres granadas: el tanque medio explota y el artillero sale despedido (y suelta la tarjeta).
+#     Tres granadas: el tanque medio explota, el artillero sale despedido (y suelta la tarjeta) y el tanque se va
+#     deslizando por la nieve, dando vueltas, hasta chocar a la izquierda (MGTank.crash).
 # Lo que pierde Snake nunca baja a sus Pokemon de la mitad (pbMGHurtParty).
 # La escena es el evento "Raven y el tanque" (tools/canon_events.rb): MGTank.start al acabar la presentacion (en ella
 # Raven asoma por la escotilla: MGTank.who = :raven); al terminar, su interruptor B (el final). El tanque se ve desde que
@@ -14,6 +15,8 @@
 #===============================================================================
 module MGTank
   MAP, SCENE_EV, TANK_EV = 91, 41, 40
+  SW_RAVEN = 133                  # tanque vencido (tools/canon_events.rb): desde entonces, siniestrado en WRECK
+  WRECK = [6, 16]                 # donde acaba tras la explosion: a la izquierda, por encima de la torreta (sin tapar la puerta)
   ROWS = [11, 15]                 # filas entre las que va y viene (la fila de delante del casco, la del evento)
   SPEED = 2                       # (Snake anda a 3)
   RANGE_NEAR = 3                  # a esta distancia del casco (o menos), el canon no le alcanza
@@ -148,6 +151,21 @@ module MGTank
     @dir > 0 ? t.move_down : t.move_up
   end
 
+  def grenade_ready? = active? && !pbMapInterpreterRunning? && dist <= GRENADE_RANGE   # (el aviso del boton A, accion.rb)
+
+  # tras la explosion: sale despedido por la nieve dando una vuelta entera y frenando, hasta chocar en WRECK
+  def crash(secs = 1.8)
+    t = tank; x0, y0 = t.x, t.y; x1, y1 = WRECK; t0 = now
+    loop do
+      k = [(now - t0) / secs, 1].min; e = 1 - ((1 - k)**2)
+      @slide = [x0 + ((x1 - x0) * e), y0 + ((y1 - y0) * e), -360 * e]
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    @slide = nil; t.moveto(x1, y1)
+    $game_screen.start_shake(8, 16, 14); pbSEPlay("Battle damage super")
+  end
+
   # granada: con el boton A, cerca del tanque y fuera de la vista del artillero (a un lado o detras)
   def use
     return false if !active? || @busy || $game_player.moving? || dist > GRENADE_RANGE
@@ -176,19 +194,26 @@ module MGTank
     return dispose if !shown?
     vp = Spriteset_Map.viewport
     if !@hull || @hull.disposed?
-      @hull = Sprite.new(vp); @hull.bitmap = RPG::Cache.picture("tank_hull"); @hull.ox = 80; @hull.oy = 180
-      @turret = Sprite.new(vp); @turret.bitmap = RPG::Cache.picture("tank_turret")
+      @hull = Sprite.new(vp); @hull.bitmap = RPG::Cache.picture("tank_hull"); @hull.ox = 80; @hull.oy = 96
+      @turret = Sprite.new(vp); @turret.bitmap = RPG::Cache.picture("tank_turret"); @turret.ox = 72; @turret.oy = 76
       @mark = Sprite.new(vp); @mark.bitmap = Bitmap.new(32, 32); @mark.z = 5000
       c = Color.new(230, 60, 50); b = @mark.bitmap
       [[2, 2, 10, 2], [2, 2, 2, 10], [20, 2, 10, 2], [28, 2, 2, 10], [2, 28, 10, 2], [2, 20, 2, 10], [20, 28, 10, 2], [28, 20, 2, 10], [15, 10, 2, 12], [10, 15, 12, 2]].each { |r| b.fill_rect(*r, c) }
     end
     t = tank
-    sx = t.screen_x; sy = t.screen_y                                    # (abajo en el centro de su casilla)
-    @hull.x = sx; @hull.y = sy; @hull.z = sy
+    t.moveto(*WRECK) if !@slide && $game_switches[SW_RAVEN] && [t.x, t.y] != WRECK   # (siniestrado: siempre ahi)
+    if @slide                                                          # (deslizandose: entre casillas y girando)
+      fx, fy, angle = @slide
+      sx = ((fx * Game_Map::REAL_RES_X) - $game_map.display_x) / Game_Map::X_SUBPIXELS + 16
+      sy = ((fy * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS + 32
+    else
+      sx = t.screen_x; sy = t.screen_y; angle = 0                      # (abajo en el centro de su casilla)
+    end
+    @hull.x = sx; @hull.y = sy - 84; @hull.z = sy; @hull.angle = angle   # (girando sobre el centro del casco)
     k = ((@ang || 0) / (2 * Math::PI) * 16).round % 16
     row = @who == :raven ? 2 : (active? && now >= @duck_until && dist <= RANGE_NEAR + 1) ? 0 : 1   # (el artillero asoma a disparar)
     @turret.src_rect.set(k * TURRET_W, row * TURRET_W, TURRET_W, TURRET_W)
-    @turret.x = sx - 80 + 8; @turret.y = sy - 180 + 20; @turret.z = sy + 1
+    @turret.x = sx; @turret.y = sy - 84; @turret.z = sy + 1; @turret.angle = angle   # (su sitio en el casco: el mismo centro)
     @mark.visible = !@lock.nil? && (now * 8).to_i.even?
     if @lock
       mx, my = MGMoveAnim.tile_screen(*@lock[:xy]); @mark.x = mx - 16; @mark.y = my - 32

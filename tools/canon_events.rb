@@ -54,8 +54,8 @@ end
 
 # Vulcan Raven y su tanque (MGS1, cap. 7; tanque.rb). La pelea es el propio tanque, sin combate Pokemon. Al llegar al campo
 # nevado aparece el tanque y Raven, asomado por la escotilla, se presenta y le dispara un aviso; luego se mete y empieza el
-# minijuego. Con tres granadas el tanque medio explota y el artillero sale despedido: a su lado queda su tarjeta (en una
-# Poke Ball). Al ir a abrir la puerta del almacen, la charla de Raven con su Jefe y Ocelot por radio, con Raven y sus
+# minijuego. Con tres granadas el tanque medio explota, el artillero sale despedido (a su lado queda su tarjeta, en una
+# Poke Ball) y el tanque se va dando vueltas por la nieve hasta chocar a la izquierda, dejando libre la puerta. Al ir a abrir la puerta del almacen, la charla de Raven con su Jefe y Ocelot por radio, con Raven y sus
 # cuervos encima del acantilado. Si sale del mapa a media pelea, al volver empieza otra vez sin la presentacion (D).
 TANK_EV, SCENE_EV, RAVEN_EV, GUNNER_EV, CARD_EV = 40, 41, 42, 43, 44
 CROWS = [45, 46, 47, 48]
@@ -64,7 +64,7 @@ TRIGGER_ROW = 36                                                 # al llegar aqu
 def raven_events(ev)
   ev[TANK_EV] = event(TANK_EV, "Tanque", 16, 11, [page(through: true), page(self_sw: "A", through: true)])   # (lo dibuja tanque.rb)
   ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", 19, 12, [page(through: true),
-                                                         page(self_sw: "A", graphic: "genome_down", dir: 2, list: cmds { say "Está inconsciente." })])
+                                                         page(self_sw: "A", graphic: "genome_down", dir: 2, step_anime: true, list: cmds { say "Está inconsciente." })])   # (con sus estrellitas)
   ev[CARD_EV] = item_ball(CARD_EV, 20, 12, ":KEYCARD3", switch: SW_RAVEN)   # (la tarjeta del artillero, a su lado)
   start = cmds {
     if_else("$game_self_switches[[#{CANON}, #{SCENE_EV}, 'D']]", proc {   # reintento: directo a la pelea
@@ -97,6 +97,7 @@ def raven_events(ev)
     se "Battle damage super"                                         # ...y el artillero sale despedido
     script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(17, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
     script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(2, 3)"; wait 24
+    script "MGTank.crash"                                            # (y el tanque, por la nieve, hasta chocar a la izquierda)
     switch SW_RAVEN, true                                            # (aparece su tarjeta a su lado)
     script "MGVial.boss_heal"                                        # (como en MGS1, al acabar la escena del jefe)
     self_switch "F", true
