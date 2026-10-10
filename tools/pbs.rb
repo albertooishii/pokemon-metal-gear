@@ -98,6 +98,14 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = true
   BattleBack = hangar
   MapPosition = 0,13,10
+  #-------------------------------
+  [091]   # Shadow Moses Canyon
+  Name = Cañón
+  Outdoor = true
+  ShowArea = true
+  Weather = Snow,100
+  BattleBack = heliport
+  MapPosition = 0,13,9
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

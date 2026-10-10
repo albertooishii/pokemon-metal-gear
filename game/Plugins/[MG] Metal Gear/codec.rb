@@ -3,9 +3,10 @@
 # Desde un evento: script  MGCodec.call(:campbell, "140.85")  ... mensajes ...  MGCodec.close
 # Los mensajes que empiezan por "Campbell:", "Snake:", "Mei Ling:", "Naomi:", "Nastasha:" o "Miller:" iluminan el
 # retrato de quien habla. Las barras de senal se animan mientras hay texto en pantalla.
+# :noise (Garganta Profunda, "Voz:"): sin cara, solo ruido blanco que se mueve.
 #===============================================================================
 module MGCodec
-  SPEAKERS = { "Campbell" => :campbell, "Coronel" => :campbell, "Mei Ling" => :meiling, "Naomi" => :naomi, "Nastasha" => :nastasha, "Miller" => :miller, "Meryl" => :meryl }   # retrato que se ilumina
+  SPEAKERS = { "Campbell" => :campbell, "Coronel" => :campbell, "Mei Ling" => :meiling, "Naomi" => :naomi, "Nastasha" => :nastasha, "Miller" => :miller, "Meryl" => :meryl, "Voz" => :noise }   # retrato que se ilumina
   module_function
 
   def active? = !@sprites.nil?
@@ -27,7 +28,7 @@ module MGCodec
     @sprites = {}; @who = who; @speaker = nil; @t0 = System.uptime
     spr = lambda { |bmp, x, y, z| s = Sprite.new(@vp); s.bitmap = bmp; s.x = x; s.y = y; s.z = z; s }
     @sprites[:bg]    = spr.call(RPG::Cache.picture("codec_bg"), 0, 0, 0)
-    @sprites[:left]  = spr.call(RPG::Cache.picture("codec_#{who}"), 64, 70, 1)
+    @sprites[:left]  = spr.call(portrait(who), 64, 70, 1)
     @sprites[:right] = spr.call(RPG::Cache.picture(snake_portrait), 368, 70, 1)
     @scan = scan_bitmap                                                  # monitor: lineas de barrido que se desplazan
     @sprites[:left_scan]  = spr.call(@scan, 64, 70, 2)
@@ -92,7 +93,15 @@ module MGCodec
   end                                                                       # (:meryl_mask sigue siendo Meryl)
 
   # retrato de la izquierda (p. ej. face(:meryl) cuando se quita el pasamontanas)
-  def face(who) = (@who = who; @sprites[:left].bitmap = RPG::Cache.picture("codec_#{who}"))
+  def face(who) = (@who = who; @sprites[:left].bitmap = portrait(who))
+  def portrait(who) = who == :noise ? (@noise ||= Bitmap.new(SCAN_W, SCAN_H)) : RPG::Cache.picture("codec_#{who}")
+
+  # ruido blanco en bloques de 2 px (la escala del codec), nuevo cada pocos fotogramas
+  def noise_frame
+    return if (@last_noise || 0) > System.uptime - 0.06
+    @last_noise = System.uptime
+    (0...SCAN_H).step(2) { |y| (0...SCAN_W).step(2) { |x| v = rand(256); @noise.fill_rect(x, y, 2, 2, Color.new(v, v, v)) } }
+  end
 
   # Ocultar/mostrar el codec sin colgar (para ensenar el mapa mientras se habla)
   def hide = (fade(255, 0); @hidden = true)
@@ -100,6 +109,7 @@ module MGCodec
 
   def update
     return if !active? || @hidden
+    noise_frame if @who == :noise
     talking = $game_temp.message_window_showing
     roll = SCAN_LOOP - ((System.uptime * 24).to_i % SCAN_LOOP)
     { left: @speaker != :snake, right: @speaker == :snake }.each do |k, on|
@@ -123,7 +133,7 @@ module MGCodec
     fade(255, 0) if !@hidden
     @hidden = false
     @sprites.each_value { |s| s.bitmap.dispose if s.bitmap && [:freq, :bars].include?(@sprites.key(s)); s.dispose }
-    @scan&.dispose; @scan = nil
+    @scan&.dispose; @scan = nil; @noise&.dispose; @noise = nil
     @vp.dispose; @sprites = nil; @vp = nil
   end
 end

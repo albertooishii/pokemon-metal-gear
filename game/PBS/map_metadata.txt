@@ -485,3 +485,11 @@ Outdoor = false
 ShowArea = true
 BattleBack = hangar
 MapPosition = 0,13,10
+#-------------------------------
+[091]   # Shadow Moses Canyon
+Name = Cañón
+Outdoor = true
+ShowArea = true
+Weather = Snow,100
+BattleBack = heliport
+MapPosition = 0,13,9

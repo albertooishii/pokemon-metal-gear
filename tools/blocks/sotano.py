@@ -48,6 +48,8 @@ TILEW = ramp("#7c8781", "#818c86")[dither_levels(0.4 + periodic(32, 93, ((3, 1.0
 for g in range(0, 32, 8): TILEW[:, g] = hexc("#66716b"); TILEW[g, :] = hexc("#66716b")
 
 
+LEDGE = 1 | 2 | 4                                                               # paso de un salto: solo se entra desde arriba
+                                                                                #   (etiqueta de terreno 1: Essentials salta 2 casillas)
 class Floor:
     def __init__(self, W, H):
         self.W, self.H = W, H; self.AW, self.AH = W * A, H * A
@@ -56,6 +58,7 @@ class Floor:
         self.air = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))   # lo que va en el aire (cables tendidos): capa 2, por encima de todos
         self.blocked, self.high = set(), set()
         self.behind, self.lintels, self.lintel_sides, self.cap_cells = set(), set(), set(), set()
+        self.ledges = set()                                                     # saltos (como en Pokemon): se bajan saltando
 
     def tiled(self, t): return np.tile(t, (self.AH // t.shape[0] + 1, self.AW // t.shape[1] + 1, 1))[:self.AH, :self.AW]
     def paint(self, cs, tex):
@@ -209,10 +212,11 @@ class Floor:
                    else 0)                                                       # esta en la casilla de la hoja, dos filas mas abajo) y muros: tapan a Snake
             if (x, y) in self.high and (x, y) not in self.lintels and ((x, y) in walk or self.rise(x, y) > 1):   # lo alto de un mueble
                 pri = max(pri, self.rise(x, y))                                 # (o sobre un muro, si hay suelo entre medias: tapa la cabeza de quien pasa)
+            if (x, y) in self.ledges: return (LEDGE, pri, 1)
             return (0 if (x, y) in walk else 15, pri, 0)
         for y in range(y0, y1):
             for x in range(W):
-                at = (0, 0, 0) if (x, y) in walk else (15, 0, 0)
+                at = (LEDGE, 0, 1) if (x, y) in self.ledges else (0, 0, 0) if (x, y) in walk else (15, 0, 0)
                 layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
                 t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[2][y - y0][x] = add(t, obj_attr(x, y))

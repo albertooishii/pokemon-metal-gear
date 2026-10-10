@@ -161,6 +161,7 @@ module MGPause
     when 76 then _INTL("Snake, use el ascensor del fondo del muelle para subir a la superficie. Y que nadie le vea.")
     when 77, 79, 80, 81 then _INTL("Infíltrese en el hangar de tanques. La puerta principal está vigilada: busque un conducto de ventilación. Su objetivo es el jefe DARPA.")
     when 90 then _INTL("Parece ser que el lugar está protegido por sensores infrarrojos. Tendrá que sortear de algún modo los rayos.")   # (MGS1)
+    when 91 then _INTL("Cruce el cañón hasta el almacén de cabezas nucleares. Cuidado con los Voltorb enterrados en la nieve.")
     else _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.")
     end
   end

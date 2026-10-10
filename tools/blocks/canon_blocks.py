@@ -120,7 +120,7 @@ def drift(x0, x1, y):
             g = k / max(1, hh - 1)                                                       # 0 arriba, 1 al pie
             col = lerp("#eef3f9", "#cdd7e6", g / 0.5) if g < 0.5 else lerp("#cdd7e6", "#9fadc4", (g - 0.5) / 0.5)
             F.obj.putpixel((xx, Y1 - hh + k), col + (255,))
-    block(x0, y, x1, y)
+    F.ledges |= cells(x0, y, x1, y)                                                     # (un salto de Pokemon: se baja saltando)
 ground_shadow([(x0 * A + 4, (y + 1) * A - 5, (x1 + 1) * A - 4, (y + 1) * A + 4) for x0, x1, y in DRIFTS])   # (debajo de ellas)
 for dr in DRIFTS: drift(*dr)
 
