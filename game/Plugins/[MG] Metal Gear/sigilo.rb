@@ -87,6 +87,16 @@ module MGGuard
     return map.passable?(x, y, 0) if !MGLevel.map?
     MGLevel.with(MGLevel.upper?($game_player)) { map.playerPassable?(x, y, 0) }
   end
+  # sin camino porque otros guardias le tapan el paso (p. ej. en una escalera de una casilla): el paso que daria si se
+  # apartasen (nil si ni asi hay camino)
+  def self.queue_step(ev, tx, ty, tlevel)
+    others = ev.map.events.values.select { |e| e != ev && e.mg_guard? && e.mg_guard_active? && !e.through }
+    others.each { |e| e.through = true }
+    step_toward(ev, tx, ty, 600, tlevel)
+  ensure
+    others&.each { |e| e.through = false }
+  end
+
   def self.no_go?(x, y) = ($game_map.terrain_tag(x, y).id == :Crawl rescue false)
 
   # Primer paso (direccion) del camino mas corto hacia (tx, ty) con BFS; nil si no hay camino.
@@ -243,6 +253,9 @@ class Game_Event
       d = MGGuard.step_toward(self, *@mg_target, 600, @mg_target_up)
       if d
         move_generic(d); @mg_next_step = now + MGGuard::STEP_DELAY
+      elsif (q = MGGuard.queue_step(self, *@mg_target, @mg_target_up))   # otro le tapa el paso: avanza hasta tenerlo delante
+        move_generic(q) if passable?(x, y, q)                             #   y espera a que se aparte
+        @mg_next_step = now + MGGuard::STEP_DELAY
       elsif !@mg_seeing                                       # llego al ultimo punto (o no puede llegar): a buscar
         @mg_state = :search; @mg_look_t = now
       else
