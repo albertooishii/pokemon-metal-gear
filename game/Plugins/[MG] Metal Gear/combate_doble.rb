@@ -27,4 +27,5 @@ def pbMGGuardPartner
   $scene.spriteset($game_map.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, partner.x, partner.y, true, 3)
   pbMessage(_INTL("\\b¡Refuerzos! ¡Lo tenemos!"))
   $game_temp.waiting_trainer = [TrainerBattle.generate_foes(type.to_sym, name)[0][0], partner.id]
+  MGTags.partner = partner                                     # (su placa, al ganar: tienda.rb)
 end

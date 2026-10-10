@@ -13,6 +13,7 @@ module MGTags
             FOCUSSASH: 4, EXPERTBELT: 4, LEFTOVERS: 5, ASSAULTVEST: 6, LIFEORB: 7, CHOICEBAND: 8, CHOICESPECS: 8, CHOICESCARF: 8 }]
   ]
   module_function
+  class << self; attr_accessor :partner; end                          # el otro guardia de un combate doble (combate_doble.rb)
 
   def taken = ($PokemonGlobal.mg_tags ||= {})                          # [mapa, evento] de cada guardia ya "desplacado"
   def spent = ($PokemonGlobal.mg_tags_spent ||= 0)
@@ -102,13 +103,17 @@ end
 class Battle
   def pbGainMoney
     return if !@internalBattle || !trainerBattle?
-    return if @opponent.none? { |t| t.trainer_type == :GENOMESOLDIER }
-    ev = pbMapInterpreter&.get_self rescue nil
-    return if !ev.is_a?(Game_Event) || MGTags.taken[[$game_map.map_id, ev.id]]
-    MGTags.taken[[$game_map.map_id, ev.id]] = true
-    pbSEPlay("MGS item equip")
-    pbDisplayPaused(MGTags.tag_line(MGTags.name_of(ev)))
+    (MGTags.partner = nil; return) if @opponent.none? { |t| t.trainer_type == :GENOMESOLDIER }
+    me = pbMapInterpreter&.get_self rescue nil
+    [me, MGTags.partner].each do |ev|                                  # (en un combate doble, tambien la del otro)
+      next if !ev.is_a?(Game_Event) || MGTags.taken[[$game_map.map_id, ev.id]]
+      MGTags.taken[[$game_map.map_id, ev.id]] = true
+      MGLevel.stay(ev)
+      pbSEPlay("MGS item equip")
+      pbDisplayPaused(MGTags.tag_line(MGTags.name_of(ev)))
+    end
+    MGTags.partner = nil
   end
 
-  def pbLoseMoney; end
+  def pbLoseMoney = (MGTags.partner = nil)
 end
