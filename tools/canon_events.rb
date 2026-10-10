@@ -20,7 +20,7 @@ def canon_events
   closed = cmds { say "La puerta del almacén de cabezas nucleares. Está cerrada." }
   NP["door"].each_with_index do |(x, y), i|                      # la puerta del Almacen de Cabezas Nucleares (la zona siguiente); tras
     ev[5 + i] = event(5 + i, "Puerta", x, y, [page(trigger: 1, list: closed),   #   el tanque, la primera vez, la charla por radio de Raven
-                                              page(trigger: 1, switch: SW_RAVEN, list: cmds { if_script("!$game_switches[#{SW_RADIO}]") { instance_exec(&RAVEN_RADIO) }; say "La puerta del almacén de cabezas nucleares. Está cerrada." })])
+                                              page(trigger: 1, switch: SW_RAVEN, list: cmds { if_else("!$game_switches[#{SW_RADIO}]", RAVEN_RADIO, proc { say "La puerta del almacén de cabezas nucleares. Está cerrada." }) })])
   end
   NP["cameras"].each_with_index do |(x, y), i|                   # (las de la puerta miran mas lejos)
     ev[10 + i] = camera(10 + i, x, y, i < 2 ? 7 : 6, on_switch: SW_CANON_CAMS)
@@ -99,8 +99,7 @@ def raven_events(ev)
     script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(17, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
     script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(2, 3)"; wait 24
     script "MGTank.crash"                                            # (y el tanque, por la nieve, hasta chocar a la izquierda)
-    switch SW_RAVEN, true                                            # (aparece su tarjeta a su lado)
-    script "MGVial.boss_heal"                                        # (como en MGS1, al acabar la escena del jefe)
+    switch SW_RAVEN, true                                            # (aparece su tarjeta a su lado; se cura al entrar en el almacen)
     self_switch "F", true
   }
   ev[SCENE_EV] = event(SCENE_EV, "Raven y el tanque", 0, 1, [
@@ -115,11 +114,12 @@ def raven_events(ev)
   end
 end
 
-# la charla por radio de Raven con su Jefe y Ocelot (MGS1), la primera vez que va a abrir la puerta del almacen tras el
-# tanque: Raven, asomado al tanque siniestrado, saca sus cuervos, que vuelan hasta la puerta, alrededor de Snake; al
-# terminar de hablar vuelven con el
+# la charla por radio de Raven con su Jefe y Ocelot (MGS1), mientras Snake entra en el almacen (la primera vez, tras el
+# tanque): Raven, asomado al tanque siniestrado, saca sus cuervos, que vuelan hasta la puerta por la que se ha ido Snake;
+# al terminar de hablar vuelven con el. Despues, fundido a negro y Snake ya dentro, donde se cura (fin de la escena del jefe)
 RAVEN_RADIO = proc {
   sw = ->(on) { CROWS.keys.map { |id| "$game_self_switches[[#{CANON}, #{id}, 'A']] = #{on}" }.join("; ") + "; $game_map.need_refresh = true" }
+  move -1, [:through_on, :up, :through_off]; script "$game_player.transparent = true"   # (Snake entra por la puerta)
   script "MGCam.look(11, 10, 1.2)"
   script "MGTank.who = :raven"; se "Door exit"                     # (asoma por la escotilla)
   say "Raven: Bien, Jefe. Espero que esté contento: tiene la tarjeta."
@@ -127,7 +127,7 @@ RAVEN_RADIO = proc {
     se "Battle throw"; wait 8
     script "$game_self_switches[[#{CANON}, #{id}, 'A']] = true; $game_map.need_refresh = true; Pokemon.play_cry(:#{sp})"; wait 14
   end
-  script "px, py = $game_player.x, $game_player.y; MGFly.go({ #{CROWS.keys.zip([[-2, 1], [2, 1], [-1, 2], [1, 2]]).map { |id, (dx, dy)| "#{id} => [px + #{dx}, py + #{dy}]" }.join(", ")} }, 2.2, arc: 2.5)"
+  script "MGFly.go({ #{CROWS.keys.zip([[15, 7], [18, 7], [16, 8], [17, 8]]).map { |id, xy| "#{id} => #{xy.inspect}" }.join(", ")} }, 2.2, arc: 2.5)"   # (a la puerta)
   say "Liquid: Jugaremos con él un ratito más."
   say "Raven: Sería conveniente no subestimarlo."
   say "Liquid: ¿Qué te ha parecido?"
@@ -144,6 +144,10 @@ RAVEN_RADIO = proc {
   script "MGFly.go({ #{CROWS.keys.map { |id| "#{id} => #{HATCH.inspect}" }.join(", ")} }, 2.2, arc: 2.5)"   # vuelven con el
   se "Battle recall"; script sw.(false)
   wait 10; script "MGTank.who = nil"; se "Door exit"
-  script "MGCam.back(0.8)"
+  script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 12)"; wait 14
   switch SW_RADIO, true
+  # (provisional: el almacen, la zona siguiente, aun no existe y Snake vuelve a la puerta; cuando exista, aqui el traslado)
+  script "$game_player.moveto($game_player.x, $game_player.y + 1); $game_player.turn_down; $game_player.transparent = false; MGCam.back(0.1)"
+  script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12)"; wait 14
+  script "MGVial.boss_heal"                                        # (como en MGS1: al entrar, Snake se recupera)
 }
