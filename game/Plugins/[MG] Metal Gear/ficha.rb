@@ -43,7 +43,7 @@ module MGCard
     secs = $stats.play_time.to_i
     time = secs >= 3600 ? _INTL("{1}h {2}m", secs / 3600, secs / 60 % 60) : _INTL("{1}m", secs / 60)
     st = ($PokemonGlobal.startTime ||= Time.now)
-    rows = [[_INTL("Nombre"), $player.name], [_INTL("Código"), format("%05d", $player.public_ID)],
+    rows = [[_INTL("Nombre"), $player.name], [_INTL("ID"), format("%05d", $player.public_ID)],
             [_INTL("Placas"), MGTags.count.to_s],
             [_INTL("Pokédex"), "#{$player.pokedex.owned_count}/#{$player.pokedex.seen_count}"],
             [_INTL("Tiempo"), time], [_INTL("Inicio"), _INTL("{1} {2}", pbGetAbbrevMonthName(st.mon), st.year)]]
