@@ -95,6 +95,14 @@ end
 # los comandos que la desbloquean: se abre (MGGate, escenas.rb; se cierra sola cuando Snake se aleja) y su interruptor
 def gate_unlock(sw) = proc { script "MGGate.open"; switch sw, true }
 
+# Llamada (o escena) nada mas llegar a un mapa, una vez, pero ya fuera del ascensor (si se llega en el: MGElevator). Un
+# evento paralelo espera a que Snake salga de la cabina (o lo esta ya) y la escena va en una pagina automatica (el codec,
+# al esperar, actualiza el mapa: el paralelo no puede llevarla dentro)
+def arrival_call(id, name, list)
+  event(id, name, 0, 0, [page(trigger: 4, list: cmds { if_script("!MGElevator.inside?") { self_switch "B", true } }),
+                         page(trigger: 3, self_sw: "B", list: list), page(self_sw: "A")])
+end
+
 # Camara de vigilancia (camaras.rb): "Camara(alcance)", mira al sur y barre. Con on_switch, apagada (quieta, no ve) hasta
 # que se encienda ese interruptor
 def camera(id, x, y, range, on_switch: nil)

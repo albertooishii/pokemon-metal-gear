@@ -60,15 +60,14 @@ def b1_events
   ev[27] = event(27, "Guard(4)", 19, 11, [page(graphic: "trainer_GENOMESOLDIER", dir: 4, trigger: 2), page(switch: SW_MUJER, through: true)])   # (de interior: variantes.rb; la mujer le deja sin uniforme: en el suelo)
   bx = JSON.parse(File.read("work/blocks/b1_blocks.json"))["extra"]                # al bajar Snake, el conducto de fuera muestra el hueco
   ev[26] = event(26, "", bx["duct_hole_x"], 0, [page, page(tile: 384 + bx["duct_hole_jefe"], switch: SW_JEFE_ESCENA, through: true)])
-  # nada mas bajar, una sola vez: Mei Ling ha localizado al Jefe DARPA (MGS1)
-  ev[23] = event(23, "Llamada de Mei Ling", 0, 0, [
-    page(trigger: 3, list: cmds {
-      script "MGCodec.call(:meiling, \"140.96\")"
-      say "Mei Ling: ¡Mira el radar! Ha localizado al Jefe DARPA. Es el punto verde. Rápido, ve a rescatarlo."
-      script "MGCodec.close"
-      self_switch "A", true
-    }),
-    page(self_sw: "A")])
+  # nada mas bajar, una sola vez, al salir del ascensor: Mei Ling ha localizado al Jefe DARPA (MGS1)
+  ev[23] = arrival_call(23, "Llamada de Mei Ling", cmds {           # (al salir del ascensor)
+    wait 10
+    script "MGCodec.call(:meiling, \"140.96\")"
+    say "Mei Ling: ¡Mira el radar! Ha localizado al Jefe DARPA. Es el punto verde. Rápido, ve a rescatarlo."
+    script "MGCodec.close"
+    self_switch "A", true
+  })
   ev
 end
 
