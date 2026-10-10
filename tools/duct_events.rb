@@ -67,7 +67,7 @@ def duct_up_events
       script "MGGrate.open(:room) { MGGrate.talk }"                    # se ve la sala de abajo por la rejilla del suelo
       say "Soldado A: He llevado al Jefe DARPA a la celda en los bajos del primer piso."
       say "Soldado B: ¿Y han limpiado el respiradero?"
-      say "Soldado A: Acaban de abrir las compuertas. Van a empezar a fumigar contra los Rattata."
+      say "Soldado A: Acaban de abrir las compuertas. Van a empezar a fumigar los conductos contra los Rattata."
       say "Snake: ... Un respiradero en los bajos del primer piso..."
       say "Soldado A: Cierra las compuertas en cuanto acaben de fumigar. Y no pierdas de vista a la mujer de la celda. No vayas a descuidarte ahora."
       say "Snake: ¿Una mujer en la celda?"

@@ -325,9 +325,19 @@ Land,21
     10,SNEASEL,6
     10,DELIBIRD,6
 #-------------------------------
-[083] # Heliport Duct Low (ratas del conducto inundado)
+[082] # Heliport Duct Up (los conductos estan sin fumigar: Rattata y Ekans)
+Cave,5
+    60,RATTATA,6,8
+    40,EKANS,6,8
+#-------------------------------
+[083] # Heliport Duct Low (el conducto inundado: Rattata y Grimer)
+Cave,5
+    60,RATTATA,6,8
+    40,GRIMER,6,8
+#-------------------------------
+[087] # Basement B1 Duct
 Cave,4
-    100,RATTATA,3,4
+    100,ZUBAT,8,9
 #-------------------------------
 [089] # Basement B2 South (en los pasillos, no en la sala de Ocelot: salvajes.rb)
 Cave,8
