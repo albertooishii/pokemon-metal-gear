@@ -67,7 +67,7 @@ P1 = json.load(open(OUT + "b1_points.json"))
 for name, (x, yb) in [("door_b1", P1["door1"]), ("door_b1", P1["wc_door"])] + [("door_cell", c) for c in P1["cell_doors"]]:
     ch = Image.open(OUT + name + ".png").convert("RGBA"); fw, fh = ch.width // 4, ch.height // 4
     b1.alpha_composite(ch.crop((0, 0, fw, fh)), (x * 32 + 16 - fw // 2, (yb + 1) * 32 - fh))
-b1.crop((9 * 32, 9 * 32, 9 * 32 + SW, 9 * 32 + SH)).save(OUT + "grate_b1_wc.png")   # (sin llegar al conducto, a la derecha)
+b1.crop((10 * 32 - 12, 9 * 32, 10 * 32 - 12 + SW, 9 * 32 + SH)).save(OUT + "grate_b1_wc.png")   # (sin llegar al conducto, a la derecha)
 import glob, shutil
 for f in glob.glob(OUT + "grate_*.png"): shutil.copy(f, "game/Graphics/Pictures/")          # al juego
 print("vistas de las rejillas listas")
