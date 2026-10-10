@@ -147,9 +147,8 @@ module MGGuard
 
   def self.stun_grenade!
     pbSEPlay("Battle throw")
-    pbWait(0.25)
-    fogonazo
-    $game_map.events.each_value do |g|                                  # el fogonazo despierta a los dormidos cercanos
+    $game_map.events.each_value do |g|                                  # aturde ya, donde estan (si no, en la pausa del lanzamiento
+                                                                        #   y el fogonazo seguian andando); despierta a los dormidos cercanos
       next if !sleeping?(g) || (g.x - $game_player.x).abs + (g.y - $game_player.y).abs > STUN_RADIUS
       wake(g, :stun)
     end
@@ -159,6 +158,8 @@ module MGGuard
       next if !clear_ray?($game_map, g.x, g.y, $game_player.x, $game_player.y)
       g.mg_stun!(STUN_TIME)
     end
+    pbWait(0.25)
+    fogonazo
   end
 end
 

@@ -52,6 +52,7 @@ module MGLevel
   def map? = MGBridge.data[$game_map&.map_id]
   def upper?(ch)
     return $PokemonGlobal.bridge > 0 if ch.is_a?(Game_Player)
+    f = ch.instance_variable_get(:@mg_as); return f if !f.nil?                    # (buscando camino: el piso que se prueba)
     return true if upper_only?(ch.x, ch.y)                                       # en una pasarela sin suelo debajo: arriba, seguro
     return false if !deck?(ch.x, ch.y) && !ch.moving?                            # fuera de las pasarelas: abajo, seguro
     v = ch.instance_variable_get(:@mg_upper)
@@ -94,11 +95,11 @@ module MGLevel
     $PokemonGlobal.bridge = old
   end
 
-  def as(ch, upper)                                                              # (para buscar caminos con otro piso)
-    old = ch.instance_variable_get(:@mg_upper); ch.instance_variable_set(:@mg_upper, upper)
+  def as(ch, upper)                                                              # (para buscar caminos con otro piso: manda sobre
+    old = ch.instance_variable_get(:@mg_as); ch.instance_variable_set(:@mg_as, upper)   #   donde este de verdad)
     yield
   ensure
-    ch.instance_variable_set(:@mg_upper, old)
+    ch.instance_variable_set(:@mg_as, old)
   end
 
   def level_after(x, y, up)                                                      # el piso al pisar (x, y)
