@@ -11,7 +11,9 @@ BG = (8, 28, 18)
 
 def convert(src, dst, green=False):
     im = Image.open(src).convert("RGBA")
-    h = im.height; w = h * W // H; x0 = (im.width - w) // 2                    # recorte 5:6 centrado
+    h = im.height; w = h * W // H                                               # recorte 5:6: centrado a lo ancho o, si la
+    if w > im.width: w = im.width; h = w * H // W                               #   imagen es mas estrecha, por arriba (sin
+    x0 = (im.width - w) // 2                                                    #   bandas vacias a los lados)
     im = im.crop((x0, 0, x0 + w, h))
     a = np.asarray(im).copy(); a[..., 3] = np.where(mask_of(im), 255, 0)
     r, g, b = [a[..., c].astype(int) for c in range(3)]
