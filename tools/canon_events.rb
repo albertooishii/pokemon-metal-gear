@@ -72,9 +72,9 @@ SW_RADIO = 135                                                   # ya ha sido la
 TRIGGER_ROW = 36                                                 # al llegar aqui (subiendo desde las rocas)
 def raven_events(ev)
   ev[TANK_EV] = event(TANK_EV, "Tanque", 16, 11, [page(through: true), page(self_sw: "A", through: true)])   # (lo dibuja tanque.rb)
-  ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", 19, 12, [page(through: true),
+  ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", 13, 12, [page(through: true),
                                                          page(self_sw: "A", graphic: "genome_down", dir: 2, step_anime: true, list: cmds { say "Está inconsciente." })])   # (con sus estrellitas)
-  ev[CARD_EV] = item_ball(CARD_EV, 20, 12, ":KEYCARD3", switch: SW_RAVEN, after: proc {   # (la tarjeta del artillero, a su lado; al
+  ev[CARD_EV] = item_ball(CARD_EV, 12, 12, ":KEYCARD3", switch: SW_RAVEN, after: proc {   # (la tarjeta del artillero, a su lado; al
     script "MGDetour.walk($game_player, *#{DOOR_WALK.inspect}); $game_player.turn_up"   #   cogerla, Snake va solo a la puerta, la abre y, al
     instance_exec(&gate_open(WH_FRAMES, SW_WH_DOOR)); wait 10       #   entrar, la charla por radio de Raven)
     instance_exec(&RAVEN_RADIO)
@@ -106,13 +106,13 @@ def raven_events(ev)
     self_switch "C", true
   }
   finale = cmds {
-    script "MGTank.stage(21, 13)"                                    # (el tanque en su sitio)
+    script "MGTank.stage(11, 14)"                                    # (el tanque en su sitio; Snake a la izquierda: el tanque se va a la derecha)
     3.times do |k|                                                    # el tanque medio explota...
       script "MGMoveAnim.play(:EXPLOSION, #{TANK_EV}, #{[16, 15, 17][k]}, #{[9, 10, 8][k]}); $game_screen.start_shake(8, 16, 14)"
     end
     se "Battle damage super"                                         # ...y el artillero sale despedido
-    script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(17, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
-    script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(2, 3)"; wait 24
+    script "g = $game_map.events[#{GUNNER_EV}]; g.moveto(15, 9); $game_self_switches[[#{CANON}, #{GUNNER_EV}, 'A']] = true; $game_map.need_refresh = true"
+    script "g = $game_map.events[#{GUNNER_EV}]; g.through = true; g.jump(-2, 3)"; wait 24   # (cae a la izquierda: el tanque se va a la derecha)
     script "MGTank.crash"                                            # (y el tanque, por la nieve, hasta chocar a la derecha)
     script "pbBGSFade(1.5); $game_map.autoplay"                      # (se para el motor y vuelve la musica del mapa)
     switch SW_RAVEN, true                                            # (aparece su tarjeta a su lado; se cura al entrar en el almacen)
