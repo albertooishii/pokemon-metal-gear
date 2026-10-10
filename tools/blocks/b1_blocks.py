@@ -19,34 +19,34 @@ blocked, high = F.blocked, F.high
 # =============================== PLANO ===============================
 CORR = cells(5, 4, 10, 25) | cells(11, 22, 26, 25)                              # pasillo en L
 CELL_A, CELL_M = cells(12, 4, 17, 6), cells(19, 4, 24, 6)                        # celdas: Jefe DARPA (izq.) y la mujer (der.)
-WC_ROOM = cells(22, 15, 24, 18)                                                 # el lavabo, abajo a la dcha.: su muro baja hasta el del
-OPEN = cells(12, 10, 24, 18) - cells(21, 12, 24, 18)                            #   bloque (en la mitad derecha de la columna 21); puerta arriba (WC_DOOR)
+WC_ROOM = cells(20, 15, 24, 18)                                                 # el lavabo, abajo a la dcha.: su muro baja hasta el del
+OPEN = cells(12, 10, 24, 18) - cells(19, 12, 24, 18)                            #   bloque (en la mitad derecha de la columna 21); puerta arriba (WC_DOOR)
 # detras de las paredes de abajo de cada habitacion (las 2 filas que tapa su cara): se pasa pegado a ellas y el muro tapa a
 # Snake; solo bloquea su pie. Frente de las celdas (sin abrir el muro que las separa), muro sur del bloque y el del lavabo
-BEHIND = (cells(12, 7, 24, 8) - cells(18, 7, 18, 8)) | (cells(12, 19, 24, 20) - cells(21, 19, 21, 20)) | cells(22, 12, 24, 13)
+BEHIND = (cells(12, 7, 24, 8) - cells(18, 7, 18, 8)) | (cells(12, 19, 24, 20) - cells(19, 19, 19, 20)) | cells(20, 12, 24, 13)
 FACES = [  # x0, x1, fila del pie (la cara ocupa las 3 filas hasta el), tipo
     (5, 10, 3, "steel"), (12, 17, 3, "stone"), (19, 24, 3, "stone"),           # muro del fondo
     (12, 24, 9, "steel"),                                                       # frente de las celdas
-    (22, 24, 14, "steel"),                                                      # muro del lavabo (con su puerta: WC_DOOR)
+    (20, 24, 14, "steel"),                                                      # muro del lavabo (con su puerta: WC_DOOR)
     (11, 26, 21, "steel")]                                                      # muro sur del bloque (al pasillo)
 CAPS = [(4, 4, 0, 25), (11, 11, 0, 18), (18, 18, 0, 6), (25, 27, 0, 18), (27, 27, 19, 25)]   # muros verticales por arriba: x0, x1, y0, y1
 LIFT = (7, 8)                                                                   # ascensor (hojas: evento door_lift)
 DOOR6 = (5, 3)                                                                  # puerta con tarjeta a otra zona (nivel 6): hueco con marco
 DOOR1 = (13, 21)                                                                # puertas del mismo mapa (x, fila del pie): hueco de toda la
 CELL_DOORS = [(16, 9), (23, 9)]                                                 # altura; cerradas, la hoja (evento) hace de muro
-WC_DOOR = (23, 14)                                                              # la del lavabo (sin llave)
+WC_DOOR = (22, 14)                                                              # la del lavabo (sin llave)
 GAPS = {(x, yb - k): fl for (x, yb), fl in [(DOOR1, "slab"), (CELL_DOORS[0], "cell"), (CELL_DOORS[1], "cell"), (WC_DOOR, "wc")] for k in range(3)}
 LADDER = (26, 21)                                                               # escalerilla al conducto: al fondo del pasillo, pegada al muro este
 BEDS = [(12, 4), (19, 4)]                                                       # literas (1x2) contra el muro izquierdo de cada celda
 WCS = [(17, 4), (24, 4)]                                                        # vateres de las celdas
-WC_TOILET, WC_SINK = (24, 16), (22, 14)                                         # el del lavabo (de lado, contra la pared derecha) y el lavamanos
+WC_TOILET, WC_SINK = (24, 16), (20, 13)                                         # el del lavabo (de lado, contra la pared derecha) y el lavamanos
 DESK = (12, 12, 4)                                                              # mesa del vigilante: x, y, ancho (2 filas)
 CHAIR = (14, 14)                                                                # silla del vigilante, delante del monitor
-BINS = [(16, 4), (23, 4), (22, 18)]                                                     # papeleras (la del Jefe DARPA guarda una Racion; la de ella, vacia)
+BINS = [(16, 4), (23, 4), (20, 18)]                                                     # papeleras (la del Jefe DARPA guarda una Racion; la de ella, vacia)
 FLOOR = CORR | CELL_A | CELL_M | OPEN | WC_ROOM | set(GAPS) | BEHIND
 
 # =============================== SUELOS ===============================
-paint((CORR | OPEN | cells(12, 19, 24, 20) | cells(21, 12, 21, 18)) - WC_ROOM, SLAB); paint(CELL_A | CELL_M | cells(12, 7, 24, 8), CELLF); paint(WC_ROOM | cells(22, 19, 24, 20), WCF)
+paint((CORR | OPEN | cells(12, 19, 24, 20) | cells(19, 12, 19, 18)) - WC_ROOM, SLAB); paint(CELL_A | CELL_M | cells(12, 7, 24, 8), CELLF); paint(WC_ROOM | cells(20, 19, 24, 20), WCF)
 paint({c for c, f in GAPS.items() if f == "slab"}, SLAB); paint({c for c, f in GAPS.items() if f == "cell"}, CELLF); paint({c for c, f in GAPS.items() if f == "wc"}, WCF)   # por el hueco se ve el suelo de detras
 
 # =============================== MUROS Y OBJETOS ===============================
@@ -54,11 +54,11 @@ F.walls(FACES, BEHIND)
 F.door_gaps([DOOR1] + CELL_DOORS + [WC_DOOR])
 # muro izquierdo del lavabo, visto desde arriba (media casilla de grueso): de la tapa del muro de la puerta hasta el muro
 # del bloque; asi los dos trozos de muro a los lados de la puerta miden lo mismo
-LW = 21 * A + 8
-R(LW, 12 * A, 22 * A, 19 * A, CAP); R(LW + 3, 12 * A, 22 * A - 2, 19 * A, "#2c343a")
-R(LW, 12 * A, LW + 2, 19 * A, CAP_EDGE); R(22 * A - 2, 12 * A, 22 * A, 19 * A, CAP_EDGE); R(LW + 2, 12 * A, LW + 3, 19 * A, CAP_LITE)
-R(LW, 12 * A, 22 * A, 12 * A + 2, CAP_EDGE)
-blocked.update(cells(21, 12, 21, 18))
+LW = 19 * A + 8
+R(LW, 12 * A, 20 * A, 19 * A, CAP); R(LW + 3, 12 * A, 20 * A - 2, 19 * A, "#2c343a")
+R(LW, 12 * A, LW + 2, 19 * A, CAP_EDGE); R(20 * A - 2, 12 * A, 20 * A, 19 * A, CAP_EDGE); R(LW + 2, 12 * A, LW + 3, 19 * A, CAP_LITE)
+R(LW, 12 * A, 20 * A, 12 * A + 2, CAP_EDGE)
+blocked.update(cells(19, 12, 19, 18))
 
 R(4 * A, 0, 28 * A, A, "#151a1f"); R(4 * A, A - 2, 28 * A, A, "#2a3137")        # techo sobre el muro del fondo
 R(4 * A, 26 * A, 28 * A, 26 * A + 7, "#3e4950"); R(4 * A, 26 * A, 28 * A, 26 * A + 2, "#5a6770"); R(4 * A, 26 * A + 6, 28 * A, 26 * A + 7, "#262d33")   # muro de abajo, fino
@@ -149,7 +149,7 @@ R(X1 - 20, cy + 9, X1, cy + 11, (8, 12, 22, 90))
 blocked.add((x, y)); high.add((x, y - 1))
 # lavamanos colgado del muro de arriba (sin pie), visto desde arriba: pila de porcelana con su borde, el seno en sombra y
 # el grifo contra la pared; su sombra en el muro, debajo
-x, y = WC_SINK; cx = x * A + 8; Y0 = (y + 1) * A - 9                              # (en el pie del muro, sobresaliendo)
+x, y = WC_SINK; cx = (x + 1) * A; Y0 = (y + 1) * A - 9                            # (colgado del muro, centrado en su trozo izquierdo)
 R(cx - 6, Y0 + 9, cx + 6, Y0 + 12, (8, 12, 22, 80))                            # sombra en el suelo, justo debajo
 R(cx - 7, Y0, cx + 7, Y0 + 9, "#c9ccc3"); R(cx - 7, Y0, cx + 7, Y0 + 1, "#e6e8e0")   # pila: borde con luz
 R(cx - 5, Y0 + 2, cx + 5, Y0 + 7, "#8f958c"); R(cx - 4, Y0 + 3, cx + 4, Y0 + 7, "#7a8078")   # seno
