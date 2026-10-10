@@ -60,6 +60,9 @@ end
 TANK_EV, SCENE_EV, GUNNER_EV, CARD_EV = 40, 41, 43, 44
 CROWS = { 45 => :ROOKIDEE, 46 => :MURKROW, 47 => :MURKROW, 48 => :HONCHKROW }   # los cuervos de Raven (su equipo)
 HATCH = [6, 14]                                                  # la escotilla del tanque siniestrado (MGTank::WRECK)
+CROW_SPOTS = [[9, 12], [9, 14], [4, 10], [8, 10]]                # donde se pone cada cuervo al salir (alrededor del tanque)
+CROW_DOOR = [[15, 4], [17, 3], [16, 5], [18, 4]]                 # sobre la puerta del almacen
+CROW_GONE = [[15, -3], [17, -4], [16, -3], [18, -4]]             # (por encima, fuera del mapa: perdidos de vista)
 SW_RADIO = 135                                                   # ya ha sido la charla por radio de Raven
 TRIGGER_ROW = 36                                                 # al llegar aqui (subiendo desde las rocas)
 def raven_events(ev)
@@ -120,14 +123,17 @@ end
 RAVEN_RADIO = proc {
   sw = ->(on) { CROWS.keys.map { |id| "$game_self_switches[[#{CANON}, #{id}, 'A']] = #{on}" }.join("; ") + "; $game_map.need_refresh = true" }
   move -1, [:through_on, :up, :through_off]; script "$game_player.transparent = true"   # (Snake entra por la puerta)
-  script "MGCam.look(11, 10, 1.2)"
+  script "MGCam.look(#{HATCH[0]}, #{HATCH[1]}, 1.2)"               # (Raven, centrado mientras habla)
   script "MGTank.who = :raven"; se "Door exit"                     # (asoma por la escotilla)
   say "Raven: Bien, Jefe. Espero que esté contento: tiene la tarjeta."
-  CROWS.each do |id, sp|                                           # saca sus Pokemon, uno a uno
+  CROWS.keys.zip(CROW_SPOTS).each do |id, xy|                      # saca sus Pokemon, uno a uno, cada uno a su casilla
     se "Battle throw"; wait 8
-    script "$game_self_switches[[#{CANON}, #{id}, 'A']] = true; $game_map.need_refresh = true; Pokemon.play_cry(:#{sp})"; wait 14
+    script "$game_self_switches[[#{CANON}, #{id}, 'A']] = true; $game_map.need_refresh = true; Pokemon.play_cry(:#{CROWS[id]})"; wait 2
+    script "MGFly.go({ #{id} => #{xy.inspect} }, 0.6, arc: 0.6)"; wait 6
   end
-  script "MGFly.go({ #{CROWS.keys.zip([[15, 7], [18, 7], [16, 8], [17, 8]]).map { |id, xy| "#{id} => #{xy.inspect}" }.join(", ")} }, 2.2, arc: 2.5)"   # (a la puerta)
+  fly = ->(spots, secs, arc) { "MGFly.go({ #{CROWS.keys.zip(spots).map { |id, xy| "#{id} => #{xy.inspect}" }.join(", ")} }, #{secs}, arc: #{arc})" }
+  script fly.(CROW_DOOR, 1.8, 1.0)                                 # vuelan hacia la puerta del almacen...
+  script fly.(CROW_GONE, 1.4, 0.5)                                 # ...y por encima de ella, hasta perderse
   say "Liquid: Jugaremos con él un ratito más."
   say "Raven: Sería conveniente no subestimarlo."
   say "Liquid: ¿Qué te ha parecido?"
@@ -141,7 +147,8 @@ RAVEN_RADIO = proc {
   say "Raven: Él y yo volveremos a combatir."
   say "Ocelot: ¿La predicción de siempre?"
   say "Raven: Sí. El cuervo de mi cabeza está sediento de su sangre."
-  script "MGFly.go({ #{CROWS.keys.map { |id| "#{id} => #{HATCH.inspect}" }.join(", ")} }, 2.2, arc: 2.5)"   # vuelven con el
+  script fly.(CROW_SPOTS, 2.4, 1.5)                                # vuelven con el
+  script fly.([HATCH] * CROWS.size, 0.6, 0.3)
   se "Battle recall"; script sw.(false)
   wait 10; script "MGTank.who = nil"; se "Door exit"
   script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 12)"; wait 14

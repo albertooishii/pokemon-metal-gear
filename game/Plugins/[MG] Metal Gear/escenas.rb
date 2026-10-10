@@ -379,7 +379,7 @@ end
 
 #===============================================================================
 # Vuelos de escena: eventos que van volando hasta un sitio, en curva y sin ir casilla a casilla (los cuervos de Raven).
-#   MGFly.go({ id => [x, y], ... }, segundos, arc: casillas que se eleva a mitad de camino)
+#   MGFly.go({ id => [x, y], ... }, segundos, arc: casillas que se eleva a mitad de camino)   (x, y pueden caer fuera del mapa)
 #===============================================================================
 module MGFly
   module_function
@@ -401,7 +401,10 @@ module MGFly
       Graphics.update; Input.update; pbUpdateSceneMap
       break if k >= 1
     end
-    fl.each { |ev, *, x, y| ev.moveto(x, y); ev.mg_fly = false }
+    fl.each do |ev, _, _, rx, ry, x, y|                                   # (sin moveto: puede acabar fuera del mapa, perdido de vista)
+      %i[x y real_x real_y].zip([x, y, rx, ry]).each { |k, v| ev.instance_variable_set(:"@#{k}", v) }
+      ev.mg_fly = false
+    end
   end
 end
 
