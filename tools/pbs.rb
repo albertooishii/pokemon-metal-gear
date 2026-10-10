@@ -130,6 +130,12 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Male
   BaseMoney = 100
   BattleBGM = Combate jefe
+  #-------------------------------
+  [RAVEN]
+  Name = Vulcan
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Combate jefe
 T
 
 wr("trainers.txt", add(rd("trainers.txt"), <<~T))
@@ -224,6 +230,17 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
       Moves = AERIALACE,SANDATTACK,FAKEOUT,FURYSWIPES
   Pokemon = MEOWTH,14
       Moves = FAKEOUT,AERIALACE,SCRATCH,PAYDAY
+  #-------------------------------
+  [RAVEN,Raven]
+  LoseText = ¡Ja, ja, ja! Muy bien, Ekans... Tú y yo volveremos a combatir.
+  Pokemon = ROOKIDEE,14
+      Moves = PECK,POWERTRIP,HONECLAWS,FURYATTACK
+  Pokemon = MURKROW,14
+      Moves = PECK,GUST,HAZE,ASTONISH
+  Pokemon = MURKROW,15
+      Moves = GUST,WINGATTACK,ICYWIND,UTURN
+  Pokemon = HONCHKROW,16
+      Moves = NIGHTSLASH,SUCKERPUNCH,ICYWIND,UTURN
   #-------------------------------
   [MERYL,misteriosa]
   Pokemon = GROWLITHE,14

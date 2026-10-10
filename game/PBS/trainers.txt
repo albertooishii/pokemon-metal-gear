@@ -209,6 +209,17 @@ Pokemon = LIEPARD,12
 Pokemon = MEOWTH,14
     Moves = FAKEOUT,AERIALACE,SCRATCH,PAYDAY
 #-------------------------------
+[RAVEN,Raven]
+LoseText = ¡Ja, ja, ja! Muy bien, Ekans... Tú y yo volveremos a combatir.
+Pokemon = ROOKIDEE,14
+    Moves = PECK,POWERTRIP,HONECLAWS,FURYATTACK
+Pokemon = MURKROW,14
+    Moves = PECK,GUST,HAZE,ASTONISH
+Pokemon = MURKROW,15
+    Moves = GUST,WINGATTACK,ICYWIND,UTURN
+Pokemon = HONCHKROW,16
+    Moves = NIGHTSLASH,SUCKERPUNCH,ICYWIND,UTURN
+#-------------------------------
 [MERYL,misteriosa]
 Pokemon = GROWLITHE,14
 Pokemon = PAWNIARD,11
