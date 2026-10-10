@@ -29,7 +29,7 @@ scr.alpha_composite(card, (8, 24))
 faces = Image.open(K + "leaderfaces.png").convert("RGBA")
 # las caras de los jefes salen de su busto (Graphics/Trainers/busts/, el mismo de la presentacion del combate): la cabeza
 # (centro x, arriba y y ancho del recorte, en sus pixeles) llenando la tira, con el fondo negro y la forma de las de los lideres
-BUSTS = {"OCELOT": (45, 4, 40), "RAVEN": (50, 1, 43)}
+BUSTS = {"OCELOT": (45, 4, 40), "RAVEN": (62, 0, 40)}
 def leader_strip(name, shape):
     cx, top, w = BUSTS[name]; t = Image.open(f"game/Graphics/Trainers/busts/{name}.png").convert("RGBA")
     bust = t.crop((cx - w // 2, top, cx - w // 2 + w, top + w * 150 // 64)).resize((64, 150), Image.NEAREST)

@@ -10,7 +10,7 @@ G = "game/Graphics/Transitions/"
 # tipo: (imagen pixelada del retrato, esquina de arriba a la izquierda del recorte de 96x64, tono oscuro y claro de la barra)
 # (los bustos: Graphics/Trainers/busts/, aparte del cuerpo; tambien los usa la ficha de entrenador)
 VS = {"OCELOT": ("game/Graphics/Trainers/busts/OCELOT.png", (2, 2), (46, 30, 24), (226, 210, 196)),   # (el marron de su abrigo)
-      "RAVEN": ("game/Graphics/Trainers/busts/RAVEN.png", (2, 14), (44, 52, 30), (214, 216, 190))}   # (el verde oliva de sus pantalones)
+      "RAVEN": ("game/Graphics/Trainers/busts/RAVEN.png", (14, 0), (44, 52, 30), (214, 216, 190))}   # (el verde oliva de sus pantalones)
 
 base = np.array(Image.open(G + "hgss_vsBar_ROCKETBOSS.png").convert("RGBA")).astype(float)
 lum = (0.3 * base[..., 0] + 0.59 * base[..., 1] + 0.11 * base[..., 2]) / 255
