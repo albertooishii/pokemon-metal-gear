@@ -21,20 +21,26 @@ rows = [("Nombre", "Solid Snake"), ("Código", "00451"), ("Placas", "23"), ("Pok
 for k, (a, b) in enumerate(rows):
     y = 64 + k * 40
     d.text((30, y), a, font=F(26), fill=GREENS[4]); d.text((290, y), b, font=F(26), fill=GREENS[4], anchor="ra")
-snake = Image.open("game/Graphics/Trainers/SNAKE.png").convert("RGBA")
-card.alpha_composite(snake.crop(snake.getbbox()).resize((150, 150), Image.NEAREST), (318, 36))
+face = Image.open("game/Graphics/Pictures/codec_snake.png").convert("RGBA")   # su cara del codec (80x96), a x1.5
+card.alpha_composite(face.resize((120, 144), Image.NEAREST), (330, 40))
 scr.alpha_composite(card, (8, 24))
 # las caras de los jefes (como los lideres de B/N): Ocelot y Raven de sus sprites de combate; el resto, por dibujar (silueta)
 faces = Image.open(K + "leaderfaces.png").convert("RGBA")
+HEADS = {"RAVEN": (58, 10)}                                            # (centro y arriba de la cabeza, si no es lo mas alto)
+def leader_strip(path, shape):
+    t = Image.open(path).convert("RGBA"); a = np.asarray(t)[..., 3]
+    top = np.nonzero(a.any(1))[0][0]; cols = np.nonzero(a[top:top + 24].any(0))[0]; cx = (cols[0] + cols[-1]) // 2   # (la cabeza)
+    cx, top = HEADS.get(path.split("/")[-1][:-4], (cx, top))
+    bust = t.crop((cx - 16, top - 3, cx + 16, top - 3 + 75)).resize((64, 150), Image.NEAREST)
+    out = Image.new("RGBA", (64, 150), GREENS[1] + (255,)); out.alpha_composite(bust)
+    out.putalpha(shape.getchannel("A")); return out
 names = ["OCELOT", "NINJA", "MANTIS", "WOLF", "RAVEN", "HIND D", "REX", "LIQUID"]
 for i, n in enumerate(names):
     x = i * 64; strip = codec(faces.crop((i * 64, 150, (i + 1) * 64, 300)))   # (marco en sombra del kit)
     src = {"OCELOT": "OCELOT", "RAVEN": "RAVEN"}.get(n)
-    if src:
-        t = Image.open(f"game/Graphics/Trainers/{src}.png").convert("RGBA"); bb = t.getbbox()
-        head = t.crop((bb[0], bb[1], bb[2], bb[1] + (bb[2] - bb[0]))).resize((60, 60), Image.NEAREST)
-        strip = Image.new("RGBA", (64, 150), GREENS[1] + (255,)); strip.alpha_composite(head, (2, 20))
-    sd = ImageDraw.Draw(strip); sd.text((32, 128), n, font=F(16), fill=GREENS[4], anchor="ma")
+    if src:                                                            # como las de los lideres: busto que llena la tira (x2) y
+        strip = leader_strip(f"game/Graphics/Trainers/{src}.png", faces.crop((i * 64, 0, (i + 1) * 64, 150)))   # su forma
     scr.alpha_composite(strip, (x, 384 + 40))
-ImageDraw.Draw(scr).text((256, 384 + 210), "Jefes vencidos (en sombra, los que faltan)", font=F(22), fill=GREENS[4], anchor="ma")
+    ImageDraw.Draw(scr).text((x + 32, 384 + 194), n, font=F(16), fill=GREENS[4], anchor="ma")
+ImageDraw.Draw(scr).text((256, 384 + 230), "Jefes vencidos (en sombra, los que faltan)", font=F(22), fill=GREENS[4], anchor="ma")
 scr.save("work/capturas/ficha_propuesta.png"); print("hecho")
