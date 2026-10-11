@@ -1,31 +1,73 @@
 """Barandilla del juego (la del Helipuerto y el 2F: bordillo de hormigon, postes y pasamanos de acero), en px de arte.
-Cada funcion recibe R(x0, y0, x1, y1, color): el rectangulo del mapa que la usa (con mezcla en lo semitransparente).
-  rail_h_px: tramo de frente; rail_v_px: lateral visto en 3/4; corner_fix: remate de una esquina en L."""
+Cada funcion recibe R(x0, y0, x1, y1, color): el rectangulo del mapa que la usa.
+  rail_h_px: tramo de frente; rail_v_px: lateral visto en 3/4; corner_fix: remate de una esquina en L.
+Sombras: cada pieza se apunta con su altura sobre el suelo y, al terminar, cast() proyecta la sombra de todas hacia abajo
+y a la derecha (mas lejos cuanto mas alta), solo en el suelo: con la luz pasando entre barras y postes, igual en todas."""
 RL, RM, RD, RP = "#a9b4c3", "#6e7888", "#3a414d", "#5d6777"                       # mismo acero que la barandilla del 2F
-def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                    # de frente: bordillo de hormigon, postes y pasamanos de acero
-    R(x0, Yb - 4, x1, Yb, "#4a5361"); R(x0, Yb - 5, x1, Yb - 4, "#8d98a8")
-    R(x0, Yb - 13, x1, Yb - 11, RL); R(x0, Yb - 11, x1, Yb - 10, RD); R(x0, Yb - 8, x1, Yb - 7, RM)
-    for px in range(x0, x1 - 1):
-        if px % 8 == 3 and x0 + 6 <= px <= x1 - 10: R(px, Yb - 11, px + 2, Yb - 5, RP); R(px, Yb - 11, px + 1, Yb - 5, "#8d98a8")   # (sin postes pegados a esquinas ni extremos)
-    for cap, px in ((cap_l, x0), (cap_r, x1 - 3)):         # poste de remate en los extremos sueltos
-        if cap: R(px, Yb - 13, px + 3, Yb - 3, RP); R(px, Yb - 13, px + 1, Yb - 3, RL)
-def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b, shadow=True):   # lateral visto en 3/4: una tira seguida (bordillo + pasamanos)
-    R(X, y0, X + 5, yk, "#4a5361"); R(X + 1, y0, X + 3, y1, RL); R(X + 3, y0, X + 4, y1, RM)
-    if shadow: R(X + 4, y0, X + 7, yk, (6, 10, 18, 90))     # sombra pegada al pasamanos (el bordillo es del color del suelo)
-    for cap, yy in ((cap_t, y0), (cap_b, yk - 5)):
-        if cap: R(X - 1, yy, X + 6, yy + 5, RP); R(X, yy, X + 4, yy + 1, "#c3ccd8"); R(X - 1, yy + 4, X + 6, yy + 5, RD)
+SH = (6, 10, 18, 90)                                       # color de la sombra
+KX, KY = 0.35, 0.6                                         # cuanto se desplaza la sombra por cada px de altura (abajo a la derecha)
+HS = 13                                                    # altura de la barandilla: en un lateral, el pasamanos se ve HS px por
+                                                           #   encima de su base (la sombra sale de la base, como en los de frente)
+KERB, KERB_LIT = "#3f4653", "#8d98a8"                      # zocalo bajo los postes de un tramo de frente
+_sh, _frames = set(), []                                   # pixeles de sombra pendientes; marcos de los tramos de frente
 
-def corner_fix(R, X, Yb, kind, side):                                          # remate de la esquina en L (X: columna del lateral)
-    KD, KL = "#4a5361", "#8d98a8"; outer = X if side == "r" else X + 4; inner = X + 4 if side == "r" else X
-    if side == "l": outer = -99                                                 # (a la derecha el canto es la sombra del lateral: no se pinta)
+def _fall(x0, y0, x1, y1, ground):                         # pieza de cara a camara: cada fila esta a (ground - y) del suelo
+    for y in range(y0, y1 + (1 if y1 >= ground else 0)):  # (si llega al suelo, tambien la fila del suelo: la sombra sale pegada)
+        h = ground - y
+        for x in range(x0, x1): _sh.add((x + round(h * KX), ground + round(h * KY)))
+def _top(x0, y0, x1, y1):                                  # pasamanos de un lateral (dibujado HS px por encima de su base)
+    for y in range(y0, y1):
+        for x in range(x0, x1): _sh.add((x + round(HS * KX), y + HS + round(HS * KY)))
+def _post(x, base):                                        # poste (de su base a lo alto): sombra en diagonal
+    for k in range(HS + 1): _sh.add((x + round(k * KX), base + round(k * KY)))
+
+def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                # de frente: zocalo, postes y pasamanos de acero (Yb: la base)
+    def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
+    _frames.append((x0, Yb - HS, x1, Yb))
+    D(x0, Yb - 2, x1, Yb, KERB); D(x0, Yb - 3, x1, Yb - 2, KERB_LIT)
+    D(x0, Yb - 13, x1, Yb - 11, RL); D(x0, Yb - 11, x1, Yb - 10, RD); D(x0, Yb - 8, x1, Yb - 7, RM)
+    for px in range(x0, x1 - 1):
+        if px % 8 == 3 and x0 + 6 <= px <= x1 - 10: D(px, Yb - 11, px + 2, Yb - 3, RP); D(px, Yb - 11, px + 1, Yb - 3, "#8d98a8")   # (sin postes pegados a esquinas ni extremos)
+    for cap, px in ((cap_l, x0), (cap_r, x1 - 3)):         # poste de remate en los extremos sueltos
+        if cap: D(px, Yb - 13, px + 3, Yb - 2, RP); D(px, Yb - 13, px + 1, Yb - 2, RL)
+
+def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/4: el pasamanos (su base, HS px mas abajo)
+    # cap_b (extremo suelto abajo): el pasamanos acaba HS px antes del final y el ultimo poste baja de el hasta el suelo, con
+    # su cara de delante en sombra (mira hacia abajo); su sombra une la base con la del pasamanos
+    if cap_b: y1 = yk - HS
+    R(X + 1, y0, X + 3, y1, RL); R(X + 3, y0, X + 4, y1, RM); _top(X + 2, y0, X + 4, y1)
+    for yy in range(y0 + 4, y1 - 2, 8): _post(X + 2, yy + HS)                    # los barrotes (bajo el pasamanos)
+    if cap_t: R(X - 1, y0, X + 6, y0 + 5, RP); R(X, y0, X + 4, y0 + 1, "#c3ccd8"); R(X - 1, y0 + 4, X + 6, y0 + 5, RD); _post(X + 2, y0 + HS)
+    if cap_b:
+        R(X + 1, y1, X + 4, yk - 1, RP); R(X + 1, y1, X + 4, y1 + 1, RL); R(X + 1, y1, X + 2, yk - 1, RM); R(X + 3, y1, X + 4, yk - 1, RD)   # poste
+        R(X, yk - 1, X + 5, yk, RD)                                                                         # su pie en el suelo
+        for x in range(X + 1, X + 4): _post(x, yk)
+
+def corner_fix(R, X, Yb, kind, side):                      # remate de la esquina en L (X: columna del lateral)
+    def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
+    KD, KL = KERB, KERB_LIT; outer = X if side == "r" else X + 4; inner = X + 4 if side == "r" else X
+    if side == "l": outer = -99                                                 # (a la derecha el canto es la sombra: la pone cast)
     if kind == "top":                                                           # el lateral baja desde el tramo de atras (y va delante)
-        R(outer, Yb - 13, outer + 1, Yb, KD); R(inner, Yb - 11, inner + 1, Yb - 5, KD)      # contorno del poste de la esquina (fuera, recto)
-        R(inner, Yb - 11, inner + 1, Yb - 10, RD); R(inner, Yb - 8, inner + 1, Yb - 7, RM)   # los travesanos llegan hasta el poste
-        if side == "l": R(X + 4, Yb - 13, X + 5, Yb, (6, 10, 18, 90))           # el canto de fuera es la sombra, como mas abajo
-        if side == "r": R(X + 3, Yb - 13, X + 5, Yb - 11, RL)                   # el pasamanos dobla sin costura
-        else: R(X, Yb - 13, X + 1, Yb - 11, RL)
-        R(inner, Yb - 5, inner + 1, Yb - 4, KL); R(inner, Yb - 4, inner + 1, Yb, KD)   # el bordillo llega hasta el poste
+        D(outer, Yb - 13, outer + 1, Yb, KD); D(inner, Yb - 11, inner + 1, Yb - 5, KD)      # contorno del poste de la esquina (fuera, recto)
+        D(inner, Yb - 11, inner + 1, Yb - 10, RD); D(inner, Yb - 8, inner + 1, Yb - 7, RM)   # los travesanos llegan hasta el poste
+        if side == "r": D(X + 3, Yb - 13, X + 5, Yb - 11, RL)                   # el pasamanos dobla sin costura
+        else: D(X, Yb - 13, X + 1, Yb - 11, RL)
+        D(inner, Yb - 5, inner + 1, Yb - 4, KL); D(inner, Yb - 4, inner + 1, Yb, KD)   # el bordillo llega hasta el poste
     else:                                                                       # el lateral llega desde atras al tramo de delante
-        R(outer, Yb - 13, outer + 1, Yb, KD)                                    # canto de fuera seguido hasta abajo
-        R(X + 1, Yb - 11, X + 3, Yb - 5, RL); R(X + 3, Yb - 11, X + 4, Yb - 5, RM)   # poste de la esquina hasta el bordillo
-        if side == "l": R(X + 3, Yb - 13, X + 4, Yb - 11, RM); R(X + 3, Yb - 5, X + 4, Yb - 4, RM)   # el lado en sombra del lateral sigue de arriba abajo
+        D(outer, Yb - 13, outer + 1, Yb, KD)                                    # canto de fuera seguido hasta abajo
+        D(X + 1, Yb - 11, X + 3, Yb - 5, RL); D(X + 3, Yb - 11, X + 4, Yb - 5, RM)   # poste de la esquina hasta el bordillo
+        if side == "l": D(X + 3, Yb - 13, X + 4, Yb - 11, RM); D(X + 3, Yb - 5, X + 4, Yb - 4, RM)   # el lado en sombra del lateral sigue de arriba abajo
+
+def cast(layer, ground=None):
+    """Pinta en la capa de objetos (layer(): la de ese momento) la sombra de todo lo dibujado desde la ultima vez: solo donde
+    no hay nada encima, en el suelo (ground: mascara de suelo pisable; asi no cae en paredes ni caras) y fuera del marco de
+    un tramo de frente (entre sus barras se ve lo de detras)."""
+    import numpy as np
+    from PIL import Image
+    img = layer(); a = np.asarray(img).copy(); H, W = a.shape[:2]
+    for x, y in _sh:
+        if not (0 <= x < W and 0 <= y < H) or a[y, x, 3] != 0 or (ground is not None and not ground[y, x]): continue
+        if any(f[0] <= x < f[2] and f[1] <= y < f[3] for f in _frames): continue
+        a[y, x] = SH
+    _sh.clear(); _frames.clear()
+    img.paste(Image.fromarray(a, "RGBA"), (0, 0))

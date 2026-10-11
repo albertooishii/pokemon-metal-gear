@@ -334,8 +334,9 @@ corner_fix = partial(barandilla.corner_fix, R)
 for x, ya, yb in RAILS_V:                                   # esquinas: arriba el lateral (que esta delante) arranca del pasamanos
     side = "r" if x == min(VX) else "l"
     if (x, ya) in h_cells and (x, ya) not in PAD_GAPS:
-        Yb = (ya + 1) * A; rail_v_px(VX[x], Yb - 13, Yb, Yb, False, False, False); corner_fix(VX[x], Yb, "top", side)
+        Yb = (ya + 1) * A; rail_v_px(VX[x], Yb - 13, Yb, Yb, False, False); corner_fix(VX[x], Yb, "top", side)
     if (x, yb) in h_cells and (x, yb) not in PAD_GAPS: corner_fix(VX[x], (yb + 1) * A, "bot", side)
+barandilla.cast(lambda: obj, cm("snow", "asphalt", "pad") > 0)   # sombras de toda la barandilla (abajo a la derecha, solo en el suelo)
 # ---- rampa al oeste del helipuerto: baja hacia la nieve (mas clara arriba, junto al helipuerto) ----
 rx0r = min(x for x, _ in RAMP); rx1r = max(x for x, _ in RAMP); ry0r = min(y for _, y in RAMP); ry1r = max(y for _, y in RAMP)
 X0, X1, Y0, Y1 = rx0r * A, (rx1r + 1) * A, ry0r * A, (ry1r + 1) * A; HR = 10           # altura del helipuerto en la union

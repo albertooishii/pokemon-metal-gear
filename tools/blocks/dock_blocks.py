@@ -163,7 +163,7 @@ shadow_of([(x, y) for x0, y0, x1, y1 in BULKHEADS for x in range(x0, x1 + 1) for
 shadow_of([(JBOX[0] + i, JBOX[1] + j) for i in range(JBOX[2]) for j in range(JBOX[3])], (1, 4))
 shadow_of([(x + i, y + j) for x, y, w, h in CRATES for i in range(w) for j in range(h)], (1, 5))
 shadow_of([(x + i, y + j) for x, y, w, h in RACKS for i in range(w) for j in range(h)], (1, 6))   # campanas y tubos: sombra hacia abajo
-shadow_of([(x, y) for x0, x1, y in FENCE_H for x in range(x0, x1 + 1)], (1, 4))   # (los laterales llevan su sombra pegada: barandilla.py)
+# (las barandillas llevan su sombra, con la luz pasando entre las barras: barandilla.py)
 sh_img = Image.new("L", (AW, AH), 0); sd = ImageDraw.Draw(sh_img)
 sd.rounded_rectangle((FORKLIFT[0] * A + 9, FORKLIFT[1] * A + 8, (FORKLIFT[0] + FORKLIFT[2]) * A - 8, (FORKLIFT[1] + FORKLIFT[3]) * A + 3), 4, fill=255)   # carretilla
 for x, y, w, h, _ in DRUMS: sd.ellipse((x * A + 3, (y + h) * A - 7, (x + w) * A + 1, (y + h) * A + 2), fill=255)
@@ -258,8 +258,9 @@ for x0, x1, y in FENCE_H:
 for x, ya, yb in FENCE_V:                                                               # esquinas
     side = "l" if x == max(VX) else "r"
     if (x, ya) in h_cells:
-        Yb = (ya + 1) * A; barandilla.rail_v_px(RA, VX[x], Yb - 13, Yb, Yb, False, False, False); barandilla.corner_fix(RA, VX[x], Yb, "top", side)
+        Yb = (ya + 1) * A; barandilla.rail_v_px(RA, VX[x], Yb - 13, Yb, Yb, False, False); barandilla.corner_fix(RA, VX[x], Yb, "top", side)
     if (x, yb) in h_cells: barandilla.corner_fix(RA, VX[x], (yb + 1) * A, "bot", side)
+barandilla.cast(lambda: obj)                                                           # sombras (abajo a la derecha, solo en el suelo)
 # torre de celosia y railes del ascensor
 lx0, ly0, lx1, ly1 = LATTICE; LX0, LX1, LH = lx0 * A, (lx1 + 1) * A, (ly1 + 1) * A
 R(LX0, 0, LX1, LH, "#06090e")
@@ -342,34 +343,73 @@ def hood(rk):                                               # campana de ventila
     ORect(x0, fy1 - 2, x1, fy1, "#2b3642"); ORect(x0, fy1 - 2, x1, fy1 - 2, "#3a4856")      # barra inferior
     ORect(x0, fy1 + 1, x1, fy1 + 1, "#151b22")
     od.line((x0, fy0, x0, fy1), fill=hexc("#1a222b") + (255,)); od.line((x1, fy0, x1, fy1), fill=hexc("#1a222b") + (255,))
-TUBE = ("#71859a", "#596c80", "#475869", "#36434f", "#252e38")                               # de la luz a la sombra
-def tube_h(x0, x1, yc, r=6):                                # conducto horizontal: arriba iluminado, abajo en sombra
-    for k, yy in enumerate(range(yc - r, yc + r)):
-        ORect(x0, yy, x1, yy, TUBE[min(4, k * 5 // (2 * r))])
-    for bx in range(x0 + 6, x1 - 2, 14): ORect(bx, yc - r - 1, bx + 2, yc + r, "#4a5b6c"); ORect(bx, yc - r - 1, bx + 2, yc - r, "#7f93a7")   # abrazaderas
-    ORect(x0, yc + r, x1, yc + r + 2, "#151b22")                                             # sombra bajo el tubo
-def tube_v(xc, y0, y1, r=6):                                # tramo vertical: izquierda iluminada, derecha en sombra
-    for k, xx in enumerate(range(xc - r, xc + r)): ORect(xx, y0, xx, y1, TUBE[min(4, k * 5 // (2 * r))])
 for rk in HOODS: hood(rk)
-def drop(ex, yc, ey, left):                                  # codo y bajada que se pierde en la oscuridad del vacio
+# tuberias: cilindros sombreados con la luz de arriba a la izquierda, codos redondeados, bridas en las uniones y collarin
+# donde entran en la campana. pipe(): el camino (esquinas en angulo recto, que se redondean), su radio y donde van las
+# bridas (distancia desde el principio); fade: el tramo final que se pierde en la oscuridad del vacio
+PIPE_RAMP = np.array([hexc(c) for c in ("#a3b6c8", "#8197ab", "#687d91", "#53667a", "#425264", "#33404e", "#252e38")], float)
+LDIR = np.array([-0.45, -0.89])
+from scipy.spatial import cKDTree
+def path_samples(pts, bend):
+    out, s = [], 0.0
+    def seg(p, q):
+        nonlocal s
+        p, q = np.array(p, float), np.array(q, float); n = max(1, int(np.linalg.norm(q - p) * 4))
+        for k in range(n):
+            t = k / n; out.append((*(p + (q - p) * t), s)); s += np.linalg.norm(q - p) / n
+    cur = pts[0]
+    for i in range(1, len(pts) - 1):
+        p, c, q = map(lambda v: np.array(v, float), (pts[i - 1], pts[i], pts[i + 1]))
+        d1, d2 = (c - p) / np.linalg.norm(c - p), (q - c) / np.linalg.norm(q - c)
+        A_, B_ = c - d1 * bend, c + d2 * bend; C_ = A_ + d2 * bend
+        seg(cur, A_)
+        a0 = np.arctan2(*(A_ - C_)[::-1]); a1 = np.arctan2(*(B_ - C_)[::-1]); da = (a1 - a0 + np.pi) % (2 * np.pi) - np.pi
+        n = int(abs(da) * bend * 4) + 1
+        for k in range(n):
+            ang = a0 + da * k / n; out.append((C_[0] + bend * np.cos(ang), C_[1] + bend * np.sin(ang), s)); s += abs(da) * bend / n
+        cur = B_
+    seg(cur, pts[-1]); out.append((*np.array(pts[-1], float), s))
+    return np.array(out)
+def pipe(pts, r=6, bend=9, flanges=(), fade=None):
     global ov, od
-    for k in range(7):
-        if left: ORect(ex - 6, yc - 6 + k, ex + 6 - k, yc - 6 + k, TUBE[min(4, k * 5 // 12)])
-        else: ORect(ex - 6 + k, yc - 6 + k, ex + 6, yc - 6 + k, TUBE[min(4, k * 5 // 12)])
-    tube_v(ex, yc + 1, ey)
+    S = path_samples(pts, bend); tree = cKDTree(S[:, :2])
+    x0, y0 = int(S[:, 0].min()) - r - 6, int(S[:, 1].min()) - r - 6; x1, y1 = int(S[:, 0].max()) + r + 8, int(S[:, 1].max()) + r + 8
+    ys, xs = np.mgrid[y0:y1, x0:x1]; P = np.stack([xs.ravel() + 0.5, ys.ravel() + 0.5], 1)
     a_ = np.asarray(ov).copy()
-    for k, yy in enumerate(range(ey - 20, ey + 1)): a_[yy, ex - 6:ex + 6, 3] = (a_[yy, ex - 6:ex + 6, 3] * (1 - k / 21)).astype(np.uint8)
+    dsh, _ = tree.query(P - np.array([2.0, 5.0]))                                           # sombra al suelo (abajo)
+    dd, ii = tree.query(P); near = S[ii]
+    fl = np.zeros(len(P), bool)
+    for f in flanges: fl |= np.abs(near[:, 2] - f) < 1.6
+    rad = np.where(fl, r + 1.5, r)
+    inside = dd <= rad
+    for j, sgn in ((0, 1), (len(S) - 1, -1)):                                               # extremos planos (cortados, no redondos)
+        t = S[min(j + sgn * 4, len(S) - 1) if sgn > 0 else max(j - 4, 0), :2] - S[j, :2]; t = t / np.linalg.norm(t)
+        inside &= ~((ii == j) & (((P - S[j, :2]) @ t) < 0))
+    for k in np.where((dsh <= r) & ~inside)[0]:
+        X, Y = int(P[k, 0]), int(P[k, 1])
+        if fade and Y > fade[0]: continue                                                  # (sobre el vacio no hay sombra)
+        if 0 <= X < AW and 0 <= Y < AH and a_[Y, X, 3] == 0: a_[Y, X] = (8, 12, 22, 95)
+    nrm = (P - near[:, :2]) / np.maximum(dd, 1e-6)[:, None]
+    lum = (nrm @ LDIR) * np.clip(dd / rad, 0, 1)                                            # en el centro, tono medio
+    idx = np.clip(((1 - (lum + 1) / 2) * (len(PIPE_RAMP) - 1)).round().astype(int), 0, len(PIPE_RAMP) - 1)
+    idx = np.where(fl, np.maximum(idx - 1, 0), idx)                                         # las bridas, un punto mas claras
+    idx = np.where(dd > rad - 1, len(PIPE_RAMP) - 1, idx)                                   # contorno: el tono oscuro del tubo
+    for k in np.where(inside)[0]:
+        X, Y = int(P[k, 0]), int(P[k, 1])
+        if not (0 <= X < AW and 0 <= Y < AH): continue
+        c = PIPE_RAMP[idx[k]]; a = 255
+        if fade and Y > fade[0]:                                                            # se pierde en la oscuridad (se mezcla)
+            f = min(1, (Y - fade[0]) / (fade[1] - fade[0])); c = c * (1 - 0.5 * f); a = int(255 * (1 - f))
+        if a: a_[Y, X] = (*c.astype(int), a)
     ov = Image.fromarray(a_); od = ImageDraw.Draw(ov)
-# izquierda: conducto que entra en la campana por su lado izquierdo y por el otro lado baja al vacio
-lr = RACKS[2]; ycl = (HOODS[0][1] + HOODS[0][3]) * A - 16; exl = lr[0] * A - 10        # el tubo entra por la base
-tube_h(exl, RACKS[0][0] * A + 1, ycl)
-drop(exl, ycl, ycl + 3 * A, True)
-# derecha: tubo a la izquierda de la campana (pegada a la valla) y otro que sale a la derecha y baja al vacio
-rr = RACKS[1]; hx0 = HOODS[1][0] * A; yc = (HOODS[1][1] + HOODS[1][3]) * A - 16
-tube_h(rr[0] * A, hx0 + 1, yc)
-hx1 = (HOODS[1][0] + HOODS[1][2]) * A - 1; exr = hx1 + 22
-tube_h(hx1, exr, yc)
-drop(exr, yc, yc + 2 * A, False)
+# izquierda: sale de la campana por la base, va a la izquierda y baja al vacio por el borde
+ycl = (HOODS[0][1] + HOODS[0][3]) * A - 16; exl = RACKS[2][0] * A - 10; hl = RACKS[0][0] * A
+pipe([(hl, ycl), (exl, ycl), (exl, ycl + 3 * A)], flanges=(1.5, 20), fade=(ycl + 2 * A, ycl + 3 * A))   # (collarin en la campana)
+# derecha: un tramo sale de la campana hacia la balsa y se mete en el agua; otro sale por la derecha y baja al vacio
+yc = (HOODS[1][1] + HOODS[1][3]) * A - 16; hx0 = HOODS[1][0] * A; hx1 = (HOODS[1][0] + HOODS[1][2]) * A - 1; exr = hx1 + 22
+xw = RACKS[1][0] * A - 10                                                                    # (ya sobre el agua)
+pipe([(hx0, yc), (xw, yc), (xw, yc + 26)], flanges=(1.5, 22), fade=(yc + 8, yc + 26))
+pipe([(hx1 + 1, yc), (exr, yc), (exr, yc + 2 * A)], flanges=(1.5,), fade=(yc + A, yc + 2 * A))
 OV = np.asarray(ov)
 
 # =============================== ATRIBUTOS POR CASILLA (igual que el muelle actual) ===============================

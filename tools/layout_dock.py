@@ -64,7 +64,7 @@ HOODS = [(6, 37, 3, 3), (28, 34, 3, 3)]          # (la de la derecha, pegada a l
 RACK = RACKS[0]
 JBOX = (28, 31, 0, 0)                            # (quitada: no esta en MGS1) caja de conexiones; ancho/alto 0 = no hay
 FENCE_H = [(22, 31, 5)]                          # barandilla superior derecha (hasta la esquina con la del borde)
-FENCE_V = [(31, 5, 38),                          # barandilla del borde derecho (baja hasta la roca)
+FENCE_V = [(31, 5, 34),                          # barandilla del borde derecho (acaba una casilla antes del tubo que sale de la campana)
            (4, 10, 27)]                           # y otra igual en el borde izquierdo (no esta en MGS1)
 CRAWL = [(x + i, y + j) for x, y, w, h in RACKS for i in range(w) for j in range(h)]
 
@@ -72,6 +72,7 @@ blocked_obj = set()
 for x0, w, rt, ft, fb in CONT:
     for i in range(w):
         for y in range(rt, fb + 1): blocked_obj.add((x0 + i, y))
+for y in (35, 36, 37, 38): blocked_obj.add((31, y))   # junto al tubo y debajo, el borde sin barandilla: no se pisa
 for x, y, w, h in CRATES + [FORKLIFT]:
     for i in range(w):
         for j in range(h): blocked_obj.add((x + i, y + j))
