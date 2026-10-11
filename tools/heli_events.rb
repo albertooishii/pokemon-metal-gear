@@ -35,7 +35,7 @@ def heli_events
       say "Naomi: Un péptido anticongelante, Snake. Los soldados Genoma tienen lo mismo."
       say "Snake: Ya veo. Me tranquiliza escucharlo. ¿Puesto a prueba, eh? Por cierto, ¿cómo va la operación de distracción?"
       say "Campbell: Dos F-16 han despegado de Galena y se dirigen hacia allí. El radar de los terroristas ya debería haberlos localizado."
-      script "MGCodec.hide; MGBinoculars.show_view(23, 30, 4)"      # Snake mira el helipuerto con los prismaticos (barrido desde el)
+      script "MGCodec.hide; MGBinoculars.show_view(23, 30, 4)"      # Snake mira el helipuerto con los prismaticos (barrido desde el; al quitarselos, corte)
       say "Snake: ¿Un Hind D? Coronel, ¿qué hace un cañonero ruso por aquí?"
       say "Campbell: No tengo ni idea, pero parece que nuestra estrategia ha dado resultado. Es su oportunidad para entrar sin ser visto."
       move LIQUID_H, [:through_on, :turn_right, [:wait, 6], :right, :right, [:opacity, 0]]   # camina hasta el Hind y sube
@@ -47,7 +47,7 @@ def heli_events
       script "pbBGSFade(2.0)"                                          # (se aleja)
       script "pbSetSelfSwitch(#{HIND}, \"A\", true); pbSetSelfSwitch(#{SOLDIER_H}, \"A\", true)"
       switch SW_HELI_INTRO, true
-      script "MGBinoculars.hide_view(4); MGCodec.show"            # (y vuelve a el con otro barrido)
+      script "MGBinoculars.hide_view; MGCodec.show"
       say "Campbell: Ya sólo quedan 18 horas hasta la hora límite. ¡Tiene que darse prisa!"
       say "Mei Ling: Vaya... debe de estar loco para pilotar un Hind con este tiempo."
       say "Snake: ¿Quién habla?"
