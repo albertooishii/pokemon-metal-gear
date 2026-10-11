@@ -76,7 +76,7 @@ for x0, w, rt, ft, fb in CONT:
     for i in range(w):
         for y in range(rt, fb + 1): blocked_obj.add((x0 + i, y))
 for y in (35, 36, 37, 38): blocked_obj.add((31, y))
-blocked_obj |= {(x, POOLWALL[2] - 1) for x in POOL_RAIL}   # la barandilla de la balsa, en el borde
+blocked_obj.add((25, 36))                           # el tubo de la campana derecha, donde se mete en el agua
 blocked_obj |= set(GRATE_PIPE)                     # el tubo que sale de la campana hacia el agua   # junto al tubo y debajo, el borde sin barandilla: no se pisa
 for x, y, w, h in CRATES + [FORKLIFT]:
     for i in range(w):

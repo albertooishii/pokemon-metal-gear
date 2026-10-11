@@ -291,11 +291,6 @@ if JBOX[2]:
     L(jx + 3, jy + 1, jx + jw - 4, jy + 1, "#8ea5ba")
     for k in range(3): R(jx + 6, jy + 16 + k * 8, jx + jw - 6, jy + 19 + k * 8, "#2a3644")
     R(jx + jw - 10, jy + 14, jx + jw - 6, jy + 17, "#e0b830"); Pt(jx + 6, jy + 13, "#46e084")
-runs = []                                                                       # barandilla de la balsa: la de todo el juego (barandilla.py),
-for x in POOL_RAIL:                                                             #   con su pintura naranja, en el borde (la fila de encima de
-    if runs and runs[-1][1] == x: runs[-1][1] = x + 1                           #   la pared), por tramos seguidos: el hueco del salto la corta
-    else: runs.append([x, x + 1])
-for x0, x1 in runs: barandilla.rail_h_px(RA, x0 * A, x1 * A, POOLWALL[2] * A, True, True, pal=("#e39a52", "#d07a34", "#a85e28"), shadow=False)
 OBJ = np.asarray(obj)
 
 # pared de la balsa (bloques de suelo: liso, poste, lampara izq./der., hueco de salto)
@@ -413,6 +408,13 @@ yc = (HOODS[1][1] + HOODS[1][3]) * A - 16; hx0 = HOODS[1][0] * A; hx1 = (HOODS[1
 xw = RACKS[1][0] * A - 10                                                                    # (ya sobre el agua)
 pipe([(hx0, yc), (xw, yc), (xw, yc + 26)], flanges=(1.5, 22), fade=(yc + 8, yc + 26))
 pipe([(hx1 + 1, yc), (exr, yc), (exr, yc + 2 * A)], flanges=(1.5,), fade=(yc + A, yc + 2 * A))
+runs = []                                                                       # barandilla de la balsa: la de todo el juego (barandilla.py),
+for x in POOL_RAIL:                                                             #   con su pintura naranja, en el borde (la fila de encima de
+    if runs and runs[-1][1] == x: runs[-1][1] = x + 1                           #   la pared), por tramos: el hueco del salto la corta. En esta
+    else: runs.append([x, x + 1])                                               #   capa (con prioridad) tapa a Snake si pasa por detras
+for x0, x1 in runs:
+    barandilla.rail_h_px(lambda a, b, c, d, col: ORect(a, b, c - 1, d - 1, col), x0 * A, x1 * A, POOLWALL[2] * A, True, True,
+                         pal=("#e39a52", "#d07a34", "#a85e28"), shadow=False)
 OV = np.asarray(ov)
 
 # =============================== ATRIBUTOS POR CASILLA (igual que el muelle actual) ===============================
@@ -555,7 +557,7 @@ for y in range(H):
                     layers[0][y][x] = add(np.asarray(Image.alpha_composite(Image.fromarray(tiles[g]), Image.fromarray(tiles[under]))), attrs[g])   # no sube de prioridad
                 else:                                                                       # sobre agua animada: se mezcla con la estructura
                     t = np.asarray(Image.alpha_composite(Image.fromarray(tiles[under]), Image.fromarray(np.ascontiguousarray(t))))
-            layers[1][y][x] = add(t, (0 if cls[y][x] == "water" else ca[0], pr, 16 if cls[y][x] == "water" else (18 if (x, y) in CRAWL else ca[2])))
+            layers[1][y][x] = add(t, (0 if cls[y][x] == "water" and (x, y) not in blocked_obj else ca[0], pr, 16 if cls[y][x] == "water" else (18 if (x, y) in CRAWL else ca[2])))   # (en el agua, pasable salvo lo bloqueado: el tubo)
         t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
         if t[..., 3].any(): layers[2][y][x] = add(t, cell_attr(x, y))
 n_block = len(tiles)
