@@ -146,7 +146,7 @@ def heli_events
   # cajas, sube por el lado derecho, cruza por arriba hacia la izquierda, baja por el centro del helipuerto y sus
   # escalones y vuelve por encima de las cajas (sin asomarse detras de ellas)
   ev[INDIA] = guard(INDIA, 28, 37, "India", 6, INDIA_ROUTE, switch: SW_HELI_INTRO)
-  ev[INDIA].instance_variable_get(:@pages).insert(1, page(graphic: "trainer_GENOMESOLDIER", dir: 6, switch: SW_HELI_RADAR))   # (la del radar: solo se ve)
+  ev[INDIA].instance_variable_get(:@pages).insert(1, page(graphic: "trainer_GENOMESOLDIER", dir: 6, trigger: 2, switch: SW_HELI_RADAR))   # (la del radar: sale en el radar con su cono; no hace nada)
   # 23-24: camaras de vigilancia (junto al conducto bajo y junto a la escalera)
   ev[23] = camera(23, 14, 8, 6)
   ev[24] = camera(24, 35, 7, 6)
