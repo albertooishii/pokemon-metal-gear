@@ -38,6 +38,8 @@ def b1_events
   B1P["beds"].each_with_index do |(bx, by), i|                     # catres: el equipo descansa
     [0, 1].each { |k| ev[13 + i * 2 + k] = event(13 + i * 2 + k, "Catre", bx, by + k, [page(list: cmds { script "MGVial.rest" })]) }
   end
+  ev[70] = item_ball(70, 17, 6, ":BLACKGLASSES")                    # Gafas de Sol: en la celda del Jefe DARPA, junto al vater (docs/objetos.md)
+  ev[71] = item_ball(71, 24, 18, ":SPELLTAG")                       # Hechizo: en el rincon del lavabo
   lx, ly = B1P["ladder"]                                            # escalerilla al conducto de las celdas
   ev[17] = event(17, "Escalerilla", lx, ly, [page(list: cmds {
     if_else("FileTest.exist?(\"Data/Map%03d.rxdata\")" % B1_DUCT,

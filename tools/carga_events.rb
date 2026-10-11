@@ -21,6 +21,10 @@ def carga_events
                                                   page(switch: SW_CARGA_GATE, trigger: 1, list: cmds { script "MGGate.open"; door_exit CANON, CARGA_TO_CANON.key(x), NP["arrive"][1], 8 })])
   end
   ev[20] = item_ball(20, 9, 16, ":ANTIDOTE")                     # (por si el gas: en la esquina de la entrada)
+  ev[21] = item_ball(21, 2, 4, ":TM36")                          # el gas: las MT de Veneno y la Flecha Venenosa (docs/objetos.md)
+  ev[22] = item_ball(22, 9, 4, ":TM84")
+  ev[23] = item_ball(23, 9, 10, ":POISONBARB")
+  ev[24] = item_ball(24, 2, 16, ":TM06")
   ev[7] = event(7, "Aviso", 0, 0, [page(trigger: 3, list: cmds {   # nada mas entrar, una vez: llama Meryl (MGS1). Va disfrazada:
     wait 20                                                          #   al llamar se quita el pasamontanas y antes de colgar se lo
     script 'MGCodec.call(:meryl_mask, "140.15")'                     #   vuelve a poner

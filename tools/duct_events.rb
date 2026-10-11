@@ -95,6 +95,7 @@ def duct_low_events
   ev[2] = miller_call(2, *dp("low", "miller"), rats: true)
   ev[3] = duct_mouth(3, *dp("low", "exit"), HANGAR_EAST)               # salida al hangar (si aun no existe, aviso)
   ev[4] = ration(4, *dp("low", "ration"))
+  ev[20] = ration(20, 3, 38, ":WATERSTONE")                         # Piedra Agua: al fondo del ramal sin salida (docs/objetos.md)
   ev[5] = grate(5, *dp("low", "grate"), "hangar_low")
   ev[6] = miller_call(6, *dp("low", "miller_west"), rats: true)  # o, si vas antes a por la Racion, en la curva que sube (solo una vez)                                  # rejilla al fondo del ramal oeste
   ev

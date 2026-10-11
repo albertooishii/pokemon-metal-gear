@@ -135,6 +135,7 @@ def heli_events
   # 10-14: objetos (SOCOM en el camion, chaff en el helipuerto, granadas junto al almacen -> objetos Pokemon)
   ev[10] = ration(10, 18, 42)
   ev[11] = ration(11, 39, 20)
+  ev[30] = ration(30, 42, 16, ":NEVERMELTICE")                      # Hielo Perpetuo: en la hierba nevada de la derecha (docs/objetos.md)
   ev[12] = event(12, "Camion", 21, 15, [page(dir: 8, trigger: 1, list: cmds {   # al chocar con ella, como las puertas de Pokemon            # se sube por la trasera abierta
     door_enter 79, 4, 9, 8
   })])
