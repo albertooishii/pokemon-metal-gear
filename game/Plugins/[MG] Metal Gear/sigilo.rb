@@ -183,7 +183,7 @@ module MGAlert
   # ascensores y montacargas: solo sin alerta ni evasion (si no, Snake lo dice y no se usa). what: "el ascensor"...
   def lift_ok?(what)
     return true if phase == :normal
-    pbMessage(_INTL("Snake: (Me están buscando... Ahora no puedo usar {1}.)", what))
+    pbMessage(_INTL("Snake: <fs=21>Me están buscando... Ahora no puedo usar {1}.</fs>", what))   # (para si: letra pequena)
     false
   end
 

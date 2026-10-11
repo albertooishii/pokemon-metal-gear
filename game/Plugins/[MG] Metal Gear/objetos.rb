@@ -262,7 +262,7 @@ module MGCigarettes
   def active? = (@until || 0) > System.uptime
   def smoke
     pbSEPlay("GUI sel decision"); @until = System.uptime + DURATION
-    pbMessage(_INTL("Snake: (Nada como un buen cigarrillo...)"))
+    pbMessage(_INTL("Snake: <fs=21>Nada como un buen cigarrillo...</fs>"))   # (para si: letra pequena)
   end
 
   # Volutas de humo saliendo de Snake mientras fuma

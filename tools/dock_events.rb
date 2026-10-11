@@ -164,7 +164,7 @@ def dock_events
       say "Es el panel de llamada del ascensor. ¿Llamarlo?"
       if_yes {
       se "Elevator moving"
-      say "Snake: (El ascensor está bajando... Será mejor que no me vean aquí.)"
+      whisper "Snake", "El ascensor está bajando... Será mejor que no me vean aquí."
       switch SW_ELEVATOR_CALLED, true
       }
       }
