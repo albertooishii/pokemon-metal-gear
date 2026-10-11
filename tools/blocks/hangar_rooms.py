@@ -222,13 +222,13 @@ if __name__ == "__main__":                                                      
     # =============================== ALMACEN OESTE (puerta 1) ===============================
     # 12x10, en el mismo mapa que el Hangar (tools/blocks/hangar_full.py): su suelo (x1..10, filas 2..9) llega hasta el muro
     # norte del Hangar, por cuya puerta 1 se entra andando (columna 3). Fondo: cajas de madera (izquierda), cajas de acero
-    # (centro), estanteria de proyectiles (derecha); en el suelo, las cajas de municion (cofres: Caja de carton A y chaff).
+    # (centro), estanteria de proyectiles (derecha); en el suelo, la caja de municion (cofre: Caja de carton A; las chaff, al lado en Poke Ball).
     w = Room(12, 11)                                                                 # (la ultima fila es la de encima del muro del Hangar)
     w.floor(1, 2, 10, 10); w.shell(1, 2, 10, 10)
     w.wood_crates(1, 2, 2, 2); w.wood_crates(1, 5, 1, 1, stack=1)                     # pegadas a la pared del fondo; la suelta, con paso por detras
     w.steel_boxes(5, 2, 3)                                                           # cajas de acero (no taquillas)
     w.shelf(8, 2, 3, goods="shells")
-    w.block(4, 6, 4, 1); w.shadow(4 * A + 1, 7 * A - 1, 8 * A - 1)                  # las dos cajas de municion son cofres (eventos chest_ammo)
+    w.block(4, 6, 2, 1); w.shadow(4 * A + 1, 7 * A - 1, 6 * A - 1)                  # la caja de municion es un cofre (evento chest_ammo)
     w.save("hangar_store_w", "Shadow Moses Hangar Store W")
 
     # =============================== ALMACEN (puerta 2) ===============================
