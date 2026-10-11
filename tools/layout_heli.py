@@ -18,6 +18,7 @@ def edges(y):
 for y in range(9, 44):
     l, r = edges(y); fill(l, y, r, y, "snow")
 fill(15, 44, 23, 45, "snow")                       # repisa ante el ascensor
+fill(24, 44, 30, 45, "snow"); fill(22, 46, 28, 46, "snow")   # paso abierto en la roca bajo las cajas: de la repisa a la ladera derecha
 
 # ---------- edificio (fachada del hangar), como en MGS1 ----------
 # Arriba, el muro trasero del hangar. Delante, la pasarela del 2F: en el centro queda metida (filas 2-3) y en las alas sale
@@ -86,7 +87,8 @@ fill(*LIFT, "lift"); fill(*LATTICE, "lattice")
 
 # ---------- obstaculos ----------
 CRATES  = [(36, 12, 2, 2), (36, 19, 2, 2), (37, 25, 2, 2), (37, 31, 2, 2)]   # cajas metalicas en fila por la ladera
-CRATES += [(x, y, 2, 2) for y in (38, 40, 42) for x in (23, 25)]             # y 3 filas de 2 a la llegada del ascensor (como en MGS1)
+CRATES += [(x, y, 2, 2) for y in (38, 40, 42) for x in (23, 25)] + [(25, 44, 2, 2)]   # y 3 filas de 2 a la llegada del ascensor (como en MGS1),
+                                                                                       # con una mas bajo la derecha: una L donde se esconde Snake
 RAILS_V = [(17, 25, 35), (30, 25, 35)]                    # barandillas del helipuerto (x, y0, y1)
 RAIL_H  = (17, 30, 35)                                    # barandilla sur del helipuerto (x0, x1, y)
 

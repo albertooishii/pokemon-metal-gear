@@ -96,6 +96,7 @@ shadow_of(STAIR1 + [(38, 9), (39, 9)], (1, 6))                                  
 sd = ImageDraw.Draw(sh_img := Image.new("L", (AW, AH), 0))
 tx, ty, tw, th = TRUCK; sd.rounded_rectangle((tx * A + 3, ty * A + 8, (tx + tw) * A - 1, (ty + th) * A + 5), 4, fill=255)
 sd.rounded_rectangle((TENT[0] * A + 2, (TENT[1] + TENT[3]) * A - 2, (TENT[0] + TENT[2]) * A + 1, (TENT[1] + TENT[3]) * A + 6), 3, fill=255)   # carpa
+sd.rectangle((PANEL[0] * A + 5, PANEL[1] * A + 13, PANEL[0] * A + 15, (PANEL[1] + 1) * A + 1), fill=255)   # sombra del panel
 shadow |= np.asarray(sh_img) > 0
 ground_ok = cm("snow", "asphalt", "pad") > 0
 shadow &= ground_ok
@@ -399,7 +400,13 @@ for yy in range(ty0 * A, AH):
     k = min(1.0, (yy - ty0 * A) / (AH - ty0 * A)); a[yy, X0:X1, :3] = (a[yy, X0:X1, :3] * (1 - 0.75 * k)).astype(np.uint8)
 obj = Image.fromarray(a); d = ImageDraw.Draw(obj)
 px_, py_ = PANEL[0] * A, PANEL[1] * A
-R(px_ + 4, py_ + 3, px_ + 12, py_ + 13, "#26323e"); O(px_ + 4, py_ + 3, px_ + 12, py_ + 13, "#93a9ba"); R(px_ + 6, py_ + 5, px_ + 10, py_ + 8, "#46e084"); R(px_ + 6, py_ + 10, px_ + 10, py_ + 12, "#e35548")
+# panel de llamada montado en el montacargas: el larguero derecho de la plataforma sube como poste y lleva la caja de botones
+R(px_ - 1, py_ + 1, px_ + 4, py_ + 3, "#56677a")                                    # remate del poste
+R(px_, py_ + 3, px_ + 3, py_ + A, "#3d4b5a"); R(px_ + 1, py_ + 3, px_ + 2, py_ + A, "#8ea3b4")   # poste (como los largueros)
+R(px_ + 3, py_ + 6, px_ + 5, py_ + 8, "#56677a")                                    # abrazadera
+R(px_ + 5, py_ + 2, px_ + 14, py_ + 13, "#26323e"); O(px_ + 5, py_ + 2, px_ + 14, py_ + 13, "#5f7386")
+R(px_ + 6, py_ + 3, px_ + 13, py_ + 4, "#93a9ba")                                    # canto de arriba con luz
+R(px_ + 7, py_ + 5, px_ + 12, py_ + 8, "#46e084"); R(px_ + 7, py_ + 9, px_ + 12, py_ + 11, "#e35548")
 OBJ = np.asarray(obj)
 par = Image.new("RGBA", (AW, AH), (0, 0, 0, 0)); pdr = ImageDraw.Draw(par)
 def PR_(x0, y0, x1, y1, c): pdr.rectangle((x0, y0, x1 - 1, y1 - 1), fill=(hexc(c) + (255,)) if isinstance(c, str) else c)
