@@ -173,9 +173,11 @@ def heli_events
   # 17: panel del ascensor (bajar al Muelle)
   m, x, y, d = DOCK_LIFT
   ev[17] = event(17, "Ascensor", 22, 45, [page(dir: 8, list: cmds {
+    if_script("MGAlert.lift_ok?('el montacargas')") {                 # (ni en alerta ni en evasion)
     say "Es el panel del ascensor. ¿Bajar al muelle?"
     if_yes {
     script "pbBGMFade(1.0); MGLift.ride(false, down: true)"; transfer m, x, y, d
+    }
     }
   })])
   # 20-22: escena inicial: el Hind en el helipuerto, Liquid y un soldado
