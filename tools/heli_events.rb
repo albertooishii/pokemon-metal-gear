@@ -3,8 +3,9 @@
 # objetos y los dos conductos de ventilacion (bajo y del 2F) hacia el Hangar.
 require_relative "evlib"
 require_relative "dock_events"            # guard(), ration()
-SW_HELI_INTRO = 107                       # guardias en el helipuerto (al terminar la llamada de llegada)
+SW_HELI_INTRO = 107                       # el Hind se ha ido: rondas de Golf y Hotel (y la chaff)
 SW_HELI_RADAR = 113                       # India, solo mientras Mei Ling ensena el radar
+SW_HELI_GUARDS = 125                      # fin de la llamada de llegada: India y Foxtrot (sus rondas pasan junto al paseo de Snake)
 DOCK_LIFT = [76, 16, 6, 2]                # bajar al Muelle
 HIND, LIQUID_H, SOLDIER_H = 20, 21, 22
 INDIA = 19                                # el soldado de la escena del radar
@@ -47,6 +48,7 @@ def heli_events
       wait_moves
       script "pbBGSFade(2.0)"                                          # (se aleja)
       script "pbSetSelfSwitch(#{HIND}, \"A\", true); pbSetSelfSwitch(#{SOLDIER_H}, \"A\", true)"
+      switch SW_HELI_INTRO, true                                   # (Golf releva al soldado de la escena; Hotel empieza su ronda)
       script "MGBinoculars.hide_view; MGCodec.show"
       say "Campbell: Ya sólo quedan 18 horas hasta la hora límite. ¡Tiene que darse prisa!"
       say "Mei Ling: Vaya... debe de estar loco para pilotar un Hind con este tiempo."
@@ -62,7 +64,7 @@ def heli_events
       say "Snake: Creo que ambos tenemos mucho que descubrir uno del otro."
       say "Mei Ling: Sí. Estoy impaciente por descubrir al hombre que hay detrás de la leyenda, pero antes quiero hablarte del sistema de radar Soliton."
       # el radar: el Codec se aparta, aparece el radar y llega un soldado (India) que se para junto a las cajas
-      switch SW_HELI_RADAR, true                                   # durante la llamada no hay guardias: solo India, para el radar
+      switch SW_HELI_RADAR, true                                   # India sale solo para el radar (su ronda, al terminar la llamada)
       script "$game_map.refresh; MGCodec.hide; MGRadar.scene = true; $game_map.events[#{INDIA}].moveto(31, 33)"
       script "pbScrollMapTo(25, 41, 3)"                  # encuadre: las cajas, Snake detras y el soldado (fuera del radar)
       move_nowait INDIA, [:down] * 4 + [:left] * 3 + [:down] * 3 + [[:wait, 30], :turn_left, [:wait, 60], :turn_down]
@@ -113,16 +115,16 @@ def heli_events
       move -1, [:through_on] + [:right] * 14 + [:down] * 4 + [:right] * 2 + [:turn_up, :through_off]   # (de vuelta a la esquina de la L, 24,44)
       script "MGCodec.show"
       say "Campbell: Le dejo decidir el mejor curso de acción. Confío en usted, Snake."
-      switch SW_HELI_INTRO, true                                   # ahora si: los guardias en su sitio
+      switch SW_HELI_GUARDS, true                                  # ahora si: India y Foxtrot
       script "MGCodec.close"
       switch 103, true                                     # ya conoce a Mei Ling (guardar sin presentacion)
       self_switch "A", true
     }),
     page(self_sw: "A")])
   # 4-7: guardias (centinelas de la puerta; patrullas tras la escena)
-  ev[4] = guard(4, 20, 9, "Delta", 2, nil, switch: SW_HELI_INTRO)
-  ev[5] = guard(5, 27, 9, "Eco", 2, nil, switch: SW_HELI_INTRO)
-  ev[6] = guard(6, 40, 10, "Foxtrot", 2, [:down] * 27 + look_after(:down) + [:left] * 6 + look_after(:left) + [:up] * 27 + look_after(:up) + [:right] * 6 + look_after(:right), switch: SW_HELI_INTRO)   # la ladera: baja por un lado de la hierba y sube por el otro
+  ev[4] = guard(4, 20, 9, "Delta", 2, nil)
+  ev[5] = guard(5, 27, 9, "Eco", 2, nil)
+  ev[6] = guard(6, 40, 10, "Foxtrot", 2, [:down] * 27 + look_after(:down) + [:left] * 6 + look_after(:left) + [:up] * 27 + look_after(:up) + [:right] * 6 + look_after(:right), switch: SW_HELI_GUARDS)   # la ladera: baja por un lado de la hierba y sube por el otro
   ev[7] = guard(7, 18, 22, "Golf", 8, [:up] * 12 + look_after(:up) + [:right] * 7 + look_after(:right) + [:down] * 12 + look_after(:down) + [:left] * 7 + look_after(:left), switch: SW_HELI_INTRO)   # rodea el camion
   # 8-9: los dos focos grandes de la H (MGS1): se cruzan en vertical. Cuando uno esta abajo y el otro arriba se paran
   # unos segundos y el centro de la H (la chaff) queda libre: ese es el momento de ir a por ella
@@ -145,7 +147,7 @@ def heli_events
   # India (el de la escena del radar): ronda larga que atraviesa el helipuerto. Empieza en la franja de encima de las
   # cajas, sube por el lado derecho, cruza por arriba hacia la izquierda, baja por el centro del helipuerto y sus
   # escalones y vuelve por encima de las cajas (sin asomarse detras de ellas)
-  ev[INDIA] = guard(INDIA, 28, 37, "India", 6, INDIA_ROUTE, switch: SW_HELI_INTRO)
+  ev[INDIA] = guard(INDIA, 28, 37, "India", 6, INDIA_ROUTE, switch: SW_HELI_GUARDS)
   ev[INDIA].instance_variable_get(:@pages).insert(1, page(graphic: "trainer_GENOMESOLDIER", dir: 6, trigger: 2, switch: SW_HELI_RADAR))   # (la del radar: sale en el radar con su cono; no hace nada)
   # 23-24: camaras de vigilancia (junto al conducto bajo y junto a la escalera)
   ev[23] = camera(23, 14, 8, 6)
@@ -156,11 +158,11 @@ def heli_events
   # Se despierta si pasas andando a su lado (va a mirar), con un chapoteo cerca, con la granada aturdidora (aturdido:
   # entonces si se le puede estrangular) o si le pulsas A (te ve). Gateando a su lado no se entera.
   # Despierto hace una ronda pequena delante del ala izquierda.
-  sleeper = guard(29, 12, 9, "Juliet", 2, [:right] * 4 + look_after(:right) + [:down] * 2 + [:left] * 8 + look_after(:left) + [:up] * 2 + [:right] * 4 + look_after(:right), switch: SW_HELI_INTRO)
-  pages = sleeper.instance_variable_get(:@pages)                                                       # (0: vacia hasta el radar)
-  set(pages[1].instance_variable_get(:@condition), self_switch_valid: true, self_switch_ch: "C")       # despierto
-  pages.insert(1, page(graphic: "genome_sleep", dir: 2, step_anime: true, dir_fix: true, speed: 1, switch: SW_HELI_INTRO,
-                       list: cmds { script "MGGuard.wake(get_self, :alert)" }))                        # dormido
+  sleeper = guard(29, 12, 9, "Juliet", 2, [:right] * 4 + look_after(:right) + [:down] * 2 + [:left] * 8 + look_after(:left) + [:up] * 2 + [:right] * 4 + look_after(:right))
+  pages = sleeper.instance_variable_get(:@pages)
+  set(pages[0].instance_variable_get(:@condition), self_switch_valid: true, self_switch_ch: "C")       # despierto
+  pages.unshift(page(graphic: "genome_sleep", dir: 2, step_anime: true, dir_fix: true, speed: 1,
+                     list: cmds { script "MGGuard.wake(get_self, :alert)" }))                          # dormido
   ev[29] = sleeper
   # camara del almacen (la primera camara que Snake ve en la partida la comenta: camaras.rb)
   ev[27] = camera(27, 5, 32, 3)

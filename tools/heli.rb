@@ -2,7 +2,7 @@
 # bloques (python3 tools/blocks/heli_blocks.py y tools/blocks/interiors.py). Uso: ruby tools/heli.rb (despues de tools/dock.rb)
 require_relative "blocks/blocks_map"; require_relative "heli_events"; require_relative "truck_events"
 build_blocks_map(json: "work/blocks/heli_blocks.json", tileset_id: 22, map_id: 77, name: "Shadow Moses Heliport", bgm: "Muelle", events: heli_events,
-                 switches: { SW_HELI_INTRO => "MG: escena del helipuerto", SW_HELI_RADAR => "MG: India en el radar", SW_LIFT_TITLE => "MG: titulo del ascensor visto",
+                 switches: { SW_HELI_INTRO => "MG: escena del helipuerto", SW_HELI_RADAR => "MG: India en el radar", SW_HELI_GUARDS => "MG: guardias tras la llamada", SW_LIFT_TITLE => "MG: titulo del ascensor visto",
                             112 => "MG: primera camara vista" })
 build_blocks_map(json: "work/blocks/truck_blocks.json", tileset_id: 23, map_id: 79, name: "Heliport Truck", bgm: "Muelle", events: truck_events)
 build_blocks_map(json: "work/blocks/store_blocks.json", tileset_id: 24, map_id: 80, name: "Heliport Store", bgm: "Muelle", events: store_events,
