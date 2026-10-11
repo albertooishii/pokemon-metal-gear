@@ -44,6 +44,7 @@ def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/
     R = _rec(R)
     if cap_b: y1 = yk - HS
     R(X + 1, y0, X + 3, y1, RL); R(X + 3, y0, X + 4, y1, RM); _top(X + 2, y0, X + 4, y1)
+    for y in range(y0, y1): _sh.add((X + 2 + round(6 * KX), y + HS + round(6 * KY)))   # la barra media (tapada por el pasamanos): su sombra
     for base in range(y0 + HS, (y1 + 1) if cap_b else (y1 + HS)):                # los barrotes (bajo el pasamanos): cada 8 px contados
         if base % 8 == 0: _post(X + 2, base)                                     #   desde la esquina (con poste al final, ninguno a su altura)
     if cap_t:                                                                    # arranque suelto: su poste queda tapado por el
