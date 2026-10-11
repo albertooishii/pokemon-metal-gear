@@ -101,13 +101,13 @@ def heli_events
       script "MGCodec.hide"
       move -1, [:through_on] + [:down] * 2 + [:right] * 3 + [:up] * 6 + [:right] * 11 + [:turn_up, :through_off]   # (por el paso bajo las cajas al extremo derecho, 38,40)
       say "Campbell: Si quiere entrar, ahí está la entrada principal."
-      script "MGBinoculars.use([23, 10])"                          # (no se sale hasta encontrarla)
+      script "MGBinoculars.use([23, 10], from: [23, 23])"          # (empieza a media altura, sin verla; no se sale hasta encontrarla)
       say "Campbell: Es el camino más rápido, pero existe un gran riesgo de que le vea el enemigo."
       say "Snake: Puedo llamar a la puerta y pedir que me dejen entrar. Un centinela a la izquierda y uno a la derecha... y con sus Pokémon listos."
       script "MGBinoculars.hide_view"
       move -1, [:through_on] + [:left] * 11 + [:down] * 6 + [:left] * 3 + [:up] * 2 + [:left] * 2 + [:up] * 4 + [:left] * 14 + [:turn_up, :through_off]   # (al izquierdo, 8,40)
       say "Campbell: ¿Y el conducto de aire cerca de la puerta? Debería haber otro conducto en el segundo piso."
-      script "MGBinoculars.use([12, 8])"
+      script "MGBinoculars.use([12, 4], from: [12, 22])"           # (hay que subir por encima del conducto, al 2F... y alli no hay)
       say "Snake: No puedo verlo desde aquí."
       script "MGBinoculars.hide_view"
       move -1, [:through_on] + [:right] * 14 + [:down] * 4 + [:right] * 2 + [:turn_up, :through_off]   # (de vuelta a la esquina de la L, 24,44)

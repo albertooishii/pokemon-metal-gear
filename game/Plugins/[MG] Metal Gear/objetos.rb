@@ -214,9 +214,11 @@ module MGBinoculars
   end
 
   # Uso libre desde la mochila: camara con la cruceta. Con target ([x, y], en escenas), no se sale hasta encontrar
-  # ese punto (en el centro del visor): el visor se queda puesto para la conversacion, hasta hide_view
-  def use(target = nil)
+  # ese punto (en el centro del visor): el visor se queda puesto para la conversacion, hasta hide_view. from: donde
+  # empieza a mirar (si no, desde Snake). En escenas se puede mirar un poco por encima del mapa (el cielo)
+  def use(target = nil, from: nil)
     w, h = Graphics.width, Graphics.height
+    $game_player.center(*from) if from
     vp, mask = build_mask
     pbSEPlay("GUI sel decision")
     step = Game_Map::REAL_RES_X / 4
@@ -229,7 +231,7 @@ module MGBinoculars
       mx = ($game_map.width - (w.to_f / Game_Map::TILE_WIDTH)) * Game_Map::REAL_RES_X     # sin salirse del mapa
       my = ($game_map.height - (h.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
       $game_map.display_x = $game_map.display_x.clamp(0, [mx, 0].max)
-      $game_map.display_y = $game_map.display_y.clamp(0, [my, 0].max)
+      $game_map.display_y = $game_map.display_y.clamp(target ? -3 * Game_Map::REAL_RES_Y : 0, [my, 0].max)
       break if target ? centered?(*target) : (Input.trigger?(Input::BACK) || Input.trigger?(Input::USE))
     end
     return (@view = [vp, mask]; pbSEPlay("GUI sel decision"); pbWait(0.4)) if target
