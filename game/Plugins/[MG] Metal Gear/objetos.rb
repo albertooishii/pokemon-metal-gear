@@ -191,10 +191,10 @@ module MGBinoculars
     [vp, mask]
   end
 
-  def centered?(x, y)                                                # (x, y) a menos de 2 casillas del centro del visor
+  def centered?(x, y)                                                # (x, y) a menos de casilla y media del centro del visor
     cx = ($game_map.display_x.to_f / Game_Map::REAL_RES_X) + (Graphics.width / 2.0 / Game_Map::TILE_WIDTH)
     cy = ($game_map.display_y.to_f / Game_Map::REAL_RES_Y) + (Graphics.height / 2.0 / Game_Map::TILE_HEIGHT)
-    (x + 0.5 - cx).abs < 2 && (y + 0.5 - cy).abs < 2
+    (x + 0.5 - cx).abs < 1.5 && (y + 0.5 - cy).abs < 1.5
   end
 
   # Para escenas: Snake mira con los prismaticos hacia (x, y) hasta llamar a hide_view.

@@ -101,7 +101,7 @@ def heli_events
       script "MGCodec.hide"
       move -1, [:through_on] + [:down] * 2 + [:right] * 3 + [:up] * 6 + [:right] * 11 + [:turn_up, :through_off]   # (por el paso bajo las cajas al extremo derecho, 38,40)
       say "Campbell: Si quiere entrar, ahí está la entrada principal."
-      script "MGBinoculars.use([23, 10], from: [23, 23])"          # (empieza a media altura, sin verla; no se sale hasta encontrarla)
+      script "MGBinoculars.use([23, 6], from: [23, 23])"           # (empieza a media altura, sin verla; no se sale hasta encontrarla)
       say "Campbell: Es el camino más rápido, pero existe un gran riesgo de que le vea el enemigo."
       say "Snake: Puedo llamar a la puerta y pedir que me dejen entrar. Un centinela a la izquierda y uno a la derecha... y con sus Pokémon listos."
       script "MGBinoculars.hide_view"
