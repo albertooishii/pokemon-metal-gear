@@ -23,9 +23,9 @@ module MGVial
   end
 
   # Catre de la carpa: el equipo descansa (fundido a negro), se cura del todo y se rellena el Vial.
-  # once: catres de fuera de las carpas (celdas...): solo se descansa una vez en cada mapa, aunque haya varios
-  def self.rest(once: false)
-    key = [$game_map.map_id, 0, "Catre"]
+  # once: catres de fuera de las carpas (celdas...): se descansa una vez en cada uno (once: su numero en el mapa)
+  def self.rest(once: nil)
+    key = [$game_map.map_id, 0, "Catre#{once}"]
     return pbMessage(_INTL("Ya has descansado aquí. No hay tiempo para otra siesta.")) if once && $game_self_switches[key]
     text = once ? _INTL("Es un catre. ¿Quieres que tus Pokémon descansen?") : _INTL("Es un catre de campaña. ¿Quieres que tus Pokémon descansen?")
     return if !pbConfirmMessage(text)
