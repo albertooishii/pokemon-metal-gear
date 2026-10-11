@@ -389,16 +389,14 @@ R(px_ + 7, py_ + 5, px_ + 12, py_ + 8, "#46e084"); R(px_ + 7, py_ + 9, px_ + 12,
 OBJ = np.asarray(obj)
 par = Image.new("RGBA", (AW, AH), (0, 0, 0, 0)); pdr = ImageDraw.Draw(par)
 def PR_(x0, y0, x1, y1, c): pdr.rectangle((x0, y0, x1 - 1, y1 - 1), fill=(hexc(c) + (255,)) if isinstance(c, str) else c)
-def railing(cells):                                        # barandilla del 2F (MGS1): bordillo de hormigon y barras de acero
-    for x, y in cells:
-        px, py = x * A, (y + 1) * A
-        PR_(px, py - 4, px + A, py, "#4a5361"); PR_(px, py - 5, px + A, py - 4, "#8d98a8")          # bordillo
-        PR_(px, py - 13, px + A, py - 11, "#a9b4c3"); PR_(px, py - 11, px + A, py - 10, "#3a414d")  # pasamanos
-        PR_(px, py - 8, px + A, py - 7, "#6e7888")                                                   # barra media
-        for k in (3, 11): PR_(px + k, py - 11, px + k + 2, py - 5, "#5d6777"); PR_(px + k, py - 11, px + k + 1, py - 5, "#8d98a8")
+def railing(cells):                                        # barandilla del 2F: la de todo el juego (barandilla.py), por tramos seguidos
+    runs = []
+    for x, y in sorted(cells, key=lambda c: (c[1], c[0])):
+        if runs and runs[-1][2] == y and runs[-1][1] == x: runs[-1][1] = x + 1
+        else: runs.append([x, x + 1, y])
+    for x0, x1, y in runs: barandilla.rail_h_px(PR_, x0 * A, x1 * A, (y + 1) * A, False, False)
 def railing_side(x, y, east):                              # tramo lateral en el quiebro de la pasarela
-    px, py = x * A + (A - 3 if east else 0), y * A
-    PR_(px, py, px + 3, py + A, "#5d6777"); PR_(px + (0 if east else 2), py, px + (1 if east else 3), py + A, "#a9b4c3")
+    barandilla.rail_v_px(PR_, x * A + (A - 5 if east else -1), y * A, (y + 1) * A, (y + 1) * A, False, False)
 def wall_parapet(cells):                                    # murete de hormigon del descanso (alto: tapa medio cuerpo)
     for x, y in cells:
         px, py = x * A, (y + 1) * A
@@ -423,6 +421,8 @@ for y in (WALK_R[1], WALK_R[3]): railing_side(WALK_R[2], y, True)               
 for x, y in [(40, 7), (40, 8), (40, 9)] + [(38, 6)] + [(38, 4), (38, 5)]: railing_side(x, y, False)   # lado izquierdo de tramos y descanso
 for x, y in [(39, 4), (39, 5)]: railing_side(x, y, True)
 railing_side(WALK_L[2], WALK_L[3], True); railing_side(WALK_R[0], WALK_R[3], False)
+barandilla.cast(lambda: obj, cm("catwalk", "stairs") > 0)   # sus sombras, sobre la pasarela (abajo a la derecha)
+OBJ = np.asarray(obj)
 railing([(x, y) for x, y in LANDING if (x, y + 1) not in STAIR1])
 PAR = np.asarray(par)
 

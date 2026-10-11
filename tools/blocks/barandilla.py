@@ -9,7 +9,12 @@ KX, KY = 0.35, 0.6                                         # cuanto se desplaza 
 HS = 13                                                    # altura de la barandilla: en un lateral, el pasamanos se ve HS px por
                                                            #   encima de su base (la sombra sale de la base, como en los de frente)
 KERB, KERB_LIT = "#3f4653", "#8d98a8"                      # zocalo bajo los postes de un tramo de frente
-_sh, _frames = set(), []                                   # pixeles de sombra pendientes; marcos de los tramos de frente
+_sh, _frames, _drawn = set(), [], set()                    # sombra pendiente; marcos de los tramos de frente; lo ya dibujado
+
+def _rec(R):                                               # R que apunta lo que pinta (la sombra nunca cae sobre la barandilla)
+    def W(x0, y0, x1, y1, c):
+        R(x0, y0, x1, y1, c); _drawn.update((x, y) for y in range(y0, y1) for x in range(x0, x1))
+    return W
 
 def _fall(x0, y0, x1, y1, ground):                         # pieza de cara a camara: cada fila esta a (ground - y) del suelo
     for y in range(y0, y1 + (1 if y1 >= ground else 0)):  # (si llega al suelo, tambien la fila del suelo: la sombra sale pegada)
@@ -22,6 +27,7 @@ def _post(x, base):                                        # poste (de su base a
     for k in range(HS + 1): _sh.add((x + round(k * KX), base + round(k * KY)))
 
 def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                # de frente: zocalo, postes y pasamanos de acero (Yb: la base)
+    R = _rec(R)
     def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
     _frames.append((x0, Yb - HS, x1, Yb))
     D(x0, Yb - 2, x1, Yb, KERB); D(x0, Yb - 3, x1, Yb - 2, KERB_LIT)
@@ -34,6 +40,7 @@ def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                # de frente: zocalo, 
 def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/4: el pasamanos (su base, HS px mas abajo)
     # cap_b (extremo suelto abajo): el pasamanos acaba HS px antes del final y el ultimo poste baja de el hasta el suelo, con
     # su cara de delante en sombra (mira hacia abajo); su sombra une la base con la del pasamanos
+    R = _rec(R)
     if cap_b: y1 = yk - HS
     R(X + 1, y0, X + 3, y1, RL); R(X + 3, y0, X + 4, y1, RM); _top(X + 2, y0, X + 4, y1)
     for yy in range(y0 + 4, y1 - 2, 8): _post(X + 2, yy + HS)                    # los barrotes (bajo el pasamanos)
@@ -44,6 +51,7 @@ def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/
         for x in range(X + 1, X + 4): _post(x, yk)
 
 def corner_fix(R, X, Yb, kind, side):                      # remate de la esquina en L (X: columna del lateral)
+    R = _rec(R)
     def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
     KD, KL = KERB, KERB_LIT; outer = X if side == "r" else X + 4; inner = X + 4 if side == "r" else X
     if side == "l": outer = -99                                                 # (a la derecha el canto es la sombra: la pone cast)
@@ -58,16 +66,18 @@ def corner_fix(R, X, Yb, kind, side):                      # remate de la esquin
         D(X + 1, Yb - 11, X + 3, Yb - 5, RL); D(X + 3, Yb - 11, X + 4, Yb - 5, RM)   # poste de la esquina hasta el bordillo
         if side == "l": D(X + 3, Yb - 13, X + 4, Yb - 11, RM); D(X + 3, Yb - 5, X + 4, Yb - 4, RM)   # el lado en sombra del lateral sigue de arriba abajo
 
-def cast(layer, ground=None):
-    """Pinta en la capa de objetos (layer(): la de ese momento) la sombra de todo lo dibujado desde la ultima vez: solo donde
-    no hay nada encima, en el suelo (ground: mascara de suelo pisable; asi no cae en paredes ni caras) y fuera del marco de
-    un tramo de frente (entre sus barras se ve lo de detras)."""
+def cast(layer, ground=None, blend=False):
+    """Pinta en una capa (layer(): la de ese momento) la sombra de todo lo dibujado desde la ultima vez, nunca sobre la propia
+    barandilla ni dentro del marco de un tramo de frente (entre sus barras se ve lo de detras). ground: mascara de lo que
+    recibe sombra (el suelo pisable: asi no cae en paredes, caras ni el vacio). Sin blend, solo donde la capa esta vacia (el
+    suelo esta debajo, en otra capa); con blend, se mezcla con lo que ya hay (el suelo de una pasarela, en la misma capa)."""
     import numpy as np
     from PIL import Image
-    img = layer(); a = np.asarray(img).copy(); H, W = a.shape[:2]
+    img = layer(); a = np.asarray(img).copy(); H, W = a.shape[:2]; al = SH[3] / 255
     for x, y in _sh:
-        if not (0 <= x < W and 0 <= y < H) or a[y, x, 3] != 0 or (ground is not None and not ground[y, x]): continue
+        if not (0 <= x < W and 0 <= y < H) or (x, y) in _drawn or (ground is not None and not ground[y, x]): continue
         if any(f[0] <= x < f[2] and f[1] <= y < f[3] for f in _frames): continue
-        a[y, x] = SH
-    _sh.clear(); _frames.clear()
+        if a[y, x, 3] == 0: a[y, x] = SH
+        elif blend: a[y, x, :3] = (a[y, x, :3] * (1 - al) + np.array(SH[:3]) * al).astype(np.uint8)
+    _sh.clear(); _frames.clear(); _drawn.clear()
     img.paste(Image.fromarray(a, "RGBA"), (0, 0))

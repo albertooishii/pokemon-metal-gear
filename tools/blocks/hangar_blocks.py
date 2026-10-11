@@ -15,6 +15,7 @@ from scipy import ndimage
 from paintlib import dither_levels, rng
 from tanque import draw_tank
 from compuerta import draw_gate
+import barandilla                                                              # la barandilla de todo el juego
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16; W, H = 36, 30; AW, AH = W * A, H * A
@@ -246,18 +247,10 @@ def flight_up(x0, y0, x1, y1, X0=None, X1=None):
                                                                                 # del peldano de encima; abajo, algo menos
     R(X1 - 1, Y0, X1, Y1, "#323844")                                            # (a la izquierda, sin canto: llegan a la barandilla)
 for s in STAIRS.values(): flight_up(*s, X0=s[0] * A - 7, X1=(s[2] + 1) * A - 2)   # peldanos (13) + barandilla derecha (3): una casilla
-def stair_rail_r(x, y0, y1):                                                     # barandilla fina de la escalera por el lado del suelo, dentro
-    X0, X1, Y0, Y1 = (x + 1) * A - 3, (x + 1) * A, y0 * A, (y1 + 1) * A          # de la casilla de los peldanos (no se pisa): pasamanos con luz,
-    R(X0, Y0, X1, Y1, "#a9b4c3"); R(X0 + 1, Y0, X1, Y1, "#6e7888"); R(X1 - 1, Y0, X1, Y1, "#3a414d")   # su lado en sombra y poste
-    R(X0 - 1, Y1 - 5, X1, Y1, "#5d6777"); R(X0 - 1, Y1 - 5, X1, Y1 - 4, "#c3ccd8"); R(X0 - 1, Y1 - 1, X1, Y1, "#3a414d")   # de remate abajo
-    R(X0 - 1, Y1, X1 + 1, Y1 + 2, (8, 12, 22, 90))
+def stair_rail_r(x, y0, y1):                                                     # barandilla de la escalera por el lado del suelo, dentro de
+    barandilla.rail_v_px(R, (x + 1) * A - 5, y0 * A, (y1 + 1) * A, (y1 + 1) * A, False, True)   # la casilla de los peldanos (no se pisa)
+    barandilla.cast(lambda: obj, cm(FLOOR))                                     # (su sombra, al suelo de abajo)
 stair_rail_r(STAIRS["W"][0], STAIRS["W"][1], STAIRS["W"][3])
-def stair_rail(x, y0, y1, east):                                                        # barandilla del lado de la escalera que da al suelo:
-    X = x * A + (A - 6 if east else 1); Y0, Y1 = y0 * A, (y1 + 1) * A                   # la misma tira que las laterales del 2F, seguida
-    R(X, Y0, X + 5, Y1, "#4a5361"); R(X + 1, Y0, X + 3, Y1, "#a9b4c3"); R(X + 3, Y0, X + 4, Y1, "#6e7888")
-    R(X + (-1 if east else 5), Y0, X + (0 if east else 6), Y1, (8, 12, 22, 90))
-    cx0, cx1 = (X - 1, X + 5) if east else (X - 1, X + 6)                                # (el de la izquierda no tapa los peldanos)
-    R(cx0, Y1 - 5, cx1, Y1, "#5d6777"); R(X, Y1 - 5, X + 4, Y1 - 4, "#c3ccd8"); R(cx0, Y1 - 1, cx1, Y1, "#3a414d")   # poste de remate abajo
 # (a la izquierda la escalera no lleva barandilla propia: los peldanos llegan hasta la viga de la pasarela)
 
 DUCT_MOUTH = (34, 26)                                                                    # boca del conducto de abajo: muro este, abajo (se ve bien)
@@ -340,7 +333,7 @@ for (x, y, w, h) in NCRATES:                                                    
     for xx in range(X0 + 3, X1 - 2, 4): U(xx, top + 3, xx + 1, Y1 - 2, (30, 36, 35, 80))
     U(X0, Y1 - 2, X1, Y1, "#2a3130"); ud.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc("#252b2a") + (255,))
     U(X0, Y1, X1, Y1 + 3, (8, 12, 22, 100))
-RL, RM, RD, RP = "#a9b4c3", "#6e7888", "#3a414d", "#5d6777"                   # mismo acero que la barandilla del Helipuerto
+RL, RM, RD, RP = barandilla.RL, barandilla.RM, barandilla.RD, barandilla.RP   # (barandilla.py)
 OPEN = set()                                                                    # bordes por los que se pasa: escaleras, puertas
 for k, (x0, y0, x1, y1) in STAIRS.items():
     for x in range(x0, x1 + 1): OPEN.add(((x, y0 - 1), 2))                      # la pasarela de encima de la escalera
@@ -355,19 +348,6 @@ for (x, y) in UPPER:
 # baja (o sube) hasta el pasamanos del tramo de frente, y este se alarga por encima hasta cubrir el lateral
 frontimg = Image.new("RGBA", (AW, AH), (0, 0, 0, 0))                          # barandilla delantera: aparte, tapa a quien va por la pasarela
 def UF(x0, y0, x1, y1, c): R(x0, y0, x1, y1, c, frontimg)
-def rail_h_px(x0, x1, Yb, top):                                                 # de frente: bordillo, postes y pasamanos (top: borde de atras)
-    P = U if top else UF
-    P(x0, Yb - 4, x1, Yb, "#4a5361"); P(x0, Yb - 5, x1, Yb - 4, "#8d98a8")
-    P(x0, Yb - 13, x1, Yb - 11, RL); P(x0, Yb - 11, x1, Yb - 10, RD); P(x0, Yb - 8, x1, Yb - 7, RM)
-    for px in range(x0, x1 - 1):
-        if px % 8 == 3 and x0 + 6 <= px <= x1 - 10: P(px, Yb - 11, px + 2, Yb - 5, RP); P(px, Yb - 11, px + 1, Yb - 5, "#8d98a8")   # (sin postes pegados a esquinas ni extremos)
-def rail_v_px(X, y0, y1, east, cap_top, cap_bot, kerb_end=None, U=U, shadow=True):   # lateral visto en 3/4: una tira continua (bordillo + pasamanos)
-    yk = kerb_end or y1
-    U(X, y0, X + 5, yk, "#4a5361")                                              # bordillo
-    U(X + 1, y0, X + 3, y1, RL); U(X + 3, y0, X + 4, y1, RM)                    # pasamanos (luz arriba-izquierda)
-    if shadow: U(X + (5 if not east else -1), y0, X + (6 if not east else 0), yk, (8, 12, 22, 90))   # sombra hacia fuera
-    for cap, yy in ((cap_top, y0), (cap_bot, yk - 5)):                          # poste de remate solo en los extremos sueltos
-        if cap: U(X - 1, yy, X + 6, yy + 5, RP); U(X, yy, X + 4, yy + 1, "#c3ccd8"); U(X - 1, yy + 4, X + 6, yy + 5, RD)
 RAILV = set()                                                                   # casillas con barandilla lateral: no se pisan (no se pega uno a ella)
 HRUNS, VRUNS = [], []
 for top in (False, True):                                                       # tramos de frente, juntados por filas
@@ -415,32 +395,20 @@ for v in VRUNS:
     y1, yk = (hb["Yb"] - 11, hb["Yb"] - 5) if hb else (v["y1"], v["y1"])
     for h in (ht, hb):
         if h:                                                                   # el tramo de frente acaba justo en el canto del lateral
-            if abs(h["x0"] - v["X"]) <= abs(h["x1"] - v["X"] - 5): h["x0"] = v["X"]   # (el extremo del tramo mas cercano)
-            else: h["x1"] = v["X"] + 5
+            if abs(h["x0"] - v["X"]) <= abs(h["x1"] - v["X"] - 5): h["x0"] = v["X"] + 1   # (el extremo del tramo mas cercano:
+            else: h["x1"] = v["X"] + 4                                          #   justo en el canto del pasamanos lateral)
     stair = (v["cx"], v["y1"] // A) in STAIR_CELLS                              # sigue por la barandilla de la escalera
     if y1 - y0 < 8: continue                                                    # tramo que no llega a asomar sobre el pasamanos: solo la esquina
-    rail_v_px(v["X"], y0, y1, v["east"], not ht and v["y0"] // A > 0 and (v["cx"], v["y0"] // A - 1) in FLOOR, not hb and not stair, yk)
-def corner_fix(P, X, Yb, kind, side):                                          # remate de la esquina en L (X: columna del lateral)
-    KD, KL = "#4a5361", "#8d98a8"; outer = X if side == "r" else X + 4; inner = X + 4 if side == "r" else X
-    if kind == "top":                                                           # el lateral baja desde el tramo de atras (y va delante)
-        P(outer, Yb - 13, outer + 1, Yb, KD); P(inner, Yb - 11, inner + 1, Yb - 5, KD)      # contorno del poste de la esquina (fuera, recto)
-        P(inner, Yb - 11, inner + 1, Yb - 10, RD); P(inner, Yb - 8, inner + 1, Yb - 7, RM)   # los travesanos llegan hasta el poste
-        if side == "r": P(X + 3, Yb - 13, X + 5, Yb - 11, RL)                   # el pasamanos dobla sin costura
-        else: P(X, Yb - 13, X + 1, Yb - 11, RL)
-        P(inner, Yb - 5, inner + 1, Yb - 4, KL); P(inner, Yb - 4, inner + 1, Yb, KD)   # el bordillo llega hasta el poste
-    else:                                                                       # el lateral llega desde atras al tramo de delante
-        P(outer, Yb - 13, outer + 1, Yb, KD)                                    # canto de fuera seguido hasta abajo
-        P(X + 1, Yb - 11, X + 3, Yb - 5, RL); P(X + 3, Yb - 11, X + 4, Yb - 5, RM)   # poste de la esquina hasta el bordillo
-        if side == "l": P(X + 3, Yb - 13, X + 4, Yb - 11, RM); P(X + 3, Yb - 5, X + 4, Yb - 4, RM)   # el lado en sombra del lateral sigue de arriba abajo
+    barandilla.rail_v_px(U, v["X"], y0, y1, yk, not ht and v["y0"] // A > 0 and (v["cx"], v["y0"] // A - 1) in FLOOR, not hb and not stair)
 LANDING_RUN = None
 for h in HRUNS:
     if not h["top"] and h["Yb"] == STAIRS["W"][1] * A and h["x0"] // A == STAIRS["W"][0] + 1:
-        h["x0"] = (STAIRS["W"][0] + 1) * A - 3; LX = h["x1"] // A * A - 6; h["x1"] = LX + 5; LANDING_RUN = h   # (acaba en su lateral derecho)
-for h in HRUNS: rail_h_px(h["x0"], h["x1"], h["Yb"], h["top"])
+        h["x0"] = (STAIRS["W"][0] + 1) * A - 3; LX = h["x1"] // A * A - 6; h["x1"] = LX + 4; LANDING_RUN = h   # (acaba en su lateral derecho)
+for h in HRUNS: barandilla.rail_h_px(U if h["top"] else UF, h["x0"], h["x1"], h["Yb"], False, False)
 if LANDING_RUN:                                                                 # el descanso queda al aire por la derecha: barandilla que
     Yb = LANDING_RUN["Yb"]                                                      # sube por ese lado hasta el muro (L invertida con la de delante)
-    rail_v_px(LX, Yb - A, Yb - 11, True, False, False, Yb - 5)
-    corner_fix(UF, LX, Yb, "bot", "l")
+    barandilla.rail_v_px(U, LX, Yb - A, Yb - 11, Yb - 5, False, False)
+    barandilla.corner_fix(UF, LX, Yb, "bot", "l")
 for h in HRUNS:                                                                 # el frente del descanso dobla en L y baja por la escalera:
     if h is not LANDING_RUN: continue                                           # (la barandilla fina de la escalera, stair_rail_r)
     X = (STAIRS["W"][0] + 1) * A - 3; Yb = h["Yb"]
@@ -448,9 +416,10 @@ for h in HRUNS:                                                                 
 for v in VRUNS:                                                                 # esquinas de arriba: el lateral (que esta delante) arranca
     for kind, h in (("top", corner(v, v["y0"])), ("bot", corner(v, v["y1"]))):  # del pasamanos, por encima del tramo de frente
         if not h: continue
-        P = U if h["top"] else UF; side = "r" if h["x0"] == v["X"] else "l"
-        if kind == "top": rail_v_px(v["X"], h["Yb"] - 13, h["Yb"], v["east"], False, False, None, P, False)
-        corner_fix(P, v["X"], h["Yb"], kind, side)
+        P = U if h["top"] else UF; side = "r" if h["x0"] == v["X"] + 1 else "l"
+        if kind == "top": barandilla.rail_v_px(P, v["X"], h["Yb"] - 13, h["Yb"], h["Yb"], False, False)
+        barandilla.corner_fix(P, v["X"], h["Yb"], kind, side)
+barandilla.cast(lambda: upimg, cm(UPPER) & (np.asarray(upimg)[..., 3] == 255), blend=True)   # sombras sobre el suelo de las pasarelas
 UPI = np.asarray(upimg); FRONT = np.asarray(frontimg)
 for (x, y, w, h) in NCRATES:                                                     # lo que asoma por encima de su fila, copiado tal cual
     box = (x * A, y * A - 22, (x + w) * A, y * A); crate_img.paste(upimg.crop(box), box[:2])
