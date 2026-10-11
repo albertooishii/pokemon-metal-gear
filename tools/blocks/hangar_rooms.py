@@ -228,7 +228,7 @@ if __name__ == "__main__":                                                      
     w.wood_crates(1, 2, 2, 2); w.wood_crates(1, 5, 1, 1, stack=1)                     # pegadas a la pared del fondo; la suelta, con paso por detras
     w.steel_boxes(5, 2, 3)                                                           # cajas de acero (no taquillas)
     w.shelf(8, 2, 3, goods="shells")
-    w.block(4, 6, 2, 1); w.shadow(4 * A + 1, 7 * A - 1, 6 * A - 1)                  # la caja de municion es un cofre (evento chest_ammo)
+    w.block(5, 6, 2, 1); w.shadow(5 * A + 1, 7 * A - 1, 7 * A - 1)                  # la caja de municion es un cofre (evento chest_ammo), centrada
     w.save("hangar_store_w", "Shadow Moses Hangar Store W")
 
     # =============================== ALMACEN (puerta 2) ===============================

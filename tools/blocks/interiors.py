@@ -194,7 +194,7 @@ s.save("store")
 
 # =============================== CARPA MEDICA (mapa 81) ===============================
 # 9x10: lona por dentro, tarima de madera (suelo x1..7, filas 2..7). PC de Pokemon B/N (tileset Gen 5
-# de Akizakura16, Shiney570 y UltimoSpriter, reducido a x1 sin perder pixeles), el catre donde se cura al equipo y la Poke Ball del Vial.
+# de Akizakura16, Shiney570 y UltimoSpriter, reducido a x1 sin perder pixeles), el catre donde se cura al equipo y el maletin del Vial.
 # Salida: felpudo en (4-5, 7), se sale pulsando abajo.
 def bw_asset(name):                                         # el arte de B/N ya va a x2: se toma un pixel de cada bloque de 2x2
     return Image.fromarray(np.asarray(Image.open(f"referencias/bw_tilesets/{name}.png").convert("RGBA"))[::2, ::2].copy())
@@ -249,6 +249,8 @@ R(MX0, MY1 - 2, MX1, MY1, "#62675a")
 pc = bw_asset("bw_pc"); px_, py_ = 6 * A + (A - pc.width) // 2, 3 * A - 1 - pc.height
 foot_shadow(px_ + 4, 3 * A - 3, px_ + 13, 3)
 c.obj.alpha_composite(pc, (px_, py_)); c.block(6, 2, 1, 1)
+# el maletin del Vial (evento chest_vial en (4, 2), la caja centrada bajo la cruz roja: asoma media casilla a cada lado)
+foot_shadow(4 * A - 7, 3 * A - 2, 5 * A + 6, 4); c.block(3, 2, 3, 1)
 # catre militar plegable (referencias/catre_militar.webp; aqui se cura al equipo), en horizontal y pegado a la esquina,
 # en 3/4: lona verde oliva (luz arriba, cede en el centro) cuyo costado en sombra envuelve el larguero, barras de aluminio
 # en los extremos, manta enrollada a los pies y tres aspas de patas vistas de lado (como de verdad: la pata de delante

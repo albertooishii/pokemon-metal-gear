@@ -1,7 +1,7 @@
 # Sotano B2, la Armeria (mapa 88, tileset 33) y su zona sur (mapa 89, tileset 34), hecho con bloques (python3 tools/blocks/b2_blocks.py; las hojas de las
 # puertas: python3 tools/door_full.py). Uso: ruby tools/b2.rb (despues de tools/b1.rb)
 require_relative "blocks/blocks_map"; require_relative "b2_events"; require "fileutils"
-%w[door_b1 door_block c4_wall c4_wall_tall chest_c4].each { |f| FileUtils.cp("work/blocks/#{f}.png", "game/Graphics/Characters/#{f}.png") }
+%w[door_b1 door_block c4_wall c4_wall_tall].each { |f| FileUtils.cp("work/blocks/#{f}.png", "game/Graphics/Characters/#{f}.png") }
 FileUtils.cp("work/blocks/c4_charge.png", "game/Graphics/Pictures/c4_charge.png")                      # (la carga que pega Snake: ocelot.rb)
 build_blocks_map(json: "work/blocks/b2_blocks.json", tileset_id: 33, map_id: B2, name: "Basement B2 Armory", bgm: "Muelle", events: b2_events,
                  switches: SW_B2_ROOMS.each_with_index.to_h { |sw, i| [sw, "B2: armeria #{i + 1} abierta"] }.merge(SW_B2_DOOR4 => "B2: puerta nivel 4 abierta", SW_OCELOT => "B2: escena de Ocelot hecha", SW_BAKER => "B2: Baker ha muerto"))

@@ -25,30 +25,31 @@ def store_events
   }
 end
 
+TENT = 81
 TENT_OUT = [77, 13, 20, 2]                # al salir de la carpa medica: delante de su entrada
 
 def tent_events
   m, x, y, d = TENT_OUT
   {
-    1 => event(1, "Vial", 5, 4, [page(graphic: "Object ball", list: cmds { if_script("pbItemBall(:VIAL)") {
-                                   script "MGVial.fill"; self_switch "A", true
-                                   # Naomi (jefa del equipo medico de FOX-HOUND) explica el Vial por el Codec
-                                   script "MGCodec.call(:campbell, \"140.85\")"
-                                   say "Naomi: Snake, ¿has cogido algo en esa carpa médica? Déjame ver... Es un Vial."
-                                   say "Snake: ¿Un Vial?"
-                                   say "Naomi: Una jeringa de primeros auxilios del equipo médico. Recupera del todo a tus Pokémon: heridas, estados alterados, todo."
-                                   say "Snake: Suena demasiado bien."
-                                   say "Naomi: Tiene truco. Solo lleva una carga. Cuando la gastes, tendrás que rellenarlo descansando en el catre de una carpa médica como esta."
-                                   say "Naomi: Si encuentras más carpas por la instalación, podrás llevar más cargas."
-                                   say "Snake: ¿Y tú cómo sabes tanto de esto?"
-                                   say "Naomi: Soy la jefa del equipo médico de FOX-HOUND, ¿recuerdas?"
-                                   script "MGCodec.close"
-                                 } }),
-                                 page(self_sw: "A")]),
+    1 => chest(1, 4, 2, TENT, ":VIAL", "chest_vial", empty: "chest_empty_c", after: proc {   # contra la lona del fondo, bajo la cruz roja
+           script "MGVial.fill"
+           # Naomi (jefa del equipo medico de FOX-HOUND) explica el Vial por el Codec
+           script "MGCodec.call(:campbell, \"140.85\")"
+           say "Naomi: Snake, ¿has cogido algo en esa carpa médica? Déjame ver... Es un Vial."
+           say "Snake: ¿Un Vial?"
+           say "Naomi: Una jeringa de primeros auxilios del equipo médico. Recupera del todo a tus Pokémon: heridas, estados alterados, todo."
+           say "Snake: Suena demasiado bien."
+           say "Naomi: Tiene truco. Solo lleva una carga. Cuando la gastes, tendrás que rellenarlo descansando en el catre de una carpa médica como esta."
+           say "Naomi: Si encuentras más carpas por la instalación, podrás llevar más cargas."
+           say "Snake: ¿Y tú cómo sabes tanto de esto?"
+           say "Naomi: Soy la jefa del equipo médico de FOX-HOUND, ¿recuerdas?"
+           script "MGCodec.close"
+         }),
+    6 => chest_side(6, 3, 2, TENT, 1), 8 => chest_side(8, 5, 2, TENT, 1),        # (la caja, centrada en su casilla, asoma a las dos de los lados)
     2 => event(2, "Salida", 4, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),   # salida de dos de ancho: pulsando abajo
     7 => event(7, "Salida", 5, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),   # desde el felpudo (4-5, 7)
     3 => event(3, "Catre", 1, 2, [page(list: cmds { script "MGVial.rest" })]),          # catre (x1-2, fila 2): se cura al equipo y se
-    5 => event(5, "Catre", 2, 2, [page(list: cmds { script "MGVial.rest" })]),          # rellena el Vial; desde abajo o desde la derecha
+    5 => event(5, "Catre", 2, 2, [page(list: cmds { script "MGVial.rest" })]),          # rellena el Vial; desde abajo
     4 => event(4, "PC", 6, 2, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
   }
 end

@@ -118,3 +118,22 @@ def trash_can(id, x, y, item = nil)                       # (item: uno o una lis
   event(id, "Papelera", x, y, [page(list: cmds { say "¡Hay algo dentro de la papelera!"; Array(item).each { |it| script "pbReceiveItem(#{it})" }; self_switch "A", true }),
                                page(self_sw: "A", list: empty)])
 end
+
+# objeto clave dentro de una caja de municion (chest_ammo): se abre como un cofre y queda abierta. La caja ocupa dos
+# casillas: el evento con el dibujo va en la de la derecha y la de la izquierda abre la misma caja
+def chest_open_cmds(map, id, item, after = nil)
+  cmds {
+    se "Door enter"
+    move(id, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])
+    script "pbReceiveItem(#{item})"
+    script "$game_self_switches[[#{map}, #{id}, 'A']] = true; $game_map.need_refresh = true"
+    instance_exec(&after) if after
+  }
+end
+def chest(id, x, y, map, item, graphic = "chest_ammo", empty: "chest_empty", after: nil)
+  event(id, "Caja", x, y, [page(graphic: graphic, dir: 2, list: chest_open_cmds(map, id, item, after)),
+                           page(graphic: empty, dir: 8, dir_fix: true, self_sw: "A")])   # abierta y vacia
+end
+def chest_side(id, x, y, map, chest_id)                                           # (door_block: transparente, pero no se pasa por encima)
+  event(id, "Caja", x, y, [page(graphic: "door_block", dir: 2, list: cmds { if_script("!$game_self_switches[[#{map}, #{chest_id}, 'A']]") { script "$game_map.events[#{chest_id}].start" } })])
+end

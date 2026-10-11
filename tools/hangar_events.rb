@@ -180,31 +180,14 @@ def store_door(id, (x, y), level, closed_on: nil)
   event(id, "Puerta", x, y, pages)
 end
 
-# objeto clave dentro de una caja de municion (chest_ammo): se abre como un cofre y queda abierta. La caja ocupa dos
-# casillas: el evento con el dibujo va en la de la derecha y la de la izquierda abre la misma caja
-def chest_open_cmds(map, id, item)
-  cmds {
-    se "Door enter"
-    move(id, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])
-    script "pbReceiveItem(#{item})"
-    script "$game_self_switches[[#{map}, #{id}, 'A']] = true; $game_map.need_refresh = true"
-  }
-end
-def chest(id, x, y, map, item, graphic = "chest_ammo")
-  event(id, "Caja", x, y, [page(graphic: graphic, dir: 2, list: chest_open_cmds(map, id, item)),
-                           page(graphic: "chest_empty", dir: 8, dir_fix: true, self_sw: "A")])   # abierta y vacia
-end
-def chest_side(id, x, y, map, chest_id)                                           # (door_block: transparente, pero no se pasa por encima)
-  event(id, "Caja", x, y, [page(graphic: "door_block", dir: 2, list: cmds { if_script("!$game_self_switches[[#{map}, #{chest_id}, 'A']]") { script "$game_map.events[#{chest_id}].start" } })])
-end
 
 
 # Almacenes (en el mismo mapa, arriba, detras de sus puertas): caja-cofre del oeste (Caja A) y las chaff y, en el este, el
 # cofre de las gafas termicas y la camara (si te ve, los guardias del hangar suben y entran a buscarte).
 def store_events(ev)
   wx, wy = RW; ex, ey = RE
-  ev[32] = chest(32, wx + 5, wy + 6, HANGAR, ":CARDBOARDBOXA"); ev[33] = chest_side(33, wx + 4, wy + 6, HANGAR, 32)
-  ev[34] = item_ball(34, wx + 7, wy + 6, ":CHAFFGRENADE", 2)                       # (consumible: en Poke Ball, no en maletin)
+  ev[32] = chest(32, wx + 6, wy + 6, HANGAR, ":CARDBOARDBOXA"); ev[33] = chest_side(33, wx + 5, wy + 6, HANGAR, 32)   # (centrado en la sala)
+  ev[34] = item_ball(34, wx + 4, wy + 2, ":CHAFFGRENADE", 2)                       # (consumible: en Poke Ball; al fondo, entre la madera y el acero)
   ev[38] = chest(38, ex + 7, ey + 2, HANGAR, ":THERMALGOGGLES", "chest_goggles"); ev[39] = chest_side(39, ex + 6, ey + 2, HANGAR, 38)   # entre las estanterias   # MGS1: SOCOM / gafas
   ev[40] = camera(40, ex + 6, ey + 1, 7)
 end
