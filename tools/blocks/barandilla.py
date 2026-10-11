@@ -45,11 +45,11 @@ def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/
     R(X + 1, y0, X + 3, y1, RL); R(X + 3, y0, X + 4, y1, RM); _top(X + 2, y0, X + 4, y1)
     for base in range(y0 + HS, y1 + HS):                                         # los barrotes (bajo el pasamanos): cada 8 px
         if base % 8 == 0: _post(X + 2, base)                                     #   contados desde la esquina (las casillas)
-    if cap_t: R(X - 1, y0, X + 6, y0 + 5, RP); R(X, y0, X + 4, y0 + 1, "#c3ccd8"); R(X - 1, y0 + 4, X + 6, y0 + 5, RD); _post(X + 2, y0 + HS)
+    if cap_t: R(X + 1, y0, X + 4, y0 + 1, "#c3ccd8"); _post(X + 2, y0 + HS)        # arranque suelto: su poste queda tapado por el pasamanos
     if cap_b:
         R(X + 1, y1, X + 4, yk - 1, RP); R(X + 1, y1, X + 4, y1 + 1, RL); R(X + 1, y1, X + 2, yk - 1, RM); R(X + 3, y1, X + 4, yk - 1, RD)   # poste
         R(X, yk - 1, X + 5, yk, RD)                                                                         # su pie en el suelo
-        for x in range(X + 1, X + 4): _post(x, yk)
+        _post(X + 2, yk)                                                         # (una sombra, como cada barrote)
 
 def corner_fix(R, X, Yb, kind, side):                      # remate de la esquina en L (X: columna del lateral)
     R = _rec(R)
