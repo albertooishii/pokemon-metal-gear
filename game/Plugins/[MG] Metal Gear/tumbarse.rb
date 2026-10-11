@@ -39,7 +39,7 @@ class Game_Player
 
   alias __mg_crouch_update update unless method_defined?(:__mg_crouch_update) || private_method_defined?(:__mg_crouch_update)
   def update
-    mg_toggle_crouch if Input.trigger?(Input::BACK)
+    mg_toggle_crouch if Input.trigger?(Input::BACK) && $game_temp.mg_item_frame != Graphics.frame_count   # (si no la ha usado un objeto)
     __mg_crouch_update
     mg_stand_after_crawl
   end
@@ -131,5 +131,22 @@ class Game_Player
   def move_generic(dir, *args)
     return if mg_intrusion_block?(dir)                                 # ni gira ni choca
     __mg_intrusion_move_generic(dir, *args)
+  end
+end
+
+# Un objeto usado en el mapa (prismaticos, gafas, caja...) se queda con la pulsacion que lo cierra: si se sale con el
+# boton B, Snake no se tumba ademas (el mapa la leeria en ese mismo fotograma)
+class Game_Temp
+  attr_accessor :mg_item_frame
+end
+
+module ItemHandlers
+  class << self
+    alias __mg_crouch_use_in_field triggerUseInField unless method_defined?(:__mg_crouch_use_in_field)
+    def triggerUseInField(item)
+      __mg_crouch_use_in_field(item)
+    ensure
+      $game_temp.mg_item_frame = Graphics.frame_count if $game_temp
+    end
   end
 end
