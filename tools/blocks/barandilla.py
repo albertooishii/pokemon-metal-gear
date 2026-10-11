@@ -31,13 +31,13 @@ def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                # de frente: zocalo, 
     def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
     _frames.append((x0, Yb - HS, x1, Yb))
     D(x0, Yb - 2, x1, Yb, KERB); D(x0, Yb - 3, x1, Yb - 2, KERB_LIT)
-    D(x0, Yb - 13, x1, Yb - 11, RL); D(x0, Yb - 11, x1, Yb - 10, RD); D(x0, Yb - 8, x1, Yb - 7, RM)
+    D(x0, Yb - 13, x1, Yb - 12, RL); D(x0, Yb - 12, x1, Yb - 11, RM); D(x0, Yb - 8, x1, Yb - 7, RM)   # pasamanos: arriba luz, abajo sombra
     n = max(0, round((x1 - x0) / 8) - 1)                   # postes repartidos por igual de punta a punta (el ultimo hueco, hasta
     for i in range(1, n + 1):                              #   la esquina o el extremo, como los demas)
         px = x0 + round(i * (x1 - x0) / (n + 1)) - 1
-        D(px, Yb - 11, px + 2, Yb - 3, RP); D(px, Yb - 11, px + 1, Yb - 3, "#8d98a8")
+        D(px, Yb - 11, px + 1, Yb - 3, RM); D(px + 1, Yb - 11, px + 2, Yb - 3, RP)   # barrote: izquierda, el tono del pasamanos en sombra; derecha, mas oscuro
     for cap, px in ((cap_l, x0), (cap_r, x1 - 3)):         # poste de remate en los extremos sueltos
-        if cap: D(px, Yb - 13, px + 3, Yb - 2, RP); D(px, Yb - 13, px + 1, Yb - 2, RL)
+        if cap: D(px, Yb - 13, px + 3, Yb - 2, RP); D(px, Yb - 13, px + 1, Yb - 2, RM); D(px, Yb - 13, px + 3, Yb - 12, RL)   # (su tapa, con luz)
 
 def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/4: el pasamanos (su base, HS px mas abajo)
     # cap_b (extremo suelto abajo): el pasamanos acaba HS px antes del final y el ultimo poste baja de el hasta el suelo, con
