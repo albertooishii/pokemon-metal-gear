@@ -645,17 +645,17 @@ Un medicamento que restaura todos los PS y cura cualquier problema de estado de 
 It revives all fainted Pokémon. In doing so, it also fully restores their HP.
 Revive a todos los Pokémon debilitados. Además, les restaura por completo los PS.
 A spray-type medicine. It awakens a Pokémon from the clutches of sleep.
-Pastillas de cafeína. Despiertan a un Pokémon dormido.
+Un medicamento en spray. Despierta a un Pokémon del sueño.
 A spray-type medicine. It lifts the effect of poison from one Pokémon.
 Un medicamento en spray. Cura el envenenamiento de un Pokémon.
 A spray-type medicine. It heals a single Pokémon that is suffering from a burn.
-Un ungüento para heridas. Cura a un Pokémon quemado.
+Un medicamento en spray. Cura a un Pokémon que sufre una quemadura.
 A spray-type medicine. It eliminates paralysis from a single Pokémon.
-Calma los temblores. Cura la parálisis de un Pokémon.
+Un medicamento en spray. Cura la parálisis de un Pokémon.
 A spray-type medicine. It defrosts a Pokémon that has been frozen solid.
-Una manta térmica. Descongela a un Pokémon congelado.
+Un medicamento en spray. Descongela a un Pokémon que se ha quedado congelado.
 A spray-type medicine. It heals all the status problems of a single Pokémon.
-Una pastilla que cura todos los problemas de estado de un Pokémon.
+Un medicamento en spray. Cura todos los problemas de estado de un Pokémon.
 Pewter City's famous crunchy snack. They can be used to heal all status conditions of a single Pokémon.
 El famoso aperitivo crujiente de Ciudad Plateada. Cura todos los problemas de estado de un Pokémon.
 Mahogany Town's famous candy. It can be used once to heal all the status conditions of a Pokémon.

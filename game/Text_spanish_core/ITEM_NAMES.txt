@@ -703,19 +703,19 @@ Medicina
 Sacred Ash
 Ceniza Sagrada
 Awakening
-Cafeína
+Despertar
 Antidote
 Antídoto
 Burn Heal
-Ungüento
+Antiquemar
 Paralyze Heal
-Diazepam
+Antiparalizador
 Parlyz Heal
 Antiparaliz.
 Ice Heal
-Manta Térmica
+Antihielo
 Full Heal
-Pastilla Curalotodo
+Cura Total
 Pewter Crunchies
 Rokikos
 Rage Candy Bar

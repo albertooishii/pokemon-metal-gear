@@ -63,8 +63,8 @@ RACKS = [(6, 37, 3, 3),                          # estructuras bajo las que se p
 HOODS = [(6, 37, 3, 3), (28, 34, 3, 3)]          # (la de la derecha, pegada a la valla)          # campanas de ventilacion (cuadradas)
 RACK = RACKS[0]
 JBOX = (28, 31, 0, 0)                            # (quitada: no esta en MGS1) caja de conexiones; ancho/alto 0 = no hay
-FENCE_H = [(22, 30, 5)]                          # barandilla superior derecha
-FENCE_V = [(31, 6, 38),                          # barandilla del borde derecho (baja hasta la roca)
+FENCE_H = [(22, 31, 5)]                          # barandilla superior derecha (hasta la esquina con la del borde)
+FENCE_V = [(31, 5, 38),                          # barandilla del borde derecho (baja hasta la roca)
            (4, 10, 27)]                           # y otra igual en el borde izquierdo (no esta en MGS1)
 CRAWL = [(x + i, y + j) for x, y, w, h in RACKS for i in range(w) for j in range(h)]
 

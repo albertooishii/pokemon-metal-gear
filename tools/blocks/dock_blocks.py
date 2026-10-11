@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from paintlib import dither_levels, rng
 from layout_dock import *
+sys.path.insert(0, "tools/blocks"); import barandilla
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16                                                     # px de arte por casilla (x2 en el juego)
@@ -162,7 +163,7 @@ shadow_of([(x, y) for x0, y0, x1, y1 in BULKHEADS for x in range(x0, x1 + 1) for
 shadow_of([(JBOX[0] + i, JBOX[1] + j) for i in range(JBOX[2]) for j in range(JBOX[3])], (1, 4))
 shadow_of([(x + i, y + j) for x, y, w, h in CRATES for i in range(w) for j in range(h)], (1, 5))
 shadow_of([(x + i, y + j) for x, y, w, h in RACKS for i in range(w) for j in range(h)], (1, 6))   # campanas y tubos: sombra hacia abajo
-shadow_of([(x, y) for x0, x1, y in FENCE_H for x in range(x0, x1 + 1)], (1, 4)); shadow_of([(x, y) for x, y0, y1 in FENCE_V for y in range(y0, y1 + 1)], (3, 0))
+shadow_of([(x, y) for x0, x1, y in FENCE_H for x in range(x0, x1 + 1)], (1, 4))   # (los laterales llevan su sombra pegada: barandilla.py)
 sh_img = Image.new("L", (AW, AH), 0); sd = ImageDraw.Draw(sh_img)
 sd.rounded_rectangle((FORKLIFT[0] * A + 9, FORKLIFT[1] * A + 8, (FORKLIFT[0] + FORKLIFT[2]) * A - 8, (FORKLIFT[1] + FORKLIFT[3]) * A + 3), 4, fill=255)   # carretilla
 for x, y, w, h, _ in DRUMS: sd.ellipse((x * A + 3, (y + h) * A - 7, (x + w) * A + 1, (y + h) * A + 2), fill=255)
@@ -240,13 +241,25 @@ for x, y, w, h, colr in DRUMS:                              # cuerpo en sombra (
     d.line((x0, yb0, x0, yb1), fill=C("#26302b")); d.line((x1, yb0, x1, yb1), fill=C("#26302b"))
     d.arc((x0, bot - eh, x1, bot), 0, 180, fill=C("#26302b")); d.ellipse((x0, top, x1, top + eh), fill=C("#a9bdb1"), outline=C("#26302b"))
     d.ellipse((x0 + 5, top + 2, x0 + 11, top + eh - 2), fill=C("#7f9588")); d.ellipse((x1 - 9, top + 3, x1 - 5, top + eh - 3), fill=C("#d6ddd2"))
-RL, RD = "#b9cfdc", "#4f6577"
+# barandillas: la del resto del juego (tools/blocks/barandilla.py), con sus esquinas rematadas como en el Helipuerto
+def RA(x0, y0, x1, y1, c):                                                              # (lo semitransparente se mezcla)
+    c = C(c); c = c + (255,) if len(c) == 3 else c
+    if c[3] == 255: d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+    else: obj.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+h_cells = [(x, y) for x0, x1, y in FENCE_H for x in range(x0, x1 + 1)]
+VX = {x: x * A + 6 for x, _, _ in FENCE_V}
+for x, ya, yb in FENCE_V:
+    top, bot = (x, ya) in h_cells, (x, yb) in h_cells
+    Y1, YK = (yb * A + A - 11, yb * A + A - 5) if bot else ((yb + 1) * A, (yb + 1) * A)
+    barandilla.rail_v_px(RA, VX[x], (ya + 1) * A if top else ya * A, Y1, YK, not top, not bot)
 for x0, x1, y in FENCE_H:
-    for rr in (7, 11): L(x0 * A, y * A + rr, (x1 + 1) * A - 1, y * A + rr, RL); L(x0 * A, y * A + rr + 1, (x1 + 1) * A - 1, y * A + rr + 1, RD)
-    for px in range(x0 * A + 1, (x1 + 1) * A, A): R(px, y * A + 5, px + 2, y * A + 13, "#7d94a5"); Pt(px, y * A + 4, RL); Pt(px + 1, y * A + 4, RL)
-for x, y0, y1 in FENCE_V:
-    for cc in (6, 10): L(x * A + cc, y0 * A, x * A + cc, (y1 + 1) * A - 1, RL); L(x * A + cc + 1, y0 * A, x * A + cc + 1, (y1 + 1) * A - 1, RD)
-    for py in range(y0 * A + 1, (y1 + 1) * A, A): R(x * A + 5, py, x * A + 12, py + 2, "#7d94a5")
+    l = VX[x0] if x0 in VX else x0 * A; r = VX[x1] + 4 if x1 in VX else (x1 + 1) * A
+    barandilla.rail_h_px(RA, l, r, (y + 1) * A, x0 not in VX, x1 not in VX)
+for x, ya, yb in FENCE_V:                                                               # esquinas
+    side = "l" if x == max(VX) else "r"
+    if (x, ya) in h_cells:
+        Yb = (ya + 1) * A; barandilla.rail_v_px(RA, VX[x], Yb - 13, Yb, Yb, False, False, False); barandilla.corner_fix(RA, VX[x], Yb, "top", side)
+    if (x, yb) in h_cells: barandilla.corner_fix(RA, VX[x], (yb + 1) * A, "bot", side)
 # torre de celosia y railes del ascensor
 lx0, ly0, lx1, ly1 = LATTICE; LX0, LX1, LH = lx0 * A, (lx1 + 1) * A, (ly1 + 1) * A
 R(LX0, 0, LX1, LH, "#06090e")

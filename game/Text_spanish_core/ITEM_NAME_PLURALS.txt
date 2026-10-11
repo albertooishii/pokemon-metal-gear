@@ -703,19 +703,19 @@ Medicinas
 Sacred Ashes
 Cenizas Sagradas
 Awakenings
-Cafeínas
+Despertares
 Antidotes
 Antídotos
 Burn Heals
-Ungüentos
+Antiquemar
 Paralyze Heals
-Diazepams
+Antiparalizadores
 Parlyz Heals
 Antiparaliz.
 Ice Heals
-Mantas Térmicas
+Antihielos
 Full Heals
-Pastillas Curalotodo
+Curas Totales
 Pewter Crunchies
 Rokikoses
 Rage Candy Bars

@@ -54,7 +54,7 @@ def canon_events
   ev[32] = buried_item(32, OX + 7, 44, ":SUPERPOTION")
   ev[33] = item_ball(33, OX + 25, 8, ":SUPERPOTION")                  # detras del armario y a la derecha del deposito (MGS1: racion
   ev[34] = item_ball(34, OX + 29, 9, ":CHAFFGRENADE", 2)                #   y chaff)
-  ev[35] = item_ball(35, 8, 46, ":ICEHEAL", 2)                    # (Mantas Termicas, en el paso a la zona de captura)
+  ev[35] = item_ball(35, 8, 46, ":ICEHEAL", 2)                    # (Antihielos, en el paso a la zona de captura)
   ev[60] = item_ball(60, 12, 8, ":TM07")                           # docs/objetos.md: Granizo arriba a la izquierda, Tumba Rocas entre las rocas
   ev[61] = item_ball(61, 35, 42, ":TM39")                          #   de la derecha; enterradas (detector de minas), las piedras y la arena
   ev[62] = buried_item(62, 3, 42, ":ICESTONE")
