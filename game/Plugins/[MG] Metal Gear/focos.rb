@@ -38,7 +38,7 @@ module MGSearchlight
     return if !$game_map || $game_system.map_interpreter.running? || $game_player.move_route_forcing
     return if MGGuard.player_hidden?
     return if !$game_map.events.each_value.any? { |e| e.mg_searchlight? && e.character_name != "" && lit?(e) }
-    MGAlert.guards.each { |g| g.mg_guard_alert if [:patrol, :search, :return].include?(g.mg_guard_state) }
+    MGAlert.guards.each(&:mg_guard_report)
   end
 end
 

@@ -15,7 +15,7 @@ CUT = begin
   B2P["wire_cells"].each { |x, y| (c[[x, y - SY]] ||= [x, y - SY, nil, nil, nil])[4] = B2SJ["extra"]["nowire_#{x}_#{y}"] }
   c.values
 end                                           # fila del plano completo donde empieza el mapa de la zona sur
-SW_B2_ROOMS = (123..128).to_a                                   # puertas de las armerias abiertas
+SW_B2_ROOMS = [123, 124, 139, 126, 127, 128]                   # puertas de las armerias abiertas (la 125 es SW_HELI_GUARDS)
 SW_B2_DOOR4 = 129                                               # puerta de nivel 4 (a la sala de Ocelot)
 SW_OCELOT = 130                                                 # ya ha sido la escena de Ocelot (y el Ninja)
 SW_BAKER = 131                                                  # Baker ha muerto (cap. 5)

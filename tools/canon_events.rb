@@ -55,11 +55,16 @@ def canon_events
   ev[33] = item_ball(33, OX + 25, 8, ":SUPERPOTION")                  # detras del armario y a la derecha del deposito (MGS1: racion
   ev[34] = item_ball(34, OX + 29, 9, ":CHAFFGRENADE", 2)                #   y chaff)
   ev[35] = item_ball(35, 8, 46, ":ICEHEAL", 2)                    # (Antihielos, en el paso a la zona de captura)
-  ev[60] = item_ball(60, 12, 8, ":TM07")                           # docs/objetos.md: Granizo arriba a la izquierda, Tumba Rocas entre las rocas
+  ev[60] = buried_item(60, 4, 49, ":TM07")                         # docs/objetos.md: Granizo enterrada en la zona de captura, Tumba Rocas entre las rocas
   ev[61] = item_ball(61, 35, 42, ":TM39")                          #   de la derecha; enterradas (detector de minas), las piedras y la arena
   ev[62] = buried_item(62, 3, 42, ":ICESTONE")
   ev[63] = buried_item(63, 33, 47, ":HARDSTONE")
   ev[64] = buried_item(64, 25, 54, ":SOFTSAND")
+  ev[65] = buried_item(65, 31, 37, ":TM84")                       # (las de veneno que estaban entre los laseres de la puerta de carga)
+  ev[66] = buried_item(66, 27, 45, ":TM06")
+  ev[67] = buried_item(67, 13, 47, ":POISONBARB")
+  ev[68] = buried_item(68, 18, 45, ":GREATBALL", 2)               # (Super Ball entre los Voltorb: a estas alturas hay pocas)
+  ev[69] = buried_item(69, 30, 53, ":GREATBALL", 2)
   ev
 end
 

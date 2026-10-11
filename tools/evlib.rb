@@ -112,9 +112,9 @@ def camera(id, x, y, range, on_switch: nil)
 end
 
 # Papelera (como en Pokemon): si guarda un objeto, lo da la primera vez; si no (o ya se cogio), solo hay basura
-def trash_can(id, x, y, item = nil)
+def trash_can(id, x, y, item = nil)                       # (item: uno o una lista)
   empty = cmds { say "No hay nada más que basura." }
   return event(id, "Papelera", x, y, [page(list: empty)]) if !item
-  event(id, "Papelera", x, y, [page(list: cmds { say "¡Hay algo dentro de la papelera!"; script "pbReceiveItem(#{item})"; self_switch "A", true }),
+  event(id, "Papelera", x, y, [page(list: cmds { say "¡Hay algo dentro de la papelera!"; Array(item).each { |it| script "pbReceiveItem(#{it})" }; self_switch "A", true }),
                                page(self_sw: "A", list: empty)])
 end

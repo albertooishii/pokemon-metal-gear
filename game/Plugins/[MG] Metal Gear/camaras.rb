@@ -57,7 +57,7 @@ module MGCamera
       @cool = System.uptime + 3
       $scene.spriteset(c.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, c.x, c.y, true, 3)
       pbSEPlay("MGS alert")
-      MGAlert.guards.each { |g| g.mg_guard_alert if [:patrol, :search, :return].include?(g.mg_guard_state) }
+      MGAlert.guards.each(&:mg_guard_report)
       MGAlert.alert!
       break
     end

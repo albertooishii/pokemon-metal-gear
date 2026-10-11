@@ -92,66 +92,63 @@ module MGGuard
   def self.queue_step(ev, tx, ty, tlevel)
     others = ev.map.events.values.select { |e| e != ev && e.mg_guard? && e.mg_guard_active? && !e.through }
     others.each { |e| e.through = true }
-    step_toward(ev, tx, ty, 600, tlevel)
+    step_toward(ev, tx, ty, nil, tlevel)
   ensure
     others&.each { |e| e.through = false }
   end
 
   def self.no_go?(x, y) = ($game_map.terrain_tag(x, y).id == :Crawl rescue false)
 
-  # Primer paso (direccion) del camino mas corto hacia (tx, ty) con BFS; nil si no hay camino.
-  # tlevel: piso al que hay que llegar en los mapas con pasarelas (true arriba, false abajo, nil cualquiera)
-  def self.step_toward(ev, tx, ty, limit = 600, tlevel = nil)
-    return step_toward_levels(ev, tx, ty, [limit, 2400].max, tlevel) if MGLevel.map?   # (con dos pisos hay el doble de casillas que mirar)
+  # Primer paso (direccion) del camino hacia (tx, ty) (A*: en los mapas grandes llega lejos sin mirar todo el mapa); nil
+  # si no hay camino. tlevel: piso al que hay que llegar en los mapas con pasarelas (true arriba, false abajo, nil
+  # cualquiera). closest: si no se llega, el paso hacia la casilla alcanzable mas cercana (el guardia va hasta donde puede)
+  def self.step_toward(ev, tx, ty, limit = nil, tlevel = nil, closest: false)
+    limit ||= ev.map.width * ev.map.height
+    if MGLevel.map?                                                   # con dos pisos: sube y baja por las escaleras (el piso
+      up0 = MGLevel.upper?(ev)                                        #   cambia al pisar su peldano de arriba o de abajo)
+      return nil if ev.x == tx && ev.y == ty && (tlevel.nil? || tlevel == up0)
+      return search([ev.x, ev.y, up0], tx, ty, limit * 2, closest) do |cx, cy, cu|
+        DIRS.filter_map do |d, (ox, oy)|
+          nx, ny = cx + ox, cy + oy; nu = MGLevel.level_after(nx, ny, cu)
+          target = (nx == tx && ny == ty && (tlevel.nil? || tlevel == nu))
+          ok = MGLevel.as(ev, cu) do
+            target ? (ev.map.passable?(cx, cy, d, ev) && ev.map.passable?(nx, ny, 10 - d, ev) && !no_go?(nx, ny)) : ev.passable?(cx, cy, d)
+          end
+          [[nx, ny, nu], d, target] if ok
+        end
+      end
+    end
     return nil if ev.x == tx && ev.y == ty
-    start = [ev.x, ev.y]; prev = { start => nil }; queue = [start]
-    until queue.empty? || prev.size > limit
-      cx, cy = queue.shift
-      DIRS.each do |d, (ox, oy)|
+    search([ev.x, ev.y], tx, ty, limit, closest) do |cx, cy|
+      DIRS.filter_map do |d, (ox, oy)|
         nx, ny = cx + ox, cy + oy
-        next if prev.key?([nx, ny])
         target = (nx == tx && ny == ty)
-        next if !target && !ev.passable?(cx, cy, d)
-        next if target && (!ev.map.passable?(cx, cy, d) || no_go?(nx, ny))
-        prev[[nx, ny]] = [cx, cy, d]
-        if target
-          node = [nx, ny]; node = prev[node][0, 2] while prev[node][0, 2] != start
-          return prev[node][2]
-        end
-        queue.push([nx, ny])
+        ok = target ? (ev.map.passable?(cx, cy, d) && !no_go?(nx, ny)) : ev.passable?(cx, cy, d)
+        [[nx, ny], d, target] if ok
       end
     end
-    nil
   end
-end
 
-
-module MGGuard
-  # Igual, pero con los dos pisos: sube y baja por las escaleras (el piso cambia al pisar su peldano de arriba o de abajo)
-  def self.step_toward_levels(ev, tx, ty, limit, tlevel)
-    up0 = MGLevel.upper?(ev)
-    return nil if ev.x == tx && ev.y == ty && (tlevel.nil? || tlevel == up0)
-    start = [ev.x, ev.y, up0]; prev = { start => nil }; queue = [start]
-    until queue.empty? || prev.size > limit
-      cx, cy, cu = queue.shift
-      DIRS.each do |d, (ox, oy)|
-        nx, ny = cx + ox, cy + oy; nu = MGLevel.level_after(nx, ny, cu)
-        node = [nx, ny, nu]
-        next if prev.key?(node)
-        target = (nx == tx && ny == ty && (tlevel.nil? || tlevel == nu))
-        ok = MGLevel.as(ev, cu) do
-          target ? (ev.map.passable?(cx, cy, d, ev) && ev.map.passable?(nx, ny, 10 - d, ev) && !no_go?(nx, ny)) : ev.passable?(cx, cy, d)
-        end
-        next if !ok
-        prev[node] = [cx, cy, cu, d]
-        if target
-          n = node; n = prev[n][0, 3] while prev[n][0, 3] != start
-          return prev[n][3]
-        end
-        queue.push(node)
+  # A* sobre la rejilla (la distancia en casillas como estimacion); el bloque da los vecinos de un nodo ([nodo, dir, meta?])
+  def self.search(start, tx, ty, limit, closest)
+    h = ->(n) { (n[0] - tx).abs + (n[1] - ty).abs }
+    prev = { start => nil }; open = Hash.new { |q, k| q[k] = [] }; open[h.(start)] << [start, 0]; best = start
+    until open.empty? || prev.size > limit
+      f = open.keys.min; node, g = open[f].shift; open.delete(f) if open[f].empty?
+      best = node if h.(node) < h.(best)
+      yield(node).each do |nxt, d, target|
+        next if prev.key?(nxt)
+        prev[nxt] = [node, d]
+        return first_dir(prev, nxt, start) if target
+        open[g + 1 + h.(nxt)] << [nxt, g + 1]
       end
     end
-    nil
+    (closest && best != start) ? first_dir(prev, best, start) : nil
+  end
+
+  def self.first_dir(prev, n, start)
+    n = prev[n][0] while prev[n][0] != start
+    prev[n][1]
   end
 end
 
@@ -257,7 +254,7 @@ class Game_Event
       end
       @mg_seeing = now - (@mg_last_seen || 0) < MGGuard::LOSE_TIME   # no te pierde de vista por un paso de lado
       return if now < (@mg_next_step || 0)
-      d = MGGuard.step_toward(self, *@mg_target, 600, @mg_target_up)
+      d = MGGuard.step_toward(self, *@mg_target, nil, @mg_target_up, closest: true)
       if d
         move_generic(d); @mg_next_step = now + MGGuard::STEP_DELAY
       elsif (q = MGGuard.queue_step(self, *@mg_target, @mg_target_up))   # otro le tapa el paso: avanza hasta tenerlo delante
@@ -279,7 +276,7 @@ class Game_Event
         mg_guard_alert
       elsif !@mg_look_t
         return if now < (@mg_next_step || 0)
-        d = MGGuard.step_toward(self, *@mg_target)
+        d = MGGuard.step_toward(self, *@mg_target, closest: true)
         if d then move_generic(d); @mg_next_step = now + MGGuard::STEP_DELAY
         else @mg_look_t = now; @mg_looks = 0
         end
@@ -293,7 +290,7 @@ class Game_Event
       end
       @mg_state = :return if now >= @mg_stun_until
     when :return
-      d = MGGuard.step_toward(self, @event.x, @event.y, 600, false)
+      d = MGGuard.step_toward(self, @event.x, @event.y, nil, false)
       if d.nil? || (x == @event.x && y == @event.y)
         @mg_state = :patrol; @move_type = @mg_saved_move_type || @move_type; @move_route_index = 0
         self.move_speed = @mg_saved_speed || @move_speed
@@ -331,6 +328,14 @@ class Game_Event
     $scene.spriteset(map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, x, y, true, 3)
     pbSEPlay("MGS alert")
     MGAlert.alert!
+  end
+
+  # Una camara o un foco ha visto a Snake: todos los guardias van a donde esta (los que ya le persiguen, tambien)
+  def mg_guard_report
+    case mg_guard_state
+    when :alert then @mg_target = [$game_player.x, $game_player.y]; @mg_target_up = MGLevel.upper?($game_player)
+    when :patrol, :search, :return, :investigate then mg_guard_alert
+    end
   end
 
   # Ruido en (x, y): se gira, "?" y va a investigar (solo si esta de ronda)
