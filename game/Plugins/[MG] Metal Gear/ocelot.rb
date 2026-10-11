@@ -33,6 +33,7 @@ module MGOcelot
 
   # trip: casillas con cable en el suelo; room: [x0, y0, x1, y1] de la sala (Ocelot corre por su borde)
   def start(trip, room)
+    pbBGMPlay("Duel")                                                     # (la de MGS1, como contra el tanque de Raven)
     @trip = trip; @on_trip = nil
     rx0, ry0, rx1, ry1 = room
     @loop = (rx0..rx1).map { |x| [x, ry0] } + ((ry0 + 1)..ry1).map { |y| [rx1, y] } +
