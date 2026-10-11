@@ -45,9 +45,14 @@ def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/
     R(X + 1, y0, X + 3, y1, RL); R(X + 3, y0, X + 4, y1, RM); _top(X + 2, y0, X + 4, y1)
     for base in range(y0 + HS, y1 + HS):                                         # los barrotes (bajo el pasamanos): cada 8 px
         if base % 8 == 0: _post(X + 2, base)                                     #   contados desde la esquina (las casillas)
-    if cap_t: R(X + 1, y0, X + 4, y0 + 1, "#c3ccd8"); _post(X + 2, y0 + HS)        # arranque suelto: su poste queda tapado por el pasamanos
+    if cap_t:                                                                    # arranque suelto: su poste queda tapado por el
+        R(X + 1, y0, X + 4, y0 + 1, "#c3ccd8")                                   #   pasamanos; la sombra sigue hasta el arranque,
+        for y in range(y0, y0 + HS):                                             #   con un barrote en el extremo y los de en medio
+            for x in range(X + 2, X + 4): _sh.add((x + round(HS * KX), y + round(HS * KY)))
+        for base in range(y0, y0 + HS):
+            if base == y0 or base % 8 == 0: _post(X + 2, base)
     if cap_b:
-        R(X + 1, y1, X + 4, yk - 1, RP); R(X + 1, y1, X + 4, y1 + 1, RL); R(X + 1, y1, X + 2, yk - 1, RM); R(X + 3, y1, X + 4, yk - 1, RD)   # poste
+        R(X + 1, y1, X + 3, yk - 1, RM); R(X + 3, y1, X + 4, yk - 1, RP); R(X + 1, y1, X + 4, y1 + 1, RL)   # poste: como el pasamanos, en sombra
         R(X, yk - 1, X + 5, yk, RD)                                                                         # su pie en el suelo
         _post(X + 2, yk)                                                         # (una sombra, como cada barrote)
 
