@@ -22,8 +22,9 @@ def _fall(x0, y0, x1, y1, ground):                         # pieza de cara a cam
 def _top(x0, y0, x1, y1):                                  # pasamanos de un lateral (dibujado HS px por encima de su base)
     for y in range(y0, y1):
         for x in range(x0, x1): _sh.add((x + round(HS * KX), y + HS + round(HS * KY)))
-def _post(x, base):                                        # poste (de su base a lo alto): sombra en diagonal
-    for k in range(HS + 1): _sh.add((x + round(k * KX), base + round(k * KY)))
+def _post(x, base):                                        # poste (de su base a lo alto): sombra en diagonal, de 2 px de ancho
+    for k in range(HS + 1):                                #   como los barrotes de los tramos de frente
+        for dx in (0, 1): _sh.add((x + dx + round(k * KX), base + round(k * KY)))
 
 def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                # de frente: zocalo, postes y pasamanos de acero (Yb: la base)
     R = _rec(R)
