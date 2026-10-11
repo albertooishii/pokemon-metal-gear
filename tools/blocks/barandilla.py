@@ -8,7 +8,6 @@ SH = (6, 10, 18, 90)                                       # color de la sombra
 KX, KY = 0.35, 0.6                                         # cuanto se desplaza la sombra por cada px de altura (abajo a la derecha)
 HS = 13                                                    # altura de la barandilla: en un lateral, el pasamanos se ve HS px por
                                                            #   encima de su base (la sombra sale de la base, como en los de frente)
-LOW = "#8d98a8"                                            # barra baja de un tramo de frente (los barrotes siguen hasta el suelo)
 _sh, _frames, _drawn = set(), [], set()                    # sombra pendiente; marcos de los tramos de frente; lo ya dibujado
 
 def _rec(R):                                               # R que apunta lo que pinta (la sombra nunca cae sobre la barandilla)
@@ -30,7 +29,6 @@ def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                # de frente: zocalo, 
     R = _rec(R)
     def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
     _frames.append((x0, Yb - HS, x1, Yb))
-    D(x0, Yb - 3, x1, Yb - 2, LOW)
     D(x0, Yb - 13, x1, Yb - 12, RL); D(x0, Yb - 12, x1, Yb - 11, RM); D(x0, Yb - 8, x1, Yb - 7, RM)   # pasamanos: arriba luz, abajo sombra
     n = max(0, round((x1 - x0) / 8) - 1)                   # postes repartidos por igual de punta a punta (el ultimo hueco, hasta
     for i in range(1, n + 1):                              #   la esquina o el extremo, como los demas)
@@ -55,14 +53,14 @@ def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/
 def corner_fix(R, X, Yb, kind, side):                      # remate de la esquina en L (X: columna del lateral)
     R = _rec(R)
     def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
-    KD, KL = RD, LOW; outer = X if side == "r" else X + 4; inner = X + 4 if side == "r" else X
+    KD = RD; outer = X if side == "r" else X + 4; inner = X + 4 if side == "r" else X
     if side == "l": outer = -99                                                 # (a la derecha el canto es la sombra: la pone cast)
     if kind == "top":                                                           # el lateral baja desde el tramo de atras (y va delante)
         D(outer, Yb - 13, outer + 1, Yb, KD); D(inner, Yb - 11, inner + 1, Yb - 5, KD)      # contorno del poste de la esquina (fuera, recto)
         D(inner, Yb - 11, inner + 1, Yb - 10, RD); D(inner, Yb - 8, inner + 1, Yb - 7, RM)   # los travesanos llegan hasta el poste
         if side == "r": D(X + 3, Yb - 13, X + 5, Yb - 11, RL)                   # el pasamanos dobla sin costura
         else: D(X, Yb - 13, X + 1, Yb - 11, RL)
-        D(inner, Yb - 3, inner + 1, Yb - 2, KL); D(inner, Yb - 2, inner + 1, Yb, KD)   # la barra baja llega hasta el poste, que baja al suelo
+        D(inner, Yb - 5, inner + 1, Yb, KD)                                     # el poste baja hasta el suelo
     else:                                                                       # el lateral llega desde atras al tramo de delante
         D(outer, Yb - 13, outer + 1, Yb, KD)                                    # canto de fuera seguido hasta abajo
         D(X + 1, Yb - 11, X + 3, Yb, RL); D(X + 3, Yb - 11, X + 4, Yb, RM)   # poste de la esquina hasta el suelo
