@@ -312,9 +312,11 @@ module MGReady
   def sweep = $bag.pockets.each { |p| p&.each { |it, _| $bag.__mg_sounds_register(it) if it && usable?(it) && !$bag.registered?(it) } }
 
   # Primer equipo que Snake recoge: llamada del Coronel (la de la primera arma de MGS1, adaptada al boton Select)
+  def calling? = @calling                                                          # (focos.rb: los focos siguen parados, como al recogerlo)
   def tip(item)
     return if $game_switches[SW_TIP] || !usable?(item)
     $game_switches[SW_TIP] = true
+    @calling = true
     MGCodec.call(:campbell, "140.85")
     [_INTL("Campbell: Bien, ha conseguido un objeto de equipo."),
      _INTL("Campbell: Para usarlo, pulse el botón Select."),
@@ -323,6 +325,7 @@ module MGReady
      _INTL("Campbell: Si tiene alguna duda acerca del equipo, debería consultar con nuestra analista militar, Nastasha."),
      _INTL("Campbell: Su frecuencia es 141.52.")].each { |t| pbMessage(t) }
     MGCodec.close
+    @calling = false
     $game_switches[MGPause::SW_NASTASHA] = true                                   # (desde ahora sale en el codec)
   end
 end
