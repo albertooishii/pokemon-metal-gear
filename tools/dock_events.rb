@@ -135,6 +135,7 @@ def dock_events
   ev[5] = guard(5, 6, 32, "Charlie", 6, [:right] * 24 + look_after(:right) + [:up] * 3 + [:left] * 11 + look_after(:left) + [:down] * 4 + [:left] * 13 + look_after(:left) + [:up])   # sobre el agua, con un bucle a la derecha (no baja a la cornisa de llegada)
   # 6-8: raciones (noreste tras los palés, este junto a la balsa, suroeste en la cornisa)
   ev[6] = ration(6, 30, 6, ":POKEBALL"); ev[7] = ration(7, 29, 37); ev[8] = ration(8, 7, 48, ":POKEBALL", 5)   # Poke Balls: esquina tras las cajas (pegada a las vallas) y, al empezar
+  ev[31] = ration(31, 4, 37)                                         # Racion: en el rincon de la izquierda, entre la pared, la caja y la tuberia
   ev[30] = ration(30, 28, 49, ":MYSTICWATER")                        # Agua Mistica: al fondo de la ensenada entre las rocas (docs/objetos.md)
                                                                                                     #   (en la cornisa, antes del conducto), cinco; una sola racion
   # 10: cinematica: la camara va al montacargas, la plataforma baja con el guardia encima y la camara vuelve a Snake
