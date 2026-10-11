@@ -29,7 +29,7 @@ def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                # de frente: zocalo, 
     R = _rec(R)
     def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
     _frames.append((x0, Yb - HS, x1, Yb))
-    D(x0, Yb - 13, x1, Yb - 12, RL); D(x0, Yb - 12, x1, Yb - 11, RM); D(x0, Yb - 8, x1, Yb - 7, RM)   # pasamanos: arriba luz, abajo sombra
+    D(x0, Yb - 13, x1, Yb - 12, RL); D(x0, Yb - 12, x1, Yb - 11, RM); D(x0, Yb - 6, x1, Yb - 5, RM)   # pasamanos: arriba luz, abajo sombra; barra media, a media altura
     n = max(0, round((x1 - x0) / 8) - 1)                   # postes repartidos por igual de punta a punta (el ultimo hueco, hasta
     for i in range(1, n + 1):                              #   la esquina o el extremo, como los demas)
         px = x0 + round(i * (x1 - x0) / (n + 1)) - 1
@@ -57,7 +57,7 @@ def corner_fix(R, X, Yb, kind, side):                      # remate de la esquin
     if side == "l": outer = -99                                                 # (a la derecha el canto es la sombra: la pone cast)
     if kind == "top":                                                           # el lateral baja desde el tramo de atras (y va delante)
         D(outer, Yb - 13, outer + 1, Yb, KD); D(inner, Yb - 11, inner + 1, Yb - 5, KD)      # contorno del poste de la esquina (fuera, recto)
-        D(inner, Yb - 11, inner + 1, Yb - 10, RD); D(inner, Yb - 8, inner + 1, Yb - 7, RM)   # los travesanos llegan hasta el poste
+        D(inner, Yb - 11, inner + 1, Yb - 10, RD); D(inner, Yb - 6, inner + 1, Yb - 5, RM)   # los travesanos llegan hasta el poste
         if side == "r": D(X + 3, Yb - 13, X + 5, Yb - 11, RL)                   # el pasamanos dobla sin costura
         else: D(X, Yb - 13, X + 1, Yb - 11, RL)
         D(inner, Yb - 5, inner + 1, Yb, KD)                                     # el poste baja hasta el suelo
