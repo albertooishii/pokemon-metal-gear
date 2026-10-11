@@ -34,7 +34,8 @@ module MGMines
   # boton A delante o encima: un Voltorb localizado, combate (salvo si se pierde, ya no esta); un objeto visto, se coge
   def try_use
     return if !Input.trigger?(Input::USE) || $game_player.moving? || $game_system.map_interpreter.running? ||
-              $game_temp.message_window_showing || $game_temp.in_menu
+              $game_temp.message_window_showing || $game_temp.in_menu || $game_player.mg_boxed? ||
+              $game_temp.mg_item_frame == Graphics.frame_count                 # (en la caja, o la pulsacion que la quita: nada)
     p = $game_player
     list = buried.select { |e| MINES.key?(e.name) ? detector? || goggles? : goggles? }
     m = at(p.x, p.y, list) || at(p.x + (p.direction == 6 ? 1 : p.direction == 4 ? -1 : 0), p.y + (p.direction == 2 ? 1 : p.direction == 8 ? -1 : 0), list)
