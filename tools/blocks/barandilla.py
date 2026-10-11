@@ -58,9 +58,8 @@ def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/
         _post(X + 2, yk)                                                         # (una sombra, como cada barrote)
 
 def corner_fix(R, X, Yb, kind, side):                      # remate de la esquina en L (X: columna del lateral)
-    R = _rec(R)
-    def D(a, b, c, d, col): R(a, b, c, d, col); _fall(a, b, c, d, Yb)
-    _post(X + 2, Yb)                                       # el poste de la esquina (tapado por el pasamanos): su sombra si se ve
+    D = _rec(R)                                            # (contornos del poste de la esquina: su sombra es la del poste)
+    _post(X + 2, Yb)                                       # el poste de la esquina (tapado por el pasamanos): una sombra, como cada barrote
     KD = RD; outer = X if side == "r" else X + 4; inner = X + 4 if side == "r" else X
     if side == "l": outer = -99                                                 # (a la derecha el canto es la sombra: la pone cast)
     if kind == "top":                                                           # el lateral baja desde el tramo de atras (y va delante)
