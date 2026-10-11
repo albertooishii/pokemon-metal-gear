@@ -15,6 +15,7 @@ module MGZone
   module_function
 
   def entrance(map_id = $game_map.map_id)
+    return [16, 54, 8] if map_id == 76 && !$game_switches[105]                    # (aun sin la llegada: bajo el agua, donde le deja la intro)
     return ENTRANCES[map_id] if ENTRANCES[map_id]
     m, x, y, d = $PokemonGlobal.mg_entrance
     return [$game_player.x, $game_player.y, $game_player.direction] if m != map_id
