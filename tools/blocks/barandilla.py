@@ -32,8 +32,10 @@ def rail_h_px(R, x0, x1, Yb, cap_l, cap_r):                # de frente: zocalo, 
     _frames.append((x0, Yb - HS, x1, Yb))
     D(x0, Yb - 2, x1, Yb, KERB); D(x0, Yb - 3, x1, Yb - 2, KERB_LIT)
     D(x0, Yb - 13, x1, Yb - 11, RL); D(x0, Yb - 11, x1, Yb - 10, RD); D(x0, Yb - 8, x1, Yb - 7, RM)
-    for px in range(x0, x1 - 1):
-        if px % 8 == 3 and x0 + 6 <= px <= x1 - 10: D(px, Yb - 11, px + 2, Yb - 3, RP); D(px, Yb - 11, px + 1, Yb - 3, "#8d98a8")   # (sin postes pegados a esquinas ni extremos)
+    n = max(0, round((x1 - x0) / 8) - 1)                   # postes repartidos por igual de punta a punta (el ultimo hueco, hasta
+    for i in range(1, n + 1):                              #   la esquina o el extremo, como los demas)
+        px = x0 + round(i * (x1 - x0) / (n + 1)) - 1
+        D(px, Yb - 11, px + 2, Yb - 3, RP); D(px, Yb - 11, px + 1, Yb - 3, "#8d98a8")
     for cap, px in ((cap_l, x0), (cap_r, x1 - 3)):         # poste de remate en los extremos sueltos
         if cap: D(px, Yb - 13, px + 3, Yb - 2, RP); D(px, Yb - 13, px + 1, Yb - 2, RL)
 
