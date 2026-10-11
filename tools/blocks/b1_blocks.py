@@ -21,10 +21,10 @@ blocked, high = F.blocked, F.high
 CORR = cells(5, 4, 10, 25) | cells(11, 22, 26, 25)                              # pasillo en L
 CELL_A, CELL_M = cells(12, 4, 17, 6), cells(19, 4, 24, 6)                        # celdas: Jefe DARPA (izq.) y la mujer (der.)
 WC_ROOM = cells(20, 15, 24, 18)                                                 # el lavabo, abajo a la dcha.: su muro baja hasta el del
-OPEN = cells(12, 10, 24, 18) - cells(19, 15, 24, 18) - cells(20, 12, 24, 14)  #   bloque (en la mitad derecha de la columna 21); puerta arriba (WC_DOOR)
+OPEN = cells(12, 10, 24, 18) - cells(19, 12, 24, 18)                            #   bloque (en la mitad derecha de la columna 21); puerta arriba (WC_DOOR)
 # detras de las paredes de abajo de cada habitacion (las 2 filas que tapa su cara): se pasa pegado a ellas y el muro tapa a
 # Snake; solo bloquea su pie. Frente de las celdas (sin abrir el muro que las separa), muro sur del bloque y el del lavabo
-BEHIND = (cells(12, 7, 24, 8) - cells(18, 7, 18, 8)) | (cells(12, 19, 24, 20) - cells(19, 19, 19, 20)) | cells(20, 12, 24, 13)
+BEHIND = (cells(12, 7, 24, 8) - cells(18, 7, 18, 8)) | (cells(12, 19, 24, 20) - cells(19, 19, 19, 20)) | cells(19, 12, 24, 13)
 FACES = [  # x0, x1, fila del pie (la cara ocupa las 3 filas hasta el), tipo
     (5, 10, 3, "steel"), (12, 17, 3, "stone"), (19, 24, 3, "stone"),           # muro del fondo
     (12, 24, 9, "steel"),                                                       # frente de las celdas
@@ -53,12 +53,13 @@ paint({c for c, f in GAPS.items() if f == "slab"}, SLAB); paint({c for c, f in G
 # =============================== MUROS Y OBJETOS ===============================
 F.walls(FACES, BEHIND)
 F.door_gaps([DOOR1] + CELL_DOORS + [WC_DOOR])
-# muro izquierdo del lavabo, visto desde arriba (media casilla de grueso): como toda pared lateral, acaba donde empieza la
-# cara del muro de la puerta (arranca justo debajo de ella) y baja hasta el muro del bloque
+# muro izquierdo del lavabo, visto desde arriba (media casilla de grueso): de la tapa del muro de la puerta hasta el muro
+# del bloque; asi los dos trozos de muro a los lados de la puerta miden lo mismo
 LW = 19 * A + 8
-R(LW, 15 * A, 20 * A, 19 * A, CAP); R(LW + 3, 15 * A, 20 * A - 2, 19 * A, "#2c343a")
-R(LW, 15 * A, LW + 2, 19 * A, CAP_EDGE); R(20 * A - 2, 15 * A, 20 * A, 19 * A, CAP_EDGE); R(LW + 2, 15 * A, LW + 3, 19 * A, CAP_LITE)
-blocked.update(cells(19, 15, 19, 18))
+R(LW, 12 * A, 20 * A, 19 * A, CAP); R(LW + 3, 12 * A, 20 * A - 2, 19 * A, "#2c343a")
+R(LW, 12 * A, LW + 2, 19 * A, CAP_EDGE); R(20 * A - 2, 12 * A, 20 * A, 19 * A, CAP_EDGE); R(LW + 2, 12 * A, LW + 3, 19 * A, CAP_LITE)
+R(LW, 12 * A, 20 * A, 12 * A + 2, CAP_EDGE)
+blocked.update(cells(19, 14, 19, 18))                                           # (por detras de la esquina se pasa: BEHIND)
 
 R(4 * A, 0, 28 * A, A, "#151a1f"); R(4 * A, A - 2, 28 * A, A, "#2a3137")        # techo sobre el muro del fondo
 R(4 * A, 26 * A, 28 * A, 26 * A + 7, "#3e4950"); R(4 * A, 26 * A, 28 * A, 26 * A + 2, "#5a6770"); R(4 * A, 26 * A + 6, 28 * A, 26 * A + 7, "#262d33")   # muro de abajo, fino

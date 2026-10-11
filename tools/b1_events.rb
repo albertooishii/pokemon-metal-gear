@@ -48,7 +48,8 @@ def b1_events
   # objetos: en MGS1 aqui no hay nada (la municion esta al fondo del conducto: una Racion Doble, duct_b1_events); por
   # nuestra cuenta, una Racion Doble en la papelera del Jefe y Cafeina en la otra
   ev[19] = trash_can(19, *B1P["bins"][0], ":SUPERPOTION")           # la Racion Doble, escondida en la papelera del Jefe
-  ev[46] = trash_can(46, *B1P["bins"][1], [":AWAKENING", ":BLACKGLASSES"])   # la de la celda de la mujer: Despertar y Gafas de Sol
+  ev[70] = item_ball(70, 12, 6, ":BLACKGLASSES")                    # Gafas de Sol: en la celda del Jefe DARPA, a los pies del catre (lejos de la puerta)
+  ev[46] = trash_can(46, *B1P["bins"][1], ":AWAKENING")             # la de la celda de la mujer, con el Despertar
   ev[51] = trash_can(51, *B1P["bins"][2], ":SPELLTAG")              # la del lavabo, con el Hechizo (docs/objetos.md)
   # el Jefe DARPA, sentado en su catre (es la senal del radar: "Objetivo"); tras el ataque, su cuerpo en el suelo
   ev[JEFE] = event(JEFE, "Objetivo Jefe DARPA", 13, 5, [page(graphic: "anderson", dir: 2), page(switch: SW_JEFE_MUERTO)])   # de pie (se sienta en la escena)
