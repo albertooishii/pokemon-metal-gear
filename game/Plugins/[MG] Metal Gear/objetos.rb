@@ -72,7 +72,17 @@ class Game_Player
   alias __mg_box_update update unless method_defined?(:__mg_box_update) || private_method_defined?(:__mg_box_update)
   def update
     @mg_last_move = System.uptime if moving?
+    if mg_boxed? && (Input.trigger?(Input::USE) || Input.trigger?(Input::BACK)) && $game_temp.mg_item_frame != Graphics.frame_count &&
+       !moving? && !@move_route_forcing && !$game_temp.message_window_showing && !$game_temp.in_menu && !pbMapInterpreterRunning?
+      mg_box_toggle                                                   # boton A o B: sale de la caja
+      $game_temp.mg_item_frame = Graphics.frame_count                 # (y esa pulsacion no hace nada mas: ni tumbarse ni examinar)
+    end
     __mg_box_update
+  end
+
+  %i[check_event_trigger_here check_event_trigger_there].each do |m|
+    alias_method :"__mg_box_#{m}", m unless method_defined?(:"__mg_box_#{m}") || private_method_defined?(:"__mg_box_#{m}")
+    define_method(m) { |*args| $game_temp.mg_item_frame == Graphics.frame_count ? false : send(:"__mg_box_#{m}", *args) }
   end
 end
 
