@@ -39,7 +39,6 @@ def b1_events
     [0, 1].each { |k| ev[13 + i * 2 + k] = event(13 + i * 2 + k, "Catre", bx, by + k, [page(list: cmds { script "MGVial.rest" })]) }
   end
   ev[70] = item_ball(70, 17, 6, ":BLACKGLASSES")                    # Gafas de Sol: en la celda del Jefe DARPA, junto al vater (docs/objetos.md)
-  ev[71] = item_ball(71, 24, 18, ":SPELLTAG")                       # Hechizo: en el rincon del lavabo
   lx, ly = B1P["ladder"]                                            # escalerilla al conducto de las celdas
   ev[17] = event(17, "Escalerilla", lx, ly, [page(list: cmds {
     if_else("FileTest.exist?(\"Data/Map%03d.rxdata\")" % B1_DUCT,
@@ -50,7 +49,7 @@ def b1_events
   # nuestra cuenta, una Racion Doble en la papelera del Jefe y Cafeina en la otra
   ev[19] = trash_can(19, *B1P["bins"][0], ":SUPERPOTION")           # la Racion Doble, escondida en la papelera del Jefe
   ev[46] = trash_can(46, *B1P["bins"][1], ":AWAKENING")
-  ev[51] = trash_can(51, *B1P["bins"][2])                           # la del lavabo                           # la de la celda de la mujer: vacia
+  ev[51] = trash_can(51, *B1P["bins"][2], ":SPELLTAG")              # la del lavabo, con el Hechizo (docs/objetos.md)                           # la de la celda de la mujer: vacia
   # el Jefe DARPA, sentado en su catre (es la senal del radar: "Objetivo"); tras el ataque, su cuerpo en el suelo
   ev[JEFE] = event(JEFE, "Objetivo Jefe DARPA", 13, 5, [page(graphic: "anderson", dir: 2), page(switch: SW_JEFE_MUERTO)])   # de pie (se sienta en la escena)
   ev[CUERPO] = event(CUERPO, "Jefe DARPA", 13, 5, [page, page(graphic: "anderson_down", dir: 2, switch: SW_JEFE_MUERTO, through: true)])

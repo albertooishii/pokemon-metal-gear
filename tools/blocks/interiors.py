@@ -2,7 +2,7 @@
 """Interiores del Helipuerto con BLOQUES y la luz de B/N (luz de arriba, caras que miran hacia abajo en sombra,
 sombras al suelo, nada negro, colores apagados de MGS):
   - camion (mapa 79): caja de carga con lona y costillas; se baja por la trasera abierta (abajo)
-  - almacen (mapa 80): bloque de contenedores por dentro, con contenedores apilados, cajas, un cubo y una caja de
+  - almacen (mapa 80): bloque de contenedores por dentro, con contenedores apilados, cajas, una papelera y una caja de
     carton (como en MGS1); se sale por abajo, alineado con la puerta de fuera
 Salida en work/blocks/: <nombre>.json, tileset y vista previa. Uso: python3 tools/blocks/interiors.py"""
 import sys, json, os
@@ -11,6 +11,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from paintlib import dither_levels, rng
+sys.path.insert(0, "tools/blocks")
+from papelera import bw_bin
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16
@@ -168,7 +170,7 @@ MX0, MY0, MX1, MY1 = 4 * A + 1, 7 * A + 8, 6 * A - 1, 8 * A + 8                 
 R(MX0, MY0, MX1, MY1, "#8a8f7e"); R(MX0 + 2, MY0 + 2, MX1 - 2, MY1 - 2, "#a3a893")
 for yy in range(MY0 + 4, MY1 - 3, 3): R(MX0 + 3, yy, MX1 - 3, yy + 1, "#8e937f")
 R(MX0, MY1 - 2, MX1, MY1, "#62675a")
-# dentro: contenedores apilados a la izquierda y otro a la derecha (como en MGS1), cajas, un cubo y una caja de carton
+# dentro: contenedores apilados a la izquierda y otro a la derecha (como en MGS1), cajas, una papelera y una caja de carton
 def inner_container(x, y, w, h):
     X0, Y0, X1, Y1 = x * A, y * A, (x + w) * A, (y + h) * A; fr = Y1 - 14
     s.shadow(x, y, w, h)
@@ -180,10 +182,10 @@ def inner_container(x, y, w, h):
 inner_container(1, 2, 2, 3)
 inner_container(7, 2, 2, 2)
 s.metal_crate(7, 5, 2, 2)
-# cubo metalico
-X0, Y0 = 3 * A + 3, 2 * A + 3; s.shadow(3, 2, 1, 1, (1, 3))
-s.d.ellipse((X0, Y0 + 7, X0 + 10, Y0 + 12), fill=hexc("#6f7880") + (255,)); R(X0, Y0 + 3, X0 + 11, Y0 + 10, "#8d969e")
-s.d.ellipse((X0, Y0, X0 + 10, Y0 + 6), fill=hexc("#2a3038") + (255,), outline=hexc("#b1b9c0") + (255,)); s.block(3, 2, 1, 1)
+# papelera (la de B/N, como las del Sotano B1: tools/blocks/papelera.py), contra el fondo
+BIN = bw_bin(); bb = BIN.getbbox(); bx = 3 * A + (A - (bb[2] - bb[0])) // 2 - bb[0]; by = 3 * A - 1 - bb[3]
+R(bx + bb[0], by + bb[3] - 2, bx + bb[2], by + bb[3] + 1, (8, 12, 22, 95))          # sombra justo debajo
+s.obj.alpha_composite(BIN, (bx, by)); s.block(3, 2, 1, 1)
 # caja de carton (la de Snake en MGS1)
 X0, Y0 = 1 * A + 1, 6 * A + 1; s.shadow(1, 6, 1, 1, (1, 4))
 R(X0, Y0, X0 + 14, Y0 + 6, "#c79a5e"); R(X0, Y0 + 6, X0 + 14, Y0 + 14, "#9c7444"); R(X0 + 6, Y0, X0 + 8, Y0 + 6, "#a8834e")

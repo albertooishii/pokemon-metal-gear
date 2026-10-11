@@ -20,7 +20,8 @@ def store_events
     1 => event(1, "Item", 5, 4, [page(graphic: "Object ball", list: cmds { if_script("pbItemBall(:STUNGRENADE, 3)") { self_switch "A", true } }),
                                  page(self_sw: "A")]),
     2 => event(2, "Salida", 4, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),   # salida de dos de ancho: pulsando abajo
-    3 => event(3, "Salida", 5, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })])    # desde el felpudo (4-5, 7)
+    3 => event(3, "Salida", 5, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),   # desde el felpudo (4-5, 7)
+    4 => trash_can(4, 3, 2)                                                                  # papelera, contra el fondo (vacia)
   }
 end
 

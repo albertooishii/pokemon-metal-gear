@@ -10,6 +10,7 @@ import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
+from papelera import bw_bin
 from sotano import Floor, OUT, A, hexc, lerp, cells, SLAB, CELLF, WCF, CAP, CAP_EDGE, CAP_LITE
 
 W, H = 28, 27; AW, AH = W * A, H * A
@@ -185,15 +186,7 @@ R(cx - 4, Yb - 23, cx + 4, Yb - 22, "#76838d"); R(cx - 5, Yb - 21, cx - 4, Yb - 
 R(cx + 4, Yb - 21, cx + 5, Yb - 10, "#353f47"); R(cx - 3, Yb - 18, cx + 3, Yb - 13, "#414c55")   # sombra a la derecha y costura
 blocked.add(CHAIR); high.add((CHAIR[0], CHAIR[1] - 1))
 
-# papeleras: la de Pokemon Blanco/Negro (con papeles dentro; referencias/bw_tilesets), recoloreada de rojo a los tonos de MGS
-BIN_RAMP = ["#93a08f", "#727e6f", "#646f61", "#434b42", "#3a4239", "#323931", "#2b312a"]   # gris verdoso (como los bidones)
-BIN_RED = [(200, 72, 56), (152, 56, 48), (136, 48, 40), (72, 24, 16), (56, 16, 16), (40, 16, 8), (32, 8, 8)]   # rampa roja original
-def bw_bin():
-    src = np.asarray(Image.open("referencias/bw_tilesets/gen5_RriSFxo.png").convert("RGBA").crop((224, 14872, 256, 14912)))[::2, ::2].copy()   # (x2 -> arte)
-    for red, new in zip(BIN_RED, BIN_RAMP):
-        m = (src[..., :3] == red).all(-1) & (src[..., 3] == 255); src[m, :3] = hexc(new)
-    src[(src[..., 3] > 0) & (src[..., 3] < 255)] = 0                                 # (sin su sombra en diagonal: va la nuestra, debajo)
-    return Image.fromarray(src, "RGBA")
+# papeleras: la de Pokemon Blanco/Negro (tools/blocks/papelera.py)
 BIN = bw_bin()
 for x, y in BINS:
     bb = BIN.getbbox(); bx = x * A + (A - (bb[2] - bb[0])) // 2 - bb[0]; by = (y + 1) * A - 1 - bb[3]

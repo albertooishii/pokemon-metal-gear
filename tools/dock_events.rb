@@ -110,9 +110,9 @@ def dock_events
   # 27: el VOA posado en el fondo del agua honda, de donde sale Snake buceando
   ev[27] = event(27, "VOA", 16, 57, [page(graphic: "voa_shadow", dir: 2, through: true, dir_fix: true, opacity: 120)])
   # 11: Liquid en el montacargas (solo en la escena inicial)
-  ev[LIQUID] = event(LIQUID, "Liquid", 16, 5, [page(graphic: "liquid", dir: 2), page(self_sw: "A")])
+  ev[LIQUID] = event(LIQUID, "Liquid", 16, 5, [page(graphic: "liquid", dir: 2), page(self_sw: "A", through: true)])   # (se ha ido: no estorba)
   # 12: soldado que habla con Liquid; despues se va a su puesto (7,11), donde aparece Bravo
-  ev[SOLDIER] = event(SOLDIER, "Soldado escena", 16, 7, [page(graphic: "trainer_GENOMESOLDIER", dir: 8), page(self_sw: "A")])
+  ev[SOLDIER] = event(SOLDIER, "Soldado escena", 16, 7, [page(graphic: "trainer_GENOMESOLDIER", dir: 8), page(self_sw: "A", through: true)])   # (ido: no estorba la ronda de Alfa)
   # 20-25: foso del montacargas (tiles extra del tileset), siempre ahi; 26: la plataforma (evento que sube y baja), encima
   B["pit"].each_with_index do |(x, y, t), i|
     ev[PIT_IDS[i]] = event(PIT_IDS[i], "Foso", x, y, [page(tile: 384 + t, through: true),             # plataforma abajo: se pisa
@@ -129,8 +129,8 @@ def dock_events
     }),
     page(self_sw: "A")])
   # 3-5: guardias
-  ev[3] = guard(3, 16, 5, "Alfa", 2, [:right] * 2 + [:down] * 13 + look_after(:down) + [:right] * 11 + look_after(:right) + [:down] * 10 + look_after(:down) +
-                              [:left] * 11 + look_after(:left) + [:up] * 23 + [:left] * 2 + look_after(:left), switch: SW_ELEVATOR_GUARD)   # del montacargas rodea los contenedores de la derecha y vuelve
+  ev[3] = guard(3, 16, 5, "Alfa", 2, [:down] * 7 + [:right] * 2 + [:down] * 6 + look_after(:down) + [:right] * 11 + look_after(:right) + [:down] * 10 + look_after(:down) +
+                              [:left] * 11 + look_after(:left) + [:up] * 16 + [:left] * 2 + [:up] * 7 + look_after(:up), switch: SW_ELEVATOR_GUARD)   # baja del montacargas, rodea los contenedores de la derecha y vuelve
   ev[4] = guard(4, 7, 11, "Bravo", 2, [:down] * 17 + look_after(:down) + [:right] * 10 + look_after(:right) + [:up] * 17 + look_after(:up) + [:left] * 10 + look_after(:left), switch: SW_DOCK_INTRO)   # rodea los contenedores de la izquierda
   ev[5] = guard(5, 6, 32, "Charlie", 6, [:right] * 24 + look_after(:right) + [:up] * 3 + [:left] * 11 + look_after(:left) + [:down] * 4 + [:left] * 13 + look_after(:left) + [:up])   # sobre el agua, con un bucle a la derecha (no baja a la cornisa de llegada)
   # 6-8: raciones (noreste tras los palés, este junto a la balsa, suroeste en la cornisa)
@@ -159,23 +159,29 @@ def dock_events
   m, x, y, d = HELIPORT
   ev[9] = event(9, "Ascensor", 18, 4, [
     page(dir: 8, list: cmds {
+      if_script("MGAlert.lift_ok?('el montacargas')") {                # (ni en alerta ni en evasion)
       say "Es el panel de llamada del ascensor. ¿Llamarlo?"
       if_yes {
       se "Elevator moving"
       say "Snake: (El ascensor está bajando... Será mejor que no me vean aquí.)"
       switch SW_ELEVATOR_CALLED, true
       }
+      }
     }),
     page(dir: 8, switch: SW_ELEVATOR_CALLED, list: cmds { say "El ascensor está bajando." }),
     page(dir: 8, switch: SW_ELEVATOR_GUARD, list: cmds {
+      if_script("MGAlert.lift_ok?('el montacargas')") {
       say "El ascensor está aquí. ¿Subir al helipuerto?"
       if_yes {
       if_else("FileTest.exist?(\"Data/Map%03d.rxdata\")" % m,
         proc {
-          script "pbBGMFade(1.0); MGLift.ride(!$game_switches[#{SW_LIFT_TITLE}]); $game_switches[#{SW_LIFT_TITLE}] = true"
+          move -1, [:left, :left, :turn_down, [:wait, 6]]                # al centro de la plataforma, de cara a camara
+          script "pbBGMFade(1.0); MGLift.rise(#{PLATFORM}, 16)"          # sube con ella hasta perderse por arriba
+          script "MGLift.ride(!$game_switches[#{SW_LIFT_TITLE}]); $game_switches[#{SW_LIFT_TITLE}] = true"
           transfer m, x, y, d
         },
         proc { say "El ascensor no responde... (el helipuerto todavía está en construcción)" })
+      }
       }
     })])
   ev

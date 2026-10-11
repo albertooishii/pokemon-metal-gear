@@ -45,7 +45,7 @@ module MGElevator
 
   # boton de fuera: llega el ascensor y se abre
   def call
-    return if state == 3
+    return if state == 3 || !MGAlert.lift_ok?(_INTL("el ascensor"))
     pbSEPlay("Elevator end"); pbWait(0.3)
     animate(3)
   end
@@ -63,6 +63,7 @@ module MGElevator
   # panel de dentro: se elige planta, se cierra, el viaje y la llegada a la cabina de la otra planta
   def panel
     cur = here or return
+    return if !MGAlert.lift_ok?(_INTL("el ascensor"))
     dest = choose(cur) or return
     animate(0)
     ride(cur, dest)

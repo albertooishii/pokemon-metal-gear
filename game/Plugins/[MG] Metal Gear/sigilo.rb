@@ -180,6 +180,13 @@ module MGAlert
 
   def scripted? = !@scripted.nil?
 
+  # ascensores y montacargas: solo sin alerta ni evasion (si no, Snake lo dice y no se usa). what: "el ascensor"...
+  def lift_ok?(what)
+    return true if phase == :normal
+    pbMessage(_INTL("Snake: (Me están buscando... Ahora no puedo usar {1}.)", what))
+    false
+  end
+
   def release
     return if !@scripted
     @phase = :evasion; @until = System.uptime + EVASION_TIME; pbBGMPlay("Evasion"); @scripted = :evasion

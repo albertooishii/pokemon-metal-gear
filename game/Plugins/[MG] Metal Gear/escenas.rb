@@ -24,6 +24,12 @@ module MGLift
   UNMASK_T = 4.0          # en la primera subida (con titulo), segundo en que Snake se quita la capucha y el respirador
   module_function
 
+  # Snake sube en la plataforma del montacargas (evento pid) hasta perderse por arriba; despues, ride (el viaje)
+  def rise(pid, x, to_y = -4)
+    pbSEPlay("Elevator moving")
+    MGFly.go({ pid => [x, to_y], -1 => [x, to_y] }, 3.5, arc: 0, face: false)
+  end
+
   def ride(title = false, down: false)
     dur = title ? 13.0 : 3.5                                                   # la primera subida va despacio, como en MGS1
     hooded = title && $game_switches[MGHood::SWITCH] && MGHood.available?("snake_hood")
@@ -446,9 +452,10 @@ end
 module MGFly
   module_function
 
-  def go(targets, secs = 1.6, arc: 1.0)
+  # id -1: Snake. face: false = no se gira hacia donde va (p. ej. subiendo en el montacargas, de cara a camara)
+  def go(targets, secs = 1.6, arc: 1.0, face: true)
     fl = targets.map do |id, (x, y)|
-      ev = $game_map.events[id]; ev.mg_fly = true
+      ev = id == -1 ? $game_player : $game_map.events[id]; ev.mg_fly = true
       [ev, ev.real_x, ev.real_y, x * Game_Map::REAL_RES_X, y * Game_Map::REAL_RES_Y, x, y]
     end
     t0 = System.uptime
@@ -458,7 +465,7 @@ module MGFly
         ev.instance_variable_set(:@real_x, x0 + ((x1 - x0) * e))
         ev.instance_variable_set(:@real_y, y0 + ((y1 - y0) * e) - (Math.sin(k * Math::PI) * arc * Game_Map::REAL_RES_Y))
         dx, dy = x1 - x0, y1 - y0
-        ev.instance_variable_set(:@direction, dx.abs >= dy.abs ? (dx >= 0 ? 6 : 4) : (dy > 0 ? 2 : 8)) if dx != 0 || dy != 0
+        ev.instance_variable_set(:@direction, dx.abs >= dy.abs ? (dx >= 0 ? 6 : 4) : (dy > 0 ? 2 : 8)) if face && (dx != 0 || dy != 0)
       end
       Graphics.update; Input.update; pbUpdateSceneMap
       break if k >= 1
