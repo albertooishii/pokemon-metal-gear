@@ -14,6 +14,7 @@ PANEL    = (18, 4)                        # panel CALL (en la pared del fondo, j
 HAZARD   = [(x, 6) for x in (15, 16, 17)]
 POOLWALL = (13, 25, 34)                   # pared norte de la balsa (con barandilla)
 LEDGE    = [(x, 34) for x in (18, 19, 20, 21)]   # hueco sin barandilla: se salta al agua
+POOL_RAIL = [x for x in range(POOLWALL[0], POOLWALL[1] + 1) if (x, POOLWALL[2]) not in LEDGE]   # barandilla en el borde (fila de encima)
 LAMPS    = (15, 23)
 BULKHEADS = [(4, 7, 11, 9), (1, 28, 5, 32)]      # bloques de pared: arriba-izq. y abajo-izq. (x0, y0, x1, y1)
 
@@ -75,6 +76,7 @@ for x0, w, rt, ft, fb in CONT:
     for i in range(w):
         for y in range(rt, fb + 1): blocked_obj.add((x0 + i, y))
 for y in (35, 36, 37, 38): blocked_obj.add((31, y))
+blocked_obj |= {(x, POOLWALL[2] - 1) for x in POOL_RAIL}   # la barandilla de la balsa, en el borde
 blocked_obj |= set(GRATE_PIPE)                     # el tubo que sale de la campana hacia el agua   # junto al tubo y debajo, el borde sin barandilla: no se pisa
 for x, y, w, h in CRATES + [FORKLIFT]:
     for i in range(w):

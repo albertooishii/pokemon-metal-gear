@@ -291,6 +291,11 @@ if JBOX[2]:
     L(jx + 3, jy + 1, jx + jw - 4, jy + 1, "#8ea5ba")
     for k in range(3): R(jx + 6, jy + 16 + k * 8, jx + jw - 6, jy + 19 + k * 8, "#2a3644")
     R(jx + jw - 10, jy + 14, jx + jw - 6, jy + 17, "#e0b830"); Pt(jx + 6, jy + 13, "#46e084")
+runs = []                                                                       # barandilla de la balsa: la de todo el juego (barandilla.py),
+for x in POOL_RAIL:                                                             #   con su pintura naranja, en el borde (la fila de encima de
+    if runs and runs[-1][1] == x: runs[-1][1] = x + 1                           #   la pared), por tramos seguidos: el hueco del salto la corta
+    else: runs.append([x, x + 1])
+for x0, x1 in runs: barandilla.rail_h_px(RA, x0 * A, x1 * A, POOLWALL[2] * A, True, True, pal=("#e39a52", "#d07a34", "#a85e28"), shadow=False)
 OBJ = np.asarray(obj)
 
 # pared de la balsa (bloques de suelo: liso, poste, lampara izq./der., hueco de salto)
@@ -303,12 +308,6 @@ for x in range(POOLWALL[0], POOLWALL[1] + 1):
         for k in range(px, px + A, 4): PR(k, A - 7, k + 2, A - 5, "#e0b830")
         continue
     PR(px, 0, px + A, A, "#2a3644"); PR(px, A - 3, px + A, A, "#141b23")
-pool_cells = [x for x in range(POOLWALL[0], POOLWALL[1] + 1) if (x, POOLWALL[2]) not in LEDGE]   # barandilla de la balsa: la de todo el
-runs = []                                                                       #   juego (barandilla.py), con su pintura naranja, por tramos
-for x in pool_cells:                                                            #   seguidos (el hueco del salto la corta)
-    if runs and runs[-1][1] == x: runs[-1][1] = x + 1
-    else: runs.append([x, x + 1])
-for x0, x1 in runs: barandilla.rail_h_px(PR, x0 * A, x1 * A, 13, True, True, pal=("#e39a52", "#d07a34", "#a85e28"), shadow=False)
 for lx in LAMPS:
     PR(lx * A + 2, 8, lx * A + 14, 12, "#c2f8f4"); pd_.rectangle((lx * A + 2, 8, lx * A + 13, 11), outline=hexc("#3a4c5c"))
     for gx in range(lx * A - 2, lx * A + 18):
