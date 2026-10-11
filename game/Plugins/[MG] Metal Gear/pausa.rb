@@ -7,7 +7,7 @@
 module MGPause
   CONTACTS = { "Mei Ling" => [:meiling, "140.96"], "Coronel" => [:campbell, "140.85"], "Nastasha" => [:nastasha, "141.52"], "Miller" => [:miller, "141.80"],
                "Naomi" => [:naomi, "140.85"], "Meryl" => [:meryl, "140.15"] }   # Naomi interviene en las llamadas al Coronel (misma frecuencia)
-  SW_NASTASHA = 109   # interruptor: Nastasha ya se ha presentado
+  SW_NASTASHA = 109   # interruptor: el Coronel ya ha dado la frecuencia de Nastasha (sale en el codec)
   SW_MILLER = 111     # interruptor: Miller ya ha llamado (conductos)
   SW_JEFE_MUERTO, SW_MUJER = 119, 120   # el Jefe DARPA ha muerto / la mujer ya ha entrado en la celda (b1_events.rb)
   SW_FUGA_FIN, SW_OCELOT = 122, 130      # la mujer se fue en el ascensor (vision de Mantis) / ya se encontro a Baker (b2_events.rb)
@@ -128,6 +128,23 @@ module MGPause
     lines.map { |l| _INTL(l, name) }
   end
 
+  # La primera vez que se la llama, se presenta (MGS1), con lo de las camaras si se esta en el Helipuerto
+  NASTASHA_FIRST = ["Habla Nastasha Romanenko. Es un placer trabajar contigo, Solid Snake.",
+                    "Snake: ¿Tú eres la especialista nuclear que mencionó el Coronel?",
+                    "La misma. Puedes preguntar lo que quieras sobre bombas nucleares.",
+                    "Y soy analista militar, por lo que tengo también amplios conocimientos de sistemas de armas... y de equipo: explosivos, granadas, Poké Balls...",
+                    "Me pidieron que participase en esta operación como supervisora del Grupo de Investigación de Emergencia Nuclear.",
+                    "Y acepté.",
+                    "No debemos permitir que los terroristas accedan a ningún tipo de arma nuclear. Espero poder ayudarte a detenerlos.",
+                    "Snake: Eres una chica dura.",
+                    "¿Esos terroristas van en serio con lo de lanzar un arma nuclear?",
+                    "El mundo no puede quedarse de brazos cruzados y permitirlo. Y yo tampoco.",
+                    "Desgraciadamente, todo lo que puedo hacer desde aquí es informarte...",
+                    "Snake: Espero que sea suficiente. Tener aquí a otro soldado no hubiera cambiado las cosas. Me alegro de trabajar contigo, Nastasha.",
+                    "Lo mismo digo yo."]
+  NASTASHA_FIRST_HELI = ["Atento: en la fachada hay cámaras de seguridad. Son inalámbricas: transmiten la imagen a una sala de seguridad central.",
+                         "Si usas chaff, podrás desactivarlas un rato. Si te ven, todo el helipuerto sabrá que estás aquí."]
+
   # Llamadas de Nastasha propias de una zona (MGS1): mandan sobre el comentario del ultimo objeto
   NASTASHA_ZONE = {
     90 => ["Snake, en esa sala hay sensores infrarrojos. Deberías poder verlos si tuvieses algo de humo... humo de un pitillo o algo así.",
@@ -170,12 +187,20 @@ module MGPause
   def colonel_lines
     return after_mantis_lines if $game_switches[SW_FUGA_FIN] && !$game_switches[SW_OCELOT]
     return zone_lines(:campbell) if zone_lines(:campbell)
+    return heliport_lines if [77, 79, 80, 81].include?($game_map.map_id)
     return [objective] if ![82, 83, 87].include?($game_map.map_id)
     [_INTL("Snake, cuando entre en un espacio reducido, se pondrá automáticamente en Modo Intrusión."),
      _INTL("Use la cruceta para avanzar o retroceder por el conducto. En las esquinas y los cruces, pulse hacia donde quiera girar."),
      _INTL("Avance mientras se esconde. Preste atención a las acciones del enemigo y asegúrese de que no le descubren."),
      _INTL("Naomi: Pero ten cuidado. Tampoco puedes atacar estando en Modo Intrusión."),
      _INTL("Snake, primero tiene que encontrar al Jefe DARPA. Busque pistas.")]
+  end
+
+  # MGS1: llamando al Coronel en el Helipuerto (si le han descubierto, se lo echa en cara)
+  def heliport_lines
+    l = [_INTL("Snake, su misión es infiltrarse, no combatir. No permita que el enemigo le vea.")]
+    l += [_INTL("¿No ha perdido tiempo en dejarse ver, eh, Snake?"), _INTL("Lástima, su tapadera ha sido descubierta. Actúe con muchísima precaución.")] if MGAlert.phase != :normal
+    l << _INTL("Primero tiene que rescatar al Jefe DARPA. Entre en el edificio de delante. Busque alguna manera de entrar.")
   end
 
   # MGS1: llamando al Coronel tras la vision de Mantis (hasta encontrar a Baker). Lo del sotano, solo si aun no esta en el B2
@@ -195,7 +220,6 @@ module MGPause
   def objective
     case $game_map.map_id
     when 76 then _INTL("Snake, use el ascensor del fondo del muelle para subir a la superficie. Y que nadie le vea.")
-    when 77, 79, 80, 81 then _INTL("Infíltrese en el hangar de tanques. La puerta principal está vigilada: busque un conducto de ventilación. Su objetivo es el jefe DARPA.")
     when 90 then _INTL("Parece ser que el lugar está protegido por sensores infrarrojos. Tendrá que sortear de algún modo los rayos.")   # (MGS1)
     when 91 then _INTL("Cruce el cañón hasta el almacén de cabezas nucleares. Cuidado con los Voltorb enterrados en la nieve.")
     else _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.")
@@ -378,7 +402,10 @@ MenuHandlers.add(:pause_menu, :nastasha, {
   "condition" => proc { next $game_switches[MGPause::SW_NASTASHA] },
   "effect"    => proc { |menu|
     menu.pbHideMenu
-    if (l = MGPause.story_lines(:nastasha)) then MGPause.say_lines(:nastasha, l)
+    if !$PokemonGlobal.mg_nastasha_met                                  # primera llamada: se presenta
+      $PokemonGlobal.mg_nastasha_met = true
+      MGPause.say_lines(:nastasha, (MGPause::NASTASHA_FIRST + ($game_map.map_id == 77 ? MGPause::NASTASHA_FIRST_HELI : [])).map { |t| _INTL(t) })
+    elsif (l = MGPause.story_lines(:nastasha)) then MGPause.say_lines(:nastasha, l)
     elsif (l = MGPause::NASTASHA_ZONE[$game_map.map_id]) then MGPause.say_lines(:nastasha, l.map { |t| _INTL(t) })
     elsif (l = MGPause.nastasha_item_lines) then l.each { |t| pbMessage(_INTL("Nastasha: {1}", t)) }
     else pbMessage(_INTL("Nastasha: {1}", MGPause.nastasha_tip))

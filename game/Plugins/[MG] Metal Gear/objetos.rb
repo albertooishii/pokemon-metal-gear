@@ -191,6 +191,12 @@ module MGBinoculars
     [vp, mask]
   end
 
+  def centered?(x, y)                                                # (x, y) a menos de 2 casillas del centro del visor
+    cx = ($game_map.display_x.to_f / Game_Map::REAL_RES_X) + (Graphics.width / 2.0 / Game_Map::TILE_WIDTH)
+    cy = ($game_map.display_y.to_f / Game_Map::REAL_RES_Y) + (Graphics.height / 2.0 / Game_Map::TILE_HEIGHT)
+    (x + 0.5 - cx).abs < 2 && (y + 0.5 - cy).abs < 2
+  end
+
   # Para escenas: Snake mira con los prismaticos hacia (x, y) hasta llamar a hide_view.
   # speed 0 = corte directo; 1-6 = recorre el mapa hasta alli (como pbScrollMapTo)
   def show_view(x, y, speed = 0)
@@ -207,8 +213,9 @@ module MGBinoculars
     $game_player.center($game_player.x, $game_player.y)
   end
 
-  # Uso libre desde la mochila: camara con las teclas de direccion
-  def use
+  # Uso libre desde la mochila: camara con la cruceta. Con target ([x, y], en escenas), no se sale hasta encontrar
+  # ese punto (en el centro del visor): el visor se queda puesto para la conversacion, hasta hide_view
+  def use(target = nil)
     w, h = Graphics.width, Graphics.height
     vp, mask = build_mask
     pbSEPlay("GUI sel decision")
@@ -223,8 +230,9 @@ module MGBinoculars
       my = ($game_map.height - (h.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
       $game_map.display_x = $game_map.display_x.clamp(0, [mx, 0].max)
       $game_map.display_y = $game_map.display_y.clamp(0, [my, 0].max)
-      break if Input.trigger?(Input::BACK) || Input.trigger?(Input::USE)
+      break if target ? centered?(*target) : (Input.trigger?(Input::BACK) || Input.trigger?(Input::USE))
     end
+    return (@view = [vp, mask]; pbSEPlay("GUI sel decision"); pbWait(0.4)) if target
     pbSEPlay("GUI sel cancel")
     mask.bitmap.dispose; mask.dispose; vp.dispose
     $game_player.center($game_player.x, $game_player.y)
@@ -313,6 +321,7 @@ module MGReady
      _INTL("Campbell: Si tiene alguna duda acerca del equipo, debería consultar con nuestra analista militar, Nastasha."),
      _INTL("Campbell: Su frecuencia es 141.52.")].each { |t| pbMessage(t) }
     MGCodec.close
+    $game_switches[MGPause::SW_NASTASHA] = true                                   # (desde ahora sale en el codec)
   end
 end
 
@@ -332,7 +341,7 @@ class Object                                                                    
 end
 
 class PokemonGlobalMetadata
-  attr_accessor :mg_last_item                                                     # ultimo objeto recogido (Nastasha)
+  attr_accessor :mg_last_item, :mg_nastasha_met                                   # ultimo objeto recogido (Nastasha); su primera llamada (pausa.rb)
 end
 
 class PokemonBag

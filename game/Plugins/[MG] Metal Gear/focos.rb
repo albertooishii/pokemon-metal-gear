@@ -7,6 +7,14 @@ class Game_Event
   def mg_searchlight? = @event.name.start_with?("Foco")
   def mg_light_size = (@event.name[/\AFoco\((\d+),(\d+)\)/] ? [$1.to_i, $2.to_i] : [3, 2])
 
+  # con un mensaje en pantalla (p. ej. al coger la chaff del centro de la H) los focos se paran: no ven a nadie, asi que
+  # tampoco se mueven
+  alias __mg_foco_update update unless method_defined?(:__mg_foco_update) || private_method_defined?(:__mg_foco_update)
+  def update
+    return if mg_searchlight? && $game_temp.message_window_showing
+    __mg_foco_update
+  end
+
   alias __mg_foco_screen_z screen_z unless method_defined?(:__mg_foco_screen_z) || private_method_defined?(:__mg_foco_screen_z)
   def screen_z(height = 0)
     return 1 if mg_searchlight?                                # sobre el suelo, bajo los personajes

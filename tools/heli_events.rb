@@ -10,24 +10,6 @@ INDIA = 19                                # el soldado de la escena del radar
 INDIA_ROUTE = [:right] * 3 + look_after(:right) + [:up] * 13 + look_after(:up) + [:left] * 10 + look_after(:left) +
               [:down] * 13 + look_after(:down) + [:right] * 7     # (28,37) -> esquinas (31,37), (31,24), (21,24), (21,37) -> (28,37)
 
-# Llamada de Campbell al acercarse; las lineas entre :view y :end se ven por los prismaticos mirando a (vx, vy)
-def codec_hint(id, name, cond, lines, view: nil)
-  event(id, name, id, 0, [
-    page(trigger: 4, switch: SW_HELI_INTRO, list: cmds { if_script(cond) { self_switch "A", true } }),
-    page(trigger: 3, self_sw: "A", list: cmds {
-      script "MGCodec.call(:campbell, \"140.85\")"
-      lines.each do |l|
-        if l == :view then script "MGCodec.hide; MGBinoculars.show_view(#{view[0]}, #{view[1]})"
-        elsif l == :end then script "MGBinoculars.hide_view; MGCodec.show"
-        else say l
-        end
-      end
-      script "MGCodec.close"
-      self_switch "B", true
-    }),
-    page(self_sw: "B")])
-end
-
 require "json"
 DUCT_PTS = JSON.parse(File.read("work/blocks/ducts_points.json"))   # llegada a los conductos (python3 tools/blocks/ducts.py)
 def duct(id, x, y, dest)
@@ -50,7 +32,8 @@ def heli_events
       say "Snake: Estoy seco, aunque cuesta un poco moverse."
       say "Naomi: Llévalo. Está diseñado para evitar la hipotermia. Esto es Alaska, ¿sabes?"
       say "Snake: Tranquila, te lo agradezco. Si no fuese por el traje y la inyección, me habría convertido en un témpano."
-      say "Snake: Por cierto, ¿cómo va la operación de distracción?"
+      say "Naomi: Un péptido anticongelante, Snake. Los soldados Genoma tienen lo mismo."
+      say "Snake: Ya veo. Me tranquiliza escucharlo. ¿Puesto a prueba, eh? Por cierto, ¿cómo va la operación de distracción?"
       say "Campbell: Dos F-16 han despegado de Galena y se dirigen hacia allí. El radar de los terroristas ya debería haberlos localizado."
       script "MGCodec.hide; MGBinoculars.show_view(23, 30)"         # Snake mira el helipuerto con los prismaticos
       say "Snake: ¿Un Hind D? Coronel, ¿qué hace un cañonero ruso por aquí?"
@@ -68,9 +51,11 @@ def heli_events
       say "Campbell: Ya sólo quedan 18 horas hasta la hora límite. ¡Tiene que darse prisa!"
       say "Mei Ling: Vaya... debe de estar loco para pilotar un Hind con este tiempo."
       say "Snake: ¿Quién habla?"
-      say "Campbell: Ah, lo siento. No les he presentado aún. Esta es Mei Ling, nuestra especialista visual y de procesamiento de datos. Ella ha diseñado su Códec."
+      say "Campbell: Ah, lo siento. No les he presentado aún. Esta es Mei Ling, nuestra especialista visual y de procesamiento de datos. Ella ha diseñado su Códec además de su sistema de radar Soliton. Contacte con ella si tiene alguna duda sobre ambos aparatos."
       say "Mei Ling: Es un placer, Snake. Es todo un honor hablar con una leyenda viva como usted."
-      say "Snake: ...No esperaba que una diseñadora de tecnología militar fuese tan guapa. Y tutéame."
+      say "Snake: ..."
+      say "Mei Ling: ¿Qué ocurre?"
+      say "Snake: Nada... No esperaba que una diseñadora de tecnología militar fuese tan guapa. Y tutéame."
       say "Mei Ling: Umm, te estás burlando de mí..."
       say "Snake: No, en serio. Bueno, sé que no me aburriré en las próximas 18 horas."
       say "Mei Ling: Vaya. No puedo creer que me esté vacilando el famoso Solid Snake. Pero me sorprende. Eres muy sincero para ser soldado."
@@ -101,24 +86,36 @@ def heli_events
       say "Mei Ling: Conoce a tu enemigo y conócete a ti mismo... Aquí cada soldado lleva sus Pokémon. Te vendrá bien saber a qué te enfrentas."
       script "$player.has_pokedex = true; $player.pokedex.unlock(-1)"
       say "\\me[Key item get]¡Snake ha recibido la Pokédex!\\wtnp[40]"
-      say "Naomi: Si consigues volver en una sola pieza, quizás dejaré que me registres también a mí."
-      say "Snake: Te tomo la palabra, Doctora."
       say "Campbell: Recuerde, a excepción de los prismáticos y su Pokémon, está desnudo. Tendrá que armarse con lo que encuentre."
+      say "Snake: Lo recuerdo. Primero la doctora Naomi me somete a un registro, y luego me quitan todo mi armamento. Imagínese usted en esta situación."
+      say "Naomi: Si consigues volver en una sola pieza, quizás te deje que me registres tú a mí."
+      say "Snake: Te tomo la palabra, Doctora. Por cierto, lamento desilusionarte, pero conseguí ocultar mis pitillos."
+      say "Naomi: ¿Y cómo lo hiciste?"
+      say "Snake: En el estómago. Gracias a que la inyección que me pusiste eliminó los ácidos del estómago."
+      say "Mei Ling: ¿Cigarrillos? ¿Cómo va a ayudarte el tabaco?"
+      say "Snake: Nunca se sabe."
+      # como en MGS1, sigue la misma llamada: Snake va por el borde del acantilado al extremo derecho y busca con los
+      # prismaticos la entrada principal; despues, al izquierdo, el conducto; y vuelve detras de las cajas
+      script "MGCodec.hide"
+      move -1, [:through_on, :left] + [:up] * 7 + [:right] * 5 + [:down] * 3 + [:right] * 11 + [:turn_up, :through_off]   # (al extremo derecho, 38,40)
+      say "Campbell: Si quiere entrar, ahí está la entrada principal."
+      script "MGBinoculars.use([23, 10])"                          # (no se sale hasta encontrarla)
+      say "Campbell: Es el camino más rápido, pero existe un gran riesgo de que le vea el enemigo."
+      say "Snake: Puedo llamar a la puerta y pedir que me dejen entrar. Un centinela a la izquierda y uno a la derecha... y con sus Pokémon listos."
+      script "MGBinoculars.hide_view"
+      move -1, [:through_on] + [:left] * 11 + [:up] * 3 + [:left] * 5 + [:down] * 3 + [:left] * 14 + [:turn_up, :through_off]   # (al izquierdo, 8,40)
+      say "Campbell: ¿Y el conducto de aire cerca de la puerta? Debería haber otro conducto en el segundo piso."
+      script "MGBinoculars.use([12, 8])"
+      say "Snake: No puedo verlo desde aquí."
+      script "MGBinoculars.hide_view"
+      move -1, [:through_on] + [:right] * 14 + [:down] * 4 + [:right, :turn_up, :through_off]   # (de vuelta detras de las cajas, 23,44)
+      script "MGCodec.show"
+      say "Campbell: Le dejo decidir el mejor curso de acción. Confío en usted, Snake."
       script "MGCodec.close"
       switch 103, true                                     # ya conoce a Mei Ling (guardar sin presentacion)
       self_switch "A", true
     }),
     page(self_sw: "A")])
-  # 2-3: consejos al acercarse a la entrada principal (derecha) y al conducto (izquierda), desde el suelo delante de la
-  # fachada (filas 9-12; no en la pasarela del 2F: "No puedo verlo desde aqui" es porque Snake esta abajo)
-  ev[2] = codec_hint(2, "Codec entrada", "$game_player.x >= 33 && $game_player.y.between?(9, 12)", [
-    "Campbell: Si quiere entrar, ahí está la entrada principal.", :view,
-    "Campbell: Es el camino más rápido, pero existe un gran riesgo de que le vea el enemigo.",
-    "Snake: Puedo llamar a la puerta y pedir que me dejen entrar. Un centinela a la izquierda y uno a la derecha... y con sus Pokémon listos.", :end], view: [23, 10])
-  ev[3] = codec_hint(3, "Codec conducto", "$game_player.x <= 16 && $game_player.y.between?(9, 12)", [
-    "Campbell: ¿Y el conducto de aire cerca de la puerta? Debería haber otro conducto en el segundo piso.", :view,
-    "Snake: No puedo verlo desde aquí.", :end,
-    "Campbell: Le dejo decidir el mejor curso de acción. Confío en usted, Snake."], view: [17, 6])
   # 4-7: guardias (centinelas de la puerta; patrullas tras la escena)
   ev[4] = guard(4, 20, 9, "Delta", 2, nil)
   ev[5] = guard(5, 27, 9, "Eco", 2, nil)
@@ -146,7 +143,7 @@ def heli_events
   # cajas, sube por el lado derecho, cruza por arriba hacia la izquierda, baja por el centro del helipuerto y sus
   # escalones y vuelve por encima de las cajas (sin asomarse detras de ellas)
   ev[INDIA] = guard(INDIA, 28, 37, "India", 6, INDIA_ROUTE, switch: SW_HELI_INTRO)
-  # 23-24: camaras de vigilancia (junto al conducto bajo y junto a la escalera); 25: Nastasha avisa al acercarse
+  # 23-24: camaras de vigilancia (junto al conducto bajo y junto a la escalera)
   ev[23] = camera(23, 14, 8, 6)
   ev[24] = camera(24, 35, 7, 6)
   # camara del almacen (en MGS1 esta dentro, en la pared del fondo; aqui, como el interior es otro mapa, en la fachada,
@@ -163,22 +160,6 @@ def heli_events
   ev[29] = sleeper
   # camara del almacen (la primera camara que Snake ve en la partida la comenta: camaras.rb)
   ev[27] = camera(27, 5, 32, 3)
-  ev[25] = event(25, "Codec Nastasha", 28, 0, [
-    page(trigger: 4, switch: SW_HELI_INTRO, list: cmds {
-      if_script("[[14, 8], [35, 7]].any? { |cx, cy| ($game_player.x - cx).abs <= 6 && $game_player.y - cy <= 7 }") { self_switch "A", true }
-    }),
-    page(trigger: 3, self_sw: "A", list: cmds {
-      script "MGCodec.call(:nastasha, \"141.52\")"
-      say "Nastasha: Snake, ¿me oyes? Soy Nastasha Romanenko. El Coronel me ha pedido que te asesore sobre el equipo y los objetos: explosivos, granadas, Poké Balls..."
-      say "Snake: La analista militar... Trabajas desde tu casa en Los Ángeles, ¿no?"
-      say "Nastasha: Da. Y desde aquí veo lo mismo que tú. Atento: en la fachada hay cámaras de seguridad."
-      say "Nastasha: Son inalámbricas: transmiten la imagen a una sala de seguridad central. Si usas chaff, podrás desactivarlas un rato."
-      say "Nastasha: Si te ven, todo el helipuerto sabrá que estás aquí. Mi frecuencia es 141.52."
-      script "MGCodec.close"
-      switch 109, true
-      self_switch "B", true
-    }),
-    page(self_sw: "B")])
   # 15-16: conductos de ventilacion (bajo y del 2F)
   ev[15] = duct(15, 12, 8, [83, *DUCT_PTS["low"]["start"], 8])     # conducto de abajo
   ev[16] = duct(16, 27, 1, [82, *DUCT_PTS["up"]["start"], 8])     # conducto del 2F
