@@ -452,6 +452,7 @@ for y in range(H):
         if c in ("water", "stone"): layers[0][y][x] = ("dw" if y >= 56 else "w", None)
         elif c == "rock" or c == "lattice": layers[0][y][x] = add(ROCK[(y % 8) * A:(y % 8 + 1) * A, (x % 8) * A:(x % 8 + 1) * A], (15, 0, 0))
         elif (x, y) in CRAWL: layers[0][y][x] = BLOCK["crawl"]
+        elif (x, y) in GRATE_WALK + GRATE_PIPE: layers[0][y][x] = add(CRAWLF, at)         # (la misma rejilla, de pie)
         elif (x, y) in HAZARD: layers[0][y][x] = add(HAZ, at)
         elif c in ("floor", "bulk"):
             layers[0][y][x] = add(FLOOR[(y % 8) * A:(y % 8 + 1) * A, (x % 8) * A:(x % 8 + 1) * A], at)
