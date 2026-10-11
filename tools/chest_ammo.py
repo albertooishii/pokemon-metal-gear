@@ -3,7 +3,7 @@
 Hoja de personaje de 4x4 fotogramas de 64x32 de arte (la caja ocupa 9..39 del fotograma: el evento va en la casilla
 derecha de las dos que ocupa): fila abajo = cerrada, izquierda/derecha = abriendose, arriba = abierta (con lo de dentro).
 Los colores y el dibujo son los de ammo_boxes (tools/blocks/hangar_rooms.py). Salida: work/blocks/chest_ammo.png (dentro una
-caja de carton), chest_chaff.png (dentro granadas chaff), chest_c4.png (el C4 de la Armeria) y chest_empty.png (abierta y vacia, cuando ya se cogio)"""
+caja de carton), chest_goggles.png, chest_c4.png (el C4 de la Armeria), chest_vial.png, chest_detector.png y chest_empty.png (abierta y vacia, cuando ya se cogio)"""
 from PIL import Image, ImageDraw
 def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 def lerp(a, b, f): a, b = hexc(a), hexc(b); return tuple(int(p * (1 - f) + q * f) for p, q in zip(a, b))
@@ -39,13 +39,23 @@ def frame(stage, inside):                                                       
         R(X0 + 8, Y0 + 3, X1 - 8, TOP - 1, "#cbbf92"); R(X0 + 8, Y0 + 3, X1 - 8, Y0 + 4, "#e6dcb8")
         for tx in (X0 + 11, X1 - 13): R(tx, Y0 + 3, tx + 2, TOP - 1, "#4d5638")
         R(X0 + 15, Y0 + 2, X0 + 19, Y0 + 5, "#5f6878"); R(X0 + 16, Y0 + 3, X0 + 17, Y0 + 4, "#e35548")
+    if stage == 3 and inside == "vial":                                         # el Vial: jeringa tumbada (embolo gris, cuerpo verde claro, aguja)
+        R(X0 + 5, Y0 + 3, X0 + 7, TOP - 1, "#8d9599"); R(X0 + 7, Y0 + 5, X0 + 10, Y0 + 7, "#6d7579")   # tope y vastago del embolo
+        R(X0 + 10, Y0 + 3, X1 - 9, TOP - 1, "#5d7a63"); R(X0 + 11, Y0 + 4, X1 - 10, TOP - 2, "#9fd4a8")   # cuerpo con el liquido
+        R(X0 + 11, Y0 + 4, X1 - 10, Y0 + 5, "#d6f0da")                               # brillo
+        R(X1 - 9, Y0 + 5, X1 - 7, Y0 + 7, "#8d9599"); R(X1 - 7, Y0 + 5, X1 - 3, Y0 + 6, "#c9cfd2")   # punta y aguja
+    if stage == 3 and inside == "detector":                                     # detector de minas: aparato verde azulado con su pantalla y antena
+        R(X0 + 9, Y0 + 2, X1 - 9, TOP - 1, "#1f6b55"); R(X0 + 10, Y0 + 3, X1 - 10, TOP - 2, "#2fa47f")
+        R(X0 + 12, Y0 + 3, X1 - 12, TOP - 2, "#9ee6c8"); R(X0 + 13, Y0 + 4, X1 - 13, TOP - 3, "#3f5f52")   # pantalla con su aro claro
+        R(X1 - 9, Y0 + 2, X1 - 5, Y0 + 3, "#c9cfd2"); R(X1 - 5, Y0 + 1, X1 - 4, Y0 + 2, "#e0a040")         # antena con su punta
     lh = {1: 4, 2: 8, 3: 11}[stage]                                             # la tapa, levantandose hacia atras (se ve su cara de dentro)
     R(X0, Y0 - lh, X1, Y0 + 1, "#5d643f"); R(X0, Y0 - lh, X1, Y0 - lh + 1, "#949b6c")
     R(X0 + 1, Y0 - lh + 2, X1 - 1, Y0, "#4a5032")
     d.rectangle((X0, Y0 - lh, X1 - 1, Y0), outline=hexc("#2a2d1c"))
     d.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc("#2a2d1c"))
     return im
-for name, inside in (("chest_ammo", "box"), ("chest_chaff", "chaff"), ("chest_goggles", "goggles"), ("chest_c4", "c4"), ("chest_empty", None)):   # (vacia: ya cogido)
+for name, inside in (("chest_ammo", "box"), ("chest_goggles", "goggles"), ("chest_c4", "c4"), ("chest_vial", "vial"), ("chest_detector", "detector"),
+                     ("chest_empty", None)):   # (vacia: ya cogido)
     sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
     for row, stage in enumerate((0, 1, 2, 3)):                                  # abajo, izquierda, derecha, arriba
         for col in range(4): sheet.alpha_composite(frame(stage, inside), (col * FW, row * FH))

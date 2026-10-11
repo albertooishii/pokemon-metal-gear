@@ -5,7 +5,6 @@ require_relative "blocks/blocks_map"; require_relative "hangar_events"; require 
 FileUtils.cp("work/blocks/door_slide.png", "game/Graphics/Characters/door_slide.png")   # (puertas de otras zonas)
 %w[door_lift door_lift_in].each { |f| FileUtils.cp("work/blocks/#{f}.png", "game/Graphics/Characters/#{f}.png") }   # (door_lift_in: vista desde la cabina)
 FileUtils.cp("work/blocks/chest_ammo.png", "game/Graphics/Characters/chest_ammo.png")
-FileUtils.cp("work/blocks/chest_chaff.png", "game/Graphics/Characters/chest_chaff.png")
 FileUtils.cp("work/blocks/chest_goggles.png", "game/Graphics/Characters/chest_goggles.png")
 FileUtils.cp("work/blocks/chest_empty.png", "game/Graphics/Characters/chest_empty.png")
 build_blocks_map(json: "work/blocks/hangar_full_blocks.json", tileset_id: 28, map_id: HANGAR, name: "Tank Hangar", bgm: "Muelle", events: hangar_events)

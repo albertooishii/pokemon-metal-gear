@@ -199,12 +199,12 @@ def chest_side(id, x, y, map, chest_id)                                         
 end
 
 
-# Almacenes (en el mismo mapa, arriba, detras de sus puertas): cajas-cofre del oeste (Caja A, chaff) y, en el este, el
+# Almacenes (en el mismo mapa, arriba, detras de sus puertas): caja-cofre del oeste (Caja A) y las chaff y, en el este, el
 # cofre de las gafas termicas y la camara (si te ve, los guardias del hangar suben y entran a buscarte).
 def store_events(ev)
   wx, wy = RW; ex, ey = RE
   ev[32] = chest(32, wx + 5, wy + 6, HANGAR, ":CARDBOARDBOXA"); ev[33] = chest_side(33, wx + 4, wy + 6, HANGAR, 32)
-  ev[34] = chest(34, wx + 7, wy + 6, HANGAR, ":CHAFFGRENADE, 2", "chest_chaff"); ev[35] = chest_side(35, wx + 6, wy + 6, HANGAR, 34)
+  ev[34] = item_ball(34, wx + 7, wy + 6, ":CHAFFGRENADE", 2)                       # (consumible: en Poke Ball, no en maletin)
   ev[38] = chest(38, ex + 7, ey + 2, HANGAR, ":THERMALGOGGLES", "chest_goggles"); ev[39] = chest_side(39, ex + 6, ey + 2, HANGAR, 38)   # entre las estanterias   # MGS1: SOCOM / gafas
   ev[40] = camera(40, ex + 6, ey + 1, 7)
 end
