@@ -22,14 +22,9 @@ module MGVial
     tents.push(map_id)
   end
 
-  # Catre de la carpa: el equipo descansa (fundido a negro), se cura del todo y se rellena el Vial.
-  # once: catres de fuera de las carpas (celdas...): se descansa una vez en cada uno (once: su numero en el mapa)
-  def self.rest(once: nil)
-    key = [$game_map.map_id, 0, "Catre#{once}"]
-    return pbMessage(_INTL("Ya has descansado aquí. No hay tiempo para otra siesta.")) if once && $game_self_switches[key]
-    text = once ? _INTL("Es un catre. ¿Quieres que tus Pokémon descansen?") : _INTL("Es un catre de campaña. ¿Quieres que tus Pokémon descansen?")
-    return if !pbConfirmMessage(text)
-    $game_self_switches[key] = true if once
+  # Catre (de las carpas o de las celdas): el equipo descansa (fundido a negro), se cura del todo y se rellena el Vial
+  def self.rest
+    return if !pbConfirmMessage(_INTL("Es un catre. ¿Quieres que tus Pokémon descansen?"))
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 12); pbWait(0.4)
     pbMEPlay("Pkmn healing")
     pbWait(2.0)

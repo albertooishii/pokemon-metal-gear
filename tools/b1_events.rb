@@ -35,8 +35,8 @@ def b1_events
       say "La puerta de la celda está cerrada a cal y canto."
     })
   end
-  B1P["beds"].each_with_index do |(bx, by), i|                     # catres: el equipo descansa (una vez en cada uno)
-    [0, 1].each { |k| ev[13 + i * 2 + k] = event(13 + i * 2 + k, "Catre", bx, by + k, [page(list: cmds { script "MGVial.rest(once: #{i + 1})" })]) }
+  B1P["beds"].each_with_index do |(bx, by), i|                     # catres: el equipo descansa
+    [0, 1].each { |k| ev[13 + i * 2 + k] = event(13 + i * 2 + k, "Catre", bx, by + k, [page(list: cmds { script "MGVial.rest" })]) }
   end
   lx, ly = B1P["ladder"]                                            # escalerilla al conducto de las celdas
   ev[17] = event(17, "Escalerilla", lx, ly, [page(list: cmds {
