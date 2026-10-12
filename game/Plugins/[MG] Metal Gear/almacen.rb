@@ -66,3 +66,21 @@ class Scene_Map
     __mg_nuke_update(*args)
   end
 end
+
+# B2 (el laboratorio): pasada la puerta del gas, todo con un filtro amarillento (el gas); las camaras estancas, y lo que hay detras de la
+# de Hal, limpias. CLEAN: mapa => rectangulos [x0, y0, x1, y1] sin gas (tools/blocks/almacen_b2_blocks.py)
+module MGGasB2
+  CLEAN = { 95 => [[24, 0, 35, 16], [34, 17, 54, 22], [47, 23, 54, 46]] }
+  TONE = Tone.new(28, 16, -34, 40)
+  module_function
+
+  def update
+    c = $game_map && CLEAN[$game_map.map_id]
+    on = !!c && c.none? { |x0, y0, x1, y1| $game_player.x.between?(x0, x1) && $game_player.y.between?(y0, y1) }
+    return if on == @on
+    first = @on.nil?; @on = on
+    $game_screen.start_tone_change(on ? TONE : Tone.new(0, 0, 0, 0), first ? 0 : 20) if on || !first
+  end
+end
+EventHandlers.add(:on_player_step_taken, :mg_gas_b2, proc { MGGasB2.update })
+EventHandlers.add(:on_enter_map, :mg_gas_b2, proc { |_old| MGGasB2.update })
