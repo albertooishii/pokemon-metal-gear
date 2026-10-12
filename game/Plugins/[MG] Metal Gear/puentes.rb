@@ -76,6 +76,11 @@ module MGLevel
     end
     @deck[$game_map.map_id][[x, y]]
   end
+  # casilla de una escalera (o justo al pie o en lo alto de una)
+  def stairs?(x, y)
+    d = map? or return false
+    (d[:top] || []).zip(d[:bottom] || []).any? { |(tx, ty), b| b && x == tx && (y + 1).between?(ty, b[1] + 2) }
+  end
   def upper_only?(x, y)
     d = map? or return false
     @upper_only ||= {}

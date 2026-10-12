@@ -281,6 +281,7 @@ class Game_Event
     when :alert
       if MGGuard.sees?(self, @mg_guard_range, true)
         @mg_last_seen = now; @mg_target = [$game_player.x, $game_player.y]; @mg_target_up = MGLevel.upper?($game_player)
+        @mg_stairs_followed = false
       end
       @mg_seeing = now - (@mg_last_seen || 0) < MGGuard::LOSE_TIME   # no te pierde de vista por un paso de lado
       return if now < (@mg_next_step || 0)
@@ -290,6 +291,9 @@ class Game_Event
       elsif (q = MGGuard.queue_step(self, *@mg_target, @mg_target_up))   # otro le tapa el paso: avanza hasta tenerlo delante
         move_generic(q) if passable?(x, y, q)                             #   y espera a que se aparte
         @mg_next_step = now + MGGuard::STEP_DELAY
+      elsif !@mg_seeing && MGLevel.stairs?(*@mg_target) && !@mg_stairs_followed   # te perdio en una escalera (subiste o
+        @mg_stairs_followed = true                                                  #   bajaste a otro piso): sigue por ella
+        @mg_target = [$game_player.x, $game_player.y]; @mg_target_up = MGLevel.upper?($game_player)   #   hasta donde fuiste
       elsif !@mg_seeing                                       # llego al ultimo punto (o no puede llegar): a buscar
         @mg_state = :search; @mg_look_t = now
       else
