@@ -7,6 +7,7 @@ CANON = 91
 SW_RAVEN = 133                                                   # Raven (el tanque) derrotado
 SW_CANON_CAMS = 134                                              # las camaras del Canon funcionan (al volver tras Raven)
 SW_WH_DOOR = 137                                                 # la puerta del almacen, abierta con la tarjeta de nivel 3
+SW_GUNNER_GONE = 143                                             # el artillero ya no esta (al salir del Canon tras Raven: MG_ON_LEAVE)
 NP = JSON.parse(File.read("work/blocks/canon_points.json"))
 OX = NP["ox"]                                                    # (columnas anadidas a la izquierda: la zona de captura)
 WH_FRAMES = gate_frames("work/blocks/canon_blocks.json", NP["door_cells"])   # (la puerta del almacen abriendose)
@@ -89,7 +90,8 @@ TRIGGER_ROW = 36                                                 # al llegar aqu
 def raven_events(ev)
   ev[TANK_EV] = event(TANK_EV, "Tanque", OX + 16, 11, [page(through: true), page(self_sw: "A", through: true)])   # (lo dibuja tanque.rb)
   ev[GUNNER_EV] = event(GUNNER_EV, "Artillero", OX + 13, 12, [page(through: true),
-                                                         page(self_sw: "A", graphic: "genome_down", dir: 2, step_anime: true, list: cmds { say "Está inconsciente." })])   # (con sus estrellitas)
+                                                         page(self_sw: "A", graphic: "genome_down", dir: 2, step_anime: true, list: cmds { say "Está inconsciente." }),
+                                                         page(switch: SW_GUNNER_GONE, through: true)])   # (al volver al Canon ya no esta)   # (con sus estrellitas)
   ev[CARD_EV] = item_ball(CARD_EV, OX + 12, 12, ":KEYCARD3", switch: SW_RAVEN, after: proc {   # (la tarjeta del artillero, a su lado; al
     script "MGDetour.walk($game_player, *#{DOOR_WALK.inspect}); $game_player.turn_up"   #   cogerla, Snake va solo a la puerta, la abre y, al
     instance_exec(&gate_unlock(SW_WH_DOOR)); wait 10       #   entrar, la charla por radio de Raven)

@@ -210,10 +210,14 @@ def depot(x0, y0, x1, y1, cx0, cx1, cy):
     X0, X1 = x0 * A + 2, (x1 + 1) * A - 2; Y0, Y1 = y0 * A - 6, (y1 + 1) * A - 2; w = X1 - X0
     KX0, KX1, KY1 = cx0 * A + 4, (cx1 + 1) * A - 2, (cy + 1) * A - 2; KY0 = KY1 - 58        # armario
     ground_shadow([(X0 - 2, Y1 - 8, X1 + 4, Y1 + 4), (KX0 - 2, KY1 - 5, KX1 + 2, KY1 + 4)])  # sus sombras (debajo)
-    for vx, top in ((X0 + 14, Y0 + 8), (X0 + 24, Y0 + 8), (KX0 + 6, KY0 + 4)):          # del deposito y del armario, a la pared del fondo
+    for k, (vx, top) in enumerate(((X0 + 14, Y0 + 8), (X0 + 24, Y0 + 8), (KX0 + 6, KY0 + 4))):   # del deposito y del armario, a la pared del fondo
         yy = top
         while valley[yy, vx] or not face[yy, vx]: yy -= 1
         vpipe(vx, yy - 8, top)
+        rows = range((yy - 8) // A, top // A + 1)
+        if k < 2: F.high |= {(vx // A, r) for r in rows}                         # los del deposito van por el aire: tapan a quien pasa
+        else: F.blocked |= {(vx // A, r) for r in range((yy - 8) // A, cy)}      #   por detras; el del armario, a ras del suelo, hace de
+                                                                                #   pared (por detras se entra rodeando por la derecha)
     for xx in range(X0, X1):
         f = (xx - X0) / (w - 1); lit = 1.0 - abs(f - 0.3) * 1.3
         bot = Y1 - 6 + int(6 * (1 - (2 * f - 1) ** 2) ** 0.5)                                # (el borde de abajo, en curva)
