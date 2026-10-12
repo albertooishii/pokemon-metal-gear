@@ -29,7 +29,8 @@ AIR_FLOOR = cells(25, 10, 34, 15)                                               
 SW_FLOOR = cells(2, 10, 23, 15)                                                # sala de maquinas y generador (una sola, como en MGS1: maquinas a la izquierda tras la pared de cristal y la llave de alto voltaje), detras del muro norte de la sala de oficinas
 CORR = cells(28, 17, 31, 47)                                                    # pasillo electrificado (x 28-31)
 HALL = cells(2, 17, 14, 47) | cells(2, 48, 14, 52)                              # sala de oficinas
-STRIP = cells(15, 48, 57, 50)                                                   # pasillo de abajo, en T con el de arriba, hasta la esquina de abajo a la derecha (donde empieza la camara estanca de Hal)
+STRIP = cells(15, 48, 49, 50)                                                   # pasillo de abajo, en T con el de arriba (electrificado), hasta donde cambia el muro (x 50)
+SAFE = cells(50, 48, 57, 50)                                                    # la esquina de abajo a la derecha, sin electrificar: delante de la camara estanca de Hal
 # salas de los lados: (arriba del muro del fondo, ultima fila de suelo visible, pie del muro de delante o None). Los muros de las oficinas son
 # bajos (2 filas, el de arriba coincide con el carril de las puertas): cada sala tiene su muro del fondo y, si debajo hay un minipasillo, el de
 # delante (la fila de encima de su pie es suelo detras del muro)
@@ -70,7 +71,7 @@ GRID = (GRATE * 0.78).astype(np.uint8)                                          
 door_floor = lambda doors: {(x, y) for d in doors for x, yb in door_cols(d) for y in range(yb - door_rows(d) + 1, yb + 1)}
 F.paint(AIR_FLOOR | door_floor([(29, 16, 0)]), SLAB)
 F.paint(HALL | cells(15, 51, 57, 52), TEAL)
-F.paint(CORR | STRIP, GRID)
+F.paint(CORR | STRIP, GRID); F.paint(SAFE, SLAB)
 F.paint(SW_FLOOR | door_floor([(4, 16, 0)]), PLATE)
 F.paint(set().union(*L_ROOMS, *R_ROOMS, *LANES) | door_floor(L_DOORS + R_DOORS), PLATE)
 F.paint(AIR2 | SALA | DEAD | door_floor([HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]), SLAB)
@@ -156,7 +157,7 @@ def tape(x0, y0, x1, y1):
     for py in range(y0, y1):
         for px in range(x0, x1): G[py, px] = hexc("#b49a2e") if ((px + py) // 5) % 2 == 0 else hexc("#26292a")
 tape(28 * A, 17 * A + 2, 32 * A, 17 * A + 9)
-tape(15 * A, 48 * A, 15 * A + 7, 51 * A); tape(58 * A - 7, 48 * A, 58 * A, 51 * A)
+tape(15 * A, 48 * A, 15 * A + 7, 51 * A); tape(50 * A - 7, 48 * A, 50 * A, 51 * A)
 for px in list(range(28 * A, 28 * A + 2)) + list(range(32 * A - 2, 32 * A)):
     G[19 * A:48 * A, px] = hexc("#8f7e2c")
 # pasillo de los soldados muertos: charcos y salpicaduras de sangre (los cuerpos, mas adelante, son eventos) y, en el muro de
@@ -221,7 +222,7 @@ shelf(51, 34, "ammo", 1); shelf(56, 34, "shells", 1); Room.desk(F, 51, 36, 2, "p
 CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0], CAB_Y0 + 3, LIFT[1], CAB_Y0 + 4)
 CAB_RECT = cells(CAB_X0, CAB_Y0, CAB_X0 + 5, CAB_Y0 + 4)
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= CAB_RECT   # (la cabina, sin prioridad: la pinta el plugin)
-FLOOR = (AIR_FLOOR | CORR | HALL | STRIP | SW_FLOOR | AIR2 | SALA | DEAD | cells(15, 51, 57, 52)
+FLOOR = (AIR_FLOOR | CORR | HALL | STRIP | SAFE | SW_FLOOR | AIR2 | SALA | DEAD | cells(15, 51, 57, 52)
          | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND)
 WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS) | CABIN
 n = F.save("almacen_b2", "Shadow Moses Nuke B2", WALK)
