@@ -210,7 +210,7 @@ shelf(34, 41, "ammo"); Room.desk(F, 38, 41, 2, "pc"); Room.steel_boxes(F, 34, 44
 for k, dy in enumerate((20, 28, 34, 40, 45)): Room.desk(F, 3, dy, 3, "pc" if k % 2 == 0 else "printers")
 for k, dy in enumerate((22, 30, 36, 42)): Room.desk(F, 8, dy, 3, "pc" if k % 2 == 0 else "printers")
 # sala de maquinas: armarios de acero (servidores) contra el fondo
-Room.sprite(F, 2, 10, 3, fr_machine()); Room.steel_boxes(F, 6, 10, 3, 3); Room.steel_boxes(F, 12, 10, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
+Room.sprite(F, 2, 9, 3, fr_machine()); Room.steel_boxes(F, 6, 10, 3, 3); Room.steel_boxes(F, 12, 10, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
 # la sala de detras de la camara estanca de Hal
 shelf(43, 34, "ammo", 1); shelf(48, 34, "shells", 1); Room.desk(F, 43, 36, 2, "pc")
 
