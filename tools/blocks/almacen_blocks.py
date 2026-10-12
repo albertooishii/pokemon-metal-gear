@@ -226,6 +226,17 @@ barandilla.rail_v_px(R, 31 * A - 5, 30 * A, 39 * A, 39 * A, False, True)
 barandilla.cast(lambda: F.obj, None)
 for y in range(30, 39): F.edge_bits[(30, y)] = 4; F.edge_bits[(31, y)] = 2
 
+# una torre de cajas de acero en la pasarela del medio (MGS1: junto a la camara, antes de la esquina): los mismos muebles que
+# abajo (hangar_rooms.Room.steel_boxes), pintados en la capa del 2F y que bloquean con up_bits; se pasa por el otro lado
+class UpRoom:
+    high = set()
+    def R(s, x0, y0, x1, y1, c): U(x0, y0, x1, y1, c)
+    def O(s, x0, y0, x1, y1, c): ImageDraw.Draw(F.up).rectangle((x0, y0, x1 - 1, y1 - 1), outline=C(c))
+    def shadow(s, X0, Y, X1, h=6): U(X0, Y, X1, Y + h - 2, (8, 12, 22, 100)); U(X0, Y + h - 2, X1, Y + h, (8, 12, 22, 45))
+    def block(s, x, y, w, h): F.up_bits.update({(x + i, y + j): 15 for i in range(w) for j in range(h)})
+UP_BOXES = [(23, 9)]
+for bx, by in UP_BOXES: Room.steel_boxes(UpRoom(), bx, by, 1, cols=1)
+
 walk = (HALL | stair_cells | VIEW | RAMP | {(x, 34) for x in ALCOVES} | CRAWL | set().union(*(cells(a, 19, b, 19) for a, b in BAYS))) - F.blocked
 F.blocked -= F.upper
 n = F.save("almacen", "Shadow Moses Nuke Storage", walk,
