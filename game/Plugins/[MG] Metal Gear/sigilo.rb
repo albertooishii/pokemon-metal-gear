@@ -270,6 +270,15 @@ class Game_Event
     mg_guard_think if mg_guard?
   end
 
+  # En su ronda, un guardia no se gira a mirar una pared o unas cajas que tiene pegadas (los vistazos de look_after)
+  %i[turn_down turn_left turn_right turn_up].zip([2, 4, 6, 8]).each do |m, d|
+    alias_method :"__mg_wall_#{m}", m unless method_defined?(:"__mg_wall_#{m}")
+    define_method(m) do |*args|
+      return if mg_guard? && mg_guard_state == :patrol && !passable?(x, y, d)   # (con su piso: la pasabilidad de el)
+      send(:"__mg_wall_#{m}", *args)
+    end
+  end
+
   def mg_guard_think
     return if !mg_guard_active? || @starting || MGGuard.held?
     return if $game_system.map_interpreter.running? || $game_temp.message_window_showing || $game_player.move_route_forcing
