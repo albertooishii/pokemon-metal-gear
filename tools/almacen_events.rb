@@ -40,13 +40,13 @@ def almacen_events
                  [:left] * 20 + look_after(:left), touch: caught.("Victor"))              # (la pasarela del ascensor y la de la puerta norte)
   ev[21] = guard(21, 4, 21, "Whiskey", 6, [:right] * 19 + [:down] * 11 + look_after(:down) + [:left] * 19 + [:up] * 11 + look_after(:up),
                  touch: caught.("Whiskey"))
-  ev[22] = guard(22, 25, 11, "Yankee", 6, [:right] * 7 + [:down] * 16 + look_after(:down) + [:left] * 7 + [:up] * 16 + look_after(:up),
+  ev[22] = guard(22, 27, 11, "Yankee", 6, [:right] * 7 + [:down] * 16 + look_after(:down) + [:left] * 7 + [:up] * 16 + look_after(:up),
                  touch: caught.("Yankee"))
   # objetos (docs/almacen_1f.md; sin municion: aqui no hay armas)
   ev[30] = item_ball(30, 2, 26, ":CHAFFGRENADE")                 # a la izquierda, como en MGS1
   ev[31] = item_ball(31, 24, 33, ":GREATBALL")                   # abajo, donde estaba la granada
-  ev[32] = item_ball(32, 27, 31, ":SUPERPOTION")                 # en el mirador del pasillo (la Racion)
-  ev[33] = item_ball(33, 30, 12, ":ANTIDOTE")                    # al principio del pasillo derecho (por el gas)
+  ev[32] = item_ball(32, 29, 31, ":SUPERPOTION")                 # en el mirador del pasillo (la Racion)
+  ev[33] = item_ball(33, 32, 12, ":ANTIDOTE")                    # al principio del pasillo derecho (por el gas)
   tx, ty = AP["truck_door"]                                      # el camion: se sube por su rampa (al chocar con ella, como en el helipuerto)
   ev[42] = event(42, "Camion", tx, ty, [page(dir: 8, trigger: 1, list: cmds { door_enter NUKE_TRUCK, 4, 9, 8 })])
   # ascensor (a B1 y B2), en el muro de detras de la pasarela del medio (provisional: los sotanos aun no existen)
