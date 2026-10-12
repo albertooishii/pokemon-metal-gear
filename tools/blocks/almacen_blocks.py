@@ -96,10 +96,11 @@ draw_gate(R, d, C, NDOOR[0] * A, (NDOOR[1] + 1) * A, 11 * A, 0)
 # los dos "pisos": la planta de los fosos (y el pasillo que sube junto a la pasarela del medio) se ve mas alta que el pasillo
 # del camion (en el juego no lo esta): en el borde del pasillo de arriba, su barandilla (no se cruza) y, ya abajo, la cara
 # del desnivel (de lado: a media luz, mas oscura abajo) y su sombra en el suelo del pasillo del camion
-for k, xx in enumerate(range(27 * A, 27 * A + 7)):                               # (desde donde empieza el pasillo de arriba)
-    R(xx, 10 * A, xx + 1, 28 * A, lerp("#4a5650", "#2c3532", k / 6))
-R(27 * A, 10 * A, 27 * A + 1, 28 * A, "#66736c"); R(27 * A + 7, 11 * A, 27 * A + 11, 28 * A, (8, 12, 22, 80))
-R(27 * A, 10 * A - 3, 27 * A + 7, 10 * A, "#1e2328")                             # (arriba, el pie de la cara de la pasarela)
+for k, xx in enumerate(range(27 * A, 27 * A + 7)):                               # (bajo el pie de la cara de la pasarela)
+    R(xx, 11 * A, xx + 1, 28 * A, lerp("#4a5650", "#2c3532", k / 6))
+R(27 * A, 11 * A, 27 * A + 1, 28 * A, "#66736c"); R(27 * A + 7, 11 * A, 27 * A + 11, 28 * A, (8, 12, 22, 80))
+# empalme: donde la cara baja una fila mas que el pasillo de arriba, su esquina (el canto de la cara, de la fila del pasillo al pie)
+R(27 * A, 10 * A, 27 * A + 2, 11 * A - 3, "#56626a"); R(27 * A + 2, 10 * A, 27 * A + 3, 11 * A - 3, "#2f383d")
 for y in range(11, 28): F.edge_bits[(26, y)] = 4; F.edge_bits[(27, y)] = 2
 # persiana medio levantada (MGS1: Snake pasa gateando por debajo): la compuerta del Hangar a media altura, en una cara de
 # muro de alto 3; por arriba (el almacen) se ve su tapa fina
