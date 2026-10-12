@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Soldados Genoma muertos del pasillo de los muertos del almacen B2 (los mato el Ninja), con el traje y la mascara de gas, en varias posturas
 y reutilizando lo que ya hay: tirados (genome_down_gas, sin las estrellas de aturdido; y su reflejo) y sentados contra la pared (el
-dormido, genome_sleep, sin las Z, con los colores del traje de gas y la cabeza del de gas (capucha y mascara); y su reflejo) y boca abajo con la cabeza hacia abajo (el de gas de espaldas, dado la vuelta). Quietos: los 16 fotogramas iguales.
-Salida: work/blocks/genome_dead_{1..5}.png y la muestra work/capturas/genome_muertos.png; con --install, a Graphics/Characters (solo con el
+dormido, genome_sleep, sin las Z, con los colores del traje de gas y la cabeza del de gas (capucha y mascara); y su reflejo) boca abajo con la cabeza hacia abajo (el de gas de espaldas, dado la vuelta) y tirado con la cabeza hacia arriba (el tirado, girado). Quietos: los 16 fotogramas iguales.
+Salida: work/blocks/genome_dead_{1..6}.png y la muestra work/capturas/genome_muertos.png; con --install, a Graphics/Characters (solo con el
 visto bueno del autor).
 Uso: python3 tools/genome_dead.py [--install]"""
 import sys
@@ -45,9 +45,18 @@ pa[op & (((b * 10 > g * 8) & (r + g + b > 150)) | ((r > 150) & (g < 90)))] = (13
 pa[op & (r < 30) & (g < 10) & (b > r - 5) & (b > 10)] = (3, 1, 2, 255)            # (y su contorno morado, como el resto)
 prone = ImageOps.flip(Image.fromarray(pa))
 
+# tirado con la cabeza hacia arriba (el que estrella el Ninja): el tirado, girado (sin su sombra, que no gira: lleva una debajo)
+la = np.asarray(lying).copy(); la[la[..., 3] < 255] = 0
+body = Image.fromarray(la).rotate(-90, expand=True); body = body.crop(body.getbbox())
+upright = Image.new("RGBA", (64, 64), (0, 0, 0, 0)); ox, oy = (64 - body.width) // 2, 60 - body.height   # (en un fotograma de 64x64, apoyado abajo)
+from PIL import ImageDraw
+ImageDraw.Draw(upright).ellipse((ox - 4, oy + 6, ox + body.width + 4, 64), fill=(30, 36, 48, 80))   # su sombra en el suelo, debajo de todo el cuerpo
+upright.alpha_composite(body, (ox, oy))
+
 VARIANTS = [("genome_dead_1", lying, down_size), ("genome_dead_2", ImageOps.mirror(lying), down_size),
             ("genome_dead_3", sitting, sleep_size), ("genome_dead_4", ImageOps.mirror(sitting), sleep_size),
-            ("genome_dead_5", prone, Image.open(CH + "trainer_GENOMESOLDIER_gas.png").size)]
+            ("genome_dead_5", prone, Image.open(CH + "trainer_GENOMESOLDIER_gas.png").size),
+            ("genome_dead_6", upright, (upright.width * 4, upright.height * 4))]
 for name, fr, size in VARIANTS:
     sheet = Image.new("RGBA", size, (0, 0, 0, 0))
     for row in range(4):

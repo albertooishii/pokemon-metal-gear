@@ -202,11 +202,11 @@ def stage(name):                                                                
     dg = (g0 != g1).any(-1).reshape(H, A, W, A).any((1, 3)); do = (o0 != o1).any(-1).reshape(H, A, W, A).any((1, 3))
     STAGES.append((name, sorted((int(x), int(y)) for y, x in zip(*np.where(dg | do))), g1, o1)); _snaps.append((g1, o1))
 # los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
-# pared, 5 boca abajo) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
+# pared, 5 boca abajo, 6 tirado con la cabeza hacia arriba) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
 # la esquina; SMASHED: el que el Ninja estrella contra el muro, a la derecha de la puerta del laboratorio
-BODIES = [(35, 22, 1, 22, 7), (52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (50, 21, 5, 13, 5), (49, 23, 1, 25, 8), (39, 20, 5, 13, 5)]
+BODIES = [(35, 22, 1, 22, 7), (52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (50, 20, 5, 13, 5), (49, 23, 1, 25, 8), (39, 20, 6, 13, 5)]
 DYING, SMASHED = BODIES[5], BODIES[6]
-def body_pool(k, b): bx, by, v, rx, ry = b; pool(bx * A + (8 if v < 3 or v == 5 else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
+def body_pool(k, b): bx, by, v, rx, ry = b; pool(bx * A + (8 if v not in (3, 4) else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
 br = rng(417)                                                                   # 1. la matanza
 for _ in range(40):
     cx, cy = int(br.integers(48 * A + 4, 54 * A - 4)), int(br.integers(23 * A + 6, 30 * A - 4)); n_ = int(br.integers(3, 8))
