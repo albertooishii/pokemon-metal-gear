@@ -163,6 +163,7 @@ tops = {(x, t) for a, b, t, bt in STAIRS.values() for x in range(a, b + 1)}
 for (x, y) in UP:                                                               # bordes: todo lo que no es 2F, salvo la escalera de debajo
     F.up_bits[(x, y)] = sum(bit for (dx, dy), bit in (((0, 1), 1), ((-1, 0), 2), ((1, 0), 4), ((0, -1), 8))
                             if (x + dx, y + dy) not in UP and (x + dx, y + dy) not in tops)
+for x in LIFT: F.up_bits[(x, LIFT_Y + 1)] &= ~8                                  # (la puerta del ascensor: se entra desde la pasarela)
 F.upper |= UP
 # barandillas: las de frente (tapan a quien va por la pasarela) y las laterales, de la pasarela a su escalera
 XM, XW, XE = 25 * A - 6, 4 * A - 6, 35 * A                                      # laterales: el del medio (lado este), el del oeste y el del este
@@ -237,12 +238,19 @@ class UpRoom:
 UP_BOXES = [(23, 9)]
 for bx, by in UP_BOXES: Room.steel_boxes(UpRoom(), bx, by, 1, cols=1)
 
-walk = (HALL | stair_cells | VIEW | RAMP | {(x, 34) for x in ALCOVES} | CRAWL | set().union(*(cells(a, 19, b, 19) for a, b in BAYS))) - F.blocked
+# la cabina del ascensor (detras de la puerta, dentro del muro): suelo 4x2 y el hueco de la puerta, transitables y sin
+# prioridad (por fuera se ve el muro; la pinta el plugin con Snake dentro: ascensor.rb, CABINS => x0, y0 = 8, 9). Todo su
+# rectangulo (6x5) sin prioridad: si no, el muro se pintaria por encima de la cabina
+CAB_X0, CAB_Y0 = LIFT[0] - 2, LIFT_Y - 4
+CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0], CAB_Y0 + 3, LIFT[1], CAB_Y0 + 4)
+for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cells(CAB_X0, CAB_Y0, CAB_X0 + 5, CAB_Y0 + 4)
+
+walk = ((HALL | stair_cells | VIEW | RAMP | {(x, 34) for x in ALCOVES} | CRAWL | set().union(*(cells(a, 19, b, 19) for a, b in BAYS))) - F.blocked) | CABIN
 F.blocked -= F.upper
 n = F.save("almacen", "Shadow Moses Nuke Storage", walk,
            extra_tiles={f"shut_{x}_{y}": shut[y * A:(y + 1) * A, x * A:(x + 1) * A] for x, y in sorted(SHUT_CELLS)})
 json.dump({"upper": sorted(UP), "stairs_top": [(x, t) for a, b, t, bt in STAIRS.values() for x in range(a, b + 1)],
-           "stairs_bottom": [(x, bt) for a, b, t, bt in STAIRS.values() for x in range(a, b + 1)], "lift": list(LIFT), "lift_y": LIFT_Y,
+           "stairs_bottom": [(x, bt) for a, b, t, bt in STAIRS.values() for x in range(a, b + 1)], "lift": list(LIFT), "lift_y": LIFT_Y, "cabin": sorted(CABIN),
            "exit": [[x, 40] for x in range(GATE[0], GATE[1] + 1)], "arrive": [[x, 39] for x in range(GATE[0], GATE[1] + 1)],
            "shutter": sorted(SHUT_CELLS), "hall_side": [[x, 27] for x in range(SHUTTER[0], SHUTTER[1] + 1)], "alcoves": [[x, 34] for x in ALCOVES],
            "truck_door": [TRUCK[0] + 1, TRUCK[1] + TRUCK[3]], "window": sorted({(x, 29) for x, _ in VIEW})},

@@ -53,11 +53,10 @@ def almacen_events
   # de la pasarela): con los prismaticos, el almacen desde el camion, sin verse a si mismo (objetos.rb)
   tx, ty = AP["truck_door"]                                      # el camion: se sube por su rampa (al chocar con ella, como en el helipuerto)
   ev[42] = event(42, "Camion", tx, ty, [page(dir: 8, trigger: 1, list: cmds { door_enter NUKE_TRUCK, 4, 9, 8 })])
-  # ascensor (a B1 y B2), en el muro de detras de la pasarela del medio (provisional: los sotanos aun no existen)
+  # ascensor (a B1 y B2; los sotanos aun no existen: el panel lo dice), el de siempre (hangar_events.rb: lift_events); la cabina,
+  # detras del muro de la pasarela del ascensor (ascensor.rb: CABINS => x0, y0 = 8, 9)
   lx0, lx1 = AP["lift"]; ly = AP["lift_y"]
-  use = cmds { if_script("MGAlert.lift_ok?(\"el ascensor\")") { say "Aún no se puede bajar a los sótanos." } }
-  ev[40] = event(40, "Puerta del ascensor", lx0, ly, [page(graphic: "door_block", dir: 2, list: use)])
-  ev[41] = event(41, "Puerta del ascensor", lx1, ly, [page(graphic: "door_lift", dir: 2, list: use)])
+  lift_events(ev, [40, 41, 60, 61], lx0 - 2, ly - 4, [lx1 + 1, ly])
   ev
 end
 

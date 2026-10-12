@@ -1,5 +1,6 @@
 #===============================================================================
-# Pokemon Metal Gear: ascensor de la instalacion (Hangar 1F / sotanos B1 y B2), con la cabina dentro del propio mapa.
+# Pokemon Metal Gear: ascensores de la instalacion (Hangar 1F / sotanos B1 y B2; almacen de cabezas nucleares 1F / B1 y B2), con
+# la cabina dentro del propio mapa. Cada edificio es un grupo de CABINS: de un ascensor se baja a las plantas de su grupo.
 #   - Fuera, el boton del panel junto a la puerta (MGElevator.call) abre las hojas (las de siempre: door_lift).
 #   - La cabina esta detras de la puerta (6x5 casillas: x0, y0 en CABINS; puerta en las columnas x0+2..x0+3, fila y0+4).
 #     Por fuera se ve el muro; con Snake dentro se pinta la cabina (Pictures/lift_cabin, y lift_cabin_front por encima de
@@ -10,7 +11,8 @@
 #===============================================================================
 module MGElevator
   FLOORS = ["1F", "B1", "B2"]
-  CABINS = { 78 => ["1F", 12, 11], 86 => ["B1", 5, -1], 88 => ["B2", 17, 5] }                        # mapa => [planta, x0, y0] (tools/*_events.rb)
+  CABINS = { 78 => ["1F", 12, 11, :hangar], 86 => ["B1", 5, -1, :hangar], 88 => ["B2", 17, 5, :hangar],   # mapa => [planta, x0, y0,
+             92 => ["1F", 8, 9, :nuke] }                                                                     #   edificio] (tools/*_events.rb)
   DOOR_NAME = "Puerta del ascensor"
   LIGHT_X, LIGHT_Y = 69, 2                                                      # luces del panel de la cabina (arte: tools/lift_cabin.py)
   module_function
@@ -54,7 +56,7 @@ module MGElevator
     opts = FLOORS.map { |f| f == cur ? _INTL("{1} (aquí)", f) : f } + [_INTL("Cancelar")]
     i = pbMessage(_INTL("¿A qué planta?"), opts, opts.length - 1)
     @pick = (i < FLOORS.length && FLOORS[i] != cur) ? FLOORS[i] : nil
-    if @pick && CABINS.none? { |_, c| c[0] == @pick }                         # (aun no existe)
+    if @pick && CABINS.none? { |_, c| c[0] == @pick && c[3] == cabin[3] }     # (aun no existe)
       pbMessage(_INTL("Todavía no hace falta bajar a {1}.", @pick)); @pick = nil
     end
     @pick
@@ -67,7 +69,7 @@ module MGElevator
     dest = choose(cur) or return
     animate(0)
     ride(cur, dest)
-    map_id, (_, x1, y1) = CABINS.find { |_, c| c[0] == dest }
+    map_id, (_, x1, y1) = CABINS.find { |_, c| c[0] == dest && c[3] == cabin[3] }
     _, x0, y0 = cabin
     $game_temp.player_new_map_id = map_id
     $game_temp.player_new_x = x1 + ($game_player.x - x0); $game_temp.player_new_y = y1 + ($game_player.y - y0)
