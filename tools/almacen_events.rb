@@ -44,7 +44,7 @@ def almacen_events
                  touch: caught.("Yankee"))
   # objetos (docs/almacen_1f.md; sin municion: aqui no hay armas)
   ev[30] = item_ball(30, 2, 26, ":CHAFFGRENADE")                 # a la izquierda, como en MGS1
-  ev[31] = item_ball(31, 24, 33, ":GREATBALL")                   # abajo, donde estaba la granada
+  ev[31] = item_ball(31, 22, 34, ":GREATBALL")                   # abajo, donde estaba la granada (en un hueco entre cajas)
   ev[32] = item_ball(32, 29, 31, ":SUPERPOTION")                 # en el mirador del pasillo (la Racion)
   ev[33] = item_ball(33, 32, 12, ":ANTIDOTE")                    # al principio del pasillo derecho (por el gas)
   look = cmds { script "MGBinoculars.use(nil, from: [#{AP['truck_door'][0]}, #{AP['truck_door'][1] - 2}])" }   # la ventana del mirador

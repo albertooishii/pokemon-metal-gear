@@ -42,8 +42,9 @@ WARHEADS = [(5, 22, 26), (9, 22, 26)]                                           
 TARP = (13, 22, 15, 26)                                                         # lona verde sobre los fosos
 TRUCK = (30, 14, 3, 5)                                                          # el camion (el del helipuerto: x, y, ancho, alto de la caja; su rampa,
                                                                                 #   abierta, en la fila de debajo: por ella se sube)
-BOXES = list(range(16, 27, 2))                                                  # contenedores contra el muro este (x 35-36), de dos en dos filas
-ALCOVES = [4, 8, 12, 16, 20]                                                    # huecos del muro sur (fila 34)
+BOXES = [16, 19, 22, 25]                                                        # torres de cajas de acero contra el muro este (x 35-36), con huecos
+ALCOVES = list(range(4, 23, 3))                                                 # huecos entre las torres de cajas del muro sur (filas 33-34)
+SOUTH = [x for x in range(2, 24, 3)]                                            # esas torres (dos de ancho), de x a x+1
 SHUTTER = (32, 35)                                                              # persiana medio levantada (columnas), filas 28-30 (se gatea)
 RAMP = cells(31, 31, 36, 39)                                                    # rampa del pasillo
 VIEW = cells(29, 30, 30, 39)                                                    # pasarela del mirador (dos de ancho)
@@ -62,7 +63,7 @@ def UF(x0, y0, x1, y1, c): U(x0, y0, x1, y1, c, F.front)
 # =============================== SUELOS ===============================
 pit_cells = set().union(*(cells(x, y, x + w - 1, y + h - 1) for x, y, w, h in PITS))
 stair_cells = set().union(*(cells(a, t, b, bt) for a, b, t, bt in STAIRS.values()))
-F.paint(HALL | stair_cells | {(x, 34) for x in ALCOVES} | cells(SHUTTER[0], 28, SHUTTER[1], 30), NUKE_FLOOR)
+F.paint(HALL | stair_cells | cells(2, 34, 24, 34) | cells(SHUTTER[0], 28, SHUTTER[1], 30), NUKE_FLOOR)
 F.paint(RAMP | cells(GATE[0], 40, GATE[1], 40), SLAB)
 G = F.G                                                                         # la rampa baja hacia la persiana: mas oscura arriba
 for k, yy in enumerate(range(31 * A, 37 * A)):
@@ -75,8 +76,6 @@ for x, y in LANE: G[y * A:(y + 1) * A, x * A:(x + 1) * A] = (G[y * A:(y + 1) * A
 F.walls([(23, 36, 4, "steel", False), (2, 22, LIFT_Y, "steel", False)], set())   # muros del fondo: sobre la pasarela de la puerta norte y
 F.hcaps([(23, 36, 1, False, False), (2, 20, LIFT_Y - 3, False, False)])         #   detras de la del ascensor, con su grosor por arriba
 F.caps([(0, 1, 0, H - 1), (37, 38, 0, H - 1), (21, 22, 1, LIFT_Y - 3)])          # muros de los lados (y el de entre los dos fondos)
-for x0, x1 in ((2, 3), (5, 7), (9, 11), (13, 15), (17, 19), (21, 24)):           # muro sur de la planta (grueso), con sus huecos
-    F.hcaps([(x0, x1, 34, False, False)])                                       #   para esconderse: un hueco de una casilla con el muro detras
 F.hcaps([(2, 24, 35, False, False)])
 F.caps([(25, 28, 28, 40)])                                                      # entre la planta y el pasillo
 F.hcaps([(28, 31, 40, False, False), (36, 36, 40, False, False)])                # muro sur del pasillo, con la compuerta del Canon
@@ -188,7 +187,8 @@ sh = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0))                              
 ImageDraw.Draw(sh).rounded_rectangle((tx * A + 3, ty * A + 8, (tx + tw) * A - 1, (ty + th) * A + 5), 4, fill=(8, 12, 22, 105))
 under = F.obj.copy(); under.alpha_composite(sh); under.alpha_composite(F.obj); F.obj = under; F.d = d = ImageDraw.Draw(F.obj)
 F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= {(x, ty - 1) for x in range(tx, tx + tw)}
-for y in BOXES: Room.steel_boxes(F, 35, y, 2, cols=1)                           # contenedores apilados contra el muro este
+for y in BOXES: Room.steel_boxes(F, 35, y, 2, cols=1)                           # cajas de acero apiladas contra el muro este y el sur, de
+for x in SOUTH: Room.steel_boxes(F, x, 33, 2, cols=1)                           #   dos en dos, con un hueco entre torre y torre para esconderse
 # pasarela del mirador: su barandilla, a lo largo del lado de la rampa (se sube por abajo)
 barandilla.rail_v_px(R, 31 * A - 5, 30 * A, 39 * A, 39 * A, False, True)
 barandilla.cast(lambda: F.obj, None)
