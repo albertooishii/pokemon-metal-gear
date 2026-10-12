@@ -79,10 +79,12 @@ module MGCamera
     out
   end
 
-  # Pegado a la pared (no se puede seguir hacia arriba): las camaras, que miran hacia abajo desde ella, no te ven (MGS1)
-  def against_wall?
+  # Pegado a la pared de la que cuelga la camara (no se puede seguir hacia ella: arriba, o hacia su lado en un muro
+  # lateral): no te ve (MGS1)
+  def against_wall?(c)
     x, y = $game_player.x, $game_player.y
-    !$game_map.passable?(x, y, 8, $game_player) || !$game_map.passable?(x, y - 1, 2, $game_player)
+    d = c.mg_camera_side ? (c.mg_camera_side < 0 ? 6 : 4) : 8; ox, oy = MGGuard::DIRS[d]
+    !$game_map.passable?(x, y, d, $game_player) || !$game_map.passable?(x + ox, y + oy, 10 - d, $game_player)
   end
 
   def update
@@ -91,7 +93,7 @@ module MGCamera
     return if (@cool || 0) > System.uptime
     cameras.each do |c|
       next if MGLevel.map? && c.mg_camera_upper? != MGLevel.upper?($game_player)   # (otro piso)
-      next if !c.mg_camera_side && against_wall?                                # (la de un muro lateral si te ve)
+      next if against_wall?(c)
       next if !cells(c).include?([$game_player.x, $game_player.y])
       @cool = System.uptime + 3
       $scene.spriteset(c.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, c.x, c.y, true, 3)
