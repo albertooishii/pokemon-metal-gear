@@ -63,8 +63,20 @@ module MGPause
                "Snake: Sí.",
                "... No sé quién puede ser ese tipo.",
                "Snake: Ya veo..."],
-      meryl: ["¿Hay Voltorb enterrados? Bien, si usa el detector de minas, podrá verlos en la pantalla de su radar."] }]
+      meryl: ["¿Hay Voltorb enterrados? Bien, si usa el detector de minas, podrá verlos en la pantalla de su radar."] }],
+    92 => [-> { true }, {                                                # el almacen de cabezas nucleares (MGS1, al volver a llamar)
+      campbell: ["Snake, tiene que rescatar al Dr. Emmerich, el ingeniero de Metal Gear.",
+                 "Naomi: Seguramente está preso en el sótano del segundo piso del Edificio Almacén de Cabezas Nucleares.",
+                 "Snake, no dispare su arma en ese piso."],
+      meryl: ["El Dr. Emmerich debe de estar en la zona del laboratorio en el sótano del 2.º piso.",
+              "En esa zona disparar con armas pesadas está prohibido.",
+              "Una explosión podría hacer que se filtrase material nuclear de una o más cabezas nucleares, y eso sería algo muy grave.",
+              "Por favor, tenga cuidado.",
+              "Por lo visto van equipados con máscaras antigás.",
+              "Porque se supone que no pueden utilizar armas pesadas.",
+              "Snake: ¿Quiere decir entonces que usan armas químicas?"] }]
   }
+  ZONE_CALLS[93] = ZONE_CALLS[92]                                        # (y dentro de su camion)
   def self.zone_lines(who) = (z = ZONE_CALLS[$game_map&.map_id]) && z[0].call ? z[1][who]&.map { |l| _INTL(l) } : nil
 
   # Consejo de supervivencia de Miller segun la zona: los tipos de Pokemon que llevan los Genoma de alli
@@ -159,8 +171,15 @@ module MGPause
            "En países como Camboya y Nicaragua, la muerte y mutilación de víctimas inocentes sigue mucho después del final de las guerras.",
            "Y no es culpa suya. Son tremendamente sensibles: a la más mínima sacudida, explotan. La culpa es de quien los entierra.",
            "Es muy fácil enterrar Voltorb, sabes, pero sacarlos de ahí es otra historia muy distinta. Requiere más tiempo y esfuerzo del que nadie esté dispuesto a emplear.",
-           "Las superpotencias deben donar más detectores y otros equipos para sacarlos. Es lo menos que podemos hacer tras enterrarlos."]
+           "Las superpotencias deben donar más detectores y otros equipos para sacarlos. Es lo menos que podemos hacer tras enterrarlos."],
+    92 => ["Snake, es un almacén de cabezas nucleares.",
+           "Snake: ¿Están todos llenos de cabezas nucleares?",
+           "Sí. Pero les han quitado los mecanismos detonadores.",
+           "Snake: O sea, que no debo preocuparme de que la isla se convierta en puro humo, ¿no?",
+           "Pero si las cajas están dañadas, pueden filtrar materiales nucleares.",
+           "Por favor, asegúrate de que no utilizas armas por aquí."]
   }
+  NASTASHA_ZONE[93] = NASTASHA_ZONE[92]
 
   # Consejo de Nastasha (equipo y objetos) segun la zona, si el ultimo objeto no tiene comentario
   def self.nastasha_tip
@@ -424,8 +443,11 @@ MenuHandlers.add(:pause_menu, :miller, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     if (l = MGPause.story_lines(:miller)) then MGPause.say_lines(:miller, l)
-    elsif (k = rand(4)) < 2                                             # (de vez en cuando, como en MGS1, una de sus charlas)
-      if k == 0
+    elsif (k = rand(5)) < 3                                             # (de vez en cuando, como en MGS1, una de sus charlas)
+      if k == 2
+        pbMessage(_INTL("Miller: La voz interior que le avisa de un peligro cercano... no se aprende en las maniobras."))
+        pbMessage(_INTL("Miller: Tiene que haber sobrevivido a algunos peligros... haber visto amigos saltar por los aires antes de aprender el truco."))
+      elsif k == 0
         pbMessage(_INTL("Miller: También es importante poder controlar las funciones corporales."))
         pbMessage(_INTL("Miller: Nunca se sabe cuándo va a empezar una larga aventura, por lo que debe estar preparado para sentarse ante el monitor mucho rato si hace falta."))
       else
