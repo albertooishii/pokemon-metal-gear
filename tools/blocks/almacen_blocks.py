@@ -46,7 +46,7 @@ BOXES = list(range(16, 27, 2))                                                  
 ALCOVES = [4, 8, 12, 16, 20]                                                    # huecos del muro sur (fila 34)
 SHUTTER = (32, 35)                                                              # persiana medio levantada (columnas), filas 28-30 (se gatea)
 RAMP = cells(31, 31, 36, 39)                                                    # rampa del pasillo
-VIEW = cells(29, 31, 30, 39)                                                    # pasarela del mirador (dos de ancho)
+VIEW = cells(29, 30, 30, 39)                                                    # pasarela del mirador (dos de ancho)
 GATE = (32, 35)                                                                 # compuerta del Canon (abierta), muro sur del pasillo (fila 40)
 NUKE_FLOOR = ramp("#3d4943", "#414d47", "#45514b", "#49554f")[dither_levels(0.3 + periodic(128, 161, ((12, 1.0), (3, 0.3))) * 0.45, 4, 0.25)].copy()
 for g in (0, 32, 64, 96):                                                       # paneles verdosos de 2x2 casillas (MGS1)
@@ -114,6 +114,11 @@ for k, yy in enumerate(range(Y + 1, Y + 13)): R(X + 1, yy, X + 11, yy + 1, lerp(
 for k in range(5): R(X + 2 + k, Y + 6 - k, X + 3 + k, Y + 7 - k, "#7f9c94")      # reflejo
 R(X + 1, Y + 7, X + 11, Y + 8, "#2a3137")                                        # travesano
 R(X - 1, Y + 14, X + 13, Y + 16, "#5a666e")                                      # alfeizar
+# la pasarela del mirador llega hasta la cara: sobre ella, la cara acaba una fila antes, con su pie y su sombra
+o = np.asarray(F.obj).copy(); o[30 * A:31 * A + 6, 29 * A:31 * A] = 0; F.obj = Image.fromarray(o); F.d = d = ImageDraw.Draw(F.obj)
+R(29 * A, 30 * A - 3, 31 * A, 30 * A, "#2a3137")
+for x in (29, 30): F.shadow(x * A, 30 * A, (x + 1) * A)
+F.blocked -= cells(29, 30, 30, 30)
 # compuerta del Canon (abierta, como la salida de la puerta de carga): hueco oscuro y felpudo de rayas
 ex0, ex1, ey = GATE[0] * A, (GATE[1] + 1) * A, 40 * A
 for k, yy in enumerate(range(ey, ey + A)): R(ex0, yy, ex1, yy + 1, lerp("#2b3338", "#0d1116", k / (A - 1)))
@@ -185,9 +190,9 @@ under = F.obj.copy(); under.alpha_composite(sh); under.alpha_composite(F.obj); F
 F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= {(x, ty - 1) for x in range(tx, tx + tw)}
 for y in BOXES: Room.steel_boxes(F, 35, y, 2, cols=1)                           # contenedores apilados contra el muro este
 # pasarela del mirador: su barandilla, a lo largo del lado de la rampa (se sube por abajo)
-barandilla.rail_v_px(R, 31 * A - 5, 31 * A, 39 * A, 39 * A, False, True)
+barandilla.rail_v_px(R, 31 * A - 5, 30 * A, 39 * A, 39 * A, False, True)
 barandilla.cast(lambda: F.obj, None)
-for y in range(31, 39): F.edge_bits[(30, y)] = 4; F.edge_bits[(31, y)] = 2
+for y in range(30, 39): F.edge_bits[(30, y)] = 4; F.edge_bits[(31, y)] = 2
 
 walk = (HALL | stair_cells | VIEW | RAMP | {(x, 34) for x in ALCOVES} | CRAWL) - F.blocked
 F.blocked -= F.upper
@@ -197,6 +202,6 @@ json.dump({"upper": sorted(UP), "stairs_top": [(x, t) for a, b, t, bt in STAIRS.
            "stairs_bottom": [(x, bt) for a, b, t, bt in STAIRS.values() for x in range(a, b + 1)], "lift": list(LIFT), "lift_y": LIFT_Y,
            "exit": [[x, 40] for x in range(GATE[0], GATE[1] + 1)], "arrive": [[x, 39] for x in range(GATE[0], GATE[1] + 1)],
            "shutter": sorted(SHUT_CELLS), "hall_side": [[x, 27] for x in range(SHUTTER[0], SHUTTER[1] + 1)], "alcoves": [[x, 34] for x in ALCOVES],
-           "truck_door": [TRUCK[0] + 1, TRUCK[1] + TRUCK[3]], "window": sorted({(x, 30) for x, _ in VIEW})},
+           "truck_door": [TRUCK[0] + 1, TRUCK[1] + TRUCK[3]], "window": sorted({(x, 29) for x, _ in VIEW})},
           open(OUT + "almacen_points.json", "w"))
 print(f"almacen 1F: {n} tiles")
