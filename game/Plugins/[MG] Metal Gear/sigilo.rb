@@ -250,6 +250,7 @@ class Game_Event
 
   alias __mg_guard_update update unless method_defined?(:__mg_guard_update) || private_method_defined?(:__mg_guard_update)
   def update
+    return if mg_guard? && MGCodec.busy?                                 # (en el codec, quietos: MGCodec.busy?)
     __mg_guard_update
     mg_guard_think if mg_guard?
   end

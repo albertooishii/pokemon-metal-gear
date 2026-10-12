@@ -264,6 +264,7 @@ class PokemonPauseMenu_Scene
     @static = Bitmap.new(80, 96)
     @sprites["left"].z = @sprites["right"].z = 1
     MGCodecFX.attach(@viewport, @sprites["left"], @sprites["right"])   # verde y lineas del monitor, como en las llamadas
+    MGCodec.menu = true                                                 # (mientras, los guardias no se mueven)
     pbSEPlay("MGS codec open")
   end
 
@@ -321,6 +322,7 @@ class PokemonPauseMenu_Scene
   end
 
   def pbEndScene
+    MGCodec.menu = false
     MGCodecFX.detach
     @sprites["freq"].bitmap&.dispose
     @sprites.delete("freq").dispose; @sprites.delete("left").dispose

@@ -10,14 +10,20 @@ module MGCodec
   module_function
 
   def active? = !@sprites.nil?
+  # en una llamada, sonando o con el codec del menu abierto: los guardias se quedan quietos (sigilo.rb)
+  def busy? = active? || @ringing || @menu
+  def menu=(on); @menu = on; end
 
   def call(who, freq)
     pbSEPlay("MGS codec")                                       # te llaman: suena el codec
+    @ringing = true
     t = System.uptime
     while System.uptime - t < 2.2
       Graphics.update; Input.update; pbUpdateSceneMap
     end
     open(who, freq, false)
+  ensure
+    @ringing = false
   end
 
   # outgoing = false cuando la llamada la recibe Snake (ya sono el aviso); si llama el, suena la apertura
@@ -155,6 +161,12 @@ alias __mg_name_pbMessageDisplay pbMessageDisplay unless Object.private_method_d
 def pbMessageDisplay(msgwindow, message, *args) = __mg_name_pbMessageDisplay(msgwindow, mg_player_name(message), *args)
 
 class Scene_Map
+  alias __mg_codec_update update unless method_defined?(:__mg_codec_update) || private_method_defined?(:__mg_codec_update)
+  def update(*args)
+    MGCodec.menu = false                                                 # (el mapa sigue: el codec del menu ya se cerro)
+    __mg_codec_update(*args)
+  end
+
   alias __mg_codec_update_spritesets updateSpritesets unless method_defined?(:__mg_codec_update_spritesets) || private_method_defined?(:__mg_codec_update_spritesets)
   def updateSpritesets(*args)
     __mg_codec_update_spritesets(*args)
