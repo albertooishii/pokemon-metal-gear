@@ -49,7 +49,7 @@ def almacen_events
   ev[33] = item_ball(33, 32, 12, ":ANTIDOTE")                    # al principio del pasillo derecho (por el gas)
   wx, wy = AP["window"]                                          # la ventana del mirador: con los prismaticos, el almacen de la
   ev[43] = event(43, "Ventana", wx, wy, [page(list: cmds {       #   persiana hacia arriba (desde el camion)
-    script "MGBinoculars.use(nil, from: [#{AP['truck_door'][0]}, #{AP['truck_door'][1] - 2}], max_y: #{AP['shutter'][0][1] - 1})"
+    script "MGBinoculars.use(nil, from: [#{AP['truck_door'][0]}, #{AP['truck_door'][1] - 2}])"   # (sin verse a si mismo: objetos.rb)
   })])
   tx, ty = AP["truck_door"]                                      # el camion: se sube por su rampa (al chocar con ella, como en el helipuerto)
   ev[42] = event(42, "Camion", tx, ty, [page(dir: 8, trigger: 1, list: cmds { door_enter NUKE_TRUCK, 4, 9, 8 })])

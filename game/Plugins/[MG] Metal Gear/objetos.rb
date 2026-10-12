@@ -181,6 +181,7 @@ end
 # Prismaticos: camara libre
 #-------------------------------------------------------------------------------
 module MGBinoculars
+  RADIUS, SEP = 150, 92                                              # los dos circulos del visor (radio y separacion de su centro), px
   module_function
 
   # Visor: negro salvo dos circulos (devuelve [viewport, sprite])
@@ -188,7 +189,7 @@ module MGBinoculars
     w, h = Graphics.width, Graphics.height
     vp = Viewport.new(0, 0, w, h); vp.z = 5300
     mask = Sprite.new(vp); mask.bitmap = Bitmap.new(w, h); pbSetSmallFont(mask.bitmap)
-    r = 150; cy = h / 2; cxs = [(w / 2) - 92, (w / 2) + 92]
+    r = RADIUS; cy = h / 2; cxs = [(w / 2) - SEP, (w / 2) + SEP]
     h.times do |y|
       spans = cxs.filter_map do |cx|
         dy = y - cy; next if dy.abs >= r
@@ -202,11 +203,13 @@ module MGBinoculars
     [vp, mask]
   end
 
-  # el centro del visor, al menos AHEAD casillas por delante de Snake en la direccion en que mira
+  # lo que se ve por el visor (el borde de sus circulos), al menos AHEAD casillas por delante de Snake hacia donde mira
   def ahead(p, dx, dy, w, h)
     rx, ry = Game_Map::REAL_RES_X, Game_Map::REAL_RES_Y
     ox, oy = w / 2.0 / Game_Map::TILE_WIDTH, h / 2.0 / Game_Map::TILE_HEIGHT
-    lx, ly = ((p.x + 0.5 + (dx * AHEAD) - ox) * rx).round, ((p.y + 0.5 + (dy * AHEAD) - oy) * ry).round
+    ex, ey = (SEP + RADIUS).to_f / Game_Map::TILE_WIDTH, RADIUS.to_f / Game_Map::TILE_HEIGHT   # (del centro del visor a su borde)
+    lx = ((p.x + 0.5 + (dx * (AHEAD + 0.5 + ex)) - ox) * rx).round   # (de la mitad de su casilla: su borde, AHEAD mas alla)
+    ly = ((p.y + 0.5 + (dy * (AHEAD + 0.5 + ey)) - oy) * ry).round
     $game_map.display_x = dx > 0 ? [$game_map.display_x, lx].max : [$game_map.display_x, lx].min if dx != 0
     $game_map.display_y = dy > 0 ? [$game_map.display_y, ly].max : [$game_map.display_y, ly].min if dy != 0
   end
@@ -235,15 +238,15 @@ module MGBinoculars
 
   # Uso libre desde la mochila: camara con la cruceta. Con target ([x, y], en escenas), no se sale hasta encontrar
   # ese punto (en el centro del visor): el visor se queda puesto para la conversacion, hasta hide_view. from: donde
-  # empieza a mirar (si no, desde Snake). En escenas se puede mirar un poco por encima del mapa (el cielo). max_y: la fila
-  # mas baja que puede quedar en el centro del visor (p. ej. por una ventana: de ella hacia arriba)
-  # Libre (sin target), siempre hacia donde mira Snake: el visor empieza dos casillas por delante y no se acerca mas ni mira
-  # hacia atras (AHEAD)
+  # empieza a mirar (si no, desde Snake). En escenas se puede mirar un poco por encima del mapa (el cielo)
+  # Libre (sin target), siempre hacia donde mira Snake: lo que se ve por el visor empieza dos casillas por delante de el (AHEAD)
+  # y no se acerca mas ni mira hacia atras: Snake no se ve a si mismo
   AHEAD = 2
-  def use(target = nil, from: nil, max_y: nil)
+  def use(target = nil, from: nil)
     w, h = Graphics.width, Graphics.height
     p = $game_player; dx, dy = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }[p.direction]
-    $game_player.center(*(from || (target ? [p.x, p.y] : [p.x + (dx * AHEAD), p.y + (dy * AHEAD)])))
+    $game_player.center(*(from || [p.x, p.y]))
+    ahead(p, dx, dy, w, h) if !target
     vp, mask = build_mask
     pbSEPlay("GUI sel decision")
     step = Game_Map::REAL_RES_X / 4
@@ -257,7 +260,6 @@ module MGBinoculars
       my = ($game_map.height - (h.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
       $game_map.display_x = $game_map.display_x.clamp(0, [mx, 0].max)
       $game_map.display_y = $game_map.display_y.clamp(target ? -3 * Game_Map::REAL_RES_Y : 0, [my, 0].max)
-      $game_map.display_y = [$game_map.display_y, ((max_y + 0.5) * Game_Map::REAL_RES_Y) - (h / 2.0 / Game_Map::TILE_HEIGHT * Game_Map::REAL_RES_Y)].min if max_y
       ahead(p, dx, dy, w, h) if !target
       break if target ? centered?(*target) : (Input.trigger?(Input::BACK) || Input.trigger?(Input::USE))
     end
