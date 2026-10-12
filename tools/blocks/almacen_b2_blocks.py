@@ -178,7 +178,7 @@ def pool(cx, cy, rx, ry, seed):                                                 
             elif d_ < 1.0: G[py, px] = hexc("#4a1d1f")
 # los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
 # pared) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1)
-BODIES = [(35, 22, 1, 22, 7), (46, 21, 2, 15, 5), (53, 23, 4, 12, 5), (48, 26, 3, 17, 6), (50, 28, 1, 25, 8), (52, 21, 5, 13, 5)]   # (el 5: boca abajo, bajo el muro del final del pasillo vertical)
+BODIES = [(35, 22, 1, 22, 7), (46, 21, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (49, 23, 1, 25, 8), (50, 21, 5, 13, 5)]   # (el 5: boca abajo, bajo el muro del final del pasillo vertical)
 for k, (bx, by, v, rx, ry) in enumerate(BODIES): pool(bx * A + (8 if v < 3 or v == 5 else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
 pool(43 * A + 4, 22 * A + 2, 5, 2, 9); pool(50 * A + 4, 24 * A + 8, 4, 2, 10)       # y alguno suelto
 def splat(cx, cy, r, seed):                                                     # salpicadura de sangre en el muro: mancha central irregular, gotas alrededor y chorretones hacia abajo
@@ -195,7 +195,7 @@ def splat(cx, cy, r, seed):                                                     
         dx = int((sr.random() - 0.5) * r * 1.2); ln = int(4 + sr.random() * 10); R(cx + dx, cy + 2, cx + dx + 1, cy + 2 + ln, "#5b2424"); R(cx + dx, cy + 2 + ln, cx + dx + 2, cy + 4 + ln, "#4a1d1f")
 splat(39 * A + 12, 17 * A + 14, 9, 7)                                           # en el muro, junto a la puerta del laboratorio (MGS1)
 # al final del pasillo vertical (arriba), el muro roto por el golpe del soldado (grietas que salen del impacto) y chorreando sangre
-IX, IY = 52 * A + 8, 18 * A + 2
+IX, IY = 50 * A + 8, 18 * A + 2
 br2 = rng(53)
 for k in range(9):                                                              # grietas
     ang = k / 9 * 6.283 + br2.random() * 0.4; ln = 7 + int(br2.random() * 8); px_, py_ = IX, IY
