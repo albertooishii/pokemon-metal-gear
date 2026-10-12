@@ -23,7 +23,19 @@ module MGCamera
   # Hacia que lados barre cada camara: solo hacia donde hay suelo (una camara en una esquina no mira a la pared)
   def sides(ev)
     @sides ||= {}
-    @sides[[ev.map_id, ev.id]] ||= [-1, 1].map { |dx| (1..3).any? { |k| (1..3).any? { |f| $game_map.valid?(ev.x + dx * k, ev.y + f) && $game_map.passable?(ev.x + dx * k, ev.y + f, 0) } } }
+    oy = origin(ev)
+    @sides[[ev.map_id, ev.id]] ||= [-1, 1].map { |dx| (1..3).any? { |k| (1..3).any? { |f| $game_map.valid?(ev.x + dx * k, oy + f) && $game_map.passable?(ev.x + dx * k, oy + f, 0) } } }
+  end
+
+  # en los mapas con pasarelas, cada camara vigila su piso (la de una pasarela: comentario "arriba", camera de tools/evlib.rb)
+  def level(ev, &b) = MGLevel.map? ? MGLevel.with(ev.mg_camera_upper?, &b) : b.call
+  # la fila desde la que mira: colgada en lo alto de un muro alto (sobre una puerta), desde el pie del muro
+  def origin(ev)
+    (@origin ||= {})[[ev.map_id, ev.id]] ||= level(ev) do
+      oy = ev.y
+      oy += 1 while oy < ev.y + 3 && !MGGuard.see_through?($game_map, ev.x, oy + 1)
+      oy
+    end
   end
 
   def sweep(ev)
@@ -33,16 +45,17 @@ module MGCamera
   end
 
   # Casillas vigiladas ahora mismo: cono hacia el sur cuyo eje oscila a izquierda y derecha
-  def cells(ev)
-    r = ev.mg_camera_range
+  def cells(ev) = level(ev) { cone(ev) }
+  def cone(ev)
+    r = ev.mg_camera_range; oy = origin(ev)
     s = MGCamera.sweep(ev); sweep = s * r * 0.7
     out = []
     (1..r).each do |fwd|
       cx = ev.x + (sweep * fwd / r).round; half = (fwd + 1) / 2
       (cx - half..cx + half).each do |x|
-        y = ev.y + fwd
+        y = oy + fwd
         next if (s < -0.33 && x >= ev.x) || (s > 0.33 && x <= ev.x)               # girada a un lado: ni su columna ni el otro lado
-        next if !$game_map.valid?(x, y) || !MGGuard.clear_ray?($game_map, ev.x, ev.y + 1, x, y)
+        next if !$game_map.valid?(x, y) || !MGGuard.clear_ray?($game_map, ev.x, oy + 1, x, y)
         out << [x, y]
       end
     end
@@ -60,6 +73,7 @@ module MGCamera
     return if $game_system.map_interpreter.running? || $game_player.move_route_forcing
     return if (@cool || 0) > System.uptime
     cameras.each do |c|
+      next if MGLevel.map? && c.mg_camera_upper? != MGLevel.upper?($game_player)   # (otro piso)
       next if !cells(c).include?([$game_player.x, $game_player.y])
       @cool = System.uptime + 3
       $scene.spriteset(c.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, c.x, c.y, true, 3)
@@ -74,6 +88,7 @@ end
 class Game_Event
   def mg_camera_range = (@event.name[/\ACamara\((\d+)\)/i] ? $~[1].to_i : nil)
   def mg_camera_off? = @page&.list&.any? { |c| c.code == 108 && c.parameters[0] == "apagada" }
+  def mg_camera_upper? = !!@page&.list&.any? { |c| c.code == 108 && c.parameters[0] == "arriba" }
 
   # La camara mira hacia donde barre: fila del charset = postura (2 de frente, 4 izquierda, 6 derecha)
   alias __mg_camera_ev_update update unless method_defined?(:__mg_camera_ev_update) || private_method_defined?(:__mg_camera_ev_update)

@@ -105,8 +105,9 @@ end
 
 # Camara de vigilancia (camaras.rb): "Camara(alcance)", mira al sur y barre. Con on_switch, apagada (quieta, no ve) hasta
 # que se encienda ese interruptor
-def camera(id, x, y, range, on_switch: nil)
-  live = page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true, switch: on_switch)
+def camera(id, x, y, range, on_switch: nil, upper: false)  # (upper: en la pasarela de un mapa con 2F, vigila ese piso)
+  live = page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true, switch: on_switch,
+              list: upper ? cmds { comment "arriba" } : cmds {})
   off = page(graphic: "camera", dir: 2, through: true, dir_fix: true, list: cmds { comment "apagada" })
   event(id, "Camara(#{range})", x, y, on_switch ? [off, live] : [live])
 end

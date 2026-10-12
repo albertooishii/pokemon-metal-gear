@@ -47,9 +47,10 @@ def almacen_events
   ev[31] = item_ball(31, 22, 34, ":GREATBALL")                   # abajo, donde estaba la granada (en un hueco entre cajas)
   ev[32] = item_ball(32, 29, 31, ":SUPERPOTION")                 # en el mirador del pasillo (la Racion)
   ev[33] = item_ball(33, 10, 34, ":ANTIDOTE")                    # en un hueco entre las cajas del muro sur (por el gas)
-  # camaras de vigilancia (MGS1: dos sobre el pasillo del camion), en la cara de la pasarela de la puerta norte
-  ev[50] = camera(50, 26, 10, 7)
-  ev[51] = camera(51, 29, 10, 7)
+  # camaras de vigilancia (MGS1): una en la pasarela de arriba, en su esquina de arriba a la izquierda (antes de bajar), y
+  # otra sobre la puerta norte, en el piso de abajo (en MGS1, en el muro este entre las cajas)
+  ev[50] = camera(50, 24, 4, 6, upper: true)
+  ev[51] = camera(51, 32, 9, 8)
   look = cmds { script "MGBinoculars.use(nil, from: [#{AP['truck_door'][0]}, #{AP['truck_door'][1] - 2}])" }   # la ventana del mirador
   AP["window"].each_with_index { |(wx, wy), i| ev[43 + i] = event(43 + i, "Ventana", wx, wy, [page(list: look)]) }   #   (las dos casillas
   # de la pasarela): con los prismaticos, el almacen desde el camion, sin verse a si mismo (objetos.rb)
