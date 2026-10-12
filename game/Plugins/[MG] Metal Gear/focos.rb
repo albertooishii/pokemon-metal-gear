@@ -34,7 +34,8 @@ module MGSearchlight
   end
 
   def update
-    return if !$game_map || MGCodec.busy? || $game_system.map_interpreter.running? || $game_player.move_route_forcing
+    return if !$game_map || MGCodec.busy? || $game_system.map_interpreter.running? || $game_player.move_route_forcing ||
+              $game_temp.message_window_showing                          # (con un mensaje en pantalla, nadie te ve)
     return if MGGuard.player_hidden?
     return if !$game_map.events.each_value.any? { |e| e.mg_searchlight? && e.character_name != "" && lit?(e) }
     MGAlert.guards.each(&:mg_guard_report)

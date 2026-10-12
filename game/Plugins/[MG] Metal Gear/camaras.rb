@@ -72,7 +72,7 @@ module MGCamera
         ax = ev.mg_camera_side ? 1 : 0                                          # girada a un lado: ni su eje ni el otro lado (la de un
         next if (s < -0.33 && lat >= ax) || (s > 0.33 && lat <= -ax)            #   muro lateral, entre cajas, su fila siempre la ve)
         x, y = pos(ev, fwd, lat)
-        next if !$game_map.valid?(x, y) || !MGGuard.clear_ray?($game_map, x0, y0, x, y)
+        next if !$game_map.valid?(x, y) || !MGGuard.clear_ray?($game_map, x0, y0, x, y) || against_wall?(ev, x, y)
         out << [x, y]
       end
     end
@@ -80,20 +80,18 @@ module MGCamera
   end
 
   # Pegado a la pared de la que cuelga la camara (no se puede seguir hacia ella: arriba, o hacia su lado en un muro
-  # lateral): no te ve (MGS1)
-  def against_wall?(c)
-    x, y = $game_player.x, $game_player.y
+  # lateral): no te ve (MGS1); esas casillas no entran en su cono (ni en el del radar)
+  def against_wall?(c, x, y)
     d = c.mg_camera_side ? (c.mg_camera_side < 0 ? 6 : 4) : 8; ox, oy = MGGuard::DIRS[d]
-    !$game_map.passable?(x, y, d, $game_player) || !$game_map.passable?(x + ox, y + oy, 10 - d, $game_player)
+    !$game_map.passable?(x, y, d) || !$game_map.passable?(x + ox, y + oy, 10 - d)
   end
 
   def update
     return if !$game_map || MGCodec.busy? || MGChaff.active? || MGGuard.player_hidden?
-    return if $game_system.map_interpreter.running? || $game_player.move_route_forcing
+    return if $game_system.map_interpreter.running? || $game_player.move_route_forcing || $game_temp.message_window_showing
     return if (@cool || 0) > System.uptime
     cameras.each do |c|
       next if MGLevel.map? && c.mg_camera_upper? != MGLevel.upper?($game_player)   # (otro piso)
-      next if against_wall?(c)
       next if !cells(c).include?([$game_player.x, $game_player.y])
       @cool = System.uptime + 3
       $scene.spriteset(c.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, c.x, c.y, true, 3)
