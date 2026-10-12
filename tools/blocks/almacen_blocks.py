@@ -59,7 +59,7 @@ def U(x0, y0, x1, y1, c, img=None):                                             
     else: img.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
 def UF(x0, y0, x1, y1, c): U(x0, y0, x1, y1, c, F.front)
 
-# Dos alturas de mentira (en el juego, al mismo nivel): un pasillo alto (columnas x0..x1) junto a uno bajo, a su derecha.
+# Altura de mentira: un pasillo alto (columnas x0..x1) junto a uno bajo, a su derecha.
 # Sobre el alto, la cara del fondo acaba una fila antes (top: la fila de su suelo, con el pie y la sombra de la cara); en el
 # borde, la cara del desnivel (de lado: a media luz, mas oscura a la derecha) en la columna xd del bajo, hasta la fila y1
 # (no se pisa), con su sombra; y el empalme con la cara del fondo, en diagonal (del pie de arriba al de abajo)
@@ -108,9 +108,6 @@ for x0, x1, y0 in ((25, 34, 8), (4, 24, 17)):
     deck_face(R, x0 * A, y0 * A, (x1 + 1) * A, (y0 + 3) * A); F.blocked |= cells(x0, y0, x1, y0 + 2)
     for x in range(x0, x1 + 1): F.shadow(x * A, (y0 + 3) * A, (x + 1) * A)       # su sombra al suelo
 draw_gate(R, d, C, NDOOR[0] * A, (NDOOR[1] + 1) * A, 11 * A, 0)
-# los dos "pisos": la planta de los fosos (y el pasillo que sube junto a la pasarela del medio) se ve mas alta que el pasillo
-# del camion: en el borde del pasillo de arriba, su barandilla (no se cruza) y, ya abajo, el desnivel
-raised(25, 26, 10, 27, 28, "#1e2328")
 # persiana medio levantada (MGS1: Snake pasa gateando por debajo): la compuerta del Hangar a media altura, en una cara de
 # muro de alto 3; por arriba (el almacen) se ve su tapa fina
 F.face(29, 36, 30, "steel", True)
@@ -170,7 +167,6 @@ for x, y in UP: up_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.up, up_mask, blend=True)
 barandilla.rail_v_px(R, 4 * A - 6, 21 * A, 24 * A, 24 * A, False, True)          # sus escaleras, hasta el suelo
 barandilla.rail_v_px(R, 35 * A, 12 * A, 15 * A, 15 * A, False, True)
-barandilla.rail_v_px(R, 27 * A - 6, 10 * A, 28 * A, 28 * A, False, True)          # el pasillo de arriba: su barandilla, en el desnivel
 barandilla.cast(lambda: F.obj, None)
 
 # =============================== OBJETOS ===============================
