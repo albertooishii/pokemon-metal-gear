@@ -176,8 +176,11 @@ def pool(cx, cy, rx, ry, seed):                                                 
             d_ = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 + (pr.random() - 0.5) * 0.35
             if d_ < 0.62: G[py, px] = hexc("#6a2a28")
             elif d_ < 1.0: G[py, px] = hexc("#4a1d1f")
-for cx, cy, rx, ry, sd in ((44 * A + 8, 21 * A + 4, 12, 4, 1), (51 * A + 8, 23 * A + 4, 14, 6, 2), (50 * A + 12, 27 * A + 6, 8, 4, 3), (51 * A + 8, 21 * A + 4, 8, 3, 4)):
-    pool(cx, cy, rx, ry, sd)
+# los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
+# pared) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1)
+BODIES = [(37, 21, 1, 22, 7), (46, 21, 2, 15, 5), (53, 23, 4, 12, 5), (48, 26, 3, 17, 6), (51, 29, 1, 25, 8)]
+for k, (bx, by, v, rx, ry) in enumerate(BODIES): pool(bx * A + (8 if v < 3 else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
+pool(43 * A + 4, 22 * A + 2, 5, 2, 9); pool(50 * A + 4, 24 * A + 8, 4, 2, 10)       # y alguno suelto
 def splat(cx, cy, r, seed):                                                     # salpicadura de sangre en el muro: mancha central irregular, gotas alrededor y chorretones hacia abajo
     sr = rng(seed)
     for py in range(cy - r - 4, cy + r + 5):
@@ -262,6 +265,6 @@ pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT],
        "doors": {k: list(v) for k, v in dict(gas=(29, 16, 0), switch=(4, 16, 0), hal=HAL_DOOR, air2=AIR2_DOOR, sala=SALA_DOOR, lab=LAB_DOOR).items()},
        "left_doors": [list(d) for d in L_DOORS], "right_doors": [list(d) for d in R_DOORS],
        "glass": [[d[0], d[1], d[2], (d[0], d[1]) in GLASS_IN] for d in L_DOORS + R_DOORS ],      # puertas de cristal: x, pie, nivel, y si se ven desde dentro
-       "corridor": [28, 17, 31, 47], "strip": [15, 48, 49, 50]}
+       "bodies": [list(b[:3]) for b in BODIES], "corridor": [28, 17, 31, 47], "strip": [15, 48, 49, 50]}
 json.dump(pts, open(OUT + "almacen_b2_points.json", "w"))
 print(f"almacen B2: {n} tiles; {len(WALK)} casillas transitables")
