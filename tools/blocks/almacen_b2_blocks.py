@@ -44,7 +44,7 @@ L_LANES, R_LANES = [(24, 25), (39, 40)], [(30, 31), (39, 40)]                   
 L_DOORS = [(19, 23, 4), (19, 27, 4), (19, 38, 4), (19, 42, 6)]
 R_DOORS = [(39, 29, 1), (39, 38, 4), (39, 47, 3)]
 GAS_DOOR, SW_DOOR = (29, 16), (4, 16)                                          # puerta del gas (a la camara estanca) y de la sala de la llave
-HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR = (50, 47, 1), (50, 41, 0), (50, 33, 3), (35, 19, 4)
+HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR = (50, 47, 1), (50, 41, 0), (50, 33, 3), (38, 19, 4)
 AIR2 = cells(48, 42, 53, 46)                                                    # camara estanca de Hal (sin gas)
 SALA = cells(48, 34, 53, 38)                                                    # la sala de detras
 DEAD = cells(34, 20, 53, 22) | cells(48, 23, 53, 30)                            # pasillo de los soldados muertos: sale de la esquina de la sala de abajo, sube pegado a la derecha, gira una sola vez al oeste y acaba en el tabique del ascensor; la puerta de nivel 4, en el muro de arriba
@@ -204,7 +204,7 @@ def stage(name):                                                                
 # los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
 # pared, 5 boca abajo, 6 tirado con la cabeza hacia arriba) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
 # la esquina; SMASHED: el que el Ninja estrella contra el muro, a la derecha de la puerta del laboratorio
-BODIES = [(35, 22, 1, 22, 7), (52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (50, 20, 5, 13, 5), (49, 23, 1, 25, 8), (39, 20, 6, 13, 5)]
+BODIES = [(35, 22, 1, 22, 7), (52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (50, 20, 5, 13, 5), (49, 23, 1, 25, 8), (42, 20, 6, 13, 5)]
 DYING, SMASHED = BODIES[5], BODIES[6]
 def body_pool(k, b): bx, by, v, rx, ry = b; pool(bx * A + (8 if v not in (3, 4) else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
 br = rng(417)                                                                   # 1. la matanza
