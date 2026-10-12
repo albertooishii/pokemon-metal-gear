@@ -174,12 +174,12 @@ class Room:
         R(X0 + 3, TOPY + 14, X0 + 14, Y1 - 2, "#6a6f66"); R(X0 + 3, TOPY + 14, X0 + 14, TOPY + 15, "#848980")   # cajonera
         for yy in range(TOPY + 18, Y1 - 4, 6): R(X0 + 5, yy, X0 + 12, yy + 1, "#4a4f48")
         self.shadow(X0, Y1, X1, 4)
-        if thing == "pc":                                                              # monitor CRT con pantalla verde azulada
-            mx = X0 + 18; R(mx, TOPY - 14, mx + 18, TOPY + 4, "#bdbfb4"); R(mx + 2, TOPY - 12, mx + 16, TOPY - 2, "#2c4a4c")
-            R(mx + 3, TOPY - 11, mx + 15, TOPY - 9, "#6fc3bc"); R(mx + 3, TOPY - 7, mx + 12, TOPY - 6, "#4fa39c")
-            R(mx - 4, TOPY + 6, mx + 22, TOPY + 10, "#d2d3c8")                                 # teclado
+        if thing == "pc":                                                              # ordenador de Rojo Fuego (tubo y torre) y, en las mesas de 3, un portapapeles
+            from fr_muebles import fr_pc, fr_clipboard
+            self.obj.alpha_composite(fr_pc(), (X0 + (5 if w > 2 else 2), TOPY - 16))
+            if w > 2: self.obj.alpha_composite(fr_clipboard(), (X0 + 33, TOPY - 3))
             self.high |= {(x + i, y - 1) for i in range(w)}
-        else:                                                                           # impresoras y papeles
+        elif thing == "printers":                                                       # impresoras y papeles
             for px in range(X0 + 6, X1 - 18, 26):
                 R(px, TOPY - 6, px + 18, TOPY + 6, "#c9cbc0"); R(px, TOPY - 6, px + 18, TOPY - 5, "#e1e2d8"); R(px + 3, TOPY - 2, px + 15, TOPY, "#3a3f3c")
                 R(px + 4, TOPY - 10, px + 14, TOPY - 6, "#f0eee4")
