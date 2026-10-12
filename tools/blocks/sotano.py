@@ -48,6 +48,7 @@ TILEW = ramp("#7c8781", "#818c86")[dither_levels(0.4 + periodic(32, 93, ((3, 1.0
 for g in range(0, 32, 8): TILEW[:, g] = hexc("#66716b"); TILEW[g, :] = hexc("#66716b")
 
 
+BRIDGE, SIDES, CRAWL = 15, 2 | 4, 18                                            # etiquetas :Bridge y :Crawl (tumbarse.rb); paso de una escalera (ni izquierda ni derecha)
 LEDGE = 1 | 2 | 4                                                               # paso de un salto: solo se entra desde arriba
                                                                                 #   (etiqueta de terreno 1: Essentials salta 2 casillas)
 class Floor:
@@ -60,6 +61,13 @@ class Floor:
         self.behind, self.lintels, self.lintel_sides, self.cap_cells = set(), set(), set(), set()
         self.ledges = set()                                                     # saltos (como en Pokemon): se bajan saltando
         self.grass = {}                                                         # hierba alta (salvajes): casilla -> baldosa (nieve.snow_grass)
+        # 2F (pasarelas pegadas al fondo, como en las naves; puentes.rb): sus casillas (upper) se pisan solo por arriba (etiqueta
+        # Bridge, con los bordes que no se cruzan en up_bits), su suelo y barandillas se pintan en up y la barandilla delantera en
+        # front (tapa a quien va por la pasarela); las escaleras (stairs) no dejan salir por los lados
+        self.upper, self.up_bits, self.stairs = set(), {}, set()
+        self.edge_bits = {}                                                     # suelo con un borde que no se cruza (barandilla): casilla -> bits
+        self.crawl = set()                                                      # huecos por los que solo se pasa gateando (etiqueta :Crawl)
+        self.up = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))
 
     def tiled(self, t): return np.tile(t, (self.AH // t.shape[0] + 1, self.AW // t.shape[1] + 1, 1))[:self.AH, :self.AW]
     def paint(self, cs, tex):
@@ -205,7 +213,7 @@ class Floor:
             k = (t.tobytes(), at)
             if k not in index: index[k] = len(tiles); tiles.append(t); attrs.append(at)
             return index[k]
-        OBJ = np.asarray(self.obj); AIR = np.asarray(self.air); W, G = self.W, self.G
+        OBJ = np.asarray(self.obj); AIR = np.asarray(self.air); UP = np.asarray(self.up); FRONT = np.asarray(self.front); W, G = self.W, self.G
         y0, y1 = rows or (0, self.H); H = y1 - y0
         layers = [[[-1] * W for _ in range(H)] for _ in range(3)]
         def obj_attr(x, y):                                                     # (paso, prioridad) de la capa de objetos de una casilla
@@ -214,10 +222,13 @@ class Floor:
             if (x, y) in self.high and (x, y) not in self.lintels and ((x, y) in walk or self.rise(x, y) > 1):   # lo alto de un mueble
                 pri = max(pri, self.rise(x, y))                                 # (o sobre un muro, si hay suelo entre medias: tapa la cabeza de quien pasa)
             if (x, y) in self.ledges: return (LEDGE, pri, 1)
-            return (0 if (x, y) in walk else 15, pri, 0)
+            if (x, y) in self.stairs: return (SIDES, pri, 0)
+            if (x, y) in self.crawl: return (0, pri, CRAWL)
+            return (self.edge_bits.get((x, y), 0) if (x, y) in walk else 15, pri, 0)
         for y in range(y0, y1):
             for x in range(W):
-                at = (LEDGE, 0, 1) if (x, y) in self.ledges else (0, 0, 0) if (x, y) in walk else (15, 0, 0)
+                at = (LEDGE, 0, 1) if (x, y) in self.ledges else (0, 0, CRAWL) if (x, y) in self.crawl else \
+                     (self.edge_bits.get((x, y), 0), 0, 0) if (x, y) in walk else (15, 0, 0)
                 layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
                 t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[2][y - y0][x] = add(t, obj_attr(x, y))
@@ -226,6 +237,11 @@ class Floor:
                     g = Image.alpha_composite(Image.fromarray(self.grass[(x, y)]), Image.fromarray(np.ascontiguousarray(t)))
                     layers[1][y - y0][x] = add(np.asarray(g), (0x40, 0, 2))
                 elif t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 5, 0))   # (en el aire: no bloquea y tapa a quien pase por debajo)
+                if (x, y) in self.upper:                                        # 2F: por arriba, su rejilla con sus bordes (capa 3, Bridge);
+                    layers[2][y - y0][x] = add(UP[y * A:(y + 1) * A, x * A:(x + 1) * A], (self.up_bits.get((x, y), 0), 0, BRIDGE))   # por abajo, muro
+                    layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], (15, 0, 0))
+                t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
+                if t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 1, 0))     # barandilla delantera del 2F: tapa a quien va por ella
         extra = {**{k: add(t, (15, 0, 0)) for k, t in (extra_tiles or {}).items()}, **(extra or {})}   # baldosas sueltas (las pone un evento)
         extra.update({k: add(np.asarray(t), obj_attr(x, y)) for k, (x, y, t) in (swaps or {}).items()})
         cols = 8; rows = (len(tiles) + cols - 1) // cols
@@ -234,7 +250,7 @@ class Floor:
         ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + tsname + ".png")
         json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": tsname, "extra": extra}, open(OUT + f"{name}_blocks.json", "w"))
         prev = np.zeros((H * A, self.AW, 3), np.uint8)
-        for li in (0, 2, 1):                                                # (lo del aire, encima de todo)
+        for li in (0, 2, 1):                                                # (lo del aire y la barandilla del 2F, encima de todo)
             for y in range(H):
                 for x in range(W):
                     v = layers[li][y][x]

@@ -67,3 +67,21 @@ def save_gate(map_id, frames)
   all[map_id] = frames
   rx_save(f, all)
 end
+
+# Mapas con 2F (puentes.rb): que casillas son 2F, las llegadas por arriba y las escaleras (peldano de arriba y de abajo),
+# en Data/mg_bridges.rxdata ({mapa => datos})
+def save_bridges(map_id, h)
+  f = "game/Data/mg_bridges.rxdata"
+  all = File.exist?(f) ? rx_load(f) : {}
+  all[map_id] = h
+  rx_save(f, all)
+end
+
+# Salas con gas (almacen.rb): las casillas de la persiana de la entrada, abierta y cerrada ([x, y, capa 1, 2, 3]), y donde
+# se vuelve si un soldado te alcanza, en Data/mg_gas.rxdata ({mapa => datos})
+def save_gas(map_id, h)
+  f = "game/Data/mg_gas.rxdata"
+  all = File.exist?(f) ? rx_load(f) : {}
+  all[map_id] = h
+  rx_save(f, all)
+end

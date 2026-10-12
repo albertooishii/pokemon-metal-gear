@@ -64,10 +64,7 @@ module MGBeams
     while (k = (System.uptime - t0) / 1.5) < 1
       fog.opacity = 170 * k; Graphics.update; Input.update; pbUpdateSceneMap
     end
-    hit = $player.party.select { |pk| !pk.fainted? && pk.status == :NONE && !pk.hasType?(:POISON) && !pk.hasType?(:STEEL) }
-    hit.each { |pk| pk.status = :POISON; pk.statusCount = 0 }
-    pbMessage(hit.empty? ? _INTL("¡La sala se llena de gas tóxico! Por suerte, a tus Pokémon no les ha afectado.")
-                         : _INTL("¡La sala se llena de gas tóxico! Tus Pokémon han sido envenenados."))
+    MGGas.poison!(_INTL("¡La sala se llena de gas tóxico!"))                     # (almacen.rb)
     pbFadeOutIn do
       fog.bitmap.dispose; fog.dispose; vp.dispose
       x, y = conf[:entry]; $game_player.moveto(x, y); $game_player.turn_up; $game_player.center(x, y)

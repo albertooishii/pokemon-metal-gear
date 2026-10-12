@@ -106,6 +106,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Weather = Snow,100
   BattleBack = heliport
   MapPosition = 0,13,9
+  #-------------------------------
+  [092]   # Nuke Storage 1F
+  Name = Almacén de cabezas nucleares
+  Outdoor = false
+  ShowArea = true
+  BattleBack = hangar
+  MapPosition = 0,13,8
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

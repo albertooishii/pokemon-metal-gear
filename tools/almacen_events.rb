@@ -1,0 +1,55 @@
+# Eventos del almacen de cabezas nucleares 1F (mapa 92, MGS1 cap. 8; docs/almacen_1f.md). Las casillas salen de
+# work/blocks/almacen_points.json (python3 tools/blocks/almacen_blocks.py). Todo es sigilo: los tres soldados (unidad
+# NBC, con mascara de gas) no te retan; si te alcanzan, vuelves a la entrada (almacen.rb), y en alerta, gas.
+require_relative "evlib"
+require_relative "canon_events"           # CANON, ALMACEN, AP, CANON_TO_ALMACEN, item_ball
+SW_NUKE_CALL = 142                                               # ya ha sido la llamada de Campbell y Naomi (no usar armas)
+
+def almacen_events
+  ev = {}
+  to_canon = CANON_TO_ALMACEN.invert
+  AP["exit"].each_with_index do |(x, y), i|                      # salida al Canon: pulsando abajo desde el felpudo (por la misma
+    ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds {   #   columna; su compuerta, abierta, se cierra tras Snake)
+      script "MGGate.arrive(#{CANON})"; door_exit CANON, to_canon[x], NP["door"][0][1] + 1, 2
+    })])
+  end
+  # al salir de debajo de la persiana, la primera vez: Campbell y Naomi (guion espanol de MGS1, cap. 8)
+  call = cmds {
+    script 'MGCodec.call(:campbell, "140.85")'
+    say "Campbell: Cuidado. De ningún modo debe utilizar armas en esa área."
+    say "Naomi: Ya he programado las nanomáquinas para que no pueda hacerlo, Coronel."
+    say "Snake: ¿Qué? ¿¡De qué diablos están hablando!?"
+    say "Naomi: ¿Te has olvidado? Ahí es donde guardan las cabezas nucleares. ¿O es que no las ves?"
+    say "Snake: Sí. Aquí hay muchas cajas apiladas, pero... ¿son todas cabezas nucleares?"
+    say "Campbell: Sí. Cabezas nucleares desactivadas."
+    say "Snake: ¿Y las dejan aquí así? Es como dijo el presidente Baker... total descuido."
+    say "Campbell: Tienen un presupuesto limitado. Intentan poner buena cara ante los medios, pero esta es la triste realidad. Nastasha sabe mucho más sobre esto que yo."
+    say "Naomi: A todas las cabezas nucleares de esas cajas les han quitado el mecanismo detonador, por lo que no hay peligro de que exploten. Pero si se rompen, pueden soltar plutonio y eso sería un problema muy grave."
+    say "Naomi: Y los soldados de ahí llevan máscaras de gas. Si te descubren, cerrarán la sala y la llenarán de gas: tus Pokémon no lo aguantarían."
+    say "Campbell: Snake, no use armas en ese piso."
+    script "MGCodec.close"
+    switch SW_NUKE_CALL, true
+  }
+  AP["hall_side"].each_with_index do |(x, y), i|
+    ev[10 + i] = event(10 + i, "Llamada", x, y, [page(trigger: 1, through: true, list: call), page(switch: SW_NUKE_CALL, through: true)])
+  end
+  # los tres soldados NBC, con sus rondas circulares (rojo: el 2F; naranja: alrededor de los fosos; amarillo: el camion)
+  caught = ->(n) { cmds { script "MGNuke.caught(:GENOMESOLDIER, \"#{n}\")" } }   # (el nombre, para su placa: MGTags.name_of)
+  ev[20] = guard(20, 4, 5, "Victor", 6, [:right] * 29 + look_after(:right) + [:down] * 2 + [:left] * 29 + look_after(:left) + [:up] * 2,
+                 touch: caught.("Victor"))
+  ev[21] = guard(21, 3, 13, "Whiskey", 6, [:right] * 19 + [:down] * 4 + [:right] + [:down] * 15 + look_after(:down) + [:left] * 20 +
+                 [:up] * 19 + look_after(:up), touch: caught.("Whiskey"))
+  ev[22] = guard(22, 25, 11, "Yankee", 6, [:right] * 7 + [:down] * 16 + look_after(:down) + [:left] * 7 + [:up] * 16 + look_after(:up),
+                 touch: caught.("Yankee"))
+  # objetos (docs/almacen_1f.md; sin municion: aqui no hay armas)
+  ev[30] = item_ball(30, 2, 26, ":CHAFFGRENADE")                 # a la izquierda, como en MGS1
+  ev[31] = item_ball(31, 24, 33, ":GREATBALL")                   # abajo, donde estaba la granada
+  ev[32] = item_ball(32, 27, 31, ":SUPERPOTION")                 # en el mirador del pasillo (la Racion)
+  ev[33] = item_ball(33, 30, 12, ":ANTIDOTE")                    # al principio del pasillo derecho (por el gas)
+  # ascensor (a B1 y B2), en el 2F (provisional: los sotanos aun no existen)
+  lx0, lx1 = AP["lift"]
+  use = cmds { if_script("MGAlert.lift_ok?(\"el ascensor\")") { say "Aún no se puede bajar a los sótanos." } }
+  ev[40] = event(40, "Puerta del ascensor", lx0, 4, [page(graphic: "door_block", dir: 2, list: use)])
+  ev[41] = event(41, "Puerta del ascensor", lx1, 4, [page(graphic: "door_lift", dir: 2, list: use)])
+  ev
+end

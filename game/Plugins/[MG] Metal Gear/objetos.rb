@@ -25,6 +25,7 @@ ItemHandlers::UseInField.add(:CHAFFGRENADE, proc { |_item|
 })
 
 ItemHandlers::UseInField.add(:STUNGRENADE, proc { |_item|
+  next false if !MGNuke.weapons_ok?                                     # (en el almacen de cabezas nucleares: almacen.rb)
   MGGuard.stun_grenade!
   next true
 })

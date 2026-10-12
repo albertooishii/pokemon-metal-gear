@@ -16,6 +16,7 @@ from paintlib import dither_levels, rng
 from tanque import draw_tank
 from compuerta import draw_gate
 import barandilla                                                              # la barandilla de todo el juego
+from pasarela import flight_up, grating, deck_face                             # escaleras, rejilla y caras del 2F (tambien el almacen)
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16; W, H = 36, 30; AW, AH = W * A, H * A
@@ -226,27 +227,11 @@ fringe = ndimage.binary_dilation(shadow, iterations=1) & ~shadow & cm(FLOOR)
 a = np.asarray(obj).copy(); a[shadow] = (8, 12, 22, 105); a[fringe] = (8, 12, 22, 50); obj = Image.fromarray(a); d = ImageDraw.Draw(obj)
 # (los costados de las pasarelas no se ven en 3/4: la camara mira desde el sur)
 # caras de la pasarela norte y de la cornisa (HT alturas): acero en sombra, mas oscuro abajo, con su canto iluminado
-for (x0, y0, x1, y1) in FACES:
-    fx0, fx1, fy0, fy1 = x0 * A, (x1 + 1) * A, y0 * A, (y1 + 1) * A
-    for k, yy in enumerate(range(fy0, fy1)):
-        f = k / (fy1 - fy0 - 1); R(fx0, yy, fx1, yy + 1, lerp("#4a555c", "#262d33", f))
-    for xx in range(fx0, fx1, 32): R(xx, fy0, xx + 1, fy1 - 3, "#3a444a"); R(xx + 1, fy0, xx + 2, fy1 - 3, "#56626a")
-    for yy in range(fy0 + 14, fy1 - 10, 16): R(fx0, yy, fx1, yy + 1, "#323b41")            # juntas horizontales
-    for xx in range(fx0 + 8, fx1 - 8, 16): R(xx, fy0 + 12, xx + 8, fy0 + 15, "#1d2328")      # rejillas de ventilacion
-    R(fx0, fy0, fx1, fy0 + 2, "#8995a0"); R(fx0, fy1 - 3, fx1, fy1, "#1e2328")
+for (x0, y0, x1, y1) in FACES: deck_face(R, x0 * A, y0 * A, (x1 + 1) * A, (y1 + 1) * A)
 # puerta al Canon (MGS1): compuerta grande en el muro bajo la pasarela norte, a ras de suelo (compuerta.py)
 draw_gate(R, d, C, CANYON[0] * A, (CANYON[1] + 1) * A, (FACES[0][3] + 1) * A, GATE)
 # escaleras (como en el Helipuerto): suben hacia arriba, 4 peldanos por casilla, zancas a los lados
-def flight_up(x0, y0, x1, y1, X0=None, X1=None):
-    X0, X1, Y0, Y1 = (X0 if X0 is not None else x0 * A), (X1 if X1 is not None else (x1 + 1) * A), y0 * A, (y1 + 1) * A; n = (Y1 - Y0) // 4
-    for k in range(n):
-        yy = Y0 + k * 4; lit = 1 - k / max(1, n - 1) * 0.35
-        sh = lambda c: tuple(int(v * lit) for v in hexc(c))
-        R(X0 + 1, yy, X1 - 1, yy + 1, sh("#a6b1c1")); R(X0 + 1, yy + 1, X1 - 1, yy + 2, sh("#c3ccd8"))   # huella con luz y su canto de delante
-        R(X0 + 1, yy + 2, X1 - 1, yy + 3, sh("#323a44")); R(X0 + 1, yy + 3, X1 - 1, yy + 4, sh("#4f5965"))   # contrahuella: arriba, en la sombra
-                                                                                # del peldano de encima; abajo, algo menos
-    R(X1 - 1, Y0, X1, Y1, "#323844")                                            # (a la izquierda, sin canto: llegan a la barandilla)
-for s in STAIRS.values(): flight_up(*s, X0=s[0] * A - 7, X1=(s[2] + 1) * A - 2)   # peldanos (13) + barandilla derecha (3): una casilla
+for s in STAIRS.values(): flight_up(R, s[0] * A - 7, (s[2] + 1) * A - 2, s[1] * A, (s[3] + 1) * A)   # peldanos (13) + barandilla derecha (3): una casilla
 def stair_rail_r(x, y0, y1):                                                     # barandilla de la escalera por el lado del suelo, dentro de
     barandilla.rail_v_px(R, (x + 1) * A - 5, y0 * A, (y1 + 1) * A, (y1 + 1) * A, False, True)   # la casilla de los peldanos (no se pisa)
     barandilla.cast(lambda: obj, cm(FLOOR))                                     # (su sombra, al suelo de abajo)
@@ -302,15 +287,7 @@ OBJ = np.asarray(obj)
 # =============================== 2F: REJILLA, BARANDILLAS Y PUENTES (capa 3) ===============================
 upimg = Image.new("RGBA", (AW, AH), (0, 0, 0, 0)); ud = ImageDraw.Draw(upimg)
 def U(x0, y0, x1, y1, c): R(x0, y0, x1, y1, c, upimg)
-for (x, y) in UPPER:                                                             # rejilla de la pasarela (como la del Helipuerto)
-    X, Y = x * A, y * A
-    U(X, Y, X + A, Y + A, "#56606c")                                            # el 2F, mas cerca de la luz: mas claro que el suelo
-    for xx in range(X + 1, X + A, 3):
-        if (x, y) not in SOLID: ud.rectangle((xx, Y + 1, xx, Y + A - 2), fill=(0, 0, 0, 0))   # en los puentes, huecos de verdad: se ve lo de debajo
-        else: U(xx, Y + 1, xx + 1, Y + A - 1, "#444c58")
-    if (x, y - 1) not in UPPER: U(X, Y, X + A, Y + 4, (8, 12, 22, 110))         # sombra del muro de detras
-    if (x - 1, y) not in UPPER: U(X, Y, X + 2, Y + A - (7 if (x - 1, y + 1) in UPPER else 0), "#6a7482")   # cantos laterales (luz a la izquierda; acaba tras la barandilla de la esquina)
-    if (x + 1, y) not in UPPER: U(X + A - 2, Y, X + A, Y + A, "#2f3540")
+grating(U, lambda x0, y0, x1, y1: ud.rectangle((x0, y0, x1 - 1, y1 - 1), fill=(0, 0, 0, 0)), UPPER, SOLID)
 for (x, y) in DECKS:                                                             # puente: viga del canto que da al Hangar (lado oeste) y su sombra
     if (x - 1, y) not in UPPER and (x - 1, y) in FLOOR:
         X, Y = x * A, y * A

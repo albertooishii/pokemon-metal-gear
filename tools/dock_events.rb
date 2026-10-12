@@ -14,8 +14,9 @@ HELIPORT = [77, 19, 46, 8]   # mapa, x, y, direccion: plataforma del ascensor en
 # la espalda queda libre para acercarse y estrangularlo). Esperas en veinteavos de segundo.
 def look_after(d) = [[:wait, 40]] + (%i[up down].include?(d) ? [:turn_left, [:wait, 160], :turn_right, [:wait, 160]] : [:turn_up, [:wait, 160], :turn_down, [:wait, 160]])
 
-def guard(id, x, y, n, dir, patrol, switch: nil)
-  battle = cmds {
+# touch: lo que pasa si toca a Snake en vez del combate (zonas sin combates: el almacen de cabezas nucleares)
+def guard(id, x, y, n, dir, patrol, switch: nil, touch: nil)
+  battle = touch || cmds {
     script "pbTrainerIntro(:GENOMESOLDIER)"
     script "pbNoticePlayer(get_self)"
     say "\\b¿¡Quién anda ahí!? ¡Intruso! ¡Sacad vuestros Pokémon!"

@@ -11,6 +11,9 @@ NP = JSON.parse(File.read("work/blocks/canon_points.json"))
 OX = NP["ox"]                                                    # (columnas anadidas a la izquierda: la zona de captura)
 WH_FRAMES = gate_frames("work/blocks/canon_blocks.json", NP["door_cells"])   # (la puerta del almacen abriendose)
 CARGA_TO_CANON = NP["gate"].map(&:first).zip(CP["gate"].map(&:first)).to_h   # columna del Canon => la de la puerta de carga
+ALMACEN = 92                                                     # el almacen de cabezas nucleares 1F (tools/almacen_events.rb)
+AP = JSON.parse(File.read("work/blocks/almacen_points.json"))
+CANON_TO_ALMACEN = NP["door"].map(&:first).zip(AP["arrive"].map(&:first)).to_h   # columna de la puerta del almacen => la de su pasillo
 
 def canon_events
   ev = {}
@@ -25,7 +28,8 @@ def canon_events
   open = cmds { if_else("pbMGKeycardLevel >= 3", gate_unlock(SW_WH_DOOR), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 3." }) }
   NP["door"].each_with_index do |(x, y), i|
     ev[5 + i] = event(5 + i, "Puerta", x, y, [page(list: open),
-                                              page(trigger: 1, switch: SW_WH_DOOR, list: cmds { if_else("!$game_switches[#{SW_RADIO}]", proc { script "MGGate.open"; instance_exec(&RAVEN_RADIO) }, proc { say "Aún no se puede entrar en el almacén de cabezas nucleares." }) })])
+                                              page(trigger: 1, switch: SW_WH_DOOR, list: cmds { script "MGGate.open"; if_else("!$game_switches[#{SW_RADIO}]", proc { instance_exec(&RAVEN_RADIO) },
+                                                                                                                      proc { door_exit ALMACEN, CANON_TO_ALMACEN[x], AP["arrive"][0][1], 8 }) })])
   end
   NP["cameras"].each_with_index do |(x, y), i|                   # (las de la puerta miran mas lejos)
     ev[10 + i] = camera(10 + i, x, y, i < 2 ? 7 : 6, on_switch: SW_CANON_CAMS)
@@ -182,8 +186,7 @@ RAVEN_RADIO = proc {
   wait 10; script "MGTank.who = nil"; se "Door exit"
   script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 12)"; wait 14
   switch SW_RADIO, true
-  # (provisional: el almacen, la zona siguiente, aun no existe y Snake vuelve a la puerta; cuando exista, aqui el traslado)
-  script "$game_player.moveto($game_player.x, $game_player.y + 1); $game_player.turn_down; $game_player.transparent = false; MGCam.back(0.1)"
+  script "$game_player.transparent = false; MGCam.back(0.1)"; script "MGVial.boss_heal"   # (como en MGS1: al entrar, Snake se recupera)
+  CANON_TO_ALMACEN.each { |cx, ax| if_script("$game_player.x == #{cx}") { transfer ALMACEN, ax, AP["arrive"][0][1], 8 } }   # ya dentro: el pasillo
   script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12)"; wait 14
-  script "MGVial.boss_heal"                                        # (como en MGS1: al entrar, Snake se recupera)
 }
