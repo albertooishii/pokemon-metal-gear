@@ -225,6 +225,7 @@ n = F.save("almacen_b2", "Shadow Moses Nuke B2", WALK)
 pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT],
        "doors": {k: list(v) for k, v in dict(gas=(29, 16, 0), switch=(12, 16, 0), hal=HAL_DOOR, air2=AIR2_DOOR, sala=SALA_DOOR, lab=LAB_DOOR, chaff=CHAFF_DOOR).items()},
        "left_doors": [list(d) for d in L_DOORS], "right_doors": [list(d) for d in R_DOORS],
+       "glass": [[d[0], d[1], d[2], (d[0], d[1]) in GLASS_IN] for d in L_DOORS + R_DOORS + [CHAFF_DOOR]],      # puertas de cristal: x, pie, nivel, y si se ven desde dentro
        "corridor": [28, 17, 31, 47], "strip": [15, 48, 49, 50]}
 json.dump(pts, open(OUT + "almacen_b2_points.json", "w"))
 print(f"almacen B2: {n} tiles; {len(WALK)} casillas transitables")
