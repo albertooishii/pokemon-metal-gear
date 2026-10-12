@@ -113,14 +113,15 @@ for d in FACE_DOORS:
     # clara, su frente y un filo oscuro debajo, que sombrea el hueco; debajo, la guia, con su tapa clara y su sombra en el suelo
     R(x * A - 3, Y0 + 5, x * A, Y1, "#5f6c74"); R(x * A - 3, Y0 + 5, x * A - 2, Y1, "#7d8a92"); R((x + 1) * A, Y0 + 5, (x + 1) * A + 3, Y1, "#2a3137")
     F.obj.paste((0, 0, 0, 0), (x * A, Y0 + 8, (x + 1) * A, Y1 - 2))                       # el hueco
-    def bar(xa, xb, ya, yz, top_h):                                                      # barra en 3/4: tapa clara arriba, frente, y un filo de sombra abajo
-        R(xa, ya, xb, yz, "#5b676f"); R(xa, ya, xb, ya + top_h, "#8e9aa2"); R(xa, yz - 1, xb, yz, "#3f4a51")
-    bar(x * A - 3, (x + 1) * A + 3, Y0, Y0 + 8, 2)
-    R(x * A - 3, Y1 - 2, (x + 1) * A + 3, Y1, "#5b676f"); R(x * A - 3, Y1 - 2, (x + 1) * A + 3, Y1 - 1, "#8e9aa2")
+    def lintel(xa, xb):                                                                  # el dintel: continuacion del canto del muro (su tapa, el filo de luz y el
+        R(xa, Y0, xb, Y0 + 5, "#46535a"); R(xa, Y0, xb, Y0 + 1, "#5f6c74")             #   zocalo), pero en acero, con las mismas franjas y alturas que el muro
+        R(xa, Y0 + 5, xb, Y0 + 8, "#8c99a1"); R(xa, Y0 + 7, xb, Y0 + 8, "#6b7881")
+        R(xa, Y1 - 3, xb, Y1, "#46535a"); R(xa, Y1 - 3, xb, Y1 - 2, "#6b7881")
+    lintel(x * A - 3, (x + 1) * A + 3)
     R(x * A, Y0 + 8, (x + 1) * A, Y0 + 11, (8, 12, 22, 110)); R(x * A, Y0 + 11, (x + 1) * A, Y0 + 13, (8, 12, 22, 45))     # sombra del dintel en el hueco
     if (x, yb) not in GLASS_IN:                                                 # (la cara del muro mira al pasillo) sus carriles, arriba y abajo, por los que corre la hoja,
         xa, xb = (x - 1) * A - 3, (x + 1) * A + 3                               #   que al abrir se queda visible a la izquierda; los de las salas con la puerta arriba, no
-        bar(xa, xb, Y0, Y0 + 8, 2); R(xa, Y1 - 2, xb, Y1, "#5b676f"); R(xa, Y1 - 2, xb, Y1 - 1, "#8e9aa2")
+        lintel(xa, xb)
         for bx in (xa, (x + 1) * A): R(bx, Y0, bx + 3, Y0 + 11, "#46535a"); R(bx, Y0, bx + 1, Y0 + 11, "#6b7881"); R(bx, Y1 - 6, bx + 3, Y1, "#46535a"); R(bx, Y1 - 6, bx + 1, Y1, "#6b7881")   # soportes en los extremos
         R(xa, Y1, xb, Y1 + 3, (8, 12, 22, 90)); R(xa, Y1 + 3, xb, Y1 + 4, (8, 12, 22, 40))      # la sombra de la guia en el suelo
     else:
