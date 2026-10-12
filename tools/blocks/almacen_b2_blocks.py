@@ -184,6 +184,16 @@ def splat(cx, cy, r, seed):                                                     
         R(gx, gy, gx + 1 + int(sr.random() * 2), gy + 1 + int(sr.random() * 2), "#5b2424")
     for k in range(5):                                                          # chorretones
         dx = int((sr.random() - 0.5) * r * 1.2); ln = int(4 + sr.random() * 10); R(cx + dx, cy + 2, cx + dx + 1, cy + 2 + ln, "#5b2424"); R(cx + dx, cy + 2 + ln, cx + dx + 2, cy + 4 + ln, "#4a1d1f")
+def impact(IX, IY, seed):                                                      # un muro roto por el golpe de un soldado: grietas que salen del impacto, el
+    br2 = rng(seed)                                                             #   hundimiento y la sangre, que chorrea hasta el suelo
+    for k in range(9):
+        ang = k / 9 * 6.283 + br2.random() * 0.4; ln = 7 + int(br2.random() * 8); px_, py_ = IX, IY
+        for t in range(ln):
+            px_ += np.cos(ang) + (br2.random() - 0.5) * 0.8; py_ += np.sin(ang) * 0.8 + (br2.random() - 0.5) * 0.8
+            R(int(px_), int(py_), int(px_) + 1, int(py_) + 1, "#262c31"); R(int(px_) + 1, int(py_), int(px_) + 2, int(py_) + 1, "#8d989e")
+    R(IX - 3, IY - 2, IX + 4, IY + 3, "#20262b"); R(IX - 2, IY - 1, IX + 3, IY + 2, "#323a40")
+    splat(IX, IY, 6, seed)
+    for dx in (-4, -1, 2, 5): R(IX + dx, IY + 4, IX + dx + 1, 20 * A - 2 - int(br2.random() * 10), "#5b2424")
 STAGES, _snaps = [], [(G.copy(), np.asarray(F.obj).copy())]
 def stage(name):                                                                # las casillas que ha cambiado este tiempo de la escena
     (g0, o0), g1, o1 = _snaps[-1], G.copy(), np.asarray(F.obj).copy()
@@ -192,8 +202,8 @@ def stage(name):                                                                
 # los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
 # pared, 5 boca abajo) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
 # la esquina; SMASHED: el que el Ninja estrella contra el muro, a la derecha de la puerta del laboratorio
-BODIES = [(52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (49, 23, 1, 25, 8), (39, 20, 5, 13, 5)]
-DYING, SMASHED = BODIES[3], BODIES[4]
+BODIES = [(52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (50, 21, 5, 13, 5), (49, 23, 1, 25, 8), (39, 20, 5, 13, 5)]
+DYING, SMASHED = BODIES[4], BODIES[5]
 def body_pool(k, b): bx, by, v, rx, ry = b; pool(bx * A + (8 if v < 3 or v == 5 else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
 br = rng(417)                                                                   # 1. la matanza
 for _ in range(40):
@@ -201,24 +211,15 @@ for _ in range(40):
     for _k in range(n_):
         ox, oy = int(br.integers(-5, 6)), int(br.integers(-3, 4)); w_ = int(br.integers(2, 6))
         G[cy + oy:cy + oy + 2, cx + ox:cx + ox + w_] = hexc(("#5b2424", "#4a1d1f", "#6a2a28")[int(br.integers(0, 3))])
-for k, b in enumerate(BODIES[:3]): body_pool(k, b)
+for k, b in enumerate(BODIES[:4]): body_pool(k, b)
+impact(BODIES[3][0] * A + 8, 18 * A + 2, 54)                                      # (el otro estrellado contra el muro, al final del pasillo vertical)
 pool(43 * A + 4, 22 * A + 2, 5, 2, 9); pool(50 * A + 4, 24 * A + 8, 4, 2, 10)       # (y alguno suelto)
 for k in range(14): R(46 * A + 3 + k // 2, 17 * A + 3 + k, 46 * A + 4 + k // 2, 17 * A + 4 + k, "#1d2226")    # dos tajos de espada en el muro
 for k in range(12): R(46 * A + 8 + k // 2, 17 * A + 5 + k, 46 * A + 9 + k // 2, 17 * A + 6 + k, "#1d2226")
 splat(46 * A + 10, 17 * A + 12, 6, 7)
 stage("matanza")
-body_pool(3, DYING); stage("moribundo")                                         # 2. el moribundo, en la esquina
-IX, IY = SMASHED[0] * A + 8, 18 * A + 2                                         # 3. el golpe: el muro roto (grietas que salen del impacto) y chorreando sangre
-br2 = rng(53)
-for k in range(9):
-    ang = k / 9 * 6.283 + br2.random() * 0.4; ln = 7 + int(br2.random() * 8); px_, py_ = IX, IY
-    for t in range(ln):
-        px_ += np.cos(ang) + (br2.random() - 0.5) * 0.8; py_ += np.sin(ang) * 0.8 + (br2.random() - 0.5) * 0.8
-        R(int(px_), int(py_), int(px_) + 1, int(py_) + 1, "#262c31"); R(int(px_) + 1, int(py_), int(px_) + 2, int(py_) + 1, "#8d989e")
-R(IX - 3, IY - 2, IX + 4, IY + 3, "#20262b"); R(IX - 2, IY - 1, IX + 3, IY + 2, "#323a40")    # el hundimiento
-splat(IX, IY, 6, 11)
-for dx in (-4, -1, 2, 5): R(IX + dx, IY + 4, IX + dx + 1, 20 * A - 2 - int(br2.random() * 10), "#5b2424")
-body_pool(4, SMASHED); stage("golpe")
+body_pool(4, DYING); stage("moribundo")                                         # 2. el moribundo, en la esquina
+impact(SMASHED[0] * A + 8, 18 * A + 2, 53); body_pool(5, SMASHED); stage("golpe")
 # camara estanca de Hal: a los lados de la puerta del fondo, los paneles de descontaminacion de MGS1 (chapa con una reja de agujeros)
 for px0 in (48, 52):
     X0, X1, Y0, Y1 = px0 * A + 3, (px0 + 2) * A - 3, 39 * A + 5, 41 * A + 13
