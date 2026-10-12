@@ -119,13 +119,13 @@ for d in FACE_DOORS:
         R(xa, Y1 - 3, xb, Y1, "#46535a"); R(xa, Y1 - 3, xb, Y1 - 2, "#6b7881")
     lintel(x * A - 3, (x + 1) * A + 3)
     R(x * A, Y0 + 8, (x + 1) * A, Y0 + 11, (8, 12, 22, 110)); R(x * A, Y0 + 11, (x + 1) * A, Y0 + 13, (8, 12, 22, 45))     # sombra del dintel en el hueco
-    if (x, yb) not in GLASS_IN:                                                 # (la cara del muro mira al pasillo) sus carriles, arriba y abajo, por los que corre la hoja,
-        xa, xb = (x - 1) * A - 3, (x + 1) * A + 3                               #   que al abrir se queda visible a la izquierda; los de las salas con la puerta arriba, no
-        lintel(xa, xb)
-        for bx in (xa, (x + 1) * A): R(bx, Y0, bx + 3, Y0 + 11, "#46535a"); R(bx, Y0, bx + 1, Y0 + 11, "#6b7881"); R(bx, Y1 - 6, bx + 3, Y1, "#46535a"); R(bx, Y1 - 6, bx + 1, Y1, "#6b7881")   # soportes en los extremos
-        R(xa, Y1, xb, Y1 + 3, (8, 12, 22, 90)); R(xa, Y1 + 3, xb, Y1 + 4, (8, 12, 22, 40))      # la sombra de la guia en el suelo
-    else:
-        R(x * A - 3, Y1, (x + 1) * A + 3, Y1 + 3, (8, 12, 22, 90)); R(x * A - 3, Y1 + 3, (x + 1) * A + 3, Y1 + 4, (8, 12, 22, 40))
+    if (x, yb) not in GLASS_IN:                                                 # (la cara del muro mira al pasillo) los carriles por los que corre la hoja, que al
+        xa = (x - 1) * A - 3                                                    #   abrir se queda visible a la izquierda: dos barras finas en acero, a la altura del
+        R(xa, Y0 + 5, x * A - 3, Y0 + 8, "#8c99a1"); R(xa, Y0 + 5, x * A - 3, Y0 + 6, "#a3afb6"); R(xa, Y0 + 7, x * A - 3, Y0 + 8, "#6b7881")   # filo claro del muro y, abajo,
+        R(xa, Y1 - 3, x * A - 3, Y1, "#46535a"); R(xa, Y1 - 3, x * A - 3, Y1 - 2, "#6b7881")                                                    # a la del zocalo
+        for ya, yz in ((Y0 + 4, Y0 + 11), (Y1 - 7, Y1)): R(xa, ya, xa + 3, yz, "#46535a"); R(xa, ya, xa + 1, yz, "#6b7881")                    # soportes del extremo
+        R(xa, Y1, x * A + 3 + A - A, Y1 + 3, (8, 12, 22, 90)); R(xa, Y1 + 3, x * A - 3, Y1 + 4, (8, 12, 22, 40))      # la sombra de la guia en el suelo
+    R(x * A - 3, Y1, (x + 1) * A + 3, Y1 + 3, (8, 12, 22, 90)); R(x * A - 3, Y1 + 3, (x + 1) * A + 3, Y1 + 4, (8, 12, 22, 40))
 F.lift(LIFT, 9, 2)                                                              # ascensor (en el B2 se ilumina B2)
 F.caps(CAPS)
 R(2 * A, 53 * A + 2, 52 * A, 54 * A, "#262d33")
