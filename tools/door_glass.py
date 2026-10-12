@@ -12,8 +12,9 @@ CW, FH, LW, LH = 54, 30, 18, 28
 SHIFTS = (0, 5, 11, 17)
 def hexa(h, a=255): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
 
-def leaf():
-    im = Image.new("RGBA", (LW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+GLYPHS = {"1": ("010", "110", "010", "010", "111"), "3": ("110", "001", "010", "001", "110"), "4": ("101", "101", "111", "001", "001"), "6": ("011", "100", "110", "101", "010")}
+def leaf(lv, mirror):                                                            # lv: el nivel de la tarjeta, grabado en una placa de acero inoxidable
+    im = Image.new("RGBA", (LW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)       #   sobre el cristal (mirror: visto desde dentro, el numero sale al reves)
     def R(x0, y0, x1, y1, c): d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
     for y in range(LH):                                                          # el cristal: verde azulado claro, algo mas oscuro abajo
         f = y / (LH - 1); R(2, y, LW - 2, y + 1, (int(168 - 44 * f), int(214 - 36 * f), int(212 - 34 * f), int(96 + 36 * f)))
@@ -21,19 +22,31 @@ def leaf():
     d.line((12, 8, 5, 22), fill=(255, 255, 255, 120)); d.line((13, 8, 6, 22), fill=(255, 255, 255, 60)); d.line((15, 15, 11, 22), fill=(255, 255, 255, 90))   # reflejos
     for k, c in enumerate((hexa("#b9c4ca"), hexa("#7f8c94"))):                    # marco igual por los cuatro lados: aluminio claro fuera y un filo mas oscuro dentro
         d.rectangle((k, k, LW - 1 - k, LH - 1 - k), outline=c)
+    px0, py0 = 5, 4                                                              # placa de acero inoxidable de 9x9: cepillada, con filo y canto de luz
+    for y in range(9):
+        for x in range(9): im.putpixel((px0 + x, py0 + y), hexa("#d2d7da") if (y + (x // 3)) % 2 == 0 else hexa("#c3c9cd"))
+    R(px0, py0, px0 + 9, py0 + 1, hexa("#eef1f2")); R(px0, py0 + 8, px0 + 9, py0 + 9, hexa("#8d969b")); R(px0 + 8, py0, px0 + 9, py0 + 9, hexa("#8d969b"))
+    d.rectangle((px0 - 1, py0 - 1, px0 + 9, py0 + 9), outline=hexa("#5f686d"))
+    for r_, row in enumerate(GLYPHS[str(lv)]):                                   # el nivel, grabado en oscuro
+        row = row[::-1] if mirror else row
+        for c_, bit in enumerate(row):
+            if bit == "1": im.putpixel((px0 + 3 + c_, py0 + 2 + r_), hexa("#3a4147"))
     return im
 
-def frame(shift, into=False):                                                    # into: la hoja se mete en el muro (queda oculta al abrir)
+def frame(shift, into=False, lv=4, mirror=False):                               # into: la hoja se mete en el muro (queda oculta al abrir)
     fr = Image.new("RGBA", (CW, FH), (0, 0, 0, 0)); x = (CW - LW) // 2 - shift
-    fr.alpha_composite(leaf(), (x, 0))
+    fr.alpha_composite(leaf(lv, mirror), (x, 0))
     if into and shift:
         h0 = (CW - LW) // 2 + 1                                                  # (el hueco: lo que pasa de su canto izquierdo ya esta dentro del muro)
         fr.paste((0, 0, 0, 0), (0, 0, h0, FH))
     return fr
-for name, into in (("door_glass", False), ("door_glass_in", True)):
+# las de las salas con la puerta abajo (se ven desde el pasillo: el numero, derecho; la hoja abierta, sobre el muro): niveles 1 y 4; las de las
+# salas con la puerta arriba (se ven desde dentro: el numero, al reves; la hoja se mete en el muro): niveles 3, 4 y 6
+VARIANTS = [(f"door_glass_{lv}", False, lv, False) for lv in (1, 4)] + [(f"door_glass_in_{lv}", True, lv, True) for lv in (3, 4, 6)]
+for name, into, lv, mir in VARIANTS:
     sheet = Image.new("RGBA", (CW * 4, FH * 4), (0, 0, 0, 0))
     for row, sh in enumerate(SHIFTS):
-        for col in range(4): sheet.alpha_composite(frame(sh, into), (col * CW, row * FH))
+        for col in range(4): sheet.alpha_composite(frame(sh, into, lv, mir), (col * CW, row * FH))
     sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
     sheet.save(f"work/blocks/{name}.png")
     if "--install" in sys.argv: sheet.save(f"game/Graphics/Characters/{name}.png")
@@ -42,7 +55,7 @@ for name, into in (("door_glass", False), ("door_glass_in", True)):
 # izquierda); abajo, la de una cuya puerta esta arriba (x 22, pie 30: la hoja se mete en el muro y no se ve)
 base = Image.open("work/blocks/almacen_b2_preview.png").convert("RGBA")
 def shot(cx, yb, sh, into, box):
-    bg = base.crop(box); bg.alpha_composite(frame(sh, into).resize((CW * 2, FH * 2), Image.NEAREST), (cx * 32 + 16 - CW - box[0], (yb + 1) * 32 - FH * 2 - box[1]))
+    bg = base.crop(box); bg.alpha_composite(frame(sh, into, 4, into).resize((CW * 2, FH * 2), Image.NEAREST), (cx * 32 + 16 - CW - box[0], (yb + 1) * 32 - FH * 2 - box[1]))
     return bg
 A_BOX, B_BOX = (18 * 32 + 44, 21 * 32 + 72, 18 * 32 + 244, 21 * 32 + 202), (18 * 32 + 44, 27 * 32 + 8, 18 * 32 + 244, 27 * 32 + 138)
 seq = (0, 0, 5, 11, 17, 17, 17, 17, 11, 5, 0)
@@ -57,4 +70,7 @@ for k, sh in enumerate(SHIFTS):
     strip.paste(shot(22, 25, sh, False, A_BOX).convert("RGB").resize((400, 260), Image.NEAREST), (k * 404, 0))
     strip.paste(shot(22, 30, sh, True, B_BOX).convert("RGB").resize((400, 260), Image.NEAREST), (k * 404, 266))
 strip.save("work/capturas/puerta_cristal_posturas.png")
+nums = Image.new("RGBA", (5 * 120, 190), (70, 84, 92, 255))                      # las cinco, cerradas, ampliadas: 1 y 4 (derechas) y 3, 4 y 6 (al reves)
+for k, (name, into, lv, mir) in enumerate(VARIANTS): nums.alpha_composite(frame(0, into, lv, mir).crop((18, 0, 36, 30)).resize((108, 180), Image.NEAREST), (k * 120 + 6, 5))
+nums.convert("RGB").save("work/capturas/puerta_cristal_numeros.png")
 print("puerta de cristal lista")

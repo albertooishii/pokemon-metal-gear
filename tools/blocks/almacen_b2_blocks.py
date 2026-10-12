@@ -125,7 +125,8 @@ def warning(X, Y):                                                              
 # niveles de las puertas: una placa amarilla sobre cada una (centrada en sus dos casillas) y su lector a la derecha
 for x0, yb, lv in FACE_DOORS:
     one = len(door_cols((x0, yb))) == 1
-    if lv: plaque(x0 * A + (4 if one else A - 4), (yb - 2) * A + 3, lv); F.reader((x0 + (1 if one else 2)) * A + 2, (yb + 1) * A - 27)
+    if lv and not one: plaque(x0 * A + A - 4, (yb - 2) * A + 3, lv)                # (las de cristal llevan el nivel en la propia hoja: door_glass.py)
+    if lv: F.reader((x0 + (1 if one else 2)) * A + 2, (yb + 1) * A - 27)
 # aviso de alta tension a los lados de la puerta del gas, y su placa verde (gas toxico)
 warning(27 * A + 1, 14 * A + 12); warning(32 * A + 1, 14 * A + 12)
 R(29 * A + 2, 14 * A + 4, 31 * A - 2, 14 * A + 12, "#2a3137"); R(29 * A + 3, 14 * A + 5, 31 * A - 3, 14 * A + 11, "#3f9a58"); R(29 * A + 3, 14 * A + 5, 31 * A - 3, 14 * A + 6, "#6bc47f")
