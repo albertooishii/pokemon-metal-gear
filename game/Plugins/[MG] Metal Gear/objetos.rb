@@ -202,6 +202,15 @@ module MGBinoculars
     [vp, mask]
   end
 
+  # el centro del visor, al menos AHEAD casillas por delante de Snake en la direccion en que mira
+  def ahead(p, dx, dy, w, h)
+    rx, ry = Game_Map::REAL_RES_X, Game_Map::REAL_RES_Y
+    ox, oy = w / 2.0 / Game_Map::TILE_WIDTH, h / 2.0 / Game_Map::TILE_HEIGHT
+    lx, ly = ((p.x + 0.5 + (dx * AHEAD) - ox) * rx).round, ((p.y + 0.5 + (dy * AHEAD) - oy) * ry).round
+    $game_map.display_x = dx > 0 ? [$game_map.display_x, lx].max : [$game_map.display_x, lx].min if dx != 0
+    $game_map.display_y = dy > 0 ? [$game_map.display_y, ly].max : [$game_map.display_y, ly].min if dy != 0
+  end
+
   def centered?(x, y)                                                # (x, y) a menos de casilla y media del centro del visor
     cx = ($game_map.display_x.to_f / Game_Map::REAL_RES_X) + (Graphics.width / 2.0 / Game_Map::TILE_WIDTH)
     cy = ($game_map.display_y.to_f / Game_Map::REAL_RES_Y) + (Graphics.height / 2.0 / Game_Map::TILE_HEIGHT)
@@ -226,10 +235,15 @@ module MGBinoculars
 
   # Uso libre desde la mochila: camara con la cruceta. Con target ([x, y], en escenas), no se sale hasta encontrar
   # ese punto (en el centro del visor): el visor se queda puesto para la conversacion, hasta hide_view. from: donde
-  # empieza a mirar (si no, desde Snake). En escenas se puede mirar un poco por encima del mapa (el cielo)
-  def use(target = nil, from: nil)
+  # empieza a mirar (si no, desde Snake). En escenas se puede mirar un poco por encima del mapa (el cielo). max_y: la fila
+  # mas baja que puede quedar en el centro del visor (p. ej. por una ventana: de ella hacia arriba)
+  # Libre (sin target), siempre hacia donde mira Snake: el visor empieza dos casillas por delante y no se acerca mas ni mira
+  # hacia atras (AHEAD)
+  AHEAD = 2
+  def use(target = nil, from: nil, max_y: nil)
     w, h = Graphics.width, Graphics.height
-    $game_player.center(*from) if from
+    p = $game_player; dx, dy = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }[p.direction]
+    $game_player.center(*(from || (target ? [p.x, p.y] : [p.x + (dx * AHEAD), p.y + (dy * AHEAD)])))
     vp, mask = build_mask
     pbSEPlay("GUI sel decision")
     step = Game_Map::REAL_RES_X / 4
@@ -243,6 +257,8 @@ module MGBinoculars
       my = ($game_map.height - (h.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
       $game_map.display_x = $game_map.display_x.clamp(0, [mx, 0].max)
       $game_map.display_y = $game_map.display_y.clamp(target ? -3 * Game_Map::REAL_RES_Y : 0, [my, 0].max)
+      $game_map.display_y = [$game_map.display_y, ((max_y + 0.5) * Game_Map::REAL_RES_Y) - (h / 2.0 / Game_Map::TILE_HEIGHT * Game_Map::REAL_RES_Y)].min if max_y
+      ahead(p, dx, dy, w, h) if !target
       break if target ? centered?(*target) : (Input.trigger?(Input::BACK) || Input.trigger?(Input::USE))
     end
     return (@view = [vp, mask]; pbSEPlay("GUI sel decision"); pbWait(0.4)) if target

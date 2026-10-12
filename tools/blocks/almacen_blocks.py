@@ -126,10 +126,12 @@ R(gx0, gy0, gx1, gy0 + 3, (8, 12, 22, 120))                                     
 o = np.asarray(F.obj).copy(); o[gy1:gy1 + 6, gx0:gx1] = 0                          # (bajo el hueco no cae la sombra del muro: el suelo sigue)
 F.obj = Image.fromarray(o); F.d = d = ImageDraw.Draw(F.obj)
 F.lintels |= cells(SHUTTER[0], 28, SHUTTER[1], 29)                               # (la persiana tapa a Snake al pasar)
-X = 29 * A + 2                                                                  # a su izquierda, el aviso rojo de armas bloqueadas
-R(X, 29 * A - 2, X + 12, 29 * A + 9, "#2a3137"); R(X + 1, 29 * A - 1, X + 11, 29 * A + 8, "#b5342c")    # (MGS1: NO USE, WEAPONS
-R(X + 1, 29 * A - 1, X + 11, 29 * A, "#e35548"); R(X + 3, 29 * A + 2, X + 9, 29 * A + 3, "#f0c2b8")      #  LOCKED) y su luz verde
-R(X + 3, 29 * A + 5, X + 9, 29 * A + 6, "#f0c2b8"); R(X + 2, 29 * A + 11, X + 10, 29 * A + 13, "#5fd08a")
+X, Y = 29 * A + 2, 29 * A - 4                                                   # a su izquierda, sobre el mirador, una ventana al almacen
+R(X - 1, Y - 1, X + 13, Y + 14, "#2a3137"); R(X - 1, Y - 1, X + 13, Y, "#76828a")   # (evento Ventana: se observa con los prismaticos) marco,
+for k, yy in enumerate(range(Y + 1, Y + 13)): R(X + 1, yy, X + 11, yy + 1, lerp("#3d5a52", "#22302d", k / 11))   # cristal con la luz de dentro
+for k in range(5): R(X + 2 + k, Y + 6 - k, X + 3 + k, Y + 7 - k, "#7f9c94")      # reflejo
+R(X + 1, Y + 7, X + 11, Y + 8, "#2a3137")                                        # travesano
+R(X - 1, Y + 14, X + 13, Y + 16, "#5a666e")                                      # alfeizar
 # compuerta del Canon (abierta, como la salida de la puerta de carga): hueco oscuro y felpudo de rayas
 ex0, ex1, ey = GATE[0] * A, (GATE[1] + 1) * A, 40 * A
 for k, yy in enumerate(range(ey, ey + A)): R(ex0, yy, ex1, yy + 1, lerp("#2b3338", "#0d1116", k / (A - 1)))
@@ -214,6 +216,6 @@ json.dump({"upper": sorted(UP), "stairs_top": [(x, t) for a, b, t, bt in STAIRS.
            "stairs_bottom": [(x, bt) for a, b, t, bt in STAIRS.values() for x in range(a, b + 1)], "lift": list(LIFT), "lift_y": LIFT_Y,
            "exit": [[x, 40] for x in range(GATE[0], GATE[1] + 1)], "arrive": [[x, 39] for x in range(GATE[0], GATE[1] + 1)],
            "shutter": sorted(SHUT_CELLS), "hall_side": [[x, 27] for x in range(SHUTTER[0], SHUTTER[1] + 1)], "alcoves": [[x, 34] for x in ALCOVES],
-           "truck_door": [TRUCK[0] + 1, TRUCK[1] + TRUCK[3]]},
+           "truck_door": [TRUCK[0] + 1, TRUCK[1] + TRUCK[3]], "window": [min(x for x, _ in VIEW), 30]},
           open(OUT + "almacen_points.json", "w"))
 print(f"almacen 1F: {n} tiles")

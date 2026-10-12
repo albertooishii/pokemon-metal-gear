@@ -8,7 +8,8 @@ module MGAction
   KO_TIME = 30.0
   LABELS = { "Conducto" => "Entrar", "Ascensor" => "Usar", "Catre" => "Descansar", "PC" => "Usar",
              "Item" => "Coger", "Vial" => "Coger", "Rejilla" => "Asomarse", "Puerta" => "Abrir",
-             "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Compuerta" => "Abrir", "Caja" => "Abrir", "Muro de cemento" => "Examinar", "Johnny" => "Hablar" }   # (todo evento que se usa con A lleva su aviso)
+             "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Compuerta" => "Abrir", "Caja" => "Abrir", "Muro de cemento" => "Examinar", "Johnny" => "Hablar",
+             "Ventana" => "Observar" }   # (todo evento que se usa con A lleva su aviso)
   HERE_LABELS = { "Hueco" => "Bajar", "Rejilla del suelo" => "Asomarse" }                            # eventos que se usan desde su propia casilla
   module_function
 
