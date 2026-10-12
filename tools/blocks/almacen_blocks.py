@@ -44,7 +44,7 @@ TRUCK = (30, 14, 3, 5)                                                          
                                                                                 #   abierta, en la fila de debajo: por ella se sube)
 BOXES = list(range(16, 27, 2))                                                  # contenedores contra el muro este (x 35-36), de dos en dos filas
 ALCOVES = [4, 8, 12, 16, 20]                                                    # huecos del muro sur (fila 34)
-SHUTTER = (31, 35)                                                              # persiana medio levantada (columnas), filas 28-30 (se gatea)
+SHUTTER = (32, 35)                                                              # persiana medio levantada (columnas), filas 28-30 (se gatea)
 RAMP = cells(31, 31, 36, 39)                                                    # rampa del pasillo
 VIEW = cells(29, 30, 30, 39)                                                    # pasarela del mirador (dos de ancho)
 GATE = (32, 35)                                                                 # compuerta del Canon (abierta), muro sur del pasillo (fila 40)
@@ -119,7 +119,7 @@ shut = F.obj.copy(); draw_gate(lambda x0, y0, x1, y1, c: ImageDraw.Draw(shut).re
                               else shut.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), C(c)), (x0, y0)),
                               ImageDraw.Draw(shut), C, SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A, 0)   # cerrada (en alerta: almacen.rb)
 shut = np.asarray(shut)
-CRAWL = cells(SHUTTER[0] + 1, 28, SHUTTER[1] - 1, 30)                            # se gatea por las tres de en medio: a los lados, Snake
+CRAWL = cells(SHUTTER[0] + 1, 28, SHUTTER[1] - 1, 30)                            # se gatea por las dos de en medio: a los lados, Snake
 F.blocked -= CRAWL; F.crawl |= CRAWL                                              #   tumbado (mas ancho que su casilla) asomaria por el muro
 draw_gate(R, d, C, SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A, 2)
 gx0, gx1, gy1 = SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A                     # por el hueco de debajo se ve el suelo del almacen, en la
