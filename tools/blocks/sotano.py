@@ -93,7 +93,7 @@ class Floor:
             if kind == "steel":
                 R(X0, yy, X1, yy + 1, lerp(W_BASE, W_DARK, f / 0.42 * 0.45))
             elif kind == "lab":
-                R(X0, yy, X1, yy + 1, lerp("#98a6a2", "#76837f", f / 0.42 * 0.55))
+                R(X0, yy, X1, yy + 1, lerp("#93a19d", "#7d8a86", f / 0.42 * 0.55))
             else:
                 tex = STONE if kind == "stone" else TILEW
                 row = tex[yy % tex.shape[0]]
@@ -103,19 +103,19 @@ class Floor:
                 xe = min(xx + 48, X1)
                 R(xx, Y0, xx + 5, Y1, W_COL); R(xx, Y0, xx + 1, Y1, W_LITE); R(xx + 4, Y0, xx + 5, Y1, W_DARK)
                 if xe - xx > 24: R(xx + 11, Y0 + 12, xe - 6, Y0 + 26, "#4e5a62"); R(xx + 11, Y0 + 12, xe - 6, Y0 + 13, W_LITE); R(xx + 11, Y0 + 25, xe - 6, Y0 + 26, W_DARK)
-        elif kind == "lab":                                                     # laboratorio (MGS1): grandes paneles claros de 2 casillas, con el
-            zt, zb = Y1 - 24, Y1 - 3                                            #   hueco hundido, remaches en las esquinas y, en alguno, una rejilla
-            for n, xx in enumerate(range(X0, X1, 2 * A)):                       #   de ventilacion; juntas con luz y sombra
+        elif kind == "lab":                                                     # laboratorio (MGS1): grandes paneles claros y planos de 2 casillas,
+            zt, zb = Y1 - 24, Y1 - 3                                            #   con apenas relieve: una junta suave, el marco del panel casi al mismo
+            for n, xx in enumerate(range(X0, X1, 2 * A)):                       #   tono, un remache por esquina y, en alguno, una rejilla de ventilacion
                 xe = min(xx + 2 * A, X1)
-                R(xx, zt, xx + 1, zb, "#adb9b5"); R(xx + 1, zt, xx + 2, zb, "#5f6c69")
+                R(xx, zt, xx + 1, zb, "#71807c")
                 if xe - xx < 2 * A - 2: continue
-                R(xx + 5, zt + 3, xe - 4, zb - 3, "#8a9794")                    # el panel hundido: canto de sombra arriba y a la izquierda, de luz abajo y a la derecha
-                R(xx + 5, zt + 3, xe - 4, zt + 4, "#687572"); R(xx + 5, zt + 3, xx + 6, zb - 3, "#687572")
-                R(xx + 5, zb - 4, xe - 4, zb - 3, "#a9b5b1"); R(xe - 5, zt + 3, xe - 4, zb - 3, "#a9b5b1")
-                for rx_, ry_ in ((xx + 7, zt + 5), (xe - 8, zt + 5), (xx + 7, zb - 7), (xe - 8, zb - 7)): R(rx_, ry_, rx_ + 2, ry_ + 1, "#5a6663"); R(rx_, ry_ + 1, rx_ + 2, ry_ + 2, "#b4bfbb")
+                R(xx + 4, zt + 3, xe - 3, zb - 3, "#8d9a97")                    # el panel: un tono apenas distinto del muro, con un filo fino mas oscuro
+                R(xx + 4, zt + 3, xe - 3, zt + 4, "#81908c"); R(xx + 4, zt + 3, xx + 5, zb - 3, "#81908c")
+                R(xx + 4, zb - 4, xe - 3, zb - 3, "#98a5a1"); R(xe - 4, zt + 3, xe - 3, zb - 3, "#98a5a1")
+                for rx_, ry_ in ((xx + 7, zt + 6), (xe - 8, zt + 6), (xx + 7, zb - 7), (xe - 8, zb - 7)): R(rx_, ry_, rx_ + 1, ry_ + 1, "#7a8884")
                 if n % 3 == 1:
-                    for k in range(3): R(xx + 12, zt + 7 + k * 3, xe - 11, zt + 8 + k * 3, "#4c5855"); R(xx + 12, zt + 8 + k * 3, xe - 11, zt + 9 + k * 3, "#a3afab")
-            R(X0, zb - 2, X1, zb, "#59655f")                                    # zocalo
+                    for k in range(3): R(xx + 12, zt + 7 + k * 3, xe - 11, zt + 8 + k * 3, "#7a8884")
+            R(X0, zb - 2, X1, zb, "#6f7d79")                                    # zocalo
         elif kind == "stone":                                                   # piedra: alguna grieta
             r = rng(x0 * 7 + yb)
             for _ in range((x1 - x0 + 1) // 2):
@@ -124,7 +124,7 @@ class Floor:
             R(X0, Y1 - 6, X1, Y1 - 4, "#55584c")                                # zocalo
         if top if top is not None else yb > 3:                                  # muro interior: tapa (grosor) en sombra
             R(X0, Y0, X1, Y0 + 5, CAP); R(X0, Y0, X1, Y0 + 1, CAP_EDGE); Y0 += 5
-        R(X0, Y0, X1, Y0 + 3, "#87939b" if kind == "steel" else "#a3aca6" if kind == "tile" else "#b9c4c0" if kind == "lab" else "#8b9286")   # canto con luz
+        R(X0, Y0, X1, Y0 + 3, "#87939b" if kind == "steel" else "#a3aca6" if kind == "tile" else "#a9b5b1" if kind == "lab" else "#8b9286")   # canto con luz
         R(X0, Y0 + 3, X1, Y0 + 4, "#4a555c")
         R(X0, Y1 - 3, X1, Y1, "#2a3137")                                        # pie
         self.shadow(X0, Y1, X1)
