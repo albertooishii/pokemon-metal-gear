@@ -67,11 +67,11 @@ class Scene_Map
   end
 end
 
-# B2 (el laboratorio): pasada la puerta del gas, todo con un filtro amarillento (el gas); las camaras estancas, y lo que hay detras de la
+# B2 (el laboratorio): pasada la puerta del gas, todo con un filtro verde amarillento (el gas); las camaras estancas, y lo que hay detras de la
 # de Hal, limpias. CLEAN: mapa => rectangulos [x0, y0, x1, y1] sin gas (tools/blocks/almacen_b2_blocks.py)
 module MGGasB2
   CLEAN = { 95 => [[24, 0, 35, 16], [34, 17, 54, 22], [47, 23, 54, 46]] }
-  TONE = Tone.new(28, 16, -34, 40)
+  TONE = Tone.new(25, 71, -25, 160)                                   # verde amarillento, como el gas del laboratorio de MGS1 (referencias/mgs1_b2_filtro_gas.webp)
   module_function
 
   def update
