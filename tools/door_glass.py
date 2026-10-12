@@ -45,7 +45,7 @@ def frame(shift, into=False, lv=4, mirror=False):                               
     return fr
 # las de las salas con la puerta abajo (se ven desde el pasillo: el numero, derecho; la hoja abierta, sobre el muro): niveles 1 y 4; las de las
 # salas con la puerta arriba (se ven desde dentro: el numero, al reves; la hoja se mete en el muro): niveles 3, 4 y 6
-VARIANTS = [(f"door_glass_{lv}", False, lv, False) for lv in (1, 4)] + [(f"door_glass_in_{lv}", True, lv, True) for lv in (3, 4, 6)]
+VARIANTS = [(f"door_glass_{lv}", False, lv, False) for lv in (1, 3, 4)] + [(f"door_glass_in_{lv}", True, lv, True) for lv in (3, 4, 6)]
 for name, into, lv, mir in VARIANTS:
     sheet = Image.new("RGBA", (CW * 4, FH * 4), (0, 0, 0, 0))
     for row, sh in enumerate(SHIFTS):
