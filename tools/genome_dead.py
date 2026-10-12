@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Soldados Genoma muertos del pasillo de los muertos del almacen B2 (los mato el Ninja), con el traje y la mascara de gas, en varias posturas
 y reutilizando lo que ya hay: tirados (genome_down_gas, sin las estrellas de aturdido; y su reflejo) y sentados contra la pared (el
-dormido, genome_sleep, sin las Z y con los colores del traje de gas; y su reflejo). Quietos: los 16 fotogramas iguales.
+dormido, genome_sleep, sin las Z, con los colores del traje de gas y la cabeza del de gas (capucha y mascara); y su reflejo). Quietos: los 16 fotogramas iguales.
 Salida: work/blocks/genome_dead_{1..4}.png y la muestra work/capturas/genome_muertos.png; con --install, a Graphics/Characters (solo con el
 visto bueno del autor).
 Uso: python3 tools/genome_dead.py [--install]"""
@@ -33,7 +33,9 @@ for y in range(s.shape[0]):
     for x in range(s.shape[1]):
         if s[y, x, 3] == 0: continue
         t = (lum(s[y, x, :3]) - lo) / max(1, hi - lo); s[y, x, :3] = ramp[min(len(ramp) - 1, int(t * (len(ramp) - 1) + 0.5))]
-sitting = Image.fromarray(s)
+s[26:52, 14:50] = 0                                                              # la cabeza (casco y gafas): fuera, y en su sitio la del soldado
+sitting = Image.fromarray(s)                                                    #   de gas de frente (capucha y mascara), con el mismo tamano
+sitting.alpha_composite(gas.crop((0, 4, gas.width, 34)), (0, 26))
 
 VARIANTS = [("genome_dead_1", lying, down_size), ("genome_dead_2", ImageOps.mirror(lying), down_size),
             ("genome_dead_3", sitting, sleep_size), ("genome_dead_4", ImageOps.mirror(sitting), sleep_size)]

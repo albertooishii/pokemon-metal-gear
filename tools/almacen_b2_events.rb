@@ -31,8 +31,9 @@ def almacen_b2_events
   ev[82] = chest(82, 21, 20, NUKE_B2, ":NIGHTVISIONGOGGLES", "chest_goggles"); ev[83] = chest_side(83, 20, 20, NUKE_B2, 82)
   ev[84] = chest(84, 41, 44, NUKE_B2, ":GASMASK"); ev[85] = chest_side(85, 40, 44, NUKE_B2, 84)
   # los soldados muertos del pasillo (el Ninja), tirados en su sangre
-  if File.exist?("game/Graphics/Characters/genome_dead_1.png")               # (genome_dead.py: con el traje de gas, tirados (1, 2) o sentados contra la pared (3, 4))
-    [[90, 37, 21, 1], [91, 46, 21, 2], [92, 53, 23, 4], [93, 48, 26, 3], [94, 51, 29, 1]].each { |id, x, y, v| ev[id] = event(id, "Soldado muerto", x, y, [page(graphic: "genome_dead_#{v}", dir: 2)]) }
+  [[90, 37, 21, 1], [91, 46, 21, 2], [92, 53, 23, 4], [93, 48, 26, 3], [94, 51, 29, 1]].each do |id, x, y, v|   # (genome_dead.py: con el traje de gas, tirados (1, 2)
+    next if !File.exist?("game/Graphics/Characters/genome_dead_#{v}.png")                                          #   o sentados contra la pared (3, 4); los aprobados)
+    ev[id] = event(id, "Soldado muerto", x, y, [page(graphic: "genome_dead_#{v}", dir: 2)])
   end
   # la puerta del gas: dos hojas de cristal verdoso (door_gas.py), sin tarjeta; abierta, se quedan sobre el muro. La casilla de la derecha del hueco,
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)

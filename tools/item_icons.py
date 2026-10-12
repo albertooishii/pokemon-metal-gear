@@ -179,13 +179,21 @@ def visor(body, lens, strap):
 save_icon("BINOCULARS", visor((0.58, 0.08, 0.62), (0.57, 0.55, 1.0), (0.6, 0.06, 0.8)))      # acero gris, lentes azules
 save_icon("THERMALGOGGLES", visor((0.19, 0.2, 0.5), (0.02, 0.8, 1.0), (0.12, 0.25, 0.7)))    # oliva oscuro, lentes rojas
 save_icon("NIGHTVISIONGOGGLES", visor((0.19, 0.2, 0.42), (0.33, 0.5, 0.95), (0.12, 0.25, 0.6)))   # oliva oscuro, lentes verdes
-def gas_mask(d):                                                                 # mascara de gas de MGS1: caucho oliva oscuro, dos visores redondos y el filtro abajo
-    d.ellipse((4, 3, 19, 18), fill="#5d5c46", outline=OL)                        # la cara de caucho
-    d.line((3, 8, 1, 12), fill=OL); d.line((20, 8, 22, 12), fill=OL)             # las correas
-    for ex in (6, 13): d.ellipse((ex, 6, ex + 5, 11), fill="#a9c2bb", outline=OL); d.point((ex + 1, 7), fill="#e4f0ec")   # los visores
-    d.rectangle((9, 13, 14, 15), fill="#4a4a3a", outline=OL)                     # la valvula
-    d.rectangle((8, 16, 15, 21), fill="#868c90", outline=OL); d.line((9, 18, 14, 18), fill="#6a7074"); d.line((9, 20, 14, 20), fill="#6a7074")   # el filtro
-icon("GASMASK", gas_mask)
+def gas_mask(side):                                                              # mascara de gas de MGS1: careta de caucho que cubre toda la cara, dos visores
+    def fn(d):                                                                   #   redondos con su aro de metal y el filtro de rosca (side: en el lado izquierdo)
+        d.line((4, 8, 1, 5), fill="#6a6248", width=2); d.line((19, 8, 22, 5), fill="#6a6248", width=2)   # las correas, hacia atras
+        d.polygon([(7, 2), (16, 2), (20, 6), (20, 12), (17, 17), (14, 20), (9, 20), (6, 17), (3, 12), (3, 6)], fill="#4b4d40", outline=OL)   # la careta
+        for ex in (4, 13):
+            d.ellipse((ex, 5, ex + 6, 11), fill="#9a9a86", outline=OL)          # aro de metal
+            d.ellipse((ex + 1, 6, ex + 5, 10), fill="#86aab0"); d.point((ex + 2, 7), fill="#e6f2f0"); d.point((ex + 3, 7), fill="#c8dcdc")   # visor
+        d.rectangle((10, 12, 13, 14), fill="#3b3d33", outline=OL)               # la valvula
+        cx, cy = (5, 16) if side else (11, 18)
+        d.ellipse((cx - 4, cy - 3, cx + 4, cy + 4), fill="#80868b", outline=OL)  # el filtro (de frente: un bote de rosca con agujeros)
+        d.ellipse((cx - 2, cy - 1, cx + 2, cy + 2), fill="#62686d")
+        for dx, dy in ((-1, 0), (1, 0), (0, 1)): d.point((cx + dx, cy + dy), fill="#3e4347")
+    return fn
+icon("GASMASK", gas_mask(False))
+icon("GASMASK_B", gas_mask(True))
 save_icon("OPTICALDISC", Image.open("game/Graphics/Items/machine_STEEL.png").convert("RGBA"))   # disco optico de Baker: el disco de MT de acero de Pokemon
 # la Poke Ball de las MT en el suelo (Characters/Object ball tm): la de siempre, con el rojo pasado a amarillo dorado
 ball = Image.open("game/Graphics/Characters/Object ball.png").convert("RGBA"); bp = ball.load()
