@@ -78,7 +78,7 @@ F.paint(AIR2 | SALA | DEAD | door_floor([HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOO
 FACES = [(25, 34, 9, "steel", False), (24, 35, 16, "steel", True),                # camara estanca: el fondo (el ascensor) y su muro de abajo
          (2, 23, 9, "steel", False),                                             # sala de maquinas y generador: el fondo
          (2, 8, 16, "glass", True), (9, 23, 16, "steel", True)]                 # muro norte de la sala de oficinas: pared de cristal azulado y muro del generador
-for (t, _, f), (xa, xb, cl, cr) in [(r, (15, 27, 0, 0)) for r in LEFT] + [(r, (32, 40, 0, 0)) for r in RIGHT]:
+for (t, _, f), (xa, xb, cl, cr) in [(r, (15, 25, 0, 0)) for r in LEFT] + [(r, (32, 39, 0, 0)) for r in RIGHT]:
     xs = LX if xa == 15 else RX
     FACES.append((xs[0], xs[1], t + SH - 1, "lab", True, SH))                  # el muro del fondo de cada sala
     if f: FACES.append((xa, xb, f, "lab", True, SH))                          # y el de delante (sobre su minipasillo), con las esquinas
@@ -91,8 +91,8 @@ BEHIND = (cells(25, 14, 34, 15) | cells(2, 14, 23, 15) | cells(2, 51, 51, 52) | 
 def segs(x0, x1, rows): return [(x0, x1, a, b) for a, b in rows]
 CAPS = [(0, 1, 0, H - 1), (58, 59, 0, H - 1),                                   # muros de fuera
         (24, 24, 7, 13), (35, 35, 7, 13), (11, 11, 7, 9)]                       # (y el tabique de la sala de maquinas: baja desde el fondo, por el medio, y deja un paso abajo)       # camara estanca y sala de la llave
-CAPS += segs(15, 15, [(17, 21), (26, 36), (41, 45)]) + segs(26, 27, [(17, 21), (24, 36), (39, 45)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
-CAPS += segs(32, 33, [(17, 23), (28, 34), (39, 45)]) + segs(40, 40, [(17, 23), (26, 34), (37, 45)])             # salas de la derecha (abiertos al pasillo)
+CAPS += segs(15, 15, [(17, 21), (26, 36), (41, 45)]) + segs(26, 27, [(17, 45)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
+CAPS += segs(32, 33, [(17, 23), (28, 34), (39, 45)]) + segs(40, 40, [(17, 45)])             # salas de la derecha (abiertos al pasillo)
 CAPS += [(42, 42, 31, 44), (49, 49, 31, 44), (50, 51, 48, 50)]                                                  # camara estanca de Hal y la sala; fin del pasillo de abajo
 CAPS += [(39, 39, 4, 14), (44, 44, 4, 9), (43, 43, 17, 30), (48, 48, 9, 30)]                                         # pasillo de los muertos
 for a_, b_, yb, _, top, *rw in FACES:                                            # techo sobre los fondos sin tapa (vistos desde dentro)
