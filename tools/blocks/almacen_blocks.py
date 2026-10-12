@@ -136,11 +136,15 @@ for (x, y) in UP:                                                               
                             if (x + dx, y + dy) not in UP and (x + dx, y + dy) not in tops)
 F.upper |= UP
 # barandillas: las de frente (tapan a quien va por la pasarela) y las laterales, de la pasarela a su escalera
-barandilla.rail_h_px(UF, 25 * A, 35 * A, 8 * A, False, False)                     # pasarela de la puerta norte
-barandilla.rail_h_px(UF, 4 * A, 25 * A, 17 * A, False, False)                     # pasarela del ascensor
-barandilla.rail_v_px(U, 25 * A - 6, 8 * A, 17 * A, 17 * A, False, False)          # la del medio, por su lado este
-barandilla.rail_v_px(U, 4 * A - 6, 17 * A, 21 * A, 21 * A, False, False)          # la del oeste...
-barandilla.rail_v_px(U, 35 * A, 8 * A, 12 * A, 12 * A, False, False)             # ...y la del este, por su lado de dentro
+XM, XW, XE = 25 * A - 6, 4 * A - 6, 35 * A                                      # laterales: el del medio (lado este), el del oeste y el del este
+barandilla.rail_h_px(UF, XM + 1, XE + 4, 8 * A, False, False)                     # pasarela de la puerta norte (de lateral a lateral)
+barandilla.rail_h_px(UF, XW + 1, XM + 4, 17 * A, False, False)                    # pasarela del ascensor (del oeste al del medio)
+barandilla.rail_v_px(U, XM, 8 * A, 17 * A - 11, 17 * A - 5, False, False)          # la del medio: baja de la de la puerta norte a la del ascensor
+barandilla.rail_v_px(U, XW, 17 * A, 21 * A, 21 * A, False, False)                # la del oeste...
+barandilla.rail_v_px(U, XE, 8 * A, 12 * A, 12 * A, False, False)                 # ...y la del este, por su lado de dentro
+for X, Yb, kind, side in ((XM, 8 * A, "top", "r"), (XE, 8 * A, "top", "l"), (XW, 17 * A, "top", "r"), (XM, 17 * A, "bot", "l")):
+    if kind == "top": barandilla.rail_v_px(UF, X, Yb - 13, Yb, Yb, False, False)  # esquinas en L, rematadas como en el Hangar: el lateral
+    barandilla.corner_fix(UF, X, Yb, kind, side)                                 #   arranca del pasamanos o llega al tramo de delante
 up_mask = np.zeros((F.AH, F.AW), bool)
 for x, y in UP: up_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.up, up_mask, blend=True)
@@ -149,13 +153,12 @@ barandilla.rail_v_px(R, 35 * A, 12 * A, 15 * A, 15 * A, False, True)
 barandilla.cast(lambda: F.obj, None)
 
 # =============================== OBJETOS ===============================
-for x, y, w, h in PITS:                                                         # fosos: borde de acero, dentro hondo y en sombra (la
+for x, y, w, h in PITS:                                                         # rejillas del suelo (se pisan): borde de acero, debajo hondo (la
     X0, Y0, X1, Y1 = x * A + 1, y * A + 1, (x + w) * A - 1, (y + h) * A - 1       # cara de dentro de arriba, mas oscura) y una rejilla encima
     R(X0, Y0, X1, Y1, "#56636b"); R(X0, Y0, X1, Y0 + 1, "#7f8b93"); R(X0, Y1 - 1, X1, Y1, "#2c343a")
     R(X0 + 2, Y0 + 2, X1 - 2, Y1 - 2, "#151b1f"); R(X0 + 2, Y0 + 2, X1 - 2, Y0 + 7, "#0d1114")
     for xx in range(X0 + 4, X1 - 2, 4): R(xx, Y0 + 2, xx + 1, Y1 - 2, "#3a444b")
     for yy in range(Y0 + 6, Y1 - 2, 6): R(X0 + 2, yy, X1 - 2, yy + 1, "#3a444b")
-    F.blocked |= cells(x, y, x + w - 1, y + h - 1)
 def steel(f): return lerp("#c3ccd2", "#6c777e", (f - 0.35) / 0.65) if f > 0.35 else lerp("#9aa5ac", "#d6dde1", f / 0.35)   # cilindro con luz
 for cx, y0, y1 in WARHEADS:                                                     # cabeza nuclear tumbada (MGS1): ojiva arriba, cuerpo con sus
     X0, X1, Y0, Y1 = cx * A + 9, (cx + 3) * A - 9, y0 * A - 4, (y1 + 1) * A - 4   # zunchos y la cola con aletas que asoman a los lados
