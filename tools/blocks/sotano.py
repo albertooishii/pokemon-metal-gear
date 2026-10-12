@@ -85,9 +85,9 @@ class Floor:
     def O(self, x0, y0, x1, y1, c): self.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=self.C(c))
     def shadow(self, X0, Y, X1, h=6): self.R(X0, Y, X1, Y + h - 2, (8, 12, 22, 100)); self.R(X0, Y + h - 2, X1, Y + h, (8, 12, 22, 45))
 
-    def face(self, x0, x1, yb, kind, top=None):                               # cara de muro: filas yb-2..yb, de x0 a x1
+    def face(self, x0, x1, yb, kind, top=None, rows=3):                        # cara de muro: filas yb-rows+1..yb (3, o 2 en un muro mas bajo), de x0 a x1
         R, d = self.R, self.d                                                   # (top: lleva tapa encima, el grosor de un muro interior)
-        X0, X1, Y0, Y1 = x0 * A, (x1 + 1) * A, (yb - 2) * A, (yb + 1) * A
+        X0, X1, Y0, Y1 = x0 * A, (x1 + 1) * A, (yb - rows + 1) * A, (yb + 1) * A
         for k, yy in enumerate(range(Y0, Y1)):
             f = k / (Y1 - Y0 - 1) * 0.42                                        # mas oscura hacia abajo
             if kind == "steel":
@@ -113,7 +113,7 @@ class Floor:
         R(X0, Y0 + 3, X1, Y0 + 4, "#4a555c")
         R(X0, Y1 - 3, X1, Y1, "#2a3137")                                        # pie
         self.shadow(X0, Y1, X1)
-        self.blocked.update(cells(x0, yb - 2, x1, yb))
+        self.blocked.update(cells(x0, yb - rows + 1, x1, yb))
 
     def walls(self, faces, behind):                                             # caras (x0, x1, pie, tipo) y lo que tapan (se pasa detras)
         for f in faces: self.face(*f)
