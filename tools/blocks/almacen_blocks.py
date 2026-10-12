@@ -122,8 +122,8 @@ shut = F.obj.copy(); draw_gate(lambda x0, y0, x1, y1, c: ImageDraw.Draw(shut).re
                               else shut.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), C(c)), (x0, y0)),
                               ImageDraw.Draw(shut), C, SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A, 0)   # cerrada (en alerta: almacen.rb)
 shut = np.asarray(shut)
-CRAWL = cells(SHUTTER[0] + 1, 28, SHUTTER[1] - 1, 30)                            # se gatea por las dos de en medio: a los lados, Snake
-F.blocked -= CRAWL; F.crawl |= CRAWL                                              #   tumbado (mas ancho que su casilla) asomaria por el muro
+CRAWL = cells(SHUTTER[0], 28, SHUTTER[1], 30)                                    # se gatea por todo su ancho (lo que asoma de Snake tumbado,
+F.blocked -= CRAWL; F.crawl |= CRAWL                                              #   mas ancho que su casilla, lo tapa el muro de los lados)
 draw_gate(R, d, C, SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A, 2)
 gx0, gx1, gy1 = SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A                     # por el hueco de debajo se ve el suelo del almacen, en la
 gy0 = gy1 - 34 + 17                                                              # sombra de la persiana (mas oscuro pegado a ella)
@@ -134,8 +134,8 @@ for k, yy in enumerate(range(gy0, gy1)):
 R(gx0, gy0, gx1, gy0 + 3, (8, 12, 22, 120))                                     # canto de la persiana: su sombra pegada
 o = np.asarray(F.obj).copy(); o[gy1:gy1 + 6, gx0:gx1] = 0                          # (bajo el hueco no cae la sombra del muro: el suelo sigue)
 F.obj = Image.fromarray(o); F.d = d = ImageDraw.Draw(F.obj)
-F.lintels |= cells(SHUTTER[0] + 1, 28, SHUTTER[1] - 1, 29)                       # (la persiana tapa a Snake al pasar, y sus lados, lo que
-F.lintel_sides |= cells(SHUTTER[0], 28, SHUTTER[0], 29) | cells(SHUTTER[1], 28, SHUTTER[1], 29)   #   asoma de el)
+F.lintels |= cells(SHUTTER[0], 28, SHUTTER[1], 29)                               # (la persiana tapa a Snake al pasar, y el muro de sus lados,
+F.lintel_sides |= cells(SHUTTER[0] - 1, 28, SHUTTER[0] - 1, 30) | cells(SHUTTER[1] + 1, 28, SHUTTER[1] + 1, 30)   #   lo que asoma de el)
 X, Y = 30 * A - 6, 29 * A - 4                                                   # a su izquierda, sobre el mirador (centrada), una ventana al almacen
 R(X - 1, Y - 1, X + 13, Y + 14, "#2a3137"); R(X - 1, Y - 1, X + 13, Y, "#76828a")   # (evento Ventana: se observa con los prismaticos) marco,
 for k, yy in enumerate(range(Y + 1, Y + 13)): R(X + 1, yy, X + 11, yy + 1, lerp("#3d5a52", "#22302d", k / 11))   # cristal con la luz de dentro

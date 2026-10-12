@@ -69,6 +69,15 @@ module MGNuke
   end
 end
 
+# Bajo la persiana, tumbado, Snake no se gira a los lados (asomaria por el muro): se desliza mirando arriba o abajo
+class Game_Player
+  alias __mg_nuke_turn_generic turn_generic unless method_defined?(:__mg_nuke_turn_generic)
+  def turn_generic(dir, *args)
+    return if [4, 6].include?(dir) && (c = MGNuke.conf) && c[:shutter].include?([x, y])
+    __mg_nuke_turn_generic(dir, *args)
+  end
+end
+
 class Scene_Map
   alias __mg_nuke_update update unless method_defined?(:__mg_nuke_update) || private_method_defined?(:__mg_nuke_update)
   def update(*args)
