@@ -187,7 +187,7 @@ for cx0 in (14, 18):
     F.O(X0, Y0, X1, Y1, "#20262b")
 # el conmutador (la llave de alto voltaje): la consola con ondas de Blanco/Negro, con su pantalla cambiada por el panel de peligro, la palanca roja y las luces
 sw = bw_console().copy(); sd = ImageDraw.Draw(sw)
-X0, Y0, X1, Y1 = 3, 13, 27, 43                                                    # el panel entero de la pared (26x37) ocupa todo el frente de la consola
+X0, Y0, X1, Y1 = 2, 13, 26, 43                                                    # el panel entero de la pared (26x37) ocupa todo el frente de la consola
 sd.rectangle((X0 - 1, Y0 - 1, X1, Y1), fill="#20262b"); sd.rectangle((X0, Y0, X1 - 1, Y1 - 1), fill="#2f383e")
 for k in range(0, X1 - X0, 8):                                                   # marco de peligro, arriba y abajo
     sd.rectangle((X0 + k, Y0, min(X0 + k + 3, X1 - 1), Y0 + 2), fill="#c9b25a"); sd.rectangle((X0 + k, Y1 - 3, min(X0 + k + 3, X1 - 1), Y1 - 1), fill="#c9b25a")
