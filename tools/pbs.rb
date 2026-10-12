@@ -113,6 +113,12 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = true
   BattleBack = hangar
   MapPosition = 0,13,8
+  #-------------------------------
+  [093]   # Nuke Storage Truck
+  Name = Camión del almacén
+  Outdoor = false
+  ShowArea = false
+  MapPosition = 0,13,8
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

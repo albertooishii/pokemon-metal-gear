@@ -28,7 +28,8 @@ HALL = cells(2, 11, 24, 33) | cells(25, 11, 34, 27)                             
 PITS = [(x, y, 3, 2) for x in (5, 9, 13, 17) for y in (20, 23, 26, 29)] + [(21, 20, 2, 11)]   # fosos (x, y, ancho, alto)
 WARHEADS = [(5, 20, 24), (9, 20, 24)]                                           # cabezas tumbadas sobre los fosos (columna, de fila a fila)
 TARP = (13, 20, 15, 24)                                                         # lona verde sobre los fosos
-TRUCK = (27, 14, 30, 19)                                                        # camion de transporte de cabezas nucleares
+TRUCK = (28, 14, 3, 5)                                                          # el camion (el del helipuerto: x, y, ancho, alto de la caja; su rampa,
+                                                                                #   abierta, en la fila de debajo: por ella se sube)
 BOXES = list(range(16, 27, 2))                                                  # contenedores contra el muro este (x 33-34), de dos en dos filas
 ALCOVES = [4, 8, 12, 16, 20]                                                    # huecos del muro sur (fila 34)
 SHUTTER = (28, 32)                                                              # persiana medio levantada (columnas), filas 28-30 (se gatea)
@@ -154,21 +155,13 @@ for xx in range(X0 + 6, X1 - 4, 9): R(xx, Y0 + 3, xx + 2, FT, "#62704a"); R(xx +
 for k, yy in enumerate(range(FT, Y1)): R(X0, yy, X1, yy + 1, lerp("#46512f", "#2c3420", k / 7))
 R(X0, FT, X1, FT + 1, "#7a875a")
 R(X0 + 1, Y1, X1 + 1, Y1 + 4, (8, 12, 22, 100)); F.blocked |= cells(tx0, ty0, tx1, ty1)
-# camion de transporte (MGS1): caja blindada gris con la cabina delante (arriba), ruedas a los lados
-tx0, ty0, tx1, ty1 = TRUCK; X0, X1, Y1 = tx0 * A + 3, (tx1 + 1) * A - 3, (ty1 + 1) * A - 2
-for wy in (ty0 * A + 10, Y1 - 22):
-    for wx in (X0 - 3, X1 - 1): R(wx, wy, wx + 4, wy + 14, "#23292d"); R(wx + 1, wy + 2, wx + 3, wy + 3, "#4a5056")
-R(X0 + 6, ty0 * A - 6, X1 - 6, ty0 * A + 14, "#5d6870"); R(X0 + 6, ty0 * A - 6, X1 - 6, ty0 * A - 5, "#8a959c")   # cabina
-R(X0 + 10, ty0 * A - 2, X1 - 10, ty0 * A + 4, "#26323a"); R(X0 + 11, ty0 * A - 1, X1 - 11, ty0 * A, "#5f7e8c")    # parabrisas
-top = Y1 - 22                                                                   # la caja: tapa (luz) y frente de atras (en sombra)
-R(X0, ty0 * A + 14, X1, top, "#8b969b"); R(X0, ty0 * A + 14, X1, ty0 * A + 15, "#b0babf")
-for yy in range(ty0 * A + 22, top - 4, 10): R(X0 + 2, yy, X1 - 2, yy + 1, "#737e84")   # nervios del techo
-R(X0, top, X1, top + 2, "#c0c9cd")
-for k, yy in enumerate(range(top + 2, Y1)): R(X0, yy, X1, yy + 1, lerp("#5c676d", "#3c454a", k / 19))
-R(X0 + 8, top + 5, X1 - 8, Y1 - 3, "#4a545a"); R((X0 + X1) // 2, top + 5, (X0 + X1) // 2 + 1, Y1 - 3, "#2c3337")   # portones
-d.rectangle((X0, ty0 * A + 14, X1 - 1, Y1 - 1), outline=C("#2c3337"))
-R(X0 + 1, Y1, X1 + 1, Y1 + 5, (8, 12, 22, 105))
-F.blocked |= cells(tx0, ty0, tx1, ty1); F.high |= {(x, ty0 - 1) for x in range(tx0, tx1 + 1)}
+# el camion (MGS1: el mismo que en el helipuerto, truck_art.py), con la trasera abierta y su rampa: se sube por ella
+from truck_art import truck
+tx, ty, tw, th = TRUCK; F.obj.alpha_composite(truck(snow=False), (tx * A, ty * A - 6)); F.d = d = ImageDraw.Draw(F.obj)
+sh = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0))                               # su sombra al suelo (como en el helipuerto)
+ImageDraw.Draw(sh).rounded_rectangle((tx * A + 3, ty * A + 8, (tx + tw) * A - 1, (ty + th) * A + 5), 4, fill=(8, 12, 22, 105))
+under = F.obj.copy(); under.alpha_composite(sh); under.alpha_composite(F.obj); F.obj = under; F.d = d = ImageDraw.Draw(F.obj)
+F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= {(x, ty - 1) for x in range(tx, tx + tw)}
 for y in BOXES: Room.steel_boxes(F, 33, y, 2, cols=1)                           # contenedores apilados contra el muro este
 # pasarela del mirador: su barandilla, a lo largo del lado de la rampa (se sube por abajo)
 barandilla.rail_v_px(R, 28 * A - 5, 31 * A, 39 * A, 39 * A, False, True)
@@ -182,6 +175,7 @@ n = F.save("almacen", "Shadow Moses Nuke Storage", walk,
 json.dump({"upper": sorted(UP), "stairs_top": [(x, ST_TOP) for a, b in STAIRS.values() for x in range(a, b + 1)],
            "stairs_bottom": [(x, ST_BOT) for a, b in STAIRS.values() for x in range(a, b + 1)], "lift": list(LIFT),
            "exit": [[x, 40] for x in range(GATE[0], GATE[1] + 1)], "arrive": [[x, 39] for x in range(GATE[0], GATE[1] + 1)],
-           "shutter": sorted(SHUT_CELLS), "hall_side": [[x, 27] for x in range(SHUTTER[0], SHUTTER[1] + 1)], "alcoves": [[x, 34] for x in ALCOVES]},
+           "shutter": sorted(SHUT_CELLS), "hall_side": [[x, 27] for x in range(SHUTTER[0], SHUTTER[1] + 1)], "alcoves": [[x, 34] for x in ALCOVES],
+           "truck_door": [TRUCK[0] + 1, TRUCK[1] + TRUCK[3]]},
           open(OUT + "almacen_points.json", "w"))
 print(f"almacen 1F: {n} tiles")

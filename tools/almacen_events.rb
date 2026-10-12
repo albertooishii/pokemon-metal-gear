@@ -4,6 +4,7 @@
 require_relative "evlib"
 require_relative "canon_events"           # CANON, ALMACEN, AP, CANON_TO_ALMACEN, item_ball
 SW_NUKE_CALL = 142                                               # ya ha sido la llamada de Campbell y Naomi (no usar armas)
+NUKE_TRUCK = 93                                                  # el camion del pasillo derecho, por dentro (el del helipuerto, con otra carga)
 
 def almacen_events
   ev = {}
@@ -46,10 +47,21 @@ def almacen_events
   ev[31] = item_ball(31, 24, 33, ":GREATBALL")                   # abajo, donde estaba la granada
   ev[32] = item_ball(32, 27, 31, ":SUPERPOTION")                 # en el mirador del pasillo (la Racion)
   ev[33] = item_ball(33, 30, 12, ":ANTIDOTE")                    # al principio del pasillo derecho (por el gas)
+  tx, ty = AP["truck_door"]                                      # el camion: se sube por su rampa (al chocar con ella, como en el helipuerto)
+  ev[42] = event(42, "Camion", tx, ty, [page(dir: 8, trigger: 1, list: cmds { door_enter NUKE_TRUCK, 4, 9, 8 })])
   # ascensor (a B1 y B2), en el 2F (provisional: los sotanos aun no existen)
   lx0, lx1 = AP["lift"]
   use = cmds { if_script("MGAlert.lift_ok?(\"el ascensor\")") { say "Aún no se puede bajar a los sótanos." } }
   ev[40] = event(40, "Puerta del ascensor", lx0, 4, [page(graphic: "door_block", dir: 2, list: use)])
   ev[41] = event(41, "Puerta del ascensor", lx1, 4, [page(graphic: "door_lift", dir: 2, list: use)])
   ev
+end
+
+# el camion por dentro (mapa 93; tools/blocks/interiors.py): la municion de MGS1, aqui Poke Balls y Super Balls; se baja por la
+# trasera, pulsando abajo desde la rampa (dos de ancho)
+def nuke_truck_events
+  tx, ty = AP["truck_door"]
+  { 1 => item_ball(1, 4, 2, ":POKEBALL", 3), 2 => item_ball(2, 7, 5, ":GREATBALL", 2),
+    3 => event(3, "Salida", 4, 10, [page(trigger: 1, list: cmds { door_exit ALMACEN, tx, ty + 1, 2 })]),
+    4 => event(4, "Salida", 5, 10, [page(trigger: 1, list: cmds { door_exit ALMACEN, tx, ty + 1, 2 })]) }
 end

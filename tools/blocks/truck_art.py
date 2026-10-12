@@ -1,4 +1,4 @@
-"""Camion de carga del helipuerto (MGS1), dibujado a mano a la escala de los mapas (16 px de arte por casilla).
+"""Camion de carga del helipuerto y del almacen de cabezas nucleares (MGS1), dibujado a mano a la escala de los mapas (16 px de arte por casilla).
 Mira hacia arriba: cabina y capo arriba, caja con la lona verde oliva arqueada sobre sus aros, y detras (abajo) la
 lona enrollada, la abertura del alto de Snake con el suelo de la caja, pilotos, parachoques y la rampa de acero.
 truck() devuelve una imagen RGBA de 48 x 100: la caja ocupa 48 x 80 (5 casillas) desde y=6; arriba asoma el capo
@@ -6,7 +6,7 @@ truck() devuelve una imagen RGBA de 48 x 100: la caja ocupa 48 x 80 (5 casillas)
 from PIL import Image, ImageDraw
 def hx(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
 OL = hx("#232920")
-def truck():
+def truck(snow=True):                                             # snow=False: bajo techo (el almacen de cabezas nucleares)
     W, H = 48, 100; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     R = lambda x0, y0, x1, y1, c: d.rectangle((x0, y0, x1, y1), fill=hx(c) if isinstance(c, str) else c)
     T = 6                                                          # y donde empieza la huella (casilla de arriba)
@@ -20,7 +20,8 @@ def truck():
     R(13, 2, 34, 4, "#4c5442"); [R(14, y, 33, y, "#3e4536") for y in (2, 4)]                           # rejilla de ventilacion
     R(9, 1, 38, 1, "#76806a")
     d.rounded_rectangle((6, T + 4, 41, T + 18), 2, fill=hx("#56604a"), outline=OL)                    # techo de la cabina
-    R(8, T + 4, 39, T + 6, "#dfe7f1"); R(9, T + 7, 38, T + 7, "#b9c5d6")                              # nieve en el techo
+    if snow: R(8, T + 4, 39, T + 6, "#dfe7f1"); R(9, T + 7, 38, T + 7, "#b9c5d6")                      # nieve en el techo
+    else: R(8, T + 4, 39, T + 5, "#76806a")                                                           # (sin ella: su canto con luz)
     R(9, T + 14, 38, T + 17, "#2f3a44"); R(9, T + 14, 38, T + 14, "#5f7a8e")                          # luna trasera de la cabina
     for mx in (2, 42):                                                                              # retrovisores
         R(mx, T + 8, mx + 3, T + 12, OL); R(mx + 1, T + 9, mx + 2, T + 11, "#8a949c")
@@ -36,8 +37,9 @@ def truck():
         R(5, hy, 42, hy, "#4a533f"); R(7, hy + 1, 40, hy + 1, "#98a17c")
     for wx, wy in ((14, top + 5), (30, top + 13), (19, top + 22)):                                    # arrugas suaves
         R(wx, wy, wx + 5, wy, "#737c5c")
-    d.rounded_rectangle((8, top, 39, top + 4), 2, fill=hx("#dfe7f1")); R(9, top + 4, 38, top + 4, "#b9c5d6")    # nieve sobre la lona
-    R(14, top + 5, 20, top + 5, "#c9d3e0"); R(27, top + 5, 31, top + 5, "#c9d3e0")
+    if snow:
+        d.rounded_rectangle((8, top, 39, top + 4), 2, fill=hx("#dfe7f1")); R(9, top + 4, 38, top + 4, "#b9c5d6")    # nieve sobre la lona
+        R(14, top + 5, 20, top + 5, "#c9d3e0"); R(27, top + 5, 31, top + 5, "#c9d3e0")
     # trasera: lona enrollada, laterales y la abertura (alta como Snake)
     rb = bot + 3                                                                                     # lona enrollada
     d.rounded_rectangle((5, rb - 1, 42, rb + 4), 2, fill=hx("#6e7858"), outline=OL); R(7, rb, 40, rb, "#a3ac88"); R(7, rb + 3, 40, rb + 3, "#4f583f")

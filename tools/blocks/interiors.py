@@ -87,53 +87,64 @@ class Room:
         Image.fromarray(prev).resize((self.AW * 2, self.AH * 2), Image.NEAREST).save(OUT + f"{name}_preview.png")
         print(f"{name}: {len(tiles)} tiles")
 
-# =============================== CAMION (mapa 79) ===============================
+# =============================== CAMIONES (mapas 79 y 93) ===============================
 # 10x12: caja de carga (suelo de chapa x2..7, filas 2..9: seis de ancho para que la salida quede centrada), lona
 # alrededor y la trasera abierta abajo. Como en Pokemon: el porton es fino (media casilla), debajo ya es negro, y la
 # salida (dos de ancho, x4-5, centrada) es el borde de la rampa, mitad dentro mitad fuera; se sale pulsando abajo.
-t = Room(10, 12); R = t.R
-PLATE = ramp("#545c63", "#5b636b", "#626b73")[dither_levels(0.3 + periodic(64, 81, ((8, 1.0), (2, 0.3))) * 0.4, 3, 0.25)].copy()
-for g in range(0, 64, 16): PLATE[:, g] = hexc("#454c53"); PLATE[:, g + 1] = hexc("#6f7880")      # chapa con juntas
-for yy in range(4, 64, 8):
-    for xx in range(4, 64, 8): PLATE[yy, xx] = hexc("#79828a")                                # remaches
-t.floor(2, 2, 7, 9, PLATE)
-TARP, TARP_L, TARP_D = "#4c5545", "#626c58", "#363d31"
-AW, AH = t.AW, t.AH
-BOT = 10 * A + 8                                                                             # borde de abajo (porton fino)
-# lona del fondo (cabina detras): costillas verticales, se ve de frente; mas oscura abajo
-R(1 * A, 0, 9 * A, 2 * A, TARP)
-for xx in range(1 * A, 9 * A, 8): R(xx, 2, xx + 2, 2 * A - 4, TARP_L); R(xx + 2, 2, xx + 3, 2 * A - 4, TARP_D)
-R(1 * A, 0, 9 * A, 3, TARP_L); R(1 * A, 2 * A - 6, 9 * A, 2 * A, "#2c3228")
-R(5 * A - 20, 6, 5 * A + 20, 18, "#20262d"); R(5 * A - 20, 6, 5 * A + 20, 8, "#3a4652")       # ventanilla a la cabina (centrada)
-# lonas laterales: vistas desde arriba (costillas horizontales), cara interior en sombra; acaban en el borde fino
-for x0 in (1, 8):
-    R(x0 * A, 2 * A, (x0 + 1) * A, BOT, TARP)
-    for yy in range(2 * A + 4, BOT - 4, 12): R(x0 * A, yy, (x0 + 1) * A, yy + 2, TARP_L)
-    if x0 == 1: R(2 * A - 3, 2 * A, 2 * A, BOT, "#2c3228")                                     # borde interior en sombra
-    else: R(8 * A, 2 * A, 8 * A + 3, BOT, "#2c3228")
-    R(x0 * A, BOT - 1, (x0 + 1) * A, BOT, "#2a3024")
-    t.block(x0, 0, 1, 11)
-t.block(1, 0, 8, 2)
-R(2 * A, 2 * A, 8 * A, 2 * A + 5, (8, 12, 22, 110))                                          # sombra de la lona del fondo
-# porton de la trasera: fino, a los lados de la salida; lo que da fuera del mapa, negro
-for x0_, x1_ in ((2 * A, 4 * A), (6 * A, 8 * A)):
-    R(x0_, 10 * A, x1_, BOT, "#3d4536"); R(x0_, 10 * A, x1_, 10 * A + 2, "#56604c"); R(x0_, BOT - 1, x1_, BOT, "#2a3024")
-R(4 * A - 2, 10 * A, 4 * A, BOT, "#2a3024"); R(6 * A, 10 * A, 6 * A + 2, BOT, "#2a3024")       # cantos del hueco
-t.block(2, 10, 6, 1)
-# rampa de acero (dos de ancho, centrada): mitad dentro, mitad en el hueco, como los felpudos
-RY0, RY1 = 9 * A + 8, BOT
-for k in range(RY1 - RY0): R(4 * A + 1, RY0 + k, 6 * A - 1, RY0 + k + 1, tuple(int(v * (1 - k / 40)) for v in hexc("#8d969e")))
-R(4 * A + 1, RY0, 6 * A - 1, RY0 + 1, "#b1b9c0"); R(4 * A + 1, RY0, 4 * A + 2, RY1, "#b1b9c0"); R(6 * A - 2, RY0, 6 * A - 1, RY1, "#5b636b")
-for yy in range(RY0 + 4, RY1 - 1, 4): R(4 * A + 3, yy, 6 * A - 3, yy + 1, "#737c84")      # estrias
-R(4 * A + 1, RY1 - 1, 6 * A - 1, RY1, "#3d444b")
-# carga: cajas metalicas y bidones de agua; la SOCOM (Poke Balls, evento en (4, 2)) en el centro del fondo
-t.metal_crate(2, 2, 2, 2); t.metal_crate(7, 6, 1, 2); t.metal_crate(2, 7, 1, 2)
-for (bx, by) in ((7, 2), (7, 3)):                                                              # bidones de agua (gris verdoso)
-    X0, Y0 = bx * A + 3, by * A + 2; t.shadow(bx, by, 1, 1, (1, 4))
-    t.d.ellipse((X0, Y0 + 8, X0 + 10, Y0 + 13), fill=hexc("#4a5650") + (255,)); R(X0, Y0 + 3, X0 + 11, Y0 + 11, "#5d6c64")
-    t.d.ellipse((X0, Y0, X0 + 10, Y0 + 6), fill=hexc("#8fa198") + (255,), outline=hexc("#2e3632") + (255,))
-    t.block(bx, by, 1, 1)
+# El del helipuerto y el del almacen de cabezas nucleares son el mismo camion (truck_art.py): la misma caja por dentro,
+# con la carga colocada de otra manera
+def truck_shell():
+    t = Room(10, 12); R = t.R
+    PLATE = ramp("#545c63", "#5b636b", "#626b73")[dither_levels(0.3 + periodic(64, 81, ((8, 1.0), (2, 0.3))) * 0.4, 3, 0.25)].copy()
+    for g in range(0, 64, 16): PLATE[:, g] = hexc("#454c53"); PLATE[:, g + 1] = hexc("#6f7880")      # chapa con juntas
+    for yy in range(4, 64, 8):
+        for xx in range(4, 64, 8): PLATE[yy, xx] = hexc("#79828a")                                # remaches
+    t.floor(2, 2, 7, 9, PLATE)
+    TARP, TARP_L, TARP_D = "#4c5545", "#626c58", "#363d31"
+    AW, AH = t.AW, t.AH
+    BOT = 10 * A + 8                                                                             # borde de abajo (porton fino)
+    # lona del fondo (cabina detras): costillas verticales, se ve de frente; mas oscura abajo
+    R(1 * A, 0, 9 * A, 2 * A, TARP)
+    for xx in range(1 * A, 9 * A, 8): R(xx, 2, xx + 2, 2 * A - 4, TARP_L); R(xx + 2, 2, xx + 3, 2 * A - 4, TARP_D)
+    R(1 * A, 0, 9 * A, 3, TARP_L); R(1 * A, 2 * A - 6, 9 * A, 2 * A, "#2c3228")
+    R(5 * A - 20, 6, 5 * A + 20, 18, "#20262d"); R(5 * A - 20, 6, 5 * A + 20, 8, "#3a4652")       # ventanilla a la cabina (centrada)
+    # lonas laterales: vistas desde arriba (costillas horizontales), cara interior en sombra; acaban en el borde fino
+    for x0 in (1, 8):
+        R(x0 * A, 2 * A, (x0 + 1) * A, BOT, TARP)
+        for yy in range(2 * A + 4, BOT - 4, 12): R(x0 * A, yy, (x0 + 1) * A, yy + 2, TARP_L)
+        if x0 == 1: R(2 * A - 3, 2 * A, 2 * A, BOT, "#2c3228")                                     # borde interior en sombra
+        else: R(8 * A, 2 * A, 8 * A + 3, BOT, "#2c3228")
+        R(x0 * A, BOT - 1, (x0 + 1) * A, BOT, "#2a3024")
+        t.block(x0, 0, 1, 11)
+    t.block(1, 0, 8, 2)
+    R(2 * A, 2 * A, 8 * A, 2 * A + 5, (8, 12, 22, 110))                                          # sombra de la lona del fondo
+    # porton de la trasera: fino, a los lados de la salida; lo que da fuera del mapa, negro
+    for x0_, x1_ in ((2 * A, 4 * A), (6 * A, 8 * A)):
+        R(x0_, 10 * A, x1_, BOT, "#3d4536"); R(x0_, 10 * A, x1_, 10 * A + 2, "#56604c"); R(x0_, BOT - 1, x1_, BOT, "#2a3024")
+    R(4 * A - 2, 10 * A, 4 * A, BOT, "#2a3024"); R(6 * A, 10 * A, 6 * A + 2, BOT, "#2a3024")       # cantos del hueco
+    t.block(2, 10, 6, 1)
+    # rampa de acero (dos de ancho, centrada): mitad dentro, mitad en el hueco, como los felpudos
+    RY0, RY1 = 9 * A + 8, BOT
+    for k in range(RY1 - RY0): R(4 * A + 1, RY0 + k, 6 * A - 1, RY0 + k + 1, tuple(int(v * (1 - k / 40)) for v in hexc("#8d969e")))
+    R(4 * A + 1, RY0, 6 * A - 1, RY0 + 1, "#b1b9c0"); R(4 * A + 1, RY0, 4 * A + 2, RY1, "#b1b9c0"); R(6 * A - 2, RY0, 6 * A - 1, RY1, "#5b636b")
+    for yy in range(RY0 + 4, RY1 - 1, 4): R(4 * A + 3, yy, 6 * A - 3, yy + 1, "#737c84")      # estrias
+    R(4 * A + 1, RY1 - 1, 6 * A - 1, RY1, "#3d444b")
+    return t
+def drums(t, cells):                                                                          # bidones de agua (gris verdoso)
+    for (bx, by) in cells:
+        X0, Y0 = bx * A + 3, by * A + 2; t.shadow(bx, by, 1, 1, (1, 4))
+        t.d.ellipse((X0, Y0 + 8, X0 + 10, Y0 + 13), fill=hexc("#4a5650") + (255,)); t.R(X0, Y0 + 3, X0 + 11, Y0 + 11, "#5d6c64")
+        t.d.ellipse((X0, Y0, X0 + 10, Y0 + 6), fill=hexc("#8fa198") + (255,), outline=hexc("#2e3632") + (255,))
+        t.block(bx, by, 1, 1)
+# helipuerto: cajas metalicas y bidones de agua; la SOCOM (Poke Balls, evento en (4, 2)) en el centro del fondo
+t = truck_shell()
+t.metal_crate(2, 2, 2, 2); t.metal_crate(7, 6, 1, 2); t.metal_crate(2, 7, 1, 2); drums(t, ((7, 2), (7, 3)))
 t.save("truck")
+# almacen de cabezas nucleares (MGS1: la municion, al lado: aqui, Poke Balls en (4, 2) y Super Balls en (7, 5)): la carga
+# al reves que en el del helipuerto
+t = truck_shell()
+t.metal_crate(6, 2, 2, 2); t.metal_crate(2, 6, 1, 2); t.metal_crate(7, 7, 1, 2); drums(t, ((2, 2), (2, 3)))
+t.save("truck_nuke")
 
 # =============================== ALMACEN (mapa 80) ===============================
 # 10x9: por dentro el mismo bloque de 8 de ancho que fuera (suelo x1..8, filas 2..7). Salida: felpudo de dos de ancho en
