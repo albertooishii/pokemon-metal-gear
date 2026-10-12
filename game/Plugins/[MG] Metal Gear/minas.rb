@@ -16,6 +16,7 @@ module MGMines
 
   def detector? = $bag&.has?(:MINEDETECTOR)
   def goggles? = $PokemonGlobal&.mg_goggles && $bag.has?(:THERMALGOGGLES)
+  def nvg? = $PokemonGlobal&.mg_nvg && $bag.has?(:NIGHTVISIONGOGGLES)          # gafas de vision nocturna puestas
   def buried = $game_map.events.each_value.select { |e| (MINES.key?(e.name) || e.name == "Objeto enterrado") && e.character_name != "" }
   def mines = buried.select { |e| MINES.key?(e.name) }
   def at(x, y, list = mines) = list.find { |e| e.x == x && e.y == y }
@@ -49,6 +50,7 @@ module MGMines
   # visibles solo con las gafas; con ellas, la vision termica: el mapa apagado y rojizo, y lo que da calor (Snake, los
   # guardias, lo enterrado) casi rojo del todo (Sprite_Character, abajo)
   THERMAL = Tone.new(20, -75, -85, 190)
+  NIGHT = Tone.new(-40, 70, -60, 255)                                  # vision nocturna: todo en verde, sin color
   HOT = Color.new(255, 60, 30, 175)
   def hot?(ch) = ch.is_a?(Game_Player) || (ch.is_a?(Game_Event) && (MINES.key?(ch.name) || ch.name == "Objeto enterrado" || ch.mg_guard?))
 
@@ -56,10 +58,11 @@ module MGMines
     try_use
     on = goggles?
     buried.each { |m| m.opacity = on ? 255 : 0 }
-    return if !on
+    f = on ? THERMAL : nvg? ? NIGHT : nil
+    return if !f
     t = $game_screen.tone                                              # (encima del tono de la pantalla: los fundidos siguen)
-    Spriteset_Map.viewport.tone = Tone.new((t.red + THERMAL.red).clamp(-255, 255), (t.green + THERMAL.green).clamp(-255, 255),
-                                           (t.blue + THERMAL.blue).clamp(-255, 255), [t.gray + THERMAL.gray, 255].min)
+    Spriteset_Map.viewport.tone = Tone.new((t.red + f.red).clamp(-255, 255), (t.green + f.green).clamp(-255, 255),
+                                           (t.blue + f.blue).clamp(-255, 255), [t.gray + f.gray, 255].min)
   end
 end
 
@@ -76,6 +79,8 @@ end
 
 class PokemonGlobalMetadata
   attr_accessor :mg_goggles                                            # gafas termicas puestas
+  attr_accessor :mg_nvg                                                # gafas de vision nocturna puestas
+  attr_accessor :mg_mask                                               # mascara de gas puesta (almacen.rb: MGO2)
 end
 
 EventHandlers.add(:on_player_step_taken, :mg_mines, proc { MGMines.stepped })
@@ -88,10 +93,20 @@ class Scene_Map
   end
 end
 
-ItemHandlers::UseFromBag.add(:THERMALGOGGLES, proc { |_item| next 2 })
-ItemHandlers::UseInField.add(:THERMALGOGGLES, proc { |_item|
-  $PokemonGlobal.mg_goggles = !$PokemonGlobal.mg_goggles
+# las gafas (termicas o de vision nocturna; unas u otras, no las dos) y la mascara de gas: se ponen y se quitan desde la mochila o con Select
+def pbMGWear(attr, on_msg, off_msg, other = nil)
+  g = $PokemonGlobal; on = !g.send(attr); g.send("#{attr}=", on); g.send("#{other}=", false) if other && on
   pbSEPlay("MGS item equip")
-  pbMessage($PokemonGlobal.mg_goggles ? _INTL("Snake se ha puesto las gafas térmicas.") : _INTL("Snake se ha quitado las gafas térmicas."))
-  next true
+  pbMessage(on ? on_msg : off_msg)
+  true
+end
+[:THERMALGOGGLES, :NIGHTVISIONGOGGLES, :GASMASK].each { |it| ItemHandlers::UseFromBag.add(it, proc { |_item| next 2 }) }
+ItemHandlers::UseInField.add(:THERMALGOGGLES, proc { |_item|
+  next pbMGWear(:mg_goggles, _INTL("Snake se ha puesto las gafas térmicas."), _INTL("Snake se ha quitado las gafas térmicas."), :mg_nvg)
+})
+ItemHandlers::UseInField.add(:NIGHTVISIONGOGGLES, proc { |_item|
+  next pbMGWear(:mg_nvg, _INTL("Snake se ha puesto las gafas de visión nocturna."), _INTL("Snake se ha quitado las gafas de visión nocturna."), :mg_goggles)
+})
+ItemHandlers::UseInField.add(:GASMASK, proc { |_item|
+  next pbMGWear(:mg_mask, _INTL("Snake se ha puesto la máscara de gas."), _INTL("Snake se ha quitado la máscara de gas."))
 })

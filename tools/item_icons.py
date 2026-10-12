@@ -178,6 +178,14 @@ def visor(body, lens, strap):
     return recolor("SILPHSCOPE", fn)
 save_icon("BINOCULARS", visor((0.58, 0.08, 0.62), (0.57, 0.55, 1.0), (0.6, 0.06, 0.8)))      # acero gris, lentes azules
 save_icon("THERMALGOGGLES", visor((0.19, 0.2, 0.5), (0.02, 0.8, 1.0), (0.12, 0.25, 0.7)))    # oliva oscuro, lentes rojas
+save_icon("NIGHTVISIONGOGGLES", visor((0.19, 0.2, 0.42), (0.33, 0.5, 0.95), (0.12, 0.25, 0.6)))   # oliva oscuro, lentes verdes
+def gas_mask(d):                                                                 # mascara de gas de MGS1: caucho oliva oscuro, dos visores redondos y el filtro abajo
+    d.ellipse((4, 3, 19, 18), fill="#5d5c46", outline=OL)                        # la cara de caucho
+    d.line((3, 8, 1, 12), fill=OL); d.line((20, 8, 22, 12), fill=OL)             # las correas
+    for ex in (6, 13): d.ellipse((ex, 6, ex + 5, 11), fill="#a9c2bb", outline=OL); d.point((ex + 1, 7), fill="#e4f0ec")   # los visores
+    d.rectangle((9, 13, 14, 15), fill="#4a4a3a", outline=OL)                     # la valvula
+    d.rectangle((8, 16, 15, 21), fill="#868c90", outline=OL); d.line((9, 18, 14, 18), fill="#6a7074"); d.line((9, 20, 14, 20), fill="#6a7074")   # el filtro
+icon("GASMASK", gas_mask)
 save_icon("OPTICALDISC", Image.open("game/Graphics/Items/machine_STEEL.png").convert("RGBA"))   # disco optico de Baker: el disco de MT de acero de Pokemon
 # la Poke Ball de las MT en el suelo (Characters/Object ball tm): la de siempre, con el rojo pasado a amarillo dorado
 ball = Image.open("game/Graphics/Characters/Object ball.png").convert("RGBA"); bp = ball.load()

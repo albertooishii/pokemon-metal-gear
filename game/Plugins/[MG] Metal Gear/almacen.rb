@@ -84,3 +84,68 @@ module MGGasB2
 end
 EventHandlers.add(:on_player_step_taken, :mg_gas_b2, proc { MGGasB2.update })
 EventHandlers.add(:on_enter_map, :mg_gas_b2, proc { |_old| MGGasB2.update })
+
+# El oxigeno de Snake en el gas del B2 (MGGasB2): baja mientras esta en el gas (con la mascara de gas puesta, no) y se recupera fuera. Si se
+# acaba, Snake vuelve a la camara estanca del ascensor a respirar y el gas envenena a los Pokemon. Barra "O2" arriba a la izquierda, como en
+# MGS1, en el gas o mientras no este llena. No corre en el codec, los mensajes ni los eventos (ni en los combates: el mapa no se actualiza)
+module MGO2
+  SECONDS = 90                                                         # lo que dura el aire en el gas
+  SAFE = { 95 => [29, 12] }                                            # donde vuelve a respirar (la camara estanca del ascensor)
+  module_function
+
+  def mask? = $PokemonGlobal&.mg_mask && $bag.has?(:GASMASK)
+  def o2 = ($PokemonGlobal.mg_o2 ||= 1.0)
+
+  def update
+    return if !$game_map || !$PokemonGlobal
+    paused = MGCodec.busy? || $game_system.map_interpreter.running? || $game_temp.message_window_showing
+    now = System.uptime; dt = [now - (@t || now), 0.25].min; @t = now          # (por tiempo real, no por fotogramas)
+    step = dt / SECONDS
+    if !paused
+      $PokemonGlobal.mg_o2 = MGGasB2.on? ? (mask? ? o2 : [o2 - step, 0].max) : [o2 + step * 6, 1.0].min
+    end
+    hud
+    drown if $PokemonGlobal.mg_o2 <= 0 && !paused
+  end
+
+  def drown
+    pbSEPlay("MGS alert")
+    pbMessage(_INTL("¡Snake se ha quedado sin aire!"))
+    x, y = SAFE[$game_map.map_id] || [$game_player.x, $game_player.y]
+    pbFadeOutIn { $game_player.moveto(x, y); $game_player.turn_down; $PokemonGlobal.mg_o2 = 1.0; MGGasB2.update }
+    MGGas.poison!(_INTL("Snake ha vuelto a la cámara estanca a respirar."))
+  end
+
+  def hud
+    show = MGGasB2.on? || o2 < 1.0
+    if !show then @spr.visible = false if @spr && !@spr.disposed?; return; end
+    if !@spr || @spr.disposed?
+      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 99000
+      @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(164, 24); @spr.x = 8; @spr.y = 8; @last = nil
+    end
+    @spr.visible = true
+    w = (o2 * 120).round
+    return if w == @last
+    @last = w; b = @spr.bitmap; b.clear
+    b.fill_rect(0, 0, 164, 24, Color.new(10, 14, 20, 170))
+    pbSetSmallFont(b); b.font.color = Color.new(220, 235, 240); b.draw_text(6, 0, 34, 24, "O2")
+    b.fill_rect(38, 7, 122, 10, Color.new(30, 40, 50))
+    b.fill_rect(39, 8, w, 8, o2 > 0.25 ? Color.new(80, 170, 230) : Color.new(230, 80, 70))
+  end
+end
+
+module MGGasB2
+  def self.on? = !!@on
+end
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_o2                                                 # el aire de Snake (0..1)
+end
+
+class Scene_Map
+  alias __mg_o2_update_spritesets updateSpritesets unless method_defined?(:__mg_o2_update_spritesets) || private_method_defined?(:__mg_o2_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_o2_update_spritesets(*args)
+    MGO2.update
+  end
+end

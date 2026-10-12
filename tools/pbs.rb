@@ -407,6 +407,24 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   Flags = KeyItem
   Description = Al llevarlo, los Voltorb enterrados se muestran en la pantalla del radar.
+  #-------------------------------
+  [NIGHTVISIONGOGGLES]
+  Name = Gafas de visión nocturna
+  NamePlural = Gafas de visión nocturna
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Amplifican la poca luz que haya para ver en la oscuridad. Úsalas para ponértelas o quitártelas.
+  #-------------------------------
+  [GASMASK]
+  Name = Máscara de gas
+  NamePlural = Máscaras de gas
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Filtra el aire: con ella puesta, Snake no gasta oxígeno en las zonas con gas. Úsala para ponértela o quitártela.
 T
 cards = (1..7).map do |n|
   <<~C

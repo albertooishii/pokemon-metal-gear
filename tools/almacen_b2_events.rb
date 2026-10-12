@@ -27,9 +27,12 @@ def almacen_b2_events
    [78, 13, 12, ":SUPERPOTION", 1], [79, 20, 10, ":CHAFFGRENADE", 1],                             # racion y chaff, en la sala del generador
    [80, 44, 21, ":CHAFFGRENADE", 1], [81, 51, 27, ":POKEBALL", 3]                                 # chaff junto a la puerta 4 y municion, en el pasillo de los muertos
   ].each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
+  # y en maletines (objetos clave): las gafas de vision nocturna (nivel 4, la primera de la izquierda) y la mascara de gas (nivel 3, la de abajo a la derecha)
+  ev[82] = chest(82, 21, 20, NUKE_B2, ":NIGHTVISIONGOGGLES", "chest_goggles"); ev[83] = chest_side(83, 20, 20, NUKE_B2, 82)
+  ev[84] = chest(84, 41, 44, NUKE_B2, ":GASMASK"); ev[85] = chest_side(85, 40, 44, NUKE_B2, 84)
   # los soldados muertos del pasillo (el Ninja), tirados en su sangre
-  if File.exist?("game/Graphics/Characters/genome_dead.png")                 # (genome_dead.py, cuando el autor lo apruebe)
-    [[90, 37, 21], [91, 46, 21], [92, 49, 24], [93, 52, 26], [94, 50, 29]].each { |id, x, y| ev[id] = event(id, "Soldado muerto", x, y, [page(graphic: "genome_dead", dir: 2)]) }
+  if File.exist?("game/Graphics/Characters/genome_dead_1.png")               # (genome_dead.py: con el traje de gas, tirados (1, 2) o sentados contra la pared (3, 4))
+    [[90, 37, 21, 1], [91, 46, 21, 2], [92, 53, 23, 4], [93, 48, 26, 3], [94, 51, 29, 1]].each { |id, x, y, v| ev[id] = event(id, "Soldado muerto", x, y, [page(graphic: "genome_dead_#{v}", dir: 2)]) }
   end
   # la puerta del gas: dos hojas de cristal verdoso (door_gas.py), sin tarjeta; abierta, se quedan sobre el muro. La casilla de la derecha del hueco,
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)

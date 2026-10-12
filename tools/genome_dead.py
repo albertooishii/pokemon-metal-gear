@@ -1,26 +1,49 @@
 #!/usr/bin/env python3
-"""Soldado Genoma muerto (pasillo de los muertos del almacen B2, el Ninja): el caido de interior (genome_down_interior) sin las estrellas
-de aturdido y quieto (los 16 fotogramas iguales). Salida: work/blocks/genome_dead.png y la muestra work/capturas/genome_muerto.png;
-con --install, a Graphics/Characters (solo con el visto bueno del autor).
+"""Soldados Genoma muertos del pasillo de los muertos del almacen B2 (los mato el Ninja), con el traje y la mascara de gas, en varias posturas
+y reutilizando lo que ya hay: tirados (genome_down_gas, sin las estrellas de aturdido; y su reflejo) y sentados contra la pared (el
+dormido, genome_sleep, sin las Z y con los colores del traje de gas; y su reflejo). Quietos: los 16 fotogramas iguales.
+Salida: work/blocks/genome_dead_{1..4}.png y la muestra work/capturas/genome_muertos.png; con --install, a Graphics/Characters (solo con el
+visto bueno del autor).
 Uso: python3 tools/genome_dead.py [--install]"""
 import sys
 import numpy as np
-from PIL import Image
-src = Image.open("game/Graphics/Characters/genome_down_interior.png").convert("RGBA")
-fw, fh = src.width // 4, src.height // 4
-a = np.asarray(src.crop((0, 0, fw, fh))).copy()
-r, g, b, al = (a[..., i].astype(int) for i in range(4))
-star = (al > 0) & (r > 170) & (g > 140) & (b < 110)                             # las estrellas amarillas
-a[star] = 0
-body_top = min(y for y in range(a.shape[0]) if (a[y, :, 3] > 0).sum() >= 6)    # (y lo que quede de ellas, por encima de la cabeza)
-a[:body_top] = 0
-frame = Image.fromarray(a)
-sheet = Image.new("RGBA", src.size, (0, 0, 0, 0))
-for row in range(4):
-    for col in range(4): sheet.alpha_composite(frame, (col * fw, row * fh))
-sheet.save("work/blocks/genome_dead.png")
-if "--install" in sys.argv: sheet.save("game/Graphics/Characters/genome_dead.png")
-prev = Image.new("RGBA", (fw * 2 + 10, fh), (70, 80, 84, 255))
-prev.alpha_composite(src.crop((0, 0, fw, fh)), (0, 0)); prev.alpha_composite(frame, (fw + 10, 0))
-prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save("work/capturas/genome_muerto.png")
-print("soldado muerto listo")
+from PIL import Image, ImageOps
+CH = "game/Graphics/Characters/"
+def frame0(name):
+    im = Image.open(CH + name + ".png").convert("RGBA"); fw, fh = im.width // 4, im.height // 4
+    return im.crop((0, 0, fw, fh)), im.size
+def clear_above(a, min_px=6):                                                   # lo que hay por encima del cuerpo (estrellas, Z): fuera
+    top = min(y for y in range(a.shape[0]) if (a[y, :, 3] > 0).sum() >= min_px); a[:top] = 0; return a
+def lum(c): return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+# tirado: el aturdido de gas sin las estrellas
+down, down_size = frame0("genome_down_gas")
+a = np.asarray(down).copy()
+for c in ((255, 230, 80), (255, 250, 200), (200, 150, 30)): a[(a[..., :3] == c).all(-1)] = 0     # las estrellas (sus tres colores)
+lying = Image.fromarray(a)
+
+# sentado: el dormido, sin las Z, con la rampa de colores del traje de gas (por luminosidad)
+sleep, sleep_size = frame0("genome_sleep")
+s = np.asarray(sleep).copy(); s[(s[..., :3] == (235, 245, 255)).all(-1)] = 0                    # (la Z, de su color)
+gas, _ = frame0("trainer_GENOMESOLDIER_gas")
+ga = np.asarray(gas).reshape(-1, 4); ramp = sorted({tuple(c[:3]) for c in ga if c[3] == 255}, key=lum)
+src = sorted({tuple(c[:3]) for c in s.reshape(-1, 4) if c[3] == 255}, key=lum)
+lo, hi = lum(src[0]), lum(src[-1])
+for y in range(s.shape[0]):
+    for x in range(s.shape[1]):
+        if s[y, x, 3] == 0: continue
+        t = (lum(s[y, x, :3]) - lo) / max(1, hi - lo); s[y, x, :3] = ramp[min(len(ramp) - 1, int(t * (len(ramp) - 1) + 0.5))]
+sitting = Image.fromarray(s)
+
+VARIANTS = [("genome_dead_1", lying, down_size), ("genome_dead_2", ImageOps.mirror(lying), down_size),
+            ("genome_dead_3", sitting, sleep_size), ("genome_dead_4", ImageOps.mirror(sitting), sleep_size)]
+for name, fr, size in VARIANTS:
+    sheet = Image.new("RGBA", size, (0, 0, 0, 0))
+    for row in range(4):
+        for col in range(4): sheet.alpha_composite(fr, (col * fr.width, row * fr.height))
+    sheet.save(f"work/blocks/{name}.png")
+    if "--install" in sys.argv: sheet.save(CH + name + ".png")
+prev = Image.new("RGBA", (sum(f.width + 8 for _, f, _ in VARIANTS), max(f.height for _, f, _ in VARIANTS)), (70, 80, 84, 255)); x = 0
+for _, f, _ in VARIANTS: prev.alpha_composite(f, (x, prev.height - f.height)); x += f.width + 8
+prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save("work/capturas/genome_muertos.png")
+print("soldados muertos listos")
