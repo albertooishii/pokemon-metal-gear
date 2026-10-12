@@ -53,6 +53,19 @@ module MGGuard
     end
   end
 
+  # Snake en un hueco (paredes o cajas a los dos lados, p. ej. entre dos torres de cajas): solo le ve quien esta en
+  # la linea del hueco y mira hacia dentro; al pasar por delante, no
+  def self.in_niche?(ev, px, py)
+    open = ->(d) { fx, fy = DIRS[d]; $game_map.passable?(px, py, d) && $game_map.passable?(px + fx, py + fy, 10 - d) }
+    if !open.(8) && !open.(2)                                 # hueco a lo ancho (se entra de lado)
+      ev.y != py || DIRS[ev.direction][0] != (px <=> ev.x)
+    elsif !open.(4) && !open.(6)                              # hueco a lo alto
+      ev.x != px || DIRS[ev.direction][1] != (py <=> ev.y)
+    else
+      false
+    end
+  end
+
   SCREEN_REACH = [8, 6]    # casillas visibles en pantalla desde Snake (horizontal, vertical): fuera de ahi no te ven
 
   # ¿La casilla (dx, dy) relativa al guardia cae dentro de su cono (o de su radio de alerta)?
@@ -70,6 +83,7 @@ module MGGuard
     return false if System.uptime < (@grace_until || 0)
     px, py = $game_player.x, $game_player.y; dx, dy = px - ev.x, py - ev.y
     return false if no_go?(px, py)                            # bajo el conducto no te ven ni pegados
+    return false if in_niche?(ev, px, py)                     # en un hueco (entre cajas...), solo si miran dentro
     return false if !MGLevel.same?(ev, $game_player)          # en otro piso (pasarela / suelo) no te ven
     if dx.abs + dy.abs <= 1                                   # pegado a el te nota, salvo justo a su espalda (para estrangularlo)
       fx, fy = DIRS[ev.direction]
