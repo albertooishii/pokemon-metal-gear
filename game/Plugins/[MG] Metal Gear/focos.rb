@@ -7,12 +7,11 @@ class Game_Event
   def mg_searchlight? = @event.name.start_with?("Foco")
   def mg_light_size = (@event.name[/\AFoco\((\d+),(\d+)\)/] ? [$1.to_i, $2.to_i] : [3, 2])
 
-  # con un mensaje en pantalla (p. ej. al coger la chaff del centro de la H) los focos se paran: no ven a nadie, asi que
-  # tampoco se mueven. En las llamadas del codec, no (siguen su barrido de fondo), salvo la del Coronel al recoger el
-  # primer equipo, que es parte de recogerlo
+  # con un mensaje en pantalla (p. ej. al coger la chaff del centro de la H) o en el codec (sonando, en una llamada o en
+  # el menu) los focos se paran: no ven a nadie, asi que tampoco se mueven
   alias __mg_foco_update update unless method_defined?(:__mg_foco_update) || private_method_defined?(:__mg_foco_update)
   def update
-    return if mg_searchlight? && (MGReady.calling? || ($game_temp.message_window_showing && !MGCodec.active?))
+    return if mg_searchlight? && (MGReady.calling? || MGCodec.busy? || $game_temp.message_window_showing)
     __mg_foco_update
   end
 
@@ -35,7 +34,7 @@ module MGSearchlight
   end
 
   def update
-    return if !$game_map || $game_system.map_interpreter.running? || $game_player.move_route_forcing
+    return if !$game_map || MGCodec.busy? || $game_system.map_interpreter.running? || $game_player.move_route_forcing
     return if MGGuard.player_hidden?
     return if !$game_map.events.each_value.any? { |e| e.mg_searchlight? && e.character_name != "" && lit?(e) }
     MGAlert.guards.each(&:mg_guard_report)
