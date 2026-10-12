@@ -29,8 +29,8 @@ AIR_FLOOR = cells(25, 10, 34, 15)                                               
 SW_FLOOR = cells(2, 10, 23, 15)                                                # sala de maquinas y generador (una sola, como en MGS1: maquinas a la izquierda tras la pared de cristal y la llave de alto voltaje), detras del muro norte de la sala de oficinas
 CORR = cells(28, 17, 31, 47)                                                    # pasillo electrificado (x 28-31)
 HALL = cells(2, 17, 12, 47) | cells(2, 48, 14, 52)                              # sala de oficinas
-STRIP = cells(15, 48, 46, 50)                                                   # pasillo de abajo, en T con el de arriba (electrificado), hasta donde cambia el muro (x 47)
-SAFE = cells(47, 48, 57, 50)                                                    # la esquina de abajo a la derecha, sin electrificar: delante de la camara estanca de Hal
+STRIP = cells(15, 48, 45, 50)                                                   # pasillo de abajo, en T con el de arriba (electrificado), hasta donde cambia el muro (x 46)
+SAFE = cells(46, 48, 57, 50)                                                    # la esquina de abajo a la derecha, sin electrificar: delante de la camara estanca de Hal
 # salas de los lados: (arriba del muro del fondo, ultima fila de suelo visible, pie del muro de delante o None). Los muros de las oficinas son
 # bajos (2 filas, el de arriba coincide con el carril de las puertas): cada sala tiene su muro del fondo y, si debajo hay un minipasillo, el de
 # delante (la fila de encima de su pie es suelo detras del muro)
@@ -83,15 +83,15 @@ FACES = [(25, 34, 9, "steel", False), (24, 35, 16, "steel", True),              
 for (t, _, f), (xa, xb, cl, cr) in [(r, (13, 25, 0, 0)) for r in LEFT] + [(r, (32, 45, 0, 0)) for r in RIGHT]:
     xs = LX if xa == 13 else RX
     FACES.append((xs[0], xs[1], t + SH - 1, "lab", True, SH))                  # el muro del fondo de cada sala
-    if f: FACES.append((xa, xb + (2 if f == 47 and xa == 13 else 1 if f == 47 else 0), f, "lab", True, SH))   # (el de abajo del todo llega hasta cerrar los tabiques)                          # y el de delante (sobre su minipasillo), con las esquinas
-FACES += [(47, 54, 47, "steel", True), (48, 53, 41, "steel", True), (48, 53, 33, "steel", True),   # camara estanca de Hal (delante y detras) y la sala (detras)
+    if f: FACES.append((xa, xb + (2 if f == 47 and xa == 13 else 0), f, "lab", True, SH))   # (el de abajo del todo llega hasta cerrar los tabiques)                          # y el de delante (sobre su minipasillo), con las esquinas
+FACES += [(46, 54, 47, "steel", True), (48, 53, 41, "steel", True), (48, 53, 33, "steel", True),   # camara estanca de Hal (delante y detras) y la sala (detras)
           (36, 53, 16, "steel", True), (34, 47, 22, "steel", True),               # pasillo de los muertos: el muro de arriba (con la puerta del laboratorio) y el de debajo del tramo oeste
           (11, 11, 12, "steel", True),                                 # el tabique de la sala de maquinas: su cara de abajo (3/4)
           (2, 57, 53, "steel", True)]                                           # muro de abajo
 BEHIND = (cells(25, 14, 34, 15) | cells(2, 14, 23, 15) | cells(2, 51, 57, 52) | cells(48, 45, 53, 46)
           | set().union(*(cells(xs[0], f - 1, xs[1], f - 1) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f)))
 def segs(x0, x1, rows): return [(x0, x1, a, b) for a, b in rows]
-CAPS = [(0, 1, 0, H - 1), (58, 59, 0, H - 1),                                   # muros de fuera
+CAPS = [(0, 1, 0, H - 1), (58, 59, 46, H - 1),                                   # muros de fuera
         (24, 24, 7, 13), (35, 35, 7, 13), (11, 11, 7, 9)]                       # (y el tabique de la sala de maquinas: baja desde el fondo, por el medio, y deja un paso abajo)       # camara estanca y sala de la llave
 CAPS += segs(13, 13, [(17, 21), (26, 36), (41, 45)]) + segs(26, 27, [(17, 45)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
 CAPS += segs(32, 33, [(17, 27), (32, 36), (41, 45)]) + segs(46, 47, [(23, 45)])             # salas de la derecha (abiertos al pasillo)
@@ -157,7 +157,7 @@ def tape(x0, y0, x1, y1):
     for py in range(y0, y1):
         for px in range(x0, x1): G[py, px] = hexc("#b49a2e") if ((px + py) // 5) % 2 == 0 else hexc("#26292a")
 tape(28 * A, 17 * A + 2, 32 * A, 17 * A + 9)
-tape(15 * A, 48 * A, 15 * A + 7, 51 * A); tape(47 * A - 7, 48 * A, 47 * A, 51 * A)
+tape(15 * A, 48 * A, 15 * A + 7, 51 * A); tape(46 * A - 7, 48 * A, 46 * A, 51 * A)
 for px in list(range(28 * A, 28 * A + 2)) + list(range(32 * A - 2, 32 * A)):
     G[19 * A:48 * A, px] = hexc("#8f7e2c")
 # pasillo de los soldados muertos: charcos y salpicaduras de sangre (los cuerpos, mas adelante, son eventos) y, en el muro de
