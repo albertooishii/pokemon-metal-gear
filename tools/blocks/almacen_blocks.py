@@ -43,6 +43,8 @@ TARP = (13, 22, 15, 26)                                                         
 TRUCK = (30, 14, 3, 5)                                                          # el camion (el del helipuerto: x, y, ancho, alto de la caja; su rampa,
                                                                                 #   abierta, en la fila de debajo: por ella se sube)
 BOXES = [19, 22, 25]                                                            # torres de cajas de acero contra el muro este (x 35-36), con huecos
+PILLARS = [(11, 12), (17, 18), (23, 24)]                                        # columnas bajo la pasarela del ascensor (MGS1: tres)
+BAYS = [(4, 10), (13, 16), (19, 22)]                                            # recovecos entre ellas (fila 19)
 ALCOVES = list(range(4, 23, 3))                                                 # huecos entre las torres de cajas del muro sur (filas 33-34)
 SOUTH = [x for x in range(2, 24, 3)]                                            # esas torres (dos de ancho), de x a x+1
 SHUTTER = (32, 35)                                                              # persiana medio levantada (columnas), filas 28-30 (se gatea)
@@ -84,6 +86,30 @@ F.lift(LIFT, LIFT_Y, 0)                                                         
 for x0, x1, y0 in ((25, 34, 8), (4, 24, 17)):
     deck_face(R, x0 * A, y0 * A, (x1 + 1) * A, (y0 + 3) * A); F.blocked |= cells(x0, y0, x1, y0 + 2)
     for x in range(x0, x1 + 1): F.shadow(x * A, (y0 + 3) * A, (x + 1) * A)       # su sombra al suelo
+# bajo la pasarela del ascensor (MGS1): tres columnas (la de la esquina y dos mas), a ras de su cara; entre ellas la pared
+# queda una casilla mas al fondo, bajo el borde de la pasarela: recovecos para esconderse (su fila de suelo se pisa)
+G = F.G; o = np.asarray(F.obj).copy()
+for bx0, bx1 in BAYS:
+    X0, X1, Y0, YF = bx0 * A, (bx1 + 1) * A, 17 * A, 19 * A
+    o[Y0 + 10:YF + A + 6, X0:X1] = 0                                             # (fuera la cara y su sombra: aqui va el recoveco)
+    G[YF:YF + A, X0:X1] = F.tiled(NUKE_FLOOR)[YF:YF + A, X0:X1]
+    for k, yy in enumerate(range(YF, YF + A)):                                   # su suelo, bajo el borde: en sombra, mas al fondo
+        G[yy, X0:X1] = (G[yy, X0:X1] * (0.34 + 0.28 * k / (A - 1))).astype(np.uint8)
+F.obj = Image.fromarray(o); F.d = d = ImageDraw.Draw(F.obj); R = F.R
+for bx0, bx1 in BAYS:
+    X0, X1, Y0, YF = bx0 * A, (bx1 + 1) * A, 17 * A, 19 * A
+    R(X0, Y0 + 10, X1, Y0 + 12, "#1b2125")                                      # el canto de abajo del borde de la pasarela
+    for k, yy in enumerate(range(Y0 + 12, YF)):                                  # la pared del fondo: el mismo acero, en sombra
+        R(X0, yy, X1, yy + 1, lerp("#2b3338", "#1a2024", k / (YF - Y0 - 13)))
+    for xx in range(X0 + 16, X1 - 8, 32): R(xx, Y0 + 12, xx + 1, YF - 2, "#232a2f"); R(xx + 1, Y0 + 12, xx + 2, YF - 2, "#36404a")   # juntas
+    R(X0, Y0 + 30, X1, Y0 + 31, "#20272b")
+    R(X0, YF - 3, X1, YF, "#14191c")                                             # su pie
+    F.blocked -= cells(bx0, 19, bx1, 19)
+for px0, px1 in PILLARS:                                                         # columnas: cantos con luz a la izquierda y en sombra a la
+    X0, X1, Y0, YF = px0 * A, (px1 + 1) * A, 17 * A, 20 * A                      #   derecha, y su basa
+    R(X0, Y0 + 2, X0 + 2, YF - 3, "#76838c"); R(X0 + 2, Y0 + 2, X0 + 3, YF - 3, "#5b6770")
+    R(X1 - 3, Y0 + 2, X1 - 1, YF - 3, "#1f262b"); R(X1 - 1, Y0 + 2, X1, YF - 3, "#151a1d")
+    R(X0, YF - 9, X1, YF - 7, "#5f6b74"); R(X0, YF - 7, X1, YF - 3, "#323b41")
 draw_gate(R, d, C, NDOOR[0] * A, (NDOOR[1] + 1) * A, 11 * A, 0)
 # persiana medio levantada (MGS1: Snake pasa gateando por debajo): la compuerta del Hangar a media altura, en una cara de
 # muro de alto 3; por arriba (el almacen) se ve su tapa fina
@@ -197,7 +223,7 @@ barandilla.rail_v_px(R, 31 * A - 5, 30 * A, 39 * A, 39 * A, False, True)
 barandilla.cast(lambda: F.obj, None)
 for y in range(30, 39): F.edge_bits[(30, y)] = 4; F.edge_bits[(31, y)] = 2
 
-walk = (HALL | stair_cells | VIEW | RAMP | {(x, 34) for x in ALCOVES} | CRAWL) - F.blocked
+walk = (HALL | stair_cells | VIEW | RAMP | {(x, 34) for x in ALCOVES} | CRAWL | set().union(*(cells(a, 19, b, 19) for a, b in BAYS))) - F.blocked
 F.blocked -= F.upper
 n = F.save("almacen", "Shadow Moses Nuke Storage", walk,
            extra_tiles={f"shut_{x}_{y}": shut[y * A:(y + 1) * A, x * A:(x + 1) * A] for x, y in sorted(SHUT_CELLS)})
