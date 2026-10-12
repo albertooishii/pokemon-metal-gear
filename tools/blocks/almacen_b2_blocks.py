@@ -81,11 +81,11 @@ FACES = [(25, 34, 9, "steel", False), (24, 35, 16, "steel", True),              
          (2, 8, 16, "steel", False), (9, 16, 16, "steel", True), (17, 18, 16, "steel", False)]   # muro norte de la sala de oficinas
 for (t, _, f), (xa, xb, cl, cr) in [(r, (19, 27, 0, 0)) for r in LEFT] + [(r, (32, 40, 0, 0)) for r in RIGHT]:
     xs = LX if xa == 19 else RX
-    FACES.append((xs[0], xs[1], t + SH - 1, "steel", True, SH))                  # el muro del fondo de cada sala
-    if f: FACES.append((xa, xb, f, "steel", True, SH))                          # y el de delante (sobre su minipasillo), con las esquinas
+    FACES.append((xs[0], xs[1], t + SH - 1, "lab", True, SH))                  # el muro del fondo de cada sala
+    if f: FACES.append((xa, xb, f, "lab", True, SH))                          # y el de delante (sobre su minipasillo), con las esquinas
 FACES += [(42, 49, 47, "steel", True), (43, 48, 41, "steel", True), (43, 48, 33, "steel", True),   # camara estanca de Hal (delante y detras) y la sala (detras)
           (44, 47, 6, "steel", False),                                          # fondo del pasillo de los muertos (la puerta del laboratorio)
-          (50, 55, 8, "steel", False, SH), (49, 56, 14, "steel", True, SH), (49, 56, 18, "steel", True, SH),   # sala de la chaff y su minipasillo
+          (50, 55, 8, "lab", False, SH), (49, 56, 14, "lab", True, SH), (49, 56, 18, "lab", True, SH),   # sala de la chaff y su minipasillo
           (2, 51, 53, "steel", True)]                                           # muro de abajo
 BEHIND = (cells(25, 14, 34, 15) | cells(10, 14, 15, 15) | cells(2, 51, 51, 52) | cells(43, 45, 48, 46) | cells(50, 13, 55, 13)
           | set().union(*(cells(xs[0], f - 1, xs[1], f - 1) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f)))
