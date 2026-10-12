@@ -91,8 +91,8 @@ BEHIND = (cells(25, 14, 34, 15) | cells(2, 14, 23, 15) | cells(2, 51, 51, 52) | 
 def segs(x0, x1, rows): return [(x0, x1, a, b) for a, b in rows]
 CAPS = [(0, 1, 0, H - 1), (58, 59, 0, H - 1),                                   # muros de fuera
         (24, 24, 7, 13), (35, 35, 7, 13), (11, 11, 7, 9)]                       # (y el tabique de la sala de maquinas: baja desde el fondo, por el medio, y deja un paso abajo)       # camara estanca y sala de la llave
-CAPS += segs(15, 15, [(17, 21), (26, 36), (41, 45)]) + segs(26, 27, [(17, 45)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
-CAPS += segs(32, 33, [(17, 23), (28, 34), (39, 45)]) + segs(40, 40, [(17, 45)])             # salas de la derecha (abiertos al pasillo)
+CAPS += segs(15, 15, [(17, 21), (26, 36), (41, 45)]) + segs(26, 27, [(17, 47)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
+CAPS += segs(32, 33, [(17, 23), (28, 34), (39, 45)]) + segs(40, 40, [(17, 47)])             # salas de la derecha (abiertos al pasillo)
 CAPS += [(42, 42, 31, 44), (49, 49, 31, 44), (50, 51, 48, 50)]                                                  # camara estanca de Hal y la sala; fin del pasillo de abajo
 CAPS += [(39, 39, 4, 14), (44, 44, 4, 9), (43, 43, 17, 30), (48, 48, 9, 30)]                                         # pasillo de los muertos
 for a_, b_, yb, _, top, *rw in FACES:                                            # techo sobre los fondos sin tapa (vistos desde dentro)
