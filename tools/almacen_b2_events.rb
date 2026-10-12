@@ -18,6 +18,19 @@ def almacen_b2_events
   AB2["glass"].each_with_index do |(x, yb, lv, inside), i|
     card_door(ev, 10 + 4 * i, x, yb, lv, SW_B2_GLASS + i, 13 + 4 * i, graphic: inside ? "door_glass_in_#{lv}" : "door_glass_#{lv}", gap: 1, on_top: !inside)   # (abierta, la hoja queda sobre el muro)
   end
+  # objetos (como en MGS1, en Pokemon: lo que se gasta, en Poke Ball): municion -> Poke Balls, granadas y C4 -> Super Ball / Ultra Ball,
+  # armadura -> Chaleco Asalto, racion -> Superpocion, aturdidoras y chaff, las suyas. Las gafas de vision nocturna y la mascara de gas, pendientes
+  [[70, 20, 29, ":POKEBALL", 3], [71, 22, 29, ":POKEBALL", 3],                                    # municion (nivel 4)
+   [72, 20, 35, ":GREATBALL", 2], [73, 22, 35, ":GREATBALL", 2], [74, 18, 36, ":ULTRABALL", 1],   # granadas y C4 (nivel 4)
+   [75, 20, 44, ":ASSAULTVEST", 1],                                                              # armadura (nivel 6)
+   [76, 40, 26, ":SUPERPOTION", 1], [77, 40, 35, ":STUNGRENADE", 2],                              # racion (nivel 1) y aturdidoras (nivel 4)
+   [78, 13, 12, ":SUPERPOTION", 1], [79, 20, 10, ":CHAFFGRENADE", 1],                             # racion y chaff, en la sala del generador
+   [80, 44, 21, ":CHAFFGRENADE", 1], [81, 51, 27, ":POKEBALL", 3]                                 # chaff junto a la puerta 4 y municion, en el pasillo de los muertos
+  ].each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
+  # los soldados muertos del pasillo (el Ninja), tirados en su sangre
+  if File.exist?("game/Graphics/Characters/genome_dead.png")                 # (genome_dead.py, cuando el autor lo apruebe)
+    [[90, 37, 21], [91, 46, 21], [92, 49, 24], [93, 52, 26], [94, 50, 29]].each { |id, x, y| ev[id] = event(id, "Soldado muerto", x, y, [page(graphic: "genome_dead", dir: 2)]) }
+  end
   # la puerta del gas: dos hojas de cristal verdoso (door_gas.py), sin tarjeta; abierta, se quedan sobre el muro. La casilla de la derecha del hueco,
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)
   gx, gy = AB2["doors"]["gas"]

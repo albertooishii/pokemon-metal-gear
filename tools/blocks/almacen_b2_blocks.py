@@ -74,7 +74,8 @@ F.paint(HALL | cells(15, 51, 53, 52), TEAL)
 F.paint(CORR | STRIP, GRID); F.paint(SAFE | cells(28, 17, 31, 18), SLAB)    # (las dos primeras filas del pasillo, tras la puerta del gas, sin electrificar)
 F.paint(SW_FLOOR | door_floor([(4, 16, 0)]), PLATE)
 F.paint(set().union(*L_ROOMS, *R_ROOMS, *LANES) | door_floor(L_DOORS + R_DOORS), PLATE)
-F.paint(AIR2 | SALA | DEAD | door_floor([HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]), SLAB)
+F.paint(SALA | DEAD | door_floor([HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]), SLAB)
+F.paint(AIR2, GRATE)                                                            # camara estanca de Hal: rejilla de descontaminacion (sin corriente; la del Hangar)
 
 # =============================== MUROS ===============================
 FACES = [(25, 34, 9, "steel", False), (24, 35, 16, "steel", True),                # camara estanca: el fondo (el ascensor) y su muro de abajo
@@ -177,7 +178,25 @@ def pool(cx, cy, rx, ry, seed):                                                 
             elif d_ < 1.0: G[py, px] = hexc("#4a1d1f")
 for cx, cy, rx, ry, sd in ((44 * A + 8, 21 * A + 4, 12, 4, 1), (51 * A + 8, 23 * A + 4, 14, 6, 2), (50 * A + 12, 27 * A + 6, 8, 4, 3), (51 * A + 8, 21 * A + 4, 8, 3, 4)):
     pool(cx, cy, rx, ry, sd)
-R(39 * A + 2, 17 * A + 5, 42 * A - 3, 18 * A + 12, "#5b2424"); R(39 * A + 3, 17 * A + 6, 42 * A - 4, 17 * A + 9, "#6a2a28")   # mancha en el muro, junto a la puerta
+def splat(cx, cy, r, seed):                                                     # salpicadura de sangre en el muro: mancha central irregular, gotas alrededor y chorretones hacia abajo
+    sr = rng(seed)
+    for py in range(cy - r - 4, cy + r + 5):
+        for px in range(cx - r - 4, cx + r + 5):
+            d_ = ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5 / r + (sr.random() - 0.5) * 0.45
+            if d_ < 0.55: R(px, py, px + 1, py + 1, "#6a2a28")
+            elif d_ < 0.85: R(px, py, px + 1, py + 1, "#5b2424")
+    for _ in range(26):                                                         # gotas
+        ang = sr.random() * 6.283; dist = r * (0.9 + sr.random() * 1.1); gx, gy = int(cx + np.cos(ang) * dist), int(cy + np.sin(ang) * dist * 0.8)
+        R(gx, gy, gx + 1 + int(sr.random() * 2), gy + 1 + int(sr.random() * 2), "#5b2424")
+    for k in range(5):                                                          # chorretones
+        dx = int((sr.random() - 0.5) * r * 1.2); ln = int(4 + sr.random() * 10); R(cx + dx, cy + 2, cx + dx + 1, cy + 2 + ln, "#5b2424"); R(cx + dx, cy + 2 + ln, cx + dx + 2, cy + 4 + ln, "#4a1d1f")
+splat(39 * A + 12, 17 * A + 14, 9, 7)                                           # en el muro, junto a la puerta del laboratorio (MGS1)
+# camara estanca de Hal: a los lados de la puerta del fondo, los paneles de descontaminacion de MGS1 (chapa con una reja de agujeros)
+for px0 in (48, 52):
+    X0, X1, Y0, Y1 = px0 * A + 3, (px0 + 2) * A - 3, 39 * A + 5, 41 * A + 13
+    R(X0, Y0, X1, Y1, "#8c979d"); R(X0, Y0, X1, Y0 + 1, "#b4bec3"); R(X0, Y1 - 2, X1, Y1, "#5f6a70"); F.O(X0, Y0, X1, Y1, "#3d464c")
+    for gy in range(Y0 + 5, Y1 - 5, 5):
+        for gx in range(X0 + 4, X1 - 4, 5): R(gx, gy, gx + 3, gy + 3, "#2c3439"); R(gx, gy + 2, gx + 3, gy + 3, "#55606a")
 for k in range(14): R(39 * A + 3 + k // 2, 17 * A + 3 + k, 39 * A + 4 + k // 2, 17 * A + 4 + k, "#1d2226")                    # dos tajos
 for k in range(12): R(39 * A + 8 + k // 2, 17 * A + 5 + k, 39 * A + 9 + k // 2, 17 * A + 6 + k, "#1d2226")
 # sala de la llave de alto voltaje (MGS1): armarios a los lados y, en el centro, el conmutador (palanca roja en un marco de peligro)
@@ -200,6 +219,15 @@ F.shadow(14 * A + 2, 9 * A + 8, 16 * A - 2, 4); F.shadow(18 * A + 2, 9 * A + 8, 
 # muebles (de hangar_rooms.Room, sobre este mapa): estanterias contra el muro del fondo de cada sala, mesas con ordenador y cajas;
 # libres las columnas de las puertas (x 22-23 a la izquierda, 36-37 a la derecha) y los minipasillos
 def shelf(x, y, goods="ammo", w=2): Room.shelf(F, x, y, w, rows=1, rise=32, goods=goods)
+def cream_unit(x, y, w):                                                        # mueble grande crema de MGS1 (fotocopiadora / armario de ordenador): tapa clara, frente en sombra, rejillas
+    X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 2; T = y * A - 4
+    R(X0, T, X1, T + 10, "#d8d1b6"); R(X0, T, X1, T + 1, "#ece6cf"); R(X0, T + 10, X1, T + 12, "#efe9d4")          # tapa y canto con luz
+    for k, yy in enumerate(range(T + 12, Y1)): R(X0, yy, X1, yy + 1, lerp("#bdb597", "#948d72", k / max(1, Y1 - T - 13)))   # frente, mas oscuro abajo
+    for vy in range(T + 16, T + 26, 3): R(X0 + 4, vy, X0 + 16, vy + 1, "#857e64")                                  # rejilla
+    R(X1 - 14, T + 15, X1 - 5, T + 19, "#6f6a56"); R(X1 - 13, T + 16, X1 - 10, T + 18, "#7fc48d")                  # panel con un piloto
+    R(X0 + 3, Y1 - 6, X1 - 3, Y1 - 5, "#857e64")                                                                   # junta del zocalo
+    F.O(X0, T, X1, Y1, "#6e6853"); F.shadow(X0, Y1, X1, 4)
+    F.block(x, y, w, 2); F.high |= {(x + i, y - 1) for i in range(w)}
 # cada oficina, como en MGS1: lo grande al lado oeste, contra el muro del fondo, y un ordenador en una mesa pequena al este
 # izquierda: gafas (nivel 4; dos armarios oscuros), municion (4; mueble largo con baldas), granadas y C4 (4; dos armarios), armadura (6; estanteria grande)
 Room.steel_boxes(F, 14, 19, 2)
@@ -208,14 +236,15 @@ Room.steel_boxes(F, 16, 34, 2)
 shelf(14, 43, "ammo"); shelf(16, 43, "shells")
 for y in (19, 28, 34, 43): Room.desk(F, 24, y, 2, "pc")
 # derecha (las tres con la puerta por abajo): racion (1; mueble grande crema), aturdidoras (4; tres armarios oscuros), mascara de gas (3; mueble grande crema)
-Room.desk(F, 34, 25, 3, "printers"); Room.steel_boxes(F, 35, 34, 3, 3); Room.desk(F, 34, 43, 3, "printers")
+cream_unit(34, 25, 3); Room.steel_boxes(F, 35, 34, 3, 3); cream_unit(34, 43, 3)
 for y in (25, 34, 43): Room.desk(F, 44, y, 2, "pc")
 # la sala de oficinas, como en MGS1: cuatro bloques pegados a la pared oeste, alternando (estanteria sobre mesa con papeles; mesa con ordenador)
 # (la pared norte, de cristal y con la puerta de la sala de maquinas, se deja libre)
 shelf(2, 20, "ammo", 5); Room.desk(F, 2, 21, 5, "printers")
-Room.desk(F, 6, 25, 3, "pc")
-shelf(3, 30, "shells", 5); Room.desk(F, 3, 31, 5, "printers")
-Room.desk(F, 7, 35, 3, "pc")
+Room.desk(F, 2, 25, 3, "pc")
+shelf(2, 30, "shells", 5); Room.desk(F, 2, 31, 5, "printers")
+Room.desk(F, 2, 35, 3, "pc")
+cream_unit(10, 17, 3)                                                           # el mueble grande crema, arriba a la derecha (junto a la puerta de cristal, en MGS1)
 # sala de maquinas: armarios de acero (servidores) contra el fondo
 Room.sprite(F, 2, 9, 3, fr_machine()); Room.steel_boxes(F, 6, 10, 3, 3); Room.steel_boxes(F, 12, 10, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
 # la sala de detras de la camara estanca de Hal
