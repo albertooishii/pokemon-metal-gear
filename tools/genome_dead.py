@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Soldados Genoma muertos del pasillo de los muertos del almacen B2 (los mato el Ninja), con el traje y la mascara de gas, en varias posturas
 y reutilizando lo que ya hay: tirados (genome_down_gas, sin las estrellas de aturdido; y su reflejo) y sentados contra la pared (el
-dormido, genome_sleep, sin las Z, con los colores del traje de gas y la cabeza del de gas (capucha y mascara); y su reflejo). Quietos: los 16 fotogramas iguales.
-Salida: work/blocks/genome_dead_{1..4}.png y la muestra work/capturas/genome_muertos.png; con --install, a Graphics/Characters (solo con el
+dormido, genome_sleep, sin las Z, con los colores del traje de gas y la cabeza del de gas (capucha y mascara); y su reflejo) y boca abajo con la cabeza hacia abajo (el de gas de espaldas, dado la vuelta). Quietos: los 16 fotogramas iguales.
+Salida: work/blocks/genome_dead_{1..5}.png y la muestra work/capturas/genome_muertos.png; con --install, a Graphics/Characters (solo con el
 visto bueno del autor).
 Uso: python3 tools/genome_dead.py [--install]"""
 import sys
@@ -37,8 +37,17 @@ s[26:52, 14:50] = 0                                                             
 sitting = Image.fromarray(s)                                                    #   de gas de frente (capucha y mascara), con el mismo tamano
 sitting.alpha_composite(gas.crop((0, 4, gas.width, 34)), (0, 26))
 
+# boca abajo, con la cabeza hacia abajo (contra la pared del final del pasillo): el de gas de espaldas, dado la vuelta
+back = Image.open(CH + "trainer_GENOMESOLDIER_gas.png").convert("RGBA").crop((0, 3 * gas.height, gas.width, 4 * gas.height))
+pa = np.asarray(back).copy(); r, g, b = (pa[..., i].astype(int) for i in range(3))
+op = pa[..., 3] > 0
+pa[op & (((b * 10 > g * 8) & (r + g + b > 150)) | ((r > 150) & (g < 90)))] = (132, 123, 59, 255)             # la Poke Ball de la mano (rojo, blanco, gris rosado): guante del traje
+pa[op & (r < 30) & (g < 10) & (b > r - 5) & (b > 10)] = (3, 1, 2, 255)            # (y su contorno morado, como el resto)
+prone = ImageOps.flip(Image.fromarray(pa))
+
 VARIANTS = [("genome_dead_1", lying, down_size), ("genome_dead_2", ImageOps.mirror(lying), down_size),
-            ("genome_dead_3", sitting, sleep_size), ("genome_dead_4", ImageOps.mirror(sitting), sleep_size)]
+            ("genome_dead_3", sitting, sleep_size), ("genome_dead_4", ImageOps.mirror(sitting), sleep_size),
+            ("genome_dead_5", prone, Image.open(CH + "trainer_GENOMESOLDIER_gas.png").size)]
 for name, fr, size in VARIANTS:
     sheet = Image.new("RGBA", size, (0, 0, 0, 0))
     for row in range(4):
