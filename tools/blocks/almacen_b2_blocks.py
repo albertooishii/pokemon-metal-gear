@@ -111,6 +111,8 @@ for d in FACE_DOORS:
     F.lintels.add((x, yb - 1)); F.lintel_sides |= {(x - 1, yb - 1), (x + 1, yb - 1)}      # (la hoja y el marco tapan a Snake al pasar, y los lados, lo que asoma de el)
     R(x * A - 3, Y0 + 5, (x + 1) * A + 3, Y1, "#2a3137")                                  # marco grueso de acero oscuro
     F.obj.paste((0, 0, 0, 0), (x * A, Y0 + 8, (x + 1) * A, Y1 - 2))                       # el hueco
+    for ya, yz in ((Y0 + 5, Y0 + 8), (Y1 - 2, Y1)):                                        # el marco por encima y por debajo del hueco, del color del carril
+        R(x * A - 3, ya, (x + 1) * A + 3, yz, "#5b676f"); R(x * A - 3, ya, (x + 1) * A + 3, ya + 1, "#87939b")
     R(x * A, Y0 + 8, (x + 1) * A, Y0 + 11, (8, 12, 22, 110))                              # sombra del dintel
     if (x, yb) not in GLASS_IN:                                                 # (la cara del muro mira al pasillo) sus carriles, arriba y abajo, por los que corre la hoja,
         xa, xb = (x - 1) * A - 3, (x + 1) * A + 3                               #   que al abrir se queda visible a la izquierda; los de las salas con la puerta arriba, no
