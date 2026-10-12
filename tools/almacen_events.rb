@@ -43,7 +43,7 @@ def almacen_events
   ev[22] = guard(22, 28, 11, "Yankee", 6, [:right] * 6 + [:down] * 12 + look_after(:down) + [:left] * 6 + [:up] * 12 + look_after(:up),
                  touch: caught.("Yankee"))
   # objetos (docs/almacen_1f.md; sin municion: aqui no hay armas)
-  ev[30] = item_ball(30, 2, 26, ":CHAFFGRENADE")                 # a la izquierda, como en MGS1
+  ev[30] = item_ball(30, 4, 19, ":CHAFFGRENADE")                 # a la izquierda, como en MGS1 (en el rincon del recoveco)
   ev[31] = item_ball(31, 22, 34, ":GREATBALL")                   # abajo, donde estaba la granada (en un hueco entre cajas)
   ev[32] = item_ball(32, 29, 31, ":SUPERPOTION")                 # en el mirador del pasillo (la Racion)
   ev[33] = item_ball(33, 10, 34, ":ANTIDOTE")                    # en un hueco entre las cajas del muro sur (por el gas)

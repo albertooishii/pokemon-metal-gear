@@ -43,8 +43,9 @@ TARP = (13, 22, 15, 26)                                                         
 TRUCK = (30, 14, 3, 5)                                                          # el camion (el del helipuerto: x, y, ancho, alto de la caja; su rampa,
                                                                                 #   abierta, en la fila de debajo: por ella se sube)
 BOXES = [19, 22, 25]                                                            # torres de cajas de acero contra el muro este (x 35-36), con huecos
-PILLARS = [(11, 12), (17, 18), (23, 24)]                                        # columnas bajo la pasarela del ascensor (MGS1: tres)
-BAYS = [(4, 10), (13, 16), (19, 22)]                                            # recovecos entre ellas (fila 19)
+PILLARS = [(11, 12), (17, 18)]                                                  # columnas bajo la pasarela del ascensor (MGS1: tres; la de
+CORNER = (23, 24)                                                               #   la esquina, una casilla por delante: se pasa por detras)
+BAYS = [(4, 10), (13, 16), (19, 24)]                                            # recovecos entre ellas (fila 19)
 ALCOVES = list(range(4, 23, 3))                                                 # huecos entre las torres de cajas del muro sur (filas 33-34)
 SOUTH = [x for x in range(2, 24, 3)]                                            # esas torres (dos de ancho), de x a x+1
 SHUTTER = (32, 35)                                                              # persiana medio levantada (columnas), filas 28-30 (se gatea)
@@ -110,6 +111,13 @@ for px0, px1 in PILLARS:                                                        
     R(X0, Y0 + 2, X0 + 2, YF - 3, "#76838c"); R(X0 + 2, Y0 + 2, X0 + 3, YF - 3, "#5b6770")
     R(X1 - 3, Y0 + 2, X1 - 1, YF - 3, "#1f262b"); R(X1 - 1, Y0 + 2, X1, YF - 3, "#151a1d")
     R(X0, YF - 9, X1, YF - 7, "#5f6b74"); R(X0, YF - 7, X1, YF - 3, "#323b41")
+X0, X1, Y0, YF = CORNER[0] * A, (CORNER[1] + 1) * A, 17 * A, 21 * A                # la de la esquina, exenta: su cara una casilla mas abajo
+deck_face(R, X0, Y0, X1, YF)                                                     #   (tapa a quien pasa por detras: prioridad por filas)
+R(X0, Y0 + 2, X0 + 2, YF - 3, "#76838c"); R(X0 + 2, Y0 + 2, X0 + 3, YF - 3, "#5b6770")
+R(X1 - 3, Y0 + 2, X1 - 1, YF - 3, "#1f262b"); R(X1 - 1, Y0 + 2, X1, YF - 3, "#151a1d")
+R(X0, YF - 9, X1, YF - 7, "#5f6b74"); R(X0, YF - 7, X1, YF - 3, "#323b41")
+for x in range(CORNER[0], CORNER[1] + 1): F.shadow(x * A, YF, (x + 1) * A)
+F.blocked |= cells(CORNER[0], 20, CORNER[1], 20); F.high |= cells(CORNER[0], 17, CORNER[1], 19)
 draw_gate(R, d, C, NDOOR[0] * A, (NDOOR[1] + 1) * A, 11 * A, 0)
 # persiana medio levantada (MGS1: Snake pasa gateando por debajo): la compuerta del Hangar a media altura, en una cara de
 # muro de alto 3; por arriba (el almacen) se ve su tapa fina
