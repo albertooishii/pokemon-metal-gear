@@ -87,7 +87,7 @@ module MGCamera
   end
 
   def update
-    return if !$game_map || MGCodec.busy? || MGChaff.active? || MGGuard.player_hidden?
+    return if !$game_map || MGCodec.busy? || MGChaff.active? || MGGuard.player_hidden? || MGGuard.grace?   # (recien llegado: nadie te ve)
     return if $game_system.map_interpreter.running? || $game_player.move_route_forcing || $game_temp.message_window_showing
     return if (@cool || 0) > System.uptime
     cameras.each do |c|

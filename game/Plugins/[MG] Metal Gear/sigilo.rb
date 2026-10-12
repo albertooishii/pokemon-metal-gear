@@ -79,9 +79,10 @@ module MGGuard
 
   ARRIVAL_GRACE = 2.0    # segundos tras cambiar de mapa en los que nadie te ve (no te pillan nada mas llegar)
   def self.grace! = (@grace_until = System.uptime + ARRIVAL_GRACE)
+  def self.grace? = System.uptime < (@grace_until || 0)
 
   def self.sees?(ev, range, alert)
-    return false if System.uptime < (@grace_until || 0)
+    return false if grace?
     px, py = $game_player.x, $game_player.y; dx, dy = px - ev.x, py - ev.y
     return false if no_go?(px, py)                            # bajo el conducto no te ven ni pegados
     return false if in_niche?(ev, px, py)                     # en un hueco (entre cajas...), solo si miran dentro
