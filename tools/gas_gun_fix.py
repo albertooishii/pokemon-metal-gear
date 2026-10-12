@@ -1,7 +1,7 @@
 """Soldado NBC (trainer_GENOMESOLDIER_gas), de espaldas: Gemini dibujo el FAMAS a la espalda solo en dos de los cuatro
 fotogramas y la Poke Ball del cinturon cambia de lado. En esos dos se quita el arma (sus pixeles de acero y su contorno
 pasan a ser los del fotograma sin arma; los brazos de cada uno se quedan) y la Poke Ball va a la izquierda, como en
-los otros. Uso: python3 tools/gas_gun_fix.py [--install]   (original: work/backup_sprites/; vista: work/capturas/gas_gun_fix.png)"""
+los otros. De frente, al reves: el arma en las manos en los cuatro pasos. Uso: python3 tools/gas_gun_fix.py [--install]   (original: work/backup_sprites/; vista: work/capturas/gas_gun_fix.png)"""
 import sys, colorsys
 from PIL import Image
 im = Image.open("work/backup_sprites/trainer_GENOMESOLDIER_gas.png").convert("RGBA")
@@ -28,9 +28,17 @@ for c, ((ox, oy), (bx, by)) in BALL.items():                                    
     f = out.crop((c * F, ROW * F, (c + 1) * F, (ROW + 1) * F))
     a = f.crop((ox, oy, ox + 2, oy + 3)); b = f.crop((bx, by, bx + 2, by + 3))
     f.paste(b, (ox, oy)); f.paste(a, (bx, by)); out.paste(f, (c * F, ROW * F))
+# de frente, el arma en las manos en los cuatro pasos: los dos sin ella toman el torso (con el arma y los brazos que la
+# sujetan) del fotograma 0; las piernas de cada paso se quedan (y la punta del canon, que baja junto a ellas)
+src = out.crop((0, 0, F, F))
+for c in (1, 3):
+    f = out.crop((c * F, 0, (c + 1) * F, F))
+    f.paste(Image.new("RGBA", (F, 9), (0, 0, 0, 0)), (0, 15)); f.alpha_composite(src.crop((0, 15, F, 24)), (0, 15))
+    f.alpha_composite(src.crop((21, 24, F, 25)), (21, 24))
+    out.paste(f, (c * F, 0))
 out = out.resize((W, H), Image.NEAREST)
 prev = Image.new("RGBA", (W, (H // 4) * 2 + 8), (255, 255, 255, 255))
 prev.alpha_composite(im.crop((0, ROW * H // 4, W, H)), (0, 0)); prev.alpha_composite(out.crop((0, ROW * H // 4, W, H)), (0, H // 4 + 8))
 prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save("work/capturas/gas_gun_fix.png")
 if "--install" in sys.argv:
-    full = im.copy(); full.paste(out.crop((0, ROW * H // 4, W, H)), (0, ROW * H // 4)); full.save("game/Graphics/Characters/trainer_GENOMESOLDIER_gas.png")
+    out.save("game/Graphics/Characters/trainer_GENOMESOLDIER_gas.png")
