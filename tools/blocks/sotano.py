@@ -226,9 +226,9 @@ class Floor:
         return 1
 
     # =============================== GUARDAR ===============================
-    def save(self, name, tsname, walk, extra_tiles=None, extra=None, rows=None, swaps=None):   # rows: (desde, hasta) para guardar solo esas
+    def save(self, name, tsname, walk, extra_tiles=None, extra=None, rows=None, swaps=None, gswaps=None):   # rows: (desde, hasta) para guardar solo esas
         # filas como mapa; swaps: {nombre: (x, y, baldosa)}, otra version de la capa de objetos de una casilla (con sus mismos
-        # atributos) que pone un evento (p. ej. sin los cables); su id en "extra" (-1: vacia)
+        # atributos) que pone un evento (p. ej. sin los cables); su id en "extra" (-1: vacia); gswaps, lo mismo con el suelo
         tiles, attrs, index = [], [], {}
         def add(t, at):
             if t.shape[2] == 3: t = np.dstack([t, np.full((A, A), 255, np.uint8)])
@@ -248,10 +248,11 @@ class Floor:
             if (x, y) in self.stairs: return (SIDES, pri, 0)
             if (x, y) in self.crawl: return (0, pri, CRAWL)
             return (self.edge_bits.get((x, y), 0) if (x, y) in walk else 15, pri, 0)
+        def gnd_attr(x, y): return (LEDGE, 0, 1) if (x, y) in self.ledges else (0, 0, CRAWL) if (x, y) in self.crawl else \
+                     (self.edge_bits.get((x, y), 0), 0, 0) if (x, y) in walk else (15, 0, 0)
         for y in range(y0, y1):
             for x in range(W):
-                at = (LEDGE, 0, 1) if (x, y) in self.ledges else (0, 0, CRAWL) if (x, y) in self.crawl else \
-                     (self.edge_bits.get((x, y), 0), 0, 0) if (x, y) in walk else (15, 0, 0)
+                at = gnd_attr(x, y)
                 layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
                 t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[2][y - y0][x] = add(t, obj_attr(x, y))
@@ -267,6 +268,7 @@ class Floor:
                 if t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 1, 0))     # barandilla delantera del 2F: tapa a quien va por ella
         extra = {**{k: add(t, (15, 0, 0)) for k, t in (extra_tiles or {}).items()}, **(extra or {})}   # baldosas sueltas (las pone un evento)
         extra.update({k: add(np.asarray(t), obj_attr(x, y)) for k, (x, y, t) in (swaps or {}).items()})
+        extra.update({k: add(np.ascontiguousarray(t), gnd_attr(x, y)) for k, (x, y, t) in (gswaps or {}).items()})
         cols = 8; rows = (len(tiles) + cols - 1) // cols
         ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
         for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))

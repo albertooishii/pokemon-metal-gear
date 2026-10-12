@@ -6,9 +6,80 @@ require_relative "hangar_events"          # lift_events()
 require_relative "almacen_events"         # NUKE_B2
 require "json"
 SW_B2_GLASS = 145                                                # 145-151: las siete puertas de cristal abiertas
+SW_B2_MASSACRE, SW_B2_DYING, SW_B2_SMASH, SW_B2_NINJA_GONE = 154, 155, 156, 157   # la escena del Ninja: los gritos (la matanza), el moribundo, el golpe y el Ninja ya en el laboratorio
 SW_B2_GAS_DOOR = 153                                             # la puerta del gas (de la camara estanca al pasillo electrificado), abierta
 SW_B2_POWER_OFF = 144                                            # la llave de alto voltaje destruida: el suelo electrificado ya no tiene corriente (electrico.rb)
 AB2 = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))
+
+# Escena del Ninja (MGS1, cap. 8; guion: work/guion_mgs.txt). Al principio el pasillo de los muertos esta limpio (desde arriba se ve por encima
+# de los muros). 1) Al entrar en la camara estanca de Hal: el silbido del aire limpio, los gritos al otro lado y, desde ahi, la matanza (la
+# sangre, MGTiles: "story" de los puntos, y los cuerpos). 2) Al entrar en el pasillo, Snake: los han cortado. 3) A medio pasillo, un soldado
+# moribundo sale de la esquina, dice que es un fantasma y cae. 4) Al girar la esquina, la camara va al fondo del pasillo horizontal: el Ninja,
+# con el camuflaje optico, levanta al ultimo soldado, lo corta y lo estrella contra el muro (a la derecha de la puerta del laboratorio), se
+# hace visible, abre la puerta, pasa y se cierra. Actores: 101 el moribundo, 102 el soldado, 103 el Ninja; 104-105 la puerta del laboratorio
+NINJA_SC, DYING_EV, VICTIM_EV, NINJA_EV, LAB_EV = 100, 101, 102, 103, 104
+OPEN_LIFT, CLOSE_LIFT = [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up], [:turn_right, [:wait, 3], :turn_left, [:wait, 3], :turn_down]
+def ninja_scene(ev)
+  (lx, ly), (dx, dy), (sx, sy) = AB2["doors"]["lab"], AB2["dying"], AB2["smashed"]
+  story = "MGTiles.apply_story($game_map)"
+  in_rect = ->(x0, y0, x1, y1) { "$game_player.x.between?(#{x0}, #{x1}) && $game_player.y.between?(#{y0}, #{y1})" }
+  ev[NINJA_SC] = event(NINJA_SC, "Escena del Ninja", 0, 0, [
+    page(trigger: 4, list: cmds { if_script(in_rect.(48, 42, 53, 46)) { self_switch "A", true } }),
+    page(self_sw: "A", trigger: 3, list: cmds {                                    # 1. los gritos
+      wait 40
+      say "Soldado: ¡Quieto!"
+      se "Vs sword"; wait 6; se "Cut"
+      say "Soldado: ¡Aaaaagh!"
+      wait 30
+      switch SW_B2_MASSACRE, true; script story
+      self_switch "B", true }),
+    page(self_sw: "B", trigger: 4, list: cmds { if_script(in_rect.(48, 23, 53, 30)) { self_switch "C", true } }),
+    page(self_sw: "C", trigger: 3, list: cmds {                                    # 2. el pasillo
+      whisper "Snake", "Parece que los han cortado con algún tipo de cuchilla."
+      self_switch "D", true }),
+    page(self_sw: "D", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy + 3} && $game_player.x >= 48") { self_switch "E", true } }),
+    page(self_sw: "E", trigger: 3, list: cmds {                                    # 3. el moribundo
+      move(-1, [:turn_up])
+      move(DYING_EV, [[:opacity, 255], [:speed, 2], :down, [:wait, 8], :down])
+      say "Soldado: Es... es un... fantasma..."
+      se "Player fall"; switch SW_B2_DYING, true; script story
+      wait 30
+      self_switch "F", true }),
+    page(self_sw: "F", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy} && $game_player.x >= 48") { self_switch "G", true } }),
+    page(self_sw: "G", trigger: 3, list: cmds {                                    # 4. el Ninja
+      script "MGCam.look(#{sx - 2}, #{sy}, 1.6)"
+      wait 50
+      move(VICTIM_EV, [:through_on, [:speed, 2], :up])                           # (lo levanta en el aire)
+      se "Vs sword"; script "MGBlood.burst(#{VICTIM_EV}, toward: 6)"; se "Cut"
+      say "Soldado: ¡Aaaaagh...!"
+      move(VICTIM_EV, [[:speed, 6]] + [:right] * (sx - lx + 1))                 # (y lo estrella contra el muro)
+      script "$game_screen.start_shake(6, 12, 10)"; se "Player fall"
+      switch SW_B2_SMASH, true; script story
+      wait 40
+      move(NINJA_EV, [[:opacity, 140], [:wait, 4], [:opacity, 80], [:wait, 4], [:opacity, 180], [:wait, 4], [:opacity, 255]])   # se hace visible
+      wait 30
+      move(NINJA_EV, [[:speed, 3], :up, :turn_up])
+      se "Door enter"; move(LAB_EV, OPEN_LIFT)
+      move(NINJA_EV, [:through_on, :up, [:opacity, 120], :up, [:opacity, 0]])
+      move(LAB_EV, CLOSE_LIFT)
+      wait 30
+      script "MGCam.back(1.2)"
+      wait 40
+      switch SW_B2_NINJA_GONE, true
+      self_switch "H", true }),
+    page(self_sw: "H")])
+  # el moribundo: tras la esquina, sin verse (sale al girarla), y cae donde queda su cuerpo
+  ev[DYING_EV] = event(DYING_EV, "Soldado", dx, dy - 2, [page(switch: SW_B2_MASSACRE, graphic: "trainer_GENOMESOLDIER_gas", dir: 2, opacity: 0, through: true),
+                                                         page(switch: SW_B2_DYING)])
+  # el ultimo soldado vivo, en la esquina de arriba a la izquierda del pasillo horizontal, y el Ninja (invisible, con el camuflaje) a su lado
+  ev[VICTIM_EV] = event(VICTIM_EV, "Soldado", lx - 1, ly + 1, [page(switch: SW_B2_MASSACRE, graphic: "trainer_GENOMESOLDIER_gas", dir: 4),
+                                                                   page(switch: SW_B2_SMASH)])
+  ev[NINJA_EV] = event(NINJA_EV, "Ninja", lx, ly + 2, [page(switch: SW_B2_MASSACRE, graphic: "ninja", dir: 6, opacity: 50, through: true),
+                                                         page(switch: SW_B2_NINJA_GONE)])
+  # la puerta del laboratorio (nivel 4): dos hojas de acero (las del ascensor, door_lift); tras la escena, el panel esta roto
+  ev[LAB_EV] = event(LAB_EV, "Puerta del laboratorio", lx + 1, ly, [page(graphic: "door_lift", dir: 2, list: cmds { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." })])
+  ev[LAB_EV + 1] = event(LAB_EV + 1, "Puerta del laboratorio", lx, ly, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." })])
+end
 
 def almacen_b2_events
   ev = {}
@@ -31,11 +102,13 @@ def almacen_b2_events
   ev[82] = chest(82, 21, 20, NUKE_B2, ":NIGHTVISIONGOGGLES", "chest_goggles"); ev[83] = chest_side(83, 20, 20, NUKE_B2, 82)
   ev[84] = chest(84, 41, 44, NUKE_B2, ":GASMASK"); ev[85] = chest_side(85, 40, 44, NUKE_B2, 84)
   # los soldados muertos del pasillo (el Ninja), tirados en su sangre
-  AB2["bodies"].each_with_index do |(x, y, v), i|
-    id = 90 + i   # (genome_dead.py: con el traje de gas, tirados (1, 2)
-    next if !File.exist?("game/Graphics/Characters/genome_dead_#{v}.png")                                          #   o sentados contra la pared (3, 4); los aprobados)
-    ev[id] = event(id, "Soldado muerto", x, y, [page(graphic: "genome_dead_#{v}", dir: 2)])
+  # los soldados muertos: aparecen con la escena del Ninja (los gritos; el moribundo, cuando cae; el estrellado, con el golpe)
+  dying, smashed = AB2["dying"], AB2["smashed"]
+  AB2["bodies"].each_with_index do |(x, y, v), i|                                # (genome_dead.py: tirados (1, 2), sentados (3, 4), boca abajo (5))
+    sw = [x, y] == dying ? SW_B2_DYING : [x, y] == smashed ? SW_B2_SMASH : SW_B2_MASSACRE
+    ev[90 + i] = event(90 + i, "Soldado muerto", x, y, [page(switch: sw, graphic: "genome_dead_#{v}", dir: 2)])
   end
+  ninja_scene(ev)
   # la puerta del gas: dos hojas de cristal verdoso (door_gas.py), sin tarjeta; abierta, se quedan sobre el muro. La casilla de la derecha del hueco,
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)
   gx, gy = AB2["doors"]["gas"]

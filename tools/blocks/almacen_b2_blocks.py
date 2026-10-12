@@ -44,7 +44,7 @@ L_LANES, R_LANES = [(24, 25), (39, 40)], [(30, 31), (39, 40)]                   
 L_DOORS = [(19, 23, 4), (19, 27, 4), (19, 38, 4), (19, 42, 6)]
 R_DOORS = [(39, 29, 1), (39, 38, 4), (39, 47, 3)]
 GAS_DOOR, SW_DOOR = (29, 16), (4, 16)                                          # puerta del gas (a la camara estanca) y de la sala de la llave
-HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR = (50, 47, 1), (50, 41, 0), (50, 33, 3), (41, 19, 4)
+HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR = (50, 47, 1), (50, 41, 0), (50, 33, 3), (35, 19, 4)
 AIR2 = cells(48, 42, 53, 46)                                                    # camara estanca de Hal (sin gas)
 SALA = cells(48, 34, 53, 38)                                                    # la sala de detras
 DEAD = cells(34, 20, 53, 22) | cells(48, 23, 53, 30)                            # pasillo de los soldados muertos: sale de la esquina de la sala de abajo, sube pegado a la derecha, gira una sola vez al oeste y acaba en el tabique del ascensor; la puerta de nivel 4, en el muro de arriba
@@ -161,14 +161,10 @@ tape(28 * A, 19 * A, 32 * A, 19 * A + 7)
 tape(15 * A, 48 * A, 15 * A + 7, 51 * A); tape(46 * A - 7, 48 * A, 46 * A, 51 * A)
 for px in list(range(28 * A, 28 * A + 2)) + list(range(32 * A - 2, 32 * A)):
     G[19 * A:48 * A, px] = hexc("#8f7e2c")
-# pasillo de los soldados muertos: charcos y salpicaduras de sangre (los cuerpos, mas adelante, son eventos) y, en el muro de
-# la puerta del laboratorio, el tajo y la mancha de MGS1
-br = rng(417)
-for _ in range(40):
-    cx, cy = int(br.integers(48 * A + 4, 54 * A - 4)), int(br.integers(23 * A + 6, 30 * A - 4)); n_ = int(br.integers(3, 8))
-    for _k in range(n_):
-        ox, oy = int(br.integers(-5, 6)), int(br.integers(-3, 4)); w_ = int(br.integers(2, 6))
-        G[cy + oy:cy + oy + 2, cx + ox:cx + ox + w_] = hexc(("#5b2424", "#4a1d1f", "#6a2a28")[int(br.integers(0, 3))])
+# pasillo de los soldados muertos (MGS1: el Ninja). Al principio, limpio (desde arriba se ve por encima de los muros); con la escena se llena de
+# sangre en tres tiempos (interruptores de almacen_b2_events.rb): los gritos (la matanza: salpicaduras, los charcos de los cuerpos y los tajos
+# del muro), el soldado moribundo que cae en la esquina (su charco) y el que el Ninja estrella contra el muro (el impacto y su charco). Las
+# casillas que cambian en cada tiempo van en "story" (MGTiles.swap); el mapa se guarda limpio
 def pool(cx, cy, rx, ry, seed):                                                  # charco de sangre: ovalo con el borde irregular, mas oscuro en el canto
     pr = rng(seed)
     for py in range(cy - ry - 2, cy + ry + 3):
@@ -176,11 +172,6 @@ def pool(cx, cy, rx, ry, seed):                                                 
             d_ = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 + (pr.random() - 0.5) * 0.35
             if d_ < 0.62: G[py, px] = hexc("#6a2a28")
             elif d_ < 1.0: G[py, px] = hexc("#4a1d1f")
-# los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
-# pared) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1)
-BODIES = [(35, 22, 1, 22, 7), (52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (49, 23, 1, 25, 8), (50, 21, 5, 13, 5)]   # (el 5: boca abajo, bajo el muro del final del pasillo vertical)
-for k, (bx, by, v, rx, ry) in enumerate(BODIES): pool(bx * A + (8 if v < 3 or v == 5 else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
-pool(43 * A + 4, 22 * A + 2, 5, 2, 9); pool(50 * A + 4, 24 * A + 8, 4, 2, 10)       # y alguno suelto
 def splat(cx, cy, r, seed):                                                     # salpicadura de sangre en el muro: mancha central irregular, gotas alrededor y chorretones hacia abajo
     sr = rng(seed)
     for py in range(cy - r - 4, cy + r + 5):
@@ -193,26 +184,47 @@ def splat(cx, cy, r, seed):                                                     
         R(gx, gy, gx + 1 + int(sr.random() * 2), gy + 1 + int(sr.random() * 2), "#5b2424")
     for k in range(5):                                                          # chorretones
         dx = int((sr.random() - 0.5) * r * 1.2); ln = int(4 + sr.random() * 10); R(cx + dx, cy + 2, cx + dx + 1, cy + 2 + ln, "#5b2424"); R(cx + dx, cy + 2 + ln, cx + dx + 2, cy + 4 + ln, "#4a1d1f")
-splat(39 * A + 12, 17 * A + 14, 9, 7)                                           # en el muro, junto a la puerta del laboratorio (MGS1)
-# al final del pasillo vertical (arriba), el muro roto por el golpe del soldado (grietas que salen del impacto) y chorreando sangre
-IX, IY = 50 * A + 8, 18 * A + 2
+STAGES, _snaps = [], [(G.copy(), np.asarray(F.obj).copy())]
+def stage(name):                                                                # las casillas que ha cambiado este tiempo de la escena
+    (g0, o0), g1, o1 = _snaps[-1], G.copy(), np.asarray(F.obj).copy()
+    dg = (g0 != g1).any(-1).reshape(H, A, W, A).any((1, 3)); do = (o0 != o1).any(-1).reshape(H, A, W, A).any((1, 3))
+    STAGES.append((name, sorted((int(x), int(y)) for y, x in zip(*np.where(dg | do))), g1, o1)); _snaps.append((g1, o1))
+# los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
+# pared, 5 boca abajo) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
+# la esquina; SMASHED: el que el Ninja estrella contra el muro, a la derecha de la puerta del laboratorio
+BODIES = [(52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (49, 23, 1, 25, 8), (39, 20, 5, 13, 5)]
+DYING, SMASHED = BODIES[3], BODIES[4]
+def body_pool(k, b): bx, by, v, rx, ry = b; pool(bx * A + (8 if v < 3 or v == 5 else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
+br = rng(417)                                                                   # 1. la matanza
+for _ in range(40):
+    cx, cy = int(br.integers(48 * A + 4, 54 * A - 4)), int(br.integers(23 * A + 6, 30 * A - 4)); n_ = int(br.integers(3, 8))
+    for _k in range(n_):
+        ox, oy = int(br.integers(-5, 6)), int(br.integers(-3, 4)); w_ = int(br.integers(2, 6))
+        G[cy + oy:cy + oy + 2, cx + ox:cx + ox + w_] = hexc(("#5b2424", "#4a1d1f", "#6a2a28")[int(br.integers(0, 3))])
+for k, b in enumerate(BODIES[:3]): body_pool(k, b)
+pool(43 * A + 4, 22 * A + 2, 5, 2, 9); pool(50 * A + 4, 24 * A + 8, 4, 2, 10)       # (y alguno suelto)
+for k in range(14): R(46 * A + 3 + k // 2, 17 * A + 3 + k, 46 * A + 4 + k // 2, 17 * A + 4 + k, "#1d2226")    # dos tajos de espada en el muro
+for k in range(12): R(46 * A + 8 + k // 2, 17 * A + 5 + k, 46 * A + 9 + k // 2, 17 * A + 6 + k, "#1d2226")
+splat(46 * A + 10, 17 * A + 12, 6, 7)
+stage("matanza")
+body_pool(3, DYING); stage("moribundo")                                         # 2. el moribundo, en la esquina
+IX, IY = SMASHED[0] * A + 8, 18 * A + 2                                         # 3. el golpe: el muro roto (grietas que salen del impacto) y chorreando sangre
 br2 = rng(53)
-for k in range(9):                                                              # grietas
+for k in range(9):
     ang = k / 9 * 6.283 + br2.random() * 0.4; ln = 7 + int(br2.random() * 8); px_, py_ = IX, IY
     for t in range(ln):
         px_ += np.cos(ang) + (br2.random() - 0.5) * 0.8; py_ += np.sin(ang) * 0.8 + (br2.random() - 0.5) * 0.8
         R(int(px_), int(py_), int(px_) + 1, int(py_) + 1, "#262c31"); R(int(px_) + 1, int(py_), int(px_) + 2, int(py_) + 1, "#8d989e")
 R(IX - 3, IY - 2, IX + 4, IY + 3, "#20262b"); R(IX - 2, IY - 1, IX + 3, IY + 2, "#323a40")    # el hundimiento
-splat(IX, IY, 6, 11)                                                            # y la sangre, que chorrea hasta el suelo
+splat(IX, IY, 6, 11)
 for dx in (-4, -1, 2, 5): R(IX + dx, IY + 4, IX + dx + 1, 20 * A - 2 - int(br2.random() * 10), "#5b2424")
+body_pool(4, SMASHED); stage("golpe")
 # camara estanca de Hal: a los lados de la puerta del fondo, los paneles de descontaminacion de MGS1 (chapa con una reja de agujeros)
 for px0 in (48, 52):
     X0, X1, Y0, Y1 = px0 * A + 3, (px0 + 2) * A - 3, 39 * A + 5, 41 * A + 13
     R(X0, Y0, X1, Y1, "#8c979d"); R(X0, Y0, X1, Y0 + 1, "#b4bec3"); R(X0, Y1 - 2, X1, Y1, "#5f6a70"); F.O(X0, Y0, X1, Y1, "#3d464c")
     for gy in range(Y0 + 5, Y1 - 5, 5):
         for gx in range(X0 + 4, X1 - 4, 5): R(gx, gy, gx + 3, gy + 3, "#2c3439"); R(gx, gy + 2, gx + 3, gy + 3, "#55606a")
-for k in range(14): R(39 * A + 3 + k // 2, 17 * A + 3 + k, 39 * A + 4 + k // 2, 17 * A + 4 + k, "#1d2226")                    # dos tajos
-for k in range(12): R(39 * A + 8 + k // 2, 17 * A + 5 + k, 39 * A + 9 + k // 2, 17 * A + 6 + k, "#1d2226")
 # sala de la llave de alto voltaje (MGS1): armarios a los lados y, en el centro, el conmutador (palanca roja en un marco de peligro)
 for cx0 in (14, 18):
     X0, X1, Y0, Y1 = cx0 * A + 2, (cx0 + 2) * A - 2, 7 * A + 6, 9 * A + 8
@@ -271,11 +283,22 @@ for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= CAB_
 FLOOR = (AIR_FLOOR | CORR | HALL | STRIP | SAFE | SW_FLOOR | AIR2 | SALA | DEAD | cells(15, 51, 53, 52)
          | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND)
 WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS) | CABIN
-n = F.save("almacen_b2", "Shadow Moses Nuke B2", WALK)
+# la escena del Ninja: cada tiempo, sus casillas (suelo y objetos) como baldosas aparte, y el mapa, limpio (como antes de los gritos)
+gsw, osw = {}, {}
+for name, cl, g1, o1 in STAGES:
+    for x, y in cl:
+        sl = (slice(y * A, (y + 1) * A), slice(x * A, (x + 1) * A))
+        gsw[f"{name}_{x}_{y}_g"] = (x, y, g1[sl].copy()); osw[f"{name}_{x}_{y}_o"] = (x, y, Image.fromarray(o1[sl].copy()))
+g0, o0 = _snaps[0]
+for x, y in {c for _, cl, _, _ in STAGES for c in cl}:
+    sl = (slice(y * A, (y + 1) * A), slice(x * A, (x + 1) * A)); G[sl] = g0[sl]; F.obj.paste(Image.fromarray(o0[sl].copy()), (x * A, y * A))
+n = F.save("almacen_b2", "Shadow Moses Nuke B2", WALK, swaps=osw, gswaps=gsw)
+ex = json.load(open(OUT + "almacen_b2_blocks.json"))["extra"]
 pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT],
        "doors": {k: list(v) for k, v in dict(gas=(29, 16, 0), switch=(4, 16, 0), hal=HAL_DOOR, air2=AIR2_DOOR, sala=SALA_DOOR, lab=LAB_DOOR).items()},
        "left_doors": [list(d) for d in L_DOORS], "right_doors": [list(d) for d in R_DOORS],
        "glass": [[d[0], d[1], d[2], (d[0], d[1]) in GLASS_IN] for d in L_DOORS + R_DOORS ],      # puertas de cristal: x, pie, nivel, y si se ven desde dentro
-       "bodies": [list(b[:3]) for b in BODIES], "corridor": [28, 17, 31, 47], "strip": [15, 48, 49, 50]}
+       "bodies": [list(b[:3]) for b in BODIES], "dying": list(DYING[:2]), "smashed": list(SMASHED[:2]),
+       "story": [[name, [[x, y, ex[f"{name}_{x}_{y}_g"], None, ex[f"{name}_{x}_{y}_o"]] for x, y in cl]] for name, cl, _, _ in STAGES], "corridor": [28, 17, 31, 47], "strip": [15, 48, 49, 50]}
 json.dump(pts, open(OUT + "almacen_b2_points.json", "w"))
 print(f"almacen B2: {n} tiles; {len(WALK)} casillas transitables")
