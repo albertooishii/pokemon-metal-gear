@@ -101,10 +101,10 @@ for k, xx in enumerate(range(27 * A, 27 * A + 7)):                              
 R(27 * A, 11 * A, 27 * A + 1, 28 * A, "#66736c"); R(27 * A + 7, 11 * A, 27 * A + 11, 28 * A, (8, 12, 22, 80))
 # empalme a 45 grados: el canto del desnivel sube hasta el pie de la cara del pasillo de arriba y su lado derecho corta la
 # cara en diagonal (el pie sigue por la diagonal hasta el de la cara de abajo)
-for k, yy in enumerate(range(10 * A, 11 * A)):
-    w = min(k, 7)
+for k, yy in enumerate(range(10 * A, 11 * A)):                                  # (la diagonal baja una casilla entera: del pie de arriba al de abajo)
+    w = min(k // 2, 7)
     for j, xx in enumerate(range(27 * A, 27 * A + w)): R(xx, yy, xx + 1, yy + 1, "#66736c" if j == 0 else lerp("#4a5650", "#2c3532", j / 6))
-    if k < 7: R(27 * A + k, yy, 27 * A + k + 2, yy + 1, "#1e2328")             # (el pie, en diagonal)
+    if k // 2 < 7: R(27 * A + k // 2, yy, 27 * A + k // 2 + 2, yy + 1, "#1e2328")   # (el pie, en diagonal)
 for y in range(11, 28): F.edge_bits[(26, y)] = 4; F.edge_bits[(27, y)] = 2
 # persiana medio levantada (MGS1: Snake pasa gateando por debajo): la compuerta del Hangar a media altura, en una cara de
 # muro de alto 3; por arriba (el almacen) se ve su tapa fina
