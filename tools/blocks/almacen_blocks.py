@@ -114,7 +114,8 @@ shut = F.obj.copy(); draw_gate(lambda x0, y0, x1, y1, c: ImageDraw.Draw(shut).re
                               else shut.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), C(c)), (x0, y0)),
                               ImageDraw.Draw(shut), C, SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A, 0)   # cerrada (en alerta: almacen.rb)
 shut = np.asarray(shut)
-F.blocked -= cells(SHUTTER[0], 28, SHUTTER[1], 30); F.crawl |= cells(SHUTTER[0], 28, SHUTTER[1], 30)
+CRAWL = cells(SHUTTER[0] + 1, 28, SHUTTER[1] - 1, 30)                            # se gatea por las tres de en medio: a los lados, Snake
+F.blocked -= CRAWL; F.crawl |= CRAWL                                              #   tumbado (mas ancho que su casilla) asomaria por el muro
 draw_gate(R, d, C, SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A, 2)
 gx0, gx1, gy1 = SHUTTER[0] * A, (SHUTTER[1] + 1) * A, 31 * A                     # por el hueco de debajo se ve el suelo del almacen, en la
 gy0 = gy1 - 34 + 17                                                              # sombra de la persiana (mas oscuro pegado a ella)
@@ -125,7 +126,8 @@ for k, yy in enumerate(range(gy0, gy1)):
 R(gx0, gy0, gx1, gy0 + 3, (8, 12, 22, 120))                                     # canto de la persiana: su sombra pegada
 o = np.asarray(F.obj).copy(); o[gy1:gy1 + 6, gx0:gx1] = 0                          # (bajo el hueco no cae la sombra del muro: el suelo sigue)
 F.obj = Image.fromarray(o); F.d = d = ImageDraw.Draw(F.obj)
-F.lintels |= cells(SHUTTER[0], 28, SHUTTER[1], 29)                               # (la persiana tapa a Snake al pasar)
+F.lintels |= cells(SHUTTER[0] + 1, 28, SHUTTER[1] - 1, 29)                       # (la persiana tapa a Snake al pasar, y sus lados, lo que
+F.lintel_sides |= cells(SHUTTER[0], 28, SHUTTER[0], 29) | cells(SHUTTER[1], 28, SHUTTER[1], 29)   #   asoma de el)
 X, Y = 29 * A + 2, 29 * A - 4                                                   # a su izquierda, sobre el mirador, una ventana al almacen
 R(X - 1, Y - 1, X + 13, Y + 14, "#2a3137"); R(X - 1, Y - 1, X + 13, Y, "#76828a")   # (evento Ventana: se observa con los prismaticos) marco,
 for k, yy in enumerate(range(Y + 1, Y + 13)): R(X + 1, yy, X + 11, yy + 1, lerp("#3d5a52", "#22302d", k / 11))   # cristal con la luz de dentro
@@ -208,7 +210,7 @@ barandilla.rail_v_px(R, 30 * A - 5, 31 * A, 39 * A, 39 * A, False, True)
 barandilla.cast(lambda: F.obj, None)
 for y in range(31, 39): F.edge_bits[(29, y)] = 4; F.edge_bits[(30, y)] = 2
 
-walk = (HALL | stair_cells | VIEW | RAMP | {(x, 34) for x in ALCOVES} | cells(SHUTTER[0], 28, SHUTTER[1], 30)) - F.blocked
+walk = (HALL | stair_cells | VIEW | RAMP | {(x, 34) for x in ALCOVES} | CRAWL) - F.blocked
 F.blocked -= F.upper
 n = F.save("almacen", "Shadow Moses Nuke Storage", walk,
            extra_tiles={f"shut_{x}_{y}": shut[y * A:(y + 1) * A, x * A:(x + 1) * A] for x, y in sorted(SHUT_CELLS)})
