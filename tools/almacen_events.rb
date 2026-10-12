@@ -34,12 +34,12 @@ def almacen_events
   AP["hall_side"].each_with_index do |(x, y), i|
     ev[10 + i] = event(10 + i, "Llamada", x, y, [page(trigger: 1, through: true, list: call), page(switch: SW_NUKE_CALL, through: true)])
   end
-  # los tres soldados NBC, con sus rondas circulares (rojo: el 2F; naranja: alrededor de los fosos; amarillo: el camion)
+  # los tres soldados NBC, con sus rondas (el 2F, alrededor de los fosos y alrededor del camion)
   caught = ->(n) { cmds { script "MGNuke.caught(:GENOMESOLDIER, \"#{n}\")" } }   # (el nombre, para su placa: MGTags.name_of)
-  ev[20] = guard(20, 4, 5, "Victor", 6, [:right] * 29 + look_after(:right) + [:down] * 2 + [:left] * 29 + look_after(:left) + [:up] * 2,
-                 touch: caught.("Victor"))
-  ev[21] = guard(21, 3, 13, "Whiskey", 6, [:right] * 19 + [:down] * 4 + [:right] + [:down] * 15 + look_after(:down) + [:left] * 20 +
-                 [:up] * 19 + look_after(:up), touch: caught.("Whiskey"))
+  ev[20] = guard(20, 4, 15, "Victor", 6, [:right] * 20 + [:up] * 9 + [:right] * 8 + look_after(:right) + [:left] * 8 + [:down] * 9 +
+                 [:left] * 20 + look_after(:left), touch: caught.("Victor"))              # (la pasarela del ascensor y la de la puerta norte)
+  ev[21] = guard(21, 4, 21, "Whiskey", 6, [:right] * 19 + [:down] * 11 + look_after(:down) + [:left] * 19 + [:up] * 11 + look_after(:up),
+                 touch: caught.("Whiskey"))
   ev[22] = guard(22, 25, 11, "Yankee", 6, [:right] * 7 + [:down] * 16 + look_after(:down) + [:left] * 7 + [:up] * 16 + look_after(:up),
                  touch: caught.("Yankee"))
   # objetos (docs/almacen_1f.md; sin municion: aqui no hay armas)
@@ -49,11 +49,11 @@ def almacen_events
   ev[33] = item_ball(33, 30, 12, ":ANTIDOTE")                    # al principio del pasillo derecho (por el gas)
   tx, ty = AP["truck_door"]                                      # el camion: se sube por su rampa (al chocar con ella, como en el helipuerto)
   ev[42] = event(42, "Camion", tx, ty, [page(dir: 8, trigger: 1, list: cmds { door_enter NUKE_TRUCK, 4, 9, 8 })])
-  # ascensor (a B1 y B2), en el 2F (provisional: los sotanos aun no existen)
-  lx0, lx1 = AP["lift"]
+  # ascensor (a B1 y B2), en el muro de detras de la pasarela del medio (provisional: los sotanos aun no existen)
+  lx0, lx1 = AP["lift"]; ly = AP["lift_y"]
   use = cmds { if_script("MGAlert.lift_ok?(\"el ascensor\")") { say "Aún no se puede bajar a los sótanos." } }
-  ev[40] = event(40, "Puerta del ascensor", lx0, 4, [page(graphic: "door_block", dir: 2, list: use)])
-  ev[41] = event(41, "Puerta del ascensor", lx1, 4, [page(graphic: "door_lift", dir: 2, list: use)])
+  ev[40] = event(40, "Puerta del ascensor", lx0, ly, [page(graphic: "door_block", dir: 2, list: use)])
+  ev[41] = event(41, "Puerta del ascensor", lx1, ly, [page(graphic: "door_lift", dir: 2, list: use)])
   ev
 end
 
