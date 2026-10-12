@@ -84,12 +84,13 @@ for (t, _, f), (xa, xb, cl, cr) in [(r, (15, 27, 0, 0)) for r in LEFT] + [(r, (3
     if f: FACES.append((xa, xb, f, "lab", True, SH))                          # y el de delante (sobre su minipasillo), con las esquinas
 FACES += [(42, 49, 47, "steel", True), (43, 48, 41, "steel", True), (43, 48, 33, "steel", True),   # camara estanca de Hal (delante y detras) y la sala (detras)
           (40, 43, 6, "steel", False), (45, 47, 9, "steel", True), (40, 43, 16, "steel", True),   # pasillo de los muertos: la puerta del laboratorio, el norte del tramo este y el sur del oeste
+          (11, 11, 12, "steel", True),                                 # el tabique de la sala de maquinas: su cara de abajo (3/4)
           (2, 51, 53, "steel", True)]                                           # muro de abajo
 BEHIND = (cells(25, 14, 34, 15) | cells(2, 14, 23, 15) | cells(2, 51, 51, 52) | cells(43, 45, 48, 46)
           | set().union(*(cells(xs[0], f - 1, xs[1], f - 1) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f)))
 def segs(x0, x1, rows): return [(x0, x1, a, b) for a, b in rows]
 CAPS = [(0, 1, 0, H - 1), (58, 59, 0, H - 1),                                   # muros de fuera
-        (24, 24, 7, 13), (35, 35, 7, 13), (11, 11, 7, 12)]                       # (y el tabique de la sala de maquinas: baja desde el fondo, por el medio, y deja un paso abajo)       # camara estanca y sala de la llave
+        (24, 24, 7, 13), (35, 35, 7, 13), (11, 11, 7, 9)]                       # (y el tabique de la sala de maquinas: baja desde el fondo, por el medio, y deja un paso abajo)       # camara estanca y sala de la llave
 CAPS += segs(15, 15, [(17, 21), (26, 36), (41, 45)]) + segs(26, 27, [(17, 21), (24, 36), (39, 45)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
 CAPS += segs(32, 33, [(17, 23), (28, 34), (39, 45)]) + segs(40, 40, [(17, 23), (26, 34), (37, 45)])             # salas de la derecha (abiertos al pasillo)
 CAPS += [(42, 42, 31, 44), (49, 49, 31, 44), (50, 51, 48, 50)]                                                  # camara estanca de Hal y la sala; fin del pasillo de abajo
