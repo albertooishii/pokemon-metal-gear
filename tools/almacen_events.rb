@@ -40,7 +40,7 @@ def almacen_events
                  [:left] * 20 + look_after(:left), touch: caught.("Victor"))              # (la pasarela del ascensor y la de la puerta norte)
   ev[21] = guard(21, 4, 21, "Whiskey", 6, [:right] * 19 + [:down] * 11 + look_after(:down) + [:left] * 19 + [:up] * 11 + look_after(:up),
                  touch: caught.("Whiskey"))
-  ev[22] = guard(22, 28, 11, "Yankee", 6, [:right] * 6 + [:down] * 16 + look_after(:down) + [:left] * 6 + [:up] * 16 + look_after(:up),
+  ev[22] = guard(22, 28, 11, "Yankee", 6, [:right] * 6 + [:down] * 12 + look_after(:down) + [:left] * 6 + [:up] * 12 + look_after(:up),
                  touch: caught.("Yankee"))
   # objetos (docs/almacen_1f.md; sin municion: aqui no hay armas)
   ev[30] = item_ball(30, 2, 26, ":CHAFFGRENADE")                 # a la izquierda, como en MGS1
