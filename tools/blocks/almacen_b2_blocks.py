@@ -3,9 +3,11 @@
 work/capturas/b2_plano.png (work/planos/b2_plano.py). Solo el escenario (los eventos, mas adelante):
   - Ascensor arriba (cabina x0 = 27, y0 = 5: ascensor.rb) y, bajo el, la camara estanca (sin gas) con la puerta del gas.
   - Pasillo electrificado de rejilla (4 de ancho) con las salas de arma y equipo a los lados (cuatro a la izquierda, tres
-    a la derecha; sus puertas dan a la sala de oficinas y al pasillo) y, abajo, el pasillo en T que va a la izquierda
-    (sala de oficinas, con la sala de la llave de alto voltaje al fondo) y a la derecha (puerta del laboratorio de Hal,
-    camara estanca, sala y el pasillo de los soldados muertos que acaba en la puerta de nivel 4 del laboratorio).
+    a la derecha). Sin puertas laterales: entre cada dos salas hay un minipasillo abierto al pasillo (o a la sala de
+    oficinas) con una puerta hacia arriba (la de la sala de encima) y otra hacia abajo (la de la de debajo).
+  - Abajo, el pasillo en T: a la izquierda, la sala de oficinas (con la sala de la llave de alto voltaje al fondo) y a la
+    derecha, hacia arriba, la puerta del laboratorio de Hal, su camara estanca, una sala y el pasillo de los soldados
+    muertos (con la sala de la chaff en un minipasillo) hasta la puerta de nivel 4 del laboratorio.
 Salida en work/blocks/: tileset, almacen_b2_blocks.json, almacen_b2_points.json y vista previa.
 Uso: python3 tools/blocks/almacen_b2_blocks.py"""
 import sys, json
@@ -16,38 +18,40 @@ from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, SLAB
 from hangar_rooms import Room, GRATE
 from paintlib import dither_levels, rng
 
-W, H = 60, 52
+W, H = 60, 61
 F = Floor(W, H); R = F.R
 
 # =============================== PLANO ===============================
 LIFT = (29, 30)                                                                 # ascensor: cabina x0 = 27, y0 = 5 (ascensor.rb)
 CAB_X0, CAB_Y0 = LIFT[0] - 2, 5
-AIR_X = (25, 34)                                                                # camara estanca: suelo x 25-34, filas 10-15
-GAS_DOOR = [(29, 16), (30, 16)]                                                 # la puerta del gas (al pasillo), en su muro de abajo
-SW_X, SW_DOOR = (10, 15), [(12, 16), (13, 16)]                                  # sala de la llave de alto voltaje (detras del muro norte de la sala)
-CORR = cells(28, 17, 31, 45)                                                    # pasillo electrificado (x 28-31)
-HALL_FLOOR = cells(2, 17, 18, 45) | cells(2, 46, 14, 50)                        # sala de oficinas (el laboratorio de la izquierda)
-STRIP = cells(15, 46, 46, 48)                                                   # pasillo de abajo, en T con el de arriba
-L_T = [17, 24, 31, 38]                                                          # salas de la izquierda: arriba de cada una (su muro del fondo, 3 filas)
-R_T = [17, 26, 35]                                                              # salas de la derecha
-L_GAPS = [(21, 22), (28, 29), (35, 36), (41, 42)]                               # puertas (a la sala de oficinas): filas de cada hueco, en el muro x = 19
-R_GAPS = [(22, 23), (31, 32), (40, 41)]                                         # puertas (al pasillo): filas, en el muro x = 32-33
-L_LV, R_LV = [4, 4, 4, 6], [1, 4, 3]                                            # nivel de tarjeta de cada puerta (a revisar con el autor)
-HAL_GAP, SALA_GAP = [(47, 46), (47, 47)], [(52, 46), (52, 47)]                  # puerta del laboratorio de Hal (a la camara estanca 2) y a la sala
-AIR2, SALA = cells(48, 44, 51, 50), cells(53, 38, 57, 50)                       # camara estanca de Hal (sin gas) y la sala de detras
-SALA_DOOR, LAB_DOOR = [(55, 37), (56, 37)], [(55, 13), (56, 13)]                # puerta de nivel 3 (al pasillo de los muertos) y la de nivel 4 (al laboratorio)
-DEAD = cells(54, 14, 57, 34)                                                    # pasillo de los soldados muertos
-CHAFF = cells(47, 17, 52, 22); CHAFF_GAP = [(53, 18), (53, 19)]                 # sala de la chaff (nivel 4), con su puerta al pasillo de los muertos
-
-def gap_rows(gaps): return {r for g in gaps for r in range(g[0], g[1] + 1)}
-L_DOOR_CELLS = {(19, r) for g in L_GAPS for r in range(g[0], g[1] + 1)}
-R_DOOR_CELLS = {(x, r) for g in R_GAPS for x in (32, 33) for r in range(g[0], g[1] + 1)}
-SIDE_DOOR_CELLS = L_DOOR_CELLS | R_DOOR_CELLS | set(HAL_GAP) | set(SALA_GAP) | set(CHAFF_GAP)
-FACE_DOOR_CELLS = {(x, yb - k) for x, yb in GAS_DOOR + SW_DOOR + SALA_DOOR + LAB_DOOR for k in range(3)}
-L_ROOMS = [cells(20, T + 3, 25, T + 6) for T in L_T]
-R_ROOMS = [cells(34, R_T[0] + 3, 39, R_T[0] + 8), cells(34, R_T[1] + 3, 39, R_T[1] + 8), cells(34, R_T[2] + 3, 39, 44)]
-AIR_FLOOR = cells(AIR_X[0], 10, AIR_X[1], 15)
-SW_FLOOR = cells(SW_X[0], 10, SW_X[1], 15)
+AIR_FLOOR = cells(25, 10, 34, 15)                                               # camara estanca (sin gas), con la puerta del gas abajo
+SW_FLOOR = cells(10, 10, 15, 15)                                                # sala de la llave de alto voltaje (detras del muro norte de la sala de oficinas)
+CORR = cells(28, 17, 31, 54)                                                    # pasillo electrificado (x 28-31)
+HALL = cells(2, 17, 18, 54) | cells(2, 55, 14, 59)                              # sala de oficinas
+STRIP = cells(15, 55, 49, 57)                                                   # pasillo de abajo, en T con el de arriba (hasta la camara estanca de Hal)
+# salas de los lados: (arriba del muro del fondo, ultima fila de suelo visible, pie del muro de delante o None). Cada sala tiene su
+# muro del fondo (3 filas); si debajo hay un minipasillo, tambien su muro de delante (3 filas, las dos de arriba son suelo detras)
+LEFT = [(17, 22, 25), (28, 34, None), (35, 40, 43), (46, 51, 54)]               # x 20-25 (puertas en x 22-23)
+RIGHT = [(17, 24, 27), (30, 37, 40), (43, 51, 54)]                              # x 34-39 (puertas en x 36-37)
+LX, RX = (20, 25), (34, 39)
+L_LANES, R_LANES = [(26, 27), (44, 45)], [(28, 29), (41, 42)]                   # minipasillos (filas), abiertos a la sala de oficinas / al pasillo
+# puertas de cara (x izquierda de las dos casillas, pie del muro, nivel de tarjeta; a revisar con el autor): hacia abajo (en el muro de
+# delante de la sala de encima) y hacia arriba (en el del fondo de la de debajo)
+L_DOORS = [(22, 25, 4), (22, 30, 4), (22, 43, 4), (22, 48, 6)]
+R_DOORS = [(36, 27, 1), (36, 32, 4), (36, 45, 3)]
+GAS_DOOR, SW_DOOR = (29, 16), (12, 16)                                          # puerta del gas (a la camara estanca) y de la sala de la llave
+HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR, CHAFF_DOOR = (45, 54, 1), (45, 48, 0), (45, 40, 3), (45, 13, 4), (52, 23, 4)
+AIR2 = cells(43, 49, 48, 53)                                                    # camara estanca de Hal (sin gas)
+SALA = cells(43, 41, 48, 45)                                                    # la sala de detras
+DEAD = cells(44, 14, 47, 37)                                                    # pasillo de los soldados muertos
+CHAFF_LANE, CHAFF = cells(48, 24, 55, 25), cells(50, 17, 55, 22)               # minipasillo de la sala de la chaff (abierto al pasillo de los muertos) y la sala
+FACE_DOORS = L_DOORS + R_DOORS + [(29, 16, 0), (12, 16, 0), HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR, CHAFF_DOOR]
+def door_cols(d): return [(d[0], d[1]), (d[0] + 1, d[1])]
+FACE_DOOR_CELLS = {(x, yb - k) for d in FACE_DOORS for x, yb in door_cols(d) for k in range(3)}
+def room_floor(xs, top, last, front): return cells(xs[0], top + 3, xs[1], last) | (cells(xs[0], front - 2, xs[1], front - 1) if front else set())
+L_ROOMS = [room_floor(LX, t, l, f) for t, l, f in LEFT]
+R_ROOMS = [room_floor(RX, t, l, f) for t, l, f in RIGHT]
+LANES = ([cells(19, a, 25, b) for a, b in L_LANES] + [cells(32, a, 39, b) for a, b in R_LANES])
 
 # =============================== SUELOS ===============================
 PLATE = ramp("#4a5456", "#4e585a", "#525c5e", "#566062")[dither_levels(0.3 + periodic(64, 311, ((10, 1.0), (3, 0.3))) * 0.45, 4, 0.25)].copy()
@@ -58,52 +62,46 @@ tr = rng(322).random((128, 128)); TEAL[tr > 0.993] = hexc("#566a6e"); TEAL[tr < 
 for g in range(0, 128, 32):                                                     # losas de 2x2 casillas
     TEAL[:, g] = hexc("#2d3c3f"); TEAL[g, :] = hexc("#2d3c3f"); TEAL[1:, g + 1] = hexc("#506468"); TEAL[g + 1, 1:] = hexc("#506468")
 GRID = (GRATE * 0.78).astype(np.uint8)                                          # rejilla electrificada: la del Hangar, mas oscura
-
-F.paint(AIR_FLOOR | {(x, y) for x, yb in GAS_DOOR for y in (yb - 2, yb - 1, yb)}, SLAB)
-F.paint(HALL_FLOOR | cells(15, 49, 46, 50), TEAL)
+door_floor = lambda doors: {(x, y) for d in doors for x, yb in door_cols(d) for y in (yb - 2, yb - 1, yb)}
+F.paint(AIR_FLOOR | door_floor([(29, 16, 0)]), SLAB)
+F.paint(HALL | cells(15, 58, 49, 59), TEAL)
 F.paint(CORR | STRIP, GRID)
-F.paint(SW_FLOOR | {(x, y) for x, yb in SW_DOOR for y in (yb - 2, yb - 1, yb)}, PLATE)
-F.paint(set().union(*L_ROOMS, *R_ROOMS) | L_DOOR_CELLS | R_DOOR_CELLS | CHAFF, PLATE)
-F.paint(AIR2 | SALA | DEAD | set(HAL_GAP) | set(SALA_GAP) | set(CHAFF_GAP), SLAB)
-F.paint({(x, y) for x, yb in SALA_DOOR + LAB_DOOR for y in (yb - 2, yb - 1, yb)}, SLAB)
+F.paint(SW_FLOOR | door_floor([(12, 16, 0)]), PLATE)
+F.paint(set().union(*L_ROOMS, *R_ROOMS, *LANES, CHAFF) | door_floor(L_DOORS + R_DOORS + [CHAFF_DOOR]), PLATE)
+F.paint(AIR2 | SALA | DEAD | CHAFF_LANE | door_floor([HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]), SLAB)
 
 # =============================== MUROS ===============================
 FACES = [(25, 34, 9, "steel", False), (24, 35, 16, "steel", True),                # camara estanca: el fondo (el ascensor) y su muro de abajo
          (10, 15, 9, "steel", False),                                           # sala de la llave: el fondo
          (2, 8, 16, "steel", False), (9, 16, 16, "steel", True), (17, 18, 16, "steel", False)]   # muro norte de la sala de oficinas
-FACES += [(20, 25, T + 2, "steel", True) for T in L_T] + [(19, 27, 45, "steel", True)]           # salas de la izquierda
-FACES += [(34, 39, T + 2, "steel", True) for T in R_T] + [(32, 40, 45, "steel", True)]           # salas de la derecha
-FACES += [(48, 51, 43, "steel", True),                                          # camara estanca de Hal
-          (53, 57, 37, "steel", True),                                          # sala (y fondo del pasillo de los muertos hasta la puerta)
-          (54, 57, 13, "steel", False),                                         # fondo del pasillo de los muertos (la puerta del laboratorio)
-          (47, 52, 16, "steel", False), (46, 52, 23, "steel", True),            # sala de la chaff
-          (2, 57, 51, "steel", True)]                                           # muro de abajo, de lado a lado
-BEHIND = (cells(25, 14, 34, 15) | cells(10, 14, 15, 15) | cells(20, 43, 25, 44) | cells(34, 43, 39, 44) | cells(2, 49, 46, 50)
-          | cells(48, 49, 51, 50) | cells(53, 49, 57, 50) | cells(47, 21, 52, 22))
-def pieces(x, y0, y1, gaps):                                                    # un muro vertical de x, de y0 a y1, con huecos (filas) para las puertas
-    out, cur = [], y0
-    for a, b in sorted(gaps):
-        if a > cur: out.append((x, cur, a - 1))
-        cur = b + 1
-    if cur <= y1: out.append((x, cur, y1))
-    return out
+for (t, _, f), (xa, xb, cl, cr) in [(r, (19, 27, 0, 0)) for r in LEFT] + [(r, (32, 40, 0, 0)) for r in RIGHT]:
+    xs = LX if xa == 19 else RX
+    FACES.append((xs[0], xs[1], t + 2, "steel", True))                          # el muro del fondo de cada sala
+    if f: FACES.append((xa, xb, f, "steel", True))                              # y el de delante (sobre su minipasillo), con las esquinas
+FACES += [(42, 49, 54, "steel", True), (43, 48, 48, "steel", True), (43, 48, 40, "steel", True),   # camara estanca de Hal (delante y detras) y la sala (detras)
+          (44, 47, 13, "steel", False),                                         # fondo del pasillo de los muertos (la puerta del laboratorio)
+          (50, 55, 16, "steel", False), (49, 56, 23, "steel", True), (49, 56, 28, "steel", True),    # sala de la chaff y su minipasillo
+          (2, 51, 60, "steel", True)]                                           # muro de abajo
+BEHIND = (cells(25, 14, 34, 15) | cells(10, 14, 15, 15) | cells(2, 58, 51, 59) | cells(43, 52, 48, 53) | cells(50, 21, 55, 22)
+          | set().union(*(cells(xs[0], f - 2, xs[1], f - 1) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f)))
+def segs(x0, x1, rows): return [(x0, x1, a, b) for a, b in rows]
 CAPS = [(0, 1, 0, H - 1), (58, 59, 0, H - 1),                                   # muros de fuera
-        (24, 24, 7, 13), (35, 35, 7, 13),                                       # camara estanca
-        (9, 9, 7, 13), (16, 16, 7, 13)]                                         # sala de la llave
-CAPS += [(x, x, a, b) for x, a, b in pieces(19, 17, 42, L_GAPS)] + [(26, 27, 17, 42)]            # salas de la izquierda
-CAPS += [(32, 33, a, b) for _, a, b in pieces(32, 17, 42, R_GAPS)] + [(40, 40, 17, 42)]          # salas de la derecha
-CAPS += [(47, 47, 41, 45), (47, 47, 48, 48), (52, 52, 35, 45), (52, 52, 48, 48)]                 # camara estanca de Hal y su sala
-CAPS += [(53, 53, a, b) for _, a, b in pieces(53, 11, 34, [(18, 19)])] + [(46, 46, 14, 20)]      # pasillo de los muertos y sala de la chaff
+        (24, 24, 7, 13), (35, 35, 7, 13), (9, 9, 7, 13), (16, 16, 7, 13)]       # camara estanca y sala de la llave
+CAPS += segs(19, 19, [(17, 22), (28, 40), (46, 51)]) + segs(26, 27, [(17, 22), (26, 40), (44, 51)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
+CAPS += segs(32, 33, [(17, 24), (30, 37), (43, 51)]) + segs(40, 40, [(17, 24), (28, 37), (41, 51)])             # salas de la derecha (abiertos al pasillo)
+CAPS += [(42, 42, 38, 51), (49, 49, 38, 51), (50, 51, 55, 57)]                                                  # camara estanca de Hal y la sala; fin del pasillo de abajo
+CAPS += [(43, 43, 11, 37), (48, 48, 11, 23), (48, 48, 26, 37)]                 # pasillo de los muertos (el minipasillo de la chaff, abierto al este)
+CAPS += [(49, 49, 14, 20), (56, 56, 14, 20), (56, 56, 24, 25)]                                                  # sala de la chaff y su minipasillo
 for a_, b_, yb, _, top in FACES:                                                 # techo sobre los fondos sin tapa (vistos desde dentro)
-    if not top and yb != 16 or (yb == 16 and not top):
-        R(a_ * A, (yb - 3) * A, (b_ + 1) * A, (yb - 2) * A, "#151a1f"); R(a_ * A, (yb - 2) * A - 2, (b_ + 1) * A, (yb - 2) * A, "#2a3137")
+    if not top: R(a_ * A, (yb - 3) * A, (b_ + 1) * A, (yb - 2) * A, "#151a1f"); R(a_ * A, (yb - 2) * A - 2, (b_ + 1) * A, (yb - 2) * A, "#2a3137")
 F.walls(FACES, BEHIND)
-F.door_gaps(GAS_DOOR + SW_DOOR + SALA_DOOR + LAB_DOOR)
-for (xa, xb), yb in (((29, 30), 16), ((12, 13), 16), ((55, 56), 37), ((55, 56), 13)):   # puertas de dos de ancho: un solo marco (sin el poste del medio)
-    F.obj.paste((0, 0, 0, 0), (xb * A - 3, (yb - 1) * A + 2, xb * A + 1, (yb + 1) * A - 2))
+gaps = [c for d in FACE_DOORS for c in door_cols(d)]
+F.door_gaps(gaps)
+for d in FACE_DOORS:                                                            # puertas de dos de ancho: un solo marco (sin el poste del medio)
+    F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2))
 F.lift(LIFT, 9, 2)                                                              # ascensor (en el B2 se ilumina B2)
 F.caps(CAPS)
-R(2 * A, 51 * A + 2, 58 * A, 52 * A, "#262d33")
+R(2 * A, 60 * A + 2, 52 * A, 61 * A, "#262d33")
 
 # =============================== OBJETOS ===============================
 def plaque(X, Y, lv):                                                           # placa amarilla con el nivel de la tarjeta (como en MGS1)
@@ -116,13 +114,9 @@ def bolt(X, Y, c="#26292a"):                                                    
 def warning(X, Y):                                                              # placa amarilla de peligro con el rayo
     R(X - 1, Y - 1, X + 15, Y + 15, "#2a3137"); R(X, Y, X + 14, Y + 14, "#c9b25a"); R(X, Y, X + 14, Y + 1, "#e6d48a"); R(X, Y + 13, X + 14, Y + 14, "#8f7e3c")
     bolt(X + 4, Y + 2)
-# niveles de las puertas: sobre las de cara (de dos de ancho, centrada) y en la tapa del muro, sobre cada hueco lateral (ver el plano)
-for (xa, yb), lv in (((55, 37), 3), ((55, 13), 4)):
-    plaque(xa * A + A - 4, (yb - 2) * A + 3, lv); F.reader((xa + 2) * A + 2, (yb + 1) * A - 27)
-for x, a_, b_, lv in [(19, g[0], g[1], lv) for g, lv in zip(L_GAPS, L_LV)] + [(32, g[0], g[1], lv) for g, lv in zip(R_GAPS, R_LV)] + [(53, 18, 19, 4)]:
-    plaque(x * A + (4 if x < 32 else 12), (a_ - 1) * A + 3, lv)
-plaque(47 * A + 4, 45 * A + 3, 1)                                               # la puerta del laboratorio de Hal (nivel 1: "prohibida la entrada")
-plaque(52 * A + 4, 45 * A + 3, 3)
+# niveles de las puertas: una placa amarilla sobre cada una (centrada en sus dos casillas) y su lector a la derecha
+for x0, yb, lv in FACE_DOORS:
+    if lv: plaque(x0 * A + A - 4, (yb - 2) * A + 3, lv); F.reader((x0 + 2) * A + 2, (yb + 1) * A - 27)
 # aviso de alta tension a los lados de la puerta del gas, y su placa verde (gas toxico)
 warning(27 * A + 1, 14 * A + 12); warning(32 * A + 1, 14 * A + 12)
 R(29 * A + 2, 14 * A + 4, 31 * A - 2, 14 * A + 12, "#2a3137"); R(29 * A + 3, 14 * A + 5, 31 * A - 3, 14 * A + 11, "#3f9a58"); R(29 * A + 3, 14 * A + 5, 31 * A - 3, 14 * A + 6, "#6bc47f")
@@ -134,14 +128,14 @@ def tape(x0, y0, x1, y1):
     for py in range(y0, y1):
         for px in range(x0, x1): G[py, px] = hexc("#b49a2e") if ((px + py) // 5) % 2 == 0 else hexc("#26292a")
 tape(28 * A, 17 * A + 2, 32 * A, 17 * A + 9)
-tape(15 * A, 46 * A, 15 * A + 7, 49 * A); tape(47 * A - 7, 46 * A, 47 * A, 49 * A)
+tape(15 * A, 55 * A, 15 * A + 7, 58 * A); tape(50 * A - 7, 55 * A, 50 * A, 58 * A)
 for px in list(range(28 * A, 28 * A + 2)) + list(range(32 * A - 2, 32 * A)):
-    G[19 * A:46 * A, px] = hexc("#8f7e2c")
-# pasillo de los soldados muertos: charcos y salpicaduras de sangre en el suelo (los cuerpos, mas adelante, son eventos) y, en el
-# muro de la puerta del laboratorio, el tajo y la mancha de MGS1
+    G[19 * A:55 * A, px] = hexc("#8f7e2c")
+# pasillo de los soldados muertos: charcos y salpicaduras de sangre (los cuerpos, mas adelante, son eventos) y, en el muro de
+# la puerta del laboratorio, el tajo y la mancha de MGS1
 br = rng(417)
-for _ in range(34):
-    cx, cy = int(br.integers(54 * A + 4, 58 * A - 4)), int(br.integers(14 * A + 6, 35 * A - 4)); n_ = int(br.integers(3, 8))
+for _ in range(40):
+    cx, cy = int(br.integers(44 * A + 4, 48 * A - 4)), int(br.integers(14 * A + 6, 37 * A - 4)); n_ = int(br.integers(3, 8))
     for _k in range(n_):
         ox, oy = int(br.integers(-5, 6)), int(br.integers(-3, 4)); w_ = int(br.integers(2, 6))
         G[cy + oy:cy + oy + 2, cx + ox:cx + ox + w_] = hexc(("#5b2424", "#4a1d1f", "#6a2a28")[int(br.integers(0, 3))])
@@ -152,11 +146,11 @@ def pool(cx, cy, rx, ry, seed):                                                 
             d_ = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 + (pr.random() - 0.5) * 0.35
             if d_ < 0.62: G[py, px] = hexc("#6a2a28")
             elif d_ < 1.0: G[py, px] = hexc("#4a1d1f")
-for cx, cy, rx, ry, sd in ((55 * A + 8, 20 * A, 11, 5, 1), (56 * A + 8, 27 * A + 4, 14, 6, 2), (54 * A + 12, 31 * A + 6, 8, 4, 3), (57 * A, 16 * A + 8, 7, 4, 4)):
+for cx, cy, rx, ry, sd in ((45 * A + 8, 20 * A, 11, 5, 1), (46 * A + 8, 27 * A + 4, 14, 6, 2), (44 * A + 12, 32 * A + 6, 8, 4, 3), (47 * A, 16 * A + 8, 7, 4, 4)):
     pool(cx, cy, rx, ry, sd)
-R(54 * A + 2, 11 * A + 5, 55 * A - 3, 12 * A + 12, "#5b2424"); R(54 * A + 3, 11 * A + 6, 55 * A - 4, 11 * A + 9, "#6a2a28")   # mancha en el muro, junto a la puerta
-for k in range(14): R(54 * A + 3 + k // 2, 11 * A + 3 + k, 54 * A + 4 + k // 2, 11 * A + 4 + k, "#1d2226")                    # dos tajos
-for k in range(12): R(54 * A + 8 + k // 2, 11 * A + 5 + k, 54 * A + 9 + k // 2, 11 * A + 6 + k, "#1d2226")
+R(44 * A + 2, 11 * A + 5, 45 * A - 3, 12 * A + 12, "#5b2424"); R(44 * A + 3, 11 * A + 6, 45 * A - 4, 11 * A + 9, "#6a2a28")   # mancha en el muro, junto a la puerta
+for k in range(14): R(44 * A + 3 + k // 2, 11 * A + 3 + k, 44 * A + 4 + k // 2, 11 * A + 4 + k, "#1d2226")                    # dos tajos
+for k in range(12): R(44 * A + 8 + k // 2, 11 * A + 5 + k, 44 * A + 9 + k // 2, 11 * A + 6 + k, "#1d2226")
 # sala de la llave de alto voltaje (MGS1): armarios a los lados y, en el centro, el conmutador (palanca roja en un marco de peligro)
 for cx0 in (10, 14):
     X0, X1, Y0, Y1 = cx0 * A + 2, (cx0 + 2) * A - 2, 7 * A + 6, 9 * A + 8
@@ -171,35 +165,37 @@ bolt(X0 + 3, Y0 + 6, "#d6c460")
 R(X0 + 13, Y0 + 7, X0 + 24, Y0 + 9, "#1a1f23"); R(X0 + 16, Y0 + 8, X0 + 18, Y0 + 20, "#8a1f1f"); R(X0 + 14, Y0 + 5, X0 + 20, Y0 + 9, "#d44a40")  # la palanca
 for k, c in enumerate(("#e35548", "#e0b040", "#5fc47a")): R(X0 + 3 + k * 5, Y1 - 9, X0 + 6 + k * 5, Y1 - 6, c)
 F.shadow(10 * A + 2, 9 * A + 8, 12 * A - 2, 4); F.shadow(14 * A + 2, 9 * A + 8, 16 * A - 2, 4)
-# muebles (de hangar_rooms.Room, sobre este mapa): estanterias contra el muro del fondo de cada sala, mesas con ordenador y cajas
+# muebles (de hangar_rooms.Room, sobre este mapa): estanterias contra el muro del fondo de cada sala, mesas con ordenador y cajas;
+# libres las columnas de las puertas (x 22-23 a la izquierda, 36-37 a la derecha) y los minipasillos
 def shelf(x, y, goods="ammo", w=2): Room.shelf(F, x, y, w, rows=1, rise=32, goods=goods)
-# izquierda: gafas (nivel 4), municion, granadas y C4, armadura (nivel 6); las filas de las puertas (a la izquierda) quedan libres
-Room.desk(F, 23, 20, 3, "pc"); shelf(20, 20, "ammo")
-shelf(20, 27, "ammo"); shelf(23, 27, "shells")
-shelf(20, 34, "shells"); Room.steel_boxes(F, 23, 34, 2); Room.steel_boxes(F, 25, 34, 1, cols=1)
-shelf(23, 41, "ammo")
-# derecha: racion (nivel 1), aturdidoras (nivel 4), mascara de gas (nivel 3)
-Room.desk(F, 36, 20, 3, "pc"); shelf(34, 20, "shells"); Room.desk(F, 36, 24, 3, "printers")
-shelf(36, 29, "ammo"); Room.desk(F, 36, 33, 3, "pc")
-Room.desk(F, 36, 38, 3, "pc"); shelf(34, 38, "shells"); Room.steel_boxes(F, 36, 41, 2)
-# la sala de oficinas: estanterias contra el muro del fondo y dos filas de mesas con ordenador, dejando libre el paso al fondo
+# izquierda: gafas (nivel 4), municion (4), granadas y C4 (4), armadura (6)
+Room.desk(F, 24, 20, 2, "pc"); shelf(20, 20, "ammo")
+shelf(20, 31, "ammo"); shelf(24, 31, "shells"); Room.steel_boxes(F, 20, 33, 2)
+shelf(20, 38, "shells"); Room.steel_boxes(F, 24, 38, 2)
+shelf(20, 49, "ammo"); shelf(24, 49, "shells")
+# derecha: racion (nivel 1), aturdidoras (4), mascara de gas (3)
+Room.desk(F, 34, 20, 2, "pc"); shelf(38, 20, "shells"); Room.desk(F, 38, 23, 2, "printers")
+shelf(34, 33, "ammo"); shelf(38, 33, "shells"); Room.desk(F, 34, 36, 2, "pc"); Room.steel_boxes(F, 38, 36, 2)
+shelf(34, 46, "ammo"); Room.desk(F, 38, 46, 2, "pc"); Room.steel_boxes(F, 34, 49, 2); Room.desk(F, 38, 49, 2, "printers")
+# la sala de oficinas: estanterias contra el muro del fondo y dos filas de mesas con ordenador, dejando libres el paso al fondo y los minipasillos
 for sx in (2, 4, 6, 16): shelf(sx, 17, "shells" if sx % 4 == 0 else "ammo")
-for k, dy in enumerate((20, 26, 32, 38)): Room.desk(F, 3, dy, 3, "pc" if k % 2 == 0 else "printers")
-for k, dy in enumerate((22, 28, 34, 40)): Room.desk(F, 8, dy, 3, "pc" if k % 2 == 0 else "printers")
-# sala de la chaff y sala de detras de la camara estanca de Hal
-shelf(47, 17, "ammo"); shelf(50, 17, "shells"); Room.steel_boxes(F, 47, 19, 2)
-Room.desk(F, 54, 40, 3, "pc"); shelf(54, 38, "ammo"); Room.steel_boxes(F, 56, 42, 2)
+for k, dy in enumerate((20, 28, 34, 40, 46, 52)): Room.desk(F, 3, dy, 3, "pc" if k % 2 == 0 else "printers")
+for k, dy in enumerate((22, 30, 36, 42, 48, 54)): Room.desk(F, 8, dy, 3, "pc" if k % 2 == 0 else "printers")
+# la sala de la chaff y la sala de detras de la camara estanca de Hal
+shelf(50, 17, "ammo"); shelf(53, 17, "shells"); Room.steel_boxes(F, 50, 19, 2)
+shelf(43, 41, "ammo", 1); shelf(48, 41, "shells", 1); Room.desk(F, 43, 43, 2, "pc")
 
 # =============================== GUARDAR ===============================
-FLOOR = (AIR_FLOOR | CORR | HALL_FLOOR | STRIP | SW_FLOOR | AIR2 | SALA | DEAD | CHAFF | cells(15, 49, 46, 50)
-         | set().union(*L_ROOMS, *R_ROOMS) | SIDE_DOOR_CELLS | FACE_DOOR_CELLS | BEHIND)
 CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0], CAB_Y0 + 3, LIFT[1], CAB_Y0 + 4)
 CAB_RECT = cells(CAB_X0, CAB_Y0, CAB_X0 + 5, CAB_Y0 + 4)
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= CAB_RECT   # (la cabina, sin prioridad: la pinta el plugin)
-WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS | SIDE_DOOR_CELLS) | CABIN
+FLOOR = (AIR_FLOOR | CORR | HALL | STRIP | SW_FLOOR | AIR2 | SALA | DEAD | CHAFF | CHAFF_LANE | cells(15, 58, 49, 59)
+         | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND)
+WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS) | CABIN
 n = F.save("almacen_b2", "Shadow Moses Nuke B2", WALK)
-pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT], "gas_door": GAS_DOOR, "switch_door": SW_DOOR,
-       "left_doors": [[19, a, b, lv] for (a, b), lv in zip(L_GAPS, L_LV)], "right_doors": [[32, a, b, lv] for (a, b), lv in zip(R_GAPS, R_LV)],
-       "hal_door": HAL_GAP, "sala_door": SALA_GAP, "dead_door": SALA_DOOR, "lab_door": LAB_DOOR, "chaff_door": CHAFF_GAP}
+pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT],
+       "doors": {k: list(v) for k, v in dict(gas=(29, 16, 0), switch=(12, 16, 0), hal=HAL_DOOR, air2=AIR2_DOOR, sala=SALA_DOOR, lab=LAB_DOOR, chaff=CHAFF_DOOR).items()},
+       "left_doors": [list(d) for d in L_DOORS], "right_doors": [list(d) for d in R_DOORS],
+       "corridor": [CORR and [28, 17, 31, 54]], "strip": [15, 55, 49, 57]}
 json.dump(pts, open(OUT + "almacen_b2_points.json", "w"))
 print(f"almacen B2: {n} tiles; {len(WALK)} casillas transitables")
