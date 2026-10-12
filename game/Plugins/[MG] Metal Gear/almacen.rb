@@ -3,7 +3,7 @@
 #   - Sin armas: las nanomaquinas de Snake no le dejan usar la granada aturdidora (la chaff si): MGNuke.weapons_ok?.
 #   - En alerta, la persiana de la entrada se cierra y la sala se llena de gas, que envenena a los Pokemon (MGGas); al
 #     volver a la normalidad, se abre y el gas se va.
-#   - Si un soldado le alcanza (su evento: MGNuke.caught): "¡Te tengo!", la persiana se cierra y el gas (si no estaba ya) y
+#   - Si un soldado le alcanza (su evento: MGNuke.caught): "¡Te tengo!" (o "¡Te atrapé!", "¡Eres mío!"), la persiana se cierra y el gas (si no estaba ya) y
 #     vuelta a la entrada, sin alerta.
 # Datos (las casillas de la persiana, abierta y cerrada, y la entrada): Data/mg_gas.rxdata (tools/almacen.rb).
 #===============================================================================
@@ -53,7 +53,7 @@ module MGNuke
 
   # un soldado le ha alcanzado (_type y _name: los de su placa, MGTags.name_of)
   def caught(_type, _name)
-    pbMessage(_INTL("\\b¡Te tengo!"))
+    pbMessage([_INTL("\\b¡Te tengo!"), _INTL("\\b¡Te atrapé!"), _INTL("\\b¡Eres mío!")].sample)   # (varia)
     if !@gas                                                             # (le ha pillado sin dar la alerta: tambien se cierra y hay gas)
       MGTiles.swap(conf[:closed]); $game_screen.start_tone_change(MGGas::TONE, 20)
       pbSEPlay("MGS alert")
