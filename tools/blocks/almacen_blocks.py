@@ -42,7 +42,7 @@ WARHEADS = [(5, 22, 26), (9, 22, 26)]                                           
 TARP = (13, 22, 15, 26)                                                         # lona verde sobre los fosos
 TRUCK = (30, 14, 3, 5)                                                          # el camion (el del helipuerto: x, y, ancho, alto de la caja; su rampa,
                                                                                 #   abierta, en la fila de debajo: por ella se sube)
-BOXES = [16, 19, 22, 25]                                                        # torres de cajas de acero contra el muro este (x 35-36), con huecos
+BOXES = [19, 22, 25]                                                            # torres de cajas de acero contra el muro este (x 35-36), con huecos
 ALCOVES = list(range(4, 23, 3))                                                 # huecos entre las torres de cajas del muro sur (filas 33-34)
 SOUTH = [x for x in range(2, 24, 3)]                                            # esas torres (dos de ancho), de x a x+1
 SHUTTER = (32, 35)                                                              # persiana medio levantada (columnas), filas 28-30 (se gatea)
