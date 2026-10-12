@@ -1,6 +1,6 @@
 # Eventos del almacen de cabezas nucleares 1F (mapa 92, MGS1 cap. 8; docs/almacen_1f.md). Las casillas salen de
-# work/blocks/almacen_points.json (python3 tools/blocks/almacen_blocks.py). Todo es sigilo: los tres soldados (unidad
-# NBC, con mascara de gas) no te retan; si te alcanzan, vuelves a la entrada (almacen.rb), y en alerta, gas.
+# work/blocks/almacen_points.json (python3 tools/blocks/almacen_blocks.py). Sigilo y gas: los tres soldados (unidad
+# NBC, con mascara de gas) te retan a un combate Pokemon, como en el resto del juego; en alerta, gas (almacen.rb).
 require_relative "evlib"
 require_relative "canon_events"           # CANON, ALMACEN, AP, CANON_TO_ALMACEN, item_ball
 SW_NUKE_CALL = 142                                               # ya ha sido la llamada de Campbell y Naomi (no usar armas)
@@ -35,13 +35,10 @@ def almacen_events
     ev[10 + i] = event(10 + i, "Llamada", x, y, [page(trigger: 1, through: true, list: call), page(switch: SW_NUKE_CALL, through: true)])
   end
   # los tres soldados NBC, con sus rondas (el 2F, alrededor de los fosos y alrededor del camion)
-  caught = ->(n) { cmds { script "MGNuke.caught(:GENOMESOLDIER, \"#{n}\")" } }   # (el nombre, para su placa: MGTags.name_of)
   ev[20] = guard(20, 4, 15, "Victor", 6, [:right] * 20 + [:up] * 9 + [:right] * 8 + look_after(:right) + [:left] * 8 + [:down] * 9 +
-                 [:left] * 20 + look_after(:left), touch: caught.("Victor"))              # (la pasarela del ascensor y la de la puerta norte)
-  ev[21] = guard(21, 4, 21, "Whiskey", 6, [:right] * 19 + [:down] * 11 + look_after(:down) + [:left] * 19 + [:up] * 11 + look_after(:up),
-                 touch: caught.("Whiskey"))
-  ev[22] = guard(22, 28, 11, "Yankee", 6, [:right] * 6 + [:down] * 12 + look_after(:down) + [:left] * 6 + [:up] * 12 + look_after(:up),
-                 touch: caught.("Yankee"))
+                 [:left] * 20 + look_after(:left))              # (la pasarela del ascensor y la de la puerta norte)
+  ev[21] = guard(21, 4, 21, "Whiskey", 6, [:right] * 19 + [:down] * 11 + look_after(:down) + [:left] * 19 + [:up] * 11 + look_after(:up))
+  ev[22] = guard(22, 28, 11, "Yankee", 6, [:right] * 6 + [:down] * 12 + look_after(:down) + [:left] * 6 + [:up] * 12 + look_after(:up))
   # objetos (docs/almacen_1f.md; sin municion: aqui no hay armas)
   ev[30] = item_ball(30, 4, 19, ":CHAFFGRENADE")                 # a la izquierda, como en MGS1 (en el rincon del recoveco)
   ev[31] = item_ball(31, 22, 34, ":GREATBALL")                   # abajo, donde estaba la granada (en un hueco entre cajas)

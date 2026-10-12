@@ -10,7 +10,7 @@ save_bridges(ALMACEN, { upper: AP["upper"], arrive: AP["upper"] + lift, top: AP[
 j = JSON.parse(File.read("work/blocks/almacen_blocks.json"))
 save_gas(ALMACEN, { open: AP["shutter"].map { |x, y| [x, y, nil, nil, j["layers"][2][y][x]] },
                     closed: AP["shutter"].map { |x, y| [x, y, nil, nil, j["extra"]["shut_#{x}_#{y}"]] },
-                    shutter: AP["shutter"], entrance: [AP["arrive"][1][0], AP["arrive"][1][1]] })
+                    shutter: AP["shutter"] })
 build_blocks_map(json: "work/blocks/truck_nuke_blocks.json", tileset_id: 38, map_id: NUKE_TRUCK, name: "Nuke Storage Truck", bgm: "Muelle",
                  events: nuke_truck_events)                                    # el camion por dentro (tools/blocks/interiors.py)
 puts "almacen 1F: #{AP['upper'].size} casillas de 2F"

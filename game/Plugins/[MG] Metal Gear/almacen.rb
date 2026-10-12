@@ -1,11 +1,9 @@
 #===============================================================================
-# Pokemon Metal Gear: salas con gas, todo sigilo (el almacen de cabezas nucleares 1F, MGS1 cap. 8; docs/almacen_1f.md).
+# Pokemon Metal Gear: salas con gas, sin armas (el almacen de cabezas nucleares 1F, MGS1 cap. 8; docs/almacen_1f.md).
 #   - Sin armas: las nanomaquinas de Snake no le dejan usar la granada aturdidora (la chaff si): MGNuke.weapons_ok?.
 #   - En alerta, la persiana de la entrada se cierra y la sala se llena de gas, que envenena a los Pokemon (MGGas); al
 #     volver a la normalidad, se abre y el gas se va.
-#   - Si un soldado le alcanza (su evento: MGNuke.caught): "¡Te tengo!" (o "¡Te atrapé!", "¡Eres mío!"), la persiana se cierra y el gas (si no estaba ya) y
-#     vuelta a la entrada, sin alerta.
-# Datos (las casillas de la persiana, abierta y cerrada, y la entrada): Data/mg_gas.rxdata (tools/almacen.rb).
+# Datos (las casillas de la persiana, abierta y cerrada): Data/mg_gas.rxdata (tools/almacen.rb).
 #===============================================================================
 module MGGas
   TONE = Tone.new(-40, 10, -60, 90)                                    # el gas, verde apagado
@@ -49,23 +47,6 @@ module MGNuke
     @pending = false
     pbSEPlay("MGS alert")
     MGGas.poison!(_INTL("¡La persiana se cierra y la sala se llena de gas!"))
-  end
-
-  # un soldado le ha alcanzado (_type y _name: los de su placa, MGTags.name_of)
-  def caught(_type, _name)
-    pbMessage([_INTL("\\b¡Te tengo!"), _INTL("\\b¡Te atrapé!"), _INTL("\\b¡Eres mío!")].sample)   # (varia)
-    if !@gas                                                             # (le ha pillado sin dar la alerta: tambien se cierra y hay gas)
-      MGTiles.swap(conf[:closed]); $game_screen.start_tone_change(MGGas::TONE, 20)
-      pbSEPlay("MGS alert")
-      MGGas.poison!(_INTL("¡La persiana se cierra y la sala se llena de gas!"))
-      closed = true
-    end
-    pbFadeOutIn do
-      (MGTiles.swap(conf[:open]); $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 0)) if closed   # (vuelve abierta: sin alerta)
-      MGAlert.finish
-      x, y = conf[:entrance]
-      pbBridgeOff; $game_player.moveto(x, y); $game_player.turn_up; $game_player.center(x, y)
-    end
   end
 end
 

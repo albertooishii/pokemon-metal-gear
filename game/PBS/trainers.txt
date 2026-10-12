@@ -197,6 +197,21 @@ LoseText = Aquí abajo nadie me oye pedir refuerzos...
 Pokemon = ZUBAT,11
 Pokemon = KOFFING,12
 #-------------------------------
+[GENOMESOLDIER,Victor]
+LoseText = Mi máscara... ¿cómo has pasado entre las pasarelas?
+Pokemon = KOFFING,13
+Pokemon = MAGNEMITE,14
+#-------------------------------
+[GENOMESOLDIER,Whiskey]
+LoseText = Aquí abajo nadie debía entrar...
+Pokemon = GRIMER,13
+Pokemon = ZUBAT,14
+#-------------------------------
+[GENOMESOLDIER,Yankee]
+LoseText = Se suponía que el gas te frenaría...
+Pokemon = EKANS,13
+Pokemon = KOFFING,14
+#-------------------------------
 [OCELOT,Ocelot]
 LoseText = Mmm, no está nada mal...
 Pokemon = SHINX,12
