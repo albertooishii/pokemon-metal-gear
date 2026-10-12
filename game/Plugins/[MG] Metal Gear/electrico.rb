@@ -6,7 +6,7 @@
 #===============================================================================
 module MGElectric
   SW_OFF = 144                                                           # la llave de alto voltaje destruida: el suelo ya no tiene corriente
-  ZONES = { 95 => [[28, 17, 31, 47], [15, 48, 45, 52]] }                  # mapa => rectangulos [x0, y0, x1, y1] (el pasillo, el de abajo y el hueco bajo su muro)
+  ZONES = { 95 => [[28, 19, 31, 47], [15, 48, 45, 52]] }                  # mapa => rectangulos [x0, y0, x1, y1] (el pasillo, el de abajo y el hueco bajo su muro)
   module_function
 
   def zones = ZONES[$game_map&.map_id]

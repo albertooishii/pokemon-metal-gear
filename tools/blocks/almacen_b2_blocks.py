@@ -71,7 +71,7 @@ GRID = (GRATE * 0.78).astype(np.uint8)                                          
 door_floor = lambda doors: {(x, y) for d in doors for x, yb in door_cols(d) for y in range(yb - door_rows(d) + 1, yb + 1)}
 F.paint(AIR_FLOOR | door_floor([(29, 16, 0)]), SLAB)
 F.paint(HALL | cells(15, 51, 53, 52), TEAL)
-F.paint(CORR | STRIP, GRID); F.paint(SAFE, SLAB)
+F.paint(CORR | STRIP, GRID); F.paint(SAFE | cells(28, 17, 31, 18), SLAB)    # (las dos primeras filas del pasillo, tras la puerta del gas, sin electrificar)
 F.paint(SW_FLOOR | door_floor([(4, 16, 0)]), PLATE)
 F.paint(set().union(*L_ROOMS, *R_ROOMS, *LANES) | door_floor(L_DOORS + R_DOORS), PLATE)
 F.paint(AIR2 | SALA | DEAD | door_floor([HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]), SLAB)
@@ -156,7 +156,7 @@ G = F.G
 def tape(x0, y0, x1, y1):
     for py in range(y0, y1):
         for px in range(x0, x1): G[py, px] = hexc("#b49a2e") if ((px + py) // 5) % 2 == 0 else hexc("#26292a")
-tape(28 * A, 17 * A + 2, 32 * A, 17 * A + 9)
+tape(28 * A, 19 * A, 32 * A, 19 * A + 7)
 tape(15 * A, 48 * A, 15 * A + 7, 51 * A); tape(46 * A - 7, 48 * A, 46 * A, 51 * A)
 for px in list(range(28 * A, 28 * A + 2)) + list(range(32 * A - 2, 32 * A)):
     G[19 * A:48 * A, px] = hexc("#8f7e2c")
