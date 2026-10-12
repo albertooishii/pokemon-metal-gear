@@ -82,18 +82,24 @@ F.caps([(25, 28, 28, 40)])                                                      
 F.caps([(36, 36, 28, 40)])                                                      # muro este del pasillo (junto al de fuera)
 F.hcaps([(28, 30, 40, False, False), (35, 36, 40, False, False)])                # muro sur del pasillo, con la compuerta del Canon
 F.lift(LIFT, LIFT_Y, 0)                                                         # ascensor (hojas: evento door_lift)
-# caras de las pasarelas (alto 3): la de la puerta norte (la compuerta del Hangar, cerrada) y la del ascensor; sobre el pasillo
-# de arriba (que esta mas alto), la de la puerta norte acaba una casilla antes: alto 2
-for x0, x1, y0, h in ((27, 34, 8, 3), (25, 26, 8, 2), (4, 24, 17, 3)):
-    deck_face(R, x0 * A, y0 * A, (x1 + 1) * A, (y0 + h) * A); F.blocked |= cells(x0, y0, x1, y0 + h - 1)
-    for x in range(x0, x1 + 1): F.shadow(x * A, (y0 + h) * A, (x + 1) * A)       # su sombra al suelo
+# caras de las pasarelas (alto 3): la de la puerta norte (la compuerta del Hangar, cerrada) y la del ascensor
+for x0, x1, y0 in ((25, 34, 8), (4, 24, 17)):
+    deck_face(R, x0 * A, y0 * A, (x1 + 1) * A, (y0 + 3) * A); F.blocked |= cells(x0, y0, x1, y0 + 2)
+    for x in range(x0, x1 + 1): F.shadow(x * A, (y0 + 3) * A, (x + 1) * A)       # su sombra al suelo
+# sobre el pasillo de arriba (mas alto), la misma cara acaba una casilla antes: su ultima fila es suelo, con el pie y la
+# sombra de la cara pegados
+o = np.asarray(F.obj).copy(); o[10 * A:11 * A + 6, 25 * A:27 * A] = 0; F.obj = Image.fromarray(o); F.d = d = ImageDraw.Draw(F.obj)
+R(25 * A, 10 * A - 3, 27 * A, 10 * A, "#1e2328")
+for x in (25, 26): F.shadow(x * A, 10 * A, (x + 1) * A)
+F.blocked -= cells(25, 10, 26, 10)
 draw_gate(R, d, C, NDOOR[0] * A, (NDOOR[1] + 1) * A, 11 * A, 0)
 # los dos "pisos": la planta de los fosos (y el pasillo que sube junto a la pasarela del medio) se ve mas alta que el pasillo
 # del camion (en el juego no lo esta): en el borde del pasillo de arriba, su barandilla (no se cruza) y, ya abajo, la cara
 # del desnivel (de lado: a media luz, mas oscura abajo) y su sombra en el suelo del pasillo del camion
-for k, xx in enumerate(range(27 * A, 27 * A + 7)):
-    R(xx, 11 * A, xx + 1, 28 * A, lerp("#4a5650", "#2c3532", k / 6))
-R(27 * A, 11 * A, 27 * A + 1, 28 * A, "#66736c"); R(27 * A + 7, 11 * A, 27 * A + 11, 28 * A, (8, 12, 22, 80))
+for k, xx in enumerate(range(27 * A, 27 * A + 7)):                               # (desde donde empieza el pasillo de arriba)
+    R(xx, 10 * A, xx + 1, 28 * A, lerp("#4a5650", "#2c3532", k / 6))
+R(27 * A, 10 * A, 27 * A + 1, 28 * A, "#66736c"); R(27 * A + 7, 11 * A, 27 * A + 11, 28 * A, (8, 12, 22, 80))
+R(27 * A, 10 * A - 3, 27 * A + 7, 10 * A, "#1e2328")                             # (arriba, el pie de la cara de la pasarela)
 for y in range(11, 28): F.edge_bits[(26, y)] = 4; F.edge_bits[(27, y)] = 2
 # persiana medio levantada (MGS1: Snake pasa gateando por debajo): la compuerta del Hangar a media altura, en una cara de
 # muro de alto 3; por arriba (el almacen) se ve su tapa fina
