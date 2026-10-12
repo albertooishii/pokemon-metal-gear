@@ -36,6 +36,8 @@ def leaf(lv, mirror):                                                           
 
 def frame(shift, into=False, lv=4, mirror=False):                               # into: la hoja se mete en el muro (queda oculta al abrir)
     fr = Image.new("RGBA", (CW, FH), (0, 0, 0, 0)); x = (CW - LW) // 2 - shift
+    if not into:                                                                 # la hoja, delante del muro, le echa una sombra suave abajo y a la derecha
+        sh = Image.new("RGBA", (CW, FH), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((x + 1, TOP + 2, x + LW, TOP + LH + 1), fill=(8, 12, 22, 70)); fr.alpha_composite(sh)
     fr.alpha_composite(leaf(lv, mirror), (x, 0))
     if into and shift:
         h0 = (CW - LW) // 2 + 1                                                  # (el hueco: lo que pasa de su canto izquierdo ya esta dentro del muro)
