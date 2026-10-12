@@ -5,13 +5,13 @@ media altura del muro). Salida: work/blocks/sparks_panel.png y la muestra work/c
 Uso: python3 tools/sparks_panel.py [--install]"""
 import sys, random
 from PIL import Image, ImageDraw
-W = 16; CX, CY = 9, 4                                                           # (de donde salen: el lector)
+W = 16; CX, CY = 9, 2                                                           # (de donde salen: el lector)
 COLS = ["#fffbe0", "#ffd84a", "#ff9a2e"]
 def frame(k):
     im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(k * 7 + 3)
     n = (5, 9, 3, 0)[k]
     for _ in range(n):                                                          # chispas: rayitas que salen del lector, alguna cayendo
-        dx, dy = r.choice((-1, 1)) * r.randint(1, 4), r.randint(-3, 5)
+        dx, dy = r.choice((-1, 1)) * r.randint(1, 4), r.randint(-2, 5)
         x1, y1 = CX + dx, CY + dy
         d.line((CX, CY, x1, y1), fill=COLS[r.randint(1, 2)]); d.point((x1, y1), fill=COLS[0])
     if k in (0, 1): d.point((CX, CY), fill=COLS[0]); d.point((CX + 1, CY), fill=COLS[1])
