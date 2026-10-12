@@ -116,6 +116,11 @@ class Room:
             self.O(bx0, Y0, bx1, Y1, "#263537")
         self.shadow(X0, Y1, X1)
         self.block(x, y, w, 2); self.high |= {(x + i, y - 1) for i in range(w)}   # (la tapa sube 12 px sobre su casilla: solo esa fila)
+    def sprite(self, x, y, w, img):                                                     # mueble ya dibujado (px de arte), de pie en el suelo: ocupa w x 2 casillas
+        X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 1
+        self.obj.alpha_composite(img, (X0 + (X1 - X0 - img.width) // 2, Y1 - img.height))
+        self.shadow(X0, Y1, X1)
+        self.block(x, y, w, 2); self.high |= {(x + i, y - 1) for i in range(w)}
     def shelf(self, x, y, w, rows=2, goods="ammo", rise=16):                            # estanteria metalica en 3/4 con baldas y mercancia
         X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + rows) * A - 1; Y0 = y * A - rise   # (rise: lo que sube sobre su casilla de arriba)
         R = self.R
