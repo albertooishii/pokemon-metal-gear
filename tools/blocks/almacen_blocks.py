@@ -190,7 +190,7 @@ under = F.obj.copy(); under.alpha_composite(sh); under.alpha_composite(F.obj); F
 F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= {(x, ty - 1) for x in range(tx, tx + tw)}
 for y in BOXES: Room.steel_boxes(F, 35, y, 2, cols=1)                           # contenedores apilados contra el muro este
 # pasarela del mirador: su barandilla, a lo largo del lado de la rampa (se sube por abajo)
-barandilla.rail_v_px(R, 31 * A - 5, 30 * A, 39 * A, 39 * A, False, True)
+barandilla.rail_v_px(R, 31 * A - 5, 29 * A, 39 * A, 39 * A, False, True)
 barandilla.cast(lambda: F.obj, None)
 for y in range(30, 39): F.edge_bits[(30, y)] = 4; F.edge_bits[(31, y)] = 2
 
