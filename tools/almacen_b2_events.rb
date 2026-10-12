@@ -6,7 +6,8 @@ require_relative "hangar_events"          # lift_events()
 require_relative "almacen_events"         # NUKE_B2
 require "json"
 SW_B2_GLASS = 145                                                # 145-151: las siete puertas de cristal abiertas
-SW_B2_MASSACRE, SW_B2_DYING, SW_B2_SMASH, SW_B2_NINJA_GONE = 154, 155, 156, 157   # la escena del Ninja: los gritos (la matanza), el moribundo, el golpe y el Ninja ya en el laboratorio
+SW_B2_MASSACRE, SW_B2_DYING, SW_B2_SMASH, SW_B2_NINJA_GONE, SW_B2_PANEL = 154, 155, 156, 157, 158   # la escena del Ninja: los gritos (la matanza), el moribundo, el golpe,
+                                                                                                        #   el Ninja ya en el laboratorio y el lector roto
 SW_B2_GAS_DOOR = 153                                             # la puerta del gas (de la camara estanca al pasillo electrificado), abierta
 SW_B2_POWER_OFF = 144                                            # la llave de alto voltaje destruida: el suelo electrificado ya no tiene corriente (electrico.rb)
 AB2 = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))
@@ -58,7 +59,11 @@ def ninja_scene(ev)
       wait 40
       move(NINJA_EV, [[:opacity, 140], [:wait, 4], [:opacity, 80], [:wait, 4], [:opacity, 180], [:wait, 4], [:opacity, 255]])   # se hace visible
       wait 30
-      move(NINJA_EV, [[:speed, 3], :up, :turn_up])
+      move(NINJA_EV, [[:speed, 3], :up, :turn_right])
+      se "Vs sword"; wait 4; se "Cut"                                           # (raja el lector: quemado y echando chispas)
+      switch SW_B2_PANEL, true; script story
+      wait 30
+      move(NINJA_EV, [:turn_up])
       se "Door enter"; move(LAB_EV, OPEN_LEAF)
       move(NINJA_EV, [:through_on, :up, [:opacity, 120], :up, [:opacity, 0]])
       move(LAB_EV, CLOSE_LEAF)
@@ -80,7 +85,8 @@ def ninja_scene(ev)
   # laboratorio, mas adelante)
   locked = cmds { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." }
   ev[LAB_EV] = event(LAB_EV, "Puerta del laboratorio", lx, ly, [page(graphic: "door_b1", dir: 2, list: locked)])
-  ev[LAB_EV + 1] = event(LAB_EV + 1, "Puerta del laboratorio", lx + 1, ly, [page(list: locked)])   # (el lector)
+  ev[LAB_EV + 1] = event(LAB_EV + 1, "Puerta del laboratorio", lx + 1, ly, [page(list: locked),   # (el lector)
+    page(switch: SW_B2_PANEL, graphic: "sparks_panel", step_anime: true, through: true, on_top: true, list: locked)])   # roto: echa chispas
 end
 
 def almacen_b2_events

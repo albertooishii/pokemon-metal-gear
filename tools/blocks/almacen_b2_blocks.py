@@ -222,6 +222,15 @@ splat(46 * A + 10, 17 * A + 12, 6, 7)
 stage("matanza")
 body_pool(5, DYING); stage("moribundo")                                         # 2. el moribundo, en la esquina
 impact(SMASHED[0] * A + 8, 18 * A + 2, 53); body_pool(6, SMASHED); stage("golpe")
+RX0, RY0 = (LAB_DOOR[0] + 1) * A + 2, (LAB_DOOR[1] + 1) * A - 27                 # 4. el Ninja raja el lector de la puerta: quemado y roto (las chispas: un evento)
+for py in range(RY0 + 2, RY0 + 25):                                             # el hollin alrededor, mas oscuro cerca
+    for px in range(RX0 - 3, RX0 + 18):
+        d_ = ((px - RX0 - 7) ** 2 / 64 + (py - RY0 - 13) ** 2 / 100) ** 0.5 + (rng(px * 31 + py).random() - 0.5) * 0.4
+        if d_ < 1.0: R(px, py, px + 1, py + 1, (16, 18, 20, int(150 * (1 - d_) + 40)))
+R(RX0 + 4, RY0 + 8, RX0 + 10, RY0 + 18, "#16191d"); R(RX0 + 5, RY0 + 10, RX0 + 9, RY0 + 12, "#3a1e1c")   # el lector, apagado y negro
+for k in range(9): R(RX0 + 3 + k // 1, RY0 + 7 + k, RX0 + 4 + k // 1, RY0 + 8 + k, "#9aa4ab")                # el tajo, con el metal brillando
+for px_, py_, c in ((RX0 + 6, RY0 + 14, "#ff9a2e"), (RX0 + 8, RY0 + 16, "#ffd84a"), (RX0 + 4, RY0 + 12, "#ff9a2e")): R(px_, py_, px_ + 1, py_ + 1, c)   # brasas
+stage("panel")
 # camara estanca de Hal: a los lados de la puerta del fondo, los paneles de descontaminacion de MGS1 (chapa con una reja de agujeros)
 for px0 in (48, 52):
     X0, X1, Y0, Y1 = px0 * A + 3, (px0 + 2) * A - 3, 39 * A + 5, 41 * A + 13
