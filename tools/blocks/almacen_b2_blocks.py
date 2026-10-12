@@ -47,6 +47,7 @@ DEAD = cells(44, 14, 47, 37)                                                    
 CHAFF_LANE, CHAFF = cells(48, 24, 55, 25), cells(50, 17, 55, 22)               # minipasillo de la sala de la chaff (abierto al pasillo de los muertos) y la sala
 FACE_DOORS = L_DOORS + R_DOORS + [(29, 16, 0), (12, 16, 0), HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR, CHAFF_DOOR]
 GLASS = {(22, 25), (22, 30), (22, 43), (22, 48), (36, 27), (36, 32), (36, 45), (52, 23)}   # puertas de las oficinas: de cristal y de una hoja (una casilla)
+GLASS_IN = {(22, 30), (22, 48), (36, 32), (36, 45)}                              # (las del muro del fondo de su sala: el carril y la hoja abierta quedan por el otro lado, fuera de la vista)
 def door_cols(d): return [(d[0], d[1])] if (d[0], d[1]) in GLASS else [(d[0], d[1]), (d[0] + 1, d[1])]
 FACE_DOOR_CELLS = {(x, yb - k) for d in FACE_DOORS for x, yb in door_cols(d) for k in range(3)}
 def room_floor(xs, top, last, front): return cells(xs[0], top + 3, xs[1], last) | (cells(xs[0], front - 2, xs[1], front - 1) if front else set())
@@ -101,10 +102,11 @@ F.door_gaps(gaps)
 for d in FACE_DOORS:
     if len(door_cols(d)) == 2:                                                  # puertas de dos de ancho: un solo marco (sin el poste del medio)
         F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2))
-    else:                                                                       # de cristal: el carril por el que corre la hoja, que al abrir se queda a la
-        Y0 = (d[1] - 1) * A                                                     #   izquierda, sobre el muro (door_glass.py); abajo, su guia
-        R((d[0] - 1) * A - 3, Y0 - 1, (d[0] + 1) * A + 3, Y0 + 2, "#5b676f"); R((d[0] - 1) * A - 3, Y0 - 1, (d[0] + 1) * A + 3, Y0, "#8793 9b".replace(" ", ""))
-        for bx in ((d[0] - 1) * A - 3, (d[0] + 1) * A): R(bx, Y0 - 1, bx + 3, Y0 + 5, "#3c474e")                       # soportes en los extremos
+    elif (d[0], d[1]) not in GLASS_IN:                                          # de cristal (la cara del muro mira al pasillo): sus carriles, arriba y abajo,
+        Y0, Y1 = (d[1] - 1) * A, (d[1] + 1) * A                                 #   por los que corre la hoja, que al abrir se queda visible a la izquierda
+        xa, xb = (d[0] - 1) * A - 3, (d[0] + 1) * A + 3
+        R(xa, Y0 - 1, xb, Y0 + 2, "#5b676f"); R(xa, Y0 - 1, xb, Y0, "#87939b"); R(xa, Y1 - 3, xb, Y1, "#5b676f"); R(xa, Y1 - 3, xb, Y1 - 2, "#87939b")
+        for bx in (xa, (d[0] + 1) * A): R(bx, Y0 - 1, bx + 3, Y0 + 5, "#3c474e"); R(bx, Y1 - 5, bx + 3, Y1, "#3c474e")      # soportes en los extremos
 F.lift(LIFT, 9, 2)                                                              # ascensor (en el B2 se ilumina B2)
 F.caps(CAPS)
 R(2 * A, 60 * A + 2, 52 * A, 61 * A, "#262d33")

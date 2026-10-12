@@ -16,40 +16,45 @@ def leaf():
     im = Image.new("RGBA", (LW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     def R(x0, y0, x1, y1, c): d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
     for y in range(LH):                                                          # el cristal: verde azulado claro, algo mas oscuro abajo
-        f = y / (LH - 1); R(1, y, LW - 1, y + 1, (int(168 - 44 * f), int(214 - 36 * f), int(212 - 34 * f), int(96 + 36 * f)))
-    R(1, 9, LW - 1, 14, (214, 238, 236, 118)); R(1, 9, LW - 1, 10, (236, 250, 248, 150)); R(1, 13, LW - 1, 14, (150, 190, 190, 120))   # franja esmerilada
-    d.line((12, 7, 5, 23), fill=(255, 255, 255, 120)); d.line((13, 7, 6, 23), fill=(255, 255, 255, 60))    # reflejos: dos rayas en diagonal
-    d.line((15, 14, 11, 22), fill=(255, 255, 255, 90))
-    R(0, 0, LW, 2, hexa("#aab6bd")); R(0, 0, LW, 1, hexa("#d3dce1")); R(0, 2, LW, 3, hexa("#6a767e"))      # marco: arriba (carril) con luz
-    R(0, 0, 2, LH, hexa("#9aa6ad")); R(0, 0, 1, LH, hexa("#c4ced4")); R(LW - 2, 0, LW, LH, hexa("#5b676f")); R(LW - 1, 0, LW, LH, hexa("#3c474e"))
-    R(0, LH - 4, LW, LH, hexa("#7b8890")); R(0, LH - 4, LW, LH - 3, hexa("#a6b1b8")); R(0, LH - 1, LW, LH, hexa("#3c474e"))   # zocalo de acero
+        f = y / (LH - 1); R(2, y, LW - 2, y + 1, (int(168 - 44 * f), int(214 - 36 * f), int(212 - 34 * f), int(96 + 36 * f)))
+    R(2, 10, LW - 2, 15, (214, 238, 236, 112)); R(2, 10, LW - 2, 11, (236, 250, 248, 140)); R(2, 14, LW - 2, 15, (150, 190, 190, 110))   # franja esmerilada
+    d.line((12, 8, 5, 22), fill=(255, 255, 255, 120)); d.line((13, 8, 6, 22), fill=(255, 255, 255, 60)); d.line((15, 15, 11, 22), fill=(255, 255, 255, 90))   # reflejos
+    for k, c in enumerate((hexa("#b9c4ca"), hexa("#7f8c94"))):                    # marco igual por los cuatro lados: aluminio claro fuera y un filo mas oscuro dentro
+        d.rectangle((k, k, LW - 1 - k, LH - 1 - k), outline=c)
     return im
 
-def frame(shift):
-    fr = Image.new("RGBA", (CW, FH), (0, 0, 0, 0)); fr.alpha_composite(leaf(), ((CW - LW) // 2 - shift, 0)); return fr
-sheet = Image.new("RGBA", (CW * 4, FH * 4), (0, 0, 0, 0))
-for row, sh in enumerate(SHIFTS):
-    for col in range(4): sheet.alpha_composite(frame(sh), (col * CW, row * FH))
-sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
-sheet.save("work/blocks/door_glass.png")
-if "--install" in sys.argv: sheet.save("game/Graphics/Characters/door_glass.png")
+def frame(shift, into=False):                                                    # into: la hoja se mete en el muro (queda oculta al abrir)
+    fr = Image.new("RGBA", (CW, FH), (0, 0, 0, 0)); x = (CW - LW) // 2 - shift
+    fr.alpha_composite(leaf(), (x, 0))
+    if into and shift:
+        h0 = (CW - LW) // 2 + 1                                                  # (el hueco: lo que pasa de su canto izquierdo ya esta dentro del muro)
+        fr.paste((0, 0, 0, 0), (0, 0, h0, FH))
+    return fr
+for name, into in (("door_glass", False), ("door_glass_in", True)):
+    sheet = Image.new("RGBA", (CW * 4, FH * 4), (0, 0, 0, 0))
+    for row, sh in enumerate(SHIFTS):
+        for col in range(4): sheet.alpha_composite(frame(sh, into), (col * CW, row * FH))
+    sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
+    sheet.save(f"work/blocks/{name}.png")
+    if "--install" in sys.argv: sheet.save(f"game/Graphics/Characters/{name}.png")
 
-# animacion de muestra sobre el muro del B2 (la puerta de la sala 1 de la izquierda: x 22, pie 25)
+# animacion de muestra sobre el muro del B2: arriba, la de una sala cuya puerta esta abajo (la hoja abierta se ve sobre el muro, a la
+# izquierda); abajo, la de una cuya puerta esta arriba (x 22, pie 30: la hoja se mete en el muro y no se ve)
 base = Image.open("work/blocks/almacen_b2_preview.png").convert("RGBA")
-X0, Y0, X1, Y1 = 18 * 32, 21 * 32, 28 * 32, 28 * 32
-bg = base.crop((X0, Y0, X1, Y1))
-cx, yb = 22, 25
+def shot(cx, yb, sh, into, box):
+    bg = base.crop(box); bg.alpha_composite(frame(sh, into).resize((CW * 2, FH * 2), Image.NEAREST), (cx * 32 + 16 - CW - box[0], (yb + 1) * 32 - FH * 2 - box[1]))
+    return bg
+A_BOX, B_BOX = (18 * 32 + 44, 21 * 32 + 72, 18 * 32 + 244, 21 * 32 + 202), (18 * 32 + 44, 27 * 32 + 8, 18 * 32 + 244, 27 * 32 + 138)
+seq = (0, 0, 5, 11, 17, 17, 17, 17, 11, 5, 0)
 frames = []
-for sh in (0, 0, 5, 11, 17, 17, 17, 17, 11, 5, 0):
-    f = bg.copy(); f.alpha_composite(frame(sh).resize((CW * 2, FH * 2), Image.NEAREST), (cx * 32 + 16 - CW - X0, (yb + 1) * 32 - FH * 2 - Y0))
+for sh in seq:
+    a, b = shot(22, 25, sh, False, A_BOX), shot(22, 30, sh, True, B_BOX)
+    f = Image.new("RGBA", (a.width, a.height * 2 + 6), (0, 0, 0, 255)); f.paste(a, (0, 0)); f.paste(b, (0, a.height + 6))
     frames.append(f.resize((f.width * 2, f.height * 2), Image.NEAREST).convert("P", palette=Image.ADAPTIVE))
-frames[0].save("work/capturas/puerta_cristal.gif", save_all=True, append_images=frames[1:], loop=0, disposal=2,
-               duration=[700, 700, 90, 90, 90, 90, 90, 900, 90, 90, 90])
-strip = Image.new("RGBA", (4 * bg.width // 2 + 12, bg.height // 2 + 0), (0, 0, 0, 255))     # las cuatro posturas, una al lado de otra
+frames[0].save("work/capturas/puerta_cristal.gif", save_all=True, append_images=frames[1:], loop=0, disposal=2, duration=[700, 700, 90, 90, 90, 90, 90, 900, 90, 90, 90])
+strip = Image.new("RGB", (4 * 404, 2 * 266), (0, 0, 0))                          # las cuatro posturas de cada una, una al lado de otra
 for k, sh in enumerate(SHIFTS):
-    f = bg.copy(); f.alpha_composite(frame(sh).resize((CW * 2, FH * 2), Image.NEAREST), (cx * 32 + 16 - CW - X0, (yb + 1) * 32 - FH * 2 - Y0))
-    f = f.crop((44, 72, 244, 202)).resize((400, 260), Image.NEAREST)
-    if k == 0: strip = Image.new("RGBA", (4 * 404, 260), (0, 0, 0, 255))
-    strip.paste(f, (k * 404, 0))
-strip.convert("RGB").save("work/capturas/puerta_cristal_posturas.png")
+    strip.paste(shot(22, 25, sh, False, A_BOX).convert("RGB").resize((400, 260), Image.NEAREST), (k * 404, 0))
+    strip.paste(shot(22, 30, sh, True, B_BOX).convert("RGB").resize((400, 260), Image.NEAREST), (k * 404, 266))
+strip.save("work/capturas/puerta_cristal_posturas.png")
 print("puerta de cristal lista")
