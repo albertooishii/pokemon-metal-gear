@@ -5,6 +5,7 @@ require_relative "evlib"
 require_relative "canon_events"           # CANON, ALMACEN, AP, CANON_TO_ALMACEN, item_ball
 SW_NUKE_CALL = 142                                               # ya ha sido la llamada de Campbell y Naomi (no usar armas)
 NUKE_TRUCK = 93                                                  # el camion del pasillo derecho, por dentro (el del helipuerto, con otra carga)
+NUKE_B1, NUKE_B2 = 94, 95                                        # los sotanos del almacen: B1 (oficinas, aun sin hacer) y B2 (laboratorio)
 
 def almacen_events
   ev = {}

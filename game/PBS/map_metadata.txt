@@ -506,3 +506,10 @@ Name = Camión del almacén
 Outdoor = false
 ShowArea = false
 MapPosition = 0,13,8
+#-------------------------------
+[095]   # Nuke Storage B2
+Name = Almacén de cabezas nucleares, B2
+Outdoor = false
+ShowArea = true
+BattleBack = hangar
+MapPosition = 0,13,8

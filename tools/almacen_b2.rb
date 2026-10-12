@@ -1,0 +1,4 @@
+# Almacen de cabezas nucleares B2, el laboratorio (mapa 95, tileset 40), hecho con bloques (python3 tools/blocks/almacen_b2_blocks.py).
+# Uso: ruby tools/almacen_b2.rb (despues de tools/almacen.rb y tools/hangar.rb: las hojas del ascensor)
+require_relative "blocks/blocks_map"; require_relative "almacen_b2_events"
+build_blocks_map(json: "work/blocks/almacen_b2_blocks.json", tileset_id: 40, map_id: NUKE_B2, name: "Nuke Storage B2", bgm: "Muelle", events: almacen_b2_events)
