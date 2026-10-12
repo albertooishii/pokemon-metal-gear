@@ -18,7 +18,7 @@ AB2 = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))
 # con el camuflaje optico, levanta al ultimo soldado, lo corta y lo estrella contra el muro (a la derecha de la puerta del laboratorio), se
 # hace visible, abre la puerta, pasa y se cierra. Actores: 101 el moribundo, 102 el soldado, 103 el Ninja; 104-105 la puerta del laboratorio
 NINJA_SC, DYING_EV, VICTIM_EV, NINJA_EV, LAB_EV = 100, 101, 102, 103, 104
-OPEN_LIFT, CLOSE_LIFT = [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up], [:turn_right, [:wait, 3], :turn_left, [:wait, 3], :turn_down]
+CLOSE_LEAF = [:turn_right, [:wait, 2], :turn_left, [:wait, 2], :turn_down]       # (y OPEN_LEAF, hangar_events.rb: la hoja se mete en el muro)
 def ninja_scene(ev)
   (lx, ly), (dx, dy), (sx, sy) = AB2["doors"]["lab"], AB2["dying"], AB2["smashed"]
   story = "MGTiles.apply_story($game_map)"
@@ -59,9 +59,9 @@ def ninja_scene(ev)
       move(NINJA_EV, [[:opacity, 140], [:wait, 4], [:opacity, 80], [:wait, 4], [:opacity, 180], [:wait, 4], [:opacity, 255]])   # se hace visible
       wait 30
       move(NINJA_EV, [[:speed, 3], :up, :turn_up])
-      se "Door enter"; move(LAB_EV, OPEN_LIFT)
+      se "Door enter"; move(LAB_EV, OPEN_LEAF)
       move(NINJA_EV, [:through_on, :up, [:opacity, 120], :up, [:opacity, 0]])
-      move(LAB_EV, CLOSE_LIFT)
+      move(LAB_EV, CLOSE_LEAF)
       wait 30
       script "MGCam.back(1.2)"
       wait 40
@@ -76,9 +76,11 @@ def ninja_scene(ev)
                                                                    page(switch: SW_B2_SMASH)])
   ev[NINJA_EV] = event(NINJA_EV, "Ninja", lx, ly + 2, [page(switch: SW_B2_MASSACRE, graphic: "ninja", dir: 6, opacity: 50, through: true),
                                                          page(switch: SW_B2_NINJA_GONE)])
-  # la puerta del laboratorio (nivel 4): dos hojas de acero (las del ascensor, door_lift); tras la escena, el panel esta roto
-  ev[LAB_EV] = event(LAB_EV, "Puerta del laboratorio", lx + 1, ly, [page(graphic: "door_lift", dir: 2, list: cmds { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." })])
-  ev[LAB_EV + 1] = event(LAB_EV + 1, "Puerta del laboratorio", lx, ly, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." })])
+  # la puerta del laboratorio (nivel 4): de acero, de una hoja (door_b1); con su lector. Tras la escena, el panel esta roto (el mapa del
+  # laboratorio, mas adelante)
+  locked = cmds { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." }
+  ev[LAB_EV] = event(LAB_EV, "Puerta del laboratorio", lx, ly, [page(graphic: "door_b1", dir: 2, list: locked)])
+  ev[LAB_EV + 1] = event(LAB_EV + 1, "Puerta del laboratorio", lx + 1, ly, [page(list: locked)])   # (el lector)
 end
 
 def almacen_b2_events

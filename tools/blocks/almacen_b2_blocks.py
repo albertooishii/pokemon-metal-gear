@@ -51,7 +51,8 @@ DEAD = cells(34, 20, 53, 22) | cells(48, 23, 53, 30)                            
 FACE_DOORS = L_DOORS + R_DOORS + [(29, 16, 0), (4, 16, 0), HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]
 GLASS = {(19, 23), (19, 27), (19, 38), (19, 42), (39, 29), (39, 38), (39, 47)}   # puertas de las oficinas: de cristal y de una hoja (una casilla)
 GLASS_IN = {(19, 27), (19, 42)}                              # (las del muro del fondo de su sala: el carril y la hoja abierta quedan por el otro lado, fuera de la vista)
-def door_cols(d): return [(d[0], d[1])] if (d[0], d[1]) in GLASS else [(d[0], d[1]), (d[0] + 1, d[1])]
+SINGLE = {LAB_DOOR[:2]}                                                         # puertas de acero de una hoja (la del laboratorio: door_b1)
+def door_cols(d): return [(d[0], d[1])] if (d[0], d[1]) in GLASS | SINGLE else [(d[0], d[1]), (d[0] + 1, d[1])]
 def door_rows(d): return 2 if (d[0], d[1]) in GLASS else 3
 FACE_DOOR_CELLS = {(x, yb - k) for d in FACE_DOORS for x, yb in door_cols(d) for k in range(door_rows(d))}
 def room_floor(xs, top, last, front): return cells(xs[0], top + SH, xs[1], last) | (cells(xs[0], front - 1, xs[1], front - 1) if front else set())
@@ -104,6 +105,7 @@ for a_, b_, yb, _, top, *rw in FACES:                                           
 F.walls(FACES, BEHIND)
 F.door_gaps([c for d in FACE_DOORS if (d[0], d[1]) not in GLASS for c in door_cols(d)])
 for d in FACE_DOORS:
+    if (d[0], d[1]) in SINGLE: continue
     if (d[0], d[1]) not in GLASS:                                               # puertas de dos de ancho: un solo marco (sin el poste del medio)
         F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2)); continue
     # de cristal, en un muro bajo (2 filas): el hueco, de 16x22, empieza justo bajo la tapa del muro y su carril coincide con el canto de arriba
@@ -145,7 +147,7 @@ def warning(X, Y):                                                              
 # niveles de las puertas: una placa amarilla sobre cada una (centrada en sus dos casillas) y su lector a la derecha
 for x0, yb, lv in FACE_DOORS:
     one = len(door_cols((x0, yb))) == 1
-    if lv and not one: plaque(x0 * A + A - 4, (yb - 2) * A + 3, lv)                # (las de cristal llevan el nivel en la propia hoja: door_glass.py)
+    if lv and (x0, yb) not in GLASS: plaque(x0 * A + (A // 2 if one else A) - 4, (yb - 2) * A + 3, lv)   # (las de cristal llevan el nivel en la propia hoja: door_glass.py)
     if lv: F.reader((x0 + (1 if one else 2)) * A + 2, (yb + 1) * A - 27)
 # aviso de alta tension a los lados de la puerta del gas, y su placa verde (gas toxico)
 warning(27 * A + 1, 14 * A + 12); warning(32 * A + 1, 14 * A + 12)
@@ -202,8 +204,8 @@ def stage(name):                                                                
 # los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
 # pared, 5 boca abajo) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
 # la esquina; SMASHED: el que el Ninja estrella contra el muro, a la derecha de la puerta del laboratorio
-BODIES = [(52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (50, 21, 5, 13, 5), (49, 23, 1, 25, 8), (39, 20, 5, 13, 5)]
-DYING, SMASHED = BODIES[4], BODIES[5]
+BODIES = [(35, 22, 1, 22, 7), (52, 26, 2, 15, 5), (53, 20, 4, 12, 5), (48, 30, 3, 17, 6), (50, 21, 5, 13, 5), (49, 23, 1, 25, 8), (39, 20, 5, 13, 5)]
+DYING, SMASHED = BODIES[5], BODIES[6]
 def body_pool(k, b): bx, by, v, rx, ry = b; pool(bx * A + (8 if v < 3 or v == 5 else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
 br = rng(417)                                                                   # 1. la matanza
 for _ in range(40):
@@ -211,15 +213,15 @@ for _ in range(40):
     for _k in range(n_):
         ox, oy = int(br.integers(-5, 6)), int(br.integers(-3, 4)); w_ = int(br.integers(2, 6))
         G[cy + oy:cy + oy + 2, cx + ox:cx + ox + w_] = hexc(("#5b2424", "#4a1d1f", "#6a2a28")[int(br.integers(0, 3))])
-for k, b in enumerate(BODIES[:4]): body_pool(k, b)
-impact(BODIES[3][0] * A + 8, 18 * A + 2, 54)                                      # (el otro estrellado contra el muro, al final del pasillo vertical)
+for k, b in enumerate(BODIES[:5]): body_pool(k, b)
+impact(BODIES[4][0] * A + 8, 18 * A + 2, 54)                                      # (el otro estrellado contra el muro, al final del pasillo vertical)
 pool(43 * A + 4, 22 * A + 2, 5, 2, 9); pool(50 * A + 4, 24 * A + 8, 4, 2, 10)       # (y alguno suelto)
 for k in range(14): R(46 * A + 3 + k // 2, 17 * A + 3 + k, 46 * A + 4 + k // 2, 17 * A + 4 + k, "#1d2226")    # dos tajos de espada en el muro
 for k in range(12): R(46 * A + 8 + k // 2, 17 * A + 5 + k, 46 * A + 9 + k // 2, 17 * A + 6 + k, "#1d2226")
 splat(46 * A + 10, 17 * A + 12, 6, 7)
 stage("matanza")
-body_pool(4, DYING); stage("moribundo")                                         # 2. el moribundo, en la esquina
-impact(SMASHED[0] * A + 8, 18 * A + 2, 53); body_pool(5, SMASHED); stage("golpe")
+body_pool(5, DYING); stage("moribundo")                                         # 2. el moribundo, en la esquina
+impact(SMASHED[0] * A + 8, 18 * A + 2, 53); body_pool(6, SMASHED); stage("golpe")
 # camara estanca de Hal: a los lados de la puerta del fondo, los paneles de descontaminacion de MGS1 (chapa con una reja de agujeros)
 for px0 in (48, 52):
     X0, X1, Y0, Y1 = px0 * A + 3, (px0 + 2) * A - 3, 39 * A + 5, 41 * A + 13
