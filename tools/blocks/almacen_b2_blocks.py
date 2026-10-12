@@ -187,11 +187,13 @@ for cx0 in (14, 18):
     F.O(X0, Y0, X1, Y1, "#20262b")
 # el conmutador (la llave de alto voltaje): la consola con ondas de Blanco/Negro, con su pantalla cambiada por el panel de peligro, la palanca roja y las luces
 sw = bw_console().copy(); sd = ImageDraw.Draw(sw)
-sd.rectangle((4, 17, 23, 26), fill="#2f383e")
-for k in range(4, 24, 4): sd.rectangle((k, 17, k + 1, 17), fill="#c9b25a"); sd.rectangle((k, 26, k + 1, 26), fill="#c9b25a")   # marco de peligro, arriba y abajo
-for k, (dx, w) in enumerate(((2, 2), (1, 3), (0, 4), (2, 2), (1, 2))): sd.rectangle((6 + dx, 19 + k, 6 + dx + w - 1, 19 + k), fill="#d6c460")   # rayo
-sd.rectangle((12, 20, 17, 21), fill="#1a1f23"); sd.rectangle((14, 21, 15, 25), fill="#8a1f1f"); sd.rectangle((13, 19, 16, 20), fill="#d44a40")   # la palanca
-for k, c in enumerate(("#e35548", "#e0b040", "#5fc47a")): sd.rectangle((19 + k, 23, 19 + k, 24), fill=c)
+X0, Y0, X1, Y1 = 3, 3, 27, 43                                                    # el panel entero de la pared (26x37) ocupa todo el frente de la consola
+sd.rectangle((X0 - 1, Y0 - 1, X1, Y1), fill="#20262b"); sd.rectangle((X0, Y0, X1 - 1, Y1 - 1), fill="#2f383e")
+for k in range(0, X1 - X0, 8):                                                   # marco de peligro, arriba y abajo
+    sd.rectangle((X0 + k, Y0, min(X0 + k + 3, X1 - 1), Y0 + 2), fill="#c9b25a"); sd.rectangle((X0 + k, Y1 - 3, min(X0 + k + 3, X1 - 1), Y1 - 1), fill="#c9b25a")
+for k, (dx, w) in enumerate(((3, 3), (2, 3), (1, 3), (0, 6), (2, 4), (1, 3), (1, 2), (0, 2), (0, 1))): sd.rectangle((X0 + 4 + dx, Y0 + 9 + k, X0 + 4 + dx + w - 1, Y0 + 9 + k), fill="#d6c460")   # rayo
+sd.rectangle((X0 + 13, Y0 + 12, X0 + 24, Y0 + 13), fill="#1a1f23"); sd.rectangle((X0 + 16, Y0 + 13, X0 + 17, Y0 + 28), fill="#8a1f1f"); sd.rectangle((X0 + 14, Y0 + 9, X0 + 19, Y0 + 13), fill="#d44a40")   # la palanca
+for k, c in enumerate(("#e35548", "#e0b040", "#5fc47a")): sd.rectangle((X0 + 5 + k * 6, Y1 - 10, X0 + 8 + k * 6, Y1 - 7), fill=c)
 Room.sprite(F, 16, 9, 2, sw)
 F.shadow(14 * A + 2, 9 * A + 8, 16 * A - 2, 4); F.shadow(18 * A + 2, 9 * A + 8, 20 * A - 2, 4)
 # muebles (de hangar_rooms.Room, sobre este mapa): estanterias contra el muro del fondo de cada sala, mesas con ordenador y cajas;
