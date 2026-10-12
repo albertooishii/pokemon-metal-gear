@@ -18,13 +18,16 @@ module MGAction
   def events_in_front = (fx, fy = front; $game_map.events.values.select { |e| e.x == fx && e.y == fy && MGLevel.same?($game_player, e) })
 
   # Guardia al que se puede estrangular: delante de Snake, de espaldas (mirando hacia donde mira Snake) y sin verle,
-  # o dormido / aturdido (por cualquier lado)
+  # o dormido / aturdido (por cualquier lado). Desde un hueco donde no le ven ni pegado (bajo una persiana, en un
+  # conducto: MGGuard.no_go?), tambien de lado: basta con que no le mire de frente
   def strangle_target
     events_in_front.find do |e|
       next false if !e.mg_guard? || e.mg_ko? || !e.mg_guard_active?             # (vencido: ya en el suelo, nada que estrangular)
       next false if MGGuard.sleeping?(e)                                        # dormido: con A se despierta (y te ve)
       next true if e.mg_guard_state == :stunned
-      e.direction == $game_player.direction && ![:alert].include?(e.mg_guard_state)
+      next false if e.mg_guard_state == :alert
+      e.direction == $game_player.direction ||
+        (e.direction != 10 - $game_player.direction && MGGuard.no_go?($game_player.x, $game_player.y))
     end
   end
 
@@ -79,7 +82,7 @@ module MGAction
 
   # Estrangular: Snake se pone de pie si estaba tumbado; el guardia forcejea y cae inconsciente
   def strangle(g)
-    $game_player.mg_set_crouch(false) if $game_player.mg_crouching?
+    $game_player.mg_set_crouch(false) if $game_player.mg_crouching? && !MGGuard.no_go?($game_player.x, $game_player.y)   # (en un hueco, tumbado)
     g.mg_knockout!(KO_TIME)
     MGLevel.stay(g)                                                    # (cae en el piso de Snake: puentes.rb)
     MGTags.take(g)                                                     # (su placa: tienda.rb)
