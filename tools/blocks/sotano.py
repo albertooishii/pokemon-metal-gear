@@ -94,6 +94,8 @@ class Floor:
                 R(X0, yy, X1, yy + 1, lerp(W_BASE, W_DARK, f / 0.42 * 0.45))
             elif kind == "lab":
                 R(X0, yy, X1, yy + 1, lerp("#93a19d", "#7d8a86", f / 0.42 * 0.55))
+            elif kind == "glass":
+                R(X0, yy, X1, yy + 1, lerp("#7fa3b4", "#5f8294", f / 0.42 * 0.6))
             else:
                 tex = STONE if kind == "stone" else TILEW
                 row = tex[yy % tex.shape[0]]
@@ -116,6 +118,12 @@ class Floor:
                 if n % 3 == 1:
                     for k in range(3): R(xx + 12, zt + 7 + k * 3, xe - 11, zt + 8 + k * 3, "#7a8884")
             R(X0, zb - 2, X1, zb, "#6f7d79")                                    # zocalo
+        elif kind == "glass":                                                   # pared de cristal azulado (laboratorio): un zocalo de acero y montantes cada 2 casillas
+            zb = Y1 - 3
+            for xx in range(X0, X1 + 1, 2 * A): R(min(xx, X1 - 2), Y0, min(xx, X1 - 2) + 2, zb, "#46585f"); R(min(xx, X1 - 2), Y0, min(xx, X1 - 2) + 1, zb, "#6b7f87")
+            for xx in range(X0 + 6, X1 - 6, 2 * A):
+                for k in range(4): R(xx + k * 3, zb - 8 - k * 3, xx + k * 3 + 2, zb - 6 - k * 3, "#a6c2cf")   # reflejos en diagonal
+            R(X0, zb - 3, X1, zb, "#46585f"); R(X0, zb - 3, X1, zb - 2, "#6b7f87")
         elif kind == "stone":                                                   # piedra: alguna grieta
             r = rng(x0 * 7 + yb)
             for _ in range((x1 - x0 + 1) // 2):
@@ -124,7 +132,7 @@ class Floor:
             R(X0, Y1 - 6, X1, Y1 - 4, "#55584c")                                # zocalo
         if top if top is not None else yb > 3:                                  # muro interior: tapa (grosor) en sombra
             R(X0, Y0, X1, Y0 + 5, CAP); R(X0, Y0, X1, Y0 + 1, CAP_EDGE); Y0 += 5
-        R(X0, Y0, X1, Y0 + 3, "#87939b" if kind == "steel" else "#a3aca6" if kind == "tile" else "#a9b5b1" if kind == "lab" else "#8b9286")   # canto con luz
+        R(X0, Y0, X1, Y0 + 3, "#87939b" if kind == "steel" else "#a3aca6" if kind == "tile" else "#a9b5b1" if kind == "lab" else "#9cc0ce" if kind == "glass" else "#8b9286")   # canto con luz
         R(X0, Y0 + 3, X1, Y0 + 4, "#4a555c")
         R(X0, Y1 - 3, X1, Y1, "#2a3137")                                        # pie
         self.shadow(X0, Y1, X1)
