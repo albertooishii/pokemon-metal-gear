@@ -32,7 +32,7 @@ STAIRS = {"E": (35, 36, 12, 14), "W": (2, 3, 21, 23)}                           
 LIFT, LIFT_Y = (10, 11), 13                                                     # ascensor (a B1 y B2), en el muro de detras de la pasarela
 NDOOR = (30, 33)                                                                # puerta norte (cerrada), bajo la pasarela (a su izquierda, el muro
                                                                                 #   llega hasta la pasarela del medio)
-LEDGE = cells(25, 11, 26, 27)                                                   # pasillo a la altura de la planta de los fosos, junto a la
+LEDGE = cells(25, 10, 26, 27)                                                   # pasillo a la altura de la planta de los fosos, junto a la
                                                                                 #   pasarela del medio: a su derecha, el desnivel con su barandilla
 PIT_FLOOR = cells(4, 20, 24, 33) | cells(2, 24, 3, 33) | LEDGE                        # planta de los fosos: se ve mas alta que...
 LANE = cells(27, 11, 34, 27) | cells(35, 15, 36, 27)                            # ...el pasillo del camion (en el juego, a la misma altura)
@@ -82,10 +82,11 @@ F.caps([(25, 28, 28, 40)])                                                      
 F.caps([(36, 36, 28, 40)])                                                      # muro este del pasillo (junto al de fuera)
 F.hcaps([(28, 30, 40, False, False), (35, 36, 40, False, False)])                # muro sur del pasillo, con la compuerta del Canon
 F.lift(LIFT, LIFT_Y, 0)                                                         # ascensor (hojas: evento door_lift)
-# caras de las pasarelas (alto 3): la de la puerta norte (la compuerta del Hangar, cerrada) y la del ascensor
-for x0, x1, y0 in ((25, 34, 8), (4, 24, 17)):
-    deck_face(R, x0 * A, y0 * A, (x1 + 1) * A, (y0 + 3) * A); F.blocked |= cells(x0, y0, x1, y0 + 2)
-    for x in range(x0, x1 + 1): F.shadow(x * A, (y0 + 3) * A, (x + 1) * A)       # su sombra al suelo
+# caras de las pasarelas (alto 3): la de la puerta norte (la compuerta del Hangar, cerrada) y la del ascensor; sobre el pasillo
+# de arriba (que esta mas alto), la de la puerta norte acaba una casilla antes: alto 2
+for x0, x1, y0, h in ((27, 34, 8, 3), (25, 26, 8, 2), (4, 24, 17, 3)):
+    deck_face(R, x0 * A, y0 * A, (x1 + 1) * A, (y0 + h) * A); F.blocked |= cells(x0, y0, x1, y0 + h - 1)
+    for x in range(x0, x1 + 1): F.shadow(x * A, (y0 + h) * A, (x + 1) * A)       # su sombra al suelo
 draw_gate(R, d, C, NDOOR[0] * A, (NDOOR[1] + 1) * A, 11 * A, 0)
 # los dos "pisos": la planta de los fosos (y el pasillo que sube junto a la pasarela del medio) se ve mas alta que el pasillo
 # del camion (en el juego no lo esta): en el borde del pasillo de arriba, su barandilla (no se cruza) y, ya abajo, la cara
@@ -146,7 +147,7 @@ for x, y in UP: up_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.up, up_mask, blend=True)
 barandilla.rail_v_px(R, 4 * A - 6, 21 * A, 24 * A, 24 * A, False, True)          # sus escaleras, hasta el suelo
 barandilla.rail_v_px(R, 35 * A, 12 * A, 15 * A, 15 * A, False, True)
-barandilla.rail_v_px(R, 27 * A - 6, 11 * A, 28 * A, 28 * A, False, True)          # el pasillo de arriba: su barandilla, en el desnivel
+barandilla.rail_v_px(R, 27 * A - 6, 10 * A, 28 * A, 28 * A, False, True)          # el pasillo de arriba: su barandilla, en el desnivel
 barandilla.cast(lambda: F.obj, None)
 
 # =============================== OBJETOS ===============================
