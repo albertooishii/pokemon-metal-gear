@@ -111,13 +111,13 @@ for d in FACE_DOORS:
     F.lintels.add((x, yb - 1)); F.lintel_sides |= {(x - 1, yb - 1), (x + 1, yb - 1)}      # (la hoja y el marco tapan a Snake al pasar, y los lados, lo que asoma de el)
     R(x * A - 3, Y0 + 5, (x + 1) * A + 3, Y1, "#2a3137")                                  # marco grueso de acero oscuro
     F.obj.paste((0, 0, 0, 0), (x * A, Y0 + 8, (x + 1) * A, Y1 - 2))                       # el hueco
-    for ya, yz in ((Y0 + 5, Y0 + 8), (Y1 - 2, Y1)):                                        # el marco por encima y por debajo del hueco, del color del carril
-        R(x * A - 3, ya, (x + 1) * A + 3, yz, "#5b676f"); R(x * A - 3, ya, (x + 1) * A + 3, ya + 1, "#87939b")
+    for ya, yz in ((Y0, Y0 + 8), (Y1 - 2, Y1)):                                            # el marco por encima (hasta el canto de arriba del muro) y por debajo
+        R(x * A - 3, ya, (x + 1) * A + 3, yz, "#5b676f"); R(x * A - 3, ya, (x + 1) * A + 3, ya + 1, "#87939b")   #   del hueco, del color del carril
     R(x * A, Y0 + 8, (x + 1) * A, Y0 + 11, (8, 12, 22, 110))                              # sombra del dintel
     if (x, yb) not in GLASS_IN:                                                 # (la cara del muro mira al pasillo) sus carriles, arriba y abajo, por los que corre la hoja,
         xa, xb = (x - 1) * A - 3, (x + 1) * A + 3                               #   que al abrir se queda visible a la izquierda; los de las salas con la puerta arriba, no
-        R(xa, Y0 + 5, xb, Y0 + 8, "#5b676f"); R(xa, Y0 + 5, xb, Y0 + 6, "#87939b"); R(xa, Y1 - 2, xb, Y1, "#5b676f"); R(xa, Y1 - 2, xb, Y1 - 1, "#87939b")
-        for bx in (xa, (x + 1) * A): R(bx, Y0 + 5, bx + 3, Y0 + 11, "#3c474e"); R(bx, Y1 - 6, bx + 3, Y1, "#3c474e")      # soportes en los extremos
+        R(xa, Y0, xb, Y0 + 8, "#5b676f"); R(xa, Y0, xb, Y0 + 1, "#87939b"); R(xa, Y1 - 2, xb, Y1, "#5b676f"); R(xa, Y1 - 2, xb, Y1 - 1, "#87939b")
+        for bx in (xa, (x + 1) * A): R(bx, Y0, bx + 3, Y0 + 11, "#46535a"); R(bx, Y1 - 6, bx + 3, Y1, "#46535a")      # soportes en los extremos
 F.lift(LIFT, 9, 2)                                                              # ascensor (en el B2 se ilumina B2)
 F.caps(CAPS)
 R(2 * A, 53 * A + 2, 52 * A, 54 * A, "#262d33")
