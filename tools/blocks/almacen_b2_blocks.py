@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, SLAB
 from hangar_rooms import Room, GRATE
 from paintlib import dither_levels, rng
-from fr_muebles import fr_machine
+from fr_muebles import fr_machine, fr_generator, bw_console, bw_tube
 
 W, H = 60, 54
 F = Floor(W, H); R = F.R
@@ -180,7 +180,7 @@ R(41 * A + 2, 4 * A + 5, 42 * A - 3, 5 * A + 12, "#5b2424"); R(41 * A + 3, 4 * A
 for k in range(14): R(41 * A + 3 + k // 2, 4 * A + 3 + k, 41 * A + 4 + k // 2, 4 * A + 4 + k, "#1d2226")                    # dos tajos
 for k in range(12): R(41 * A + 8 + k // 2, 4 * A + 5 + k, 41 * A + 9 + k // 2, 4 * A + 6 + k, "#1d2226")
 # sala de la llave de alto voltaje (MGS1): armarios a los lados y, en el centro, el conmutador (palanca roja en un marco de peligro)
-for cx0 in (14, 18):
+for cx0 in (14,):
     X0, X1, Y0, Y1 = cx0 * A + 2, (cx0 + 2) * A - 2, 7 * A + 6, 9 * A + 8
     R(X0, Y0, X1, Y1, "#5d6a72"); R(X0, Y0, X1, Y0 + 1, "#8a979f"); R(X0, Y1 - 3, X1, Y1, "#36424a"); R(X0 + (X1 - X0) // 2, Y0 + 2, X0 + (X1 - X0) // 2 + 1, Y1 - 3, "#3c474e")
     for vy in range(Y0 + 5, Y1 - 6, 4): R(X0 + 3, vy, X0 + 12, vy + 1, "#3c474e"); R(X1 - 12, vy, X1 - 3, vy + 1, "#3c474e")
@@ -192,7 +192,7 @@ for k in range(0, X1 - X0, 8): R(X0 + k, Y1 - 3, min(X0 + k + 4, X1), Y1, "#c9b2
 bolt(X0 + 3, Y0 + 6, "#d6c460")
 R(X0 + 13, Y0 + 7, X0 + 24, Y0 + 9, "#1a1f23"); R(X0 + 16, Y0 + 8, X0 + 18, Y0 + 20, "#8a1f1f"); R(X0 + 14, Y0 + 5, X0 + 20, Y0 + 9, "#d44a40")  # la palanca
 for k, c in enumerate(("#e35548", "#e0b040", "#5fc47a")): R(X0 + 3 + k * 5, Y1 - 9, X0 + 6 + k * 5, Y1 - 6, c)
-F.shadow(14 * A + 2, 9 * A + 8, 16 * A - 2, 4); F.shadow(18 * A + 2, 9 * A + 8, 20 * A - 2, 4)
+F.shadow(14 * A + 2, 9 * A + 8, 16 * A - 2, 4)
 # muebles (de hangar_rooms.Room, sobre este mapa): estanterias contra el muro del fondo de cada sala, mesas con ordenador y cajas;
 # libres las columnas de las puertas (x 22-23 a la izquierda, 36-37 a la derecha) y los minipasillos
 def shelf(x, y, goods="ammo", w=2): Room.shelf(F, x, y, w, rows=1, rise=32, goods=goods)
@@ -210,7 +210,7 @@ shelf(34, 41, "ammo"); Room.desk(F, 38, 41, 2, "pc"); Room.steel_boxes(F, 34, 44
 for k, dy in enumerate((20, 28, 34, 40, 45)): Room.desk(F, 3, dy, 3, "pc" if k % 2 == 0 else "printers")
 for k, dy in enumerate((22, 30, 36, 42)): Room.desk(F, 8, dy, 3, "pc" if k % 2 == 0 else "printers")
 # sala de maquinas: armarios de acero (servidores) contra el fondo
-Room.sprite(F, 2, 9, 3, fr_machine()); Room.steel_boxes(F, 6, 10, 3, 3); Room.steel_boxes(F, 12, 10, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
+Room.sprite(F, 2, 9, 3, fr_machine()); Room.sprite(F, 5, 9, 2, bw_console()); Room.sprite(F, 7, 9, 2, bw_tube()); Room.sprite(F, 18, 9, 6, fr_generator()); Room.steel_boxes(F, 12, 10, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
 # la sala de detras de la camara estanca de Hal
 shelf(43, 34, "ammo", 1); shelf(48, 34, "shells", 1); Room.desk(F, 43, 36, 2, "pc")
 

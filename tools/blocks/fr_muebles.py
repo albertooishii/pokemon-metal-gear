@@ -26,3 +26,17 @@ def fr_machine():                                                               
     a[(a[..., 0] > 200) & (a[..., 1] < 80) & (a[..., 2] < 80)] = 0               # (marcas rojas de casilla vacia)
     a[:8, 32:] = 0                                                              # (y el recuadro blanco de arriba a la derecha)
     return _mute(Image.fromarray(a, "RGBA"))
+
+def fr_generator():                                                             # generador cilindrico con su tubo (hacia la izquierda), apagado
+    from PIL import ImageOps
+    g = _spr(110, 5697, 180, 5787); p = _spr(176, 5712, 256, 5742)
+    c = Image.new("RGBA", (g.width + p.width - 4, g.height), (0, 0, 0, 0)); c.alpha_composite(g, (0, 0)); c.alpha_composite(p, (g.width - 4, 14))
+    return ImageOps.mirror(_mute(c.crop(c.getbbox())))
+
+_BW = None
+def _bw(x0, y0, x1, y1):                                                        # recorte del tileset de interiores de Blanco/Negro
+    global _BW
+    if _BW is None: _BW = Image.open("referencias/bw_tilesets/gen5_RriSFxo.png").convert("RGBA")
+    c = _BW.crop((x0, y0, x1, y1)); c = c.resize((c.width // 2, c.height // 2), Image.NEAREST); return c.crop(c.getbbox())
+def bw_console(): return _bw(196, 20257, 256, 20348)                            # consola con pantalla de ondas (30x45)
+def bw_tube(): return _mute(_bw(16, 20257, 80, 20352), 0.25)                    # tubo de laboratorio (32x47), apagado
