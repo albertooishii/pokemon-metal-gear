@@ -46,7 +46,8 @@ SALA = cells(43, 41, 48, 45)                                                    
 DEAD = cells(44, 14, 47, 37)                                                    # pasillo de los soldados muertos
 CHAFF_LANE, CHAFF = cells(48, 24, 55, 25), cells(50, 17, 55, 22)               # minipasillo de la sala de la chaff (abierto al pasillo de los muertos) y la sala
 FACE_DOORS = L_DOORS + R_DOORS + [(29, 16, 0), (12, 16, 0), HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR, CHAFF_DOOR]
-def door_cols(d): return [(d[0], d[1]), (d[0] + 1, d[1])]
+GLASS = {(22, 25), (22, 30), (22, 43), (22, 48), (36, 27), (36, 32), (36, 45), (52, 23)}   # puertas de las oficinas: de cristal y de una hoja (una casilla)
+def door_cols(d): return [(d[0], d[1])] if (d[0], d[1]) in GLASS else [(d[0], d[1]), (d[0] + 1, d[1])]
 FACE_DOOR_CELLS = {(x, yb - k) for d in FACE_DOORS for x, yb in door_cols(d) for k in range(3)}
 def room_floor(xs, top, last, front): return cells(xs[0], top + 3, xs[1], last) | (cells(xs[0], front - 2, xs[1], front - 1) if front else set())
 L_ROOMS = [room_floor(LX, t, l, f) for t, l, f in LEFT]
@@ -97,8 +98,13 @@ for a_, b_, yb, _, top in FACES:                                                
 F.walls(FACES, BEHIND)
 gaps = [c for d in FACE_DOORS for c in door_cols(d)]
 F.door_gaps(gaps)
-for d in FACE_DOORS:                                                            # puertas de dos de ancho: un solo marco (sin el poste del medio)
-    F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2))
+for d in FACE_DOORS:
+    if len(door_cols(d)) == 2:                                                  # puertas de dos de ancho: un solo marco (sin el poste del medio)
+        F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2))
+    else:                                                                       # de cristal: el carril por el que corre la hoja, que al abrir se queda a la
+        Y0 = (d[1] - 1) * A                                                     #   izquierda, sobre el muro (door_glass.py); abajo, su guia
+        R((d[0] - 1) * A - 3, Y0 - 1, (d[0] + 1) * A + 3, Y0 + 2, "#5b676f"); R((d[0] - 1) * A - 3, Y0 - 1, (d[0] + 1) * A + 3, Y0, "#8793 9b".replace(" ", ""))
+        for bx in ((d[0] - 1) * A - 3, (d[0] + 1) * A): R(bx, Y0 - 1, bx + 3, Y0 + 5, "#3c474e")                       # soportes en los extremos
 F.lift(LIFT, 9, 2)                                                              # ascensor (en el B2 se ilumina B2)
 F.caps(CAPS)
 R(2 * A, 60 * A + 2, 52 * A, 61 * A, "#262d33")
@@ -116,7 +122,8 @@ def warning(X, Y):                                                              
     bolt(X + 4, Y + 2)
 # niveles de las puertas: una placa amarilla sobre cada una (centrada en sus dos casillas) y su lector a la derecha
 for x0, yb, lv in FACE_DOORS:
-    if lv: plaque(x0 * A + A - 4, (yb - 2) * A + 3, lv); F.reader((x0 + 2) * A + 2, (yb + 1) * A - 27)
+    one = len(door_cols((x0, yb))) == 1
+    if lv: plaque(x0 * A + (4 if one else A - 4), (yb - 2) * A + 3, lv); F.reader((x0 + (1 if one else 2)) * A + 2, (yb + 1) * A - 27)
 # aviso de alta tension a los lados de la puerta del gas, y su placa verde (gas toxico)
 warning(27 * A + 1, 14 * A + 12); warning(32 * A + 1, 14 * A + 12)
 R(29 * A + 2, 14 * A + 4, 31 * A - 2, 14 * A + 12, "#2a3137"); R(29 * A + 3, 14 * A + 5, 31 * A - 3, 14 * A + 11, "#3f9a58"); R(29 * A + 3, 14 * A + 5, 31 * A - 3, 14 * A + 6, "#6bc47f")
