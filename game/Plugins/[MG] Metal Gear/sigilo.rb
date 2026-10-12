@@ -155,9 +155,13 @@ end
 module MGAlert
   EVASION_TIME = 12.0
   ALERT_TIME   = 20.0    # segundos sin que te vean hasta pasar a evasion (el contador baja de 99.99 a 0, como en MGS1)
+  INSIDE = { 79 => 77, 93 => 92 }   # interiores que comparten la alerta con su mapa (los camiones): dentro sigue, sin que nadie te
+                                    #   vea; al salir, si no se ha acabado, los guardias van a por Snake
   module_function
 
   def phase = (@phase ||= :normal)
+  def linked?(map_id) = map_id == @map_id || INSIDE[map_id] == @map_id || INSIDE[@map_id] == map_id   # (el de la alerta o su camion)
+  def music = (phase == :alert ? "Alerta" : "Evasion")
   def evasion_left = [(@until || 0) - System.uptime, 0].max
   def alert_left = [(@alert_until || 0) - System.uptime, 0].max * 99.99 / ALERT_TIME   # lo que marca el radar
   def guards = $game_map.events.values.select { |e| e.mg_guard? && e.mg_guard_active? }
@@ -199,7 +203,17 @@ module MGAlert
 
   def update
     return hud_hide if phase == :normal
-    return (@phase = :normal; @saved_bgm = nil; @scripted = nil; hud_hide) if @map_id != $game_map.map_id   # cambio de mapa
+    if @map_id != $game_map.map_id                                         # cambio de mapa: se acaba, salvo entre un camion y su mapa
+      return (@phase = :normal; @saved_bgm = nil; @scripted = nil; hud_hide) if !linked?($game_map.map_id)
+      back = INSIDE[@map_id]; @map_id = $game_map.map_id
+      guards.each(&:mg_guard_report) if back && phase == :alert             # (de vuelta del camion: a por el)
+    end
+    if INSIDE[$game_map.map_id]                                             # dentro del camion: nadie le ve, el contador sigue bajando
+      if phase == :alert && System.uptime >= (@alert_until || 0) then @phase = :evasion; @until = System.uptime + EVASION_TIME; pbBGMPlay("Evasion")
+      elsif phase == :evasion && System.uptime >= @until then finish(false)
+      end
+      return
+    end
     if @scripted                                                            # alerta de escena (hold!): sin guardias que la mantengan
       @alert_until = System.uptime + ALERT_TIME if @scripted == :alert
       (@scripted = nil; finish(false)) if @scripted == :evasion && System.uptime >= @until
@@ -373,6 +387,15 @@ class Scene_Map
   def updateSpritesets(*args)
     __mg_alert_update_spritesets(*args)
     MGAlert.update
+  end
+end
+
+# al entrar o salir de un camion con la alerta puesta, sigue su musica (no la del mapa)
+class Game_Map
+  alias __mg_alert_autoplay autoplay unless method_defined?(:__mg_alert_autoplay) || private_method_defined?(:__mg_alert_autoplay)
+  def autoplay
+    return __mg_alert_autoplay if MGAlert.phase == :normal || !MGAlert.linked?(map_id)
+    pbBGMPlay(MGAlert.music)
   end
 end
 
