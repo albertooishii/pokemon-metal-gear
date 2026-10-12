@@ -30,7 +30,7 @@ SW_FLOOR = cells(2, 10, 23, 15)                                                #
 CORR = cells(28, 17, 31, 47)                                                    # pasillo electrificado (x 28-31)
 HALL = cells(2, 17, 12, 47) | cells(2, 48, 14, 52)                              # sala de oficinas
 STRIP = cells(15, 48, 45, 50)                                                   # pasillo de abajo, en T con el de arriba (electrificado), hasta donde cambia el muro (x 46)
-SAFE = cells(46, 48, 57, 50)                                                    # la esquina de abajo a la derecha, sin electrificar: delante de la camara estanca de Hal
+SAFE = cells(46, 48, 53, 50)                                                    # la esquina de abajo a la derecha, sin electrificar: delante de la camara estanca de Hal
 # salas de los lados: (arriba del muro del fondo, ultima fila de suelo visible, pie del muro de delante o None). Los muros de las oficinas son
 # bajos (2 filas, el de arriba coincide con el carril de las puertas): cada sala tiene su muro del fondo y, si debajo hay un minipasillo, el de
 # delante (la fila de encima de su pie es suelo detras del muro)
@@ -70,7 +70,7 @@ for g in range(0, 128, 32):                                                     
 GRID = (GRATE * 0.78).astype(np.uint8)                                          # rejilla electrificada: la del Hangar, mas oscura
 door_floor = lambda doors: {(x, y) for d in doors for x, yb in door_cols(d) for y in range(yb - door_rows(d) + 1, yb + 1)}
 F.paint(AIR_FLOOR | door_floor([(29, 16, 0)]), SLAB)
-F.paint(HALL | cells(15, 51, 57, 52), TEAL)
+F.paint(HALL | cells(15, 51, 53, 52), TEAL)
 F.paint(CORR | STRIP, GRID); F.paint(SAFE, SLAB)
 F.paint(SW_FLOOR | door_floor([(4, 16, 0)]), PLATE)
 F.paint(set().union(*L_ROOMS, *R_ROOMS, *LANES) | door_floor(L_DOORS + R_DOORS), PLATE)
@@ -84,18 +84,18 @@ for (t, _, f), (xa, xb, cl, cr) in [(r, (13, 25, 0, 0)) for r in LEFT] + [(r, (3
     xs = LX if xa == 13 else RX
     FACES.append((xs[0], xs[1], t + SH - 1, "lab", True, SH))                  # el muro del fondo de cada sala
     if f: FACES.append((xa, xb + (2 if f == 47 and xa == 13 else 0), f, "lab", True, SH))   # (el de abajo del todo llega hasta cerrar los tabiques)                          # y el de delante (sobre su minipasillo), con las esquinas
-FACES += [(46, 54, 47, "steel", True), (48, 53, 41, "steel", True), (48, 53, 33, "steel", True),   # camara estanca de Hal (delante y detras) y la sala (detras)
+FACES += [(46, 53, 47, "steel", True), (48, 53, 41, "steel", True), (48, 53, 33, "steel", True),   # camara estanca de Hal (delante y detras) y la sala (detras)
           (36, 53, 16, "steel", True), (34, 47, 22, "steel", True),               # pasillo de los muertos: el muro de arriba (con la puerta del laboratorio) y el de debajo del tramo oeste
           (11, 11, 12, "steel", True),                                 # el tabique de la sala de maquinas: su cara de abajo (3/4)
-          (2, 57, 53, "steel", True)]                                           # muro de abajo
-BEHIND = (cells(25, 14, 34, 15) | cells(2, 14, 23, 15) | cells(2, 51, 57, 52) | cells(48, 45, 53, 46)
+          (2, 53, 53, "steel", True)]                                           # muro de abajo
+BEHIND = (cells(25, 14, 34, 15) | cells(2, 14, 23, 15) | cells(2, 51, 53, 52) | cells(48, 45, 53, 46)
           | set().union(*(cells(xs[0], f - 1, xs[1], f - 1) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f)))
 def segs(x0, x1, rows): return [(x0, x1, a, b) for a, b in rows]
-CAPS = [(0, 1, 0, H - 1), (58, 59, 46, H - 1),                                   # muros de fuera
+CAPS = [(0, 1, 0, H - 1),                                   # muros de fuera
         (24, 24, 7, 13), (35, 35, 7, 13), (11, 11, 7, 9)]                       # (y el tabique de la sala de maquinas: baja desde el fondo, por el medio, y deja un paso abajo)       # camara estanca y sala de la llave
 CAPS += segs(13, 13, [(17, 21), (26, 36), (41, 45)]) + segs(26, 27, [(17, 45)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
 CAPS += segs(32, 33, [(17, 27), (32, 36), (41, 45)]) + segs(46, 47, [(23, 45)])             # salas de la derecha (abiertos al pasillo)
-CAPS += [(54, 54, 14, 44)]                                                  # camara estanca de Hal y la sala; fin del pasillo de abajo
+CAPS += [(54, 54, 14, H - 1)]                                                    # (el muro de la derecha del bloque baja hasta abajo: cierra el pasillo de abajo en su esquina)                                                  # camara estanca de Hal y la sala; fin del pasillo de abajo
                                          # pasillo de los muertos
 for a_, b_, yb, _, top, *rw in FACES:                                            # techo sobre los fondos sin tapa (vistos desde dentro)
     rows = rw[0] if rw else 3
@@ -128,7 +128,7 @@ for d in FACE_DOORS:
     R(x * A - 3, Y1, (x + 1) * A + 3, Y1 + 3, (8, 12, 22, 90)); R(x * A - 3, Y1 + 3, (x + 1) * A + 3, Y1 + 4, (8, 12, 22, 40))
 F.lift(LIFT, 9, 2)                                                              # ascensor (en el B2 se ilumina B2)
 F.caps(CAPS)
-R(2 * A, 53 * A + 2, 58 * A, 54 * A, "#262d33")
+R(2 * A, 53 * A + 2, 54 * A, 54 * A, "#262d33")
 
 # =============================== OBJETOS ===============================
 def plaque(X, Y, lv):                                                           # placa amarilla con el nivel de la tarjeta (como en MGS1)
@@ -225,7 +225,7 @@ shelf(48, 34, "ammo", 1); shelf(53, 34, "shells", 1); Room.desk(F, 48, 36, 2, "p
 CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0], CAB_Y0 + 3, LIFT[1], CAB_Y0 + 4)
 CAB_RECT = cells(CAB_X0, CAB_Y0, CAB_X0 + 5, CAB_Y0 + 4)
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= CAB_RECT   # (la cabina, sin prioridad: la pinta el plugin)
-FLOOR = (AIR_FLOOR | CORR | HALL | STRIP | SAFE | SW_FLOOR | AIR2 | SALA | DEAD | cells(15, 51, 57, 52)
+FLOOR = (AIR_FLOOR | CORR | HALL | STRIP | SAFE | SW_FLOOR | AIR2 | SALA | DEAD | cells(15, 51, 53, 52)
          | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND)
 WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS) | CABIN
 n = F.save("almacen_b2", "Shadow Moses Nuke B2", WALK)
