@@ -333,7 +333,7 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   FieldUse = Direct
   Flags = KeyItem
-  Description = Tabaco de contrabando. Snake los coló en la misión. El humo deja ver cosas que a simple vista no se ven...
+  Description = Tabaco de contrabando, colado en la misión. El humo deja ver cosas que a simple vista no se ven...
   #-------------------------------
   [BINOCULARS]
   Name = Prismáticos
