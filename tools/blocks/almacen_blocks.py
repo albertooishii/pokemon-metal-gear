@@ -105,7 +105,8 @@ for k, yy in enumerate(range(10 * A, 11 * A)):                                  
     w = min(k // 2, 7)
     for j, xx in enumerate(range(27 * A, 27 * A + w)): R(xx, yy, xx + 1, yy + 1, "#66736c" if j == 0 else lerp("#4a5650", "#2c3532", j / 6))
     if k // 2 < 7: R(27 * A + k // 2, yy, 27 * A + k // 2 + 2, yy + 1, "#1e2328")   # (el pie, en diagonal)
-for y in range(11, 28): F.edge_bits[(26, y)] = 4; F.edge_bits[(27, y)] = 2
+for y in range(11, 28): F.edge_bits[(26, y)] = 4                               # (la casilla del desnivel no se pisa)
+F.blocked |= cells(27, 11, 27, 27)
 # persiana medio levantada (MGS1: Snake pasa gateando por debajo): la compuerta del Hangar a media altura, en una cara de
 # muro de alto 3; por arriba (el almacen) se ve su tapa fina
 F.face(29, 35, 30, "steel", True)
