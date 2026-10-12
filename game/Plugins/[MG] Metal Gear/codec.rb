@@ -144,6 +144,16 @@ def pbMessage(message, *args, **kwargs, &block)
   __mg_codec_pbMessage(message, *args, **kwargs, &block)
 end
 
+# "Snake" a secas es el jugador: en los mensajes sale el nombre en clave que eligio en la intro ("Solid Snake" y
+# "Liquid Snake" se quedan como estan)
+def mg_player_name(text)
+  name = $player&.name
+  return text if nil_or_empty?(name) || name == "Snake"
+  text.gsub(/(?<!Solid )(?<!Liquid )\bSnake\b/, name)
+end
+alias __mg_name_pbMessageDisplay pbMessageDisplay unless Object.private_method_defined?(:__mg_name_pbMessageDisplay) || Object.method_defined?(:__mg_name_pbMessageDisplay)
+def pbMessageDisplay(msgwindow, message, *args) = __mg_name_pbMessageDisplay(msgwindow, mg_player_name(message), *args)
+
 class Scene_Map
   alias __mg_codec_update_spritesets updateSpritesets unless method_defined?(:__mg_codec_update_spritesets) || private_method_defined?(:__mg_codec_update_spritesets)
   def updateSpritesets(*args)

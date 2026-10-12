@@ -85,9 +85,10 @@ module MGGameOver
       end
     end
     voice = Color.new(150, 200, 215)
-    say.call(_INTL("¿Snake?"), 110, 26, voice, 0.9)
-    say.call(_INTL("¿Snake?"), 146, 26, voice, 0.9)
-    say.call(_INTL("¡¡SNAAAAAAKE!!"), 182, 30, voice, 1.2)
+    name = mg_player_name("Snake")                            # (el nombre en clave del jugador)
+    say.call(_INTL("¿{1}?", name), 110, 26, voice, 0.9)
+    say.call(_INTL("¿{1}?", name), 146, 26, voice, 0.9)
+    say.call(name == "Snake" ? _INTL("¡¡SNAAAAAAKE!!") : _INTL("¡¡{1}!!", name.upcase), 182, 30, voice, 1.2)
     b.clear
     pbMEPlay("Game Over", 80)                                 # el MIDI va muy cargado: un poco mas bajo
     say.call(_INTL("GAME OVER"), 120, 56, Color.new(220, 40, 30), 0.8)
