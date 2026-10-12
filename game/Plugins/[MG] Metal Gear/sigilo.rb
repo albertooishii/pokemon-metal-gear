@@ -73,8 +73,8 @@ module MGGuard
     fx, fy = DIRS[dir]
     fwd = (dx * fx) + (dy * fy); lat = (fx != 0 ? dy : dx).abs
     depth = (2 * range) + (alert ? 2 : 0)
-    (fwd >= 1 && lat <= (fwd + 1) / 2 && lat <= range && fwd + lat <= depth) || (alert && dx.abs + dy.abs <= 2)   # (se abre poco a poco:
-    #   a los lados no ve)
+    (fwd >= 1 && fwd <= depth && lat <= (fwd + 1) / 2 && lat <= range) || (alert && dx.abs + dy.abs <= 2)   # (un triangulo: se abre poco
+    #   a poco hasta el final; a los lados no ve)
   end
 
   ARRIVAL_GRACE = 2.0    # segundos tras cambiar de mapa en los que nadie te ve (no te pillan nada mas llegar)
