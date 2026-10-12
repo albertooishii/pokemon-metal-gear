@@ -120,6 +120,15 @@ for letter, name in (("A", "snake_box"), ("B", "snake_box_b"), ("C", "snake_box_
             sheet.alpha_composite(fr, (col * S, row * S))
     sheet.resize((S * 4 * 2, S * 4 * 2), Image.NEAREST).save(f"work/capturas/iconos/{name}.png")
     if INSTALL: sheet.resize((S * 8, S * 8), Image.NEAREST).save(f"game/Graphics/Characters/{name}.png")
+    still = Image.new("RGBA", (S * 4, S * 4), (0, 0, 0, 0))                        # quieto (objetos.rb): Snake se agacha y la caja
+    for row in range(4):                                                         #   queda en el suelo, sin que asomen las botas
+        for col in range(4):
+            fr = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+            sh = Image.new("RGBA", (S, S), (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse((X0 - 1, BOT + 1, X1 + 1, BOT + 6), fill=(40, 48, 66, 90))
+            fr.alpha_composite(sh); box_map(fr, X0, 9 + 3, X1, BOT + 3, letter)
+            still.alpha_composite(fr, (col * S, row * S))
+    still.resize((S * 4 * 2, S * 4 * 2), Image.NEAREST).save(f"work/capturas/iconos/{name}_quieta.png")
+    if INSTALL: still.resize((S * 8, S * 8), Image.NEAREST).save(f"game/Graphics/Characters/{name}_quieta.png")
 print("iconos y caja listos")
 
 # Raciones (Pocion, Super, Hiper y Max) al estilo de la racion de MGS: paquete de campana verde oliva con etiqueta

@@ -1,6 +1,6 @@
 #===============================================================================
 # Pokemon Metal Gear: objetos de MGS1 con uso en el mapa.
-#   Caja de carton: Snake se mete dentro; quieto, los guardias no le ven (salvo pegados).
+#   Caja de carton: Snake se mete dentro y sale con el boton Select; quieto, los guardias no le ven (salvo pegados).
 #   Granada chaff: 15 s de interferencias (camaras, puertas electronicas y el propio radar).
 #   Granada aturdidora: fogonazo; los guardias cercanos que lo vean quedan aturdidos.
 #   Prismaticos: camara libre con las teclas de direccion (salir: accion o cancelar).
@@ -59,7 +59,8 @@ class Game_Player
     @mg_box = !mg_boxed?
     @mg_crouch = false
     pbSEPlay(@mg_box ? "GUI storage pick up" : "GUI storage put down")
-    set_movement_type(:walking_stopped)
+    @charsetData = nil                                                # (al salir, vuelve su charset: Essentials no lo cambia si
+    set_movement_type(:walking_stopped)                               #   cree que ya lo lleva)
   end
 
   alias __mg_box_set_movement_type set_movement_type unless method_defined?(:__mg_box_set_movement_type) || private_method_defined?(:__mg_box_set_movement_type)
@@ -73,18 +74,24 @@ class Game_Player
   alias __mg_box_update update unless method_defined?(:__mg_box_update) || private_method_defined?(:__mg_box_update)
   def update
     @mg_last_move = System.uptime if moving?
-    if mg_boxed? && (Input.trigger?(Input::USE) || Input.trigger?(Input::BACK)) && $game_temp.mg_item_frame != Graphics.frame_count &&
-       !moving? && !@move_route_forcing && !$game_temp.message_window_showing && !$game_temp.in_menu && !pbMapInterpreterRunning?
-      mg_box_toggle                                                   # boton A o B: sale de la caja
-      $game_temp.mg_item_frame = Graphics.frame_count                 # (y esa pulsacion no hace nada mas: ni tumbarse ni examinar)
-    end
     __mg_box_update
+    return if !mg_boxed? || @move_route_forcing                       # quieto, Snake se agacha: la caja en el suelo, sin los pies
+    still = !moving? && System.uptime - (@mg_last_move || 0) > 0.1    #   (item_icons.py); andando, levantada (con un respiro
+    @character_name = still ? "snake_box_quieta" : "snake_box"        #   entre paso y paso, para que no parpadee)
   end
 
   %i[check_event_trigger_here check_event_trigger_there].each do |m|
     alias_method :"__mg_box_#{m}", m unless method_defined?(:"__mg_box_#{m}") || private_method_defined?(:"__mg_box_#{m}")
     define_method(m) { |*args| $game_temp.mg_item_frame == Graphics.frame_count ? false : send(:"__mg_box_#{m}", *args) }
   end
+end
+
+# Dentro de la caja, el boton Select (con el que se pone) la quita, aunque haya otros objetos en el boton
+alias __mg_box_pbUseKeyItem pbUseKeyItem unless defined?(__mg_box_pbUseKeyItem)
+def pbUseKeyItem
+  return __mg_box_pbUseKeyItem if !$game_player.mg_boxed?
+  $game_player.mg_box_toggle
+  $game_temp.mg_item_frame = Graphics.frame_count                     # (esa pulsacion no hace nada mas)
 end
 
 #-------------------------------------------------------------------------------
