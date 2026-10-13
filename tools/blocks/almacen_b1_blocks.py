@@ -34,7 +34,7 @@ LEFT = [(17, 20, 22), (27, 30, 32), (37, 44, None)]                             
 RIGHT = [(17, 22, 24), (29, 44, None)]                                          # 3 (Electrizador) y 5
 L_LANES, R_LANES = [(23, 24), (33, 34)], [(25, 26)]                             # minipasillos, abiertos a las oficinas
 DOOR5 = (11, 4, 5)                                                              # puerta de nivel 5 (x, pie, nivel): a otro mapa
-MEN_DOOR, WOMEN_DOOR, OFFICE_DOOR = (5, 10, 0), (31, 10, 0), (18, 16, 0)         # aseos y entrada de las oficinas (sin tarjeta)
+MEN_DOOR, WOMEN_DOOR, OFFICE_DOOR = (6, 10, 0), (30, 10, 0), (18, 16, 0)         # aseos y entrada de las oficinas (sin tarjeta)
 L_DOORS = [(5, 22, 4), (5, 26, 6), (5, 36, 5)]                                  # de cristal (x, pie, nivel): hacia abajo / hacia arriba
 R_DOORS = [(32, 24, 3), (32, 28, 5)]
 GLASS_IN = {(5, 26), (5, 36), (32, 28)}                                         # (las del muro del fondo de su sala: vistas desde dentro)
@@ -109,10 +109,10 @@ def partition(x, y0, y1):                                                       
     for k, yy in enumerate(range(B, B + A)): R(X, yy, X + 4, yy + 1, lerp("#9aa198", "#767d74", k / (A - 1)))
     R(X + 4, T + 4, X + 7, B + A, (8, 12, 22, 70)); F.shadow(X, B + A, X + 4, 4)                      # su sombra, a la derecha y abajo
     F.block(x, y0, 1, y1 - y0 + 1)
-for x0 in (2, 28):                                                              # cada vater en su cubiculo
-    for x in (x0, x0 + 2, x0 + 4): F.toilet(x, 5)
-    for x in (x0 + 1, x0 + 3, x0 + 5): partition(x, 5, 6)
-    F.sink(x0 + 6, 3)
+for x in (2, 4, 6): F.toilet(x, 5)                                              # cada vater en su cubiculo; el de senoras, al reves
+for x in (35, 33, 31): F.toilet(x, 5)                                           #   (el lavamanos a la izquierda: las escenas de Meryl)
+for x in (3, 5, 7, 34, 32, 30): partition(x, 5, 6)
+F.sink(8, 3); F.sink(28, 3)
 # oficinas (MGS1): mesas con ordenador en U alrededor de una isla de impresoras, estanterias contra la pared de cristal y muebles crema
 for x, y in ((12, 20), (22, 20), (12, 36), (22, 36)): Room.desk(F, x, y, 4, "pc")
 Room.desk(F, 15, 28, 8, "printers")
