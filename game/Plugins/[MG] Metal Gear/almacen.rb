@@ -74,9 +74,13 @@ module MGGasB2
   TONE = Tone.new(25, 71, -25, 160)                                   # verde amarillento, como el gas del laboratorio de MGS1 (referencias/mgs1_b2_filtro_gas.webp)
   module_function
 
-  def update
+  def gas_at?(x, y)                                                    # (la casilla tiene gas)
     c = $game_map && CLEAN[$game_map.map_id]
-    on = !!c && c.none? { |x0, y0, x1, y1| $game_player.x.between?(x0, x1) && $game_player.y.between?(y0, y1) }
+    !!c && c.none? { |x0, y0, x1, y1| x.between?(x0, x1) && y.between?(y0, y1) }
+  end
+
+  def update
+    on = gas_at?($game_player.x, $game_player.y)
     return if on == @on
     first = @on.nil?; @on = on
     $game_screen.start_tone_change(on ? TONE : Tone.new(0, 0, 0, 0), first ? 0 : 20) if on || !first
@@ -102,7 +106,8 @@ module MGO2
     now = System.uptime; dt = [now - (@t || now), 0.25].min; @t = now          # (por tiempo real, no por fotogramas)
     step = dt / SECONDS
     if !paused
-      $PokemonGlobal.mg_o2 = MGGasB2.on? ? (mask? ? o2 : [o2 - step, 0].max) : [o2 + step * 6, 1.0].min
+      gas = MGPokeRun.active? ? MGGasB2.gas_at?(*MGPokeRun.snake_pos) : MGGasB2.on?   # (mientras se maneja al Pokemon, cuenta donde espera Snake)
+      $PokemonGlobal.mg_o2 = gas ? (mask? ? o2 : [o2 - step, 0].max) : [o2 + step * 6, 1.0].min
     end
     hud
     drown if $PokemonGlobal.mg_o2 <= 0 && !paused
@@ -111,13 +116,16 @@ module MGO2
   def drown
     pbSEPlay("MGS alert")
     pbMessage(_INTL("¡Snake se ha quedado sin aire!"))
+    if MGPokeRun.active?                                                 # (el Pokemon vuelve: el recorrido, otra vez)
+      pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); MGPokeRun.finish
+    end
     x, y = SAFE[$game_map.map_id] || [$game_player.x, $game_player.y]
     pbFadeOutIn { $game_player.moveto(x, y); $game_player.turn_down; $PokemonGlobal.mg_o2 = 1.0; MGGasB2.update }
     MGGas.poison!(_INTL("Snake ha vuelto a la cámara estanca a respirar."))
   end
 
   def hud
-    show = MGGasB2.on? || o2 < 1.0
+    show = MGGasB2.on? || o2 < 1.0 || (MGPokeRun.active? && MGGasB2.gas_at?(*MGPokeRun.snake_pos))
     if !show then @spr.visible = false if @spr && !@spr.disposed?; return; end
     if !@spr || @spr.disposed?
       @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 99000

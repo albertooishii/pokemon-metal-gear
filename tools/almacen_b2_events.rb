@@ -117,6 +117,10 @@ def almacen_b2_events
     ev[90 + i] = event(90 + i, "Soldado muerto", x, y, [page(switch: sw, graphic: "genome_dead_#{v}", dir: 2)])
   end
   ninja_scene(ev)
+  # el recorrido del Pokemon por el pasillo electrificado (electrico.rb, MGPokeRun): Snake, quieto, esperando (106) y la llave de alto
+  # voltaje (la consola de la sala del generador: se usa desde abajo)
+  ev[106] = event(106, "Snake", 0, 0, [page(through: true)])
+  [107, 108].each_with_index { |id, k| ev[id] = event(id, "Llave de alto voltaje", 16 + k, 10, [page(list: cmds { script "MGPokeRun.panel" })]) }
   # la puerta del gas: dos hojas de cristal verdoso (door_gas.py), sin tarjeta; abierta, se quedan sobre el muro. La casilla de la derecha del hueco,
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)
   gx, gy = AB2["doors"]["gas"]

@@ -3,6 +3,9 @@
 # Hasta que se apaga (interruptor SW_OFF: la llave de alto voltaje), no se puede pisar la rejilla: al hacerlo, una descarga hace
 # vibrar la pantalla, paraliza a los Pokemon del equipo (salvo los de tipo Electrico o con el Electrizador, que la aguantan) y
 # Snake da un paso atras, de vuelta a donde estaba. Las zonas son las rejillas de cada mapa (tools/blocks/almacen_b2_blocks.py).
+# Con un Pokemon que la aguante en el equipo (el sustituto del Nikita, docs/sotanos_almacen.md), Snake puede mandarlo por el pasillo:
+# se le maneja a el (MGPokeRun) hasta la llave de alto voltaje, que revienta, y se vuelve a Snake. Snake se queda esperando donde
+# estaba, en el gas: su aire sigue bajando (MGO2) y, si se acaba, el Pokemon vuelve y hay que empezar el recorrido otra vez.
 #===============================================================================
 module MGElectric
   SW_OFF = 144                                                           # la llave de alto voltaje destruida: el suelo ya no tiene corriente
@@ -16,8 +19,14 @@ module MGElectric
 
   # al acabar cada paso
   def stepped
-    return if @busy || !on? || !inside?($game_player.x, $game_player.y)
+    return if @busy || !on? || !inside?($game_player.x, $game_player.y) || MGPokeRun.active?   # (el Pokemon la aguanta)
     @busy = true
+    if (runner = $player.party.find { |pk| !pk.fainted? && immune?(pk) })
+      pbMoveRoute($game_player, [PBMoveRoute::DIRECTION_FIX_ON, PBMoveRoute::BACKWARD, PBMoveRoute::DIRECTION_FIX_OFF], true)
+      pbMessage(_INTL("¡El suelo está electrificado!"))
+      MGPokeRun.start(runner) if pbConfirmMessage(_INTL("¿Quieres que {1} cruce el pasillo? Aguanta la electricidad.", runner.name))
+      return
+    end
     pbSEPlay("Battle damage super")
     $game_screen.start_shake(7, 14, 12); $game_screen.start_flash(Color.new(255, 235, 120, 190), 10)
     hit = $player.party.select { |pk| !pk.fainted? && pk.status == :NONE && !immune?(pk) }
@@ -30,3 +39,72 @@ module MGElectric
   end
 end
 EventHandlers.add(:on_player_step_taken, :mg_electric, proc { MGElectric.stepped })
+
+# El recorrido del Pokemon: se le maneja a el (el charset de Snake pasa a su seguidor, Followers/<especie>) y Snake se queda quieto donde
+# estaba (el evento STAND, con su charset). En la llave de alto voltaje (sus eventos llaman a MGPokeRun.panel) la revienta y se vuelve a Snake
+module MGPokeRun
+  STAND = { 95 => 106 }                                                 # mapa => evento que hace de Snake mientras espera
+  module_function
+
+  def active? = !$PokemonGlobal&.mg_pokerun.nil?
+  def snake_pos = (r = $PokemonGlobal.mg_pokerun) && [r[:x], r[:y]]
+  def stand = (id = STAND[$game_map.map_id]) && $game_map.events[id]
+
+  def start(pk)
+    p = $game_player
+    p.set_movement_type(:walking_stopped)                                 # (su charset de pie, el que se queda esperando)
+    $PokemonGlobal.mg_pokerun = { x: p.x, y: p.y, dir: p.direction, charset: p.character_name, name: pk.name,
+                                  species: pk.species, form: pk.form }
+    if (e = stand)
+      e.moveto(p.x, p.y); e.instance_variable_set(:@character_name, p.character_name); e.direction = p.direction
+      e.through = false; e.opacity = 255
+    end
+    pbSEPlay("GUI party switch") rescue nil
+    p.instance_variable_set(:@charsetData, nil); p.set_movement_type(:walking_stopped)
+  end
+
+  def charset
+    r = $PokemonGlobal.mg_pokerun
+    name = "Followers/#{r[:species]}#{r[:form] > 0 ? "_#{r[:form]}" : ""}"
+    pbResolveBitmap("Graphics/Characters/#{name}") ? name : "Followers/#{r[:species]}"
+  end
+
+  def finish
+    r = $PokemonGlobal.mg_pokerun or return
+    pbFadeOutIn do
+      $PokemonGlobal.mg_pokerun = nil
+      p = $game_player; p.moveto(r[:x], r[:y]); p.direction = r[:dir]
+      p.instance_variable_set(:@charsetData, nil); p.set_movement_type(:walking_stopped)
+      if (e = stand) then e.moveto(0, 0); e.instance_variable_set(:@character_name, ""); e.through = true; end
+      $game_map.need_refresh = true
+    end
+  end
+
+  # la llave de alto voltaje (sus eventos): el Pokemon la revienta; Snake, ya rota, la ve
+  def panel
+    if $game_switches[MGElectric::SW_OFF]
+      pbMessage(_INTL("La llave de alto voltaje está destrozada. El suelo del pasillo ya no tiene corriente."))
+    elsif active?
+      name = $PokemonGlobal.mg_pokerun[:name]
+      pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(255, 235, 120, 220), 12); $game_screen.start_shake(5, 10, 10)
+      pbMessage(_INTL("¡{1} ha soltado una descarga sobre la llave de alto voltaje y la ha reventado!", name))
+      $game_switches[MGElectric::SW_OFF] = true; $game_map.need_refresh = true
+      pbMessage(_INTL("El suelo del pasillo ya no tiene corriente."))
+      finish
+    else
+      pbMessage(_INTL("Es la llave de alto voltaje: da corriente al suelo del pasillo."))
+    end
+  end
+end
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_pokerun                                              # el recorrido del Pokemon por el pasillo electrificado (MGPokeRun)
+end
+
+class Game_Player
+  alias __mg_pokerun_set_movement_type set_movement_type unless method_defined?(:__mg_pokerun_set_movement_type) || private_method_defined?(:__mg_pokerun_set_movement_type)
+  def set_movement_type(type)
+    __mg_pokerun_set_movement_type(type)
+    @character_name = MGPokeRun.charset if MGPokeRun.active?             # (se maneja al Pokemon: su charset, ande o este quieto)
+  end
+end
