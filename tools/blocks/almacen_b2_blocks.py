@@ -284,7 +284,7 @@ def cream_unit(x, y, w):                                                        
 # cada oficina, como en MGS1: lo grande al lado oeste, contra el muro del fondo, y un ordenador en una mesa pequena al este
 # izquierda: gafas (nivel 4; dos armarios oscuros), municion (4; mueble largo con baldas), granadas y C4 (4; dos armarios), armadura (6; estanteria grande)
 Room.steel_boxes(F, 14, 18, 2)
-shelf(14, 27, "ammo"); shelf(16, 27, "shells"); shelf(18, 27, "ammo", 1)
+shelf(14, 27, "ammo"); shelf(16, 27, "shells")
 Room.steel_boxes(F, 16, 33, 2)
 shelf(14, 42, "ammo"); shelf(16, 42, "shells")
 for y in (18, 27, 33, 42): Room.desk(F, 24, y, 2, "pc")                    # (todo, pegado al muro del fondo)
@@ -301,7 +301,7 @@ cream_unit(10, 17, 3)                                                           
 # sala de maquinas: armarios de acero (servidores) contra el fondo
 Room.sprite(F, 2, 9, 3, fr_machine()); Room.steel_boxes(F, 6, 10, 3, 3); Room.steel_boxes(F, 12, 10, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
 # la sala de detras de la camara estanca de Hal
-shelf(48, 34, "ammo", 1); shelf(53, 34, "shells", 1); Room.desk(F, 48, 36, 2, "pc")
+shelf(48, 33, "ammo"); shelf(52, 33, "shells"); Room.desk(F, 48, 36, 2, "pc")
 
 # =============================== GUARDAR ===============================
 CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0], CAB_Y0 + 3, LIFT[1], CAB_Y0 + 4)

@@ -107,8 +107,8 @@ def almacen_b2_events
    [80, 44, 11, ":CHAFFGRENADE", 1], [81, 50, 23, ":POKEBALL", 3]                                 # chaff junto a la puerta 4 y municion, en el pasillo de los muertos
   ].each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
   # y en maletines (objetos clave): las gafas de vision nocturna (nivel 4, la primera de la izquierda) y la mascara de gas (nivel 3, la de abajo a la derecha)
-  ev[82] = chest(82, 21, 20, NUKE_B2, ":NIGHTVISIONGOGGLES", "chest_goggles"); ev[83] = chest_side(83, 20, 20, NUKE_B2, 82)
-  ev[84] = chest(84, 41, 44, NUKE_B2, ":GASMASK"); ev[85] = chest_side(85, 40, 44, NUKE_B2, 84)
+  ev[82] = chest(82, 21, 19, NUKE_B2, ":NIGHTVISIONGOGGLES", "chest_goggles"); ev[83] = chest_side(83, 20, 19, NUKE_B2, 82)
+  ev[84] = chest(84, 41, 43, NUKE_B2, ":GASMASK"); ev[85] = chest_side(85, 40, 43, NUKE_B2, 84)
   # los soldados muertos del pasillo (el Ninja), tirados en su sangre
   # los soldados muertos: aparecen con la escena del Ninja (los gritos; el moribundo, cuando cae; el estrellado, con el golpe)
   dying, smashed = AB2["dying"], AB2["smashed"]

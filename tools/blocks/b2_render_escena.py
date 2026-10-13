@@ -28,7 +28,7 @@ for x,y,v in pts["bodies"]: put(fin,C+f"genome_dead_{v}.png",x,y)
 for x,y in [(20,29),(22,29),(20,35),(22,35),(18,36),(20,44),(40,26),(40,35),(13,12),(20,10),(44,11),(50,23)]:
     for im in (base,fin): put(im,C+"Object ball.png",x,y)
 for im in (base,fin):
-    put(im,C+"chest_goggles.png",21,20); put(im,C+"chest_ammo.png",41,44)
+    put(im,C+"chest_goggles.png",21,19); put(im,C+"chest_ammo.png",41,43)
     for x,y,row in [(13,20,1),(13,31,1),(13,42,1),(1,37,2),(1,45,2),(46,47,0)]: put(im,C+"camera.png",x,y,row)
 put(base,C+"trainer_GENOMESOLDIER_gas.png",lx-1,ly+1,2); put(base,C+"ninja.png",lx,ly+2,2)
 fin.convert("RGB").save("work/capturas/b2_mapa_final.png"); base.convert("RGB").save("work/capturas/b2_mapa_inicio.png")
