@@ -94,8 +94,8 @@ class Floor:
                 R(X0, yy, X1, yy + 1, lerp(W_BASE, W_DARK, f / 0.42 * 0.45))
             elif kind == "lab":
                 R(X0, yy, X1, yy + 1, lerp("#93a19d", "#7d8a86", f / 0.42 * 0.55))
-            elif kind == "glass":
-                R(X0, yy, X1, yy + 1, lerp("#7fa3b4", "#5f8294", f / 0.42 * 0.6))
+            elif kind == "glass":                                               # (transparente: se ve el suelo de detras, que pinta quien la pone)
+                R(X0, yy, X1, yy + 1, lerp("#7fa3b4", "#5f8294", f / 0.42 * 0.6) + (120,))
             elif kind == "wood":
                 R(X0, yy, X1, yy + 1, lerp("#7a5c44", "#5a4232", f / 0.42 * 0.6))
             else:

@@ -73,7 +73,7 @@ door_floor = lambda doors: {(x, y) for d in doors for x, yb in door_cols(d) for 
 F.paint(AIR_FLOOR | door_floor([(29, 16, 0)]), SLAB)
 F.paint(HALL | cells(15, 51, 53, 52), TEAL)
 F.paint(CORR | STRIP, GRID); F.paint(SAFE | cells(28, 17, 31, 18), SLAB)    # (las dos primeras filas del pasillo, tras la puerta del gas, sin electrificar)
-F.paint(SW_FLOOR | door_floor([(4, 16, 0)]), PLATE)
+F.paint(SW_FLOOR | door_floor([(4, 16, 0)]) | cells(2, 16, 8, 16), PLATE)                 # (y bajo la pared de cristal, que deja verlo)
 F.paint(set().union(*L_ROOMS, *R_ROOMS, *LANES) | door_floor(L_DOORS + R_DOORS), PLATE)
 F.paint(SALA | DEAD | door_floor([HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]), SLAB)
 F.paint(AIR2 | door_floor([HAL_DOOR]), GRATE)   # (tambien en el hueco de la puerta de abajo; el de la de arriba, el suelo de la sala)                                                            # camara estanca de Hal: rejilla de descontaminacion (sin corriente; la del Hangar)
