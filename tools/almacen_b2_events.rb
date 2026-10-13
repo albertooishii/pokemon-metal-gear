@@ -123,22 +123,22 @@ def almacen_b2_events
     ev[126] = event(126, "Soldado muerto", x, y, [page(switch: sw, graphic: "door_block", dir: 2)]) if v == 7                                     #   genome_dead.py; bloquea su casilla)
   end
   ninja_scene(ev)
-  # al entrar por primera vez en el pasillo electrificado (con corriente), la camara ensena el camino hasta la llave de alto voltaje, como en
+  # al entrar por primera vez en el pasillo electrificado (con corriente), la camara ensena el camino hasta la llave de alto voltaje (y luego llama Garganta Profunda), como en
   # MGS1: de corrido y atajando (el pasillo, la sala de oficinas, la pared de cristal y la llave), sin llegar a verlo entero
   ev[120] = event(120, "Recorrido", 0, 0, [
     page(trigger: 4, list: cmds { if_script("$game_player.x.between?(28, 31) && $game_player.y.between?(17, 18) && !$game_switches[#{SW_B2_POWER_OFF}]") { self_switch "A", true } }),
     page(self_sw: "A", trigger: 3, list: cmds {
-      wait 20                                                                    # Garganta Profunda (MGS1; el misil, aqui el Pokemon)
+      wait 20
+      [[29, 30, 0.9], [22, 40, 0.8], [10, 34, 0.8], [8, 22, 0.7], [16, 11, 0.8]].each { |x, y, t| script "MGCam.look(#{x}, #{y}, #{t})" }   # (de corrido y atajando: sin
+      wait 20                                                                                                                       #   llegar al fondo, solo se intuye)
+      script "MGCam.back(1.6)"
+      wait 10                                                                    # luego, Garganta Profunda (MGS1; el misil, aqui el Pokemon)
       script 'MGCodec.call(:noise, "140.48")'
       say "Garganta Profunda: ¡Snake, cuidado! Ese lugar está lleno de gas. Y el suelo está electrificado."
       say "Garganta Profunda: Primero destruye la llave de alto voltaje. Es el conmutador en el muro noroeste."
       say "Snake: ¿Pero cómo? No llego ahí."
       say "Garganta Profunda: Usa un Pokémon que aguante la electricidad."
       script "MGCodec.close"
-      wait 10
-      [[29, 30, 0.9], [22, 40, 0.8], [10, 34, 0.8], [8, 22, 0.7], [16, 11, 0.8]].each { |x, y, t| script "MGCam.look(#{x}, #{y}, #{t})" }   # (de corrido y atajando: sin
-      wait 20                                                                                                                       #   llegar al fondo, solo se intuye)
-      script "MGCam.back(1.6)"
       self_switch "B", true }),
     page(self_sw: "B")])
   # la camara estanca de Hal: sus dos puertas (abiertas; las del ascensor sin la cabina detras, door_lift_in) y, al entrar Snake, se cierran, se pone entre las maquinas
