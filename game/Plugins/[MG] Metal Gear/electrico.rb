@@ -60,7 +60,8 @@ module MGPokeRun
   # de accion (el boton y el texto, sin fondo)
   def update
     free = !$game_system.map_interpreter.running? && !$game_temp.message_window_showing && !$game_temp.in_menu && !$game_player.moving? && !MGCodec.busy?
-    hint(active? ? _INTL("Volver con Snake") : nil)
+    panel = active? && MGAction.events_in_front.any? { |e| e.name == "Llave de alto voltaje" }
+    hint(!active? ? nil : panel ? ["boton_a", _INTL("Destruir la llave de alto voltaje")] : ["boton_b", _INTL("Volver con Snake")])
     return if !free
     if active? && Input.trigger?(Input::BACK)
       pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish
@@ -69,16 +70,17 @@ module MGPokeRun
     end
   end
 
-  def hint(text)
+  def hint(h)
+    icon_name, text = h
     if !text then @hint.visible = false if @hint && !@hint.disposed?; return; end
     if !@hint || @hint.disposed?
       @hvp = Viewport.new(0, 0, Graphics.width, Graphics.height); @hvp.z = 4800
       @hint = Sprite.new(@hvp); @hint.bitmap = Bitmap.new(Graphics.width, 44); pbSetSystemFont(@hint.bitmap); @hint.y = Graphics.height - 52; @htext = nil
     end
     @hint.visible = true
-    return if text == @htext
-    @htext = text; b = @hint.bitmap; b.clear
-    icon = RPG::Cache.picture("boton_b"); w = icon.width + 6 + b.text_size(text).width; x = (Graphics.width - w) / 2
+    return if h == @htext
+    @htext = h; b = @hint.bitmap; b.clear
+    icon = RPG::Cache.picture(icon_name); w = icon.width + 6 + b.text_size(text).width; x = (Graphics.width - w) / 2
     b.blt(x, 2, icon, Rect.new(0, 0, icon.width, icon.height))
     pbDrawTextPositions(b, [[text, x + icon.width + 6, 7, :left, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
   end
@@ -99,8 +101,10 @@ module MGPokeRun
       e.moveto(p.x, p.y); e.instance_variable_set(:@character_name, p.character_name); e.direction = p.direction
       e.through = false; e.opacity = 255
     end
-    pbSEPlay("GUI party switch") rescue nil
     p.instance_variable_set(:@charsetData, nil); p.set_movement_type(:walking_stopped)
+    pbSEPlay("Battle recall"); pk.play_cry rescue nil                    # (sale de su Poke Ball, una casilla por delante de Snake)
+    fx, fy = p.x + { 4 => -1, 6 => 1 }.fetch(p.direction, 0), p.y + { 8 => -1, 2 => 1 }.fetch(p.direction, 0)
+    p.moveto(fx, fy) if $game_map.valid?(fx, fy) && $game_map.passable?(fx, fy, 10 - p.direction)
   end
 
   def charset
@@ -111,6 +115,7 @@ module MGPokeRun
 
   def finish
     r = $PokemonGlobal.mg_pokerun or return
+    pbSEPlay("Battle recall")
     pbFadeOutIn do
       $PokemonGlobal.mg_pokerun = nil
       p = $game_player; p.moveto(r[:x], r[:y]); p.direction = r[:dir]

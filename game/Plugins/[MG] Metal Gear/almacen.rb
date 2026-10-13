@@ -158,21 +158,26 @@ class Scene_Map
   end
 end
 
-# La camara estanca de Hal (B2): al entrar Snake, las maquinas de descontaminacion le echan vapor (MGPuffs) desde su reja hacia el paso
+# La camara estanca de Hal (B2): al entrar Snake se cierran las dos puertas, se pone entre las maquinas de descontaminacion, que le echan
+# vapor (MGPuffs) desde su reja hacia el paso, y se vuelven a abrir (el evento de la sala, almacen_b2_events.rb)
 module MGDecon
   ROOMS = { 95 => [[48, 42, 53, 46], [[48, 43], [52, 43]]] }             # mapa => [sala x0, y0, x1, y1], maquinas (x, y de su base de 2x2)
   module_function
 
-  def inside?(r, x, y) = x.between?(r[0], r[2]) && y.between?(r[1], r[3])
-  def stepped
+  def spray(secs = 2.5) = (@until = System.uptime + secs)
+
+  # Snake, entre las dos maquinas (por la fila de arriba si hace falta rodearlas)
+  def center
     room, units = ROOMS[$game_map.map_id]
-    return @was = false if !room
-    now = inside?(room, $game_player.x, $game_player.y)
-    if now && !@was
-      pbSEPlay("Door enter", 60, 60)
-      @until = System.uptime + 2.5
+    p = $game_player; tx = p.x.clamp(units[0][0] + 2, units[1][0] - 1); ty = units[0][1]
+    steps = []
+    if p.x != tx
+      steps += [PBMoveRoute::UP] * (p.y - room[1]) + [p.x < tx ? PBMoveRoute::RIGHT : PBMoveRoute::LEFT] * (tx - p.x).abs
+      steps += [PBMoveRoute::DOWN] * (ty - room[1])
+    else
+      steps += [p.y > ty ? PBMoveRoute::UP : PBMoveRoute::DOWN] * (p.y - ty).abs
     end
-    @was = now
+    pbMoveRoute(p, steps + [PBMoveRoute::TURN_UP], true) if steps.any?
   end
 
   def update
@@ -187,7 +192,6 @@ module MGDecon
     end
   end
 end
-EventHandlers.add(:on_player_step_taken, :mg_decon, proc { MGDecon.stepped })
 
 class Scene_Map
   alias __mg_decon_update_spritesets updateSpritesets unless method_defined?(:__mg_decon_update_spritesets) || private_method_defined?(:__mg_decon_update_spritesets)

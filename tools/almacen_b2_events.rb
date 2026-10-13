@@ -19,13 +19,15 @@ AB2 = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))
 # con el camuflaje optico, levanta al ultimo soldado, lo corta y lo estrella contra el muro (a la derecha de la puerta del laboratorio), se
 # hace visible, abre la puerta, pasa y se cierra. Actores: 101 el moribundo, 102 el soldado, 103 el Ninja; 104-105 la puerta del laboratorio
 NINJA_SC, DYING_EV, VICTIM_EV, NINJA_EV, LAB_EV = 100, 101, 102, 103, 104
+DECON_EV = 117                                                   # la camara estanca de Hal (118, 119: sus puertas)
 CLOSE_LEAF = [:turn_right, [:wait, 2], :turn_left, [:wait, 2], :turn_down]       # (y OPEN_LEAF, hangar_events.rb: la hoja se mete en el muro)
+OPEN_LIFT, CLOSE_LIFT = [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up], [:turn_right, [:wait, 3], :turn_left, [:wait, 3], :turn_down]   # (dos hojas: door_lift)
 def ninja_scene(ev)
   (lx, ly), (dx, dy), (sx, sy) = AB2["doors"]["lab"], AB2["dying"], AB2["smashed"]
   story = "MGTiles.apply_story($game_map)"
   in_rect = ->(x0, y0, x1, y1) { "$game_player.x.between?(#{x0}, #{x1}) && $game_player.y.between?(#{y0}, #{y1})" }
   ev[NINJA_SC] = event(NINJA_SC, "Escena del Ninja", 0, 0, [
-    page(trigger: 4, list: cmds { if_script(in_rect.(48, 42, 53, 46)) { self_switch "A", true } }),
+    page(trigger: 4, list: cmds { if_script(in_rect.(48, 42, 53, 46) + " && $game_self_switches[[#{NUKE_B2}, #{DECON_EV}, 'B']]") { self_switch "A", true } }),   # (tras el vapor)
     page(self_sw: "A", trigger: 3, list: cmds {                                    # 1. los gritos
       wait 40
       say "Soldado: ¡Quieto!"
@@ -38,7 +40,7 @@ def ninja_scene(ev)
     page(self_sw: "C", trigger: 3, list: cmds {                                    # 2. el pasillo
       whisper "Snake", "Parece que los han cortado con algún tipo de cuchilla."
       self_switch "D", true }),
-    page(self_sw: "D", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy + 8} && $game_player.x >= 48") { self_switch "E", true } }),
+    page(self_sw: "D", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy + 4} && $game_player.x >= 48") { self_switch "E", true } }),
     page(self_sw: "E", trigger: 3, list: cmds {                                    # 3. el moribundo
       move(-1, [:turn_up])
       move(DYING_EV, [[:opacity, 255], [:speed, 2], :down, [:wait, 8], :down])
@@ -49,8 +51,10 @@ def ninja_scene(ev)
     page(self_sw: "F", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy} && $game_player.x >= 48") { self_switch "G", true } }),
     page(self_sw: "G", trigger: 3, list: cmds {                                    # 4. el Ninja
       script "MGCam.look(#{sx - 2}, #{sy}, 1.6)"
-      wait 50
-      move(VICTIM_EV, [:through_on, [:speed, 2], :up])                           # (lo levanta en el aire)
+      wait 30
+      move(NINJA_EV, [[:speed, 4], :up, :turn_left])                             # (el Ninja, junto al soldado)
+      wait 10
+      move(VICTIM_EV, [:through_on, :on_top_on, [:speed, 2], :up])               # (lo levanta en el aire; por encima de todo, tambien de la puerta)
       se "Vs sword"; script "MGBlood.burst(#{VICTIM_EV}, toward: 6)"; se "Cut"
       say "Soldado: ¡Aaaaagh...!"
       move(VICTIM_EV, [[:speed, 6]] + [:right] * (sx - lx + 1))                 # (y lo estrella contra el muro)
@@ -59,7 +63,7 @@ def ninja_scene(ev)
       wait 40
       move(NINJA_EV, [[:opacity, 140], [:wait, 4], [:opacity, 80], [:wait, 4], [:opacity, 180], [:wait, 4], [:opacity, 255]])   # se hace visible
       wait 30
-      move(NINJA_EV, [[:speed, 3], :up, :turn_right])
+      move(NINJA_EV, [[:speed, 3], :turn_right])
       se "Vs sword"; wait 4; se "Cut"                                           # (raja el lector: quemado y echando chispas)
       switch SW_B2_PANEL, true; script story
       wait 30
@@ -117,6 +121,22 @@ def almacen_b2_events
     ev[90 + i] = event(90 + i, "Soldado muerto", x, y, [page(switch: sw, graphic: "genome_dead_#{v}", dir: 2)])
   end
   ninja_scene(ev)
+  # la camara estanca de Hal: sus dos puertas (abiertas; las del ascensor sin la cabina detras, door_lift_in) y, al entrar Snake, se cierran, se pone entre las maquinas
+  # de descontaminacion, le echan vapor y se abren (MGDecon, almacen.rb). Se repite cada vez que vuelve a entrar
+  dx0, dy0 = AB2["doors"]["air2"]; hx, hy = AB2["doors"]["hal"]
+  [[118, dx0 + 1, dy0], [119, hx + 1, hy]].each { |id, x, y| ev[id] = event(id, "Puerta estanca", x, y, [page(graphic: "door_lift_in", dir: 8, through: true)]) }
+  inside = "$game_player.x.between?(48, 53) && $game_player.y.between?(42, 44)"
+  ev[DECON_EV] = event(DECON_EV, "Camara estanca", 0, 0, [
+    page(trigger: 4, list: cmds { if_script(inside) { self_switch "A", true } }),
+    page(self_sw: "A", trigger: 3, list: cmds {
+      se "Door exit"; move_nowait(118, CLOSE_LIFT); move(119, CLOSE_LIFT)
+      script "MGDecon.center"
+      wait 10
+      se "Door enter", 60; script "MGDecon.spray"
+      wait 80
+      se "Door enter"; move_nowait(118, OPEN_LIFT); move(119, OPEN_LIFT)
+      self_switch "B", true }),
+    page(self_sw: "B", trigger: 4, list: cmds { if_script("!(#{inside})") { self_switch "A", false; self_switch "B", false } })])
   # el recorrido del Pokemon por el pasillo electrificado (electrico.rb, MGPokeRun): Snake, quieto, esperando (106) y la llave de alto
   # voltaje (la consola de la sala del generador: se usa desde abajo)
   ev[106] = event(106, "Snake", 0, 0, [page(through: true)])
