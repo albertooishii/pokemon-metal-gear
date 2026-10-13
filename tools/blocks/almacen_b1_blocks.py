@@ -59,7 +59,7 @@ cr = rng(503).random((64, 64)); CARPET[cr > 0.992] = hexc("#4b5470")
 PLATE = ramp("#4a5456", "#4e585a", "#525c5e", "#566062")[dither_levels(0.3 + periodic(64, 311, ((10, 1.0), (3, 0.3))) * 0.45, 4, 0.25)].copy()
 for g in (0, 32):
     PLATE[:, g] = hexc("#3b4446"); PLATE[g, :] = hexc("#3b4446"); PLATE[1:, g + 1] = hexc("#626d6f"); PLATE[g + 1, 1:] = hexc("#626d6f")
-F.paint(HALL | CORR5 | door_cells(OFFICE_DOOR) | cells(10, 14, 27, 16), TILE)  # (tambien bajo la pared de cristal, que deja verlo)                          # (por la puerta 5, oscuro: da a otro mapa)
+F.paint(HALL | CORR5 | door_cells(OFFICE_DOOR) | cells(2, 14, 35, 16), TILE)  # (tambien bajo la pared de cristal, que deja verlo)                          # (por la puerta 5, oscuro: da a otro mapa)
 F.paint(MEN | WOMEN | door_cells(MEN_DOOR) | door_cells(WOMEN_DOOR), WCF)
 F.paint(OFFICE | set().union(*LANES) | cells(2, 43, 35, 44), CARPET)
 F.paint(set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS for k in range(2)}, PLATE)
@@ -67,7 +67,7 @@ F.paint(set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS for k 
 # =============================== MUROS ===============================
 FACES = [(2, 9, 4, "tile", False), (28, 35, 4, "tile", False), (11, 14, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
          (2, 9, 10, "wood", True), (15, 27, 10, "wood", True), (28, 35, 10, "wood", True),     # muro del pasillo elegante (con el ascensor)
-         (2, 9, 16, "lab", True), (10, 27, 16, "glass", True), (28, 35, 16, "lab", True),       # pared de las oficinas: cristal en medio
+         (2, 35, 16, "glass", True),                                                            # pared de las oficinas: cristal de pared a pared
          (2, 35, 45, "lab", True)]                                                               # muro de abajo
 for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
     x0, x1 = (xs[0], xs[1] + 1) if xs == LX else (xs[0] - 1, xs[1])            # (con el tabique)
