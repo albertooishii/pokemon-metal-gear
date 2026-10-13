@@ -47,7 +47,7 @@ GAS_DOOR, SW_DOOR = (29, 16), (4, 16)                                          #
 HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR = (50, 47, 1), (50, 41, 0), (50, 33, 3), (38, 9, 4)
 AIR2 = cells(48, 42, 53, 46)                                                    # camara estanca de Hal (sin gas)
 SALA = cells(48, 34, 53, 38)                                                    # la sala de detras
-DEAD = cells(36, 10, 53, 12) | cells(48, 13, 53, 30)                            # pasillo de los soldados muertos: sale de la esquina de la sala de abajo, sube pegado a la derecha, gira una sola vez al oeste y acaba en el tabique del ascensor; la puerta de nivel 4, en el muro de arriba
+DEAD = cells(36, 10, 53, 13) | cells(48, 14, 53, 30)                            # pasillo de los soldados muertos: sale de la esquina de la sala de abajo, sube pegado a la derecha, gira una sola vez al oeste y acaba en el tabique del ascensor; la puerta de nivel 4, en el muro de arriba
 FACE_DOORS = L_DOORS + R_DOORS + [(29, 16, 0), (4, 16, 0), HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]
 GLASS = {(19, 23), (19, 27), (19, 38), (19, 42), (39, 29), (39, 38), (39, 47)}   # puertas de las oficinas: de cristal y de una hoja (una casilla)
 GLASS_IN = {(19, 27), (19, 42)}                              # (las del muro del fondo de su sala: el carril y la hoja abierta quedan por el otro lado, fuera de la vista)
@@ -87,7 +87,7 @@ for (t, _, f), (xa, xb, cl, cr) in [(r, (13, 25, 0, 0)) for r in LEFT] + [(r, (3
     FACES.append((xs[0], xs[1], t + SH - 1, "lab", True, SH))                  # el muro del fondo de cada sala
     if f: FACES.append((xa, xb + (2 if f == 47 and xa == 13 else 0), f, "lab", True, SH))   # (el de abajo del todo llega hasta cerrar los tabiques)                          # y el de delante (sobre su minipasillo), con las esquinas
 FACES += [(46, 53, 47, "steel", True), (48, 53, 41, "steel", True), (48, 53, 33, "steel", True),   # camara estanca de Hal (delante y detras) y la sala (detras)
-          (36, 53, 9, "steel", False), (36, 47, 15, "steel", True),             # pasillo de los muertos: el muro de arriba (el del ascensor, con la puerta del laboratorio) y el de debajo del tramo horizontal (debajo, negro hasta las salas)
+          (36, 53, 9, "steel", False), (36, 47, 16, "steel", True),             # pasillo de los muertos: el muro de arriba (el del ascensor, con la puerta del laboratorio) y el de debajo del tramo horizontal (debajo, negro hasta las salas)
           #o de la sala de debajo
           (11, 11, 12, "steel", True),                                 # el tabique de la sala de maquinas: su cara de abajo (3/4)
           (2, 53, 53, "steel", True)]                                           # muro de abajo
@@ -98,7 +98,7 @@ CAPS = [(0, 1, 0, H - 1),                                   # muros de fuera
         (24, 24, 7, 13), (35, 35, 7, 13), (11, 11, 7, 9)]                       # (y el tabique de la sala de maquinas: baja desde el fondo, por el medio, y deja un paso abajo)       # camara estanca y sala de la llave
 CAPS += segs(13, 13, [(17, 21), (26, 36), (41, 45)]) + segs(26, 27, [(17, 45)])             # salas de la izquierda (los minipasillos, abiertos al oeste)
 CAPS += segs(32, 33, [(17, 27), (32, 36), (41, 45)]) + segs(46, 47, [(23, 45)])             # salas de la derecha (abiertos al pasillo)
-CAPS += [(54, 54, 7, H - 1), (47, 47, 16, 22)]                                                    # (el muro de la derecha del bloque baja hasta abajo: cierra el pasillo de abajo en su esquina)                                                  # camara estanca de Hal y la sala; fin del pasillo de abajo
+CAPS += [(54, 54, 7, H - 1), (46, 47, 17, 22)]                                                    # (el muro de la derecha del bloque baja hasta abajo: cierra el pasillo de abajo en su esquina)                                                  # camara estanca de Hal y la sala; fin del pasillo de abajo
                                          # pasillo de los muertos
 for a_, b_, yb, _, top, *rw in FACES:                                            # techo sobre los fondos sin tapa (vistos desde dentro)
     rows = rw[0] if rw else 3
@@ -206,7 +206,7 @@ def snap(): _snaps.append((G.copy(), np.asarray(F.obj).copy()))                 
 # los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
 # pared, 5 boca abajo, 6 tirado con la cabeza hacia arriba) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
 # la esquina; SMASHED: el que el Ninja estrella contra el muro, a la derecha de la puerta del laboratorio
-BODIES = [(36, 12, 1, 22, 7), (52, 26, 2, 15, 5), (53, 10, 4, 12, 5), (48, 30, 3, 17, 6), (50, 10, 5, 13, 5), (49, 13, 1, 25, 8), (42, 10, 6, 13, 5)]
+BODIES = [(36, 13, 1, 22, 7), (52, 26, 2, 15, 5), (53, 10, 4, 12, 5), (48, 30, 3, 17, 6), (50, 10, 5, 13, 5), (49, 14, 1, 25, 8), (42, 10, 6, 13, 5)]
 DYING, SMASHED = BODIES[5], BODIES[6]
 def body_pool(k, b): bx, by, v, rx, ry = b; pool(bx * A + (8 if v not in (3, 4) else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
 br = rng(417)                                                                   # 1. la matanza
