@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Soldados Genoma muertos del pasillo de los muertos del almacen B2 (los mato el Ninja), con el traje y la mascara de gas, en varias posturas
 y reutilizando lo que ya hay: tirados (genome_down_gas, sin las estrellas de aturdido; y su reflejo) y sentados contra la pared (el
-dormido, genome_sleep, sin las Z, con los colores del traje de gas y la cabeza del de gas (capucha y mascara); y su reflejo) boca abajo con la cabeza hacia abajo (el de gas de espaldas, dado la vuelta), tirado con la cabeza hacia arriba (el tirado, girado). Quietos: los 16 fotogramas iguales.
-Salida: work/blocks/genome_dead_{1..6}.png y la muestra work/capturas/genome_muertos.png; con --install, a Graphics/Characters (solo con el
+dormido, genome_sleep, sin las Z, con los colores del traje de gas y la cabeza del de gas (capucha y mascara); y su reflejo) boca abajo con la cabeza hacia abajo (el de gas de espaldas, dado la vuelta), tirado con la cabeza hacia arriba (el tirado, girado) y
+tirado con la cabeza a la derecha (el de gas de perfil, girado). Quietos: los 16 fotogramas iguales.
+Salida: work/blocks/genome_dead_{1..7}.png y la muestra work/capturas/genome_muertos.png; con --install, a Graphics/Characters (solo con el
 visto bueno del autor).
 Uso: python3 tools/genome_dead.py [--install]"""
 import sys
@@ -53,10 +54,21 @@ from PIL import ImageDraw
 ImageDraw.Draw(upright).ellipse((ox - 4, oy + 6, ox + body.width + 4, 64), fill=(30, 36, 48, 80))   # su sombra en el suelo, debajo de todo el cuerpo
 upright.alpha_composite(body, (ox, oy))
 
+# tirado con la cabeza a la derecha (el moribundo, que cae hacia donde andaba): el de gas andando hacia la derecha, quieto y girado 90 grados
+# (la cabeza a la derecha), con su sombra debajo
+side = Image.open(CH + "trainer_GENOMESOLDIER_gas.png").convert("RGBA").crop((0, 2 * gas.height, gas.width, 3 * gas.height))
+sa = np.asarray(side).copy(); r, g, b = (sa[..., i].astype(int) for i in range(3)); op = sa[..., 3] > 0
+sa[op & (((b * 10 > g * 8) & (r + g + b > 150)) | ((r > 150) & (g < 90)))] = (132, 123, 59, 255)   # (la Poke Ball de la mano: guante)
+side_body = Image.fromarray(sa).rotate(-90, expand=True); side_body = side_body.crop(side_body.getbbox())
+fallen = Image.new("RGBA", (96, 64), (0, 0, 0, 0)); fx, fy = (96 - side_body.width) // 2, 58 - side_body.height
+ImageDraw.Draw(fallen).ellipse((fx - 4, fy + side_body.height - 10, fx + side_body.width + 4, 62), fill=(30, 36, 48, 80))
+fallen.alpha_composite(side_body, (fx, fy))
+
 VARIANTS = [("genome_dead_1", lying, down_size), ("genome_dead_2", ImageOps.mirror(lying), down_size),
             ("genome_dead_3", sitting, sleep_size), ("genome_dead_4", ImageOps.mirror(sitting), sleep_size),
             ("genome_dead_5", prone, Image.open(CH + "trainer_GENOMESOLDIER_gas.png").size),
-            ("genome_dead_6", upright, (upright.width * 4, upright.height * 4))]
+            ("genome_dead_6", upright, (upright.width * 4, upright.height * 4)),
+            ("genome_dead_7", fallen, (fallen.width * 4, fallen.height * 4))]
 for name, fr, size in VARIANTS:
     sheet = Image.new("RGBA", size, (0, 0, 0, 0))
     for row in range(4):
