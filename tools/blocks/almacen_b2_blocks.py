@@ -310,8 +310,9 @@ cream_unit(10, 17, 3)                                                           
 # sala de maquinas: armarios de acero (servidores) contra el fondo
 Room.sprite(F, 2, 9, 3, fr_machine()); Room.steel_boxes(F, 6, 10, 3, 3); Room.steel_boxes(F, 12, 10, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
 # la sala de detras de la camara estanca de Hal
-shelf(48, 33, "ammo"); Room.desk(F, 48, 36, 2, "pc"); F.cot(53, 35)            # punto de descanso: el PC de los Centros Pokemon (el de la carpa del
-pcs = bw_pc(); PCX, PCY = 52, 34                                                 #   helipuerto), contra el muro, y el catre (almacen_b2_events.rb)
+shelf(52, 34, "ammo"); F.cot(48, 36)                                             # punto de descanso: el PC de los Centros Pokemon (el de la carpa del
+pcs = bw_pc(); PCX, PCY = 48, 34                                                 #   helipuerto) en la esquina, el catre a la izquierda y una estanteria
+                                                                                 #   a la derecha de la puerta (almacen_b2_events.rb)
 F.shadow(PCX * A + 2, (PCY + 1) * A - 3, (PCX + 1) * A - 2, 3); F.obj.alpha_composite(pcs, (PCX * A + (A - pcs.width) // 2, (PCY + 1) * A - 1 - pcs.height))
 F.block(PCX, PCY, 1, 1); F.high.add((PCX, PCY - 1))
 
