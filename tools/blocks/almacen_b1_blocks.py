@@ -72,17 +72,17 @@ F.paint({(x, yb - k) for x, yb in GLASS_IN for k in range(2)}, TILE)            
 FACES = [(2, 9, 4, "tile", False), (28, 35, 4, "tile", False), (11, 14, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
          (2, 9, 13, "wood", True), (15, 27, 13, "wood", True), (28, 35, 13, "wood", True),     # muro del pasillo elegante (con el ascensor)
          (2, 35, 19, "glass", True),                                                            # pared de las oficinas: cristal de pared a pared
-         (2, 35, 48, "lab", True)]                                                               # muro de abajo
+         (2, 35, 48, "lab", True, SH)]                                                           # (bajo, de 2 filas, como los de las salas)                                                               # muro de abajo
 for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
     x0, x1 = (xs[0], xs[1] + 1) if xs == LX else (xs[0] - 1, xs[1])            # (con el tabique)
     if a > 20: FACES.append((x0, x1, a - 1, "lab", True, SH))                   # el muro del fondo de cada sala (el de la primera, el de cristal)
     if f: FACES.append((x0, x1, f, "lab", True, SH))                            # y el de delante
 SPLIT = [(29, 29), (31, 35)]                                                    # sala de nivel 5 de la derecha: un tabique abajo (fila 42), de un cuadro, un hueco y
 FACES += [(a, b, 42, "lab", True, SH) for a, b in SPLIT]                        #   hasta la pared (detras, las cajas de acero)
-BEHIND = cells(29, 41, 29, 41) | cells(31, 41, 35, 41) | cells(2, 11, 9, 12) | cells(28, 11, 35, 12) | cells(2, 46, 35, 47) | set().union(*(cells(*((LX[0], f - 1, LX[1] + 1, f - 1) if xs == LX else (RX[0] - 1, f - 1, RX[1], f - 1))) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f))
+BEHIND = cells(29, 41, 29, 41) | cells(31, 41, 35, 41) | cells(2, 11, 9, 12) | cells(28, 11, 35, 12) | cells(2, 47, 35, 47) | set().union(*(cells(*((LX[0], f - 1, LX[1] + 1, f - 1) if xs == LX else (RX[0] - 1, f - 1, RX[1], f - 1))) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f))
 CAPS = [(0, 1, 0, H - 1), (36, 37, 0, H - 1), (2, 35, 0, 1),                   # muros de fuera
         (10, 10, 2, 13), (15, 27, 2, 10)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
-CAPS += [(9, 9, a - SH if a > 20 else 17, f or 45) for a, _, f in LEFT] + [(28, 28, a - SH if a > 20 else 17, f or 45) for a, _, f in RIGHT]   # (los de arriba suben sobre la pared de cristal)   # tabiques de las salas (los minipasillos, abiertos)
+CAPS += [(9, 9, a - SH if a > 20 else 17, f or 46) for a, _, f in LEFT] + [(28, 28, a - SH if a > 20 else 17, f or 46) for a, _, f in RIGHT]   # (los de arriba suben sobre la pared de cristal)   # tabiques de las salas (los minipasillos, abiertos)
 for a_, b_, yb, _, top, *rw in FACES:                                            # techo sobre los fondos sin tapa
     rows = rw[0] if rw else 3
     if not top: R(a_ * A, (yb - rows) * A, (b_ + 1) * A, (yb - rows + 1) * A, "#151a1f"); R(a_ * A, (yb - rows + 1) * A - 2, (b_ + 1) * A, (yb - rows + 1) * A, "#2a3137")
