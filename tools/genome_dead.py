@@ -64,8 +64,8 @@ if len(ys):                                                                     
     box = sa[y0:y1, x0:x1]; br, bg_, bb = (box[..., i].astype(int) for i in range(3))
     box[(box[..., 3] > 0) & ((br - bb) < 60) & (br + bg_ + bb > 150)] = (132, 123, 59, 255); box[(box[..., 3] > 0) & (br > 150) & (bg_ < 90)] = (132, 123, 59, 255)
 side_body = Image.fromarray(sa).rotate(-90, expand=True); side_body = side_body.crop(side_body.getbbox())
-fallen = Image.new("RGBA", (96, 64), (0, 0, 0, 0)); fx, fy = (96 - side_body.width) // 2, 58 - side_body.height
-ImageDraw.Draw(fallen).ellipse((fx - 4, fy + side_body.height - 10, fx + side_body.width + 4, 62), fill=(30, 36, 48, 80))
+fallen = Image.new("RGBA", (96, 64), (0, 0, 0, 0)); fx, fy = (96 - side_body.width) // 2, 63 - side_body.height   # (bajo: tumbado sobre su charco)
+ImageDraw.Draw(fallen).ellipse((fx - 4, fy + side_body.height - 8, fx + side_body.width + 4, 63), fill=(30, 36, 48, 80))
 fallen.alpha_composite(side_body, (fx, fy))
 
 VARIANTS = [("genome_dead_1", lying, down_size), ("genome_dead_2", ImageOps.mirror(lying), down_size),
