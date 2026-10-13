@@ -91,8 +91,9 @@ R(2 * A, 46 * A + 2, 36 * A, 47 * A, "#262d33")
 Room.plaque(F, DOOR5[0] * A + A - 4, (DOOR5[1] - 2) * A + 3, DOOR5[2]); F.reader((DOOR5[0] + 2) * A + 2, (DOOR5[1] + 1) * A - 27)
 for x, yb, lv in L_DOORS + R_DOORS: F.reader((x + 1) * A + 2, (yb + 1) * A - 27)
 # lamparas de pared del pasillo elegante (MGS1: apliques con luz azulada) y la luz que echan sobre la madera
-for lx in (4, 8, 14, 24, 30, 34):
-    X, Y = lx * A + 4, 8 * A + 10
+LAMPS = [c for x, _, _ in (MEN_DOOR, WOMEN_DOOR) for c in ((x + 1) * A - 40, (x + 1) * A + 40)] + [(LIFT[0] + 1) * A + d for d in (-72, 72)]   # (a los lados de
+for cx in LAMPS:                                                                                                                                 #   cada puerta)
+    X, Y = cx - 4, 8 * A + 10
     R(X - 4, Y - 6, X + 12, Y + 14, (150, 210, 220, 40)); R(X - 2, Y - 3, X + 10, Y + 10, (150, 210, 220, 50))
     R(X, Y, X + 8, Y + 8, "#cfeef0"); R(X, Y, X + 8, Y + 1, "#f2fbfb"); R(X, Y + 7, X + 8, Y + 8, "#7fb3b8"); R(X + 2, Y + 8, X + 6, Y + 10, "#4a3628")
 # rotulos de los aseos sobre sus puertas
