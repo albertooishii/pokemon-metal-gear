@@ -31,14 +31,14 @@ SH = 2                                                                          
 LX, RX = (2, 8), (29, 35)                                                       # columnas de salas (el tabique, en x 9 y x 28)
 # salas: (primera fila de suelo, ultima, pie del muro de delante o None); el muro del fondo de la primera es el de cristal de las oficinas
 LEFT = [(20, 23, 25), (30, 33, 35), (40, 47, None)]                             # 4, 6 y 5 (descanso)
-RIGHT = [(20, 25, 27), (32, 47, None)]                                          # 3 (Electrizador) y 5
-L_LANES, R_LANES = [(26, 27), (36, 37)], [(28, 29)]                             # minipasillos, abiertos a las oficinas
+RIGHT = [(24, 27, 29), (34, 47, None)]                                          # (encima de la de nivel 3, un minipasillo de dos)                                          # 3 (Electrizador) y 5
+L_LANES, R_LANES = [(26, 27), (36, 37)], [(20, 21), (30, 31)]                             # minipasillos, abiertos a las oficinas
 DOOR5 = (12, 4, 5)                                                              # puerta de nivel 5 (x, pie, nivel): a otro mapa
 MEN_DOOR, WOMEN_DOOR, OFFICE_DOOR = (7, 13, 0), (30, 13, 0), (18, 19, 0)         # aseos y entrada de las oficinas (sin tarjeta)
 SINGLE = {MEN_DOOR, WOMEN_DOOR}                                                 # (los aseos: puerta de acero de una hoja, door_b1)
 L_DOORS = [(5, 25, 4), (5, 29, 6), (5, 39, 5)]                                  # de cristal (x, pie, nivel): hacia abajo / hacia arriba
-R_DOORS = [(32, 27, 3), (32, 31, 5)]
-GLASS_IN = {(5, 29), (5, 39), (32, 31)}                                         # (las del muro del fondo de su sala: vistas desde dentro)
+R_DOORS = [(32, 29, 3), (32, 33, 5)]
+GLASS_IN = {(5, 29), (5, 39), (32, 33)}                                         # (las del muro del fondo de su sala: vistas desde dentro)
 FACE_DOORS = [DOOR5, MEN_DOOR, WOMEN_DOOR]                                      # (la entrada de las oficinas, un hueco abierto en el cristal)
 def room_floor(xs, a, b): return cells(xs[0], a, xs[1], b)
 L_ROOMS = [room_floor(LX, a, b) for a, b, _ in LEFT]
@@ -147,8 +147,8 @@ shelf(24, 20, "shells", 3); shelf(10, 20, "ammo", 3)
 # salas
 Room.steel_boxes(F, 2, 20, 2); shelf(6, 20, "ammo")                             # nivel 4: caja de carton B y racion
 shelf(2, 30, "shells"); Room.desk(F, 6, 32, 3, "pc")                            # nivel 6: medicina
-Room.steel_boxes(F, 29, 20, 3, 3); shelf(33, 20, "ammo")                        # nivel 3: municion y el Electrizador (el maletin, un evento)
-shelf(29, 32, "ammo"); shelf(34, 32, "shells"); Room.steel_boxes(F, 32, 43, 3, 3)   # nivel 5: municion y racion
+Room.steel_boxes(F, 29, 24, 3, 3); shelf(33, 24, "ammo")                        # nivel 3: municion y el Electrizador (el maletin, un evento)
+shelf(29, 34, "ammo"); shelf(34, 34, "shells"); Room.steel_boxes(F, 32, 43, 3, 3)   # nivel 5: municion y racion
 # nivel 5 de la izquierda: el punto de descanso (el PC de los Centros Pokemon en la esquina, el catre y una estanteria)
 pcs = bw_pc(); PCX, PCY = 2, 40
 F.shadow(PCX * A + 2, (PCY + 1) * A - 3, (PCX + 1) * A - 2, 3); F.obj.alpha_composite(pcs, (PCX * A + (A - pcs.width) // 2, (PCY + 1) * A - 1 - pcs.height))
