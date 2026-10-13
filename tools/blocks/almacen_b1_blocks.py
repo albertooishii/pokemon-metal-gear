@@ -48,7 +48,7 @@ def door_cells(d): return {(d[0] + i, d[1] - k) for i in range(2) for k in range
 FACE_DOOR_CELLS = set().union(*(door_cells(d) for d in FACE_DOORS)) | {(x, yb - k) for x, yb in GLASS for k in range(2)}
 
 # =============================== SUELOS ===============================
-# pasillo elegante: baldosas grandes pulidas (2x2 casillas) con brillo; oficinas: moqueta azul apagada; salas: las planchas del B2
+# pasillo elegante: baldosas grandes pulidas (2x2 casillas) con brillo; oficinas y sus salas: moqueta azul apagada
 TILE = ramp("#55615c", "#59655f", "#5d6963", "#616d67")[dither_levels(0.3 + periodic(64, 501, ((12, 1.0), (4, 0.3))) * 0.4, 4, 0.25)].copy()
 for g in (0, 32):
     TILE[:, g] = hexc("#414c47"); TILE[g, :] = hexc("#414c47"); TILE[1:, g + 1] = hexc("#6f7b75"); TILE[g + 1, 1:] = hexc("#6f7b75")
@@ -58,13 +58,9 @@ CARPET = ramp("#3a4258", "#3d455c", "#404860", "#434b63")[dither_levels(0.35 + p
 cr = rng(503).random((64, 64)); CARPET[cr > 0.992] = hexc("#4b5470")
 chk = (np.add.outer(np.arange(64) // 32, np.arange(64) // 32) % 2 == 1)        # placas de moqueta de 2x2 casillas, claras y oscuras alternadas (como en MGS1)
 CARPET[chk] = (CARPET[chk].astype(int) - 9).clip(0, 255).astype(np.uint8)
-PLATE = ramp("#4a5456", "#4e585a", "#525c5e", "#566062")[dither_levels(0.3 + periodic(64, 311, ((10, 1.0), (3, 0.3))) * 0.45, 4, 0.25)].copy()
-for g in (0, 32):
-    PLATE[:, g] = hexc("#3b4446"); PLATE[g, :] = hexc("#3b4446"); PLATE[1:, g + 1] = hexc("#626d6f"); PLATE[g + 1, 1:] = hexc("#626d6f")
 F.paint(HALL | CORR5 | door_cells(OFFICE_DOOR) | cells(2, 14, 35, 16), TILE)  # (tambien bajo la pared de cristal, que deja verlo)                          # (por la puerta 5, oscuro: da a otro mapa)
 F.paint(MEN | WOMEN | door_cells(MEN_DOOR) | door_cells(WOMEN_DOOR), WCF)
-F.paint(OFFICE | set().union(*LANES) | cells(2, 43, 35, 44), CARPET)
-F.paint(set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS for k in range(2)}, PLATE)
+F.paint(OFFICE | set().union(*LANES, *L_ROOMS, *R_ROOMS) | cells(2, 43, 35, 44) | {(x, yb - k) for x, yb in GLASS for k in range(2)}, CARPET)   # (las salas, tambien enmoquetadas)
 
 # =============================== MUROS ===============================
 FACES = [(2, 9, 4, "tile", False), (28, 35, 4, "tile", False), (11, 14, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
