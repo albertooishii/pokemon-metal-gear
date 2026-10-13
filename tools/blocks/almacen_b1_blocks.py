@@ -60,7 +60,7 @@ chk = (np.add.outer(np.arange(64) // 32, np.arange(64) // 32) % 2 == 1)        #
 CARPET[chk] = (CARPET[chk].astype(int) - 9).clip(0, 255).astype(np.uint8)
 F.paint(HALL | CORR5 | door_cells(OFFICE_DOOR) | cells(2, 14, 35, 16), TILE)  # (tambien bajo la pared de cristal, que deja verlo)                          # (por la puerta 5, oscuro: da a otro mapa)
 F.paint(MEN | WOMEN | door_cells(MEN_DOOR) | door_cells(WOMEN_DOOR), WCF)
-RUG = cells(12, 21, 25, 37)                                                     # moqueta solo en el centro de las oficinas (las mesas) y en las salas, como
+RUG = cells(13, 22, 24, 36)                                                     # moqueta solo en el centro de las oficinas (las mesas) y en las salas, como
 F.paint(OFFICE | set().union(*LANES) | cells(2, 43, 35, 44), TILE)              #   en MGS1; el resto, las baldosas del pasillo
 F.paint(RUG | set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS for k in range(2)}, CARPET)
 
