@@ -12,7 +12,7 @@ Uso: python3 tools/blocks/almacen_b1_blocks.py"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
-from sotano import Floor, OUT, A, hexc, ramp, periodic, cells, WCF
+from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, WCF
 from hangar_rooms import Room
 from paintlib import dither_levels, rng
 from fr_muebles import bw_pc
@@ -103,8 +103,15 @@ for (x, yb, _), lbl in ((MEN_DOOR, "#5b84b0"), (WOMEN_DOOR, "#b05b6a")):
 # =============================== OBJETOS ===============================
 def shelf(x, y, goods="ammo", w=2): Room.shelf(F, x, y, w, rows=1, rise=32, goods=goods)
 # aseos: vateres contra el fondo y lavamanos colgados del muro
-for x0 in (2, 28):
+def partition(x, y0, y1):                                                         # mampara entre vateres (de una casilla de alto, vista desde arriba): el canto de
+    X = x * A + 6; T, B = y0 * A - A, (y1 + 1) * A - A                            #   arriba claro, del muro hasta su punta, y la punta de frente, en sombra
+    R(X, T, X + 4, B, "#b9bfb6"); R(X, T, X + 1, B, "#d6dbd2"); R(X + 3, T, X + 4, B, "#8f968d")
+    for k, yy in enumerate(range(B, B + A)): R(X, yy, X + 4, yy + 1, lerp("#9aa198", "#767d74", k / (A - 1)))
+    R(X + 4, T + 4, X + 7, B + A, (8, 12, 22, 70)); F.shadow(X, B + A, X + 4, 4)                      # su sombra, a la derecha y abajo
+    F.block(x, y0, 1, y1 - y0 + 1)
+for x0 in (2, 28):                                                              # cada vater en su cubiculo
     for x in (x0, x0 + 2, x0 + 4): F.toilet(x, 5)
+    for x in (x0 + 1, x0 + 3, x0 + 5): partition(x, 5, 6)
     F.sink(x0 + 6, 3)
 # oficinas (MGS1): mesas con ordenador en U alrededor de una isla de impresoras, estanterias contra la pared de cristal y muebles crema
 for x, y in ((12, 20), (22, 20), (12, 36), (22, 36)): Room.desk(F, x, y, 4, "pc")
