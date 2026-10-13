@@ -76,7 +76,9 @@ for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
     x0, x1 = (xs[0], xs[1] + 1) if xs == LX else (xs[0] - 1, xs[1])            # (con el tabique)
     if a > 20: FACES.append((x0, x1, a - 1, "lab", True, SH))                   # el muro del fondo de cada sala (el de la primera, el de cristal)
     if f: FACES.append((x0, x1, f, "lab", True, SH))                            # y el de delante
-BEHIND = cells(2, 11, 9, 12) | cells(28, 11, 35, 12) | cells(2, 46, 35, 47) | set().union(*(cells(*((LX[0], f - 1, LX[1] + 1, f - 1) if xs == LX else (RX[0] - 1, f - 1, RX[1], f - 1))) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f))
+SPLIT = [(29, 29), (31, 35)]                                                    # sala de nivel 5 de la derecha: un tabique abajo (fila 42), de un cuadro, un hueco y
+FACES += [(a, b, 42, "lab", True, SH) for a, b in SPLIT]                        #   hasta la pared (detras, las cajas de acero)
+BEHIND = cells(29, 41, 29, 41) | cells(31, 41, 35, 41) | cells(2, 11, 9, 12) | cells(28, 11, 35, 12) | cells(2, 46, 35, 47) | set().union(*(cells(*((LX[0], f - 1, LX[1] + 1, f - 1) if xs == LX else (RX[0] - 1, f - 1, RX[1], f - 1))) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f))
 CAPS = [(0, 1, 0, H - 1), (36, 37, 0, H - 1), (2, 35, 0, 1),                   # muros de fuera
         (10, 10, 2, 13), (15, 27, 2, 10)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
 CAPS += [(9, 9, a - SH if a > 20 else 17, f or 45) for a, _, f in LEFT] + [(28, 28, a - SH if a > 20 else 17, f or 45) for a, _, f in RIGHT]   # (los de arriba suben sobre la pared de cristal)   # tabiques de las salas (los minipasillos, abiertos)
@@ -140,7 +142,7 @@ shelf(24, 20, "shells", 3); shelf(10, 20, "ammo", 3)
 Room.steel_boxes(F, 2, 20, 2); shelf(6, 20, "ammo")                             # nivel 4: caja de carton B y racion
 shelf(2, 30, "shells"); Room.desk(F, 6, 32, 3, "pc")                            # nivel 6: medicina
 Room.steel_boxes(F, 29, 20, 3, 3); shelf(33, 20, "ammo")                        # nivel 3: municion y el Electrizador (el maletin, un evento)
-shelf(29, 32, "ammo"); shelf(34, 32, "shells"); Room.steel_boxes(F, 29, 43, 3, 3)   # nivel 5: municion y racion
+shelf(29, 32, "ammo"); shelf(34, 32, "shells"); Room.steel_boxes(F, 32, 43, 3, 3)   # nivel 5: municion y racion
 # nivel 5 de la izquierda: el punto de descanso (el PC de los Centros Pokemon en la esquina, el catre y una estanteria)
 pcs = bw_pc(); PCX, PCY = 2, 40
 F.shadow(PCX * A + 2, (PCY + 1) * A - 3, (PCX + 1) * A - 2, 3); F.obj.alpha_composite(pcs, (PCX * A + (A - pcs.width) // 2, (PCY + 1) * A - 1 - pcs.height))
