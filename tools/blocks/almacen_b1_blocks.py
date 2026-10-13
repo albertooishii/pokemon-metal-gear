@@ -48,7 +48,7 @@ def door_cells(d): return {(d[0] + i, d[1] - k) for i in range(2) for k in range
 FACE_DOOR_CELLS = set().union(*(door_cells(d) for d in FACE_DOORS)) | {(x, yb - k) for x, yb in GLASS for k in range(2)}
 
 # =============================== SUELOS ===============================
-# pasillo elegante: baldosas grandes pulidas (2x2 casillas) con brillo; oficinas y sus salas: moqueta azul apagada
+# pasillo elegante (y las oficinas): baldosas grandes pulidas (2x2 casillas) con brillo; moqueta azul apagada en el centro de las oficinas y en las salas
 TILE = ramp("#55615c", "#59655f", "#5d6963", "#616d67")[dither_levels(0.3 + periodic(64, 501, ((12, 1.0), (4, 0.3))) * 0.4, 4, 0.25)].copy()
 for g in (0, 32):
     TILE[:, g] = hexc("#414c47"); TILE[g, :] = hexc("#414c47"); TILE[1:, g + 1] = hexc("#6f7b75"); TILE[g + 1, 1:] = hexc("#6f7b75")
@@ -60,7 +60,9 @@ chk = (np.add.outer(np.arange(64) // 32, np.arange(64) // 32) % 2 == 1)        #
 CARPET[chk] = (CARPET[chk].astype(int) - 9).clip(0, 255).astype(np.uint8)
 F.paint(HALL | CORR5 | door_cells(OFFICE_DOOR) | cells(2, 14, 35, 16), TILE)  # (tambien bajo la pared de cristal, que deja verlo)                          # (por la puerta 5, oscuro: da a otro mapa)
 F.paint(MEN | WOMEN | door_cells(MEN_DOOR) | door_cells(WOMEN_DOOR), WCF)
-F.paint(OFFICE | set().union(*LANES, *L_ROOMS, *R_ROOMS) | cells(2, 43, 35, 44) | {(x, yb - k) for x, yb in GLASS for k in range(2)}, CARPET)   # (las salas, tambien enmoquetadas)
+RUG = cells(12, 21, 25, 37)                                                     # moqueta solo en el centro de las oficinas (las mesas) y en las salas, como
+F.paint(OFFICE | set().union(*LANES) | cells(2, 43, 35, 44), TILE)              #   en MGS1; el resto, las baldosas del pasillo
+F.paint(RUG | set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS for k in range(2)}, CARPET)
 
 # =============================== MUROS ===============================
 FACES = [(2, 9, 4, "tile", False), (28, 35, 4, "tile", False), (11, 14, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
