@@ -36,6 +36,90 @@ module MGElectric
 end
 EventHandlers.add(:on_player_step_taken, :mg_electric, proc { MGElectric.stepped })
 
+# La corriente que se ve: el brillo azul entre las lamas (Graphics/Pictures/b2_electro, de tools/electro_glow.py, desde la casilla de GLOW), con
+# un pulso que recorre el pasillo, y rayos que saltan por la rejilla. Va por tandas (STEPS, en el orden en que se apagan: la de abajo, desde
+# sus extremos hacia la T, y el pasillo de abajo arriba, de 4 en 4 filas); al reventar la llave, shutdown las apaga con la camara subiendo hasta Snake
+module MGCurrent
+  GLOW = { 95 => ["b2_electro", 15, 19] }
+  STEPS = { 95 => (0..3).map { |k| [[15 + (4 * k), 48, [18 + (4 * k), 27].min, 50], [[42 - (4 * k), 32].max, 48, 45 - (4 * k), 50]] } +
+                  [[[28, 47, 31, 50]]] + 43.step(19, -4).map { |y| [[28, y, 31, y + 3]] } }
+  HALO, CORE, SPARK = Color.new(90, 150, 255, 90), Color.new(205, 230, 255), Color.new(255, 245, 190)
+  module_function
+
+  def steps = STEPS[$game_map&.map_id]
+  def cut = MGElectric.on? ? 0 : (@cut || steps.size)                    # tandas ya apagadas
+
+  def hold = (@cut = 0)
+  def shutdown
+    steps.each_with_index do |rects, k|
+      @dying = k                                                           # (parpadea mientras la camara llega)
+      x0, y0, x1, y1 = k <= 4 ? [28, 46, 31, 46] : rects[0]               # (la de abajo se ve desde la T)
+      MGCam.look((x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2, k == 0 ? 1.0 : 0.35)
+      @cut = k + 1; @dying = nil
+    end
+    MGCam.look($PokemonGlobal.mg_pokerun[:x], $PokemonGlobal.mg_pokerun[:y], 0.6) if MGPokeRun.active?   # (hasta Snake, que espera arriba)
+  ensure
+    @cut = @dying = nil
+  end
+
+  def draw
+    g = GLOW[$game_map&.map_id]
+    return dispose if !g || cut >= steps.size
+    name, gx, gy = g
+    if !@glow
+      @bmp = RPG::Cache.picture(name)
+      @glow = steps.map { |rects| rects.map { |r| Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = @bmp; s.z = 0; s.src_rect.set((r[0] - gx) * 32, (r[1] - gy) * 32, (r[2] - r[0] + 1) * 32, (r[3] - r[1] + 1) * 32) } } }
+      @bolts = Sprite.new(Spriteset_Map.viewport); @bolts.bitmap = Bitmap.new(@bmp.width, @bmp.height); @bolts.z = 1
+      @next = 0
+    end
+    sx = ((gx * Game_Map::REAL_RES_X) - $game_map.display_x) / Game_Map::X_SUBPIXELS
+    sy = ((gy * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS
+    t, n = System.uptime, cut
+    steps.each_with_index do |rects, k|
+      @glow[k].each_with_index do |s, i|
+        s.x = sx + ((rects[i][0] - gx) * 32); s.y = sy + ((rects[i][1] - gy) * 32)
+        s.visible = k >= n && (k != @dying || (t * 15).to_i.even?)
+        s.opacity = (255 * (0.45 + (0.35 * Math.sin((t * 10) - (k * 1.1))))).to_i
+      end
+    end
+    @bolts.x, @bolts.y = sx, sy
+    return if t < @next
+    @next = t + 0.18; @bolts.bitmap.clear
+    lit = steps.each_with_index.select { |_, k| k >= n && k != @dying }.flat_map(&:first)
+    3.times { bolt(lit.sample, gx, gy) } if !lit.empty?
+  end
+
+  # un rayo en zigzag (en pixeles de arte, 2x2) a lo largo de su tramo, con su halo y chispas en la punta
+  def bolt(r, gx, gy)
+    x0, y0, x1, y1 = r
+    vert = x0 >= 28 && x1 <= 31 && y1 <= 47
+    zx0, zy0, zx1, zy1 = vert ? [28, 19, 31, 47] : [15, 48, 45, 50]
+    x, y = (x0 + rand * (x1 - x0 + 1)) * 16, (y0 + rand * (y1 - y0 + 1)) * 16
+    pts = [[x, y]]
+    rand(8..16).times do
+      w = [2, 3].sample; j = rand(-2..2); x += vert ? j : w; y += vert ? w : j
+      x = x.clamp((zx0 * 16) + 3, ((zx1 + 1) * 16) - 4); y = y.clamp((zy0 * 16) + 2, ((zy1 + 1) * 16) - 4)
+      pts << [x, y]
+    end
+    b = @bolts.bitmap
+    pts = pts.map { |px, py| [((px - (gx * 16)).to_i * 2), ((py - (gy * 16)).to_i * 2)] }
+    [[HALO, 6, -2], [CORE, 2, 0]].each do |c, w, o|
+      pts.each_cons(2) do |(ax, ay), (bx, by)|
+        n = [(bx - ax).abs, (by - ay).abs, 1].max
+        (0..n).each { |i| b.fill_rect((ax + ((bx - ax) * i / n)) / 2 * 2 + o, (ay + ((by - ay) * i / n)) / 2 * 2 + o, w, w, c) }
+      end
+    end
+    ex, ey = pts.last
+    6.times { b.fill_rect(ex + (rand(-5..5) * 2), ey + (rand(-5..5) * 2), 2, 2, SPARK) }
+  end
+
+  def dispose
+    return if !@glow
+    @glow.flatten.each(&:dispose); @bolts.bitmap.dispose; @bolts.dispose
+    @glow = @bolts = nil
+  end
+end
+
 # El recorrido del Pokemon: se le maneja a el (el charset de Snake pasa a su seguidor, Followers/<especie>) y Snake se queda quieto donde
 # estaba (el evento STAND, con su charset). En la llave de alto voltaje (sus eventos llaman a MGPokeRun.panel) la revienta y se vuelve a Snake
 module MGPokeRun
@@ -132,10 +216,12 @@ module MGPokeRun
     elsif active?
       name = $PokemonGlobal.mg_pokerun[:name]
       pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(255, 235, 120, 220), 12); $game_screen.start_shake(5, 10, 10)
+      MGCurrent.hold                                                       # (sigue encendida hasta el apagado)
       $game_switches[MGElectric::SW_OFF] = true                            # (primero se ve: la consola reventada y echando chispas)
       MGTiles.apply_story($game_map); $game_map.refresh
       pbWait(0.8)
       pbMessage(_INTL("¡{1} ha soltado una descarga sobre la llave de alto voltaje y la ha reventado!", name))
+      MGCurrent.shutdown                                                   # (la corriente se va apagando, hasta donde espera Snake)
       pbMessage(_INTL("El suelo del pasillo ya no tiene corriente."))
       finish
     else
@@ -160,6 +246,7 @@ class Scene_Map
   def updateSpritesets(*args)
     __mg_pokerun_update_spritesets(*args)
     MGPokeRun.update
+    MGCurrent.draw
   end
 end
 
