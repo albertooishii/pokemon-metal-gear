@@ -24,7 +24,7 @@ F = Floor(W, H); R = F.R
 LIFT = (18, 19)                                                                 # ascensor: cabina x0 = 16, y0 = 6 (ascensor.rb)
 CAB_X0, CAB_Y0 = LIFT[0] - 2, 6
 MEN, WOMEN = cells(2, 5, 9, 9), cells(28, 5, 35, 9)                             # aseos (las dos ultimas filas, detras de su muro de delante)
-CORR5 = cells(11, 5, 13, 10)                                                    # pasillo a la puerta de nivel 5 (sala del Comandante), abierto al pasillo
+CORR5 = cells(11, 5, 14, 10)                                                    # pasillo a la puerta de nivel 5 (sala del Comandante), abierto al pasillo
 HALL = cells(2, 11, 35, 13)                                                     # pasillo elegante
 OFFICE = cells(10, 17, 27, 44)                                                  # oficinas (moqueta)
 SH = 2                                                                          # alto de los muros de las salas (como en el B2)
@@ -33,7 +33,7 @@ LX, RX = (2, 8), (29, 35)                                                       
 LEFT = [(17, 20, 22), (27, 30, 32), (37, 44, None)]                             # 4, 6 y 5 (descanso)
 RIGHT = [(17, 22, 24), (29, 44, None)]                                          # 3 (Electrizador) y 5
 L_LANES, R_LANES = [(23, 24), (33, 34)], [(25, 26)]                             # minipasillos, abiertos a las oficinas
-DOOR5 = (11, 4, 5)                                                              # puerta de nivel 5 (x, pie, nivel): a otro mapa
+DOOR5 = (12, 4, 5)                                                              # puerta de nivel 5 (x, pie, nivel): a otro mapa
 MEN_DOOR, WOMEN_DOOR, OFFICE_DOOR = (6, 10, 0), (30, 10, 0), (18, 16, 0)         # aseos y entrada de las oficinas (sin tarjeta)
 L_DOORS = [(5, 22, 4), (5, 26, 6), (5, 36, 5)]                                  # de cristal (x, pie, nivel): hacia abajo / hacia arriba
 R_DOORS = [(32, 24, 3), (32, 28, 5)]
@@ -65,8 +65,8 @@ F.paint(OFFICE | set().union(*LANES) | cells(2, 43, 35, 44), CARPET)
 F.paint(set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS for k in range(2)}, PLATE)
 
 # =============================== MUROS ===============================
-FACES = [(2, 9, 4, "tile", False), (28, 35, 4, "tile", False), (11, 13, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
-         (2, 9, 10, "wood", True), (14, 27, 10, "wood", True), (28, 35, 10, "wood", True),     # muro del pasillo elegante (con el ascensor)
+FACES = [(2, 9, 4, "tile", False), (28, 35, 4, "tile", False), (11, 14, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
+         (2, 9, 10, "wood", True), (15, 27, 10, "wood", True), (28, 35, 10, "wood", True),     # muro del pasillo elegante (con el ascensor)
          (2, 9, 16, "lab", True), (10, 27, 16, "glass", True), (28, 35, 16, "lab", True),       # pared de las oficinas: cristal en medio
          (2, 35, 45, "lab", True)]                                                               # muro de abajo
 for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
@@ -75,7 +75,7 @@ for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
     if f: FACES.append((x0, x1, f, "lab", True, SH))                            # y el de delante
 BEHIND = cells(2, 8, 9, 9) | cells(28, 8, 35, 9) | cells(2, 43, 35, 44) | set().union(*(cells(*((LX[0], f - 1, LX[1] + 1, f - 1) if xs == LX else (RX[0] - 1, f - 1, RX[1], f - 1))) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f))
 CAPS = [(0, 1, 0, H - 1), (36, 37, 0, H - 1), (2, 35, 0, 1),                   # muros de fuera
-        (10, 10, 2, 10), (14, 27, 2, 7)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
+        (10, 10, 2, 10), (15, 27, 2, 7)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
 CAPS += [(9, 9, a - SH if a > 17 else 17, f or 42) for a, _, f in LEFT] + [(28, 28, a - SH if a > 17 else 17, f or 42) for a, _, f in RIGHT]   # tabiques de las salas (los minipasillos, abiertos)
 for a_, b_, yb, _, top, *rw in FACES:                                            # techo sobre los fondos sin tapa
     rows = rw[0] if rw else 3
@@ -91,7 +91,7 @@ R(2 * A, 46 * A + 2, 36 * A, 47 * A, "#262d33")
 Room.plaque(F, DOOR5[0] * A + A - 4, (DOOR5[1] - 2) * A + 3, DOOR5[2]); F.reader((DOOR5[0] + 2) * A + 2, (DOOR5[1] + 1) * A - 27)
 for x, yb, lv in L_DOORS + R_DOORS: F.reader((x + 1) * A + 2, (yb + 1) * A - 27)
 # lamparas de pared del pasillo elegante (MGS1: apliques con luz azulada) y la luz que echan sobre la madera
-LAMPS = [c for x, _, _ in (MEN_DOOR, WOMEN_DOOR) for c in ((x + 1) * A - 40, (x + 1) * A + 40)] + [(LIFT[0] + 1) * A + d for d in (-72, 72)]   # (a los lados de
+LAMPS = [c for x, _, _ in (MEN_DOOR, WOMEN_DOOR) for c in ((x + 1) * A - 40, (x + 1) * A + 40)] + [(LIFT[0] + 1) * A + d for d in (-56, 56)]   # (a los lados de
 for cx in LAMPS:                                                                                                                                 #   cada puerta)
     X, Y = cx - 4, 8 * A + 10
     R(X - 4, Y - 6, X + 12, Y + 14, (150, 210, 220, 40)); R(X - 2, Y - 3, X + 10, Y + 10, (150, 210, 220, 50))
