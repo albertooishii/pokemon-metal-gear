@@ -131,7 +131,7 @@ def almacen_b2_events
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)
   gx, gy = AB2["doors"]["gas"]
   use = cmds { se "Door enter"; move(60, OPEN_LEAF); switch SW_B2_GAS_DOOR, true }
-  leaf_door(ev, 60, gx, gy, "door_gas", SW_B2_GAS_DOOR, "Puerta", use, block_gap: 2, on_top: true)
-  (0..2).each { |k| ev[63 + k] = event(63 + k, "Puerta", gx + 1, gy - k, [page(graphic: "door_block", dir: 2, list: use), page(switch: SW_B2_GAS_DOOR, through: true)]) }
+  leaf_door(ev, 60, gx, gy, "door_gas", SW_B2_GAS_DOOR, "Puerta", use, block_gap: false, on_top: true)   # (solo la fila de la hoja: se llega hasta ella por los dos lados)
+  ev[63] = event(63, "Puerta", gx + 1, gy, [page(graphic: "door_block", dir: 2, list: use), page(switch: SW_B2_GAS_DOOR, through: true)])
   ev
 end

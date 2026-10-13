@@ -56,15 +56,15 @@ module MGPokeRun
     MGElectric.inside?($game_player.x + { 4 => -1, 6 => 1 }.fetch($game_player.direction, 0), $game_player.y + { 8 => -1, 2 => 1 }.fetch($game_player.direction, 0))
   end
 
-  # cada fotograma: el aviso de abajo ("A: enviar a ..." / "B: volver con Snake") y sus botones
+  # cada fotograma: los botones (A desde el borde de la rejilla, con su aviso sobre Snake: MGAction; B, volver) y el aviso de abajo, como el
+  # de accion (el boton y el texto, sin fondo)
   def update
     free = !$game_system.map_interpreter.running? && !$game_temp.message_window_showing && !$game_temp.in_menu && !$game_player.moving? && !MGCodec.busy?
-    text = active? ? _INTL("B: volver con Snake") : at_edge? ? _INTL("A: enviar a {1}", MGElectric.runner.name) : nil
-    hint(text)
-    return if !free || !text
+    hint(active? ? _INTL("Volver con Snake") : nil)
+    return if !free
     if active? && Input.trigger?(Input::BACK)
       pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish
-    elsif !active? && Input.trigger?(Input::USE)
+    elsif !active? && at_edge? && Input.trigger?(Input::USE)
       offer
     end
   end
@@ -72,14 +72,15 @@ module MGPokeRun
   def hint(text)
     if !text then @hint.visible = false if @hint && !@hint.disposed?; return; end
     if !@hint || @hint.disposed?
-      @hvp = Viewport.new(0, 0, Graphics.width, Graphics.height); @hvp.z = 99000
-      @hint = Sprite.new(@hvp); @hint.bitmap = Bitmap.new(Graphics.width, 28); @hint.y = Graphics.height - 36; @htext = nil
+      @hvp = Viewport.new(0, 0, Graphics.width, Graphics.height); @hvp.z = 4800
+      @hint = Sprite.new(@hvp); @hint.bitmap = Bitmap.new(Graphics.width, 44); pbSetSystemFont(@hint.bitmap); @hint.y = Graphics.height - 52; @htext = nil
     end
     @hint.visible = true
     return if text == @htext
     @htext = text; b = @hint.bitmap; b.clear
-    pbSetSmallFont(b); w = b.text_size(text).width + 24; x = (Graphics.width - w) / 2
-    b.fill_rect(x, 0, w, 28, Color.new(10, 14, 20, 170)); b.font.color = Color.new(230, 238, 242); b.draw_text(x, 2, w, 24, text, 1)
+    icon = RPG::Cache.picture("boton_b"); w = icon.width + 6 + b.text_size(text).width; x = (Graphics.width - w) / 2
+    b.blt(x, 2, icon, Rect.new(0, 0, icon.width, icon.height))
+    pbDrawTextPositions(b, [[text, x + icon.width + 6, 7, :left, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
   end
 
   # una torreta de vigilancia lo ha visto (camaras.rb): vuelve con Snake y el recorrido, otra vez
@@ -138,6 +139,13 @@ end
 
 class PokemonGlobalMetadata
   attr_accessor :mg_pokerun                                              # el recorrido del Pokemon por el pasillo electrificado (MGPokeRun)
+end
+
+# mientras se maneja al Pokemon, el veneno no cuenta sus pasos (Essentials: :poison_party)
+_mg_poison = EventHandlers.class_variable_get(:@@events)[:on_player_step_taken_can_transfer]&.instance_variable_get(:@callbacks)&.[](:poison_party)
+if _mg_poison
+  EventHandlers.remove(:on_player_step_taken_can_transfer, :poison_party)
+  EventHandlers.add(:on_player_step_taken_can_transfer, :poison_party, proc { |handled| _mg_poison.call(handled) if !MGPokeRun.active? })
 end
 
 class Scene_Map
