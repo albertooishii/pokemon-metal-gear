@@ -122,10 +122,11 @@ def almacen_b2_events
   ev[106] = event(106, "Snake", 0, 0, [page(through: true)])
   [107, 108].each_with_index { |id, k| ev[id] = event(id, "Llave de alto voltaje", 16 + k, 10, [page(list: cmds { script "MGPokeRun.panel" })]) }
   ev[109] = event(109, "Chispas", 16, 9, [page(switch: SW_B2_POWER_OFF, graphic: "sparks_panel", step_anime: true, through: true, on_top: true)])   # (reventada)
-  # las torretas de vigilancia del pasillo electrificado (en MGS1 disparan): aqui solo vigilan el recorrido del Pokemon; si lo ven, vuelve
-  # con Snake (camaras.rb / electrico.rb). Dos en los muros del pasillo y dos en el de abajo
-  ev[110] = camera(110, 27, 27, 4, side: "este", turret: true); ev[111] = camera(111, 32, 34, 4, side: "oeste", turret: true)
-  ev[112] = camera(112, 20, 47, 3, turret: true); ev[113] = camera(113, 43, 47, 3, turret: true)
+  # las torretas de vigilancia (en MGS1 disparan), donde en el original: tres en el muro de las salas de la izquierda y dos en el de la
+  # pared oeste, mirando a la sala de oficinas, y dos abajo a la derecha, delante de la camara estanca de Hal. Aqui solo vigilan el
+  # recorrido del Pokemon; si lo ven, vuelve con Snake (camaras.rb / electrico.rb)
+  [[110, 13, 20, 4, "oeste"], [111, 13, 31, 4, "oeste"], [112, 13, 42, 4, "oeste"], [113, 1, 37, 5, "este"], [114, 1, 45, 5, "este"],
+   [115, 47, 47, 3, nil], [116, 52, 47, 3, nil]].each { |id, x, y, r, side| ev[id] = camera(id, x, y, r, side: side, turret: true) }
   # la puerta del gas: dos hojas de cristal verdoso (door_gas.py), sin tarjeta; abierta, se quedan sobre el muro. La casilla de la derecha del hueco,
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)
   gx, gy = AB2["doors"]["gas"]
