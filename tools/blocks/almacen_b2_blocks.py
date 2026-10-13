@@ -200,7 +200,8 @@ STAGES, _snaps = [], [(G.copy(), np.asarray(F.obj).copy())]
 def stage(name):                                                                # las casillas que ha cambiado este tiempo de la escena
     (g0, o0), g1, o1 = _snaps[-1], G.copy(), np.asarray(F.obj).copy()
     dg = (g0 != g1).any(-1).reshape(H, A, W, A).any((1, 3)); do = (o0 != o1).any(-1).reshape(H, A, W, A).any((1, 3))
-    STAGES.append((name, sorted((int(x), int(y)) for y, x in zip(*np.where(dg | do))), g1, o1)); _snaps.append((g1, o1))
+    STAGES.append((name, sorted((int(x), int(y)) for y, x in zip(*np.where(dg | do))), g1, o1, g0, o0)); _snaps.append((g1, o1))
+def snap(): _snaps.append((G.copy(), np.asarray(F.obj).copy()))                 # (el estado de partida del siguiente tiempo, si entre medias se ha dibujado mas)
 # los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
 # pared, 5 boca abajo, 6 tirado con la cabeza hacia arriba) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
 # la esquina; SMASHED: el que el Ninja estrella contra el muro, a la derecha de la puerta del laboratorio
@@ -253,6 +254,19 @@ for k, (dx, w) in enumerate(((3, 3), (2, 3), (1, 3), (0, 6), (2, 4), (1, 3), (1,
 sd.rectangle((X0 + 11, Y0 + 7, X0 + 22, Y0 + 8), fill="#1a1f23"); sd.rectangle((X0 + 14, Y0 + 8, X0 + 15, Y0 + 20), fill="#8a1f1f"); sd.rectangle((X0 + 12, Y0 + 4, X0 + 17, Y0 + 8), fill="#d44a40")   # la palanca
 for k, c in enumerate(("#e35548", "#e0b040", "#5fc47a")): sd.rectangle((X0 + 4 + k * 6, Y1 - 9, X0 + 7 + k * 6, Y1 - 6), fill=c)
 Room.sprite(F, 16, 9, 2, sw)
+snap()                                                                          # reventada por el Pokemon (la llave apagada): quemada, rota y echando chispas
+CX0, CY0 = 16 * A + 1, 11 * A - 1 - 45                                          #   (las chispas: un evento)
+for py in range(CY0 + 6, CY0 + 46):
+    for px in range(CX0 - 4, CX0 + 34):
+        d_ = ((px - CX0 - 15) ** 2 / 300 + (py - CY0 - 26) ** 2 / 420) ** 0.5 + (rng(px * 17 + py).random() - 0.5) * 0.4
+        if d_ < 1.0: R(px, py, px + 1, py + 1, (14, 16, 18, int(170 * (1 - d_) + 40)))
+R(CX0 + 7, CY0 + 3, CX0 + 23, CY0 + 9, "#1d2a30")                               # el visor, apagado y roto
+for k in range(6): R(CX0 + 9 + k * 2, CY0 + 4 + (k % 3), CX0 + 10 + k * 2, CY0 + 5 + (k % 3), "#8fb7c2")
+R(CX0 + 11, CY0 + 20, CX0 + 23, CY0 + 22, "#3a2a24"); R(CX0 + 15, CY0 + 22, CX0 + 17, CY0 + 29, "#4a1f1c")   # la palanca, partida y chamuscada
+for k in range(3): R(CX0 + 7 + k * 6, CY0 + 35, CX0 + 10 + k * 6, CY0 + 38, "#2b2321")                         # las luces, fundidas
+for k in range(12): R(CX0 + 6 + k, CY0 + 14 + k, CX0 + 7 + k, CY0 + 15 + k, "#9aa4ab")                          # una raja en la chapa
+for px_, py_, c in ((CX0 + 12, CY0 + 30, "#ff9a2e"), (CX0 + 18, CY0 + 27, "#ffd84a"), (CX0 + 9, CY0 + 24, "#ff9a2e")): R(px_, py_, px_ + 1, py_ + 1, c)
+stage("consola")
 F.shadow(14 * A + 2, 9 * A + 8, 16 * A - 2, 4); F.shadow(18 * A + 2, 9 * A + 8, 20 * A - 2, 4)
 # muebles (de hangar_rooms.Room, sobre este mapa): estanterias contra el muro del fondo de cada sala, mesas con ordenador y cajas;
 # libres las columnas de las puertas (x 22-23 a la izquierda, 36-37 a la derecha) y los minipasillos
@@ -297,13 +311,15 @@ FLOOR = (AIR_FLOOR | CORR | HALL | STRIP | SAFE | SW_FLOOR | AIR2 | SALA | DEAD 
 WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS) | CABIN
 # la escena del Ninja: cada tiempo, sus casillas (suelo y objetos) como baldosas aparte, y el mapa, limpio (como antes de los gritos)
 gsw, osw = {}, {}
-for name, cl, g1, o1 in STAGES:
+for name, cl, g1, o1, _, _ in STAGES:
     for x, y in cl:
         sl = (slice(y * A, (y + 1) * A), slice(x * A, (x + 1) * A))
         gsw[f"{name}_{x}_{y}_g"] = (x, y, g1[sl].copy()); osw[f"{name}_{x}_{y}_o"] = (x, y, Image.fromarray(o1[sl].copy()))
-g0, o0 = _snaps[0]
-for x, y in {c for _, cl, _, _ in STAGES for c in cl}:
-    sl = (slice(y * A, (y + 1) * A), slice(x * A, (x + 1) * A)); G[sl] = g0[sl]; F.obj.paste(Image.fromarray(o0[sl].copy()), (x * A, y * A))
+done = set()
+for _, cl, _, _, g0, o0 in STAGES:                                                # (cada casilla, como estaba antes del primer tiempo que la cambia)
+    for x, y in cl:
+        if (x, y) in done: continue
+        done.add((x, y)); sl = (slice(y * A, (y + 1) * A), slice(x * A, (x + 1) * A)); G[sl] = g0[sl]; F.obj.paste(Image.fromarray(o0[sl].copy()), (x * A, y * A))
 n = F.save("almacen_b2", "Shadow Moses Nuke B2", WALK, swaps=osw, gswaps=gsw)
 ex = json.load(open(OUT + "almacen_b2_blocks.json"))["extra"]
 pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT],
@@ -311,6 +327,6 @@ pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT],
        "left_doors": [list(d) for d in L_DOORS], "right_doors": [list(d) for d in R_DOORS],
        "glass": [[d[0], d[1], d[2], (d[0], d[1]) in GLASS_IN] for d in L_DOORS + R_DOORS ],      # puertas de cristal: x, pie, nivel, y si se ven desde dentro
        "bodies": [list(b[:3]) for b in BODIES], "dying": list(DYING[:2]), "smashed": list(SMASHED[:2]),
-       "story": [[name, [[x, y, ex[f"{name}_{x}_{y}_g"], None, ex[f"{name}_{x}_{y}_o"]] for x, y in cl]] for name, cl, _, _ in STAGES], "corridor": [28, 17, 31, 47], "strip": [15, 48, 49, 50]}
+       "story": [[name, [[x, y, ex[f"{name}_{x}_{y}_g"], None, ex[f"{name}_{x}_{y}_o"]] for x, y in cl]] for name, cl, _, _, _, _ in STAGES], "corridor": [28, 17, 31, 47], "strip": [15, 48, 49, 50]}
 json.dump(pts, open(OUT + "almacen_b2_points.json", "w"))
 print(f"almacen B2: {n} tiles; {len(WALK)} casillas transitables")

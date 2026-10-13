@@ -93,7 +93,7 @@ EventHandlers.add(:on_enter_map, :mg_gas_b2, proc { |_old| MGGasB2.update })
 # acaba, Snake vuelve a la camara estanca del ascensor a respirar y el gas envenena a los Pokemon. Barra "O2" arriba a la izquierda, como en
 # MGS1, en el gas o mientras no este llena. No corre en el codec, los mensajes ni los eventos (ni en los combates: el mapa no se actualiza)
 module MGO2
-  SECONDS = 90                                                         # lo que dura el aire en el gas
+  SECONDS = 33                                                         # lo que dura el aire en el gas (lo justo para que el Pokemon llegue a la llave)
   SAFE = { 95 => [29, 12] }                                            # donde vuelve a respirar (la camara estanca del ascensor)
   module_function
 
@@ -136,7 +136,7 @@ module MGO2
     return if w == @last
     @last = w; b = @spr.bitmap; b.clear
     b.fill_rect(0, 0, 164, 24, Color.new(10, 14, 20, 170))
-    pbSetSmallFont(b); b.font.color = Color.new(220, 235, 240); b.draw_text(6, 0, 34, 24, "O2")
+    pbSetSmallFont(b); b.font.color = Color.new(220, 235, 240); b.draw_text(6, 4, 34, 24, "O2")
     b.fill_rect(38, 7, 122, 10, Color.new(30, 40, 50))
     b.fill_rect(39, 8, w, 8, o2 > 0.25 ? Color.new(80, 170, 230) : Color.new(230, 80, 70))
   end

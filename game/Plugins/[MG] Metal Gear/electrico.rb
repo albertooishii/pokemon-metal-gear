@@ -16,17 +16,12 @@ module MGElectric
   def on? = !zones.nil? && !$game_switches[SW_OFF]
   def inside?(x, y) = zones.any? { |x0, y0, x1, y1| x.between?(x0, x1) && y.between?(y0, y1) }
   def immune?(pk) = pk.hasType?(:ELECTRIC) || pk.hasItem?(:ELECTIRIZER)
+  def runner = $player.party.find { |pk| !pk.fainted? && immune?(pk) }       # (el que puede cruzar)
 
   # al acabar cada paso
   def stepped
     return if @busy || !on? || !inside?($game_player.x, $game_player.y) || MGPokeRun.active?   # (el Pokemon la aguanta)
     @busy = true
-    if (runner = $player.party.find { |pk| !pk.fainted? && immune?(pk) })
-      pbMoveRoute($game_player, [PBMoveRoute::DIRECTION_FIX_ON, PBMoveRoute::BACKWARD, PBMoveRoute::DIRECTION_FIX_OFF], true)
-      pbMessage(_INTL("¡El suelo está electrificado!"))
-      MGPokeRun.start(runner) if pbConfirmMessage(_INTL("¿Quieres que {1} cruce el pasillo? Aguanta la electricidad.", runner.name))
-      return
-    end
     pbSEPlay("Battle damage super")
     $game_screen.start_shake(7, 14, 12); $game_screen.start_flash(Color.new(255, 235, 120, 190), 10)
     hit = $player.party.select { |pk| !pk.fainted? && pk.status == :NONE && !immune?(pk) }
@@ -34,6 +29,7 @@ module MGElectric
     pbMoveRoute($game_player, [PBMoveRoute::DIRECTION_FIX_ON, PBMoveRoute::BACKWARD, PBMoveRoute::DIRECTION_FIX_OFF], true)   # el paso atras, a donde estaba
     pbMessage(hit.empty? ? _INTL("¡El suelo está electrificado!") : _INTL("¡El suelo está electrificado! Una descarga recorre a tu equipo: tus Pokémon quedan paralizados."))
     pbMessage(_INTL("Snake: <fs=21>No puedo pasar por aquí mientras haya corriente...</fs>"))   # (para si: letra pequena)
+    MGPokeRun.offer                                                      # (y, si alguien la aguanta, mandarlo)
   ensure
     @busy = false
   end
@@ -49,6 +45,49 @@ module MGPokeRun
   def active? = !$PokemonGlobal&.mg_pokerun.nil?
   def snake_pos = (r = $PokemonGlobal.mg_pokerun) && [r[:x], r[:y]]
   def stand = (id = STAND[$game_map.map_id]) && $game_map.events[id]
+
+  # desde la casilla de antes de la rejilla (mirando hacia ella), con el boton A; o despues de pisarla
+  def offer
+    pk = MGElectric.runner or return
+    start(pk) if pbConfirmMessage(_INTL("¿Quieres que {1} cruce el pasillo? Aguanta la electricidad.", pk.name))
+  end
+  def at_edge?
+    return false if !MGElectric.on? || active? || !MGElectric.runner || MGElectric.inside?($game_player.x, $game_player.y)
+    MGElectric.inside?($game_player.x + { 4 => -1, 6 => 1 }.fetch($game_player.direction, 0), $game_player.y + { 8 => -1, 2 => 1 }.fetch($game_player.direction, 0))
+  end
+
+  # cada fotograma: el aviso de abajo ("A: enviar a ..." / "B: volver con Snake") y sus botones
+  def update
+    free = !$game_system.map_interpreter.running? && !$game_temp.message_window_showing && !$game_temp.in_menu && !$game_player.moving? && !MGCodec.busy?
+    text = active? ? _INTL("B: volver con Snake") : at_edge? ? _INTL("A: enviar a {1}", MGElectric.runner.name) : nil
+    hint(text)
+    return if !free || !text
+    if active? && Input.trigger?(Input::BACK)
+      pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish
+    elsif !active? && Input.trigger?(Input::USE)
+      offer
+    end
+  end
+
+  def hint(text)
+    if !text then @hint.visible = false if @hint && !@hint.disposed?; return; end
+    if !@hint || @hint.disposed?
+      @hvp = Viewport.new(0, 0, Graphics.width, Graphics.height); @hvp.z = 99000
+      @hint = Sprite.new(@hvp); @hint.bitmap = Bitmap.new(Graphics.width, 28); @hint.y = Graphics.height - 36; @htext = nil
+    end
+    @hint.visible = true
+    return if text == @htext
+    @htext = text; b = @hint.bitmap; b.clear
+    pbSetSmallFont(b); w = b.text_size(text).width + 24; x = (Graphics.width - w) / 2
+    b.fill_rect(x, 0, w, 28, Color.new(10, 14, 20, 170)); b.font.color = Color.new(230, 238, 242); b.draw_text(x, 2, w, 24, text, 1)
+  end
+
+  # una torreta de vigilancia lo ha visto (camaras.rb): vuelve con Snake y el recorrido, otra vez
+  def caught
+    pbSEPlay("MGS alert")
+    pbMessage(_INTL("¡Una torreta de vigilancia ha visto a {1}!", $PokemonGlobal.mg_pokerun[:name]))
+    pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish
+  end
 
   def start(pk)
     p = $game_player
@@ -99,6 +138,14 @@ end
 
 class PokemonGlobalMetadata
   attr_accessor :mg_pokerun                                              # el recorrido del Pokemon por el pasillo electrificado (MGPokeRun)
+end
+
+class Scene_Map
+  alias __mg_pokerun_update_spritesets updateSpritesets unless method_defined?(:__mg_pokerun_update_spritesets) || private_method_defined?(:__mg_pokerun_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_pokerun_update_spritesets(*args)
+    MGPokeRun.update
+  end
 end
 
 class Game_Player

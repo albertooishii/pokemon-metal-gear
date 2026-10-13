@@ -92,7 +92,9 @@ module MGCamera
     return if (@cool || 0) > System.uptime
     cameras.each do |c|
       next if MGLevel.map? && c.mg_camera_upper? != MGLevel.upper?($game_player)   # (otro piso)
-      next if !cells(c).include?([$game_player.x, $game_player.y])
+      next if c.mg_camera_tag?("torreta") && !MGPokeRun.active?                    # (las torretas del pasillo electrificado: solo vigilan el
+      next if !cells(c).include?([$game_player.x, $game_player.y])                #   recorrido del Pokemon; si lo ven, vuelve con Snake)
+      next MGPokeRun.caught if c.mg_camera_tag?("torreta")
       @cool = System.uptime + 3
       $scene.spriteset(c.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, c.x, c.y, true, 3)
       pbSEPlay("MGS alert")
