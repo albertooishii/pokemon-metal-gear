@@ -80,7 +80,7 @@ module MGPause
   ZONE_CALLS[95] = [-> { $game_self_switches[[95, 120, "B"]] }, {           # el laboratorio (B2), tras la llamada de Garganta Profunda (MGS1; el
     campbell: ["De momento, vamos a creer lo que nos dijo Garganta Profunda.",   #   misil por control remoto, aqui el Pokemon que aguante la electricidad)
                "Use un Pokémon que aguante la electricidad para destruir la centralita en la sección noroeste del sótano del segundo piso del Almacén de Cabezas Nucleares.",
-               "Asegúrese de que su Pokémon no es visto por las cámaras-pistola."],
+               "Asegúrese de que su Pokémon no es visto por las cámaras."],
     meryl: ["¿Garganta Profunda? No, no conozco a nadie con ese nombre.",
             "Snake: Ya veo...",
             "Me pregunto por qué trata de ayudarte.",
