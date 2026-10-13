@@ -39,7 +39,7 @@ SINGLE = {MEN_DOOR, WOMEN_DOOR}                                                 
 L_DOORS = [(5, 25, 4), (5, 29, 6), (5, 39, 5)]                                  # de cristal (x, pie, nivel): hacia abajo / hacia arriba
 R_DOORS = [(32, 27, 3), (32, 31, 5)]
 GLASS_IN = {(5, 29), (5, 39), (32, 31)}                                         # (las del muro del fondo de su sala: vistas desde dentro)
-FACE_DOORS = [DOOR5, MEN_DOOR, WOMEN_DOOR, OFFICE_DOOR]
+FACE_DOORS = [DOOR5, MEN_DOOR, WOMEN_DOOR]                                      # (la entrada de las oficinas, un hueco abierto en el cristal)
 def room_floor(xs, a, b): return cells(xs[0], a, xs[1], b)
 L_ROOMS = [room_floor(LX, a, b) for a, b, _ in LEFT]
 R_ROOMS = [room_floor(RX, a, b) for a, b, _ in RIGHT]
@@ -48,7 +48,7 @@ GLASS = {(d[0], d[1]) for d in L_DOORS + R_DOORS}
 def door_cols(d): return [d[0]] if d in SINGLE else [d[0], d[0] + 1]
 def door_cells(d): return {(x, d[1] - k) for x in door_cols(d) for k in range(3)}
 def door_cx(d): return (d[0] + (0.5 if d in SINGLE else 1)) * A               # (el centro de la puerta, en px de arte)
-FACE_DOOR_CELLS = set().union(*(door_cells(d) for d in FACE_DOORS)) | {(x, yb - k) for x, yb in GLASS for k in range(2)}
+FACE_DOOR_CELLS = set().union(*(door_cells(d) for d in FACE_DOORS + [OFFICE_DOOR])) | {(x, yb - k) for x, yb in GLASS for k in range(2)}
 
 # =============================== SUELOS ===============================
 # pasillo elegante (y las oficinas): baldosas grandes pulidas (2x2 casillas) con brillo; moqueta azul apagada en el centro de las oficinas y en las salas
@@ -90,6 +90,11 @@ F.door_gaps([(x, d[1]) for d in FACE_DOORS for x in door_cols(d)])
 for d in set(FACE_DOORS) - SINGLE:                                             # puertas de dos de ancho: un solo marco (sin el poste del medio)
     F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2))
 for x, yb, _ in L_DOORS + R_DOORS: F.glass_door(x, yb, (x, yb) in GLASS_IN)
+ox, oy = OFFICE_DOOR[0] * A, OFFICE_DOOR[1]                                    # la entrada de las oficinas: la pared de cristal, cortada de arriba abajo
+F.obj.paste((0, 0, 0, 0), (ox, (oy - 2) * A, ox + 2 * A, (oy + 1) * A + 6))     #   (sin dintel; tampoco su sombra en el suelo) y rematada a cada lado
+for ex in (ox - 3, ox + 2 * A):                                                 #   con un montante de acero, de la tapa al pie
+    R(ex, (oy - 2) * A, ex + 3, (oy + 1) * A, "#46585f"); R(ex + (2 if ex < ox else 0), (oy - 2) * A, ex + (3 if ex < ox else 1), (oy + 1) * A, "#6b7f87")
+F.blocked -= door_cells(OFFICE_DOOR)
 F.lift(LIFT, 13, 1)                                                             # ascensor (en el B1 se ilumina B1)
 F.caps(CAPS)
 R(2 * A, 49 * A + 2, 36 * A, 50 * A, "#262d33")
