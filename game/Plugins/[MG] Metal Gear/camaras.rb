@@ -74,7 +74,7 @@ module MGCamera
         ax = ev.mg_camera_side ? 1 : 0                                          # girada a un lado: ni su eje ni el otro lado (la de un
         next if (s < -0.33 && lat >= ax) || (s > 0.33 && lat <= -ax)            #   muro lateral, entre cajas, su fila siempre la ve)
         x, y = pos(ev, fwd, lat)
-        next if !$game_map.valid?(x, y) || !MGGuard.clear_ray?($game_map, x0, y0, x, y) || against_wall?(ev, x, y)
+        next if !$game_map.valid?(x, y) || !MGGuard.clear_ray?($game_map, x0, y0, x, y) || (against_wall?(ev, x, y) && !ev.mg_camera_tag?("torreta"))   # (las torretas, si)
         out << [x, y]
       end
     end
