@@ -61,7 +61,7 @@ module MGPokeRun
   def update
     free = !$game_system.map_interpreter.running? && !$game_temp.message_window_showing && !$game_temp.in_menu && !$game_player.moving? && !MGCodec.busy?
     panel = active? && MGAction.events_in_front.any? { |e| e.name == "Llave de alto voltaje" }
-    hint(!active? ? nil : panel ? ["boton_a", _INTL("Destruir la llave de alto voltaje")] : ["boton_b", _INTL("Volver con Snake")])
+    hint(!active? || $game_temp.message_window_showing || $game_system.map_interpreter.running? ? nil : panel ? ["boton_a", _INTL("Destruir la llave de alto voltaje")] : ["boton_b", _INTL("Volver con Snake")])
     return if !free
     if active? && Input.trigger?(Input::BACK)
       pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish
@@ -132,8 +132,10 @@ module MGPokeRun
     elsif active?
       name = $PokemonGlobal.mg_pokerun[:name]
       pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(255, 235, 120, 220), 12); $game_screen.start_shake(5, 10, 10)
+      $game_switches[MGElectric::SW_OFF] = true                            # (primero se ve: la consola reventada y echando chispas)
+      MGTiles.apply_story($game_map); $game_map.refresh
+      pbWait(0.8)
       pbMessage(_INTL("¡{1} ha soltado una descarga sobre la llave de alto voltaje y la ha reventado!", name))
-      $game_switches[MGElectric::SW_OFF] = true; $game_map.need_refresh = true
       pbMessage(_INTL("El suelo del pasillo ya no tiene corriente."))
       finish
     else
