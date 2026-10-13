@@ -233,12 +233,21 @@ R(RX0 + 4, RY0 + 8, RX0 + 10, RY0 + 18, "#16191d"); R(RX0 + 5, RY0 + 10, RX0 + 9
 for k in range(9): R(RX0 + 3 + k // 1, RY0 + 7 + k, RX0 + 4 + k // 1, RY0 + 8 + k, "#9aa4ab")                # el tajo, con el metal brillando
 for px_, py_, c in ((RX0 + 6, RY0 + 14, "#ff9a2e"), (RX0 + 8, RY0 + 16, "#ffd84a"), (RX0 + 4, RY0 + 12, "#ff9a2e")): R(px_, py_, px_ + 1, py_ + 1, c)   # brasas
 stage("panel")
-# camara estanca de Hal: a los lados de la puerta del fondo, los paneles de descontaminacion de MGS1 (chapa con una reja de agujeros)
-for px0 in (48, 52):
-    X0, X1, Y0, Y1 = px0 * A + 3, (px0 + 2) * A - 3, 39 * A + 5, 41 * A + 13
-    R(X0, Y0, X1, Y1, "#8c979d"); R(X0, Y0, X1, Y0 + 1, "#b4bec3"); R(X0, Y1 - 2, X1, Y1, "#5f6a70"); F.O(X0, Y0, X1, Y1, "#3d464c")
-    for gy in range(Y0 + 5, Y1 - 5, 5):
-        for gx in range(X0 + 4, X1 - 4, 5): R(gx, gy, gx + 3, gy + 3, "#2c3439"); R(gx, gy + 2, gx + 3, gy + 3, "#55606a")
+# camara estanca de Hal: en medio de la sala, a los lados del paso, las dos maquinas de descontaminacion de MGS1 (en 3/4: tapa, frente con la
+# reja de agujeros por donde sale el vapor al entrar Snake, MGPuffs; costado en sombra y su sombra en el suelo)
+DECON = [(48, 43), (52, 43)]                                                     # (x, y de arriba de su base de 2x2; los eventos echan el vapor desde ahi)
+for dx0, dy0 in DECON:
+    X0, X1, T, Y1 = dx0 * A + 2, (dx0 + 2) * A - 2, dy0 * A - 10, (dy0 + 2) * A - 3
+    R(X0, T, X1, T + 9, "#a5b0b6"); R(X0, T, X1, T + 1, "#c9d2d7"); R(X0 + 3, T + 3, X1 - 3, T + 6, "#8e999f")   # la tapa, con una rejilla de ventilacion
+    for vx in range(X0 + 5, X1 - 5, 3): R(vx, T + 3, vx + 1, T + 6, "#6b767c")
+    R(X0, T + 9, X1, T + 11, "#d3dbe0")                                         # canto con luz
+    for k, yy in enumerate(range(T + 11, Y1)): R(X0, yy, X1, yy + 1, lerp("#87939a", "#5e696f", k / max(1, Y1 - T - 12)))   # el frente, mas oscuro abajo
+    R(X1 - 3, T + 11, X1, Y1, "#4c565c")                                        # el costado, en sombra
+    for gy in range(T + 15, Y1 - 6, 5):                                         # la reja de agujeros
+        for gx in range(X0 + 4, X1 - 6, 5): R(gx, gy, gx + 3, gy + 3, "#262e33"); R(gx, gy + 2, gx + 3, gy + 3, "#57626a")
+    R(X0 + 2, Y1 - 4, X1 - 4, Y1 - 3, "#4c565c")                                # zocalo
+    F.O(X0, T, X1, Y1, "#3a4348"); F.shadow(X0, Y1, X1, 4)
+    F.block(dx0, dy0, 2, 2); F.high |= {(dx0, dy0 - 1), (dx0 + 1, dy0 - 1)}
 # sala de la llave de alto voltaje (MGS1): armarios a los lados y, en el centro, el conmutador (palanca roja en un marco de peligro)
 for cx0 in (14, 18):
     X0, X1, Y0, Y1 = cx0 * A + 2, (cx0 + 2) * A - 2, 7 * A + 6, 9 * A + 8
@@ -327,7 +336,7 @@ pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT],
        "doors": {k: list(v) for k, v in dict(gas=(29, 16, 0), switch=(4, 16, 0), hal=HAL_DOOR, air2=AIR2_DOOR, sala=SALA_DOOR, lab=LAB_DOOR).items()},
        "left_doors": [list(d) for d in L_DOORS], "right_doors": [list(d) for d in R_DOORS],
        "glass": [[d[0], d[1], d[2], (d[0], d[1]) in GLASS_IN] for d in L_DOORS + R_DOORS ],      # puertas de cristal: x, pie, nivel, y si se ven desde dentro
-       "bodies": [list(b[:3]) for b in BODIES], "dying": list(DYING[:2]), "smashed": list(SMASHED[:2]),
+       "decon": [list(d) for d in DECON], "bodies": [list(b[:3]) for b in BODIES], "dying": list(DYING[:2]), "smashed": list(SMASHED[:2]),
        "story": [[name, [[x, y, ex[f"{name}_{x}_{y}_g"], None, ex[f"{name}_{x}_{y}_o"]] for x, y in cl]] for name, cl, _, _, _, _ in STAGES], "corridor": [28, 17, 31, 47], "strip": [15, 48, 49, 50]}
 json.dump(pts, open(OUT + "almacen_b2_points.json", "w"))
 print(f"almacen B2: {n} tiles; {len(WALK)} casillas transitables")

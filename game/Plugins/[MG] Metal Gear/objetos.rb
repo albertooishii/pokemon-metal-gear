@@ -291,26 +291,38 @@ module MGCigarettes
     pbMessage(_INTL("Snake: <fs=21>Nada como un buen cigarrillo...</fs>"))   # (para si: letra pequena)
   end
 
-  # Volutas de humo saliendo de Snake mientras fuma
+  # Volutas de humo saliendo de Snake mientras fuma (MGPuffs)
   def update
-    if !active?
-      @puffs&.each { |p, *| p.dispose }; @bmp&.dispose; @vp&.dispose; @puffs = @bmp = @vp = nil
-      return
+    return if !active? || (@next || 0) > System.uptime
+    @next = System.uptime + 0.5
+    MGPuffs.add($game_player.real_x / Game_Map::X_SUBPIXELS + 24, $game_player.real_y / Game_Map::Y_SUBPIXELS - 8)
+  end
+end
+
+#-------------------------------------------------------------------------------
+# Volutas (humo, vapor): pixel art de bloques que sube, se ensancha y se desvanece. En coordenadas del mapa (en px de pantalla),
+# para que sigan su sitio al moverse la camara. drift: px por segundo de lado (el vapor que sale de una maquina hacia un lado)
+#-------------------------------------------------------------------------------
+module MGPuffs
+  module_function
+
+  def add(x, y, rise: 30, life: 2.0, drift: 0, color: Color.new(200, 205, 215, 170))
+    if !@vp || @vp.disposed?
+      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4950; @puffs = []; @bmps = {}
     end
-    if !@vp
-      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4950; @puffs = []
-      @bmp = Bitmap.new(12, 10)
-      [[2, 4], [4, 2], [6, 2], [8, 4], [4, 6], [6, 6]].each { |x, y| @bmp.fill_rect(x, y, 2, 2, Color.new(200, 205, 215, 170)) }
-    end
-    now = System.uptime
-    if (@next || 0) < now
-      p = Sprite.new(@vp); p.bitmap = @bmp; p.ox = 6; p.oy = 5
-      @puffs << [p, now, $game_player.screen_x + 8, $game_player.screen_y - 40]; @next = now + 0.5
-    end
-    @puffs.reject! do |p, born, x, y|
-      k = (now - born) / 2.0
+    bmp = (@bmps[[color.red, color.green, color.blue]] ||= (b = Bitmap.new(12, 10); [[2, 4], [4, 2], [6, 2], [8, 4], [4, 6], [6, 6]].each { |px, py| b.fill_rect(px, py, 2, 2, color) }; b))
+    p = Sprite.new(@vp); p.bitmap = bmp; p.ox = 6; p.oy = 5
+    @puffs << [p, System.uptime, x, y, rise, life, drift, rand * 6]
+  end
+
+  def update
+    return if !@puffs
+    now = System.uptime; dx = $game_map.display_x / Game_Map::X_SUBPIXELS; dy = $game_map.display_y / Game_Map::Y_SUBPIXELS
+    @puffs.reject! do |p, born, x, y, rise, life, drift, ph|
+      k = (now - born) / life
       if k >= 1 then p.dispose; next true end
-      p.x = x + (Math.sin(k * 6) * 4); p.y = y - (30 * k); p.zoom_x = p.zoom_y = 1.5 + (2 * k); p.opacity = 200 * (1 - k)
+      p.x = x - dx + drift * (now - born) + Math.sin(k * 6 + ph) * 4; p.y = y - dy - rise * k
+      p.zoom_x = p.zoom_y = 1.5 + 2 * k; p.opacity = 200 * (1 - k)
       false
     end
   end
@@ -322,6 +334,7 @@ class Scene_Map
     __mg_items_update_spritesets(*args)
     MGChaff.update
     MGCigarettes.update
+    MGPuffs.update
   end
 end
 

@@ -157,3 +157,42 @@ class Scene_Map
     MGO2.update
   end
 end
+
+# La camara estanca de Hal (B2): al entrar Snake, las maquinas de descontaminacion le echan vapor (MGPuffs) desde su reja hacia el paso
+module MGDecon
+  ROOMS = { 95 => [[48, 42, 53, 46], [[48, 43], [52, 43]]] }             # mapa => [sala x0, y0, x1, y1], maquinas (x, y de su base de 2x2)
+  module_function
+
+  def inside?(r, x, y) = x.between?(r[0], r[2]) && y.between?(r[1], r[3])
+  def stepped
+    room, units = ROOMS[$game_map.map_id]
+    return @was = false if !room
+    now = inside?(room, $game_player.x, $game_player.y)
+    if now && !@was
+      pbSEPlay("Door enter", 60, 60)
+      @until = System.uptime + 2.5
+    end
+    @was = now
+  end
+
+  def update
+    return if !@until || System.uptime > @until || (@next || 0) > System.uptime
+    return if !(conf = ROOMS[$game_map.map_id])
+    room, units = conf
+    @next = System.uptime + 0.1
+    units.each do |ux, uy|                                               # (desde su reja, hacia el centro de la sala)
+      side = ux < (room[0] + room[2]) / 2 ? 1 : -1
+      MGPuffs.add((ux + (side > 0 ? 2 : 0)) * 32 + rand(-4..4), (uy + 1) * 32 + rand(-10..6), rise: 16, life: 1.6, drift: side * 40,
+                  color: Color.new(225, 232, 236, 160))
+    end
+  end
+end
+EventHandlers.add(:on_player_step_taken, :mg_decon, proc { MGDecon.stepped })
+
+class Scene_Map
+  alias __mg_decon_update_spritesets updateSpritesets unless method_defined?(:__mg_decon_update_spritesets) || private_method_defined?(:__mg_decon_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_decon_update_spritesets(*args)
+    MGDecon.update
+  end
+end
