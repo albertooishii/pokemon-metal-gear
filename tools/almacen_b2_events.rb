@@ -38,7 +38,7 @@ def ninja_scene(ev)
     page(self_sw: "C", trigger: 3, list: cmds {                                    # 2. el pasillo
       whisper "Snake", "Parece que los han cortado con algún tipo de cuchilla."
       self_switch "D", true }),
-    page(self_sw: "D", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy + 3} && $game_player.x >= 48") { self_switch "E", true } }),
+    page(self_sw: "D", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy + 8} && $game_player.x >= 48") { self_switch "E", true } }),
     page(self_sw: "E", trigger: 3, list: cmds {                                    # 3. el moribundo
       move(-1, [:turn_up])
       move(DYING_EV, [[:opacity, 255], [:speed, 2], :down, [:wait, 8], :down])
@@ -104,7 +104,7 @@ def almacen_b2_events
    [75, 20, 44, ":ASSAULTVEST", 1],                                                              # armadura (nivel 6)
    [76, 40, 26, ":SUPERPOTION", 1], [77, 40, 35, ":STUNGRENADE", 2],                              # racion (nivel 1) y aturdidoras (nivel 4)
    [78, 13, 12, ":SUPERPOTION", 1], [79, 20, 10, ":CHAFFGRENADE", 1],                             # racion y chaff, en la sala del generador
-   [80, 44, 21, ":CHAFFGRENADE", 1], [81, 50, 28, ":POKEBALL", 3]                                 # chaff junto a la puerta 4 y municion, en el pasillo de los muertos
+   [80, 44, 11, ":CHAFFGRENADE", 1], [81, 50, 28, ":POKEBALL", 3]                                 # chaff junto a la puerta 4 y municion, en el pasillo de los muertos
   ].each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
   # y en maletines (objetos clave): las gafas de vision nocturna (nivel 4, la primera de la izquierda) y la mascara de gas (nivel 3, la de abajo a la derecha)
   ev[82] = chest(82, 21, 20, NUKE_B2, ":NIGHTVISIONGOGGLES", "chest_goggles"); ev[83] = chest_side(83, 20, 20, NUKE_B2, 82)
