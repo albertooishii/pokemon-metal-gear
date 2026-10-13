@@ -102,44 +102,29 @@ for (x, yb, _), lbl in ((MEN_DOOR, "#5b84b0"), (WOMEN_DOOR, "#b05b6a")):
 # =============================== OBJETOS ===============================
 def shelf(x, y, goods="ammo", w=2): Room.shelf(F, x, y, w, rows=1, rise=32, goods=goods)
 # aseos: vateres contra el fondo y lavamanos colgados del muro
-def partition(x, y0, y1, c=("#b9bfb6", "#d6dbd2", "#8f968d", "#9aa198", "#767d74")):   # mampara (de una casilla de alto, vista desde arriba): el canto de
+def partition(x, y0, y1):                                                         # mampara entre vateres (de una casilla de alto, vista desde arriba): el canto de
     X = x * A + 6; T, B = y0 * A - A, (y1 + 1) * A - A                            #   arriba claro, del muro hasta su punta, y la punta de frente, en sombra
-    R(X, T, X + 4, B, c[0]); R(X, T, X + 1, B, c[1]); R(X + 3, T, X + 4, B, c[2])
-    for k, yy in enumerate(range(B, B + A)): R(X, yy, X + 4, yy + 1, lerp(c[3], c[4], k / (A - 1)))
+    R(X, T, X + 4, B, "#b9bfb6"); R(X, T, X + 1, B, "#d6dbd2"); R(X + 3, T, X + 4, B, "#8f968d")
+    for k, yy in enumerate(range(B, B + A)): R(X, yy, X + 4, yy + 1, lerp("#9aa198", "#767d74", k / (A - 1)))
     R(X + 4, T + 4, X + 7, B + A, (8, 12, 22, 70)); F.shadow(X, B + A, X + 4, 4)                      # su sombra, a la derecha y abajo
     F.block(x, y0, 1, y1 - y0 + 1)
 for x in (2, 4, 6): F.toilet(x, 5)                                              # cada vater en su cubiculo; el de senoras, al reves
 for x in (35, 33, 31): F.toilet(x, 5)                                           #   (el lavamanos a la izquierda: las escenas de Meryl)
 for x in (3, 5, 7, 34, 32, 30): partition(x, 5, 6)
 F.sink(8, 3); F.sink(28, 3)
-# oficinas (MGS1): en medio, el cubiculo de mamparas bajas con una entrada arriba y otra abajo; dentro, dos mesas esquineras en L (los
-# mostradores de Blanco/Negro), la isla con las maquinas debajo y dos armaritos
-CUB = (12, 21, 25, 39)                                                          # x0, y0, x1, y1 (las mamparas); entradas en x 17-20
-PART = ("#8d959b", "#b3bbc0", "#5f676d", "#7d858b", "#5a6268")                  # (mampara de oficina: gris)
-def panel(x0, x1, y):                                                           # mampara horizontal baja, de frente: canto oscuro, panel gris con juntas y zocalo
-    X0, X1, Y0 = x0 * A, (x1 + 1) * A, y * A - 4
-    R(X0, Y0, X1, Y0 + 3, "#4a5258"); R(X0, Y0, X1, Y0 + 1, "#6e777d")
-    for k, yy in enumerate(range(Y0 + 3, Y0 + 17)): R(X0, yy, X1, yy + 1, lerp("#a3abb0", "#848c91", k / 13))
-    for xx in range(X0, X1, A): R(xx, Y0 + 4, xx + 1, Y0 + 16, "#747c81")
-    R(X0, Y0 + 17, X1, Y0 + 20, "#4a5258"); F.shadow(X0, Y0 + 20, X1, 4)
-    F.block(x0, y, x1 - x0 + 1, 1)
-def side_panel(X, y0, y1):                                                      # mampara de un lado, vista desde arriba: su canto oscuro, de una a otra
-    R(X, y0 * A - 4, X + 4, y1 * A - 1, "#4a5258"); R(X + 1, y0 * A - 4, X + 2, y1 * A - 1, "#6e777d")   #   (sombra a la derecha)
-    R(X + 4, y0 * A, X + 6, y1 * A - 1, (8, 12, 22, 60))
-cx0, cy0, cx1, cy1 = CUB
-for a, b in ((cx0, 16), (21, cx1)): panel(a, b, cy0); panel(a, b, cy1)
-side_panel(cx0 * A, cy0, cy1); side_panel((cx1 + 1) * A - 4, cy0, cy1)
-F.block(cx0, cy0, 1, cy1 - cy0 + 1); F.block(cx1, cy0, 1, cy1 - cy0 + 1)
-L1 = cells(13, 22, 16, 23) | cells(13, 24, 14, 27); L2 = cells(21, 22, 24, 23) | cells(23, 24, 24, 27)   # mesas esquineras
-bw_counter(F, L1); bw_counter(F, L2)
+# oficinas (MGS1): en medio, cuatro mesas esquineras en L (los mostradores de Blanco/Negro), en las esquinas de un cuadro, y la isla de
+# impresoras en el centro
+for desk in (cells(13, 22, 16, 23) | cells(13, 24, 14, 27), cells(21, 22, 24, 23) | cells(23, 24, 24, 27),   # arriba (el brazo hacia abajo)
+             cells(13, 31, 14, 34) | cells(13, 35, 16, 36), cells(23, 31, 24, 34) | cells(21, 35, 24, 36)):  # y abajo (hacia arriba)
+    bw_counter(F, desk)
 F.obj.alpha_composite(fr_pc(), (13 * A + 3, 22 * A - 8)); F.obj.alpha_composite(fr_clipboard(), (23 * A + 2, 23 * A - 4))
-F.high |= {(x, 21) for x in range(13, 17)}
-bw_counter(F, cells(16, 29, 21, 30))                                           # la isla: impresoras y papeles
+F.obj.alpha_composite(fr_clipboard(), (13 * A + 2, 31 * A - 4)); F.obj.alpha_composite(fr_pc(), (21 * A + 3, 35 * A - 8))
+F.high |= {(x, 21) for x in range(13, 17)} | {(x, 34) for x in range(21, 23)}
+bw_counter(F, cells(16, 28, 21, 29))                                           # la isla: impresoras y papeles
 for px in range(16 * A + 9, 22 * A - 18, 30):                                    # (repartidas)
-    R(px, 29 * A + 2, px + 18, 29 * A + 14, "#c9cbc0"); R(px, 29 * A + 2, px + 18, 29 * A + 3, "#e1e2d8"); R(px + 3, 29 * A + 6, px + 15, 29 * A + 8, "#3a3f3c")
-    R(px + 4, 29 * A - 2, px + 14, 29 * A + 2, "#f0eee4"); R(px, 29 * A + 14, px + 18, 29 * A + 16, (8, 12, 22, 60))
-F.high |= {(x, 28) for x in range(16, 22)}
-bw_counter(F, cells(13, 36, 14, 37)); bw_counter(F, cells(23, 36, 24, 37))   # armaritos
+    R(px, 28 * A + 2, px + 18, 28 * A + 14, "#c9cbc0"); R(px, 28 * A + 2, px + 18, 28 * A + 3, "#e1e2d8"); R(px + 3, 28 * A + 6, px + 15, 28 * A + 8, "#3a3f3c")
+    R(px + 4, 28 * A - 2, px + 14, 28 * A + 2, "#f0eee4"); R(px, 28 * A + 14, px + 18, 28 * A + 16, (8, 12, 22, 60))
+F.high |= {(x, 27) for x in range(16, 22)}
 shelf(24, 17, "shells", 3); shelf(10, 17, "ammo", 3)
 # salas
 Room.steel_boxes(F, 2, 17, 2); shelf(6, 17, "ammo")                             # nivel 4: caja de carton B y racion
