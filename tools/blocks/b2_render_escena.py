@@ -25,7 +25,7 @@ put(fin,C+"sparks_panel.png",lx+1,ly,0,1)
 for x,y,lv,inside in pts["glass"]:
     for im in (base,fin): put(im,C+(f"door_glass_in_{lv}.png" if inside else f"door_glass_{lv}.png"),x,y)
 for x,y,v in pts["bodies"]: put(fin,C+f"genome_dead_{v}.png",x,y)
-for x,y in [(20,29),(22,29),(20,35),(22,35),(18,36),(20,44),(40,26),(40,35),(13,12),(20,10),(44,11),(50,28)]:
+for x,y in [(20,29),(22,29),(20,35),(22,35),(18,36),(20,44),(40,26),(40,35),(13,12),(20,10),(44,11),(50,23)]:
     for im in (base,fin): put(im,C+"Object ball.png",x,y)
 for im in (base,fin):
     put(im,C+"chest_goggles.png",21,20); put(im,C+"chest_ammo.png",41,44)
