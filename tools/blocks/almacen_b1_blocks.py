@@ -56,6 +56,8 @@ for k in range(10):                                                             
     for j in range(3): TILE[(6 + k + j) % 64, (20 - k) % 64] = hexc("#6c7872")
 CARPET = ramp("#3a4258", "#3d455c", "#404860", "#434b63")[dither_levels(0.35 + periodic(64, 502, ((3, 1.0), (1.2, 0.6))) * 0.5, 4, 0.4)].copy()
 cr = rng(503).random((64, 64)); CARPET[cr > 0.992] = hexc("#4b5470")
+chk = (np.add.outer(np.arange(64) // 32, np.arange(64) // 32) % 2 == 1)        # placas de moqueta de 2x2 casillas, claras y oscuras alternadas (como en MGS1)
+CARPET[chk] = (CARPET[chk].astype(int) - 9).clip(0, 255).astype(np.uint8)
 PLATE = ramp("#4a5456", "#4e585a", "#525c5e", "#566062")[dither_levels(0.3 + periodic(64, 311, ((10, 1.0), (3, 0.3))) * 0.45, 4, 0.25)].copy()
 for g in (0, 32):
     PLATE[:, g] = hexc("#3b4446"); PLATE[g, :] = hexc("#3b4446"); PLATE[1:, g + 1] = hexc("#626d6f"); PLATE[g + 1, 1:] = hexc("#626d6f")
