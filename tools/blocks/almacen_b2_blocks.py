@@ -76,7 +76,7 @@ F.paint(CORR | STRIP, GRID); F.paint(SAFE | cells(28, 17, 31, 18), SLAB)    # (l
 F.paint(SW_FLOOR | door_floor([(4, 16, 0)]), PLATE)
 F.paint(set().union(*L_ROOMS, *R_ROOMS, *LANES) | door_floor(L_DOORS + R_DOORS), PLATE)
 F.paint(SALA | DEAD | door_floor([HAL_DOOR, AIR2_DOOR, SALA_DOOR, LAB_DOOR]), SLAB)
-F.paint(AIR2, GRATE)                                                            # camara estanca de Hal: rejilla de descontaminacion (sin corriente; la del Hangar)
+F.paint(cells(48, 42, 53, 42), SLAB); F.paint(AIR2 - cells(48, 42, 53, 42), GRATE)   # (la rejilla, desde la fila de debajo de la puerta)                                                            # camara estanca de Hal: rejilla de descontaminacion (sin corriente; la del Hangar)
 
 # =============================== MUROS ===============================
 FACES = [(25, 34, 9, "steel", False), (24, 35, 16, "steel", True),                # camara estanca: el fondo (el ascensor) y su muro de abajo
