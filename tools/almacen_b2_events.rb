@@ -121,6 +121,17 @@ def almacen_b2_events
     ev[90 + i] = event(90 + i, "Soldado muerto", x, y, [page(switch: sw, graphic: "genome_dead_#{v}", dir: 2)])
   end
   ninja_scene(ev)
+  # al entrar por primera vez en el pasillo electrificado (con corriente), la camara ensena el camino hasta la llave de alto voltaje, como en
+  # MGS1: el pasillo, el de abajo, la sala de oficinas con sus torretas, la puerta de la pared de cristal y la llave
+  ev[120] = event(120, "Recorrido", 0, 0, [
+    page(trigger: 4, list: cmds { if_script("$game_player.x.between?(28, 31) && $game_player.y.between?(17, 18) && !$game_switches[#{SW_B2_POWER_OFF}]") { self_switch "A", true } }),
+    page(self_sw: "A", trigger: 3, list: cmds {
+      wait 10
+      [[29, 32, 1.4], [29, 46, 1.4], [20, 49, 1.4], [7, 42, 1.4], [7, 26, 1.4], [5, 18, 1.2], [16, 11, 1.4]].each { |x, y, t| script "MGCam.look(#{x}, #{y}, #{t})"; wait 12 }
+      wait 40
+      script "MGCam.back(1.6)"
+      self_switch "B", true }),
+    page(self_sw: "B")])
   # la camara estanca de Hal: sus dos puertas (abiertas; las del ascensor sin la cabina detras, door_lift_in) y, al entrar Snake, se cierran, se pone entre las maquinas
   # de descontaminacion, le echan vapor y se abren (MGDecon, almacen.rb). Se repite cada vez que vuelve a entrar
   dx0, dy0 = AB2["doors"]["air2"]; hx, hy = AB2["doors"]["hal"]
