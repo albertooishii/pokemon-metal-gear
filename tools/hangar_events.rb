@@ -39,7 +39,7 @@ OPEN_LEAF = [:turn_left, [:wait, 2], :turn_right, [:wait, 2], :turn_up]   # la h
 # transparentes que cierran el resto del hueco (las celdas: no se entra en el hueco desde dentro); las tres abren igual.
 # Sin block_gap, desde el otro lado del muro (pasando por detras de su cara) se llega hasta la misma hoja.
 # Abierta (interruptor), el hueco queda libre.
-def leaf_door(ev, first_id, x, yb, graphic, sw, name, use, block_gap: true, on_top: false, closes: false)   # (on_top: la hoja abierta, por encima de todo, p. ej. si al
+def leaf_door(ev, first_id, x, yb, graphic, sw, name, use, block_gap: true, on_top: false, closes: true)   # (on_top: la hoja abierta, por encima de todo, p. ej. si al
   ev[first_id] = event(first_id, name, x, yb, [page(graphic: graphic, dir: 2, list: use),                       #   abrir queda sobre el muro; closes: se cierra sola al pasar,
     page(graphic: graphic, dir: 8, switch: sw, through: true, on_top: on_top, list: cmds { comment "se cierra" if closes })])   #   MGDoorClose, escenas.rb)
   return if !block_gap
@@ -50,7 +50,7 @@ end
 
 # la misma, con tarjeta (como en MGS1): sin la del nivel pedido, suena el zumbido de la puerta y no se abre. Se abre
 # desde la puerta o desde su lector de tarjetas (a su derecha, en el muro: evento reader_id)
-def card_door(ev, first_id, x, yb, level, sw, reader_id, graphic: "door_b1", gap: false, on_top: false, closes: false)
+def card_door(ev, first_id, x, yb, level, sw, reader_id, graphic: "door_b1", gap: false, on_top: false, closes: true)
   use = cmds {
     if_else("pbMGKeycardLevel >= #{level}",
       proc { se "Door enter"; move(first_id, OPEN_LEAF); switch sw, true },
