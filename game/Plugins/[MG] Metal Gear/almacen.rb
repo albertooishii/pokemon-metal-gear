@@ -161,7 +161,7 @@ end
 # La camara estanca de Hal (B2): al entrar Snake se cierran las dos puertas, se pone entre las maquinas de descontaminacion, que le echan
 # vapor (MGPuffs) desde su reja hacia el paso, y se vuelven a abrir (el evento de la sala, almacen_b2_events.rb)
 module MGDecon
-  ROOMS = { 95 => [[48, 42, 53, 46], [[48, 43], [52, 43]]] }             # mapa => [sala x0, y0, x1, y1], maquinas (x, y de su base de 2x2)
+  ROOMS = { 95 => [[48, 42, 53, 46], [[48, 42], [52, 42]]] }             # mapa => [sala x0, y0, x1, y1], maquinas (x, y de su base de 2x2)
   module_function
 
   def spray(secs = 2.5) = (@until = System.uptime + secs)

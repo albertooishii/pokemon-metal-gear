@@ -143,7 +143,7 @@ def almacen_b2_events
   # de descontaminacion, le echan vapor y se abren (MGDecon, almacen.rb). Se repite cada vez que vuelve a entrar
   dx0, dy0 = AB2["doors"]["air2"]; hx, hy = AB2["doors"]["hal"]
   [[118, dx0 + 1, dy0], [119, hx + 1, hy]].each { |id, x, y| ev[id] = event(id, "Puerta estanca", x, y, [page(graphic: "door_lift_in", dir: 8, through: true)]) }
-  inside = "$game_player.x.between?(48, 53) && $game_player.y.between?(42, 44)"
+  inside = "$game_player.x.between?(48, 53) && $game_player.y.between?(42, 43)"   # (en la fila de las maquinas)
   ev[DECON_EV] = event(DECON_EV, "Camara estanca", 0, 0, [
     page(trigger: 4, list: cmds { if_script(inside) { self_switch "A", true } }),
     page(self_sw: "A", trigger: 3, list: cmds {

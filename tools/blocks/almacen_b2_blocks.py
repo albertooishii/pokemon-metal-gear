@@ -235,7 +235,7 @@ for px_, py_, c in ((RX0 + 6, RY0 + 14, "#ff9a2e"), (RX0 + 8, RY0 + 16, "#ffd84a
 stage("panel")
 # camara estanca de Hal: en medio de la sala, a los lados del paso, las dos maquinas de descontaminacion de MGS1 (en 3/4: tapa, frente con la
 # reja de agujeros por donde sale el vapor al entrar Snake, MGPuffs; costado en sombra y su sombra en el suelo)
-DECON = [(48, 43), (52, 43)]                                                     # (x, y de arriba de su base de 2x2; los eventos echan el vapor desde ahi)
+DECON = [(48, 42), (52, 42)]                                                     # (x, y de arriba de su base de 2x2; los eventos echan el vapor desde ahi)
 for dx0, dy0 in DECON:
     X0, X1, T, Y1 = dx0 * A + 2, (dx0 + 2) * A - 2, dy0 * A - 10, (dy0 + 2) * A - 3
     R(X0, T, X1, T + 9, "#a5b0b6"); R(X0, T, X1, T + 1, "#c9d2d7"); R(X0 + 3, T + 3, X1 - 3, T + 6, "#8e999f")   # la tapa, con una rejilla de ventilacion
