@@ -51,13 +51,27 @@ module MGCurrent
 
   def hold = (@cut = 0)
   def shutdown
-    steps.each_with_index do |rects, k|
-      @dying = k                                                           # (parpadea mientras la camara llega)
-      x0, y0, x1, y1 = k <= 4 ? [28, 46, 31, 46] : rects[0]               # (la de abajo se ve desde la T)
-      MGCam.look((x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2, k == 0 ? 1.0 : 0.35)
-      @cut = k + 1; @dying = nil
+    st = steps; snake = $PokemonGlobal.mg_pokerun || { x: 29, y: 18 }
+    strip = st.index { |r| r.size == 1 }                                  # (las de la de abajo, hasta la T; despues, el pasillo)
+    m = $game_map; x0, y0 = m.display_x, m.display_y; tx, ty = MGCam.target(29.5, 47)
+    run = lambda do |secs, &blk|                                           # un tramo de camara, suave al arrancar y al parar
+      t0 = System.uptime
+      loop do
+        k = [(System.uptime - t0) / secs, 1].min; blk.call(k, k * k * (3 - (2 * k)))
+        Graphics.update; Input.update; pbUpdateSceneMap
+        break if k >= 1
+      end
     end
-    MGCam.look($PokemonGlobal.mg_pokerun[:x], $PokemonGlobal.mg_pokerun[:y], 0.6) if MGPokeRun.active?   # (hasta Snake, que espera arriba)
+    run.call(1.0) do |k, e|                                                # a la T, mientras la de abajo se apaga desde sus extremos
+      m.display_x = (x0 + ((tx - x0) * e)).round; m.display_y = (y0 + ((ty - y0) * e)).round
+      @cut = (k * (strip + 1)).floor.clamp(0, strip); @dying = @cut
+    end
+    run.call(3.0) do |_, e|                                                # y sin pararse, subiendo por el pasillo hasta Snake, apagandolo a su paso
+      y = 47 + ((snake[:y] - 47) * e)
+      m.display_x, m.display_y = MGCam.target(29.5, y).map(&:round)
+      @cut = st.index { |r| y >= r[0][1] && y < r[0][3] + 1 } || st.size   # (la que pasa, parpadeando)
+      @dying = @cut
+    end
   ensure
     @cut = @dying = nil
   end
