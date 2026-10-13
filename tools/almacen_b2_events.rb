@@ -122,13 +122,13 @@ def almacen_b2_events
   end
   ninja_scene(ev)
   # al entrar por primera vez en el pasillo electrificado (con corriente), la camara ensena el camino hasta la llave de alto voltaje, como en
-  # MGS1: el pasillo, el de abajo, la sala de oficinas con sus torretas, la puerta de la pared de cristal y la llave
+  # MGS1: de corrido y atajando (el pasillo, la sala de oficinas, la pared de cristal y la llave), sin llegar a verlo entero
   ev[120] = event(120, "Recorrido", 0, 0, [
     page(trigger: 4, list: cmds { if_script("$game_player.x.between?(28, 31) && $game_player.y.between?(17, 18) && !$game_switches[#{SW_B2_POWER_OFF}]") { self_switch "A", true } }),
     page(self_sw: "A", trigger: 3, list: cmds {
       wait 10
-      [[29, 32, 1.4], [29, 46, 1.4], [20, 49, 1.4], [7, 42, 1.4], [7, 26, 1.4], [5, 18, 1.2], [16, 11, 1.4]].each { |x, y, t| script "MGCam.look(#{x}, #{y}, #{t})"; wait 12 }
-      wait 40
+      [[29, 30, 0.9], [22, 40, 0.8], [10, 34, 0.8], [8, 22, 0.7], [16, 11, 0.8]].each { |x, y, t| script "MGCam.look(#{x}, #{y}, #{t})" }   # (de corrido y atajando: sin
+      wait 20                                                                                                                       #   llegar al fondo, solo se intuye)
       script "MGCam.back(1.6)"
       self_switch "B", true }),
     page(self_sw: "B")])
