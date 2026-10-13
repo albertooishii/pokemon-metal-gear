@@ -41,3 +41,26 @@ def _bw(x0, y0, x1, y1):                                                        
 def bw_pc(): return Image.fromarray(__import__("numpy").asarray(Image.open("referencias/bw_tilesets/bw_pc.png").convert("RGBA"))[::2, ::2].copy())   # el PC de los Centros Pokemon (16x37; el de la carpa)
 def bw_console(): return _bw(196, 20257, 256, 20348)                            # consola con pantalla de ondas (30x45)
 def bw_tube(): return _mute(_bw(16, 20257, 80, 20352), 0.25)                    # tubo de laboratorio (32x47), apagado
+
+# mostrador de oficina de Blanco/Negro (el de los Centros y las oficinas: gen5_RriSFxo, y 14202), de cualquier forma (un conjunto de
+# casillas): tapa clara con el canto mas claro donde acaba y, en la ultima fila de cada columna, el frente de panel con su labio
+# oscuro y la sombra en el suelo. El panel, gris azulado apagado (en Blanco/Negro, morado)
+BW_TOP, BW_EDGE, BW_LIP, BW_PANEL, BW_RIM = (214, 216, 210), (236, 238, 232), (128, 132, 136), (112, 118, 126), (84, 90, 98)
+def bw_counter(F, cells, A=16):
+    cells = set(cells); R = F.R
+    for x, y in cells:
+        X0, Y0, X1, Y1 = x * A, y * A, (x + 1) * A, (y + 1) * A
+        last = (x, y + 1) not in cells
+        TB = Y1 - 9 if last else Y1                                             # (en la ultima fila, debajo, el frente)
+        R(X0, Y0, X1, TB, BW_TOP)
+        if (x, y - 1) not in cells: R(X0, Y0, X1, Y0 + 2, BW_EDGE)
+        if (x - 1, y) not in cells: R(X0, Y0, X0 + 1, TB, BW_EDGE)
+        if (x + 1, y) not in cells: R(X1 - 1, Y0, X1, TB, BW_EDGE); R(X1, Y0 + 2, X1 + 2, Y1, (8, 12, 22, 70))   # (su sombra, a la derecha)
+        if last:
+            R(X0, TB - 2, X1, TB, BW_EDGE)                                      # canto de la tapa, el labio y el panel con su marco
+            R(X0, TB, X1, TB + 2, BW_LIP); R(X0, TB + 2, X1, Y1, BW_PANEL)
+            R(X0, TB + 2, X1, TB + 3, BW_RIM); R(X0, Y1 - 1, X1, Y1, BW_RIM)
+            if (x - 1, y) not in cells: R(X0, TB + 2, X0 + 1, Y1, BW_RIM)
+            if (x + 1, y) not in cells: R(X1 - 1, TB + 2, X1, Y1, BW_RIM)
+            F.shadow(X0, Y1, X1, 4)
+    F.blocked |= cells
