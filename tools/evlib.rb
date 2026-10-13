@@ -106,9 +106,10 @@ end
 # Camara de vigilancia (camaras.rb): "Camara(alcance)", mira al sur y barre. Con on_switch, apagada (quieta, no ve) hasta
 # que se encienda ese interruptor
 def camera(id, x, y, range, on_switch: nil, upper: false, side: nil, turret: false)   # (upper: en la pasarela de un mapa con 2F, vigila ese
-  live = page(graphic: "camera", dir: 2, step_anime: true, through: true, dir_fix: true, switch: on_switch,   #   piso; side: "oeste"
+  gfx = side ? "camera_#{side}" : "camera"                     # (en un muro lateral, girada: camera_side.py)
+  live = page(graphic: gfx, dir: 2, step_anime: true, through: true, dir_fix: true, switch: on_switch,   #   piso; side: "oeste"
               list: cmds { comment "arriba" if upper; comment side if side; comment "torreta" if turret })   #   o "este", en un muro lateral; turret: torreta, solo ve al Pokemon del recorrido, electrico.rb)
-  off = page(graphic: "camera", dir: 2, through: true, dir_fix: true, list: cmds { comment "apagada" })
+  off = page(graphic: gfx, dir: side ? 4 : 2, through: true, dir_fix: true, list: cmds { comment "apagada" })
   event(id, "Camara(#{range})", x, y, on_switch ? [off, live] : [live])
 end
 

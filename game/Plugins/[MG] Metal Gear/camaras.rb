@@ -114,14 +114,14 @@ class Game_Event
   def mg_camera_upper? = mg_camera_tag?("arriba")
   def mg_camera_side = mg_camera_tag?("oeste") ? -1 : mg_camera_tag?("este") ? 1 : nil   # (en un muro lateral: hacia donde mira)
 
-  # La camara mira hacia donde barre: fila del charset = postura (2 de frente, 4 izquierda, 6 derecha)
+  # La camara mira hacia donde barre: fila del charset = postura (2 de frente, 4 izquierda, 6 derecha; en un muro lateral, 2 abajo, 4 de frente, 8 arriba)
   alias __mg_camera_ev_update update unless method_defined?(:__mg_camera_ev_update) || private_method_defined?(:__mg_camera_ev_update)
   def update
     __mg_camera_ev_update
     return if !mg_camera_range || mg_camera_off?
-    return @direction = (mg_camera_side < 0 ? 4 : 6) if mg_camera_side   # (en un muro lateral, de perfil: barre arriba y abajo)
     s = MGCamera.sweep(self)
-    @direction = (s < -0.33) ? 4 : (s > 0.33) ? 6 : 2
+    return @direction = (s < -0.33) ? 8 : (s > 0.33) ? 2 : 4 if mg_camera_side   # (en un muro lateral, girada: cabecea arriba y abajo,
+    @direction = (s < -0.33) ? 4 : (s > 0.33) ? 6 : 2                             #   camera_oeste / camera_este)
   end
 
   # Colgada en lo alto del muro: siempre por encima de las tapas del muro (con prioridad, segun el desplazamiento de la

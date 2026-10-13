@@ -170,8 +170,8 @@ def almacen_b2_events
   # las torretas de vigilancia (en MGS1 disparan), donde en el original: tres en el muro de las salas de la izquierda y dos en el de la
   # pared oeste, mirando a la sala de oficinas, y una abajo a la derecha, en la esquina, delante de la camara estanca de Hal. Aqui solo vigilan el
   # recorrido del Pokemon; si lo ven, vuelve con Snake (camaras.rb / electrico.rb)
-  [[110, 13, 20, 4, "oeste"], [111, 13, 31, 4, "oeste"], [112, 13, 42, 4, "oeste"], [113, 1, 37, 5, "este"], [114, 1, 45, 5, "este"],
-   [115, 46, 47, 3, nil]].each { |id, x, y, r, side| ev[id] = camera(id, x, y, r, side: side, turret: true) }
+  [[110, 13, 20, 5, "oeste"], [111, 13, 31, 5, "oeste"], [112, 13, 42, 5, "oeste"], [113, 1, 37, 6, "este"], [114, 1, 45, 6, "este"],
+   [115, 46, 47, 4, nil]].each { |id, x, y, r, side| ev[id] = camera(id, x, y, r, side: side, turret: true) }
   # la puerta del gas: dos hojas de cristal verdoso (door_gas.py), sin tarjeta; abierta, se quedan sobre el muro. La casilla de la derecha del hueco,
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)
   gx, gy = AB2["doors"]["gas"]
