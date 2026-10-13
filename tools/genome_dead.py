@@ -58,7 +58,11 @@ upright.alpha_composite(body, (ox, oy))
 # (la cabeza a la derecha), con su sombra debajo
 side = Image.open(CH + "trainer_GENOMESOLDIER_gas.png").convert("RGBA").crop((0, 2 * gas.height, gas.width, 3 * gas.height))
 sa = np.asarray(side).copy(); r, g, b = (sa[..., i].astype(int) for i in range(3)); op = sa[..., 3] > 0
-sa[op & (((b * 10 > g * 8) & (r + g + b > 150)) | ((r > 150) & (g < 90)))] = (132, 123, 59, 255)   # (la Poke Ball de la mano: guante)
+ys, xs = np.where(op & (r > 150) & (g < 90))                                    # la Poke Ball de la mano (su rojo y, alrededor, su blanco y su gris):
+if len(ys):                                                                      #   guante del traje; la mascara, intacta
+    y0, y1, x0, x1 = max(0, ys.min() - 4), ys.max() + 5, max(0, xs.min() - 4), xs.max() + 5
+    box = sa[y0:y1, x0:x1]; br, bg_, bb = (box[..., i].astype(int) for i in range(3))
+    box[(box[..., 3] > 0) & ((br - bb) < 60) & (br + bg_ + bb > 150)] = (132, 123, 59, 255); box[(box[..., 3] > 0) & (br > 150) & (bg_ < 90)] = (132, 123, 59, 255)
 side_body = Image.fromarray(sa).rotate(-90, expand=True); side_body = side_body.crop(side_body.getbbox())
 fallen = Image.new("RGBA", (96, 64), (0, 0, 0, 0)); fx, fy = (96 - side_body.width) // 2, 58 - side_body.height
 ImageDraw.Draw(fallen).ellipse((fx - 4, fy + side_body.height - 10, fx + side_body.width + 4, 62), fill=(30, 36, 48, 80))
