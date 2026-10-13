@@ -53,7 +53,7 @@ module MGCurrent
   def shutdown
     st = steps; snake = $PokemonGlobal.mg_pokerun || { x: 29, y: 18 }
     strip = st.index { |r| r.size == 1 }                                  # (las de la de abajo, hasta la T; despues, el pasillo)
-    m = $game_map; x0, y0 = m.display_x, m.display_y; tx, ty = MGCam.target(29.5, 47)
+    m = $game_map; m.display_x, m.display_y = MGCam.target(29.5, 47).map(&:round)       # (directa al cruce)
     run = lambda do |secs, &blk|                                           # un tramo de camara, suave al arrancar y al parar
       t0 = System.uptime
       loop do
@@ -62,8 +62,7 @@ module MGCurrent
         break if k >= 1
       end
     end
-    run.call(1.0) do |k, e|                                                # a la T, mientras la de abajo se apaga desde sus extremos
-      m.display_x = (x0 + ((tx - x0) * e)).round; m.display_y = (y0 + ((ty - y0) * e)).round
+    run.call(1.0) do |k, _|                                                # en la T, mientras la de abajo se apaga desde sus extremos
       @cut = (k * (strip + 1)).floor.clamp(0, strip); @dying = @cut
     end
     run.call(3.0) do |_, e|                                                # y sin pararse, subiendo por el pasillo hasta Snake, apagandolo a su paso
