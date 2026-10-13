@@ -5,7 +5,7 @@
 #   Icono: VIAL (llena) o VIAL_EMPTY (sin cargas); en la Mochila se ven las cargas (1/1).
 #===============================================================================
 module MGVial
-  TENTS = [81]                                  # mapas de las carpas medicas (anadir aqui las nuevas)
+  TENTS = [81, 95]                              # mapas con punto de descanso (carpas medicas y salas con PC y catre; docs/descansos.md)
 
   def self.tents = ($PokemonGlobal.mg_tents ||= [])
   def self.max = tents.length
@@ -25,6 +25,7 @@ module MGVial
   # Catre (de las carpas o de las celdas): el equipo descansa (fundido a negro), se cura del todo y se rellena el Vial
   def self.rest
     return if !pbConfirmMessage(_INTL("Es un catre. ¿Quieres que tus Pokémon descansen?"))
+    visit($game_map.map_id)                                             # (en un punto de descanso: la primera vez, una carga mas)
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 12); pbWait(0.4)
     pbMEPlay("Pkmn healing")
     pbWait(2.0)
@@ -72,7 +73,7 @@ class PokemonGlobalMetadata
   attr_accessor :mg_vial, :mg_tents
 end
 
-EventHandlers.add(:on_enter_map, :mg_vial_tent, proc { |_old| MGVial.visit($game_map.map_id) })
+EventHandlers.add(:on_enter_map, :mg_vial_tent, proc { |_old| MGVial.visit($game_map.map_id) if $game_map.map_id == 81 })   # (la carpa: al entrar; los demas, al descansar)
 
 ItemHandlers::UseFromBag.add(:VIAL, proc { |_item| next MGVial.use ? 1 : 0 })
 ItemHandlers::UseInField.add(:VIAL, proc { |_item| next MGVial.use })   # desde el boton de objeto registrado

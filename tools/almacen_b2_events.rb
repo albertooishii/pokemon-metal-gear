@@ -155,6 +155,10 @@ def almacen_b2_events
       se "Door enter"; move_nowait(118, OPEN_LIFT); move(119, OPEN_LIFT)
       self_switch "B", true }),
     page(self_sw: "B", trigger: 4, list: cmds { if_script("!(#{inside})") { self_switch "A", false; self_switch "B", false } })])
+  # punto de descanso (como una carpa medica, docs/descansos.md): la sala de detras de la camara estanca de Hal, sin gas y antes del Ninja:
+  # el PC de la mesa y el catre (+1 carga del Vial la primera vez que se descansa, vial.rb)
+  [[121, 48], [122, 49]].each { |id, x| ev[id] = event(id, "PC", x, 37, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })]) }
+  [[123, 35], [124, 36]].each { |id, y| ev[id] = event(id, "Catre", 53, y, [page(list: cmds { script "MGVial.rest" })]) }
   # el recorrido del Pokemon por el pasillo electrificado (electrico.rb, MGPokeRun): Snake, quieto, esperando (106) y la llave de alto
   # voltaje (la consola de la sala del generador: se usa desde abajo)
   ev[106] = event(106, "Snake", 0, 0, [page(through: true)])

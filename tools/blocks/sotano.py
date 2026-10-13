@@ -216,6 +216,22 @@ class Floor:
         R(dx0 - 6, ly1 - 3, dx1 + 6, ly1, "#22282d")
         R(dx0, ly1, dx1, ly1 + 4, "#4e5a5f"); R(dx0, ly1, dx1, ly1 + 1, "#6b777c")   # umbral de acero
 
+    def cot(self, x, y):                                                        # catre de acero en 3/4 (1x2, en vertical): colchon con almohada y manta oliva, larguero
+        R = self.R                                                              #   de frente y patas con el hueco en sombra (el de las celdas del B1; se descansa en el)
+        X0, X1, Y0, Y1 = x * A + 1, (x + 1) * A - 1, y * A - 3, (y + 2) * A - 2
+        R(X0 + 1, Y1 - 1, X1 + 1, Y1 + 3, (8, 12, 22, 95))                      # sombra en el suelo
+        R(X0, Y0, X1, Y1 - 8, "#5d666c"); R(X0, Y0, X1, Y0 + 1, "#86909a")      # marco (canto con luz)
+        R(X0 + 1, Y0 + 2, X1 - 1, Y1 - 9, "#b9b7a8"); R(X0 + 1, Y0 + 2, X1 - 1, Y0 + 3, "#d3d1c2")   # colchon
+        R(X0 + 3, Y0 + 3, X1 - 3, Y0 + 9, "#e2e0d4"); R(X0 + 3, Y0 + 9, X1 - 3, Y0 + 10, "#a6a497")   # almohada
+        for px, py in ((X0 + 3, Y0 + 3), (X1 - 4, Y0 + 3), (X0 + 3, Y0 + 8), (X1 - 4, Y0 + 8)): R(px, py, px + 1, py + 1, "#c8c6b8")   # (redondeada)
+        R(X0 + 1, Y0 + 12, X1 - 1, Y1 - 9, "#5f6648"); R(X0 + 1, Y0 + 12, X1 - 1, Y0 + 14, "#858c69")   # manta oliva: doblez con luz,
+        R(X0 + 1, Y0 + 14, X1 - 1, Y0 + 15, "#4a503a"); R(X0 + 1, Y0 + 20, X1 - 1, Y0 + 21, "#545a41")   # su sombra y una arruga
+        R(X0 + 1, Y1 - 11, X1 - 1, Y1 - 9, "#4f553c")
+        R(X0, Y1 - 8, X1, Y1 - 4, "#4f585f"); R(X0, Y1 - 8, X1, Y1 - 7, "#727c84")  # larguero de frente
+        R(X0 + 2, Y1 - 4, X1 - 2, Y1, "#1d2226")                                    # hueco en sombra
+        for lx in (X0, X1 - 2): R(lx, Y1 - 4, lx + 2, Y1, "#3f474d")               # patas
+        self.blocked.update(cells(x, y, x, y + 1))
+
     def reader(self, X1, Y0): self.R(X1 + 4, Y0 + 8, X1 + 10, Y0 + 18, "#26323e"); self.R(X1 + 5, Y0 + 10, X1 + 9, Y0 + 12, "#e35548")
 
     # Lo alto de un mueble (estanteria, pila de cajas, columna) tapa a quien pasa por detras: cada fila que sube sobre su base

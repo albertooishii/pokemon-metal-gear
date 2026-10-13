@@ -110,21 +110,8 @@ R(lx0 + 3, hy1 + 6, lx1 - 3, lyb, (20, 26, 30, 70))                             
 for xx in (lx0, lx1 - 3): R(xx, hy0 + 4, xx + 3, lyb, "#7c8892"); R(xx, hy0 + 4, xx + 1, lyb, "#a3afb8"); R(xx + 2, hy0 + 4, xx + 3, lyb, "#3a444a")
 for yy in range(hy0 + 8, lyb - 2, 7): R(lx0 + 3, yy, lx1 - 3, yy + 2, "#9aa6b0"); R(lx0 + 3, yy + 1, lx1 - 3, yy + 2, "#56626a")
 
-# literas (catre de acero en 3/4: colchon con almohada y manta, larguero de frente y patas con el hueco en sombra)
-for x, y in BEDS:
-    X0, X1, Y0, Y1 = x * A + 1, (x + 1) * A - 1, y * A - 3, (y + 2) * A - 2
-    R(X0 + 1, Y1 - 1, X1 + 1, Y1 + 3, (8, 12, 22, 95))                          # sombra en el suelo
-    R(X0, Y0, X1, Y1 - 8, "#5d666c"); R(X0, Y0, X1, Y0 + 1, "#86909a")          # marco (canto con luz)
-    R(X0 + 1, Y0 + 2, X1 - 1, Y1 - 9, "#b9b7a8"); R(X0 + 1, Y0 + 2, X1 - 1, Y0 + 3, "#d3d1c2")   # colchon
-    R(X0 + 3, Y0 + 3, X1 - 3, Y0 + 9, "#e2e0d4"); R(X0 + 3, Y0 + 9, X1 - 3, Y0 + 10, "#a6a497")   # almohada
-    for px, py in ((X0 + 3, Y0 + 3), (X1 - 4, Y0 + 3), (X0 + 3, Y0 + 8), (X1 - 4, Y0 + 8)): R(px, py, px + 1, py + 1, "#c8c6b8")   # (redondeada)
-    R(X0 + 1, Y0 + 12, X1 - 1, Y1 - 9, "#5f6648"); R(X0 + 1, Y0 + 12, X1 - 1, Y0 + 14, "#858c69")   # manta oliva: doblez con luz,
-    R(X0 + 1, Y0 + 14, X1 - 1, Y0 + 15, "#4a503a"); R(X0 + 1, Y0 + 20, X1 - 1, Y0 + 21, "#545a41")   # su sombra y una arruga
-    R(X0 + 1, Y1 - 11, X1 - 1, Y1 - 9, "#4f553c")
-    R(X0, Y1 - 8, X1, Y1 - 4, "#4f585f"); R(X0, Y1 - 8, X1, Y1 - 7, "#727c84")  # larguero de frente
-    R(X0 + 2, Y1 - 4, X1 - 2, Y1, "#1d2226")                                    # hueco en sombra
-    for lx in (X0, X1 - 2): R(lx, Y1 - 4, lx + 2, Y1, "#3f474d")               # patas
-    blocked.update(cells(x, y, x, y + 1))
+# literas (catre de acero en 3/4: Floor.cot)
+for x, y in BEDS: F.cot(x, y)
 
 # vateres (porcelana mate en 3/4: cisterna contra la pared, taza ovalada y pie con su sombra)
 for x, y in WCS:
