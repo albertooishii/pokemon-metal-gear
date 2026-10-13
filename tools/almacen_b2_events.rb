@@ -119,7 +119,8 @@ def almacen_b2_events
   dying, smashed = AB2["dying"], AB2["smashed"]
   AB2["bodies"].each_with_index do |(x, y, v), i|                                # (genome_dead.py: tirados (1, 2), sentados (3, 4), boca abajo (5))
     sw = [x, y] == dying ? SW_B2_DYING : [x, y] == smashed ? SW_B2_SMASH : SW_B2_MASSACRE
-    ev[90 + i] = event(90 + i, "Soldado muerto", x, y, [page(switch: sw, graphic: "genome_dead_#{v}", dir: 2)])
+    ev[90 + i] = event(90 + i, "Soldado muerto", x, y + (v == 7 ? 1 : 0), [page(switch: sw, graphic: "genome_dead_#{v}", dir: 2, through: v == 7)])   # (el 7, una fila mas abajo,
+    ev[126] = event(126, "Soldado muerto", x, y, [page(switch: sw, graphic: "door_block", dir: 2)]) if v == 7                                     #   genome_dead.py; bloquea su casilla)
   end
   ninja_scene(ev)
   # al entrar por primera vez en el pasillo electrificado (con corriente), la camara ensena el camino hasta la llave de alto voltaje, como en
