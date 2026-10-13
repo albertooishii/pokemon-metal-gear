@@ -65,7 +65,8 @@ F.paint(HALL | CORR5 | door_cells(OFFICE_DOOR) | cells(2, 17, 35, 19), TILE)  # 
 F.paint(MEN | WOMEN | door_cells(MEN_DOOR) | door_cells(WOMEN_DOOR), WCF)
 RUG = cells(13, 25, 24, 39)                                                     # moqueta solo en el centro de las oficinas (las mesas) y en las salas, como
 F.paint(OFFICE | set().union(*LANES) | cells(2, 46, 35, 47), TILE)              #   en MGS1; el resto, las baldosas del pasillo
-F.paint(RUG | set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS for k in range(2)}, CARPET)
+F.paint(RUG | set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS - GLASS_IN for k in range(2)}, CARPET)
+F.paint({(x, yb - k) for x, yb in GLASS_IN for k in range(2)}, TILE)            # (por el hueco de una puerta se ve el suelo de detras: desde dentro de la sala, el minipasillo)
 
 # =============================== MUROS ===============================
 FACES = [(2, 9, 4, "tile", False), (28, 35, 4, "tile", False), (11, 14, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
