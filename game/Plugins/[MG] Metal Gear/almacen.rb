@@ -90,7 +90,7 @@ EventHandlers.add(:on_player_step_taken, :mg_gas_b2, proc { MGGasB2.update })
 EventHandlers.add(:on_enter_map, :mg_gas_b2, proc { |_old| MGGasB2.update })
 
 # El oxigeno de Snake en el gas del B2 (MGGasB2): baja mientras esta en el gas (con la mascara de gas puesta, no) y se recupera fuera. Si se
-# acaba, Snake vuelve a la camara estanca del ascensor a respirar y el gas envenena a los Pokemon. Barra "O2" arriba a la izquierda, como en
+# acaba, Snake vuelve a la camara estanca del ascensor a respirar (y el recorrido del Pokemon, a empezar). Barra "O2" arriba a la izquierda, como en
 # MGS1, en el gas o mientras no este llena. No corre en el codec, los mensajes ni los eventos (ni en los combates: el mapa no se actualiza)
 module MGO2
   SECONDS = 33                                                         # lo que dura el aire en el gas (lo justo para que el Pokemon llegue a la llave)
@@ -121,7 +121,7 @@ module MGO2
     end
     x, y = SAFE[$game_map.map_id] || [$game_player.x, $game_player.y]
     pbFadeOutIn { $game_player.moveto(x, y); $game_player.turn_down; $PokemonGlobal.mg_o2 = 1.0; MGGasB2.update }
-    MGGas.poison!(_INTL("Snake ha vuelto a la cámara estanca a respirar."))
+    pbMessage(_INTL("Snake ha vuelto a la cámara estanca a respirar."))
   end
 
   def hud
