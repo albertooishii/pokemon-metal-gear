@@ -11,7 +11,9 @@ module MGCamera
   module_function
 
   def cameras = $game_map.events.values.select { |e| e.mg_camera_range && e.character_name != "" && !e.mg_camera_off? }
-  def raw_sweep = (Math.sin(clock * 2 * Math::PI / PERIOD) * 1.3).clamp(-1.0, 1.0)   # -1 (izquierda) .. 1 (derecha); se para en los extremos
+  # -1 (izquierda) .. 1 (derecha); se para en los extremos. Las de los muros laterales que miran al este, a contrafase de las que miran al oeste
+  # (unas suben mientras las de enfrente bajan)
+  def raw_sweep(ev) = (Math.sin((clock + (ev.mg_camera_side == 1 ? PERIOD / 2 : 0)) * 2 * Math::PI / PERIOD) * 1.3).clamp(-1.0, 1.0)
   # el reloj del barrido: no corre en el codec (MGCodec.busy?), y la camara sigue desde donde se quedo
   def clock
     now = System.uptime
@@ -54,7 +56,7 @@ module MGCamera
   end
 
   def sweep(ev)
-    l, r = sides(ev); s = raw_sweep
+    l, r = sides(ev); s = raw_sweep(ev)
     return s if l == r
     l ? (s - 1) / 2 : (s + 1) / 2                                               # solo a un lado: de frente a ese lado y vuelta
   end
