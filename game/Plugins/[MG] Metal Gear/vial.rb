@@ -1,14 +1,12 @@
 #===============================================================================
 # Pokemon Metal Gear: el Vial (jeringa de primeros auxilios, objeto clave).
 #   Cada carga cura del todo al equipo. No se recarga al guardar: solo descansando en un catre (carpas medicas, puntos de
-#   descanso). Las cargas maximas: una por carpa visitada y una por cada Vial extra que se encuentra (MGVial.extra, en Poke Ball).
+#   descanso). Cada Vial que se encuentra es una carga maxima: el del maletin de la carpa del helipuerto y los extra de los puntos de
+#   descanso (MGVial.extra, en Poke Ball; docs/descansos.md).
 #   Icono: VIAL (llena) o VIAL_EMPTY (sin cargas); en la Mochila se ven las cargas (1/1).
 #===============================================================================
 module MGVial
-  TENTS = [81]                                  # mapas de las carpas medicas (anadir aqui las nuevas)
-
-  def self.tents = ($PokemonGlobal.mg_tents ||= [])
-  def self.max = tents.length + ($PokemonGlobal.mg_vial_extra || 0)
+  def self.max = (has? ? 1 : 0) + ($PokemonGlobal.mg_vial_extra || 0)
   def self.charges = [$PokemonGlobal.mg_vial || 0, max].min
   def self.charges=(v)
     $PokemonGlobal.mg_vial = v.clamp(0, max)
@@ -23,11 +21,6 @@ module MGVial
     self.charges = charges + 1
     pbMEPlay("Item get")
     pbMessage(_INTL("¡Has encontrado otro Vial!\nAhora puedes llevar {1} cargas.", max))
-  end
-
-  def self.visit(map_id)
-    return if !TENTS.include?(map_id) || tents.include?(map_id)
-    tents.push(map_id)
   end
 
   # Catre (de las carpas o de las celdas): el equipo descansa (fundido a negro), se cura del todo y se rellena el Vial
@@ -61,7 +54,7 @@ module MGVial
 
   def self.use
     if charges <= 0
-      pbMessage(_INTL("El Vial está vacío. Se rellena descansando en el catre de una carpa médica."))
+      pbMessage(_INTL("El Vial está vacío. Se rellena descansando en un catre."))
       return false
     end
     if $player.party.none? { |p| !p.egg? && (p.hp < p.totalhp || p.status != :NONE || p.moves.any? { |m| m.pp < m.total_pp }) }
@@ -77,10 +70,9 @@ module MGVial
 end
 
 class PokemonGlobalMetadata
-  attr_accessor :mg_vial, :mg_tents, :mg_vial_extra
+  attr_accessor :mg_vial, :mg_vial_extra
 end
 
-EventHandlers.add(:on_enter_map, :mg_vial_tent, proc { |_old| MGVial.visit($game_map.map_id) })
 
 ItemHandlers::UseFromBag.add(:VIAL, proc { |_item| next MGVial.use ? 1 : 0 })
 ItemHandlers::UseInField.add(:VIAL, proc { |_item| next MGVial.use })   # desde el boton de objeto registrado
