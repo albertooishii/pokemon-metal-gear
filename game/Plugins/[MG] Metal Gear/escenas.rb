@@ -493,3 +493,43 @@ MG_ON_LEAVE = { 86 => { 119 => 140, 122 => 141 }, 91 => { 133 => 143 } }
 EventHandlers.add(:on_enter_map, :mg_on_leave, proc { |old|
   (MG_ON_LEAVE[old] || {}).each { |on, sw| $game_switches[sw] = true if $game_switches[on] }
 })
+
+#===============================================================================
+# Puertas que se cierran solas (como el ascensor): las de hoja de tools/hangar_events.rb (leaf_door / card_door con closes:, comentario
+# "se cierra" en su pagina abierta). En cuanto Snake (o el Pokemon que se maneja) se aleja de ella, la hoja vuelve y su interruptor se apaga
+#===============================================================================
+module MGDoorClose
+  module_function
+
+  def open_doors = $game_map.events.each_value.select { |e| e.mg_camera_tag?("se cierra") }
+  def near?(e)
+    p = $game_player
+    p.x.between?(e.x - 1, e.x + 2) && p.y.between?(e.y - 3, e.y + 2)    # (el hueco, una casilla a cada lado y las de delante y detras)
+  end
+
+  def update
+    return if !$game_map || $game_system.map_interpreter.running? || $game_temp.message_window_showing
+    @closing ||= {}; now = System.uptime
+    open_doors.each do |e|
+      key = [$game_map.map_id, e.id]
+      if (t = @closing[key])
+        next if now < t
+        @closing.delete(key)
+        sw = e.instance_variable_get(:@page).condition.switch1_id
+        $game_switches[sw] = false; $game_map.need_refresh = true
+      elsif !near?(e)
+        pbSEPlay("Door exit", 60)
+        pbMoveRoute(e, [PBMoveRoute::TURN_RIGHT, PBMoveRoute::WAIT, 2, PBMoveRoute::TURN_LEFT, PBMoveRoute::WAIT, 2, PBMoveRoute::TURN_DOWN])
+        @closing[key] = now + 0.25
+      end
+    end
+  end
+end
+
+class Scene_Map
+  alias __mg_doorclose_update_spritesets updateSpritesets unless method_defined?(:__mg_doorclose_update_spritesets) || private_method_defined?(:__mg_doorclose_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_doorclose_update_spritesets(*args)
+    MGDoorClose.update
+  end
+end
