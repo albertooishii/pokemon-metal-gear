@@ -34,7 +34,8 @@ LEFT = [(20, 23, 25), (30, 33, 35), (40, 47, None)]                             
 RIGHT = [(20, 25, 27), (32, 47, None)]                                          # 3 (Electrizador) y 5
 L_LANES, R_LANES = [(26, 27), (36, 37)], [(28, 29)]                             # minipasillos, abiertos a las oficinas
 DOOR5 = (12, 4, 5)                                                              # puerta de nivel 5 (x, pie, nivel): a otro mapa
-MEN_DOOR, WOMEN_DOOR, OFFICE_DOOR = (6, 13, 0), (30, 13, 0), (18, 19, 0)         # aseos y entrada de las oficinas (sin tarjeta)
+MEN_DOOR, WOMEN_DOOR, OFFICE_DOOR = (7, 13, 0), (30, 13, 0), (18, 19, 0)         # aseos y entrada de las oficinas (sin tarjeta)
+SINGLE = {MEN_DOOR, WOMEN_DOOR}                                                 # (los aseos: puerta de acero de una hoja, door_b1)
 L_DOORS = [(5, 25, 4), (5, 29, 6), (5, 39, 5)]                                  # de cristal (x, pie, nivel): hacia abajo / hacia arriba
 R_DOORS = [(32, 27, 3), (32, 31, 5)]
 GLASS_IN = {(5, 29), (5, 39), (32, 31)}                                         # (las del muro del fondo de su sala: vistas desde dentro)
@@ -44,7 +45,9 @@ L_ROOMS = [room_floor(LX, a, b) for a, b, _ in LEFT]
 R_ROOMS = [room_floor(RX, a, b) for a, b, _ in RIGHT]
 LANES = [cells(2, a, 9, b) for a, b in L_LANES] + [cells(28, a, 35, b) for a, b in R_LANES]
 GLASS = {(d[0], d[1]) for d in L_DOORS + R_DOORS}
-def door_cells(d): return {(d[0] + i, d[1] - k) for i in range(2) for k in range(3)}
+def door_cols(d): return [d[0]] if d in SINGLE else [d[0], d[0] + 1]
+def door_cells(d): return {(x, d[1] - k) for x in door_cols(d) for k in range(3)}
+def door_cx(d): return (d[0] + (0.5 if d in SINGLE else 1)) * A               # (el centro de la puerta, en px de arte)
 FACE_DOOR_CELLS = set().union(*(door_cells(d) for d in FACE_DOORS)) | {(x, yb - k) for x, yb in GLASS for k in range(2)}
 
 # =============================== SUELOS ===============================
@@ -81,8 +84,8 @@ for a_, b_, yb, _, top, *rw in FACES:                                           
     rows = rw[0] if rw else 3
     if not top: R(a_ * A, (yb - rows) * A, (b_ + 1) * A, (yb - rows + 1) * A, "#151a1f"); R(a_ * A, (yb - rows + 1) * A - 2, (b_ + 1) * A, (yb - rows + 1) * A, "#2a3137")
 F.walls(FACES, BEHIND)
-F.door_gaps([(d[0] + i, d[1]) for d in FACE_DOORS for i in range(2)])
-for d in FACE_DOORS:                                                            # puertas de dos de ancho: un solo marco (sin el poste del medio)
+F.door_gaps([(x, d[1]) for d in FACE_DOORS for x in door_cols(d)])
+for d in set(FACE_DOORS) - SINGLE:                                             # puertas de dos de ancho: un solo marco (sin el poste del medio)
     F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2))
 for x, yb, _ in L_DOORS + R_DOORS: F.glass_door(x, yb, (x, yb) in GLASS_IN)
 F.lift(LIFT, 13, 1)                                                             # ascensor (en el B1 se ilumina B1)
@@ -91,14 +94,14 @@ R(2 * A, 49 * A + 2, 36 * A, 50 * A, "#262d33")
 Room.plaque(F, DOOR5[0] * A + A - 4, (DOOR5[1] - 2) * A + 3, DOOR5[2]); F.reader((DOOR5[0] + 2) * A + 2, (DOOR5[1] + 1) * A - 27)
 for x, yb, lv in L_DOORS + R_DOORS: F.reader((x + 1) * A + 2, (yb + 1) * A - 27)
 # lamparas de pared del pasillo elegante (MGS1: apliques con luz azulada) y la luz que echan sobre la madera
-LAMPS = [c for x, _, _ in (MEN_DOOR, WOMEN_DOOR) for c in ((x + 1) * A - 40, (x + 1) * A + 40)] + [(LIFT[0] + 1) * A + d for d in (-56, 56)]   # (a los lados de
+LAMPS = [int(door_cx(d)) + k for d in (MEN_DOOR, WOMEN_DOOR) for k in (-32, 32)] + [(LIFT[0] + 1) * A + d for d in (-56, 56)]   # (a los lados de
 for cx in LAMPS:                                                                                                                                 #   cada puerta)
     X, Y = cx - 4, 11 * A + 10
     R(X - 4, Y - 6, X + 12, Y + 14, (150, 210, 220, 40)); R(X - 2, Y - 3, X + 10, Y + 10, (150, 210, 220, 50))
     R(X, Y, X + 8, Y + 8, "#cfeef0"); R(X, Y, X + 8, Y + 1, "#f2fbfb"); R(X, Y + 7, X + 8, Y + 8, "#7fb3b8"); R(X + 2, Y + 8, X + 6, Y + 10, "#4a3628")
 # rotulos de los aseos sobre sus puertas
-for (x, yb, _), lbl in ((MEN_DOOR, "#5b84b0"), (WOMEN_DOOR, "#b05b6a")):
-    X, Y = x * A + A - 6, (yb - 2) * A + 2
+for d, lbl in ((MEN_DOOR, "#5b84b0"), (WOMEN_DOOR, "#b05b6a")):
+    X, Y = int(door_cx(d)) - 6, (d[1] - 2) * A + 2
     R(X - 1, Y - 1, X + 13, Y + 9, "#2a3137"); R(X, Y, X + 12, Y + 8, "#d6d8d0"); R(X + 4, Y + 1, X + 8, Y + 7, lbl)
 
 # =============================== OBJETOS ===============================
