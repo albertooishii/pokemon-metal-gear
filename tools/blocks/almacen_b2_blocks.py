@@ -109,37 +109,13 @@ for d in FACE_DOORS:
     if (d[0], d[1]) in SINGLE: continue
     if (d[0], d[1]) not in GLASS:                                               # puertas de dos de ancho: un solo marco (sin el poste del medio)
         F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2)); continue
-    # de cristal, en un muro bajo (2 filas): el hueco, de 16x22, empieza justo bajo la tapa del muro y su carril coincide con el canto de arriba
-    x, yb = d[0], d[1]; Y0, Y1 = (yb - 1) * A, (yb + 1) * A
-    F.blocked.discard((x, yb)); F.blocked.discard((x, yb - 1))
-    F.lintels.add((x, yb - 1)); F.lintel_sides |= {(x - 1, yb - 1), (x + 1, yb - 1)}      # (la hoja y el marco tapan a Snake al pasar, y los lados, lo que asoma de el)
-    # el marco, en 3/4 (luz de arriba): jamba izquierda con luz y derecha en sombra; sobre el hueco, el dintel (el canto del muro), con su tapa
-    # clara, su frente y un filo oscuro debajo, que sombrea el hueco; debajo, la guia, con su tapa clara y su sombra en el suelo
-    R(x * A - 3, Y0 + 5, x * A, Y1, "#5f6c74"); R(x * A - 3, Y0 + 5, x * A - 2, Y1, "#7d8a92"); R((x + 1) * A, Y0 + 5, (x + 1) * A + 3, Y1, "#2a3137")
-    F.obj.paste((0, 0, 0, 0), (x * A, Y0 + 8, (x + 1) * A, Y1 - 2))                       # el hueco
-    def lintel(xa, xb):                                                                  # el dintel: continuacion del canto del muro (su tapa, el filo de luz y el
-        R(xa, Y0, xb, Y0 + 5, "#46535a"); R(xa, Y0, xb, Y0 + 1, "#5f6c74")             #   zocalo), pero en acero, con las mismas franjas y alturas que el muro
-        R(xa, Y0 + 5, xb, Y0 + 8, "#8c99a1"); R(xa, Y0 + 7, xb, Y0 + 8, "#6b7881")
-        R(xa, Y1 - 3, xb, Y1, "#46535a"); R(xa, Y1 - 3, xb, Y1 - 2, "#6b7881")
-    lintel(x * A - 3, (x + 1) * A + 3)
-    R(x * A, Y0 + 8, (x + 1) * A, Y0 + 11, (8, 12, 22, 110)); R(x * A, Y0 + 11, (x + 1) * A, Y0 + 13, (8, 12, 22, 45))     # sombra del dintel en el hueco
-    if (x, yb) not in GLASS_IN:                                                 # (la cara del muro mira al pasillo) los carriles por los que corre la hoja, que al
-        xa = (x - 1) * A - 3                                                    #   abrir se queda visible a la izquierda: dos barras finas en acero, a la altura del
-        R(xa, Y0 + 5, x * A - 3, Y0 + 8, "#8c99a1"); R(xa, Y0 + 5, x * A - 3, Y0 + 6, "#a3afb6"); R(xa, Y0 + 7, x * A - 3, Y0 + 8, "#6b7881")   # filo claro del muro y, abajo,
-        R(xa, Y1 - 3, x * A - 3, Y1, "#46535a"); R(xa, Y1 - 3, x * A - 3, Y1 - 2, "#6b7881")                                                    # a la del zocalo
-        for ya, yz in ((Y0 + 4, Y0 + 11), (Y1 - 7, Y1)): R(xa, ya, xa + 3, yz, "#46535a"); R(xa, ya, xa + 1, yz, "#6b7881")                    # soportes del extremo
-        R(xa, Y1, x * A + 3 + A - A, Y1 + 3, (8, 12, 22, 90)); R(xa, Y1 + 3, x * A - 3, Y1 + 4, (8, 12, 22, 40))      # la sombra de la guia en el suelo
-    R(x * A - 3, Y1, (x + 1) * A + 3, Y1 + 3, (8, 12, 22, 90)); R(x * A - 3, Y1 + 3, (x + 1) * A + 3, Y1 + 4, (8, 12, 22, 40))
+    F.glass_door(d[0], d[1], (d[0], d[1]) in GLASS_IN)                         # de cristal, en un muro bajo (sotano.Floor.glass_door)
 F.lift(LIFT, 9, 2)                                                              # ascensor (en el B2 se ilumina B2)
 F.caps(CAPS)
 R(2 * A, 53 * A + 2, 54 * A, 54 * A, "#262d33")
 
 # =============================== OBJETOS ===============================
-def plaque(X, Y, lv):                                                           # placa amarilla con el nivel de la tarjeta (como en MGS1)
-    R(X - 1, Y - 1, X + 9, Y + 9, "#2a3137"); R(X, Y, X + 8, Y + 8, "#c9b25a"); R(X, Y, X + 8, Y + 1, "#e6d48a"); R(X, Y + 7, X + 8, Y + 8, "#8f7e3c")
-    for r_, row in enumerate(Room.GLYPHS[str(lv)]):
-        for c_, bit in enumerate(row):
-            if bit == "1": R(X + 3 + c_, Y + 2 + r_ - 1, X + 4 + c_, Y + 3 + r_ - 1, "#2a2a22")
+def plaque(X, Y, lv): Room.plaque(F, X, Y, lv)                                   # placa amarilla con el nivel de la tarjeta (hangar_rooms.Room.plaque)
 def bolt(X, Y, c="#26292a"):                                                    # rayo (aviso de alta tension), de 6x9
     for k, (dx, w) in enumerate(((3, 3), (2, 3), (1, 3), (0, 6), (2, 4), (1, 3), (1, 2), (0, 2), (0, 1))): R(X + dx, Y + k, X + dx + w, Y + k + 1, c)
 def warning(X, Y):                                                              # placa amarilla de peligro con el rayo

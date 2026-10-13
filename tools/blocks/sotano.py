@@ -96,6 +96,8 @@ class Floor:
                 R(X0, yy, X1, yy + 1, lerp("#93a19d", "#7d8a86", f / 0.42 * 0.55))
             elif kind == "glass":
                 R(X0, yy, X1, yy + 1, lerp("#7fa3b4", "#5f8294", f / 0.42 * 0.6))
+            elif kind == "wood":
+                R(X0, yy, X1, yy + 1, lerp("#7a5c44", "#5a4232", f / 0.42 * 0.6))
             else:
                 tex = STONE if kind == "stone" else TILEW
                 row = tex[yy % tex.shape[0]]
@@ -124,6 +126,12 @@ class Floor:
             for xx in range(X0 + 6, X1 - 6, 2 * A):
                 for k in range(4): R(xx + k * 3, zb - 8 - k * 3, xx + k * 3 + 2, zb - 6 - k * 3, "#a6c2cf")   # reflejos en diagonal
             R(X0, zb - 3, X1, zb, "#46585f"); R(X0, zb - 3, X1, zb - 2, "#6b7f87")
+        elif kind == "wood":                                                    # madera (las oficinas del almacen, MGS1): paneles de 2 casillas con su
+            zb = Y1 - 4                                                         #   junta, un listón a media altura y el zocalo oscuro
+            for xx in range(X0, X1, 2 * A):
+                R(xx, Y0, xx + 1, zb, "#4a3628"); R(xx + 1, Y0, xx + 2, zb, "#8a6a50")
+            R(X0, Y0 + (Y1 - Y0) // 2 - 1, X1, Y0 + (Y1 - Y0) // 2 + 1, "#8a6a50"); R(X0, Y0 + (Y1 - Y0) // 2 + 1, X1, Y0 + (Y1 - Y0) // 2 + 2, "#4a3628")
+            R(X0, zb - 3, X1, zb, "#3e2e24"); R(X0, zb - 3, X1, zb - 2, "#6a5040")
         elif kind == "stone":                                                   # piedra: alguna grieta
             r = rng(x0 * 7 + yb)
             for _ in range((x1 - x0 + 1) // 2):
@@ -132,7 +140,7 @@ class Floor:
             R(X0, Y1 - 6, X1, Y1 - 4, "#55584c")                                # zocalo
         if top if top is not None else yb > 3:                                  # muro interior: tapa (grosor) en sombra
             R(X0, Y0, X1, Y0 + 5, CAP); R(X0, Y0, X1, Y0 + 1, CAP_EDGE); Y0 += 5
-        R(X0, Y0, X1, Y0 + 3, "#87939b" if kind == "steel" else "#a3aca6" if kind == "tile" else "#a9b5b1" if kind == "lab" else "#9cc0ce" if kind == "glass" else "#8b9286")   # canto con luz
+        R(X0, Y0, X1, Y0 + 3, "#87939b" if kind == "steel" else "#a3aca6" if kind == "tile" else "#a9b5b1" if kind == "lab" else "#9cc0ce" if kind == "glass" else "#9a7a5c" if kind == "wood" else "#8b9286")   # canto con luz
         R(X0, Y0 + 3, X1, Y0 + 4, "#4a555c")
         R(X0, Y1 - 3, X1, Y1, "#2a3137")                                        # pie
         self.shadow(X0, Y1, X1)
@@ -231,6 +239,52 @@ class Floor:
         R(X0 + 2, Y1 - 4, X1 - 2, Y1, "#1d2226")                                    # hueco en sombra
         for lx in (X0, X1 - 2): R(lx, Y1 - 4, lx + 2, Y1, "#3f474d")               # patas
         self.blocked.update(cells(x, y, x, y + 1))
+
+    def toilet(self, x, y):                                                     # vater de porcelana mate en 3/4 contra la pared de arriba: cisterna, taza
+        R, d, C = self.R, self.d, self.C                                        #   ovalada y pie con su sombra
+        cx = x * A + 8; Y0 = y * A - 7
+        R(cx - 5, Y0, cx + 5, Y0 + 7, "#b9bdb4"); R(cx - 5, Y0, cx + 5, Y0 + 2, "#d9dcd3"); R(cx - 1, Y0 + 3, cx + 2, Y0 + 4, "#8d9289")   # cisterna
+        for px in (cx - 5, cx + 4): R(px, Y0, px + 1, Y0 + 1, "#7d8279")                               # (cantos redondeados)
+        R(cx - 5, Y0 + 7, cx + 5, Y0 + 8, "#80857c")
+        d.ellipse((cx - 6, Y0 + 7, cx + 5, Y0 + 17), fill=C("#d4d7ce"), outline=C("#9ca197"))      # taza ovalada
+        d.ellipse((cx - 4, Y0 + 9, cx + 3, Y0 + 15), fill=C("#8f958c")); d.ellipse((cx - 3, Y0 + 11, cx + 2, Y0 + 15), fill=C("#6f766e"))   # dentro, en sombra
+        R(cx - 4, Y0 + 8, cx + 3, Y0 + 9, "#eef0e8")                                                   # brillo del aro
+        R(cx - 4, Y0 + 17, cx + 4, Y0 + 20, "#a7aba1"); R(cx - 3, Y0 + 20, cx + 3, Y0 + 22, "#8d9188")   # frente y pie
+        R(cx - 4, Y0 + 22, cx + 5, Y0 + 24, (8, 12, 22, 90))
+        self.blocked.add((x, y))
+
+    def sink(self, x, y):                                                       # lavamanos colgado del muro de arriba (sin pie), visto desde arriba: pila de
+        R = self.R                                                              #   porcelana con su borde, el seno en sombra y el grifo contra la pared; su
+        cx = (x + 1) * A; Y0 = (y + 1) * A - 5                                  #   sombra en el suelo, debajo (centrado en el borde derecho de su casilla)
+        R(cx - 6, Y0 + 9, cx + 6, Y0 + 12, (8, 12, 22, 80))
+        R(cx - 7, Y0, cx + 7, Y0 + 9, "#c9ccc3"); R(cx - 7, Y0, cx + 7, Y0 + 1, "#e6e8e0")   # pila: borde con luz
+        R(cx - 5, Y0 + 2, cx + 5, Y0 + 7, "#8f958c"); R(cx - 4, Y0 + 3, cx + 4, Y0 + 7, "#7a8078")   # seno
+        R(cx - 7, Y0 + 8, cx + 7, Y0 + 9, "#9ca197")                                   # (su canto de abajo, en sombra)
+        R(cx - 1, Y0 - 3, cx + 1, Y0 + 2, "#9aa3a8"); R(cx - 1, Y0 - 3, cx + 2, Y0 - 2, "#c8d0d4")   # grifo, en la pared
+
+    def glass_door(self, x, yb, inside=False):                                 # puerta de cristal de una hoja (x, pie) en un muro bajo de 2 filas (las hojas: door_glass.py;
+                                                                                #   inside: la cara del muro se ve desde dentro de la sala, sin el carril)
+        # de cristal, en un muro bajo (2 filas): el hueco, de 16x22, empieza justo bajo la tapa del muro y su carril coincide con el canto de arriba
+        R = self.R; Y0, Y1 = (yb - 1) * A, (yb + 1) * A
+        self.blocked.discard((x, yb)); self.blocked.discard((x, yb - 1))
+        self.lintels.add((x, yb - 1)); self.lintel_sides |= {(x - 1, yb - 1), (x + 1, yb - 1)}      # (la hoja y el marco tapan a Snake al pasar, y los lados, lo que asoma de el)
+        # el marco, en 3/4 (luz de arriba): jamba izquierda con luz y derecha en sombra; sobre el hueco, el dintel (el canto del muro), con su tapa
+        # clara, su frente y un filo oscuro debajo, que sombrea el hueco; debajo, la guia, con su tapa clara y su sombra en el suelo
+        R(x * A - 3, Y0 + 5, x * A, Y1, "#5f6c74"); R(x * A - 3, Y0 + 5, x * A - 2, Y1, "#7d8a92"); R((x + 1) * A, Y0 + 5, (x + 1) * A + 3, Y1, "#2a3137")
+        self.obj.paste((0, 0, 0, 0), (x * A, Y0 + 8, (x + 1) * A, Y1 - 2))                       # el hueco
+        def lintel(xa, xb):                                                                  # el dintel: continuacion del canto del muro (su tapa, el filo de luz y el
+            R(xa, Y0, xb, Y0 + 5, "#46535a"); R(xa, Y0, xb, Y0 + 1, "#5f6c74")             #   zocalo), pero en acero, con las mismas franjas y alturas que el muro
+            R(xa, Y0 + 5, xb, Y0 + 8, "#8c99a1"); R(xa, Y0 + 7, xb, Y0 + 8, "#6b7881")
+            R(xa, Y1 - 3, xb, Y1, "#46535a"); R(xa, Y1 - 3, xb, Y1 - 2, "#6b7881")
+        lintel(x * A - 3, (x + 1) * A + 3)
+        R(x * A, Y0 + 8, (x + 1) * A, Y0 + 11, (8, 12, 22, 110)); R(x * A, Y0 + 11, (x + 1) * A, Y0 + 13, (8, 12, 22, 45))     # sombra del dintel en el hueco
+        if not inside:                                                 # (la cara del muro mira al pasillo) los carriles por los que corre la hoja, que al
+            xa = (x - 1) * A - 3                                                    #   abrir se queda visible a la izquierda: dos barras finas en acero, a la altura del
+            R(xa, Y0 + 5, x * A - 3, Y0 + 8, "#8c99a1"); R(xa, Y0 + 5, x * A - 3, Y0 + 6, "#a3afb6"); R(xa, Y0 + 7, x * A - 3, Y0 + 8, "#6b7881")   # filo claro del muro y, abajo,
+            R(xa, Y1 - 3, x * A - 3, Y1, "#46535a"); R(xa, Y1 - 3, x * A - 3, Y1 - 2, "#6b7881")                                                    # a la del zocalo
+            for ya, yz in ((Y0 + 4, Y0 + 11), (Y1 - 7, Y1)): R(xa, ya, xa + 3, yz, "#46535a"); R(xa, ya, xa + 1, yz, "#6b7881")                    # soportes del extremo
+            R(xa, Y1, x * A + 3 + A - A, Y1 + 3, (8, 12, 22, 90)); R(xa, Y1 + 3, x * A - 3, Y1 + 4, (8, 12, 22, 40))      # la sombra de la guia en el suelo
+        R(x * A - 3, Y1, (x + 1) * A + 3, Y1 + 3, (8, 12, 22, 90)); R(x * A - 3, Y1 + 3, (x + 1) * A + 3, Y1 + 4, (8, 12, 22, 40))
 
     def reader(self, X1, Y0): self.R(X1 + 4, Y0 + 8, X1 + 10, Y0 + 18, "#26323e"); self.R(X1 + 5, Y0 + 10, X1 + 9, Y0 + 12, "#e35548")
 

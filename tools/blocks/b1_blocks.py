@@ -113,18 +113,7 @@ for yy in range(hy0 + 8, lyb - 2, 7): R(lx0 + 3, yy, lx1 - 3, yy + 2, "#9aa6b0")
 # literas (catre de acero en 3/4: Floor.cot)
 for x, y in BEDS: F.cot(x, y)
 
-# vateres (porcelana mate en 3/4: cisterna contra la pared, taza ovalada y pie con su sombra)
-for x, y in WCS:
-    cx = x * A + 8; Y0 = y * A - 7
-    R(cx - 5, Y0, cx + 5, Y0 + 7, "#b9bdb4"); R(cx - 5, Y0, cx + 5, Y0 + 2, "#d9dcd3"); R(cx - 1, Y0 + 3, cx + 2, Y0 + 4, "#8d9289")   # cisterna
-    for px in (cx - 5, cx + 4): R(px, Y0, px + 1, Y0 + 1, "#7d8279")                               # (cantos redondeados)
-    R(cx - 5, Y0 + 7, cx + 5, Y0 + 8, "#80857c")
-    d.ellipse((cx - 6, Y0 + 7, cx + 5, Y0 + 17), fill=C("#d4d7ce"), outline=C("#9ca197"))      # taza ovalada
-    d.ellipse((cx - 4, Y0 + 9, cx + 3, Y0 + 15), fill=C("#8f958c")); d.ellipse((cx - 3, Y0 + 11, cx + 2, Y0 + 15), fill=C("#6f766e"))   # dentro, en sombra
-    R(cx - 4, Y0 + 8, cx + 3, Y0 + 9, "#eef0e8")                                                   # brillo del aro
-    R(cx - 4, Y0 + 17, cx + 4, Y0 + 20, "#a7aba1"); R(cx - 3, Y0 + 20, cx + 3, Y0 + 22, "#8d9188")   # frente y pie
-    R(cx - 4, Y0 + 22, cx + 5, Y0 + 24, (8, 12, 22, 90))
-    blocked.add((x, y))
+for x, y in WCS: F.toilet(x, y)                                                 # vateres (sotano.Floor.toilet)
 # el del lavabo, de lado (mirando a la izquierda): cisterna contra la pared derecha, taza ovalada hacia la izquierda y su pie
 x, y = WC_TOILET; X1 = (x + 1) * A - 1; cy = y * A + 9
 R(X1 - 6, cy - 16, X1, cy + 4, "#b9bdb4"); R(X1 - 6, cy - 16, X1, cy - 14, "#d9dcd3"); R(X1 - 6, cy - 16, X1 - 5, cy + 4, "#d0d3ca")   # cisterna
@@ -135,14 +124,7 @@ R(X1 - 19, cy - 6, X1 - 8, cy - 5, "#eef0e8")                                   
 R(X1 - 17, cy + 3, X1 - 6, cy + 7, "#a7aba1"); R(X1 - 15, cy + 7, X1 - 7, cy + 9, "#8d9188")   # frente y pie
 R(X1 - 20, cy + 9, X1, cy + 11, (8, 12, 22, 90))
 blocked.add((x, y)); high.add((x, y - 1))
-# lavamanos colgado del muro de arriba (sin pie), visto desde arriba: pila de porcelana con su borde, el seno en sombra y
-# el grifo contra la pared; su sombra en el muro, debajo
-x, y = WC_SINK; cx = (x + 1) * A; Y0 = (y + 1) * A - 5                            # (colgado del muro, centrado en su trozo izquierdo)
-R(cx - 6, Y0 + 9, cx + 6, Y0 + 12, (8, 12, 22, 80))                            # sombra en el suelo, justo debajo
-R(cx - 7, Y0, cx + 7, Y0 + 9, "#c9ccc3"); R(cx - 7, Y0, cx + 7, Y0 + 1, "#e6e8e0")   # pila: borde con luz
-R(cx - 5, Y0 + 2, cx + 5, Y0 + 7, "#8f958c"); R(cx - 4, Y0 + 3, cx + 4, Y0 + 7, "#7a8078")   # seno
-R(cx - 7, Y0 + 8, cx + 7, Y0 + 9, "#9ca197")                                   # (su canto de abajo, en sombra)
-R(cx - 1, Y0 - 3, cx + 1, Y0 + 2, "#9aa3a8"); R(cx - 1, Y0 - 3, cx + 2, Y0 - 2, "#c8d0d4")   # grifo, en la pared
+F.sink(*WC_SINK)                                                                # lavamanos (sotano.Floor.sink)
 
 # mesa del vigilante (MGS1: portatil, papeles y un monitor), con cajonera y el hueco en sombra; delante, su silla
 x, y, w = DESK

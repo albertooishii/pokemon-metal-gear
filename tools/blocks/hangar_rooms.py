@@ -170,6 +170,12 @@ class Room:
             for r, row in enumerate(self.GLYPHS[ch]):
                 for c, bit in enumerate(row):
                     if bit == "1": self.R(X + k * 4 + c, Y + 2 + r, X + k * 4 + c + 1, Y + 3 + r, "#c9c3a8")
+    def plaque(self, X, Y, lv):                                                         # placa amarilla con el nivel de la tarjeta (como en MGS1)
+        R = self.R
+        R(X - 1, Y - 1, X + 9, Y + 9, "#2a3137"); R(X, Y, X + 8, Y + 8, "#c9b25a"); R(X, Y, X + 8, Y + 1, "#e6d48a"); R(X, Y + 7, X + 8, Y + 8, "#8f7e3c")
+        for r_, row in enumerate(Room.GLYPHS[str(lv)]):
+            for c_, bit in enumerate(row):
+                if bit == "1": R(X + 3 + c_, Y + 2 + r_ - 1, X + 4 + c_, Y + 3 + r_ - 1, "#2a2a22")
     def desk(self, x, y, w, thing="pc"):                                                # mesa con patas (hueco en sombra debajo)
         X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 2; TOPY = y * A + 4
         R = self.R
