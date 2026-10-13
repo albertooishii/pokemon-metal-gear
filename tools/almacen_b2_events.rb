@@ -13,7 +13,7 @@ SW_B2_POWER_OFF = 144                                            # la llave de a
 AB2 = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))
 
 # Escena del Ninja (MGS1, cap. 8; guion: work/guion_mgs.txt). Al principio el pasillo de los muertos esta limpio (desde arriba se ve por encima
-# de los muros). 1) Al entrar en la camara estanca de Hal: el silbido del aire limpio, los gritos al otro lado y, desde ahi, la matanza (la
+# de los muros). 1) Al pasar la camara estanca de Hal (el vapor), en la sala de despues: los gritos al otro lado y, desde ahi, la matanza (la
 # sangre, MGTiles: "story" de los puntos, y los cuerpos). 2) Al entrar en el pasillo, Snake: los han cortado. 3) A medio pasillo, un soldado
 # moribundo sale de la esquina, dice que es un fantasma y cae. 4) Al girar la esquina, la camara va al fondo del pasillo horizontal: el Ninja,
 # con el camuflaje optico, levanta al ultimo soldado, lo corta y lo estrella contra el muro (a la derecha de la puerta del laboratorio), se
@@ -27,7 +27,7 @@ def ninja_scene(ev)
   story = "MGTiles.apply_story($game_map)"
   in_rect = ->(x0, y0, x1, y1) { "$game_player.x.between?(#{x0}, #{x1}) && $game_player.y.between?(#{y0}, #{y1})" }
   ev[NINJA_SC] = event(NINJA_SC, "Escena del Ninja", 0, 0, [
-    page(trigger: 4, list: cmds { if_script(in_rect.(48, 42, 53, 46) + " && $game_self_switches[[#{NUKE_B2}, #{DECON_EV}, 'B']]") { self_switch "A", true } }),   # (tras el vapor)
+    page(trigger: 4, list: cmds { if_script(in_rect.(48, 34, 53, 38)) { self_switch "A", true } }),   # (en la sala de despues de la camara estanca)
     page(self_sw: "A", trigger: 3, list: cmds {                                    # 1. los gritos
       wait 40
       say "Soldado: ¡Quieto!"
@@ -126,6 +126,13 @@ def almacen_b2_events
   ev[120] = event(120, "Recorrido", 0, 0, [
     page(trigger: 4, list: cmds { if_script("$game_player.x.between?(28, 31) && $game_player.y.between?(17, 18) && !$game_switches[#{SW_B2_POWER_OFF}]") { self_switch "A", true } }),
     page(self_sw: "A", trigger: 3, list: cmds {
+      wait 20                                                                    # Garganta Profunda (MGS1; el misil, aqui el Pokemon)
+      script 'MGCodec.call(:noise, "140.48")'
+      say "Garganta Profunda: ¡Snake, cuidado! Ese lugar está lleno de gas. Y el suelo está electrificado."
+      say "Garganta Profunda: Primero destruye la llave de alto voltaje. Es el conmutador en el muro noroeste."
+      say "Snake: ¿Pero cómo? No llego ahí."
+      say "Garganta Profunda: Usa un Pokémon que aguante la electricidad."
+      script "MGCodec.close"
       wait 10
       [[29, 30, 0.9], [22, 40, 0.8], [10, 34, 0.8], [8, 22, 0.7], [16, 11, 0.8]].each { |x, y, t| script "MGCam.look(#{x}, #{y}, #{t})" }   # (de corrido y atajando: sin
       wait 20                                                                                                                       #   llegar al fondo, solo se intuye)

@@ -169,7 +169,7 @@ module MGDecon
   # Snake, entre las dos maquinas (por la fila de arriba si hace falta rodearlas)
   def center
     room, units = ROOMS[$game_map.map_id]
-    p = $game_player; tx = p.x.clamp(units[0][0] + 2, units[1][0] - 1); ty = units[0][1]
+    p = $game_player; tx = p.x.clamp(units[0][0] + 2, units[1][0] - 1); ty = units[0][1] + 1   # (en la fila de abajo de las maquinas)
     steps = []
     if p.x != tx
       steps += [PBMoveRoute::UP] * (p.y - room[1]) + [p.x < tx ? PBMoveRoute::RIGHT : PBMoveRoute::LEFT] * (tx - p.x).abs
