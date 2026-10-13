@@ -77,6 +77,16 @@ module MGPause
               "Snake: ¿Quiere decir entonces que usan armas químicas?"] }]
   }
   ZONE_CALLS[93] = ZONE_CALLS[92]                                        # (y dentro de su camion)
+  ZONE_CALLS[95] = [-> { $game_self_switches[[95, 120, "B"]] }, {           # el laboratorio (B2), tras la llamada de Garganta Profunda (MGS1; el
+    campbell: ["De momento, vamos a creer lo que nos dijo Garganta Profunda.",   #   misil por control remoto, aqui el Pokemon que aguante la electricidad)
+               "Use un Pokémon que aguante la electricidad para destruir la centralita en la sección noroeste del sótano del segundo piso del Almacén de Cabezas Nucleares.",
+               "Asegúrese de que su Pokémon no es visto por las cámaras-pistola."],
+    meryl: ["¿Garganta Profunda? No, no conozco a nadie con ese nombre.",
+            "Snake: Ya veo...",
+            "Me pregunto por qué trata de ayudarte.",
+            "Snake: No tengo ni idea.",
+            "¿Una trampa?",
+            "Snake: Podría ser. Pero de momento, tendré que confiar en él..."] }]
   def self.zone_lines(who) = (z = ZONE_CALLS[$game_map&.map_id]) && z[0].call ? z[1][who]&.map { |l| _INTL(l) } : nil
 
   # Consejo de supervivencia de Miller segun la zona: los tipos de Pokemon que llevan los Genoma de alli
@@ -186,6 +196,9 @@ module MGPause
            "Por favor, asegúrate de que no utilizas armas por aquí."]
   }
   NASTASHA_ZONE[93] = NASTASHA_ZONE[92]
+  NASTASHA_ZONE[95] = ["Como dijo Baker, cada año hay más y más casos de MASA en las instalaciones de almacenamiento de material nuclear.",   # (el B2)
+                       "MASA significa \"Material sin Aparecer\".",
+                       "Y supone el que alguien esté robando material nuclear y vendiéndolo seguramente en el mercado negro."]
 
   # Consejo de Nastasha (equipo y objetos) segun la zona, si el ultimo objeto no tiene comentario
   def self.nastasha_tip
