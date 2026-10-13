@@ -1,14 +1,14 @@
 #===============================================================================
 # Pokemon Metal Gear: el Vial (jeringa de primeros auxilios, objeto clave).
-#   Cada carga cura del todo al equipo. No se recarga al guardar: solo descansando en el catre de las carpas
-#   medicas. Cada carpa nueva que se visita sube en uno las cargas maximas (max = carpas visitadas).
+#   Cada carga cura del todo al equipo. No se recarga al guardar: solo descansando en un catre (carpas medicas, puntos de
+#   descanso). Las cargas maximas: una por carpa visitada y una por cada Vial extra que se encuentra (MGVial.extra, en Poke Ball).
 #   Icono: VIAL (llena) o VIAL_EMPTY (sin cargas); en la Mochila se ven las cargas (1/1).
 #===============================================================================
 module MGVial
-  TENTS = [81, 95]                              # mapas con punto de descanso (carpas medicas y salas con PC y catre; docs/descansos.md)
+  TENTS = [81]                                  # mapas de las carpas medicas (anadir aqui las nuevas)
 
   def self.tents = ($PokemonGlobal.mg_tents ||= [])
-  def self.max = tents.length
+  def self.max = tents.length + ($PokemonGlobal.mg_vial_extra || 0)
   def self.charges = [$PokemonGlobal.mg_vial || 0, max].min
   def self.charges=(v)
     $PokemonGlobal.mg_vial = v.clamp(0, max)
@@ -16,6 +16,14 @@ module MGVial
   def self.has? = $bag&.has?(:VIAL)
   def self.fill = (self.charges = max)
   def self.label = "#{charges}/#{max}"
+
+  # un Vial extra (en una Poke Ball, en los puntos de descanso): una carga maxima mas, ya llena
+  def self.extra
+    $PokemonGlobal.mg_vial_extra = ($PokemonGlobal.mg_vial_extra || 0) + 1
+    self.charges = charges + 1
+    pbMEPlay("Item get")
+    pbMessage(_INTL("¡Has encontrado otro Vial!\nAhora puedes llevar {1} cargas.", max))
+  end
 
   def self.visit(map_id)
     return if !TENTS.include?(map_id) || tents.include?(map_id)
@@ -25,7 +33,6 @@ module MGVial
   # Catre (de las carpas o de las celdas): el equipo descansa (fundido a negro), se cura del todo y se rellena el Vial
   def self.rest
     return if !pbConfirmMessage(_INTL("Es un catre. ¿Quieres que tus Pokémon descansen?"))
-    visit($game_map.map_id)                                             # (en un punto de descanso: la primera vez, una carga mas)
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 12); pbWait(0.4)
     pbMEPlay("Pkmn healing")
     pbWait(2.0)
@@ -70,10 +77,10 @@ module MGVial
 end
 
 class PokemonGlobalMetadata
-  attr_accessor :mg_vial, :mg_tents
+  attr_accessor :mg_vial, :mg_tents, :mg_vial_extra
 end
 
-EventHandlers.add(:on_enter_map, :mg_vial_tent, proc { |_old| MGVial.visit($game_map.map_id) if $game_map.map_id == 81 })   # (la carpa: al entrar; los demas, al descansar)
+EventHandlers.add(:on_enter_map, :mg_vial_tent, proc { |_old| MGVial.visit($game_map.map_id) })
 
 ItemHandlers::UseFromBag.add(:VIAL, proc { |_item| next MGVial.use ? 1 : 0 })
 ItemHandlers::UseInField.add(:VIAL, proc { |_item| next MGVial.use })   # desde el boton de objeto registrado

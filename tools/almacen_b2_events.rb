@@ -156,7 +156,8 @@ def almacen_b2_events
       self_switch "B", true }),
     page(self_sw: "B", trigger: 4, list: cmds { if_script("!(#{inside})") { self_switch "A", false; self_switch "B", false } })])
   # punto de descanso (como una carpa medica, docs/descansos.md): la sala de detras de la camara estanca de Hal, sin gas y antes del Ninja:
-  # el PC (el de los Centros Pokemon) y el catre (+1 carga del Vial la primera vez que se descansa, vial.rb)
+  # el PC (el de los Centros Pokemon), el catre y, abajo a la izquierda, un Vial extra en una Poke Ball (+1 carga, vial.rb: MGVial.extra)
+  ev[125] = event(125, "Item", 48, 38, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")])
   ev[121] = event(121, "PC", 48, 34, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
   [[123, 36], [124, 37]].each { |id, y| ev[id] = event(id, "Catre", 48, y, [page(list: cmds { script "MGVial.rest" })]) }
   # el recorrido del Pokemon por el pasillo electrificado (electrico.rb, MGPokeRun): Snake, quieto, esperando (106) y la llave de alto
