@@ -114,16 +114,7 @@ for yy in range(hy0 + 8, lyb - 2, 7): R(lx0 + 3, yy, lx1 - 3, yy + 2, "#9aa6b0")
 for x, y in BEDS: F.cot(x, y)
 
 for x, y in WCS: F.toilet(x, y)                                                 # vateres (sotano.Floor.toilet)
-# el del lavabo, de lado (mirando a la izquierda): cisterna contra la pared derecha, taza ovalada hacia la izquierda y su pie
-x, y = WC_TOILET; X1 = (x + 1) * A - 1; cy = y * A + 9
-R(X1 - 6, cy - 16, X1, cy + 4, "#b9bdb4"); R(X1 - 6, cy - 16, X1, cy - 14, "#d9dcd3"); R(X1 - 6, cy - 16, X1 - 5, cy + 4, "#d0d3ca")   # cisterna
-R(X1 - 4, cy - 11, X1 - 2, cy - 10, "#8d9289")                                  # (pulsador)
-d.ellipse((X1 - 21, cy - 7, X1 - 5, cy + 3), fill=C("#d4d7ce"), outline=C("#9ca197"))   # taza ovalada (vista de lado y desde arriba)
-d.ellipse((X1 - 18, cy - 5, X1 - 8, cy + 1), fill=C("#8f958c")); d.ellipse((X1 - 16, cy - 3, X1 - 9, cy + 1), fill=C("#6f766e"))
-R(X1 - 19, cy - 6, X1 - 8, cy - 5, "#eef0e8")                                   # brillo del aro
-R(X1 - 17, cy + 3, X1 - 6, cy + 7, "#a7aba1"); R(X1 - 15, cy + 7, X1 - 7, cy + 9, "#8d9188")   # frente y pie
-R(X1 - 20, cy + 9, X1, cy + 11, (8, 12, 22, 90))
-blocked.add((x, y)); high.add((x, y - 1))
+F.toilet_side(*WC_TOILET)                                                       # el del lavabo, de lado, contra la pared derecha (sotano.Floor.toilet_side)
 F.sink(*WC_SINK)                                                                # lavamanos (sotano.Floor.sink)
 
 # mesa del vigilante (MGS1: portatil, papeles y un monitor), con cajonera y el hueco en sombra; delante, su silla

@@ -253,6 +253,24 @@ class Floor:
         R(cx - 4, Y0 + 22, cx + 5, Y0 + 24, (8, 12, 22, 90))
         self.blocked.add((x, y))
 
+    def toilet_side(self, x, y, right_wall=True):                               # vater de lado contra una pared lateral (la derecha, mirando a la izquierda; o al
+        cv = Image.new("RGBA", (2 * A, 3 * A), (0, 0, 0, 0)); dd = ImageDraw.Draw(cv)   #   reves): cisterna contra la pared, taza ovalada y su pie
+        def r(x0, y0, x1, y1, c):
+            c = self.C(c)
+            if c[3] == 255: dd.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+            else: cv.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+        X1, cy = 2 * A - 1, A + 9                                                 # (el lienzo: la casilla y la de su izquierda, desde la fila de encima)
+        r(X1 - 6, cy - 16, X1, cy + 4, "#b9bdb4"); r(X1 - 6, cy - 16, X1, cy - 14, "#d9dcd3"); r(X1 - 6, cy - 16, X1 - 5, cy + 4, "#d0d3ca")   # cisterna
+        r(X1 - 4, cy - 11, X1 - 2, cy - 10, "#8d9289")                                  # (pulsador)
+        dd.ellipse((X1 - 21, cy - 7, X1 - 5, cy + 3), fill=self.C("#d4d7ce"), outline=self.C("#9ca197"))   # taza ovalada (vista de lado y desde arriba)
+        dd.ellipse((X1 - 18, cy - 5, X1 - 8, cy + 1), fill=self.C("#8f958c")); dd.ellipse((X1 - 16, cy - 3, X1 - 9, cy + 1), fill=self.C("#6f766e"))
+        r(X1 - 19, cy - 6, X1 - 8, cy - 5, "#eef0e8")                                   # brillo del aro
+        r(X1 - 17, cy + 3, X1 - 6, cy + 7, "#a7aba1"); r(X1 - 15, cy + 7, X1 - 7, cy + 9, "#8d9188")   # frente y pie
+        r(X1 - 20, cy + 9, X1, cy + 11, (8, 12, 22, 90))
+        if right_wall: self.obj.alpha_composite(cv, ((x - 1) * A, (y - 1) * A))
+        else: self.obj.alpha_composite(cv.transpose(Image.FLIP_LEFT_RIGHT), (x * A, (y - 1) * A))
+        self.blocked.add((x, y)); self.high.add((x, y - 1))
+
     def sink(self, x, y):                                                       # lavamanos colgado del muro de arriba (sin pie), visto desde arriba: pila de
         R = self.R                                                              #   porcelana con su borde, el seno en sombra y el grifo contra la pared; su
         cx = (x + 1) * A; Y0 = (y + 1) * A - 5                                  #   sombra en el suelo, debajo (centrado en el borde derecho de su casilla)

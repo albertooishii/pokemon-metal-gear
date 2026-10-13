@@ -104,15 +104,14 @@ for (x, yb, _), lbl in ((MEN_DOOR, "#5b84b0"), (WOMEN_DOOR, "#b05b6a")):
 # =============================== OBJETOS ===============================
 def shelf(x, y, goods="ammo", w=2): Room.shelf(F, x, y, w, rows=1, rise=32, goods=goods)
 # aseos: vateres contra el fondo y lavamanos colgados del muro
-def partition(x, y0, y1):                                                         # mampara entre vateres (de una casilla de alto, vista desde arriba): el canto de
-    X = x * A + 6; T, B = y0 * A - A, (y1 + 1) * A - A                            #   arriba claro, del muro hasta su punta, y la punta de frente, en sombra
-    R(X, T, X + 4, B, "#b9bfb6"); R(X, T, X + 1, B, "#d6dbd2"); R(X + 3, T, X + 4, B, "#8f968d")
-    for k, yy in enumerate(range(B, B + A)): R(X, yy, X + 4, yy + 1, lerp("#9aa198", "#767d74", k / (A - 1)))
-    R(X + 4, T + 4, X + 7, B + A, (8, 12, 22, 70)); F.shadow(X, B + A, X + 4, 4)                      # su sombra, a la derecha y abajo
-    F.block(x, y0, 1, y1 - y0 + 1)
-for x in (2, 4, 6): F.toilet(x, 5)                                              # cada vater en su cubiculo; el de senoras, al reves
-for x in (35, 33, 31): F.toilet(x, 5)                                           #   (el lavamanos a la izquierda: las escenas de Meryl)
-for x in (3, 5, 7, 34, 32, 30): partition(x, 5, 6)
+def partition(x0, x1, y):                                                        # mampara entre vateres, de la pared hacia dentro, al pie de su fila: el canto de
+    X0, X1, T = x0 * A, (x1 + 1) * A, (y + 1) * A - 12                           #   arriba claro y el frente, en sombra hacia abajo
+    R(X0, T, X1, T + 3, "#b9bfb6"); R(X0, T, X1, T + 1, "#d6dbd2")
+    for k, yy in enumerate(range(T + 3, T + 12)): R(X0, yy, X1, yy + 1, lerp("#9aa198", "#767d74", k / 8))
+    F.shadow(X0, T + 12, X1, 4); F.block(x0, y, x1 - x0 + 1, 1)
+for y in (6, 8, 10): partition(2, 3, y); partition(34, 35, y)                  # cada vater en su cubiculo, de lado contra la pared: el de caballeros, la
+for y in (5, 7, 9):                                                             #   izquierda; el de senoras, la derecha (el lavamanos, al otro lado: las
+    F.toilet_side(2, y, right_wall=False); F.toilet_side(35, y)                  #   escenas de Meryl). (Las mamparas, antes: la cisterna de debajo las tapa)
 F.sink(8, 3); F.sink(28, 3)
 # oficinas (MGS1): en medio, cuatro mesas esquineras en L (los mostradores de Blanco/Negro), en las esquinas de un cuadro, y la isla de
 # impresoras en el centro
