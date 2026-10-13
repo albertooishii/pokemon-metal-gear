@@ -43,9 +43,9 @@ def ninja_scene(ev)
     page(self_sw: "D", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy + 4} && $game_player.x >= 48") { self_switch "E", true } }),
     page(self_sw: "E", trigger: 3, list: cmds {                                    # 3. el moribundo
       move(-1, [:turn_up])
-      move(DYING_EV, [[:speed, 2], [:opacity, 255], :right, :right, :right, [:wait, 8], :right, :right])   # (sale andando hacia la derecha; se para una casilla antes:
+      move(DYING_EV, [[:speed, 2], [:opacity, 255], :right, :right, :right, :right, :right])   # (sale andando hacia la derecha; se para una casilla antes:
                                                                                  #   al caer, el cuerpo queda en su sitio)
-      say "Soldado: Es... es un... fantasma..."
+      say "Soldado: Es... es un... fantasma...\\wtnp[25]"                    # (sin esperar al boton: cae nada mas decirlo)
       se "Player fall"; switch SW_B2_DYING, true; script story
       wait 30
       self_switch "F", true }),
