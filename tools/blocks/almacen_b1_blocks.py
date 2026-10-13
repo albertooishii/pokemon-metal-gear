@@ -100,9 +100,13 @@ for cx in LAMPS:                                                                
     R(X - 4, Y - 6, X + 12, Y + 14, (150, 210, 220, 40)); R(X - 2, Y - 3, X + 10, Y + 10, (150, 210, 220, 50))
     R(X, Y, X + 8, Y + 8, "#cfeef0"); R(X, Y, X + 8, Y + 1, "#f2fbfb"); R(X, Y + 7, X + 8, Y + 8, "#7fb3b8"); R(X + 2, Y + 8, X + 6, Y + 10, "#4a3628")
 # rotulos de los aseos sobre sus puertas
-for d, lbl in ((MEN_DOOR, "#5b84b0"), (WOMEN_DOOR, "#b05b6a")):
+LETTERS = {"M": ("10001", "11011", "10101", "10001", "10001"), "W": ("10001", "10001", "10101", "11011", "10001")}
+for d, ch, lbl in ((MEN_DOOR, "M", "#4f76a3"), (WOMEN_DOOR, "W", "#a3505f")):   # (M y W, como en el original)
     X, Y = int(door_cx(d)) - 6, (d[1] - 2) * A + 2
-    R(X - 1, Y - 1, X + 13, Y + 9, "#2a3137"); R(X, Y, X + 12, Y + 8, "#d6d8d0"); R(X + 4, Y + 1, X + 8, Y + 7, lbl)
+    R(X - 1, Y - 1, X + 14, Y + 9, "#2a3137"); R(X, Y, X + 13, Y + 8, "#d6d8d0")
+    for r_, row in enumerate(LETTERS[ch]):
+        for c_, bit in enumerate(row):
+            if bit == "1": R(X + 4 + c_, Y + 2 + r_, X + 5 + c_, Y + 3 + r_, lbl)
 
 # =============================== OBJETOS ===============================
 def shelf(x, y, goods="ammo", w=2): Room.shelf(F, x, y, w, rows=1, rise=32, goods=goods)
