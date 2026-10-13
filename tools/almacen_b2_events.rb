@@ -43,7 +43,7 @@ def ninja_scene(ev)
     page(self_sw: "D", trigger: 4, list: cmds { if_script("$game_player.y <= #{dy + 4} && $game_player.x >= 48") { self_switch "E", true } }),
     page(self_sw: "E", trigger: 3, list: cmds {                                    # 3. el moribundo
       move(-1, [:turn_up])
-      move(DYING_EV, [[:opacity, 255], [:speed, 2], :down, [:wait, 8], :down])
+      move(DYING_EV, [[:opacity, 255], [:speed, 2], :right, :right, [:wait, 8], :right, :right])   # (sale andando del pasillo de arriba hacia la derecha)
       say "Soldado: Es... es un... fantasma..."
       se "Player fall"; switch SW_B2_DYING, true; script story
       wait 30
@@ -77,8 +77,8 @@ def ninja_scene(ev)
       switch SW_B2_NINJA_GONE, true
       self_switch "H", true }),
     page(self_sw: "H")])
-  # el moribundo: tras la esquina, sin verse (sale al girarla), y cae donde queda su cuerpo
-  ev[DYING_EV] = event(DYING_EV, "Soldado", dx, dy - 2, [page(switch: SW_B2_MASSACRE, graphic: "trainer_GENOMESOLDIER_gas", dir: 2, opacity: 0, through: true),
+  # el moribundo: en el pasillo de arriba, sin verse; sale andando hacia la derecha y cae boca abajo donde queda su cuerpo
+  ev[DYING_EV] = event(DYING_EV, "Soldado", dx - 4, dy, [page(switch: SW_B2_MASSACRE, graphic: "trainer_GENOMESOLDIER_gas", dir: 6, opacity: 0, through: true),
                                                          page(switch: SW_B2_DYING)])
   # el ultimo soldado vivo, en la esquina de arriba a la izquierda del pasillo horizontal, y el Ninja (invisible, con el camuflaje) a su lado
   ev[VICTIM_EV] = event(VICTIM_EV, "Soldado", lx - 1, ly + 1, [page(switch: SW_B2_MASSACRE, graphic: "trainer_GENOMESOLDIER_gas", dir: 4),

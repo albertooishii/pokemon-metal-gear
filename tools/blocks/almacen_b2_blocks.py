@@ -206,7 +206,7 @@ def snap(): _snaps.append((G.copy(), np.asarray(F.obj).copy()))                 
 # los soldados muertos (eventos: almacen_b2_events.rb, de los puntos): x, y, postura (genome_dead.py: 1-2 tirados, 3-4 sentados contra la
 # pared, 5 boca abajo, 6 tirado con la cabeza hacia arriba) y el charco de debajo de cada uno, unos mas grandes y otros mas chicos (como en MGS1). DYING: el moribundo que cae en
 # la esquina; SMASHED: el que el Ninja estrella contra el muro, a la derecha de la puerta del laboratorio
-BODIES = [(36, 13, 1, 22, 7), (52, 21, 2, 15, 5), (53, 10, 4, 12, 5), (48, 30, 3, 17, 6), (50, 10, 5, 13, 5), (49, 14, 1, 25, 8), (42, 10, 6, 13, 5)]
+BODIES = [(36, 13, 1, 22, 7), (52, 21, 2, 15, 5), (53, 10, 4, 12, 5), (48, 30, 3, 17, 6), (50, 10, 5, 13, 5), (49, 13, 7, 25, 8), (42, 10, 6, 13, 5)]
 DYING, SMASHED = BODIES[5], BODIES[6]
 def body_pool(k, b): bx, by, v, rx, ry = b; pool(bx * A + (8 if v not in (3, 4) else 7 + (4 if v == 3 else -4)), by * A + (15 if v >= 3 else 12), rx, ry, k + 1)
 br = rng(417)                                                                   # 1. la matanza
