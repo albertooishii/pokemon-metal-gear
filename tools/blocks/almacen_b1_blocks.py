@@ -146,3 +146,9 @@ pts = {"lift": [(x, 10) for x in LIFT], "lift_arrive": [(x, 11) for x in LIFT],
        "glass": [[d[0], d[1], d[2], (d[0], d[1]) in GLASS_IN] for d in L_DOORS + R_DOORS], "pc": [PCX, PCY], "cot": [2, 40]}
 json.dump(pts, open(OUT + "almacen_b1_points.json", "w"))
 print(f"almacen B1: {n} tiles; {len(WALK)} casillas transitables")
+# vista para el autor en cada cambio: el original (VGCartography) al lado del nuestro, a la misma altura
+from PIL import Image
+o = Image.open("work/capturas/b1o_original.png").convert("RGB"); m = Image.open(OUT + "almacen_b1_preview.png").convert("RGB")
+HH = 1200; o = o.resize((o.width * HH // o.height, HH), Image.LANCZOS); m = m.resize((m.width * HH // m.height, HH), Image.LANCZOS)
+cmp_ = Image.new("RGB", (o.width + m.width + 20, HH), (255, 255, 255)); cmp_.paste(o, (0, 0)); cmp_.paste(m, (o.width + 20, 0))
+cmp_.save("work/capturas/b1o_original_vs_nuestro.png"); m.save("work/capturas/b1o_mapa.png")
