@@ -132,8 +132,8 @@ def cabinet(x, y): put(x, y, 2, bw_cabinet())                                   
 # aseos: vateres contra el fondo y lavamanos colgados del muro
 def partition(x, y0, y1):                                                         # mampara entre vateres (de una casilla de alto, vista desde arriba): el canto de
     X = x * A + 6; T, B = y0 * A - A, (y1 + 1) * A - A                            #   arriba claro, del muro hasta su punta, y la punta de frente, en sombra
-    R(X, T, X + 4, B, "#b9bfb6"); R(X, T, X + 1, B, "#d6dbd2"); R(X + 3, T, X + 4, B, "#8f968d")
-    for k, yy in enumerate(range(B, B + A)): R(X, yy, X + 4, yy + 1, lerp("#9aa198", "#767d74", k / (A - 1)))
+    R(X, T, X + 4, B, "#8a6a50"); R(X, T, X + 1, B, "#a5856a"); R(X + 3, T, X + 4, B, "#5e4636")   # (de madera, como los muros)
+    for k, yy in enumerate(range(B, B + A)): R(X, yy, X + 4, yy + 1, lerp("#7a5c44", "#5a4232", k / (A - 1)))
     R(X + 4, T + 4, X + 7, B + A, (8, 12, 22, 70)); F.shadow(X, B + A, X + 4, 4)                      # su sombra, a la derecha y abajo
     F.block(x, y0, 1, y1 - y0 + 1)
 for x in (2, 4, 6): F.toilet(x, 5)                                              # cada vater en su cubiculo; el de senoras, al reves
