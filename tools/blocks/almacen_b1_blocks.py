@@ -165,6 +165,13 @@ lockers(7, 19, 2); corner_desk(2, 4, 20, 2, left=True)                   # nivel
 books(7, 29, 2); corner_desk(2, 4, 30, 2, left=True, dark=True)                          # nivel 6: medicina
 lockers(29, 23, 3); corner_desk(33, 35, 24, 2, dark=True)             # nivel 3: municion y el Electrizador (el maletin, un evento)
 cabinet(29, 33); corner_desk(33, 35, 34, 2); lockers(32, 42, 3)   # nivel 5: municion y racion
+# papeles de Blanco/Negro por las mesas, como en MGS1 (sueltos, escritos y doblados): en las cuatro mesas esquineras del centro y en las de las salas
+# (siempre sobre la tapa: en la ultima fila de un tramo, la parte de abajo es el frente)
+PAPERS = [((13, 26), 2, 4, 3), ((14, 28), 3, 3, 2), ((21, 25), 0, 2, 2), ((23, 28), 3, 5, 1), ((24, 29), 2, 2, 6),   # (casilla, tipo, dx, dy)
+          ((14, 36), 0, 1, 2), ((15, 38), 3, 4, 3), ((21, 38), 1, 3, 2), ((23, 35), 2, 3, 1), ((24, 37), 3, 4, 4),
+          ((3, 20), 0, 2, 2), ((4, 20), 3, 3, 6), ((3, 30), 3, 4, 2), ((4, 30), 2, 1, 6),
+          ((33, 24), 1, 2, 2), ((34, 24), 3, 5, 6), ((33, 34), 2, 3, 2), ((34, 34), 0, 1, 6)]
+for (x, y), k, dx, dy in PAPERS: F.obj.alpha_composite(bw_paper(k), (x * A + dx, y * A + dy))
 # nivel 5 de la izquierda: el punto de descanso (el PC de los Centros Pokemon en la esquina, el catre y una estanteria)
 pcs = bw_pc(); PCX, PCY = 2, 40
 F.shadow(PCX * A + 2, (PCY + 1) * A - 3, (PCX + 1) * A - 2, 3); F.obj.alpha_composite(pcs, (PCX * A + (A - pcs.width) // 2, (PCY + 1) * A - 1 - pcs.height))
