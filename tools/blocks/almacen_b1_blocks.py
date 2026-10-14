@@ -149,7 +149,7 @@ for px in range(16 * A + 9, 22 * A - 18, 30):                                   
     R(px, 31 * A + 2, px + 18, 31 * A + 14, "#c9cbc0"); R(px, 31 * A + 2, px + 18, 31 * A + 3, "#e1e2d8"); R(px + 3, 31 * A + 6, px + 15, 31 * A + 8, "#3a3f3c")
     R(px + 4, 31 * A - 2, px + 14, 31 * A + 2, "#f0eee4"); R(px, 31 * A + 14, px + 18, 31 * A + 16, (8, 12, 22, 60))
 F.high |= {(x, 30) for x in range(16, 22)}
-shelf(24, 20, "shells", 3); shelf(10, 20, "ammo", 3)
+shelf(30, 20, "shells", 3); shelf(10, 20, "ammo", 3)                           # (la de la derecha, en el minipasillo de encima de la sala de nivel 3, como en MGS1)
 # salas
 Room.steel_boxes(F, 2, 19, 2); shelf(6, 20, "ammo")                             # nivel 4: caja de carton B y racion
 shelf(2, 30, "shells"); Room.desk(F, 6, 32, 3, "pc")                            # nivel 6: medicina
