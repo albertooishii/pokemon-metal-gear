@@ -10,12 +10,12 @@
   ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
 end
 
-ItemHandlers::UseInField.add(:CARDBOARDBOXA, proc { |_item|
+ItemHandlers::UseInField.add(:CARDBOARDBOXA, proc { |item|
   if !$game_player.mg_boxed? && $game_player.mg_under_something?   # en un conducto o hueco no cabe
     pbMessage(_INTL("Aquí no hay sitio para meterse en la caja."))
     next false
   end
-  $game_player.mg_box_toggle
+  $game_player.mg_box_toggle(item)
   next true
 })
 ItemHandlers::UseInField.copy(:CARDBOARDBOXA, :CARDBOARDBOXB)       # (la B, la de las oficinas del almacen: igual que la A)
@@ -54,10 +54,12 @@ class Game_Player
   BOX_STILL_TIME = 0.4   # segundos quieto para que la caja "desaparezca" para los guardias
 
   def mg_boxed? = (@mg_box == true)
+  def mg_box_charset = @mg_box_charset || "snake_box"
   def mg_boxed_still? = mg_boxed? && !moving? && System.uptime - (@mg_last_move || 0) > BOX_STILL_TIME
 
-  def mg_box_toggle
+  def mg_box_toggle(item = nil)
     @mg_box = !mg_boxed?
+    @mg_box_charset = item == :CARDBOARDBOXB ? "snake_box_b" : "snake_box" if item   # (la letra de la caja: item_icons.py)
     @mg_crouch = false
     pbSEPlay(@mg_box ? "GUI storage pick up" : "GUI storage put down")
     @charsetData = nil                                                # (al salir, vuelve su charset: Essentials no lo cambia si
@@ -68,7 +70,7 @@ class Game_Player
   def set_movement_type(type)
     __mg_box_set_movement_type(type)
     return if !mg_boxed? || ![:walking, :running, :walking_stopped].include?(type)
-    @character_name = "snake_box"
+    @character_name = mg_box_charset
     self.move_speed = 2 if !@move_route_forcing                      # dentro de la caja se avanza despacio
   end
 
@@ -78,7 +80,7 @@ class Game_Player
     __mg_box_update
     return if !mg_boxed? || @move_route_forcing                       # quieto, Snake se agacha: la caja en el suelo, sin los pies
     still = !moving? && System.uptime - (@mg_last_move || 0) > 0.1    #   (item_icons.py); andando, levantada (con un respiro
-    @character_name = still ? "snake_box_quieta" : "snake_box"        #   entre paso y paso, para que no parpadee)
+    @character_name = still ? "#{mg_box_charset}_quieta" : mg_box_charset   #   entre paso y paso, para que no parpadee)
   end
 
   %i[check_event_trigger_here check_event_trigger_there].each do |m|
