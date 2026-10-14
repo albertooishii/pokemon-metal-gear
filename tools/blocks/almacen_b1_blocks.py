@@ -129,7 +129,7 @@ def partition(x, y0, y1):                                                       
 for x in (2, 4, 6): F.toilet(x, 5)                                              # cada vater en su cubiculo; el de senoras, al reves
 for x in (35, 33, 31): F.toilet(x, 5)                                           #   (el lavamanos a la izquierda: las escenas de Meryl)
 for x in (3, 5, 7, 34, 32, 30): partition(x, 5, 6)
-F.sink(11, 5); F.sink(26, 5)                                                     # lavabos de pie
+for x in (9, 10, 11, 26, 27, 28): F.sink(x, 5)                                   # tres lavabos de pie en cada aseo, en la esquina
 # oficinas (MGS1): en medio, cuatro mesas esquineras en L (los mostradores de Blanco/Negro), en las esquinas de un cuadro, y la isla de
 # impresoras en el centro
 for desk in (cells(13, 25, 16, 26) | cells(13, 27, 14, 30), cells(21, 25, 24, 26) | cells(23, 27, 24, 30),   # arriba (el brazo hacia abajo)
