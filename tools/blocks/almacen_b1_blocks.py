@@ -15,7 +15,7 @@ import numpy as np
 from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, WCF
 from hangar_rooms import Room
 from paintlib import dither_levels, rng
-from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, fr_crt_side, bw_paper, bw_laptop, bw_cabinet, bw_bookshelf
+from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, fr_crt_side, bw_paper, bw_laptop, bw_cabinet, bw_bookshelf, bw_stool
 
 W, H = 38, 50
 F = Floor(W, H); R = F.R
@@ -140,6 +140,9 @@ def mirror(x, y):                                                               
     for k in range(4): R(X0 + 3 + k, Y0 + 6 - k, X0 + 4 + k, Y0 + 7 - k, "#dbe8ec")
     R(X0, Y1, X1, Y1 + 2, (8, 12, 22, 60))
 for y in (8, 9, 10): F.urinal(2, y)                                               # urinarios en la pared izquierda del de caballeros (MGS1)
+bw_counter(F, cells(35, 8, 35, 10))                                             # y en el de senoras, el tocador: una mesa larga contra la pared derecha
+for y in (8, 9, 10):                                                            #   con tres taburetes de Blanco/Negro delante
+    st = bw_stool(); F.obj.alpha_composite(st, (34 * A + (A - st.width) // 2, y * A + (A - st.height) // 2)); F.block(34, y, 1, 1)
 for x in (9, 10, 11, 26, 27, 28): mirror(x, 5); F.sink(x, 5)                      # tres lavabos de pie en cada aseo, en la esquina, con su espejo
 # oficinas (MGS1): en medio, cuatro mesas esquineras en L (los mostradores de Blanco/Negro), en las esquinas de un cuadro, y la isla de
 # impresoras en el centro
