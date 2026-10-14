@@ -342,6 +342,15 @@ wr("items.txt", add(items, <<~T))
   Flags = KeyItem
   Description = Una caja de cartón. Si te metes dentro y no te mueves, los guardias no te ven. Úsala otra vez para salir.
   #-------------------------------
+  [CARDBOARDBOXB]
+  Name = Caja de cartón B
+  NamePlural = Cajas de cartón B
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Otra caja de cartón, de las del almacén. Si te metes dentro y no te mueves, los guardias no te ven. Úsala otra vez para salir.
+  #-------------------------------
   [CHAFFGRENADE]
   Name = Granada chaff
   NamePlural = Granadas chaff

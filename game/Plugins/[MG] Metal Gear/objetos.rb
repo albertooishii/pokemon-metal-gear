@@ -6,7 +6,7 @@
 #   Prismaticos: camara libre con las teclas de direccion (salir: accion o cancelar).
 # Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas.
 #===============================================================================
-[:CARDBOARDBOXA, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES].each do |item|
+[:CARDBOARDBOXA, :CARDBOARDBOXB, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES].each do |item|
   ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
 end
 
@@ -18,6 +18,7 @@ ItemHandlers::UseInField.add(:CARDBOARDBOXA, proc { |_item|
   $game_player.mg_box_toggle
   next true
 })
+ItemHandlers::UseInField.copy(:CARDBOARDBOXA, :CARDBOARDBOXB)       # (la B, la de las oficinas del almacen: igual que la A)
 
 ItemHandlers::UseInField.add(:CHAFFGRENADE, proc { |_item|
   MGChaff.throw!

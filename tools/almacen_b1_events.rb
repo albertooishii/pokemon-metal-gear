@@ -34,7 +34,7 @@ def almacen_b1_events
                                          [:left] * 15 + look_after(:left))
   ev[41] = guard(41, 3, 9, "Xray", 4, nil)
   # objetos (en Pokemon: municion -> Poke Balls, racion -> Superpocion, medicina -> Cura Total, Diazepam -> Antiparalizador, aturdidora, la
-  # suya). La Caja de carton B, pendiente (su objeto aun no existe)
+  # suya)
   [[50, 6, 22, ":SUPERPOTION", 1],                                               # nivel 4
    [51, 7, 32, ":FULLHEAL", 1],                                                  # nivel 6
    [52, 6, 46, ":POKEBALL", 3], [53, 7, 44, ":PARALYZEHEAL", 1],               # nivel 5 de la izquierda (el descanso)
@@ -45,6 +45,7 @@ def almacen_b1_events
   ].each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
   # el Electrizador, en un maletin (donde la caja del Nikita, en la sala de nivel 3): con el, cualquier Pokemon aguanta el suelo electrificado
   # del B2 (electrico.rb)
+  ev[62] = chest(62, 8, 22, NUKE_B1, ":CARDBOARDBOXB"); ev[63] = chest_side(63, 7, 22, NUKE_B1, 62)   # la Caja de carton B, en la de nivel 4 (MGS1)
   ev[60] = chest(60, 31, 26, NUKE_B1, ":ELECTIRIZER"); ev[61] = chest_side(61, 30, 26, NUKE_B1, 60)
   # punto de descanso (docs/descansos.md), en la sala de nivel 5 de la izquierda, antes del Comandante: el PC de los Centros, el catre y un
   # Vial extra en una Poke Ball (+1 carga: MGVial.extra)
