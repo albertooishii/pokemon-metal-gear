@@ -56,7 +56,7 @@ CARD = "#30343c"
 def pal(col, dk, kind):
     def dr(d):
         d.rounded_rectangle((0, 3, 23, 19), radius=1, fill=CARD, outline=OL)
-        d.rectangle((15, 4, 22, 18), fill=col)                                     # la franja de color de la derecha
+        d.rectangle((14, 4, 22, 18), fill=col)                                     # la franja de color de la derecha
         d.line((3, 17, 11, 17), fill="#8a8f98")                                    # el texto (Permissive Action Link Key)
         x0, y0, x1, y1 = 2, 5, 12, 15                                              # el emblema de arriba a la izquierda
         if kind == "y":                                                            # cuadro con una L invertida y una raya en medio
@@ -72,7 +72,10 @@ def pal(col, dk, kind):
             for j, row in enumerate(["#...#...#", "#...#...#", "#...#...#", ".#..#..#.", ".#.#.#.#.", ".#.#.#.#.", "..#...#..", "..#...#..", "..#...#.."]):   # (en diagonal, de arriba
                 for i, c in enumerate(row):                                                                              #   abajo del todo)
                     if c == "#": d.point((x0 + 1 + i, y0 + 1 + j), fill=col)
-            d.line([(15, 5), (16, 17), (18, 10), (20, 17), (21, 5)], fill=dk)
+            W = ["#...#...#"] * 4 + [".#..#..#."] * 2 + [".#.#.#.#."] * 3 + ["..#...#.."] * 4   # (la de la franja, como la del emblema)
+            for j, row in enumerate(W):
+                for i, c in enumerate(row):
+                    if c == "#": d.point((14 + i, 5 + j), fill=dk)
     return dr
 icon("PALKEY", pal("#e3c23a", "#7a6418", "y")); icon("PALKEY_HOT", pal("#d8473a", "#7a2018", "r")); icon("PALKEY_COLD", pal("#39b9cf", "#145f6e", "b"))
 
