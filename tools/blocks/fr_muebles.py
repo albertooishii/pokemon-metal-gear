@@ -48,7 +48,11 @@ def _bwc(x0, y0, x1, y1):                                                       
 def bw_cabinet(): return _bwc(98, 16704, 160, 16768)                            # armario gris de baldas con cajas (2 casillas)
 def bw_bookshelf(): return _bwc(66, 17446, 96, 17504)                           # libreria negra (1 casilla)
 def bw_locker(): return _bwc(66, 17632, 96, 17696)                              # taquilla gris (1 casilla)
-def bw_paper(k=0): return _bwc(*((190, 12416, 222, 12446), (158, 12462, 188, 12498))[k])   # hoja de papel suelta, torcida (dos posturas)
+def bw_paper(k=0):                                                               # papeles: 0-1 hoja suelta torcida (dos posturas), 2 hoja doblada en rombo,
+    if k < 2: return _bwc(*((190, 12416, 222, 12446), (158, 12462, 188, 12498))[k])   #   3 hoja escrita (las de la mesa del tileset, blancas: sin _bwc)
+    if k == 3: return _bw(242, 16110, 256, 16130)
+    a = __import__("numpy").asarray(_bw(224, 16095, 248, 16120)).copy(); a[7:, 9:] = 0   # (sin la esquina de la hoja escrita, que la toca)
+    c = Image.fromarray(a); return c.crop(c.getbbox())
 def bw_console(): return _bw(196, 20257, 256, 20348)                            # consola con pantalla de ondas (30x45)
 def bw_tube(): return _mute(_bw(16, 20257, 80, 20352), 0.25)                    # tubo de laboratorio (32x47), apagado
 

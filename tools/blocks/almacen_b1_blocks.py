@@ -152,7 +152,7 @@ F.high |= {(x, 24) for x in range(13, 17)}
 # la isla del centro: el mostrador blanco en vertical (4x4, centrado entre las mesas), con un monitor de tubo de lado (mirando a la isla) y papeles
 bw_counter(F, cells(17, 30, 20, 33))
 crt = fr_crt_side(); F.obj.alpha_composite(crt, (20 * A + (A - crt.width) // 2, 33 * A + 2 - crt.height)); F.high.add((20, 31))
-for (px, py), k in (((17 * A + 4, 30 * A + 3), 0), ((18 * A + 6, 31 * A + 6), 1), ((17 * A + 2, 32 * A + 4), 1)):
+for (px, py), k in (((17 * A + 4, 30 * A + 3), 0), ((19 * A + 2, 30 * A + 6), 3), ((18 * A + 6, 31 * A + 6), 2), ((17 * A + 2, 32 * A + 4), 1), ((18 * A + 9, 32 * A + 8), 3)):
     F.obj.alpha_composite(bw_paper(k), (px, py))
 books(30, 19, 3); cabinet(10, 19)                           # (la de la derecha, en el minipasillo de encima de la sala de nivel 3, como en MGS1)
 # salas
