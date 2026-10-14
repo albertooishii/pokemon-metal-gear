@@ -28,11 +28,11 @@ def almacen_b1_events
   x5, y5, lv5 = AB1["doors"]["door5"]
   locked = cmds { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv5}." }
   [x5, x5 + 1, x5 + 2].each_with_index { |x, k| ev[32 + k] = event(32 + k, "Puerta", x, y5, [page(list: locked)]) }   # (las dos hojas y el lector)
-  # los soldados (combate Pokemon, como en la 1F): uno de ronda alrededor de las mesas de las oficinas (MGS1: el unico de la planta) y otro
-  # en el aseo de caballeros
+  # los soldados (combate Pokemon, como en la 1F; de interior: variantes.rb): uno de ronda alrededor de las mesas de las oficinas (MGS1: el
+  # unico de la planta) y otro en el aseo de caballeros, meando: quieto delante de un vater, de espaldas a la puerta (se le puede pillar por detras)
   ev[40] = guard(40, 11, 23, "Oscar", 2, [:down] * 18 + look_after(:down) + [:right] * 15 + look_after(:right) + [:up] * 18 + look_after(:up) +
                                          [:left] * 15 + look_after(:left))
-  ev[41] = guard(41, 4, 9, "Xray", 6, [:right] * 5 + look_after(:right) + [:left] * 5 + look_after(:left))
+  ev[41] = guard(41, 4, 6, "Xray", 8, nil)
   # objetos (en Pokemon: municion -> Poke Balls, racion -> Superpocion, medicina -> Cura Total, Diazepam -> Antiparalizador, aturdidora, la
   # suya). La Caja de carton B, pendiente (su objeto aun no existe)
   [[50, 6, 22, ":SUPERPOTION", 1],                                               # nivel 4
