@@ -15,7 +15,7 @@ import numpy as np
 from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, WCF
 from hangar_rooms import Room
 from paintlib import dither_levels, rng
-from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, fr_crt_side, bw_paper, bw_laptop, bw_cabinet, bw_bookshelf, bw_locker
+from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, fr_crt_side, bw_paper, bw_laptop, bw_cabinet, bw_bookshelf
 
 W, H = 38, 50
 F = Floor(W, H); R = F.R
@@ -118,10 +118,9 @@ for d, ch, lbl in ((MEN_DOOR, "M", "#4f76a3"), (WOMEN_DOOR, "W", "#a3505f")):   
             if bit == "1": R(X + 3 + c_, Y + 1 + r_, X + 4 + c_, Y + 2 + r_, lbl)
 
 # =============================== OBJETOS ===============================
-def put(x, y, w, img):                                                            # mueble de Blanco/Negro de pie (ya trae su sombra): ocupa w x 2 casillas desde (x, y)
-    F.obj.alpha_composite(img, (x * A + (w * A - img.width) // 2, (y + 2) * A - img.height))
-    F.block(x, y, w, 2); F.high |= {(x + i, y - 1) for i in range(w)}
-def lockers(x, y, n): [put(x + i, y, 1, bw_locker()) for i in range(n)]          # taquillas grises (las cajas de acero)
+def put(x, y, w, img):                                                            # mueble de Blanco/Negro (ya trae su sombra) contra un muro: y, el pie del muro; se
+    F.obj.alpha_composite(img, (x * A + (w * A - img.width) // 2, (y + 1) * A - img.height))   #   apoya en el y deja libre la fila de delante
+    F.block(x, y, w, 1); F.high |= {(x + i, y - 1) for i in range(w)}
 def books(x, y, n): [put(x + i, y, 1, bw_bookshelf()) for i in range(n)]        # librerias negras
 def cabinet(x, y): put(x, y, 2, bw_cabinet())                                    # armario gris de baldas con cajas
 # aseos: vateres contra el fondo y lavamanos colgados del muro
@@ -161,10 +160,10 @@ def corner_desk(x0, x1, y0, arm, left=False, dark=False):                       
     bw_counter(F, cells(x0, y0, x1, y0 + 1) | cells(xa, y0 + 2, xa, y0 + 1 + arm))   # en el brazo, el portatil de Blanco/Negro (gris, de lado, abierto hacia la sala)
     lp = bw_laptop((2 if dark else 0) + (0 if left else 1))                      # (dark: el azul oscuro)
     F.obj.alpha_composite(lp, (xa * A + (A - lp.width) // 2, (y0 + 2) * A + 12 - lp.height))
-lockers(7, 19, 2); corner_desk(2, 4, 20, 2, left=True)                   # nivel 4: caja de carton B y racion
+Room.steel_boxes(F, 7, 19, 2); corner_desk(2, 4, 20, 2, left=True)                   # nivel 4: caja de carton B y racion
 books(7, 29, 2); corner_desk(2, 4, 30, 2, left=True, dark=True)                          # nivel 6: medicina
-lockers(29, 23, 3); corner_desk(33, 35, 24, 2, dark=True)             # nivel 3: municion y el Electrizador (el maletin, un evento)
-cabinet(29, 33); corner_desk(33, 35, 34, 2); lockers(32, 42, 3)   # nivel 5: municion y racion
+Room.steel_boxes(F, 29, 23, 3, 3); corner_desk(33, 35, 24, 2, dark=True)             # nivel 3: municion y el Electrizador (el maletin, un evento)
+cabinet(29, 33); corner_desk(33, 35, 34, 2); Room.steel_boxes(F, 32, 42, 3, 3)   # nivel 5: municion y racion
 # papeles de Blanco/Negro por las mesas, como en MGS1 (sueltos, escritos y doblados): en las cuatro mesas esquineras del centro y en las de las salas
 # (siempre sobre la tapa: en la ultima fila de un tramo, la parte de abajo es el frente)
 PAPERS = [((13, 26), 2, 4, 3), ((14, 28), 3, 3, 2), ((21, 25), 0, 2, 2), ((23, 28), 3, 5, 1), ((24, 29), 2, 2, 6),   # (casilla, tipo, dx, dy)
