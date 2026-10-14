@@ -84,11 +84,11 @@ def duct_b1_events
   ev[2] = event(2, "Lavabo", wx, wy + 1, [                          # al acercarse a la rejilla, una sola vez
     page(trigger: 1, list: cmds {
       move -1, [:turn_up, [:wait, 10]]
-      script "MGGrate.open(:b1_wc) { MGGrate.place(460, 258, 2, 'johnny_wc'); MGGrate.door(412, 192) }"   # (Johnny, sentado en el vater con los pantalones bajados)
+      script "MGGrate.open(:b1_wc) { MGGrate.place(469, 246, 2, 'johnny_wc'); MGGrate.door(412, 192) }"   # (Johnny, sentado en el vater con los pantalones bajados)
       say "Soldado: ...Este maldito resfriado."
       say "Soldado: Odio Alaska."
       say "Soldado: Cielo santo. Esa mujer tiene un tipazo."
-      script "MGGrate.walk([[412, 258], [412, 224]])"                 # se levanta, va a la puerta del lavabo,
+      script "MGGrate.walk([[412, 246], [412, 224]])"                 # se levanta, va a la puerta del lavabo,
       script "MGGrate.open_door; MGGrate.walk([[412, 192]])"           #   la abre (como en el mapa) y sale
       script "MGGrate.close"
       self_switch "A", true

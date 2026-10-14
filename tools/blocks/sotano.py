@@ -254,21 +254,27 @@ class Floor:
         self.blocked.add((x, y))
 
     def toilet_side(self, x, y, right_wall=True):                               # vater de lado contra una pared lateral (la derecha, mirando a la izquierda; o al
-        cv = Image.new("RGBA", (2 * A, 3 * A), (0, 0, 0, 0)); dd = ImageDraw.Draw(cv)   #   reves): cisterna contra la pared, taza ovalada y su pie
-        def r(x0, y0, x1, y1, c):
+        cv = Image.new("RGBA", (A, 3 * A), (0, 0, 0, 0)); dd = ImageDraw.Draw(cv)   #   reves), en su casilla: la taza redondeada (aro, hueco ovalado en sombra,
+        def r(x0, y0, x1, y1, c):                                                #   frente) sobre su pie, y la cisterna recta contra la pared
             c = self.C(c)
-            if c[3] == 255: dd.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+            if c[3] in (0, 255): dd.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
             else: cv.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
-        X1, cy = 2 * A - 1, A + 9                                                 # (el lienzo: la casilla y la de su izquierda, desde la fila de encima)
-        r(X1 - 6, cy - 16, X1, cy + 4, "#b9bdb4"); r(X1 - 6, cy - 16, X1, cy - 14, "#d9dcd3"); r(X1 - 6, cy - 16, X1 - 5, cy + 4, "#d0d3ca")   # cisterna
-        r(X1 - 4, cy - 11, X1 - 2, cy - 10, "#8d9289")                                  # (pulsador)
-        dd.ellipse((X1 - 21, cy - 7, X1 - 5, cy + 3), fill=self.C("#d4d7ce"), outline=self.C("#9ca197"))   # taza ovalada (vista de lado y desde arriba)
-        dd.ellipse((X1 - 18, cy - 5, X1 - 8, cy + 1), fill=self.C("#8f958c")); dd.ellipse((X1 - 16, cy - 3, X1 - 9, cy + 1), fill=self.C("#6f766e"))
-        r(X1 - 19, cy - 6, X1 - 8, cy - 5, "#eef0e8")                                   # brillo del aro
-        r(X1 - 17, cy + 3, X1 - 6, cy + 7, "#a7aba1"); r(X1 - 15, cy + 7, X1 - 7, cy + 9, "#8d9188")   # frente y pie
-        r(X1 - 20, cy + 9, X1, cy + 11, (8, 12, 22, 90))
-        if right_wall: self.obj.alpha_composite(cv, ((x - 1) * A, (y - 1) * A))
-        else: self.obj.alpha_composite(cv.transpose(Image.FLIP_LEFT_RIGHT), (x * A, (y - 1) * A))
+        Y1 = 3 * A                                                              # (el lienzo: su casilla y las dos de encima)
+        r(1, Y1 - 3, 16, Y1, (8, 12, 22, 85))                                   # sombra
+        for k, yy in enumerate(range(Y1 - 9, Y1 - 3)): r(4, yy, 9, yy + 1, lerp("#c4c7bf", "#9ca197", k / 5))   # pie de la taza
+        r(4, Y1 - 9, 5, Y1 - 3, "#d6d8d0"); r(3, Y1 - 4, 10, Y1 - 2, "#b3b7ad"); r(3, Y1 - 4, 10, Y1 - 3, "#cdd0c7")
+        for k, yy in enumerate(range(Y1 - 13, Y1 - 9)): r(1, yy, 12, yy + 1, lerp("#c9ccc3", "#a3a89e", k / 3))   # frente de la taza
+        r(1, Y1 - 10, 12, Y1 - 9, "#8f948b"); r(1, Y1 - 13, 2, Y1 - 9, "#d9dcd3")
+        r(1, Y1 - 20, 12, Y1 - 13, "#e1e3db"); r(2, Y1 - 20, 11, Y1 - 19, "#f0f1ea")   # aro y el hueco ovalado
+        r(3, Y1 - 18, 10, Y1 - 14, "#9aa095"); r(3, Y1 - 18, 10, Y1 - 17, "#7c8279"); r(5, Y1 - 16, 8, Y1 - 15, "#6f766e")
+        for px, py in ((3, Y1 - 18), (9, Y1 - 18), (3, Y1 - 15), (9, Y1 - 15)): r(px, py, px + 1, py + 1, "#e1e3db")
+        for px, py in ((1, Y1 - 20), (11, Y1 - 20), (1, Y1 - 10), (11, Y1 - 10)): r(px, py, px + 1, py + 1, (0, 0, 0, 0))   # (esquinas romas)
+        r(12, Y1 - 26, 16, Y1 - 24, "#f0f1ea"); r(12, Y1 - 24, 16, Y1 - 23, "#e1e3db")   # cisterna: tapa, frente y costado en sombra
+        for k, yy in enumerate(range(Y1 - 23, Y1 - 9)): r(12, yy, 16, yy + 1, lerp("#d2d5cc", "#a7aba1", k / 13))
+        r(12, Y1 - 23, 13, Y1 - 9, "#b9bdb4"); r(12, Y1 - 10, 16, Y1 - 9, "#8f948b")
+        r(13, Y1 - 27, 15, Y1 - 26, "#9aa3a8")                                  # pulsador
+        if not right_wall: cv = cv.transpose(Image.FLIP_LEFT_RIGHT)
+        self.obj.alpha_composite(cv, (x * A, (y - 2) * A))
         self.blocked.add((x, y)); self.high.add((x, y - 1))
 
     def sink(self, x, y, pedestal=True):                                         # lavabo de porcelana en 3/4 en la primera fila de suelo, contra la pared del fondo:
