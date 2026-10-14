@@ -342,6 +342,14 @@ wr("items.txt", add(items, <<~T))
   Flags = KeyItem
   Description = Una caja de cartón. Si te metes dentro y no te mueves, los guardias no te ven. Úsala otra vez para salir.
   #-------------------------------
+  [PALKEY]
+  Name = Llave PAL
+  NamePlural = Llaves PAL
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = La llave que Baker le dio a Meryl. Es una de las tres que hacen falta para anular el código de lanzamiento de las cabezas nucleares.
+  #-------------------------------
   [CARDBOARDBOXB]
   Name = Caja de cartón B
   NamePlural = Cajas de cartón B
