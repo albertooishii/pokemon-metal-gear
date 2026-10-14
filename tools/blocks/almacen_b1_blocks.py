@@ -118,9 +118,9 @@ for d, ch, lbl in ((MEN_DOOR, "M", "#4f76a3"), (WOMEN_DOOR, "W", "#a3505f")):   
             if bit == "1": R(X + 3 + c_, Y + 1 + r_, X + 4 + c_, Y + 2 + r_, lbl)
 
 # =============================== OBJETOS ===============================
-def put(x, y, w, img):                                                            # mueble de Blanco/Negro (ya trae su sombra) contra un muro: y, el pie del muro; se
-    F.obj.alpha_composite(img, (x * A + (w * A - img.width) // 2, (y + 1) * A - img.height))   #   apoya en el y deja libre la fila de delante
-    F.block(x, y, w, 1); F.high |= {(x + i, y - 1) for i in range(w)}
+def put(x, y, w, img):                                                            # mueble de Blanco/Negro de pie (ya trae su sombra): ocupa w x 2 casillas desde (x, y)
+    F.obj.alpha_composite(img, (x * A + (w * A - img.width) // 2, (y + 2) * A - img.height))
+    F.block(x, y, w, 2); F.high |= {(x + i, y - 1) for i in range(w)}
 def books(x, y, n): [put(x + i, y, 1, bw_bookshelf()) for i in range(n)]        # librerias negras
 def cabinet(x, y): put(x, y, 2, bw_cabinet())                                    # armario gris de baldas con cajas
 # aseos: vateres contra el fondo y lavamanos colgados del muro
