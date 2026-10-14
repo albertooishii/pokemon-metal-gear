@@ -234,6 +234,12 @@ Pokemon = LIEPARD,12
 Pokemon = MEOWTH,14
     Moves = FAKEOUT,AERIALACE,SCRATCH,PAYDAY
 #-------------------------------
+[NINJA,Ninja]
+LoseText = ¡Ugh...!
+Pokemon = CERULEDGE,18
+Pokemon = KINGAMBIT,18
+Pokemon = IRONVALIANT,20
+#-------------------------------
 [MERYL,misteriosa]
 Pokemon = GROWLITHE,14
 Pokemon = PAWNIARD,11

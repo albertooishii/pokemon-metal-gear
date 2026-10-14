@@ -156,6 +156,12 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Male
   BaseMoney = 100
   BattleBGM = Combate jefe
+  #-------------------------------
+  [NINJA]
+  Name = Cyborg
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Combate jefe
 T
 
 wr("trainers.txt", add(rd("trainers.txt"), <<~T))
@@ -275,6 +281,12 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
       Moves = AERIALACE,SANDATTACK,FAKEOUT,FURYSWIPES
   Pokemon = MEOWTH,14
       Moves = FAKEOUT,AERIALACE,SCRATCH,PAYDAY
+  #-------------------------------
+  [NINJA,Ninja]
+  LoseText = ¡Ugh...!
+  Pokemon = CERULEDGE,18
+  Pokemon = KINGAMBIT,18
+  Pokemon = IRONVALIANT,20
   #-------------------------------
   [MERYL,misteriosa]
   Pokemon = GROWLITHE,14

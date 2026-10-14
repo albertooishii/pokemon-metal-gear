@@ -427,3 +427,9 @@ Name = Vulcan
 Gender = Male
 BaseMoney = 100
 BattleBGM = Combate jefe
+#-------------------------------
+[NINJA]
+Name = Cyborg
+Gender = Male
+BaseMoney = 100
+BattleBGM = Combate jefe
