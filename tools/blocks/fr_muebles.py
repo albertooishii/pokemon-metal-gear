@@ -39,6 +39,7 @@ def _bw(x0, y0, x1, y1):                                                        
     if _BW is None: _BW = Image.open("referencias/bw_tilesets/gen5_RriSFxo.png").convert("RGBA")
     c = _BW.crop((x0, y0, x1, y1)); c = c.resize((c.width // 2, c.height // 2), Image.NEAREST); return c.crop(c.getbbox())
 def bw_pc(): return Image.fromarray(__import__("numpy").asarray(Image.open("referencias/bw_tilesets/bw_pc.png").convert("RGBA"))[::2, ::2].copy())   # el PC de los Centros Pokemon (16x37; el de la carpa)
+def bw_laptop(k=0): return _bw(k * 32, 16216, (k + 1) * 32, 16256)                 # portatil abierto visto de lado (franja 11, filas 27-28): 0-1 gris, 2-3 azul; pares e impares, a cada lado
 def bw_console(): return _bw(196, 20257, 256, 20348)                            # consola con pantalla de ondas (30x45)
 def bw_tube(): return _mute(_bw(16, 20257, 80, 20352), 0.25)                    # tubo de laboratorio (32x47), apagado
 

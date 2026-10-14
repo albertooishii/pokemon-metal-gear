@@ -15,7 +15,7 @@ import numpy as np
 from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, WCF
 from hangar_rooms import Room
 from paintlib import dither_levels, rng
-from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard
+from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, bw_laptop
 
 W, H = 38, 50
 F = Floor(W, H); R = F.R
@@ -151,14 +151,12 @@ for px in range(16 * A + 9, 22 * A - 18, 30):                                   
 F.high |= {(x, 30) for x in range(16, 22)}
 shelf(30, 20, "shells", 3); shelf(10, 20, "ammo", 3)                           # (la de la derecha, en el minipasillo de encima de la sala de nivel 3, como en MGS1)
 # salas
-def laptop(X, Y):                                                                 # portatil abierto (el de la mesa del vigilante del B1): teclado y pantalla
-    R(X, Y + 1, X + 14, Y + 3, "#3a3f3c"); R(X + 1, Y - 7, X + 13, Y + 1, "#2e3533"); R(X + 2, Y - 6, X + 12, Y, "#5fa8a0")
 def corner_desk(x0, x1, y0, arm, crt, left=False):                               # mesa esquinera en L (los mostradores blancos del centro) en una esquina de arriba de
     xa = x0 if left else x1                                                      #   una sala: un tramo contra el fondo y el brazo bajando por la pared (left: la izquierda);
     bw_counter(F, cells(x0, y0, x1, y0 + 1) | cells(xa, y0 + 2, xa, y0 + 1 + arm))
     gx = x0 + 1                                                                  #   encima, en medio del tramo (lejos del lector de la puerta), un monitor de tubo o un
     if crt: F.obj.alpha_composite(fr_pc(), (gx * A + 1, y0 * A - 8)); F.high |= {(gx, y0 - 1), (gx + 1, y0 - 1)}   #   portatil
-    else: laptop(gx * A + 1, y0 * A + 7)
+    else: lp = bw_laptop(0 if left else 1); F.obj.alpha_composite(lp, (gx * A + (A - lp.width) // 2, y0 * A + 12 - lp.height))   # (el de Blanco/Negro, gris)
 Room.steel_boxes(F, 7, 19, 2); corner_desk(2, 4, 20, 2, True, left=True)                   # nivel 4: caja de carton B y racion
 shelf(7, 30, "shells"); corner_desk(2, 4, 30, 2, False, left=True)                          # nivel 6: medicina
 Room.steel_boxes(F, 29, 23, 3, 3); corner_desk(33, 35, 24, 2, False)             # nivel 3: municion y el Electrizador (el maletin, un evento)
