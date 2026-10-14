@@ -271,14 +271,29 @@ class Floor:
         else: self.obj.alpha_composite(cv.transpose(Image.FLIP_LEFT_RIGHT), (x * A, (y - 1) * A))
         self.blocked.add((x, y)); self.high.add((x, y - 1))
 
-    def sink(self, x, y):                                                       # lavamanos colgado del muro de arriba (sin pie), visto desde arriba: pila de
-        R = self.R                                                              #   porcelana con su borde, el seno en sombra y el grifo contra la pared; su
-        cx = (x + 1) * A; Y0 = (y + 1) * A - 5                                  #   sombra en el suelo, debajo (centrado en el borde derecho de su casilla)
-        R(cx - 6, Y0 + 9, cx + 6, Y0 + 12, (8, 12, 22, 80))
-        R(cx - 7, Y0, cx + 7, Y0 + 9, "#c9ccc3"); R(cx - 7, Y0, cx + 7, Y0 + 1, "#e6e8e0")   # pila: borde con luz
-        R(cx - 5, Y0 + 2, cx + 5, Y0 + 7, "#8f958c"); R(cx - 4, Y0 + 3, cx + 4, Y0 + 7, "#7a8078")   # seno
-        R(cx - 7, Y0 + 8, cx + 7, Y0 + 9, "#9ca197")                                   # (su canto de abajo, en sombra)
-        R(cx - 1, Y0 - 3, cx + 1, Y0 + 2, "#9aa3a8"); R(cx - 1, Y0 - 3, cx + 2, Y0 - 2, "#c8d0d4")   # grifo, en la pared
+    def sink(self, x, y, pedestal=True):                                         # lavabo de porcelana en 3/4 en la primera fila de suelo, contra la pared del fondo:
+        cv = Image.new("RGBA", (A, 3 * A), (0, 0, 0, 0)); dd = ImageDraw.Draw(cv)   #   la pila (tapa, seno en sombra y frente), el grifo saliendo de la pared y,
+        def r(x0, y0, x1, y1, c):                                                #   debajo, la columna con su base (pedestal) o el sifon a la pared (colgado)
+            c = self.C(c)
+            if c[3] == 255: dd.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+            else: cv.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+        Y1 = 3 * A; P = Y1 - 18                                                 # (el lienzo: su casilla y las dos de encima; P, el pie de la pila)
+        if pedestal:
+            r(3, Y1 - 2, 13, Y1, (8, 12, 22, 90))
+            for k, yy in enumerate(range(P, Y1 - 3)): r(6, yy, 10, yy + 1, lerp("#c4c7bf", "#9ca197", k / (Y1 - 3 - P - 1)))
+            r(6, P, 7, Y1 - 3, "#d6d8d0")
+            r(5, Y1 - 5, 11, Y1 - 2, "#b3b7ad"); r(5, Y1 - 5, 11, Y1 - 4, "#cdd0c7"); r(4, Y1 - 3, 12, Y1 - 1, "#a7aba1"); r(4, Y1 - 3, 12, Y1 - 2, "#c4c7bf")   # base en dos escalones
+        else:
+            r(2, Y1 - 6, 14, Y1 - 3, (8, 12, 22, 70))
+            r(7, P, 9, P + 5, "#8f969b"); r(7, P + 4, 9, P + 5, "#6c7378")
+        for k, yy in enumerate(range(P - 4, P)): r(2, yy, 14, yy + 1, lerp("#c9ccc3", "#a3a89e", k / 3))   # frente
+        r(2, P - 1, 14, P, "#8f948b"); r(2, P - 4, 3, P, "#d9dcd3"); r(13, P - 4, 14, P, "#949990")
+        T = P - 11                                                              # tapa con el seno
+        r(2, T, 14, P - 4, "#e1e3db"); r(2, T, 14, T + 1, "#f0f1ea")
+        r(4, T + 2, 12, T + 6, "#9aa095"); r(4, T + 2, 12, T + 3, "#7c8279"); r(7, T + 4, 9, T + 5, "#5f665e")
+        r(7, T - 3, 9, T + 1, "#9aa3a8"); r(6, T - 4, 10, T - 3, "#c8d0d4"); r(7, T + 1, 9, T + 2, "#7e878c")   # grifo
+        self.obj.alpha_composite(cv, (x * A, (y - 2) * A))
+        self.blocked.add((x, y))
 
     def glass_door(self, x, yb, inside=False):                                 # puerta de cristal de una hoja (x, pie) en un muro bajo de 2 filas (las hojas: door_glass.py;
                                                                                 #   inside: la cara del muro se ve desde dentro de la sala, sin el carril)

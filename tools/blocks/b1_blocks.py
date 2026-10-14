@@ -40,7 +40,7 @@ GAPS = {(x, yb - k): fl for (x, yb), fl in [(DOOR1, "slab"), (CELL_DOORS[0], "ce
 LADDER = (26, 21)                                                               # escalerilla al conducto: al fondo del pasillo, pegada al muro este
 BEDS = [(12, 4), (19, 4)]                                                       # literas (1x2) contra el muro izquierdo de cada celda
 WCS = [(17, 4), (24, 4)]                                                        # vateres de las celdas
-WC_TOILET, WC_SINK = (24, 16), (20, 13)                                         # el del lavabo (de lado, contra la pared derecha) y el lavamanos
+WC_TOILET, WC_SINK = (24, 16), (20, 15)                                         # el del lavabo (de lado, contra la pared derecha) y el lavamanos (colgado)
 DESK = (12, 12, 4)                                                              # mesa del vigilante: x, y, ancho (2 filas)
 CHAIR = (14, 14)                                                                # silla del vigilante, delante del monitor
 BINS = [(16, 4), (23, 4), (20, 18)]                                                     # papeleras (la del Jefe DARPA guarda una Racion; la de ella, vacia)
@@ -115,7 +115,7 @@ for x, y in BEDS: F.cot(x, y)
 
 for x, y in WCS: F.toilet(x, y)                                                 # vateres (sotano.Floor.toilet)
 F.toilet_side(*WC_TOILET)                                                       # el del lavabo, de lado, contra la pared derecha (sotano.Floor.toilet_side)
-F.sink(*WC_SINK)                                                                # lavamanos (sotano.Floor.sink)
+F.sink(*WC_SINK, pedestal=False)                                                # lavamanos colgado de la pared (sotano.Floor.sink)
 
 # mesa del vigilante (MGS1: portatil, papeles y un monitor), con cajonera y el hueco en sombra; delante, su silla
 x, y, w = DESK
