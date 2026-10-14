@@ -151,10 +151,17 @@ for px in range(16 * A + 9, 22 * A - 18, 30):                                   
 F.high |= {(x, 30) for x in range(16, 22)}
 shelf(30, 20, "shells", 3); shelf(10, 20, "ammo", 3)                           # (la de la derecha, en el minipasillo de encima de la sala de nivel 3, como en MGS1)
 # salas
-Room.steel_boxes(F, 2, 19, 2); shelf(6, 20, "ammo")                             # nivel 4: caja de carton B y racion
-shelf(2, 30, "shells"); Room.desk(F, 6, 32, 3, "pc")                            # nivel 6: medicina
-Room.steel_boxes(F, 29, 23, 3, 3); shelf(33, 24, "ammo")                        # nivel 3: municion y el Electrizador (el maletin, un evento)
-shelf(29, 34, "ammo"); shelf(34, 34, "shells"); Room.steel_boxes(F, 32, 42, 3, 3)   # nivel 5: municion y racion
+def laptop(X, Y):                                                                 # portatil abierto (el de la mesa del vigilante del B1): teclado y pantalla
+    R(X, Y + 1, X + 14, Y + 3, "#3a3f3c"); R(X + 1, Y - 7, X + 13, Y + 1, "#2e3533"); R(X + 2, Y - 6, X + 12, Y, "#5fa8a0")
+def corner_desk(x0, x1, y0, arm, crt):                                           # mesa esquinera en L (los mostradores blancos del centro) en la esquina de arriba a la
+    bw_counter(F, cells(x0, y0, x1, y0 + 1) | cells(x1, y0 + 2, x1, y0 + 1 + arm))   #   derecha de una sala: un tramo contra el fondo y el brazo bajando por la pared;
+    gx = x0 + 1                                                                  #   encima, en medio del tramo (lejos del lector de la puerta), un monitor de tubo o un
+    if crt: F.obj.alpha_composite(fr_pc(), (gx * A + 1, y0 * A - 8)); F.high |= {(gx, y0 - 1), (gx + 1, y0 - 1)}   #   portatil
+    else: laptop(gx * A + 1, y0 * A + 7)
+Room.steel_boxes(F, 2, 19, 2); corner_desk(6, 8, 20, 2, True)                   # nivel 4: caja de carton B y racion
+shelf(2, 30, "shells"); corner_desk(6, 8, 30, 2, False)                          # nivel 6: medicina
+Room.steel_boxes(F, 29, 23, 3, 3); corner_desk(33, 35, 24, 2, False)             # nivel 3: municion y el Electrizador (el maletin, un evento)
+shelf(29, 34, "ammo"); corner_desk(33, 35, 34, 2, True); Room.steel_boxes(F, 32, 42, 3, 3)   # nivel 5: municion y racion
 # nivel 5 de la izquierda: el punto de descanso (el PC de los Centros Pokemon en la esquina, el catre y una estanteria)
 pcs = bw_pc(); PCX, PCY = 2, 40
 F.shadow(PCX * A + 2, (PCY + 1) * A - 3, (PCX + 1) * A - 2, 3); F.obj.alpha_composite(pcs, (PCX * A + (A - pcs.width) // 2, (PCY + 1) * A - 1 - pcs.height))
