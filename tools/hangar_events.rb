@@ -39,9 +39,11 @@ OPEN_LEAF = [:turn_left, [:wait, 2], :turn_right, [:wait, 2], :turn_up]   # la h
 # transparentes que cierran el resto del hueco (las celdas: no se entra en el hueco desde dentro); las tres abren igual.
 # Sin block_gap, desde el otro lado del muro (pasando por detras de su cara) se llega hasta la misma hoja.
 # Abierta (interruptor), el hueco queda libre.
-def leaf_door(ev, first_id, x, yb, graphic, sw, name, use, block_gap: true, on_top: false, closes: true)   # (on_top: la hoja abierta, por encima de todo, p. ej. si al
-  ev[first_id] = event(first_id, name, x, yb, [page(graphic: graphic, dir: 2, list: use),                       #   abrir queda sobre el muro; closes: se cierra sola al pasar,
-    page(graphic: graphic, dir: 8, switch: sw, through: true, on_top: on_top, list: cmds { comment "se cierra" if closes })])   #   MGDoorClose, escenas.rb)
+def leaf_door(ev, first_id, x, yb, graphic, sw, name, use, block_gap: true, on_top: false, closes: true, needs: nil)   # (on_top: la hoja abierta, por encima de
+  pages = [page(graphic: graphic, dir: 2, list: use, switch: needs),                                           #   todo, p. ej. si al abrir queda sobre el muro; closes: se
+           page(graphic: graphic, dir: 8, switch: sw, through: true, on_top: on_top, list: cmds { comment "se cierra" if closes })]   #   cierra sola al pasar,
+  pages.unshift(page(graphic: graphic, dir: 2)) if needs                                                       #   MGDoorClose, escenas.rb; needs: hasta ese
+  ev[first_id] = event(first_id, name, x, yb, pages)                                                           #   interruptor, cerrada y sin nada que hacer)
   return if !block_gap
   (1..(block_gap == true ? 2 : block_gap)).each do |k|                                     # (block_gap: true = 2 casillas; un numero, esas)
     ev[first_id + k] = event(first_id + k, name, x, yb - k, [page(graphic: "door_block", dir: 2, list: use), page(switch: sw, through: true)])
