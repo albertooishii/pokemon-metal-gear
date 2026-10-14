@@ -4,6 +4,7 @@
 require_relative "evlib"
 require_relative "hangar_events"          # lift_events()
 require_relative "almacen_events"         # NUKE_B2
+require_relative "lab_events"              # LAB, LP
 require "json"
 SW_B2_GLASS = 145                                                # 145-151: las siete puertas de cristal abiertas
 SW_B2_MASSACRE, SW_B2_DYING, SW_B2_SMASH, SW_B2_NINJA_GONE, SW_B2_PANEL = 154, 155, 156, 157, 158   # la escena del Ninja: los gritos (la matanza), el moribundo, el golpe,
@@ -89,7 +90,8 @@ def ninja_scene(ev)
   # la puerta del laboratorio (nivel 4): de acero, de una hoja (door_b1); con su lector. Tras la escena, el panel esta roto (el mapa del
   # laboratorio, mas adelante)
   locked = cmds { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." }
-  ev[LAB_EV] = event(LAB_EV, "Puerta del laboratorio", lx, ly, [page(graphic: "door_b1", dir: 2, list: locked)])
+  ev[LAB_EV] = event(LAB_EV, "Puerta del laboratorio", lx, ly, [page(graphic: "door_b1", dir: 2, list: locked),   # (con el lector roto por el
+    page(graphic: "door_b1", dir: 2, trigger: 1, switch: SW_B2_NINJA_GONE, list: cmds { door_enter LAB, LP["exit"][0][0], LP["exit"][0][1], 8, animated: true })])   #   Ninja, se abre sola, MGS1)
   ev[LAB_EV + 1] = event(LAB_EV + 1, "Puerta del laboratorio", lx + 1, ly, [page(list: locked),   # (el lector)
     page(switch: SW_B2_PANEL, graphic: "sparks_panel", step_anime: true, through: true, on_top: true, list: locked)])   # roto: echa chispas
 end

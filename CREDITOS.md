@@ -34,6 +34,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - PC de Pokémon Blanco/Negro (carpa médica) y papelera (celda del Jefe DARPA, recoloreada): "Gen 5 interior tileset" de **Akizakura16, Shiney570 y UltimoSpriter**, recopilado en Eevee Expo (https://eeveeexpo.com/resources/15/)
 - Sprites de mapa de los Pokémon (Graphics/Characters/Followers, estilo HGSS): del "Generation 9 Resource Pack" para Essentials v21.1 (Eevee Expo, https://eeveeexpo.com/resources/1101/). Generaciones 1-5: MissingLukey, help-14 y otros; Gen 6: princess-pheonix, LunarDusk, Wolfang62; Gen 7: Larry Turbo, princess-pheonix; Gen 8: SageDeoxys, Wolfang62, LarryTurbo, tammyclaydon; PLA: Boonzeet, DarkusShadow, princess-phoenix, Ezeart, WolfPP; Gen 9: Azria, DarkusShadow, EduarPokeN, Carmanekko, StarWolff, Caruban
 - Mapas de referencia de Shadow Moses: VGCartography (solo como guía para dibujar los mapas)
+- Carteles del laboratorio de Otacon: versiones en pixel art (Gemini) de la portada de Policenauts y de una ilustración de Zone of the Enders: The 2nd Runner MARS (Konami; aportadas por el autor, referencias/poster_*.png)
 - Iconos de las tarjetas de acceso (Ticket Aurora), de los prismáticos y las gafas térmicas (Silph Scope) y del disco óptico (disco de MT de tipo Acero): iconos de objetos de Pokémon incluidos en Pokémon Essentials, recoloreados (tools/item_icons.py)
 - Barra de la animación VS de Ocelot: la de ROCKETBOSS (hgss_vsBar) y el rótulo VS de Pokémon Essentials, recoloreada (tools/vs_trainer.py)
 
