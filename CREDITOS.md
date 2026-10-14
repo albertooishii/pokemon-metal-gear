@@ -28,7 +28,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 ## Gráficos
 - Kit Essentials-BW (Eronan, https://github.com/Eronan/Essentials-BW): marcos de texto, trama de la Mochila, hierba alta nevada, el acantilado y las rocas del Cañón (Outdoor_winter) y otros recursos de Blanco/Negro adaptados
 - Consola con pantalla de ondas (con la pantalla cambiada por el conmutador de alto voltaje) del B2: "Gen 5 interior tileset" de **Akizakura16, Shiney570 y UltimoSpriter** (Eevee Expo)
-- Mostradores modulares (mesas en L de las oficinas del B1 del almacén, dibujados en código con sus colores y su forma, el frente en gris) y portátiles vistos de lado (salas del B1): "Gen 5 interior tileset" de **Akizakura16, Shiney570 y UltimoSpriter** (Eevee Expo)
+- Mostradores modulares (mesas en L de las oficinas del B1 del almacén, dibujados en código con sus colores y su forma, el frente en gris) , portátiles vistos de lado, taquillas, librerías, armarios y cajoneras (B1 del almacén): "Gen 5 interior tileset" de **Akizakura16, Shiney570 y UltimoSpriter** (Eevee Expo)
 - Máquina blanca de laboratorio de la sala de máquinas (B2 del almacén, apagada de color): tileset "Interior general" de Pokémon Essentials
 - Ordenador de tubo con torre y portapapeles de las mesas de oficina (B2 del almacén): tileset "Interior general" de Pokémon Essentials (estilo Rojo Fuego/Verde Hoja)
 - PC de Pokémon Blanco/Negro (carpa médica) y papelera (celda del Jefe DARPA, recoloreada): "Gen 5 interior tileset" de **Akizakura16, Shiney570 y UltimoSpriter**, recopilado en Eevee Expo (https://eeveeexpo.com/resources/15/)

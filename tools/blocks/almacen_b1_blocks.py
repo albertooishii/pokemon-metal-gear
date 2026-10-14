@@ -15,7 +15,7 @@ import numpy as np
 from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, WCF
 from hangar_rooms import Room
 from paintlib import dither_levels, rng
-from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, bw_laptop
+from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, bw_laptop, bw_cabinet, bw_bookshelf, bw_locker, bw_drawers, bw_console
 
 W, H = 38, 50
 F = Floor(W, H); R = F.R
@@ -118,7 +118,12 @@ for d, ch, lbl in ((MEN_DOOR, "M", "#4f76a3"), (WOMEN_DOOR, "W", "#a3505f")):   
             if bit == "1": R(X + 3 + c_, Y + 1 + r_, X + 4 + c_, Y + 2 + r_, lbl)
 
 # =============================== OBJETOS ===============================
-def shelf(x, y, goods="ammo", w=2): Room.shelf(F, x, y, w, rows=1, rise=32, goods=goods)
+def put(x, y, w, img):                                                            # mueble de Blanco/Negro de pie (ya trae su sombra): ocupa w x 2 casillas desde (x, y)
+    F.obj.alpha_composite(img, (x * A + (w * A - img.width) // 2, (y + 2) * A - img.height))
+    F.block(x, y, w, 2); F.high |= {(x + i, y - 1) for i in range(w)}
+def lockers(x, y, n): [put(x + i, y, 1, bw_locker()) for i in range(n)]          # taquillas grises (las cajas de acero)
+def books(x, y, n): [put(x + i, y, 1, bw_bookshelf()) for i in range(n)]        # librerias negras
+def cabinet(x, y): put(x, y, 2, bw_cabinet())                                    # armario gris de baldas con cajas
 # aseos: vateres contra el fondo y lavamanos colgados del muro
 def partition(x, y0, y1):                                                         # mampara entre vateres (de una casilla de alto, vista desde arriba): el canto de
     X = x * A + 6; T, B = y0 * A - A, (y1 + 1) * A - A                            #   arriba claro, del muro hasta su punta, y la punta de frente, en sombra
@@ -144,27 +149,32 @@ for desk in (cells(13, 25, 16, 26) | cells(13, 27, 14, 30), cells(21, 25, 24, 26
 F.obj.alpha_composite(fr_pc(), (15 * A + 3, 25 * A - 8)); F.obj.alpha_composite(fr_clipboard(), (23 * A + 2, 26 * A - 4))
 F.obj.alpha_composite(fr_clipboard(), (13 * A + 2, 34 * A - 4))
 F.high |= {(x, 24) for x in range(13, 17)}
-bw_counter(F, cells(16, 31, 21, 32))                                           # la isla: impresoras y papeles
-for px in range(16 * A + 9, 22 * A - 18, 30):                                    # (repartidas)
-    R(px, 31 * A + 2, px + 18, 31 * A + 14, "#c9cbc0"); R(px, 31 * A + 2, px + 18, 31 * A + 3, "#e1e2d8"); R(px + 3, 31 * A + 6, px + 15, 31 * A + 8, "#3a3f3c")
-    R(px + 4, 31 * A - 2, px + 14, 31 * A + 2, "#f0eee4"); R(px, 31 * A + 14, px + 18, 31 * A + 16, (8, 12, 22, 60))
-F.high |= {(x, 30) for x in range(16, 22)}
-shelf(30, 20, "shells", 3); shelf(10, 20, "ammo", 3)                           # (la de la derecha, en el minipasillo de encima de la sala de nivel 3, como en MGS1)
+ISLA = "A"                                                                      # la isla del centro (variantes para el autor)
+if ISLA == "A":                                                                 # A: el mostrador con dos portatiles y papeles
+    bw_counter(F, cells(16, 31, 21, 32))
+    for i, k in ((0, 0), (1, 3)):
+        lp = bw_laptop(k); F.obj.alpha_composite(lp, ((17 + 3 * i) * A + (A - lp.width) // 2, 32 * A + 4 - lp.height))
+    F.obj.alpha_composite(fr_clipboard(), (18 * A + 10, 31 * A + 3))
+elif ISLA == "B":                                                               # B: tres cajoneras bajas grises
+    for x in (16, 18, 20): put(x, 31, 2, bw_drawers())
+else:                                                                           # C: el mostrador con la consola de ondas en medio
+    bw_counter(F, cells(16, 31, 21, 32)); put(18, 30, 2, bw_console())
+books(30, 19, 3); cabinet(10, 19)                           # (la de la derecha, en el minipasillo de encima de la sala de nivel 3, como en MGS1)
 # salas
 def corner_desk(x0, x1, y0, arm, left=False, dark=False):                                    # mesa esquinera en L (los mostradores blancos del centro) en una esquina de arriba de
     xa = x0 if left else x1                                                      #   una sala: un tramo contra el fondo y el brazo bajando por la pared (left: la izquierda);
     bw_counter(F, cells(x0, y0, x1, y0 + 1) | cells(xa, y0 + 2, xa, y0 + 1 + arm))   # en el brazo, el portatil de Blanco/Negro (gris, de lado, abierto hacia la sala)
     lp = bw_laptop((2 if dark else 0) + (0 if left else 1))                      # (dark: el azul oscuro)
     F.obj.alpha_composite(lp, (xa * A + (A - lp.width) // 2, (y0 + 2) * A + 12 - lp.height))
-Room.steel_boxes(F, 7, 19, 2); corner_desk(2, 4, 20, 2, left=True)                   # nivel 4: caja de carton B y racion
-shelf(7, 30, "shells"); corner_desk(2, 4, 30, 2, left=True, dark=True)                          # nivel 6: medicina
-Room.steel_boxes(F, 29, 23, 3, 3); corner_desk(33, 35, 24, 2, dark=True)             # nivel 3: municion y el Electrizador (el maletin, un evento)
-shelf(29, 34, "ammo"); corner_desk(33, 35, 34, 2); Room.steel_boxes(F, 32, 42, 3, 3)   # nivel 5: municion y racion
+lockers(7, 19, 2); corner_desk(2, 4, 20, 2, left=True)                   # nivel 4: caja de carton B y racion
+books(7, 29, 2); corner_desk(2, 4, 30, 2, left=True, dark=True)                          # nivel 6: medicina
+lockers(29, 23, 3); corner_desk(33, 35, 24, 2, dark=True)             # nivel 3: municion y el Electrizador (el maletin, un evento)
+cabinet(29, 33); corner_desk(33, 35, 34, 2); lockers(32, 42, 3)   # nivel 5: municion y racion
 # nivel 5 de la izquierda: el punto de descanso (el PC de los Centros Pokemon en la esquina, el catre y una estanteria)
 pcs = bw_pc(); PCX, PCY = 2, 40
 F.shadow(PCX * A + 2, (PCY + 1) * A - 3, (PCX + 1) * A - 2, 3); F.obj.alpha_composite(pcs, (PCX * A + (A - pcs.width) // 2, (PCY + 1) * A - 1 - pcs.height))
 F.block(PCX, PCY, 1, 1); F.high.add((PCX, PCY - 1))
-F.cot(2, 43); shelf(7, 40, "ammo")
+F.cot(2, 43); cabinet(7, 39)
 
 # =============================== GUARDAR ===============================
 CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0], CAB_Y0 + 3, LIFT[1], CAB_Y0 + 4)
