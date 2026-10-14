@@ -141,7 +141,7 @@ for x in (9, 10, 11, 26, 27, 28): mirror(x, 5); F.sink(x, 5)                    
 for desk in (cells(13, 25, 16, 26) | cells(13, 27, 14, 30), cells(21, 25, 24, 26) | cells(23, 27, 24, 30),   # arriba (el brazo hacia abajo)
              cells(13, 34, 14, 37) | cells(13, 38, 16, 39), cells(23, 34, 24, 37) | cells(21, 38, 24, 39)):  # y abajo (hacia arriba)
     bw_counter(F, desk)
-F.obj.alpha_composite(fr_pc(), (13 * A + 3, 25 * A - 8)); F.obj.alpha_composite(fr_clipboard(), (23 * A + 2, 26 * A - 4))
+F.obj.alpha_composite(fr_pc(), (15 * A + 3, 25 * A - 8)); F.obj.alpha_composite(fr_clipboard(), (23 * A + 2, 26 * A - 4))
 F.obj.alpha_composite(fr_clipboard(), (13 * A + 2, 34 * A - 4))
 F.high |= {(x, 24) for x in range(13, 17)}
 bw_counter(F, cells(16, 31, 21, 32))                                           # la isla: impresoras y papeles
