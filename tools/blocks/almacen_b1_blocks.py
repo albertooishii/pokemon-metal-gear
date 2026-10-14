@@ -77,7 +77,7 @@ for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
     x0, x1 = (xs[0], xs[1] + 1) if xs == LX else (xs[0] - 1, xs[1])            # (con el tabique)
     if a > 20: FACES.append((x0, x1, a - 1, "lab", True, SH))                   # el muro del fondo de cada sala (el de la primera, el de cristal)
     if f: FACES.append((x0, x1, f, "lab", True, SH))                            # y el de delante
-SPLIT = [(29, 29), (31, 35)]                                                    # sala de nivel 5 de la derecha: un tabique abajo (fila 42), de un cuadro, un hueco y
+SPLIT = [(28, 29), (31, 35)]                                                    # sala de nivel 5 de la derecha: un tabique abajo (fila 42), de un cuadro, un hueco y
 FACES += [(a, b, 42, "lab", True, SH) for a, b in SPLIT]                        #   hasta la pared (detras, las cajas de acero)
 # detras de cada muro con tapa (la cara mira hacia abajo): sus filas de arriba se pisan desde el suelo de encima, tapadas por la cara (se
 # baja pegado a la pared de cristal, a los muros de las salas, a los de los aseos...); solo su pie bloquea
@@ -86,7 +86,11 @@ BEHIND = {(x, y) for a_, b_, yb, _, top, *rw in FACES if top for x in range(a_, 
           for y in range(yb - (rw[0] if rw else 3) + 1, yb)}
 CAPS = [(0, 1, 0, H - 1), (36, 37, 0, H - 1), (2, 35, 0, 1),                   # muros de fuera
         (12, 12, 2, 13), (17, 25, 2, 10)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
-CAPS += [(9, 9, a - SH if a > 20 else 17, f or 47) for a, _, f in LEFT] + [(28, 28, a - SH if a > 20 else 17, f or 47) for a, _, f in RIGHT]   # (los de arriba suben sobre la pared de cristal)   # tabiques de las salas (los minipasillos, abiertos)
+# el tabique de entre salas (x 9 y x 28) se para encima del muro de abajo de cada sala (y del de la division de la de nivel 5 de la
+# derecha): ese muro va entero hasta el pasillo
+CUT = lambda f: (f or 48) - SH
+CAPS += [(9, 9, a - SH if a > 20 else 17, CUT(f)) for a, _, f in LEFT] + [(28, 28, a - SH if a > 20 else 17, CUT(f)) for a, _, f in RIGHT[:-1]]
+CAPS += [(28, 28, RIGHT[-1][0] - SH, 42 - SH), (28, 28, 43, CUT(None))]
 for a_, b_, yb, _, top, *rw in FACES:                                            # techo sobre los fondos sin tapa
     rows = rw[0] if rw else 3
     if not top: R(a_ * A, (yb - rows) * A, (b_ + 1) * A, (yb - rows + 1) * A, "#151a1f"); R(a_ * A, (yb - rows + 1) * A - 2, (b_ + 1) * A, (yb - rows + 1) * A, "#2a3137")
