@@ -69,9 +69,9 @@ def pal(col, dk, kind):
             d.rectangle((16, 6, 21, 17), outline=dk); d.line((16, 6, 21, 17), fill=dk)
         if kind == "b":                                                            # cuadro con la W
             d.rectangle((x0, y0, x1, y1), outline=col)
-            for j, row in enumerate(["#..#..#", "#..#..#", "#..#..#", ".#.#.#.", ".#.#.#.", ".#.#.#.", "..#.#..", "..#.#..", "..#.#.."]):   # (en diagonal, de arriba
+            for j, row in enumerate(["#...#...#", "#...#...#", "#...#...#", ".#..#..#.", ".#.#.#.#.", ".#.#.#.#.", "..#...#..", "..#...#..", "..#...#.."]):   # (en diagonal, de arriba
                 for i, c in enumerate(row):                                                                              #   abajo del todo)
-                    if c == "#": d.point((x0 + 2 + i, y0 + 1 + j), fill=col)
+                    if c == "#": d.point((x0 + 1 + i, y0 + 1 + j), fill=col)
             d.line([(15, 5), (16, 17), (18, 10), (20, 17), (21, 5)], fill=dk)
     return dr
 icon("PALKEY", pal("#e3c23a", "#7a6418", "y")); icon("PALKEY_HOT", pal("#d8473a", "#7a2018", "r")); icon("PALKEY_COLD", pal("#39b9cf", "#145f6e", "b"))
