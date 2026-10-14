@@ -8,7 +8,7 @@ def _spr(x0, y0, x1, y1):                                                       
     c = _TS.crop((x0, y0, x1, y1)); return c.resize((c.width // 2, c.height // 2), Image.NEAREST)
 def fr_pc(): return _spr(15, 5899, 65, 5937)                                    # ordenador de tubo con su torre (25x19)
 def fr_clipboard(): return _spr(195, 6035, 221, 6065)                           # portapapeles (13x15)
-def fr_crt_side(): return _spr(0, 5948, 32, 6012)                               # monitor de tubo visto de lado (mirando a la izquierda) con su raton
+def fr_crt_side(): return _spr(64, 5948, 96, 5996)                              # monitor de tubo visto de lado (mirando a la derecha)
 
 def _mute(c, k=0.4):                                                            # naranjas y verdes apagados a la paleta de MGS
     import numpy as np, colorsys
