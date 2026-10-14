@@ -70,7 +70,7 @@ F.paint({(x, yb - k) for x, yb in GLASS_IN for k in range(2)}, TILE)            
 
 # =============================== MUROS ===============================
 FACES = [(2, 11, 4, "tile", False), (26, 35, 4, "tile", False), (13, 16, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
-         (2, 11, 13, "wood", True), (17, 25, 13, "wood", True), (26, 35, 13, "wood", True),     # muro del pasillo elegante (con el ascensor)
+         (2, 12, 13, "wood", True), (17, 25, 13, "wood", True), (26, 35, 13, "wood", True),     # muro del pasillo elegante (con el ascensor)
          (2, 35, 19, "glass", True),                                                            # pared de las oficinas: cristal de pared a pared
          (2, 35, 48, "lab", True, SH)]                                                           # (bajo, de 2 filas, como los de las salas)                                                               # muro de abajo
 for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
@@ -85,7 +85,7 @@ OPEN = MEN | WOMEN | CORR5 | HALL | OFFICE | set().union(*L_ROOMS, *R_ROOMS, *LA
 BEHIND = {(x, y) for a_, b_, yb, _, top, *rw in FACES if top for x in range(a_, b_ + 1) if (x, yb - (rw[0] if rw else 3)) in OPEN
           for y in range(yb - (rw[0] if rw else 3) + 1, yb)}
 CAPS = [(0, 1, 0, H - 1), (36, 37, 0, H - 1), (2, 35, 0, 1),                   # muros de fuera
-        (12, 12, 2, 13), (17, 25, 2, 10)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
+        (12, 12, 2, 10), (17, 25, 2, 10)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
 # el tabique de entre salas (x 9 y x 28) se para encima del muro de abajo de cada sala: ese muro va entero hasta el pasillo
 CUT = lambda f: (f or 48) - SH
 CAPS += [(9, 9, a - SH if a > 20 else 17, CUT(f)) for a, _, f in LEFT] + [(28, 28, a - SH if a > 20 else 17, CUT(f)) for a, _, f in RIGHT]
