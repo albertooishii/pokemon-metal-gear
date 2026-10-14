@@ -129,7 +129,13 @@ def partition(x, y0, y1):                                                       
 for x in (2, 4, 6): F.toilet(x, 5)                                              # cada vater en su cubiculo; el de senoras, al reves
 for x in (35, 33, 31): F.toilet(x, 5)                                           #   (el lavamanos a la izquierda: las escenas de Meryl)
 for x in (3, 5, 7, 34, 32, 30): partition(x, 5, 6)
-for x in (9, 10, 11, 26, 27, 28): F.sink(x, 5)                                   # tres lavabos de pie en cada aseo, en la esquina
+def mirror(x, y):                                                                 # espejo en la pared, encima de un lavabo (y: su fila): marco de acero y el cristal
+    X0, X1, Y0, Y1 = x * A + 2, (x + 1) * A - 2, y * A - 37, y * A - 22           #   azulado, mas claro arriba, con un reflejo en diagonal y su sombra en la pared
+    R(X0, Y0, X1, Y1, "#5f6b70"); R(X0, Y0, X1, Y0 + 1, "#8b979c")
+    for k, yy in enumerate(range(Y0 + 1, Y1 - 1)): R(X0 + 1, yy, X1 - 1, yy + 1, lerp("#b7cdd3", "#7f9aa3", k / (Y1 - Y0 - 3)))
+    for k in range(4): R(X0 + 3 + k, Y0 + 6 - k, X0 + 4 + k, Y0 + 7 - k, "#dbe8ec")
+    R(X0, Y1, X1, Y1 + 2, (8, 12, 22, 60))
+for x in (9, 10, 11, 26, 27, 28): mirror(x, 5); F.sink(x, 5)                      # tres lavabos de pie en cada aseo, en la esquina, con su espejo
 # oficinas (MGS1): en medio, cuatro mesas esquineras en L (los mostradores de Blanco/Negro), en las esquinas de un cuadro, y la isla de
 # impresoras en el centro
 for desk in (cells(13, 25, 16, 26) | cells(13, 27, 14, 30), cells(21, 25, 24, 26) | cells(23, 27, 24, 30),   # arriba (el brazo hacia abajo)
