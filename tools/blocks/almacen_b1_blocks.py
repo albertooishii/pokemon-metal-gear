@@ -38,6 +38,7 @@ MEN_DOOR, WOMEN_DOOR, OFFICE_DOOR = (9, 13, 0), (28, 13, 0), (18, 19, 0)        
 SINGLE = {MEN_DOOR, WOMEN_DOOR}                                                 # (los aseos: puerta de acero de una hoja, door_b1)
 L_DOORS = [(5, 25, 4), (5, 29, 6), (5, 39, 5)]                                  # de cristal (x, pie, nivel): hacia abajo / hacia arriba
 R_DOORS = [(32, 29, 3), (32, 33, 5)]
+GLASS_FRONT = {(2, 35)}                                                         # muro de delante acristalado (x0, pie): el de la sala de nivel 6, sin puerta (MGS1)
 GLASS_IN = {(5, 29), (5, 39), (32, 33)}                                         # (las del muro del fondo de su sala: vistas desde dentro)
 FACE_DOORS = [DOOR5, MEN_DOOR, WOMEN_DOOR]                                      # (la entrada de las oficinas, un hueco abierto en el cristal)
 def room_floor(xs, a, b): return cells(xs[0], a, xs[1], b)
@@ -66,7 +67,8 @@ F.paint(MEN | WOMEN | door_cells(MEN_DOOR) | door_cells(WOMEN_DOOR), WCF)
 RUG = cells(13, 25, 24, 39)                                                     # moqueta solo en el centro de las oficinas (las mesas) y en las salas, como
 F.paint(OFFICE | set().union(*LANES) | cells(2, 46, 35, 47), TILE)              #   en MGS1; el resto, las baldosas del pasillo
 F.paint(RUG | set().union(*L_ROOMS, *R_ROOMS) | {(x, yb - k) for x, yb in GLASS - GLASS_IN for k in range(2)}, CARPET)
-F.paint({(x, yb - k) for x, yb in GLASS_IN for k in range(2)}, TILE)            # (por el hueco de una puerta se ve el suelo de detras: desde dentro de la sala, el minipasillo)
+F.paint({(x, yb - k) for x, yb in GLASS_IN for k in range(2)}, TILE)
+F.paint({(x, f - k) for x0, f in GLASS_FRONT for x in range(x0, x0 + 8) for k in range(SH)}, CARPET)   # (bajo el cristal, la moqueta de la sala)            # (por el hueco de una puerta se ve el suelo de detras: desde dentro de la sala, el minipasillo)
 
 # =============================== MUROS ===============================
 FACES = [(2, 11, 4, "tile", False), (26, 35, 4, "tile", False), (13, 16, 4, "wood", False),   # fondo de los aseos y del pasillo de la puerta 5
@@ -76,7 +78,7 @@ FACES = [(2, 11, 4, "tile", False), (26, 35, 4, "tile", False), (13, 16, 4, "woo
 for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
     x0, x1 = (xs[0], xs[1] + 1) if xs == LX else (xs[0] - 1, xs[1])            # (con el tabique)
     if a > 20: FACES.append((x0, x1, a - 1, "lab", True, SH))                   # el muro del fondo de cada sala (el de la primera, el de cristal)
-    if f: FACES.append((x0, x1, f, "lab", True, SH))                            # y el de delante
+    if f: FACES.append((x0, x1, f, "glass" if (x0, f) in GLASS_FRONT else "lab", True, SH))   # y el de delante
 SPLIT = [(29, 29), (31, 35)]                                                    # sala de nivel 5 de la derecha: un tabique abajo (fila 42), de un cuadro, un hueco y
 FACES += [(a, b, 42, "lab", True, SH) for a, b in SPLIT]                        #   hasta la pared (detras, las cajas de acero)
 # detras de cada muro con tapa (la cara mira hacia abajo): sus filas de arriba se pisan desde el suelo de encima, tapadas por la cara (se
