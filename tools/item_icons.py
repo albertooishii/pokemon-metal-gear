@@ -50,6 +50,32 @@ LETTERS = {"A": [".##.", "#..#", "####", "#..#", "#..#"], "B": ["###.", "#..#", 
            "C": [".###", "#...", "#...", "#...", ".###"]}
 icon("CARDBOARDBOXA", box("A")); icon("CARDBOARDBOXB", box("B"))
 
+# Llave PAL (MGS1): tarjeta "Permissive Action Link Key" en gris muy oscuro con su emblema y su franja de color (referencias/llaves_pal.png).
+# La misma llave cambia con la temperatura: normal (amarilla), caliente (roja) y fria (azul)
+CARD = "#30343c"
+def pal(col, dk, kind):
+    def dr(d):
+        d.rounded_rectangle((0, 3, 23, 19), radius=1, fill=CARD, outline=OL)
+        d.rectangle((15, 4, 22, 18), fill=col)                                     # la franja de color de la derecha
+        d.line((3, 16, 11, 16), fill="#8a8f98")                                    # el texto (Permissive Action Link Key)
+        x0, y0, x1, y1 = 2, 5, 10, 13                                              # el emblema de arriba a la izquierda
+        if kind == "y":                                                            # cuadro con una L invertida y una raya en medio
+            d.rectangle((x0, y0, x1, y1), outline=col)
+            d.line((x0 + 2, y0 + 2, x0 + 2, y1), fill=col); d.line((x0 + 2, y0 + 2, x1, y0 + 2), fill=col); d.line((x0 + 4, y0 + 4, x1, y0 + 4), fill=col)
+            for k in (0, 2): d.line((16 + k, 6 + k, 16 + k, 18), fill=dk); d.line((16 + k, 6 + k, 22, 6 + k), fill=dk)
+            d.line((20, 12, 22, 12), fill=dk)
+        if kind == "r":                                                            # cuadro con la diagonal, bajando de izquierda a derecha
+            d.rectangle((x0, y0, x1, y1), outline=col); d.line((x0, y0, x1, y1), fill=col)
+            d.rectangle((16, 6, 21, 17), outline=dk); d.line((16, 6, 21, 17), fill=dk)
+        if kind == "b":                                                            # cuadro con la W
+            d.rectangle((x0, y0, x1, y1), outline=col)
+            for j, row in enumerate(["#...#", "#...#", "#.#.#", "#.#.#", ".#.#."]):
+                for i, c in enumerate(row):
+                    if c == "#": d.point((x0 + 2 + i, y0 + 2 + j), fill=col)
+            d.line([(15, 5), (16, 17), (18, 10), (20, 17), (21, 5)], fill=dk)
+    return dr
+icon("PALKEY", pal("#e3c23a", "#7a6418", "y")); icon("PALKEY_HOT", pal("#d8473a", "#7a2018", "r")); icon("PALKEY_COLD", pal("#39b9cf", "#145f6e", "b"))
+
 def grenade(body, band):
     def dr(d):
         d.ellipse((5, 7, 18, 21), fill=body, outline=OL); d.rectangle((9, 3, 14, 8), fill="#6d7686", outline=OL)
