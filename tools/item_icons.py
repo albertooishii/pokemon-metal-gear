@@ -66,7 +66,7 @@ def pal(col, dk, kind):
             d.line((20, 12, 22, 12), fill=dk)
         if kind == "r":                                                            # cuadro con la diagonal, bajando de izquierda a derecha
             d.rectangle((x0, y0, x1, y1), outline=col); d.line((x0, y0, x1, y1), fill=col)
-            d.rectangle((16, 6, 21, 17), outline=dk); d.line((16, 6, 21, 17), fill=dk)
+            d.line((15, 5, 21, 5), fill=dk); d.line((15, 17, 21, 17), fill=dk); d.line((15, 5, 21, 17), fill=dk)   # (una Z invertida)
         if kind == "b":                                                            # cuadro con la W
             d.rectangle((x0, y0, x1, y1), outline=col)
             for j, row in enumerate(["#...#...#", "#...#...#", "#...#...#", ".#..#..#.", ".#.#.#.#.", ".#.#.#.#.", "..#...#..", "..#...#..", "..#...#.."]):   # (en diagonal, de arriba
