@@ -145,10 +145,10 @@ for px in range(16 * A + 9, 22 * A - 18, 30):                                   
 F.high |= {(x, 30) for x in range(16, 22)}
 shelf(24, 20, "shells", 3); shelf(10, 20, "ammo", 3)
 # salas
-Room.steel_boxes(F, 2, 20, 2); shelf(6, 20, "ammo")                             # nivel 4: caja de carton B y racion
+Room.steel_boxes(F, 2, 19, 2); shelf(6, 20, "ammo")                             # nivel 4: caja de carton B y racion
 shelf(2, 30, "shells"); Room.desk(F, 6, 32, 3, "pc")                            # nivel 6: medicina
-Room.steel_boxes(F, 29, 24, 3, 3); shelf(33, 24, "ammo")                        # nivel 3: municion y el Electrizador (el maletin, un evento)
-shelf(29, 34, "ammo"); shelf(34, 34, "shells"); Room.steel_boxes(F, 32, 43, 3, 3)   # nivel 5: municion y racion
+Room.steel_boxes(F, 29, 23, 3, 3); shelf(33, 24, "ammo")                        # nivel 3: municion y el Electrizador (el maletin, un evento)
+shelf(29, 34, "ammo"); shelf(34, 34, "shells"); Room.steel_boxes(F, 32, 42, 3, 3)   # nivel 5: municion y racion
 # nivel 5 de la izquierda: el punto de descanso (el PC de los Centros Pokemon en la esquina, el catre y una estanteria)
 pcs = bw_pc(); PCX, PCY = 2, 40
 F.shadow(PCX * A + 2, (PCY + 1) * A - 3, (PCX + 1) * A - 2, 3); F.obj.alpha_composite(pcs, (PCX * A + (A - pcs.width) // 2, (PCY + 1) * A - 1 - pcs.height))
