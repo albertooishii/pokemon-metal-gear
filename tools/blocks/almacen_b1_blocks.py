@@ -15,7 +15,7 @@ import numpy as np
 from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, WCF
 from hangar_rooms import Room
 from paintlib import dither_levels, rng
-from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, bw_laptop, bw_cabinet, bw_bookshelf, bw_locker, bw_drawers, bw_console
+from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, fr_crt_side, bw_paper, bw_laptop, bw_cabinet, bw_bookshelf, bw_locker
 
 W, H = 38, 50
 F = Floor(W, H); R = F.R
@@ -149,16 +149,11 @@ for desk in (cells(13, 25, 16, 26) | cells(13, 27, 14, 30), cells(21, 25, 24, 26
 F.obj.alpha_composite(fr_pc(), (15 * A + 3, 25 * A - 8)); F.obj.alpha_composite(fr_clipboard(), (23 * A + 2, 26 * A - 4))
 F.obj.alpha_composite(fr_clipboard(), (13 * A + 2, 34 * A - 4))
 F.high |= {(x, 24) for x in range(13, 17)}
-ISLA = "A"                                                                      # la isla del centro (variantes para el autor)
-if ISLA == "A":                                                                 # A: el mostrador con dos portatiles y papeles
-    bw_counter(F, cells(16, 31, 21, 32))
-    for i, k in ((0, 0), (1, 3)):
-        lp = bw_laptop(k); F.obj.alpha_composite(lp, ((17 + 3 * i) * A + (A - lp.width) // 2, 32 * A + 4 - lp.height))
-    F.obj.alpha_composite(fr_clipboard(), (18 * A + 10, 31 * A + 3))
-elif ISLA == "B":                                                               # B: tres cajoneras bajas grises
-    for x in (16, 18, 20): put(x, 31, 2, bw_drawers())
-else:                                                                           # C: el mostrador con la consola de ondas en medio
-    bw_counter(F, cells(16, 31, 21, 32)); put(18, 30, 2, bw_console())
+# la isla del centro: el mostrador blanco en vertical (4x4, centrado entre las mesas), con un monitor de tubo de lado (mirando a la isla) y papeles
+bw_counter(F, cells(17, 30, 20, 33))
+crt = fr_crt_side(); F.obj.alpha_composite(crt, (20 * A + (A - crt.width) // 2, 33 * A + 2 - crt.height)); F.high.add((20, 31))
+for (px, py), k in (((17 * A + 4, 30 * A + 3), 0), ((18 * A + 6, 31 * A + 6), 1), ((17 * A + 2, 32 * A + 4), 1)):
+    F.obj.alpha_composite(bw_paper(k), (px, py))
 books(30, 19, 3); cabinet(10, 19)                           # (la de la derecha, en el minipasillo de encima de la sala de nivel 3, como en MGS1)
 # salas
 def corner_desk(x0, x1, y0, arm, left=False, dark=False):                                    # mesa esquinera en L (los mostradores blancos del centro) en una esquina de arriba de

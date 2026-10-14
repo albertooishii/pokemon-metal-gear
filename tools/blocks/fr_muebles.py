@@ -8,6 +8,7 @@ def _spr(x0, y0, x1, y1):                                                       
     c = _TS.crop((x0, y0, x1, y1)); return c.resize((c.width // 2, c.height // 2), Image.NEAREST)
 def fr_pc(): return _spr(15, 5899, 65, 5937)                                    # ordenador de tubo con su torre (25x19)
 def fr_clipboard(): return _spr(195, 6035, 221, 6065)                           # portapapeles (13x15)
+def fr_crt_side(): return _spr(0, 5948, 32, 6012)                               # monitor de tubo visto de lado (mirando a la izquierda) con su raton
 
 def _mute(c, k=0.4):                                                            # naranjas y verdes apagados a la paleta de MGS
     import numpy as np, colorsys
@@ -47,7 +48,7 @@ def _bwc(x0, y0, x1, y1):                                                       
 def bw_cabinet(): return _bwc(98, 16704, 160, 16768)                            # armario gris de baldas con cajas (2 casillas)
 def bw_bookshelf(): return _bwc(66, 17446, 96, 17504)                           # libreria negra (1 casilla)
 def bw_locker(): return _bwc(66, 17632, 96, 17696)                              # taquilla gris (1 casilla)
-def bw_drawers(): return _bwc(96, 19466, 162, 19520)                            # cajonera baja gris (2 casillas)
+def bw_paper(k=0): return _bwc(*((190, 12416, 222, 12446), (158, 12462, 188, 12498))[k])   # hoja de papel suelta, torcida (dos posturas)
 def bw_console(): return _bw(196, 20257, 256, 20348)                            # consola con pantalla de ondas (30x45)
 def bw_tube(): return _mute(_bw(16, 20257, 80, 20352), 0.25)                    # tubo de laboratorio (32x47), apagado
 
