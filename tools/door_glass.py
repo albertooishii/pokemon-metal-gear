@@ -12,7 +12,7 @@ CW, FH, LW, LH, TOP = 54, 30, 16, 22, 6                                         
 SHIFTS = (0, 5, 11, 17)
 def hexa(h, a=255): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
 
-GLYPHS = {"1": ("010", "110", "010", "010", "111"), "3": ("110", "001", "010", "001", "110"), "4": ("101", "101", "111", "001", "001"), "6": ("011", "100", "110", "101", "010")}
+GLYPHS = {"1": ("010", "110", "010", "010", "111"), "3": ("110", "001", "010", "001", "110"), "4": ("101", "101", "111", "001", "001"), "6": ("011", "100", "110", "101", "010"), "5": ("111", "100", "110", "001", "110")}
 def leaf(lv, mirror):                                                            # lv: el nivel de la tarjeta, grabado en una placa de acero inoxidable
     im = Image.new("RGBA", (LW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)       #   sobre el cristal (mirror: visto desde dentro, el numero sale al reves)
     T = TOP
@@ -44,8 +44,8 @@ def frame(shift, into=False, lv=4, mirror=False):                               
         fr.paste((0, 0, 0, 0), (0, 0, h0, FH))
     return fr
 # las de las salas con la puerta abajo (se ven desde el pasillo: el numero, derecho; la hoja abierta, sobre el muro): niveles 1 y 4; las de las
-# salas con la puerta arriba (se ven desde dentro: el numero, al reves; la hoja se mete en el muro): niveles 3, 4 y 6
-VARIANTS = [(f"door_glass_{lv}", False, lv, False) for lv in (1, 3, 4)] + [(f"door_glass_in_{lv}", True, lv, True) for lv in (3, 4, 6)]
+# salas con la puerta arriba (se ven desde dentro: el numero, al reves; la hoja se mete en el muro): niveles 3, 4, 5 (el B1) y 6
+VARIANTS = [(f"door_glass_{lv}", False, lv, False) for lv in (1, 3, 4)] + [(f"door_glass_in_{lv}", True, lv, True) for lv in (3, 4, 5, 6)]
 for name, into, lv, mir in VARIANTS:
     sheet = Image.new("RGBA", (CW * 4, FH * 4), (0, 0, 0, 0))
     for row, sh in enumerate(SHIFTS):
@@ -73,7 +73,7 @@ for k, sh in enumerate(SHIFTS):
     strip.paste(shot(22, 23, sh, False, A_BOX).convert("RGB").resize((400, 260), Image.NEAREST), (k * 404, 0))
     strip.paste(shot(22, 27, sh, True, B_BOX).convert("RGB").resize((400, 260), Image.NEAREST), (k * 404, 266))
 strip.save("work/capturas/puerta_cristal_posturas.png")
-nums = Image.new("RGBA", (5 * 120, 190), (70, 84, 92, 255))                      # las cinco, cerradas, ampliadas: 1 y 4 (derechas) y 3, 4 y 6 (al reves)
+nums = Image.new("RGBA", (len(VARIANTS) * 120, 190), (70, 84, 92, 255))                      # las cinco, cerradas, ampliadas: 1 y 4 (derechas) y 3, 4 y 6 (al reves)
 for k, (name, into, lv, mir) in enumerate(VARIANTS): nums.alpha_composite(frame(0, into, lv, mir).crop((18, 0, 36, 30)).resize((108, 180), Image.NEAREST), (k * 120 + 6, 5))
 nums.convert("RGB").save("work/capturas/puerta_cristal_numeros.png")
 print("puerta de cristal lista")

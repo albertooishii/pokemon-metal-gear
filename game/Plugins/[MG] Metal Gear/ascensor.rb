@@ -12,7 +12,7 @@
 module MGElevator
   FLOORS = ["1F", "B1", "B2"]
   CABINS = { 78 => ["1F", 12, 11, :hangar], 86 => ["B1", 5, -1, :hangar], 88 => ["B2", 17, 5, :hangar],   # mapa => [planta, x0, y0,
-             92 => ["1F", 8, 9, :nuke], 95 => ["B2", 27, 5, :nuke] }                                                                     #   edificio] (tools/*_events.rb)
+             92 => ["1F", 8, 9, :nuke], 94 => ["B1", 18, 9, :nuke], 95 => ["B2", 27, 5, :nuke] }                                                                     #   edificio] (tools/*_events.rb)
   DOOR_NAME = "Puerta del ascensor"
   LIGHT_X, LIGHT_Y = 69, 2                                                      # luces del panel de la cabina (arte: tools/lift_cabin.py)
   module_function

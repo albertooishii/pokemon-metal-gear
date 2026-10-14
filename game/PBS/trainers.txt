@@ -212,6 +212,16 @@ LoseText = Se suponía que el gas te frenaría...
 Pokemon = EKANS,13
 Pokemon = KOFFING,14
 #-------------------------------
+[GENOMESOLDIER,Oscar]
+LoseText = ¿Cómo has llegado hasta las oficinas?
+Pokemon = MAGNEMITE,14
+Pokemon = ZUBAT,15
+#-------------------------------
+[GENOMESOLDIER,Xray]
+LoseText = ¡Ni en el servicio le dejan a uno tranquilo!
+Pokemon = GRIMER,14
+Pokemon = KOFFING,15
+#-------------------------------
 [OCELOT,Ocelot]
 LoseText = Mmm, no está nada mal...
 Pokemon = SHINX,12
