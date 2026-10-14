@@ -277,6 +277,22 @@ class Floor:
         self.obj.alpha_composite(cv, (x * A, (y - 2) * A))
         self.blocked.add((x, y)); self.high.add((x, y - 1))
 
+    def urinal(self, x, y):                                                     # urinario colgado de la pared izquierda (mirando a la derecha), en 3/4: la placa
+        cv = Image.new("RGBA", (A, 2 * A), (0, 0, 0, 0)); dd = ImageDraw.Draw(cv)   #   contra la pared, la taza con su hueco en sombra y el frente, mas oscuro
+        def r(x0, y0, x1, y1, c):                                                #   y redondeado hacia abajo; su sombra en el suelo
+            c = self.C(c)
+            if c[3] in (0, 255): dd.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+            else: cv.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+        Y = A                                                                   # (el lienzo: su casilla y la de encima)
+        r(2, Y + 12, 12, Y + 15, (8, 12, 22, 80))
+        r(0, Y - 3, 4, Y + 11, "#b9bdb4"); r(0, Y - 3, 3, Y - 2, "#d9dcd3"); r(3, Y - 3, 4, Y - 2, (0, 0, 0, 0))
+        r(3, Y, 10, Y + 1, "#e1e3db")
+        r(3, Y + 1, 11, Y + 7, "#d4d7ce"); r(4, Y + 2, 9, Y + 6, "#8f958c"); r(5, Y + 3, 8, Y + 6, "#6f766e")
+        for k, yy in enumerate(range(Y + 7, Y + 11)): r(3, yy, 10 - k // 2, yy + 1, lerp("#c9ccc3", "#a3a89e", k / 3))
+        r(10, Y + 1, 11, Y + 7, "#a7aba1")
+        self.obj.alpha_composite(cv, (x * A, (y - 1) * A))
+        self.blocked.add((x, y))
+
     def sink(self, x, y, pedestal=True):                                         # lavabo de porcelana en 3/4 en la primera fila de suelo, contra la pared del fondo:
         cv = Image.new("RGBA", (A, 3 * A), (0, 0, 0, 0)); dd = ImageDraw.Draw(cv)   #   la pila (tapa, seno en sombra y frente), el grifo saliendo de la pared y,
         def r(x0, y0, x1, y1, c):                                                #   debajo, la columna con su base (pedestal) o el sifon a la pared (colgado)

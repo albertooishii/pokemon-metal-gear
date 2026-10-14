@@ -139,6 +139,7 @@ def mirror(x, y):                                                               
     for k, yy in enumerate(range(Y0 + 1, Y1 - 1)): R(X0 + 1, yy, X1 - 1, yy + 1, lerp("#b7cdd3", "#7f9aa3", k / (Y1 - Y0 - 3)))
     for k in range(4): R(X0 + 3 + k, Y0 + 6 - k, X0 + 4 + k, Y0 + 7 - k, "#dbe8ec")
     R(X0, Y1, X1, Y1 + 2, (8, 12, 22, 60))
+for y in (8, 9, 10): F.urinal(2, y)                                               # urinarios en la pared izquierda del de caballeros (MGS1)
 for x in (9, 10, 11, 26, 27, 28): mirror(x, 5); F.sink(x, 5)                      # tres lavabos de pie en cada aseo, en la esquina, con su espejo
 # oficinas (MGS1): en medio, cuatro mesas esquineras en L (los mostradores de Blanco/Negro), en las esquinas de un cuadro, y la isla de
 # impresoras en el centro
