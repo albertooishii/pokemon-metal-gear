@@ -36,12 +36,19 @@ def icon(name, draw):
     im.save(f"work/capturas/iconos/{name}.png")
     if INSTALL: im.save(f"game/Graphics/Items/{name}.png")
 
-def box(d, x0=3, y0=6, x1=20, y1=20):
-    d.polygon([(x0, y0 + 3), (x0 + 4, y0), (x1 + 1, y0), (x1 - 3, y0 + 3)], fill="#d9b27a", outline=OL)     # tapa
-    d.rectangle((x0, y0 + 3, x1 - 3, y1), fill="#b98b54", outline=OL)                                       # frente
-    d.polygon([(x1 - 3, y0 + 3), (x1 + 1, y0), (x1 + 1, y1 - 3), (x1 - 3, y1)], fill="#94683a", outline=OL)  # lado
-    d.line((x0 + 2, y0 + 8, x1 - 5, y0 + 8), fill="#8a6338"); d.rectangle((x0 + 4, y0 + 10, x0 + 8, y0 + 13), fill="#f0e6d0")
-icon("CARDBOARDBOXA", box)
+def box(letter, x0=3, y0=6, x1=20, y1=20):                                       # con la letra y el rotulo de estarcido, como la del
+    def dr(d):                                                                   #   mapa (snake_box: LETTERS, mas abajo)
+        d.polygon([(x0, y0 + 3), (x0 + 4, y0), (x1 + 1, y0), (x1 - 3, y0 + 3)], fill="#d9b27a", outline=OL)     # tapa
+        d.rectangle((x0, y0 + 3, x1 - 3, y1), fill="#b98b54", outline=OL)                                       # frente
+        d.polygon([(x1 - 3, y0 + 3), (x1 + 1, y0), (x1 + 1, y1 - 3), (x1 - 3, y1)], fill="#94683a", outline=OL)  # lado
+        for y, row in enumerate(LETTERS[letter]):
+            for x, ch in enumerate(row):
+                if ch == "#": d.point((x0 + 2 + x, y0 + 6 + y), fill="#5e3f22")
+        for k in range(3): d.line((x0 + 8, y0 + 7 + k * 2, x0 + 12, y0 + 7 + k * 2), fill="#6e4b2a")
+    return dr
+LETTERS = {"A": [".##.", "#..#", "####", "#..#", "#..#"], "B": ["###.", "#..#", "###.", "#..#", "###."],
+           "C": [".###", "#...", "#...", "#...", ".###"]}
+icon("CARDBOARDBOXA", box("A")); icon("CARDBOARDBOXB", box("B"))
 
 def grenade(body, band):
     def dr(d):
@@ -82,8 +89,6 @@ for n in range(1, 8):
 S = 32
 def lerp_c(c0, c1, f): return tuple(int(a + (b - a) * f) for a, b in zip(c0, c1)) + (255,)
 def hx(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
-LETTERS = {"A": [".##.", "#..#", "####", "#..#", "#..#"], "B": ["###.", "#..#", "###.", "#..#", "###."],
-           "C": [".###", "#...", "#...", "#...", ".###"]}
 def box_map(fr, X0, Y0, X1, Y1, letter):
     d = ImageDraw.Draw(fr); LID = 7                                              # filas de tapa (vista desde arriba)
     for y in range(Y0, Y0 + LID):                                                # tapa: carton con luz, algo mas claro arriba
