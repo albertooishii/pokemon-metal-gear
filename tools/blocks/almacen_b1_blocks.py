@@ -79,10 +79,14 @@ for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT]:
     if f: FACES.append((x0, x1, f, "lab", True, SH))                            # y el de delante
 SPLIT = [(29, 29), (31, 35)]                                                    # sala de nivel 5 de la derecha: un tabique abajo (fila 42), de un cuadro, un hueco y
 FACES += [(a, b, 42, "lab", True, SH) for a, b in SPLIT]                        #   hasta la pared (detras, las cajas de acero)
-BEHIND = cells(29, 41, 29, 41) | cells(31, 41, 35, 41) | cells(2, 11, 11, 12) | cells(26, 11, 35, 12) | cells(2, 47, 35, 47) | set().union(*(cells(*((LX[0], f - 1, LX[1] + 1, f - 1) if xs == LX else (RX[0] - 1, f - 1, RX[1], f - 1))) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f))
+# detras de cada muro con tapa (la cara mira hacia abajo): sus filas de arriba se pisan desde el suelo de encima, tapadas por la cara (se
+# baja pegado a la pared de cristal, a los muros de las salas, a los de los aseos...); solo su pie bloquea
+OPEN = MEN | WOMEN | CORR5 | HALL | OFFICE | set().union(*L_ROOMS, *R_ROOMS, *LANES)
+BEHIND = {(x, y) for a_, b_, yb, _, top, *rw in FACES if top for x in range(a_, b_ + 1) if (x, yb - (rw[0] if rw else 3)) in OPEN
+          for y in range(yb - (rw[0] if rw else 3) + 1, yb)}
 CAPS = [(0, 1, 0, H - 1), (36, 37, 0, H - 1), (2, 35, 0, 1),                   # muros de fuera
         (12, 12, 2, 13), (17, 25, 2, 10)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
-CAPS += [(9, 9, a - SH if a > 20 else 17, f or 46) for a, _, f in LEFT] + [(28, 28, a - SH if a > 20 else 17, f or 46) for a, _, f in RIGHT]   # (los de arriba suben sobre la pared de cristal)   # tabiques de las salas (los minipasillos, abiertos)
+CAPS += [(9, 9, a - SH if a > 20 else 17, f or 47) for a, _, f in LEFT] + [(28, 28, a - SH if a > 20 else 17, f or 47) for a, _, f in RIGHT]   # (los de arriba suben sobre la pared de cristal)   # tabiques de las salas (los minipasillos, abiertos)
 for a_, b_, yb, _, top, *rw in FACES:                                            # techo sobre los fondos sin tapa
     rows = rw[0] if rw else 3
     if not top: R(a_ * A, (yb - rows) * A, (b_ + 1) * A, (yb - rows + 1) * A, "#151a1f"); R(a_ * A, (yb - rows + 1) * A - 2, (b_ + 1) * A, (yb - rows + 1) * A, "#2a3137")
