@@ -195,6 +195,39 @@ class Room:
                 R(px, TOPY - 6, px + 18, TOPY + 6, "#c9cbc0"); R(px, TOPY - 6, px + 18, TOPY - 5, "#e1e2d8"); R(px + 3, TOPY - 2, px + 15, TOPY, "#3a3f3c")
                 R(px + 4, TOPY - 10, px + 14, TOPY - 6, "#f0eee4")
         self.block(x, y, w, 2)
+    # consolas (como las de MGS1: pie de acero y panel inclinado con la pantalla verdeazulada). "down": contra el fondo, se ve
+    # la pantalla; "up": contra la pared de abajo, se ve su trasera (y el brillo de la pantalla asomando por arriba)
+    def console(self, x, y, w, facing, per=None, pad=(2, 2), no_buttons=()):           # per: casillas por pantalla (una mesa corrida con varias); pad: margen a
+        X0, X1 = x * A + pad[0], (x + w) * A - pad[1]; R = self.R                         #   cada lado (0: empalma con otra); no_buttons: trozos sin botones
+        if facing == "down":
+            Y0, Y1 = y * A - 4, (y + 2) * A - 3
+            R(X0 + 2, Y0, X1 - 2, Y0 + 14, "#5e6e6c"); R(X0 + 2, Y0, X1 - 2, Y0 + 1, "#8fa09e")          # panel inclinado
+            for c0 in range(x, x + w, per or w):                                        # pantallas (y sus botones)
+                S0, S1 = max(X0, c0 * A + 2), min(X1, (c0 + (per or w)) * A - 2)
+                if S1 - S0 < (per or w) * A - 6: continue                               # (un trozo suelto al final, sin pantalla)
+                R(S0 + 5, Y0 + 3, S1 - 5, Y0 + 12, "#2c4a4c"); R(S0 + 6, Y0 + 4, S1 - 6, Y0 + 6, "#7fe0d4")   # pantalla
+                R(S0 + 6, Y0 + 8, S1 - 9, Y0 + 9, "#4fa39c"); R(S0 + 6, Y0 + 10, S1 - 12, Y0 + 11, "#4fa39c")
+                R(S0 + 5, Y0 + 12, S1 - 5, Y0 + 13, "#9fb2b0"); R(S0 + 5, Y0 + 3, S0 + 6, Y0 + 12, "#1d3233")    # bisel de la pantalla
+            R(X0, Y0 + 14, X1, Y0 + 19, "#8a9a98"); R(X0, Y0 + 14, X1, Y0 + 15, "#b3c3c1")                  # tablero con luz
+            for c0 in range(x, x + w, per or w):
+                S0 = max(X0, c0 * A + 2)
+                if min(X1, (c0 + (per or w)) * A - 2) - S0 < (per or w) * A - 6 or c0 in no_buttons: continue
+                for k in range(3): R(S0 + 4 + k * 6, Y0 + 16, S0 + 7 + k * 6, Y0 + 18, ("#e0953a", "#6fd0c4", "#d8dcd2")[k])   # botones
+            for k, yy in enumerate(range(Y0 + 19, Y1)): R(X0 + 3, yy, X1 - 3, yy + 1, lerp("#4b5a58", "#2f3a39", k / max(1, Y1 - Y0 - 20)))   # pie
+            R(X0 + 2, Y0 + 1, X0 + 4, Y0 + 14, "#788a88"); R(X1 - 4, Y0 + 1, X1 - 2, Y0 + 14, "#465452")   # costados del panel (luz / sombra)
+            R(X0, Y0 + 19, X1, Y0 + 21, "#3a4746")                                                         # sombra del tablero sobre el pie
+            R(X0 + 3, Y0 + 21, X0 + 5, Y1, "#5e6e6c"); R(X1 - 5, Y0 + 21, X1 - 3, Y1, "#293332")           # aristas del pie (luz / sombra)
+            for yy in range(Y0 + 25, Y1 - 3, 4): R(X0 + 7, yy, X1 - 7, yy + 1, "#34413f")                  # rejilla del pie
+            self.O(X0, Y0, X1, Y1, "#222c2b"); self.shadow(X0 + 2, Y1, X1 - 2)
+            self.block(x, y, w, 2); self.high |= {(x + i, y - 1) for i in range(w)}
+        else:
+            Y0, Y1 = y * A - 6, (y + 1) * A + 6
+            R(X0 + 2, Y0, X1 - 2, Y0 + 3, (110, 220, 205, 120))                                          # brillo de la pantalla
+            R(X0, Y0 + 3, X1, Y0 + 10, "#7f8f8d"); R(X0, Y0 + 3, X1, Y0 + 4, "#a9b8b6")                    # tapa
+            for k, yy in enumerate(range(Y0 + 10, Y1)): R(X0, yy, X1, yy + 1, lerp("#4b5a58", "#2f3a39", k / max(1, Y1 - Y0 - 11)))   # trasera
+            for xx in range(X0 + 4, X1 - 3, 4): R(xx, Y0 + 13, xx + 2, Y0 + 14, "#26302f")                 # rejilla de ventilacion
+            self.O(X0, Y0 + 3, X1, Y1, "#222c2b")
+            self.block(x, y, w, 1)
     def save(self, name, tsname):
         tiles, attrs, index = [], [], {}
         def add(t, at):

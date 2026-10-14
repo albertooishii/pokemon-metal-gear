@@ -11,6 +11,7 @@ sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
 from papelera import bw_bin
+from fr_muebles import office_chair
 from sotano import Floor, OUT, A, hexc, lerp, cells, SLAB, CELLF, WCF, CAP, CAP_EDGE, CAP_LITE
 
 W, H = 28, 27; AW, AH = W * A, H * A
@@ -134,17 +135,7 @@ R(X0 + 39, TOPY + 2, X0 + 41, TOPY + 4, "#9aa3a8"); R(X0 + 39, TOPY + 6, X0 + 41
 mx = X1 - 22; R(mx, TOPY - 14, mx + 18, TOPY + 4, "#bdbfb4"); R(mx + 2, TOPY - 12, mx + 16, TOPY - 2, "#2c4a4c")       # monitor
 R(mx + 3, TOPY - 11, mx + 15, TOPY - 9, "#6fc3bc"); R(mx + 3, TOPY - 7, mx + 12, TOPY - 6, "#4fa39c"); O(mx, TOPY - 14, mx + 18, TOPY + 4, "#7d8076")
 blocked.update(cells(x, y, x + w - 1, y + 1)); high.update({(x + i, y - 1) for i in range(w)})
-cx = CHAIR[0] * A + 8; Yb = (CHAIR[1] + 1) * A - 2                             # silla giratoria, de espaldas (mira a la mesa):
-R(cx - 7, Yb - 1, cx + 8, Yb + 2, (8, 12, 22, 95))                              # sombra
-R(cx - 6, Yb - 3, cx + 6, Yb - 2, "#2f353a")                                    # base de cinco patas con ruedas
-for wx in (cx - 7, cx - 1, cx + 5): R(wx, Yb - 2, wx + 2, Yb, "#1c2024")
-R(cx - 1, Yb - 7, cx + 1, Yb - 3, "#4a525a")                                    # columna
-R(cx - 7, Yb - 11, cx + 7, Yb - 7, "#3a454d"); R(cx - 7, Yb - 11, cx + 7, Yb - 10, "#5d6a73")   # asiento (asoma por los lados)
-R(cx - 6, Yb - 7, cx + 6, Yb - 6, "#262d33")
-R(cx - 5, Yb - 22, cx + 5, Yb - 9, "#4a5660"); R(cx - 4, Yb - 23, cx + 4, Yb - 22, "#4a5660")   # respaldo redondeado, visto por detras
-R(cx - 4, Yb - 23, cx + 4, Yb - 22, "#76838d"); R(cx - 5, Yb - 21, cx - 4, Yb - 10, "#66737d")   # (luz arriba y a la izquierda)
-R(cx + 4, Yb - 21, cx + 5, Yb - 10, "#353f47"); R(cx - 3, Yb - 18, cx + 3, Yb - 13, "#414c55")   # sombra a la derecha y costura
-blocked.add(CHAIR); high.add((CHAIR[0], CHAIR[1] - 1))
+office_chair(F, *CHAIR)                                                         # silla giratoria, de espaldas (mira a la mesa)
 
 # papeleras: la de Pokemon Blanco/Negro (tools/blocks/papelera.py)
 BIN = bw_bin()

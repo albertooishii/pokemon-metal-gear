@@ -60,8 +60,10 @@ def bw_tube(): return _mute(_bw(16, 20257, 80, 20352), 0.25)                    
 # casillas): tapa clara con el canto mas claro donde acaba y, en la ultima fila de cada columna, el frente de panel con su labio
 # oscuro y la sombra en el suelo. El panel, gris azulado apagado (en Blanco/Negro, morado)
 BW_TOP, BW_EDGE, BW_LIP, BW_PANEL, BW_RIM = (214, 216, 210), (236, 238, 232), (128, 132, 136), (112, 118, 126), (84, 90, 98)
-def bw_counter(F, cells, A=16):
+LAB_COUNTER = ((150, 168, 162), (180, 196, 190), (86, 102, 98), (72, 90, 86), (54, 68, 64))   # (gris verdoso: las mesas del laboratorio de MGS1)
+def bw_counter(F, cells, A=16, colors=None):
     cells = set(cells); R = F.R
+    BW_TOP, BW_EDGE, BW_LIP, BW_PANEL, BW_RIM = colors or (globals()["BW_TOP"], globals()["BW_EDGE"], globals()["BW_LIP"], globals()["BW_PANEL"], globals()["BW_RIM"])
     for x, y in cells:
         X0, Y0, X1, Y1 = x * A, y * A, (x + 1) * A, (y + 1) * A
         last = (x, y + 1) not in cells
@@ -78,3 +80,44 @@ def bw_counter(F, cells, A=16):
             if (x + 1, y) not in cells: R(X1 - 1, TB + 2, X1, Y1, BW_RIM)
             F.shadow(X0, Y1, X1, 4)
     F.blocked |= cells
+
+def office_chair(F, x, y, A=16, facing=8):                                                     # silla giratoria de oficina, de espaldas (mira hacia arriba, a su mesa): la de
+    R = F.R; cx = x * A + 8; Yb = (y + 1) * A - 2                                #   las celdas del B1 (el vigilante); facing=2, de cara (mira hacia abajo)
+    if facing == 2: return _office_chair_front(F, x, y, R, cx, Yb)
+    R(cx - 7, Yb - 1, cx + 8, Yb + 2, (8, 12, 22, 95))                          # sombra
+    R(cx - 6, Yb - 3, cx + 6, Yb - 2, "#2f353a")                                # base de cinco patas con ruedas
+    for wx in (cx - 7, cx - 1, cx + 5): R(wx, Yb - 2, wx + 2, Yb, "#1c2024")
+    R(cx - 1, Yb - 7, cx + 1, Yb - 3, "#4a525a")                                # columna
+    R(cx - 7, Yb - 11, cx + 7, Yb - 7, "#3a454d"); R(cx - 7, Yb - 11, cx + 7, Yb - 10, "#5d6a73")   # asiento (asoma por los lados)
+    R(cx - 6, Yb - 7, cx + 6, Yb - 6, "#262d33")
+    R(cx - 5, Yb - 22, cx + 5, Yb - 9, "#4a5660"); R(cx - 4, Yb - 23, cx + 4, Yb - 22, "#4a5660")   # respaldo redondeado, visto por detras
+    R(cx - 4, Yb - 23, cx + 4, Yb - 22, "#76838d"); R(cx - 5, Yb - 21, cx - 4, Yb - 10, "#66737d")   # (luz arriba y a la izquierda)
+    R(cx + 4, Yb - 21, cx + 5, Yb - 10, "#353f47"); R(cx - 3, Yb - 18, cx + 3, Yb - 13, "#414c55")   # sombra a la derecha y costura
+    F.blocked.add((x, y)); F.high.add((x, y - 1))
+
+def fr_pc_back():                                                               # el ordenador de Rojo Fuego (fr_pc) visto por detras, para las mesas que se ven
+    import numpy as np                                                          #   desde el lado de la pantalla: sale del de frente (su tapa, su torre y su pie,
+    f = np.asarray(fr_pc()).copy(); b = np.zeros((19, 25, 4), np.uint8)         #   tal cual), con la torre a la izquierda, la trasera lisa del monitor y, dentro
+    OL, DK, MD, SH, LT, WH = [np.array(c + (255,), np.uint8) for c in ((80, 80, 104), (120, 120, 120), (150, 150, 140), (176, 176, 160), (216, 224, 224), (248, 248, 248))]
+    b[:18, 0:8] = f[:18, 16:24]                                                 #   de ella, el culo del tubo en relieve (con el mismo margen arriba y abajo)
+    b[8:17, 8] = f[8:17, 15]                                                    # (la sombra de la torre, a su derecha)
+    b[8:16, 1:7] = SH; b[8:16, 1] = LT                                          # la torre por detras: lisa, con el ventilador y los conectores
+    for y, xs in ((9, (3, 4)), (10, (2, 5)), (11, (2, 5)), (12, (3, 4))): b[y, list(xs)] = DK
+    b[10:12, 3:5] = MD; b[14, 2:6] = DK
+    b[3:18, 9:24] = f[3:18, 0:15]                                               # el monitor con su pie, tal cual
+    b[6:14, 11:23] = SH; b[6:14, 10] = LT; b[13, 10:23] = LT                     # la trasera (sin la pantalla)
+    b[6, 12:21] = OL; b[11, 12:21] = OL; b[6:12, 12] = OL; b[6:12, 20] = OL      # el culo del tubo: 3 por dentro arriba y abajo
+    b[7, 13:20] = WH; b[8:10, 13:20] = LT; b[10, 13:20] = MD; b[7:11, 19] = MD; b[7:10, 13] = WH
+    b[7:12, 21] = MD; b[12, 13:21] = MD                                         # (su sombra en la trasera)
+    return Image.fromarray(b, "RGBA")
+def _office_chair_front(F, x, y, R, cx, Yb):                                    # la misma silla de cara: el respaldo detras (se ve su cojin) y el asiento delante
+    R(cx - 7, Yb - 1, cx + 8, Yb + 2, (8, 12, 22, 95))                          # sombra
+    R(cx - 6, Yb - 3, cx + 6, Yb - 2, "#2f353a")                                # base de cinco patas con ruedas
+    for wx in (cx - 7, cx - 1, cx + 5): R(wx, Yb - 2, wx + 2, Yb, "#1c2024")
+    R(cx - 1, Yb - 6, cx + 1, Yb - 3, "#4a525a")                                # columna
+    R(cx - 5, Yb - 23, cx + 5, Yb - 12, "#3a454d"); R(cx - 4, Yb - 24, cx + 4, Yb - 23, "#3a454d")   # respaldo redondeado (su cojin, de cara)
+    R(cx - 4, Yb - 24, cx + 4, Yb - 23, "#66737d"); R(cx - 5, Yb - 22, cx - 4, Yb - 12, "#5d6a73"); R(cx + 4, Yb - 22, cx + 5, Yb - 12, "#2a3238")
+    R(cx - 3, Yb - 21, cx + 3, Yb - 14, "#45515a")                              # (el cojin, un poco mas claro)
+    R(cx - 7, Yb - 12, cx + 7, Yb - 6, "#4a5660"); R(cx - 7, Yb - 12, cx + 7, Yb - 11, "#76838d")   # asiento, visto desde arriba (luz delante)
+    R(cx - 7, Yb - 7, cx + 7, Yb - 6, "#262d33"); R(cx + 6, Yb - 11, cx + 7, Yb - 7, "#353f47")
+    F.blocked.add((x, y)); F.high.add((x, y - 1))
