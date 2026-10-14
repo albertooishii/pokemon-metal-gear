@@ -142,8 +142,8 @@ for desk in (cells(13, 25, 16, 26) | cells(13, 27, 14, 30), cells(21, 25, 24, 26
              cells(13, 34, 14, 37) | cells(13, 38, 16, 39), cells(23, 34, 24, 37) | cells(21, 38, 24, 39)):  # y abajo (hacia arriba)
     bw_counter(F, desk)
 F.obj.alpha_composite(fr_pc(), (13 * A + 3, 25 * A - 8)); F.obj.alpha_composite(fr_clipboard(), (23 * A + 2, 26 * A - 4))
-F.obj.alpha_composite(fr_clipboard(), (13 * A + 2, 34 * A - 4)); F.obj.alpha_composite(fr_pc(), (21 * A + 3, 38 * A - 8))
-F.high |= {(x, 24) for x in range(13, 17)} | {(x, 37) for x in range(21, 23)}
+F.obj.alpha_composite(fr_clipboard(), (13 * A + 2, 34 * A - 4))
+F.high |= {(x, 24) for x in range(13, 17)}
 bw_counter(F, cells(16, 31, 21, 32))                                           # la isla: impresoras y papeles
 for px in range(16 * A + 9, 22 * A - 18, 30):                                    # (repartidas)
     R(px, 31 * A + 2, px + 18, 31 * A + 14, "#c9cbc0"); R(px, 31 * A + 2, px + 18, 31 * A + 3, "#e1e2d8"); R(px + 3, 31 * A + 6, px + 15, 31 * A + 8, "#3a3f3c")
@@ -151,13 +151,14 @@ for px in range(16 * A + 9, 22 * A - 18, 30):                                   
 F.high |= {(x, 30) for x in range(16, 22)}
 shelf(30, 20, "shells", 3); shelf(10, 20, "ammo", 3)                           # (la de la derecha, en el minipasillo de encima de la sala de nivel 3, como en MGS1)
 # salas
-def corner_desk(x0, x1, y0, arm, left=False):                                    # mesa esquinera en L (los mostradores blancos del centro) en una esquina de arriba de
+def corner_desk(x0, x1, y0, arm, left=False, dark=False):                                    # mesa esquinera en L (los mostradores blancos del centro) en una esquina de arriba de
     xa = x0 if left else x1                                                      #   una sala: un tramo contra el fondo y el brazo bajando por la pared (left: la izquierda);
     bw_counter(F, cells(x0, y0, x1, y0 + 1) | cells(xa, y0 + 2, xa, y0 + 1 + arm))   # en el brazo, el portatil de Blanco/Negro (gris, de lado, abierto hacia la sala)
-    lp = bw_laptop(0 if left else 1); F.obj.alpha_composite(lp, (xa * A + (A - lp.width) // 2, (y0 + 2) * A + 12 - lp.height))
+    lp = bw_laptop((2 if dark else 0) + (0 if left else 1))                      # (dark: el azul oscuro)
+    F.obj.alpha_composite(lp, (xa * A + (A - lp.width) // 2, (y0 + 2) * A + 12 - lp.height))
 Room.steel_boxes(F, 7, 19, 2); corner_desk(2, 4, 20, 2, left=True)                   # nivel 4: caja de carton B y racion
-shelf(7, 30, "shells"); corner_desk(2, 4, 30, 2, left=True)                          # nivel 6: medicina
-Room.steel_boxes(F, 29, 23, 3, 3); corner_desk(33, 35, 24, 2)             # nivel 3: municion y el Electrizador (el maletin, un evento)
+shelf(7, 30, "shells"); corner_desk(2, 4, 30, 2, left=True, dark=True)                          # nivel 6: medicina
+Room.steel_boxes(F, 29, 23, 3, 3); corner_desk(33, 35, 24, 2, dark=True)             # nivel 3: municion y el Electrizador (el maletin, un evento)
 shelf(29, 34, "ammo"); corner_desk(33, 35, 34, 2); Room.steel_boxes(F, 32, 42, 3, 3)   # nivel 5: municion y racion
 # nivel 5 de la izquierda: el punto de descanso (el PC de los Centros Pokemon en la esquina, el catre y una estanteria)
 pcs = bw_pc(); PCX, PCY = 2, 40
