@@ -76,6 +76,8 @@ module MGNinja
     if @on && $game_map.map_id != MAP                                # (se ha ido del mapa: la escena vuelve a empezar)
       stop; $game_self_switches[[MAP, SCENE_EV, "A"]] = false
     end
+    MGHint.show(active? && !pbMapInterpreterRunning? && !$game_temp.message_window_showing && can_punch? ? ["boton_a", _INTL("Golpear")] : nil) if @on || @hinted
+    @hinted = @on                                                     # (el aviso de abajo, como el del suelo electrificado: accion.rb)
     return if !active? || pbMapInterpreterRunning?
     o = ninja
     o.opacity = (MGMines.goggles? ? CAMO_GOGGLES : CAMO) if %i[hidden stalk].include?(@state)   # (camuflaje optico; con las gafas, su calor)
@@ -190,7 +192,7 @@ module MGNinja
   end
 
   def can_punch?                                                      # (el Ninja en la casilla de al lado de Snake, y no en el aire; con
-    return false if !active? || $game_player.moving? || @state == :jump   #   su aviso, "A Golpear", el de accion.rb)
+    return false if !active? || $game_player.moving? || @state == :jump   #   su aviso abajo, "A Golpear": MGHint)
     dist([ninja.x, ninja.y], player_xy) == 1
   end
 

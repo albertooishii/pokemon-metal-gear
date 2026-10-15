@@ -40,7 +40,6 @@ module MGAction
     return "Estrangular" if strangle_target
     return _INTL("Enviar a {1}", MGElectric.runner.name) if MGPokeRun.at_edge?   # (al borde del suelo electrificado: electrico.rb)
     return "Granada" if MGTank.grenade_ready?                          # (el tanque de Raven, tanque.rb)
-    return "Golpear" if MGNinja.can_punch?                            # (el Ninja, a su lado: ninja.rb)
     e = events_in_front.find { |ev| LABELS.key?(name(ev)) && usable?(ev) && ev.trigger == 0 && !(ev.name =~ /Item|Vial/ && ev.character_name == "") &&   # (lo que se
                                     # usa andando, como la compuerta abierta, sin aviso)
                                     !(ev.name == "Puerta" && $PokemonGlobal.bridge == 0 && MGBridge.data[$game_map.map_id]) &&   # (desde debajo de la pasarela no)
@@ -173,5 +172,26 @@ class Scene_Map
   def disposeSpritesets(*args)
     MGAction.hide
     __mg_action_dispose_spritesets(*args)
+  end
+end
+
+# Aviso de abajo de la pantalla (el boton y su texto, sin fondo), para lo que se hace con un boton en un momento dado: enviar al Pokemon
+# por el suelo electrificado (electrico.rb), golpear al Ninja (ninja.rb)... MGHint.show(["boton_a", "Texto"]) o MGHint.show(nil) para quitarlo
+module MGHint
+  module_function
+
+  def show(h)
+    icon_name, text = h
+    if !text then @spr.visible = false if @spr && !@spr.disposed?; return; end
+    if !@spr || @spr.disposed?
+      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4800
+      @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(Graphics.width, 44); pbSetSystemFont(@spr.bitmap); @spr.y = Graphics.height - 52; @shown = nil
+    end
+    @spr.visible = true
+    return if h == @shown
+    @shown = h; b = @spr.bitmap; b.clear
+    icon = RPG::Cache.picture(icon_name); w = icon.width + 6 + b.text_size(text).width; x = (Graphics.width - w) / 2
+    b.blt(x, 2, icon, Rect.new(0, 0, icon.width, icon.height))
+    pbDrawTextPositions(b, [[text, x + icon.width + 6, 7, :left, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
   end
 end

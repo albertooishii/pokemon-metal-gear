@@ -167,20 +167,7 @@ module MGPokeRun
     end
   end
 
-  def hint(h)
-    icon_name, text = h
-    if !text then @hint.visible = false if @hint && !@hint.disposed?; return; end
-    if !@hint || @hint.disposed?
-      @hvp = Viewport.new(0, 0, Graphics.width, Graphics.height); @hvp.z = 4800
-      @hint = Sprite.new(@hvp); @hint.bitmap = Bitmap.new(Graphics.width, 44); pbSetSystemFont(@hint.bitmap); @hint.y = Graphics.height - 52; @htext = nil
-    end
-    @hint.visible = true
-    return if h == @htext
-    @htext = h; b = @hint.bitmap; b.clear
-    icon = RPG::Cache.picture(icon_name); w = icon.width + 6 + b.text_size(text).width; x = (Graphics.width - w) / 2
-    b.blt(x, 2, icon, Rect.new(0, 0, icon.width, icon.height))
-    pbDrawTextPositions(b, [[text, x + icon.width + 6, 7, :left, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
-  end
+  def hint(h) = MGHint.show(h)                                        # (el aviso de abajo: accion.rb)
 
   # una torreta de vigilancia lo ha visto (camaras.rb): vuelve con Snake y el recorrido, otra vez
   def caught
