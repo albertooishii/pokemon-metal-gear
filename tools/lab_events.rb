@@ -43,8 +43,8 @@ def lab_ninja_scene(ev)
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"
       }, proc {
         # los tres en la columna pegada a la salita (x 8): Hal arriba, contra la pared; el Ninja debajo; Snake llega desde la esquina
-        script "MGDetour.walk($game_player, $game_player.x, 12); MGDetour.walk($game_player, #{hx}, 12); $game_player.turn_up"   # (recto hacia arriba y,
-                                                                  #   rodeando la salita, hasta pasada su esquina, mirando hacia ellos)
+        script "MGDetour.walk($game_player, $game_player.x, 12); MGDetour.walk($game_player, #{hx - 1}, 12); $game_player.turn_up"   # (recto hacia arriba y,
+                                                                  #   rodeando la salita, hasta su esquina, mirando hacia arriba)
         script "MGCam.look(#{hx}, #{hy + 1}, 1.2)"
         move_nowait LAB_HAL, [:dir_fix_on, [:speed, 2], :up, [:wait, 10], :up]   # Hal, sentado en el suelo, se arrastra de espaldas hasta la pared
         move_nowait LAB_NINJA, [[:speed, 2], [:wait, 8], :up, :up, :up]   #   y el Ninja, con el camuflaje, va a por el
