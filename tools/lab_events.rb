@@ -11,6 +11,7 @@ SW_NINJA_DONE = 169                                              # el Ninja, ven
 LAB_SC, LAB_NINJA, LAB_HAL = 20, 21, 22
 LOCKERS_EV = [30, 31]
 LAB_OTA = 23                                                     # la escena de Otacon                                # (los de ninja.rb: MGNinja::SCENE_EV, NINJA_EV)
+LAB_CHAIR = 24                                                   # el respaldo de la silla de la derecha, por delante de Otacon sentado
 LAB_PEE = 19                                                     # la mancha de Hal (tools/otacon_mancha.py), en la casilla de debajo de el
 HIDE_SPOTS = [[2, 4], [6, 3], [8, 3], [11, 3], [13, 4], [27, 4], [12, 11], [23, 11], [27, 9], [22, 13], [28, 15], [1, 12]]   # recovecos donde se
                                                                  #   esconde el Ninja (el primero, el de MGS1: entre la mesa y los servidores)
@@ -35,6 +36,7 @@ def lab_ninja_scene(ev)
   ev[LAB_NINJA] = event(LAB_NINJA, "Ninja", nx, ny, [page, page(graphic: "ninja", dir: 8, opacity: 90, switch: SW_B2_NINJA_GONE), page(switch: SW_NINJA_DONE)])
   ev[LAB_HAL] = event(LAB_HAL, "Otacon", hx, hy, [page, page(graphic: "otacon_suelo", dir: 2, switch: SW_B2_NINJA_GONE), page(self_sw: "A"),   # (A: en la taquilla;
                                                   page(switch: SW_NINJA_DONE), page(switch: SW_B1O_MERYL)])   #   sale en su escena y se va con el camuflaje)
+  ev[LAB_CHAIR] = event(LAB_CHAIR, "Respaldo", *LP["chair"], [page(graphic: "silla_lab", through: true)])
   ev[LAB_PEE] = event(LAB_PEE, "Charco", hx, hy - 1, [page(through: true), page(graphic: "otacon_mancha", dir: 8, through: true, self_sw: "A")])
   ev[LAB_SC] = event(LAB_SC, "Escena del Ninja", 0, 0, [page,
     page(trigger: 3, switch: SW_B2_NINJA_GONE, list: cmds {
@@ -156,8 +158,9 @@ end
 LAB_CLIPS = "game/Graphics/Pictures/clips/"
 def lab_otacon_scene(ev)
   lx, ly = LP["lockers"][1]
-  # donde se colocan en cada parte (Hal, Snake: x, y, direccion), mientras la pantalla esta en el recuerdo o en las imagenes
-  spots = { locker: [[lx, ly + 1, 2], [lx, ly + 2, 8]], monitors: [[27, 6, 8], [28, 6, 4]], servers: [[3, 6, 4], [3, 8, 8]] }
+  # donde se colocan en cada parte (Hal, Snake: x, y, direccion), mientras la pantalla esta en el recuerdo o en las imagenes (junto a los
+  # monitores: Hal sentado en la silla, de espaldas, detras del respaldo; Snake a su derecha)
+  spots = { locker: [[lx, ly + 1, 2], [lx, ly + 2, 8]], monitors: [[*LP["chair"], 8], [LP["chair"][0] + 1, LP["chair"][1], 4]], servers: [[3, 6, 4], [3, 8, 8]] }
   ota = ->(on) { "$game_map.events[#{LAB_HAL}].opacity = #{on ? 50 : 255}" }   # (el camuflaje optico: casi transparente, como el Ninja)
   ev[LAB_OTA] = event(LAB_OTA, "Escena de Otacon", 0, 1, [page,
     page(trigger: 3, switch: SW_NINJA_DONE, list: cmds {
@@ -295,7 +298,8 @@ def lab_otacon_scene(ev)
       se "Vs flash"; script ota.(true)                                 # (se pone el camuflaje)
       say "Otacon: Mi frecuencia es 141.12. Hasta luego."
       ex, ey = LP["exit"][0]
-      run_out LAB_HAL, ex, ey, speed: 5                                # (se va corriendo hasta la puerta)
+      move LAB_HAL, [:through_on, :down, :through_off]                 # (se levanta de la silla)
+      run_out LAB_HAL, ex, ey, speed: 5                                # (y se va corriendo hasta la puerta)
       script "MGVial.boss_heal"
       switch SW_B1O_MERYL, true                                         # (empieza la vuelta al B1; Otacon, en el codec)
       self_switch "A", true

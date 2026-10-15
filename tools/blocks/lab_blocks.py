@@ -89,6 +89,13 @@ CY = 2                                                                          
 r.console(12, CY, 7, "down", per=2, pad=(2, 0)); r.console(19, CY, 10, "down", per=2, pad=(0, 0), no_buttons=(19,))   # (empalmados en x 19 y, el segundo, pegado a la pared; los
 for k in range(2): R(20 * A + 1 + k * 6, CY * A - 4 + 16, 20 * A + 4 + k * 6, CY * A - 4 + 18, ("#e0953a", "#6fd0c4")[k])   #   botones del primer trozo, a la derecha de su bajada)   # (el primero llega a x 18: encima de su segunda bajada)
 for x in (14, 22, 26): office_chair(r, x, CY + 2)                    # sillas (las de las celdas): delante de las consolas
+# la silla de la derecha, ademas, como evento "Respaldo" (charset silla_lab: la misma silla, sin su sombra), para que Otacon, sentado en ella
+# en su charla (tools/lab_events.rb), quede detras del respaldo
+_ch = Room(3, 2); office_chair(_ch, 1, 1)
+_f = _ch.obj.crop((A // 2, 0, A // 2 + 2 * A, 2 * A)); _a = np.asarray(_f).copy(); _a[_a[..., 3] < 255] = 0
+_f = Image.fromarray(_a); _sheet = Image.new("RGBA", (8 * A, 8 * A), (0, 0, 0, 0))
+for _i in range(16): _sheet.alpha_composite(_f, ((_i % 4) * 2 * A, (_i // 4) * 2 * A))
+_sheet.resize((16 * A, 16 * A), Image.NEAREST).save(OUT + "silla_lab.png")
 for x in (18, 19, 28):                                                          # (la bajada de cada tramo: del mismo acero que la consola,
     BX0, BX1, BY0, BY1 = x * A + 2, (x + 1) * A - (0 if x == 28 else 2), CY * A + 10, (CY + 4) * A - 3     #   su tablero sigue hacia abajo, con una pantallita)
     fr = r.box3q(BX0, BY0, BX1, BY1, BY1 - BY0 - 16, "#8a9a98", "#4b5a58", "#2f3a39", "#b3c3c1", "#222c2b")
@@ -130,7 +137,7 @@ loose = [(x, y) for x, y in sorted(WALK - r.high) if (x, y) not in {(MAT[0], 16)
 assert not loose, f"asoma sin prioridad: {loose}"
 r.save("lab", "Shadow Moses Lab")
 json.dump({"exit": [[x, 16] for x in range(MAT[0], MAT[1] + 1)], "lockers": [list(c) for c in LOCKERS], "hal": [8, 5], "ninja": [8, 8],
-           "items": {"ration": [2, 10], "ammo": [[4, 5], [27, 10], [27, 16]]}}, open(OUT + "lab_points.json", "w"))
+           "chair": [26, CY + 2], "items": {"ration": [2, 10], "ammo": [[4, 5], [27, 10], [27, 16]]}}, open(OUT + "lab_points.json", "w"))
 # vista para el autor: el original al lado del nuestro, a la misma altura
 o = Image.open("work/capturas/lab_original.png").convert("RGB"); m = Image.open(OUT + "lab_preview.png").convert("RGB").resize((W * A * 2, H * A * 2), Image.NEAREST)
 oh = m.height; o = o.resize((int(o.width * oh / o.height), oh))

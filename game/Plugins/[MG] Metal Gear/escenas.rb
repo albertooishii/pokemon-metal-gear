@@ -9,6 +9,7 @@ class Game_Event
     z = __mg_platform_screen_z(height)
     return z - 1 if @event.name == "Plataforma"
     return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
+    return z + 1 if @event.name == "Respaldo"                                # el respaldo de una silla tapa a quien se sienta en ella
     return 1 if @event.name == "Charco"                                      # en el suelo, bajo los personajes (la mancha de Otacon)
     z
   end
