@@ -151,22 +151,32 @@ end
 module MGDetour
   module_function
 
-  # speed: otra velocidad mientras anda (p. ej. 2, Snake entrando sigiloso): cada paso, una ruta forzada con su velocidad (al jugador,
-  # al acabar, le vuelve la de siempre). follow: la camara le sigue (alguien que se va corriendo hasta la puerta)
+  # speed: otra velocidad mientras anda (p. ej. 2, Snake entrando sigiloso): una ruta forzada que solo la fija y espera (si no, al jugador
+  # le vuelve la suya en cada paso), mientras los pasos se dan seguidos, con su animacion; al acabar, la de antes. follow: la camara le
+  # sigue (alguien que se va corriendo hasta la puerta)
   def walk(ev, tx, ty, speed = nil, follow: false)
+    if speed
+      old = ev.move_speed
+      ev.force_move_route(route([RPG::MoveCommand.new(29, [speed]), RPG::MoveCommand.new(15, [30])], true))
+    end
     loop do
       Graphics.update; Input.update; pbUpdateSceneMap
       if follow
         $game_map.display_x, $game_map.display_y = MGCam.target(ev.real_x.to_f / Game_Map::REAL_RES_X, ev.real_y.to_f / Game_Map::REAL_RES_Y).map(&:round)
       end
-      next if ev.moving? || ev.instance_variable_get(:@move_route_forcing)
+      next if ev.moving?
       d = (ev.x == tx && ev.y == ty) ? nil : MGGuard.step_toward(ev, tx, ty)
       break if !d
-      next ev.move_generic(d) if !speed
-      route = RPG::MoveRoute.new; route.repeat = false
-      route.list = [RPG::MoveCommand.new(29, [speed]), RPG::MoveCommand.new(d / 2), RPG::MoveCommand.new(0)]   # (abajo 1, izquierda 2...)
-      ev.force_move_route(route)
+      ev.move_generic(d)
     end
+  ensure
+    ev.force_move_route(route([RPG::MoveCommand.new(29, [old])], false)) if speed   # (fin de la ruta, con la velocidad de antes: una vacia
+                                                                         #   no se acaba nunca)
+  end
+
+  def route(cmds, repeat)
+    r = RPG::MoveRoute.new; r.repeat = repeat; r.skippable = true; r.list = cmds + [RPG::MoveCommand.new(0)]
+    r
   end
 
   def go(id, tx, ty, dir = 8)
