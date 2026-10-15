@@ -232,7 +232,7 @@ def lab_otacon_scene(ev)
       say "Hal: Si no anulamos el lanzamiento, tendremos que destruir a Rex."
       script "MGFlash.close"
       move -1, [:right, :turn_left]                                    # (Snake se aparta y Hal echa a andar, cojeando)
-      move LAB_HAL, [[:speed, 1], :down, [:wait, 10]]
+      move LAB_HAL, [[:speed, 1], :left, [:wait, 6], :down, [:wait, 10]]   # (hasta quedar a una casilla de Snake)
       say "Hal: Le mostraré el camino."
       say "Snake: ¿Con su pierna herida? Solo será un estorbo."
       move LAB_HAL, [:turn_right]                                      # (se ponen de frente)
