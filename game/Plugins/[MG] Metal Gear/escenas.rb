@@ -151,10 +151,13 @@ module MGDetour
   module_function
 
   # speed: otra velocidad mientras anda (p. ej. 2, Snake entrando sigiloso): cada paso, una ruta forzada con su velocidad (al jugador,
-  # al acabar, le vuelve la de siempre)
-  def walk(ev, tx, ty, speed = nil)
+  # al acabar, le vuelve la de siempre). follow: la camara le sigue (alguien que se va corriendo hasta la puerta)
+  def walk(ev, tx, ty, speed = nil, follow: false)
     loop do
       Graphics.update; Input.update; pbUpdateSceneMap
+      if follow
+        $game_map.display_x, $game_map.display_y = MGCam.target(ev.real_x.to_f / Game_Map::REAL_RES_X, ev.real_y.to_f / Game_Map::REAL_RES_Y).map(&:round)
+      end
       next if ev.moving? || ev.instance_variable_get(:@move_route_forcing)
       d = (ev.x == tx && ev.y == ty) ? nil : MGGuard.step_toward(ev, tx, ty)
       break if !d

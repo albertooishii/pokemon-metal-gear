@@ -14,6 +14,7 @@ module MGNinja
   MAP, SCENE_EV, NINJA_EV = 96, 20, 21
   SPEED = 3                       # fase 2, cuando va a por Snake (como Snake andando: le sigue sin pararse, sin echarsele encima)
   RUN_SPEED = 4                   # fase 1: corre por la sala (mas rapido que Snake)
+  SNEAK_SPEED = 5                 # fase 2: invisible, corre aun mas a su escondite
   NEAR = 2                        # fase 1: si Snake se acerca a esta distancia, salta sobre el
   FLEE = 5                        # fase 1: si Snake se acerca a su destino a esta distancia, cambia de rumbo
   STUN = 6.0                      # fase 1: segundos aturdido por una granada chaff
@@ -193,7 +194,7 @@ module MGNinja
   # fase 2: va corriendo, invisible, a esconderse en un recoveco (la primera vez, en el de MGS1; despues, en uno de los mas alejados
   # de Snake); por el camino tambien se le puede golpear. Nunca aparece de golpe: si Snake le corta el paso, va a otro
   def hide(o, spot = nil)
-    o.opacity = CAMO; o.move_speed = RUN_SPEED
+    o.opacity = CAMO; o.move_speed = SNEAK_SPEED
     @goal = spot || @spots[1..].reject { |s| s == [o.x, o.y] }.sort_by { |s| -dist(s, player_xy) }.first(4).sample
     @state = :sneak; @near_since = nil
   end

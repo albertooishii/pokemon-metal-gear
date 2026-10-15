@@ -17,6 +17,13 @@ class Cmds
   # alguien que habla para si (susurra): su frase en letra mas pequena; "Nombre:" normal. (Con la misma fuente del juego,
   # Power Clear: Power Green Small se dibuja 8 px mas arriba, sin el ajuste de interfaz.rb, y quedaba subida)
   def whisper(who, t) = say("#{who}: <fs=21>#{t}</fs>")
+  # alguien de la escena se va corriendo hasta (x, y) (la salida), con la camara siguiendole, y sale por ella (un paso abajo y desaparece);
+  # despues, la camara vuelve a Snake
+  def run_out(id, x, y, speed: 5)
+    script "MGDetour.walk($game_map.events[#{id}], #{x}, #{y}, #{speed}, follow: true)"
+    move id, [:through_on, [:speed, speed], :down]
+    script "MGScene.vanish(#{id}, 0.3); MGCam.back(0.8)"
+  end
   def script(s) = c(355, [s])
   def wait(n) = c(106, [n])
   def exit_event = c(115, [])                                         # terminar ya el evento
