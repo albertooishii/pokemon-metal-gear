@@ -18,7 +18,7 @@ module MGNinja
   RECOVER = 1.3                   # quieto al caer: se le puede golpear
   JUMP_GAP = 2.4                  # fase 1: segundos entre salto y salto
   HIDE_TIME = 10.0                # fase 2: segundos quieto en su escondite antes de ir a por Snake
-  CAMO = 60                       # opacidad con el camuflaje optico (se le adivina); con las gafas termicas, mas y en rojo
+  CAMO = 22                       # opacidad con el camuflaje optico (apenas se adivina); con las gafas termicas, mas y en rojo
   CAMO_GOGGLES = 150
   PEAK = 3                        # alto del salto, en casillas (cae con fuerza)
   STEP_DELAY = 0.22               # pausa entre paso y paso al perseguir (no va pegado a los talones de Snake)
@@ -165,7 +165,7 @@ module MGNinja
 
   # boton A: un golpe si el Ninja esta justo delante de Snake, en cualquier momento salvo en el aire (si estaba marcando, no salta)
   def punch
-    return false if !can_punch?
+    return false if @busy || !can_punch?
     p = $game_player; o = ninja
     p.turn_generic(o.x > p.x ? 6 : o.x < p.x ? 4 : o.y > p.y ? 2 : 8)  # (se vuelve hacia el)
     @busy = true
@@ -190,8 +190,8 @@ module MGNinja
     true
   end
 
-  def can_punch?                                                      # (el Ninja en la casilla de al lado de Snake, y no en el aire)
-    return false if !active? || @busy || $game_player.moving? || @state == :jump
+  def can_punch?                                                      # (el Ninja en la casilla de al lado de Snake, y no en el aire;
+    return false if !active? || $game_player.moving? || @state == :jump   #   sin mirar @busy: el aviso se pinta dentro de tick)
     dist([ninja.x, ninja.y], player_xy) == 1
   end
 
@@ -207,7 +207,7 @@ module MGNinja
     end
     @hint.visible = can_punch?
     return if !@hint.visible
-    @hint.x = $game_player.screen_x; @hint.y = $game_player.screen_y - 64
+    @hint.x = $game_player.screen_x; @hint.y = $game_player.screen_y - 70   # (encima de la cabeza)
   end
 
   def draw_mark
