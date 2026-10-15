@@ -5,7 +5,7 @@
 #      se queda un momento quieto: si Snake esta pegado a el y pulsa A, le golpea. En otro momento, casi siempre le para el golpe y
 #      contraataca. Una granada chaff lo deja aturdido, quieto en su sitio, un rato (como en MGS1).
 #   2. Camuflaje optico: invisible (con las gafas termicas se le ve en rojo), escondido en un rincon del laboratorio. Cada poco
-#      vuelve a saltar sobre Snake y se esconde en otro sitio. Si Snake lo encuentra (pegado a el, mirandole, boton A), le golpea.
+#      vuelve a saltar sobre Snake y se va corriendo, invisible, a esconderse en otro sitio. Si Snake lo encuentra (pegado a el, mirandole, boton A), le golpea.
 # Tres golpes en cada fase y empieza el combate Pokemon (cada golpe le quita a su equipo un poco de vida, como el C4 a Ocelot).
 # La escena es el evento "Escena del Ninja" (tools/lab_events.rb): MGNinja.start al acabar la presentacion; al terminar, su
 # interruptor B (pagina del combate).
@@ -88,7 +88,7 @@ module MGNinja
     @hinted = @on                                                     # (el aviso de abajo, como el del suelo electrificado: accion.rb)
     return if !active? || pbMapInterpreterRunning?
     o = ninja
-    o.opacity = (MGMines.goggles? ? CAMO_GOGGLES : CAMO) if %i[hidden stalk].include?(@state)   # (camuflaje optico; con las gafas, su calor)
+    o.opacity = (MGMines.goggles? ? CAMO_GOGGLES : CAMO) if %i[hidden sneak stalk].include?(@state)   # (camuflaje optico; con las gafas, su calor)
     draw_mark
     @chaff = false if !MGChaff.active?                                # granada chaff: aturdido (si salta, al caer), una vez por granada
     if @phase == 1 && MGChaff.active? && !@chaff && %i[roam recover].include?(@state)
@@ -105,6 +105,7 @@ module MGNinja
       return if now < @t + RECOVER
       @phase == 1 ? flee : hide(o)
     when :hidden then lurk(o)
+    when :sneak  then sneak(o)
     when :stalk  then stalk(o)
     end
   end
@@ -189,13 +190,26 @@ module MGNinja
 
   def free?(x, y) = $game_map.valid?(x, y) && $game_map.passable?(x, y, 0) && !$game_map.events.values.any? { |e| e.x == x && e.y == y && !e.through && e.character_name != "" }
 
-  # fase 2: se esconde en un recoveco (la primera vez, en el de MGS1; despues, en uno de los mas alejados de Snake)
+  # fase 2: va corriendo, invisible, a esconderse en un recoveco (la primera vez, en el de MGS1; despues, en uno de los mas alejados
+  # de Snake); por el camino tambien se le puede golpear
   def hide(o, spot = nil)
-    o.opacity = CAMO
-    spot ||= @spots[1..].reject { |s| s == [o.x, o.y] }.sort_by { |s| -dist(s, player_xy) }.first(4).sample
-    o.moveto(*spot); o.turn_down
-    @state = :hidden; @t = now; @near_since = nil
-    pbMessage(_INTL("Ninja: ¡Aquí estoy, Snake!")) if (@hides += 1) == 2    # (la segunda vez que se esconde, le llama)
+    o.opacity = CAMO; o.move_speed = RUN_SPEED
+    @goal = spot || @spots[1..].reject { |s| s == [o.x, o.y] }.sort_by { |s| -dist(s, player_xy) }.first(4).sample
+    @state = :sneak; @near_since = nil
+  end
+
+  def sneak(o)
+    return if o.moving?
+    if [o.x, o.y] != @goal
+      dir = MGGuard.step_toward(o, *@goal)
+      return dir ? o.move_generic(dir) : o.moveto(*@goal)                # (si no hay camino, aparece alli)
+    end
+    o.move_speed = SPEED; o.turn_down
+    @state = :hidden; @t = now
+    @hides += 1
+    if @hides == 1 then MGCam.look(*@goal, 0.9); pbWait(0.8); MGCam.back(0.9)   # (la primera vez, la camara enfoca donde se esconde, como en MGS1)
+    elsif @hides == 2 then pbMessage(_INTL("Ninja: ¡Aquí estoy, Snake!"))       # (la segunda, le llama)
+    end
   end
 
   # boton A: un golpe si el Ninja esta justo delante de Snake, en cualquier momento salvo en el aire (si estaba marcando, no salta)
@@ -215,8 +229,7 @@ module MGNinja
       elsif @hits == HITS                                           # fin de la fase 1: el camuflaje optico
         pbMessage(_INTL("Ninja: Snake, date prisa y cógeme."))
         8.downto(0) { |k| o.opacity = k * 30; pbWait(0.04) }
-        @phase = 2; o.move_speed = SPEED; hide(o, @spots[0])
-        MGCam.look(*@spots[0], 0.9); pbWait(0.8); MGCam.back(0.9)           # (la camara enfoca donde se esconde, como en MGS1)
+        @phase = 2; hide(o, @spots[0])
       elsif @phase == 2 then hide(o)
       elsif @state != :stunned then flee                              # (vuelve a correr; aturdido, sigue quieto)
       end
