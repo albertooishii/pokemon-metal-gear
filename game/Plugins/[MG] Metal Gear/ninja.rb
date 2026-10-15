@@ -131,11 +131,12 @@ module MGNinja
     o.through = true
     o.jump(@target[0] - o.x, @target[1] - o.y)
     o.jump_speed = 2; o.instance_variable_set(:@jump_peak, PEAK * Game_Map::TILE_HEIGHT)
+    o.opacity = CAMO                                                   # (en el aire, con el camuflaje: se ve al caer)
     @state = :jump
   end
 
   def land(o)
-    o.through = false; o.jump_speed = 3
+    o.through = false; o.jump_speed = 3; o.opacity = 255
     $game_screen.start_shake(8, 16, 14); pbSEPlay("Player fall")
     if player_xy == @target                                          # le ha caido encima: dano y Snake sale despedido
       pbMGHurtParty(JUMP_HIT)
