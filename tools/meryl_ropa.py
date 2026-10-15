@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Meryl vestida (charset meryl, el aprobado) con su ropa de MGS1 tras el aseo: el pantalon gris en vez del verde militar, la parte de abajo
-(botas) negra y guantes en las manos; los brazos, al aire, como estaban. Recolorea los pixeles del sprite (mismo dibujo y sombreado).
+"""Meryl vestida (charset meryl, el aprobado) con su ropa de MGS1: el pantalon verde militar (GREEN; gris, como en la de PS1), las botas
+negras y guantes en las manos; los brazos, al aire (de espaldas, el sprite de Gemini los traia con mangas verdes). Recolorea los pixeles del sprite (mismo dibujo y sombreado).
 Lo mismo para las fuentes de sus vistas en la celda del B1 (work/gemini/b1/*_gris.png, que usa tools/meryl_cell_views.py).
 Salida: work/capturas/meryl_ropa.png (antes y despues) y, con --install, Graphics/Characters/meryl.png (copia del de antes en
 work/backup_sprites/meryl_verde.png).
@@ -14,6 +14,8 @@ def kind(r, g, b):
     if r > 150 and g > 90 and r > g > b and r - b > 40: return "skin"
     if r >= g >= b and v < 0.40 and s < 0.55: return "brown"                  # las botas (marron apagado)
     return "other"
+
+GREEN = True                                                                 # el pantalon: verde (como en los artworks y en The Twin Snakes) o gris (PS1)
 
 def recolor(im, cols, rows, back_rows):                                     # (cols x rows vinetas; back_rows: las filas de espaldas)
     px = im.load(); W, H = im.size; fw, fh = W // cols, H // rows; band = max(2, fw // 16)
@@ -29,22 +31,45 @@ def recolor(im, cols, rows, back_rows):                                     # (c
             mid = sorted({y for x, y in olive if abs(x - cx) <= band})
             hips = mid[-1] if mid else min(y for _, y in olive)                 # donde empieza el pantalon, en el centro del cuerpo (el ultimo
             while hips - 1 in mid: hips -= 1                                     #   tramo seguido de filas; lo de encima es la camiseta)
+            boots = max(y for _, y in olive) - 1                                 # (las botas: lo marron de debajo del pantalon; no sus sombras)
             col = {}
             for c in olive:                                                      # lo verde por encima de la cadera son mangas (de espaldas): brazos al aire
                 if c[1] < hips:
                     r, g, b, a = px[c]; L = 0.30 * r + 0.59 * g + 0.11 * b
                     col[c] = SKIN[0] if L < 70 else SKIN[1] if L < 110 else SKIN[2]; k_[c] = "skin"
-            skin = [y for (x, y), k in k_.items() if k == "skin" and y >= hips - 8]
-            hands = max(skin) - (1 if fy in back_rows else 2) if skin else 10 ** 6         # (las manos: las filas de abajo de los brazos; de espaldas, dos)
+            # los guantes: cada brazo (mancha de piel por debajo de la cara; si dos se tocan por el escote, se parten por el medio del cuerpo)
+            # acaba en la mano, su punta mas lejana del hombro (el pixel de arriba de la mancha): esa punta y las casillas pegadas a ella
+            reach = 2.0 * fw / 64                                                  # (un pixel de arte y lo que toca: el sprite va a x2)
+            glove, todo = set(), {c for c, k in k_.items() if k == "skin" and c[1] >= y0 + fh // 2}
+            while todo:
+                comp, st = set(), [todo.pop()]
+                while st:
+                    c = st.pop(); comp.add(c)
+                    for n in ((c[0] + 1, c[1]), (c[0] - 1, c[1]), (c[0], c[1] + 1), (c[0], c[1] - 1)):
+                        if n in todo: todo.discard(n); st.append(n)
+                for part in ([{c for c in comp if c[0] < cx}, {c for c in comp if c[0] >= cx}] if len(comp) > fw // 2 else [comp]):
+                    if len(part) < fw // 4: continue                                   # (un trozo de brazo por detras del cuerpo: sin mano a la vista)
+                    top = min(part, key=lambda c: (c[1], c[0]))
+                    tip = max(part, key=lambda c: (c[0] - top[0]) ** 2 + (c[1] - top[1]) ** 2)
+                    if abs(tip[0] - cx) <= fw // 8 and tip[1] < hips - fh // 8: continue   # (el escote, en medio del pecho: no es una mano)
+                    glove |= {c for c in part if (c[0] - tip[0]) ** 2 + (c[1] - tip[1]) ** 2 <= reach ** 2}
             for c in cells:
                 r, g, b, a = px[c]; k = k_[c]
                 if c in col: r, g, b = col[c]
                 L = 0.30 * r + 0.59 * g + 0.11 * b
-                if k == "olive": v = int(min(255, L * 1.08)); po[c] = (v, v, min(255, v + 6), a)            # pantalon gris (con su luz y su sombra)
-                elif k == "brown" and c[1] > hips: v = int(28 + L * 0.35); po[c] = (v, v, v + 4, a)       # botas negras (gris muy oscuro: nada negro puro)
-                elif k == "skin" and c[1] >= hands and c[1] >= hips - 8: v = int(34 + max(L - 150, 0) * 0.25); po[c] = (v, v, v + 5, a)   # guantes
+                if k == "olive" and not GREEN: v = int(min(255, L * 1.08)); po[c] = (v, v, min(255, v + 6), a)   # pantalon gris (con su luz y su sombra)
+                elif k == "brown" and c[1] >= boots: v = int(28 + L * 0.35); po[c] = (v, v, v + 4, a)     # botas negras (gris muy oscuro: nada negro puro)
+                elif c in glove: v = int(34 + max(L - 150, 0) * 0.25); po[c] = (v, v, v + 5, a)   # guantes
                 elif c in col: po[c] = (r, g, b, a)
     return out
+
+def ball(im):                                                                # (de espaldas, en el ultimo paso faltaba la Poke Ball de la cadera:
+    px = im.load()                                                           #   la de la vineta de quieta, en su sitio)
+    for y in range(46, 50):
+        for x in range(34, 38):
+            r, g, b, a = px[x, 192 + y]
+            if a and ((r > 170 and g < 90 and b < 90) or min(r, g, b) > 200): px[192 + x, 192 + y] = (r, g, b, a)
+    return im
 
 # el charset de Meryl (64x64 por vineta, de espaldas la fila de abajo) y las fuentes de sus vistas en la celda del B1 (tools/meryl_cell_views.py:
 # el catre de frente, 32x32, y las flexiones de espaldas)
@@ -55,7 +80,8 @@ JOBS = [("game/Graphics/Characters/meryl.png", "work/backup_sprites/meryl_verde.
 prev = []
 for dst, keep, out_path, c_, r_, back in JOBS:
     src = keep if keep and os.path.exists(keep) else dst
-    im = Image.open(src).convert("RGBA"); out = recolor(im, c_, r_, back)
+    im = Image.open(src).convert("RGBA")
+    out = recolor(ball(im.copy()) if dst.endswith("Characters/meryl.png") else im, c_, r_, back)
     if out_path: out.save(out_path)                                          # (las fuentes de la celda: aparte, las usa meryl_cell_views.py)
     elif "--install" in sys.argv:
         if not os.path.exists(keep): shutil.copy(dst, keep)
