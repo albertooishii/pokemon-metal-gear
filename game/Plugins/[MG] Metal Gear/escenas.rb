@@ -150,13 +150,18 @@ end
 module MGDetour
   module_function
 
-  def walk(ev, tx, ty)
+  # speed: otra velocidad mientras anda (p. ej. 2, Snake entrando sigiloso): cada paso, una ruta forzada con su velocidad (al jugador,
+  # al acabar, le vuelve la de siempre)
+  def walk(ev, tx, ty, speed = nil)
     loop do
       Graphics.update; Input.update; pbUpdateSceneMap
-      next if ev.moving?
+      next if ev.moving? || ev.instance_variable_get(:@move_route_forcing)
       d = (ev.x == tx && ev.y == ty) ? nil : MGGuard.step_toward(ev, tx, ty)
       break if !d
-      ev.move_generic(d)
+      next ev.move_generic(d) if !speed
+      route = RPG::MoveRoute.new; route.repeat = false
+      route.list = [RPG::MoveCommand.new(29, [speed]), RPG::MoveCommand.new(d / 2), RPG::MoveCommand.new(0)]   # (abajo 1, izquierda 2...)
+      ev.force_move_route(route)
     end
   end
 
