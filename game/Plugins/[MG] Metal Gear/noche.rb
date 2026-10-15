@@ -1,15 +1,18 @@
 #===============================================================================
-# Pokemon Metal Gear: Shadow Moses siempre de noche (MGS1 transcurre de madrugada).
+# Pokemon Metal Gear: Shadow Moses de noche (MGS1 transcurre de madrugada): fuera, de noche; dentro de los edificios, con luz, de dia.
 # Los mapas exteriores (Outdoor = true, p. ej. el Helipuerto) llevan el tono nocturno; los fondos de combate
 # ya estan pintados de noche. Los focos no se oscurecen: son luz.
 #===============================================================================
 module PBDayNight
   NIGHT_TONE = Tone.new(-45, -40, 0, 35)               # noche fria y natural (la de Essentials tira a morado)
   class << self
-    def isNight?(_time = nil) = true
-    def isDay?(_time = nil) = false
+    # fuera (mapas Outdoor), de noche; dentro de los edificios cuenta como de dia (con luz): asi las evoluciones de dia y de noche
+    # (Riolu, Eevee...) se pueden hacer, segun donde se suba de nivel
+    def outdoor? = !!$game_map&.metadata&.outdoor_map
+    def isNight?(_time = nil) = outdoor?
+    def isDay?(_time = nil) = !outdoor?
     def isMorning?(_time = nil) = false
-    def isAfternoon?(_time = nil) = false
+    def isAfternoon?(_time = nil) = !outdoor?
     def isEvening?(_time = nil) = false
     def getToneInternal = (@cachedTone = NIGHT_TONE)
     def getTone = NIGHT_TONE
