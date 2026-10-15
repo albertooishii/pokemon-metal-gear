@@ -284,6 +284,9 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [NINJA,Ninja]
   LoseText = ¡Ugh...!
+  Pokemon = GALLADE,17
+  Pokemon = GRENINJA,17
+  Pokemon = AEGISLASH,18
   Pokemon = KINGAMBIT,18
   Pokemon = IRONVALIANT,20
   Pokemon = CERULEDGE,18
