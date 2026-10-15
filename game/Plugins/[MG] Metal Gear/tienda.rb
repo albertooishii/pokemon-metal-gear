@@ -14,6 +14,12 @@ module MGTags
     [166, :megastones]                                                 # tras la charla con Otacon (el aro): las megapiedras (megaevolucion.rb)
   ]
   MEGASTONE_PRICE = 6
+  # las secciones del material (lo que no esta en ninguna, a "Para llevar"; las megapiedras, aparte)
+  CATEGORIES = [[_INTL("Potenciadores"), %i[HPUP PROTEIN IRON CALCIUM ZINC CARBOS PPUP RARECANDY]],
+                [_INTL("Evolutivos"), %i[METALCOAT KINGSROCK DRAGONSCALE UPGRADE PROTECTOR ELECTIRIZER MAGMARIZER REAPERCLOTH
+                                         RAZORCLAW RAZORFANG DUBIOUSDISC PRISMSCALE DEEPSEATOOTH DEEPSEASCALE]],
+                [_INTL("Para llevar"), nil],
+                [_INTL("Megapiedras"), :mega]]
   module_function
   class << self; attr_accessor :partner; end                          # el otro guardia de un combate doble (combate_doble.rb)
 
@@ -21,6 +27,11 @@ module MGTags
   def spent = ($PokemonGlobal.mg_tags_spent ||= 0)
   def count = taken.size - spent
   def spend(n) = ($PokemonGlobal.mg_tags_spent = spent + n)
+  def category(item)
+    return CATEGORIES.index { |_, l| l == :mega } if GameData::Item.get(item).is_mega_stone?
+    CATEGORIES.index { |_, l| l.is_a?(Array) && l.include?(item) } || CATEGORIES.index { |_, l| l.nil? }
+  end
+
   def prices = STOCK.select { |sw, _| sw.nil? || $game_switches[sw] }.map { |_, st| st == :megastones ? MGMega.shop_stones.to_h { |k| [k, MEGASTONE_PRICE] } : st }.reduce({}, :merge)
 
   # el nombre del soldado, el de su combate (TrainerBattle.start(:GENOMESOLDIER, "Alfa") en su evento)
@@ -44,10 +55,11 @@ module MGTags
   def shop
     pbMessage(_INTL("Johnny: Ugh... Mi estómago... ¿Eh? ¿Placas? Si me traes placas, te cambio cosas. Aún me queda algo de material..."))
     loop do
-      cmd = pbMessage(_INTL("Johnny: ¿Qué te llevas? (Placas: {1})", count), [_INTL("Ver el material"), _INTL("Nada")], 2)
-      break if cmd != 0
-      scene = MGTagMart_Scene.new
-      MGTagMartScreen.new(scene, prices.keys).pbBuyScreen
+      groups = prices.keys.group_by { |k| category(k) }.sort.to_h      # (solo las secciones que ya tienen algo)
+      names = groups.keys.map { |c| CATEGORIES[c][0] } + [_INTL("Nada")]
+      cmd = pbMessage(_INTL("Johnny: ¿Qué te llevas? (Placas: {1})", count), names, names.size)
+      break if cmd < 0 || cmd >= groups.size
+      MGTagMartScreen.new(MGTagMart_Scene.new, groups.values[cmd]).pbBuyScreen
     end
     pbMessage(_INTL("Johnny: Vuelve cuando tengas más placas... y si ves papel higiénico, tráemelo."))
   end
