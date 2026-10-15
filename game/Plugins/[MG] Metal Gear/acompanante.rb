@@ -26,6 +26,7 @@ class Game_Player
     last = @mg_follow_last
     @mg_follow_last = [@x, @y]
     return if !last || last == @mg_follow_last || @move_route_forcing
+    return @mg_trail = [] if pbMapInterpreterRunning?                  # (en una escena, cada uno va a su sitio: no le sigue)
     return @mg_trail = [] if (last[0] - @x).abs + (last[1] - @y).abs > 1   # (un salto o un cambio de mapa: el rastro empieza de nuevo)
     (@mg_trail ||= []) << last                                         # (las casillas que ha ido dejando)
     MGFollow.step(*@mg_trail.shift) if @mg_trail.size > MGFollow::GAP

@@ -67,43 +67,54 @@ end
 
 # La vuelta al B1 tras el Ninja (MGS1, cap. 11 y principio del 12; interruptor SW_B1O_MERYL, que pondra esa escena)
 WX, WY = AB1["doors"]["women"]                                   # la puerta del aseo de senoras (x, pie)
+UNIFORM = [35, 5]                                                # el vater del fondo, con el uniforme de Meryl (tools/uniforme_vater.py)
 def meryl_return_events(ev)
   # Meryl, disfrazada de soldado Genoma de interior, de ronda entre las mesas de las oficinas. Cuando ve a Snake, corre al aseo de senoras
   ev[42] = event(42, "Meryl disfrazada", 12, 22, [page,
     page(graphic: "trainer_GENOMESOLDIER", dir: 6, trigger: 4, switch: SW_B1O_MERYL, speed: 2, freq: 6,
          route: route([:right] * 14 + look_after(:right) + [:left] * 14 + look_after(:left)),
          list: cmds { if_script("MGGuard.sees?(get_self, 4, false)") { switch SW_B1O_MERYL_RUN, true } }),
-    page(graphic: "trainer_GENOMESOLDIER", dir: 2, trigger: 3, switch: SW_B1O_MERYL_RUN, list: cmds {
-      script "pbExclaim(get_self)"
-      wait 10
-      script "e = get_self; e.through = true; e.move_speed = 4; MGDetour.walk(e, #{WX}, #{WY + 1}); e.turn_up"   # corre hasta la puerta
+    page(graphic: "trainer_GENOMESOLDIER", dir: 2, trigger: 4, switch: SW_B1O_MERYL_RUN, list: cmds {   # (en paralelo: Snake puede ir tras ella)
+      script "e = get_self; $scene.spriteset.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, e.x, e.y, true, 3)"   # (la exclamacion, sin
+      wait 16                                                          #   esperarla: pbExclaim en paralelo se llama a si mismo)
+      script "MGDetour.run(get_self, #{WX}, #{WY + 1}, $game_player.move_speed)"   # corre hasta la puerta por los pasillos, al paso de Snake
+      wait_moves
+      move 42, [:turn_up]
       se "Door enter"; move(31, OPEN_LEAF); switch SW_B1O_WOMEN, true
-      move 42, [:up, :up]
-      script "MGScene.hide(42); $game_temp.instance_variable_set(:@mg_meryl_t, System.uptime)"   # (para el easter egg)
+      move 42, [:up]
+      script "MGScene.hide(42); $game_temp.instance_variable_set(:@mg_meryl_t, System.uptime)"   # (desaparece al entrar; para el easter egg)
       self_switch "A", true
     }),
     page(self_sw: "A")])
   # Meryl de verdad (la de la escena del aseo; despues, la que va detras de Snake: acompanante.rb). Empieza junto a la salida del ascensor
   lx, ly = AB1["lift_arrive"][0]
   ev[46] = event(46, "Acompanante", lx - 1, ly, [page, page(graphic: "meryl", switch: SW_B1O_MERYL_MET, through: true)])
+  # su uniforme, tirado en el vater del fondo, desde que entra a cambiarse (al abrir la puerta del aseo)
+  if File.exist?("game/Graphics/Characters/uniforme_vater.png")
+    ev[47] = event(47, "Uniforme", *UNIFORM, [page, page(graphic: "uniforme_vater", through: true, switch: SW_B1O_WOMEN)])
+  end
   # el aseo de senoras: Meryl, recien cambiada, sorprende a Snake por detras (o, si entra muy deprisa, la pilla en ropa interior)
   ev[44] = event(44, "Aseo de senoras", WX, WY - 1, [page,
     page(trigger: 1, through: true, switch: SW_B1O_MERYL_RUN, list: cmds {
-      move -1, [:up, :up]
       if_else("System.uptime - ($game_temp.instance_variable_get(:@mg_meryl_t) || -99) < #{MERYL_EGG_SECS}",
-        proc {
-          script "MGScene.show(46, 'meryl_egg', #{WX + 3}, #{WY - 6}, 2)"         # cambiandose, junto al cubiculo
-          script "pbExclaim($game_map.events[46])"
+        proc {                                                         # llega enseguida: la pilla cambiandose, ante el espejo de los lavabos
+          script "MGScene.show(46, 'meryl_egg', #{WX - 1}, #{WY - 7}, 8)"
+          script "MGDetour.walk($game_player, #{WX}, #{WY - 5}); $game_player.turn_up"
+          script "pbExclaim($game_map.events[46]); $game_map.events[46].turn_down"
           say "Meryl: ¡¿Qué haces aquí?! ¡Date la vuelta!"
           move -1, [:turn_down]
           script "$game_screen.start_tone_change(Tone.new(-255, -255, -255), 12)"; wait 30
-          script "MGScene.show(46, 'meryl', #{WX}, #{WY - 1}, 8)"
+          script "MGScene.show(46, 'meryl', #{WX}, #{WY - 6}, 2)"      # (ya vestida, a su espalda)
           script "$game_screen.start_tone_change(Tone.new(0, 0, 0), 12)"; wait 20
+          move -1, [:turn_up]
           say "Meryl: Ya está. Y que sepas que aquí no dejan entrar hombres."
         },
-        proc {
-          whisper "Snake", "Un uniforme de soldado... tirado en el cubículo."
-          script "MGScene.show(46, 'meryl', #{WX}, #{WY - 1}, 8)"
+        proc {                                                         # si no: solo su uniforme, en el vater del fondo; Meryl le sorprende por detras
+          script "MGDetour.walk($game_player, #{UNIFORM[0]}, #{UNIFORM[1] + 1}); $game_player.turn_up"
+          whisper "Snake", "Un uniforme de soldado... tirado en el váter."
+          script "$game_screen.start_tone_change(Tone.new(-255, -255, -255), 12)"; wait 24
+          script "MGScene.show(46, 'meryl', #{UNIFORM[0]}, #{UNIFORM[1] + 2}, 8)"   # (a su espalda)
+          script "$game_screen.start_tone_change(Tone.new(0, 0, 0), 12)"; wait 16
           say "Meryl: ¡No se mueva!"
           move -1, [:turn_down]
           say "Meryl: Esta es la segunda vez que he sido capaz de sorprender al legendario Solid Snake."
@@ -136,19 +147,18 @@ def meryl_return_events(ev)
       say "Snake: Y si lo eres, ¿qué?"
       say "Meryl: Entonces me disparas."
       say "Snake: No suelo desperdiciar balas."
-      move_nowait 46, [:through_on, :up, :right, :right, :right, :right, :right, :up, :up, :turn_right]   # se va al tocador (sus sillas, en x 34)
-      wait_moves
+      script "e = $game_map.events[46]; e.through = false; MGDetour.walk(e, #{WX - 1}, #{WY - 7}); e.turn_up"   # se va al espejo de los lavabos
+      script "MGDetour.walk($game_player, #{WX + 1}, #{WY - 7}); $game_player.turn_left"   # (Snake, a su lado)
       say "Meryl: Sabes... casi nunca suelo mirarme en el espejo. Siempre he soñado con ser un soldado. Mi padre... murió en combate cuando yo era más joven."
       say "Snake: Y tú quisiste seguir los pasos de tu padre, ¿no?"
       say "Meryl: Pensé que si me convertía en soldado podría entenderle mejor. Pero ya no voy a engañarme nunca más. Quiero saber quién soy, y de lo que soy capaz."
       say "Snake: Recapacita bien. Esto no es un entrenamiento. No hay ni héroes ni heroínas. Si fracasas, eres un fiambre."
       say "Meryl: Sí..."
-      move 46, [:turn_left]
+      move 46, [:turn_right]
       say "Meryl: Si vamos hacia el norte tendremos que pasar por la Sala del Comandante, en este piso. La puerta es de nivel de seguridad 5. Esta tarjeta la abre. Estaba en el bolsillo del uniforme."
       script "pbReceiveItem(:KEYCARD5)"
       say "Snake: Parece ser que él debía estar vigilando algún lugar importante."
       say "Meryl: Ok, vamos. Conozco este lugar mejor que tú, yo te guiaré. Sígueme..."
-      move 46, [:down, :down, :left, :left, :left, :left, :through_off]   # (junto a el, para ir detras)
       switch SW_B1O_MERYL_MET, true
       self_switch "A", true
     }),
