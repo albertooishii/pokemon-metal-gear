@@ -277,7 +277,7 @@ def lab_otacon_scene(ev)
       say "Hal: Llámeme Otacon."
       say "Snake: ¿Otacon?"
       say "Otacon: Viene de Otaku Convención. Un Otaku es un tipo al que le gusta la Japanimación."
-      reel.call("japan1", "japan2", "japan3")                         # la japanimacion (Policenauts)
+      reel.call(*(1..7).map { |k| "japan#{k}" })                       # la japanimacion (Policenauts)
       say "Otacon: Japón fue el primer país en construir con éxito robots bípedos. Siguen siendo los mejores en cuanto a robótica."
       say "Snake: ¿Y los cómics japoneses han tenido algo que ver?"
       say "Otacon: Así es. Me hice científico porque quería fabricar robots como los de los cómics japoneses. De verdad, es cierto."

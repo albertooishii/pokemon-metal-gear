@@ -26,9 +26,13 @@ CLIPS = {                                                                   # no
     "avion": ("b29_vuelo.jpg", 3.5, "paneo"),                              # un B-29 en vuelo (USAF), Hiroshima desde el aire y el hongo
     "hiroshima": ("hiroshima_aire.jpg", 3.5, "zoom"),                      #   (NARA 542192, dominio publico)
     "hongo": ("hiroshima_hongo.jpg", 3.5, "zoom_arriba"),
-    "japan1": ("japanimacion_1_emps.webp", 3.5, "paneo"),                   # la japanimacion de la charla de Otacon (capturas de MGS1
-    "japan2": ("japanimacion_2.webp", 3.5, "zoom_arriba"),                        #   que aporto el autor: Policenauts, el juego de Kojima;
-    "japan3": ("japanimacion_3.webp", 3.5, "paneo"),                        #   referencias/otacon/)
+    "japan1": ("policenauts_1.webp", 2.5, "paneo"),                         # la japanimacion de la charla de Otacon: escenas de Policenauts
+    "japan2": ("policenauts_2.webp", 2.5, "zoom_arriba"),                   #   (el juego de Kojima) tal como salen en MGS1, capturas que
+    "japan3": ("policenauts_3.webp", 2.5, "zoom"),                          #   aporto el autor (referencias/otacon/)
+    "japan4": ("policenauts_4.webp", 2.5, "paneo"),
+    "japan5": ("policenauts_5.webp", 2.5, "paneo"),
+    "japan6": ("policenauts_6.webp", 2.5, "zoom"),
+    "japan7": ("policenauts_7.webp", 2.5, "paneo"),
 }
 
 def photo(src, secs, move):
