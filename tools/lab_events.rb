@@ -37,14 +37,14 @@ def lab_ninja_scene(ev)
       if_else("$game_self_switches[[#{LAB}, #{LAB_SC}, 'D']]", proc {   # reintento (perdio el combate): directo a la pelea
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"
       }, proc {
-        move -1, [:up, :up, :up]
+        script "MGDetour.walk($game_player, #{ex}, #{ey - 3}); $game_player.turn_up"   # (por el camino mas corto: venga de donde venga)
         script "MGCam.look(#{hx + 1}, #{hy + 1}, 1.2)"
         say "Hal: ¿Camuflaje óptico? ¿Quién es usted?"
         move LAB_NINJA, [[:opacity, 150], [:wait, 4], [:opacity, 210], [:wait, 4], [:opacity, 255]]   # (se hace visible delante de el)
         say "Ninja: ¿Dónde está mi amigo?"
         say "Hal: Pero... ¿de qué me está hablando?"
         script "MGCam.back(1.0)"
-        move -1, [:right] * 5 + [:up] * 4                              # Snake entra por detras del Ninja
+        script "MGDetour.walk($game_player, #{nx - 4}, #{ny + 2}); $game_player.turn_up"   # Snake entra por detras del Ninja
         say "Hal: ¿Y ahora?"
         move LAB_NINJA, [:turn_down]
         say "Ninja: ¡¡¡SNAKE!!!"
