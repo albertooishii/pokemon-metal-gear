@@ -236,12 +236,12 @@ Pokemon = MEOWTH,14
 #-------------------------------
 [NINJA,Ninja]
 LoseText = ¡Ugh...!
-Pokemon = ARMAROUGE,17
-Pokemon = GRENINJA,17
-Pokemon = AEGISLASH,18
+Pokemon = GRENINJA,16
+Pokemon = AEGISLASH,16
     Moves = SHADOWCLAW,FURYCUTTER,SHADOWSNEAK,AUTOTOMIZE
-Pokemon = KINGAMBIT,18
-Pokemon = IRONVALIANT,18
+Pokemon = KINGAMBIT,17
+Pokemon = IRONVALIANT,17
+Pokemon = ARMAROUGE,18
 Pokemon = CERULEDGE,20
     Moves = SHADOWCLAW,FIRESPIN,WILLOWISP,NIGHTSHADE
 #-------------------------------
