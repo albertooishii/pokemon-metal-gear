@@ -39,6 +39,8 @@ def lab_ninja_scene(ev)
   ev[LAB_SC] = event(LAB_SC, "Escena del Ninja", 0, 0, [page,
     page(trigger: 3, switch: SW_B2_NINJA_GONE, list: cmds {
       script "$PokemonGlobal.mg_entrance = [#{LAB}, #{ex}, #{ey}, 8]"   # (si cae contra el Ninja, CONTINUAR le deja en la entrada)
+      script "pbBGMStop"                                              # (en silencio hasta la pelea, que va con "Duel": en MGS1 la escena
+                                                                      #   tiene su propio sonido, pendiente)
       if_else("$game_self_switches[[#{LAB}, #{LAB_SC}, 'D']]", proc {   # reintento (perdio el combate): directo a la pelea
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"
       }, proc {
