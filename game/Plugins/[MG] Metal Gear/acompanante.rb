@@ -1,9 +1,10 @@
 #===============================================================================
-# Pokemon Metal Gear: acompanante. El evento del mapa llamado "Acompanante" (Meryl tras el aseo del almacen B1) va detras de Snake:
-# a cada paso suyo, a la casilla que acaba de dejar, a su mismo paso. No bloquea (through). Si se ha quedado lejos (una escena, al
-# volver al mapa...), aparece en esa casilla.
+# Pokemon Metal Gear: acompanante. El evento del mapa llamado "Acompanante" (Meryl tras el aseo del almacen B1) va detras de Snake,
+# con una casilla libre entre los dos (GAP: si no, la cinta de Snake le tapa): a cada paso suyo, a la casilla que dejo hace dos pasos,
+# a su mismo paso. No bloquea (through). Si se ha quedado lejos (una escena, al volver al mapa...), aparece en esa casilla.
 #===============================================================================
 module MGFollow
+  GAP = 1
   module_function
 
   def ev = $game_map&.events&.each_value&.find { |e| e.name == "Acompanante" && !e.character_name.to_s.empty? }
@@ -24,6 +25,9 @@ class Game_Player
     __mg_follow_update
     last = @mg_follow_last
     @mg_follow_last = [@x, @y]
-    MGFollow.step(*last) if last && last != @mg_follow_last && !@move_route_forcing
+    return if !last || last == @mg_follow_last || @move_route_forcing
+    return @mg_trail = [] if (last[0] - @x).abs + (last[1] - @y).abs > 1   # (un salto o un cambio de mapa: el rastro empieza de nuevo)
+    (@mg_trail ||= []) << last                                         # (las casillas que ha ido dejando)
+    MGFollow.step(*@mg_trail.shift) if @mg_trail.size > MGFollow::GAP
   end
 end
