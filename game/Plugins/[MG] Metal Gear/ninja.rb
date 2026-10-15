@@ -191,7 +191,7 @@ module MGNinja
   def free?(x, y) = $game_map.valid?(x, y) && $game_map.passable?(x, y, 0) && !$game_map.events.values.any? { |e| e.x == x && e.y == y && !e.through && e.character_name != "" }
 
   # fase 2: va corriendo, invisible, a esconderse en un recoveco (la primera vez, en el de MGS1; despues, en uno de los mas alejados
-  # de Snake); por el camino tambien se le puede golpear
+  # de Snake); por el camino tambien se le puede golpear. Nunca aparece de golpe: si Snake le corta el paso, va a otro
   def hide(o, spot = nil)
     o.opacity = CAMO; o.move_speed = RUN_SPEED
     @goal = spot || @spots[1..].reject { |s| s == [o.x, o.y] }.sort_by { |s| -dist(s, player_xy) }.first(4).sample
@@ -202,7 +202,17 @@ module MGNinja
     return if o.moving?
     if [o.x, o.y] != @goal
       dir = MGGuard.step_toward(o, *@goal)
-      return dir ? o.move_generic(dir) : o.moveto(*@goal)                # (si no hay camino, aparece alli)
+      if !dir                                                           # (Snake le corta el paso: a otro escondite al que si
+        alt = @spots.reject { |sp| sp == [o.x, o.y] || sp == @goal }.sort_by { |sp| -dist(sp, player_xy) }   #   llegue; si no
+        g = alt.find { |sp| MGGuard.step_toward(o, *sp) }                  #   hay ninguno, pasa a traves de Snake)
+        return @goal = g if g
+        $game_player.through = true
+        dir = MGGuard.step_toward(o, *@goal)
+        dir && o.move_generic(dir)
+        $game_player.through = false
+        return
+      end
+      return o.move_generic(dir)
     end
     o.move_speed = SPEED; o.turn_down
     @state = :hidden; @t = now
