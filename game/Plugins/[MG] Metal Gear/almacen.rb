@@ -167,10 +167,10 @@ module MGDecon
 
   def spray(secs = 2.5) = (@until = System.uptime + secs)
 
-  # Snake, entre las dos maquinas (por la fila de arriba si hace falta rodearlas)
+  # Snake, entre las dos maquinas (por la fila de arriba si hace falta rodearlas), mirando hacia donde iba (no se da la vuelta)
   def center
     room, units = ROOMS[$game_map.map_id]
-    p = $game_player; tx = p.x.clamp(units[0][0] + 2, units[1][0] - 1); ty = units[0][1] + 1   # (en la fila de abajo de las maquinas)
+    p = $game_player; face = p.direction == 2 ? PBMoveRoute::TURN_DOWN : PBMoveRoute::TURN_UP; tx = p.x.clamp(units[0][0] + 2, units[1][0] - 1); ty = units[0][1] + 1   # (en la fila de abajo de las maquinas)
     steps = []
     if p.x != tx
       steps += [PBMoveRoute::UP] * (p.y - room[1]) + [p.x < tx ? PBMoveRoute::RIGHT : PBMoveRoute::LEFT] * (tx - p.x).abs
@@ -178,7 +178,7 @@ module MGDecon
     else
       steps += [p.y > ty ? PBMoveRoute::UP : PBMoveRoute::DOWN] * (p.y - ty).abs
     end
-    pbMoveRoute(p, steps + [PBMoveRoute::TURN_UP], true) if steps.any?
+    pbMoveRoute(p, steps + [face], true)
   end
 
   def update
