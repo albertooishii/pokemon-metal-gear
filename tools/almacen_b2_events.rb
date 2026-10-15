@@ -21,6 +21,7 @@ AB2 = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))
 # hace visible, abre la puerta, pasa y se cierra. Actores: 101 el moribundo, 102 el soldado, 103 el Ninja; 104-105 la puerta del laboratorio
 NINJA_SC, DYING_EV, VICTIM_EV, NINJA_EV, LAB_EV = 100, 101, 102, 103, 104
 DECON_EV = 117                                                   # la camara estanca de Hal (118, 119: sus puertas)
+DECON1_EV = 127                                                  # la del ascensor (128: su puerta; la otra es la del gas)
 CLOSE_LEAF = [:turn_right, [:wait, 2], :turn_left, [:wait, 2], :turn_down]       # (y OPEN_LEAF, hangar_events.rb: la hoja se mete en el muro)
 OPEN_LIFT, CLOSE_LIFT = [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up], [:turn_right, [:wait, 3], :turn_left, [:wait, 3], :turn_down]   # (dos hojas: door_lift)
 def ninja_scene(ev)
@@ -128,7 +129,7 @@ def almacen_b2_events
   # al entrar por primera vez en el pasillo electrificado (con corriente), la camara ensena el camino hasta la llave de alto voltaje (y luego llama Garganta Profunda), como en
   # MGS1: de corrido y atajando (el pasillo, la sala de oficinas, la pared de cristal y la llave), sin llegar a verlo entero
   ev[120] = event(120, "Recorrido", 0, 0, [
-    page(trigger: 4, list: cmds { if_script("$game_player.x.between?(28, 31) && $game_player.y.between?(17, 18) && !$game_switches[#{SW_B2_POWER_OFF}]") { self_switch "A", true } }),
+    page(trigger: 4, list: cmds { if_script("$game_player.x.between?(28, 31) && $game_player.y.between?(23, 24) && !$game_switches[#{SW_B2_POWER_OFF}]") { self_switch "A", true } }),
     page(self_sw: "A", trigger: 3, list: cmds {
       wait 20
       [[29, 30, 0.9], [22, 40, 0.8], [10, 34, 0.8], [8, 22, 0.7], [16, 11, 0.8]].each { |x, y, t| script "MGCam.look(#{x}, #{y}, #{t})" }   # (de corrido y atajando: sin
@@ -143,22 +144,27 @@ def almacen_b2_events
       script "MGCodec.close"
       self_switch "B", true }),
     page(self_sw: "B")])
-  # la camara estanca de Hal: sus dos puertas (abiertas; las del ascensor sin la cabina detras, door_lift_in) y, al entrar Snake, se cierran, se pone entre las maquinas
-  # de descontaminacion, le echan vapor y se abren (MGDecon, almacen.rb). Se repite cada vez que vuelve a entrar
-  dx0, dy0 = AB2["doors"]["air2"]; hx, hy = AB2["doors"]["hal"]
-  [[118, dx0 + 1, dy0], [119, hx + 1, hy]].each { |id, x, y| ev[id] = event(id, "Puerta estanca", x, y, [page(graphic: "door_lift_in", dir: 8, through: true)]) }
-  inside = "$game_player.x.between?(48, 53) && $game_player.y.between?(42, 43)"   # (en la fila de las maquinas)
-  ev[DECON_EV] = event(DECON_EV, "Camara estanca", 0, 0, [
-    page(trigger: 4, list: cmds { if_script(inside) { self_switch "A", true } }),
-    page(self_sw: "A", trigger: 3, list: cmds {
-      se "Door exit"; move_nowait(118, CLOSE_LIFT); move(119, CLOSE_LIFT)
-      script "MGDecon.center"
-      wait 10
-      se "Door enter", 60; script "MGDecon.spray"
-      wait 80
-      se "Door enter"; move_nowait(118, OPEN_LIFT); move(119, OPEN_LIFT)
-      self_switch "B", true }),
-    page(self_sw: "B", trigger: 4, list: cmds { if_script("!(#{inside})") { self_switch "A", false; self_switch "B", false } })])
+  # las camaras estancas (la del ascensor, entre la sala del ascensor y la puerta del gas, y la de Hal): sus puertas (abiertas; las del ascensor sin
+  # la cabina detras, door_lift_in) y, al entrar Snake, se cierran, se pone entre las maquinas de descontaminacion, le echan vapor y se abren
+  # (MGDecon, almacen.rb). Se repite cada vez que vuelve a entrar. La del ascensor solo tiene una de esas puertas: la otra es la del gas
+  decon_room = lambda do |id, doors, (x0, y0, x1, _)|
+    doors.each { |did, (x, y)| ev[did] = event(did, "Puerta estanca", x + 1, y, [page(graphic: "door_lift_in", dir: 8, through: true)]) }
+    inside = "$game_player.x.between?(#{x0}, #{x1}) && $game_player.y.between?(#{y0}, #{y0 + 1})"   # (en la fila de las maquinas)
+    shut = proc { |cmd| doors.each_with_index { |(did, _), k| k == doors.size - 1 ? move(did, cmd) : move_nowait(did, cmd) } }
+    ev[id] = event(id, "Camara estanca", 0, 0, [
+      page(trigger: 4, list: cmds { if_script(inside) { self_switch "A", true } }),
+      page(self_sw: "A", trigger: 3, list: cmds {
+        se "Door exit"; instance_exec(CLOSE_LIFT, &shut)
+        script "MGDecon.center"
+        wait 10
+        se "Door enter", 60; script "MGDecon.spray"
+        wait 80
+        se "Door enter"; instance_exec(OPEN_LIFT, &shut)
+        self_switch "B", true }),
+      page(self_sw: "B", trigger: 4, list: cmds { if_script("!(#{inside})") { self_switch "A", false; self_switch "B", false } })])
+  end
+  decon_room.call(DECON_EV, [[118, AB2["doors"]["air2"]], [119, AB2["doors"]["hal"]]], [48, 42, 53, 46])
+  decon_room.call(DECON1_EV, [[DECON1_EV + 1, AB2["doors"]["air1"]]], [27, 17, 32, 21])
   # punto de descanso (como una carpa medica, docs/descansos.md): la sala de detras de la camara estanca de Hal, sin gas y antes del Ninja:
   # el PC (el de los Centros Pokemon), el catre y, abajo a la izquierda, un Vial extra en una Poke Ball (+1 carga, vial.rb: MGVial.extra)
   ev[125] = event(125, "Item", 48, 38, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")])

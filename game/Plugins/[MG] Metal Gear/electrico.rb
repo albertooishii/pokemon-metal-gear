@@ -9,7 +9,7 @@
 #===============================================================================
 module MGElectric
   SW_OFF = 144                                                           # la llave de alto voltaje destruida: el suelo ya no tiene corriente
-  ZONES = { 95 => [[28, 19, 31, 47], [15, 48, 45, 52]] }                  # mapa => rectangulos [x0, y0, x1, y1] (el pasillo, el de abajo y el hueco bajo su muro)
+  ZONES = { 95 => [[28, 25, 31, 47], [15, 48, 45, 52]] }                  # mapa => rectangulos [x0, y0, x1, y1] (el pasillo, el de abajo y el hueco bajo su muro)
   module_function
 
   def zones = ZONES[$game_map&.map_id]
@@ -40,9 +40,9 @@ EventHandlers.add(:on_player_step_taken, :mg_electric, proc { MGElectric.stepped
 # un pulso que recorre el pasillo, y rayos que saltan por la rejilla. Va por tandas (STEPS, en el orden en que se apagan: la de abajo, desde
 # sus extremos hacia la T, y el pasillo de abajo arriba, de 4 en 4 filas); al reventar la llave, shutdown las apaga con la camara subiendo hasta Snake
 module MGCurrent
-  GLOW = { 95 => ["b2_electro", 15, 19] }
+  GLOW = { 95 => ["b2_electro", 15, 25] }
   STEPS = { 95 => (0..3).map { |k| [[15 + (4 * k), 48, [18 + (4 * k), 27].min, 50], [[42 - (4 * k), 32].max, 48, 45 - (4 * k), 50]] } +
-                  [[[28, 47, 31, 50]]] + 43.step(19, -4).map { |y| [[28, y, 31, y + 3]] } }
+                  [[[28, 47, 31, 50]]] + 43.step(25, -4).map { |y| [[28, y, 31, y + 3]] } }
   HALO, CORE, SPARK = Color.new(90, 150, 255, 90), Color.new(205, 230, 255), Color.new(255, 245, 190)
   module_function
 
@@ -51,7 +51,7 @@ module MGCurrent
 
   def hold = (@cut = 0)
   def shutdown
-    st = steps; snake = $PokemonGlobal.mg_pokerun || { x: 29, y: 18 }
+    st = steps; snake = $PokemonGlobal.mg_pokerun || { x: 29, y: 24 }
     strip = st.index { |r| r.size == 1 }                                  # (las de la de abajo, hasta la T; despues, el pasillo)
     m = $game_map; m.display_x, m.display_y = MGCam.target(29.5, 47).map(&:round)       # (directa al cruce)
     run = lambda do |secs, &blk|                                           # un tramo de camara, suave al arrancar y al parar
@@ -106,7 +106,7 @@ module MGCurrent
   def bolt(r, gx, gy)
     x0, y0, x1, y1 = r
     vert = x0 >= 28 && x1 <= 31 && y1 <= 47
-    zx0, zy0, zx1, zy1 = vert ? [28, 19, 31, 47] : [15, 48, 45, 50]
+    zx0, zy0, zx1, zy1 = vert ? [28, 25, 31, 47] : [15, 48, 45, 50]
     x, y = (x0 + rand * (x1 - x0 + 1)) * 16, (y0 + rand * (y1 - y0 + 1)) * 16
     pts = [[x, y]]
     rand(8..16).times do

@@ -1,11 +1,11 @@
 """El brillo azul de la corriente entre las lamas de la rejilla electrificada del almacen B2 (MGElectric::GLOW, electrico.rb): las rendijas de la
-rejilla, en azul semitransparente, en una imagen que empieza en la casilla (15, 19). El plugin la enciende por tandas con un pulso y la apaga.
+rejilla, en azul semitransparente, en una imagen que empieza en la casilla (15, 25). El plugin la enciende por tandas con un pulso y la apaga.
 Uso: python3 tools/electro_glow.py (despues de almacen_b2_blocks.py) -> game/Graphics/Pictures/b2_electro.png"""
 from PIL import Image
 import numpy as np
 S = 32
-X0, Y0, X1, Y1 = 15, 19, 45, 50                                                  # la caja de las zonas (MGElectric::ZONES, sin el hueco bajo el muro)
-ZONES = [(28, 19, 31, 47), (15, 48, 45, 50)]
+X0, Y0, X1, Y1 = 15, 25, 45, 50                                                  # la caja de las zonas (MGElectric::ZONES, sin el hueco bajo el muro)
+ZONES = [(28, 25, 31, 47), (15, 48, 45, 50)]
 a = np.asarray(Image.open("work/blocks/almacen_b2_preview.png").convert("L")).astype(int)
 inz = np.zeros(a.shape, bool)
 for x0, y0, x1, y1 in ZONES: inz[y0*S:(y1+1)*S, x0*S:(x1+1)*S] = True

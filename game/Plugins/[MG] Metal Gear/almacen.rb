@@ -70,7 +70,7 @@ end
 # B2 (el laboratorio): pasada la puerta del gas, todo con un filtro verde amarillento (el gas); las camaras estancas, y lo que hay detras de la
 # de Hal, limpias. CLEAN: mapa => rectangulos [x0, y0, x1, y1] sin gas (tools/blocks/almacen_b2_blocks.py)
 module MGGasB2
-  CLEAN = { 95 => [[24, 0, 35, 16], [36, 0, 54, 16], [47, 17, 54, 46]] }
+  CLEAN = { 95 => [[24, 0, 35, 16], [26, 17, 33, 21], [36, 0, 54, 16], [47, 17, 54, 46]] }   # (el ascensor y su camara estanca, el pasillo de los muertos, la de Hal)
   TONE = Tone.new(25, 71, -25, 160)                                   # verde amarillento, como el gas del laboratorio de MGS1 (referencias/mgs1_b2_filtro_gas.webp)
   module_function
 
@@ -159,17 +159,23 @@ class Scene_Map
   end
 end
 
-# La camara estanca de Hal (B2): al entrar Snake se cierran las dos puertas, se pone entre las maquinas de descontaminacion, que le echan
-# vapor (MGPuffs) desde su reja hacia el paso, y se vuelven a abrir (el evento de la sala, almacen_b2_events.rb)
+# Las camaras estancas del B2 (la del ascensor y la de Hal): al entrar Snake se cierran sus puertas, se pone entre las maquinas de
+# descontaminacion, que le echan vapor (MGPuffs) desde su reja hacia el paso, y se vuelven a abrir (el evento de cada una, almacen_b2_events.rb)
 module MGDecon
-  ROOMS = { 95 => [[48, 42, 53, 46], [[48, 42], [52, 42]]] }             # mapa => [sala x0, y0, x1, y1], maquinas (x, y de su base de 2x2)
+  ROOMS = { 95 => [[[27, 17, 32, 21], [[27, 17], [31, 17]]],               # mapa => [[sala x0, y0, x1, y1], maquinas (x, y de su base de 2x2)]...
+                   [[48, 42, 53, 46], [[48, 42], [52, 42]]]] }
   module_function
 
-  def spray(secs = 2.5) = (@until = System.uptime + secs)
+  def room                                                               # (la de Snake)
+    p = $game_player
+    (ROOMS[$game_map&.map_id] || []).find { |(x0, y0, x1, y1), _| p.x.between?(x0, x1) && p.y.between?(y0, y1) }
+  end
+
+  def spray(secs = 2.5) = (@room = room; @until = System.uptime + secs)
 
   # Snake, entre las dos maquinas (por la fila de arriba si hace falta rodearlas), mirando hacia donde iba (no se da la vuelta)
   def center
-    room, units = ROOMS[$game_map.map_id]
+    room, units = self.room
     p = $game_player; face = p.direction == 2 ? PBMoveRoute::TURN_DOWN : PBMoveRoute::TURN_UP; tx = p.x.clamp(units[0][0] + 2, units[1][0] - 1); ty = units[0][1] + 1   # (en la fila de abajo de las maquinas)
     steps = []
     if p.x != tx
@@ -183,7 +189,7 @@ module MGDecon
 
   def update
     return if !@until || System.uptime > @until || (@next || 0) > System.uptime
-    return if !(conf = ROOMS[$game_map.map_id])
+    return if !(conf = @room)
     room, units = conf
     @next = System.uptime + 0.1
     units.each do |ux, uy|                                               # (desde su reja, hacia el centro de la sala)
