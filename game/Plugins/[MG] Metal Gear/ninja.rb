@@ -17,7 +17,10 @@ module MGNinja
   AIM_TIME = [nil, 0.8, 1.1]      # (por fase) lo que tarda en saltar desde que marca la casilla
   RECOVER = 1.3                   # quieto al caer: se le puede golpear
   JUMP_GAP = 2.4                  # fase 1: segundos entre salto y salto
-  HIDE_TIME = 4.0                 # fase 2: segundos escondido antes de volver a saltar
+  HIDE_TIME = 10.0                # fase 2: segundos quieto en su escondite antes de ir a por Snake
+  CAMO = 60                       # opacidad con el camuflaje optico (se le adivina); con las gafas termicas, mas y en rojo
+  CAMO_GOGGLES = 150
+  PEAK = 3                        # alto del salto, en casillas (cae con fuerza)
   HIT_LINES = [_INTL("Ninja: Bien. Ahora luchemos como guerreros. Mano a mano, es la base de todo combate."),
                _INTL("Ninja: Sólo un idiota confía su vida a un arma."),
                _INTL("Ninja: ¡Bien hecho, Snake!"),
@@ -47,7 +50,7 @@ module MGNinja
 
   def stop
     @on = false
-    @mark&.dispose; @mark = nil
+    @mark&.dispose; @mark = nil; @hint&.dispose; @hint = nil
   end
 
   def finish
@@ -72,7 +75,8 @@ module MGNinja
     end
     return if !active? || pbMapInterpreterRunning?
     o = ninja
-    o.opacity = (MGMines.goggles? ? 120 : 0) if @state == :hidden   # (escondido: invisible; con las gafas, su calor en rojo)
+    o.opacity = (MGMines.goggles? ? CAMO_GOGGLES : CAMO) if %i[hidden stalk].include?(@state)   # (camuflaje optico; con las gafas, su calor)
+    draw_hint
     draw_mark
     case @state
     when :chase  then chase(o)
@@ -81,15 +85,16 @@ module MGNinja
     when :recover
       return if now < @t + RECOVER
       @phase == 1 ? (@state = :chase; @next_jump = now + JUMP_GAP + rand) : hide(o)
-    when :hidden then aim(o) if now >= @t + HIDE_TIME + rand
+    when :hidden then (@state = :stalk) if now >= @t + HIDE_TIME + rand   # (un buen rato quieto; despues, a por Snake)
+    when :stalk  then chase(o)
     end
   end
 
-  # fase 1: va a por Snake y, ya cerca (a una o dos casillas), salta sobre el; nunca desde lejos (el salto dura siempre lo mismo)
+  # va a por Snake y, ya pegado a el (en la casilla de al lado), salta sobre el; nunca desde lejos
   def chase(o)
     return if o.moving?
     d = dist([o.x, o.y], player_xy)
-    if d <= 2 && now >= @next_jump then aim(o)
+    if d == 1 && (@state == :stalk || now >= @next_jump) then aim(o)
     elsif d == 1 then o.turn_toward_player                            # (pegado a el, esperando a poder saltar)
     else
       dir = MGGuard.step_toward(o, *player_xy)
@@ -105,15 +110,16 @@ module MGNinja
     pbSEPlay("Vs sword")
   end
 
-  def jump(o)
+  def jump(o)                                                         # alto (PEAK casillas) y sin prisa: se ve venir y cae con fuerza
     o.through = true
     o.jump(@target[0] - o.x, @target[1] - o.y)
+    o.jump_speed = 2; o.instance_variable_set(:@jump_peak, PEAK * Game_Map::TILE_HEIGHT)
     @state = :jump
   end
 
   def land(o)
-    o.through = false
-    $game_screen.start_shake(5, 12, 8)
+    o.through = false; o.jump_speed = 3
+    $game_screen.start_shake(8, 16, 14); pbSEPlay("Player fall")
     if player_xy == @target                                          # le ha caido encima: dano y Snake sale despedido
       pbMGHurtParty(JUMP_HIT)
       knock($game_player, o)
@@ -135,7 +141,7 @@ module MGNinja
 
   # fase 2: se esconde en uno de los rincones mas alejados de Snake
   def hide(o)
-    o.opacity = 0
+    o.opacity = CAMO
     far = @spots.reject { |s| s == [o.x, o.y] }.sort_by { |s| -dist(s, player_xy) }.first(3)
     o.moveto(*far.sample)
     @state = :hidden; @t = now
@@ -143,11 +149,8 @@ module MGNinja
 
   # boton A: un golpe si el Ninja esta justo delante de Snake, en cualquier momento salvo en el aire (si estaba marcando, no salta)
   def punch
-    return false if !active? || @busy || $game_player.moving? || @state == :jump
+    return false if !can_punch?
     p = $game_player; o = ninja
-    fx = p.x + (p.direction == 6 ? 1 : p.direction == 4 ? -1 : 0)
-    fy = p.y + (p.direction == 2 ? 1 : p.direction == 8 ? -1 : 0)
-    return false if [o.x, o.y] != [fx, fy]
     @busy = true
     begin
       @hits += 1
@@ -167,6 +170,26 @@ module MGNinja
       @busy = false
     end
     true
+  end
+
+  def can_punch?                                                      # (el Ninja justo delante de Snake, y no en el aire)
+    return false if !active? || @busy || $game_player.moving? || @state == :jump
+    p = $game_player; o = ninja
+    [o.x, o.y] == [p.x + (p.direction == 6 ? 1 : p.direction == 4 ? -1 : 0), p.y + (p.direction == 2 ? 1 : p.direction == 8 ? -1 : 0)]
+  end
+
+  # el boton A sobre Snake cuando puede golpear (como los botones de la GBA: un circulo con la A)
+  def draw_hint
+    if !@hint || @hint.disposed?
+      @hint = Sprite.new(Spriteset_Map.viewport); b = Bitmap.new(22, 22); @hint.bitmap = b
+      b.fill_rect(5, 1, 12, 20, Color.new(60, 64, 72)); b.fill_rect(1, 5, 20, 12, Color.new(60, 64, 72)); b.fill_rect(3, 3, 16, 16, Color.new(60, 64, 72))
+      b.fill_rect(6, 2, 10, 18, Color.new(150, 156, 168)); b.fill_rect(2, 6, 18, 10, Color.new(150, 156, 168)); b.fill_rect(4, 4, 14, 14, Color.new(150, 156, 168))
+      b.font.size = 18; b.font.bold = true; b.font.color = Color.new(250, 250, 250); b.draw_text(0, 0, 22, 22, "A", 1)
+      @hint.ox = 11; @hint.oy = 22
+    end
+    @hint.visible = can_punch?
+    return if !@hint.visible
+    @hint.x = $game_player.screen_x; @hint.y = $game_player.screen_y - 64; @hint.z = 99_000
   end
 
   def draw_mark
