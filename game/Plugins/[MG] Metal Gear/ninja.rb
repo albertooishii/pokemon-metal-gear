@@ -1,7 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: la pelea con el Ninja antes del combate (MGS1, el laboratorio de Otacon). Dos fases, como en MGS1:
-#   1. Mano a mano: el Ninja va a por Snake y, de vez en cuando, se para, marca en el suelo la casilla de Snake y salta sobre
-#      ella; si Snake sigue ahi al caer, sus Pokemon pierden vida (nunca de la mitad para abajo) y sale despedido. Al caer se queda
+#   1. Mano a mano: el Ninja va a por Snake y, de vez en cuando, se para y salta sobre su casilla (en el aire, su sombra marca donde
+#      va a caer); si Snake sigue ahi al caer, sus Pokemon pierden vida (nunca de la mitad para abajo) y sale despedido. Al caer se queda
 #      un momento quieto: si Snake esta pegado a el y pulsa A, le golpea. En otro momento, casi siempre le para el golpe y contraataca.
 #   2. Camuflaje optico: invisible (con las gafas termicas se le ve en rojo), escondido en un rincon del laboratorio. Cada poco
 #      vuelve a saltar sobre Snake y se esconde en otro sitio. Si Snake lo encuentra (pegado a el, mirandole, boton A), le golpea.
@@ -14,7 +14,7 @@ module MGNinja
   SPEED = 3                       # (como Snake andando: le sigue sin pararse, sin echarsele encima)
   HITS = 3                        # golpes de cada fase
   JUMP_HIT = 1.0 / 8              # lo que quita su salto si cae encima
-  AIM_TIME = [nil, 0.6, 1.1]      # (por fase) lo que tarda en saltar desde que marca la casilla
+  AIM_TIME = [nil, 0.6, 1.1]      # (por fase) lo que tarda en saltar desde que apunta
   RECOVER = 1.3                   # quieto al caer: se le puede golpear
   JUMP_GAP = 1.4                  # fase 1: segundos entre salto y salto
   PARRY = 0.65                    # fase 1: si Snake le golpea sin que acabe de caer, lo que para el golpe (y contraataca)
@@ -45,9 +45,9 @@ module MGNinja
     @spots = spots; @on = true; @busy = false; @hits = 0; @phase = 1
     @state = :chase; @next_jump = now + JUMP_GAP
     o = ninja; o.move_speed = SPEED; o.through = false; o.opacity = 255
-    @mark = Sprite.new(Spriteset_Map.viewport)
-    @mark.bitmap = Bitmap.new(32, 16)
-    [[0, 4, 32, 8], [4, 2, 24, 12], [10, 0, 12, 16]].each { |x, y, w, h| @mark.bitmap.fill_rect(x, y, w, h, Color.new(230, 50, 40, 150)) }
+    @mark = Sprite.new(Spriteset_Map.viewport)                         # su sombra donde va a caer, mientras esta en el aire (gris azulado,
+    @mark.bitmap = Bitmap.new(32, 16)                                  #   semitransparente y con el borde suave, en pixeles de 2)
+    [[0, 4, 32, 8, 50], [4, 2, 24, 12, 50], [10, 0, 12, 16, 50], [4, 4, 24, 8, 100], [10, 2, 12, 12, 100]].each { |x, y, w, h, a| @mark.bitmap.fill_rect(x, y, w, h, Color.new(40, 50, 70, a)) }   # (borde, dentro)
     @mark.ox = 16; @mark.oy = 8; @mark.visible = false
   end
 
@@ -118,7 +118,7 @@ module MGNinja
     end
   end
 
-  # marca la casilla de Snake y, al poco, salta sobre ella
+  # apunta a la casilla de Snake y, al poco, salta sobre ella
   def aim(o)
     @target = player_xy; @state = :aim; @t = now
     o.opacity = 255 if @phase == 2                                   # (se deja ver al atacar)
@@ -209,7 +209,7 @@ module MGNinja
 
   def draw_mark
     return if !@mark
-    @mark.visible = @state == :aim && (now * 6).to_i.even?
+    @mark.visible = @state == :jump
     return if !@mark.visible
     sx, sy = MGMoveAnim.tile_screen(*@target)
     @mark.x = sx; @mark.y = sy - 18; @mark.z = sy - 40
