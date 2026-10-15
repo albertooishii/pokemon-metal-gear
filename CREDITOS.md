@@ -38,13 +38,17 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Iconos de las tarjetas de acceso (Ticket Aurora), de los prismáticos y las gafas térmicas (Silph Scope) y del disco óptico (disco de MT de tipo Acero): iconos de objetos de Pokémon incluidos en Pokémon Essentials, recoloreados (tools/item_icons.py)
 - Barra de la animación VS de Ocelot: la de ROCKETBOSS (hgss_vsBar) y el rótulo VS de Pokémon Essentials, recoloreada (tools/vs_trainer.py)
 
-## Imágenes reales (conversación con Baker; dominio público, gobierno de EE. UU., vía Wikimedia Commons; tools/clips.py)
+## Imágenes reales (conversaciones con Baker y Otacon; dominio público, gobierno de EE. UU., vía Wikimedia Commons; tools/clips.py)
 - Lanzamiento de prueba de un Minuteman III (GT 245, Vandenberg, 9-2-2023): U.S. Space Force, SSgt Draeke Layman
 - Lanzamiento de un Trident II D5LE desde el USS Wyoming (2021): U.S. Navy
 - Fosa de residuos radiactivos de baja actividad del Nevada Test Site: NNSA / Departamento de Energía de EE. UU.
 - Retirada de bidones de residuos en Hanford: Departamento de Energía de EE. UU.
 - Inspección de bidones en Hanford, bidones de residuos transuránicos de Berkeley Lab y bidones embalados para el WIPP: Departamento de Energía de EE. UU.
 - Prueba nuclear Upshot-Knothole "Grable" (1953): Departamento de Defensa / Departamento de Energía de EE. UU.
+- Casas arrasadas en Operation Doorstep (1953) y Operation Cue (1955): Federal Civil Defense Administration / NNSA, Departamento de Energía de EE. UU.
+- B-29 Superfortress en vuelo: Fuerza Aérea de EE. UU.
+- Nube atómica sobre Hiroshima (6-8-1945, NARA 542192 y otra toma): Fuerzas Aéreas del Ejército de EE. UU.
+- Japanimación de la charla de Otacon: capturas de Metal Gear Solid (escenas de Policenauts, Konami) aportadas por el autor
 
 ## Sonido
 - Efectos de Metal Gear Solid (PS1) aportados por el autor: alerta, códec, puertas, objetos

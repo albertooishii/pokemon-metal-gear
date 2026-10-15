@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Clips reales para la conversacion con Baker (MGS1 mete ahi imagenes reales: misiles, bidones de residuos nucleares).
+"""Clips reales para las conversaciones con Baker y con Otacon (MGS1 mete ahi imagenes reales: misiles, bidones de residuos
+nucleares, pruebas nucleares, Hiroshima).
 Fuentes de dominio publico (gobierno de EE. UU., Wikimedia Commons) en work/clips/: se recortan a 4:3, se bajan a
 256x192 (en el juego, x2: la escala de los mapas) y se pixelan con una paleta corta (32 colores, sin tramado), a 15
 fotogramas por segundo. Salen como fotogramas sueltos (Graphics/Pictures/clips/<clip>/NNNN.png) que el plugin MGReel
@@ -20,6 +21,11 @@ CLIPS = {                                                                   # no
     "bidones2": ("hanford_inspeccion.jpg", 3.5, "zoom"),                    # diapositivas de bidones: inspeccion en Hanford,
     "bidones3": ("berkeley_bidones.jpg", 3.5, "paneo"),                     #   bidones en Berkeley Lab y bidones embalados
     "bidones4": ("bidones_wipp.jpeg", 3.5, "zoom"),                         #   para el WIPP
+    "casas": ("doorstep_cue.webm", 364.0, 373.0),                          # casas arrasadas por la onda de una prueba nuclear (Operation
+    "casas2": ("doorstep_cue.webm", 1287.5, 1292.5),                       #   Doorstep, 1953, y Operation Cue, 1955: NNSA, dominio publico)
+    "avion": ("b29_vuelo.jpg", 3.5, "paneo"),                              # un B-29 en vuelo (USAF), Hiroshima desde el aire y el hongo
+    "hiroshima": ("hiroshima_aire.jpg", 3.5, "zoom"),                      #   (NARA 542192, dominio publico)
+    "hongo": ("hiroshima_hongo.jpg", 3.5, "zoom_arriba"),
     "japan1": ("japanimacion_1_emps.webp", 3.5, "paneo"),                   # la japanimacion de la charla de Otacon (capturas de MGS1
     "japan2": ("japanimacion_2.webp", 3.5, "zoom_arriba"),                        #   que aporto el autor: Policenauts, el juego de Kojima;
     "japan3": ("japanimacion_3.webp", 3.5, "paneo"),                        #   referencias/otacon/)

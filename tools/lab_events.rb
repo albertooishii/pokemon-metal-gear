@@ -210,9 +210,9 @@ def lab_otacon_scene(ev)
       script "e = $game_map.events[#{LAB_HAL}]; e.turn_down; e.instance_variable_set(:@character_name, 'otacon_rodillas')"   # (de rodillas, golpea
       se "Player bump"; script "$game_screen.start_shake(3, 10, 6)"    #   el suelo)
       say "Hal: ¡Mierda!... ¡¡Mierda!! ¡Soy un estúpido! Todo es por mi culpa..."
-      reel.call("casas", "bomba")                                      # una explosion nuclear arrasando casas y la prueba de antes
+      reel.call("casas", "casas2", "bomba")                                      # una explosion nuclear arrasando casas y la prueba de antes
       say "Hal: La verdad es... que mi abuelo era parte del Proyecto Manhattan. Y se sintió culpable durante el resto de su vida."
-      reel.call("avion", "hiroshima")                                  # el avion, Hiroshima desde el aire y el hongo
+      reel.call("avion", "hiroshima", "hongo")                                  # el avion, Hiroshima desde el aire y el hongo
       say "Hal: Y mi padre... nació el 6 de agosto de 1945..."
       say "Snake: El día de la bomba de Hiroshima... Dios tiene sentido del humor, ¿no?"
       say "Hal: Tres generaciones de Emmerich. Debemos de tener una maldición de armas nucleares escrita en nuestro ADN."
