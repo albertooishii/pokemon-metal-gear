@@ -46,8 +46,10 @@ def lab_ninja_scene(ev)
         script "MGDetour.walk($game_player, #{hx}, 12); $game_player.turn_up"   # (pasada la esquina de la salita, mirando hacia ellos)
         script "MGCam.look(#{hx}, #{hy + 1}, 1.2)"
         move_nowait LAB_HAL, [:dir_fix_on, [:speed, 2], :up, [:wait, 10], :up]   # Hal, sentado en el suelo, se arrastra de espaldas hasta la pared
-        move LAB_NINJA, [[:speed, 2], [:wait, 8], :up, :up, :up]          #   y el Ninja, con el camuflaje, va a por el
+        move_nowait LAB_NINJA, [[:speed, 2], [:wait, 8], :up, :up, :up]   #   y el Ninja, con el camuflaje, va a por el
+        whisper "Hal", "Ah... aah... N-no... no, no, no..."               # (gimotea bajito mientras retrocede: letra pequena)
         wait_moves
+        whisper "Hal", "Hiii... hiii..."
         wait 20
         script "$game_map.events[#{LAB_PEE}].instance_variable_set(:@character_name, 'otacon_mancha')"   # muerto de miedo, se mea encima: la
         move LAB_PEE, [:through_on, :turn_down, [:wait, 10], :turn_left, [:wait, 10], :turn_right, [:wait, 10], :turn_up]   #   mancha crece
