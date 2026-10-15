@@ -32,7 +32,7 @@ end
 # El Ninja (MGS1, cap. 9): al entrar Snake, el Ninja, con el camuflaje optico, se acerca a Hal, tirado en el suelo junto a la taquilla
 def lab_ninja_scene(ev)
   hx, hy = LP["hal"]; nx, ny = LP["ninja"]; ex, ey = LP["exit"][0]
-  ev[LAB_NINJA] = event(LAB_NINJA, "Ninja", nx, ny, [page, page(graphic: "ninja", dir: 4, opacity: 90, switch: SW_B2_NINJA_GONE), page(switch: SW_NINJA_DONE)])
+  ev[LAB_NINJA] = event(LAB_NINJA, "Ninja", nx, ny, [page, page(graphic: "ninja", dir: 8, opacity: 90, switch: SW_B2_NINJA_GONE), page(switch: SW_NINJA_DONE)])
   ev[LAB_HAL] = event(LAB_HAL, "Otacon", hx, hy, [page, page(graphic: "otacon_suelo", dir: 2, switch: SW_B2_NINJA_GONE), page(self_sw: "A"),   # (A: en la taquilla;
                                                   page(switch: SW_NINJA_DONE), page(switch: SW_B1O_MERYL)])   #   sale en su escena y se va con el camuflaje)
   ev[LAB_PEE] = event(LAB_PEE, "Charco", hx, hy - 1, [page(through: true), page(graphic: "otacon_mancha", dir: 8, through: true, self_sw: "A")])
@@ -43,7 +43,8 @@ def lab_ninja_scene(ev)
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"
       }, proc {
         # los tres en la columna pegada a la salita (x 8): Hal arriba, contra la pared; el Ninja debajo; Snake llega desde la esquina
-        script "MGDetour.walk($game_player, #{hx}, 12); $game_player.turn_up"   # (pasada la esquina de la salita, mirando hacia ellos)
+        script "MGDetour.walk($game_player, $game_player.x, 12); MGDetour.walk($game_player, #{hx}, 12); $game_player.turn_up"   # (recto hacia arriba y,
+                                                                  #   rodeando la salita, hasta pasada su esquina, mirando hacia ellos)
         script "MGCam.look(#{hx}, #{hy + 1}, 1.2)"
         move_nowait LAB_HAL, [:dir_fix_on, [:speed, 2], :up, [:wait, 10], :up]   # Hal, sentado en el suelo, se arrastra de espaldas hasta la pared
         move_nowait LAB_NINJA, [[:speed, 2], [:wait, 8], :up, :up, :up]   #   y el Ninja, con el camuflaje, va a por el
