@@ -533,3 +533,44 @@ class Scene_Map
     MGDoorClose.update
   end
 end
+
+#===============================================================================
+# Menu de depuracion, "Teletransportarse a un mapa": en vez de una casilla al azar, por donde se entra de verdad: si tiene ascensor,
+# delante de su puerta (ascensor.rb); si no, donde deja el primer traslado de otro mapa (puerta, salida...) que lleva a ese; si no hay
+# ninguno, al azar como en Essentials
+#===============================================================================
+module MGWarp
+  module_function
+
+  def entrance(mapid)
+    return [MGElevator::CABINS[mapid][1] + 2, MGElevator::CABINS[mapid][2] + 5] if MGElevator::CABINS[mapid]   # (con ascensor: su puerta)
+    infos = pbLoadMapInfos
+    infos.keys.sort.each do |src|
+      next if src == mapid
+      map = load_data(sprintf("Data/Map%03d.rxdata", src)) rescue next
+      map.events.keys.sort.each do |k|
+        map.events[k].pages.each do |pg|
+          pg.list.each do |c|
+            next if c.code != 201 || c.parameters[0] != 0 || c.parameters[1] != mapid
+            return [c.parameters[2], c.parameters[3]]
+          end
+        end
+      end
+    end
+    nil
+  end
+end
+
+alias __mg_pbWarpToMap pbWarpToMap unless defined?(__mg_pbWarpToMap)
+def pbWarpToMap
+  mapid = pbListScreen(_INTL("WARP TO MAP"), MapLister.new(pbDefaultMap))
+  return nil if mapid <= 0
+  xy = MGWarp.entrance(mapid)
+  return [mapid, *xy] if xy
+  map = Game_Map.new; map.setup(mapid)                                   # (sin entrada conocida: una casilla libre al azar)
+  100.times do
+    x, y = rand(map.width), rand(map.height)
+    return [mapid, x, y] if map.passableStrict?(x, y, 0, $game_player)
+  end
+  [mapid, rand(map.width), rand(map.height)]
+end
