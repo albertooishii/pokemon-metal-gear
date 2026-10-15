@@ -287,9 +287,11 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = GALLADE,17
   Pokemon = GRENINJA,17
   Pokemon = AEGISLASH,18
+      Moves = SHADOWCLAW,FURYCUTTER,SHADOWSNEAK,AUTOTOMIZE
   Pokemon = KINGAMBIT,18
   Pokemon = IRONVALIANT,18
   Pokemon = CERULEDGE,20
+      Moves = SHADOWCLAW,FIRESPIN,WILLOWISP,NIGHTSHADE
   #-------------------------------
   [MERYL,misteriosa]
   Pokemon = GROWLITHE,14
