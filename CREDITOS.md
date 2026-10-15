@@ -46,8 +46,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Inspección de bidones en Hanford, bidones de residuos transuránicos de Berkeley Lab y bidones embalados para el WIPP: Departamento de Energía de EE. UU.
 - Prueba nuclear Upshot-Knothole "Grable" (1953): Departamento de Defensa / Departamento de Energía de EE. UU.
 - Casas arrasadas en Operation Doorstep (1953) y Operation Cue (1955): Federal Civil Defense Administration / NNSA, Departamento de Energía de EE. UU.
-- B-29 Superfortress en vuelo: Fuerza Aérea de EE. UU.
-- Nube atómica sobre Hiroshima (6-8-1945, NARA 542192 y otra toma): Fuerzas Aéreas del Ejército de EE. UU.
+- B-29 en vuelo y la explosión atómica filmada desde el aire: "Tale of Two Cities" (Army-Navy Screen Magazine n.º 74, War Department, 1946)
 - Japanimación de la charla de Otacon: capturas de Metal Gear Solid (escenas de Policenauts, Konami) aportadas por el autor
 
 ## Sonido

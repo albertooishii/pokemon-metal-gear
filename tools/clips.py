@@ -23,9 +23,9 @@ CLIPS = {                                                                   # no
     "bidones4": ("bidones_wipp.jpeg", 3.5, "zoom"),                         #   para el WIPP
     "casas": ("doorstep_cue.webm", 364.0, 373.0),                          # casas arrasadas por la onda de una prueba nuclear (Operation
     "casas2": ("doorstep_cue.webm", 1287.5, 1292.5),                       #   Doorstep, 1953, y Operation Cue, 1955: NNSA, dominio publico)
-    "avion": ("b29_vuelo.jpg", 3.5, "paneo"),                              # un B-29 en vuelo (USAF), Hiroshima desde el aire y el hongo
-    "hiroshima": ("hiroshima_aire.jpg", 3.5, "zoom"),                      #   (NARA 542192, dominio publico)
-    "hongo": ("hiroshima_hongo.jpg", 3.5, "zoom_arriba"),
+    "avion": ("two_cities.webm", 558.0, 565.0),                            # un B-29 en vuelo sobre las nubes, la bola de fuego desde el
+    "hiroshima": ("two_cities.webm", 592.0, 598.0),                        #   aire y el hongo ("Tale of Two Cities", War Department, 1946,
+    "hongo": ("two_cities.webm", 598.0, 606.0),                            #   dominio publico; la toma aerea es la de Nagasaki)
     "japan1": ("policenauts_1.webp", 2.5, "paneo"),                         # la japanimacion de la charla de Otacon: escenas de Policenauts
     "japan2": ("policenauts_2.webp", 2.5, "zoom_arriba"),                   #   (el juego de Kojima) tal como salen en MGS1, capturas que
     "japan3": ("policenauts_3.webp", 2.5, "zoom"),                          #   aporto el autor (referencias/otacon/)
