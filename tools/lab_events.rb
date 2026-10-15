@@ -83,7 +83,7 @@ def lab_ninja_scene(ev)
         say "Ninja: ¡Ja! Bien... Puede mirar desde ahí dentro."
         say "Snake: Le necesito. Ni se te ocurra tocarle."
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"
-        script 'MGIntro.instructions(["El Ninja salta sobre ti: la casilla donde va a caer se marca en rojo. ¡Apártate!", "Cuando cae, se queda un momento quieto: ponte a su lado, mírale y pulsa el botón A para golpearle.", "Después se hará invisible y se esconderá. Las gafas térmicas te ayudarán a encontrarlo.", "Tres golpes en cada parte y empezará el combate Pokémon."])'
+        script 'MGIntro.instructions(["El Ninja salta sobre ti: la casilla donde va a caer se marca en rojo. ¡Apártate!", "Cuando cae, se queda un momento quieto: ponte a su lado y pulsa el botón A para golpearle. Si le atacas en otro momento, te parará el golpe.", "Después se hará invisible y se esconderá. Las gafas térmicas te ayudarán a encontrarlo.", "Tres golpes en cada parte y empezará el combate Pokémon."])'
       })
       script "MGNinja.start(#{HIDE_SPOTS.inspect})"
       self_switch "A", true

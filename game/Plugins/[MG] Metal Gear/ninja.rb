@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: la pelea con el Ninja antes del combate (MGS1, el laboratorio de Otacon). Dos fases, como en MGS1:
 #   1. Mano a mano: el Ninja va a por Snake y, de vez en cuando, se para, marca en el suelo la casilla de Snake y salta sobre
 #      ella; si Snake sigue ahi al caer, sus Pokemon pierden vida (nunca de la mitad para abajo) y sale despedido. Al caer se queda
-#      un momento quieto: si Snake esta pegado a el, mirandole, y pulsa A, le golpea.
+#      un momento quieto: si Snake esta pegado a el y pulsa A, le golpea. En otro momento, casi siempre le para el golpe y contraataca.
 #   2. Camuflaje optico: invisible (con las gafas termicas se le ve en rojo), escondido en un rincon del laboratorio. Cada poco
 #      vuelve a saltar sobre Snake y se esconde en otro sitio. Si Snake lo encuentra (pegado a el, mirandole, boton A), le golpea.
 # Tres golpes en cada fase y empieza el combate Pokemon (cada golpe le quita a su equipo un poco de vida, como el C4 a Ocelot).
@@ -14,9 +14,10 @@ module MGNinja
   SPEED = 3                       # (como Snake andando: le sigue sin pararse, sin echarsele encima)
   HITS = 3                        # golpes de cada fase
   JUMP_HIT = 1.0 / 8              # lo que quita su salto si cae encima
-  AIM_TIME = [nil, 0.8, 1.1]      # (por fase) lo que tarda en saltar desde que marca la casilla
+  AIM_TIME = [nil, 0.6, 1.1]      # (por fase) lo que tarda en saltar desde que marca la casilla
   RECOVER = 1.3                   # quieto al caer: se le puede golpear
-  JUMP_GAP = 2.4                  # fase 1: segundos entre salto y salto
+  JUMP_GAP = 1.4                  # fase 1: segundos entre salto y salto
+  PARRY = 0.65                    # fase 1: si Snake le golpea sin que acabe de caer, lo que para el golpe (y contraataca)
   HIDE_TIME = 10.0                # fase 2: segundos quieto en su escondite antes de ir a por Snake
   CAMO = 10                       # opacidad con el camuflaje optico (casi invisible); con las gafas termicas, mas y en rojo
   CAMO_GOGGLES = 150
@@ -168,6 +169,7 @@ module MGNinja
     return false if @busy || !can_punch?
     p = $game_player; o = ninja
     p.turn_generic(o.x > p.x ? 6 : o.x < p.x ? 4 : o.y > p.y ? 2 : 8)  # (se vuelve hacia el)
+    return parry(o, p) if @phase == 1 && @state != :recover && rand < PARRY
     @busy = true
     begin
       @hits += 1
@@ -187,6 +189,16 @@ module MGNinja
     ensure
       @busy = false
     end
+    true
+  end
+
+  # fase 1: le para el golpe con la espada y contraataca (Snake sale despedido) y, enseguida, salta sobre el
+  def parry(o, p)
+    o.turn_toward_player
+    pbSEPlay("Vs sword"); $game_screen.start_shake(4, 12, 6)
+    pbMGHurtParty(JUMP_HIT / 2)
+    knock(p, o, 2)
+    @state = :chase; @next_jump = now + 0.4
     true
   end
 
