@@ -11,6 +11,7 @@ SW_NINJA_DONE = 169                                              # el Ninja, ven
 LAB_SC, LAB_NINJA, LAB_HAL = 20, 21, 22
 LOCKERS_EV = [30, 31]
 LAB_OTA = 23                                                     # la escena de Otacon                                # (los de ninja.rb: MGNinja::SCENE_EV, NINJA_EV)
+LAB_PEE = 19                                                     # la mancha de Hal (tools/otacon_mancha.py), en la casilla de debajo de el
 HIDE_SPOTS = [[2, 4], [6, 3], [8, 3], [11, 3], [13, 4], [27, 4], [12, 11], [23, 11], [27, 9], [22, 13], [28, 15], [1, 12]]   # recovecos donde se
                                                                  #   esconde el Ninja (el primero, el de MGS1: entre la mesa y los servidores)
 LP = JSON.parse(File.read("work/blocks/lab_points.json"))
@@ -34,6 +35,7 @@ def lab_ninja_scene(ev)
   ev[LAB_NINJA] = event(LAB_NINJA, "Ninja", nx, ny, [page, page(graphic: "ninja", dir: 4, opacity: 90, switch: SW_B2_NINJA_GONE), page(switch: SW_NINJA_DONE)])
   ev[LAB_HAL] = event(LAB_HAL, "Otacon", hx, hy, [page, page(graphic: "otacon_suelo", dir: 2, switch: SW_B2_NINJA_GONE), page(self_sw: "A"),   # (A: en la taquilla;
                                                   page(switch: SW_NINJA_DONE), page(switch: SW_B1O_MERYL)])   #   sale en su escena y se va con el camuflaje)
+  ev[LAB_PEE] = event(LAB_PEE, "Charco", hx, hy - 1, [page(through: true), page(graphic: "otacon_mancha", dir: 8, through: true, self_sw: "A")])
   ev[LAB_SC] = event(LAB_SC, "Escena del Ninja", 0, 0, [page,
     page(trigger: 3, switch: SW_B2_NINJA_GONE, list: cmds {
       script "$PokemonGlobal.mg_entrance = [#{LAB}, #{ex}, #{ey}, 8]"   # (si cae contra el Ninja, CONTINUAR le deja en la entrada)
@@ -46,7 +48,11 @@ def lab_ninja_scene(ev)
         move_nowait LAB_HAL, [:dir_fix_on, [:speed, 2], :up, [:wait, 10], :up]   # Hal, sentado en el suelo, se arrastra de espaldas hasta la pared
         move LAB_NINJA, [[:speed, 2], [:wait, 8], :up, :up, :up]          #   y el Ninja, con el camuflaje, va a por el
         wait_moves
-        wait 30
+        wait 20
+        script "$game_map.events[#{LAB_PEE}].instance_variable_set(:@character_name, 'otacon_mancha')"   # muerto de miedo, se mea encima: la
+        move LAB_PEE, [:through_on, :turn_down, [:wait, 10], :turn_left, [:wait, 10], :turn_right, [:wait, 10], :turn_up]   #   mancha crece
+        script "$game_self_switches[[#{LAB}, #{LAB_PEE}, 'A']] = true; $game_map.need_refresh = true"   # (y ahi se queda)
+        wait 20
         move LAB_NINJA, [[:opacity, 150], [:wait, 4], [:opacity, 210], [:wait, 4], [:opacity, 255]]   # (se hace visible delante de el)
         say "Hal: ¿Camuflaje óptico? ¿Quién es usted?"
         say "Ninja: ¿Dónde está mi amigo?"
