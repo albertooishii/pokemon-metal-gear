@@ -122,10 +122,16 @@ def meryl_return_events(ev)
       say "Snake: No hay héroes en la guerra. Todos los que conozco o están muertos... o en prisión."
       say "Meryl: Pero Snake. Eres un héroe. ¿No es así?"
       say "Snake: Soy un hombre que hace bien lo que sabe. Sólo cuando burlo a la muerte en el campo de batalla me siento vivo."
+      # van hacia los lavabos (ella delante, Snake detras, con una casilla entre los dos): lo del culo, con Snake detras de ella
+      script "e = $game_map.events[46]; e.through = false; MGDetour.run(e, $game_player.x - 4, $game_player.y + 1, 2)"
+      move_nowait -1, [[:speed, 2], [:wait, 16], :down, :left, :left, :turn_left]
       say "Meryl: ... En fin. ¿Cómo me has reconocido disfrazada?"
       say "Snake: Nunca olvido a una dama."
+      wait_moves
+      move 46, [:turn_left]
       say "Meryl: Hay algo de mí que te gusta, ¿no es cierto?"
       say "Snake: Sí, tienes un culo estupendo."
+      move 46, [:turn_right]
       say "Meryl: ¿Culo? Ah, ya veo... primero mis ojos y ahora el culo. ¿Y luego qué?"
       say "Snake: En la batalla uno nunca piensa en lo que viene luego."
       if_script(egg) {                                                 # (en ropa interior: ahora se viste)
