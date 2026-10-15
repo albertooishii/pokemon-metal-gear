@@ -40,6 +40,7 @@ module MGAction
     return "Estrangular" if strangle_target
     return _INTL("Enviar a {1}", MGElectric.runner.name) if MGPokeRun.at_edge?   # (al borde del suelo electrificado: electrico.rb)
     return "Granada" if MGTank.grenade_ready?                          # (el tanque de Raven, tanque.rb)
+    return "Golpear" if MGNinja.can_punch?                            # (el Ninja, a su lado: ninja.rb)
     e = events_in_front.find { |ev| LABELS.key?(name(ev)) && usable?(ev) && ev.trigger == 0 && !(ev.name =~ /Item|Vial/ && ev.character_name == "") &&   # (lo que se
                                     # usa andando, como la compuerta abierta, sin aviso)
                                     !(ev.name == "Puerta" && $PokemonGlobal.bridge == 0 && MGBridge.data[$game_map.map_id]) &&   # (desde debajo de la pasarela no)

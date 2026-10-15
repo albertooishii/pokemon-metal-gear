@@ -18,7 +18,7 @@ module MGNinja
   RECOVER = 1.3                   # quieto al caer: se le puede golpear
   JUMP_GAP = 2.4                  # fase 1: segundos entre salto y salto
   HIDE_TIME = 10.0                # fase 2: segundos quieto en su escondite antes de ir a por Snake
-  CAMO = 22                       # opacidad con el camuflaje optico (apenas se adivina); con las gafas termicas, mas y en rojo
+  CAMO = 10                       # opacidad con el camuflaje optico (casi invisible); con las gafas termicas, mas y en rojo
   CAMO_GOGGLES = 150
   PEAK = 3                        # alto del salto, en casillas (cae con fuerza)
   STEP_DELAY = 0.22               # pausa entre paso y paso al perseguir (no va pegado a los talones de Snake)
@@ -53,7 +53,7 @@ module MGNinja
 
   def stop
     @on = false
-    @mark&.dispose; @mark = nil; @hint&.dispose; @hint = nil; @hint_vp&.dispose; @hint_vp = nil
+    @mark&.dispose; @mark = nil
   end
 
   def finish
@@ -79,7 +79,6 @@ module MGNinja
     return if !active? || pbMapInterpreterRunning?
     o = ninja
     o.opacity = (MGMines.goggles? ? CAMO_GOGGLES : CAMO) if %i[hidden stalk].include?(@state)   # (camuflaje optico; con las gafas, su calor)
-    draw_hint
     draw_mark
     case @state
     when :chase  then chase(o)
@@ -190,24 +189,9 @@ module MGNinja
     true
   end
 
-  def can_punch?                                                      # (el Ninja en la casilla de al lado de Snake, y no en el aire;
-    return false if !active? || $game_player.moving? || @state == :jump   #   sin mirar @busy: el aviso se pinta dentro de tick)
+  def can_punch?                                                      # (el Ninja en la casilla de al lado de Snake, y no en el aire; con
+    return false if !active? || $game_player.moving? || @state == :jump   #   su aviso, "A Golpear", el de accion.rb)
     dist([ninja.x, ninja.y], player_xy) == 1
-  end
-
-  # el boton A sobre Snake cuando puede golpear (como los botones de la GBA: un circulo con la A)
-  def draw_hint
-    if !@hint || @hint.disposed?
-      @hint_vp ||= Viewport.new(0, 0, Graphics.width, Graphics.height); @hint_vp.z = 99_000   # (su propio visor: encima de todo)
-      @hint = Sprite.new(@hint_vp); b = Bitmap.new(22, 22); @hint.bitmap = b
-      b.fill_rect(5, 1, 12, 20, Color.new(60, 64, 72)); b.fill_rect(1, 5, 20, 12, Color.new(60, 64, 72)); b.fill_rect(3, 3, 16, 16, Color.new(60, 64, 72))
-      b.fill_rect(6, 2, 10, 18, Color.new(150, 156, 168)); b.fill_rect(2, 6, 18, 10, Color.new(150, 156, 168)); b.fill_rect(4, 4, 14, 14, Color.new(150, 156, 168))
-      b.font.size = 18; b.font.bold = true; b.font.color = Color.new(250, 250, 250); b.draw_text(0, 0, 22, 22, "A", 1)
-      @hint.ox = 11; @hint.oy = 22
-    end
-    @hint.visible = can_punch?
-    return if !@hint.visible
-    @hint.x = $game_player.screen_x; @hint.y = $game_player.screen_y - 70   # (encima de la cabeza)
   end
 
   def draw_mark
