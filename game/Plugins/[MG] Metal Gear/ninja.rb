@@ -17,7 +17,7 @@ module MGNinja
   AIM_TIME = [nil, 0.6, 1.1]      # (por fase) lo que tarda en saltar desde que apunta
   RECOVER = 1.3                   # quieto al caer: se le puede golpear
   JUMP_GAP = 1.4                  # fase 1: segundos entre salto y salto
-  PARRY = 0.65                    # fase 1: si Snake le golpea sin que acabe de caer, lo que para el golpe (y contraataca)
+  PARRY = 0.8                     # fase 1: si Snake le golpea sin que acabe de caer, lo que para el golpe (y contraataca)
   HIDE_TIME = 10.0                # fase 2: segundos quieto en su escondite antes de ir a por Snake
   CAMO = 10                       # opacidad con el camuflaje optico (casi invisible); con las gafas termicas, mas y en rojo
   CAMO_GOGGLES = 150
@@ -184,7 +184,7 @@ module MGNinja
         @phase = 2; hide(o, @spots[0])
         MGCam.look(*@spots[0], 0.9); pbWait(0.8); MGCam.back(0.9)           # (la camara enfoca donde se esconde, como en MGS1)
       elsif @phase == 2 then hide(o)
-      else @state = :recover; @t = now; @next_jump = now + RECOVER + JUMP_GAP
+      else @state = :chase; @next_jump = now + 0.6                    # (no se queda quieto: va a por el y salta enseguida)
       end
     ensure
       @busy = false
