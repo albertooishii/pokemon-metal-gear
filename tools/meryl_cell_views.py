@@ -6,10 +6,15 @@ la del Jefe DARPA (grate_b1_jefe, fija) y la de la mujer (Meryl). Tres ejercicio
                abajo medio brazo hasta el codo
   meryl_egg  : abdominales en ropa interior (easter egg)
 Se dibuja a la resolucion de pantalla (x2) desde los sprites aprobados (work/gemini/b1/). Salida:
-game/Graphics/Pictures/grate_<vista>_<0-3>.png (sin barrotes: los pone el plugin). Uso: python3 tools/meryl_cell_views.py"""
+game/Graphics/Pictures/grate_<vista>_<0-3>.png (sin barrotes: los pone el plugin) y los charsets del catre; sin --install, en
+work/capturas/celda_meryl/ para verlos. Meryl vestida, con su ropa de MGS1 (las fuentes *_gris: tools/meryl_ropa.py).
+Uso: python3 tools/meryl_cell_views.py [--install]"""
+import os, sys
 from PIL import Image
 G = 32                                                                       # casilla en pixeles de pantalla
 SRC = "work/gemini/b1/"
+PICS, CHARS = ("game/Graphics/Pictures/", "game/Graphics/Characters/") if "--install" in sys.argv else ("work/capturas/celda_meryl/",) * 2
+os.makedirs(PICS, exist_ok=True)
 base = Image.open("work/blocks/b1_preview.png").convert("RGBA")
 cell = Image.open("work/blocks/door_cell.png").convert("RGBA")
 import json
@@ -37,14 +42,14 @@ def view(spr, tx):
 jefe = base.copy(); jefe.alpha_composite(cell.crop((0, 0, 36, 60)), (16 * G + 16 - 18, 10 * G - 60))
 c = jefe.crop((11 * G, 1 * G, 19 * G, 10 * G)).rotate(-90, expand=True)
 v = Image.new("RGBA", (512, 384), (11, 14, 18, 255)); v.alpha_composite(c, ((512 - c.width) // 2 - 3, (384 - c.height) // 2 + 30))   # (el Jefe, entre barrotes)
-v.convert("RGB").save("game/Graphics/Pictures/grate_b1_jefe.png")
+v.convert("RGB").save(PICS + "grate_b1_jefe.png")
 SIT = [(1.0, 1.0, 1.0), (1.02, 0.92, 0.97), (1.04, 0.84, 0.94), (1.02, 0.92, 0.97)]
-N, E, LI, HA = frame("meryl_normal", 0), frame("meryl_egg", 0), single("meryl_back_little"), single("meryl_back_half")
+N, E, LI, HA = frame("meryl_normal_gris", 0), frame("meryl_egg", 0), single("meryl_back_little_gris"), single("meryl_back_half_gris")
 views = {"meryl_situp": [view(situp(N, *p), 19) for p in SIT],
          "meryl_egg": [view(situp(E, *p), 19) for p in SIT],
          "meryl_push": [view(pushup(LI, 1.05), 20), view(pushup(LI, 1.025), 20), view(pushup(HA, 1.0), 20), view(pushup(LI, 1.025), 20)]}
 for name, frames in views.items():
-    for k, f in enumerate(frames): f.convert("RGB").save(f"game/Graphics/Pictures/grate_{name}_{k}.png")
+    for k, f in enumerate(frames): f.convert("RGB").save(f"{PICS}grate_{name}_{k}.png")
 print("vistas de la celda de Meryl listas")
 
 # en el mapa (B1), la mujer en su catre haciendo abdominales: los mismos fotogramas sin girar, como charset (4x4 de 96x96,
@@ -54,5 +59,5 @@ for name, spr in (("meryl_situp", N), ("meryl_egg_situp", E)):
     for c, p in enumerate(SIT):
         f = situp(spr, *p)
         for r in range(4): sh.alpha_composite(f.crop((0, 0, 96, 88)), (c * 96, r * 96 + 8))
-    sh.save(f"game/Graphics/Characters/{name}.png")
+    sh.save(f"{CHARS}{name}.png")
 print("charsets de Meryl en el catre listos")
