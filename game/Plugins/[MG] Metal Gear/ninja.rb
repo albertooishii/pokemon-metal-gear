@@ -30,7 +30,7 @@ module MGNinja
   HIT_LINES = [_INTL("Ninja: Bien. Ahora luchemos como guerreros. Mano a mano, es la base de todo combate."),
                _INTL("Ninja: Sólo un idiota confía su vida a un arma."),
                _INTL("Ninja: ¡Bien hecho, Snake!"),
-               _INTL("Ninja: ¡Ugh! Me has encontrado..."),
+               nil,                                                    # (el cuarto, sin frase)
                _INTL("Ninja: ¿Cómo antes? He esperado mucho este dolor..."),
                _INTL("Ninja: ¡Dame más fuerte!")]
   module_function
@@ -46,7 +46,7 @@ module MGNinja
   # servidores de la izquierda)
   def start(spots)
     pbBGMPlay("Duel")
-    @spots = spots; @on = true; @busy = false; @hits = 0; @phase = 1
+    @spots = spots; @on = true; @busy = false; @hits = 0; @phase = 1; @hides = 0; @taunted = false
     @state = :roam; @goal = nil; @chaff = false
     o = ninja; o.move_speed = RUN_SPEED; o.through = false; o.opacity = 255
     @tiles = (0...$game_map.width).to_a.product((0...$game_map.height).to_a).select { |x, y| free?(x, y) }   # (por donde corre)
@@ -144,6 +144,9 @@ module MGNinja
     o.opacity = 255 if @phase == 2                                   # (se deja ver al atacar)
     o.turn_toward_player
     pbSEPlay("Vs sword")
+    if @phase == 2 && !@taunted                                        # (la primera vez que le ataca invisible)
+      @taunted = true; pbMessage(_INTL("Ninja: ¿Hacia dónde miras?")); @t = now
+    end
   end
 
   def jump(o)                                                         # alto (PEAK casillas) y sin prisa: se ve venir y cae con fuerza
@@ -182,6 +185,7 @@ module MGNinja
     spot ||= @spots[1..].reject { |s| s == [o.x, o.y] }.sort_by { |s| -dist(s, player_xy) }.first(4).sample
     o.moveto(*spot); o.turn_down
     @state = :hidden; @t = now; @near_since = nil
+    pbMessage(_INTL("Ninja: ¡Aquí estoy, Snake!")) if (@hides += 1) == 2    # (la segunda vez que se esconde, le llama)
   end
 
   # boton A: un golpe si el Ninja esta justo delante de Snake, en cualquier momento salvo en el aire (si estaba marcando, no salta)
@@ -196,7 +200,7 @@ module MGNinja
       pbSEPlay("Battle damage super"); $game_screen.start_shake(4, 10, 6)
       o.opacity = 255; o.turn_toward_player
       knock(o, p, 2) if @phase == 1
-      pbMessage(HIT_LINES[@hits - 1])
+      pbMessage(HIT_LINES[@hits - 1]) if HIT_LINES[@hits - 1]
       if @hits >= HITS * 2 then finish
       elsif @hits == HITS                                           # fin de la fase 1: el camuflaje optico
         pbMessage(_INTL("Ninja: Snake, date prisa y cógeme."))
@@ -215,7 +219,10 @@ module MGNinja
   # fase 1: le para el golpe con la espada y contraataca (Snake sale despedido) y vuelve a correr
   def parry(o, p)
     o.turn_toward_player
-    pbSEPlay("Vs sword"); $game_screen.start_shake(4, 12, 6)
+    pbSEPlay("Vs sword")
+    if @phase == 2 && !@taunted                                        # (la primera vez que le ataca invisible)
+      @taunted = true; pbMessage(_INTL("Ninja: ¿Hacia dónde miras?")); @t = now
+    end; $game_screen.start_shake(4, 12, 6)
     pbMGHurtParty(JUMP_HIT / 2)
     knock(p, o, 2)
     @state = :roam; @goal = nil
