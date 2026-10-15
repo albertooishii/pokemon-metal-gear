@@ -123,8 +123,7 @@ def lab_ninja_scene(ev)
       switch SW_NINJA_DONE, true
       wait 20
       say "Snake: Se le ha caído algo..."
-      script "pbReceiveItem(:TM65)"
-      script "MGVial.boss_heal"
+      script "pbReceiveItem(:TM65)"                                     # (los Pokemon se curan al acabar la escena de Otacon, cuando se va)
       script 'MGCodec.open(:campbell, "140.85")'                      # (el Coronel; Naomi, cuando habla ella)
       say "Snake: Gray Fox... Coronel, ese Ninja es Gray Fox. No hay duda de ello. Usted mejor que nadie debería saber que murió en Zanzíbar..."
       say "Naomi: No, debería haber muerto, pero no fue así."
@@ -164,7 +163,8 @@ def lab_otacon_scene(ev)
   ota = ->(on) { "$game_map.events[#{LAB_HAL}].opacity = #{on ? 50 : 255}" }   # (el camuflaje optico: casi transparente, como el Ninja)
   ev[LAB_OTA] = event(LAB_OTA, "Escena de Otacon", 0, 1, [page,
     page(trigger: 3, switch: SW_NINJA_DONE, list: cmds {
-      place = proc { |k| (h, sn = spots[k]); script "e = $game_map.events[#{LAB_HAL}]; e.moveto(#{h[0]}, #{h[1]}); e.turn_generic(#{h[2]}); $game_player.moveto(#{sn[0]}, #{sn[1]}); $game_player.turn_generic(#{sn[2]})" }
+      seat = ->(on) { "$game_map.events[#{LAB_HAL}].instance_variable_set(:@mg_rise, #{on ? -8 : 0})" }   # (sentado: un poco mas arriba, charcos.rb)
+      place = proc { |k| (h, sn = spots[k]); script "e = $game_map.events[#{LAB_HAL}]; e.moveto(#{h[0]}, #{h[1]}); e.turn_generic(#{h[2]}); $game_player.moveto(#{sn[0]}, #{sn[1]}); $game_player.turn_generic(#{sn[2]})"; script seat.(k == :monitors) }
       reel = proc { |*clips| ok = clips.select { |c| Dir.exist?(LAB_CLIPS + c) }; script "MGReel.play(#{ok.inspect})" if ok.any? }   # (los que ya estan)
       script "MGDetour.walk($game_player, #{lx}, #{ly + 2}); $game_player.turn_up"
       say "Snake: ¿Cuánto tiempo se va a quedar ahí?"
@@ -298,7 +298,7 @@ def lab_otacon_scene(ev)
       se "Vs flash"; script ota.(true)                                 # (se pone el camuflaje)
       say "Otacon: Mi frecuencia es 141.12. Hasta luego."
       ex, ey = LP["exit"][0]
-      move LAB_HAL, [:through_on, :down, :through_off]                 # (se levanta de la silla)
+      script seat.(false); move LAB_HAL, [:through_on, :down, :through_off]   # (se levanta de la silla)
       run_out LAB_HAL, ex, ey, speed: 5                                # (y se va corriendo hasta la puerta)
       script "MGVial.boss_heal"
       switch SW_B1O_MERYL, true                                         # (empieza la vuelta al B1; Otacon, en el codec)
