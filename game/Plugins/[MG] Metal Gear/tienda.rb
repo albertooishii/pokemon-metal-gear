@@ -10,8 +10,10 @@ module MGTags
             METALCOAT: 3, KINGSROCK: 3, DRAGONSCALE: 3, UPGRADE: 3, RARECANDY: 5 }],
     [133, { PPUP: 3, PROTECTOR: 3, ELECTIRIZER: 3, MAGMARIZER: 3, REAPERCLOTH: 3, RAZORCLAW: 3, RAZORFANG: 3,   # (tras el
             DUBIOUSDISC: 4, PRISMSCALE: 3, DEEPSEATOOTH: 2, DEEPSEASCALE: 2,                                     #   tanque de Raven)
-            FOCUSSASH: 4, EXPERTBELT: 4, LEFTOVERS: 5, ASSAULTVEST: 6, LIFEORB: 7, CHOICEBAND: 8, CHOICESPECS: 8, CHOICESCARF: 8 }]
+            FOCUSSASH: 4, EXPERTBELT: 4, LEFTOVERS: 5, ASSAULTVEST: 6, LIFEORB: 7, CHOICEBAND: 8, CHOICESPECS: 8, CHOICESCARF: 8 }],
+    [166, :megastones]                                                 # tras la charla con Otacon (el aro): las megapiedras (megaevolucion.rb)
   ]
+  MEGASTONE_PRICE = 6
   module_function
   class << self; attr_accessor :partner; end                          # el otro guardia de un combate doble (combate_doble.rb)
 
@@ -19,7 +21,7 @@ module MGTags
   def spent = ($PokemonGlobal.mg_tags_spent ||= 0)
   def count = taken.size - spent
   def spend(n) = ($PokemonGlobal.mg_tags_spent = spent + n)
-  def prices = STOCK.select { |sw, _| sw.nil? || $game_switches[sw] }.map(&:last).reduce({}, :merge)
+  def prices = STOCK.select { |sw, _| sw.nil? || $game_switches[sw] }.map { |_, st| st == :megastones ? MGMega.shop_stones.to_h { |k| [k, MEGASTONE_PRICE] } : st }.reduce({}, :merge)
 
   # el nombre del soldado, el de su combate (TrainerBattle.start(:GENOMESOLDIER, "Alfa") en su evento)
   def name_of(ev)

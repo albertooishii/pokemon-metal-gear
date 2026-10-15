@@ -6,7 +6,7 @@
 #===============================================================================
 module MGPause
   CONTACTS = { "Mei Ling" => [:meiling, "140.96"], "Coronel" => [:campbell, "140.85"], "Nastasha" => [:nastasha, "141.52"], "Miller" => [:miller, "141.80"],
-               "Naomi" => [:naomi, "140.85"], "Meryl" => [:meryl, "140.15"] }   # Naomi interviene en las llamadas al Coronel (misma frecuencia)
+               "Naomi" => [:naomi, "140.85"], "Meryl" => [:meryl, "140.15"], "Otacon" => [:otacon, "141.12"] }   # Naomi interviene en las llamadas al Coronel (misma frecuencia)
   SW_NASTASHA = 109   # interruptor: el Coronel ya ha dado la frecuencia de Nastasha (sale en el codec)
   SW_MILLER = 111     # interruptor: Miller ya ha llamado (conductos)
   SW_JEFE_MUERTO, SW_MUJER = 119, 120   # el Jefe DARPA ha muerto / la mujer ya ha entrado en la celda (b1_events.rb)
@@ -37,7 +37,7 @@ module MGPause
                "El otro código... si los terroristas también lo descubren...",
                "Snake: Sí.... debo darme prisa y rescatar al Presidente Baker..."]
   }
-  NAMES = { meiling: "Mei Ling", miller: "Miller", nastasha: "Nastasha", meryl: "Meryl" }
+  NAMES = { meiling: "Mei Ling", miller: "Miller", nastasha: "Nastasha", meryl: "Meryl", otacon: "Otacon" }
 
   # Llamadas de una zona tras algo que ha pasado alli (MGS1): mapa => [condicion, {contacto => lineas}] (sin prefijo = el
   # contacto; en las del Coronel puede intervenir otro, como Naomi o Mei Ling, en su misma frecuencia)
@@ -481,6 +481,25 @@ MenuHandlers.add(:pause_menu, :miller, {
       pbMessage(_INTL("Miller: Snake, tiene que pensar. Su mente es su arma más peligrosa. Si las cosas empiezan a complicarse mucho, trate de simplificar sus pensamientos."))
       pbMessage(_INTL("Miller: {1}", MGPause.miller_tip))
       pbMessage(_INTL("Miller: También puede pedirle consejo a Campbell."))
+    end
+    menu.pbRefresh
+    menu.pbShowMenu
+    next false
+  }
+})
+
+# Otacon (MGS1: 141.12, tras su charla del laboratorio): escondido con el camuflaje optico; recuerda la megaevolucion (megaevolucion.rb)
+MenuHandlers.add(:pause_menu, :otacon, {
+  "name"      => proc { next _INTL("Otacon  141.12") },
+  "order"     => 59,
+  "condition" => proc { next $game_switches[166] },
+  "effect"    => proc { |menu|
+    menu.pbHideMenu
+    if (l = MGPause.story_lines(:otacon)) then MGPause.say_lines(:otacon, l)
+    else
+      pbMessage(_INTL("Otacon: Snake, aquí Otacon. Sigo escondido con el camuflaje óptico. Si necesitas algo de Rex o de esta base, pregúntame."))
+      pbMessage(_INTL("Otacon: Y no te olvides de la megaevolución: si tu Pokémon lleva su megapiedra, con el megaaro puedes megaevolucionarlo una vez en cada combate. Elige bien el momento."))
+      pbMessage(_INTL("Otacon: Las otras megapiedras del laboratorio se las llevaron los soldados. Seguro que alguno te las cambia por algo..."))
     end
     menu.pbRefresh
     menu.pbShowMenu

@@ -4,11 +4,13 @@
 require_relative "evlib"
 require_relative "hangar_events"          # item_ball
 require_relative "almacen_events"         # NUKE_B2
+require_relative "almacen_b1_events"      # SW_B1O_MERYL
 require "json"
 LAB = 96
 SW_NINJA_DONE = 169                                              # el Ninja, vencido (huye): sigue la escena de Otacon
 LAB_SC, LAB_NINJA, LAB_HAL = 20, 21, 22
-LOCKERS_EV = [30, 31]                                # (los de ninja.rb: MGNinja::SCENE_EV, NINJA_EV)
+LOCKERS_EV = [30, 31]
+LAB_OTA = 23                                                     # la escena de Otacon                                # (los de ninja.rb: MGNinja::SCENE_EV, NINJA_EV)
 HIDE_SPOTS = [[2, 4], [6, 3], [8, 3], [11, 3], [13, 4], [27, 4], [12, 11], [23, 11], [27, 9], [22, 13], [28, 15], [1, 12]]   # recovecos donde se
                                                                  #   esconde el Ninja (el primero, el de MGS1: entre la mesa y los servidores)
 LP = JSON.parse(File.read("work/blocks/lab_points.json"))
@@ -30,7 +32,8 @@ end
 def lab_ninja_scene(ev)
   hx, hy = LP["hal"]; nx, ny = LP["ninja"]; ex, ey = LP["exit"][0]
   ev[LAB_NINJA] = event(LAB_NINJA, "Ninja", nx, ny, [page, page(graphic: "ninja", dir: 4, opacity: 90, switch: SW_B2_NINJA_GONE), page(switch: SW_NINJA_DONE)])
-  ev[LAB_HAL] = event(LAB_HAL, "Otacon", hx, hy, [page, page(graphic: "otacon_suelo", dir: 2, switch: SW_B2_NINJA_GONE), page(self_sw: "A")])   # (A: en la taquilla)
+  ev[LAB_HAL] = event(LAB_HAL, "Otacon", hx, hy, [page, page(graphic: "otacon_suelo", dir: 2, switch: SW_B2_NINJA_GONE), page(self_sw: "A"),   # (A: en la taquilla;
+                                                  page(switch: SW_NINJA_DONE), page(switch: SW_B1O_MERYL)])   #   sale en su escena y se va con el camuflaje)
   ev[LAB_SC] = event(LAB_SC, "Escena del Ninja", 0, 0, [page,
     page(trigger: 3, switch: SW_B2_NINJA_GONE, list: cmds {
       script "$PokemonGlobal.mg_entrance = [#{LAB}, #{ex}, #{ey}, 8]"   # (si cae contra el Ninja, CONTINUAR le deja en la entrada)
@@ -119,4 +122,83 @@ def lab_ninja_scene(ev)
       self_switch "F", true
     }),
     page(self_sw: "F")])
+  lab_otacon_scene(ev)
+end
+
+# Otacon (MGS1, cap. 10): sale de la taquilla; Metal Gear lleva cabezas nucleares; la llamada a Meryl (el hilo musical); la tarjeta de
+# nivel 4; y, licencia nuestra, el aro de megaevolucion prototipo de ArmsTech y la megapiedra del inicial (megaevolucion.rb). Al final se va
+# con el camuflaje optico y deja su frecuencia (141.12): empieza la vuelta al B1 (SW_B1O_MERYL)
+def lab_otacon_scene(ev)
+  lx, ly = LP["lockers"][1]
+  ev[LAB_OTA] = event(LAB_OTA, "Escena de Otacon", 0, 1, [page,
+    page(trigger: 3, switch: SW_NINJA_DONE, list: cmds {
+      script "MGDetour.walk($game_player, #{lx}, #{ly + 2}); $game_player.turn_up"
+      say "Snake: ¿Cuánto tiempo se va a quedar ahí?"
+      say "Hal: ¿Uh?... ¿Es usted uno de ellos?"
+      say "Snake: No, no lo soy. Siempre trabajo solo."
+      say "Hal: ¿Solo? ¿También es un Otaku?"
+      say "Snake: Venga, salga. No podemos quedarnos aquí."
+      script "MGLocker.npc_exit(#{LAB_HAL}, #{LOCKERS_EV[1]}, 'otacon')"
+      say "Hal: Su uniforme es diferente al de ellos."
+      say "Snake: Usted es el ingeniero jefe de Metal Gear, Hal Emmerich, ¿no?"
+      script 'MGIntro.location("HAL EMMERICH", "Ingeniero jefe de ArmsTech")'
+      say "Hal: ¿Me conoce?"
+      say "Snake: Oí hablar de usted a Meryl."
+      say "Hal: Ah, ¿y ha venido a rescatarme?"
+      say "Snake: No, lo siento. Hay algo que tengo que hacer primero."
+      move LAB_HAL, [[:speed, 2], :left, :turn_down]                    # (cojea)
+      say "Snake: ¿Uh? ¿Está herido?"
+      say "Hal: Estoy bien. Solo me torcí el tobillo cuando trataba de escapar."
+      say "Snake: Necesito información sobre Metal Gear. ¿Para qué está diseñado realmente?"
+      say "Hal: Es un EDM móvil, un equipo de defensa de misiles. Diseñado para derribar misiles nucleares... solo en misiones defensivas, claro."
+      script "$game_screen.start_shake(4, 12, 10)"
+      say "Snake: ¡Falso! ¡Ya sé que Metal Gear no es más que un mortífero artilugio móvil con capacidad nuclear!"
+      say "Hal: ¿Nuclear? ¿De qué me está hablando?"
+      say "Snake: Los terroristas piensan utilizar Metal Gear para lanzar un misil nuclear. ¿Acaso usted no sabía nada? Yo mismo se lo oí decir a su jefe, Baker."
+      say "Hal: No... Todo el armamento lo construyó otro departamento. Y el presidente supervisó en persona el montaje final. Solo sé que está equipado con un cañón Vulcan, un láser y un rail gun..."
+      say "Snake: ¿Un rail gun?"
+      say "Hal: Usa imanes para disparar balas a velocidades muy altas. Está en el brazo derecho de Rex."
+      say "Hal: Pero... ¿será posible? Rivermore trabajaba en un nuevo tipo de arma nuclear. Con superordenadores se puede probar todo en un entorno virtual, pero solo son datos teóricos. Necesitaban datos reales de lanzamiento..."
+      script "$game_map.events[#{LAB_HAL}].instance_variable_set(:@character_name, 'otacon_rodillas')"   # (de rodillas, golpea el suelo)
+      se "Player bump"; script "$game_screen.start_shake(3, 10, 6)"
+      say "Hal: ¡Maldita sea!... ¡¡Maldita sea!! ¡Soy un estúpido! Todo es por mi culpa... Mi abuelo era parte del Proyecto Manhattan. Y mi padre... nació el 6 de agosto de 1945..."
+      say "Snake: El día de la bomba de Hiroshima... Dios tiene sentido del humor, ¿no?"
+      say "Hal: Tres generaciones de Emmerich. Debemos de tener una maldición de armas nucleares escrita en nuestro ADN. Creía que podría usar la ciencia para ayudar a la humanidad... Pero el que acabó siendo utilizado fui yo."
+      say "Snake: Basta ya de llantos. ¿Dónde está Metal Gear?"
+      script "$game_map.events[#{LAB_HAL}].instance_variable_set(:@character_name, 'otacon')"
+      say "Hal: Rex está en la base subterránea de mantenimiento, al norte de la Torre de comunicaciones. Pero queda muy lejos."
+      say "Snake: ¿El sistema de urgencia que anula el código detonador está ahí también?"
+      say "Hal: Sí, en la Sala de Control de la base. Debe darse prisa. Si planeaban un lanzamiento desde el principio, su programa balístico estará completo."
+      say "Snake: Meryl tiene las llaves para anular el código. Conectaremos con ella."
+      # la llamada a Meryl: un hilo musical de fondo, la descubren y se corta
+      script 'MGCodec.open(:meryl, "140.15")'
+      say "Snake: Meryl, el ingeniero está bien."
+      say "Meryl: Es un consuelo."
+      say "Snake: Quiero que se encargue de él. ¿Dónde está ahora?"
+      say "Meryl: Muy cerca."
+      say "Soldado: ¡Allí está! ¡Va por allí!"
+      say "Meryl: ¡Oh, no! ¡Ya me han visto!"
+      script "MGCodec.close"
+      say "Snake: ¡Meryl! ¡¿Qué ha pasado?!"
+      say "Hal: ¿Ha oído algo? ¿No era eso algún tipo de música?"
+      say "Snake: ¿Qué aspecto tenía ella?"
+      say "Hal: Iba vestida con el mismo uniforme verde que los terroristas. Andaba de un modo tan bello... como contoneando el trasero..."
+      say "Snake: Realmente se ha fijado."
+      say "Hal: Si se ha disfrazado como un enemigo, tendrá que contactar con ella cuando esté sola. Y solo hay un lugar del que podamos estar seguros de que está sola."
+      say "Snake: ¿En qué lugar?"
+      say "Hal: No sea tan burro... Tenga, una tarjeta de seguridad. Es seguridad nivel 4."
+      script "pbReceiveItem(:KEYCARD4)"
+      say "Hal: Llámeme Otacon. Viene de Otaku Convención. Me hice científico porque quería fabricar robots como los de los cómics japoneses."
+      # licencia nuestra: la megaevolucion (megaevolucion.rb)
+      say "Otacon: Espere, Snake. Hay algo más. ArmsTech no solo construía a Rex: en otro laboratorio investigaban la megaevolución, el vínculo entre un entrenador y su Pokémon convertido en poder."
+      say "Otacon: Querían usarla como arma. Este es el prototipo de megaaro. Y esta megapiedra reacciona con su Pokémon: con los dos, en combate, puede megaevolucionarlo."
+      script "pbReceiveItem(:MEGARING); pbReceiveItem(MGMega.starter_stone)"
+      say "Snake: ¿Y por qué me lo da?"
+      say "Otacon: Yo creé a Rex. Tengo el derecho... el deber de destruirlo. Y usted va a necesitar toda la ayuda posible."
+      say "Otacon: Si necesita munición o raciones, dígamelo. Con el camuflaje óptico puedo entrar y salir del arsenal sin que me vean. Mi frecuencia es 141.12. Hasta luego."
+      script "MGScene.vanish(#{LAB_HAL}, 1.0)"                        # (el camuflaje optico, como el del Ninja)
+      switch SW_B1O_MERYL, true                                         # (empieza la vuelta al B1; Otacon, en el codec)
+      self_switch "A", true
+    }),
+    page(self_sw: "A")])
 end

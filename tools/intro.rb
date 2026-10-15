@@ -70,7 +70,7 @@ choice(TRIO.map(&:first), TRIO.map { |_, sp, desc|
     script("MGIntro.show_pokemon(#{sp})")
     say("Campbell: #{desc}")
     say("¿Te quedas con este Pokémon?")
-    yesno(proc { script("pbAddPokemon(#{sp}, 5)"); say("Campbell: Buena elección. Cuídelo: se van a necesitar el uno al otro."); script("MGIntro.hide_pokemon") },
+    yesno(proc { script("pbAddPokemon(#{sp}, 5); $PokemonGlobal.mg_starter = #{sp}"); say("Campbell: Buena elección. Cuídelo: se van a necesitar el uno al otro."); script("MGIntro.hide_pokemon") },
           proc { script("MGIntro.hide_pokemon"); jump("Starter") })
   }
 })
