@@ -1,8 +1,9 @@
 #===============================================================================
 # Pokemon Metal Gear: la pelea con el Ninja antes del combate (MGS1, el laboratorio de Otacon). Dos fases, como en MGS1:
-#   1. Mano a mano: el Ninja va a por Snake y, de vez en cuando, se para y salta sobre su casilla (en el aire, su sombra marca donde
-#      va a caer); si Snake sigue ahi al caer, sus Pokemon pierden vida (nunca de la mitad para abajo) y sale despedido. Al caer se queda
-#      un momento quieto: si Snake esta pegado a el y pulsa A, le golpea. En otro momento, casi siempre le para el golpe y contraataca.
+#   1. Mano a mano: el Ninja empieza saltando sobre Snake y luego corre por la sala, lejos de el; si Snake se le acerca, salta sobre su casilla (en el aire, su sombra
+#      marca donde va a caer); si sigue ahi al caer, sus Pokemon pierden vida (nunca de la mitad para abajo) y sale despedido. Al caer
+#      se queda un momento quieto: si Snake esta pegado a el y pulsa A, le golpea. En otro momento, casi siempre le para el golpe y
+#      contraataca. Una granada chaff lo deja aturdido, quieto en su sitio, un rato (como en MGS1).
 #   2. Camuflaje optico: invisible (con las gafas termicas se le ve en rojo), escondido en un rincon del laboratorio. Cada poco
 #      vuelve a saltar sobre Snake y se esconde en otro sitio. Si Snake lo encuentra (pegado a el, mirandole, boton A), le golpea.
 # Tres golpes en cada fase y empieza el combate Pokemon (cada golpe le quita a su equipo un poco de vida, como el C4 a Ocelot).
@@ -11,12 +12,15 @@
 #===============================================================================
 module MGNinja
   MAP, SCENE_EV, NINJA_EV = 96, 20, 21
-  SPEED = 3                       # (como Snake andando: le sigue sin pararse, sin echarsele encima)
+  SPEED = 3                       # fase 2, cuando va a por Snake (como Snake andando: le sigue sin pararse, sin echarsele encima)
+  RUN_SPEED = 4                   # fase 1: corre por la sala (mas rapido que Snake)
+  NEAR = 2                        # fase 1: si Snake se acerca a esta distancia, salta sobre el
+  FLEE = 5                        # fase 1: si Snake se acerca a su destino a esta distancia, cambia de rumbo
+  STUN = 6.0                      # fase 1: segundos aturdido por una granada chaff
   HITS = 3                        # golpes de cada fase
   JUMP_HIT = 1.0 / 8              # lo que quita su salto si cae encima
   AIM_TIME = [nil, 0.6, 1.1]      # (por fase) lo que tarda en saltar desde que apunta
   RECOVER = 1.3                   # quieto al caer: se le puede golpear
-  JUMP_GAP = 1.4                  # fase 1: segundos entre salto y salto
   PARRY = 0.8                     # fase 1: si Snake le golpea sin que acabe de caer, lo que para el golpe (y contraataca)
   HIDE_TIME = 10.0                # fase 2: segundos quieto en su escondite antes de ir a por Snake
   CAMO = 10                       # opacidad con el camuflaje optico (casi invisible); con las gafas termicas, mas y en rojo
@@ -43,8 +47,10 @@ module MGNinja
   def start(spots)
     pbBGMPlay("Duel")
     @spots = spots; @on = true; @busy = false; @hits = 0; @phase = 1
-    @state = :chase; @next_jump = now + JUMP_GAP
-    o = ninja; o.move_speed = SPEED; o.through = false; o.opacity = 255
+    @state = :roam; @goal = nil; @chaff = false
+    o = ninja; o.move_speed = RUN_SPEED; o.through = false; o.opacity = 255
+    @tiles = (0...$game_map.width).to_a.product((0...$game_map.height).to_a).select { |x, y| free?(x, y) }   # (por donde corre)
+    aim(o)                                                             # nada mas empezar, salta sobre Snake; despues, a correr
     @mark = Sprite.new(Spriteset_Map.viewport)                         # su sombra donde va a caer, mientras esta en el aire (gris azulado,
     @mark.bitmap = Bitmap.new(32, 16)                                  #   semitransparente y con el borde suave, en pixeles de 2)
     [[0, 4, 32, 8, 50], [4, 2, 24, 12, 50], [10, 0, 12, 16, 50], [4, 4, 24, 8, 100], [10, 2, 12, 12, 100]].each { |x, y, w, h, a| @mark.bitmap.fill_rect(x, y, w, h, Color.new(40, 50, 70, a)) }   # (borde, dentro)
@@ -82,15 +88,22 @@ module MGNinja
     o = ninja
     o.opacity = (MGMines.goggles? ? CAMO_GOGGLES : CAMO) if %i[hidden stalk].include?(@state)   # (camuflaje optico; con las gafas, su calor)
     draw_mark
+    @chaff = false if !MGChaff.active?                                # granada chaff: aturdido (si salta, al caer), una vez por granada
+    if @phase == 1 && MGChaff.active? && !@chaff && %i[roam recover].include?(@state)
+      @chaff = true; @state = :stunned; @stun_until = now + STUN
+    end
     case @state
-    when :chase  then chase(o)
+    when :roam   then roam(o)
+    when :stunned
+      o.turn_generic([2, 4, 6, 8].sample) if (now * 3).to_i != @look_t && (@look_t = (now * 3).to_i)   # (mira a todos lados, perdido)
+      (@state = :roam; @goal = nil) if now >= @stun_until
     when :aim    then jump(o) if now >= @t + AIM_TIME[@phase]
     when :jump   then land(o) if !o.jumping?
     when :recover
       return if now < @t + RECOVER
-      @phase == 1 ? (@state = :chase; @next_jump = now + JUMP_GAP + rand) : hide(o)
+      @phase == 1 ? (@state = :roam; @goal = nil) : hide(o)
     when :hidden then lurk(o)
-    when :stalk  then chase(o)
+    when :stalk  then stalk(o)
     end
   end
 
@@ -106,16 +119,23 @@ module MGNinja
     end
   end
 
-  # va a por Snake y, ya pegado a el (en la casilla de al lado), salta sobre el; nunca desde lejos
-  def chase(o)
+  # fase 1: corre por la sala hacia una casilla lejos de Snake (otra al llegar o si Snake se le pone en medio); si Snake se le acerca,
+  # salta sobre el
+  def roam(o)
     return if o.moving?
-    d = dist([o.x, o.y], player_xy)
-    if d == 1 && (@state == :stalk || now >= @next_jump) then aim(o)
-    elsif d == 1 then o.turn_toward_player                            # (pegado a el, esperando a poder saltar)
-    else
-      dir = MGGuard.step_toward(o, *player_xy)
-      o.move_generic(dir) if dir
-    end
+    return aim(o) if dist([o.x, o.y], player_xy) <= NEAR
+    @goal = nil if @goal == [o.x, o.y] || (@goal && dist(@goal, player_xy) < FLEE)
+    @goal ||= @tiles.max_by(20) { |t| dist(t, player_xy) }.sample     # (una de las mas alejadas de Snake: huye de el)
+    dir = @goal && MGGuard.step_toward(o, *@goal)
+    dir ? o.move_generic(dir) : @goal = nil
+  end
+
+  # fase 2: sale del escondite a por Snake y, ya pegado a el (en la casilla de al lado), salta sobre el; nunca desde lejos
+  def stalk(o)
+    return if o.moving?
+    return aim(o) if dist([o.x, o.y], player_xy) == 1
+    dir = MGGuard.step_toward(o, *player_xy)
+    o.move_generic(dir) if dir
   end
 
   # apunta a la casilla de Snake y, al poco, salta sobre ella
@@ -169,7 +189,7 @@ module MGNinja
     return false if @busy || !can_punch?
     p = $game_player; o = ninja
     p.turn_generic(o.x > p.x ? 6 : o.x < p.x ? 4 : o.y > p.y ? 2 : 8)  # (se vuelve hacia el)
-    return parry(o, p) if @phase == 1 && @state != :recover && rand < PARRY
+    return parry(o, p) if @phase == 1 && !%i[recover stunned].include?(@state) && rand < PARRY
     @busy = true
     begin
       @hits += 1
@@ -181,10 +201,10 @@ module MGNinja
       elsif @hits == HITS                                           # fin de la fase 1: el camuflaje optico
         pbMessage(_INTL("Ninja: Snake, date prisa y cógeme."))
         8.downto(0) { |k| o.opacity = k * 30; pbWait(0.04) }
-        @phase = 2; hide(o, @spots[0])
+        @phase = 2; o.move_speed = SPEED; hide(o, @spots[0])
         MGCam.look(*@spots[0], 0.9); pbWait(0.8); MGCam.back(0.9)           # (la camara enfoca donde se esconde, como en MGS1)
       elsif @phase == 2 then hide(o)
-      else @state = :chase; @next_jump = now + 0.6                    # (no se queda quieto: va a por el y salta enseguida)
+      elsif @state != :stunned then @state = :roam; @goal = nil      # (vuelve a correr; aturdido, sigue quieto)
       end
     ensure
       @busy = false
@@ -192,13 +212,13 @@ module MGNinja
     true
   end
 
-  # fase 1: le para el golpe con la espada y contraataca (Snake sale despedido) y, enseguida, salta sobre el
+  # fase 1: le para el golpe con la espada y contraataca (Snake sale despedido) y vuelve a correr
   def parry(o, p)
     o.turn_toward_player
     pbSEPlay("Vs sword"); $game_screen.start_shake(4, 12, 6)
     pbMGHurtParty(JUMP_HIT / 2)
     knock(p, o, 2)
-    @state = :chase; @next_jump = now + 0.4
+    @state = :roam; @goal = nil
     true
   end
 
