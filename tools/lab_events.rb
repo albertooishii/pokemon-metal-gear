@@ -9,7 +9,8 @@ LAB = 96
 SW_NINJA_DONE = 169                                              # el Ninja, vencido (huye): sigue la escena de Otacon
 LAB_SC, LAB_NINJA, LAB_HAL = 20, 21, 22
 LOCKERS_EV = [30, 31]                                # (los de ninja.rb: MGNinja::SCENE_EV, NINJA_EV)
-HIDE_SPOTS = [[5, 6], [12, 6], [22, 6], [27, 8], [26, 15], [9, 15], [15, 12], [20, 16]]   # donde se esconde el Ninja en la fase 2
+HIDE_SPOTS = [[2, 4], [6, 3], [8, 3], [11, 3], [13, 4], [27, 4], [12, 11], [23, 11], [27, 9], [22, 13], [28, 15], [1, 12]]   # recovecos donde se
+                                                                 #   esconde el Ninja (el primero, el de MGS1: entre la mesa y los servidores)
 LP = JSON.parse(File.read("work/blocks/lab_points.json"))
 LAB_B2_DOOR = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))["doors"]["lab"]   # la puerta del laboratorio en el B2 (x, pie)
 
