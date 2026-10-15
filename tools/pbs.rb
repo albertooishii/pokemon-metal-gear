@@ -288,8 +288,8 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = GRENINJA,17
   Pokemon = AEGISLASH,18
   Pokemon = KINGAMBIT,18
-  Pokemon = IRONVALIANT,20
-  Pokemon = CERULEDGE,18
+  Pokemon = IRONVALIANT,18
+  Pokemon = CERULEDGE,20
   #-------------------------------
   [MERYL,misteriosa]
   Pokemon = GROWLITHE,14
