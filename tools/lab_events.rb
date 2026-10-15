@@ -7,7 +7,8 @@ require_relative "almacen_events"         # NUKE_B2
 require "json"
 LAB = 96
 SW_NINJA_DONE = 169                                              # el Ninja, vencido (huye): sigue la escena de Otacon
-LAB_SC, LAB_NINJA, LAB_HAL = 20, 21, 22                                # (los de ninja.rb: MGNinja::SCENE_EV, NINJA_EV)
+LAB_SC, LAB_NINJA, LAB_HAL = 20, 21, 22
+LOCKERS_EV = [30, 31]                                # (los de ninja.rb: MGNinja::SCENE_EV, NINJA_EV)
 HIDE_SPOTS = [[5, 6], [12, 6], [22, 6], [27, 8], [26, 15], [9, 15], [15, 12], [20, 16]]   # donde se esconde el Ninja en la fase 2
 LP = JSON.parse(File.read("work/blocks/lab_points.json"))
 LAB_B2_DOOR = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))["doors"]["lab"]   # la puerta del laboratorio en el B2 (x, pie)
@@ -19,6 +20,7 @@ def lab_events
   end
   ev[10] = item_ball(10, *LP["items"]["ration"], ":SUPERPOTION", 1)              # racion, en la salita de cristal
   LP["items"]["ammo"].each_with_index { |(x, y), k| ev[11 + k] = item_ball(11 + k, x, y, ":POKEBALL", 2) }   # municion
+  LP["lockers"].each_with_index { |(x, y), k| ev[LOCKERS_EV[k]] = locker_event(LOCKERS_EV[k], x, y) }   # las dos taquillas (Hal, en la de la derecha)
   lab_ninja_scene(ev)
   ev
 end
@@ -55,7 +57,7 @@ def lab_ninja_scene(ev)
         say "Ninja: No tiene nada que ver con la venganza. Una lucha a muerte contigo. Solamente así hallará paz mi alma. Te mataré... o tendrás que matarme. Me da del todo igual."
         script "$game_map.events[#{LAB_HAL}].instance_variable_set(:@character_name, 'otacon')"   # Hal, de un salto, a la taquilla
         move LAB_HAL, [[:speed, 5], :up, :turn_up]
-        se "Door enter"; script "$game_self_switches[[#{LAB}, #{LAB_HAL}, 'A']] = true; $game_map.need_refresh = true"
+        script "MGLocker.npc_enter(#{LAB_HAL}, #{LOCKERS_EV[1]}); $game_self_switches[[#{LAB}, #{LAB_HAL}, 'A']] = true; $game_map.need_refresh = true"   # (en la de la derecha)
         say "Ninja: ¡Ja! Bien... Puede mirar desde ahí dentro."
         say "Snake: Le necesito. Ni se te ocurra tocarle."
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"

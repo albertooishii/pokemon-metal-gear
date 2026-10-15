@@ -4,7 +4,7 @@ work/capturas/lab_plano.png (work/planos/lab_plano.py), del original de VGCartog
 los interiores (Room de hangar_rooms.py) y los muebles de Blanco/Negro (fr_muebles.py):
   - Moqueta verde a cuadros; la pared del fondo de paneles verdes con carteles y notas.
   - Al fondo, dos tramos de consolas con monitores, cada uno en forma de "¬" (a su derecha bajan), y entre ellos el bloque del medio; el de la
-    derecha llega hasta la pared. A la izquierda de las consolas, la taquilla de Hal.
+    derecha llega hasta la pared. A la izquierda de las consolas, las dos taquillas (eventos: Hal se mete en la de la derecha).
   - En medio, una mesa en L invertida (arriba a la derecha) y otra en L (abajo a la izquierda), con ordenadores.
   - A la izquierda, la salita de cristal: la mesa, el superordenador bajo ella y, abajo, la racion.
   - El banco largo contra la pared derecha.
@@ -79,14 +79,10 @@ for yy in range(SY0 + 4, SY0 + 4 * A - 10, 6):                                  
     R(SX1 - 6, yy + 2, SX1 - 4, yy + 4, ("#6fd0c4", "#e0953a", "#6fd0c4", "#d8dcd2")[(yy // 6) % 4])
 R(SX0 + 4, fr + 2, SX1 - 4, fr + 4, "#4f5d64")
 r.block(1, 5, 2, 5)
-# la taquilla de Hal (doble, de acero), contra la pared a la izquierda de las consolas: dos puertas con rejillas arriba y su tirador
-LX0, LX1, LY0, LY1 = 9 * A + 1, 11 * A - 1, 10, 4 * A - 2                       # (contra la pared, como las consolas)
-fr = r.box3q(LX0, LY0, LX1, LY1, 6, "#aeb8bc", "#8f9a9f", "#6a757a", "#d2dadd", "#3c4549")
-R(LX0 + (LX1 - LX0) // 2, fr, LX0 + (LX1 - LX0) // 2 + 1, LY1 - 2, "#4c565b")   # la junta de las dos puertas
-for dx0 in (LX0 + 3, LX0 + (LX1 - LX0) // 2 + 3):
-    for vy in range(fr + 3, fr + 12, 3): R(dx0, vy, dx0 + 9, vy + 1, "#5d686d")    # rejillas
-    R(dx0 + (10 if dx0 == LX0 + 3 else -1), fr + 22, dx0 + (12 if dx0 == LX0 + 3 else 1), fr + 30, "#3c4549")   # tiradores
-r.block(9, 2, 2, 2)
+# las dos taquillas de Hal, contra la pared a la izquierda de las consolas: son eventos (charset taquilla, tools/locker_sprite.py: se abren y
+# uno se puede meter dentro); aqui solo su sombra en el suelo. La casilla de cada una no se bloquea: la bloquea su evento
+LOCKERS = [(9, 3), (10, 3)]
+r.shadow(9 * A + 1, 4 * A - 1, 11 * A - 1, 4)
 # consolas con monitores (Room.console, las de la sala de tortura): dos tramos contra la pared del fondo; a la derecha de cada uno, la
 # consola baja (fila 5-6: mostrador con el ordenador) que hace la "¬"; entre los dos, el bloque del medio
 CY = 2                                                                          # (contra la pared, como la mesa de la salita)
@@ -127,13 +123,13 @@ while todo:
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
-for c in ((9, 4), (10, 4), (10, 5), (12, 7), (2, 10), (4, 5), (27, 10), (27, 16)): assert c in seen, f"no se llega a {c}"
+for c in ((9, 3), (10, 3), (9, 4), (10, 4), (10, 5), (12, 7), (2, 10), (4, 5), (27, 10), (27, 16)): assert c in seen, f"no se llega a {c}"
 # capas: nada opaco en una casilla que se pisa sin prioridad (salvo el felpudo, que va en el suelo)
 _o = np.asarray(r.obj)[..., 3]
 loose = [(x, y) for x, y in sorted(WALK - r.high) if (x, y) not in {(MAT[0], 16), (MAT[1], 16)} and (_o[y * A:(y + 1) * A, x * A:(x + 1) * A] == 255).any()]
 assert not loose, f"asoma sin prioridad: {loose}"
 r.save("lab", "Shadow Moses Lab")
-json.dump({"exit": [[x, 16] for x in range(MAT[0], MAT[1] + 1)], "locker": [9, 4], "hal": [10, 5], "ninja": [12, 7],
+json.dump({"exit": [[x, 16] for x in range(MAT[0], MAT[1] + 1)], "lockers": [list(c) for c in LOCKERS], "hal": [10, 5], "ninja": [12, 7],
            "items": {"ration": [2, 10], "ammo": [[4, 5], [27, 10], [27, 16]]}}, open(OUT + "lab_points.json", "w"))
 # vista para el autor: el original al lado del nuestro, a la misma altura
 o = Image.open("work/capturas/lab_original.png").convert("RGB"); m = Image.open(OUT + "lab_preview.png").convert("RGB").resize((W * A * 2, H * A * 2), Image.NEAREST)

@@ -132,6 +132,8 @@ def chest_open_cmds(map, id, item, after = nil)
     instance_exec(&after) if after
   }
 end
+# taquilla en la que uno se esconde (MGS1; taquilla.rb): con el boton A delante de ella, Snake se mete
+def locker_event(id, x, y) = event(id, "Taquilla", x, y, [page(graphic: "taquilla", dir: 2, list: cmds { script "MGLocker.enter(#{id})" })])
 def chest(id, x, y, map, item, graphic = "chest_ammo", empty: "chest_empty", after: nil)
   event(id, "Caja", x, y, [page(graphic: graphic, dir: 2, list: chest_open_cmds(map, id, item, after)),
                            page(graphic: empty, dir: 8, dir_fix: true, self_sw: "A")])   # abierta y vacia

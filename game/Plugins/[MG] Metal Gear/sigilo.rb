@@ -82,7 +82,7 @@ module MGGuard
   def self.grace? = System.uptime < (@grace_until || 0)
 
   def self.sees?(ev, range, alert)
-    return false if grace?
+    return false if grace? || MGLocker.inside?                          # (en una taquilla: taquilla.rb)
     px, py = $game_player.x, $game_player.y; dx, dy = px - ev.x, py - ev.y
     return false if no_go?(px, py)                            # bajo el conducto no te ven ni pegados
     return false if in_niche?(ev, px, py)                     # en un hueco (entre cajas...), solo si miran dentro
