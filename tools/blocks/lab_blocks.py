@@ -115,7 +115,7 @@ for k, (px, py) in enumerate(((18 * A + 4, 9 * A + 2), (23 * A + 2, 9 * A + 3), 
 bw_counter(r, cells(28, 9, 28, 14), colors=LAB_COUNTER)
 for k, py in enumerate((9 * A + 4, 11 * A + 6, 13 * A + 2)): r.obj.alpha_composite(bw_paper((k + 1) % 4), (28 * A + 2, py))
 
-# todo lo que se pisa, alcanzable desde la salida; y delante de lo que se usa (la taquilla, los objetos), una casilla libre
+# todo lo que se pisa, alcanzable desde la salida (y la columna x 8, entre la salita y las taquillas, donde va la escena del Ninja); y delante de lo que se usa (la taquilla, los objetos), una casilla libre
 WALK = r.walk - r.blocked
 seen, todo = set(), [(MAT[0], 16)]
 while todo:
@@ -123,13 +123,13 @@ while todo:
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
-for c in ((9, 3), (10, 3), (9, 4), (10, 4), (10, 5), (12, 7), (2, 10), (4, 5), (27, 10), (27, 16)): assert c in seen, f"no se llega a {c}"
+for c in ((9, 3), (10, 3), (9, 4), (10, 4), (8, 3), (8, 5), (8, 8), (8, 12), (2, 10), (4, 5), (27, 10), (27, 16)): assert c in seen, f"no se llega a {c}"
 # capas: nada opaco en una casilla que se pisa sin prioridad (salvo el felpudo, que va en el suelo)
 _o = np.asarray(r.obj)[..., 3]
 loose = [(x, y) for x, y in sorted(WALK - r.high) if (x, y) not in {(MAT[0], 16), (MAT[1], 16)} and (_o[y * A:(y + 1) * A, x * A:(x + 1) * A] == 255).any()]
 assert not loose, f"asoma sin prioridad: {loose}"
 r.save("lab", "Shadow Moses Lab")
-json.dump({"exit": [[x, 16] for x in range(MAT[0], MAT[1] + 1)], "lockers": [list(c) for c in LOCKERS], "hal": [10, 5], "ninja": [12, 7],
+json.dump({"exit": [[x, 16] for x in range(MAT[0], MAT[1] + 1)], "lockers": [list(c) for c in LOCKERS], "hal": [8, 5], "ninja": [8, 8],
            "items": {"ration": [2, 10], "ammo": [[4, 5], [27, 10], [27, 16]]}}, open(OUT + "lab_points.json", "w"))
 # vista para el autor: el original al lado del nuestro, a la misma altura
 o = Image.open("work/capturas/lab_original.png").convert("RGB"); m = Image.open(OUT + "lab_preview.png").convert("RGB").resize((W * A * 2, H * A * 2), Image.NEAREST)

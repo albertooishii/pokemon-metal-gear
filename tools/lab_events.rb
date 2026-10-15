@@ -40,28 +40,38 @@ def lab_ninja_scene(ev)
       if_else("$game_self_switches[[#{LAB}, #{LAB_SC}, 'D']]", proc {   # reintento (perdio el combate): directo a la pelea
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"
       }, proc {
-        script "MGDetour.walk($game_player, #{ex}, #{ey - 3}); $game_player.turn_up"   # (por el camino mas corto: venga de donde venga)
-        script "MGCam.look(#{hx + 1}, #{hy + 1}, 1.2)"
-        say "Hal: ¿Camuflaje óptico? ¿Quién es usted?"
+        # los tres en la columna pegada a la salita (x 8): Hal arriba, contra la pared; el Ninja debajo; Snake llega desde la esquina
+        script "MGDetour.walk($game_player, #{hx}, 12); $game_player.turn_up"   # (pasada la esquina de la salita, mirando hacia ellos)
+        script "MGCam.look(#{hx}, #{hy + 1}, 1.2)"
+        move_nowait LAB_HAL, [:dir_fix_on, [:speed, 2], :up, [:wait, 10], :up]   # Hal, sentado en el suelo, se arrastra de espaldas hasta la pared
+        move LAB_NINJA, [[:speed, 2], [:wait, 8], :up, :up, :up]          #   y el Ninja, con el camuflaje, va a por el
+        wait_moves
+        wait 30
         move LAB_NINJA, [[:opacity, 150], [:wait, 4], [:opacity, 210], [:wait, 4], [:opacity, 255]]   # (se hace visible delante de el)
+        say "Hal: ¿Camuflaje óptico? ¿Quién es usted?"
         say "Ninja: ¿Dónde está mi amigo?"
-        say "Hal: Pero... ¿de qué me está hablando?"
         script "MGCam.back(1.0)"
-        script "MGDetour.walk($game_player, #{nx - 4}, #{ny + 2}); $game_player.turn_up"   # Snake entra por detras del Ninja
+        script "MGDetour.walk($game_player, #{hx}, #{hy + 2}); $game_player.turn_up"   # Snake se acerca por detras del Ninja (queda a una casilla)
+        say "Hal: Pero... ¿de qué me está hablando?"
         say "Hal: ¿Y ahora?"
         move LAB_NINJA, [:turn_down]
         say "Ninja: ¡¡¡SNAKE!!!"
         say "Snake: ¡Tú eres ese Ninja!"
         say "Ninja: Te he estado esperando, Snake."
         say "Snake: Pero... ¿Quién eres?"
+        script 'MGIntro.location("CYBORG NINJA")'                         # su nombre en pantalla, como Ocelot
         say "Ninja: Ni enemigo ni amigo. Vengo de un mundo donde dichas palabras no tienen sentido... He eliminado todos los obstáculos. Ahora tú y yo lucharemos a muerte."
         say "Snake: ¿Qué es lo que quieres?"
         say "Ninja: He esperado mucho tiempo este día. Ahora quiero disfrutar del momento."
         say "Hal: ¿Qué... qué les pasa a estos? Es como uno de mis cómics japoneses."
         say "Ninja: No tiene nada que ver con la venganza. Una lucha a muerte contigo. Solamente así hallará paz mi alma. Te mataré... o tendrás que matarme. Me da del todo igual."
-        script "$game_map.events[#{LAB_HAL}].instance_variable_set(:@character_name, 'otacon')"   # Hal, de un salto, a la taquilla
-        move LAB_HAL, [[:speed, 5], :up, :turn_up]
-        script "MGLocker.npc_enter(#{LAB_HAL}, #{LOCKERS_EV[1]}); $game_self_switches[[#{LAB}, #{LAB_HAL}, 'A']] = true; $game_map.need_refresh = true"   # (en la de la derecha)
+        # Hal se levanta, da un paso despacito y sale corriendo, gritando, a la taquilla de la derecha
+        script "$game_map.events[#{LAB_HAL}].instance_variable_set(:@character_name, 'otacon')"
+        move LAB_HAL, [:dir_fix_off, :turn_down, [:wait, 12], [:speed, 2], :down, [:wait, 6]]
+        move_nowait LAB_HAL, [[:speed, 5], :right, :right, :turn_up]
+        say "Hal: ¡¡Waaaaaaaaahhh!!"
+        wait_moves
+        script "MGLocker.npc_enter(#{LAB_HAL}, #{LOCKERS_EV[1]}); $game_self_switches[[#{LAB}, #{LAB_HAL}, 'A']] = true; $game_map.need_refresh = true"
         say "Ninja: ¡Ja! Bien... Puede mirar desde ahí dentro."
         say "Snake: Le necesito. Ni se te ocurra tocarle."
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"
