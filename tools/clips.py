@@ -4,7 +4,7 @@ Fuentes de dominio publico (gobierno de EE. UU., Wikimedia Commons) en work/clip
 256x192 (en el juego, x2: la escala de los mapas) y se pixelan con una paleta corta (32 colores, sin tramado), a 15
 fotogramas por segundo. Salen como fotogramas sueltos (Graphics/Pictures/clips/<clip>/NNNN.png) que el plugin MGReel
 anima detras del cuadro de dialogo, sin parar la conversacion (flashback.rb).
-Uso: python3 tools/clips.py [--install]   (sin --install: vistas previas en work/capturas)"""
+Uso: python3 tools/clips.py [--install] [clip...]   (sin --install: vistas previas en work/capturas; sin clips: todos)"""
 import os, shutil, subprocess, sys, tempfile
 from PIL import Image, ImageChops
 
@@ -20,6 +20,9 @@ CLIPS = {                                                                   # no
     "bidones2": ("hanford_inspeccion.jpg", 3.5, "zoom"),                    # diapositivas de bidones: inspeccion en Hanford,
     "bidones3": ("berkeley_bidones.jpg", 3.5, "paneo"),                     #   bidones en Berkeley Lab y bidones embalados
     "bidones4": ("bidones_wipp.jpeg", 3.5, "zoom"),                         #   para el WIPP
+    "japan1": ("japanimacion_1_emps.webp", 3.5, "paneo"),                   # la japanimacion de la charla de Otacon (capturas de MGS1
+    "japan2": ("japanimacion_2.webp", 3.5, "zoom_arriba"),                        #   que aporto el autor: Policenauts, el juego de Kojima;
+    "japan3": ("japanimacion_3.webp", 3.5, "paneo"),                        #   referencias/otacon/)
 }
 
 def photo(src, secs, move):
@@ -30,9 +33,9 @@ def photo(src, secs, move):
         if move == "paneo":                                                 # de izquierda a derecha, acercandose un poco
             ch = im.height * (1.0 - 0.12 * f) * 0.92; cw = min(ch * 4 / 3, im.width); ch = cw * 3 / 4
             x0 = (im.width - cw) * (0.15 + 0.7 * f); y0 = (im.height - ch) * 0.55
-        else:                                                               # acercamiento lento al centro
-            cw = min(im.width, im.height * 4 / 3) * (1.0 - 0.3 * f); ch = cw * 3 / 4
-            x0 = (im.width - cw) / 2; y0 = (im.height - ch) * 0.45
+        else:                                                               # acercamiento lento al centro (zoom_arriba: a la parte de
+            cw = min(im.width, im.height * 4 / 3) * (1.0 - 0.3 * f); ch = cw * 3 / 4   #   arriba, para no cortar una cabeza)
+            x0 = (im.width - cw) / 2; y0 = (im.height - ch) * (0.05 if move == "zoom_arriba" else 0.45)
         yield im.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
 
 def video(src, t0, t1, xpos=0.5):                                         # xpos: donde se recorta el 4:3 (0 izquierda, 1 derecha)
@@ -45,7 +48,9 @@ def pixel(im): return im.quantize(colors=32, method=Image.Quantize.MEDIANCUT, di
 
 if __name__ == "__main__":
     install = "--install" in sys.argv
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
     for name, (src, a, b, *more) in CLIPS.items():
+        if only and name not in only: continue
         fr = [pixel(im) for im in (photo(src, a, b) if isinstance(b, str) else video(src, a, b, *more))]
         if install:
             d = GAME + name; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)

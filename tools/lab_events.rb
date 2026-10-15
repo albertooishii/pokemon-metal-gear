@@ -256,8 +256,7 @@ def lab_otacon_scene(ev)
       say "Snake: ¡Meryl! ¡¿Qué ha pasado?! ... Algo no anda bien."
       say "Hal: ¿Ha oído algo? ¿No era eso algún tipo de música?"
       say "Snake: ¿Qué aspecto tenía ella?"
-      flash_meryl = File.exist?("game/Graphics/Pictures/flash_meryl.png")
-      script 'MGFlash.open("flash_meryl")' if flash_meryl              # Meryl camino del ascensor, contoneandose (el recuerdo amarillento)
+      reel.call("meryl")                                               # Meryl camino del ascensor, contoneandose (tools/meryl_reel.py)
       say "Hal: Iba vestida con el mismo uniforme verde que los terroristas."
       say "Snake: ¿Un disfraz?"
       say "Hal: Ella andaba de un modo tan bello... Como contoneando el trasero..."
@@ -265,7 +264,7 @@ def lab_otacon_scene(ev)
       say "Hal: Bueno... tiene un trasero precioso..."
       say "Snake: Contoneándose, ¿eh?"
       place.call(:monitors)                                            # (otra vez junto a las consolas)
-      script "MGFlash.close" if flash_meryl
+      script "MGReel.stop"
       say "Hal: Si se ha disfrazado como un enemigo, tendrá que contactar con ella cuando esté sola. Y solo hay un lugar del que podamos estar seguros de que está sola."
       say "Snake: ¿En qué lugar?"
       say "Hal: No sea tan burro... Tenga, una tarjeta de seguridad. Es seguridad nivel 4."
@@ -278,7 +277,7 @@ def lab_otacon_scene(ev)
       say "Hal: Llámeme Otacon."
       say "Snake: ¿Otacon?"
       say "Otacon: Viene de Otaku Convención. Un Otaku es un tipo al que le gusta la Japanimación."
-      reel.call("japanimacion")                                        # la japanimacion
+      reel.call("japan1", "japan2", "japan3")                         # la japanimacion (Policenauts)
       say "Otacon: Japón fue el primer país en construir con éxito robots bípedos. Siguen siendo los mejores en cuanto a robótica."
       say "Snake: ¿Y los cómics japoneses han tenido algo que ver?"
       say "Otacon: Así es. Me hice científico porque quería fabricar robots como los de los cómics japoneses. De verdad, es cierto."
