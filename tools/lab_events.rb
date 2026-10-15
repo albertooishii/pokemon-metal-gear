@@ -96,7 +96,7 @@ def lab_ninja_scene(ev)
     # le ha golpeado seis veces: el combate
     page(self_sw: "B", trigger: 3, list: cmds {
       script "$game_map.events[#{LAB_NINJA}].opacity = 255"
-      script 'setBattleRule("midbattleScript", { "AfterSendOut_foe" => "Más... ¡Más! Eso es, lo recuerdo, ese golpe... ¿Lo recuerdas, Snake? ¿El sabor de la batalla?", "AfterLastSendOut_foe" => "¡Dame más fuerte!" })'
+      script 'setBattleRule("midbattleScript", { "TargetWeakToMove_foe" => "Más... ¡Más! Eso es, lo recuerdo, ese golpe...", "LastTargetHPLow_foe" => "¿Lo recuerdas, Snake? ¿El sabor de la batalla? ¿El choque de huesos y nervios?" })'
       if_else('TrainerBattle.start(:NINJA, "Ninja")', proc { self_switch "E", true },
               proc { self_switch "B", false; self_switch "A", false; self_switch "D", true })   # (si pierde: la pelea vuelve a empezar)
     }),
