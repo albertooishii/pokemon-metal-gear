@@ -11,7 +11,7 @@
 #===============================================================================
 module MGNinja
   MAP, SCENE_EV, NINJA_EV = 96, 20, 21
-  SPEED = 4                       # (Snake anda a 3)
+  SPEED = 3                       # (como Snake andando: le sigue sin pararse, sin echarsele encima)
   HITS = 3                        # golpes de cada fase
   JUMP_HIT = 1.0 / 8              # lo que quita su salto si cae encima
   AIM_TIME = [nil, 0.8, 1.1]      # (por fase) lo que tarda en saltar desde que marca la casilla
@@ -21,7 +21,6 @@ module MGNinja
   CAMO = 10                       # opacidad con el camuflaje optico (casi invisible); con las gafas termicas, mas y en rojo
   CAMO_GOGGLES = 150
   PEAK = 3                        # alto del salto, en casillas (cae con fuerza)
-  STEP_DELAY = 0.22               # pausa entre paso y paso al perseguir (no va pegado a los talones de Snake)
   NEAR_TIME = 1.0                 # escondido y Snake a su lado: lo que tarda en saltar o irse a otro escondite
   HIT_LINES = [_INTL("Ninja: Bien. Ahora luchemos como guerreros. Mano a mano, es la base de todo combate."),
                _INTL("Ninja: Sólo un idiota confía su vida a un arma."),
@@ -108,14 +107,13 @@ module MGNinja
 
   # va a por Snake y, ya pegado a el (en la casilla de al lado), salta sobre el; nunca desde lejos
   def chase(o)
-    return if o.moving? || now < (@next_step || 0)
+    return if o.moving?
     d = dist([o.x, o.y], player_xy)
     if d == 1 && (@state == :stalk || now >= @next_jump) then aim(o)
     elsif d == 1 then o.turn_toward_player                            # (pegado a el, esperando a poder saltar)
     else
       dir = MGGuard.step_toward(o, *player_xy)
       o.move_generic(dir) if dir
-      @next_step = now + STEP_DELAY
     end
   end
 
