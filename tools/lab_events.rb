@@ -158,9 +158,8 @@ LAB_CLIPS = "game/Graphics/Pictures/clips/"
 def lab_otacon_scene(ev)
   lx, ly = LP["lockers"][1]
   # donde se colocan en cada parte (Hal, Snake: x, y, direccion), mientras la pantalla esta en el recuerdo o en las imagenes (junto a los
-  # monitores: Hal sentado en la silla, de espaldas, detras del respaldo; Snake a su derecha; tras la japanimacion, de pie, de frente)
-  spots = { locker: [[lx, ly + 1, 2], [lx, ly + 2, 8]], monitors: [[*LP["chair"], 8], [LP["chair"][0] + 1, LP["chair"][1], 4]],
-            standing: [[LP["chair"][0] - 1, LP["chair"][1] + 1, 6], [LP["chair"][0] + 1, LP["chair"][1] + 1, 4]], servers: [[3, 6, 4], [3, 8, 8]] }
+  # monitores: Hal sentado en la silla, de espaldas, detras del respaldo; Snake a su derecha; tras Meryl, se levanta)
+  spots = { locker: [[lx, ly + 1, 2], [lx, ly + 2, 8]], monitors: [[*LP["chair"], 8], [LP["chair"][0] + 1, LP["chair"][1], 4]], servers: [[3, 6, 4], [3, 8, 8]] }
   ota = ->(on) { "$game_map.events[#{LAB_HAL}].opacity = #{on ? 50 : 255}" }   # (el camuflaje optico: casi transparente, como el Ninja)
   ev[LAB_OTA] = event(LAB_OTA, "Escena de Otacon", 0, 1, [page,
     page(trigger: 3, switch: SW_NINJA_DONE, list: cmds {
@@ -270,6 +269,10 @@ def lab_otacon_scene(ev)
       place.call(:monitors)                                            # (otra vez junto a las consolas)
       script "MGReel.stop"
       say "Hal: Si se ha disfrazado como un enemigo, tendrá que contactar con ella cuando esté sola. Y solo hay un lugar del que podamos estar seguros de que está sola."
+      script seat.(false)                                              # (se levanta de la silla y se ponen de frente, como luego)
+      move_nowait LAB_HAL, [:through_on, :down, :left, :through_off, :turn_right]
+      move -1, [:down, :turn_left]
+      wait_moves
       say "Snake: ¿En qué lugar?"
       say "Hal: No sea tan burro... Tenga, una tarjeta de seguridad. Es seguridad nivel 4."
       script "pbReceiveItem(:KEYCARD4)"
@@ -285,7 +288,6 @@ def lab_otacon_scene(ev)
       say "Otacon: Japón fue el primer país en construir con éxito robots bípedos. Siguen siendo los mejores en cuanto a robótica."
       say "Snake: ¿Y los cómics japoneses han tenido algo que ver?"
       say "Otacon: Así es. Me hice científico porque quería fabricar robots como los de los cómics japoneses. De verdad, es cierto."
-      place.call(:standing)                                            # (ya de pie, junto a la silla, frente a Snake)
       script "MGReel.stop"
       say "Snake: Eso suena a excusa infantil."
       say "Otacon: Tiene razón. La ciencia se ha dedicado a la guerra. Pero se ha acabado. No tomaré parte en más asesinatos."
