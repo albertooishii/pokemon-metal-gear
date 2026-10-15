@@ -11,6 +11,7 @@ SW_B1O_GLASS = 159                                               # 159-163: las 
 SW_B1O_MEN, SW_B1O_WOMEN = 164, 165                              # las puertas de los aseos, abiertas
 SW_B1O_MERYL = 166                                               # la vuelta al B1 tras el Ninja (Meryl disfrazada; lo activara esa escena, pendiente)
 SW_B1O_MERYL_RUN, SW_B1O_MERYL_MET = 167, 168                    # Meryl ha visto a Snake y se ha metido en el aseo; ya se han encontrado (te sigue)
+SW_B1O_MERYL_IN = 170                                            # Meryl ha entrado en el aseo (hasta entonces, su puerta no se abre: siempre llega antes)
 MERYL_EGG_SECS = 6                                               # si Snake entra en el aseo antes de esto, la pilla cambiandose (easter egg de MGS1)
 AB1 = JSON.parse(File.read("work/blocks/almacen_b1_points.json"))
 
@@ -23,7 +24,7 @@ def almacen_b1_events
     card_door(ev, 10 + 4 * i, x, yb, lv, SW_B1O_GLASS + i, 13 + 4 * i, graphic: inside ? "door_glass_in_#{lv}" : "door_glass_#{lv}", gap: 1, on_top: !inside)
   end
   # los aseos: puertas de acero de una hoja, sin llave (se cierran solas al pasar); el de senoras, cerrado del todo hasta que entra Meryl
-  [[30, "men", SW_B1O_MEN, nil], [31, "women", SW_B1O_WOMEN, SW_B1O_MERYL_RUN]].each do |id, k, sw, needs|
+  [[30, "men", SW_B1O_MEN, nil], [31, "women", SW_B1O_WOMEN, SW_B1O_MERYL_IN]].each do |id, k, sw, needs|
     x, yb = AB1["doors"][k]
     leaf_door(ev, id, x, yb, "door_b1", sw, "Puerta", cmds { se "Door enter"; move(id, OPEN_LEAF); switch sw, true }, block_gap: false, needs: needs)
   end
@@ -77,12 +78,13 @@ def meryl_return_events(ev)
     page(graphic: "trainer_GENOMESOLDIER", dir: 2, trigger: 4, switch: SW_B1O_MERYL_RUN, list: cmds {   # (en paralelo: Snake puede ir tras ella)
       script "e = get_self; $scene.spriteset.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, e.x, e.y, true, 3)"   # (la exclamacion, sin
       wait 16                                                          #   esperarla: pbExclaim en paralelo se llama a si mismo)
-      script "MGDetour.run(get_self, #{WX}, #{WY + 1}, $game_player.move_speed)"   # corre hasta la puerta por los pasillos, al paso de Snake
+      script "MGDetour.run(get_self, #{WX}, #{WY + 1}, 4, slow_after: 6, slow: 3)"   # por los pasillos: sale corriendo (le saca ventaja) y luego anda
       wait_moves
       move 42, [:turn_up]
       se "Door enter"; move(31, OPEN_LEAF); switch SW_B1O_WOMEN, true
       move 42, [:up]
       script "MGScene.hide(42); $game_temp.instance_variable_set(:@mg_meryl_t, System.uptime)"   # (desaparece al entrar; para el easter egg)
+      switch SW_B1O_MERYL_IN, true
       self_switch "A", true
     }),
     page(self_sw: "A")])
@@ -90,37 +92,27 @@ def meryl_return_events(ev)
   lx, ly = AB1["lift_arrive"][0]
   ev[46] = event(46, "Acompanante", lx - 1, ly, [page, page(graphic: "meryl", switch: SW_B1O_MERYL_MET, through: true)])
   # su uniforme, tirado en el vater del fondo, desde que entra a cambiarse (al abrir la puerta del aseo)
-  if File.exist?("game/Graphics/Characters/uniforme_vater.png")
-    ev[47] = event(47, "Uniforme", *UNIFORM, [page, page(graphic: "uniforme_vater", through: true, switch: SW_B1O_WOMEN)])
-  end
   # el aseo de senoras: Meryl, recien cambiada, sorprende a Snake por detras (o, si entra muy deprisa, la pilla en ropa interior)
+  # el aseo de senoras: al entrar Snake (se apunta cuando, para el easter egg), Meryl no esta; solo su uniforme, en el vater del fondo. Al
+  # mirarlo (boton A), fundido y Meryl a su espalda: en ropa interior si Snake ha entrado enseguida (MGS1), y asi toda la charla hasta
+  # vestirse; si no, ya vestida
+  egg = "$game_temp.instance_variable_get(:@mg_meryl_egg)"
   ev[44] = event(44, "Aseo de senoras", WX, WY - 1, [page,
-    page(trigger: 1, through: true, switch: SW_B1O_MERYL_RUN, list: cmds {
-      if_else("System.uptime - ($game_temp.instance_variable_get(:@mg_meryl_t) || -99) < #{MERYL_EGG_SECS}",
-        proc {                                                         # llega enseguida: la pilla cambiandose, ante el espejo de los lavabos
-          script "MGScene.show(46, 'meryl_egg', #{WX - 1}, #{WY - 7}, 8)"
-          script "MGDetour.walk($game_player, #{WX}, #{WY - 5}); $game_player.turn_up"
-          script "pbExclaim($game_map.events[46]); $game_map.events[46].turn_down"
-          say "Meryl: ¡¿Qué haces aquí?! ¡Date la vuelta!"
-          move -1, [:turn_down]
-          script "$game_screen.start_tone_change(Tone.new(-255, -255, -255), 12)"; wait 30
-          script "MGScene.show(46, 'meryl', #{WX}, #{WY - 6}, 2)"      # (ya vestida, a su espalda)
-          script "$game_screen.start_tone_change(Tone.new(0, 0, 0), 12)"; wait 20
-          move -1, [:turn_up]
-          say "Meryl: Ya está. Y que sepas que aquí no dejan entrar hombres."
-        },
-        proc {                                                         # si no: solo su uniforme, en el vater del fondo; Meryl le sorprende por detras
-          script "MGDetour.walk($game_player, #{UNIFORM[0]}, #{UNIFORM[1] + 1}); $game_player.turn_up"
-          whisper "Snake", "Un uniforme de soldado... tirado en el váter."
-          script "$game_screen.start_tone_change(Tone.new(-255, -255, -255), 12)"; wait 24
-          script "MGScene.show(46, 'meryl', #{UNIFORM[0]}, #{UNIFORM[1] + 2}, 8)"   # (a su espalda)
-          script "$game_screen.start_tone_change(Tone.new(0, 0, 0), 12)"; wait 16
-          say "Meryl: ¡No se mueva!"
-          move -1, [:turn_down]
-          say "Meryl: Esta es la segunda vez que he sido capaz de sorprender al legendario Solid Snake."
-          say "Snake: ¿Eres Meryl? No puedes hacerte pasar por un hombre mucho tiempo."
-          say "Meryl: ¿Qué quieres decir? ¡Ey! Aquí no dejan entrar hombres."
-        })
+    page(trigger: 1, through: true, switch: SW_B1O_MERYL_IN, list: cmds {
+      script "$game_temp.instance_variable_set(:@mg_meryl_egg, System.uptime - ($game_temp.instance_variable_get(:@mg_meryl_t) || -99) < #{MERYL_EGG_SECS})"
+      self_switch "A", true }),
+    page(self_sw: "A")])
+  ev[47] = event(47, "Uniforme", *UNIFORM, [page,
+    page(graphic: "uniforme_vater", switch: SW_B1O_MERYL_IN, list: cmds {
+      whisper "Snake", "Un uniforme de soldado... tirado en el váter."
+      script "$game_screen.start_tone_change(Tone.new(-255, -255, -255), 12)"; wait 24
+      script "MGScene.show(46, #{egg} ? 'meryl_egg' : 'meryl', $game_player.x, $game_player.y + 1, 8)"   # (a su espalda)
+      script "$game_screen.start_tone_change(Tone.new(0, 0, 0), 12)"; wait 16
+      say "Meryl: ¡No se mueva!"
+      move -1, [:turn_down]
+      say "Meryl: Esta es la segunda vez que he sido capaz de sorprender al legendario Solid Snake."
+      say "Snake: ¿Eres Meryl? No puedes hacerte pasar por un hombre mucho tiempo."
+      say "Meryl: ¿Qué quieres decir? ¡Ey! Aquí no dejan entrar hombres."
       say "Snake: No imaginaba que fueras tan femenina."
       say "Meryl: No es el momento para intentar ligar, Snake. Cuando me alisté, me sometieron a psicoterapia para destruir mi interés por los hombres."
       say "Snake: Siempre tan mordaz... eres Meryl, sin duda. ¿Estás herida?"
@@ -136,6 +128,11 @@ def meryl_return_events(ev)
       say "Snake: Sí, tienes un culo estupendo."
       say "Meryl: ¿Culo? Ah, ya veo... primero mis ojos y ahora el culo. ¿Y luego qué?"
       say "Snake: En la batalla uno nunca piensa en lo que viene luego."
+      if_script(egg) {                                                 # (en ropa interior: ahora se viste)
+        script "$game_screen.start_tone_change(Tone.new(-255, -255, -255), 12)"; wait 30
+        script "e = $game_map.events[46]; MGScene.show(46, 'meryl', e.x, e.y, e.direction)"
+        script "$game_screen.start_tone_change(Tone.new(0, 0, 0), 12)"; wait 20
+      }
       say "Meryl: Entonces... ¿cómo van las negociaciones?"
       say "Snake: No avanzan. Alguien tiene que impedirles que lancen un misil nuclear. ¿Conseguiste las llaves de Baker?"
       say "Meryl: ¿Llaves? ¿Como esta?"
@@ -162,7 +159,7 @@ def meryl_return_events(ev)
       switch SW_B1O_MERYL_MET, true
       self_switch "A", true
     }),
-    page(self_sw: "A")])
+    page(self_sw: "A", graphic: "uniforme_vater")])   # (el uniforme se queda en el vater)
   # al salir del aseo: ni guardias ni musica (MGS1, cap. 12)
   ev[45] = event(45, "Salida del aseo", WX, WY + 1, [page,
     page(trigger: 1, through: true, switch: SW_B1O_MERYL_MET, list: cmds {
