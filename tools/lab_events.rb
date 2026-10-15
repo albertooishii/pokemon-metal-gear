@@ -49,17 +49,18 @@ def lab_ninja_scene(ev)
                                                                   #   rodeando la salita, hasta su esquina, mirando hacia arriba)
         script "MGCam.look(#{hx}, #{hy + 1}, 1.2)"
         move_nowait LAB_HAL, [:dir_fix_on, [:speed, 2], :up, [:wait, 10], :up]   # Hal, sentado en el suelo, se arrastra de espaldas hasta la pared
-        move_nowait LAB_NINJA, [[:speed, 2], [:wait, 8], :up, :up, :up]   #   y el Ninja, con el camuflaje, va a por el
+        move_nowait LAB_NINJA, [[:speed, 2], [:wait, 8], :up, :up]        #   y el Ninja, con el camuflaje, va a por el (le deja un paso)
         whisper "Hal", "Ah... aah... N-no... no, no, no..."               # (gimotea bajito mientras retrocede: letra pequena)
         wait_moves
-        whisper "Hal", "Hiii... hiii..."
-        wait 20
-        script "$game_map.events[#{LAB_PEE}].instance_variable_set(:@character_name, 'otacon_mancha')"   # muerto de miedo, se mea encima: la
-        move LAB_PEE, [:through_on, :turn_down, [:wait, 10], :turn_left, [:wait, 10], :turn_right, [:wait, 10], :turn_up]   #   mancha crece
-        script "$game_self_switches[[#{LAB}, #{LAB_PEE}, 'A']] = true; $game_map.need_refresh = true"   # (y ahi se queda)
         wait 20
         move LAB_NINJA, [[:opacity, 150], [:wait, 4], [:opacity, 210], [:wait, 4], [:opacity, 255]]   # (se hace visible delante de el)
         say "Hal: ¿Camuflaje óptico? ¿Quién es usted?"
+        move LAB_NINJA, [[:wait, 10], :up]                                # el ultimo paso: Hal, muerto de miedo, se mea encima
+        whisper "Hal", "Hiii... hiii..."
+        script "$game_map.events[#{LAB_PEE}].instance_variable_set(:@character_name, 'otacon_mancha')"   # (la mancha crece
+        move LAB_PEE, [:through_on, :turn_down, [:wait, 10], :turn_left, [:wait, 10], :turn_right, [:wait, 10], :turn_up]   #   y ahi se queda)
+        script "$game_self_switches[[#{LAB}, #{LAB_PEE}, 'A']] = true; $game_map.need_refresh = true"
+        wait 20
         say "Ninja: ¿Dónde está mi amigo?"
         script "MGCam.back(1.0)"
         script "MGDetour.walk($game_player, #{hx}, #{hy + 2}); $game_player.turn_up"   # Snake se acerca por detras del Ninja (queda a una casilla)
