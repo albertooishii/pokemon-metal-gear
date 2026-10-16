@@ -1,0 +1,75 @@
+#===============================================================================
+# Pokemon Metal Gear: Snake deja huellas en la nieve (Klein Footprints del kit Essentials-BW, adaptado): al salir de una casilla de nieve,
+# una huella hundida (Pictures/footprints, de tools/huellas.py) en la direccion en que anda, que se va borrando. La nieve se reconoce por
+# su baldosa del suelo: clara y fria, sin nada encima (la cache por baldosa de cada tileset).
+#===============================================================================
+module MGFootprints
+  LIFE = 6.0                                                            # segundos hasta borrarse
+  START = 230                                                           # opacidad al dejarla
+  module_function
+
+  def snow?(x, y)
+    m = $game_map
+    return false if !m.valid?(x, y)
+    ids = [0, 1, 2].map { |l| m.data[x, y, l].to_i }
+    return false if ids[0] < 384 || look(m.tileset_name, ids[0]) != :snow
+    ids[1..].all? { |id| id.zero? || (id >= 384 && look(m.tileset_name, id) != :solid) }   # (encima, nada o algo casi transparente o nieve)
+  end
+
+  def look(name, id)
+    key = [name, id]; @look ||= {}
+    @look[key] = sample(name, id - 384) if !@look.key?(key)
+    @look[key]
+  end
+
+  def sample(name, idx)                                                 # :snow (clara y algo azulada), :clear (casi vacia) o :solid
+    bmp = RPG::Cache.tileset(name); ox = (idx % 8) * 32; oy = (idx / 8) * 32
+    r = g = b = n = tot = 0
+    (2...32).step(5) do |yy|
+      (2...32).step(5) do |xx|
+        tot += 1; c = bmp.get_pixel(ox + xx, oy + yy); next if c.alpha < 200
+        r += c.red; g += c.green; b += c.blue; n += 1
+      end
+    end
+    return :clear if n < tot * 0.3
+    r /= n; g /= n; b /= n
+    (r + g + b) / 3 > 175 && b >= r - 4 ? :snow : :solid
+  end
+
+  def leave(x, y, dir)
+    return if !snow?(x, y) || !$scene.is_a?(Scene_Map)
+    vp = $scene.spriteset&.viewport1 rescue nil
+    vp ||= Spriteset_Map.viewport
+    s = Sprite.new(vp); s.bitmap = RPG::Cache.picture("footprints"); s.z = 1
+    s.src_rect.set({ 2 => 0, 8 => 1, 6 => 2, 4 => 3 }.fetch(dir, 0) * 32, 0, 32, 32)
+    (@prints ||= []) << [s, x, y, System.uptime, $game_map.map_id]
+  end
+
+  def update
+    return if !@prints
+    @prints.reject! do |s, x, y, t, map|
+      k = (System.uptime - t) / LIFE
+      if k >= 1 || map != $game_map&.map_id || s.disposed? then s.dispose if !s.disposed?; next true end
+      sx, sy = MGMoveAnim.tile_screen(x, y); s.x = sx - 16; s.y = sy - 32
+      s.opacity = START * (1 - k)
+      false
+    end
+  end
+end
+
+class Game_Player
+  alias __mg_foot_update update unless method_defined?(:__mg_foot_update) || private_method_defined?(:__mg_foot_update)
+  def update
+    ox, oy, od = @x, @y, @direction
+    __mg_foot_update
+    MGFootprints.leave(ox, oy, @direction) if [ox, oy] != [@x, @y] && !jumping? && !transparent
+  end
+end
+
+class Scene_Map
+  alias __mg_foot_update_spritesets updateSpritesets unless method_defined?(:__mg_foot_update_spritesets) || private_method_defined?(:__mg_foot_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_foot_update_spritesets(*args)
+    MGFootprints.update
+  end
+end
