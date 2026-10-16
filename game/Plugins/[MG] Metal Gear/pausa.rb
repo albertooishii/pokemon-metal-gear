@@ -77,6 +77,9 @@ module MGPause
               "Snake: ¿Quiere decir entonces que usan armas químicas?"] }]
   }
   ZONE_CALLS[93] = ZONE_CALLS[92]                                        # (y dentro de su camion)
+  NASTASHA_MALETIN = ["Tras la caída de la Unión Soviética, el programa de gestión nuclear se hizo añicos.",   # (MGS1: las bombas maletin)
+                      "A finales de los 90, corrió el rumor de que casi cien bombas nucleares del tamaño de un maletín desaparecieron misteriosamente del arsenal soviético.",
+                      "Seguimos sin saber si es cierto o no, pero es posible que fueran a parar a manos de los terroristas..."]
   # el laboratorio (B2): varias llamadas segun donde y cuando (la primera que toque). En el pasillo de los soldados muertos, tras la matanza
   # del Ninja y antes de vencerle (MGS1)
   B2_DEAD = ->(x, y) { (x.between?(36, 53) && y.between?(10, 13)) || (x.between?(48, 53) && y.between?(14, 30)) }
@@ -91,7 +94,11 @@ module MGPause
             "Snake: Me lo imaginaba.",
             "¿Quién puede haberlo hecho?",
             "Snake: No lo sé. Pero tiene que estar un poco más adelante.",
-            "Entonces supongo que tendrá que descubrirlo."] }],
+            "Entonces supongo que tendrá que descubrirlo."],
+    meiling: ["Snake, no puedes usar el radar porque algo interfiere con él.",
+              "Y sea lo que sea, está muy cerca de ti. ¡Ten mucho cuidado!",
+              "Vamos, Snake."],
+    nastasha: NASTASHA_MALETIN }],
     [-> { $game_self_switches[[95, 120, "B"]] }, {                          # tras la llamada de Garganta Profunda (MGS1; el
     campbell: ["De momento, vamos a creer lo que nos dijo Garganta Profunda.",   #   misil por control remoto, aqui el Pokemon que aguante la electricidad)
                "Use un Pokémon que aguante la electricidad para destruir la centralita en la sección noroeste del sótano del segundo piso del Almacén de Cabezas Nucleares.",

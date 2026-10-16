@@ -24,8 +24,13 @@ module MGRadar
   C_MINE   = Color.new(255, 170, 60)        # Voltorb enterrados (con el detector de minas: minas.rb)
   module_function
 
-  JAMMED = { 89 => 0.. }                     # zonas con interferencias (mapa => filas): la zona sur de la Armeria (B2)
-  def jammed? = JAMMED[$game_map.map_id]&.cover?($game_player.y)
+  # zonas con interferencias (mapa => si hay en la casilla): la zona sur de la Armeria (B2; ahi tampoco se oye a Meryl por el codec,
+  # STATIC) y el pasillo de los soldados muertos del laboratorio, mientras el Ninja anda cerca (de la matanza a vencerle; MGS1)
+  JAMMED = { 89 => ->(_x, _y) { true },
+             95 => ->(x, y) { $game_switches[154] && !$game_switches[169] && MGPause::B2_DEAD.call(x, y) } }
+  STATIC = [89]
+  def jammed? = !!JAMMED[$game_map.map_id]&.call($game_player.x, $game_player.y)
+  def static? = jammed? && STATIC.include?($game_map.map_id)
 
   def scene=(v)
     @scene = v
