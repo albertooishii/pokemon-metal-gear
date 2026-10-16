@@ -3,10 +3,10 @@
 # Desde un evento: script  MGCodec.call(:campbell, "140.85")  ... mensajes ...  MGCodec.close
 # Los mensajes que empiezan por "Campbell:", "Snake:", "Mei Ling:", "Naomi:", "Nastasha:" o "Miller:" iluminan el
 # retrato de quien habla. Las barras de senal se animan mientras hay texto en pantalla.
-# :noise (Garganta Profunda, "Voz:"): sin cara, solo ruido blanco que se mueve.
+# :noise (Garganta Profunda, "Voz:"; y "Soldado:", las interferencias cuando a Meryl la descubren hablando): sin cara, solo ruido blanco que se mueve.
 #===============================================================================
 module MGCodec
-  SPEAKERS = { "Campbell" => :campbell, "Coronel" => :campbell, "Mei Ling" => :meiling, "Naomi" => :naomi, "Nastasha" => :nastasha, "Miller" => :miller, "Meryl" => :meryl, "Voz" => :noise }   # retrato que se ilumina
+  SPEAKERS = { "Campbell" => :campbell, "Coronel" => :campbell, "Mei Ling" => :meiling, "Naomi" => :naomi, "Nastasha" => :nastasha, "Miller" => :miller, "Meryl" => :meryl, "Voz" => :noise, "Soldado" => :noise }   # retrato que se ilumina
   module_function
 
   def active? = !@sprites.nil?

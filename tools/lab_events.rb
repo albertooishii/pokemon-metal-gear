@@ -252,8 +252,9 @@ def lab_otacon_scene(ev)
       say "Meryl: Es un consuelo."
       say "Snake: Quiero que se encargue de él. ¿Dónde está ahora?"
       say "Meryl: Muy cerca."
-      say "Soldado: ¡Allí está! ¡Va por allí!"
-      say "Meryl: ¡Oh, no! ¡Ya me han visto!"
+      say "Soldado: ¡Allí está! ¡Va por allí!"                         # (con interferencias: codec.rb; y la llamada se corta)
+      say "Meryl: ¡Oh, no! Mierda... ¡Ya me han visto!"
+      script "MGCodec.face(:noise)"; wait 40
       script "MGCodec.close"
       script ota.(false)                                               # (de vuelta de la llamada, sin el camuflaje)
       say "Snake: ¡Meryl! ¡¿Qué ha pasado?! ... Algo no anda bien."

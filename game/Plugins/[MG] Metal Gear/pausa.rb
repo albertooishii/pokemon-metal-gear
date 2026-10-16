@@ -105,6 +105,26 @@ module MGPause
             "Snake: No tengo ni idea.",
             "¿Una trampa?",
             "Snake: Podría ser. Pero de momento, tendré que confiar en él..."] }]]
+  # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
+  # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
+  STORY_CALLS = [
+    [-> { $game_switches[166] && !$game_switches[168] }, {
+      otacon: ["¿Aún no ha encontrado a Meryl?",
+               "Snake, el Edificio Almacén de Cabezas Nucleares en el que está tiene un piso superior y dos sótanos.",
+               "¿Por qué no busca ahí también?"],
+      campbell: ["Bien, parece ser que de momento ha rescatado a Emmerich.",
+                 "Snake: Sí. Con ese camuflaje óptico, podrá esconderse y ponerse a salvo.",
+                 "Snake: Gray Fox... No puedo creerlo... Pero el problema real es su sobrina.",
+                 "El modo en que el códec se cortó me tiene preocupado. Debe de haberle pasado algo a ella...",
+                 "Naomi: ¿Estás preocupado? ¿Por Meryl?",
+                 "Snake: No exactamente. Pero ella tiene las llaves de anulación del código detonador.",
+                 "Snake: Y son la última oportunidad para impedir el lanzamiento.",
+                 "Naomi: Eres un tipo frío, Snake. ¿Tu misión es más importante que la vida de tus compañeros?",
+                 "Snake: Es la guerra. Aquí se trata de sobrevivir. A veces hay que ser frío para poder sobrevivir.",
+                 "Naomi: Sí, pero...",
+                 "Snake, de todas formas quiero que encuentre a Meryl enseguida.",
+                 "Snake: Lo entiendo."] }]
+  ]
   # (cada zona: [condicion, {contacto => lineas}], o una lista de ellas: la primera que se cumpla y tenga algo de ese contacto)
   # De una lista, una al azar que no haya salido aun; cuando ya han salido todas, vuelven a entrar (y la de la ultima vez no repite enseguida).
   # La bolsa de cada lista va en la partida ($PokemonGlobal.mg_bags)
@@ -271,8 +291,10 @@ module MGPause
     end
   end
   module_function
-  # la llamada de la historia de este contacto, si toca ahora (si no, nil)
+  # la llamada de la historia de este contacto, si toca ahora (si no, nil): primero las del momento de la historia (STORY_CALLS, en cualquier
+  # mapa), luego las de la zona
   def story_lines(who)
+    STORY_CALLS.each { |cond, lines| return lines[who].map { |l| _INTL(l) } if lines[who] && cond.call }
     return zone_lines(who) if !$game_switches[SW_JEFE_MUERTO] || $game_switches[SW_MUJER]
     AFTER_JEFE[who]
   end
@@ -286,6 +308,7 @@ module MGPause
 
   # Lo que dice el Coronel al llamarle (en los conductos, el Modo Intrusion, con Naomi; si no, el objetivo)
   def colonel_lines
+    STORY_CALLS.each { |cond, lines| return lines[:campbell].map { |l| _INTL(l) } if lines[:campbell] && cond.call }
     return after_mantis_lines if $game_switches[SW_FUGA_FIN] && !$game_switches[SW_OCELOT]
     return zone_lines(:campbell) if zone_lines(:campbell)
     return heliport_lines if [77, 79, 80, 81].include?($game_map.map_id)

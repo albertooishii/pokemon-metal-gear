@@ -108,6 +108,8 @@ MenuHandlers.add(:pause_menu, :meryl, {
     menu.pbHideMenu
     if MGRadar.static?
       pbMessage(_INTL("Snake: ... Solo se oye estática. Aquí abajo hay demasiadas interferencias."))
+    elsif $game_switches[166] && !$game_switches[168]                    # tras cortarse su llamada en el laboratorio, hasta encontrarla: no contesta
+      pbMessage(_INTL("Snake: ... No contesta."))
     elsif $PokemonGlobal.mg_meryl_call && (l = MGPause.zone_lines(:meryl))   # lo que dice en esta zona: disfrazada, se quita el
       masked = $game_switches[MGKonami::SW_CARGA]                        #   pasamontanas para hablar y se lo vuelve a poner al colgar
       (menu.mg_face(:meryl); pbWait(0.4)) if masked
