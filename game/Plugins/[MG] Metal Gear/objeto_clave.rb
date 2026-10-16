@@ -1,43 +1,71 @@
 #===============================================================================
-# Pokemon Metal Gear: al recibir un objeto clave (tarjetas, llave PAL, megaaro...), como en Blanco/Negro 2: el objeto ampliado en el centro
-# de la pantalla sobre un halo (el del kit Essentials-BW, keyitembg, en el verde apagado del codec: Pictures/keyitem_halo) mientras sale el
-# mensaje, con la melodia de objeto clave de BW2 (ME/Key item get).
+# Pokemon Metal Gear: al recibir un objeto clave (tarjetas, llave PAL, megaaro...), la animacion de Blanco/Negro 2 del kit Essentials-BW
+# ("BW Get Key Item" de KleinStudio, referencias/essentials_bw/scripts_txt/196_BW_GetKeyItem.rb), adaptada: destello blanco, el objeto entra
+# girando y creciendo sobre el halo (keyitembg, en el verde apagado del codec: Pictures/keyitem_halo) con la melodia de objeto clave de BW2,
+# se asienta, se balancea, y se va encogiendo antes del mensaje de siempre.
 #===============================================================================
 module MGKeyItem
-  ZOOM = 2                                                             # (los iconos ya van a x2: 96 px, dentro del halo)
+  ZOOM = 2.0                                                           # (tamano final del icono)
   module_function
 
   def key?(item) = (GameData::Item.try_get(item)&.is_key_item? rescue false)
+  def frame = (Graphics.update; pbUpdateSceneMap)
 
-  def show(item)
-    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 99_000
-    @halo = Sprite.new(@vp); @halo.bitmap = RPG::Cache.picture("keyitem_halo")
-    @icon = Sprite.new(@vp); @icon.bitmap = RPG::Cache.load_bitmap("", GameData::Item.icon_filename(item)); @icon.zoom_x = @icon.zoom_y = ZOOM
-    cy = (Graphics.height / 2) - 50
-    @halo.ox = @halo.bitmap.width / 2; @halo.oy = @halo.bitmap.height / 2; @halo.x = Graphics.width / 2; @halo.y = cy
-    @icon.ox = @icon.bitmap.width / 2; @icon.oy = @icon.bitmap.height / 2; @icon.x = Graphics.width / 2; @icon.y = cy
-    fade(0, 255)
-  end
-
-  def fade(from, to)
-    6.times { |k| o = from + ((to - from) * (k + 1) / 6); @halo.opacity = @icon.opacity = o; Graphics.update; pbUpdateSceneMap }
-  end
-
-  def hide
-    return if !@vp
-    fade(255, 0)
-    @halo.dispose; @icon.dispose; @vp.dispose; @vp = nil
+  def play(item)
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_999
+    white = Sprite.new(vp); white.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+    white.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.white); white.opacity = 0
+    bg = Sprite.new(vp); bg.bitmap = RPG::Cache.picture("keyitem_halo")
+    it = Sprite.new(vp); it.bitmap = RPG::Cache.load_bitmap("", GameData::Item.icon_filename(item))
+    [bg, it].each do |s|
+      s.ox = s.bitmap.width / 2; s.oy = s.bitmap.height / 2; s.x = Graphics.width / 2; s.y = Graphics.height / 2
+      s.zoom_x = s.zoom_y = 0; s.opacity = 0
+    end
+    it.angle = 180
+    10.times { white.opacity += 25.5; frame }                          # destello
+    10.times { white.opacity -= 25.5; frame }
+    18.times do |k|                                                    # entra girando y creciendo (se pasa un poco)
+      it.angle = [it.angle - 7.5, 0].max
+      pbMEPlay("Key item get") if k == 6
+      bg.zoom_x = bg.zoom_y = [bg.zoom_x + 0.05, 1.75].min
+      it.zoom_x = it.zoom_y = it.zoom_x + (0.085 * ZOOM)
+      bg.opacity += 14.16; it.opacity += 14.16
+      frame
+    end
+    12.times do                                                        # y se asienta
+      it.angle = [it.angle - 7.5, 0].max
+      bg.zoom_x = bg.zoom_y = [bg.zoom_x - 0.05, 1].max
+      it.zoom_x = it.zoom_y = [it.zoom_x - (0.085 * ZOOM), ZOOM].max
+      frame
+    end
+    it.angle = 0; it.zoom_x = it.zoom_y = ZOOM; bg.zoom_x = bg.zoom_y = 1
+    2.times { [2, -2, -2, 2].each { |d| 3.times { it.angle += d; frame } } }   # se balancea
+    6.times { frame }
+    18.times do                                                        # y se va
+      bg.zoom_y -= 0.075; bg.zoom_x += 0.05; bg.opacity -= 14.16
+      it.zoom_x = it.zoom_y = [it.zoom_x - (0.085 * ZOOM), 0].max; it.opacity -= 14.16
+      frame
+    end
+    white.bitmap.dispose; [white, bg, it].each(&:dispose); vp.dispose
   end
 
   def around(item)
-    return yield if !key?(item) || @vp
-    show(item)
-    begin
-      yield
-    ensure
-      hide
-    end
+    return yield if !key?(item) || @busy
+    @busy = true
+    play(item)
+    @quiet = true                                                      # (la melodia ya ha sonado: el mensaje, sin repetirla)
+    yield
+  ensure
+    @busy = @quiet = false if @busy
   end
+
+  def quiet? = @quiet
+end
+
+alias __mg_keyitem_pbMEPlay pbMEPlay unless defined?(__mg_keyitem_pbMEPlay)
+def pbMEPlay(param, *args)
+  return if MGKeyItem.quiet? && (param.is_a?(String) ? param : param&.name).to_s == "Key item get"
+  __mg_keyitem_pbMEPlay(param, *args)
 end
 
 alias __mg_keyitem_pbReceiveItem pbReceiveItem unless defined?(__mg_keyitem_pbReceiveItem)
