@@ -107,6 +107,10 @@ for ex in (ox - 3, ox + 2 * A):                                                 
 F.blocked -= door_cells(OFFICE_DOOR)
 F.lift(LIFT, 13, 1)                                                             # ascensor (en el B1 se ilumina B1)
 F.caps(CAPS)
+# lo alto de cada tabique, a la altura de la cara del muro del fondo de su sala (o de la pared de cristal): se pisa por detras como el resto
+# del muro (tapado, con su prioridad); solo bloquea el pie
+TOPS = {(x, y) for xs, rooms in ((9, LEFT), (28, RIGHT)) for a, _, _ in rooms for x in [xs] for y in range(a - SH if a > 20 else 17, a - 1)}
+F.blocked -= TOPS; F.behind |= TOPS
 R(2 * A, 49 * A + 2, 36 * A, 50 * A, "#262d33")
 Room.plaque(F, DOOR5[0] * A + A - 4, (DOOR5[1] - 2) * A + 3, DOOR5[2]); F.reader((DOOR5[0] + 2) * A + 2, (DOOR5[1] + 1) * A - 27)
 for x, yb, lv in L_DOORS + R_DOORS: F.reader((x + 1) * A + 2, (yb + 1) * A - 27)
@@ -194,7 +198,7 @@ F.cot(2, 43); cabinet(7, 39)
 CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0], CAB_Y0 + 3, LIFT[1], CAB_Y0 + 4)
 CAB_RECT = cells(CAB_X0, CAB_Y0, CAB_X0 + 5, CAB_Y0 + 4)
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= CAB_RECT
-FLOOR = MEN | WOMEN | CORR5 | HALL | OFFICE | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND
+FLOOR = TOPS | MEN | WOMEN | CORR5 | HALL | OFFICE | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND
 WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS) | CABIN
 seen, todo = set(), [(LIFT[0], 14)]                                              # comprobacion: desde el ascensor se llega a todo (con las puertas abiertas)
 while todo:
