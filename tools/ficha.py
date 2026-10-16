@@ -9,20 +9,29 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 K = "referencias/essentials_bw/kit/Graphics/Pictures/TrainerCard/"
 OUT = "game/Graphics/UI/Ficha/"
-GREENS = [(10, 26, 18), (24, 60, 40), (52, 110, 74), (110, 170, 120), (190, 235, 195)]
-def codec(im):                                                         # azul del kit -> verdes del codec, por la luz
-    a = np.asarray(im.convert("RGBA")).astype(float); l = (a[..., :3] @ [0.3, 0.59, 0.11]) / 255
-    idx = np.clip(l * (len(GREENS) - 1), 0, len(GREENS) - 1.001); i = idx.astype(int); f = (idx - i)[..., None]
-    g = np.array(GREENS, float); a[..., :3] = g[i] * (1 - f) + g[i + 1] * f
-    return Image.fromarray(a.astype(np.uint8))
+def codec(im):                                                         # azul del kit -> el verde apagado del codec (por la luz, como el halo
+    im = im.convert("RGBA"); l = im.convert("L"); a = im.getchannel("A")   #   de los objetos clave y el fondo de las MO)
+    return Image.merge("RGBA", (l.point(lambda v: int(v * 0.50)), l.point(lambda v: int(v * 0.80)), l.point(lambda v: int(v * 0.74)), a))
 F = lambda n: ImageFont.truetype("game/Fonts/power clear.ttf", n)
 os.makedirs(OUT, exist_ok=True)
 codec(Image.open(K + "trainercardbg.png")).crop((0, 0, 512, 384)).save(OUT + "bg.png")
-card = codec(Image.open(K + "trainercard0.PNG")); d = ImageDraw.Draw(card)
-d.rectangle((40, 18, 300, 46), fill=GREENS[1] + (255,)); d.text((46, 16), "FICHA DE AGENTE", font=F(28), fill=GREENS[4])
+card = codec(Image.open(K + "trainercard0.PNG")); px = card.load()
+# el rotulo: fuera "TRAINER CARD" (cada fila, del color de la barra junto a las letras) y "FICHA DE AGENTE" con la letra del kit, clara
+# arriba y gris abajo, entre sus dos adornos
+for y in range(19, 46):
+    c = px[50, y]
+    for x in range(48, 286): px[x, y] = c
+txt = Image.new("RGBA", card.size, (0, 0, 0, 0)); td = ImageDraw.Draw(txt)
+f = ImageFont.truetype("game/Fonts/power clear bold.ttf", 30)
+w = td.textlength("FICHA DE AGENTE", font=f); x0 = 48 + (238 - w) / 2
+td.text((x0, 17), "FICHA DE AGENTE", font=f, fill=(255, 255, 255, 255))
+ta = np.asarray(txt).copy(); ys = np.where(ta[..., 3].any(1))[0]
+mid = (ys.min() + ys.max()) // 2 + 2
+ta[mid:, :, :3] = np.where(ta[mid:, :, 3:4] > 0, [196, 210, 206], ta[mid:, :, :3])   # (la mitad de abajo, gris, como en el kit)
+card.alpha_composite(Image.fromarray(ta))
 card.save(OUT + "card.png")
 # jefes (en orden): nombre que se ve y busto (centro x, arriba y y ancho del recorte de la cabeza, en sus pixeles)
-BOSSES = [("OCELOT", (45, 4, 40)), ("NINJA", None), ("MANTIS", None), ("WOLF", None), ("RAVEN", (62, 0, 40)),
+BOSSES = [("OCELOT", (45, 4, 40)), ("NINJA", (52, 4, 40)), ("MANTIS", None), ("WOLF", None), ("RAVEN", (62, 0, 40)),
           ("LIQUID", None)]                                              # (FOX-HOUND, con el Ninja en vez de Decoy Octopus)
 shape = Image.open(K + "leaderfaces.png").convert("RGBA").crop((0, 0, 64, 150)).getchannel("A")
 def strip(name, crop):
@@ -31,7 +40,7 @@ def strip(name, crop):
         cx, top, w = crop; t = Image.open(f"game/Graphics/Trainers/busts/{name}.png").convert("RGBA")
         out.alpha_composite(t.crop((cx - w // 2, top, cx - w // 2 + w, top + w * 150 // 64)).resize((64, 150), Image.NEAREST))
     else:
-        out = Image.new("RGBA", (64, 150), GREENS[1] + (255,)); ImageDraw.Draw(out).text((32, 52), "?", font=F(48), fill=GREENS[2], anchor="ma")
+        out = Image.new("RGBA", (64, 150), (30, 50, 48, 255)); ImageDraw.Draw(out).text((32, 52), "?", font=F(48), fill=(66, 98, 94), anchor="ma")
     out.putalpha(shape); return out
 strip("?", None).save(OUT + "strip_unknown.png")                        # (aun no se le ha visto)
 for name, crop in BOSSES:
@@ -42,5 +51,5 @@ for name, crop in BOSSES:
 v = Image.new("RGBA", (1034, 384), (0, 0, 0, 255)); bg = Image.open(OUT + "bg.png").convert("RGBA")
 v.alpha_composite(bg); v.alpha_composite(bg, (522, 0)); v.alpha_composite(card, (8, 24))
 for i, (name, crop) in enumerate(BOSSES):
-    key = name.replace(" ", ""); v.alpha_composite(Image.open(OUT + f"strip_{key}{'' if name in ('OCELOT', 'RAVEN') else '_off'}.png"), (522 + i * 64, 100))
+    key = name.replace(" ", ""); v.alpha_composite(Image.open(OUT + f"strip_{key}{'' if name in ('OCELOT', 'NINJA', 'RAVEN') else '_off'}.png"), (522 + i * 64, 100))
 v.save("work/capturas/ficha_juego.png"); print("ficha lista")

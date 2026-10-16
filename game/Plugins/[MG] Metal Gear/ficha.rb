@@ -1,16 +1,16 @@
 #===============================================================================
 # Pokemon Metal Gear: la ficha de entrenador ("Ficha de agente", en el menu del codec), al estilo de la de Blanco/Negro en
-# los verdes del codec (graficos: tools/ficha.py, Graphics/UI/Ficha/). Dos caras, como la tarjeta de B/N: los datos de
+# el verde apagado del codec (graficos: tools/ficha.py, Graphics/UI/Ficha/). Dos caras, como la tarjeta de B/N: los datos de
 # Snake (con las placas en vez del dinero) y los jefes vencidos (como las caras de los lideres). Boton A o cruceta: darle la
 # vuelta; boton B: salir.
 #===============================================================================
 module MGCard
   # jefes en orden (los de FOX-HOUND de la presentacion, con el Ninja en vez de Decoy Octopus): nombre que se ve, su tira (Graphics/UI/Ficha/strip_<x>), cuando se le ha visto y cuando se le ha
   # vencido en combate (interruptores). Tres estados: sin ver ("?"), visto (en sombra, con su nombre) y vencido (en color)
-  BOSSES = [["OCELOT", "OCELOT", 130, 131], ["NINJA", "NINJA", nil, nil], ["MANTIS", "MANTIS", nil, nil], ["WOLF", "WOLF", nil, nil],
+  BOSSES = [["OCELOT", "OCELOT", 130, 131], ["NINJA", "NINJA", 157, 169], ["MANTIS", "MANTIS", nil, nil], ["WOLF", "WOLF", nil, nil],
             ["RAVEN", "RAVEN", 133, nil], ["LIQUID", "LIQUID", nil, nil]]   # (Raven: se
                                                                                     #   le ve en el tanque; se le vence en el almacen)
-  BASE, SHADOW = Color.new(190, 235, 195), Color.new(24, 60, 40)
+  BASE, SHADOW = Color.new(232, 244, 240), Color.new(30, 60, 56)
   ROW_Y = [86, 112, 144, 226, 258, 288]                                # centro de cada dato en la tarjeta (sus franjas: 100-124,
                                                                        #   132-156 y el recuadro de abajo, 242-302)
   module_function
