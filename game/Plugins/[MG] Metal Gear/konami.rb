@@ -116,7 +116,7 @@ MenuHandlers.add(:pause_menu, :meryl, {
       pbMessage(_INTL("Meryl: Alto y claro... Snake, estoy justo detrás de ti."))
       pbMessage(_INTL("Snake: ..."))
       pbMessage(_INTL("Meryl: Si quieres hablar conmigo, date la vuelta. Las pilas del códec no son infinitas."))
-      pbMessage(_INTL("Snake: <fs=21>Costumbre...</fs>"))
+      pbMessage(_INTL("Snake: <fs=21>La costumbre...</fs>"))
     elsif $PokemonGlobal.mg_meryl_call && (l = MGPause.zone_lines(:meryl))   # lo que dice en esta zona: disfrazada, se quita el
       masked = $game_switches[MGKonami::SW_CARGA]                        #   pasamontanas para hablar y se lo vuelve a poner al colgar
       (menu.mg_face(:meryl); pbWait(0.4)) if masked

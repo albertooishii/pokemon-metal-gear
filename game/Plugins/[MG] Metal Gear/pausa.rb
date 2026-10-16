@@ -158,7 +158,12 @@ module MGPause
                  "Sólo espero que seamos capaces de evitar un triste final."],
       miller: ["Consiguió comunicar con Meryl. Bien... Ahora ya debe tener las llaves que anularán el código de detonación.",
                "Debería darse prisa, cada vez nos queda menos tiempo."],
-      nastasha: ["Encontraste a Meryl. Bien."] }]
+      nastasha: ["Encontraste a Meryl. Bien."],
+      otacon: ["Menos mal que Meryl está bien. Es una mujer dura, ¿no? Aunque cuando la ves, es difícil darse cuenta de lo dura que es.",
+               "Snake: Deben de ser los andares.",
+               "Ja ja ja. Bueno, me alegro de que esté bien.",
+               "Snake: Y me ha dado una llave. Creo que la puedo utilizar para impedir el lanzamiento.",
+               "Vaya a la base subterránea de mantenimiento de Metal Gear. Ahí está el sistema de Input del código detonador."] }]
   ]
   ONCE = %i[nastasha meiling_save]                                       # (estas, una sola vez; despues, lo habitual)
 
