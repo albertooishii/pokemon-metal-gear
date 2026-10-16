@@ -64,7 +64,7 @@ module MGIncubator
       @caps = SLOTS.map { |x, y| s = Sprite.new(@vp); s.bitmap = RPG::Cache.load_bitmap(UI, "capsule"); s.z = 2; s.x = x + 36 - (s.bitmap.width / 2); s.y = y + 52 - (s.bitmap.height / 2); s }
       @sel = Sprite.new(@vp); @sel.bitmap = RPG::Cache.load_bitmap(UI, "selection"); @sel.z = 4
       @strip = RPG::Cache.load_bitmap(UI, "egg"); @frames = @strip.width / @strip.height
-      @index = 0; @t0 = System.uptime
+      @index = 0
       refresh
       loop do
         Graphics.update; Input.update; animate
