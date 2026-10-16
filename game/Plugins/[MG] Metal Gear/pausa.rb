@@ -123,8 +123,34 @@ module MGPause
                  "Snake: Es la guerra. Aquí se trata de sobrevivir. A veces hay que ser frío para poder sobrevivir.",
                  "Naomi: Sí, pero...",
                  "Snake, de todas formas quiero que encuentre a Meryl enseguida.",
-                 "Snake: Lo entiendo."] }]
+                 "Snake: Lo entiendo."],
+      nastasha: ["Snake: Otacon dijo que hoy se pueden diseñar y probar nuevas armas nucleares en un simulador virtual sin que haga falta explosionar un dispositivo nuclear, ¿es cierto?",
+                 "Sí, es cierto. Desde que se fundó la DARHT y la NIF, se han recogido muchos datos referentes a la fisión y fusión nucleares.",
+                 "También hay toneladas de datos acumulados de las pruebas nucleares realizadas en los últimos 40 años.",
+                 "Con la rapidez de procesamiento de los superordenadores, pueden diseñar una nueva arma nuclear con simuladores de realidad virtual."],
+      meiling_save: ["Un sabio que protege su propia comodidad no debe ser considerado un sabio.",   # (al guardar: su proverbio de este momento)
+                     "Einstein lo dijo de otro modo: sólo vale la pena vivir una vida entregada a los demás.",
+                     "Por eso estudié en el MIT en lugar de Princeton o Vassar como mis amigos.",
+                     "Quería estudiar física aplicada, no sólo teoría. Quería hacer cosas por la gente.",
+                     "El Sistema de Radar Sóliton o el Sistema Códec... quería hacer algo que tuviese utilidad para la gente.",
+                     "Y creo que el Dr. Emmerich pensaba lo mismo que yo.",
+                     "Pero a él le utilizaron... lo usaron para crear una horrible máquina asesina.",
+                     "Quizás fuese mejor que los ingenieros dejásemos de hacer cosas... no sé qué pensar.",
+                     "Snake: .........."] }]
   ]
+  ONCE = %i[nastasha meiling_save]                                       # (estas, una sola vez; despues, lo habitual)
+
+  # una llamada de STORY_CALLS que se cuenta una sola vez (si toca y aun no se ha contado)
+  def self.once(who)
+    STORY_CALLS.each_with_index do |(cond, lines), k|
+      next if !lines[who] || !cond.call
+      told = ($PokemonGlobal.mg_nastasha_zone ||= {}); key = :"story_#{k}_#{who}"
+      return nil if told[key]
+      told[key] = true
+      return lines[who]
+    end
+    nil
+  end
   # (cada zona: [condicion, {contacto => lineas}], o una lista de ellas: la primera que se cumpla y tenga algo de ese contacto)
   # De una lista, una al azar que no haya salido aun; cuando ya han salido todas, vuelven a entrar (y la de la ultima vez no repite enseguida).
   # La bolsa de cada lista va en la partida ($PokemonGlobal.mg_bags)
@@ -294,7 +320,12 @@ module MGPause
   # la llamada de la historia de este contacto, si toca ahora (si no, nil): primero las del momento de la historia (STORY_CALLS, en cualquier
   # mapa), luego las de la zona
   def story_lines(who)
+    return once(who)&.map { |l| _INTL(l) } || zone_lines_or_after(who) if ONCE.include?(who)
     STORY_CALLS.each { |cond, lines| return lines[who].map { |l| _INTL(l) } if lines[who] && cond.call }
+    zone_lines_or_after(who)
+  end
+
+  def zone_lines_or_after(who)
     return zone_lines(who) if !$game_switches[SW_JEFE_MUERTO] || $game_switches[SW_MUJER]
     AFTER_JEFE[who]
   end
@@ -496,10 +527,15 @@ module MGMeiLing
       if Game.save
         pbSEPlay("GUI save choice")
         pbMessage(_INTL("Mei Ling: Datos guardados."))
-        i = MGPause.pick(:meiling, PROVERBS.length)                      # (uno al azar que no haya salido aun: MGPause.pick)
-        proverb, meaning = PROVERBS[i]
-        pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb))
-        pbMessage(_INTL("Mei Ling: {1}", meaning))
+        if (story = MGPause.once(:meiling_save))                          # (el del momento de la historia, una vez: STORY_CALLS)
+          pbMessage(_INTL("Mei Ling: Snake, hay un proverbio chino que dice: «{1}»", _INTL(story[0])))
+          story[1..].each { |l| pbMessage(l.start_with?("Snake:") ? _INTL(l) : _INTL("Mei Ling: {1}", _INTL(l))) }
+        else
+          i = MGPause.pick(:meiling, PROVERBS.length)                    # (uno al azar que no haya salido aun: MGPause.pick)
+          proverb, meaning = PROVERBS[i]
+          pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb))
+          pbMessage(_INTL("Mei Ling: {1}", meaning))
+        end
       else
         pbMessage(_INTL("Mei Ling: Vaya... no he podido guardar los datos. Inténtalo de nuevo."))
       end
