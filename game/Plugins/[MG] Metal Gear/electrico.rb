@@ -146,7 +146,9 @@ module MGPokeRun
   # desde la casilla de antes de la rejilla (mirando hacia ella), con el boton A; o despues de pisarla
   def offer
     pk = MGElectric.runner or return
-    start(pk) if pbConfirmMessage(_INTL("¿Quieres que {1} cruce el pasillo? Aguanta la electricidad.", pk.name))
+    return if !pbConfirmMessage(_INTL("¿Quieres que {1} cruce el pasillo? Aguanta la electricidad.", pk.name))
+    pbHiddenMoveAnimation(pk)                                            # (como una MO de Pokemon: el fondo de BW del kit, en el verde del codec)
+    start(pk)
   end
   def at_edge?
     return false if !MGElectric.on? || active? || !MGElectric.runner || MGElectric.inside?($game_player.x, $game_player.y)
