@@ -117,6 +117,7 @@ def almacen_b2_events
   # y en maletines (objetos clave): las gafas de vision nocturna (nivel 4, la primera de la izquierda) y la mascara de gas (nivel 3, la de abajo a la derecha)
   ev[82] = chest(82, 21, 19, NUKE_B2, ":NIGHTVISIONGOGGLES", "chest_goggles"); ev[83] = chest_side(83, 20, 19, NUKE_B2, 82)
   ev[84] = chest(84, 41, 43, NUKE_B2, ":GASMASK"); ev[85] = chest_side(85, 40, 43, NUKE_B2, 84)
+  ev[86] = chest(86, 25, 45, NUKE_B2, ":INCUBATOR"); ev[87] = chest_side(87, 24, 45, NUKE_B2, 86)   # la incubadora (nivel 6, con el Chaleco Asalto)
   # los soldados muertos del pasillo (el Ninja), tirados en su sangre
   # los soldados muertos: aparecen con la escena del Ninja (los gritos; el moribundo, cuando cae; el estrellado, con el golpe)
   dying, smashed = AB2["dying"], AB2["smashed"]

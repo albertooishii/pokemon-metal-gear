@@ -461,6 +461,15 @@ wr("items.txt", add(items, <<~T))
   Flags = KeyItem
   Description = Amplifican la poca luz que haya para ver en la oscuridad. Úsalas para ponértelas o quitártelas.
   #-------------------------------
+  [INCUBATOR]
+  Name = Incubadora
+  NamePlural = Incubadoras
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Guarda hasta seis Huevos sin ocupar sitio en el equipo. Eclosionan mientras caminas.
+  #-------------------------------
   [GASMASK]
   Name = Máscara de gas
   NamePlural = Máscaras de gas
