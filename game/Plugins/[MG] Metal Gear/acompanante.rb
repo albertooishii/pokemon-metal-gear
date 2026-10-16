@@ -19,33 +19,55 @@ module MGFollow
   end
 end
 
-# Si Snake se queda quieto mirandola (de frente, a dos casillas o menos) unos segundos, Meryl se vuelve hacia el y lo dice (MGS1); una vez
-# por mirada (hasta que Snake se mueve o deja de mirarla)
+# Si Snake se queda quieto mirandola (de frente, a dos casillas o menos), Meryl se vuelve hacia el y va diciendo cada poco (MGS1); en la
+# ultima se pone colorada. Al moverse Snake o dejar de mirarla, vuelve a empezar
 module MGFollowStare
-  SECS = 5.0
+  LINES = [[5.0, "¿Qu... qué ocurre?"], [9.0, "¿Por qué eh...?"], [13.0, "Venga, Snake..."], [17.0, "No me mires de esa forma...", true]]
+  BLUSH = Color.new(235, 60, 60, 110)
   module_function
 
   def update
     e = MGFollow.ev
     p = $game_player
-    return @t = nil if !e || p.moving? || pbMapInterpreterRunning? || $game_temp.message_window_showing || !looking?(p, e)
-    @t ||= System.uptime
-    return if @said || System.uptime - @t < SECS
-    @said = true
+    return reset(e) if !e || p.moving? || !looking?(p, e)
+    return if pbMapInterpreterRunning? || $game_temp.message_window_showing
+    @t ||= System.uptime; @k ||= 0
+    secs, line, blush = LINES[@k]
+    return if !line || System.uptime - @t < secs
+    @k += 1
     e.turn_toward_player
-    pbMessage(_INTL("Meryl: ¿Qu... qué ocurre?"))
+    e.mg_color = BLUSH if blush                                          # (colorada)
+    pbMessage(_INTL("Meryl: {1}", _INTL(line)))
+  end
+
+  def reset(e)
+    @t = nil; @k = 0
+    e.mg_color = nil if e&.mg_color
   end
 
   def looking?(p, e)
     dx, dy = e.x - p.x, e.y - p.y
-    ok = case p.direction
-         when 2 then dx == 0 && dy.between?(1, 2)
-         when 8 then dx == 0 && dy.between?(-2, -1)
-         when 4 then dy == 0 && dx.between?(-2, -1)
-         when 6 then dy == 0 && dx.between?(1, 2)
-         end
-    @said = false if !ok
-    ok
+    case p.direction
+    when 2 then dx == 0 && dy.between?(1, 2)
+    when 8 then dx == 0 && dy.between?(-2, -1)
+    when 4 then dy == 0 && dx.between?(-2, -1)
+    when 6 then dy == 0 && dx.between?(1, 2)
+    end
+  end
+end
+
+class Game_Character
+  attr_accessor :mg_color                                              # (un tinte en su sprite: Meryl colorada)
+end
+
+class Sprite_Character
+  alias __mg_tint_update update unless method_defined?(:__mg_tint_update) || private_method_defined?(:__mg_tint_update)
+  def update
+    __mg_tint_update
+    c = @character&.mg_color
+    if c then self.color = c; @mg_tinted = true
+    elsif @mg_tinted then self.color = Color.new(0, 0, 0, 0); @mg_tinted = false
+    end
   end
 end
 
