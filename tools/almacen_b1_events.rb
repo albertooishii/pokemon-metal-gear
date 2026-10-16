@@ -21,7 +21,7 @@ def almacen_b1_events
   # las puertas de cristal de las salas (como las del B2: card_door, con su lector a la derecha; vista desde el minipasillo, la hoja abierta
   # se queda sobre el muro; desde dentro, se mete en el)
   AB1["glass"].each_with_index do |(x, yb, lv, inside), i|
-    card_door(ev, 10 + 4 * i, x, yb, lv, SW_B1O_GLASS + i, 13 + 4 * i, graphic: inside ? "door_glass_in_#{lv}" : "door_glass_#{lv}", gap: 1, on_top: !inside)
+    card_door(ev, 10 + 4 * i, x, yb, lv, SW_B1O_GLASS + i, 13 + 4 * i, graphic: inside ? "door_glass_in_#{lv}" : "door_glass_#{lv}", on_top: !inside)   # (sin bloquear la fila de encima: se llega pegado al muro hasta la puerta)
   end
   # los aseos: puertas de acero de una hoja, sin llave (se cierran solas al pasar); el de senoras, cerrado del todo hasta que entra Meryl
   [[30, "men", SW_B1O_MEN, nil], [31, "women", SW_B1O_WOMEN, SW_B1O_MERYL_IN]].each do |id, k, sw, needs|
