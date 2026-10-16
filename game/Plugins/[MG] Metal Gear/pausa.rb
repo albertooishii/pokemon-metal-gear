@@ -128,7 +128,7 @@ module MGPause
                  "Sí, es cierto. Desde que se fundó la DARHT y la NIF, se han recogido muchos datos referentes a la fisión y fusión nucleares.",
                  "También hay toneladas de datos acumulados de las pruebas nucleares realizadas en los últimos 40 años.",
                  "Con la rapidez de procesamiento de los superordenadores, pueden diseñar una nueva arma nuclear con simuladores de realidad virtual."],
-      meiling_save: ["Un sabio que protege su propia comodidad no debe ser considerado un sabio.",   # (al guardar: su proverbio de este momento)
+      meiling_save: ["Un sabio que protege su propia comodidad no debe ser considerado un sabio.",   # (al llamarla: su proverbio de este momento)
                      "Einstein lo dijo de otro modo: sólo vale la pena vivir una vida entregada a los demás.",
                      "Por eso estudié en el MIT en lugar de Princeton o Vassar como mis amigos.",
                      "Quería estudiar física aplicada, no sólo teoría. Quería hacer cosas por la gente.",
@@ -522,15 +522,16 @@ module MGMeiLing
       pbMessage(_INTL("Snake: ..."))
       pbMessage(_INTL("Mei Ling: ¡Pues no pienso decírtelo! Hay cosas que un soldado tiene que saber por sí mismo."))
     end
+    if (told = MGPause.once(:meiling_save))                              # el proverbio del momento de la historia, una vez (STORY_CALLS),
+      pbMessage(_INTL("Mei Ling: Snake, hay un proverbio chino que dice: «{1}»", _INTL(told[0])))   #   al llamarla; luego, si quiere guardar
+      told[1..].each { |l| pbMessage(l.start_with?("Snake:") ? _INTL(l) : _INTL("Mei Ling: {1}", _INTL(l))) }
+    end
     pbMessage(_INTL("Mei Ling: ¿Qué ocurre, Snake?"))
     if pbConfirmMessage(_INTL("Mei Ling: ¿Quieres guardar tu progreso?"))
       if Game.save
         pbSEPlay("GUI save choice")
         pbMessage(_INTL("Mei Ling: Datos guardados."))
-        if (story = MGPause.once(:meiling_save))                          # (el del momento de la historia, una vez: STORY_CALLS)
-          pbMessage(_INTL("Mei Ling: Snake, hay un proverbio chino que dice: «{1}»", _INTL(story[0])))
-          story[1..].each { |l| pbMessage(l.start_with?("Snake:") ? _INTL(l) : _INTL("Mei Ling: {1}", _INTL(l))) }
-        else
+        if !told                                                         # (si ya ha contado el de la historia, no otro)
           i = MGPause.pick(:meiling, PROVERBS.length)                    # (uno al azar que no haya salido aun: MGPause.pick)
           proverb, meaning = PROVERBS[i]
           pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb))
