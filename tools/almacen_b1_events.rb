@@ -162,18 +162,16 @@ def meryl_return_events(ev)
       script "pbReceiveItem(:KEYCARD5)"
       say "Snake: Parece ser que él debía estar vigilando algún lugar importante."
       say "Meryl: Ok, vamos. Conozco este lugar mejor que tú, yo te guiaré. Sígueme..."
-      switch SW_B1O_MERYL_MET, true
-      self_switch "A", true
-    }),
-    page(self_sw: "A", graphic: "uniforme_vater")])   # (el uniforme se queda en el vater)
-  # al salir del aseo: ni guardias ni musica (MGS1, cap. 12)
-  ev[45] = event(45, "Salida del aseo", WX, WY + 1, [page,
-    page(trigger: 1, through: true, switch: SW_B1O_MERYL_MET, list: cmds {
+      # salen los dos del aseo (ella delante) y, ya fuera, ni guardias ni musica (MGS1, cap. 12); despues, Snake ya se maneja y ella le sigue
+      script "e = $game_map.events[46]; e.through = true; MGDetour.walk(e, #{WX}, #{WY + 2}); e.turn_up"
+      script "$game_player.through = true; MGDetour.walk($game_player, #{WX}, #{WY + 1}); $game_player.through = false; $game_player.turn_down"
       say "Meryl: Es muy extraño. No hay guardias."
       script "pbBGMFade(1.5)"
       say "Snake: ¿Y qué ha pasado con la música?"
       say "Meryl: Asegúrate de que estás preparado. La Sala del Comandante está tras la puerta de nivel 5, junto al ascensor."
+      script "e = $game_map.events[46]; e.moveto(#{WX}, #{WY}); e.through = true"   # (detras de Snake, para seguirle)
+      switch SW_B1O_MERYL_MET, true
       self_switch "A", true
     }),
-    page(self_sw: "A")])
+    page(self_sw: "A", graphic: "uniforme_vater")])   # (el uniforme se queda en el vater)
 end
