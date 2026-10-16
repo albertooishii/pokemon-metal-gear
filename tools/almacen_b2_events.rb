@@ -103,7 +103,7 @@ def almacen_b2_events
   # las puertas de cristal de las oficinas (docs/sotanos_almacen.md): con tarjeta, como las del B1 (card_door); la hoja (door_glass.py) se abre
   # y, vista desde el pasillo, se queda sobre el muro; vista desde dentro (inside) se mete en el muro. Un interruptor por puerta
   AB2["glass"].each_with_index do |(x, yb, lv, inside), i|
-    card_door(ev, 10 + 4 * i, x, yb, lv, SW_B2_GLASS + i, 13 + 4 * i, graphic: inside ? "door_glass_in_#{lv}" : "door_glass_#{lv}", gap: 1, on_top: !inside)   # (abierta, la hoja queda sobre el muro)
+    card_door(ev, 10 + 4 * i, x, yb, lv, SW_B2_GLASS + i, 13 + 4 * i, graphic: inside ? "door_glass_in_#{lv}" : "door_glass_#{lv}", on_top: !inside)   # (abierta, la hoja queda sobre el muro)
   end
   # objetos (como en MGS1, en Pokemon: lo que se gasta, en Poke Ball): municion -> Poke Balls, granadas y C4 -> Super Ball / Ultra Ball,
   # armadura -> Chaleco Asalto, racion -> Superpocion, aturdidoras y chaff, las suyas. Las gafas de vision nocturna y la mascara de gas, pendientes
