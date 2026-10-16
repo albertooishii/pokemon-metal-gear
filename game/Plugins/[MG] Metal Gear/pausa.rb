@@ -86,7 +86,6 @@ module MGPause
                "Snake: ¡¿El qué?!",
                "Naomi: ...eh, nada...",
                "Snake, estoy preocupado por Emmerich. ¡Encuéntrelo rápido!"],
-    miller: ["Snake, divide y vencerás. Trate de enfrentarse al enemigo uno a uno."],
     meryl: ["Snake: Meryl, ese montón de cadáveres... ¿son cosa suya?",
             "¡Ni hablar!",
             "Snake: Me lo imaginaba.",
@@ -104,11 +103,36 @@ module MGPause
             "¿Una trampa?",
             "Snake: Podría ser. Pero de momento, tendré que confiar en él..."] }]]
   # (cada zona: [condicion, {contacto => lineas}], o una lista de ellas: la primera que se cumpla y tenga algo de ese contacto)
+  # De una lista, una al azar que no haya salido aun; cuando ya han salido todas, vuelven a entrar (y la de la ultima vez no repite enseguida).
+  # La bolsa de cada lista va en la partida ($PokemonGlobal.mg_bags)
+  def self.pick(key, n)
+    bags = ($PokemonGlobal.mg_bags ||= {}); bag = (bags[key] ||= [])
+    bag.select! { |i| i < n }
+    if bag.empty?
+      bag.concat((0...n).to_a.shuffle)
+      bag.push(bag.shift) if n > 1 && bag.first == (bags[:"#{key}_last"])
+    end
+    bags[:"#{key}_last"] = bag.shift
+  end
+
   def self.zone_lines(who)
     z = ZONE_CALLS[$game_map&.map_id] or return nil
     (z[0].is_a?(Proc) ? [z] : z).each { |cond, lines| return lines[who].map { |l| _INTL(l) } if lines[who] && cond.call }
     nil
   end
+
+  # Las charlas de Miller al llamarle (MGS1), una al azar (pick); :tip, el consejo de la zona
+  MILLER_TALKS = [
+    ["La voz interior que le avisa de un peligro cercano... no se aprende en las maniobras.",
+     "Tiene que haber sobrevivido a algunos peligros... haber visto amigos saltar por los aires antes de aprender el truco."],
+    ["También es importante poder controlar las funciones corporales.",
+     "Nunca se sabe cuándo va a empezar una larga aventura, por lo que debe estar preparado para sentarse ante el monitor mucho rato si hace falta."],
+    ["En la guerra, una fracción de segundo puede suponer la diferencia entre ganar y perder. No dude.",
+     "Cuanto más despacio reaccione, más posibilidad tiene de ser derrotado."],
+    ["Snake, divide y vencerás. Trate de enfrentarse al enemigo uno a uno."],
+    ["Snake, tiene que pensar. Su mente es su arma más peligrosa. Si las cosas empiezan a complicarse mucho, trate de simplificar sus pensamientos.",
+     :tip, "También puede pedirle consejo a Campbell."]
+  ]
 
   # Consejo de supervivencia de Miller segun la zona: los tipos de Pokemon que llevan los Genoma de alli
   def self.miller_tip
@@ -377,7 +401,6 @@ end
 # Guardar = llamar a Mei Ling (como en MGS1: se presenta la primera vez y tras guardar cuenta un proverbio)
 module MGMeiLing
   SW_MET  = 103   # interruptor: ya conoces a Mei Ling
-  VAR_IDX = 101   # variable: siguiente proverbio
   PROVERBS = [
     ["Un viaje de mil li comienza con un solo paso.",
      "Lo dijo Laozi. No importa lo lejos que parezca el objetivo: lo único que cuenta ahora es el siguiente paso."],
@@ -434,8 +457,7 @@ module MGMeiLing
       if Game.save
         pbSEPlay("GUI save choice")
         pbMessage(_INTL("Mei Ling: Datos guardados."))
-        i = $game_variables[VAR_IDX].to_i % PROVERBS.length
-        $game_variables[VAR_IDX] = i + 1
+        i = MGPause.pick(:meiling, PROVERBS.length)                      # (uno al azar que no haya salido aun: MGPause.pick)
         proverb, meaning = PROVERBS[i]
         pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb))
         pbMessage(_INTL("Mei Ling: {1}", meaning))
@@ -487,21 +509,10 @@ MenuHandlers.add(:pause_menu, :miller, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     if (l = MGPause.story_lines(:miller)) then MGPause.say_lines(:miller, l)
-    elsif (k = rand(5)) < 3                                             # (de vez en cuando, como en MGS1, una de sus charlas)
-      if k == 2
-        pbMessage(_INTL("Miller: La voz interior que le avisa de un peligro cercano... no se aprende en las maniobras."))
-        pbMessage(_INTL("Miller: Tiene que haber sobrevivido a algunos peligros... haber visto amigos saltar por los aires antes de aprender el truco."))
-      elsif k == 0
-        pbMessage(_INTL("Miller: También es importante poder controlar las funciones corporales."))
-        pbMessage(_INTL("Miller: Nunca se sabe cuándo va a empezar una larga aventura, por lo que debe estar preparado para sentarse ante el monitor mucho rato si hace falta."))
-      else
-        pbMessage(_INTL("Miller: En la guerra, una fracción de segundo puede suponer la diferencia entre ganar y perder. No dude."))
-        pbMessage(_INTL("Miller: Cuanto más despacio reaccione, más posibilidad tiene de ser derrotado."))
-      end
-    else
-      pbMessage(_INTL("Miller: Snake, tiene que pensar. Su mente es su arma más peligrosa. Si las cosas empiezan a complicarse mucho, trate de simplificar sus pensamientos."))
-      pbMessage(_INTL("Miller: {1}", MGPause.miller_tip))
-      pbMessage(_INTL("Miller: También puede pedirle consejo a Campbell."))
+    else                                                                # si no, una de sus charlas (MGS1), sin repetir hasta que salen todas;
+      talk = MGPause::MILLER_TALKS[MGPause.pick(:miller, MGPause::MILLER_TALKS.size)]   #   una de ellas, el consejo de la zona
+      talk = [talk[0], MGPause.miller_tip, talk[2]] if talk.include?(:tip)
+      talk.each { |l| pbMessage(_INTL("Miller: {1}", _INTL(l))) }
     end
     menu.pbRefresh
     menu.pbShowMenu
@@ -562,3 +573,7 @@ MenuHandlers.add(:pause_menu, :quit_game, {
     next false
   }
 })
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_bags                                               # las frases al azar ya dichas (MGPause.pick)
+end
