@@ -77,9 +77,6 @@ module MGPause
               "Snake: ¿Quiere decir entonces que usan armas químicas?"] }]
   }
   ZONE_CALLS[93] = ZONE_CALLS[92]                                        # (y dentro de su camion)
-  NASTASHA_MALETIN = ["Tras la caída de la Unión Soviética, el programa de gestión nuclear se hizo añicos.",   # (MGS1: las bombas maletin)
-                      "A finales de los 90, corrió el rumor de que casi cien bombas nucleares del tamaño de un maletín desaparecieron misteriosamente del arsenal soviético.",
-                      "Seguimos sin saber si es cierto o no, pero es posible que fueran a parar a manos de los terroristas..."]
   # el laboratorio (B2): varias llamadas segun donde y cuando (la primera que toque). En el pasillo de los soldados muertos, tras la matanza
   # del Ninja y antes de vencerle (MGS1)
   B2_DEAD = ->(x, y) { (x.between?(36, 53) && y.between?(10, 13)) || (x.between?(48, 53) && y.between?(14, 30)) }
@@ -97,8 +94,7 @@ module MGPause
             "Entonces supongo que tendrá que descubrirlo."],
     meiling: ["Snake, no puedes usar el radar porque algo interfiere con él.",
               "Y sea lo que sea, está muy cerca de ti. ¡Ten mucho cuidado!",
-              "Vamos, Snake."],
-    nastasha: NASTASHA_MALETIN }],
+              "Vamos, Snake."] }],
     [-> { $game_self_switches[[95, 120, "B"]] }, {                          # tras la llamada de Garganta Profunda (MGS1; el
     campbell: ["De momento, vamos a creer lo que nos dijo Garganta Profunda.",   #   misil por control remoto, aqui el Pokemon que aguante la electricidad)
                "Use un Pokémon que aguante la electricidad para destruir la centralita en la sección noroeste del sótano del segundo piso del Almacén de Cabezas Nucleares.",
@@ -250,9 +246,22 @@ module MGPause
            "Por favor, asegúrate de que no utilizas armas por aquí."]
   }
   NASTASHA_ZONE[93] = NASTASHA_ZONE[92]
-  NASTASHA_ZONE[95] = ["Como dijo Baker, cada año hay más y más casos de MASA en las instalaciones de almacenamiento de material nuclear.",   # (el B2)
-                       "MASA significa \"Material sin Aparecer\".",
-                       "Y supone el que alguien esté robando material nuclear y vendiéndolo seguramente en el mercado negro."]
+  NASTASHA_MALETIN = ["Tras la caída de la Unión Soviética, el programa de gestión nuclear se hizo añicos.",   # (MGS1: las bombas maletin)
+                      "A finales de los 90, corrió el rumor de que casi cien bombas nucleares del tamaño de un maletín desaparecieron misteriosamente del arsenal soviético.",
+                      "Seguimos sin saber si es cierto o no, pero es posible que fueran a parar a manos de los terroristas..."]
+  NASTASHA_ZONE[95] = [["Como dijo Baker, cada año hay más y más casos de MASA en las instalaciones de almacenamiento de material nuclear.",   # (el B2:
+                        "MASA significa \"Material sin Aparecer\".",                                                                         #   la primera
+                        "Y supone el que alguien esté robando material nuclear y vendiéndolo seguramente en el mercado negro."],               #   llamada y
+                       NASTASHA_MALETIN]                                                                                                     #   la segunda)
+  # lo que cuenta de cada zona, una vez cada charla y por orden (una lista de lineas, o varias charlas); despues, lo habitual
+  def self.nastasha_zone_lines
+    z = NASTASHA_ZONE[$game_map.map_id] or return nil
+    talks = z[0].is_a?(Array) ? z : [z]
+    seen = ($PokemonGlobal.mg_nastasha_zone ||= {}); k = seen[$game_map.map_id].to_i
+    return nil if k >= talks.size
+    seen[$game_map.map_id] = k + 1
+    talks[k].map { |t| _INTL(t) }
+  end
 
   # Consejo de Nastasha (equipo y objetos) segun la zona, si el ultimo objeto no tiene comentario
   def self.nastasha_tip
@@ -498,7 +507,7 @@ MenuHandlers.add(:pause_menu, :nastasha, {
       $PokemonGlobal.mg_nastasha_met = true
       MGPause.say_lines(:nastasha, (MGPause::NASTASHA_FIRST + ($game_map.map_id == 77 ? MGPause::NASTASHA_FIRST_HELI : [])).map { |t| _INTL(t) })
     elsif (l = MGPause.story_lines(:nastasha)) then MGPause.say_lines(:nastasha, l)
-    elsif (l = MGPause::NASTASHA_ZONE[$game_map.map_id]) then MGPause.say_lines(:nastasha, l.map { |t| _INTL(t) })
+    elsif (l = MGPause.nastasha_zone_lines) then MGPause.say_lines(:nastasha, l)
     elsif (l = MGPause.nastasha_item_lines) then l.each { |t| pbMessage(_INTL("Nastasha: {1}", t)) }
     else pbMessage(_INTL("Nastasha: {1}", MGPause.nastasha_tip))
     end
@@ -583,4 +592,5 @@ MenuHandlers.add(:pause_menu, :quit_game, {
 
 class PokemonGlobalMetadata
   attr_accessor :mg_bags                                               # las frases al azar ya dichas (MGPause.pick)
+  attr_accessor :mg_nastasha_zone                                      # cuantas charlas de cada zona ha contado ya Nastasha
 end
