@@ -108,7 +108,6 @@ def meryl_return_events(ev)
       script "$game_screen.start_tone_change(Tone.new(-255, -255, -255), 12)"; wait 24
       script "MGScene.show(46, #{egg} ? 'meryl_egg' : 'meryl', $game_player.x, $game_player.y + 1, 8)"   # (a su espalda)
       script "$game_screen.start_tone_change(Tone.new(0, 0, 0), 12)"; wait 16
-      script "MGTalkHop.cast('Meryl' => 46)"                           # (prueba: saltito al hablar, saltito.rb)
       say "Meryl: ¡No se mueva!"
       move -1, [:turn_down]
       say "Meryl: Esta es la segunda vez que he sido capaz de sorprender al legendario Solid Snake."
@@ -171,7 +170,6 @@ def meryl_return_events(ev)
       say "Snake: ¿Y qué ha pasado con la música?"
       say "Meryl: Asegúrate de que estás preparado. La Sala del Comandante está tras la puerta de nivel 5, junto al ascensor."
       script "e = $game_map.events[46]; e.moveto(#{WX}, #{WY}); e.through = true"   # (detras de Snake, para seguirle)
-      script "MGTalkHop.cast"
       switch SW_B1O_MERYL_MET, true
       self_switch "A", true
     }),

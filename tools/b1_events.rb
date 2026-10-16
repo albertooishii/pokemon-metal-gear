@@ -128,6 +128,7 @@ def jefe_escena
       script "MGLadder.drop"                                          # cae del techo (la rejilla que ha quitado)
       move -1, [:turn_left]
       move JEFE, [:turn_right]
+      script "MGTalkHop.cast('Jefe DARPA' => #{JEFE})"                  # (saltito al hablar, la primera vez que se le ve: saltito.rb)
       say "Jefe DARPA: ¿Ha venido a rescatarme? ¿Para quién trabaja?"
       say "Snake: Soy el peón que han enviado aquí para salvarle el pellejo."
       say "Jefe DARPA: ¿Ah, sí? Es verdad... usted no parece uno de ellos."
@@ -284,6 +285,7 @@ def fuga_events(ev)
     script "MGScene.walk(#{MUJER}, 21, 10, 4)"                      # (se aparta a la derecha, a la espalda de Snake)
     move -1, [:down, :down, :down, :turn_down]                     # Snake se asoma: un hombre sin ropa en el suelo
     wait 30
+    script "MGTalkHop.cast('Mujer' => #{MUJER})"                     # (saltito al hablar: saltito.rb)
     say "Mujer: ¡Quieto ahí!"
     script "MGScene.walk(#{MUJER}, 19, 10, 4)"
     se "Battle throw"; wait 10                                       # le planta su Growlithe delante (en MGS1, la pistola)

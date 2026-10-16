@@ -56,6 +56,7 @@ def lab_ninja_scene(ev)
         wait_moves
         wait 20
         move LAB_NINJA, [[:opacity, 150], [:wait, 4], [:opacity, 210], [:wait, 4], [:opacity, 255]]   # (se hace visible delante de el)
+        script "MGTalkHop.cast('Hal' => #{LAB_HAL}, 'Ninja' => #{LAB_NINJA})"   # (saltito al hablar: saltito.rb)
         say "Hal: ¿Camuflaje óptico? ¿Quién es usted?"
         move LAB_NINJA, [[:wait, 10], :up]                                # el ultimo paso: Hal, muerto de miedo, se mea encima
         whisper "Hal", "Hiii... hiii..."

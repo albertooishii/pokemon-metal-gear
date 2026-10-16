@@ -52,6 +52,7 @@ def dock_events
       wait 10
       script "MGBinoculars.show_view(16, 6, 4)"               # desde el agua, Snake recorre el muelle con los prismaticos
       wait 20
+      script "MGTalkHop.cast('Hombre con gabardina' => #{LIQUID}, 'Soldado Genoma' => #{SOLDIER})"   # (saltito al hablar: saltito.rb)
       say "Hombre con gabardina: ¡Esté alerta! Llegará por aquí... estoy seguro."
       say "Soldado Genoma: ¡Sí, señor!"
       say "Hombre con gabardina: Voy a liquidar un par de malditos y pesados Beedrill."

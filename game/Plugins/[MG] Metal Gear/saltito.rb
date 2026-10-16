@@ -1,7 +1,7 @@
 #===============================================================================
-# Pokemon Metal Gear: saltito al hablar (como en Blanco/Negro): en una conversacion, cuando le toca hablar a un personaje (el que no hablaba
-# en la frase anterior), da un pequeno salto en su sitio. En el evento: script "MGTalkHop.cast('Meryl' => 46)" al empezar (Snake ya va
-# solo) y script "MGTalkHop.cast" al acabar.
+# Pokemon Metal Gear: saltito al hablar (como en Blanco/Negro), en las escenas con varios personajes o con alguno que aun no conocemos:
+# cuando le toca hablar a uno (el que no hablaba en la frase anterior), da un pequeno salto en su sitio. En el evento, al empezar:
+# script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo); se acaba sola al terminar el evento.
 #===============================================================================
 module MGTalkHop
   SE = ["Player jump", 60]
@@ -11,7 +11,7 @@ module MGTalkHop
 
   def speak(text)
     return if !@cast || !$game_map
-    name = text.to_s[/\A\s*([^:<\\]{1,14}):/, 1]&.strip or return
+    name = text.to_s[/\A\s*([^:<\\]{1,24}):/, 1]&.strip or return
     return if name == @last
     @last = name
     ch = @cast[name] or return
@@ -27,4 +27,12 @@ alias __mg_hop_pbMessage pbMessage unless Object.private_method_defined?(:__mg_h
 def pbMessage(message, *args, **kwargs, &block)
   MGTalkHop.speak(message)
   __mg_hop_pbMessage(message, *args, **kwargs, &block)
+end
+
+class Scene_Map
+  alias __mg_hop_update_spritesets updateSpritesets unless method_defined?(:__mg_hop_update_spritesets) || private_method_defined?(:__mg_hop_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_hop_update_spritesets(*args)
+    MGTalkHop.cast if !$game_system.map_interpreter.running? && MGTalkHop.instance_variable_get(:@cast)   # (acabada la escena)
+  end
 end

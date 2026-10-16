@@ -120,6 +120,7 @@ def ocelot_events(ev)
       script "$game_map.events[#{OCELOT_EV}].instance_variable_set(:@character_name, 'ocelot'); MGOcelot.stage(22, #{by + 3}, #{bx}, #{ry1 - SY})"
       say "Ocelot: ¡Desenfunde!"
     }, proc {
+      script "MGTalkHop.cast('Baker' => #{BAKER_EV}, 'Ocelot' => #{OCELOT_EV}, 'Ninja' => #{NINJA_EV})"   # (saltito al hablar: saltito.rb)
       move -1, [:up] * (ry1 - SY - by - 2) + [:turn_up]                 # hasta el cable de alrededor de Baker
       say "Snake: ¿Llego muy tarde?"
       say "Baker: Ughhh..."
