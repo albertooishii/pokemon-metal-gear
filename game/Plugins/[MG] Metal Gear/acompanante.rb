@@ -19,6 +19,44 @@ module MGFollow
   end
 end
 
+# Si Snake se queda quieto mirandola (de frente, a dos casillas o menos) unos segundos, Meryl se vuelve hacia el y lo dice (MGS1); una vez
+# por mirada (hasta que Snake se mueve o deja de mirarla)
+module MGFollowStare
+  SECS = 5.0
+  module_function
+
+  def update
+    e = MGFollow.ev
+    p = $game_player
+    return @t = nil if !e || p.moving? || pbMapInterpreterRunning? || $game_temp.message_window_showing || !looking?(p, e)
+    @t ||= System.uptime
+    return if @said || System.uptime - @t < SECS
+    @said = true
+    e.turn_toward_player
+    pbMessage(_INTL("Meryl: ¿Qu... qué ocurre?"))
+  end
+
+  def looking?(p, e)
+    dx, dy = e.x - p.x, e.y - p.y
+    ok = case p.direction
+         when 2 then dx == 0 && dy.between?(1, 2)
+         when 8 then dx == 0 && dy.between?(-2, -1)
+         when 4 then dy == 0 && dx.between?(-2, -1)
+         when 6 then dy == 0 && dx.between?(1, 2)
+         end
+    @said = false if !ok
+    ok
+  end
+end
+
+class Scene_Map
+  alias __mg_stare_update_spritesets updateSpritesets unless method_defined?(:__mg_stare_update_spritesets) || private_method_defined?(:__mg_stare_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_stare_update_spritesets(*args)
+    MGFollowStare.update
+  end
+end
+
 class Game_Player
   alias __mg_follow_update update unless method_defined?(:__mg_follow_update) || private_method_defined?(:__mg_follow_update)
   def update
