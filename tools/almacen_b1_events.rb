@@ -78,7 +78,7 @@ def meryl_return_events(ev)
     page(graphic: "trainer_GENOMESOLDIER", dir: 2, trigger: 4, switch: SW_B1O_MERYL_RUN, list: cmds {   # (en paralelo: Snake puede ir tras ella)
       script "e = get_self; $scene.spriteset.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, e.x, e.y, true, 3)"   # (la exclamacion, sin
       wait 16                                                          #   esperarla: pbExclaim en paralelo se llama a si mismo)
-      script "MGDetour.run(get_self, #{WX}, #{WY + 1}, 4, slow_after: 6, slow: 3)"   # por los pasillos: sale corriendo (le saca ventaja) y luego anda
+      script "MGDetour.run(get_self, #{WX}, #{WY + 1}, 4)"             # por los pasillos, corriendo todo el camino (le saca ventaja)
       wait_moves
       move 42, [:turn_up]
       se "Door enter"; move(31, OPEN_LEAF); switch SW_B1O_WOMEN, true
