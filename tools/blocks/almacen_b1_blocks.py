@@ -85,8 +85,12 @@ FACES += [(a, b, 42, "lab", True, SH) for a, b in SPLIT]                        
 # detras de cada muro con tapa (la cara mira hacia abajo): sus filas de arriba se pisan desde el suelo de encima, tapadas por la cara (se
 # baja pegado a la pared de cristal, a los muros de las salas, a los de los aseos...); solo su pie bloquea
 OPEN = MEN | WOMEN | CORR5 | HALL | OFFICE | set().union(*L_ROOMS, *R_ROOMS, *LANES)
-BEHIND = {(x, y) for a_, b_, yb, _, top, *rw in FACES if top for x in range(a_, b_ + 1) if (x, yb - (rw[0] if rw else 3)) in OPEN
-          for y in range(yb - (rw[0] if rw else 3) + 1, yb)}
+BACKS = {(x0, x1, a - 1) for (a, b, f), xs in [(r, LX) for r in LEFT] + [(r, RX) for r in RIGHT] if a > 20
+         for x0, x1 in [(xs[0], xs[1] + 1) if xs == LX else (xs[0] - 1, xs[1])]}
+BEHIND = {(x, y) for a_, b_, yb, _, top, *rw in FACES if top and (a_, b_, yb) not in BACKS for x in range(a_, b_ + 1)
+          if (x, yb - (rw[0] if rw else 3)) in OPEN for y in range(yb - (rw[0] if rw else 3) + 1, yb)}
+# (el muro del fondo de cada sala, visto desde el minipasillo de encima, por el que se entra hacia abajo: entero, sin pisar su tapa; solo
+# el hueco de su puerta)
 CAPS = [(0, 1, 0, H - 1), (36, 37, 0, H - 1), (2, 35, 0, 1),                   # muros de fuera
         (12, 12, 2, 10), (17, 25, 2, 10)]        # entre los aseos, el pasillo de la puerta 5 y el ascensor
 # el tabique de entre salas (x 9 y x 28) se para encima del muro de abajo de cada sala: ese muro va entero hasta el pasillo
