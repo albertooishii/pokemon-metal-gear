@@ -136,7 +136,29 @@ module MGPause
                      "Y creo que el Dr. Emmerich pensaba lo mismo que yo.",
                      "Pero a él le utilizaron... lo usaron para crear una horrible máquina asesina.",
                      "Quizás fuese mejor que los ingenieros dejásemos de hacer cosas... no sé qué pensar.",
-                     "Snake: .........."] }]
+                     "Snake: .........."] }],
+    # con Meryl ya contigo (te sigue, tras el aseo del B1)
+    [-> { $game_switches[168] }, {
+      campbell: ["Snake: Coronel, su sobrina está bien.",
+                 "¡Gracias al cielo!",
+                 "Snake: No podemos relajarnos... aún.",
+                 "Lo sé, Snake...",
+                 "Snake: Es toda una mujer.",
+                 "Como jefe de esta operación, no puedo pedirle que vigile a Meryl, pero...",
+                 "Snake: ¿El deber primero?",
+                 "Quizás me equivoqué... al enviar a mi propia sobrina a la guerra.",
+                 "Snake: Ella sabe lo que es el deber.",
+                 "Ya lo sé, Snake...",
+                 "Snake: Pero lo que quiero saber es ¿cuál es la intención real de estas maniobras militares?",
+                 "No lo sé. Como le dije, no soy nada más que un intermediario.",
+                 "Snake: ¿Están controlando los militares esta transmisión?",
+                 "Por supuesto.",
+                 "Snake: Entiendo. El mundo es el escenario y nosotros sólo actores, ¿no?",
+                 "Sí, pero incluso los actores influencian la obra.",
+                 "Sólo espero que seamos capaces de evitar un triste final."],
+      miller: ["Consiguió comunicar con Meryl. Bien... Ahora ya debe tener las llaves que anularán el código de detonación.",
+               "Debería darse prisa, cada vez nos queda menos tiempo."],
+      nastasha: ["Encontraste a Meryl. Bien."] }]
   ]
   ONCE = %i[nastasha meiling_save]                                       # (estas, una sola vez; despues, lo habitual)
 
