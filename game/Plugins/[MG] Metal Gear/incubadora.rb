@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: la Incubadora (objeto clave, en un maletin de la sala de nivel 6 del B2): hasta seis Huevos que no ocupan sitio en
 # el equipo y eclosionan al andar, como en Pokemon GO. Adaptado del plugin "Incubator" (Kyu, Clara, Turner, Bergium; referencias/incubadora/)
 # a Essentials v21.1, en espanol y al estilo de Blanco/Negro: graficos de tools/incubadora.py (Graphics/UI/Incubadora/), el huevo de B/N
-# del kit dentro de cada capsula (se balancea mas cuanto menos le falta). Al conseguir un Huevo con la incubadora en la mochila, pregunta
+# del kit dentro de cada capsula (como en B/N, quieto y de vez en cuando un bote, mas a menudo cuanto menos le falta). Al conseguir un Huevo con la incubadora en la mochila, pregunta
 # si se manda a ella (MGIncubator.offer); al eclosionar, si el Pokemon va al equipo o al PC.
 #===============================================================================
 module MGIncubator
@@ -103,12 +103,18 @@ module MGIncubator
       MGIncubator.eggs[@index] = $player.party.delete_at(chosen)
     end
 
-    def speed(steps) = steps < 1275 ? 0.06 : steps < 2550 ? 0.09 : steps < 10_200 ? 0.14 : 0.2   # (segundos por fotograma del balanceo)
+    # como en Blanco/Negro: quieto, y de vez en cuando un bote (los 25 fotogramas seguidos), mas a menudo cuanto menos le falta
+    FRAME = 0.04
+    def gap(steps) = steps < 1275 ? rand(0.8..1.5) : steps < 2550 ? rand(2.0..3.5) : steps < 10_200 ? rand(4.0..6.0) : rand(6.0..9.0)
 
     def animate
+      @hop ||= []; now = System.uptime
       MGIncubator.eggs.each_with_index do |egg, i|
         s = @eggs[i]; next s.visible = false if !egg
-        k = ((System.uptime - @t0) / speed(egg.steps_to_hatch)).to_i % @frames
+        @hop[i] ||= now + rand(0.3..gap(egg.steps_to_hatch))           # (cada uno a su ritmo)
+        k = ((now - @hop[i]) / FRAME).to_i
+        if k >= @frames then @hop[i] = now + gap(egg.steps_to_hatch); k = 0 end
+        k = 0 if k < 0
         s.src_rect.set(k * @strip.height, 0, @strip.height, @strip.height)
       end
     end
