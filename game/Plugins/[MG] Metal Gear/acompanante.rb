@@ -22,7 +22,7 @@ end
 # Si Snake se queda quieto mirandola (de frente, a dos casillas o menos), Meryl se vuelve hacia el y va diciendo cada poco (MGS1); en la
 # ultima se pone colorada. Al moverse Snake o dejar de mirarla, vuelve a empezar
 module MGFollowStare
-  LINES = [[5.0, "¿Qu... qué ocurre?"], [11.0, "¿Por qué eh...?"], [23.0, "Venga, Snake..."], [37.0, "No me mires de esa forma...", true]]   # (en los segundos 5, 11, 23 y 37: primos y cada vez mas espaciados)
+  LINES = [[5.0, "¿Qu... qué ocurre?"], [7.0, "¿Por qué eh...?"], [11.0, "Venga, Snake..."], [13.0, "No me mires de esa forma...", true]]   # (en los segundos 5, 7, 11 y 13: primos seguidos)
   BLUSH = Color.new(235, 60, 60, 110)
   module_function
 
