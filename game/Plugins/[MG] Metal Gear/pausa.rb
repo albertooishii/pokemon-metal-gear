@@ -77,7 +77,23 @@ module MGPause
               "Snake: ¿Quiere decir entonces que usan armas químicas?"] }]
   }
   ZONE_CALLS[93] = ZONE_CALLS[92]                                        # (y dentro de su camion)
-  ZONE_CALLS[95] = [-> { $game_self_switches[[95, 120, "B"]] }, {           # el laboratorio (B2), tras la llamada de Garganta Profunda (MGS1; el
+  # el laboratorio (B2): varias llamadas segun donde y cuando (la primera que toque). En el pasillo de los soldados muertos, tras la matanza
+  # del Ninja y antes de vencerle (MGS1)
+  B2_DEAD = ->(x, y) { (x.between?(36, 53) && y.between?(10, 13)) || (x.between?(48, 53) && y.between?(14, 30)) }
+  ZONE_CALLS[95] = [[-> { $game_switches[154] && !$game_switches[169] && B2_DEAD.call($game_player.x, $game_player.y) }, {
+    campbell: ["Snake: ¡¿Qué es ese montón de muertos!? ...Parece que han sido víctimas de algún tipo de espada.",
+               "Naomi: ¡No es posible...!",
+               "Snake: ¡¿El qué?!",
+               "Naomi: ...eh, nada...",
+               "Snake, estoy preocupado por Emmerich. ¡Encuéntrelo rápido!"],
+    miller: ["Snake, divide y vencerás. Trate de enfrentarse al enemigo uno a uno."],
+    meryl: ["Snake: Meryl, ese montón de cadáveres... ¿son cosa suya?",
+            "¡Ni hablar!",
+            "Snake: Me lo imaginaba.",
+            "¿Quién puede haberlo hecho?",
+            "Snake: No lo sé. Pero tiene que estar un poco más adelante.",
+            "Entonces supongo que tendrá que descubrirlo."] }],
+    [-> { $game_self_switches[[95, 120, "B"]] }, {                          # tras la llamada de Garganta Profunda (MGS1; el
     campbell: ["De momento, vamos a creer lo que nos dijo Garganta Profunda.",   #   misil por control remoto, aqui el Pokemon que aguante la electricidad)
                "Use un Pokémon que aguante la electricidad para destruir la centralita en la sección noroeste del sótano del segundo piso del Almacén de Cabezas Nucleares.",
                "Asegúrese de que su Pokémon no es visto por las cámaras."],
@@ -86,8 +102,13 @@ module MGPause
             "Me pregunto por qué trata de ayudarte.",
             "Snake: No tengo ni idea.",
             "¿Una trampa?",
-            "Snake: Podría ser. Pero de momento, tendré que confiar en él..."] }]
-  def self.zone_lines(who) = (z = ZONE_CALLS[$game_map&.map_id]) && z[0].call ? z[1][who]&.map { |l| _INTL(l) } : nil
+            "Snake: Podría ser. Pero de momento, tendré que confiar en él..."] }]]
+  # (cada zona: [condicion, {contacto => lineas}], o una lista de ellas: la primera que se cumpla y tenga algo de ese contacto)
+  def self.zone_lines(who)
+    z = ZONE_CALLS[$game_map&.map_id] or return nil
+    (z[0].is_a?(Proc) ? [z] : z).each { |cond, lines| return lines[who].map { |l| _INTL(l) } if lines[who] && cond.call }
+    nil
+  end
 
   # Consejo de supervivencia de Miller segun la zona: los tipos de Pokemon que llevan los Genoma de alli
   def self.miller_tip
