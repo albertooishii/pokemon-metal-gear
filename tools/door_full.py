@@ -5,6 +5,8 @@ hacen de muro y al abrirse se meten en el muro hacia la derecha y dejan el hueco
   door_cell : puerta de celda (acero grueso con mirilla, bisagras, ranura de la bandeja y cerrojo); por la mirilla
               (semitransparente) se ve a quien esta detras
   door_block: transparente (cierra las otras casillas del hueco mientras la puerta esta cerrada)
+  door_wood_l / door_wood_r: las dos hojas de la puerta doble de madera de la sala del Comandante (MGS1: dorada, de nivel 5), con
+              plafones y el tirador de laton en el centro; la izquierda se mete en el muro hacia la izquierda
 Charset 4x4 de fotogramas de 18x30 de arte (x2; la hoja 18x28 sobre 2 de umbral): filas = cerrada, abriendo, abriendo, abierta (vacia).
 Salida en work/blocks/. Uso: python3 tools/door_full.py"""
 from PIL import Image, ImageDraw
@@ -17,6 +19,13 @@ def leaf(kind):                                                                 
     im = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)       # marco a cada lado), 28 de alto, sobre el umbral
     def R(x0, y0, x1, y1, c): d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=hexc(c) if isinstance(c, str) else c)
     H = FH - 2
+    if kind == "wood":                                                           # madera clara dorada: dos plafones y el tirador en el centro
+        for k, y in enumerate(range(0, H)): R(0, y, FW, y + 1, lerp("#b8955a", "#8a6a3a", k / (H - 1)))
+        R(0, 0, FW, 1, "#dcc08a"); R(0, 0, 1, H, "#c8a870"); R(FW - 1, 0, FW, H, "#5e4626")
+        for a, b in ((3, 12), (15, H - 3)):
+            R(3, a, FW - 4, b, "#9c7a44"); R(3, a, FW - 4, a + 1, "#6e5230"); R(3, a, 4, b, "#6e5230"); R(3, b - 1, FW - 4, b, "#d0b07a"); R(FW - 5, a, FW - 4, b, "#d0b07a")
+        R(FW - 3, 12, FW - 1, 17, "#e8d090"); R(FW - 3, 16, FW - 1, 17, "#7a5a2a")   # tirador de laton, junto a la otra hoja
+        return im
     top0, top1 = ("#66737b", "#46515a") if kind == "b1" else ("#6d7880", "#4b555c")
     for k, y in enumerate(range(0, H)): R(0, y, FW, y + 1, lerp(top0, top1, k / (H - 1)))
     R(0, 0, FW, 1, "#95a1a9"); R(0, 0, 1, H, "#86929a"); R(FW - 1, 0, FW, H, "#3a444b")   # canto de luz arriba y a la izquierda
@@ -33,9 +42,10 @@ def leaf(kind):                                                                 
         R(FW - 5, 13, FW - 3, 16, "#a7b1b8")                                    # cerrojo
     return im
 
-def sheet(kind):
+def sheet(kind, mirror_leaf=False):
     out = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
     base = leaf(kind) if kind != "block" else Image.new("RGBA", (FW, FH), (0, 0, 0, 0))
+    if mirror_leaf: base = base.transpose(Image.FLIP_LEFT_RIGHT)
     for row, shift in enumerate((0, 6, 12, FW)):                                # se mete en el muro hacia la derecha
         fr = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); fr.paste(base.crop((0, 0, FW - shift, FH)), (shift, 0)) if shift < FW else None
         if 0 < shift < FW and kind != "block":                          # (la transparente, sin canto)
@@ -45,4 +55,6 @@ def sheet(kind):
 
 for kind, name in (("b1", "door_b1"), ("cell", "door_cell"), ("block", "door_block")):
     sheet(kind).save(f"work/blocks/{name}.png"); print(name)
+r = sheet("wood", True); r.save("work/blocks/door_wood_r.png")                   # la derecha: el tirador a su izquierda, se abre hacia la derecha
+r.transpose(Image.FLIP_LEFT_RIGHT).save("work/blocks/door_wood_l.png"); print("door_wood_l/r")   # la izquierda, su espejo
 

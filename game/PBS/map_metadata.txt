@@ -516,3 +516,10 @@ Outdoor = false
 ShowArea = true
 BattleBack = hangar
 MapPosition = 0,13,8
+#-------------------------------
+[097]   # Commander Room
+Name = Sala del Comandante
+Outdoor = false
+ShowArea = true
+BattleBack = hangar
+MapPosition = 0,13,8

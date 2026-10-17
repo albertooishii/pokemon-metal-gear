@@ -28,14 +28,16 @@ def almacen_b1_events
     x, yb = AB1["doors"][k]
     leaf_door(ev, id, x, yb, "door_b1", sw, "Puerta", cmds { se "Door enter"; move(id, OPEN_LEAF); switch sw, true }, block_gap: false, needs: needs)
   end
-  # la puerta de nivel 5, al fondo de su pasillo: a la sala del Comandante (otro mapa, mas adelante); de momento, cerrada
+  # la puerta de nivel 5, al fondo de su pasillo: al pasillo corto de la Sala del Comandante (otro mapa: se llega a su felpudo)
   x5, y5, lv5 = AB1["doors"]["door5"]
-  locked = cmds {
-    if_else("pbMGKeycardLevel >= #{lv5}",
-      proc { say "Meryl: Detrás de esta puerta está la Sala del Comandante."; say "(Continuará: la Sala del Comandante aún no está hecha.)" },
-      proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv5}." })
-  }
-  [x5, x5 + 1, x5 + 2].each_with_index { |x, k| ev[32 + k] = event(32 + k, "Puerta", x, y5, [page(list: locked)]) }   # (las dos hojas y el lector)
+  cmd_exit = JSON.parse(File.read("work/blocks/comandante_points.json"))["exit"]
+  [x5, x5 + 1, x5 + 2].each_with_index do |x, k|                                   # (las dos hojas y el lector)
+    ex, ey = cmd_exit[[k, 1].min]
+    ev[32 + k] = event(32 + k, "Puerta", x, y5, [page(list: cmds {
+      if_else("pbMGKeycardLevel >= #{lv5}", proc { door_enter COMANDANTE, ex, ey, 8 },
+        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv5}." })
+    })])
+  end
   # los soldados (combate Pokemon, como en la 1F; de interior: variantes.rb): uno de ronda alrededor de las mesas de las oficinas (MGS1: el
   # unico de la planta) y, a la vuelta con Meryl, otro en el aseo de caballeros, meando: quieto delante del urinario del medio, de espaldas a la sala
   ev[40] = guard(40, 11, 23, "Oscar", 2, [:down] * 18 + look_after(:down) + [:right] * 15 + look_after(:right) + [:up] * 18 + look_after(:up) +

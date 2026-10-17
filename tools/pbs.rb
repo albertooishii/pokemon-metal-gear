@@ -129,6 +129,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = true
   BattleBack = hangar
   MapPosition = 0,13,8
+  #-------------------------------
+  [097]   # Commander Room
+  Name = Sala del Comandante
+  Outdoor = false
+  ShowArea = true
+  BattleBack = hangar
+  MapPosition = 0,13,8
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
