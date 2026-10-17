@@ -67,6 +67,7 @@ module MGElevator
     cur = here or return
     return if !MGAlert.lift_ok?(_INTL("el ascensor"))
     dest = choose(cur) or return
+    MGFollow.wait_here                                                         # (quien le acompana se queda: acompanante.rb)
     animate(0)
     ride(cur, dest)
     map_id, (_, x1, y1) = CABINS.find { |_, c| c[0] == dest && c[3] == cabin[3] }

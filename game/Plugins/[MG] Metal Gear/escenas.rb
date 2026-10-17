@@ -617,3 +617,16 @@ def pbWarpToMap
   end
   [mapid, rand(map.width), rand(map.height)]
 end
+
+# Mapas que se quedan sin musica desde un momento de la historia (mapa => interruptor): el B1 de las oficinas tras encontrar a Meryl (MGS1:
+# "¿Y que ha pasado con la musica?"). Solo la del mapa: la de alerta o la de un combate suenan igual
+MG_SILENT_MAPS = { 94 => 168 }
+class Game_Map
+  alias __mg_silent_autoplay autoplay unless method_defined?(:__mg_silent_autoplay) || private_method_defined?(:__mg_silent_autoplay)
+  def autoplay
+    sw = MG_SILENT_MAPS[map_id]
+    return __mg_silent_autoplay if !sw || !$game_switches[sw] || MGAlert.phase != :normal
+    $game_system.bgm_stop if $game_system.playing_bgm
+    pbBGSPlay(@map.bgs) if @map.autoplay_bgs
+  end
+end
