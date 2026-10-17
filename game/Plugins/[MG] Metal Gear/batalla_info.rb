@@ -40,8 +40,8 @@ class Battle::Scene::PokemonDataBox
   def initializeDataBoxGraphic(sideSize)
     __mg_bw_initializeDataBoxGraphic(sideSize)
     @mg_side_size = sideSize
-    @spriteX += @battler.index.even? ? 4 : 16                           # (el rival, pegado a la izquierda; el tuyo, un poco mas arriba)
-    @spriteY -= 14 if @battler.index.even?
+    @spriteX = @battler.index.even? ? Graphics.width - @databoxBitmap.width : 0   # (pegados al borde, tambien en los dobles: sin escalonar)
+    @spriteY -= 14 if @battler.index.even?                              # (el tuyo, un poco mas arriba)
   end
 
   alias __mg_bw_initializeOtherGraphics initializeOtherGraphics
