@@ -18,7 +18,7 @@ module Settings
   CAN_FORGET_HMS           = true
   SHOW_HMS_IN_PARTY_MENU   = false
   ALLOW_RENAMING_POKEMON_IN_SUMMARY_SCREEN = true    # mote desde el resumen
-  ALLOW_CHANGING_MOVES_IN_SUMMARY_SCREEN   = false   # nada de recordar u olvidar movimientos desde el resumen
+  ALLOW_CHANGING_MOVES_IN_SUMMARY_SCREEN   = true    # recordar y olvidar movimientos y usar MT desde el resumen (como en Añil)
   SHOW_STAT_CHANGES_WITH_POKEAPI           = false   # (consulta PokeAPI por internet: no)
   # (los graficos de Dinamax, Movimientos Z y Teracristal solo se usan con esos plugins, que no tenemos)
   DYNAMAX_GRAPHICS_PATH  = "Graphics/Plugins/Dynamax/"
