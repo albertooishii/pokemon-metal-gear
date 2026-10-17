@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""La incubadora (objeto clave: hasta 6 huevos que eclosionan al andar, sin ocupar sitio en el equipo; incubadora.rb), con los graficos
+"""El Kit de cria (objeto clave: hasta 6 huevos que eclosionan al andar, sin ocupar sitio en el equipo, y una guarderia para 2 Pokemon; incubadora.rb), con los graficos
 del plugin "Incubator" (Kyu, Clara, Turner, Bergium; referencias/incubadora/) pasados al verde apagado del codec (como la ficha, el halo
 de los objetos clave y el fondo de las MO). La barra de progreso conserva sus tres colores, apagados.
-Salida: work/capturas/incubadora_previa.png y, con --install, Graphics/UI/Incubadora/ e Items/INCUBATOR.png.
+Salida, con --install: Graphics/UI/Incubadora/ e Items/INCUBATOR.png.
 Uso: python3 tools/incubadora.py [--install]"""
 import os, sys
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 SRC = "referencias/incubadora/extraido/v20.1 - Incubator/Graphics/"
 OUT = "game/Graphics/UI/Incubadora/"
 def codec(im, k=1.0):
@@ -43,33 +43,20 @@ icon = codec(Image.open(SRC + "Items/Incubator.png"))
 # en la incubadora se mueve cada vez mas segun le falta menos
 strip = Image.open("referencias/essentials_bw/repo/Graphics/Battlers/Eggs/egg.png").convert("RGBA")
 files["egg"] = strip.resize((strip.width * 3 // 2, strip.height * 3 // 2), Image.NEAREST)   # (a 1,5: sus pixeles de 2 quedan de 3, enteros)
+# la guarderia (Kit de cria): dos paneles abajo, sobre la franja de huevos, como el de la derecha (dibujados a la mitad y a x2, con sus
+# pixeles enteros); el cursor de los paneles, y el huevo de B/N quieto y a su tamano, entre ellos cuando han dejado uno
+def panel(w, h):
+    im = Image.new("RGBA", (w // 2, h // 2)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w // 2 - 1, h // 2 - 1), 5, fill=(43, 68, 63, 255)); d.rounded_rectangle((2, 2, w // 2 - 3, h // 2 - 3), 3, fill=(72, 116, 107, 255))
+    return im.resize((w, h), Image.NEAREST)
+DAYCARE = [(24, 284), (292, 284)]
+for x, y in DAYCARE: files["incubator_bg"].alpha_composite(panel(196, 88), (x, y))
+sel = Image.new("RGBA", (102, 48)); d = ImageDraw.Draw(sel)
+d.rounded_rectangle((0, 0, 101, 47), 6, outline=(200, 230, 222, 255)); d.rounded_rectangle((1, 1, 100, 46), 5, outline=(28, 46, 43, 255))
+files["daycare_sel"] = sel.resize((204, 96), Image.NEAREST)
+e = strip.crop((0, 0, 98, 98)); files["egg_small"] = e.crop(e.getbbox())
 if "--install" in sys.argv:
     os.makedirs(OUT, exist_ok=True)
     for n, im in files.items(): im.save(OUT + n + ".png")
     icon.save("game/Graphics/Items/INCUBATOR.png")
-# vista previa: dos huevos, el primero elegido, con su texto y su barra
-F = lambda n: ImageFont.truetype("game/Fonts/power clear.ttf", n)
-v = files["incubator_bg"].copy(); d = ImageDraw.Draw(v)
-nb = files["namebar"].crop((0, 0, 170, 36)); v.alpha_composite(nb, (24, 6)); v.alpha_composite(files["namebarend"], (194, 6))
-for dx, dy, c in ((2, 2, (40, 72, 68)), (0, 0, (248, 248, 248))): d.text((40 + dx, 10 + dy), "Incubadora", font=F(26), fill=c)
-egg = files["egg"].crop((26, 26, 122, 122))
-capw, caph = files["capsule"].size
-for i, (x, y) in enumerate(SLOTS):                                     # (el huevo dentro de la cupula; los pasos, en el panel de la derecha)
-    cx, cy = x + 36 - capw // 2, y + 52 - caph // 2
-    if i < 2: v.alpha_composite(egg, (x + 36 - 47, cy + 32 - 61))     # (el centro del huevo, en el de la cupula)
-    v.alpha_composite(files["capsule"], (cx, cy))
-v.alpha_composite(files["selection"], (44, 44))
-txt = "Se mueve de vez en cuando. Puede que falte poco para que eclosione."
-def wrap(t, w):                                                        # (el texto, partido al ancho del panel)
-    lines, cur = [], ""
-    for word in t.split():
-        nxt = (cur + " " + word).strip()
-        if d.textlength(nxt, font=F(22)) <= w: cur = nxt
-        else: lines.append(cur); cur = word
-    return "\n".join(lines + [cur])
-info = wrap("Se mueve de vez en cuando. Puede que falte poco para que eclosione.", 148) + "\n\n" + "Pasos: 2450"
-for dx, dy, c in ((2, 2, (40, 72, 68)), (0, 0, (248, 248, 248))): d.multiline_text((302 + dx, 62 + dy), info, font=F(22), fill=c, spacing=4)
-v.alpha_composite(files["incubator_meter_bg"], (300, 218)); v.alpha_composite(files["incubator_meter"].crop((0, 26, 120, 52)), (304, 218))
-for dx, dy, c in ((2, 2, (40, 72, 68)), (0, 0, (248, 248, 248))): d.text((392 + dx, 224 + dy), "71%", font=F(22), fill=c, anchor="ra")
-o = Image.new("RGBA", (512 * 2 + 10, 384), (0, 0, 0, 255)); o.alpha_composite(Image.open(SRC + "Pictures/incubator_bg.png").convert("RGBA"), (0, 0)); o.alpha_composite(v, (522, 0))
-o.save("work/capturas/incubadora_previa.png"); print("incubadora lista")
+print("kit de cria listo")

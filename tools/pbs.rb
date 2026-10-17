@@ -462,13 +462,13 @@ wr("items.txt", add(items, <<~T))
   Description = Amplifican la poca luz que haya para ver en la oscuridad. Úsalas para ponértelas o quitártelas.
   #-------------------------------
   [INCUBATOR]
-  Name = Incubadora
-  NamePlural = Incubadoras
+  Name = Kit de cría
+  NamePlural = Kits de cría
   Pocket = 8
   Price = 0
   FieldUse = Direct
   Flags = KeyItem
-  Description = Guarda hasta seis Huevos sin ocupar sitio en el equipo. Eclosionan mientras caminas.
+  Description = Seis cápsulas para Huevos, que eclosionan mientras caminas, y una guardería para dos Pokémon que pueden dejar Huevos.
   #-------------------------------
   [GASMASK]
   Name = Máscara de gas
