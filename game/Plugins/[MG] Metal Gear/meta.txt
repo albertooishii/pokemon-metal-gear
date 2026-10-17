@@ -4,5 +4,6 @@ Requires   = v21.1 Hotfixes
 Requires   = Deluxe Battle Kit
 Requires   = Caruban's Dynamic Darkness
 Requires   = Visible Overworld Wild Encounters
+Requires   = [SV] Summary Screen
 Essentials = 21.1
 Credits    = Pokemon Metal Gear

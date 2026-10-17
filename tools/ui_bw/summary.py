@@ -27,7 +27,7 @@ def convert(src, dst):
     out[grey & (v <= 0.38)] = EDGE
     im = Image.fromarray(np.dstack([out.clip(0, 255), a[..., 3]]).astype(np.uint8))
     lv = (20, 97, 52, 117)                                  # "Lv." impreso en el fondo -> "Nv."
-    if os.path.basename(src) != "bg_egg.png" and (np.asarray(im)[lv[1]:lv[3], lv[0]:lv[2], :3] == EDGE).all(-1).sum() > 10:
+    if "Summary" in ORIG and os.path.basename(src) != "bg_egg.png" and (np.asarray(im)[lv[1]:lv[3], lv[0]:lv[2], :3] == EDGE).all(-1).sum() > 10:
         from PIL import ImageDraw, ImageFont
         d = ImageDraw.Draw(im); d.fontmode = "1"
         bgc = tuple(np.asarray(im)[lv[1], lv[2] + 4, :3].tolist())
@@ -35,18 +35,11 @@ def convert(src, dst):
         for yy in range(lv[1], lv[3] + 1):
             if yy % 16 == 15: d.line((lv[0], yy, lv[2], yy), fill=tuple(RULE.tolist()))   # renglon
         d.text((lv[0] + 2, lv[1] + 8), "Nv.", font=ImageFont.truetype("game/Fonts/power clear bold.ttf", 14), fill=tuple(EDGE.tolist()), anchor="lm")
-    tabs = {"bg_info.png": 0, "bg_area.png": 1, "bg_forms.png": 2}  # pestanas de la Pokedex: en espanol
-    if os.path.basename(src) in tabs:
-        from PIL import ImageDraw, ImageFont
-        d = ImageDraw.Draw(im); d.fontmode = "1"; f = ImageFont.truetype("game/Fonts/power clear bold.ttf", 22)
+    if os.path.basename(src) in ("bg_info.png", "bg_area.png", "bg_forms.png"):   # pestanas de la Pokedex: fuera (las pinta Modular UI, page_*)
+        from PIL import ImageDraw
         from collections import Counter
         band = np.asarray(im)[3:31, 34:305, :3].reshape(-1, 3)
-        head = Counter(map(tuple, band.tolist())).most_common(1)[0][0]           # color de fondo de la cabecera
-        d.rectangle((34, 3, 305, 30), fill=head)
-        for i, (word, cx) in enumerate((("DATOS", 82), ("ÁREA", 170), ("FORMAS", 260))):
-            col = (248, 248, 248) if i == tabs[os.path.basename(src)] else tuple(MID.tolist())
-            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 1)): d.text((cx + dx, 17 + dy), word, font=f, fill=tuple(EDGE.tolist()), anchor="mm")
-            d.text((cx, 17), word, font=f, fill=col, anchor="mm")
+        ImageDraw.Draw(im).rectangle((14, 0, 497, 31), fill=Counter(map(tuple, band.tolist())).most_common(1)[0][0])
     im.save(dst)
 
 for f in sorted(os.listdir(ORIG)):
