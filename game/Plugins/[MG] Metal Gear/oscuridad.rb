@@ -5,24 +5,25 @@
 #===============================================================================
 class DarknessSprite
   LIGHTS = /^(Rejilla|Boca|Hueco)/                                       # (eventos por los que entra luz)
-  LIGHT_SIZE = 72
-
-  alias __mg_light_get_event_properties get_event_properties
-  def get_event_properties(event)
-    props = __mg_light_get_event_properties(event)
-    props.merge!(has_light: true, glow_size: LIGHT_SIZE, is_static: true) if event.name =~ LIGHTS
-    props
-  end
+  LIGHT = " glowstatic glowsize(72)"                                    # (como las marca el plugin en el nombre del evento)
 
   alias __mg_nvg_refresh refresh
-  def refresh(force = false)
+  def refresh
     if MGMines.nvg?
-      @darkness.clear if !@mg_nvg
-      @mg_nvg = true
+      @darkness.clear
       return
     end
-    force = true if @mg_nvg
-    @mg_nvg = false
-    __mg_nvg_refresh(force)
+    $mg_darkness_refresh = true                                         # (mientras se dibuja, esos eventos se leen como luces)
+    __mg_nvg_refresh
+  ensure
+    $mg_darkness_refresh = false
+  end
+end
+
+class Game_Event
+  alias __mg_light_name name
+  def name
+    n = __mg_light_name
+    ($mg_darkness_refresh && n =~ DarknessSprite::LIGHTS) ? n + DarknessSprite::LIGHT : n
   end
 end

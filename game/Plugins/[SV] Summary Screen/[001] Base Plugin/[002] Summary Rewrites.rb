@@ -54,20 +54,14 @@ class PokemonSummary_Scene
     pbUpdateSpriteHash(@sprites)
   end
 
-  def gray_out_fainted_pokemon
-    @sprites["pokeicon"].make_grey_if_fainted = @pokemon.perma_faint
-  end
-
-  # FIXED: Modificado para aceptar argumentos variables y mantener compatibilidad
-  def pbStartScene(party, partyindex, inbattle = false, page = 1, allow_learn_moves = true)
+  def pbStartScene(party, partyindex, inbattle = false)
     @viewport = Viewport.new(0, 0, Graphics.width, Graphics.height)
     @viewport.z = 99999
     @party      = party
     @partyindex = partyindex
     @pokemon    = @party[@partyindex]
     @inbattle   = inbattle
-    @page = page  # Usar el parámetro page que se pasa
-    @allow_learn_moves = allow_learn_moves  # Añadir este parámetro
+    @page = 1
     @num_icons = party.length() >= 3 ? 2 : party.length - 1
     @typebitmap        = AnimatedBitmap.new(_INTL("Graphics/UI/types"))
     @typeminibitmap    = AnimatedBitmap.new(_INTL("Graphics/UI/types_mini")) # Small Type Icons used in SV
@@ -76,14 +70,12 @@ class PokemonSummary_Scene
     @sprites = {}
     @sprites["background"] = IconSprite.new(0, 0, @viewport)
     @sprites["pokemon"] = PokemonSprite.new(@viewport)
-    @sprites["pokemon"].make_grey_if_fainted = @pokemon&.perma_faint || false
     @sprites["pokemon"].setOffset(PictureOrigin::CENTER)
     @sprites["pokemon"].x = 110
     @sprites["pokemon"].y = 166
     @sprites["pokemon"].setPokemonBitmap(@pokemon)
     @sprites["pokeicon"] = PokemonIconSprite.new(@pokemon, @viewport)
     @sprites["pokeicon"].setOffset(PictureOrigin::CENTER)
-    @sprites["pokeicon"].make_grey_if_fainted = @pokemon.perma_faint
     @sprites["pokeicon"].x       = 48
     @sprites["pokeicon"].y       = 86
     @sprites["pokeicon"].visible = false
@@ -101,12 +93,13 @@ class PokemonSummary_Scene
     @sprites["hexagon_base_stats"].zoom_y = 2
     @sprites["overlay"] = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
     pbSetSystemFont(@sprites["overlay"].bitmap)
+	# Party Sprites
     for i in 0..@num_icons do
       @sprites["pokeicon_#{i}"] = PokemonIconSprite.new(@pokemon, @viewport)
       @sprites["pokeicon_#{i}"].setOffset(PictureOrigin::CENTER)
       @sprites["pokeicon_#{i}"].visible = false
     end
-    @party_sprites = true #Party Sprites are defined
+	@party_sprites = true #Party Sprites are defined
     @sprites["movepresel"] = MoveSelectionSprite.new(@viewport)
     @sprites["movepresel"].visible     = false
     @sprites["movepresel"].preselected = true
@@ -142,7 +135,7 @@ class PokemonSummary_Scene
     @sprites["messagebox"].visible        = false
     @sprites["messagebox"].letterbyletter = true
     # Ability Prompt
-    @sprites["abilitybg"] = IconSprite.new(38, 70, @viewport)
+    @sprites["abilitybg"] = IconSprite.new(104, 70, @viewport)
     @sprites["abilitybg"].setBitmap("Graphics/UI/Summary/overlay_ability")
     @sprites["abilitybg"].visible = false
     # Item Prompt
@@ -170,7 +163,7 @@ class PokemonSummary_Scene
     @partyindex = partyindex
     @pokemon    = @party[@partyindex]
     @page = 4
-	  @party_sprites = false #Party Sprites are not defined
+	@party_sprites = false #Party Sprites are not defined
     @typebitmap = AnimatedBitmap.new(_INTL("Graphics/UI/types"))
     @typeminibitmap    = AnimatedBitmap.new(_INTL("Graphics/UI/types_mini"))
     @sprites = {}
@@ -178,7 +171,6 @@ class PokemonSummary_Scene
     @sprites["overlay"] = BitmapSprite.new(Graphics.width, Graphics.height, @viewport)
     pbSetSystemFont(@sprites["overlay"].bitmap)
     @sprites["pokeicon"] = PokemonIconSprite.new(@pokemon, @viewport)
-    @sprites["pokeicon"].make_grey_if_fainted = @pokemon.perma_faint
     @sprites["pokeicon"].setOffset(PictureOrigin::CENTER)
     @sprites["pokeicon"].x       = 48
     @sprites["pokeicon"].y       = 86
@@ -300,7 +292,6 @@ class PokemonSummary_Scene
       else
         @sprites["pokeicon_#{j}"].visible = true
         @sprites["pokeicon_#{j}"].pokemon = @party[@partyindex + x]
-        @sprites["pokeicon_#{j}"].make_grey_if_fainted = @party[@partyindex + x].perma_faint
         if (idx_diff == 0)
           scale = 1
           ypos = 326
@@ -327,14 +318,12 @@ class PokemonSummary_Scene
     suffix = UIHandlers.get_info(:summary, @page_id, :suffix)
     @sprites["background"].setBitmap("Graphics/UI/Summary/bg_#{suffix}")
     @sprites["pokemon"].setPokemonBitmap(@pokemon)
-    @sprites["pokemon"].make_grey_if_fainted = @pokemon.perma_faint
     @sprites["pokeicon"].pokemon = @pokemon
-    @sprites["pokeicon"].make_grey_if_fainted = @pokemon.perma_faint
     @sprites["itemicon"].visible = @page_id == :page_info
     # Changes visibility of stat hexagons
-    @sprites["hexagon_stats"].visible = (@page_id == :page_skills || @page_id == :page_allstats)
+    @sprites["hexagon_stats"].visible = @page_id == :page_skills
     @sprites["hexagon_stats"].bitmap.clear unless !@sprites["hexagon_stats"]
-    @sprites["hexagon_base_stats"].visible = (@page_id == :page_skills || @page_id == :page_allstats)
+    @sprites["hexagon_base_stats"].visible = @page_id == :page_skills
     @sprites["hexagon_base_stats"].bitmap.clear unless !@sprites["hexagon_stats"]
 
     overlay = @sprites["overlay"].bitmap
@@ -363,18 +352,13 @@ class PokemonSummary_Scene
         status = GameData::Status.count
       end
       if status >= 0
-        imagepos.push(["Graphics/UI/statuses", 10, 44, 0, 16 * status, 44, 16])
+        imagepos.push(["Graphics/UI/statuses", 10, 44, 0, 20 * status, 44, 20])
       end
       if @pokemon.pokerusStage == 2
         xpos = status >= 0 ? 58 : 10
         imagepos.push(["Graphics/UI/Summary/icon_pokerus", xpos, 42])
       end
-      
-      if @pokemon.super_shiny?
-        imagepos.push(["Graphics/UI/Summary/icon_super_shiny", 182, 40])
-      elsif @pokemon.shiny?
-        imagepos.push(["Graphics/UI/Summary/icon_shiny", 182, 40])
-      end
+      imagepos.push(["Graphics/UI/Summary/icon_shiny", 182, 40]) if @pokemon.shiny?
       # Draws level numbers
       drawNumber(@pokemon.level.to_s, overlay, 36, 306)
       if @pokemon.male?
@@ -396,7 +380,7 @@ class PokemonSummary_Scene
     end
     evivPage = PluginManager.installed?("[MUI] Enhanced Pokemon UI") && @page_id == :page_skills && @statToggle
     dynamaxMetre = PluginManager.installed?("[DBK] Dynamax") && @page_id == :page_skills && @pokemon.dynamax_able?
-    drawMarkings(overlay, 352, 354) if !evivPage && !dynamaxMetre && @page_id != :page_info
+    drawMarkings(overlay, 352, 354) if !evivPage && !dynamaxMetre
     UIHandlers.call(:summary, @page_id, "layout", @pokemon, self)
   end
 
@@ -415,23 +399,23 @@ class PokemonSummary_Scene
     pbDrawImagePositions(overlay, imagepos)
     # Write various bits of text
     textpos = [
-      [_INTL("Especie"), 222, 44, :left, base, shadow],
+      [_INTL("Species"), 222, 44, :left, base, shadow],
       [@pokemon.speciesName, 352, 44, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)],
-      [_INTL("Tipo"), 222, 76, :left, base, shadow],
-      [_INTL("EO"), 222, 108, :left, base, shadow],
+      [_INTL("Type"), 222, 76, :left, base, shadow],
+      [_INTL("OT"), 222, 108, :left, base, shadow],
       [_INTL("ID No."), 222, 140, :left, base, shadow],
-      [_INTL("Objeto Equipado"), 222, 254, :left, base, shadow]
+      [_INTL("Held Item"), 222, 254, :left, base, shadow]
     ]
     # Write Held Item Name
     if @pokemon.hasItem?
-      drawButton(overlay, 286, 314, "Detalles", 1) # Show item description button
+      drawButton(overlay, 286, 314, "Details", 1) # Show item description button
       textpos.push([@pokemon.item.name, 222, 286, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)])
     else
-      textpos.push([_INTL("Ninguno"), 222, 286, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)])
+      textpos.push([_INTL("None"), 222, 286, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)])
     end
     # Write Original Trainer's name and ID number
     if @pokemon.owner.name.empty?
-      textpos.push([_INTL("PRÉSTAMO"), 352, 108, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)])
+      textpos.push([_INTL("RENTAL"), 352, 108, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)])
       textpos.push(["?????", 352, 140, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)])
     else
       ownerbase   = Color.new(248, 248, 248)
@@ -451,20 +435,20 @@ class PokemonSummary_Scene
     # Write Exp text OR heart gauge message (if a Shadow Pokémon)
     if @pokemon.shadowPokemon?
       white_text_tag = shadowc3tag(WHITE_TEXT_BASE, WHITE_TEXT_SHADOW)
-      heartmessage = [_INTL("¡La puerta de su corazón está abierta! ¡Desbloquea el último cerrojo!"),
-                      _INTL("La puerta de su corazón está casi completamente abierta."),
-                      _INTL("La puerta de su corazón está casi abierta."),
-                      _INTL("La puerta de su corazón se está abriendo más."),
-                      _INTL("La puerta de su corazón se está abriendo."),
-                      _INTL("La puerta de su corazón está firmemente cerrada.")][@pokemon.heartStage]
+      heartmessage = [_INTL("The door to its heart is open! Undo the final lock!"),
+                      _INTL("The door to its heart is almost fully open."),
+                      _INTL("The door to its heart is nearly open."),
+                      _INTL("The door to its heart is opening wider."),
+                      _INTL("The door to its heart is opening up."),
+                      _INTL("The door to its heart is tightly shut.")][@pokemon.heartStage]
       memo = white_text_tag + heartmessage
       drawFormattedTextEx(overlay, 222, 176, 264, memo)
     else
       endexp = @pokemon.growth_rate.minimum_exp_for_level(@pokemon.level + 1)
       remexp = (endexp - @pokemon.exp).to_s_formatted
-      textpos.push([_INTL("Puntos Exp."), 222, 172, :left, base, shadow])
+      textpos.push([_INTL("Exp. Points"), 222, 172, :left, base, shadow])
       textpos.push([@pokemon.exp.to_s_formatted, 504, 172, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)])
-      textpos.push([_INTL("Siguiente Nv.: {1}", remexp), 504, 220, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)])
+      textpos.push([_INTL("To Next Lv.: {1}", remexp), 504, 220, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)])
     end
     # Draw all text
     pbDrawTextPositions(overlay, textpos)
@@ -495,10 +479,10 @@ class PokemonSummary_Scene
     base   = Color.new(246, 198, 6)
     shadow = Color.new(74, 97, 103)
     textpos = [
-      [_INTL("Objeto Equipado"), 232, 86, :center, base, shadow],
+      [_INTL("Held Item"), 232, 86, :center, base, shadow],
       [@pokemon.item.name, 232, 118, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
     ]
-    drawButton(overlay, 180, 276, "Cerrar", 2) # Show close button
+    drawButton(overlay, 180, 276, "Close", 2) # Show close button
     pbDrawTextPositions(overlay, textpos)
     desc = PluginManager.installed?("[DBK] Z-Power") ? GameData::Item.get(@pokemon.item).held_description : GameData::Item.get(@pokemon.item).description
     drawTextEx(overlay, 50, 152, 416, 4, desc, Color.new(248, 248, 248), Color.new(74, 112, 175))
@@ -553,12 +537,12 @@ class PokemonSummary_Scene
     pbDrawImagePositions(overlay, imagepos)
     # Write various bits of text
     textpos = [
-      [_INTL("Notas Entrenador"), 14, 6, :left, base, shadow],
+      [_INTL("Trainer Memo"), 14, 6, :left, base, shadow],
       [@pokemon.name, 42, 268, :left, base, shadow],
     ]
     blue_text_tag = shadowc3tag(BLUE_TEXT_BASE, BLUE_TEXT_SHADOW)
     white_text_tag= shadowc3tag(WHITE_TEXT_BASE, WHITE_TEXT_SHADOW)
-    textpos.push([_INTL("Encuentro"), 226, 44, :left, base, shadow])
+    textpos.push([_INTL("Encounter"), 226, 44, :left, base, shadow])
     encounter_memo = ""
     # Write date received
     if @pokemon.timeReceived
@@ -572,28 +556,18 @@ class PokemonSummary_Scene
     mapname = @pokemon.obtain_text if @pokemon.obtain_text && !@pokemon.obtain_text.empty?
     if mapname && mapname != ""
       mapname = blue_text_tag + mapname + white_text_tag
-      encounter_memo += white_text_tag + _INTL("Un misterioso Huevo Pokémon recibido de {1}.", mapname) + "\n"
+      encounter_memo += white_text_tag + _INTL("A mysterious Pokémon Egg received from {1}.", mapname) + "\n"
     else
-      encounter_memo += white_text_tag + _INTL("Un misterioso Huevo Pokémon.") + "\n"
+      encounter_memo += white_text_tag + _INTL("A mysterious Pokémon Egg.") + "\n"
     end
     eggstate_memo = ""
-    textpos.push([_INTL("\"El Observador de Huevos\""), 226, 234, :left, base, shadow])
+    textpos.push([_INTL("\"The Egg Watch\""), 226, 234, :left, base, shadow])
     # Write Egg Watch blurb
-    if !MOSTRAR_PASOS_HUEVO
-      #memo += black_text_tag + _INTL("\"El huevo eclosionará...\"") + "\n"
-      eggstate = _INTL("Parece que va a tardar un buen rato en eclosionar.")
-      eggstate = _INTL("¿Qué eclosionará de esto? No parece estar cerca de eclosionar.") if @pokemon.steps_to_hatch < 10_200
-      eggstate = _INTL("Parece moverse ocasionalmente. Puede estar cerca de eclosionar.") if @pokemon.steps_to_hatch < 2550
-      eggstate = _INTL("¡Se escuchan sonido desde dentro! ¡eclosionará pronto!") if @pokemon.steps_to_hatch < 1275
-      eggstate_memo += white_text_tag + eggstate
-    else
-      eggstate_memo += white_text_tag + _INTL("Faltan {1} pasos para que el huevo eclosione.", @pokemon.steps_to_hatch)
-    end
-    # eggstate = _INTL("Parece que este Huevo tardará mucho tiempo en eclosionar.")
-    # eggstate = _INTL("¿Qué eclosionará de esto? No parece estar cerca de eclosionar.") if @pokemon.steps_to_hatch < 10_200
-    # eggstate = _INTL("Parece moverse ocasionalmente. Puede estar cerca de eclosionar.") if @pokemon.steps_to_hatch < 2550
-    # eggstate = _INTL("¡Se escuchan sonidos desde dentro! ¡Eclosionará pronto!") if @pokemon.steps_to_hatch < 1275
-    # eggstate_memo += white_text_tag + eggstate
+    eggstate = _INTL("It looks like this Egg will take a long time to hatch.")
+    eggstate = _INTL("What will hatch from this? It doesn't seem close to hatching.") if @pokemon.steps_to_hatch < 10_200
+    eggstate = _INTL("It appears to move occasionally. It may be close to hatching.") if @pokemon.steps_to_hatch < 2550
+    eggstate = _INTL("Sounds can be heard coming from inside! It will hatch soon!") if @pokemon.steps_to_hatch < 1275
+    eggstate_memo += white_text_tag + eggstate
     # Draw all text
     pbDrawTextPositions(overlay, textpos)
     drawFormattedTextEx(overlay, 232, 80, 268, encounter_memo)
@@ -609,13 +583,13 @@ class PokemonSummary_Scene
     textpos = []
     encounter_memo = ""
     # Write characteristic and nature
-    textpos.push([_INTL("Características"), 226, 234, :left, base, shadow])
+    textpos.push([_INTL("Characteristics"), 226, 234, :left, base, shadow])
     characteristic_memo = ""
     # Write nature
     showNature = !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
     if showNature
       nature_name = blue_text_tag + @pokemon.nature.name + white_text_tag
-      characteristic_memo += white_text_tag + _INTL("Naturaleza {1}.", nature_name) + "\n"
+      characteristic_memo += white_text_tag + _INTL("{1} in nature.", nature_name) + "\n"
     end
     # Write characteristic
     if showNature
@@ -631,36 +605,36 @@ class PokemonSummary_Scene
         end
       end
       characteristics = {
-        :HP              => [_INTL("Le encanta comer."),
-                             _INTL("A menudo se duerme."),
-                             _INTL("Suele desordenar cosas."),
-                             _INTL("A veces se enfada."),
-                             _INTL("Le gusta relajarse.")],
-        :ATTACK          => [_INTL("Orgulloso de su fuerza."),
-                             _INTL("Le gusta revolverse."),
-                             _INTL("Un poco cabezota."),
-                             _INTL("Le gusta luchar."),
-                             _INTL("Tiene mal genio.")],
-        :DEFENSE         => [_INTL("Cuerpo resistente."),
-                             _INTL("Es buen fajador."),
-                             _INTL("Muy persistente."),
-                             _INTL("Muy resistente."),
-                             _INTL("Muy perseverante.")],
-        :SPECIAL_ATTACK  => [_INTL("Extremadamente curioso."),
-                             _INTL("Le gusta hacer travesuras."),
-                             _INTL("Muy astuto."),
-                             _INTL("A menudo está en Babia."),
-                             _INTL("Muy quisquilloso.")],
-        :SPECIAL_DEFENSE => [_INTL("Voluntarioso."),
-                             _INTL("Es algo orgulloso."),
-                             _INTL("Muy insolente."),
-                             _INTL("Odia perder."),
-                             _INTL("Un poco cabezota.")],
-        :SPEED           => [_INTL("Le gusta correr."),
-                             _INTL("Siempre con el oído alerta."),
-                             _INTL("Impetuoso y bobo."),
-                             _INTL("Es un poco payaso."),
-                             _INTL("Huye rápido.")]
+        :HP              => [_INTL("Loves to eat."),
+                             _INTL("Takes plenty of siestas."),
+                             _INTL("Nods off a lot."),
+                             _INTL("Scatters things often."),
+                             _INTL("Likes to relax.")],
+        :ATTACK          => [_INTL("Proud of its power."),
+                             _INTL("Likes to thrash about."),
+                             _INTL("A little quick tempered."),
+                             _INTL("Likes to fight."),
+                             _INTL("Quick tempered.")],
+        :DEFENSE         => [_INTL("Sturdy body."),
+                             _INTL("Capable of taking hits."),
+                             _INTL("Highly persistent."),
+                             _INTL("Good endurance."),
+                             _INTL("Good perseverance.")],
+        :SPECIAL_ATTACK  => [_INTL("Highly curious."),
+                             _INTL("Mischievous."),
+                             _INTL("Thoroughly cunning."),
+                             _INTL("Often lost in thought."),
+                             _INTL("Very finicky.")],
+        :SPECIAL_DEFENSE => [_INTL("Strong willed."),
+                             _INTL("Somewhat vain."),
+                             _INTL("Strongly defiant."),
+                             _INTL("Hates to lose."),
+                             _INTL("Somewhat stubborn.")],
+        :SPEED           => [_INTL("Likes to run."),
+                             _INTL("Alert to sounds."),
+                             _INTL("Impetuous and silly."),
+                             _INTL("Somewhat of a clown."),
+                             _INTL("Quick to flee.")]
       }
       characteristic_memo += white_text_tag + characteristics[best_stat][best_iv % 5]
     end
@@ -668,21 +642,21 @@ class PokemonSummary_Scene
       characteristic_memo += white_text_tag + _INTL("--")
     end
     # Write encounter
-    textpos.push([_INTL("Encuentro"), 226, 44, :left, base, shadow])
+    textpos.push([_INTL("Encounter"), 226, 44, :left, base, shadow])
     # Write map name Pokémon was received on
     mapname = pbGetMapNameFromId(@pokemon.obtain_map)
     mapname = @pokemon.obtain_text if @pokemon.obtain_text && !@pokemon.obtain_text.empty?
-    mapname = _INTL("Lugar lejano") if nil_or_empty?(mapname)
+    mapname = _INTL("Faraway place") if nil_or_empty?(mapname)
     encounter_memo += blue_text_tag + mapname + "\n"
     # Write how Pokémon was obtained
     mettext = [
-      _INTL("Encontrado con Nv. {1}", @pokemon.obtain_level),
-      _INTL("Huevo recibido"),
-      _INTL("Intercambiado a Nv. {1}", @pokemon.obtain_level),
+      _INTL("Met at Lv. {1}", @pokemon.obtain_level),
+      _INTL("Egg received"),
+      _INTL("Traded at Lv. {1}", @pokemon.obtain_level),
       "",
-      _INTL("Encuentro fatídico a Nv. {1}", @pokemon.obtain_level)
+      _INTL("Had a fateful encounter at Lv. {1}", @pokemon.obtain_level)
     ][@pokemon.obtain_method]
-    encounter_memo += white_text_tag + mettext + (@pokemon.timeReceived ? _INTL(" el ") : _INTL(".")) if mettext && mettext != ""
+    encounter_memo += white_text_tag + mettext + (@pokemon.timeReceived ? _INTL(" on ") : _INTL(".")) if mettext && mettext != ""
     # Write date received
     if @pokemon.timeReceived
       date  = @pokemon.timeReceived.day
@@ -693,14 +667,14 @@ class PokemonSummary_Scene
     # If Pokémon was hatched, write when and where it hatched
     if @pokemon.obtain_method == 1
       mapname = pbGetMapNameFromId(@pokemon.hatched_map)
-      mapname = _INTL("Lugar lejano") if nil_or_empty?(mapname)
+      mapname = _INTL("Faraway place") if nil_or_empty?(mapname)
       encounter_memo += blue_text_tag + mapname + "\n"
-      encounter_memo += white_text_tag + _INTL("Huevo eclosionado") + (@pokemon.timeEggHatched ? _INTL(" el ") : _INTL("."))
+      encounter_memo += white_text_tag + _INTL("Egg hatched") + (@pokemon.timeEggHatched ? _INTL(" on ") : _INTL("."))
       if @pokemon.timeEggHatched
         date  = @pokemon.timeEggHatched.day
         month = pbGetMonthName(@pokemon.timeEggHatched.mon)
         year  = @pokemon.timeEggHatched.year
-        encounter_memo += white_text_tag + pbGetDateDisplay(@pokemon.timeEggHatched) + _INTL(".") + "\n"
+        encounter_memo += white_text_tag + pbGetDateDisplay(@pokemon.timeReceived) + _INTL(".") + "\n"
       end
     end
     # Write all text
@@ -714,24 +688,17 @@ class PokemonSummary_Scene
     base   = Color.new(246, 198, 6)
     shadow = Color.new(74, 97, 103)
     # Draw Stat Hexagons
-    stats_list = [
-      @pokemon.totalhp, @pokemon.spatk, @pokemon.spdef, @pokemon.speed, @pokemon.defense, @pokemon.attack
-    ]
-    max_value = stats_list.max
-    stats = applyLowerBound(stats_list, 30)
+    stats = applyLowerBound([@pokemon.totalhp, @pokemon.attack, @pokemon.defense, @pokemon.speed, @pokemon.spdef, @pokemon.spatk], 30)
     @sprites["hexagon_stats"].bitmap.clear unless !@sprites["hexagon_stats"]
     @sprites["hexagon_stats"].draw_hexagon_with_values(181, 77, 42, 48, Color.new(72, 204, 240, 191), 300, stats, 12, true, false)
-    bst_list = [
+    basestats = applyLowerBound([
       @pokemon.baseStats[:HP], 
-      @pokemon.baseStats[:SPECIAL_ATTACK], 
-      @pokemon.baseStats[:SPECIAL_DEFENSE], 
-      @pokemon.baseStats[:SPEED],
-      @pokemon.baseStats[:DEFENSE], 
-      @pokemon.baseStats[:ATTACK]]
-    bst_max = bst_list.max
-    basestats = applyLowerBound(bst_list, 30)
+      @pokemon.baseStats[:ATTACK], @pokemon.baseStats[:DEFENSE], 
+      @pokemon.baseStats[:SPEED], 
+      @pokemon.baseStats[:SPECIAL_DEFENSE], @pokemon.baseStats[:SPECIAL_ATTACK]], 26
+    )
     @sprites["hexagon_base_stats"].bitmap.clear unless !@sprites["hexagon_base_stats"]
-    @sprites["hexagon_base_stats"].draw_hexagon_with_values(181, 77, 42, 48, Color.new(210, 255, 168, 191), 300, basestats, 12, true, false)
+    @sprites["hexagon_base_stats"].draw_hexagon_with_values(181, 77, 42, 48, Color.new(210, 255, 168, 191), 255, basestats, 12, true, false)
     # Determine which stats are boosted and lowered by the Pokémon's nature
     statbases = {}
     statshadows = {}
@@ -742,34 +709,33 @@ class PokemonSummary_Scene
           statbases[change[0]] = Color.new(228, 66, 66)
           statshadows[change[0]] = Color.new(68, 57, 121)
         elsif change[1] < 0
-          statbases[change[0]] = Color.new(102, 178, 255) 
+          statbases[change[0]] = Color.new(60, 120, 252) 
           statshadows[change[0]] = Color.new(18, 73, 176)
         end
       end
     end
     # Write various bits of text
     textpos = [
-      [_INTL("PS"), 364, 44, :center, base, shadow],
+      [_INTL("HP"), 364, 44, :center, base, shadow],
       [sprintf("%d/%d", @pokemon.hp, @pokemon.totalhp), 364, 70, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
-      [_INTL("Ataque"), 310, 102, :right, statbases[:ATTACK], statshadows[:ATTACK]], # CAMBIÓ: era 416, :left
-      [@pokemon.attack.to_s, 310, 128, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)], # CAMBIÓ: era 416, :left
-      [_INTL("Defensa"), 310, 162, :right, statbases[:DEFENSE], statshadows[:DEFENSE]], # CAMBIÓ: era 416, :left
-      [@pokemon.defense.to_s, 310, 188, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)], # CAMBIÓ: era 416, :left
-      [_INTL("At. Esp."), 416, 102, :left, statbases[:SPECIAL_ATTACK], statshadows[:SPECIAL_ATTACK]], # CAMBIÓ: era 310, :right
-      [@pokemon.spatk.to_s, 416, 128, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)], # CAMBIÓ: era 310, :right
-      [_INTL("Def. Esp."), 416, 162, :left, statbases[:SPECIAL_DEFENSE], statshadows[:SPECIAL_DEFENSE]], # CAMBIÓ: era 310, :right
-      [@pokemon.spdef.to_s, 416, 188, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)], # CAMBIÓ: era 310, :right
-      # VELOCIDAD (sin cambio)
-      [_INTL("Velocidad"), 364, 220, :center, statbases[:SPEED], statshadows[:SPEED]],
+      [_INTL("Attack"), 416, 102, :left, statbases[:ATTACK], statshadows[:ATTACK]],
+      [@pokemon.attack.to_s, 416, 128, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)],
+      [_INTL("Defense"), 416, 162, :left, statbases[:DEFENSE], statshadows[:DEFENSE]],
+      [@pokemon.defense.to_s, 416, 188, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)],
+      [_INTL("Sp. Atk"), 310, 102, :right, statbases[:SPECIAL_ATTACK], statshadows[:SPECIAL_ATTACK]],
+      [@pokemon.spatk.to_s, 310, 128, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)],
+      [_INTL("Sp. Def"), 310, 162, :right, statbases[:SPECIAL_DEFENSE], statshadows[:SPECIAL_DEFENSE]],
+      [@pokemon.spdef.to_s, 310, 188, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)],
+      [_INTL("Speed"), 364, 220, :center, statbases[:SPEED], statshadows[:SPEED]],
       [@pokemon.speed.to_s, 364, 246, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
-      [_INTL("Habilidad"), 222, 280, :left, base, shadow],
-      [_INTL("Estad."), 468, 44, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
+      [_INTL("Ability"), 222, 280, :left, base, shadow],
+      [_INTL("Stats"), 468, 44, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
     ]
     # Draw ability name and description
     imagepos = []
     ability = @pokemon.ability
     if ability
-      drawButton(overlay, 286, 308, "Detalles", 1) # Show ability description button
+      drawButton(overlay, 286, 308, "Details", 1) # Show ability description button
       textpos.push([ability.name, 322, 280, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)])
     end
     # Draw all text
@@ -787,12 +753,12 @@ class PokemonSummary_Scene
     shadow = Color.new(74, 97, 103)
     ability = @pokemon.ability
     textpos = [
-      [_INTL("Habilidad"), Graphics.width/2, 86, :center, base, shadow],        # X cambiado de 256 a 232
-      [ability.name, Graphics.width/2, 118, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)], # X cambiado de 256 a 232
+      [_INTL("Ability"), 256, 86, :center, base, shadow],
+      [ability.name, 256, 118, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
     ]
-    drawButton(overlay, 180, 276, "Cerrar", 2)
+    drawButton(overlay, 180, 276, "Close", 2) # Show close button
     pbDrawTextPositions(overlay, textpos)
-    drawTextEx(overlay, 50, 152, 416, 4, ability.description, Color.new(248, 248, 248), Color.new(74, 112, 175))
+    drawTextEx(overlay, 116, 152, 282, 4, ability.description, Color.new(248, 248, 248), Color.new(74, 112, 175))
     loop do
       Graphics.update
       Input.update
@@ -845,7 +811,7 @@ class PokemonSummary_Scene
         end
       else
         textpos.push(["-", 276, yPos, :left, moveBase, moveShadow])
-        textpos.push(["--", 474, yPos, :right, moveBase, moveShadow])
+        textpos.push(["--", 474, yPos + 32, :right, moveBase, moveShadow])
       end
       yPos += 64
     end
@@ -878,13 +844,12 @@ class PokemonSummary_Scene
     end
     # Write various bits of text
     textpos = [
-      [_INTL("Movimientos"), 14, 6, :left, moveBase, moveShadow],
+      [_INTL("Battle Moves"), 14, 6, :left, moveBase, moveShadow],
       [@pokemon.name, 84, 54, :left, base, shadow],
-      [_INTL("Categoría"), 16, 118, :left, base, shadow],
-      [_INTL("Poder"), 16, 150, :left, base, shadow],
-      [_INTL("Precisión"), 16, 182, :left, base, shadow]
+      [_INTL("Category"), 16, 118, :left, base, shadow],
+      [_INTL("Power"), 16, 150, :left, base, shadow],
+      [_INTL("Accuracy"), 16, 182, :left, base, shadow]
     ]
-    textpos << [_INTL("[Z] Ver Datos"), 150, 6, :left, moveBase, moveShadow] if move_to_learn
     imagepos = []
     # Write move names, types and PP amounts for each known move
     yPos = 54
@@ -955,11 +920,10 @@ class PokemonSummary_Scene
     end
     textpos = []
     # Write power and accuracy values for selected move
-    move = GameData::Move.get(selected_move.id)
-    case move.display_power(@pokemon)
+    case selected_move.display_damage(@pokemon)
     when 0 then textpos.push(["---", 246, 150, :right, base, shadow])   # Status move
     when 1 then textpos.push(["???", 246, 150, :right, base, shadow])   # Variable power move
-    else        textpos.push([move.display_power(@pokemon).to_s, 246, 150, :right, base, shadow])
+    else        textpos.push([selected_move.display_damage(@pokemon).to_s, 246, 150, :right, base, shadow])
     end
     if selected_move.display_accuracy(@pokemon) == 0
       textpos.push(["---", 246, 182, :right, base, shadow])
@@ -981,7 +945,7 @@ class PokemonSummary_Scene
     @sprites["downarrow"].visible = false
     # Write various bits of text
     textpos = [
-      [_INTL("No. de Cintas:"), 222, 282, :left, Color.new(246, 198, 6), Color.new(74, 97, 103)],
+      [_INTL("No. of Ribbons:"), 222, 282, :left, Color.new(246, 198, 6), Color.new(74, 97, 103)],
       [@pokemon.numRibbons.to_s, 504, 282, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)]
     ]
     # Draw all text
@@ -1000,80 +964,6 @@ class PokemonSummary_Scene
     end
     # Draw all images
     pbDrawImagePositions(overlay, imagepos)
-  end
-
-  def drawPageAllStats
-    overlay = @sprites["overlay"].bitmap
-    base   = Color.new(246, 198, 6)
-    shadow = Color.new(74, 97, 103)
-    
-    stats = applyLowerBound([@pokemon.totalhp, @pokemon.spatk, @pokemon.spdef, @pokemon.speed, @pokemon.defense, @pokemon.attack], 30)
-    @sprites["hexagon_stats"].bitmap.clear unless !@sprites["hexagon_stats"]
-    @sprites["hexagon_stats"].draw_hexagon_with_values(181, 77, 42, 48, Color.new(72, 204, 240, 191), 300, stats, 12, true, false)
-    
-    basestats = applyLowerBound([
-      @pokemon.baseStats[:HP], 
-      @pokemon.baseStats[:SPECIAL_ATTACK], 
-      @pokemon.baseStats[:SPECIAL_DEFENSE], 
-      @pokemon.baseStats[:SPEED],
-      @pokemon.baseStats[:DEFENSE], 
-      @pokemon.baseStats[:ATTACK]], 26
-    )
-    @sprites["hexagon_base_stats"].bitmap.clear unless !@sprites["hexagon_base_stats"]
-    @sprites["hexagon_base_stats"].draw_hexagon_with_values(181, 77, 42, 48, Color.new(210, 255, 168, 191), 255, basestats, 12, true, false)
-    
-    # Determine which stats are boosted and lowered by the Pokémon's nature
-    statbases = {}
-    statshadows = {}
-    GameData::Stat.each_main { |s| statshadows[s.id] = shadow; statbases[s.id] = base }
-    if !@pokemon.shadowPokemon? || @pokemon.heartStage <= 3
-      @pokemon.nature_for_stats.stat_changes.each do |change|
-        if change[1] > 0
-          statbases[change[0]] = Color.new(228, 66, 66)
-          statshadows[change[0]] = Color.new(68, 57, 121)
-        elsif change[1] < 0
-          statbases[change[0]] = Color.new(102, 178, 255)
-          statshadows[change[0]] = Color.new(18, 73, 176)
-        end
-      end
-    end
-    
-    # Calculate total EVs
-    ev_total = 0
-    GameData::Stat.each_main { |s| ev_total += @pokemon.ev[s.id] }
-    
-    # Write various bits of text
-    textpos = [
-      [_INTL("PS"), 364, 44, :center, base, shadow],
-      [sprintf("%d/%d", @pokemon.ev[:HP], @pokemon.iv[:HP]), 364, 70, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
-      [_INTL("Ataque"), 310, 102, :right, statbases[:ATTACK], statshadows[:ATTACK]], # CAMBIÓ
-      [sprintf("%d/%d", @pokemon.ev[:ATTACK], @pokemon.iv[:ATTACK]), 310, 128, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)], # CAMBIÓ
-      [_INTL("Defensa"), 310, 162, :right, statbases[:DEFENSE], statshadows[:DEFENSE]], # CAMBIÓ
-      [sprintf("%d/%d", @pokemon.ev[:DEFENSE], @pokemon.iv[:DEFENSE]), 310, 188, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)], # CAMBIÓ
-      [_INTL("At. Esp."), 416, 102, :left, statbases[:SPECIAL_ATTACK], statshadows[:SPECIAL_ATTACK]], # CAMBIÓ
-      [sprintf("%d/%d", @pokemon.ev[:SPECIAL_ATTACK], @pokemon.iv[:SPECIAL_ATTACK]), 416, 128, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)], # CAMBIÓ
-      [_INTL("Def. Esp."), 416, 162, :left, statbases[:SPECIAL_DEFENSE], statshadows[:SPECIAL_DEFENSE]], # CAMBIÓ
-      [sprintf("%d/%d", @pokemon.ev[:SPECIAL_DEFENSE], @pokemon.iv[:SPECIAL_DEFENSE]), 416, 188, :left, Color.new(248, 248, 248), Color.new(74, 112, 175)], # CAMBIÓ
-      [_INTL("Velocidad"), 364, 220, :center, statbases[:SPEED], statshadows[:SPEED]],
-      [sprintf("%d/%d", @pokemon.ev[:SPEED], @pokemon.iv[:SPEED]), 364, 246, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
-      # EVs totales en lugar de habilidad
-      [_INTL("EVs totales"), 222, 280, :left, base, shadow],
-      [sprintf("%d/510", ev_total), 504, 280, :right, Color.new(248, 248, 248), Color.new(74, 112, 175)],
-      # Poder Oculto en lugar del botón de detalles
-      [_INTL("Poder Oculto"), 222, 308, :left, base, shadow],
-      [_INTL("EV/IV"), 468, 44, :center, Color.new(248, 248, 248), Color.new(74, 112, 175)],
-    ]
-    
-    # Draw all text
-    pbDrawTextPositions(overlay, textpos)
-    
-    # Draw Hidden Power type icon
-    if defined?(pbHiddenPower)
-      hiddenpower = pbHiddenPower(@pokemon)
-      type_number = GameData::Type.get(hiddenpower[0]).icon_position
-      type_rect = Rect.new(0, type_number * 28, 64, 28)
-      overlay.blt(428, 305, @typebitmap.bitmap, type_rect)
-    end
   end
 
   def drawSelectedRibbon(ribbonid)
@@ -1128,9 +1018,9 @@ class PokemonSummary_Scene
                                                 @markingbitmap.bitmap, markrect)
         end
         textpos = [
-          [_INTL("Marcar a {1}", pokemon.name), 366, 104, :center, Color.new(246, 198, 6), Color.new(74, 97, 103)],
+          [_INTL("Mark {1}", pokemon.name), 366, 104, :center, Color.new(246, 198, 6), Color.new(74, 97, 103)],
           [_INTL("OK"), 366, 258, :center, base, shadow],
-          [_INTL("Cancelar"), 366, 308, :center, base, shadow]
+          [_INTL("Cancel"), 366, 308, :center, base, shadow]
         ]
         pbDrawTextPositions(@sprites["markingoverlay"].bitmap, textpos)
         redraw = false
@@ -1233,10 +1123,8 @@ class PokemonSummary_Scene
         @show_back = !@show_back
         if PluginManager.installed?("[DBK] Animated Pokémon System")
           @sprites["pokemon"].setSummaryBitmap(@pokemon, @show_back)
-          @sprites["pokemon"].make_grey_if_fainted = @pokemon.perma_faint
         else
           @sprites["pokemon"].setPokemonBitmap(@pokemon, @show_back)
-          @sprites["pokemon"].make_grey_if_fainted = @pokemon.perma_faint
         end
       elsif Input.trigger?(Input::SPECIAL)
         hideAbility = PluginManager.installed?("[MUI] Enhanced Pokemon UI") && @statToggle
@@ -1348,7 +1236,6 @@ class PokemonSummary_Scene
       if @sprites["pokemon"]
         @sprites["pokemon"].display_values = [110, 166, 208, 192]
         @sprites["pokemon"].pbSetDisplay
-        @sprites["pokemon"].make_grey_if_fainted = @pokemon.perma_faint
       end
       pbDeactivateWindows(sprites) do
         timer_start = System.uptime
@@ -1364,7 +1251,7 @@ class PokemonSummary_Scene
 end
 
 class PokemonPartyPanel
-  STATUS_ICON_HEIGHT = 16
+  STATUS_ICON_HEIGHT = 20
   
   def draw_status
     return if @pokemon.egg? || (@text && @text.length > 0)
@@ -1381,37 +1268,3 @@ class PokemonPartyPanel
     @overlaysprite.bitmap.blt(78, 66, @statuses.bitmap, statusrect)
   end
 end
-
-
-#===============================================================================
-# Fix para PokemonSummaryScreen - Compatibilidad de argumentos
-#===============================================================================
-class PokemonSummaryScreen
-  def initialize(scene, inbattle = false, allow_learn_moves = true)
-    @scene = scene
-    @inbattle = inbattle
-    @allow_learn_moves = allow_learn_moves
-  end
-
-  # FIXED: Actualizado para pasar correctamente los argumentos a pbStartScene
-  def pbStartScreen(party, partyindex, page = 1)
-    @scene.pbStartScene(party, partyindex, @inbattle, page, @allow_learn_moves)
-    ret = @scene.pbScene
-    @scene.pbEndScene
-    return ret
-  end
-
-  def pbStartForgetScreen(party, partyindex, move_to_learn)
-    ret = -1
-    @scene.pbStartForgetScene(party, partyindex, move_to_learn)
-    ret = @scene.pbChooseMoveToForget(move_to_learn)
-    @scene.pbEndScene
-    return ret
-  end
-
-  def pbEndScreen
-    @scene.pbEndScene
-  end
-end
-
-

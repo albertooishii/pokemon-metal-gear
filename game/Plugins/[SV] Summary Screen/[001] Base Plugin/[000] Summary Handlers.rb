@@ -5,7 +5,7 @@
 
 # Info page.
 UIHandlers.add(:summary, :page_info, { 
-  "name"      => "Información",
+  "name"      => "Pokémon Info",
   "suffix"    => "info",
   "order"     => 10,
   "options"   => [:item, :nickname, :pokedex, :mark],
@@ -14,7 +14,7 @@ UIHandlers.add(:summary, :page_info, {
 
 # Memo page.
 UIHandlers.add(:summary, :page_memo, {
-  "name"      => "Notas Entrenador",
+  "name"      => "Trainer Memo",
   "suffix"    => "memo",
   "order"     => 20,
   "options"   => [:item, :nickname, :pokedex, :mark],
@@ -23,7 +23,7 @@ UIHandlers.add(:summary, :page_memo, {
 
 # Stat page.
 UIHandlers.add(:summary, :page_skills, {
-  "name"      => "Estadísticas",
+  "name"      => "Pokémon Skills",
   "suffix"    => "skills",
   "order"     => 30,
   "options"   => [:item, :nickname, :pokedex, :mark],
@@ -32,20 +32,20 @@ UIHandlers.add(:summary, :page_skills, {
 
 # Moves page.
 UIHandlers.add(:summary, :page_moves, {
-  "name"      => "Movimientos",
+  "name"      => "Battle Moves",
   "suffix"    => "moves",
   "order"     => 40,
-  "options"   => [:moves, :tms],
+  "options"   => [:moves, :remember, :forget, :tms],
   "layout"    => proc { |pkmn, scene| scene.drawPageFour }
 })
 
 # Ribbons page.
-# UIHandlers.add(:summary, :page_ribbons, {
-#   "name"      => "Cintas",
-#   "suffix"    => "ribbons",
-#   "order"     => 50,
-#   "layout"    => proc { |pkmn, scene| scene.drawPageFive }
-# })
+UIHandlers.add(:summary, :page_ribbons, {
+  "name"      => "Ribbons",
+  "suffix"    => "ribbons",
+  "order"     => 50,
+  "layout"    => proc { |pkmn, scene| scene.drawPageFive }
+})
 
 #-------------------------------------------------------------------------------
 # Egg Summary handlers.
@@ -53,18 +53,10 @@ UIHandlers.add(:summary, :page_moves, {
 
 # Info page.
 UIHandlers.add(:summary, :page_egg, {
-  "name"      => "Notas Entrenador",
+  "name"      => "Trainer Memo",
   "suffix"    => "egg",
   "order"     => 10,
   "onlyEggs"  => true,
   "options"   => [:mark],
   "layout"    => proc { |pkmn, scene| scene.drawPageOneEgg }
-})
-
-UIHandlers.add(:summary, :page_allstats, {
-  "name"      => "Estadísticas",
-  "suffix"    => "allstats", 
-  "order"     => 35,
-  "options"   => [:item, :nickname, :pokedex, :mark],
-  "layout"    => proc { |pkmn, scene| scene.drawPageAllStats }
 })

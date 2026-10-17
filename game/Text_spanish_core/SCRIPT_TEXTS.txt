@@ -7182,3 +7182,87 @@ Speed Forme
 Forma Velocidad
 Which form should {1} change into?
 ¿En qué forma quieres que cambie {1}?
+ on 
+ el 
+Accuracy
+Precisión
+Battle History
+Historial de combate
+Battle Moves
+Movimientos
+Category
+Categoría
+Characteristics
+Carácter
+Critical hits dealt:
+Golpes críticos asestados:
+Current Moves
+Movimientos actuales
+EV's Remaining:
+EV restantes:
+EV/IV
+EV/IV
+EV/IV Total
+Total EV/IV
+Egg hatched
+Eclosionó
+Egg received
+Huevo recibido
+Eggs produced:
+Huevos puestos:
+Encounter
+Encuentro
+General
+General
+Gym Leader battle victories:
+Victorias contra Líderes:
+Had a fateful encounter at Lv. {1}
+Encuentro fatídico con Nv. {1}
+Held Item
+Objeto equipado
+Hidden Power Type:
+Tipo de Poder Oculto:
+Items consumed:
+Objetos consumidos:
+Met at Lv. {1}
+Encontrado con Nv. {1}
+Moves learned:
+Movimientos aprendidos:
+Number of times fainted:
+Veces debilitado:
+Number of times traded:
+Veces intercambiado:
+Opponents defeated:
+Rivales derrotados:
+Power
+Potencia
+Stats
+Estad.
+Supereffective hits dealt:
+Golpes muy eficaces:
+Team History
+Historial en el equipo
+To Next Lv.: {1}
+Siguiente Nv.: {1}
+Total Hall of Fame inductions:
+Veces en el Salón de la Fama:
+Total draws or losses:
+Empates o derrotas:
+Total number of retreats:
+Veces retirado:
+Total time in party:
+Tiempo en el equipo:
+Traded at Lv. {1}
+Recibido en un intercambio con Nv. {1}
+Trainer Memo
+Notas del Entrenador
+Trainer battle victories:
+Victorias contra Entrenadores:
+View Legacy
+Ver historial
+Wild legendary battle victories:
+Victorias contra legendarios:
+{1} in nature.
+Naturaleza {1}.
+{1}'S LEGACY
+HISTORIAL DE {1}
