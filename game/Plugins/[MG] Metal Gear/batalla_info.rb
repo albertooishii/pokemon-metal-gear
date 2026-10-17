@@ -20,13 +20,13 @@ end
 
 #-------------------------------------------------------------------------------
 # Los recuadros de vida al estilo de B/N (graficos de tools/battle/ui_mgs.py: los del kit, con 10 px arriba y 16 abajo): el nombre,
-# el sexo y el "Nv." encima de la barra; la barra de PS y la de experiencia en los huecos del kit; los tipos (iconos de Hubercioch, de La Base
-# de Sky, en Graphics/UI/Battle/types_ico; en fila) a la izquierda de "PS" y el estado debajo; la Poke Ball de capturado al final de la barra; los PS
+# el sexo y el "Nv." encima de la barra; la barra de PS y la de experiencia en los huecos del kit; los tipos (los iconos cuadrados del [SV] Summary
+# Screen, Graphics/UI/types_mini, los mismos del resumen) a la izquierda de "PS" y el estado debajo; la Poke Ball de capturado al final de la barra; los PS
 # en numero, con la fuente pequena, en la franja oscura del tuyo. En los dobles, recuadros finos (solo la barra): si tiene estado,
 # se ve el estado en lugar de los tipos.
 #-------------------------------------------------------------------------------
 class Battle::Scene::PokemonDataBox
-  TYPE_W, TYPE_H = 32, 13
+  TYPE_W = 24                                                         # (iconos de 24x24, en fila)
   # posiciones en el lienzo de cada recuadro: rival / tuyo
   LAYOUT = { foe:    { name: 8, gender: 120, nv: 162, lv: 190, hp: [88, 34], types_end: 56, status: [62, 43], owned: [200, 29] },
              player: { name: 28, gender: 138, nv: 154, lv: 182, hp: [112, 34], types_end: 80, status: [88, 42], exp: [64, 62],
@@ -133,9 +133,9 @@ class Battle::Scene::PokemonDataBox
   def mg_draw_types
     return if @style || (mg_thin? && @battler.status != :NONE)
     types = @battler.pbTypes(true)
-    types.each_with_index do |t, i|                                     # (en fila, encajados por su inclinacion: 28 px cada uno)
-      x = [mg_layout[:types_end] - (types.length * 28) + 1 + (i * 28), 0].max
-      pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/types_ico", x, 27, 0, GameData::Type.get(t).icon_position * TYPE_H, TYPE_W, TYPE_H]])
+    types.each_with_index do |t, i|
+      x = mg_layout[:types_end] - ((types.length - i) * (TYPE_W + 2)) + 2
+      pbDrawImagePositions(self.bitmap, [["Graphics/UI/types_mini", x, 27, GameData::Type.get(t).icon_position * TYPE_W, 0, TYPE_W, TYPE_W]])
     end
     @mg_shown_types = types
   end

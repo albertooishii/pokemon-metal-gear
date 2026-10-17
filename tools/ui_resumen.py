@@ -3,7 +3,7 @@
 acentos amarillos, al verde brillante del codec; asi los paneles quedan oscuros con su filete verde y el fondo en verde medio. Los iconos con color propio (Poke Ball, tipos,
 sexos, marcas, cintas, barras) se quedan como estan. Los colores del texto los cambia resumen.rb al dibujar.
 La Pokedex con sus pestanas nuevas y la pagina de datos (Pokedex Data Page), como el resto de nuestra Pokedex (tools/ui_bw/summary.py).
-Fuentes: referencias/sv_summary (el SV original, Eevee Expo) y referencias/base_de_sky (La Base de Sky: Enhanced Pokemon UI, Pokedex Data Page, tipos). Uso: python3 tools/ui_resumen.py"""
+Fuentes: referencias/sv_summary (el SV original, Eevee Expo) y referencias/base_de_sky (La Base de Sky: Enhanced Pokemon UI, Pokedex Data Page, tipos de la Pokedex). Uso: python3 tools/ui_resumen.py"""
 import os
 from PIL import Image
 RAMP = [(0, (8, 14, 14)), (90, (18, 30, 30)), (140, (28, 48, 46)), (190, (44, 80, 70)), (225, (70, 130, 105)), (255, (150, 225, 185))]
@@ -90,7 +90,6 @@ with tempfile.TemporaryDirectory() as tmp:
     base[~fondo] = np.asarray(Image.open(tmp + "/bg_data.png").convert("RGBA"))[~fondo]
     Image.fromarray(base).save(D + "bg_data.png"); n += 1
 Image.open("referencias/base_de_sky/Graphics/UI/Pokedex/icon_types.png").save(D + "icon_types.png"); n += 1   # (los tipos en espanol)
-Image.open("referencias/base_de_sky/Graphics/UI/Battle/types_ico.png").save("game/Graphics/UI/Battle/types_ico.png"); n += 1   # (los del combate)
 egg = Image.open("referencias/base_de_sky/Graphics/Plugins/Pokedex Data Page/egg_groups.png").convert("RGBA"); e = egg.load()
 def glyph(x, y):                                                            # (letra blanca o su sombra gris, no el fondo de color)
     r, g, b, _ = e[x, y]; return max(r, g, b) - min(r, g, b) < 24
