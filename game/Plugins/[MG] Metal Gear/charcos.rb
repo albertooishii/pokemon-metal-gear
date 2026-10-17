@@ -111,21 +111,45 @@ end
 #-------------------------------------------------------------------------------
 # Ondas a los pies (Klein Water Bubbles del kit Essentials-BW, en nuestros colores: Pictures/water_ripple, tools/agua_ondas.py): mientras
 # Snake esta en el agua del Muelle (terrain tag Puddle), en un charco o en el agua de los conductos, una onda animada le rodea los pies.
+# Al andar, en cada casilla de agua que deja se queda una onda que se apaga (como las huellas en la nieve).
 #-------------------------------------------------------------------------------
 module MGRipple
   FRAME = 0.066                                                         # segundos por fotograma (cuatro del juego, como en el kit)
+  TRAIL = 0.9                                                           # segundos que dura la onda que se queda atras
   module_function
 
-  def wet?(ch) = ch.map.terrain_tag(ch.x, ch.y).id == :Puddle || MGPuddles.puddle?(ch.x, ch.y)
+  def wet?(ch) = wet_at?(ch.x, ch.y)
+  def wet_at?(x, y) = $game_map.terrain_tag(x, y).id == :Puddle || MGPuddles.puddle?(x, y)
+
+  def ripple_sprite
+    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.picture("water_ripple")
+    w = s.bitmap.height; s.ox = w / 2; s.oy = w - 6; s.src_rect.set(0, 0, w, w)
+    s
+  end
+
+  def leave(x, y)
+    return if !$scene.is_a?(Scene_Map) || !wet_at?(x, y)
+    (@trail ||= []) << [ripple_sprite, x, y, System.uptime, $game_map.map_id]
+  end
+
+  def update_trail                                                      # (pasa por sus fotogramas y se borra, en su casilla)
+    return if !@trail
+    @trail.reject! do |s, x, y, t, map|
+      k = (System.uptime - t) / TRAIL
+      if k >= 1 || map != $game_map&.map_id then s.dispose; next true end
+      w = s.bitmap.height
+      s.src_rect.x = [(k * 3).to_i, 2].min * w
+      s.x, s.y = MGMoveAnim.tile_screen(x, y); s.z = 1
+      s.opacity = 220 * (1 - k)
+      false
+    end
+  end
 
   def update
     ch = $game_player
     on = $scene.is_a?(Scene_Map) && !ch.transparent && !ch.jumping? && ch.character_name != "" && wet?(ch) && !ch.instance_variable_get(:@mg_rise)
     return dispose if !on
-    if !@spr || @spr.disposed?
-      @spr = Sprite.new(Spriteset_Map.viewport); @spr.bitmap = RPG::Cache.picture("water_ripple")
-      @w = @spr.bitmap.height; @spr.ox = @w / 2; @spr.oy = @w - 6
-    end
+    (@spr = ripple_sprite; @w = @spr.bitmap.height) if !@spr || @spr.disposed?
     k = (System.uptime / FRAME).to_i % (@spr.bitmap.width / @w)
     @spr.src_rect.set(k * @w, 0, @w, @w)
     @spr.x = ch.screen_x; @spr.y = ch.screen_y; @spr.z = ch.screen_z + 1
@@ -139,5 +163,15 @@ class Scene_Map
   def updateSpritesets(*args)
     __mg_ripple_update_spritesets(*args)
     MGRipple.update
+    MGRipple.update_trail
+  end
+end
+
+class Game_Player
+  alias __mg_ripple_update update unless method_defined?(:__mg_ripple_update) || private_method_defined?(:__mg_ripple_update)
+  def update
+    ox, oy = @x, @y
+    __mg_ripple_update
+    MGRipple.leave(ox, oy) if [ox, oy] != [@x, @y] && !jumping? && !transparent
   end
 end
