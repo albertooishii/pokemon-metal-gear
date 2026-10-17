@@ -12,7 +12,7 @@ Uso: python3 tools/blocks/almacen_b1_blocks.py"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
-from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, WCF
+from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, WCF, polished_tile
 from hangar_rooms import Room
 from paintlib import dither_levels, rng
 from fr_muebles import bw_pc, bw_counter, fr_pc, fr_clipboard, fr_crt_side, bw_paper, bw_laptop, bw_cabinet, bw_bookshelf, bw_chair
@@ -54,11 +54,7 @@ FACE_DOOR_CELLS = set().union(*(door_cells(d) for d in FACE_DOORS + [OFFICE_DOOR
 
 # =============================== SUELOS ===============================
 # pasillo elegante (y las oficinas): baldosas grandes pulidas (2x2 casillas) con brillo; moqueta azul apagada en el centro de las oficinas y en las salas
-TILE = ramp("#55615c", "#59655f", "#5d6963", "#616d67")[dither_levels(0.3 + periodic(64, 501, ((12, 1.0), (4, 0.3))) * 0.4, 4, 0.25)].copy()
-for g in (0, 32):
-    TILE[:, g] = hexc("#414c47"); TILE[g, :] = hexc("#414c47"); TILE[1:, g + 1] = hexc("#6f7b75"); TILE[g + 1, 1:] = hexc("#6f7b75")
-for k in range(10):                                                             # brillo en diagonal (pulido)
-    for j in range(3): TILE[(6 + k + j) % 64, (20 - k) % 64] = hexc("#6c7872")
+TILE = polished_tile()
 CARPET = ramp("#3a4258", "#3d455c", "#404860", "#434b63")[dither_levels(0.35 + periodic(64, 502, ((3, 1.0), (1.2, 0.6))) * 0.5, 4, 0.4)].copy()
 cr = rng(503).random((64, 64)); CARPET[cr > 0.992] = hexc("#4b5470")
 chk = (np.add.outer(np.arange(64) // 32, np.arange(64) // 32) % 2 == 1)        # placas de moqueta de 2x2 casillas, claras y oscuras alternadas (como en MGS1)

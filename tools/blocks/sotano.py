@@ -51,6 +51,15 @@ for g in range(0, 32, 8): TILEW[:, g] = hexc("#66716b"); TILEW[g, :] = hexc("#66
 BRIDGE, SIDES, CRAWL = 15, 2 | 4, 18                                            # etiquetas :Bridge y :Crawl (tumbarse.rb); paso de una escalera (ni izquierda ni derecha)
 LEDGE = 1 | 2 | 4                                                               # paso de un salto: solo se entra desde arriba
                                                                                 #   (etiqueta de terreno 1: Essentials salta 2 casillas)
+def polished_tile():                                                            # baldosas grandes pulidas (2x2 casillas) con brillo en diagonal: el pasillo
+    from paintlib import dither_levels                                          #   elegante del B1 y la sala del Comandante
+    t = ramp("#55615c", "#59655f", "#5d6963", "#616d67")[dither_levels(0.3 + periodic(64, 501, ((12, 1.0), (4, 0.3))) * 0.4, 4, 0.25)].copy()
+    for g in (0, 32):
+        t[:, g] = hexc("#414c47"); t[g, :] = hexc("#414c47"); t[1:, g + 1] = hexc("#6f7b75"); t[g + 1, 1:] = hexc("#6f7b75")
+    for k in range(10):
+        for j in range(3): t[(6 + k + j) % 64, (20 - k) % 64] = hexc("#6c7872")
+    return t
+
 class Floor:
     def __init__(self, W, H):
         self.W, self.H = W, H; self.AW, self.AH = W * A, H * A
