@@ -2,6 +2,14 @@
 
 Un fangame de **Alberto Oishii**. Basado en METAL GEAR SOLID de **Hideo Kojima**.
 
+
+## Licencia
+Lo hecho para este proyecto (código, mapas, gráficos y textos propios, herramientas de `tools/`) se publica con la licencia
+**Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)**: texto completo en `LICENSE.txt`
+(https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es). Se puede compartir y adaptar citando al autor, sin uso comercial y con
+la misma licencia. No cubre lo que no es nuestro: Pokémon (Nintendo/Game Freak/The Pokémon Company) y Metal Gear (Konami) siguen
+siendo de sus dueños, y los recursos de terceros de esta lista mantienen la licencia y las condiciones de sus autores.
+
 ## Música (versiones MIDI hechas por fans, descargadas de https://www.vgmusic.com/music/console/sony/ps1/)
 Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka y otros.
 - `Intro submarino.mid` — "Introduction", secuenciado por Jay Payne (mgs-Introduction.mid)
