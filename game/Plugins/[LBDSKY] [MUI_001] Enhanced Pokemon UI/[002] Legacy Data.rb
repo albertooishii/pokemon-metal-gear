@@ -299,7 +299,7 @@ class Player < Trainer
   end
   
   def last_update_time(time = nil)
-    time = System.real_uptime if !time
+    time = System.uptime if !time
     @party.each { |p| p.last_update_time = time}
   end
 end
@@ -310,7 +310,7 @@ end
 alias legacy_pbAutoplayOnSave pbAutoplayOnSave
 def pbAutoplayOnSave
   legacy_pbAutoplayOnSave
-  $player.last_update_time(System.real_uptime)
+  $player.last_update_time(System.uptime)
 end
 
 #-------------------------------------------------------------------------------
@@ -321,7 +321,7 @@ class PokemonPauseMenu
   def pbStartPokemonMenu
     $player.update_party_time
     legacy_pbStartPokemonMenu
-    $player.last_update_time(System.real_uptime)
+    $player.last_update_time(System.uptime)
   end
 end
 
@@ -333,7 +333,7 @@ class PokemonStorageScreen
   def pbStartScreen(command)
     $player.update_party_time
     legacy_pbStartScreen(command)
-    $player.last_update_time(System.real_uptime)
+    $player.last_update_time(System.uptime)
   end
 end
 
@@ -366,7 +366,7 @@ class DayCare
       raise _INTL("No room in party for Pokémon.")
     end
     $stats.day_care_levels_gained += slot.level_gain
-    slot.pokemon.last_update_time = System.real_uptime
+    slot.pokemon.last_update_time = System.uptime
     $player.party.push(slot.pokemon)
     slot.reset
     day_care.reset_egg_counters
