@@ -1,5 +1,5 @@
 #===============================================================================
-# Pokemon Metal Gear: interfaz de combate propia (MGS x Blanco/Negro, graficos de tools/battle/ui_mgs.py).
+# Pokemon Metal Gear: interfaz de combate propia (Blanco/Negro en los colores del codec, graficos de tools/battle/ui_mgs.py).
 # Los paneles son oscuros: texto claro. Se cambian los propios objetos Color de Essentials, asi cambian
 # tambien todas las copias (menus, PP, ventana de mensajes, cajas de vida).
 #===============================================================================
@@ -27,9 +27,7 @@ class Battle::Scene::FightMenu
       next if !@visibility["button_#{i}"]
       x = button.x - self.x + (button.src_rect.width / 2)
       y = button.y - self.y + 14
-      base = TEXT_BASE_COLOR
-      base = button.bitmap.get_pixel(10, button.src_rect.y + 34) if GET_MOVE_TEXT_COLOR_FROM_MOVE_BUTTON && moves[i].display_type(@battler)
-      base, shadow = @customUI ? [@base_color, @shadow_color] : [base, TEXT_SHADOW_COLOR]
+      base, shadow = @customUI ? [@base_color, @shadow_color] : [TEXT_BASE_COLOR, TEXT_SHADOW_COLOR]   # (en claro sobre la trama oscura)
       pbSetSystemFont(@overlay.bitmap)
       if @overlay.bitmap.text_size(moves[i].name).width > button.src_rect.width - 16
         pbSetSmallFont(@overlay.bitmap); y += 4

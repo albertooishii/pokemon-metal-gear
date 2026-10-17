@@ -1,6 +1,5 @@
 #===============================================================================
-# Pokemon Metal Gear: ayudas de combate ligeras, como en los juegos nuevos, sin ventanas aparte: los tipos de cada Pokemon en su
-# recuadro y, en combates contra salvajes, lanzar la ultima Poke Ball usada con el boton Select desde el menu de combate.
+# Pokemon Metal Gear: los recuadros de vida de B/N con los tipos de cada Pokemon y, en combates contra salvajes, lanzar la ultima Poke Ball usada con el boton Select desde el menu de combate.
 # (Va antes que camara.rb: este pbCommandMenuEx es el que envuelve la camara del combate.)
 #===============================================================================
 module MGBattleInfo
@@ -20,41 +19,107 @@ class PokemonGlobalMetadata
 end
 
 #-------------------------------------------------------------------------------
-# Los tipos de cada Pokemon dentro de su recuadro, a la izquierda de la barra de PS (iconos cuadrados de La Base de Sky,
-# Graphics/UI/Battle/types_ico; el recuadro del rival, alargado por tools/databox_tipos.py) y su estado debajo. En los recuadros
-# finos (combates dobles) no cabe el estado debajo: si tiene uno, se ve el estado en lugar de los tipos.
+# Los recuadros de vida al estilo de B/N (graficos de tools/battle/ui_mgs.py: los del kit, con 10 px arriba y 16 abajo): el nombre,
+# el sexo y el "Nv." encima de la barra; la barra de PS y la de experiencia en los huecos del kit; los tipos (iconos de Pokemon Añil
+# en Graphics/UI/Battle/types_ico) a la izquierda de "PS" y el estado debajo; la Poke Ball de capturado al final de la barra; los PS
+# en numero, con la fuente pequena, en la franja oscura del tuyo. En los dobles, recuadros finos (solo la barra): si tiene estado,
+# se ve el estado en lugar de los tipos.
 #-------------------------------------------------------------------------------
 class Battle::Scene::PokemonDataBox
-  TYPE_W, TYPE_H, TYPE_Y = 24, 28, 30
+  TYPE_W, TYPE_H = 24, 28
+  # posiciones en el lienzo de cada recuadro: rival / tuyo
+  LAYOUT = { foe:    { name: 8, gender: 120, nv: 162, lv: 190, hp: [88, 34], types_end: 56, status: [62, 43], owned: [200, 29] },
+             player: { name: 28, gender: 138, nv: 154, lv: 182, hp: [112, 34], types_end: 80, status: [88, 42], exp: [64, 62],
+                       hpnum: [100, 38] } }
 
-  alias __mg_types_initializeDataBoxGraphic initializeDataBoxGraphic
+  def mg_layout = LAYOUT[@battler.index.even? ? :player : :foe]
+
+  def mg_thin? = @mg_side_size != 1                                   # (dobles: recuadros finos, el estado en lugar de los tipos)
+
+  alias __mg_bw_initializeDataBoxGraphic initializeDataBoxGraphic
   def initializeDataBoxGraphic(sideSize)
-    __mg_types_initializeDataBoxGraphic(sideSize)
+    __mg_bw_initializeDataBoxGraphic(sideSize)
     @mg_side_size = sideSize
+    @spriteX += @battler.index.even? ? 4 : 16                           # (el rival, pegado a la izquierda; el tuyo, un poco mas arriba)
+    @spriteY -= 14 if @battler.index.even?
   end
 
-  def mg_types_end = @battler.index.even? ? 106 : 88                   # (donde acaba el hueco, justo antes de "PS")
-  def mg_thin? = @mg_side_size != 1
+  alias __mg_bw_initializeOtherGraphics initializeOtherGraphics
+  def initializeOtherGraphics(viewport)
+    __mg_bw_initializeOtherGraphics(viewport)
+    @hpNumbers.bitmap = Bitmap.new(124, 24)                               # (los PS en numero, con la fuente pequena)
+    pbSetSmallFont(@hpNumbers.bitmap)
+  end
+
+  alias :__mg_bw_x= :x=
+  def x=(value)
+    self.__mg_bw_x = value
+    l = mg_layout
+    @hpBar.x = value + l[:hp][0]
+    @expBar.x = value + l[:exp][0] if l[:exp]
+    @hpNumbers.x = value + l[:hpnum][0] if l[:hpnum]
+  end
+
+  alias :__mg_bw_y= :y=
+  def y=(value)
+    self.__mg_bw_y = value
+    l = mg_layout
+    @hpBar.y = value + l[:hp][1]
+    @expBar.y = value + l[:exp][1] if l[:exp]
+    @hpNumbers.y = value + l[:hpnum][1] if l[:hpnum]
+  end
+
+  def mg_text(text, x, base = NAME_BASE_COLOR)
+    pbDrawTextPositions(self.bitmap, [[text, x, 4, :left, base, NAME_SHADOW_COLOR, :outline]])
+  end
+
+  def draw_name = mg_text(@battler.name, mg_layout[:name])
+
+  def draw_level
+    pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/overlay_lv", mg_layout[:nv], 10]])
+    mg_text(@battler.level.to_s, mg_layout[:lv])
+  end
+
+  def draw_gender
+    g = @battler.displayGender
+    return if ![0, 1].include?(g)
+    mg_text(g == 0 ? _INTL("♂") : _INTL("♀"), mg_layout[:gender], g == 0 ? MALE_BASE_COLOR : FEMALE_BASE_COLOR)
+  end
+
+  def draw_shiny_icon
+    return if !@battler.shiny?
+    pbDrawImagePositions(self.bitmap, [["Graphics/UI/shiny", mg_layout[:gender] + 16, 8]])
+  end
 
   def draw_status
     return if @battler.status == :NONE
     s = (@battler.status == :POISON && @battler.statusCount > 0) ? GameData::Status.count - 1 : GameData::Status.get(@battler.status).icon_position
     return if s < 0
-    x, y = mg_thin? ? [@spriteBaseX + 24, 36] : [mg_types_end - (2 * TYPE_W) - 2, TYPE_Y + TYPE_H]
+    x, y = mg_thin? ? [mg_layout[:types_end] - 44, 31] : mg_layout[:status]
     pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/icon_statuses", x, y, 0, s * STATUS_ICON_HEIGHT, -1, STATUS_ICON_HEIGHT]])
   end
 
   def draw_owned_icon
     return if !@battler.owned? || !@battler.opposes?(0)
-    pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/icon_own", mg_types_end - (2 * TYPE_W) - 18, 36]])
+    pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/icon_own", *mg_layout[:owned]]])
+  end
+
+  # el icono de Megaevolucion/Regresion (DBK) despues del nivel: se mueve su base para que caiga ahi
+  alias __mg_bw_draw_special_form_icon draw_special_form_icon
+  def draw_special_form_icon
+    base = @spriteBaseX
+    @spriteBaseX = @battler.opposes?(0) ? mg_layout[:lv] + 32 - 208 : mg_layout[:lv] + 32 + 28
+    __mg_bw_draw_special_form_icon
+  ensure
+    @spriteBaseX = base
   end
 
   def mg_draw_types
     return if @style || (mg_thin? && @battler.status != :NONE)
     types = @battler.pbTypes(true)
     types.each_with_index do |t, i|
-      x = mg_types_end - ((types.length - i) * (TYPE_W + 2)) + 2
-      pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/types_ico", x, mg_thin? ? 28 : TYPE_Y, 0, GameData::Type.get(t).icon_position * TYPE_H, TYPE_W, TYPE_H]])
+      x = mg_layout[:types_end] - ((types.length - i) * (TYPE_W + 2)) + 2
+      pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/types_ico", x, 25, 0, GameData::Type.get(t).icon_position * TYPE_H, TYPE_W, TYPE_H]])
     end
     @mg_shown_types = types
   end
@@ -63,6 +128,14 @@ class Battle::Scene::PokemonDataBox
   def refresh
     __mg_types_refresh
     mg_draw_types if @battler&.pokemon
+  end
+
+  alias __mg_bw_refresh_hp refresh_hp
+  def refresh_hp
+    __mg_bw_refresh_hp
+    return if !@show_hp_numbers || !@battler.pokemon
+    b = @hpNumbers.bitmap; b.clear
+    pbDrawTextPositions(b, [[sprintf("%d/ %d", self.hp, @battler.totalhp), b.width, 0, :right, NAME_BASE_COLOR, NAME_SHADOW_COLOR]])
   end
 
   alias __mg_types_update update
