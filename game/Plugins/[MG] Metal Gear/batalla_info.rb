@@ -1,10 +1,9 @@
 #===============================================================================
-# Pokemon Metal Gear: ayudas de combate ligeras, como en los juegos nuevos, sin ventanas aparte: los tipos de cada Pokemon bajo su
+# Pokemon Metal Gear: ayudas de combate ligeras, como en los juegos nuevos, sin ventanas aparte: los tipos de cada Pokemon en su
 # recuadro y, en combates contra salvajes, lanzar la ultima Poke Ball usada con el boton Select desde el menu de combate.
 # (Va antes que camara.rb: este pbCommandMenuEx es el que envuelve la camara del combate.)
 #===============================================================================
 module MGBattleInfo
-  TYPES = "Graphics/UI/types"                                           # (las etiquetas de tipo del juego, de 64x28)
   module_function
 
   # la Ball del atajo: la ultima lanzada, si quedan; si no, la primera del bolsillo de las Ball
@@ -21,17 +20,12 @@ class PokemonGlobalMetadata
 end
 
 #-------------------------------------------------------------------------------
-# Los tipos de cada Pokemon: los del rival bajo su recuadro y los tuyos a su izquierda, uno encima de otro (debajo los taparia el
-# menu); con varios por lado, todos al lado de su recuadro. Se redibujan si cambian.
+# Los tipos de cada Pokemon dentro de su recuadro, a la izquierda de la barra de PS (iconos cuadrados de La Base de Sky,
+# Graphics/UI/Battle/types_ico; el recuadro del rival, alargado por tools/databox_tipos.py) y su estado debajo. En los recuadros
+# finos (combates dobles) no cabe el estado debajo: si tiene uno, se ve el estado en lugar de los tipos.
 #-------------------------------------------------------------------------------
 class Battle::Scene::PokemonDataBox
-  alias __mg_types_initializeOtherGraphics initializeOtherGraphics
-  def initializeOtherGraphics(viewport)
-    __mg_types_initializeOtherGraphics(viewport)
-    @mg_types = BitmapSprite.new(132, 58, viewport)
-    @mg_types.z = self.z
-    @sprites["mg_types"] = @mg_types
-  end
+  TYPE_W, TYPE_H, TYPE_Y = 24, 28, 30
 
   alias __mg_types_initializeDataBoxGraphic initializeDataBoxGraphic
   def initializeDataBoxGraphic(sideSize)
@@ -39,54 +33,42 @@ class Battle::Scene::PokemonDataBox
     @mg_side_size = sideSize
   end
 
-  def mg_types_row? = !@battler.index.even? && @mg_side_size == 1   # (en fila: los del rival, solo)
+  def mg_types_end = @battler.index.even? ? 106 : 88                   # (donde acaba el hueco, justo antes de "PS")
+  def mg_thin? = @mg_side_size != 1
 
-  def mg_types_pos
-    return [@spriteBaseX, @databoxBitmap.height] if mg_types_row?
-    @battler.index.even? ? [@spriteBaseX - 66, 4] : [@databoxBitmap.width + 2, 4]
+  def draw_status
+    return if @battler.status == :NONE
+    s = (@battler.status == :POISON && @battler.statusCount > 0) ? GameData::Status.count - 1 : GameData::Status.get(@battler.status).icon_position
+    return if s < 0
+    x, y = mg_thin? ? [@spriteBaseX + 24, 36] : [mg_types_end - (2 * TYPE_W) - 2, TYPE_Y + TYPE_H]
+    pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/icon_statuses", x, y, 0, s * STATUS_ICON_HEIGHT, -1, STATUS_ICON_HEIGHT]])
   end
 
-  alias :__mg_types_x= :x=
-  def x=(value)
-    self.__mg_types_x = value
-    @mg_types&.x = value + mg_types_pos[0]
-  end
-
-  alias :__mg_types_y= :y=
-  def y=(value)
-    self.__mg_types_y = value
-    @mg_types&.y = value + mg_types_pos[1]
-  end
-
-  alias :__mg_types_z= :z=
-  def z=(value)
-    self.__mg_types_z = value
-    @mg_types&.z = value
+  def draw_owned_icon
+    return if !@battler.owned? || !@battler.opposes?(0)
+    pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/icon_own", mg_types_end - (2 * TYPE_W) - 18, 36]])
   end
 
   def mg_draw_types
+    return if @style || (mg_thin? && @battler.status != :NONE)
     types = @battler.pbTypes(true)
-    return if types == @mg_shown_types
-    @mg_shown_types = types
-    b = @mg_types.bitmap; b.clear
-    icons = AnimatedBitmap.new(MGBattleInfo::TYPES)
     types.each_with_index do |t, i|
-      x, y = mg_types_row? ? [i * 68, 0] : [0, i * 30]
-      b.blt(x, y, icons.bitmap, Rect.new(0, GameData::Type.get(t).icon_position * 28, 64, 28))
+      x = mg_types_end - ((types.length - i) * (TYPE_W + 2)) + 2
+      pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/types_ico", x, mg_thin? ? 28 : TYPE_Y, 0, GameData::Type.get(t).icon_position * TYPE_H, TYPE_W, TYPE_H]])
     end
-    icons.dispose
+    @mg_shown_types = types
   end
 
   alias __mg_types_refresh refresh
   def refresh
     __mg_types_refresh
-    mg_draw_types if @battler
+    mg_draw_types if @battler&.pokemon
   end
 
   alias __mg_types_update update
   def update
     __mg_types_update
-    mg_draw_types if @battler
+    refresh if @battler && @mg_shown_types && @battler.pbTypes(true) != @mg_shown_types   # (si cambian sus tipos)
   end
 end
 
