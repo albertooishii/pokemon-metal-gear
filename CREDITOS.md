@@ -20,6 +20,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Sprites animados de Pokémon: proyectos de la comunidad (Smogon y otros; ver créditos del Animated Pokémon System)
 - Animaciones de los movimientos y sus sonidos (1.490 animaciones, Graphics/Animations y Audio/SE PRSFX), de Pokémon Essentials BES (PokeLiberty, https://github.com/PokeLiberty/Essentials-BES): Pokémon Reborn Team; Gen 8 Animation Project (StCooler, DarrylBD99, WolfPP, ardicoozer, riddlemeree); Gen 9 Animation Project (KRLW890 y Nut0066, con Toxillian, QuahogTheCreator, Lcorp y Shashu-Greninja); josmancia, julieharu y sakDayne. Recopilación de BES: Pira y Clara
 - Caruban's Dynamic Darkness v1.2.1 (Caruban, https://www.reliccastle.com/resources/1471/; copia de Pokémon Añil, adaptada): la oscuridad de los conductos con el círculo de luz
+- Visible Overworld Wild Encounters 20.0.0.5 (derFischae, https://github.com/VisibleOverworldWildEncounters/Visible-Overworld-Wild-Encounters-V20) y su complemento Remove Poke Events On Load Save Transfer (TrankerGolD): los salvajes visibles en los conductos
 - Generation 9 Pack v3.3.8 para Essentials v21.1 (Eevee Expo, https://eeveeexpo.com/resources/1101/): Pokémon, formas y megas de Leyendas: Arceus, Escarlata/Púrpura y Leyendas: Z-A, sus movimientos, habilidades y objetos, gritos, iconos de objetos y sprites. Scripts: Caruban, Lucidious89, Eskiss, StCooler, PorousMist y curryofthepast; PBS: Caruban, Lucidious89, PorousMist, DJChaos, Futuresushi; sprites e iconos: ver su Credits.txt (work/gen9/ext/Credits.txt)
 
 ## Textos

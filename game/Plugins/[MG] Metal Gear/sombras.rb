@@ -8,7 +8,7 @@ module MGShadows
   SOURCES = /^Foco/                                                     # (eventos que dan luz)
   RANGE = 120                                                           # px: mas lejos, sin sombra
   OPACITY = 100                                                         # la de la sombra pegada a la luz
-  CASTERS = /^(snake|genome|baker|otacon|meryl|anderson|johnny|raven|ocelot|ninja|mantis|liquid|trainer|NPC|girl|boy)/i   # (personajes)
+  CASTERS = /^(snake|genome|baker|otacon|meryl|anderson|johnny|raven|ocelot|ninja|mantis|liquid|trainer|NPC|girl|boy|Followers)/i   # (personajes)
   module_function
 
   def update(spriteset)
