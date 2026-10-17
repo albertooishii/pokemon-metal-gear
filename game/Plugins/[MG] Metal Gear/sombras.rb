@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: las sombras de los personajes. Una fija bajo los pies, siempre (como en Pokemon Añil: Pictures/sombra_suelo, de
 # tools/sombra_suelo.py; no en la hierba ni en el agua), y otra dinamica (las del kit Essentials-BW, "Sprite_Shadow" de Genzai
 # Kawakami, Rataime, Boushy y Peter O., adaptadas): cerca de una fuente de luz (los focos del helipuerto), su silueta tumbada y
-# aplanada en el suelo, hacia fuera de la luz, mas oscura cuanto mas cerca.
+# aplanada en el suelo, hacia fuera de la luz, mas oscura cuanto mas cerca; la fija se va borrando a la vez.
 #===============================================================================
 module MGShadows
   SOURCES = /^Foco/                                                     # (eventos que dan luz)
@@ -27,17 +27,17 @@ module MGShadows
     (sprites + [player].compact).each do |spr|
       ch = spr.character
       next if !ch || ch.character_name !~ CASTERS
-      ground(spr, ch)
-      centers.each { |src, cx, cy| shadow(spr, ch, src, cx, cy) }
+      light = centers.map { |src, cx, cy| shadow(spr, ch, src, cx, cy) }.max || 0
+      ground(spr, ch, light)
     end
   end
 
-  def ground(spr, ch)                                                   # (la fija: en el suelo bajo los pies, tambien al saltar)
+  def ground(spr, ch, light)                                            # (la fija: bajo los pies, tambien al saltar; se borra con la luz)
     s = (@ground[ch.object_id] ||= Sprite.new(spr.viewport).tap { |g| g.bitmap = RPG::Cache.picture("sombra_suelo"); g.ox = g.bitmap.width / 2; g.oy = g.bitmap.height / 2 })
     s.visible = spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0
     return if !s.visible
     s.x, s.y, s.z = spr.x, ch.screen_y_ground - 4, spr.z - 1
-    s.opacity = spr.opacity
+    s.opacity = spr.opacity * (1 - light)
   end
 
   def shadow(spr, ch, src, cx, cy)
@@ -47,7 +47,7 @@ module MGShadows
     d = Math.sqrt((dx * dx) + (dy * dy))
     if d > RANGE || ch.transparent || spr.bitmap.nil? || !spr.visible || ch.character_name == ""
       s.visible = false
-      return
+      return 0
     end
     s.visible = true
     s.bitmap = spr.bitmap; s.src_rect = spr.src_rect
@@ -57,6 +57,7 @@ module MGShadows
     s.opacity = OPACITY * (1 - (d / RANGE))
     s.angle = ((57.3 * Math.atan2(dx, dy)) / 90.0).round * 90            # (en las cuatro direcciones: girada sin emborronar)
     s.zoom_y = FLAT
+    1 - (d / RANGE)                                                     # (lo fuerte que es la luz: borra la sombra fija)
   end
 
   def reset
