@@ -4,7 +4,6 @@
 #===============================================================================
 module MGPuddles
   HEAR_RANGE = 6            # casillas
-  SPLASH_ANIMATION_ID = 11  # "Puddle splash" (tools/animations.rb)
   module_function
 
   def cells(map_id)
@@ -17,18 +16,7 @@ module MGPuddles
 
   def puddle?(x, y) = cells($game_map.map_id).include?([x, y])
 
-  def splash(x, y)
-    if deep?($game_player)                                          # gateando en el agua: salpica la cabeza (media casilla por delante) y por encima
-      ch = $game_player; d = ch.direction
-      ox = (d == 6 ? 0.45 : d == 4 ? -0.45 : 0); oy = (d == 2 ? 0.45 : d == 8 ? -0.45 : 0)
-      spr = $scene.spriteset($game_map.map_id)&.addUserAnimation(SPLASH_ANIMATION_ID, x + ox, y + oy, true, 3)
-      spr&.define_singleton_method(:setCoords) do                   # va pegada a la cabeza mientras Snake sigue gateando
-        self.x = (((ch.real_x + (ox * Game_Map::REAL_RES_X)) - $game_map.display_x) / Game_Map::X_SUBPIXELS).ceil + (Game_Map::TILE_WIDTH / 2)
-        self.y = (((ch.real_y + (oy * Game_Map::REAL_RES_Y)) - $game_map.display_y) / Game_Map::Y_SUBPIXELS).ceil + Game_Map::TILE_HEIGHT
-      end
-    else
-      $scene.spriteset($game_map.map_id)&.addUserAnimation(SPLASH_ANIMATION_ID, x, y, true, 1)
-    end
+  def splash(x, y)                                                  # (lo que se ve: las ondas a los pies, MGRipple)
     pbSEPlay("Puddle step")
     MGGuard.noise(x, y, HEAR_RANGE)
   end
@@ -81,7 +69,7 @@ module MGPuddles
     while System.uptime - t0 < 0.8
       Graphics.update; Input.update; pbUpdateSceneMap
     end
-    $scene.spriteset.addUserAnimation(SPLASH_ANIMATION_ID, char.x, char.y, true, 1); pbSEPlay("Puddle step")
+    pbSEPlay("Puddle step")
     t0 = System.uptime
     loop do
       k = [(System.uptime - t0) / secs, 1].min
@@ -117,5 +105,39 @@ class Sprite_Reflection
     ev = event
     tag = ($game_map.terrain_tag(ev.x, ev.y + 1) rescue nil)
     @sprite.visible = false unless tag&.shows_reflections && $game_map.valid?(ev.x, ev.y + 1)
+  end
+end
+
+#-------------------------------------------------------------------------------
+# Ondas a los pies (Klein Water Bubbles del kit Essentials-BW, en nuestros colores: Pictures/water_ripple, tools/agua_ondas.py): mientras
+# Snake esta en el agua del Muelle (terrain tag Puddle), en un charco o en el agua de los conductos, una onda animada le rodea los pies.
+#-------------------------------------------------------------------------------
+module MGRipple
+  FRAME = 0.066                                                         # segundos por fotograma (cuatro del juego, como en el kit)
+  module_function
+
+  def wet?(ch) = ch.map.terrain_tag(ch.x, ch.y).id == :Puddle || MGPuddles.puddle?(ch.x, ch.y)
+
+  def update
+    ch = $game_player
+    on = $scene.is_a?(Scene_Map) && !ch.transparent && !ch.jumping? && ch.character_name != "" && wet?(ch) && !ch.instance_variable_get(:@mg_rise)
+    return dispose if !on
+    if !@spr || @spr.disposed?
+      @spr = Sprite.new(Spriteset_Map.viewport); @spr.bitmap = RPG::Cache.picture("water_ripple")
+      @w = @spr.bitmap.height; @spr.ox = @w / 2; @spr.oy = @w - 6
+    end
+    k = (System.uptime / FRAME).to_i % (@spr.bitmap.width / @w)
+    @spr.src_rect.set(k * @w, 0, @w, @w)
+    @spr.x = ch.screen_x; @spr.y = ch.screen_y; @spr.z = ch.screen_z + 1
+  end
+
+  def dispose = (@spr&.dispose; @spr = nil)
+end
+
+class Scene_Map
+  alias __mg_ripple_update_spritesets updateSpritesets unless method_defined?(:__mg_ripple_update_spritesets) || private_method_defined?(:__mg_ripple_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_ripple_update_spritesets(*args)
+    MGRipple.update
   end
 end
