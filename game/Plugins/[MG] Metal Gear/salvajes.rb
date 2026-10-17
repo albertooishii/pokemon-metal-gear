@@ -11,6 +11,6 @@ module MGWild
   def self.visible? = VISIBLE.include?($game_map.map_id)
 end
 
-# fuera de esos mapas (o con la opcion quitada), los encuentros de siempre
+# fuera de esos mapas, los encuentros de siempre
 alias __mg_voe_pbBattleOrSpawnOnStepTaken pbBattleOrSpawnOnStepTaken unless defined?(__mg_voe_pbBattleOrSpawnOnStepTaken)
 def pbBattleOrSpawnOnStepTaken(repel_active) = !MGWild.visible? || __mg_voe_pbBattleOrSpawnOnStepTaken(repel_active)
