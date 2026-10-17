@@ -40,7 +40,7 @@ class Battle::Scene::PokemonDataBox
   def initializeDataBoxGraphic(sideSize)
     __mg_bw_initializeDataBoxGraphic(sideSize)
     @mg_side_size = sideSize
-    @spriteX = @battler.index.even? ? Graphics.width - @databoxBitmap.width : 0   # (pegados al borde, tambien en los dobles: sin escalonar)
+    @spriteX += @battler.index.even? ? 4 : 16                           # (pegados al borde; en los dobles, escalonados como en Essentials)
     @spriteY -= 14 if @battler.index.even?                              # (el tuyo, un poco mas arriba)
   end
 
@@ -51,6 +51,18 @@ class Battle::Scene::PokemonDataBox
     pbSetSmallFont(@hpNumbers.bitmap)
   end
 
+  # la barra sigue hasta el borde de la pantalla cuando el recuadro esta escalonado (dobles): su primera columna (la del rival) o
+  # su ultima (la tuya), estirada por el hueco
+  def mg_tail
+    @mg_tail ||= begin
+      t = Sprite.new(self.viewport); bm = @databoxBitmap.bitmap
+      t.bitmap = Bitmap.new(1, bm.height)
+      t.bitmap.blt(0, 0, bm, Rect.new(@battler.index.even? ? bm.width - 1 : 0, 0, 1, bm.height))
+      t.z, t.visible = self.z, self.visible
+      @sprites["mg_tail"] = t
+    end
+  end
+
   alias :__mg_bw_x= :x=
   def x=(value)
     self.__mg_bw_x = value
@@ -58,6 +70,9 @@ class Battle::Scene::PokemonDataBox
     @hpBar.x = value + l[:hp][0]
     @expBar.x = value + l[:exp][0] if l[:exp]
     @hpNumbers.x = value + l[:hpnum][0] if l[:hpnum]
+    gap = @battler.index.even? ? Graphics.width - (value + @databoxBitmap.width) : value
+    mg_tail.x = @battler.index.even? ? value + @databoxBitmap.width : 0
+    mg_tail.zoom_x = [gap, 0].max
   end
 
   alias :__mg_bw_y= :y=
@@ -67,6 +82,7 @@ class Battle::Scene::PokemonDataBox
     @hpBar.y = value + l[:hp][1]
     @expBar.y = value + l[:exp][1] if l[:exp]
     @hpNumbers.y = value + l[:hpnum][1] if l[:hpnum]
+    mg_tail.y = value
   end
 
   def mg_text(text, x, base = NAME_BASE_COLOR)
