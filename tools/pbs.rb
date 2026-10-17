@@ -48,6 +48,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = true
   BattleBack = duct
+  DarkMap = true
   MapPosition = 0,13,11
   #-------------------------------
   [083]   # Heliport Duct Low
@@ -55,6 +56,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = true
   BattleBack = duct
+  DarkMap = true
   MapPosition = 0,13,11
   #-------------------------------
   [078]   # Tank Hangar
@@ -76,6 +78,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = true
   BattleBack = duct
+  DarkMap = true
   MapPosition = 0,13,10
   #-------------------------------
   [088]   # Basement B2 (Armory)

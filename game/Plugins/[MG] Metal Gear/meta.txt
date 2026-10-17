@@ -2,5 +2,6 @@ Name       = [MG] Metal Gear
 Version    = 1.1.0
 Requires   = v21.1 Hotfixes
 Requires   = Deluxe Battle Kit
+Requires   = Caruban's Dynamic Darkness
 Essentials = 21.1
 Credits    = Pokemon Metal Gear
