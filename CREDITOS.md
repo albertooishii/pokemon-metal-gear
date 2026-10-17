@@ -16,7 +16,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 
 ## Motor y plugins
 - Pokémon Essentials v21.1 (Maruno y colaboradores) sobre mkxp-z
-- v21.1 Hotfixes, Deluxe Battle Kit y Animated Pokémon System (Lucidious89 y colaboradores)
+- v21.1 Hotfixes, Deluxe Battle Kit, Enhanced Battle UI (ventanas de movimiento con su eficacia y de combatientes; https://eeveeexpo.com/resources/1472/, traducido) y Animated Pokémon System (Lucidious89 y colaboradores)
 - Sprites animados de Pokémon: proyectos de la comunidad (Smogon y otros; ver créditos del Animated Pokémon System)
 - Generation 9 Pack v3.3.8 para Essentials v21.1 (Eevee Expo, https://eeveeexpo.com/resources/1101/): Pokémon, formas y megas de Leyendas: Arceus, Escarlata/Púrpura y Leyendas: Z-A, sus movimientos, habilidades y objetos, gritos, iconos de objetos y sprites. Scripts: Caruban, Lucidious89, Eskiss, StCooler, PorousMist y curryofthepast; PBS: Caruban, Lucidious89, PorousMist, DJChaos, Futuresushi; sprites e iconos: ver su Credits.txt (work/gen9/ext/Credits.txt)
 
