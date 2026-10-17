@@ -7595,7 +7595,7 @@ Poder Z: sube mucho {1} del usuario.
 Z-Power: The user becomes the center of attention.
 Poder Z: el usuario se convierte en el centro de atención.
 Z: Details
-Menú: Info
+Menú: Detalles
 Z: Hide
 Menú: Ocultar
 {1} Terrain
