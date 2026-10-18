@@ -1640,3 +1640,39 @@ Wraps the target in a toxic, corrosive chain. This may also leave the target bad
 Apresa al objetivo con una cadena para minarle las fuerzas. Puede envenenar gravemente.
 A powerful light that defies nature, striking Fairy types and ignoring target stat changes.
 Luz devastadora que pega de forma neutra a los Pokémon de tipo hada. Ignora cambios de Def. Esp. y Evasión.
+A shadowy aura ram attack that also rebounds on the user.
+Embiste envuelto en un aura oscura. También hiere al usuario.
+A shadowy aura is used to whip up a vicious tornado.
+Usa un aura oscura para levantar un violento tornado.
+A wicked blade of air is formed using a shadowy aura.
+Forma una cuchilla de aire perversa con un aura oscura.
+A shadowy thunder attack that may paralyze.
+Ataque eléctrico oscuro. Puede paralizar.
+A shattering ram attack with a shadowy aura.
+Embestida demoledora envuelta en un aura oscura.
+A shadowy ice attack that may freeze.
+Ataque de hielo oscuro. Puede congelar.
+A shadowy fireball attack that may inflict a burn.
+Bola de fuego oscura. Puede causar quemaduras.
+A shadowy aura in the ground is used to launch spikes.
+Lanza púas desde el suelo con un aura oscura.
+A reckless move that also hurts the user.
+Un ataque temerario que también hiere al usuario.
+Shadowy aura waves are loosed to inflict damage.
+Libera ondas de aura oscura que causan daño.
+A Pokémon throws this tackle while casting a shadowy aura.
+Placaje que el Pokémon lanza envuelto en un aura oscura.
+A shadowy aura sharply cuts the foe's Defense.
+Un aura oscura baja mucho la Defensa del rival.
+A shadowy aura's energy cuts everyone's HP by half.
+La energía de un aura oscura reduce a la mitad los PS de todos.
+The opponent Pokémon cannot escape.
+El Pokémon rival no puede huir.
+A shadowy aura sharply cuts the foe's evasiveness.
+Un aura oscura baja mucho la evasión del rival.
+A shadowy aura emanates to confuse the foe.
+Emana un aura oscura que confunde al rival.
+A shadowy aura eliminates Reflect and similar moves.
+Un aura oscura acaba con Reflejo y movimientos parecidos.
+Darkness hurts all but Shadow Pokémon for 5 turns.
+La oscuridad daña durante cinco turnos a todos salvo a los Pokémon Oscuros.

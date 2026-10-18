@@ -40,3 +40,5 @@ Dark
 Siniestro
 Fairy
 Hada
+Shadow
+Oscuro

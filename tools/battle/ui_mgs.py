@@ -75,7 +75,8 @@ sheet.save(OUT + "cursor_command.png")
 
 # ---------------- botones de movimiento 192x46 por tipo (el nombre lo escribe el juego, en claro: batalla.rb)
 TYPES = ["#a8a878", "#c03028", "#a890f0", "#a040a0", "#e0c068", "#b8a038", "#a8b820", "#705898", "#b8b8d0", "#68a090",
-         "#f08030", "#6890f0", "#78c850", "#f8d030", "#f85888", "#98d8d8", "#7038f8", "#705848", "#ee99ac"]
+         "#f08030", "#6890f0", "#78c850", "#f8d030", "#f85888", "#98d8d8", "#7038f8", "#705848", "#ee99ac",
+         "#3f2f5c"]                                                     # (el ultimo, Oscuro: los Pokemon Oscuros de Colosseum, para Mantis)
 sheet = Image.new("RGBA", (384, 46 * len(TYPES)), (0, 0, 0, 0))
 for i, c in enumerate(TYPES):
     for sel in (0, 1):
@@ -94,7 +95,7 @@ sheet.save(OUT + "cursor_target.png")
 
 # ---------------- iconos de tipo (64x28, en espanol)
 TYPE_NAMES = ["NORMAL", "LUCHA", "VOLADOR", "VENENO", "TIERRA", "ROCA", "BICHO", "FANTASMA", "ACERO", "???",
-              "FUEGO", "AGUA", "PLANTA", "ELÉCTRICO", "PSÍQUICO", "HIELO", "DRAGÓN", "SINIESTRO", "HADA"]
+              "FUEGO", "AGUA", "PLANTA", "ELÉCTRICO", "PSÍQUICO", "HIELO", "DRAGÓN", "SINIESTRO", "HADA", "OSCURO"]
 icons = Image.new("RGBA", (64, 28 * len(TYPES)), (0, 0, 0, 0))
 for i, (name, c) in enumerate(zip(TYPE_NAMES, TYPES)):
     ic = Image.new("RGBA", (64, 28), (0, 0, 0, 0)); d = ImageDraw.Draw(ic); d.fontmode = "1"; b = hexc(c)
@@ -103,6 +104,18 @@ for i, (name, c) in enumerate(zip(TYPE_NAMES, TYPES)):
     label(d, (32, 14), name, (255, 255, 255, 255), darken(b, 0.7), SMALL)
     icons.alpha_composite(ic, (0, i * 28))
 icons.save(OUT + "../types.png")
+# los cuadraditos (types_mini, los del [SV] Summary Screen: 12x12 a x2, cuadrado de color con las esquinas cortadas y el simbolo en blanco)
+# con el de Oscuro al final: un aura en forma de llama, hueca por dentro
+SHADOW_GLYPH = ["......#.....", ".....##.....", "....###..#..", "...####.##..", "..########..", "..###..###..",
+                ".###....###.", ".##......##.", ".##......##.", "..##....##..", "...######...", "............"]
+mini = Image.open("referencias/sv_summary/Base Plugin/Graphics/UI/types_mini.png").convert("RGBA")
+ic = Image.new("RGBA", (12, 12), hexc(TYPES[-1]))
+for x, y in ((0, 0), (11, 0), (0, 11), (11, 11)): ic.putpixel((x, y), (0, 0, 0, 0))
+for y, row in enumerate(SHADOW_GLYPH):
+    for x, ch in enumerate(row):
+        if ch == "#": ic.putpixel((x, y), (248, 248, 248, 255))
+out = Image.new("RGBA", (mini.width + 24, 24)); out.alpha_composite(mini); out.alpha_composite(ic.resize((24, 24), Image.NEAREST), (mini.width, 0))
+out.save(OUT + "../types_mini.png")
 
 # ---------------- recuadros de vida: los del kit de B/N recoloreados (grises -> acero del codec, nada negro), sin su "Lv" (va el
 # "Nv." aparte) y con nuestra etiqueta "PS"; lienzo con 10 px arriba (el nombre, encima de la barra) y 16 abajo (el estado)
