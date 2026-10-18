@@ -24,6 +24,7 @@ end
 class Game_Temp
   attr_accessor :mg_mantis                                            # su encuentro: el minijuego y el combate (te lee el mando)
   attr_accessor :mg_meryl_codec                                       # el codec de antes del combate contra Meryl (sus llamadas: pausa.rb)
+  attr_accessor :mg_other_pad                                         # ha usado el otro mando contra Mantis (lo dice al final, tirado)
 end
 
 module MGPort
@@ -560,7 +561,7 @@ module MGMantisFx
 
   def battle=(on); @battle = on; reset if on; end
   def reset = (@trick_at = @flip_at = nil; @offs = 0; @was_read = false)
-  def new_encounter = (reset; @told = false)                         # (la frase del otro controlador, una vez por encuentro)
+  def new_encounter = (reset; @told = false)                         # (lo de que no puede leerle, una vez por encuentro)
   def on? = @battle || (defined?(MGMantis) && MGMantis.active?)
   def rnd(r) = r.min + (rand * (r.max - r.min))
 
@@ -568,11 +569,12 @@ module MGMantisFx
     return if @busy
     return reset if !on?
     now = System.uptime
-    read = MGPort.read?                                                # (ha cambiado de puerto o mueve con WASD: no puede leerle, MGS1)
+    read = MGPort.read?                                                # (ha cambiado de puerto o mueve con WASD: no puede leerle, MGS1; al final lo dice)
     if @was_read && !read && !MGPort.off && !$game_temp.message_window_showing && !@told
       @told = true; @busy = true
       begin
-        pbMessage(_INTL("Mantis: ¡¿Qué?! ¡No puedo leer tu mente! ¿Has usado el otro controlador?"))
+        pbMessage(_INTL("Mantis: ¡¿Qué?! ¡No puedo leer tu mente!"))
+        $game_temp.mg_other_pad = true
       ensure
         @busy = false
       end

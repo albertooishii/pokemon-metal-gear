@@ -193,6 +193,7 @@ def comandante_mantis(ev)
     }),
     # el final: Mantis, en el suelo; la llamada; sus ultimas palabras; la libreria que se aparta; Meryl
     page(self_sw: "E", trigger: 3, list: cmds {
+      script "$game_temp.mg_other_pad ||= $PokemonSystem.mg_port == 2"   # (si acabo en el puerto 2, tambien: lo dice tirado)
       script "MGPort.stop"
       script "pbBGMStop(1.0)"
       script float.(false)
@@ -209,8 +210,9 @@ def comandante_mantis(ev)
       say "Naomi: ..."
       script "MGCodec.close"
       script "MGDetour.walk($game_player, #{ex}, #{ey + 2}); $game_player.turn_up"   # (Snake se acerca a el: una casilla mas abajo, que no le tape)
+      if_script("$game_temp.mg_other_pad") { say "Mantis: Ah..."; say "Mantis: Utilizaste el otro contr... dor..." }   # (MGS1, si le gano con el otro mando)
       say "Mantis: Yo... no fui capaz de leer el futuro..."
-      say "Snake: Un hombre fuerte no necesita leer su futuro. Crea el suyo propio."
+      say "Snake: Un hombre fuerte no necesita leer el futuro. Crea el suyo propio."
       say "Mantis: Tal vez sí... Pero yo leeré tu futuro..."
       script "MGCam.look(#{bx}, #{by})"                                  # (la camara, a la libreria; y mas alla del pasillo, a la puerta)
       say "Mantis: Para llegar a la base subterránea de mantenimiento de Metal Gear, tienes que pasar por esa puerta oculta. Hay una puerta oculta detrás de esa librería."
