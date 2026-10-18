@@ -66,7 +66,7 @@ Settings.send(:remove_const, :POISON_IN_FIELD); Settings::POISON_IN_FIELD = true
 MG_PANEL_OPACITY = 165
 
 class Battle::Scene
-  MG_PLAYER_BASE_DROP = 64                                            # (tu plataforma, mas abajo: tu Pokemon la pisa)
+  MG_PLAYER_BASE_DROP = 80                                            # (tu plataforma, mas abajo: tu Pokemon la pisa)
 
   alias __mg_panel_pbCreateBackdropSprites pbCreateBackdropSprites unless method_defined?(:__mg_panel_pbCreateBackdropSprites)
   def pbCreateBackdropSprites
