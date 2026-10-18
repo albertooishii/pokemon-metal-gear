@@ -133,6 +133,7 @@ module MGMantis
   AIM = 0.9                                                            # lo que tarda en salir hacia la casilla de Snake
   OBJ_HIT = 1.0 / 10                                                   # lo que quita un objeto si cae encima
   STUN = 6.0                                                           # aturdido por la granada aturdidora
+  READ_AFTER = 8.0..20.0                                               # cuando empieza a leerte el mando (al azar: que no se vea venir)
   ORBIT_EVERY = 13.0..18.0                                             # el ataque giratorio: cada cuanto
   ORBIT_SPIN, ORBIT_GAP = 2.4, 0.45                                    #   girando a su alrededor; y entre un lanzamiento y otro
   ORBIT_R, ORBIT_TURN = 1.6, 5.0                                       #   radio (casillas) y giro (rad/s)
@@ -155,13 +156,16 @@ module MGMantis
   # area: las casillas de la sala por las que se mueve (x0, y0, x1, y1)
   def start(area)
     pbBGMPlay("Duel")
-    MGPort.start
     @area = area; @on = true; @busy = false; @hits = 0; @phase = 1; @phase_hits = 0
+    $game_temp.mg_mantis = false                                       # (al repetirlo tras perder, tampoco desde el principio)
+    @read_at = now + READ_AFTER.min + (rand * (READ_AFTER.max - READ_AFTER.min))
     @tiles = (area[0]..area[2]).to_a.product((area[1]..area[3]).to_a).select { |x, y| free?(x, y) }
     @objs = OBJ_EVS.map { |id| { id: id, state: :idle } }
     m = mantis; m.through = true; m.opacity = CAMO
-    @state = :float; @tele_at = now + 1.0; @throw_at = now + 1.5; @stun_until = 0; @touch_at = 0
+    @state = :float; @tele_at = now + 3.0; @throw_at = now + 0.3; @stun_until = 0; @touch_at = 0
     @orbit = nil; @orbit_at = now + 10.0
+    x0, _, _, y1 = area                                                # (el primer objeto, desde abajo a la izquierda)
+    m.moveto(*(@tiles.min_by { |x, y| (x - x0) + (y1 - y) }))
   end
 
   # su presencia se apodera de Meryl (el pasillo corto): la camara aparece dentro de la sala (fx, fy), distorsionada, se queda un momento y
@@ -202,6 +206,32 @@ module MGMantis
     $scene.call_menu
   ensure
     $game_temp.mg_meryl_codec = false
+  end
+
+  # MGS1: Mantis te cambia el canal de la tele. Pantalla negra con el rotulo HIDEO (en vez de VIDEO) arriba a la derecha, en el verde del
+  # menu de la tele: grande y despues pequeno; letras de bloques (5x7, como las de un televisor)
+  HIDEO = { "H" => %w[X...X X...X X...X XXXXX X...X X...X X...X], "I" => %w[XXX .X. .X. .X. .X. .X. XXX],
+            "D" => %w[XXXX. X...X X...X X...X X...X X...X XXXX.], "E" => %w[XXXXX X.... X.... XXXX. X.... X.... XXXXX],
+            "O" => %w[.XXX. X...X X...X X...X X...X X...X .XXX.] }
+  def hideo
+    w, h = Graphics.width, Graphics.height
+    vp = Viewport.new(0, 0, w, h); vp.z = 999_000
+    spr = Sprite.new(vp); spr.bitmap = Bitmap.new(w, h)
+    vol = (Audio.bgm_volume rescue 100); Audio.bgm_set_volume(0) rescue nil   # (se corta todo, como al cambiar de canal)
+    [[7, 1.4], [4, 1.4]].each do |c, secs|                             # (tamano del bloque en px y lo que dura)
+      b = spr.bitmap; b.fill_rect(0, 0, w, h, Color.new(0, 0, 0))
+      adv = ->(g) { ((g[0].length + 1) * c) + (c / 2) }                   # (trazo de bloque y medio, grueso; y su hueco entre letras)
+      tw = HIDEO.values.sum { |g| adv.(g) } - c; x = w - tw - (c * 3); y = c * 3
+      "HIDEO".each_char do |ch|
+        g = HIDEO[ch]
+        g.each_with_index { |row, gy| row.each_char.with_index { |px, gx| b.fill_rect(x + (gx * c), y + (gy * c), c * 3 / 2, c * 3 / 2, Color.new(0, 210, 0)) if px == "X" } }
+        x += adv.(g)
+      end
+      t = System.uptime
+      (Graphics.update; Input.update) while System.uptime - t < secs
+    end
+    Audio.bgm_set_volume(vol) rescue nil
+    spr.bitmap.dispose; spr.dispose; vp.dispose
   end
 
   # su lectura de mente (MGS1: rompe la cuarta pared leyendo la tarjeta de memoria; aqui, la partida): las frases del guion espanol,
@@ -252,6 +282,7 @@ module MGMantis
 
   def finish
     stop
+    (MGPort.start; @read_at = nil) if @read_at                         # (en el combate te lee el mando, aunque haya acabado antes)
     $game_self_switches[[MAP, SCENE_EV, "B"]] = true
     $game_map.need_refresh = true
   end
@@ -277,6 +308,7 @@ module MGMantis
     MGHint.show(active? && !pbMapInterpreterRunning? && !$game_temp.message_window_showing && target_xy ? ["boton_a", @phase == 3 ? _INTL("Quitársela") : _INTL("Golpear")] : nil) if @on || @hinted
     @hinted = @on
     return if !active? || pbMapInterpreterRunning?
+    (MGPort.start; @read_at = nil) if @read_at && now >= @read_at       # (desde aqui, en el puerto 1, el mando al reves)
     @objs.each { |o| update_obj(o) }
     case @phase
     when 1 then phase1
