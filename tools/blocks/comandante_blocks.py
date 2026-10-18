@@ -134,7 +134,7 @@ sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(OUT + "lib
 # tumbada, papeles y la lampara de mesa; la silla, detras
 MAHOGANY = ((118, 72, 48), (150, 98, 68), (70, 40, 26), (88, 52, 34), (58, 32, 20))
 DY = OY + 5                                                                     # (una fila separada de la pared: se pasa por detras, junto a los cuadros)
-office_chair(F, 8, DY - 1, facing=2)                                            # (de cara: detras del escritorio)
+office_chair(F, 8, DY, facing=2)                                                # (de cara, metida bajo el escritorio: asoma el respaldo)
 bw_counter(F, cells(5, DY, 11, DY + 1), colors=MAHOGANY)
 SX = 5 * A + 4
 R(SX, DY * A + 2, SX + 20, DY * A + 12, "#2a3134"); R(SX + 2, DY * A + 3, SX + 18, DY * A + 10, "#4fb0a8"); R(SX + 2, DY * A + 3, SX + 18, DY * A + 4, "#a8ece4")
