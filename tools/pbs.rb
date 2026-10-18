@@ -503,8 +503,9 @@ end
 wr("items.txt", add(File.read("#{P}/items.txt", encoding: "UTF-8"), cards.join("#-------------------------------\n")))
 puts "PBS aplicados"
 
-# Pokemon Oscuros (los de Colosseum/XD, de serie en Essentials, que los deja aparte en "Shadow Pokémon backup"): el tipo Oscuro, sus
-# movimientos y los de cada Pokemon cuando se vuelve oscuro, para el equipo de Meryl controlada por Psycho Mantis (docs/mantis.md). Sin
-# purificacion: al vencer a Mantis vuelven a la normalidad. (El compilador carga solos los types_*, moves_*.)
+# Pokemon Oscuros (los de Colosseum/XD, de serie en Essentials, que los deja aparte en "Shadow Pokémon backup"): solo el tipo Oscuro, para
+# el equipo de Meryl controlada por Psycho Mantis (docs/mantis.md): con el aura y el tipo Oscuro en combate, pero con sus movimientos de
+# siempre (sin los movimientos oscuros ni sus repertorios, Essentials les deja los suyos). Sin purificacion. (El compilador carga solos los types_*.)
 require "fileutils"
-%w[types_shadow_pkmn moves_shadow_pkmn shadow_pokemon].each { |f| FileUtils.cp("#{P}/Shadow Pokémon backup/#{f}.txt", "#{P}/#{f}.txt") }
+FileUtils.cp("#{P}/Shadow Pokémon backup/types_shadow_pkmn.txt", "#{P}/types_shadow_pkmn.txt")
+%w[moves_shadow_pkmn shadow_pokemon].each { |f| FileUtils.rm_f("#{P}/#{f}.txt") }
