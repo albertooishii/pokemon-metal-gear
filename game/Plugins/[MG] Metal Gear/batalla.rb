@@ -72,7 +72,7 @@ class Battle::Scene
     w, h = Graphics.width, Graphics.height - bg.height
     floor = Bitmap.new(w, h)
     h.times { |y| floor.blt(0, y, bg, Rect.new(0, bg.height - 1 - (y % bg.height), w, 1)) }
-    s = Sprite.new(@viewport); s.bitmap = floor; s.y = bg.height; s.z = 179
+    s = Sprite.new(@viewport); s.bitmap = floor; s.y = bg.height; s.z = 0          # (al nivel del fondo: los Pokemon, por delante)
     @sprites["mg_floor"] = s
     @sprites["cmdBar_bg"].visible = false if @sprites["cmdBar_bg"]
   end
