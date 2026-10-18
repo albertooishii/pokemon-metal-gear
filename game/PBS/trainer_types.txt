@@ -438,7 +438,7 @@ BattleBGM = Combate jefe
 Name = Psycho
 Gender = Male
 BaseMoney = 100
-BattleBGM = Mantis
+BattleBGM = Combate jefe
 #-------------------------------
 [MERYLMANTIS]
 Name = Meryl

@@ -177,7 +177,7 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Name = Psycho
   Gender = Male
   BaseMoney = 100
-  BattleBGM = Mantis
+  BattleBGM = Combate jefe
   #-------------------------------
   [MERYLMANTIS]
   Name = Meryl
