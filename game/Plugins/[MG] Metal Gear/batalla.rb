@@ -57,3 +57,33 @@ end
 # El veneno hace dano al andar, como en los Pokemon clasicos (y el gas de la puerta de carga, infrarrojos.rb): cada 4
 # pasos; no debilita (se queda con 1 PS). La 8.a generacion de Essentials lo trae apagado
 Settings.send(:remove_const, :POISON_IN_FIELD); Settings::POISON_IN_FIELD = true
+
+#===============================================================================
+# El panel de abajo del combate (el cuadro de mensajes y los menus de ordenes, ataques y objetivo), semitransparente: debajo se ve la sala,
+# el suelo del fondo continuado en espejo (empalma con el). La franja del fondo (*_message), que iba debajo de todo, ya no hace falta
+#===============================================================================
+MG_PANEL_OPACITY = 165
+
+class Battle::Scene
+  alias __mg_panel_pbCreateBackdropSprites pbCreateBackdropSprites unless method_defined?(:__mg_panel_pbCreateBackdropSprites)
+  def pbCreateBackdropSprites
+    __mg_panel_pbCreateBackdropSprites
+    bg = @sprites["battle_bg"]&.bitmap or return
+    w, h = Graphics.width, Graphics.height - bg.height
+    floor = Bitmap.new(w, h)
+    h.times { |y| floor.blt(0, y, bg, Rect.new(0, bg.height - 1 - (y % bg.height), w, 1)) }
+    s = Sprite.new(@viewport); s.bitmap = floor; s.y = bg.height; s.z = 179
+    @sprites["mg_floor"] = s
+    @sprites["cmdBar_bg"].visible = false if @sprites["cmdBar_bg"]
+  end
+
+  alias __mg_panel_pbInitSprites pbInitSprites unless method_defined?(:__mg_panel_pbInitSprites)
+  def pbInitSprites
+    __mg_panel_pbInitSprites
+    @sprites["messageBox"].opacity = MG_PANEL_OPACITY if @sprites["messageBox"]
+    %w[commandWindow fightWindow targetWindow].each do |k|
+      bg = @sprites[k]&.instance_variable_get(:@sprites)&.dig("background")
+      bg.opacity = MG_PANEL_OPACITY if bg
+    end
+  end
+end
