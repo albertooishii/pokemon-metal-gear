@@ -10,7 +10,7 @@ bloques de los sotanos (sotano.Floor), el suelo pulido del pasillo elegante del 
   - Arriba a la derecha, el hueco del pasillo oculto, tapado por la libreria que se aparta (un evento: su charset sale de aqui,
     libreria_mantis), y el pasillo con la municion y la racion hasta la entrada de la Cueva.
 Salida en work/blocks/comandante_*. Uso: python3 tools/blocks/comandante_blocks.py"""
-import sys, json
+import os, sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image
@@ -196,21 +196,17 @@ R(TX0 + 6, TY0 - 4, TX0 + 26, TY0 + 8, (255, 230, 160, 35))                     
 F.block(13, SY + 1, 2, 2); F.high |= {(13, SY), (14, SY)}
 sofa(12, SY + 3, 4, 8)                                                          # (despues de la mesita: su sombra no cae encima)
 
-# las estatuas vendadas de las esquinas (MGS1: figuras envueltas en vendas color crema, hechas por Mantis con su cara): el pedestal de la
-# hoja de B/N y, encima, la figura envuelta (cabeza y hombros, con las vendas en diagonal y la luz de arriba a la izquierda)
+# las estatuas de las esquinas: Pokemon psiquicos en marmol (su sprite de mapa pasado a piedra, tools/estatua_pokemon.py) sobre el pedestal
+# de la hoja de B/N, un poco hundidos en el (tapan el hueco de arriba del pedestal)
+sys.path.insert(0, "tools")
+from estatua_pokemon import stone
 PED = bw(192, 13376, 224, 13440)
-def statue(x, y):
-    cx = x * A + 8; Yb = (y + 1) * A - 1
-    F.obj.alpha_composite(PED, (cx - PED.width // 2, Yb - PED.height)); top = Yb - PED.height + 2
-    R(cx - 6, top - 10, cx + 6, top + 1, "#b8a07a"); R(cx - 4, top - 18, cx + 4, top - 9, "#c8b28a")   # hombros y cabeza
-    R(cx - 3, top - 19, cx + 3, top - 18, "#c8b28a"); R(cx - 4, top - 18, cx - 3, top - 9, "#e0d0aa"); R(cx + 3, top - 17, cx + 4, top - 9, "#937c58")
-    for k in range(-20, 12, 4):                                                  # vendas en diagonal
-        for j in range(12):
-            px_, py_ = cx - 6 + j, top + k + j // 2
-            if top - 19 <= py_ <= top and (abs(px_ - cx) <= 4 or py_ >= top - 10): R(px_, py_, px_ + 1, py_ + 1, "#937c58")
-    R(cx - 6, top - 10, cx - 5, top + 1, "#e0d0aa"); R(cx + 5, top - 10, cx + 6, top + 1, "#82694a")
-    F.shadow(cx - 7, Yb, cx + 7, 4); F.block(x, y, 1, 1); F.high |= {(x, y - k) for k in range(1, (PED.height + 20) // A + 2)}
-for c in ((1, OY + 3), (16, OY + 3), (1, OY + 14), (16, OY + 14)): statue(*c)
+def statue(x, y, pk):
+    cx = x * A + 8; Yb = (y + 1) * A - 1; st = stone(pk, "marmol")
+    F.obj.alpha_composite(PED, (cx - PED.width // 2, Yb - PED.height))
+    F.obj.alpha_composite(st, (cx - st.width // 2, Yb - PED.height - st.height + 9))
+    F.shadow(cx - 7, Yb, cx + 7, 4); F.block(x, y, 1, 1); F.high |= {(x, y - k) for k in range(1, (PED.height + st.height - 9) // A + 2)}
+for c, pk in zip(((1, OY + 3), (16, OY + 3), (1, OY + 14), (16, OY + 14)), ("MEWTWO", "ALAKAZAM", "GARDEVOIR", "ESPEON")): statue(*c, pk)
 
 # =============================== GUARDAR ===============================
 # todo lo que se pisa, alcanzable desde la salida (con las puertas abiertas); delante de lo que se usa, una casilla libre
