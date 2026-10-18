@@ -33,9 +33,10 @@ module MGPort
   module_function
 
   def mantis? = $game_temp&.mg_mantis
-  def read? = mantis? && $PokemonSystem.mg_port == 1 && !@wasd       # (Mantis te lee el mando)
-  def start = (@wasd = false; $game_temp.mg_mantis = true)
-  def stop = ($game_temp.mg_mantis = false; $PokemonSystem.mg_port = 1)
+  def read? = mantis? && $PokemonSystem.mg_port == 1 && !@wasd && !@off   # (Mantis te lee el mando; off: un rato que lo suelta, MGMantisFx)
+  class << self; attr_accessor :off; end
+  def start = (@wasd = false; @off = false; $game_temp.mg_mantis = true)
+  def stop = ($game_temp.mg_mantis = false; @off = false; $PokemonSystem.mg_port = 1)
   def toggle = ($PokemonSystem.mg_port = 3 - $PokemonSystem.mg_port)
   def ex?(sym, k) = Input.respond_to?(sym) && Input.send(sym, k)
   def wasd_dir(sym = :pressex?) = WASD.find { |_, k| ex?(sym, k) }&.first
@@ -213,11 +214,12 @@ module MGMantis
   HIDEO = { "H" => %w[X...X X...X X...X XXXXX X...X X...X X...X], "I" => %w[XXX .X. .X. .X. .X. .X. XXX],
             "D" => %w[XXXX. X...X X...X X...X X...X X...X XXXX.], "E" => %w[XXXXX X.... X.... XXXX. X.... X.... XXXXX],
             "O" => %w[.XXX. X...X X...X X...X X...X X...X .XXX.] }
-  def hideo
+  def hideo(beep: false)                                               # (beep: el pitido de sin senal, cuando vuelve en mitad de la pelea)
     w, h = Graphics.width, Graphics.height
     vp = Viewport.new(0, 0, w, h); vp.z = 999_000
     spr = Sprite.new(vp); spr.bitmap = Bitmap.new(w, h)
     vol = (Audio.bgm_volume rescue 100); Audio.bgm_set_volume(0) rescue nil   # (se corta todo, como al cambiar de canal)
+    pbSEPlay("MGS sin senal") if beep
     [[7, 1.4], [4, 1.4]].each do |c, secs|                             # (tamano del bloque en px y lo que dura)
       b = spr.bitmap; b.fill_rect(0, 0, w, h, Color.new(0, 0, 0))
       adv = ->(g) { ((g[0].length + 1) * c) + (c / 2) }                   # (trazo de bloque y medio, grueso; y su hueco entre letras)
@@ -537,6 +539,53 @@ class Game_Player
   end
 end
 
+# Psycho Mantis trastea la consola mientras se le combate (el minijuego y el combate Pokemon): de vez en cuando, al azar, pausa el juego
+# (la pantalla de la tecla P, que se quita sola) o cambia el canal (HIDEO, con el pitido de sin senal); y, una vez que te lee el mando, lo
+# suelta un rato y lo vuelve a coger un par de veces (largo rato leyendolo, poco soltandolo)
+module MGMantisFx
+  TRICK_EVERY = 30.0..55.0                                             # cada cuanto, uno de sus trucos
+  READ_ON, READ_OFF, OFFS = 40.0..70.0, 12.0..20.0, 2                  # leyendo el mando / soltandolo / cuantas veces lo suelta
+  module_function
+
+  def battle=(on); @battle = on; reset if on; end
+  def reset = (@trick_at = @flip_at = nil; @offs = 0)
+  def on? = @battle || (defined?(MGMantis) && MGMantis.active?)
+  def rnd(r) = r.min + (rand * (r.max - r.min))
+
+  def tick
+    return if @busy
+    return reset if !on?
+    now = System.uptime
+    if MGPort.mantis?                                                  # (el mando al reves, intermitente)
+      @flip_at ||= now + rnd(READ_ON)
+      if now >= @flip_at && (MGPort.off || @offs.to_i < OFFS)
+        MGPort.off = !MGPort.off
+        @offs = @offs.to_i + 1 if MGPort.off
+        @flip_at = now + rnd(MGPort.off ? READ_OFF : READ_ON)
+      end
+    end
+    @trick_at ||= now + rnd(TRICK_EVERY)
+    return if now < @trick_at
+    @busy = true
+    begin
+      rand < 0.5 ? MGFreeze.freeze(2.0 + (rand * 2)) : MGMantis.hideo(beep: true)
+    ensure
+      @busy = false
+      @trick_at = System.uptime + rnd(TRICK_EVERY)
+    end
+  end
+end
+
+class Battle
+  alias __mg_fx_pbStartBattle pbStartBattle unless method_defined?(:__mg_fx_pbStartBattle) || private_method_defined?(:__mg_fx_pbStartBattle)
+  def pbStartBattle(*args)
+    MGMantisFx.battle = mg_mantis?
+    __mg_fx_pbStartBattle(*args)
+  ensure
+    MGMantisFx.battle = false
+  end
+end
+
 # La vista distorsionada de Mantis (ondas y tinte morado), mientras dura: cada fotograma, una foto de la pantalla sin los mensajes
 # (las ventanas se ocultan un instante) en un sprite con ondas, por encima del mapa y por debajo de los mensajes
 module MGWarp
@@ -584,6 +633,7 @@ module Graphics
     alias __mg_warp_update update unless method_defined?(:__mg_warp_update) || private_method_defined?(:__mg_warp_update)
     def update(*args)
       MGWarp.tick
+      MGMantisFx.tick
       __mg_warp_update(*args)
     end
   end

@@ -8,7 +8,13 @@ module MGFreeze
 
   def check
     return if @busy || !Input.respond_to?(:triggerex?) || !Input.triggerex?(KEY)
-    @busy = true
+    freeze
+  end
+
+  # la pausa; con secs, se quita sola al cabo de ese rato (o con P): Psycho Mantis "pausando" el juego (mantis.rb)
+  def freeze(secs = nil)
+    return if @busy
+    @busy = true; t0 = System.uptime
     w, h = Graphics.width, Graphics.height
     vp = Viewport.new(0, 0, w, h); vp.z = 999_999
     s = Sprite.new(vp); s.bitmap = Bitmap.new(w, h); s.bitmap.fill_rect(0, 0, w, h, Color.new(0, 0, 0, 140))
@@ -18,7 +24,7 @@ module MGFreeze
     Audio.bgm_set_volume(0) rescue nil
     loop do
       Graphics.__mg_freeze_update; Input.update
-      break if Input.triggerex?(KEY)
+      break if (Input.respond_to?(:triggerex?) && Input.triggerex?(KEY)) || (secs && System.uptime - t0 >= secs)
     end
     Audio.bgm_set_volume(vol) rescue nil
     s.bitmap.dispose; s.dispose; vp.dispose
