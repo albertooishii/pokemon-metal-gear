@@ -95,6 +95,7 @@ F.walls(FACES, BEHIND)
 F.door_gaps([(x, d[1]) for d in FACE_DOORS for x in door_cols(d)])
 for d in set(FACE_DOORS) - SINGLE:                                             # puertas de dos de ancho: un solo marco (sin el poste del medio)
     F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2))
+F.wood_hole(DOOR5[0], DOOR5[1], *F.DOOR5_WOOD)                                  # la puerta 5: el marco de madera clara, como por dentro (las hojas, eventos)
 for x, yb, _ in L_DOORS + R_DOORS: F.glass_door(x, yb, (x, yb) in GLASS_IN)
 ox, oy = OFFICE_DOOR[0] * A, OFFICE_DOOR[1]                                    # la entrada de las oficinas: la pared de cristal, cortada de arriba abajo
 F.obj.paste((0, 0, 0, 0), (ox, (oy - 2) * A, ox + 2 * A, (oy + 1) * A + 6))     #   (sin dintel; tampoco su sombra en el suelo) y rematada a cada lado

@@ -31,10 +31,10 @@ def almacen_b1_events
   # la puerta de nivel 5, al fondo de su pasillo: al pasillo corto de la Sala del Comandante (otro mapa: se llega a su felpudo)
   x5, y5, lv5 = AB1["doors"]["door5"]
   cmd_exit = JSON.parse(File.read("work/blocks/comandante_points.json"))["exit"]
-  [x5, x5 + 1, x5 + 2].each_with_index do |x, k|                                   # (las dos hojas y el lector)
+  [x5, x5 + 1, x5 + 2].each_with_index do |x, k|                                   # (las dos hojas de madera, como por dentro, y el lector)
     ex, ey = cmd_exit[[k, 1].min]
-    ev[32 + k] = event(32 + k, "Puerta", x, y5, [page(graphic: "door_block", list: cmds {   # (con grafico: si no, sobre el hueco pisable, el boton A no la abre)
-      if_else("pbMGKeycardLevel >= #{lv5}", proc { door_enter COMANDANTE, ex, ey, 8 },
+    ev[32 + k] = event(32 + k, "Puerta", x, y5, [page(graphic: k < 2 ? "door_wood_#{'lr'[k]}" : "door_block", dir: 2, list: cmds {
+      if_else("pbMGKeycardLevel >= #{lv5}", proc { move_nowait(32, OPEN_LEAF); move(33, OPEN_LEAF); door_enter COMANDANTE, ex, ey, 8 },
         proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv5}." })
     })])
   end

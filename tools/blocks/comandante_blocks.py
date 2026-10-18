@@ -80,14 +80,9 @@ def wood_wall(x0, x1, yb, top=False):
             R(px + 4, WY + b - 1, px + 2 * A - 3, WY + b, "#865640"); R(px + 2 * A - 4, WY + a, px + 2 * A - 3, WY + b, "#865640")
     R(X0, WY, X1, WY + 3, "#9a6a4c"); R(X0, WY + 3, X1, WY + 5, "#5a3424")      # moldura de arriba
     R(X0, WY + WH - 5, X1, WY + WH - 2, "#3a2218"); R(X0, WY + WH - 5, X1, WY + WH - 4, "#6a4430")   # zocalo
-def hole(x, yb, frame="#3a2117", lite="#865640"):                               # hueco de dos de ancho (x, pie): el suelo de detras y el marco de madera
-    X0, X1, Y0 = x * A, (x + 2) * A, (yb - 1) * A + 2
-    F.obj.paste((0, 0, 0, 0), (X0, Y0, X1, (yb + 1) * A))
-    R(X0 - 3, Y0 - 4, X0, (yb + 1) * A, frame); R(X1, Y0 - 4, X1 + 3, (yb + 1) * A, frame); R(X0 - 3, Y0 - 4, X1 + 3, Y0, lite)
-    R(X0, Y0, X1, Y0 + 3, (8, 12, 22, 110))                                     # sombra del dintel en el hueco
 WY = OY * A
 wood_wall(1, 16, OY + 2); wood_wall(1, 16, 25, True)
-hole(PASS[0], OY + 2); hole(DOOR5[0], 25, "#6a5030", "#b8955a")
+F.wood_hole(PASS[0], OY + 2); F.wood_hole(DOOR5[0], 25, *F.DOOR5_WOOD)
 # los retratos de los comandantes (MGS1: tres cuadros grandes en medio) y dos diplomas: marco dorado apagado, fondo oscuro, la cara
 # palida y el traje oscuro, con su sombra en la pared
 def portrait(X, Y, k):
