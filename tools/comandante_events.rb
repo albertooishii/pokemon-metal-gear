@@ -147,6 +147,7 @@ def comandante_mantis(ev)
     say "Naomi: Es Psycho Mantis, controlando a Meryl... y a sus Pokémon. Ese aura oscura es suya. La melodía es su música de control mental."
     say "Campbell: No le ponga la mano encima. Debilite a sus Pokémon: sin ellos, Mantis no podrá seguir usándola."
     script "MGCodec.close"
+    script "MGMantis.codec_menu"                                       # (y llamar a quien quiera antes del combate)
   }
   ev[MANTIS_SC] = event(MANTIS_SC, "Escena de Mantis", 0, 1, [page,
     page(trigger: 3, switch: SW_CMD_SCENE, list: cmds {

@@ -108,6 +108,8 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
+    [-> { $game_temp.mg_meryl_codec }, {                                # antes del combate contra Meryl, controlada por Mantis (mantis.rb)
+      campbell: ["Snake, no le haga daño a Meryl. Debilite a sus Pokémon: sin ellos, Mantis no podrá seguir usándola."] }],
     [-> { $game_switches[166] && !$game_switches[168] }, {
       otacon: ["¿Aún no ha encontrado a Meryl?",
                "Snake, el Edificio Almacén de Cabezas Nucleares en el que está tiene un piso superior y dos sótanos.",

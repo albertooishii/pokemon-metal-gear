@@ -23,6 +23,7 @@ end
 
 class Game_Temp
   attr_accessor :mg_mantis                                            # su encuentro: el minijuego y el combate (te lee el mando)
+  attr_accessor :mg_meryl_codec                                       # el codec de antes del combate contra Meryl (sus llamadas: pausa.rb)
 end
 
 module MGPort
@@ -188,6 +189,16 @@ module MGMantis
     e.instance_variable_set(:@character_name, pose); e.turn_down
     pbSEPlay("Saint6", 80, 50); $game_screen.start_flash(Color.new(150, 80, 200, 220), 16)
     MGWarp.on
+  end
+
+  # antes del combate contra Meryl, el codec (el menu de pausa): se puede llamar a quien se quiera (sus llamadas de este momento, en
+  # MGPause::STORY_CALLS) y mirar el equipo; al cerrarlo, el combate
+  def codec_menu
+    MGIntro.instructions([_INTL("Antes del combate puedes llamar por el códec a quien quieras."), _INTL("Cuando cierres el códec, empezará el combate.")])
+    $game_temp.mg_meryl_codec = true
+    $scene.call_menu
+  ensure
+    $game_temp.mg_meryl_codec = false
   end
 
   # su lectura de mente (MGS1: rompe la cuarta pared leyendo la tarjeta de memoria; aqui, la partida): las frases del guion espanol,
