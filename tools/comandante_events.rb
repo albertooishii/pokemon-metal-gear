@@ -27,14 +27,15 @@ def comandante_events
   dx, dy, lv = CMDP["door5"]
   use = cmds {
     if_else("pbMGKeycardLevel >= #{lv}",
-      proc { se "Door enter"; move_nowait(3, OPEN_LEAF); move(4, OPEN_LEAF); switch SW_CMD_DOOR, true },
+      proc { se "Door enter"; move_nowait(3, OPEN_LEAF); move(4, OPEN_LEAF); switch SW_CMD_DOOR, true; script "$game_map.events[6].moveto(#{dx - 1}, #{dy + 1})" },   # (Meryl, que esperaba al lado, le sigue)
       proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv}." })
   }
-  leaf_door(ev, 3, dx, dy, "door_wood_l", SW_CMD_DOOR, "Puerta", use, block_gap: false)
-  leaf_door(ev, 4, dx + 1, dy, "door_wood_r", SW_CMD_DOOR, "Puerta", use, block_gap: false)
+  leaf_door(ev, 3, dx, dy, "door_wood_l", SW_CMD_DOOR, "Puerta", use, block_gap: false, closes: false)   # (se queda abierta: Meryl entra detras)
+  leaf_door(ev, 4, dx + 1, dy, "door_wood_r", SW_CMD_DOOR, "Puerta", use, block_gap: false, closes: false)
   ev[5] = event(5, "Puerta", dx + 2, dy, [page(list: use), page(switch: SW_CMD_DOOR)])
   # Meryl, detras de Snake (acompanante.rb), desde el aseo del B1 hasta que vence a Mantis
-  ev[6] = event(6, "Acompanante", CMDP["exit"][0][0], CMDP["exit"][0][1] - 1, [page, page(graphic: "meryl", switch: SW_B1O_MERYL_MET, through: true), page(switch: SW_CMD_HEAD)])
+  ev[6] = event(6, "Acompanante", CMDP["exit"][0][0], CMDP["exit"][0][1] - 1, [page, page(graphic: "meryl", switch: SW_B1O_MERYL_MET, through: true), page(switch: SW_CMD_HEAD),
+    page(graphic: "meryl", switch: SW_CMD_DOOR, through: true), page(switch: SW_CMD_SCENE)])   # (y otra vez, de la puerta abierta a la escena)
   # la libreria que se aparta (charset libreria_mantis, de 3 de ancho: el evento en la casilla de la izquierda del hueco); el hueco de la
   # derecha, cerrado mientras esta en su sitio; apartada, otra igual dos casillas a la derecha (la escena de Mantis la desliza)
   bx, by = CMDP["bookcase"]
@@ -63,16 +64,19 @@ def comandante_mantis(ev)
   mx, my = CMDP["mantis"]; rx, ry = CMDP["meryl"]; sx, sy = CMDP["snake"]; hx, hy = CMDP["headache"]
   dx, dy, = CMDP["door5"]; bx, by = CMDP["bookcase"]
   meryl = ->(g) { "e = $game_map.events[#{MERYL_EV}]; e.instance_variable_set(:@character_name, '#{g}')" }
-  # 1. el pasillo corto: a un par de pasos de la puerta, con Meryl detras, la melodia de Mantis; ella se adelanta, le da el dolor de cabeza
-  #    delante de Snake y despues abre la puerta y entra
+  # 1. el pasillo corto: a dos pasos de la puerta del B1, con Meryl detras, la melodia de Mantis; ella se adelanta y le empieza a doler la
+  #    cabeza, aun de pie; la presencia de Mantis (la camara, desde dentro de la sala) baja hasta ella y se arrodilla. Despues se va junto a
+  #    la puerta de madera y espera a que Snake la abra
+  wx, wy = dx - 1, dy + 1                                            # (donde espera: a la izquierda de la puerta)
   (7..10).each_with_index do |x, i|
     ev[50 + i] = event(50 + i, "Dolor de cabeza", x, hy, [page, page(trigger: 1, through: true, switch: SW_B1O_MERYL_MET, list: cmds {
       script "pbBGMPlay('Mantis')"
       script "f = MGFollow.ev; MGScene.show(#{MERYL_EV}, 'meryl', f.x, f.y, f.direction); f.instance_variable_set(:@character_name, '')"
       script "e = $game_map.events[#{MERYL_EV}]; e.through = false; MGDetour.walk(e, $game_player.x, $game_player.y - 2); e.turn_up"   # (le adelanta por un lado)
-      script meryl.("meryl_rodillas"); script "$game_map.events[#{MERYL_EV}].turn_down"   # (de rodillas, delante de el)
       move -1, [:turn_up]
+      wait 10
       say "Meryl: ¡La cabeza!... Ooh. ¡Me duele!"
+      script "MGMantis.presence(#{MERYL_EV}, #{mx}, #{my + 2}, 'meryl_rodillas')"
       say "Snake: ¿Qué te pasa?"
       say "Meryl: ¡No te acerques, Snake!"
       say "Snake: ¿Estás bien? ¿Qué ha pasado?"
@@ -80,21 +84,27 @@ def comandante_mantis(ev)
       script meryl.("meryl")
       whisper "Meryl", "Todo bien."                                       # (con la voz distorsionada: letra pequena)
       whisper "Meryl", "Ok. Vamos, Mister FOX-HOUND. El Comandante nos espera."
-      # abre la puerta de madera (la tarjeta 5 es suya) y entra; la puerta tarda en cerrarse
-      script "e = $game_map.events[#{MERYL_EV}]; MGDetour.walk(e, #{dx}, #{dy + 1}); e.turn_up; e.through = true"
-      se "Door enter"; move_nowait(3, OPEN_LEAF); move(4, OPEN_LEAF); switch SW_CMD_DOOR, true
-      move MERYL_EV, [:up, :up, :up, :up, [:wait, 10]]
-      script "$game_map.events[#{MERYL_EV}].moveto(#{rx}, #{ry}); $game_map.events[#{MERYL_EV}].turn_down"
-      wait 40
-      se "Door exit"; move_nowait(3, CLOSE_LEAF); move(4, CLOSE_LEAF); switch SW_CMD_DOOR, false
-      switch SW_CMD_HEAD, true
+      script "e = $game_map.events[#{MERYL_EV}]; MGDetour.walk(e, #{wx}, #{wy}); e.turn_down"
+      script meryl.("")
+      switch SW_CMD_HEAD, true                                           # (la que espera junto a la puerta: el evento de abajo)
     }), page(switch: SW_CMD_HEAD)])
   end
-  # (Snake entra en la sala: empieza la escena)
-  [dx, dx + 1].each_with_index do |x, i|
-    ev[54 + i] = event(54 + i, "Entrada de la sala", x, dy - 3, [page, page(trigger: 1, through: true, switch: SW_CMD_HEAD, list: cmds { switch SW_CMD_SCENE, true }), page(switch: SW_CMD_SCENE)])
-  end
-  ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_HEAD), page(graphic: "meryl_desmayada", self_sw: "A"), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)
+  ev[56] = event(56, "Meryl", wx, wy, [page, page(graphic: "meryl", switch: SW_CMD_HEAD, list: cmds {
+    whisper "Meryl", "Vamos, Mister FOX-HOUND. El Comandante nos espera."
+  }), page(switch: SW_CMD_DOOR)])
+  # (Snake abre la puerta: Meryl vuelve a seguirle; dentro de la sala, tras un rato andando por ella, empieza la escena: Meryl, desde
+  #  donde vaya, se le adelanta hasta su sitio)
+  room_secs = 30                                                     # (lo que se anda por la sala con Meryl)
+  t = "$game_temp.instance_variable_get(:@mg_cmd_t)"
+  ev[54] = event(54, "Escena de la sala", 0, 2, [page, page(trigger: 4, switch: SW_CMD_DOOR, list: cmds {
+    if_script("!#{t} && $game_player.y < #{dy - 2}") { script "$game_temp.instance_variable_set(:@mg_cmd_t, System.uptime)" }
+    if_script("#{t} && System.uptime - #{t} > #{room_secs} && !$game_player.moving?") {
+      script "$game_temp.instance_variable_set(:@mg_cmd_t, nil)"
+      script "f = $game_map.events[6]; MGScene.show(#{MERYL_EV}, 'meryl', f.x, f.y, f.direction)"
+      switch SW_CMD_SCENE, true
+    }
+  }), page(switch: SW_CMD_SCENE)])
+  ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A"), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)
   ev[MANTIS_EV] = event(MANTIS_EV, "Mantis", mx, my, [page, page(graphic: "mantis", switch: SW_CMD_SCENE, through: true, opacity: 0), page(switch: SW_MANTIS_DONE)])   # (sin sprite tumbado: al morir se desvanece)
   MANTIS_OBJS.each { |id| ev[id] = event(id, "Objeto", 0, 0, [page(graphic: "mantis_objetos", through: true, opacity: 0)]) }
   face = ->(id) { "e = $game_map.events[#{id}]; p = $game_player; dx = e.x - p.x; dy = e.y - p.y; p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))" }   # (Snake mira hacia el)
@@ -102,6 +112,7 @@ def comandante_mantis(ev)
   intro = proc {                                                     # Meryl controlada y la aparicion de Mantis
     script "$PokemonGlobal.mg_entrance = [#{COMANDANTE}, #{dx}, #{dy - 3}, 8]"   # (si cae, CONTINUAR le deja a la entrada de la sala)
     script "pbBGMPlay('Mantis')"
+    script "e = $game_map.events[#{MERYL_EV}]; e.through = false; MGDetour.walk(e, #{rx}, #{ry}); e.turn_down"   # (entra delante de el)
     script "MGDetour.walk($game_player, #{sx}, #{sy}); $game_player.turn_up"
     script meryl.("meryl_ataca"); script "$game_map.events[#{MERYL_EV}].turn_down"
     say "Meryl: Snake, ¿yo te gusto?"

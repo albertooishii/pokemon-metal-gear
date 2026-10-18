@@ -103,7 +103,7 @@ def meryl_return_events(ev)
     page(trigger: 1, through: true, switch: SW_B1O_MERYL_IN, list: cmds {
       script "$game_temp.instance_variable_set(:@mg_meryl_egg, System.uptime - ($game_temp.instance_variable_get(:@mg_meryl_t) || -99) < #{MERYL_EGG_SECS})"
       self_switch "A", true }),
-    page(self_sw: "A", through: true)])   # (paso libre: un evento sin grafico no para a Snake, pero si a Meryl al salir por la puerta)
+    page(self_sw: "A")])
   ev[47] = event(47, "Uniforme", *UNIFORM, [page,
     page(graphic: "uniforme_vater", switch: SW_B1O_MERYL_IN, list: cmds {
       whisper "Snake", "Un uniforme de soldado... tirado en el váter."

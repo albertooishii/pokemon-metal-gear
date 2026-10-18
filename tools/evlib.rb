@@ -80,9 +80,10 @@ def route(steps, repeat: true)
 end
 
 # page(graphic:, tile:, dir:, trigger:, list:, self_sw:, switch:, route:, through:, step_anime:, blend:, opacity:, dir_fix:)
-def page(graphic: "", tile: 0, dir: 2, trigger: 0, list: cmds {}, self_sw: nil, switch: nil, route: nil, speed: 3, freq: 3, through: false,
+def page(graphic: "", tile: 0, dir: 2, trigger: 0, list: cmds {}, self_sw: nil, switch: nil, route: nil, speed: 3, freq: 3, through: nil,
          step_anime: false, blend: 0, opacity: 255, dir_fix: false, on_top: false)
-  p = dup(PAGE_TPL)
+  through = graphic.empty? && tile == 0 if through.nil?                 # (sin grafico, de paso libre: a Snake no le para, pero a quien
+  p = dup(PAGE_TPL)                                                     #   anda por una escena (Meryl...) si, y se quedaba atascado)
   cond = p.instance_variable_get(:@condition)
   set(cond, self_switch_valid: !self_sw.nil?, self_switch_ch: self_sw || "A", switch1_valid: !switch.nil?, switch1_id: switch || 1)
   set(p.instance_variable_get(:@graphic), character_name: graphic, direction: dir, pattern: 0, tile_id: tile, blend_type: blend, opacity: opacity)

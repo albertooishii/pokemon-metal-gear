@@ -19,13 +19,14 @@ from hangar_rooms import Room
 from paintlib import dither_levels
 from fr_muebles import bw_counter, bw_paper, office_chair
 
-W, H = 18, 32
+W, H = 18, 37
+BOT = H - 1                                                                     # el muro fino de abajo del pasillo corto (encima, el felpudo)
 F = Floor(W, H); R = F.R
 OY = 7                                                                          # (la sala empieza en la fila 7: encima, el pasillo de la Cueva)
 ROOM = cells(1, OY + 3, 16, OY + 15)                                            # suelo de la sala (filas 10-22)
 PASS = (12, 13)                                                                 # el pasillo oculto, tras la libreria de la derecha
 PASSAGE = cells(12, 3, 13, 6)                                                   # (hasta la Cueva)
-CORR = cells(7, 26, 10, 30)                                                     # el pasillo corto de abajo (desde la puerta 5 del B1)
+CORR = cells(7, 26, 10, BOT - 1)                                                     # el pasillo corto de abajo (desde la puerta 5 del B1)
 MAT = (8, 9)                                                                    # su salida (felpudo), en la ultima fila
 DOOR5 = (8, 25, 5)                                                              # la puerta de madera de la sala (x, pie, nivel): dos hojas
 _TS = Image.open("referencias/bw_tilesets/gen5_RriSFxo.png").convert("RGBA")
@@ -59,14 +60,14 @@ F.walls(FACES, BEHIND)
 GAPS = F.door_gaps([(PASS[0], OY + 2), (PASS[1], OY + 2), (DOOR5[0], 25), (DOOR5[0] + 1, 25), (12, 2), (13, 2)])
 for gx, gy in ((PASS[0], OY + 2), (DOOR5[0], 25), (12, 2)):                     # huecos de dos de ancho: un solo marco (sin el poste del medio)
     F.obj.paste((0, 0, 0, 0), ((gx + 1) * A - 3, (gy - 1) * A + 2, (gx + 1) * A + 1, (gy + 1) * A - 2))
-F.caps([(0, 0, OY, 25), (17, 17, OY, 25), (11, 11, 0, OY - 1), (14, 14, 0, OY - 1), (6, 6, 26, 31), (11, 11, 26, 31)])
+F.caps([(0, 0, OY, 25), (17, 17, OY, 25), (11, 11, 0, OY - 1), (14, 14, 0, OY - 1), (6, 6, 26, BOT), (11, 11, 26, BOT)])
 for a_, b_ in ((7 * A, MAT[0] * A), ((MAT[1] + 1) * A, 11 * A)):                 # el muro fino de abajo del pasillo corto; la salida, en medio
-    R(a_, 31 * A, b_, 31 * A + 8, "#4c2c1f"); R(a_, 31 * A, b_, 31 * A + 2, "#865640"); R(a_, 31 * A + 7, b_, 31 * A + 8, "#2e1a12")
-MX0, MY0, MX1, MY1 = MAT[0] * A + 1, 30 * A + 8, (MAT[1] + 1) * A - 1, 31 * A + 8   # felpudo: mitad dentro, mitad en el hueco
+    R(a_, BOT * A, b_, BOT * A + 8, "#4c2c1f"); R(a_, BOT * A, b_, BOT * A + 2, "#865640"); R(a_, BOT * A + 7, b_, BOT * A + 8, "#2e1a12")
+MX0, MY0, MX1, MY1 = MAT[0] * A + 1, (BOT - 1) * A + 8, (MAT[1] + 1) * A - 1, BOT * A + 8   # felpudo: mitad dentro, mitad en el hueco
 R(MX0, MY0, MX1, MY1, "#7d8483"); R(MX0 + 2, MY0 + 2, MX1 - 2, MY1 - 2, "#959c9a")
 for y in range(MY0 + 4, MY1 - 3, 3): R(MX0 + 3, y, MX1 - 3, y + 1, "#838a88")
 R(MX0, MY1 - 2, MX1, MY1, "#5b615f")
-F.blocked |= cells(7, 31, 10, 31)
+F.blocked |= cells(7, BOT, 10, BOT)
 
 # las paredes de madera rojiza (la del fondo de la sala y la de la puerta 5): paneles de 2 casillas (marco con luz arriba y a la izquierda),
 # moldura arriba y zocalo oscuro; despues, los huecos de las puertas, por los que se ve el suelo de detras
@@ -215,7 +216,7 @@ for c in ((1, OY + 3), (16, OY + 3), (1, OY + 14), (16, OY + 14)): statue(*c)
 # todo lo que se pisa, alcanzable desde la salida (con las puertas abiertas); delante de lo que se usa, una casilla libre
 FLOOR = ROOM | PASSAGE | CORR | BEHIND | GAPS
 WALK = (FLOOR - F.blocked) | GAPS
-seen, todo = set(), [(MAT[0], 30)]
+seen, todo = set(), [(MAT[0], BOT - 1)]
 while todo:
     c = todo.pop()
     if c in seen or c not in WALK: continue
@@ -226,8 +227,8 @@ ITEMS = {"TM04": (2, OY + 4), "TM16": (10, OY + 3), "TM33": (15, OY + 3), "TM44"
          "RATION": (13, 3), "AMMO1": (13, 4), "AMMO2": (13, 5)}                   # (en el pasillo de la Cueva, como en MGS1; todo en la columna de la derecha)
 for c in list(ITEMS.values()) + [(PASS[0], OY + 3), (PASS[1], OY + 3), (8, 15), (8, 19), (8, 27)]: assert c in seen, f"no se llega a {c}"
 n = F.save("comandante", "Shadow Moses Commander", WALK)
-json.dump({"exit": [[x, 30] for x in MAT], "cave": [[x, 2] for x in (12, 13)], "passage": [[x, OY + 2] for x in PASS], "bookcase": [PASS[0], OY + 3],
-           "door5": list(DOOR5), "items": ITEMS, "mantis": [8, 14], "meryl": [8, 18], "snake": [8, 20], "headache": [8, 28]},
+json.dump({"exit": [[x, BOT - 1] for x in MAT], "cave": [[x, 2] for x in (12, 13)], "passage": [[x, OY + 2] for x in PASS], "bookcase": [PASS[0], OY + 3],
+           "door5": list(DOOR5), "items": ITEMS, "mantis": [8, 14], "meryl": [8, 18], "snake": [8, 20], "headache": [8, BOT - 3]},
           open(OUT + "comandante_points.json", "w"))
 # vistas para el autor: el original al lado del nuestro (con la libreria en su sitio) y la libreria apartada
 m = Image.open(OUT + "comandante_preview.png").convert("RGBA")
