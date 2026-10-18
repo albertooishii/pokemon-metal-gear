@@ -108,7 +108,8 @@ MenuHandlers.add(:pause_menu, :meryl, {
     menu.pbHideMenu
     if MGRadar.static?
       pbMessage(_INTL("Snake: ... Solo se oye estática. Aquí abajo hay demasiadas interferencias."))
-    elsif $game_switches[166] && !$game_switches[168]                    # tras cortarse su llamada en el laboratorio, hasta encontrarla: no contesta
+    elsif ($game_switches[166] && !$game_switches[168]) ||               # tras cortarse su llamada en el laboratorio, hasta encontrarla, y
+          ($game_switches[174] && !$game_switches[172])                  #   mientras Mantis la controla (o esta inconsciente): no contesta
       pbMessage(_INTL("Snake: ... No contesta."))
     elsif $game_switches[168] && MGFollow.ev                             # va detras de Snake: le contesta en persona (easter egg nuestro)
       pbMessage(_INTL("Snake: Meryl, ¿me recibes?"))

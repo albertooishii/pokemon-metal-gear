@@ -109,7 +109,19 @@ module MGPause
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
     [-> { $game_temp.mg_meryl_codec }, {                                # antes del combate contra Meryl, controlada por Mantis (mantis.rb)
-      campbell: ["Snake, no le haga daño a Meryl. Debilite a sus Pokémon: sin ellos, Mantis no podrá seguir usándola."] }],
+      campbell: ["Snake, no le haga daño a Meryl. Debilite a sus Pokémon: sin ellos, Mantis no podrá seguir usándola."],
+      miller: ["Está utilizando a Meryl. Usted es un experto en combates Pokémon, ¿no? Deténgala sin hacerle daño, eso es todo."],
+      otacon: ["Alguien debe de estar controlando a Meryl. Haga algo por ella, Snake... sálvela.",
+               "Snake: ¿Y qué debería hacer? Ni siquiera sé dónde está ese tipo.",
+               "Seguramente está muy cerca de ahí. Pero es invisible."],
+      nastasha: ["Meryl no es la misma, se nota. ¿La habrán drogado?"] }],
+    [-> { MGMantis.active? }, {                                         # en el minijuego de Mantis: lo que le falta a la de Otacon
+      otacon: ["Seguramente está muy cerca de ahí. Pero es invisible.",
+               "Snake: ¿Cómo?",
+               "Camuflaje óptico. Tecnología que yo desarrollé...",
+               "El camuflaje óptico funciona al combar la luz alrededor del usuario de manera que éste se hace casi invisible.",
+               "Pero si tuviese unas Gafas Térmicas, entonces podría verlo.",
+               "En fin, no puede verle únicamente con los ojos, pero debe de haber alguna manera de hacer que se muestre."] }],
     [-> { $game_switches[166] && !$game_switches[168] }, {
       otacon: ["¿Aún no ha encontrado a Meryl?",
                "Snake, el Edificio Almacén de Cabezas Nucleares en el que está tiene un piso superior y dos sótanos.",
