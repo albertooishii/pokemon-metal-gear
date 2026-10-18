@@ -59,21 +59,18 @@ end
 Settings.send(:remove_const, :POISON_IN_FIELD); Settings::POISON_IN_FIELD = true
 
 #===============================================================================
-# El panel de abajo del combate (el cuadro de mensajes y los menus de ordenes, ataques y objetivo), semitransparente: debajo se ve la sala,
-# el suelo del fondo continuado en espejo (empalma con el). La franja del fondo (*_message), que iba debajo de todo, ya no hace falta
+# El panel de abajo del combate (el cuadro de mensajes y los menus de ordenes, ataques y objetivo), semitransparente: los fondos son de
+# pantalla completa (512x384, como en Pokemon Añil: tools/battle/fondo_completo.py) y debajo se ve la sala. La franja del fondo (*_message),
+# que iba debajo de todo, ya no hace falta. Tu Pokemon y su plataforma, mas abajo (se ven a traves del panel)
 #===============================================================================
 MG_PANEL_OPACITY = 165
 
 class Battle::Scene
+  remove_const(:PLAYER_BASE_Y); PLAYER_BASE_Y = Settings::SCREEN_HEIGHT - 40   # (en Essentials, - 80)
+
   alias __mg_panel_pbCreateBackdropSprites pbCreateBackdropSprites unless method_defined?(:__mg_panel_pbCreateBackdropSprites)
   def pbCreateBackdropSprites
     __mg_panel_pbCreateBackdropSprites
-    bg = @sprites["battle_bg"]&.bitmap or return
-    w, h = Graphics.width, Graphics.height - bg.height
-    floor = Bitmap.new(w, h)
-    h.times { |y| floor.blt(0, y, bg, Rect.new(0, bg.height - 1 - (y % bg.height), w, 1)) }
-    s = Sprite.new(@viewport); s.bitmap = floor; s.y = bg.height; s.z = 0          # (al nivel del fondo: los Pokemon, por delante)
-    @sprites["mg_floor"] = s
     @sprites["cmdBar_bg"].visible = false if @sprites["cmdBar_bg"]
   end
 
