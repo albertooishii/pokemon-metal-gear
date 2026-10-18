@@ -144,7 +144,7 @@ def ocelot_events(ev)
       say "Ocelot: Ahora le mostraré por qué me llaman... ¡Revolver!"
       say "Ocelot: ¡Desenfunde!"
       # no se queda quieto: echa a correr por la sala (ocelot.rb)
-      script 'MGIntro.instructions(["Botón A ante una pared: pegar el C4. Botón A otra vez: detonarlo.", "La explosión daña a los Pokémon de Ocelot si está cerca... y a los tuyos si lo estás tú.", "Si Ocelot te ve delante de él, te disparará y dañará a tus Pokémon.", "Cuando Ocelot se pare, llega hasta él para enfrentarte.", "¡Y no pises los cables! Dañan a tus Pokémon."])'
+      script 'MGIntro.instructions(["Revolver Ocelot te dispara mientras se mueve por la sala.", "Debilítalo con el C4 (botón A ante una pared: pegarlo; otra vez: detonarlo) y llega hasta él para enfrentarte."])'
     })
     script "MGOcelot.start(#{trip.inspect}, #{room.inspect})"
     self_switch "A", true

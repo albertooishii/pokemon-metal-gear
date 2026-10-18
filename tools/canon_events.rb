@@ -118,7 +118,7 @@ def raven_events(ev)
       script "MGTank.who = nil"; se "Door exit"                      # (se mete en el tanque)
       say "Raven: ¡Vamos, luchemos!"; script "pbBGMPlay('Duel')"    # (MGS1: "Duel", toda la pelea)
       script "MGCam.back(0.8)"
-      script 'MGIntro.instructions(["Si el tanque no está en tu pantalla, su cañón te apunta. Cuando veas el marcador, ¡apártate!", "Una granada chaff lo deja ciego un rato, y las rocas te cubren.", "Si lo tienes a la vista, el artillero asoma y te dispara.", "Pégate a un lado o detrás del tanque y pulsa el botón A para meter una granada por la escotilla."])'
+      script 'MGIntro.instructions(["Vulcan Raven te ataca con su tanque.", "Para detenerlo, pégate a él y pulsa el botón A para meter una granada por la escotilla."])'
     })
     script "MGTank.start"
     self_switch "C", true

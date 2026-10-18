@@ -14,7 +14,7 @@ CMD_BOOK, CMD_BOOK_OPEN, CMD_BOOK_GAP = 20, 21, 22               # la libreria (
 SW_CMD_HEAD = 173                                                # el dolor de cabeza de Meryl en el pasillo corto (ya ha entrado en la sala)
 SW_CMD_SCENE = 174                                               # Snake ha entrado en la sala: la escena de Mantis
 MANTIS_SC, MANTIS_EV, MERYL_EV = 60, 61, 62                      # (los de mantis.rb: MGMantis::SCENE_EV...)
-MANTIS_OBJS = [63, 64, 65]
+MANTIS_OBJS = [63, 64, 65, 66]
 MANTIS_AREA = [1, 10, 16, 22]                                    # (la sala: por donde se mueve en el minijuego)
 
 def comandante_events
@@ -63,7 +63,7 @@ end
 def comandante_mantis(ev)
   mx, my = CMDP["mantis"]; rx, ry = CMDP["meryl"]; sx, sy = CMDP["snake"]; hx, hy = CMDP["headache"]
   dx, dy, = CMDP["door5"]; bx, by = CMDP["bookcase"]
-  meryl = ->(g) { "e = $game_map.events[#{MERYL_EV}]; e.instance_variable_set(:@character_name, '#{g}')" }
+  meryl = ->(g) { "MGMantis.pose($game_map.events[#{MERYL_EV}], '#{g}')" }   # (inconsciente, con sus estrellitas animadas)
   # 1. el pasillo corto: a dos pasos de la puerta del B1, con Meryl detras, la melodia de Mantis; ella se adelanta y le empieza a doler la
   #    cabeza, aun de pie; la presencia de Mantis (la camara, desde dentro de la sala) baja hasta ella y se arrodilla. Despues se va junto a
   #    la puerta de madera y espera a que Snake la abra
@@ -105,7 +105,7 @@ def comandante_mantis(ev)
     }
   }), page(switch: SW_CMD_SCENE)])
   ev[57] = event(57, "Arcanine", rx, ry + 1, [page])                    # (el Arcanine oscuro de Meryl, que saca en la escena)
-  ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A"), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)
+  ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A", step_anime: true), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)
   ev[MANTIS_EV] = event(MANTIS_EV, "Mantis", mx, my, [page, page(graphic: "mantis", switch: SW_CMD_SCENE, through: true, opacity: 0), page(switch: SW_MANTIS_DONE)])   # (sin sprite tumbado: al morir se desvanece)
   MANTIS_OBJS.each { |id| ev[id] = event(id, "Objeto", 0, 0, [page(graphic: "mantis_objetos", through: true, opacity: 0)]) }
   face = ->(id) { "e = $game_map.events[#{id}]; p = $game_player; dx = e.x - p.x; dy = e.y - p.y; p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))" }   # (Snake mira hacia el)
@@ -173,7 +173,7 @@ def comandante_mantis(ev)
         wait 40
         say "Mantis: ¿Y ahora qué piensas? ¿¡Puedes sentir mi poder!?"
         say "Mantis: ¡¡Se acabó la demostración!!"
-        script 'MGIntro.instructions(["Invisible, búscalo con las gafas térmicas: pegado a él, golpéale con el botón A.", "Esquiva lo que te lanza: su sombra marca dónde cae.", "La granada aturdidora lo deja quieto.", "Si te lee el mando, cámbialo de puerto (Opciones, o mueve con W A S D)."])'
+        script 'MGIntro.instructions(["Psycho Mantis te ataca con sus poderes psíquicos.", "Acércate a él y golpéale con el botón A."])'
       })
       script "MGMantis.start(#{MANTIS_AREA.inspect})"
       self_switch "D", true

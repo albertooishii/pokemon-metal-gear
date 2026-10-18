@@ -92,8 +92,8 @@ module Input
 end
 
 #-------------------------------------------------------------------------------
-# El combate: en el puerto 1, sus Pokemon esquivan los ataques de los tuyos (a la primera, y a la tercera, el Coronel avisa); Select, en el
-# menu de combate, cambia de puerto (como el menu de la Master Collection).
+# El combate: en el puerto 1, sus Pokemon esquivan los ataques de los tuyos (sin avisar de como evitarlo: lo tiene que descubrir el
+# jugador); Select, en el menu de combate, cambia de puerto (como el menu de la Master Collection).
 #-------------------------------------------------------------------------------
 class Battle
   def mg_mantis? = trainerBattle? && @opponent&.any? { |t| t.trainer_type == :PSYCHOMANTIS }
@@ -106,10 +106,6 @@ class Battle::Move
     if @battle.mg_mantis? && MGPort.read? && user.pbOwnedByPlayer? && target.opposes?(user)
       @battle.mg_reads = (@battle.mg_reads || 0) + 1
       @battle.pbDisplayPaused(_INTL("Mantis: ¡Puedo leer todos tus pensamientos!")) if @battle.mg_reads == 1
-      if @battle.mg_reads == 3
-        @battle.pbDisplayPaused(_INTL("Campbell: Está usando sus poderes psíquicos para leer los movimientos de tu mando. Así es como esquiva tus ataques."))
-        @battle.pbDisplayPaused(_INTL("Campbell: ¡Snake, cambie el mando al puerto 2! Así no podrá leerle la mente. (Botón Select en el menú del combate, o mueve con W A S D.)"))
-      end
       return false
     end
     __mg_mantis_pbAccuracyCheck(user, target)
@@ -129,14 +125,18 @@ end
 #-------------------------------------------------------------------------------
 module MGMantis
   MAP, SCENE_EV, MANTIS_EV, MERYL_EV = 97, 60, 61, 62
-  OBJ_EVS = [63, 64, 65]                                               # los objetos que lanza (charset mantis_objetos: una fila por objeto)
+  OBJ_EVS = [63, 64, 65, 66]                                           # los objetos que lanza (charset mantis_objetos: una fila por objeto)
   HITS = [3, 1, 1]                                                     # golpes de cada fase
   CAMO, CAMO_GOGGLES = 12, 150                                         # opacidad invisible; con las gafas termicas
   TELE = 4.0..6.0                                                      # fase 1: cada cuanto cambia de sitio
   THROW = 1.6..2.6                                                     # fase 1: cada cuanto lanza un objeto
-  AIM = 0.9                                                            # lo que tarda en caer desde que marca la casilla
+  AIM = 0.9                                                            # lo que tarda en salir hacia la casilla de Snake
   OBJ_HIT = 1.0 / 10                                                   # lo que quita un objeto si cae encima
   STUN = 6.0                                                           # aturdido por la granada aturdidora
+  ORBIT_EVERY = 13.0..18.0                                             # el ataque giratorio: cada cuanto
+  ORBIT_SPIN, ORBIT_GAP = 2.4, 0.45                                    #   girando a su alrededor; y entre un lanzamiento y otro
+  ORBIT_R, ORBIT_TURN = 1.6, 5.0                                       #   radio (casillas) y giro (rad/s)
+  SHOT_SPEED = 9.0                                                     #   casillas por segundo al lanzarlos
   MERYL_SPEED = 3                                                      # fase 2: Meryl marioneta va a por Snake
   MERYL_HIT = 1.0 / 8
   COUNT = 10.0                                                         # fase 3: segundos para quitarle la Poke Ball
@@ -160,8 +160,8 @@ module MGMantis
     @tiles = (area[0]..area[2]).to_a.product((area[1]..area[3]).to_a).select { |x, y| free?(x, y) }
     @objs = OBJ_EVS.map { |id| { id: id, state: :idle } }
     m = mantis; m.through = true; m.opacity = CAMO
-    @state = :float; @tele_at = now + 1.0; @throw_at = now + 1.5; @stun_until = 0; @calls = 0; @call_at = now + 25
-    @marks = OBJ_EVS.map { mark_sprite }
+    @state = :float; @tele_at = now + 1.0; @throw_at = now + 1.5; @stun_until = 0; @touch_at = 0
+    @orbit = nil; @orbit_at = now + 10.0
   end
 
   # su presencia se apodera de Meryl (el pasillo corto): la camara aparece dentro de la sala (fx, fy), distorsionada, se queda un momento y
@@ -184,9 +184,9 @@ module MGMantis
   end
 
   # la posee: destello morado, su pose y la vista distorsionada (MGWarp, hasta MGWarp.off)
-  def possess(id, pose)
+  def possess(id, graphic)
     e = $game_map.events[id]
-    e.instance_variable_set(:@character_name, pose); e.turn_down
+    pose(e, graphic); e.turn_down
     pbSEPlay("Saint6", 80, 50); $game_screen.start_flash(Color.new(150, 80, 200, 220), 16)
     MGWarp.on
   end
@@ -219,15 +219,11 @@ module MGMantis
                            _INTL("Mantis: Veo {1} Pokémon encerrados en tu caja... esperando a que vuelvas a por ellos.", boxed))
     lead = $player.first_able_pokemon
     lines << _INTL("Mantis: Tu {1} confía ciegamente en ti. También puedo leer su mente.", lead.name) if lead
-    lines << _INTL("Mantis: ¿Sigues sin creerme aún? Te demostraré mis poderes psicokinéticos. Pon tu controlador en el suelo. Ponlo lo más plano que puedas... eso es.")
-    lines << _INTL("Mantis: Ahora moveré el controlador solo con el poder de mi voluntad.")
+    if Input::Controller.connected?                                    # (lo del mando en el suelo, solo con mando: MGS1, la vibracion)
+      lines << _INTL("Mantis: ¿Sigues sin creerme aún? Te demostraré mis poderes psicokinéticos. Pon tu controlador en el suelo. Ponlo lo más plano que puedas... eso es.")
+      lines << _INTL("Mantis: Ahora moveré el controlador solo con el poder de mi voluntad.")
+    end
     lines
-  end
-
-  def mark_sprite                                                      # la sombra donde va a caer (la del salto del Ninja)
-    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = Bitmap.new(32, 16)
-    [[0, 4, 32, 8, 50], [4, 2, 24, 12, 50], [10, 0, 12, 16, 50], [4, 4, 24, 8, 100], [10, 2, 12, 12, 100]].each { |x, y, w, h, a| s.bitmap.fill_rect(x, y, w, h, Color.new(40, 50, 70, a)) }
-    s.ox = 16; s.oy = 8; s.visible = false; s
   end
 
   # la cuenta atras de la fase 3, arriba en medio (nil: se quita)
@@ -250,7 +246,7 @@ module MGMantis
   def stop
     @on = false
     countdown(nil)
-    @marks&.each(&:dispose); @marks = nil
+    end_orbit
     MGHint.show(nil)
   end
 
@@ -261,6 +257,8 @@ module MGMantis
   end
 
   def stun! = (@stun_until = now + STUN if active? && @phase == 1)
+  # la pose de Meryl (o de quien sea): inconsciente, con las estrellitas girando (su charset, animado aunque este quieta)
+  def pose(e, g) = (e.instance_variable_set(:@character_name, g); e.instance_variable_set(:@step_anime, g.end_with?("desmayada")))
 
   def update
     return if @busy
@@ -279,8 +277,7 @@ module MGMantis
     MGHint.show(active? && !pbMapInterpreterRunning? && !$game_temp.message_window_showing && target_xy ? ["boton_a", @phase == 3 ? _INTL("Quitársela") : _INTL("Golpear")] : nil) if @on || @hinted
     @hinted = @on
     return if !active? || pbMapInterpreterRunning?
-    hint_calls
-    @objs.each_with_index { |o, i| update_obj(o, @marks[i]) }
+    @objs.each { |o| update_obj(o) }
     case @phase
     when 1 then phase1
     when 2 then phase2
@@ -288,28 +285,20 @@ module MGMantis
     end
   end
 
-  # las pistas del Coronel y Naomi, como en MGS1: las gafas termicas, las granadas aturdidoras y el puerto del mando
-  def hint_calls
-    return if now < @call_at || @phase != 1
-    @call_at = now + 30; @calls += 1
-    lines = case @calls
-            when 1 then [_INTL("Campbell: Snake, Mantis usa el camuflaje óptico. Con las gafas térmicas podrás ver dónde está.")]
-            when 2 then [_INTL("Naomi: Snake, prueba con las granadas aturdidoras. Lo dejarán aturdido unos segundos, tiempo suficiente para golpearle.")]
-            when 3 then [_INTL("Campbell: Está usando sus poderes psíquicos para leer los movimientos de tu mando. Tienes que hacer algo para que no pueda leerlo. ¡Piensa! ¡Tiene que haber alguna forma!")]
-            else [_INTL("Campbell: ¡Snake, cambie el mando al puerto 2! Así no podrá leerle la mente. (Opciones del menú, o mueve con W A S D.)")]
-            end
-    return if @calls >= 3 && !MGPort.read?                            # (ya lo ha cambiado: no hace falta)
-    MGCodec.call(:campbell, "140.85")
-    lines.each { |l| pbMessage(l) }
-    MGCodec.close
-  end
-
   #----------------------------------------------------------------------------- fase 1
   def phase1
     m = mantis
     stunned = now < @stun_until
     m.opacity = stunned ? 255 : (MGMines.goggles? ? CAMO_GOGGLES : CAMO)
+    if @orbit
+      @orbit[:objs].each { |o| o[:st] = :fade if stunned && o[:st] == :spin }   # (aturdido, suelta los que giran)
+      return update_orbit
+    end
     return if stunned
+    if now >= @orbit_at                                                # (le toca el giratorio: deja de lanzar hasta tener los cuatro)
+      start_orbit if @objs.all? { |o| o[:state] == :idle }
+      return
+    end
     teleport(m) if now >= @tele_at && !m.moving?
     throw_obj if now >= @throw_at
   end
@@ -333,12 +322,8 @@ module MGMantis
     pbSEPlay("Saint6", 50)
   end
 
-  def update_obj(o, mark)
+  def update_obj(o)
     ev = $game_map.events[o[:id]]
-    mark.visible = %i[aim jump].include?(o[:state])
-    if mark.visible
-      sx, sy = MGMoveAnim.tile_screen(*o[:target]); mark.x = sx; mark.y = sy - 18; mark.z = sy - 40
-    end
     case o[:state]
     when :aim
       return if now < o[:t] + AIM
@@ -357,6 +342,56 @@ module MGMantis
       ev.opacity = [255 - ((now - o[:t]) * 400).to_i, 0].max
       (o[:state] = :idle; ev.moveto(0, 0)) if ev.opacity == 0
     end
+  end
+
+  # su ataque giratorio (MGS1): coge los cuatro objetos, los hace girar a su alrededor (si tocan a Snake, le dañan) y se los lanza deprisa,
+  # uno tras otro, a donde esta en ese momento
+  def start_orbit
+    @orbit = { t0: now, last: now, objs: @objs.each_with_index.map { |o, i|
+      o[:state] = :orbit; ev = $game_map.events[o[:id]]
+      ev.mg_fly = true; ev.opacity = 255; ev.through = true; ev.turn_generic([2, 4, 6, 8][i])   # (un objeto distinto cada uno: su fila)
+      { o: o, ev: ev, ang: i * Math::PI / 2, st: :spin, x: mantis.x, y: mantis.y }
+    } }
+    pbSEPlay("Saint6", 80, 70)
+  end
+
+  def update_orbit
+    m = mantis; t = now - @orbit[:t0]; dt = now - @orbit[:last]; @orbit[:last] = now
+    @orbit[:objs].each_with_index do |s, i|
+      case s[:st]
+      when :spin
+        if t >= ORBIT_SPIN + (i * ORBIT_GAP)                            # (sale hacia Snake)
+          dx, dy = $game_player.x - s[:x], $game_player.y - s[:y]; d = Math.hypot(dx, dy); d = 1 if d == 0
+          s[:v] = [dx / d * SHOT_SPEED, dy / d * SHOT_SPEED]; s[:st] = :shot; s[:t] = now
+          pbSEPlay("Battle throw")
+        else
+          a = s[:ang] + (t * ORBIT_TURN)
+          s[:x] = m.x + (Math.cos(a) * ORBIT_R); s[:y] = m.y + (Math.sin(a) * ORBIT_R)
+        end
+      when :shot
+        s[:x] += s[:v][0] * dt; s[:y] += s[:v][1] * dt
+        x0, y0, x1, y1 = @area
+        s[:st] = :fade if now - s[:t] > 2.0 || s[:x] < x0 - 1 || s[:x] > x1 + 1 || s[:y] < y0 - 1 || s[:y] > y1 + 1
+      when :fade
+        s[:ev].opacity = [s[:ev].opacity - (dt * 600).to_i, 0].max
+        s[:st] = :done if s[:ev].opacity == 0
+      end
+      ev = s[:ev]
+      ev.instance_variable_set(:@x, s[:x].round); ev.instance_variable_set(:@y, s[:y].round)
+      ev.instance_variable_set(:@real_x, s[:x] * Game_Map::REAL_RES_X); ev.instance_variable_set(:@real_y, s[:y] * Game_Map::REAL_RES_Y)
+      next if !%i[spin shot].include?(s[:st]) || [ev.x, ev.y] != player_xy || now < @touch_at   # (le da: tambien girando)
+      @touch_at = now + 1.0
+      $game_screen.start_shake(4, 12, 8); pbSEPlay("Player bump"); pbMGHurtParty(OBJ_HIT)
+      s[:st] = :fade if s[:st] == :shot
+    end
+    return if @orbit[:objs].any? { |s| s[:st] != :done }
+    end_orbit
+    @orbit_at = now + ORBIT_EVERY.min + (rand * (ORBIT_EVERY.max - ORBIT_EVERY.min)); @throw_at = now + 1.5
+  end
+
+  def end_orbit
+    @orbit&.dig(:objs)&.each { |s| s[:ev].mg_fly = false; s[:ev].opacity = 0; s[:ev].moveto(0, 0); s[:o][:state] = :idle }
+    @orbit = nil
   end
 
   def hit_line
@@ -394,7 +429,7 @@ module MGMantis
   def start_phase3
     e = meryl
     spot = @tiles.select { |t| dist(t, player_xy) >= 6 && free?(*t) }.sample || @tiles.sample
-    e.moveto(*spot); e.instance_variable_set(:@character_name, "meryl_sien"); e.turn_down
+    e.moveto(*spot); pose(e, "meryl_sien"); e.turn_down
     @count_until = now + COUNT
   end
 
@@ -422,14 +457,14 @@ module MGMantis
         else teleport(t); @stun_until = 0
         end
       when 2
-        t.instance_variable_set(:@character_name, "meryl_desmayada"); t.turn_down
+        pose(t, "meryl_desmayada"); t.turn_down
         pbMessage(_INTL("Mantis: De hecho eres poderoso, pero conozco tu punto débil. ¡Meryl, colócate donde él pueda verte y sáltate la tapa de los sesos!"))
         @phase = 3; @phase_hits = 0
         start_phase3
         pbMessage(_INTL("Snake: ¡No! ¡No lo hagas! ¡Meryl!"))
       when 3
         countdown(nil)
-        t.instance_variable_set(:@character_name, "meryl_desmayada"); t.turn_down
+        pose(t, "meryl_desmayada"); t.turn_down
         pbMessage(_INTL("Mantis: ¡¡No!! ¡¡Imposible!! ¡¡Noo!!"))
         finish
       end
@@ -440,15 +475,16 @@ module MGMantis
   end
 
   def to_phase2
+    end_orbit
     @objs.each { |o| o[:state] = :fade; o[:t] = now }
     m = mantis; e = meryl
     pbMessage(_INTL("Mantis: ¡Basta de juegos!"))
     m.opacity = 255
     e.moveto(*(@tiles.select { |t| dist(t, player_xy) >= 4 }.sample || @tiles.sample))
-    e.instance_variable_set(:@character_name, "meryl_marioneta"); e.through = false; e.move_speed = MERYL_SPEED
+    pose(e, "meryl_marioneta"); e.through = false; e.move_speed = MERYL_SPEED
     pbSEPlay("Saint6")
     pbWait(0.6)
-    e.instance_variable_set(:@character_name, "meryl_ataca")
+    pose(e, "meryl_ataca")
     @phase = 2; @phase_hits = 0
   end
 end
@@ -468,14 +504,6 @@ class Game_Player
     __mg_mantis_update
   end
 end
-
-# lo que les han quitado los golpes del minijuego a sus Pokemon (cinco golpes: la mitad de su vida)
-EventHandlers.add(:on_trainer_load, :mg_mantis_hits,
-  proc { |tr|
-    next if !tr || tr.trainer_type != :PSYCHOMANTIS || MGMantis.hits.to_i <= 0
-    tr.party.each { |pk| pk.hp = pk.totalhp - (pk.totalhp * MGMantis.hits / 10) }
-  }
-)
 
 # La vista distorsionada de Mantis (ondas y tinte morado), mientras dura: cada fotograma, una foto de la pantalla sin los mensajes
 # (las ventanas se ocultan un instante) en un sprite con ondas, por encima del mapa y por debajo de los mensajes

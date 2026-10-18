@@ -8,7 +8,7 @@ module MGShadows
   # eventos que dan luz (por su nombre) => hasta donde llega, en px
   SOURCES = { /^Foco/ => 120, /^(Ventana|Chispas)/ => 128, /^(Boca|Rejilla)/ => 96, /^(PC|Panel del ascensor|Boton del ascensor)/ => 96 }
   OPACITY = 100                                                         # la de la sombra pegada a la luz
-  CASTERS = /^(snake|genome|baker|otacon|meryl|anderson|johnny|raven|ocelot|ninja|mantis|liquid|trainer|NPC|girl|boy|Followers)/i   # (personajes)
+  CASTERS = /^(snake|genome|baker|otacon|meryl|anderson|johnny|raven|ocelot|ninja|mantis|liquid|trainer|NPC|girl|boy|Followers)/i   # (personajes; y los objetos que lanza Mantis, mantis_objetos)
   module_function
 
   def update(spriteset)
