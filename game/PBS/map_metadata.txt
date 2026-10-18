@@ -521,5 +521,5 @@ MapPosition = 0,13,8
 Name = Sala del Comandante
 Outdoor = false
 ShowArea = true
-BattleBack = hangar
+BattleBack = comandante
 MapPosition = 0,13,8

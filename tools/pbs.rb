@@ -134,7 +134,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Sala del Comandante
   Outdoor = false
   ShowArea = true
-  BattleBack = hangar
+  BattleBack = comandante
   MapPosition = 0,13,8
 T
 
