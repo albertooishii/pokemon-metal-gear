@@ -93,24 +93,11 @@ module Input
 end
 
 #-------------------------------------------------------------------------------
-# El combate: en el puerto 1, sus Pokemon esquivan los ataques de los tuyos (sin avisar de como evitarlo: lo tiene que descubrir el
-# jugador); Select, en el menu de combate, cambia de puerto (como el menu de la Master Collection).
+# El combate: en el puerto 1 te lee el mando (los menus del combate, al reves); Select, en el menu de combate, cambia de puerto (como el
+# menu de la Master Collection), y WASD tambien sirve
 #-------------------------------------------------------------------------------
 class Battle
   def mg_mantis? = trainerBattle? && @opponent&.any? { |t| t.trainer_type == :PSYCHOMANTIS }
-  attr_accessor :mg_reads
-end
-
-class Battle::Move
-  alias __mg_mantis_pbAccuracyCheck pbAccuracyCheck
-  def pbAccuracyCheck(user, target)
-    if @battle.mg_mantis? && MGPort.read? && user.pbOwnedByPlayer? && target.opposes?(user)
-      @battle.mg_reads = (@battle.mg_reads || 0) + 1
-      @battle.pbDisplayPaused(_INTL("Mantis: ¡Puedo leer todos tus pensamientos!")) if @battle.mg_reads == 1
-      return false
-    end
-    __mg_mantis_pbAccuracyCheck(user, target)
-  end
 end
 
 # (Select en el menu de combate contra Mantis: cambia de puerto; lo llama el menu de batalla_info.rb)
@@ -159,6 +146,7 @@ module MGMantis
     pbBGMPlay("Duel")
     @area = area; @on = true; @busy = false; @hits = 0; @phase = 1; @phase_hits = 0
     $game_temp.mg_mantis = false                                       # (al repetirlo tras perder, tampoco desde el principio)
+    MGMantisFx.new_encounter
     @read_at = now + READ_AFTER.min + (rand * (READ_AFTER.max - READ_AFTER.min))
     @tiles = (area[0]..area[2]).to_a.product((area[1]..area[3]).to_a).select { |x, y| free?(x, y) }
     @objs = OBJ_EVS.map { |id| { id: id, state: :idle } }
@@ -209,6 +197,29 @@ module MGMantis
     $game_temp.mg_meryl_codec = false
   end
 
+  # su recuerdo (MGS1, mientras habla de su pasado): fundido a blanco, la vista distorsionada y Mantis solo en la misma sala, andando
+  # despacio hasta la pared de la derecha (from: donde empieza, to_x: hasta donde va); off: fundido a blanco y todo como estaba
+  def memory(on, from = nil, to_x = nil)
+    t = $game_screen; white = Tone.new(255, 255, 255, 0)
+    t.start_tone_change(white, 12); pbWait(0.4)
+    m = mantis; others = [$game_player, meryl]
+    if on
+      @memory_back = [m.x, m.y, m.character_name, m.direction]
+      others.each { |c| c.transparent = true }
+      m.moveto(*from); pose(m, "mantis"); m.turn_right; m.instance_variable_set(:@mg_rise, 0); m.opacity = 255
+      MGWarp.on
+      t.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.5)
+      steps = [to_x - from[0], 0].max
+      m.force_move_route(MGDetour.route([RPG::MoveCommand.new(29, [1])] + Array.new(steps) { RPG::MoveCommand.new(3) }, false))   # (despacio)
+    else
+      MGWarp.off
+      x, y, g, d = @memory_back
+      m.moveto(x, y); pose(m, g); m.turn_generic(d)
+      others.each { |c| c.transparent = false }
+      t.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.5)
+    end
+  end
+
   # MGS1: Mantis te cambia el canal de la tele. Pantalla negra con el rotulo HIDEO (en vez de VIDEO) arriba a la derecha, en el verde del
   # menu de la tele: grande y despues pequeno; letras de bloques (5x7, como las de un televisor)
   HIDEO = { "H" => %w[X...X X...X X...X XXXXX X...X X...X X...X], "I" => %w[XXX .X. .X. .X. .X. .X. XXX],
@@ -239,7 +250,7 @@ module MGMantis
   # su lectura de mente (MGS1: rompe la cuarta pared leyendo la tarjeta de memoria; aqui, la partida): las frases del guion espanol,
   # con los datos de verdad
   def mind_read
-    lines = [_INTL("Mantis: Eres un hombre muy metódico... De los que siempre comprueba las ruedas antes de irse. Eres un guerrero habilidoso, y bueno para esta misión de infiltración..."),
+    lines = [_INTL("Mantis: Eres un hombre muy metódico... De los que siempre comprueba las ruedas antes de irse. Eres un guerrero habilidoso, y bueno para esta misión de infiltración... Tienes mucho cuidado con las trampas."),
              _INTL("Mantis: ¿Sigues sin creerme? Ahora leeré en tu alma con más intensidad.")]
     saves = ($stats.save_count rescue 0)
     lines << (saves < 10 ? _INTL("Mantis: Umm. No has guardado la partida a menudo. Eres un poco irresponsable.") :
@@ -548,7 +559,8 @@ module MGMantisFx
   module_function
 
   def battle=(on); @battle = on; reset if on; end
-  def reset = (@trick_at = @flip_at = nil; @offs = 0)
+  def reset = (@trick_at = @flip_at = nil; @offs = 0; @was_read = false)
+  def new_encounter = (reset; @told = false)                         # (la frase del otro controlador, una vez por encuentro)
   def on? = @battle || (defined?(MGMantis) && MGMantis.active?)
   def rnd(r) = r.min + (rand * (r.max - r.min))
 
@@ -556,6 +568,16 @@ module MGMantisFx
     return if @busy
     return reset if !on?
     now = System.uptime
+    read = MGPort.read?                                                # (ha cambiado de puerto o mueve con WASD: no puede leerle, MGS1)
+    if @was_read && !read && !MGPort.off && !$game_temp.message_window_showing && !@told
+      @told = true; @busy = true
+      begin
+        pbMessage(_INTL("Mantis: ¡¿Qué?! ¡No puedo leer tu mente! ¿Has usado el otro controlador?"))
+      ensure
+        @busy = false
+      end
+    end
+    @was_read = read
     if MGPort.mantis?                                                  # (el mando al reves, intermitente)
       @flip_at ||= now + rnd(READ_ON)
       if now >= @flip_at && (MGPort.off || @offs.to_i < OFFS)

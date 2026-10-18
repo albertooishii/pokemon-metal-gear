@@ -12,6 +12,7 @@ SW_MANTIS_DONE = 172                                             # Mantis, venci
 CMDP = JSON.parse(File.read("work/blocks/comandante_points.json"))
 CMD_BOOK, CMD_BOOK_OPEN, CMD_BOOK_GAP = 20, 21, 22               # la libreria (en su sitio y apartada) y el hueco de su derecha
 SW_CMD_HEAD = 173                                                # el dolor de cabeza de Meryl en el pasillo corto (ya ha entrado en la sala)
+SW_CMD_IN = 175                                                  # Snake ha abierto la puerta de madera: Meryl entra con el
 SW_CMD_SCENE = 174                                               # Snake ha entrado en la sala: la escena de Mantis
 MANTIS_SC, MANTIS_EV, MERYL_EV = 60, 61, 62                      # (los de mantis.rb: MGMantis::SCENE_EV...)
 MANTIS_OBJS = [63, 64, 65, 66]
@@ -27,15 +28,15 @@ def comandante_events
   dx, dy, lv = CMDP["door5"]
   use = cmds {
     if_else("pbMGKeycardLevel >= #{lv}",
-      proc { se "Door enter"; move_nowait(3, OPEN_LEAF); move(4, OPEN_LEAF); switch SW_CMD_DOOR, true; script "$game_map.events[6].moveto(#{dx}, #{dy + 1})" },   # (Meryl, que esperaba al lado, le sigue)
+      proc { se "Door enter"; move_nowait(3, OPEN_LEAF); move(4, OPEN_LEAF); switch SW_CMD_DOOR, true; switch SW_CMD_IN, true; script "$game_map.events[6].moveto(#{dx}, #{dy + 1})" },   # (Meryl, que esperaba al lado, le sigue)
       proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv}." })
   }
-  leaf_door(ev, 3, dx, dy, "door_wood_l", SW_CMD_DOOR, "Puerta", use, block_gap: false, closes: false)   # (se queda abierta: Meryl entra detras)
-  leaf_door(ev, 4, dx + 1, dy, "door_wood_r", SW_CMD_DOOR, "Puerta", use, block_gap: false, closes: false)
+  leaf_door(ev, 3, dx, dy, "door_wood_l", SW_CMD_DOOR, "Puerta", use, block_gap: false)   # (se cierra sola tras pasar Snake y Meryl)
+  leaf_door(ev, 4, dx + 1, dy, "door_wood_r", SW_CMD_DOOR, "Puerta", use, block_gap: false)
   ev[5] = event(5, "Puerta", dx + 2, dy, [page(list: use), page(switch: SW_CMD_DOOR)])
   # Meryl, detras de Snake (acompanante.rb), desde el aseo del B1 hasta que vence a Mantis
   ev[6] = event(6, "Acompanante", CMDP["exit"][0][0], CMDP["exit"][0][1] - 1, [page, page(graphic: "meryl", switch: SW_B1O_MERYL_MET, through: true), page(switch: SW_CMD_HEAD),
-    page(graphic: "meryl", switch: SW_CMD_DOOR, through: true), page(switch: SW_CMD_SCENE)])   # (y otra vez, de la puerta abierta a la escena)
+    page(graphic: "meryl", switch: SW_CMD_IN, through: true), page(switch: SW_CMD_SCENE)])   # (y otra vez, de la puerta abierta a la escena)
   # la libreria que se aparta (charset libreria_mantis, de 3 de ancho: el evento en la casilla de la izquierda del hueco); el hueco de la
   # derecha, cerrado mientras esta en su sitio; apartada, otra igual dos casillas a la derecha (la escena de Mantis la desliza)
   bx, by = CMDP["bookcase"]
@@ -62,7 +63,7 @@ end
 # Textos del guion espanol, resumidos sin suavizar.
 def comandante_mantis(ev)
   mx, my = CMDP["mantis"]; rx, ry = CMDP["meryl"]; sx, sy = CMDP["snake"]; hx, hy = CMDP["headache"]
-  dx, dy, = CMDP["door5"]; bx, by = CMDP["bookcase"]
+  dx, dy, = CMDP["door5"]; bx, by = CMDP["bookcase"]; cx, cy = CMDP["cave"][0]
   meryl = ->(g) { "MGMantis.pose($game_map.events[#{MERYL_EV}], '#{g}')" }   # (inconsciente, con sus estrellitas animadas)
   # 1. el pasillo corto: a dos pasos de la puerta del B1, con Meryl detras, la melodia de Mantis; ella se adelanta y le empieza a doler la
   #    cabeza, aun de pie; la presencia de Mantis (la camara, desde dentro de la sala) baja hasta ella y se arrodilla. Despues se va junto a
@@ -92,11 +93,11 @@ def comandante_mantis(ev)
   end
   ev[56] = event(56, "Meryl", wx, wy, [page, page(graphic: "meryl", switch: SW_CMD_HEAD, list: cmds {
     whisper "Meryl", "Vamos, Mister FOX-HOUND. El Comandante nos espera."
-  }), page(switch: SW_CMD_DOOR)])
+  }), page(switch: SW_CMD_IN)])
   # (Snake abre la puerta: Meryl vuelve a seguirle. Cuando, tras adentrarse en la sala, vuelve hacia la puerta como para salir (aun lejos
   #  de ella), empieza la escena: Meryl echa a correr hacia la mesa)
   armed = "$game_temp.instance_variable_get(:@mg_cmd_armed)"
-  ev[54] = event(54, "Escena de la sala", 0, 2, [page, page(trigger: 4, switch: SW_CMD_DOOR, list: cmds {
+  ev[54] = event(54, "Escena de la sala", 0, 2, [page, page(trigger: 4, switch: SW_CMD_IN, list: cmds {
     if_script("!#{armed} && $game_player.y <= #{sy - 3}") { script "$game_temp.instance_variable_set(:@mg_cmd_armed, true)" }
     if_script("#{armed} && $game_player.y >= #{sy} && $game_player.direction == 2") {
       script "$game_temp.instance_variable_set(:@mg_cmd_armed, nil)"
@@ -111,7 +112,7 @@ def comandante_mantis(ev)
   face = ->(id) { "e = $game_map.events[#{id}]; p = $game_player; dx = e.x - p.x; dy = e.y - p.y; p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))" }   # (Snake mira hacia el)
   float = ->(on) { "$game_map.events[#{MANTIS_EV}].instance_variable_set(:@mg_rise, #{on ? -18 : 0})" }   # (levita: charcos.rb)
   arcanine = "$game_map.events[57]"
-  ex, ey = rx + 2, ry - 1                                            # (Mantis, vencido, en el final)
+  ex, ey = rx - 2, ry                                                # (Mantis, vencido, en el final: a la izquierda de Meryl)
   intro = proc {                                                     # Meryl controlada y la aparicion de Mantis
     script "$PokemonGlobal.mg_entrance = [#{COMANDANTE}, #{dx}, #{dy - 3}, 8]"   # (si cae, CONTINUAR le deja a la entrada de la sala)
     script "pbBGMPlay('Mantis')"
@@ -185,6 +186,7 @@ def comandante_mantis(ev)
     # cinco golpes: el combate de jefe (con su presentacion VS); si pierde, el minijuego vuelve a empezar
     page(self_sw: "B", trigger: 3, list: cmds {
       script "$game_map.events[#{MANTIS_EV}].opacity = 255"
+      script "pbMGTakeOffGoggles"                                       # (antes del combate, se quita las gafas)
       script 'setBattleRule("midbattleScript", { "TargetWeakToMove_foe" => "¡Imposible! ¡No he podido leer eso!", "LastTargetHPLow_foe" => "Mi poder... mi poder no puede fallar..." })'
       if_else('TrainerBattle.start(:PSYCHOMANTIS, "Mantis")', proc { self_switch "E", true },
               proc { self_switch "B", false; self_switch "A", false })
@@ -194,7 +196,7 @@ def comandante_mantis(ev)
       script "MGPort.stop"
       script "pbBGMStop(1.0)"
       script float.(false)
-      script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{ex}, #{ey}); e.opacity = 255; e.turn_down"   # (a un lado de Meryl, que sigue en el suelo)
+      script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{ex}, #{ey}); MGMantis.pose(e, 'mantis_tirado'); e.opacity = 255; e.turn_down"   # (tirado en el suelo, a un lado de Meryl)
       script 'MGCodec.open(:campbell, "140.85")'
       say "Snake: Coronel, su sobrina ya no corre peligro."
       say "Campbell: Gracias Snake. Le debo una."
@@ -206,20 +208,28 @@ def comandante_mantis(ev)
       say "Snake: Está bien Coronel, tiene razón."
       say "Naomi: ..."
       script "MGCodec.close"
-      script "MGDetour.walk($game_player, #{ex}, #{ey + 2}); $game_player.turn_up"   # (a una casilla: Mantis es alto y le taparia)
+      script "MGDetour.walk($game_player, #{ex}, #{ey + 2}); $game_player.turn_up"   # (Snake se acerca a el: una casilla mas abajo, que no le tape)
       say "Mantis: Yo... no fui capaz de leer el futuro..."
       say "Snake: Un hombre fuerte no necesita leer su futuro. Crea el suyo propio."
-      say "Mantis: Tal vez sí... Pero yo leeré tu futuro... Para llegar a la base subterránea de mantenimiento de Metal Gear, tienes que pasar por esa puerta oculta. Hay una puerta oculta detrás de esa librería. La ruta por tierra... está bloqueada por glaciares. Pasa las torres de comunicaciones... y luego utiliza el pasaje de la torre."
+      say "Mantis: Tal vez sí... Pero yo leeré tu futuro..."
+      script "MGCam.look(#{bx}, #{by})"                                  # (la camara, a la libreria; y mas alla del pasillo, a la puerta)
+      say "Mantis: Para llegar a la base subterránea de mantenimiento de Metal Gear, tienes que pasar por esa puerta oculta. Hay una puerta oculta detrás de esa librería."
+      script "MGCam.look(#{cx}, #{cy}, 2.2)"
+      say "Mantis: La ruta por tierra... está bloqueada por glaciares. Pasa las torres de comunicaciones... y luego utiliza el pasaje de la torre."
+      script "MGCam.back"
       say "Snake: ¿Por qué me dices todo eso?"
       say "Mantis: Sé leer la mente de la gente. En mi vida, he leído los pasados, presentes y futuros de miles y miles y miles de hombres y mujeres..."
       script meryl.("meryl"); script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = false"
-      script "MGDetour.walk($game_map.events[#{MERYL_EV}], #{ex - 1}, #{ey + 2}); $game_map.events[#{MERYL_EV}].turn_up"   # (Meryl se despierta y se acerca)
+      script "$game_map.events[#{MERYL_EV}].turn_left"                # (Meryl se levanta en su sitio, a la derecha de Mantis)
       say "Meryl: ¡Qué asco!"
       say "Mantis: Y toda mente que yo he leído estaba ocupada por el mismo objeto único de obsesión. Ese egoísta y atávico deseo de transmitir la propia semilla... algo que me pone enfermo. Todo ser viviente en este planeta existe solo para transmitir su ADN. Estamos diseñados así. Por esa razón existe la guerra."
-      say "Mantis: Pero tú eres distinto... Eres como nosotros. No tienes pasado, ni futuro. Vivimos en el momento. Los humanos no fueron creados para hacerse felices los unos a los otros. Desde el momento en que llegamos a este mundo, estamos destinados únicamente a provocar dolor y miseria."
+      say "Mantis: Pero tú eres distinto... Eres como nosotros. No tienes pasado, ni futuro. Vivimos en el momento. Ese es nuestro único propósito. Los humanos no fueron creados para hacerse felices los unos a los otros. Desde el momento en que llegamos a este mundo, estamos destinados únicamente a provocar dolor y miseria."
+      script "MGMantis.memory(true, [3, #{ry + 3}], 15)"                 # (su recuerdo: solo en la sala, andando hasta la pared)
       say "Mantis: La primera persona en cuya mente entré fue la de mi padre. Y en su corazón solo hallé asco y odio hacia mi persona. Mi madre murió al dar a luz y él me despreció por eso... Y pensaba que mi padre iba a matarme. Fue cuando desapareció mi futuro. Perdí también mi pasado. Cuando llegué, el pueblo estaba envuelto en llamas."
       say "Snake: ¿Me estás diciendo que enterraste tu pueblo para enterrar así tu pasado?"
-      say "Mantis: Veo que tú has padecido el mismo trauma. Somos realmente iguales... los dos. El mundo es un lugar mucho más interesante con gente como tú... Nunca llegué a aceptar la revolución del Jefe... Sus sueños de conquistar el mundo no me interesan. Solo quería una excusa para matar la mayor cantidad de gente posible."
+      say "Mantis: Veo que tú has padecido el mismo trauma. Somos realmente iguales... los dos."
+      script "MGMantis.memory(false)"
+      say "Mantis: El mundo es un lugar mucho más interesante con gente como tú... Nunca llegué a aceptar la revolución del Jefe... Sus sueños de conquistar el mundo no me interesan. Solo quería una excusa para matar la mayor cantidad de gente posible."
       say "Meryl: ¡Monstruo!"
       say "Snake: Déjale hablar. Ya no le queda mucho tiempo."
       say "Mantis: He visto la maldad. Tú, Snake. Tú eres como el Jefe. No, tú eres peor. Comparado a ti, yo no soy tan malo. Leí también su mente."
@@ -228,14 +238,14 @@ def comandante_mantis(ev)
       say "Snake: ¿Un lugar importante?"
       say "Mantis: Sí, un lugar importante. Pero no sé si vuestros futuros van de la mano. Una última voluntad..."
       say "Snake: ¿Y cuál es?"
-      say "Mantis: Mi máscara, colócamela."
-      say "Snake: Ok..."
-      say "Mantis: Así, los pensamientos de los demás se introducen en mi mente. Antes de morir... Quiero estar a solas. Que me dejen solo en mi propio mundo... Ahora os abriré la puerta. Si queréis hallar vuestro futuro, cruzad el umbral."
+      say "Mantis: Antes de morir... Quiero estar a solas. Que me dejen solo en mi propio mundo... Ahora os abriré la puerta. Si queréis hallar vuestro futuro, cruzad el umbral."
+      script "MGCam.look(#{bx}, #{by})"                                  # (la camara, a la libreria que se aparta)
       se "Saint6"; script "$game_screen.start_shake(3, 10, 20)"
       move CMD_BOOK, [:through_on, [:speed, 2], :right, :right]          # (la libreria se aparta, como por arte de magia)
       say "Mantis: Es la primera vez... que uso mi poder... para ayudar a alguien. Es extraño... siento... algo... bonito."
       move MANTIS_EV, [[:opacity, 180], [:wait, 6], [:opacity, 100], [:wait, 6], [:opacity, 0]]   # (muere)
       switch SW_MANTIS_DONE, true
+      script "MGCam.back"
       wait 30
       script "pbReceiveItem(:TM29)"
       script "MGVial.boss_heal"

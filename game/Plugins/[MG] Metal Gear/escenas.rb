@@ -545,9 +545,8 @@ module MGDoorClose
   module_function
 
   def open_doors = $game_map.events.each_value.select { |e| e.mg_camera_tag?("se cierra") }
-  def near?(e)
-    p = $game_player
-    p.x.between?(e.x - 1, e.x + 2) && p.y.between?(e.y - 3, e.y + 2)    # (el hueco, una casilla a cada lado y las de delante y detras)
+  def near?(e)                                                          # (Snake o quien le sigue: no se le cierra encima)
+    [$game_player, MGFollow.ev].compact.any? { |p| p.x.between?(e.x - 1, e.x + 2) && p.y.between?(e.y - 3, e.y + 2) }   # (el hueco, una casilla a cada lado y las de delante y detras)
   end
 
   def update

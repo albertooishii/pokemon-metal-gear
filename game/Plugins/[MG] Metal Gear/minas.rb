@@ -100,6 +100,12 @@ def pbMGWear(attr, on_msg, off_msg, other = nil)
   pbMessage(on ? on_msg : off_msg)
   true
 end
+# se quita las gafas que lleve puestas (antes de un combate de jefe, p. ej. contra Mantis)
+def pbMGTakeOffGoggles
+  g = $PokemonGlobal; return if !g.mg_goggles && !g.mg_nvg
+  g.mg_goggles = g.mg_nvg = false
+  pbSEPlay("MGS item equip"); pbMessage(_INTL("Snake se ha quitado las gafas."))
+end
 [:THERMALGOGGLES, :NIGHTVISIONGOGGLES, :GASMASK].each { |it| ItemHandlers::UseFromBag.add(it, proc { |_item| next 2 }) }
 ItemHandlers::UseInField.add(:THERMALGOGGLES, proc { |_item|
   next pbMGWear(:mg_goggles, _INTL("Snake se ha puesto las gafas térmicas."), _INTL("Snake se ha quitado las gafas térmicas."), :mg_nvg)
