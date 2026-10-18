@@ -142,12 +142,7 @@ def comandante_mantis(ev)
     say "Mantis: ¿Uh? ¿¡No te gustan las chicas!?"
     move MANTIS_EV, [[:opacity, 0]]
     script "MGWarp.off"
-    script 'MGCodec.call(:campbell, "140.85")'
-    say "Campbell: Snake, Meryl no es ella misma. ¡No le haga daño!"
-    say "Naomi: Es Psycho Mantis, controlando a Meryl... y a sus Pokémon. Ese aura oscura es suya. La melodía es su música de control mental."
-    say "Campbell: No le ponga la mano encima. Debilite a sus Pokémon: sin ellos, Mantis no podrá seguir usándola."
-    script "MGCodec.close"
-    script "MGMantis.codec_menu"                                       # (y llamar a quien quiera antes del combate)
+    script "MGMantis.codec_menu"                                       # (llama el Coronel, en el codec del menu; despues, a quien quiera)
   }
   ev[MANTIS_SC] = event(MANTIS_SC, "Escena de Mantis", 0, 1, [page,
     page(trigger: 3, switch: SW_CMD_SCENE, list: cmds {

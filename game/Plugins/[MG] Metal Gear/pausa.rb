@@ -109,7 +109,9 @@ module MGPause
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
     [-> { $game_temp.mg_meryl_codec }, {                                # antes del combate contra Meryl, controlada por Mantis (mantis.rb)
-      campbell: ["Snake, no le haga daño a Meryl. Debilite a sus Pokémon: sin ellos, Mantis no podrá seguir usándola."],
+      campbell: ["Snake, Meryl no es ella misma. ¡No le haga daño!",
+                 "Naomi: Es Psycho Mantis, controlando a Meryl... y a sus Pokémon. Ese aura oscura es suya. La melodía es su música de control mental.",
+                 "No le ponga la mano encima. Debilite a sus Pokémon: sin ellos, Mantis no podrá seguir usándola."],
       miller: ["Está utilizando a Meryl. Usted es un experto en combates Pokémon, ¿no? Deténgala sin hacerle daño, eso es todo."],
       otacon: ["Alguien debe de estar controlando a Meryl. Haga algo por ella, Snake... sálvela.",
                "Snake: ¿Y qué debería hacer? Ni siquiera sé dónde está ese tipo.",
@@ -377,6 +379,9 @@ module MGPause
   end
 
   def contact_for(name) = CONTACTS.find { |k, _| name.to_s.start_with?(k) }&.last
+  # una llamada entrante en el codec del menu: al abrirse, ya llamando a ese contacto (como al meter el codigo Konami con Meryl)
+  def ring(name) = @ring = name
+  def take_ring = @ring.tap { @ring = nil }
 
   # Lo que dice el Coronel al llamarle (en los conductos, el Modo Intrusion, con Naomi; si no, el objetivo)
   def colonel_lines
@@ -469,7 +474,8 @@ class PokemonPauseMenu_Scene
 
   def pbShowCommands(commands)
     ret = -1
-    if MGKonami.take_pending && (i = commands.index { |c| c.to_s.start_with?("Meryl") })   # recien metido el codigo Konami: llama a Meryl
+    ring = MGPause.take_ring || (MGKonami.take_pending && "Meryl")     # una llamada entrante (MGPause.ring); recien metido el codigo Konami, Meryl
+    if ring && (i = commands.index { |c| c.to_s.start_with?(ring) })
       $game_temp.menu_last_choice = i; mg_show_contact(commands[i])
       return i
     end

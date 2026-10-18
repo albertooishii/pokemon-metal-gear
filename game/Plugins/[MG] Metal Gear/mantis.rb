@@ -191,11 +191,14 @@ module MGMantis
     MGWarp.on
   end
 
-  # antes del combate contra Meryl, el codec (el menu de pausa): se puede llamar a quien se quiera (sus llamadas de este momento, en
-  # MGPause::STORY_CALLS) y mirar el equipo; al cerrarlo, el combate
+  # antes del combate contra Meryl llama el Coronel: el codec del menu se abre ya con su llamada y despues se puede llamar a quien se
+  # quiera (las llamadas de este momento, en MGPause::STORY_CALLS) y mirar el equipo; al colgar, el combate
   def codec_menu
-    MGIntro.instructions([_INTL("Antes del combate puedes llamar por el códec a quien quieras."), _INTL("Cuando cierres el códec, empezará el combate.")])
+    pbSEPlay("MGS codec")
+    t = System.uptime
+    (Graphics.update; Input.update; pbUpdateSceneMap) while System.uptime - t < 2.2
     $game_temp.mg_meryl_codec = true
+    MGPause.ring("Coronel")
     $scene.call_menu
   ensure
     $game_temp.mg_meryl_codec = false
