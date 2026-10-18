@@ -205,6 +205,7 @@ while todo:
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
 n = F.save("almacen_b1", "Shadow Moses Nuke B1", WALK)
 pts = {"lift": [(x, 13) for x in LIFT], "lift_arrive": [(x, 14) for x in LIFT],
+       "lamps": [[cx // A, 11] for cx in LAMPS],
        "doors": {"door5": list(DOOR5), "men": list(MEN_DOOR), "women": list(WOMEN_DOOR), "office": list(OFFICE_DOOR)},
        "glass": [[d[0], d[1], d[2], (d[0], d[1]) in GLASS_IN] for d in L_DOORS + R_DOORS], "pc": [PCX, PCY], "cot": [2, 43]}
 json.dump(pts, open(OUT + "almacen_b1_points.json", "w"))

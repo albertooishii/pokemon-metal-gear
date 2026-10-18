@@ -1,13 +1,14 @@
 #===============================================================================
-# Pokemon Metal Gear: las sombras de los personajes. Una fija bajo los pies, siempre (como en Pokemon Añil: Pictures/sombra_suelo, de
-# tools/sombra_suelo.py; no en la hierba ni en el agua), y otra dinamica (las del kit Essentials-BW, "Sprite_Shadow" de Genzai
+# Pokemon Metal Gear: las sombras de los personajes. La de la luz de arriba, siempre: su silueta aplastada bajo los pies (no en la hierba
+# ni en el agua), y otra dinamica (las del kit Essentials-BW, "Sprite_Shadow" de Genzai
 # Kawakami, Rataime, Boushy y Peter O., adaptadas): cerca de una fuente de luz (focos, ventanas, PC, paneles de los ascensores, bocas de conducto...), su silueta tumbada en el
-# suelo, hacia fuera de la luz, mas oscura cuanto mas cerca; la fija se va borrando a la vez.
+# suelo, hacia fuera de la luz, mas oscura cuanto mas cerca; la de arriba se va borrando a la vez.
 #===============================================================================
 module MGShadows
   # eventos que dan luz (por su nombre) => hasta donde llega, en px
-  SOURCES = { /^Foco/ => 120, /^(Ventana|Chispas)/ => 128, /^(Boca|Rejilla)/ => 96, /^(PC|Panel del ascensor|Boton del ascensor)/ => 96 }
-  OPACITY = 100                                                         # la de la sombra pegada a la luz
+  SOURCES = { /^Foco/ => 120, /^(Ventana|Chispas)/ => 128, /^(Boca|Rejilla)/ => 96, /^(PC|Panel del ascensor|Boton del ascensor)/ => 96,
+              /^(Aplique|Lampara)/ => 176 }                       # (en lo alto de la pared: llegan hasta el suelo del pasillo)
+  OPACITY = 150                                                         # la de la sombra pegada a la luz
   CASTERS = /^(snake|genome|baker|otacon|meryl|anderson|johnny|raven|ocelot|ninja|mantis|liquid|trainer|NPC|girl|boy|Followers)/i   # (personajes; y los objetos que lanza Mantis, mantis_objetos)
   module_function
 
@@ -36,12 +37,16 @@ module MGShadows
     end
   end
 
-  def ground(spr, ch, light)                                            # (la fija: bajo los pies, tambien al saltar; se borra con la luz)
-    s = (@ground[ch.object_id] ||= Sprite.new(spr.viewport).tap { |g| g.bitmap = RPG::Cache.picture("sombra_suelo"); g.ox = g.bitmap.width / 2; g.oy = g.bitmap.height / 2 })
-    s.visible = spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0
+  # la de la luz de arriba (siempre: la luz general): su propia silueta, aplastada bajo los pies (volteada hacia abajo); se borra con la luz
+  def ground(spr, ch, light)
+    s = (@ground[ch.object_id] ||= Sprite.new(spr.viewport))
+    s.visible = spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0 && !spr.bitmap.nil?
     return if !s.visible
-    s.x, s.y, s.z = spr.x, ch.screen_y_ground - 4, spr.z - 1
-    s.opacity = spr.opacity * (1 - light)
+    s.bitmap = spr.bitmap; s.src_rect = spr.src_rect; s.ox, s.oy = spr.ox, spr.oy - feet_gap(spr)
+    s.angle = 180; s.mirror = !spr.mirror; s.zoom_y = 0.22                 # (girada y en espejo: la misma silueta, boca abajo y aplastada)
+    s.color = Color.new(20, 28, 34, 255)
+    s.x, s.y, s.z = spr.x, spr.y - feet_gap(spr) - 2, spr.z - 1        # (pegada a los pies)
+    s.opacity = 90 * (spr.opacity / 255.0) * (1 - light)
   end
 
   def shadow(spr, ch, src, cx, cy, range)
@@ -55,12 +60,22 @@ module MGShadows
     end
     s.visible = true
     s.bitmap = spr.bitmap; s.src_rect = spr.src_rect
-    s.ox, s.oy = spr.ox, spr.oy
-    s.x, s.y, s.z = spr.x, spr.y - 4, spr.z - 1
+    s.ox, s.oy = spr.ox, spr.oy - feet_gap(spr)
+    s.x, s.y, s.z = spr.x, spr.y - feet_gap(spr) - 2, spr.z - 1
     s.color = Color.new(20, 28, 34, 255)                                # (gris azulado oscuro, nada negro)
     s.opacity = OPACITY * (1 - (d / range))
     s.angle = ((57.3 * Math.atan2(dx, dy)) / 90.0).round * 90            # (en las cuatro direcciones: girada sin emborronar)
     1 - (d / range)                                                     # (lo fuerte que es la luz: borra la sombra fija)
+  end
+
+  # las filas vacias que hay bajo los pies en su fotograma (las sombras giran desde los pies, no desde el borde del fotograma)
+  def feet_gap(spr)
+    r = spr.src_rect; key = [spr.bitmap.object_id, r.x, r.y, r.width, r.height]
+    (@gaps ||= {})[key] ||= begin
+      b = spr.bitmap; g = 0
+      g += 1 while g < r.height - 1 && (0...r.width).step(2).none? { |x| b.get_pixel(r.x + x, r.y + r.height - 1 - g).alpha > 0 }
+      g
+    end
   end
 
   def reset
