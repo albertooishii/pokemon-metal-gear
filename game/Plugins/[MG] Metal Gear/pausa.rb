@@ -108,6 +108,18 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
+    [-> { $game_switches[172] }, {                                      # tras la muerte de Psycho Mantis (MGS1)
+      campbell: ["Parece que Meryl está bien. Gracias, Snake.",
+                 "Naomi: ...",
+                 "Snake, ya no queda tiempo. Tiene que darse prisa y llegar a la base subterránea.",
+                 "Debería poder ir hacia el norte desde la Sala del Comandante."],
+      miller: ["Psycho Mantis... qué tipo tan patético. Nació con las herramientas adecuadas, pero nunca supo utilizarlas..."],
+      otacon: ["Un soldado psíquico... menuda tristeza. Supongo que luchar era todo lo que sabía hacer...",
+               "Snake: ¿Está sintiendo pena por él?",
+               "Mantis tenía poderes increíbles... fantásticos. Quizás ese poder se podía haber usado para hacer feliz a la gente...",
+               "Es muy triste ver que todo ese poder se ha usado sólo para la guerra.",
+               "Snake: ..."],
+      nastasha: ["Es tan irónico. La gente trabaja como esclavos para pagar armas que nunca deben utilizarse... armas que apuntan a esa misma gente. ¡Una locura!"] }],
     [-> { $game_temp.mg_meryl_codec }, {                                # antes del combate contra Meryl, controlada por Mantis (mantis.rb)
       campbell: ["Snake, Meryl no es ella misma. ¡No le haga daño!",
                  "Naomi: Es Psycho Mantis, controlando a Meryl... y a sus Pokémon. Ese aura oscura es suya. La melodía es su música de control mental.",
