@@ -72,11 +72,12 @@ def comandante_mantis(ev)
     ev[50 + i] = event(50 + i, "Dolor de cabeza", x, hy, [page, page(trigger: 1, through: true, switch: SW_B1O_MERYL_MET, list: cmds {
       script "pbBGMPlay('Mantis')"
       script "f = MGFollow.ev; MGScene.show(#{MERYL_EV}, 'meryl', f.x, f.y, f.direction); f.instance_variable_set(:@character_name, '')"
-      script "e = $game_map.events[#{MERYL_EV}]; e.through = false; MGDetour.walk(e, $game_player.x, $game_player.y - 2); e.turn_up"   # (le adelanta por un lado)
+      script "e = $game_map.events[#{MERYL_EV}]; e.through = false; MGDetour.walk(e, $game_player.x, $game_player.y - 2); e.turn_down"   # (le adelanta por un lado y se vuelve hacia el)
       move -1, [:turn_up]
       wait 10
+      script "MGMantis.presence(#{MERYL_EV}, #{mx}, #{my + 2}, 'meryl')"   # (la presencia de Mantis llega hasta ella)
       say "Meryl: ¡La cabeza!... Ooh. ¡Me duele!"
-      script "MGMantis.presence(#{MERYL_EV}, #{mx}, #{my + 2}, 'meryl_rodillas')"
+      script meryl.("meryl_rodillas"); script "$game_map.events[#{MERYL_EV}].turn_down"   # (y se echa al suelo)
       say "Snake: ¿Qué te pasa?"
       say "Meryl: ¡No te acerques, Snake!"
       say "Snake: ¿Estás bien? ¿Qué ha pasado?"
@@ -103,7 +104,7 @@ def comandante_mantis(ev)
       switch SW_CMD_SCENE, true
     }
   }), page(switch: SW_CMD_SCENE)])
-  ev[57] = event(57, "Arcanine", rx + 1, ry, [page])                    # (el Arcanine oscuro de Meryl, que saca en la escena)
+  ev[57] = event(57, "Arcanine", rx, ry + 1, [page])                    # (el Arcanine oscuro de Meryl, que saca en la escena)
   ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A"), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)
   ev[MANTIS_EV] = event(MANTIS_EV, "Mantis", mx, my, [page, page(graphic: "mantis", switch: SW_CMD_SCENE, through: true, opacity: 0), page(switch: SW_MANTIS_DONE)])   # (sin sprite tumbado: al morir se desvanece)
   MANTIS_OBJS.each { |id| ev[id] = event(id, "Objeto", 0, 0, [page(graphic: "mantis_objetos", through: true, opacity: 0)]) }
@@ -124,11 +125,11 @@ def comandante_mantis(ev)
     script "MGMantis.possess(#{MERYL_EV}, 'meryl_ataca')"
     # saca una Poké Ball: su Arcanine, oscuro
     se "Battle throw"; wait 12; se "Open Pokeball"
-    script "MGScene.show(57, 'Followers/ARCANINE', #{rx + 1}, #{ry - 1}, 2); a = #{arcanine}; a.mg_color = Color.new(100, 40, 160, 55); a.instance_variable_set(:@step_anime, true)"
+    script "MGScene.show(57, 'Followers/ARCANINE', #{rx}, #{ry - 1}, 2); a = #{arcanine}; a.mg_color = Color.new(100, 40, 160, 55); a.instance_variable_set(:@step_anime, true)"
     script "$game_screen.start_flash(Color.new(255, 255, 255, 160), 8)"
     wait 16
     # avanza hacia Snake y el retrocede, dos veces (Mantis, flotando detras de ella)
-    move_nowait 57, [:down]; move MERYL_EV, [:down]; move -1, [:dir_fix_on, :down, :dir_fix_off]
+    move_nowait 57, [:down]; move MERYL_EV, [:down]; move -1, [:dir_fix_on, :down, :dir_fix_off]   # (el Arcanine, delante de ella)
     say "Meryl: Snake, ¿yo te gusto?"
     script float.(true)
     move MANTIS_EV, [[:opacity, 60], [:wait, 6], [:opacity, 120], [:wait, 6], [:opacity, 170]]   # (detras de ella, el cuerpo levitando de Mantis)
