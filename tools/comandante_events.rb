@@ -27,7 +27,7 @@ def comandante_events
   dx, dy, lv = CMDP["door5"]
   use = cmds {
     if_else("pbMGKeycardLevel >= #{lv}",
-      proc { se "Door enter"; move_nowait(3, OPEN_LEAF); move(4, OPEN_LEAF); switch SW_CMD_DOOR, true; script "$game_map.events[6].moveto(#{dx - 1}, #{dy + 1})" },   # (Meryl, que esperaba al lado, le sigue)
+      proc { se "Door enter"; move_nowait(3, OPEN_LEAF); move(4, OPEN_LEAF); switch SW_CMD_DOOR, true; script "$game_map.events[6].moveto(#{dx}, #{dy + 1})" },   # (Meryl, que esperaba al lado, le sigue)
       proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv}." })
   }
   leaf_door(ev, 3, dx, dy, "door_wood_l", SW_CMD_DOOR, "Puerta", use, block_gap: false, closes: false)   # (se queda abierta: Meryl entra detras)
@@ -67,7 +67,7 @@ def comandante_mantis(ev)
   # 1. el pasillo corto: a dos pasos de la puerta del B1, con Meryl detras, la melodia de Mantis; ella se adelanta y le empieza a doler la
   #    cabeza, aun de pie; la presencia de Mantis (la camara, desde dentro de la sala) baja hasta ella y se arrodilla. Despues se va junto a
   #    la puerta de madera y espera a que Snake la abra
-  wx, wy = dx - 1, dy + 1                                            # (donde espera: a la izquierda de la puerta)
+  wx, wy = dx, dy + 1                                                # (donde espera: delante de la hoja izquierda de la puerta)
   (7..10).each_with_index do |x, i|
     ev[50 + i] = event(50 + i, "Dolor de cabeza", x, hy, [page, page(trigger: 1, through: true, switch: SW_B1O_MERYL_MET, list: cmds {
       script "pbBGMPlay('Mantis')"
@@ -92,32 +92,47 @@ def comandante_mantis(ev)
   ev[56] = event(56, "Meryl", wx, wy, [page, page(graphic: "meryl", switch: SW_CMD_HEAD, list: cmds {
     whisper "Meryl", "Vamos, Mister FOX-HOUND. El Comandante nos espera."
   }), page(switch: SW_CMD_DOOR)])
-  # (Snake abre la puerta: Meryl vuelve a seguirle; dentro de la sala, tras un rato andando por ella, empieza la escena: Meryl, desde
-  #  donde vaya, se le adelanta hasta su sitio)
-  room_secs = 30                                                     # (lo que se anda por la sala con Meryl)
-  t = "$game_temp.instance_variable_get(:@mg_cmd_t)"
+  # (Snake abre la puerta: Meryl vuelve a seguirle. Cuando, tras adentrarse en la sala, vuelve hacia la puerta como para salir (aun lejos
+  #  de ella), empieza la escena: Meryl echa a correr hacia la mesa)
+  armed = "$game_temp.instance_variable_get(:@mg_cmd_armed)"
   ev[54] = event(54, "Escena de la sala", 0, 2, [page, page(trigger: 4, switch: SW_CMD_DOOR, list: cmds {
-    if_script("!#{t} && $game_player.y < #{dy - 2}") { script "$game_temp.instance_variable_set(:@mg_cmd_t, System.uptime)" }
-    if_script("#{t} && System.uptime - #{t} > #{room_secs} && !$game_player.moving?") {
-      script "$game_temp.instance_variable_set(:@mg_cmd_t, nil)"
-      script "f = $game_map.events[6]; MGScene.show(#{MERYL_EV}, 'meryl', f.x, f.y, f.direction)"
+    if_script("!#{armed} && $game_player.y <= #{sy - 3}") { script "$game_temp.instance_variable_set(:@mg_cmd_armed, true)" }
+    if_script("#{armed} && $game_player.y >= #{sy} && $game_player.direction == 2") {
+      script "$game_temp.instance_variable_set(:@mg_cmd_armed, nil)"
+      script "f = $game_map.events[6]; MGScene.show(#{MERYL_EV}, 'meryl', f.x, f.y, f.direction); f.instance_variable_set(:@character_name, '')"
       switch SW_CMD_SCENE, true
     }
   }), page(switch: SW_CMD_SCENE)])
+  ev[57] = event(57, "Arcanine", rx + 1, ry, [page])                    # (el Arcanine oscuro de Meryl, que saca en la escena)
   ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A"), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)
   ev[MANTIS_EV] = event(MANTIS_EV, "Mantis", mx, my, [page, page(graphic: "mantis", switch: SW_CMD_SCENE, through: true, opacity: 0), page(switch: SW_MANTIS_DONE)])   # (sin sprite tumbado: al morir se desvanece)
   MANTIS_OBJS.each { |id| ev[id] = event(id, "Objeto", 0, 0, [page(graphic: "mantis_objetos", through: true, opacity: 0)]) }
   face = ->(id) { "e = $game_map.events[#{id}]; p = $game_player; dx = e.x - p.x; dy = e.y - p.y; p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))" }   # (Snake mira hacia el)
-  float = ->(on) { "$game_map.events[#{MANTIS_EV}].instance_variable_set(:@mg_rise, #{on ? -10 : 0})" }   # (levita: charcos.rb)
+  float = ->(on) { "$game_map.events[#{MANTIS_EV}].instance_variable_set(:@mg_rise, #{on ? -18 : 0})" }   # (levita: charcos.rb)
+  arcanine = "$game_map.events[57]"
+  ex, ey = rx + 2, ry - 1                                            # (Mantis, vencido, en el final)
   intro = proc {                                                     # Meryl controlada y la aparicion de Mantis
     script "$PokemonGlobal.mg_entrance = [#{COMANDANTE}, #{dx}, #{dy - 3}, 8]"   # (si cae, CONTINUAR le deja a la entrada de la sala)
     script "pbBGMPlay('Mantis')"
-    script "e = $game_map.events[#{MERYL_EV}]; e.through = false; MGDetour.walk(e, #{rx}, #{ry}); e.turn_down"   # (entra delante de el)
-    script "MGDetour.walk($game_player, #{sx}, #{sy}); $game_player.turn_up"
-    script meryl.("meryl_ataca"); script "$game_map.events[#{MERYL_EV}].turn_down"
+    # echa a correr hasta la mesa grande, grita y Mantis la vuelve a poseer (la vista, distorsionada hasta que llama el Coronel)
+    script "MGDetour.run($game_map.events[#{MERYL_EV}], #{rx}, #{ry - 2}, 5)"   # (corre; Snake, tras ella)
+    script "MGDetour.walk($game_player, #{sx}, #{sy - 2}); $game_player.turn_up"
+    wait_moves
+    script "e = $game_map.events[#{MERYL_EV}]; e.through = false; e.move_speed = 3; e.turn_down"
+    script "MGCam.look(#{rx}, #{ry}, 0.6)"                               # (que se vean Meryl, Mantis detras y Snake)
+    say "Meryl: ¡Aaaaah!"
+    script "MGMantis.possess(#{MERYL_EV}, 'meryl_ataca')"
+    # saca una Poké Ball: su Arcanine, oscuro
+    se "Battle throw"; wait 12; se "Open Pokeball"
+    script "MGScene.show(57, 'Followers/ARCANINE', #{rx + 1}, #{ry - 1}, 2); a = #{arcanine}; a.mg_color = Color.new(100, 40, 160, 55); a.instance_variable_set(:@step_anime, true)"
+    script "$game_screen.start_flash(Color.new(255, 255, 255, 160), 8)"
+    wait 16
+    # avanza hacia Snake y el retrocede, dos veces (Mantis, flotando detras de ella)
+    move_nowait 57, [:down]; move MERYL_EV, [:down]; move -1, [:dir_fix_on, :down, :dir_fix_off]
     say "Meryl: Snake, ¿yo te gusto?"
     script float.(true)
-    move MANTIS_EV, [[:opacity, 40], [:wait, 6], [:opacity, 90]]      # (detras de ella, el cuerpo levitando de Mantis)
+    move MANTIS_EV, [[:opacity, 60], [:wait, 6], [:opacity, 120], [:wait, 6], [:opacity, 170]]   # (detras de ella, el cuerpo levitando de Mantis)
+    move_nowait 57, [:down]; move_nowait MANTIS_EV, [:down]; move MERYL_EV, [:down]; move -1, [:dir_fix_on, :down, :dir_fix_off]
     say "Snake: Pero... ¡Qué coño!"
     say "Meryl: ¿Yo te gusto? ¡Abrázame, Snake!"
     say "Snake: ¿¡Qué te pasa!?"
@@ -125,6 +140,7 @@ def comandante_mantis(ev)
     say "Snake: ¿Quién eres?"
     say "Mantis: ¿Uh? ¿¡No te gustan las chicas!?"
     move MANTIS_EV, [[:opacity, 0]]
+    script "MGWarp.off"
     script 'MGCodec.call(:campbell, "140.85")'
     say "Campbell: Snake, Meryl no es ella misma. No use el arma."
     say "Naomi: Es Psycho Mantis, controlando a Meryl. La melodía es su música de control mental."
@@ -143,7 +159,7 @@ def comandante_mantis(ev)
           if_else('TrainerBattle.start(:MERYLMANTIS, "controlada")', proc { self_switch "C", true },
                   proc { exit_event })                               # (si pierde: game over, gameover.rb; vuelve a la entrada de la sala)
         }
-        script meryl.("meryl_desmayada")
+        script meryl.("meryl_desmayada"); script "#{arcanine}.instance_variable_set(:@character_name, '')"
         script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = true"
         say "Mantis: ¡Mujer inútil!"
         move MANTIS_EV, [[:opacity, 60]]
@@ -179,7 +195,7 @@ def comandante_mantis(ev)
       script "MGPort.stop"
       script "pbBGMStop(1.0)"
       script float.(false)
-      script "$game_map.events[#{MANTIS_EV}].opacity = 255; $game_map.events[#{MANTIS_EV}].turn_down"
+      script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{ex}, #{ey}); e.opacity = 255; e.turn_down"   # (a un lado de Meryl, que sigue en el suelo)
       script 'MGCodec.open(:campbell, "140.85")'
       say "Snake: Coronel, su sobrina ya no corre peligro."
       say "Campbell: Gracias Snake. Le debo una."
@@ -191,14 +207,14 @@ def comandante_mantis(ev)
       say "Snake: Está bien Coronel, tiene razón."
       say "Naomi: ..."
       script "MGCodec.close"
-      script "MGDetour.walk($game_player, #{mx}, #{my + 2}); $game_player.turn_up"   # (a una casilla: Mantis es alto y le taparia)
+      script "MGDetour.walk($game_player, #{ex}, #{ey + 2}); $game_player.turn_up"   # (a una casilla: Mantis es alto y le taparia)
       say "Mantis: Yo... no fui capaz de leer el futuro..."
       say "Snake: Un hombre fuerte no necesita leer su futuro. Crea el suyo propio."
       say "Mantis: Tal vez sí... Pero yo leeré tu futuro... Para llegar a la base subterránea de mantenimiento de Metal Gear, tienes que pasar por esa puerta oculta. Hay una puerta oculta detrás de esa librería. La ruta por tierra... está bloqueada por glaciares. Pasa las torres de comunicaciones... y luego utiliza el pasaje de la torre."
       say "Snake: ¿Por qué me dices todo eso?"
       say "Mantis: Sé leer la mente de la gente. En mi vida, he leído los pasados, presentes y futuros de miles y miles y miles de hombres y mujeres..."
       script meryl.("meryl"); script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = false"
-      script "MGDetour.walk($game_map.events[#{MERYL_EV}], #{mx - 1}, #{my + 2}); $game_map.events[#{MERYL_EV}].turn_up"   # (Meryl se despierta y se acerca)
+      script "MGDetour.walk($game_map.events[#{MERYL_EV}], #{ex - 1}, #{ey + 2}); $game_map.events[#{MERYL_EV}].turn_up"   # (Meryl se despierta y se acerca)
       say "Meryl: ¡Qué asco!"
       say "Mantis: Y toda mente que yo he leído estaba ocupada por el mismo objeto único de obsesión. Ese egoísta y atávico deseo de transmitir la propia semilla... algo que me pone enfermo. Todo ser viviente en este planeta existe solo para transmitir su ADN. Estamos diseñados así. Por esa razón existe la guerra."
       say "Mantis: Pero tú eres distinto... Eres como nosotros. No tienes pasado, ni futuro. Vivimos en el momento. Los humanos no fueron creados para hacerse felices los unos a los otros. Desde el momento en que llegamos a este mundo, estamos destinados únicamente a provocar dolor y miseria."

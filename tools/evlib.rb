@@ -71,7 +71,7 @@ end
 def cmds(&b) = (x = Cmds.new; x.instance_eval(&b); x.done)
 
 # ruta: [:down, :down, [:wait, 40], ...]
-MOVES = { down: 1, left: 2, right: 3, up: 4, turn_down: 16, turn_left: 17, turn_right: 18, turn_up: 19, through_on: 37, through_off: 38, dir_fix_on: 35, dir_fix_off: 36, walk_anim_on: 31, walk_anim_off: 32, on_top_on: 39, on_top_off: 40 }
+MOVES = { down: 1, left: 2, right: 3, up: 4, backward: 13, turn_down: 16, turn_left: 17, turn_right: 18, turn_up: 19, through_on: 37, through_off: 38, dir_fix_on: 35, dir_fix_off: 36, walk_anim_on: 31, walk_anim_off: 32, on_top_on: 39, on_top_off: 40 }
 ARG_MOVES = { wait: 15, speed: 29, opacity: 42 }   # [:wait, n], [:speed, n], [:opacity, n]
 def route(steps, repeat: true)
   r = dup(MR)

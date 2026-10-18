@@ -228,7 +228,7 @@ ITEMS = {"TM04": (2, OY + 4), "TM16": (10, OY + 3), "TM33": (15, OY + 3), "TM44"
 for c in list(ITEMS.values()) + [(PASS[0], OY + 3), (PASS[1], OY + 3), (8, 15), (8, 19), (8, 27)]: assert c in seen, f"no se llega a {c}"
 n = F.save("comandante", "Shadow Moses Commander", WALK)
 json.dump({"exit": [[x, BOT - 1] for x in MAT], "cave": [[x, 2] for x in (12, 13)], "passage": [[x, OY + 2] for x in PASS], "bookcase": [PASS[0], OY + 3],
-           "door5": list(DOOR5), "items": ITEMS, "mantis": [8, 14], "meryl": [8, 18], "snake": [8, 20], "headache": [8, BOT - 3]},
+           "door5": list(DOOR5), "items": ITEMS, "mantis": [8, DY + 2], "meryl": [8, DY + 4], "snake": [8, DY + 8], "headache": [8, BOT - 3]},
           open(OUT + "comandante_points.json", "w"))
 # vistas para el autor: el original al lado del nuestro (con la libreria en su sitio) y la libreria apartada
 m = Image.open(OUT + "comandante_preview.png").convert("RGBA")

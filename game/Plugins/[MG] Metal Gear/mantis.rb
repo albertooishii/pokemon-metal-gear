@@ -163,31 +163,31 @@ module MGMantis
     @marks = OBJ_EVS.map { mark_sprite }
   end
 
-  # su presencia se apodera de Meryl (el pasillo corto): la camara aparece dentro de la sala (fx, fy), distorsionada (ondas y tinte morado),
-  # se queda un momento y baja deprisa hasta ella; al llegar, se arrodilla (pose) y la camara vuelve a Snake
-  def presence(id, fx, fy, pose)
+  # su presencia se apodera de Meryl (el pasillo corto): la camara aparece dentro de la sala (fx, fy), distorsionada, se queda un momento y
+  # baja deprisa hasta ella; al llegar, la posee (possess) y, si no sigue poseida (keep), la vista vuelve a la normalidad
+  def presence(id, fx, fy, pose, keep: false)
     e = $game_map.events[id]; m = $game_map
-    w, h = Graphics.width, Graphics.height
-    vp = Viewport.new(0, 0, w, h); vp.z = 99_999
-    spr = Sprite.new(vp); spr.ox = w / 2; spr.x = w / 2; spr.zoom_x = 1.04   # (algo mas ancha: las ondas no dejan ver los bordes)
-    spr.wave_amp = 5; spr.wave_length = 96; spr.wave_speed = 600; spr.color = Color.new(110, 50, 160, 80)
     x0, y0 = MGCam.target(fx, fy); x1, y1 = MGCam.target(e.x, e.y)
-    pbSEPlay("Saint6", 70, 60); $game_screen.start_flash(Color.new(150, 80, 200, 200), 12)
+    MGWarp.on; pbSEPlay("Saint6", 70, 60); $game_screen.start_flash(Color.new(150, 80, 200, 200), 12)
     hold, dive = 0.7, 0.7; t0 = System.uptime
     loop do
       t = System.uptime - t0
       k = ((t - hold) / dive).clamp(0.0, 1.0); k *= k                     # (quieta y despues cada vez mas deprisa, hacia ella)
       m.display_x = (x0 + ((x1 - x0) * k)).round; m.display_y = (y0 + ((y1 - y0) * k)).round
-      pbUpdateSceneMap
-      spr.visible = false; bmp = Graphics.snap_to_bitmap; spr.visible = true
-      spr.bitmap&.dispose; spr.bitmap = bmp; spr.update
-      Graphics.update; Input.update
+      Graphics.update; Input.update; pbUpdateSceneMap
       break if t >= hold + dive
     end
-    e.instance_variable_set(:@character_name, pose); e.turn_down
-    $game_screen.start_flash(Color.new(150, 80, 200, 220), 16)
-    spr.bitmap&.dispose; spr.dispose; vp.dispose
+    possess(id, pose)
+    MGWarp.off if !keep
     MGCam.back(0.5)
+  end
+
+  # la posee: destello morado, su pose y la vista distorsionada (MGWarp, hasta MGWarp.off)
+  def possess(id, pose)
+    e = $game_map.events[id]
+    e.instance_variable_set(:@character_name, pose); e.turn_down
+    pbSEPlay("Saint6", 80, 50); $game_screen.start_flash(Color.new(150, 80, 200, 220), 16)
+    MGWarp.on
   end
 
   # su lectura de mente (MGS1: rompe la cuarta pared leyendo la tarjeta de memoria; aqui, la partida): las frases del guion espanol,
@@ -462,3 +462,55 @@ EventHandlers.add(:on_trainer_load, :mg_mantis_hits,
     tr.party.each { |pk| pk.hp = pk.totalhp - (pk.totalhp * MGMantis.hits / 10) }
   }
 )
+
+# La vista distorsionada de Mantis (ondas y tinte morado), mientras dura: cada fotograma, una foto de la pantalla sin los mensajes
+# (las ventanas se ocultan un instante) en un sprite con ondas, por encima del mapa y por debajo de los mensajes
+module MGWarp
+  module_function
+
+  def on? = !!@spr && !@spr.disposed?
+  def on
+    return if on?
+    w, h = Graphics.width, Graphics.height
+    @vp = Viewport.new(0, 0, w, h); @vp.z = 99_998
+    @spr = Sprite.new(@vp); @spr.ox = w / 2; @spr.x = w / 2; @spr.zoom_x = 1.04   # (algo mas ancha: las ondas no dejan ver los bordes)
+    @spr.wave_amp = 5; @spr.wave_length = 96; @spr.wave_speed = 600; @spr.color = Color.new(110, 50, 160, 70)
+    @wins = []
+  end
+
+  def off
+    return if !on?
+    @spr.bitmap&.dispose; @spr.dispose; @vp.dispose; @spr = @vp = @wins = nil
+  end
+
+  def track(win) = (@wins << win if on?)
+
+  def tick
+    return if !on? || @busy
+    @busy = true
+    @wins.reject!(&:disposed?); shown = @wins.select(&:visible); shown.each { |w| w.visible = false }
+    @spr.visible = false; bmp = Graphics.snap_to_bitmap; @spr.visible = true
+    shown.each { |w| w.visible = true }
+    @spr.bitmap&.dispose; @spr.bitmap = bmp; @spr.update
+  ensure
+    @busy = false
+  end
+end
+
+class SpriteWindow
+  alias __mg_warp_initialize initialize unless method_defined?(:__mg_warp_initialize) || private_method_defined?(:__mg_warp_initialize)
+  def initialize(*args)
+    __mg_warp_initialize(*args)
+    MGWarp.track(self)
+  end
+end
+
+module Graphics
+  class << self
+    alias __mg_warp_update update unless method_defined?(:__mg_warp_update) || private_method_defined?(:__mg_warp_update)
+    def update(*args)
+      MGWarp.tick
+      __mg_warp_update(*args)
+    end
+  end
+end
