@@ -12,6 +12,7 @@ SW_MANTIS_DONE = 172                                             # Mantis, venci
 CMDP = JSON.parse(File.read("work/blocks/comandante_points.json"))
 CMD_BOOK, CMD_BOOK_OPEN, CMD_BOOK_GAP = 20, 21, 22               # la libreria (en su sitio y apartada) y el hueco de su derecha
 SW_CMD_HEAD = 173                                                # el dolor de cabeza de Meryl en el pasillo corto (ya ha entrado en la sala)
+SW_MANTIS_GONE = 176                                             # su cuerpo ya no esta (al salir de la sala tras su muerte: MG_ON_LEAVE)
 SW_CMD_IN = 175                                                  # Snake ha abierto la puerta de madera: Meryl entra con el
 SW_CMD_SCENE = 174                                               # Snake ha entrado en la sala: la escena de Mantis
 MANTIS_SC, MANTIS_EV, MERYL_EV = 60, 61, 62                      # (los de mantis.rb: MGMantis::SCENE_EV...)
@@ -105,13 +106,20 @@ def comandante_mantis(ev)
       switch SW_CMD_SCENE, true
     }
   }), page(switch: SW_CMD_SCENE)])
-  ev[57] = event(57, "Arcanine", rx, ry + 1, [page])                    # (el Arcanine oscuro de Meryl, que saca en la escena)
+  ev[57] = event(57, "Arcanine", rx, ry + 1, [page])
+  # su cuerpo, tirado con la mascara, donde muere, hasta que se sale de la sala (y se vuelve)
+  ev[58] = event(58, "Mantis", rx - 2, ry, [page, page(graphic: "mantis_tirado", switch: SW_MANTIS_DONE, dir_fix: true, list: cmds { say "Psycho Mantis... Ya no respira." }), page(switch: SW_MANTIS_GONE)])                    # (el Arcanine oscuro de Meryl, que saca en la escena)
   ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A", step_anime: true), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)
   ev[MANTIS_EV] = event(MANTIS_EV, "Mantis", mx, my, [page, page(graphic: "mantis", switch: SW_CMD_SCENE, through: true, opacity: 0), page(switch: SW_MANTIS_DONE)])   # (sin sprite tumbado: al morir se desvanece)
   MANTIS_OBJS.each { |id| ev[id] = event(id, "Objeto", 0, 0, [page(graphic: "mantis_objetos", through: true, opacity: 0)]) }
   face = ->(id) { "e = $game_map.events[#{id}]; p = $game_player; dx = e.x - p.x; dy = e.y - p.y; p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))" }   # (Snake mira hacia el)
   float = ->(on) { "$game_map.events[#{MANTIS_EV}].instance_variable_set(:@mg_rise, #{on ? -18 : 0})" }   # (levita: charcos.rb)
   arcanine = "$game_map.events[57]"
+  mask = ->(g) { proc {                                              # (Snake se agacha junto a Mantis y le quita o le pone la mascara)
+    move -1, [:up, [:wait, 8]]
+    script "MGMantis.pose($game_map.events[#{MANTIS_EV}], '#{g}')"; se "MGS item equip"; wait 12
+    move -1, [:dir_fix_on, :down, :dir_fix_off]
+  } }
   ex, ey = rx - 2, ry                                                # (Mantis, vencido, en el final: a la izquierda de Meryl)
   intro = proc {                                                     # Meryl controlada y la aparicion de Mantis
     script "$PokemonGlobal.mg_entrance = [#{COMANDANTE}, #{dx}, #{dy - 3}, 8]"   # (si cae, CONTINUAR le deja a la entrada de la sala)
@@ -223,6 +231,7 @@ def comandante_mantis(ev)
       say "Mantis: Sé leer la mente de la gente. En mi vida, he leído los pasados, presentes y futuros de miles y miles y miles de hombres y mujeres..."
       script meryl.("meryl"); script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = false"
       script "$game_map.events[#{MERYL_EV}].turn_left"                # (Meryl se levanta en su sitio, a la derecha de Mantis)
+      instance_exec(&mask.("mantis_tirado_cara"))                       # (Snake le quita la mascara)
       say "Meryl: ¡Qué asco!"
       say "Mantis: Y toda mente que yo he leído estaba ocupada por el mismo objeto único de obsesión. Ese egoísta y atávico deseo de transmitir la propia semilla... algo que me pone enfermo. Todo ser viviente en este planeta existe solo para transmitir su ADN. Estamos diseñados así. Por esa razón existe la guerra."
       say "Mantis: Pero tú eres distinto... Eres como nosotros. No tienes pasado, ni futuro. Vivimos en el momento. Ese es nuestro único propósito. Los humanos no fueron creados para hacerse felices los unos a los otros. Desde el momento en que llegamos a este mundo, estamos destinados únicamente a provocar dolor y miseria."
@@ -240,12 +249,15 @@ def comandante_mantis(ev)
       say "Snake: ¿Un lugar importante?"
       say "Mantis: Sí, un lugar importante. Pero no sé si vuestros futuros van de la mano. Una última voluntad..."
       say "Snake: ¿Y cuál es?"
-      say "Mantis: Antes de morir... Quiero estar a solas. Que me dejen solo en mi propio mundo... Ahora os abriré la puerta. Si queréis hallar vuestro futuro, cruzad el umbral."
+      say "Mantis: Mi máscara, colócamela."
+      say "Snake: Ok..."
+      instance_exec(&mask.("mantis_tirado"))                            # (se la vuelve a poner)
+      say "Mantis: Así, los pensamientos de los demás se introducen en mi mente. Antes de morir... Quiero estar a solas. Que me dejen solo en mi propio mundo... Ahora os abriré la puerta. Si queréis hallar vuestro futuro, cruzad el umbral."
       script "MGCam.look(#{bx}, #{by})"                                  # (la camara, a la libreria que se aparta)
       se "Saint6"; script "$game_screen.start_shake(3, 10, 20)"
       move CMD_BOOK, [:through_on, [:speed, 2], :right, :right]          # (la libreria se aparta, como por arte de magia)
       say "Mantis: Es la primera vez... que uso mi poder... para ayudar a alguien. Es extraño... siento... algo... bonito."
-      move MANTIS_EV, [[:opacity, 180], [:wait, 6], [:opacity, 100], [:wait, 6], [:opacity, 0]]   # (muere)
+      wait 40                                                           # (muere; su cuerpo se queda, el evento de abajo)
       switch SW_MANTIS_DONE, true
       script "MGCam.back"
       wait 30

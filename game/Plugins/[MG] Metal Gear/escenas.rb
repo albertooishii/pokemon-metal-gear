@@ -531,8 +531,8 @@ end
 
 # Cambios que se ven al volver a un mapa (como en Pokemon, no delante del jugador): al salir del mapa, si esta encendido
 # el primer interruptor, se enciende el segundo. B1: se llevan el cuerpo del Jefe DARPA y Johnny se encierra en el lavabo;
-# Canon: tras vencer a Raven, el artillero inconsciente ya no esta
-MG_ON_LEAVE = { 86 => { 119 => 140, 122 => 141 }, 91 => { 133 => 143 } }
+# Canon: tras vencer a Raven, el artillero inconsciente ya no esta; Sala del Comandante: el cuerpo de Mantis
+MG_ON_LEAVE = { 86 => { 119 => 140, 122 => 141 }, 91 => { 133 => 143 }, 97 => { 172 => 176 } }
 EventHandlers.add(:on_enter_map, :mg_on_leave, proc { |old|
   (MG_ON_LEAVE[old] || {}).each { |on, sw| $game_switches[sw] = true if $game_switches[on] }
 })
