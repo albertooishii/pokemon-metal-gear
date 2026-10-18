@@ -77,6 +77,14 @@ class Battle::Scene
     @sprites["cmdBar_bg"].visible = false if @sprites["cmdBar_bg"]
   end
 
+  # Snake de espaldas, mas abajo: su dibujo acaba donde la pantalla, asi se le ve el cuerpo a traves del panel (no se corta en su borde)
+  alias __mg_panel_pbCreateTrainerBackSprite pbCreateTrainerBackSprite unless method_defined?(:__mg_panel_pbCreateTrainerBackSprite)
+  def pbCreateTrainerBackSprite(*args)
+    __mg_panel_pbCreateTrainerBackSprite(*args)
+    t = @sprites["player_#{args[0] + 1}"]
+    t.y = Graphics.height if t&.bitmap                                  # (la animacion de entrada fija el origen abajo: se mueve la posicion)
+  end
+
   alias __mg_panel_pbInitSprites pbInitSprites unless method_defined?(:__mg_panel_pbInitSprites)
   def pbInitSprites
     __mg_panel_pbInitSprites
