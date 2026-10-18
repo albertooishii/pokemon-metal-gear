@@ -63,23 +63,25 @@ def comandante_mantis(ev)
   mx, my = CMDP["mantis"]; rx, ry = CMDP["meryl"]; sx, sy = CMDP["snake"]; hx, hy = CMDP["headache"]
   dx, dy, = CMDP["door5"]; bx, by = CMDP["bookcase"]
   meryl = ->(g) { "e = $game_map.events[#{MERYL_EV}]; e.instance_variable_set(:@character_name, '#{g}')" }
-  # 1. el pasillo corto: al pasar por su mitad con Meryl detras, la melodia de Mantis y el dolor de cabeza; ella abre la puerta y entra
+  # 1. el pasillo corto: a un par de pasos de la puerta, con Meryl detras, la melodia de Mantis; ella se adelanta, le da el dolor de cabeza
+  #    delante de Snake y despues abre la puerta y entra
   (7..10).each_with_index do |x, i|
     ev[50 + i] = event(50 + i, "Dolor de cabeza", x, hy, [page, page(trigger: 1, through: true, switch: SW_B1O_MERYL_MET, list: cmds {
       script "pbBGMPlay('Mantis')"
-      script "f = MGFollow.ev; f.instance_variable_set(:@character_name, 'meryl_rodillas'); f.turn_down if f"   # (de rodillas, detras de Snake)
-      move -1, [:turn_down]
+      script "f = MGFollow.ev; MGScene.show(#{MERYL_EV}, 'meryl', f.x, f.y, f.direction); f.instance_variable_set(:@character_name, '')"
+      script "e = $game_map.events[#{MERYL_EV}]; e.through = false; MGDetour.walk(e, $game_player.x, $game_player.y - 2); e.turn_up"   # (le adelanta por un lado)
+      script meryl.("meryl_rodillas"); script "$game_map.events[#{MERYL_EV}].turn_down"   # (de rodillas, delante de el)
+      move -1, [:turn_up]
       say "Meryl: ¡La cabeza!... Ooh. ¡Me duele!"
       say "Snake: ¿Qué te pasa?"
       say "Meryl: ¡No te acerques, Snake!"
       say "Snake: ¿Estás bien? ¿Qué ha pasado?"
       wait 20
-      script "f = MGFollow.ev; f.instance_variable_set(:@character_name, 'meryl') if f"
+      script meryl.("meryl")
       whisper "Meryl", "Todo bien."                                       # (con la voz distorsionada: letra pequena)
       whisper "Meryl", "Ok. Vamos, Mister FOX-HOUND. El Comandante nos espera."
-      # pasa delante de Snake, abre la puerta de madera (la tarjeta 5 es suya) y entra; la puerta tarda en cerrarse
-      script "f = MGFollow.ev; MGScene.show(#{MERYL_EV}, 'meryl', f.x, f.y, f.direction); f.instance_variable_set(:@character_name, '')"
-      script "e = $game_map.events[#{MERYL_EV}]; e.through = false; MGDetour.walk(e, #{dx}, #{dy + 1}); e.turn_up; e.through = true"   # (rodea a Snake)
+      # abre la puerta de madera (la tarjeta 5 es suya) y entra; la puerta tarda en cerrarse
+      script "e = $game_map.events[#{MERYL_EV}]; MGDetour.walk(e, #{dx}, #{dy + 1}); e.turn_up; e.through = true"
       se "Door enter"; move_nowait(3, OPEN_LEAF); move(4, OPEN_LEAF); switch SW_CMD_DOOR, true
       move MERYL_EV, [:up, :up, :up, :up, [:wait, 10]]
       script "$game_map.events[#{MERYL_EV}].moveto(#{rx}, #{ry}); $game_map.events[#{MERYL_EV}].turn_down"
