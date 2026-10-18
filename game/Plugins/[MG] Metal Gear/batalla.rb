@@ -61,17 +61,18 @@ Settings.send(:remove_const, :POISON_IN_FIELD); Settings::POISON_IN_FIELD = true
 #===============================================================================
 # El panel de abajo del combate (el cuadro de mensajes y los menus de ordenes, ataques y objetivo), semitransparente: los fondos son de
 # pantalla completa (512x384, como en Pokemon Añil: tools/battle/fondo_completo.py) y debajo se ve la sala. La franja del fondo (*_message),
-# que iba debajo de todo, ya no hace falta. Tu Pokemon y su plataforma, mas abajo (se ven a traves del panel)
+# que iba debajo de todo, ya no hace falta. Tu plataforma, mas abajo: que tu Pokemon la pise
 #===============================================================================
 MG_PANEL_OPACITY = 165
 
 class Battle::Scene
-  remove_const(:PLAYER_BASE_Y); PLAYER_BASE_Y = Settings::SCREEN_HEIGHT - 40   # (en Essentials, - 80)
+  MG_PLAYER_BASE_DROP = 64                                            # (tu plataforma, mas abajo: tu Pokemon la pisa)
 
   alias __mg_panel_pbCreateBackdropSprites pbCreateBackdropSprites unless method_defined?(:__mg_panel_pbCreateBackdropSprites)
   def pbCreateBackdropSprites
     __mg_panel_pbCreateBackdropSprites
     @sprites["cmdBar_bg"].visible = false if @sprites["cmdBar_bg"]
+    @sprites["base_0"].y += MG_PLAYER_BASE_DROP if @sprites["base_0"]
   end
 
   # Snake de espaldas, mas abajo: su dibujo acaba donde la pantalla, asi se le ve el cuerpo a traves del panel (no se corta en su borde)
