@@ -25,7 +25,12 @@ module MGShadows
     end
     (sprites + [player].compact).each do |spr|
       ch = spr.character
-      next if !ch || ch.character_name !~ CASTERS
+      next if !ch
+      if ch.character_name !~ CASTERS                                   # (sin grafico de personaje, p. ej. escondido en una escena:
+        @ground[ch.object_id]&.visible = false                          #   fuera tambien sus sombras, que si no se quedan en el suelo)
+        @shadows.each { |(oid, _), sh| sh.visible = false if oid == ch.object_id }
+        next
+      end
       light = centers.map { |src, cx, cy, range| shadow(spr, ch, src, cx, cy, range) }.max || 0
       ground(spr, ch, light)
     end
