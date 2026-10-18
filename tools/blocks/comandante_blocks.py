@@ -133,8 +133,8 @@ sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(OUT + "lib
 # el escritorio del Comandante (caoba, mostrador de B/N), dos de fondo, sobre la alfombra; encima, la pantalla verdeazulada (MGS1)
 # tumbada, papeles y la lampara de mesa; la silla, detras
 MAHOGANY = ((118, 72, 48), (150, 98, 68), (70, 40, 26), (88, 52, 34), (58, 32, 20))
-DY = OY + 4
-F.block(7, OY + 3, 1, 1); office_chair(F, 8, OY + 3, facing=2)                  # (de cara: detras del escritorio; a su izquierda no se llega)
+DY = OY + 5                                                                     # (una fila separada de la pared: se pasa por detras, junto a los cuadros)
+office_chair(F, 8, DY - 1, facing=2)                                            # (de cara: detras del escritorio)
 bw_counter(F, cells(5, DY, 11, DY + 1), colors=MAHOGANY)
 SX = 5 * A + 4
 R(SX, DY * A + 2, SX + 20, DY * A + 12, "#2a3134"); R(SX + 2, DY * A + 3, SX + 18, DY * A + 10, "#4fb0a8"); R(SX + 2, DY * A + 3, SX + 18, DY * A + 4, "#a8ece4")
@@ -222,8 +222,7 @@ while todo:
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
-ITEMS = {"TM04": (2, OY + 4), "TM16": (10, OY + 3), "TM33": (15, OY + 3), "TM44": (13, OY + 5), "TM48": (5, OY + 11), "TM85": (15, OY + 13),
-         "TM92": (2, OY + 14), "TWISTEDSPOON": (11, OY + 14), "DAWNSTONE": (3, OY + 12),
+ITEMS = {"TWISTEDSPOON": (11, OY + 14), "DAWNSTONE": (3, OY + 12),
          "RATION": (13, 3), "AMMO1": (13, 4), "AMMO2": (13, 5)}                   # (en el pasillo de la Cueva, como en MGS1; todo en la columna de la derecha)
 for c in list(ITEMS.values()) + [(PASS[0], OY + 3), (PASS[1], OY + 3), (8, 15), (8, 19), (8, 27)]: assert c in seen, f"no se llega a {c}"
 n = F.save("comandante", "Shadow Moses Commander", WALK)
