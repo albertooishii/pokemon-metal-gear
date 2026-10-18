@@ -11,7 +11,8 @@ G = "game/Graphics/Transitions/"
 # (los bustos: Graphics/Trainers/busts/, aparte del cuerpo; tambien los usa la ficha de entrenador)
 VS = {"OCELOT": ("game/Graphics/Trainers/busts/OCELOT.png", (2, 2), (46, 30, 24), (226, 210, 196)),   # (el marron de su abrigo)
       "RAVEN": ("game/Graphics/Trainers/busts/RAVEN.png", (14, 0), (44, 52, 30), (214, 216, 190)),   # (el verde oliva de sus pantalones)
-      "NINJA": ("game/Graphics/Trainers/busts/NINJA.png", (4, 3), (22, 34, 76), (226, 168, 112))}    # (el azul de su traje y el cobre de sus placas)
+      "NINJA": ("game/Graphics/Trainers/busts/NINJA.png", (4, 3), (22, 34, 76), (226, 168, 112)),    # (el azul de su traje y el cobre de sus placas)
+      "PSYCHOMANTIS": ("game/Graphics/Trainers/busts/MANTIS.png", (3, 0), (30, 38, 46), (214, 196, 180))}   # (el gris azulado de su traje y su piel palida)
 
 base = np.array(Image.open(G + "hgss_vsBar_ROCKETBOSS.png").convert("RGBA")).astype(float)
 lum = (0.3 * base[..., 0] + 0.59 * base[..., 1] + 0.11 * base[..., 2]) / 255

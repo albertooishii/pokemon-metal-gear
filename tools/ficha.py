@@ -31,7 +31,7 @@ ta[mid:, :, :3] = np.where(ta[mid:, :, 3:4] > 0, [196, 210, 206], ta[mid:, :, :3
 card.alpha_composite(Image.fromarray(ta))
 card.save(OUT + "card.png")
 # jefes (en orden): nombre que se ve y busto (centro x, arriba y y ancho del recorte de la cabeza, en sus pixeles)
-BOSSES = [("OCELOT", (45, 4, 40)), ("NINJA", (52, 4, 40)), ("MANTIS", None), ("WOLF", None), ("RAVEN", (62, 0, 40)),
+BOSSES = [("OCELOT", (45, 4, 40)), ("NINJA", (52, 4, 40)), ("MANTIS", (51, 0, 40)), ("WOLF", None), ("RAVEN", (62, 0, 40)),
           ("LIQUID", None)]                                              # (FOX-HOUND, con el Ninja en vez de Decoy Octopus)
 shape = Image.open(K + "leaderfaces.png").convert("RGBA").crop((0, 0, 64, 150)).getchannel("A")
 def strip(name, crop):
