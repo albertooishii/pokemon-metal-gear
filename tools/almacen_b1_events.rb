@@ -165,7 +165,7 @@ def meryl_return_events(ev)
       say "Snake: Parece ser que él debía estar vigilando algún lugar importante."
       say "Meryl: Ok, vamos. Conozco este lugar mejor que tú, yo te guiaré. Sígueme..."
       # salen los dos del aseo (ella delante) y, ya fuera, ni guardias ni musica (MGS1, cap. 12); despues, Snake ya se maneja y ella le sigue
-      script "e = $game_map.events[46]; e.through = false; MGDetour.walk(e, #{WX}, #{WY - 1}); e.turn_down"   # (hasta la puerta, por dentro:
+      script "$game_map.events[46].through = false; MGScene.walk(46, #{WX}, #{WY - 1}, 2, first: :h)"   # (a la columna de la puerta y recto hacia ella:
       se "Door enter"; move(31, OPEN_LEAF); switch SW_B1O_WOMEN, true                                         #   la abre y sale por ella)
       move 46, [:through_on, :down, :down, :down, :turn_up]
       script "MGDetour.walk($game_player, #{WX}, #{WY - 1})"                                                   # Snake, detras, tambien por la puerta
