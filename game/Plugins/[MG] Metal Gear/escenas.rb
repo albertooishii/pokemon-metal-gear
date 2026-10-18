@@ -630,3 +630,32 @@ class Game_Map
     pbBGSPlay(@map.bgs) if @map.autoplay_bgs
   end
 end
+
+#===============================================================================
+# En los minijuegos de los jefes (Ocelot, el tanque de Raven, el Ninja, Mantis...) las puertas se bloquean: no arranca ningun evento que
+# lleve a otro mapa ni ninguna puerta ("Puerta"; suena el zumbido de puerta cerrada), y las del mismo mapa, aunque esten abiertas, no se cruzan
+#===============================================================================
+module MGBossLock
+  BOSSES = %w[MGOcelot MGTank MGNinja MGMantis]                         # (los minijuegos, con su active?)
+  module_function
+
+  def on? = BOSSES.any? { |m| Object.const_defined?(m) && Object.const_get(m).active? }
+  def buzz
+    return if (@buzz_t || 0) > System.uptime - 0.8
+    @buzz_t = System.uptime
+    pbSEPlay("MGS doorbuzz")
+  end
+end
+
+class Game_Event
+  alias __mg_lock_start start unless method_defined?(:__mg_lock_start) || private_method_defined?(:__mg_lock_start)
+  def start
+    return MGBossLock.buzz if @trigger < 3 && (@event.name == "Puerta" || @list&.any? { |c| c.code == 201 }) && MGBossLock.on?
+    __mg_lock_start
+  end
+
+  def through
+    return false if @event.name == "Puerta" && @character_name != "" && MGBossLock.on?
+    super
+  end
+end
