@@ -18,6 +18,19 @@ module MGFollow
     e.instance_variable_set(:@character_name, "")
   end
 
+  # al llegar a un mapa (puerta, ascensor...): detras de Snake o, si ahi no se puede (la pared de la puerta), a su lado
+  def arrive
+    e = ev or return
+    p = $game_player
+    bx, by = { 2 => [0, -1], 8 => [0, 1], 4 => [1, 0], 6 => [-1, 0] }[p.direction]
+    [[bx, by], [by, bx], [-by, -bx]].each do |dx, dy|
+      x, y = p.x + dx, p.y + dy
+      next if !$game_map.valid?(x, y) || !$game_map.passable?(x, y, 0, e)
+      e.moveto(x, y); e.turn_generic(p.direction)
+      return
+    end
+  end
+
   def step(tx, ty)
     e = ev or return
     dx, dy = tx - e.x, ty - e.y
@@ -101,5 +114,13 @@ class Game_Player
     return @mg_trail = [] if (last[0] - @x).abs + (last[1] - @y).abs > 1   # (un salto o un cambio de mapa: el rastro empieza de nuevo)
     (@mg_trail ||= []) << last                                         # (las casillas que ha ido dejando)
     MGFollow.step(*@mg_trail.shift) if @mg_trail.size > MGFollow::GAP
+  end
+end
+
+class Scene_Map
+  alias __mg_follow_transfer_player transfer_player unless method_defined?(:__mg_follow_transfer_player) || private_method_defined?(:__mg_follow_transfer_player)
+  def transfer_player(*args)
+    __mg_follow_transfer_player(*args)
+    MGFollow.arrive
   end
 end

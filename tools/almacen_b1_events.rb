@@ -33,7 +33,7 @@ def almacen_b1_events
   cmd_exit = JSON.parse(File.read("work/blocks/comandante_points.json"))["exit"]
   [x5, x5 + 1, x5 + 2].each_with_index do |x, k|                                   # (las dos hojas y el lector)
     ex, ey = cmd_exit[[k, 1].min]
-    ev[32 + k] = event(32 + k, "Puerta", x, y5, [page(list: cmds {
+    ev[32 + k] = event(32 + k, "Puerta", x, y5, [page(graphic: "door_block", list: cmds {   # (con grafico: si no, sobre el hueco pisable, el boton A no la abre)
       if_else("pbMGKeycardLevel >= #{lv5}", proc { door_enter COMANDANTE, ex, ey, 8 },
         proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv5}." })
     })])
