@@ -158,13 +158,14 @@ def comandante_mantis(ev)
         }
         script meryl.("meryl_desmayada"); script "#{arcanine}.instance_variable_set(:@character_name, '')"
         script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = true"
+        script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{mx}, #{my - 2}); e.turn_down"   # (flota sobre la mesa grande, en medio)
         say "Mantis: ¡Mujer inútil!"
         move MANTIS_EV, [[:opacity, 60]]
         say "Snake: Camuflaje óptico, ¿eh? Espero que no sea tu único truco."
         move MANTIS_EV, [[:opacity, 140], [:wait, 4], [:opacity, 200], [:wait, 4], [:opacity, 255]]   # (se hace visible)
         script 'MGIntro.location("PSYCHO MANTIS")'
         say "Mantis: ¡Tú! ¿Dudas de mis poderes?"
-        script "MGDetour.walk($game_player, #{rx + 1}, #{ry}); $game_player.turn_left"   # (Snake le toma el pulso a Meryl)
+        script "MGDetour.walk($game_player, #{rx}, #{ry - 1}); $game_player.turn_down"   # (Snake le toma el pulso a Meryl, encima de ella)
         say "Mantis: Ahora te mostraré por qué soy el más poderoso maestro de psicokinesis y telepatía que hay en el mundo. No... no hacen falta palabras, Snake. Soy Psycho Mantis. Cierto, aquí no hay truco. Es poder real."
         script face.(MANTIS_EV)
         say "Mantis: Es inútil, te lo dije... Puedo leer todos tus pensamientos. Ahora déjame leerte la mente. No... quizás debería decir el pasado."
