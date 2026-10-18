@@ -53,7 +53,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Mapas de referencia de Shadow Moses: VGCartography (solo como guía para dibujar los mapas)
 - Carteles del laboratorio de Otacon: versiones en pixel art (Gemini) de la portada de Policenauts y de una ilustración de Zone of the Enders: The 2nd Runner MARS (Konami; aportadas por el autor, referencias/poster_*.png)
 - Iconos de las tarjetas de acceso (Ticket Aurora), de los prismáticos y las gafas térmicas (Silph Scope) y del disco óptico (disco de MT de tipo Acero): iconos de objetos de Pokémon incluidos en Pokémon Essentials, recoloreados (tools/item_icons.py)
-- Sprite de combate de Meryl controlada por Mantis (MERYLMANTIS): pixel art (Gemini) sobre la ilustración oficial de Meryl de Yoji Shinkawa para Metal Gear Solid (Konami; aportada por el autor, referencias/meryl_shinkawa.png), con los ojos en blanco y una Poké Ball en vez de la pistola
+- Sprite de combate de Meryl controlada por Mantis (MERYLMANTIS): pixel art (Gemini) sobre la ilustración oficial de Meryl de Yoji Shinkawa para Metal Gear Solid (Konami; aportada por el autor, referencias/meryl_shinkawa.png), con los ojos en blanco, una Poké Ball en vez de la pistola y el tatuaje de FOX-HOUND en el brazo (referencias/foxhound_tatuaje.png, aportada por el autor)
 - Barra de la animación VS de Ocelot: la de ROCKETBOSS (hgss_vsBar) y el rótulo VS de Pokémon Essentials, recoloreada (tools/vs_trainer.py)
 
 ## Imágenes reales (conversaciones con Baker y Otacon; dominio público, gobierno de EE. UU., vía Wikimedia Commons; tools/clips.py)
