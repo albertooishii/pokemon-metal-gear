@@ -1,0 +1,437 @@
+#===============================================================================
+# Pokemon Metal Gear: Psycho Mantis (MGS1, cap. 12; docs/mantis.md).
+#
+# El puerto del mando (MGPort). En MGS1 Mantis lee el mando del puerto 1 y esquiva todo; cambiandolo al 2 ya no puede (la Master
+# Collection lo hace con un menu). Aqui, mientras dura su encuentro (su minijuego y su combate), en el puerto 1 Mantis te desconfigura
+# la cruceta (arriba es abajo, izquierda es derecha) y, en el combate, sus Pokemon esquivan tus ataques. El puerto 2: la opcion "Puerto
+# del mando" de las Opciones (vale para el mando, el teclado y JoiPlay), el boton Select en el menu del combate o, como en el PC, mover
+# con W A S D (una segunda cruceta que no puede leer). Al vencerle vuelve solo al puerto 1.
+#
+# El minijuego (MGMantis), con la musica "Duel", en tres fases como en MGS1:
+#   1. Invisible (con las gafas termicas se le ve), va de un sitio a otro de la sala y lanza los objetos contra Snake: su sombra marca donde
+#      caen; si Snake sigue ahi, sus Pokemon pierden vida. Pegado a el, boton A: un golpe. La granada aturdidora lo deja quieto y visible.
+#   2. Levanta a Meryl como una marioneta y la lanza contra Snake: pegado a ella, boton A, se la noquea (si llega a el, le ataca).
+#   3. "¡Sáltate la tapa de los sesos!": Meryl se pone la Poke Ball en la sien; hay que llegar a ella (boton A) antes de que acabe la
+#      cuenta atras. Si no, vuelve a empezar la fase.
+# Cada golpe le quita vida a su equipo para el combate. La escena es el evento "Escena de Mantis" (tools/comandante_events.rb): MGMantis.start
+# al acabar su presentacion; al terminar, su interruptor B (el combate).
+#===============================================================================
+class PokemonSystem
+  attr_writer :mg_port
+  def mg_port = @mg_port || 1
+end
+
+class Game_Temp
+  attr_accessor :mg_mantis                                            # su encuentro: el minijuego y el combate (te lee el mando)
+end
+
+module MGPort
+  INV = { 2 => 8, 8 => 2, 4 => 6, 6 => 4 }                            # (la cruceta desconfigurada)
+  WASD = { 8 => :W, 2 => :S, 4 => :A, 6 => :D }
+  BLOCK = [Input::JUMPUP, Input::JUMPDOWN, Input::SPECIAL, Input::AUX1, Input::AUX2, Input::ACTION]   # (lo que hacen W A S D normalmente)
+  module_function
+
+  def mantis? = $game_temp&.mg_mantis
+  def read? = mantis? && $PokemonSystem.mg_port == 1 && !@wasd       # (Mantis te lee el mando)
+  def start = (@wasd = false; $game_temp.mg_mantis = true)
+  def stop = ($game_temp.mg_mantis = false; $PokemonSystem.mg_port = 1)
+  def toggle = ($PokemonSystem.mg_port = 3 - $PokemonSystem.mg_port)
+  def ex?(sym, k) = Input.respond_to?(sym) && Input.send(sym, k)
+  def wasd_dir(sym = :pressex?) = WASD.find { |_, k| ex?(sym, k) }&.first
+  def wasd! = (@wasd = true)
+  def wasd_held? = WASD.values.any? { |k| ex?(:pressex?, k) }
+end
+
+MenuHandlers.add(:options_menu, :mg_port, {
+  "name"        => _INTL("Puerto del mando"),
+  "order"       => 95,
+  "type"        => EnumOption,
+  "parameters"  => [_INTL("1"), _INTL("2")],
+  "description" => _INTL("El puerto en el que está conectado el mando."),
+  "get_proc"    => proc { next $PokemonSystem.mg_port - 1 },
+  "set_proc"    => proc { |value, _scene| $PokemonSystem.mg_port = value + 1 }
+})
+
+module Input
+  class << self
+    alias __mg_port_dir4 dir4
+    def dir4
+      return __mg_port_dir4 if !MGPort.mantis?
+      w = MGPort.wasd_dir
+      return (MGPort.wasd!; w) if w
+      d = __mg_port_dir4
+      (MGPort.read? && d != 0) ? MGPort::INV[d] : d
+    end
+
+    alias __mg_port_dir8 dir8
+    def dir8
+      return __mg_port_dir8 if !MGPort.mantis?
+      d = dir4
+      return d if d != 0 || !MGPort.read?
+      { 1 => 9, 3 => 7, 7 => 3, 9 => 1 }.fetch(__mg_port_dir8, 0)
+    end
+
+    %i[trigger? repeat? press?].each do |m|
+      alias_method :"__mg_port_#{m.to_s.chop}", m
+      define_method(m) do |button|
+        orig = :"__mg_port_#{m.to_s.chop}"
+        return send(orig, button) if !MGPort.mantis?
+        return false if MGPort::BLOCK.include?(button) && MGPort.wasd_held?   # (W A S D solo mueven)
+        if MGPort::INV.key?(button)
+          k = MGPort::WASD[button]
+          if MGPort.ex?(m == :press? ? :pressex? : m == :repeat? ? :repeatex? : :triggerex?, k)
+            MGPort.wasd!; return true
+          end
+          return send(orig, MGPort.read? ? MGPort::INV[button] : button)
+        end
+        send(orig, button)
+      end
+    end
+  end
+end
+
+#-------------------------------------------------------------------------------
+# El combate: en el puerto 1, sus Pokemon esquivan los ataques de los tuyos (a la primera, y a la tercera, el Coronel avisa); Select, en el
+# menu de combate, cambia de puerto (como el menu de la Master Collection).
+#-------------------------------------------------------------------------------
+class Battle
+  def mg_mantis? = trainerBattle? && @opponent&.any? { |t| t.trainer_type == :PSYCHOMANTIS }
+  attr_accessor :mg_reads
+end
+
+class Battle::Move
+  alias __mg_mantis_pbAccuracyCheck pbAccuracyCheck
+  def pbAccuracyCheck(user, target)
+    if @battle.mg_mantis? && MGPort.read? && user.pbOwnedByPlayer? && target.opposes?(user)
+      @battle.mg_reads = (@battle.mg_reads || 0) + 1
+      @battle.pbDisplayPaused(_INTL("Mantis: ¡Puedo leer todos tus pensamientos!")) if @battle.mg_reads == 1
+      if @battle.mg_reads == 3
+        @battle.pbDisplayPaused(_INTL("Campbell: Está usando sus poderes psíquicos para leer los movimientos de tu mando. Así es como esquiva tus ataques."))
+        @battle.pbDisplayPaused(_INTL("Campbell: ¡Snake, cambie el mando al puerto 2! Así no podrá leerle la mente. (Botón Select en el menú del combate, o mueve con W A S D.)"))
+      end
+      return false
+    end
+    __mg_mantis_pbAccuracyCheck(user, target)
+  end
+end
+
+# (Select en el menu de combate contra Mantis: cambia de puerto; lo llama el menu de batalla_info.rb)
+module MGPort
+  def self.battle_select(scene)
+    toggle; pbSEPlay("GUI sel decision")
+    scene.pbDisplayPausedMessage(_INTL("Has cambiado el mando al puerto {1}.", $PokemonSystem.mg_port))
+  end
+end
+
+#-------------------------------------------------------------------------------
+# El minijuego
+#-------------------------------------------------------------------------------
+module MGMantis
+  MAP, SCENE_EV, MANTIS_EV, MERYL_EV = 97, 60, 61, 62
+  OBJ_EVS = [63, 64, 65]                                               # los objetos que lanza (charset mantis_objetos: una fila por objeto)
+  HITS = [3, 1, 1]                                                     # golpes de cada fase
+  CAMO, CAMO_GOGGLES = 12, 150                                         # opacidad invisible; con las gafas termicas
+  TELE = 4.0..6.0                                                      # fase 1: cada cuanto cambia de sitio
+  THROW = 1.6..2.6                                                     # fase 1: cada cuanto lanza un objeto
+  AIM = 0.9                                                            # lo que tarda en caer desde que marca la casilla
+  OBJ_HIT = 1.0 / 10                                                   # lo que quita un objeto si cae encima
+  STUN = 6.0                                                           # aturdido por la granada aturdidora
+  MERYL_SPEED = 3                                                      # fase 2: Meryl marioneta va a por Snake
+  MERYL_HIT = 1.0 / 8
+  COUNT = 10.0                                                         # fase 3: segundos para quitarle la Poke Ball
+  PEAK = 2
+  module_function
+
+  class << self; attr_reader :hits; end
+  def active? = @on && $game_map&.map_id == MAP
+  def mantis = $game_map.events[MANTIS_EV]
+  def meryl = $game_map.events[MERYL_EV]
+  def now = System.uptime
+  def player_xy = [$game_player.x, $game_player.y]
+  def dist(a, b) = (a[0] - b[0]).abs + (a[1] - b[1]).abs
+  def free?(x, y) = $game_map.valid?(x, y) && $game_map.passable?(x, y, 0) && !$game_map.events.values.any? { |e| e.x == x && e.y == y && !e.through && e.character_name != "" }
+
+  # area: las casillas de la sala por las que se mueve (x0, y0, x1, y1)
+  def start(area)
+    pbBGMPlay("Duel")
+    MGPort.start
+    @area = area; @on = true; @busy = false; @hits = 0; @phase = 1; @phase_hits = 0
+    @tiles = (area[0]..area[2]).to_a.product((area[1]..area[3]).to_a).select { |x, y| free?(x, y) }
+    @objs = OBJ_EVS.map { |id| { id: id, state: :idle } }
+    m = mantis; m.through = true; m.opacity = CAMO
+    @state = :float; @tele_at = now + 1.0; @throw_at = now + 1.5; @stun_until = 0; @calls = 0; @call_at = now + 25
+    @marks = OBJ_EVS.map { mark_sprite }
+  end
+
+  # su lectura de mente (MGS1: rompe la cuarta pared leyendo la tarjeta de memoria; aqui, la partida): las frases del guion espanol,
+  # con los datos de verdad
+  def mind_read
+    lines = [_INTL("Mantis: Eres un hombre muy metódico... De los que siempre comprueba las ruedas antes de irse. Eres un guerrero habilidoso, y bueno para esta misión de infiltración..."),
+             _INTL("Mantis: ¿Sigues sin creerme? Ahora leeré en tu alma con más intensidad.")]
+    saves = ($stats.save_count rescue 0)
+    lines << (saves < 10 ? _INTL("Mantis: Umm. No has guardado la partida a menudo. Eres un poco irresponsable.") :
+                           _INTL("Mantis: Umm. Has guardado la partida {1} veces. O eres muy cauto, o bien eres un cobarde...", saves))
+    h = (($stats.play_time rescue 0) / 3600).to_i
+    lines << _INTL("Mantis: Llevas {1} horas en Shadow Moses... y aún no sabes a qué te enfrentas.", h) if h > 0
+    boxed = 0; ($PokemonStorage.maxBoxes rescue 0).times { |b| boxed += $PokemonStorage[b].nitems rescue 0 }
+    lines << (boxed == 0 ? _INTL("Mantis: Umm... tu caja de Pokémon está vacía. Tu memoria está totalmente limpia.") :
+                           _INTL("Mantis: Veo {1} Pokémon encerrados en tu caja... esperando a que vuelvas a por ellos.", boxed))
+    lead = $player.first_able_pokemon
+    lines << _INTL("Mantis: Tu {1} confía ciegamente en ti. También puedo leer su mente.", lead.name) if lead
+    lines << _INTL("Mantis: ¿Sigues sin creerme aún? Te demostraré mis poderes psicokinéticos. Pon tu controlador en el suelo. Ponlo lo más plano que puedas... eso es.")
+    lines << _INTL("Mantis: Ahora moveré el controlador solo con el poder de mi voluntad.")
+    lines
+  end
+
+  def mark_sprite                                                      # la sombra donde va a caer (la del salto del Ninja)
+    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = Bitmap.new(32, 16)
+    [[0, 4, 32, 8, 50], [4, 2, 24, 12, 50], [10, 0, 12, 16, 50], [4, 4, 24, 8, 100], [10, 2, 12, 12, 100]].each { |x, y, w, h, a| s.bitmap.fill_rect(x, y, w, h, Color.new(40, 50, 70, a)) }
+    s.ox = 16; s.oy = 8; s.visible = false; s
+  end
+
+  # la cuenta atras de la fase 3, arriba en medio (nil: se quita)
+  def countdown(left)
+    if !left
+      @count&.bitmap&.dispose; @count&.dispose; @count = nil
+      return
+    end
+    if !@count
+      @count = Sprite.new; @count.z = 99_000; @count.bitmap = Bitmap.new(120, 48); pbSetSystemFont(@count.bitmap)
+      @count.x = (Graphics.width - 120) / 2; @count.y = 8
+    end
+    n = [left.ceil, 0].max
+    return if @count_n == n
+    @count_n = n; b = @count.bitmap; b.clear
+    b.fill_rect(0, 0, 120, 48, Color.new(20, 16, 30, 160))
+    pbDrawTextPositions(b, [[n.to_s, 60, 10, :center, n <= 3 ? Color.new(240, 120, 140) : Color.new(232, 224, 248), Color.new(30, 20, 40)]])
+  end
+
+  def stop
+    @on = false
+    countdown(nil)
+    @marks&.each(&:dispose); @marks = nil
+    MGHint.show(nil)
+  end
+
+  def finish
+    stop
+    $game_self_switches[[MAP, SCENE_EV, "B"]] = true
+    $game_map.need_refresh = true
+  end
+
+  def stun! = (@stun_until = now + STUN if active? && @phase == 1)
+
+  def update
+    return if @busy
+    @busy = true
+    begin
+      tick
+    ensure
+      @busy = false
+    end
+  end
+
+  def tick
+    if @on && $game_map.map_id != MAP                                # (se ha ido del mapa: la escena vuelve a empezar)
+      stop; MGPort.stop; $game_self_switches[[MAP, SCENE_EV, "A"]] = false
+    end
+    MGHint.show(active? && !pbMapInterpreterRunning? && !$game_temp.message_window_showing && target_xy ? ["boton_a", @phase == 3 ? _INTL("Quitársela") : _INTL("Golpear")] : nil) if @on || @hinted
+    @hinted = @on
+    return if !active? || pbMapInterpreterRunning?
+    hint_calls
+    @objs.each_with_index { |o, i| update_obj(o, @marks[i]) }
+    case @phase
+    when 1 then phase1
+    when 2 then phase2
+    when 3 then phase3
+    end
+  end
+
+  # las pistas del Coronel y Naomi, como en MGS1: las gafas termicas, las granadas aturdidoras y el puerto del mando
+  def hint_calls
+    return if now < @call_at || @phase != 1
+    @call_at = now + 30; @calls += 1
+    lines = case @calls
+            when 1 then [_INTL("Campbell: Snake, Mantis usa el camuflaje óptico. Con las gafas térmicas podrás ver dónde está.")]
+            when 2 then [_INTL("Naomi: Snake, prueba con las granadas aturdidoras. Lo dejarán aturdido unos segundos, tiempo suficiente para golpearle.")]
+            when 3 then [_INTL("Campbell: Está usando sus poderes psíquicos para leer los movimientos de tu mando. Tienes que hacer algo para que no pueda leerlo. ¡Piensa! ¡Tiene que haber alguna forma!")]
+            else [_INTL("Campbell: ¡Snake, cambie el mando al puerto 2! Así no podrá leerle la mente. (Opciones del menú, o mueve con W A S D.)")]
+            end
+    return if @calls >= 3 && !MGPort.read?                            # (ya lo ha cambiado: no hace falta)
+    MGCodec.call(:campbell, "140.85")
+    lines.each { |l| pbMessage(l) }
+    MGCodec.close
+  end
+
+  #----------------------------------------------------------------------------- fase 1
+  def phase1
+    m = mantis
+    stunned = now < @stun_until
+    m.opacity = stunned ? 255 : (MGMines.goggles? ? CAMO_GOGGLES : CAMO)
+    return if stunned
+    teleport(m) if now >= @tele_at && !m.moving?
+    throw_obj if now >= @throw_at
+  end
+
+  def teleport(m, xy = nil)
+    xy ||= @tiles.reject { |t| dist(t, player_xy) < 3 || !free?(*t) }.sample
+    return if !xy
+    pbSEPlay("Saint6", 60)
+    m.moveto(*xy); m.turn_toward_player
+    @tele_at = now + TELE.min + (rand * (TELE.max - TELE.min))
+  end
+
+  # un objeto vuela desde donde esta Mantis hacia la casilla de Snake: primero se marca, luego cae
+  def throw_obj
+    o = @objs.find { |ob| ob[:state] == :idle }
+    @throw_at = now + THROW.min + (rand * (THROW.max - THROW.min))
+    return if !o
+    m = mantis; ev = $game_map.events[o[:id]]
+    ev.moveto(m.x, m.y); ev.opacity = 255; ev.through = true; ev.turn_generic([2, 4, 6, 8].sample)   # (que objeto: su fila)
+    o[:target] = player_xy; o[:state] = :aim; o[:t] = now
+    pbSEPlay("Saint6", 50)
+  end
+
+  def update_obj(o, mark)
+    ev = $game_map.events[o[:id]]
+    mark.visible = %i[aim jump].include?(o[:state])
+    if mark.visible
+      sx, sy = MGMoveAnim.tile_screen(*o[:target]); mark.x = sx; mark.y = sy - 18; mark.z = sy - 40
+    end
+    case o[:state]
+    when :aim
+      return if now < o[:t] + AIM
+      ev.jump(o[:target][0] - ev.x, o[:target][1] - ev.y); ev.jump_speed = 3
+      ev.instance_variable_set(:@jump_peak, PEAK * Game_Map::TILE_HEIGHT)
+      o[:state] = :jump
+    when :jump
+      return if ev.jumping?
+      $game_screen.start_shake(4, 12, 8); pbSEPlay("Player bump")
+      if player_xy == o[:target]
+        pbMGHurtParty(OBJ_HIT)
+        hit_line
+      end
+      o[:state] = :fade; o[:t] = now
+    when :fade
+      ev.opacity = [255 - ((now - o[:t]) * 400).to_i, 0].max
+      (o[:state] = :idle; ev.moveto(0, 0)) if ev.opacity == 0
+    end
+  end
+
+  def hit_line
+    @hit_lines ||= [_INTL("Mantis: ¡Es inútil! Puedo leer todos tus pensamientos."), _INTL("Mantis: ¿Lo ves? Sé lo que vas a hacer antes que tú.")]
+    pbMessage(@hit_lines.shift) if @hit_lines.any? && rand < 0.5
+  end
+
+  #----------------------------------------------------------------------------- fase 2: Meryl, marioneta
+  def phase2
+    e = meryl
+    return if e.moving?
+    if dist([e.x, e.y], player_xy) == 1
+      @meryl_hit_at ||= now + 0.8
+      return if now < @meryl_hit_at
+      @meryl_hit_at = now + 1.6
+      e.turn_toward_player; pbSEPlay("Battle damage normal"); pbMGHurtParty(MERYL_HIT)
+      return
+    end
+    @meryl_hit_at = nil
+    dir = MGGuard.step_toward(e, *player_xy)
+    e.move_generic(dir) if dir
+  end
+
+  #----------------------------------------------------------------------------- fase 3: la Poke Ball en la sien
+  def phase3
+    left = @count_until - now
+    countdown(left)
+    return if left > 0
+    pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(140, 80, 200, 200), 12)
+    pbMessage(_INTL("Mantis: ¡Demasiado tarde!"))
+    pbMGHurtParty(1.0 / 4)
+    start_phase3                                                       # (vuelve a empezar)
+  end
+
+  def start_phase3
+    e = meryl
+    spot = @tiles.select { |t| dist(t, player_xy) >= 6 && free?(*t) }.sample || @tiles.sample
+    e.moveto(*spot); e.instance_variable_set(:@character_name, "meryl_sien"); e.turn_down
+    @count_until = now + COUNT
+  end
+
+  #----------------------------------------------------------------------------- el boton A
+  def target_xy
+    return nil if !active? || $game_player.moving?
+    t = @phase == 1 ? mantis : meryl
+    return nil if !t || t.character_name.to_s.empty?
+    dist([t.x, t.y], player_xy) == 1 ? [t.x, t.y] : nil
+  end
+
+  def punch
+    return false if @busy || !target_xy
+    @busy = true
+    begin
+      p = $game_player; t = @phase == 1 ? mantis : meryl
+      p.turn_generic(t.x > p.x ? 6 : t.x < p.x ? 4 : t.y > p.y ? 2 : 8)
+      pbSEPlay("Battle damage super"); $game_screen.start_shake(4, 10, 6)
+      @hits += 1; @phase_hits += 1
+      case @phase
+      when 1
+        t.opacity = 255; pbWait(0.2)
+        pbMessage([_INTL("Mantis: ¡Uff! ...¿Cómo has podido...?"), _INTL("Mantis: ¡Imposible! ¡No he podido leerte!"), nil][@phase_hits - 1]) if @phase_hits < HITS[0]
+        if @phase_hits >= HITS[0] then to_phase2
+        else teleport(t); @stun_until = 0
+        end
+      when 2
+        t.instance_variable_set(:@character_name, "meryl_desmayada"); t.turn_down
+        pbMessage(_INTL("Mantis: De hecho eres poderoso, pero conozco tu punto débil. ¡Meryl, colócate donde él pueda verte y sáltate la tapa de los sesos!"))
+        @phase = 3; @phase_hits = 0
+        start_phase3
+        pbMessage(_INTL("Snake: ¡No! ¡No lo hagas! ¡Meryl!"))
+      when 3
+        countdown(nil)
+        t.instance_variable_set(:@character_name, "meryl_desmayada"); t.turn_down
+        pbMessage(_INTL("Mantis: ¡¡No!! ¡¡Imposible!! ¡¡Noo!!"))
+        finish
+      end
+    ensure
+      @busy = false
+    end
+    true
+  end
+
+  def to_phase2
+    @objs.each { |o| o[:state] = :fade; o[:t] = now }
+    m = mantis; e = meryl
+    pbMessage(_INTL("Mantis: ¡Basta de juegos!"))
+    m.opacity = 255
+    e.moveto(*(@tiles.select { |t| dist(t, player_xy) >= 4 }.sample || @tiles.sample))
+    e.instance_variable_set(:@character_name, "meryl_marioneta"); e.through = false; e.move_speed = MERYL_SPEED
+    pbSEPlay("Saint6")
+    pbWait(0.6)
+    e.instance_variable_set(:@character_name, "meryl_ataca")
+    @phase = 2; @phase_hits = 0
+  end
+end
+
+class Scene_Map
+  alias __mg_mantis_update_spritesets updateSpritesets unless method_defined?(:__mg_mantis_update_spritesets) || private_method_defined?(:__mg_mantis_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_mantis_update_spritesets(*args)
+    MGMantis.update
+  end
+end
+
+class Game_Player
+  alias __mg_mantis_update update unless method_defined?(:__mg_mantis_update) || private_method_defined?(:__mg_mantis_update)
+  def update
+    MGMantis.punch if Input.trigger?(Input::USE) && MGMantis.active? && !pbMapInterpreterRunning?
+    __mg_mantis_update
+  end
+end
+
+# lo que les han quitado los golpes del minijuego a sus Pokemon (cinco golpes: la mitad de su vida)
+EventHandlers.add(:on_trainer_load, :mg_mantis_hits,
+  proc { |tr|
+    next if !tr || tr.trainer_type != :PSYCHOMANTIS || MGMantis.hits.to_i <= 0
+    tr.party.each { |pk| pk.hp = pk.totalhp - (pk.totalhp * MGMantis.hits / 10) }
+  }
+)

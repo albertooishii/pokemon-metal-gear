@@ -172,6 +172,18 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Male
   BaseMoney = 100
   BattleBGM = Combate jefe
+  #-------------------------------
+  [PSYCHOMANTIS]
+  Name = Psycho
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Mantis
+  #-------------------------------
+  [MERYLMANTIS]
+  Name = Meryl
+  Gender = Female
+  BaseMoney = 0
+  BattleBGM = Mantis
 T
 
 wr("trainers.txt", add(rd("trainers.txt"), <<~T))
@@ -308,6 +320,28 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = PAWNIARD,11
   Pokemon = NIDORANfE,11
   Pokemon = STARLY,11
+  #-------------------------------
+  [MERYLMANTIS,controlada]
+  LoseText = ...
+  Pokemon = ARCANINE,22
+      Shadow = yes
+  Pokemon = PAWNIARD,20
+      Shadow = yes
+  Pokemon = NIDORINA,20
+      Shadow = yes
+  Pokemon = STARAVIA,20
+      Shadow = yes
+  #-------------------------------
+  [PSYCHOMANTIS,Mantis]
+  LoseText = ¡¡No!! ¡¡Imposible!! ¡¡Noo!!
+  Items = MEGARING
+  Pokemon = HYPNO,20
+  Pokemon = MALAMAR,21
+  Pokemon = BRONZONG,21
+  Pokemon = HATTERENE,22
+  Pokemon = SLOWKING,22
+  Pokemon = ALAKAZAM,24
+      Item = ALAKAZITE
 T
 
 wr("encounters.txt", add(rd("encounters.txt"), <<~T))

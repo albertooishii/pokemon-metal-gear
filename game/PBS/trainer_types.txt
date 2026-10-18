@@ -433,3 +433,15 @@ Name = Cyborg
 Gender = Male
 BaseMoney = 100
 BattleBGM = Combate jefe
+#-------------------------------
+[PSYCHOMANTIS]
+Name = Psycho
+Gender = Male
+BaseMoney = 100
+BattleBGM = Mantis
+#-------------------------------
+[MERYLMANTIS]
+Name = Meryl
+Gender = Female
+BaseMoney = 0
+BattleBGM = Mantis

@@ -19,6 +19,8 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - `Combate Genoma.mid` — "Duel (Genome Remix)" (Metal_Gear_Solid_Battle_Theme_remix.mid), autor no indicado en el archivo
 - Fanfarrias y temas de victoria: los originales de Pokémon Essentials (pendiente buscar unos de MGS; los recortes MIDI probados están en tools/orig/ME_mgs)
 - `Evasion.mid` — tema original del proyecto (tools/music_alert.py)
+- `Mantis.mid` — "Battle with Psycho Mantis - Mantis' Hymn", secuenciado por William Ascenzo (Mantis_Hymn.mid): el hilo musical del control mental de Psycho Mantis
+- `Sala del Comandante.mid` — "Colloseo", la de la Sala del Comandante (compuesta por Norihiko Hibino), secuenciado por Ian Bennett (bman_psx_mgs_colloseo.mid)
 - `Combate jefe.mid` — "Battle Against Anubious (Distorted Version)" de Metal Gear Solid 2 (Konami), secuenciado por James Young (vgmusic.com, MGS2Boss.mid; aportado por el autor): combate contra Ocelot
 - `Duel.mid` — "Duel" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (vgmusic.com, mgs-Duel.mid; aportado por el autor): la pelea con el tanque de Raven
 

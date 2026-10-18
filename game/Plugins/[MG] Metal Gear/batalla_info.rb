@@ -221,6 +221,8 @@ class Battle::Scene
         pbPlayDecisionSE
         ret = -2
         break
+      elsif Input.trigger?(Input::SPECIAL) && @battle.mg_mantis?           # (contra Mantis: cambia el mando de puerto, mantis.rb)
+        MGPort.battle_select(self)
       elsif Input.trigger?(Input::SPECIAL) && mg_ball_shortcut? && mg_throw_ball(idxBattler)
         ret = 1
         break
