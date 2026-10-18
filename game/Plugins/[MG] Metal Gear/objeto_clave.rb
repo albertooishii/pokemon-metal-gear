@@ -2,7 +2,8 @@
 # Pokemon Metal Gear: al recibir un objeto clave (tarjetas, llave PAL, megaaro...), la animacion de Blanco/Negro 2 del kit Essentials-BW
 # ("BW Get Key Item" de KleinStudio, referencias/essentials_bw/scripts_txt/196_BW_GetKeyItem.rb), adaptada: destello blanco, el objeto entra
 # girando y creciendo sobre el halo (keyitembg, en el verde apagado del codec: Pictures/keyitem_halo) con la melodia de objeto clave de BW2,
-# se asienta, se balancea, y se va encogiendo antes del mensaje de siempre.
+# se asienta y se balancea; se queda ahi mientras sale el mensaje de siempre (que espera al boton A, sin cerrarse solo) y despues se va
+# encogiendo.
 #===============================================================================
 module MGKeyItem
   ZOOM = 2.0                                                           # (tamano final del icono)
@@ -11,7 +12,7 @@ module MGKeyItem
   def key?(item) = (GameData::Item.try_get(item)&.is_key_item? rescue false)
   def frame = (Graphics.update; pbUpdateSceneMap)
 
-  def play(item)
+  def play_in(item)
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_999
     white = Sprite.new(vp); white.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     white.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.white); white.opacity = 0
@@ -41,6 +42,10 @@ module MGKeyItem
     it.angle = 0; it.zoom_x = it.zoom_y = ZOOM; bg.zoom_x = bg.zoom_y = 1
     2.times { [2, -2, -2, 2].each { |d| 3.times { it.angle += d; frame } } }   # se balancea
     6.times { frame }
+    [vp, white, bg, it]
+  end
+
+  def play_out((vp, white, bg, it))
     18.times do                                                        # y se va
       bg.zoom_y -= 0.075; bg.zoom_x += 0.05; bg.opacity -= 14.16
       it.zoom_x = it.zoom_y = [it.zoom_x - (0.085 * ZOOM), 0].max; it.opacity -= 14.16
@@ -52,9 +57,12 @@ module MGKeyItem
   def around(item)
     return yield if !key?(item) || @busy
     @busy = true
-    play(item)
-    @quiet = true                                                      # (la melodia ya ha sonado: el mensaje, sin repetirla)
-    yield
+    shown = play_in(item)
+    @quiet = true                                                      # (la melodia ya ha sonado: el mensaje, sin repetirla ni cerrarse solo)
+    ret = yield
+    @quiet = false
+    play_out(shown)
+    ret
   ensure
     @busy = @quiet = false if @busy
   end
@@ -66,6 +74,12 @@ alias __mg_keyitem_pbMEPlay pbMEPlay unless defined?(__mg_keyitem_pbMEPlay)
 def pbMEPlay(param, *args)
   return if MGKeyItem.quiet? && (param.is_a?(String) ? param : param&.name).to_s == "Key item get"
   __mg_keyitem_pbMEPlay(param, *args)
+end
+
+alias __mg_keyitem_pbMessage pbMessage unless defined?(__mg_keyitem_pbMessage)
+def pbMessage(message, *args, **kwargs, &block)
+  message = message.gsub(/\\wtnp\[\d+\]/, "") if MGKeyItem.quiet? && message.is_a?(String)   # (con el objeto en pantalla: hasta pulsar A)
+  __mg_keyitem_pbMessage(message, *args, **kwargs, &block)
 end
 
 alias __mg_keyitem_pbReceiveItem pbReceiveItem unless defined?(__mg_keyitem_pbReceiveItem)
