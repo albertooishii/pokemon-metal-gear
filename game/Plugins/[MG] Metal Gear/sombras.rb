@@ -48,7 +48,7 @@ module MGShadows
     s.angle = 180; s.mirror = !spr.mirror; s.zoom_y = 0.22                 # (girada y en espejo: la misma silueta, boca abajo y aplastada)
     s.color = Color.new(20, 28, 34, 255)
     s.x, s.y, s.z = spr.x, spr.y - feet_gap(spr) - 2, spr.z - 1        # (pegada a los pies)
-    s.opacity = 90 * (spr.opacity / 255.0) * (1 - light)
+    s.opacity = 90 * (spr.opacity / 255.0) * [1 - (light * 4), 0].max     # (en cuanto una luz proyecta la suya, se apaga: una sola sombra)
   end
 
   def shadow(spr, ch, src, cx, cy, range)
@@ -67,6 +67,7 @@ module MGShadows
     s.color = Color.new(20, 28, 34, 255)                                # (gris azulado oscuro, nada negro)
     s.opacity = OPACITY * (1 - (d / range))
     s.angle = ((57.3 * Math.atan2(dx, dy)) / 90.0).round * 90            # (en las cuatro direcciones: girada sin emborronar)
+    s.mirror = s.angle.abs == 180 ? !spr.mirror : spr.mirror            # (hacia abajo, volteada solo en vertical: mira hacia el mismo lado)
     1 - (d / range)                                                     # (lo fuerte que es la luz: borra la sombra fija)
   end
 
