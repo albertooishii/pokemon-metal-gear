@@ -107,8 +107,6 @@ def comandante_mantis(ev)
     }
   }), page(switch: SW_CMD_SCENE)])
   ev[57] = event(57, "Arcanine", rx, ry + 1, [page])
-  # luces (sombras.rb): los apliques del pasillo corto
-  ev[67] = event(67, "Aplique", 7, 23, [page]); ev[68] = event(68, "Aplique", 10, 23, [page])
   # su cuerpo, tirado con la mascara, donde muere, hasta que se sale de la sala (y se vuelve)
   ev[58] = event(58, "Mantis", rx - 2, ry, [page, page(graphic: "mantis_tirado", switch: SW_MANTIS_DONE, dir_fix: true, list: cmds { say "Psycho Mantis... Ya no respira." }), page(switch: SW_MANTIS_GONE)])                    # (el Arcanine oscuro de Meryl, que saca en la escena)
   ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A", step_anime: true), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)

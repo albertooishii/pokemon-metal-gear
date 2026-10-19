@@ -28,8 +28,6 @@ def almacen_b1_events
     x, yb = AB1["doors"][k]
     leaf_door(ev, id, x, yb, "door_b1", sw, "Puerta", cmds { se "Door enter"; move(id, OPEN_LEAF); switch sw, true }, block_gap: false, needs: needs)
   end
-  # los apliques del pasillo elegante (luz para las sombras de los personajes, sombras.rb)
-  AB1["lamps"].each_with_index { |(x, y), i| ev[80 + i] = event(80 + i, "Aplique", x, y, [page]) }
   # la puerta de nivel 5, al fondo de su pasillo: al pasillo corto de la Sala del Comandante (otro mapa: se llega a su felpudo)
   x5, y5, lv5 = AB1["doors"]["door5"]
   cmd_exit = JSON.parse(File.read("work/blocks/comandante_points.json"))["exit"]
