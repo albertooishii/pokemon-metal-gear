@@ -52,7 +52,7 @@ img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, A
 # =============================== EL LAGO HELADO ===============================
 put(Pool(SH, 0, 1410, **Pool.FROZEN).render(lay("i")))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
-ROCK = QuadSet(SH, 0, 352, inner_top=(0, 336), inner_bot=(0, 400))
+ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
 rock_m = lay("#g")
 ROCKL = ROCK.render(rock_m); put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
@@ -60,14 +60,15 @@ for y in range(H):                                                            # 
         if rock_m[y][x] and not any(K(x + dx, y + dy) in "#g" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
             img.alpha_composite(_tile(SH, 32, 688), (x * A, y * A))
 # =============================== LA PLATAFORMA ALTA ===============================
-# un saliente de la misma roca (su borde redondeado y su cara al sur) con el suelo encima: lo claro de la tapa de roca pasa a suelo
+# un saliente de la misma roca (su borde redondeado y su cara al sur) con el suelo encima: la tapa de roca pasa a suelo
 plat = cells_of("a")
 LOW = sorted((x, y) for x, y in plat if K(x, y + 1) in ".")                   # su cara sur: se baja saltando
 STAIRS = LOW[len(LOW) // 2]; LOW.remove(STAIRS)                               # (y en medio, la escalera para subir)
-P = np.asarray(ROCK.render(lay("a"))).copy()
-lum = P[..., :3].astype(int) @ [3, 6, 1] / 10
+P = np.asarray(ROCK.render(lay("a#g"))).copy(); P[~pmask(plat)] = 0          # (contra la pared no lleva borde: solo hacia el suelo de abajo)
+TOPC = {tuple(c) for c in np.asarray(ROCK.b[1][1]).reshape(-1, 4)[:, :3]}       # (los colores de la tapa de la roca: pasan a suelo)
 FT = np.tile(np.asarray(FLOOR_T), (H, W, 1)).astype(float) * 1.10              # (el suelo de arriba, algo mas iluminado)
-topm = (P[..., 3] > 0) & (lum > 128) & ~pmask(set(LOW) | {STAIRS})
+istop = np.array([[tuple(c) in TOPC for c in row] for row in P[..., :3]])
+topm = (P[..., 3] > 0) & istop & ~pmask(set(LOW) | {STAIRS})
 P[topm, :3] = FT[topm, :3].clip(0, 255)
 put(Image.fromarray(P))
 F.ledges |= set(LOW)
