@@ -523,3 +523,10 @@ Outdoor = false
 ShowArea = true
 BattleBack = comandante
 MapPosition = 0,13,8
+#-------------------------------
+[098]   # Cave
+Name = Cueva
+Outdoor = false
+ShowArea = true
+BattleBack = comandante
+MapPosition = 0,13,7

@@ -136,6 +136,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = true
   BattleBack = comandante
   MapPosition = 0,13,8
+  #-------------------------------
+  [098]   # Cave
+  Name = Cueva
+  Outdoor = false
+  ShowArea = true
+  BattleBack = comandante
+  MapPosition = 0,13,7
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

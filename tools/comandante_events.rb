@@ -44,9 +44,11 @@ def comandante_events
   ev[CMD_BOOK] = event(CMD_BOOK, "Libreria", bx, by, [page(graphic: "libreria_mantis", list: cmds { say "Una librería llena de libros." }), page(switch: SW_MANTIS_DONE)])
   ev[CMD_BOOK_GAP] = event(CMD_BOOK_GAP, "Libreria", bx + 1, by, [page(graphic: "door_block", list: cmds { say "Una librería llena de libros." }), page(switch: SW_MANTIS_DONE)])
   ev[CMD_BOOK_OPEN] = event(CMD_BOOK_OPEN, "Libreria", bx + 2, by, [page(through: true), page(graphic: "libreria_mantis", switch: SW_MANTIS_DONE, list: cmds { say "Una librería llena de libros." })])
-  # la entrada de la Cueva, al fondo del pasillo oculto (mas adelante: la Cueva y Sniper Wolf)
+  # la entrada de la Cueva, al fondo del pasillo oculto: subiendo, a lo alto de sus escaleras (cueva_events.rb)
+  cave_in = JSON.parse(File.read("work/blocks/cueva_points.json"))["south"]
   CMDP["cave"].each_with_index do |(x, y), i|
-    ev[8 + i] = event(8 + i, "Cueva", x, y, [page(graphic: "door_block", list: cmds { say "(Continuará: la Cueva aún no está hecha.)" })])
+    cx, cy = cave_in[[i, cave_in.size - 1].min]
+    ev[8 + i] = event(8 + i, "Cueva", x, y, [page(trigger: 1, list: cmds { door_exit 98, cx, cy - 1, 8 })])
   end
   # objetos (docs/objetos.md): las MT psiquicas, la Cuchara Torcida y la Piedra Alba por la sala; en el pasillo de la Cueva, como en MGS1,
   # la racion (Superpocion) y la municion (Poke Ball)
