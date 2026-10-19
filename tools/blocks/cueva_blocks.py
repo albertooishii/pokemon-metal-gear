@@ -44,8 +44,9 @@ for y in range(H):
 # el cemento (entrada y salida), con la tierra que se le mete por los bordes: mezcla por distancia al borde, con ruido
 G = np.asarray(img.convert("RGB")).astype(float)
 cm = pmask(cells_of("csd"))
-soft = ndimage.gaussian_filter(cm.astype(float), 6) + (nz(61, 8) - 0.5) * 0.5   # (borde suave e irregular, sin escalones de casilla)
-cmix = (soft + (np.indices((AH, AW)).sum(0) % 2) * 0.06 > 0.55) | pmask(cells_of("sd"))
+din = ndimage.distance_transform_edt(cm) - ndimage.distance_transform_edt(~cm)   # (px dentro del cemento; negativo fuera)
+cmix = (din + (ndimage.gaussian_filter(nz(61, 6), 2) - 0.5) * 60 + (np.indices((AH, AW)).sum(0) % 2) * 2 > 6) | pmask(cells_of("sd"))
+cmix = ndimage.binary_opening(cmix, np.ones((2, 2)))                             # (borde irregular, de casi dos casillas, sin escalones)
 SL = F.tiled(SLAB).astype(float)
 G[cmix] = SL[cmix]
 img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, AW), 255, np.uint8)]))
