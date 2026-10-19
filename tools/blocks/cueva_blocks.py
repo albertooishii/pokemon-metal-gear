@@ -55,7 +55,7 @@ put(Pool(SH, 0, 1410, **Pool.FROZEN).render(lay("i")))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
 rock_m = lay("#g")
-ROCKL = ROCK.render(rock_m); put(ROCKL)
+ROCKL = ROCK.render(rock_m, height=2); put(ROCKL)                             # (paredes de dos filas, como en Pokemon)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
         if rock_m[y][x] and not any(K(x + dx, y + dy) in "#g" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
@@ -97,13 +97,14 @@ S[slit & ~inner, :3] = (58, 64, 66); S[inner, :3] = (26, 30, 31)
 S[inner & ((yy + xx) % 7 == 0), :3] = (36, 41, 42)                             # (algo de textura dentro, que no sea un agujero liso)
 img = Image.fromarray(S)
 # sus bocas, con las de la hoja (la boca de cueva de frente, 3x3 casillas con el hueco en la del medio; y de lado, 2x3): oscuras, o con
-# luz al fondo (la de salida). Las que dan al norte no se ven (en 3/4 quedan detras de la roca): solo su ranura
+# luz al fondo (la de salida). Por arriba, en lo alto de la roca, el hueco con luz de la hoja (fila 960)
 import os
 LIGHT = {(int(a), int(b), c) for a, b, c in (t.split(",") for t in os.environ.get("CUEVA_LUZ", "").split(";") if t)}   # (bocas con luz: "x,y,lado;...")
 def mouth_piece(kind, light):
     y = 2752 if light else 2304
     return {"s": _tile(SH, 32, y, 48, 48), "w": _tile(SH, 0, y, 32, 48), "e": _tile(SH, 80, y, 32, 48)}[kind]
 for x, y in sorted(F.crawl):
+    if isf(x, y - 1): img.alpha_composite(_tile(SH, 0, 960, 48, 16), ((x - 1) * A, y * A))   # (por arriba: el hueco con luz de la fila 960)
     if isf(x, y + 1): img.alpha_composite(mouth_piece("s", (x, y, "s") in LIGHT), ((x - 1) * A, (y - 2) * A))   # (por abajo, de frente)
     if isf(x - 1, y): img.alpha_composite(mouth_piece("w", (x, y, "w") in LIGHT), (x * A, (y - 1) * A))             # (de lado)
     if isf(x + 1, y): img.alpha_composite(mouth_piece("e", (x, y, "e") in LIGHT), ((x - 1) * A, (y - 1) * A))

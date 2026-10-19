@@ -53,7 +53,22 @@ class QuadSet:
             out.alpha_composite(self.quad(src, qx, qy), (qx * Q, qy * Q))
         return out
 
-    def render(self, mask):
+    def render(self, mask, height=1):
+        """height: filas de cara de la pared (2 o 3: paredes altas, como las de Pokemon). Se compone una vez por altura, con el suelo
+        subido una fila mas cada vez, y de cada una se toman las casillas de encima de la cara anterior"""
+        if height > 1:
+            h, w = len(mask), len(mask[0])
+            img = self.render(mask)
+            for k in range(1, height):
+                up = [[mask[y][x] and all(y + j >= h or mask[y + j][x] for j in range(1, k + 1)) for x in range(w)] for y in range(h)]
+                hi = self.render(up)
+                for y in range(h):
+                    for x in range(w):
+                        if mask[y][x] and not up[y][x]: continue
+                        if mask[y][x] and all(y + j < h and mask[y + j][x] for j in range(1, k + 1)) and \
+                           any(not up[yy][xx] for yy in range(max(0, y - 1), min(h, y + 2)) for xx in range(max(0, x - 1), min(w, x + 2))):
+                            img.paste(hi.crop((x * T, y * T, x * T + T, y * T + T)), (x * T, y * T))
+            return img
         h, w = len(mask), len(mask[0])
         m = lambda x, y: mask[y][x] if 0 <= x < w and 0 <= y < h else True              # (fuera del mapa: pared)
         img = Image.new("RGBA", (w * T, h * T))
