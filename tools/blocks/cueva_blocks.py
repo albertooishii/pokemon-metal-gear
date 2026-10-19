@@ -54,8 +54,34 @@ img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, A
 put(Pool(SH, 0, 1410, **Pool.FROZEN).render(lay("i")))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
-rock_m = lay("#g")
-ROCKL = ROCK.render(rock_m, height=2); put(ROCKL)                             # (paredes de dos filas, como en Pokemon)
+# como en las cuevas de Pokemon (Añil): la pared es una franja de rocas alrededor del suelo, del mismo grosor por todos lados (2 casillas a
+# los lados y abajo; 3 en la cara que da al suelo de abajo: su borde y la cara de dos filas); mas alla, oscuridad
+open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
+def shift(m, dy, dx):                                                         # (m desplazada: shift(m, 1, 0)[y] = m[y + 1]; fuera, False)
+    out = np.zeros_like(m); ys, xs = slice(max(0, -dy), H - max(0, dy)), slice(max(0, -dx), W - max(0, dx))
+    out[ys, xs] = m[max(0, dy):H - max(0, -dy) if dy < 0 else H, max(0, dx):W - max(0, -dx) if dx < 0 else W][:out[ys, xs].shape[0], :out[ys, xs].shape[1]]
+    return out
+INF = 99
+dd = np.full((H, W), INF); du = np.full((H, W), INF)                          # (filas hasta el suelo de abajo / de arriba, a 2 columnas)
+for k in range(1, 4):
+    for dx in range(-2, 3):
+        dd = np.where(shift(open_, k, dx) & (dd == INF), k, dd); du = np.where(shift(open_, -k, dx) & (du == INF), k, du)
+band = ~open_ & ((dd <= 3) | (du <= 2))
+band |= ndimage.binary_dilation(np.array(lay("g")), np.ones((3, 3))) & ~open_   # (las grietas, siempre entre roca)
+void = ndimage.binary_dilation(ndimage.binary_erosion(~open_ & ~band, np.ones((2, 2)), border_value=1), np.ones((2, 2))) & ~open_ & ~band   # (sin tiras de oscuridad de una casilla: son roca)
+band = ~open_ & ~void
+VOID = (12, 14, 15, 255)                                                      # (casi negro: nada negro puro)
+for y in range(H):
+    for x in range(W):
+        if void[y, x]: img.paste(VOID, (x * A, y * A, (x + 1) * A, (y + 1) * A))
+rock_m = band.tolist()
+DOWN = ROCK.render(rock_m, height=2)                                          # (la cara de dos filas hacia el suelo de abajo)
+UP = ROCK.render(rock_m[::-1], height=2).transpose(Image.FLIP_TOP_BOTTOM)     # (y hacia el de arriba, la misma cara girada: rocas tambien ahi)
+ROCKL = DOWN.copy()
+for y in range(H):
+    for x in range(W):
+        if band[y, x] and du[y, x] < dd[y, x]: ROCKL.paste(UP.crop((x * A, y * A, (x + 1) * A, (y + 1) * A)), (x * A, y * A))
+put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
         if rock_m[y][x] and not any(K(x + dx, y + dy) in "#g" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
@@ -103,8 +129,12 @@ LIGHT = {(int(a), int(b), c) for a, b, c in (t.split(",") for t in os.environ.ge
 def mouth_piece(kind, light):
     y = 2752 if light else 2304
     return {"s": _tile(SH, 32, y, 48, 48), "w": _tile(SH, 0, y, 32, 48), "e": _tile(SH, 80, y, 32, 48)}[kind]
+NORTH = np.asarray(_tile(SH, 0, 960, 48, 16)).copy()                          # (solo el hueco con su luz y su borde: la roca de alrededor, fuera,
+_top = {tuple(c) for c in np.asarray(ROCK.b[1][1]).reshape(-1, 4)[:, :3]}        #   que se vean las rocas de la pared)
+NORTH[[[tuple(c) in _top for c in row] for row in NORTH[..., :3]]] = 0
+NORTH = Image.fromarray(NORTH)
 for x, y in sorted(F.crawl):
-    if isf(x, y - 1): img.alpha_composite(_tile(SH, 0, 960, 48, 16), ((x - 1) * A, y * A))   # (por arriba: el hueco con luz de la fila 960)
+    if isf(x, y - 1): img.alpha_composite(NORTH, ((x - 1) * A, y * A))           # (por arriba: el hueco con luz de la fila 960)
     if isf(x, y + 1): img.alpha_composite(mouth_piece("s", (x, y, "s") in LIGHT), ((x - 1) * A, (y - 2) * A))   # (por abajo, de frente)
     if isf(x - 1, y): img.alpha_composite(mouth_piece("w", (x, y, "w") in LIGHT), (x * A, (y - 1) * A))             # (de lado)
     if isf(x + 1, y): img.alpha_composite(mouth_piece("e", (x, y, "e") in LIGHT), ((x - 1) * A, (y - 1) * A))
