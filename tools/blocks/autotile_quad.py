@@ -37,9 +37,11 @@ class QuadSet:
             diag = (nw if qx == 0 else ne) if qy == 0 else (sw if qx == 0 else se)
             row = 2 if not s else 0 if not n else 1
             col = (0 if not w else 2 if not e else 1) if (w or e) else (0 if qx == 0 else 2)  # (tile de borde entero; en un paso de 1, por cuartos)
-            if row == 1 and col == 1 and not diag:                                            # esquina interior
-                inner = (self.it if (qy == 0) != fy else self.ib)
-                src = inner[qx if not fx else 1 - qx] if inner else self.b[1][1]
+            lo = sw if qx == 0 else se; hi = nw if qx == 0 else ne                            # (el suelo en diagonal, abajo o arriba, de esa mitad)
+            if row == 1 and col == 1 and not lo:                                              # rincon con el suelo abajo: la cara de la pared de
+                src = self.b[2][1]                                                            #   arriba llega hasta el rincon (toda esa mitad)
+            elif row == 1 and col == 1 and not hi and qy == 0:                                # rincon con el suelo arriba: su borde redondeado
+                src = self.b[0][1]
             else:
                 src = self.b[row][col]
             out.alpha_composite(self.quad(src, qx, qy), (qx * Q, qy * Q))
@@ -52,13 +54,14 @@ class QuadSet:
         for y in range(h):
             for x in range(w):
                 if not mask[y][x]: continue
+                if not any(m(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))): continue   # (sueltas: rocas enteras de la hoja, aparte)
                 img.alpha_composite(self.cell(m(x, y - 1), m(x, y + 1), m(x - 1, y), m(x + 1, y),
                                               m(x - 1, y - 1), m(x + 1, y - 1), m(x - 1, y + 1), m(x + 1, y + 1)), (x * T, y * T))
         return img
 
 if __name__ == "__main__":                                                    # comprobacion: una forma con esquinas de todos los tipos
     sh = Image.open("referencias/cuevas_thatssowitty/public_cave_tileset_by_thatssowitty.png").convert("RGBA")
-    shape = ["##########", "#........#", "#..##....#", "#..##..#.#", "#.......##", "##....####", "##########"]
+    shape = ["##########", "#........#", "#..##....#", "#..##....#", "#.......##", "##....####", "##########"]
     mask = [[c == "#" for c in r] for r in shape]
     big = Image.new("RGBA", (4 * 170, 112), (40, 40, 40, 255))
     for k, fl in enumerate(((True, True),)):
