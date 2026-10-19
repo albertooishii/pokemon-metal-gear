@@ -32,7 +32,9 @@ module MGShadows
         @shadows.each { |(oid, _), sh| sh.visible = false if oid == ch.object_id }
         next
       end
-      light = centers.map { |src, cx, cy, range| shadow(spr, ch, src, cx, cy, range) }.max || 0
+      lights = centers.map { |src, cx, cy, range| [shadow(spr, ch, src, cx, cy, range), src.id] }
+      light, best = lights.max_by(&:first) || [0, nil]                  # (solo la de la luz mas cercana: con varias, salian dos o tres)
+      lights.each { |_, id| (sh = @shadows[[ch.object_id, id]]) && id != best && (sh.visible = false) }
       ground(spr, ch, light)
     end
   end
