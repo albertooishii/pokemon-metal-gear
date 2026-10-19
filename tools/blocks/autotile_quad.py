@@ -113,8 +113,12 @@ class RMXPAuto:
 
 class Pool:
     """el estanque de la hoja (muestra en cruz de 6x5 casillas): borde de tierra con espuma y la orilla de arriba de dos filas (el borde
-    y su sombra en el agua), como en B/N; se compone por casillas y cuartos segun los vecinos"""
+    y su sombra en el agua), como en B/N; se compone por casillas y cuartos segun los vecinos.
+    ponytail: solo trae piezas para ensanches de una casilla por lado (como la muestra); uno mas ancho no casa: hacer la forma asi"""
     ICE = [(69, 151, 229), (100, 167, 234), (125, 182, 238), (109, 203, 247), (168, 229, 247), (203, 247, 247), (225, 251, 251)]  # (el hielo de la hoja)
+
+    FROST_ROCK = [(54, 62, 70), (74, 84, 94), (96, 108, 118), (120, 134, 146), (150, 170, 186), (186, 208, 222)]  # (orilla de roca escarchada)
+    FROZEN = dict(frozen=(2, 6), rim=FROST_ROCK)                                   # (el lago helado aprobado: hielo B, orilla A)
 
     def __init__(self, sheet, x, y, frozen=None, rim=None):
         """frozen: (desde, hasta) del tramo de la paleta de hielo de la hoja al que se pasa el agua (lago helado); None: agua.
@@ -188,8 +192,8 @@ if __name__ == "__main__":                                                    # 
              "#...~~~~......sss....#",
              "##..................##",
              "##...iiiiiiii.......##",
-             "#....iiiiiiiiii.....##",
-             "#....iiiiiiiiii......#",
+             "#....iiiiiiiii......##",
+             "#....iiiiiiiii.......#",
              "#.....iiiiiii........#",
              "#..........###.......#",
              "#..........###.......#",
@@ -199,7 +203,7 @@ if __name__ == "__main__":                                                    # 
     rock = QuadSet(sh, 0, 352, inner_top=(0, 336), inner_bot=(0, 400))
     sand = QuadSet(sh, 0, 1344, inner_top=(0, 1328), inner_bot=(0, 1392)).patch()
     water = Pool(sh, 0, 1410)                                                     # el estanque de muestra (cuadricula de 16 desde y=1410)
-    ice = QuadSet(sh, 0, 272, inner_top=(0, 256), inner_bot=(0, 320)).patch()
+    ice = Pool(sh, 0, 1410, **Pool.FROZEN)
     base = piece(0, 1104)                                                         # el suelo gris verdoso de la hoja
     out = Image.new("RGBA", (W_ * T, H_ * T))
     for y in range(H_):
