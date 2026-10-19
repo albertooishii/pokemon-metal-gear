@@ -38,8 +38,8 @@ class QuadSet:
             row = 2 if not s else 0 if not n else 1
             col = (0 if not w else 2 if not e else 1) if (w or e) else (0 if qx == 0 else 2)  # (tile de borde entero; en un paso de 1, por cuartos)
             lo = sw if qx == 0 else se; hi = nw if qx == 0 else ne                            # (el suelo en diagonal, abajo o arriba, de esa mitad)
-            if row == 1 and col == 1 and not lo:                                              # rincon con el suelo abajo: la cara de la pared de
-                src = self.b[2][1]                                                            #   arriba llega hasta el rincon (toda esa mitad)
+            if row == 1 and col == 1 and not lo:                                              # rincon con el suelo abajo: la columna de rocas del
+                src = self.b[1][2 if qx == 1 else 0]                                          #   lateral sube hasta el rincon (la cara queda detras)
             elif row == 1 and col == 1 and not hi and qy == 0:                                # rincon con el suelo arriba: su borde redondeado
                 src = self.b[0][1]
             else:
@@ -59,12 +59,74 @@ class QuadSet:
                                               m(x - 1, y - 1), m(x + 1, y - 1), m(x - 1, y + 1), m(x + 1, y + 1)), (x * T, y * T))
         return img
 
-if __name__ == "__main__":                                                    # comprobacion: una forma con esquinas de todos los tipos
-    sh = Image.open("referencias/cuevas_thatssowitty/public_cave_tileset_by_thatssowitty.png").convert("RGBA")
-    shape = ["##########", "#........#", "#..##....#", "#..##....#", "#.......##", "##....####", "##########"]
-    mask = [[c == "#" for c in r] for r in shape]
-    big = Image.new("RGBA", (4 * 170, 112), (40, 40, 40, 255))
-    for k, fl in enumerate(((True, True),)):
-        qs = QuadSet(sh, 0, 352, inner_top=(0, 336), inner_bot=(0, 400), flip=fl)
-        out = Image.new("RGBA", (160, 112), (150, 150, 140, 255)); out.alpha_composite(qs.render(mask)); big.alpha_composite(out, (k * 170, 0))
-    big.resize((big.width * 3, big.height * 3), Image.NEAREST).save("work/capturas/autotile_quad_prueba.png"); print("prueba lista")
+class RMXPAuto:
+    """un autotile de RPG Maker XP (hoja de 3x4 casillas; las del kit, a 32 px: se pasan a px de arte), compuesto por cuartos"""
+    def __init__(self, path, scale=2, frame=0):
+        im = Image.open(path).convert("RGBA")
+        self.im = im.crop((frame * 96, 0, frame * 96 + 96, 128)).resize((96 // scale, 128 // scale), Image.NEAREST)
+
+    def q(self, qx, qy): return self.im.crop((qx * Q, qy * Q, qx * Q + Q, qy * Q + Q))
+
+    def cell(self, n, s, w, e, nw, ne, sw, se):
+        out = Image.new("RGBA", (T, T))
+        for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            vert = n if qy == 0 else s; horz = w if qx == 0 else e
+            diag = (nw if qx == 0 else ne) if qy == 0 else (sw if qx == 0 else se)
+            if vert and horz and diag: src = (2 + qx, 4 + qy)                         # centro
+            elif vert and horz: src = (4 + qx, qy)                                    # esquina interior
+            elif vert: src = (0 if qx == 0 else 5, 4 + qy)                            # costado
+            elif horz: src = (2 + qx, 2 if qy == 0 else 7)                            # borde de arriba o de abajo
+            else: src = (0 if qx == 0 else 5, 2 if qy == 0 else 7)                    # esquina exterior
+            out.alpha_composite(self.q(*src), (qx * Q, qy * Q))
+        return out
+
+    def render(self, mask):
+        h, w = len(mask), len(mask[0])
+        m = lambda x, y: mask[y][x] if 0 <= x < w and 0 <= y < h else True
+        img = Image.new("RGBA", (w * T, h * T))
+        for y in range(h):
+            for x in range(w):
+                if mask[y][x]: img.alpha_composite(self.cell(m(x, y - 1), m(x, y + 1), m(x - 1, y), m(x + 1, y), m(x - 1, y - 1),
+                                                              m(x + 1, y - 1), m(x - 1, y + 1), m(x + 1, y + 1)), (x * T, y * T))
+        return img
+
+if __name__ == "__main__":                                                    # el ejemplo: sala con lago, hielo, parches de suelo y rocas sueltas
+    sh = Image.open("referencias/cuevas_thatssowitty/public_cave_tileset_by_thatssowitty.png").convert("RGB")
+    def piece(x, y, w=T, h=T):
+        a = np.asarray(sh.crop((x, y, x + w, y + h)).convert("RGBA")).copy()
+        for k in QuadSet.KEY: a[(a[..., 0] == k[0]) & (a[..., 1] == k[1]) & (a[..., 2] == k[2])] = 0
+        return Image.fromarray(a)
+    shape = ["######################",
+             "#....................#",
+             "#..~~~~~.......sss...#",
+             "#..~~~~~~.....sssss..#",
+             "#...~~~~......sssss..#",
+             "#.............sss....#",
+             "##..................##",
+             "##...iiiiiiii.......##",
+             "#....iiiiiiiiii.....##",
+             "#....iiiiiiiiii......#",
+             "#.....iiiiiii........#",
+             "#..........###.......#",
+             "#..........###.......#",
+             "######################"]
+    H_, W_ = len(shape), len(shape[0])
+    lay = lambda ch: [[r[x] == ch for x in range(W_)] for r in shape]
+    AU = "referencias/essentials_bw/repo/Graphics/Autotiles/"
+    BWT = Image.open("referencias/essentials_bw/repo/Graphics/Tilesets/Caves.png").convert("RGBA")
+    rock = QuadSet(sh, 0, 352, flip=(True, True))
+    water, ice, patch = RMXPAuto(AU + "Still water.png"), RMXPAuto(AU + "Snow cave ice border.png"), RMXPAuto(AU + "Dirt cave highlight.png")
+    base = BWT.crop((192, 4768, 224, 4800)).resize((T, T), Image.NEAREST)
+    out = Image.new("RGBA", (W_ * T, H_ * T))
+    for y in range(H_):
+        for x in range(W_): out.alpha_composite(base, (x * T, y * T))
+    out.alpha_composite(patch.render(lay("s")))
+    out.alpha_composite(ice.render(lay("i")))
+    out.alpha_composite(water.render(lay("~")))
+    out.alpha_composite(rock.render(lay("#")))
+    for (x, y, px, py) in ((7, 9, 32, 688), (3, 10, 0, 688), (18, 9, 16, 688)):              # rocas sueltas, enteras
+        out.alpha_composite(piece(px, py), (x * T, y * T))
+    a_ = np.asarray(out).astype(float); g_ = a_[..., :3].mean(2, keepdims=True)
+    a_[..., :3] = a_[..., :3] * 0.72 + g_ * 0.28                                  # (los colores apagados de MGS)
+    out = Image.fromarray(a_.clip(0, 255).astype(np.uint8))
+    out.resize((out.width * 3, out.height * 3), Image.NEAREST).save("work/capturas/autotile_quad_prueba.png"); print("prueba lista")
