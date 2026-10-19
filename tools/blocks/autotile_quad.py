@@ -114,8 +114,22 @@ class RMXPAuto:
 class Pool:
     """el estanque de la hoja (muestra en cruz de 6x5 casillas): borde de tierra con espuma y la orilla de arriba de dos filas (el borde
     y su sombra en el agua), como en B/N; se compone por casillas y cuartos segun los vecinos"""
-    def __init__(self, sheet, x, y):
-        self.t = lambda c, r: _tile(sheet, x + c * T, y + r * T)
+    ICE = [(69, 151, 229), (100, 167, 234), (125, 182, 238), (109, 203, 247), (168, 229, 247), (203, 247, 247), (225, 251, 251)]  # (el hielo de la hoja)
+
+    def __init__(self, sheet, x, y, frozen=None):
+        """frozen: (desde, hasta) del tramo de la paleta de hielo de la hoja al que se pasa el agua (lago helado); None: agua"""
+        self.frozen = frozen
+        self.t = lambda c, r: self.freeze(_tile(sheet, x + c * T, y + r * T))
+
+    def freeze(self, im):
+        if not self.frozen: return im
+        a = np.asarray(im).copy()
+        wat = (a[..., 3] > 0) & (a[..., 2].astype(int) > a[..., 0].astype(int) + 25) & (a[..., 0] < 120)   # (el agua; la espuma, no)
+        lum = a[..., :3].astype(int) @ [3, 6, 1] / 10
+        lo, hi = self.frozen
+        idx = np.clip(((lum - 55) / (125 - 55) * (hi - lo) + lo).round().astype(int), lo, hi)       # (oscuro del agua -> hielo de la sombra)
+        a[wat, :3] = np.array(self.ICE)[idx[wat]]
+        return Image.fromarray(a)
 
     def cell(self, n, nn, s, w, e, nw, ne, sw, se, alt):
         t, out = self.t, Image.new("RGBA", (T, T))
@@ -129,9 +143,10 @@ class Pool:
             elif d == 0 and (w and nw and not e or e and ne and not w): src, q = (5, 2) if w else (0, 2), (qx, qy)  #   una esquina interior)
             elif d == 0: src, q = ((1, 0) if L else (4, 0)) if k is not None else (2 + alt, 0), (qx, qy)
             elif d == 1 and k is not None and not s: src, q = (0, 3) if L else (5, 3), (qx, qy)
-            elif not s: src, q = ((1, 4) if L else (4, 4)) if k is not None else (2 + alt, 4), (qx, qy)
+            elif not s and k is not None and not (nw if L else ne) and qy == 0: src, q = (0, 3) if L else (5, 3), (qx, 0)  # (esquina de abajo sin
+            elif not s: src, q = ((1, 4) if L else (4, 4)) if k is not None else (2 + alt, 4), (qx, qy)                     #   ensanche encima)
             elif d == 1: src, q = ((1, 1) if L else (4, 1)) if k is not None else (2 + alt, 1), (qx, qy)
-            elif k is not None: src, q = (1, 4) if L else (4, 4), (qx, 0)                 # (orilla de un lado: la de abajo, sin su borde)
+            elif k is not None: src, q = (0, 3) if L else (5, 3), (qx, 0)                 # (orilla de un lado: la del ensanche, sin su borde)
             else: src, q = (2 + alt, 2 + qy % 2), (qx, qy)                             # (alt: la de al lado de una esquina interior casa con ella)
             out.alpha_composite(t(*src).crop((q[0] * Q, q[1] * Q, q[0] * Q + Q, q[1] * Q + Q)), (qx * Q, qy * Q))
         return out
