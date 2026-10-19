@@ -116,16 +116,24 @@ class Pool:
     y su sombra en el agua), como en B/N; se compone por casillas y cuartos segun los vecinos"""
     ICE = [(69, 151, 229), (100, 167, 234), (125, 182, 238), (109, 203, 247), (168, 229, 247), (203, 247, 247), (225, 251, 251)]  # (el hielo de la hoja)
 
-    def __init__(self, sheet, x, y, frozen=None):
-        """frozen: (desde, hasta) del tramo de la paleta de hielo de la hoja al que se pasa el agua (lago helado); None: agua"""
-        self.frozen = frozen
+    def __init__(self, sheet, x, y, frozen=None, rim=None):
+        """frozen: (desde, hasta) del tramo de la paleta de hielo de la hoja al que se pasa el agua (lago helado); None: agua.
+        rim: paleta (de oscuro a claro) a la que se pasa la orilla de tierra; None: tierra"""
+        self.frozen, self.rim = frozen, rim
         self.t = lambda c, r: self.freeze(_tile(sheet, x + c * T, y + r * T))
 
     def freeze(self, im):
-        if not self.frozen: return im
+        if not self.frozen and not self.rim: return im
         a = np.asarray(im).copy()
-        wat = (a[..., 3] > 0) & (a[..., 2].astype(int) > a[..., 0].astype(int) + 25) & (a[..., 0] < 120)   # (el agua; la espuma, no)
         lum = a[..., :3].astype(int) @ [3, 6, 1] / 10
+        if self.rim:
+            dirt = (a[..., 3] > 0) & (a[..., 0].astype(int) > a[..., 2].astype(int) + 10)
+            k = np.clip(((lum - 55) / (135 - 55) * (len(self.rim) - 1)).round().astype(int), 0, len(self.rim) - 1)
+            a[dirt, :3] = np.array(self.rim)[k[dirt]]
+            foam = (a[..., 3] > 0) & ~dirt & (np.abs(a[..., 0].astype(int) - a[..., 2].astype(int)) < 16) & (lum > 120)
+            a[foam, :3] = self.ICE[-1]                                                  # (la espuma: el canto del hielo, claro)
+        if not self.frozen: return Image.fromarray(a)
+        wat = (a[..., 3] > 0) & (a[..., 2].astype(int) > a[..., 0].astype(int) + 25) & (a[..., 0] < 120)   # (el agua; la espuma, no)
         lo, hi = self.frozen
         idx = np.clip(((lum - 55) / (125 - 55) * (hi - lo) + lo).round().astype(int), lo, hi)       # (oscuro del agua -> hielo de la sombra)
         a[wat, :3] = np.array(self.ICE)[idx[wat]]
