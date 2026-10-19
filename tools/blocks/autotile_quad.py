@@ -9,41 +9,47 @@ from PIL import Image
 
 T, Q = 16, 8                                                                  # casilla y cuarto, en px de arte
 
-class QuadSet:
-    KEY = [(255, 242, 0), (0, 183, 239)]                                       # (el fondo de cuadros de la hoja: transparente)
+KEY = [(255, 242, 0), (0, 183, 239)]                                           # (el fondo de cuadros de la hoja de ThatsSoWitty: transparente)
 
-    def __init__(self, sheet, x, y, inner_top=None, inner_bot=None, scale=1, flip=(False, False)):
+def _tile(sheet, x, y, w=T, h=T, s=1):
+    a = np.asarray(sheet.crop((x, y, x + w * s, y + h * s)).resize((w, h), Image.NEAREST).convert("RGBA")).copy()
+    for k in KEY: a[(a[..., 0] == k[0]) & (a[..., 1] == k[1]) & (a[..., 2] == k[2])] = 0
+    return Image.fromarray(a)
+
+class QuadSet:
+
+    def __init__(self, sheet, x, y, inner_top=None, inner_bot=None, scale=1):
         """sheet: imagen de la hoja; (x, y): esquina del bloque 3x3 en px de la hoja; inner_top/inner_bot: la fila de 3 casillas con las
         esquinas interiores (la de arriba: las que dan al suelo de arriba; la de abajo: las del suelo de abajo); scale: px de hoja por px de arte"""
         s = scale
-        def tile(tx, ty):
-            a = np.asarray(sheet.crop((tx, ty, tx + T * s, ty + T * s)).resize((T, T), Image.NEAREST).convert("RGBA")).copy()
-            for k in self.KEY: a[(a[..., 0] == k[0]) & (a[..., 1] == k[1]) & (a[..., 2] == k[2])] = 0
-            return Image.fromarray(a)
-        self.flip = flip
+        tile = lambda tx, ty: _tile(sheet, tx, ty, s=s)
         self.b = [[tile(x + c * T * s, y + r * T * s) for c in range(3)] for r in range(3)]    # b[fila][col]
         self.it = [tile(inner_top[0] + c * T * s, inner_top[1]) for c in (0, 2)] if inner_top else None
         self.ib = [tile(inner_bot[0] + c * T * s, inner_bot[1]) for c in (0, 2)] if inner_bot else None
+
+    def patch(self):
+        """el bloque como parche de suelo (arena, tierra): autotile por cuartos con las mismas piezas"""
+        b = self.b
+        return RMXPAuto.from_tiles(b[0][0], b[0][2], b[2][0], b[2][2], b[0][1], b[2][1], b[1][0], b[1][2], b[1][1],
+                                   self.ib[1], self.ib[0], self.it[1], self.it[0])
 
     def quad(self, img, qx, qy): return img.crop((qx * Q, qy * Q, qx * Q + Q, qy * Q + Q))
 
     def cell(self, n, s, w, e, nw, ne, sw, se):
         """los 4 cuartos de una casilla de pared; n, s, w, e, nw...: si el vecino es pared. La casilla que da al suelo de abajo usa la
-        fila de abajo del bloque entera (la cara); la que da al de arriba, la de arriba (el borde redondeado)"""
+        fila de abajo del bloque entera (la cara); la que da al de arriba, la de arriba (el borde redondeado). Las esquinas interiores
+        (todo pared alrededor menos una diagonal) son casillas enteras de la hoja: la fila de encima del bloque para el suelo de abajo
+        (izq: suelo abajo a la derecha) y la de debajo para el de arriba"""
+        inner = {"se": self.it[0], "sw": self.it[1], "ne": self.ib[0], "nw": self.ib[1]} if self.it and self.ib else {}
         out = Image.new("RGBA", (T, T))
-        fx, fy = self.flip
+        open_d = [k for k, v in (("nw", nw), ("ne", ne), ("sw", sw), ("se", se)) if not v]
+        if n and s and w and e and len(open_d) == 1 and inner:
+            out.alpha_composite(inner[open_d[0]]); return out
         for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-            horz = w if qx == 0 else e
-            diag = (nw if qx == 0 else ne) if qy == 0 else (sw if qx == 0 else se)
+            dk = ("n" if qy == 0 else "s") + ("w" if qx == 0 else "e")
             row = 2 if not s else 0 if not n else 1
             col = (0 if not w else 2 if not e else 1) if (w or e) else (0 if qx == 0 else 2)  # (tile de borde entero; en un paso de 1, por cuartos)
-            lo = sw if qx == 0 else se; hi = nw if qx == 0 else ne                            # (el suelo en diagonal, abajo o arriba, de esa mitad)
-            if row == 1 and col == 1 and not lo:                                              # rincon con el suelo abajo: la columna de rocas del
-                src = self.b[1][2 if qx == 1 else 0]                                          #   lateral sube hasta el rincon (la cara queda detras)
-            elif row == 1 and col == 1 and not hi and qy == 0:                                # rincon con el suelo arriba: su borde redondeado
-                src = self.b[0][1]
-            else:
-                src = self.b[row][col]
+            src = inner[dk] if row == 1 and col == 1 and dk in open_d and inner else self.b[row][col]   # (varias diagonales: por cuartos)
             out.alpha_composite(self.quad(src, qx, qy), (qx * Q, qy * Q))
         return out
 
@@ -62,8 +68,23 @@ class QuadSet:
 class RMXPAuto:
     """un autotile de RPG Maker XP (hoja de 3x4 casillas; las del kit, a 32 px: se pasan a px de arte), compuesto por cuartos"""
     def __init__(self, path, scale=2, frame=0):
-        im = Image.open(path).convert("RGBA")
+        im = path if isinstance(path, Image.Image) else Image.open(path).convert("RGBA")
         self.im = im.crop((frame * 96, 0, frame * 96 + 96, 128)).resize((96 // scale, 128 // scale), Image.NEAREST)
+
+    @classmethod
+    def from_tiles(cls, tl, tr, bl, br, top, bot, left, right, center, nw, ne, sw, se):
+        """el autotile a partir de casillas sueltas de una hoja (las 4 esquinas exteriores, los 4 bordes, el centro y las 4 esquinas
+        interiores, nombradas por el lado donde queda lo de fuera): se monta la hoja de RPG Maker con sus cuartos"""
+        im = Image.new("RGBA", (6 * Q, 8 * Q))
+        put = lambda t, qx, qy, dx, dy: im.alpha_composite(t.crop((qx * Q, qy * Q, qx * Q + Q, qy * Q + Q)), (dx * Q, dy * Q))
+        for qx in (0, 1):
+            for qy in (0, 1):
+                put(center, qx, qy, 2 + qx, 4 + qy)
+                put({(0, 0): nw, (1, 0): ne, (0, 1): sw, (1, 1): se}[qx, qy], qx, qy, 4 + qx, qy)
+                put(left if qx == 0 else right, qx, qy, 0 if qx == 0 else 5, 4 + qy)
+                put(top if qy == 0 else bot, qx, qy, 2 + qx, 2 if qy == 0 else 7)
+                put({(0, 0): tl, (1, 0): tr, (0, 1): bl, (1, 1): br}[qx, qy], qx, qy, 0 if qx == 0 else 5, 2 if qy == 0 else 7)
+        return cls(im, scale=1)
 
     def q(self, qx, qy): return self.im.crop((qx * Q, qy * Q, qx * Q + Q, qy * Q + Q))
 
@@ -90,18 +111,58 @@ class RMXPAuto:
                                                               m(x + 1, y - 1), m(x - 1, y + 1), m(x + 1, y + 1)), (x * T, y * T))
         return img
 
+class Pool:
+    """el estanque de la hoja (muestra en cruz de 6x5 casillas): borde de tierra con espuma y la orilla de arriba de dos filas (el borde
+    y su sombra en el agua), como en B/N; se compone por casillas y cuartos segun los vecinos"""
+    def __init__(self, sheet, x, y):
+        self.t = lambda c, r: _tile(sheet, x + c * T, y + r * T)
+
+    def cell(self, n, nn, s, w, e, nw, ne, sw, se, alt):
+        t, out = self.t, Image.new("RGBA", (T, T))
+        if n and s and w and e and [nw, ne, sw, se].count(False) == 1:                  # esquinas interiores, enteras
+            return t(*{0: (1, 2), 1: (4, 2), 2: (1, 3), 3: (4, 3)}[[nw, ne, sw, se].index(False)])
+        d = 0 if not n else 1 if not nn else 2                                          # (filas desde la orilla de arriba)
+        for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            k = (qx if not (w or e) else 0 if not w else 1 if not e else None)            # (la orilla de que lado: en las casillas de
+            L = k == 0                                                                    #   orilla, los dos cuartos son de su pieza)
+            if d == 0 and (nw if qx == 0 else ne) and k is None: src, q = (5, 2) if qx == 0 else (0, 2), (qx, qy)   # (sigue la curva de
+            elif d == 0 and (w and nw and not e or e and ne and not w): src, q = (5, 2) if w else (0, 2), (qx, qy)  #   una esquina interior)
+            elif d == 0: src, q = ((1, 0) if L else (4, 0)) if k is not None else (2 + alt, 0), (qx, qy)
+            elif d == 1 and k is not None and not s: src, q = (0, 3) if L else (5, 3), (qx, qy)
+            elif not s: src, q = ((1, 4) if L else (4, 4)) if k is not None else (2 + alt, 4), (qx, qy)
+            elif d == 1: src, q = ((1, 1) if L else (4, 1)) if k is not None else (2 + alt, 1), (qx, qy)
+            elif k is not None: src, q = (1, 4) if L else (4, 4), (qx, 0)                 # (orilla de un lado: la de abajo, sin su borde)
+            else: src, q = (2 + alt, 2 + qy % 2), (qx, qy)                             # (alt: la de al lado de una esquina interior casa con ella)
+            out.alpha_composite(t(*src).crop((q[0] * Q, q[1] * Q, q[0] * Q + Q, q[1] * Q + Q)), (qx * Q, qy * Q))
+        return out
+
+    def render(self, mask):
+        h, w = len(mask), len(mask[0])
+        m = lambda x, y: mask[y][x] if 0 <= x < w and 0 <= y < h else False
+        img = Image.new("RGBA", (w * T, h * T))
+        for y in range(h):
+            for x in range(w):
+                if mask[y][x]: img.alpha_composite(self.cell(m(x, y - 1), m(x, y - 2), m(x, y + 1), m(x - 1, y), m(x + 1, y), m(x - 1, y - 1),
+                                                              m(x + 1, y - 1), m(x - 1, y + 1), m(x + 1, y + 1),
+                                                              self.alt(m, x, y)), (x * T, y * T))
+        return img
+
+    @staticmethod
+    def alt(m, x, y):
+        """la columna de la muestra (2 o 3): junto a una esquina interior, la que la toca en la muestra; si no, alternas"""
+        if m(x, y - 1) and m(x + 1, y) and not m(x + 1, y - 1): return 1
+        if m(x, y - 1) and m(x - 1, y) and not m(x - 1, y - 1): return 0
+        return x % 2
+
 if __name__ == "__main__":                                                    # el ejemplo: sala con lago, hielo, parches de suelo y rocas sueltas
     sh = Image.open("referencias/cuevas_thatssowitty/public_cave_tileset_by_thatssowitty.png").convert("RGB")
-    def piece(x, y, w=T, h=T):
-        a = np.asarray(sh.crop((x, y, x + w, y + h)).convert("RGBA")).copy()
-        for k in QuadSet.KEY: a[(a[..., 0] == k[0]) & (a[..., 1] == k[1]) & (a[..., 2] == k[2])] = 0
-        return Image.fromarray(a)
+    piece = lambda x, y: _tile(sh, x, y)
     shape = ["######################",
-             "#....................#",
-             "#..~~~~~.......sss...#",
+             "#...~~~~.............#",
+             "#...~~~~.......sss...#",
              "#..~~~~~~.....sssss..#",
-             "#...~~~~......sssss..#",
-             "#.............sss....#",
+             "#..~~~~~~.....sssss..#",
+             "#...~~~~......sss....#",
              "##..................##",
              "##...iiiiiiii.......##",
              "#....iiiiiiiiii.....##",
@@ -112,15 +173,15 @@ if __name__ == "__main__":                                                    # 
              "######################"]
     H_, W_ = len(shape), len(shape[0])
     lay = lambda ch: [[r[x] == ch for x in range(W_)] for r in shape]
-    AU = "referencias/essentials_bw/repo/Graphics/Autotiles/"
-    BWT = Image.open("referencias/essentials_bw/repo/Graphics/Tilesets/Caves.png").convert("RGBA")
-    rock = QuadSet(sh, 0, 352, flip=(True, True))
-    water, ice, patch = RMXPAuto(AU + "Still water.png"), RMXPAuto(AU + "Snow cave ice border.png"), RMXPAuto(AU + "Dirt cave highlight.png")
-    base = BWT.crop((192, 4768, 224, 4800)).resize((T, T), Image.NEAREST)
+    rock = QuadSet(sh, 0, 352, inner_top=(0, 336), inner_bot=(0, 400))
+    sand = QuadSet(sh, 0, 1344, inner_top=(0, 1328), inner_bot=(0, 1392)).patch()
+    water = Pool(sh, 0, 1410)                                                     # el estanque de muestra (cuadricula de 16 desde y=1410)
+    ice = QuadSet(sh, 0, 272, inner_top=(0, 256), inner_bot=(0, 320)).patch()
+    base = piece(0, 1104)                                                         # el suelo gris verdoso de la hoja
     out = Image.new("RGBA", (W_ * T, H_ * T))
     for y in range(H_):
         for x in range(W_): out.alpha_composite(base, (x * T, y * T))
-    out.alpha_composite(patch.render(lay("s")))
+    out.alpha_composite(sand.render(lay("s")))
     out.alpha_composite(ice.render(lay("i")))
     out.alpha_composite(water.render(lay("~")))
     out.alpha_composite(rock.render(lay("#")))
@@ -129,4 +190,8 @@ if __name__ == "__main__":                                                    # 
     a_ = np.asarray(out).astype(float); g_ = a_[..., :3].mean(2, keepdims=True)
     a_[..., :3] = a_[..., :3] * 0.72 + g_ * 0.28                                  # (los colores apagados de MGS)
     out = Image.fromarray(a_.clip(0, 255).astype(np.uint8))
+    pool = [".~~~~.", ".~~~~.", "~~~~~~", "~~~~~~", ".~~~~."]                 # (comprobacion: la muestra en cruz sale igual que en la hoja)
+    pm = np.array([[c == "~" for c in r] for r in pool])
+    got, ref = np.asarray(water.render(pm.tolist())), np.asarray(_tile(sh, 0, 1410, 96, 80))
+    assert ((got == ref).all(2) | ~pm.repeat(T, 0).repeat(T, 1)).all(), "el estanque no casa con la muestra"
     out.resize((out.width * 3, out.height * 3), Image.NEAREST).save("work/capturas/autotile_quad_prueba.png"); print("prueba lista")
