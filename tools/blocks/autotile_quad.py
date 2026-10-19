@@ -36,11 +36,12 @@ class QuadSet:
             horz = w if qx == 0 else e
             diag = (nw if qx == 0 else ne) if qy == 0 else (sw if qx == 0 else se)
             row = 2 if not s else 0 if not n else 1
-            if row == 1 and horz and not diag:                                                # esquina interior
+            col = (0 if not w else 2 if not e else 1) if (w or e) else (0 if qx == 0 else 2)  # (tile de borde entero; en un paso de 1, por cuartos)
+            if row == 1 and col == 1 and not diag:                                            # esquina interior
                 inner = (self.it if (qy == 0) != fy else self.ib)
                 src = inner[qx if not fx else 1 - qx] if inner else self.b[1][1]
             else:
-                src = self.b[row][1 if horz else (0 if qx == 0 else 2)]
+                src = self.b[row][col]
             out.alpha_composite(self.quad(src, qx, qy), (qx * Q, qy * Q))
         return out
 
