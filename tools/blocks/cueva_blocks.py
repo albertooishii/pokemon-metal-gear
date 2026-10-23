@@ -90,6 +90,18 @@ if int(__import__("os").environ.get("CUEVA_COSTADO", "2")) == 2:
         nx = x - dx
         if rk(nx, y) and not any(op(nx + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
             ROCKL.paste(RL.crop((x * A, y * A, (x + 1) * A, (y + 1) * A)), (nx * A, y * A))
+    # en las esquinas de arriba de una sala, las dos columnas van una dentro de otra, como las dos filas de la cara: la de dentro hace
+    # esquina con la fila de abajo de la cara y la de fuera con la de arriba (la fila de arriba pasa por encima de la columna de dentro)
+    for y in range(2, H):
+        for x in range(2, W - 2):
+            if not op(x, y): continue
+            for dx in (-1, 1):                                                # (-1: esquina de arriba a la izquierda; 1: a la derecha)
+                c1, c2 = x + dx, x + 2 * dx
+                if not (rk(c1, y) and rk(x, y - 1) and rk(x, y - 2) and rk(x - dx, y - 1) and all(rk(c, y - k) for c in (c1, c2) for k in (1, 2, 3))):
+                    continue
+                inner = ROCK.it[0] if dx == -1 else ROCK.it[1]
+                ROCKL.paste(inner, (c1 * A, (y - 1) * A)); ROCKL.paste(ROCK.b[2][1], (c1 * A, (y - 2) * A))
+                ROCKL.paste(RL.crop((c1 * A, y * A, (c1 + 1) * A, (y + 1) * A)), (c2 * A, (y - 1) * A)); ROCKL.paste(inner, (c2 * A, (y - 2) * A))
 put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
