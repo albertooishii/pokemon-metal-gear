@@ -58,47 +58,33 @@ ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la 
 # cara de dos filas hacia el suelo de abajo, la misma girada hacia el de arriba, y dos columnas a los lados); mas alla, la tapa de roca.
 # El plano cuida que entre salas haya al menos 5 casillas de roca: 2 + la tapa + 2 (work/planos/cueva_plano.py, check_walls)
 open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
-def shift(m, dy, dx):                                                         # (m desplazada: shift(m, 1, 0)[y] = m[y + 1]; fuera, False)
-    out = np.zeros_like(m); ys, xs = slice(max(0, -dy), H - max(0, dy)), slice(max(0, -dx), W - max(0, dx))
-    out[ys, xs] = m[max(0, dy):H - max(0, -dy) if dy < 0 else H, max(0, dx):W - max(0, -dx) if dx < 0 else W][:out[ys, xs].shape[0], :out[ys, xs].shape[1]]
-    return out
-INF = 99
-dd = np.full((H, W), INF); du = np.full((H, W), INF)                          # (filas hasta el suelo de abajo / de arriba, a 2 columnas)
-for k in range(1, 3):
-    for dx in range(-2, 3):
-        dd = np.where(shift(open_, k, dx) & (dd == INF), k, dd); du = np.where(shift(open_, -k, dx) & (du == INF), k, du)
-band = ~open_ & ((dd <= 2) | (du <= 2))
-band |= ndimage.binary_dilation(np.array(lay("g")), np.ones((3, 3))) & ~open_   # (las grietas, siempre entre roca)
-rock_m = (~open_).tolist()                                                    # (toda la roca: la franja de rocas y la tapa encima)
-DOWN = ROCK.render(rock_m, height=2)                                          # (la cara de dos filas hacia el suelo de abajo)
-UP = ROCK.render(rock_m[::-1], height=2).transpose(Image.FLIP_TOP_BOTTOM)     # (y hacia el de arriba, la misma cara girada: rocas tambien ahi)
-ROCKL = DOWN.copy()
-for y in range(H):
-    for x in range(W):
-        if band[y, x] and du[y, x] < dd[y, x]: ROCKL.paste(UP.crop((x * A, y * A, (x + 1) * A, (y + 1) * A)), (x * A, y * A))
-SIDE = {True: ROCK.b[2][1].rotate(-90), False: ROCK.b[2][1].rotate(90)}        # (la cara de rocas girada: mira a la sala de la izquierda / derecha)
-# toda la franja de rocas, sin tapa lisa en ningun sitio: la cara (y la girada) donde hay suelo justo debajo (o encima); a los lados, dos
-# columnas de rocas de costado mirando a su sala (la cara girada), tambien en una pared de 4 entre dos salas; en las esquinas, la cara
-# del lado de la sala que queda en diagonal
 def near(x, y, dx, dy):                                                       # (suelo a 1 o 2 casillas en esa direccion)
     return any(0 <= y + dy * k < H and 0 <= x + dx * k < W and open_[y + dy * k, x + dx * k] for k in (1, 2))
-FACE = ROCK.b[2][1]
+op = lambda x, y: 0 <= x < W and 0 <= y < H and open_[y, x]
+band = ~open_ & np.array([[any(op(x + i, y + j) for i in range(-2, 3) for j in range(-2, 3)) for x in range(W)] for y in range(H)])
+rock_m = (~open_).tolist()                                                    # (toda la roca: la franja de rocas y la tapa encima)
+# la franja, casilla a casilla, con la cara de la hoja (b[2]: el centro y sus dos remates redondeados): hacia el suelo de abajo, la cara;
+# hacia el de arriba, la misma girada en vertical; a los lados, girada 90 grados mirando a su sala; donde la fila acaba en el suelo, su
+# remate (con el suelo debajo de la parte redondeada). En las esquinas de una sala (suelo solo en diagonal), sigue la cara de arriba o
+# de abajo. Lo demas, la tapa
+F0, F1, F2 = ROCK.b[2]
+FLIPV = lambda t: t.transpose(Image.FLIP_TOP_BOTTOM)
+ROCKL = Image.new("RGBA", (AW, AH))
 for y in range(H):
     for x in range(W):
-        if not band[y, x] or near(x, y, 0, 1) or near(x, y, 0, -1): continue
-        left, right = near(x, y, -1, 0), near(x, y, 1, 0)
-        if left != right: t = SIDE[left]
-        else:
-            below = any(0 <= y + j < H and 0 <= x + i < W and open_[y + j, x + i] for j in (1, 2) for i in (-2, -1, 1, 2))
-            t = FACE if below else FACE.transpose(Image.FLIP_TOP_BOTTOM)
-        ROCKL.paste(t, (x * A, y * A))
-_topc = {tuple(c) for c in np.asarray(ROCK.b[1][1]).reshape(-1, 4)[:, :3]}       # (lo que aun quede con tapa lisa, en las esquinas de las caras:
-RL = np.asarray(ROCKL)                                                          #   la cara de rocas, entera)
-for y in range(H):
-    for x in range(W):
-        c = RL[y * A:(y + 1) * A, x * A:(x + 1) * A].reshape(-1, 4)
-        if band[y, x] and sum(tuple(p[:3]) in _topc for p in c if p[3]) > A * A * 0.2:
-            ROCKL.paste(FACE if near(x, y, 0, 1) or not near(x, y, 0, -1) else FACE.transpose(Image.FLIP_TOP_BOTTOM), (x * A, y * A))
+        if open_[y, x]: continue
+        if not band[y, x]: ROCKL.paste(ROCK.b[1][1], (x * A, y * A)); continue
+        d, u, l, e = near(x, y, 0, 1), near(x, y, 0, -1), near(x, y, -1, 0), near(x, y, 1, 0)
+        if d or u or not (l or e):                                            # (cara: hacia abajo, o hacia arriba girada)
+            down = d or (not u and any(op(x + i, y + j) for i in (-2, -1, 1, 2) for j in (1, 2)))
+            t = F0 if op(x - 1, y) else F2 if op(x + 1, y) else F1
+            t = t if down else FLIPV(t)
+        else:                                                                 # (costado: la cara girada, mirando a su sala)
+            if l: t = (F0 if op(x, y - 1) else F2 if op(x, y + 1) else F1).rotate(-90)
+            else: t = (F2 if op(x, y - 1) else F0 if op(x, y + 1) else F1).rotate(90)
+        if t is not F1 and op(x - 1, y) | op(x + 1, y) | op(x, y - 1) | op(x, y + 1):
+            ROCKL.paste(FLOOR_T, (x * A, y * A))                              # (bajo el remate redondeado, el suelo)
+        ROCKL.alpha_composite(t, (x * A, y * A))
 put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
@@ -125,21 +111,8 @@ for x, y in sorted(plat):                                                     # 
 sx_, sy_ = STAIRS
 stair = _KIT.crop((96, 4768, 128, 4800)).resize((A, A), Image.NEAREST)        # la escalera de piedra del kit
 img.alpha_composite(stair, (sx_ * A, sy_ * A)); F.stairs.add(STAIRS)
-# =============================== GRIETAS: la boca oscura del hueco a cada lado ===============================
+# =============================== GRIETAS: solo sus bocas, a cada lado (por dentro, la roca) ===============================
 F.crawl = cells_of("g")
-# el hueco: una ranura oscura a lo largo de la grieta, que corta la roca de suelo a suelo, con su borde en un tono oscuro de la roca
-slit = np.zeros((AH, AW), bool)
-for x, y in F.crawl:
-    vert = isf(x, y - 1) or isf(x, y + 1) or (x, y - 1) in F.crawl or (x, y + 1) in F.crawl
-    if vert: slit[y * A:(y + 1) * A, x * A + 3:x * A + 13] = True
-    else: slit[y * A + 3:y * A + 13, x * A:(x + 1) * A] = True
-slit = ndimage.binary_opening(slit, np.ones((3, 3))) & (np.asarray(ROCKL)[..., 3] > 0)   # (solo en la roca)
-S = np.asarray(img).copy()
-yy, xx = np.indices((AH, AW))
-inner = ndimage.binary_erosion(slit, iterations=2)
-S[slit & ~inner, :3] = (58, 64, 66); S[inner, :3] = (26, 30, 31)
-S[inner & ((yy + xx) % 7 == 0), :3] = (36, 41, 42)                             # (algo de textura dentro, que no sea un agujero liso)
-img = Image.fromarray(S)
 # sus bocas, con las de la hoja (la boca de cueva de frente, 3x3 casillas con el hueco en la del medio; y de lado, 2x3): oscuras, o con
 # luz al fondo (la de salida). Por arriba, en lo alto de la roca, el hueco con luz de la hoja (fila 960)
 import os
