@@ -54,54 +54,13 @@ img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, A
 put(Pool(SH, 0, 1410, **Pool.FROZEN).render(lay("i")))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
-# la pared, solo con piezas de la hoja: la cara de dos filas hacia el suelo de abajo, los costados de dos columnas y el canto de la tapa
-# hacia el suelo de arriba, con las esquinas de la hoja por fuera y por dentro; mas alla, la tapa. El plano cuida que entre salas haya al
+# la pared, solo con piezas de la hoja: dos anillos de la pared de la hoja, uno dentro de otro (cara, costados y canto de dos), con las
+# esquinas de la hoja por fuera y por dentro; mas alla, la tapa. El plano cuida que entre salas haya al
 # menos 5 casillas de roca (work/planos/cueva_plano.py, check_walls)
 open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
 rock_m = (~open_).tolist()                                                    # (toda la roca)
-ROCKL = ROCK.render(rock_m, height=2)                                         # (la cara de dos filas; en las esquinas de arriba de una sala, el
-                                                                              #  costado sube junto a la cara y arriba lleva la esquina de la hoja)
-def halves(left, right):                                                      # (una casilla con la mitad izquierda de una pieza y la derecha de otra)
-    t = left.copy(); t.paste(right.crop((A // 2, 0, A, A)), (A // 2, 0)); return t
-UPPER_END = {1: halves(ROCK.b[2][1], ROCK.b[1][2]), -1: halves(ROCK.b[1][0], ROCK.b[2][1])}
-op = lambda x, y: 0 <= x < W and 0 <= y < H and open_[y, x]
-for y in range(H):                                                            # (en una esquina que asoma, la fila de arriba de la cara: el costado
-    for x in range(W):                                                        #   baja seguido hasta la de abajo, que es la que lleva el remate)
-        if open_[y, x] or op(x, y + 1) or not op(x, y + 2): continue
-        for dx in (1, -1):
-            if op(x + dx, y) and op(x + dx, y + 1):
-                ROCKL.paste(FLOOR_T, (x * A, y * A)); ROCKL.alpha_composite(UPPER_END[dx], (x * A, y * A))
-# los costados, de dos columnas (como la cara, de dos filas): la segunda, hacia dentro de la roca, repite casilla a casilla la primera
-# (su pieza de costado, la esquina de dentro de arriba o de abajo, o la de mitades junto a la cara), asi cada extremo lleva su remate
-if int(__import__("os").environ.get("CUEVA_COSTADO", "2")) == 2:
-    rk = lambda x, y: 0 <= x < W and 0 <= y < H and not open_[y, x]
-    first = []                                                                # (casillas de la primera columna, con el lado de su sala)
-    for y in range(H):
-        for x in range(W):
-            if not rk(x, y) or op(x, y - 1): continue                         # (el canto de arriba no se ensancha)
-            for dx in (1, -1):
-                if op(x + dx, y) and not op(x, y + 1): first.append((x, y, dx))                     # (costado, y la fila de arriba de la cara)
-                elif rk(x + dx, y) and any(op(x + dx, y + k) for k in (1, 2)) and rk(x, y + 1) and not any(op(x, y + k) for k in (1, 2)):
-                    first.append((x, y, dx))                                  # (sube junto a la cara de una sala, con la esquina arriba)
-                elif rk(x + dx, y) and op(x + dx, y - 1) and rk(x, y - 1) and not op(x, y - 1):
-                    first.append((x, y, dx))                                  # (la esquina de dentro de abajo)
-    RL = ROCKL.copy()
-    for x, y, dx in first:
-        nx = x - dx
-        if rk(nx, y) and not any(op(nx + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-            ROCKL.paste(RL.crop((x * A, y * A, (x + 1) * A, (y + 1) * A)), (nx * A, y * A))
-    # en las esquinas de arriba de una sala, las dos columnas van una dentro de otra, como las dos filas de la cara: la de dentro hace
-    # esquina con la fila de abajo de la cara y la de fuera con la de arriba (la fila de arriba pasa por encima de la columna de dentro)
-    for y in range(2, H):
-        for x in range(2, W - 2):
-            if not op(x, y): continue
-            for dx in (-1, 1):                                                # (-1: esquina de arriba a la izquierda; 1: a la derecha)
-                c1, c2 = x + dx, x + 2 * dx
-                if not (rk(c1, y) and rk(x, y - 1) and rk(x, y - 2) and rk(x - dx, y - 1) and all(rk(c, y - k) for c in (c1, c2) for k in (1, 2, 3))):
-                    continue
-                inner = ROCK.it[0] if dx == -1 else ROCK.it[1]
-                ROCKL.paste(inner, (c1 * A, (y - 1) * A)); ROCKL.paste(ROCK.b[2][1], (c1 * A, (y - 2) * A))
-                ROCKL.paste(RL.crop((c1 * A, y * A, (c1 + 1) * A, (y + 1) * A)), (c2 * A, (y - 1) * A)); ROCKL.paste(inner, (c2 * A, (y - 2) * A))
+ROCKL = ROCK.render(rock_m, rings=2)                                          # (dos anillos: cara de dos filas, costados de dos
+                                                                              #  columnas y canto de dos bordes, con las esquinas anidadas)
 put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):

@@ -53,34 +53,20 @@ class QuadSet:
             out.alpha_composite(self.quad(src, qx, qy), (qx * Q, qy * Q))
         return out
 
-    def render(self, mask, height=1, width=1):
-        """height: filas de cara de la pared; width: columnas de sus costados (2: paredes gruesas, como las de Pokemon). Se compone una vez
-        por cada fila o columna de mas, con el suelo ensanchado (hacia arriba o a los lados) una mas cada vez, y de cada una se toman las
-        casillas que rodean lo ensanchado: asi las esquinas de la hoja (por fuera y por dentro) quedan en el borde de la pared gruesa"""
-        h, w = len(mask), len(mask[0])
-        newf = lambda wider, x, y: 0 <= x < w and mask[y][x] and not wider[y][x]          # (suelo nuevo de lo ensanchado)
-        def edge_row(x, y):                                                       # (fila de la cara o del canto: suelo justo debajo o encima)
-            return (y > 0 and not mask[y - 1][x]) or any(y + j < h and not mask[y + j][x] for j in range(1, height + 1))
-        def grow(img, wider, hh, sideways=False):
-            hi = self.render(wider, hh)
+    def render(self, mask, rings=1):
+        """rings: grueso de la pared en anillos (2: paredes de dos de alto, como las de Pokemon). Cada anillo es la pared de la hoja alrededor
+        del suelo ensanchado una casilla mas (en las 8 direcciones), uno dentro de otro: la cara, los costados y el canto de arriba salen de
+        dos, con las esquinas de la hoja anidadas en diagonal"""
+        if rings > 1:
+            h, w = len(mask), len(mask[0])
+            img = self.render(mask, rings - 1)
+            inner = [[not mask[y][x] or not all(mask[yy][xx] for yy in range(max(0, y - 1), min(h, y + 2)) for xx in range(max(0, x - 1), min(w, x + 2)))
+                      for x in range(w)] for y in range(h)]                       # (el suelo y su anillo de al lado)
+            out = self.render([[not c for c in r] for r in inner])               # (la pared alrededor del suelo ensanchado)
             for y in range(h):
                 for x in range(w):
-                    if not wider[y][x]: continue
-                    if sideways and edge_row(x, y) and (newf(wider, x - 1, y) or newf(wider, x + 1, y)): continue   # (en una esquina que
-                    #   asoma, la cara y el canto no se ensanchan: acaban con su remate de la hoja, uno solo)
-                    if any(mask[yy][xx] and not wider[yy][xx] for yy in range(max(0, y - 1), min(h, y + 2)) for xx in range(max(0, x - 1), min(w, x + 2))):
-                        img.paste(hi.crop((x * T, y * T, x * T + T, y * T + T)), (x * T, y * T))
-        if width > 1:
-            img = self.render(mask, height)
-            for k in range(1, width):                                             # (el suelo, k columnas mas ancho a cada lado)
-                wider = [[mask[y][x] and all(not (0 <= x + d < w) or mask[y][x + d] for d in range(-k, k + 1)) for x in range(w)] for y in range(h)]
-                grow(img, wider, height, sideways=True)
-            return img
-        if height > 1:
-            img = self.render(mask)
-            for k in range(1, height):                                            # (el suelo, k filas mas alto)
-                grow(img, [[mask[y][x] and all(y + j >= h or mask[y + j][x] for j in range(1, k + 1)) for x in range(w)] for y in range(h)], 1)
-            return img
+                    if inner[y][x] and mask[y][x]: out.paste(img.crop((x * T, y * T, x * T + T, y * T + T)), (x * T, y * T))
+            return out
         h, w = len(mask), len(mask[0])
         m = lambda x, y: mask[y][x] if 0 <= x < w and 0 <= y < h else True              # (fuera del mapa: pared)
         img = Image.new("RGBA", (w * T, h * T))
