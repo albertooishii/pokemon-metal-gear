@@ -156,7 +156,10 @@ for x, y in sorted(F.crawl):
     cells = [(x + d, y, pri) for d in ((-1, 0, 1) if vert else (0,))] + ([] if vert else [(x, y - 1, 2)])   # (el sprite gateando mide
     #                                                                                                            dos de ancho: tambien los lados)
     for cx, cy, pri in cells:
-        F.obj.paste(Image.fromarray(np.dstack([F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A], np.full((A, A), 255, np.uint8)])), (cx * A, cy * A))
+        g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
+        hole = ((g @ [3, 6, 1] / 10 < 24) & (cx == x)) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca y su luz:
+        alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
+        F.obj.paste(Image.fromarray(np.dstack([g.astype(np.uint8), alpha])), (cx * A, cy * A))
         (F.high if pri == 1 else F.behind).add((cx, cy))
 for x, y in LAMPS:                                                            # (las linternas, ya en sus colores)
     X, Y = x * A + 5, y * A - 12
