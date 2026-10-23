@@ -54,8 +54,9 @@ img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, A
 put(Pool(SH, 0, 1410, **Pool.FROZEN).render(lay("i")))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
-# como en las cuevas de Pokemon (Añil): la pared es una franja de rocas alrededor del suelo, del mismo grosor por todos lados (2 casillas a
-# los lados y abajo; 3 en la cara que da al suelo de abajo: su borde y la cara de dos filas); mas alla, oscuridad
+# como en las cuevas de Pokemon (Añil): la pared es una franja de rocas alrededor del suelo, de 2 casillas de grueso por todos lados (la
+# cara de dos filas hacia el suelo de abajo, la misma girada hacia el de arriba, y dos columnas a los lados); mas alla, oscuridad. El
+# plano ya cuida que entre salas haya 4 casillas de roca o 6 o mas (work/planos/cueva_plano.py, check_walls)
 open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
 def shift(m, dy, dx):                                                         # (m desplazada: shift(m, 1, 0)[y] = m[y + 1]; fuera, False)
     out = np.zeros_like(m); ys, xs = slice(max(0, -dy), H - max(0, dy)), slice(max(0, -dx), W - max(0, dx))
@@ -63,10 +64,10 @@ def shift(m, dy, dx):                                                         # 
     return out
 INF = 99
 dd = np.full((H, W), INF); du = np.full((H, W), INF)                          # (filas hasta el suelo de abajo / de arriba, a 2 columnas)
-for k in range(1, 4):
+for k in range(1, 3):
     for dx in range(-2, 3):
         dd = np.where(shift(open_, k, dx) & (dd == INF), k, dd); du = np.where(shift(open_, -k, dx) & (du == INF), k, du)
-band = ~open_ & ((dd <= 3) | (du <= 2))
+band = ~open_ & ((dd <= 2) | (du <= 2))
 band |= ndimage.binary_dilation(np.array(lay("g")), np.ones((3, 3))) & ~open_   # (las grietas, siempre entre roca)
 void = ndimage.binary_dilation(ndimage.binary_erosion(~open_ & ~band, np.ones((2, 2)), border_value=1), np.ones((2, 2))) & ~open_ & ~band   # (sin tiras de oscuridad de una casilla: son roca)
 band = ~open_ & ~void
@@ -81,6 +82,29 @@ ROCKL = DOWN.copy()
 for y in range(H):
     for x in range(W):
         if band[y, x] and du[y, x] < dd[y, x]: ROCKL.paste(UP.crop((x * A, y * A, (x + 1) * A, (y + 1) * A)), (x * A, y * A))
+SIDE = {True: ROCK.b[2][1].rotate(-90), False: ROCK.b[2][1].rotate(90)}        # (la cara de rocas girada: mira a la sala de la izquierda / derecha)
+# toda la franja de rocas, sin tapa lisa en ningun sitio: la cara (y la girada) donde hay suelo justo debajo (o encima); a los lados, dos
+# columnas de rocas de costado mirando a su sala (la cara girada), tambien en una pared de 4 entre dos salas; en las esquinas, la cara
+# del lado de la sala que queda en diagonal
+def near(x, y, dx, dy):                                                       # (suelo a 1 o 2 casillas en esa direccion)
+    return any(0 <= y + dy * k < H and 0 <= x + dx * k < W and open_[y + dy * k, x + dx * k] for k in (1, 2))
+FACE = ROCK.b[2][1]
+for y in range(H):
+    for x in range(W):
+        if not band[y, x] or near(x, y, 0, 1) or near(x, y, 0, -1): continue
+        left, right = near(x, y, -1, 0), near(x, y, 1, 0)
+        if left != right: t = SIDE[left]
+        else:
+            below = any(0 <= y + j < H and 0 <= x + i < W and open_[y + j, x + i] for j in (1, 2) for i in (-2, -1, 1, 2))
+            t = FACE if below else FACE.transpose(Image.FLIP_TOP_BOTTOM)
+        ROCKL.paste(t, (x * A, y * A))
+_topc = {tuple(c) for c in np.asarray(ROCK.b[1][1]).reshape(-1, 4)[:, :3]}       # (lo que aun quede con tapa lisa, en las esquinas de las caras:
+RL = np.asarray(ROCKL)                                                          #   la cara de rocas, entera)
+for y in range(H):
+    for x in range(W):
+        c = RL[y * A:(y + 1) * A, x * A:(x + 1) * A].reshape(-1, 4)
+        if band[y, x] and sum(tuple(p[:3]) in _topc for p in c if p[3]) > A * A * 0.2:
+            ROCKL.paste(FACE if near(x, y, 0, 1) or not near(x, y, 0, -1) else FACE.transpose(Image.FLIP_TOP_BOTTOM), (x * A, y * A))
 put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
