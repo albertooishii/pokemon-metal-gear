@@ -161,6 +161,8 @@ for x, y in sorted(F.crawl):
         if vert and pri == 1:                                                   # (ni el suelo que asoma bajo la boca y sus lados)
             hole |= np.asarray(mouth_piece("s", False))[2 * A:, (cx - x + 1) * A:(cx - x + 2) * A, 3] == 0
         alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
+        if vert and pri == 2 and cx == x and isf(x, y + 2):                    # (lo oscuro de arriba de la boca, a medias: se le ve
+            alpha[g @ [3, 6, 1] / 10 < 24] = 150                                #  entrar en la oscuridad)
         F.obj.paste(Image.fromarray(np.dstack([g.astype(np.uint8), alpha])), (cx * A, cy * A))
         (F.high if pri == 1 else F.behind).add((cx, cy))
 for x, y in LAMPS:                                                            # (las linternas, ya en sus colores)
