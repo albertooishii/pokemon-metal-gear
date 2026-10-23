@@ -148,22 +148,20 @@ for (x, y), (px, py) in DEC.items():
 a_ = np.asarray(img.convert("RGB")).astype(float); g_ = a_.mean(2, keepdims=True)
 F.G = (a_ * (1 - DESAT) + g_ * DESAT).clip(0, 255).astype(np.uint8)
 # las grietas tapan a Snake mientras gatea por dentro (como un tunel: entra por una boca y sale por la otra): su roca va a la capa de
-# objetos, con prioridad 1 en la casilla de la boca de abajo (no tapa a quien esta delante) y 2 en las demas, con las columnas de
-# sus lados; en las horizontales, tambien la roca de encima (su cabeza)
+# objetos, con prioridad 2 (como la parte de arriba de la boca, tambien al moverse entre casillas), con las columnas de sus lados; en las horizontales, tambien la roca de encima (su cabeza)
 for x, y in sorted(F.crawl):
     vert = (x, y - 1) in F.crawl or (x, y + 1) in F.crawl
-    pri = 1 if vert and isf(x, y + 1) else 2 if vert else 1
+    pri, bottom = (2 if vert else 1), vert and isf(x, y + 1)                  # (toda la grieta con la misma capa: tambien su boca)
     cells = [(x + d, y, pri) for d in ((-1, 0, 1) if vert else (0,))] + ([] if vert else [(x, y - 1, 2)])   # (el sprite gateando mide
     #                                                                                                            dos de ancho: tambien los lados)
     for cx, cy, pri in cells:
         g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
-        lum = g @ [3, 6, 1] / 10
-        hole = (g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25)                  # (la luz de la boca de arriba: no tapa, se le ve salir)
-        mouth = vert and cx == x and (isf(x, y + 1) or isf(x, y + 2))            # (las dos casillas del hueco de la boca de abajo)
-        if mouth and pri == 1: hole |= np.asarray(mouth_piece("s", False))[2 * A:, A:2 * A, 3] == 0   # (lo que asoma bajo la boca, no)
-        alpha = np.where(hole, 0, 255).astype(np.uint8)
-        if mouth: alpha[(lum < 60) & ~hole] = 150                                # (lo oscuro del hueco y su base, a medias: se le ve entrar)
-        if not vert: alpha[(lum < 24) & ~hole] = 150                             # (y en las bocas de lado de la horizontal)
+        hole = ((g @ [3, 6, 1] / 10 < 60) & (cx == x) & bottom) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca y su base en sombra, solo en su casilla, y su luz:
+        if bottom and cx == x:                                                  # (ni lo que asoma bajo la boca; a los lados, la roca
+            hole |= np.asarray(mouth_piece("s", False))[2 * A:, A:2 * A, 3] == 0   #  de la pared si tapa: lo que saca al moverse)
+        alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
+        if vert and pri == 2 and cx == x and isf(x, y + 2):                    # (lo oscuro de arriba de la boca, a medias: se le ve
+            alpha[g @ [3, 6, 1] / 10 < 24] = 150                                #  entrar en la oscuridad)
         F.obj.paste(Image.fromarray(np.dstack([g.astype(np.uint8), alpha])), (cx * A, cy * A))
         (F.high if pri == 1 else F.behind).add((cx, cy))
 for x, y in LAMPS:                                                            # (las linternas, ya en sus colores)
