@@ -57,7 +57,8 @@ ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la 
 # la pared, solo con piezas de la hoja: dos anillos de la pared de la hoja, uno dentro de otro (cara, costados y canto de dos), con las
 # esquinas de la hoja por fuera y por dentro; mas alla, la tapa. El plano cuida que entre salas haya al
 # menos 5 casillas de roca (work/planos/cueva_plano.py, check_walls)
-open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
+TOPG = {(x, y) for y in range(1, H) for x in range(W) if K(x, y) == "g" and isf(x, y - 1)}   # (la salida de arriba de las grietas: suelo, un
+open_ = np.array([[K(x, y) not in "#g" or (x, y) in TOPG for x in range(W)] for y in range(H)])  #  hueco en el canto de la roca)
 rock_m = (~open_).tolist()                                                    # (toda la roca)
 ROCKL = ROCK.render(rock_m, rings=2)                                          # (dos anillos: cara de dos filas, costados de dos
                                                                               #  columnas y canto de dos bordes, con las esquinas anidadas)
@@ -99,18 +100,13 @@ img.alpha_composite(stair, (sx_ * A, sy_ * A)); F.stairs.add(STAIRS)
 # =============================== GRIETAS: solo sus bocas, a cada lado (por dentro, la roca) ===============================
 F.crawl = cells_of("g")
 # sus bocas, con las de la hoja (la boca de cueva de frente, 3x3 casillas con el hueco en la del medio; y de lado, 2x3): oscuras, o con
-# luz al fondo (la de salida). Por arriba, en lo alto de la roca, el hueco con luz de la hoja (fila 960)
+# luz al fondo (la de salida). Por arriba, la grieta sale a un hueco de suelo en el canto de la roca (TOPG)
 import os
 LIGHT = {(int(a), int(b), c) for a, b, c in (t.split(",") for t in os.environ.get("CUEVA_LUZ", "").split(";") if t)}   # (bocas con luz: "x,y,lado;...")
 def mouth_piece(kind, light):
     y = 2752 if light else 2304
     return {"s": _tile(SH, 32, y, 48, 48), "w": _tile(SH, 0, y, 32, 48), "e": _tile(SH, 80, y, 32, 48)}[kind]
-NORTH = np.asarray(_tile(SH, 0, 960, 48, 16)).copy()                          # (solo el hueco con su luz y su borde: la roca de alrededor, fuera,
-_top = {tuple(c) for c in np.asarray(ROCK.b[1][1]).reshape(-1, 4)[:, :3]}        #   que se vean las rocas de la pared)
-NORTH[[[tuple(c) in _top for c in row] for row in NORTH[..., :3]]] = 0
-NORTH = Image.fromarray(NORTH)
 for x, y in sorted(F.crawl):
-    if isf(x, y - 1): img.alpha_composite(NORTH, ((x - 1) * A, y * A))           # (por arriba: el hueco con luz de la fila 960)
     if isf(x, y + 1): img.alpha_composite(mouth_piece("s", (x, y, "s") in LIGHT), ((x - 1) * A, (y - 2) * A))   # (por abajo, de frente)
     if isf(x - 1, y): img.alpha_composite(mouth_piece("w", (x, y, "w") in LIGHT), (x * A, (y - 1) * A))             # (de lado)
     if isf(x + 1, y): img.alpha_composite(mouth_piece("e", (x, y, "e") in LIGHT), ((x - 1) * A, (y - 1) * A))
@@ -156,6 +152,7 @@ for x, y in sorted(F.crawl):
     cells = [(x + d, y, 1 if bottom and d else pri) for d in ((-1, 0, 1) if vert else (0,))] + ([] if vert else [(x, y - 1, 2)])   # (el sprite gateando mide
     #                                                                                                            dos de ancho: tambien los lados)
     for cx, cy, pri in cells:
+        if (cx, cy) in TOPG: continue                                          # (la salida de arriba es suelo: nada por encima de Snake)
         g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
         hole = ((g @ [3, 6, 1] / 10 < 60) & (cx == x) & bottom) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca y su base en sombra, solo en su casilla, y su luz:
         if bottom and cx == x:                                                  # (ni lo que asoma bajo la boca; a los lados, la roca
