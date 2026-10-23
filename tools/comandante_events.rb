@@ -47,7 +47,7 @@ def comandante_events
   # la entrada de la Cueva, al fondo del pasillo oculto: subiendo, a lo alto de sus escaleras (cueva_events.rb)
   cave_in = JSON.parse(File.read("work/blocks/cueva_points.json"))["south"]
   CMDP["cave"].each_with_index do |(x, y), i|
-    cx, cy = cave_in[[i, cave_in.size - 1].min]
+    cx, cy = cave_in[(i + (cave_in.size - CMDP["cave"].size) / 2).clamp(0, cave_in.size - 1)]   # (las del medio de las escaleras de la Cueva)
     ev[8 + i] = event(8 + i, "Cueva", x, y, [page(trigger: 1, list: cmds { door_exit 98, cx, cy - 1, 8 })])
   end
   # objetos (docs/objetos.md): las MT psiquicas, la Cuchara Torcida y la Piedra Alba por la sala; en el pasillo de la Cueva, como en MGS1,
