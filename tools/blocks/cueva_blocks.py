@@ -55,8 +55,8 @@ put(Pool(SH, 0, 1410, **Pool.FROZEN).render(lay("i")))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
 # como en las cuevas de Pokemon (Añil): la pared es una franja de rocas alrededor del suelo, de 2 casillas de grueso por todos lados (la
-# cara de dos filas hacia el suelo de abajo, la misma girada hacia el de arriba, y dos columnas a los lados); mas alla, oscuridad. El
-# plano ya cuida que entre salas haya 4 casillas de roca o 6 o mas (work/planos/cueva_plano.py, check_walls)
+# cara de dos filas hacia el suelo de abajo, la misma girada hacia el de arriba, y dos columnas a los lados); mas alla, la tapa de roca.
+# El plano cuida que entre salas haya al menos 5 casillas de roca: 2 + la tapa + 2 (work/planos/cueva_plano.py, check_walls)
 open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
 def shift(m, dy, dx):                                                         # (m desplazada: shift(m, 1, 0)[y] = m[y + 1]; fuera, False)
     out = np.zeros_like(m); ys, xs = slice(max(0, -dy), H - max(0, dy)), slice(max(0, -dx), W - max(0, dx))
@@ -69,13 +69,7 @@ for k in range(1, 3):
         dd = np.where(shift(open_, k, dx) & (dd == INF), k, dd); du = np.where(shift(open_, -k, dx) & (du == INF), k, du)
 band = ~open_ & ((dd <= 2) | (du <= 2))
 band |= ndimage.binary_dilation(np.array(lay("g")), np.ones((3, 3))) & ~open_   # (las grietas, siempre entre roca)
-void = ndimage.binary_dilation(ndimage.binary_erosion(~open_ & ~band, np.ones((2, 2)), border_value=1), np.ones((2, 2))) & ~open_ & ~band   # (sin tiras de oscuridad de una casilla: son roca)
-band = ~open_ & ~void
-VOID = (12, 14, 15, 255)                                                      # (casi negro: nada negro puro)
-for y in range(H):
-    for x in range(W):
-        if void[y, x]: img.paste(VOID, (x * A, y * A, (x + 1) * A, (y + 1) * A))
-rock_m = band.tolist()
+rock_m = (~open_).tolist()                                                    # (toda la roca: la franja de rocas y la tapa encima)
 DOWN = ROCK.render(rock_m, height=2)                                          # (la cara de dos filas hacia el suelo de abajo)
 UP = ROCK.render(rock_m[::-1], height=2).transpose(Image.FLIP_TOP_BOTTOM)     # (y hacia el de arriba, la misma cara girada: rocas tambien ahi)
 ROCKL = DOWN.copy()
