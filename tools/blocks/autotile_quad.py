@@ -55,14 +55,18 @@ class QuadSet:
 
     def render(self, mask, rings=1):
         """rings: grueso de la pared en anillos (2: paredes de dos de alto, como las de Pokemon). Cada anillo es la pared de la hoja alrededor
-        del suelo ensanchado una casilla mas (en las 8 direcciones), uno dentro de otro: la cara, los costados y el canto de arriba salen de
-        dos, con las esquinas de la hoja anidadas en diagonal"""
+        del suelo ensanchado una casilla mas (en las 8 direcciones), uno dentro de otro: la cara y los costados salen de dos, con las esquinas
+        de la hoja anidadas en diagonal; el canto de arriba, de uno (los costados de dentro llegan hasta el)"""
         if rings > 1:
             h, w = len(mask), len(mask[0])
             img = self.render(mask, rings - 1)
             inner = [[not mask[y][x] or not all(mask[yy][xx] for yy in range(max(0, y - 1), min(h, y + 2)) for xx in range(max(0, x - 1), min(w, x + 2)))
                       for x in range(w)] for y in range(h)]                       # (el suelo y su anillo de al lado)
-            out = self.render([[not c for c in r] for r in inner])               # (la pared alrededor del suelo ensanchado)
+            fl = lambda x, y: 0 <= x < w and 0 <= y < h and not mask[y][x]
+            rim = lambda x, y: mask[y][x] and y > 0 and (fl(x, y - 1) or any(fl(x + d, y - 1) and not fl(x + d, y) for d in (-1, 1)))
+            wall2 = [[not inner[y][x] or rim(x, y) for x in range(w)] for y in range(h)]   # (el canto de arriba no lleva borde detras: el
+            out = self.render(wall2)                                              #  anillo de dentro solo rodea costados y cara, y sus
+            #                                                                        columnas llegan hasta el canto)
             for y in range(h):
                 for x in range(w):
                     if inner[y][x] and mask[y][x]: out.paste(img.crop((x * T, y * T, x * T + T, y * T + T)), (x * T, y * T))
