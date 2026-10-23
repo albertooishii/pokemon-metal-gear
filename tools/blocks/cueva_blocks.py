@@ -157,7 +157,7 @@ for x, y in sorted(F.crawl):
     #                                                                                                            dos de ancho: tambien los lados)
     for cx, cy, pri in cells:
         g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
-        hole = ((g @ [3, 6, 1] / 10 < 24) & (cx == x) & (pri == 1)) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca, solo en su casilla, y su luz:
+        hole = ((g @ [3, 6, 1] / 10 < 60) & (cx == x) & (pri == 1)) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca y su base en sombra, solo en su casilla, y su luz:
         alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
         F.obj.paste(Image.fromarray(np.dstack([g.astype(np.uint8), alpha])), (cx * A, cy * A))
         (F.high if pri == 1 else F.behind).add((cx, cy))
