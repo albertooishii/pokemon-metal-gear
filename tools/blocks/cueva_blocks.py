@@ -148,11 +148,13 @@ for (x, y), (px, py) in DEC.items():
 a_ = np.asarray(img.convert("RGB")).astype(float); g_ = a_.mean(2, keepdims=True)
 F.G = (a_ * (1 - DESAT) + g_ * DESAT).clip(0, 255).astype(np.uint8)
 # las grietas tapan a Snake mientras gatea por dentro (como un tunel: entra por una boca y sale por la otra): su roca va a la capa de
-# objetos, con prioridad 1 en la casilla de la boca de abajo (no tapa a quien esta delante) y 2 en las demas; en las horizontales,
-# tambien la roca de encima (su cabeza)
+# objetos, con prioridad 1 en la casilla de la boca de abajo (no tapa a quien esta delante) y 2 en las demas, con las columnas de
+# sus lados; en las horizontales, tambien la roca de encima (su cabeza)
 for x, y in sorted(F.crawl):
     vert = (x, y - 1) in F.crawl or (x, y + 1) in F.crawl
-    cells = [(x, y, 1 if vert and isf(x, y + 1) else 2 if vert else 1)] + ([] if vert else [(x, y - 1, 2)])
+    pri = 1 if vert and isf(x, y + 1) else 2 if vert else 1
+    cells = [(x + d, y, pri) for d in ((-1, 0, 1) if vert else (0,))] + ([] if vert else [(x, y - 1, 2)])   # (el sprite gateando mide
+    #                                                                                                            dos de ancho: tambien los lados)
     for cx, cy, pri in cells:
         F.obj.paste(Image.fromarray(np.dstack([F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A], np.full((A, A), 255, np.uint8)])), (cx * A, cy * A))
         (F.high if pri == 1 else F.behind).add((cx, cy))
