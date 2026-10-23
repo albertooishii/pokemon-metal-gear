@@ -68,6 +68,7 @@ class Floor:
         self.air = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))   # lo que va en el aire (cables tendidos): capa 2, por encima de todos
         self.blocked, self.high = set(), set()
         self.behind, self.lintels, self.lintel_sides, self.cap_cells = set(), set(), set(), set()
+        self.pri = {}                                                           # prioridad fija de la capa de objetos de una casilla (casilla -> 1..5)
         self.ledges = set()                                                     # saltos (como en Pokemon): se bajan saltando
         self.grass = {}                                                         # hierba alta (salvajes): casilla -> baldosa (nieve.snow_grass)
         # 2F (pasarelas pegadas al fondo, como en las naves; puentes.rb): sus casillas (upper) se pisan solo por arriba (etiqueta
@@ -385,6 +386,7 @@ class Floor:
                    else 0)                                                       # esta en la casilla de la hoja, dos filas mas abajo) y muros: tapan a Snake
             if (x, y) in self.high and (x, y) not in self.lintels and ((x, y) in walk or self.rise(x, y) > 1):   # lo alto de un mueble
                 pri = max(pri, self.rise(x, y))                                 # (o sobre un muro, si hay suelo entre medias: tapa la cabeza de quien pasa)
+            pri = max(pri, self.pri.get((x, y), 0))
             if (x, y) in self.ledges: return (LEDGE, pri, 1)
             if (x, y) in self.stairs: return (SIDES, pri, 0)
             if (x, y) in self.crawl: return (0, pri, CRAWL)

@@ -148,11 +148,12 @@ for (x, y), (px, py) in DEC.items():
 a_ = np.asarray(img.convert("RGB")).astype(float); g_ = a_.mean(2, keepdims=True)
 F.G = (a_ * (1 - DESAT) + g_ * DESAT).clip(0, 255).astype(np.uint8)
 # las grietas tapan a Snake mientras gatea por dentro (como un tunel: entra por una boca y sale por la otra): su roca va a la capa de
-# objetos, con prioridad 2 (como la parte de arriba de la boca, tambien al moverse entre casillas), con las columnas de sus lados; en las horizontales, tambien la roca de encima (su cabeza)
+# objetos, con prioridad 2 (como la parte de arriba de la boca, tambien al moverse entre casillas), con las columnas de sus lados
+# (en la fila de la boca, prioridad 1: no tapan a quien esta delante); en las horizontales, tambien la roca de encima (su cabeza)
 for x, y in sorted(F.crawl):
     vert = (x, y - 1) in F.crawl or (x, y + 1) in F.crawl
     pri, bottom = (2 if vert else 1), vert and isf(x, y + 1)                  # (toda la grieta con la misma capa: tambien su boca)
-    cells = [(x + d, y, pri) for d in ((-1, 0, 1) if vert else (0,))] + ([] if vert else [(x, y - 1, 2)])   # (el sprite gateando mide
+    cells = [(x + d, y, 1 if bottom and d else pri) for d in ((-1, 0, 1) if vert else (0,))] + ([] if vert else [(x, y - 1, 2)])   # (el sprite gateando mide
     #                                                                                                            dos de ancho: tambien los lados)
     for cx, cy, pri in cells:
         g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
@@ -160,10 +161,12 @@ for x, y in sorted(F.crawl):
         if bottom and cx == x:                                                  # (ni lo que asoma bajo la boca; a los lados, la roca
             hole |= np.asarray(mouth_piece("s", False))[2 * A:, A:2 * A, 3] == 0   #  de la pared si tapa: lo que saca al moverse)
         alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
-        if vert and pri == 2 and cx == x and isf(x, y + 2):                    # (lo oscuro de arriba de la boca, a medias: se le ve
+        if bottom and cx == x: alpha[:] = 0                                     # (la casilla central de la boca, nada por encima: no tapa
+        #                                                                          a quien esta delante; los lados, en la capa de abajo)
+        if vert and not bottom and cx == x and isf(x, y + 2):                  # (lo oscuro de arriba de la boca, a medias: se le ve
             alpha[g @ [3, 6, 1] / 10 < 24] = 150                                #  entrar en la oscuridad)
         F.obj.paste(Image.fromarray(np.dstack([g.astype(np.uint8), alpha])), (cx * A, cy * A))
-        (F.high if pri == 1 else F.behind).add((cx, cy))
+        F.pri[(cx, cy)] = pri
 for x, y in LAMPS:                                                            # (las linternas, ya en sus colores)
     X, Y = x * A + 5, y * A - 12
     F.R(X - 6, Y - 4, X + 12, Y + 20, (255, 210, 120, 26)); F.R(X - 3, Y - 1, X + 9, Y + 15, (255, 210, 120, 34))
