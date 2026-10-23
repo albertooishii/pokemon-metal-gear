@@ -133,7 +133,8 @@ busy = set(LOW) | {STAIRS, (sx_, sy_ + 1)} | set(LAMPS)
 def wall_side(c): return any(K(c[0] + dx, c[1] + dy) == "#" for dx, dy in ((1, 0), (-1, 0), (0, -1)))
 DEC = {}
 for c in sorted(fl):
-    if K(*c) != "." or c in busy or any(K(c[0] + dx, c[1] + dy) in "gsdcwai" for dx in range(-1, 2) for dy in range(-1, 2)): continue
+    if K(*c) != "." or c in busy or any(K(c[0] + dx, c[1] + dy) in "gsdcwai" for dx in range(-1, 2) for dy in range(-1, 2)) \
+       or any(K(c[0] + dx, c[1] + dy) == "g" for dx in range(-3, 4) for dy in range(-3, 4)): continue   # (delante de las bocas, nada)
     if r.random() > (0.10 if wall_side(c) else 0.012): continue
     if any((c[0] + dx, c[1] + dy) in DEC for dx in range(-2, 3) for dy in range(-2, 3)): continue
     trial = ({d for d in fl if d not in DEC and d != c and K(*d) != "d"} | F.crawl)
@@ -146,6 +147,15 @@ for (x, y), (px, py) in DEC.items():
 # =============================== AL SUELO DEL MAPA (apagado) ===============================
 a_ = np.asarray(img.convert("RGB")).astype(float); g_ = a_.mean(2, keepdims=True)
 F.G = (a_ * (1 - DESAT) + g_ * DESAT).clip(0, 255).astype(np.uint8)
+# las grietas tapan a Snake mientras gatea por dentro (como un tunel: entra por una boca y sale por la otra): su roca va a la capa de
+# objetos, con prioridad 1 en la casilla de la boca de abajo (no tapa a quien esta delante) y 2 en las demas; en las horizontales,
+# tambien la roca de encima (su cabeza)
+for x, y in sorted(F.crawl):
+    vert = (x, y - 1) in F.crawl or (x, y + 1) in F.crawl
+    cells = [(x, y, 1 if vert and isf(x, y + 1) else 2 if vert else 1)] + ([] if vert else [(x, y - 1, 2)])
+    for cx, cy, pri in cells:
+        F.obj.paste(Image.fromarray(np.dstack([F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A], np.full((A, A), 255, np.uint8)])), (cx * A, cy * A))
+        (F.high if pri == 1 else F.behind).add((cx, cy))
 for x, y in LAMPS:                                                            # (las linternas, ya en sus colores)
     X, Y = x * A + 5, y * A - 12
     F.R(X - 6, Y - 4, X + 12, Y + 20, (255, 210, 120, 26)); F.R(X - 3, Y - 1, X + 9, Y + 15, (255, 210, 120, 34))
