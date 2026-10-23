@@ -62,9 +62,11 @@ rock_m = (~open_).tolist()                                                    # 
 ROCKL = ROCK.render(rock_m, rings=2)                                          # (dos anillos: cara de dos filas, costados de dos
                                                                               #  columnas y canto de dos bordes, con las esquinas anidadas)
 _wx = [x for x in range(W) for y in range(H) if K(x, y) == "w"]; _wy = min(y for y in range(H) for x in range(W) if K(x, y) == "w")
-for x in range(min(_wx) - 2, min(max(_wx) + 3, W)):                          # (detras de la pared de acero de la salida: una fila de rocas
-    for y in range(_wy):                                                      #  y la tapa encima, rectas de punta a punta, sin esquinas)
-        ROCKL.paste(ROCK.b[2][1] if y == _wy - 1 else ROCK.b[1][1], (x * A, y * A))
+_col = {x: ROCKL.crop((x * A, (_wy + 3) * A, (x + 1) * A, (_wy + 4) * A)) for x in (min(_wx) - 2, min(_wx) - 1, max(_wx) + 1, max(_wx) + 2)}
+for x in range(min(_wx) - 2, min(max(_wx) + 3, W)):                          # (detras de la pared de acero de la salida: los costados suben
+    for y in range(_wy):                                                      #  rectos hasta arriba del todo; entre ellos, una fila de rocas
+        t = _col[x] if x in _col else ROCK.b[2][1] if y == _wy - 1 else ROCK.b[1][1]   #  y la tapa encima)
+        ROCKL.paste(t, (x * A, y * A))
 put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
