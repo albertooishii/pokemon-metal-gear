@@ -61,6 +61,16 @@ open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
 rock_m = (~open_).tolist()                                                    # (toda la roca)
 ROCKL = ROCK.render(rock_m, height=2)                                         # (la cara de dos filas; en las esquinas de arriba de una sala, el
                                                                               #  costado sube junto a la cara y arriba lleva la esquina de la hoja)
+def halves(left, right):                                                      # (una casilla con la mitad izquierda de una pieza y la derecha de otra)
+    t = left.copy(); t.paste(right.crop((A // 2, 0, A, A)), (A // 2, 0)); return t
+UPPER_END = {1: halves(ROCK.b[2][1], ROCK.b[1][2]), -1: halves(ROCK.b[1][0], ROCK.b[2][1])}
+op = lambda x, y: 0 <= x < W and 0 <= y < H and open_[y, x]
+for y in range(H):                                                            # (en una esquina que asoma, la fila de arriba de la cara: el costado
+    for x in range(W):                                                        #   baja seguido hasta la de abajo, que es la que lleva el remate)
+        if open_[y, x] or op(x, y + 1) or not op(x, y + 2): continue
+        for dx in (1, -1):
+            if op(x + dx, y) and op(x + dx, y + 1):
+                ROCKL.paste(FLOOR_T, (x * A, y * A)); ROCKL.alpha_composite(UPPER_END[dx], (x * A, y * A))
 put(ROCKL)                     # (la cara de dos filas y los costados de dos columnas, con las
                                                                               #  esquinas de la hoja; hacia el suelo de arriba, el canto de la tapa)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
