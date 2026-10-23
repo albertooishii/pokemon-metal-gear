@@ -158,8 +158,8 @@ for x, y in sorted(F.crawl):
     for cx, cy, pri in cells:
         g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
         hole = ((g @ [3, 6, 1] / 10 < 60) & (cx == x) & (pri == 1)) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca y su base en sombra, solo en su casilla, y su luz:
-        if vert and pri == 1:                                                   # (ni el suelo que asoma bajo la boca y sus lados)
-            hole |= np.asarray(mouth_piece("s", False))[2 * A:, (cx - x + 1) * A:(cx - x + 2) * A, 3] == 0
+        if vert and pri == 1 and cx == x:                                       # (ni lo que asoma bajo la boca; a los lados, la roca
+            hole |= np.asarray(mouth_piece("s", False))[2 * A:, A:2 * A, 3] == 0   #  de la pared si tapa: lo que saca al moverse)
         alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
         if vert and pri == 2 and cx == x and isf(x, y + 2):                    # (lo oscuro de arriba de la boca, a medias: se le ve
             alpha[g @ [3, 6, 1] / 10 < 24] = 150                                #  entrar en la oscuridad)
