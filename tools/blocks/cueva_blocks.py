@@ -157,12 +157,13 @@ for x, y in sorted(F.crawl):
     #                                                                                                            dos de ancho: tambien los lados)
     for cx, cy, pri in cells:
         g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
-        hole = ((g @ [3, 6, 1] / 10 < 60) & (cx == x) & (pri == 1)) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca y su base en sombra, solo en su casilla, y su luz:
-        if vert and pri == 1 and cx == x:                                       # (ni lo que asoma bajo la boca; a los lados, la roca
-            hole |= np.asarray(mouth_piece("s", False))[2 * A:, A:2 * A, 3] == 0   #  de la pared si tapa: lo que saca al moverse)
-        alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
-        if vert and pri == 2 and cx == x and isf(x, y + 2):                    # (lo oscuro de arriba de la boca, a medias: se le ve
-            alpha[g @ [3, 6, 1] / 10 < 24] = 150                                #  entrar en la oscuridad)
+        lum = g @ [3, 6, 1] / 10
+        hole = (g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25)                  # (la luz de la boca de arriba: no tapa, se le ve salir)
+        mouth = vert and cx == x and (isf(x, y + 1) or isf(x, y + 2))            # (las dos casillas del hueco de la boca de abajo)
+        if mouth and pri == 1: hole |= np.asarray(mouth_piece("s", False))[2 * A:, A:2 * A, 3] == 0   # (lo que asoma bajo la boca, no)
+        alpha = np.where(hole, 0, 255).astype(np.uint8)
+        if mouth: alpha[(lum < 60) & ~hole] = 150                                # (lo oscuro del hueco y su base, a medias: se le ve entrar)
+        if not vert: alpha[(lum < 24) & ~hole] = 150                             # (y en las bocas de lado de la horizontal)
         F.obj.paste(Image.fromarray(np.dstack([g.astype(np.uint8), alpha])), (cx * A, cy * A))
         (F.high if pri == 1 else F.behind).add((cx, cy))
 for x, y in LAMPS:                                                            # (las linternas, ya en sus colores)
