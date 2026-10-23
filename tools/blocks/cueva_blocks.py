@@ -59,17 +59,8 @@ ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la 
 # menos 5 casillas de roca (work/planos/cueva_plano.py, check_walls)
 open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
 rock_m = (~open_).tolist()                                                    # (toda la roca)
-SIDEW = int(__import__("os").environ.get("CUEVA_COSTADO", "2"))                # (columnas de los costados: 1 o 2)
-ROCKL = ROCK.render(rock_m, height=2, width=SIDEW)
-op = lambda x, y: 0 <= x < W and 0 <= y < H and open_[y, x]
-for y in range(H):                                                            # (en las esquinas de arriba de una sala, las dos filas de la cara
-    for x in range(W):                                                        #   llegan igual hasta el final de los costados)
-        if not op(x, y) or op(x, y - 1): continue
-        for dx in (-1, 1):
-            if not op(x + dx, y) and not op(x + dx, y - 1):
-                for i in range(1, SIDEW + 1):
-                    for j in (1, 2):
-                        if not op(x + dx * i, y - j) and not op(x + dx * i, y) and not op(x, y - j): ROCKL.paste(ROCK.b[2][1], ((x + dx * i) * A, (y - j) * A))
+ROCKL = ROCK.render(rock_m, height=2)                                         # (la cara de dos filas; en las esquinas de arriba de una sala, el
+                                                                              #  costado sube junto a la cara y arriba lleva la esquina de la hoja)
 put(ROCKL)                     # (la cara de dos filas y los costados de dos columnas, con las
                                                                               #  esquinas de la hoja; hacia el suelo de arriba, el canto de la tapa)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
