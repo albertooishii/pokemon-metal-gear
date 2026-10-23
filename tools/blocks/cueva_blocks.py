@@ -61,6 +61,10 @@ open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
 rock_m = (~open_).tolist()                                                    # (toda la roca)
 ROCKL = ROCK.render(rock_m, rings=2)                                          # (dos anillos: cara de dos filas, costados de dos
                                                                               #  columnas y canto de dos bordes, con las esquinas anidadas)
+_wx = [x for x in range(W) for y in range(H) if K(x, y) == "w"]; _wy = min(y for y in range(H) for x in range(W) if K(x, y) == "w")
+for x in range(min(_wx) - 2, min(max(_wx) + 3, W)):                          # (detras de la pared de acero de la salida: una fila de rocas
+    for y in range(_wy):                                                      #  y la tapa encima, rectas de punta a punta, sin esquinas)
+        ROCKL.paste(ROCK.b[2][1] if y == _wy - 1 else ROCK.b[1][1], (x * A, y * A))
 put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
