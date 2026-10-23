@@ -70,12 +70,13 @@ class QuadSet:
             for y in range(h):
                 for x in range(w):
                     if inner[y][x] and mask[y][x]: out.paste(img.crop((x * T, y * T, x * T + T, y * T + T)), (x * T, y * T))
-            cell = lambda x, y: out.crop((x * T, y * T, x * T + T, y * T + T))
-            for y in range(1, h):                                                 # (la columna de dentro sube tambien a la fila del canto:
-                for x in range(1, w - 1):                                          #  su pieza de costado con la linea del canto encima)
+            for y in range(1, h):                                                 # (la columna de dentro sube tambien a la fila del canto y
+                for x in range(1, w - 1):                                          #  remata con la esquina del canto de la hoja, sobre la tapa)
                     if mask[y][x] and not inner[y][x] and rim(x, y - 1) and inner[y - 1][x] and \
                        any(inner[y][x + d] and mask[y][x + d] and not rim(x + d, y) for d in (-1, 1)):
-                        t = cell(x, y); t.paste(cell(x, y - 1).crop((0, 0, T, 3)), (0, 0)); out.paste(t, (x * T, (y - 1) * T))
+                        d = -1 if inner[y][x - 1] and mask[y][x - 1] and not rim(x - 1, y) else 1
+                        t = self.b[1][1].copy(); t.alpha_composite(self.b[0][0 if d == -1 else 2])
+                        out.paste(t, (x * T, (y - 1) * T))
             return out
         h, w = len(mask), len(mask[0])
         m = lambda x, y: mask[y][x] if 0 <= x < w and 0 <= y < h else True              # (fuera del mapa: pared)
