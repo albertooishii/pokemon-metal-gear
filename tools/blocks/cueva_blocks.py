@@ -71,8 +71,26 @@ for y in range(H):                                                            # 
         for dx in (1, -1):
             if op(x + dx, y) and op(x + dx, y + 1):
                 ROCKL.paste(FLOOR_T, (x * A, y * A)); ROCKL.alpha_composite(UPPER_END[dx], (x * A, y * A))
-put(ROCKL)                     # (la cara de dos filas y los costados de dos columnas, con las
-                                                                              #  esquinas de la hoja; hacia el suelo de arriba, el canto de la tapa)
+# los costados, de dos columnas (como la cara, de dos filas): la segunda, hacia dentro de la roca, repite casilla a casilla la primera
+# (su pieza de costado, la esquina de dentro de arriba o de abajo, o la de mitades junto a la cara), asi cada extremo lleva su remate
+if int(__import__("os").environ.get("CUEVA_COSTADO", "2")) == 2:
+    rk = lambda x, y: 0 <= x < W and 0 <= y < H and not open_[y, x]
+    first = []                                                                # (casillas de la primera columna, con el lado de su sala)
+    for y in range(H):
+        for x in range(W):
+            if not rk(x, y) or op(x, y - 1): continue                         # (el canto de arriba no se ensancha)
+            for dx in (1, -1):
+                if op(x + dx, y) and not op(x, y + 1): first.append((x, y, dx))                     # (costado, y la fila de arriba de la cara)
+                elif rk(x + dx, y) and any(op(x + dx, y + k) for k in (1, 2)) and rk(x, y + 1) and not any(op(x, y + k) for k in (1, 2)):
+                    first.append((x, y, dx))                                  # (sube junto a la cara de una sala, con la esquina arriba)
+                elif rk(x + dx, y) and op(x + dx, y - 1) and rk(x, y - 1) and not op(x, y - 1):
+                    first.append((x, y, dx))                                  # (la esquina de dentro de abajo)
+    RL = ROCKL.copy()
+    for x, y, dx in first:
+        nx = x - dx
+        if rk(nx, y) and not any(op(nx + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            ROCKL.paste(RL.crop((x * A, y * A, (x + 1) * A, (y + 1) * A)), (nx * A, y * A))
+put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
         if rock_m[y][x] and not any(K(x + dx, y + dy) in "#g" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
