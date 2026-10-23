@@ -54,38 +54,24 @@ img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, A
 put(Pool(SH, 0, 1410, **Pool.FROZEN).render(lay("i")))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
-# como en las cuevas de Pokemon (Añil): la pared es una franja de rocas alrededor del suelo, de 2 casillas de grueso por todos lados (la
-# cara de dos filas hacia el suelo de abajo, la misma girada hacia el de arriba, y dos columnas a los lados); mas alla, la tapa de roca.
-# El plano cuida que entre salas haya al menos 5 casillas de roca: 2 + la tapa + 2 (work/planos/cueva_plano.py, check_walls)
+# la pared, solo con piezas de la hoja: la cara de dos filas hacia el suelo de abajo, los costados de dos columnas y el canto de la tapa
+# hacia el suelo de arriba, con las esquinas de la hoja por fuera y por dentro; mas alla, la tapa. El plano cuida que entre salas haya al
+# menos 5 casillas de roca (work/planos/cueva_plano.py, check_walls)
 open_ = np.array([[K(x, y) not in "#g" for x in range(W)] for y in range(H)])
-def near(x, y, dx, dy):                                                       # (suelo a 1 o 2 casillas en esa direccion)
-    return any(0 <= y + dy * k < H and 0 <= x + dx * k < W and open_[y + dy * k, x + dx * k] for k in (1, 2))
+rock_m = (~open_).tolist()                                                    # (toda la roca)
+SIDEW = int(__import__("os").environ.get("CUEVA_COSTADO", "2"))                # (columnas de los costados: 1 o 2)
+ROCKL = ROCK.render(rock_m, height=2, width=SIDEW)
 op = lambda x, y: 0 <= x < W and 0 <= y < H and open_[y, x]
-band = ~open_ & np.array([[any(op(x + i, y + j) for i in range(-2, 3) for j in range(-2, 3)) for x in range(W)] for y in range(H)])
-rock_m = (~open_).tolist()                                                    # (toda la roca: la franja de rocas y la tapa encima)
-# la franja, casilla a casilla, con la cara de la hoja (b[2]: el centro y sus dos remates redondeados): hacia el suelo de abajo, la cara;
-# hacia el de arriba, la misma girada en vertical; a los lados, girada 90 grados mirando a su sala; donde la fila acaba en el suelo, su
-# remate (con el suelo debajo de la parte redondeada). En las esquinas de una sala (suelo solo en diagonal), sigue la cara de arriba o
-# de abajo. Lo demas, la tapa
-F0, F1, F2 = ROCK.b[2]
-FLIPV = lambda t: t.transpose(Image.FLIP_TOP_BOTTOM)
-ROCKL = Image.new("RGBA", (AW, AH))
-for y in range(H):
-    for x in range(W):
-        if open_[y, x]: continue
-        if not band[y, x]: ROCKL.paste(ROCK.b[1][1], (x * A, y * A)); continue
-        d, u, l, e = near(x, y, 0, 1), near(x, y, 0, -1), near(x, y, -1, 0), near(x, y, 1, 0)
-        if d or u or not (l or e):                                            # (cara: hacia abajo, o hacia arriba girada)
-            down = d or (not u and any(op(x + i, y + j) for i in (-2, -1, 1, 2) for j in (1, 2)))
-            t = F0 if op(x - 1, y) else F2 if op(x + 1, y) else F1
-            t = t if down else FLIPV(t)
-        else:                                                                 # (costado: la cara girada, mirando a su sala)
-            if l: t = (F0 if op(x, y - 1) else F2 if op(x, y + 1) else F1).rotate(-90)
-            else: t = (F2 if op(x, y - 1) else F0 if op(x, y + 1) else F1).rotate(90)
-        if t is not F1 and op(x - 1, y) | op(x + 1, y) | op(x, y - 1) | op(x, y + 1):
-            ROCKL.paste(FLOOR_T, (x * A, y * A))                              # (bajo el remate redondeado, el suelo)
-        ROCKL.alpha_composite(t, (x * A, y * A))
-put(ROCKL)
+for y in range(H):                                                            # (en las esquinas de arriba de una sala, las dos filas de la cara
+    for x in range(W):                                                        #   llegan igual hasta el final de los costados)
+        if not op(x, y) or op(x, y - 1): continue
+        for dx in (-1, 1):
+            if not op(x + dx, y) and not op(x + dx, y - 1):
+                for i in range(1, SIDEW + 1):
+                    for j in (1, 2):
+                        if not op(x + dx * i, y - j) and not op(x + dx * i, y) and not op(x, y - j): ROCKL.paste(ROCK.b[2][1], ((x + dx * i) * A, (y - j) * A))
+put(ROCKL)                     # (la cara de dos filas y los costados de dos columnas, con las
+                                                                              #  esquinas de la hoja; hacia el suelo de arriba, el canto de la tapa)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
     for x in range(W):
         if rock_m[y][x] and not any(K(x + dx, y + dy) in "#g" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
