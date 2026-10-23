@@ -65,7 +65,10 @@ _wx = [x for x in range(W) for y in range(H) if K(x, y) == "w"]; _wy = min(y for
 _col = {x: ROCKL.crop((x * A, (_wy + 3) * A, (x + 1) * A, (_wy + 4) * A)) for x in (min(_wx) - 2, min(_wx) - 1, max(_wx) + 1, max(_wx) + 2)}
 for x in range(min(_wx) - 2, min(max(_wx) + 3, W)):                          # (detras de la pared de acero de la salida: los costados suben
     for y in range(_wy):                                                      #  rectos hasta arriba del todo; entre ellos, una fila de rocas
-        t = _col[x] if x in _col else ROCK.b[2][1] if y == _wy - 1 else ROCK.b[1][1]   #  y la tapa encima)
+        inner = x in (min(_wx) - 1, max(_wx) + 1)                             #  y la tapa encima; los de dentro, mas bajos, hacen esquina
+        if inner and y == _wy - 1: t = ROCK.it[0] if x < min(_wx) else ROCK.it[1]   #  con esa fila y no siguen)
+        elif inner: t = ROCK.b[1][1]
+        else: t = _col[x] if x in _col else ROCK.b[2][1] if y == _wy - 1 else ROCK.b[1][1]
         ROCKL.paste(t, (x * A, y * A))
 put(ROCKL)
 for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
