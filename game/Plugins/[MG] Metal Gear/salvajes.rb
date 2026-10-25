@@ -7,7 +7,7 @@ module MGWild
                                                                               #   sin la sala de Ocelot: como la sala de un lider)
   def self.allowed? = (z = ZONES[$game_map.map_id]).nil? || z.call($game_player.x, $game_player.y)
 
-  VISIBLE = [82, 83, 87]                                                     # (los conductos: Rattata, Ekans, Grimer, Zubat)
+  VISIBLE = [82, 83, 87, 98]                                                 # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva)
   def self.visible? = VISIBLE.include?($game_map.map_id)
 end
 

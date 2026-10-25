@@ -77,6 +77,7 @@ module MGGuard
     #   a poco hasta el final; a los lados no ve)
   end
 
+  WOLF_SCENT_SW = 177    # la caja de carton marcada por el cachorro de Meryl en la Cueva: los lobos no hacen caso a Snake dentro de ella
   ARRIVAL_GRACE = 2.0    # segundos tras cambiar de mapa en los que nadie te ve (no te pillan nada mas llegar)
   def self.grace! = (@grace_until = System.uptime + ARRIVAL_GRACE)
   def self.grace? = System.uptime < (@grace_until || 0)
@@ -92,6 +93,7 @@ module MGGuard
       return (dx * fx) + (dy * fy) >= 0
     end
     return false if player_hidden?
+    return false if ev.name =~ /^Lobo/ && $game_switches[WOLF_SCENT_SW] && $game_player.mg_boxed?   # (la caja que marco el cachorro: huele a ellos)
     return false if dx.abs > SCREEN_REACH[0] || dy.abs > SCREEN_REACH[1]   # fuera de la pantalla
     in_cone?(ev.direction, dx, dy, range, alert) && clear_ray?(ev.map, ev.x, ev.y, px, py)
   end

@@ -111,6 +111,23 @@ def arrival_call(id, name, list)
                          page(trigger: 3, self_sw: "B", list: list), page(self_sw: "A")])
 end
 
+# Lobo de Sniper Wolf (la Cueva): un Mightyena que patrulla como un guardia ("Guard(n)": sigilo.rb; te ve, te persigue) y, si te
+# alcanza, combate salvaje; despues huye a la oscuridad (MGS1: no hay que matar a los perros). Con la caja de carton que ha marcado
+# el cachorro de Meryl (MGGuard::WOLF_SCENT_SW), los lobos no le hacen caso a Snake dentro de ella. patrol: pasos de route()
+def wolf(id, x, y, patrol, level: 24, dir: 2, switch: nil)
+  battle = cmds {
+    script "pbSEPlay('Cries/MIGHTYENA'); pbNoticePlayer(get_self)"
+    say "¡Un Mightyena se lanza a por Snake!"
+    script "WildBattle.start(:MIGHTYENA, #{level})"
+    say "El Mightyena huye a la oscuridad."
+    self_switch "A", true
+  }
+  pages = [page(graphic: "Followers/MIGHTYENA", dir: dir, trigger: 2, list: battle, route: route(patrol), switch: switch, speed: 3, freq: 6,
+                step_anime: true), page(self_sw: "A")]
+  pages.unshift(page) if switch
+  event(id, "Lobo Guard(4)", x, y, pages)
+end
+
 # Camara de vigilancia (camaras.rb): "Camara(alcance)", mira al sur y barre. Con on_switch, apagada (quieta, no ve) hasta
 # que se encienda ese interruptor
 def camera(id, x, y, range, on_switch: nil, upper: false, side: nil, turret: false)   # (upper: en la pasarela de un mapa con 2F, vigila ese

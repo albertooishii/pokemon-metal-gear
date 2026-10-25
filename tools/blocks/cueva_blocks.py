@@ -125,7 +125,14 @@ def reach(walk, start):
         seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
     return seen
 def icy(c): return any(K(c[0] + dx, c[1] + dy) == "i" for dx in range(-3, 4) for dy in range(-3, 4))
-busy = set(LOW) | {STAIRS, (sx_, sy_ + 1)} | set(LAMPS)
+# los puzles (como en Pokemon): en el lago helado, rocas de hielo y un objeto en medio, al que solo se llega resbalando desde la orilla
+# de la izquierda por la fila de la roca de la derecha y luego hacia arriba; en el callejon de la derecha, una barrera de rocas con una
+# roca de Fuerza en el hueco, que hay que empujar hacia arriba para llegar a lo del fondo
+ICE_ROCKS = [(13, 27), (12, 28), (14, 28), (13, 32), (14, 30)]; ICE_ITEM = (13, 28)
+BARRIER = [(x, 46) for x in range(58, 65) if x != 61]; BOULDER = (61, 46)
+ITEMS = {"ice": ICE_ITEM, "column1": (59, 42), "column2": (63, 42), "platform": (32, 17)}
+busy = set(LOW) | {STAIRS, (sx_, sy_ + 1)} | set(LAMPS) | set(BARRIER) | {BOULDER} | set(ITEMS.values()) | \
+       {(x, y) for x in range(57, 66) for y in range(41, 49)}
 def wall_side(c): return any(K(c[0] + dx, c[1] + dy) == "#" for dx, dy in ((1, 0), (-1, 0), (0, -1)))
 DEC = {}
 for c in sorted(fl):
@@ -140,6 +147,11 @@ for (x, y), (px, py) in DEC.items():
     p = _tile(SH, px, py)
     img.alpha_composite(p.transpose(Image.FLIP_LEFT_RIGHT) if r.random() < 0.5 else p, (x * A, y * A))
     F.blocked.add((x, y))
+for k, (x, y) in enumerate(ICE_ROCKS):                                         # (las rocas del lago, de hielo; las de la barrera, de roca)
+    img.alpha_composite(_tile(SH, *DECOR["hielo"][k % len(DECOR["hielo"])]), (x * A, y * A)); F.blocked.add((x, y))
+for k, (x, y) in enumerate(BARRIER):
+    img.alpha_composite(_tile(SH, *DECOR["roca"][k % len(DECOR["roca"])]), (x * A, y * A)); F.blocked.add((x, y))
+F.ice = cells_of("i")
 # =============================== AL SUELO DEL MAPA (apagado) ===============================
 a_ = np.asarray(img.convert("RGB")).astype(float); g_ = a_.mean(2, keepdims=True)
 F.G = (a_ * (1 - DESAT) + g_ * DESAT).clip(0, 255).astype(np.uint8)
@@ -194,6 +206,7 @@ EXIT_S = sorted(c for c in fl if K(*c) == "s" and c[1] == H - 1)             # (
 seen = reach(WALK, EXIT_S[0])
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)[:10]}"
 n = F.save("cueva", "Shadow Moses Cave", WALK)
-json.dump({"south": EXIT_S, "north": [[x, WY] for x in DOOR], "lamps": LAMPS, "stairs": list(STAIRS), "ice": sorted(cells_of("i"))},
+json.dump({"south": EXIT_S, "north": [[x, WY] for x in DOOR], "lamps": LAMPS, "stairs": list(STAIRS), "ice": sorted(cells_of("i")), "boulder": list(BOULDER),
+           "items": {k: list(v) for k, v in ITEMS.items()}},
           open(OUT + "cueva_points.json", "w"))
 print(f"cueva: {n} tiles; {len(WALK)} casillas transitables; {len(LAMPS)} linternas; {len(DEC)} adornos")

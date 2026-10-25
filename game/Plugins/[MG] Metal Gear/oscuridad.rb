@@ -4,7 +4,7 @@
 # puestas se ve todo (en el verde de la vision nocturna, minas.rb).
 #===============================================================================
 class DarknessSprite
-  LIGHTS = /^(Rejilla|Boca|Hueco)/                                       # (eventos por los que entra luz)
+  LIGHTS = /^(Rejilla|Boca|Hueco|Linterna)/                              # (eventos por los que entra luz; las linternas de la Cueva)
   LIGHT = " glowstatic glowsize(72)"                                    # (como las marca el plugin en el nombre del evento)
 
   alias __mg_nvg_refresh refresh

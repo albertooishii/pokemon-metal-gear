@@ -141,6 +141,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Cueva
   Outdoor = false
   ShowArea = true
+  DarkMap = true
   BattleBack = comandante
   MapPosition = 0,13,7
 T
@@ -389,6 +390,14 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
   [087] # Basement B1 Duct
   Cave,4
       100,ZUBAT,8,9
+  #-------------------------------
+  [098] # Cave (la cueva de los lobos de Sniper Wolf: pocas especies por ahora, mas al avanzar la historia; Rockruff, el raro)
+  Cave,6
+      30,ZUBAT,22,24
+      25,POOCHYENA,22,24
+      20,WOOBAT,22,24
+      20,ROGGENROLA,22,25
+      5,ROCKRUFF,23,25
   #-------------------------------
   [089] # Basement B2 South (en los pasillos, no en la sala de Ocelot: salvajes.rb)
   Cave,8

@@ -528,5 +528,6 @@ MapPosition = 0,13,8
 Name = Cueva
 Outdoor = false
 ShowArea = true
+DarkMap = true
 BattleBack = comandante
 MapPosition = 0,13,7
