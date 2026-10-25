@@ -44,7 +44,7 @@ def cueva_events
       say "Meryl: ¿Podría haber lobos por aquí?"
       say "Snake: Mightyena. Evolucionan de Poochyena y cazan en manada."
       say "Meryl: ¿Cómo es que sabes tanto?"
-      say "Snake: Yo llevo trineos. Soy un musher."
+      say "Snake: Yo llevo trineos de Mightyena. Soy un musher."
       say "Meryl: Yo iré delante. Snake, tú sígueme."
       script "e = $game_map.events[30]; e.through = true; MGDetour.walk(e, #{gap[0]}, #{gap[1] + 1}); e.turn_up"
       script "e = $game_map.events[30]; MGDetour.walk(e, #{gap[0]}, #{gap[1]}); MGScene.hide(30)"   # (se mete gateando en la grieta)
