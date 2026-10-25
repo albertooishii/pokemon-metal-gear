@@ -151,16 +151,16 @@ for x, y in sorted(F.crawl):
     pri, bottom = (2 if vert else 1), vert and isf(x, y + 1)                  # (toda la grieta con la misma capa: tambien su boca)
     cells = [(x + d, y, 1 if bottom and d else pri) for d in ((-1, 0, 1) if vert else (0,))] + ([] if vert else [(x, y - 1, 2)])   # (el sprite gateando mide
     #                                                                                                            dos de ancho: tambien los lados)
+    if (x, y) in TOPG: continue                                                # (la salida es suelo: nada por encima de Snake)
     for cx, cy, pri in cells:
-        if (cx, cy) in TOPG: continue                                          # (la salida de arriba es suelo: nada por encima de Snake)
         g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
         hole = ((g @ [3, 6, 1] / 10 < 60) & (cx == x) & bottom) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca y su base en sombra, solo en su casilla, y su luz:
         if bottom and cx == x:                                                  # (ni lo que asoma bajo la boca; a los lados, la roca
             hole |= np.asarray(mouth_piece("s", False))[2 * A:, A:2 * A, 3] == 0   #  de la pared si tapa: lo que saca al moverse)
         alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
-        if bottom and cx == x: alpha[:] = 0                                     # (la casilla central de la boca, nada por encima: no tapa
+        if (bottom and cx == x) or (not vert and cy == y and (isf(x - 1, y) or isf(x + 1, y))): alpha[:] = 0   # (la casilla de la boca, nada por encima: no tapa
         #                                                                          a quien esta delante; los lados, en la capa de abajo)
-        if vert and not bottom and cx == x and isf(x, y + 2):                  # (lo oscuro de arriba de la boca, a medias: se le ve
+        if (vert and not bottom and cx == x and isf(x, y + 2)) or (not vert and cy == y and not (isf(x - 1, y) or isf(x + 1, y)) and (isf(x - 2, y) or isf(x + 2, y))):   # (lo oscuro de dentro de la boca, a medias: se le ve
             alpha[g @ [3, 6, 1] / 10 < 24] = 150                                #  entrar en la oscuridad)
         F.obj.paste(Image.fromarray(np.dstack([g.astype(np.uint8), alpha])), (cx * A, cy * A))
         F.pri[(cx, cy)] = pri
