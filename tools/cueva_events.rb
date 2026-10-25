@@ -42,7 +42,7 @@ def cueva_events
       wait 30
       script "$game_map.events[30].turn_down"
       say "Meryl: ¿Podría haber lobos por aquí?"
-      say "Snake: Perros lobo, mitad lobo mitad husky."
+      say "Snake: Mightyena. Perros lobo, mitad lobo mitad husky."
       say "Meryl: ¿Cómo es que sabes tanto?"
       say "Snake: Yo llevo trineos. Soy un musher."
       say "Meryl: Yo iré delante. Snake, tú sígueme."
