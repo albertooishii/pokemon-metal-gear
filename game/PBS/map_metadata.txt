@@ -529,5 +529,5 @@ Name = Cueva
 Outdoor = false
 ShowArea = true
 DarkMap = true
-BattleBack = comandante
+BattleBack = cueva
 MapPosition = 0,13,7

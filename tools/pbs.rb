@@ -142,7 +142,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = true
   DarkMap = true
-  BattleBack = comandante
+  BattleBack = cueva
   MapPosition = 0,13,7
 T
 

@@ -9,6 +9,14 @@ module MGWild
 
   VISIBLE = [82, 83, 87, 98]                                                 # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva)
   def self.visible? = VISIBLE.include?($game_map.map_id)
+
+  DUST = [98]                                                                # (mapas donde los salvajes de tierra se ven como la nube de polvo de
+end                                                                          #  las cuevas de B/N: Characters/polvo_cueva, tools/cueva_kit.py; los
+                                                                             #  voladores, tal cual)
+alias __mg_ow_sprite_filename ow_sprite_filename unless defined?(__mg_ow_sprite_filename)
+def ow_sprite_filename(x, y, species, *rest)
+  return "Graphics/Characters/polvo_cueva" if MGWild::DUST.include?($game_map.map_id) && !GameData::Species.get(species.to_sym).types.include?(:FLYING)
+  __mg_ow_sprite_filename(x, y, species, *rest)
 end
 
 # fuera de esos mapas, los encuentros de siempre
