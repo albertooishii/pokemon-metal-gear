@@ -86,6 +86,6 @@ def cueva_events
   ev[61] = item_ball(61, *it["column1"], ":SILVERPOWDER")
   ev[62] = item_ball(62, *it["column2"], ":TM12")
   ev[63] = item_ball(63, *it["platform"], ":TM79")
-  ev[64] = event(64, "StrengthBoulder", *CVP["boulder"], [page(graphic: "Object boulder", trigger: 1, list: cmds { script "pbPushThisBoulder" })])
+  ev[64] = event(64, "StrengthBoulder", *CVP["boulder"], [page(graphic: "roca_fuerza", trigger: 1, list: cmds { script "pbPushThisBoulder" })])
   ev
 end

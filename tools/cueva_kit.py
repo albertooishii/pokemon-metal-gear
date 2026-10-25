@@ -3,7 +3,8 @@
   - polvo_cueva: la nube de polvo de las cuevas de B/N (Pictures/cavePheno, 21 fotogramas de 25 px) como charset de 4x4 animado: asi se
     ven los salvajes de tierra de la Cueva (salvajes.rb, MGWild::DUST)
   - el fondo de combate de cueva de B/N (Battlebacks/battlebgCave, ya a pantalla completa: 1024x768 = 512x384 al doble) con sus bases
-  - la roca de Fuerza de B/N (Characters/Object boulder), en dos colores: la del kit y la gris de la roca de la cueva
+  - la roca de Fuerza de B/N (Characters/Object boulder), gris como la roca de la cueva (roca_fuerza: la B elegida; la A, del kit, solo
+    en la vista previa)
 Uso: python3 tools/cueva_kit.py [--install]   (sin --install, a work/cueva_kit/ y su vista previa en work/capturas/)"""
 import os, shutil, sys
 import numpy as np
@@ -46,4 +47,5 @@ if __name__ == "__main__":
         shutil.copy(OUT + "polvo_cueva.png", G + "Characters/polvo_cueva.png")
         for f in ("cueva_bg", "cueva_base0", "cueva_base1"): shutil.copy(OUT + f + ".png", G + f"Battlebacks/{f}.png")
         shutil.copy(G + "Battlebacks/comandante_message.png", G + "Battlebacks/cueva_message.png")   # (la barra de mensajes, la de siempre)
-        print("instalados el polvo y el fondo de combate de la Cueva")
+        shutil.copy(OUT + "roca_fuerza_B.png", G + "Characters/roca_fuerza.png")
+        print("instalados el polvo, el fondo de combate y la roca de Fuerza de la Cueva")
