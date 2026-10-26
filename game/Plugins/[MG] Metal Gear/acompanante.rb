@@ -9,15 +9,6 @@ module MGFollow
   module_function
 
   def ev = $game_map&.events&.each_value&.find { |e| e.name == "Acompanante" && !e.character_name.to_s.empty? }
-  # Snake se va en el ascensor (ascensor.rb): quien le sigue se queda esperando en esta planta, lo dice y sale de la cabina; al volver a la
-  # planta, el evento vuelve a aparecer junto al ascensor y sigue a Snake otra vez
-  def wait_here
-    e = ev or return
-    e.turn_toward_player
-    pbMessage(_INTL("{1}: Te espero aquí, Snake. No tardes.", NAMES.fetch(e.character_name, e.character_name.capitalize)))
-    e.instance_variable_set(:@character_name, "")
-  end
-
   # al llegar a un mapa (puerta, ascensor...): detras de Snake o, si ahi no se puede (la pared de la puerta), a su lado
   def arrive
     e = ev or return

@@ -45,9 +45,19 @@ module MGElevator
     (to == 3 ? [1, 2, 3] : [2, 1, 0]).each { |s| set_state(s); pbWait(0.08) }
   end
 
+  # con Meryl (desde el aseo del B1, interruptor 168) no se vuelve atras en ascensor: se podria ir a por lo que hay mas alla antes de tiempo
+  # (se baja de la Cueva hasta el aseo, pero no mas). ponytail: hasta que exista la escena en que Sniper Wolf le dispara, que lo levantara
+  def meryl_lock
+    return false if !$game_switches[168]
+    if MGFollow.ev then pbMessage(_INTL("Meryl: Snake, ¿adónde vas? La Sala del Comandante está tras la puerta de nivel 5."))
+    else pbMessage(_INTL("Snake: <fs=21>Meryl ha ido delante. No puedo dejarla sola.</fs>"))
+    end
+    true
+  end
+
   # boton de fuera: llega el ascensor y se abre
   def call
-    return if state == 3 || !MGAlert.lift_ok?(_INTL("el ascensor"))
+    return if state == 3 || !MGAlert.lift_ok?(_INTL("el ascensor")) || meryl_lock
     pbSEPlay("Elevator end"); pbWait(0.3)
     animate(3)
   end
@@ -67,7 +77,6 @@ module MGElevator
     cur = here or return
     return if !MGAlert.lift_ok?(_INTL("el ascensor"))
     dest = choose(cur) or return
-    MGFollow.wait_here                                                         # (quien le acompana se queda: acompanante.rb)
     animate(0)
     ride(cur, dest)
     map_id, (_, x1, y1) = CABINS.find { |_, c| c[0] == dest && c[3] == cabin[3] }
