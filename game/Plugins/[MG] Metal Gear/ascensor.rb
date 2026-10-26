@@ -49,7 +49,9 @@ module MGElevator
   # (se baja de la Cueva hasta el aseo, pero no mas). ponytail: hasta que exista la escena en que Sniper Wolf le dispara, que lo levantara
   def meryl_lock
     return false if !$game_switches[168]
-    if MGFollow.ev then pbMessage(_INTL("Meryl: Snake, ¿adónde vas? La Sala del Comandante está tras la puerta de nivel 5."))
+    if MGFollow.ev
+      pbMessage($game_switches[172] ? _INTL("Meryl: Snake, ¿adónde vas? El camino sigue tras la librería de la Sala del Comandante.") :
+                                      _INTL("Meryl: Snake, ¿adónde vas? La Sala del Comandante está tras la puerta de nivel 5."))
     else pbMessage(_INTL("Snake: <fs=21>Meryl ha ido delante. No puedo dejarla sola.</fs>"))
     end
     true

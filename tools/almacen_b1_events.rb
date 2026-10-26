@@ -93,7 +93,7 @@ def meryl_return_events(ev)
   # Meryl de verdad (la de la escena del aseo; despues, la que va detras de Snake: acompanante.rb). Empieza junto a la salida del ascensor
   lx, ly = AB1["lift_arrive"][0]
   ev[46] = event(46, "Acompanante", lx - 1, ly, [page, page(graphic: "meryl", switch: SW_B1O_MERYL_MET, through: true),
-                                                 page(switch: 172)])   # (tras Mantis va delante, a la Cueva: comandante_events SW_MANTIS_DONE)
+                                                 page(switch: 179)])   # (hasta la entrada de la Cueva, donde se adelanta: cueva_events SW_CAVE_IN)
   # su uniforme, tirado en el vater del fondo, desde que entra a cambiarse (al abrir la puerta del aseo)
   # el aseo de senoras: Meryl, recien cambiada, sorprende a Snake por detras (o, si entra muy deprisa, la pilla en ropa interior)
   # el aseo de senoras: al entrar Snake (se apunta cuando, para el easter egg), Meryl no esta; solo su uniforme, en el vater del fondo. Al

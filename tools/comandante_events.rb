@@ -15,6 +15,7 @@ SW_CMD_HEAD = 173                                                # el dolor de c
 SW_MANTIS_GONE = 176                                             # su cuerpo ya no esta (al salir de la sala tras su muerte: MG_ON_LEAVE)
 SW_CMD_IN = 175                                                  # Snake ha abierto la puerta de madera: Meryl entra con el
 SW_CMD_SCENE = 174                                               # Snake ha entrado en la sala: la escena de Mantis
+SW_CMD_FOLLOW = 180                                              # tras Mantis, Meryl sigue otra vez a Snake (hasta la entrada de la Cueva)
 MANTIS_SC, MANTIS_EV, MERYL_EV = 60, 61, 62                      # (los de mantis.rb: MGMantis::SCENE_EV...)
 MANTIS_OBJS = [63, 64, 65, 66]
 MANTIS_AREA = [1, 10, 16, 22]                                    # (la sala: por donde se mueve en el minijuego)
@@ -35,9 +36,11 @@ def comandante_events
   leaf_door(ev, 3, dx, dy, "door_wood_l", SW_CMD_DOOR, "Puerta", use, block_gap: false)   # (se cierra sola tras pasar Snake y Meryl)
   leaf_door(ev, 4, dx + 1, dy, "door_wood_r", SW_CMD_DOOR, "Puerta", use, block_gap: false)
   ev[5] = event(5, "Puerta", dx + 2, dy, [page(list: use), page(switch: SW_CMD_DOOR)])
-  # Meryl, detras de Snake (acompanante.rb), desde el aseo del B1 hasta que vence a Mantis
+  # Meryl, detras de Snake (acompanante.rb), desde el aseo del B1 hasta la escena de Mantis; de la puerta abierta a la escena; y tras Mantis,
+  # hasta la entrada de la Cueva (cueva_events SW_CAVE_IN, 179)
   ev[6] = event(6, "Acompanante", CMDP["exit"][0][0], CMDP["exit"][0][1] - 1, [page, page(graphic: "meryl", switch: SW_B1O_MERYL_MET, through: true), page(switch: SW_CMD_HEAD),
-    page(graphic: "meryl", switch: SW_CMD_IN, through: true), page(switch: SW_CMD_SCENE)])   # (y otra vez, de la puerta abierta a la escena)
+    page(graphic: "meryl", switch: SW_CMD_IN, through: true), page(switch: SW_CMD_SCENE),
+    page(graphic: "meryl", switch: SW_CMD_FOLLOW, through: true), page(switch: 179)])
   # la libreria que se aparta (charset libreria_mantis, de 3 de ancho: el evento en la casilla de la izquierda del hueco); el hueco de la
   # derecha, cerrado mientras esta en su sitio; apartada, otra igual dos casillas a la derecha (la escena de Mantis la desliza)
   bx, by = CMDP["bookcase"]
@@ -111,7 +114,7 @@ def comandante_mantis(ev)
   ev[57] = event(57, "Arcanine", rx, ry + 1, [page])
   # su cuerpo, tirado con la mascara, donde muere, hasta que se sale de la sala (y se vuelve)
   ev[58] = event(58, "Mantis", rx - 2, ry, [page, page(graphic: "mantis_tirado", switch: SW_MANTIS_DONE, dir_fix: true, list: cmds { say "Psycho Mantis... Ya no respira." }), page(switch: SW_MANTIS_GONE)])                    # (el Arcanine oscuro de Meryl, que saca en la escena)
-  ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A", step_anime: true), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya se ha ido a la Cueva)
+  ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A", step_anime: true), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya le sigue, el acompanante)
   ev[MANTIS_EV] = event(MANTIS_EV, "Mantis", mx, my, [page, page(graphic: "mantis", switch: SW_CMD_SCENE, through: true, opacity: 0), page(switch: SW_MANTIS_DONE)])   # (sin sprite tumbado: al morir se desvanece)
   MANTIS_OBJS.each { |id| ev[id] = event(id, "Objeto", 0, 0, [page(graphic: "mantis_objetos", through: true, opacity: 0)]) }
   face = ->(id) { "e = $game_map.events[#{id}]; p = $game_player; dx = e.x - p.x; dy = e.y - p.y; p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))" }   # (Snake mira hacia el)
@@ -265,15 +268,25 @@ def comandante_mantis(ev)
       wait 30
       script "pbReceiveItem(:TM29)"
       script "$game_map.autoplay"
+      # (Snake echa a andar hacia la libreria y Meryl se queda junto a Mantis; ella, despues, se pone donde estaba el y ya le sigue)
       script face.(MERYL_EV)
       say "Snake: ¡Vamos Meryl!"
+      script "MGDetour.walk($game_player, #{rx + 3}, #{ry + 2}); $game_player.turn_up"   # (a la derecha, sin subir)
       say "Meryl: Lo siento..."
       say "Snake: ¿Meryl?"
+      script face.(MERYL_EV)
       say "Meryl: Cómo pude dejar que Mantis controlase mi mente..."
       say "Snake: Si vas a dudar de ti misma, te abandonaré aquí."
       say "Meryl: De acuerdo."
       say "Snake: Nunca dudes de ti. Deja que te haga más fuerte. Aprende algo de ello."
-      say "Meryl: Tienes razón. Lo siento. Ya no lo haré más. Snake, ¿puedo preguntarte algo?"
+      script "$game_map.events[#{MERYL_EV}].turn_toward_player"
+      say "Meryl: Tienes razón. Lo siento. Ya no lo haré más."
+      script "MGDetour.run($game_player, #{bx}, #{by + 1}, 3)"           # (hasta la libreria apartada)
+      wait_moves
+      script "$game_player.turn_up"
+      say "Meryl: Snake, ¿puedo preguntarte algo?"
+      script "e = $game_map.events[#{MERYL_EV}]; MGDetour.walk(e, #{rx + 3}, #{ry + 2}); e.turn_up"   # (donde estaba Snake)
+      script face.(MERYL_EV)
       say "Snake: ¿Qué?"
       say "Meryl: Sobre lo que dijo Mantis... Me estaba preguntando..."
       say "Snake: ¿Qué? ¿Cuál es el problema?"
@@ -290,10 +303,13 @@ def comandante_mantis(ev)
       say "Meryl: Eres un tipo triste, solitario."
       say "Snake: Venga... vamos..."
       script "MGVial.boss_heal"                                         # (el equipo, curado del todo al acabar la escena)
-      # Meryl se va delante, por el pasillo oculto, hacia la Cueva
-      script "MGDetour.run($game_map.events[#{MERYL_EV}], #{bx}, 3, 3)"   # (rodeando los muebles)
+      script "$game_player.turn_up"
+      script "MGDetour.run($game_map.events[#{MERYL_EV}], #{bx}, #{by + 3}, 3)"   # (detras de Snake, con una casilla entre los dos: acompanante.rb)
       wait_moves
-      script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'B']] = true; $game_map.refresh"
+      # desde aqui le sigue (el acompanante de la sala, en su sitio) hasta la entrada de la Cueva
+      script "m = $game_map.events[#{MERYL_EV}]; $game_map.events[6].moveto(m.x, m.y); $game_map.events[6].direction = 8"
+      script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'B']] = true"
+      switch SW_CMD_FOLLOW, true
       self_switch "F", true
     }),
     page(self_sw: "F")])
