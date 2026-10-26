@@ -264,7 +264,6 @@ def comandante_mantis(ev)
       script "MGCam.back"
       wait 30
       script "pbReceiveItem(:TM29)"
-      script "MGVial.boss_heal"
       script "$game_map.autoplay"
       script face.(MERYL_EV)
       say "Snake: ¡Vamos Meryl!"
@@ -290,6 +289,7 @@ def comandante_mantis(ev)
       say "Snake: Los demás solo me complican la vida, y no quiero relacionarme."
       say "Meryl: Eres un tipo triste, solitario."
       say "Snake: Venga... vamos..."
+      script "MGVial.boss_heal"                                         # (el equipo, curado del todo al acabar la escena)
       # Meryl se va delante, por el pasillo oculto, hacia la Cueva
       script "MGDetour.run($game_map.events[#{MERYL_EV}], #{bx}, 3, 3)"   # (rodeando los muebles)
       wait_moves
