@@ -42,12 +42,15 @@ def cueva_events
       wait 30
       script "$game_map.events[30].turn_down"
       say "Meryl: ¿Podría haber lobos por aquí?"
+      script "MGDetour.run($game_map.events[30], #{gap[0]}, #{gap[1] + 1}, 2)"   # (echa a andar despacio hacia la grieta mientras hablan)
       say "Snake: Mightyena. Evolucionan de Poochyena y cazan en manada."
       say "Meryl: ¿Cómo es que sabes tanto?"
       say "Snake: Yo llevo trineos de Mightyena. Soy un musher."
-      say "Meryl: Yo iré delante. Snake, tú sígueme."
-      script "e = $game_map.events[30]; e.through = true; MGDetour.walk(e, #{gap[0]}, #{gap[1] + 1}); e.turn_up"
-      script "e = $game_map.events[30]; MGDetour.walk(e, #{gap[0]}, #{gap[1]}); MGScene.hide(30)"   # (se mete gateando en la grieta)
+      say "Meryl: Yo iré delante."
+      say "Meryl: Snake, tú sígueme."
+      script "MGDetour.run($game_map.events[30], #{gap[0]}, #{gap[1]}, 5)"   # (y ahi corre, hasta meterse gateando en la grieta)
+      wait_moves
+      script "MGScene.hide(30)"
       switch SW_CAVE_IN, true
     }, nil)
     self_switch "A", true
