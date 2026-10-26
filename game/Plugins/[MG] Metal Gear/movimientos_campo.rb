@@ -23,3 +23,56 @@ def pbStrength
   $PokemonMap.strengthUsed = true
   true
 end
+
+# Las rocas grandes resbalan por el hielo hasta salir de el (en Essentials los eventos no pisan el hielo), no se empujan desde el hielo
+# (no hay donde apoyarse) y se quedan donde se dejan, tambien al salir del mapa (en Essentials vuelven a su sitio): el puzle de la Cueva
+module MGRocks
+  module_function
+
+  def wait_for(ev) = loop { Graphics.update; Input.update; pbUpdateSceneMap; break if !ev.moving? }
+
+  # la casilla de delante: suelo por el que podria ir Snake (hielo incluido), sin nadie
+  def can_go?(ev, dir)
+    nx, ny = ev.x + (dir == 6 ? 1 : dir == 4 ? -1 : 0), ev.y + (dir == 2 ? 1 : dir == 8 ? -1 : 0)
+    return false if !$game_map.valid?(nx, ny) || !$game_map.passable?(nx, ny, 10 - dir, $game_player)
+    return false if $game_player.x == nx && $game_player.y == ny
+    $game_map.events.each_value.none? { |o| o != ev && o.x == nx && o.y == ny && !o.through && o.character_name != "" }
+  end
+
+  def step(ev, dir) = (ev.through = true; ev.move_generic(dir); wait_for(ev); ev.through = false)
+
+  # un paso y, mientras este sobre el hielo, sigue resbalando; despues se apunta donde queda
+  def push(ev, dir, sound = true)
+    return false if !can_go?(ev, dir)
+    pbSEPlay("Strength push") if sound
+    step(ev, dir)
+    step(ev, dir) while ev.terrain_tag.ice && can_go?(ev, dir)
+    ($PokemonGlobal.mg_rocks ||= {})[[$game_map.map_id, ev.id]] = [ev.x, ev.y]
+    true
+  end
+
+  def place(map)
+    ($PokemonGlobal.mg_rocks || {}).each { |(m, id), (x, y)| map.events[id]&.moveto(x, y) if m == map.map_id }
+  end
+end
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_rocks                                               # [mapa, evento] => [x, y] de cada roca movida
+end
+
+class Interpreter
+  def pbPushThisEvent(strength = false)
+    return if $game_player.pbTerrainTag.ice
+    $game_player.lock
+    $stats.strength_push_count += 1 if MGRocks.push(get_self, $game_player.direction, strength)
+    $game_player.unlock
+  end
+end
+
+class Game_Map
+  alias __mg_rocks_setup setup unless method_defined?(:__mg_rocks_setup) || private_method_defined?(:__mg_rocks_setup)
+  def setup(*args)
+    __mg_rocks_setup(*args)
+    MGRocks.place(self)
+  end
+end

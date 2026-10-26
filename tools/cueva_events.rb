@@ -1,9 +1,8 @@
 # Eventos de la Cueva (mapa 98; MGS1, cap. 13 "Una loba y su presa"). Plano: work/planos/cueva_plano.py; bloques: tools/blocks/cueva_blocks.py.
-# Tras Psycho Mantis, Meryl ha ido delante: espera en la entrada, oye a los lobos (guion, lineas 3025-3029) y se mete la primera por la
-# grieta. La cueva esta a oscuras (DarkMap: solo dan luz las linternas; con las gafas de vision nocturna se ve todo) y la patrullan los
-# lobos de Sniper Wolf (Mightyena: evlib wolf). Al otro lado de la ultima grieta espera Meryl con un lobo y un cachorro (lineas 3049-3052);
-# el cachorro marca la caja de carton y con ella los lobos dejan en paz a Snake (como en MGS1). Puzles: el lago helado (resbala) y la roca
-# de Fuerza del callejon de la derecha. Arriba, la puerta 5 al pasillo subterraneo (aun por hacer).
+# Tras Psycho Mantis, Meryl llega con Snake a la entrada, oye a los lobos (guion, lineas 3025-3029) y se va delante. La cueva esta a oscuras (DarkMap: solo dan luz las linternas; con las gafas de vision nocturna se ve todo) y la patrullan los
+# lobos de Sniper Wolf (Mightyena: evlib wolf). Al otro lado espera Meryl con un lobo y un cachorro (lineas 3049-3052); el cachorro marca
+# la caja de carton y con ella los lobos dejan en paz a Snake (como en MGS1). Puzles: el lago helado (resbala) y la roca de Fuerza entre la
+# columna y la antesala (Meryl la deja tapando el hueco de abajo: a la vuelta se aparta). Arriba, la puerta 5 al pasillo subterraneo (aun por hacer).
 require_relative "evlib"
 require_relative "hangar_events"          # item_ball
 require_relative "almacen_events"         # COMANDANTE
@@ -18,6 +17,8 @@ SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Me
 MERYL_IN = [17, 66]                       # Meryl esperando en la entrada (Snake llega por las escaleras, abajo)
 MERYL_OUT, WOLF_OUT, PUP_OUT = [57, 30], [58, 29], [57, 31]   # al otro lado de la grieta de la salida, en la antesala
 MERYL_DOOR = [57, 6]                      # despues, delante de la puerta 5
+TUNNEL_Y = 57                             # (la fila del tunel por la que corre Meryl)
+EXIT_X = 53                               # (la columna por la que sale del puzle a la antesala)
 
 def cueva_events
   ev = {}
@@ -31,10 +32,14 @@ def cueva_events
   end
   # las linternas: lo unico que da luz en la cueva (oscuridad.rb)
   CVP["lamps"].each_with_index { |(x, y), i| ev[10 + i] = event(10 + i, "Linterna", x, y, [page])}
-  # la entrada: Meryl espera, se oyen aullidos y ella se mete la primera por la grieta
+  # la entrada: Meryl espera, se oyen aullidos y, tras hablar, se va corriendo delante (la camara la sigue): por el tunel y la columna
+  # hasta el puzle de la roca, donde su Arcanine la empuja para apartarla y la roca resbala por el hielo hasta tapar el hueco por el que
+  # ha subido (Snake tendra que dar toda la vuelta); despues sale a la antesala y espera con el lobo y el cachorro
   mx, my = MERYL_IN
   ev[30] = event(30, "Meryl", mx, my, [page, page(graphic: "meryl", switch: SW_MANTIS_DONE_CAVE), page(switch: SW_CAVE_IN)])
-  gap = [16, 46]                                                    # (la boca de la grieta de Meryl)
+  ev[55] = event(55, "Arcanine", 0, 0, [page(through: true)])
+  bx, by = CVP["boulder"]; jx, = CVP["boulder_end"]
+  run = ->(pts) { pts.map { |x, y| "MGDetour.walk(e, #{x}, #{y}, 5, follow: true)" }.join("; ") }
   ev[31] = arrival_call(31, "Entrada", cmds {
     if_else("$game_switches[#{SW_MANTIS_DONE_CAVE}] && !$game_switches[#{SW_CAVE_IN}]", proc {
       wait 20
@@ -42,16 +47,23 @@ def cueva_events
       wait 30
       script "$game_map.events[30].turn_down"
       say "Meryl: ¿Podría haber lobos por aquí?"
-      script "MGDetour.run($game_map.events[30], #{gap[0]}, #{gap[1] + 1}, 2)"   # (echa a andar despacio hacia la grieta mientras hablan)
+      script "e = $game_map.events[30]; e.through = true; MGDetour.run(e, #{mx}, #{TUNNEL_Y}, 2)"   # (echa a andar despacio mientras hablan)
       say "Snake: Mightyena. Evolucionan de Poochyena y cazan en manada."
       say "Meryl: ¿Cómo es que sabes tanto?"
       say "Snake: Yo llevo trineos de Mightyena. Soy un musher."
       say "Meryl: Yo iré delante."
       say "Meryl: Snake, tú sígueme."
-      script "MGDetour.run($game_map.events[30], #{gap[0]}, #{gap[1]}, 5)"   # (y ahi corre, hasta meterse gateando en la grieta)
-      wait_moves
-      script "MGScene.hide(30)"
-      switch SW_CAVE_IN, true
+      script "$game_temp.mg_lit = [30, 55, 64]"                     # (en la oscuridad, con luz: si no, no se veria nada)
+      script "e = $game_map.events[30]; #{run.([[mx, TUNNEL_Y], [jx, TUNNEL_Y], [jx, by], [jx + 1, by], [jx + 1, by - 2], [bx - 2, by - 2], [bx - 2, by]])}"   # (y ahi corre)
+      script "MGScene.send_out(55, 'Followers/ARCANINE', #{bx - 1}, #{by}, 6); $game_map.events[30].turn_right"
+      say "Meryl: ¡Arcanine, aparta esa roca!"
+      script "MGRocks.push($game_map.events[64], 6)"                  # (resbala por el hielo hasta el otro lado: tapa el hueco de abajo)
+      wait 20
+      script "MGScene.recall(55)"
+      script "e = $game_map.events[30]; #{run.([[bx, by], [bx, by + 2], [EXIT_X, by + 2], [EXIT_X, by - 4], MERYL_OUT])}; e.turn_left"
+      script "MGScene.hide(30); $game_temp.mg_lit = nil"
+      switch SW_CAVE_IN, true                                       # (y ya es la Meryl que espera al otro lado)
+      script "MGCam.back"
     }, nil)
     self_switch "A", true
   })
@@ -62,7 +74,7 @@ def cueva_events
   ev[43] = wolf(43, 33, 46, [:right] * 17 + [[:wait, 40]] + [:left] * 17 + [[:wait, 40]], dir: 6)
   # al otro lado: Meryl con un lobo y un cachorro, que parecen docil a su lado (guion, 3049-3052)
   ox, oy = MERYL_OUT
-  ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", dir: 4, switch: SW_MANTIS_DONE_CAVE), page(switch: SW_CAVE_EXIT)])
+  ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", dir: 4, switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])
   ev[51] = event(51, "Mightyena", *WOLF_OUT, [page(graphic: "Followers/MIGHTYENA", dir: 4, step_anime: true,
                                                    list: cmds { script "pbSEPlay('Cries/MIGHTYENA')"; say "Mightyena: ¡Grrr...!" })])
   ev[52] = event(52, "Cachorro", *PUP_OUT, [page(graphic: "Followers/POOCHYENA", dir: 4, step_anime: true, list: cmds {

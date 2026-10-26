@@ -24,6 +24,10 @@ class Game_Event
   alias __mg_light_name name
   def name
     n = __mg_light_name
-    ($mg_darkness_refresh && n =~ DarknessSprite::LIGHTS) ? n + DarknessSprite::LIGHT : n
+    ($mg_darkness_refresh && (n =~ DarknessSprite::LIGHTS || $game_temp.mg_lit&.include?(@id))) ? n + DarknessSprite::LIGHT : n
   end
+end
+
+class Game_Temp
+  attr_accessor :mg_lit                                                 # eventos con luz durante una escena (a quien sigue la camara)
 end

@@ -18,7 +18,7 @@ from autotile_quad import QuadSet, Pool, _tile
 MASK = [l for l in open("work/planos/cueva_mask.txt").read().split("\n") if l]
 H, W = len(MASK), len(MASK[0])
 K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "#"
-FLOORISH = set(".icsda")                                                      # (lo que se ve como suelo; la grieta, no: es roca por encima)
+FLOORISH = set(".icsdao")                                                      # (lo que se ve como suelo; la grieta, no: es roca por encima)
 isf = lambda x, y: K(x, y) in FLOORISH
 r = rng(37)
 SH = Image.open("referencias/cuevas_thatssowitty/public_cave_tileset_by_thatssowitty.png").convert("RGB")
@@ -51,7 +51,20 @@ SL = F.tiled(SLAB).astype(float)
 G[cmix] = SL[cmix]
 img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, AW), 255, np.uint8)]))
 # =============================== EL LAGO HELADO ===============================
-put(Pool(SH, 0, 1410, **Pool.FROZEN).render(lay("i")))
+POOL = Pool(SH, 0, 1410, **Pool.FROZEN)
+PLATE = {(x, y) for x, y in cells_of("i") if x >= 50}                         # (la placa de hielo del puzle de la roca: una fila sola)
+put(POOL.render([[K(x, y) == "i" and (x, y) not in PLATE for x in range(W)] for y in range(H)]))
+# la placa de hielo: el hielo del lago (su pieza de en medio), sin orilla, con el canto claro y redondeado y su sombra abajo
+_ice = POOL.cell(*[True] * 9, 0)
+for x, y in PLATE:
+    t = np.asarray(_ice).copy(); w_, e_ = (x - 1, y) not in PLATE, (x + 1, y) not in PLATE
+    t[:2, :, :3] = Pool.ICE[-1]; t[-3:-1, :, :3] = Pool.ICE[2]; t[-1:, :, :3] = Pool.ICE[0]     # (canto de arriba, claro; abajo, la sombra)
+    if w_: t[:, :2, :3] = Pool.ICE[-1]
+    if e_: t[:, -2:, :3] = Pool.ICE[3]
+    for cx in ([0] if w_ else []) + ([A - 1] if e_ else []):                    # (esquinas redondeadas: el suelo asoma)
+        for cy in (0, A - 1):
+            for dx, dy in ((0, 0), (1 if cx == 0 else -1, 0), (0, 1 if cy == 0 else -1)): t[cy + dy, cx + dx, 3] = 0
+    img.alpha_composite(Image.fromarray(t), (x * A, y * A))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
 # la pared, solo con piezas de la hoja: dos anillos de la pared de la hoja, uno dentro de otro (cara, costados y canto de dos), con las
@@ -126,13 +139,14 @@ def reach(walk, start):
     return seen
 def icy(c): return any(K(c[0] + dx, c[1] + dy) == "i" for dx in range(-3, 4) for dy in range(-3, 4))
 # los puzles (como en Pokemon): en el lago helado, rocas de hielo y un objeto en medio, al que solo se llega resbalando desde la orilla
-# de la izquierda por la fila de la roca de la derecha y luego hacia arriba; en el callejon de la derecha, una barrera de rocas con una
-# roca de Fuerza en el hueco, que hay que empujar hacia arriba para llegar a lo del fondo
+# de la izquierda por la fila de la roca de la derecha y luego hacia arriba; entre la antesala y la columna, el de la roca de Fuerza
+# (piedras sueltas, o, y su placa de hielo: work/planos/cueva_plano.py, PUZLE). La roca empieza a la derecha del hielo (BOULDER): en la
+# escena de la entrada, el Arcanine de Meryl la empuja y resbala hasta el otro lado (BOULDER_END), tapando el hueco por el que se sube
 ICE_ROCKS = [(13, 27), (12, 28), (14, 28), (13, 32), (14, 30)]; ICE_ITEM = (13, 28)
-BARRIER = [(x, 46) for x in range(58, 65) if x != 61]; BOULDER = (61, 46)
-ITEMS = {"ice": ICE_ITEM, "column1": (59, 42), "column2": (63, 42), "platform": (32, 17)}
+BARRIER = sorted(cells_of("o")); BOULDER, BOULDER_END = (57, 39), (62, 39)
+ITEMS = {"ice": ICE_ITEM, "column1": (59, 64), "column2": (63, 64), "platform": (32, 17)}
 busy = set(LOW) | {STAIRS, (sx_, sy_ + 1)} | set(LAMPS) | set(BARRIER) | {BOULDER} | set(ITEMS.values()) | \
-       {(x, y) for x in range(57, 66) for y in range(41, 49)}
+       {(x, y) for x in range(52, 66) for y in range(34, 45)}
 def wall_side(c): return any(K(c[0] + dx, c[1] + dy) == "#" for dx, dy in ((1, 0), (-1, 0), (0, -1)))
 DEC = {}
 for c in sorted(fl):
@@ -206,7 +220,7 @@ EXIT_S = sorted(c for c in fl if K(*c) == "s" and c[1] == H - 1)             # (
 seen = reach(WALK, EXIT_S[0])
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)[:10]}"
 n = F.save("cueva", "Shadow Moses Cave", WALK)
-json.dump({"south": EXIT_S, "north": [[x, WY] for x in DOOR], "lamps": LAMPS, "stairs": list(STAIRS), "ice": sorted(cells_of("i")), "boulder": list(BOULDER),
+json.dump({"south": EXIT_S, "north": [[x, WY] for x in DOOR], "lamps": LAMPS, "stairs": list(STAIRS), "ice": sorted(cells_of("i")), "boulder": list(BOULDER), "boulder_end": list(BOULDER_END),
            "items": {k: list(v) for k, v in ITEMS.items()}},
           open(OUT + "cueva_points.json", "w"))
 print(f"cueva: {n} tiles; {len(WALK)} casillas transitables; {len(LAMPS)} linternas; {len(DEC)} adornos")
