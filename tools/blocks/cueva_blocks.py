@@ -52,21 +52,16 @@ G[cmix] = SL[cmix]
 img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, AW), 255, np.uint8)]))
 # =============================== EL LAGO HELADO ===============================
 POOL = Pool(SH, 0, 1410, **Pool.FROZEN)
-PLATE = {(x, y) for x, y in cells_of("i") if x >= 50}                         # (el suelo helado del puzle de la roca)
-put(POOL.render([[K(x, y) == "i" and (x, y) not in PLATE for x in range(W)] for y in range(H)]))
-# su hielo: el del lago (su pieza de en medio), sin orilla; donde acaba, un canto claro arriba y a la izquierda y la sombra abajo y a la
-# derecha, con las esquinas redondeadas (el suelo asoma)
-_ice = POOL.cell(*[True] * 9, 0)
-for x, y in PLATE:
-    t = np.asarray(_ice).copy(); out = {d: (x + d[0], y + d[1]) not in PLATE for d in ((0, -1), (0, 1), (-1, 0), (1, 0))}
-    if out[(0, -1)]: t[:2, :, :3] = Pool.ICE[-1]
-    if out[(0, 1)]: t[-3:-1, :, :3] = Pool.ICE[2]; t[-1:, :, :3] = Pool.ICE[0]
-    if out[(-1, 0)]: t[:, :2, :3] = Pool.ICE[-1]
-    if out[(1, 0)]: t[:, -2:, :3] = Pool.ICE[3]
-    for (dx, cx), (dy, cy) in [((-1, 0), (-1, 0)), ((1, A - 1), (-1, 0)), ((-1, 0), (1, A - 1)), ((1, A - 1), (1, A - 1))]:
-        if out[(dx, 0)] and out[(0, dy)]:
-            for ox, oy in ((0, 0), (-dx, 0), (0, -dy)): t[cy + oy, cx + ox, 3] = 0
-    img.alpha_composite(Image.fromarray(t), (x * A, y * A))
+# el suelo helado del puzle de la roca: la sala entera como un lago helado mas (su orilla y su hielo con la profundidad de la hoja); sus
+# casillas de suelo (donde se para), parches de suelo de la cueva encima, y sus rocas, las de hielo del lago
+PUZ = {(x, y) for y in range(H) for x in range(50, W) if K(x, y) in "io"}
+x0p, y0p = min(x for x, _ in PUZ), min(y for _, y in PUZ)
+x1p, y1p = max(x for x, _ in PUZ), max(y for _, y in PUZ)
+PUZ_STOP = {(x, y) for y in range(y0p, y1p + 1) for x in range(x0p, x1p + 1) if K(x, y) == "."}
+put(POOL.render([[K(x, y) == "i" and x < 50 or (x0p <= x <= x1p and y0p <= y <= y1p) for x in range(W)] for y in range(H)]))
+_fl = np.asarray(FLOOR_T).copy(); _lum = _fl[..., :3].astype(int) @ [3, 6, 1] / 10   # (el suelo donde se para: el de la cueva escarchado,
+_fl[..., :3] = np.array(Pool.FROST_ROCK)[np.clip(((_lum - _lum.min()) / max(1, np.ptp(_lum)) * 3 + 2).round().astype(int), 2, 5)]   #  en los
+for x, y in PUZ_STOP: img.alpha_composite(Image.fromarray(_fl), (x * A, y * A))            #  tonos de la orilla del lago)
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
 # la pared, solo con piezas de la hoja: dos anillos de la pared de la hoja, uno dentro de otro (cara, costados y canto de dos), con las
@@ -165,8 +160,8 @@ for (x, y), (px, py) in DEC.items():
     F.blocked.add((x, y))
 for k, (x, y) in enumerate(ICE_ROCKS):                                         # (las rocas del lago, de hielo; las de la barrera, de roca)
     img.alpha_composite(_tile(SH, *DECOR["hielo"][k % len(DECOR["hielo"])]), (x * A, y * A)); F.blocked.add((x, y))
-for k, (x, y) in enumerate(BARRIER):
-    img.alpha_composite(_tile(SH, *DECOR["roca"][k % len(DECOR["roca"])]), (x * A, y * A)); F.blocked.add((x, y))
+for k, (x, y) in enumerate(BARRIER):                                          # (las del puzle de la roca, de hielo, como las del lago)
+    img.alpha_composite(_tile(SH, *DECOR["hielo"][k % len(DECOR["hielo"])]), (x * A, y * A)); F.blocked.add((x, y))
 F.ice = cells_of("i")
 # =============================== AL SUELO DEL MAPA (apagado) ===============================
 a_ = np.asarray(img.convert("RGB")).astype(float); g_ = a_.mean(2, keepdims=True)
