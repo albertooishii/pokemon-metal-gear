@@ -141,7 +141,8 @@ module MGGuard
       DIRS.filter_map do |d, (ox, oy)|
         nx, ny = cx + ox, cy + oy
         target = (nx == tx && ny == ty)
-        ok = target ? (ev.map.passable?(cx, cy, d) && !no_go?(nx, ny)) : ev.passable?(cx, cy, d)
+        ok = target ? ((ev.through || ev.map.passable?(cx, cy, d)) && !no_go?(nx, ny)) : ev.passable?(cx, cy, d)   # (quien atraviesa, tambien
+        #                                                                           por el hielo: alguien en una escena)
         [[nx, ny], d, target] if ok
       end
     end

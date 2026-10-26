@@ -52,18 +52,20 @@ G[cmix] = SL[cmix]
 img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, AW), 255, np.uint8)]))
 # =============================== EL LAGO HELADO ===============================
 POOL = Pool(SH, 0, 1410, **Pool.FROZEN)
-PLATE = {(x, y) for x, y in cells_of("i") if x >= 50}                         # (la placa de hielo del puzle de la roca: una fila sola)
+PLATE = {(x, y) for x, y in cells_of("i") if x >= 50}                         # (el suelo helado del puzle de la roca)
 put(POOL.render([[K(x, y) == "i" and (x, y) not in PLATE for x in range(W)] for y in range(H)]))
-# la placa de hielo: el hielo del lago (su pieza de en medio), sin orilla, con el canto claro y redondeado y su sombra abajo
+# su hielo: el del lago (su pieza de en medio), sin orilla; donde acaba, un canto claro arriba y a la izquierda y la sombra abajo y a la
+# derecha, con las esquinas redondeadas (el suelo asoma)
 _ice = POOL.cell(*[True] * 9, 0)
 for x, y in PLATE:
-    t = np.asarray(_ice).copy(); w_, e_ = (x - 1, y) not in PLATE, (x + 1, y) not in PLATE
-    t[:2, :, :3] = Pool.ICE[-1]; t[-3:-1, :, :3] = Pool.ICE[2]; t[-1:, :, :3] = Pool.ICE[0]     # (canto de arriba, claro; abajo, la sombra)
-    if w_: t[:, :2, :3] = Pool.ICE[-1]
-    if e_: t[:, -2:, :3] = Pool.ICE[3]
-    for cx in ([0] if w_ else []) + ([A - 1] if e_ else []):                    # (esquinas redondeadas: el suelo asoma)
-        for cy in (0, A - 1):
-            for dx, dy in ((0, 0), (1 if cx == 0 else -1, 0), (0, 1 if cy == 0 else -1)): t[cy + dy, cx + dx, 3] = 0
+    t = np.asarray(_ice).copy(); out = {d: (x + d[0], y + d[1]) not in PLATE for d in ((0, -1), (0, 1), (-1, 0), (1, 0))}
+    if out[(0, -1)]: t[:2, :, :3] = Pool.ICE[-1]
+    if out[(0, 1)]: t[-3:-1, :, :3] = Pool.ICE[2]; t[-1:, :, :3] = Pool.ICE[0]
+    if out[(-1, 0)]: t[:, :2, :3] = Pool.ICE[-1]
+    if out[(1, 0)]: t[:, -2:, :3] = Pool.ICE[3]
+    for (dx, cx), (dy, cy) in [((-1, 0), (-1, 0)), ((1, A - 1), (-1, 0)), ((-1, 0), (1, A - 1)), ((1, A - 1), (1, A - 1))]:
+        if out[(dx, 0)] and out[(0, dy)]:
+            for ox, oy in ((0, 0), (-dx, 0), (0, -dy)): t[cy + oy, cx + ox, 3] = 0
     img.alpha_composite(Image.fromarray(t), (x * A, y * A))
 # =============================== LA ROCA (y por encima de las grietas) ===============================
 ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
@@ -140,13 +142,13 @@ def reach(walk, start):
 def icy(c): return any(K(c[0] + dx, c[1] + dy) == "i" for dx in range(-3, 4) for dy in range(-3, 4))
 # los puzles (como en Pokemon): en el lago helado, rocas de hielo y un objeto en medio, al que solo se llega resbalando desde la orilla
 # de la izquierda por la fila de la roca de la derecha y luego hacia arriba; entre la antesala y la columna, el de la roca de Fuerza
-# (piedras sueltas, o, y su placa de hielo: work/planos/cueva_plano.py, PUZLE). La roca empieza a la derecha del hielo (BOULDER): en la
+# (una sala de suelo helado con piedras sueltas, o: work/planos/cueva_plano.py, PUZLE). La roca empieza a la derecha del hielo (BOULDER): en la
 # escena de la entrada, el Arcanine de Meryl la empuja y resbala hasta el otro lado (BOULDER_END), tapando el hueco por el que se sube
 ICE_ROCKS = [(13, 27), (12, 28), (14, 28), (13, 32), (14, 30)]; ICE_ITEM = (13, 28)
-BARRIER = sorted(cells_of("o")); BOULDER, BOULDER_END = (57, 39), (62, 39)
+BARRIER = sorted(cells_of("o")); BOULDER, BOULDER_END = (57, 37), (62, 37)
 ITEMS = {"ice": ICE_ITEM, "column1": (59, 64), "column2": (63, 64), "platform": (32, 17)}
 busy = set(LOW) | {STAIRS, (sx_, sy_ + 1)} | set(LAMPS) | set(BARRIER) | {BOULDER} | set(ITEMS.values()) | \
-       {(x, y) for x in range(52, 66) for y in range(34, 45)}
+       {(x, y) for x in range(52, 66) for y in range(29, 46)}
 def wall_side(c): return any(K(c[0] + dx, c[1] + dy) == "#" for dx, dy in ((1, 0), (-1, 0), (0, -1)))
 DEC = {}
 for c in sorted(fl):

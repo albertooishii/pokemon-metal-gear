@@ -15,10 +15,10 @@ SW_CAVE_SCENT = 177                       # la caja marcada por el cachorro (MGG
 SW_CAVE_EXIT = 178                        # Snake ha llegado hasta Meryl, al otro lado de la cueva
 SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Meryl se ha metido por la grieta)
 MERYL_IN = [17, 66]                       # Meryl esperando en la entrada (Snake llega por las escaleras, abajo)
-MERYL_OUT, WOLF_OUT, PUP_OUT = [57, 30], [58, 29], [57, 31]   # al otro lado de la grieta de la salida, en la antesala
+MERYL_OUT, WOLF_OUT, PUP_OUT = [57, 27], [58, 26], [57, 28]   # al otro lado de la grieta de la salida, en la antesala
 MERYL_DOOR = [57, 6]                      # despues, delante de la puerta 5
 TUNNEL_Y = 57                             # (la fila del tunel por la que corre Meryl)
-EXIT_X = 53                               # (la columna por la que sale del puzle a la antesala)
+EXIT_X, EXIT_Y = 53, 29                   # (el pasillo por el que sale del puzle a la antesala, y donde llega a ella)
 
 def cueva_events
   ev = {}
@@ -60,7 +60,7 @@ def cueva_events
       script "MGRocks.push($game_map.events[64], 6)"                  # (resbala por el hielo hasta el otro lado: tapa el hueco de abajo)
       wait 20
       script "MGScene.recall(55)"
-      script "e = $game_map.events[30]; #{run.([[bx, by], [bx, by + 2], [EXIT_X, by + 2], [EXIT_X, by - 4], MERYL_OUT])}; e.turn_left"
+      script "e = $game_map.events[30]; #{run.([[bx, by], [bx, by + 2], [EXIT_X, by + 2], [EXIT_X, EXIT_Y], MERYL_OUT])}; e.turn_left"
       script "MGScene.hide(30); $game_temp.mg_lit = nil"
       switch SW_CAVE_IN, true                                       # (y ya es la Meryl que espera al otro lado)
       script "MGCam.back"
