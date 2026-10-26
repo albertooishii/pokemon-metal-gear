@@ -14,11 +14,12 @@ SW_MANTIS_DONE_CAVE = 172                 # (Mantis vencido: comandante_events S
 SW_CAVE_SCENT = 177                       # la caja marcada por el cachorro (MGGuard::WOLF_SCENT_SW)
 SW_CAVE_EXIT = 178                        # Snake ha llegado hasta Meryl, al otro lado de la cueva
 SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Meryl se ha metido por la grieta)
-MERYL_IN = [17, 66]                       # Meryl esperando en la entrada (Snake llega por las escaleras, abajo)
-MERYL_OUT, WOLF_OUT, PUP_OUT = [57, 27], [58, 26], [57, 28]   # al otro lado de la grieta de la salida, en la antesala
-MERYL_DOOR = [57, 6]                      # despues, delante de la puerta 5
-TUNNEL_Y = 57                             # (la fila del tunel por la que corre Meryl)
-EXIT_X, EXIT_Y = 53, 29                   # (el pasillo por el que sale del puzle a la antesala, y donde llega a ella)
+SC = CVP["scene"]                         # (los sitios de las escenas: cueva_blocks SCENE)
+MERYL_IN = SC["meryl_in"]                 # Meryl esperando en la entrada (Snake llega por las escaleras, abajo)
+MERYL_OUT, WOLF_OUT, PUP_OUT = SC["meryl_out"], SC["wolf_out"], SC["pup_out"]   # al otro lado de la grieta de la salida, en la antesala
+MERYL_DOOR = SC["meryl_door"]             # despues, delante de la puerta 5
+TUNNEL_Y = SC["tunnel"][1]                # (la fila del tunel por la que corre Meryl)
+EXIT_X, EXIT_Y = SC["exit"]               # (el pasillo por el que sale del puzle a la antesala, y donde llega a ella)
 
 def cueva_events
   ev = {}
@@ -68,10 +69,9 @@ def cueva_events
     self_switch "A", true
   })
   # los lobos de Sniper Wolf: en la camara helada, en el paso de arriba, en la gruta y en la bolsa de abajo
-  ev[40] = wolf(40, 4, 38, [:right] * 18 + [[:wait, 40]] + [:left] * 18 + [[:wait, 40]], dir: 6)
-  ev[41] = wolf(41, 14, 6, [:right] * 22 + [[:wait, 40]] + [:left] * 22 + [[:wait, 40]], dir: 6)
-  ev[42] = wolf(42, 32, 33, [:right] * 13 + [[:wait, 40]] + [:left] * 13 + [[:wait, 40]], dir: 6)
-  ev[43] = wolf(43, 33, 46, [:right] * 17 + [[:wait, 40]] + [:left] * 17 + [[:wait, 40]], dir: 6)
+  CVP["wolves"].each_with_index do |(x, y, n), i|                   # (de donde salen y cuantas casillas recorren: cueva_blocks WOLVES)
+    ev[40 + i] = wolf(40 + i, x, y, [:right] * n + [[:wait, 40]] + [:left] * n + [[:wait, 40]], dir: 6)
+  end
   # al otro lado: Meryl con un lobo y un cachorro, que parecen docil a su lado (guion, 3049-3052)
   ox, oy = MERYL_OUT
   ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", dir: 4, switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])

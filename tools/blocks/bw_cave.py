@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Paredes de cueva de Blanco/Negro con la hoja de cueva de Pokemon Anil (Graphics/Tilesets/Cueva1.png: las piezas sacadas de B/N
+por DegelAlex, en varios colores), compuestas como en los mapas de Anil (Monte Moon): cada sala es el hueco de un bloque de roca que
+se estira, y alrededor, negro.
+  - el bloque de roca con hueco (MASS, 8x7 casillas: filas 19-25 de la hoja): por encima del suelo, la pared de 4 filas (la de abajo,
+    con el reborde de tierra); a los lados, 3 columnas (la de junto al suelo, con su reborde); por debajo, 1 fila. Por fuera se funde
+    con el negro. Las columnas 3-4 y las filas 23-24 (las del hueco) se repiten alternas
+  - la isla de roca (ISLE, 6x5: filas 26-30): roca rodeada de suelo, con reborde por todos los lados; sus esquinas, donde la pared
+    hace esquina hacia fuera (el suelo la rodea por un lado y por abajo o por arriba)
+Reglas, por casilla de roca y segun el suelo en linea recta (abajo hasta 4, arriba 1, a los lados hasta 3) o, si no, en diagonal
+(las esquinas del marco). El plano tiene que dejar entre dos suelos al menos 5 filas de roca (1 de abajo + 4 de arriba) y 6 columnas
+(3 + 3); si hay mas, en medio, negro. Uso: python3 tools/blocks/bw_cave.py (sala de prueba en work/capturas/bw_cueva_prueba.png)"""
+from PIL import Image
+
+SHEET = "referencias/anil/Pokemon Anil v4.14/Graphics/Tilesets/Cueva1.png"
+VOID = 19                                                             # (casilla negra)
+FLOOR = [[0, 1, 2], [8, 9, 10], [16, 17, 18]]                         # (la tierra: un dibujo de 3x3 que se repite)
+MASS = lambda r, c: 152 + (r - 19) * 8 + c                            # (filas 19-25, columnas 0-7)
+ISLE = lambda r, c: 208 + (r - 26) * 8 + c                            # (filas 26-30, columnas 0-5)
+
+
+def layout(mask):
+    """mask[y][x]: True = suelo. Devuelve {(x, y): (fondo, pieza)}: el fondo, suelo (indice de FLOOR) o negro; la pieza encima, o None"""
+    H, W = len(mask), len(mask[0])
+    fl = lambda x, y: 0 <= x < W and 0 <= y < H and mask[y][x]
+    def ray(x, y, dx, dy, n):                                         # (a cuantas casillas en linea recta hay suelo; 0: no hay)
+        return next((k for k in range(1, n + 1) if fl(x + dx * k, y + dy * k)), 0)
+    def run_start(x, y, same):                                        # (el principio del tramo, para alternar las columnas que se repiten
+        while same(x - 1, y): x -= 1                                  #  empezando por la de la izquierda)
+        return x
+    out = {}
+    for y in range(H):
+        for x in range(W):
+            ground = FLOOR[y % 3][x % 3]
+            if fl(x, y): out[(x, y)] = (ground, None); continue
+            sb, sa, sl, sr = ray(x, y, 0, 1, 4), ray(x, y, 0, -1, 1), ray(x, y, -1, 0, 3), ray(x, y, 1, 0, 3)
+            under, piece = VOID, None
+            diag = next(((k, i, j) for k in range(1, 5) for i, j in [(next((i for i in range(1, 4) if fl(x + i, y + k)), 0),
+                                                                       next((i for i in range(1, 4) if fl(x - i, y + k)), 0))] if i or j), None)
+            if sb and diag and diag[0] < sb and not (sl or sr):       # (la esquina del marco de una sala que esta mas cerca que el suelo de
+                k, i, j = diag                                        #  debajo: manda ella, como en Anil)
+                piece = MASS(23 - k, 3 - i if i else 4 + j); under = ground if k == 1 else VOID
+            elif sb:                                                  # pared de arriba de una sala (el suelo, debajo)
+                if sr or sl:                                          #   y suelo al lado: la isla (con reborde en ese lado)
+                    piece = ISLE(31 - sb, 6 - sr if sr else sl - 1); under = ground
+                else:
+                    x0 = run_start(x, y, lambda a, b: ray(a, b, 0, 1, 4) == sb and not ray(a, b, 1, 0, 3) and not ray(a, b, -1, 0, 3))
+                    piece = MASS(23 - sb, 3 + (x - x0) % 2); under = ground if sb == 1 else VOID
+            elif sa:                                                  # pared de abajo (el suelo, encima)
+                if sl or sr:
+                    piece = ISLE(26, sl - 1 if sl else 6 - sr); under = ground
+                else:
+                    x0 = run_start(x, y, lambda a, b: fl(a, b - 1) and not ray(a, b, 0, 1, 4) and not ray(a, b, 1, 0, 3) and not ray(a, b, -1, 0, 3))
+                    piece = MASS(25, 3 + (x - x0) % 2)
+            elif sr or sl:                                            # a un lado del suelo
+                y0 = y
+                while not fl(x, y0 - 1) and (ray(x, y0 - 1, 1, 0, 3) == sr and ray(x, y0 - 1, -1, 0, 3) == sl) and not ray(x, y0 - 1, 0, 1, 4): y0 -= 1
+                piece = MASS(23 + (y - y0) % 2, 3 - sr if sr else 4 + sl); under = ground if (sr == 1 or sl == 1) else VOID
+            else:                                                     # en diagonal: las esquinas del marco
+                for k in range(1, 5):                                 #   suelo abajo a un lado (la pared de arriba, en su esquina)
+                    i = next((i for i in range(1, 4) if fl(x + i, y + k)), 0)
+                    j = next((i for i in range(1, 4) if fl(x - i, y + k)), 0)
+                    if i or j:
+                        piece = MASS(23 - k, 3 - i if i else 4 + j); under = ground if k == 1 else VOID; break
+                else:
+                    i = next((i for i in range(1, 4) if fl(x + i, y - 1)), 0)   # suelo arriba a un lado (la de abajo)
+                    j = next((i for i in range(1, 4) if fl(x - i, y - 1)), 0)
+                    if i or j: piece = MASS(25, 3 - i if i else 4 + j)
+            out[(x, y)] = (under, piece)
+    # el bloque se funde con el negro por fuera (su columna 0 o 7, su fila 19); si por ese lado hay otra roca que no se funde hacia aqui,
+    # la de dentro (la 1 o la 6, la 20): si no, entre las dos queda un hueco negro de bordes rectos (si las dos se funden, la grieta negra
+    # entre ellas es la de B/N y se deja)
+    def fades(p, side):                                               # (si esa pieza se funde con el negro por ese lado)
+        if p is None or not 152 <= p <= 207: return False
+        r, c = 19 + (p - 152) // 8, (p - 152) % 8
+        return {"l": c == 0, "r": c == 7, "u": r == 19, "d": r == 25}[side]
+    orig = {c: p for c, (_, p) in out.items()}
+    solid = lambda c, side: orig.get(c) is not None and not fades(orig[c], side)
+    for (x, y), (under, p) in list(out.items()):
+        if p is None or not 152 <= p <= 207: continue
+        r, c = 19 + (p - 152) // 8, (p - 152) % 8
+        if c == 0 and solid((x - 1, y), "r"): c = 1
+        if c == 7 and solid((x + 1, y), "l"): c = 6
+        if r == 19 and solid((x, y - 1), "d"): r = 20
+        out[(x, y)] = (under, MASS(r, c))
+    return out
+
+
+def render(mask, sheet=None):
+    sh = sheet or Image.open(SHEET).convert("RGBA")
+    t = lambda i: sh.crop((i % 8 * 32, i // 8 * 32, i % 8 * 32 + 32, i // 8 * 32 + 32))
+    H, W = len(mask), len(mask[0])
+    im = Image.new("RGBA", (W * 32, H * 32), (0, 0, 0, 255))
+    for (x, y), (under, piece) in layout(mask).items():
+        im.alpha_composite(t(under), (x * 32, y * 32))
+        if piece is not None: im.alpha_composite(t(piece), (x * 32, y * 32))
+    return im
+
+
+if __name__ == "__main__":                                            # sala de prueba: rectangular, en L, pasillos y salas separadas
+    room = ["                                        ",
+            "                                        ",
+            "                                        ",
+            "                                        ",
+            "     ..........                         ",
+            "     ..........          ......         ",
+            "     ..........          ......         ",
+            "     ..............................     ",
+            "     ..............................     ",
+            "     ..........          ......         ",
+            "     ..........          ......         ",
+            "        ....             ......         ",
+            "        ....                            ",
+            "        ....                            ",
+            "        ....                            ",
+            "        ....                            ",
+            "        ....                            ",
+            "     ..........................         ",
+            "     ..........................         ",
+            "     ..........................         ",
+            "                        ......          ",
+            "                        ......          ",
+            "                                        ",
+            "                                        "]
+    mask = [[c == "." for c in r] for r in room]
+    lay = layout(mask)
+    H, W = len(mask), len(mask[0])
+    assert all(lay[(x, y)][1] is not None for y in range(H) for x in range(W)
+               if not mask[y][x] and any(0 <= x + a < W and 0 <= y + b < H and mask[y + b][x + a] for a in (-1, 0, 1) for b in (-1, 0, 1))), \
+        "casilla de roca junto al suelo sin pieza"
+    im = render(mask)
+    im.save("work/capturas/bw_cueva_prueba.png"); print("prueba:", im.size)

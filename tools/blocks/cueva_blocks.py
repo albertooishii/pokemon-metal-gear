@@ -1,132 +1,45 @@
 #!/usr/bin/env python3
-"""La Cueva (MGS1, cap. 13), con el Public Cave Tileset de ThatsSoWitty compuesto por cuartos (tools/blocks/autotile_quad.py): la roca
-gris con todas sus esquinas rematadas, su suelo gris verdoso con manchas de tierra, el lago helado (el estanque de la hoja con hielo y
-la orilla de roca escarchada) y rocas sueltas; en los colores apagados de Shadow Moses. Plano: work/planos/cueva_plano.py (cueva_mask.txt).
-  - plataforma alta (a): un saliente de la misma roca con el suelo encima; se sube por la escalera y se baja saltando por su cara sur
-  - grietas para gatear (g): roca por encima, con la boca oscura del hueco a cada lado
-  - el cemento de la entrada y la salida, con la tierra que se le mete por los bordes; las linternas colgadas (MGS1: la poca luz)
+"""La Cueva (MGS1, cap. 13), como las cuevas de Blanco/Negro: con la hoja de cueva de Pokemon Anil (Cueva1.png: las piezas sacadas de
+B/N por DegelAlex), compuesta como sus mapas (tools/blocks/bw_cave.py: la pared de 4 filas encima de cada sala, 3 columnas a los lados,
+1 fila debajo y negro detras), en los colores apagados de Shadow Moses. Plano: work/planos/cueva_plano.py (cueva_mask.txt).
+  - suelo de tierra; el cemento de la entrada y la salida, con la tierra que se le mete por los bordes; las linternas colgadas
+  - el lago helado: el aprobado, el estanque de la hoja de ThatsSoWitty helado, con su profundidad, su orilla escarchada y sus rocas de
+    hielo (autotile_quad.Pool.FROZEN); el puzle de la roca, el hielo de las cuevas heladas de B/N, con su borde y sus rocas nevadas
+  - grietas para gatear: la boca de cueva oscura de B/N en la pared de la sala de abajo y su borde de arriba en la de la sala de encima
+    (las verticales); una boca de lado en cada pared (la horizontal)
+  - por encima, los salientes oscuros de la roca de Anil (tapan a quien pasa por debajo), donde Anil los pone (tools/anil_salientes.py)
 Salida en work/blocks/: tileset, cueva_blocks.json, cueva_points.json y vista previa. Uso: python3 tools/blocks/cueva_blocks.py"""
 import sys, json
 sys.path.insert(0, "tools/blocks")
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, OUT, SLAB, periodic
 from paintlib import rng
-from autotile_quad import QuadSet, Pool, _tile
+import bw_cave
+from autotile_quad import Pool, _tile
 
 MASK = [l for l in open("work/planos/cueva_mask.txt").read().split("\n") if l]
 H, W = len(MASK), len(MASK[0])
 K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "#"
-FLOORISH = set(".icsdao")                                                      # (lo que se ve como suelo; la grieta, no: es roca por encima)
+FLOORISH = set(".icsdo")                                                      # (lo que se ve como suelo)
 isf = lambda x, y: K(x, y) in FLOORISH
 r = rng(37)
-SH = Image.open("referencias/cuevas_thatssowitty/public_cave_tileset_by_thatssowitty.png").convert("RGB")
-_KIT = Image.open("referencias/essentials_bw/repo/Graphics/Tilesets/Caves.png").convert("RGBA")
-DESAT = 0.28                                                                  # (los colores apagados de MGS, como en el ejemplo aprobado)
-
+ART = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]        # (la hoja esta a x2: sus pixeles de arte, 16 por casilla)
+def T(i): return Image.fromarray(ART[i // 8 * A:(i // 8 + 1) * A, i % 8 * A:(i % 8 + 1) * A].copy())
+DESAT = 0.28                                                                  # (los colores apagados de MGS)
+def desat(a):
+    a = a.copy(); g_ = a[..., :3].astype(float).mean(2, keepdims=True)
+    a[..., :3] = (a[..., :3] * (1 - DESAT) + g_ * DESAT).clip(0, 255); return a
 F = Floor(W, H)
 AW, AH = F.AW, F.AH
 cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
-lay = lambda keys: [[K(x, y) in keys for x in range(W)] for y in range(H)]
+fl = cells_of(FLOORISH)
 def pmask(cs):
     m = np.zeros((AH, AW), bool)
     for x, y in cs: m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
     return m
-fl = cells_of(FLOORISH)
 def nz(seed, scale): return np.tile(periodic(128, seed, ((scale, 1.0), (scale / 3, 0.35))), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW]
-img = Image.new("RGBA", (AW, AH))
-def put(layer): img.alpha_composite(layer)
-# =============================== SUELO: el gris verdoso de la hoja, con manchas de tierra ===============================
-FLOOR_T = _tile(SH, 0, 1104)
-for y in range(H):
-    for x in range(W): img.alpha_composite(FLOOR_T, (x * A, y * A))
-# el cemento (entrada y salida), con la tierra que se le mete por los bordes: mezcla por distancia al borde, con ruido
-G = np.asarray(img.convert("RGB")).astype(float)
-cm = pmask(cells_of("csd"))
-din = ndimage.distance_transform_edt(cm) - ndimage.distance_transform_edt(~cm)   # (px dentro del cemento; negativo fuera)
-cmix = (din + (ndimage.gaussian_filter(nz(61, 6), 2) - 0.5) * 60 + (np.indices((AH, AW)).sum(0) % 2) * 2 > 6) | pmask(cells_of("sd"))
-cmix = ndimage.binary_opening(cmix, np.ones((2, 2)))                             # (borde irregular, de casi dos casillas, sin escalones)
-SL = F.tiled(SLAB).astype(float)
-G[cmix] = SL[cmix]
-img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, AW), 255, np.uint8)]))
-# =============================== EL LAGO HELADO ===============================
-POOL = Pool(SH, 0, 1410, **Pool.FROZEN)
-# el suelo helado del puzle de la roca: la sala entera como un lago helado mas (su orilla y su hielo con la profundidad de la hoja); sus
-# casillas de suelo (donde se para), parches de suelo de la cueva encima, y sus rocas, las de hielo del lago
-PUZ = {(x, y) for y in range(H) for x in range(50, W) if K(x, y) in "io"}
-x0p, y0p = min(x for x, _ in PUZ), min(y for _, y in PUZ)
-x1p, y1p = max(x for x, _ in PUZ), max(y for _, y in PUZ)
-PUZ_STOP = {(x, y) for y in range(y0p, y1p + 1) for x in range(x0p, x1p + 1) if K(x, y) == "."}
-put(POOL.render([[K(x, y) == "i" and x < 50 or (x0p <= x <= x1p and y0p <= y <= y1p) for x in range(W)] for y in range(H)]))
-_fl = np.asarray(FLOOR_T).copy(); _lum = _fl[..., :3].astype(int) @ [3, 6, 1] / 10   # (el suelo donde se para: el de la cueva escarchado,
-_fl[..., :3] = np.array(Pool.FROST_ROCK)[np.clip(((_lum - _lum.min()) / max(1, np.ptp(_lum)) * 3 + 2).round().astype(int), 2, 5)]   #  en los
-for x, y in PUZ_STOP: img.alpha_composite(Image.fromarray(_fl), (x * A, y * A))            #  tonos de la orilla del lago)
-# =============================== LA ROCA (y por encima de las grietas) ===============================
-ROCK = QuadSet(SH, 48, 352, inner_top=(48, 336), inner_bot=(48, 400))     # (la roca oscura de la hoja)
-# la pared, solo con piezas de la hoja: dos anillos de la pared de la hoja, uno dentro de otro (cara, costados y canto de dos), con las
-# esquinas de la hoja por fuera y por dentro; mas alla, la tapa. El plano cuida que entre salas haya al
-# menos 5 casillas de roca (work/planos/cueva_plano.py, check_walls)
-TOPG = {(x, y) for y in range(1, H) for x in range(W) if K(x, y) == "g" and isf(x, y - 1)}   # (la salida de arriba de las grietas: suelo, un
-open_ = np.array([[K(x, y) not in "#g" or (x, y) in TOPG for x in range(W)] for y in range(H)])  #  hueco en el canto de la roca)
-rock_m = (~open_).tolist()                                                    # (toda la roca)
-ROCKL = ROCK.render(rock_m, rings=2)                                          # (dos anillos: cara de dos filas, costados de dos
-                                                                              #  columnas y canto de dos bordes, con las esquinas anidadas)
-_wx = [x for x in range(W) for y in range(H) if K(x, y) == "w"]; _wy = min(y for y in range(H) for x in range(W) if K(x, y) == "w")
-_col = {x: ROCKL.crop((x * A, (_wy + 3) * A, (x + 1) * A, (_wy + 4) * A)) for x in (min(_wx) - 2, min(_wx) - 1, max(_wx) + 1, max(_wx) + 2)}
-for x in range(min(_wx) - 2, min(max(_wx) + 3, W)):                          # (detras de la pared de acero de la salida: los costados suben
-    for y in range(_wy):                                                      #  rectos hasta arriba del todo; entre ellos, una fila de rocas
-        inner = x in (min(_wx) - 1, max(_wx) + 1)                             #  y la tapa encima; los de dentro, mas bajos, hacen esquina
-        if inner and y == _wy - 1: t = ROCK.it[0] if x < min(_wx) else ROCK.it[1]   #  con esa fila y no siguen)
-        elif inner: t = ROCK.b[1][1]
-        else: t = _col[x] if x in _col else ROCK.b[2][1] if y == _wy - 1 else ROCK.b[1][1]
-        ROCKL.paste(t, (x * A, y * A))
-put(ROCKL)
-for y in range(H):                                                            # (las sueltas de una casilla: rocas enteras de la hoja)
-    for x in range(W):
-        if rock_m[y][x] and not any(K(x + dx, y + dy) in "#g" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-            img.alpha_composite(_tile(SH, 32, 688), (x * A, y * A))
-# =============================== LA PLATAFORMA ALTA ===============================
-# un saliente de la misma roca (su borde redondeado y su cara al sur) con el suelo encima: la tapa de roca pasa a suelo
-plat = cells_of("a")
-LOW = sorted((x, y) for x, y in plat if K(x, y + 1) in ".")                   # su cara sur: se baja saltando
-STAIRS = LOW[len(LOW) // 2]; LOW.remove(STAIRS)                               # (y en medio, la escalera para subir)
-P = np.asarray(ROCK.render(lay("a#g"))).copy(); P[~pmask(plat)] = 0          # (contra la pared no lleva borde: solo hacia el suelo de abajo)
-TOPC = {tuple(c) for c in np.asarray(ROCK.b[1][1]).reshape(-1, 4)[:, :3]}       # (los colores de la tapa de la roca: pasan a suelo)
-FT = np.tile(np.asarray(FLOOR_T), (H, W, 1)).astype(float) * 1.10              # (el suelo de arriba, algo mas iluminado)
-istop = np.array([[tuple(c) in TOPC for c in row] for row in P[..., :3]])
-topm = (P[..., 3] > 0) & istop & ~pmask(set(LOW) | {STAIRS})
-P[topm, :3] = FT[topm, :3].clip(0, 255)
-put(Image.fromarray(P))
-F.ledges |= set(LOW)
-for x, y in sorted(plat):                                                     # (sus bordes no se cruzan, salvo bajando por el sur o por la escalera)
-    for dx, dy, bit, nbit in ((-1, 0, 2, 4), (1, 0, 4, 2), (0, -1, 8, 1)):
-        nx, ny = x + dx, y + dy
-        if K(nx, ny) in ".":
-            F.edge_bits[(x, y)] = F.edge_bits.get((x, y), 0) | bit; F.edge_bits[(nx, ny)] = F.edge_bits.get((nx, ny), 0) | nbit
-sx_, sy_ = STAIRS
-stair = _KIT.crop((96, 4768, 128, 4800)).resize((A, A), Image.NEAREST)        # la escalera de piedra del kit
-img.alpha_composite(stair, (sx_ * A, sy_ * A)); F.stairs.add(STAIRS)
-# =============================== GRIETAS: solo sus bocas, a cada lado (por dentro, la roca) ===============================
-F.crawl = cells_of("g")
-# sus bocas, con las de la hoja (la boca de cueva de frente, 3x3 casillas con el hueco en la del medio; y de lado, 2x3): oscuras, o con
-# luz al fondo (la de salida). Por arriba, la grieta sale a un hueco de suelo en el canto de la roca (TOPG)
-import os
-LIGHT = {(int(a), int(b), c) for a, b, c in (t.split(",") for t in os.environ.get("CUEVA_LUZ", "").split(";") if t)}   # (bocas con luz: "x,y,lado;...")
-def mouth_piece(kind, light):
-    y = 2752 if light else 2304
-    return {"s": _tile(SH, 32, y, 48, 48), "w": _tile(SH, 0, y, 32, 48), "e": _tile(SH, 80, y, 32, 48)}[kind]
-for x, y in sorted(F.crawl):
-    if isf(x, y + 1): img.alpha_composite(mouth_piece("s", (x, y, "s") in LIGHT), ((x - 1) * A, (y - 2) * A))   # (por abajo, de frente)
-    if isf(x - 1, y): img.alpha_composite(mouth_piece("w", (x, y, "w") in LIGHT), (x * A, (y - 1) * A))             # (de lado)
-    if isf(x + 1, y): img.alpha_composite(mouth_piece("e", (x, y, "e") in LIGHT), ((x - 1) * A, (y - 1) * A))
-# =============================== LINTERNAS (MGS1: la poca luz de la cueva) ===============================
-LAMPS = []
-for x, y in sorted(fl, key=lambda c: (c[1], c[0])):                          # colgadas de las caras de pared, espaciadas
-    if K(x, y) == "." and K(x, y - 1) == "#" and not any(K(x + dx, y - 1) == "g" for dx in range(-2, 3)) and isf(x - 1, y) and isf(x + 1, y) and all(abs(x - a) + abs(y - b) > 12 for a, b in LAMPS):
-        if r.random() < 0.3: LAMPS.append((x, y))
-# =============================== DECORACION: rocas sueltas de la hoja (y de hielo junto al lago) ===============================
-DECOR = {"roca": [(0, 688), (16, 688), (32, 688)], "hielo": [(0, 768), (16, 768), (32, 768)]}
 def reach(walk, start):
     seen, todo = set(), [start]
     while todo:
@@ -134,60 +47,158 @@ def reach(walk, start):
         if c in seen or c not in walk: continue
         seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
     return seen
-def icy(c): return any(K(c[0] + dx, c[1] + dy) == "i" for dx in range(-3, 4) for dy in range(-3, 4))
-# los puzles (como en Pokemon): en el lago helado, rocas de hielo y un objeto en medio, al que solo se llega resbalando desde la orilla
-# de la izquierda por la fila de la roca de la derecha y luego hacia arriba; entre la antesala y la columna, el de la roca de Fuerza
-# (una sala de suelo helado con piedras sueltas, o: work/planos/cueva_plano.py, PUZLE). La roca empieza a la derecha del hielo (BOULDER): en la
-# escena de la entrada, el Arcanine de Meryl la empuja y resbala hasta el otro lado (BOULDER_END), tapando el hueco por el que se sube
+img = Image.new("RGBA", (AW, AH), (0, 0, 0, 255))
+# =============================== LA ROCA Y EL SUELO (bw_cave: como los mapas de Anil) ===============================
+LAY = bw_cave.layout([[isf(x, y) and K(x, y) != "d" for x in range(W)] for y in range(H)])   # (la puerta 5 va en la pared de acero: roca)
+SOLID = fl | {c for c, (u, p) in LAY.items() if p is not None}                 # (lo que no es negro: el suelo y la roca)
+for (x, y), (under, piece) in LAY.items():
+    img.alpha_composite(T(under), (x * A, y * A))
+    if piece is not None: img.alpha_composite(T(piece), (x * A, y * A))
+# el cemento (entrada y salida), con la tierra que se le mete por los bordes: mezcla por distancia al borde, con ruido
+G = np.asarray(img.convert("RGB")).astype(float)
+cm = pmask(cells_of("csd"))
+din = ndimage.distance_transform_edt(cm) - ndimage.distance_transform_edt(~cm)   # (px dentro del cemento; negativo fuera)
+cmix = (din + (ndimage.gaussian_filter(nz(61, 6), 2) - 0.5) * 60 + (np.indices((AH, AW)).sum(0) % 2) * 2 > 6) | pmask(cells_of("sd"))
+cmix = ndimage.binary_opening(cmix, np.ones((2, 2))) & pmask(fl)                # (borde irregular, de casi dos casillas, sin escalones)
+G[cmix] = F.tiled(SLAB).astype(float)[cmix]
+img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, AW), 255, np.uint8)]))
+# =============================== EL HIELO (el lago y el puzle de la roca) ===============================
+# el lago helado, el aprobado: el estanque de la hoja de ThatsSoWitty, helado (con su profundidad y su orilla de roca escarchada)
+TSW = Image.open("referencias/cuevas_thatssowitty/public_cave_tileset_by_thatssowitty.png").convert("RGB")
+LAKE = {(x, y) for x, y in cells_of("i") if x < 50}
+img.alpha_composite(Pool(TSW, 0, 1410, **Pool.FROZEN).render([[(x, y) in LAKE for x in range(W)] for y in range(H)]))
+LAKE_ROCKS = [_tile(TSW, x, 768) for x in (0, 16, 32)]                      # (sus rocas de hielo, de la misma hoja)
+# el del puzle, el de las cuevas heladas de B/N: un bloque de 3x3 con su borde y las esquinas de dentro, compuesto por cuartos segun los
+# vecinos (como un autotile); las piedras del puzle (o) llevan hielo debajo
+ICE_B = [[2320, 2321, 2322], [2328, 2329, 2330], [2336, 2337, 2338]]
+ICE_IN = {"se": 2323, "sw": 2324, "ne": 2331, "nw": 2332}                    # (hielo con el suelo solo en esa diagonal)
+F.ice = cells_of("i")
+ICEL = cells_of("io") - LAKE
+Q = A // 2
+def ice_cell(x, y):
+    on = lambda a, b: (x + a, y + b) in ICEL
+    out = Image.new("RGBA", (A, A))
+    for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        sx, sy = (-1 if qx == 0 else 1), (-1 if qy == 0 else 1)
+        v, h, d = on(0, sy), on(sx, 0), on(sx, sy)
+        if v and h: src = ICE_B[1][1] if d else ICE_IN[("n" if sy < 0 else "s") + ("w" if sx < 0 else "e")]
+        elif v: src = ICE_B[1][0 if sx < 0 else 2]
+        elif h: src = ICE_B[0 if sy < 0 else 2][1]
+        else: src = ICE_B[0 if sy < 0 else 2][0 if sx < 0 else 2]
+        out.alpha_composite(T(src).crop((qx * Q, qy * Q, qx * Q + Q, qy * Q + Q)), (qx * Q, qy * Q))
+    return out
+for x, y in ICEL: img.alpha_composite(ice_cell(x, y), (x * A, y * A))
+SNOWROCK = 1701                                                               # (la roca nevada pequena de B/N: las del puzle)
+# =============================== GRIETAS PARA GATEAR: sus bocas ===============================
+F.crawl = cells_of("g")
+GAPS = []                                                                     # (cada grieta: sus casillas, en orden)
+for c in sorted(F.crawl):
+    if any(c in g for g in GAPS): continue
+    step = (0, 1) if (c[0], c[1] + 1) in F.crawl else (1, 0)
+    g = [c]
+    while (g[-1][0] + step[0], g[-1][1] + step[1]) in F.crawl: g.append((g[-1][0] + step[0], g[-1][1] + step[1]))
+    GAPS.append(g)
+MOUTH = set()                                                                 # (casillas de las bocas: nada de adornos ni salientes encima)
+for g in GAPS:
+    (x0, y0), (x1, y1) = g[0], g[-1]
+    if x0 == x1:                                                              # vertical: la boca de cueva oscura de B/N entera, de la fila de
+        for k, row in enumerate(range(31, 37)):                               #   suelo de encima (su borde, el agujero) hasta el pie de la
+            for i in range(3):                                                #   pared de la sala de abajo (su boca)
+                img.alpha_composite(T(row * 8 + 4 + i), ((x0 - 1 + i) * A, (y0 - 1 + k) * A)); MOUTH.add((x0 - 1 + i, y0 - 1 + k))
+    else:                                                                     # horizontal: una boca de lado en cada pared, abierta cada una a
+        for k, row in enumerate(range(41, 45)):                               #   su sala (la de la izquierda, hacia la izquierda)
+            for i in range(3):
+                img.alpha_composite(T(row * 8 + 4 + i), ((x0 + i) * A, (y0 - 3 + k) * A)); MOUTH.add((x0 + i, y0 - 3 + k))
+                img.alpha_composite(T(row * 8 + 1 + i), ((x1 - 2 + i) * A, (y0 - 3 + k) * A)); MOUTH.add((x1 - 2 + i, y0 - 3 + k))
+# =============================== LINTERNAS (MGS1: la poca luz de la cueva) ===============================
+LAMPS = []
+for x, y in sorted(fl, key=lambda c: (c[1], c[0])):                          # colgadas del pie de las paredes de arriba, espaciadas
+    if K(x, y) == "." and K(x, y - 1) == "#" and all((x + dx, y - 1) not in MOUTH for dx in range(-2, 3)) and isf(x - 1, y) and isf(x + 1, y) \
+       and all(abs(x - a) + abs(y - b) > 12 for a, b in LAMPS):
+        if r.random() < 0.3: LAMPS.append((x, y))
+# =============================== LOS PUZLES ===============================
+# en el lago helado, rocas nevadas y un objeto en medio, al que solo se llega resbalando desde la orilla de la izquierda por la fila de la
+# roca de la derecha y luego hacia arriba; entre la antesala y la columna, el de la roca de Fuerza (una sala de hielo con piedras, o:
+# work/planos/cueva_plano.py, PUZLE). La roca empieza a la derecha del hielo (BOULDER): en la escena de la entrada, el Arcanine de Meryl
+# la empuja y resbala hasta el otro lado (BOULDER_END), tapando el pasillo por el que se sube
 ICE_ROCKS = [(13, 27), (12, 28), (14, 28), (13, 32), (14, 30)]; ICE_ITEM = (13, 28)
 BARRIER = sorted(cells_of("o")); BOULDER, BOULDER_END = (57, 37), (62, 37)
 ITEMS = {"ice": ICE_ITEM, "column1": (59, 64), "column2": (63, 64), "platform": (32, 17)}
-busy = set(LOW) | {STAIRS, (sx_, sy_ + 1)} | set(LAMPS) | set(BARRIER) | {BOULDER} | set(ITEMS.values()) | \
-       {(x, y) for x in range(52, 66) for y in range(29, 46)}
-def wall_side(c): return any(K(c[0] + dx, c[1] + dy) == "#" for dx, dy in ((1, 0), (-1, 0), (0, -1)))
+# los lobos de Sniper Wolf (cueva_events: wolf): de donde salen y cuantas casillas recorren hacia la derecha (en la camara helada, en el paso
+# de arriba, en la gruta y en la bolsa de abajo); y los sitios de las escenas (Meryl, el lobo, el cachorro, el encuentro, la puerta 5)
+WOLVES = [(4, 38, 18), (14, 6, 22), (32, 33, 13), (33, 46, 17)]
+SCENE = {"meryl_in": (17, 66), "tunnel": (17, 57), "meryl_out": (57, 27), "wolf_out": (58, 26), "pup_out": (57, 28), "meryl_door": (57, 6),
+         "exit": (53, 29)}                                                    # (exit: donde el pasillo del puzle llega a la antesala)
+for k, (x, y) in enumerate(ICE_ROCKS):
+    img.alpha_composite(LAKE_ROCKS[k % 3], (x * A, y * A)); F.blocked.add((x, y))
+for x, y in BARRIER:
+    img.alpha_composite(T(SNOWROCK), (x * A, y * A)); F.blocked.add((x, y))
+# =============================== ADORNOS: rocas sueltas y manchas del suelo de Anil ===============================
+busy = set(LAMPS) | set(ITEMS.values()) | MOUTH | {(x, y) for x in range(51, 66) for y in range(29, 46)} | \
+       {(x + i, y + j) for x, y, n in WOLVES for i in range(n + 1) for j in (-1, 0, 1)} | {(x + i, y + j) for x, y in SCENE.values() for i in (-1, 0, 1) for j in (-1, 0, 1)} | \
+       {(x + dx, y + dy) for x, y in F.crawl for dx in range(-3, 4) for dy in range(-3, 4)}
+# las rocas (la grande, 2x3: arriba su copa, que tapa a quien pasa por detras; la pequena, 1x2), sobre todo contra las paredes
+ROCKS = {"grande": [[134, 135], [142, 143], [150, 151]], "pequena": [[141], [149]]}
 DEC = {}
-for c in sorted(fl):
-    if K(*c) != "." or c in busy or any(K(c[0] + dx, c[1] + dy) in "gsdcwai" for dx in range(-1, 2) for dy in range(-1, 2)) \
-       or any(K(c[0] + dx, c[1] + dy) == "g" for dx in range(-3, 4) for dy in range(-3, 4)): continue   # (delante de las bocas, nada)
-    if r.random() > (0.10 if wall_side(c) else 0.012): continue
-    if any((c[0] + dx, c[1] + dy) in DEC for dx in range(-2, 3) for dy in range(-2, 3)): continue
-    trial = ({d for d in fl if d not in DEC and d != c and K(*d) != "d"} | F.crawl)
-    if len(reach(trial, sorted(trial)[0])) != len(trial): continue          # (que no cierre ningun paso)
-    DEC[c] = r.choice(DECOR["hielo" if icy(c) else "roca"])
-for (x, y), (px, py) in DEC.items():
-    p = _tile(SH, px, py)
-    img.alpha_composite(p.transpose(Image.FLIP_LEFT_RIGHT) if r.random() < 0.5 else p, (x * A, y * A))
-    F.blocked.add((x, y))
-for k, (x, y) in enumerate(ICE_ROCKS):                                         # (las rocas del lago, de hielo; las de la barrera, de roca)
-    img.alpha_composite(_tile(SH, *DECOR["hielo"][k % len(DECOR["hielo"])]), (x * A, y * A)); F.blocked.add((x, y))
-for k, (x, y) in enumerate(BARRIER):                                          # (las del puzle de la roca, de hielo, como las del lago)
-    img.alpha_composite(_tile(SH, *DECOR["hielo"][k % len(DECOR["hielo"])]), (x * A, y * A)); F.blocked.add((x, y))
-F.ice = cells_of("i")
+def free(cs): return all(c in fl and K(*c) == "." and c not in busy and c not in DEC and not any((c[0] + a, c[1] + b) in DEC for a in (-1, 0, 1) for b in (-1, 0, 1)) for c in cs)
+for x, y in sorted(fl):
+    kind = "grande" if r.random() < 0.4 else "pequena"
+    w_, h_ = len(ROCKS[kind][0]), len(ROCKS[kind])
+    foot = [(x + i, y + h_ - j) for i in range(w_) for j in ((1, 2) if kind == "grande" else (1,))]   # (lo que pisa: la grande, sus dos filas de abajo)
+    top = [(x + i, y + j) for i in range(w_) for j in range(h_) if (x + i, y + j) not in foot]
+    wall = any(K(x + i, y - 1) == "#" for i in range(w_)) or K(x - 1, y + h_ - 1) == "#" or K(x + w_, y + h_ - 1) == "#"
+    if r.random() > (0.06 if wall else 0.006) or not free(foot + top): continue
+    trial = (fl - F.blocked - set(foot)) | F.crawl
+    if len(reach(trial, sorted(trial)[0])) != len(trial): continue            # (que no cierre ningun paso)
+    for j, row in enumerate(ROCKS[kind]):
+        for i, t in enumerate(row):
+            c = (x + i, y + j); DEC[c] = t
+            if c in foot: img.alpha_composite(T(t), (c[0] * A, c[1] * A)); F.blocked.add(c)
+            else: F.obj.alpha_composite(T(t), (c[0] * A, c[1] * A)); F.pri[c] = 1   # (la copa: tapa a quien pasa por detras)
+STAINS = [[3, 4], [11, 12]]                                                   # (las manchas de tierra del suelo, 2x2)
+for x, y in sorted(fl):
+    cs = [(x + i, y + j) for i in range(2) for j in range(2)]
+    if r.random() < 0.012 and free(cs) and not any(K(a, b - 1) == "#" for a, b in cs):
+        for i in range(2):
+            for j in range(2): img.alpha_composite(T(STAINS[j][i]), ((x + i) * A, (y + j) * A))
+        DEC.update({c: 0 for c in cs})
 # =============================== AL SUELO DEL MAPA (apagado) ===============================
-a_ = np.asarray(img.convert("RGB")).astype(float); g_ = a_.mean(2, keepdims=True)
-F.G = (a_ * (1 - DESAT) + g_ * DESAT).clip(0, 255).astype(np.uint8)
-# las grietas tapan a Snake mientras gatea por dentro (como un tunel: entra por una boca y sale por la otra): su roca va a la capa de
-# objetos, con prioridad 2 (como la parte de arriba de la boca, tambien al moverse entre casillas), con las columnas de sus lados
-# (en la fila de la boca, prioridad 1: no tapan a quien esta delante); en las horizontales, tambien la roca de encima (su cabeza)
-for x, y in sorted(F.crawl):
-    vert = (x, y - 1) in F.crawl or (x, y + 1) in F.crawl
-    pri, bottom = (2 if vert else 1), vert and isf(x, y + 1)                  # (toda la grieta con la misma capa: tambien su boca)
-    cells = [(x + d, y, 1 if bottom and d else pri) for d in ((-1, 0, 1) if vert else (0,))] + ([] if vert else [(x, y - 1, 2)])   # (el sprite gateando mide
-    #                                                                                                            dos de ancho: tambien los lados)
-    if (x, y) in TOPG: continue                                                # (la salida es suelo: nada por encima de Snake)
-    for cx, cy, pri in cells:
-        g = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
-        hole = ((g @ [3, 6, 1] / 10 < 60) & (cx == x) & bottom) | ((g[..., 0] > 150) & (g[..., 2] < g[..., 0] - 25))   # (el hueco de la boca y su base en sombra, solo en su casilla, y su luz:
-        if bottom and cx == x:                                                  # (ni lo que asoma bajo la boca; a los lados, la roca
-            hole |= np.asarray(mouth_piece("s", False))[2 * A:, A:2 * A, 3] == 0   #  de la pared si tapa: lo que saca al moverse)
-        alpha = np.where(hole, 0, 255).astype(np.uint8)                                          #  no tapan, ahi se le ve entrar y salir)
-        if (bottom and cx == x) or (not vert and cy == y and (isf(x - 1, y) or isf(x + 1, y))): alpha[:] = 0   # (la casilla de la boca, nada por encima: no tapa
-        #                                                                          a quien esta delante; los lados, en la capa de abajo)
-        if (vert and not bottom and cx == x and isf(x, y + 2)) or (not vert and cy == y and not (isf(x - 1, y) or isf(x + 1, y)) and (isf(x - 2, y) or isf(x + 2, y))):   # (lo oscuro de dentro de la boca, a medias: se le ve
-            alpha[g @ [3, 6, 1] / 10 < 24] = 150                                #  entrar en la oscuridad)
-        F.obj.paste(Image.fromarray(np.dstack([g.astype(np.uint8), alpha])), (cx * A, cy * A))
-        F.pri[(cx, cy)] = pri
-for x, y in LAMPS:                                                            # (las linternas, ya en sus colores)
+F.G = desat(np.asarray(img.convert("RGB")))
+# las grietas tapan a Snake mientras gatea por dentro: su roca va a la capa de objetos, con prioridad (las verticales, 2: tambien al
+# moverse entre casillas, con las columnas de sus lados: el sprite gateando mide dos de ancho; las horizontales, 1, y la roca de encima,
+# su cabeza, 2). En las casillas de las bocas, lo oscuro a medias: se le ve entrar en la oscuridad
+for g in GAPS:
+    vert = g[0][0] == g[-1][0]
+    for n, (x, y) in enumerate(g):
+        end = n in (0, len(g) - 1)
+        for cx, cy, pri in ([(x + d, y, 2) for d in (-1, 0, 1)] if vert else [(x, y, 1), (x, y - 1, 2)]):
+            t = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
+            alpha = np.full((A, A), 255, np.uint8)
+            if end and (cx, cy) == (x, y): alpha[t @ [3, 6, 1] / 10 < 30] = 150
+            F.obj.paste(Image.fromarray(np.dstack([t.astype(np.uint8), alpha])), (cx * A, cy * A))
+            F.pri[(cx, cy)] = max(F.pri.get((cx, cy), 0), pri)
+# =============================== LOS SALIENTES OSCUROS DE LA ROCA (por encima de todo) ===============================
+# los de Anil, con su forma, donde el suelo y la roca de debajo (y la casilla de alrededor) son iguales que donde Anil los pone; pocos y
+# separados, enteros sobre suelo o roca (en el negro se veria su corte), nunca sobre las bocas, las puertas, el cemento, el hielo ni los
+# adornos
+SAL = json.load(open("tools/blocks/anil_salientes.json"))
+def ctx(x0, y0, w_, h_): return "|".join("".join("." if isf(x, y) else "#" for x in range(x0 - 1, x0 + w_ + 1)) for y in range(y0 - 1, y0 + h_ + 1))
+spots = []
+for s in SAL:
+    w_, h_ = max(c[0] for c in s["cells"]) + 1, max(c[1] for c in s["cells"]) + 1
+    spots += [(x, y, s) for y in range(H - h_) for x in range(W - w_) if ctx(x, y, w_, h_) in s["ctx"]]
+r.shuffle(spots)
+taken = set()
+for x, y, s in spots:
+    cs = {(x + c[0], y + c[1]) for c in s["cells"]}
+    if {(a + i, b + j) for a, b in cs for i in range(-4, 5) for j in range(-4, 5)} & taken or \
+       any(K(*c) in "csdwio" or c in MOUTH or c in DEC or c in LAMPS or c not in SOLID for c in cs): continue
+    for cx, cy, t in s["cells"]: F.air.alpha_composite(T(t), ((x + cx) * A, (y + cy) * A))
+    taken |= cs
+F.air = Image.fromarray(desat(np.asarray(F.air)))
+F.obj = Image.fromarray(desat(np.asarray(F.obj))); F.d = ImageDraw.Draw(F.obj)
+# =============================== LINTERNAS: dibujo ===============================
+for x, y in LAMPS:                                                            # (ya en sus colores)
     X, Y = x * A + 5, y * A - 12
     F.R(X - 6, Y - 4, X + 12, Y + 20, (255, 210, 120, 26)); F.R(X - 3, Y - 1, X + 9, Y + 15, (255, 210, 120, 34))
     F.R(X + 2, Y - 3, X + 4, Y, "#3a3a34")                                     # gancho
@@ -217,7 +228,7 @@ EXIT_S = sorted(c for c in fl if K(*c) == "s" and c[1] == H - 1)             # (
 seen = reach(WALK, EXIT_S[0])
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)[:10]}"
 n = F.save("cueva", "Shadow Moses Cave", WALK)
-json.dump({"south": EXIT_S, "north": [[x, WY] for x in DOOR], "lamps": LAMPS, "stairs": list(STAIRS), "ice": sorted(cells_of("i")), "boulder": list(BOULDER), "boulder_end": list(BOULDER_END),
-           "items": {k: list(v) for k, v in ITEMS.items()}},
-          open(OUT + "cueva_points.json", "w"))
-print(f"cueva: {n} tiles; {len(WALK)} casillas transitables; {len(LAMPS)} linternas; {len(DEC)} adornos")
+json.dump({"south": EXIT_S, "north": [[x, WY] for x in DOOR], "lamps": LAMPS, "ice": sorted(cells_of("i")), "boulder": list(BOULDER),
+           "boulder_end": list(BOULDER_END), "items": {k: list(v) for k, v in ITEMS.items()}, "wolves": WOLVES,
+           "scene": {k: list(v) for k, v in SCENE.items()}}, open(OUT + "cueva_points.json", "w"))
+print(f"cueva: {n} tiles; {len(WALK)} casillas transitables; {len(LAMPS)} linternas; {len(DEC)} adornos; {len(taken)} casillas de salientes")
