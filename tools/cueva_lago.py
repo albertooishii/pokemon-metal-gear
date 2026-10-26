@@ -61,6 +61,7 @@ def check(block):                                                   # (se cruza 
     if "T" not in fl or "L" not in ft or not (set(fl) | set(ft)) <= can: return None
     return fl, ft
 
+def cells(big): return {(x + i, y + j) for x, y in big for i in (0, 1) for j in (0, 1)}   # (lo que pisan las rocas grandes, 2x2)
 def score(rocks, items):
     block = rocks | set(items)
     for b in (rocks, rocks | {items[0]}, rocks | {items[1]}):      # (antes y despues de coger cada objeto)
@@ -76,47 +77,52 @@ def score(rocks, items):
         if via <= direct + 1: pen += 100
     return direct * 10 + min(ft["L"], 6) - pen
 
-TARGET, MAX_ROCKS = 13, 24                                          # (unas 13 resbaladas para cruzar, como un gimnasio de hielo; pocas rocas)
-def goal(rocks, items):                                             # (lo que busca: cerca de TARGET resbaladas, con los objetos bien, pocas rocas)
+TARGET, MAX_ROCKS, MAX_BIG = 13, 24, 7                              # (unas 13 resbaladas para cruzar, como un gimnasio de hielo; pocas rocas,
+#                                                                     unas 7 de ellas grandes, como en la Cueva Glaciada)
+def goal(small, big, items):                                        # (lo que busca: cerca de TARGET resbaladas, con los objetos bien, pocas rocas)
+    rocks = small | cells(big)
+    if not rocks <= LAKE or rocks & (KEEP | set(items)): return -10 ** 6
     sc = score(rocks, items)
     if sc < -10 ** 5: return sc
     r = check(rocks | set(items)); direct = r[0]["T"]
     bad = 0 if sc > 0 and sc // 10 == direct else 1                # (score resta si un objeto no pide desviarse)
-    return -abs(direct - TARGET) * 30 - max(0, len(rocks) - MAX_ROCKS) * 20 + min(r[1]["L"], 6) - bad * 500
+    n = len(small) + len(big)
+    return -abs(direct - TARGET) * 30 - max(0, n - MAX_ROCKS) * 20 + min(r[1]["L"], 6) - bad * 500 - abs(len(big) - MAX_BIG) * 8
 CELLS = sorted(LAKE)
 INNER = [c for c in CELLS if all((c[0] + a, c[1] + b) in LAKE for a in (-1, 0, 1) for b in (-1, 0, 1))]   # (los objetos, no en la orilla)
-def search(seed, steps):
+def search(seed, steps):                                            # (rocas pequenas y grandes: estas, por su esquina de arriba a la izquierda)
     random.seed(seed); best = None
     for restart in range(6):
         while True:
-            rocks = set()
-            n = random.randint(20, 26)
-            while len(rocks) < n: rocks.add(random.choice(CELLS))
+            small = set(random.sample(CELLS, random.randint(12, 18))); big = set(random.sample(CELLS, random.randint(3, 6)))
             items = random.sample(INNER, 2)
-            rocks -= set(items) | KEEP
-            sc = goal(rocks, items)
+            small -= set(items) | KEEP | cells(big)
+            sc = goal(small, big, items)
             if sc > -10 ** 5: break
         for _ in range(steps):
-            r2, i2 = set(rocks), list(items)
+            s2, b2, i2 = set(small), set(big), list(items)
             m = random.random()
-            if m < 0.4 and r2: r2.remove(random.choice(sorted(r2)))
-            if m > 0.25: r2.add(random.choice(CELLS))
-            if random.random() < 0.08: i2[random.randrange(2)] = random.choice(INNER)
-            r2 -= set(i2) | KEEP
-            if len(r2) > MAX_ROCKS + 4: continue
-            s2 = goal(r2, i2)
-            if s2 >= sc: rocks, items, sc = r2, i2, s2
-        if best is None or sc > best[0]: best = (sc, sorted(rocks), items)
+            if m < 0.3 and s2: s2.remove(random.choice(sorted(s2)))
+            elif m < 0.6: s2.add(random.choice(CELLS))
+            elif m < 0.75 and b2: b2.remove(random.choice(sorted(b2)))
+            elif m < 0.9: b2.add(random.choice(CELLS))
+            else: i2[random.randrange(2)] = random.choice(INNER)
+            s2 -= cells(b2)
+            sc2 = goal(s2, b2, i2)
+            if sc2 >= sc: small, big, items, sc = s2, b2, i2, sc2
+        if best is None or sc > best[0]: best = (sc, sorted(small), sorted(big), items)
         print(f"intento {restart}: {sc}", flush=True)
     return best
 
 if __name__ == "__main__":
     if sys.argv[1] == "buscar":
-        sc, rocks, items = search(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 3000)
-        json.dump({"rocks": [list(c) for c in rocks], "items": [list(c) for c in items], "score": sc}, open(sys.argv[4] if len(sys.argv) > 4 else OUT, "w"))
+        sc, small, big, items = search(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 3000)
+        json.dump({"rocks": [list(c) for c in small], "big": [list(c) for c in big], "items": [list(c) for c in items], "score": sc},
+                  open(sys.argv[4] if len(sys.argv) > 4 else OUT, "w"))
         print("guardado:", sc)
     else:
-        P = json.load(open(OUT)); rocks = {tuple(c) for c in P["rocks"]}; items = [tuple(c) for c in P["items"]]
+        P = json.load(open(OUT)); items = [tuple(c) for c in P["items"]]
+        rocks = {tuple(c) for c in P["rocks"]} | cells({tuple(c) for c in P.get("big", [])})
         assert score(rocks, items) > 0, "el puzle guardado no vale (atasco, no se cruza o un objeto no pide desviarse)"
         fl, ft = check(rocks | set(items))
         print(f"lago bien: {fl['T']} resbaladas para cruzar de abajo arriba, {ft['L']} de arriba abajo")

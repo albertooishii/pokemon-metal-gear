@@ -4,8 +4,8 @@ B/N por DegelAlex), compuesta como sus mapas (tools/blocks/bw_cave.py: la pared 
 1 fila debajo y negro detras), en los colores apagados de Shadow Moses. Plano: work/planos/cueva_plano.py (cueva_mask.txt).
   - suelo de tierra; el cemento de la entrada y la salida, con la tierra que se le mete por los bordes; las linternas colgadas
   - la zona helada (la camara del lago y la subida, como en el original): las mismas piezas en su version helada, fundidas con las normales
-  - el lago helado: el aprobado, el estanque de la hoja de ThatsSoWitty helado, con su profundidad, su orilla escarchada y sus rocas de
-    hielo (autotile_quad.Pool.FROZEN), con su puzle (tools/cueva_lago.py); el puzle de la roca, el hielo de las cuevas heladas de B/N
+  - el hielo (el lago, con su puzle de tools/cueva_lago.py, y el puzle de la roca), el suelo con sus campos de nieve y las rocas nevadas:
+    los de la Cueva Glaciada de Anil
   - grietas para gatear, con bocas bajas: la boca de cueva oscura de B/N al pie de la pared de la sala de abajo y su borde de arriba en la
     de la sala de encima (las verticales); una boca de lado en cada pared (la horizontal)
   - las linternas: ninguna alumbra un objeto, y la subida a la grieta va a oscuras (el camino a la vista es el tunel, el de Meryl)
@@ -19,7 +19,6 @@ from scipy import ndimage
 from sotano import Floor, A, OUT, SLAB, periodic
 from paintlib import rng
 import bw_cave
-from autotile_quad import Pool, _tile
 
 MASK = [l for l in open("work/planos/cueva_mask.txt").read().split("\n") if l]
 H, W = len(MASK), len(MASK[0])
@@ -34,20 +33,9 @@ def T(i): return Image.fromarray(ART[i // 8 * A:(i // 8 + 1) * A, i % 8 * A:(i %
 ICY_CORE = [(0, 27, 13, 46), (2, 17, 44, 54)]                               # (x0, x1, y0, y1)
 ICY = 194 * 8
 def icy_w(x, y): return max(0.0, 1 - min(max(x0 - x, x - x1, y0 - y, y - y1, 0) for x0, x1, y0, y1 in ICY_CORE) / 3)
-import os
-_FROST = os.environ.get("CUEVA_HELADA", "A")
-from autotile_quad import Pool as _P
-_COLD = np.array(_P.FROST_ROCK + _P.ICE[3:], float)                          # (de oscuro a claro: la orilla escarchada y el hielo)
-def frost(t):                                                                 # (B: la roca escarchada, en los tonos frios del lago)
-    a = np.asarray(t).astype(float); lum = a[..., :3] @ [0.3, 0.59, 0.11]
-    k = np.clip((lum - 20) / 150 * (len(_COLD) - 1), 0, len(_COLD) - 1)
-    lo = np.floor(k).astype(int); hi = np.minimum(lo + 1, len(_COLD) - 1); f = (k - lo)[..., None]
-    a[..., :3] = a[..., :3] * 0.35 + (_COLD[lo] * (1 - f) + _COLD[hi] * f) * 0.65
-    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
-def TI(i): return frost(T(i + ICY)) if _FROST == "B" and 152 <= i <= 245 else T(i + ICY)
 def TT(i, x, y):                                                              # (la pieza i en la casilla x, y: normal, helada o entre las dos)
     w = icy_w(x, y)
-    return T(i) if w <= 0 else TI(i) if w >= 1 else Image.blend(T(i), TI(i), w)
+    return T(i) if w <= 0 else T(i + ICY) if w >= 1 else Image.blend(T(i), T(i + ICY), w)
 DESAT = 0.28                                                                  # (los colores apagados de MGS)
 def desat(a):
     a = a.copy(); g_ = a[..., :3].astype(float).mean(2, keepdims=True)
@@ -84,32 +72,51 @@ cmix = ndimage.binary_opening(cmix, np.ones((2, 2))) & pmask(fl)                
 G[cmix] = F.tiled(SLAB).astype(float)[cmix]
 img = Image.fromarray(np.dstack([G.clip(0, 255).astype(np.uint8), np.full((AH, AW), 255, np.uint8)]))
 # =============================== EL HIELO (el lago y el puzle de la roca) ===============================
-# el lago helado, el aprobado: el estanque de la hoja de ThatsSoWitty, helado (con su profundidad y su orilla de roca escarchada)
-TSW = Image.open("referencias/cuevas_thatssowitty/public_cave_tileset_by_thatssowitty.png").convert("RGB")
+# el de la Cueva Glaciada de Anil: un bloque de 3x3 con su borde y las esquinas de dentro, compuesto por cuartos segun los vecinos (como un
+# autotile); las piedras del puzle de la roca (o) llevan hielo debajo
 LAKE = {(x, y) for x, y in cells_of("i") if x < 50}
-img.alpha_composite(Pool(TSW, 0, 1410, **Pool.FROZEN).render([[(x, y) in LAKE for x in range(W)] for y in range(H)]))
-LAKE_ROCKS = [_tile(TSW, x, 768) for x in (0, 16, 32)]                      # (sus rocas de hielo, de la misma hoja)
-# el del puzle, el de las cuevas heladas de B/N: un bloque de 3x3 con su borde y las esquinas de dentro, compuesto por cuartos segun los
-# vecinos (como un autotile); las piedras del puzle (o) llevan hielo debajo
 ICE_B = [[2320, 2321, 2322], [2328, 2329, 2330], [2336, 2337, 2338]]
 ICE_IN = {"se": 2323, "sw": 2324, "ne": 2331, "nw": 2332}                    # (hielo con el suelo solo en esa diagonal)
 F.ice = cells_of("i")
-ICEL = cells_of("io") - LAKE
+ICEL = cells_of("io")
 Q = A // 2
-def ice_cell(x, y):
-    on = lambda a, b: (x + a, y + b) in ICEL
+def blob(cells, B, IN, x, y):                                                 # (una casilla de una mancha de 3x3 con esquinas de dentro: la pieza
+    on = lambda a, b: (x + a, y + b) in cells                                 #  entera, como en Anil; por cuartos, solo donde no hay pieza)
+    n, s_, w, e = on(0, -1), on(0, 1), on(-1, 0), on(1, 0)
+    if (n or s_) and (w or e):
+        row, col = (0 if not n else 2 if not s_ else 1), (0 if not w else 2 if not e else 1)
+        miss = [k for k, (a, b) in (("nw", (-1, -1)), ("ne", (1, -1)), ("sw", (-1, 1)), ("se", (1, 1))) if not on(a, b)]
+        if (row, col) != (1, 1):
+            if all(on(a, b) for a, b in {(0, 0): [(1, 1)], (0, 2): [(-1, 1)], (2, 0): [(1, -1)], (2, 2): [(-1, -1)]}.get((row, col), [])) and \
+               not (row == 1 and any(not on(sx, sy) for sx in ((1,) if col == 0 else (-1,)) for sy in (-1, 1))) and \
+               not (col == 1 and any(not on(sx, sy) for sy in ((1,) if row == 0 else (-1,)) for sx in (-1, 1))):
+                return T(B[row][col])
+        elif not miss: return T(B[1][1])
+        elif len(miss) == 1: return T(IN[miss[0]])
     out = Image.new("RGBA", (A, A))
     for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)):
         sx, sy = (-1 if qx == 0 else 1), (-1 if qy == 0 else 1)
         v, h, d = on(0, sy), on(sx, 0), on(sx, sy)
-        if v and h: src = ICE_B[1][1] if d else ICE_IN[("n" if sy < 0 else "s") + ("w" if sx < 0 else "e")]
-        elif v: src = ICE_B[1][0 if sx < 0 else 2]
-        elif h: src = ICE_B[0 if sy < 0 else 2][1]
-        else: src = ICE_B[0 if sy < 0 else 2][0 if sx < 0 else 2]
+        if v and h: src = B[1][1] if d else IN[("n" if sy < 0 else "s") + ("w" if sx < 0 else "e")]
+        elif v: src = B[1][0 if sx < 0 else 2]
+        elif h: src = B[0 if sy < 0 else 2][1]
+        else: src = B[0 if sy < 0 else 2][0 if sx < 0 else 2]
         out.alpha_composite(T(src).crop((qx * Q, qy * Q, qx * Q + Q, qy * Q + Q)), (qx * Q, qy * Q))
     return out
-for x, y in ICEL: img.alpha_composite(ice_cell(x, y), (x * A, y * A))
-SNOWROCK = 1701                                                               # (la roca nevada pequena de B/N: las del puzle)
+for x, y in ICEL: img.alpha_composite(blob(ICEL, ICE_B, ICE_IN, x, y), (x * A, y * A))
+# las rocas nevadas de la Cueva Glaciada: la grande, 2x3 (su copa, arriba, tapa a quien pasa por detras; pisa 2x2) y la pequena, 1x2
+# (copa arriba; pisa 1)
+SNOWBIG = [[1686, 1687], [1694, 1695], [1702, 1703]]
+SNOWSMALL = [[1693], [1701]]
+def snowrock(kind, x, y, block=True):                                         # (x, y: la casilla de arriba a la izquierda de lo que pisa)
+    rows = SNOWBIG if kind == "grande" else SNOWSMALL
+    for j, row in enumerate(rows):
+        for i, t in enumerate(row):
+            c = (x + i, y + j - 1)
+            if j == 0: F.obj.alpha_composite(T(t), (c[0] * A, c[1] * A)); F.pri[c] = max(F.pri.get(c, 0), 1)
+            else:
+                img.alpha_composite(T(t), (c[0] * A, c[1] * A))
+                if block: F.blocked.add(c)
 # =============================== GRIETAS PARA GATEAR: sus bocas ===============================
 F.crawl = cells_of("g")
 GAPS = []                                                                     # (cada grieta: sus casillas, en orden)
@@ -140,7 +147,8 @@ for g in GAPS:
             MOUTH.update((xs + i, y0 - 2 + k) for i in range(3) for k in range(3))
 # =============================== OBJETOS, LOBOS Y ESCENAS ===============================
 LAKE_PUZZLE = json.load(open("tools/blocks/cueva_lago.json"))                 # (el puzle del lago, sus rocas y sus dos objetos: tools/cueva_lago.py)
-ICE_ROCKS = [tuple(c) for c in LAKE_PUZZLE["rocks"]]
+ICE_ROCKS = [tuple(c) for c in LAKE_PUZZLE["rocks"]]                         # (las pequenas, 1 casilla; las grandes, 2x2 desde su esquina)
+ICE_BIG = [tuple(c) for c in LAKE_PUZZLE.get("big", [])]
 ICE_ITEMS = [tuple(c) for c in LAKE_PUZZLE["items"]]
 BARRIER = sorted(cells_of("o")); BOULDER, BOULDER_END = (57, 37), (62, 37)
 ITEMS = {"ice": ICE_ITEMS[0], "ice2": ICE_ITEMS[1], "column1": (59, 64), "column2": (63, 64), "rincon": (32, 17)}
@@ -163,10 +171,10 @@ for x, y in sorted(fl, key=lambda c: (c[1], c[0])):
 # roca de la derecha y luego hacia arriba; entre la antesala y la columna, el de la roca de Fuerza (una sala de hielo con piedras, o:
 # work/planos/cueva_plano.py, PUZLE). La roca empieza a la derecha del hielo (BOULDER): en la escena de la entrada, el Arcanine de Meryl
 # la empuja y resbala hasta el otro lado (BOULDER_END), tapando el pasillo por el que se sube
-for k, (x, y) in enumerate(ICE_ROCKS):
-    img.alpha_composite(LAKE_ROCKS[k % 3], (x * A, y * A)); F.blocked.add((x, y))
-for x, y in BARRIER:
-    img.alpha_composite(T(SNOWROCK), (x * A, y * A)); F.blocked.add((x, y))
+for x, y in ICE_BIG: snowrock("grande", x, y)                                 # (las rocas del lago: grandes y pequenas)
+for x, y in ICE_ROCKS: snowrock("pequena", x, y)
+for x, y in BARRIER: snowrock("pequena", x, y)                               # (las piedras del puzle de la roca: las pequenas; la copa de las
+#                                                                               grandes taparia la fila de hielo por la que resbala la roca)
 # =============================== ADORNOS: rocas sueltas y manchas del suelo de Anil ===============================
 busy = set(LAMPS) | set(ITEMS.values()) | MOUTH | {(x, y) for x in range(51, 66) for y in range(29, 46)} | \
        {(x + i, y + j) for x, y, n in WOLVES for i in range(n + 1) for j in (-1, 0, 1)} | {(x + i, y + j) for x, y in SCENE.values() for i in (-1, 0, 1) for j in (-1, 0, 1)} | \
@@ -192,6 +200,33 @@ for x, y in sorted(fl):
             c = (x + i, y + j); DEC[c] = t
             if c in foot: img.alpha_composite(TT(t, *c), (c[0] * A, c[1] * A)); F.blocked.add(c)
             else: F.obj.alpha_composite(TT(t, *c), (c[0] * A, c[1] * A)); F.pri[c] = 1   # (la copa: tapa a quien pasa por detras)
+# en la zona helada, el frio de las cuevas heladas de Anil: montones de roca helada (2x2), manchas de nieve, charcos helados y montoncitos
+# de nieve por el suelo
+import random
+pr = random.Random(41)
+ICY_FLOOR = [c for c in sorted(fl) if K(*c) == "." and icy_w(*c) >= 1 and c not in busy and c not in DEC]
+for x, y in ICY_FLOOR:                                                        # (los montones: contra las paredes, sin cerrar ningun paso)
+    cs = [(x + i, y + j) for j in range(2) for i in range(2)]
+    if pr.random() < 0.05 and free(cs) and any(K(x + i, y - 1) == "#" for i in range(2)):
+        trial = (fl - F.blocked - set(cs)) | F.crawl
+        if len(reach(trial, sorted(trial)[0])) != len(trial): continue
+        for c, t in zip(cs, (1668, 1669, 1676, 1677)): img.alpha_composite(T(t), (c[0] * A, c[1] * A)); DEC[c] = t
+        F.blocked |= set(cs)
+SNOW_B = [[2360, 2361, 2362], [2368, 2369, 2370], [2376, 2377, 2378]]
+SNOW_IN = {"se": 2363, "sw": 2364, "ne": 2371, "nw": 2372}
+SNOW = set()                                                                  # (campos de nieve como los de la Cueva Glaciada: rectangulos y eles;
+SNOWABLE = [c for c in sorted(fl) if K(*c) == "." and icy_w(*c) >= 1 and c not in MOUTH and c not in LAMPS and c not in DEC]   # se pisan)
+for _ in range(600):
+    if len(SNOW) > 0.28 * len(SNOWABLE): break
+    x, y = pr.choice(SNOWABLE); w_, h_ = pr.randint(3, 7), pr.randint(2, 4)
+    rect = {(x + i, y + j) for i in range(w_) for j in range(h_)}
+    if all(c in SNOWABLE and c not in DEC for c in rect) and not any((a, b) in SNOW for a, b in rect): SNOW |= rect
+for x, y in SNOW: img.alpha_composite(blob(SNOW, SNOW_B, SNOW_IN, x, y), (x * A, y * A))
+for x, y in ICY_FLOOR:                                                        # (charcos helados y montoncitos de nieve, sueltos)
+    if (x, y) in SNOW or (x, y) in DEC: continue
+    k = pr.random()
+    if k < 0.012: img.alpha_composite(T(pr.choice((1670, 1678))), (x * A, y * A)); DEC[(x, y)] = 0
+    elif k < 0.04: img.alpha_composite(T(pr.choice((2339, 2340, 2344, 2352))), (x * A, y * A)); DEC[(x, y)] = 0
 STAINS = [[3, 4], [11, 12]]                                                   # (las manchas de tierra del suelo, 2x2)
 for x, y in sorted(fl):
     cs = [(x + i, y + j) for i in range(2) for j in range(2)]
