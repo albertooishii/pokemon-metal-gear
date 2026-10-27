@@ -152,7 +152,7 @@ module MGMantis
     @tiles = (area[0]..area[2]).to_a.product((area[1]..area[3]).to_a).select { |x, y| free?(x, y) }
     @objs = OBJ_EVS.map { |id| { id: id, state: :idle } }
     m = mantis; m.through = true; m.opacity = CAMO
-    @state = :float; @tele_at = now + 3.0; @throw_at = now + 0.3; @stun_until = 0; @touch_at = 0
+    @state = :float; @tele_at = now + 3.0; @throw_at = now + 0.3; @stun_until = 0
     @orbit = nil; @orbit_at = now + 10.0
     x0, _, _, y1 = area                                                # (el primer objeto, desde abajo a la izquierda)
     m.moveto(*(@tiles.min_by { |x, y| (x - x0) + (y1 - y) }))
@@ -484,7 +484,9 @@ module MGMantis
     return nil if !active? || $game_player.moving?
     t = @phase == 1 ? mantis : meryl
     return nil if !t || t.character_name.to_s.empty?
-    dist([t.x, t.y], player_xy) == 1 ? [t.x, t.y] : nil
+    px, py = player_xy                                                 # (Mantis flota, mas arriba de su casilla, y se le puede pisar: vale
+    near = @phase == 1 ? (px - t.x).abs <= 1 && py.between?(t.y - 2, t.y + 1) : dist([t.x, t.y], player_xy) == 1   # todo alrededor)
+    near ? [t.x, t.y] : nil
   end
 
   def punch
