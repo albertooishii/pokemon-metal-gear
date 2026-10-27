@@ -232,9 +232,9 @@ def comandante_mantis(ev)
       say "Mantis: Tal vez sí... Pero yo leeré tu futuro..."
       script "MGCam.look(#{bx}, #{by})"                                  # (la camara, a la libreria; y mas alla del pasillo, a la puerta)
       say "Mantis: Para llegar a la base subterránea de mantenimiento de Metal Gear, tienes que pasar por esa puerta oculta. Hay una puerta oculta detrás de esa librería."
-      script "MGCam.look(#{cx}, #{cy}, 2.2)"
+      script "MGRoomMask.reveal = true; MGCam.look(#{cx}, #{cy}, 2.2)"    # (el pasillo oculto, a la vista solo mientras lo ensena: salas.rb)
       say "Mantis: La ruta por tierra... está bloqueada por glaciares. Pasa las torres de comunicaciones... y luego utiliza el pasaje de la torre."
-      script "MGCam.back"
+      script "MGCam.back; MGRoomMask.reveal = false"
       say "Snake: ¿Por qué me dices todo eso?"
       say "Mantis: Sé leer la mente de la gente. En mi vida, he leído los pasados, presentes y futuros de miles y miles y miles de hombres y mujeres..."
       script meryl.("meryl"); script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = false"

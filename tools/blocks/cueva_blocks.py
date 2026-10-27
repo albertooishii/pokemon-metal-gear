@@ -155,7 +155,7 @@ ITEMS = {"ice": ICE_ITEMS[0], "ice2": ICE_ITEMS[1], "column1": (59, 64), "column
 # los lobos de Sniper Wolf (cueva_events: wolf): de donde salen y cuantas casillas recorren hacia la derecha (en la camara helada, en el paso
 # de arriba, en la gruta y en la bolsa de abajo); y los sitios de las escenas (Meryl, el lobo, el cachorro, el encuentro, la puerta 5)
 WOLVES = [(4, 38, 18), (14, 6, 22), (32, 33, 13), (33, 46, 17)]
-SCENE = {"meryl_in": (17, 66), "tunnel": (17, 57), "meryl_out": (57, 27), "wolf_out": (58, 26), "pup_out": (57, 28), "meryl_door": (57, 6),
+SCENE = {"meryl_in": (17, 68), "tunnel": (17, 57), "meryl_out": (57, 27), "wolf_out": (58, 26), "pup_out": (57, 28), "meryl_door": (57, 6),
          "exit": (53, 29)}                                                    # (exit: donde el pasillo del puzle llega a la antesala)
 # =============================== LINTERNAS (MGS1: la poca luz de la cueva) ===============================
 # colgadas del pie de las paredes de arriba, espaciadas; ninguna alumbra un objeto (se ven de cerca o con las gafas de vision nocturna) y
