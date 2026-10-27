@@ -104,7 +104,7 @@ end
 def pbMGTakeOffGoggles
   g = $PokemonGlobal; return if !g.mg_goggles && !g.mg_nvg
   g.mg_goggles = g.mg_nvg = false
-  pbSEPlay("MGS item equip"); pbMessage(_INTL("Snake se ha quitado las gafas."))
+  pbSEPlay("MGS item equip")                                     # (sin mensaje: basta el sonido)
 end
 [:THERMALGOGGLES, :NIGHTVISIONGOGGLES, :GASMASK].each { |it| ItemHandlers::UseFromBag.add(it, proc { |_item| next 2 }) }
 ItemHandlers::UseInField.add(:THERMALGOGGLES, proc { |_item|
