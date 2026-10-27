@@ -212,7 +212,8 @@ def comandante_mantis(ev)
       script float.(false)
       script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{ex}, #{ey}); MGMantis.pose(e, 'mantis_tirado'); e.opacity = 255; e.turn_down"   # (tirado en el suelo, a un lado de Meryl)
       script 'MGCodec.open(:campbell, "140.85")'
-      say "Snake: Coronel, su sobrina ya no corre peligro."
+      script "e = $game_map.events[#{MERYL_EV}]; e.moveto(#{rx}, #{ry}); e.turn_down"   # (tapado por el codec: Meryl, inconsciente donde
+      say "Snake: Coronel, su sobrina ya no corre peligro."                              #  la noqueara, pasa a su sitio, a la derecha de Mantis)
       say "Campbell: Gracias Snake. Le debo una."
       say "Snake: Ahora que Mantis ha perdido, el lavado de cerebro de Meryl desaparecerá, ¿no Naomi?"
       say "Naomi: Sí. Pero, ¿por qué te desviaste tanto de tu camino para salvarla? ¿Por Campbell? ¿O quizás porque ella te gusta?"
