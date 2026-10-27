@@ -174,6 +174,7 @@ def comandante_mantis(ev)
         script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = true"
         script "MGDetour.walk($game_player, #{rx}, #{ry - 1}); $game_player.turn_down"   # (Snake va a tomarle el pulso a Meryl, encima de ella)
         script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{mx}, #{my - 2}); e.turn_down"   # (flota sobre la mesa grande, en medio)
+        wait 20; script face.(MANTIS_EV)                                 # (Snake se vuelve hacia la voz)
         say "Mantis: ¡Mujer inútil!"
         move MANTIS_EV, [[:opacity, 60]]
         say "Snake: Camuflaje óptico, ¿eh? Espero que no sea tu único truco."
@@ -181,7 +182,6 @@ def comandante_mantis(ev)
         script 'MGIntro.location("PSYCHO MANTIS", "Operaciones Especiales FOX-HOUND")'
         say "Mantis: ¡Tú! ¿Dudas de mis poderes?"
         say "Mantis: Ahora te mostraré por qué soy el más poderoso maestro de psicokinesis y telepatía que hay en el mundo. No... no hacen falta palabras, Snake. Soy Psycho Mantis. Cierto, aquí no hay truco. Es poder real."
-        script face.(MANTIS_EV)
         say "Mantis: Es inútil, te lo dije... Puedo leer todos tus pensamientos. Ahora déjame leerte la mente. No... quizás debería decir el pasado."
         script "MGMantis.mind_read.each { |l| pbMessage(l) }"           # (la cuarta pared: lee la partida)
         script "$game_screen.start_shake(5, 20, 40) if Input::Controller.connected?"   # (mueve el mando con su voluntad: tiembla todo; solo con mando)
