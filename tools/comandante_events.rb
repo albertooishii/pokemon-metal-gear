@@ -183,11 +183,13 @@ def comandante_mantis(ev)
         say "Mantis: ¡Tú! ¿Dudas de mis poderes?"
         say "Mantis: Ahora te mostraré por qué soy el más poderoso maestro de psicokinesis y telepatía que hay en el mundo. No... no hacen falta palabras, Snake. Soy Psycho Mantis. Cierto, aquí no hay truco. Es poder real."
         say "Mantis: Es inútil, te lo dije... Puedo leer todos tus pensamientos. Ahora déjame leerte la mente. No... quizás debería decir el pasado."
+        script "MGWarp.on; pbSEPlay('Saint6', 70, 60)"                  # (mientras te lee la mente, todo distorsionado)
         script "MGMantis.mind_read.each { |l| pbMessage(l) }"           # (la cuarta pared: lee la partida)
         script "$game_screen.start_shake(5, 20, 40) if Input::Controller.connected?"   # (mueve el mando con su voluntad: tiembla todo; solo con mando)
         wait 40
         say "Mantis: ¿Y ahora qué piensas? ¿¡Puedes sentir mi poder!?"
         say "Mantis: ¡¡Se acabó la demostración!!"
+        script "MGWarp.off"
         script 'MGIntro.instructions(["Psycho Mantis te ataca con sus poderes psíquicos.", "Acércate a él y golpéale con el botón A."])'
         script "MGMantis.hideo"                                         # (te cambia el canal de la tele: HIDEO)
       })
