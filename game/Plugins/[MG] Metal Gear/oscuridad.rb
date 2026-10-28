@@ -3,9 +3,35 @@
 # circulo de luz alrededor de Snake, la que entra por las rejillas, las bocas y los huecos, y con las gafas de vision nocturna
 # puestas se ve todo (en el verde de la vision nocturna, minas.rb).
 #===============================================================================
+Settings::OPACITY_DARK_MAP_BY_ID[98] = 238                              # (la Cueva, mas oscura donde no hay luz; los conductos, como estaban)
+
 class DarknessSprite
   LIGHTS = /^(Rejilla|Boca|Hueco|Linterna)/                              # (eventos por los que entra luz; las linternas de la Cueva)
   LIGHT = " glowstatic glowsize(72)"                                    # (como las marca el plugin en el nombre del evento)
+  # zonas con luz propia (mapa => rectangulos de casillas [x0, y0, x1, y1], incluidas): se pintan en las mismas pasadas que los circulos
+  # de luz del plugin (del anillo mas oscuro al mas claro), asi se suman con ellos sin costuras; el borde, suave hacia dentro. En la
+  # Cueva, el cemento de la entrada (sin la esquina de la subida a oscuras a la grieta) con su escalera, y el de la salida con su pasillo
+  LIT_ZONES = { 98 => [[15, 54, 32, 62], [12, 57, 16, 62], [15, 61, 20, 72], [52, 1, 65, 19], [55, 18, 62, 24]] }
+  ZONE_EDGE = 6                                                         # (px que se mete el borde en cada pasada)
+  NUMFADES = 6                                                          # (las pasadas del plugin)
+
+  alias __mg_zone_draw_circle drawCircle
+  def drawCircle(cx, cy, numfades, i, *args)
+    zones_upto(numfades, i)
+    __mg_zone_draw_circle(cx, cy, numfades, i, *args)
+  end
+
+  def zones_upto(numfades, i)
+    zones = LIT_ZONES[$game_map.map_id] or return
+    while @mg_zone_pass < i
+      @mg_zone_pass += 1
+      alpha = pbGetDarknessOpacity.to_f * (numfades - @mg_zone_pass) / numfades; inset = (@mg_zone_pass - 1) * ZONE_EDGE
+      zones.each do |x0, y0, x1, y1|
+        sx, sy = MGMoveAnim.tile_screen(x0, y0)
+        @darkness.fill_rect(sx - 16 + inset, sy - 32 + inset, ((x1 - x0 + 1) * 32) - (inset * 2), ((y1 - y0 + 1) * 32) - (inset * 2), Color.new(0, 0, 0, alpha))
+      end
+    end
+  end
 
   alias __mg_nvg_refresh refresh
   def refresh
@@ -14,7 +40,9 @@ class DarknessSprite
       return
     end
     $mg_darkness_refresh = true                                         # (mientras se dibuja, esos eventos se leen como luces)
+    @mg_zone_pass = 0
     __mg_nvg_refresh
+    zones_upto(NUMFADES, NUMFADES) if @radius < radiusMax               # (las pasadas que no haya hecho ya un circulo)
   ensure
     $mg_darkness_refresh = false
   end

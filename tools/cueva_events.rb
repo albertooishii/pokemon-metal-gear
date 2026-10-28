@@ -17,8 +17,7 @@ SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Me
 SC = CVP["scene"]                         # (los sitios de las escenas: cueva_blocks SCENE)
 MERYL_IN = SC["meryl_in"]                 # Meryl al llegar, detras de Snake (que sube por las escaleras); el sube hasta SNAKE_IN y ella se le
 SNAKE_IN = SC["snake_in"]                 #   pone dos casillas a la izquierda
-MERYL_OUT, WOLF_OUT, PUP_OUT = SC["meryl_out"], SC["wolf_out"], SC["pup_out"]   # al otro lado de la grieta de la salida, en la antesala
-MERYL_DOOR = SC["meryl_door"]             # despues, delante de la puerta 5
+MERYL_OUT, WOLF_OUT, PUP_OUT = SC["meryl_out"], SC["wolf_out"], SC["pup_out"]   # al otro lado, junto a la puerta 5 (con luz: oscuridad.rb)
 TUNNEL_Y = SC["tunnel"][1]                # (la fila del tunel por la que se va Meryl)
 EXIT_X, EXIT_Y = SC["exit"]               # (el pasillo por el que sale del puzle a la antesala, y donde llega a ella)
 
@@ -67,7 +66,7 @@ def cueva_events
       script "MGRocks.push($game_map.events[64], 6)"                  # (resbala por el hielo hasta el otro lado: tapa el hueco de abajo)
       wait 20
       script "MGScene.recall(55)"
-      script "e = $game_map.events[30]; #{ruta.([[bx, by], [bx, by + 2], [EXIT_X, by + 2], [EXIT_X, EXIT_Y], MERYL_OUT])}; e.turn_left"
+      script "e = $game_map.events[30]; #{ruta.([[bx, by], [bx, by + 2], [EXIT_X, by + 2], [EXIT_X, EXIT_Y], MERYL_OUT])}; e.turn_down"
       script "MGScene.hide(30); $game_temp.mg_lit = nil"
       switch SW_CAVE_IN, true                                       # (y ya es la Meryl que espera al otro lado)
       script "MGCam.back"
@@ -78,29 +77,44 @@ def cueva_events
   CVP["wolves"].each_with_index do |(x, y, n), i|                   # (de donde salen y cuantas casillas recorren: cueva_blocks WOLVES)
     ev[40 + i] = wolf(40 + i, x, y, [:right] * n + [[:wait, 40]] + [:left] * n + [[:wait, 40]], dir: 6)
   end
-  # al otro lado: Meryl con un lobo y un cachorro, que parecen docil a su lado (guion, 3049-3052)
+  # al otro lado, junto a la puerta 5: Meryl con un lobo y un cachorro, que parecen dociles a su lado (guion, 3049-3052; de vez en cuando,
+  # un corazon). Al entrar Snake en la sala, el lobo le da una vuelta, carinoso, y Meryl le suelta lo de los perros; despues ella ya le
+  # sigue (el acompanante) y los perros se quedan. Si saca la caja de carton en la sala, el cachorro va solo y la marca: la mancha (la de
+  # Otacon) se queda en el suelo y con la caja los lobos ya no le hacen caso a Snake (MGGuard::WOLF_SCENT_SW)
   ox, oy = MERYL_OUT
-  ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", dir: 4, switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])
-  ev[51] = event(51, "Mightyena", *WOLF_OUT, [page(graphic: "Followers/MIGHTYENA", dir: 4, step_anime: true,
-                                                   list: cmds { script "pbSEPlay('Cries/MIGHTYENA')"; say "Mightyena: ¡Grrr...!" })])
-  ev[52] = event(52, "Cachorro", *PUP_OUT, [page(graphic: "Followers/POOCHYENA", dir: 4, step_anime: true, list: cmds {
-    script "pbSEPlay('Cries/POOCHYENA')"
-    if_else("!$game_switches[#{SW_CAVE_SCENT}] && ($bag.has?(:CARDBOARDBOXA) || $bag.has?(:CARDBOARDBOXB))", proc {
-      say "El cachorro olisquea la caja de cartón de Snake... ¡y la marca!"
-      say "La caja huele ahora a lobo."
-      switch SW_CAVE_SCENT, true
-    }, proc { say "Poochyena: ¡Guau!" })
+  ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])
+  ev[59] = event(59, "Acompanante", ox, oy, [page, page(graphic: "meryl", switch: SW_CAVE_EXIT, through: true)])
+  [[51, "Mightyena", WOLF_OUT], [52, "Poochyena", PUP_OUT]].each do |id, sp, (x, y)|
+    ev[id] = event(id, id == 51 ? "Mightyena" : "Cachorro", x, y, [page(graphic: "Followers/#{sp.upcase}", step_anime: true,
+                                                                        list: cmds { script "pbSEPlay('Cries/#{sp.upcase}'); MGScene.heart(#{id})" })])
+  end
+  ev[56] = event(56, "Corazones", 0, 0, [page, page(trigger: 4, switch: SW_CAVE_IN, list: cmds {   # (de vez en cuando, a uno de los dos)
+    wait 90; script "MGScene.heart(51)"; wait 140; script "MGScene.heart(52)"; wait 60; script "MGScene.heart([51, 52].sample)"
   })])
-  ev[53] = event(53, "Encuentro", ox - 4, oy, [page(trigger: 1, switch: SW_MANTIS_DONE_CAVE, list: cmds {
-    if_script("!$game_switches[#{SW_CAVE_EXIT}]") {
-      script "$game_map.events[50].turn_left"
-      say "Meryl: Snake, ¿qué ha pasado? Creía que eras bueno con los perros."
-      script "e = $game_map.events[50]; e.through = true; MGDetour.walk(e, #{MERYL_DOOR[0]}, #{MERYL_DOOR[1]}); MGScene.hide(50)"
-      switch SW_CAVE_EXIT, true
-    }
-  })])
-  ev[54] = event(54, "Meryl", *MERYL_DOOR, [page, page(graphic: "meryl", dir: 8, switch: SW_CAVE_EXIT,
-                                                 list: cmds { script "$game_map.events[54].turn_toward_player"; say "Meryl: Yo iré delante. Snake, tú sígueme." })])
+  room = "$game_player.x.between?(54, 63) && $game_player.y.between?(#{oy - 1}, 17)"   # (en la sala, sin pegarse a las paredes)
+  ev[53] = zone_call(53, "Encuentro", "$game_switches[#{SW_CAVE_IN}] && !$game_switches[#{SW_CAVE_EXIT}] && $game_player.y <= #{oy + 4} && #{room}", cmds {
+    script "MGScene.circle(51)"                                       # (el lobo le da una vuelta, con su corazon)
+    script "e = $game_map.events[51]; MGDetour.walk(e, #{WOLF_OUT[0]}, #{WOLF_OUT[1]}); e.turn_down"
+    script "MGScene.face(50); $game_map.events[50].turn_toward_player"
+    say "Meryl: Snake, ¿qué ha pasado? Creía que eras bueno con los perros."
+    script "e = $game_map.events[50]; p = $game_player; e.through = true; MGDetour.walk(e, p.x, p.y + 1); e.turn_up"   # (y se le pone detras
+    script "MGFollow.take_over(50)"                                   #  para seguirle)
+    switch SW_CAVE_EXIT, true
+    self_switch "A", true
+  })
+  ev[58] = event(58, "Charco", 0, 0, [page(through: true), page(graphic: "otacon_mancha", dir: 8, through: true, self_sw: "A")])   # (MGRocks.remember)
+  ev[57] = zone_call(57, "Caja", "$game_switches[#{SW_CAVE_EXIT}] && !$game_switches[#{SW_CAVE_SCENT}] && $game_player.mg_boxed? && !$game_player.moving? && #{room}", cmds {
+    script "p = $game_player; e = $game_map.events[52]; e.through = true; MGDetour.walk(e, p.x + (e.x > p.x ? 1 : -1), p.y); e.turn_toward_player"
+    wait 10
+    script "s = $game_map.events[58]; s.moveto($game_player.x, $game_player.y + 1); MGRocks.remember(s); $game_self_switches[[#{CUEVA}, 58, 'A']] = true; $game_map.refresh"
+    [2, 4, 6, 8].each { |d| script "$game_map.events[58].turn_generic(#{d})"; wait 6 }   # (la mancha crece: sus cuatro tamanos)
+    script "MGScene.heart(52)"
+    wait 10
+    say "Meryl: ¡Qué estás haciendo!"
+    switch SW_CAVE_SCENT, true
+    script "e = $game_map.events[52]; MGDetour.walk(e, #{PUP_OUT[0]}, #{PUP_OUT[1]}); e.turn_down"
+    self_switch "A", true
+  })
   # los objetos (docs/objetos.md: de la Cueva) y la roca de Fuerza del callejon
   it = CVP["items"]
   ev[60] = item_ball(60, *it["ice"], ":DUSKSTONE")

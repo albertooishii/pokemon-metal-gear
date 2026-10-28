@@ -22,6 +22,13 @@ module MGFollow
     end
   end
 
+  # relevo al acabar una escena: el acompanante del mapa (aun sin grafico: se lo pone el interruptor que le activa) toma el sitio y la
+  # direccion de quien hacia de el en la escena
+  def take_over(id)
+    m = $game_map.events[id]; f = $game_map.events.each_value.find { |e| e.name == "Acompanante" }
+    (f.moveto(m.x, m.y); f.turn_generic(m.direction)) if m && f
+  end
+
   def step(tx, ty)
     e = ev or return
     dx, dy = tx - e.x, ty - e.y

@@ -226,9 +226,27 @@ end
 #   MGScene.send_out(id, MGScene.follower(pkmn), x, y, dir) / MGScene.recall(id)  -> saca / devuelve un Pokemon a su Poke Ball
 #===============================================================================
 module MGScene
+  HEART_ANIMATION_ID = 12                                                     # (el globo con corazon: tools/emote_corazon.py)
   module_function
 
   def ev(id) = $game_map.events[id]
+  def heart(id) = (ev(id)&.animation_id = HEART_ANIMATION_ID)                 # (un corazon sobre la cabeza, que le sigue si anda)
+  def face(id)                                                                # (Snake mira hacia el)
+    e = ev(id) or return
+    p = $game_player; dx, dy = e.x - p.x, e.y - p.y
+    p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))
+  end
+  # le da una vuelta a Snake (un perro carinoso, con un corazon al llegar y otro a media vuelta): llega por arriba y pasa por las ocho
+  # casillas de alrededor
+  def circle(id)
+    e = ev(id) or return
+    p = $game_player; e.through = true
+    MGDetour.walk(e, p.x, p.y - 1); heart(id)
+    [[1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1]].each_with_index do |(dx, dy), i|
+      MGDetour.walk(e, p.x + dx, p.y + dy); heart(id) if i == 3
+    end
+    e.turn_toward_player
+  end
   def show(id, graphic, x, y, dir = 2)
     e = ev(id) or return
     e.instance_variable_set(:@character_name, graphic); e.moveto(x, y); e.turn_generic(dir); e.transparent = false

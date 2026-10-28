@@ -117,7 +117,6 @@ def comandante_mantis(ev)
   ev[MERYL_EV] = event(MERYL_EV, "Meryl", rx, ry, [page, page(graphic: "meryl", switch: SW_CMD_SCENE), page(graphic: "meryl_desmayada", self_sw: "A", step_anime: true), page(graphic: "meryl", switch: SW_MANTIS_DONE), page(self_sw: "B")])   # (B: ya le sigue, el acompanante)
   ev[MANTIS_EV] = event(MANTIS_EV, "Mantis", mx, my, [page, page(graphic: "mantis", switch: SW_CMD_SCENE, through: true, opacity: 0), page(switch: SW_MANTIS_DONE)])   # (sin sprite tumbado: al morir se desvanece)
   MANTIS_OBJS.each { |id| ev[id] = event(id, "Objeto", 0, 0, [page(graphic: "mantis_objetos", through: true, opacity: 0)]) }
-  face = ->(id) { "e = $game_map.events[#{id}]; p = $game_player; dx = e.x - p.x; dy = e.y - p.y; p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))" }   # (Snake mira hacia el)
   float = ->(on) { "$game_map.events[#{MANTIS_EV}].instance_variable_set(:@mg_rise, #{on ? -18 : 0})" }   # (levita: charcos.rb)
   arcanine = "$game_map.events[57]"
   mask = ->(g) { proc {                                              # (Snake se agacha junto a Mantis y le quita o le pone la mascara)
@@ -174,7 +173,7 @@ def comandante_mantis(ev)
         script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = true"
         script "MGDetour.walk($game_player, #{rx}, #{ry - 1}); $game_player.turn_down"   # (Snake va a tomarle el pulso a Meryl, encima de ella)
         script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{mx}, #{my - 2}); e.turn_down"   # (flota sobre la mesa grande, en medio)
-        wait 20; script face.(MANTIS_EV)                                 # (Snake se vuelve hacia la voz)
+        wait 20; script "MGScene.face(#{MANTIS_EV})"                                 # (Snake se vuelve hacia la voz)
         say "Mantis: ¡Mujer inútil!"
         move MANTIS_EV, [[:opacity, 60]]
         say "Snake: Camuflaje óptico, ¿eh? Espero que no sea tu único truco."
@@ -275,12 +274,12 @@ def comandante_mantis(ev)
       script "$game_map.autoplay"
       # (Snake echa a andar hacia la libreria por la fila de Meryl, que se queda junto a Mantis: hablan cara a cara; cuando el sube a la
       #  libreria, ella se le acerca y se queda detras, ya para seguirle)
-      script face.(MERYL_EV)
+      script "MGScene.face(#{MERYL_EV})"
       say "Snake: ¡Vamos Meryl!"
       script "MGDetour.walk($game_player, #{rx + 3}, #{ry}); $game_player.turn_up"   # (a la derecha, a su altura)
       say "Meryl: Lo siento..."
       say "Snake: ¿Meryl?"
-      script face.(MERYL_EV)
+      script "MGScene.face(#{MERYL_EV})"
       say "Meryl: Cómo pude dejar que Mantis controlase mi mente..."
       say "Snake: Si vas a dudar de ti misma, te abandonaré aquí."
       say "Meryl: De acuerdo."
@@ -293,7 +292,7 @@ def comandante_mantis(ev)
       say "Meryl: Snake, ¿puedo preguntarte algo?"
       script "e = $game_map.events[#{MERYL_EV}]; MGDetour.walk(e, #{bx}, #{by + 3}); e.turn_up"   # (se le acerca: detras de el, con una casilla
                                                                          #  entre los dos, la del acompanante: acompanante.rb)
-      script face.(MERYL_EV)
+      script "MGScene.face(#{MERYL_EV})"
       say "Snake: ¿Qué?"
       say "Meryl: Sobre lo que dijo Mantis... Me estaba preguntando..."
       say "Snake: ¿Qué? ¿Cuál es el problema?"
@@ -312,7 +311,7 @@ def comandante_mantis(ev)
       script "MGVial.boss_heal"                                         # (el equipo, curado del todo al acabar la escena)
       script "$game_player.turn_up"
       # desde aqui le sigue (el acompanante de la sala, en su sitio) hasta la entrada de la Cueva
-      script "m = $game_map.events[#{MERYL_EV}]; $game_map.events[6].moveto(m.x, m.y); $game_map.events[6].direction = 8"
+      script "MGFollow.take_over(#{MERYL_EV})"
       script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'B']] = true"
       switch SW_CMD_FOLLOW, true
       self_switch "F", true

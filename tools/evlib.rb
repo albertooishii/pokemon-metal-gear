@@ -106,8 +106,12 @@ def gate_unlock(sw) = proc { script "MGGate.open"; switch sw, true }
 # Llamada (o escena) nada mas llegar a un mapa, una vez, pero ya fuera del ascensor (si se llega en el: MGElevator). Un
 # evento paralelo espera a que Snake salga de la cabina (o lo esta ya) y la escena va en una pagina automatica (el codec,
 # al esperar, actualiza el mapa: el paralelo no puede llevarla dentro)
-def arrival_call(id, name, list)
-  event(id, name, 0, 0, [page(trigger: 4, list: cmds { if_script("!MGElevator.inside?") { self_switch "B", true } }),
+def arrival_call(id, name, list) = zone_call(id, name, "!MGElevator.inside?", list)
+
+# Escena que empieza al cumplirse una condicion (cond, en Ruby: p. ej. Snake en una zona, con $game_player.x/y): un evento en paralelo
+# la vigila y la lanza una vez (como arrival_call, la lista acaba con self_switch "A", true)
+def zone_call(id, name, cond, list)
+  event(id, name, 0, 0, [page(trigger: 4, list: cmds { if_script(cond) { self_switch "B", true } }),
                          page(trigger: 3, self_sw: "B", list: list), page(self_sw: "A")])
 end
 

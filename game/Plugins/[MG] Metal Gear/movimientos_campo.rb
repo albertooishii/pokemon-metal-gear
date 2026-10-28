@@ -47,9 +47,12 @@ module MGRocks
     pbSEPlay("Strength push") if sound
     step(ev, dir)
     step(ev, dir) while ev.terrain_tag.ice && can_go?(ev, dir)
-    ($PokemonGlobal.mg_rocks ||= {})[[$game_map.map_id, ev.id]] = [ev.x, ev.y]
+    remember(ev)
     true
   end
+
+  # se queda donde esta, tambien al salir del mapa (una roca empujada, la mancha del cachorro de la Cueva...)
+  def remember(ev) = (($PokemonGlobal.mg_rocks ||= {})[[$game_map.map_id, ev.id]] = [ev.x, ev.y])
 
   def place(map)
     ($PokemonGlobal.mg_rocks || {}).each { |(m, id), (x, y)| map.events[id]&.moveto(x, y) if m == map.map_id }
@@ -57,7 +60,7 @@ module MGRocks
 end
 
 class PokemonGlobalMetadata
-  attr_accessor :mg_rocks                                               # [mapa, evento] => [x, y] de cada roca movida
+  attr_accessor :mg_rocks                                               # [mapa, evento] => [x, y] de cada roca movida (MGRocks.remember)
 end
 
 class Interpreter
