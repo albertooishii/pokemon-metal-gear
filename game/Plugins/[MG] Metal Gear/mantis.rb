@@ -199,24 +199,28 @@ module MGMantis
   end
 
   # su recuerdo (MGS1, mientras habla de su pasado): fundido a blanco, la vista distorsionada y Mantis solo en la misma sala, andando
-  # despacio hasta la pared de la derecha (from: donde empieza, to_x: hasta donde va); off: fundido a blanco y todo como estaba
-  def memory(on, from = nil, to_x = nil)
+  # despacio hacia la derecha hasta salir por la pared, desvaneciendose (from: donde empieza); sin nadie ni nada mas a la vista (los
+  # objetos tampoco); off: fundido a blanco y todo como estaba
+  def memory(on, from = nil)
     t = $game_screen; white = Tone.new(255, 255, 255, 0)
     t.start_tone_change(white, 12); pbWait(0.4)
     m = mantis; others = [$game_player, meryl]
     if on
       @memory_back = [m.x, m.y, m.character_name, m.direction]
-      others.each { |c| c.transparent = true }
+      @memory_hidden = $game_map.events.values.select { |e| e.name == "Item" && !e.transparent && !e.character_name.to_s.empty? }   # (los objetos del suelo)
+      (others + @memory_hidden).each { |c| c.transparent = true }
       m.moveto(*from); pose(m, "mantis"); m.turn_right; m.instance_variable_set(:@mg_rise, 0); m.opacity = 255
       MGWarp.on
       t.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.5)
-      steps = [to_x - from[0], 0].max
-      m.force_move_route(MGDetour.route([RPG::MoveCommand.new(29, [1])] + Array.new(steps) { RPG::MoveCommand.new(3) }, false))   # (despacio)
+      steps = $game_map.width - 1 - from[0]                            # (hasta la pared de la derecha y, atravesandola, se va desvaneciendo)
+      fade = [[37], [3], [42, [110]], [15, [6]], [42, [0]]]          # (la ultima, ya en la pared: la atraviesa y desaparece)
+      m.force_move_route(MGDetour.route([RPG::MoveCommand.new(29, [1])] + Array.new(steps - 1) { RPG::MoveCommand.new(3) } +
+                                        fade.map { |c, a| RPG::MoveCommand.new(c, a || []) }, false))   # (despacio)
     else
       MGWarp.off
       x, y, g, d = @memory_back
-      m.moveto(x, y); pose(m, g); m.turn_generic(d)
-      others.each { |c| c.transparent = false }
+      m.moveto(x, y); pose(m, g); m.turn_generic(d); m.opacity = 255; m.through = true
+      (others + @memory_hidden).each { |c| c.transparent = false }
       t.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.5)
     end
   end

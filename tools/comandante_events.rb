@@ -243,7 +243,7 @@ def comandante_mantis(ev)
       say "Meryl: ¡Qué asco!"
       say "Mantis: Y toda mente que yo he leído estaba ocupada por el mismo objeto único de obsesión. Ese egoísta y atávico deseo de transmitir la propia semilla... algo que me pone enfermo. Todo ser viviente en este planeta existe solo para transmitir su ADN. Estamos diseñados así. Por esa razón existe la guerra."
       say "Mantis: Pero tú eres distinto... Eres como nosotros. No tienes pasado, ni futuro. Vivimos en el momento. Ese es nuestro único propósito. Los humanos no fueron creados para hacerse felices los unos a los otros. Desde el momento en que llegamos a este mundo, estamos destinados únicamente a provocar dolor y miseria."
-      script "MGMantis.memory(true, [3, #{ry + 3}], 15)"                 # (su recuerdo: solo en la sala, andando hasta la pared)
+      script "MGMantis.memory(true, [3, #{ry + 3}])"                     # (su recuerdo: solo en la sala, andando hasta irse por la derecha)
       say "Mantis: La primera persona en cuya mente entré fue la de mi padre. Y en su corazón solo hallé asco y odio hacia mi persona. Mi madre murió al dar a luz y él me despreció por eso... Y pensaba que mi padre iba a matarme. Fue cuando desapareció mi futuro. Perdí también mi pasado. Cuando llegué, el pueblo estaba envuelto en llamas."
       say "Snake: ¿Me estás diciendo que enterraste tu pueblo para enterrar así tu pasado?"
       say "Mantis: Veo que tú has padecido el mismo trauma. Somos realmente iguales... los dos."
