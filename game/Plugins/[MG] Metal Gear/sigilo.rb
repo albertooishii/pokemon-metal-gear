@@ -137,6 +137,19 @@ module MGGuard
       end
     end
     return nil if ev.x == tx && ev.y == ty
+    if ev.through                                                     # alguien en una escena: por donde iria Snake (tambien el hielo),
+      [true, false].each do |people|                                  #   rodeando a la gente; si no hay camino, atravesandola; y si ni
+        d = search([ev.x, ev.y], tx, ty, limit, closest) do |cx, cy|  #   asi, como antes (todo pasable)
+          DIRS.filter_map do |d, (ox, oy)|
+            nx, ny = cx + ox, cy + oy; target = (nx == tx && ny == ty)
+            ok = !no_go?(nx, ny) && (target || (ev.map.playerPassable?(cx, cy, d) && ev.map.playerPassable?(nx, ny, 10 - d) &&
+                                                 !(people && someone_at?(ev, nx, ny))))
+            [[nx, ny], d, target] if ok
+          end
+        end
+        return d if d
+      end
+    end
     search([ev.x, ev.y], tx, ty, limit, closest) do |cx, cy|
       DIRS.filter_map do |d, (ox, oy)|
         nx, ny = cx + ox, cy + oy
@@ -146,6 +159,10 @@ module MGGuard
         [[nx, ny], d, target] if ok
       end
     end
+  end
+
+  def self.someone_at?(ev, x, y)                                       # (alguien a la vista en esa casilla: un lobo, Snake...)
+    ([$game_player] + ev.map.events.values).any? { |e| e != ev && e.x == x && e.y == y && !e.through && !e.transparent && !e.character_name.to_s.empty? }
   end
 
   # A* sobre la rejilla (la distancia en casillas como estimacion); el bloque da los vecinos de un nodo ([nodo, dir, meta?])
