@@ -127,8 +127,7 @@ for c in sorted(F.crawl):
     while (g[-1][0] + step[0], g[-1][1] + step[1]) in F.crawl: g.append((g[-1][0] + step[0], g[-1][1] + step[1]))
     GAPS.append(g)
 MOUTH = set()                                                                 # (casillas de las bocas: nada de adornos ni salientes encima)
-# bajas, para que se vea que se pasa agachado: la boca de frente, sin sus filas de en medio (3 de alto, al pie de la pared); la de lado,
-# entera pero de 4 filas a 3
+# la boca de frente, baja para que se vea que se pasa agachado: sin sus filas de en medio (3 de alto, al pie de la pared)
 V_LOW = [33, 35, 36]
 def put(t, x, y): img.alpha_composite(TT(t, x, y), (x * A, y * A)); MOUTH.add((x, y))
 for g in GAPS:
@@ -138,13 +137,10 @@ for g in GAPS:
             for i in range(3): put(row * 8 + 4 + i, x0 - 1 + i, y0 - 1 + k)    #   encima); abajo, su boca, al pie de la pared de la de debajo
         for k, row in enumerate(V_LOW):
             for i in range(3): put(row * 8 + 4 + i, x0 - 1 + i, y1 - len(V_LOW) + 1 + k)
-    else:                                                                     # horizontal: una boca de lado en cada pared, abierta cada una a
-        for col, xs in ((4, x0), (1, x1 - 2)):                                #   su sala (la de la izquierda, hacia la izquierda)
-            blk = Image.new("RGBA", (3 * A, 4 * A))
-            for k in range(4):
-                for i in range(3): blk.alpha_composite(TT((41 + k) * 8 + col + i, xs + i, y0 - 3 + k), (i * A, k * A))
-            img.alpha_composite(blk.resize((3 * A, 3 * A), Image.NEAREST), (xs * A, (y0 - 2) * A + A // 2))   # (media casilla mas abajo: el
-            MOUTH.update((xs + i, y0 - 2 + k) for i in range(3) for k in range(4))                     #  agujero, al ras del suelo por el que se gatea)
+    else:                                                                     # horizontal: la boca de lado de B/N en cada pared, entera y como
+        for col, xs in ((4, x0 - 1), (0, x1 - 2)):                            #   la pone Anil: 4x4 por encima de las 3 columnas de la pared y la
+            for k in range(4):                                                #   de suelo de su lado; el agujero, en sus dos filas del medio, al
+                for i in range(4): put((41 + k) * 8 + col + i, xs + i, y0 - 2 + k)   #   ras del suelo por el que se gatea
 # =============================== OBJETOS, LOBOS Y ESCENAS ===============================
 LAKE_PUZZLE = json.load(open("tools/blocks/cueva_lago.json"))                 # (el puzle del lago, sus rocas y sus dos objetos: tools/cueva_lago.py)
 ICE_ROCKS = [tuple(c) for c in LAKE_PUZZLE["rocks"]]                         # (las pequenas, 1 casilla; las grandes, 2x2 desde su esquina)
