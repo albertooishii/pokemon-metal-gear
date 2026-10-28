@@ -225,6 +225,7 @@ def comandante_mantis(ev)
       say "Snake: Está bien Coronel, tiene razón."
       say "Naomi: ..."
       script "MGCodec.close"
+      script "MGTalkHop.cast('Meryl' => #{MERYL_EV})"                    # (saltito al hablar: saltito.rb; Mantis no, que esta tirado)
       script "MGDetour.walk($game_player, #{ex}, #{ey + 2}); $game_player.turn_up"   # (Snake se acerca a el: una casilla mas abajo, que no le tape)
       if_script("$game_temp.mg_other_pad") { say "Mantis: Ah..."; say "Mantis: Utilizaste el otro contr... dor..." }   # (MGS1, si le gano con el otro mando)
       say "Mantis: Yo... no fui capaz de leer el futuro..."

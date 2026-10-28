@@ -16,7 +16,7 @@ module MGTalkHop
     @last = name
     ch = @cast[name] or return
     ch = ch == :player ? $game_player : $game_map.events[ch]
-    return if !ch || ch.jumping? || ch.moving? || ch.character_name.to_s.empty?
+    return if !ch || ch.jumping? || ch.moving? || ch.character_name.to_s.empty? || ch.transparent   # (p. ej. fuera de un recuerdo)
     pbSEPlay(*SE)
     ch.jump(0, 0)
     loop { break if !ch.jumping?; Graphics.update; Input.update; pbUpdateSceneMap }
