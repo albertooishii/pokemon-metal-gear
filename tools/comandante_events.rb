@@ -271,10 +271,11 @@ def comandante_mantis(ev)
       wait 30
       script "pbReceiveItem(:TM29)"
       script "$game_map.autoplay"
-      # (Snake echa a andar hacia la libreria y Meryl se queda junto a Mantis; ella, despues, se pone donde estaba el y ya le sigue)
+      # (Snake echa a andar hacia la libreria por la fila de Meryl, que se queda junto a Mantis: hablan cara a cara; cuando el sube a la
+      #  libreria, ella se le acerca y se queda detras, ya para seguirle)
       script face.(MERYL_EV)
       say "Snake: ¡Vamos Meryl!"
-      script "MGDetour.walk($game_player, #{rx + 3}, #{ry + 2}); $game_player.turn_up"   # (a la derecha, sin subir)
+      script "MGDetour.walk($game_player, #{rx + 3}, #{ry}); $game_player.turn_up"   # (a la derecha, a su altura)
       say "Meryl: Lo siento..."
       say "Snake: ¿Meryl?"
       script face.(MERYL_EV)
@@ -288,7 +289,8 @@ def comandante_mantis(ev)
       wait_moves
       script "$game_player.turn_up"
       say "Meryl: Snake, ¿puedo preguntarte algo?"
-      script "e = $game_map.events[#{MERYL_EV}]; MGDetour.walk(e, #{rx + 3}, #{ry + 2}); e.turn_up"   # (donde estaba Snake)
+      script "e = $game_map.events[#{MERYL_EV}]; MGDetour.walk(e, #{bx}, #{by + 3}); e.turn_up"   # (se le acerca: detras de el, con una casilla
+                                                                         #  entre los dos, la del acompanante: acompanante.rb)
       script face.(MERYL_EV)
       say "Snake: ¿Qué?"
       say "Meryl: Sobre lo que dijo Mantis... Me estaba preguntando..."
@@ -307,8 +309,6 @@ def comandante_mantis(ev)
       say "Snake: Venga... vamos..."
       script "MGVial.boss_heal"                                         # (el equipo, curado del todo al acabar la escena)
       script "$game_player.turn_up"
-      script "MGDetour.run($game_map.events[#{MERYL_EV}], #{bx}, #{by + 3}, 3)"   # (detras de Snake, con una casilla entre los dos: acompanante.rb)
-      wait_moves
       # desde aqui le sigue (el acompanante de la sala, en su sitio) hasta la entrada de la Cueva
       script "m = $game_map.events[#{MERYL_EV}]; $game_map.events[6].moveto(m.x, m.y); $game_map.events[6].direction = 8"
       script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'B']] = true"
