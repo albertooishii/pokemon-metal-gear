@@ -44,6 +44,11 @@ F = Floor(W, H)
 AW, AH = F.AW, F.AH
 cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
 fl = cells_of(FLOORISH)
+# el cemento que se quito al acortar la salida (filas 5-10) y su pared de acero de antes (2-4): para el azar de los adornos y los
+# salientes cuenta como si siguiera ahi (las mismas tiradas, sin dibujar nada), asi el resto del mapa no cambia
+OLD = {**{(x, y): "c" for x in range(53, 65) for y in range(5, 11)}, **{(x, y): "d" if x in (58, 59) else "w" for x in range(53, 65) for y in range(2, 5)}}
+K0 = lambda x, y: OLD.get((x, y)) or K(x, y)
+GHOST = {c for c, k in OLD.items() if k in FLOORISH} - fl
 def pmask(cs):
     m = np.zeros((AH, AW), bool)
     for x, y in cs: m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
@@ -152,7 +157,7 @@ ITEMS = {"ice": ICE_ITEMS[0], "ice2": ICE_ITEMS[1], "column1": (59, 64), "column
 # de arriba, en la gruta y en la bolsa de abajo); y los sitios de las escenas (Meryl al llegar, detras de Snake, y adonde sube el; al otro
 # lado, junto a la puerta 5, Meryl con el lobo a su izquierda y el cachorro a su derecha)
 WOLVES = [(4, 38, 18), (14, 6, 22), (32, 33, 13), (33, 46, 17)]
-SCENE = {"meryl_in": (17, 71), "snake_in": (18, 68), "tunnel": (17, 57), "meryl_out": (58, 7), "wolf_out": (57, 7), "pup_out": (59, 7),
+SCENE = {"meryl_in": (17, 71), "snake_in": (18, 68), "tunnel": (17, 57), "meryl_out": (58, 13), "wolf_out": (57, 13), "pup_out": (59, 13),
          "exit": (53, 29)}                                                    # (exit: donde el pasillo del puzle llega a la antesala)
 # =============================== LINTERNAS (MGS1: la poca luz de la cueva) ===============================
 # colgadas del pie de las paredes de arriba, espaciadas; ninguna alumbra un objeto (se ven de cerca o con las gafas de vision nocturna) y
@@ -183,7 +188,8 @@ busy = set(LAMPS) | set(ITEMS.values()) | MOUTH | {(x, y) for x in range(51, 66)
 ROCKS = {"grande": [[134, 135], [142, 143], [150, 151]], "pequena": [[141], [149]]}
 DEC = {}
 def free(cs): return all(c in fl and K(*c) == "." and c not in busy and c not in DEC and not any((c[0] + a, c[1] + b) in DEC for a in (-1, 0, 1) for b in (-1, 0, 1)) for c in cs)
-for x, y in sorted(fl):
+for x, y in sorted(fl | GHOST):
+    if (x, y) in GHOST: r.random(); r.random(); continue
     kind = "grande" if r.random() < 0.4 else "pequena"
     w_, h_ = len(ROCKS[kind][0]), len(ROCKS[kind])
     foot = [(x + i, y + h_ - j) for i in range(w_) for j in ((1, 2) if kind == "grande" else (1,))]   # (lo que pisa: la grande, sus dos filas de abajo)
@@ -225,7 +231,8 @@ for x, y in ICY_FLOOR:                                                        # 
     if k < 0.012: img.alpha_composite(T(pr.choice((1670, 1678))), (x * A, y * A)); DEC[(x, y)] = 0
     elif k < 0.04: img.alpha_composite(T(pr.choice((2339, 2340, 2344, 2352))), (x * A, y * A)); DEC[(x, y)] = 0
 STAINS = [[3, 4], [11, 12]]                                                   # (las manchas de tierra del suelo, 2x2)
-for x, y in sorted(fl):
+for x, y in sorted(fl | GHOST):
+    if (x, y) in GHOST: r.random(); continue
     cs = [(x + i, y + j) for i in range(2) for j in range(2)]
     if r.random() < 0.012 and free(cs) and not any(K(a, b - 1) == "#" for a, b in cs):
         for i in range(2):
@@ -255,14 +262,15 @@ for g in GAPS:
 # separados, enteros sobre suelo o roca (en el negro se veria su corte), nunca sobre las bocas, las puertas, el cemento, el hielo ni los
 # adornos
 SAL = json.load(open("tools/blocks/anil_salientes.json"))
-def ctx(x0, y0, w_, h_): return "|".join("".join("." if isf(x, y) else "#" for x in range(x0 - 1, x0 + w_ + 1)) for y in range(y0 - 1, y0 + h_ + 1))
+def ctx(x0, y0, w_, h_, k=K): return "|".join("".join("." if k(x, y) in FLOORISH else "#" for x in range(x0 - 1, x0 + w_ + 1)) for y in range(y0 - 1, y0 + h_ + 1))
 spots = []
 for s in SAL:
     w_, h_ = max(c[0] for c in s["cells"]) + 1, max(c[1] for c in s["cells"]) + 1
-    spots += [(x, y, s) for y in range(H - h_) for x in range(W - w_) if ctx(x, y, w_, h_) in s["ctx"]]
+    spots += [(x, y, s, w_, h_) for y in range(H - h_) for x in range(W - w_) if ctx(x, y, w_, h_, K0) in s["ctx"]]   # (con el plano de antes: OLD)
 r.shuffle(spots)
 taken = set()
-for x, y, s in spots:
+for x, y, s, w_, h_ in spots:
+    if ctx(x, y, w_, h_) not in s["ctx"]: continue                            # (donde el plano ha cambiado alrededor, ya no casa)
     cs = {(x + c[0], y + c[1]) for c in s["cells"]}
     if {(a + i, b + j) for a, b in cs for i in range(-4, 5) for j in range(-4, 5)} & taken or \
        any(K(*c) in "csdwio" or c in MOUTH or c in DEC or c in LAMPS or c not in SOLID for c in cs): continue

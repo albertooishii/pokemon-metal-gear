@@ -10,10 +10,19 @@ class DarknessSprite
   LIGHT = " glowstatic glowsize(72)"                                    # (como las marca el plugin en el nombre del evento)
   # zonas con luz propia (mapa => rectangulos de casillas [x0, y0, x1, y1], incluidas): se pintan en las mismas pasadas que los circulos
   # de luz del plugin (del anillo mas oscuro al mas claro), asi se suman con ellos sin costuras; el borde, suave hacia dentro. En la
-  # Cueva, el cemento de la entrada (sin la esquina de la subida a oscuras a la grieta) con su escalera, y el de la salida con su pasillo
-  LIT_ZONES = { 98 => [[15, 54, 32, 62], [12, 57, 16, 62], [15, 61, 20, 72], [52, 1, 65, 19], [55, 18, 62, 24]] }
+  # Cueva, el cemento de la entrada con su escalera (en la esquina de la subida a la grieta, la luz se apaga hacia arriba) y el de la
+  # salida con su pasillo
+  LIT_ZONES = { 98 => [[12, 54, 32, 62], [15, 61, 20, 72], [52, 7, 65, 19], [55, 18, 62, 24]] }
   ZONE_EDGE = 6                                                         # (px que se mete el borde en cada pasada)
   NUMFADES = 6                                                          # (las pasadas del plugin)
+
+  # por encima del mapa y por debajo de lo de la pantalla (ayudas 4800, radar 5050, codec 5200, rejillas 9000...): el plugin la pone en
+  # 99998 y el radar salia a oscuras
+  alias __mg_dark_initialize initialize
+  def initialize(*args)
+    __mg_dark_initialize(*args)
+    self.z = 4700
+  end
 
   alias __mg_zone_draw_circle drawCircle
   def drawCircle(cx, cy, numfades, i, *args)
