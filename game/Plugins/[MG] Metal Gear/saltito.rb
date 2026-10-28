@@ -1,13 +1,13 @@
 #===============================================================================
 # Pokemon Metal Gear: saltito al hablar (como en Blanco/Negro), en las escenas con varios personajes o con alguno que aun no conocemos:
 # cuando le toca hablar a uno (el que no hablaba en la frase anterior), da un pequeno salto en su sitio. En el evento, al empezar:
-# script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo); se acaba sola al terminar el evento.
+# script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el); se acaba sola al terminar el evento.
 #===============================================================================
 module MGTalkHop
   SE = ["Player jump", 60]
   module_function
 
-  def cast(who = nil) = (@cast = who && { "Snake" => :player }.merge(who); @last = nil)
+  def cast(who = nil, snake: true) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @last = nil)
 
   def speak(text)
     return if !@cast || !$game_map
