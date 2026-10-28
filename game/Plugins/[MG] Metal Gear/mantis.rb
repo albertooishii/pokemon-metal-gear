@@ -152,7 +152,7 @@ module MGMantis
     @tiles = (area[0]..area[2]).to_a.product((area[1]..area[3]).to_a).select { |x, y| free?(x, y) }
     @objs = OBJ_EVS.map { |id| { id: id, state: :idle } }
     m = mantis; m.through = true; m.opacity = CAMO
-    @state = :float; @tele_at = now + 3.0; @throw_at = now + 0.3; @stun_until = 0
+    @state = :float; @tele_at = now + 3.0; @throw_at = now + 0.3; @stun_until = 0; @touch_at = 0
     @orbit = nil; @orbit_at = now + 10.0
     x0, _, _, y1 = area                                                # (el primer objeto, desde abajo a la izquierda)
     m.moveto(*(@tiles.min_by { |x, y| (x - x0) + (y1 - y) }))
