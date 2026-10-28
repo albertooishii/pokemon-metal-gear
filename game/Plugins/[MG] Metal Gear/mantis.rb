@@ -303,7 +303,10 @@ module MGMantis
 
   def stun! = (@stun_until = now + STUN if active? && @phase == 1)
   # la pose de Meryl (o de quien sea): inconsciente, con las estrellitas girando (su charset, animado aunque este quieta)
-  def pose(e, g) = (e.instance_variable_set(:@character_name, g); e.instance_variable_set(:@step_anime, g.end_with?("desmayada")))
+  def pose(e, g)                                                       # (sin animar, en su fotograma de quieto: si no, se quedaba a medio paso)
+    e.instance_variable_set(:@character_name, g); anim = g.end_with?("desmayada")
+    e.instance_variable_set(:@step_anime, anim); (e.instance_variable_set(:@pattern, e.instance_variable_get(:@original_pattern)); e.instance_variable_set(:@anime_count, 0)) if !anim
+  end
 
   def update
     return if @busy
