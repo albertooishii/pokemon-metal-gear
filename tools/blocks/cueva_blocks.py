@@ -243,7 +243,8 @@ for g in GAPS:
     vert = g[0][0] == g[-1][0]
     for n, (x, y) in enumerate(g):
         end = n in (0, len(g) - 1)
-        for cx, cy, pri in ([(x + d, y, 2) for d in (-1, 0, 1)] if vert else [(x, y, 1), (x, y - 1, 2)]):
+        low = vert and n == len(g) - 1 and isf(x, y + 1)                     # (la boca de abajo, 1: si no, tapa la cabeza de quien esta
+        for cx, cy, pri in ([(x + d, y, 1 if low else 2) for d in (-1, 0, 1)] if vert else [(x, y, 1), (x, y - 1, 2)]):   #  de pie debajo)
             t = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
             alpha = np.full((A, A), 255, np.uint8)
             if end and (cx, cy) == (x, y): alpha[t @ [3, 6, 1] / 10 < 30] = 150
