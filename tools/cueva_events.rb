@@ -15,7 +15,8 @@ SW_CAVE_SCENT = 177                       # la caja marcada por el cachorro (MGG
 SW_CAVE_EXIT = 178                        # Snake ha llegado hasta Meryl, al otro lado de la cueva
 SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Meryl se ha metido por la grieta)
 SC = CVP["scene"]                         # (los sitios de las escenas: cueva_blocks SCENE)
-MERYL_IN = SC["meryl_in"]                 # Meryl esperando en la entrada (Snake llega por las escaleras, abajo)
+MERYL_IN = SC["meryl_in"]                 # Meryl al llegar, detras de Snake (que sube por las escaleras); el sube hasta SNAKE_IN y ella se le
+SNAKE_IN = SC["snake_in"]                 #   pone dos casillas a la izquierda
 MERYL_OUT, WOLF_OUT, PUP_OUT = SC["meryl_out"], SC["wolf_out"], SC["pup_out"]   # al otro lado de la grieta de la salida, en la antesala
 MERYL_DOOR = SC["meryl_door"]             # despues, delante de la puerta 5
 TUNNEL_Y = SC["tunnel"][1]                # (la fila del tunel por la que se va Meryl)
@@ -33,29 +34,34 @@ def cueva_events
   end
   # las linternas: lo unico que da luz en la cueva (oscuridad.rb)
   CVP["lamps"].each_with_index { |(x, y), i| ev[10 + i] = event(10 + i, "Linterna", x, y, [page])}
-  # la entrada: Meryl espera dos casillas por encima de Snake, se oyen aullidos y, tras hablar, se va andando delante (la camara la sigue): por el tunel y la columna
+  # la entrada: Meryl llega detras de Snake (le venia siguiendo); el da unos pasos y ella se le pone a la izquierda; se oyen aullidos todo
+  # el rato y, tras hablar, ella se le pone delante y se va andando (la camara la sigue): por el tunel y la columna
   # hasta el puzle de la roca, donde su Arcanine la empuja para apartarla y la roca resbala por el hielo hasta tapar el hueco por el que
   # ha subido (Snake tendra que dar toda la vuelta); despues sale a la antesala y espera con el lobo y el cachorro
-  mx, my = MERYL_IN
-  ev[30] = event(30, "Meryl", mx, my, [page, page(graphic: "meryl", switch: SW_MANTIS_DONE_CAVE), page(switch: SW_CAVE_IN)])
+  ev[30] = event(30, "Meryl", *MERYL_IN, [page, page(graphic: "meryl", dir: 8, switch: SW_MANTIS_DONE_CAVE), page(switch: SW_CAVE_IN)])
   ev[55] = event(55, "Arcanine", 0, 0, [page(through: true)])
+  howl = "pbSEPlay(['Cries/MIGHTYENA', 'Cries/MIGHTYENA', 'Cries/POOCHYENA'].sample, 30 + rand(25), 55 + rand(35))"   # (a lo lejos, con eco)
+  ev[32] = event(32, "Aullidos", 0, 0, [page, page(trigger: 4, switch: SW_MANTIS_DONE_CAVE, list: cmds {   # (los lobos, mientras dura la escena
+    script howl; wait 50; script howl; wait 85; script howl; wait 35; script howl; wait 110   #  de la entrada)
+  }), page(switch: SW_CAVE_IN)])
   bx, by = CVP["boulder"]; jx, = CVP["boulder_end"]
   ruta = ->(pts) { pts.map { |x, y| "MGDetour.walk(e, #{x}, #{y}, 3, follow: true)" }.join("; ") }
   ev[31] = arrival_call(31, "Entrada", cmds {
     if_else("$game_switches[#{SW_MANTIS_DONE_CAVE}] && !$game_switches[#{SW_CAVE_IN}]", proc {
       script "$game_temp.mg_lit = [30, 55, 64]"                     # (en la oscuridad, con luz: si no, no se veria nada)
-      wait 20
-      script "pbSEPlay('Cries/MIGHTYENA', 50, 70)"                  # (a lo lejos, como un eco, unos aullidos)
-      wait 30
-      script "$game_map.events[30].turn_down"
+      script "MGDetour.run($game_player, #{SNAKE_IN[0]}, #{SNAKE_IN[1]}, 3)"   # (Snake da unos pasos; Meryl, detras, se le pone a la izquierda)
+      wait 6
+      script "e = $game_map.events[30]; e.through = true; MGDetour.run(e, #{SNAKE_IN[0] - 2}, #{SNAKE_IN[1]}, 3)"
+      wait_moves
+      script "$game_map.events[30].turn_right; $game_player.turn_left"
       say "Meryl: ¿Podría haber lobos por aquí?"
-      script "e = $game_map.events[30]; e.through = true; MGDetour.run(e, #{mx}, #{my - 2}, 2)"   # (echa a andar despacio mientras hablan, sin salir de pantalla)
       say "Snake: Mightyena. Evolucionan de Poochyena y cazan en manada."
       say "Meryl: ¿Cómo es que sabes tanto?"
       say "Snake: Yo llevo trineos de Mightyena. Soy un musher."
+      script "e = $game_map.events[30]; MGDetour.walk(e, #{SNAKE_IN[0]}, #{SNAKE_IN[1] - 1}); e.turn_down; $game_player.turn_up"   # (se le pone delante)
       say "Meryl: Yo iré delante."
       say "Meryl: Snake, tú sígueme."
-      script "e = $game_map.events[30]; #{ruta.([[mx, TUNNEL_Y], [jx, TUNNEL_Y], [jx, by], [jx + 1, by], [jx + 1, by - 2], [bx - 2, by - 2], [bx - 2, by]])}"   # (y ahi ya anda normal)
+      script "e = $game_map.events[30]; #{ruta.([[SNAKE_IN[0], TUNNEL_Y], [jx, TUNNEL_Y], [jx, by], [jx + 1, by], [jx + 1, by - 2], [bx - 2, by - 2], [bx - 2, by]])}"   # (y ahi ya anda normal)
       script "MGScene.send_out(55, 'Followers/ARCANINE', #{bx - 1}, #{by}, 6); $game_map.events[30].turn_right"
       say "Meryl: ¡Arcanine, aparta esa roca!"
       script "MGRocks.push($game_map.events[64], 6)"                  # (resbala por el hielo hasta el otro lado: tapa el hueco de abajo)
