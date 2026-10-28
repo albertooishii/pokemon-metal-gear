@@ -143,8 +143,8 @@ for g in GAPS:
             blk = Image.new("RGBA", (3 * A, 4 * A))
             for k in range(4):
                 for i in range(3): blk.alpha_composite(TT((41 + k) * 8 + col + i, xs + i, y0 - 3 + k), (i * A, k * A))
-            img.alpha_composite(blk.resize((3 * A, 3 * A), Image.NEAREST), (xs * A, (y0 - 2) * A))
-            MOUTH.update((xs + i, y0 - 2 + k) for i in range(3) for k in range(3))
+            img.alpha_composite(blk.resize((3 * A, 3 * A), Image.NEAREST), (xs * A, (y0 - 2) * A + A // 2))   # (media casilla mas abajo: el
+            MOUTH.update((xs + i, y0 - 2 + k) for i in range(3) for k in range(4))                     #  agujero, al ras del suelo por el que se gatea)
 # =============================== OBJETOS, LOBOS Y ESCENAS ===============================
 LAKE_PUZZLE = json.load(open("tools/blocks/cueva_lago.json"))                 # (el puzle del lago, sus rocas y sus dos objetos: tools/cueva_lago.py)
 ICE_ROCKS = [tuple(c) for c in LAKE_PUZZLE["rocks"]]                         # (las pequenas, 1 casilla; las grandes, 2x2 desde su esquina)
