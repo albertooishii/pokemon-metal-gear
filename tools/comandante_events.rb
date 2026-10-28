@@ -225,7 +225,6 @@ def comandante_mantis(ev)
       say "Snake: Está bien Coronel, tiene razón."
       say "Naomi: ..."
       script "MGCodec.close"
-      script "MGTalkHop.cast('Meryl' => #{MERYL_EV})"                    # (saltito al hablar: saltito.rb; Mantis no, que esta tirado)
       script "MGDetour.walk($game_player, #{ex}, #{ey + 2}); $game_player.turn_up"   # (Snake se acerca a el: una casilla mas abajo, que no le tape)
       if_script("$game_temp.mg_other_pad") { say "Mantis: Ah..."; say "Mantis: Utilizaste el otro contr... dor..." }   # (MGS1, si le gano con el otro mando)
       say "Mantis: Yo... no fui capaz de leer el futuro..."
@@ -241,6 +240,7 @@ def comandante_mantis(ev)
       script meryl.("meryl"); script "$game_self_switches[[#{COMANDANTE}, #{MERYL_EV}, 'A']] = false"
       script "$game_map.events[#{MERYL_EV}].turn_left"                # (Meryl se levanta en su sitio, a la derecha de Mantis)
       instance_exec(&mask.("mantis_tirado_cara"))                       # (Snake le quita la mascara)
+      script "MGTalkHop.cast('Meryl' => #{MERYL_EV})"                    # (saltito al hablar desde aqui: saltito.rb; Mantis no, que esta tirado)
       say "Meryl: ¡Qué asco!"
       say "Mantis: Y toda mente que yo he leído estaba ocupada por el mismo objeto único de obsesión. Ese egoísta y atávico deseo de transmitir la propia semilla... algo que me pone enfermo. Todo ser viviente en este planeta existe solo para transmitir su ADN. Estamos diseñados así. Por esa razón existe la guerra."
       say "Mantis: Pero tú eres distinto... Eres como nosotros. No tienes pasado, ni futuro. Vivimos en el momento. Ese es nuestro único propósito. Los humanos no fueron creados para hacerse felices los unos a los otros. Desde el momento en que llegamos a este mundo, estamos destinados únicamente a provocar dolor y miseria."
