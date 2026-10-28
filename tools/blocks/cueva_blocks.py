@@ -234,21 +234,20 @@ for x, y in sorted(fl):
 F.G = desat(np.asarray(img.convert("RGB")))
 # las grietas tapan a Snake mientras gatea por dentro: su roca va a la capa de objetos, con prioridad (las verticales, 2: tambien al
 # moverse entre casillas, con las columnas de sus lados: el sprite gateando mide dos de ancho; las horizontales, 1, y la roca de encima,
-# su cabeza, 2). En las casillas de las bocas, lo oscuro a medias: se le ve entrar en la oscuridad
+# su cabeza, 2). En la casilla de la boca que da al suelo (la de abajo en las verticales, las dos de los lados en las horizontales), sin
+# prioridad: Snake tapa siempre la entrada (si no, al entrar o salir se le pone encima la roca o el borde de la boca)
 for g in GAPS:
     vert = g[0][0] == g[-1][0]
     for n, (x, y) in enumerate(g):
-        end = n in (0, len(g) - 1)
-        low = vert and n == len(g) - 1 and isf(x, y + 1)                     # (la boca de abajo, sin prioridad: Snake tapa siempre la entrada
-        for cx, cy, pri in ([(x + d, y, 0 if low else 2) for d in (-1, 0, 1)] if vert else [(x, y, 1), (x, y - 1, 2)]):   #  y no se le come la cabeza)
+        mouth = (n == len(g) - 1 and isf(x, y + 1)) if vert else n in (0, len(g) - 1)
+        for cx, cy, pri in ([(x + d, y, 2) for d in (-1, 0, 1)] if vert else [(x, y, 1), (x, y - 1, 2)]):
             t = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
             alpha = np.full((A, A), 255, np.uint8)
-            if end and not vert and (cx, cy) == (x, y): alpha[t @ [3, 6, 1] / 10 < 30] = 150   # (en las verticales, dentro no se le ve)
             if vert and n == len(g) - 2 and isf(x, y + 2) and cx == x:          # (la primera de dentro desde abajo: lo oscuro, de medio
                 ramp = np.linspace(255, 70, A).astype(np.uint8)[:, None].repeat(A, 1)   #  transparente abajo a opaco arriba: se le
                 alpha = np.where(t @ [3, 6, 1] / 10 < 30, ramp, alpha).astype(np.uint8)   #  ve meterse en lo oscuro poco a poco)
             F.obj.paste(Image.fromarray(np.dstack([t.astype(np.uint8), alpha])), (cx * A, cy * A))
-            F.pri[(cx, cy)] = max(F.pri.get((cx, cy), 0), pri)
+            F.pri[(cx, cy)] = max(F.pri.get((cx, cy), 0), 0 if mouth else pri)
 # =============================== LOS SALIENTES OSCUROS DE LA ROCA (por encima de todo) ===============================
 # los de Anil, con su forma, donde el suelo y la roca de debajo (y la casilla de alrededor) son iguales que donde Anil los pone; pocos y
 # separados, enteros sobre suelo o roca (en el negro se veria su corte), nunca sobre las bocas, las puertas, el cemento, el hielo ni los
