@@ -234,15 +234,16 @@ for x, y in sorted(fl):
 F.G = desat(np.asarray(img.convert("RGB")))
 # las grietas tapan a Snake mientras gatea por dentro: su roca va a la capa de objetos, con prioridad (las verticales, 2: tambien al
 # moverse entre casillas, con las columnas de sus lados: el sprite gateando mide dos de ancho; las horizontales, 1, y la roca de encima,
-# su cabeza, 2). En la casilla de la boca que da al suelo (la de abajo en las verticales, las dos de los lados en las horizontales), sin
-# prioridad: Snake tapa siempre la entrada (si no, al entrar o salir se le pone encima la roca o el borde de la boca)
+# su cabeza, 2). En la boca de abajo de las verticales, sin prioridad: Snake tapa siempre la entrada (si no, se le come la cabeza); en
+# las bocas de las horizontales, solo su roca, con la de la grieta (le tapa el brazo al meterlo), y lo oscuro del agujero, debajo de el
 for g in GAPS:
     vert = g[0][0] == g[-1][0]
     for n, (x, y) in enumerate(g):
-        mouth = (n == len(g) - 1 and isf(x, y + 1)) if vert else n in (0, len(g) - 1)
+        mouth = vert and n == len(g) - 1 and isf(x, y + 1)
         for cx, cy, pri in ([(x + d, y, 2) for d in (-1, 0, 1)] if vert else [(x, y, 1), (x, y - 1, 2)]):
             t = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
             alpha = np.full((A, A), 255, np.uint8)
+            if not vert and n in (0, len(g) - 1): alpha[t @ [3, 6, 1] / 10 < 30] = 0
             if vert and n == len(g) - 2 and isf(x, y + 2) and cx == x:          # (la primera de dentro desde abajo: lo oscuro, de medio
                 ramp = np.linspace(255, 70, A).astype(np.uint8)[:, None].repeat(A, 1)   #  transparente abajo a opaco arriba: se le
                 alpha = np.where(t @ [3, 6, 1] / 10 < 30, ramp, alpha).astype(np.uint8)   #  ve meterse en lo oscuro poco a poco)
