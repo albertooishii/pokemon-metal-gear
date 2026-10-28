@@ -268,6 +268,7 @@ def comandante_mantis(ev)
       say "Mantis: Es la primera vez... que uso mi poder... para ayudar a alguien. Es extraño... siento... algo... bonito."
       wait 40                                                           # (muere; su cuerpo se queda, el evento de abajo)
       switch SW_MANTIS_DONE, true
+      script "MGTalkHop.cast"                                           # (muerto Mantis, ya sin saltitos: la charla es de los dos)
       script "MGCam.back"
       wait 30
       script "pbReceiveItem(:TM29)"
