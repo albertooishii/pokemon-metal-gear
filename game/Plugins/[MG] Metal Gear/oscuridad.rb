@@ -12,7 +12,7 @@ class DarknessSprite
   # izq., arriba der., abajo der., abajo izq.]): se pintan en las mismas pasadas que los circulos de luz del plugin (del anillo mas oscuro
   # al mas claro), asi se suman con ellos sin costuras; el borde, suave hacia dentro. En la Cueva, el cemento de la entrada (con la
   # esquina de arriba a la izquierda muy redondeada: la boca de la subida a la grieta, en sombra) y su escalera, y el de la salida
-  LIT_ZONES = { 98 => [[12, 54, 32, 62, [192, 0, 0, 0]], [15, 61, 20, 72], [52, 7, 65, 19], [55, 18, 62, 24]] }
+  LIT_ZONES = { 98 => [[12, 54, 32, 62, [256, 0, 0, 0]], [15, 61, 20, 72], [52, 7, 65, 19], [55, 18, 62, 24]] }
   ZONE_EDGE = 6                                                         # (px que se mete el borde en cada pasada)
   NUMFADES = 6                                                          # (las pasadas del plugin)
 
