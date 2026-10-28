@@ -2,8 +2,9 @@
 """La mancha de Otacon cuando se mea encima (MGS1, cap. 9): un charco que oscurece la moqueta, semitransparente, bajo el sentado
 (otacon_suelo). Va en la casilla de debajo de el (el fotograma, de dos casillas de alto, cubre la suya y la de abajo) y en el suelo:
 bajo los personajes (evento "Charco": escenas.rb). Charset de 4 filas, una por tamano (abajo, izquierda, derecha, arriba: crece al girarla en la escena; arriba, la del
-todo). En pixel de arte (32x32 por fotograma, x2 en el juego): interior y un borde mas suave, sin difuminar.
-Salida: work/capturas/otacon_mancha.png/.gif y, con --install, Graphics/Characters/otacon_mancha.png.
+todo). En pixel de arte (32x32 por fotograma, x2 en el juego): interior y un borde mas suave, sin difuminar. La misma, en cemento
+mojado (gris oscuro: en el verde no se notaba), para la que deja el cachorro de Meryl en la caja de carton (la Cueva).
+Salida: work/capturas/otacon_mancha.png/.gif y, con --install, Graphics/Characters/otacon_mancha.png y mancha_cemento.png.
 Uso: python3 tools/otacon_mancha.py [--install]"""
 import sys
 from PIL import Image
@@ -11,25 +12,29 @@ AW = 32
 CX, CY = 18.5, 16.5                                                     # bajo el asiento (otacon_suelo, en la casilla de arriba), hacia abajo
 X_MIN = 8                                                               # (no pasa bajo el cristal de la salita, a la izquierda)
 WET, EDGE = (24, 42, 33, 165), (24, 42, 33, 90)                         # la moqueta mojada, mas oscura (y el borde, a medias)
+CEMENT = (26, 32, 36, 175), (26, 32, 36, 95)                            # (el cemento mojado)
 SIZES = [(4.5, 3), (7, 4.5), (9, 6), (10.5, 7)]
 
-def frame(rx, ry):
+def frame(rx, ry, wet=WET, edge=EDGE):
     im = Image.new("RGBA", (AW, AW), (0, 0, 0, 0))
     for y in range(AW):
         for x in range(X_MIN, AW):
             dx, dy = (x + 0.5 - CX) / rx, (y + 0.5 - CY) / ry
             dx += 0.12 * ((x * 7 + y * 3) % 5 - 2) / rx                    # (el borde, algo irregular)
             d = dx * dx + dy * dy
-            if d <= 0.62: im.putpixel((x, y), WET)
-            elif d <= 1.0: im.putpixel((x, y), EDGE)
+            if d <= 0.62: im.putpixel((x, y), wet)
+            elif d <= 1.0: im.putpixel((x, y), edge)
     return im
 
+def charset(frames):
+    sheet = Image.new("RGBA", (AW * 4, AW * 4), (0, 0, 0, 0))
+    for r, f in enumerate(frames):
+        for c in range(4): sheet.alpha_composite(f, (c * AW, r * AW))
+    return sheet.resize((AW * 8, AW * 8), Image.NEAREST)
 frames = [frame(*s) for s in SIZES]
-sheet = Image.new("RGBA", (AW * 4, AW * 4), (0, 0, 0, 0))
-for r, f in enumerate(frames):
-    for c in range(4): sheet.alpha_composite(f, (c * AW, r * AW))
-sheet = sheet.resize((AW * 8, AW * 8), Image.NEAREST)
-if "--install" in sys.argv: sheet.save("game/Graphics/Characters/otacon_mancha.png")
+if "--install" in sys.argv:
+    charset(frames).save("game/Graphics/Characters/otacon_mancha.png")
+    charset([frame(*s, *CEMENT) for s in SIZES]).save("game/Graphics/Characters/mancha_cemento.png")
 # vista para el autor: en su sitio (x 8, y 3: entre la salita y las taquillas), con Otacon sentado encima, x3
 ota = Image.open("game/Graphics/Characters/otacon_suelo.png").convert("RGBA").crop((0, 0, 64, 64))
 bg = Image.open("work/blocks/lab_preview.png").convert("RGBA").crop((6 * 32, 1 * 32, 12 * 32, 6 * 32))

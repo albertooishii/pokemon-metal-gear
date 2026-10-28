@@ -80,7 +80,7 @@ def cueva_events
   # al otro lado, junto a la puerta 5: Meryl con un lobo y un cachorro, que parecen dociles a su lado (guion, 3049-3052; de vez en cuando,
   # un corazon). Al entrar Snake en la sala, el lobo le da una vuelta, carinoso, y Meryl le suelta lo de los perros; despues ella ya le
   # sigue (el acompanante) y los perros se quedan. Si saca la caja de carton en la sala, el cachorro va solo y la marca: la mancha (la de
-  # Otacon) se queda en el suelo y con la caja los lobos ya no le hacen caso a Snake (MGGuard::WOLF_SCENT_SW)
+  # Otacon, en cemento mojado) se queda en el suelo y con la caja los lobos ya no le hacen caso a Snake (MGGuard::WOLF_SCENT_SW)
   ox, oy = MERYL_OUT
   ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])
   ev[59] = event(59, "Acompanante", ox, oy, [page, page(graphic: "meryl", switch: SW_CAVE_EXIT, through: true)])
@@ -102,7 +102,7 @@ def cueva_events
     switch SW_CAVE_EXIT, true
     self_switch "A", true
   })
-  ev[58] = event(58, "Charco", 0, 0, [page(through: true), page(graphic: "otacon_mancha", dir: 8, through: true, self_sw: "A")])   # (MGRocks.remember)
+  ev[58] = event(58, "Charco", 0, 0, [page(through: true), page(graphic: "mancha_cemento", dir: 8, through: true, self_sw: "A")])   # (MGRocks.remember)
   ev[57] = zone_call(57, "Caja", "$game_switches[#{SW_CAVE_EXIT}] && !$game_switches[#{SW_CAVE_SCENT}] && $game_player.mg_boxed? && !$game_player.moving? && #{room}", cmds {
     script "p = $game_player; e = $game_map.events[52]; e.through = true; MGDetour.walk(e, p.x + (e.x > p.x ? 1 : -1), p.y); e.turn_toward_player"
     wait 10
