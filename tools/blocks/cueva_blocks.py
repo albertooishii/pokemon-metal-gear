@@ -247,7 +247,7 @@ for g in GAPS:
         for cx, cy, pri in ([(x + d, y, 0 if low else 2) for d in (-1, 0, 1)] if vert else [(x, y, 1), (x, y - 1, 2)]):   #  y no se le come la cabeza)
             t = F.G[cy * A:(cy + 1) * A, cx * A:(cx + 1) * A].astype(int)
             alpha = np.full((A, A), 255, np.uint8)
-            if end and (cx, cy) == (x, y): alpha[t @ [3, 6, 1] / 10 < 30] = 150
+            if end and not vert and (cx, cy) == (x, y): alpha[t @ [3, 6, 1] / 10 < 30] = 150   # (en las verticales, dentro no se le ve)
             F.obj.paste(Image.fromarray(np.dstack([t.astype(np.uint8), alpha])), (cx * A, cy * A))
             F.pri[(cx, cy)] = max(F.pri.get((cx, cy), 0), pri)
 # =============================== LOS SALIENTES OSCUROS DE LA ROCA (por encima de todo) ===============================
