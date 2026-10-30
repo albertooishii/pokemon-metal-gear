@@ -5,7 +5,7 @@
 # columna y la antesala (Meryl, fuera de camara, la deja tapando el hueco de abajo: a la vuelta se aparta). Arriba, la puerta 5 al pasillo
 # subterraneo (aun por hacer).
 require_relative "evlib"
-require_relative "hangar_events"          # item_ball
+require_relative "hangar_events"          # item_ball, OPEN_LEAF
 require_relative "almacen_events"         # COMANDANTE
 require "json"
 CUEVA = 98
@@ -15,6 +15,7 @@ SW_MANTIS_DONE_CAVE = 172                 # (Mantis vencido: comandante_events S
 SW_CAVE_SCENT = 177                       # la caja marcada por el cachorro (MGGuard::WOLF_SCENT_SW)
 SW_CAVE_EXIT = 178                        # Snake ha llegado hasta Meryl, al otro lado de la cueva
 SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Meryl se ha metido por la grieta)
+SW_CAVE_DOOR5 = 181                       # la puerta 5, abierta
 SC = CVP["scene"]                         # (los sitios de las escenas: cueva_blocks SCENE)
 MERYL_IN = SC["meryl_in"]                 # Meryl al llegar, detras de Snake (que sube por las escaleras); el sube hasta SNAKE_IN y ella se le
 SNAKE_IN = SC["snake_in"]                 #   pone dos casillas a la izquierda
@@ -26,10 +27,17 @@ def cueva_events
     cx, cy = CMD_CAVE[(i - 1).clamp(0, CMD_CAVE.size - 1)]
     ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit COMANDANTE, cx, cy + 1, 2 })])
   end
-  CVP["north"].each_with_index do |(x, y), i|
-    n = CVP["south"].size + 1 + i
-    ev[n] = event(n, "Puerta", x, y, [page(graphic: "door_block", list: cmds { say "(Continuará: el pasillo subterráneo aún no está hecho.)" })])
-  end
+  # la puerta 5, de tarjeta como las del B1 (la hoja se mete en el muro; tambien desde su lector, a la derecha): abierta, se sigue por ella
+  dx, dy = CVP["north"][0]; n = CVP["south"].size + 1
+  open5 = cmds { if_else("pbMGKeycardLevel >= 5", proc { se "Door enter"; move(n, OPEN_LEAF); switch SW_CAVE_DOOR5, true },
+                         proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 5." }) }
+  ev[n] = event(n, "Puerta", dx, dy, [page(graphic: "door_b1", list: open5),
+                                      page(graphic: "door_b1", dir: 8, switch: SW_CAVE_DOOR5, trigger: 1, list: cmds { say "(Continuará: el pasillo subterráneo aún no está hecho.)" })])
+  ev[n + 1] = event(n + 1, "Puerta", dx + 1, dy, [page(list: open5), page(switch: SW_CAVE_DOOR5)])
+  # la del laboratorio secreto del posjuego (Mewtwo; docs/diseno_pendiente.md): una compuerta de nivel 7 que de momento no se abre
+  lab = cmds { if_else("pbMGKeycardLevel >= 7", proc { se "MGS doorbuzz"; say "La compuerta no se abre con la tarjeta. Está bloqueada desde dentro." },
+                       proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 7." }) }
+  (CVP["lab_door"] + [[CVP["lab_door"][-1][0] + 1, dy]]).each_with_index { |(x, y), i| ev[n + 2 + i] = event(n + 2 + i, "Puerta", x, y, [page(list: lab)]) }   # (y su lector)
   # las linternas: lo unico que da luz en la cueva (oscuridad.rb)
   CVP["lamps"].each_with_index { |(x, y), i| ev[10 + i] = event(10 + i, "Linterna", x, y, [page])}
   # la entrada: Meryl llega detras de Snake (le venia siguiendo); el da unos pasos y ella se le pone a la izquierda; se oyen aullidos todo

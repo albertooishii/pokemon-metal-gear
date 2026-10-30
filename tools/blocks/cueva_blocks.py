@@ -286,14 +286,20 @@ for x, y in LAMPS:                                                            # 
     F.R(X + 1, Y + 2, X + 5, Y + 7, "#f2cf7a"); F.R(X + 2, Y + 3, X + 4, Y + 6, "#fff2c4")   # el cristal con la llama
     F.R(X - 4, (y + 1) * A - 6, X + 10, (y + 1) * A - 2, (255, 214, 140, 30))  # su luz en el suelo
 # =============================== LA SALIDA AL NORTE: pared de acero con la puerta 5 ===============================
+# la puerta 5, de tarjeta como las del B1 (su hueco con marco de acero, la hoja door_b1 es un evento, y su lector a la derecha) y, a su
+# izquierda, la del laboratorio secreto del posjuego (Mewtwo: docs/diseno_pendiente.md), una compuerta de persiana (compuerta.py) de
+# nivel 7, cerrada
 from hangar_rooms import Room
+from compuerta import draw_gate
 WX = sorted({x for x in range(W) for y in range(H) if K(x, y) == "w"}); WY = max(y for y in range(H) for x in range(W) if K(x, y) in "wd")
 F.face(WX[0], WX[-1], WY, "steel")
 DOOR = sorted({x for x in range(W) if K(x, WY) == "d"})
+LAB_DOOR = [DOOR[0] - 4, DOOR[0] - 3]
 F.door_gaps([(x, WY) for x in DOOR])
-F.obj.paste((0, 0, 0, 0), ((DOOR[0] + 1) * A - 3, (WY - 1) * A + 2, (DOOR[0] + 1) * A + 1, (WY + 1) * A - 2))   # (un solo marco de dos de ancho)
-Room.plaque(F, DOOR[0] * A + A - 4, (WY - 2) * A + 3, 5); F.reader((DOOR[-1] + 1) * A + 2, (WY + 1) * A - 27)
-for x in DOOR: F.R(x * A, (WY - 1) * A + 2, (x + 1) * A, (WY + 1) * A, (14, 17, 20, 255))   # el hueco de la puerta 5, oscuro
+for x in DOOR: F.R(x * A, (WY - 1) * A + 2, (x + 1) * A, (WY + 1) * A, (14, 17, 20, 255))   # el hueco, oscuro (detras, el pasillo subterraneo)
+Room.plaque(F, DOOR[0] * A + 4, (WY - 2) * A + 3, 5); F.reader((DOOR[-1] + 1) * A + 2, (WY + 1) * A - 34)   # (el lector, a la altura del de la compuerta)
+draw_gate(F.R, F.d, F.C, LAB_DOOR[0] * A, (LAB_DOOR[1] + 1) * A, (WY + 1) * A, 0)
+Room.plaque(F, LAB_DOOR[0] * A + A - 4, (WY + 1) * A - 47, 7)
 # la entrada: el pasillo de cemento acaba en unas escaleras pequenas que bajan (MGS1: hacia la puerta del pasillo de la Sala del Comandante)
 STEPS = sorted(c for c in fl if K(*c) == "s" and c[1] >= H - 2)
 for x, y in STEPS:
@@ -303,12 +309,12 @@ for x, y in STEPS:
         F.R(x * A, Y0, (x + 1) * A, Y0 + 3, tuple(int(c * (0.78 - 0.16 * k - 0.04 * j)) for c in (128, 136, 136)) + (255,))
         F.R(x * A, Y0 + 3, (x + 1) * A, Y0 + 4, tuple(int(c * (0.5 - 0.12 * k)) for c in (60, 66, 66)) + (255,))
 # =============================== GUARDAR ===============================
-WALK = ({c for c in fl if K(*c) != "d"} | {(x, WY) for x in DOOR} | F.crawl) - F.blocked
+WALK = ({c for c in fl if K(*c) != "d"} | F.crawl) - F.blocked
 EXIT_S = sorted(c for c in fl if K(*c) == "s" and c[1] == H - 1)             # (al pasillo de la Sala del Comandante)
 seen = reach(WALK, EXIT_S[0])
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)[:10]}"
 n = F.save("cueva", "Shadow Moses Cave", WALK)
-json.dump({"south": EXIT_S, "north": [[x, WY] for x in DOOR], "lamps": LAMPS, "ice": sorted(cells_of("i")), "boulder": list(BOULDER),
+json.dump({"south": EXIT_S, "north": [[x, WY] for x in DOOR], "lab_door": [[x, WY] for x in LAB_DOOR], "lamps": LAMPS, "ice": sorted(cells_of("i")), "boulder": list(BOULDER),
            "boulder_end": list(BOULDER_END), "items": {k: list(v) for k, v in ITEMS.items()}, "wolves": WOLVES,
            "scene": {k: list(v) for k, v in SCENE.items()}}, open(OUT + "cueva_points.json", "w"))
 print(f"cueva: {n} tiles; {len(WALK)} casillas transitables; {len(LAMPS)} linternas; {len(DEC)} adornos; {len(taken)} casillas de salientes")
