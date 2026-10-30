@@ -86,12 +86,12 @@ def cueva_events
   ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", dir: 4, switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])
   ev[59] = event(59, "Acompanante", ox, oy, [page, page(graphic: "meryl", switch: SW_CAVE_EXIT, through: true)])
   # el corro: 3x2 casillas que recorren en el sentido de las agujas del reloj, cada uno en una de por medio (nunca se pisan), con algun
-  # salto a la vez; si algo les corta el paso, esperan (asi no se descolocan)
+  # salto a la vez y un respiro entre vuelta y vuelta; si algo les corta el paso, esperan (asi no se descolocan)
   px, py = PLAY
   ring = [[px, py], [px + 1, py], [px + 2, py], [px + 2, py + 1], [px + 1, py + 1], [px, py + 1]]
-  laps = ->(k) { st = %i[right right down left left up].rotate(k); st[0, 3] + [[:jump, 0, 0]] + st[3, 3] + st + [[:wait, 12]] }
+  laps = ->(k) { st = %i[right right down left left up].rotate(k); st[0, 3] + [[:jump, 0, 0]] + st[3, 3] + [[:wait, 10]] + st + [[:wait, 30]] }
   [[51, "Mightyena", "MIGHTYENA", 0, nil], [52, "Cachorro", "POOCHYENA", 2, nil], [54, "Arcanine", "ARCANINE", 4, SW_CAVE_EXIT]].each do |id, name, sp, k, gone|
-    pg = page(graphic: "Followers/#{sp}", switch: SW_CAVE_IN, step_anime: true, speed: 4, freq: 6, route: route(laps.(k), skippable: false),
+    pg = page(graphic: "Followers/#{sp}", switch: SW_CAVE_IN, step_anime: true, speed: 3, freq: 6, route: route(laps.(k), skippable: false),   # (a paso normal
               list: cmds { script "pbSEPlay('Cries/#{sp}'); MGScene.heart(#{id})" })
     ev[id] = event(id, name, *ring[k], [page, pg] + (gone ? [page(switch: gone)] : []))   # (el Arcanine, hasta que Meryl le guarda)
   end
