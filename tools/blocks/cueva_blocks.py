@@ -157,8 +157,7 @@ ITEMS = {"ice": ICE_ITEMS[0], "ice2": ICE_ITEMS[1], "column1": (59, 64), "column
 # de arriba, en la gruta y en la bolsa de abajo); y los sitios de las escenas (Meryl al llegar, detras de Snake, y adonde sube el; al otro
 # lado, junto a la puerta 5, Meryl con el lobo a su izquierda y el cachorro a su derecha)
 WOLVES = [(4, 38, 18), (14, 6, 22), (32, 33, 13), (33, 46, 17)]
-SCENE = {"meryl_in": (17, 71), "snake_in": (18, 68), "tunnel": (17, 57), "meryl_out": (58, 13), "wolf_out": (57, 13), "pup_out": (59, 13),
-         "exit": (53, 29)}                                                    # (exit: donde el pasillo del puzle llega a la antesala)
+SCENE = {"meryl_in": (17, 71), "snake_in": (18, 68), "meryl_out": (58, 13), "wolf_out": (57, 13), "pup_out": (59, 13)}
 # =============================== LINTERNAS (MGS1: la poca luz de la cueva) ===============================
 # colgadas del pie de las paredes de arriba, espaciadas; ninguna alumbra un objeto (se ven de cerca o con las gafas de vision nocturna) y
 # la subida a la grieta, a oscuras: el camino a la vista es el tunel, el de Meryl
@@ -171,8 +170,8 @@ for x, y in sorted(fl, key=lambda c: (c[1], c[0])):
 # =============================== LOS PUZLES ===============================
 # en el lago helado, rocas nevadas y un objeto en medio, al que solo se llega resbalando desde la orilla de la izquierda por la fila de la
 # roca de la derecha y luego hacia arriba; entre la antesala y la columna, el de la roca de Fuerza (una sala de hielo con piedras, o:
-# work/planos/cueva_plano.py, PUZLE). La roca empieza a la derecha del hielo (BOULDER): en la escena de la entrada, el Arcanine de Meryl
-# la empuja y resbala hasta el otro lado (BOULDER_END), tapando el pasillo por el que se sube
+# work/planos/cueva_plano.py, PUZLE). La roca empieza a la derecha del hielo (BOULDER): tras la escena de la entrada queda al otro lado
+# (BOULDER_END: la empuja, fuera de camara, el Arcanine de Meryl), tapando el pasillo por el que se sube
 for x, y in ICE_BIG: snowrock("grande", x, y)                                 # (las rocas del lago: grandes y pequenas)
 for x, y in ICE_ROCKS: snowrock("pequena", x, y)
 for x, y in BARRIER: snowrock("pequena", x, y)                               # (las piedras del puzle de la roca: las pequenas; la copa de las
