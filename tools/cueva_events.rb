@@ -88,8 +88,8 @@ def cueva_events
     ev[id] = event(id, id == 51 ? "Mightyena" : "Cachorro", x, y, [page(graphic: "Followers/#{sp.upcase}", step_anime: true,
                                                                         list: cmds { script "pbSEPlay('Cries/#{sp.upcase}'); MGScene.heart(#{id})" })])
   end
-  ev[56] = event(56, "Corazones", 0, 0, [page, page(trigger: 4, switch: SW_CAVE_IN, list: cmds {   # (de vez en cuando, a uno de los dos)
-    wait 90; script "MGScene.heart(51)"; wait 140; script "MGScene.heart(52)"; wait 60; script "MGScene.heart([51, 52].sample)"
+  ev[56] = event(56, "Corazones", 0, 0, [page, page(trigger: 4, switch: SW_CAVE_IN, list: cmds {   # (de vez en cuando, a uno de los dos, si se le ve)
+    wait 90; script "MGScene.heart(51, seen: true)"; wait 140; script "MGScene.heart(52, seen: true)"; wait 60; script "MGScene.heart([51, 52].sample, seen: true)"
   })])
   room = "$game_player.x.between?(54, 63) && $game_player.y.between?(#{oy - 1}, 17)"   # (en la sala, sin pegarse a las paredes)
   ev[53] = zone_call(53, "Encuentro", "$game_switches[#{SW_CAVE_IN}] && !$game_switches[#{SW_CAVE_EXIT}] && $game_player.y <= #{oy + 4} && #{room}", cmds {

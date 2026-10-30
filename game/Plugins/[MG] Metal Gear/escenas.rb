@@ -230,7 +230,11 @@ module MGScene
   module_function
 
   def ev(id) = $game_map.events[id]
-  def heart(id) = (ev(id)&.animation_id = HEART_ANIMATION_ID)                 # (un corazon sobre la cabeza, que le sigue si anda)
+  # un corazon sobre la cabeza, que le sigue si anda (con su sonido); seen: solo si esta en pantalla (los de vez en cuando)
+  def heart(id, seen: false)
+    e = ev(id) or return
+    e.animation_id = HEART_ANIMATION_ID if !seen || (e.screen_x.between?(0, Graphics.width) && e.screen_y.between?(0, Graphics.height + 32))
+  end
   def face(id)                                                                # (Snake mira hacia el)
     e = ev(id) or return
     p = $game_player; dx, dy = e.x - p.x, e.y - p.y
