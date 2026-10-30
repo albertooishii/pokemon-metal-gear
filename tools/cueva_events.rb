@@ -34,7 +34,7 @@ def cueva_events
   CVP["lamps"].each_with_index { |(x, y), i| ev[10 + i] = event(10 + i, "Linterna", x, y, [page])}
   # la entrada: Meryl llega detras de Snake (le venia siguiendo); el da unos pasos y ella se le pone a la izquierda; se oyen aullidos todo
   # el rato y, tras hablar, ella se le pone delante, saca a su Arcanine (que les alumbra el camino) y se van, el delante y ella detras:
-  # suben a la sala de cemento y salen de pantalla por la derecha (como en MGS1, sin verles el recorrido). Ya espera al otro lado, con el
+  # suben a la sala de cemento y salen de pantalla por el tunel de la derecha (como en MGS1, sin verles el recorrido). Ya espera al otro lado, con el
   # lobo y el cachorro, y la roca del puzle queda donde la deja su Arcanine al pasar, tapando el hueco por el que ella ha subido (Snake
   # tendra que dar toda la vuelta)
   ev[30] = event(30, "Meryl", *MERYL_IN, [page, page(graphic: "meryl", dir: 8, switch: SW_MANTIS_DONE_CAVE), page(switch: SW_CAVE_IN)])
@@ -57,13 +57,16 @@ def cueva_events
       script "e = $game_map.events[30]; MGDetour.walk(e, #{SNAKE_IN[0]}, #{SNAKE_IN[1] - 1}); e.turn_down; $game_player.turn_up"   # (se le pone delante)
       say "Meryl: Yo iré delante."
       script "$game_map.events[30].turn_up"
-      script "MGScene.send_out(55, 'Followers/ARCANINE', #{SNAKE_IN[0]}, #{SNAKE_IN[1] - 2}, 8); pbSEPlay('Cries/ARCANINE'); $game_temp.mg_lit = [55]"   # (su
+      script "MGScene.send_out(55, 'Followers/ARCANINE', #{SNAKE_IN[0]}, #{SNAKE_IN[1] - 2}, 8); pbSEPlay('Cries/ARCANINE'); $game_temp.mg_lit = [[55, 120]]"   # (su
       wait 16                                                        #  Arcanine, delante de ella; con su fuego, luz)
       script "$game_map.events[30].turn_down"
       say "Meryl: Snake, tú sígueme."
-      script "MGCam.look(#{SNAKE_IN[0] + 2}, #{SNAKE_IN[1] - 5})"     # (la camara sube un poco: se les ve girar, sin pasar bajo el radar)
-      move_nowait 55, [:up] * 5 + [:right] * 11                      # (el delante y ella detras: suben y salen de pantalla por la derecha)
-      move 30, [:up] * 6 + [:right] * 10
+      script "MGCam.look(#{SNAKE_IN[0] + 2}, #{SNAKE_IN[1] - 5})"     # (la camara sube un poco, sin que pasen bajo el radar)
+      move_nowait 55, [:up] * 5 + [:right] * 12 + [:up] * 3 + [:right] * 5   # (el delante y ella detras, por su rastro: suben, cruzan la sala a
+      move_nowait 30, [:up] * 6 + [:right] * 12 + [:up] * 3 + [:right] * 4   #  oscuras, que el alumbra, y salen por el tunel de la derecha)
+      wait 30
+      script "MGCam.look(#{SNAKE_IN[0] + 7}, #{SNAKE_IN[1] - 9}, 3.0)" # (y les acompana hacia la derecha, hasta el tunel: no por debajo del radar)
+      wait_moves
       script "MGScene.hide(30); MGScene.hide(55); $game_temp.mg_lit = nil; r = $game_map.events[64]; r.moveto(#{CVP["boulder_end"].join(", ")}); MGRocks.remember(r)"   # (la roca, ya al otro lado)
       script "MGCam.back"
       switch SW_CAVE_IN, true                                       # (y ya es la Meryl que espera al otro lado)
