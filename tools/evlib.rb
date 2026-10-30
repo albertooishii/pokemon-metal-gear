@@ -70,13 +70,13 @@ class Cmds
 end
 def cmds(&b) = (x = Cmds.new; x.instance_eval(&b); x.done)
 
-# ruta: [:down, :down, [:wait, 40], ...]
+# ruta: [:down, :down, [:wait, 40], [:jump, 0, 0], ...]; skippable: false, si algo le corta el paso espera (no se descoloca)
 MOVES = { down: 1, left: 2, right: 3, up: 4, backward: 13, turn_down: 16, turn_left: 17, turn_right: 18, turn_up: 19, through_on: 37, through_off: 38, dir_fix_on: 35, dir_fix_off: 36, walk_anim_on: 31, walk_anim_off: 32, on_top_on: 39, on_top_off: 40 }
-ARG_MOVES = { wait: 15, speed: 29, opacity: 42 }   # [:wait, n], [:speed, n], [:opacity, n]
-def route(steps, repeat: true)
+ARG_MOVES = { wait: 15, speed: 29, opacity: 42, jump: 14 }   # [:wait, n], [:speed, n], [:opacity, n], [:jump, x, y]
+def route(steps, repeat: true, skippable: true)
   r = dup(MR)
-  l = steps.map { |s| s.is_a?(Array) ? set(MC_CLASS.allocate, code: ARG_MOVES.fetch(s[0]), parameters: [s[1]]) : set(MC_CLASS.allocate, code: MOVES.fetch(s), parameters: []) }
-  set(r, repeat: repeat, skippable: true, list: l + [set(MC_CLASS.allocate, code: 0, parameters: [])])
+  l = steps.map { |s| s.is_a?(Array) ? set(MC_CLASS.allocate, code: ARG_MOVES.fetch(s[0]), parameters: s[1..]) : set(MC_CLASS.allocate, code: MOVES.fetch(s), parameters: []) }
+  set(r, repeat: repeat, skippable: skippable, list: l + [set(MC_CLASS.allocate, code: 0, parameters: [])])
 end
 
 # page(graphic:, tile:, dir:, trigger:, list:, self_sw:, switch:, route:, through:, step_anime:, blend:, opacity:, dir_fix:)

@@ -155,9 +155,9 @@ BARRIER = sorted(cells_of("o")); BOULDER, BOULDER_END = (57, 37), (62, 37)
 ITEMS = {"ice": ICE_ITEMS[0], "ice2": ICE_ITEMS[1], "column1": (59, 64), "column2": (63, 64), "rincon": (32, 17)}
 # los lobos de Sniper Wolf (cueva_events: wolf): de donde salen y cuantas casillas recorren hacia la derecha (en la camara helada, en el paso
 # de arriba, en la gruta y en la bolsa de abajo); y los sitios de las escenas (Meryl al llegar, detras de Snake, y adonde sube el; al otro
-# lado, junto a la puerta 5, Meryl con el lobo a su izquierda y el cachorro a su derecha)
+# lado, junto a la puerta 5, Meryl y, a su izquierda, el corro de 3x2 casillas en el que juegan el lobo, el cachorro y su Arcanine)
 WOLVES = [(4, 38, 18), (14, 6, 22), (32, 33, 13), (33, 46, 17)]
-SCENE = {"meryl_in": (17, 71), "snake_in": (18, 68), "meryl_out": (58, 13), "wolf_out": (57, 13), "pup_out": (59, 13)}
+SCENE = {"meryl_in": (17, 71), "snake_in": (18, 68), "meryl_out": (60, 12), "play": (56, 12)}
 # =============================== LINTERNAS (MGS1: la poca luz de la cueva) ===============================
 # colgadas del pie de las paredes de arriba, espaciadas; ninguna alumbra un objeto (se ven de cerca o con las gafas de vision nocturna) y
 # la subida a la grieta, a oscuras: el camino a la vista es el tunel, el de Meryl

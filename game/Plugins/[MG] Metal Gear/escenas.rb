@@ -182,6 +182,14 @@ module MGDetour
     ev.force_move_route(route([RPG::MoveCommand.new(29, [speed])] + dirs + [back], false))
   end
 
+  # su ruta de siempre (unos perros jugando...), en pausa mientras una escena le lleva a algun sitio; resume: vuelve a donde estaba y la
+  # sigue por donde iba (si no, se descolocaria)
+  def pause(ev) = ((@home ||= {})[ev] = [ev.x, ev.y]; ev.force_move_route(route([RPG::MoveCommand.new(15, [30])], true)))
+  def resume(ev)
+    walk(ev, *@home.delete(ev)) if @home&.key?(ev)
+    ev.force_move_route(route([], false))
+  end
+
   def path(ev, tx, ty)                                                     # (busqueda en anchura sobre el mapa: las direcciones)
     prev = { [ev.x, ev.y] => nil }; todo = [[ev.x, ev.y]]
     until todo.empty?
@@ -240,16 +248,17 @@ module MGScene
     p = $game_player; dx, dy = e.x - p.x, e.y - p.y
     p.turn_generic(dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8))
   end
-  # le da una vuelta a Snake (un perro carinoso, con un corazon al llegar y otro a media vuelta): llega por arriba y pasa por las ocho
-  # casillas de alrededor
+  # le da una vuelta a Snake (un perro carinoso, con un corazon al llegar y otro a media vuelta): llega por arriba, pasa por las ocho
+  # casillas de alrededor y vuelve a lo suyo
   def circle(id)
     e = ev(id) or return
-    p = $game_player; e.through = true
+    p = $game_player; through = e.through; e.through = true
+    MGDetour.pause(e)                                                         # (deja lo que estuviera haciendo; despues vuelve a ello)
     MGDetour.walk(e, p.x, p.y - 1); heart(id)
     [[1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1]].each_with_index do |(dx, dy), i|
       MGDetour.walk(e, p.x + dx, p.y + dy); heart(id) if i == 3
     end
-    e.turn_toward_player
+    MGDetour.resume(e); e.through = through
   end
   def show(id, graphic, x, y, dir = 2)
     e = ev(id) or return
