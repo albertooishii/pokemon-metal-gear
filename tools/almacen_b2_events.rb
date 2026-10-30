@@ -106,7 +106,7 @@ def almacen_b2_events
     card_door(ev, 10 + 4 * i, x, yb, lv, SW_B2_GLASS + i, 13 + 4 * i, graphic: inside ? "door_glass_in_#{lv}" : "door_glass_#{lv}", on_top: !inside)   # (abierta, la hoja queda sobre el muro)
   end
   # objetos (como en MGS1, en Pokemon: lo que se gasta, en Poke Ball): municion -> Poke Balls, granadas y C4 -> Super Ball / Ultra Ball,
-  # armadura -> Chaleco Asalto, racion -> Superpocion, aturdidoras y chaff, las suyas. Las gafas de vision nocturna y la mascara de gas, pendientes
+  # armadura -> Chaleco Asalto, racion -> Superpocion, aturdidoras y chaff, las suyas
   [[70, 20, 29, ":POKEBALL", 3], [71, 22, 29, ":POKEBALL", 3],                                    # municion (nivel 4)
    [72, 20, 35, ":GREATBALL", 2], [73, 22, 35, ":GREATBALL", 2], [74, 18, 36, ":ULTRABALL", 1],   # granadas y C4 (nivel 4)
    [75, 20, 44, ":ASSAULTVEST", 1],                                                              # armadura (nivel 6)
