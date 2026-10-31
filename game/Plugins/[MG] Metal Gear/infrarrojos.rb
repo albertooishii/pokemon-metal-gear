@@ -7,8 +7,8 @@
 # detras, y Snake lo tapa si esta delante; los postes, sobre los muros. El barredor va ademas por unos railes: avanza por el pasillo hacia la
 # entrada y vuelve (si te pilla de pie, a retroceder o a tumbarse).
 # Si un rayo detecta a Snake: las compuertas se bloquean y sale gas toxico, que envenena a sus Pokemon (salvo los de tipo
-# Veneno y Acero); despues, Snake vuelve a la entrada. Una vez pasados (Snake, por delante del primero), se apagan para siempre:
-# al volver no hay que esquivarlos otra vez (los postes se quedan, con los pilotos apagados).
+# Veneno y Acero); despues, Snake vuelve a la entrada. Al abrir la compuerta del otro lado, se apagan para siempre (como si
+# fuera su interruptor): al volver no hay que esquivarlos otra vez (los postes se quedan, con los pilotos apagados).
 # Las filas y los railes salen de tools/blocks/carga_blocks.py (work/blocks/carga_points.json).
 #===============================================================================
 module MGBeams
@@ -19,7 +19,7 @@ module MGBeams
   # el barredor: apagado (avisa de la altura que viene), aparece, avanza hacia la entrada, se para y vuelve; alterna sus
   # pasadas a media altura (gatear), baja (hay que retroceder: la fila de detras, la 8, esta a salvo) y alta (de pie)
   SWEEP = %i[mid low high].flat_map { |h| [[:off, 1.2], [h, 0.8, 0, 0], [h, 1.0, 0, 1], [h, 0.6, 1, 1], [h, 1.0, 1, 0]] }
-  MAPS = { 90 => { x: [2, 9], entry: [5, 16], posts: [27, 165], off: 186,                                          # (off: el interruptor de apagados)
+  MAPS = { 90 => { x: [2, 9], entry: [5, 16], posts: [27, 165], off: 136,                                          # (off: el que los apaga, la compuerta del Canon)
                    beams: [{ rows: [15, 15], prog: [[:high, 1.6], [:off, 0.9], [:low, 1.4], [:off, 0.9]] },          # las 5 trampas de MGS1
                            { rows: [13, 13], prog: [[:mid, 2.0], [:off, 1.1], [:low, 1.1], [:off, 1.0]] },
                            { rows: [11, 11], prog: [[:low, 1.2], [:off, 1.0], [:high, 1.4], [:off, 0.8]] },
@@ -29,10 +29,6 @@ module MGBeams
 
   def conf = $game_map && MAPS[$game_map.map_id]
   def off? = (c = conf) && $game_switches[c[:off]]
-  def pass                                                             # (al dejarlos atras, apagados)
-    c = conf
-    $game_switches[c[:off]] = true if c && !off? && $game_player.y < c[:beams].map { |b| b[:rows][0] }.min
-  end
   def seen? = MGMines.goggles? || MGCigarettes.active?
 
   # estado de un rayo ahora: [altura o :off, fila (con decimales), altura que avisa (o nil)]
@@ -147,6 +143,5 @@ class Scene_Map
   def update(*args)
     __mg_beams_update(*args)
     MGBeams.gas! if MGBeams.touching?
-    MGBeams.pass
   end
 end
