@@ -238,6 +238,12 @@ module MGScene
   module_function
 
   def ev(id) = $game_map.events[id]
+  # la pose de alguien (otro charset): inconsciente, con las estrellitas girando (el suyo, animado aunque este quieto); las demas, sin animar,
+  # en su fotograma de quieto (si no, se quedaba a medio paso)
+  def pose(e, g)
+    e.instance_variable_set(:@character_name, g); anim = g.end_with?("desmayada")
+    e.instance_variable_set(:@step_anime, anim); (e.instance_variable_set(:@pattern, e.instance_variable_get(:@original_pattern)); e.instance_variable_set(:@anime_count, 0)) if !anim
+  end
   # un corazon sobre la cabeza, que le sigue si anda (con su sonido); seen: solo si esta en pantalla (los de vez en cuando)
   def heart(id, seen: false)
     e = ev(id) or return

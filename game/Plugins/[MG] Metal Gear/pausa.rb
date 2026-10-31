@@ -108,6 +108,11 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
+    [-> { $game_switches[184] }, {                                      # Meryl, herida por Sniper Wolf en el Pasillo subterraneo (MGS1; lo de
+      campbell: ["Snake, ¡Meryl no aguantará mucho! ¡Necesita un Periscopio!",                          #   Naomi, de la version inglesa)
+                 "Naomi: Sniper Wolf puede pasarse una semana entera sin dormir, sin comer... sin apartar la mira de su objetivo. Y encima toma diazepam para que no le tiemblen las manos.",
+                 "Naomi: Sin un Periscopio, tus Pokémon no podrán alcanzarla desde tan lejos. Solo uno con la habilidad Francotirador, como su Inteleon, acertaría sin él.",
+                 "En la armería del sótano del Hangar de tanques debería haber alguno."] }],
     [-> { $game_switches[172] }, {                                      # tras la muerte de Psycho Mantis (MGS1)
       campbell: ["Parece que Meryl está bien. Gracias, Snake.",
                  "Naomi: ...",

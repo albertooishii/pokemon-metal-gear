@@ -2,7 +2,8 @@
 # Pokemon Metal Gear: Snake deja huellas en la nieve (Klein Footprints del kit Essentials-BW, adaptado): al salir de una casilla de nieve,
 # una huella hundida (Pictures/footprints, de tools/huellas.py) en la direccion en que anda, que se va borrando. La nieve se reconoce por
 # su baldosa del suelo: clara y fria, sin nada encima (la cache por baldosa de cada tileset). Otros suelos que no son nieve tambien
-# las dejan con la etiqueta de terreno :Prints (el suelo helado del campo de minas del Pasillo subterraneo).
+# las dejan con la etiqueta de terreno :Prints (el suelo helado del campo de minas del Pasillo subterraneo). Tambien las deja quien
+# lleve mg_prints (Meryl cruzando el campo de minas): las suyas no se borran hasta salir del mapa (MGS1).
 #===============================================================================
 GameData::TerrainTag.register({
   :id        => :Prints,
@@ -43,19 +44,19 @@ module MGFootprints
     (r + g + b) / 3 > 175 && b >= r - 4 ? :snow : :solid
   end
 
-  def leave(x, y, dir)
+  def leave(x, y, dir, life = LIFE)                                     # (life nil: hasta salir del mapa)
     return if !snow?(x, y) || !$scene.is_a?(Scene_Map)
     vp = $scene.spriteset&.viewport1 rescue nil
     vp ||= Spriteset_Map.viewport
     s = Sprite.new(vp); s.bitmap = RPG::Cache.picture("footprints"); s.z = 1
     s.src_rect.set({ 2 => 0, 8 => 1, 6 => 2, 4 => 3 }.fetch(dir, 0) * 32, 0, 32, 32)
-    (@prints ||= []) << [s, x, y, System.uptime, $game_map.map_id]
+    (@prints ||= []) << [s, x, y, System.uptime, $game_map.map_id, life]
   end
 
   def update
     return if !@prints
-    @prints.reject! do |s, x, y, t, map|
-      k = (System.uptime - t) / LIFE
+    @prints.reject! do |s, x, y, t, map, life|
+      k = life ? (System.uptime - t) / life : 0
       if k >= 1 || map != $game_map&.map_id || s.disposed? then s.dispose if !s.disposed?; next true end
       sx, sy = MGMoveAnim.tile_screen(x, y); s.x = sx - 16; s.y = sy - 32
       s.opacity = START * (1 - k)
@@ -70,6 +71,19 @@ class Game_Player
     ox, oy, od = @x, @y, @direction
     __mg_foot_update
     MGFootprints.leave(ox, oy, @direction) if [ox, oy] != [@x, @y] && !jumping? && !transparent
+  end
+end
+
+class Game_Character
+  attr_accessor :mg_prints                                              # deja huellas que no se borran (Meryl en el campo de minas)
+end
+
+class Game_Event
+  alias __mg_foot_ev_update update unless method_defined?(:__mg_foot_ev_update) || private_method_defined?(:__mg_foot_ev_update)
+  def update
+    ox, oy = @x, @y
+    __mg_foot_ev_update
+    MGFootprints.leave(ox, oy, @direction, nil) if @mg_prints && [ox, oy] != [@x, @y] && !jumping? && !transparent
   end
 end
 

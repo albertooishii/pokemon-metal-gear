@@ -6,6 +6,8 @@
 #   - Con el Detector de minas los Voltorb (no los objetos) salen en el radar; con las Gafas termicas se ve todo.
 #   - Con el boton A delante o encima: un Voltorb localizado (por lo uno o lo otro), combate; un objeto (con las gafas), se coge.
 #   - Si se pisa andando, explota y dana al equipo; gateando se pasa por encima sin que pase nada.
+#   - Los de las Claymore del Pasillo subterraneo (su pagina lleva el comentario "cono") vigilan ademas su cono: 3 casillas hacia
+#     donde miran (1, 3 y 3 de ancho); quien entra en el andando, los hace explotar.
 # Gafas termicas: se ponen y se quitan desde la mochila o con el boton Select (vision termica mientras se llevan: el mapa
 # apagado y rojizo y lo que da calor, casi rojo).
 #===============================================================================
@@ -22,9 +24,16 @@ module MGMines
   def at(x, y, list = mines) = list.find { |e| e.x == x && e.y == y }
   def gone(m) = ($game_self_switches[[$game_map.map_id, m.id, "A"]] = true; $game_map.need_refresh = true)
 
-  # al acabar cada paso: encima de uno, andando, explota
+  def cone(m)
+    return [] if !m.list&.any? { |c| c.code == 108 && c.parameters[0] == "cono" }
+    dx, dy = { 2 => [0, 1], 8 => [0, -1], 6 => [1, 0], 4 => [-1, 0] }[m.direction]
+    [1, 2, 3].flat_map { |k| (k == 1 ? [0] : [-1, 0, 1]).map { |o| [m.x + (dx * k) + (dy * o), m.y + (dy * k) + (dx * o)] } }
+  end
+
+  # al acabar cada paso: encima de uno o en su cono, andando, explota
   def stepped
-    m = at($game_player.x, $game_player.y) or return
+    p = $game_player
+    m = at(p.x, p.y) || mines.find { |e| cone(e).include?([p.x, p.y]) } or return
     return if $game_player.mg_crouching?
     MGMoveAnim.play(:EXPLOSION, m.id, m.x, m.y)
     $game_screen.start_shake(7, 14, 12); pbMGHurtParty(HIT)

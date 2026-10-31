@@ -180,7 +180,7 @@ module MGMantis
   # la posee: destello morado, su pose y la vista distorsionada (MGWarp, hasta MGWarp.off)
   def possess(id, graphic)
     e = $game_map.events[id]
-    pose(e, graphic); e.turn_down
+    MGScene.pose(e, graphic); e.turn_down
     pbSEPlay("Saint6", 80, 50); $game_screen.start_flash(Color.new(150, 80, 200, 220), 16)
     MGWarp.on
   end
@@ -209,7 +209,7 @@ module MGMantis
       @memory_back = [m.x, m.y, m.character_name, m.direction]
       @memory_hidden = $game_map.events.values.select { |e| e.name == "Item" && !e.transparent && !e.character_name.to_s.empty? }   # (los objetos del suelo)
       (others + @memory_hidden).each { |c| c.transparent = true }
-      m.moveto(*from); pose(m, "mantis"); m.turn_right; m.instance_variable_set(:@mg_rise, 0); m.opacity = 255
+      m.moveto(*from); MGScene.pose(m, "mantis"); m.turn_right; m.instance_variable_set(:@mg_rise, 0); m.opacity = 255
       MGWarp.on
       t.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.5)
       steps = $game_map.width - 1 - from[0]                            # (hasta la pared de la derecha y, atravesandola, se va desvaneciendo)
@@ -219,7 +219,7 @@ module MGMantis
     else
       MGWarp.off
       x, y, g, d = @memory_back
-      m.moveto(x, y); pose(m, g); m.turn_generic(d); m.opacity = 255; m.through = true
+      m.moveto(x, y); MGScene.pose(m, g); m.turn_generic(d); m.opacity = 255; m.through = true
       (others + @memory_hidden).each { |c| c.transparent = false }
       t.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.5)
     end
@@ -306,12 +306,6 @@ module MGMantis
   end
 
   def stun! = (@stun_until = now + STUN if active? && @phase == 1)
-  # la pose de Meryl (o de quien sea): inconsciente, con las estrellitas girando (su charset, animado aunque este quieta)
-  def pose(e, g)                                                       # (sin animar, en su fotograma de quieto: si no, se quedaba a medio paso)
-    e.instance_variable_set(:@character_name, g); anim = g.end_with?("desmayada")
-    e.instance_variable_set(:@step_anime, anim); (e.instance_variable_set(:@pattern, e.instance_variable_get(:@original_pattern)); e.instance_variable_set(:@anime_count, 0)) if !anim
-  end
-
   def update
     return if @busy
     @busy = true
@@ -482,7 +476,7 @@ module MGMantis
   def start_phase3
     e = meryl
     spot = @tiles.select { |t| dist(t, player_xy) >= 6 && free?(*t) }.sample || @tiles.sample
-    e.moveto(*spot); pose(e, "meryl_sien"); e.turn_down
+    e.moveto(*spot); MGScene.pose(e, "meryl_sien"); e.turn_down
     @count_until = now + COUNT
   end
 
@@ -512,14 +506,14 @@ module MGMantis
         else teleport(t); @stun_until = 0
         end
       when 2
-        pose(t, "meryl_desmayada"); t.turn_down
+        MGScene.pose(t, "meryl_desmayada"); t.turn_down
         pbMessage(_INTL("Mantis: De hecho eres poderoso, pero conozco tu punto débil. ¡Meryl, colócate donde él pueda verte y sáltate la tapa de los sesos!"))
         @phase = 3; @phase_hits = 0
         start_phase3
         pbMessage(_INTL("Snake: ¡No! ¡No lo hagas! ¡Meryl!"))
       when 3
         countdown(nil)
-        pose(t, "meryl_desmayada"); t.turn_down
+        MGScene.pose(t, "meryl_desmayada"); t.turn_down
         pbMessage(_INTL("Mantis: ¡¡No!! ¡¡Imposible!! ¡¡Noo!!"))
         finish
       end
@@ -536,10 +530,10 @@ module MGMantis
     pbMessage(_INTL("Mantis: ¡Basta de juegos!"))
     m.opacity = 255
     e.moveto(*(@tiles.select { |t| dist(t, player_xy) >= 4 }.sample || @tiles.sample))
-    pose(e, "meryl_marioneta"); e.through = false; e.move_speed = MERYL_SPEED
+    MGScene.pose(e, "meryl_marioneta"); e.through = false; e.move_speed = MERYL_SPEED
     pbSEPlay("Saint6")
     pbWait(0.6)
-    pose(e, "meryl_ataca")
+    MGScene.pose(e, "meryl_ataca")
     @phase = 2; @phase_hits = 0
   end
 end

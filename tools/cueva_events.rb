@@ -18,6 +18,7 @@ SW_CAVE_EXIT = 178                        # Snake ha llegado hasta Meryl, al otr
 SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Meryl se ha metido por la grieta)
 SW_CAVE_DOOR5 = 181                       # la puerta 5, abierta
 PASILLO = 99                              # el Pasillo subterraneo, tras la puerta 5 (pasillo_events.rb)
+SW_PASS_SHOT = 184                        # alli, Meryl herida por Sniper Wolf (ya no sigue a Snake)
 PP = JSON.parse(File.read("work/blocks/pasillo_points.json"))
 CAVE_TO_PASS = CVP["north"].map(&:first).zip(PP["arrive"].map(&:first)).to_h   # columna de la puerta 5 => la de su llegada en el Pasillo
 SC = CVP["scene"]                         # (los sitios de las escenas: cueva_blocks SCENE)
@@ -102,7 +103,7 @@ def cueva_events
   # la caja los lobos ya no le hacen caso a Snake (MGGuard::WOLF_SCENT_SW)
   ox, oy = MERYL_OUT
   ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", dir: 4, switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])
-  ev[59] = event(59, "Acompanante", ox, oy, [page, page(graphic: "meryl", switch: SW_CAVE_EXIT, through: true)])
+  ev[59] = event(59, "Acompanante", ox, oy, [page, page(graphic: "meryl", switch: SW_CAVE_EXIT, through: true), page(switch: SW_PASS_SHOT)])
   # el corro: 3x2 casillas que recorren en el sentido de las agujas del reloj, cada uno en una de por medio (nunca se pisan), con algun
   # salto a la vez y un respiro entre vuelta y vuelta; si algo les corta el paso, esperan (asi no se descolocan)
   px, py = PLAY

@@ -70,7 +70,7 @@ end
 def comandante_mantis(ev)
   mx, my = CMDP["mantis"]; rx, ry = CMDP["meryl"]; sx, sy = CMDP["snake"]; hx, hy = CMDP["headache"]
   dx, dy, = CMDP["door5"]; bx, by = CMDP["bookcase"]; cx, cy = CMDP["cave"][0]
-  meryl = ->(g) { "MGMantis.pose($game_map.events[#{MERYL_EV}], '#{g}')" }   # (inconsciente, con sus estrellitas animadas)
+  meryl = ->(g) { "MGScene.pose($game_map.events[#{MERYL_EV}], '#{g}')" }   # (inconsciente, con sus estrellitas animadas)
   # 1. el pasillo corto: a dos pasos de la puerta del B1, con Meryl detras, la melodia de Mantis; ella se adelanta y le empieza a doler la
   #    cabeza, aun de pie; la presencia de Mantis (la camara, desde dentro de la sala) baja hasta ella y se arrodilla. Despues se va junto a
   #    la puerta de madera y espera a que Snake la abra
@@ -121,7 +121,7 @@ def comandante_mantis(ev)
   arcanine = "$game_map.events[57]"
   mask = ->(g) { proc {                                              # (Snake se agacha junto a Mantis y le quita o le pone la mascara)
     move -1, [:up, [:wait, 8]]
-    script "MGMantis.pose($game_map.events[#{MANTIS_EV}], '#{g}')"; se "MGS item equip"; wait 12
+    script "MGScene.pose($game_map.events[#{MANTIS_EV}], '#{g}')"; se "MGS item equip"; wait 12
     move -1, [:dir_fix_on, :down, :dir_fix_off]
   } }
   ex, ey = rx - 2, ry                                                # (Mantis, vencido, en el final: a la izquierda de Meryl)
@@ -211,7 +211,7 @@ def comandante_mantis(ev)
       script "MGPort.stop"
       script "pbBGMStop(1.0)"
       script float.(false)
-      script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{ex}, #{ey}); MGMantis.pose(e, 'mantis_tirado'); e.opacity = 255; e.turn_down"   # (tirado en el suelo, a un lado de Meryl)
+      script "e = $game_map.events[#{MANTIS_EV}]; e.moveto(#{ex}, #{ey}); MGScene.pose(e, 'mantis_tirado'); e.opacity = 255; e.turn_down"   # (tirado en el suelo, a un lado de Meryl)
       script 'MGCodec.open(:campbell, "140.85")'
       script "e = $game_map.events[#{MERYL_EV}]; e.moveto(#{rx}, #{ry}); e.turn_down"   # (tapado por el codec: Meryl, inconsciente donde
       say "Snake: Coronel, su sobrina ya no corre peligro."                              #  la noqueara, pasa a su sitio, a la derecha de Mantis)

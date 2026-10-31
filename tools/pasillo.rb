@@ -2,5 +2,6 @@
 # (Data/mg_bridges.rxdata, puentes.rb). Uso: ruby tools/pasillo.rb (despues de tools/cueva.rb)
 require_relative "blocks/blocks_map"; require_relative "pasillo_events"
 build_blocks_map(json: "work/blocks/pasillo_blocks.json", tileset_id: 44, map_id: PASILLO, name: "Underground Passage", bgm: "Cave",
-                 events: pasillo_events, switches: { SW_PASS_DOOR6 => "Pasillo: puerta 6 abierta" })
+                 events: pasillo_events, switches: { SW_PASS_DOOR6 => "Pasillo: puerta 6 abierta", SW_PASS_CROSS => "Pasillo: Meryl cruza el campo de minas",
+                                                     SW_PASS_SHOT => "Pasillo: Meryl herida (Wolf vigila)" })
 save_bridges(PASILLO, { upper: PP["upper"], arrive: PP["upper"], top: PP["stairs_top"], bottom: PP["stairs_bottom"] })
