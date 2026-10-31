@@ -46,9 +46,11 @@ def pasillo_events
     script "e = $game_map.events[#{MERYL_PASS}]; e.moveto(#{path[0][0]}, #{path[0][1] + 1}); e.turn_up"
     switch SW_PASS_CROSS, true
     move MERYL_PASS, [:up, :turn_right]
+    script "MGRadar.scene = true"                                 # (mientras hablan del radar, a la vista: JAMMING)
     say "Meryl: El lugar está minado. Yo iré delante, tú ve detrás, ¿ok?"
     say "Snake: Pero el radar no funciona. Y tampoco podemos usar el detector de minas."
     say "Meryl: Yo me encargo."
+    script "MGRadar.scene = false"
     script "MGCam.look(13, 43)"                                   # (el campo entero)
     script "$game_map.events[#{MERYL_PASS}].mg_prints = true"     # (sus huellas se quedan en el suelo helado)
     move MERYL_PASS, [:through_on] + steps + [:through_off, :turn_down]
