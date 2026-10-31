@@ -25,10 +25,8 @@ def pasillo_events
   end
   dx, dy = PP["door6"]
   card_door(ev, 3, dx, dy, 6, SW_PASS_DOOR6, 4)                  # la puerta 6 (y su lector)
-  # las 4 Claymore: Voltorb enterrados que vigilan su cono (hacia donde miran)
-  PP["mines"].each_with_index do |(x, y, mdx, mdy), i|
-    ev[30 + i] = buried_voltorb(30 + i, x, y, cone: { [0, 1] => 2, [-1, 0] => 4, [1, 0] => 6, [0, -1] => 8 }[[mdx, mdy]])
-  end
+  # las 4 Claymore: Voltorb enterrados que vigilan su cono (sus casillas: pasillo_blocks.py; con los cuatro, todo menos el camino de Meryl y la derecha)
+  PP["mines"].each_with_index { |(x, y, cells), i| ev[30 + i] = buried_voltorb(30 + i, x, y, cone: cells) }
   # Meryl: llega detras de Snake, cruza el campo y espera arriba (MERYL_WAIT); herida, tendida en el suelo
   mx, my = PP["meryl_wait"]
   ev[MERYL_PASS] = event(MERYL_PASS, "Meryl", mx, my, [page, page(graphic: "meryl", switch: SW_PASS_CROSS),

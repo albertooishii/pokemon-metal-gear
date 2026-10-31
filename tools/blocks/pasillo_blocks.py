@@ -45,16 +45,22 @@ LAMPS = [(4, 43), (23, 43)]                                                     
 COVERS = [(x, x, y, y + 1) for x in (5, 22) for y in (39, 42, 45)] + [(6, 7, 37, 37), (20, 21, 37, 37), (7, 8, 49, 49), (18, 19, 49, 49)]
                                                                                 # rejillas de desague repartidas alrededor del campo (MGS1)
 EXIT = (13, 14)                                                                 # la puerta 5 (fila 50): a la Cueva
-MERYL_WAIT = (13, 35)                                                           # donde espera Meryl tras cruzar, ya en la carretera (y donde cae)
+MERYL_WAIT = (13, 34)                                                           # donde espera Meryl tras cruzar, ya en la carretera (y donde cae)
 # las 4 Claymore del original (VGCartography) -> Voltorb enterrados que vigilan su cono, y el camino de Meryl (la captura del
 # juego), que pasa por detras o por fuera de cada cono (plano aprobado)
 MINES = {(7, 38): (0, 1), (10, 42): (-1, 0), (14, 42): (0, 1), (18, 44): (0, -1)}
 PATH = ([(13, 49), (13, 48), (13, 47)] + [(x, 47) for x in range(12, 5, -1)] + [(6, 46), (6, 45)] + [(x, 45) for x in range(7, 12)] +
         [(11, y) for y in range(44, 40, -1)] +
         [(x, 41) for x in range(12, 17)] + [(16, y) for y in range(42, 46)] + [(x, 45) for x in range(17, 21)] +
-        [(20, y) for y in range(44, 36, -1)] + [(x, 37) for x in range(19, 12, -1)] + [(13, 36), (13, 35)])
-def cone(x, y, dx, dy): return [(x + dx * k + dy * o, y + dy * k + dx * o) for k in (1, 2, 3) for o in ((0,) if k == 1 else (-1, 0, 1))]
-CONE = {c for (x, y), (dx, dy) in MINES.items() for c in cone(x, y, dx, dy)}
+        [(20, y) for y in range(44, 36, -1)] + [(x, 37) for x in range(19, 12, -1)] + [(13, 36), (13, 35), (13, 34)])
+# sus conos se reparten el campo (y el borde de la izquierda): todo menos el camino de Meryl y el atajo de la derecha (MGS1: por la derecha
+# no hay minas), asi solo se cruza siguiendo sus huellas o por alli; cada casilla, del Voltorb mas cercano que la tenga delante
+RIGHT = {(21, y) for y in range(37, 49)} | {(x, 49) for x in range(14, 23)} | {(22, y) for y in range(37, 50)}
+def owner(c):
+    front = [m for m, (dx, dy) in MINES.items() if (c[0] - m[0]) * dx + (c[1] - m[1]) * dy > 0] or list(MINES)
+    return min(front, key=lambda m: (c[0] - m[0]) ** 2 + (c[1] - m[1]) ** 2)
+CONE = (FIELD | {(5, y) for y in range(38, 47)}) - set(PATH) - RIGHT - set(MINES)
+CONES = {m: sorted(c for c in CONE if owner(c) == m) for m in MINES}
 assert not CONE & set(PATH) and not set(MINES) & set(PATH) and set(PATH) <= ROOM | ROAD and PATH[-1] == MERYL_WAIT
 
 TRENCH = PLAZA | ROAD | ROOM | set().union(*(cells(x0, y0, x1, y1) for x0, x1, y0, y1 in NICHES)) | {(x, 50) for x in EXIT}
@@ -257,7 +263,7 @@ n = F.save("pasillo", "Shadow Moses Underground Passage", walk, gswaps=gsw)
 ex = json.load(open(OUT + "pasillo_blocks.json"))["extra"]
 json.dump({"upper": sorted(UP), "stairs_top": sorted(tops), "stairs_bottom": [(x, sy1) for x in range(sx0, sx1 + 1)],
            "exit": [[x, 50] for x in EXIT], "arrive": [[x, 49] for x in EXIT], "door6": [DOOR6, BUILDING[3]],
-           "field": sorted(FIELD), "mines": [[x, y, dx, dy] for (x, y), (dx, dy) in MINES.items()], "cone": sorted(CONE), "path": PATH,
+           "field": sorted(FIELD), "mines": [[x, y, CONES[(x, y)]] for x, y in MINES], "cone": sorted(CONE), "path": PATH,
            "meryl_wait": list(MERYL_WAIT), "blood": [[x, y, ex[f"sangre_{x}_{y}"], None, None] for x, y in BLOOD], "snake_cover": [21, 37], "wolf": [7, 5], "lamps": LAMPS, "niches": NICHES},
           open(OUT + "pasillo_points.json", "w"))
 print(f"pasillo: {n} tiles")
