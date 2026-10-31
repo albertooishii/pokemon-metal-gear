@@ -31,7 +31,8 @@ STAIRS = (20, 21, 6, 8)                                                         
 BUILDING = (22, 2, 27, 9)                                                       # edificio de la torre (filas 2-9; encima, negro) con la puerta 6 abajo
 DOOR6 = 24
 LEGS = [(0, 1), (20, 21)]                                                       # patas de celosia de la torre
-DRUMS = [0, 1]                                                                  # bidones contra la torre, a la izquierda (fila 6)
+DRUMS = [(0, 6), (21, 47)]                                                      # bidones grandes como los del Muelle (2x3): contra la torre, a la
+                                                                                #   izquierda, y en la esquina de abajo a la derecha de la sala de las minas
 PLAZA = cells(0, 6, 1, 13) | cells(2, 9, 21, 13) | cells(22, 10, 27, 13) | set().union(*(cells(a, 8, b, 8) for a, b in BAYS))
 ROAD = cells(9, 14, 18, 36)                                                     # carretera (la fila 36: la rejilla transversal)
 GUTTERS = [9, 18]                                                               # rejillas de desague a los lados (filas 14-35)
@@ -41,7 +42,6 @@ FIELD = cells(6, 38, 21, 48)                                                    
 LAMPS = [(4, 43), (23, 43)]                                                     # focos de las paredes de la sala
 COVERS = [(x, x, y, y + 1) for x in (5, 22) for y in (39, 42, 45)] + [(6, 7, 37, 37), (20, 21, 37, 37), (7, 8, 49, 49), (18, 19, 49, 49)]
                                                                                 # rejillas de desague repartidas alrededor del campo (MGS1)
-ROOM_DRUM = (5, 49)                                                             # un bidon en la esquina de abajo a la izquierda (MGS1)
 EXIT = (13, 14)                                                                 # la puerta 5 (fila 50): a la Cueva
 # las 4 Claymore del original (VGCartography) -> Voltorb enterrados que vigilan su cono, y el camino de Meryl (la captura del
 # juego), que pasa por detras o por fuera de cada cono (plano aprobado)
@@ -122,9 +122,11 @@ for lx0, lx1 in LEGS:                                                           
         d.line((X0 + 6, yy, X1 - 6, yy + A), fill=C("#6c8092"), width=2); d.line((X1 - 6, yy, X0 + 6, yy + A), fill=C("#526577"), width=2)
         R(X0 + 6, yy, X1 - 6, yy + 2, "#879cae")
 F.blocked |= cells(0, 0, W - 1, 5)
-# bidones quimicos (los del Muelle) contra la torre, a la izquierda, y el de la sala de las minas
-for x, y in [(x, 6) for x in DRUMS] + [ROOM_DRUM]:
-    drum(d, C, x * A + 2, (x + 1) * A - 3, (y - 1) * A + 4, (y + 1) * A - 3); F.shadow(x * A, (y + 1) * A - 2, (x + 1) * A, 4); F.blocked.add((x, y))
+# bidones quimicos grandes (los del Muelle)
+sh = Image.new("RGBA", (AW, AH), (0, 0, 0, 0))
+for x, y in DRUMS: ImageDraw.Draw(sh).ellipse((x * A + 3, (y + 3) * A - 7, (x + 2) * A + 1, (y + 3) * A + 2), fill=(8, 12, 22, 100))   # su sombra
+F.obj.alpha_composite(sh)
+for x, y in DRUMS: drum(d, C, x * A + 2, (x + 2) * A - 3, y * A + 4, (y + 3) * A - 2); F.blocked |= cells(x, y, x + 1, y + 2)   # (contra la pared: enteros)
 # edificio de la torre (MGS1), como los bloques de hormigon del Helipuerto: su techo (losas con nieve; mira hacia arriba: claro),
 # su canto con luz y su pared, en sombra y mas oscura abajo, con la puerta 6 (tarjeta de nivel 6: la hoja es un evento), su placa,
 # su lector y un foco; encima, el vacio
