@@ -62,7 +62,10 @@ module MGKonami
            "Meryl: Mientras haya guardias en el hangar no puedo acercarme a su panel. En cuanto no quede ninguno en pie, la abriré y contactaré con usted."]
   OPEN = ["Meryl: La puerta de carga ya está abierta. Si sale por ahí y va hacia el norte, llegará al Almacén de Cabezas Nucleares, donde tienen retenido al Dr. Emmerich."]   # (MGS1)
   SW_CARGA = 132                                                       # Meryl ya ha abierto la puerta de carga (hangar_events.rb)
+  SW_MET = 168                                                         # Snake y Meryl ya se han encontrado en el aseo del B1 (almacen_b1_events.rb)
   module_function
+
+  def disguised? = $game_switches[SW_CARGA] && !$game_switches[SW_MET]   # disfrazada de soldado (con el pasamontanas): de la puerta de carga al aseo
 
   def found? = $PokemonGlobal&.mg_meryl_freq
   # al terminar el codigo, el menu que abre su ultimo boton va directo a la llamada de Meryl (pbShowCommands, pausa.rb)
@@ -108,8 +111,9 @@ MenuHandlers.add(:pause_menu, :meryl, {
     menu.pbHideMenu
     if MGRadar.static?
       pbMessage(_INTL("Snake: ... Solo se oye estática. Aquí abajo hay demasiadas interferencias."))
-    elsif ($game_switches[166] && !$game_switches[168]) ||               # tras cortarse su llamada en el laboratorio, hasta encontrarla, y
-          ($game_switches[174] && !$game_switches[172])                  #   mientras Mantis la controla (o esta inconsciente): no contesta
+    elsif ($game_switches[166] && !$game_switches[168]) ||               # tras cortarse su llamada en el laboratorio, hasta encontrarla,
+          ($game_switches[174] && !$game_switches[172]) ||               #   mientras Mantis la controla (o esta inconsciente) y desde que
+          $game_switches[MGWolf::SW_SHOT]                                #   la hiere Sniper Wolf en el Pasillo subterraneo: no contesta
       pbMessage(_INTL("Snake: ... No contesta."))
     elsif $game_switches[168] && MGFollow.ev                             # va detras de Snake: le contesta en persona (easter egg nuestro)
       pbMessage(_INTL("Snake: Meryl, ¿me recibes?"))
@@ -119,7 +123,7 @@ MenuHandlers.add(:pause_menu, :meryl, {
       pbMessage(_INTL("Meryl: Si quieres hablar conmigo, date la vuelta. Las pilas del códec no son infinitas."))
       pbMessage(_INTL("Snake: <fs=21>La costumbre...</fs>"))
     elsif $PokemonGlobal.mg_meryl_call && (l = MGPause.zone_lines(:meryl))   # lo que dice en esta zona: disfrazada, se quita el
-      masked = $game_switches[MGKonami::SW_CARGA]                        #   pasamontanas para hablar y se lo vuelve a poner al colgar
+      masked = MGKonami.disguised?                                       #   pasamontanas para hablar y se lo vuelve a poner al colgar
       (menu.mg_face(:meryl); pbWait(0.4)) if masked
       MGPause.say_lines(:meryl, l)
       (menu.mg_face(:meryl_mask); pbWait(0.4)) if masked

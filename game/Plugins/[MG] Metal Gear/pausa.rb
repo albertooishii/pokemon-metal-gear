@@ -486,9 +486,9 @@ class PokemonPauseMenu_Scene
     return if @shown == name
     @shown = name
     c = MGPause.contact_for(name)
-    masked = !$PokemonGlobal.mg_meryl_call || $game_switches[132]                       # (con el pasamontanas hasta que se lo quita
-    who = c&.first == :meryl && masked ? :meryl_mask : c&.first                          #   y otra vez, disfrazada, desde que abre la
-                                                                                         #   puerta de carga: hangar_events.rb)
+    masked = !$PokemonGlobal.mg_meryl_call || MGKonami.disguised?                       # (con el pasamontanas hasta que se lo quita
+    who = c&.first == :meryl && masked ? :meryl_mask : c&.first                          #   y otra vez, disfrazada, de la puerta de
+                                                                                         #   carga al aseo del B1: MGKonami.disguised?)
     @sprites["left"].bitmap = who ? RPG::Cache.picture("codec_#{who}") : @static
     @sprites["freq"].bitmap&.dispose if @sprites["freq"].bitmap
     @sprites["freq"].bitmap = MGCodec.freq_bitmap(freq || (c ? c[1] : "---.--"))
