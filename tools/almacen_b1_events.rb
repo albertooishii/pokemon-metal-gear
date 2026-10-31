@@ -12,6 +12,8 @@ SW_B1O_MEN, SW_B1O_WOMEN = 164, 165                              # las puertas d
 SW_B1O_MERYL = 166                                               # la vuelta al B1 tras el Ninja (Meryl disfrazada; lo activara esa escena, pendiente)
 SW_B1O_MERYL_RUN, SW_B1O_MERYL_MET = 167, 168                    # Meryl ha visto a Snake y se ha metido en el aseo; ya se han encontrado (te sigue)
 SW_B1O_MERYL_IN = 170                                            # Meryl ha entrado en el aseo (hasta entonces, su puerta no se abre: siempre llega antes)
+SW_MERYL_SHOT = 184                                              # Sniper Wolf ha herido a Meryl (pasillo_events SW_PASS_SHOT): Johnny, en el aseo de caballeros
+JOHNNY_WC = [6, 5]                                               # (el vater de la derecha)
 MERYL_EGG_SECS = 6                                               # si Snake entra en el aseo antes de esto, la pilla cambiandose (easter egg de MGS1)
 AB1 = JSON.parse(File.read("work/blocks/almacen_b1_points.json"))
 
@@ -105,6 +107,9 @@ def meryl_return_events(ev)
       script "$game_temp.instance_variable_set(:@mg_meryl_egg, System.uptime - ($game_temp.instance_variable_get(:@mg_meryl_t) || -99) < #{MERYL_EGG_SECS})"
       self_switch "A", true }),
     page(self_sw: "A")])
+  # Johnny, sentado en el vater de la derecha del aseo de caballeros (como en el lavabo del B1 de la carcel: b1_events), atiende la tienda
+  # de placas (tienda.rb) desde que Sniper Wolf hiere a Meryl: asi esta en dos sitios, como el buhonero de Resident Evil 4
+  ev[48] = event(48, "Johnny", *JOHNNY_WC, [page, page(graphic: "johnny_wc_frente", dir: 2, switch: SW_MERYL_SHOT, list: cmds { script "MGTags.shop" })])
   ev[47] = event(47, "Uniforme", *UNIFORM, [page,
     page(graphic: "uniforme_vater", switch: SW_B1O_MERYL_IN, list: cmds {
       whisper "Snake", "Un uniforme de soldado... tirado en el váter."
