@@ -31,8 +31,8 @@ STAIRS = (20, 21, 6, 8)                                                         
 BUILDING = (22, 2, 27, 9)                                                       # edificio de la torre (filas 2-9; encima, negro) con la puerta 6 abajo
 DOOR6 = 24
 LEGS = [(0, 1), (20, 21)]                                                       # patas de celosia de la torre
-DRUMS = [(0, 6), (21, 47)]                                                      # bidones grandes como los del Muelle (2x3): contra la torre, a la
-                                                                                #   izquierda, y en la esquina de abajo a la derecha de la sala de las minas
+DRUMS = [(0, 6), (5, 47)]                                                       # bidones grandes como los del Muelle (2x3): contra la torre, a la
+                                                                                #   izquierda, y en la esquina de abajo a la izquierda de la sala de las minas
 PLAZA = cells(0, 6, 1, 13) | cells(2, 9, 21, 13) | cells(22, 10, 27, 13) | set().union(*(cells(a, 8, b, 8) for a, b in BAYS))
 ROAD = cells(9, 14, 18, 36)                                                     # carretera (la fila 36: la rejilla transversal)
 GUTTERS = [9, 18]                                                               # rejillas de desague a los lados (filas 14-35)
@@ -46,7 +46,7 @@ EXIT = (13, 14)                                                                 
 # las 4 Claymore del original (VGCartography) -> Voltorb enterrados que vigilan su cono, y el camino de Meryl (la captura del
 # juego), que pasa por detras o por fuera de cada cono (plano aprobado)
 MINES = {(7, 38): (0, 1), (10, 42): (-1, 0), (14, 42): (0, 1), (18, 44): (0, -1)}
-PATH = ([(x, 49) for x in range(13, 5, -1)] + [(6, 48)] + [(x, 47) for x in range(6, 12)] + [(11, y) for y in range(46, 40, -1)] +
+PATH = ([(x, 49) for x in range(13, 6, -1)] + [(7, 48)] + [(x, 47) for x in range(7, 12)] + [(11, y) for y in range(46, 40, -1)] +
         [(x, 41) for x in range(12, 17)] + [(16, y) for y in range(42, 46)] + [(x, 45) for x in range(17, 21)] +
         [(20, y) for y in range(44, 36, -1)] + [(x, 37) for x in (19, 18, 17)])
 def cone(x, y, dx, dy): return [(x + dx * k + dy * o, y + dy * k + dx * o) for k in (1, 2, 3) for o in ((0,) if k == 1 else (-1, 0, 1))]
