@@ -536,5 +536,6 @@ MapPosition = 0,13,7
 Name = Pasillo subterráneo
 Outdoor = true
 ShowArea = true
+Weather = MGColdWind,100
 BattleBack = heliport
 MapPosition = 0,13,6
