@@ -12,7 +12,7 @@ require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PAS
 SW_PASS_DOOR6 = 182                       # la puerta 6 (Torre de comunicaciones A), abierta
 SW_PASS_CROSS = 183                       # Meryl ha cruzado el campo de minas (espera arriba)
 MERYL_PASS, WOLF_PASS = 20, 21            # (MGWolf::MERYL_EV, WOLF_EV; SW_PASS_SHOT, MGWolf::SW_SHOT)
-HURT = "meryl_desmayada"                  # Meryl tendida (PROVISIONAL: meryl_herida, la misma sin estrellitas, pendiente de aprobar)
+HURT = "meryl_herida"                     # Meryl tendida, herida (tools/meryl_mantis.py: la de desmayada, sin estrellitas)
 DIRS = { [0, 1] => :down, [0, -1] => :up, [1, 0] => :right, [-1, 0] => :left }
 
 def pasillo_events

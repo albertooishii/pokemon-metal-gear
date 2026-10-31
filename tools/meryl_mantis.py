@@ -7,13 +7,15 @@ por una Poke Ball. Cada una, un charset de una sola pose (los 16 fotogramas igua
   meryl_sien      : controlada, la cabeza gacha y la Poke Ball en la sien (con los ojos blancos)    (3C)
   meryl_marioneta : levantada por Mantis, colgando de hilos como una marioneta                     (4A)
   meryl_desmayada : inconsciente en el suelo                                                        (5A)
+                    (sus estrellitas girando: tools/gemini/to_down.py --estrellas)
+  meryl_herida    : la misma, herida por Sniper Wolf en el Pasillo subterraneo (sin estrellitas)
 Fuentes en work/backup_sprites/meryl_mantis/ (las aprobadas). Uso: python3 tools/meryl_mantis.py [--install]"""
 import sys
 from PIL import Image
 SRC = "work/backup_sprites/meryl_mantis/"
 OUT = "game/Graphics/Characters/" if "--install" in sys.argv else "work/capturas/"
-for name in ("rodillas", "ataca", "sien", "marioneta", "desmayada"):
-    f = Image.open(f"{SRC}{name}.png").convert("RGBA")                           # (32x32 de arte)
+for name, src in (("rodillas",) * 2, ("ataca",) * 2, ("sien",) * 2, ("marioneta",) * 2, ("desmayada",) * 2, ("herida", "desmayada")):
+    f = Image.open(f"{SRC}{src}.png").convert("RGBA")                            # (32x32 de arte)
     sheet = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
     for i in range(16): sheet.alpha_composite(f, ((i % 4) * 32, (i // 4) * 32))
     sheet.resize((256, 256), Image.NEAREST).save(f"{OUT}meryl_{name}.png"); print("meryl_" + name)
