@@ -13,8 +13,8 @@ from PIL import Image, ImageDraw, ImageFilter
 from sotano import Floor, A, cells, OUT, lerp
 from nieve import hexc, periodic, CONC, panel_wall, concrete_slab, drum
 from acantilado import wall_band
-import bw_cave
-from paintlib import rng
+from scipy import ndimage
+from paintlib import rng, dither_levels
 from compuerta import exit_gap
 from hangar_rooms import Room
 from pasarela import flight_up, grating, deck_face
@@ -39,6 +39,9 @@ NICHES = [(7, 8, 19, 21), (7, 8, 27, 29), (19, 20, 22, 24), (19, 20, 30, 32)]   
 ROOM = cells(5, 37, 22, 49)                                                     # sala del campo de minas, con su borde de hormigon
 FIELD = cells(6, 38, 21, 48)                                                    # el rectangulo de tierra helada
 LAMPS = [(4, 43), (23, 43)]                                                     # focos de las paredes de la sala
+COVERS = [(x, x, y, y + 1) for x in (5, 22) for y in (39, 42, 45)] + [(6, 7, 37, 37), (20, 21, 37, 37), (7, 8, 49, 49), (18, 19, 49, 49)]
+                                                                                # rejillas de desague repartidas alrededor del campo (MGS1)
+ROOM_DRUM = (5, 49)                                                             # un bidon en la esquina de abajo a la izquierda (MGS1)
 EXIT = (13, 14)                                                                 # la puerta 5 (fila 50): a la Cueva
 # las 4 Claymore del original (VGCartography) -> Voltorb enterrados que vigilan su cono, y el camino de Meryl (la captura del
 # juego), que pasa por detras o por fuera de cada cono (plano aprobado)
@@ -76,24 +79,27 @@ valley = cmask(TRENCH)
 walls_v = valley | cmask(cells(0, 3, W - 1, 8) | cells(22, 9, 27, 9))                               # (arriba, la torre: sin muros)
 road_c = tiled(CONC, ox=32)                                                     # (juntas de las losas en los bordes de las rejillas)
 G[valley] = road_c[valley]
-fm = cmask(FIELD)                                                               # el campo: el suelo helado de la Cueva Glaciada de Anil (la mancha
-ICEF = [[2296, 2297, 2298], [2304, 2305, 2306], [2312, 2313, 2314]]             #   de 3x3, con sus bordes sobre el hormigon), que no resbala y deja
-ri = rng(214)                                                                   #   huellas (etiqueta :Prints, huellas.rb); por dentro, sus tres
-for x, y in sorted(FIELD):                                                      #   piezas enteras, al azar (sin cuadricula)
-    inner = all((x + dx, y + dy) in FIELD for dx in (-1, 0, 1) for dy in (-1, 0, 1))
-    t = bw_cave.piece(int(ri.choice((2305, 2308, 2309)))) if inner else np.asarray(bw_cave.blob(FIELD, ICEF, {}, x, y))
-    t = bw_cave.desat(t).astype(float); al = t[..., 3:4] / 255
-    cell = G[y * A:(y + 1) * A, x * A:(x + 1) * A]; cell[:] = (cell * (1 - al) + t[..., :3] * al).astype(np.uint8)
+fm = cmask(FIELD)                                                               # el campo: el mismo hormigon, helado (MGS1: escarcha clara a manchas
+fx0, fy0 = min(x for x, _ in FIELD) * A, min(y for _, y in FIELD) * A          #   grandes y suaves, sin repetirse, que se desvanece en el borde);
+fw, fh = (max(x for x, _ in FIELD) + 1) * A - fx0, (max(y for _, y in FIELD) + 1) * A - fy0   #   no resbala y deja huellas (huellas.rb:
+fr = ndimage.gaussian_filter(rng(214).random((fh, fw)), 10); fr = (fr - fr.min()) / (fr.max() - fr.min())   #   etiqueta :Prints)
+edge = np.minimum.outer(np.minimum(np.arange(fh), np.arange(fh)[::-1]), np.minimum(np.arange(fw), np.arange(fw)[::-1]))
+fv = np.clip((fr - 0.3) / 0.55, 0, 1) * np.clip(edge / 6, 0, 1)               # (en 4 tonos con tramado: pixel art, nada borroso)
+fa = np.array([0.0, 0.3, 0.45, 0.6])[dither_levels(0.25 + fv * 0.75, 4, 0.8) * (edge > 0)][..., None]
+blk = G[fy0:fy0 + fh, fx0:fx0 + fw].astype(float)
+G[fy0:fy0 + fh, fx0:fx0 + fw] = (blk * (1 - fa) + np.array(hexc("#a9b7c9")) * fa).astype(np.uint8)
 F.prints |= FIELD
-for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 27, 10, 13)):   # rejillas de desague: marco con luz,
-    X0, X1, Y0, Y1 = x0 * A + 2, (x1 + 1) * A - 2, y0 * A, (y1 + 1) * A                       #   hueco oscuro y barrotes de acero
-    G[Y0:Y1, X0:X1] = hexc("#6f7889"); G[Y0:Y1, X0 + 1:X1 - 1] = hexc("#161b22")
-    vertical = y1 - y0 > x1 - x0
+def grate(X0, Y0, X1, Y1, ends=False):                                          # rejilla de desague (px): marco con luz, hueco oscuro y barrotes de
+    vertical = Y1 - Y0 > X1 - X0                                                #   acero (ends: tambien con marco arriba y abajo, una tapa suelta)
+    G[Y0:Y1, X0:X1] = hexc("#6f7889"); G[Y0 + ends:Y1 - ends, X0 + 1:X1 - 1] = hexc("#161b22")
     for k in range((Y0 if vertical else X0) + 2, (Y1 if vertical else X1) - 1, 3):
         if vertical: G[k, X0 + 1:X1 - 1] = hexc("#4f5868")
-        else: G[Y0 + 1:Y1 - 1, k] = hexc("#4f5868")
+        else: G[Y0 + ends:Y1 - ends, k] = hexc("#4f5868")
     if vertical: G[Y0:Y1, X0] = hexc("#8a94a4")
     else: G[Y0, X0:X1] = hexc("#8a94a4")
+for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 27, 10, 13)):   # las de la carretera y la explanada
+    grate(x0 * A + 2, y0 * A, (x1 + 1) * A - 2, (y1 + 1) * A)
+for x0, x1, y0, y1 in COVERS: grate(x0 * A + 3, y0 * A + 3, (x1 + 1) * A - 3, (y1 + 1) * A - 3, True)   # las de alrededor del campo
 wall_band(G, walls_v, FACE, (tiled(CONC, ox=32).astype(int) * 1.55).clip(0, 255).astype(np.uint8))
 G[:BUILDING[1] * A, BUILDING[0] * A:] = hexc("#07090d")                         # (encima del edificio, el vacio)
 F.G[:] = G
@@ -116,9 +122,9 @@ for lx0, lx1 in LEGS:                                                           
         d.line((X0 + 6, yy, X1 - 6, yy + A), fill=C("#6c8092"), width=2); d.line((X1 - 6, yy, X0 + 6, yy + A), fill=C("#526577"), width=2)
         R(X0 + 6, yy, X1 - 6, yy + 2, "#879cae")
 F.blocked |= cells(0, 0, W - 1, 5)
-# bidones quimicos (los del Muelle) contra la torre, a la izquierda
-for x in DRUMS: drum(d, C, x * A + 2, (x + 1) * A - 3, 5 * A + 4, 7 * A - 3); F.shadow(x * A, 7 * A - 2, (x + 1) * A, 4)
-F.blocked |= {(x, 6) for x in DRUMS}
+# bidones quimicos (los del Muelle) contra la torre, a la izquierda, y el de la sala de las minas
+for x, y in [(x, 6) for x in DRUMS] + [ROOM_DRUM]:
+    drum(d, C, x * A + 2, (x + 1) * A - 3, (y - 1) * A + 4, (y + 1) * A - 3); F.shadow(x * A, (y + 1) * A - 2, (x + 1) * A, 4); F.blocked.add((x, y))
 # edificio de la torre (MGS1), como los bloques de hormigon del Helipuerto: su techo (losas con nieve; mira hacia arriba: claro),
 # su canto con luz y su pared, en sombra y mas oscura abajo, con la puerta 6 (tarjeta de nivel 6: la hoja es un evento), su placa,
 # su lector y un foco; encima, el vacio
