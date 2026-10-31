@@ -26,11 +26,11 @@ PILLARS = [2, 8, 13, 19]                                                        
 BAYS = [(3, 7), (9, 12), (14, 18)]                                              # recovecos entre pilares: su fila de abajo (8) se pisa
 SHUTTERS = [(4, 6), (10, 11)]                                                   # persianas cerradas al fondo de los dos primeros (MGS1)
 STAIRS = (20, 21, 6, 8)                                                         # escalera de la pasarela (columnas, filas de arriba a abajo)
-BUILDING = (22, 4, 27, 7)                                                       # edificio de la torre (su cara, filas 4-7) con la puerta 6
+BUILDING = (22, 2, 27, 9)                                                       # edificio de la torre (filas 2-9; encima, negro) con la puerta 6 abajo
 DOOR6 = 24
 LEGS = [(0, 1), (20, 21)]                                                       # patas de celosia de la torre
 DRUMS = [0, 1]                                                                  # bidones contra la torre, a la izquierda (fila 6)
-PLAZA = cells(0, 6, 1, 13) | cells(2, 9, 27, 13) | cells(22, 8, 27, 8) | set().union(*(cells(a, 8, b, 8) for a, b in BAYS))
+PLAZA = cells(0, 6, 1, 13) | cells(2, 9, 21, 13) | cells(22, 10, 27, 13) | set().union(*(cells(a, 8, b, 8) for a, b in BAYS))
 ROAD = cells(9, 14, 18, 36)                                                     # carretera (la fila 36: la rejilla transversal)
 GUTTERS = [9, 18]                                                               # rejillas de desague a los lados (filas 14-35)
 NICHES = [(7, 8, 19, 21), (7, 8, 27, 29), (19, 20, 22, 24), (19, 20, 30, 32)]   # entrantes de los muros (x0, x1, y0, y1)
@@ -71,12 +71,12 @@ for tx in (7, 17, 31, 41):
     for ty in (7, 22, 37): FACE[ty:ty + 2, tx:tx + 2] = hexc("#2a2f38")               # agujeros de los latiguillos
 FACE = FACE.clip(0, 255)
 valley = cmask(TRENCH)
-walls_v = valley | cmask(cells(0, 3, W - 1, 8))                                 # (arriba, la torre: sin muros)
+walls_v = valley | cmask(cells(0, 3, W - 1, 8) | cells(22, 9, 27, 9))                               # (arriba, la torre: sin muros)
 road_c = tiled(CONC, ox=32)                                                     # (juntas de las losas en los bordes de las rejillas)
 G[valley] = road_c[valley]
 fm = cmask(FIELD)                                                               # el campo: tierra cubierta de nieve (en ella quedan
 G[fm] = tiled(SNOW)[fm]                                                         #   las huellas: huellas.rb)
-for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 27, 8, 13)):   # rejillas de desague: marco con luz,
+for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 27, 10, 13)):   # rejillas de desague: marco con luz,
     X0, X1, Y0, Y1 = x0 * A + 2, (x1 + 1) * A - 2, y0 * A, (y1 + 1) * A                       #   hueco oscuro y barrotes de acero
     G[Y0:Y1, X0:X1] = hexc("#6f7889"); G[Y0:Y1, X0 + 1:X1 - 1] = hexc("#161b22")
     vertical = y1 - y0 > x1 - x0
@@ -86,13 +86,15 @@ for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 2
     if vertical: G[Y0:Y1, X0] = hexc("#8a94a4")
     else: G[Y0, X0:X1] = hexc("#8a94a4")
 wall_band(G, walls_v, FACE, (tiled(CONC, ox=32).astype(int) * 1.55).clip(0, 255).astype(np.uint8))
+G[:BUILDING[1] * A, BUILDING[0] * A:] = hexc("#07090d")                         # (encima del edificio, el vacio)
 F.G[:] = G
 
 # =============================== OBJETOS ===============================
 # base de la Torre de comunicaciones A (MGS1): paneles de acero como la fachada del Helipuerto, dos patas de celosia y las
 # grandes cruces entre ellas, con una viga encima de la pasarela
-panel_wall(R, 0, 0, AW, 6 * A, "#4b5361", "#5a6372", "#323844", 48)
-R(0, 6 * A - 4, AW, 6 * A, "#262b34")
+TW = BUILDING[0] * A                                                            # (hasta el edificio de la puerta 6)
+panel_wall(R, 0, 0, TW, 6 * A, "#4b5361", "#5a6372", "#323844", 48)
+R(0, 6 * A - 4, TW, 6 * A, "#262b34")
 def beam(x0, y0, x1, y1, w=7):                                                  # viga de acero en diagonal: canto de arriba con luz
     d.line((x0, y0, x1, y1), fill=C("#3a4250"), width=w); d.line((x0, y0 - w // 2, x1, y1 - w // 2), fill=C("#7d8796"), width=1)
 L0, L1 = (LEGS[0][1] + 1) * A, LEGS[1][0] * A
@@ -109,10 +111,12 @@ F.blocked |= cells(0, 0, W - 1, 5)
 # bidones quimicos (los del Muelle) contra la torre, a la izquierda
 for x in DRUMS: drum(d, C, x * A + 2, (x + 1) * A - 3, 5 * A + 4, 7 * A - 3); F.shadow(x * A, 7 * A - 2, (x + 1) * A, 4)
 F.blocked |= {(x, 6) for x in DRUMS}
-# edificio de la torre (MGS1): fachada de paneles con la puerta 6 (tarjeta de nivel 6: la hoja es un evento), su placa, su
-# lector y un foco
+# edificio de la torre (MGS1): fachada de paneles en dos plantas, con la puerta 6 abajo (tarjeta de nivel 6: la hoja es un evento),
+# su placa, su lector y un foco; encima, su tapa y el vacio
 bx0, by0, bx1, by1 = BUILDING
-panel_wall(R, bx0 * A, by0 * A, (bx1 + 1) * A, (by1 + 1) * A, "#515a68", "#626b7b", "#363c48", 32)
+panel_wall(R, bx0 * A, by0 * A, (bx1 + 1) * A, (by1 - 3) * A, "#56606e", "#68717f", "#3a414d", 32)
+panel_wall(R, bx0 * A, (by1 - 3) * A, (bx1 + 1) * A, (by1 + 1) * A, "#515a68", "#626b7b", "#363c48", 32)
+R(bx0 * A, (by1 - 3) * A - 1, (bx1 + 1) * A, (by1 - 3) * A + 2, "#8a94a4")         # (la junta entre plantas, con luz)
 R(bx0 * A, (by1 + 1) * A - 4, (bx1 + 1) * A, (by1 + 1) * A, "#272c35")
 R(bx0 * A, by0 * A - 7, (bx1 + 1) * A, by0 * A, "#6d7787"); R(bx0 * A, by0 * A - 7, (bx1 + 1) * A, by0 * A - 5, "#dfe6ef")   # su tapa (con nieve)
 R(bx0 * A, by0 * A, (bx1 + 1) * A, by0 * A + 2, "#8a94a4")                       #   y su canto con luz
@@ -121,7 +125,7 @@ F.blocked |= cells(bx0, by0, bx1, by1)
 F.door_gaps([(DOOR6, by1)])
 R(DOOR6 * A, (by1 - 1) * A + 2, (DOOR6 + 1) * A, (by1 + 1) * A, (14, 17, 20, 255))   # (su hueco, oscuro: lo tapa la hoja)
 Room.plaque(F, DOOR6 * A + 4, (by1 - 2) * A + 3, 6); F.reader((DOOR6 + 1) * A + 2, (by1 + 1) * A - 34)
-lx, ly = 26 * A, 5 * A                                                          # foco (el de la fachada del Helipuerto)
+lx, ly = 26 * A, (by1 - 2) * A                                                       # foco (el de la fachada del Helipuerto)
 R(lx + 3, ly + 2, lx + 13, ly + 9, "#22272f"); R(lx + 4, ly + 3, lx + 12, ly + 8, "#ece6b8"); R(lx + 7, ly + 9, lx + 9, ly + 15, "#3a404b")
 
 # la pasarela de Wolf (pasarela.py, como la del almacen): su cara de acero (3 de alto), con los pilares a ras y, entre ellos,
