@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from sotano import Floor, A, SLAB, cells, OUT, lerp, hexc, ramp, periodic
 from paintlib import dither_levels, rng
 from hangar_rooms import Room, GRATE
-from compuerta import draw_gate
+from compuerta import draw_gate, exit_gap
 from pasarela import flight_up, grating, deck_face
 import barandilla
 
@@ -148,12 +148,7 @@ R(29 * A, 30 * A - 3, 31 * A, 30 * A, "#2a3137")
 for x in (29, 30): F.shadow(x * A, 30 * A, (x + 1) * A)
 F.blocked -= cells(29, 30, 30, 30)
 # compuerta del Canon (abierta, como la salida de la puerta de carga): hueco oscuro y felpudo de rayas
-ex0, ex1, ey = GATE[0] * A, (GATE[1] + 1) * A, 40 * A
-for k, yy in enumerate(range(ey, ey + A)): R(ex0, yy, ex1, yy + 1, lerp("#2b3338", "#0d1116", k / (A - 1)))
-R(ex0 - 3, ey, ex0, ey + A, "#3c464d"); R(ex1, ey, ex1 + 3, ey + A, "#3c464d")
-for xx in range(ex0, ex1):
-    for yy in range(39 * A + 9, 40 * A): d.point((xx, yy), fill=C("#9c8740" if ((xx + yy) // 4) % 2 == 0 else "#2a2e2c"))
-R(ex0, 39 * A + 8, ex1, 39 * A + 9, "#6b777c")
+exit_gap(R, d, C, GATE[0] * A, (GATE[1] + 1) * A, 40 * A)
 
 # =============================== 2F Y ESCALERAS ===============================
 grating(U, None, UP, UP)                                                        # rejilla maciza (debajo hay muro)

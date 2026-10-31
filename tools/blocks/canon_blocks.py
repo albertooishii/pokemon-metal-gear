@@ -15,7 +15,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, cells, OUT
 from nieve import hexc, periodic, SNOW, snow_grass
-from compuerta import gate_swaps
+from compuerta import gate_swaps, exit_gap
+from acantilado import cliff_walls
 from paintlib import rng
 
 OX = 7                                                                                  # columnas que se anadieron a la izquierda (la zona de
@@ -72,34 +73,10 @@ def recolor(l):
     l = np.clip(l, 0, 1) * (len(STOPS) - 1); i = np.minimum(l.astype(int), len(STOPS) - 2); f = (l - i)[..., None]
     return np.array(STOPS)[i] * (1 - f) + np.array(STOPS)[i + 1] * f
 FACE_TILE = recolor(lum)                                                                # (43, 16, 3)
-FT_H = FACE_TILE.shape[0]
-# las paredes del canon, como los acantilados de Pokemon B/N: lo alto, de nieve (con su canto); donde el valle queda al
-# sur, la cara de roca del kit; a los lados, una tira de esa roca en sombra
-out = ~valley
-dist_valley = ndimage.distance_transform_edt(out)                                       # (px hasta el valle)
-SW = 28                                                                                 # ancho de las paredes de los lados (px)
-base = ndimage.binary_dilation(valley, structure=np.ones((1, 2 * SW + 1), bool))        # el valle y sus paredes de los lados: sobre
-FH = FT_H + 3                                                                           #   todo ello sube la cara (asi dobla la esquina)
-face = np.zeros((AH, AW), bool); depth = np.zeros((AH, AW), int)                       # (canto de nieve + la cara del kit)
-for k in range(1, FH + 1):
-    m = np.roll(base, -k, 0) & ~base & ~face; face |= m; depth[m] = k
-ys, xs = np.nonzero(face)
-row = FH - depth[ys, xs] - 3                                                            # fila de la cara (0 arriba)
-inside = row >= 0
-G[ys[inside], xs[inside]] = FACE_TILE[row[inside], xs[inside] % 16].astype(np.uint8)
-G[ys[~inside], xs[~inside]] = np.array(hexc("#eef3f9"))                                 # canto de nieve
-G[ys[row == -1], xs[row == -1]] = np.array(hexc("#c3cddb"))
-side = np.zeros((AH, AW), int)                                                          # los lados: la pared que cae al valle, en roca                                                          #   (px hasta el valle, 1..SW), mas oscura abajo
-for k in range(SW, 0, -1):
-    for sx in (1, -1): side[np.roll(valley, sx * k, 1) & out & ~face] = k
-sy, sx_ = np.nonzero(side)
-G[sy, sx_] = (FACE_TILE[sy % FT_H, (sx_ + sy // FT_H * 5) % 16] * (0.6 + 0.4 * side[sy, sx_] / SW)[:, None]).astype(np.uint8)
-rim = out & ~face & (side == 0) & ndimage.binary_dilation(side > 0, iterations=1); G[rim] = hexc("#eef3f9")   # su canto de nieve
-foot = valley & np.roll(face, 1, 0); G[foot] = hexc("#4b5872")                         # el pie de la pared
-for k in range(1, 5):
-    sh = valley & np.roll(face, k, 0) & ~foot; G[sh] = (G[sh] * (0.84 + 0.035 * k)).astype(np.uint8)   # su sombra al suelo
-low = valley & ~np.roll(valley, -1, 0) & ~face; low[-1] = False                                         # donde lo alto queda al sur: su canto
-G[np.roll(low, 1, 0) & out] = hexc("#eef3f9"); G[np.roll(low, 2, 0) & out] = hexc("#c3cddb")
+# las paredes del canon, como los acantilados de Pokemon B/N (acantilado.py): lo alto, de nieve (con su canto); donde el
+# valle queda al sur, la cara de roca del kit; a los lados, una tira de esa roca en sombra
+dist_valley = ndimage.distance_transform_edt(~valley)                                     # (px hasta el valle)
+face, _ = cliff_walls(G, valley, FACE_TILE)
 F.G[:] = G
 
 # =============================== OBJETOS ===============================
@@ -267,12 +244,7 @@ for cx0, cx1 in ((OX + 13, GATE[0] - 1), (GATE[1] + 1, OX + 20)):
     R(X0, gy, X1, gy + A, "#5d6873"); R(X0, gy, X1, gy + 5, "#e8eef5"); R(X0, gy + 5, X1, gy + 6, "#aeb9c7")   # tapa con nieve
     R(X0, gy + 6, X1, gy + 7, "#7a8692")
     F.blocked |= cells(cx0, H - 1, cx1, H - 1)
-for k, yy in enumerate(range(gy, gy + A)): R(gx0, yy, gx1, yy + 1, lerp("#2b3338", "#0d1116", k / (A - 1)))
-R(gx0 - 3, gy, gx0, gy + A, "#3c464d"); R(gx1, gy, gx1 + 3, gy + A, "#3c464d")
-for xx in range(gx0, gx1):
-    for yy in range(gy - 7, gy):
-        d.point((xx, yy), fill=C("#9c8740" if ((xx + yy) // 4) % 2 == 0 else "#2a2e2c"))
-R(gx0, gy - 8, gx1, gy - 7, "#6b777c")
+exit_gap(R, d, C, gx0, gx1, gy)
 
 # se pisa lo que se ve de valle (casi entera la casilla), no lo tapado
 cov = valley.reshape(H, A, W, A).mean(axis=(1, 3))

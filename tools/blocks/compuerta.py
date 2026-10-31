@@ -42,3 +42,12 @@ def gate_swaps(F, cx0, cx1, cy1, cells, floor=("#3b454a", "#56616a", "#2f383d"))
     F.obj = before; F.d = ImageDraw.Draw(F.obj)
     draw_gate(F.R, F.d, F.C, cx0, cx1, cy1, 0, floor)
     return {f"gate{k}_{x}_{y}": (x, y, fr[y * A:(y + 1) * A, x * A:(x + 1) * A]) for k, fr in enumerate(frames, 1) for x, y in sorted(cells)}
+
+# la compuerta abierta como la salida de un interior de Pokemon (la de la puerta de carga en el Canon, la del Canon en el
+# almacen): hueco oscuro de gx0 a gx1 en la fila de px gy (su casilla), con sus jambas, y el felpudo de rayas de aviso delante
+def exit_gap(R, d, C, gx0, gx1, gy, A=16):
+    for k, yy in enumerate(range(gy, gy + A)): R(gx0, yy, gx1, yy + 1, lerp("#2b3338", "#0d1116", k / (A - 1)))
+    R(gx0 - 3, gy, gx0, gy + A, "#3c464d"); R(gx1, gy, gx1 + 3, gy + A, "#3c464d")
+    for xx in range(gx0, gx1):
+        for yy in range(gy - 7, gy): d.point((xx, yy), fill=C("#9c8740" if ((xx + yy) // 4) % 2 == 0 else "#2a2e2c"))
+    R(gx0, gy - 8, gx1, gy - 7, "#6b777c")

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Texturas del exterior nevado de Shadow Moses, compartidas por los mapas de fuera (Helipuerto, Canon): la nieve (con
-destellos), el vacio y la roca de los acantilados (con vetas claras). Todas se repiten cada 128 px (8x8 casillas). Y la hierba alta nevada del kit Essentials-BW (snow_grass)."""
+"""Texturas y piezas del exterior nevado de Shadow Moses, compartidas por los mapas de fuera (Muelle, Helipuerto, Canon,
+Pasillo subterraneo): la nieve (con destellos), el vacio, la roca de los acantilados (con vetas claras) y el hormigon del
+Helipuerto (losas de 4x4 casillas), que se repiten cada 128 px (8x8 casillas); la hierba alta nevada del kit Essentials-BW
+(snow_grass), los paneles de las fachadas (panel_wall) y los bidones quimicos del Muelle (drum)."""
 import numpy as np
 from scipy import ndimage
 from paintlib import dither_levels, rng
@@ -15,6 +17,9 @@ def periodic(n, seed, sig):
 VOID = ramp("#090c14", "#0d121c", "#121a28", "#182235")[dither_levels(periodic(P, 1, ((10, 0.8), (3, 0.2))), 4, 0.7)]
 SNOW = ramp("#b4c1d6", "#c2cee0", "#cfd9e8", "#dbe3ef")[dither_levels(0.2 + periodic(P, 2, ((14, 1.0), (4, 0.25))) * 0.6, 4, 0.35)].copy()
 _sp = rng(3).random((P, P)); SNOW[_sp > 0.993] = hexc("#f2f6fb"); SNOW[_sp < 0.006] = hexc("#a3b1c8")   # destellos
+CONC = ramp("#454c59", "#4a5260", "#4f5766")[dither_levels(0.3 + periodic(P, 6, ((12, 1.0), (3, 0.3))) * 0.4, 3, 0.25)].copy()
+for _g in (0, 64):                                                              # losas del helipuerto
+    CONC[:, _g] = hexc("#353b46"); CONC[_g, :] = hexc("#353b46"); CONC[1:, _g + 1] = hexc("#596273"); CONC[_g + 1, 1:] = hexc("#596273")
 
 def rock(AW, AH):
     """roca de acantilado del tamano del mapa (px) y sus vetas claras (mascara)"""
@@ -38,3 +43,30 @@ def snow_grass(cells, A=16):
         out[(x, y)] = snowy[row * A:(row + 1) * A, col * A:(col + 1) * A].clip(0, 255).astype(np.uint8)
     return out
 GRASS_ATTR = (0x40, 0, 2)                                                       # (paso de mata: Snake se hunde; etiqueta 2: hierba)
+
+# fachada de hormigon en paneles (la del Helipuerto): juntas cada step px y panel rehundido; R(x0, y0, x1, y1, color) del lienzo
+def panel_wall(R, x0, y0, x1, y1, base, lite, dark, step):
+    R(x0, y0, x1, y1, base)
+    for xx in range(x0, x1, step):
+        xe = min(xx + step, x1)                                                        # el ultimo panel no se sale del muro
+        R(xx, y0, xx + 1, y1, dark); R(xx + 1, y0, xx + 2, y1, lite)                    # juntas
+        if xe - xx > 14:
+            R(xx + 6, y0 + 6, xe - 6, y1 - 6, lite); R(xx + 7, y0 + 7, xe - 6, y1 - 6, base)   # panel rehundido
+            R(xx + 6, y1 - 7, xe - 6, y1 - 6, dark)
+    R(x0, y0, x1, y0 + 2, lite); R(x0, y1 - 3, x1, y1, dark)
+
+# bidon quimico gris verdoso del Muelle (MGS1) en la caja x0..x1, top..bot (px): cuerpo en sombra (mira hacia abajo), mas
+# oscuro abajo, y tapa con luz; d: ImageDraw del lienzo, C: color con alfa
+def drum(d, C, x0, x1, top, bot):
+    eh = max(6, (x1 - x0) // 3)
+    yb0, yb1 = top + eh // 2, bot - eh // 2
+    d.ellipse((x0, bot - eh, x1, bot), fill=C("#38463f"))
+    for yy in range(yb0, yb1 + 1):
+        k = (yy - yb0) / max(1, yb1 - yb0); c = "#62786b" if k < 0.3 else "#55695e" if k < 0.65 else "#46574e"
+        d.line((x0, yy, x1, yy), fill=C(c))
+    d.rectangle((x0 + 2, yb0, x0 + 3, yb1 - 2), fill=C("#71877a")); d.rectangle((x1 - 4, yb0, x1, yb1), fill=C("#3f4d45"))   # luz izq., sombra der.
+    for k in (1, 2):                                                                    # bandas (tambien en sombra)
+        yy_ = yb0 + (bot - top - eh) * k // 3; d.arc((x0, yy_ - eh // 2, x1, yy_ + eh // 2), 0, 180, fill=C("#7a9083" if k == 1 else "#64796d"))
+    d.line((x0, yb0, x0, yb1), fill=C("#26302b")); d.line((x1, yb0, x1, yb1), fill=C("#26302b"))
+    d.arc((x0, bot - eh, x1, bot), 0, 180, fill=C("#26302b")); d.ellipse((x0, top, x1, top + eh), fill=C("#a9bdb1"), outline=C("#26302b"))
+    d.ellipse((x0 + 5, top + 2, x0 + 11, top + eh - 2), fill=C("#7f9588")); d.ellipse((x1 - 9, top + 3, x1 - 5, top + eh - 3), fill=C("#d6ddd2"))

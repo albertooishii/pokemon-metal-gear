@@ -18,7 +18,8 @@ OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16; AW, AH = W * A, H * A
 sys.path.insert(0, "tools/blocks")
 import barandilla
-from nieve import P, hexc, ramp, periodic, VOID, SNOW, rock, snow_grass, GRASS_ATTR                    # (las mismas del Canon)
+from nieve import P, hexc, ramp, periodic, VOID, SNOW, CONC, rock, snow_grass, GRASS_ATTR              # (las mismas del Canon)
+import nieve
 def tile_of(tex, x, y): return tex[(y % 8) * A:(y % 8 + 1) * A, (x % 8) * A:(x % 8 + 1) * A]
 def cellmask(cl):
     m = np.zeros((AH, AW), bool)
@@ -29,10 +30,6 @@ def cm(*names): return cellmask([(x, y) for y in range(H) for x in range(W) if c
 # =============================== TEXTURAS QUE SE REPITEN (cada 8x8 casillas) ===============================
 ASPH = ramp("#2c313b", "#30353f", "#343a45")[dither_levels(0.3 + periodic(P, 4, ((12, 1.0), (3, 0.3))) * 0.4, 3, 0.25)].copy()
 sp = rng(5).random((P, P)); ASPH[sp > 0.985] = hexc("#3f4652"); ASPH[sp < 0.012] = hexc("#262a33")
-CONC = ramp("#454c59", "#4a5260", "#4f5766")[dither_levels(0.3 + periodic(P, 6, ((12, 1.0), (3, 0.3))) * 0.4, 3, 0.25)].copy()
-CONC_FLAT = CONC.copy()                                                            # el mismo hormigon, sin juntas (rampa)
-for g in (0, 64):                                                                   # losas del helipuerto
-    CONC[:, g] = hexc("#353b46"); CONC[g, :] = hexc("#353b46"); CONC[1:, g + 1] = hexc("#596273"); CONC[g + 1, 1:] = hexc("#596273")
 
 # =============================== CAPA DE SUELO (pintada entera; luego se corta en bloques) ===============================
 G = np.zeros((AH, AW, 3), np.uint8)
@@ -106,15 +103,7 @@ fringe = ndimage.binary_dilation(shadow, iterations=1) & ~shadow & ground_ok
 a = np.asarray(obj).copy(); a[shadow] = (8, 12, 26, 110); a[fringe] = (8, 12, 26, 55); obj = Image.fromarray(a); d = ImageDraw.Draw(obj)
 
 # ---- fachada del hangar: hormigon en paneles; la planta baja (cara que mira abajo) mas oscura ----
-def panel_wall(x0, y0, x1, y1, base, lite, dark, step):
-    R(x0, y0, x1, y1, base)
-    for xx in range(x0, x1, step):
-        xe = min(xx + step, x1)                                                        # el ultimo panel no se sale del muro
-        R(xx, y0, xx + 1, y1, dark); R(xx + 1, y0, xx + 2, y1, lite)                    # juntas
-        if xe - xx > 14:
-            R(xx + 6, y0 + 6, xe - 6, y1 - 6, lite); R(xx + 7, y0 + 7, xe - 6, y1 - 6, base)   # panel rehundido
-            R(xx + 6, y1 - 7, xe - 6, y1 - 6, dark)
-    R(x0, y0, x1, y0 + 2, lite); R(x0, y1 - 3, x1, y1, dark)
+panel_wall = partial(nieve.panel_wall, R)
 # muro trasero del hangar: columnas con escalerillas de servicio (como en MGS1), luz arriba
 bx0, by0, bx1, by1 = BACK; X0, X1 = bx0 * A, (bx1 + 1) * A
 R(X0, 0, X1, 3 * A, "#596272")

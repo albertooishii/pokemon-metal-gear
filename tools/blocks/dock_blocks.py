@@ -16,6 +16,7 @@ from scipy import ndimage
 from paintlib import dither_levels, rng
 from layout_dock import *
 sys.path.insert(0, "tools/blocks"); import barandilla
+from nieve import drum
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16                                                     # px de arte por casilla (x2 en el juego)
@@ -228,19 +229,7 @@ for x, y, w, h in CRATES:                                   # caja metalica: tap
     cx = (px + pw) // 2; R(cx - 5, fr + 5, cx + 5, fr + 9, "#a9b6ae"); R(cx - 5, fr + 9, cx + 5, fr + 10, "#2e3632")
     R(px, ph - 2, pw, ph, "#2e3632"); O(px, py, pw, ph, "#252d29")
 DR = {"green": ("#6f8679", "#a9bdb1", "#55695e", "#26302b"), "red": ("#6f8679", "#a9bdb1", "#55695e", "#26302b")}   # bidones quimicos gris verdoso (MGS1)
-for x, y, w, h, colr in DRUMS:                              # cuerpo en sombra (mira hacia abajo), mas oscuro abajo; tapa con luz
-    x0, x1 = x * A + 2, (x + w) * A - 3; top, bot = y * A + 4, (y + h) * A - 2; eh = max(6, (x1 - x0) // 3)
-    yb0, yb1 = top + eh // 2, bot - eh // 2
-    d.ellipse((x0, bot - eh, x1, bot), fill=C("#38463f"))
-    for yy in range(yb0, yb1 + 1):
-        k = (yy - yb0) / max(1, yb1 - yb0); c = "#62786b" if k < 0.3 else "#55695e" if k < 0.65 else "#46574e"
-        d.line((x0, yy, x1, yy), fill=C(c))
-    d.rectangle((x0 + 2, yb0, x0 + 3, yb1 - 2), fill=C("#71877a")); d.rectangle((x1 - 4, yb0, x1, yb1), fill=C("#3f4d45"))   # luz izq., sombra der.
-    for k in (1, 2):                                                                    # bandas (tambien en sombra)
-        yy_ = yb0 + (bot - top - eh) * k // 3; d.arc((x0, yy_ - eh // 2, x1, yy_ + eh // 2), 0, 180, fill=C("#7a9083" if k == 1 else "#64796d"))
-    d.line((x0, yb0, x0, yb1), fill=C("#26302b")); d.line((x1, yb0, x1, yb1), fill=C("#26302b"))
-    d.arc((x0, bot - eh, x1, bot), 0, 180, fill=C("#26302b")); d.ellipse((x0, top, x1, top + eh), fill=C("#a9bdb1"), outline=C("#26302b"))
-    d.ellipse((x0 + 5, top + 2, x0 + 11, top + eh - 2), fill=C("#7f9588")); d.ellipse((x1 - 9, top + 3, x1 - 5, top + eh - 3), fill=C("#d6ddd2"))
+for x, y, w, h, colr in DRUMS: drum(d, C, x * A + 2, (x + w) * A - 3, y * A + 4, (y + h) * A - 2)
 # barandillas: la del resto del juego (tools/blocks/barandilla.py), con sus esquinas rematadas como en el Helipuerto
 def RA(x0, y0, x1, y1, c):                                                              # (lo semitransparente se mezcla)
     c = C(c); c = c + (255,) if len(c) == 3 else c
