@@ -149,7 +149,6 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Pasillo subterráneo
   Outdoor = true
   ShowArea = true
-  Weather = Snow,100
   BattleBack = heliport
   MapPosition = 0,13,6
 T
