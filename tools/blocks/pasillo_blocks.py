@@ -180,23 +180,23 @@ barandilla.rail_v_px(U, XL, 4 * A, 6 * A - 13, 6 * A - 13, False, False)
 up_mask = np.zeros((AH, AW), bool)
 for x, y in UP: up_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.up, up_mask, blend=True)
-# el techado (MGS1): los pilares siguen por encima de la pasarela hasta un tejadillo de chapa que la cubre (tapa con luz y nieve,
-# canto y viga delante); van en el aire (prioridad: tapan a quien va por la pasarela detras de ellos, como Wolf al esconderse) y
-# su tramo de la fila de la barandilla, con ella. La pasarela queda a su sombra
-CX0, CX1 = DECK[0] * A - 3, (DECK[1] + 1) * A + 3
-TOP0, FRONT0, BEAM1 = A + 4, 3 * A, 3 * A + 7                                    # (su tapa, su canto y el pie de la viga)
+# arriba (MGS1): los pilares siguen por encima de la pasarela hasta dos vigas horizontales como ellos, de lado a lado: la de delante,
+# donde acaban, y la de detras, sobre los pilares del fondo (dos filas mas arriba: el fondo de la pasarela). Lo de delante va en el
+# aire (prioridad: tapa a quien va por la pasarela detras de un pilar, como Wolf al esconderse) y su tramo de la fila de la
+# barandilla, con ella; lo de detras, detras de la pasarela
+BX0, BX1 = PILLARS[0] * A + 2, (PILLARS[-1] + 1) * A - 2
+FB0 = 2 * A - 5; BB0 = FB0 - 2 * A                                               # (lo alto de la viga de delante y de la de detras: 12 px)
 def AIR(x0, y0, x1, y1, c): U(x0, y0, x1, y1, c, F.air)
-U(DECK[0] * A, 4 * A, (DECK[1] + 1) * A, 6 * A, (8, 12, 22, 70))                 # la sombra del tejadillo en la pasarela
-AIR(CX0, TOP0, CX1, FRONT0, "#6c7686")                                           # la tapa: chapa ondulada, con nieve en el borde de atras
-for xx in range(CX0 + 2, CX1 - 1, 4): AIR(xx, TOP0 + 5, xx + 1, FRONT0 - 3, "#5c6676")
-AIR(CX0, TOP0, CX1, TOP0 + 4, "#e3eaf3"); AIR(CX0, TOP0 + 4, CX1, TOP0 + 5, "#b9c5d6")
-AIR(CX0, FRONT0 - 3, CX1, FRONT0, "#a3aebd")                                     # canto con luz
-AIR(CX0, FRONT0, CX1, BEAM1, "#3a4250"); AIR(CX0, FRONT0, CX1, FRONT0 + 1, "#5d6676"); AIR(CX0, BEAM1 - 1, CX1, BEAM1, "#20252d")   # viga
-for px in PILLARS:                                                              # los pilares, de la viga a la pasarela (como los de abajo)
-    X0, X1 = px * A + 2, (px + 1) * A - 2
-    for y0, y1, P in ((BEAM1, 5 * A, AIR), (5 * A, 6 * A, UF)):
-        P(X0, y0, X1, y1, "#47525a"); P(X0, y0, X0 + 2, y1, "#76838c"); P(X1 - 2, y0, X1, y1, "#1f262b")
-    AIR(X0 - 1, BEAM1, X1 + 1, BEAM1 + 3, "#323b41")                             # su capitel, bajo la viga
+def beam_h(P, y0):                                                    # viga: canto de arriba con luz, de abajo en sombra
+    P(BX0, y0, BX1, y0 + 12, "#47525a"); P(BX0, y0, BX1, y0 + 2, "#76838c"); P(BX0, y0 + 10, BX1, y0 + 12, "#1f262b")
+def pillar(P, X0, X1, y0, y1):
+    P(X0, y0, X1, y1, "#47525a"); P(X0, y0, X0 + 2, y1, "#76838c"); P(X1 - 2, y0, X1, y1, "#1f262b")
+for px in PILLARS:                                                              # los del fondo (detras de la pasarela) y su viga
+    pillar(R, px * A + 2, (px + 1) * A - 2, max(0, BB0 + 12), 4 * A)
+beam_h(R, BB0)
+for px in PILLARS:                                                              # los de delante, de la viga a la pasarela
+    pillar(AIR, px * A + 2, (px + 1) * A - 2, FB0 + 12, 5 * A); pillar(UF, px * A + 2, (px + 1) * A - 2, 5 * A, 6 * A)
+beam_h(AIR, FB0)
 barandilla.rail_v_px(R, sx0 * A - 5, sy0 * A, (sy1 + 1) * A, (sy1 + 1) * A, False, True)   # la de la escalera, hasta el suelo
 barandilla.cast(lambda: F.obj, None)
 
