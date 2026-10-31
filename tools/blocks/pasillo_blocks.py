@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from sotano import Floor, A, cells, OUT, lerp
 from nieve import hexc, periodic, SNOW, CONC, panel_wall, drum
-from acantilado import cliff_walls
+from acantilado import wall_band
 from compuerta import exit_gap
 from hangar_rooms import Room
 from pasarela import flight_up, grating, deck_face
@@ -58,9 +58,9 @@ def cmask(cs):
 def tiled(t, ox=0): return F.tiled(np.roll(t, ox, 1))                         # (desplazada: sin costura, se repite igual)
 
 # =============================== SUELO ===============================
-# lo alto de los muros: nieve (como el Canon); su cara, de hormigon en paneles con sus agujeros de encofrado, mas oscura
-# abajo (se repite cada 48 px)
-G = tiled(SNOW).copy()
+# los muros de contencion (wall_band): su tapa, de hormigon del Helipuerto (mira hacia arriba: mas claro) y, donde miran hacia abajo,
+# su cara de hormigon en paneles con sus agujeros de encofrado, mas oscura abajo (se repite cada 48 px); fuera, negro
+G = np.zeros((AH, AW, 3), np.uint8)
 FACE = np.zeros((45, 48, 3))
 for y in range(45): FACE[y] = lerp("#5d6676", "#373d49", y / 44)
 fn = periodic(48, 212, ((2, 1.0),))[:45] * 10 - 5
@@ -71,7 +71,7 @@ for tx in (7, 17, 31, 41):
     for ty in (7, 22, 37): FACE[ty:ty + 2, tx:tx + 2] = hexc("#2a2f38")               # agujeros de los latiguillos
 FACE = FACE.clip(0, 255)
 valley = cmask(TRENCH)
-walls_v = valley | cmask(cells(0, 3, W - 1, 8))                                 # (arriba, la torre: sin paredes ni nieve al pie)
+walls_v = valley | cmask(cells(0, 3, W - 1, 8))                                 # (arriba, la torre: sin muros)
 road_c = tiled(CONC, ox=32)                                                     # (juntas de las losas en los bordes de las rejillas)
 G[valley] = road_c[valley]
 fm = cmask(FIELD)                                                               # el campo: tierra cubierta de nieve (en ella quedan
@@ -85,7 +85,7 @@ for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 2
         else: G[Y0 + 1:Y1 - 1, k] = hexc("#4f5868")
     if vertical: G[Y0:Y1, X0] = hexc("#8a94a4")
     else: G[Y0, X0:X1] = hexc("#8a94a4")
-cliff_walls(G, walls_v, FACE, side_w=24, rim=("#e6ecf4", "#9aa4b4"), foot="#2f3540")
+wall_band(G, walls_v, FACE, (tiled(CONC, ox=32).astype(int) * 1.55).clip(0, 255).astype(np.uint8))
 F.G[:] = G
 
 # =============================== OBJETOS ===============================
