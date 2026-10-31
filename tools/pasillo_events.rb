@@ -5,13 +5,13 @@
 #   - El campo de minas: las 4 Claymore del original, Voltorb enterrados que vigilan su cono (minas.rb); el radar no funciona (radar.rb).
 #   - Al llegar con Meryl: ella cruza el campo por su camino (sus huellas se quedan en el suelo helado: huellas.rb) y espera arriba;
 #     cuando Snake llega a su lado, el Inteleon de Sniper Wolf la abate con Disparo Certero desde la torre (wolf.rb), Snake se cubre
-#     tras el saliente y llaman el Coronel y Naomi. Desde entonces Wolf vigila (MGWolf) y Snake tiene que volver a por un Periscopio.
+#     tras el saliente y llaman el Coronel y Naomi. Desde entonces Wolf vigila (MGWolf) y Snake tiene que volver a por un Telescopio.
 require_relative "evlib"
 require_relative "hangar_events"          # card_door, buried_voltorb
 require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PASS, SW_PASS_SHOT, PASS_ARRIVAL
 SW_PASS_DOOR6 = 182                       # la puerta 6 (Torre de comunicaciones A), abierta
 SW_PASS_CROSS = 183                       # Meryl ha cruzado el campo de minas (espera arriba)
-SW_PASS_SCOPE = 185                       # el Periscopio, conseguido (en la Armeria B2): arriba ya se ve (MGRoomMask::LIT) y se acaban sus llamadas
+SW_PASS_SCOPE = 185                       # el Telescopio, conseguido (en la Armeria B2, b2_events SW_TELESCOPE): arriba ya se ve (MGRoomMask::LIT) y se acaban sus llamadas
 MERYL_PASS, WOLF_PASS, BALL_PASS = 20, 21, 24   # (MGWolf::MERYL_EV, WOLF_EV; SW_PASS_SHOT, MGWolf::SW_SHOT)
 HURT = "meryl_herida"                     # Meryl tendida, herida (tools/meryl_mantis.py: la de desmayada, sin estrellitas)
 DIRS = { [0, 1] => :down, [0, -1] => :up, [1, 0] => :right, [-1, 0] => :left }
@@ -109,7 +109,7 @@ def pasillo_events
     say "Naomi: Debe ser Sniper Wolf, la mejor tiradora de FOX-HOUND. La conozco: puede esperar horas, días o semanas a que uno salga del escondrijo."
     say "Snake: Suele trabajar en pareja, pero ahora está sola... Y Meryl no aguantará tanto tiempo."
     say "Snake: No hay donde esconderse entre este lugar y la torre. Debe estar en el segundo piso."
-    say "Campbell: ¡Desde ahí puede verle perfectamente! ¡Y sus Pokémon tampoco podrán alcanzarla con un ataque normal! ¡Necesita un Periscopio, para que uno de ellos dispare desde lejos!"
+    say "Campbell: ¡Desde ahí puede verle perfectamente! ¡Y sus Pokémon tampoco podrán alcanzarla con un ataque normal! ¡Necesita un Telescopio, para que uno de ellos dispare desde lejos!"
     say "Snake: Tranquilo, Coronel. Le aseguro que voy a salvar a Meryl como sea."
     say "Campbell: Ok... gracias."
     say "Naomi: Me sorprende que estés dispuesto a sacrificarte... Tienes los genes de un soldado, no de un salvador."

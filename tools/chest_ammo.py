@@ -3,7 +3,8 @@
 Hoja de personaje de 4x4 fotogramas de 64x32 de arte (la caja ocupa 9..39 del fotograma: el evento va en la casilla
 derecha de las dos que ocupa): fila abajo = cerrada, izquierda/derecha = abriendose, arriba = abierta (con lo de dentro).
 Los colores y el dibujo son los de ammo_boxes (tools/blocks/hangar_rooms.py). Salida: work/blocks/chest_ammo.png (dentro una
-caja de carton), chest_goggles.png, chest_c4.png (el C4 de la Armeria), chest_vial.png, chest_detector.png y chest_empty.png (abierta y vacia, cuando ya se cogio).
+caja de carton), chest_goggles.png, chest_c4.png (el C4 de la Armeria), chest_vial.png, chest_detector.png, chest_telescope.png (el
+Telescopio de la Armeria, el PSG1 de MGS1) y chest_empty.png (abierta y vacia, cuando ya se cogio).
 Con --install, los copia a game/Graphics/Characters."""
 import shutil, sys
 from PIL import Image, ImageDraw
@@ -51,6 +52,21 @@ def frame(stage, inside, dx=0):                                                 
         R(X0 + 9, Y0 + 2, X1 - 9, TOP - 1, "#1f6b55"); R(X0 + 10, Y0 + 3, X1 - 10, TOP - 2, "#2fa47f")
         R(X0 + 12, Y0 + 3, X1 - 12, TOP - 2, "#9ee6c8"); R(X0 + 13, Y0 + 4, X1 - 13, TOP - 3, "#3f5f52")   # pantalla con su aro claro
         R(X1 - 9, Y0 + 2, X1 - 5, Y0 + 3, "#c9cfd2"); R(X1 - 5, Y0 + 1, X1 - 4, Y0 + 2, "#e0a040")         # antena con su punta
+    if stage == 3 and inside == "telescope":                                    # el Telescopio de Pokemon, tumbado: la lente a la izquierda (aro
+        Y, YL, YD, OL, IN = "#bdb24a", "#e6d98c", "#8a8236", "#5c5730", "#1d2014"   #   amarillo, cristal azul con la reticula roja), el cuerpo
+        RD, RL, RK, B, BL = "#bf4f48", "#d98580", "#843634", "#6fa9cf", "#d9eef8"   #   amarillo y la correa roja con su ocular; del icono, apagado
+        o = X0 + 3
+        R(o + 9, Y0 + 3, o + 19, Y0 + 9, Y); R(o + 9, Y0 + 3, o + 19, Y0 + 4, YL); R(o + 9, Y0 + 8, o + 19, Y0 + 9, YD)   # cuerpo
+        R(o + 18, Y0 + 2, o + 23, Y0 + 9, RD); R(o + 18, Y0 + 2, o + 23, Y0 + 3, RL); R(o + 18, Y0 + 7, o + 23, Y0 + 9, RK)   # correa
+        R(o + 18, Y0 + 3, o + 19, Y0 + 7, RK)
+        R(o + 23, Y0 + 4, o + 26, Y0 + 8, Y); R(o + 23, Y0 + 4, o + 26, Y0 + 5, YL); R(o + 23, Y0 + 7, o + 26, Y0 + 8, YD)   # ocular
+        R(o + 25, Y0 + 5, o + 26, Y0 + 7, OL)
+        R(o, Y0 + 1, o + 9, Y0 + 9, Y); R(o, Y0 + 1, o + 9, Y0 + 2, YL); R(o, Y0 + 2, o + 1, Y0 + 4, YL)   # aro de la lente, con luz arriba
+        R(o, Y0 + 8, o + 9, Y0 + 9, YD); R(o + 8, Y0 + 2, o + 9, Y0 + 9, YD)                              #   y sombra
+        for cx, cy in ((o, Y0 + 1), (o + 8, Y0 + 1), (o, Y0 + 8), (o + 8, Y0 + 8)): R(cx, cy, cx + 1, cy + 1, IN)   # (redondeado)
+        R(o + 2, Y0 + 3, o + 7, Y0 + 7, B); R(o + 3, Y0 + 2, o + 6, Y0 + 8, B)                            # cristal, redondo
+        R(o + 3, Y0 + 2, o + 6, Y0 + 3, OL); R(o + 2, Y0 + 3, o + 3, Y0 + 4, OL)                          # (el aro le da sombra arriba)
+        R(o + 3, Y0 + 3, o + 4, Y0 + 4, BL); R(o + 4, Y0 + 5, o + 6, Y0 + 6, RD)                          # brillo y reticula roja
     lh = {1: 4, 2: 8, 3: 11}[stage]                                             # la tapa, levantandose hacia atras (se ve su cara de dentro)
     R(X0, Y0 - lh, X1, Y0 + 1, "#5d643f"); R(X0, Y0 - lh, X1, Y0 - lh + 1, "#949b6c")
     R(X0 + 1, Y0 - lh + 2, X1 - 1, Y0, "#4a5032")
@@ -59,7 +75,7 @@ def frame(stage, inside, dx=0):                                                 
     return im
 # chest_vial: la caja centrada en la casilla del evento (dx 8), no entre dos casillas (carpa medica, bajo la cruz roja)
 for name, inside, dx in (("chest_ammo", "box", 0), ("chest_goggles", "goggles", 0), ("chest_c4", "c4", 0), ("chest_vial", "vial", 8),
-                         ("chest_detector", "detector", 0), ("chest_empty", None, 0), ("chest_empty_c", None, 8)):   # (vacia: ya cogido)
+                         ("chest_detector", "detector", 0), ("chest_telescope", "telescope", 0), ("chest_empty", None, 0), ("chest_empty_c", None, 8)):   # (vacia: ya cogido)
     sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
     for row, stage in enumerate((0, 1, 2, 3)):                                  # abajo, izquierda, derecha, arriba
         for col in range(4): sheet.alpha_composite(frame(stage, inside, dx), (col * FW, row * FH))
