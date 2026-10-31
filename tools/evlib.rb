@@ -60,11 +60,11 @@ class Cmds
     c(201, [0, map, x, y, dir, 1])
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)"
   end
-  def door_exit(map, x, y, dir)
+  def door_exit(map, x, y, dir, dark: nil)               # dark: condicion (Ruby) para llegar a oscuras (la luz la da su escena de llegada)
     se "Door exit"
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
     c(201, [0, map, x, y, dir, 1])
-    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)"
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)#{" unless #{dark}" if dark}"
   end
   def done = (c(0); @list)
 end

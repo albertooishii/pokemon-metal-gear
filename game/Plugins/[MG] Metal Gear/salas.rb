@@ -7,9 +7,11 @@
 module MGRoomMask
   ROOMS = { 94 => [[2, 2, 11, 12, [2, 0, 11, 13], [2, 2, 11, 10]],          # los aseos del B1 (oficinas): caballeros y senoras
                    [26, 2, 35, 12, [26, 0, 35, 13], [26, 2, 35, 10]]],
-            97 => [[12, 2, 13, 9, [[11, 0, 14, 6], [12, 7, 13, 9]], [11, 0, 14, 6], [20, 21]]] }   # el pasillo oculto de la Sala del Comandante,
+            97 => [[12, 2, 13, 9, [[11, 0, 14, 6], [12, 7, 13, 9]], [11, 0, 14, 6], [20, 21]]],    # el pasillo oculto de la Sala del Comandante,
   #                                                                         tras la libreria (que asoma por encima de la tapa)
-  VOID = { 97 => [11, 14, 18] }                                            # (el negro del vacio del mapa, si no es puro: que no se note la junta)
+            99 => [[0, 0, 27, 13, [0, 0, 27, 13], [0, 0, 27, 13]]] }       # el Pasillo subterraneo: la torre, la pasarela de Wolf y la explanada,
+  #                                                                         a oscuras desde abajo (MGS1: no se ve hasta el Periscopio)
+  VOID = { 97 => [11, 14, 18], 99 => [7, 9, 13] }                                            # (el negro del vacio del mapa, si no es puro: que no se note la junta)
   class << self; attr_accessor :reveal; end                               # (true: se ve todo; una escena que lo ensena)
   module_function
 

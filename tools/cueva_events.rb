@@ -19,6 +19,7 @@ SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Me
 SW_CAVE_DOOR5 = 181                       # la puerta 5, abierta
 PASILLO = 99                              # el Pasillo subterraneo, tras la puerta 5 (pasillo_events.rb)
 SW_PASS_SHOT = 184                        # alli, Meryl herida por Sniper Wolf (ya no sigue a Snake)
+PASS_ARRIVAL = 22                         #   y su escena de llegada (se entra a oscuras hasta verla)
 PP = JSON.parse(File.read("work/blocks/pasillo_points.json"))
 CAVE_TO_PASS = CVP["north"].map(&:first).zip(PP["arrive"].map(&:first)).to_h   # columna de la puerta 5 => la de su llegada en el Pasillo
 SC = CVP["scene"]                         # (los sitios de las escenas: cueva_blocks SCENE)
@@ -38,7 +39,7 @@ def cueva_events
   open5 = cmds { if_else("pbMGKeycardLevel >= 5", gate_unlock(SW_CAVE_DOOR5), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 5." }) }
   CVP["north"].each_with_index do |(x, y), i|
     ev[n + i] = event(n + i, "Puerta", x, y, [page(list: open5), page(trigger: 1, switch: SW_CAVE_DOOR5, list: cmds {
-      script "MGGate.open"; door_exit PASILLO, CAVE_TO_PASS[x], PP["arrive"][0][1], 8 })])
+      script "MGGate.open"; door_exit PASILLO, CAVE_TO_PASS[x], PP["arrive"][0][1], 8, dark: "!$game_self_switches[[#{PASILLO}, #{PASS_ARRIVAL}, 'A']]" })])
   end
   rx, ry = CVP["north"][-1]
   ev[n + 2] = event(n + 2, "Puerta", rx + 1, ry, [page(list: open5), page(switch: SW_CAVE_DOOR5)])   # (su lector)

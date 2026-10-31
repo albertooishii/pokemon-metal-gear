@@ -8,7 +8,7 @@
 #     tras el saliente y llaman el Coronel y Naomi. Desde entonces Wolf vigila (MGWolf) y Snake tiene que volver a por un Periscopio.
 require_relative "evlib"
 require_relative "hangar_events"          # card_door, buried_voltorb
-require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PASS, SW_PASS_SHOT
+require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PASS, SW_PASS_SHOT, PASS_ARRIVAL
 SW_PASS_DOOR6 = 182                       # la puerta 6 (Torre de comunicaciones A), abierta
 SW_PASS_CROSS = 183                       # Meryl ha cruzado el campo de minas (espera arriba)
 MERYL_PASS, WOLF_PASS, BALL_PASS = 20, 21, 24   # (MGWolf::MERYL_EV, WOLF_EV; SW_PASS_SHOT, MGWolf::SW_SHOT)
@@ -37,8 +37,10 @@ def pasillo_events
   # al llegar (guion 3062-3076): Snake se aparta, Meryl sale por la compuerta, le dice que va delante y cruza el campo por su camino
   path = PP["path"]
   steps = path.each_cons(2).map { |(x0, y0), (x1, y1)| DIRS[[x1 - x0, y1 - y0]] }
-  ev[22] = arrival_call(22, "Llegada", cmds {
-    script "MGCam.look(13, 6, 0.01); MGCam.back(2.6)"            # (antes de nada, el pasillo de arriba abajo, deprisa)
+  ev[PASS_ARRIVAL] = arrival_call(PASS_ARRIVAL, "Llegada", cmds {   # (se llega a oscuras: door_exit dark, en cueva_events)
+    script "MGCam.look(13, 6, 0.01)"                              # (antes de nada, el pasillo de arriba abajo, deprisa: arriba, a oscuras,
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 10)"; wait 10   #   MGRoomMask)
+    script "MGCam.back(2.6)"
     script "p = $game_player; MGDetour.walk(p, 14, p.y) if p.x == 13; p.turn_left"   # (Snake, a un lado de la compuerta)
     script "e = $game_map.events[#{MERYL_PASS}]; e.moveto(#{path[0][0]}, #{path[0][1] + 1}); e.turn_up"
     switch SW_PASS_CROSS, true
