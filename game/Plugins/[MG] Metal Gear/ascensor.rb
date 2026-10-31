@@ -46,9 +46,9 @@ module MGElevator
   end
 
   # con Meryl (desde el aseo del B1, interruptor 168) no se vuelve atras en ascensor: se podria ir a por lo que hay mas alla antes de tiempo
-  # (se baja de la Cueva hasta el aseo, pero no mas). ponytail: hasta que exista la escena en que Sniper Wolf le dispara, que lo levantara
+  # (se baja de la Cueva hasta el aseo, pero no mas); desde que Sniper Wolf la hiere, si: Snake vuelve a la Armeria a por el Telescopio
   def meryl_lock
-    return false if !$game_switches[168]
+    return false if !$game_switches[168] || $game_switches[MGWolf::SW_SHOT]
     if MGFollow.ev
       pbMessage($game_switches[172] ? _INTL("Meryl: Snake, ¿adónde vas? El camino sigue tras la librería de la Sala del Comandante.") :
                                       _INTL("Meryl: Snake, ¿adónde vas? La Sala del Comandante está tras la puerta de nivel 5."))
