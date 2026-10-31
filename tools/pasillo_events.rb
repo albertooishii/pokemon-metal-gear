@@ -57,12 +57,13 @@ def pasillo_events
     script "MGCam.back"
     self_switch "A", true
   })
-  # cuando Snake llega a su lado (guion 3078-3175): el punto rojo, tres disparos del Inteleon de Wolf, Snake se cubre, Meryl, el codec
+  # cuando Snake llega arriba, tras ella (guion 3078-3175): el punto rojo, tres disparos del Inteleon de Wolf, Snake se cubre, Meryl, el codec
   meryl = "$game_map.events[#{MERYL_PASS}]"
   cx, cy = PP["snake_cover"]
-  ev[23] = zone_call(23, "Disparo", "$game_switches[#{SW_PASS_CROSS}] && !$game_switches[#{SW_PASS_SHOT}] && ($game_player.x - #{mx}).abs + ($game_player.y - #{my}).abs <= 2", cmds {
+  ev[23] = zone_call(23, "Disparo", "$game_switches[#{SW_PASS_CROSS}] && !$game_switches[#{SW_PASS_SHOT}] && $game_player.y <= #{cy}", cmds {   # (al llegar a la fila de arriba de la sala)
     script "MGScene.face(#{MERYL_PASS}); #{meryl}.turn_toward_player"
-    script "pbBGMPlay('Intro submarino')"                           # (empieza Wolf: la musica del submarino)
+    script "pbBGMPlay('Prologo'); MGCam.look(#{(mx + PP['snake_cover'][0]) / 2}, #{my + 1})"   # (empieza Wolf: la musica del submarino, el Prologue
+                                                                  #   de MGS1; la camara, entre Meryl y el saliente)
     script "MGWolf.aim(#{meryl}, 1.8)"                             # (un punto rojo se desliza por el cuerpo de Meryl)
     say "Snake: ¡Meryl! ¡Agáchate!"
     script "MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, 'meryl_rodillas')"   # (en la pierna: de rodillas)
@@ -115,6 +116,7 @@ def pasillo_events
     say "Naomi: Lo entiendo, lo siento."
     script "MGCodec.close"
     whisper "Snake", "Un Periscopio... En la armería del Hangar tiene que haber alguno."
+    script "MGCam.back"
     self_switch "A", true
   })
   ev
