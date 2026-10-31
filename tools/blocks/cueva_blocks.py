@@ -294,7 +294,7 @@ from compuerta import gate_swaps
 WX = sorted({x for x in range(W) for y in range(H) if K(x, y) == "w"}); WY = max(y for y in range(H) for x in range(W) if K(x, y) in "wd")
 F.face(WX[0], WX[-1], WY, "steel")
 DOOR = sorted({x for x in range(W) if K(x, WY) == "d"})
-LAB_DOOR = DOOR[0] - 3
+LAB_DOOR = DOOR[0] - 4
 DOOR_CELLS = sorted(cells(DOOR[0] - 1, WY - 2, DOOR[1] + 1, WY))                # (con el marco y el lector)
 swaps = gate_swaps(F, DOOR[0] * A, (DOOR[1] + 1) * A, (WY + 1) * A, DOOR_CELLS)
 Room.plaque(F, DOOR[0] * A + A - 4, (WY + 1) * A - 47, 5)                     # (encima de su marco)
