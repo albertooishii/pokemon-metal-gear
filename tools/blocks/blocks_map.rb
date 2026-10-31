@@ -3,7 +3,7 @@
 require "json"; require "fileutils"; require_relative "../rxdata"; require_relative "../autotile"
 IVS = ->(o, h) { h.each { |k, v| o.instance_variable_set("@#{k}", v) }; o } unless defined?(IVS)
 
-def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches: {})
+def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches: {}, bgs: nil)   # bgs: [nombre, volumen], su sonido de fondo
   o, d = "tools/orig", "game/Data"
   j = JSON.parse(File.read(json)); w, h, n = j["w"], j["h"], j["tiles"]
   FileUtils.cp("work/blocks/#{j["tileset"]}.png", "game/Graphics/Tilesets/#{j["tileset"]}.png")
@@ -39,6 +39,9 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
   tb = Table.new; tb.raw = [3, w, h, 3, w * h * 3].pack("l5") + data.pack("s*")
   IVS.(map, width: w, height: h, tileset_id: tileset_id, data: tb, events: events, encounter_list: [], encounter_step: 30)
   map.instance_variable_get(:@bgm).instance_variable_set(:@name, bgm)
+  if bgs
+    IVS.(map.instance_variable_get(:@bgs), name: bgs[0], volume: bgs[1]); map.instance_variable_set(:@autoplay_bgs, true)
+  end
   rx_save(format("#{d}/Map%03d.rxdata", map_id), map)
   infos = rx_load("#{d}/MapInfos.rxdata")
   i = Marshal.load(Marshal.dump(infos[76])); IVS.(i, name: name, order: map_id, parent_id: 0, expanded: false); infos[map_id] = i

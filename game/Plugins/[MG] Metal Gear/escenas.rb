@@ -664,7 +664,19 @@ class Game_Map
     sw = MG_SILENT_MAPS[map_id]
     return __mg_silent_autoplay if !sw || !$game_switches[sw] || MGAlert.phase != :normal
     $game_system.bgm_stop if $game_system.playing_bgm
-    pbBGSPlay(@map.bgs) if @map.autoplay_bgs
+    play_bgs
+  end
+end
+
+# El sonido de fondo de un mapa (su BGS: el viento helado del Helipuerto y del Pasillo subterraneo, tools/viento_helado.py): RMXP no lo
+# para al llegar a un mapa que no tiene, y se quedaba sonando
+MG_AMBIENT_BGS = ["Viento helado"]
+class Game_Map
+  alias __mg_ambient_autoplay autoplay unless method_defined?(:__mg_ambient_autoplay) || private_method_defined?(:__mg_ambient_autoplay)
+  def play_bgs = (pbBGSPlay(@map.bgs) if @map.autoplay_bgs)                 # (solo su sonido de fondo, sin volver a empezar la musica)
+  def autoplay
+    __mg_ambient_autoplay
+    pbBGSFade(1.0) if !@map.autoplay_bgs && MG_AMBIENT_BGS.include?($game_system.playing_bgs&.name)
   end
 end
 

@@ -116,7 +116,7 @@ def heli_events
       script "MGCodec.show"
       say "Campbell: Le dejo decidir el mejor curso de acción. Confío en usted, Snake."
       switch SW_HELI_GUARDS, true                                  # ahora si: India y Foxtrot
-      script "MGCodec.close"
+      script "MGCodec.close; $game_map.play_bgs"                    # (vuelve el viento, que habia tapado el rotor del Hind)
       switch 103, true                                     # ya conoce a Mei Ling (guardar sin presentacion)
       self_switch "A", true
     }),
