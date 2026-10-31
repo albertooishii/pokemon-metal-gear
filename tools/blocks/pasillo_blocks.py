@@ -171,6 +171,7 @@ tops = {(x, sy0) for x in range(sx0, sx1 + 1)}
 for (x, y) in UP:
     F.up_bits[(x, y)] = sum(bit for (dx, dy), bit in (((0, 1), 1), ((-1, 0), 2), ((1, 0), 4), ((0, -1), 8))
                             if (x + dx, y + dy) not in UP and (x + dx, y + dy) not in tops)
+for px in PILLARS: F.up_bits[(px, 5)] = 15                                      # (en la fila de delante, el pilar: por detras si se pasa)
 F.upper |= UP
 XL = DECK[0] * A + 1                                                            # lateral izquierdo (el extremo de la pasarela)
 barandilla.rail_h_px(UF, XL + 1, sx0 * A, 6 * A, False, True)                   # de frente, del lateral a la escalera
