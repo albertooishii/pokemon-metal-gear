@@ -62,6 +62,7 @@ def pasillo_events
   cx, cy = PP["snake_cover"]
   ev[23] = zone_call(23, "Disparo", "$game_switches[#{SW_PASS_CROSS}] && !$game_switches[#{SW_PASS_SHOT}] && ($game_player.x - #{mx}).abs + ($game_player.y - #{my}).abs <= 2", cmds {
     script "MGScene.face(#{MERYL_PASS}); #{meryl}.turn_toward_player"
+    script "pbBGMPlay('Intro submarino')"                           # (empieza Wolf: la musica del submarino)
     script "MGWolf.aim(#{meryl}, 1.8)"                             # (un punto rojo se desliza por el cuerpo de Meryl)
     say "Snake: ¡Meryl! ¡Agáchate!"
     script "MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, 'meryl_rodillas')"   # (en la pierna: de rodillas)
