@@ -38,6 +38,7 @@ def pasillo_events
   path = PP["path"]
   steps = path.each_cons(2).map { |(x0, y0), (x1, y1)| DIRS[[x1 - x0, y1 - y0]] }
   ev[22] = arrival_call(22, "Llegada", cmds {
+    script "MGCam.look(13, 6, 0.01); MGCam.back(2.6)"            # (antes de nada, el pasillo de arriba abajo, deprisa)
     script "p = $game_player; MGDetour.walk(p, 14, p.y) if p.x == 13; p.turn_left"   # (Snake, a un lado de la compuerta)
     script "e = $game_map.events[#{MERYL_PASS}]; e.moveto(#{path[0][0]}, #{path[0][1] + 1}); e.turn_up"
     switch SW_PASS_CROSS, true
@@ -57,26 +58,34 @@ def pasillo_events
     script "MGCam.back"
     self_switch "A", true
   })
-  # cuando Snake llega arriba, tras ella (guion 3078-3175): el punto rojo, tres disparos del Inteleon de Wolf, Snake se cubre, Meryl, el codec
+  # cuando Snake llega arriba, tras ella (guion 3078-3175): fundido y Snake, asomado a la esquina; el punto rojo en el corazon de Meryl,
+  # que la recorre; tres disparos del Inteleon de Wolf (de rodillas, en el suelo), uno junto a Snake, que se pega a la pared; Meryl, el codec
   meryl = "$game_map.events[#{MERYL_PASS}]"
   cx, cy = PP["snake_cover"]
+  kx = 19                                                        # (la esquina del muro, junto a la carretera: desde ahi la ve)
   ev[23] = zone_call(23, "Disparo", "$game_switches[#{SW_PASS_CROSS}] && !$game_switches[#{SW_PASS_SHOT}] && $game_player.y <= #{cy}", cmds {   # (al llegar a la fila de arriba de la sala)
-    script "MGScene.face(#{MERYL_PASS}); #{meryl}.turn_toward_player"
-    script "pbBGMPlay('Prologo'); MGCam.look(#{(mx + PP['snake_cover'][0]) / 2}, #{my + 1})"   # (empieza Wolf: la musica del submarino, el Prologue
-                                                                  #   de MGS1; la camara, entre Meryl y el saliente)
-    script "MGWolf.aim(#{meryl}, 1.8)"                             # (un punto rojo se desliza por el cuerpo de Meryl)
-    say "Snake: ¡Meryl! ¡Agáchate!"
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 10)"; wait 12
+    script "p = $game_player; p.moveto(#{kx}, #{cy}); p.turn_left; #{meryl}.turn_down; MGCam.look(#{(mx + kx) / 2}, #{my + 1}, 0.01)"
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 10)"; wait 12
+    script "pbBGMPlay('Prologo'); MGWolf.target(#{meryl}, :heart)"   # (empieza Wolf: la musica del submarino, el Prologue de MGS1, y el
+    wait 30                                                          #   punto rojo de su mira, quieto en el corazon de Meryl)
+    say "Snake: ¿¡Meryl!?"
+    say "Meryl: ¿Qué ocurre?"
+    script "MGWolf.target(#{meryl}, :sweep)"; wait 40               # (y se desliza por su cuerpo)
+    say "Snake: ¡¡Agáchate!!"
     script "MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, 'meryl_rodillas')"   # (en la pierna: de rodillas, y se le cae la Poke Ball,
     script "b = $game_map.events[#{BALL_PASS}]; b.moveto(#{mx}, #{my}); MGScene.pose(b, 'Object ball'); b.jump(#{bx - mx}, 0); pbSEPlay('Battle ball drop')"   #   que rueda lejos)
-    wait 8
-    script "MGDetour.walk($game_player, #{cx}, #{cy}, 4); $game_player.turn_left"   # (Snake se esconde tras el saliente)
-    script "MGWolf.aim(#{meryl}, 1.0); MGWolf.shoot(#{meryl})"     # (en el muslo)
-    wait 24
-    script "MGWolf.aim(#{meryl}, 1.0); MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, '#{HURT}')"   # (en el brazo: tendida)
+    say "Meryl: ¡¡Yaaaaaahhh!!"
+    script "MGWolf.aim(#{meryl}, 0.8); MGWolf.shoot(#{meryl})"     # (en el muslo)
+    say "Snake: ¡Meryl!"
+    script "MGWolf.aim(#{meryl}, 0.8); MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, '#{HURT}')"   # (en el brazo: tendida)
     switch SW_PASS_SHOT, true
     script "MGTiles.apply_story($game_map)"                     # (su sangre en el suelo)
-    wait 30
-    say "Meryl: ¡Snake, déjame y escapa!"
+    say "Meryl: ¡¡Aaaaaaahhh!!"
+    script "MGWolf.shoot_at(#{kx - 1}, #{cy})"                   # (uno junto a Snake, que se pega a la pared, de espaldas)
+    move -1, [:turn_down, :dir_fix_on, [:speed, 4], :right, [:speed, 3], :dir_fix_off]
+    wait 20
+    say "Meryl: Snake, déjame y escapa..."
     say "Snake: Meryl..."
     say "Meryl: Tenías razón. Soy una novata..."
     say "Snake: Tranquila Meryl... me quieren a mí."

@@ -43,15 +43,25 @@ module MGWolf
     hide_dot
   end
 
-  # Disparo Certero desde la pasarela hasta ch
-  def shoot(ch)
-    hide_dot
-    MGMoveAnim.play(:SNIPESHOT, WOLF_EV, ch.x, ch.y)
+  # en una escena, mientras se habla: la mira se queda sobre ch hasta el disparo, quieta en el corazon (:heart) o recorriendole de arriba
+  # abajo (:sweep)
+  def target(ch, mode) = (@target = [ch, mode])
+  def show_target
+    ch, mode = @target
+    place(ch, mode == :heart ? 0.55 : (1 - Math.cos(System.uptime * Math::PI * 1.6)) / 2)
+  end
+
+  # Disparo Certero desde la pasarela hasta ch (o, sin alcanzar a nadie, a esa casilla)
+  def shoot(ch) = shoot_at(ch.x, ch.y)
+  def shoot_at(x, y)
+    @target = nil; hide_dot
+    MGMoveAnim.play(:SNIPESHOT, WOLF_EV, x, y)
     $game_screen.start_flash(Color.new(255, 255, 255, 120), 4)
   end
 
   # en el Pasillo, mientras vigila: a tiro, apunta y dispara; en la carretera o junto a Meryl, enseguida, y Snake vuelve a cubrirse
   def update
+    return show_target if @target
     return hide_dot if !active? || @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu
     p = $game_player; m = $game_map.events[MERYL_EV]
     near = m && (p.x - m.x).abs + (p.y - m.y).abs <= 1
