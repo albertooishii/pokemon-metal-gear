@@ -200,6 +200,12 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Female
   BaseMoney = 0
   BattleBGM = Mantis
+  #-------------------------------
+  [SNIPERWOLF]
+  Name = Sniper
+  Gender = Female
+  BaseMoney = 100
+  BattleBGM = Combate jefe
 T
 
 wr("trainers.txt", add(rd("trainers.txt"), <<~T))

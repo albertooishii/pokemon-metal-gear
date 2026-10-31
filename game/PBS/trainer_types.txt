@@ -445,3 +445,9 @@ Name = Meryl
 Gender = Female
 BaseMoney = 0
 BattleBGM = Mantis
+#-------------------------------
+[SNIPERWOLF]
+Name = Sniper
+Gender = Female
+BaseMoney = 100
+BattleBGM = Combate jefe
