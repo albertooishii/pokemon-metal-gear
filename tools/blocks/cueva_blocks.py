@@ -26,8 +26,7 @@ K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "#"
 FLOORISH = set(".icsdo")                                                      # (lo que se ve como suelo)
 isf = lambda x, y: K(x, y) in FLOORISH
 r = rng(37)
-ART = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]        # (la hoja esta a x2: sus pixeles de arte, 16 por casilla)
-def T(i): return Image.fromarray(ART[i // 8 * A:(i // 8 + 1) * A, i % 8 * A:(i % 8 + 1) * A].copy())
+def T(i): return Image.fromarray(bw_cave.piece(i))
 # la zona helada (como en el original: la camara del lago, con sus paredes, y la subida a la grieta): las mismas piezas en la version
 # helada de la hoja de Anil (194 filas mas abajo); se funde con la normal en 3 casillas
 ICY_CORE = [(0, 27, 13, 46), (2, 17, 44, 54)]                               # (x0, x1, y0, y1)
@@ -36,10 +35,7 @@ def icy_w(x, y): return max(0.0, 1 - min(max(x0 - x, x - x1, y0 - y, y - y1, 0) 
 def TT(i, x, y):                                                              # (la pieza i en la casilla x, y: normal, helada o entre las dos)
     w = icy_w(x, y)
     return T(i) if w <= 0 else T(i + ICY) if w >= 1 else Image.blend(T(i), T(i + ICY), w)
-DESAT = 0.28                                                                  # (los colores apagados de MGS)
-def desat(a):
-    a = a.copy(); g_ = a[..., :3].astype(float).mean(2, keepdims=True)
-    a[..., :3] = (a[..., :3] * (1 - DESAT) + g_ * DESAT).clip(0, 255); return a
+desat = bw_cave.desat                                                         # (los colores apagados de MGS)
 F = Floor(W, H)
 AW, AH = F.AW, F.AH
 cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
@@ -84,31 +80,7 @@ ICE_B = [[2320, 2321, 2322], [2328, 2329, 2330], [2336, 2337, 2338]]
 ICE_IN = {"se": 2323, "sw": 2324, "ne": 2331, "nw": 2332}                    # (hielo con el suelo solo en esa diagonal)
 F.ice = cells_of("i")
 ICEL = cells_of("io")
-Q = A // 2
-def blob(cells, B, IN, x, y):                                                 # (una casilla de una mancha de 3x3 con esquinas de dentro: la pieza
-    on = lambda a, b: (x + a, y + b) in cells                                 #  entera, como en Anil; por cuartos, solo donde no hay pieza)
-    n, s_, w, e = on(0, -1), on(0, 1), on(-1, 0), on(1, 0)
-    if (n or s_) and (w or e):
-        row, col = (0 if not n else 2 if not s_ else 1), (0 if not w else 2 if not e else 1)
-        miss = [k for k, (a, b) in (("nw", (-1, -1)), ("ne", (1, -1)), ("sw", (-1, 1)), ("se", (1, 1))) if not on(a, b)]
-        if (row, col) != (1, 1):
-            if all(on(a, b) for a, b in {(0, 0): [(1, 1)], (0, 2): [(-1, 1)], (2, 0): [(1, -1)], (2, 2): [(-1, -1)]}.get((row, col), [])) and \
-               not (row == 1 and any(not on(sx, sy) for sx in ((1,) if col == 0 else (-1,)) for sy in (-1, 1))) and \
-               not (col == 1 and any(not on(sx, sy) for sy in ((1,) if row == 0 else (-1,)) for sx in (-1, 1))):
-                return T(B[row][col])
-        elif not miss: return T(B[1][1])
-        elif len(miss) == 1: return T(IN[miss[0]])
-    out = Image.new("RGBA", (A, A))
-    for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-        sx, sy = (-1 if qx == 0 else 1), (-1 if qy == 0 else 1)
-        v, h, d = on(0, sy), on(sx, 0), on(sx, sy)
-        if v and h: src = B[1][1] if d else IN[("n" if sy < 0 else "s") + ("w" if sx < 0 else "e")]
-        elif v: src = B[1][0 if sx < 0 else 2]
-        elif h: src = B[0 if sy < 0 else 2][1]
-        else: src = B[0 if sy < 0 else 2][0 if sx < 0 else 2]
-        out.alpha_composite(T(src).crop((qx * Q, qy * Q, qx * Q + Q, qy * Q + Q)), (qx * Q, qy * Q))
-    return out
-for x, y in ICEL: img.alpha_composite(blob(ICEL, ICE_B, ICE_IN, x, y), (x * A, y * A))
+for x, y in ICEL: img.alpha_composite(bw_cave.blob(ICEL, ICE_B, ICE_IN, x, y), (x * A, y * A))
 # las rocas nevadas de la Cueva Glaciada: la grande, 2x3 (su copa, arriba, tapa a quien pasa por detras; pisa 2x2) y la pequena, 1x2
 # (copa arriba; pisa 1)
 SNOWBIG = [[1686, 1687], [1694, 1695], [1702, 1703]]
@@ -223,7 +195,7 @@ for _ in range(600):
     x, y = pr.choice(SNOWABLE); w_, h_ = pr.randint(3, 7), pr.randint(2, 4)
     rect = {(x + i, y + j) for i in range(w_) for j in range(h_)}
     if all(c in SNOWABLE and c not in DEC for c in rect) and not any((a, b) in SNOW for a, b in rect): SNOW |= rect
-for x, y in SNOW: img.alpha_composite(blob(SNOW, SNOW_B, SNOW_IN, x, y), (x * A, y * A))
+for x, y in SNOW: img.alpha_composite(bw_cave.blob(SNOW, SNOW_B, SNOW_IN, x, y), (x * A, y * A))
 for x, y in ICY_FLOOR:                                                        # (charcos helados y montoncitos de nieve, sueltos)
     if (x, y) in SNOW or (x, y) in DEC: continue
     k = pr.random()

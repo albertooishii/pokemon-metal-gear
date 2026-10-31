@@ -48,7 +48,8 @@ TILEW = ramp("#7c8781", "#818c86")[dither_levels(0.4 + periodic(32, 93, ((3, 1.0
 for g in range(0, 32, 8): TILEW[:, g] = hexc("#66716b"); TILEW[g, :] = hexc("#66716b")
 
 
-BRIDGE, SIDES, CRAWL, ICE = 15, 2 | 4, 18, 12                                   # etiquetas :Bridge, :Crawl (tumbarse.rb) e :Ice (resbala); paso de una escalera (ni izquierda ni derecha)
+BRIDGE, SIDES, CRAWL, ICE, PRINTS = 15, 2 | 4, 18, 12, 19                        # etiquetas :Bridge, :Crawl (tumbarse.rb), :Ice (resbala) y :Prints (deja huellas sin ser
+                                                                                #   nieve: huellas.rb); paso de una escalera (ni izquierda ni derecha)
 LEDGE = 1 | 2 | 4                                                               # paso de un salto: solo se entra desde arriba
                                                                                 #   (etiqueta de terreno 1: Essentials salta 2 casillas)
 def polished_tile():                                                            # baldosas grandes pulidas (2x2 casillas) con brillo en diagonal: el pasillo
@@ -78,6 +79,7 @@ class Floor:
         self.edge_bits = {}                                                     # suelo con un borde que no se cruza (barandilla): casilla -> bits
         self.crawl = set()                                                      # huecos por los que solo se pasa gateando (etiqueta :Crawl)
         self.ice = set()                                                        # hielo que resbala (etiqueta :Ice, como en Pokemon)
+        self.prints = set()                                                     # suelo que deja huellas sin ser nieve (etiqueta :Prints)
         self.up = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))
 
     def tiled(self, t): return np.tile(t, (self.AH // t.shape[0] + 1, self.AW // t.shape[1] + 1, 1))[:self.AH, :self.AW]
@@ -394,6 +396,7 @@ class Floor:
             return (self.edge_bits.get((x, y), 0) if (x, y) in walk else 15, pri, 0)
         def gnd_attr(x, y): return (LEDGE, 0, 1) if (x, y) in self.ledges else (0, 0, CRAWL) if (x, y) in self.crawl else \
                      (0, 0, ICE) if (x, y) in self.ice and (x, y) in walk else \
+                     (0, 0, PRINTS) if (x, y) in self.prints and (x, y) in walk else \
                      (self.edge_bits.get((x, y), 0), 0, 0) if (x, y) in walk else (15, 0, 0)
         for y in range(y0, y1):
             for x in range(W):

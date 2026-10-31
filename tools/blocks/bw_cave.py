@@ -13,10 +13,48 @@ Reglas, por casilla de roca y segun el suelo en linea recta (abajo hasta 4, arri
 from PIL import Image
 
 SHEET = "referencias/anil/Pokemon Anil v4.14/Graphics/Tilesets/Cueva1.png"
+_ART = None
+def piece(i, A=16):                                                   # la pieza i de la hoja, a sus pixeles de arte (la hoja esta a x2)
+    import numpy as np
+    global _ART
+    if _ART is None: _ART = np.asarray(Image.open(SHEET).convert("RGBA"))[::2, ::2]
+    return _ART[i // 8 * A:(i // 8 + 1) * A, i % 8 * A:(i % 8 + 1) * A].copy()
+DESAT = 0.28                                                          # (los colores apagados de MGS)
+def desat(a):
+    a = a.copy(); g_ = a[..., :3].astype(float).mean(2, keepdims=True)
+    a[..., :3] = (a[..., :3] * (1 - DESAT) + g_ * DESAT).clip(0, 255); return a
 VOID = 19                                                             # (casilla negra)
 FLOOR = [[0, 1, 2], [8, 9, 10], [16, 17, 18]]                         # (la tierra: un dibujo de 3x3 que se repite)
 MASS = lambda r, c: 152 + (r - 19) * 8 + c                            # (filas 19-25, columnas 0-7)
 ISLE = lambda r, c: 208 + (r - 26) * 8 + c                            # (filas 26-30, columnas 0-5)
+
+# una casilla de una mancha (cells) de piezas de 3x3 con esquinas de dentro (B, IN: sus numeros en la hoja), como un autotile: la pieza
+# entera, como en Anil; por cuartos, solo donde no hay pieza (el hielo, la nieve y el suelo helado de la Cueva Glaciada)
+def _T(i): return Image.fromarray(piece(i))
+def blob(cells, B, IN, x, y, A=16):
+    Q = A // 2
+    on = lambda a, b: (x + a, y + b) in cells
+    n, s_, w, e = on(0, -1), on(0, 1), on(-1, 0), on(1, 0)
+    if (n or s_) and (w or e):
+        row, col = (0 if not n else 2 if not s_ else 1), (0 if not w else 2 if not e else 1)
+        miss = [k for k, (a, b) in (("nw", (-1, -1)), ("ne", (1, -1)), ("sw", (-1, 1)), ("se", (1, 1))) if not on(a, b)]
+        if (row, col) != (1, 1):
+            if all(on(a, b) for a, b in {(0, 0): [(1, 1)], (0, 2): [(-1, 1)], (2, 0): [(1, -1)], (2, 2): [(-1, -1)]}.get((row, col), [])) and \
+               not (row == 1 and any(not on(sx, sy) for sx in ((1,) if col == 0 else (-1,)) for sy in (-1, 1))) and \
+               not (col == 1 and any(not on(sx, sy) for sy in ((1,) if row == 0 else (-1,)) for sx in (-1, 1))):
+                return _T(B[row][col])
+        elif not miss: return _T(B[1][1])
+        elif len(miss) == 1: return _T(IN[miss[0]])
+    out = Image.new("RGBA", (A, A))
+    for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        sx, sy = (-1 if qx == 0 else 1), (-1 if qy == 0 else 1)
+        v, h, d = on(0, sy), on(sx, 0), on(sx, sy)
+        if v and h: src = B[1][1] if d else IN[("n" if sy < 0 else "s") + ("w" if sx < 0 else "e")]
+        elif v: src = B[1][0 if sx < 0 else 2]
+        elif h: src = B[0 if sy < 0 else 2][1]
+        else: src = B[0 if sy < 0 else 2][0 if sx < 0 else 2]
+        out.alpha_composite(_T(src).crop((qx * Q, qy * Q, qx * Q + Q, qy * Q + Q)), (qx * Q, qy * Q))
+    return out
 
 
 def layout(mask):

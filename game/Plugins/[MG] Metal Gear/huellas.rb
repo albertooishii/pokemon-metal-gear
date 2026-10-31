@@ -1,8 +1,14 @@
 #===============================================================================
 # Pokemon Metal Gear: Snake deja huellas en la nieve (Klein Footprints del kit Essentials-BW, adaptado): al salir de una casilla de nieve,
 # una huella hundida (Pictures/footprints, de tools/huellas.py) en la direccion en que anda, que se va borrando. La nieve se reconoce por
-# su baldosa del suelo: clara y fria, sin nada encima (la cache por baldosa de cada tileset).
+# su baldosa del suelo: clara y fria, sin nada encima (la cache por baldosa de cada tileset). Otros suelos que no son nieve tambien
+# las dejan con la etiqueta de terreno :Prints (el suelo helado del campo de minas del Pasillo subterraneo).
 #===============================================================================
+GameData::TerrainTag.register({
+  :id        => :Prints,
+  :id_number => 19
+})
+
 module MGFootprints
   LIFE = 6.0                                                            # segundos hasta borrarse
   START = 230                                                           # opacidad al dejarla
@@ -11,6 +17,7 @@ module MGFootprints
   def snow?(x, y)
     m = $game_map
     return false if !m.valid?(x, y)
+    return true if m.terrain_tag(x, y).id == :Prints
     ids = [0, 1, 2].map { |l| m.data[x, y, l].to_i }
     return false if ids[0] < 384 || look(m.tileset_name, ids[0]) != :snow
     ids[1..].all? { |id| id.zero? || (id >= 384 && look(m.tileset_name, id) != :solid) }   # (encima, nada o algo casi transparente o nieve)

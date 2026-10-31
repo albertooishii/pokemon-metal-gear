@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pasillo subterraneo (MGS1, cap. 13; plano aprobado work/planos/pasillo_plano.py), con bloques y el estilo del Helipuerto
 (su hormigon, sus fachadas de paneles) y las paredes del Canon en hormigon (acantilado.py). De sur a norte: la puerta 5 de la
-Cueva (salida como en Pokemon), la sala del campo de minas (un rectangulo de tierra nevada con borde de hormigon, mas ancha
+Cueva (salida como en Pokemon), la sala del campo de minas (un rectangulo de tierra helada con borde de hormigon, mas ancha
 que la carretera, focos en las paredes), la rejilla transversal, la carretera de hormigon entre muros de contencion con
 entrantes para cubrirse y rejillas de desague a los lados, y la explanada al pie de la Torre de comunicaciones A: la base de
 acero de la torre (patas de celosia y cruces), la pasarela de Wolf (2F, pasarela.py) con sus pilares y sus recovecos debajo
@@ -11,8 +11,10 @@ import json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from sotano import Floor, A, cells, OUT, lerp
-from nieve import hexc, periodic, SNOW, CONC, panel_wall, concrete_slab, drum
+from nieve import hexc, periodic, CONC, panel_wall, concrete_slab, drum
 from acantilado import wall_band
+import bw_cave
+from paintlib import rng
 from compuerta import exit_gap
 from hangar_rooms import Room
 from pasarela import flight_up, grating, deck_face
@@ -35,7 +37,7 @@ ROAD = cells(9, 14, 18, 36)                                                     
 GUTTERS = [9, 18]                                                               # rejillas de desague a los lados (filas 14-35)
 NICHES = [(7, 8, 19, 21), (7, 8, 27, 29), (19, 20, 22, 24), (19, 20, 30, 32)]   # entrantes de los muros (x0, x1, y0, y1)
 ROOM = cells(5, 37, 22, 49)                                                     # sala del campo de minas, con su borde de hormigon
-FIELD = cells(6, 38, 21, 48)                                                    # el rectangulo de tierra nevada
+FIELD = cells(6, 38, 21, 48)                                                    # el rectangulo de tierra helada
 LAMPS = [(4, 43), (23, 43)]                                                     # focos de las paredes de la sala
 EXIT = (13, 14)                                                                 # la puerta 5 (fila 50): a la Cueva
 # las 4 Claymore del original (VGCartography) -> Voltorb enterrados que vigilan su cono, y el camino de Meryl (la captura del
@@ -74,8 +76,15 @@ valley = cmask(TRENCH)
 walls_v = valley | cmask(cells(0, 3, W - 1, 8) | cells(22, 9, 27, 9))                               # (arriba, la torre: sin muros)
 road_c = tiled(CONC, ox=32)                                                     # (juntas de las losas en los bordes de las rejillas)
 G[valley] = road_c[valley]
-fm = cmask(FIELD)                                                               # el campo: tierra cubierta de nieve (en ella quedan
-G[fm] = tiled(SNOW)[fm]                                                         #   las huellas: huellas.rb)
+fm = cmask(FIELD)                                                               # el campo: el suelo helado de la Cueva Glaciada de Anil (la mancha
+ICEF = [[2296, 2297, 2298], [2304, 2305, 2306], [2312, 2313, 2314]]             #   de 3x3, con sus bordes sobre el hormigon), que no resbala y deja
+ri = rng(214)                                                                   #   huellas (etiqueta :Prints, huellas.rb); por dentro, sus tres
+for x, y in sorted(FIELD):                                                      #   piezas enteras, al azar (sin cuadricula)
+    inner = all((x + dx, y + dy) in FIELD for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+    t = bw_cave.piece(int(ri.choice((2305, 2308, 2309)))) if inner else np.asarray(bw_cave.blob(FIELD, ICEF, {}, x, y))
+    t = bw_cave.desat(t).astype(float); al = t[..., 3:4] / 255
+    cell = G[y * A:(y + 1) * A, x * A:(x + 1) * A]; cell[:] = (cell * (1 - al) + t[..., :3] * al).astype(np.uint8)
+F.prints |= FIELD
 for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 27, 10, 13)):   # rejillas de desague: marco con luz,
     X0, X1, Y0, Y1 = x0 * A + 2, (x1 + 1) * A - 2, y0 * A, (y1 + 1) * A                       #   hueco oscuro y barrotes de acero
     G[Y0:Y1, X0:X1] = hexc("#6f7889"); G[Y0:Y1, X0 + 1:X1 - 1] = hexc("#161b22")
