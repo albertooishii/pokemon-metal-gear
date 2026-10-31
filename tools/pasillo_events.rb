@@ -71,6 +71,7 @@ def pasillo_events
     wait 24
     script "MGWolf.aim(#{meryl}, 1.0); MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, '#{HURT}')"   # (en el brazo: tendida)
     switch SW_PASS_SHOT, true
+    script "MGTiles.apply_story($game_map)"                     # (su sangre en el suelo)
     wait 30
     say "Meryl: ¡Snake, déjame y escapa!"
     say "Snake: Meryl..."

@@ -45,6 +45,7 @@ LAMPS = [(4, 43), (23, 43)]                                                     
 COVERS = [(x, x, y, y + 1) for x in (5, 22) for y in (39, 42, 45)] + [(6, 7, 37, 37), (20, 21, 37, 37), (7, 8, 49, 49), (18, 19, 49, 49)]
                                                                                 # rejillas de desague repartidas alrededor del campo (MGS1)
 EXIT = (13, 14)                                                                 # la puerta 5 (fila 50): a la Cueva
+MERYL_WAIT = (17, 37)                                                           # donde espera Meryl tras cruzar (y donde cae)
 # las 4 Claymore del original (VGCartography) -> Voltorb enterrados que vigilan su cono, y el camino de Meryl (la captura del
 # juego), que pasa por detras o por fuera de cada cono (plano aprobado)
 MINES = {(7, 38): (0, 1), (10, 42): (-1, 0), (14, 42): (0, 1), (18, 44): (0, -1)}
@@ -245,10 +246,18 @@ exit_gap(R, d, C, EXIT[0] * A, (EXIT[1] + 1) * A, 50 * A)
 
 walk = (TRENCH - F.blocked) | stair_cells | {(x, 8) for a, b in BAYS for x in range(a, b + 1)}
 F.blocked -= F.upper
-n = F.save("pasillo", "Shadow Moses Underground Passage", walk)
+# la sangre de Meryl, herida por Wolf (MGS1): un charco bajo ella y otro junto a su brazo; el mapa se guarda limpio y salen con los
+# disparos (MGTiles: interruptor de Meryl herida, tools/pasillo.rb)
+G0 = F.G.copy(); mx, my = MERYL_WAIT
+F.blood_pool(mx * A + 4, my * A + 13, 14, 5, 215); F.blood_pool(mx * A + 21, my * A + 7, 4, 3, 216)
+BLOOD = sorted((int(x), int(y)) for y, x in zip(*np.where((G0 != F.G).any(-1).reshape(H, A, W, A).any((1, 3)))))
+gsw = {f"sangre_{x}_{y}": (x, y, F.G[y * A:(y + 1) * A, x * A:(x + 1) * A].copy()) for x, y in BLOOD}
+F.G[:] = G0
+n = F.save("pasillo", "Shadow Moses Underground Passage", walk, gswaps=gsw)
+ex = json.load(open(OUT + "pasillo_blocks.json"))["extra"]
 json.dump({"upper": sorted(UP), "stairs_top": sorted(tops), "stairs_bottom": [(x, sy1) for x in range(sx0, sx1 + 1)],
            "exit": [[x, 50] for x in EXIT], "arrive": [[x, 49] for x in EXIT], "door6": [DOOR6, BUILDING[3]],
            "field": sorted(FIELD), "mines": [[x, y, dx, dy] for (x, y), (dx, dy) in MINES.items()], "cone": sorted(CONE), "path": PATH,
-           "meryl_wait": [17, 37], "snake_cover": [21, 37], "wolf": [7, 5], "lamps": LAMPS, "niches": NICHES},
+           "meryl_wait": list(MERYL_WAIT), "blood": [[x, y, ex[f"sangre_{x}_{y}"], None, None] for x, y in BLOOD], "snake_cover": [21, 37], "wolf": [7, 5], "lamps": LAMPS, "niches": NICHES},
           open(OUT + "pasillo_points.json", "w"))
 print(f"pasillo: {n} tiles")

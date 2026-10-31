@@ -149,13 +149,7 @@ for px in list(range(28 * A, 28 * A + 2)) + list(range(32 * A - 2, 32 * A)):
 # sangre en tres tiempos (interruptores de almacen_b2_events.rb): los gritos (la matanza: salpicaduras, los charcos de los cuerpos y los tajos
 # del muro), el soldado moribundo que cae en la esquina (su charco) y el que el Ninja estrella contra el muro (el impacto y su charco). Las
 # casillas que cambian en cada tiempo van en "story" (MGTiles.swap); el mapa se guarda limpio
-def pool(cx, cy, rx, ry, seed):                                                  # charco de sangre: ovalo con el borde irregular, mas oscuro en el canto
-    pr = rng(seed)
-    for py in range(cy - ry - 2, cy + ry + 3):
-        for px in range(cx - rx - 2, cx + rx + 3):
-            d_ = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 + (pr.random() - 0.5) * 0.35
-            if d_ < 0.62: G[py, px] = hexc("#6a2a28")
-            elif d_ < 1.0: G[py, px] = hexc("#4a1d1f")
+pool = F.blood_pool                                                             # (charcos de sangre en el suelo: sotano.py)
 def splat(cx, cy, r, seed):                                                     # salpicadura de sangre en el muro: mancha central irregular, gotas alrededor y chorretones hacia abajo
     sr = rng(seed)
     for py in range(cy - r - 4, cy + r + 5):

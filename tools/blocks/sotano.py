@@ -361,6 +361,14 @@ class Floor:
             R(xa, Y1, x * A + 3 + A - A, Y1 + 3, (8, 12, 22, 90)); R(xa, Y1 + 3, x * A - 3, Y1 + 4, (8, 12, 22, 40))      # la sombra de la guia en el suelo
         R(x * A - 3, Y1, (x + 1) * A + 3, Y1 + 3, (8, 12, 22, 90)); R(x * A - 3, Y1 + 3, (x + 1) * A + 3, Y1 + 4, (8, 12, 22, 40))
 
+    def blood_pool(self, cx, cy, rx, ry, seed):                                 # charco de sangre en el suelo (px): ovalo con el borde irregular,
+        pr = rng(seed)                                                          #   mas oscuro en el canto (los muertos del Ninja, Meryl herida)
+        for py in range(cy - ry - 2, cy + ry + 3):
+            for px in range(cx - rx - 2, cx + rx + 3):
+                d_ = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 + (pr.random() - 0.5) * 0.35
+                if d_ < 0.62: self.G[py, px] = hexc("#6a2a28")
+                elif d_ < 1.0: self.G[py, px] = hexc("#4a1d1f")
+
     def reader(self, X1, Y0): self.R(X1 + 4, Y0 + 8, X1 + 10, Y0 + 18, "#26323e"); self.R(X1 + 5, Y0 + 10, X1 + 9, Y0 + 12, "#e35548")
 
     # Lo alto de un mueble (estanteria, pila de cajas, columna) tapa a quien pasa por detras: cada fila que sube sobre su base
