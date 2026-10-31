@@ -11,7 +11,7 @@ require_relative "hangar_events"          # card_door, buried_voltorb
 require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PASS, SW_PASS_SHOT
 SW_PASS_DOOR6 = 182                       # la puerta 6 (Torre de comunicaciones A), abierta
 SW_PASS_CROSS = 183                       # Meryl ha cruzado el campo de minas (espera arriba)
-MERYL_PASS, WOLF_PASS = 20, 21            # (MGWolf::MERYL_EV, WOLF_EV; SW_PASS_SHOT, MGWolf::SW_SHOT)
+MERYL_PASS, WOLF_PASS, BALL_PASS = 20, 21, 24   # (MGWolf::MERYL_EV, WOLF_EV; SW_PASS_SHOT, MGWolf::SW_SHOT)
 HURT = "meryl_herida"                     # Meryl tendida, herida (tools/meryl_mantis.py: la de desmayada, sin estrellitas)
 DIRS = { [0, 1] => :down, [0, -1] => :up, [1, 0] => :right, [-1, 0] => :left }
 
@@ -34,6 +34,8 @@ def pasillo_events
   ev[MERYL_PASS] = event(MERYL_PASS, "Meryl", mx, my, [page, page(graphic: "meryl", switch: SW_PASS_CROSS),
                                                        page(graphic: HURT, switch: SW_PASS_SHOT)])
   ev[WOLF_PASS] = event(WOLF_PASS, "Wolf", *PP["wolf"], [page])  # (sin grafico: en su pasarela, de donde salen sus disparos)
+  bx = mx - 2                                                    # la Poke Ball de Meryl: se le cae con el primer disparo y rueda fuera de su
+  ev[BALL_PASS] = event(BALL_PASS, "Poke Ball de Meryl", bx, my, [page, page(graphic: "Object ball", switch: SW_PASS_SHOT)])   #   alcance
   # al llegar (guion 3062-3076): Snake se aparta, Meryl sale por la compuerta, le dice que va delante y cruza el campo por su camino
   path = PP["path"]
   steps = path.each_cons(2).map { |(x0, y0), (x1, y1)| DIRS[[x1 - x0, y1 - y0]] }
@@ -66,7 +68,8 @@ def pasillo_events
                                                                   #   de MGS1; la camara, entre Meryl y el saliente)
     script "MGWolf.aim(#{meryl}, 1.8)"                             # (un punto rojo se desliza por el cuerpo de Meryl)
     say "Snake: ¡Meryl! ¡Agáchate!"
-    script "MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, 'meryl_rodillas')"   # (en la pierna: de rodillas)
+    script "MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, 'meryl_rodillas')"   # (en la pierna: de rodillas, y se le cae la Poke Ball,
+    script "b = $game_map.events[#{BALL_PASS}]; b.moveto(#{mx}, #{my}); MGScene.pose(b, 'Object ball'); b.jump(#{bx - mx}, 0); pbSEPlay('Battle ball drop')"   #   que rueda lejos)
     wait 8
     script "MGDetour.walk($game_player, #{cx}, #{cy}, 4); $game_player.turn_left"   # (Snake se esconde tras el saliente)
     script "MGWolf.aim(#{meryl}, 1.0); MGWolf.shoot(#{meryl})"     # (en el muslo)
@@ -83,36 +86,24 @@ def pasillo_events
     say "Snake: Mierda."
     say "Meryl: ¡Mátame, Snake!"
     say "Snake: ¡No!"
-    say "Meryl: La pistola... Yo no puedo alcanzarla."
+    say "Meryl: Mi Poké Ball... No puedo alcanzarla."
     say "Snake: Quieta ahí."
     say "Meryl: Te prometo... que no seré un estorbo. ¡Yo... puedo ayudar... quiero ayudarte!"
     say "Snake: ¡No te muevas, ahorra energías!"
     say "Meryl: Qué idiota. Quería ser un soldado. Y la guerra es fea. No hay nada glamoroso en ella."
     say "Meryl: ¡Snake, por favor sálvate tú! ¡Sigue viviendo y no pierdas la esperanza! No me olvides... Ahora... ¡lárgate de aquí!"
     script 'MGCodec.call(:campbell, "140.85")'
-    say "Campbell: ¡Meryl! ¡Mierda! ¡Snake, es una trampa! Un truco de francotirador para hacerle salir. Está esperando que acuda a ayudar a Meryl para dispararle... ¡No lo haga!"
-    say "Naomi: Debe ser Sniper Wolf... La mejor tiradora de FOX-HOUND."
-    say "Snake: Sniper suele trabajar en pareja, pero ahora está sola..."
-    say "Naomi: La conozco. Puede esperar horas, días o semanas. A ella le da igual. Se limita a observar y esperar a que uno salga del escondrijo."
-    say "Snake: Puede ser, pero Meryl no aguantará tanto tiempo."
-    say "Naomi: Snake, ¿puedes ver a Wolf desde donde estás?"
-    say "Snake: No hay donde esconderse entre este lugar y la torre... Creo que debe estar en el segundo piso de la torre."
-    say "Campbell: ¡Si Wolf está en la torre de comunicaciones puede verle perfectamente! ¡Es una posición perfecta! ¡Desde ahí sus Pokémon tampoco podrán alcanzarla con un ataque normal! ¡Necesita un Periscopio, para que uno de ellos dispare desde lejos!"
-    say "Snake: ¡Coronel! Tranquilo."
-    say "Campbell: ..."
-    say "Snake: Le aseguro que voy a salvar a Meryl como sea."
+    say "Campbell: ¡Meryl! ¡Mierda! ¡Snake, es una trampa! Un truco de francotirador: está esperando que acuda a ayudar a Meryl para dispararle... ¡No lo haga!"
+    say "Naomi: Debe ser Sniper Wolf, la mejor tiradora de FOX-HOUND. La conozco: puede esperar horas, días o semanas a que uno salga del escondrijo."
+    say "Snake: Suele trabajar en pareja, pero ahora está sola... Y Meryl no aguantará tanto tiempo."
+    say "Snake: No hay donde esconderse entre este lugar y la torre. Debe estar en el segundo piso."
+    say "Campbell: ¡Desde ahí puede verle perfectamente! ¡Y sus Pokémon tampoco podrán alcanzarla con un ataque normal! ¡Necesita un Periscopio, para que uno de ellos dispare desde lejos!"
+    say "Snake: Tranquilo, Coronel. Le aseguro que voy a salvar a Meryl como sea."
     say "Campbell: Ok... gracias."
-    say "Naomi: ..."
-    say "Snake: ¿Qué ocurre, Naomi?"
-    say "Naomi: Nada, estoy sorprendida de que estés dispuesto a sacrificarte... tienes los genes de un soldado, no de un salvador."
-    say "Snake: ¿Estás intentando decir que solo me interesa salvar el pellejo?"
-    say "Naomi: Yo no diría tanto, sin embargo..."
+    say "Naomi: Me sorprende que estés dispuesto a sacrificarte... Tienes los genes de un soldado, no de un salvador."
     say "Snake: No sé qué maldito aspecto tienen mis genes y no me importa. Funciono por instinto."
     say "Naomi: ¿Como un animal?"
-    say "Snake: Voy a salvar a Meryl. No necesito ninguna excusa."
-    say "Naomi: Ok..."
-    say "Snake: Tampoco lo hago por ninguna otra persona. Voy a rescatar a Meryl por mí mismo. Coronel, no se preocupe."
-    say "Campbell: Gracias, Snake."
+    say "Snake: Voy a salvar a Meryl. No necesito ninguna excusa, y no lo hago por nadie más que por mí mismo."
     say "Naomi: Lo entiendo, lo siento."
     script "MGCodec.close"
     whisper "Snake", "Un Periscopio... En la armería del Hangar tiene que haber alguno."
