@@ -3,6 +3,7 @@
 require_relative "blocks/blocks_map"; require_relative "pasillo_events"
 build_blocks_map(json: "work/blocks/pasillo_blocks.json", tileset_id: 44, map_id: PASILLO, name: "Underground Passage", bgm: "", bgs: ["Viento helado", 60],   # (sin musica: el viento, mas fuerte)
                  events: pasillo_events, switches: { SW_PASS_DOOR6 => "Pasillo: puerta 6 abierta", SW_PASS_CROSS => "Pasillo: Meryl cruza el campo de minas",
-                                                     SW_PASS_SHOT => "Pasillo: Meryl herida (Wolf vigila)", SW_PASS_SCOPE => "Pasillo: Telescopio conseguido" })
+                                                     SW_PASS_SHOT => "Pasillo: Meryl herida (Wolf vigila)", SW_PASS_SCOPE => "Pasillo: Telescopio conseguido",
+                                                     SW_PASS_DUEL => "Pasillo: duelo con Wolf ganado" })
 save_tile_swaps(PASILLO, [[SW_PASS_SHOT, PP["blood"]]])                       # la sangre de Meryl, herida (MGTiles)
 save_bridges(PASILLO, { upper: PP["upper"], arrive: PP["upper"], top: PP["stairs_top"], bottom: PP["stairs_bottom"] })

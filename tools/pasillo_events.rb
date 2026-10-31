@@ -6,12 +6,16 @@
 #   - Al llegar con Meryl: ella cruza el campo por su camino (sus huellas se quedan en el suelo helado: huellas.rb) y espera arriba;
 #     cuando Snake llega a su lado, el Inteleon de Sniper Wolf la abate con Disparo Certero desde la torre (wolf.rb), Snake se cubre
 #     tras el saliente y llaman el Coronel y Naomi. Desde entonces Wolf vigila (MGWolf) y Snake tiene que volver a por un Telescopio.
+#   - Con el Telescopio (Armeria B2), Meryl ya no esta (solo su sangre, MGS1) y, al llegar al saliente, el duelo con Wolf y su Inteleon
+#     desde la pasarela (duelo_wolf.rb); despues, la MT52 en la pasarela.
 require_relative "evlib"
 require_relative "hangar_events"          # card_door, buried_voltorb
 require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PASS, SW_PASS_SHOT, PASS_ARRIVAL
 SW_PASS_DOOR6 = 182                       # la puerta 6 (Torre de comunicaciones A), abierta
 SW_PASS_CROSS = 183                       # Meryl ha cruzado el campo de minas (espera arriba)
 SW_PASS_SCOPE = 185                       # el Telescopio, conseguido (en la Armeria B2, b2_events SW_TELESCOPE): arriba ya se ve (MGRoomMask::LIT) y se acaban sus llamadas
+SW_PASS_DUEL = 187                        # el duelo con Wolf, ganado (MGWolf::SW_DUEL)
+INTELEON_PASS, DUEL_PASS = 25, 26         # (MGWolfDuel::INTELEON_EV, SCENE_EV)
 MERYL_PASS, WOLF_PASS, BALL_PASS = 20, 21, 24   # (MGWolf::MERYL_EV, WOLF_EV; SW_PASS_SHOT, MGWolf::SW_SHOT)
 HURT = "meryl_herida"                     # Meryl tendida, herida (tools/meryl_mantis.py: la de desmayada, sin estrellitas)
 DIRS = { [0, 1] => :down, [0, -1] => :up, [1, 0] => :right, [-1, 0] => :left }
@@ -31,10 +35,14 @@ def pasillo_events
   # Meryl: llega detras de Snake, cruza el campo y espera arriba (MERYL_WAIT); herida, tendida en el suelo
   mx, my = PP["meryl_wait"]
   ev[MERYL_PASS] = event(MERYL_PASS, "Meryl", mx, my, [page, page(graphic: "meryl", switch: SW_PASS_CROSS),
-                                                       page(graphic: HURT, switch: SW_PASS_SHOT)])
-  ev[WOLF_PASS] = event(WOLF_PASS, "Wolf", *PP["wolf"], [page])  # (sin grafico: en su pasarela, de donde salen sus disparos)
+                                                       page(graphic: HURT, switch: SW_PASS_SHOT), page(switch: SW_PASS_SCOPE)])   # (al volver, ya no esta)
+  wx, wy = PP["wolf"]                                            # Wolf y su Inteleon en su pasarela (de ahi salen sus disparos); se ven
+  ev[WOLF_PASS] = event(WOLF_PASS, "Wolf", wx, wy, [page, page(graphic: "sniper_wolf", switch: SW_PASS_SCOPE), page(switch: SW_PASS_DUEL)])   # desde el
+  ev[INTELEON_PASS] = event(INTELEON_PASS, "Inteleon de Wolf", wx - 1, wy, [page, page(graphic: "Followers/INTELEON", switch: SW_PASS_SCOPE),   # duelo
+                                                                             page(switch: SW_PASS_DUEL)])
   bx = mx - 2                                                    # la Poke Ball de Meryl: se le cae con el primer disparo y rueda fuera de su
-  ev[BALL_PASS] = event(BALL_PASS, "Poke Ball de Meryl", bx, my, [page, page(graphic: "Object ball", switch: SW_PASS_SHOT)])   #   alcance
+  ev[BALL_PASS] = event(BALL_PASS, "Poke Ball de Meryl", bx, my, [page, page(graphic: "Object ball", switch: SW_PASS_SHOT),   #   alcance
+                                                                  page(switch: SW_PASS_SCOPE)])
   # al llegar (guion 3062-3076): Snake se aparta, Meryl sale por la compuerta, le dice que va delante y cruza el campo por su camino
   path = PP["path"]
   steps = path.each_cons(2).map { |(x0, y0), (x1, y1)| DIRS[[x1 - x0, y1 - y0]] }
@@ -121,5 +129,48 @@ def pasillo_events
     script "MGCam.back"
     self_switch "A", true
   })
+  # el duelo (MGS1, cap. 14; duelo_wolf.rb): con el Telescopio, al llegar al saliente. La primera vez, la camara sube hasta Wolf y su
+  # Inteleon, su nombre (como Raven) y se meten tras la columna; al reintentar (D), directo. Sin nadie que pueda disparar tan lejos, no
+  # empieza: Snake lo dice y da un paso atras
+  start = cmds {
+    if_else("MGWolfDuel.shooter", proc {
+      if_else("$game_self_switches[[#{PASILLO}, #{DUEL_PASS}, 'D']]", proc { script "pbBGMPlay('Duel')" }, proc {
+        script "MGWolfDuel.show(13, -1)"
+        script "MGCam.look(12, 6, 1.4)"
+        script "pbBGMPlay('Duel')"                                   # (MGS1: "Duel", todo el duelo)
+        script 'MGIntro.location("SNIPER WOLF", "Operaciones Especiales FOX-HOUND")'
+        script "MGWolfDuel.hide_walk"
+        script "MGCam.back(0.8)"
+        script 'MGIntro.instructions(["Sniper Wolf te dispara desde la torre.", "Apunta con la cruceta y dispara con el botón A."])'
+        self_switch "D", true
+      })
+      script "MGWolfDuel.send_out"
+      script "MGWolfDuel.start"
+      self_switch "C", true
+    }, proc {
+      whisper "Snake", "Necesito que uno de mis Pokémon lleve el Telescopio."
+      move -1, [:down]
+      self_switch "A", false
+    })
+  }
+  finale = cmds {                                                # (MGS1: "un grito inunda el desfiladero")
+    say "Wolf: ¡¡Aaaaaaahhh!!"
+    script "MGWolfDuel.close"
+    script "pbBGMFade(1.5)"
+    switch SW_PASS_DUEL, true                                    # (se van Wolf y su Inteleon y queda la MT52 en la pasarela)
+    script "MGVial.boss_heal"
+    self_switch "F", true
+  }
+  ev[DUEL_PASS] = event(DUEL_PASS, "Duelo", 0, 1, [
+    page(trigger: 4, list: cmds { if_script("$game_switches[#{SW_PASS_SCOPE}] && !$game_switches[#{SW_PASS_DUEL}] && $game_player.x == #{cx} && $game_player.y == #{cy}") { self_switch "A", true } }),
+    page(self_sw: "A", trigger: 3, list: start),
+    page(self_sw: "C"),                                          # (el duelo, en duelo_wolf.rb)
+    page(self_sw: "G", trigger: 3, list: cmds {                  # Wolf ha acabado con Snake: GAME OVER; al continuar, otra vez (sin la
+      %w[A C G].each { |c| self_switch c, false }; self_switch "D", true   #   presentacion)
+      script "pbBGMFade(0.5); pbStartOver(true)"
+    }),
+    page(self_sw: "B", trigger: 3, list: finale),
+    page(self_sw: "F")])
+  ev[27] = item_ball(27, 12, 4, ":TM52", switch: SW_PASS_DUEL)   # la MT52 de Wolf, en su pasarela (docs/objetos.md)
   ev
 end

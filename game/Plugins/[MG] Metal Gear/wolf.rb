@@ -9,6 +9,7 @@
 module MGWolf
   MAP, MERYL_EV, WOLF_EV = 99, 20, 21                                   # (Wolf: un evento sin grafico en su pasarela, de donde sale el tiro)
   SW_SHOT = 184                                                         # Meryl, herida: Wolf vigila
+  SW_DUEL = 187                                                         # hasta el duelo (duelo_wolf.rb), ya ganado
   SIGHT = 9..18                                                         # columnas que se ven desde la pasarela (las de la carretera)
   ROAD_Y = 36                                                           # de ahi para arriba, la carretera
   COVER = [21, 37]                                                      # el saliente donde se cubre Snake (a la derecha de la carretera)
@@ -16,7 +17,7 @@ module MGWolf
   HIT = 1.0 / 6
   module_function
 
-  def active? = $game_map&.map_id == MAP && $game_switches[SW_SHOT]
+  def active? = $game_map&.map_id == MAP && $game_switches[SW_SHOT] && !$game_switches[SW_DUEL] && !MGWolfDuel.active?
 
   # el punto rojo de la mira (8x8: halo y centro claro), sobre la gente
   def dot

@@ -46,7 +46,8 @@ module MGRadar
     return dispose if !active?
     create if !@spr
     build_map if @map_id != $game_map.map_id
-    @spr.visible = @scene || MGAlert.scripted? || (!$game_system.map_interpreter.running? && !$game_player.move_route_forcing && !MGTrap.falling?)   # (alarma de escena: a la vista)
+    @spr.visible = !MGWolfDuel.scope? && (@scene || MGAlert.scripted? || (!$game_system.map_interpreter.running? && !$game_player.move_route_forcing && !MGTrap.falling?))   # (alarma de
+    #                                                                     escena: a la vista; mirando por el Telescopio, no)
     return if !@spr.visible || (@t || 0) > System.uptime - 0.066         # ~15 fotogramas por segundo
     @t = System.uptime
     case                                                                 # como en MGS1, el propio radar cambia de estado

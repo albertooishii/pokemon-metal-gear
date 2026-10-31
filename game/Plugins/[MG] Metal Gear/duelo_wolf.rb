@@ -1,0 +1,324 @@
+#===============================================================================
+# Pokemon Metal Gear: el duelo de francotiradores con Sniper Wolf en el Pasillo subterraneo (MGS1, cap. 14), sin combate.
+# Snake, tras el saliente (MGWolf::COVER), mira por el Telescopio en primera persona: la camara va con la mira por la pasarela de la
+# torre; la cruceta la mueve (con el pulso, tiembla) y el boton A dispara (Disparo Certero del Pokemon del equipo que lleva el
+# Telescopio, o de uno con Francotirador). Tumbado (su boton), Snake se esconde tras el saliente: no ve nada, pero no le dan.
+# Wolf, con su Inteleon al lado, se esconde tras las columnas de la pasarela (se ve su vaho, como en MGS1), se asoma, apunta (el
+# destello de su mira) y el Inteleon dispara: los Pokemon de Snake pierden 1/6 y pueden caer (GAME OVER: al continuar, otra vez).
+# Al principio, tras disparar se va a otra columna a la vista; desde el primer impacto, a escondidas (solo el vaho la delata).
+# Tres impactos: se acaba. La escena es el evento "Duelo" (tools/pasillo_events.rb): MGWolfDuel.start al acabar la presentacion;
+# al final, su interruptor B. Su interruptor C: en pleno duelo; G: GAME OVER; D: ya vista la presentacion.
+#===============================================================================
+module MGWolfDuel
+  MAP, SCENE_EV, WOLF_EV, INTELEON_EV = 99, 26, 21, 25
+  PILLARS = [8, 13, 19]               # columnas de la pasarela (tools/blocks/pasillo_blocks.py PILLARS, sin la de la esquina)
+  ROW = 5                             # la fila de delante de la pasarela (2F)
+  AREA = [0, 0, 27, 12]               # lo que se puede mirar (casillas)
+  R = 168                             # radio de la mira (px)
+  SPEED = 170                         # px por segundo de la mira con la cruceta
+  HIDE = [1.8, 3.4]                   # segundos escondida (al azar)
+  AIM, GLINT, LINGER = 1.0, 0.45, 0.4 # al asomarse: lo que tarda en apuntar, el destello de su mira justo antes del disparo y lo que
+  #                                     se queda despues
+  RELOAD = 1.1                        # entre disparos de Snake
+  BREATH = 1.3                        # cada cuanto se le ve el vaho
+  HIT = 1.0 / 6
+  MAX_HITS = 3
+  SHOT_SE = "Anim/PRSFX- Hydro Pump"  # (el de Disparo Certero)
+  module_function
+
+  def now = System.uptime
+  def ss(ch, v = nil) = v.nil? ? $game_self_switches[[MAP, SCENE_EV, ch]] : ($game_self_switches[[MAP, SCENE_EV, ch]] = v)
+  def here? = $game_map&.map_id == MAP
+  def active? = @on && here?
+  def scope? = !@scope.nil?                                               # (la mira en pantalla: el radar se quita)
+  def wolf = $game_map.events[WOLF_EV]
+  def inteleon = $game_map.events[INTELEON_EV]
+  def pair = [wolf, inteleon]
+
+  # el Pokemon que dispara: el primero que lleva el Telescopio o que tiene Francotirador (y no esta debilitado)
+  def shooter = $player.party.find { |pk| !pk.egg? && !pk.fainted? && (pk.item_id == :ZOOMLENS || pk.hasAbility?(:SNIPER)) }
+  def send_out
+    pk = shooter or return
+    pk.play_cry
+    pbMessage(_INTL("¡Adelante, {1}!", pk.name))
+  end
+
+  #-----------------------------------------------------------------------------
+  # Wolf y su Inteleon en la pasarela: junto a la columna x, por su lado side (-1 izquierda, 1 derecha)
+  def place(x, side)
+    wolf.moveto(x + side, ROW); inteleon.moveto(x + (2 * side), ROW)
+    pair.each { |e| e.through = true; e.turn_down; e.transparent = false }
+  end
+  def show(x, side) = (@side = side; place(x, side))                     # (presentacion: a la vista)
+  def hidden(v) = pair.each { |e| e.transparent = v }
+  def hide_walk                                                           # (presentacion: se meten tras su columna)
+    x = wolf.x - @side
+    pbWait(0.6)
+    pair.each { |e| e.move_speed = 4 }
+    loop do
+      pair.each { |e| (e.x < x ? e.move_right : e.move_left) if e.x != x && !e.moving? }
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if pair.all? { |e| e.x == x && !e.moving? }
+    end
+    hidden(true)
+  end
+
+  #-----------------------------------------------------------------------------
+  def start                                                               # (con un fundido, de Snake a la mira)
+    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6); pbWait(0.3)
+    @on = true; @hits = 0; @last_shot = 0; @t = nil; @glint = @fired = false; @fx = []
+    @ax = (13 * 32) + 16; @ay = (ROW * 32) - 8                            # (la mira empieza en la columna del centro)
+    hide_at(13)
+    build; aim(0); draw
+    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)
+  end
+
+  def stop = (@on = false)
+
+  # escondida tras una columna (otra, al azar, salvo la primera vez)
+  def hide_at(x = nil)
+    @pillar = x || (PILLARS - [@pillar]).sample
+    @side = [-1, 1].sample
+    wolf.moveto(@pillar, ROW); inteleon.moveto(@pillar, ROW); hidden(true)
+    @state = :hide; @until = now + rand(HIDE[0]..HIDE[1]); @breath = now + 0.4
+  end
+
+  def peek
+    place(@pillar, @side)
+    @state = :peek; @t0 = now; @glint_at = now + AIM; @fire_at = now + AIM + GLINT
+  end
+
+  # tras disparar: a la vista hasta otra columna (al principio) o a escondidas (desde el primer impacto)
+  def leave
+    return hide_at if @hits > 0
+    @pillar = (PILLARS - [@pillar]).min_by { |x| (x - @pillar).abs }
+    @side = [-1, 1].sample
+    pair.each { |e| e.move_speed = 5 }
+    @state = :run
+  end
+
+  def hurt
+    @hits += 1
+    pbSEPlay("Battle damage super"); Pokemon.play_cry(:INTELEON)
+    @state = :hurt; @until = now + 0.6
+  end
+
+  #-----------------------------------------------------------------------------
+  def update
+    return if @busy
+    @busy = true
+    begin
+      if (@on && !here?) || (!@on && here? && ss("C") && !ss("B") && !ss("G"))   # (se ha ido del mapa, o partida cargada a
+        stop; dispose; ss("A", false); ss("C", false); ss("D", true)           #   medias: vuelve a empezar al llegar al saliente,
+        $game_map.need_refresh = true if here?                                 #   ya sin la presentacion)
+      end
+      tick if active?
+      draw
+    ensure
+      @busy = false
+    end
+  end
+
+  def hide? = $game_player.mg_crouching?                                   # (tumbado tras el saliente)
+
+  def tick
+    return if pbMapInterpreterRunning? || $game_temp.in_menu || $game_temp.message_window_showing
+    dt = (now - (@t || now)).clamp(0.0, 0.1); @t = now
+    aim(dt) if !hide?
+    fire if Input.trigger?(Input::USE) && !hide? && now - @last_shot >= RELOAD
+    return if !@on
+    case @state
+    when :hide
+      if now >= @breath                                                    # el vaho, por el lado por el que va a salir
+        @breath = now + BREATH
+        puff(((@pillar * 32) + 16) + (@side * 12), (ROW * 32) - 12, Color.new(240, 244, 248, 150), -14)
+      end
+      peek if now >= @until
+    when :peek
+      @glint = now >= @glint_at && now < @fire_at
+      if now >= @fire_at && !@fired
+        @fired = true; wolf_fire
+      elsif @fired && now >= @fire_at + LINGER
+        @fired = false; leave
+      end
+    when :run
+      x = @pillar
+      pair.each { |e| (e.x < x ? e.move_right : e.move_left) if e.x != x && !e.moving? }
+      hide_at(@pillar) if pair.all? { |e| e.x == x && !e.moving? }
+    when :hurt
+      pair.each { |e| e.transparent = (now * 16).to_i.even? }
+      next_after_hurt if now >= @until
+    end
+  end
+
+  def next_after_hurt
+    @glint = false; @fired = false
+    return finish if @hits >= MAX_HITS
+    hide_at
+  end
+
+  # la mira: la cruceta la mueve; la camara la sigue (centrada, salvo en los bordes del mapa)
+  def aim(dt)
+    d = Input.dir8
+    dx = [1, 4, 7].include?(d) ? -1 : ([3, 6, 9].include?(d) ? 1 : 0)
+    dy = [1, 2, 3].include?(d) ? 1 : ([7, 8, 9].include?(d) ? -1 : 0)
+    @ax = (@ax + (dx * SPEED * dt)).clamp((AREA[0] * 32) + 16, (AREA[2] * 32) + 16)
+    @ay = (@ay + (dy * SPEED * dt)).clamp((AREA[1] * 32) + 16, (AREA[3] * 32) + 16)
+    m = $game_map
+    max_x = ((m.width * 32) - Graphics.width) * Game_Map::X_SUBPIXELS
+    max_y = ((m.height * 32) - Graphics.height) * Game_Map::Y_SUBPIXELS
+    m.display_x = ((@ax - (Graphics.width / 2)) * Game_Map::X_SUBPIXELS).round.clamp(0, max_x)
+    m.display_y = ((@ay - (Graphics.height / 2)) * Game_Map::Y_SUBPIXELS).round.clamp(0, max_y)
+  end
+  def sway                                                                 # el pulso
+    t = now
+    [(Math.sin(t * 1.7) * 5) + (Math.sin(t * 4.3) * 2), (Math.sin((t * 1.3) + 1) * 4) + (Math.cos(t * 3.1) * 2)]
+  end
+  def reticle                                                              # (en pantalla)
+    sx, sy = sway; m = $game_map
+    [(@ax - (m.display_x / Game_Map::X_SUBPIXELS)) + sx, (@ay - (m.display_y / Game_Map::Y_SUBPIXELS)) + sy]
+  end
+
+  # el disparo de Snake: el proyectil sube hasta la mira; da a quien este a la vista ahi (de cintura para arriba: la barandilla
+  # le tapa el resto)
+  def fire
+    @last_shot = now
+    px, py = reticle
+    pbSEPlay(SHOT_SE, 80)
+    tracer(px, py)
+    target = @state != :hide && pair.find { |e| !e.transparent && (px - e.screen_x).abs <= 15 && py.between?(e.screen_y - 58, e.screen_y - 18) }
+    if target && @state != :hurt
+      hurt
+    else
+      pbSEPlay("Battle damage weak", 60)
+      m = $game_map
+      puff(px + (m.display_x / Game_Map::X_SUBPIXELS), py + (m.display_y / Game_Map::Y_SUBPIXELS), Color.new(170, 176, 182, 200), -6)
+    end
+  end
+
+  # el disparo de Wolf (su Inteleon): si Snake se asoma, a sus Pokemon; si esta tumbado, contra el saliente
+  def wolf_fire
+    pbSEPlay(SHOT_SE, 90)
+    m = $game_map
+    puff((inteleon.real_x / Game_Map::X_SUBPIXELS) + 16, (ROW * 32) + 2, Color.new(255, 255, 255, 230), 0)   # (el fogonazo)
+    if hide?
+      pbSEPlay("Battle damage weak", 80); $game_screen.start_shake(3, 10, 8)
+      return
+    end
+    pbMGHurtParty(HIT, true); $game_screen.start_shake(5, 14, 10)
+    if $player.able_pokemon_count == 0                                     # todos debilitados: GAME OVER (la pagina G)
+      stop; dispose; ss("G", true); $game_map.need_refresh = true
+    elsif !shooter                                                         # nadie que pueda disparar tan lejos: Snake se retira (un
+      stop; dispose; hidden(true); $game_map.autoplay                      #   paso atras; al volver al saliente, otra vez)
+      $game_player.moveto(MGWolf::COVER[0], MGWolf::COVER[1] + 1); $game_player.center($game_player.x, $game_player.y)
+      pbMessage(_INTL("Snake: <fs=21>No me queda nadie que pueda disparar tan lejos...</fs>"))
+      ss("A", false); ss("C", false); ss("D", true); $game_map.need_refresh = true
+    end
+  end
+
+  def finish
+    @on = false; hidden(true); ss("B", true)
+    $game_map.need_refresh = true
+  end
+
+  # al final (la escena): se quita la mira y la camara vuelve con Snake
+  def close
+    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 8); pbWait(0.4)
+    dispose
+    $game_player.center($game_player.x, $game_player.y)
+    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 8); pbWait(0.4)
+  end
+
+  #-----------------------------------------------------------------------------
+  # La mira (un circulo con su reticula; lo de fuera, negro) y Snake escondido (todo negro); los efectos (vaho, fogonazo, polvo,
+  # proyectil, destello), en la capa del mapa, bajo la mira
+  def build
+    dispose
+    w, h = Graphics.width, Graphics.height
+    @vp = Viewport.new(0, 0, w, h); @vp.z = 5060
+    @scope = Sprite.new(@vp); @scope.bitmap = Bitmap.new(w * 2, h * 2)
+    b = @scope.bitmap; cx, cy = w, h; black = Color.new(6, 8, 10); rim = Color.new(28, 32, 36); line = Color.new(12, 16, 20, 220)
+    (0...(h * 2)).step(2) do |y|                                           # (de dos en dos: pixeles de arte)
+      d = (y + 1 - cy).abs
+      if d >= R
+        b.fill_rect(0, y, w * 2, 2, black)
+      else
+        half = ((Math.sqrt((R * R) - (d * d)) / 2).floor * 2)
+        b.fill_rect(0, y, cx - half, 2, black); b.fill_rect(cx + half, y, (w * 2) - cx - half, 2, black)
+        b.fill_rect(cx - half, y, 4, 2, rim); b.fill_rect(cx + half - 4, y, 4, 2, rim)
+      end
+    end
+    b.fill_rect(cx - R, cy - 1, R - 10, 2, line); b.fill_rect(cx + 10, cy - 1, R - 10, 2, line)   # la reticula, con hueco en medio
+    b.fill_rect(cx - 1, cy - R, 2, R - 10, line); b.fill_rect(cx - 1, cy + 10, 2, R - 10, line)
+    [-1, 1].each { |s| [36, 72].each { |k| b.fill_rect(cx + (s * k) - 1, cy - 6, 2, 12, line); b.fill_rect(cx - 6, cy + (s * k) - 1, 12, 2, line) } }
+    b.fill_rect(cx - 1, cy - 1, 2, 2, Color.new(200, 40, 30))             # (el punto rojo del centro)
+    @dark = Sprite.new(@vp); @dark.bitmap = Bitmap.new(w, h); @dark.bitmap.fill_rect(0, 0, w, h, black); @dark.opacity = 0
+    mv = Spriteset_Map.viewport
+    @trace = Sprite.new(mv); @trace.bitmap = Bitmap.new(w, h); @trace.z = 3000
+    @star = Sprite.new(mv); @star.bitmap = Bitmap.new(22, 22); @star.ox = @star.oy = 11; @star.z = 3001
+    s = @star.bitmap; wc = Color.new(255, 255, 255); hc = Color.new(255, 248, 210, 150)
+    s.fill_rect(10, 0, 2, 22, hc); s.fill_rect(0, 10, 22, 2, hc); s.fill_rect(10, 4, 2, 14, wc); s.fill_rect(4, 10, 14, 2, wc); s.fill_rect(8, 8, 6, 6, wc)
+  end
+
+  def tracer(px, py)                                                       # el proyectil: de abajo (Snake) hasta la mira
+    b = @trace.bitmap; b.clear
+    x0, y0 = Graphics.width / 2, Graphics.height; n = 40
+    (0..n).each do |i|
+      k = i / n.to_f; x = x0 + ((px - x0) * k); y = y0 + ((py - y0) * k)
+      b.fill_rect(x.round - 2, y.round - 2, 4, 4, Color.new(150, 205, 255, 120 + (100 * k).round)); b.fill_rect(x.round - 1, y.round - 1, 2, 2, Color.new(240, 250, 255))
+    end
+    @trace.opacity = 255
+  end
+
+  def puff(mx, my, color, rise)                                            # nube pequena (vaho, polvo, fogonazo) en el mapa (px)
+    bmp = Bitmap.new(14, 10)
+    bmp.fill_rect(2, 2, 10, 6, color); bmp.fill_rect(4, 0, 6, 10, color); bmp.fill_rect(0, 4, 14, 2, color)
+    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = bmp; s.ox = 7; s.oy = 5; s.z = 3000
+    @fx << [s, mx, my, rise, now]
+  end
+
+  def draw
+    return if !@scope
+    w, h = Graphics.width, Graphics.height
+    px, py = reticle
+    @scope.x = px.round - w; @scope.y = py.round - h
+    @dark.opacity = (@dark.opacity + (hide? ? 60 : -60)).clamp(0, 255)
+    @trace.opacity -= 40 if @trace.opacity > 0
+    m = $game_map; ox = m.display_x / Game_Map::X_SUBPIXELS; oy = m.display_y / Game_Map::Y_SUBPIXELS
+    @fx.reject! do |s, mx, my, rise, t0|
+      k = (now - t0) / 1.0
+      if k >= 1 then s.bitmap.dispose; s.dispose; next true end
+      s.x = mx - ox; s.y = my - oy + (rise * k); s.zoom_x = s.zoom_y = 1 + k; s.opacity = 255 * (1 - k)
+      false
+    end
+    w_ = wolf
+    @star.visible = @on && @glint && w_ && !w_.transparent && (now * 14).to_i.even?   # el destello de su mira, parpadeando
+    if @star.visible
+      @star.x = w_.screen_x + (@side || 1) * 4; @star.y = w_.screen_y - 34
+    end
+  end
+
+  def dispose
+    (@fx || []).each { |s, *| s.bitmap.dispose; s.dispose }; @fx = []
+    [@scope, @dark, @trace, @star].each { |s| next if !s; s.bitmap&.dispose; s.dispose }
+    @vp&.dispose
+    @scope = @dark = @trace = @star = @vp = nil
+  end
+end
+
+# en pleno duelo Snake no se mueve (la cruceta mueve la mira)
+class Game_Player
+  alias __mg_duel_update_command_new update_command_new unless method_defined?(:__mg_duel_update_command_new) || private_method_defined?(:__mg_duel_update_command_new)
+  def update_command_new
+    return if MGWolfDuel.active?
+    __mg_duel_update_command_new
+  end
+end
+
+class Scene_Map
+  alias __mg_duel_update_spritesets updateSpritesets unless method_defined?(:__mg_duel_update_spritesets) || private_method_defined?(:__mg_duel_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_duel_update_spritesets(*args)
+    MGWolfDuel.update
+  end
+end

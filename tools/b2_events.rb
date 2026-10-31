@@ -61,8 +61,13 @@ def b2_events
   [[113, 28, 17, :TM47], [114, 31, 17, :TM74], [115, 33, 18, :TM91],          # armeria de nivel 3 (MT de Acero) y de nivel 5 (de tipo Normal):
    [116, 6, 17, :TM17], [117, 11, 17, :TM90], [118, 10, 18, :TM75]].each { |i, x, y, it| ev[i] = item_ball(i, x, y, ":#{it}") }   #   premio por volver con la tarjeta
   ev[110] = chest(110, 31, 28, B2, ":MINEDETECTOR", "chest_detector"); ev[111] = chest_side(111, 30, 28, B2, 110)   #   y el detector de minas (MGS1, cap. 7)
-  ev[119] = chest(119, 9, 16, B2, ":ZOOMLENS", "chest_telescope", after: proc { switch SW_TELESCOPE, true })   # el Telescopio (MGS1: el PSG1, en la
-  ev[120] = chest_side(120, 8, 16, B2, 119)                                     #   armeria de nivel 5), al fondo: para el Pasillo subterraneo
+  ev[119] = chest(119, 9, 16, B2, ":ZOOMLENS", "chest_telescope", after: proc {   # el Telescopio (MGS1: el PSG1, en la armeria de nivel 5),
+    switch SW_TELESCOPE, true                                                   #   al fondo: para el Pasillo subterraneo. Al cogerlo llama el
+    script 'MGCodec.call(:campbell, "140.85")'                                  #   Coronel (MGS1)
+    say "Campbell: ¿Tiene un Telescopio? Con él, uno de sus Pokémon puede enfrentarse a Sniper Wolf. ¡Dese prisa y salve a Meryl!"
+    script "MGCodec.close"
+  })
+  ev[120] = chest_side(120, 8, 16, B2, 119)
   # guardias de la Armeria: uno sube y baja por el pasillo del centro; el otro cruza el de en medio
   ev[51] = guard(51, 14, 11, "Romeo", 2, [:down] * 24 + look_after(:down) + [:up] * 24 + look_after(:up))
   ev[52] = guard(52, 3, 23, "Sierra", 6, [:right] * 33 + look_after(:right) + [:left] * 33 + look_after(:left))
