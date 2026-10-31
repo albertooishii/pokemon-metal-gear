@@ -45,17 +45,17 @@ LAMPS = [(4, 43), (23, 43)]                                                     
 COVERS = [(x, x, y, y + 1) for x in (5, 22) for y in (39, 42, 45)] + [(6, 7, 37, 37), (20, 21, 37, 37), (7, 8, 49, 49), (18, 19, 49, 49)]
                                                                                 # rejillas de desague repartidas alrededor del campo (MGS1)
 EXIT = (13, 14)                                                                 # la puerta 5 (fila 50): a la Cueva
-MERYL_WAIT = (17, 37)                                                           # donde espera Meryl tras cruzar (y donde cae)
+MERYL_WAIT = (13, 35)                                                           # donde espera Meryl tras cruzar, ya en la carretera (y donde cae)
 # las 4 Claymore del original (VGCartography) -> Voltorb enterrados que vigilan su cono, y el camino de Meryl (la captura del
 # juego), que pasa por detras o por fuera de cada cono (plano aprobado)
 MINES = {(7, 38): (0, 1), (10, 42): (-1, 0), (14, 42): (0, 1), (18, 44): (0, -1)}
 PATH = ([(13, 49), (13, 48), (13, 47)] + [(x, 47) for x in range(12, 5, -1)] + [(6, 46), (6, 45)] + [(x, 45) for x in range(7, 12)] +
         [(11, y) for y in range(44, 40, -1)] +
         [(x, 41) for x in range(12, 17)] + [(16, y) for y in range(42, 46)] + [(x, 45) for x in range(17, 21)] +
-        [(20, y) for y in range(44, 36, -1)] + [(x, 37) for x in (19, 18, 17)])
+        [(20, y) for y in range(44, 36, -1)] + [(x, 37) for x in range(19, 12, -1)] + [(13, 36), (13, 35)])
 def cone(x, y, dx, dy): return [(x + dx * k + dy * o, y + dy * k + dx * o) for k in (1, 2, 3) for o in ((0,) if k == 1 else (-1, 0, 1))]
 CONE = {c for (x, y), (dx, dy) in MINES.items() for c in cone(x, y, dx, dy)}
-assert not CONE & set(PATH) and not set(MINES) & set(PATH) and set(PATH) <= ROOM
+assert not CONE & set(PATH) and not set(MINES) & set(PATH) and set(PATH) <= ROOM | ROAD and PATH[-1] == MERYL_WAIT
 
 TRENCH = PLAZA | ROAD | ROOM | set().union(*(cells(x0, y0, x1, y1) for x0, x1, y0, y1 in NICHES)) | {(x, 50) for x in EXIT}
 F = Floor(W, H); R, d, C = F.R, F.d, F.C
