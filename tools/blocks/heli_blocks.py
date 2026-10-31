@@ -180,15 +180,7 @@ for (x, y) in LAMPS:                                                            
 
 # ---- anexo de hormigon de la izquierda (MGS1): grandes bloques de hormigon con nieve, separados por vigas (pasarelas
 # con ranuras oscuras) que bajan escalonadas, y a su derecha una columna con ventanucos. Caras de abajo en sombra. ----
-def concrete_slab(X0, Y0, X1, Y1):                          # bloque grande: losas con aspas de refuerzo, nieve en el canto de arriba
-    R(X0, Y0, X1, Y1, "#6a7383")
-    for xx in range(X0, X1, 24):
-        xe = min(xx + 24, X1)
-        for yy in range(Y0, Y1, 24):
-            ye = min(yy + 24, Y1)
-            R(xx, yy, xe, yy + 1, "#7d8796"); R(xx, yy, xx + 1, ye, "#7d8796"); R(xe - 1, yy, xe, ye, "#4f5866"); R(xx, ye - 1, xe, ye, "#4f5866")
-            L(xx + 3, yy + 3, xe - 4, ye - 4, "#5d6676"); L(xe - 4, yy + 3, xx + 3, ye - 4, "#5d6676")
-    R(X0, Y0, X1, Y0 + 4, "#e3eaf3"); R(X0, Y0 + 4, X1, Y0 + 5, "#b9c5d6")
+concrete_slab = partial(nieve.concrete_slab, R, L)                     # bloque grande: losas con aspas de refuerzo, nieve en el canto de arriba
 def girder(X0, Y, X1, h=12):                                 # viga-pasarela: canto con luz, ranuras oscuras, cara de abajo en sombra
     R(X0, Y, X1, Y + h, "#59616f"); R(X0, Y, X1, Y + 2, "#9aa5b4")
     for xx in range(X0 + 4, X1 - 8, 14): R(xx, Y + 4, xx + 10, Y + 7, "#1d2229")

@@ -11,7 +11,7 @@ import json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from sotano import Floor, A, cells, OUT, lerp
-from nieve import hexc, periodic, SNOW, CONC, panel_wall, drum
+from nieve import hexc, periodic, SNOW, CONC, panel_wall, concrete_slab, drum
 from acantilado import wall_band
 from compuerta import exit_gap
 from hangar_rooms import Room
@@ -111,15 +111,17 @@ F.blocked |= cells(0, 0, W - 1, 5)
 # bidones quimicos (los del Muelle) contra la torre, a la izquierda
 for x in DRUMS: drum(d, C, x * A + 2, (x + 1) * A - 3, 5 * A + 4, 7 * A - 3); F.shadow(x * A, 7 * A - 2, (x + 1) * A, 4)
 F.blocked |= {(x, 6) for x in DRUMS}
-# edificio de la torre (MGS1): fachada de paneles en dos plantas, con la puerta 6 abajo (tarjeta de nivel 6: la hoja es un evento),
-# su placa, su lector y un foco; encima, su tapa y el vacio
+# edificio de la torre (MGS1), como los bloques de hormigon del Helipuerto: su techo (losas con nieve; mira hacia arriba: claro),
+# su canto con luz y su pared, en sombra y mas oscura abajo, con la puerta 6 (tarjeta de nivel 6: la hoja es un evento), su placa,
+# su lector y un foco; encima, el vacio
 bx0, by0, bx1, by1 = BUILDING
-panel_wall(R, bx0 * A, by0 * A, (bx1 + 1) * A, (by1 - 3) * A, "#56606e", "#68717f", "#3a414d", 32)
-panel_wall(R, bx0 * A, (by1 - 3) * A, (bx1 + 1) * A, (by1 + 1) * A, "#515a68", "#626b7b", "#363c48", 32)
-R(bx0 * A, (by1 - 3) * A - 1, (bx1 + 1) * A, (by1 - 3) * A + 2, "#8a94a4")         # (la junta entre plantas, con luz)
-R(bx0 * A, (by1 + 1) * A - 4, (bx1 + 1) * A, (by1 + 1) * A, "#272c35")
-R(bx0 * A, by0 * A - 7, (bx1 + 1) * A, by0 * A, "#6d7787"); R(bx0 * A, by0 * A - 7, (bx1 + 1) * A, by0 * A - 5, "#dfe6ef")   # su tapa (con nieve)
-R(bx0 * A, by0 * A, (bx1 + 1) * A, by0 * A + 2, "#8a94a4")                       #   y su canto con luz
+X0, X1, YW, Y1 = bx0 * A, (bx1 + 1) * A, (by1 - 3) * A, (by1 + 1) * A           # (el techo, filas 2-5; la pared, 6-9)
+def L(x0, y0, x1, y1, c): d.line((x0, y0, x1, y1), fill=C(c))
+concrete_slab(R, L, X0, by0 * A, X1, YW)
+R(X0, YW, X1, YW + 3, "#a3aebd")                                                # canto iluminado del techo
+for k, yy in enumerate(range(YW + 3, Y1)): R(X0, yy, X1, yy + 1, lerp("#545d6b", "#363c47", k / (Y1 - YW - 4)))
+for xx in range(X0 + 24, X1, 24): R(xx, YW + 3, xx + 1, Y1 - 3, "#3a414d")       # juntas de la pared
+R(X0, Y1 - 3, X1, Y1, "#272c35"); R(X0, by0 * A, X0 + 1, Y1, "#20252d")          # su pie y la arista de la izquierda
 for x in range(bx0, bx1 + 1): F.shadow(x * A, (by1 + 1) * A, (x + 1) * A)
 F.blocked |= cells(bx0, by0, bx1, by1)
 F.door_gaps([(DOOR6, by1)])

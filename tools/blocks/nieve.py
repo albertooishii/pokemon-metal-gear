@@ -2,7 +2,8 @@
 """Texturas y piezas del exterior nevado de Shadow Moses, compartidas por los mapas de fuera (Muelle, Helipuerto, Canon,
 Pasillo subterraneo): la nieve (con destellos), el vacio, la roca de los acantilados (con vetas claras) y el hormigon del
 Helipuerto (losas de 4x4 casillas), que se repiten cada 128 px (8x8 casillas); la hierba alta nevada del kit Essentials-BW
-(snow_grass), los paneles de las fachadas (panel_wall) y los bidones quimicos del Muelle (drum)."""
+(snow_grass), los paneles de las fachadas (panel_wall), el techo de los bloques de hormigon (concrete_slab) y los bidones
+quimicos del Muelle (drum)."""
 import numpy as np
 from scipy import ndimage
 from paintlib import dither_levels, rng
@@ -70,3 +71,15 @@ def drum(d, C, x0, x1, top, bot):
     d.line((x0, yb0, x0, yb1), fill=C("#26302b")); d.line((x1, yb0, x1, yb1), fill=C("#26302b"))
     d.arc((x0, bot - eh, x1, bot), 0, 180, fill=C("#26302b")); d.ellipse((x0, top, x1, top + eh), fill=C("#a9bdb1"), outline=C("#26302b"))
     d.ellipse((x0 + 5, top + 2, x0 + 11, top + eh - 2), fill=C("#7f9588")); d.ellipse((x1 - 9, top + 3, x1 - 5, top + eh - 3), fill=C("#d6ddd2"))
+
+# techo de un bloque grande de hormigon (el del anexo del Helipuerto): losas con aspas de refuerzo y nieve en el canto de arriba;
+# R(x0, y0, x1, y1, color) y L(x0, y0, x1, y1, color) del lienzo
+def concrete_slab(R, L, X0, Y0, X1, Y1):
+    R(X0, Y0, X1, Y1, "#6a7383")
+    for xx in range(X0, X1, 24):
+        xe = min(xx + 24, X1)
+        for yy in range(Y0, Y1, 24):
+            ye = min(yy + 24, Y1)
+            R(xx, yy, xe, yy + 1, "#7d8796"); R(xx, yy, xx + 1, ye, "#7d8796"); R(xe - 1, yy, xe, ye, "#4f5866"); R(xx, ye - 1, xe, ye, "#4f5866")
+            L(xx + 3, yy + 3, xe - 4, ye - 4, "#5d6676"); L(xe - 4, yy + 3, xx + 3, ye - 4, "#5d6676")
+    R(X0, Y0, X1, Y0 + 4, "#e3eaf3"); R(X0, Y0 + 4, X1, Y0 + 5, "#b9c5d6")
