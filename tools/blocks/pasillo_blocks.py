@@ -183,10 +183,11 @@ barandilla.cast(lambda: F.up, up_mask, blend=True)
 # arriba (MGS1): los pilares siguen por encima de la pasarela hasta dos vigas horizontales como ellos, de lado a lado: la de delante,
 # donde acaban, y la de detras, sobre los pilares del fondo (dos filas mas arriba: el fondo de la pasarela). Lo de delante va en el
 # aire (prioridad: tapa a quien va por la pasarela detras de un pilar, como Wolf al esconderse) y su tramo de la fila de la
-# barandilla, con ella; lo de detras, detras de la pasarela
+# barandilla, con ella; lo de detras, detras de la pasarela. La pasarela queda en penumbra
 BX0, BX1 = PILLARS[0] * A + 2, (PILLARS[-1] + 1) * A - 2
-FB0 = 2 * A - 5; BB0 = FB0 - 2 * A                                               # (lo alto de la viga de delante y de la de detras: 12 px)
+FB0 = 3 * A - 5; BB0 = FB0 - 2 * A                                               # (lo alto de la viga de delante y de la de detras: 12 px)
 def AIR(x0, y0, x1, y1, c): U(x0, y0, x1, y1, c, F.air)
+U(DECK[0] * A, 4 * A, (DECK[1] + 1) * A, 6 * A, (8, 12, 22, 80))                 # la pasarela, a la sombra de las vigas (MGS1)
 def beam_h(P, y0):                                                    # viga: canto de arriba con luz, de abajo en sombra
     P(BX0, y0, BX1, y0 + 12, "#47525a"); P(BX0, y0, BX1, y0 + 2, "#76838c"); P(BX0, y0 + 10, BX1, y0 + 12, "#1f262b")
 def pillar(P, X0, X1, y0, y1):
