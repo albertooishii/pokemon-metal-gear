@@ -48,7 +48,7 @@ def pasillo_events
     script "MGCam.look(13, 43)"                                   # (el campo entero)
     script "$game_map.events[#{MERYL_PASS}].mg_prints = true"     # (sus huellas se quedan en el suelo helado)
     move MERYL_PASS, [:through_on] + steps + [:through_off, :turn_down]
-    script "$game_map.events[#{MERYL_PASS}].mg_prints = false; MGCam.look(13, 40)"   # (ya en la carretera)
+    script "$game_map.events[#{MERYL_PASS}].mg_prints = false; MGCam.look(#{mx}, #{my + 3})"   # (ya en la carretera: ella, arriba, y sus huellas)
     say "Meryl: ¿Qué te ha parecido? No está mal, ¿eh?"
     say "Snake: ¿Cómo has sabido dónde estaban las minas?"
     say "Meryl: Es extraño, pero cuando Mantis entró en mi mente, yo podía saber dónde estaban colocadas las minas. ¿Impresionado?"
