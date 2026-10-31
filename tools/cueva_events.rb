@@ -3,7 +3,7 @@
 # lobos de Sniper Wolf (Mightyena: evlib wolf). Al otro lado espera Meryl con un lobo y un cachorro (lineas 3049-3052); el cachorro marca
 # la caja de carton y con ella los lobos dejan en paz a Snake (como en MGS1). Puzles: el lago helado (resbala) y la roca de Fuerza entre la
 # columna y la antesala (Meryl, fuera de camara, la deja tapando el hueco de abajo: a la vuelta se aparta). Arriba, la puerta 5 al pasillo
-# subterraneo (aun por hacer).
+# subterraneo (pasillo_events.rb).
 require_relative "evlib"
 require_relative "hangar_events"          # item_ball, OPEN_LEAF
 require_relative "almacen_events"         # COMANDANTE
@@ -17,6 +17,9 @@ SW_CAVE_SCENT = 177                       # la caja marcada por el cachorro (MGG
 SW_CAVE_EXIT = 178                        # Snake ha llegado hasta Meryl, al otro lado de la cueva
 SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Meryl se ha metido por la grieta)
 SW_CAVE_DOOR5 = 181                       # la puerta 5, abierta
+PASILLO = 99                              # el Pasillo subterraneo, tras la puerta 5 (pasillo_events.rb)
+PP = JSON.parse(File.read("work/blocks/pasillo_points.json"))
+CAVE_TO_PASS = CVP["north"].map(&:first).zip(PP["arrive"].map(&:first)).to_h   # columna de la puerta 5 => la de su llegada en el Pasillo
 SC = CVP["scene"]                         # (los sitios de las escenas: cueva_blocks SCENE)
 MERYL_IN = SC["meryl_in"]                 # Meryl al llegar, detras de Snake (que sube por las escaleras); el sube hasta SNAKE_IN y ella se le
 SNAKE_IN = SC["snake_in"]                 #   pone dos casillas a la izquierda
@@ -34,7 +37,7 @@ def cueva_events
   open5 = cmds { if_else("pbMGKeycardLevel >= 5", gate_unlock(SW_CAVE_DOOR5), proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 5." }) }
   CVP["north"].each_with_index do |(x, y), i|
     ev[n + i] = event(n + i, "Puerta", x, y, [page(list: open5), page(trigger: 1, switch: SW_CAVE_DOOR5, list: cmds {
-      script "MGGate.open"; say "(Continuará: el pasillo subterráneo aún no está hecho.)" })])
+      script "MGGate.open"; door_exit PASILLO, CAVE_TO_PASS[x], PP["arrive"][0][1], 8 })])
   end
   rx, ry = CVP["north"][-1]
   ev[n + 2] = event(n + 2, "Puerta", rx + 1, ry, [page(list: open5), page(switch: SW_CAVE_DOOR5)])   # (su lector)

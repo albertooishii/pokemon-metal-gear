@@ -144,6 +144,14 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   DarkMap = true
   BattleBack = cueva
   MapPosition = 0,13,7
+  #-------------------------------
+  [099]   # Underground Passage
+  Name = Pasillo subterráneo
+  Outdoor = true
+  ShowArea = true
+  Weather = Snow,100
+  BattleBack = heliport
+  MapPosition = 0,13,6
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
