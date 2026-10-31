@@ -108,7 +108,7 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
-    [-> { $game_switches[184] }, {                                      # Meryl, herida por Sniper Wolf en el Pasillo subterraneo (MGS1; el
+    [-> { $game_switches[184] && !$game_switches[185] }, {              # Meryl, herida por Sniper Wolf en el Pasillo subterraneo (MGS1; el
       campbell: ["Naomi: Sniper Wolf es la mejor tiradora de FOX-HOUND.",                                   #   rifle con mira telescopica, el PSG-1: el
                  "Naomi: Todo el mundo sabe que la mujer es más paciente que el hombre, pero Sniper Wolf puede estar una semana sin dormir, ni comer... nunca pierde de vista el objetivo.",   #   Periscopio)
                  "Naomi: Y además de eso, toma diazepán, por lo que nunca le tiemblan las manos."],

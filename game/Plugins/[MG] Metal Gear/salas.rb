@@ -11,6 +11,7 @@ module MGRoomMask
   #                                                                         tras la libreria (que asoma por encima de la tapa)
             99 => [[0, 0, 27, 13, [0, 0, 27, 13], [0, 0, 27, 13]]] }       # el Pasillo subterraneo: la torre, la pasarela de Wolf y la explanada,
   #                                                                         a oscuras desde abajo (MGS1: no se ve hasta el Periscopio)
+  LIT = { 99 => 185 }                                                     # (el interruptor que lo ilumina: con el Periscopio, de golpe)
   VOID = { 97 => [11, 14, 18], 99 => [7, 9, 13] }                                            # (el negro del vacio del mapa, si no es puro: que no se note la junta)
   class << self; attr_accessor :reveal; end                               # (true: se ve todo; una escena que lo ensena)
   module_function
@@ -34,7 +35,7 @@ module MGRoomMask
 
   def update
     rooms = ROOMS[$game_map&.map_id]
-    return dispose if !rooms || MGElevator.inside? || @reveal
+    return dispose if !rooms || MGElevator.inside? || @reveal || ((s = LIT[$game_map.map_id]) && $game_switches[s])
     if !@spr
       @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 100
       @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(Graphics.width, Graphics.height)
