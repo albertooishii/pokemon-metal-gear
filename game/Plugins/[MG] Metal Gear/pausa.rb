@@ -108,11 +108,25 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
-    [-> { $game_switches[184] }, {                                      # Meryl, herida por Sniper Wolf en el Pasillo subterraneo (MGS1; lo de
-      campbell: ["Snake, ¡Meryl no aguantará mucho! ¡Necesita un Periscopio!",                          #   Naomi, de la version inglesa)
-                 "Naomi: Sniper Wolf puede pasarse una semana entera sin dormir, sin comer... sin apartar la mira de su objetivo. Y encima toma diazepam para que no le tiemblen las manos.",
-                 "Naomi: Sin un Periscopio, tus Pokémon no podrán alcanzarla desde tan lejos. Solo uno con la habilidad Francotirador, como su Inteleon, acertaría sin él.",
-                 "En la armería del sótano del Hangar de tanques debería haber alguno."] }],
+    [-> { $game_switches[184] }, {                                      # Meryl, herida por Sniper Wolf en el Pasillo subterraneo (MGS1; el
+      campbell: ["Naomi: Sniper Wolf es la mejor tiradora de FOX-HOUND.",                                   #   rifle con mira telescopica, el PSG-1: el
+                 "Naomi: Todo el mundo sabe que la mujer es más paciente que el hombre, pero Sniper Wolf puede estar una semana sin dormir, ni comer... nunca pierde de vista el objetivo.",   #   Periscopio)
+                 "Naomi: Y además de eso, toma diazepán, por lo que nunca le tiemblan las manos."],
+      miller: ["La herramienta más importante que necesita para ser un buen francotirador son sus sentidos.",
+               "Ninguna instrucción puede cambiarlos. Si uno nace con los sentidos dormidos, nunca será un buen francotirador.",
+               "Como la habilidad Francotirador de algunos Pokémon: con eso se nace."],
+      otacon: ["Snake: Otacon, ¿ha visto un Periscopio en alguna parte?",
+               "¿Un Periscopio? ¿Para qué lo quiere?",
+               "Snake: Han disparado a Meryl... ha sido un francotirador.",
+               "Un Sniper...",
+               "Snake: Necesito un Periscopio para que uno de mis Pokémon le devuelva el disparo desde lejos.",
+               "He visto uno en la armería del sótano del 2.º piso del Hangar de Tanques.",
+               "Snake: ¿El sótano del 2.º piso del Hangar de Tanques? ¿Tengo que volver otra vez allí?",
+               "Emm... sí.",
+               "Snake: ¿Qué demonios le pasa, Otacon?",
+               "... Nada."],
+      nastasha: ["Snake, no puedes ganar sin un Periscopio... ni salvar tampoco a la chica.",
+                 "Busca uno. Sólo así podrás salvar a Meryl."] }],
     [-> { $game_switches[172] }, {                                      # tras la muerte de Psycho Mantis (MGS1)
       campbell: ["Parece que Meryl está bien. Gracias, Snake.",
                  "Naomi: ...",

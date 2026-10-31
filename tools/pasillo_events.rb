@@ -104,7 +104,6 @@ def pasillo_events
     say "Snake: Voy a salvar a Meryl. No necesito ninguna excusa, y no lo hago por nadie más que por mí mismo."
     say "Naomi: Lo entiendo, lo siento."
     script "MGCodec.close"
-    whisper "Snake", "Un Periscopio... En la armería del Hangar tiene que haber alguno."
     script "MGCam.back"
     self_switch "A", true
   })
