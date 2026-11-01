@@ -270,8 +270,8 @@ module MGWolfDuel
     end
   end
 
-  def finish
-    @on = false; @hits = nil; hidden(true); ss("B", true)
+  def finish                                                              # (sus impactos se quedan: su barra, vacia, hasta recoger al Pokemon)
+    @on = false; hidden(true); ss("B", true)
     $game_map.need_refresh = true
   end
 
