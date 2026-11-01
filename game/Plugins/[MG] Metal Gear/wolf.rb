@@ -12,7 +12,8 @@ module MGWolf
   SW_SCOPE = 185                                                        # el Telescopio, conseguido: desde ahi, el duelo (duelo_wolf.rb)
   SW_DUEL = 187                                                         # hasta el duelo (duelo_wolf.rb), ya ganado
   SIGHT = 9..18                                                         # columnas que se ven desde la pasarela (las de la carretera)
-  ROAD_Y = 36                                                           # de ahi para arriba, la carretera
+  ROAD_Y = 35                                                           # de ahi para arriba, la carretera (en su borde, la linea desde la que se
+  #                                                                       envia al Pokemon del duelo, apunta con calma, como fuera)
   COVER = [19, 37]                                                      # donde se cubre Snake (a la derecha de la carretera, tras el muro;
   #                                                                       mirando hacia abajo)
   AIM, QUICK = 2.0, 0.6                                                 # segundos que apunta: a tiro / en la carretera o junto a Meryl
@@ -65,7 +66,8 @@ module MGWolf
   # en el Pasillo, mientras vigila: a tiro, apunta y dispara; en la carretera o junto a Meryl, enseguida, y Snake vuelve a cubrirse
   def update
     return show_target if @target
-    return hide_dot if !active? || @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu
+    return (@t0 = nil; hide_dot) if !active? || @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu ||
+                                   MGWolfDuel.sending?                  # (mientras sale el Pokemon del duelo, no)
     p = $game_player; m = $game_map.events[MERYL_EV]
     near = m && (p.x - m.x).abs + (p.y - m.y).abs <= 1
     seen = SIGHT.cover?(p.x)

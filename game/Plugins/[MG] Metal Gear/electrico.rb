@@ -193,7 +193,8 @@ module MGPokeRun
       e.through = false; e.opacity = 255
     end
     p.instance_variable_set(:@charsetData, nil); p.set_movement_type(:walking_stopped)
-    pbSEPlay("Battle recall"); pk.play_cry rescue nil                    # (sale de su Poke Ball, una casilla por delante de Snake)
+    pbSEPlay("Battle recall"); pk.play_cry rescue nil                    # (sale de su Poke Ball, una casilla por delante de Snake; si Snake se
+    return if wait_at                                                     #   va a esperar a otro sitio, donde estaba el)
     fx, fy = p.x + { 4 => -1, 6 => 1 }.fetch(p.direction, 0), p.y + { 8 => -1, 2 => 1 }.fetch(p.direction, 0)
     p.moveto(fx, fy) if $game_map.valid?(fx, fy) && $game_map.passable?(fx, fy, 10 - p.direction)
   end

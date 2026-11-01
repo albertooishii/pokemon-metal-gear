@@ -1,7 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: el duelo de francotiradores con Sniper Wolf en el Pasillo subterraneo (MGS1, cap. 14), sin combate.
 # Con un Pokemon que pueda disparar tan lejos (que lleve el Telescopio o tenga Francotirador), al borde de la carretera (la fila de
-# debajo, mirandola: MGAction, "A Enviar a ..."), Snake lo envia (su animacion, la de las MO) y va a cubrirse tras el muro (MGWolf::COVER,
+# la rejilla, mire a donde mire: MGAction, "A Enviar a ..."), Snake lo envia (su animacion, la de las MO) y va a cubrirse tras el muro (MGWolf::COVER,
 # mirando hacia abajo). Se maneja al Pokemon (MGPokeRun, como en el suelo electrificado; por la carretera hasta su final): con A saca la
 # mira y con B vuelve con Snake. Con la mira (en primera persona: la camara va con ella por la pasarela de la torre; la cruceta la mueve,
 # con el pulso) A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint).
@@ -25,7 +25,7 @@ module MGWolfDuel
   BREATH = 1.3                        # cada cuanto se le ve el vaho
   HIT = 1.0 / 6
   MAX_HITS = 3
-  SEND_Y = 37                         # la fila de debajo de la carretera: desde ella, mirandola, se envia al Pokemon
+  SEND_Y = 36                         # la linea del borde de la carretera (la rejilla): sobre ella, mire a donde mire, se envia al Pokemon
   SHOT_SE = "Anim/PRSFX- Hydro Pump"  # (el de Disparo Certero)
   module_function
 
@@ -41,16 +41,20 @@ module MGWolfDuel
   # el Pokemon que dispara: el primero que lleva el Telescopio o que tiene Francotirador (y no esta debilitado)
   def shooter = $player.party.find { |pk| !pk.egg? && !pk.fainted? && (pk.item_id == :ZOOMLENS || pk.hasAbility?(:SNIPER)) }
 
-  # al borde de la carretera (en la fila de debajo, mirandola), con alguien que pueda disparar tan lejos: se le puede enviar
+  # sobre la linea del borde de la carretera, con alguien que pueda disparar tan lejos: se le puede enviar (sale ahi mismo)
   def send_spot?
     p = $game_player
     return false if !here? || !$game_switches[MGWolf::SW_SCOPE] || $game_switches[MGWolf::SW_DUEL] || MGPokeRun.active? || @on
-    p.y == SEND_Y && MGWolf::SIGHT.cover?(p.x) && p.direction == 8 && shooter ? true : false
+    p.y == SEND_Y && MGWolf::SIGHT.cover?(p.x) && shooter ? true : false
   end
+  def sending? = @sending
   def send
     pk = shooter or return
+    @sending = true
     pbHiddenMoveAnimation(pk)                                              # (como una MO de Pokemon, igual que en el suelo electrificado)
     MGPokeRun.start(pk, MGWolf::COVER + [2])                              # (y Snake, a cubrirse tras el muro, mirando hacia abajo)
+  ensure
+    @sending = false
   end
 
   # los botones: al borde, A envia al Pokemon (el aviso, sobre Snake: MGAction); manejandole, A saca la mira y B vuelve con Snake; con
