@@ -12,8 +12,7 @@ module MGWolf
   SW_SCOPE = 185                                                        # el Telescopio, conseguido: desde ahi, el duelo (duelo_wolf.rb)
   SW_DUEL = 187                                                         # hasta el duelo (duelo_wolf.rb), ya ganado
   SIGHT = 9..18                                                         # columnas que se ven desde la pasarela (las de la carretera)
-  ROAD_Y = 35                                                           # de ahi para arriba, la carretera (en su borde, la linea desde la que se
-  #                                                                       envia al Pokemon del duelo, apunta con calma, como fuera)
+  ROAD_Y = 36                                                           # de ahi para arriba, la carretera
   COVER = [19, 37]                                                      # donde se cubre Snake (a la derecha de la carretera, tras el muro;
   #                                                                       mirando hacia abajo)
   AIM, QUICK = 2.0, 0.6                                                 # segundos que apunta: a tiro / en la carretera o junto a Meryl
