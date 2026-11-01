@@ -7,6 +7,8 @@ SW_MILLER = 111
 HANGAR_CATWALK = [78, 26, 16, 2]           # al pie de la escalerilla de mano, en la pasarela norte del Hangar (2F)
 HANGAR_EAST    = [78, 33, 37, 4]          # suelo del Hangar junto a la boca del muro este, abajo (conducto de abajo)
 HELI = 77
+WAKE_SLEEPER = "$game_self_switches[[#{HELI}, 29, 'C']] = true"   # al salir al Hangar por un conducto, el guardia dormido delante del
+#                                                                    conducto de abajo del Helipuerto ya esta despierto (heli_events.rb)
 require "json"
 DP = JSON.parse(File.read("work/blocks/ducts_points.json"))   # casillas de los eventos (python3 tools/blocks/ducts.py)
 def dp(duct, key) = DP[duct][key]
@@ -37,7 +39,7 @@ def duct_mouth(id, x, y, dest)
   m = dest[0]
   event(id, "Boca", x, y, [page(trigger: 1, list: cmds {
     if_else("FileTest.exist?(\"Data/Map%03d.rxdata\")" % m,
-      proc { transfer(*dest) },
+      proc { script WAKE_SLEEPER if m != HELI; transfer(*dest) },
       proc { say "Snake: Por aquí se sale al hangar... pero todavía no." })
   })])
 end
@@ -51,7 +53,7 @@ def drop_hole(id, x, y, dest)
   m, tx, ty, td = dest
   event(id, "Hueco", x, y, [page(list: cmds {
     if_else("FileTest.exist?(\"Data/Map%03d.rxdata\")" % m,
-      proc { script "$game_temp.mg_ladder = (#{m} == 78)"; transfer m, tx, ty, td },   # al Hangar: baja la escalerilla (escalerilla.rb)
+      proc { script "$game_temp.mg_ladder = (#{m} == 78); #{WAKE_SLEEPER}"; transfer m, tx, ty, td },   # al Hangar: baja la escalerilla (escalerilla.rb)
       proc { say "Snake: Desde aquí se puede bajar... pero todavía no." })
   })])
 end

@@ -159,10 +159,12 @@ def heli_events
   # 29: guardia dormido justo delante del conducto de abajo, tapando la entrada (MGS1). Dormido no ve nada.
   # Se despierta si pasas andando a su lado (va a mirar), con un chapoteo cerca, con la granada aturdidora (aturdido:
   # entonces si se le puede estrangular) o si le pulsas A (te ve). Gateando a su lado no se entera.
-  # Despierto hace una ronda pequena delante del ala izquierda.
-  sleeper = guard(29, 12, 9, "Juliet", 2, [:right] * 4 + look_after(:right) + [:down] * 2 + [:left] * 8 + look_after(:left) + [:up] * 2 + [:right] * 4 + look_after(:right))
+  # Despierto hace una ronda pequena delante del ala izquierda; tambien al salir Snake al Hangar por un conducto (duct_events.rb). Su
+  # ronda empieza en la esquina de abajo a la derecha (comentario "desde": sigilo.rb), no delante del conducto, por donde sale Snake
+  sleeper = guard(29, 12, 9, "Juliet", 2, [:left] * 8 + look_after(:left) + [:up] * 2 + [:right] * 4 + look_after(:right) + [:right] * 4 + look_after(:right) + [:down] * 2)
   pages = sleeper.instance_variable_get(:@pages)
   set(pages[0].instance_variable_get(:@condition), self_switch_valid: true, self_switch_ch: "C")       # despierto
+  pages[0].instance_variable_get(:@list).unshift(set(CMD_CLASS.allocate, code: 108, indent: 0, parameters: ["desde 16,11"]))
   pages.unshift(page(graphic: "genome_sleep", dir: 2, step_anime: true, dir_fix: true, speed: 1,
                      list: cmds { script "MGGuard.wake(get_self, :alert)" }))                          # dormido
   ev[29] = sleeper

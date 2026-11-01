@@ -463,3 +463,24 @@ class Scene_Map
     $game_map.need_refresh = true
   end
 end
+
+# Un guardia que empieza su ronda en otro sitio que donde esta su evento (comentario "desde x,y" en su pagina: el dormido del Helipuerto,
+# despierto, no delante del conducto por donde sale Snake): al entrar en el mapa se pone ahi
+EventHandlers.add(:on_enter_map, :mg_guard_start, proc { |_old|
+  $game_map.events.each_value do |e|
+    c = e.list&.find { |cmd| cmd.code == 108 && cmd.parameters[0].to_s =~ /\Adesde (\d+),(\d+)/ } or next
+    e.moveto($1.to_i, $2.to_i)
+  end
+})
+
+# partidas en las que ya se llego al Hangar (tras el Jefe DARPA) antes de que el guardia dormido se despertara al salir alli por un
+# conducto (tools/duct_events.rb): despierto
+module Game
+  class << self
+    alias __mg_sleeper_load load unless method_defined?(:__mg_sleeper_load) || private_method_defined?(:__mg_sleeper_load)
+    def load(save_data)
+      __mg_sleeper_load(save_data)
+      $game_self_switches[[77, 29, "C"]] = true if $game_switches[119]
+    end
+  end
+end
