@@ -38,8 +38,8 @@ class Cmds
   def move_nowait(char_id, steps) = c(209, [char_id, route(steps, repeat: false)])
   def wait_moves = c(210)
   def if_script(s, &then_blk) = if_else(s, then_blk, nil)
-  def if_else(s, then_blk, else_blk)
-    c(111, [12, s]); @ind += 1; instance_eval(&then_blk); c(0); @ind -= 1
+  def if_else(s, then_blk, else_blk)                                  # (la condicion, a true/false: si da nil, Essentials se salta tambien el "si no")
+    c(111, [12, "!!(#{s})"]); @ind += 1; instance_eval(&then_blk); c(0); @ind -= 1
     if else_blk then c(411); @ind += 1; instance_eval(&else_blk); c(0); @ind -= 1 end
     c(412)
   end
