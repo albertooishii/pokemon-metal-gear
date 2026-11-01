@@ -95,7 +95,9 @@ FACES += [(46, 53, 47, "steel", True), (48, 53, 41, "steel", True), (48, 53, 33,
           (11, 11, 12, "steel", True),                                 # el tabique de la sala de maquinas: su cara de abajo (3/4)
           (2, 53, 53, "steel", True)]                                           # muro de abajo
 BEHIND = (cells(25, 14, 34, 15) | cells(27, 20, 32, 21) | cells(2, 14, 23, 15) | cells(2, 51, 53, 52) | cells(48, 45, 53, 46)
-          | set().union(*(cells(xs[0], f - 1, xs[1], f - 1) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f)))
+          | set().union(*(cells(xs[0], f - 1, xs[1], f - 1) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for _, _, f in rooms if f))
+          | set().union(*(cells(xs[0], t, xs[1], t) for xs, rooms in ((LX, LEFT), (RX, RIGHT)) for t, _, _ in rooms   # (y el muro del fondo de cada sala
+                          if (xs[0], t - 1) in set().union(*L_ROOMS, *R_ROOMS, *LANES))))                         #   que tiene suelo encima: un minipasillo u otra sala)
 def segs(x0, x1, rows): return [(x0, x1, a, b) for a, b in rows]
 CAPS = [(0, 1, 0, H - 1),                                   # muros de fuera
         (24, 24, 7, 13), (35, 35, 7, 13), (11, 11, 7, 9)]                       # (y el tabique de la sala de maquinas: baja desde el fondo, por el medio, y deja un paso abajo)       # camara estanca y sala de la llave
@@ -269,9 +271,9 @@ def cream_unit(x, y, w):                                                        
 # cada oficina, como en MGS1: lo grande al lado oeste, contra el muro del fondo, y un ordenador en una mesa pequena al este
 # izquierda: gafas (nivel 4; dos armarios oscuros), municion (4; mueble largo con baldas), granadas y C4 (4; dos armarios), armadura (6; estanteria grande)
 Room.steel_boxes(F, 14, 18, 2)
-shelf(14, 27, "ammo"); shelf(16, 27, "shells")
+shelf(14, 28, "ammo"); shelf(16, 28, "shells")             # (las estanterias, en la primera fila de suelo: suben por el muro)
 Room.steel_boxes(F, 16, 33, 2)
-shelf(14, 42, "ammo"); shelf(16, 42, "shells")
+shelf(14, 43, "ammo"); shelf(16, 43, "shells")
 for y in (18, 27, 33, 42): Room.desk(F, 24, y, 2, "pc")                    # (todo, pegado al muro del fondo)
 # derecha (las tres con la puerta por abajo): racion (1; mueble grande crema), aturdidoras (4; tres armarios oscuros), mascara de gas (3; mueble grande crema)
 cream_unit(34, 24, 3); Room.steel_boxes(F, 35, 33, 3, 3); cream_unit(34, 42, 3)
@@ -282,9 +284,9 @@ shelf(2, 24, "ammo", 5); Room.desk(F, 2, 25, 5, "printers")                     
 Room.desk(F, 2, 29, 3, "pc")
 shelf(2, 34, "shells", 5); Room.desk(F, 2, 35, 5, "printers")
 Room.desk(F, 2, 39, 3, "pc")
-cream_unit(10, 17, 3)                                                           # el mueble grande crema, arriba a la derecha (junto a la puerta de cristal, en MGS1)
+cream_unit(10, 16, 3)                                                           # el mueble grande crema, arriba a la derecha (junto a la puerta de cristal, en MGS1)
 # sala de maquinas: armarios de acero (servidores) contra el fondo
-Room.sprite(F, 2, 9, 3, fr_machine()); Room.steel_boxes(F, 6, 10, 3, 3); Room.steel_boxes(F, 12, 10, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
+Room.sprite(F, 2, 9, 3, fr_machine()); Room.steel_boxes(F, 6, 9, 3, 3); Room.steel_boxes(F, 12, 9, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
 # la sala de detras de la camara estanca de Hal
 shelf(52, 34, "ammo"); F.cot(48, 36)                                             # punto de descanso: el PC de los Centros Pokemon (el de la carpa del
 pcs = bw_pc(); PCX, PCY = 48, 34                                                 #   helipuerto) en la esquina, el catre a la izquierda y una estanteria

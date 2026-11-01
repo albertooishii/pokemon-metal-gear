@@ -87,7 +87,13 @@ module MGGasB2
   end
 end
 EventHandlers.add(:on_player_step_taken, :mg_gas_b2, proc { MGGasB2.update })
-EventHandlers.add(:on_enter_map, :mg_gas_b2, proc { |_old| MGGasB2.update })
+class Scene_Map                                                        # (al cambiar de mapa, ya colocado: on_enter_map va antes, con la casilla del
+  alias __mg_gas_b2_transfer_player transfer_player unless method_defined?(:__mg_gas_b2_transfer_player) || private_method_defined?(:__mg_gas_b2_transfer_player)
+  def transfer_player(*args)                                           #   mapa de antes, y al bajar en ascensor del B1 le ponia el gas en la cabina)
+    __mg_gas_b2_transfer_player(*args)
+    MGGasB2.update
+  end
+end
 
 # El oxigeno de Snake en el gas del B2 (MGGasB2): baja mientras esta en el gas (con la mascara de gas puesta, no) y se recupera fuera. Si se
 # acaba, Snake vuelve a la camara estanca del ascensor a respirar (y el recorrido del Pokemon, a empezar). Barra "O2" arriba a la izquierda, como en
