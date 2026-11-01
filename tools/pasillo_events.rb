@@ -206,7 +206,7 @@ def pasillo_events
     wait 30
     say "Wolf: ¿Sabes...? He dejado mi marca en ti... no lo olvidaré. Hasta matarte, será en todo lo que piense."
     move WOLF_PASS, [:dir_fix_on, [:speed, 3], :down]             # (ella se aparta un paso, sin darle la espalda)
-    script "$game_map.events[#{WOLF_PASS}].direction_fix = false"
+    script "$game_map.events[#{WOLF_PASS}].instance_variable_set(:@direction_fix, false)"
     move p2, [[:speed, 4]] + [:up] * (gy - 2 - ay) + [:left]       # (el Machoke, por detras: a su lado)
     script "pbSEPlay('Cries/#{AMBUSH_MONS[1]}'); pbSEPlay('Anim/PRSFX- Karate Chop1'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 6); $game_screen.start_shake(6, 24, 8)"
     wait 6; script "$game_player.mg_set_crouch(true)"; se "Battle damage super"   # (cae al suelo)
