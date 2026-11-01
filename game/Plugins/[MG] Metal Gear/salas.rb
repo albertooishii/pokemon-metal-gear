@@ -76,7 +76,8 @@ end
 #===============================================================================
 # Detras del muro de delante de una sala (su casilla la tapa una baldosa con prioridad: Floor.behind), el personaje no asoma por los
 # lados. Su sprite es mas ancho que la casilla y las esquinas del muro no tapan (para no cortar a quien pasa por fuera, a su lado):
-# se le recorta lo que sobresale por donde al lado hay muro sin prioridad
+# se le recorta lo que sobresale por donde al lado no hay nada que tape: muro, o suelo si no va de lado (el borde de una mesa: si no,
+# le asoma un pixel del brazo)
 #===============================================================================
 module MGBehind
   module_function
@@ -93,14 +94,25 @@ module MGBehind
     m = $game_map
     return if !m || !spr.bitmap || spr.src_rect.width <= Game_Map::TILE_WIDTH || !(cx = covered_x(ch))
     y = ch.y
-    left = (cx * Game_Map::REAL_RES_X - m.display_x) / Game_Map::X_SUBPIXELS     # (la casilla, en pantalla)
+    still = ch.real_x == ch.x * Game_Map::REAL_RES_X                             # (entrando o saliendo de lado, lo de al lado se ve)
+    trim(spr, cx) { |nx| m.valid?(nx, y) && prio(m, nx, y) == 0 && (still || !m.passable?(nx, y, 0)) }
+  end
+  # la sombra, ovalada y algo mas ancha que la casilla, tampoco se sale sobre un muro o un mueble de al lado (sin prioridad)
+  def trim_shadow(s, ch)
+    m = $game_map; y = ch.y
+    s.src_rect.set(0, 0, s.bitmap.width, s.bitmap.height)
+    trim(s, (ch.real_x.to_f / Game_Map::REAL_RES_X).round) { |nx| m.valid?(nx, y) && !m.passable?(nx, y, 0) && prio(m, nx, y) == 0 }
+  end
+  # (recorta a la columna cx lo que sobresale del sprite por cada lado en que el bloque lo pide, con la casilla de ese lado)
+  def trim(spr, cx)
+    left = (cx * Game_Map::REAL_RES_X - $game_map.display_x) / Game_Map::X_SUBPIXELS   # (la casilla, en pantalla)
     x0 = spr.x - spr.ox
-    if (cut = (left - x0).round) > 0 && m.valid?(cx - 1, y) && !m.passable?(cx - 1, y, 0) && prio(m, cx - 1, y) == 0
+    if (cut = (left - x0).round) > 0 && yield(cx - 1)
       spr.src_rect.x += cut; spr.src_rect.width -= cut; spr.x += cut
       x0 += cut
     end
     over = (x0 + spr.src_rect.width - (left + Game_Map::TILE_WIDTH)).round
-    spr.src_rect.width -= over if over > 0 && m.valid?(cx + 1, y) && !m.passable?(cx + 1, y, 0) && prio(m, cx + 1, y) == 0
+    spr.src_rect.width -= over if over > 0 && yield(cx + 1)
   end
 end
 

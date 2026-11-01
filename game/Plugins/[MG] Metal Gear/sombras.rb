@@ -20,6 +20,7 @@ module MGShadows
       s.visible = ch.character_name =~ CASTERS && spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0 && !MGBehind.covered?(ch) ? true : false
       next if !s.visible
       s.x, s.y, s.z = ch.screen_x, ch.screen_y_ground - 4, spr.z - 1   # (del personaje: su sprite puede ir recortado, MGBehind)
+      MGBehind.trim_shadow(s, ch)
       s.opacity = spr.opacity
     end
   end
