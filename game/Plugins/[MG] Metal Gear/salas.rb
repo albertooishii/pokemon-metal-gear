@@ -9,6 +9,14 @@ module MGRoomMask
                    [26, 2, 35, 12, [26, 0, 35, 13], [26, 2, 35, 10]]],
             97 => [[12, 2, 13, 9, [[11, 0, 14, 6], [12, 7, 13, 9]], [11, 0, 14, 6], [20, 21]]],    # el pasillo oculto de la Sala del Comandante,
   #                                                                         tras la libreria (que asoma por encima de la tapa)
+            88 => [[6, 16, 11, 21, [5, 13, 12, 22], [6, 13, 11, 18]],        # la Armeria (B2): sus seis armerias (de 8x9: el suelo, filas 3-7, y
+                   [17, 16, 22, 21, [16, 13, 23, 22], [17, 13, 22, 18]],    #   su puerta, en el frente; desde fuera se ven sus muros y su frente:
+                   [28, 16, 33, 21, [27, 13, 34, 22], [28, 13, 33, 18]],    #   tools/blocks/b2_blocks.py ROOMS)
+                   [6, 28, 11, 33, [5, 25, 12, 34], [6, 25, 11, 30]],
+                   [17, 28, 22, 33, [16, 25, 23, 34], [17, 25, 22, 30]],
+                   [28, 28, 33, 33, [27, 25, 34, 34], [28, 25, 33, 30]],
+                   [9, 3, 13, 9, [8, 0, 14, 10], [9, 2, 13, 6]],              #   y los dos cuartos de detras del muro del fondo (SIDE: los del C4,
+                   [26, 3, 30, 9, [25, 0, 31, 10], [26, 2, 30, 6]]],          #   con su hueco en la fila 9)
             99 => [[0, 0, 27, 13, [0, 0, 27, 13], [0, 0, 27, 13]]] }       # el Pasillo subterraneo: la torre, la pasarela de Wolf y la explanada,
   #                                                                         a oscuras desde abajo (MGS1: no se ve hasta el Telescopio)
   LIT = { 99 => 185 }                                                     # (el interruptor que lo ilumina: con el Telescopio, de golpe)
