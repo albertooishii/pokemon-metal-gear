@@ -151,6 +151,7 @@ module MGWolfDuel
     @busy = true
     begin
       (stop; dispose; @hits = nil) if !here? && (@on || @hits)            # (se ha ido del mapa: al volver, el duelo de nuevo)
+      $game_switches[MGWolf::SW_STARTED] = true if here? && $game_switches[MGWolf::SW_SCOPE]   # (para las llamadas de antes del duelo: pausa.rb)
       tick if active?
       buttons if here?
       bars

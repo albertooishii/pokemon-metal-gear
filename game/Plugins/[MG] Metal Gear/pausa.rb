@@ -107,6 +107,8 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
+    [-> { $game_switches[185] && !$game_switches[186] && !$game_switches[187] }, {   # con el Telescopio, hasta que empieza el duelo con Wolf (MGS1, con el PSG-1)
+      otacon: ["............", "Snake: ¿Qué pasa?", "Wolf...", "Eh... yo...", "Olvídelo."] }],
     [-> { $game_switches[185] }, {                                      # con el Telescopio: en el duelo con Wolf y tras vencerla (MGS1, las mismas; el
       campbell: ["Naomi: El tranquilizante que utiliza Wolf es diazepán.",  #   diazepan, el de Wolf: aqui dispara el Pokemon)
                  "Snake: ¿Diazepán?",

@@ -10,6 +10,7 @@ module MGWolf
   MAP, MERYL_EV, WOLF_EV = 99, 20, 21                                   # (Wolf: un evento sin grafico en su pasarela, de donde sale el tiro)
   SW_SHOT = 184                                                         # Meryl, herida: Wolf vigila
   SW_SCOPE = 185                                                        # el Telescopio, conseguido: desde ahi, el duelo (duelo_wolf.rb)
+  SW_STARTED = 186                                                      # el duelo, empezado (se ha entrado en el Pasillo con el Telescopio)
   SW_DUEL = 187                                                         # hasta el duelo (duelo_wolf.rb), ya ganado
   SIGHT = 9..18                                                         # columnas que se ven desde la pasarela (las de la carretera)
   ROAD_Y = 36                                                           # de ahi para arriba, la carretera
