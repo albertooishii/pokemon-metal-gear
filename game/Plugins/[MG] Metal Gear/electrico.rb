@@ -194,7 +194,7 @@ module MGPokeRun
       e.through = false; e.opacity = 255
       MGDetour.run(e, sx, sy, 4, face: sd) if [sx, sy] != [p.x, p.y]
     end
-    p.instance_variable_set(:@charsetData, nil); p.set_movement_type(:walking_stopped)
+    p.instance_variable_set(:@charsetData, nil); p.mg_set_crouch(false)  # (el Pokemon, de pie)
     pbSEPlay("Battle recall"); pk.play_cry rescue nil                    # (sale de su Poke Ball ahi, o una casilla por delante de Snake, o al lado)
     return p.moveto(*at) if at
     d = [p.direction, 4, 6, 8, 2].find { |k| p.passable?(p.x, p.y, k) } or return   # (con su zona: MGPokeRun::BOUNDS)

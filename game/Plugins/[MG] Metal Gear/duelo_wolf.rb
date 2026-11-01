@@ -152,13 +152,11 @@ module MGWolfDuel
     end
   end
 
-  def hide? = $game_player.mg_crouching?                                   # (tumbado tras el saliente)
-
   def tick
     return if pbMapInterpreterRunning? || $game_temp.in_menu || $game_temp.message_window_showing
     dt = (now - (@t || now)).clamp(0.0, 0.1); @t = now
-    aim(dt) if !hide?
-    fire if Input.trigger?(Input::USE) && !hide? && now - @last_shot >= RELOAD
+    aim(dt)
+    fire if Input.trigger?(Input::USE) && now - @last_shot >= RELOAD
     return if !@on
     case @state
     when :hide
@@ -229,15 +227,10 @@ module MGWolfDuel
     end
   end
 
-  # el disparo de Wolf (su Inteleon): si se asoma, a los Pokemon; tumbado, contra el suelo
+  # el disparo de Wolf (o de su Inteleon): al Pokemon enviado
   def wolf_fire
     pbSEPlay(SHOT_SE, 90)
-    m = $game_map
     puff(((gunner || inteleon).real_x / Game_Map::X_SUBPIXELS) + 16, (ROW * 32) + 2, Color.new(255, 255, 255, 230), 0)   # (el fogonazo)
-    if hide?
-      pbSEPlay("Battle damage weak", 80); $game_screen.start_shake(3, 10, 8)
-      return
-    end
     $game_screen.start_shake(5, 14, 10)
     hit(MGPokeRun.pokemon)
   end
@@ -271,7 +264,7 @@ module MGWolfDuel
   end
 
   #-----------------------------------------------------------------------------
-  # La mira (un circulo con su reticula; lo de fuera, negro) y Snake escondido (todo negro); los efectos (vaho, fogonazo, polvo,
+  # La mira (un circulo con su reticula; lo de fuera, negro); los efectos (vaho, fogonazo, polvo,
   # proyectil, destello), en la capa del mapa, bajo la mira
   def build
     dispose
@@ -293,7 +286,6 @@ module MGWolfDuel
     b.fill_rect(cx - 1, cy - R, 2, R - 10, line); b.fill_rect(cx - 1, cy + 10, 2, R - 10, line)
     [-1, 1].each { |s| [36, 72].each { |k| b.fill_rect(cx + (s * k) - 1, cy - 6, 2, 12, line); b.fill_rect(cx - 6, cy + (s * k) - 1, 12, 2, line) } }
     b.fill_rect(cx - 1, cy - 1, 2, 2, Color.new(200, 40, 30))             # (el punto rojo del centro)
-    @dark = Sprite.new(@vp); @dark.bitmap = Bitmap.new(w, h); @dark.bitmap.fill_rect(0, 0, w, h, black); @dark.opacity = 0
     mv = Spriteset_Map.viewport
     @trace = Sprite.new(mv); @trace.bitmap = Bitmap.new(w, h); @trace.z = 3000
     @star = Sprite.new(mv); @star.bitmap = Bitmap.new(22, 22); @star.ox = @star.oy = 11; @star.z = 3001
@@ -323,7 +315,6 @@ module MGWolfDuel
     w, h = Graphics.width, Graphics.height
     px, py = reticle
     @scope.x = px.round - w; @scope.y = py.round - h
-    @dark.opacity = (@dark.opacity + (hide? ? 60 : -60)).clamp(0, 255)
     @trace.opacity -= 40 if @trace.opacity > 0
     m = $game_map; ox = m.display_x / Game_Map::X_SUBPIXELS; oy = m.display_y / Game_Map::Y_SUBPIXELS
     @fx.reject! do |s, mx, my, rise, t0|
@@ -341,9 +332,9 @@ module MGWolfDuel
 
   def dispose
     (@fx || []).each { |s, *| s.bitmap.dispose; s.dispose }; @fx = []
-    [@scope, @dark, @trace, @star].each { |s| next if !s; s.bitmap&.dispose; s.dispose }
+    [@scope, @trace, @star].each { |s| next if !s; s.bitmap&.dispose; s.dispose }
     @vp&.dispose
-    @scope = @dark = @trace = @star = @vp = nil
+    @scope = @trace = @star = @vp = nil
   end
 end
 

@@ -22,6 +22,7 @@ class Game_Player
     return if @move_route_forcing || jumping? || $game_temp.in_menu || $game_temp.message_window_showing || pbMapInterpreterRunning?
     return if @mg_crouch && mg_under_something?
     return if respond_to?(:mg_boxed?) && mg_boxed?                   # dentro de la caja no se tumba
+    return if MGPokeRun.active?                                      # (manejando a un Pokemon: con ese boton se vuelve con Snake)
     @mg_crouch = !@mg_crouch
     set_movement_type(moving? ? :walking : :walking_stopped)
   end
