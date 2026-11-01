@@ -310,6 +310,9 @@ class Game_Event
     return if $game_system.map_interpreter.running? || $game_temp.message_window_showing || $game_player.move_route_forcing
     return if moving? || jumping?
     now = System.uptime
+    if %i[alert search investigate].include?(mg_guard_state) && MGGuard.friend?(self)   # (un lobo que le buscaba y Snake se ha vuelto a meter
+      @mg_seeing = false; mg_guard_greet                                              #   en la caja marcada: ya no le busca, va a saludarle)
+    end
     case mg_guard_state
     when :patrol
       if !MGGuard.friend?(self) then mg_guard_alert if MGGuard.sees?(self, @mg_guard_range, false)
