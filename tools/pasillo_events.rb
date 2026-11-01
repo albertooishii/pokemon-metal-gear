@@ -130,14 +130,14 @@ def pasillo_events
     self_switch "A", true
   })
   # el duelo (MGS1, cap. 14; duelo_wolf.rb): se envia al Pokemon desde el borde de la carretera y se le maneja (MGWolfDuel, sin evento).
-  # Aqui, su final: Wolf herida (B) y GAME OVER (G: al continuar, otra vez); y Snake mientras espera a cubierto (MGPokeRun::STAND)
+  # Aqui, su final: Wolf herida (B) y GAME OVER (G: al continuar, otra vez); y Snake mientras espera a cubierto (MGPokeRun::STAND). Al
+  # ganar no se cura (el autor: lo que viene despues, la emboscada de la puerta 6, le pilla asi)
   finale = cmds {                                                # (MGS1: "un grito inunda el desfiladero")
     say "Wolf: ¡¡Aaaaaaahhh!!"
     script "MGWolfDuel.close"
-    script "MGPokeRun.finish"                                    # (el Pokemon vuelve con Snake)
     script "pbBGMFade(1.5)"
+    script "MGPokeRun.collect(*MGWolfDuel::OUT)"                 # (Snake va andando al centro de la carretera y recoge al Pokemon)
     switch SW_PASS_DUEL, true                                    # (se van Wolf y su Inteleon y queda la MT52 en la pasarela)
-    script "MGVial.boss_heal"
     self_switch "F", true
   }
   ev[DUEL_PASS] = event(DUEL_PASS, "Duelo", 0, 1, [

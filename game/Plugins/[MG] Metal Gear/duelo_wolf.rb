@@ -5,9 +5,10 @@
 # MO): sale en la rejilla, en medio de la carretera, y Snake va andando a cubrirse tras el muro (MGWolf::COVER, mirando hacia abajo).
 # Se maneja al Pokemon (MGPokeRun, como en el suelo electrificado; por la carretera hasta su final): con A saca la mira y con B vuelve
 # con Snake. Con la mira (en primera persona: la camara va con ella por la pasarela de la torre; la cruceta la mueve, con el pulso)
-# A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint).
+# A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint); arriba, su vida y la de Wolf (MGBars).
 # Wolf, con su Inteleon al lado, se esconde tras las columnas de la pasarela (se ve su vaho, como en MGS1), se asoma (a veces los dos,
-# a veces solo uno; a veces aun no), apunta (el destello de su mira) y dispara el que se ve: el Pokemon enviado (solo el) pierde 1/6 y puede caer: vuelve con Snake (para seguir, el
+# a veces solo uno; a veces aun no), apunta (el destello de su mira; unas veces enseguida y otras no, y a veces amaga y se cambia de
+# sitio sin disparar, o vuelve a apuntar tras disparar) y dispara el que se ve: el Pokemon enviado (solo el) pierde 1/6 y puede caer: vuelve con Snake (para seguir, el
 # Telescopio a otro); sin nadie en pie, GAME OVER (al continuar, otra vez). Fuera de la mira, Wolf vigila la carretera como siempre
 # (MGWolf), y al Pokemon enviado tambien le dispara solo a el.
 # Al principio, tras disparar se va a otra columna a la vista; desde el primer impacto, a escondidas (solo el vaho la delata).
@@ -20,9 +21,13 @@ module MGWolfDuel
   AREA = [0, 0, 27, 12]               # lo que se puede mirar (casillas)
   R = 168                             # radio de la mira (px)
   SPEED = 170                         # px por segundo de la mira con la cruceta
-  HIDE = [1.8, 3.4]                   # segundos escondida (al azar)
-  AIM, GLINT, LINGER = 1.0, 0.45, 0.4 # al asomarse: lo que tarda en apuntar, el destello de su mira justo antes del disparo y lo que
-  #                                     se queda despues
+  HIDE = 1.0..3.8                     # segundos escondida (al azar, como todo lo de Wolf: nunca igual)
+  AIM = 0.4..1.6                      # al asomarse, lo que tarda en apuntar: a veces dispara enseguida
+  GLINT = 0.45                        # el destello de su mira, justo antes del disparo
+  LINGER = 0.2..0.8                   # lo que se queda tras disparar
+  FEINT = 0.2                         # a veces se vuelve a esconder sin disparar y se cambia de sitio
+  AGAIN = 0.15                        # a veces, tras disparar, vuelve a apuntar desde ahi
+  MOVE = 0.2                          # y a veces, escondida, se va a otra columna sin asomarse
   RELOAD = 1.1                        # entre disparos de Snake
   BREATH = 1.3                        # cada cuanto se le ve el vaho
   HIT = 1.0 / 6
@@ -109,7 +114,7 @@ module MGWolfDuel
     @pillar = x || (PILLARS - [@pillar]).sample
     @side = [-1, 1].sample
     wolf.moveto(@pillar, ROW); inteleon.moveto(@pillar, ROW); hidden(true)
-    @state = :hide; @until = now + rand(HIDE[0]..HIDE[1]); @breath = now + 0.4
+    @state = :hide; @until = now + rand(HIDE); @breath = now + 0.4
   end
 
   def peek
@@ -117,11 +122,13 @@ module MGWolfDuel
     return @until = now + rand(0.8..1.6) if who == :none                   # (ninguno: aun no; salen despues)
     place(@pillar, @side)
     wolf.transparent = true if who == :pokemon; inteleon.transparent = true if who == :wolf
-    @state = :peek; @t0 = now; @glint_at = now + AIM; @fire_at = now + AIM + GLINT
+    @state = :peek; @t0 = now; aim_shot
+    @feint_at = rand < FEINT ? now + rand(0.3..(@glint_at - now).clamp(0.3, 1.2)) : nil
   end
+  def aim_shot = (@fire_at = now + rand(AIM) + GLINT; @glint_at = @fire_at - GLINT; @linger = rand(LINGER))
   def gunner = [wolf, inteleon].find { |e| !e.transparent }                # (el que dispara: el que se ve, Wolf antes que su Inteleon)
   # cada cuanto dispara (lo de esconderse, apuntar y el destello): tambien fuera de la mira, al Pokemon enviado (MGWolf)
-  def shot_gap = rand(HIDE[0]..HIDE[1]) + AIM + GLINT
+  def shot_gap = rand(HIDE) + rand(AIM) + GLINT
 
   # tras disparar: a la vista hasta otra columna (al principio) o a escondidas (desde el primer impacto)
   def leave
@@ -146,6 +153,7 @@ module MGWolfDuel
       (stop; dispose; @hits = nil) if !here? && (@on || @hits)            # (se ha ido del mapa: al volver, el duelo de nuevo)
       tick if active?
       buttons if here?
+      bars
       draw
     ensure
       @busy = false
@@ -164,13 +172,16 @@ module MGWolfDuel
         @breath = now + BREATH
         puff(((@pillar * 32) + 16) + (@side * 12), (ROW * 32) - 12, Color.new(240, 244, 248, 150), -14)
       end
-      peek if now >= @until
+      (rand < MOVE ? hide_at : peek) if now >= @until
     when :peek
       @glint = now >= @glint_at && now < @fire_at
-      if now >= @fire_at && !@fired
+      if @feint_at && now >= @feint_at && !@fired                          # (amaga: se esconde y se cambia de sitio sin disparar)
+        @feint_at = nil; @glint = false; hidden(true); leave
+      elsif now >= @fire_at && !@fired
         @fired = true; wolf_fire
-      elsif @fired && now >= @fire_at + LINGER
-        @fired = false; leave
+      elsif @fired && now >= @fire_at + @linger
+        @fired = false
+        rand < AGAIN ? aim_shot : leave                                    # (o vuelve a apuntar desde ahi)
       end
     when :run
       x = @pillar
@@ -186,6 +197,14 @@ module MGWolfDuel
     @glint = false; @fired = false
     return finish if @hits >= MAX_HITS
     hide_at
+  end
+
+  # la vida, como en MGS1 (barras.rb): mientras esta fuera el Pokemon, la suya (LIFE) y la de Wolf (WOLF, lo que le queda de sus impactos)
+  def bars
+    @bars ||= MGBars.new
+    pk = here? && MGPokeRun.pokemon
+    return @bars.hide if !pk
+    @bars.show([["LIFE", pk.hp.to_f / pk.totalhp], ["WOLF", 1 - ((@hits || 0).to_f / MAX_HITS), 180, MGBars::BOSS]])
   end
 
   # la mira: la cruceta la mueve; la camara la sigue (centrada, salvo en los bordes del mapa)

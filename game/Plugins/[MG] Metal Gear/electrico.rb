@@ -219,6 +219,23 @@ module MGPokeRun
     end
   end
 
+  # al acabar (una escena): Snake va andando hasta (x, y) (o al lado, si el Pokemon esta ahi), le mira y le devuelve a su Poke Ball; se
+  # vuelve a manejar a Snake, sin fundido
+  def collect(x, y)
+    r = $PokemonGlobal.mg_pokerun or return
+    e = stand or return finish
+    p = $game_player
+    y += 1 if [p.x, p.y] == [x, y]
+    MGDetour.walk(e, x, y)
+    e.turn_toward_player
+    pbSEPlay("Battle recall")
+    $PokemonGlobal.mg_pokerun = nil
+    p.moveto(e.x, e.y); p.direction = e.direction
+    p.instance_variable_set(:@charsetData, nil); p.set_movement_type(:walking_stopped)
+    e.moveto(0, 0); e.instance_variable_set(:@character_name, ""); e.through = true
+    $game_map.need_refresh = true
+  end
+
   # la llave de alto voltaje (sus eventos): el Pokemon la revienta; Snake, ya rota, la ve
   def panel
     if $game_switches[MGElectric::SW_OFF]

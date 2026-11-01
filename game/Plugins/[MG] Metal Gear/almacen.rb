@@ -131,21 +131,10 @@ module MGO2
     pbMessage(_INTL("Snake ha vuelto a la cámara estanca a respirar."))
   end
 
-  def hud
+  def hud                                                              # (la barra, la de las de vida: barras.rb)
     show = MGGasB2.on? || o2 < 1.0 || (MGPokeRun.active? && MGGasB2.gas_at?(*MGPokeRun.snake_pos))
-    if !show then @spr.visible = false if @spr && !@spr.disposed?; return; end
-    if !@spr || @spr.disposed?
-      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 99000
-      @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(164, 24); @spr.x = 8; @spr.y = 8; @last = nil
-    end
-    @spr.visible = true
-    w = (o2 * 120).round
-    return if w == @last
-    @last = w; b = @spr.bitmap; b.clear
-    b.fill_rect(0, 0, 164, 24, Color.new(10, 14, 20, 170))
-    pbSetSmallFont(b); b.font.color = Color.new(220, 235, 240); b.draw_text(6, 4, 34, 24, "O2")
-    b.fill_rect(38, 7, 122, 10, Color.new(30, 40, 50))
-    b.fill_rect(39, 8, w, 8, o2 > 0.25 ? Color.new(80, 170, 230) : Color.new(230, 80, 70))
+    @bars ||= MGBars.new
+    show ? @bars.show([["O2", o2, 120, Color.new(80, 170, 230)]]) : @bars.hide
   end
 end
 
