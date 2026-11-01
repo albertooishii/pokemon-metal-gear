@@ -61,9 +61,8 @@ def bw_tube(): return _mute(_bw(16, 20257, 80, 20352), 0.25)                    
 # oscuro y la sombra en el suelo. El panel, gris azulado apagado (en Blanco/Negro, morado)
 BW_TOP, BW_EDGE, BW_LIP, BW_PANEL, BW_RIM = (214, 216, 210), (236, 238, 232), (128, 132, 136), (112, 118, 126), (84, 90, 98)
 LAB_COUNTER = ((150, 168, 162), (180, 196, 190), (86, 102, 98), (72, 90, 86), (54, 68, 64))   # (gris verdoso: las mesas del laboratorio de MGS1)
-def bw_counter(F, cells, A=16, colors=None, behind=False, skip=()):   # behind: su fila de arriba, si se llega a ella desde el suelo, se pisa
-    cells = set(cells); R = F.R                                                 #   (por la perspectiva, detras de la mesa) y la mesa tapa a quien esta
-    #                                                                             ahi (Floor.behind); skip: casillas con algo encima (un ordenador)
+def bw_counter(F, cells, A=16, colors=None):
+    cells = set(cells); R = F.R
     BW_TOP, BW_EDGE, BW_LIP, BW_PANEL, BW_RIM = colors or (globals()["BW_TOP"], globals()["BW_EDGE"], globals()["BW_LIP"], globals()["BW_PANEL"], globals()["BW_RIM"])
     for x, y in cells:
         X0, Y0, X1, Y1 = x * A, y * A, (x + 1) * A, (y + 1) * A
@@ -81,9 +80,6 @@ def bw_counter(F, cells, A=16, colors=None, behind=False, skip=()):   # behind: 
             if (x + 1, y) not in cells: R(X1 - 1, TB + 2, X1, Y1, BW_RIM)
             F.shadow(X0, Y1, X1, 4)
     F.blocked |= cells
-    if behind:
-        top = {(x, y) for x, y in cells if (x, y - 1) not in cells and (x, y - 1) not in F.blocked and (x, y) not in skip}
-        F.behind |= top; F.blocked -= top
 
 def office_chair(F, x, y, A=16, facing=8):                                                     # silla giratoria de oficina, de espaldas (mira hacia arriba, a su mesa): la de
     R = F.R; cx = x * A + 8; Yb = (y + 1) * A - 2                                #   las celdas del B1 (el vigilante); facing=2, de cara (mira hacia abajo)

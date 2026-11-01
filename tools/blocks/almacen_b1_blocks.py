@@ -158,12 +158,12 @@ for x in (9, 10, 11, 26, 27, 28): mirror(x, 5); F.sink(x, 5)                    
 # impresoras en el centro
 for desk in (cells(13, 25, 16, 26) | cells(13, 27, 14, 30), cells(21, 25, 24, 26) | cells(23, 27, 24, 30),   # arriba (el brazo hacia abajo)
              cells(13, 34, 14, 37) | cells(13, 38, 16, 39), cells(23, 34, 24, 37) | cells(21, 38, 24, 39)):  # y abajo (hacia arriba)
-    bw_counter(F, desk, behind=True, skip={(15, 25), (16, 25)})                 # (detras de las mesas se pasa; donde el ordenador, no)
+    bw_counter(F, desk)
 F.obj.alpha_composite(fr_pc(), (15 * A + 3, 25 * A - 8)); F.obj.alpha_composite(fr_clipboard(), (23 * A + 2, 26 * A - 4))
 F.obj.alpha_composite(fr_clipboard(), (13 * A + 2, 34 * A - 4))
 F.high |= {(x, 24) for x in range(13, 17)}
 # la isla del centro: el mostrador blanco en vertical (4x4, centrado entre las mesas), con un monitor de tubo de lado (mirando a la isla) y papeles
-bw_counter(F, cells(17, 30, 20, 33), behind=True)
+bw_counter(F, cells(17, 30, 20, 33))
 crt = fr_crt_side(); F.obj.alpha_composite(crt, (20 * A + (A - crt.width) // 2, 33 * A + 2 - crt.height)); F.high.add((20, 31))
 for (px, py), k in (((17 * A + 4, 30 * A + 3), 0), ((19 * A + 2, 30 * A + 6), 3), ((18 * A + 6, 31 * A + 6), 2), ((17 * A + 2, 32 * A + 4), 1), ((18 * A + 9, 32 * A + 8), 3)):
     F.obj.alpha_composite(bw_paper(k), (px, py))

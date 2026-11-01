@@ -76,8 +76,7 @@ end
 #===============================================================================
 # Detras del muro de delante de una sala (su casilla la tapa una baldosa con prioridad: Floor.behind), el personaje no asoma por los
 # lados. Su sprite es mas ancho que la casilla y las esquinas del muro no tapan (para no cortar a quien pasa por fuera, a su lado):
-# se le recorta lo que sobresale por donde al lado no hay nada que tape: muro, o suelo si no va de lado (el borde de una mesa: si no,
-# le asoma un pixel del brazo)
+# se le recorta lo que sobresale por donde al lado hay muro sin prioridad
 #===============================================================================
 module MGBehind
   module_function
@@ -93,15 +92,17 @@ module MGBehind
   def clip(spr, ch)
     m = $game_map
     return if !m || !spr.bitmap || spr.src_rect.width <= Game_Map::TILE_WIDTH || !(cx = covered_x(ch))
-    y = ch.y
-    still = ch.real_x == ch.x * Game_Map::REAL_RES_X                             # (entrando o saliendo de lado, lo de al lado se ve)
-    trim(spr, cx) { |nx| m.valid?(nx, y) && prio(m, nx, y) == 0 && (still || !m.passable?(nx, y, 0)) }
+    trim(spr, cx) { |nx| solid?(m, nx, ch.y) }
   end
-  # la sombra, ovalada y algo mas ancha que la casilla, tampoco se sale sobre un muro o un mueble de al lado (sin prioridad)
+  def solid?(m, x, y) = m.valid?(x, y) && !m.passable?(x, y, 0) && prio(m, x, y) == 0
+  # la sombra, ovalada y algo mas ancha y mas baja que la casilla, no se sale sobre un muro o un mueble (sin prioridad) de al lado o de
+  # debajo (pegado a una mesa por arriba, no le cae encima)
   def trim_shadow(s, ch)
-    m = $game_map; y = ch.y
+    m = $game_map; cx = (ch.real_x.to_f / Game_Map::REAL_RES_X).round; cy = (ch.real_y.to_f / Game_Map::REAL_RES_Y).round
     s.src_rect.set(0, 0, s.bitmap.width, s.bitmap.height)
-    trim(s, (ch.real_x.to_f / Game_Map::REAL_RES_X).round) { |nx| m.valid?(nx, y) && !m.passable?(nx, y, 0) && prio(m, nx, y) == 0 }
+    trim(s, cx) { |nx| solid?(m, nx, cy) }
+    over = (s.y - s.oy + s.src_rect.height - ((cy + 1) * Game_Map::REAL_RES_Y - m.display_y) / Game_Map::Y_SUBPIXELS).round
+    s.src_rect.height -= over if over > 0 && solid?(m, cx, cy + 1)
   end
   # (recorta a la columna cx lo que sobresale del sprite por cada lado en que el bloque lo pide, con la casilla de ese lado)
   def trim(spr, cx)
