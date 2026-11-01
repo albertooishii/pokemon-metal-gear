@@ -20,7 +20,8 @@ SW_B2_DOOR4 = 129                                               # puerta de nive
 SW_OCELOT = 130                                                 # ya ha sido la escena de Ocelot (y el Ninja)
 SW_BAKER = 131                                                  # Baker ha muerto (cap. 5)
 SW_TELESCOPE = 185                                              # el Telescopio, conseguido (pasillo_events SW_PASS_SCOPE)
-SW_B2_LASER = 188                                               # los rayos de la armeria del Telescopio han saltado: entra un guardia (MGBeams)
+SW_B2_LASERS = [188, 190, 191]                                  # los rayos de la armeria del Telescopio han saltado: entra un guardia, cada vez
+LASER_GUARDS = { 121 => "Zulu", 122 => "November", 123 => "Omega" }   #   otro (MGBeams); vencidos los tres, se apagan (189)
 BAKER_EV, OCELOT_EV, NINJA_EV = 54, 55, 56
 BAKER_WALL = [B2P["baker"][0] + 2, B2P["ocelot_room"][1] - SY]               # (donde Snake lo deja, apoyado en la pared del fondo)
 
@@ -69,7 +70,8 @@ def b2_events
     script "MGCodec.close"
   })
   ev[120] = chest_side(120, 8, 16, B2, 119)
-  ev[121] = guard(121, 8, 20, "Zulu", 8, nil, switch: SW_B2_LASER)            # el que entra si saltan sus rayos (infrarrojos.rb, MGBeams.alarm!)
+  LASER_GUARDS.each_with_index { |(id, n), i| ev[id] = guard(id, 8, 22, n, 8, nil, switch: SW_B2_LASERS[i]) }   # los que entran si saltan sus
+  #                                                                             rayos: desde el pasillo, abriendo la puerta (infrarrojos.rb, MGBeams.alarm!)
   # guardias de la Armeria: uno sube y baja por el pasillo del centro; el otro cruza el de en medio
   ev[51] = guard(51, 14, 11, "Romeo", 2, [:down] * 24 + look_after(:down) + [:up] * 24 + look_after(:up))
   ev[52] = guard(52, 3, 23, "Sierra", 6, [:right] * 33 + look_after(:right) + [:left] * 33 + look_after(:left))

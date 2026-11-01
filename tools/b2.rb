@@ -5,7 +5,7 @@ require_relative "blocks/blocks_map"; require_relative "b2_events"; require "fil
 FileUtils.cp("work/blocks/c4_charge.png", "game/Graphics/Pictures/c4_charge.png")                      # (la carga que pega Snake: ocelot.rb)
 build_blocks_map(json: "work/blocks/b2_blocks.json", tileset_id: 33, map_id: B2, name: "Basement B2 Armory", bgm: "Muelle", events: b2_events,
                  switches: SW_B2_ROOMS.each_with_index.to_h { |sw, i| [sw, "B2: armeria #{i + 1} abierta"] }.merge(SW_B2_DOOR4 => "B2: puerta nivel 4 abierta", SW_OCELOT => "B2: escena de Ocelot hecha", SW_BAKER => "B2: Baker ha muerto",
-                                                                                                          SW_B2_LASER => "B2: rayos de la armeria 1, alarma (guardia)",
-                                                                                                          189 => "B2: rayos de la armeria 1, apagados (tres guardias)"))
+                                                                                                          189 => "B2: rayos de la armeria 1, apagados (tres guardias)")
+                                                                                                    .merge(SW_B2_LASERS.zip(LASER_GUARDS.values).to_h { |sw, n| [sw, "B2: rayos de la armeria 1, entra #{n}"] }))
 build_blocks_map(json: "work/blocks/b2s_blocks.json", tileset_id: 34, map_id: B2S, name: "Basement B2 South", bgm: "Muelle", events: b2s_events)
 save_tile_swaps(B2S, [[SW_OCELOT, CUT]])                                      # sin cables tras la escena de Ocelot

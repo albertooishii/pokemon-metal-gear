@@ -316,8 +316,19 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [GENOMESOLDIER,Zulu]
   LoseText = Los rayos te han delatado... pero no ha bastado.
-  Pokemon = MAGNETON,24
+  Pokemon = MAGNEMITE,24
   Pokemon = GOLBAT,24
+  #-------------------------------
+  [GENOMESOLDIER,November]
+  LoseText = ¿Otra vez los rayos? Esta armería está maldita...
+  Pokemon = HOUNDOOM,24
+  Pokemon = KOFFING,24
+  #-------------------------------
+  [GENOMESOLDIER,Omega]
+  LoseText = Tres ya... Que apaguen esos rayos de una vez.
+  Pokemon = GRIMER,24
+  Pokemon = ELECTRIKE,24
+  Pokemon = GOLBAT,25
   #-------------------------------
   [OCELOT,Ocelot]
   LoseText = Mmm, no está nada mal...
