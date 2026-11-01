@@ -98,9 +98,9 @@ module MGGuard
       false
     end
     alias __mg_sees_base sees? unless method_defined?(:__mg_sees_base) || private_method_defined?(:__mg_sees_base)
-    def sees?(ev, range, alert)
+    def sees?(ev, range, alert, **opts)
       range = [range, CROUCH_RANGE].min if $game_player.respond_to?(:mg_crouching?) && $game_player.mg_crouching?
-      __mg_sees_base(ev, range, alert)
+      __mg_sees_base(ev, range, alert, **opts)
     end
   end
 end

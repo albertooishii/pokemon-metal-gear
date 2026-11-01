@@ -138,7 +138,7 @@ def cueva_events
     [2, 4, 6, 8].each { |d| script "$game_map.events[58].turn_generic(#{d})"; wait 6 }   # (la mancha crece: sus cuatro tamanos)
     script "MGScene.heart(52)"
     wait 10
-    say "Meryl: ¡Qué estás haciendo!"
+    if_script("MGFollow.ev") { say "Meryl: ¡Qué estás haciendo!" }   # (si va con Snake: herida por Sniper Wolf, ya no)
     switch SW_CAVE_SCENT, true
     script "e = $game_map.events[52]; MGDetour.resume(e); e.through = false"   # (vuelve al corro)
     self_switch "A", true

@@ -117,14 +117,17 @@ end
 
 # Lobo de Sniper Wolf (la Cueva): un Mightyena que patrulla como un guardia ("Guard(n)": sigilo.rb; te ve, te persigue) y, si te
 # alcanza, combate salvaje; despues huye a la oscuridad (MGS1: no hay que matar a los perros). Con la caja de carton que ha marcado
-# el cachorro de Meryl (MGGuard::WOLF_SCENT_SW), los lobos no le hacen caso a Snake dentro de ella. patrol: pasos de route()
+# el cachorro de Meryl (MGGuard::WOLF_SCENT_SW), Snake dentro de ella huele como uno de los suyos: los lobos que le ven se le acercan
+# carinosos, con un corazon, y vuelven a su ronda (MGGuard.friend?); si se tocan, otro corazon, sin luchar. patrol: pasos de route()
 def wolf(id, x, y, patrol, level: 24, dir: 2, switch: nil)
   battle = cmds {
-    script "pbSEPlay('Cries/MIGHTYENA'); pbNoticePlayer(get_self)"
-    say "¡Un Mightyena se lanza a por Snake!"
-    script "WildBattle.start(:MIGHTYENA, #{level})"
-    say "El Mightyena huye a la oscuridad."
-    self_switch "A", true
+    if_else("MGGuard.friend?(get_self)", proc { script "pbSEPlay('Cries/MIGHTYENA', 60); MGScene.heart(get_self.id)" }, proc {
+      script "pbSEPlay('Cries/MIGHTYENA'); pbNoticePlayer(get_self)"
+      say "¡Un Mightyena se lanza a por Snake!"
+      script "WildBattle.start(:MIGHTYENA, #{level})"
+      say "El Mightyena huye a la oscuridad."
+      self_switch "A", true
+    })
   }
   pages = [page(graphic: "Followers/MIGHTYENA", dir: dir, trigger: 2, list: battle, route: route(patrol), switch: switch, speed: 3, freq: 6,
                 step_anime: true), page(self_sw: "A")]

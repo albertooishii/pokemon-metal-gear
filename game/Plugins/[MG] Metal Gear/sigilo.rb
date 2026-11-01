@@ -77,12 +77,15 @@ module MGGuard
     #   a poco hasta el final; a los lados no ve)
   end
 
-  WOLF_SCENT_SW = 177    # la caja de carton marcada por el cachorro de Meryl en la Cueva: los lobos no hacen caso a Snake dentro de ella
+  WOLF_SCENT_SW = 177    # la caja de carton marcada por el cachorro de Meryl en la Cueva: dentro de ella, Snake huele como uno de los suyos
+  GREET_TIME  = 1.6      # (el lobo que se le acerca carinoso: segundos junto a el, con su corazon)
+  GREET_AGAIN = 10.0     # (y hasta que vuelve a acercarse)
+  def self.friend?(ev) = ev.name =~ /^Lobo/ && $game_switches[WOLF_SCENT_SW] && $game_player.mg_boxed? ? true : false
   ARRIVAL_GRACE = 2.0    # segundos tras cambiar de mapa en los que nadie te ve (no te pillan nada mas llegar)
   def self.grace! = (@grace_until = System.uptime + ARRIVAL_GRACE)
   def self.grace? = System.uptime < (@grace_until || 0)
 
-  def self.sees?(ev, range, alert)
+  def self.sees?(ev, range, alert, greet: false)                        # (greet: si un lobo amigo le ve, para acercarse a el)
     return false if grace? || MGLocker.inside?                          # (en una taquilla: taquilla.rb)
     px, py = $game_player.x, $game_player.y; dx, dy = px - ev.x, py - ev.y
     return false if no_go?(px, py)                            # bajo el conducto no te ven ni pegados
@@ -94,7 +97,7 @@ module MGGuard
       return (dx * fx) + (dy * fy) >= 0
     end
     return false if player_hidden?
-    return false if ev.name =~ /^Lobo/ && $game_switches[WOLF_SCENT_SW] && $game_player.mg_boxed?   # (la caja que marco el cachorro: huele a ellos)
+    return false if !greet && friend?(ev)                     # (la caja que marco el cachorro: huele a ellos)
     return false if dx.abs > SCREEN_REACH[0] || dy.abs > SCREEN_REACH[1]   # fuera de la pantalla
     in_cone?(ev.direction, dx, dy, range, alert) && clear_ray?(ev.map, ev.x, ev.y, px, py)
   end
@@ -309,7 +312,20 @@ class Game_Event
     now = System.uptime
     case mg_guard_state
     when :patrol
-      mg_guard_alert if MGGuard.sees?(self, @mg_guard_range, false)
+      if !MGGuard.friend?(self) then mg_guard_alert if MGGuard.sees?(self, @mg_guard_range, false)
+      elsif now >= (@mg_greet_next || 0) && MGGuard.sees?(self, @mg_guard_range, false, greet: true) then mg_guard_greet
+      end
+    when :friend                                                      # el lobo amigo: va hasta Snake, le sale un corazon y vuelve a su ronda
+      px, py = $game_player.x, $game_player.y
+      if !MGGuard.friend?(self) || (@mg_greet_t && now - @mg_greet_t > MGGuard::GREET_TIME)   # (o se ha quitado la caja)
+        @mg_greet_t = nil; @mg_greet_next = now + MGGuard::GREET_AGAIN; @mg_state = :return
+      elsif @mg_greet_t then turn_toward_player
+      elsif (px - x).abs + (py - y).abs <= 1
+        turn_toward_player; MGScene.heart(@id); pbSEPlay("Cries/#{@character_name.split("/").last}", 60); @mg_greet_t = now
+      elsif (d = MGGuard.step_toward(self, px, py, nil, MGLevel.upper?($game_player), closest: true))
+        move_generic(d)
+      else @mg_greet_next = now + MGGuard::GREET_AGAIN; @mg_state = :return   # (no llega hasta el)
+      end
     when :alert
       if MGGuard.sees?(self, @mg_guard_range, true)
         @mg_last_seen = now; @mg_target = [$game_player.x, $game_player.y]; @mg_target_up = MGLevel.upper?($game_player)
@@ -381,6 +397,14 @@ class Game_Event
   def start
     return if mg_guard? && mg_guard_state == :stunned && @trigger == 2
     __mg_stun_start
+  end
+
+  def mg_guard_greet                                                  # (un lobo amigo: deja su ronda para ir a saludar a Snake)
+    if !@mg_saved_move_type
+      @mg_saved_move_type = @move_type; @mg_saved_speed = @move_speed
+    end
+    @move_type = 0; @mg_state = :friend; @mg_greet_t = nil
+    turn_toward_player
   end
 
   def mg_guard_alert
