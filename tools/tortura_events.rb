@@ -2,11 +2,13 @@
 #   - Snake llega capturado tras la emboscada de la puerta 6 (pasillo_events.rb), atado a la maquina. Medio inconsciente (la sala,
 #     desenfocada y en el tono de los recuerdos: MGFlash.wake), abre los ojos pestaneando y ve hablar delante de el a Liquid (aun "Voz"),
 #     Wolf y Ocelot; va enfocando con cada frase hasta que Ocelot se da cuenta de que se ha despertado: enfoca del todo y vuelve el color
-#     (MGFlash.focus).
-#   - Pendiente: el resto de la escena (Liquid cara a cara, la llamada de Raven...) y la tortura de Ocelot.
+#     (MGFlash.focus). Ya como Liquid: al decir "¿O debo decir hermano mayor?" se vuelve hacia la camara y sale su presentacion; al
+#     "Somos los ultimos hijos supervivientes de Big Boss", Ocelot y Wolf se dan la vuelta y bajan a su lado, mirandole.
+#   - Pendiente: el resto de la escena (la llamada de Raven...) y la tortura de Ocelot.
 require_relative "evlib"
 TORTURA = 100
 TP = JSON.parse(File.read("work/blocks/tortura_points.json"))
+TORT_W = 14                                          # (el ancho de la sala, tortura_blocks.py W)
 SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T = 1, 2, 3, 4, 5
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
@@ -15,8 +17,10 @@ def tortura_events
   ev = {}
   mx, my = TP["machine"]
   ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true)])   # (sin la parte de arriba del traje: tools/snake_atado.py)
-  { LIQUID_T => ["Liquid", "liquid", mx], WOLF_T => ["Wolf", "sniper_wolf", mx - 2], OCELOT_T => ["Ocelot", "ocelot", mx + 2] }.each do |id, (name, g, x)|
-    ev[id] = event(id, name, x, my + 2, [page(graphic: g, dir: 8)])   # (delante de la maquina, mirandole, como en el recuerdo)
+  cx, cy = TP["console"]                                                       # Liquid, delante de la maquina, mirandole; Ocelot, ante la consola de
+  { LIQUID_T => ["Liquid", "liquid", mx, my + 2], OCELOT_T => ["Ocelot", "ocelot", cx, cy + 1],   #   arriba a la izquierda, y Wolf, ante los
+    WOLF_T => ["Wolf", "sniper_wolf", TORT_W - cx, cy + 1] }.each do |id, (name, g, x, y)|        #   armarios de arriba a la derecha
+    ev[id] = event(id, name, x, y, [page(graphic: g, dir: 8)])
   end
   # al llegar (la pantalla, aun en negro: las voces de la oscuridad, en el Pasillo): Snake no se ve ni se mueve (esta dentro de la
   # maquina, que no se pisa); se le ve atado. Del negro a la sala desenfocada, en el tono de los recuerdos (MGFlash.wake)
@@ -44,6 +48,16 @@ def tortura_events
     say "Voz: Exacto. Por eso quieren evitar cualquier filtración acerca de su querida nueva arma nuclear."
     say "Ocelot: Jefe, parece que nuestro amigo se ha despertado."
     script "MGFlash.focus"                                        # (ya despierto: enfoca y vuelve el color)
+    say "Liquid: Definitivamente sí nos parecemos. ¿No opinas así, hermanito?"
+    move LIQUID_T, [:turn_down]; wait 6                            # (se vuelve hacia la camara: su presentacion)
+    say "Liquid: ¿O debo decir hermano mayor?"
+    script 'MGIntro.location("LIQUID SNAKE", "Operaciones Especiales FOX-HOUND")'
+    say "Liquid: No estoy seguro. Pero en fin, no importa. Somos los últimos hijos supervivientes de Big Boss."
+    # Ocelot y Wolf se dan la vuelta y bajan a ponerse a dos casillas de el, Ocelot a la izquierda y Wolf a la derecha (MGS1), mirandole
+    # (Liquid sigue mirando a la camara)
+    move_nowait OCELOT_T, [:turn_down]; move_nowait WOLF_T, [:turn_down]; wait_moves; wait 8
+    script "MGDetour.run($game_map.events[#{OCELOT_T}], #{mx - 2}, #{my + 2}, 3, face: 6); MGDetour.run($game_map.events[#{WOLF_T}], #{mx + 2}, #{my + 2}, 3, face: 4)"
+    wait_moves
     self_switch "A", true
   }), page(self_sw: "A")])
   ev

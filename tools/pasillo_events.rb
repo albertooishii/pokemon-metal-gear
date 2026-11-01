@@ -186,9 +186,10 @@ def pasillo_events
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 26
     script "MGScene.show(#{WOLF_PASS}, 'sniper_wolf', #{ax - 17}, #{wy}, 6); MGScene.show(#{INTELEON_PASS}, 'Followers/INTELEON', #{ax - 15}, #{wy}, 6)"
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 20
-    move_nowait WOLF_PASS, [[:speed, 2]] + [:right] * 17 + [:down, :turn_up]   # (despacio, desde fuera de la pantalla, con su Inteleon dos
-    move_nowait INTELEON_PASS, [[:speed, 2]] + [:right] * 15 + [:up, :turn_up] #   pasos por delante: ella, entre los dos soldados, y el, delante)
+    move_nowait WOLF_PASS, [[:speed, 2]] + [:right] * 17 + [:down]   # (despacio, desde fuera de la pantalla, con su Inteleon dos pasos por
+    move_nowait INTELEON_PASS, [[:speed, 2]] + [:right] * 15 + [:up]  #   delante: ella, entre los dos soldados, y el, delante)
     wait_moves
+    script "[#{WOLF_PASS}, #{INTELEON_PASS}].each { |i| $game_map.events[i].turn_up }"   # (los giros, aparte: su ruta a veces no acababa)
     say "Wolf: Es difícil fallar cuando estás tan cerca. ¡Recoge a tu Pokémon! ¡Despacio!"
     wait 20; script "MGScene.recall(#{SNPOKE_PASS})"; wait 20
     say "Wolf: Has sido un estúpido al volver aquí..."
@@ -204,7 +205,8 @@ def pasillo_events
     script "pbSEPlay('Anim/PRSFX- Scratch'); $game_screen.start_flash(Color.new(255, 40, 40, 160), 8); $game_screen.start_shake(4, 20, 6)"
     wait 30
     say "Wolf: ¿Sabes...? He dejado mi marca en ti... no lo olvidaré. Hasta matarte, será en todo lo que piense."
-    move WOLF_PASS, [:dir_fix_on, [:speed, 3], :down, :dir_fix_off]   # (ella se aparta un paso, sin darle la espalda)
+    move WOLF_PASS, [:dir_fix_on, [:speed, 3], :down]             # (ella se aparta un paso, sin darle la espalda)
+    script "$game_map.events[#{WOLF_PASS}].direction_fix = false"
     move p2, [[:speed, 4]] + [:up] * (gy - 2 - ay) + [:left]       # (el Machoke, por detras: a su lado)
     script "pbSEPlay('Cries/#{AMBUSH_MONS[1]}'); pbSEPlay('Anim/PRSFX- Karate Chop1'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 6); $game_screen.start_shake(6, 24, 8)"
     wait 6; script "$game_player.mg_set_crouch(true)"; se "Battle damage super"   # (cae al suelo)

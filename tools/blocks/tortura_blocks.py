@@ -29,7 +29,7 @@ for x0, x1 in ((1 * A + 2, 4 * A - 2), (10 * A + 2, 13 * A - 2)):
 r.console(1, 3, 2, "down")                                                          # la de la consola de la tortura (a la izquierda)
 r.console(2, 9, 2, "up"); r.console(10, 9, 2, "up")                                   # detras de ellos, contra la pared de abajo, a los lados de la puerta
 # armarios de equipos (derecha): dos bloques altos de acero con paneles y pilotos
-for x in (10, 11):
+for x in (11, 12):                                                                  # (pegados al muro de la derecha: simetricos a la consola)
     X0, X1, Y1 = x * A + 1, (x + 1) * A - 1, 5 * A - 1
     fr = r.box3q(X0, 2 * A + 6, X1, Y1, 7, "#7f8f8d", "#5e6e6c", "#3f4d4b", "#a9b8b6", "#263231")
     R(X0 + 3, fr + 3, X1 - 3, fr + 12, "#33403e"); R(X0 + 3, fr + 3, X1 - 3, fr + 4, "#4f5d5b")
