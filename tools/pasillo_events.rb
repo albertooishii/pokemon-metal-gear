@@ -130,8 +130,8 @@ def pasillo_events
     self_switch "A", true
   })
   # el duelo (MGS1, cap. 14; duelo_wolf.rb): con el Telescopio, al llegar al saliente. La primera vez, la camara sube hasta Wolf y su
-  # Inteleon, su nombre (como Raven) y se meten tras la columna; al reintentar (D), directo. Sin nadie que pueda disparar tan lejos, no
-  # empieza: Snake lo dice y da un paso atras
+  # Inteleon, su nombre (como Raven) y se meten tras la columna; al reintentar (D), directo. Sin nadie que pueda disparar tan lejos (el
+  # Telescopio equipado o Francotirador), no empieza: Wolf le dispara, como en la carretera (MGWolf), y Snake da un paso atras; sin avisos
   start = cmds {
     if_else("MGWolfDuel.shooter", proc {
       if_else("$game_self_switches[[#{PASILLO}, #{DUEL_PASS}, 'D']]", proc { script "pbBGMPlay('Duel')" }, proc {
@@ -148,7 +148,7 @@ def pasillo_events
       script "MGWolfDuel.start"
       self_switch "C", true
     }, proc {
-      whisper "Snake", "Necesito que uno de mis Pokémon lleve el Telescopio."
+      script "MGWolf.aim($game_player, MGWolf::QUICK); MGWolf.shoot($game_player); pbMGHurtParty(MGWolf::HIT)"
       move -1, [:down]
       self_switch "A", false
     })

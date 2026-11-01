@@ -209,9 +209,8 @@ module MGWolfDuel
     if $player.able_pokemon_count == 0                                     # todos debilitados: GAME OVER (la pagina G)
       stop; dispose; ss("G", true); $game_map.need_refresh = true
     elsif !shooter                                                         # nadie que pueda disparar tan lejos: Snake se retira (un
-      stop; dispose; hidden(true); $game_map.autoplay                      #   paso atras; al volver al saliente, otra vez)
+      stop; dispose; hidden(true); $game_map.autoplay                      #   paso atras, sin avisos; al volver al saliente, otra vez)
       $game_player.moveto(MGWolf::COVER[0], MGWolf::COVER[1] + 1); $game_player.center($game_player.x, $game_player.y)
-      pbMessage(_INTL("Snake: <fs=21>No me queda nadie que pueda disparar tan lejos...</fs>"))
       ss("A", false); ss("C", false); ss("D", true); $game_map.need_refresh = true
     end
   end
