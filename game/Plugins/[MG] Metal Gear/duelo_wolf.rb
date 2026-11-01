@@ -1,13 +1,15 @@
 #===============================================================================
 # Pokemon Metal Gear: el duelo de francotiradores con Sniper Wolf en el Pasillo subterraneo (MGS1, cap. 14), sin combate.
-# Snake, tras el saliente (MGWolf::COVER), mira por el Telescopio en primera persona: la camara va con la mira por la pasarela de la
-# torre; la cruceta la mueve (con el pulso, tiembla) y el boton A dispara (Disparo Certero del Pokemon del equipo que lleva el
-# Telescopio, o de uno con Francotirador). Tumbado (su boton), Snake se esconde tras el saliente: no ve nada, pero no le dan.
+# Con un Pokemon que pueda disparar tan lejos (que lleve el Telescopio o tenga Francotirador), al borde de la carretera (la fila de
+# debajo, mirandola: MGAction, "A Enviar a ..."), Snake lo envia (su animacion, la de las MO) y va a cubrirse tras el muro (MGWolf::COVER,
+# mirando hacia abajo). Se maneja al Pokemon (MGPokeRun, como en el suelo electrificado; por la carretera hasta su final): con A saca la
+# mira y con B vuelve con Snake. Con la mira (en primera persona: la camara va con ella por la pasarela de la torre; la cruceta la mueve,
+# con el pulso) A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint).
 # Wolf, con su Inteleon al lado, se esconde tras las columnas de la pasarela (se ve su vaho, como en MGS1), se asoma, apunta (el
-# destello de su mira) y el Inteleon dispara: los Pokemon de Snake pierden 1/6 y pueden caer (GAME OVER: al continuar, otra vez).
+# destello de su mira) y el Inteleon dispara: los Pokemon de Snake pierden 1/6 y pueden caer (GAME OVER: al continuar, otra vez); si
+# cae el que dispara, vuelve con Snake. Fuera de la mira, Wolf vigila la carretera como siempre (MGWolf).
 # Al principio, tras disparar se va a otra columna a la vista; desde el primer impacto, a escondidas (solo el vaho la delata).
-# Tres impactos: se acaba. La escena es el evento "Duelo" (tools/pasillo_events.rb): MGWolfDuel.start al acabar la presentacion;
-# al final, su interruptor B. Su interruptor C: en pleno duelo; G: GAME OVER; D: ya vista la presentacion.
+# Tres impactos: se acaba. El final es el evento "Duelo" (tools/pasillo_events.rb): su interruptor B; G: GAME OVER.
 #===============================================================================
 module MGWolfDuel
   MAP, SCENE_EV, WOLF_EV, INTELEON_EV = 99, 26, 21, 25
@@ -23,13 +25,14 @@ module MGWolfDuel
   BREATH = 1.3                        # cada cuanto se le ve el vaho
   HIT = 1.0 / 6
   MAX_HITS = 3
+  SEND_Y = 37                         # la fila de debajo de la carretera: desde ella, mirandola, se envia al Pokemon
   SHOT_SE = "Anim/PRSFX- Hydro Pump"  # (el de Disparo Certero)
   module_function
 
   def now = System.uptime
   def ss(ch, v = nil) = v.nil? ? $game_self_switches[[MAP, SCENE_EV, ch]] : ($game_self_switches[[MAP, SCENE_EV, ch]] = v)
   def here? = $game_map&.map_id == MAP
-  def active? = @on && here?
+  def active? = @on && here?                                               # (con la mira)
   def scope? = !@scope.nil?                                               # (la mira en pantalla: el radar se quita)
   def wolf = $game_map.events[WOLF_EV]
   def inteleon = $game_map.events[INTELEON_EV]
@@ -37,10 +40,36 @@ module MGWolfDuel
 
   # el Pokemon que dispara: el primero que lleva el Telescopio o que tiene Francotirador (y no esta debilitado)
   def shooter = $player.party.find { |pk| !pk.egg? && !pk.fainted? && (pk.item_id == :ZOOMLENS || pk.hasAbility?(:SNIPER)) }
-  def send_out
+
+  # al borde de la carretera (en la fila de debajo, mirandola), con alguien que pueda disparar tan lejos: se le puede enviar
+  def send_spot?
+    p = $game_player
+    return false if !here? || !$game_switches[MGWolf::SW_SCOPE] || $game_switches[MGWolf::SW_DUEL] || MGPokeRun.active? || @on
+    p.y == SEND_Y && MGWolf::SIGHT.cover?(p.x) && p.direction == 8 && shooter ? true : false
+  end
+  def send
     pk = shooter or return
-    pk.play_cry
-    pbMessage(_INTL("¡Adelante, {1}!", pk.name))
+    pbHiddenMoveAnimation(pk)                                              # (como una MO de Pokemon, igual que en el suelo electrificado)
+    MGPokeRun.start(pk, MGWolf::COVER + [2])                              # (y Snake, a cubrirse tras el muro, mirando hacia abajo)
+  end
+
+  # los botones: al borde, A envia al Pokemon (el aviso, sobre Snake: MGAction); manejandole, A saca la mira y B vuelve con Snake; con
+  # la mira, A dispara (tick) y B la quita. Sus avisos, abajo
+  def buttons
+    return MGHint.show(nil) if $game_system.map_interpreter.running? || $game_temp.message_window_showing || $game_temp.in_menu || MGCodec.busy?
+    if active?
+      MGHint.show([["boton_a", _INTL("Disparar")], ["boton_b", _INTL("Volver")]])
+      (stop; close) if Input.trigger?(Input::BACK)
+    elsif MGPokeRun.active?
+      MGHint.show([["boton_a", _INTL("Apuntar")], ["boton_b", _INTL("Volver con Snake")]])
+      return if $game_player.moving?
+      if Input.trigger?(Input::USE) then start
+      elsif Input.trigger?(Input::BACK) then MGPokeRun.finish
+      end
+    else
+      MGHint.show(nil)
+      send if send_spot? && !$game_player.moving? && Input.trigger?(Input::USE)
+    end
   end
 
   #-----------------------------------------------------------------------------
@@ -49,26 +78,15 @@ module MGWolfDuel
     wolf.moveto(x + side, ROW); inteleon.moveto(x + (2 * side), ROW)
     pair.each { |e| e.through = true; e.turn_down; e.transparent = false }
   end
-  def show(x, side) = (@side = side; place(x, side))                     # (presentacion: a la vista)
   def hidden(v) = pair.each { |e| e.transparent = v }
-  def hide_walk                                                           # (presentacion: se meten tras su columna)
-    x = wolf.x - @side
-    pbWait(0.6)
-    pair.each { |e| e.move_speed = 4 }
-    loop do
-      pair.each { |e| (e.x < x ? e.move_right : e.move_left) if e.x != x && !e.moving? }
-      Graphics.update; Input.update; pbUpdateSceneMap
-      break if pair.all? { |e| e.x == x && !e.moving? }
-    end
-    hidden(true)
-  end
 
   #-----------------------------------------------------------------------------
-  def start                                                               # (con un fundido, de Snake a la mira)
+  def start                                                               # (la mira, con un fundido; sus impactos siguen hasta salir del mapa)
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6); pbWait(0.3)
-    @on = true; @hits = 0; @last_shot = 0; @t = nil; @glint = @fired = false; @fx = []
+    first = @hits.nil?
+    @on = true; @hits ||= 0; @last_shot = now; @t = nil; @glint = @fired = false; @fx = []
     @ax = (13 * 32) + 16; @ay = (ROW * 32) - 8                            # (la mira empieza en la columna del centro)
-    hide_at(13)
+    hide_at(first ? 13 : nil)
     build; aim(0); draw
     $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)
   end
@@ -108,11 +126,9 @@ module MGWolfDuel
     return if @busy
     @busy = true
     begin
-      if (@on && !here?) || (!@on && here? && ss("C") && !ss("B") && !ss("G"))   # (se ha ido del mapa, o partida cargada a
-        stop; dispose; ss("A", false); ss("C", false); ss("D", true)           #   medias: vuelve a empezar al llegar al saliente,
-        $game_map.need_refresh = true if here?                                 #   ya sin la presentacion)
-      end
+      (stop; dispose; @hits = nil) if !here? && (@on || @hits)            # (se ha ido del mapa: al volver, el duelo de nuevo)
       tick if active?
+      buttons if here?
       draw
     ensure
       @busy = false
@@ -196,7 +212,7 @@ module MGWolfDuel
     end
   end
 
-  # el disparo de Wolf (su Inteleon): si Snake se asoma, a sus Pokemon; si esta tumbado, contra el saliente
+  # el disparo de Wolf (su Inteleon): si se asoma, a los Pokemon; tumbado, contra el suelo
   def wolf_fire
     pbSEPlay(SHOT_SE, 90)
     m = $game_map
@@ -207,16 +223,14 @@ module MGWolfDuel
     end
     pbMGHurtParty(HIT, true); $game_screen.start_shake(5, 14, 10)
     if $player.able_pokemon_count == 0                                     # todos debilitados: GAME OVER (la pagina G)
-      stop; dispose; ss("G", true); $game_map.need_refresh = true
-    elsif !shooter                                                         # nadie que pueda disparar tan lejos: Snake se retira (un
-      stop; dispose; hidden(true); $game_map.autoplay                      #   paso atras, sin avisos; al volver al saliente, otra vez)
-      $game_player.moveto(MGWolf::COVER[0], MGWolf::COVER[1] + 1); $game_player.center($game_player.x, $game_player.y)
-      ss("A", false); ss("C", false); ss("D", true); $game_map.need_refresh = true
+      stop; dispose; @hits = nil; ss("G", true); $game_map.need_refresh = true
+    elsif !shooter                                                         # ha caido el que dispara: vuelve con Snake
+      stop; close; MGPokeRun.finish
     end
   end
 
   def finish
-    @on = false; hidden(true); ss("B", true)
+    @on = false; @hits = nil; hidden(true); ss("B", true)
     $game_map.need_refresh = true
   end
 

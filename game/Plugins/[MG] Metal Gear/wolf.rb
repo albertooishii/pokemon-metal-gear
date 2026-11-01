@@ -9,10 +9,12 @@
 module MGWolf
   MAP, MERYL_EV, WOLF_EV = 99, 20, 21                                   # (Wolf: un evento sin grafico en su pasarela, de donde sale el tiro)
   SW_SHOT = 184                                                         # Meryl, herida: Wolf vigila
+  SW_SCOPE = 185                                                        # el Telescopio, conseguido: desde ahi, el duelo (duelo_wolf.rb)
   SW_DUEL = 187                                                         # hasta el duelo (duelo_wolf.rb), ya ganado
   SIGHT = 9..18                                                         # columnas que se ven desde la pasarela (las de la carretera)
   ROAD_Y = 36                                                           # de ahi para arriba, la carretera
-  COVER = [21, 37]                                                      # el saliente donde se cubre Snake (a la derecha de la carretera)
+  COVER = [19, 37]                                                      # donde se cubre Snake (a la derecha de la carretera, tras el muro;
+  #                                                                       mirando hacia abajo)
   AIM, QUICK = 2.0, 0.6                                                 # segundos que apunta: a tiro / en la carretera o junto a Meryl
   HIT = 1.0 / 6
   module_function
@@ -75,13 +77,22 @@ module MGWolf
     @busy = true; @t0 = nil                                             # (mientras dura, ninguno mas: lo que espera actualiza el mapa)
     begin
       shoot(p); pbMGHurtParty(HIT)
-      if quick                                                          # (por la fila de arriba de la sala: ahi no hay minas)
-        MGDetour.walk(p, p.x, COVER[1], 4) if p.y < COVER[1]
-        MGDetour.walk(p, *COVER, 4); p.turn_left
+      if quick && !MGPokeRun.active?                                    # (por la fila de arriba de la sala: ahi no hay minas; al Pokemon
+        MGDetour.walk(p, p.x, COVER[1], 4) if p.y < COVER[1]            #   del duelo, no)
+        MGDetour.walk(p, *COVER, 4); p.turn_down
       end
     ensure
       @busy = false
     end
+  end
+end
+
+# mientras Wolf vigila el Pasillo, nada mas entrar, la musica de los enfrentamientos (Duel); su sonido de fondo (el viento), el del mapa
+class Game_Map
+  alias __mg_wolf_autoplay autoplay unless method_defined?(:__mg_wolf_autoplay) || private_method_defined?(:__mg_wolf_autoplay)
+  def autoplay
+    __mg_wolf_autoplay
+    pbBGMPlay("Duel") if @map_id == MGWolf::MAP && $game_switches[MGWolf::SW_SHOT] && !$game_switches[MGWolf::SW_DUEL]
   end
 end
 

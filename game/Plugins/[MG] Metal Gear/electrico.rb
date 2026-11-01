@@ -134,9 +134,12 @@ module MGCurrent
 end
 
 # El recorrido del Pokemon: se le maneja a el (el charset de Snake pasa a su seguidor, Followers/<especie>) y Snake se queda quieto donde
-# estaba (el evento STAND, con su charset). En la llave de alto voltaje (sus eventos llaman a MGPokeRun.panel) la revienta y se vuelve a Snake
+# estaba, o donde se le diga (el evento STAND, con su charset). En la llave de alto voltaje (sus eventos llaman a MGPokeRun.panel) la revienta
+# y se vuelve a Snake. Tambien en el duelo con Sniper Wolf (duelo_wolf.rb, con sus propios botones)
 module MGPokeRun
-  STAND = { 95 => 106 }                                                 # mapa => evento que hace de Snake mientras espera
+  STAND = { 95 => 106, 99 => 28 }                                       # mapa => evento que hace de Snake mientras espera
+  BOUNDS = { 99 => [5, 14, 22, 37] }                                    # (hasta donde puede ir el Pokemon: en el Pasillo, la carretera
+  #                                                                       hasta su final, sin subir a la torre ni bajar al campo de minas)
   module_function
 
   def active? = !$PokemonGlobal&.mg_pokerun.nil?
@@ -158,6 +161,7 @@ module MGPokeRun
   # cada fotograma: los botones (A desde el borde de la rejilla, con su aviso sobre Snake: MGAction; B, volver) y el aviso de abajo, como el
   # de accion (el boton y el texto, sin fondo)
   def update
+    return if MGWolfDuel.here?                                          # (el duelo con Wolf lleva sus botones y avisos: duelo_wolf.rb)
     free = !$game_system.map_interpreter.running? && !$game_temp.message_window_showing && !$game_temp.in_menu && !$game_player.moving? && !MGCodec.busy?
     panel = active? && MGAction.events_in_front.any? { |e| e.name == "Llave de alto voltaje" }
     hint(!active? || $game_temp.message_window_showing || $game_system.map_interpreter.running? ? nil : panel ? ["boton_a", _INTL("Destruir la llave de alto voltaje")] : ["boton_b", _INTL("Volver con Snake")])
@@ -178,13 +182,14 @@ module MGPokeRun
     pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish
   end
 
-  def start(pk)
+  def start(pk, wait_at = nil)                                          # (wait_at: [x, y, direccion] donde espera Snake; si no, donde esta)
     p = $game_player
     p.set_movement_type(:walking_stopped)                                 # (su charset de pie, el que se queda esperando)
-    $PokemonGlobal.mg_pokerun = { x: p.x, y: p.y, dir: p.direction, charset: p.character_name, name: pk.name,
+    sx, sy, sd = wait_at || [p.x, p.y, p.direction]
+    $PokemonGlobal.mg_pokerun = { x: sx, y: sy, dir: sd, charset: p.character_name, name: pk.name,
                                   species: pk.species, form: pk.form }
     if (e = stand)
-      e.moveto(p.x, p.y); e.instance_variable_set(:@character_name, p.character_name); e.direction = p.direction
+      e.moveto(sx, sy); e.instance_variable_set(:@character_name, p.character_name); e.direction = sd
       e.through = false; e.opacity = 255
     end
     p.instance_variable_set(:@charsetData, nil); p.set_movement_type(:walking_stopped)
@@ -253,6 +258,15 @@ class Scene_Map
 end
 
 class Game_Player
+  alias __mg_pokerun_passable? passable? unless method_defined?(:__mg_pokerun_passable?) || private_method_defined?(:__mg_pokerun_passable?)
+  def passable?(x, y, d, strict = false)                                # (el Pokemon, dentro de su zona: MGPokeRun::BOUNDS)
+    if MGPokeRun.active? && (b = MGPokeRun::BOUNDS[$game_map.map_id])
+      nx = x + (d == 6 ? 1 : d == 4 ? -1 : 0); ny = y + (d == 2 ? 1 : d == 8 ? -1 : 0)
+      return false if !nx.between?(b[0], b[2]) || !ny.between?(b[1], b[3])
+    end
+    __mg_pokerun_passable?(x, y, d, strict)
+  end
+
   alias __mg_pokerun_set_movement_type set_movement_type unless method_defined?(:__mg_pokerun_set_movement_type) || private_method_defined?(:__mg_pokerun_set_movement_type)
   def set_movement_type(type)
     __mg_pokerun_set_movement_type(type)

@@ -40,6 +40,7 @@ module MGAction
   def label
     return "Estrangular" if strangle_target
     return _INTL("Enviar a {1}", MGElectric.runner.name) if MGPokeRun.at_edge?   # (al borde del suelo electrificado: electrico.rb)
+    return _INTL("Enviar a {1}", MGWolfDuel.shooter.name) if MGWolfDuel.send_spot?   # (y al de la carretera de Wolf: duelo_wolf.rb)
     return "Granada" if MGTank.grenade_ready?                          # (el tanque de Raven, tanque.rb)
     e = events_in_front.find { |ev| LABELS.key?(name(ev)) && usable?(ev) && ev.trigger == 0 && !(ev.name =~ /Item|Vial/ && ev.character_name == "") &&   # (lo que se
                                     # usa andando, como la compuerta abierta, sin aviso)
@@ -181,18 +182,22 @@ end
 module MGHint
   module_function
 
-  def show(h)
-    icon_name, text = h
-    if !text then @spr.visible = false if @spr && !@spr.disposed?; return; end
+  def show(h)                                                           # (h: ["boton_a", "Texto"] o varios, [["boton_a", ...], ["boton_b", ...]])
+    if !h || !h[1] then @spr.visible = false if @spr && !@spr.disposed?; return; end
     if !@spr || @spr.disposed?
-      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4800
+      @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 5100   # (encima de la mira del duelo con Wolf, 5060; bajo el codec)
       @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(Graphics.width, 44); pbSetSystemFont(@spr.bitmap); @spr.y = Graphics.height - 52; @shown = nil
     end
     @spr.visible = true
     return if h == @shown
     @shown = h; b = @spr.bitmap; b.clear
-    icon = RPG::Cache.picture(icon_name); w = icon.width + 6 + b.text_size(text).width; x = (Graphics.width - w) / 2
-    b.blt(x, 2, icon, Rect.new(0, 0, icon.width, icon.height))
-    pbDrawTextPositions(b, [[text, x + icon.width + 6, 7, :left, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
+    items = h[0].is_a?(Array) ? h : [h]; gap = 24
+    ws = items.map { |ic, t| RPG::Cache.picture(ic).width + 6 + b.text_size(t).width }
+    x = (Graphics.width - ws.sum - (gap * (items.size - 1))) / 2
+    items.each_with_index do |(ic, t), i|
+      icon = RPG::Cache.picture(ic); b.blt(x, 2, icon, Rect.new(0, 0, icon.width, icon.height))
+      pbDrawTextPositions(b, [[t, x + icon.width + 6, 7, :left, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
+      x += ws[i] + gap
+    end
   end
 end

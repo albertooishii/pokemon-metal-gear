@@ -129,42 +129,26 @@ def pasillo_events
     script "MGCam.back"
     self_switch "A", true
   })
-  # el duelo (MGS1, cap. 14; duelo_wolf.rb): con el Telescopio, al llegar al saliente. La primera vez, la camara sube hasta Wolf y su
-  # Inteleon, su nombre (como Raven) y se meten tras la columna; al reintentar (D), directo. Solo si Snake tiene quien pueda disparar tan
-  # lejos (el Telescopio equipado o Francotirador): si no, en el saliente no pasa nada (Wolf no le ve; mas alla, la carretera: MGWolf)
-  start = cmds {
-    if_else("$game_self_switches[[#{PASILLO}, #{DUEL_PASS}, 'D']]", proc { script "pbBGMPlay('Duel')" }, proc {
-      script "MGWolfDuel.show(13, -1)"
-      script "MGCam.look(12, 6, 1.4)"
-      script "pbBGMPlay('Duel')"                                     # (MGS1: "Duel", todo el duelo)
-      script 'MGIntro.location("SNIPER WOLF", "Operaciones Especiales FOX-HOUND")'
-      script "MGWolfDuel.hide_walk"
-      script "MGCam.back(0.8)"
-      script 'MGIntro.instructions(["Sniper Wolf te dispara desde la torre.", "Apunta con la cruceta y dispara con el botón A."])'
-      self_switch "D", true
-    })
-    script "MGWolfDuel.send_out"
-    script "MGWolfDuel.start"
-    self_switch "C", true
-  }
+  # el duelo (MGS1, cap. 14; duelo_wolf.rb): se envia al Pokemon desde el borde de la carretera y se le maneja (MGWolfDuel, sin evento).
+  # Aqui, su final: Wolf herida (B) y GAME OVER (G: al continuar, otra vez); y Snake mientras espera a cubierto (MGPokeRun::STAND)
   finale = cmds {                                                # (MGS1: "un grito inunda el desfiladero")
     say "Wolf: ¡¡Aaaaaaahhh!!"
     script "MGWolfDuel.close"
+    script "MGPokeRun.finish"                                    # (el Pokemon vuelve con Snake)
     script "pbBGMFade(1.5)"
     switch SW_PASS_DUEL, true                                    # (se van Wolf y su Inteleon y queda la MT52 en la pasarela)
     script "MGVial.boss_heal"
     self_switch "F", true
   }
   ev[DUEL_PASS] = event(DUEL_PASS, "Duelo", 0, 1, [
-    page(trigger: 4, list: cmds { if_script("$game_switches[#{SW_PASS_SCOPE}] && !$game_switches[#{SW_PASS_DUEL}] && $game_player.x == #{cx} && $game_player.y == #{cy} && MGWolfDuel.shooter") { self_switch "A", true } }),
-    page(self_sw: "A", trigger: 3, list: start),
-    page(self_sw: "C"),                                          # (el duelo, en duelo_wolf.rb)
-    page(self_sw: "G", trigger: 3, list: cmds {                  # Wolf ha acabado con Snake: GAME OVER; al continuar, otra vez (sin la
-      %w[A C G].each { |c| self_switch c, false }; self_switch "D", true   #   presentacion)
-      script "pbBGMFade(0.5); pbStartOver(true)"
+    page,
+    page(self_sw: "G", trigger: 3, list: cmds {                  # Wolf ha acabado con Snake: GAME OVER; al continuar, otra vez
+      self_switch "G", false
+      script "MGPokeRun.finish; pbBGMFade(0.5); pbStartOver(true)"
     }),
     page(self_sw: "B", trigger: 3, list: finale),
     page(self_sw: "F")])
+  ev[28] = event(28, "Snake", 0, 0, [page(through: true)])       # (Snake, a cubierto mientras se maneja al Pokemon: MGPokeRun::STAND)
   ev[27] = item_ball(27, 12, 4, ":TM52", switch: SW_PASS_DUEL)   # la MT52 de Wolf, en su pasarela (docs/objetos.md)
   ev
 end
