@@ -156,34 +156,38 @@ def pasillo_events
     page(self_sw: "B", trigger: 3, list: finale),
     page(self_sw: "F")])
   ev[28] = event(28, "Snake", 0, 0, [page(through: true)])       # (Snake, a cubierto mientras se maneja al Pokemon: MGPokeRun::STAND)
-  # la emboscada de la puerta 6 (MGS1, cap. 14, guion 3262-3334): vencida Wolf, en la casilla de delante de la puerta. Suena la alarma y
-  # aparecen dos soldados detras de Snake (de negro y verde oliva, como en MGS1), con un Pokemon cada uno (alli, sus fusiles); Snake se gira
-  # y saca el suyo. A negro, y llega Wolf despacio por la izquierda, con su Inteleon, hasta quedar entre los dos soldados: Snake recoge a
-  # su Pokemon (en MGS1 tira el arma); al decir quien es, su presentacion (la que se quito del duelo). Recoge al suyo y se le acerca cara a
-  # cara: le araña. El Machoke de un soldado le da un Golpe Karate en la nuca (en MGS1, la culata) y Snake cae; fundido a blanco,
-  # "Llevaoslo", y se le ve arrastrado por la carretera sin que se vea quien le lleva, con el tono de los recuerdos (MGFlash.wash). A
-  # negro, las voces, y despierta atado en la sala de tortura (tortura_events.rb). Saltitos al hablar, sin sonido (escena seria)
+  # la emboscada de la puerta 6 (MGS1, cap. 14, guion 3262-3334): vencida Wolf, al pisar la franja de delante del edificio (Snake se acerca
+  # a la puerta). Suena la alarma y suben corriendo por la carretera, desde fuera de la pantalla, dos soldados (de negro y verde oliva, como
+  # en MGS1), que al llegar sacan a su Pokemon delante (alli, sus fusiles); Snake se gira y saca el suyo. A negro, y llega Wolf despacio por la
+  # izquierda, con su Inteleon delante, hasta quedar entre los dos soldados: Snake recoge a su Pokemon (en MGS1 tira el arma); al decir quien
+  # es, su presentacion. Recoge al suyo y se le acerca cara a cara: le araña. El Machoke de un soldado le da un Golpe Karate en la nuca (en
+  # MGS1, la culata) y Snake cae; fundido a blanco, "Llevaoslo", y se le ve arrastrado por la carretera en primer plano, pegado abajo, sin
+  # que se vea quien le lleva (MGZoom), con el tono de los recuerdos (MGFlash.wash). A negro, las voces, y despierta atado en la sala de
+  # tortura (tortura_events.rb). Saltito solo del soldado, que interrumpe, sin sonido (escena seria)
   ax, ay = PP["door6"][0], PP["door6"][1] + 1
   (g1, g2), (p1, p2) = AMBUSH_GUARDS, AMBUSH_POKE
-  gy = ay + 3                                                    # (la fila de los soldados, a los lados; sus Pokemon, delante de ellos en
-  wy = gy + 1                                                    #   diagonal, y el de Snake, delante de el: nadie tapa a nadie. Wolf llega
-  ambush = cmds {                                                #   por la fila de abajo, desde fuera de la pantalla, y sube entre los dos)
-    script "MGTalkHop.cast({ 'Soldado' => #{g1}, 'Wolf' => #{WOLF_PASS} }, quiet: true)"   # (saltitos al hablar, sin sonido: escena seria)
-    move -1, [:turn_up]
+  gy, wy = ay + 5, ay + 4                                        # (la fila de los soldados, a los lados, con su Pokemon dos casillas por delante
+  sx, sy = 14, ay + 10                                           #   (si no, el soldado lo tapa); Wolf llega por la de encima y baja entre los
+  ambush = cmds {                                                #   dos, con su Inteleon delante. Ellos suben por la carretera desde sx, sy)
+    script "MGTalkHop.cast({ 'Soldado' => #{g1} }, snake: false, quiet: true)"   # (saltito solo del que interrumpe, sin sonido: escena seria)
+    script "MGDetour.walk($game_player, #{ax}, #{ay}, 3)"; move -1, [:turn_up]   # (se acerca a la puerta)
     script "MGCam.look(#{ax}, #{ay + 2}, 0.6)"                   # (la escena, encuadrada sin salirse del mapa)
     wait 10
-    script "pbSEPlay('MGS alert'); pbExclaim($game_player)"       # (la alarma: ya estan ahi, detras)
-    script "MGScene.show(#{g1}, 'trainer_GENOMESOLDIER_interior', #{ax - 2}, #{gy}, 8); MGScene.show(#{g2}, 'trainer_GENOMESOLDIER_interior', #{ax + 2}, #{gy}, 8)"
-    script "MGScene.show(#{p1}, 'Followers/#{AMBUSH_MONS[0]}', #{ax - 1}, #{gy - 1}, 8); MGScene.show(#{p2}, 'Followers/#{AMBUSH_MONS[1]}', #{ax + 1}, #{gy - 1}, 8)"
+    script "pbSEPlay('MGS alert'); pbExclaim($game_player)"       # (la alarma: vienen)
+    script "MGScene.show(#{g1}, 'trainer_GENOMESOLDIER_interior', #{sx}, #{sy - 1}, 8); MGScene.show(#{g2}, 'trainer_GENOMESOLDIER_interior', #{sx + 1}, #{sy - 1}, 8)"
+    move_nowait g1, [:through_on, [:speed, 4]] + [:up] * (sy - 1 - gy) + [:right] * (ax - 2 - sx) + [:turn_up]
+    move_nowait g2, [:through_on, [:speed, 4]] + [:up] * (sy - 1 - gy) + [:right] * (ax + 1 - sx) + [:turn_up]
+    wait_moves                                                     # (y al llegar, sacan a su Pokemon, dos casillas por delante)
+    script "MGScene.send_out(#{p1}, 'Followers/#{AMBUSH_MONS[0]}', #{ax - 2}, #{gy - 2}, 8); MGScene.send_out(#{p2}, 'Followers/#{AMBUSH_MONS[1]}', #{ax + 2}, #{gy - 2}, 8)"
     say "Soldado: ¡No se mueva!"
     wait 30; move -1, [:turn_down]; wait 20                       # (se gira despacio y saca al suyo)
     script "MGScene.send_out(#{SNPOKE_PASS}, MGScene.follower($player.first_able_pokemon), #{ax}, #{ay + 1}, 2)"
     wait 30
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 26
-    script "MGScene.show(#{WOLF_PASS}, 'sniper_wolf', #{ax - 13}, #{wy}, 6); MGScene.show(#{INTELEON_PASS}, 'Followers/INTELEON', #{ax - 14}, #{wy}, 6)"
+    script "MGScene.show(#{WOLF_PASS}, 'sniper_wolf', #{ax - 17}, #{wy}, 6); MGScene.show(#{INTELEON_PASS}, 'Followers/INTELEON', #{ax - 15}, #{wy}, 6)"
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 20
-    move_nowait WOLF_PASS, [[:speed, 2]] + [:right] * 13 + [:up]   # (despacio; ella, entre los dos soldados; su Inteleon, detras)
-    move_nowait INTELEON_PASS, [[:speed, 2]] + [:right] * 13 + [:turn_up]
+    move_nowait WOLF_PASS, [[:speed, 2]] + [:right] * 17 + [:down, :turn_up]   # (despacio, desde fuera de la pantalla, con su Inteleon dos
+    move_nowait INTELEON_PASS, [[:speed, 2]] + [:right] * 15 + [:up, :turn_up] #   pasos por delante: ella, entre los dos soldados, y el, delante)
     wait_moves
     say "Wolf: Es difícil fallar cuando estás tan cerca. ¡Recoge a tu Pokémon! ¡Despacio!"
     wait 20; script "MGScene.recall(#{SNPOKE_PASS})"; wait 20
@@ -195,36 +199,39 @@ def pasillo_events
     say "Wolf: Soy Sniper Wolf, y siempre doy en el blanco."
     script 'MGIntro.location("SNIPER WOLF", "Operaciones Especiales FOX-HOUND")'
     script "MGScene.recall(#{INTELEON_PASS})"; wait 20
-    move WOLF_PASS, [[:speed, 2], :up, :up]                        # (cara a cara)
+    move WOLF_PASS, [[:speed, 2]] + [:up] * (gy - ay - 1)         # (cara a cara)
     say "Wolf: Tú eres... mi presa especial."
     script "pbSEPlay('Anim/PRSFX- Scratch'); $game_screen.start_flash(Color.new(255, 40, 40, 160), 8); $game_screen.start_shake(4, 20, 6)"
     wait 30
     say "Wolf: ¿Sabes...? He dejado mi marca en ti... no lo olvidaré. Hasta matarte, será en todo lo que piense."
     move WOLF_PASS, [:dir_fix_on, [:speed, 3], :down, :dir_fix_off]   # (ella se aparta un paso, sin darle la espalda)
-    move p2, [[:speed, 4], :up, :up, :turn_left]                   # (el Machoke, por detras: a su lado)
+    move p2, [[:speed, 4]] + [:up] * (gy - 2 - ay) + [:left]       # (el Machoke, por detras: a su lado)
     script "pbSEPlay('Cries/#{AMBUSH_MONS[1]}'); pbSEPlay('Anim/PRSFX- Karate Chop1'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 6); $game_screen.start_shake(6, 24, 8)"
     wait 6; script "$game_player.mg_set_crouch(true)"; se "Battle damage super"   # (cae al suelo)
     wait 40
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 30)"; wait 40
     say "Wolf: Lleváoslo."
-    # arrastrado por la carretera, tumbado boca abajo y sin mover brazos ni piernas (sin que se vea quien): del blanco al tono de los
-    # recuerdos y, a medio camino, a negro. Es un actor (a Snake, una ruta le pone de pie: tumbarse.rb); Snake, oculto, va con el (la camara)
+    # arrastrado por la carretera, tumbado boca abajo y sin mover brazos ni piernas, en primer plano y pegado abajo (quien le lleva queda
+    # fuera): del blanco al tono de los recuerdos y, a medio camino, a negro. Es un actor (a Snake, una ruta le pone de pie: tumbarse.rb);
+    # Snake, oculto, va con el (la camara)
     script "#{[g1, g2, p1, p2, WOLF_PASS, INTELEON_PASS]}.each { |i| MGScene.hide(i) }"
     script "p = $game_player; p.mg_set_crouch(false); p.transparent = true; p.moveto(13, 16); MGScene.show(#{DRAG_PASS}, 'snake_crouch', 13, 16, 2)"
-    script "MGFlash.wash(true, 40)"
+    script "MGZoom.on(#{DRAG_PASS}); MGFlash.wash(true, 40)"
     move_nowait DRAG_PASS, [:walk_anim_off, [:speed, 2]] + [:down] * 9
     move_nowait -1, [:through_on, [:speed, 2]] + [:down] * 9
     wait 50; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 40)"
     wait_moves; wait 20
+    script "MGZoom.off"
     say "Voz: No le matéis aún... Lo quiero vivito."
     say "Ocelot: Déjemelo a mí."
     say "Voz: No quiero más accidentes como el del Jefe DARPA."
     say "Wolf: Sí. Es mi objetivo. Sólo para mí."
     move -1, [:through_off]; script "MGScene.hide(#{DRAG_PASS})"
-    switch SW_PASS_CAPTURED, true
+    switch SW_PASS_CAPTURED, true; self_switch "A", true
     c(201, [0, TORTURA, TP["machine"][0], TP["machine"][1], 2, 1])  # (sin fundido: ya esta en negro; alli, del negro a la sala)
   }
-  ev[AMBUSH_PASS] = event(AMBUSH_PASS, "Emboscada", ax, ay, [page, page(trigger: 1, switch: SW_PASS_DUEL, list: ambush), page(switch: SW_PASS_CAPTURED)])
+  ev[AMBUSH_PASS] = zone_call(AMBUSH_PASS, "Emboscada", "$game_switches[#{SW_PASS_DUEL}] && !$game_switches[#{SW_PASS_CAPTURED}] && " \
+                              "$game_player.y == #{ay} && $game_player.x.between?(#{PP["building"][0]}, #{PP["building"][1]})", ambush)
   (AMBUSH_GUARDS + AMBUSH_POKE + [SNPOKE_PASS, DRAG_PASS]).each { |i| ev[i] = event(i, "Emboscada", 0, 0, [page]) }   # (actores: MGScene)
   ev[27] = item_ball(27, 12, 4, ":TM52", switch: SW_PASS_DUEL)   # la MT52 de Wolf, en su pasarela (docs/objetos.md)
   ev

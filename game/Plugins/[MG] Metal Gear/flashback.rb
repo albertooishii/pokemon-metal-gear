@@ -78,14 +78,15 @@ module MGFlash
   end
 
   # despertar (MGS1: Snake recupera la consciencia): del negro a la pantalla desenfocada, en el tono de los recuerdos. Es una foto de la
-  # pantalla emborronada, por encima del mapa y bajo los textos, que va y viene (por momentos casi enfoca); se saca aun tapada, sin textos
-  # (llamarlo antes del primero), y se vuelve a sacar mientras no hay texto en pantalla (lo que se mueve, como el saltito al hablar, se ve
-  # tambien desenfocado). focus la enfoca poco a poco y vuelve el color
-  BLUR = 6                                                                     # (pasadas de Bitmap#blur)
-  def wake(secs = 3.0)
+  # pantalla emborronada, por encima del mapa y bajo los textos; se saca aun tapada, sin textos (llamarlo antes del primero), y se vuelve a
+  # sacar mientras no hay texto en pantalla (lo que se mueve, como el saltito al hablar o el pestaneo, se ve tambien desenfocado). Va
+  # enfocando poco a poco: con cada una de las lines frases que siguen, menos emborronada; focus la enfoca del todo y vuelve el color
+  BLUR = 6                                                                     # (pasadas de Bitmap#blur, al principio)
+  def wake(secs = 3.0, lines: 1)
     wash(true, 0); $scene.updateSpritesets                                     # (el mapa, ya en su tono: la foto)
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 160
-    @blur_spr = Sprite.new(vp); @blur_k = 1.0; reblur; @waking = true         # (tapada: sin otra foto hasta verse)
+    @blur_spr = Sprite.new(vp); @blur_k = 1.0; @passes = BLUR.to_f; @step = (BLUR - 1.0) / lines
+    reblur; @waking = true                                                     # (tapada: sin otra foto hasta verse)
     black = Sprite.new(vp); black.z = 1; black.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     black.bitmap.fill_rect(black.bitmap.rect, Color.new(0, 0, 0))
     t0 = System.uptime
@@ -99,7 +100,7 @@ module MGFlash
 
   def reblur
     @blur_spr.visible = false                                                  # (la foto, sin ella misma)
-    b = Graphics.snap_to_bitmap; BLUR.times { b.blur }
+    b = Graphics.snap_to_bitmap; [@passes.round, 1].max.times { b.blur }
     @blur_spr.bitmap&.dispose; @blur_spr.bitmap = b; @blur_spr.visible = true
   end
 
@@ -117,8 +118,11 @@ module MGFlash
 
   def update_wash
     if @blur_spr
-      @blur_spr.opacity = @blur_k * (220 + (35 * Math.sin(System.uptime * 1.4)))   # (va y viene: por momentos casi enfoca)
-      reblur if !@waking && !$game_temp.message_window_showing
+      talking = $game_temp.message_window_showing
+      @passes = [@passes - @step, 1.0].max if @talking && !talking             # (acabada una frase, un poco mas enfocado)
+      @talking = talking
+      @blur_spr.opacity = 255 * @blur_k
+      reblur if !@waking && !talking
     end
     return if !@wash && !@wash_spr
     if !@wash_spr
@@ -262,12 +266,41 @@ module MGReel
   def update = draw
 end
 
+# Primer plano (MGS1: Snake arrastrado, sin que se vea quien le lleva): una foto de la pantalla en cada fotograma, ampliada k veces (pixel a
+# pixel), con los pies del actor id pegados al borde de abajo (cut: los px que se quedan fuera), tambaleandose (medio inconsciente: se
+# balancea, se va a los lados y se mece al paso). MGZoom.on(id) ... MGZoom.off
+module MGZoom
+  module_function
+
+  def on(id, k = 2, cut: 8) = (@id, @k, @cut = id, k, cut)
+
+  def off
+    @id = nil
+    return if !@spr
+    vp = @spr.viewport; @spr.bitmap&.dispose; @spr.dispose; vp.dispose; @spr = nil
+  end
+
+  def update
+    return if !@id || !(e = $game_map&.events&.[](@id))
+    if !@spr
+      vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 160      # (sobre el mapa y su tono, bajo los textos)
+      @spr = Sprite.new(vp); @spr.zoom_x = @spr.zoom_y = @k
+    end
+    @spr.visible = false                                                        # (la foto, sin ella misma)
+    b = Graphics.snap_to_bitmap; @spr.bitmap&.dispose; @spr.bitmap = b; @spr.visible = true
+    t = System.uptime
+    @spr.ox = e.screen_x; @spr.oy = e.screen_y; @spr.angle = 2.5 * Math.sin(t * 1.7)
+    @spr.x = (Graphics.width / 2) + (8 * Math.sin(t * 1.1)).round; @spr.y = Graphics.height + @cut + (3 * Math.sin(t * 3.4)).round
+  end
+end
+
 class Scene_Map
   alias __mg_flash_update_spritesets updateSpritesets unless method_defined?(:__mg_flash_update_spritesets) || private_method_defined?(:__mg_flash_update_spritesets)
   def updateSpritesets(*args)
     __mg_flash_update_spritesets(*args)
     MGFlash.update
     MGFlash.update_wash
+    MGZoom.update
     MGVision.update
     MGReel.update
   end

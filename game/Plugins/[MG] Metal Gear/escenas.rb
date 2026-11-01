@@ -236,6 +236,7 @@ end
 #   MGScene.down(id, "genome_down_pesado")  -> cae al suelo (sin bloquear)   MGScene.hide(id)  -> desaparece
 #   MGScene.vanish(id)  -> se desvanece poco a poco y desaparece
 #   MGScene.send_out(id, MGScene.follower(pkmn), x, y, dir) / MGScene.recall(id)  -> saca / devuelve un Pokemon a su Poke Ball
+#   MGScene.frame(id, k)  -> se queda en la columna k de su charset (otra cara: los ojos cerrados...)
 #===============================================================================
 module MGScene
   HEART_ANIMATION_ID = 12                                                     # (el globo con corazon: tools/emote_corazon.py)
@@ -286,6 +287,8 @@ module MGScene
     pbSEPlay("Battle damage normal")
   end
   def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
+  # un fotograma fijo de su charset (la columna k: Snake atado con los ojos cerrados, 1, o abiertos, 0)
+  def frame(id, k) = (e = ev(id)) && (e.instance_variable_set(:@original_pattern, k); e.instance_variable_set(:@pattern, k))
   # sacar un Pokemon de su Poke Ball delante de su entrenador (y devolverlo)
   def send_out(id, graphic, x, y, dir) = (pbSEPlay("Battle throw"); pbWait(0.2); show(id, graphic, x, y, dir); pbSEPlay("Battle recall"))
   def recall(id) = (pbSEPlay("Battle recall"); hide(id))

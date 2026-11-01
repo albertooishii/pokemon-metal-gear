@@ -1,6 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: saltito al hablar (como en Blanco/Negro), en las escenas con varios personajes o con alguno que aun no conocemos:
-# cuando le toca hablar a uno (el que no hablaba en la frase anterior), da un pequeno salto en su sitio. En el evento, al empezar:
+# cuando le toca hablar a uno (el que no hablaba en la frase anterior), da un pequeno salto en su sitio. Norma del autor: en una
+# conversacion entre dos, sin saltitos; saltan solo los que la interrumpen (los guardias de una emboscada...): solo esos en el cast. En el evento, al empezar:
 # script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el); se acaba sola al terminar el evento. En las escenas
 # serias, sin el sonido del salto: MGTalkHop.cast({ ... }, quiet: true).
 #===============================================================================

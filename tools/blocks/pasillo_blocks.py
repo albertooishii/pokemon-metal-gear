@@ -263,7 +263,7 @@ F.G[:] = G0
 n = F.save("pasillo", "Shadow Moses Underground Passage", walk, gswaps=gsw)
 ex = json.load(open(OUT + "pasillo_blocks.json"))["extra"]
 json.dump({"upper": sorted(UP), "stairs_top": sorted(tops), "stairs_bottom": [(x, sy1) for x in range(sx0, sx1 + 1)],
-           "exit": [[x, 50] for x in EXIT], "arrive": [[x, 49] for x in EXIT], "door6": [DOOR6, BUILDING[3]],
+           "exit": [[x, 50] for x in EXIT], "arrive": [[x, 49] for x in EXIT], "door6": [DOOR6, BUILDING[3]], "building": [BUILDING[0], BUILDING[2]],
            "field": sorted(FIELD), "mines": [[x, y, CONES[(x, y)]] for x, y in MINES], "cone": sorted(CONE), "path": PATH,
            "meryl_wait": list(MERYL_WAIT), "blood": [[x, y, ex[f"sangre_{x}_{y}"], None, None] for x, y in BLOOD], "snake_cover": [21, 37], "wolf": [7, 5], "lamps": LAMPS, "niches": NICHES},
           open(OUT + "pasillo_points.json", "w"))
