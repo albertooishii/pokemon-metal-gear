@@ -1,7 +1,8 @@
 #===============================================================================
-# Pokemon Metal Gear: los rayos infrarrojos de la puerta de carga (MGS1, cap. 7) y de la armeria del Telescopio (B2; MGS1: la del PSG-1,
-# cap. 13: dos rayos fijos a media altura, que se pasan gateando; si saltan, alarma y entra un guardia desde el pasillo, abriendo la
-# puerta: MGBeams.alarm!; vencido, Snake vuelve a la entrada de la sala y, al tercero, los rayos se apagan para siempre). Cada rayo cruza el pasillo de lado a
+# Pokemon Metal Gear: los rayos infrarrojos de la puerta de carga (MGS1, cap. 7) y de dos armerias del B2 (MGS1: la del PSG-1, la del
+# Telescopio, y la de nivel 2: dos rayos fijos a media altura, que se pasan gateando; si saltan, alarma y entra un guardia desde el pasillo,
+# abriendo la puerta: MGBeams.alarm!; vencido, Snake vuelve a la entrada de la sala y, al tercero, los rayos se apagan para siempre; en un
+# mapa con varias salas, MAPS lleva una por sala y vale la de Snake). Cada rayo cruza el pasillo de lado a
 # lado y, a su ritmo, se apaga o se enciende a una de tres alturas: ALTO (se pasa de pie), MEDIO (hay que gatear) o BAJO
 # (no se pasa). Sus postes-emisores, a los dos lados, tienen un piloto por altura: se enciende el de la altura del rayo y,
 # medio segundo antes de encenderse o de cambiar de altura, parpadea el de la que viene. El rayo se ve solo con las gafas termicas o con humo;
@@ -27,12 +28,19 @@ module MGBeams
                            { rows: [11, 11], prog: [[:low, 1.2], [:off, 1.0], [:high, 1.4], [:off, 0.8]] },
                            { rows: [9, 9], prog: [[:mid, 1.4], [:low, 1.0], [:off, 1.2], [:high, 1.2]] },
                            { rows: [5, 7], prog: SWEEP } ] },
-           88 => { x: [6, 11], posts: [88, 200], room: [6, 16, 11, 21], guards: [121, 122, 123], guard_sws: [188, 190, 191],   # (room:
-                   door: 5, door_sw: 123, retry: [8, 19], off: 189,                                                     #   solo se ven con Snake dentro
-                   beams: [{ rows: [17, 17], prog: [[:mid, 9.0]] }, { rows: [18, 18], prog: [[:mid, 9.0]] }] } }       #   de la sala)
+           88 => [{ x: [6, 11], posts: [88, 200], room: [6, 16, 11, 21], guards: [121, 122, 123], guard_sws: [188, 190, 191],   # la del
+                    door: 5, door_sw: 123, retry: [8, 19], off: 189,                                                    #   Telescopio (nivel 5; room:
+                    beams: [{ rows: [17, 17], prog: [[:mid, 9.0]] }, { rows: [18, 18], prog: [[:mid, 9.0]] }] },       #   solo se ven con Snake dentro)
+                  { x: [28, 33], posts: [440, 552], room: [28, 28, 33, 33], guards: [124, 125, 126], guard_sws: [193, 194, 195],   # la de nivel 2
+                    door: 20, door_sw: 128, retry: [30, 31], off: 192,                                                  #   (la del detector de minas)
+                    beams: [{ rows: [29, 29], prog: [[:mid, 9.0]] }, { rows: [30, 30], prog: [[:mid, 9.0]] }] }] }
   module_function
 
-  def conf = $game_map && MAPS[$game_map.map_id]
+  def conf                                                              # (con varias salas: la de Snake; en plena alarma, la suya)
+    v = $game_map && MAPS[$game_map.map_id] or return nil
+    return v if !v.is_a?(Array)
+    (@alarm_conf if v.include?(@alarm_conf)) || v.find { |c| in_room?(c[:room]) }
+  end
   def in_room?(r) = $game_player.x.between?(r[0], r[2]) && $game_player.y.between?(r[1], r[3])
   def off? = (c = conf) && c[:off] && $game_switches[c[:off]]
   def seen? = MGMines.goggles? || MGCigarettes.active?
@@ -67,10 +75,15 @@ module MGBeams
 
   # en la armeria: salta la alarma y entra el siguiente guardia (cada vez otro) desde el pasillo; si la puerta se ha cerrado, la abre
   # con su tarjeta. Mientras esta en pie, los rayos no vuelven a saltar
-  def guard = (c = conf) && c[:guards] && $game_map.events[c[:guards][($PokemonGlobal.mg_beam_alarms || 0).clamp(0, c[:guards].size - 1)]]
+  def alarms                                                            # (guardias vencidos en cada sala, por su interruptor de apagados)
+    h = $PokemonGlobal.mg_beam_alarms
+    h = $PokemonGlobal.mg_beam_alarms = (h.is_a?(Integer) ? { 189 => h } : {}) if !h.is_a?(Hash)   # (partidas de cuando solo habia una sala)
+    h
+  end
+  def guard = (c = conf) && c[:guards] && $game_map.events[c[:guards][(alarms[c[:off]] || 0).clamp(0, c[:guards].size - 1)]]
   def alarm!
     c = conf; g = guard or return
-    @alarm = true
+    @alarm = true; @alarm_conf = c
     $game_switches[c[:guard_sws][c[:guards].index(g.id)]] = true; $game_map.refresh
     g.turn_up
     if !$game_switches[c[:door_sw]]                                       # (la abre, como Snake: tools/hangar_events.rb OPEN_LEAF)
@@ -84,11 +97,11 @@ module MGBeams
   # vencido el guardia: Snake vuelve a la entrada de la sala (fuera de los rayos) y, al tercero, los rayos se apagan para siempre
   def after_alarm
     c = conf
-    return @alarm = false if !c || !c[:guards]                           # (se ha ido del mapa)
+    return @alarm = @alarm_conf = nil if !c || !c[:guards]               # (se ha ido del mapa)
     g = guard
     return if pbMapInterpreterRunning? || $game_temp.in_battle || !$game_self_switches[[$game_map.map_id, g.id, "A"]]
-    @alarm = false
-    n = $PokemonGlobal.mg_beam_alarms = ($PokemonGlobal.mg_beam_alarms || 0) + 1
+    @alarm = @alarm_conf = nil
+    n = alarms[c[:off]] = (alarms[c[:off]] || 0) + 1
     return $game_switches[c[:off]] = true if n >= c[:guards].size
     pbFadeOutIn do
       x, y = c[:retry]; $game_player.moveto(x, y); $game_player.turn_up; $game_player.center(x, y)
@@ -187,5 +200,5 @@ class Scene_Map
 end
 
 class PokemonGlobalMetadata
-  attr_accessor :mg_beam_alarms                                          # guardias vencidos tras saltar los rayos de la armeria
+  attr_accessor :mg_beam_alarms                                          # guardias vencidos tras saltar los rayos de cada armeria
 end

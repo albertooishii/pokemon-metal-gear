@@ -238,6 +238,22 @@ Pokemon = GRIMER,24
 Pokemon = ELECTRIKE,24
 Pokemon = GOLBAT,25
 #-------------------------------
+[GENOMESOLDIER,Kappa]
+LoseText = Saltó la alarma... y aun así...
+Pokemon = MAGNEMITE,12
+Pokemon = ZUBAT,13
+#-------------------------------
+[GENOMESOLDIER,Lambda]
+LoseText = ¿Otra vez los rayos de la armería?
+Pokemon = KOFFING,13
+Pokemon = MACHOP,13
+#-------------------------------
+[GENOMESOLDIER,Sigma]
+LoseText = Que alguien apague esos rayos, por favor...
+Pokemon = GRIMER,13
+Pokemon = HOUNDOUR,13
+Pokemon = ZUBAT,14
+#-------------------------------
 [OCELOT,Ocelot]
 LoseText = Mmm, no está nada mal...
 Pokemon = SHINX,12

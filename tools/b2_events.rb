@@ -22,6 +22,8 @@ SW_BAKER = 131                                                  # Baker ha muert
 SW_TELESCOPE = 185                                              # el Telescopio, conseguido (pasillo_events SW_PASS_SCOPE)
 SW_B2_LASERS = [188, 190, 191]                                  # los rayos de la armeria del Telescopio han saltado: entra un guardia, cada vez
 LASER_GUARDS = { 121 => "Zulu", 122 => "November", 123 => "Omega" }   #   otro (MGBeams); vencidos los tres, se apagan (189)
+SW_B2_LASERS2 = [193, 194, 195]                                 # lo mismo en la armeria de nivel 2 (se puede entrar mucho antes: sus guardias,
+LASER_GUARDS2 = { 124 => "Kappa", 125 => "Lambda", 126 => "Sigma" }   #   de nivel 12-14); vencidos los tres, se apagan (192)
 BAKER_EV, OCELOT_EV, NINJA_EV = 54, 55, 56
 BAKER_WALL = [B2P["baker"][0] + 2, B2P["ocelot_room"][1] - SY]               # (donde Snake lo deja, apoyado en la pared del fondo)
 
@@ -58,8 +60,8 @@ def b2_events
   ev[47] = item_ball(47, 11, 5, ":CHAFFGRENADE")                              # cuartos de detras del muro del fondo (con C4)
   ev[48] = item_ball(48, 28, 5, ":MAGNET")                                     # cuarto del C4 (MGS1: municion y C4): objetos para llevar,
   ev[95] = item_ball(95, 28, 3, ":SILKSCARF")                             #   en medio y al fondo, pegado a la estanteria
-  ev[58] = item_ball(58, 32, 30, ":TM34")                                      # armeria de nivel 2 (MGS1: el FA-MAS; con la tarjeta de Baker): las armas son MT
-  ev[112] = item_ball(112, 29, 30, ":TM23")                                    #   (como en Pokemon, ninguna MT antes de la de Ocelot)
+  ev[58] = item_ball(58, 33, 28, ":TM34")                                      # armeria de nivel 2 (MGS1: el FA-MAS; con la tarjeta de Baker): las armas son MT
+  ev[112] = item_ball(112, 28, 28, ":TM23")                                    #   (como en Pokemon, ninguna MT antes de la de Ocelot), al fondo con el detector
   [[113, 28, 17, :TM47], [114, 31, 17, :TM74], [115, 33, 18, :TM91],          # armeria de nivel 3 (MT de Acero) y de nivel 5 (de tipo Normal):
    [116, 10, 16, :TM17], [117, 11, 16, :TM90], [118, 11, 18, :TM75]].each { |i, x, y, it| ev[i] = item_ball(i, x, y, ":#{it}") }   #   premio por volver con la tarjeta
   ev[110] = chest(110, 31, 28, B2, ":MINEDETECTOR", "chest_detector"); ev[111] = chest_side(111, 30, 28, B2, 110)   #   y el detector de minas (MGS1, cap. 7)
@@ -71,6 +73,7 @@ def b2_events
   })
   ev[120] = chest_side(120, 8, 16, B2, 119)
   LASER_GUARDS.each_with_index { |(id, n), i| ev[id] = guard(id, 8, 22, n, 8, nil, switch: SW_B2_LASERS[i]) }   # los que entran si saltan sus
+  LASER_GUARDS2.each_with_index { |(id, n), i| ev[id] = guard(id, 30, 34, n, 8, nil, switch: SW_B2_LASERS2[i]) }
   #                                                                             rayos: desde el pasillo, abriendo la puerta (infrarrojos.rb, MGBeams.alarm!)
   # guardias de la Armeria: uno sube y baja por el pasillo del centro; el otro cruza el de en medio
   ev[51] = guard(51, 14, 11, "Romeo", 2, [:down] * 24 + look_after(:down) + [:up] * 24 + look_after(:up))

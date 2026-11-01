@@ -120,7 +120,7 @@ shelf(bx_ + 1, by_, "shells"); wood(bx_ + 5, by_, 2)                            
 Room.steel_boxes(F, cx + 1, cy - 1, 2); shelf(cx + 5, cy, "ammo"); wood(cx + 6, cy + 1, 1, -7)   # nivel 3: acero, estanteria y una caja delante
 wood(dx_ + 1, dy, 2); wood(dx_ + 1, dy + 1, 1, -2); shelf(dx_ + 5, dy, "shells")   # nivel 1: pilas de madera y estanteria
 shelf(ex + 1, ey, "ammo"); shelf(ex + 5, ey, "shells"); wood(ex + 1, ey + 1, 1)   # nivel 1: dos estanterias y una caja delante
-Room.steel_boxes(F, fx + 1, fy - 1, 2); wood(fx + 5, fy, 2); wood(fx + 6, fy + 1, 1, -7)   # nivel 2: acero y madera (2 y 1)
+# nivel 2 (MGS1: tambien con rayos infrarrojos): despejada para sus rayos; al fondo, sus objetos (b2_events.rb)
 # sombra en el suelo de los maletines (eventos de b2_events.rb: la caja, centrada entre su casilla y la de la izquierda)
 for ex, ey in ((20, 16), (31, 28), (9, 16)): F.shadow(ex * A - 15, (ey + 1) * A - 1, ex * A + 15, 6)   # el C4, el detector de minas y el Telescopio
 (l0, l1), (r0, r1) = SIDE                                                       # cuartos de detras del muro del fondo
