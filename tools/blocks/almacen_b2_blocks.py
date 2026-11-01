@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw
 from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, SLAB
 from hangar_rooms import Room, GRATE
 from paintlib import dither_levels, rng
-from fr_muebles import fr_machine, bw_console, bw_pc
+from fr_muebles import bw_console, bw_pc
 
 W, H = 60, 54
 F = Floor(W, H); R = F.R
@@ -285,8 +285,46 @@ Room.desk(F, 2, 29, 3, "pc")
 shelf(2, 34, "shells", 5); Room.desk(F, 2, 35, 5, "printers")
 Room.desk(F, 2, 39, 3, "pc")
 cream_unit(10, 16, 3)                                                           # el mueble grande crema, arriba a la derecha (junto a la puerta de cristal, en MGS1)
-# sala de maquinas: armarios de acero (servidores) contra el fondo
-Room.sprite(F, 2, 9, 3, fr_machine()); Room.steel_boxes(F, 6, 9, 3, 3); Room.steel_boxes(F, 12, 9, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
+# sala de maquinas: el generador (como las maquinas grises de MGS1, en Blanco/Negro: lamas de entrada, panel con pantalla, pilotos y la placa
+# del rayo, rejilla de salida en la tapa, el conducto que sube al techo y el zocalo con bandas de peligro) y armarios de acero contra el fondo
+def generator(w):                                                               # (w casillas de ancho; de pie en el suelo: Room.sprite)
+    W_ = w * A; im = Image.new("RGBA", (W_, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    def r(x0, y0, x1, y1, c):
+        if x1 > x0 and y1 > y0: d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=hexc(c) + (255,) if isinstance(c, str) else c)
+    def mix(c0, c1, f): return tuple(int(a * (1 - f) + b * f) for a, b in zip(hexc(c0), hexc(c1))) + (255,)
+    X0, X1, Y1, FT, T, PX0, PX1, OUT = 2, W_ - 2, 62, 30, 17, 7, 17, "#353e43"     # (cuerpo; frente desde FT, tapa desde T; el conducto)
+    for k, c in enumerate(("#5b666c", "#b9c3c8", "#a1acb2", "#8c979d", "#7a858b", "#6a757b", "#5b666c", "#4e595f", "#434e54", "#3c464c")):
+        r(PX0 + k, 0, PX0 + k + 1, T + 3, c)                                    # el conducto, redondo (luz a la izquierda)
+    for fy in (2, 10):                                                          # sus bridas
+        r(PX0, fy, PX1, fy + 3, "#7a858b"); r(PX0 - 1, fy + 1, PX1 + 1, fy + 3, "#7a858b"); r(PX0, fy, PX1, fy + 1, "#c9d2d7"); r(PX0 - 1, fy + 2, PX1 + 1, fy + 3, "#4e595f")
+    for k, yy in enumerate(range(T, FT - 2)): r(X0, yy, X1, yy + 1, mix("#b3bdc2", "#9aa6ac", k / (FT - 2 - T)))   # la tapa
+    r(X0, T, X1, T + 1, "#cfd8dc")
+    r(PX0 - 2, T + 1, PX1 + 2, T + 5, "#8c979d"); r(PX0 - 2, T + 1, PX1 + 2, T + 2, "#c3ccd1"); r(PX0 - 2, T + 4, PX1 + 2, T + 5, "#5f6a70")   # el collar del conducto
+    GX0, GX1 = 23, X1 - 3                                                       # rejilla de salida
+    r(GX0, T + 2, GX1, FT - 4, "#4a555b")
+    for gx in range(GX0 + 1, GX1 - 1, 3): r(gx, T + 3, gx + 2, FT - 5, "#2f383d"); r(gx, T + 3, gx + 2, T + 4, "#6d787e")
+    r(GX0, FT - 4, GX1, FT - 3, "#c3ccd1"); r(X0, FT - 2, X1, FT, "#d8e0e4")    # (y el canto con luz)
+    for k, yy in enumerate(range(FT, Y1)): r(X0, yy, X1, yy + 1, mix("#8a979e", "#5d6970", k / (Y1 - FT - 1)))   # el frente, mas oscuro abajo
+    LX0, LX1 = X0 + 3, X0 + 23 + (W_ - 48)                                      # lamas de entrada
+    r(LX0 - 1, FT + 3, LX1 + 1, Y1 - 7, "#3f494f")
+    for ly in range(FT + 4, Y1 - 8, 3): r(LX0, ly, LX1, ly + 1, "#a4afb5"); r(LX0, ly + 1, LX1, ly + 2, "#5a656b"); r(LX0, ly + 2, LX1, ly + 3, "#2f383d")
+    JX = LX1 + 2; r(JX, FT + 1, JX + 1, Y1 - 4, "#4f5a60"); r(JX + 1, FT + 1, JX + 2, Y1 - 4, "#9aa6ac")   # junta
+    QX0 = JX + 4                                                                # panel: pantalla, pilotos y la placa del rayo
+    r(QX0, FT + 3, X1 - 5, FT + 11, "#2f383d"); r(QX0 + 1, FT + 4, X1 - 6, FT + 10, "#3d7a80"); r(QX0 + 2, FT + 6, X1 - 8, FT + 7, "#7fc0c0"); r(QX0 + 2, FT + 8, QX0 + 6, FT + 9, "#7fc0c0")
+    for k, c in enumerate(("#5aa877", "#c49a48", "#b85448")): r(QX0 + 1 + k * 4, FT + 13, QX0 + 3 + k * 4, FT + 15, c); r(QX0 + 1 + k * 4, FT + 13, QX0 + 2 + k * 4, FT + 14, "#e8eef0")
+    YX, YY = QX0 + 1, FT + 16
+    r(YX - 1, YY - 1, YX + 10, YY + 10, "#3a3f2e"); r(YX, YY, YX + 9, YY + 9, "#c9b25a"); r(YX, YY, YX + 9, YY + 1, "#e0cf8a")
+    for k, (dx, bw) in enumerate(((4, 2), (3, 2), (2, 3), (1, 6), (3, 3), (2, 2), (1, 2), (1, 1))): r(YX + 1 + dx, YY + 1 + k, YX + 1 + dx + bw, YY + 2 + k, "#3a3f2e")
+    r(X0, Y1 - 5, X1, Y1, "#3c464c")                                            # zocalo con bandas de peligro
+    for px in range(X0 + 1, X1 - 1):
+        for py in range(Y1 - 4, Y1 - 1): r(px, py, px + 1, py + 1, "#a8902e" if ((px + py) // 3) % 2 == 0 else "#2e3336")
+    r(X1 - 3, FT, X1, Y1 - 5, "#56626a")                                        # el costado, en sombra
+    d.rectangle((X0, T, X1 - 1, Y1 - 1), outline=hexc(OUT) + (255,))           # contorno, con las esquinas redondeadas
+    for cx, cy, ix, iy in ((X0, T, 1, 1), (X1 - 1, T, -1, 1), (X0, Y1 - 1, 1, -1), (X1 - 1, Y1 - 1, -1, -1)):
+        im.putpixel((cx, cy), (0, 0, 0, 0)); im.putpixel((cx + ix, cy + iy), hexc(OUT) + (255,))
+    for x_ in (PX0, PX1 - 1): r(x_, 0, x_ + 1, T + 1, OUT)
+    return im.crop(im.getbbox())
+Room.sprite(F, 2, 9, 4, generator(4)); Room.steel_boxes(F, 6, 9, 3, 3); Room.steel_boxes(F, 12, 9, 2); Room.steel_boxes(F, 21, 12, 2)   # (y obstaculos en el camino al generador)
 # la sala de detras de la camara estanca de Hal
 shelf(52, 34, "ammo"); F.cot(48, 36)                                             # punto de descanso: el PC de los Centros Pokemon (el de la carpa del
 pcs = bw_pc(); PCX, PCY = 48, 34                                                 #   helipuerto) en la esquina, el catre a la izquierda y una estanteria

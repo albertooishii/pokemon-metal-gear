@@ -178,11 +178,12 @@ def almacen_b2_events
   ev[109] = event(109, "Chispas", 16, 9, [page(switch: SW_B2_POWER_OFF, graphic: "sparks_panel", step_anime: true, through: true, on_top: true)])   # (reventada)
   # las torretas de vigilancia (en MGS1 disparan): tres en el muro de las salas de la izquierda y dos en el de la
   # pared oeste, mirando a la sala de oficinas, y una abajo a la derecha, en la esquina, delante de la camara estanca de Hal. Aqui solo vigilan el
-  # recorrido del Pokemon; si lo ven, vuelve con Snake (camaras.rb / electrico.rb). Alternas de un muro a otro: cada una ve siempre su fila
+  # recorrido del Pokemon; si lo ven, vuelve con Snake (camaras.rb / electrico.rb). Con la llave de alto voltaje reventada se quedan sin corriente,
+  # apagadas (licencia nuestra). Alternas de un muro a otro: cada una ve siempre su fila
   # hasta su alcance, y el hueco queda al otro lado, asi que se cruza la sala en zigzag (work/tests/b2n_zigzag.rb busca el camino). Las del
   # muro oeste, en filas sin ordenador (la pantalla les tapa la vista); la del medio, alcance 5 (su hueco, a la vista junto a la estanteria)
   [[110, 13, 44, 6, "oeste"], [111, 13, 33, 5, "oeste"], [112, 13, 23, 5, "oeste"], [113, 1, 37, 7, "este"], [114, 1, 27, 7, "este"],
-   [115, 46, 47, 4, nil]].each { |id, x, y, r, side| ev[id] = camera(id, x, y, r, side: side, turret: true) }
+   [115, 46, 47, 4, nil]].each { |id, x, y, r, side| ev[id] = camera(id, x, y, r, off_switch: SW_B2_POWER_OFF, side: side, turret: true) }
   # la puerta del gas: dos hojas de cristal verdoso (door_gas.py), sin tarjeta; abierta, se quedan sobre el muro. La casilla de la derecha del hueco,
   # bloqueada con door_block hasta que se abre (el grafico va centrado entre las dos casillas: door_gas lleva el margen)
   gx, gy = AB2["doors"]["gas"]

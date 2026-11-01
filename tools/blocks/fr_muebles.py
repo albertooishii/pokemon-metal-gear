@@ -21,18 +21,6 @@ def _mute(c, k=0.4):                                                            
             if 0.03 < h < 0.5: s *= k; v *= 0.93
             a[y, x, :3] = [q * 255 for q in colorsys.hsv_to_rgb(h, s, v)]
     return Image.fromarray(a.astype(np.uint8), "RGBA")
-def fr_machine():                                                               # maquina blanca de laboratorio con tubos (41x39), apagada, sin las marcas del tileset
-    import numpy as np
-    c = _spr(0, 5700, 90, 5800).crop((0, 6, 41, 45)); a = np.asarray(c).copy()
-    a[(a[..., 0] > 200) & (a[..., 1] < 80) & (a[..., 2] < 80)] = 0               # (marcas rojas de casilla vacia)
-    a[:8, 32:] = 0                                                              # (y el recuadro blanco de arriba a la derecha)
-    return _mute(Image.fromarray(a, "RGBA"))
-
-def fr_generator():                                                             # generador cilindrico con su tubo (hacia la izquierda), apagado
-    from PIL import ImageOps
-    g = _spr(110, 5697, 180, 5787); p = _spr(176, 5712, 256, 5742)
-    c = Image.new("RGBA", (g.width + p.width - 4, g.height), (0, 0, 0, 0)); c.alpha_composite(g, (0, 0)); c.alpha_composite(p, (g.width - 4, 14))
-    return ImageOps.mirror(_mute(c.crop(c.getbbox())))
 
 _BW = None
 def _bw(x0, y0, x1, y1):                                                        # recorte del tileset de interiores de Blanco/Negro
