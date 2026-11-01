@@ -159,12 +159,9 @@ class Game_Event                                                                
     z = __mg_level_screen_z(height)
     return z if z >= 999 || !MGLevel.map?
     return z if !MGLevel.upper?(self) || $PokemonGlobal.bridge > 0
-    off = ($game_map.display_y.to_f / Game_Map::Y_SUBPIXELS).round % 32         # arriba con Snake abajo: sobre la pasarela de su fila
-    screen_y_ground + 66 + off                                                  # (tile y*32+97) y bajo su barandilla delantera (y*32+129),
-                                                                                # este de pie o tumbado. La z de las baldosas va por filas
-                                                                                # (TilemapRenderer: no resta lo que la camara se ha movido
-                                                                                # dentro de la casilla, off), la del personaje por pixeles
-  end
+    screen_y_ground + 66                                                        # arriba con Snake abajo: sobre la pasarela de su fila
+  end                                                                           # (baldosa: arriba de su fila + 97) y bajo su barandilla
+                                                                                # delantera (+ 129), este de pie o tumbado
 end
 
 class Game_Event

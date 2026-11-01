@@ -321,6 +321,17 @@ class Game_Character
   end
 end
 
+# y la profundidad de las baldosas con prioridad, por pixeles como la de los personajes: el TilemapRenderer la pone por filas enteras de la
+# pantalla, sin lo que esta se ha movido dentro de la casilla; al desplazarse en vertical, durante un par de pixeles de cada casilla una
+# baldosa tapaba lo que tenia delante (el diploma de la pared, en el dintel, se ponia encima de la libreria del Comandante)
+class TilemapRenderer
+  alias __mg_px_refresh_tile_z refresh_tile_z unless method_defined?(:__mg_px_refresh_tile_z) || private_method_defined?(:__mg_px_refresh_tile_z)
+  def refresh_tile_z(tile, map, y, layer, tile_id)
+    __mg_px_refresh_tile_z(tile, map, y, layer, tile_id)
+    tile.z -= @pixel_offset_y if tile.z > 0
+  end
+end
+
 #===============================================================================
 # Animacion de un movimiento de combate (Data/PkmnAnimations, la misma que en los combates) reproducida en el mapa:
 #   MGMoveAnim.play(:FLAMEWHEEL, id_del_que_ataca, x, y, 0..7)   (x, y: casilla del objetivo; rango: fotogramas)

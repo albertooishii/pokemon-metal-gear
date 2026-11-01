@@ -228,8 +228,8 @@ module MGOcelot
     @charges.each do |c|
       sx, sy = MGMoveAnim.tile_screen(c[:x], c[:y])
       c[:spr].x = sx - 16; c[:spr].y = sy - 32; c[:spr].src_rect.x = blink
-      c[:spr].z = c[:pri] == 0 ? sy : sy + (c[:pri] * 32) + 33   # (encima de su muro: sus casillas con prioridad suben hasta 31 px
-    end                                                          #   mas segun el desplazamiento de la pantalla, TilemapRenderer)
+      c[:spr].z = c[:pri] == 0 ? sy : sy + (c[:pri] * 32) + 33   # (encima de su muro: una fila por encima de sus casillas con prioridad)
+    end
   end
 end
 
