@@ -13,7 +13,7 @@ STRAP_Y = -42                                       # (Snake, subido al centro d
 def tortura_events
   ev = {}
   mx, my = TP["machine"]
-  ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_walk", through: true)])
+  ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true)])   # (sin la parte de arriba del traje: tools/snake_atado.py)
   { LIQUID_T => ["Liquid", "liquid", mx], WOLF_T => ["Wolf", "sniper_wolf", mx - 2], OCELOT_T => ["Ocelot", "ocelot", mx + 2] }.each do |id, (name, g, x)|
     ev[id] = event(id, name, x, my + 2, [page(graphic: g, dir: 8)])   # (delante de la maquina, mirandole, como en el recuerdo)
   end
