@@ -72,3 +72,42 @@ class Scene_Map
     MGRoomMask.update
   end
 end
+
+#===============================================================================
+# Detras del muro de delante de una sala (su casilla la tapa una baldosa con prioridad: Floor.behind), el personaje no asoma por los
+# lados. Su sprite es mas ancho que la casilla y las esquinas del muro no tapan (para no cortar a quien pasa por fuera, a su lado):
+# se le recorta lo que sobresale por donde al lado hay muro sin prioridad
+#===============================================================================
+module MGBehind
+  module_function
+
+  def prio(m, x, y) = (0..2).map { |l| m.priorities[m.data[x, y, l]] || 0 }.max
+  # la columna de su casilla si algo la tapa (no en una pasarela del 2F: el suelo de los puentes tiene prioridad para pasar por debajo)
+  def covered_x(ch)
+    m = $game_map; cx = (ch.real_x.to_f / Game_Map::REAL_RES_X).round
+    return nil if !m || !m.valid?(cx, ch.y) || prio(m, cx, ch.y) == 0 || (MGLevel.map? && MGLevel.upper?(ch))
+    cx
+  end
+  def covered?(ch) = !covered_x(ch).nil?                                      # (tapado: tampoco su sombra)
+  def clip(spr, ch)
+    m = $game_map
+    return if !m || !spr.bitmap || spr.src_rect.width <= Game_Map::TILE_WIDTH || !(cx = covered_x(ch))
+    y = ch.y
+    left = (cx * Game_Map::REAL_RES_X - m.display_x) / Game_Map::X_SUBPIXELS     # (la casilla, en pantalla)
+    x0 = spr.x - spr.ox
+    if (cut = (left - x0).round) > 0 && m.valid?(cx - 1, y) && !m.passable?(cx - 1, y, 0) && prio(m, cx - 1, y) == 0
+      spr.src_rect.x += cut; spr.src_rect.width -= cut; spr.x += cut
+      x0 += cut
+    end
+    over = (x0 + spr.src_rect.width - (left + Game_Map::TILE_WIDTH)).round
+    spr.src_rect.width -= over if over > 0 && m.valid?(cx + 1, y) && !m.passable?(cx + 1, y, 0) && prio(m, cx + 1, y) == 0
+  end
+end
+
+class Sprite_Character
+  alias __mg_behind_update update unless method_defined?(:__mg_behind_update) || private_method_defined?(:__mg_behind_update)
+  def update(*args)
+    __mg_behind_update(*args)
+    MGBehind.clip(self, @character) if @character && @tile_id == 0
+  end
+end
