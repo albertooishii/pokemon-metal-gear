@@ -157,22 +157,23 @@ def pasillo_events
     page(self_sw: "F")])
   ev[28] = event(28, "Snake", 0, 0, [page(through: true)])       # (Snake, a cubierto mientras se maneja al Pokemon: MGPokeRun::STAND)
   # la emboscada de la puerta 6 (MGS1, cap. 14, guion 3262-3334): vencida Wolf, en la casilla de delante de la puerta. Suena la alarma y
-  # aparecen dos soldados detras de Snake, con un Pokemon cada uno (en MGS1, con sus fusiles); Snake se gira y saca el suyo. A negro, y
-  # llega Wolf despacio por la izquierda, con su Inteleon, hasta quedar entre los dos soldados: Snake recoge a su Pokemon (en MGS1 tira el
-  # arma); al decir quien es, su presentacion (la que se quito del duelo). Recoge al suyo y se le acerca cara a cara: le araña. El Machoke
-  # de un soldado le da un Golpe Karate en la nuca (en MGS1, la culata) y Snake cae; fundido a blanco, "Llevaoslo", y se le ve arrastrado
-  # por la carretera sin que se vea quien le lleva, con el tono de los recuerdos (MGFlash.wash). A negro, las voces, y despierta atado en
-  # la sala de tortura (tortura_events.rb)
+  # aparecen dos soldados detras de Snake (de negro y verde oliva, como en MGS1), con un Pokemon cada uno (alli, sus fusiles); Snake se gira
+  # y saca el suyo. A negro, y llega Wolf despacio por la izquierda, con su Inteleon, hasta quedar entre los dos soldados: Snake recoge a
+  # su Pokemon (en MGS1 tira el arma); al decir quien es, su presentacion (la que se quito del duelo). Recoge al suyo y se le acerca cara a
+  # cara: le araña. El Machoke de un soldado le da un Golpe Karate en la nuca (en MGS1, la culata) y Snake cae; fundido a blanco,
+  # "Llevaoslo", y se le ve arrastrado por la carretera sin que se vea quien le lleva, con el tono de los recuerdos (MGFlash.wash). A
+  # negro, las voces, y despierta atado en la sala de tortura (tortura_events.rb). Saltitos al hablar, sin sonido (escena seria)
   ax, ay = PP["door6"][0], PP["door6"][1] + 1
   (g1, g2), (p1, p2) = AMBUSH_GUARDS, AMBUSH_POKE
   gy = ay + 3                                                    # (la fila de los soldados, a los lados; sus Pokemon, delante de ellos en
   wy = gy + 1                                                    #   diagonal, y el de Snake, delante de el: nadie tapa a nadie. Wolf llega
   ambush = cmds {                                                #   por la fila de abajo, desde fuera de la pantalla, y sube entre los dos)
+    script "MGTalkHop.cast({ 'Soldado' => #{g1}, 'Wolf' => #{WOLF_PASS} }, quiet: true)"   # (saltitos al hablar, sin sonido: escena seria)
     move -1, [:turn_up]
     script "MGCam.look(#{ax}, #{ay + 2}, 0.6)"                   # (la escena, encuadrada sin salirse del mapa)
     wait 10
     script "pbSEPlay('MGS alert'); pbExclaim($game_player)"       # (la alarma: ya estan ahi, detras)
-    script "MGScene.show(#{g1}, 'trainer_GENOMESOLDIER', #{ax - 2}, #{gy}, 8); MGScene.show(#{g2}, 'trainer_GENOMESOLDIER', #{ax + 2}, #{gy}, 8)"
+    script "MGScene.show(#{g1}, 'trainer_GENOMESOLDIER_interior', #{ax - 2}, #{gy}, 8); MGScene.show(#{g2}, 'trainer_GENOMESOLDIER_interior', #{ax + 2}, #{gy}, 8)"
     script "MGScene.show(#{p1}, 'Followers/#{AMBUSH_MONS[0]}', #{ax - 1}, #{gy - 1}, 8); MGScene.show(#{p2}, 'Followers/#{AMBUSH_MONS[1]}', #{ax + 1}, #{gy - 1}, 8)"
     say "Soldado: ¡No se mueva!"
     wait 30; move -1, [:turn_down]; wait 20                       # (se gira despacio y saca al suyo)

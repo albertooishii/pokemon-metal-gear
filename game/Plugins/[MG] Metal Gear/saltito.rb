@@ -1,13 +1,14 @@
 #===============================================================================
 # Pokemon Metal Gear: saltito al hablar (como en Blanco/Negro), en las escenas con varios personajes o con alguno que aun no conocemos:
 # cuando le toca hablar a uno (el que no hablaba en la frase anterior), da un pequeno salto en su sitio. En el evento, al empezar:
-# script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el); se acaba sola al terminar el evento.
+# script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el); se acaba sola al terminar el evento. En las escenas
+# serias, sin el sonido del salto: MGTalkHop.cast({ ... }, quiet: true).
 #===============================================================================
 module MGTalkHop
   SE = ["Player jump", 60]
   module_function
 
-  def cast(who = nil, snake: true) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @last = nil)
+  def cast(who = nil, snake: true, quiet: false) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @quiet = quiet; @last = nil)
 
   def speak(text)
     return if !@cast || !$game_map
@@ -17,7 +18,7 @@ module MGTalkHop
     ch = @cast[name] or return
     ch = ch == :player ? $game_player : $game_map.events[ch]
     return if !ch || ch.jumping? || ch.moving? || ch.character_name.to_s.empty? || ch.transparent   # (p. ej. fuera de un recuerdo)
-    pbSEPlay(*SE)
+    pbSEPlay(*SE) if !@quiet
     ch.jump(0, 0)
     loop { break if !ch.jumping?; Graphics.update; Input.update; pbUpdateSceneMap }
   end

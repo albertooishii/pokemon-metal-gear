@@ -79,13 +79,13 @@ module MGFlash
 
   # despertar (MGS1: Snake recupera la consciencia): del negro a la pantalla desenfocada, en el tono de los recuerdos. Es una foto de la
   # pantalla emborronada, por encima del mapa y bajo los textos, que va y viene (por momentos casi enfoca); se saca aun tapada, sin textos
-  # (llamarlo antes del primero). focus la enfoca poco a poco y vuelve el color
+  # (llamarlo antes del primero), y se vuelve a sacar mientras no hay texto en pantalla (lo que se mueve, como el saltito al hablar, se ve
+  # tambien desenfocado). focus la enfoca poco a poco y vuelve el color
   BLUR = 6                                                                     # (pasadas de Bitmap#blur)
   def wake(secs = 3.0)
     wash(true, 0); $scene.updateSpritesets                                     # (el mapa, ya en su tono: la foto)
-    b = Graphics.snap_to_bitmap; BLUR.times { b.blur }
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 160
-    @blur_spr = Sprite.new(vp); @blur_spr.bitmap = b; @blur_k = 1.0
+    @blur_spr = Sprite.new(vp); @blur_k = 1.0; reblur; @waking = true         # (tapada: sin otra foto hasta verse)
     black = Sprite.new(vp); black.z = 1; black.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     black.bitmap.fill_rect(black.bitmap.rect, Color.new(0, 0, 0))
     t0 = System.uptime
@@ -94,7 +94,13 @@ module MGFlash
       Graphics.update; Input.update; pbUpdateSceneMap
       break if k >= 1
     end
-    black.bitmap.dispose; black.dispose
+    black.bitmap.dispose; black.dispose; @waking = false
+  end
+
+  def reblur
+    @blur_spr.visible = false                                                  # (la foto, sin ella misma)
+    b = Graphics.snap_to_bitmap; BLUR.times { b.blur }
+    @blur_spr.bitmap&.dispose; @blur_spr.bitmap = b; @blur_spr.visible = true
   end
 
   def focus(secs = 1.6)
@@ -110,7 +116,10 @@ module MGFlash
   end
 
   def update_wash
-    @blur_spr.opacity = @blur_k * (220 + (35 * Math.sin(System.uptime * 1.4))) if @blur_spr   # (va y viene: por momentos casi enfoca)
+    if @blur_spr
+      @blur_spr.opacity = @blur_k * (220 + (35 * Math.sin(System.uptime * 1.4)))   # (va y viene: por momentos casi enfoca)
+      reblur if !@waking && !$game_temp.message_window_showing
+    end
     return if !@wash && !@wash_spr
     if !@wash_spr
       @wash_spr = Sprite.new(Viewport.new(0, 0, Graphics.width, Graphics.height)); @wash_spr.viewport.z = 150   # (sobre el mapa y su mascara,

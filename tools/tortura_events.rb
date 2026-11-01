@@ -23,6 +23,7 @@ def tortura_events
     script "$game_player.transparent = true; $game_map.events[#{SNAKE_T}].y_offset = #{STRAP_Y}"
     wait 30
     script "MGFlash.wake"
+    script "MGTalkHop.cast({ 'Voz' => #{LIQUID_T}, 'Wolf' => #{WOLF_T}, 'Ocelot' => #{OCELOT_T} }, snake: false, quiet: true)"   # (saltitos, sin sonido)
     say "Voz: ¿Puedes oírme Solid Snake?"
     say "Wolf: Es más duro de lo que pensaba..."
     say "Voz: ¿No sabes quién soy yo? Siempre supe que un día u otro te encontraría. El hombre que me robó lo que me pertenecía... El que me robó el nacimiento."
