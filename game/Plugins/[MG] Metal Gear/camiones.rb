@@ -3,7 +3,7 @@
 # Cabezas Nucleares (C, el campo nevado, cuando exista). Dentro de la caja de un camion, metido en la de otro destino y quieto un rato,
 # un soldado sube a la cabina y lleva el camion hasta alli: Snake aparece en el camion de destino, aun en su caja. Y fuera, metido en
 # una caja junto a la rampa de un camion, un guardia de ronda la coge y la sube (con Snake dentro).
-# (Sin sonidos de camion propios: el motor es el del tanque de Raven, mas agudo.)
+# Los sonidos, los del camion de la mudanza de Pokemon Esmeralda (tools/sonidos_camion.py): la puerta, el motor (en bucle) y el frenazo.
 #===============================================================================
 module MGTruck
   TRUCKS = { 79 => :CARDBOARDBOXA, 93 => :CARDBOARDBOXB }          # el camion por dentro => la caja que lleva hasta el
@@ -34,13 +34,13 @@ module MGTruck
   # un soldado sube a la cabina y arranca; el camion se va, tiembla, y llega al otro sitio (el soldado se baja)
   def drive(dest)
     @busy = true; @still = nil
-    pbSEPlay("Door enter", 80); pbWait(0.7)
-    pbBGSPlay("MGS tank engine", 70, 130)
-    $game_screen.start_shake(1, 25, 60); pbWait(1.4)
+    pbSEPlay("Camion puerta"); pbWait(0.8)
+    pbBGSPlay("Camion motor", 80)
+    $game_screen.start_shake(1, 25, 60); pbWait(1.8)
     go(dest)
-    $game_screen.start_shake(1, 25, 30); pbWait(1.0)
-    pbBGSFade(1.0); pbWait(0.6)
-    pbSEPlay("Door exit", 80)
+    $game_screen.start_shake(1, 25, 30); pbWait(0.8)
+    pbBGSFade(0.8); pbSEPlay("Camion frenazo"); pbWait(2.2)
+    pbSEPlay("Camion puerta")
     $game_map.autoplay
   ensure
     @busy = false
