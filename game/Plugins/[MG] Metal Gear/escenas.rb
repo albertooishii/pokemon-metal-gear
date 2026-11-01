@@ -545,8 +545,8 @@ end
 
 # lo que pierden los Pokemon de Snake por una trampa (cables de Ocelot, Voltorb enterrados): nunca por debajo de la mitad;
 # con lethal (el tanque de Raven), hasta debilitarse
-def pbMGHurtParty(frac, lethal = false)
-  $player.party.each do |pk|
+def pbMGHurtParty(frac, lethal = false, mons: $player.party)            # (mons: solo esos)
+  mons.each do |pk|
     next if pk.fainted?
     floor = lethal ? 0 : (pk.totalhp / 2.0).ceil
     hp = [pk.hp - [(pk.totalhp * frac).floor, 1].max, floor].max

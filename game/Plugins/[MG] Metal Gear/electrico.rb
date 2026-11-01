@@ -145,6 +145,7 @@ module MGPokeRun
   def active? = !$PokemonGlobal&.mg_pokerun.nil?
   def snake_pos = (r = $PokemonGlobal.mg_pokerun) && [r[:x], r[:y]]
   def stand = (id = STAND[$game_map.map_id]) && $game_map.events[id]
+  def pokemon = (r = $PokemonGlobal&.mg_pokerun) && $player.party.find { |pk| pk.personalID == r[:pid] }   # (el que se maneja)
 
   # desde la casilla de antes de la rejilla (mirando hacia ella), con el boton A; o despues de pisarla
   def offer
@@ -187,7 +188,7 @@ module MGPokeRun
     p.set_movement_type(:walking_stopped)                                 # (su charset de pie, el que se queda esperando)
     sx, sy, sd = wait_at || [p.x, p.y, p.direction]
     $PokemonGlobal.mg_pokerun = { x: sx, y: sy, dir: sd, charset: p.character_name, name: pk.name,
-                                  species: pk.species, form: pk.form }
+                                  species: pk.species, form: pk.form, pid: pk.personalID }
     if (e = stand)
       e.moveto(sx, sy); e.instance_variable_set(:@character_name, p.character_name); e.direction = sd
       e.through = false; e.opacity = 255

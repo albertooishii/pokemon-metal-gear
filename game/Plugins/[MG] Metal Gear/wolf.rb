@@ -78,7 +78,8 @@ module MGWolf
     return place(p, (1 - Math.cos(k * Math::PI * 4)) / 2) if k < 1
     @busy = true; @t0 = nil                                             # (mientras dura, ninguno mas: lo que espera actualiza el mapa)
     begin
-      shoot(p); pbMGHurtParty(HIT)
+      shoot(p)
+      MGPokeRun.active? ? MGWolfDuel.hit(MGPokeRun.pokemon) : pbMGHurtParty(HIT)   # (al Pokemon del duelo, solo a el: duelo_wolf.rb)
       if quick && !MGPokeRun.active?                                    # (por la fila de arriba de la sala: ahi no hay minas; al Pokemon
         MGDetour.walk(p, p.x, COVER[1], 4) if p.y < COVER[1]            #   del duelo, no)
         MGDetour.walk(p, *COVER, 4); p.turn_down

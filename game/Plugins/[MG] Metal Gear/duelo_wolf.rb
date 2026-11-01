@@ -6,8 +6,9 @@
 # mira y con B vuelve con Snake. Con la mira (en primera persona: la camara va con ella por la pasarela de la torre; la cruceta la mueve,
 # con el pulso) A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint).
 # Wolf, con su Inteleon al lado, se esconde tras las columnas de la pasarela (se ve su vaho, como en MGS1), se asoma, apunta (el
-# destello de su mira) y el Inteleon dispara: los Pokemon de Snake pierden 1/6 y pueden caer (GAME OVER: al continuar, otra vez); si
-# cae el que dispara, vuelve con Snake. Fuera de la mira, Wolf vigila la carretera como siempre (MGWolf).
+# destello de su mira) y el Inteleon dispara: el Pokemon enviado (solo el) pierde 1/6 y puede caer: vuelve con Snake (para seguir, el
+# Telescopio a otro); sin nadie en pie, GAME OVER (al continuar, otra vez). Fuera de la mira, Wolf vigila la carretera como siempre
+# (MGWolf), y al Pokemon enviado tambien le dispara solo a el.
 # Al principio, tras disparar se va a otra columna a la vista; desde el primer impacto, a escondidas (solo el vaho la delata).
 # Tres impactos: se acaba. El final es el evento "Duelo" (tools/pasillo_events.rb): su interruptor B; G: GAME OVER.
 #===============================================================================
@@ -225,11 +226,22 @@ module MGWolfDuel
       pbSEPlay("Battle damage weak", 80); $game_screen.start_shake(3, 10, 8)
       return
     end
-    pbMGHurtParty(HIT, true); $game_screen.start_shake(5, 14, 10)
-    if $player.able_pokemon_count == 0                                     # todos debilitados: GAME OVER (la pagina G)
+    $game_screen.start_shake(5, 14, 10)
+    hit(MGPokeRun.pokemon)
+  end
+
+  # un disparo de Wolf al Pokemon enviado: solo a el, y puede caer (para seguir, hay que equipar el Telescopio a otro): vuelve con Snake;
+  # si no queda nadie en pie, GAME OVER (la pagina G). Tambien los que le dan en la carretera, sin la mira (MGWolf)
+  def hit(pk)
+    return if !pk
+    pbMGHurtParty(HIT, true, mons: [pk])
+    return if !pk.fainted?
+    pbMessage(_INTL("¡{1} se ha debilitado!", pk.name))
+    if $player.able_pokemon_count == 0
       stop; dispose; @hits = nil; ss("G", true); $game_map.need_refresh = true
-    elsif !shooter                                                         # ha caido el que dispara: vuelve con Snake
-      stop; close; MGPokeRun.finish
+    else
+      (stop; close) if @on
+      MGPokeRun.finish
     end
   end
 
