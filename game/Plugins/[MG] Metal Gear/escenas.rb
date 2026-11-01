@@ -178,11 +178,12 @@ module MGDetour
   end
 
   # sin parar la partida (el jugador puede moverse mientras): el camino entero hasta (tx, ty) por el escenario y se va por el a esa
-  # velocidad, atravesando a quien se cruce; en el evento, "esperar a que acaben los movimientos"
-  def run(ev, tx, ty, speed)
+  # velocidad, atravesando a quien se cruce; en el evento, "esperar a que acaben los movimientos". face: al llegar, mira hacia ahi
+  def run(ev, tx, ty, speed, face: nil)
     dirs = path(ev, tx, ty).map { |d| RPG::MoveCommand.new(d / 2) }
     back = RPG::MoveCommand.new(ev.through ? 37 : 38); ev.through = true   # (al llegar, como estaba: si no, Snake se quedaba atravesandolo todo)
-    ev.force_move_route(route([RPG::MoveCommand.new(29, [speed])] + dirs + [back], false))
+    turn = face ? [RPG::MoveCommand.new(15 + (face / 2))] : []
+    ev.force_move_route(route([RPG::MoveCommand.new(29, [speed])] + dirs + turn + [back], false))
   end
 
   # su ruta de siempre (unos perros jugando...), en pausa mientras una escena le lleva a algun sitio; resume: vuelve a donde estaba y la

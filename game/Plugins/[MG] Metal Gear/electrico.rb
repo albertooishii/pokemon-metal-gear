@@ -183,19 +183,20 @@ module MGPokeRun
     pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish
   end
 
-  def start(pk, wait_at = nil)                                          # (wait_at: [x, y, direccion] donde espera Snake; si no, donde esta)
-    p = $game_player
+  def start(pk, wait_at = nil, at: nil)                                 # (wait_at: [x, y, direccion] donde espera Snake, que va andando, sin
+    p = $game_player                                                      #   parar la partida; si no, donde esta. at: donde sale el Pokemon)
     p.set_movement_type(:walking_stopped)                                 # (su charset de pie, el que se queda esperando)
     sx, sy, sd = wait_at || [p.x, p.y, p.direction]
     $PokemonGlobal.mg_pokerun = { x: sx, y: sy, dir: sd, charset: p.character_name, name: pk.name,
                                   species: pk.species, form: pk.form, pid: pk.personalID }
     if (e = stand)
-      e.moveto(sx, sy); e.instance_variable_set(:@character_name, p.character_name); e.direction = sd
+      e.moveto(p.x, p.y); e.instance_variable_set(:@character_name, p.character_name); e.direction = p.direction
       e.through = false; e.opacity = 255
+      MGDetour.run(e, sx, sy, 4, face: sd) if [sx, sy] != [p.x, p.y]
     end
     p.instance_variable_set(:@charsetData, nil); p.set_movement_type(:walking_stopped)
-    pbSEPlay("Battle recall"); pk.play_cry rescue nil                    # (sale de su Poke Ball, una casilla por delante de Snake, o al lado; si
-    return if [p.x, p.y] != [sx, sy]                                      #   Snake se va a esperar a otro sitio, donde estaba el)
+    pbSEPlay("Battle recall"); pk.play_cry rescue nil                    # (sale de su Poke Ball ahi, o una casilla por delante de Snake, o al lado)
+    return p.moveto(*at) if at
     d = [p.direction, 4, 6, 8, 2].find { |k| p.passable?(p.x, p.y, k) } or return   # (con su zona: MGPokeRun::BOUNDS)
     p.moveto(p.x + { 4 => -1, 6 => 1 }.fetch(d, 0), p.y + { 8 => -1, 2 => 1 }.fetch(d, 0))
   end

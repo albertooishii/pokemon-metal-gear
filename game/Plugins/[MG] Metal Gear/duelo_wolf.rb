@@ -1,10 +1,11 @@
 #===============================================================================
 # Pokemon Metal Gear: el duelo de francotiradores con Sniper Wolf en el Pasillo subterraneo (MGS1, cap. 14), sin combate.
 # Con un Pokemon que pueda disparar tan lejos (que lleve el Telescopio o tenga Francotirador), al borde de la carretera (la fila de
-# debajo de su rejilla, hasta el saliente, mire a donde mire: MGAction, "A Enviar a ..."), Snake lo envia (su animacion, la de las MO) y va a cubrirse tras el muro (MGWolf::COVER,
-# mirando hacia abajo). Se maneja al Pokemon (MGPokeRun, como en el suelo electrificado; por la carretera hasta su final): con A saca la
-# mira y con B vuelve con Snake. Con la mira (en primera persona: la camara va con ella por la pasarela de la torre; la cruceta la mueve,
-# con el pulso) A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint).
+# debajo de su rejilla, hasta el saliente, mire a donde mire: MGAction, "A Enviar a ..."), Snake lo envia (su animacion, la de las
+# MO): sale en la rejilla, en medio de la carretera, y Snake va andando a cubrirse tras el muro (MGWolf::COVER, mirando hacia abajo).
+# Se maneja al Pokemon (MGPokeRun, como en el suelo electrificado; por la carretera hasta su final): con A saca la mira y con B vuelve
+# con Snake. Con la mira (en primera persona: la camara va con ella por la pasarela de la torre; la cruceta la mueve, con el pulso)
+# A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint).
 # Wolf, con su Inteleon al lado, se esconde tras las columnas de la pasarela (se ve su vaho, como en MGS1), se asoma, apunta (el
 # destello de su mira) y el Inteleon dispara: el Pokemon enviado (solo el) pierde 1/6 y puede caer: vuelve con Snake (para seguir, el
 # Telescopio a otro); sin nadie en pie, GAME OVER (al continuar, otra vez). Fuera de la mira, Wolf vigila la carretera como siempre
@@ -27,7 +28,8 @@ module MGWolfDuel
   HIT = 1.0 / 6
   MAX_HITS = 3
   SEND_X, SEND_Y = 9..21, 37          # la fila de debajo de la rejilla del borde de la carretera, hasta el saliente: desde ella, mire a donde
-  #                                     mire, se envia al Pokemon
+  #                                     mire, se envia al Pokemon...
+  OUT = [13, 36]                      # ...que sale en esa rejilla, en medio de la carretera
   SHOT_SE = "Anim/PRSFX- Hydro Pump"  # (el de Disparo Certero)
   module_function
 
@@ -54,7 +56,8 @@ module MGWolfDuel
     pk = shooter or return
     @sending = true
     pbHiddenMoveAnimation(pk)                                              # (como una MO de Pokemon, igual que en el suelo electrificado)
-    MGPokeRun.start(pk, MGWolf::COVER + [2])                              # (y Snake, a cubrirse tras el muro, mirando hacia abajo)
+    MGPokeRun.start(pk, MGWolf::COVER + [2], at: OUT)                     # (sale en medio de la carretera; Snake va andando a cubrirse tras el
+    $game_player.turn_up                                                   #   muro y se queda mirando hacia abajo)
   ensure
     @sending = false
   end
