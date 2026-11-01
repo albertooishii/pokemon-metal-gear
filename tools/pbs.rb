@@ -314,6 +314,11 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = GRIMER,14
   Pokemon = KOFFING,15
   #-------------------------------
+  [GENOMESOLDIER,Zulu]
+  LoseText = Los rayos te han delatado... pero no ha bastado.
+  Pokemon = MAGNETON,24
+  Pokemon = GOLBAT,24
+  #-------------------------------
   [OCELOT,Ocelot]
   LoseText = Mmm, no está nada mal...
   Pokemon = SHINX,12

@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 from sotano import Floor, OUT, A, hexc, lerp, ramp, periodic, cells, SLAB
 from hangar_rooms import Room
 from paintlib import dither_levels, rng
+from nieve import drum
 
 W, H = 40, 58
 F = Floor(W, H); R = F.R
@@ -109,14 +110,19 @@ for (dx, yb), lv in [(d_, r[2]) for d_, r in zip(ROOM_DOORS, ROOMS)] + [(DOOR4, 
 def shelf(x, y, goods): Room.shelf(F, x, y, 2, rows=1, rise=32, goods=goods)
 def wood(x, y, n, dx=4): Room.wood_crates(F, x, y, 1, 1, stack=n, dx=dx)
 (ax, ay), (bx_, by_), (cx, cy), (dx_, dy), (ex, ey), (fx, fy) = [(x, y + 3) for x, y, _ in ROOMS]
-shelf(ax + 1, ay, "ammo"); Room.steel_boxes(F, ax + 5, ay - 1, 2)                       # nivel 5: estanteria y cajas de acero
+# nivel 5, la del Telescopio (MGS1: la del PSG-1): al fondo, a la izquierda, un bidon quimico grande (los tanques de MGS1); el resto,
+# despejado para sus dos rayos infrarrojos (infrarrojos.rb) y, contra el fondo, el maletin y las MT (b2_events.rb)
+sh = Image.new("RGBA", F.obj.size, (0, 0, 0, 0))
+ImageDraw.Draw(sh).ellipse(((ax + 1) * A + 3, (ay + 1) * A - 7, (ax + 3) * A + 1, (ay + 1) * A + 2), fill=(8, 12, 22, 100))   # su sombra
+F.obj.alpha_composite(sh)
+drum(F.d, F.C, (ax + 1) * A + 2, (ax + 3) * A - 3, (ay - 2) * A + 4, (ay + 1) * A - 2); F.blocked |= cells(ax + 1, ay, ax + 2, ay)
 shelf(bx_ + 1, by_, "shells"); wood(bx_ + 5, by_, 2)                               # nivel 1 (el C4 en medio): estanteria y madera
 Room.steel_boxes(F, cx + 1, cy - 1, 2); shelf(cx + 5, cy, "ammo"); wood(cx + 6, cy + 1, 1, -7)   # nivel 3: acero, estanteria y una caja delante
 wood(dx_ + 1, dy, 2); wood(dx_ + 1, dy + 1, 1, -2); shelf(dx_ + 5, dy, "shells")   # nivel 1: pilas de madera y estanteria
 shelf(ex + 1, ey, "ammo"); shelf(ex + 5, ey, "shells"); wood(ex + 1, ey + 1, 1)   # nivel 1: dos estanterias y una caja delante
 Room.steel_boxes(F, fx + 1, fy - 1, 2); wood(fx + 5, fy, 2); wood(fx + 6, fy + 1, 1, -7)   # nivel 2: acero y madera (2 y 1)
 # sombra en el suelo de los maletines (eventos de b2_events.rb: la caja, centrada entre su casilla y la de la izquierda)
-for ex, ey in ((20, 16), (31, 28)): F.shadow(ex * A - 15, (ey + 1) * A - 1, ex * A + 15, 6)   # el C4 y el detector de minas
+for ex, ey in ((20, 16), (31, 28), (9, 16)): F.shadow(ex * A - 15, (ey + 1) * A - 1, ex * A + 15, 6)   # el C4, el detector de minas y el Telescopio
 (l0, l1), (r0, r1) = SIDE                                                       # cuartos de detras del muro del fondo
 Room.shelf(F, l0, 5, 2, rows=1, rise=24, goods="ammo"); Room.steel_boxes(F, l1 - 1, 2, 2)   # izquierda (MGS1: la estanteria a media sala, pegada a la pared izquierda)
 shelf(r0, 3, "ammo"); wood(r1, 3, 1, 1)                                         # derecha: el fondo; delante, sus dos trampillas

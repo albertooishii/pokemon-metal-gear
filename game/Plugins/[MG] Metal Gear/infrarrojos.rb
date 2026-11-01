@@ -1,5 +1,6 @@
 #===============================================================================
-# Pokemon Metal Gear: los rayos infrarrojos de la puerta de carga (MGS1, cap. 7). Cada rayo cruza el pasillo de lado a
+# Pokemon Metal Gear: los rayos infrarrojos de la puerta de carga (MGS1, cap. 7) y de la armeria del Telescopio (B2; MGS1: la del PSG-1,
+# cap. 13: dos rayos fijos a media altura, que se pasan gateando; si saltan, alarma y entra un guardia: MGBeams.alarm!). Cada rayo cruza el pasillo de lado a
 # lado y, a su ritmo, se apaga o se enciende a una de tres alturas: ALTO (se pasa de pie), MEDIO (hay que gatear) o BAJO
 # (no se pasa). Sus postes-emisores, a los dos lados, tienen un piloto por altura: se enciende el de la altura del rayo y,
 # medio segundo antes de encenderse o de cambiar de altura, parpadea el de la que viene. El rayo se ve solo con las gafas termicas o con humo;
@@ -24,11 +25,14 @@ module MGBeams
                            { rows: [13, 13], prog: [[:mid, 2.0], [:off, 1.1], [:low, 1.1], [:off, 1.0]] },
                            { rows: [11, 11], prog: [[:low, 1.2], [:off, 1.0], [:high, 1.4], [:off, 0.8]] },
                            { rows: [9, 9], prog: [[:mid, 1.4], [:low, 1.0], [:off, 1.2], [:high, 1.2]] },
-                           { rows: [5, 7], prog: SWEEP } ] } }
+                           { rows: [5, 7], prog: SWEEP } ] },
+           88 => { x: [6, 11], posts: [88, 200], room: [6, 16, 11, 21], guard: 121, guard_sw: 188, entry: [8, 20],   # (room: solo se ven
+                   beams: [{ rows: [17, 17], prog: [[:mid, 9.0]] }, { rows: [18, 18], prog: [[:mid, 9.0]] }] } }       #   con Snake dentro)
   module_function
 
   def conf = $game_map && MAPS[$game_map.map_id]
-  def off? = (c = conf) && $game_switches[c[:off]]
+  def in_room?(r) = $game_player.x.between?(r[0], r[2]) && $game_player.y.between?(r[1], r[3])
+  def off? = (c = conf) && c[:off] && $game_switches[c[:off]]
   def seen? = MGMines.goggles? || MGCigarettes.active?
 
   # estado de un rayo ahora: [altura o :off, fila (con decimales), altura que avisa (o nil)]
@@ -54,6 +58,21 @@ module MGBeams
       st, r, = state(b)
       (row - r).abs < 0.5 && (st == :low || (st == :mid && !p.mg_crouching?))
     end
+  end
+
+  def trip = conf[:guard] ? alarm! : gas!
+
+  # en la armeria: salta la alarma y entra un guardia por la puerta, a por Snake; si el de antes ya ha caido, vuelve a entrar
+  def alarm!
+    return if (@alarm_until || 0) > System.uptime                      # (mientras sigue tocando el rayo, no otra vez)
+    @alarm_until = System.uptime + 4
+    c = conf; g = $game_map.events[c[:guard]] or return
+    if !(g.mg_guard? && g.mg_guard_active?)
+      %w[A B].each { |k| $game_self_switches[[$game_map.map_id, g.id, k]] = false }
+      $game_switches[c[:guard_sw]] = true; $game_map.refresh
+      g.moveto(*c[:entry]); g.turn_up
+    end
+    g.mg_guard_alert
   end
 
   def gas!
@@ -92,7 +111,7 @@ module MGBeams
 
   def draw
     c = conf
-    return dispose if !c
+    return dispose if !c || (c[:room] && !in_room?(c[:room]))
     l, r = c[:posts]
     if !@sprites                                                       # en la capa del mapa (la de los personajes), con su profundidad
       @bmps = bitmaps((r - l) * 2)
@@ -142,6 +161,6 @@ class Scene_Map
   alias __mg_beams_update update unless method_defined?(:__mg_beams_update) || private_method_defined?(:__mg_beams_update)
   def update(*args)
     __mg_beams_update(*args)
-    MGBeams.gas! if MGBeams.touching?
+    MGBeams.trip if MGBeams.touching?
   end
 end

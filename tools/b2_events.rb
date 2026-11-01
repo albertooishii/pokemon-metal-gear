@@ -20,6 +20,7 @@ SW_B2_DOOR4 = 129                                               # puerta de nive
 SW_OCELOT = 130                                                 # ya ha sido la escena de Ocelot (y el Ninja)
 SW_BAKER = 131                                                  # Baker ha muerto (cap. 5)
 SW_TELESCOPE = 185                                              # el Telescopio, conseguido (pasillo_events SW_PASS_SCOPE)
+SW_B2_LASER = 188                                               # los rayos de la armeria del Telescopio han saltado: entra un guardia (MGBeams)
 BAKER_EV, OCELOT_EV, NINJA_EV = 54, 55, 56
 BAKER_WALL = [B2P["baker"][0] + 2, B2P["ocelot_room"][1] - SY]               # (donde Snake lo deja, apoyado en la pared del fondo)
 
@@ -59,7 +60,7 @@ def b2_events
   ev[58] = item_ball(58, 32, 30, ":TM34")                                      # armeria de nivel 2 (MGS1: el FA-MAS; con la tarjeta de Baker): las armas son MT
   ev[112] = item_ball(112, 29, 30, ":TM23")                                    #   (como en Pokemon, ninguna MT antes de la de Ocelot)
   [[113, 28, 17, :TM47], [114, 31, 17, :TM74], [115, 33, 18, :TM91],          # armeria de nivel 3 (MT de Acero) y de nivel 5 (de tipo Normal):
-   [116, 6, 17, :TM17], [117, 11, 17, :TM90], [118, 10, 18, :TM75]].each { |i, x, y, it| ev[i] = item_ball(i, x, y, ":#{it}") }   #   premio por volver con la tarjeta
+   [116, 10, 16, :TM17], [117, 11, 16, :TM90], [118, 11, 18, :TM75]].each { |i, x, y, it| ev[i] = item_ball(i, x, y, ":#{it}") }   #   premio por volver con la tarjeta
   ev[110] = chest(110, 31, 28, B2, ":MINEDETECTOR", "chest_detector"); ev[111] = chest_side(111, 30, 28, B2, 110)   #   y el detector de minas (MGS1, cap. 7)
   ev[119] = chest(119, 9, 16, B2, ":ZOOMLENS", "chest_telescope", after: proc {   # el Telescopio (MGS1: el PSG1, en la armeria de nivel 5),
     switch SW_TELESCOPE, true                                                   #   al fondo: para el Pasillo subterraneo. Al cogerlo llama el
@@ -68,6 +69,7 @@ def b2_events
     script "MGCodec.close"
   })
   ev[120] = chest_side(120, 8, 16, B2, 119)
+  ev[121] = guard(121, 8, 20, "Zulu", 8, nil, switch: SW_B2_LASER)            # el que entra si saltan sus rayos (infrarrojos.rb, MGBeams.alarm!)
   # guardias de la Armeria: uno sube y baja por el pasillo del centro; el otro cruza el de en medio
   ev[51] = guard(51, 14, 11, "Romeo", 2, [:down] * 24 + look_after(:down) + [:up] * 24 + look_after(:up))
   ev[52] = guard(52, 3, 23, "Sierra", 6, [:right] * 33 + look_after(:right) + [:left] * 33 + look_after(:left))
