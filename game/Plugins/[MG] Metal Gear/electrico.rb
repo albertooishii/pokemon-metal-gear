@@ -192,7 +192,7 @@ module MGPokeRun
     if (e = stand)
       e.moveto(p.x, p.y); e.instance_variable_set(:@character_name, p.character_name); e.direction = p.direction
       e.through = false; e.opacity = 255
-      MGDetour.run(e, sx, sy, 4, face: sd) if [sx, sy] != [p.x, p.y]
+      MGDetour.run(e, sx, sy, 3, face: sd) if [sx, sy] != [p.x, p.y]      # (andando, como Snake: 3; 4 es correr)
     end
     p.instance_variable_set(:@charsetData, nil); p.mg_set_crouch(false)  # (el Pokemon, de pie)
     pbSEPlay("Battle recall"); pk.play_cry rescue nil                    # (sale de su Poke Ball ahi, o una casilla por delante de Snake, o al lado)
@@ -226,7 +226,7 @@ module MGPokeRun
     e = stand or return finish
     p = $game_player
     y += 1 if [p.x, p.y] == [x, y]
-    MGDetour.walk(e, x, y)
+    MGDetour.walk(e, x, y, 3)                                             # (andando, no corriendo)
     e.turn_toward_player
     pbSEPlay("Battle recall")
     $PokemonGlobal.mg_pokerun = nil
