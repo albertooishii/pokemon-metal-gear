@@ -714,3 +714,16 @@ class Game_Event
     super
   end
 end
+
+#===============================================================================
+# Los objetos cuyo dibujo depende de su direccion (puertas, cajas, taquillas, muros de cemento) no se giran hacia Snake al usarlos:
+# Essentials gira el evento hacia el jugador (Game_Character#lock) y, desde dentro, la hoja de una puerta se veia abierta
+#===============================================================================
+class Game_Event
+  NO_TURN = /\A(door_|chest_|taquilla|c4_wall)/
+  alias __mg_noturn_lock lock unless method_defined?(:__mg_noturn_lock) || private_method_defined?(:__mg_noturn_lock)
+  def lock
+    return minilock if @character_name =~ NO_TURN
+    __mg_noturn_lock
+  end
+end

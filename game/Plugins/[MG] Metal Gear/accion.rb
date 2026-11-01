@@ -32,7 +32,8 @@ module MGAction
   end
 
   def name(ev) = ev.name.dup.force_encoding(Encoding::UTF_8)
-  def usable?(ev) = ev.list && ev.list.length > 1                    # (una puerta ya abierta, p. ej., no tiene nada que hacer: sin aviso)
+  def usable?(ev) = ev.list&.any? { |c| ![0, 108, 408].include?(c.code) }   # (una puerta ya abierta, p. ej., no tiene nada que hacer, aunque
+  #                                                                       lleve una nota, como "se cierra": sin aviso)
   # Caja-cofre (dos casillas: el evento con dibujo y el de su izquierda, que abre la misma)
   def chest_of(ev) = !["", "door_block"].include?(ev.character_name) ? ev : $game_map.events.values.find { |c| c.name == "Caja" && !["", "door_block"].include?(c.character_name) && c.y == ev.y && c.x == ev.x + 1 }                     # (los nombres con tilde vienen del mapa en binario)
 
