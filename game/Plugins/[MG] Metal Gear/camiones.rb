@@ -4,16 +4,21 @@
 # carga depende de donde se subio Snake (la de cada sitio: el interruptor CARGO, tools/truck_events.rb; viajando no cambia). Cada
 # caja lleva escrito su destino: A, el Helipuerto; B, el Almacen (C, el campo nevado, cuando exista). Dentro del camion, metido en la
 # caja de otro destino y quieto un rato, un soldado sube a la cabina y lo lleva hasta alli: Snake sigue en el mismo sitio y, al bajar,
-# esta en el otro. Y fuera, metido en una caja junto al camion, si un guardia de ronda la ve o se topa con ella, la coge y la sube al
+# esta en el otro. Y fuera, metido en una caja cerca del camion, si un guardia de ronda la ve o se topa con ella, la coge y la sube al
 # camion (ahi, en la caja y quieto, ni pegado a el le descubre: MGTruck.loading?, sigilo.rb).
 # Los sonidos, los del camion de la mudanza de Pokemon Esmeralda (tools/sonidos_camion.py): la puerta, el motor (en bucle) y el frenazo.
 #===============================================================================
 module MGTruck
   TRUCK = 79                                                        # el camion por dentro (tools/truck_events.rb)
-  PLACES = { 77 => [:CARDBOARDBOXA, 21, 16, [20, 11, 22, 15]],      # donde puede estar => la caja que lleva hasta alli, la casilla al pie
-             92 => [:CARDBOARDBOXB, 31, 20, [30, 14, 32, 18]] }     #   de su rampa (la de bajar) y el camion (tools/layout_heli.py y
-  NEAR = 4                                                          #   almacen_blocks.py TRUCK); junto al camion: a NEAR casillas o menos
+  PLACES = { 77 => [:CARDBOARDBOXA, 21, 16, [16, 7, 26, 19]],       # donde puede estar => la caja que lleva hasta alli, la casilla al pie
+             92 => [:CARDBOARDBOXB, 31, 20, [27, 11, 36, 27]] }     #   de su rampa (la de bajar) y la zona en la que un guardia sube la caja:
+  #                                                                   en el Helipuerto, a 4 casillas o menos del camion (tools/layout_heli.py
+  #                                                                   TRUCK); en el almacen, todo el pasillo del camion, el de la ronda del
+  #                                                                   soldado que le da vueltas (almacen_blocks.py LANE, almacen_events.rb)
   INSIDE = [4, 9]                                                   # dentro, la casilla de subir
+  NOTICE = 6                                                        # una caja en la zona: el guardia de ronda se fija en ella si la tiene de
+  #                                                                   frente o a NOTICE casillas o menos, sin nada en medio (asi, el que da
+  #                                                                   vueltas al camion la encuentra siempre)
   DRIVE_WAIT = 3.0                                                  # segundos quieto en la caja para que arranque
   CARGO = 196                                                       # Snake se ha subido en el almacen: su carga (si no, la del Helipuerto)
   module_function
@@ -26,7 +31,7 @@ module MGTruck
     $game_switches[CARGO] = place == 92; $game_map.need_refresh = true
   end
   def place(map_id) = map_id == TRUCK ? at : map_id                 # (dentro del camion, el sitio donde esta: su alerta, sus llamadas)
-  def near?(p, (x0, y0, x1, y1)) = [x0 - p.x, 0, p.x - x1].max <= NEAR && [y0 - p.y, 0, p.y - y1].max <= NEAR
+  def near?(p, (x0, y0, x1, y1)) = p.x.between?(x0, x1) && p.y.between?(y0, y1)
   def loading?(p = $game_player) = p.mg_boxed_still? && MGAlert.phase == :normal && (pl = PLACES[$game_map&.map_id]) && near?(p, pl[3]) ? true : false
 
   def update
@@ -38,11 +43,12 @@ module MGTruck
       return @still = nil if @still[0, 2] != [p.x, p.y]
       dest = PLACES.find { |_, (box, *)| box == p.mg_box_item }&.first
       drive(dest) if dest && dest != at && now - @still[2] >= DRIVE_WAIT
-    elsif loading?
-      g = $game_map.events.values.find do |e|                           # un guardia de ronda que tiene la caja a la vista o se topa con ella
+    elsif loading? && now >= (@retry_at || 0)                       # (si un guardia no ha llegado a la caja, un rato sin probar)
+      g = $game_map.events.values.find do |e|                           # un guardia de ronda que se topa con la caja o la tiene a la vista
         dx, dy = p.x - e.x, p.y - e.y
         e.mg_guard? && e.mg_guard_active? && e.mg_guard_state == :patrol && !e.moving? &&
-          (dx.abs + dy.abs <= 1 || (MGGuard.in_cone?(e.direction, dx, dy, e.mg_guard?, false) && MGGuard.clear_ray?($game_map, e.x, e.y, p.x, p.y)))
+          (dx.abs + dy.abs <= 1 || ((dx.abs + dy.abs <= NOTICE || MGGuard.in_cone?(e.direction, dx, dy, e.mg_guard?, false)) &&
+                                    MGGuard.clear_ray?($game_map, e.x, e.y, p.x, p.y)))
       end
       carry(g) if g
     end
@@ -69,8 +75,8 @@ module MGTruck
     p = $game_player
     to = [[0, 1], [0, -1], [-1, 0], [1, 0]].map { |dx, dy| [p.x + dx, p.y + dy] }
            .select { |x, y| $game_map.passable?(x, y, 0) }.min_by { |x, y| (x - g.x).abs + (y - g.y).abs }
-    return if !to
-    MGDetour.walk(g, *to, 3); g.turn_toward_player
+    return @retry_at = now + 8 if !to || !MGDetour.walk(g, *to, 3, timeout: 6)   # (si no llega hasta la caja, lo deja y sigue su ronda)
+    g.turn_toward_player
     pbMessage(_INTL("Soldado: ¿Y esta caja? Alguien la ha dejado aquí tirada..."))
     pbMessage(_INTL("Soldado: Al camión con ella."))
     pbSEPlay("GUI storage pick up")

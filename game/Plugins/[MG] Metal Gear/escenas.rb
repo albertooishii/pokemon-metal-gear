@@ -153,14 +153,16 @@ module MGDetour
 
   # speed: otra velocidad mientras anda (p. ej. 2, Snake entrando sigiloso): una ruta forzada que solo la fija y espera (si no, al jugador
   # le vuelve la suya en cada paso), mientras los pasos se dan seguidos, con su animacion; al acabar, la de antes. follow: la camara le
-  # sigue (alguien que se va corriendo hasta la puerta)
-  def walk(ev, tx, ty, speed = nil, follow: false)
+  # sigue (alguien que se va corriendo hasta la puerta). timeout: segundos como mucho (si se atasca, lo deja: devuelve si ha llegado)
+  def walk(ev, tx, ty, speed = nil, follow: false, timeout: nil)
     if speed
       old = ev.move_speed
       ev.force_move_route(route([RPG::MoveCommand.new(29, [speed]), RPG::MoveCommand.new(15, [30])], true))
     end
+    t0 = System.uptime
     loop do
       Graphics.update; Input.update; pbUpdateSceneMap
+      break if timeout && System.uptime - t0 > timeout
       if follow
         $game_map.display_x, $game_map.display_y = MGCam.target(ev.real_x.to_f / Game_Map::REAL_RES_X, ev.real_y.to_f / Game_Map::REAL_RES_Y).map(&:round)
       end
@@ -169,6 +171,7 @@ module MGDetour
       break if !d
       ev.move_generic(d)
     end
+    ev.x == tx && ev.y == ty
   ensure
     ev.force_move_route(route([RPG::MoveCommand.new(29, [old])], false)) if speed   # (fin de la ruta, con la velocidad de antes: una vacia
                                                                          #   no se acaba nunca)
