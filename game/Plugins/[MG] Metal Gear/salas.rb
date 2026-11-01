@@ -83,10 +83,13 @@ module MGBehind
   module_function
 
   def prio(m, x, y) = (0..2).map { |l| m.priorities[m.data[x, y, l]] || 0 }.max
+  # lo que la tapa desde el suelo: lo del aire (capa 2 con prioridad 5: cables, lo de abajo del marco de las puertas, sotano.lintel_air) pasa
+  # por encima de quien esta debajo, no le esconde
+  def cover(m, x, y) = (0..2).map { |l| (p = m.priorities[m.data[x, y, l]] || 0) == 5 && l == 1 ? 0 : p }.max
   # la columna de su casilla si algo la tapa (no en una pasarela del 2F: el suelo de los puentes tiene prioridad para pasar por debajo)
   def covered_x(ch)
     m = $game_map; cx = (ch.real_x.to_f / Game_Map::REAL_RES_X).round
-    return nil if !m || !m.valid?(cx, ch.y) || prio(m, cx, ch.y) == 0 || (MGLevel.map? && MGLevel.upper?(ch))
+    return nil if !m || !m.valid?(cx, ch.y) || cover(m, cx, ch.y) == 0 || (MGLevel.map? && MGLevel.upper?(ch))
     cx
   end
   def covered?(ch) = !covered_x(ch).nil?                                      # (tapado: tampoco su sombra)

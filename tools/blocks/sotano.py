@@ -176,15 +176,20 @@ class Floor:
             self.obj.paste((0, 0, 0, 0), (x * A, Y0 + 2, (x + 1) * A, Y1 - 2))  # el hueco: se ve el suelo
             for hy in (Y0 + 6, Y1 - 7): R(x * A - 3, hy, x * A - 1, hy + 3, "#3f494f")
             R(x * A, Y0 + 2, (x + 1) * A, Y0 + 5, (8, 12, 22, 110))             # sombra del dintel en el hueco
+            self.lintel_air(x * A, (x + 1) * A, yb)
         return {(x, yb - k) for x, yb in doors for k in range(3)}
+
+    def lintel_air(self, X0, X1, yb):                                           # lo del marco de arriba que baja a la fila de la hoja (sin prioridad: Snake se
+        box = (X0, (yb - 1) * A, X1, (yb - 1) * A + 2)                          #   pintaba encima), tambien en el aire (prioridad 5): tapa a quien pasa
+        self.air.paste(self.obj.crop(box), box[:2])
 
     DOOR5_WOOD = ("#6a5030", "#b8955a")                                         # (el marco de madera clara de la puerta 5: MGS1, puerta doble dorada)
     def wood_hole(self, x, yb, frame="#3a2117", lite="#865640"):                # hueco de dos de ancho (x, pie): el suelo de detras y el marco de madera
-        R = self.R; X0, X1, Y0 = x * A, (x + 2) * A, (yb - 1) * A + 2           # (el travesano, entero en el dintel, que tiene prioridad: tapa a quien pasa;
-        self.obj.paste((0, 0, 0, 0), (X0, Y0, X1, (yb + 1) * A))                 #   debajo, el canto oscuro del marco, como en las de acero; el hueco, del
-        R(X0 - 3, Y0 - 6, X0, (yb + 1) * A, frame); R(X1, Y0 - 6, X1 + 3, (yb + 1) * A, frame)   #   alto de las hojas: door_full.py)
-        R(X0 - 3, Y0 - 6, X1 + 3, Y0 - 2, lite); R(X0, Y0 - 2, X1, Y0, frame)
+        R = self.R; X0, X1, Y0 = x * A, (x + 2) * A, (yb - 1) * A + 2
+        self.obj.paste((0, 0, 0, 0), (X0, Y0, X1, (yb + 1) * A))
+        R(X0 - 3, Y0 - 4, X0, (yb + 1) * A, frame); R(X1, Y0 - 4, X1 + 3, (yb + 1) * A, frame); R(X0 - 3, Y0 - 4, X1 + 3, Y0, lite)
         R(X0, Y0, X1, Y0 + 3, (8, 12, 22, 110))                                 # sombra del dintel en el hueco
+        self.lintel_air(X0, X1, yb)
 
     def broken_gaps(self, doors, lintel=True):                                  # huecos abiertos con explosivo: sin marco, bordes rotos
         R = self.R                                                              # (lintel=False: de arriba abajo, en un muro grueso)
