@@ -49,11 +49,12 @@ class Cmds
   end
   # Puertas como en Essentials: al entrar, Snake camina hasta el umbral, desaparece y la pantalla se funde a negro;
   # al salir, sonido de puerta y fundido. El traslado va sin fundido propio (lo hace el tono de pantalla).
-  def door_enter(map, x, y, dir, animated: false)
+  # (step: hacia donde se cruza la puerta; door: el evento de la hoja animada, 0 = este)
+  def door_enter(map, x, y, dir, animated: false, step: :up, door: 0)
     se "Door enter"
-    move(0, [:turn_left, [:wait, 1], :turn_right, [:wait, 1], :turn_up, [:wait, 1]]) if animated   # se abre (fases)
-    move(-1, [:through_on, :up, :through_off])
-    move(0, [:turn_right, [:wait, 1], :turn_left, [:wait, 1], :turn_down]) if animated   # y se cierra
+    move(door, [:turn_left, [:wait, 1], :turn_right, [:wait, 1], :turn_up, [:wait, 1]]) if animated   # se abre (fases)
+    move(-1, [:through_on, step, :through_off])
+    move(door, [:turn_right, [:wait, 1], :turn_left, [:wait, 1], :turn_down]) if animated   # y se cierra
     script "$game_player.transparent = true"
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
     script "$game_player.transparent = false"
@@ -73,6 +74,8 @@ def cmds(&b) = (x = Cmds.new; x.instance_eval(&b); x.done)
 # ruta: [:down, :down, [:wait, 40], [:jump, 0, 0], ...]; skippable: false, si algo le corta el paso espera (no se descoloca)
 MOVES = { down: 1, left: 2, right: 3, up: 4, backward: 13, turn_down: 16, turn_left: 17, turn_right: 18, turn_up: 19, through_on: 37, through_off: 38, dir_fix_on: 35, dir_fix_off: 36, walk_anim_on: 31, walk_anim_off: 32, on_top_on: 39, on_top_off: 40 }
 ARG_MOVES = { wait: 15, speed: 29, opacity: 42, jump: 14 }   # [:wait, n], [:speed, n], [:opacity, n], [:jump, x, y]
+# puertas de hoja (sus 4 fases, una por fila del charset: door_b1, door_cell, door_side...): se abre (la hoja se mete en el muro) y se cierra
+OPEN_LEAF, CLOSE_LEAF = [:turn_left, [:wait, 2], :turn_right, [:wait, 2], :turn_up], [:turn_right, [:wait, 2], :turn_left, [:wait, 2], :turn_down]
 def route(steps, repeat: true, skippable: true)
   r = dup(MR)
   l = steps.map { |s| s.is_a?(Array) ? set(MC_CLASS.allocate, code: ARG_MOVES.fetch(s[0]), parameters: s[1..]) : set(MC_CLASS.allocate, code: MOVES.fetch(s), parameters: []) }

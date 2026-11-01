@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw
 from papelera import bw_bin
 from fr_muebles import office_chair
 from sotano import Floor, OUT, A, hexc, lerp, cells, SLAB, CELLF, WCF, CAP, CAP_EDGE, CAP_LITE
+from hangar_rooms import Room
 
 W, H = 28, 27; AW, AH = W * A, H * A
 F = Floor(W, H); G, obj, d = F.G, F.obj, F.d; R, O, C, shadow, paint = F.R, F.O, F.C, F.shadow, F.paint
@@ -33,7 +34,8 @@ FACES = [  # x0, x1, fila del pie (la cara ocupa las 3 filas hasta el), tipo
     (11, 26, 21, "steel")]                                                      # muro sur del bloque (al pasillo)
 CAPS = [(4, 4, 0, 25), (11, 11, 0, 18), (18, 18, 0, 6), (25, 27, 0, 18), (27, 27, 19, 25)]   # muros verticales por arriba: x0, x1, y0, y1
 LIFT = (7, 8)                                                                   # ascensor (hojas: evento door_lift)
-DOOR6 = (5, 3)                                                                  # puerta con tarjeta a otra zona (nivel 6): hueco con marco
+SIDE6 = (4, 7)                                                                  # puerta 6 (nivel 6, a la sala de tortura: MGS1): salida lateral de B/N en
+                                                                                #   el muro izquierdo (filas 7-8), reflejo de la de la sala (Floor.side_exit)
 DOOR1 = (13, 21)                                                                # puertas del mismo mapa (x, fila del pie): hueco de toda la
 CELL_DOORS = [(16, 9), (23, 9)]                                                 # altura; cerradas, la hoja (evento) hace de muro
 WC_DOOR = (22, 14)                                                              # la del lavabo (sin llave)
@@ -45,7 +47,7 @@ WC_TOILET, WC_SINK = (24, 16), (20, 15)                                         
 DESK = (12, 12, 4)                                                              # mesa del vigilante: x, y, ancho (2 filas)
 CHAIR = (14, 14)                                                                # silla del vigilante, delante del monitor
 BINS = [(16, 4), (23, 4), (20, 18)]                                                     # papeleras (la del Jefe DARPA guarda una Racion; la de ella, vacia)
-FLOOR = CORR | CELL_A | CELL_M | OPEN | WC_ROOM | set(GAPS) | BEHIND
+FLOOR = CORR | CELL_A | CELL_M | OPEN | WC_ROOM | set(GAPS) | BEHIND | cells(SIDE6[0], SIDE6[1], SIDE6[0], SIDE6[1] + 1)
 
 # =============================== SUELOS ===============================
 paint((CORR | OPEN | cells(12, 19, 24, 20) | cells(19, 12, 19, 18)) - WC_ROOM, SLAB); paint(CELL_A | CELL_M | cells(12, 7, 24, 8), CELLF); paint(WC_ROOM | cells(20, 19, 24, 20), WCF)
@@ -68,13 +70,10 @@ blocked.update(cells(4, 26, 27, 26))
 
 F.lift(LIFT, 3, 1)                                                              # ascensor (en el B1 se ilumina B1)
 
-# puerta 6 (a otra zona): marco y hueco oscuro (la hoja es el evento door_slide) y lector; la 1 solo lleva el lector
-reader = F.reader
-X0, X1, Y1 = DOOR6[0] * A, (DOOR6[0] + 1) * A, (DOOR6[1] + 1) * A; Y0 = Y1 - 27
-R(X0 - 3, Y0 - 3, X1 + 3, Y1, "#2a3137"); R(X0 - 3, Y0 - 3, X1 + 3, Y0 - 2, "#7b8a98")
-R(X0 + 1, Y0, X1 - 1, Y1, "#0d1116"); R(X0 + 1, Y0, X1 - 1, Y0 + 4, "#1b2228"); reader(X1, Y0)
-reader((DOOR1[0] + 1) * A + 2, (DOOR1[1] + 1) * A - 27)
-F.caps(CAPS)                                                                    # (el marco de la 6 queda bajo la esquina del muro)
+F.reader((DOOR1[0] + 1) * A + 2, (DOOR1[1] + 1) * A - 27)                       # el lector de la puerta 1
+F.caps(CAPS)
+F.side_exit(*SIDE6, SLAB, left=True, door=True)                                 # la puerta 6, con su corredera (tools/door_side.py) y la placa
+Room.plaque(F, SIDE6[0] * A + 4, (SIDE6[1] - 2) * A + 2, 6)
 
 # escalerilla al conducto: sube por el muro sur del bloque y pasa por encima de su borde hasta la trampilla de la tapa
 # (una casilla mas alta que el muro); de la trampilla sale el conducto, que sube por el muro este y gira por encima de
@@ -159,7 +158,7 @@ hd.rectangle((X0 + 2, Y0 + 4, X1 - 3, Y1 - 2), fill=C("#7fb6b4")); hd.line((X0 +
 HOLE_TILE = np.asarray(hole_im)[0:A, gx * A:(gx + 1) * A].copy()
 TSNAME = "Shadow Moses B1"
 n = F.save("b1", TSNAME, WALK, {"duct_hole_jefe": HOLE_TILE}, {"duct_hole_x": DUCT_GRATES["jefe"]})
-pts = {"lift": [(x, 3) for x in LIFT], "lift_arrive": [(x, 4) for x in LIFT], "door6": DOOR6, "door1": DOOR1, "cell_doors": CELL_DOORS,
+pts = {"lift": [(x, 3) for x in LIFT], "lift_arrive": [(x, 4) for x in LIFT], "side_exit": [SIDE6, (SIDE6[0], SIDE6[1] + 1)], "side_door": (SIDE6[0] - 1, SIDE6[1] + 1), "door1": DOOR1, "cell_doors": CELL_DOORS,
        "ladder": LADDER, "ladder_foot": (LADDER[0], LADDER[1] + 1), "beds": BEDS, "wcs": WCS, "bins": BINS, "wc_door": WC_DOOR, "wc_toilet": WC_TOILET}
 json.dump(pts, open(OUT + "b1_points.json", "w"))
 print(f"B1: {n} tiles, {len(WALK)} casillas transitables")

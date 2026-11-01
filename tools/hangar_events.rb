@@ -38,8 +38,6 @@ def buried_item(id, x, y, item, qty = 1)
                                        page(self_sw: "A")])
 end
 
-OPEN_LEAF = [:turn_left, [:wait, 2], :turn_right, [:wait, 2], :turn_up]   # la hoja se mete en el muro (door_b1 / door_cell)
-
 # Puerta del mismo mapa (hueco del alto de Snake, B1 y B2): la hoja (evento de abajo) y, con block_gap, dos casillas
 # transparentes que cierran el resto del hueco (las celdas: no se entra en el hueco desde dentro); las tres abren igual.
 # Sin block_gap, desde el otro lado del muro (pasando por detras de su cara) se llega hasta la misma hoja.

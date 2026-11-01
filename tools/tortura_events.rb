@@ -7,13 +7,15 @@
 #     Despues, la llamada de Raven; al "Te quedaras al mando, Ocelot" Liquid se vuelve hacia Snake y se le acerca; al hablar de Baker y
 #     Octopus se da la vuelta y baja, y sale por la puerta. Wolf va ante Snake y se va por la derecha (al "a veces se enamora"); Ocelot se
 #     pone ante Snake, y al "Si no, da igual" va despacio al ordenador; tras explicar su juego se vuelve hacia el y a negro.
-#   - Pendiente: el minijuego de la tortura (como en MGS1), la puerta de la derecha y el maletin con las cosas de Snake (de momento, solo se ve).
+#     Wolf sale por la salida de la derecha (como en B/N, con su corredera de nivel 6: Room.side_exit, tools/door_side.py).
+#   - Pendiente: el minijuego de la tortura (como en MGS1) y el maletin con las cosas de Snake (de momento, solo se ve).
 require_relative "evlib"
+require_relative "b1_events"              # B1, B1P (su puerta 6 da a la salida de la derecha)
 TORTURA = 100
 TP = JSON.parse(File.read("work/blocks/tortura_points.json"))
-TORT_W = 14                                          # (el ancho de la sala, tortura_blocks.py W)
-SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T = 1, 2, 3, 4, 5, 6
-WOLF_EXIT = [12, 7]                                  # (Wolf se va por el muro de la derecha: alli ira su puerta, aun sin dibujar)
+WOLF_X = 12                                          # (Wolf, ante el armario de la derecha: tortura_blocks.py, armarios en 11 y 12)
+SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7
+WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 
@@ -23,7 +25,7 @@ def tortura_events
   ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true)])   # (sin la parte de arriba del traje: tools/snake_atado.py)
   cx, cy = TP["console"]                                                       # Liquid, delante de la maquina, mirandole; Ocelot, ante la consola de
   { LIQUID_T => ["Liquid", "liquid", mx, my + 2], OCELOT_T => ["Ocelot", "ocelot_sin_mano", cx, cy + 1],   #   arriba a la izquierda, y Wolf, ante los
-    WOLF_T => ["Wolf", "sniper_wolf", TORT_W - cx, cy + 1] }.each do |id, (name, g, x, y)|        #   armarios de arriba a la derecha
+    WOLF_T => ["Wolf", "sniper_wolf", WOLF_X, cy + 1] }.each do |id, (name, g, x, y)|        #   armarios de arriba a la derecha
     ev[id] = event(id, name, x, y, [page(graphic: g, dir: 8)])
   end
   # al llegar (la pantalla, aun en negro: las voces de la oscuridad, en el Pasillo): Snake no se ve ni se mueve (esta dentro de la
@@ -90,9 +92,11 @@ def tortura_events
     say "Wolf: Tu chica sigue viva en este mundo..."
     say "Snake: ¿Meryl?"
     say "Wolf: Ya nos veremos... guaperas."
-    script "MGDetour.walk(#{ev_(WOLF_T)}, #{WOLF_EXIT[0]}, #{WOLF_EXIT[1]}, 2); #{ev_(WOLF_T)}.turn_right"   # (hacia la puerta de la derecha)
+    script "MGDetour.walk(#{ev_(WOLF_T)}, #{WOLF_EXIT[0]}, #{WOLF_EXIT[1]}, 2); #{ev_(WOLF_T)}.turn_right"   # (al felpudo de la salida de la derecha)
     say "Ocelot: Oh... una vez elige víctima ya no piensa en ninguna cosa más."
-    se "Door exit"; script "MGScene.vanish(#{WOLF_T}, 0.3)"       # (abre la puerta y se va: la puerta de la derecha, aun sin dibujar)
+    se "Door enter"; move DOOR_T, OPEN_LEAF                       # (abre la corredera y se va)
+    move_nowait WOLF_T, [:through_on, [:speed, 2], :right]; script "MGScene.vanish(#{WOLF_T}, 0.5)"
+    se "Door exit"; move DOOR_T, CLOSE_LEAF
     say "Ocelot: Y a veces incluso se enamora de ellas antes de acabar con su vida."
     script "MGDetour.walk(#{ev_(OCELOT_T)}, #{mx}, #{my + 2}, 2); #{ev_(OCELOT_T)}.turn_up"   # (a donde estaba Liquid, ante Snake)
     say "Ocelot: Por fin los dos solos. ¿Cómo te sientes, eh?"
@@ -128,6 +132,15 @@ def tortura_events
   }), page(self_sw: "A")])
   # el maletin con las cosas de Snake (MGS1: de tapa roja), al fondo a la izquierda, contra la pared, entre la consola y la maquina
   ev[CASE_T] = event(CASE_T, "Maletin de Snake", cx + 2, cy - 1, [page(graphic: "chest_snake")])
+  # la corredera (tools/door_side.py), de nivel 6, al B1 (su puerta 6, en el muro izquierdo junto al ascensor: MGS1): se sale andando hacia
+  # ella desde el felpudo (como en B/N); la otra casilla del hueco, transparente, hace lo mismo
+  use = cmds {
+    if_else("pbMGKeycardLevel >= 6", proc { door_enter B1, *B1P["side_exit"][1], 6, animated: true, step: :right, door: DOOR_T },
+      proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." })
+  }
+  dx, dy = TP["side_door"]
+  ev[DOOR_T] = event(DOOR_T, "Puerta", dx, dy, [page(graphic: "door_side", dir: 2, trigger: 1, list: use)])
+  ev[DOOR_T + 1] = event(DOOR_T + 1, "Puerta", dx, dy - 1, [page(graphic: "door_block", dir: 2, trigger: 1, list: use)])
   ev
 end
 def ev_(id) = "$game_map.events[#{id}]"

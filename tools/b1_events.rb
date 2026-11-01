@@ -24,9 +24,15 @@ SW_CUERPO_FUERA, SW_JOHNNY_WC = 140, 141                        # al salir del m
 def b1_events
   ev = {}
   lift_events(ev, [1, 2, 47, 48], 5, -1, [9, 3])                             # cabina detras del muro del fondo (su pared, fuera del mapa)
-  ev[3] = event(3, "Puerta", *B1P["door6"], [page(graphic: "door_slide", dir: 2, list: cmds {   # nivel 6: lleva a otra zona (mas adelante)
-    se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6."
-  })])
+  # la puerta 6 (nivel 6), en el muro izquierdo: a la sala de tortura (MGS1: la Medical Room), a su salida de la derecha; como en
+  # B/N, se sale andando hacia ella desde el felpudo (la corredera, door_side_l, y la otra casilla del hueco, transparente)
+  use6 = cmds {                                                    # (TORTURA y TP: tortura_events.rb, que carga b1.rb)
+    if_else("pbMGKeycardLevel >= 6", proc { door_enter TORTURA, *TP["side_exit"][1], 4, animated: true, step: :left, door: 3 },
+      proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." })
+  }
+  dx, dy = B1P["side_door"]
+  ev[3] = event(3, "Puerta", dx, dy, [page(graphic: "door_side_l", dir: 2, trigger: 1, list: use6)])
+  ev[54] = event(54, "Puerta", dx, dy - 1, [page(graphic: "door_block", dir: 2, trigger: 1, list: use6)])
   x, yb = B1P["door1"]
   card_door(ev, 4, x, yb, 1, SW_B1_DOOR1, 49)
   wx, wyb = B1P["wc_door"]                                         # la del lavabo, sin llave (se llega por detras de su muro)

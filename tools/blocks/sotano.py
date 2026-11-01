@@ -375,6 +375,27 @@ class Floor:
                 if d_ < 0.62: self.G[py, px] = hexc("#6a2a28")
                 elif d_ < 1.0: self.G[py, px] = hexc("#4a1d1f")
 
+    # salida lateral como en B/N (las garitas; la de las salas de hangar_rooms: Room.side_exit), con los muros del sotano, en el
+    # muro de la izquierda o de la derecha (columna x, tras caps): un entrante de una casilla con el frente de su muro de arriba
+    # (rows filas) y, debajo, dos filas de suelo (y, y+1) con el felpudo a lo largo; el muro de fuera (la columna de al lado) lo
+    # rodea. door: con el paso a oscuras en el muro de fuera, para la corredera (la hoja y su piloto: un evento, tools/door_side.py)
+    def side_exit(self, x, y, tex, left=False, door=False, rows=3):
+        from hangar_rooms import Room
+        R = self.R; o = x - 1 if left else x + 1; X0, X1 = x * A, (x + 1) * A; W0 = y - rows; hole = {(x, y), (x, y + 1)}
+        self.d.rectangle((X0, W0 * A, X1 - 1, (y + 2) * A - 1), fill=(0, 0, 0, 0))   # (fuera la tapa del muro)
+        self.paint(hole, tex); self.blocked -= hole
+        Room.mat(self, X0 + 3, y * A + 2, X1 - 3, (y + 2) * A - 2, vertical=True)
+        self.face(x, x, y - 1, "steel", top=False, rows=rows); self.cap_cells -= cells(x, W0, x, y + 1)   # (con su sombra; no tapa a quien esta delante)
+        self.caps([(o, o, W0 - 1, y + 2)])                                          # el muro de fuera, que empalma sin junta con el de la sala
+        J = X0 if left else X1
+        for yy in (W0 - 1, y + 2): R(J - 3, yy * A, J + 3, (yy + 1) * A, "#2c343a")
+        R(X0 - (2 if left else 0), (y + 2) * A, X1 + (0 if left else 3), (y + 2) * A + 2, CAP_EDGE)   # canto de arriba del muro de debajo
+        if door:
+            OX0 = o * A; self.cap_cells -= cells(o, y - 1, o, y + 1)             # (sin prioridad: no tapa la hoja ni el piloto)
+            n = A - 2 if left else A - 3                                            # el paso, que se pierde en la oscuridad hacia fuera
+            for k in range(n):                                                      #   (entre el canto del lado del entrante y el de fuera)
+                xx = (OX0 + A - 3 - k) if left else (OX0 + 3 + k)
+                R(xx, y * A, xx + 1, (y + 2) * A, lerp("#2a3236", "#0b0e12", k / (n - 1)))
     def reader(self, X1, Y0): self.R(X1 + 4, Y0 + 8, X1 + 10, Y0 + 18, "#26323e"); self.R(X1 + 5, Y0 + 10, X1 + 9, Y0 + 12, "#e35548")
 
     # Lo alto de un mueble (estanteria, pila de cajas, columna) tapa a quien pasa por detras: cada fila que sube sobre su base

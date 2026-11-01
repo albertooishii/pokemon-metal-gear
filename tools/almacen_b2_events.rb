@@ -22,7 +22,6 @@ AB2 = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))
 NINJA_SC, DYING_EV, VICTIM_EV, NINJA_EV, LAB_EV = 100, 101, 102, 103, 104
 DECON_EV = 117                                                   # la camara estanca de Hal (118, 119: sus puertas)
 DECON1_EV = 127                                                  # la del ascensor (128: su puerta; la otra es la del gas)
-CLOSE_LEAF = [:turn_right, [:wait, 2], :turn_left, [:wait, 2], :turn_down]       # (y OPEN_LEAF, hangar_events.rb: la hoja se mete en el muro)
 OPEN_LIFT, CLOSE_LIFT = [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up], [:turn_right, [:wait, 3], :turn_left, [:wait, 3], :turn_down]   # (dos hojas: door_lift)
 def ninja_scene(ev)
   (lx, ly), (dx, dy), (sx, sy) = AB2["doors"]["lab"], AB2["dying"], AB2["smashed"]
