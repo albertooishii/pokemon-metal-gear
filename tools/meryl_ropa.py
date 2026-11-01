@@ -7,6 +7,8 @@ work/backup_sprites/meryl_verde.png).
 Uso: python3 tools/meryl_ropa.py [--install]"""
 import os, shutil, sys, colorsys
 from PIL import Image
+sys.path.insert(0, "tools/gemini")
+from side_head import steady_head                                             # (de lado, la cabeza del quieto en los cuatro pasos)
 def kind(r, g, b):
     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
     if v < 0.14: return "line"
@@ -82,6 +84,7 @@ for dst, keep, out_path, c_, r_, back in JOBS:
     src = keep if keep and os.path.exists(keep) else dst
     im = Image.open(src).convert("RGBA")
     out = recolor(ball(im.copy()) if dst.endswith("Characters/meryl.png") else im, c_, r_, back)
+    if dst.endswith("Characters/meryl.png"): out = steady_head(out)
     if out_path: out.save(out_path)                                          # (las fuentes de la celda: aparte, las usa meryl_cell_views.py)
     elif "--install" in sys.argv:
         if not os.path.exists(keep): shutil.copy(dst, keep)
