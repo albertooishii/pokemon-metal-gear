@@ -1,14 +1,23 @@
-# Interiores del Helipuerto: camion (mapa 79: las Poke Balls = la SOCOM de MGS1) y almacen (mapa 80: granadas aturdidoras).
+# Interiores del Helipuerto: el camion (mapa 79) y el almacen (mapa 80: granadas aturdidoras). El camion es el mismo en el Helipuerto y
+# en el almacen de cabezas nucleares (camiones.rb): se baja donde este aparcado y lleva la carga del sitio donde se subio Snake
 require_relative "evlib"
-TRUCK_OUT = [77, 21, 16, 2]               # al bajar: detras del camion, al pie de su rampa, mirando al sur
+TRUCK_STOPS = { 77 => [21, 16], 92 => [31, 20] }   # donde puede estar (MGTruck::PLACES): al bajar, detras, al pie de su rampa, mirando al sur
+
+TRUCK_CARGO = 196                         # subido en el almacen: su carga (MGTruck::CARGO); si no, la del Helipuerto
+
+# la carga de cada sitio (al subir por su rampa): la del Helipuerto, sin el interruptor; la del almacen, con el
+def cargo(id, x, y, item, qty, nuke)
+  ball = page(graphic: "Object ball", switch: (TRUCK_CARGO if nuke), list: cmds { if_script("pbItemBall(:#{item}, #{qty})") { self_switch "A", true } })
+  event(id, "Item", x, y, (nuke ? [page, ball] : [ball, page(switch: TRUCK_CARGO)]) + [page(self_sw: "A")])
+end
 
 def truck_events
-  m, x, y, d = TRUCK_OUT
+  out = cmds { TRUCK_STOPS.each { |m, (x, y)| if_script("MGTruck.at == #{m}") { door_exit m, x, y, 2 } } }
   {
-    1 => event(1, "Item", 4, 2, [page(graphic: "Object ball", list: cmds { if_script("pbItemBall(:POKEBALL, 5)") { self_switch "A", true } }),
-                                 page(self_sw: "A")]),
-    2 => event(2, "Salida", 4, 10, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),  # salida de dos de ancho: pulsando abajo
-    3 => event(3, "Salida", 5, 10, [page(trigger: 1, list: cmds { door_exit m, x, y, d })])   # desde el borde del suelo (4-5, 9)
+    1 => cargo(1, 4, 2, :POKEBALL, 5, false),                       # la del Helipuerto (MGS1: la SOCOM)
+    5 => cargo(5, 4, 2, :POKEBALL, 3, true), 4 => cargo(4, 7, 5, :GREATBALL, 2, true),   # la del almacen (MGS1: la municion)
+    2 => event(2, "Salida", 4, 10, [page(trigger: 1, list: out)]),  # salida de dos de ancho: pulsando abajo
+    3 => event(3, "Salida", 5, 10, [page(trigger: 1, list: out)])   # desde el borde del suelo (4-5, 9)
   }
 end
 

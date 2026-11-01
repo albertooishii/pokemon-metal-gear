@@ -76,7 +76,6 @@ module MGPause
               "Porque se supone que no pueden utilizar armas pesadas.",
               "Snake: ¿Quiere decir entonces que usan armas químicas?"] }]
   }
-  ZONE_CALLS[93] = ZONE_CALLS[92]                                        # (y dentro de su camion)
   # el laboratorio (B2): varias llamadas segun donde y cuando (la primera que toque). En el pasillo de los soldados muertos, tras la matanza
   # del Ninja y antes de vencerle (MGS1)
   B2_DEAD = ->(x, y) { (x.between?(36, 53) && y.between?(10, 13)) || (x.between?(48, 53) && y.between?(14, 30)) }
@@ -241,7 +240,7 @@ module MGPause
   end
 
   def self.zone_lines(who)
-    z = ZONE_CALLS[$game_map&.map_id] or return nil
+    z = ZONE_CALLS[MGTruck.place($game_map&.map_id)] or return nil        # (dentro del camion, las de donde este aparcado)
     (z[0].is_a?(Proc) ? [z] : z).each { |cond, lines| return lines[who].map { |l| _INTL(l) } if lines[who] && cond.call }
     nil
   end
@@ -367,7 +366,6 @@ module MGPause
            "Pero si las cajas están dañadas, pueden filtrar materiales nucleares.",
            "Por favor, asegúrate de que no utilizas armas por aquí."]
   }
-  NASTASHA_ZONE[93] = NASTASHA_ZONE[92]
   NASTASHA_MALETIN = ["Tras la caída de la Unión Soviética, el programa de gestión nuclear se hizo añicos.",   # (MGS1: las bombas maletin)
                       "A finales de los 90, corrió el rumor de que casi cien bombas nucleares del tamaño de un maletín desaparecieron misteriosamente del arsenal soviético.",
                       "Seguimos sin saber si es cierto o no, pero es posible que fueran a parar a manos de los terroristas..."]
@@ -377,7 +375,7 @@ module MGPause
                        NASTASHA_MALETIN]                                                                                                     #   la segunda)
   # lo que cuenta de cada zona, una vez cada charla y por orden (una lista de lineas, o varias charlas); despues, lo habitual
   def self.nastasha_zone_lines
-    z = NASTASHA_ZONE[$game_map.map_id] or return nil
+    z = NASTASHA_ZONE[MGTruck.place($game_map.map_id)] or return nil
     talks = z[0].is_a?(Array) ? z : [z]
     seen = ($PokemonGlobal.mg_nastasha_zone ||= {}); k = seen[$game_map.map_id].to_i
     return nil if k >= talks.size

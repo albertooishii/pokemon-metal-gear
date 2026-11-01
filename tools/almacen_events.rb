@@ -4,7 +4,7 @@
 require_relative "evlib"
 require_relative "canon_events"           # CANON, ALMACEN, AP, CANON_TO_ALMACEN, item_ball
 SW_NUKE_CALL = 142                                               # ya ha sido la llamada de Campbell y Naomi (no usar armas)
-NUKE_TRUCK = 93                                                  # el camion del pasillo derecho, por dentro (el del helipuerto, con otra carga)
+TRUCK = 79                                                       # el camion del pasillo derecho, por dentro: el mismo que el del helipuerto
 NUKE_B1, NUKE_B2 = 94, 95                                        # los sotanos del almacen: B1 (oficinas) y B2 (laboratorio)
 COMANDANTE = 97                                                  # la Sala del Comandante, tras la puerta 5 del B1 (comandante_events.rb)
 
@@ -54,7 +54,7 @@ def almacen_events
   AP["window"].each_with_index { |(wx, wy), i| ev[43 + i] = event(43 + i, "Ventana", wx, wy, [page(list: look)]) }   #   (las dos casillas
   # de la pasarela): con los prismaticos, el almacen desde el camion, sin verse a si mismo (objetos.rb)
   tx, ty = AP["truck_door"]                                      # el camion: se sube por su rampa (al chocar con ella, como en el helipuerto)
-  ev[42] = event(42, "Camion", tx, ty, [page(dir: 8, trigger: 1, list: cmds { door_enter NUKE_TRUCK, 4, 9, 8 })])
+  ev[42] = event(42, "Camion", tx, ty, [page(dir: 8, trigger: 1, list: cmds { script "MGTruck.board(#{ALMACEN})"; door_enter TRUCK, 4, 9, 8 })])   # (camiones.rb)
   # ascensor (a B1 y B2; los sotanos aun no existen: el panel lo dice), el de siempre (hangar_events.rb: lift_events); la cabina,
   # detras del muro de la pasarela del ascensor (ascensor.rb: CABINS => x0, y0 = 8, 9)
   lx0, lx1 = AP["lift"]; ly = AP["lift_y"]
@@ -62,11 +62,3 @@ def almacen_events
   ev
 end
 
-# el camion por dentro (mapa 93; tools/blocks/interiors.py): la municion de MGS1, aqui Poke Balls y Super Balls; se baja por la
-# trasera, pulsando abajo desde la rampa (dos de ancho)
-def nuke_truck_events
-  tx, ty = AP["truck_door"]
-  { 1 => item_ball(1, 4, 2, ":POKEBALL", 3), 2 => item_ball(2, 7, 5, ":GREATBALL", 2),
-    3 => event(3, "Salida", 4, 10, [page(trigger: 1, list: cmds { door_exit ALMACEN, tx, ty + 1, 2 })]),
-    4 => event(4, "Salida", 5, 10, [page(trigger: 1, list: cmds { door_exit ALMACEN, tx, ty + 1, 2 })]) }
-end

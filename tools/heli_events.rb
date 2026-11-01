@@ -137,6 +137,7 @@ def heli_events
   ev[11] = ration(11, 39, 20)
   ev[30] = ration(30, 42, 16, ":NEVERMELTICE")                      # Hielo Perpetuo: en la hierba nevada de la derecha (docs/objetos.md)
   ev[12] = event(12, "Camion", 21, 15, [page(dir: 8, trigger: 1, list: cmds {   # al chocar con ella, como las puertas de Pokemon            # se sube por la trasera abierta
+    script "MGTruck.board(77)"                                       # (el camion, el mismo que el del almacen: camiones.rb)
     door_enter 79, 4, 9, 8
   })])
   ev[13] = event(13, "Item", 23, 30, [page, page(graphic: "Object ball", switch: SW_HELI_INTRO, list: cmds { if_script("pbItemBall(:CHAFFGRENADE, 3)") { self_switch "A", true } }),

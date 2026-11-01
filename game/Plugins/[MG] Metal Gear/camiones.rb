@@ -1,43 +1,57 @@
 #===============================================================================
-# Pokemon Metal Gear: las cajas de carton y los camiones (MGS1). Cada caja lleva escrito su destino: A, el Helipuerto; B, el Almacen de
-# Cabezas Nucleares (C, el campo nevado, cuando exista). Dentro de la caja de un camion, metido en la de otro destino y quieto un rato,
-# un soldado sube a la cabina y lleva el camion hasta alli: Snake aparece en el camion de destino, aun en su caja. Y fuera, metido en
-# una caja junto a la rampa de un camion, un guardia de ronda la coge y la sube (con Snake dentro).
+# Pokemon Metal Gear: el camion y las cajas de carton (MGS1). Hay un solo camion por dentro (mapa TRUCK), que puede estar en el
+# Helipuerto o en el Almacen de Cabezas Nucleares (PLACES; se apunta al subir por su rampa, MGTruck.board, y por ahi se baja). Su
+# carga depende de donde se subio Snake (la de cada sitio: el interruptor CARGO, tools/truck_events.rb; viajando no cambia). Cada
+# caja lleva escrito su destino: A, el Helipuerto; B, el Almacen (C, el campo nevado, cuando exista). Dentro del camion, metido en la
+# caja de otro destino y quieto un rato, un soldado sube a la cabina y lo lleva hasta alli: Snake sigue en el mismo sitio y, al bajar,
+# esta en el otro. Y fuera, metido en una caja junto a la rampa, si un guardia de ronda la ve, la coge y la sube al camion.
 # Los sonidos, los del camion de la mudanza de Pokemon Esmeralda (tools/sonidos_camion.py): la puerta, el motor (en bucle) y el frenazo.
 #===============================================================================
 module MGTruck
-  TRUCKS = { 79 => :CARDBOARDBOXA, 93 => :CARDBOARDBOXB }          # el camion por dentro => la caja que lleva hasta el
-  RAMPS = { 77 => [21, 16, 79], 92 => [31, 20, 93] }                 # mapa de fuera => la casilla al pie de su rampa y su camion por dentro
-  INSIDE = [4, 9]                                                   # (donde se queda en el camion: la de entrar, tools/truck_events.rb)
-  DRIVE_WAIT, CARRY_WAIT = 3.0, 4.0                                 # segundos quieto en la caja: para que arranque / para que le recojan
+  TRUCK = 79                                                        # el camion por dentro (tools/truck_events.rb)
+  PLACES = { 77 => [:CARDBOARDBOXA, 21, 16, [20, 11, 22, 15]],      # donde puede estar => la caja que lleva hasta alli, la casilla al pie
+             92 => [:CARDBOARDBOXB, 31, 20, [30, 14, 32, 18]] }     #   de su rampa (la de bajar) y el camion (tools/layout_heli.py y
+  NEAR = 3                                                          #   almacen_blocks.py TRUCK); junto al camion: a NEAR casillas o menos
+  INSIDE = [4, 9]                                                   # dentro, la casilla de subir
+  DRIVE_WAIT = 3.0                                                  # segundos quieto en la caja para que arranque
+  CARGO = 196                                                       # Snake se ha subido en el almacen: su carga (si no, la del Helipuerto)
   module_function
 
   def busy? = @busy
   def now = System.uptime
+  def at = $PokemonGlobal.mg_truck_at || 77
+  def board(place)                                                  # (subiendo por la rampa, o en la caja que sube un guardia)
+    $PokemonGlobal.mg_truck_at = place
+    $game_switches[CARGO] = place == 92; $game_map.need_refresh = true
+  end
+  def place(map_id) = map_id == TRUCK ? at : map_id                 # (dentro del camion, el sitio donde esta: su alerta, sus llamadas)
+  def near?(p, (x0, y0, x1, y1)) = [x0 - p.x, 0, p.x - x1].max <= NEAR && [y0 - p.y, 0, p.y - y1].max <= NEAR
 
   def update
     return if @busy || !$game_map || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu
     p = $game_player
     return @still = nil if !p.mg_boxed_still? || MGAlert.phase != :normal
-    @still ||= [$game_map.map_id, p.x, p.y, now]
-    return @still = nil if @still[0..2] != [$game_map.map_id, p.x, p.y]
-    waited = now - @still[3]
-    if (dest = TRUCKS.key(p.mg_box_item)) && TRUCKS[$game_map.map_id] && dest != $game_map.map_id
-      drive(dest) if waited >= DRIVE_WAIT
-    elsif (r = RAMPS[$game_map.map_id]) && (p.x - r[0]).abs + (p.y - r[1]).abs <= 2 && waited >= CARRY_WAIT
-      g = $game_map.events.values.select { |e| e.mg_guard? && e.mg_guard_active? && e.mg_guard_state == :patrol }
-                .min_by { |e| (e.x - p.x).abs + (e.y - p.y).abs }
-      carry(g, r[2]) if g
+    if $game_map.map_id == TRUCK
+      @still ||= [p.x, p.y, now]
+      return @still = nil if @still[0, 2] != [p.x, p.y]
+      dest = PLACES.find { |_, (box, *)| box == p.mg_box_item }&.first
+      drive(dest) if dest && dest != at && now - @still[2] >= DRIVE_WAIT
+    elsif (pl = PLACES[$game_map.map_id]) && near?(p, pl[3])
+      g = $game_map.events.values.find do |e|                           # un guardia de ronda que tiene la caja a la vista
+        e.mg_guard? && e.mg_guard_active? && e.mg_guard_state == :patrol && !e.moving? &&
+          MGGuard.in_cone?(e.direction, p.x - e.x, p.y - e.y, e.mg_guard?, false) && MGGuard.clear_ray?($game_map, e.x, e.y, p.x, p.y)
+      end
+      carry(g) if g
     end
   end
 
-  # un soldado sube a la cabina y arranca; el camion se va, tiembla, y llega al otro sitio (el soldado se baja)
+  # un soldado sube a la cabina y arranca; el camion se va (temblando) y, tras el fundido, ya esta en el otro sitio (el soldado se baja)
   def drive(dest)
     @busy = true; @still = nil
     pbSEPlay("Camion puerta"); pbWait(0.8)
     pbBGSPlay("Camion motor", 80)
     $game_screen.start_shake(1, 25, 60); pbWait(1.8)
-    go(dest)
+    pbFadeOutIn { $PokemonGlobal.mg_truck_at = dest; pbWait(1.2) }
     $game_screen.start_shake(1, 25, 30); pbWait(0.8)
     pbBGSFade(0.8); pbSEPlay("Camion frenazo"); pbWait(2.2)
     pbSEPlay("Camion puerta")
@@ -46,9 +60,9 @@ module MGTruck
     @busy = false
   end
 
-  # un guardia de ronda se acerca a la caja, la coge y la sube al camion
-  def carry(g, truck)
-    @busy = true; @still = nil
+  # el guardia que la ha visto se acerca a la caja, la coge y la sube al camion
+  def carry(g)
+    @busy = true
     p = $game_player
     to = [[0, 1], [0, -1], [-1, 0], [1, 0]].map { |dx, dy| [p.x + dx, p.y + dy] }
            .select { |x, y| $game_map.passable?(x, y, 0) }.min_by { |x, y| (x - g.x).abs + (y - g.y).abs }
@@ -57,17 +71,29 @@ module MGTruck
     pbMessage(_INTL("Soldado: ¿Y esta caja? Alguien la ha dejado aquí tirada..."))
     pbMessage(_INTL("Soldado: Al camión con ella."))
     pbSEPlay("GUI storage pick up")
-    go(truck)
+    board($game_map.map_id)
+    pbFadeOutIn do
+      x, y = INSIDE
+      $game_temp.player_new_map_id = TRUCK; $game_temp.player_new_x = x; $game_temp.player_new_y = y
+      $game_temp.player_new_direction = 8; $game_temp.player_transferring = true
+      $scene.transfer_player
+    end
   ensure
     @busy = false
   end
+end
 
-  def go(map)                                                       # (con un fundido; Snake, aun en su caja)
-    pbFadeOutIn do
-      x, y = INSIDE
-      $game_temp.player_new_map_id = map; $game_temp.player_new_x = x; $game_temp.player_new_y = y
-      $game_temp.player_new_direction = 8; $game_temp.player_transferring = true
-      $scene.transfer_player
+class PokemonGlobalMetadata
+  attr_accessor :mg_truck_at                                        # donde esta el camion (MGTruck.at)
+end
+
+# partidas de cuando el camion del almacen era otro mapa (el 93): lo que se cogiera en el, cogido en este
+module Game
+  class << self
+    alias __mg_truck_load load unless method_defined?(:__mg_truck_load) || private_method_defined?(:__mg_truck_load)
+    def load(save_data)
+      __mg_truck_load(save_data)
+      { 1 => 5, 2 => 4 }.each { |old, now| $game_self_switches[[MGTruck::TRUCK, now, "A"]] = true if $game_self_switches[[93, old, "A"]] }
     end
   end
 end

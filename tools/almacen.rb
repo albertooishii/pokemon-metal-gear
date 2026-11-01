@@ -1,5 +1,5 @@
-# El almacen de cabezas nucleares 1F (mapa 92, tileset 37), hecho con bloques (python3 tools/blocks/almacen_blocks.py), y su
-# camion por dentro (mapa 93, tileset 38: tools/blocks/interiors.py).
+# El almacen de cabezas nucleares 1F (mapa 92, tileset 37), hecho con bloques (python3 tools/blocks/almacen_blocks.py). Su camion
+# es el mismo que el del helipuerto (mapa 79: tools/truck_events.rb, camiones.rb).
 # Tambien su 2F (Data/mg_bridges.rxdata, puentes.rb) y la persiana de la entrada, abierta y cerrada en alerta
 # (Data/mg_gas.rxdata, almacen.rb). Uso: ruby tools/almacen.rb (despues de tools/canon.rb)
 require_relative "blocks/blocks_map"; require_relative "almacen_events"
@@ -11,6 +11,4 @@ j = JSON.parse(File.read("work/blocks/almacen_blocks.json"))
 save_gas(ALMACEN, { open: AP["shutter"].map { |x, y| [x, y, nil, nil, j["layers"][2][y][x]] },
                     closed: AP["shutter"].map { |x, y| [x, y, nil, nil, j["extra"]["shut_#{x}_#{y}"]] },
                     shutter: AP["shutter"] })
-build_blocks_map(json: "work/blocks/truck_nuke_blocks.json", tileset_id: 38, map_id: NUKE_TRUCK, name: "Nuke Storage Truck", bgm: "Muelle",
-                 events: nuke_truck_events)                                    # el camion por dentro (tools/blocks/interiors.py)
 puts "almacen 1F: #{AP['upper'].size} casillas de 2F"

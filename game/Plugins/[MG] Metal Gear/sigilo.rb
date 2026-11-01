@@ -191,12 +191,13 @@ end
 module MGAlert
   EVASION_TIME = 12.0
   ALERT_TIME   = 20.0    # segundos sin que te vean hasta pasar a evasion (el contador baja de 99.99 a 0, como en MGS1)
-  INSIDE = { 79 => 77, 93 => 92 }   # interiores que comparten la alerta con su mapa (los camiones): dentro sigue, sin que nadie te
-                                    #   vea; al salir, si no se ha acabado, los guardias van a por Snake
   module_function
+  # interiores que comparten la alerta con su mapa (el camion, con donde este aparcado: camiones.rb): dentro sigue, sin que nadie te
+  # vea; al salir, si no se ha acabado, los guardias van a por Snake
+  def inside(map_id) = (MGTruck.place(map_id) if map_id == MGTruck::TRUCK)
 
   def phase = (@phase ||= :normal)
-  def linked?(map_id) = map_id == @map_id || INSIDE[map_id] == @map_id || INSIDE[@map_id] == map_id   # (el de la alerta o su camion)
+  def linked?(map_id) = map_id == @map_id || inside(map_id) == @map_id || inside(@map_id) == map_id   # (el de la alerta o su camion)
   def music = (phase == :alert ? "Alerta" : "Evasion")
   def evasion_left = [(@until || 0) - System.uptime, 0].max
   def alert_left = [(@alert_until || 0) - System.uptime, 0].max * 99.99 / ALERT_TIME   # lo que marca el radar
@@ -241,10 +242,10 @@ module MGAlert
     return hud_hide if phase == :normal
     if @map_id != $game_map.map_id                                         # cambio de mapa: se acaba, salvo entre un camion y su mapa
       return (@phase = :normal; @saved_bgm = nil; @scripted = nil; hud_hide) if !linked?($game_map.map_id)
-      back = INSIDE[@map_id]; @map_id = $game_map.map_id
+      back = inside(@map_id); @map_id = $game_map.map_id
       guards.each(&:mg_guard_report) if back && phase == :alert             # (de vuelta del camion: a por el)
     end
-    if INSIDE[$game_map.map_id]                                             # dentro del camion: nadie le ve, el contador sigue bajando
+    if inside($game_map.map_id)                                             # dentro del camion: nadie le ve, el contador sigue bajando
       if phase == :alert && System.uptime >= (@alert_until || 0) then @phase = :evasion; @until = System.uptime + EVASION_TIME; pbBGMPlay("Evasion")
       elsif phase == :evasion && System.uptime >= @until then finish(false)
       end

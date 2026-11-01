@@ -91,8 +91,7 @@ class Room:
 # 10x12: caja de carga (suelo de chapa x2..7, filas 2..9: seis de ancho para que la salida quede centrada), lona
 # alrededor y la trasera abierta abajo. Como en Pokemon: el porton es fino (media casilla), debajo ya es negro, y la
 # salida (dos de ancho, x4-5, centrada) es el borde de la rampa, mitad dentro mitad fuera; se sale pulsando abajo.
-# El del helipuerto y el del almacen de cabezas nucleares son el mismo camion (truck_art.py): la misma caja por dentro,
-# con la carga colocada de otra manera
+# El del helipuerto y el del almacen de cabezas nucleares son el mismo camion (truck_art.py; por dentro, el mismo mapa: camiones.rb)
 def truck_shell():
     t = Room(10, 12); R = t.R
     PLATE = ramp("#545c63", "#5b636b", "#626b73")[dither_levels(0.3 + periodic(64, 81, ((8, 1.0), (2, 0.3))) * 0.4, 3, 0.25)].copy()
@@ -136,15 +135,10 @@ def drums(t, cells):                                                            
         t.d.ellipse((X0, Y0 + 8, X0 + 10, Y0 + 13), fill=hexc("#4a5650") + (255,)); t.R(X0, Y0 + 3, X0 + 11, Y0 + 11, "#5d6c64")
         t.d.ellipse((X0, Y0, X0 + 10, Y0 + 6), fill=hexc("#8fa198") + (255,), outline=hexc("#2e3632") + (255,))
         t.block(bx, by, 1, 1)
-# helipuerto: cajas metalicas y bidones de agua; la SOCOM (Poke Balls, evento en (4, 2)) en el centro del fondo
+# cajas metalicas y bidones de agua; la SOCOM (Poke Balls, evento en (4, 2)) en el centro del fondo y la municion (Super Balls, en (7, 5))
 t = truck_shell()
 t.metal_crate(2, 2, 2, 2); t.metal_crate(7, 6, 1, 2); t.metal_crate(2, 7, 1, 2); drums(t, ((7, 2), (7, 3)))
 t.save("truck")
-# almacen de cabezas nucleares (MGS1: la municion, al lado: aqui, Poke Balls en (4, 2) y Super Balls en (7, 5)): la carga
-# al reves que en el del helipuerto
-t = truck_shell()
-t.metal_crate(6, 2, 2, 2); t.metal_crate(2, 6, 1, 2); t.metal_crate(7, 7, 1, 2); drums(t, ((2, 2), (2, 3)))
-t.save("truck_nuke")
 
 # =============================== ALMACEN (mapa 80) ===============================
 # 10x9: por dentro el mismo bloque de 8 de ancho que fuera (suelo x1..8, filas 2..7). Salida: felpudo de dos de ancho en
