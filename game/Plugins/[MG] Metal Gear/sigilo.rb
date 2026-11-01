@@ -301,7 +301,7 @@ class Game_Event
   end
 
   def mg_guard_think
-    return if !mg_guard_active? || @starting || MGGuard.held?
+    return if !mg_guard_active? || @starting || MGGuard.held? || MGTruck.busy?   # (mientras un guardia sube la caja al camion: camiones.rb)
     return if $game_system.map_interpreter.running? || $game_temp.message_window_showing || $game_player.move_route_forcing
     return if moving? || jumping?
     now = System.uptime

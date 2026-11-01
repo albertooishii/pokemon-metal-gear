@@ -1,6 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: objetos de MGS1 con uso en el mapa.
-#   Caja de carton: Snake se mete dentro y sale con el boton Select; quieto, los guardias no le ven (salvo pegados).
+#   Caja de carton: Snake se mete dentro y sale con el boton Select; quieto, los guardias no le ven (salvo pegados). Su letra es su
+#   destino en los camiones (camiones.rb).
 #   Granada chaff: 15 s de interferencias (camaras, puertas electronicas y el propio radar).
 #   Granada aturdidora: fogonazo; los guardias cercanos que lo vean quedan aturdidos.
 #   Prismaticos: camara libre con las teclas de direccion (salir: accion o cancelar).
@@ -55,12 +56,16 @@ class Game_Player
   BOX_STILL_TIME = 0.4   # segundos quieto para que la caja "desaparezca" para los guardias
 
   def mg_boxed? = (@mg_box == true)
+  def mg_box_item = @mg_box_item || :CARDBOARDBOXA                  # (la caja en la que va: su destino, camiones.rb)
   def mg_box_charset = @mg_box_charset || "snake_box"
-  def mg_boxed_still? = mg_boxed? && !moving? && System.uptime - (@mg_last_move || 0) > BOX_STILL_TIME
+  def mg_since_move = (t = @mg_last_move) && t <= System.uptime ? System.uptime - t : 99   # (se guarda con la partida y el reloj vuelve a
+  #                                                                                        #   empezar al arrancar: uno "del futuro" no vale)
+  def mg_boxed_still? = mg_boxed? && !moving? && mg_since_move > BOX_STILL_TIME
 
   def mg_box_toggle(item = nil)
     @mg_box = !mg_boxed?
     @mg_box_charset = item == :CARDBOARDBOXB ? "snake_box_b" : "snake_box" if item   # (la letra de la caja: item_icons.py)
+    @mg_box_item = item if item
     @mg_crouch = false
     pbSEPlay(@mg_box ? "GUI storage pick up" : "GUI storage put down")
     @charsetData = nil                                                # (al salir, vuelve su charset: Essentials no lo cambia si
@@ -80,7 +85,7 @@ class Game_Player
     @mg_last_move = System.uptime if moving?
     __mg_box_update
     return if !mg_boxed? || @move_route_forcing                       # quieto, Snake se agacha: la caja en el suelo, sin los pies
-    still = !moving? && System.uptime - (@mg_last_move || 0) > 0.1    #   (item_icons.py); andando, levantada (con un respiro
+    still = !moving? && mg_since_move > 0.1                           #   (item_icons.py); andando, levantada (con un respiro
     @character_name = still ? "#{mg_box_charset}_quieta" : mg_box_charset   #   entre paso y paso, para que no parpadee)
   end
 
