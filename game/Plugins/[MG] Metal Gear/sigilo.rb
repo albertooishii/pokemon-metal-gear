@@ -88,6 +88,7 @@ module MGGuard
     return false if no_go?(px, py)                            # bajo el conducto no te ven ni pegados
     return false if in_niche?(ev, px, py)                     # en un hueco (entre cajas...), solo si miran dentro
     return false if !MGLevel.same?(ev, $game_player)          # en otro piso (pasarela / suelo) no te ven
+    return false if MGTruck.loading?                          # en la caja junto al camion: ni pegado; la sube al camion (camiones.rb)
     if dx.abs + dy.abs <= 1                                   # pegado a el te nota, salvo justo a su espalda (para estrangularlo)
       fx, fy = DIRS[ev.direction]
       return (dx * fx) + (dy * fy) >= 0
