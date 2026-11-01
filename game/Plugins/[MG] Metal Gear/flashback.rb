@@ -4,6 +4,7 @@
 #   MGFlash.open("flash_rex") ... mensajes ... MGFlash.teal ... MGFlash.close   (open(pic, teal: true): verdoso desde el principio)
 #     Recuerdo a pantalla completa (Pictures/<nombre>.png, mas grande que la pantalla: la camara sube despacio), con el
 #     tono sepia lavado de MGS1; entra y sale con un fundido a blanco. MGFlash.teal lo pasa al tono verdoso.
+#   MGFlash.wash(true) ... MGFlash.wash(false)   -> ese mismo tono sepia lavado sobre el mapa (con su fundido)
 #   MGVision.open("mantis", x, y) ... mensajes ... MGVision.close
 #     Vision (MGS1: Mantis en la mente de Snake): su sprite de mapa flotando sobre la casilla, en verdoso y vibrando.
 #   En el mapa, el evento "Meryl" usa la version en ropa interior cuando ya toca el easter egg (rejillas.rb).
@@ -67,6 +68,24 @@ module MGFlash
   end
 
   def teal(secs = 1.2) = (@tone_from = [@vp.tone.clone, @vp.color.clone, System.uptime, secs])
+
+  # el mismo tono sobre el mapa (lo que se ve medio inconsciente: Snake tras la emboscada de Wolf): el tono, con $game_screen y su fundido
+  # en frames; la capa crema, por encima del mapa, a la par (cuanto mas gris el tono, mas se ve: tambien al fundirse a negro y al quitarlo)
+  def wash(on, frames = 20)
+    @wash = on
+    $game_screen.start_tone_change(on ? SEPIA[0] : Tone.new(0, 0, 0, 0), frames)
+  end
+
+  def update_wash
+    return if !@wash && !@wash_spr
+    if !@wash_spr
+      @wash_spr = Sprite.new(Viewport.new(0, 0, Graphics.width, Graphics.height)); @wash_spr.viewport.z = 150   # (sobre el mapa y su mascara,
+      @wash_spr.bitmap = Bitmap.new(Graphics.width, Graphics.height); @wash_spr.bitmap.fill_rect(@wash_spr.bitmap.rect, SEPIA[1])   #   bajo los textos)
+    end
+    @wash_spr.opacity = $game_screen.tone.gray
+    return if @wash || $game_screen.tone.gray > 0
+    vp = @wash_spr.viewport; @wash_spr.bitmap.dispose; @wash_spr.dispose; vp.dispose; @wash_spr = nil
+  end
 
   def update
     return if !active?
@@ -205,6 +224,7 @@ class Scene_Map
   def updateSpritesets(*args)
     __mg_flash_update_spritesets(*args)
     MGFlash.update
+    MGFlash.update_wash
     MGVision.update
     MGReel.update
   end

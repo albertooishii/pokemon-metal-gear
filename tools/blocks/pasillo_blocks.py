@@ -28,14 +28,15 @@ PILLARS = [2, 8, 13, 19]                                                        
 BAYS = [(3, 7), (9, 12), (14, 18)]                                              # recovecos entre pilares: su fila de abajo (8) se pisa
 SHUTTERS = [(4, 6), (10, 11)]                                                   # persianas cerradas al fondo de los dos primeros (MGS1)
 STAIRS = (20, 21, 6, 8)                                                         # escalera de la pasarela (columnas, filas de arriba a abajo)
-BUILDING = (22, 2, 27, 9)                                                       # edificio de la torre (filas 2-9; encima, negro) con la puerta 6 abajo
+BUILDING = (22, 0, 27, 7)                                                       # edificio de la torre (filas 0-7) con la puerta 6 abajo; delante, la casilla
+                                                                                #   de la emboscada (24, 8)
 DOOR6 = 24
 LEGS = [(0, 1), (20, 21)]                                                       # patas de celosia de la torre
 DRUMS = [(0, 6, True), (5, 47, False)]                                          # bidones grandes como los del Muelle (2x3): contra la torre, a la
                                                                                 #   izquierda (entero: pegado a ella), y en la esquina de abajo a la izquierda
                                                                                 #   de la sala de las minas (pisa sus dos filas de abajo; lo de arriba tapa a
                                                                                 #   quien pasa por detras, como Meryl)
-PLAZA = cells(0, 6, 1, 13) | cells(2, 9, 21, 13) | cells(22, 10, 27, 13) | set().union(*(cells(a, 8, b, 8) for a, b in BAYS))
+PLAZA = cells(0, 6, 1, 13) | cells(2, 9, 27, 13) | cells(22, 8, 27, 8) | set().union(*(cells(a, 8, b, 8) for a, b in BAYS))
 ROAD = cells(9, 14, 18, 36)                                                     # carretera (la fila 36: la rejilla transversal)
 GUTTERS = [9, 18]                                                               # rejillas de desague a los lados (filas 14-35)
 NICHES = [(7, 8, 19, 21), (7, 8, 27, 29), (19, 20, 22, 24), (19, 20, 30, 32)]   # entrantes de los muros (x0, x1, y0, y1)
@@ -86,7 +87,7 @@ for tx in (7, 17, 31, 41):
     for ty in (7, 22, 37): FACE[ty:ty + 2, tx:tx + 2] = hexc("#2a2f38")               # agujeros de los latiguillos
 FACE = FACE.clip(0, 255)
 valley = cmask(TRENCH)
-walls_v = valley | cmask(cells(0, 3, W - 1, 8) | cells(22, 9, 27, 9))                               # (arriba, la torre: sin muros)
+walls_v = valley | cmask(cells(0, 3, W - 1, 8))                               # (arriba, la torre: sin muros)
 road_c = tiled(CONC, ox=32)                                                     # (juntas de las losas en los bordes de las rejillas)
 G[valley] = road_c[valley]
 fm = cmask(FIELD)                                                               # el campo: el mismo hormigon, helado (MGS1: escarcha clara a manchas
@@ -107,7 +108,7 @@ def grate(X0, Y0, X1, Y1, ends=False):                                          
         else: G[Y0 + ends:Y1 - ends, k] = hexc("#4f5868")
     if vertical: G[Y0:Y1, X0] = hexc("#8a94a4")
     else: G[Y0, X0:X1] = hexc("#8a94a4")
-for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 27, 10, 13)):   # las de la carretera y la explanada
+for x0, x1, y0, y1 in ((9, 9, 14, 35), (18, 18, 14, 35), (9, 18, 36, 36), (27, 27, BUILDING[3] + 1, 13)):   # las de la carretera y la explanada
     grate(x0 * A + 2, y0 * A, (x1 + 1) * A - 2, (y1 + 1) * A)
 for x0, x1, y0, y1 in COVERS: grate(x0 * A + 3, y0 * A + 3, (x1 + 1) * A - 3, (y1 + 1) * A - 3, True)   # las de alrededor del campo
 wall_band(G, walls_v, FACE, (tiled(CONC, ox=32).astype(int) * 1.55).clip(0, 255).astype(np.uint8))
@@ -143,7 +144,7 @@ for x, y, whole in DRUMS:
 # su canto con luz y su pared, en sombra y mas oscura abajo, con la puerta 6 (tarjeta de nivel 6: la hoja es un evento), su placa,
 # su lector y un foco; encima, el vacio
 bx0, by0, bx1, by1 = BUILDING
-X0, X1, YW, Y1 = bx0 * A, (bx1 + 1) * A, (by1 - 3) * A, (by1 + 1) * A           # (el techo, filas 2-5; la pared, 6-9)
+X0, X1, YW, Y1 = bx0 * A, (bx1 + 1) * A, (by1 - 3) * A, (by1 + 1) * A           # (el techo, filas 0-3; la pared, 4-7)
 def L(x0, y0, x1, y1, c): d.line((x0, y0, x1, y1), fill=C(c))
 concrete_slab(R, L, X0, by0 * A, X1, YW)
 R(X0, YW, X1, YW + 3, "#a3aebd")                                                # canto iluminado del techo
