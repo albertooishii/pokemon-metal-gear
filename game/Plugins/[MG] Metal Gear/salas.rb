@@ -7,8 +7,9 @@
 module MGRoomMask
   ROOMS = { 94 => [[2, 2, 11, 12, [2, 0, 11, 13], [2, 2, 11, 10]],          # los aseos del B1 (oficinas): caballeros y senoras
                    [26, 2, 35, 12, [26, 0, 35, 13], [26, 2, 35, 10]]],
-            97 => [[12, 2, 13, 9, [[11, 0, 14, 6], [12, 7, 13, 9]], [11, 0, 14, 6], [20, 21]]],    # el pasillo oculto de la Sala del Comandante,
-  #                                                                         tras la libreria (que asoma por encima de la tapa)
+            97 => [[12, 2, 13, 9, [[11, 0, 14, 6], [12 - 3 / 16.0, 7, 13 + 3 / 16.0, 9]], [11, 0, 14, 6], [20, 21]]],   # el pasillo oculto de la Sala del
+  #                                                                         Comandante, tras la libreria (que asoma por encima de la tapa); desde dentro, la
+  #                                                                         puerta por la que se entra con su marco (3 px de arte a cada lado: sotano.wood_hole)
             88 => [[6, 16, 11, 21, [5, 13, 12, 22], [6, 13, 11, 18]],        # la Armeria (B2): sus seis armerias (de 8x9: el suelo, filas 3-7, y
                    [17, 16, 22, 21, [16, 13, 23, 22], [17, 13, 22, 18]],    #   su puerta, en el frente; desde fuera se ven sus muros y su frente:
                    [28, 16, 33, 21, [27, 13, 34, 22], [28, 13, 33, 18]],    #   tools/blocks/b2_blocks.py ROOMS)
@@ -25,9 +26,9 @@ module MGRoomMask
   module_function
 
   def room = (ROOMS[$game_map&.map_id] || []).find { |x0, y0, x1, y1, *| $game_player.x.between?(x0, x1) && $game_player.y.between?(y0, y1) }
-  def px(x0, y0, x1, y1)                                                  # (casillas -> rectangulo en pantalla; tiembla con el mapa)
-    sx, sy = MGMoveAnim.tile_screen(x0, y0); vp = Spriteset_Map.viewport
-    [sx - 16 - vp.ox, sy - 32 - vp.oy, (x1 - x0 + 1) * 32, (y1 - y0 + 1) * 32]
+  def px(x0, y0, x1, y1)                                                  # (casillas -> rectangulo en pantalla; tiembla con el mapa; con decimales,
+    sx, sy = MGMoveAnim.tile_screen(x0, y0); vp = Spriteset_Map.viewport   #   un trozo de casilla)
+    [sx - 16 - vp.ox, sy - 32 - vp.oy, ((x1 - x0 + 1) * 32).round, ((y1 - y0 + 1) * 32).round]
   end
 
   def rects(v) = v[0].is_a?(Array) ? v : [v]
@@ -101,18 +102,18 @@ module MGBehind
     m = $game_map; cx = (ch.real_x.to_f / Game_Map::REAL_RES_X).round; cy = (ch.real_y.to_f / Game_Map::REAL_RES_Y).round
     s.src_rect.set(0, 0, s.bitmap.width, s.bitmap.height)
     trim(s, cx) { |nx| solid?(m, nx, cy) }
-    over = (s.y - s.oy + s.src_rect.height - ((cy + 1) * Game_Map::REAL_RES_Y - m.display_y) / Game_Map::Y_SUBPIXELS).round
+    over = s.y - s.oy + s.src_rect.height - MGMoveAnim.tile_screen(cx, cy)[1]
     s.src_rect.height -= over if over > 0 && solid?(m, cx, cy + 1)
   end
   # (recorta a la columna cx lo que sobresale del sprite por cada lado en que el bloque lo pide, con la casilla de ese lado)
   def trim(spr, cx)
-    left = (cx * Game_Map::REAL_RES_X - $game_map.display_x) / Game_Map::X_SUBPIXELS   # (la casilla, en pantalla)
+    left = MGMoveAnim.tile_screen(cx, 0)[0] - 16                                   # (la casilla, en pantalla)
     x0 = spr.x - spr.ox
-    if (cut = (left - x0).round) > 0 && yield(cx - 1)
+    if (cut = left - x0) > 0 && yield(cx - 1)
       spr.src_rect.x += cut; spr.src_rect.width -= cut; spr.x += cut
       x0 += cut
     end
-    over = (x0 + spr.src_rect.width - (left + Game_Map::TILE_WIDTH)).round
+    over = x0 + spr.src_rect.width - (left + Game_Map::TILE_WIDTH)
     spr.src_rect.width -= over if over > 0 && yield(cx + 1)
   end
 end

@@ -180,9 +180,10 @@ class Floor:
 
     DOOR5_WOOD = ("#6a5030", "#b8955a")                                         # (el marco de madera clara de la puerta 5: MGS1, puerta doble dorada)
     def wood_hole(self, x, yb, frame="#3a2117", lite="#865640"):                # hueco de dos de ancho (x, pie): el suelo de detras y el marco de madera
-        R = self.R; X0, X1, Y0 = x * A, (x + 2) * A, (yb - 1) * A + 2
-        self.obj.paste((0, 0, 0, 0), (X0, Y0, X1, (yb + 1) * A))
-        R(X0 - 3, Y0 - 4, X0, (yb + 1) * A, frame); R(X1, Y0 - 4, X1 + 3, (yb + 1) * A, frame); R(X0 - 3, Y0 - 4, X1 + 3, Y0, lite)
+        R = self.R; X0, X1, Y0 = x * A, (x + 2) * A, (yb - 1) * A + 2           # (el travesano, entero en el dintel, que tiene prioridad: tapa a quien pasa;
+        self.obj.paste((0, 0, 0, 0), (X0, Y0, X1, (yb + 1) * A))                 #   debajo, el canto oscuro del marco, como en las de acero; el hueco, del
+        R(X0 - 3, Y0 - 6, X0, (yb + 1) * A, frame); R(X1, Y0 - 6, X1 + 3, (yb + 1) * A, frame)   #   alto de las hojas: door_full.py)
+        R(X0 - 3, Y0 - 6, X1 + 3, Y0 - 2, lite); R(X0, Y0 - 2, X1, Y0, frame)
         R(X0, Y0, X1, Y0 + 3, (8, 12, 22, 110))                                 # sombra del dintel en el hueco
 
     def broken_gaps(self, doors, lintel=True):                                  # huecos abiertos con explosivo: sin marco, bordes rotos

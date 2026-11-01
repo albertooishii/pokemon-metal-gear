@@ -306,6 +306,22 @@ module MGScene
 end
 
 #===============================================================================
+# Los personajes, en la misma rejilla de pixeles que las baldosas: Essentials pone el mapa en (display / 4) redondeado y cada personaje en
+# ((real - display) / 4) redondeado; al desplazarse la pantalla, a medio pixel, quedaban uno desplazados de lo que tienen detras (la
+# libreria del Comandante dejaba ver una raya del diploma blanco de la pared)
+#===============================================================================
+class Game_Character
+  def screen_x
+    ret = (@real_x.to_f / Game_Map::X_SUBPIXELS).round - (self.map.display_x.to_f / Game_Map::X_SUBPIXELS).round
+    ret + (@width * Game_Map::TILE_WIDTH / 2) + self.x_offset
+  end
+
+  def screen_y_ground
+    (@real_y.to_f / Game_Map::Y_SUBPIXELS).round - (self.map.display_y.to_f / Game_Map::Y_SUBPIXELS).round + Game_Map::TILE_HEIGHT
+  end
+end
+
+#===============================================================================
 # Animacion de un movimiento de combate (Data/PkmnAnimations, la misma que en los combates) reproducida en el mapa:
 #   MGMoveAnim.play(:FLAMEWHEEL, id_del_que_ataca, x, y, 0..7)   (x, y: casilla del objetivo; rango: fotogramas)
 # Cada celda se coloca junto al que ataca o junto al objetivo (la que tenga mas cerca en el combate), a mitad de tamano
@@ -316,10 +332,10 @@ module MGMoveAnim
   USER_B, TARGET_B = [128, 224], [384, 96]                                   # donde estan en el combate (coordenadas de la animacion)
   module_function
 
-  def tile_screen(x, y)
+  def tile_screen(x, y)                                                     # (como las baldosas: Game_Character#screen_x, abajo)
     m = $game_map
-    [((x * Game_Map::REAL_RES_X - m.display_x) / Game_Map::X_SUBPIXELS).round + 16,
-     ((y * Game_Map::REAL_RES_Y - m.display_y) / Game_Map::Y_SUBPIXELS).round + 32]
+    [(x * Game_Map::TILE_WIDTH).round - (m.display_x.to_f / Game_Map::X_SUBPIXELS).round + 16,
+     (y * Game_Map::TILE_HEIGHT).round - (m.display_y.to_f / Game_Map::Y_SUBPIXELS).round + 32]
   end
 
   def play(move, user_id, tx, ty, range = nil, fps: nil, path: false)   # path: lo que va de uno a otro sigue el camino
