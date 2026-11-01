@@ -14,9 +14,11 @@ module MGShadows
     sprites = spriteset.instance_variable_get(:@character_sprites) || []
     player = $scene.spritesetGlobal&.playersprite rescue nil
     @ground ||= {}
+    seen = {}
     (sprites + [player].compact).each do |spr|
       ch = spr.character
       next if !ch
+      seen[ch.object_id] = true
       s = (@ground[ch.object_id] ||= Sprite.new(spr.viewport).tap { |g| g.bitmap = RPG::Cache.picture("sombra_suelo"); g.ox = g.bitmap.width / 2; g.oy = g.bitmap.height / 2 })
       s.visible = ch.character_name =~ CASTERS && !(ch.is_a?(Game_Event) && ch.name == "Charco") && spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0 && !MGBehind.covered?(ch) ? true : false
       next if !s.visible
@@ -24,6 +26,7 @@ module MGShadows
       MGBehind.trim_shadow(s, ch)
       s.opacity = spr.opacity
     end
+    @ground.reject! { |id, s| seen[id] ? false : (s.dispose; true) }   # (la de quien ya no esta: un salvaje vencido, VOE, que se quita del mapa)
   end
 
   def reset
