@@ -109,6 +109,25 @@ module MGPause
   STORY_CALLS = [
     [-> { $game_switches[185] && !$game_switches[187] }, {              # con el Telescopio, hasta el duelo con Wolf (MGS1, con el PSG-1)
       otacon: ["............", "Snake: ¿Qué pasa?", "Wolf...", "Eh... yo...", "Olvídelo."] }],
+    [-> { $game_switches[185] }, {                                      # con el Telescopio: en el duelo con Wolf y tras vencerla (MGS1, las mismas; el
+      campbell: ["Naomi: El tranquilizante que utiliza Wolf es diazepán.",  #   diazepan, el de Wolf: aqui dispara el Pokemon)
+                 "Snake: ¿Diazepán?",
+                 "Naomi: Una droga contra la ansiedad que lleva benzodiazepán.",
+                 "Naomi: Tiene un gran efecto en el sistema nervioso central y se usa como droga psicotrópica.",
+                 "Snake: ¿Y cómo consigue que paren de temblar las manos?",
+                 "Naomi: Los ansiolíticos también sirven para relajar los músculos.",
+                 "Naomi: Se usan mucho para tratar males psicosomáticos como la ataxia automática o como pre-anestésico para calmar al paciente antes de operarle.",
+                 "Snake: Ya veo.",
+                 "Naomi: Pero ten cuidado. Si se usa el diazepán en grandes dosis durante mucho tiempo, se convierte en adictivo como el alcohol.",
+                 "Naomi: Un adulto no debe tomar más de 4 dosis diarias, de entre 2,5 y 5 miligramos cada una. Y a un Pokémon, ni se te ocurra dárselo.",
+                 "Snake: Vaya, hablas como un médico.",
+                 "Naomi: Soy científica."],
+      miller: ["No saque a sus Pokémon a menos que lo necesite. Si puede salir de un problema usando las manos y los pies, hágalo.",
+               "Si no puede, saque a sus Pokémon."],
+      otacon: ["............"],                                           # (en el duelo, la de arriba)
+      nastasha: ["¿Un tranquilizante?",
+                 "Sí. Oí decir que Sniper Wolf los usa para evitar que sus manos le tiemblen.",
+                 "Quizás deberías probarlo tú también. Mandar a un Pokémon a la mira de Wolf pone de los nervios a cualquiera."] }],
     [-> { $game_switches[184] && !$game_switches[185] }, {              # Meryl, herida por Sniper Wolf en el Pasillo subterraneo (MGS1; el
       campbell: ["Naomi: Sniper Wolf es la mejor tiradora de FOX-HOUND.",                                   #   rifle con mira telescopica, el PSG-1: el
                  "Naomi: Todo el mundo sabe que la mujer es más paciente que el hombre, pero Sniper Wolf puede estar una semana sin dormir, ni comer... nunca pierde de vista el objetivo.",   #   Telescopio)
@@ -215,11 +234,12 @@ module MGPause
   ]
   ONCE = %i[nastasha meiling_save]                                       # (estas, una sola vez; despues, lo habitual)
 
-  # una llamada de STORY_CALLS que se cuenta una sola vez (si toca y aun no se ha contado)
+  # una llamada de STORY_CALLS que se cuenta una sola vez (si toca y aun no se ha contado; se apunta por su primera linea, que no cambia
+  # al meter llamadas nuevas delante)
   def self.once(who)
-    STORY_CALLS.each_with_index do |(cond, lines), k|
+    STORY_CALLS.each do |cond, lines|
       next if !lines[who] || !cond.call
-      told = ($PokemonGlobal.mg_nastasha_zone ||= {}); key = :"story_#{k}_#{who}"
+      told = ($PokemonGlobal.mg_nastasha_zone ||= {}); key = lines[who].first
       return nil if told[key]
       told[key] = true
       return lines[who]
