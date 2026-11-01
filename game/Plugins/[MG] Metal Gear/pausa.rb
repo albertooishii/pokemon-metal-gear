@@ -107,8 +107,6 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
-    [-> { $game_switches[185] && !$game_switches[187] }, {              # con el Telescopio, hasta el duelo con Wolf (MGS1, con el PSG-1)
-      otacon: ["............", "Snake: ¿Qué pasa?", "Wolf...", "Eh... yo...", "Olvídelo."] }],
     [-> { $game_switches[185] }, {                                      # con el Telescopio: en el duelo con Wolf y tras vencerla (MGS1, las mismas; el
       campbell: ["Naomi: El tranquilizante que utiliza Wolf es diazepán.",  #   diazepan, el de Wolf: aqui dispara el Pokemon)
                  "Snake: ¿Diazepán?",
@@ -124,7 +122,13 @@ module MGPause
                  "Naomi: Soy científica."],
       miller: ["No saque a sus Pokémon a menos que lo necesite. Si puede salir de un problema usando las manos y los pies, hágalo.",
                "Si no puede, saque a sus Pokémon."],
-      otacon: ["............"],                                           # (en el duelo, la de arriba)
+      otacon: ["............"],
+      meiling: ["Snake, ¿no es un buen momento para guardar la partida?",
+                "Snake: ¿Qué está pasando?",
+                "No estoy segura... Algo me huele mal.",
+                "Snake: ¿Te huele mal? ¿Algo se ha podrido?",
+                "No, lo digo en serio... es como un presentimiento...",
+                "Snake, todo depende de ti..."],
       nastasha: ["¿Un tranquilizante?",
                  "Sí. Oí decir que Sniper Wolf los usa para evitar que sus manos le tiemblen.",
                  "Quizás deberías probarlo tú también. Mandar a un Pokémon a la mira de Wolf pone de los nervios a cualquiera."] }],
