@@ -6,12 +6,12 @@
 # Se maneja al Pokemon (MGPokeRun, como en el suelo electrificado; por la carretera hasta su final): con A saca la mira y con B vuelve
 # con Snake. Con la mira (en primera persona: la camara va con ella por la pasarela de la torre; la cruceta la mueve, con el pulso)
 # A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint).
-# Wolf, con su Inteleon al lado, se esconde tras las columnas de la pasarela (se ve su vaho, como en MGS1), se asoma, apunta (el
-# destello de su mira) y el Inteleon dispara: el Pokemon enviado (solo el) pierde 1/6 y puede caer: vuelve con Snake (para seguir, el
+# Wolf, con su Inteleon al lado, se esconde tras las columnas de la pasarela (se ve su vaho, como en MGS1), se asoma (a veces los dos,
+# a veces solo uno; a veces aun no), apunta (el destello de su mira) y dispara el que se ve: el Pokemon enviado (solo el) pierde 1/6 y puede caer: vuelve con Snake (para seguir, el
 # Telescopio a otro); sin nadie en pie, GAME OVER (al continuar, otra vez). Fuera de la mira, Wolf vigila la carretera como siempre
 # (MGWolf), y al Pokemon enviado tambien le dispara solo a el.
 # Al principio, tras disparar se va a otra columna a la vista; desde el primer impacto, a escondidas (solo el vaho la delata).
-# Tres impactos: se acaba. El final es el evento "Duelo" (tools/pasillo_events.rb): su interruptor B; G: GAME OVER.
+# Seis impactos: se acaba. El final es el evento "Duelo" (tools/pasillo_events.rb): su interruptor B; G: GAME OVER.
 #===============================================================================
 module MGWolfDuel
   MAP, SCENE_EV, WOLF_EV, INTELEON_EV = 99, 26, 21, 25
@@ -26,7 +26,9 @@ module MGWolfDuel
   RELOAD = 1.1                        # entre disparos de Snake
   BREATH = 1.3                        # cada cuanto se le ve el vaho
   HIT = 1.0 / 6
-  MAX_HITS = 3
+  MAX_HITS = 6
+  PEEKS = { both: 4, pokemon: 3, wolf: 2, none: 2 }  # al asomarse (pesos): los dos, solo el Inteleon, solo Wolf o ninguno (siguen escondidos un
+  #                                     rato mas y salen despues); dispara el que se ve (la mira, la de Wolf si se la ve)
   SEND_X, SEND_Y = 9..21, 37          # la fila de debajo de la rejilla del borde de la carretera, hasta el saliente: desde ella, mire a donde
   #                                     mire, se envia al Pokemon...
   OUT = [13, 36]                      # ...que sale en esa rejilla, en medio de la carretera
@@ -111,9 +113,15 @@ module MGWolfDuel
   end
 
   def peek
+    who = PEEKS.flat_map { |k, n| [k] * n }.sample
+    return @until = now + rand(0.8..1.6) if who == :none                   # (ninguno: aun no; salen despues)
     place(@pillar, @side)
+    wolf.transparent = true if who == :pokemon; inteleon.transparent = true if who == :wolf
     @state = :peek; @t0 = now; @glint_at = now + AIM; @fire_at = now + AIM + GLINT
   end
+  def gunner = [wolf, inteleon].find { |e| !e.transparent }                # (el que dispara: el que se ve, Wolf antes que su Inteleon)
+  # cada cuanto dispara (lo de esconderse, apuntar y el destello): tambien fuera de la mira, al Pokemon enviado (MGWolf)
+  def shot_gap = rand(HIDE[0]..HIDE[1]) + AIM + GLINT
 
   # tras disparar: a la vista hasta otra columna (al principio) o a escondidas (desde el primer impacto)
   def leave
@@ -225,7 +233,7 @@ module MGWolfDuel
   def wolf_fire
     pbSEPlay(SHOT_SE, 90)
     m = $game_map
-    puff((inteleon.real_x / Game_Map::X_SUBPIXELS) + 16, (ROW * 32) + 2, Color.new(255, 255, 255, 230), 0)   # (el fogonazo)
+    puff(((gunner || inteleon).real_x / Game_Map::X_SUBPIXELS) + 16, (ROW * 32) + 2, Color.new(255, 255, 255, 230), 0)   # (el fogonazo)
     if hide?
       pbSEPlay("Battle damage weak", 80); $game_screen.start_shake(3, 10, 8)
       return
@@ -324,8 +332,8 @@ module MGWolfDuel
       s.x = mx - ox; s.y = my - oy + (rise * k); s.zoom_x = s.zoom_y = 1 + k; s.opacity = 255 * (1 - k)
       false
     end
-    w_ = wolf
-    @star.visible = @on && @glint && w_ && !w_.transparent && (now * 14).to_i.even?   # el destello de su mira, parpadeando
+    w_ = gunner
+    @star.visible = @on && @glint && w_ && (now * 14).to_i.even?          # el destello de su mira (o del Inteleon, si solo se ve el), parpadeando
     if @star.visible
       @star.x = w_.screen_x + (@side || 1) * 4; @star.y = w_.screen_y - 34
     end

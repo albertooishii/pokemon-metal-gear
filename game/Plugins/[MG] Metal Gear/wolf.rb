@@ -65,17 +65,18 @@ module MGWolf
   # en el Pasillo, mientras vigila: a tiro, apunta y dispara; en la carretera o junto a Meryl, enseguida, y Snake vuelve a cubrirse
   def update
     return show_target if @target
-    return (@t0 = nil; hide_dot) if !active? || @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu ||
+    return (@t0 = @gap = nil; hide_dot) if !active? || @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu ||
                                    MGWolfDuel.sending?                  # (mientras sale el Pokemon del duelo, no)
     p = $game_player; m = $game_map.events[MERYL_EV]
     near = m && (p.x - m.x).abs + (p.y - m.y).abs <= 1
     seen = SIGHT.cover?(p.x)
-    return (@t0 = nil; hide_dot) if !seen && !near
+    return (@t0 = @gap = nil; hide_dot) if !seen && !near
     quick = near || p.y <= ROAD_Y
     @t0 ||= System.uptime
-    k = (System.uptime - @t0) / (quick ? QUICK : AIM)
+    @gap ||= MGPokeRun.active? ? MGWolfDuel.shot_gap : (quick ? QUICK : AIM)   # (al Pokemon del duelo, al ritmo del duelo: duelo_wolf.rb)
+    k = (System.uptime - @t0) / @gap
     return place(p, (1 - Math.cos(k * Math::PI * 4)) / 2) if k < 1
-    @busy = true; @t0 = nil                                             # (mientras dura, ninguno mas: lo que espera actualiza el mapa)
+    @busy = true; @t0 = @gap = nil                                      # (mientras dura, ninguno mas: lo que espera actualiza el mapa)
     begin
       shoot(p)
       MGPokeRun.active? ? MGWolfDuel.hit(MGPokeRun.pokemon) : pbMGHurtParty(HIT)   # (al Pokemon del duelo, solo a el: duelo_wolf.rb)
