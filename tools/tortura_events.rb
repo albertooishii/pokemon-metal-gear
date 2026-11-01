@@ -126,8 +126,8 @@ def tortura_events
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 24
     self_switch "A", true
   }), page(self_sw: "A")])
-  # el maletin con las cosas de Snake (MGS1: de tapa roja), arriba a la izquierda de los armarios, pegado a ellos
-  ev[CASE_T] = event(CASE_T, "Maletin de Snake", TORT_W - cx - 2, cy - 1, [page(graphic: "chest_snake")])
+  # el maletin con las cosas de Snake (MGS1: de tapa roja), al fondo a la izquierda, contra la pared, entre la consola y la maquina
+  ev[CASE_T] = event(CASE_T, "Maletin de Snake", cx + 2, cy - 1, [page(graphic: "chest_snake")])
   ev
 end
 def ev_(id) = "$game_map.events[#{id}]"
