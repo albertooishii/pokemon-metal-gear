@@ -1,15 +1,19 @@
-# Eventos de la sala de tortura (mapa 100; MGS1, cap. 14 "Los hijos de Big Boss", guion 3335-3356). Bloques: tools/blocks/tortura_blocks.py.
+# Eventos de la sala de tortura (mapa 100; MGS1, cap. 14 "Los hijos de Big Boss", guion 3335-3480). Bloques: tools/blocks/tortura_blocks.py.
 #   - Snake llega capturado tras la emboscada de la puerta 6 (pasillo_events.rb), atado a la maquina. Medio inconsciente (la sala,
 #     desenfocada y en el tono de los recuerdos: MGFlash.wake), abre los ojos pestaneando y ve hablar delante de el a Liquid (aun "Voz"),
 #     Wolf y Ocelot; va enfocando con cada frase hasta que Ocelot se da cuenta de que se ha despertado: enfoca del todo y vuelve el color
 #     (MGFlash.focus). Ya como Liquid: al decir "¿O debo decir hermano mayor?" se vuelve hacia la camara y sale su presentacion; al
 #     "Somos los ultimos hijos supervivientes de Big Boss", Ocelot y Wolf se dan la vuelta y bajan a su lado, mirandole.
-#   - Pendiente: el resto de la escena (la llamada de Raven...) y la tortura de Ocelot.
+#     Despues, la llamada de Raven; al "Te quedaras al mando, Ocelot" Liquid se vuelve hacia Snake y se le acerca; al hablar de Baker y
+#     Octopus se da la vuelta y baja, y sale por la puerta. Wolf va ante Snake y se va por la derecha (al "a veces se enamora"); Ocelot se
+#     pone ante Snake, y al "Si no, da igual" va despacio al ordenador; tras explicar su juego se vuelve hacia el y a negro.
+#   - Pendiente: el minijuego de la tortura (como en MGS1), la puerta de la derecha y el maletin con las cosas de Snake (de momento, solo se ve).
 require_relative "evlib"
 TORTURA = 100
 TP = JSON.parse(File.read("work/blocks/tortura_points.json"))
 TORT_W = 14                                          # (el ancho de la sala, tortura_blocks.py W)
-SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T = 1, 2, 3, 4, 5
+SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T = 1, 2, 3, 4, 5, 6
+WOLF_EXIT = [12, 7]                                  # (Wolf se va por el muro de la derecha: alli ira su puerta, aun sin dibujar)
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 
@@ -56,9 +60,74 @@ def tortura_events
     # Ocelot y Wolf se dan la vuelta y bajan a ponerse a dos casillas de el, Ocelot a la izquierda y Wolf a la derecha (MGS1), mirandole
     # (Liquid sigue mirando a la camara)
     move_nowait OCELOT_T, [:turn_down]; move_nowait WOLF_T, [:turn_down]; wait_moves; wait 8
-    script "MGDetour.run($game_map.events[#{OCELOT_T}], #{mx - 2}, #{my + 2}, 3, face: 6); MGDetour.run($game_map.events[#{WOLF_T}], #{mx + 2}, #{my + 2}, 3, face: 4)"
-    wait_moves
+    script "MGDetour.run($game_map.events[#{OCELOT_T}], #{mx - 2}, #{my + 2}, 2, face: 6); MGDetour.run($game_map.events[#{WOLF_T}], #{mx + 2}, #{my + 2}, 2, face: 4)"
+    wait_moves                                                     # (despacio)
+    # la llamada de Raven (guion 3357-3408)
+    say "Liquid: Soy yo... ¿Ah, sí...? ¿Q... qué? ¡Esos idiotas! Bueno, Raven. Iré enseguida."
+    say "Liquid: No van a aceptar nuestras exigencias. Así que lanzaremos el primer ataque dentro de 10 horas."
+    say "Wolf: ¡¡¡Malditos yanquis!!!"
+    say "Ocelot: Parece ser que nos equivocamos."
+    say "Liquid: Algo no cuadra. Normalmente los americanos son los primeros en sentarse a negociar. Deben creer que tienen un as escondido en la manga..."
+    say "Ocelot: O sea, que ha llegado la hora. Vamos a lanzar ese pepino nuclear y poner punto final a la historia."
+    say "Liquid: Debo encargarme de los detalles del lanzamiento. Te quedarás al mando, Ocelot."
+    script "#{ev_(LIQUID_T)}.turn_up"; wait 6; move LIQUID_T, [[:speed, 2], :up]   # (se vuelve hacia Snake y se le acerca un paso)
+    say "Ocelot: ¿Y tú qué dices? ¿Te quedas al espectáculo?"
+    say "Wolf: No me interesa. Iré a alimentar a la familia."
+    say "Ocelot: Prefieres tus lobos a mi espectáculo, ¿eh?"
+    say "Liquid: Ocelot, no la cagues como con el Jefe."
+    say "Ocelot: Tranquilo, solo fue un accidente. No creía que un chupatintas como él fuese un tipo duro."
+    say "Liquid: Pero sus defensas mentales se reforzaron con hipnoterapia."
+    say "Ocelot: Jefe... ¿qué pasa con el ninja?"
+    say "Liquid: Ya ha matado a 12. Quienquiera que sea, es un lunático."
+    say "Ocelot: ...Que me cortó la mano. ¿Pero cómo ha podido entrar aquí?"
+    say "Liquid: Quizás hay un espía aquí dentro. Mantis murió. Además hay que descubrir qué mató a Baker y a Octopus. Y no tenemos tiempo, así que date prisa con tu espectáculo de tortura."
+    script "#{ev_(LIQUID_T)}.turn_down"; wait 6; move LIQUID_T, [[:speed, 2], :down, :down]   # (se da la vuelta y baja)
+    say "Ocelot: ¿Tortura? Esto es un interrogatorio."
+    say "Liquid: Lo que tú digas. Hasta luego, hermano."
+    move LIQUID_T, [[:speed, 2], :down]; se "Door exit"; script "MGScene.vanish(#{LIQUID_T}, 0.3)"   # (sale por la puerta)
+    # Wolf, ante Snake: dos casillas a la izquierda y arriba hasta el
+    script "MGDetour.walk(#{ev_(WOLF_T)}, #{mx}, #{my + 2}, 2); MGDetour.walk(#{ev_(WOLF_T)}, #{mx}, #{my + 1}, 2); #{ev_(WOLF_T)}.turn_up"
+    say "Wolf: Tu chica sigue viva en este mundo..."
+    say "Snake: ¿Meryl?"
+    say "Wolf: Ya nos veremos... guaperas."
+    script "MGDetour.walk(#{ev_(WOLF_T)}, #{WOLF_EXIT[0]}, #{WOLF_EXIT[1]}, 2); #{ev_(WOLF_T)}.turn_right"   # (hacia la puerta de la derecha)
+    say "Ocelot: Oh... una vez elige víctima ya no piensa en ninguna cosa más."
+    se "Door exit"; script "MGScene.vanish(#{WOLF_T}, 0.3)"       # (abre la puerta y se va: la puerta de la derecha, aun sin dibujar)
+    say "Ocelot: Y a veces incluso se enamora de ellas antes de acabar con su vida."
+    script "MGDetour.walk(#{ev_(OCELOT_T)}, #{mx}, #{my + 2}, 2); #{ev_(OCELOT_T)}.turn_up"   # (a donde estaba Liquid, ante Snake)
+    say "Ocelot: Por fin los dos solos. ¿Cómo te sientes, eh?"
+    say "Snake: Tirando. Me he echado una siestecita en esta asquerosa cama. Lástima que durmiese solo."
+    say "Ocelot: Me alegro por ti. Es una buena cama, ¿no? Y te voy a mostrar algunas de sus características..."
+    say "Snake: ¿Dónde están mis cosas?"
+    say "Ocelot: Ah, tranquilo. Están todas ahí."
+    say "Ocelot: Washington se arriesgó bastante al enviarte aquí, ¿sabes? Alguien debe de confiar mucho en tus capacidades. ¿Eh, mensajero?"
+    say "Snake: ¿Eh? Entonces, Metal Gear va armado con un nuevo tipo de cabeza nuclear, ¿no?"
+    say "Ocelot: ¿Por qué no le pides a Campbell que te lo cuente todo?"
+    say "Snake: ¿El Coronel?"
+    say "Ocelot: Por cierto, obtuviste un disco óptico del presidente Baker, ¿no es así?"
+    say "Snake: ¿Y qué si lo hice?"
+    say "Ocelot: ¿Es el único disco? ¿No hay otros datos?"
+    say "Snake: ¿Qué quieres decir?"
+    say "Ocelot: ¿No hay una copia? Si no, da igual."
+    script "#{ev_(OCELOT_T)}.turn_down; MGDetour.walk(#{ev_(OCELOT_T)}, #{cx}, #{cy + 1}, 2); #{ev_(OCELOT_T)}.turn_up"   # (despacio, al ordenador)
+    say "Snake: ¿Meryl está bien?"
+    say "Ocelot: No ha muerto aún. Wolf debe de estar sintiéndose generosa. Pero si quieres que siga viva, será mejor que comiences a responder a mis preguntas ahora."
+    say "Ocelot: Tenías en tu poder una llave, ¿dónde están las otras dos? ¿¡Qué truco encierran esas llaves!?"
+    say "Snake: ¿Truco?"
+    say "Ocelot: Esa maldita rata de presidente dijo que había algún truco para usar la llave."
+    say "Snake: No tengo ni idea."
+    script "#{ev_(OCELOT_T)}.turn_right"; wait 6                    # (se vuelve hacia Snake)
+    say "Ocelot: Ya veo. No hay problema. Vamos a jugar a un juego, Snake. Y descubriremos qué tipo de hombre eres realmente."
+    say "Ocelot: Cuando el dolor se haga insoportable, date por vencido y acabará tu sufrimiento. Pero si lo haces, la chica será para mí."
+    say "Ocelot: Voy a aplicarte en el cuerpo una corriente de alto voltaje. Si es solo durante un tiempo breve, no te matará. Eres un tipo duro, Snake."
+    say "Ocelot: Pero tengo malas noticias para ti. No eres un prisionero de guerra. Tú eres un rehén. No existe convención de Ginebra, y nadie acudirá a salvarte."
+    say "Ocelot: ¿Empiezas a asustarte un poco? Bien... así me gusta. Ok, empecemos pues."
+    script "#{ev_(OCELOT_T)}.turn_up"; wait 10                      # (al ordenador) y a negro: la tortura (pendiente: el minijuego)
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 24
     self_switch "A", true
   }), page(self_sw: "A")])
+  # el maletin con las cosas de Snake (MGS1: de tapa roja), arriba a la izquierda de los armarios, pegado a ellos
+  ev[CASE_T] = event(CASE_T, "Maletin de Snake", TORT_W - cx - 2, cy - 1, [page(graphic: "chest_snake")])
   ev
 end
+def ev_(id) = "$game_map.events[#{id}]"

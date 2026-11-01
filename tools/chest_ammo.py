@@ -4,7 +4,8 @@ Hoja de personaje de 4x4 fotogramas de 64x32 de arte (la caja ocupa 9..39 del fo
 derecha de las dos que ocupa): fila abajo = cerrada, izquierda/derecha = abriendose, arriba = abierta (con lo de dentro).
 Los colores y el dibujo son los de ammo_boxes (tools/blocks/hangar_rooms.py). Salida: work/blocks/chest_ammo.png (dentro una
 caja de carton), chest_goggles.png, chest_c4.png (el C4 de la Armeria), chest_vial.png, chest_detector.png, chest_telescope.png (el
-Telescopio de la Armeria, el PSG1 de MGS1) y chest_empty.png (abierta y vacia, cuando ya se cogio).
+Telescopio de la Armeria, el PSG1 de MGS1), chest_empty.png (abierta y vacia, cuando ya se cogio) y chest_snake.png (la de tapa roja
+con las cosas de Snake en la sala de tortura, MGS1).
 Con --install, los copia a game/Graphics/Characters."""
 import shutil, sys
 from PIL import Image, ImageDraw
@@ -13,7 +14,9 @@ def lerp(a, b, f): a, b = hexc(a), hexc(b); return tuple(int(p * (1 - f) + q * f
 FW, FH = 64, 32
 X0, X1, Y1 = 9, 39, FH - 1                                                      # caja: 30 de ancho
 Y0 = Y1 - 21; TOP = Y0 + 9                                                      # tapa (9) y frente
-def frame(stage, inside, dx=0):                                                 # 0 cerrada .. 3 abierta (dx: caja desplazada)
+OLIVE = {"top": "#717850", "lit": "#949b6c", "mid": "#5d643f", "in": "#4a5032"}                 # la tapa: oliva o roja
+RED = {"top": "#8a3a33", "lit": "#b5635a", "mid": "#6e2c27", "in": "#55221e"}
+def frame(stage, inside, dx=0, lid=OLIVE):                                      # 0 cerrada .. 3 abierta (dx: caja desplazada)
     X0, X1 = 9 + dx, 39 + dx
     im = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     def R(a, b, c, e, col): d.rectangle((a, b, c - 1, e - 1), fill=col if isinstance(col, tuple) else hexc(col))
@@ -22,7 +25,7 @@ def frame(stage, inside, dx=0):                                                 
     R((X0 + X1) // 2 - 6, TOP + 4, (X0 + X1) // 2 + 6, TOP + 6, "#c9c08a")       # rotulo
     for hx in (X0 - 1, X1 - 1): R(hx, TOP + 3, hx + 2, TOP + 7, "#2a2d1c")       # asas
     if stage == 0:
-        R(X0, Y0, X1, TOP, "#717850"); R(X0, Y0, X1, Y0 + 1, "#949b6c"); R(X0 + 1, Y0 + 3, X1 - 1, Y0 + 4, "#5d643f")
+        R(X0, Y0, X1, TOP, lid["top"]); R(X0, Y0, X1, Y0 + 1, lid["lit"]); R(X0 + 1, Y0 + 3, X1 - 1, Y0 + 4, lid["mid"])
         for cx in (X0 + 4, X1 - 7): R(cx, Y0 + 2, cx + 3, Y0 + 6, "#3f442a"); R(cx, Y0 + 2, cx + 3, Y0 + 3, "#a9a77a")   # cierres
         d.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc("#2a2d1c"))
         return im
@@ -68,17 +71,18 @@ def frame(stage, inside, dx=0):                                                 
         R(o + 3, Y0 + 2, o + 6, Y0 + 3, OL); R(o + 2, Y0 + 3, o + 3, Y0 + 4, OL)                          # (el aro le da sombra arriba)
         R(o + 3, Y0 + 3, o + 4, Y0 + 4, BL); R(o + 4, Y0 + 5, o + 6, Y0 + 6, RD)                          # brillo y reticula roja
     lh = {1: 4, 2: 8, 3: 11}[stage]                                             # la tapa, levantandose hacia atras (se ve su cara de dentro)
-    R(X0, Y0 - lh, X1, Y0 + 1, "#5d643f"); R(X0, Y0 - lh, X1, Y0 - lh + 1, "#949b6c")
-    R(X0 + 1, Y0 - lh + 2, X1 - 1, Y0, "#4a5032")
+    R(X0, Y0 - lh, X1, Y0 + 1, lid["mid"]); R(X0, Y0 - lh, X1, Y0 - lh + 1, lid["lit"])
+    R(X0 + 1, Y0 - lh + 2, X1 - 1, Y0, lid["in"])
     d.rectangle((X0, Y0 - lh, X1 - 1, Y0), outline=hexc("#2a2d1c"))
     d.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc("#2a2d1c"))
     return im
 # chest_vial: la caja centrada en la casilla del evento (dx 8), no entre dos casillas (carpa medica, bajo la cruz roja)
-for name, inside, dx in (("chest_ammo", "box", 0), ("chest_goggles", "goggles", 0), ("chest_c4", "c4", 0), ("chest_vial", "vial", 8),
-                         ("chest_detector", "detector", 0), ("chest_telescope", "telescope", 0), ("chest_empty", None, 0), ("chest_empty_c", None, 8)):   # (vacia: ya cogido)
+for name, inside, dx, lid in (("chest_ammo", "box", 0, OLIVE), ("chest_goggles", "goggles", 0, OLIVE), ("chest_c4", "c4", 0, OLIVE),
+                              ("chest_vial", "vial", 8, OLIVE), ("chest_detector", "detector", 0, OLIVE), ("chest_telescope", "telescope", 0, OLIVE),
+                              ("chest_empty", None, 0, OLIVE), ("chest_empty_c", None, 8, OLIVE), ("chest_snake", None, 0, RED)):   # (vacia: ya cogido)
     sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
     for row, stage in enumerate((0, 1, 2, 3)):                                  # abajo, izquierda, derecha, arriba
-        for col in range(4): sheet.alpha_composite(frame(stage, inside, dx), (col * FW, row * FH))
+        for col in range(4): sheet.alpha_composite(frame(stage, inside, dx, lid), (col * FW, row * FH))
     sheet.resize((FW * 8, FH * 8), Image.NEAREST).save(f"work/blocks/{name}.png")
     if "--install" in sys.argv: shutil.copy(f"work/blocks/{name}.png", f"game/Graphics/Characters/{name}.png")   # (todos los cofres del juego)
     print(f"{name}.png")
