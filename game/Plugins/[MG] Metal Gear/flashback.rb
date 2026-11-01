@@ -5,6 +5,7 @@
 #     Recuerdo a pantalla completa (Pictures/<nombre>.png, mas grande que la pantalla: la camara sube despacio), con el
 #     tono sepia lavado de MGS1; entra y sale con un fundido a blanco. MGFlash.teal lo pasa al tono verdoso.
 #   MGFlash.wash(true) ... MGFlash.wash(false)   -> ese mismo tono sepia lavado sobre el mapa (con su fundido)
+#   MGFlash.wake ... MGFlash.focus   -> del negro a la pantalla desenfocada en ese tono (quien recupera la consciencia), y a enfocar
 #   MGVision.open("mantis", x, y) ... mensajes ... MGVision.close
 #     Vision (MGS1: Mantis en la mente de Snake): su sprite de mapa flotando sobre la casilla, en verdoso y vibrando.
 #   En el mapa, el evento "Meryl" usa la version en ropa interior cuando ya toca el easter egg (rejillas.rb).
@@ -76,7 +77,40 @@ module MGFlash
     $game_screen.start_tone_change(on ? SEPIA[0] : Tone.new(0, 0, 0, 0), frames)
   end
 
+  # despertar (MGS1: Snake recupera la consciencia): del negro a la pantalla desenfocada, en el tono de los recuerdos. Es una foto de la
+  # pantalla emborronada, por encima del mapa y bajo los textos, que va y viene (por momentos casi enfoca); se saca aun tapada, sin textos
+  # (llamarlo antes del primero). focus la enfoca poco a poco y vuelve el color
+  BLUR = 6                                                                     # (pasadas de Bitmap#blur)
+  def wake(secs = 3.0)
+    wash(true, 0); $scene.updateSpritesets                                     # (el mapa, ya en su tono: la foto)
+    b = Graphics.snap_to_bitmap; BLUR.times { b.blur }
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 160
+    @blur_spr = Sprite.new(vp); @blur_spr.bitmap = b; @blur_k = 1.0
+    black = Sprite.new(vp); black.z = 1; black.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+    black.bitmap.fill_rect(black.bitmap.rect, Color.new(0, 0, 0))
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min; black.opacity = 255 * (1 - k)
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    black.bitmap.dispose; black.dispose
+  end
+
+  def focus(secs = 1.6)
+    return if !@blur_spr
+    wash(false, (secs * 20).round)                                             # (y el color, a la vez)
+    t0 = System.uptime
+    loop do
+      @blur_k = 1 - [(System.uptime - t0) / secs, 1].min
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if @blur_k <= 0
+    end
+    vp = @blur_spr.viewport; @blur_spr.bitmap.dispose; @blur_spr.dispose; vp.dispose; @blur_spr = nil
+  end
+
   def update_wash
+    @blur_spr.opacity = @blur_k * (220 + (35 * Math.sin(System.uptime * 1.4))) if @blur_spr   # (va y viene: por momentos casi enfoca)
     return if !@wash && !@wash_spr
     if !@wash_spr
       @wash_spr = Sprite.new(Viewport.new(0, 0, Graphics.width, Graphics.height)); @wash_spr.viewport.z = 150   # (sobre el mapa y su mascara,
