@@ -103,6 +103,7 @@ module MGTank
   end
 
   def update
+    (@bars ||= MGBars.new).boss(active?, "RAVEN", 1 - (@hits.to_i / MAX_HITS.to_f))   # (la vida: barras.rb)
     return if @busy
     @busy = true
     begin

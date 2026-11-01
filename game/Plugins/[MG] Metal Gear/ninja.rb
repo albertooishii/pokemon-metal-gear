@@ -72,6 +72,7 @@ module MGNinja
   end
 
   def update
+    (@bars ||= MGBars.new).boss(active?, "NINJA", 1 - (@hits.to_i / (HITS * 2.0)))   # (la vida: barras.rb; sus dos fases)
     return if @busy
     @busy = true
     begin

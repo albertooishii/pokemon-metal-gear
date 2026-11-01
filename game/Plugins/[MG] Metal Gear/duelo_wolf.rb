@@ -199,12 +199,12 @@ module MGWolfDuel
     hide_at
   end
 
-  # la vida, como en MGS1 (barras.rb): mientras esta fuera el Pokemon, la suya (LIFE) y la de Wolf (WOLF, lo que le queda de sus impactos)
+  # la vida, como en MGS1 (barras.rb): mientras esta fuera el Pokemon, sus PS y la de Wolf (WOLF, lo que le queda de sus impactos)
   def bars
     @bars ||= MGBars.new
     pk = here? && MGPokeRun.pokemon
     return @bars.hide if !pk
-    @bars.show([["LIFE", pk.hp.to_f / pk.totalhp], ["WOLF", 1 - ((@hits || 0).to_f / MAX_HITS), 180, MGBars::BOSS]])
+    @bars.show([["PS", pk.hp.to_f / pk.totalhp], ["WOLF", 1 - ((@hits || 0).to_f / MAX_HITS), 180, MGBars::BOSS]])
   end
 
   # la mira: la cruceta la mueve; la camara la sigue (centrada, salvo en los bordes del mapa)

@@ -74,7 +74,8 @@ module MGOcelot
   def player_xy = [$game_player.x, $game_player.y]
 
   def update
-    return if @busy                                                  # (las animaciones vuelven a llamar aqui: fuera del begin)
+    (@bars ||= MGBars.new).boss(active?, "OCELOT", 1 - (@foe_hits.to_i / (MAX_FOE_HITS * 2.0)))   # (la vida: barras.rb; el minijuego le deja a
+    return if @busy                                                  #   la mitad) (las animaciones vuelven a llamar aqui: fuera del begin)
     @busy = true
     begin
       tick

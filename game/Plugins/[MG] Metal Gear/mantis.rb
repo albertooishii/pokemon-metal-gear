@@ -307,6 +307,7 @@ module MGMantis
 
   def stun! = (@stun_until = now + STUN if active? && @phase == 1)
   def update
+    (@bars ||= MGBars.new).boss(active?, "MANTIS", 1 - (@hits.to_i / HITS.sum.to_f))   # (la vida: barras.rb; sus tres fases)
     return if @busy
     @busy = true
     begin
