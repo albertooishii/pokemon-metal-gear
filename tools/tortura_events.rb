@@ -22,7 +22,7 @@ def tortura_events
   mx, my = TP["machine"]
   ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true)])   # (sin la parte de arriba del traje: tools/snake_atado.py)
   cx, cy = TP["console"]                                                       # Liquid, delante de la maquina, mirandole; Ocelot, ante la consola de
-  { LIQUID_T => ["Liquid", "liquid", mx, my + 2], OCELOT_T => ["Ocelot", "ocelot", cx, cy + 1],   #   arriba a la izquierda, y Wolf, ante los
+  { LIQUID_T => ["Liquid", "liquid", mx, my + 2], OCELOT_T => ["Ocelot", "ocelot_sin_mano", cx, cy + 1],   #   arriba a la izquierda, y Wolf, ante los
     WOLF_T => ["Wolf", "sniper_wolf", TORT_W - cx, cy + 1] }.each do |id, (name, g, x, y)|        #   armarios de arriba a la derecha
     ev[id] = event(id, name, x, y, [page(graphic: g, dir: 8)])
   end
