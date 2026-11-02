@@ -132,10 +132,10 @@ def tortura_events
     say "Ocelot: ¿Es el único disco? ¿No hay otros datos?"
     say "Snake: ¿Qué quieres decir?"
     say "Ocelot: ¿No hay una copia? Si no, da igual."
-    script "#{ev_(OCELOT_T)}.turn_down; MGDetour.walk(#{ev_(OCELOT_T)}, #{cx}, #{cy + 1}, 2); #{ev_(OCELOT_T)}.turn_right"   # (despacio, al ordenador,
-    #                                                                       y desde alli sigue hablandole, mirandole)
+    script "#{ev_(OCELOT_T)}.turn_down; MGDetour.walk(#{ev_(OCELOT_T)}, #{cx}, #{cy + 1}, 2); #{ev_(OCELOT_T)}.turn_up"   # (despacio, al ordenador)
     say "Snake: ¿Meryl está bien?"
     say "Ocelot: No ha muerto aún. Wolf debe de estar sintiéndose generosa. Pero si quieres que siga viva, será mejor que comiences a responder a mis preguntas ahora."
+    script "#{ev_(OCELOT_T)}.turn_right"; wait 6                    # (se vuelve hacia Snake: lo de la llave, mirandole)
     say "Ocelot: Tenías en tu poder una llave, ¿dónde están las otras dos? ¿¡Qué truco encierran esas llaves!?"
     say "Snake: ¿Truco?"
     say "Ocelot: Esa maldita rata de presidente dijo que había algún truco para usar la llave."
