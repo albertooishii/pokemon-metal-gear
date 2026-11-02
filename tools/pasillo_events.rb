@@ -157,7 +157,7 @@ def pasillo_events
     page(self_sw: "F")])
   ev[28] = event(28, "Snake", 0, 0, [page(through: true)])       # (Snake, a cubierto mientras se maneja al Pokemon: MGPokeRun::STAND)
   # la emboscada de la puerta 6 (MGS1, cap. 14, guion 3262-3334): vencida Wolf, al pisar la franja de delante del edificio (Snake se acerca
-  # a la puerta). Suena la alarma y suben corriendo por la carretera, desde fuera de la pantalla, dos soldados (de negro y verde oliva, como
+  # a la puerta). Suben corriendo por la carretera, desde fuera de la pantalla, dos soldados (de negro y verde oliva, como
   # en MGS1), que al llegar sacan a su Pokemon delante (alli, sus fusiles); Snake se gira y saca el suyo. A negro, y llega Wolf despacio por la
   # izquierda, con su Inteleon delante, hasta quedar entre los dos soldados: Snake recoge a su Pokemon (en MGS1 tira el arma); al decir quien
   # es, su presentacion. Recoge al suyo y se le acerca cara a cara: le araña. El Machoke de un soldado le da un Golpe Karate en la nuca (en
@@ -173,10 +173,11 @@ def pasillo_events
     script "MGDetour.walk($game_player, #{ax}, #{ay}, 3)"; move -1, [:turn_up]   # (se acerca a la puerta)
     script "MGCam.look(#{ax}, #{ay + 2}, 0.6)"                   # (la escena, encuadrada sin salirse del mapa)
     wait 10
-    script "pbSEPlay('MGS alert'); pbExclaim($game_player)"       # (la alarma: vienen)
     script "MGScene.show(#{g1}, 'trainer_GENOMESOLDIER_interior', #{sx}, #{sy - 1}, 8); MGScene.show(#{g2}, 'trainer_GENOMESOLDIER_interior', #{sx + 1}, #{sy - 1}, 8)"
-    move_nowait g1, [:through_on, [:speed, 4]] + [:up] * (sy - 1 - gy) + [:right] * (ax - 2 - sx) + [:turn_up]
-    move_nowait g2, [:through_on, [:speed, 4]] + [:up] * (sy - 1 - gy) + [:right] * (ax + 1 - sx) + [:turn_up]
+    move_nowait g1, [:through_on, [:speed, 4]] + [:up] * 3; move_nowait g2, [:through_on, [:speed, 4]] + [:up] * 3; wait_moves   # (asoman y le
+    script "MGScene.alert(#{g1}, #{g2})"; wait 20                  #   ven: su "!" y la alerta, como siempre)
+    move_nowait g1, [:up] * (sy - 4 - gy) + [:right] * (ax - 2 - sx) + [:turn_up]
+    move_nowait g2, [:up] * (sy - 4 - gy) + [:right] * (ax + 1 - sx) + [:turn_up]
     wait_moves                                                     # (y al llegar, sacan a su Pokemon, dos casillas por delante)
     script "MGScene.send_out(#{p1}, 'Followers/#{AMBUSH_MONS[0]}', #{ax - 2}, #{gy - 2}, 8); MGScene.send_out(#{p2}, 'Followers/#{AMBUSH_MONS[1]}', #{ax + 2}, #{gy - 2}, 8)"
     script "MGTalkHop.hop(#{g1})"; say "Soldado: ¡No se mueva!"  # (irrumpe: su saltito)

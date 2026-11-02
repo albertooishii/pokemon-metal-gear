@@ -289,6 +289,11 @@ module MGScene
     pbSEPlay("Battle damage normal")
   end
   def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
+  # el "!" de siempre sobre quien ve a Snake (el de los guardias: sigilo.rb), con el sonido de alerta
+  def alert(*ids)
+    ids.each { |id| (e = ev(id)) && $scene.spriteset($game_map.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, e.x, e.y, true, 3) }
+    pbSEPlay("MGS alert")
+  end
   # un fotograma fijo de su charset (la columna k: Snake atado con los ojos cerrados, 1, o abiertos, 0)
   def frame(id, k) = (e = ev(id)) && (e.instance_variable_set(:@original_pattern, k); e.instance_variable_set(:@pattern, k))
   # sacar un Pokemon de su Poke Ball delante de su entrenador (y devolverlo)
