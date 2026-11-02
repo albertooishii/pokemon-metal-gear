@@ -614,14 +614,16 @@ module MGMeiLing
 
   def call(menu)
     menu.pbHideMenu
+    said = !$game_switches[SW_MET]                                       # (si ya ha dicho algo, no saluda: directa a lo de guardar)
     if !$game_switches[SW_MET]
       $game_switches[SW_MET] = true
       pbMessage(_INTL("Mei Ling: ¡Hola, Snake! Soy Mei Ling. Me encargo del radar y de las comunicaciones de la misión."))
       pbMessage(_INTL("Mei Ling: El códec también sirve para guardar tus datos. Llámame a la frecuencia 140.96 cuando quieras hacerlo."))
       pbMessage(_INTL("Snake: Entendido."))
     end
-    MGPause.story_lines(:meiling)&.then { |l| MGPause.say_lines(:meiling, l) }
+    MGPause.story_lines(:meiling)&.then { |l| MGPause.say_lines(:meiling, l); said = true }
     if MGKonami.armed?                                                   # la frecuencia de Meryl: no la dice (MGS1: venia en la caja del CD)
+      said = true
       pbMessage(_INTL("Snake: Mei Ling, Baker dijo que la frecuencia de Meryl estaba escondida tras el código más famoso de Konami."))
       pbMessage(_INTL("Mei Ling: ¿El código Konami? Snake... ¿no me digas que nunca has jugado al Contra con 30 vidas?"))
       pbMessage(_INTL("Snake: ..."))
@@ -630,8 +632,9 @@ module MGMeiLing
     if (told = MGPause.once(:meiling_save))                              # el proverbio del momento de la historia, una vez (STORY_CALLS),
       pbMessage(_INTL("Mei Ling: Snake, hay un proverbio chino que dice: «{1}»", _INTL(told[0])))   #   al llamarla; luego, si quiere guardar
       told[1..].each { |l| pbMessage(l.start_with?("Snake:") ? _INTL(l) : _INTL("Mei Ling: {1}", _INTL(l))) }
+      said = true
     end
-    pbMessage(_INTL("Mei Ling: ¿Qué ocurre, Snake?"))
+    pbMessage(_INTL("Mei Ling: ¿Qué ocurre, Snake?")) if !said
     if pbConfirmMessage(_INTL("Mei Ling: ¿Quieres guardar tu progreso?"))
       if Game.save
         pbSEPlay("GUI save choice")
