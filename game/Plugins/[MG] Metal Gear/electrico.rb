@@ -114,8 +114,12 @@ module MGCurrent
       x = x.clamp((zx0 * 16) + 3, ((zx1 + 1) * 16) - 4); y = y.clamp((zy0 * 16) + 2, ((zy1 + 1) * 16) - 4)
       pts << [x, y]
     end
-    b = @bolts.bitmap
-    pts = pts.map { |px, py| [((px - (gx * 16)).to_i * 2), ((py - (gy * 16)).to_i * 2)] }
+    draw_bolt(@bolts.bitmap, pts.map { |px, py| [((px - (gx * 16)).to_i * 2), ((py - (gy * 16)).to_i * 2)] })
+  end
+
+  # un rayo por sus puntos (px de su bitmap, de 2 en 2 como el arte): su halo, el nucleo y chispas en la punta (tambien los de la
+  # maquina de la tortura: tortura.rb)
+  def draw_bolt(b, pts)
     [[HALO, 6, -2], [CORE, 2, 0]].each do |c, w, o|
       pts.each_cons(2) do |(ax, ay), (bx, by)|
         n = [(bx - ax).abs, (by - ay).abs, 1].max

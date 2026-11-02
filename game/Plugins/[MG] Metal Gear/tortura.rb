@@ -18,6 +18,9 @@ module MGTorture
   PUSH = 0.06                                                          #   pulsaciones por segundo, muere; a 6, aguanta por poco; a 10, a la mitad)
   BREATH = 0.15                                                        # lo que recobra entre descarga y descarga
   GAP = 0.06                                                           # (a menos de esto de la anterior, una pulsacion no cuenta)
+  ZAP_BOX = [176, 72, 128, 124]                                        # los rayos de la maquina (px del mapa): lo que ocupa, x, y, ancho y alto;
+  ELECTRODES = [[206, 96], [274, 96], [222, 150], [258, 150], [196, 128], [284, 128]]   #   de las abrazaderas de munecas y tobillos y de
+  BODY = [240, 118]                                                    #   los pilares al cuerpo de Snake
   TURBO = [10, 0.06, 0.13]                                             # autodisparo: 10 intervalos seguidos a menos de un 6 % de su media, y
                                                                        #   rapidos (de menos de 0,13 s): eso no lo hace nadie con el dedo (muere)
   PAUSE = 1.2                                                          # segundos sin hacer caso a los botones al acabar cada una
@@ -50,7 +53,7 @@ module MGTorture
     MGHint.show([["boton_a", _INTL("Restaurar vida")], ["boton_b", _INTL("Rendirse")]])
     pbSEPlay("Anim/PRSFX- Discharge", 80)
     $game_screen.start_shake(2, 25, (secs * 20).round)
-    t0 = last = System.uptime; zap = t0 + 1.0; flash = t0; pressed = -1.0; gaps = []
+    t0 = last = System.uptime; buzz = t0 + 1.0; flash = t0; pressed = -1.0; gaps = []
     loop do
       tick
       now = System.uptime; @life -= (BASE[i] + (HURT * @life)) * (now - last); last = now
@@ -60,15 +63,34 @@ module MGTorture
       end
       (@result = :submitted; break) if Input.trigger?(Input::BACK)
       (@life = 0.0; @result = :dead; break) if @life <= 0
-      (pbSEPlay("Anim/GEN8- Electricity1", 70); zap = now + 1.2) if now >= zap
+      (pbSEPlay("Anim/GEN8- Electricity1", 70); buzz = now + 1.2) if now >= buzz
       ($game_screen.start_flash(Color.new(200, 225, 255, rand(60..140)), rand(2..4)); flash = now + rand(0.12..0.35)) if now >= flash
       snake.x_offset = rand(-2..2); MGScene.frame(SNAKE_EV, rand < 0.7 ? 1 : 0)   # (los ojos, cerrados casi siempre)
+      zap
       bar
       break if now - t0 >= secs
     end
-    pbSEStop; MGHint.show(nil); snake.x_offset = 0; $game_screen.start_shake(2, 25, 0); MGScene.frame(SNAKE_EV, 1)
+    pbSEStop; MGHint.show(nil); zap(false); snake.x_offset = 0; $game_screen.start_shake(2, 25, 0); MGScene.frame(SNAKE_EV, 1)
     bar
     wait(@result == :dead ? 1.5 : 0.4)
+  end
+
+  # los rayos que saltan en la maquina mientras pasa la corriente (como los del pasillo electrificado: MGCurrent.draw_bolt), en zigzag de
+  # sus abrazaderas y pilares al cuerpo de Snake, por encima de el
+  def zap(on = true)
+    return (@zap&.bitmap&.dispose; @zap&.dispose; @zap = nil) if !on
+    x0, y0, w, h = ZAP_BOX
+    if !@zap || @zap.disposed?
+      @zap = Sprite.new(Spriteset_Map.viewport); @zap.bitmap = Bitmap.new(w, h); @zap.z = 3000; @zap_next = 0
+    end
+    @zap.x = x0 - ($game_map.display_x / Game_Map::X_SUBPIXELS); @zap.y = y0 - ($game_map.display_y / Game_Map::Y_SUBPIXELS)
+    return if System.uptime < @zap_next
+    @zap_next = System.uptime + 0.12; b = @zap.bitmap; b.clear
+    ELECTRODES.sample(rand(2..3)).each do |ex, ey|
+      tx, ty = BODY[0] + rand(-14..14), BODY[1] + rand(-16..16); n = rand(5..8)
+      pts = [[ex, ey]] + (1..n).map { |k| [ex + ((tx - ex) * k / n) + rand(-4..4), ey + ((ty - ey) * k / n) + rand(-4..4)] }
+      MGCurrent.draw_bolt(b, pts.map { |x, y| [(x - x0) / 2 * 2, (y - y0) / 2 * 2] })
+    end
   end
 
   def turbo?(gaps)                                                     # (los intervalos entre pulsaciones, tan iguales y tan cortos: una maquina)
