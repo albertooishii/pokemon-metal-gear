@@ -8,7 +8,9 @@
 #     Octopus se da la vuelta y baja, y sale por la puerta. Wolf va ante Snake y se va por la derecha (al "a veces se enamora"); Ocelot se
 #     pone ante Snake, y al "Si no, da igual" va despacio al ordenador; tras explicar su juego se vuelve hacia el y a negro.
 #     Wolf sale por la salida de la derecha (como en B/N, con su corredera de nivel 6: Room.side_exit, tools/door_side.py).
-#   - Pendiente: el minijuego de la tortura (como en MGS1) y el maletin con las cosas de Snake (de momento, solo se ve).
+#   - Despues, la tortura (tortura.rb): cuatro descargas; aguanta (Ocelot le deja, se lo llevan) o se rinde (Meryl morira); si muere,
+#     GAME OVER y otra vez.
+#   - Pendiente: la celda (y la segunda tortura) y el maletin con las cosas de Snake (de momento, solo se ve).
 require_relative "evlib"
 require_relative "b1_events"              # B1, B1P (su puerta 6 da a la salida de la derecha)
 TORTURA = 100
@@ -16,6 +18,7 @@ TP = JSON.parse(File.read("work/blocks/tortura_points.json"))
 WOLF_X = 12                                          # (Wolf, ante el armario de la derecha: tortura_blocks.py, armarios en 11 y 12)
 SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
+MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 
@@ -30,8 +33,9 @@ def tortura_events
   end
   # al llegar (la pantalla, aun en negro: las voces de la oscuridad, en el Pasillo): Snake no se ve ni se mueve (esta dentro de la
   # maquina, que no se pisa); se le ve atado. Del negro a la sala desenfocada, en el tono de los recuerdos (MGFlash.wake)
+  tied = "$game_player.transparent = true; $game_map.events[#{SNAKE_T}].y_offset = #{STRAP_Y}"   # (Snake atado, subido a la maquina)
   ev[WAKE_T] = event(WAKE_T, "Despierta", 0, 0, [page(trigger: 3, list: cmds {
-    script "$game_player.transparent = true; $game_map.events[#{SNAKE_T}].y_offset = #{STRAP_Y}; MGScene.frame(#{SNAKE_T}, 1)"   # (los ojos cerrados)
+    script "#{tied}; MGScene.frame(#{SNAKE_T}, 1)"                 # (los ojos cerrados)
     wait 30
     script "MGFlash.wake(3.0, lines: 15)"                         # (va enfocando con cada frase, hasta la de Ocelot)
     wait 10                                                        # (abre los ojos: pestanea)
@@ -126,10 +130,32 @@ def tortura_events
     say "Ocelot: Voy a aplicarte en el cuerpo una corriente de alto voltaje. Si es solo durante un tiempo breve, no te matará. Eres un tipo duro, Snake."
     say "Ocelot: Pero tengo malas noticias para ti. No eres un prisionero de guerra. Tú eres un rehén. No existe convención de Ginebra, y nadie acudirá a salvarte."
     say "Ocelot: ¿Empiezas a asustarte un poco? Bien... así me gusta. Ok, empecemos pues."
-    script "#{ev_(OCELOT_T)}.turn_up"; wait 10                      # (al ordenador) y a negro: la tortura (pendiente: el minijuego)
-    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 24
-    self_switch "A", true
-  }), page(self_sw: "A")])
+    script "#{ev_(OCELOT_T)}.turn_up"; wait 10                      # (al ordenador: la tortura)
+    self_switch "T", true
+  }),
+  # la tortura (tortura.rb): Ocelot teclea y cuatro descargas. Si Snake muere, GAME OVER (G): al continuar, la tortura otra vez,
+  # con todo como estaba (el mapa se monta de nuevo: Liquid y Wolf ya se han ido)
+  page(self_sw: "T", trigger: 3, list: cmds {
+    script "#{tied}; MGScene.frame(#{SNAKE_T}, 0); MGScene.hide(#{LIQUID_T}); MGScene.hide(#{WOLF_T})"
+    wait 30
+    say "Ocelot: Okay. Allá vamos."
+    script "MGTorture.session"
+    if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {
+      if_else("MGTorture.result == :submitted", proc {          # (se rinde: Meryl morira, MGTorture::SW_SUBMIT)
+        say "Ocelot: ¿Te das por vencido? Muy bien, se acabó tu sufrimiento."
+        say "Ocelot: Pero ya te lo advertí. La chica será para mí."
+      }, proc {
+        script "MGFlash.wash(true, 40)"                          # (Snake ya casi no oye ni ve nada)
+        say "Ocelot: Eres un tipo muy fuerte. Bien, creo que has tenido bastante. Se nota que eres el hermano del jefe."
+        say "Ocelot: Tu hermano... es un hombre increíble. Quién si no podía derribar dos F-16 con un helicóptero Hind."
+        say "Ocelot: El proyecto 'Enfant Terrible' no fue un fracaso total. Él es el hombre que podría convertir mi sueño en realidad."
+      })
+      script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34   # (le sueltan y se lo llevan a rastras:
+      self_switch "A", true                                      #   a negro; pendiente: la celda)
+    })
+  }),
+  page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
+  page(self_sw: "A")])
   # el maletin con las cosas de Snake (MGS1: de tapa roja), al fondo a la izquierda, contra la pared, entre la consola y la maquina
   ev[CASE_T] = event(CASE_T, "Maletin de Snake", cx + 2, cy - 1, [page(graphic: "chest_snake")])
   # la corredera (tools/door_side.py), de nivel 6, al B1 (su puerta 6, en el muro izquierdo junto al ascensor: MGS1): se sale andando hacia

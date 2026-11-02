@@ -174,7 +174,7 @@ module MGPokeRun
     end
   end
 
-  def hint(h) = MGHint.show(h)                                        # (el aviso de abajo: accion.rb)
+  def hint(h) = ((@hinted = !!h; MGHint.show(h)) if h || @hinted)     # (el aviso de abajo, accion.rb; solo quita el suyo, no el de otros: la tortura...)
 
   # una torreta de vigilancia lo ha visto (camaras.rb): vuelve con Snake y el recorrido, otra vez
   def caught
