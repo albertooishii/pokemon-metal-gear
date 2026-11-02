@@ -32,21 +32,22 @@ BLINK = [[0, 3], [1, 6], [0, 2], [1, 3], [0, 10]]   # (Snake pestanea: columna d
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 LIE_X = -18                                         # (Snake tumbado en el catre de la celda, snake_tumbado: la cabeza, en la almohada)
-# la llamada al Coronel desde la celda (MGS1, cap. 15, guion 3540-3620), con Naomi
-CELL_CALL = ["Campbell: Snake, ¿cómo está?",
+# la llamada al Coronel desde la celda (MGS1, cap. 15), con Naomi: el texto del juego (capturas del autor, referencias/codec_llamadas/celda/;
+# lo que aun no tiene captura, del guion, 3540-3620)
+CELL_CALL = ["Campbell: ¿Snake, cómo está?",
              "Snake: He estado mejor...",
              "Naomi: ¿Y Meryl?",
-             "Snake: La han cogido.",
+             "Snake: ...La han cogido.",
              "Campbell: Mierda... Snake, el gobierno ha decidido no ceder ante las demandas. Estamos tratando de ganar más tiempo.",
-             "Snake: Vamos, Coronel, ¿por qué no deja de hacerse el tonto? Lo siento por Meryl, pero ya estoy harto de mentiras.",
+             "Snake: Vamos Coronel, ¿por qué no deja de hacerse el tonto? Lo siento por Meryl. Pero ya estoy harto de mentiras.",
              "Campbell: ¿De qué diablos está hablando?",
              "Snake: Metal Gear fue diseñado para lanzar un nuevo tipo de cabeza nuclear, ¿no?",
-             "Campbell: ...",
+             "Campbell: !",
              "Snake: Usted lo sabía perfectamente, ¿verdad?",
-             "Campbell: ...",
+             "Campbell: ..........",
              "Snake: ¿Por qué intentaba ocultarlo?",
-             "Campbell: Lo siento...",
-             "Snake: No quería contarlo, ¿eh? Veo que ha cambiado mucho. Metal Gear... avanzada investigación secreta de armas nucleares... ¿Está enterada la Casa Blanca? ¿Qué saben de esto?",
+             "Campbell: ...Lo siento...",
+             "Snake: No quería contarlo, eh... veo que ha cambiado mucho. Metal Gear... avanzada investigación secreta de armas nucleares... ¿Está enterada la Casa Blanca? ¿Qué saben de esto?",
              "Campbell: ... Por lo que yo sé, ayer mismo, el Presidente no había sido informado acerca del Proyecto REX.",
              "Snake: Saber solo lo básico, esa es la idea, ¿no?",
              "Campbell: Son tiempos muy sensibles. Incluso las pruebas nucleares menores causan agitación.",
