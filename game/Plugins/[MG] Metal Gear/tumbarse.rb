@@ -127,10 +127,11 @@ EventHandlers.add(:on_enter_map, :mg_crawl_maps, proc { |_old|
 
 # Modo Intrusion (MGS1): en los conductos solo se avanza a lo largo del tubo. En un tramo horizontal, arriba y abajo
 # no hacen nada (Snake no se gira hacia la pared), y al reves en los verticales. Si se puede girar hacia lo que
-# tiene uso (rejillas, bocas): hay un evento en esa casilla.
+# tiene uso (rejillas, bocas): hay un evento en esa casilla. Igual en todo hueco para gatear (:Crawl: bajo un catre, solo a lo
+# largo de el; de cara a la pared, le asomaba la cabeza)
 class Game_Player
   def mg_intrusion_block?(dir)
-    return false if !CRAWL_MAPS.include?($game_map&.map_id) || @move_route_forcing || pbMapInterpreterRunning?
+    return false if !mg_under_something? || @move_route_forcing || pbMapInterpreterRunning?
     return false if can_move_in_direction?(dir)
     nx = @x + (dir == 6 ? 1 : dir == 4 ? -1 : 0); ny = @y + (dir == 2 ? 1 : dir == 8 ? -1 : 0)
     $game_map.events.values.none? { |e| e.x == nx && e.y == ny }
