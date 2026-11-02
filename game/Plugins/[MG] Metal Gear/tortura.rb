@@ -149,12 +149,14 @@ end
 # La fuga de la celda (MGS1, cap. 17; la escena: tools/tortura_events.rb), tras la visita de Otacon, de tres maneras: el Ketchup (usado
 # dentro de la celda: Snake se tumba en el "charco de sangre" y Johnny entra), esconderse bajo el catre un rato (Johnny, al no verle,
 # entra a buscarle: la pista de Naomi, "¿Por que no intentas desaparecer?") o esperar mucho (el Ninja deja a Johnny en el suelo y abre).
+# En las dos primeras, cara a cara, se le puede noquear (knockout?); si no, se va al aseo con dolor de estomago.
 #===============================================================================
 module MGCell
   CELL = [5, 21, 11, 25]                                               # la celda (tools/blocks/tortura_blocks.py, CELL)
   JOHNNY = 26                                                          # (tortura_events.rb, JOHNNY_T)
   SW_VISIT, SW_OPEN = 206, 202                                         # la visita de Otacon, hecha; la celda, abierta
   HIDE_SECS = 4.0                                                      # escondido bajo el catre, lo que tarda Johnny en echarle en falta
+  KO_SECS, KO_HITS = 3.0, 3                                            # cara a cara: para noquearle, tantos golpes (boton A) en tantos segundos
   module_function
 
   def in_cell?(x = $game_player.x, y = $game_player.y) = x.between?(CELL[0], CELL[2]) && y.between?(CELL[1], CELL[3])
@@ -178,6 +180,26 @@ module MGCell
   end
 
   def scene(name) = $game_map.events.each_value.find { |e| e.name == name }
+
+  # cara a cara, Snake puede noquearle a golpes (con el boton A, KO_HITS en KO_SECS: el aviso, abajo); si no, a Johnny le vuelve el dolor
+  # de estomago y se va (la escena). Nunca muere: es el de la tienda
+  def knockout?
+    e = johnny; t0 = System.uptime; hits = 0
+    MGHint.show(["boton_a", _INTL("Golpear")])
+    loop do
+      Graphics.update; Input.update; pbUpdateSceneMap
+      e.x_offset = 0
+      if Input.trigger?(Input::USE)
+        hits += 1
+        pbSEPlay(hits < KO_HITS ? "Battle damage normal" : "Battle damage super")
+        $game_screen.start_shake(3, 14, 4); MGRumble.pulse(150, 0.5); e.x_offset = [-2, 2].sample   # (el golpe: se tambalea)
+        break if hits >= KO_HITS
+      end
+      break if System.uptime - t0 >= KO_SECS
+    end
+    MGHint.show(nil); e.x_offset = 0
+    hits >= KO_HITS
+  end
 
   # Snake y Johnny, cara a cara (en el sitio)
   def face_off

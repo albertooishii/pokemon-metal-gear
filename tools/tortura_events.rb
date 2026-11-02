@@ -32,7 +32,7 @@ TORT2_WAIT = 1200                                                  # (en la celd
 OTA_T, VISIT_T, SW_OTACON_VISIT, SW_JOHNNY_OUT = 28, 29, 206, 207  # la visita de Otacon (MGS1, cap. 17): el, su escena; hecha; Johnny, en el aseo
 VISIT_WAIT = 600                                                   # (medio minuto despues de la llamada de Naomi: a Johnny le duele el estomago)
 KETCH_T, HIDE_T, NINJA_T, STAIN_T, NINJA_ACT = 30, 31, 32, 33, 34  # la fuga (MGS1, cap. 17): con el Ketchup, escondido bajo el catre o el Ninja;
-SW_KETCHUP, SW_JOHNNY_KO = 208, 209                                #   la mancha del ketchup; Johnny en el suelo (el Ninja)
+SW_KETCHUP, SW_JOHNNY_KO = 208, 209                                #   la mancha del ketchup; Johnny en el suelo (noqueado o el Ninja)
 NINJA_WAIT = 3600                                                  # (tres minutos en la celda tras la visita de Otacon: llega el Ninja)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
@@ -216,7 +216,16 @@ def johnny_into_cell(to = "*MGCell.beside")
   script "MGDetour.walk(MGCell.johnny, #{to}, 4)"
 end
 
-# y, cara a cara con Snake, le vuelve el dolor de estomago (MGS1): se va corriendo al aseo, por la puerta doble, y deja la celda abierta
+# y, cara a cara con Snake: si le noquea a tiempo (MGCell.knockout?, tortura.rb), al suelo; si no, le vuelve el dolor de estomago (MGS1):
+# se va corriendo al aseo, por la puerta doble. Las dos, la celda abierta
+def johnny_ko_or_runs = if_else("MGCell.knockout?", proc { johnny_knocked }, proc { johnny_runs_off })
+
+def johnny_knocked
+  script "$game_screen.start_flash(Color.new(255, 255, 255, 160), 6); MGCell.johnny.unlock"
+  switch SW_JOHNNY_KO, true; wait 20                              # (cae inconsciente)
+  switch SW_CELL_DOOR, true
+end
+
 def johnny_runs_off
   gx, gy = TP["liquid_door"][0] + 1, TP["liquid_door"][1]
   johnny_hop
@@ -622,7 +631,8 @@ def tortura_events
 
   # la fuga de la celda (MGS1, cap. 17), tras la visita de Otacon (MGCell, tortura.rb), de tres maneras:
   #   - el Ketchup (usado en la celda): Snake se tumba en su "charco de sangre"; Johnny lo ve, entra, Snake se levanta de un salto y,
-  #     cara a cara, a Johnny le vuelve el dolor de estomago y se va corriendo al aseo, dejando la celda abierta
+  #     cara a cara, Snake puede noquearle a golpes en unos segundos; si no, a Johnny le vuelve el dolor de estomago y se va corriendo al
+  #     aseo. Las dos, la celda abierta
   #   - escondido bajo el catre un rato (la pista de Naomi: "¿Por que no intentas desaparecer?"): Johnny no le ve, entra a buscarle,
   #     Snake sale y lo mismo
   #   - tres minutos en la celda: el Ninja deja a Johnny en el suelo y abre la celda
@@ -643,7 +653,7 @@ def tortura_events
       say "Soldado: ¡Eh! ¡Eh, tú! ¿Estás...?"
       script "p = $game_player; p.mg_set_crouch(false); p.jump(0, 0); MGCell.face_off"; wait 16   # (se levanta de un salto)
       say "Soldado: ¡¿Qué...?! ¡Era un truco!"
-      johnny_runs_off
+      johnny_ko_or_runs
       self_switch "K", false
     }), done])
   ev[HIDE_T] = event(HIDE_T, "Fuga escondido", 0, 0, [page,
@@ -659,8 +669,9 @@ def tortura_events
       # (Snake sale de debajo del catre, hacia el lado de la celda, y se levanta)
       script "p = $game_player; MGDetour.walk(p, #{TP["cot"][0] - 1}, #{TP["cot"][1]}, 3); p.mg_set_crouch(false); MGCell.face_off"
       script "MGScene.alert(#{JOHNNY_T})"; wait 16
+      script "MGDetour.walk(MGCell.johnny, *MGCell.beside, 4); MGCell.face_off"   # (va a por el)
       say "Soldado: ¡Ahí estás! ¡Quieto!"
-      johnny_runs_off
+      johnny_ko_or_runs
       self_switch "H", false
     }), done])
   ev[NINJA_ACT] = event(NINJA_ACT, "Ninja", 0, 0, [page])
