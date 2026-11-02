@@ -35,7 +35,8 @@ CELL = cells(5, 21, 11, 25)                                                     
 DOOR6, BATH_DOOR = (13, 5), (13, 11)                                            # salidas laterales (la pared, la primera fila del hueco)
 LDOOR = (6, 15)                                                                 # la puerta doble (x de la hoja izquierda, pie del muro)
 CELL_DOOR = (8, 20)
-BEHIND = cells(5, 18, 11, 19)                                                   # tras el frente de cristal de la celda (el paso): se pasa, tapado
+BEHIND = cells(4, 18, 12, 19)                                                   # tras el frente de cristal de la celda (el paso): se pasa, tapado, de
+                                                                                #   un lado a otro, por debajo de lo alto de sus lados
 WALL_BEHIND = cells(1, 13, 12, 14) | cells(14, 13, 19, 13)                      # y tras el muro de la puerta doble: en la sala de tortura se baja hasta la
                                                                                 #   altura de la puerta, pegado al cristal (como en la celda); en el aseo, de
                                                                                 #   acero, una fila (asoma la cabeza: mas abajo no se le veria)
@@ -63,8 +64,8 @@ GAPS = F.door_gaps([LDOOR, (LDOOR[0] + 1, LDOOR[1]), CELL_DOOR])
 DX, DY = (LDOOR[0] + 1) * A, (LDOOR[1] - 1) * A                                 # la doble: sin el poste del medio, con la sombra del dintel seguida
 F.obj.paste((0, 0, 0, 0), (DX - 3, DY + 2, DX + 3, (LDOOR[1] + 1) * A - 2)); R(DX - 3, DY + 2, DX + 3, DY + 5, (8, 12, 22, 110))
 for gx, right in ((4, True), (12, False)):                                      # los lados de la celda (pegados a ella), del alto del frente al
-    F.glass_v(gx, 21, 25, right=right, t=(CELL_DOOR[1] - 2) * A, b=26 * A)      #   muro de abajo: su casilla no se pisa (si no, Snake se ve
-    F.blocked |= cells(gx, CELL_DOOR[1] - 2, gx, 25)                            #   encima del cristal)
+    F.glass_v(gx, 21, 25, right=right, t=(CELL_DOOR[1] - 2) * A, b=26 * A)      #   muro de abajo: su casilla no se pisa desde el pie del frente (Snake se veria
+    F.blocked |= cells(gx, CELL_DOOR[1], gx, 25)                                #   encima del cristal; lo de arriba, tras el frente, si)
 R(0, 26 * A, W * A, 26 * A + 7, "#3e4950"); R(0, 26 * A, W * A, 26 * A + 2, "#5a6770"); R(0, 26 * A + 6, W * A, 26 * A + 7, "#262d33")   # muro de abajo, fino
 F.blocked |= cells(0, 26, W - 1, 26)
 # la puerta doble: su panel a la izquierda (como en MGS1) y una luz encima
