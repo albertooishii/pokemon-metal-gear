@@ -80,8 +80,9 @@ module MGGuard
   WOLF_SCENT_SW = 177    # la caja de carton marcada por el cachorro de Meryl en la Cueva: dentro de ella, Snake huele como uno de los suyos
   GREET_TIME  = 1.6      # (el lobo que se le acerca carinoso: segundos junto a el, con su corazon)
   GREET_AGAIN = 10.0     # (y hasta que vuelve a acercarse)
-  # (y con el Pañuelo de Wolf que le dio Otacon en la celda, MGS1: huele a su dueña)
-  def self.friend?(ev) = ev.name =~ /^Lobo/ && (($game_switches[WOLF_SCENT_SW] && $game_player.mg_boxed?) || $bag&.has?(:WOLFSCARF)) ? true : false
+  # (y con el Pañuelo de Wolf que le dio Otacon en la celda puesto, MGS1: huele a su dueña)
+  def self.scarf? = $PokemonGlobal&.mg_scarf && $bag&.has?(:WOLFSCARF)
+  def self.friend?(ev) = ev.name =~ /^Lobo/ && (($game_switches[WOLF_SCENT_SW] && $game_player.mg_boxed?) || scarf?) ? true : false
   ARRIVAL_GRACE = 2.0    # segundos tras cambiar de mapa en los que nadie te ve (no te pillan nada mas llegar)
   def self.grace! = (@grace_until = System.uptime + ARRIVAL_GRACE)
   def self.grace? = System.uptime < (@grace_until || 0)

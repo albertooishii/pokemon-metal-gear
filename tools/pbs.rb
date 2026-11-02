@@ -607,8 +607,9 @@ wr("items.txt", add(items, <<~T))
   NamePlural = Pañuelos de Wolf
   Pocket = 8
   Price = 0
+  FieldUse = Direct
   Flags = KeyItem
-  Description = El pañuelo que Sniper Wolf le dio a Otacon. Aún conserva su olor.
+  Description = El pañuelo que Sniper Wolf le dio a Otacon. Aún conserva su olor. Úsalo para ponértelo o quitártelo.
 T
 cards = (1..7).map do |n|
   <<~C
