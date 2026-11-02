@@ -184,8 +184,8 @@ def comandante_mantis(ev)
         say "Mantis: Es inútil, te lo dije... Puedo leer todos tus pensamientos. Ahora déjame leerte la mente. No... quizás debería decir el pasado."
         script "MGWarp.on; pbSEPlay('Saint6', 70, 60)"                  # (mientras te lee la mente, todo distorsionado)
         script "MGMantis.mind_read.each { |l| pbMessage(l) }"           # (la cuarta pared: lee la partida)
-        script "$game_screen.start_shake(5, 20, 40) if Input::Controller.connected?"   # (mueve el mando con su voluntad: tiembla todo; solo con mando)
-        wait 40
+        script "($game_screen.start_shake(5, 20, 50); MGRumble.shake(2.5)) if MGRumble.available?"   # (mueve el mando con su voluntad: vibra y tiembla
+        wait 10                                                         #   todo; solo con un mando que vibre)
         say "Mantis: ¿Y ahora qué piensas? ¿¡Puedes sentir mi poder!?"
         say "Mantis: ¡¡Se acabó la demostración!!"
         script "MGWarp.off"

@@ -2,8 +2,10 @@
 # Pokemon Metal Gear: vibracion del mando (como el DualShock de MGS1). mkxp-z no la trae en Ruby, pero lleva SDL dentro y exporta sus
 # funciones (en Linux y en Game.exe): se llaman con Fiddle (compilado en el motor, sin su parte en Ruby: su last_error=, aqui). Vibran
 # todos los mandos conectados que puedan; sin mando, o si algo falla (otra plataforma), no hace nada.
-#   MGRumble.pulse(ms, fuerza = 1.0)  -> una vibracion (fuerza de 0 a 1)
+#   MGRumble.available?               -> hay un mando conectado que vibra (lo que se dice de el, solo entonces: Naomi, Mantis)
+#   MGRumble.pulse(ms, fuerza = 1.0)  -> una vibracion (fuerza de 0 a 1); MGRumble.stop, la para
 #   MGRumble.massage                  -> el masaje de Naomi (MGS1: "pon el mando sobre el brazo"), unos 3 s a pulsos; espera a que acabe
+#   MGRumble.shake(segundos)          -> sacudidas sin parar (Mantis moviendo el mando con la mente); espera a que acabe
 #===============================================================================
 module MGRumble
   module_function
@@ -20,28 +22,43 @@ module MGRumble
       f = ->(n, args, ret) { Fiddle::Function.new(h[n], args, ret) }
       i, ui, p = Fiddle::TYPE_INT, -Fiddle::TYPE_INT, Fiddle::TYPE_VOIDP
       { num: f.("SDL_NumJoysticks", [], i), id: f.("SDL_JoystickGetDeviceInstanceID", [i], i),
-        pad: f.("SDL_GameControllerFromInstanceID", [i], p), rumble: f.("SDL_GameControllerRumble", [p, -Fiddle::TYPE_SHORT, -Fiddle::TYPE_SHORT, ui], i) }
+        pad: f.("SDL_GameControllerFromInstanceID", [i], p), has: f.("SDL_GameControllerHasRumble", [p], i),
+        rumble: f.("SDL_GameControllerRumble", [p, -Fiddle::TYPE_SHORT, -Fiddle::TYPE_SHORT, ui], i) }
     rescue Exception
       nil
     end
   end
 
+  def pads
+    s = sdl or return []
+    s[:num].call.times.map { |k| s[:pad].call(s[:id].call(k)) }.reject { |pad| !pad || pad.null? }
+  rescue Exception
+    []
+  end
+
+  def available? = pads.any? { |pad| (sdl[:has].call(pad) != 0 rescue false) }
+
   def pulse(ms, strength = 1.0)
-    s = sdl or return
     v = (0xFFFF * strength.clamp(0, 1)).round
-    s[:num].call.times do |k|
-      pad = s[:pad].call(s[:id].call(k))
-      s[:rumble].call(pad, v, v, ms) if pad && !pad.null?
-    end
+    pads.each { |pad| sdl[:rumble].call(pad, v, v, ms) }
   rescue Exception
     nil
   end
 
-  def massage
-    6.times do
-      pulse(320, 0.8)
-      t0 = System.uptime
-      (Graphics.update; Input.update; pbUpdateSceneMap) while System.uptime - t0 < 0.5
+  def stop = pulse(0, 0)
+
+  def wait(secs)
+    t0 = System.uptime
+    (Graphics.update; Input.update; pbUpdateSceneMap) while System.uptime - t0 < secs
+  end
+
+  def massage = 6.times { pulse(320, 0.8); wait(0.5) }
+
+  def shake(secs)
+    t0 = System.uptime
+    while System.uptime - t0 < secs
+      pulse(260, rand(0.7..1.0)); wait(rand(0.12..0.3))
     end
+    stop
   end
 end

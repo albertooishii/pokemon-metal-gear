@@ -94,9 +94,9 @@ NAOMI_CALL = ["Campbell: ¿Está bien, Snake?",
               "Snake: Sí, me duele el brazo.",
               "Naomi: ...Pobre Snake. Incrementaré el nivel de analgésicos en tu sangre.",
               "Snake: Bien, pero no me metas más benzedrina. Esa mierda me pone frenético.",
-              "Naomi: Supongo que no te sientes tan mal entonces. Snake, pon el mando sobre tu brazo.",   # (MGS1: le da un masaje con la
-              :massage,                                                                                 #   vibracion del mando: MGRumble;
-              "Naomi: ¿Cómo te sientes, Snake? ¿Un poco mejor?",                                        #   la frase, provisional)
+              "Naomi: Supongo que no te sientes tan mal entonces.",
+              :massage,                                     # (MGS1: le da un masaje con la vibracion del mando, si vibra: MGRumble; la frase, provisional)
+              "Naomi: ¿Cómo te sientes, Snake? ¿Un poco mejor?",
               "Snake: ¿Cómo lo has hecho?",
               "Naomi: He estimulado las fibras musculares con la nanomáquina. Y eso es casi todo lo que puedo hacer por ti.",
               "Snake: Naomi, por favor, háblame. Dime algo que me haga olvidar este dolor.",
@@ -494,7 +494,7 @@ def tortura_events
         wake_on_cot                                                # (MGS1: "despierta mucho despues, en el mismo lugar")
         wait 20; script "MGTalkHop.reset"
         script 'MGCodec.call(:campbell, "140.85")'
-        NAOMI_CALL.each { |l| l == :massage ? script("MGRumble.massage") : say(l) }
+        NAOMI_CALL.each { |l| l == :massage ? if_script("MGRumble.available?") { say "Naomi: Snake, pon el mando sobre tu brazo."; script "MGRumble.massage" } : say(l) }
         script "MGCodec.close"
         switch SW_TORTURE2, false                                  # (y Johnny, otra vez de ronda)
       })

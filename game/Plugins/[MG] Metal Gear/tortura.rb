@@ -64,13 +64,13 @@ module MGTorture
       (@result = :submitted; break) if Input.trigger?(Input::BACK)
       (@life = 0.0; @result = :dead; break) if @life <= 0
       (pbSEPlay("Anim/GEN8- Electricity1", 70); buzz = now + 1.2) if now >= buzz
-      ($game_screen.start_flash(Color.new(200, 225, 255, rand(60..140)), rand(2..4)); flash = now + rand(0.12..0.35)) if now >= flash
+      ($game_screen.start_flash(Color.new(200, 225, 255, rand(60..140)), rand(2..4)); MGRumble.pulse(400, rand(0.6..1.0)); flash = now + rand(0.12..0.35)) if now >= flash   # (y el mando, a sacudidas)
       snake.x_offset = rand(-2..2); MGScene.frame(SNAKE_EV, rand < 0.7 ? 1 : 0)   # (los ojos, cerrados casi siempre)
       zap
       bar
       break if now - t0 >= secs
     end
-    pbSEStop; MGHint.show(nil); zap(false); snake.x_offset = 0; $game_screen.start_shake(2, 25, 0); MGScene.frame(SNAKE_EV, 1)
+    pbSEStop; MGRumble.stop; MGHint.show(nil); zap(false); snake.x_offset = 0; $game_screen.start_shake(2, 25, 0); MGScene.frame(SNAKE_EV, 1)
     bar
     wait(@result == :dead ? 1.5 : 0.4)
   end

@@ -267,7 +267,7 @@ module MGMantis
                            _INTL("Mantis: Veo {1} Pokémon encerrados en tu caja... esperando a que vuelvas a por ellos.", boxed))
     lead = $player.first_able_pokemon
     lines << _INTL("Mantis: Tu {1} confía ciegamente en ti. También puedo leer su mente.", lead.name) if lead
-    if Input::Controller.connected?                                    # (lo del mando en el suelo, solo con mando: MGS1, la vibracion)
+    if MGRumble.available?                                             # (lo del mando en el suelo, solo con un mando que vibre: MGS1)
       lines << _INTL("Mantis: ¿Sigues sin creerme aún? Te demostraré mis poderes psicokinéticos. Pon tu controlador en el suelo. Ponlo lo más plano que puedas... eso es.")
       lines << _INTL("Mantis: Ahora moveré el controlador solo con el poder de mi voluntad.")
     end
