@@ -424,10 +424,12 @@ def tortura_events
   ev[CASE_SIDE_T] = event(CASE_SIDE_T, "Maletin de Snake", TP["case"][0] - 1, TP["case"][1],
                           [page(graphic: "door_block", dir: 2, list: cmds { script "$game_map.events[#{CASE_T}].start" })])
   # la corredera (tools/door_side.py), de nivel 6, al B1 (su puerta 6, en el muro izquierdo junto al ascensor: MGS1): se sale andando hacia
-  # ella desde el felpudo (como en B/N); la otra casilla del hueco, transparente, hace lo mismo
+  # ella desde el felpudo (como en B/N); la otra casilla del hueco, transparente, hace lo mismo. Sin el equipo (el maletin), no sale
   use = cmds {
-    if_else("pbMGKeycardLevel >= 6", proc { door_enter B1, *B1P["side_exit"][1], 6, animated: true, step: :right, door: DOOR_T },
-      proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." })
+    if_else("MGGear.taken?", proc { whisper "Snake", "Sin mi equipo no voy a ninguna parte. Tiene que estar por aquí..." }, proc {
+      if_else("pbMGKeycardLevel >= 6", proc { door_enter B1, *B1P["side_exit"][1], 6, animated: true, step: :right, door: DOOR_T },
+        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." })
+    })
   }
   dx, dy = TP["side_door"]
   ev[DOOR_T] = event(DOOR_T, "Puerta", dx, dy, [page(graphic: "door_side", dir: 2, trigger: 1, list: use)])
