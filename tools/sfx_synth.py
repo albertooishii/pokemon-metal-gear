@@ -3,9 +3,10 @@
   BGS/MGS tank engine   motor diesel del tanque de Raven al ralenti con el traqueteo de las cadenas (bucle)
   BGS/MGS hind rotor    rotor del Hind D (el "fup-fup" de las palas y la turbina) (bucle)
   SE/MGS tank cannon    canonazo del tanque
+  SE/MGS arrastre       un tiron de Snake arrastrado (la ropa contra el suelo: un roce sordo y aspero, sin golpe; evlib tugs)
 Los bucles (4 s) se cierran sin corte: lo periodico cabe entero en ellos y el ruido se funde con su principio.
-Uso: python3 tools/sfx_synth.py"""
-import os, subprocess, tempfile, wave
+Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre)"""
+import os, subprocess, sys, tempfile, wave
 import numpy as np
 
 SR = 44100
@@ -67,7 +68,17 @@ def tank_cannon(secs=1.8):
     ring = np.sin(2 * np.pi * 410 * t) * np.exp(-t * 9) * 0.08            # algo de eco metalico
     return boom + thump + crack + ring
 
+def body_drag(secs=0.42):
+    r = np.random.default_rng(11); t = np.arange(int(secs * SR)) / SR  # (su propio azar: sale igual aunque no se hagan los demas)
+    n = r.standard_normal(len(t))
+    band = lowpass(n, 1400) - lowpass(n, 180)                          # (sin graves ni agudos: tela, no piedra)
+    g = np.abs(lowpass(r.standard_normal(len(t)), 35)); g /= np.max(g)  # (el suelo, a trompicones)
+    env = np.sin(np.pi * t / secs) ** 1.5                               # (sube y se apaga con el tiron)
+    return band * (0.5 + 0.8 * g) * env
+
+SOUNDS = {"tank_engine": (tank_engine, "game/Audio/BGS/MGS tank engine.ogg", 0.8), "hind_rotor": (hind_rotor, "game/Audio/BGS/MGS hind rotor.ogg", 0.8),
+          "tank_cannon": (tank_cannon, "game/Audio/SE/MGS tank cannon.ogg", 0.95), "arrastre": (body_drag, "game/Audio/SE/MGS arrastre.ogg", 0.7)}
+
 if __name__ == "__main__":
-    save(tank_engine(), "game/Audio/BGS/MGS tank engine.ogg", 0.8)
-    save(hind_rotor(), "game/Audio/BGS/MGS hind rotor.ogg", 0.8)
-    save(tank_cannon(), "game/Audio/SE/MGS tank cannon.ogg", 0.95)
+    for k in (sys.argv[1:] or SOUNDS):
+        f, path, vol = SOUNDS[k]; save(f(), path, vol)

@@ -227,8 +227,8 @@ def pasillo_events
     script "#{[g1, g2, p1, p2, WOLF_PASS, INTELEON_PASS]}.each { |i| MGScene.hide(i) }"
     script "p = $game_player; p.mg_set_crouch(false); p.transparent = true; p.moveto(13, 16); MGScene.show(#{DRAG_PASS}, 'snake_crouch', 13, 16, 2)"
     script "MGZoom.on(#{DRAG_PASS}); MGFlash.wash(true, 40)"
-    move_nowait DRAG_PASS, [:walk_anim_off, [:speed, 3]] + tugs(9)    # (a tirones)
-    move_nowait -1, [:through_on, [:speed, 3]] + tugs(9, sound: false)
+    move_nowait DRAG_PASS, [:walk_anim_off] + tugs(9)    # (a tirones)
+    move_nowait -1, [:through_on] + tugs(9, sound: false)
     wait 50; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 40)"
     wait_moves; wait 20
     script "MGZoom.off"

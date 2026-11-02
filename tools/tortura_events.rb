@@ -163,10 +163,10 @@ def drag_to_cell(mx, my)
   script "MGScene.hide(#{SNAKE_T}); #{ev_(OCELOT_T)}.turn_down"
   script "p = $game_player; p.moveto(#{mx}, #{dy0}); p.center(#{mx}, #{dy0}); MGScene.show(#{DRAG_T}, 'snake_arrastrado', #{mx}, #{dy0}, 2)"
   script "MGZoom.on(#{DRAG_T}); MGFlash.wash(true, 40)"; wait 50      # (del negro, a la sala en el tono de los recuerdos: Ocelot arriba, mirandole)
-  drag = [:through_on, :walk_anim_off, [:speed, 3]]                 # (a tirones)
-  move_nowait DRAG_T, drag + tugs(ly - dy0 - 2); move -1, [:through_on, [:speed, 3]] + tugs(ly - dy0 - 2, sound: false)
+  drag = [:through_on, :walk_anim_off]                 # (a tirones)
+  move_nowait DRAG_T, drag + tugs(ly - dy0 - 2); move -1, [:through_on] + tugs(ly - dy0 - 2, sound: false)
   se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move_nowait LEAF_R, OPEN_LEAF   # (a dos casillas, se abre la puerta doble)
-  move_nowait DRAG_T, drag + tugs(4); move_nowait -1, [[:speed, 3]] + tugs(4, sound: false)   # (y la cruza)
+  move_nowait DRAG_T, drag + tugs(4); move_nowait -1, tugs(4, sound: false)   # (y la cruza)
   wait 40; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 40)"
   wait_moves; wait 44                                              # (ya en negro del todo: si no, la celda asomaba en penumbra)
   script "MGZoom.off; MGScene.hide(#{DRAG_T})"; move -1, [:through_off]
