@@ -28,7 +28,6 @@ class Room:
         self.G = np.zeros((self.AH, self.AW, 3), np.uint8); self.G[:] = hexc("#0b0e14")   # fuera: oscuridad (no negro puro)
         self.obj = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.d = ImageDraw.Draw(self.obj)
         self.blocked = set(); self.walk = set()
-        self.crawl = set(); self.pri = {}                    # (huecos para gatear, :Crawl: debajo del catre; y lo que tapa a quien pasa por ellos)
     def R(self, x0, y0, x1, y1, c):
         c = (hexc(c) + (255,)) if isinstance(c, str) else (c if len(c) == 4 else c + (255,))
         if c[3] == 255: self.d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
@@ -66,10 +65,10 @@ class Room:
         layers = [[[-1] * self.W for _ in range(self.H)] for _ in range(3)]
         for y in range(self.H):
             for x in range(self.W):
-                at = (0, 0, 18 if (x, y) in self.crawl else 0) if (x, y) in self.walk and (x, y) not in self.blocked else (15, 0, 0)
+                at = (0, 0, 0) if (x, y) in self.walk and (x, y) not in self.blocked else (15, 0, 0)
                 layers[0][y][x] = add(self.G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
                 t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
-                if t[..., 3].any(): layers[2][y][x] = add(t, (at[0], self.pri.get((x, y), 0), at[2]))
+                if t[..., 3].any(): layers[2][y][x] = add(t, at)
         cols = 8; rows = (len(tiles) + cols - 1) // cols
         ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
         for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
@@ -282,16 +281,13 @@ def camp_cot():
     R(X0, TOPB, X1, FB, "#5f684a"); R(X0, TOPB, X1, TOPB + 1, "#6e7756"); R(X0, FB - 1, X1, FB, "#4b5339")   # costado
     R(X0 + 3, FB, X1 - 3, FB + 1, MET_D)                                                        # larguero bajo la lona
     for ex in (X0 - 1, X1 - 1):                                                                  # barras de los extremos
-        R(ex, Y0 + 1, ex + 2, FB + 1, MET); R(ex, Y0 + 1, ex + 1, FB + 1, MET_L); R(ex, FB, ex + 2, FB + 1, MET_D)   # (hasta la pata: sin
-                                                                                                              #   hueco, que por el se le veia a Snake debajo)
+        R(ex, Y0 + 1, ex + 2, FB, MET); R(ex, Y0 + 1, ex + 1, FB, MET_L); R(ex, FB - 1, ex + 2, FB, MET_D)
     R(X1 - 9, Y0 + 1, X1 - 3, TOPB + 2, "#6a6f55"); R(X1 - 9, Y0 + 1, X1 - 3, Y0 + 3, "#858b6c"); R(X1 - 9, TOPB, X1 - 3, TOPB + 2, "#535842")   # manta
     for xx in (X1 - 7, X1 - 5): R(xx, Y0 + 1, xx + 1, TOPB + 2, "#5b6049")
     d.line((X0, Y0 - 1, X1 - 1, Y0 - 1), fill=C("#3c4232"))                                     # contorno (oliva oscuro)
     for ex in (X0 - 2, X1 + 1): d.line((ex, Y0 + 1, ex, FB - 1), fill=C("#3c4232"))
     d.point((X0 - 1, Y0), fill=C("#3c4232")); d.point((X1, Y0), fill=C("#3c4232"))
     return im
-c.obj.alpha_composite(camp_cot(), (A, 2 * A - 1))                                             # contra la lona del fondo y la izquierda;
-# las patas quedan en la fila de abajo y Snake se pone delante (tapandolas). Debajo se mete gateando (MGS1: esconderse bajo la cama),
-# desde abajo (a los lados, la lona y el maletin): el catre le tapa, y la lona de encima, la cabeza (le asomaba sobre ella)
-c.crawl |= {(1, 2), (2, 2)}; c.pri.update({(1, 2): 1, (2, 2): 1, (1, 1): 2, (2, 1): 2})
+c.obj.alpha_composite(camp_cot(), (A, 2 * A - 1)); c.block(1, 2, 2, 1)                         # contra la lona del fondo y la izquierda;
+# solo bloquea la fila de la lona: las patas quedan en la de abajo y Snake se pone delante (tapandolas)
 c.save("tent")
