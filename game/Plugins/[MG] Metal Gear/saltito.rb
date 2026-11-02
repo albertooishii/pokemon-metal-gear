@@ -6,15 +6,18 @@
 # saltar: script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el; quien habla con dos nombres, con el mismo
 # evento: 'Voz' y 'Liquid' son el mismo, y no interrumpe al pasar de uno a otro); en las escenas serias, sin el sonido del
 # salto: MGTalkHop.cast({ ... }, quiet: true). Quien irrumpe en la escena sin que nadie hablase aun (el soldado de una emboscada), a mano:
-# script "MGTalkHop.hop(id)" antes de su frase. Todo se acaba solo al terminar el evento.
+# script "MGTalkHop.hop(id)" antes de su frase. Si alguien se va y empieza otra conversacion (Liquid sale y Wolf le habla a Snake), en
+# la escena: script "MGTalkHop.new_talk" (si no, quien vuelve a hablar contaria como que interrumpe). Todo se acaba solo al terminar el
+# evento.
 #===============================================================================
 module MGTalkHop
   SE = ["Player jump", 60]
-  REST = 4                                                             # (frases de otros dos para que quien ya hablo vuelva a interrumpir)
+  REST = 5                                                             # (frases de otros dos para que quien ya hablo vuelva a interrumpir)
   module_function
 
   def cast(who = nil, snake: true, quiet: false) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @quiet = quiet)
   def reset = (@cast = @lines = nil)
+  def new_talk = (@lines = nil)                                        # (otra conversacion: lo dicho antes ya no cuenta)
 
   def speak(text)
     name = text.to_s[/\A\s*([^:<\\]{1,24}):/, 1]&.strip or return

@@ -105,6 +105,7 @@ def tortura_events
     se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
     move LIQUID_T, [:through_on, [:speed, 2]] + [:down] * 4; script "MGScene.hide(#{LIQUID_T})"
     se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+    script "MGTalkHop.new_talk"                                    # (ido Liquid, otra conversacion: Wolf con Snake)
     # Wolf, ante Snake: dos casillas a la izquierda y arriba hasta el
     script "MGDetour.walk(#{ev_(WOLF_T)}, #{mx}, #{my + 2}, 2); MGDetour.walk(#{ev_(WOLF_T)}, #{mx}, #{my + 1}, 2); #{ev_(WOLF_T)}.turn_up"
     say "Wolf: Tu chica sigue viva en este mundo..."
