@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: golpear la pared (MGS1). De pie y mirando a una pared, sin nada que hacer con A delante (ni aviso de A: MGAction),
 # con A suena "tun tun": los guardias cercanos lo oyen y van a mirar (MGGuard.noise, como un charco). Quien lo oye y tiene algo que
 # decir lleva "Golpes(n)" en su nombre (Johnny, en la celda: "¡Cállate de una vez!"): si esta a n casillas como mucho de la pared
-# golpeada, se pone en marcha su pagina.
+# golpeada, se pone en marcha su pagina; con "Golpes(n,s)", como mucho una vez cada s segundos.
 # Y las frases sueltas que no paran el juego (Johnny estornudando de ronda, como los guardias de MGS1): el texto, un momento sobre su
 # cabeza: MGPop.say(personaje, texto, hop: true) (tambien desde su ruta, con un comando de script).
 #===============================================================================
@@ -22,8 +22,11 @@ module MGKnock
     fx, fy = MGAction.front
     MGGuard.noise(fx, fy, RANGE)
     $game_map.events.each_value do |e|
-      n = e.name[/Golpes\((\d+)\)/, 1] or next
-      next if e.character_name.empty? || (e.x - fx).abs + (e.y - fy).abs > n.to_i
+      e.name =~ /Golpes\((\d+)(?:,\s*(\d+))?\)/ or next
+      n, every = $1.to_i, $2.to_i
+      next if e.character_name.empty? || (e.x - fx).abs + (e.y - fy).abs > n
+      k = [$game_map.map_id, e.id]; next if (@last ||= {})[k] && System.uptime - @last[k] < every
+      @last[k] = System.uptime
       e.start
     end
   end

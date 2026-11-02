@@ -426,7 +426,7 @@ def tortura_events
   # hasta que estornuda y Snake llama al Coronel; despues, de ronda sin perderle de vista, despacio (como los guardias: dock_events guard),
   # alrededor de la celda en una U invertida: sube por su derecha, la cruza por encima y baja por su izquierda hasta abajo, donde mira a
   # Snake por el cristal; y vuelta por el mismo camino, hasta abajo a la derecha. En cada parada, a veces, estornuda (sin parar el juego:
-  # MGPop, golpes.rb). Si Snake golpea la pared cerca de el (golpes.rb: "Golpes(5)"), le manda callar, una vez (MGS1)
+  # MGPop, golpes.rb). Si Snake golpea la pared cerca de el (golpes.rb: "Golpes(5,30)"), le manda callar (MGS1), como mucho cada 30 s
   jx, jy = TP["cell"][2] + 2, TP["cell"][1] + 1                    # (a la derecha de la celda; la izquierda, 3 casillas mas alla de la suya)
   top, bottom, lx = 17, TP["cell"][3] - 1, TP["cell"][0] - 3       # (por encima del paso de detras del frente de cristal; abajo, una fila
   across = jx - lx                                                 #   por encima del muro)
@@ -434,10 +434,9 @@ def tortura_events
   stop = ->(face) { [face, [:wait, 30], sneeze, [:wait, 30]] }
   patrol = route([:up] * (jy - top) + [:left] * across + [:down] * (bottom - top) + stop.(:turn_right) +
                  [:up] * (bottom - top) + [:right] * across + [:down] * (bottom - top) + stop.(:turn_left) + [:up] * (bottom - jy))
-  hush = cmds { johnny_hop; say "Soldado: ¡Cállate de una vez!"; self_switch "A", true }
-  ev[JOHNNY_T] = event(JOHNNY_T, "Johnny Golpes(5)", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
-                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, speed: 2, freq: 6, list: hush),
-                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, self_sw: "A", route: patrol, speed: 2, freq: 6),
+  hush = cmds { johnny_hop; say "Soldado: ¡Cállate de una vez!" }
+  ev[JOHNNY_T] = event(JOHNNY_T, "Johnny Golpes(5,30)", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
+                                                                page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, speed: 2, freq: 6, list: hush),
                                                              page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE2)])   # (en la segunda tortura, quieto en
   #                                                                       su puesto: ni se cuela en el arrastre ni salta al despertar Snake, con la foto desenfocada fija)
   # la segunda tortura (MGS1, cap. 16): un minuto despues de la llamada (en el menu no cuenta), Johnny recibe el aviso por radio: se para,
