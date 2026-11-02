@@ -272,7 +272,8 @@ end
 module MGZoom
   module_function
 
-  def on(id, k = 2, cut: 8) = (@id, @k, @cut = id, k, cut)
+  def on(id, k = 2, cut: 16) = (@id, @k, @cut = id, k, cut)                  # (cut: lo que queda por debajo de la pantalla: las manos de
+  #                                                                       quien arrastran, que no se vean libres en el vaiven)
 
   def off
     @id = nil

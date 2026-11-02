@@ -161,8 +161,9 @@ def pasillo_events
   # en MGS1), que al llegar sacan a su Pokemon delante (alli, sus fusiles); Snake se gira y saca el suyo: combate doble contra los dos, un
   # Pokemon cada uno (si pierde, GAME OVER y otra vez delante de la puerta); vencidos, recogen a los suyos. A negro, y llega Wolf despacio por la
   # izquierda, con su Inteleon delante, hasta quedar entre los dos soldados: Snake recoge a su Pokemon (en MGS1 tira el arma); al decir quien
-  # es, su presentacion. Recoge al suyo y se le acerca cara a cara: le araña. Un soldado le da con la culata en la nuca (MGS1) y Snake cae; fundido a blanco, "Llevaoslo", y se le ve arrastrado por la carretera en primer plano, pegado abajo, sin
-  # que se vea quien le lleva (MGZoom), con el tono de los recuerdos (MGFlash.wash). A negro, las voces, y despierta atado en la sala de
+  # es, su presentacion. Recoge al suyo y se le acerca cara a cara: le araña. Un soldado le da con la culata en la nuca (MGS1) y Snake
+  # cae; fundido a blanco, "Llevaoslo", y se le ve arrastrado a tirones por la carretera en primer plano, pegado abajo, sin que se vea
+  # quien le lleva (MGZoom), con el tono de los recuerdos (MGFlash.wash). A negro, las voces, y despierta atado en la sala de
   # tortura (tortura_events.rb). Saltito solo del soldado, que interrumpe, sin sonido (escena seria)
   ax, ay = PP["door6"][0], PP["door6"][1] + 1
   (g1, g2), (p1, p2) = AMBUSH_GUARDS, AMBUSH_POKE
@@ -220,14 +221,14 @@ def pasillo_events
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 30)"; wait 40
     say "Wolf: Lleváoslo."
     script "MGGear.take"                                           # (le requisan el equipo: sus Pokemon y su mochila, al maletin de la sala de tortura)
-    # arrastrado por la carretera, tumbado boca abajo y sin mover brazos ni piernas, en primer plano y pegado abajo (quien le lleva queda
+    # arrastrado a tirones por la carretera, tumbado boca abajo y sin mover brazos ni piernas, en primer plano y pegado abajo (quien le lleva queda
     # fuera): del blanco al tono de los recuerdos y, a medio camino, a negro. Es un actor (a Snake, una ruta le pone de pie: tumbarse.rb);
     # Snake, oculto, va con el (la camara)
     script "#{[g1, g2, p1, p2, WOLF_PASS, INTELEON_PASS]}.each { |i| MGScene.hide(i) }"
     script "p = $game_player; p.mg_set_crouch(false); p.transparent = true; p.moveto(13, 16); MGScene.show(#{DRAG_PASS}, 'snake_crouch', 13, 16, 2)"
     script "MGZoom.on(#{DRAG_PASS}); MGFlash.wash(true, 40)"
-    move_nowait DRAG_PASS, [:walk_anim_off, [:speed, 2]] + [:down] * 9
-    move_nowait -1, [:through_on, [:speed, 2]] + [:down] * 9
+    move_nowait DRAG_PASS, [:walk_anim_off, [:speed, 3]] + tugs(9)    # (a tirones)
+    move_nowait -1, [:through_on, [:speed, 3]] + tugs(9, sound: false)
     wait 50; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 40)"
     wait_moves; wait 20
     script "MGZoom.off"
