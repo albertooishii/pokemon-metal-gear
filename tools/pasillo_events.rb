@@ -185,7 +185,8 @@ def pasillo_events
     wait 30; move -1, [:turn_down]; wait 20                       # (se gira despacio y saca al suyo)
     script "MGScene.send_out(#{SNPOKE_PASS}, MGScene.follower($player.first_able_pokemon), #{ax}, #{ay + 1}, 2)"
     wait 30
-    script "MGGenome.battle = 'interior'; $PokemonGlobal.mg_entrance = [#{PASILLO}, #{ax}, #{ay + 2}, 8]; setBattleRule('1v2') if !pbCanDoubleBattle?"
+    script "MGGenome.battle = 'interior'; $PokemonGlobal.mg_entrance = [#{PASILLO}, #{ax}, #{ay + 2}, 8]; setBattleRule('backdrop', 'hangar'); " \
+           "setBattleRule('1v2') if !pbCanDoubleBattle?"       # (el fondo del hangar: el portón, como la puerta 6)
     if_else('TrainerBattle.start(:GENOMESOLDIER, "Gamma", :GENOMESOLDIER, "Zeta")', proc {
       script "MGGenome.battle = nil; MGScene.show(#{SNPOKE_PASS}, MGScene.follower(MGScene.last_out), #{ax}, #{ay + 1}, 2)"; wait 10   # (fuera, el
       script "MGScene.recall(#{p1}); MGScene.recall(#{p2})"; wait 30  #   que acabo el combate; vencidos, ellos recogen a los suyos)
