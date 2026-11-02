@@ -107,22 +107,24 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
-    [-> { $game_switches[203] && MGGear.taken? }, {                    # en la celda, tras la tortura y la llamada al Coronel (MGS1, cap. 16), hasta
-      campbell: ["Lo más importante ahora es destruir Metal Gear.",    #   recuperar el equipo (lo que le dijo en la llamada, tortura_events.rb)
-                 "Salga de ahí, y diríjase a la Torre de Comunicaciones."],
-      otacon: [["Snake: Otacon, ¿se encuentra bien?",                 # (dos llamadas seguidas: next_call)
+    [-> { $game_switches[203] && MGGear.taken? }, {                    # en la celda, tras la tortura y la llamada al Coronel (MGS1, cap. 15-16), hasta
+      campbell: ["Lo más importante ahora es destruir Metal Gear.",    #   recuperar el equipo: el texto del juego (capturas del autor,
+                 "Salga de ahí, y diríjase a la Torre de Comunicaciones."],   #   referencias/codec_llamadas/celda/); el Coronel, provisional
+      miller: ["Normalmente, cuando un soldado cae prisionero, sólo debe confesar los 4 Grandes. O sea, nombre, graduación, número de serie y fecha de nacimiento. Pero usted ya lo sabe, Snake.",
+               "No quiero que les cuente nada. Afortunadamente, usted es fuerte y sabe resistir."],
+      otacon: [["Snake: Otacon, ¿te encuentras bien?",                # (dos llamadas seguidas: next_call; la segunda, del guion)
                 "Sí. Gracias al camuflaje óptico, sin duda.",
-                "Snake: Quiero pedirle un favor, le necesito.",
-                "Esperaba que me lo pidiese. ¿Qué debería hacer?",
-                "Snake: Me han capturado. Estoy encerrado en esta celda.",
-                "¿Qué celda?",
-                "Snake: Cerca de una gran máquina de tortura.",
-                "Vale, ya lo sé. Está cerca. Llegaré ahí enseguida.",
+                "Snake: Quiero pedirte un favor. Te necesito.",
+                "Esperaba que me lo pidieses. ¿Qué debería hacer?",
+                "Snake: Me han capturado. Estoy encerrado en esta celda. Cerca hay una gran máquina de tortura.",
+                "Okay. Ya lo sé. Está cerca. Llegaré ahí enseguida.",
                 "Snake: Gracias."],
                ["Snake: Otacon.",
-                "Me dirijo hacia su posición. ¿Puede tranquilizarse?",
+                "Me dirijo hacia tu posición. ¿Puedes tranquilizarte?",
                 "Snake: Estoy tranquilo, pero no sé cómo matar el tiempo.",
-                "De acuerdo, estaré ahí en cuanto pueda."]] }],
+                "De acuerdo, estaré ahí en cuanto pueda."]],
+      nastasha: ["El que estés encerrado no significa que no tengas ocasión de escapar.",
+                 "Mantén los ojos abiertos, escucha bien y, cuando puedas, escápate."] }],
     [-> { $game_switches[185] && !$game_switches[186] && !$game_switches[187] }, {   # con el Telescopio, hasta que empieza el duelo con Wolf (MGS1, con el PSG-1)
       otacon: ["............", "Snake: ¿Qué pasa?", "Wolf...", "Eh... yo...", "Olvídelo."] }],
     [-> { $game_switches[185] && !$game_switches[197] }, {              # con el Telescopio: en el duelo con Wolf y tras vencerla, hasta la emboscada (MGS1, las mismas; el
