@@ -3,7 +3,8 @@
 # quien la interrumpe, y una vez por interrupcion. Automatico: interrumpe quien habla tras haber hablado otros dos desde su ultima frase
 # (o desde el principio, si aun no habia hablado; y si ya habia hablado, tras al menos REST frases de ellos): los dos primeros empiezan la
 # charla y no saltan; mientras dos se turnan, nadie salta; el que llega, o vuelve tras un rato, si. En el evento, al empezar, quienes pueden
-# saltar: script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el); en las escenas serias, sin el sonido del
+# saltar: script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el; quien habla con dos nombres, con el mismo
+# evento: 'Voz' y 'Liquid' son el mismo, y no interrumpe al pasar de uno a otro); en las escenas serias, sin el sonido del
 # salto: MGTalkHop.cast({ ... }, quiet: true). Quien irrumpe en la escena sin que nadie hablase aun (el soldado de una emboscada), a mano:
 # script "MGTalkHop.hop(id)" antes de su frase. Todo se acaba solo al terminar el evento.
 #===============================================================================
@@ -17,9 +18,10 @@ module MGTalkHop
 
   def speak(text)
     name = text.to_s[/\A\s*([^:<\\]{1,24}):/, 1]&.strip or return
-    @lines ||= []; last = @lines.rindex(name)
+    who = @cast&.[](name) || name                                      # (por personaje: el mismo con otro nombre es el mismo)
+    @lines ||= []; last = @lines.rindex(who)
     since = last ? @lines[(last + 1)..] : @lines                       # (lo que han dicho los demas desde su ultima frase)
-    cut_in = since.uniq.size >= 2 && (!last || since.size >= REST); @lines << name
+    cut_in = since.uniq.size >= 2 && (!last || since.size >= REST); @lines << who
     return if !cut_in || !@cast || !$game_map
     ch = @cast[name] or return
     hop(ch == :player ? $game_player : ch)
