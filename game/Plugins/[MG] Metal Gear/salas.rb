@@ -97,7 +97,7 @@ module MGBehind
     m = $game_map
     return if !m || !spr.bitmap || spr.src_rect.width <= Game_Map::TILE_WIDTH || !(cx = covered_x(ch))
     if (m.terrain_tag(cx, ch.y).id == :Crawl rescue false)                    # gateando bajo algo (un catre): por los lados que no se pisan (un
-      trim(spr, cx, 2) { |nx| m.valid?(nx, ch.y) && !m.passable?(nx, ch.y, 0) } #   muro, aunque tape), y 2 px hacia dentro y 4 por abajo (lo que le
+      trim(spr, cx, 4) { |nx| m.valid?(nx, ch.y) && !m.passable?(nx, ch.y, 0) } #   muro, aunque tape), y 4 px hacia dentro y 4 por abajo (lo que le
       spr.src_rect.height -= 4                                                  #   tapa no llega al borde de la casilla: se le veia entre medias)
     else
       trim(spr, cx) { |nx| solid?(m, nx, ch.y) }
