@@ -19,9 +19,9 @@ TORTURA = 100
 TP = JSON.parse(File.read("work/blocks/tortura_points.json"))
 WOLF_X = 12                                          # (Wolf, ante el armario de la derecha: tortura_blocks.py, armarios en 11 y 12)
 SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7   # (8: el resto del hueco de la puerta 6)
-LEAF_L, LEAF_R, BATH_T, CELL_T, BIN_T = 9, 12, 15, 17, 18        # la puerta doble (y sus huecos: 10-11, 13-14), la del aseo (16), la de la celda
-                                                                   #   y la papelera del aseo
-DRAG_T = 19                                                        # (Snake arrastrado tras la tortura: actor, MGScene)
+LEAF_L, LEAF_R, BATH_T, CELL_T, BIN_T = 9, 12, 15, 17, 18        # la puerta doble, la del aseo (y su hueco, 16), la de la celda y la papelera
+                                                                   #   del aseo
+DRAG_T, CASE_SIDE_T = 19, 20                                       # (Snake arrastrado tras la tortura: actor, MGScene; la otra mitad del maletin)
 SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
@@ -213,6 +213,9 @@ def tortura_events
       }, proc { say "Está vacío." })
     }),
     page(graphic: "chest_snake", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
+  # (ocupa dos casillas, como las cajas de los objetos clave: la de la izquierda no se pisa y abre el mismo)
+  ev[CASE_SIDE_T] = event(CASE_SIDE_T, "Maletin de Snake", TP["case"][0] - 1, TP["case"][1],
+                          [page(graphic: "door_block", dir: 2, list: cmds { script "$game_map.events[#{CASE_T}].start" })])
   # la corredera (tools/door_side.py), de nivel 6, al B1 (su puerta 6, en el muro izquierdo junto al ascensor: MGS1): se sale andando hacia
   # ella desde el felpudo (como en B/N); la otra casilla del hueco, transparente, hace lo mismo
   use = cmds {
@@ -222,13 +225,14 @@ def tortura_events
   dx, dy = TP["side_door"]
   ev[DOOR_T] = event(DOOR_T, "Puerta", dx, dy, [page(graphic: "door_side", dir: 2, trigger: 1, list: use)])
   ev[DOOR_T + 1] = event(DOOR_T + 1, "Puerta", dx, dy - 1, [page(graphic: "door_block", dir: 2, trigger: 1, list: use)])
-  # la puerta doble de acero entre la sala de tortura y la de la celda (MGS1: por ella sale Liquid y entra Otacon): las dos hojas a la vez;
+  # la puerta doble de acero entre la sala de tortura y la de la celda (MGS1: por ella sale Liquid y entra Otacon): las dos hojas a la vez,
+  # sin cerrar su hueco por arriba (se pasa por detras del muro, pegado a el, y desde ahi se abre);
   # la del aseo, bajo la puerta 6 (su misma corredera); se cierran solas al alejarse (MGDoorClose). La de la celda, con llave (MGS1: la
   # del guardia)
   lx, ly = TP["liquid_door"]
   both = cmds { se "Door enter"; move_nowait(LEAF_L, OPEN_LEAF); move(LEAF_R, OPEN_LEAF); switch SW_ALA_DOOR, true }
-  leaf_door(ev, LEAF_L, lx, ly, "door_b1_l", SW_ALA_DOOR, "Puerta", both)
-  leaf_door(ev, LEAF_R, lx + 1, ly, "door_b1_r", SW_ALA_DOOR, "Puerta", both)
+  leaf_door(ev, LEAF_L, lx, ly, "door_b1_l", SW_ALA_DOOR, "Puerta", both, block_gap: false)
+  leaf_door(ev, LEAF_R, lx + 1, ly, "door_b1_r", SW_ALA_DOOR, "Puerta", both, block_gap: false)
   bx, by = TP["bath_door"]
   leaf_door(ev, BATH_T, bx, by, "door_side", SW_BATH_DOOR, "Puerta", cmds { se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true }, block_gap: 1)
   ev[BIN_T] = trash_can(BIN_T, *TP["bin"])

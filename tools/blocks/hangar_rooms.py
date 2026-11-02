@@ -233,7 +233,8 @@ class Room:
             for k, yy in enumerate(range(Y0 + 10, Y1)): R(X0, yy, X1, yy + 1, lerp("#4b5a58", "#2f3a39", k / max(1, Y1 - Y0 - 11)))   # trasera
             for xx in range(X0 + 4, X1 - 3, 4): R(xx, Y0 + 13, xx + 2, Y0 + 14, "#26302f")                 # rejilla de ventilacion
             self.O(X0, Y0 + 3, X1, Y1, "#222c2b")
-            self.block(x, y, w, 1)
+            self.block(x, y + 1, w, 1)                                                                    # (su pie, en la fila de abajo: por
+            self.high |= {(x + i, y + k) for i in range(w) for k in (-1, 0)}                               #   detras se pasa, tapado por ella)
     def save(self, name, tsname):
         tiles, attrs, index = [], [], {}
         def add(t, at):

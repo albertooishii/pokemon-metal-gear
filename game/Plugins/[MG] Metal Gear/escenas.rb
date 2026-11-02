@@ -1,7 +1,8 @@
 #===============================================================================
 # Pokemon Metal Gear: utilidades de escenas.
 #   La plataforma del montacargas (evento "Plataforma") se dibuja justo por debajo de quien va encima, y la hoja de una
-#   puerta de celda por encima de quien esta en su casilla (por la mirilla se le ven los ojos); un "Charco", en el suelo.
+#   puerta de celda por encima de quien esta en su casilla (por la mirilla se le ven los ojos); un "Charco", en el suelo. La
+#   corredera de una salida lateral, abierta (metida en la pared), por debajo de quien cruza su hueco, tambien por su fila de arriba.
 #===============================================================================
 class Game_Event
   alias __mg_platform_screen_z screen_z unless method_defined?(:__mg_platform_screen_z) || private_method_defined?(:__mg_platform_screen_z)
@@ -11,6 +12,7 @@ class Game_Event
     return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
     return z + 1 if @event.name == "Respaldo"                                # el respaldo de una silla tapa a quien se sienta en ella
     return 1 if @event.name == "Charco"                                      # en el suelo, bajo los personajes (la mancha de Otacon)
+    return z - Game_Map::TILE_HEIGHT - 1 if @direction == 8 && @character_name.start_with?("door_side")   # (tools/door_side.py)
     z
   end
 end

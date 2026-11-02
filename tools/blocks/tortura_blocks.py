@@ -36,6 +36,9 @@ DOOR6, BATH_DOOR = (13, 5), (13, 11)                                            
 LDOOR = (6, 15)                                                                 # la puerta doble (x de la hoja izquierda, pie del muro)
 CELL_DOOR = (8, 20)
 BEHIND = cells(5, 18, 11, 19)                                                   # tras el frente de cristal de la celda (el paso): se pasa, tapado
+WALL_BEHIND = cells(1, 13, 12, 14) | cells(14, 13, 19, 13)                      # y tras el muro de la puerta doble: en la sala de tortura se baja hasta la
+                                                                                #   altura de la puerta, pegado al cristal (como en la celda); en el aseo, de
+                                                                                #   acero, una fila (asoma la cabeza: mas abajo no se le veria)
 DESK, CHAIR = (14, 21, 4), (16, 23)                                             # el puesto de Johnny (la mesa del vigilante del B1)
 COT = (5, 24)
 
@@ -55,12 +58,13 @@ F.face(1, 4, 15, "glass", True); F.face(5, 8, 15, "steel", True); F.face(9, 12, 
 F.face(13, 19, 15, "steel", True)                                               # la pared de la sala de la celda, bajo el aseo
 F.face(14, 19, 9, "tile", True)                                                 # la del fondo del aseo
 F.face(5, 11, CELL_DOOR[1], "glass", True)                                      # el frente de la celda
-F.behind |= BEHIND; F.blocked -= BEHIND
+F.behind |= BEHIND | WALL_BEHIND; F.blocked -= BEHIND | WALL_BEHIND
 GAPS = F.door_gaps([LDOOR, (LDOOR[0] + 1, LDOOR[1]), CELL_DOOR])
 DX, DY = (LDOOR[0] + 1) * A, (LDOOR[1] - 1) * A                                 # la doble: sin el poste del medio, con la sombra del dintel seguida
 F.obj.paste((0, 0, 0, 0), (DX - 3, DY + 2, DX + 3, (LDOOR[1] + 1) * A - 2)); R(DX - 3, DY + 2, DX + 3, DY + 5, (8, 12, 22, 110))
-for gx, right in ((4, True), (12, False)):                                      # los lados de la celda (pegados a ella; se pisa al lado): del
-    F.glass_v(gx, 21, 25, right=right, edge=True, t=(CELL_DOOR[1] - 2) * A, b=26 * A)   #   alto del frente al muro de abajo
+for gx, right in ((4, True), (12, False)):                                      # los lados de la celda (pegados a ella), del alto del frente al
+    F.glass_v(gx, 21, 25, right=right, t=(CELL_DOOR[1] - 2) * A, b=26 * A)      #   muro de abajo: su casilla no se pisa (si no, Snake se ve
+    F.blocked |= cells(gx, CELL_DOOR[1] - 2, gx, 25)                            #   encima del cristal)
 R(0, 26 * A, W * A, 26 * A + 7, "#3e4950"); R(0, 26 * A, W * A, 26 * A + 2, "#5a6770"); R(0, 26 * A + 6, W * A, 26 * A + 7, "#262d33")   # muro de abajo, fino
 F.blocked |= cells(0, 26, W - 1, 26)
 # la puerta doble: su panel a la izquierda (como en MGS1) y una luz encima
@@ -103,10 +107,10 @@ F.block(5, 3, 5, 3)
 F.sink(15, 10, pedestal=False); F.toilet(17, 10); F.bin(19, 12)                # el lavabo a la izquierda y el vater (MGS1), y su papelera
 F.cot(*COT)                                                                     # el catre de la celda, abajo a la izquierda
 F.guard_desk(*DESK); office_chair(F, *CHAIR)                                    # el puesto de Johnny
-for x in (18, 19): cabinet(x, 16)                                               # y sus armarios, contra la pared
+for x in (18, 19): cabinet(x, 15)                                               # y sus armarios, contra la pared (como los de la sala de tortura)
 
 # =============================== GUARDAR ===============================
-FLOOR = TORT | BATH | ROOM | GAPS | BEHIND | cells(BATH_DOOR[0], BATH_DOOR[1], BATH_DOOR[0], BATH_DOOR[1] + 1)
+FLOOR = TORT | BATH | ROOM | GAPS | BEHIND | WALL_BEHIND | cells(BATH_DOOR[0], BATH_DOOR[1], BATH_DOOR[0], BATH_DOOR[1] + 1)
 WALK = {c for c in FLOOR if c not in F.blocked}
 n = F.save("tortura", "Shadow Moses Tortura", WALK)
 json.dump({"machine": [7, 5], "console": [2, 3], "case": [4, 3], "side_exit": [[12, DOOR6[1]], [12, DOOR6[1] + 1]], "side_door": [13, DOOR6[1] + 1],
