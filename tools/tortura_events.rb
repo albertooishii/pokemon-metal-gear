@@ -12,7 +12,7 @@
 #   - Despues, la tortura (tortura.rb): cuatro descargas; aguanta (Ocelot le deja, se lo llevan) o se rinde (Meryl morira); si muere,
 #     GAME OVER y otra vez.
 #   - El maletin con su equipo (sus Pokemon y su mochila, requisados al capturarle: MGGear, tortura.rb): al abrirlo, lo recupera.
-#   - Pendiente: la celda (y la segunda tortura) y la fuga.
+#   - En la celda: despierta en el catre, Johnny estornuda y llama al Coronel; Johnny, de ronda. Pendiente: la segunda tortura y la fuga.
 require_relative "evlib"
 require_relative "b1_events"              # B1, B1P (su puerta 6 da a la salida de la derecha)
 TORTURA = 100
@@ -24,6 +24,7 @@ LEAF_L, LEAF_R, BATH_T, CELL_T, BIN_T = 9, 12, 15, 17, 18        # la puerta dob
 DRAG_T, CASE_SIDE_T, ITEM_T, CORPSE_T = 19, 20, 21, 23           # (Snake arrastrado tras la tortura: actor, MGScene; la otra mitad del maletin;
                                                                    #   los objetos de la sala de la celda, 21-22; el Jefe DARPA muerto, 23-25)
 SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
+JOHNNY_T, SW_CELL_CALL = 26, 203                                   # Johnny, el guardia de la celda; la llamada al Coronel desde ella, hecha
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
 SW_TORTURE_DONE = 199                               # (acabada la tortura: se lo llevan a la celda y la sala se queda sin nadie)
@@ -31,6 +32,70 @@ BLINK = [[0, 3], [1, 6], [0, 2], [1, 3], [0, 10]]   # (Snake pestanea: columna d
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 LIE_X = -18                                         # (Snake tumbado en el catre de la celda, snake_tumbado: la cabeza, en la almohada)
+# la llamada al Coronel desde la celda (MGS1, cap. 15, guion 3540-3620), con Naomi
+CELL_CALL = ["Campbell: Snake, ¿cómo está?",
+             "Snake: He estado mejor...",
+             "Naomi: ¿Y Meryl?",
+             "Snake: La han cogido.",
+             "Campbell: Mierda... Snake, el gobierno ha decidido no ceder ante las demandas. Estamos tratando de ganar más tiempo.",
+             "Snake: Vamos, Coronel, ¿por qué no deja de hacerse el tonto? Lo siento por Meryl, pero ya estoy harto de mentiras.",
+             "Campbell: ¿De qué diablos está hablando?",
+             "Snake: Metal Gear fue diseñado para lanzar un nuevo tipo de cabeza nuclear, ¿no?",
+             "Campbell: ...",
+             "Snake: Usted lo sabía perfectamente, ¿verdad?",
+             "Campbell: ...",
+             "Snake: ¿Por qué intentaba ocultarlo?",
+             "Campbell: Lo siento...",
+             "Snake: No quería contarlo, ¿eh? Veo que ha cambiado mucho. Metal Gear... avanzada investigación secreta de armas nucleares... ¿Está enterada la Casa Blanca? ¿Qué saben de esto?",
+             "Campbell: ... Por lo que yo sé, ayer mismo, el Presidente no había sido informado acerca del Proyecto REX.",
+             "Snake: Saber solo lo básico, esa es la idea, ¿no?",
+             "Campbell: Son tiempos muy sensibles. Incluso las pruebas nucleares menores causan agitación.",
+             "Snake: Rechazo convincente, ¿eh?",
+             "Campbell: Sí. Y mañana el Presidente y su colega ruso tienen previsto reunirse para firmar el Acuerdo Start Tres.",
+             "Snake: Ya veo. Esa es la razón de la fecha límite.",
+             "Naomi: Exacto, Snake. Por eso es importante que el ataque terrorista no se haga público.",
+             "Campbell: Ni siquiera hemos ratificado todavía el Start Dos o tratado la cuestión de los TDM. Es algo que afecta a la reputación del Presidente y de América como superpotencia dominante.",
+             "Snake: ¿O sea, que el patriotismo es su excusa para ignorar la Constitución?",
+             "Campbell: Por favor, Snake, deténgalos...",
+             "Snake: ¿Y por qué?",
+             "Campbell: Porque solo usted puede hacerlo.",
+             "Snake: En ese caso, dígame toda la verdad sobre ese tipo de cabeza nuclear.",
+             "Campbell: Ya se lo dije antes, no conozco los detalles.",
+             "Snake: No creo lo que dice.",
+             "Campbell: ...",
+             "Snake: Si la situación es tan grave, ¿por qué no se aceptan sus exigencias? Entreguémosles los restos de Big Boss...",
+             "Campbell: Verá...",
+             "Snake: ¿O es que existe alguna razón para no hacerlo? Alguna razón que todavía no me ha dicho...",
+             "Naomi: Públicamente, el Presidente ha expresado su rechazo a los experimentos eugenésicos. Y no queremos que la existencia del ejército genoma se haga pública.",
+             "Snake: ¿Y esa es la única razón?",
+             "Campbell: ...",
+             "Snake: ¡Uh! ¡Váyase al infierno!",
+             "Campbell: Lo siento...",
+             "Snake: El cadáver del Jefe DARPA está aquí, yace justo a mi lado.",
+             "Naomi: Pobre hombre.",
+             "Snake: Pero es extraño. Por su aspecto y olor parece que lleva muerto varios días. Y también le han extraído toda la sangre.",
+             "Campbell: ¿La sangre?",
+             "Naomi: ¿Quizás para retardar la descomposición?",
+             "Snake: No tengo ni idea.",
+             "Naomi: Pero el Jefe murió hace solo unas horas, ¿no?",
+             "Snake: Sí, pero ya ha empezado a descomponerse.",
+             "Naomi: ¿Por qué lo habrán hecho?",
+             "Snake: ¿Había algo en su sangre que ellos querían?",
+             "Naomi: Lo dudo. Solo las nanomáquinas y el transmisor.",
+             "Campbell: ¿Les dijo el Jefe cuál era su código detonador?",
+             "Snake: Creo que sí. Parece ser que tienen ambos códigos y están casi listos para lanzar.",
+             "Campbell: Mierda. ¿Hay alguna manera de evitarlo?",
+             "Snake: Creo que existe algún tipo de dispositivo anulador de emergencia que cancela el código detonador. Es una medida que ArmsTech instaló secretamente. Hay que desbloquearlo con tres llaves especiales.",
+             "Campbell: ¿Y dónde están las llaves?",
+             "Snake: Yo tengo una de ellas. Pero no sé dónde están las otras dos. Además, estoy encerrado aquí.",
+             "Campbell: No tenemos elección. Olvídese de las llaves. Lo más importante ahora es destruir Metal Gear. Siento dejarlo todo en sus manos, pero es lo único que puedo hacer.",
+             "Campbell: Salga de ahí, y diríjase a la Torre de Comunicaciones. Además...",
+             "Snake: ¿Qué?",
+             "Campbell: ...",
+             "Snake: Meryl, ¿no?",
+             "Campbell: Sí...",
+             "Snake: La salvaré.",
+             "Campbell: Gracias."]
 
 def tortura_events
   ev = {}
@@ -214,6 +279,16 @@ def tortura_events
       say "Snake: Mmm... creo que tengo un compañero..."
       move -1, [:turn_left]; wait 16                               # (se vuelve hacia el)
       say "Snake: ¡El Jefe DARPA!... Uhhh... ¡Vaya hedor!"
+      # el guardia estornuda (MGS1: es Johnny, el resfriado del B1, al que Meryl dejo sin uniforme); Snake se vuelve hacia el y llama al
+      # Coronel (MGS1, cap. 15; Naomi interviene). Despues, Johnny hace su ronda
+      script "MGTalkHop.reset"; wait 20                            # (en el codec, nadie salta)
+      script "MGTalkHop.hop(#{JOHNNY_T})"
+      say "Soldado: ¡¡Aaattchís!! ¡Joder! Me he resfriado. ¡Esa zorra! ¡Se llevó mi ropa!"
+      move -1, [:turn_right]; wait 20
+      script 'MGCodec.open(:campbell, "140.85")'
+      CELL_CALL.each { |l| say l }
+      script "MGCodec.close"
+      switch SW_CELL_CALL, true
     })
   }),
   page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
@@ -266,6 +341,13 @@ def tortura_events
   ev[CORPSE_T] = event(CORPSE_T, "Jefe DARPA offset(-12,0)", kx, ky, [page(through: true),
                                                                        page(graphic: "anderson_gusanos", dir: 2, switch: SW_TORTURE_DONE, step_anime: true)])
   [-1, 1].each_with_index { |d, i| ev[CORPSE_T + 1 + i] = event(CORPSE_T + 1 + i, "Jefe DARPA", kx + d, ky, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_TORTURE_DONE)]) }
+  # Johnny (MGS1: el guardia resfriado), de guardia en la sala de la celda desde que meten ahi a Snake: quieto junto a la celda, mirandole,
+  # hasta que estornuda y Snake llama al Coronel; despues, de ronda sin perderle de vista: sube por el lado de la celda hasta por encima de
+  # su puerta, mira hacia ella y vuelve, baja hasta abajo y mira a Snake por el cristal
+  jx, jy = TP["cell"][2] + 2, TP["cell"][1] + 1; up = jy - 17; across = jx - TP["cell_door"][0]
+  patrol = route([:up] * up + [:left] * across + [:turn_down, [:wait, 40]] + [:right] * across + [:down] * (up + 2) + [:turn_left, [:wait, 40]] + [:up] * 2)
+  ev[JOHNNY_T] = event(JOHNNY_T, "Johnny", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
+                                                   page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, freq: 6)])
   ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
   ev

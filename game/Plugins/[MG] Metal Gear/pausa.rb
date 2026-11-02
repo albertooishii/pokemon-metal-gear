@@ -107,6 +107,22 @@ module MGPause
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   STORY_CALLS = [
+    [-> { $game_switches[203] && MGGear.taken? }, {                    # en la celda, tras la tortura y la llamada al Coronel (MGS1, cap. 16), hasta
+      campbell: ["Lo más importante ahora es destruir Metal Gear.",    #   recuperar el equipo (lo que le dijo en la llamada, tortura_events.rb)
+                 "Salga de ahí, y diríjase a la Torre de Comunicaciones."],
+      otacon: [["Snake: Otacon, ¿se encuentra bien?",                 # (dos llamadas seguidas: next_call)
+                "Sí. Gracias al camuflaje óptico, sin duda.",
+                "Snake: Quiero pedirle un favor, le necesito.",
+                "Esperaba que me lo pidiese. ¿Qué debería hacer?",
+                "Snake: Me han capturado. Estoy encerrado en esta celda.",
+                "¿Qué celda?",
+                "Snake: Cerca de una gran máquina de tortura.",
+                "Vale, ya lo sé. Está cerca. Llegaré ahí enseguida.",
+                "Snake: Gracias."],
+               ["Snake: Otacon.",
+                "Me dirijo hacia su posición. ¿Puede tranquilizarse?",
+                "Snake: Estoy tranquilo, pero no sé cómo matar el tiempo.",
+                "De acuerdo, estaré ahí en cuanto pueda."]] }],
     [-> { $game_switches[185] && !$game_switches[186] && !$game_switches[187] }, {   # con el Telescopio, hasta que empieza el duelo con Wolf (MGS1, con el PSG-1)
       otacon: ["............", "Snake: ¿Qué pasa?", "Wolf...", "Eh... yo...", "Olvídelo."] }],
     [-> { $game_switches[185] && !$game_switches[197] }, {              # con el Telescopio: en el duelo con Wolf y tras vencerla, hasta la emboscada (MGS1, las mismas; el
@@ -421,8 +437,16 @@ module MGPause
   # mapa), luego las de la zona
   def story_lines(who)
     return once(who)&.map { |l| _INTL(l) } || zone_lines_or_after(who) if ONCE.include?(who)
-    STORY_CALLS.each { |cond, lines| return lines[who].map { |l| _INTL(l) } if lines[who] && cond.call }
+    STORY_CALLS.each { |cond, lines| return next_call(lines[who]).map { |l| _INTL(l) } if lines[who] && cond.call }
     zone_lines_or_after(who)
+  end
+
+  # una llamada en varias (una lista de listas): cada vez, la siguiente, y la ultima se repite (va en la partida: mg_bags, por su primera linea)
+  def self.next_call(l)
+    return l if !l.first.is_a?(Array)
+    bags = ($PokemonGlobal.mg_bags ||= {}); i = bags[l.first.first] || 0
+    bags[l.first.first] = i + 1
+    l[[i, l.size - 1].min]
   end
 
   def zone_lines_or_after(who)
@@ -442,7 +466,7 @@ module MGPause
 
   # Lo que dice el Coronel al llamarle (en los conductos, el Modo Intrusion, con Naomi; si no, el objetivo)
   def colonel_lines
-    STORY_CALLS.each { |cond, lines| return lines[:campbell].map { |l| _INTL(l) } if lines[:campbell] && cond.call }
+    STORY_CALLS.each { |cond, lines| return next_call(lines[:campbell]).map { |l| _INTL(l) } if lines[:campbell] && cond.call }
     return after_mantis_lines if $game_switches[SW_FUGA_FIN] && !$game_switches[SW_OCELOT]
     return zone_lines(:campbell) if zone_lines(:campbell)
     return heliport_lines if [77, 79, 80, 81].include?($game_map.map_id)

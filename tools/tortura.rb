@@ -3,4 +3,5 @@ require_relative "blocks/blocks_map"; require_relative "tortura_events"
 %w[door_side door_b1_l door_b1_r].each { |f| FileUtils.cp("work/blocks/#{f}.png", "game/Graphics/Characters/#{f}.png") }   # (tools/door_side.py, tools/door_full.py)
 build_blocks_map(json: "work/blocks/tortura_blocks.json", tileset_id: 45, map_id: TORTURA, name: "Torture Room", bgm: "", events: tortura_events,
                  switches: { MGTORTURE_SUBMIT => "Tortura: Snake se rindio (Meryl muere)", SW_TORTURE_DONE => "Tortura: acabada (Snake, a la celda)",
-                             SW_ALA_DOOR => "Ala: puerta doble abierta", SW_BATH_DOOR => "Ala: puerta del aseo abierta", SW_CELL_DOOR => "Ala: celda abierta" })
+                             SW_ALA_DOOR => "Ala: puerta doble abierta", SW_BATH_DOOR => "Ala: puerta del aseo abierta", SW_CELL_DOOR => "Ala: celda abierta",
+                            SW_CELL_CALL => "Celda: llamada al Coronel hecha (Johnny, de ronda)" })
