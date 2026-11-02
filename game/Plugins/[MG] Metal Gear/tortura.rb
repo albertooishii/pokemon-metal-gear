@@ -3,9 +3,9 @@
 # Cuatro descargas, cada una mas larga y mas fuerte, con Ocelot hablando entre ellas. Mientras pasa la corriente, la vida de Snake
 # (VIDA, arriba a la izquierda: MGBars) baja sin parar, mas cuanta mas le queda: el boton A, pulsado sin parar, la recupera, y la barra
 # se queda donde la sostiene lo que se pulsa (rapido, alta; despacio, al suelo). Con el boton B, Snake se rinde (como en MGS1: acaba su
-# sufrimiento, pero Meryl morira: SW_SUBMIT, el final con Otacon). Abajo, los dos botones (MGHint), como en MGS1. El autodisparo no sirve
-# (Ocelot lo nota: pulsaciones tan regulares no cuentan). Si la vida se acaba, GAME OVER (la pagina G de la escena: al continuar, la
-# tortura otra vez). Entre descargas recobra el aliento.
+# sufrimiento, pero Meryl morira: SW_SUBMIT, el final con Otacon). Abajo, los dos botones (MGHint), como en MGS1. Con autodisparo
+# (pulsaciones tan regulares que no son de nadie), como en MGS1: Ocelot lo sabe, la vida cae entera y GAME OVER. Si la vida se acaba,
+# GAME OVER (la pagina G de la escena: al continuar, la tortura otra vez). Entre descargas recobra el aliento.
 #   MGTorture.session -> :survived, :submitted o :dead (y MGTorture.result)
 #===============================================================================
 module MGTorture
@@ -18,20 +18,19 @@ module MGTorture
   BREATH = 0.15                                                        # lo que recobra entre descarga y descarga
   GAP = 0.06                                                           # (a menos de esto de la anterior, una pulsacion no cuenta)
   TURBO = [10, 0.06, 0.13]                                             # autodisparo: 10 intervalos seguidos a menos de un 6 % de su media, y
-                                                                       #   rapidos (de menos de 0,13 s): eso no lo hace nadie con el dedo
+                                                                       #   rapidos (de menos de 0,13 s): eso no lo hace nadie con el dedo (muere)
   PAUSE = 1.2                                                          # segundos sin hacer caso a los botones al acabar cada una
   module_function
 
   def result = @result
   def session
-    @life = 1.0; @result = nil; @bars ||= MGBars.new; @warned = false
+    @life = 1.0; @result = nil; @bars ||= MGBars.new
     [nil, _INTL("Ocelot: ¿Qué te ha parecido eso? ¿Le damos otra vez?"), _INTL("Ocelot: ¿Has tenido bastante? Aún no hemos acabado."),
      _INTL("Ocelot: ¿Aún aguantas? ¿Quieres que siga? ¿Resistirás una vez más?")].each_with_index do |line, i|
       bar
       pbMessage(line) if line
       shock(i)
       break if @result
-      (pbMessage(_INTL("Ocelot: ¿Auto-disparo? Te dije que lo sabría.")); @warned = true) if @caught && !@warned
       breathe
     end
     @bars.hide
@@ -50,13 +49,13 @@ module MGTorture
     MGHint.show([["boton_a", _INTL("Restaurar vida")], ["boton_b", _INTL("Rendirse")]])
     pbSEPlay("Anim/PRSFX- Discharge", 80)
     $game_screen.start_shake(2, 25, (secs * 20).round)
-    t0 = last = System.uptime; zap = t0 + 1.0; flash = t0; pressed = -1.0; gaps = []; @caught = false
+    t0 = last = System.uptime; zap = t0 + 1.0; flash = t0; pressed = -1.0; gaps = []
     loop do
       tick
       now = System.uptime; @life -= (BASE[i] + (HURT * @life)) * (now - last); last = now
       if Input.trigger?(Input::USE) && now - pressed >= GAP
         gaps << now - pressed if pressed > 0; gaps.shift if gaps.size > TURBO[0]; pressed = now
-        turbo?(gaps) ? @caught = true : @life = [@life + PUSH, 1.0].min
+        @life = turbo?(gaps) ? 0.0 : [@life + PUSH, 1.0].min           # (con autodisparo, la vida entera fuera)
       end
       (@result = :submitted; break) if Input.trigger?(Input::BACK)
       (@life = 0.0; @result = :dead; break) if @life <= 0
