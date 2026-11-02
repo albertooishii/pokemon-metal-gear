@@ -592,6 +592,22 @@ wr("items.txt", add(items, <<~T))
   FieldUse = Direct
   Flags = KeyItem
   Description = Filtra el aire: con ella puesta, Snake no gasta oxígeno en las zonas con gas. Úsala para ponértela o quitártela.
+  #-------------------------------
+  [KETCHUP]
+  Name = Ketchup
+  NamePlural = Ketchups
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = Un bote de ketchup que te trajo Otacon a la celda. Espeso y rojo... casi como la sangre.
+  #-------------------------------
+  [WOLFSCARF]
+  Name = Pañuelo de Wolf
+  NamePlural = Pañuelos de Wolf
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = El pañuelo que Sniper Wolf le dio a Otacon. Aún conserva su olor.
 T
 cards = (1..7).map do |n|
   <<~C

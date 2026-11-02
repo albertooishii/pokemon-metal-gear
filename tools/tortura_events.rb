@@ -29,6 +29,8 @@ JOHNNY_T, SW_CELL_CALL = 26, 203                                   # Johnny, el 
 TORT2_T, SW_TORTURE2, SW_TORTURE2_DONE = 27, 204, 205              # la segunda tortura (MGS1, cap. 16): su escena; Snake en la maquina otra vez;
                                                                    #   acabada (las llamadas de despues: pausa.rb)
 TORT2_WAIT = 1200                                                  # (en la celda, un minuto despues de la llamada: Johnny recibe el aviso)
+OTA_T, VISIT_T, SW_OTACON_VISIT, SW_JOHNNY_OUT = 28, 29, 206, 207  # la visita de Otacon (MGS1, cap. 17): el, su escena; hecha; Johnny, en el aseo
+VISIT_WAIT = 600                                                   # (medio minuto despues de la llamada de Naomi: a Johnny le duele el estomago)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
 SW_TORTURE_DONE = 199                               # (acabada la tortura: se lo llevan a la celda y la sala se queda sin nadie)
@@ -438,8 +440,9 @@ def tortura_events
   hush = cmds { johnny_hop; say "Soldado: ¡Cállate de una vez!" }
   ev[JOHNNY_T] = event(JOHNNY_T, "Johnny Golpes(5,30)", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
                                                                 page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, speed: 2, freq: 6, list: hush),
-                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE2)])   # (en la segunda tortura, quieto en
-  #                                                                       su puesto: ni se cuela en el arrastre ni salta al despertar Snake, con la foto desenfocada fija)
+                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE2),   # (en la segunda tortura, quieto en
+                                                             page(switch: SW_JOHNNY_OUT, through: true)])   #   su puesto: ni se cuela en el arrastre ni salta al
+  #                                                                       despertar Snake, con la foto desenfocada fija; en el aseo, no esta)
   # la segunda tortura (MGS1, cap. 16): un minuto despues de la llamada (en el menu no cuenta), Johnny recibe el aviso por radio: se para,
   # se vuelve hacia Snake y se lo dice. A negro: Snake, atado otra vez a la maquina (SW_TORTURE2), y Ocelot delante de el, mirandole, como
   # acabo la primera. Como entonces, despierta del negro a la sala desenfocada y en el tono de los recuerdos, pestaneando, pero enseguida
@@ -506,6 +509,90 @@ def tortura_events
       })
     }),
     page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
+    page(self_sw: "A")])
+  # la visita de Otacon (MGS1, cap. 17, guion 3895-3950): medio minuto despues de la llamada de Naomi, a Johnny le duele el estomago y se va
+  # corriendo al aseo (por la puerta doble, a la sala de tortura). La puerta doble se abre sola: Otacon, con el camuflaje optico, llega
+  # a la celda, junto a su puerta; Snake va hacia el. Otacon se hace visible: Snake le agarra; le da el Ketchup, unas
+  # raciones, la tarjeta de nivel 6 y el pañuelo de Wolf. Se oye la puerta del aseo: Otacon se pone el camuflaje y se va, y Johnny vuelve
+  # despacio a su ronda. Del guion, a falta de las capturas del autor
+  ota = ->(on) { "#{ev_(OTA_T)}.opacity = #{on ? 50 : 255}" }      # (el camuflaje optico: casi transparente, como en el laboratorio)
+  dx, dy = TP["cell_door"]; ox, oy = dx + 1, dy - 1                 # (Otacon, junto a la puerta de la celda, visto por el cristal: detras de la
+                                                                    #   hoja no se le veia; Snake, dentro, frente a el)
+  gx, gy = TP["liquid_door"][0] + 1, TP["liquid_door"][1]           # (la hoja derecha de la puerta doble: por ella van y vienen)
+  ev[OTA_T] = event(OTA_T, "Otacon", 0, 0, [page])
+  ev[VISIT_T] = event(VISIT_T, "Visita de Otacon", 0, 0, [page,
+    page(switch: SW_TORTURE2_DONE, trigger: 4, list: cmds { wait VISIT_WAIT; self_switch "C", true }),
+    page(self_sw: "C", trigger: 3, list: cmds {
+      script "MGTalkHop.cast({ 'Otacon' => #{OTA_T}, 'Voz' => #{OTA_T}, 'Soldado' => #{JOHNNY_T} })"
+      script "#{ev_(JOHNNY_T)}.lock"; wait 10; johnny_hop
+      say "Soldado: ¡Agh! ¡¡¡Oooooohhhh!!! ¡Mi estómago! ¡Mierda!"
+      # (sale corriendo, con las manos en la barriga, por la puerta doble; Snake se queda mirando)
+      script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{gx}, #{gy + 1}, 5); e.turn_up"
+      se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
+      move JOHNNY_T, [:through_on, [:speed, 5], :up, :up]
+      switch SW_JOHNNY_OUT, true; script "#{ev_(JOHNNY_T)}.unlock"
+      se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+      wait 50
+      # (la puerta doble se abre sola: Otacon, invisible, va a la puerta de la celda)
+      se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
+      script "MGScene.show(#{OTA_T}, 'otacon', #{gx}, #{gy - 1}, 2); e = #{ev_(OTA_T)}; e.through = true; #{ota.(true)}"
+      script "MGDetour.walk(#{ev_(OTA_T)}, #{ox}, #{oy}, 3); #{ev_(OTA_T)}.turn_down"
+      se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+      script "MGTalkHop.hop(#{OTA_T})"
+      say "Voz: ¡Ey! ¡Ey, aquí!"
+      script "p = $game_player; MGDetour.walk(p, #{ox}, #{dy + 1}, 4); p.mg_set_crouch(false); p.turn_up"   # (Snake, a la puerta; si estaba gateando, de pie)
+      say "Snake: ¿Qué pasa?"
+      se "Vs flash"; move OTA_T, [[:opacity, 130], [:wait, 4], [:opacity, 200], [:wait, 4], [:opacity, 255]]   # (se quita el camuflaje)
+      say "Otacon: ¡Soy yo!"
+      say "Snake: ¡Otacon!"
+      say "Otacon: ¡Uau! ¡Te han capturado!"
+      script "$game_player.jump(0, 0); $game_screen.start_shake(3, 16, 8)"   # (le agarra)
+      say "Snake: ¡Venga! ¡Sácame de aquí!"
+      say "Otacon: ¡Suéltame! ¡Me duele!"
+      say "Snake: ¡Rápido!"
+      say "Otacon: ¿Es así como sueles pedir un favor? ¡Suéltame! ...¡Agh! Es como una jaula sucia. ¡Vaya peste!"
+      move -1, [:turn_left]; wait 10
+      say "Snake: Mira a ese hombre."
+      say "Otacon: ¡Eh! ¡Es el Jefe DARPA!"
+      move -1, [:turn_up]; wait 6
+      say "Snake: Si no te das prisa y me sacas de aquí ahora, acabaré tendido junto a él."
+      say "Otacon: ¡Esos bastardos! Este cerrojo no se abrirá con una tarjeta. Abre con la llave que llevan los soldados."
+      say "Snake: ¿Qué haces tú aquí entonces?"
+      say "Otacon: Eh... Pensaba que tendrías hambre."
+      script "pbReceiveItem(:KETCHUP); pbReceiveItem(:SUPERPOTION, 3)"
+      say "Otacon: Si necesitas comida, te traeré más más tarde. También tengo esta tarjeta de nivel 6. Con ella podrás salir de esta sala de tortura."
+      script "pbReceiveItem(:KEYCARD6)"
+      say "Otacon: Toma, coge esto."
+      script "pbReceiveItem(:WOLFSCARF)"
+      say "Snake: ¿Qué es esto?"
+      say "Otacon: Es un pañuelo. Me lo dio la misma Sniper Wolf."
+      say "Snake: ¿Por qué?"
+      say "Otacon: No sé por qué, pero ella me trata bien."
+      say "Snake: Eso me suena al síndrome de Estocolmo."
+      say "Otacon: Me encargaba aquí de los perros. Cuando llegaron los terroristas, pensaban acabar con todos. Pero Sniper Wolf lo impidió. Incluso me dejaba alimentarlos a veces. A ella le gustan. Debe de ser una buena persona. No le hagas daño."
+      say "Snake: ¡Despierta, idiota! ¡Ella es la que le disparó a Meryl!"
+      say "Otacon: Bien, no puedo hacer más."
+      say "Snake: ¡Piensan lanzar una bomba nuclear! ¡Y debo impedírselo!"
+      say "Otacon: Para eso tendrás que pasar por la Torre de Comunicaciones."
+      say "Snake: Primero tienes que sacarme de aquí."
+      say "Otacon: ¡Hago... todo lo que puedo!"
+      say "Snake: El guarda tiene la llave. Tendrás que deshacerte de él."
+      say "Otacon: ¡Tú bromeas! ¡No soy un soldado! ¡Yo no sé cargarme a nadie!"
+      say "Snake: ¡Pues debes!"
+      say "Otacon: ¡Me matarán!"
+      script "pbSEPlay('Door exit', 60)"; wait 10                   # (la puerta del aseo, a lo lejos)
+      say "Otacon: ¡Cielos!... Está regresando."
+      se "Vs flash"; script ota.(true)                               # (el camuflaje, y se va corriendo)
+      say "Snake: ¡Espera!"
+      se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
+      script "MGDetour.walk(#{ev_(OTA_T)}, #{gx}, #{gy - 1}, 5); MGScene.hide(#{OTA_T})"
+      # (y Johnny vuelve despacio a su puesto, junto a la celda)
+      script "e = #{ev_(JOHNNY_T)}; e.moveto(#{gx}, #{gy - 1})"; switch SW_JOHNNY_OUT, false; wait 2   # (su pagina de ronda, ya puesta: si
+      script "e = #{ev_(JOHNNY_T)}; e.lock; e.through = true; MGDetour.walk(e, #{gx}, #{gy + 1}, 2)"   #   no, le quitaba el paso por la puerta)
+      se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+      script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{jx}, #{jy}, 2); e.through = false; e.turn_left; e.unlock; e.instance_variable_set(:@move_route_index, 0)"
+      switch SW_OTACON_VISIT, true; self_switch "A", true
+    }),
     page(self_sw: "A")])
   ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
