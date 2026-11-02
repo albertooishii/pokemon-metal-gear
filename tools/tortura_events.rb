@@ -156,9 +156,11 @@ def tortura_events
     say "Ocelot: Okay. Allá vamos."
     script "MGTorture.session"
     if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {
-      if_else("MGTorture.result == :submitted", proc {          # (se rinde: Meryl morira, MGTorture::SW_SUBMIT)
-        say "Ocelot: ¿Te das por vencido? Muy bien, se acabó tu sufrimiento."
-        say "Ocelot: Pero ya te lo advertí. La chica será para mí."
+      if_else("MGTorture.result == :submitted", proc {          # (se rinde: Meryl morira, MGTorture::SW_SUBMIT; el final con Otacon)
+        say "Snake: Has... has vencido..."
+        script "#{ev_(OCELOT_T)}.turn_right"; wait 6                # (se vuelve hacia Snake)
+        say "Ocelot: ¿Tienes bastante? Eres humano después de todo."
+        say "Ocelot: La tortura acabará como te prometí. Pero a cambio me quedaré con la mujer."
       }, proc {
         script "MGFlash.wash(true, 40)"                          # (Snake ya casi no oye ni ve nada)
         say "Ocelot: Eres un tipo muy fuerte. Bien, creo que has tenido bastante. Se nota que eres el hermano del jefe."
