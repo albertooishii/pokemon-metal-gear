@@ -2,7 +2,8 @@
 # Pokemon Metal Gear: placas de identificacion y la tienda de Johnny Sasaki (como el buhonero de Resident Evil 4).
 #   - Cada guardia estrangulado o vencido deja su placa (una por guardia: MGTags.take, accion.rb y el combate del guardia).
 #   - Johnny las cambia por objetos que no se reparten por el mapa (docs/objetos.md): evolutivos que no son piedras,
-#     equipables buenos y mejoras. Su surtido crece con la historia (STOCK: [interruptor o nil, {objeto => placas}]).
+#     equipables buenos, mejoras y las MT que no caben en el mapa (como mucho 1 o 2 por mapa; una de cada, como en las tiendas
+#     de Pokemon). Su surtido crece con la historia (STOCK: [interruptor o nil, {objeto => placas}]).
 #===============================================================================
 module MGTags
   STOCK = [
@@ -11,7 +12,13 @@ module MGTags
     [133, { PPUP: 3, PROTECTOR: 3, ELECTIRIZER: 3, MAGMARIZER: 3, REAPERCLOTH: 3, RAZORCLAW: 3, RAZORFANG: 3,   # (tras el
             DUBIOUSDISC: 4, PRISMSCALE: 3, DEEPSEATOOTH: 2, DEEPSEASCALE: 2,                                     #   tanque de Raven)
             FOCUSSASH: 4, EXPERTBELT: 4, LEFTOVERS: 5, ASSAULTVEST: 6, LIFEORB: 7, CHOICEBAND: 8, CHOICESPECS: 8, CHOICESCARF: 8 }],
-    [166, :megastones]                                                 # tras la charla con Otacon (el aro): las megapiedras (megaevolucion.rb)
+    [166, :megastones],                                                # tras la charla con Otacon (el aro): las megapiedras (megaevolucion.rb)
+    # las MT que no van en el mapa: tras Ocelot (la primera MT), las de tipo Normal; tras el tanque de Raven, las de Tierra y Roca que no
+    # estan en el Canon; y desde que se entra en la Cueva, las de Siniestro y Bicho que no estan en ella
+    [130, { TM05: 2, TM10: 2, TM20: 2, TM32: 2, TM42: 2, TM45: 2, TM54: 2, TM58: 2, TM64: 2, TM67: 2, TM70: 2, TM77: 2,
+            TM82: 2, TM87: 2, TM93: 2, TM96: 2, TM100: 2 }],
+    [133, { TM26: 3, TM28: 3, TM37: 3, TM69: 3, TM71: 3, TM76: 3, TM80: 3, TM83: 3 }],
+    [179, { TM41: 3, TM46: 3, TM56: 3, TM62: 3, TM63: 3, TM66: 3, TM78: 3, TM81: 3 }]
   ]
   MEGASTONE_PRICE = 6
   # las secciones del material (lo que no esta en ninguna, a "Para llevar"; las megapiedras, aparte)
@@ -19,6 +26,7 @@ module MGTags
                 [_INTL("Evolutivos"), %i[METALCOAT KINGSROCK DRAGONSCALE UPGRADE PROTECTOR ELECTIRIZER MAGMARIZER REAPERCLOTH
                                          RAZORCLAW RAZORFANG DUBIOUSDISC PRISMSCALE DEEPSEATOOTH DEEPSEASCALE]],
                 [_INTL("Para llevar"), nil],
+                [_INTL("MT"), :tm],
                 [_INTL("Megapiedras"), :mega]]
   module_function
   class << self; attr_accessor :partner; end                          # el otro guardia de un combate doble (combate_doble.rb)
@@ -29,6 +37,7 @@ module MGTags
   def spend(n) = ($PokemonGlobal.mg_tags_spent = spent + n)
   def category(item)
     return CATEGORIES.index { |_, l| l == :mega } if GameData::Item.get(item).is_mega_stone?
+    return CATEGORIES.index { |_, l| l == :tm } if GameData::Item.get(item).is_TM?
     CATEGORIES.index { |_, l| l.is_a?(Array) && l.include?(item) } || CATEGORIES.index { |_, l| l.nil? }
   end
 
@@ -55,7 +64,9 @@ module MGTags
   def shop
     pbMessage(_INTL("Johnny: Ugh... Mi estómago... ¿Eh? ¿Placas? Si me traes placas, te cambio cosas. Aún me queda algo de material..."))
     loop do
-      groups = prices.keys.group_by { |k| category(k) }.sort.to_h      # (solo las secciones que ya tienen algo)
+      have = ->(k) { GameData::Item.get(k).is_important? && $bag.has?(k) }   # (las MT que ya tiene, no)
+      groups = prices.keys.reject(&have).group_by { |k| category(k) }.sort.to_h   # (solo las secciones que ya tienen algo)
+      groups[CATEGORIES.index { |_, l| l == :tm }]&.sort_by! { |k| k.to_s[/\d+/].to_i }   # (las MT, por numero)
       names = groups.keys.map { |c| CATEGORIES[c][0] } + [_INTL("Nada")]
       cmd = pbMessage(_INTL("Johnny: ¿Qué te llevas? (Placas: {1})", count), names, names.size)
       break if cmd < 0 || cmd >= groups.size
@@ -96,9 +107,10 @@ class MGTagMartScreen < PokemonMartScreen
       break if !item
       name, plural, price = @adapter.getName(item), @adapter.getNamePlural(item), @adapter.getPrice(item)
       next pbDisplayPaused(_INTL("Johnny: No tienes placas suficientes.")) if @adapter.getMoney < price
-      qty = @scene.pbChooseNumber(_INTL("¿Cuántos {1}?", plural), item, [@adapter.getMoney / price, Settings::BAG_MAX_PER_SLOT].min)
+      once = GameData::Item.get(item).is_important?                     # (una MT: una sola)
+      qty = once ? 1 : @scene.pbChooseNumber(_INTL("¿Cuántos {1}?", plural), item, [@adapter.getMoney / price, Settings::BAG_MAX_PER_SLOT].min)
       next if qty == 0
-      next if !pbConfirm(_INTL("¿{1} {2} por {3} placas?", qty, qty > 1 ? plural : name, price * qty))
+      next if !pbConfirm(once ? _INTL("¿{1} por {2} placas?", name, price) : _INTL("¿{1} {2} por {3} placas?", qty, qty > 1 ? plural : name, price * qty))
       added = 0
       qty.times { break if !@adapter.addItem(item); added += 1 }
       if added < qty
@@ -106,6 +118,7 @@ class MGTagMartScreen < PokemonMartScreen
         next pbDisplayPaused(_INTL("No te cabe en la mochila."))
       end
       MGTags.spend(price * qty)
+      @stock.delete(item) if once
       pbDisplayPaused(_INTL("Johnny: Toma. Y no le digas a nadie de dónde lo has sacado.")) { pbSEPlay("Mart buy item") }
     end
     @scene.pbEndBuyScene

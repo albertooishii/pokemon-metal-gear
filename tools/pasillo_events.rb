@@ -238,12 +238,12 @@ def pasillo_events
   (AMBUSH_GUARDS + AMBUSH_POKE + [SNPOKE_PASS, DRAG_PASS]).each { |i| ev[i] = event(i, "Emboscada", 0, 0, [page]) }   # (actores: MGScene)
   ev[27] = item_ball(27, 12, 4, ":TM52", switch: SW_PASS_DUEL)   # la MT52 de Wolf, en su pasarela (docs/objetos.md)
   # objetos, donde estaban los de MGS1: sus raciones, Raciones; su municion, curativos (Antiparalizador junto a los Voltorb, Antihielo por
-  # el viento helado...) y las MT de la zona (docs/objetos.md)
+  # el viento helado...). MT, solo la de Wolf (como mucho 1 o 2 por mapa: docs/objetos.md)
   [[50, 7, 49, ":PARALYZEHEAL", 2],                                               # junto a la puerta 5, al lado del bidon
    [51, 5, 37, ":ICEHEAL", 2],                                                    # en la esquina de arriba a la izquierda de la sala, fuera de la tierra helada
    [52, 7, 29, ":FULLHEAL", 1], [53, 20, 24, ":SUPERPOTION", 1],                  # en los entrantes de los muros
    [54, 1, 13, ":HYPERPOTION", 1],                                                # arriba a la izquierda, junto a la barandilla
-   [55, 3, 8, ":TM66", 1], [56, 10, 8, ":TM28", 1], [57, 18, 8, ":REVIVE", 1]    # bajo la pasarela de Wolf, entre sus pilares
+   [55, 3, 8, ":AWAKENING", 2], [56, 10, 8, ":MAXPOTION", 1], [57, 18, 8, ":REVIVE", 1]   # bajo la pasarela de Wolf, entre sus pilares
   ].each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
   ev
 end
