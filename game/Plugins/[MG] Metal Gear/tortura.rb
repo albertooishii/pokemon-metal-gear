@@ -119,11 +119,13 @@ end
 #===============================================================================
 # El equipo de Snake (MGS1): Ocelot se lo requisa al capturarle (la emboscada de la puerta 6, tools/pasillo_events.rb: sus Pokemon y su
 # mochila, con lo registrado al boton Select) y lo guarda en su maletin, en un rincon de la sala de tortura; al abrirlo tras la fuga,
-# lo recupera todo (junto con lo que haya cogido entretanto).
+# lo recupera todo (junto con lo que haya cogido entretanto). Mientras, va sin camiseta (el traje esta en el maletin): sus SPRITES, en vez de
+# los suyos (escenas.rb, como la capucha), y su retrato del codec.
 #===============================================================================
 module MGGear
+  SPRITES = { "snake_walk" => "snake_sin", "snake_run" => "snake_sin", "snake_crouch" => "snake_sin_crouch" }
   module_function
-  def taken? = !$PokemonGlobal.mg_gear.nil?
+  def taken? = !$PokemonGlobal&.mg_gear.nil?
   def take
     return if taken?
     $PokemonGlobal.mg_gear = [$player.party, $bag]

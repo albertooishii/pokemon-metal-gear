@@ -15,11 +15,11 @@ WET, EDGE = (24, 42, 33, 165), (24, 42, 33, 90)                         # la moq
 CEMENT = (26, 32, 36, 175), (26, 32, 36, 95)                            # (el cemento mojado)
 SIZES = [(4.5, 3), (7, 4.5), (9, 6), (10.5, 7)]
 
-def frame(rx, ry, wet=WET, edge=EDGE):
-    im = Image.new("RGBA", (AW, AW), (0, 0, 0, 0))
-    for y in range(AW):
-        for x in range(X_MIN, AW):
-            dx, dy = (x + 0.5 - CX) / rx, (y + 0.5 - CY) / ry
+def frame(rx, ry, wet=WET, edge=EDGE, c=(CX, CY), size=(AW, AW), lo=(X_MIN, 0)):   # (c: centro; lo: de donde empieza el suelo)
+    im = Image.new("RGBA", size, (0, 0, 0, 0))
+    for y in range(lo[1], size[1]):
+        for x in range(lo[0], size[0]):
+            dx, dy = (x + 0.5 - c[0]) / rx, (y + 0.5 - c[1]) / ry
             dx += 0.12 * ((x * 7 + y * 3) % 5 - 2) / rx                    # (el borde, algo irregular)
             d = dx * dx + dy * dy
             if d <= 0.62: im.putpixel((x, y), wet)
@@ -31,22 +31,23 @@ def charset(frames):
     for r, f in enumerate(frames):
         for c in range(4): sheet.alpha_composite(f, (c * AW, r * AW))
     return sheet.resize((AW * 8, AW * 8), Image.NEAREST)
-frames = [frame(*s) for s in SIZES]
-if "--install" in sys.argv:
-    charset(frames).save("game/Graphics/Characters/otacon_mancha.png")
-    charset([frame(*s, *CEMENT) for s in SIZES]).save("game/Graphics/Characters/mancha_cemento.png")
-# vista para el autor: en su sitio (x 8, y 3: entre la salita y las taquillas), con Otacon sentado encima, x3
-ota = Image.open("game/Graphics/Characters/otacon_suelo.png").convert("RGBA").crop((0, 0, 64, 64))
-bg = Image.open("work/blocks/lab_preview.png").convert("RGBA").crop((6 * 32, 1 * 32, 12 * 32, 6 * 32))
-shots = []
-for f in [None] + frames:
-    im = bg.copy()
-    if f: im.alpha_composite(f.resize((64, 64), Image.NEAREST), (2 * 32 - 16, 4 * 32 - 64))   # (la mancha, en y 4)
-    im.alpha_composite(ota, (2 * 32 - 16, 3 * 32 - 64))   # (Otacon en y 3: fila 2 del recorte)
-    shots.append(im.resize((im.width * 3, im.height * 3), Image.NEAREST))
-row = Image.new("RGB", ((shots[0].width + 12) * len(shots), shots[0].height), (22, 26, 30))
-for k, s in enumerate(shots): row.paste(s, (k * (s.width + 12), 0))
-row.save("work/capturas/otacon_mancha.png")
-seq = [shots[0]] * 3 + shots[1:] + [shots[-1]] * 6
-seq[0].convert("RGB").save("work/capturas/otacon_mancha.gif", save_all=True, append_images=[s.convert("RGB") for s in seq[1:]], duration=220, loop=0)
-print("mancha lista")
+if __name__ == "__main__":                                              # (tools/jefe_cadaver.py solo usa frame)
+    frames = [frame(*s) for s in SIZES]
+    if "--install" in sys.argv:
+        charset(frames).save("game/Graphics/Characters/otacon_mancha.png")
+        charset([frame(*s, *CEMENT) for s in SIZES]).save("game/Graphics/Characters/mancha_cemento.png")
+    # vista para el autor: en su sitio (x 8, y 3: entre la salita y las taquillas), con Otacon sentado encima, x3
+    ota = Image.open("game/Graphics/Characters/otacon_suelo.png").convert("RGBA").crop((0, 0, 64, 64))
+    bg = Image.open("work/blocks/lab_preview.png").convert("RGBA").crop((6 * 32, 1 * 32, 12 * 32, 6 * 32))
+    shots = []
+    for f in [None] + frames:
+        im = bg.copy()
+        if f: im.alpha_composite(f.resize((64, 64), Image.NEAREST), (2 * 32 - 16, 4 * 32 - 64))   # (la mancha, en y 4)
+        im.alpha_composite(ota, (2 * 32 - 16, 3 * 32 - 64))   # (Otacon en y 3: fila 2 del recorte)
+        shots.append(im.resize((im.width * 3, im.height * 3), Image.NEAREST))
+    row = Image.new("RGB", ((shots[0].width + 12) * len(shots), shots[0].height), (22, 26, 30))
+    for k, s in enumerate(shots): row.paste(s, (k * (s.width + 12), 0))
+    row.save("work/capturas/otacon_mancha.png")
+    seq = [shots[0]] * 3 + shots[1:] + [shots[-1]] * 6
+    seq[0].convert("RGB").save("work/capturas/otacon_mancha.gif", save_all=True, append_images=[s.convert("RGB") for s in seq[1:]], duration=220, loop=0)
+    print("mancha lista")

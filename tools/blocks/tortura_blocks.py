@@ -41,7 +41,7 @@ WALL_BEHIND = cells(1, 13, 12, 14) | cells(14, 13, 19, 13)                      
                                                                                 #   altura de la puerta, pegado al cristal (como en la celda); en el aseo, de
                                                                                 #   acero, una fila (asoma la cabeza: mas abajo no se le veria)
 DESK, CHAIR = (14, 21, 4), (16, 23)                                             # el puesto de Johnny (la mesa del vigilante del B1)
-COT = (5, 24)
+COT = (10, 25)                                                                  # (en horizontal, abajo a la derecha: la almohada a la derecha)
 
 F = Floor(W, H); R = F.R
 F.paint(TORT | cells(1, 13, 12, 15), PLATE)                                     # (bajo el cristal, el suelo de detras)
@@ -106,7 +106,7 @@ F.block(5, 3, 5, 3)
 
 # =============================== ASEO Y SALA DE LA CELDA ===============================
 F.sink(15, 10, pedestal=False); F.toilet(17, 10); F.bin(19, 12)                # el lavabo a la izquierda y el vater (MGS1), y su papelera
-F.cot(*COT)                                                                     # el catre de la celda, abajo a la izquierda
+F.cot(*COT, horizontal=True)                                                    # el catre de la celda, abajo a la derecha
 F.guard_desk(*DESK, seat=CHAIR[0]); office_chair(F, *CHAIR)                                    # el puesto de Johnny
 for x in (18, 19): cabinet(x, 15)                                               # y sus armarios, contra la pared (como los de la sala de tortura)
 

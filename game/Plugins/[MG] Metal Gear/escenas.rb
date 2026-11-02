@@ -3,8 +3,16 @@
 #   La plataforma del montacargas (evento "Plataforma") se dibuja justo por debajo de quien va encima, y la hoja de una
 #   puerta de celda por encima de quien esta en su casilla (por la mirilla se le ven los ojos); un "Charco", en el suelo. La
 #   corredera de una salida lateral, abierta (metida en la pared), por debajo de quien cruza su hueco, tambien por su fila de arriba.
+#   Con "offset(dx,dy)" en el nombre (como el size() de Essentials), se dibuja desplazado esos pixeles: el Jefe DARPA en la celda de
+#   Snake, a media casilla, apoyado en el cristal.
 #===============================================================================
 class Game_Event
+  alias __mg_offset_initialize initialize unless method_defined?(:__mg_offset_initialize) || private_method_defined?(:__mg_offset_initialize)
+  def initialize(map_id, event, map = nil)
+    __mg_offset_initialize(map_id, event, map)
+    @x_offset, @y_offset = $~[1].to_i, $~[2].to_i if @event.name[/offset\((-?\d+),(-?\d+)\)/i]
+  end
+
   alias __mg_platform_screen_z screen_z unless method_defined?(:__mg_platform_screen_z) || private_method_defined?(:__mg_platform_screen_z)
   def screen_z(height = 0)
     z = __mg_platform_screen_z(height)
@@ -113,7 +121,8 @@ end
 
 #===============================================================================
 # Capucha y respirador: desde que Snake sale del submarino hasta que se los quita en el ascensor del muelle
-# (MGLift.ride). Mientras el interruptor esta activo, sus graficos se cambian por los de la capucha.
+# (MGLift.ride). Mientras el interruptor esta activo, sus graficos se cambian por los de la capucha; y, sin el traje (requisado: MGGear,
+# tortura.rb), por los de sin camiseta.
 #===============================================================================
 module MGHood
   SWITCH = 110
@@ -124,7 +133,7 @@ end
 class Game_Player
   def character_name
     n = super
-    h = $game_switches && $game_switches[MGHood::SWITCH] && MGHood::SPRITES[n]
+    h = ($game_switches && $game_switches[MGHood::SWITCH] && MGHood::SPRITES[n]) || (MGGear.taken? && MGGear::SPRITES[n])
     (h && MGHood.available?(h)) ? h : n
   end
 end
