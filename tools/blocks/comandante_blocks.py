@@ -219,7 +219,8 @@ while todo:
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
 ITEMS = {"TWISTEDSPOON": (11, OY + 14), "DAWNSTONE": (3, OY + 12),
-         "RATION": (13, 3), "AMMO1": (13, 4), "AMMO2": (13, 5)}                   # (en el pasillo de la Cueva, como en MGS1; todo en la columna de la derecha)
+         "RATION": (13, 3), "AMMO1": (13, 4), "TM04": (13, 5)}                    # (en el pasillo de la Cueva, como en MGS1, la racion y la municion, y la MT
+#                                                                                   psiquica de la sala; todo en la columna de la derecha)
 for c in list(ITEMS.values()) + [(PASS[0], OY + 3), (PASS[1], OY + 3), (8, 15), (8, 19), (8, 27)]: assert c in seen, f"no se llega a {c}"
 n = F.save("comandante", "Shadow Moses Commander", WALK)
 json.dump({"exit": [[x, BOT - 1] for x in MAT], "cave": [[x, 2] for x in (12, 13)], "passage": [[x, OY + 2] for x in PASS], "bookcase": [PASS[0], OY + 3],

@@ -13,11 +13,13 @@ module MGTags
             DUBIOUSDISC: 4, PRISMSCALE: 3, DEEPSEATOOTH: 2, DEEPSEASCALE: 2,                                     #   tanque de Raven)
             FOCUSSASH: 4, EXPERTBELT: 4, LEFTOVERS: 5, ASSAULTVEST: 6, LIFEORB: 7, CHOICEBAND: 8, CHOICESPECS: 8, CHOICESCARF: 8 }],
     [166, :megastones],                                                # tras la charla con Otacon (el aro): las megapiedras (megaevolucion.rb)
-    # las MT que no van en el mapa: tras Ocelot (la primera MT), las de tipo Normal; tras el tanque de Raven, las de Tierra y Roca que no
-    # estan en el Canon; y desde que se entra en la Cueva, las de Siniestro y Bicho que no estan en ella
+    # las MT que no van en el mapa: tras Ocelot (la primera MT), las de tipo Normal; tras el tanque de Raven, las que sobran del Canon
+    # (Tierra, Roca y Veneno); tras Mantis, las psiquicas que no estan en su sala; y desde que se entra en la Cueva, las de Siniestro y
+    # Bicho que no estan en ella
     [130, { TM05: 2, TM10: 2, TM20: 2, TM32: 2, TM42: 2, TM45: 2, TM54: 2, TM58: 2, TM64: 2, TM67: 2, TM70: 2, TM77: 2,
             TM82: 2, TM87: 2, TM93: 2, TM96: 2, TM100: 2 }],
-    [133, { TM26: 3, TM28: 3, TM37: 3, TM69: 3, TM71: 3, TM76: 3, TM80: 3, TM83: 3 }],
+    [133, { TM06: 3, TM26: 3, TM28: 3, TM37: 3, TM69: 3, TM71: 3, TM76: 3, TM80: 3, TM83: 3, TM84: 3 }],
+    [172, { TM16: 3, TM33: 3, TM44: 3, TM48: 3, TM85: 3, TM92: 3 }],
     [179, { TM41: 3, TM46: 3, TM56: 3, TM62: 3, TM63: 3, TM66: 3, TM78: 3, TM81: 3 }]
   ]
   MEGASTONE_PRICE = 6

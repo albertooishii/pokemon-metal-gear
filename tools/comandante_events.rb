@@ -53,9 +53,9 @@ def comandante_events
     cx, cy = cave_in[(i + (cave_in.size - CMDP["cave"].size) / 2).clamp(0, cave_in.size - 1)]   # (las del medio de las escaleras de la Cueva)
     ev[8 + i] = event(8 + i, "Cueva", x, y, [page(trigger: 1, list: cmds { door_exit 98, cx, cy - 1, 8 })])
   end
-  # objetos (docs/objetos.md): las MT psiquicas, la Cuchara Torcida y la Piedra Alba por la sala; en el pasillo de la Cueva, como en MGS1,
-  # la racion (Superpocion) y la municion (Poke Ball)
-  items = { "RATION" => [":SUPERPOTION", 1], "AMMO1" => [":POKEBALL", 2], "AMMO2" => [":POKEBALL", 2] }
+  # objetos (docs/objetos.md): la Cuchara Torcida y la Piedra Alba por la sala; en el pasillo de la Cueva, como en MGS1, la racion
+  # (Superpocion) y la municion (Poke Ball), y la MT psiquica de la sala (Paz Mental; las demas, en la tienda de Johnny)
+  items = { "RATION" => [":SUPERPOTION", 1], "AMMO1" => [":POKEBALL", 2] }
   CMDP["items"].each_with_index do |(k, (x, y)), i|
     it, q = items[k] || [":#{k}", 1]
     ev[30 + i] = item_ball(30 + i, x, y, it, q)
