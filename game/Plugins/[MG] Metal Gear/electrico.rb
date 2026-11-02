@@ -272,6 +272,10 @@ if _mg_poison
   EventHandlers.add(:on_player_step_taken_can_transfer, :poison_party, proc { |handled| _mg_poison.call(handled) if !MGPokeRun.active? })
 end
 
+# mientras se maneja al Pokemon, no recoge objetos (en el duelo con Wolf, el boton A saca la mira)
+alias __mg_pokerun_pbItemBall pbItemBall unless defined?(__mg_pokerun_pbItemBall)
+def pbItemBall(item, quantity = 1) = MGPokeRun.active? ? false : __mg_pokerun_pbItemBall(item, quantity)
+
 class Scene_Map
   alias __mg_pokerun_update_spritesets updateSpritesets unless method_defined?(:__mg_pokerun_update_spritesets) || private_method_defined?(:__mg_pokerun_update_spritesets)
   def updateSpritesets(*args)
