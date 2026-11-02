@@ -21,8 +21,8 @@ WOLF_X = 12                                          # (Wolf, ante el armario de
 SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7   # (8: el resto del hueco de la puerta 6)
 LEAF_L, LEAF_R, BATH_T, CELL_T, BIN_T = 9, 12, 15, 17, 18        # la puerta doble, la del aseo (y su hueco, 16), la de la celda y la papelera
                                                                    #   del aseo
-DRAG_T, CASE_SIDE_T, ITEM_T = 19, 20, 21                           # (Snake arrastrado tras la tortura: actor, MGScene; la otra mitad del maletin;
-                                                                   #   los objetos de la sala de la celda, 21-22)
+DRAG_T, CASE_SIDE_T, ITEM_T, CORPSE_T = 19, 20, 21, 23           # (Snake arrastrado tras la tortura: actor, MGScene; la otra mitad del maletin;
+                                                                   #   los objetos de la sala de la celda, 21-22; el Jefe DARPA muerto, 23-25)
 SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
@@ -194,12 +194,15 @@ def tortura_events
       script "MGZoom.off; MGScene.hide(#{DRAG_T})"; move -1, [:through_off]
       se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
       switch SW_TORTURE_DONE, true; self_switch "A", true
-      # PROVISIONAL (hasta las escenas de la celda): Snake despierta en la celda, libre y con su puerta abierta, para recorrer el ala.
-      # La entrada de la zona (al cargar partida), la puerta 6: su felpudo
-      cx_, cy_ = (TP["cell"][0] + TP["cell"][2]) / 2, TP["cell"][1] + 1
-      switch SW_CELL_DOOR, true
-      script "p = $game_player; p.moveto(#{cx_}, #{cy_}); p.center(#{cx_}, #{cy_}); p.turn_down; p.transparent = false; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{TP["side_exit"][1].join(", ")}, 4]"
-      script "MGFlash.wash(false, 20)"; wait 24                  # (del negro a la celda, ya en color)
+      # despierta en la celda (MGS1, cap. 15: "recupera la consciencia en el interior de una celda con las paredes de vidrio... no esta
+      # solo: en una de las esquinas hay un cadaver"), de pie junto al catre, y ve al Jefe DARPA muerto en la esquina de enfrente. Al
+      # cargar partida, ahi (la celda, cerrada con llave: la abre el guardia)
+      sx_, sy_ = TP["cot"][0] + 1, TP["cot"][1]
+      script "p = $game_player; p.moveto(#{sx_}, #{sy_}); p.center(#{sx_}, #{sy_}); p.turn_down; p.transparent = false; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{sx_}, #{sy_}, 2]"
+      script "MGFlash.wash(false, 20)"; wait 40                  # (del negro a la celda, ya en color)
+      say "Snake: Mmm... creo que tengo un compañero..."
+      move -1, [:turn_right]; wait 16                              # (se vuelve hacia el)
+      say "Snake: ¡El Jefe DARPA!... Uhhh... ¡Vaya hedor!"
     })
   }),
   page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
@@ -245,6 +248,11 @@ def tortura_events
   ev[ITEM_T] = item_ball(ITEM_T, *TP["items"]["servidores"], ":FULLHEAL", switch: SW_TORTURE_DONE)
   ev[ITEM_T + 1] = item_ball(ITEM_T + 1, *TP["items"]["esquina"], ":TM58", switch: SW_TORTURE_DONE)
   ev[DRAG_T] = event(DRAG_T, "Snake", 0, 0, [page])
+  # el Jefe DARPA, muerto, en la esquina de abajo a la derecha de la celda (MGS1: "en una de las esquinas hay un cadaver en avanzado
+  # estado de descomposicion"; en el B1 ya no esta: SW_CUERPO_FUERA), desde que meten ahi a Snake; tumbado ocupa tres casillas
+  kx, ky = TP["cell"][2] - 1, TP["cell"][3]
+  ev[CORPSE_T] = event(CORPSE_T, "Jefe DARPA", kx, ky, [page(through: true), page(graphic: "anderson_down", dir: 2, switch: SW_TORTURE_DONE)])
+  [-1, 1].each_with_index { |d, i| ev[CORPSE_T + 1 + i] = event(CORPSE_T + 1 + i, "Jefe DARPA", kx + d, ky, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_TORTURE_DONE)]) }
   ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
   ev
