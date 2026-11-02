@@ -85,6 +85,11 @@ CELL_CALL = ["Campbell: ¿Snake, cómo está?",
              "Snake: La salvaré.",
              "Campbell: Gracias."]
 
+# el masaje de Naomi con la vibracion del mando (MGS1; solo con un mando que vibre: MGRumble), dentro de su llamada: el texto del juego
+# (capturas del autor, referencias/codec_llamadas/celda/naomi_masaje_*)
+MASSAGE = ["Naomi: Snake, ponte el controlador pegado al brazo.", "Snake: ¿Qué?", "Naomi: Tranquilo. Te sentirás mejor.", "Snake: ¿Eh?",
+           "Naomi: Okay, allá voy.", :rumble, "Snake: Ooooh."]
+
 # la llamada del Coronel tras la segunda tortura (MGS1, cap. 16, guion 3725-3880): Naomi le alivia el dolor del brazo y hablan de Big
 # Boss, de Gray Fox y de los genes; resumida (juntas las frases seguidas de cada uno, fuera las replicas de relleno), a falta de las
 # capturas del autor
@@ -95,7 +100,7 @@ NAOMI_CALL = ["Campbell: ¿Está bien, Snake?",
               "Naomi: ...Pobre Snake. Incrementaré el nivel de analgésicos en tu sangre.",
               "Snake: Bien, pero no me metas más benzedrina. Esa mierda me pone frenético.",
               "Naomi: Supongo que no te sientes tan mal entonces.",
-              :massage,                                     # (MGS1: le da un masaje con la vibracion del mando, si vibra: MGRumble; la frase, provisional)
+              :massage,                                     # (MGS1: le da un masaje con la vibracion del mando, si vibra: MGRumble; capturas del autor)
               "Naomi: ¿Cómo te sientes, Snake? ¿Un poco mejor?",
               "Snake: ¿Cómo lo has hecho?",
               "Naomi: He estimulado las fibras musculares con la nanomáquina. Y eso es casi todo lo que puedo hacer por ti.",
@@ -494,7 +499,7 @@ def tortura_events
         wake_on_cot                                                # (MGS1: "despierta mucho despues, en el mismo lugar")
         wait 20; script "MGTalkHop.reset"
         script 'MGCodec.call(:campbell, "140.85")'
-        NAOMI_CALL.each { |l| l == :massage ? if_script("MGRumble.available?") { say "Naomi: Snake, pon el mando sobre tu brazo."; script "MGRumble.massage" } : say(l) }
+        NAOMI_CALL.each { |l| l == :massage ? if_script("MGRumble.available?") { MASSAGE.each { |m| m == :rumble ? script("MGRumble.massage") : say(m) } } : say(l) }
         script "MGCodec.close"
         switch SW_TORTURE2, false                                  # (y Johnny, otra vez de ronda)
       })
