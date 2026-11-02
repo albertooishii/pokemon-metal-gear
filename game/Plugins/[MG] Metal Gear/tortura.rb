@@ -31,7 +31,7 @@ module MGTorture
       pbMessage(line) if line
       shock(i)
       break if @result
-      (pbMessage(_INTL("Ocelot: ¿Autodisparo? Ya te dije que lo notaría. Eso no cuenta.")); @warned = true) if @caught && !@warned
+      (pbMessage(_INTL("Ocelot: ¿Auto-disparo? Te dije que lo sabría.")); @warned = true) if @caught && !@warned
       breathe
     end
     @bars.hide
@@ -47,7 +47,7 @@ module MGTorture
 
   def shock(i)                                                         # una descarga: se retuerce entre destellos; A recupera, B se rinde
     secs = SHOCKS[i]
-    MGHint.show([["boton_a", _INTL("Recuperar vida")], ["boton_b", _INTL("Rendirse")]])
+    MGHint.show([["boton_a", _INTL("Restaurar vida")], ["boton_b", _INTL("Rendirse")]])
     pbSEPlay("Anim/PRSFX- Discharge", 80)
     $game_screen.start_shake(2, 25, (secs * 20).round)
     t0 = last = System.uptime; zap = t0 + 1.0; flash = t0; pressed = -1.0; gaps = []; @caught = false

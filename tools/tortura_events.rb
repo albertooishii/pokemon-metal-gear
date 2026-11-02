@@ -137,6 +137,11 @@ def tortura_events
     script "#{ev_(OCELOT_T)}.turn_right"; wait 6                    # (se vuelve hacia Snake)
     say "Ocelot: Ya veo. No hay problema. Vamos a jugar a un juego, Snake. Y descubriremos qué tipo de hombre eres realmente."
     say "Ocelot: Cuando el dolor se haga insoportable, date por vencido y acabará tu sufrimiento. Pero si lo haces, la chica será para mí."
+    say "Ocelot: Si pulsas el botón A repetidamente, puedes restaurar tu vida."   # (las reglas: la traduccion oficial, que el guion se
+    say "Ocelot: Si quieres rendirte, pulsa el botón B."                          #   salta; el circulo y "seleccionar" de MGS1, A y B)
+    say "Ocelot: Cuando tu vida llegue a cero, la partida se acabó."
+    say "Ocelot: Y no hay continuación, amigo."
+    say "Ocelot: Ni se te pase por la cabeza usar auto-disparo o lo sabré."
     say "Ocelot: Voy a aplicarte en el cuerpo una corriente de alto voltaje. Si es solo durante un tiempo breve, no te matará. Eres un tipo duro, Snake."
     say "Ocelot: Pero tengo malas noticias para ti. No eres un prisionero de guerra. Tú eres un rehén. No existe convención de Ginebra, y nadie acudirá a salvarte."
     say "Ocelot: ¿Empiezas a asustarte un poco? Bien... así me gusta. Ok, empecemos pues."
@@ -148,9 +153,6 @@ def tortura_events
   page(self_sw: "T", trigger: 3, list: cmds {
     script "#{tied}; MGScene.frame(#{SNAKE_T}, 0); MGScene.hide(#{LIQUID_T}); MGScene.hide(#{WOLF_T})"
     wait 30
-    say "Ocelot: Las reglas son sencillas. Pulsa el botón A sin parar para aguantar la corriente."   # (como en MGS1; el guion en
-    say "Ocelot: Si no puedes más, pulsa el botón B y date por vencido. Pero ya sabes lo que le pasará a la chica."   #   espanol se las salta)
-    say "Ocelot: Y ni se te ocurra usar el autodisparo. Lo notaría."
     say "Ocelot: Okay. Allá vamos."
     script "MGTorture.session"
     if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {
