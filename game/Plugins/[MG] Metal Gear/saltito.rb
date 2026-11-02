@@ -10,7 +10,7 @@
 #===============================================================================
 module MGTalkHop
   SE = ["Player jump", 60]
-  REST = 3                                                             # (frases de otros dos para que quien ya hablo vuelva a interrumpir)
+  REST = 4                                                             # (frases de otros dos para que quien ya hablo vuelva a interrumpir)
   module_function
 
   def cast(who = nil, snake: true, quiet: false) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @quiet = quiet)
