@@ -186,8 +186,8 @@ def pasillo_events
     wait 30
     script "MGGenome.battle = 'interior'; $PokemonGlobal.mg_entrance = [#{PASILLO}, #{ax}, #{ay + 2}, 8]; setBattleRule('1v2') if !pbCanDoubleBattle?"
     if_else('TrainerBattle.start(:GENOMESOLDIER, "Gamma", :GENOMESOLDIER, "Zeta")', proc {
-      script "MGGenome.battle = nil"; wait 10
-      script "MGScene.recall(#{p1}); MGScene.recall(#{p2})"; wait 30  # (vencidos: recogen a los suyos)
+      script "MGGenome.battle = nil; MGScene.show(#{SNPOKE_PASS}, MGScene.follower(MGScene.last_out), #{ax}, #{ay + 1}, 2)"; wait 10   # (fuera, el
+      script "MGScene.recall(#{p1}); MGScene.recall(#{p2})"; wait 30  #   que acabo el combate; vencidos, ellos recogen a los suyos)
     }, proc { script "MGGenome.battle = nil; MGTalkHop.reset"; exit_event })   # (perdido: tras el GAME OVER, la emboscada otra vez)
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 26
     script "MGScene.show(#{WOLF_PASS}, 'sniper_wolf', #{ax - 17}, #{wy}, 6); MGScene.show(#{INTELEON_PASS}, 'Followers/INTELEON', #{ax - 15}, #{wy}, 6)"

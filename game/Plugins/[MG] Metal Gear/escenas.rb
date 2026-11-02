@@ -313,6 +313,10 @@ module MGScene
     f = "Followers/#{pkmn.species}_#{pkmn.form}"
     (pkmn.form > 0 && pbResolveBitmap("Graphics/Characters/#{f}")) ? f : "Followers/#{pkmn.species}"
   end
+  # el Pokemon de Snake que quedo fuera al acabar el ultimo combate (el de la izquierda si sigue en pie; si no, el otro; si no, el primero
+  # que pueda luchar): el que se ve en el mapa tras un combate de escena (la emboscada de la puerta 6)
+  def last_out = (@last_out if @last_out && !@last_out.fainted? && $player.party.include?(@last_out)) || $player.first_able_pokemon
+  def last_out=(pkmn); @last_out = pkmn; end
   def vanish(id, secs = 0.6)                                                  # se desvanece (los caidos, como en MGS1) y desaparece
     e = ev(id) or return
     t0 = System.uptime
@@ -772,5 +776,13 @@ class Game_Event
   def lock
     return minilock if @character_name =~ NO_TURN
     __mg_noturn_lock
+  end
+end
+
+class Battle
+  alias __mg_last_out_pbEndOfBattle pbEndOfBattle unless method_defined?(:__mg_last_out_pbEndOfBattle) || private_method_defined?(:__mg_last_out_pbEndOfBattle)
+  def pbEndOfBattle
+    MGScene.last_out = [0, 2].map { |i| @battlers[i] }.find { |b| b && !b.fainted? }&.pokemon   # (los de Snake: 0 y, en dobles, 2)
+    __mg_last_out_pbEndOfBattle
   end
 end
