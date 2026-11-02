@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """Puerta corredera de una salida lateral (Floor.side_exit: la puerta 6 de la sala de tortura, por la que se va Wolf, su reflejo en el
 B1 y la del aseo), en el hueco de la pared, vista desde arriba: la hoja de acero (de las correderas de los almacenes) de dos casillas
-que sube y se mete en el muro (en la mitad de fuera del hueco), y el piloto de encima, rojo cerrada y verde abierta. Fotograma de
-1x3 casillas (el piloto en la de arriba): fila abajo = cerrada, izquierda/derecha = abriendose, arriba = abierta (OPEN_LEAF /
+que sube y se mete en el muro (en la mitad de fuera del hueco), y su piloto en el muro de encima, rojo cerrada y verde abierta, justo
+debajo de la placa del nivel (Room.plaque) y centrado con ella. Fotograma de 1x4 casillas (el piloto, en la de arriba): fila abajo =
+cerrada, izquierda/derecha = abriendose, arriba = abierta (OPEN_LEAF /
 CLOSE_LEAF, evlib.rb). Salida: work/blocks/door_side.png y door_side_l.png, su reflejo para el muro izquierdo (las copian
 tools/tortura.rb y tools/b1.rb). Uso: python3 tools/door_side.py"""
 from PIL import Image, ImageDraw
 def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
-A = 16; FW, FH = A, 3 * A                                                       # fotograma en pixeles de arte
+A = 16; FW, FH = A, 4 * A                                                       # fotograma en pixeles de arte
 def frame(h, on):                                                               # h: lo que queda de hoja a la vista
     im = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     def R(x0, y0, x1, y1, c): d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=hexc(c))
-    R(9, A - 5, A - 1, A - 3, "#6fd0c4" if on else "#c25a4c")                    # piloto, encima de la hoja
+    R(5, A - 4, 11, A - 2, "#6fd0c4" if on else "#c25a4c")                      # piloto, bajo la placa (la de la casilla de arriba: Y + 2..Y + 10)
     if h:                                                                       # la hoja, en la mitad de fuera del hueco (en la de dentro,
-        R(8, A, A, A + h, "#5d6b79"); R(8, A, 10, A + h, "#8794a1"); R(A - 1, A, A, A + h, "#3a454f")   #   el umbral y medio felpudo):
-        R(8, A + h - 1, A, A + h, "#2f3740")                                                             #   cantos con luz y en sombra
+        Y = 2 * A                                                               #   el umbral y medio felpudo): cantos con luz y en sombra
+        R(8, Y, A, Y + h, "#5d6b79"); R(8, Y, 10, Y + h, "#8794a1"); R(A - 1, Y, A, Y + h, "#3a454f")
+        R(8, Y + h - 1, A, Y + h, "#2f3740")
     return im
 sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
 for row, h in enumerate((2 * A, 21, 10, 0)):                                    # abajo, izquierda, derecha, arriba
