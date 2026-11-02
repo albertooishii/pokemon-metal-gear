@@ -188,13 +188,14 @@ def wake_on_cot
   cx_, cy_ = TP["cot"]                                             # (el catre, 2x1: la almohada a la derecha)
   sx_, sy_ = cx_, cy_ - 1
   script "p = $game_player; p.moveto(#{sx_}, #{sy_}); p.center(#{sx_}, #{sy_}); p.turn_up; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{sx_}, #{sy_}, 8]"
-  script "MGScene.show(#{DRAG_T}, 'snake_tumbado', #{cx_ + 1}, #{cy_}); #{ev_(DRAG_T)}.x_offset = #{LIE_X}; MGScene.frame(#{DRAG_T}, 1)"   # (los ojos
-  wait 30                                                          #   cerrados)
+  script "MGScene.show(#{DRAG_T}, 'snake_tumbado', #{cx_ + 1}, #{cy_}); e = #{ev_(DRAG_T)}; e.x_offset = #{LIE_X}; " \
+         "e.instance_variable_set(:@always_on_top, true); MGScene.frame(#{DRAG_T}, 1)"   # (los ojos cerrados; encima del catre, que tapa a quien
+  wait 30                                                          #   esta debajo)
   script "MGFlash.wake(3.0)"; wait 10
   BLINK.each { |k, w| script "MGScene.frame(#{DRAG_T}, #{k})"; wait w }
   wait 20; script "MGFlash.focus"
   BLINK.each { |k, w| script "MGScene.frame(#{DRAG_T}, #{k})"; wait w }
-  script "MGScene.hide(#{DRAG_T}); #{ev_(DRAG_T)}.x_offset = 0; $game_player.transparent = false"
+  script "MGScene.hide(#{DRAG_T}); e = #{ev_(DRAG_T)}; e.x_offset = 0; e.instance_variable_set(:@always_on_top, false); $game_player.transparent = false"
   move -1, [[:jump, 0, 0]]; wait 16                                # (se levanta)
 end
 
