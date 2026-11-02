@@ -75,9 +75,9 @@ module Input
     end
 
     %i[trigger? repeat? press?].each do |m|
-      alias_method :"__mg_port_#{m.to_s.chop}", m
+      orig = :"__mg_port_#{m.to_s.chop}"                                   # (al reiniciar con F12, el de antes: PluginManager no protege
+      alias_method orig, m unless method_defined?(orig) || private_method_defined?(orig)   #   los alias de nombre calculado)
       define_method(m) do |button|
-        orig = :"__mg_port_#{m.to_s.chop}"
         return send(orig, button) if !MGPort.mantis?
         return false if MGPort::BLOCK.include?(button) && MGPort.wasd_held?   # (W A S D solo mueven)
         if MGPort::INV.key?(button)
