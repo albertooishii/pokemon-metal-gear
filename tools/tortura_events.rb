@@ -21,7 +21,8 @@ WOLF_X = 12                                          # (Wolf, ante el armario de
 SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7   # (8: el resto del hueco de la puerta 6)
 LEAF_L, LEAF_R, BATH_T, CELL_T, BIN_T = 9, 12, 15, 17, 18        # la puerta doble, la del aseo (y su hueco, 16), la de la celda y la papelera
                                                                    #   del aseo
-DRAG_T, CASE_SIDE_T = 19, 20                                       # (Snake arrastrado tras la tortura: actor, MGScene; la otra mitad del maletin)
+DRAG_T, CASE_SIDE_T, ITEM_T = 19, 20, 21                           # (Snake arrastrado tras la tortura: actor, MGScene; la otra mitad del maletin;
+                                                                   #   los objetos de la sala de la celda, 21-22)
 SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
@@ -237,7 +238,12 @@ def tortura_events
   leaf_door(ev, LEAF_R, lx + 1, ly, "door_b1_r", SW_ALA_DOOR, "Puerta", both, block_gap: false)
   bx, by = TP["bath_door"]
   leaf_door(ev, BATH_T, bx, by, "door_side", SW_BATH_DOOR, "Puerta", cmds { se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true }, block_gap: 1)
-  ev[BIN_T] = trash_can(BIN_T, *TP["bin"])
+  ev[BIN_T] = trash_can(BIN_T, *TP["bin"], ":SUPERPOTION")                # (la Racion Doble, escondida en la papelera del aseo)
+  # los objetos de la sala de la celda (docs/objetos.md; en la sala de tortura, nada), al acabar la tortura: la Cura Total, junto a los
+  # armarios de Johnny (resfriado y con el estomago revuelto, MGS1), y la MT58 Aguante, abajo a la izquierda (lo que hace Snake en la
+  # tortura). El ketchup y el panuelo de Wolf (en la celda del mapa de MGS1) los trae Otacon en su visita
+  ev[ITEM_T] = item_ball(ITEM_T, *TP["items"]["servidores"], ":FULLHEAL", switch: SW_TORTURE_DONE)
+  ev[ITEM_T + 1] = item_ball(ITEM_T + 1, *TP["items"]["esquina"], ":TM58", switch: SW_TORTURE_DONE)
   ev[DRAG_T] = event(DRAG_T, "Snake", 0, 0, [page])
   ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])

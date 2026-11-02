@@ -16,7 +16,7 @@ module MGTags
     # las MT que no van en el mapa: tras Ocelot (la primera MT), las de tipo Normal; tras el tanque de Raven, las que sobran del Canon
     # (Tierra, Roca y Veneno); tras Mantis, las psiquicas que no estan en su sala; y desde que se entra en la Cueva, las de Siniestro y
     # Bicho que no estan en ella
-    [130, { TM05: 2, TM10: 2, TM20: 2, TM32: 2, TM42: 2, TM45: 2, TM54: 2, TM58: 2, TM64: 2, TM67: 2, TM70: 2, TM77: 2,
+    [130, { TM05: 2, TM10: 2, TM20: 2, TM32: 2, TM42: 2, TM45: 2, TM54: 2, TM64: 2, TM67: 2, TM70: 2, TM77: 2,
             TM82: 2, TM87: 2, TM93: 2, TM96: 2, TM100: 2 }],
     [133, { TM06: 3, TM26: 3, TM28: 3, TM37: 3, TM69: 3, TM71: 3, TM76: 3, TM80: 3, TM83: 3, TM84: 3 }],
     [172, { TM16: 3, TM33: 3, TM44: 3, TM48: 3, TM85: 3, TM92: 3 }],

@@ -116,7 +116,8 @@ WALK = {c for c in FLOOR if c not in F.blocked}
 n = F.save("tortura", "Shadow Moses Tortura", WALK)
 json.dump({"machine": [7, 5], "console": [2, 3], "case": [4, 3], "side_exit": [[12, DOOR6[1]], [12, DOOR6[1] + 1]], "side_door": [13, DOOR6[1] + 1],
            "bath_door": [13, BATH_DOOR[1] + 1], "bin": [19, 12],
-           "liquid_door": list(LDOOR), "cell_door": list(CELL_DOOR), "cell": [5, 21, 11, 25], "cot": list(COT), "desk": list(DESK)},
+           "liquid_door": list(LDOOR), "cell_door": list(CELL_DOOR), "cell": [5, 21, 11, 25], "cot": list(COT), "desk": list(DESK),
+           "items": {"servidores": [17, 16], "esquina": [1, 25]}},                # (a la izquierda de los armarios de Johnny y abajo a la izquierda)
           open(OUT + "tortura_points.json", "w"))
 print(f"tortura: {n} tiles, {len(WALK)} casillas transitables")
 
