@@ -73,7 +73,7 @@ def cmds(&b) = (x = Cmds.new; x.instance_eval(&b); x.done)
 
 # ruta: [:down, :down, [:wait, 40], [:jump, 0, 0], ...]; skippable: false, si algo le corta el paso espera (no se descoloca)
 MOVES = { down: 1, left: 2, right: 3, up: 4, backward: 13, turn_down: 16, turn_left: 17, turn_right: 18, turn_up: 19, through_on: 37, through_off: 38, dir_fix_on: 35, dir_fix_off: 36, walk_anim_on: 31, walk_anim_off: 32, on_top_on: 39, on_top_off: 40 }
-ARG_MOVES = { wait: 15, speed: 29, opacity: 42, jump: 14 }   # [:wait, n], [:speed, n], [:opacity, n], [:jump, x, y]
+ARG_MOVES = { wait: 15, speed: 29, opacity: 42, jump: 14, script: 45 }   # [:wait, n], [:speed, n], [:opacity, n], [:jump, x, y], [:script, "ruby"] (self: quien anda)
 # puertas de hoja (sus 4 fases, una por fila del charset: door_b1, door_cell, door_side...): se abre (la hoja se mete en el muro) y se cierra
 OPEN_LEAF, CLOSE_LEAF = [:turn_left, [:wait, 2], :turn_right, [:wait, 2], :turn_up], [:turn_right, [:wait, 2], :turn_left, [:wait, 2], :turn_down]
 def route(steps, repeat: true, skippable: true)

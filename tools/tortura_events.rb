@@ -327,11 +327,16 @@ def tortura_events
   [-1, 1].each_with_index { |d, i| ev[CORPSE_T + 1 + i] = event(CORPSE_T + 1 + i, "Jefe DARPA", kx + d, ky, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_TORTURE_DONE)]) }
   # Johnny (MGS1: el guardia resfriado), de guardia en la sala de la celda desde que meten ahi a Snake: quieto junto a la celda, mirandole,
   # hasta que estornuda y Snake llama al Coronel; despues, de ronda sin perderle de vista: sube por el lado de la celda hasta por encima de
-  # su puerta, mira hacia ella y vuelve, baja hasta abajo y mira a Snake por el cristal
+  # su puerta, mira hacia ella y vuelve, baja hasta abajo y mira a Snake por el cristal; en cada parada, a veces, estornuda (sin parar el
+  # juego: MGPop, golpes.rb). Si Snake golpea la pared cerca de el (golpes.rb: "Golpes(5)"), le manda callar, una vez (MGS1)
   jx, jy = TP["cell"][2] + 2, TP["cell"][1] + 1; up = jy - 17; across = jx - TP["cell_door"][0]
-  patrol = route([:up] * up + [:left] * across + [:turn_down, [:wait, 40]] + [:right] * across + [:down] * (up + 2) + [:turn_left, [:wait, 40]] + [:up] * 2)
-  ev[JOHNNY_T] = event(JOHNNY_T, "Johnny", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
-                                                   page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, freq: 6)])
+  sneeze = [:script, "MGPop.say(self, '¡Atchú!', hop: true) if rand < 0.5"]
+  patrol = route([:up] * up + [:left] * across + [:turn_down, [:wait, 20], sneeze, [:wait, 20]] + [:right] * across + [:down] * (up + 2) +
+                 [:turn_left, [:wait, 20], sneeze, [:wait, 20]] + [:up] * 2)
+  hush = cmds { script "e = #{ev_(JOHNNY_T)}; (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving?; MGTalkHop.hop(e)"; say "Soldado: ¡Cállate de una vez!"; self_switch "A", true }
+  ev[JOHNNY_T] = event(JOHNNY_T, "Johnny Golpes(5)", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
+                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, freq: 6, list: hush),
+                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, self_sw: "A", route: patrol, freq: 6)])
   ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
   ev
