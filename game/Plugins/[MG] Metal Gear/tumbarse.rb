@@ -41,8 +41,7 @@ class Game_Player
   alias __mg_crouch_update update unless method_defined?(:__mg_crouch_update) || private_method_defined?(:__mg_crouch_update)
   def update
     mg_toggle_crouch if Input.trigger?(Input::BACK) && $game_temp.mg_item_frame != Graphics.frame_count   # (si no la ha usado un objeto)
-    @mg_tank_turn = !mg_tank? ? nil : Input.trigger?(Input::LEFT) ? 4 : Input.trigger?(Input::RIGHT) ? 6 : @mg_tank_turn   # (el giro, aunque se
-    __mg_crouch_update                                                  #   pulse a mitad de un paso: se lee al acabarlo)
+    __mg_crouch_update
     mg_stand_after_crawl
   end
 
@@ -58,24 +57,19 @@ class Game_Player
 
   CRAWL_MAPS = [82, 83, 87]                                              # conductos: siempre tumbado, no se puede levantar
 
-  # Tumbado, control de tanque (como en MGS1), fuera de los conductos (alli, el Modo Intrusion): arriba gatea hacia delante, abajo hacia
-  # atras sin dejar de mirar adelante, y la izquierda y la derecha le giran 90 grados en su casilla (a su izquierda o a su derecha; media
-  # vuelta, dos veces)
-  TANK_LEFT = { 8 => 4, 4 => 2, 2 => 6, 6 => 8 }                         # (visto desde arriba, contra las agujas del reloj)
-  TANK_RIGHT = TANK_LEFT.invert
-  def mg_tank? = mg_crouching? && !CRAWL_MAPS.include?($game_map&.map_id) && !(defined?(MGWolfDuel) && MGWolfDuel.active?)
-
-  alias __mg_tank_update_command_new update_command_new unless method_defined?(:__mg_tank_update_command_new) || private_method_defined?(:__mg_tank_update_command_new)
+  # Tumbado no se da la vuelta: hacia atras gatea de espaldas, sin dejar de mirar adelante (a los lados, gira como siempre). En los
+  # conductos tambien; en el duelo con Wolf, la cruceta mueve la mira (duelo_wolf.rb)
+  alias __mg_back_update_command_new update_command_new unless method_defined?(:__mg_back_update_command_new) || private_method_defined?(:__mg_back_update_command_new)
   def update_command_new
-    return __mg_tank_update_command_new if !mg_tank? || $PokemonGlobal.forced_movement?
-    return if pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_mini_update || $game_temp.in_menu
-    if (t = @mg_tank_turn)
-      @mg_tank_turn = nil
-      turn_generic((t == 4 ? TANK_LEFT : TANK_RIGHT)[@direction])
-    elsif Input.press?(Input::UP) then move_forward
-    elsif Input.press?(Input::DOWN) then move_backward
+    dir = Input.dir4
+    if mg_crouching? && dir > 0 && dir == 10 - @direction && !$PokemonGlobal.forced_movement? && !(defined?(MGWolfDuel) && MGWolfDuel.active?) &&
+       !pbMapInterpreterRunning? && !$game_temp.message_window_showing && !$game_temp.in_mini_update && !$game_temp.in_menu
+      @lastdir, @lastdirframe = dir, System.uptime
+      return move_backward
     end
+    __mg_back_update_command_new
   end
+
   def mg_under_something? = CRAWL_MAPS.include?($game_map&.map_id) || ($game_map.terrain_tag(x, y).id == :Crawl rescue false)
 
   # El sprite tumbado mide mas de 32 px y Essentials le suma 31 a la z: al entrar o salir de un hueco se dibujaba
