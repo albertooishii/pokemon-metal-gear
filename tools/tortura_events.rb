@@ -35,6 +35,7 @@ BLINK = [[0, 3], [1, 6], [0, 2], [1, 3], [0, 10]]   # (Snake pestanea: columna d
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 LIE_X = -18                                         # (Snake tumbado en el catre de la celda, snake_tumbado: la cabeza, en la almohada)
+CORPSE_SEE = [TP["cell"][0] + 1, TP["cell"][1] + 1]  # (donde se pone Snake a ver de cerca al Jefe DARPA: justo debajo de el, mirandole)
 # la llamada al Coronel desde la celda (MGS1, cap. 15), con Naomi: el texto del juego (capturas del autor, referencias/codec_llamadas/celda/;
 # hasta "¿Quizás para retardar la descomposición?"; lo que aun no tiene captura, del guion, 3540-3620), resumido (sin doblaje, en Pokemon se hace largo): juntas las frases seguidas de cada
 # uno y fuera las replicas de relleno, sin perder nada de lo que se cuenta ni las frases fuertes
@@ -174,12 +175,12 @@ def drag_to_cell(mx, my)
 end
 
 # y despierta en la celda, tumbado en el catre: como en la tortura, del negro a la celda desenfocada y en el tono de los recuerdos,
-# pestanea, enfoca (y vuelve a pestanear) y se levanta de un salto, detras del catre (en su casilla izquierda). Al cargar partida, ahi de
-# pie (la celda, cerrada con llave: la abre el guardia)
+# pestanea, enfoca (y vuelve a pestanear) y se levanta de un salto, detras del catre (en su casilla izquierda), mirando hacia arriba. Al
+# cargar partida, ahi de pie (la celda, cerrada con llave: la abre el guardia)
 def wake_on_cot
   cx_, cy_ = TP["cot"]                                             # (el catre, 2x1: la almohada a la derecha)
   sx_, sy_ = cx_, cy_ - 1
-  script "p = $game_player; p.moveto(#{sx_}, #{sy_}); p.center(#{sx_}, #{sy_}); p.turn_down; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{sx_}, #{sy_}, 2]"
+  script "p = $game_player; p.moveto(#{sx_}, #{sy_}); p.center(#{sx_}, #{sy_}); p.turn_up; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{sx_}, #{sy_}, 8]"
   script "MGScene.show(#{DRAG_T}, 'snake_tumbado', #{cx_ + 1}, #{cy_}); #{ev_(DRAG_T)}.x_offset = #{LIE_X}; MGScene.frame(#{DRAG_T}, 1)"   # (los ojos
   wait 30                                                          #   cerrados)
   script "MGFlash.wake(3.0)"; wait 10
@@ -347,7 +348,7 @@ def tortura_events
       # solo: en una de las esquinas hay un cadaver"), tumbado en el catre, y ve al Jefe DARPA muerto en la esquina de arriba a la izquierda
       wake_on_cot
       say "Snake: Mmm... creo que tengo un compañero..."
-      move -1, [:turn_left]; wait 16                               # (se vuelve hacia el)
+      script "MGDetour.walk($game_player, #{CORPSE_SEE[0]}, #{CORPSE_SEE[1]}, 3); $game_player.turn_up"; wait 16   # (va a verle de cerca)
       say "Snake: ¡El Jefe DARPA!... Uhhh... ¡Vaya hedor!"
       # el guardia estornuda (MGS1: es Johnny, el resfriado del B1, al que Meryl dejo sin uniforme); Snake se vuelve hacia el y llama al
       # Coronel (MGS1, cap. 15; Naomi interviene). Despues, Johnny hace su ronda
@@ -407,26 +408,34 @@ def tortura_events
   # el Jefe DARPA, muerto, en la esquina de arriba a la izquierda de la celda, a media casilla, apoyado en el cristal (MGS1: "en una de
   # las esquinas hay un cadaver en avanzado estado de descomposicion": su mancha y sus gusanos, tools/jefe_cadaver.py; en el B1 ya no
   # esta: SW_CUERPO_FUERA), desde que meten ahi a Snake; tumbado ocupa tres casillas
+  # (al examinarle, Snake, para si: el hedor, y lo que le dira al Coronel)
   kx, ky = TP["cell"][0] + 1, TP["cell"][1]
+  look = cmds { whisper "Snake", "Uhhh... ¡Qué hedor! Por su aspecto, parece que lleva muerto varios días..." }
   ev[CORPSE_T] = event(CORPSE_T, "Jefe DARPA offset(-12,0)", kx, ky, [page(through: true),
-                                                                       page(graphic: "anderson_gusanos", dir: 2, switch: SW_TORTURE_DONE, step_anime: true)])
-  [-1, 1].each_with_index { |d, i| ev[CORPSE_T + 1 + i] = event(CORPSE_T + 1 + i, "Jefe DARPA", kx + d, ky, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_TORTURE_DONE)]) }
+                                                                       page(graphic: "anderson_gusanos", dir: 2, switch: SW_TORTURE_DONE, step_anime: true, list: look)])
+  [-1, 1].each_with_index { |d, i| ev[CORPSE_T + 1 + i] = event(CORPSE_T + 1 + i, "Jefe DARPA", kx + d, ky, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_TORTURE_DONE, list: look)]) }
   # Johnny (MGS1: el guardia resfriado), de guardia en la sala de la celda desde que meten ahi a Snake: quieto junto a la celda, mirandole,
-  # hasta que estornuda y Snake llama al Coronel; despues, de ronda sin perderle de vista: sube por el lado de la celda hasta por encima de
-  # su puerta, mira hacia ella y vuelve, baja hasta abajo y mira a Snake por el cristal; en cada parada, a veces, estornuda (sin parar el
-  # juego: MGPop, golpes.rb). Si Snake golpea la pared cerca de el (golpes.rb: "Golpes(5)"), le manda callar, una vez (MGS1)
-  jx, jy = TP["cell"][2] + 2, TP["cell"][1] + 1; up = jy - 17; across = jx - TP["cell_door"][0]
+  # hasta que estornuda y Snake llama al Coronel; despues, de ronda sin perderle de vista, despacio (como los guardias: dock_events guard),
+  # alrededor de la celda en una U invertida: sube por su derecha, la cruza por encima y baja por su izquierda hasta abajo, donde mira a
+  # Snake por el cristal; y vuelta por el mismo camino, hasta abajo a la derecha. En cada parada, a veces, estornuda (sin parar el juego:
+  # MGPop, golpes.rb). Si Snake golpea la pared cerca de el (golpes.rb: "Golpes(5)"), le manda callar, una vez (MGS1)
+  jx, jy = TP["cell"][2] + 2, TP["cell"][1] + 1                    # (a la derecha de la celda; la izquierda, 3 casillas mas alla de la suya)
+  top, bottom, lx = 17, TP["cell"][3] - 1, TP["cell"][0] - 3       # (por encima del paso de detras del frente de cristal; abajo, una fila
+  across = jx - lx                                                 #   por encima del muro)
   sneeze = [:script, "MGPop.say(self, '¡Atchú!', hop: true) if rand < 0.5"]
-  patrol = route([:up] * up + [:left] * across + [:turn_down, [:wait, 20], sneeze, [:wait, 20]] + [:right] * across + [:down] * (up + 2) +
-                 [:turn_left, [:wait, 20], sneeze, [:wait, 20]] + [:up] * 2)
+  stop = ->(face) { [face, [:wait, 30], sneeze, [:wait, 30]] }
+  patrol = route([:up] * (jy - top) + [:left] * across + [:down] * (bottom - top) + stop.(:turn_right) +
+                 [:up] * (bottom - top) + [:right] * across + [:down] * (bottom - top) + stop.(:turn_left) + [:up] * (bottom - jy))
   hush = cmds { johnny_hop; say "Soldado: ¡Cállate de una vez!"; self_switch "A", true }
   ev[JOHNNY_T] = event(JOHNNY_T, "Johnny Golpes(5)", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
-                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, freq: 6, list: hush),
-                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, self_sw: "A", route: patrol, freq: 6)])
+                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, speed: 2, freq: 6, list: hush),
+                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, self_sw: "A", route: patrol, speed: 2, freq: 6)])
   # la segunda tortura (MGS1, cap. 16): un minuto despues de la llamada (en el menu no cuenta), Johnny recibe el aviso por radio: se para,
-  # se vuelve hacia Snake y se lo dice. A negro: Snake, atado otra vez a la maquina y Ocelot en su ordenador (SW_TORTURE2), que le cuenta
-  # sus batallitas; la tortura (si muere, GAME OVER y otra vez); lo que le cuenta de Rusia y a rastras a la celda; despierta en el catre y
-  # le llama el Coronel: Naomi y la charla de Big Boss, Gray Fox y los genes
+  # se vuelve hacia Snake y se lo dice. A negro: Snake, atado otra vez a la maquina (SW_TORTURE2), y Ocelot delante de el, mirandole, como
+  # acabo la primera. Como entonces, despierta del negro a la sala desenfocada y en el tono de los recuerdos, pestaneando, pero enseguida
+  # enfoca; Ocelot le repite las reglas (hasta "no hay continuacion") y le cuenta sus batallitas, y va a su ordenador. La tortura (si
+  # muere, GAME OVER y otra vez); lo que le cuenta de Rusia y a rastras a la celda; despierta en el catre y le llama el Coronel: Naomi y
+  # la charla de Big Boss, Gray Fox y los genes
   ev[TORT2_T] = event(TORT2_T, "Segunda tortura", 0, 0, [page,
     page(switch: SW_CELL_CALL, trigger: 4, list: cmds { wait TORT2_WAIT; self_switch "C", true }),
     page(self_sw: "C", trigger: 3, list: cmds {
@@ -437,15 +446,23 @@ def tortura_events
       # (en negro: Johnny, a su ronda desde el principio; Snake, a la maquina, y Ocelot, a su ordenador. Si muere ahi, vuelve a ella)
       script "e = #{ev_(JOHNNY_T)}; e.unlock; e.moveto(#{jx}, #{jy}); e.instance_variable_set(:@move_route_index, 0)"
       switch SW_TORTURE2, true; wait 2                              # (el mapa se refresca al fotograma siguiente: su pagina, y despues, a su sitio)
-      script "o = #{ev_(OCELOT_T)}; o.moveto(#{cx}, #{cy + 1}); o.turn_right; p = $game_player; p.moveto(#{mx}, #{my}); p.center(#{mx}, #{my}); " \
-             "#{tied}; MGScene.frame(#{SNAKE_T}, 0); $PokemonGlobal.mg_entrance = [#{TORTURA}, #{mx}, #{my}, 2]"
-      wait 10; script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 30)"; wait 34
-      # (guion 3700-3706: Ocelot le vuelve a explicar el interrogatorio, con sus batallitas)
+      script "o = #{ev_(OCELOT_T)}; o.moveto(#{mx}, #{my + 2}); o.turn_up; p = $game_player; p.moveto(#{mx}, #{my}); p.center(#{mx}, #{my}); " \
+             "#{tied}; MGScene.frame(#{SNAKE_T}, 1); $PokemonGlobal.mg_entrance = [#{TORTURA}, #{mx}, #{my}, 2]"   # (los ojos cerrados)
+      wait 10; script "MGFlash.wake(2.0)"; wait 10                 # (del negro, desenfocado: pestanea y enseguida enfoca)
+      BLINK.each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }
+      wait 10; script "MGFlash.focus(1.0)"
+      BLINK.each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }
+      # (guion 3700-3706: Ocelot le vuelve a explicar el interrogatorio, con sus batallitas; las reglas, las de la primera: MGS1)
+      say "Ocelot: Okay. Te lo diré una vez más."
+      say "Ocelot: Si pulsas el botón A repetidamente, puedes restaurar tu vida."
+      say "Ocelot: Si quieres rendirte, pulsa el botón B."
+      say "Ocelot: Cuando tu vida llegue a cero, la partida se acabó."
+      say "Ocelot: Y no hay continuación, amigo."
       say "Ocelot: Yo he luchado en Afganistán, Mozambique, Eritrea y el Chad. Entre las guerrillas muyahidines me conocían y temían como Shalashaska."
       say "Ocelot: Fui entrenado por la GRU rusa. No soy un gusano de la KGB. Para mí esto no es tortura, es un deporte."
       say "Snake: Sois todos un montón de sádicos."
       say "Ocelot: No me confundas con esos idiotas en uniforme. ¿Qué... empezamos ya?"
-      script "#{ev_(OCELOT_T)}.turn_up"; wait 10                    # (al ordenador)
+      script "#{ev_(OCELOT_T)}.turn_down; MGDetour.walk(#{ev_(OCELOT_T)}, #{cx}, #{cy + 1}, 2); #{ev_(OCELOT_T)}.turn_up"; wait 10   # (despacio, al ordenador)
       self_switch "T", true
     }),
     page(self_sw: "T", trigger: 3, list: cmds {

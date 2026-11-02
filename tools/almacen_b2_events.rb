@@ -119,11 +119,13 @@ def almacen_b2_events
   ev[86] = chest(86, 25, 45, NUKE_B2, ":INCUBATOR"); ev[87] = chest_side(87, 24, 45, NUKE_B2, 86)   # la incubadora (nivel 6, con el Chaleco Asalto)
   # los soldados muertos del pasillo (el Ninja), tirados en su sangre
   # los soldados muertos: aparecen con la escena del Ninja (los gritos; el moribundo, cuando cae; el estrellado, con el golpe)
+  # Al examinarlos, Snake, para si: lo que dice al verlos (guion); el moribundo, lo que dijo al caer
   dying, smashed = AB2["dying"], AB2["smashed"]
   AB2["bodies"].each_with_index do |(x, y, v), i|                                # (genome_dead.py: tirados (1, 2), sentados (3, 4), boca abajo (5))
     sw = [x, y] == dying ? SW_B2_DYING : [x, y] == smashed ? SW_B2_SMASH : SW_B2_MASSACRE
-    ev[90 + i] = event(90 + i, "Soldado muerto", x, y + (v == 7 ? 1 : 0), [page(switch: sw, graphic: "genome_dead_#{v}", dir: 2, through: v == 7)])   # (el 7, una fila mas abajo,
-    ev[126] = event(126, "Soldado muerto", x, y, [page(switch: sw, graphic: "door_block", dir: 2)]) if v == 7                                     #   genome_dead.py; bloquea su casilla)
+    look = cmds { whisper "Snake", [x, y] == dying ? "«Es... es un fantasma...», dijo..." : "Parece que los han cortado con algún tipo de cuchilla." }
+    ev[90 + i] = event(90 + i, "Soldado muerto", x, y + (v == 7 ? 1 : 0), [page(switch: sw, graphic: "genome_dead_#{v}", dir: 2, through: v == 7, list: look)])   # (el 7, una
+    ev[126] = event(126, "Soldado muerto", x, y, [page(switch: sw, graphic: "door_block", dir: 2, list: look)]) if v == 7   #   fila mas abajo, genome_dead.py; bloquea su casilla)
   end
   ninja_scene(ev)
   # al entrar por primera vez en el pasillo electrificado (con corriente), la camara ensena el camino hasta la llave de alto voltaje (y luego llama Garganta Profunda), como en

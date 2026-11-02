@@ -9,7 +9,7 @@ module MGAction
   LABELS = { "Conducto" => "Entrar", "Ascensor" => "Usar", "Catre" => "Descansar", "PC" => "Usar",
              "Item" => "Coger", "Vial" => "Coger", "Rejilla" => "Asomarse", "Puerta" => "Abrir",
              "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Compuerta" => "Abrir", "Caja" => "Abrir", "Muro de cemento" => "Examinar", "Johnny" => "Hablar",
-             "Ventana" => "Observar" }   # (todo evento que se usa con A lleva su aviso)
+             "Ventana" => "Observar", "Soldado muerto" => "Examinar", "Jefe DARPA" => "Examinar" }   # (todo evento que se usa con A lleva su aviso)
   HERE_LABELS = { "Hueco" => "Bajar", "Rejilla del suelo" => "Asomarse" }                            # eventos que se usan desde su propia casilla
   module_function
 
@@ -31,7 +31,7 @@ module MGAction
     end
   end
 
-  def name(ev) = ev.name.dup.force_encoding(Encoding::UTF_8)
+  def name(ev) = ev.name.dup.force_encoding(Encoding::UTF_8).gsub(/\s+\w+\([^)]*\)/, "")   # (sin sus marcas: offset(), Golpes()...)
   def usable?(ev) = ev.list&.any? { |c| ![0, 108, 408].include?(c.code) }   # (una puerta ya abierta, p. ej., no tiene nada que hacer, aunque
   #                                                                       lleve una nota, como "se cierra": sin aviso)
   # Caja-cofre (dos casillas: el evento con dibujo y el de su izquierda, que abre la misma)
