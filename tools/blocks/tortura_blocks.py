@@ -106,7 +106,7 @@ F.block(5, 3, 5, 3)
 # =============================== ASEO Y SALA DE LA CELDA ===============================
 F.sink(15, 10, pedestal=False); F.toilet(17, 10); F.bin(19, 12)                # el lavabo a la izquierda y el vater (MGS1), y su papelera
 F.cot(*COT)                                                                     # el catre de la celda, abajo a la izquierda
-F.guard_desk(*DESK); office_chair(F, *CHAIR)                                    # el puesto de Johnny
+F.guard_desk(*DESK, seat=CHAIR[0]); office_chair(F, *CHAIR)                                    # el puesto de Johnny
 for x in (18, 19): cabinet(x, 15)                                               # y sus armarios, contra la pared (como los de la sala de tortura)
 
 # =============================== GUARDAR ===============================

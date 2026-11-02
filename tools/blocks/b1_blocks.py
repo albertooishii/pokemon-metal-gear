@@ -45,7 +45,7 @@ BEDS = [(12, 4), (19, 4)]                                                       
 WCS = [(17, 4), (24, 4)]                                                        # vateres de las celdas
 WC_TOILET, WC_SINK = (24, 16), (20, 15)                                         # el del lavabo (de lado, contra la pared derecha) y el lavamanos (colgado)
 DESK = (12, 12, 4)                                                              # mesa del vigilante: x, y, ancho (2 filas)
-CHAIR = (14, 14)                                                                # silla del vigilante, delante del monitor
+CHAIR = (14, 14)                                                                # silla del vigilante, delante del portatil
 BINS = [(16, 4), (23, 4), (20, 18)]                                                     # papeleras (la del Jefe DARPA guarda una Racion; la de ella, vacia)
 FLOOR = CORR | CELL_A | CELL_M | OPEN | WC_ROOM | set(GAPS) | BEHIND
 
@@ -117,7 +117,7 @@ for x, y in WCS: F.toilet(x, y)                                                 
 F.toilet_side(*WC_TOILET)                                                       # el del lavabo, de lado, contra la pared derecha (sotano.Floor.toilet_side)
 F.sink(*WC_SINK, pedestal=False)                                                # lavamanos colgado de la pared (sotano.Floor.sink)
 
-F.guard_desk(*DESK)                                                             # mesa del vigilante (sotano.Floor.guard_desk)
+F.guard_desk(*DESK, seat=CHAIR[0])                                              # mesa del vigilante (sotano.Floor.guard_desk)
 office_chair(F, *CHAIR)                                                         # silla giratoria, de espaldas (mira a la mesa)
 
 for x, y in BINS: F.bin(x, y)                                                   # papeleras (la de B/N: sotano.Floor.bin)
