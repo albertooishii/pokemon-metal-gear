@@ -396,9 +396,10 @@ class Floor:
         self.face(x, x, y - 1, "steel", top=False, rows=rows)                       # (con su sombra en el hueco)
         R(X0, (y + 2) * A, X1, (y + 2) * A + 2, CAP_EDGE)                           # canto de arriba del muro de debajo
 
-    # mesa del vigilante (MGS1: la del B1 y la de Johnny), w casillas de ancho y 2 de fondo: portatil, papeles, carpeta y un monitor,
-    # con cajonera y el hueco en sombra (su silla, delante: fr_muebles.office_chair)
+    # mesa del vigilante (MGS1: la del B1 y la de Johnny), w casillas de ancho y 2 de fondo: portatil, papeles y el ordenador de tubo con
+    # su torre (fr_muebles.fr_pc, el del laboratorio), con cajonera y el hueco en sombra (su silla, delante: fr_muebles.office_chair)
     def guard_desk(self, x, y, w):
+        from fr_muebles import fr_pc
         R, O = self.R, self.O
         X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 2; TOPY = y * A + 4
         R(X0, TOPY, X1, TOPY + 12, "#8a8f86"); R(X0, TOPY, X1, TOPY + 1, "#a9aea4"); R(X0, TOPY + 12, X1, TOPY + 14, "#b5b9b0")
@@ -408,12 +409,9 @@ class Floor:
         for yy in range(TOPY + 18, Y1 - 4, 6): R(X1 - 15, yy, X1 - 5, yy + 1, "#4a4f48")
         self.shadow(X0, Y1, X1, 5)
         lx = X0 + 6; R(lx, TOPY + 1, lx + 14, TOPY + 3, "#3a3f3c"); R(lx + 1, TOPY - 7, lx + 13, TOPY + 1, "#2e3533"); R(lx + 2, TOPY - 6, lx + 12, TOPY, "#5fa8a0")   # portatil
-        R(X0 + 24, TOPY + 2, X0 + 33, TOPY + 9, "#c9c6b8"); R(X0 + 26, TOPY + 3, X0 + 35, TOPY + 10, "#e6e4da")                 # papeles (un monton)
-        R(X0 + 28, TOPY + 5, X0 + 34, TOPY + 6, "#a9a79e"); R(X0 + 28, TOPY + 7, X0 + 33, TOPY + 8, "#a9a79e")
-        R(X0 + 37, TOPY + 3, X0 + 43, TOPY + 11, "#7c6a4a"); R(X0 + 38, TOPY + 4, X0 + 42, TOPY + 10, "#ece9de")                 # carpeta con pinza
-        R(X0 + 39, TOPY + 2, X0 + 41, TOPY + 4, "#9aa3a8"); R(X0 + 39, TOPY + 6, X0 + 41, TOPY + 7, "#a9a79e")
-        mx = X1 - 22; R(mx, TOPY - 14, mx + 18, TOPY + 4, "#bdbfb4"); R(mx + 2, TOPY - 12, mx + 16, TOPY - 2, "#2c4a4c")       # monitor
-        R(mx + 3, TOPY - 11, mx + 15, TOPY - 9, "#6fc3bc"); R(mx + 3, TOPY - 7, mx + 12, TOPY - 6, "#4fa39c"); O(mx, TOPY - 14, mx + 18, TOPY + 4, "#7d8076")
+        px = X0 + 22; R(px, TOPY + 2, px + 9, TOPY + 9, "#c9c6b8"); R(px + 2, TOPY + 3, px + 11, TOPY + 10, "#e6e4da")             # papeles (un monton)
+        R(px + 4, TOPY + 5, px + 10, TOPY + 6, "#a9a79e"); R(px + 4, TOPY + 7, px + 9, TOPY + 8, "#a9a79e")
+        pc = fr_pc(); self.obj.alpha_composite(pc, (X1 - pc.width - 2, TOPY + 10 - pc.height))                                     # el ordenador
         self.blocked.update(cells(x, y, x + w - 1, y + 1)); self.high.update({(x + i, y - 1) for i in range(w)})
 
     # tramo vertical de cristal (la mampara del laboratorio de Otacon, la celda de Snake): se ve el canto de arriba y el cristal, de lado,
