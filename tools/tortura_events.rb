@@ -21,6 +21,7 @@ WOLF_X = 12                                          # (Wolf, ante el armario de
 SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7   # (8: el resto del hueco de la puerta 6)
 LEAF_L, LEAF_R, BATH_T, CELL_T, BIN_T = 9, 12, 15, 17, 18        # la puerta doble (y sus huecos: 10-11, 13-14), la del aseo (16), la de la celda
                                                                    #   y la papelera del aseo
+DRAG_T = 19                                                        # (Snake arrastrado tras la tortura: actor, MGScene)
 SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
@@ -153,30 +154,48 @@ def tortura_events
   # la tortura (tortura.rb): Ocelot teclea y cuatro descargas. Si Snake muere, GAME OVER (G): al continuar, la tortura otra vez,
   # con todo como estaba (el mapa se monta de nuevo: Liquid y Wolf ya se han ido)
   page(self_sw: "T", trigger: 3, list: cmds {
-    script "#{tied}; MGScene.frame(#{SNAKE_T}, 0); MGScene.hide(#{LIQUID_T}); MGScene.hide(#{WOLF_T})"
+    script "#{tied}; MGScene.frame(#{SNAKE_T}, 0); [#{LIQUID_T}, #{WOLF_T}].each { |i| MGScene.hide(i); #{ev_('i')}.through = true }"   # (tras un GAME
+    #                                                                       OVER vuelven a su sitio: ocultos y sin cortarle el paso a Ocelot)
     wait 30
     say "Ocelot: Okay. Allá vamos."
     script "MGTorture.session"
-    if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {
+    to_snake = "MGDetour.walk(#{ev_(OCELOT_T)}, #{mx}, #{my + 2}, 2); #{ev_(OCELOT_T)}.turn_up"   # (acabada, Ocelot va del ordenador a
+    if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {     #   delante de la maquina y le habla mirandole)
       if_else("MGTorture.result == :submitted", proc {          # (se rinde: Meryl morira, MGTorture::SW_SUBMIT; el final con Otacon)
         say "Snake: Has... has vencido..."
-        script "#{ev_(OCELOT_T)}.turn_right"; wait 6                # (se vuelve hacia Snake)
+        script to_snake
         say "Ocelot: ¿Tienes bastante? Eres humano después de todo."
         say "Ocelot: La tortura acabará como te prometí. Pero a cambio me quedaré con la mujer."
       }, proc {
         script "MGFlash.wash(true, 40)"                          # (Snake ya casi no oye ni ve nada)
+        script to_snake
         say "Ocelot: Eres un tipo muy fuerte. Bien, creo que has tenido bastante. Se nota que eres el hermano del jefe."
         say "Ocelot: Tu hermano... es un hombre increíble. Quién si no podía derribar dos F-16 con un helicóptero Hind."
         say "Ocelot: El proyecto 'Enfant Terrible' no fue un fracaso total. Él es el hombre que podría convertir mi sueño en realidad."
       })
-      script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34   # (le sueltan y se lo llevan a rastras)
+      script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34   # (le sueltan de la maquina)
+      # y se lo llevan a rastras (MGS1: "solo siente como le liberan de la maquina y alguien le arrastra fuera de la sala de tortura"),
+      # como en la emboscada del Pasillo: tumbado boca abajo, en primer plano y pegado abajo, sin que se vea quien le lleva (MGZoom), en el
+      # tono de los recuerdos. Ocelot se queda arriba, ante la maquina, viendo como se lo llevan por la puerta doble de abajo (la de Liquid)
+      dy0, ly = my + 4, TP["liquid_door"][1]                       # (Snake, dos casillas por debajo de Ocelot, en la columna de la puerta)
+      script "MGScene.hide(#{SNAKE_T}); #{ev_(OCELOT_T)}.turn_down"
+      script "p = $game_player; p.moveto(#{mx}, #{dy0}); p.center(#{mx}, #{dy0}); MGScene.show(#{DRAG_T}, 'snake_crouch', #{mx}, #{dy0}, 2)"
+      script "MGZoom.on(#{DRAG_T}); MGFlash.wash(true, 40)"; wait 50  # (del negro, a la sala en el tono de los recuerdos: Ocelot arriba, mirandole)
+      drag = [:through_on, :walk_anim_off, [:speed, 2]]
+      move_nowait DRAG_T, drag + [:down] * (ly - dy0 - 2); move -1, [:through_on, [:speed, 2]] + [:down] * (ly - dy0 - 2)
+      se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move_nowait LEAF_R, OPEN_LEAF   # (a dos casillas, se abre la puerta doble)
+      move_nowait DRAG_T, drag + [:down] * 4; move_nowait -1, [[:speed, 2]] + [:down] * 4   # (y la cruza)
+      wait 40; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 40)"
+      wait_moves; wait 20
+      script "MGZoom.off; MGScene.hide(#{DRAG_T})"; move -1, [:through_off]
+      se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
       switch SW_TORTURE_DONE, true; self_switch "A", true
       # PROVISIONAL (hasta las escenas de la celda): Snake despierta en la celda, libre y con su puerta abierta, para recorrer el ala.
       # La entrada de la zona (al cargar partida), la puerta 6: su felpudo
       cx_, cy_ = (TP["cell"][0] + TP["cell"][2]) / 2, TP["cell"][1] + 1
       switch SW_CELL_DOOR, true
       script "p = $game_player; p.moveto(#{cx_}, #{cy_}); p.center(#{cx_}, #{cy_}); p.turn_down; p.transparent = false; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{TP["side_exit"][1].join(", ")}, 4]"
-      script "MGFlash.wash(false, 20)"; wait 24                  # (del negro a la celda)
+      script "MGFlash.wash(false, 20)"; wait 24                  # (del negro a la celda, ya en color)
     })
   }),
   page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
@@ -212,6 +231,7 @@ def tortura_events
   bx, by = TP["bath_door"]
   leaf_door(ev, BATH_T, bx, by, "door_side", SW_BATH_DOOR, "Puerta", cmds { se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true }, block_gap: 1)
   ev[BIN_T] = trash_can(BIN_T, *TP["bin"])
+  ev[DRAG_T] = event(DRAG_T, "Snake", 0, 0, [page])
   ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
   ev
