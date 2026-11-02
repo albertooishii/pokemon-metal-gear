@@ -77,25 +77,6 @@ class Room:
         else:
             for yy in range(Y0 + 4, Y1 - 3, 3): R(X0 + 3, yy, X1 - 3, yy + 1, "#838a88")
         R(X0, Y1 - 2, X1, Y1, "#5b615f")
-    # salida lateral como en B/N (las de las garitas; la de los sotanos, con sus muros: sotano.Floor.side_exit), en el muro de la
-    # derecha (columna x, tras shell): un entrante de una
-    # casilla con el frente de su muro de arriba (del alto del fondo, fy0 filas) y, debajo, dos filas de suelo (y, y+1) con
-    # el felpudo a lo largo; el muro lo rodea por fuera (columna x+1). door: con el paso a oscuras en el muro de fuera, para la
-    # puerta corredera (la hoja y su piloto: un evento, tools/door_side.py)
-    def side_exit(self, x, y, fy0, tex, door=False):
-        R = self.R; X0, X1 = x * A, (x + 1) * A; W0 = y - fy0
-        self.d.rectangle((X0, W0 * A, X1 - 1, (y + 2) * A - 1), fill=(0, 0, 0, 0))   # (fuera la tapa del muro)
-        for k, yy in enumerate(range(W0 * A, y * A)): R(X0, yy, X1, yy + 1, lerp("#5a6770", "#3e4950", k / (fy0 * A - 1)))
-        R(X0, W0 * A, X1, W0 * A + 3, "#7a868e"); R(X0, y * A - 3, X1, y * A, "#262d33")
-        for yy in (y, y + 1):
-            self.G[yy * A:(yy + 1) * A, X0:X1] = tex[(yy % 4) * A:(yy % 4 + 1) * A, (x % 4) * A:(x % 4 + 1) * A]
-            self.walk.add((x, yy)); self.blocked.discard((x, yy))
-        self.mat(X0 + 3, y * A + 2, X1 - 3, (y + 2) * A - 2, vertical=True)
-        R(X0, y * A, X1, y * A + 5, (8, 12, 22, 110))                                   # sombra del frente en el suelo
-        R(X1, (W0 - 1) * A, X1 + A, (y + 3) * A, "#2c343a"); self.block(x + 1, W0 - 1, 1, fy0 + 4)   # el muro de fuera
-        R(X1, y * A, X1 + 3, (y + 2) * A, "#4a555c"); R(X0, (y + 2) * A, X1 + 3, (y + 2) * A + 2, "#4a555c")   # cantos con luz
-        if door:
-            for xx in range(X1 + 3, X1 + A): R(xx, y * A, xx + 1, (y + 2) * A, lerp("#2a3236", "#0b0e14", (xx - X1 - 3) / (A - 4)))
     # muebles (todos en 3/4: tapa con luz, canto, frente en sombra que se oscurece hacia abajo, sombra al suelo)
     def box3q(self, X0, Y0, X1, Y1, top, lid, front0, front1, edge, outline):
         R = self.R; fr = Y0 + top

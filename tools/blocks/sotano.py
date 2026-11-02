@@ -375,27 +375,68 @@ class Floor:
                 if d_ < 0.62: self.G[py, px] = hexc("#6a2a28")
                 elif d_ < 1.0: self.G[py, px] = hexc("#4a1d1f")
 
-    # salida lateral como en B/N (las garitas; la de las salas de hangar_rooms: Room.side_exit), con los muros del sotano, en el
-    # muro de la izquierda o de la derecha (columna x, tras caps): un entrante de una casilla con el frente de su muro de arriba
-    # (rows filas) y, debajo, dos filas de suelo (y, y+1) con el felpudo a lo largo; el muro de fuera (la columna de al lado) lo
-    # rodea. door: con el paso a oscuras en el muro de fuera, para la corredera (la hoja y su piloto: un evento, tools/door_side.py)
-    def side_exit(self, x, y, tex, left=False, door=False, rows=3):
+    # salida lateral como en B/N, en la pared de la izquierda o de la derecha (columna x, tras caps): el hueco de la puerta (dos filas: y,
+    # y+1) con el frente de su muro encima (rows filas). Salida del mapa: el felpudo, a lo largo, mitad en la ultima columna de suelo y
+    # mitad en el hueco (como en las de abajo: se sale pulsando hacia la pared desde el, sin meterse en el hueco); en la mitad de fuera
+    # del hueco, el paso que se pierde en la oscuridad. Entre dos salas del mismo mapa (to: el suelo de la de al lado, que se ve y se
+    # pisa por el hueco), sin felpudo. La corredera y su piloto: un evento en el hueco (la hoja, en su mitad de fuera: tools/door_side.py)
+    def side_exit(self, x, y, tex, left=False, rows=3, to=None):
         from hangar_rooms import Room
-        R = self.R; o = x - 1 if left else x + 1; X0, X1 = x * A, (x + 1) * A; W0 = y - rows; hole = {(x, y), (x, y + 1)}
+        R = self.R; X0, X1 = x * A, (x + 1) * A; W0 = y - rows; hole = {(x, y), (x, y + 1)}; inner = x + 1 if left else x - 1
         self.d.rectangle((X0, W0 * A, X1 - 1, (y + 2) * A - 1), fill=(0, 0, 0, 0))   # (fuera la tapa del muro)
-        self.paint(hole, tex); self.blocked -= hole
-        Room.mat(self, X0 + 3, y * A + 2, X1 - 3, (y + 2) * A - 2, vertical=True)
-        self.face(x, x, y - 1, "steel", top=False, rows=rows); self.cap_cells -= cells(x, W0, x, y + 1)   # (con su sombra; no tapa a quien esta delante)
-        self.caps([(o, o, W0 - 1, y + 2)])                                          # el muro de fuera, que empalma sin junta con el de la sala
-        J = X0 if left else X1
-        for yy in (W0 - 1, y + 2): R(J - 3, yy * A, J + 3, (yy + 1) * A, "#2c343a")
-        R(X0 - (2 if left else 0), (y + 2) * A, X1 + (0 if left else 3), (y + 2) * A + 2, CAP_EDGE)   # canto de arriba del muro de debajo
-        if door:
-            OX0 = o * A; self.cap_cells -= cells(o, y - 1, o, y + 1)             # (sin prioridad: no tapa la hoja ni el piloto)
-            n = A - 2 if left else A - 3                                            # el paso, que se pierde en la oscuridad hacia fuera
-            for k in range(n):                                                      #   (entre el canto del lado del entrante y el de fuera)
-                xx = (OX0 + A - 3 - k) if left else (OX0 + 3 + k)
-                R(xx, y * A, xx + 1, (y + 2) * A, lerp("#2a3236", "#0b0e12", k / (n - 1)))
+        self.cap_cells -= cells(x, W0, x, y + 1)                                    # (sin prioridad: no tapa a quien esta delante, ni la hoja)
+        if to is not None: self.paint(hole, to); self.blocked -= hole
+        else:
+            self.paint(hole, tex); h = A // 2                                       # (el umbral: el suelo de la sala)
+            for k in range(h):                                                      # el paso, en la mitad de fuera: se pierde en la oscuridad
+                xx = X0 + h - 1 - k if left else X0 + h + k
+                R(xx, y * A, xx + 1, (y + 2) * A, lerp("#2a3236", "#0b0e12", k / (h - 1)))
+            MX0 = min(x, inner) * A + h                                             # el felpudo, mitad y mitad
+            Room.mat(self, MX0, y * A + 2, MX0 + A, (y + 2) * A - 2, vertical=True)
+        self.face(x, x, y - 1, "steel", top=False, rows=rows)                       # (con su sombra en el hueco)
+        R(X0, (y + 2) * A, X1, (y + 2) * A + 2, CAP_EDGE)                           # canto de arriba del muro de debajo
+
+    # mesa del vigilante (MGS1: la del B1 y la de Johnny), w casillas de ancho y 2 de fondo: portatil, papeles, carpeta y un monitor,
+    # con cajonera y el hueco en sombra (su silla, delante: fr_muebles.office_chair)
+    def guard_desk(self, x, y, w):
+        R, O = self.R, self.O
+        X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 2; TOPY = y * A + 4
+        R(X0, TOPY, X1, TOPY + 12, "#8a8f86"); R(X0, TOPY, X1, TOPY + 1, "#a9aea4"); R(X0, TOPY + 12, X1, TOPY + 14, "#b5b9b0")
+        R(X0 + 2, TOPY + 14, X1 - 2, Y1 - 4, "#1f2428")
+        R(X0, TOPY + 14, X0 + 3, Y1, "#5e635b"); R(X1 - 3, TOPY + 14, X1, Y1, "#4a4f48")
+        R(X1 - 17, TOPY + 14, X1 - 3, Y1 - 2, "#6a6f66"); R(X1 - 17, TOPY + 14, X1 - 3, TOPY + 15, "#848980")   # cajonera (a la dcha.)
+        for yy in range(TOPY + 18, Y1 - 4, 6): R(X1 - 15, yy, X1 - 5, yy + 1, "#4a4f48")
+        self.shadow(X0, Y1, X1, 5)
+        lx = X0 + 6; R(lx, TOPY + 1, lx + 14, TOPY + 3, "#3a3f3c"); R(lx + 1, TOPY - 7, lx + 13, TOPY + 1, "#2e3533"); R(lx + 2, TOPY - 6, lx + 12, TOPY, "#5fa8a0")   # portatil
+        R(X0 + 24, TOPY + 2, X0 + 33, TOPY + 9, "#c9c6b8"); R(X0 + 26, TOPY + 3, X0 + 35, TOPY + 10, "#e6e4da")                 # papeles (un monton)
+        R(X0 + 28, TOPY + 5, X0 + 34, TOPY + 6, "#a9a79e"); R(X0 + 28, TOPY + 7, X0 + 33, TOPY + 8, "#a9a79e")
+        R(X0 + 37, TOPY + 3, X0 + 43, TOPY + 11, "#7c6a4a"); R(X0 + 38, TOPY + 4, X0 + 42, TOPY + 10, "#ece9de")                 # carpeta con pinza
+        R(X0 + 39, TOPY + 2, X0 + 41, TOPY + 4, "#9aa3a8"); R(X0 + 39, TOPY + 6, X0 + 41, TOPY + 7, "#a9a79e")
+        mx = X1 - 22; R(mx, TOPY - 14, mx + 18, TOPY + 4, "#bdbfb4"); R(mx + 2, TOPY - 12, mx + 16, TOPY - 2, "#2c4a4c")       # monitor
+        R(mx + 3, TOPY - 11, mx + 15, TOPY - 9, "#6fc3bc"); R(mx + 3, TOPY - 7, mx + 12, TOPY - 6, "#4fa39c"); O(mx, TOPY - 14, mx + 18, TOPY + 4, "#7d8076")
+        self.blocked.update(cells(x, y, x + w - 1, y + 1)); self.high.update({(x + i, y - 1) for i in range(w)})
+
+    # tramo vertical de cristal (la mampara del laboratorio de Otacon, la celda de Snake): se ve el canto de arriba y el cristal, de lado,
+    # pegado a la izquierda de su casilla (o a la derecha: right; empalma con el tramo de abajo), con su sombra a la derecha. edge: su
+    # casilla se pisa (el cristal es fino), pero no se cruza de un lado al otro
+    GLASS_V = ((132, 168, 178, 105), "#9fb3b8", "#55676c")
+    def glass_v(self, x, y0, y1, right=False, edge=False, t=None, b=None):         # (t, b: de donde a donde llega, en px; si no, de su tramo)
+        R = self.R; glass, rail, rail_d = Floor.GLASS_V
+        XA = x * A + (A - 6 if right else 0); T, B = y0 * A - 8 if t is None else t, (y1 + 1) * A - 3 if b is None else b
+        R(XA, T, XA + 6, B, glass); R(XA, T, XA + 2, B, rail); R(XA + 5, T, XA + 6, B, rail_d)
+        R(XA + 6, T + 4, XA + 9, B, (8, 12, 22, 60))
+        if not edge: return self.block(x, y0, 1, y1 - y0 + 1)
+        o = x + 1 if right else x - 1                                           # (la de al otro lado del cristal)
+        for y in range(y0, y1 + 1):
+            self.edge_bits[(x, y)] = self.edge_bits.get((x, y), 0) | (4 if right else 2)
+            self.edge_bits[(o, y)] = self.edge_bits.get((o, y), 0) | (2 if right else 4)
+
+    def bin(self, x, y):                                                        # papelera de Pokemon Blanco/Negro (tools/blocks/papelera.py), con su
+        from papelera import bw_bin                                             #   sombra justo debajo; asoma por arriba de su casilla
+        b = bw_bin(); bb = b.getbbox(); bx = x * A + (A - (bb[2] - bb[0])) // 2 - bb[0]; by = (y + 1) * A - 1 - bb[3]
+        self.R(bx + bb[0], by + bb[3] - 2, bx + bb[2], by + bb[3] + 1, (8, 12, 22, 95))
+        self.obj.alpha_composite(b, (bx, by)); self.blocked.add((x, y)); self.high.add((x, y - 1))
+
     def reader(self, X1, Y0): self.R(X1 + 4, Y0 + 8, X1 + 10, Y0 + 18, "#26323e"); self.R(X1 + 5, Y0 + 10, X1 + 9, Y0 + 12, "#e35548")
 
     # Lo alto de un mueble (estanteria, pila de cajas, columna) tapa a quien pasa por detras: cada fila que sube sobre su base

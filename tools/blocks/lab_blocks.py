@@ -54,13 +54,7 @@ for nx, ny, w, h in ((24 * A + 4, 8, 10, 13), (25 * A + 2, 10, 12, 9), (26 * A +
 # =============================== MUEBLES ===============================
 # la salita de cristal (a la izquierda): abajo, la pared de cristal de las oficinas del B1 (sotano.Floor.face "glass", baja, de 2 filas), con
 # el paso en x 4-5 abierto de arriba abajo entre dos montantes (como la entrada de las oficinas); a la derecha, la mampara vertical (x 7)
-GLASS, RAIL, RAIL_D = (132, 168, 178, 105), "#9fb3b8", "#55676c"
-def glass_v(x, y0, y1):                                                         # tramo vertical: se ve el canto de arriba (y el cristal, de lado)
-    XA = x * A; T, B = y0 * A - 8, (y1 + 1) * A - 3                               # (pegado a la izquierda de su casilla: empalma con el tramo de abajo)
-    R(XA, T, XA + 6, B, GLASS); R(XA, T, XA + 2, B, RAIL); R(XA + 5, T, XA + 6, B, RAIL_D)
-    R(XA + 6, T + 4, XA + 9, B, (8, 12, 22, 60))                                # su sombra, a la derecha
-    r.block(x, y0, 1, y1 - y0 + 1)
-glass_v(7, 3, 11)
+Floor.glass_v(r, 7, 3, 11)                                                       # la mampara vertical (sotano.Floor.glass_v)
 Floor.face(r, 1, 6, 11, "glass", True, 2)
 r.blocked -= cells(1, 10, 6, 10); r.high |= cells(1, 10, 6, 10)                 # (se pasa por detras, tapado por el cristal)
 GX0 = 4 * A                                                                     # el paso: sin cristal (ni su sombra) y un montante de acero a cada lado

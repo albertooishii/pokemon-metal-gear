@@ -10,7 +10,6 @@ import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
-from papelera import bw_bin
 from fr_muebles import office_chair
 from sotano import Floor, OUT, A, hexc, lerp, cells, SLAB, CELLF, WCF, CAP, CAP_EDGE, CAP_LITE
 from hangar_rooms import Room
@@ -35,7 +34,8 @@ FACES = [  # x0, x1, fila del pie (la cara ocupa las 3 filas hasta el), tipo
 CAPS = [(4, 4, 0, 25), (11, 11, 0, 18), (18, 18, 0, 6), (25, 27, 0, 18), (27, 27, 19, 25)]   # muros verticales por arriba: x0, x1, y0, y1
 LIFT = (7, 8)                                                                   # ascensor (hojas: evento door_lift)
 SIDE6 = (4, 7)                                                                  # puerta 6 (nivel 6, a la sala de tortura: MGS1): salida lateral de B/N en
-                                                                                #   el muro izquierdo (filas 7-8), reflejo de la de la sala (Floor.side_exit)
+                                                                                #   el muro izquierdo (filas 7-8; el felpudo, en la columna 5), reflejo de la
+                                                                                #   de la sala (Floor.side_exit)
 DOOR1 = (13, 21)                                                                # puertas del mismo mapa (x, fila del pie): hueco de toda la
 CELL_DOORS = [(16, 9), (23, 9)]                                                 # altura; cerradas, la hoja (evento) hace de muro
 WC_DOOR = (22, 14)                                                              # la del lavabo (sin llave)
@@ -47,7 +47,7 @@ WC_TOILET, WC_SINK = (24, 16), (20, 15)                                         
 DESK = (12, 12, 4)                                                              # mesa del vigilante: x, y, ancho (2 filas)
 CHAIR = (14, 14)                                                                # silla del vigilante, delante del monitor
 BINS = [(16, 4), (23, 4), (20, 18)]                                                     # papeleras (la del Jefe DARPA guarda una Racion; la de ella, vacia)
-FLOOR = CORR | CELL_A | CELL_M | OPEN | WC_ROOM | set(GAPS) | BEHIND | cells(SIDE6[0], SIDE6[1], SIDE6[0], SIDE6[1] + 1)
+FLOOR = CORR | CELL_A | CELL_M | OPEN | WC_ROOM | set(GAPS) | BEHIND
 
 # =============================== SUELOS ===============================
 paint((CORR | OPEN | cells(12, 19, 24, 20) | cells(19, 12, 19, 18)) - WC_ROOM, SLAB); paint(CELL_A | CELL_M | cells(12, 7, 24, 8), CELLF); paint(WC_ROOM | cells(20, 19, 24, 20), WCF)
@@ -72,7 +72,7 @@ F.lift(LIFT, 3, 1)                                                              
 
 F.reader((DOOR1[0] + 1) * A + 2, (DOOR1[1] + 1) * A - 27)                       # el lector de la puerta 1
 F.caps(CAPS)
-F.side_exit(*SIDE6, SLAB, left=True, door=True)                                 # la puerta 6, con su corredera (tools/door_side.py) y la placa
+F.side_exit(*SIDE6, SLAB, left=True)                                            # la puerta 6, con su corredera (tools/door_side.py) y la placa
 Room.plaque(F, SIDE6[0] * A + 4, (SIDE6[1] - 2) * A + 2, 6)
 
 # escalerilla al conducto: sube por el muro sur del bloque y pasa por encima de su borde hasta la trampilla de la tapa
@@ -117,32 +117,10 @@ for x, y in WCS: F.toilet(x, y)                                                 
 F.toilet_side(*WC_TOILET)                                                       # el del lavabo, de lado, contra la pared derecha (sotano.Floor.toilet_side)
 F.sink(*WC_SINK, pedestal=False)                                                # lavamanos colgado de la pared (sotano.Floor.sink)
 
-# mesa del vigilante (MGS1: portatil, papeles y un monitor), con cajonera y el hueco en sombra; delante, su silla
-x, y, w = DESK
-X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 2; TOPY = y * A + 4
-R(X0, TOPY, X1, TOPY + 12, "#8a8f86"); R(X0, TOPY, X1, TOPY + 1, "#a9aea4"); R(X0, TOPY + 12, X1, TOPY + 14, "#b5b9b0")
-R(X0 + 2, TOPY + 14, X1 - 2, Y1 - 4, "#1f2428")
-R(X0, TOPY + 14, X0 + 3, Y1, "#5e635b"); R(X1 - 3, TOPY + 14, X1, Y1, "#4a4f48")
-R(X1 - 17, TOPY + 14, X1 - 3, Y1 - 2, "#6a6f66"); R(X1 - 17, TOPY + 14, X1 - 3, TOPY + 15, "#848980")   # cajonera (a la dcha.)
-for yy in range(TOPY + 18, Y1 - 4, 6): R(X1 - 15, yy, X1 - 5, yy + 1, "#4a4f48")
-shadow(X0, Y1, X1, 5)
-lx = X0 + 6; R(lx, TOPY + 1, lx + 14, TOPY + 3, "#3a3f3c"); R(lx + 1, TOPY - 7, lx + 13, TOPY + 1, "#2e3533"); R(lx + 2, TOPY - 6, lx + 12, TOPY, "#5fa8a0")   # portatil
-R(X0 + 24, TOPY + 2, X0 + 33, TOPY + 9, "#c9c6b8"); R(X0 + 26, TOPY + 3, X0 + 35, TOPY + 10, "#e6e4da")                 # papeles (un monton)
-R(X0 + 28, TOPY + 5, X0 + 34, TOPY + 6, "#a9a79e"); R(X0 + 28, TOPY + 7, X0 + 33, TOPY + 8, "#a9a79e")
-R(X0 + 37, TOPY + 3, X0 + 43, TOPY + 11, "#7c6a4a"); R(X0 + 38, TOPY + 4, X0 + 42, TOPY + 10, "#ece9de")                 # carpeta con pinza
-R(X0 + 39, TOPY + 2, X0 + 41, TOPY + 4, "#9aa3a8"); R(X0 + 39, TOPY + 6, X0 + 41, TOPY + 7, "#a9a79e")
-mx = X1 - 22; R(mx, TOPY - 14, mx + 18, TOPY + 4, "#bdbfb4"); R(mx + 2, TOPY - 12, mx + 16, TOPY - 2, "#2c4a4c")       # monitor
-R(mx + 3, TOPY - 11, mx + 15, TOPY - 9, "#6fc3bc"); R(mx + 3, TOPY - 7, mx + 12, TOPY - 6, "#4fa39c"); O(mx, TOPY - 14, mx + 18, TOPY + 4, "#7d8076")
-blocked.update(cells(x, y, x + w - 1, y + 1)); high.update({(x + i, y - 1) for i in range(w)})
+F.guard_desk(*DESK)                                                             # mesa del vigilante (sotano.Floor.guard_desk)
 office_chair(F, *CHAIR)                                                         # silla giratoria, de espaldas (mira a la mesa)
 
-# papeleras: la de Pokemon Blanco/Negro (tools/blocks/papelera.py)
-BIN = bw_bin()
-for x, y in BINS:
-    bb = BIN.getbbox(); bx = x * A + (A - (bb[2] - bb[0])) // 2 - bb[0]; by = (y + 1) * A - 1 - bb[3]
-    R(bx + bb[0], by + bb[3] - 2, bx + bb[2], by + bb[3] + 1, (8, 12, 22, 95))     # sombra justo debajo
-    obj.alpha_composite(BIN, (bx, by))                                                # (asoma por arriba de su casilla)
-    blocked.add((x, y)); high.add((x, y - 1))
+for x, y in BINS: F.bin(x, y)                                                   # papeleras (la de B/N: sotano.Floor.bin)
 
 # =============================== GUARDAR (bloques) ===============================
 WALK = {c for c in FLOOR if c not in blocked}
@@ -158,7 +136,7 @@ hd.rectangle((X0 + 2, Y0 + 4, X1 - 3, Y1 - 2), fill=C("#7fb6b4")); hd.line((X0 +
 HOLE_TILE = np.asarray(hole_im)[0:A, gx * A:(gx + 1) * A].copy()
 TSNAME = "Shadow Moses B1"
 n = F.save("b1", TSNAME, WALK, {"duct_hole_jefe": HOLE_TILE}, {"duct_hole_x": DUCT_GRATES["jefe"]})
-pts = {"lift": [(x, 3) for x in LIFT], "lift_arrive": [(x, 4) for x in LIFT], "side_exit": [SIDE6, (SIDE6[0], SIDE6[1] + 1)], "side_door": (SIDE6[0] - 1, SIDE6[1] + 1), "door1": DOOR1, "cell_doors": CELL_DOORS,
+pts = {"lift": [(x, 3) for x in LIFT], "lift_arrive": [(x, 4) for x in LIFT], "side_exit": [(SIDE6[0] + 1, SIDE6[1]), (SIDE6[0] + 1, SIDE6[1] + 1)], "side_door": (SIDE6[0], SIDE6[1] + 1), "door1": DOOR1, "cell_doors": CELL_DOORS,
        "ladder": LADDER, "ladder_foot": (LADDER[0], LADDER[1] + 1), "beds": BEDS, "wcs": WCS, "bins": BINS, "wc_door": WC_DOOR, "wc_toilet": WC_TOILET}
 json.dump(pts, open(OUT + "b1_points.json", "w"))
 print(f"B1: {n} tiles, {len(WALK)} casillas transitables")

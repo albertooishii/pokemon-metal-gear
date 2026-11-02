@@ -7,7 +7,8 @@
 #     Despues, la llamada de Raven; al "Te quedaras al mando, Ocelot" Liquid se vuelve hacia Snake y se le acerca; al hablar de Baker y
 #     Octopus se da la vuelta y baja, y sale por la puerta. Wolf va ante Snake y se va por la derecha (al "a veces se enamora"); Ocelot se
 #     pone ante Snake, y al "Si no, da igual" va despacio al ordenador; tras explicar su juego se vuelve hacia el y a negro.
-#     Wolf sale por la salida de la derecha (como en B/N, con su corredera de nivel 6: Room.side_exit, tools/door_side.py).
+#     Wolf sale por la salida de la derecha (como en B/N, con su corredera de nivel 6: Floor.side_exit, tools/door_side.py) y Liquid, por la
+#     puerta doble de abajo, a la sala de la celda (el ala entera: tools/blocks/tortura_blocks.py, plano work/planos/ala_plano.py).
 #   - Despues, la tortura (tortura.rb): cuatro descargas; aguanta (Ocelot le deja, se lo llevan) o se rinde (Meryl morira); si muere,
 #     GAME OVER y otra vez.
 #   - El maletin con su equipo (sus Pokemon y su mochila, requisados al capturarle: MGGear, tortura.rb): al abrirlo, lo recupera.
@@ -17,7 +18,10 @@ require_relative "b1_events"              # B1, B1P (su puerta 6 da a la salida 
 TORTURA = 100
 TP = JSON.parse(File.read("work/blocks/tortura_points.json"))
 WOLF_X = 12                                          # (Wolf, ante el armario de la derecha: tortura_blocks.py, armarios en 11 y 12)
-SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7
+SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7   # (8: el resto del hueco de la puerta 6)
+LEAF_L, LEAF_R, BATH_T, CELL_T, BIN_T = 9, 12, 15, 17, 18        # la puerta doble (y sus huecos: 10-11, 13-14), la del aseo (16), la de la celda
+                                                                   #   y la papelera del aseo
+SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
 SW_TORTURE_DONE = 199                               # (acabada la tortura: se lo llevan a la celda y la sala se queda sin nadie)
@@ -93,7 +97,10 @@ def tortura_events
     script "#{ev_(LIQUID_T)}.turn_down"; wait 6; move LIQUID_T, [[:speed, 2], :down, :down]   # (se da la vuelta y baja)
     say "Ocelot: ¿Tortura? Esto es un interrogatorio."
     say "Liquid: Lo que tú digas. Hasta luego, hermano."
-    move LIQUID_T, [[:speed, 2], :down]; se "Door exit"; script "MGScene.vanish(#{LIQUID_T}, 0.3)"   # (sale por la puerta)
+    move LIQUID_T, [[:speed, 2]] + [:down] * 4                     # (sale por la puerta doble de abajo, ya fuera de la vista)
+    se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
+    move LIQUID_T, [:through_on, [:speed, 2]] + [:down] * 4; script "MGScene.hide(#{LIQUID_T})"
+    se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
     # Wolf, ante Snake: dos casillas a la izquierda y arriba hasta el
     script "MGDetour.walk(#{ev_(WOLF_T)}, #{mx}, #{my + 2}, 2); MGDetour.walk(#{ev_(WOLF_T)}, #{mx}, #{my + 1}, 2); #{ev_(WOLF_T)}.turn_up"
     say "Wolf: Tu chica sigue viva en este mundo..."
@@ -161,7 +168,7 @@ def tortura_events
   page(self_sw: "A")])
   # el maletin con el equipo de Snake (MGS1: "todo su equipo se encuentra en una caja en un rincon de la sala de tortura"; aqui, de tapa
   # roja), al fondo a la izquierda, contra la pared, entre la consola y la maquina: al abrirlo, lo recupera todo (MGGear, tortura.rb)
-  ev[CASE_T] = event(CASE_T, "Maletin de Snake", cx + 2, cy - 1, [
+  ev[CASE_T] = event(CASE_T, "Maletin de Snake", *TP["case"], [
     page(graphic: "chest_snake", dir: 2, list: cmds {
       if_else("MGGear.taken?", proc {
         se "Door enter"; move(CASE_T, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])
@@ -180,6 +187,18 @@ def tortura_events
   dx, dy = TP["side_door"]
   ev[DOOR_T] = event(DOOR_T, "Puerta", dx, dy, [page(graphic: "door_side", dir: 2, trigger: 1, list: use)])
   ev[DOOR_T + 1] = event(DOOR_T + 1, "Puerta", dx, dy - 1, [page(graphic: "door_block", dir: 2, trigger: 1, list: use)])
+  # la puerta doble de acero entre la sala de tortura y la de la celda (MGS1: por ella sale Liquid y entra Otacon): las dos hojas a la vez;
+  # la del aseo, bajo la puerta 6 (su misma corredera); se cierran solas al alejarse (MGDoorClose). La de la celda, con llave (MGS1: la
+  # del guardia)
+  lx, ly = TP["liquid_door"]
+  both = cmds { se "Door enter"; move_nowait(LEAF_L, OPEN_LEAF); move(LEAF_R, OPEN_LEAF); switch SW_ALA_DOOR, true }
+  leaf_door(ev, LEAF_L, lx, ly, "door_b1_l", SW_ALA_DOOR, "Puerta", both)
+  leaf_door(ev, LEAF_R, lx + 1, ly, "door_b1_r", SW_ALA_DOOR, "Puerta", both)
+  bx, by = TP["bath_door"]
+  leaf_door(ev, BATH_T, bx, by, "door_side", SW_BATH_DOOR, "Puerta", cmds { se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true }, block_gap: 1)
+  ev[BIN_T] = trash_can(BIN_T, *TP["bin"])
+  ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
+                                                         page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
   ev
 end
 def ev_(id) = "$game_map.events[#{id}]"

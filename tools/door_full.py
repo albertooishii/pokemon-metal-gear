@@ -7,6 +7,8 @@ hacen de muro y al abrirse se meten en el muro hacia la derecha y dejan el hueco
   door_block: transparente (cierra las otras casillas del hueco mientras la puerta esta cerrada)
   door_wood_l / door_wood_r: las dos hojas de la puerta doble de madera de la sala del Comandante (MGS1: dorada, de nivel 5), con
               plafones y el tirador de laton en el centro; la izquierda se mete en el muro hacia la izquierda
+  door_b1_l / door_b1_r: las dos hojas de acero (las de door_b1, en espejo) de la puerta doble de la sala de tortura (por la que sale
+              Liquid, a la sala de la celda)
 Charset 4x4 de fotogramas de 18x30 de arte (x2; la hoja 18x28 sobre 2 de umbral): filas = cerrada, abriendo, abriendo, abierta (vacia).
 Salida en work/blocks/. Uso: python3 tools/door_full.py"""
 from PIL import Image, ImageDraw
@@ -57,4 +59,6 @@ for kind, name in (("b1", "door_b1"), ("cell", "door_cell"), ("block", "door_blo
     sheet(kind).save(f"work/blocks/{name}.png"); print(name)
 r = sheet("wood", True); r.save("work/blocks/door_wood_r.png")                   # la derecha: el tirador a su izquierda, se abre hacia la derecha
 r.transpose(Image.FLIP_LEFT_RIGHT).save("work/blocks/door_wood_l.png"); print("door_wood_l/r")   # la izquierda, su espejo
+r = sheet("b1", True); r.save("work/blocks/door_b1_r.png")                       # las de acero, igual (el tirador, junto a la otra hoja)
+r.transpose(Image.FLIP_LEFT_RIGHT).save("work/blocks/door_b1_l.png"); print("door_b1_l/r")
 
