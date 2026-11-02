@@ -1,22 +1,25 @@
 #===============================================================================
 # Pokemon Metal Gear: saltito al hablar (como en Blanco/Negro). Norma del autor: en una conversacion entre dos, sin saltitos; salta solo
-# quien la interrumpe, y una sola vez. Automatico: los dos primeros que hablan en la escena empiezan la charla (no saltan); quien habla
-# despues por primera vez la interrumpe y da su saltito, y ya no vuelve a saltar en toda la escena. En el evento, al empezar, quienes pueden
+# quien la interrumpe, y una vez por interrupcion. Automatico: interrumpe quien habla tras haber hablado otros dos desde su ultima frase
+# (o desde el principio, si aun no habia hablado; y si ya habia hablado, tras al menos REST frases de ellos): los dos primeros empiezan la
+# charla y no saltan; mientras dos se turnan, nadie salta; el que llega, o vuelve tras un rato, si. En el evento, al empezar, quienes pueden
 # saltar: script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el); en las escenas serias, sin el sonido del
 # salto: MGTalkHop.cast({ ... }, quiet: true). Quien irrumpe en la escena sin que nadie hablase aun (el soldado de una emboscada), a mano:
 # script "MGTalkHop.hop(id)" antes de su frase. Todo se acaba solo al terminar el evento.
 #===============================================================================
 module MGTalkHop
   SE = ["Player jump", 60]
+  REST = 3                                                             # (frases de otros dos para que quien ya hablo vuelva a interrumpir)
   module_function
 
   def cast(who = nil, snake: true, quiet: false) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @quiet = quiet)
-  def reset = (@cast = @joined = nil)
+  def reset = (@cast = @lines = nil)
 
   def speak(text)
     name = text.to_s[/\A\s*([^:<\\]{1,24}):/, 1]&.strip or return
-    return if (@joined ||= []).include?(name)                          # (ya esta en la charla: no vuelve a saltar)
-    cut_in = @joined.size >= 2; @joined << name                       # (los dos primeros la empiezan; quien llega despues, la interrumpe)
+    @lines ||= []; last = @lines.rindex(name)
+    since = last ? @lines[(last + 1)..] : @lines                       # (lo que han dicho los demas desde su ultima frase)
+    cut_in = since.uniq.size >= 2 && (!last || since.size >= REST); @lines << name
     return if !cut_in || !@cast || !$game_map
     ch = @cast[name] or return
     hop(ch == :player ? $game_player : ch)
@@ -42,6 +45,6 @@ class Scene_Map
   def updateSpritesets(*args)
     __mg_hop_update_spritesets(*args)
     return if $game_system.map_interpreter.running?
-    MGTalkHop.reset if MGTalkHop.instance_variable_get(:@cast) || MGTalkHop.instance_variable_get(:@joined)   # (acabada la escena)
+    MGTalkHop.reset if MGTalkHop.instance_variable_get(:@cast) || MGTalkHop.instance_variable_get(:@lines)   # (acabada la escena)
   end
 end
