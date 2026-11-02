@@ -3,7 +3,7 @@
 # funciones (en Linux y en Game.exe): se llaman con Fiddle (compilado en el motor, sin su parte en Ruby: su last_error=, aqui). Vibran
 # todos los mandos conectados que puedan; sin mando, o si algo falla (otra plataforma), no hace nada.
 #   MGRumble.available?               -> hay un mando conectado que vibra (lo que se dice de el, solo entonces: Naomi, Mantis)
-#   MGRumble.pulse(ms, fuerza = 1.0)  -> una vibracion (fuerza de 0 a 1); MGRumble.stop, la para
+#   MGRumble.pulse(ms, fuerza = 1.0)  -> una vibracion (fuerza de 0 a 1, de MAX); MGRumble.stop, la para
 #   MGRumble.massage                  -> el masaje de Naomi (MGS1: "pon el mando sobre el brazo"), unos 3 s a pulsos; espera a que acabe
 #   MGRumble.shake(segundos)          -> sacudidas sin parar (Mantis moviendo el mando con la mente); espera a que acabe
 # Vibra (como en MGS1): las explosiones (MGMoveAnim :EXPLOSION, el fogonazo de la aturdidora), los golpes que recibe el equipo fuera del
@@ -11,6 +11,7 @@
 # emboscada, las descargas de la tortura, Mantis moviendo el mando y el masaje de Naomi
 #===============================================================================
 module MGRumble
+  MAX = 0.45                                                           # (la fuerza mas alta: al maximo del mando, la culata se pasaba)
   module_function
 
   def sdl
@@ -44,7 +45,7 @@ module MGRumble
   def available? = pads.any? { |pad| (sdl[:has].call(pad) != 0 rescue false) }
 
   def pulse(ms, strength = 1.0)
-    v = (0xFFFF * strength.clamp(0, 1)).round
+    v = (0xFFFF * MAX * strength.clamp(0, 1)).round
     pads.each { |pad| sdl[:rumble].call(pad, v, v, ms) }
   rescue Exception
     nil
