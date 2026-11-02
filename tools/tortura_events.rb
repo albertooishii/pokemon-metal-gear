@@ -209,9 +209,9 @@ def tortura_events
   ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true), gone, again.("snake_atado", through: true)])   # (sin la parte de arriba
   #                                                                       del traje: tools/snake_atado.py)
   cx, cy = TP["console"]                                                       # Liquid, delante de la maquina, mirandole; Ocelot, ante la consola de
-  { LIQUID_T => ["Liquid", "liquid", mx, my + 2], OCELOT_T => ["Ocelot", "ocelot_sin_mano", cx, cy + 1],   #   arriba a la izquierda, y Wolf, ante los
-    WOLF_T => ["Wolf", "sniper_wolf", WOLF_X, cy + 1] }.each do |id, (name, g, x, y)|        #   armarios de arriba a la derecha
-    ev[id] = event(id, name, x, y, [page(graphic: g, dir: 8), gone] + (id == OCELOT_T ? [again.(g, dir: 8)] : []))
+  { LIQUID_T => ["Liquid", "liquid", mx, my + 2, 8], OCELOT_T => ["Ocelot", "ocelot_sin_mano", cx, cy + 1, 8],   #   arriba a la izquierda, y Wolf,
+    WOLF_T => ["Wolf", "sniper_wolf", WOLF_X, cy + 1, 4] }.each do |id, (name, g, x, y, dir)|        #   ante los armarios de arriba a la derecha,
+    ev[id] = event(id, name, x, y, [page(graphic: g, dir: dir), gone] + (id == OCELOT_T ? [again.(g, dir: 8)] : []))   #   mirando hacia la maquina
   end
   # al llegar (la pantalla, aun en negro: las voces de la oscuridad, en el Pasillo): Snake no se ve ni se mueve (esta dentro de la
   # maquina, que no se pisa); se le ve atado. Del negro a la sala desenfocada, en el tono de los recuerdos (MGFlash.wake)
