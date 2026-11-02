@@ -66,8 +66,8 @@ def tortura_events
     say "Wolf: Siempre anteponen la política."
     say "Voz: Exacto. Por eso quieren evitar cualquier filtración acerca de su querida nueva arma nuclear."
     say "Ocelot: Jefe, parece que nuestro amigo se ha despertado."
-    BLINK.each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }   # (y Snake, del todo despierto, pestanea otra vez)
     script "MGFlash.focus"                                        # (ya despierto: enfoca y vuelve el color)
+    BLINK.each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }   # (y Snake, ya enfocado, pestanea otra vez)
     say "Liquid: Definitivamente sí nos parecemos. ¿No opinas así, hermanito?"
     move LIQUID_T, [:turn_down]; wait 6                            # (se vuelve hacia la camara: su presentacion)
     say "Liquid: ¿O debo decir hermano mayor?"
@@ -159,7 +159,8 @@ def tortura_events
     wait 30
     say "Ocelot: Okay. Allá vamos."
     script "MGTorture.session"
-    to_snake = "MGDetour.walk(#{ev_(OCELOT_T)}, #{mx}, #{my + 2}, 2); #{ev_(OCELOT_T)}.turn_up"   # (acabada, Ocelot va del ordenador a
+    to_snake = "MGScene.frame(#{SNAKE_T}, 1); MGDetour.walk(#{ev_(OCELOT_T)}, #{mx}, #{my + 2}, 2); #{ev_(OCELOT_T)}.turn_up"   # (acabada,
+    #                                                                       Snake cierra los ojos y Ocelot va del ordenador a
     if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {     #   delante de la maquina y le habla mirandole)
       if_else("MGTorture.result == :submitted", proc {          # (se rinde: Meryl morira, MGTorture::SW_SUBMIT; el final con Otacon)
         say "Snake: Has... has vencido..."
