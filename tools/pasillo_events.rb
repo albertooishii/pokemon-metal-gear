@@ -240,8 +240,7 @@ def pasillo_events
   # objetos, donde estaban los de MGS1: sus raciones, Raciones; su municion, curativos (Antiparalizador junto a los Voltorb, Antihielo por
   # el viento helado...) y las MT de la zona (docs/objetos.md)
   [[50, 7, 49, ":PARALYZEHEAL", 2],                                               # junto a la puerta 5, al lado del bidon
-   [51, 6, 38, ":ICEHEAL", 2],                                                    # en la esquina de arriba a la izquierda de la tierra helada (en el
-                                                                                  #   cono de un Voltorb: se coge desde arriba)
+   [51, 5, 37, ":ICEHEAL", 2],                                                    # en la esquina de arriba a la izquierda de la sala, fuera de la tierra helada
    [52, 7, 29, ":FULLHEAL", 1], [53, 20, 24, ":SUPERPOTION", 1],                  # en los entrantes de los muros
    [54, 1, 13, ":HYPERPOTION", 1],                                                # arriba a la izquierda, junto a la barandilla
    [55, 3, 8, ":TM66", 1], [56, 10, 8, ":TM28", 1], [57, 18, 8, ":REVIVE", 1]    # bajo la pasarela de Wolf, entre sus pilares
