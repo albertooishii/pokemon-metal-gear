@@ -167,8 +167,14 @@ def tortura_events
         say "Ocelot: Tu hermano... es un hombre increíble. Quién si no podía derribar dos F-16 con un helicóptero Hind."
         say "Ocelot: El proyecto 'Enfant Terrible' no fue un fracaso total. Él es el hombre que podría convertir mi sueño en realidad."
       })
-      script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34   # (le sueltan y se lo llevan a rastras:
-      switch SW_TORTURE_DONE, true; self_switch "A", true      #   a negro; pendiente: la celda)
+      script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34   # (le sueltan y se lo llevan a rastras)
+      switch SW_TORTURE_DONE, true; self_switch "A", true
+      # PROVISIONAL (hasta las escenas de la celda): Snake despierta en la celda, libre y con su puerta abierta, para recorrer el ala.
+      # La entrada de la zona (al cargar partida), la puerta 6: su felpudo
+      cx_, cy_ = (TP["cell"][0] + TP["cell"][2]) / 2, TP["cell"][1] + 1
+      switch SW_CELL_DOOR, true
+      script "p = $game_player; p.moveto(#{cx_}, #{cy_}); p.center(#{cx_}, #{cy_}); p.turn_down; p.transparent = false; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{TP["side_exit"][1].join(", ")}, 4]"
+      script "MGFlash.wash(false, 20)"; wait 24                  # (del negro a la celda)
     })
   }),
   page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
