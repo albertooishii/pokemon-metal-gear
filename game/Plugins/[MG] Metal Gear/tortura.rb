@@ -4,7 +4,8 @@
 # (VIDA, arriba a la izquierda: MGBars) baja sin parar, mas cuanta mas le queda: el boton A, pulsado sin parar, la recupera, y la barra
 # se queda donde la sostiene lo que se pulsa (rapido, alta; despacio, al suelo). Con el boton B, Snake se rinde (como en MGS1: acaba su
 # sufrimiento, pero Meryl morira: SW_SUBMIT, el final con Otacon). Abajo, los dos botones (MGHint), como en MGS1. Con autodisparo
-# (pulsaciones tan regulares que no son de nadie), como en MGS1: Ocelot lo sabe, la vida cae entera y GAME OVER. Si la vida se acaba,
+# (pulsaciones tan regulares que no son de nadie), Ocelot lo sabe: la vida cae entera y GAME OVER (como en The Twin Snakes, con
+# cualquier mando; en MGS1 solo lo detectaba con un mando concreto de PlayStation). Si la vida se acaba,
 # GAME OVER (la pagina G de la escena: al continuar, la tortura otra vez). Entre descargas recobra el aliento.
 #   MGTorture.session -> :survived, :submitted o :dead (y MGTorture.result)
 #===============================================================================
