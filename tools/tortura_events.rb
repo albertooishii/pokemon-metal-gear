@@ -179,7 +179,7 @@ def tortura_events
       # tono de los recuerdos. Ocelot se queda arriba, ante la maquina, viendo como se lo llevan por la puerta doble de abajo (la de Liquid)
       dy0, ly = my + 4, TP["liquid_door"][1]                       # (Snake, dos casillas por debajo de Ocelot, en la columna de la puerta)
       script "MGScene.hide(#{SNAKE_T}); #{ev_(OCELOT_T)}.turn_down"
-      script "p = $game_player; p.moveto(#{mx}, #{dy0}); p.center(#{mx}, #{dy0}); MGScene.show(#{DRAG_T}, 'snake_crouch', #{mx}, #{dy0}, 2)"
+      script "p = $game_player; p.moveto(#{mx}, #{dy0}); p.center(#{mx}, #{dy0}); MGScene.show(#{DRAG_T}, 'snake_arrastrado', #{mx}, #{dy0}, 2)"
       script "MGZoom.on(#{DRAG_T}); MGFlash.wash(true, 40)"; wait 50  # (del negro, a la sala en el tono de los recuerdos: Ocelot arriba, mirandole)
       drag = [:through_on, :walk_anim_off, [:speed, 2]]
       move_nowait DRAG_T, drag + [:down] * (ly - dy0 - 2); move -1, [:through_on, [:speed, 2]] + [:down] * (ly - dy0 - 2)
