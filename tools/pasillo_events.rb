@@ -25,7 +25,7 @@ HURT = "meryl_herida"                     # Meryl tendida, herida (tools/meryl_m
 DIRS = { [0, 1] => :down, [0, -1] => :up, [1, 0] => :right, [-1, 0] => :left }
 AMBUSH_PASS, AMBUSH_GUARDS, AMBUSH_POKE, SNPOKE_PASS, DRAG_PASS = 40, [41, 42], [43, 44], 45, 46   # (la emboscada: los soldados, sus Pokemon, el
                                                                                                    #   de Snake y Snake arrastrado)
-AMBUSH_MONS = %w[SNEASEL MACHOKE]          # (el de la derecha, el Machoke, es el que le derriba)
+AMBUSH_MONS = %w[SNEASEL MACHOKE]          # (los de los soldados Gamma y Zeta: PBS, tools/pbs.rb)
 
 def pasillo_events
   ev = {}
@@ -158,10 +158,10 @@ def pasillo_events
   ev[28] = event(28, "Snake", 0, 0, [page(through: true)])       # (Snake, a cubierto mientras se maneja al Pokemon: MGPokeRun::STAND)
   # la emboscada de la puerta 6 (MGS1, cap. 14, guion 3262-3334): vencida Wolf, al pisar la franja de delante del edificio (Snake se acerca
   # a la puerta). Suben corriendo por la carretera, desde fuera de la pantalla, dos soldados (de negro y verde oliva, como
-  # en MGS1), que al llegar sacan a su Pokemon delante (alli, sus fusiles); Snake se gira y saca el suyo. A negro, y llega Wolf despacio por la
+  # en MGS1), que al llegar sacan a su Pokemon delante (alli, sus fusiles); Snake se gira y saca el suyo: combate doble contra los dos, un
+  # Pokemon cada uno (si pierde, GAME OVER y otra vez delante de la puerta); vencidos, recogen a los suyos. A negro, y llega Wolf despacio por la
   # izquierda, con su Inteleon delante, hasta quedar entre los dos soldados: Snake recoge a su Pokemon (en MGS1 tira el arma); al decir quien
-  # es, su presentacion. Recoge al suyo y se le acerca cara a cara: le araña. El Machoke de un soldado le da un Golpe Karate en la nuca (en
-  # MGS1, la culata) y Snake cae; fundido a blanco, "Llevaoslo", y se le ve arrastrado por la carretera en primer plano, pegado abajo, sin
+  # es, su presentacion. Recoge al suyo y se le acerca cara a cara: le araña. Un soldado le da con la culata en la nuca (MGS1) y Snake cae; fundido a blanco, "Llevaoslo", y se le ve arrastrado por la carretera en primer plano, pegado abajo, sin
   # que se vea quien le lleva (MGZoom), con el tono de los recuerdos (MGFlash.wash). A negro, las voces, y despierta atado en la sala de
   # tortura (tortura_events.rb). Saltito solo del soldado, que interrumpe, sin sonido (escena seria)
   ax, ay = PP["door6"][0], PP["door6"][1] + 1
@@ -184,6 +184,11 @@ def pasillo_events
     wait 30; move -1, [:turn_down]; wait 20                       # (se gira despacio y saca al suyo)
     script "MGScene.send_out(#{SNPOKE_PASS}, MGScene.follower($player.first_able_pokemon), #{ax}, #{ay + 1}, 2)"
     wait 30
+    script "MGGenome.battle = 'interior'; $PokemonGlobal.mg_entrance = [#{PASILLO}, #{ax}, #{ay + 2}, 8]; setBattleRule('1v2') if !pbCanDoubleBattle?"
+    if_else('TrainerBattle.start(:GENOMESOLDIER, "Gamma", :GENOMESOLDIER, "Zeta")', proc {
+      script "MGGenome.battle = nil"; wait 10
+      script "MGScene.recall(#{p1}); MGScene.recall(#{p2})"; wait 30  # (vencidos: recogen a los suyos)
+    }, proc { script "MGGenome.battle = nil; MGTalkHop.reset"; exit_event })   # (perdido: tras el GAME OVER, la emboscada otra vez)
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 26
     script "MGScene.show(#{WOLF_PASS}, 'sniper_wolf', #{ax - 17}, #{wy}, 6); MGScene.show(#{INTELEON_PASS}, 'Followers/INTELEON', #{ax - 15}, #{wy}, 6)"
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 20
@@ -208,8 +213,8 @@ def pasillo_events
     say "Wolf: ¿Sabes...? He dejado mi marca en ti... no lo olvidaré. Hasta matarte, será en todo lo que piense."
     move WOLF_PASS, [:dir_fix_on, [:speed, 3], :down]             # (ella se aparta un paso, sin darle la espalda)
     script "$game_map.events[#{WOLF_PASS}].instance_variable_set(:@direction_fix, false)"
-    move p2, [[:speed, 4]] + [:up] * (gy - 2 - ay) + [:left]       # (el Machoke, por detras: a su lado)
-    script "pbSEPlay('Cries/#{AMBUSH_MONS[1]}'); pbSEPlay('Anim/PRSFX- Karate Chop1'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 6); $game_screen.start_shake(6, 24, 8)"
+    move g2, [[:speed, 4]] + [:up] * (gy - ay) + [:left]             # (el soldado de la derecha, por detras: a su lado, y la culata)
+    script "pbSEPlay('Anim/PRSFX- Karate Chop1'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 6); $game_screen.start_shake(6, 24, 8)"
     wait 6; script "$game_player.mg_set_crouch(true)"; se "Battle damage super"   # (cae al suelo)
     wait 40
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 30)"; wait 40

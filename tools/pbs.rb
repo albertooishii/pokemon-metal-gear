@@ -346,6 +346,14 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = HOUNDOUR,13
   Pokemon = ZUBAT,14
   #-------------------------------
+  [GENOMESOLDIER,Gamma]
+  LoseText = Da igual... de aquí no vas a salir.
+  Pokemon = SNEASEL,26
+  #-------------------------------
+  [GENOMESOLDIER,Zeta]
+  LoseText = Ríete ahora, intruso...
+  Pokemon = MACHOKE,26
+  #-------------------------------
   [OCELOT,Ocelot]
   LoseText = Mmm, no está nada mal...
   Pokemon = SHINX,12
