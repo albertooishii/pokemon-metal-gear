@@ -148,6 +148,9 @@ def tortura_events
   page(self_sw: "T", trigger: 3, list: cmds {
     script "#{tied}; MGScene.frame(#{SNAKE_T}, 0); MGScene.hide(#{LIQUID_T}); MGScene.hide(#{WOLF_T})"
     wait 30
+    say "Ocelot: Las reglas son sencillas. Pulsa el botón A sin parar para aguantar la corriente."   # (como en MGS1; el guion en
+    say "Ocelot: Si no puedes más, pulsa el botón B y date por vencido. Pero ya sabes lo que le pasará a la chica."   #   espanol se las salta)
+    say "Ocelot: Y ni se te ocurra usar el autodisparo. Lo notaría."
     say "Ocelot: Okay. Allá vamos."
     script "MGTorture.session"
     if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {
