@@ -78,6 +78,7 @@ class Floor:
         self.upper, self.up_bits, self.stairs = set(), {}, set()
         self.edge_bits = {}                                                     # suelo con un borde que no se cruza (barandilla): casilla -> bits
         self.crawl = set()                                                      # huecos por los que solo se pasa gateando (etiqueta :Crawl)
+        self.crawl_edges = {}                                                   # (sus lados cerrados: bajo un catre horizontal, arriba y abajo)
         self.ice = set()                                                        # hielo que resbala (etiqueta :Ice, como en Pokemon)
         self.prints = set()                                                     # suelo que deja huellas sin ser nieve (etiqueta :Prints)
         self.up = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))
@@ -253,7 +254,7 @@ class Floor:
     def cot(self, x, y, horizontal=False):                                      # catre de acero en 3/4 (1x2, en vertical): colchon con almohada y manta oliva, larguero
         if horizontal: return self.cot_h(x, y)                                  #   de frente y patas con el hueco en sombra (el de las celdas del B1; se descansa en el)
         R = self.R
-        X0, X1, Y0, Y1 = x * A + 1, (x + 1) * A - 1, y * A - 3, (y + 2) * A - 2
+        X0, X1, Y0, Y1 = x * A, (x + 1) * A, y * A - 3, (y + 2) * A - 2              # (de lado a lado de la casilla: Snake, debajo, no asoma por el borde)
         R(X0 + 1, Y1 - 1, X1 + 1, Y1 + 3, (8, 12, 22, 95))                      # sombra en el suelo
         R(X0, Y0, X1, Y1 - 8, "#5d666c"); R(X0, Y0, X1, Y0 + 1, "#86909a")      # marco (canto con luz)
         R(X0 + 1, Y0 + 2, X1 - 1, Y1 - 9, "#b9b7a8"); R(X0 + 1, Y0 + 2, X1 - 1, Y0 + 3, "#d3d1c2")   # colchon
@@ -265,11 +266,17 @@ class Floor:
         R(X0, Y1 - 8, X1, Y1 - 4, "#4f585f"); R(X0, Y1 - 8, X1, Y1 - 7, "#727c84")  # larguero de frente
         R(X0 + 2, Y1 - 4, X1 - 2, Y1, "#1d2226")                                    # hueco en sombra
         for lx in (X0, X1 - 2): R(lx, Y1 - 4, lx + 2, Y1, "#3f474d")               # patas
-        self.blocked.update(cells(x, y, x, y + 1))
+        self.blocked.add((x, y)); self.pri[(x, y)] = 2; self.under_cot({(x, y + 1)})   # (debajo, solo por la de los pies: tumbado, la
+                                                                                #   cabeza bajo la almohada, que le tapa; si no, asomaba por el muro)
+
+    def under_cot(self, cs, sides_only=False):                                  # debajo de un catre se mete Snake gateando (MGS1: se esconde de los
+        self.crawl |= cs; self.pri.update({c: 1 for c in cs})                   #   guardias, :Crawl), tapado por el; en uno horizontal, solo por los
+        if sides_only:                                                          #   lados (de frente, tumbado, es mas alto que el y le asomaba la cabeza)
+            for c in cs: self.crawl_edges[c] = 1 | 8
 
     def cot_h(self, x, y):                                                      # el mismo catre, en horizontal (2x1): la almohada a la derecha, la manta
         R = self.R                                                              #   a la izquierda con su doblez hacia la almohada; larguero y patas delante
-        X0, X1, Y0, Y1 = x * A + 1, (x + 2) * A - 1, y * A - 6, (y + 1) * A - 2
+        X0, X1, Y0, Y1 = x * A, (x + 2) * A, y * A - 7, (y + 1) * A - 2           # (de lado a lado y 1 px mas alto: Snake, debajo, no asoma)
         R(X0 + 1, Y1 - 1, X1 + 1, Y1 + 3, (8, 12, 22, 95))                      # sombra en el suelo
         R(X0, Y0, X1, Y1 - 8, "#5d666c"); R(X0, Y0, X1, Y0 + 1, "#86909a")      # marco (canto con luz)
         R(X0 + 1, Y0 + 2, X1 - 1, Y1 - 9, "#b9b7a8"); R(X0 + 1, Y0 + 2, X1 - 1, Y0 + 3, "#d3d1c2")   # colchon
@@ -281,7 +288,7 @@ class Floor:
         R(X0, Y1 - 8, X1, Y1 - 4, "#4f585f"); R(X0, Y1 - 8, X1, Y1 - 7, "#727c84")  # larguero de frente
         R(X0 + 2, Y1 - 4, X1 - 2, Y1, "#1d2226")                                    # hueco en sombra
         for lx in (X0, X0 + A - 1, X1 - 2): R(lx, Y1 - 4, lx + 2, Y1, "#3f474d")   # patas
-        self.blocked.update(cells(x, y, x + 1, y)); self.high.update({(x, y - 1), (x + 1, y - 1)})
+        self.under_cot(cells(x, y, x + 1, y), sides_only=True); self.high.update({(x, y - 1), (x + 1, y - 1)})
 
     def toilet(self, x, y):                                                     # vater de porcelana mate en 3/4 contra la pared de arriba: cisterna, taza
         R, d, C = self.R, self.d, self.C                                        #   ovalada y pie con su sombra
@@ -487,9 +494,9 @@ class Floor:
             pri = max(pri, self.pri.get((x, y), 0))
             if (x, y) in self.ledges: return (LEDGE, pri, 1)
             if (x, y) in self.stairs: return (SIDES, pri, 0)
-            if (x, y) in self.crawl: return (0, pri, CRAWL)
+            if (x, y) in self.crawl: return (self.crawl_edges.get((x, y), 0), pri, CRAWL)
             return (self.edge_bits.get((x, y), 0) if (x, y) in walk else 15, pri, 0)
-        def gnd_attr(x, y): return (LEDGE, 0, 1) if (x, y) in self.ledges else (0, 0, CRAWL) if (x, y) in self.crawl else \
+        def gnd_attr(x, y): return (LEDGE, 0, 1) if (x, y) in self.ledges else (self.crawl_edges.get((x, y), 0), 0, CRAWL) if (x, y) in self.crawl else \
                      (0, 0, ICE) if (x, y) in self.ice and (x, y) in walk else \
                      (0, 0, PRINTS) if (x, y) in self.prints and (x, y) in walk else \
                      (self.edge_bits.get((x, y), 0), 0, 0) if (x, y) in walk else (15, 0, 0)

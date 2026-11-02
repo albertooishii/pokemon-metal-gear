@@ -96,7 +96,12 @@ module MGBehind
   def clip(spr, ch)
     m = $game_map
     return if !m || !spr.bitmap || spr.src_rect.width <= Game_Map::TILE_WIDTH || !(cx = covered_x(ch))
-    trim(spr, cx) { |nx| solid?(m, nx, ch.y) }
+    if (m.terrain_tag(cx, ch.y).id == :Crawl rescue false)                    # gateando bajo algo (un catre): por los lados que no se pisan (un
+      trim(spr, cx, 2) { |nx| m.valid?(nx, ch.y) && !m.passable?(nx, ch.y, 0) } #   muro, aunque tape), y 2 px hacia dentro y 4 por abajo (lo que le
+      spr.src_rect.height -= 4                                                  #   tapa no llega al borde de la casilla: se le veia entre medias)
+    else
+      trim(spr, cx) { |nx| solid?(m, nx, ch.y) }
+    end
   end
   def solid?(m, x, y) = m.valid?(x, y) && !m.passable?(x, y, 0) && prio(m, x, y) == 0
   # la sombra, ovalada y algo mas ancha y mas baja que la casilla, no se sale sobre un muro o un mueble (sin prioridad) de al lado o de
@@ -109,14 +114,14 @@ module MGBehind
     s.src_rect.height -= over if over > 0 && solid?(m, cx, cy + 1)
   end
   # (recorta a la columna cx lo que sobresale del sprite por cada lado en que el bloque lo pide, con la casilla de ese lado)
-  def trim(spr, cx)
+  def trim(spr, cx, inset = 0)                                                     # (inset: px hacia dentro de la casilla)
     left = MGMoveAnim.tile_screen(cx, 0)[0] - 16                                   # (la casilla, en pantalla)
     x0 = spr.x - spr.ox
-    if (cut = left - x0) > 0 && yield(cx - 1)
+    if (cut = left + inset - x0) > 0 && yield(cx - 1)
       spr.src_rect.x += cut; spr.src_rect.width -= cut; spr.x += cut
       x0 += cut
     end
-    over = x0 + spr.src_rect.width - (left + Game_Map::TILE_WIDTH)
+    over = x0 + spr.src_rect.width - (left + Game_Map::TILE_WIDTH - inset)
     spr.src_rect.width -= over if over > 0 && yield(cx + 1)
   end
 end
