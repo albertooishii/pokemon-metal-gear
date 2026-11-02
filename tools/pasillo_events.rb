@@ -213,6 +213,7 @@ def pasillo_events
     wait 40
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 30)"; wait 40
     say "Wolf: Lleváoslo."
+    script "MGGear.take"                                           # (le requisan el equipo: sus Pokemon y su mochila, al maletin de la sala de tortura)
     # arrastrado por la carretera, tumbado boca abajo y sin mover brazos ni piernas, en primer plano y pegado abajo (quien le lleva queda
     # fuera): del blanco al tono de los recuerdos y, a medio camino, a negro. Es un actor (a Snake, una ruta le pone de pie: tumbarse.rb);
     # Snake, oculto, va con el (la camara)

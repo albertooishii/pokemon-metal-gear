@@ -10,7 +10,8 @@
 #     Wolf sale por la salida de la derecha (como en B/N, con su corredera de nivel 6: Room.side_exit, tools/door_side.py).
 #   - Despues, la tortura (tortura.rb): cuatro descargas; aguanta (Ocelot le deja, se lo llevan) o se rinde (Meryl morira); si muere,
 #     GAME OVER y otra vez.
-#   - Pendiente: la celda (y la segunda tortura) y el maletin con las cosas de Snake (de momento, solo se ve).
+#   - El maletin con su equipo (sus Pokemon y su mochila, requisados al capturarle: MGGear, tortura.rb): al abrirlo, lo recupera.
+#   - Pendiente: la celda (y la segunda tortura) y la fuga.
 require_relative "evlib"
 require_relative "b1_events"              # B1, B1P (su puerta 6 da a la salida de la derecha)
 TORTURA = 100
@@ -19,17 +20,19 @@ WOLF_X = 12                                          # (Wolf, ante el armario de
 SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 7
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
+SW_TORTURE_DONE = 199                               # (acabada la tortura: se lo llevan a la celda y la sala se queda sin nadie)
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 
 def tortura_events
   ev = {}
   mx, my = TP["machine"]
-  ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true)])   # (sin la parte de arriba del traje: tools/snake_atado.py)
+  gone = page(switch: SW_TORTURE_DONE, through: true)                         # (acabada la tortura, ya no estan)
+  ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true), gone])   # (sin la parte de arriba del traje: tools/snake_atado.py)
   cx, cy = TP["console"]                                                       # Liquid, delante de la maquina, mirandole; Ocelot, ante la consola de
   { LIQUID_T => ["Liquid", "liquid", mx, my + 2], OCELOT_T => ["Ocelot", "ocelot_sin_mano", cx, cy + 1],   #   arriba a la izquierda, y Wolf, ante los
     WOLF_T => ["Wolf", "sniper_wolf", WOLF_X, cy + 1] }.each do |id, (name, g, x, y)|        #   armarios de arriba a la derecha
-    ev[id] = event(id, name, x, y, [page(graphic: g, dir: 8)])
+    ev[id] = event(id, name, x, y, [page(graphic: g, dir: 8), gone])
   end
   # al llegar (la pantalla, aun en negro: las voces de la oscuridad, en el Pasillo): Snake no se ve ni se mueve (esta dentro de la
   # maquina, que no se pisa); se le ve atado. Del negro a la sala desenfocada, en el tono de los recuerdos (MGFlash.wake)
@@ -151,13 +154,23 @@ def tortura_events
         say "Ocelot: El proyecto 'Enfant Terrible' no fue un fracaso total. Él es el hombre que podría convertir mi sueño en realidad."
       })
       script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34   # (le sueltan y se lo llevan a rastras:
-      self_switch "A", true                                      #   a negro; pendiente: la celda)
+      switch SW_TORTURE_DONE, true; self_switch "A", true      #   a negro; pendiente: la celda)
     })
   }),
   page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
   page(self_sw: "A")])
-  # el maletin con las cosas de Snake (MGS1: de tapa roja), al fondo a la izquierda, contra la pared, entre la consola y la maquina
-  ev[CASE_T] = event(CASE_T, "Maletin de Snake", cx + 2, cy - 1, [page(graphic: "chest_snake")])
+  # el maletin con el equipo de Snake (MGS1: "todo su equipo se encuentra en una caja en un rincon de la sala de tortura"; aqui, de tapa
+  # roja), al fondo a la izquierda, contra la pared, entre la consola y la maquina: al abrirlo, lo recupera todo (MGGear, tortura.rb)
+  ev[CASE_T] = event(CASE_T, "Maletin de Snake", cx + 2, cy - 1, [
+    page(graphic: "chest_snake", dir: 2, list: cmds {
+      if_else("MGGear.taken?", proc {
+        se "Door enter"; move(CASE_T, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])
+        script "MGGear.give_back; pbMEPlay('Item get')"
+        say "¡Has recuperado todo tu equipo: tus Pokémon y tu mochila!"
+        self_switch "A", true
+      }, proc { say "Está vacío." })
+    }),
+    page(graphic: "chest_snake", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
   # la corredera (tools/door_side.py), de nivel 6, al B1 (su puerta 6, en el muro izquierdo junto al ascensor: MGS1): se sale andando hacia
   # ella desde el felpudo (como en B/N); la otra casilla del hueco, transparente, hace lo mismo
   use = cmds {

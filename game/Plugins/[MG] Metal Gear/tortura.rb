@@ -75,3 +75,30 @@ module MGTorture
     tick while System.uptime - t0 < secs
   end
 end
+
+#===============================================================================
+# El equipo de Snake (MGS1): Ocelot se lo requisa al capturarle (la emboscada de la puerta 6, tools/pasillo_events.rb: sus Pokemon y su
+# mochila, con lo registrado al boton Select) y lo guarda en su maletin, en un rincon de la sala de tortura; al abrirlo tras la fuga,
+# lo recupera todo (junto con lo que haya cogido entretanto).
+#===============================================================================
+module MGGear
+  module_function
+  def taken? = !$PokemonGlobal.mg_gear.nil?
+  def take
+    return if taken?
+    $PokemonGlobal.mg_gear = [$player.party, $bag]
+    $player.party = []; $bag = PokemonBag.new
+  end
+  def give_back
+    return if !taken?
+    party, bag = $PokemonGlobal.mg_gear
+    $bag.pockets.each { |p| p&.each { |it, n| bag.add(it, n) } }
+    $player.party = party + $player.party; $bag = bag
+    $PokemonGlobal.mg_gear = nil
+    MGReady.sweep
+  end
+end
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_gear                                              # [equipo, mochila] requisados (MGGear)
+end
