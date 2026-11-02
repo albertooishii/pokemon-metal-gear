@@ -30,14 +30,16 @@ mid = (ys.min() + ys.max()) // 2 + 2
 ta[mid:, :, :3] = np.where(ta[mid:, :, 3:4] > 0, [196, 210, 206], ta[mid:, :, :3])   # (la mitad de abajo, gris, como en el kit)
 card.alpha_composite(Image.fromarray(ta))
 card.save(OUT + "card.png")
-# jefes (en orden): nombre que se ve y busto (centro x, arriba y y ancho del recorte de la cabeza, en sus pixeles)
-BOSSES = [("OCELOT", (45, 4, 40)), ("NINJA", (52, 4, 40)), ("MANTIS", (51, 0, 40)), ("WOLF", None), ("RAVEN", (62, 0, 40)),
+# jefes (en orden): nombre que se ve y busto (centro x, arriba y y ancho del recorte de la cabeza, en sus pixeles); BUST, si su
+# busto se llama distinto (el de su presentacion VS)
+BUST = {"WOLF": "SNIPERWOLF"}
+BOSSES = [("OCELOT", (45, 4, 40)), ("NINJA", (52, 4, 40)), ("MANTIS", (51, 0, 40)), ("WOLF", (53, 2, 40)), ("RAVEN", (62, 0, 40)),
           ("LIQUID", None)]                                              # (FOX-HOUND, con el Ninja en vez de Decoy Octopus)
 shape = Image.open(K + "leaderfaces.png").convert("RGBA").crop((0, 0, 64, 150)).getchannel("A")
 def strip(name, crop):
     out = Image.new("RGBA", (64, 150), (0, 0, 0, 255))
     if crop:
-        cx, top, w = crop; t = Image.open(f"game/Graphics/Trainers/busts/{name}.png").convert("RGBA")
+        cx, top, w = crop; t = Image.open(f"game/Graphics/Trainers/busts/{BUST.get(name, name)}.png").convert("RGBA")
         out.alpha_composite(t.crop((cx - w // 2, top, cx - w // 2 + w, top + w * 150 // 64)).resize((64, 150), Image.NEAREST))
     else:
         out = Image.new("RGBA", (64, 150), (30, 50, 48, 255)); ImageDraw.Draw(out).text((32, 52), "?", font=F(48), fill=(66, 98, 94), anchor="ma")
@@ -51,5 +53,5 @@ for name, crop in BOSSES:
 v = Image.new("RGBA", (1034, 384), (0, 0, 0, 255)); bg = Image.open(OUT + "bg.png").convert("RGBA")
 v.alpha_composite(bg); v.alpha_composite(bg, (522, 0)); v.alpha_composite(card, (8, 24))
 for i, (name, crop) in enumerate(BOSSES):
-    key = name.replace(" ", ""); v.alpha_composite(Image.open(OUT + f"strip_{key}{'' if name in ('OCELOT', 'NINJA', 'RAVEN') else '_off'}.png"), (522 + i * 64, 100))
+    key = name.replace(" ", ""); v.alpha_composite(Image.open(OUT + f"strip_{key}{'' if name in ('OCELOT', 'NINJA', 'MANTIS') else '_off'}.png"), (522 + i * 64, 100))
 v.save("work/capturas/ficha_juego.png"); print("ficha lista")
