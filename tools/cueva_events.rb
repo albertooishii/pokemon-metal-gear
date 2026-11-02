@@ -122,7 +122,7 @@ def cueva_events
   ev[53] = zone_call(53, "Encuentro", "$game_switches[#{SW_CAVE_IN}] && !$game_switches[#{SW_CAVE_EXIT}] && $game_player.y <= #{oy + 4} && #{room}", cmds {
     script "MGScene.circle(51)"                                       # (el lobo le da una vuelta, con su corazon, y vuelve al corro)
     script "MGScene.face(50); $game_map.events[50].turn_toward_player"
-    say "Meryl: Snake, ¿qué ha pasado? Creía que eras bueno con los perros."
+    say "Meryl: Snake, ¿qué ha pasado? Creía que eras bueno con los Mightyena."
     script "$game_map.events[50].turn_left; MGScene.recall(54)"       # (guarda a su Arcanine)
     wait 10
     script "e = $game_map.events[50]; p = $game_player; e.through = true; MGDetour.walk(e, p.x, p.y + 1); e.turn_up"   # (y se le pone detras

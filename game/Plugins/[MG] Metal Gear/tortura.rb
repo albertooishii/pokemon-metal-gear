@@ -144,3 +144,58 @@ end
 class PokemonGlobalMetadata
   attr_accessor :mg_gear                                              # [equipo, mochila] requisados (MGGear)
 end
+
+#===============================================================================
+# La fuga de la celda (MGS1, cap. 17; la escena: tools/tortura_events.rb), tras la visita de Otacon, de tres maneras: el Ketchup (usado
+# dentro de la celda: Snake se tumba en el "charco de sangre" y Johnny entra), esconderse bajo el catre un rato (Johnny, al no verle,
+# entra a buscarle: la pista de Naomi, "¿Por que no intentas desaparecer?") o esperar mucho (el Ninja deja a Johnny en el suelo y abre).
+#===============================================================================
+module MGCell
+  CELL = [5, 21, 11, 25]                                               # la celda (tools/blocks/tortura_blocks.py, CELL)
+  JOHNNY = 26                                                          # (tortura_events.rb, JOHNNY_T)
+  SW_VISIT, SW_OPEN = 206, 202                                         # la visita de Otacon, hecha; la celda, abierta
+  HIDE_SECS = 4.0                                                      # escondido bajo el catre, lo que tarda Johnny en echarle en falta
+  module_function
+
+  def in_cell?(x = $game_player.x, y = $game_player.y) = x.between?(CELL[0], CELL[2]) && y.between?(CELL[1], CELL[3])
+  def johnny = $game_map.events[JOHNNY]
+  def ready? = $game_map&.map_id == 100 && $game_switches[SW_VISIT] && !$game_switches[SW_OPEN] && MGGear.taken? && in_cell?
+  def under? = ($game_map.terrain_tag($game_player.x, $game_player.y).id == :Crawl rescue false)
+
+  # escondido bajo el catre, quieto o no, sin una escena en marcha: cuanto lleva (Johnny no le ve)
+  def hidden_long?
+    return (@since = nil; false) if !ready? || !under? || pbMapInterpreterRunning?
+    @since ||= System.uptime
+    System.uptime - @since >= HIDE_SECS
+  end
+
+  # una casilla libre de la celda junto a Snake (o a quien sea), donde se pone Johnny
+  def beside(ch = $game_player)
+    [[0, -1], [-1, 0], [1, 0], [0, 1]].map { |dx, dy| [ch.x + dx, ch.y + dy] }.find do |x, y|
+      in_cell?(x, y) && $game_map.passable?(x, y, 0) && !$game_map.terrain_tag(x, y).id.equal?(:Crawl) &&
+        $game_map.events.each_value.none? { |e| e.x == x && e.y == y && !e.through }
+    end || [ch.x, ch.y - 1]
+  end
+
+  def scene(name) = $game_map.events.each_value.find { |e| e.name == name }
+
+  # Snake y Johnny, cara a cara (en el sitio)
+  def face_off
+    p, e = $game_player, johnny
+    dx, dy = e.x - p.x, e.y - p.y
+    d = dx.abs > dy.abs ? (dx > 0 ? 6 : 4) : (dy > 0 ? 2 : 8)
+    p.turn_generic(d); e.turn_generic(10 - d)
+  end
+end
+
+# el Ketchup: dentro de la celda, tras la visita de Otacon, se usa (Snake se tumba en su "charco de sangre"); si no, nada
+ItemHandlers::UseInField.add(:KETCHUP, proc { |_item|
+  e = MGCell.scene("Fuga con ketchup")
+  if !e || !MGCell.ready? || MGCell.under?
+    pbMessage(_INTL("Ahora no es el momento de usar esto."))
+    next false
+  end
+  $game_self_switches[[$game_map.map_id, e.id, "K"]] = true
+  $game_map.need_refresh = true
+  next true
+})

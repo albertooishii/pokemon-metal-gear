@@ -31,6 +31,9 @@ TORT2_T, SW_TORTURE2, SW_TORTURE2_DONE = 27, 204, 205              # la segunda 
 TORT2_WAIT = 1200                                                  # (en la celda, un minuto despues de la llamada: Johnny recibe el aviso)
 OTA_T, VISIT_T, SW_OTACON_VISIT, SW_JOHNNY_OUT = 28, 29, 206, 207  # la visita de Otacon (MGS1, cap. 17): el, su escena; hecha; Johnny, en el aseo
 VISIT_WAIT = 600                                                   # (medio minuto despues de la llamada de Naomi: a Johnny le duele el estomago)
+KETCH_T, HIDE_T, NINJA_T, STAIN_T, NINJA_ACT = 30, 31, 32, 33, 34  # la fuga (MGS1, cap. 17): con el Ketchup, escondido bajo el catre o el Ninja;
+SW_KETCHUP, SW_JOHNNY_KO = 208, 209                                #   la mancha del ketchup; Johnny en el suelo (el Ninja)
+NINJA_WAIT = 3600                                                  # (tres minutos en la celda tras la visita de Otacon: llega el Ninja)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
 SW_TORTURE_DONE = 199                               # (acabada la tortura: se lo llevan a la celda y la sala se queda sin nadie)
@@ -205,6 +208,27 @@ end
 # Johnny da un saltito (si iba andando, al acabar el paso: MGTalkHop.hop no salta a quien anda)
 def johnny_hop = script("e = #{ev_(JOHNNY_T)}; (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving?; MGTalkHop.hop(e)")
 
+# la fuga: Johnny entra en la celda (corre a su puerta, la abre y va a "x, y": codigo de Ruby, junto a Snake por defecto)
+def johnny_into_cell(to = "*MGCell.beside")
+  dx, dy = TP["cell_door"]
+  script "e = MGCell.johnny; e.lock; e.through = true; MGDetour.walk(e, #{dx}, #{dy - 1}, 5); e.turn_down"
+  se "Door enter"; move CELL_T, OPEN_LEAF
+  script "MGDetour.walk(MGCell.johnny, #{to}, 4)"
+end
+
+# y, cara a cara con Snake, le vuelve el dolor de estomago (MGS1): se va corriendo al aseo, por la puerta doble, y deja la celda abierta
+def johnny_runs_off
+  gx, gy = TP["liquid_door"][0] + 1, TP["liquid_door"][1]
+  johnny_hop
+  say "Soldado: ¡Agh! ¡Otra vez no...! ¡Mi estómago! ¡Mierda!"
+  script "e = MGCell.johnny; MGDetour.walk(e, #{gx}, #{gy + 1}, 5); e.turn_up"
+  se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
+  move JOHNNY_T, [:through_on, [:speed, 5], :up, :up]
+  switch SW_JOHNNY_OUT, true; script "MGCell.johnny.unlock"
+  se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+  switch SW_CELL_DOOR, true                                        # (la celda, abierta: ya puede salir)
+end
+
 def tortura_events
   ev = {}
   mx, my = TP["machine"]
@@ -269,7 +293,7 @@ def tortura_events
     script "#{ev_(LIQUID_T)}.turn_up"; wait 6; move LIQUID_T, [[:speed, 2], :up]   # (se vuelve hacia Snake y se le acerca un paso)
     say "Ocelot: ¿Y tú qué dices? ¿Te quedas al espectáculo?"
     say "Wolf: No me interesa. Iré a alimentar a la familia."
-    say "Ocelot: Prefieres tus lobos a mi espectáculo, ¿eh?"
+    say "Ocelot: Prefieres tus Mightyena a mi espectáculo, ¿eh?"
     say "Liquid: Ocelot, no la cagues como con el Jefe."
     say "Ocelot: Tranquilo, solo fue un accidente. No creía que un chupatintas como él fuese un tipo duro."
     say "Liquid: Pero sus defensas mentales se reforzaron con hipnoterapia."
@@ -441,7 +465,8 @@ def tortura_events
   ev[JOHNNY_T] = event(JOHNNY_T, "Johnny Golpes(5,30)", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
                                                                 page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, speed: 2, freq: 6, list: hush),
                                                              page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE2),   # (en la segunda tortura, quieto en
-                                                             page(switch: SW_JOHNNY_OUT, through: true)])   #   su puesto: ni se cuela en el arrastre ni salta al
+                                                             page(graphic: "genome_down", dir: 2, switch: SW_JOHNNY_KO, step_anime: true, dir_fix: true, through: true),   # (en el suelo,
+                                                             page(switch: SW_JOHNNY_OUT, through: true)])   #   vestido: el Ninja) (en la segunda tortura, quieto en su puesto: ni se cuela en el arrastre ni salta al
   #                                                                       despertar Snake, con la foto desenfocada fija; en el aseo, no esta)
   # la segunda tortura (MGS1, cap. 16): un minuto despues de la llamada (en el menu no cuenta), Johnny recibe el aviso por radio: se para,
   # se vuelve hacia Snake y se lo dice. A negro: Snake, atado otra vez a la maquina (SW_TORTURE2), y Ocelot delante de el, mirandole, como
@@ -569,7 +594,7 @@ def tortura_events
       say "Snake: ¿Por qué?"
       say "Otacon: No sé por qué, pero ella me trata bien."
       say "Snake: Eso me suena al síndrome de Estocolmo."
-      say "Otacon: Me encargaba aquí de los perros. Cuando llegaron los terroristas, pensaban acabar con todos. Pero Sniper Wolf lo impidió. Incluso me dejaba alimentarlos a veces. A ella le gustan. Debe de ser una buena persona. No le hagas daño."
+      say "Otacon: Me encargaba aquí de los Mightyena. Cuando llegaron los terroristas, pensaban acabar con todos. Pero Sniper Wolf lo impidió. Incluso me dejaba alimentarlos a veces. A ella le gustan. Debe de ser una buena persona. No le hagas daño."
       say "Snake: ¡Despierta, idiota! ¡Ella es la que le disparó a Meryl!"
       say "Otacon: Bien, no puedo hacer más."
       say "Snake: ¡Piensan lanzar una bomba nuclear! ¡Y debo impedírselo!"
@@ -594,6 +619,75 @@ def tortura_events
       switch SW_OTACON_VISIT, true; self_switch "A", true
     }),
     page(self_sw: "A")])
+
+  # la fuga de la celda (MGS1, cap. 17), tras la visita de Otacon (MGCell, tortura.rb), de tres maneras:
+  #   - el Ketchup (usado en la celda): Snake se tumba en su "charco de sangre"; Johnny lo ve, entra, Snake se levanta de un salto y,
+  #     cara a cara, a Johnny le vuelve el dolor de estomago y se va corriendo al aseo, dejando la celda abierta
+  #   - escondido bajo el catre un rato (la pista de Naomi: "¿Por que no intentas desaparecer?"): Johnny no le ve, entra a buscarle,
+  #     Snake sale y lo mismo
+  #   - tres minutos en la celda: el Ninja deja a Johnny en el suelo y abre la celda
+  done = page(switch: SW_CELL_DOOR)                                 # (ya fuera: nada)
+  ketchup_g = File.exist?("game/Graphics/Characters/mancha_ketchup.png") ? "mancha_ketchup" : ""   # (tools/otacon_mancha.py)
+  ev[STAIN_T] = event(STAIN_T, "Charco", 0, 0, [page, page(graphic: ketchup_g, dir: 2, switch: SW_KETCHUP, through: true)])
+  ev[KETCH_T] = event(KETCH_T, "Fuga con ketchup", 0, 0, [page,
+    page(self_sw: "K", trigger: 3, list: cmds {
+      script "MGTalkHop.cast({ 'Soldado' => #{JOHNNY_T} })"
+      script "p = $game_player; p.mg_set_crouch(true); p.turn_down; #{ev_(STAIN_T)}.moveto(p.x, p.y + 1)"   # (se tumba; el charco, debajo)
+      script "pbSEPlay('Anim/PRSFX- Sludge Bomb1', 50, 130)"; switch SW_KETCHUP, true
+      move STAIN_T, [[:wait, 4], :turn_left, [:wait, 5], :turn_right, [:wait, 6], :turn_up]   # (y crece)
+      wait 30
+      script "e = MGCell.johnny; e.lock; e.turn_toward_player; MGScene.alert(#{JOHNNY_T})"; wait 10
+      say "Soldado: ¡¡¡Qué demonios!!!"
+      johnny_into_cell
+      script "MGCell.face_off"; wait 10
+      say "Soldado: ¡Eh! ¡Eh, tú! ¿Estás...?"
+      script "p = $game_player; p.mg_set_crouch(false); p.jump(0, 0); MGCell.face_off"; wait 16   # (se levanta de un salto)
+      say "Soldado: ¡¿Qué...?! ¡Era un truco!"
+      johnny_runs_off
+      self_switch "K", false
+    }), done])
+  ev[HIDE_T] = event(HIDE_T, "Fuga escondido", 0, 0, [page,
+    page(switch: SW_OTACON_VISIT, trigger: 4, list: cmds { wait 10; if_script("MGCell.hidden_long?") { self_switch "H", true } }),
+    page(self_sw: "H", trigger: 3, list: cmds {
+      script "MGTalkHop.cast({ 'Soldado' => #{JOHNNY_T} })"
+      script "e = MGCell.johnny; e.lock; $scene.spriteset.addUserAnimation(MGGuard::QUESTION_ANIMATION_ID, e.x, e.y, true, 3)"; wait 20
+      say "Soldado: ¿Eh? ¿Dónde se ha metido...?"
+      cx, cy = TP["cell"][0] + 3, TP["cell"][1] + 2                  # (al centro de la celda, a buscarle)
+      johnny_into_cell("#{cx}, #{cy}")
+      move JOHNNY_T, [:turn_left, [:wait, 12], :turn_right, [:wait, 12], :turn_down, [:wait, 8]]
+      say "Soldado: ¡No puede ser! ¿Se ha escapado?"
+      # (Snake sale de debajo del catre, hacia el lado de la celda, y se levanta)
+      script "p = $game_player; MGDetour.walk(p, #{TP["cot"][0] - 1}, #{TP["cot"][1]}, 3); p.mg_set_crouch(false); MGCell.face_off"
+      script "MGScene.alert(#{JOHNNY_T})"; wait 16
+      say "Soldado: ¡Ahí estás! ¡Quieto!"
+      johnny_runs_off
+      self_switch "H", false
+    }), done])
+  ev[NINJA_ACT] = event(NINJA_ACT, "Ninja", 0, 0, [page])
+  ev[NINJA_T] = event(NINJA_T, "Fuga Ninja", 0, 0, [page,
+    page(switch: SW_OTACON_VISIT, trigger: 4, list: cmds { wait NINJA_WAIT; self_switch "N", true }),
+    page(self_sw: "N", trigger: 3, list: cmds {
+      script "MGTalkHop.cast({ 'Soldado' => #{JOHNNY_T} })"
+      script "e = MGCell.johnny; e.lock; MGDetour.walk(e, #{jx}, #{jy}, 3); e.turn_left"   # (en su puesto, mirando a la celda)
+      script "MGScene.show(#{NINJA_ACT}, 'ninja', #{jx}, #{jy + 1}, 8); n = #{ev_(NINJA_ACT)}; n.through = true; n.opacity = 10"   # (detras)
+      wait 30; se "Vs flash"; move NINJA_ACT, [[:opacity, 120], [:wait, 4], [:opacity, 200], [:wait, 4], [:opacity, 255]]   # (se hace visible)
+      script "#{ev_(JOHNNY_T)}.turn_down"; johnny_hop
+      say "Soldado: ¿Q-quién anda ahí...?"
+      script "pbSEPlay('Vs sword'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 6); $game_screen.start_shake(5, 20, 8); MGRumble.pulse(300, 0.8)"
+      switch SW_JOHNNY_KO, true; wait 30                           # (y cae)
+      dx, dy = TP["cell_door"]
+      script "n = #{ev_(NINJA_ACT)}; MGDetour.walk(n, #{dx}, #{dy - 1}, 4); n.turn_down"
+      se "Door enter"; move CELL_T, OPEN_LEAF                      # (abre la celda)
+      wait 20; whisper "Snake", "...¿El Ninja?"
+      se "Vs flash"; script "#{ev_(NINJA_ACT)}.opacity = 10"          # (el camuflaje, y se va)
+      gx, gy = TP["liquid_door"][0] + 1, TP["liquid_door"][1]
+      script "MGDetour.walk(#{ev_(NINJA_ACT)}, #{gx}, #{gy + 1}, 5)"
+      se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
+      script "MGDetour.walk(#{ev_(NINJA_ACT)}, #{gx}, #{gy - 1}, 5); MGScene.hide(#{NINJA_ACT})"
+      se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+      switch SW_CELL_DOOR, true
+      self_switch "N", false
+    }), done])
   ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
   ev

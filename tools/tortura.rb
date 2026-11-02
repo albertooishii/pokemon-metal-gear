@@ -7,4 +7,5 @@ build_blocks_map(json: "work/blocks/tortura_blocks.json", tileset_id: 45, map_id
                             SW_CELL_CALL => "Celda: llamada al Coronel hecha (Johnny, de ronda)",
                             SW_TORTURE2 => "Tortura: Snake en la maquina otra vez (la segunda)",
                             SW_TORTURE2_DONE => "Tortura: la segunda, acabada (llamadas de despues)",
-                            SW_OTACON_VISIT => "Celda: visita de Otacon hecha", SW_JOHNNY_OUT => "Celda: Johnny en el aseo" })
+                            SW_OTACON_VISIT => "Celda: visita de Otacon hecha", SW_JOHNNY_OUT => "Celda: Johnny en el aseo",
+                            SW_KETCHUP => "Celda: la mancha del ketchup", SW_JOHNNY_KO => "Celda: Johnny en el suelo (el Ninja)" })

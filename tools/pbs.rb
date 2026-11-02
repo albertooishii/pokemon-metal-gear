@@ -598,6 +598,7 @@ wr("items.txt", add(items, <<~T))
   NamePlural = Ketchups
   Pocket = 8
   Price = 0
+  FieldUse = Direct
   Flags = KeyItem
   Description = Un bote de ketchup que te trajo Otacon a la celda. Espeso y rojo... casi como la sangre.
   #-------------------------------
