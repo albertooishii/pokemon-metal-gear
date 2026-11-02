@@ -113,15 +113,13 @@ module MGPause
                    "De acuerdo. Estaré ahí en cuanto pueda."]
   STORY_CALLS = [
     [-> { $game_switches[205] && MGGear.taken? }, {                    # en la celda, tras la segunda tortura (capturas del autor,
-      campbell: ["Snake, eso es una celda. No puede abrir la puerta desde dentro. Tendrá que quitarle como sea la llave al guardián.",   #   celda/tras_tortura2_*;
-                 "Snake: Sí, ¿pero cómo?",                              #   Nastasha y Mei Ling, las de antes)
-                 "Naomi: ¿Por qué no intentas desaparecer?"],
       miller: ["No diga nada para burlarse o enfadar a la persona que le tortura. Si la provoca mucho, será mucho peor para usted.",
                "Tiene que reservar sus fuerzas."],
-      otacon: OTACON_ON_WAY }],
+      otacon: OTACON_ON_WAY }],                                         #   celda/tras_tortura2_*; el Coronel, Nastasha y Mei Ling, las de antes)
     [-> { $game_switches[203] && MGGear.taken? }, {                    # en la celda, tras la tortura y la llamada al Coronel (MGS1, cap. 15-16), hasta
-      campbell: ["Lo más importante ahora es destruir Metal Gear.",    #   recuperar el equipo: el texto del juego (capturas del autor,
-                 "Salga de ahí, y diríjase a la Torre de Comunicaciones."],   #   referencias/codec_llamadas/celda/); el Coronel, provisional
+      campbell: ["Snake, eso es una celda. No puede abrir la puerta desde dentro. Tendrá que quitarle como sea la llave al guardián.",   #   recuperar el
+                 "Snake: Sí, ¿pero cómo?",                              #   equipo: el texto del juego (capturas del autor, referencias/codec_llamadas/
+                 "Naomi: ¿Por qué no intentas desaparecer?"],           #   celda/; la del Coronel, la de tras la segunda tortura: de antes, no hay)
       miller: ["Normalmente, cuando un soldado cae prisionero, sólo debe confesar los 4 Grandes. O sea, nombre, graduación, número de serie y fecha de nacimiento. Pero usted ya lo sabe, Snake.",
                "No quiero que les cuente nada. Afortunadamente, usted es fuerte y sabe resistir."],
       otacon: [["Snake: Otacon, ¿te encuentras bien?",                # (dos llamadas seguidas: next_call)
