@@ -429,7 +429,9 @@ def tortura_events
   hush = cmds { johnny_hop; say "Soldado: ¡Cállate de una vez!"; self_switch "A", true }
   ev[JOHNNY_T] = event(JOHNNY_T, "Johnny Golpes(5)", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
                                                              page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, speed: 2, freq: 6, list: hush),
-                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, self_sw: "A", route: patrol, speed: 2, freq: 6)])
+                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, self_sw: "A", route: patrol, speed: 2, freq: 6),
+                                                             page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE2)])   # (en la segunda tortura, quieto en
+  #                                                                       su puesto: ni se cuela en el arrastre ni salta al despertar Snake, con la foto desenfocada fija)
   # la segunda tortura (MGS1, cap. 16): un minuto despues de la llamada (en el menu no cuenta), Johnny recibe el aviso por radio: se para,
   # se vuelve hacia Snake y se lo dice. A negro: Snake, atado otra vez a la maquina (SW_TORTURE2), y Ocelot delante de el, mirandole, como
   # acabo la primera. Como entonces, despierta del negro a la sala desenfocada y en el tono de los recuerdos, pestaneando, pero enseguida
@@ -443,8 +445,8 @@ def tortura_events
       wait 10; script "MGTalkHop.reset"; johnny_hop
       say "Soldado: ¡Snake! Llegó el momento. Ocelot te llama."
       script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34
-      # (en negro: Johnny, a su ronda desde el principio; Snake, a la maquina, y Ocelot, a su ordenador. Si muere ahi, vuelve a ella)
-      script "e = #{ev_(JOHNNY_T)}; e.unlock; e.moveto(#{jx}, #{jy}); e.instance_variable_set(:@move_route_index, 0)"
+      # (en negro: Johnny, quieto en su puesto hasta acabar; Snake, a la maquina, y Ocelot, delante. Si muere ahi, vuelve a ella)
+      script "e = #{ev_(JOHNNY_T)}; e.unlock; e.moveto(#{jx}, #{jy}); e.turn_left"
       switch SW_TORTURE2, true; wait 2                              # (el mapa se refresca al fotograma siguiente: su pagina, y despues, a su sitio)
       script "o = #{ev_(OCELOT_T)}; o.moveto(#{mx}, #{my + 2}); o.turn_up; p = $game_player; p.moveto(#{mx}, #{my}); p.center(#{mx}, #{my}); " \
              "#{tied}; MGScene.frame(#{SNAKE_T}, 1); $PokemonGlobal.mg_entrance = [#{TORTURA}, #{mx}, #{my}, 2]"   # (los ojos cerrados)
@@ -486,12 +488,13 @@ def tortura_events
         say "Snake: O sea, ¿estás ahí por dinero?"
         say "Ocelot: No necesito dinero. Quiero que Rusia renazca... Para liderar un nuevo orden mundial."
         drag_to_cell(mx, my)
-        switch SW_TORTURE2, false; self_switch "A", true
+        self_switch "A", true
         wake_on_cot                                                # (MGS1: "despierta mucho despues, en el mismo lugar")
         wait 20; script "MGTalkHop.reset"
         script 'MGCodec.call(:campbell, "140.85")'
         NAOMI_CALL.each { |l| say l }
         script "MGCodec.close"
+        switch SW_TORTURE2, false                                  # (y Johnny, otra vez de ronda)
       })
     }),
     page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
