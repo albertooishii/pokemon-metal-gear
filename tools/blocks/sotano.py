@@ -398,7 +398,8 @@ class Floor:
 
     # mesa del vigilante (MGS1: la del B1 y la de Johnny), w casillas de ancho y 2 de fondo: el portatil de frente (de Pokemon Anil, en gris
     # acero) delante de su silla (seat: su columna; si no, la de en medio), con un monton de papeles a un lado y una hoja escrita de B/N
-    # (fr_muebles.bw_paper) al otro; con cajonera y el hueco en sombra (la silla, delante: fr_muebles.office_chair)
+    # (fr_muebles.bw_paper) al otro; con cajonera y el hueco en sombra (la silla, delante: fr_muebles.office_chair). Solo se bloquea su
+    # fila de delante: por detras se pasa, tapado por ella (como las consolas)
     def guard_desk(self, x, y, w, seat=None):
         from fr_muebles import anil_laptop, bw_paper
         R = self.R; seat = x + w // 2 if seat is None else seat
@@ -415,7 +416,7 @@ class Floor:
         R(px + 4, TOPY + 5, px + 10, TOPY + 6, "#a9a79e"); R(px + 4, TOPY + 7, px + 9, TOPY + 8, "#a9a79e")
         sh = bw_paper(3); self.obj.alpha_composite(sh, (lx + lp.width + 4, TOPY + 11 - sh.height))                     # y una hoja
         self.obj.alpha_composite(lp, (lx, TOPY + 11 - lp.height))                                                        # el portatil
-        self.blocked.update(cells(x, y, x + w - 1, y + 1)); self.high.update({(x + i, y - 1) for i in range(w)})
+        self.blocked.update(cells(x, y + 1, x + w - 1, y + 1)); self.high.update({(x + i, y - k) for i in range(w) for k in (0, 1)})
 
     # tramo vertical de cristal (la mampara del laboratorio de Otacon, la celda de Snake): se ve el canto de arriba y el cristal, de lado,
     # pegado a la izquierda de su casilla (o a la derecha: right; empalma con el tramo de abajo), con su sombra a la derecha. edge: su
