@@ -119,7 +119,7 @@ end
 #===============================================================================
 # El equipo de Snake (MGS1): Ocelot se lo requisa al capturarle (la emboscada de la puerta 6, tools/pasillo_events.rb: sus Pokemon y su
 # mochila, con lo registrado al boton Select) y lo guarda en su maletin, en un rincon de la sala de tortura; al abrirlo tras la fuga,
-# lo recupera todo (junto con lo que haya cogido entretanto). Mientras, va sin camiseta (el traje esta en el maletin): sus SPRITES, en vez de
+# lo recupera todo (junto con lo que haya cogido entretanto, y la bomba que Ocelot le ha escondido entre sus cosas: MGBomb). Mientras, va sin camiseta (el traje esta en el maletin): sus SPRITES, en vez de
 # los suyos (escenas.rb, como la capucha), y su retrato del codec.
 #===============================================================================
 module MGGear
@@ -135,6 +135,7 @@ module MGGear
     return if !taken?
     party, bag = $PokemonGlobal.mg_gear
     $bag.pockets.each { |p| p&.each { |it, n| bag.add(it, n) } }
+    bag.add(:TIMEBOMB)
     $player.party = party + $player.party; $bag = bag
     $PokemonGlobal.mg_gear = nil
     MGReady.sweep
@@ -219,5 +220,65 @@ ItemHandlers::UseInField.add(:KETCHUP, proc { |_item|
   end
   $game_self_switches[[$game_map.map_id, e.id, "K"]] = true
   $game_map.need_refresh = true
+  $bag.remove(:KETCHUP)                                                # (gastado)
   next true
 })
+
+#===============================================================================
+# La bomba de Ocelot (MGS1, cap. 17): va escondida en el equipo que Snake recupera (MGGear.give_back). Al cruzar la Cueva le avisa
+# Garganta Profunda (tools/cueva_events.rb) y desde entonces corre el temporizador (arm): hay que usarla (se lanza tres casillas por
+# delante) antes de SECS segundos; si no, le estalla encima (el equipo, a media vida). Donde estalla la oyen los guardias y aullan los
+# Mightyena de la zona; lanzada a tiempo tras el aviso, llama el Coronel.
+#===============================================================================
+module MGBomb
+  SECS = 30
+  CLOSE_CALL = ["Campbell: Le ha ido por poco, Snake.",
+                "Snake: Ocelot... te haré pagar por eso. Garganta Profunda es todo un enigma. Seguro que trabaja para ellos.",
+                "Campbell: ¿Es un informador? ¿Quizás algún tipo de renegado? Tengo la sensación de que hay alguna otra fuerza en esto."]
+  module_function
+
+  def arm = (@at = System.uptime + SECS)
+
+  def throw!
+    p = $game_player; dx, dy = [[0, 1], [-1, 0], [1, 0], [0, -1]][(p.direction / 2) - 1]
+    pbSEPlay("Battle throw"); pbWait(1.2)
+    blow((p.x + (dx * 3)).clamp(0, $game_map.width - 1), (p.y + (dy * 3)).clamp(0, $game_map.height - 1))
+  end
+
+  def update
+    return if !@at || System.uptime < @at || pbMapInterpreterRunning? || $game_temp.message_window_showing
+    return @at = nil if !$bag.has?(:TIMEBOMB)
+    blow($game_player.x, $game_player.y, true)
+  end
+
+  def blow(x, y, on_snake = false)
+    warned = !@at.nil?; @at = nil
+    $bag.remove(:TIMEBOMB)
+    MGMoveAnim.play(:EXPLOSION, nil, x, y)
+    $game_screen.start_shake(7, 14, 14)
+    pbMGHurtParty(0.5) if on_snake
+    MGGuard.noise(x, y, MGC4::HEAR_RANGE)
+    if $game_map.events.each_value.any? { |e| e.name.start_with?("Lobo") }   # (resuena y aullan los lobos)
+      [0.3, 0.5, 0.4].each { |t| pbWait(t); pbSEPlay("Cries/MIGHTYENA", 45 + rand(30), 55 + rand(35)) }
+    end
+    pbWait(0.8)
+    return pbMessage(_INTL("Snake: <fs=21>Ocelot... te haré pagar por eso.</fs>")) if !warned || on_snake
+    MGCodec.call(:campbell, "140.85")
+    CLOSE_CALL.each { |t| pbMessage(t) }
+    MGCodec.close
+  end
+end
+
+ItemHandlers::UseInField.add(:TIMEBOMB, proc { |_item|
+  next false if !MGNuke.weapons_ok?                                     # (en el almacen de cabezas nucleares: almacen.rb)
+  MGBomb.throw!
+  next true
+})
+
+class Scene_Map
+  alias __mg_bomb_update update unless method_defined?(:__mg_bomb_update)
+  def update
+    __mg_bomb_update
+    MGBomb.update
+  end
+end

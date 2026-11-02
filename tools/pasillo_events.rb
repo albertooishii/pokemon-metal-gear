@@ -9,6 +9,7 @@
 #   - Con el Telescopio (Armeria B2), Meryl ya no esta (solo su sangre, MGS1) y, al llegar al saliente, el duelo con Wolf y su Inteleon
 #     desde la pasarela (duelo_wolf.rb); despues, la MT52 en la pasarela.
 #   - Vencida Wolf, la emboscada de la puerta 6: Snake, capturado, despierta en la sala de tortura (tortura_events.rb).
+#   - Tras la fuga, de vuelta, junto a la sangre de Meryl: la llamada del Coronel, Miller, Mei Ling y Naomi (MERYL_CALL).
 require_relative "evlib"
 require_relative "hangar_events"          # card_door, buried_voltorb
 require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PASS, SW_PASS_SHOT, PASS_ARRIVAL
@@ -26,6 +27,38 @@ DIRS = { [0, 1] => :down, [0, -1] => :up, [1, 0] => :right, [-1, 0] => :left }
 AMBUSH_PASS, AMBUSH_GUARDS, AMBUSH_POKE, SNPOKE_PASS, DRAG_PASS = 40, [41, 42], [43, 44], 45, 46   # (la emboscada: los soldados, sus Pokemon, el
                                                                                                    #   de Snake y Snake arrastrado)
 AMBUSH_MONS = %w[SNEASEL MACHOKE]          # (los de los soldados Gamma y Zeta: PBS, tools/pbs.rb)
+MERYL_CALL_PASS = 47                      # tras la fuga, junto a la sangre de Meryl: la llamada (MGS1, cap. 18 "Ascension", guion 4029-4091),
+SW_CELL_OPEN = 202                        #   resumida (sin las replicas de relleno, sin perder nada de lo que se cuenta)
+MERYL_CALL = ["Campbell: Snake, sobre Meryl...",
+              "Snake: Coronel, lo siento... Yo... no fui capaz de protegerla.",
+              "Campbell: Snake, ella es un soldado. Y sabe que en la guerra se hacen prisioneros. Se alistó por voluntad propia y sé que estaba preparada para esto.",
+              "Snake: No, se equivoca... Meryl quería convertirse en soldado y pensó que esta era la única manera. Dijo que pensaba que la acercaría más a su padre muerto.",
+              "Campbell: ¿Ella dijo eso?",
+              "Snake: No estaba preparada para el combate. No debería haberla forzado tanto. Todo es culpa mía.",
+              "Miller: No parece usted, Snake. Siento inmiscuirme, pero ya no podía seguir escuchando más.",
+              "Miller: Puede arrepentirse si quiere... es algo natural. Pero no puede seguir acusándose a sí mismo por cosas que ocurrieron en el pasado. Ese camino conduce a la locura, créame.",
+              "Mei Ling: Tiene razón, no te tortures más. No le sienta bien a una leyenda. Seguro que Meryl está bien.",
+              "Campbell: Snake, olvídese de Meryl. Detenga a Liquid. Eso es lo que Meryl desearía.",
+              "Snake: Sí, tiene razón. Es lo que hubiese dicho Meryl.",
+              "Naomi: ...¿Snake? Meryl... es alguien especial para ti, ¿eh?",
+              "Snake: Sí, ella es especial. No hay muchas mujeres como ella por ahí.",
+              "Naomi: ...No es eso lo que decía...",
+              "Snake: Es la sobrina del Coronel... y una compañera de armas.",
+              "Naomi: ¿Solo eso? Venga...",
+              "Snake: Esto parece ya un interrogatorio.",
+              "Naomi: No... yo solo...",
+              "Campbell: Supongo que está en los genes...",
+              "Snake: ¿Los genes? ¿De qué está hablando ahora, Coronel?",
+              "Campbell: Ja, ja, ja... no. Solo estaba recordando al abuelo de Naomi. Creo que Naomi dijo que llegó a secretario auxiliar en el FBI en la época de Edgar Hoover.",
+              "Naomi: Sí... eh, sí. Era japonés y se convirtió en investigador especial para infiltrarse en la Mafia.",
+              "Miller: ¿Cuándo fue eso?",
+              "Naomi: Oh... en los años 50, creo recordar.",
+              "Miller: ¿Dónde?",
+              "Naomi: ...Nueva York, creo...",
+              "Miller: Naomi, creía que usted no tenía familia.",
+              "Naomi: Lo investigué cuando me hice adulta. Mi abuelo ya había muerto cuando me enteré de su existencia. Nunca llegué a conocerle...",
+              "Naomi: Snake... buena suerte.",
+              "Campbell: Ándese con cuidado, Snake."]
 
 def pasillo_events
   ev = {}
@@ -245,6 +278,15 @@ def pasillo_events
   ev[AMBUSH_PASS] = zone_call(AMBUSH_PASS, "Emboscada", "$game_switches[#{SW_PASS_DUEL}] && !$game_switches[#{SW_PASS_CAPTURED}] && " \
                               "$game_player.y == #{ay} && $game_player.x.between?(#{PP["building"][0]}, #{PP["building"][1]})", ambush)
   (AMBUSH_GUARDS + AMBUSH_POKE + [SNPOKE_PASS, DRAG_PASS]).each { |i| ev[i] = event(i, "Emboscada", 0, 0, [page]) }   # (actores: MGScene)
+  bx = PP["blood"].map(&:first).minmax; by = PP["blood"].map { |b| b[1] }.max
+  ev[MERYL_CALL_PASS] = zone_call(MERYL_CALL_PASS, "Sangre de Meryl", "$game_switches[#{SW_CELL_OPEN}] && $game_player.y <= #{by + 1} && " \
+                                  "$game_player.x.between?(#{bx[0] - 1}, #{bx[1] + 1})", cmds {   # (al llegar a su lado)
+    wait 20
+    script 'MGCodec.call(:campbell, "140.85")'
+    MERYL_CALL.each { |l| say l }
+    script "MGCodec.close"
+    self_switch "A", true
+  })
   ev[27] = item_ball(27, 12, 4, ":TM52", switch: SW_PASS_DUEL)   # la MT52 de Wolf, en su pasarela (docs/objetos.md)
   # objetos, donde estaban los de MGS1: sus raciones, Raciones; su municion, curativos (Antiparalizador junto a los Voltorb, Antihielo por
   # el viento helado...). MT, solo la de Wolf (como mucho 1 o 2 por mapa: docs/objetos.md)

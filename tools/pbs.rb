@@ -610,6 +610,15 @@ wr("items.txt", add(items, <<~T))
   FieldUse = Direct
   Flags = KeyItem
   Description = El pañuelo que Sniper Wolf le dio a Otacon. Aún conserva su olor. Úsalo para ponértelo o quitártelo.
+  #-------------------------------
+  [TIMEBOMB]
+  Name = Bomba con temporizador
+  NamePlural = Bombas con temporizador
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = Una bomba con temporizador escondida entre tu equipo. Úsala para lanzarla lejos antes de que estalle.
 T
 cards = (1..7).map do |n|
   <<~C

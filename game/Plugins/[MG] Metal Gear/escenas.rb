@@ -358,7 +358,8 @@ end
 
 #===============================================================================
 # Animacion de un movimiento de combate (Data/PkmnAnimations, la misma que en los combates) reproducida en el mapa:
-#   MGMoveAnim.play(:FLAMEWHEEL, id_del_que_ataca, x, y, 0..7)   (x, y: casilla del objetivo; rango: fotogramas)
+#   MGMoveAnim.play(:FLAMEWHEEL, id_del_que_ataca, x, y, 0..7)   (x, y: casilla del objetivo; rango: fotogramas; sin nadie
+# que ataque, nil: toda en el objetivo, como una bomba)
 # Cada celda se coloca junto al que ataca o junto al objetivo (la que tenga mas cerca en el combate), a mitad de tamano
 # (escala del mapa). Espera a que termine.
 #===============================================================================
@@ -375,7 +376,7 @@ module MGMoveAnim
 
   def play(move, user_id, tx, ty, range = nil, fps: nil, path: false)   # path: lo que va de uno a otro sigue el camino
     anim = pbLoadBattleAnimations&.get_from_name("Move:#{move}") or return
-    user = $game_map.events[user_id] or return
+    user = user_id && ($game_map.events[user_id] or return)
     MGRumble.pulse(700) if move == :EXPLOSION                                 # (las explosiones, en el mando: mando.rb)
     frames = (0...anim.length).map { |i| anim[i] }
     first = range ? range.first : 0
@@ -393,7 +394,8 @@ module MGMoveAnim
       played = k
       cels = (frames[k] || []).compact.select { |c| c[AnimFrame::PATTERN] >= 0 && c[AnimFrame::VISIBLE] == 1 }
       sprites << Sprite.new(vp) while sprites.length < cels.length
-      ux, uy = user.screen_x, user.screen_y - 18; txp, typ = tile_screen(tx, ty); typ -= 20
+      txp, typ = tile_screen(tx, ty); typ -= 20
+      ux, uy = user ? [user.screen_x, user.screen_y - 18] : [txp, typ + 2]
       sprites.each_with_index do |s, i|
         c = cels[i]
         next s.visible = false if !c
