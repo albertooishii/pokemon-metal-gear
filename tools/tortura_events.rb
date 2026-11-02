@@ -25,6 +25,7 @@ SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
 SW_TORTURE_DONE = 199                               # (acabada la tortura: se lo llevan a la celda y la sala se queda sin nadie)
+BLINK = [[0, 3], [1, 6], [0, 2], [1, 3], [0, 10]]   # (Snake pestanea: columna de su charset, ojos abiertos 0 o cerrados 1, y espera)
 STRAP_Y = -42                                       # (Snake, subido al centro de la maquina, con las munecas en sus abrazaderas: como el Jefe
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 
@@ -46,7 +47,7 @@ def tortura_events
     wait 30
     script "MGFlash.wake(3.0, lines: 15)"                         # (va enfocando con cada frase, hasta la de Ocelot)
     wait 10                                                        # (abre los ojos: pestanea)
-    [[0, 3], [1, 6], [0, 2], [1, 3], [0, 10]].each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }
+    BLINK.each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }
     script "MGTalkHop.cast({ 'Ocelot' => #{OCELOT_T} }, snake: false, quiet: true)"   # (saltito solo de Ocelot, que interrumpe a Liquid y Wolf; sin sonido)
     say "Voz: ¿Puedes oírme Solid Snake?"
     say "Wolf: Es más duro de lo que pensaba..."
@@ -64,6 +65,7 @@ def tortura_events
     say "Wolf: Siempre anteponen la política."
     say "Voz: Exacto. Por eso quieren evitar cualquier filtración acerca de su querida nueva arma nuclear."
     say "Ocelot: Jefe, parece que nuestro amigo se ha despertado."
+    BLINK.each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }   # (y Snake, del todo despierto, pestanea otra vez)
     script "MGFlash.focus"                                        # (ya despierto: enfoca y vuelve el color)
     say "Liquid: Definitivamente sí nos parecemos. ¿No opinas así, hermanito?"
     move LIQUID_T, [:turn_down]; wait 6                            # (se vuelve hacia la camara: su presentacion)
