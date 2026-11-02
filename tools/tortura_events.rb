@@ -26,7 +26,8 @@ DRAG_T, CASE_SIDE_T, ITEM_T, CORPSE_T = 19, 20, 21, 23           # (Snake arrast
                                                                    #   los objetos de la sala de la celda, 21-22; el Jefe DARPA muerto, 23-25)
 SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 JOHNNY_T, SW_CELL_CALL = 26, 203                                   # Johnny, el guardia de la celda; la llamada al Coronel desde ella, hecha
-TORT2_T, SW_TORTURE2 = 27, 204                                     # la segunda tortura (MGS1, cap. 16): su escena; Snake en la maquina otra vez
+TORT2_T, SW_TORTURE2, SW_TORTURE2_DONE = 27, 204, 205              # la segunda tortura (MGS1, cap. 16): su escena; Snake en la maquina otra vez;
+                                                                   #   acabada (las llamadas de despues: pausa.rb)
 TORT2_WAIT = 1200                                                  # (en la celda, un minuto despues de la llamada: Johnny recibe el aviso)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
@@ -501,7 +502,7 @@ def tortura_events
         script 'MGCodec.call(:campbell, "140.85")'
         NAOMI_CALL.each { |l| l == :massage ? if_script("MGRumble.available?") { MASSAGE.each { |m| m == :rumble ? script("MGRumble.massage") : say(m) } } : say(l) }
         script "MGCodec.close"
-        switch SW_TORTURE2, false                                  # (y Johnny, otra vez de ronda)
+        switch SW_TORTURE2, false; switch SW_TORTURE2_DONE, true   # (y Johnny, otra vez de ronda)
       })
     }),
     page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)

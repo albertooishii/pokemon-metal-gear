@@ -5,4 +5,5 @@ build_blocks_map(json: "work/blocks/tortura_blocks.json", tileset_id: 45, map_id
                  switches: { MGTORTURE_SUBMIT => "Tortura: Snake se rindio (Meryl muere)", SW_TORTURE_DONE => "Tortura: acabada (Snake, a la celda)",
                              SW_ALA_DOOR => "Ala: puerta doble abierta", SW_BATH_DOOR => "Ala: puerta del aseo abierta", SW_CELL_DOOR => "Ala: celda abierta",
                             SW_CELL_CALL => "Celda: llamada al Coronel hecha (Johnny, de ronda)",
-                            SW_TORTURE2 => "Tortura: Snake en la maquina otra vez (la segunda)" })
+                            SW_TORTURE2 => "Tortura: Snake en la maquina otra vez (la segunda)",
+                            SW_TORTURE2_DONE => "Tortura: la segunda, acabada (llamadas de despues)" })
