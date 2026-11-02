@@ -456,7 +456,8 @@ def tortura_events
   kx, ky = TP["cell"][0] + 1, TP["cell"][1]
   look = cmds { whisper "Snake", "Uhhh... ¡Qué hedor! Por su aspecto, parece como si llevara muerto varios días..." }
   ev[CORPSE_T] = event(CORPSE_T, "Jefe DARPA offset(-12,0)", kx, ky, [page(through: true),
-                                                                       page(graphic: "anderson_gusanos", dir: 2, switch: SW_TORTURE_DONE, step_anime: true, list: look)])
+                                                                       page(graphic: "anderson_gusanos", dir: 2, switch: SW_TORTURE_DONE, step_anime: true, speed: 1, list: look)])   # (los
+  #                                                                       gusanos, despacio: medio segundo cada postura; a la velocidad normal, parpadeaban)
   [-1, 1].each_with_index { |d, i| ev[CORPSE_T + 1 + i] = event(CORPSE_T + 1 + i, "Jefe DARPA", kx + d, ky, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_TORTURE_DONE, list: look)]) }
   # Johnny (MGS1: el guardia resfriado), de guardia en la sala de la celda desde que meten ahi a Snake: quieto junto a la celda, mirandole,
   # hasta que estornuda y Snake llama al Coronel; despues, de ronda sin perderle de vista, despacio (como los guardias: dock_events guard),
