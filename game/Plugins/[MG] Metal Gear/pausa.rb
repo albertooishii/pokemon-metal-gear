@@ -129,8 +129,8 @@ module MGPause
                 "Snake: ¿Qué está pasando?",
                 "No estoy segura... Algo me huele mal.",
                 "Snake: ¿Te huele mal? ¿Algo se ha podrido?",
-                "No, lo digo en serio... es como un presentimiento...",
-                "Snake, todo depende de ti..."],
+                "No, lo digo en serio... es como un presentimiento..."],
+      meiling_end: ["Snake, todo depende de ti..."],                   # (con lo que acaba, tras preguntar si guarda: MGMeiLing.call)
       nastasha: ["¿Un tranquilizante?",
                  "Sí. Oí decir que Sniper Wolf los usa para evitar que sus manos le tiemblen.",
                  "Quizás deberías probarlo tú también. Mandar a un Pokémon a la mira de Wolf pone de los nervios a cualquiera."] }],
@@ -622,6 +622,8 @@ module MGMeiLing
       pbMessage(_INTL("Snake: Entendido."))
     end
     MGPause.story_lines(:meiling)&.then { |l| MGPause.say_lines(:meiling, l); said = true }
+    last = MGPause::STORY_CALLS.find { |cond, l| l[:meiling] && cond.call }&.last&.[](:meiling_end)   # (con lo que acaba esa llamada de la
+    #                                                                      historia, si acaba con algo: en vez del proverbio o del "Hablamos luego")
     if MGKonami.armed?                                                   # la frecuencia de Meryl: no la dice (MGS1: venia en la caja del CD)
       said = true
       pbMessage(_INTL("Snake: Mei Ling, Baker dijo que la frecuencia de Meryl estaba escondida tras el código más famoso de Konami."))
@@ -639,7 +641,9 @@ module MGMeiLing
       if Game.save
         pbSEPlay("GUI save choice")
         pbMessage(_INTL("Mei Ling: Datos guardados."))
-        if !told                                                         # (si ya ha contado el de la historia, no otro)
+        if last
+          MGPause.say_lines(:meiling, last.map { |l| _INTL(l) })
+        elsif !told                                                      # (si ya ha contado el de la historia, no otro)
           i = MGPause.pick(:meiling, PROVERBS.length)                    # (uno al azar que no haya salido aun: MGPause.pick)
           proverb, meaning = PROVERBS[i]
           pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb))
@@ -648,6 +652,8 @@ module MGMeiLing
       else
         pbMessage(_INTL("Mei Ling: Vaya... no he podido guardar los datos. Inténtalo de nuevo."))
       end
+    elsif last
+      MGPause.say_lines(:meiling, last.map { |l| _INTL(l) })
     else
       pbMessage(_INTL("Mei Ling: Hablamos luego, Snake."))
     end
