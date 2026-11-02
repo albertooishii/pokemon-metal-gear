@@ -123,7 +123,8 @@ end
 def ocelot_events(ev)
   bx, by = B2P["baker"]; by -= SY
   ev[BAKER_EV] = event(BAKER_EV, "Baker", bx, by, [page(graphic: "baker", dir: 2, list: cmds { say "Baker: Ughhh..." }), page(switch: SW_BAKER, through: true)])
-  ev[99] = event(99, "Baker", *BAKER_WALL, [page(through: true), page(graphic: "baker_down", dir: 2, switch: SW_BAKER, list: cmds { say "Ya no respira..." })])   # (muere apoyado en la pared)
+  ev[99] = event(99, "Baker muerto", *BAKER_WALL, [page(through: true), page(graphic: "baker_down", dir: 2, switch: SW_BAKER,   # (muere apoyado en la pared; al
+                                                   list: cmds { whisper "Snake", "Ya no respira... El corazón, igual que el Jefe DARPA..." })])   #   examinarlo, Snake, para si)
   ev[OCELOT_EV] = event(OCELOT_EV, "Ocelot", 26, 40 - SY, [page(dir: 4), page(switch: SW_OCELOT)])   # (detras de la columna, sin dibujo hasta que sale: no asoma)
   ev[NINJA_EV] = event(NINJA_EV, "Ninja", 9, 46 - SY, [page(through: true)])
   rx0, ry0, rx1, ry1 = B2P["ocelot_room"]

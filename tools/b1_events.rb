@@ -59,7 +59,9 @@ def b1_events
   ev[51] = trash_can(51, *B1P["bins"][2], ":SPELLTAG")              # la del lavabo, con el Hechizo (docs/objetos.md)
   # el Jefe DARPA, sentado en su catre (es la senal del radar: "Objetivo"); tras el ataque, su cuerpo en el suelo
   ev[JEFE] = event(JEFE, "Objetivo Jefe DARPA", 13, 5, [page(graphic: "anderson", dir: 2), page(switch: SW_JEFE_MUERTO)])   # de pie (se sienta en la escena)
-  ev[CUERPO] = event(CUERPO, "Jefe DARPA", 13, 5, [page, page(graphic: "anderson_down", dir: 2, switch: SW_JEFE_MUERTO, through: true), page(switch: SW_CUERPO_FUERA)])
+  ev[CUERPO] = event(CUERPO, "Jefe DARPA", 13, 5, [page, page(graphic: "anderson_down", dir: 2, switch: SW_JEFE_MUERTO, through: true,   # (al examinarlo,
+                                                     list: cmds { whisper "Snake", "Mmm... muerto. Un ataque al corazón o algo parecido..." }),   #   Snake, para si)
+                                                     page(switch: SW_CUERPO_FUERA)])
   ev[25] = jefe_escena
   fuga_events(ev)
   ev[28] = event(28, "Meryl", MERYL_X, 5, [page(graphic: "meryl_situp", dir: 2, through: true, step_anime: true, speed: 2), page(switch: SW_MUJER)])   # en su catre, haciendo abdominales (flashback.rb: en ropa interior en el easter egg)
