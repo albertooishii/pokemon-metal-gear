@@ -216,7 +216,7 @@ def pasillo_events
     move WOLF_PASS, [:dir_fix_on, [:speed, 3], :down]             # (ella se aparta un paso, sin darle la espalda)
     script "$game_map.events[#{WOLF_PASS}].instance_variable_set(:@direction_fix, false)"
     move g2, [[:speed, 4]] + [:up] * (gy - ay) + [:left]             # (el soldado de la derecha, por detras: a su lado, y la culata)
-    script "pbSEPlay('Anim/PRSFX- Karate Chop1'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 6); $game_screen.start_shake(6, 24, 8)"
+    script "pbSEPlay('Anim/PRSFX- Karate Chop1'); MGRumble.pulse(500); $game_screen.start_flash(Color.new(255, 255, 255, 200), 6); $game_screen.start_shake(6, 24, 8)"
     wait 6; script "$game_player.mg_set_crouch(true)"; se "Battle damage super"   # (cae al suelo)
     wait 40
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 30)"; wait 40

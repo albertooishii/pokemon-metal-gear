@@ -148,7 +148,7 @@ module MGGuard
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_000
     spr = Sprite.new(vp); spr.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     spr.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(255, 255, 250))
-    pbSEPlay("Voltorb Flip explosion", 100)
+    pbSEPlay("Voltorb Flip explosion", 100); MGRumble.pulse(400, 0.7)
     t0 = System.uptime
     loop do
       e = System.uptime - t0

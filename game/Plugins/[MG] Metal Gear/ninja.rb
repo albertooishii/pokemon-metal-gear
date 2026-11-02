@@ -233,7 +233,7 @@ module MGNinja
     @busy = true
     begin
       @hits += 1
-      pbSEPlay("Battle damage super"); $game_screen.start_shake(4, 10, 6)
+      pbSEPlay("Battle damage super"); $game_screen.start_shake(4, 10, 6); MGRumble.pulse(200, 0.6)
       o.opacity = 255; o.turn_toward_player
       knock(o, p, 2) if @phase == 1
       pbMessage(HIT_LINES[@hits - 1]) if HIT_LINES[@hits - 1]

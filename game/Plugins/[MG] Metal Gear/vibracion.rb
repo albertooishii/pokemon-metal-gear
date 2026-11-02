@@ -6,6 +6,9 @@
 #   MGRumble.pulse(ms, fuerza = 1.0)  -> una vibracion (fuerza de 0 a 1); MGRumble.stop, la para
 #   MGRumble.massage                  -> el masaje de Naomi (MGS1: "pon el mando sobre el brazo"), unos 3 s a pulsos; espera a que acabe
 #   MGRumble.shake(segundos)          -> sacudidas sin parar (Mantis moviendo el mando con la mente); espera a que acabe
+# Vibra (como en MGS1): las explosiones (MGMoveAnim :EXPLOSION, el fogonazo de la aturdidora), los golpes que recibe el equipo fuera del
+# combate (pbMGHurtParty: Wolf, Ninja, Mantis, Ocelot, el tanque, las minas), los golpes de Snake al Ninja y a Mantis, la culata de la
+# emboscada, las descargas de la tortura, Mantis moviendo el mando y el masaje de Naomi
 #===============================================================================
 module MGRumble
   module_function

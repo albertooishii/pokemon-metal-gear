@@ -497,7 +497,7 @@ module MGMantis
     begin
       p = $game_player; t = @phase == 1 ? mantis : meryl
       p.turn_generic(t.x > p.x ? 6 : t.x < p.x ? 4 : t.y > p.y ? 2 : 8)
-      pbSEPlay("Battle damage super"); $game_screen.start_shake(4, 10, 6)
+      pbSEPlay("Battle damage super"); $game_screen.start_shake(4, 10, 6); MGRumble.pulse(200, 0.6)
       @hits += 1; @phase_hits += 1
       case @phase
       when 1

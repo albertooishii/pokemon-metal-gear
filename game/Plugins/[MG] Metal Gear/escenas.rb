@@ -376,6 +376,7 @@ module MGMoveAnim
   def play(move, user_id, tx, ty, range = nil, fps: nil, path: false)   # path: lo que va de uno a otro sigue el camino
     anim = pbLoadBattleAnimations&.get_from_name("Move:#{move}") or return
     user = $game_map.events[user_id] or return
+    MGRumble.pulse(700) if move == :EXPLOSION                                 # (las explosiones, en el mando: vibracion.rb)
     frames = (0...anim.length).map { |i| anim[i] }
     first = range ? range.first : 0
     frames = frames[range] if range
@@ -578,6 +579,7 @@ def pbMGHurtParty(frac, lethal = false, mons: $player.party)            # (mons:
   end
   pbSEPlay("Battle damage normal")
   $game_screen.start_flash(Color.new(255, 80, 60, 140), 8)
+  MGRumble.pulse(300, 0.8)                                                    # (el golpe, en el mando: vibracion.rb)
 end
 
 #===============================================================================
