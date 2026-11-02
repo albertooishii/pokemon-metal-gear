@@ -33,7 +33,7 @@ STRAP_Y = -42                                       # (Snake, subido al centro d
                                                     #   DARPA en el recuerdo de la fuga, tortura_blocks.py)
 LIE_X = -18                                         # (Snake tumbado en el catre de la celda, snake_tumbado: la cabeza, en la almohada)
 # la llamada al Coronel desde la celda (MGS1, cap. 15), con Naomi: el texto del juego (capturas del autor, referencias/codec_llamadas/celda/;
-# lo que aun no tiene captura, del guion, 3540-3620), resumido (sin doblaje, en Pokemon se hace largo): juntas las frases seguidas de cada
+# hasta "¿Quizás para retardar la descomposición?"; lo que aun no tiene captura, del guion, 3540-3620), resumido (sin doblaje, en Pokemon se hace largo): juntas las frases seguidas de cada
 # uno y fuera las replicas de relleno, sin perder nada de lo que se cuenta ni las frases fuertes
 CELL_CALL = ["Campbell: ¿Snake, cómo está?",
              "Snake: He estado mejor...",
@@ -54,20 +54,20 @@ CELL_CALL = ["Campbell: ¿Snake, cómo está?",
              "Campbell: Sí. Y mañana, el Presidente y su colega ruso tienen previsto reunirse para firmar el Acuerdo Start Tres.",
              "Snake: Ya veo. Esa es la razón de la fecha límite.",
              "Naomi: Exacto, Snake. Por eso es importante que el ataque terrorista no se haga público.",
-             "Campbell: Ni siquiera hemos ratificado todavía el Start Dos. Es algo que afecta a la reputación del Presidente y América como superpotencia dominante.",
+             "Campbell: Ni siquiera hemos ratificado todavía el Start Dos o tratado la cuestión de los TDM. Es algo que afecta a la reputación del Presidente y América como superpotencia dominante.",
              "Snake: ¿O sea, que el patriotismo es su excusa para ignorar la Constitución?",
              "Campbell: Por favor, Snake, deténgalos...",
              "Snake: ¿Y por qué?",
              "Campbell: Porque sólo usted puede hacerlo.",
              "Snake: En ese caso, dígame toda la verdad sobre ese tipo de cabeza nuclear.",
-             "Campbell: Ya se lo dije antes, no conozco los detalles.",
-             "Snake: No creo lo que dice. Si la situación es tan grave, ¿por qué no se aceptan sus exigencias? Entreguémosles los restos de Big Boss... ¿O es que existe alguna razón que todavía no me ha dicho?",
+             "Campbell: Ya se lo dije antes. No conozco los detalles.",
+             "Snake: No creo lo que dice. Si la situación es tan grave, ¿por qué no se aceptan sus exigencias? Entreguémosles los restos de Big Boss... ¿O es que existe alguna razón para no hacerlo? Alguna cosa que todavía no me ha dicho...",
              "Naomi: Públicamente, el Presidente ha expresado su rechazo a los experimentos eugenésicos. Y no queremos que la existencia del ejército genoma se haga pública.",
              "Snake: ¿Y esa es la única razón?",
              "Campbell: ..........",
              "Snake: ¡Uh! ¡Váyase al infierno!",
-             "Campbell: ...Lo siento...",
-             "Snake: El cadáver del Jefe DARPA está aquí, justo a mi lado. Es extraño: por su aspecto y olor parece que lleva muerto varios días. Y le han extraído toda la sangre.",
+             "Campbell: Lo siento...",
+             "Snake: El cadáver del Jefe DARPA está aquí, yace justo a mi lado. Pero es extraño. Por su aspecto y olor parece que lleva muerto varios días. Y también le han extraído toda la sangre.",
              "Naomi: ¿Quizás para retardar la descomposición? Pero el Jefe murió hace sólo unas horas, ¿no?",
              "Snake: Sí, pero ya ha empezado a descomponerse. ¿Había algo en su sangre que ellos querían?",
              "Naomi: Lo dudo. Sólo las nanomáquinas y el transmisor.",
