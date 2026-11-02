@@ -31,7 +31,8 @@ module MGTags
                 [_INTL("MT"), :tm],
                 [_INTL("Megapiedras"), :mega]]
   module_function
-  class << self; attr_accessor :partner; end                          # el otro guardia de un combate doble (combate_doble.rb)
+  class << self; attr_accessor :partner, :foes; end                   # el otro guardia de un combate doble (combate_doble.rb); los soldados de
+  #                                                                       un combate de escena, sus eventos (la emboscada de la puerta 6)
 
   def taken = ($PokemonGlobal.mg_tags ||= {})                          # [mapa, evento] de cada guardia ya "desplacado"
   def spent = ($PokemonGlobal.mg_tags_spent ||= 0)
@@ -127,22 +128,23 @@ class MGTagMartScreen < PokemonMartScreen
   end
 end
 
-# Sin dinero: al ganar a un soldado Genoma, en vez de "Has ganado X $", su placa (la del evento que lanzo el combate; una
-# vez por guardia). Ni se pierde dinero al perder ni se recoge el de Dia de Pago
+# Sin dinero: al ganar a un soldado Genoma, en vez de "Has ganado X $", su placa (la del evento que lanzo el combate, o los de
+# MGTags.foes en un combate de escena; una vez por guardia, con el nombre de su entrenador). Ni se pierde dinero al perder ni se recoge el
+# de Dia de Pago
 class Battle
   def pbGainMoney
     return if !@internalBattle || !trainerBattle?
-    (MGTags.partner = nil; return) if @opponent.none? { |t| t.trainer_type == :GENOMESOLDIER }
+    (MGTags.partner = MGTags.foes = nil; return) if @opponent.none? { |t| t.trainer_type == :GENOMESOLDIER }
     me = pbMapInterpreter&.get_self rescue nil
-    [me, MGTags.partner].each do |ev|                                  # (en un combate doble, tambien la del otro)
+    (MGTags.foes || [me, MGTags.partner]).each_with_index do |ev, i|  # (en un combate doble, tambien la del otro)
       next if !ev.is_a?(Game_Event) || MGTags.taken[[$game_map.map_id, ev.id]]
       MGTags.taken[[$game_map.map_id, ev.id]] = true
       MGLevel.stay(ev)
       pbSEPlay("MGS item equip")
-      pbDisplayPaused(MGTags.tag_line(MGTags.name_of(ev)))
+      pbDisplayPaused(MGTags.tag_line(@opponent[i]&.name || MGTags.name_of(ev)))
     end
-    MGTags.partner = nil
+    MGTags.partner = MGTags.foes = nil
   end
 
-  def pbLoseMoney = (MGTags.partner = nil)
+  def pbLoseMoney = (MGTags.partner = MGTags.foes = nil)
 end
