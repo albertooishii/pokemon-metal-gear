@@ -38,10 +38,10 @@ def leaf(kind):                                                                 
         for y in range(H - 5, H - 1, 2):                                        # franja de aviso abajo
             for x in range(1, FW - 1): im.putpixel((x, y), hexc("#a8913e") if ((x + y) // 2) % 2 == 0 else hexc("#2b3036"))
     else:
-        R(4, 5, FW - 4, 10, (26, 33, 38, 110))                                  # mirilla: hueco oscuro que deja ver lo de detras
-        for x in (7, 10): R(x, 5, x + 1, 10, "#59656d")                          # (con barrotes)
-        R(4, 18, FW - 4, 20, "#363f45")                                         # ranura de la bandeja
-        R(FW - 5, 13, FW - 3, 16, "#a7b1b8")                                    # cerrojo
+        R(4, 9, FW - 4, 14, (26, 33, 38, 110))                                  # mirilla: hueco oscuro que deja ver lo de detras (a la altura de
+        for x in (7, 10): R(x, 9, x + 1, 14, "#59656d")                          #   los ojos de quien esta al otro lado; con barrotes)
+        R(4, 19, FW - 4, 21, "#363f45")                                         # ranura de la bandeja
+        R(FW - 5, 15, FW - 3, 18, "#a7b1b8")                                    # cerrojo
     return im
 
 def sheet(kind, mirror_leaf=False):

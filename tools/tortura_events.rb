@@ -553,8 +553,8 @@ def tortura_events
   # raciones, la tarjeta de nivel 6 y el pañuelo de Wolf. Se oye la puerta del aseo: Otacon se pone el camuflaje y se va, y Johnny vuelve
   # despacio a su ronda. Del guion, a falta de las capturas del autor
   ota = ->(on) { "#{ev_(OTA_T)}.opacity = #{on ? 50 : 255}" }      # (el camuflaje optico: casi transparente, como en el laboratorio)
-  dx, dy = TP["cell_door"]; ox, oy = dx + 1, dy - 1                 # (Otacon, junto a la puerta de la celda, visto por el cristal: detras de la
-                                                                    #   hoja no se le veia; Snake, dentro, frente a el)
+  dx, dy = TP["cell_door"]; ox, oy = dx, dy                         # (Otacon, pegado a la puerta de la celda: se le ve por la mirilla; Snake,
+                                                                    #   dentro, frente a el)
   gx, gy = TP["liquid_door"][0] + 1, TP["liquid_door"][1]           # (la hoja derecha de la puerta doble: por ella van y vienen)
   ev[OTA_T] = event(OTA_T, "Otacon", 0, 0, [page])
   ev[VISIT_T] = event(VISIT_T, "Visita de Otacon", 0, 0, [page,
@@ -703,7 +703,7 @@ def tortura_events
       switch SW_CELL_DOOR, true
       self_switch "N", false
     }), done])
-  ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
+  ev[CELL_T] = event(CELL_T, "Puerta de celda", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
   ev
 end
