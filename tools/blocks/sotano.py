@@ -396,10 +396,11 @@ class Floor:
         self.face(x, x, y - 1, "steel", top=False, rows=rows)                       # (con su sombra en el hueco)
         R(X0, (y + 2) * A, X1, (y + 2) * A + 2, CAP_EDGE)                           # canto de arriba del muro de debajo
 
-    # mesa del vigilante (MGS1: la del B1 y la de Johnny), w casillas de ancho y 2 de fondo: portatil, papeles y el ordenador de tubo con
-    # su torre (fr_muebles.fr_pc, el del laboratorio), con cajonera y el hueco en sombra (su silla, delante: fr_muebles.office_chair)
+    # mesa del vigilante (MGS1: la del B1 y la de Johnny), w casillas de ancho y 2 de fondo: el portatil de frente (de Pokemon Anil, en gris
+    # acero), papeles y el ordenador de tubo con su torre (fr_muebles.fr_pc, el del laboratorio), con cajonera y el hueco en sombra (su
+    # silla, delante: fr_muebles.office_chair)
     def guard_desk(self, x, y, w):
-        from fr_muebles import fr_pc
+        from fr_muebles import fr_pc, anil_laptop
         R, O = self.R, self.O
         X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 2; TOPY = y * A + 4
         R(X0, TOPY, X1, TOPY + 12, "#8a8f86"); R(X0, TOPY, X1, TOPY + 1, "#a9aea4"); R(X0, TOPY + 12, X1, TOPY + 14, "#b5b9b0")
@@ -408,7 +409,7 @@ class Floor:
         R(X1 - 17, TOPY + 14, X1 - 3, Y1 - 2, "#6a6f66"); R(X1 - 17, TOPY + 14, X1 - 3, TOPY + 15, "#848980")   # cajonera (a la dcha.)
         for yy in range(TOPY + 18, Y1 - 4, 6): R(X1 - 15, yy, X1 - 5, yy + 1, "#4a4f48")
         self.shadow(X0, Y1, X1, 5)
-        lx = X0 + 6; R(lx, TOPY + 1, lx + 14, TOPY + 3, "#3a3f3c"); R(lx + 1, TOPY - 7, lx + 13, TOPY + 1, "#2e3533"); R(lx + 2, TOPY - 6, lx + 12, TOPY, "#5fa8a0")   # portatil
+        lp = anil_laptop(); self.obj.alpha_composite(lp, (X0 + 3, TOPY + 11 - lp.height))                                       # portatil
         px = X0 + 22; R(px, TOPY + 2, px + 9, TOPY + 9, "#c9c6b8"); R(px + 2, TOPY + 3, px + 11, TOPY + 10, "#e6e4da")             # papeles (un monton)
         R(px + 4, TOPY + 5, px + 10, TOPY + 6, "#a9a79e"); R(px + 4, TOPY + 7, px + 9, TOPY + 8, "#a9a79e")
         pc = fr_pc(); self.obj.alpha_composite(pc, (X1 - pc.width - 2, TOPY + 10 - pc.height))                                     # el ordenador

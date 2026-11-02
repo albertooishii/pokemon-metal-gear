@@ -40,6 +40,23 @@ def bw_paper(k=0):                                                              
     if k == 3: return _bw(242, 16110, 256, 16130)
     a = __import__("numpy").asarray(_bw(224, 16095, 248, 16120)).copy(); a[7:, 9:] = 0   # (sin la esquina de la hoja escrita, que la toca)
     c = Image.fromarray(a); return c.crop(c.getbbox())
+_ANIL = None
+def _anil(x0, y0, x1, y1):                                                      # recorte de la hoja de interiores de Pokemon Anil (B/N, x2), en px de arte
+    global _ANIL
+    if _ANIL is None: _ANIL = Image.open("referencias/anil/Pokemon Anil v4.14/Graphics/Tilesets/Interior1.png").convert("RGBA")
+    c = _ANIL.crop((x0, y0, x1, y1)); return c.resize((c.width // 2, c.height // 2), Image.NEAREST)
+def _steel(c, sat=0.25, hue=0.55):                                              # su azul vivo, a gris acero (los colores apagados de MGS)
+    import numpy as np, colorsys
+    a = np.asarray(c).astype(float).copy()
+    for y in range(a.shape[0]):
+        for x in range(a.shape[1]):
+            r, g, b, al = a[y, x]
+            if al == 0: continue
+            h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if 0.5 < h < 0.7 and s > 0.3: h, s = hue, s * sat
+            a[y, x, :3] = [q * 255 for q in colorsys.hsv_to_rgb(h, s, v)]
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+def anil_laptop(): return _steel(_anil(4, 768, 36, 806))                         # portatil abierto de frente (16x19), en gris acero
 def bw_chair(): return _bw(64, 15885, 96, 15935)                                # silla blanca vista de lado (mirando a la derecha)
 def bw_console(): return _bw(196, 20257, 256, 20348)                            # consola con pantalla de ondas (30x45)
 def bw_tube(): return _mute(_bw(16, 20257, 80, 20352), 0.25)                    # tubo de laboratorio (32x47), apagado
