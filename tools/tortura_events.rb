@@ -12,7 +12,8 @@
 #   - Despues, la tortura (tortura.rb): cuatro descargas; aguanta (Ocelot le deja, se lo llevan) o se rinde (Meryl morira); si muere,
 #     GAME OVER y otra vez.
 #   - El maletin con su equipo (sus Pokemon y su mochila, requisados al capturarle: MGGear, tortura.rb): al abrirlo, lo recupera.
-#   - En la celda: despierta en el catre, Johnny estornuda y llama al Coronel; Johnny, de ronda. Pendiente: la segunda tortura y la fuga.
+#   - En la celda: despierta en el catre, Johnny estornuda y llama al Coronel; Johnny, de ronda. Al rato, la segunda tortura (Johnny le
+#     avisa: Ocelot le llama), otra vez a la celda y la llamada del Coronel con Naomi (Big Boss, Gray Fox, los genes). Pendiente: la fuga.
 require_relative "evlib"
 require_relative "b1_events"              # B1, B1P (su puerta 6 da a la salida de la derecha)
 TORTURA = 100
@@ -25,6 +26,8 @@ DRAG_T, CASE_SIDE_T, ITEM_T, CORPSE_T = 19, 20, 21, 23           # (Snake arrast
                                                                    #   los objetos de la sala de la celda, 21-22; el Jefe DARPA muerto, 23-25)
 SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 JOHNNY_T, SW_CELL_CALL = 26, 203                                   # Johnny, el guardia de la celda; la llamada al Coronel desde ella, hecha
+TORT2_T, SW_TORTURE2 = 27, 204                                     # la segunda tortura (MGS1, cap. 16): su escena; Snake en la maquina otra vez
+TORT2_WAIT = 1200                                                  # (en la celda, un minuto despues de la llamada: Johnny recibe el aviso)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
 SW_TORTURE_DONE = 199                               # (acabada la tortura: se lo llevan a la celda y la sala se queda sin nadie)
@@ -81,19 +84,132 @@ CELL_CALL = ["Campbell: ¿Snake, cómo está?",
              "Snake: La salvaré.",
              "Campbell: Gracias."]
 
+# la llamada del Coronel tras la segunda tortura (MGS1, cap. 16, guion 3725-3880): Naomi le alivia el dolor del brazo y hablan de Big
+# Boss, de Gray Fox y de los genes; resumida (juntas las frases seguidas de cada uno, fuera las replicas de relleno), a falta de las
+# capturas del autor
+NAOMI_CALL = ["Campbell: ¿Está bien, Snake?",
+              "Snake: Sí... nada de qué informar.",
+              "Naomi: Snake, ¿hay algo que pueda hacer?",
+              "Snake: Sí, me duele el brazo.",
+              "Naomi: ...Pobre Snake. Incrementaré el nivel de analgésicos en tu sangre.",
+              "Snake: Bien, pero no me metas más benzedrina. Esa mierda me pone frenético.",
+              "Naomi: Supongo que no te sientes tan mal entonces. ¿Cómo te sientes, Snake? ¿Un poco mejor?",
+              "Snake: ¿Cómo lo has hecho?",
+              "Naomi: He estimulado las fibras musculares con la nanomáquina. Y eso es casi todo lo que puedo hacer por ti.",
+              "Snake: Naomi, por favor, háblame. Dime algo que me haga olvidar este dolor.",
+              "Naomi: ¿Qué puedo decir? Yo... no soy muy habladora.",
+              "Snake: Por favor. Háblame de ti misma. De tu familia.",
+              "Naomi: ...No es un tema que me divierta.",
+              "Snake: Yo no tengo familia. Bueno, espera, hubo un hombre que dijo que era mi padre...",
+              "Naomi: ¿Y dónde está?",
+              "Snake: Murió... y yo lo maté.",
+              "Campbell: Big Boss.",
+              "Naomi: ¿¡Qué!? ¡¡Big Boss!! No lo sabía.",
+              "Campbell: Tú no podías saberlo. Ocurrió en Zanzíbar hace ya seis años. Sólo Snake y yo sabemos la verdad auténtica de lo que ocurrió allí.",
+              "Naomi: ¿Es... es cierto? ¿Era Big Boss de verdad tu padre?",
+              "Snake: Eso es lo que dijo... y eso es todo lo que sé.",
+              "Naomi: ¿Y sabiéndolo tuviste el valor de matarle?",
+              "Snake: Sí. Él lo deseaba. Además, algunos necesitamos matar...",
+              "Naomi: ¡Es un parricidio!",
+              "Snake: Sí. Ese era el trauma al que se refería Mantis. El trauma que ambos compartimos.",
+              "Naomi: ¿Y por eso dejaste FOX-HOUND?",
+              "Snake: Mejor digamos que necesitaba estar solo un tiempo. Y Alaska era el lugar perfecto.",
+              "Naomi: ...Snake. Yo no tuve tampoco una familia. Sólo un hermano mayor que me envió al colegio. Ni siquiera teníamos vínculos de sangre, y era mucho mayor que yo.",
+              "Snake: ¿Y dónde está ahora?",
+              "Naomi: ...Está muerto...",
+              "Snake: Lo siento...",
+              "Naomi: Snake... ¿hay alguna mujer en tu vida?",
+              "Snake: Cuando has estado en tantas guerras como yo, es difícil confiar en nadie.",
+              "Naomi: ¿Amigos?",
+              "Snake: Roy Campbell.",
+              "Campbell: Ja, ja, ja... ¿Eh? ¿Sigues llamándome amigo?",
+              "Naomi: ¿Sólo él?",
+              "Snake: No, tenía otro amigo... Frank Jaeger.",
+              "Naomi: ¿¡Eh!?",
+              "Campbell: El teniente más fiel a Big Boss, y el único miembro de FOX-HOUND que haya recibido el nombre clave de Fox: Gray Fox.",
+              "Snake: Yo aprendí mucho de él.",
+              "Naomi: Pero... ¡quisisteis mataros el uno al otro!",
+              "Snake: Sí, es cierto. Lo recuerdo... en Zanzíbar. Pero no fue nada personal... Éramos sólo profesionales en bandos opuestos, nada más.",
+              "Naomi: ¿Y sigues llamándole amigo?",
+              "Snake: Cuesta creerlo, ¿eh? La guerra no debería matar la amistad.",
+              "Naomi: Es una locura.",
+              "Snake: Le conocí en el campo de batalla. Había caído prisionero en Outer Heaven. Pero a mí no me parecía un prisionero. Siempre se mostraba frío y preciso. Yo sólo era un novato y él me enseñó el oficio.",
+              "Naomi: ¿Y le conocías bien?",
+              "Snake: No. Nunca hablamos de nuestra vida personal. Era una norma no escrita. Cuando volví a verlo en el campo de batalla, ya éramos enemigos. Luchábamos sin armas en un campo de minas.",
+              "Snake: Sé que a muchos les puede parecer extraño. Éramos sólo dos soldados cumpliendo órdenes. Era como un deporte.",
+              "Naomi: ¡Los hombres y sus juegos! ¡Sois animales salvajes!",
+              "Snake: Tienes razón, somos animales.",
+              "Naomi: Y si erais amigos, ¿entonces cómo explicarías la actitud del Ninja?",
+              "Snake: No lo sé.",
+              "Naomi: Son tus genes, ellos son los que te predisponen a la violencia.",
+              "Snake: Veo que te gusta hablar de genes, Naomi. ¿Por qué te metiste en todo esto de la investigación genética?",
+              "Naomi: Nunca supe quiénes eran mis padres ni tampoco qué aspecto tenían. Supongo que me metí en genética porque quería descubrir por qué soy como soy.",
+              "Snake: ¿Y estudiaste sobre el ADN?",
+              "Naomi: Sí. Pensé que si estudiaba mi estructura genética, sabría quién era realmente. Pensaba que analizando la información genética de una persona, se podrían desvelar los puntos negros de la memoria.",
+              "Snake: ¿Almacena memoria el ADN?",
+              "Naomi: No estoy segura. Pero sabemos que el destino genético de una persona lo determina la secuencia de las cuatro bases en su ADN.",
+              "Snake: ¿Y cuál será mi destino? Tú conoces mi secuencia de ADN, ¿no?",
+              "Naomi: ¿Tu destino? Lo siento... no tengo ni idea.",
+              "Snake: Claro que no. Tú eres un científico, no una pitonisa.",
+              "Naomi: ..."]
+
+# acabada una tortura, se lo llevan a rastras a la celda (MGS1: "solo siente como le liberan de la maquina y alguien le arrastra fuera
+# de la sala de tortura"), como en la emboscada del Pasillo: tumbado boca abajo, en primer plano y pegado abajo, sin que se vea quien le
+# lleva (MGZoom), en el tono de los recuerdos. Ocelot se queda arriba, ante la maquina, viendo como se lo llevan por la puerta doble de
+# abajo (la de Liquid). Acaba en negro (dentro de cmds { }: self, la lista de comandos)
+def drag_to_cell(mx, my)
+  script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34   # (le sueltan de la maquina)
+  dy0, ly = my + 4, TP["liquid_door"][1]                           # (Snake, dos casillas por debajo de Ocelot, en la columna de la puerta)
+  script "MGScene.hide(#{SNAKE_T}); #{ev_(OCELOT_T)}.turn_down"
+  script "p = $game_player; p.moveto(#{mx}, #{dy0}); p.center(#{mx}, #{dy0}); MGScene.show(#{DRAG_T}, 'snake_arrastrado', #{mx}, #{dy0}, 2)"
+  script "MGZoom.on(#{DRAG_T}); MGFlash.wash(true, 40)"; wait 50      # (del negro, a la sala en el tono de los recuerdos: Ocelot arriba, mirandole)
+  drag = [:through_on, :walk_anim_off, [:speed, 2]]
+  move_nowait DRAG_T, drag + [:down] * (ly - dy0 - 2); move -1, [:through_on, [:speed, 2]] + [:down] * (ly - dy0 - 2)
+  se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move_nowait LEAF_R, OPEN_LEAF   # (a dos casillas, se abre la puerta doble)
+  move_nowait DRAG_T, drag + [:down] * 4; move_nowait -1, [[:speed, 2]] + [:down] * 4   # (y la cruza)
+  wait 40; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 40)"
+  wait_moves; wait 44                                              # (ya en negro del todo: si no, la celda asomaba en penumbra)
+  script "MGZoom.off; MGScene.hide(#{DRAG_T})"; move -1, [:through_off]
+  se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+end
+
+# y despierta en la celda, tumbado en el catre: como en la tortura, del negro a la celda desenfocada y en el tono de los recuerdos,
+# pestanea, enfoca (y vuelve a pestanear) y se levanta de un salto, detras del catre (en su casilla izquierda). Al cargar partida, ahi de
+# pie (la celda, cerrada con llave: la abre el guardia)
+def wake_on_cot
+  cx_, cy_ = TP["cot"]                                             # (el catre, 2x1: la almohada a la derecha)
+  sx_, sy_ = cx_, cy_ - 1
+  script "p = $game_player; p.moveto(#{sx_}, #{sy_}); p.center(#{sx_}, #{sy_}); p.turn_down; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{sx_}, #{sy_}, 2]"
+  script "MGScene.show(#{DRAG_T}, 'snake_tumbado', #{cx_ + 1}, #{cy_}); #{ev_(DRAG_T)}.x_offset = #{LIE_X}; MGScene.frame(#{DRAG_T}, 1)"   # (los ojos
+  wait 30                                                          #   cerrados)
+  script "MGFlash.wake(3.0)"; wait 10
+  BLINK.each { |k, w| script "MGScene.frame(#{DRAG_T}, #{k})"; wait w }
+  wait 20; script "MGFlash.focus"
+  BLINK.each { |k, w| script "MGScene.frame(#{DRAG_T}, #{k})"; wait w }
+  script "MGScene.hide(#{DRAG_T}); #{ev_(DRAG_T)}.x_offset = 0; $game_player.transparent = false"
+  move -1, [[:jump, 0, 0]]; wait 16                                # (se levanta)
+end
+
+# Johnny da un saltito (si iba andando, al acabar el paso: MGTalkHop.hop no salta a quien anda)
+def johnny_hop = script("e = #{ev_(JOHNNY_T)}; (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving?; MGTalkHop.hop(e)")
+
 def tortura_events
   ev = {}
   mx, my = TP["machine"]
   gone = page(switch: SW_TORTURE_DONE, through: true)                         # (acabada la tortura, ya no estan)
-  ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true), gone])   # (sin la parte de arriba del traje: tools/snake_atado.py)
+  again = ->(g, **o) { page(graphic: g, switch: SW_TORTURE2, **o) }                # (y en la segunda tortura, otra vez)
+  ev[SNAKE_T] = event(SNAKE_T, "Snake", mx, my, [page(graphic: "snake_atado", through: true), gone, again.("snake_atado", through: true)])   # (sin la parte de arriba
+  #                                                                       del traje: tools/snake_atado.py)
   cx, cy = TP["console"]                                                       # Liquid, delante de la maquina, mirandole; Ocelot, ante la consola de
   { LIQUID_T => ["Liquid", "liquid", mx, my + 2], OCELOT_T => ["Ocelot", "ocelot_sin_mano", cx, cy + 1],   #   arriba a la izquierda, y Wolf, ante los
     WOLF_T => ["Wolf", "sniper_wolf", WOLF_X, cy + 1] }.each do |id, (name, g, x, y)|        #   armarios de arriba a la derecha
-    ev[id] = event(id, name, x, y, [page(graphic: g, dir: 8), gone])
+    ev[id] = event(id, name, x, y, [page(graphic: g, dir: 8), gone] + (id == OCELOT_T ? [again.(g, dir: 8)] : []))
   end
   # al llegar (la pantalla, aun en negro: las voces de la oscuridad, en el Pasillo): Snake no se ve ni se mueve (esta dentro de la
   # maquina, que no se pisa); se le ve atado. Del negro a la sala desenfocada, en el tono de los recuerdos (MGFlash.wake)
   tied = "$game_player.transparent = true; $game_map.events[#{SNAKE_T}].y_offset = #{STRAP_Y}"   # (Snake atado, subido a la maquina)
+  to_snake = "MGScene.frame(#{SNAKE_T}, 1); MGDetour.walk(#{ev_(OCELOT_T)}, #{mx}, #{my + 2}, 2); #{ev_(OCELOT_T)}.turn_up"   # (acabada la tortura,
+  #                                                                       Snake cierra los ojos y Ocelot va del ordenador a delante de la maquina)
   ev[WAKE_T] = event(WAKE_T, "Despierta", 0, 0, [page(trigger: 3, list: cmds {
     script "#{tied}; MGScene.frame(#{SNAKE_T}, 1)"                 # (los ojos cerrados)
     wait 30
@@ -212,9 +328,7 @@ def tortura_events
     wait 30
     say "Ocelot: Okay. Allá vamos."
     script "MGTorture.session"
-    to_snake = "MGScene.frame(#{SNAKE_T}, 1); MGDetour.walk(#{ev_(OCELOT_T)}, #{mx}, #{my + 2}, 2); #{ev_(OCELOT_T)}.turn_up"   # (acabada,
-    #                                                                       Snake cierra los ojos y Ocelot va del ordenador a
-    if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {     #   delante de la maquina y le habla mirandole)
+    if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {
       if_else("MGTorture.result == :submitted", proc {          # (se rinde: Meryl morira, MGTorture::SW_SUBMIT; el final con Otacon)
         say "Snake: Has... has vencido..."
         script to_snake
@@ -227,39 +341,11 @@ def tortura_events
         say "Ocelot: Tu hermano... es un hombre increíble. Quién si no podía derribar dos F-16 con un helicóptero Hind."
         say "Ocelot: El proyecto 'Enfant Terrible' no fue un fracaso total. Él es el hombre que podría convertir mi sueño en realidad."
       })
-      script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34   # (le sueltan de la maquina)
-      # y se lo llevan a rastras (MGS1: "solo siente como le liberan de la maquina y alguien le arrastra fuera de la sala de tortura"),
-      # como en la emboscada del Pasillo: tumbado boca abajo, en primer plano y pegado abajo, sin que se vea quien le lleva (MGZoom), en el
-      # tono de los recuerdos. Ocelot se queda arriba, ante la maquina, viendo como se lo llevan por la puerta doble de abajo (la de Liquid)
-      dy0, ly = my + 4, TP["liquid_door"][1]                       # (Snake, dos casillas por debajo de Ocelot, en la columna de la puerta)
-      script "MGScene.hide(#{SNAKE_T}); #{ev_(OCELOT_T)}.turn_down"
-      script "p = $game_player; p.moveto(#{mx}, #{dy0}); p.center(#{mx}, #{dy0}); MGScene.show(#{DRAG_T}, 'snake_arrastrado', #{mx}, #{dy0}, 2)"
-      script "MGZoom.on(#{DRAG_T}); MGFlash.wash(true, 40)"; wait 50  # (del negro, a la sala en el tono de los recuerdos: Ocelot arriba, mirandole)
-      drag = [:through_on, :walk_anim_off, [:speed, 2]]
-      move_nowait DRAG_T, drag + [:down] * (ly - dy0 - 2); move -1, [:through_on, [:speed, 2]] + [:down] * (ly - dy0 - 2)
-      se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move_nowait LEAF_R, OPEN_LEAF   # (a dos casillas, se abre la puerta doble)
-      move_nowait DRAG_T, drag + [:down] * 4; move_nowait -1, [[:speed, 2]] + [:down] * 4   # (y la cruza)
-      wait 40; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 40)"
-      wait_moves; wait 44                                          # (ya en negro del todo: si no, la celda asomaba en penumbra)
-      script "MGZoom.off; MGScene.hide(#{DRAG_T})"; move -1, [:through_off]
-      se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+      drag_to_cell(mx, my)
       switch SW_TORTURE_DONE, true; self_switch "A", true
       # despierta en la celda (MGS1, cap. 15: "recupera la consciencia en el interior de una celda con las paredes de vidrio... no esta
-      # solo: en una de las esquinas hay un cadaver"), tumbado en el catre: como en la tortura, del negro a la celda desenfocada y en el
-      # tono de los recuerdos, pestanea, enfoca (y vuelve a pestanear) y se levanta de un salto, detras del catre (en su casilla izquierda);
-      # ve al Jefe DARPA muerto en la esquina de arriba a la izquierda. Al cargar partida, ahi de pie (la celda, cerrada con llave: la abre
-      # el guardia)
-      cx_, cy_ = TP["cot"]                                         # (el catre, 2x1: la almohada a la derecha)
-      sx_, sy_ = cx_, cy_ - 1
-      script "p = $game_player; p.moveto(#{sx_}, #{sy_}); p.center(#{sx_}, #{sy_}); p.turn_down; $PokemonGlobal.mg_entrance = [#{TORTURA}, #{sx_}, #{sy_}, 2]"
-      script "MGScene.show(#{DRAG_T}, 'snake_tumbado', #{cx_ + 1}, #{cy_}); #{ev_(DRAG_T)}.x_offset = #{LIE_X}; MGScene.frame(#{DRAG_T}, 1)"   # (los
-      wait 30                                                      #   ojos cerrados)
-      script "MGFlash.wake(3.0)"; wait 10
-      BLINK.each { |k, w| script "MGScene.frame(#{DRAG_T}, #{k})"; wait w }
-      wait 20; script "MGFlash.focus"
-      BLINK.each { |k, w| script "MGScene.frame(#{DRAG_T}, #{k})"; wait w }
-      script "MGScene.hide(#{DRAG_T}); #{ev_(DRAG_T)}.x_offset = 0; $game_player.transparent = false"
-      move -1, [[:jump, 0, 0]]; wait 16                            # (se levanta)
+      # solo: en una de las esquinas hay un cadaver"), tumbado en el catre, y ve al Jefe DARPA muerto en la esquina de arriba a la izquierda
+      wake_on_cot
       say "Snake: Mmm... creo que tengo un compañero..."
       move -1, [:turn_left]; wait 16                               # (se vuelve hacia el)
       say "Snake: ¡El Jefe DARPA!... Uhhh... ¡Vaya hedor!"
@@ -333,10 +419,66 @@ def tortura_events
   sneeze = [:script, "MGPop.say(self, '¡Atchú!', hop: true) if rand < 0.5"]
   patrol = route([:up] * up + [:left] * across + [:turn_down, [:wait, 20], sneeze, [:wait, 20]] + [:right] * across + [:down] * (up + 2) +
                  [:turn_left, [:wait, 20], sneeze, [:wait, 20]] + [:up] * 2)
-  hush = cmds { script "e = #{ev_(JOHNNY_T)}; (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving?; MGTalkHop.hop(e)"; say "Soldado: ¡Cállate de una vez!"; self_switch "A", true }
+  hush = cmds { johnny_hop; say "Soldado: ¡Cállate de una vez!"; self_switch "A", true }
   ev[JOHNNY_T] = event(JOHNNY_T, "Johnny Golpes(5)", jx, jy, [page, page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE_DONE),
                                                              page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, freq: 6, list: hush),
                                                              page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, self_sw: "A", route: patrol, freq: 6)])
+  # la segunda tortura (MGS1, cap. 16): un minuto despues de la llamada (en el menu no cuenta), Johnny recibe el aviso por radio: se para,
+  # se vuelve hacia Snake y se lo dice. A negro: Snake, atado otra vez a la maquina y Ocelot en su ordenador (SW_TORTURE2), que le cuenta
+  # sus batallitas; la tortura (si muere, GAME OVER y otra vez); lo que le cuenta de Rusia y a rastras a la celda; despierta en el catre y
+  # le llama el Coronel: Naomi y la charla de Big Boss, Gray Fox y los genes
+  ev[TORT2_T] = event(TORT2_T, "Segunda tortura", 0, 0, [page,
+    page(switch: SW_CELL_CALL, trigger: 4, list: cmds { wait TORT2_WAIT; self_switch "C", true }),
+    page(self_sw: "C", trigger: 3, list: cmds {
+      script "#{ev_(JOHNNY_T)}.lock"                               # (para la ronda y se vuelve hacia Snake)
+      wait 10; script "MGTalkHop.reset"; johnny_hop
+      say "Soldado: ¡Snake! Llegó el momento. Ocelot te llama."
+      script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 34
+      # (en negro: Johnny, a su ronda desde el principio; Snake, a la maquina, y Ocelot, a su ordenador. Si muere ahi, vuelve a ella)
+      script "e = #{ev_(JOHNNY_T)}; e.unlock; e.moveto(#{jx}, #{jy}); e.instance_variable_set(:@move_route_index, 0)"
+      switch SW_TORTURE2, true; wait 2                              # (el mapa se refresca al fotograma siguiente: su pagina, y despues, a su sitio)
+      script "o = #{ev_(OCELOT_T)}; o.moveto(#{cx}, #{cy + 1}); o.turn_right; p = $game_player; p.moveto(#{mx}, #{my}); p.center(#{mx}, #{my}); " \
+             "#{tied}; MGScene.frame(#{SNAKE_T}, 0); $PokemonGlobal.mg_entrance = [#{TORTURA}, #{mx}, #{my}, 2]"
+      wait 10; script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 30)"; wait 34
+      # (guion 3700-3706: Ocelot le vuelve a explicar el interrogatorio, con sus batallitas)
+      say "Ocelot: Yo he luchado en Afganistán, Mozambique, Eritrea y el Chad. Entre las guerrillas muyahidines me conocían y temían como Shalashaska."
+      say "Ocelot: Fui entrenado por la GRU rusa. No soy un gusano de la KGB. Para mí esto no es tortura, es un deporte."
+      say "Snake: Sois todos un montón de sádicos."
+      say "Ocelot: No me confundas con esos idiotas en uniforme. ¿Qué... empezamos ya?"
+      script "#{ev_(OCELOT_T)}.turn_up"; wait 10                    # (al ordenador)
+      self_switch "T", true
+    }),
+    page(self_sw: "T", trigger: 3, list: cmds {
+      script "#{tied}; MGScene.frame(#{SNAKE_T}, 0); o = #{ev_(OCELOT_T)}; o.moveto(#{cx}, #{cy + 1}); o.turn_up"   # (tambien tras un GAME OVER)
+      wait 30
+      say "Ocelot: Okay. Allá vamos."
+      script "MGTorture.session"
+      if_else("MGTorture.result == :dead", proc { self_switch "G", true }, proc {
+        if_else("MGTorture.result == :submitted", proc {
+          say "Snake: Has... has vencido..."
+          script to_snake
+          say "Ocelot: ¿Tienes bastante? Eres humano después de todo. La tortura acabará como te prometí. Pero a cambio me quedaré con la mujer."
+        }, proc {
+          script to_snake
+          say "Ocelot: Eres un tipo muy fuerte. Bien, creo que has tenido bastante."
+        })
+        # (guion 3712-3725)
+        say "Ocelot: Vivimos en una época triste. Imperialismo, totalitarismo, perestroika... La Rusia del siglo XX tuvo muchos problemas, pero al menos tenía una ideología. Rusia hoy no tiene nada."
+        say "Snake: Se debaten entre la libertad y el orden. Y con ese tipo de lucha, ha nacido un nuevo espíritu de nacionalismo."
+        say "Ocelot: El jefe tiene un buen y poderoso amigo en el gobierno ruso. Actualmente ese hombre es el jefe de la Spetsnaz. Y ha aceptado adquirir este nuevo sistema de armas nucleares. El Hind fue sólo una entrega inicial."
+        say "Snake: O sea, ¿estás ahí por dinero?"
+        say "Ocelot: No necesito dinero. Quiero que Rusia renazca... Para liderar un nuevo orden mundial."
+        drag_to_cell(mx, my)
+        switch SW_TORTURE2, false; self_switch "A", true
+        wake_on_cot                                                # (MGS1: "despierta mucho despues, en el mismo lugar")
+        wait 20; script "MGTalkHop.reset"
+        script 'MGCodec.call(:campbell, "140.85")'
+        NAOMI_CALL.each { |l| say l }
+        script "MGCodec.close"
+      })
+    }),
+    page(self_sw: "G", trigger: 3, list: cmds { self_switch "G", false; script "pbStartOver(true)" }),   # (T sigue: la tortura otra vez)
+    page(self_sw: "A")])
   ev[CELL_T] = event(CELL_T, "Puerta", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
   ev
