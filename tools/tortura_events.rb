@@ -48,7 +48,7 @@ def tortura_events
     script "MGFlash.wake(3.0, lines: 15)"                         # (va enfocando con cada frase, hasta la de Ocelot)
     wait 10                                                        # (abre los ojos: pestanea)
     BLINK.each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }
-    script "MGTalkHop.cast({ 'Ocelot' => #{OCELOT_T} }, snake: false, quiet: true)"   # (saltito solo de Ocelot, que interrumpe a Liquid y Wolf; sin sonido)
+    script "MGTalkHop.cast({ 'Ocelot' => #{OCELOT_T} }, snake: false, quiet: true)"   # (Ocelot interrumpe a Liquid y Wolf: su saltito, una vez; sin sonido)
     say "Voz: ¿Puedes oírme Solid Snake?"
     say "Wolf: Es más duro de lo que pensaba..."
     say "Voz: ¿No sabes quién soy yo? Siempre supe que un día u otro te encontraría. El hombre que me robó lo que me pertenecía... El que me robó el nacimiento."

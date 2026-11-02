@@ -169,7 +169,7 @@ def pasillo_events
   gy, wy = ay + 5, ay + 4                                        # (la fila de los soldados, a los lados, con su Pokemon dos casillas por delante
   sx, sy = 14, ay + 10                                           #   (si no, el soldado lo tapa); Wolf llega por la de encima y baja entre los
   ambush = cmds {                                                #   dos, con su Inteleon delante. Ellos suben por la carretera desde sx, sy)
-    script "MGTalkHop.cast({ 'Soldado' => #{g1} }, snake: false, quiet: true)"   # (saltito solo del que interrumpe, sin sonido: escena seria)
+    script "MGTalkHop.cast({}, snake: false, quiet: true)"         # (sin el sonido del saltito: escena seria)
     script "MGDetour.walk($game_player, #{ax}, #{ay}, 3)"; move -1, [:turn_up]   # (se acerca a la puerta)
     script "MGCam.look(#{ax}, #{ay + 2}, 0.6)"                   # (la escena, encuadrada sin salirse del mapa)
     wait 10
@@ -179,7 +179,7 @@ def pasillo_events
     move_nowait g2, [:through_on, [:speed, 4]] + [:up] * (sy - 1 - gy) + [:right] * (ax + 1 - sx) + [:turn_up]
     wait_moves                                                     # (y al llegar, sacan a su Pokemon, dos casillas por delante)
     script "MGScene.send_out(#{p1}, 'Followers/#{AMBUSH_MONS[0]}', #{ax - 2}, #{gy - 2}, 8); MGScene.send_out(#{p2}, 'Followers/#{AMBUSH_MONS[1]}', #{ax + 2}, #{gy - 2}, 8)"
-    say "Soldado: ¡No se mueva!"
+    script "MGTalkHop.hop(#{g1})"; say "Soldado: ¡No se mueva!"  # (irrumpe: su saltito)
     wait 30; move -1, [:turn_down]; wait 20                       # (se gira despacio y saca al suyo)
     script "MGScene.send_out(#{SNPOKE_PASS}, MGScene.follower($player.first_able_pokemon), #{ax}, #{ay + 1}, 2)"
     wait 30

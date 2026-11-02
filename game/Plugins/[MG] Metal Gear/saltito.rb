@@ -1,23 +1,29 @@
 #===============================================================================
-# Pokemon Metal Gear: saltito al hablar (como en Blanco/Negro), en las escenas con varios personajes o con alguno que aun no conocemos:
-# cuando le toca hablar a uno (el que no hablaba en la frase anterior), da un pequeno salto en su sitio. Norma del autor: en una
-# conversacion entre dos, sin saltitos; saltan solo los que la interrumpen (los guardias de una emboscada...): solo esos en el cast. En el evento, al empezar:
-# script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el); se acaba sola al terminar el evento. En las escenas
-# serias, sin el sonido del salto: MGTalkHop.cast({ ... }, quiet: true).
+# Pokemon Metal Gear: saltito al hablar (como en Blanco/Negro). Norma del autor: en una conversacion entre dos, sin saltitos; salta solo
+# quien la interrumpe, y una sola vez. Automatico: los dos primeros que hablan en la escena empiezan la charla (no saltan); quien habla
+# despues por primera vez la interrumpe y da su saltito, y ya no vuelve a saltar en toda la escena. En el evento, al empezar, quienes pueden
+# saltar: script "MGTalkHop.cast('Ocelot' => 55, ...)" (Snake ya va solo; snake: false, sin el); en las escenas serias, sin el sonido del
+# salto: MGTalkHop.cast({ ... }, quiet: true). Quien irrumpe en la escena sin que nadie hablase aun (el soldado de una emboscada), a mano:
+# script "MGTalkHop.hop(id)" antes de su frase. Todo se acaba solo al terminar el evento.
 #===============================================================================
 module MGTalkHop
   SE = ["Player jump", 60]
   module_function
 
-  def cast(who = nil, snake: true, quiet: false) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @quiet = quiet; @last = nil)
+  def cast(who = nil, snake: true, quiet: false) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @quiet = quiet)
+  def reset = (@cast = @joined = nil)
 
   def speak(text)
-    return if !@cast || !$game_map
     name = text.to_s[/\A\s*([^:<\\]{1,24}):/, 1]&.strip or return
-    return if name == @last
-    @last = name
+    return if (@joined ||= []).include?(name)                          # (ya esta en la charla: no vuelve a saltar)
+    cut_in = @joined.size >= 2; @joined << name                       # (los dos primeros la empiezan; quien llega despues, la interrumpe)
+    return if !cut_in || !@cast || !$game_map
     ch = @cast[name] or return
-    ch = ch == :player ? $game_player : $game_map.events[ch]
+    hop(ch == :player ? $game_player : ch)
+  end
+
+  def hop(ch)                                                          # (un personaje, o el id de su evento)
+    ch = $game_map.events[ch] if ch.is_a?(Integer)
     return if !ch || ch.jumping? || ch.moving? || ch.character_name.to_s.empty? || ch.transparent   # (p. ej. fuera de un recuerdo)
     pbSEPlay(*SE) if !@quiet
     ch.jump(0, 0)
@@ -35,6 +41,7 @@ class Scene_Map
   alias __mg_hop_update_spritesets updateSpritesets unless method_defined?(:__mg_hop_update_spritesets) || private_method_defined?(:__mg_hop_update_spritesets)
   def updateSpritesets(*args)
     __mg_hop_update_spritesets(*args)
-    MGTalkHop.cast if !$game_system.map_interpreter.running? && MGTalkHop.instance_variable_get(:@cast)   # (acabada la escena)
+    return if $game_system.map_interpreter.running?
+    MGTalkHop.reset if MGTalkHop.instance_variable_get(:@cast) || MGTalkHop.instance_variable_get(:@joined)   # (acabada la escena)
   end
 end
