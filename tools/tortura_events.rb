@@ -643,7 +643,8 @@ def tortura_events
     page(self_sw: "K", trigger: 3, list: cmds {
       script "MGTalkHop.cast({ 'Soldado' => #{JOHNNY_T} })"
       script "p = $game_player; p.mg_set_crouch(true); p.turn_down; #{ev_(STAIN_T)}.moveto(p.x, p.y + 1)"   # (se tumba; el charco, debajo)
-      script "pbSEPlay('Anim/PRSFX- Sludge Bomb1', 50, 130)"; switch SW_KETCHUP, true
+      script "pbSEPlay('Anim/PRSFX- Sludge Bomb1', 50, 130)"; switch SW_KETCHUP, true; wait 2   # (su pagina, ya puesta: si no, la
+                                                                   #   devolvia al tamano pequeno)
       move STAIN_T, [[:wait, 4], :turn_left, [:wait, 5], :turn_right, [:wait, 6], :turn_up]   # (y crece)
       wait 30
       script "e = MGCell.johnny; e.lock; e.turn_toward_player; MGScene.alert(#{JOHNNY_T})"; wait 10
