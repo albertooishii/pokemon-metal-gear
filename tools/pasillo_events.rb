@@ -177,7 +177,8 @@ def pasillo_events
     script "MGWolfDuel.close"
     script "pbBGMFade(1.5)"
     script "MGPokeRun.collect(*MGWolfDuel::OUT)"                 # (Snake va andando al centro de la carretera y recoge al Pokemon)
-    switch SW_PASS_DUEL, true                                    # (se van Wolf y su Inteleon y queda la MT52 en la pasarela)
+    switch SW_PASS_DUEL, true                                    # (se van Wolf y su Inteleon y queda la MT52 en la pasarela,
+    script "MGTiles.apply_story($game_map)"                      #   con su sangre)
     self_switch "F", true
   }
   ev[DUEL_PASS] = event(DUEL_PASS, "Duelo", 0, 1, [

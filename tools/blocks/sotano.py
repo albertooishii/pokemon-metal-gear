@@ -391,13 +391,14 @@ class Floor:
             R(xa, Y1, x * A + 3 + A - A, Y1 + 3, (8, 12, 22, 90)); R(xa, Y1 + 3, x * A - 3, Y1 + 4, (8, 12, 22, 40))      # la sombra de la guia en el suelo
         R(x * A - 3, Y1, (x + 1) * A + 3, Y1 + 3, (8, 12, 22, 90)); R(x * A - 3, Y1 + 3, (x + 1) * A + 3, Y1 + 4, (8, 12, 22, 40))
 
-    def blood_pool(self, cx, cy, rx, ry, seed):                                 # charco de sangre en el suelo (px): ovalo con el borde irregular,
-        pr = rng(seed)                                                          #   mas oscuro en el canto (los muertos del Ninja, Meryl herida)
+    def blood_pool(self, cx, cy, rx, ry, seed, G=None):                         # charco de sangre en el suelo (px): ovalo con el borde irregular,
+        pr = rng(seed); G = self.G if G is None else G                          #   mas oscuro en el canto (los muertos del Ninja, Meryl herida; G:
+                                                                                #   otra capa, como la rejilla del 2F: Wolf en la pasarela)
         for py in range(cy - ry - 2, cy + ry + 3):
             for px in range(cx - rx - 2, cx + rx + 3):
                 d_ = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 + (pr.random() - 0.5) * 0.35
-                if d_ < 0.62: self.G[py, px] = hexc("#6a2a28")
-                elif d_ < 1.0: self.G[py, px] = hexc("#4a1d1f")
+                if d_ < 0.62: G[py, px, :3] = hexc("#6a2a28")
+                elif d_ < 1.0: G[py, px, :3] = hexc("#4a1d1f")
 
     # salida lateral como en B/N, en la pared de la izquierda o de la derecha (columna x, tras caps): el hueco de la puerta (dos filas: y,
     # y+1) con el frente de su muro encima (rows filas). Salida del mapa: el felpudo, a lo largo, mitad en la ultima columna de suelo y
@@ -517,7 +518,8 @@ class Floor:
                 t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 1, 0))     # barandilla delantera del 2F: tapa a quien va por ella
         extra = {**{k: add(t, (15, 0, 0)) for k, t in (extra_tiles or {}).items()}, **(extra or {})}   # baldosas sueltas (las pone un evento)
-        extra.update({k: add(np.asarray(t), obj_attr(x, y)) for k, (x, y, t) in (swaps or {}).items()})
+        extra.update({k: add(np.asarray(t), (self.up_bits.get((x, y), 0), 0, BRIDGE) if (x, y) in self.upper else obj_attr(x, y))   # (en el 2F,
+                      for k, (x, y, t) in (swaps or {}).items()})                                                                  #   su rejilla)
         extra.update({k: add(np.ascontiguousarray(t), gnd_attr(x, y)) for k, (x, y, t) in (gswaps or {}).items()})
         cols = 8; rows = (len(tiles) + cols - 1) // cols
         ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))

@@ -260,11 +260,18 @@ F.blood_pool(mx * A + 4, my * A + 13, 14, 5, 215); F.blood_pool(mx * A + 21, my 
 BLOOD = sorted((int(x), int(y)) for y, x in zip(*np.where((G0 != F.G).any(-1).reshape(H, A, W, A).any((1, 3)))))
 gsw = {f"sangre_{x}_{y}": (x, y, F.G[y * A:(y + 1) * A, x * A:(x + 1) * A].copy()) for x, y in BLOOD}
 F.G[:] = G0
-n = F.save("pasillo", "Shadow Moses Underground Passage", walk, gswaps=gsw)
+# la sangre de Wolf tras el duelo (MGS1: "desde donde disparaba Wolf, puede ver manchas de sangre en el suelo"): en la rejilla de la
+# pasarela, junto a la columna del centro, y unas gotas hacia las escaleras por donde huye (MGTiles: duelo ganado, tools/pasillo.rb)
+UPA = np.array(F.up); U0 = UPA.copy()
+for p in ((14 * A + 6, 4 * A + 9, 7, 3, 301), (15 * A + 10, 4 * A + 11, 2, 1, 302), (17 * A + 2, 4 * A + 8, 2, 1, 303)): F.blood_pool(*p, G=UPA)
+WBLOOD = sorted((int(x), int(y)) for y, x in zip(*np.where((U0 != UPA).any(-1).reshape(H, A, W, A).any((1, 3)))))
+usw = {f"sangre_wolf_{x}_{y}": (x, y, UPA[y * A:(y + 1) * A, x * A:(x + 1) * A].copy()) for x, y in WBLOOD}
+n = F.save("pasillo", "Shadow Moses Underground Passage", walk, gswaps=gsw, swaps=usw)
 ex = json.load(open(OUT + "pasillo_blocks.json"))["extra"]
 json.dump({"upper": sorted(UP), "stairs_top": sorted(tops), "stairs_bottom": [(x, sy1) for x in range(sx0, sx1 + 1)],
            "exit": [[x, 50] for x in EXIT], "arrive": [[x, 49] for x in EXIT], "door6": [DOOR6, BUILDING[3]], "building": [BUILDING[0], BUILDING[2]],
            "field": sorted(FIELD), "mines": [[x, y, CONES[(x, y)]] for x, y in MINES], "cone": sorted(CONE), "path": PATH,
-           "meryl_wait": list(MERYL_WAIT), "blood": [[x, y, ex[f"sangre_{x}_{y}"], None, None] for x, y in BLOOD], "snake_cover": [21, 37], "wolf": [7, 5], "lamps": LAMPS, "niches": NICHES},
+           "meryl_wait": list(MERYL_WAIT), "blood": [[x, y, ex[f"sangre_{x}_{y}"], None, None] for x, y in BLOOD],
+           "wolf_blood": [[x, y, None, None, ex[f"sangre_wolf_{x}_{y}"]] for x, y in WBLOOD], "snake_cover": [21, 37], "wolf": [7, 5], "lamps": LAMPS, "niches": NICHES},
           open(OUT + "pasillo_points.json", "w"))
 print(f"pasillo: {n} tiles")
