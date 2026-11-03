@@ -14,6 +14,8 @@ module MGPause
 
   # Llamadas de MGS1 tras la muerte del Jefe DARPA, hasta que llega la mujer: [contacto, lineas] (sin prefijo = el contacto)
   AFTER_JEFE = {
+    campbell: ["Snake, el rescate del Jefe DARPA ha fracasado... pero aún nos queda una esperanza.",
+               "El presidente Baker está en el sótano del segundo piso. Rescátele antes de que los terroristas le saquen el otro código."],
     meiling: ["El Jefe DARPA. Pobre... sufrir un ataque cardíaco justo después de salvarle...",
               "Esto empieza a olerme muy mal, Snake. Quizás deberías dejar que guarde la partida."],
     miller: ["¿¡Dijo que el Jefe DARPA está muerto!?",
@@ -145,6 +147,10 @@ module MGPause
                  "Mantén los ojos abiertos, escucha bien y, cuando puedas, escápate."] }],
     [-> { $game_switches[185] && !$game_switches[186] && !$game_switches[187] }, {   # con el Telescopio, hasta que empieza el duelo con Wolf (MGS1, con el PSG-1)
       otacon: ["............", "Snake: ¿Qué pasa?", "Wolf...", "Eh... yo...", "Olvídelo."] }],
+    [-> { $game_switches[187] && !$game_switches[197] }, {              # Wolf vencida, hasta la emboscada (MGS1: el Coronel pregunta por Meryl)
+      campbell: ["Buen trabajo con Wolf, Snake. ¿Y Meryl? ¿Está bien?",
+                 "Snake: No lo sé. No la veo por ninguna parte.",
+                 "¿Cree que se la han llevado? Encuéntrela, Snake. Cuento con usted."] }],
     [-> { $game_switches[185] && !$game_switches[197] }, {              # con el Telescopio: en el duelo con Wolf y tras vencerla, hasta la emboscada (MGS1, las mismas; el
       campbell: ["Naomi: El tranquilizante que utiliza Wolf es diazepán.",  #   diazepan, el de Wolf: aqui dispara el Pokemon)
                  "Snake: ¿Diazepán?",
@@ -171,6 +177,8 @@ module MGPause
                  "Sí. Oí decir que Sniper Wolf los usa para evitar que sus manos le tiemblen.",
                  "Quizás deberías probarlo tú también. Mandar a un Pokémon a la mira de Wolf pone de los nervios a cualquiera."] }],
     [-> { $game_switches[184] && !$game_switches[185] }, {              # Meryl, herida por Sniper Wolf en el Pasillo subterraneo (MGS1; el
+      meiling: ["Snake... si la dejas ahí, Meryl morirá.",                    # (MGS1: Mei Ling, con Meryl herida)
+               "Pero no hagas ninguna tontería. Esto es la guerra, y lo primero es seguir con vida."],
       campbell: ["Naomi: Sniper Wolf es la mejor tiradora de FOX-HOUND.",                                   #   rifle con mira telescopica, el PSG-1: el
                  "Naomi: Todo el mundo sabe que la mujer es más paciente que el hombre, pero Sniper Wolf puede estar una semana sin dormir, ni comer... nunca pierde de vista el objetivo.",   #   Telescopio)
                  "Naomi: Y además de eso, toma diazepán, por lo que nunca le tiemblan las manos."],
@@ -218,9 +226,12 @@ module MGPause
                "Pero si tuviese unas Gafas Térmicas, entonces podría verlo.",
                "En fin, no puede verle únicamente con los ojos, pero debe de haber alguna manera de hacer que se muestre."] }],
     [-> { $game_switches[166] && !$game_switches[168] }, {
-      otacon: ["¿Aún no ha encontrado a Meryl?",
-               "Snake, el Edificio Almacén de Cabezas Nucleares en el que está tiene un piso superior y dos sótanos.",
-               "¿Por qué no busca ahí también?"],
+      otacon: [["¿Aún no ha encontrado a Meryl?",                         # (dos llamadas: next_call; la segunda, la pista de MGS1)
+                "Snake, el Edificio Almacén de Cabezas Nucleares en el que está tiene un piso superior y dos sótanos.",
+                "¿Por qué no busca ahí también?"],
+               ["Snake: Meryl va disfrazada de soldado Genoma. ¿Cómo la distingo?",
+                "Fíjate en cómo anda. Una mujer no camina igual que un hombre, por mucho uniforme que lleve.",
+                "Y si la sigues hasta algún sitio al que solo vayan mujeres... ahí podrás hablar con ella a solas."]],
       campbell: ["Bien, parece ser que de momento ha rescatado a Emmerich.",
                  "Snake: Sí. Con ese camuflaje óptico, podrá esconderse y ponerse a salvo.",
                  "Snake: Gray Fox... No puedo creerlo... Pero el problema real es su sobrina.",
@@ -523,8 +534,15 @@ module MGPause
     case $game_map.map_id
     when 76 then _INTL("Snake, use el ascensor del fondo del muelle para subir a la superficie. Y que nadie le vea.")
     when 90 then _INTL("Parece ser que el lugar está protegido por sensores infrarrojos. Tendrá que sortear de algún modo los rayos.")   # (MGS1)
-    when 91 then _INTL("Cruce el cañón hasta el almacén de cabezas nucleares. Cuidado con los Voltorb enterrados en la nieve.")
-    when 98 then _INTL("Cruce la cueva hasta la puerta del nivel 5. Por lo que parece, ahí abajo hay lobos.")
+    when 78                                                              # el Hangar, tras la muerte de Baker (b2_events, 131) y la puerta de carga (132)
+      return _INTL("Snake, Meryl ha abierto la puerta de carga. Crúcela y siga hacia el norte.") if $game_switches[132]
+      return _INTL("Snake, el Jefe DARPA y Baker han muerto, y los códigos con ellos. Contacte con Meryl: Baker le dijo cómo dar con su frecuencia.") if $game_switches[131]
+      _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.")
+    when 88, 89                                                          # el B2 de la Armeria, hasta dar con Baker (130)
+      return _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.") if $game_switches[SW_OCELOT]
+      _INTL("Baker tiene que estar en este sótano. Esos muros recién tapados con cemento son sospechosos: quizá con C4 pueda abrirse paso.")
+    when 91 then _INTL("Cruce el Cañón hasta el almacén de cabezas nucleares, al norte. El Dr. Emmerich debe de estar preso allí. Cuidado con los Voltorb enterrados en la nieve.")
+    when 98 then _INTL("Los Mightyena ven y huelen mejor que usted a oscuras: use las gafas de visión nocturna. Cruce la cueva; al otro lado, un pasadizo lleva a la Torre de Comunicaciones.")
     else _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.")
     end
   end
@@ -652,7 +670,23 @@ module MGMeiLing
     ["Mejor encender una vela que maldecir la oscuridad.",
      "Quejarse no arregla nada. Hay que hacer algo, aunque sea pequeño."],
     ["El bambú que se dobla es más fuerte que el roble que resiste.",
-     "La flexibilidad también es fuerza. Si un camino está vigilado, busca otro."]
+     "La flexibilidad también es fuerza. Si un camino está vigilado, busca otro."],
+    ["El prudente rara vez se equivoca.",
+     "Dicen que es de Confucio. Antes de cruzar un pasillo, mira bien dónde están los guardias... y sus Pokémon."],
+    ["El sabio habla poco y hace mucho.",
+     "También de Confucio. Como tú, Snake: pocas palabras y muchos hechos."],
+    ["Quien sabe que tiene bastante, siempre tendrá bastante.",
+     "Es de Laozi. No hace falta cargar con veinte Raciones si sabes cuándo usarlas."],
+    ["Al cruzar un campo de melones, no te agaches a atarte las sandalias.",
+     "Si te ven agachado entre los melones, pensarán que los robas. No hagas nada que parezca sospechoso delante de un guardia."],
+    ["Cruza el río antes de decirle al Feraligatr que le huele el aliento.",
+     "Primero ponte a salvo; las bravuconadas, para después."],
+    ["Donde hay muchos Mightyena, alguien acaba devorado.",
+     "El bando más numeroso suele ganar. Y ellos son muchos más que tú, Snake... no dejes que te rodeen."],
+    ["El mejor nadador es el que más a menudo se ahoga.",
+     "Porque confía demasiado en sí mismo y subestima la corriente. No te fíes ni de tu Pokémon más fuerte."],
+    ["Los cementerios están llenos de gente imprescindible.",
+     "Nadie es tan importante como para no poder caer. Cuídate, Snake."]
   ]
   module_function
 
@@ -664,6 +698,12 @@ module MGMeiLing
       pbMessage(_INTL("Mei Ling: ¡Hola, Snake! Soy Mei Ling. Me encargo del radar y de las comunicaciones de la misión."))
       pbMessage(_INTL("Mei Ling: El códec también sirve para guardar tus datos. Llámame a la frecuencia 140.96 cuando quieras hacerlo."))
       pbMessage(_INTL("Snake: Entendido."))
+    end
+    if $game_map.map_id == 94 && $game_player.y < 13 && $game_player.x.between?(25, 32)   # en el aseo de senoras del B1 del almacen (MGS1:
+      ["¡¿Snake?! ¿Qué haces en el aseo de señoras?", "¿Eres un pervertido o qué?",            #   se enfada y no guarda)
+       "¡Así no pienso guardarte la partida! ¡Sal de ahí ahora mismo!"].each { |l| pbMessage(_INTL("Mei Ling: {1}", _INTL(l))) }
+      menu.pbRefresh; menu.pbShowMenu
+      return false
     end
     MGPause.story_lines(:meiling)&.then { |l| MGPause.say_lines(:meiling, l); said = true }
     last = MGPause::STORY_CALLS.find { |cond, l| l[:meiling] && cond.call }&.last&.[](:meiling_end)   # (con lo que acaba esa llamada de la
