@@ -4,7 +4,7 @@
 StartMoney = 3000
 StartItemStorage = POTION
 Home = 76,8,44,8
-StorageCreator = Bill
+StorageCreator = Mei Ling
 WildBattleBGM = Combate salvaje
 TrainerBattleBGM = Battle trainer
 WildVictoryBGM = Battle victory wild

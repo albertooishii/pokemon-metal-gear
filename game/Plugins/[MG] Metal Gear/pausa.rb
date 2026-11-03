@@ -69,14 +69,14 @@ module MGPause
     92 => [-> { true }, {                                                # el almacen de cabezas nucleares (MGS1, al volver a llamar)
       campbell: ["Snake, tiene que rescatar al Dr. Emmerich, el ingeniero de Metal Gear.",
                  "Naomi: Seguramente está preso en el sótano del segundo piso del Edificio Almacén de Cabezas Nucleares.",
-                 "Snake, no dispare su arma en ese piso."],
+                 "Snake, en ese piso nada de explosivos. Y que ninguno de sus Pokémon use Explosión."],
       meryl: ["El Dr. Emmerich debe de estar en la zona del laboratorio en el sótano del 2.º piso.",
-              "En esa zona disparar con armas pesadas está prohibido.",
+              "En esa zona están prohibidos los explosivos.",
               "Una explosión podría hacer que se filtrase material nuclear de una o más cabezas nucleares, y eso sería algo muy grave.",
               "Por favor, tenga cuidado.",
               "Por lo visto van equipados con máscaras antigás.",
-              "Porque se supone que no pueden utilizar armas pesadas.",
-              "Snake: ¿Quiere decir entonces que usan armas químicas?"] }]
+              "Como allí no pueden usar explosivos, sacan Pokémon de gas.",
+              "Snake: Koffing y Grimer... Por eso las máscaras."] }]
   }
   # el laboratorio (B2): varias llamadas segun donde y cuando (la primera que toque). En el pasillo de los soldados muertos, tras la matanza
   # del Ninja y antes de vencerle (MGS1)
@@ -356,10 +356,10 @@ module MGPause
   # Consejo de supervivencia de Miller segun la zona: los tipos de Pokemon que llevan los Genoma de alli
   def self.miller_tip
     case $game_map.map_id
-    when 76, 77 then _INTL("Aquí fuera los Genoma llevan Pokémon que aguantan el frío: de Hielo, como Snover o Sneasel. Los de tipo Fuego, Lucha o Acero les plantan cara.")
-    when 78, 79, 80, 81 then _INTL("En el hangar llevan Pokémon de tipo Lucha, Acero y Veneno. Uno de tipo Psíquico le vendrá muy bien ahí dentro.")
-    when 82, 83, 87 then _INTL("En un conducto no se puede luchar. Escuche a los guardias antes de bajar: sabrá qué Pokémon le esperan.")
-    when 86 then _INTL("En el sótano hay Pokémon de tipo Fantasma. Un ataque de tipo Siniestro o Fantasma los derriba en un momento.")
+    when 76, 77, 79, 80, 81 then _INTL("Aquí fuera los Genoma llevan Pokémon que aguantan el frío: de Hielo, como Snover o Sneasel. Los de tipo Fuego, Lucha o Acero les plantan cara.")
+    when 78 then _INTL("En el hangar llevan Pokémon de tipo Lucha, Acero y Veneno. Uno de tipo Psíquico le vendrá muy bien ahí dentro.")
+    when 82, 83, 87 then _INTL("En los conductos viven Pokémon salvajes; no se confíe. Y escuche a los guardias antes de bajar: sabrá qué Pokémon le esperan.")
+    when 86 then _INTL("En el sótano llevan Pokémon de tipo Roca, Lucha, Eléctrico y Acero. Uno de tipo Tierra pone en apuros a casi todos.")
     else _INTL("Conozca los tipos de sus Pokémon, Snake. Un mal emparejamiento le puede costar la misión.")
     end
   end
@@ -459,7 +459,7 @@ module MGPause
            "Sí. Pero les han quitado los mecanismos detonadores.",
            "Snake: O sea, que no debo preocuparme de que la isla se convierta en puro humo, ¿no?",
            "Pero si las cajas están dañadas, pueden filtrar materiales nucleares.",
-           "Por favor, asegúrate de que no utilizas armas por aquí."]
+           "Por favor, nada de explosivos por aquí... ni Pokémon que exploten."]
   }
   NASTASHA_MALETIN = ["Tras la caída de la Unión Soviética, el programa de gestión nuclear se hizo añicos.",   # (MGS1: las bombas maletin)
                       "A finales de los 90, corrió el rumor de que casi cien bombas nucleares del tamaño de un maletín desaparecieron misteriosamente del arsenal soviético.",

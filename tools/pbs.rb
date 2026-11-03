@@ -4,7 +4,8 @@ def rd(f) = File.read("#{O}/#{f}", encoding: "UTF-8")
 def wr(f, s) = File.binwrite("#{P}/#{f}", s)
 def add(s, block) = s.sub(/\r?\n?\z/, "\r\n") + "#-------------------------------\r\n" + block.gsub(/\r?\n/, "\r\n")
 
-md = rd("metadata.txt").sub("Home = 3,7,5,8", "Home = 76,8,44,8")
+md = rd("metadata.txt").sub("Home = 3,7,5,8", "Home = 76,8,44,8").sub("StorageCreator = Bill", "StorageCreator = Mei Ling")   # (ella guarda los datos:
+                                                                                                                             #   tambien a los Pokemon)
 md = md.sub("WildBattleBGM = Battle wild", "WildBattleBGM = Combate salvaje")   # "Ninja Mode" de MGS VR Missions (MIDI de fans, tools/mid_src/Ninja_Mode.mid)
 md = md.sub("TrainerType = POKEMONTRAINER_Red", "TrainerType = SNAKE").sub("WalkCharset = trainer_POKEMONTRAINER_Red", "WalkCharset = snake_walk").sub("RunCharset = boy_run", "RunCharset = snake_crouch")
 wr("metadata.txt", md)
@@ -264,7 +265,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = KOFFING,7
   #-------------------------------
   [GENOMESOLDIER,Papa]
-  LoseText = ¡Mi Geodude...! Nadie nos dijo que el intruso llevaba Pokémon.
+  LoseText = ¡Mi Geodude...! ¿Dónde has entrenado tú a tus Pokémon?
   Pokemon = GEODUDE,9
   #-------------------------------
   [GENOMESOLDIER,Quebec]
