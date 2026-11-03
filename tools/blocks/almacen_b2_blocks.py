@@ -111,6 +111,7 @@ for a_, b_, yb, _, top, *rw in FACES:                                           
     if not top: R(a_ * A, (yb - rows) * A, (b_ + 1) * A, (yb - rows + 1) * A, "#151a1f"); R(a_ * A, (yb - rows + 1) * A - 2, (b_ + 1) * A, (yb - rows + 1) * A, "#2a3137")
 F.walls(FACES, BEHIND)
 F.door_gaps([c for d in FACE_DOORS if (d[0], d[1]) not in GLASS for c in door_cols(d)])
+GLASS_BASE = F.glass_base(FACES, BEHIND)                                        # (el pie de las paredes de cristal, tambien por detras: sotano.py)
 for d in FACE_DOORS:
     if (d[0], d[1]) in SINGLE: continue
     if (d[0], d[1]) not in GLASS:                                               # puertas de dos de ancho: un solo marco (sin el poste del medio)
@@ -337,7 +338,7 @@ CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0],
 CAB_RECT = cells(CAB_X0, CAB_Y0, CAB_X0 + 5, CAB_Y0 + 4)
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= CAB_RECT   # (la cabina, sin prioridad: la pinta el plugin)
 FLOOR = (AIR_FLOOR | AIR1 | CORR | HALL | STRIP | SAFE | SW_FLOOR | AIR2 | SALA | DEAD | cells(15, 51, 53, 52)
-         | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND)
+         | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND | GLASS_BASE)
 WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS) | CABIN
 # la escena del Ninja: cada tiempo, sus casillas (suelo y objetos) como baldosas aparte, y el mapa, limpio (como antes de los gritos)
 gsw, osw = {}, {}

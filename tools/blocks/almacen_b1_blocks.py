@@ -93,6 +93,7 @@ for a_, b_, yb, _, top, *rw in FACES:                                           
     if not top: R(a_ * A, (yb - rows) * A, (b_ + 1) * A, (yb - rows + 1) * A, "#151a1f"); R(a_ * A, (yb - rows + 1) * A - 2, (b_ + 1) * A, (yb - rows + 1) * A, "#2a3137")
 F.walls(FACES, BEHIND)
 F.door_gaps([(x, d[1]) for d in FACE_DOORS for x in door_cols(d)])
+GLASS_BASE = F.glass_base(FACES, BEHIND)                                        # (el pie de las paredes de cristal, tambien por detras: sotano.py)
 for d in set(FACE_DOORS) - SINGLE:                                             # puertas de dos de ancho: un solo marco (sin el poste del medio)
     F.obj.paste((0, 0, 0, 0), ((d[0] + 1) * A - 3, (d[1] - 1) * A + 2, (d[0] + 1) * A + 1, (d[1] + 1) * A - 2))
 F.wood_hole(DOOR5[0], DOOR5[1], *F.DOOR5_WOOD)                                  # la puerta 5: el marco de madera clara, como por dentro (las hojas, eventos)
@@ -195,7 +196,7 @@ F.cot(2, 43); cabinet(7, 39)
 CABIN = cells(LIFT[0] - 1, CAB_Y0 + 1, LIFT[1] + 1, CAB_Y0 + 2) | cells(LIFT[0], CAB_Y0 + 3, LIFT[1], CAB_Y0 + 4)
 CAB_RECT = cells(CAB_X0, CAB_Y0, CAB_X0 + 5, CAB_Y0 + 4)
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= CAB_RECT
-FLOOR = TOPS | MEN | WOMEN | CORR5 | HALL | OFFICE | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND
+FLOOR = TOPS | MEN | WOMEN | CORR5 | HALL | OFFICE | set().union(*L_ROOMS, *R_ROOMS, *LANES) | FACE_DOOR_CELLS | BEHIND | GLASS_BASE
 WALK = ((FLOOR - F.blocked) | FACE_DOOR_CELLS) | CABIN
 seen, todo = set(), [(LIFT[0], 14)]                                              # comprobacion: desde el ascensor se llega a todo (con las puertas abiertas)
 while todo:
