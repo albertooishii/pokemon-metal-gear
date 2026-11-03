@@ -114,12 +114,12 @@ module MGPause
   STORY_CALLS = [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
-    [-> { $game_switches[202] && MGGear.taken? }, {                    # fuera de la celda, sin el equipo aun (el Coronel, sin captura: del volcado en
-      campbell: ["Snake, espere un momento. Se ha olvidado de coger sus objetos.",                                                      #   ingles, traducido)
-                 "Seguramente los tienen guardados por aquí cerca."] }],
+    [-> { $game_switches[202] && MGGear.taken? }, {                    # fuera de la celda, sin el equipo aun (el Coronel: los textos del juego,
+      campbell: ["Snake, espere un momento. Olvidó coger sus cosas.",                                                                  #   referencias/mgs_textos_es/)
+                 "Seguramente las tienen guardadas por ahí cerca."] }],
     [-> { $game_switches[202] && !MGGear.taken? }, {                   # tras la fuga y con el equipo recuperado, de camino a la Torre de Comunicaciones
-      campbell: ["Para llegar a la base subterránea donde está Metal Gear, tendrá que subir a la Torre de Comunicaciones, al norte de la cueva."],   # (sin captura:
-      miller: ["Ahora que ya ha recuperado sus cosas, debería hacer un repaso de lo que tiene.",                                        #   del volcado en ingles)
+      campbell: ["Para llegar a la base subterránea donde está Metal Gear, tendrá que escalar la Torre de Comunicaciones por el lado norte de la cueva."],
+      miller: ["Ahora que ya ha recuperado sus cosas, debería hacer un repaso de lo que tiene.",
                "Si es lento buscando un objeto en la batalla, podría morir."],
       otacon: ["Tendrás que pasar por la Torre de Comunicaciones."],                                                                   # (sin el Ketchup: la suya del guion, 3939)
       nastasha: ["Snake, ve rápido a la Torre de Comunicaciones."] }],
