@@ -94,6 +94,12 @@ m[blu] = (8, 12, 22, 100)
 mi = Image.fromarray(m); bb = mi.getbbox(); mi = np.asarray(mi.crop(bb)).copy()
 hw = mi.shape[1] // 2; mi[:, :hw] = mi[:, mi.shape[1] - hw:][:, ::-1]           # simetrica: la mitad izquierda, espejo de la derecha
 mi = Image.fromarray(mi)
+# la maquina por delante: el mismo dibujo en un charset (su primer fotograma), para un evento en su casilla (7,5) que tapa a quien pasa
+# por detras de ella (Snake, al vestirse: tortura_events.rb); sin su sombra, que ya esta en el suelo
+ov = np.asarray(mi).copy(); ov[ov[..., 3] < 255, 3] = 0
+ov = Image.fromarray(ov).resize((mi.width * 2, mi.height * 2), Image.NEAREST)
+sheet = Image.new("RGBA", (ov.width * 4, ov.height * 4), (0, 0, 0, 0)); sheet.paste(ov, (0, 0)); sheet.save(OUT + "maquina_delante.png")
+if "--install" in sys.argv: sheet.save("game/Graphics/Characters/maquina_delante.png")
 MX = 7 * A + 8 - mi.width // 2; MY = 6 * A - mi.height                         # apoyada en el suelo de la fila 5, contra el muro
 ma = np.asarray(mi)[..., 3]                                                     # cables por el suelo, de la consola al pilar izquierdo
 foot = [y for y in range(ma.shape[0]) if (ma[y] == 255).any()][-1]               #   de la maquina (se meten bajo su base)

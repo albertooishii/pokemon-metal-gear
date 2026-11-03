@@ -33,7 +33,8 @@ OTA_T, VISIT_T, SW_OTACON_VISIT, SW_JOHNNY_OUT = 28, 29, 206, 207  # la visita d
 VISIT_WAIT = 600                                                   # (medio minuto despues de la llamada de Naomi: a Johnny le duele el estomago)
 KETCH_T, HIDE_T, NINJA_T, STAIN_T, NINJA_ACT = 30, 31, 32, 33, 34  # la fuga (MGS1, cap. 17): con el Ketchup, escondido bajo el catre o el Ninja;
 SW_KETCHUP, SW_JOHNNY_KO = 208, 209                                #   la mancha del ketchup; Johnny en el suelo (noqueado o el Ninja)
-GEARMON_T = 35                                                     # (el primer Pokemon de Snake, que sale a saludarle al recuperar el equipo)
+GEARMON_T, MACHINE_T = 35, 36                                      # (el primer Pokemon de Snake, que sale a saludarle al recuperar el equipo;
+                                                                   #   la maquina por delante, mientras Snake se viste detras de ella)
 NINJA_WAIT = 3600                                                  # (tres minutos en la celda tras la visita de Otacon: llega el Ninja)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
@@ -420,14 +421,17 @@ def tortura_events
     page(graphic: "chest_snake", dir: 2, list: cmds {
       if_else("MGGear.taken?", proc {
         se "Door enter"; move(CASE_T, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])
-        # (como en MGS1: coge sus cosas y se mete detras de la maquina de tortura a vestirse; sale ya vestido por el otro lado. La
-        # maquina esta pegada al muro: se mete por su lado izquierdo desvaneciendose y aparece por el derecho)
+        # (como en MGS1: coge sus cosas y se mete detras de la maquina de tortura a vestirse, asomando la cabeza por encima, y sale ya
+        # vestido por el otro lado. La maquina, pegada al muro: por detras, la fila de su respaldo; la tapa su dibujo, un evento en su
+        # casilla: maquina_delante, de tools/blocks/tortura_blocks.py)
         mx, my = TP["machine"]; cx, cy = TP["case"]
         script "MGDetour.walk($game_player, #{cx}, #{cy + 1}, 3); $game_player.turn_up"; wait 10
-        move -1, [[:speed, 3], :through_on, :turn_right, [:opacity, 150], :right, [:opacity, 0], :up]   # (detras de la maquina)
+        script "MGScene.show(#{MACHINE_T}, 'maquina_delante', #{mx}, #{my}, 2)"
+        move -1, [[:speed, 3], :through_on, :turn_right, :right, :up] + [:right] * (mx - cx - 1) + [:turn_down]   # (detras, en medio)
         wait 20; se "MGS item equip"; wait 25; se "MGS item equip"; wait 15
-        script "MGGear.give_back; $game_player.moveto(#{mx + 2}, #{my - 2})"; wait 20   # (vestido: MGGear)
-        move -1, [:turn_right, [:opacity, 120], :right, [:opacity, 255], :through_off, :turn_down, :down]   # (y sale por la derecha)
+        script "MGGear.give_back"; wait 20                                                  # (vestido: MGGear)
+        move -1, [:turn_right] + [:right] * 3 + [:through_off, :turn_down, :down]           # (y sale por la derecha)
+        script "MGScene.hide(#{MACHINE_T})"
         script "pbMEPlay('Item get')"
         say "¡Has recuperado todo tu equipo: tu ropa, tus Pokémon y tu mochila!"
         self_switch "A", true
@@ -443,6 +447,7 @@ def tortura_events
     page(graphic: "chest_snake", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
   # (ocupa dos casillas, como las cajas de los objetos clave: la de la izquierda no se pisa y abre el mismo)
   ev[GEARMON_T] = event(GEARMON_T, "Pokemon de Snake", 0, 0, [page(through: true)])   # (actor: MGScene)
+  ev[MACHINE_T] = event(MACHINE_T, "Maquina delante", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[CASE_SIDE_T] = event(CASE_SIDE_T, "Maletin de Snake", TP["case"][0] - 1, TP["case"][1],
                           [page(graphic: "door_block", dir: 2, list: cmds { script "$game_map.events[#{CASE_T}].start" })])
   # la corredera (tools/door_side.py), de nivel 6, al B1 (su puerta 6, en el muro izquierdo junto al ascensor: MGS1): se sale andando hacia
