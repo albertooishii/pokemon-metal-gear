@@ -418,6 +418,7 @@ module MGPause
            "Una vez localizados en el radar, gatea hacia ellos y pasarás por encima sin que exploten.",   #   Voltorb enterrados en su lugar)
            "Los Voltorb enterrados como minas han matado a más de 20.000 civiles en los últimos 30 años.",
            "En países como Camboya y Nicaragua, la muerte y mutilación de víctimas inocentes sigue mucho después del final de las guerras.",
+           "Y no es culpa suya. Son tremendamente sensibles: a la más mínima sacudida, explotan. La culpa es de quien los entierra.",
            "Es muy fácil enterrar Voltorb, sabes, pero sacarlos de ahí es otra historia muy distinta. Requiere más tiempo y esfuerzo del que nadie esté dispuesto a emplear.",
            "Las superpotencias deben donar más detectores y otros equipos para sacarlos. Es lo menos que podemos hacer tras enterrarlos."],
     92 => ["Snake, es un almacén de cabezas nucleares.",
@@ -660,7 +661,7 @@ module MGMeiLing
     said = !$game_switches[SW_MET]                                       # (si ya ha dicho algo, no saluda: directa a lo de guardar)
     if !$game_switches[SW_MET]
       $game_switches[SW_MET] = true
-      pbMessage(_INTL("Mei Ling: ¡Hola, Snake! Soy Mei Ling. Además del radar, me encargo de los datos de la misión: llámame a esta frecuencia, la 140.96, cuando quieras guardar tu progreso. ¡No lo olvides!"))
+      pbMessage(_INTL("Mei Ling: ¡Hola, Snake! Soy Mei Ling. Me encargo del radar y de las comunicaciones de la misión."))
       pbMessage(_INTL("Mei Ling: El códec también sirve para guardar tus datos. Llámame a la frecuencia 140.96 cuando quieras hacerlo."))
       pbMessage(_INTL("Snake: Entendido."))
     end
@@ -693,7 +694,7 @@ module MGMeiLing
           pbMessage(_INTL("Mei Ling: {1}", meaning))
         end
       else
-        pbMessage(_INTL("Mei Ling: Lo siento, Snake, ha habido algún error y no he podido guardar la partida. ¿Por qué no pruebas otra vez?"))
+        pbMessage(_INTL("Mei Ling: Vaya... no he podido guardar los datos. Inténtalo de nuevo."))
       end
     elsif last
       MGPause.say_lines(:meiling, last.map { |l| _INTL(l) })
