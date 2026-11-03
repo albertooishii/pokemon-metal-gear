@@ -69,14 +69,14 @@ module MGPause
     92 => [-> { true }, {                                                # el almacen de cabezas nucleares (MGS1, al volver a llamar)
       campbell: ["Snake, tiene que rescatar al Dr. Emmerich, el ingeniero de Metal Gear.",
                  "Naomi: Seguramente está preso en el sótano del segundo piso del Edificio Almacén de Cabezas Nucleares.",
-                 "Snake, en ese piso nada de explosivos. Y que ninguno de sus Pokémon use Explosión."],
+                 "Snake, no dispare su arma en ese piso."],
       meryl: ["El Dr. Emmerich debe de estar en la zona del laboratorio en el sótano del 2.º piso.",
-              "En esa zona están prohibidos los explosivos.",
+              "En esa zona disparar con armas pesadas está prohibido.",
               "Una explosión podría hacer que se filtrase material nuclear de una o más cabezas nucleares, y eso sería algo muy grave.",
               "Por favor, tenga cuidado.",
               "Por lo visto van equipados con máscaras antigás.",
-              "Como allí no pueden usar explosivos, sacan Pokémon de gas.",
-              "Snake: Koffing y Grimer... Por eso las máscaras."] }]
+              "Porque se supone que no pueden utilizar armas pesadas.",
+              "Snake: ¿Quiere decir entonces que usan armas químicas?"] }]
   }
   # el laboratorio (B2): varias llamadas segun donde y cuando (la primera que toque). En el pasillo de los soldados muertos, tras la matanza
   # del Ninja y antes de vencerle (MGS1)
@@ -354,6 +354,26 @@ module MGPause
   ]
 
   # Consejo de supervivencia de Miller segun la zona: los tipos de Pokemon que llevan los Genoma de alli
+  # lo que cuenta Miller de los Pokemon salvajes de una zona (como los Rattata de los conductos: duct_events.rb), la primera vez que se le
+  # llama desde alli (PBS encounters: los de cada mapa)
+  MILLER_HABITATS = {
+    91 => ["Ese cañón es buen sitio para Pokémon de hielo. Los Cubchoo siempre llevan el moco colgando: si se les congela, saben que va a nevar fuerte.",
+           "Y los Snover bajan cuando arrecia la ventisca. Si los ve, busque refugio... o aprovéchelo para esconderse entre ellos."],
+    98 => ["¿Está en la cueva? Fíjese en el techo: los Woobat duermen ahí colgados, pegados a la roca con la nariz.",
+           "Si ve marcas en forma de corazón en la pared, es que la cueva está habitada. Y no se fíe de las piedras que parecen tener orejas: son Roggenrola.",
+           "Snake: ¿Y los Poochyena?",
+           "Son crías de Mightyena. Donde hay cachorros, la manada no anda lejos. Vaya con cuidado."],
+    89 => ["Esos pasillos estarán llenos de Aron, ¿verdad? Comen hierro: raíles, tornillos, lo que pillen.",
+           "Si una armería está así de llena de ellos, es que hace mucho que nadie baja ahí. Y los Magnemite y los Klink se pegan a cualquier cosa con corriente."]
+  }
+  def self.miller_habitat
+    told = (($PokemonGlobal.mg_bags ||= {})[:miller_habitats] ||= [])
+    l = MILLER_HABITATS[$game_map.map_id] or return nil
+    return nil if told.include?($game_map.map_id)
+    told << $game_map.map_id
+    l
+  end
+
   def self.miller_tip
     case $game_map.map_id
     when 76, 77, 79, 80, 81 then _INTL("Aquí fuera los Genoma llevan Pokémon que aguantan el frío: de Hielo, como Snover o Sneasel. Los de tipo Fuego, Lucha o Acero les plantan cara.")
@@ -366,6 +386,12 @@ module MGPause
 
   # Nastasha comenta el ultimo objeto recogido (en MGS1, la ultima arma): que es, como se usa y un consejo. {1} = su nombre
   NASTASHA_ITEMS = {
+    ZOOMLENS: ["¡Bien hecho! Hallaste un Telescopio. No dispara nada: es una mira para tu Pokémon.",
+               "Dáselo a uno que ataque a distancia y podrá alcanzar a quien esté demasiado lejos para un ataque normal.",
+               "Y un consejo de francotiradora: el que espera a que el rival se mueva primero casi nunca falla."],
+    ELECTIRIZER: ["¡Bien hecho! Hallaste un Electrizador. Un acumulador de alta tensión que un Pokémon puede llevar encima.",
+                  "Con él, aguanta las descargas como si fuera de tipo Eléctrico: el suelo electrificado ya no le paralizará.",
+                  "Es lo más parecido que vas a tener a un misil teledirigido... solo que este te obedece por cariño."],
     C4: ["¡Bien hecho! Hallaste un C4. Un explosivo plástico de uso militar.",
          "Ponte delante de una pared tapada con cemento y pulsa el botón A para colocarlo.",
          "Apártate en cuanto lo pegues: la onda expansiva también te alcanzaría.",
@@ -459,7 +485,7 @@ module MGPause
            "Sí. Pero les han quitado los mecanismos detonadores.",
            "Snake: O sea, que no debo preocuparme de que la isla se convierta en puro humo, ¿no?",
            "Pero si las cajas están dañadas, pueden filtrar materiales nucleares.",
-           "Por favor, nada de explosivos por aquí... ni Pokémon que exploten."]
+           "Por favor, asegúrate de que no utilizas armas por aquí."]
   }
   NASTASHA_MALETIN = ["Tras la caída de la Unión Soviética, el programa de gestión nuclear se hizo añicos.",   # (MGS1: las bombas maletin)
                       "A finales de los 90, corrió el rumor de que casi cien bombas nucleares del tamaño de un maletín desaparecieron misteriosamente del arsenal soviético.",
@@ -837,6 +863,7 @@ MenuHandlers.add(:pause_menu, :miller, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     if (l = MGPause.story_lines(:miller)) then MGPause.say_lines(:miller, l)
+    elsif (l = MGPause.miller_habitat) then MGPause.say_lines(:miller, l.map { |t| _INTL(t) })
     else                                                                # si no, una de sus charlas (MGS1), sin repetir hasta que salen todas;
       talk = MGPause::MILLER_TALKS[MGPause.pick(:miller, MGPause::MILLER_TALKS.size)]   #   una de ellas, el consejo de la zona
       talk = [talk[0], MGPause.miller_tip, talk[2]] if talk.include?(:tip)
@@ -848,18 +875,42 @@ MenuHandlers.add(:pause_menu, :miller, {
   }
 })
 
-# Otacon (MGS1: 141.12, tras su charla del laboratorio): escondido con el camuflaje optico; recuerda la megaevolucion (megaevolucion.rb)
+# Otacon (MGS1: 141.12, tras su charla del laboratorio): escondido con el camuflaje optico; la primera vez recuerda la megaevolucion
+# (megaevolucion.rb) y luego, en las siguientes, sus charlas (una por llamada, en orden; acabadas, solo el saludo)
+OTACON_TALKS = [
+  ["Snake: Otacon, ¿por qué un tanque andante? Aquí todo el mundo combate con Pokémon.",
+   "Por eso mismo. Entrenar a un ejército de Pokémon lleva años... y cada Pokémon decide si te hace caso o no.",
+   "Rex no decide nada. Lo fabricas, lo cargas y dispara. «Ningún Pokémon puede detenerlo»: ese era el argumento de venta.",
+   "Snake: ¿Y tú te lo creías?",
+   "Yo solo quería construir un robot como los de los dibujos animados... Qué tonto, ¿verdad?"],
+  ["¿Sabes por qué me llamo Otacon? Por «otaku»... y por las convenciones de anime.",
+   "Me pasé la infancia viendo dibujos de Pokémon y de robots gigantes. Un chico y su Pokémon contra el mundo... ¡los mejores!",
+   "Snake: Y acabaste construyendo al malo de la película.",
+   "...Sí. Eso es lo que más me duele."],
+  ["Antes de todo esto, yo daba de comer a los Mightyena de la base.",
+   "Al principio les asustaba el camuflaje. Ahora me huelen y vienen moviendo la cola.",
+   "Son mejores que la gente, Snake. Si te quieren, te lo demuestran."],
+  ["ArmsTech también estudiaba la megaevolución. Querían convertir el vínculo entre un entrenador y su Pokémon en un arma más.",
+   "A mí siempre me pareció lo más bonito del mundo: que un Pokémon cambie porque confía en alguien.",
+   "Snake: Pues que no se enteren de que lo sabes."]]
 MenuHandlers.add(:pause_menu, :otacon, {
   "name"      => proc { next _INTL("Otacon  141.12") },
   "order"     => 59,
   "condition" => proc { next $game_switches[166] },
   "effect"    => proc { |menu|
     menu.pbHideMenu
+    b = ($PokemonGlobal.mg_bags ||= {}); n = b[:otacon_talks]
     if (l = MGPause.story_lines(:otacon)) then MGPause.say_lines(:otacon, l)
+    elsif n && n < OTACON_TALKS.size
+      b[:otacon_talks] = n + 1
+      MGPause.say_lines(:otacon, OTACON_TALKS[n].map { |t| _INTL(t) })
     else
       pbMessage(_INTL("Otacon: Snake, aquí Otacon. Sigo escondido con el camuflaje óptico. Si necesitas algo de Rex o de esta base, pregúntame."))
-      pbMessage(_INTL("Otacon: Y no te olvides de la megaevolución: si tu Pokémon lleva su megapiedra, con el megaaro puedes megaevolucionarlo una vez en cada combate. Elige bien el momento."))
-      pbMessage(_INTL("Otacon: Las otras megapiedras del laboratorio se las llevaron los soldados. Seguro que alguno te las cambia por algo..."))
+      if !n
+        b[:otacon_talks] = 0
+        pbMessage(_INTL("Otacon: Y no te olvides de la megaevolución: si tu Pokémon lleva su megapiedra, con el megaaro puedes megaevolucionarlo una vez en cada combate. Elige bien el momento."))
+        pbMessage(_INTL("Otacon: Las otras megapiedras del laboratorio se las llevaron los soldados. Seguro que alguno te las cambia por algo..."))
+      end
     end
     menu.pbRefresh
     menu.pbShowMenu
@@ -902,7 +953,31 @@ MenuHandlers.add(:pause_menu, :quit_game, {
   }
 })
 
+#===============================================================================
+# El PC de Mei Ling (el almacenamiento de Essentials: StorageCreator = Mei Ling, tools/pbs.rb): con su nombre desde el principio (no
+# "PC de Alguien") y, la primera vez que se enciende uno, ella llama para explicarlo
+#===============================================================================
+module MGMeiLing
+  PC_INTRO = ["Mei Ling: ¿Snake? Veo en el radar que estás delante de uno de los PC de la base.",
+              "Mei Ling: Lo he conectado a mi sistema. Desde cualquiera puedes dejarme los Pokémon que no lleves encima, y yo te los guardo junto a tus datos.",
+              "Snake: ¿Como una guardería?",
+              "Mei Ling: ¡Mejor! Te los cambio por los que tengas guardados cuando quieras. Solo puedes llevar seis contigo, así que elige bien.",
+              "Mei Ling: Y tranquilo, que te los cuido muy bien."]
+end
+alias __mg_pc_center pbPokeCenterPC unless Object.private_method_defined?(:__mg_pc_center) || Object.method_defined?(:__mg_pc_center)
+def pbPokeCenterPC
+  $player.seen_storage_creator = true
+  if !$PokemonGlobal.mg_pc_told
+    $PokemonGlobal.mg_pc_told = true
+    MGCodec.call(:meiling, "140.96")
+    MGMeiLing::PC_INTRO.each { |l| pbMessage(_INTL(l)) }
+    MGCodec.close
+  end
+  __mg_pc_center
+end
+
 class PokemonGlobalMetadata
+  attr_accessor :mg_pc_told                                            # Mei Ling ya ha explicado su PC
   attr_accessor :mg_bags                                               # las frases al azar ya dichas (MGPause.pick)
   attr_accessor :mg_nastasha_zone                                      # cuantas charlas de cada zona ha contado ya Nastasha
 end

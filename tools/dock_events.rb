@@ -18,7 +18,7 @@ def guard(id, x, y, n, dir, patrol, switch: nil)
   battle = cmds {
     script "pbTrainerIntro(:GENOMESOLDIER)"
     script "pbNoticePlayer(get_self)"
-    say "\\b¿¡Quién anda ahí!? ¡Intruso! ¡Sacad vuestros Pokémon!"
+    script "pbMessage(MGGuard.shout(#{n.inspect}))"            # (su grito, con el nombre de su Pokemon: sigilo.rb)
     script "pbMGGuardPartner"                               # si otro guardia te persigue pegado a ti: combate doble
     if_script("TrainerBattle.start(:GENOMESOLDIER, \"#{n}\")") { self_switch "A", true; script "MGLevel.stay(get_self); MGTags.take(get_self); MGDrops.drop" }   # (su placa y lo que suelte: tienda.rb, objetos.rb)
     script "pbTrainerEnd"

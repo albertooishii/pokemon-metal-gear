@@ -7,6 +7,13 @@
 # si se manda a ella (MGIncubator.offer); al eclosionar, si el Pokemon va al equipo o al PC.
 #===============================================================================
 module MGIncubator
+  FOUND_CALL = ["Naomi: Snake, ¿eso que acabas de coger es un Kit de cría?",   # (al encontrarlo, en su maletin del B2: tools/almacen_b2_events.rb)
+                "Snake: Eso pone en la caja.",
+                "Naomi: Lleva seis cápsulas para Huevos: no ocupan sitio en tu equipo y eclosionan mientras caminas. Y una guardería portátil para dos Pokémon.",
+                "Naomi: Si esos dos se llevan bien, acabarán dejando un Huevo. Y el Pokémon que nazca heredará cosas de sus padres... hasta movimientos.",
+                "Snake: ¿Genes otra vez?",
+                "Naomi: Siempre son los genes, Snake. Pero lo que haga cada uno con lo que hereda... eso ya es cosa suya.",
+                "Campbell: Úselo con cabeza, Snake. Lo tiene en la mochila."]
   SLOTS = [[46, 46], [126, 46], [206, 46], [46, 158], [126, 158], [206, 158]]   # (esquina de cada hueco, de 72x104)
   UI = "Graphics/UI/Incubadora/"
   DAYCARE = [[24, 284], [292, 284]]                                       # (esquina de cada panel de la guarderia, de 196x88)
@@ -14,6 +21,7 @@ module MGIncubator
   module_function
 
   def day_care = $PokemonGlobal.day_care
+  def found_call = (MGCodec.call(:campbell, "140.85"); FOUND_CALL.each { |l| pbMessage(_INTL(l)) }; MGCodec.close)
 
   # el Huevo que han dejado los de la guarderia: a una capsula libre o, si no hay, al equipo o al PC
   def collect_egg

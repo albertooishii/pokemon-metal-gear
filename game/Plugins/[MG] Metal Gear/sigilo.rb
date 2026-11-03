@@ -10,6 +10,13 @@
 # "Contacto evento" y ruta de patrulla personalizada.
 #===============================================================================
 module MGGuard
+  # lo que grita un guardia Genoma al pillar a Snake, con su primer Pokemon (el de su combate: PBS trainers)
+  SHOUTS = ["¿¡Quién anda ahí!? ¡Intruso! ¡Sal, {1}!", "¡Alto ahí! ¡{1}, a por él!", "¡Un intruso! ¡Vamos, {1}, que no escape!",
+            "¡Te tengo! ¡{1}, adelante!", "¡Eh, tú! ¡{1}, detenlo!"]
+  def self.shout(name)
+    mon = GameData::Trainer.try_get(:GENOMESOLDIER, name, 0)&.pokemon&.first
+    "\\b" + (mon ? _INTL(SHOUTS.sample, GameData::Species.get(mon[:species]).name) : _INTL("¿¡Quién anda ahí!? ¡Intruso!"))
+  end
   CHASE_SPEED = 3        # el paso de Snake andando...
   STEP_DELAY  = 0.0      # ...sin pausa: te persigue a tu mismo paso
   LOOK_TIME   = 0.9      # en busqueda, segundos mirando en cada direccion

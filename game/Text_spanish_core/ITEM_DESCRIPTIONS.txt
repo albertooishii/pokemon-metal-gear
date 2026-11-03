@@ -633,13 +633,13 @@ Un orbe rojo brillante que, según dicen, está ligado a una leyenda. Se sabe qu
 A shiny blue orb that is said to have a legend tied to it. It's known to be connected with the Hoenn region.
 Un orbe azul brillante que, según dicen, está ligado a una leyenda. Se sabe que está relacionado con la región de Hoenn.
 A spray-type medicine for treating wounds. It can be used to restore 20 HP to a single Pokémon.
-Una ración de campaña. Restaura 20 PS a un Pokémon.
+Pienso de campaña del ejército, con bayas prensadas. Restaura 20 PS a un Pokémon.
 A spray-type medicine for treating wounds. It can be used to restore 60 HP to a single Pokémon.
-Una ración de campaña doble. Restaura 60 PS a un Pokémon.
+Doble ración de pienso de campaña con bayas prensadas. Restaura 60 PS a un Pokémon.
 A spray-type medicine for treating wounds. It can be used to restore 120 HP to a single Pokémon.
-Una ración militar completa. Restaura 120 PS a un Pokémon.
+La ración completa que reparten a los Pokémon de la tropa. Restaura 120 PS a un Pokémon.
 A spray-type medicine for treating wounds. It can completely restore the max HP of a single Pokémon.
-La ración más completa. Restaura todos los PS de un Pokémon.
+Un festín de bayas y pienso que solo prueban los Pokémon de los oficiales. Restaura todos los PS de un Pokémon.
 A medicine that fully restores the HP and heals any status problems of a single Pokémon.
 Un medicamento que restaura todos los PS y cura cualquier problema de estado de un Pokémon.
 It revives all fainted Pokémon. In doing so, it also fully restores their HP.

@@ -3,10 +3,10 @@
 D = "game/Text_spanish_core"
 # clave inglesa -> (nombre, plural, descripcion)
 ITEMS = {
- "Potion":       ("Ración", "Raciones", "Una ración de campaña. Restaura 20 PS a un Pokémon."),
- "Super Potion": ("Ración Doble", "Raciones Dobles", "Una ración de campaña doble. Restaura 60 PS a un Pokémon."),
- "Hyper Potion": ("Ración Militar", "Raciones Militares", "Una ración militar completa. Restaura 120 PS a un Pokémon."),
- "Max Potion":   ("Ración Completa", "Raciones Completas", "La ración más completa. Restaura todos los PS de un Pokémon."),
+ "Potion":       ("Ración", "Raciones", "Pienso de campaña del ejército, con bayas prensadas. Restaura 20 PS a un Pokémon."),
+ "Super Potion": ("Ración Doble", "Raciones Dobles", "Doble ración de pienso de campaña con bayas prensadas. Restaura 60 PS a un Pokémon."),
+ "Hyper Potion": ("Ración Militar", "Raciones Militares", "La ración completa que reparten a los Pokémon de la tropa. Restaura 120 PS a un Pokémon."),
+ "Max Potion":   ("Ración Completa", "Raciones Completas", "Un festín de bayas y pienso que solo prueban los Pokémon de los oficiales. Restaura todos los PS de un Pokémon."),
  "Full Restore": ("Medicina", "Medicinas", "Un medicamento que restaura todos los PS y cura cualquier problema de estado de un Pokémon."),
  # curativos de estado: su nombre oficial (solo las raciones se renombran); van aqui para deshacer los nombres de antes
  "Full Heal":    ("Cura Total", "Curas Totales", "Un medicamento en spray. Cura todos los problemas de estado de un Pokémon."),

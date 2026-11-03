@@ -33,6 +33,7 @@ OTA_T, VISIT_T, SW_OTACON_VISIT, SW_JOHNNY_OUT = 28, 29, 206, 207  # la visita d
 VISIT_WAIT = 600                                                   # (medio minuto despues de la llamada de Naomi: a Johnny le duele el estomago)
 KETCH_T, HIDE_T, NINJA_T, STAIN_T, NINJA_ACT = 30, 31, 32, 33, 34  # la fuga (MGS1, cap. 17): con el Ketchup, escondido bajo el catre o el Ninja;
 SW_KETCHUP, SW_JOHNNY_KO = 208, 209                                #   la mancha del ketchup; Johnny en el suelo (noqueado o el Ninja)
+GEARMON_T = 35                                                     # (el primer Pokemon de Snake, que sale a saludarle al recuperar el equipo)
 NINJA_WAIT = 3600                                                  # (tres minutos en la celda tras la visita de Otacon: llega el Ninja)
 WOLF_EXIT = TP["side_exit"][1]                       # (Wolf se va por la salida de la derecha: su felpudo y su corredera de nivel 6)
 MGTORTURE_SUBMIT = 198                              # (Snake se rindio en la tortura: Meryl muere; MGTorture::SW_SUBMIT, tortura.rb)
@@ -422,10 +423,18 @@ def tortura_events
         script "MGGear.give_back; pbMEPlay('Item get')"
         say "¡Has recuperado todo tu equipo: tus Pokémon y tu mochila!"
         self_switch "A", true
+        # (su primer Pokemon sale de la Poke Ball de un salto, contento de verle; Snake, a su manera)
+        script "p = $game_player; MGScene.send_out(#{GEARMON_T}, MGScene.follower($player.first_able_pokemon), p.x, p.y + 1, 8); p.turn_down"
+        script "pk = $player.first_able_pokemon; pk.play_cry; #{ev_(GEARMON_T)}.jump(0, 0)"; wait 16
+        script "MGScene.heart(#{GEARMON_T})"; wait 20
+        script "pbMessage(_INTL('¡{1} ha salido de su Poké Ball de un salto! Se alegra mucho de volver a verte.', $player.first_able_pokemon.name))"
+        whisper "Snake", "...Tranquilo. Ya estoy aquí."
+        script "MGScene.recall(#{GEARMON_T})"; wait 10
       }, proc { say "Está vacío." })
     }),
     page(graphic: "chest_snake", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
   # (ocupa dos casillas, como las cajas de los objetos clave: la de la izquierda no se pisa y abre el mismo)
+  ev[GEARMON_T] = event(GEARMON_T, "Pokemon de Snake", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[CASE_SIDE_T] = event(CASE_SIDE_T, "Maletin de Snake", TP["case"][0] - 1, TP["case"][1],
                           [page(graphic: "door_block", dir: 2, list: cmds { script "$game_map.events[#{CASE_T}].start" })])
   # la corredera (tools/door_side.py), de nivel 6, al B1 (su puerta 6, en el muro izquierdo junto al ascensor: MGS1): se sale andando hacia
