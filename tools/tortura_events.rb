@@ -420,8 +420,16 @@ def tortura_events
     page(graphic: "chest_snake", dir: 2, list: cmds {
       if_else("MGGear.taken?", proc {
         se "Door enter"; move(CASE_T, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])
-        script "MGGear.give_back; pbMEPlay('Item get')"
-        say "¡Has recuperado todo tu equipo: tus Pokémon y tu mochila!"
+        # (como en MGS1: coge sus cosas y se mete detras de la maquina de tortura a vestirse; sale ya vestido por el otro lado. La
+        # maquina esta pegada al muro: se mete por su lado izquierdo desvaneciendose y aparece por el derecho)
+        mx, my = TP["machine"]; cx, cy = TP["case"]
+        script "MGDetour.walk($game_player, #{cx}, #{cy + 1}, 3); $game_player.turn_up"; wait 10
+        move -1, [[:speed, 3], :through_on, :turn_right, [:opacity, 150], :right, [:opacity, 0], :up]   # (detras de la maquina)
+        wait 20; se "MGS item equip"; wait 25; se "MGS item equip"; wait 15
+        script "MGGear.give_back; $game_player.moveto(#{mx + 2}, #{my - 2})"; wait 20   # (vestido: MGGear)
+        move -1, [:turn_right, [:opacity, 120], :right, [:opacity, 255], :through_off, :turn_down, :down]   # (y sale por la derecha)
+        script "pbMEPlay('Item get')"
+        say "¡Has recuperado todo tu equipo: tu ropa, tus Pokémon y tu mochila!"
         self_switch "A", true
         # (su primer Pokemon sale de la Poke Ball de un salto, contento de verle; Snake, a su manera)
         script "p = $game_player; MGScene.send_out(#{GEARMON_T}, MGScene.follower($player.first_able_pokemon), p.x, p.y + 1, 8); p.turn_down"
