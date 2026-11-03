@@ -688,7 +688,39 @@ module MGMeiLing
     ["Los cementerios están llenos de gente imprescindible.",
      "Nadie es tan importante como para no poder caer. Cuídate, Snake."]
   ]
+  # sus charlas (como en MGS1, de vez en cuando al guardar, en vez del proverbio: una cada dos veces, en orden, hasta que se acaban),
+  # escritas para nuestro mundo: los combates de la tele, su primer Pokemon, de donde le vino la idea del radar
+  TALKS = [
+    ["Snake, ¿qué se siente en un combate de verdad?",
+     "Snake: ¿A qué viene eso?",
+     "Es que a mí me encantan los combates Pokémon. Los de la Liga, los de la tele... me sé los equipos de todos los campeones.",
+     "Desde que trabajo en esto he visto caer a mucha gente. Pero siempre en un monitor... como si fuera una retransmisión más.",
+     "Snake: Esto no es la Liga, Mei Ling. Aquí no hay ningún Centro Pokémon que te devuelva a nadie.",
+     "Snake: Y luchar de verdad no tiene nada de bonito, por mucho que lo pinten así.",
+     "...Tienes razón. Perdona, Snake.",
+     "Snake: Cuando acabe todo esto, vuelve a la universidad. Ve a ver combates de los buenos, de esos en los que al final los dos Pokémon se dan la pata.",
+     "Ji, ji... Trato hecho."],
+    ["Snake: Mei Ling, háblame un poco de ti. ¿De dónde eres?",
+     "Mis padres son de Cantón, en China, pero yo nací y crecí en América.",
+     "De pequeña, mi abuela me contaba las leyendas de allí: el Magikarp que remonta la cascada, el Dragonite que guía a los barcos perdidos... Por eso me sé tantos proverbios.",
+     "Snake: ¿Y tu primer Pokémon?",
+     "¡Un Porygon! Me lo regalaron con mi primer ordenador. Fue él quien me enseñó que los datos también pueden estar vivos."],
+    ["Snake: ¿Por qué inventaste el radar Sóliton?",
+     "Quería que los soldados tomaran mejores decisiones. Que nadie tuviera que avanzar a ciegas sin saber dónde está el peligro.",
+     "La idea me vino viendo a un Noctowl en el campus. Gira la cabeza y lo ve todo, hasta de noche. Pensé: ¿y si un soldado pudiera ver así?",
+     "Snake: A veces se ve más de lo que uno quisiera.",
+     "Ya... Y a nosotros también nos deja ver todo lo que haces. Así que pórtate bien, ¿eh?"]
+  ]
   module_function
+
+  # cada dos guardados, la siguiente charla (si quedan): true si la ha contado
+  def talk
+    b = ($PokemonGlobal.mg_bags ||= {}); b[:meiling_saves] = (b[:meiling_saves] || 0) + 1; n = b[:meiling_talks] || 0
+    return false if n >= TALKS.size || b[:meiling_saves].odd?
+    b[:meiling_talks] = n + 1
+    MGPause.say_lines(:meiling, TALKS[n].map { |l| _INTL(l) })
+    true
+  end
 
   def call(menu)
     menu.pbHideMenu
@@ -727,7 +759,7 @@ module MGMeiLing
         pbMessage(_INTL("Mei Ling: Datos guardados."))
         if last
           MGPause.say_lines(:meiling, last.map { |l| _INTL(l) })
-        elsif !told                                                      # (si ya ha contado el de la historia, no otro)
+        elsif !told && !talk                                             # (si ya ha contado el de la historia o una charla, no otro)
           i = MGPause.pick(:meiling, PROVERBS.length)                    # (uno al azar que no haya salido aun: MGPause.pick)
           proverb, meaning = PROVERBS[i]
           pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb))
