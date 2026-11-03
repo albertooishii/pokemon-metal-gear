@@ -27,11 +27,11 @@ DIRS = { [0, 1] => :down, [0, -1] => :up, [1, 0] => :right, [-1, 0] => :left }
 AMBUSH_PASS, AMBUSH_GUARDS, AMBUSH_POKE, SNPOKE_PASS, DRAG_PASS = 40, [41, 42], [43, 44], 45, 46   # (la emboscada: los soldados, sus Pokemon, el
                                                                                                    #   de Snake y Snake arrastrado)
 AMBUSH_MONS = %w[SNEASEL MACHOKE]          # (los de los soldados Gamma y Zeta: PBS, tools/pbs.rb)
-MERYL_CALL_PASS = 47                      # tras la fuga, junto a la sangre de Meryl: la llamada (MGS1, cap. 18 "Ascension", guion 4029-4091),
-SW_CELL_OPEN = 202                        #   resumida (sin las replicas de relleno, sin perder nada de lo que se cuenta)
+MERYL_CALL_PASS = 47                      # tras la fuga, junto a la sangre de Meryl: la llamada (MGS1, cap. 18 "Ascension"; cotejada con el juego
+SW_CELL_OPEN = 202                        #   en castellano y en ingles, referencias/mgs_textos_es/), resumida sin perder nada de lo que se cuenta
 MERYL_CALL = ["Campbell: Snake, sobre Meryl...",
               "Snake: Coronel, lo siento... Yo... no fui capaz de protegerla.",
-              "Campbell: Snake, ella es un soldado. Y sabe que en la guerra se hacen prisioneros. Se alistó por voluntad propia y sé que estaba preparada para esto.",
+              "Campbell: Tranquilo, Snake. Hizo todo lo que pudo. Ella es un soldado y sabe que en la guerra se hacen prisioneros. Se alistó por voluntad propia y sé que estaba preparada para esto.",
               "Snake: No, se equivoca... Meryl quería convertirse en soldado y pensó que esta era la única manera. Dijo que pensaba que la acercaría más a su padre muerto.",
               "Campbell: ¿Ella dijo eso?",
               "Snake: No estaba preparada para el combate. No debería haberla forzado tanto. Todo es culpa mía.",
