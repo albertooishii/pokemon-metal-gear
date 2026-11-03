@@ -228,7 +228,7 @@ ItemHandlers::UseInField.add(:KETCHUP, proc { |_item|
 # La bomba de Ocelot (MGS1, cap. 17): va escondida en el equipo que Snake recupera (MGGear.give_back). Al cruzar la Cueva le avisa
 # Garganta Profunda (tools/cueva_events.rb) y desde entonces corre el temporizador (arm): hay que usarla (se lanza tres casillas por
 # delante) antes de SECS segundos; si no, le estalla encima: GAME OVER (al continuar, la
-# sigue llevando y vuelve a correr). Donde estalla la oyen los guardias y aullan los
+# sigue llevando y vuelve a avisar Garganta Profunda). Donde estalla la oyen los guardias y aullan los
 # Mightyena de la zona; lanzada, llama el Coronel (si aun no habia avisado Garganta Profunda, sin hablar de el).
 #===============================================================================
 module MGBomb
@@ -239,6 +239,12 @@ module MGBomb
   module_function
 
   def arm = (@at = System.uptime + SECS)
+
+  def rewarn
+    e = $game_map.events.each_value.find { |ev| ev.name == "Bomba de Ocelot" } or return   # (su evento: tools/cueva_events.rb)
+    %w[A B].each { |c| $game_self_switches[[$game_map.map_id, e.id, c]] = false }
+    $game_map.need_refresh = true
+  end
 
   def throw!
     p = $game_player; dx, dy = [[0, 1], [-1, 0], [1, 0], [0, -1]][(p.direction / 2) - 1]
@@ -262,7 +268,7 @@ module MGBomb
       [0.3, 0.5, 0.4].each { |t| pbWait(t); pbSEPlay("Cries/MIGHTYENA", 45 + rand(30), 55 + rand(35)) }
     end
     pbWait(0.8)
-    return (pbStartOver(true); arm if $scene.is_a?(Scene_Map)) if on_snake   # (CONTINUAR: otra vez con su temporizador)
+    return (pbStartOver(true); rewarn if $scene.is_a?(Scene_Map)) if on_snake   # (CONTINUAR: otra vez el aviso)
     lines = CLOSE_CALL.dup
     (lines[1] += " #{WARNED[0]}"; lines << WARNED[1]) if warned
     MGCodec.call(:campbell, "140.85")
