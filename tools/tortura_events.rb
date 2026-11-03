@@ -417,12 +417,6 @@ def tortura_events
         script "MGGear.give_back; pbMEPlay('Item get')"
         say "¡Has recuperado todo tu equipo: tus Pokémon y tu mochila!"
         self_switch "A", true
-        wait 30                                                  # y enseguida (como en MGS1), Garganta Profunda: la bomba de Ocelot, escondida
-        script 'MGCodec.call(:noise, "140.48")'                  #   en el equipo (guion 4002-4004); desde ahi corre su temporizador (MGBomb)
-        say "Garganta Profunda: Snake, ¡hay una bomba entre tus objetos! ¡Rápido! ¡Lánzala lejos!"
-        say "Snake: ¿Quién demonios eres? ¿Uno de ellos?"
-        say "Garganta Profunda: Lo sabrás a su debido tiempo."
-        script "MGCodec.close; MGBomb.arm"
       }, proc { say "Está vacío." })
     }),
     page(graphic: "chest_snake", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])

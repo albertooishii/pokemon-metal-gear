@@ -150,6 +150,17 @@ def cueva_events
   ev[62] = item_ball(62, *it["column2"], ":TM12")
   ev[63] = item_ball(63, *it["rincon"], ":TM79")
   ev[65] = item_ball(65, *it["ice2"], ":TM30")                     # (el segundo del lago helado: hay que desviarse resbalando)
+  # la bomba de Ocelot (MGS1, cap. 17, guion 4002-4004): tras la fuga, nada mas entrar con ella en la mochila, el aviso de Garganta
+  # Profunda; desde ahi corre su temporizador (MGBomb, tortura.rb)
+  ev[66] = zone_call(66, "Bomba de Ocelot", "$bag.has?(:TIMEBOMB)", cmds {
+    wait 40
+    script 'MGCodec.call(:noise, "140.48")'
+    say "Garganta Profunda: Snake, ¡hay una bomba entre tus objetos! ¡Rápido! ¡Lánzala lejos!"
+    say "Snake: ¿Quién demonios eres? ¿Uno de ellos?"
+    say "Garganta Profunda: Lo sabrás a su debido tiempo."
+    script "MGCodec.close; MGBomb.arm"
+    self_switch "A", true
+  })
   ev[64] = event(64, "StrengthBoulder", *CVP["boulder"], [page(graphic: "roca_fuerza", trigger: 1, list: cmds { script "pbPushThisBoulder" })])
   ev
 end
