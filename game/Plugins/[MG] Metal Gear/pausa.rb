@@ -53,7 +53,7 @@ module MGPause
                  "Snake: Mei Ling, ¿sabes desde dónde se originó esa transmisión?",
                  "Mei Ling: Lo siento. Las ondas de radio eran muy débiles para localizar la fuente.",
                  "Mei Ling: Pero debe de estar cerca de ti... en algún lugar de la base.",
-                 "Snake, deberá cruzar el campo de Voltorb enterrados si quiere avanzar."],
+                 "Snake, deberá cruzar el campo de Voltorb enterrados si quiere avanzar. Al norte está el almacén: el Dr. Emmerich debe de estar preso allí. Rescátele y averigüe cómo destruir Metal Gear."],
       miller: ["Snake: Master, ¿le dice algo el nombre de Garganta Profunda?",
                "¿Garganta Profunda? ¿Se refiere al tipo del Watergate?",
                "Snake: No. Pero usa el mismo nombre. Quienquiera que sea, no es parte de la operación, pero me ha estado aconsejando por códec.",
@@ -121,7 +121,7 @@ module MGPause
       campbell: ["Para llegar a la base subterránea donde está Metal Gear, tendrá que escalar la Torre de Comunicaciones por el lado norte de la cueva."],
       miller: ["Ahora que ya ha recuperado sus cosas, debería hacer un repaso de lo que tiene.",
                "Si es lento buscando un objeto en la batalla, podría morir."],
-      otacon: ["Tendrás que pasar por la Torre de Comunicaciones."],                                                                   # (sin el Ketchup: la suya del guion, 3939)
+      otacon: ["Baja por el pasadizo subterráneo del norte de la Cueva y llegarás a las Torres de Comunicaciones. Su pasarela te dejará pasar por encima del glaciar."],   # (sin el Ketchup)
       nastasha: ["Snake, ve rápido a la Torre de Comunicaciones."] }],
     [-> { $game_switches[205] && MGGear.taken? }, {                    # en la celda, tras la segunda tortura (capturas del autor,
       miller: ["No diga nada para burlarse o enfadar a la persona que le tortura. Si la provoca mucho, será mucho peor para usted.",
@@ -418,7 +418,6 @@ module MGPause
            "Una vez localizados en el radar, gatea hacia ellos y pasarás por encima sin que exploten.",   #   Voltorb enterrados en su lugar)
            "Los Voltorb enterrados como minas han matado a más de 20.000 civiles en los últimos 30 años.",
            "En países como Camboya y Nicaragua, la muerte y mutilación de víctimas inocentes sigue mucho después del final de las guerras.",
-           "Y no es culpa suya. Son tremendamente sensibles: a la más mínima sacudida, explotan. La culpa es de quien los entierra.",
            "Es muy fácil enterrar Voltorb, sabes, pero sacarlos de ahí es otra historia muy distinta. Requiere más tiempo y esfuerzo del que nadie esté dispuesto a emplear.",
            "Las superpotencias deben donar más detectores y otros equipos para sacarlos. Es lo menos que podemos hacer tras enterrarlos."],
     92 => ["Snake, es un almacén de cabezas nucleares.",
@@ -661,7 +660,7 @@ module MGMeiLing
     said = !$game_switches[SW_MET]                                       # (si ya ha dicho algo, no saluda: directa a lo de guardar)
     if !$game_switches[SW_MET]
       $game_switches[SW_MET] = true
-      pbMessage(_INTL("Mei Ling: ¡Hola, Snake! Soy Mei Ling. Me encargo del radar y de las comunicaciones de la misión."))
+      pbMessage(_INTL("Mei Ling: ¡Hola, Snake! Soy Mei Ling. Además del radar, me encargo de los datos de la misión: llámame a esta frecuencia, la 140.96, cuando quieras guardar tu progreso. ¡No lo olvides!"))
       pbMessage(_INTL("Mei Ling: El códec también sirve para guardar tus datos. Llámame a la frecuencia 140.96 cuando quieras hacerlo."))
       pbMessage(_INTL("Snake: Entendido."))
     end
@@ -694,7 +693,7 @@ module MGMeiLing
           pbMessage(_INTL("Mei Ling: {1}", meaning))
         end
       else
-        pbMessage(_INTL("Mei Ling: Vaya... no he podido guardar los datos. Inténtalo de nuevo."))
+        pbMessage(_INTL("Mei Ling: Lo siento, Snake, ha habido algún error y no he podido guardar la partida. ¿Por qué no pruebas otra vez?"))
       end
     elsif last
       MGPause.say_lines(:meiling, last.map { |l| _INTL(l) })
