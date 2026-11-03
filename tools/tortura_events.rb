@@ -622,9 +622,9 @@ def tortura_events
       say "Otacon: ¿Es así como sueles pedir un favor? ¡Suéltame! ...¡Agh! Es como una jaula sucia. ¡Vaya peste!"
       move -1, [:turn_left]; wait 10
       say "Snake: Mira a ese hombre."
-      move OTA_T, [:through_on, :up, :left, :left, :turn_down]          # (se aparta dos casillas a la izquierda, por fuera, a mirar el rincon)
-      say "Otacon: ¡Eh! ¡Es el Jefe DARPA!"
-      move OTA_T, [:right, :right, :down, :turn_down]; wait 4          # (y vuelve a la puerta)
+      move OTA_T, [:left, :left, :turn_down]                           # (se aparta dos casillas a la izquierda por el pie del cristal, tapado
+      say "Otacon: ¡Eh! ¡Es el Jefe DARPA!"                                 #   por el: glass_base, tortura_blocks.py), a mirar el rincon
+      move OTA_T, [:right, :right, :turn_down]; wait 4                 # (y vuelve a la puerta)
       move -1, [:turn_up]; wait 6
       say "Snake: Si no te das prisa y me sacas de aquí ahora, acabaré tendido junto a él."
       say "Otacon: ¡Esos bastardos! Este cerrojo no se abrirá con una tarjeta. Abre con la llave que llevan los soldados."

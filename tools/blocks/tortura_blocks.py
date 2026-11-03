@@ -60,6 +60,7 @@ F.face(13, 19, 15, "steel", True)                                               
 F.face(14, 19, 9, "tile", True)                                                 # la del fondo del aseo
 F.face(5, 11, CELL_DOOR[1], "glass", True)                                      # el frente de la celda
 F.behind |= BEHIND | WALL_BEHIND; F.blocked -= BEHIND | WALL_BEHIND
+GLASS_BASE = F.glass_base([(1, 4, 15, "glass"), (9, 12, 15, "glass"), (5, 11, CELL_DOOR[1], "glass")], BEHIND | WALL_BEHIND)   # (su pie, tambien)
 GAPS = F.door_gaps([LDOOR, (LDOOR[0] + 1, LDOOR[1]), CELL_DOOR])
 DX, DY = (LDOOR[0] + 1) * A, (LDOOR[1] - 1) * A                                 # la doble: sin el poste del medio, con la sombra del dintel seguida
 F.obj.paste((0, 0, 0, 0), (DX - 3, DY + 2, DX + 3, (LDOOR[1] + 1) * A - 2)); R(DX - 3, DY + 2, DX + 3, DY + 5, (8, 12, 22, 110))
@@ -117,7 +118,7 @@ F.guard_desk(*DESK, seat=CHAIR[0]); office_chair(F, *CHAIR)                     
 for x in (18, 19): cabinet(x, 15)                                               # y sus armarios, contra la pared (como los de la sala de tortura)
 
 # =============================== GUARDAR ===============================
-FLOOR = TORT | BATH | ROOM | GAPS | BEHIND | WALL_BEHIND | cells(BATH_DOOR[0], BATH_DOOR[1], BATH_DOOR[0], BATH_DOOR[1] + 1)
+FLOOR = TORT | BATH | ROOM | GAPS | BEHIND | WALL_BEHIND | GLASS_BASE | cells(BATH_DOOR[0], BATH_DOOR[1], BATH_DOOR[0], BATH_DOOR[1] + 1)
 WALK = {c for c in FLOOR if c not in F.blocked}
 n = F.save("tortura", "Shadow Moses Tortura", WALK)
 json.dump({"machine": [7, 5], "console": [2, 3], "case": [4, 3], "side_exit": [[12, DOOR6[1]], [12, DOOR6[1] + 1]], "side_door": [13, DOOR6[1] + 1],

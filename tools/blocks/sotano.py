@@ -164,6 +164,21 @@ class Floor:
         for f in faces: self.face(*f)
         self.behind |= behind; self.blocked.difference_update(behind)
 
+    # el pie de una pared de cristal con paso por detras tambien se pisa desde detras, tapado por el cristal como las filas de encima
+    # (prioridad 1: no tapa a quien esta delante, pegado a ella) y sin cruzar a la fila de delante. Las casillas nuevas, para el suelo
+    # pisable del mapa (las de las puertas y lo que no estaba bloqueado se quedan como estaban)
+    def glass_base(self, faces, behind):
+        new = set()
+        for x0, x1, yb, kind, *_ in faces:
+            if kind != "glass": continue
+            for x in range(x0, x1 + 1):
+                c = (x, yb)
+                if c not in self.blocked or (x, yb - 1) not in behind: continue
+                self.blocked.discard(c); self.pri[c] = max(self.pri.get(c, 0), 1); new.add(c)
+                self.edge_bits[c] = self.edge_bits.get(c, 0) | 1
+                self.edge_bits[(x, yb + 1)] = self.edge_bits.get((x, yb + 1), 0) | 8
+        return new
+
     def door_gaps(self, doors, frame=True):                                     # huecos de las puertas (x, fila del pie): del alto de Snake
         R = self.R                                                              # (2 filas); encima queda el muro (dintel), con prioridad
         if not frame: return self.broken_gaps(doors)
