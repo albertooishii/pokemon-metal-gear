@@ -81,6 +81,12 @@ module MGPause
   # el laboratorio (B2): varias llamadas segun donde y cuando (la primera que toque). En el pasillo de los soldados muertos, tras la matanza
   # del Ninja y antes de vencerle (MGS1)
   B2_DEAD = ->(x, y) { (x.between?(36, 53) && y.between?(10, 13)) || (x.between?(48, 53) && y.between?(14, 30)) }
+  ZONE_CALLS[96] = [[-> { !$game_switches[169] }, {                    # el laboratorio de Otacon, con el Ninja (hasta vencerle)
+    campbell: ["Snake: Coronel, aquí hay un tipo con armadura y una espada... y con un camuflaje que lo vuelve invisible.",
+               "¿Un ninja? ¿Quién... o qué es esa cosa?",
+               "Naomi: No es de FOX-HOUND. Conozco a sus seis miembros, y ninguno lucha así.",
+               "Naomi: Los guardias del pasillo ni siquiera llegaron a sacar a sus Pokémon de las Poké Ball...",
+               "¡Emmerich corre peligro! Deténgalo, Snake."] }]]
   ZONE_CALLS[95] = [[-> { $game_switches[154] && !$game_switches[169] && B2_DEAD.call($game_player.x, $game_player.y) }, {
     campbell: ["Snake: ¡¿Qué es ese montón de muertos!? ...Parece que han sido víctimas de algún tipo de espada.",
                "Naomi: ¡No es posible...!",
@@ -116,9 +122,19 @@ module MGPause
   STORY_CALLS = [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
+    [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja
+      campbell: ["Snake: Coronel, la puerta de la celda está abierta. Y el guardia, tirado en el suelo.",           #   (y Snake aun dentro)
+                 "Snake: He visto una silueta... con un camuflaje como el de Otacon.",
+                 "¿El Ninja? ¿Por qué iba a ayudarle? ...No pierda el tiempo con eso. ¡Salga de ahí!"],
+      otacon: ["Snake: Otacon, ¿has sido tú el que ha abierto la puerta?",
+               "¿La puerta? No... ¡yo no he sido!",
+               "Snake: Entonces ha sido él...",
+               "Sea quien sea, ¡sal de ahí ahora que puedes!"] }],
     [-> { $game_switches[202] && MGGear.taken? }, {                    # fuera de la celda, sin el equipo aun (el Coronel: los textos del juego,
       campbell: ["Snake, espere un momento. Olvidó coger sus cosas.",                                                                  #   referencias/mgs_textos_es/)
-                 "Seguramente las tienen guardadas por ahí cerca."] }],
+                 "Seguramente las tienen guardadas por ahí cerca."],
+      otacon: ["¡Has salido! Perdona que no pudiera hacer más... ese guardia me daba pánico.",
+               "Tus cosas tienen que estar cerca de la sala donde te torturaron. Busca por allí."] }],
     [-> { $game_switches[202] && !MGGear.taken? }, {                   # tras la fuga y con el equipo recuperado, de camino a la Torre de Comunicaciones
       campbell: ["Para llegar a la base subterránea donde está Metal Gear, tendrá que escalar la Torre de Comunicaciones por el lado norte de la cueva."],
       miller: ["Ahora que ya ha recuperado sus cosas, debería hacer un repaso de lo que tiene.",
@@ -130,9 +146,15 @@ module MGPause
                "Tiene que reservar sus fuerzas."],
       otacon: OTACON_ON_WAY }],                                         #   celda/tras_tortura2_*; el Coronel, Nastasha y Mei Ling, las de antes)
     [-> { $game_switches[203] && MGGear.taken? }, {                    # en la celda, tras la tortura y la llamada al Coronel (MGS1, cap. 15-16), hasta
-      campbell: ["Snake, eso es una celda. No puede abrir la puerta desde dentro. Tendrá que quitarle como sea la llave al guardián.",   #   recuperar el
-                 "Snake: Sí, ¿pero cómo?",                              #   equipo: el texto del juego (capturas del autor, referencias/codec_llamadas/
-                 "Naomi: ¿Por qué no intentas desaparecer?"],           #   celda/; la del Coronel, la de tras la segunda tortura: de antes, no hay)
+      campbell: [CELL_CAMPBELL = ["Snake, eso es una celda. No puede abrir la puerta desde dentro. Tendrá que quitarle como sea la llave al guardián.",   #   recuperar el
+                                  "Snake: Sí, ¿pero cómo?",               #   equipo: el texto del juego (capturas del autor, referencias/codec_llamadas/
+                                  "Naomi: ¿Por qué no intentas desaparecer?"],   #   celda/; la del Coronel, la de tras la segunda tortura: de antes, no hay)
+                 ["Naomi: Snake, ¿has oído estornudar al guardia?",     # (la segunda vez, el resfriado del guardia: MGS1, escrita a nuestra manera;
+                  "Snake: Cada dos minutos. No hay quien pegue ojo.",   #   despues, otra vez la primera: next_call)
+                  "Naomi: Tiene un buen resfriado. Con este frío, y sin un Pokémon de fuego que le caliente el puesto...",
+                  "Si está enfermo, tendrá que ir al aseo más de una vez. Y también tiene que dormir, como todo el mundo.",
+                  "Esa será su oportunidad, Snake. Espere."],
+                 CELL_CAMPBELL],
       miller: ["Normalmente, cuando un soldado cae prisionero, sólo debe confesar los 4 Grandes. O sea, nombre, graduación, número de serie y fecha de nacimiento. Pero usted ya lo sabe, Snake.",
                "No quiero que les cuente nada. Afortunadamente, usted es fuerte y sabe resistir."],
       otacon: [["Snake: Otacon, ¿te encuentras bien?",                # (dos llamadas seguidas: next_call)

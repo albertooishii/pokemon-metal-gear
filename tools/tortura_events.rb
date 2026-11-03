@@ -711,7 +711,7 @@ def tortura_events
       script "MGDetour.walk(#{ev_(NINJA_ACT)}, #{gx}, #{gy - 1}, 5); MGScene.hide(#{NINJA_ACT})"
       se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
       switch SW_CELL_DOOR, true
-      self_switch "N", false
+      self_switch "N", false; self_switch "D", true                 # (D: ha sido el Ninja: las llamadas de despues, pausa.rb)
     }), done])
   ev[CELL_T] = event(CELL_T, "Puerta de celda", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
