@@ -99,6 +99,10 @@ MASSAGE = ["Naomi: Snake, ponte el controlador pegado al brazo.", "Snake: ¿Qué
 # la llamada del Coronel tras la segunda tortura (MGS1, cap. 16, guion 3725-3880): Naomi le alivia el dolor del brazo y hablan de Big
 # Boss, de Gray Fox y de los genes; resumida (juntas las frases seguidas de cada uno, fuera las replicas de relleno), a falta de las
 # capturas del autor
+SUBMITTED = ["Snake: No soy el tipo adecuado. No puedo salvar el mundo.",   # (la llamada de Naomi si Snake se rindio en la tortura: el texto
+             "Campbell: ¿Qué ocurre?",                                   #   del juego, referencias/mgs_textos_es/cd1_radio.txt 3025-3034)
+             "Snake: He cedido ante el dolor... Lo siento, Coronel. Sacrifiqué a Meryl para salvarme...",
+             "Naomi: Ella era un soldado. Conocía los riesgos. Las bajas de guerra son siempre trágicas, pero son parte inevitable de la guerra. No te sientas culpable. Tienes una misión que cumplir."]
 NAOMI_CALL = ["Campbell: ¿Está bien, Snake?",
               "Snake: Sí... nada de qué informar.",
               "Naomi: Snake, ¿hay algo que pueda hacer?",
@@ -110,6 +114,7 @@ NAOMI_CALL = ["Campbell: ¿Está bien, Snake?",
               "Naomi: ¿Cómo te sientes, Snake? ¿Un poco mejor?",
               "Snake: ¿Cómo lo has hecho?",
               "Naomi: He estimulado las fibras musculares con la nanomáquina. Y eso es casi todo lo que puedo hacer por ti.",
+              :submitted,                                   # (si se rindio en la tortura: SUBMITTED)
               "Snake: Naomi, por favor, háblame. Dime algo que me haga olvidar este dolor.",
               "Naomi: ¿Qué puedo decir? Yo... no soy muy habladora.",
               "Snake: Por favor. Háblame de ti misma. De tu familia.",
@@ -542,7 +547,10 @@ def tortura_events
         wake_on_cot                                                # (MGS1: "despierta mucho despues, en el mismo lugar")
         wait 20; script "MGTalkHop.reset"
         script 'MGCodec.call(:campbell, "140.85")'
-        NAOMI_CALL.each { |l| l == :massage ? if_script("MGRumble.available?") { MASSAGE.each { |m| m == :rumble ? script("MGRumble.massage") : say(m) } } : say(l) }
+        NAOMI_CALL.each do |l|
+          next if_script("$game_switches[#{MGTORTURE_SUBMIT}]") { SUBMITTED.each { |m| say m } } if l == :submitted
+          l == :massage ? if_script("MGRumble.available?") { MASSAGE.each { |m| m == :rumble ? script("MGRumble.massage") : say(m) } } : say(l)
+        end
         script "MGCodec.close"
         switch SW_TORTURE2, false; switch SW_TORTURE2_DONE, true   # (y Johnny, otra vez de ronda)
       })

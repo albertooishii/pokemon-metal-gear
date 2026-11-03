@@ -38,14 +38,14 @@ def canon_events
   ev[9] = event(9, "Garganta Profunda", 0, 0, [page(trigger: 3, list: cmds {   # nada mas llegar, una vez (MGS1): en el codec, solo
     wait 30                                                                      #   ruido; una voz que no conoce
     script 'MGCodec.call(:noise, "140.48")'
-    say "Voz: ¡Cuidado, Snake! Por ahí hay Voltorb enterrados. ¡Usa el detector de minas!"
+    say "Voz: ¡Cuidado, Snake! En esa zona hay Voltorb enterrados. ¡Usa el detector de minas!"
     say "Snake: ¿Quién eres?"
     say "Voz: Llámame Garganta Profunda."
-    say "Snake: ¿Garganta Profunda? ¿El del escándalo Watergate?"
-    say "Voz: Olvídate de eso."
-    say "Snake: No usas transmisión a ráfagas. ¿Estás cerca?"
-    say "Voz: Más adelante hay un tanque esperando para tenderte una emboscada."
-    say "Snake: Pero ¿quién eres?"
+    say "Snake: ¿Garganta Profunda? ¿El tipo del escándalo Watergate?"
+    say "Voz: Olvídate de eso ahora."
+    say "Snake: ¿Estás por aquí cerca?"
+    say "Voz: Mira. Hay un tanque delante de tu posición preparándote una emboscada."
+    say "Snake: ¿Pero, quién eres tú?"
     say "Voz: Un admirador tuyo."
     script "MGCodec.close"
     self_switch "A", true

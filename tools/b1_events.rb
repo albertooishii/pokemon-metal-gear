@@ -218,7 +218,7 @@ def jefe_escena
       say "Snake: ¡Naomi, el Jefe! ¿Qué ha pasado?"
       say "Naomi: No... no lo sé. Parecía un ataque al corazón, pero..."
       say "Campbell: ¿Un ataque al corazón? No..."
-      say "Snake: Coronel, ¿me está ocultando algo?"
+      say "Snake: Coronel, ¿me está ocultando alguna cosa?"
       say "Campbell: En absoluto, Snake. Debe entenderlo. Esta operación es nivel de seguridad Rojo. Se necesita la autorización más alta de seguridad para acceder a todo el archivo..."
       say "Snake: Quiere que crea que usted está al mando de esta operación, ¡pero no tiene acceso completo al archivo!"
       say "Campbell: Le avisé. El Ministro de Defensa tiene el control operativo. Yo solo estoy aquí para apoyarle."

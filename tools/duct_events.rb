@@ -19,14 +19,17 @@ def miller_call(id, x, y, rats: false)
       script "MGCodec.call(:miller, \"141.80\")"
       say "Miller: Snake, soy McDonell Miller. Hace mucho que no le veía."
       say "Snake: ¿Master? ¿Qué está haciendo ahí?"
-      say "Miller: Me retiré a Alaska en busca de paz y tranquilidad. Campbell me explicó la situación y he pensado que tal vez yo pueda ayudar."
+      say "Miller: Me cansé de ser instructor militar, por lo que me vine aquí en busca de paz y tranquilidad. A veces sigo entrenando a los Scouts de Alaska."
+      say "Snake: Enseñándoles los secretos a la nueva generación, ¿eh?"
+      say "Miller: Campbell me explicó la situación y he pensado que tal vez yo pueda ayudar."
       say "Snake: Usted es el único con el que compartiría una trinchera."
-      say "Miller: Llámeme si quiere saber algo sobre la flora o los Pokémon de la zona. Mi frecuencia es 141.80."
+      say "Miller: Bueno, sé bastante acerca de sobrevivir en un entorno duro. He vivido en Alaska más que usted, así que llámeme si quiere saber algo acerca de la flora o los Pokémon. Mi frecuencia es 141.80."
       if rats                             # solo si la llamada llega en el conducto de abajo (el de las ratas), como en MGS1
-        say "Miller: Esos Rattata no tienen una capa gruesa de grasa, pero sobreviven a los fríos inviernos sin hibernar. Cavan túneles bajo la nieve para mantenerse calientes."
+        say "Miller: Esos Rattata son de Alaska. Tranquilo, no pueden dañarle. No tienen una capa gruesa de grasa, pero sobreviven a los fríos inviernos sin invernar. Cavan túneles bajo la nieve y ahí se mantienen calientes."
         say "Snake: Especialistas en sobrevivir. Debo aprender de ellos."
-        say "Miller: Pero tienen un lado oscuro. Sus incisivos no dejan de crecer, así que lo roen todo... hasta la chapa de estos conductos."
-        say "Miller: Viven allí donde haya comida. Si hay Rattata, significa que tiene que haber una salida. Siga a los Rattata."
+        say "Miller: Pero tienen un lado oscuro. A veces los machos matan y devoran a las crías que no son suyas."
+        say "Snake: Para asegurar la supervivencia de sus genes, ¿no?"
+        say "Miller: Sí. Vaya idea más brillante, ¿eh? Si hay Rattata, significa que tiene que haber una salida. Siga a los Rattata."
       end
       script "MGCodec.close"
       switch SW_MILLER, true

@@ -35,7 +35,7 @@ def heli_events
       say "Naomi: Llévalo. Está diseñado para evitar la hipotermia. Esto es Alaska, ¿sabes?"
       say "Snake: Tranquila, te lo agradezco. Si no fuese por el traje y la inyección, me habría convertido en un témpano."
       say "Naomi: Un péptido anticongelante, Snake. Los soldados Genoma tienen lo mismo."
-      say "Snake: Ya veo. Me tranquiliza escucharlo. ¿Puesto a prueba, eh? Por cierto, ¿cómo va la operación de distracción?"
+      say "Snake: Ya veo. Me tranquiliza escucharlo. ¿Puesto a prueba, eh? Por cierto, ¿cómo va la operación de diversión?"
       say "Campbell: Dos F-16 han despegado de Galena y se dirigen hacia allí. El radar de los terroristas ya debería haberlos localizado."
       script "MGCodec.hide; MGBinoculars.show_view(23, 30, 4)"      # Snake mira el helipuerto con los prismaticos (barrido desde el; al quitarselos, corte)
       say "Snake: ¿Un Hind D? Coronel, ¿qué hace un cañonero ruso por aquí?"

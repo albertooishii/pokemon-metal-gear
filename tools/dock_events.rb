@@ -96,8 +96,8 @@ def dock_events
       script "MGCodec.call(:campbell, \"140.85\")"
       say "Campbell: Snake, tendrá que gatear para pasar por ahí."
       say "Campbell: Primero agáchese pulsando el botón de agacharse y luego use la cruceta para gatear en la dirección que quiera."
-      say "Naomi: Ten mucho cuidado. Gateando avanzarás despacio... aunque a los guardias les costará más verte."
-      say "Campbell: Para ponerse de pie, pulse otra vez el botón de agacharse."
+      say "Naomi: Ten mucho cuidado. Gatearás despacio y además no podrás atacar mientras lo haces."
+      say "Campbell: Puede levantarse volviendo a pulsar el botón de agacharse."
       script "MGCodec.close"
       self_switch "B", true
     }),
