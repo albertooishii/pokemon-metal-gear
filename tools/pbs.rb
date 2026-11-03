@@ -265,7 +265,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = KOFFING,7
   #-------------------------------
   [GENOMESOLDIER,Papa]
-  LoseText = ¡Mi Geodude...! ¿Dónde has entrenado tú a tus Pokémon?
+  LoseText = ¡Mi Geodude...! Nadie nos dijo que el intruso llevaba Pokémon.
   Pokemon = GEODUDE,9
   #-------------------------------
   [GENOMESOLDIER,Quebec]
