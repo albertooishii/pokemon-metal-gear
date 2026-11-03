@@ -112,6 +112,13 @@ module MGPause
                    "Snake: Estoy tranquilo. Pero no sé cómo matar el tiempo.",
                    "De acuerdo. Estaré ahí en cuanto pueda."]
   STORY_CALLS = [
+    [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
+      otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
+    [-> { $game_switches[202] && !MGGear.taken? }, {                   # tras la fuga y con el equipo recuperado, de camino a la Torre de Comunicaciones
+      campbell: ["Lo más importante ahora es destruir Metal Gear. Siento dejarlo todo en sus manos, pero es lo único que puedo hacer. Diríjase a la Torre de Comunicaciones."],   # (sin captura:
+      miller: ["Ahora que ya ha recuperado sus cosas, debería hacer un repaso de lo que tiene.",                                        #   la de la celda,
+               "Si es lento buscando un objeto en la batalla, podría morir."],                                                         #   guion 3625-3627)
+      nastasha: ["Snake, ve rápido a la Torre de Comunicaciones."] }],
     [-> { $game_switches[205] && MGGear.taken? }, {                    # en la celda, tras la segunda tortura (capturas del autor,
       miller: ["No diga nada para burlarse o enfadar a la persona que le tortura. Si la provoca mucho, será mucho peor para usted.",
                "Tiene que reservar sus fuerzas."],
