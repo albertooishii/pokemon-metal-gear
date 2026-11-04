@@ -315,16 +315,18 @@ module MGPhoto
     p.center(p.x, p.y); MGBinoculars.ahead(p, dx, dy, w, h)
     @vp = Viewport.new(0, 0, w, h); @vp.z = 5300
     @frame = Sprite.new(@vp); @frame.bitmap = Bitmap.new(w, h); pbSetSmallFont(@frame.bitmap); draw_frame(_INTL("CÁMARA"))
+    @flash = Sprite.new(@vp); @flash.bitmap = Bitmap.new(w, h); @flash.bitmap.fill_rect(0, 0, w, h, Color.white); @flash.opacity = 0
     @on = true; seen = p.transparent; p.transparent = true                # (en primera persona, como en MGS1: Snake no sale)
     pbSEPlay("GUI sel decision")
     loop do
       MGBinoculars.look(p, dx, dy, w, h, true)
       draw_frame(_INTL("CÁMARA")) if @saved && System.uptime > @saved
+      @flash.opacity -= 24 if @flash.opacity > 0                       # (el fogonazo, apagandose)
       break if Input.trigger?(Input::BACK)
       shoot if Input.trigger?(Input::USE)
     end
     pbSEPlay("GUI sel cancel")
-    @on = false; @saved = nil; @frame.bitmap.dispose; @frame.dispose; @vp.dispose
+    @on = false; @saved = nil; [@frame, @flash].each { |s| s.bitmap.dispose; s.dispose }; @vp.dispose
     p.transparent = seen; p.center(p.x, p.y)
   end
 
@@ -347,18 +349,35 @@ module MGPhoto
     file = "#{base}_#{k += 1}.png" while File.exist?(file)
     b.to_file(file); b.dispose
     @vp.visible = true
-    pbSEPlay("Camara de fotos"); $game_screen.start_flash(Color.new(255, 255, 255, 230), 12)
+    pbSEPlay("Camara de fotos"); @flash.opacity = 230
     draw_frame(_INTL("FOTO GUARDADA")); @saved = System.uptime + 1.2
+  end
+
+  def seen?(x, y)                                                     # (no en lo que esta en negro: fuera de la sala o de la cabina del ascensor)
+    if MGElevator.inside?
+      _, x0, y0 = MGElevator::CABINS[$game_map.map_id]; return x.between?(x0, x0 + 5) && y.between?(y0, y0 + 4)
+    end
+    MGRoomMask.visible?(x, y)
   end
 
   def ghosts(b)
     $game_map.events.each_value do |e|
-      next if !(m = e.name.match(GHOST))
+      next if !(m = e.name.match(GHOST)) || !seen?(e.x, e.y)
       bmp = RPG::Cache.character("Followers/#{m[1]}", 0) rescue next
       fw, fh = bmp.width / 4, bmp.height / 4; sx, sy = e.screen_x, e.screen_y
       next if sx + fw / 2 < 0 || sx - fw / 2 > b.width || sy < 0 || sy - fh > b.height
-      b.blt(sx - fw / 2, sy - fh, bmp, Rect.new(0, 0, fw, fh), 110)
+      g = spectre(bmp, fw, fh); b.blt(sx - fw / 2 - 2, sy - fh - 2, g, g.rect); g.dispose
     end
+  end
+
+  def spectre(bmp, fw, fh)                                           # medio transparente y con un halo palido alrededor (que se vea
+    s = Bitmap.new(fw, fh); s.blt(0, 0, bmp, Rect.new(0, 0, fw, fh)) #   tambien sobre lo oscuro)
+    glow = Bitmap.new(fw, fh)
+    fh.times { |y| fw.times { |x| a = s.get_pixel(x, y).alpha; glow.set_pixel(x, y, Color.new(215, 228, 255, a)) if a > 0 } }
+    g = Bitmap.new(fw + 4, fh + 4)
+    [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]].each { |dx, dy| g.blt(2 + dx, 2 + dy, glow, glow.rect, 34) }
+    g.blt(2, 2, s, s.rect, 135)
+    s.dispose; glow.dispose; g
   end
 end
 

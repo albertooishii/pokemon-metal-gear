@@ -40,6 +40,11 @@ module MGRoomMask
   end
 
   def rects(v) = v[0].is_a?(Array) ? v : [v]
+  def visible?(x, y)                                                      # (lo de esa casilla no esta en negro: para las fotos, objetos.rb)
+    rooms = ROOMS[$game_map&.map_id] or return true
+    on = ->(v) { rects(v).any? { |x0, y0, x1, y1| x.between?(x0, x1) && y.between?(y0, y1) } }
+    (r = room) ? on.(r[4]) : rooms.none? { |rr| on.(rr[5]) }
+  end
   def front(ids)                                                          # (los sprites de esos eventos, a la vista)
     return [] if ids.empty?
     (($scene.spriteset.instance_variable_get(:@character_sprites) rescue nil) || []).select { |s| ids.include?(s.character&.id) && s.visible && s.bitmap && !s.bitmap.disposed? && s.opacity > 0 }

@@ -103,7 +103,7 @@ def b2s_events
   B2P["side_doors"].each_with_index do |(x, yb, lv), i|
     card_door(ev, 110 + i * 2, x, yb - SY, lv, SW_B2_SIDE[i], nil, graphic: "door_side", gap: 1)
   end
-  ev[114] = chest(114, 40, 41 - SY, B2S, ":CAMERA", "chest_ammo"); ev[115] = chest_side(115, 39, 41 - SY, B2S, 114)   # la camara, en su maletin
+  ev[114] = chest(114, 40, 41 - SY, B2S, ":CAMERA", "chest_camera"); ev[115] = chest_side(115, 39, 41 - SY, B2S, 114)   # la camara, en su maletin
   [[116, 43, 46, ":GREATBALL", 2],                                              # B2-I: municion -> Poke Balls
    [117, 42, 54, ":POKEBALL", 3], [118, 44, 53, ":GREATBALL", 2], [119, 40, 56, ":ULTRABALL", 1],   # B2-J: su municion, las aturdidoras
    [120, 40, 54, ":STUNGRENADE", 2], [121, 45, 56, ":CHAFFGRENADE", 2]].each { |id, x, y, it, n| ev[id] = item_ball(id, x, y - SY, it, n) }   #   y la chaff
