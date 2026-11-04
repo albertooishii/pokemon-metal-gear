@@ -452,28 +452,44 @@ def tortura_events
   # (ocupa dos casillas, como las cajas de los objetos clave: la de la izquierda no se pisa y abre el mismo)
   ev[WC_JOHNNY_T] = event(WC_JOHNNY_T, "Johnny", 17, 10, [page, page(graphic: "johnny_wc_frente", dir: 2, switch: SW_JOHNNY_SHOP,   # (el vater
                                                                     list: cmds { script "MGTags.shop" })])          #   del aseo: tortura_blocks)
-  # la primera vez que Snake entra en el aseo tras la fuga, Johnny se levanta del vater, va corriendo hacia el y le cuenta su trato; luego
-  # vuelve a sentarse (su tienda: WC_JOHNNY_T). Escrita para nuestro juego con lo que se sabe de el en la saga: el estomago, el uniforme
-  # que le quito Meryl en el B1 (de ahi el resfriado), el panico a las agujas (sin nanomaquinas) y su Pokemon, un Gulpin
+  # la primera vez que Snake entra en el aseo tras la fuga, Johnny le cuenta su trato y luego se sienta en el vater (su tienda: WC_JOHNNY_T).
+  # Si se fue corriendo al aseo (o Snake salio del ala y ha vuelto), se levanta del vater y viene corriendo; si Snake o el Ninja le dejaron
+  # en el suelo de la celda y Snake no ha salido del ala, se despierta con el estomago otra vez y entra corriendo por la puerta del aseo.
+  # Escrita para nuestro juego con lo que se sabe de el en la saga: el estomago, el uniforme que le quito Meryl en el B1 (de ahi el
+  # resfriado), el panico a las agujas (sin nanomaquinas) y su Pokemon, un Gulpin
+  talk = ["Johnny: ¡Eh, eh, eh! ¡Quieto, que no voy armado! ...Ah. Eres tú. El de la celda.",
+          "Snake: ¿Tú no eras el que me vigilaba?",
+          "Johnny: Era. Ahora estoy de baja. Primero una tía me deja en calzoncillos en el B1, con el frío que hace... y desde entonces mi estómago va por libre.",
+          "Johnny: Y en la enfermería querían pincharme las nanomáquinas, como a todos. ¡Ni loco! A mí las agujas, ni de lejos.",
+          "Snake: ¿Y piensas quedarte aquí metido?",
+          "Johnny: Aquí no viene nadie a buscarme. Y tengo material: cosas que los demás han ido perdiendo... o que yo me he ido encontrando.",
+          "Johnny: Lo guarda mi Gulpin. Se lo traga todo y me lo devuelve cuando hace falta. Somos tal para cual.",
+          "Johnny: Así que hagamos un trato. Cada compañero que tumbes lleva su placa. Tráemelas y te cambio lo que tengo.",
+          "Snake: ¿Y para qué quieres tú placas?",
+          "Johnny: Con una placa, lo que falta del almacén se apunta como perdido en combate y nadie hace preguntas. Contabilidad militar, amigo.",
+          "Johnny: Estaré aquí. Tampoco es que pueda alejarme mucho del váter... ¡Ugh! ¡Otra vez...!"]
+  wc_x, wc_y = 17, 10                                                    # (su vater: tortura_blocks)
+  bx, by = TP["bath_door"]
   meet = cmds {
     script "MGTalkHop.cast({ 'Johnny' => #{WC_JOHNNY_T} })"
-    script "e = #{ev_(WC_JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.through = true; MGScene.alert(#{WC_JOHNNY_T})"; wait 16
-    script "e = #{ev_(WC_JOHNNY_T)}; p = $game_player; MGDetour.walk(e, p.x + 1, p.y, 5); e.turn_left; p.turn_right"
-    say "Johnny: ¡Eh, eh, eh! ¡Quieto, que no voy armado! ...Ah. Eres tú. El de la celda."
-    say "Snake: ¿Tú no eras el que me vigilaba?"
-    say "Johnny: Era. Ahora estoy de baja. Primero una tía me deja en calzoncillos en el B1, con el frío que hace... y desde entonces mi estómago va por libre."
-    say "Johnny: Y en la enfermería querían pincharme las nanomáquinas, como a todos. ¡Ni loco! A mí las agujas, ni de lejos."
-    say "Snake: ¿Y piensas quedarte aquí metido?"
-    say "Johnny: Aquí no viene nadie a buscarme. Y tengo material: cosas que los demás han ido perdiendo... o que yo me he ido encontrando."
-    say "Johnny: Lo guarda mi Gulpin. Se lo traga todo y me lo devuelve cuando hace falta. Somos tal para cual."
-    say "Johnny: Así que hagamos un trato. Cada compañero que tumbes lleva su placa. Tráemelas y te cambio lo que tengo."
-    say "Snake: ¿Y para qué quieres tú placas?"
-    say "Johnny: Con una placa, lo que falta del almacén se apunta como perdido en combate y nadie hace preguntas. Contabilidad militar, amigo."
-    say "Johnny: Estaré aquí. Tampoco es que pueda alejarme mucho del váter... ¡Ugh! ¡Otra vez...!"
-    script "e = #{ev_(WC_JOHNNY_T)}; MGDetour.walk(e, 17, 11, 5); e.moveto(17, 10); e.through = false; e.turn_down; MGScene.pose(e, 'johnny_wc_frente'); e.unlock"
-    self_switch "A", true                                                                                                 # (vista: una vez)
-  }                                                                                                                       # (a su sitio, sentado)
-  ev[JOHNNY_MEET] = zone_call(JOHNNY_MEET, "Johnny se presenta", "$game_switches[#{SW_JOHNNY_SHOP}] && $game_player.x.between?(14, 19) && " \
+    if_else("$game_switches[#{SW_JOHNNY_SHOP}]", proc {                   # (ya en el aseo: del vater, hacia Snake)
+      script "e = #{ev_(WC_JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.through = true; MGScene.alert(#{WC_JOHNNY_T})"; wait 16
+      script "e = #{ev_(WC_JOHNNY_T)}; p = $game_player; MGDetour.walk(e, p.x + 1, p.y, 5); e.turn_left; p.turn_right"
+    }, proc {                                                             # (del suelo de la celda: se levanta y entra corriendo por la puerta)
+      switch SW_JOHNNY_SHOP, true; wait 2                                 #   (fuera del suelo de la celda; su pagina, ya puesta)
+      script "p = $game_player; MGDetour.walk(p, #{bx + 3}, #{by}, 3); p.turn_left"   # (Snake se aparta de la puerta)
+      script "e = #{ev_(WC_JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.through = true; e.moveto(#{bx - 1}, #{by}); e.turn_right"
+      script "pbSEPlay('Battle flee', 70)"; wait 10                       #   (se le oye llegar corriendo)
+      se "Door enter"; move BATH_T, OPEN_LEAF; switch SW_BATH_DOOR, true
+      say "Johnny: ¡Ay, ay, ay...! ¡Mi estómago! ¡Paso, paso, que no llego...!"
+      script "e = #{ev_(WC_JOHNNY_T)}; MGDetour.walk(e, #{bx + 2}, #{by}, 5); e.turn_right; MGScene.alert(#{WC_JOHNNY_T})"; wait 16
+    })
+    talk.each { |l| say l }
+    script "e = #{ev_(WC_JOHNNY_T)}; MGDetour.walk(e, #{wc_x}, #{wc_y + 1}, 5); e.moveto(#{wc_x}, #{wc_y}); e.through = false; e.turn_down; MGScene.pose(e, 'johnny_wc_frente'); e.unlock"
+    self_switch "A", true                                                 # (vista: una vez)
+  }
+  # (en el aseo, tras la fuga: Johnny ya alli, o en el suelo de la celda sin haber salido Snake del ala)
+  ev[JOHNNY_MEET] = zone_call(JOHNNY_MEET, "Johnny se presenta", "($game_switches[#{SW_JOHNNY_SHOP}] || $game_switches[#{SW_JOHNNY_KO}]) && $game_player.x.between?(14, 19) && " \
                               "$game_player.y.between?(10, 12)", meet)
   ev[GEARMON_T] = event(GEARMON_T, "Pokemon de Snake", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[MACHINE_T] = event(MACHINE_T, "Maquina delante", 0, 0, [page(through: true)])   # (actor: MGScene)
