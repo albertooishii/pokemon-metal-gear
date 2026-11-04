@@ -68,6 +68,9 @@ F.obj.paste((0, 0, 0, 0), (DX - 3, DY + 2, DX + 3, (LDOOR[1] + 1) * A - 2)); R(D
 for gx, right in ((4, True), (12, False)):                                      # los lados de la celda (pegados a ella), del alto del frente al
     F.glass_v(gx, 21, 25, right=right, t=(CELL_DOOR[1] - 2) * A, b=26 * A)      #   muro de abajo: su casilla no se pisa desde el pie del frente (Snake se veria
     F.blocked |= cells(gx, CELL_DOOR[1], gx, 25)                                #   encima del cristal; lo de arriba, tras el frente, si)
+CORNERS = {(4, CELL_DOOR[1]), (12, CELL_DOOR[1])}                               # salvo sus dos esquinas de la celda, a la altura del pie de su frente: se
+F.blocked -= CORNERS; GLASS_BASE |= CORNERS                                     #   pisan por fuera, pegado al cristal y tapado por el (como el pie)
+for c in CORNERS: F.pri[c] = max(F.pri.get(c, 0), 1)
 R(0, 26 * A, W * A, 26 * A + 7, "#3e4950"); R(0, 26 * A, W * A, 26 * A + 2, "#5a6770"); R(0, 26 * A + 6, W * A, 26 * A + 7, "#262d33")   # muro de abajo, fino
 F.blocked |= cells(0, 26, W - 1, 26)
 # la puerta doble: su panel a la izquierda (como en MGS1) y una luz encima
