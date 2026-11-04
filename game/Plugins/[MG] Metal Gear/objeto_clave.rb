@@ -12,12 +12,12 @@ module MGKeyItem
   def key?(item) = (GameData::Item.try_get(item)&.is_key_item? rescue false)
   def frame = (Graphics.update; pbUpdateSceneMap)
 
-  def play_in(item)
+  def play_in(item, icon: nil, zoom: ZOOM)                             # (icon: otro dibujo en vez del del objeto)
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_999
     white = Sprite.new(vp); white.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     white.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.white); white.opacity = 0
     bg = Sprite.new(vp); bg.bitmap = RPG::Cache.picture("keyitem_halo")
-    it = Sprite.new(vp); it.bitmap = RPG::Cache.load_bitmap("", GameData::Item.icon_filename(item))
+    it = Sprite.new(vp); it.bitmap = RPG::Cache.load_bitmap("", icon || GameData::Item.icon_filename(item))
     [bg, it].each do |s|
       s.ox = s.bitmap.width / 2; s.oy = s.bitmap.height / 2; s.x = Graphics.width / 2; s.y = Graphics.height / 2
       s.zoom_x = s.zoom_y = 0; s.opacity = 0
@@ -29,17 +29,17 @@ module MGKeyItem
       it.angle = [it.angle - 7.5, 0].max
       pbMEPlay("Key item get") if k == 6
       bg.zoom_x = bg.zoom_y = [bg.zoom_x + 0.05, 1.75].min
-      it.zoom_x = it.zoom_y = it.zoom_x + (0.085 * ZOOM)
+      it.zoom_x = it.zoom_y = it.zoom_x + (0.085 * zoom)
       bg.opacity += 14.16; it.opacity += 14.16
       frame
     end
     12.times do                                                        # y se asienta
       it.angle = [it.angle - 7.5, 0].max
       bg.zoom_x = bg.zoom_y = [bg.zoom_x - 0.05, 1].max
-      it.zoom_x = it.zoom_y = [it.zoom_x - (0.085 * ZOOM), ZOOM].max
+      it.zoom_x = it.zoom_y = [it.zoom_x - (0.085 * zoom), zoom].max
       frame
     end
-    it.angle = 0; it.zoom_x = it.zoom_y = ZOOM; bg.zoom_x = bg.zoom_y = 1
+    it.angle = 0; it.zoom_x = it.zoom_y = zoom; bg.zoom_x = bg.zoom_y = 1
     2.times { [2, -2, -2, 2].each { |d| 3.times { it.angle += d; frame } } }   # se balancea
     6.times { frame }
     [vp, white, bg, it]
@@ -54,10 +54,14 @@ module MGKeyItem
     white.bitmap.dispose; [white, bg, it].each(&:dispose); vp.dispose
   end
 
-  def around(item)
-    return yield if !key?(item) || @busy
+  # la animacion con un dibujo que no es un objeto (icon: su archivo; zoom: su tamano), con el mensaje dentro: las cosas de Snake, su
+  # mochila, al abrir su maletin (tools/tortura_events.rb)
+  def show(icon, zoom = ZOOM, &block) = around(nil, icon: icon, zoom: zoom, &block)
+
+  def around(item, icon: nil, zoom: ZOOM)
+    return yield if (!icon && !key?(item)) || @busy
     @busy = true
-    shown = play_in(item)
+    shown = play_in(item, icon: icon, zoom: zoom)
     @quiet = true                                                      # (la melodia ya ha sonado: el mensaje, sin repetirla ni cerrarse solo)
     ret = yield
     @quiet = false

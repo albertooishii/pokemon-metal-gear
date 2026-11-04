@@ -436,8 +436,8 @@ def tortura_events
         script "MGGear.give_back"; wait 20                                                  # (vestido: MGGear)
         move -1, [:turn_right] + [:right] * 3 + [:through_off, :turn_down, :down]           # (y sale por la derecha)
         script "MGScene.hide(#{MACHINE_T})"
-        script "pbMEPlay('Item get')"
-        say "¡Has recuperado todo tu equipo: tu ropa, tus Pokémon y tu mochila!"
+        script "MGKeyItem.show('Graphics/UI/Bag/bag_1', 0.75) { pbMessage(_INTL('¡Has recuperado todo tu equipo: tu ropa, tus Pokémon y tu mochila!')) }"   # (la animacion
+                                                                                                                                                    #   de objeto clave, con la mochila)
         self_switch "A", true
         # (su primer Pokemon sale de la Poke Ball de un salto, contento de verle; Snake, a su manera)
         script "p = $game_player; MGScene.send_out(#{GEARMON_T}, MGScene.follower($player.first_able_pokemon), p.x, p.y + 1, 8); p.turn_down"
