@@ -452,9 +452,9 @@ def tortura_events
   # (ocupa dos casillas, como las cajas de los objetos clave: la de la izquierda no se pisa y abre el mismo)
   ev[WC_JOHNNY_T] = event(WC_JOHNNY_T, "Johnny", 17, 10, [page, page(graphic: "johnny_wc_frente", dir: 2, switch: SW_JOHNNY_SHOP,   # (el vater
                                                                     list: cmds { script "MGTags.shop" })])          #   del aseo: tortura_blocks)
-  # la primera vez que Snake entra en el aseo tras la fuga, Johnny le cuenta su trato y luego se sienta en el vater (su tienda: WC_JOHNNY_T).
-  # Si se fue corriendo al aseo (o Snake salio del ala y ha vuelto), se levanta del vater y viene corriendo; si Snake o el Ninja le dejaron
-  # en el suelo de la celda y Snake no ha salido del ala, se despierta con el estomago otra vez y entra corriendo por la puerta del aseo.
+  # la primera vez que Snake abre la puerta del aseo tras la fuga, salta el "!" y Johnny viene corriendo, le cuenta su trato y luego se sienta
+  # en el vater (su tienda: WC_JOHNNY_T). Si se fue corriendo al aseo (o Snake salio del ala y ha vuelto), se levanta del vater y viene hasta
+  # la puerta; si Snake o el Ninja le dejaron en el suelo de la celda y Snake no ha salido del ala, se despierta y viene corriendo desde alli.
   # Escrita para nuestro juego con lo que se sabe de el en la saga: el estomago, el uniforme que le quito Meryl en el B1 (de ahi el
   # resfriado), el panico a las agujas (sin nanomaquinas) y su Pokemon, un Gulpin
   talk = ["Johnny: ¡Eh, eh, eh! ¡Quieto, que no voy armado! ...Ah. Eres tú. El de la celda.",
@@ -471,25 +471,22 @@ def tortura_events
   wc_x, wc_y = 17, 10                                                    # (su vater: tortura_blocks)
   bx, by = TP["bath_door"]
   gx, gy = TP["liquid_door"][0] + 1, TP["liquid_door"][1]               # (la puerta doble, la hoja de la derecha: por ahi sube a la sala de tortura)
-  meet = cmds {
-    if_else("$game_switches[#{SW_JOHNNY_SHOP}]", proc {                   # (ya en el aseo: se levanta del vater y va hacia Snake)
+  meet = cmds {                                                           # (empieza al abrir Snake la puerta del aseo, delante de ella: BATH_T)
+    if_else("$game_switches[#{SW_JOHNNY_SHOP}]", proc {                   # (ya en el aseo: le ve, se levanta del vater y viene corriendo)
       script "MGTalkHop.cast({ 'Johnny' => #{WC_JOHNNY_T} })"
-      script "e = #{ev_(WC_JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.through = true; MGScene.alert(#{WC_JOHNNY_T})"; wait 16
-      script "e = #{ev_(WC_JOHNNY_T)}; p = $game_player; MGDetour.walk(e, p.x + 1, p.y, 5); e.turn_left; p.turn_right"
-    }, proc {                                                             # (en el suelo de la celda: se levanta y viene corriendo de verdad,
-      script "MGTalkHop.cast({ 'Johnny' => #{JOHNNY_T} })"                #   por la celda, la puerta doble y la sala de tortura, hasta el aseo)
-      script "p = $game_player; MGDetour.walk(p, #{bx + 3}, #{by}, 3); p.turn_left"   # (Snake se aparta de la puerta)
-      script "e = #{ev_(JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.instance_variable_set(:@direction_fix, false); " \
-             "e.instance_variable_set(:@step_anime, false); e.through = true; e.jump(0, 0)"   # (se levanta de un salto)
+      script "e = #{ev_(WC_JOHNNY_T)}; e.lock; MGScene.alert(#{WC_JOHNNY_T}); MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.through = true"; wait 16
+      script "e = #{ev_(WC_JOHNNY_T)}; p = $game_player; MGDetour.walk(e, p.x + 2, p.y, 5); e.turn_left; p.turn_right"
+    }, proc {                                                             # (en el suelo de la celda: le despierta el ruido, se levanta y viene
+      script "MGTalkHop.cast({ 'Johnny' => #{JOHNNY_T} })"                #   corriendo de verdad por la puerta doble y la sala de tortura)
+      script "e = #{ev_(JOHNNY_T)}; e.lock; MGScene.alert(#{JOHNNY_T}); MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); " \
+             "e.instance_variable_set(:@direction_fix, false); e.instance_variable_set(:@step_anime, false); e.through = true; e.jump(0, 0)"
       wait 12
       script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{gx}, #{gy + 1}, 5); e.turn_up"
       se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
       move JOHNNY_T, [:through_on, [:speed, 5], :up, :up]
       se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
-      script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{bx - 1}, #{by}, 5); e.turn_right"
-      se "Door enter"; move BATH_T, OPEN_LEAF; switch SW_BATH_DOOR, true
+      script "e = #{ev_(JOHNNY_T)}; p = $game_player; MGDetour.walk(e, p.x - 1, p.y, 5); e.turn_right; p.turn_left"
       say "Johnny: ¡Ay, ay, ay...! ¡Mi estómago! ¡Paso, paso, que no llego...!"
-      script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{bx + 2}, #{by}, 5); e.turn_right; MGScene.alert(#{JOHNNY_T})"; wait 16
     })
     talk.each { |l| say l }
     if_else("$game_switches[#{SW_JOHNNY_SHOP}]", proc {                   # (y al vater: el mismo de antes, o el de la celda, que al sentarse
@@ -501,9 +498,7 @@ def tortura_events
     })
     self_switch "A", true                                                 # (vista: una vez)
   }
-  # (en el aseo, tras la fuga: Johnny ya alli, o en el suelo de la celda sin haber salido Snake del ala)
-  ev[JOHNNY_MEET] = zone_call(JOHNNY_MEET, "Johnny se presenta", "($game_switches[#{SW_JOHNNY_SHOP}] || $game_switches[#{SW_JOHNNY_KO}]) && $game_player.x.between?(14, 19) && " \
-                              "$game_player.y.between?(10, 12)", meet)
+  ev[JOHNNY_MEET] = event(JOHNNY_MEET, "Johnny se presenta", 0, 0, [page, page(trigger: 3, self_sw: "B", list: meet), page(self_sw: "A")])
   ev[GEARMON_T] = event(GEARMON_T, "Pokemon de Snake", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[MACHINE_T] = event(MACHINE_T, "Maquina delante", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[CASE_SIDE_T] = event(CASE_SIDE_T, "Maletin de Snake", TP["case"][0] - 1, TP["case"][1],
@@ -531,7 +526,12 @@ def tortura_events
   # la del aseo, de nivel 4 (su placa: tortura_blocks); y sin el equipo, tampoco (Snake lleva la tarjeta 6 de Otacon: que no entre sin vestirse)
   leaf_door(ev, BATH_T, bx, by, "door_side", SW_BATH_DOOR, "Puerta", cmds {
     if_else("MGGear.taken?", proc { se "MGS doorbuzz"; whisper "Snake", "Primero, mi equipo." }, proc {
-      if_else("pbMGKeycardLevel >= 4", proc { se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true },
+      if_else("pbMGKeycardLevel >= 4", proc {
+        se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true
+        if_script("!$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'A']] && ($game_switches[#{SW_JOHNNY_SHOP}] || $game_switches[#{SW_JOHNNY_KO}])") {
+          script "$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'B']] = true; $game_map.need_refresh = true"   # (Johnny se presenta)
+        }
+      },
         proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." })
     })
   }, block_gap: 1)
