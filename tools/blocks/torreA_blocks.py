@@ -102,13 +102,16 @@ UP = 1                                                                          
 PIT = (5, 8, 7, 9)                                                              # el hueco del montacargas (x0, x1, y0, y1)
 DRUMS = [(9, 12), (11, 12)]                                                     # los bidones (x, fila de arriba)
 ROPE, CAM = (1, 12), (1, 9)                                                     # la caja de la cuerda y su camara (en la pared izquierda)
+BACK = cells(15, 7, 17, 8)                                                      # tras el muro de delante de la sala (y la punta del muro del
+                                                                                #   pasillo): se va pegado a el por dentro, tapado
 
 F = Floor(W, H); R = F.R
-F.paint(HALL | CORR, SLAB); F.paint(AMMO, GRATE)
+F.paint(HALL | CORR, SLAB); F.paint(AMMO | cells(14, 7, 17, 9), GRATE)          # (el suelo de la sala sigue bajo su muro: se ve por la puerta)
 F.face(1, 12, 2, "steel", top=False); F.face(14, 19, 2, "steel", top=False)     # los muros del fondo
 F.face(13, 16, 9, "steel", top=True)                                            # el muro de delante de la sala (lo ve la base), con la puerta 6
 F.caps([(0, 0, 0, H - 1), (20, 20, 0, H - 1), (13, 13, 0, 6), (17, 17, 7, 16)])
 GAPS = F.door_gaps([DOOR6])
+F.behind |= BACK; F.blocked -= BACK
 Room.plaque(F, DOOR6[0] * A + 4, (DOOR6[1] - 2) * A + 2, 6)
 bottom_wall(F)
 F.obj.paste((0, 0, 0, 0), (ENTRY[0] * A, 17 * A, (ENTRY[1] + 1) * A, 18 * A))      # la salida al Pasillo: el hueco y su felpudo
@@ -125,7 +128,7 @@ put_drums(F, DRUMS)                                                             
 Room.ammo_boxes(F, 14, 3, 2); Room.steel_boxes(F, 18, 3, 2)
 cast_on(F, (HALL | CORR | AMMO) - cells(px0, py0, px1, py1))                     # (no en el hueco)
 UP_CELLS = put_up(F, UP)                                                        # la escalera que sube (despues de las sombras: no le caen)
-WALK = {c for c in HALL | CORR | AMMO | GAPS | set(UP_CELLS) if c not in F.blocked}
+WALK = {c for c in HALL | CORR | AMMO | GAPS | BACK | set(UP_CELLS) if c not in F.blocked}
 n = F.save("torrea_base", "Shadow Moses Torre A Base", WALK)
 json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP + 1, 6], "rope": list(ROPE),
            "camera": list(CAM), "pit": list(PIT)}, open(OUT + "torrea_base_points.json", "w"))

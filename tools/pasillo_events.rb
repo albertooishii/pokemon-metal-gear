@@ -71,7 +71,7 @@ def pasillo_events
   end
   dx, dy = PP["door6"]
   card_door(ev, 3, dx, dy, 6, SW_PASS_DOOR6, 4)                  # la puerta 6 (y su lector)
-  ev[49] = event(49, "Torre A", dx, dy - 1, [page(trigger: 1, list: cmds {   # y, cruzandola, la planta baja de la Torre A (torreA_events.rb)
+  ev[49] = event(49, "Torre A", dx, dy, [page(trigger: 1, list: cmds {   # y, al pisar su hueco (abierta), la planta baja de la Torre A (torreA_events.rb)
     se "Door enter"; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
     transfer TORRE_BASE, TAB["entry"][0][0], TAB["entry"][0][1], 8
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)"
