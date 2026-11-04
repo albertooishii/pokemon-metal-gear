@@ -148,26 +148,26 @@ STEEL_FOOT = ("#58616d", "#3a414d", "#454d5b", "#76808e", "#272c35")           #
 # tumbadas (ancho, dos apiladas), "girder" una sola, "girderx" tumbada con la cruzada (5), "fence" valla de reja, "pillar" pilar de
 # celosia, "barrier" valla de peligro (2), "hpost" poste de peligro, "cone", "drum" bidon (2x3, desde su fila de arriba), "ammo"/"steel"
 # cajas contra el fondo (fila 3)
-MAZES = {                                                                       # (una pared de arriba abajo, de cajas de acero y vigas largas
-    1: [("ammo", 9, 3, 2), ("steel", 12, 3, 2), ("postsx", 12, 9), ("girders", 9, 10, 3), ("barrier", 12, 10),   #   tumbadas, y otra de
-        ("fence", 14, 10, 2), ("girders", 16, 10, 3),                                                        #   lado a lado, con un paso)
-        ("pillar", 16, 6), ("cone", 15, 4), ("post", 18, 8), ("post", 4, 9),
-        ("girderx", 2, 15), ("drum", 9, 12), ("post", 15, 15), ("barrier", 5, 12), ("cone", 18, 13), ("hpost", 7, 12)],
-    2: [("ammo", 6, 3, 2), ("steel", 9, 3, 2), ("postsx", 9, 9), ("barrier", 9, 10),
-        ("girders", 11, 11, 3), ("fence", 14, 11, 2), ("girders", 16, 11, 3),
-        ("post", 13, 8), ("cone", 17, 8), ("pillar", 15, 9), ("pillar", 3, 8),
-        ("drum", 3, 13), ("post", 12, 15), ("barrier", 6, 14), ("cone", 16, 14), ("hpost", 8, 13)],
-    3: [("ammo", 7, 3, 2), ("steel", 11, 3, 2), ("postsx", 11, 9), ("barrier", 11, 10),
-        ("girders", 3, 11, 3), ("fence", 6, 11, 2), ("girders", 8, 11, 3),
-        ("pillar", 16, 7), ("cone", 14, 5), ("post", 15, 10),
-        ("girderx", 4, 15), ("post", 14, 15), ("hpost", 10, 14), ("cone", 2, 14), ("drum", 16, 13)],
-    4: [("ammo", 13, 3, 2), ("steel", 10, 3, 2), ("postsx", 10, 9), ("barrier", 10, 10),
-        ("girders", 13, 12, 3), ("fence", 16, 12, 2), ("girders", 18, 12, 2),
-        ("pillar", 14, 7), ("post", 17, 10), ("cone", 13, 5), ("cone", 2, 8), ("hpost", 4, 10),
-        ("girderx", 3, 15), ("drum", 10, 13), ("post", 1, 15), ("cone", 13, 15), ("cone", 17, 15)],
-    5: [("ammo", 9, 3, 2), ("steel", 13, 3, 2), ("postsx", 13, 9), ("barrier", 13, 10),
-        ("girders", 3, 11, 3), ("fence", 6, 11, 2), ("girders", 8, 11, 3), ("barrier", 11, 11),
-        ("pillar", 9, 6), ("post", 17, 9), ("cone", 16, 5),
+MAZES = {                                                                       # (una pared seguida de arriba abajo, de cajas de acero, dos vigas
+    1: [("ammo", 9, 3, 2), ("steel", 12, 3, 2), ("post", 12, 8), ("post", 13, 8), ("barrier", 12, 9),          #   largas tumbadas y la
+        ("girders", 9, 10, 3), ("girder", 12, 10, 2), ("fence", 14, 10, 2), ("girders", 18, 10, 2),                                     #   valla de peligro, y
+        ("pillar", 15, 7), ("cone", 15, 4), ("post", 4, 9),                                                      #   otra de lado a lado
+        ("girderx", 2, 15), ("drum", 9, 12), ("postsx", 13, 15), ("barrier", 5, 12), ("cone", 18, 13), ("hpost", 7, 12)],   # con un paso
+    2: [("ammo", 6, 3, 2), ("steel", 9, 3, 2), ("post", 9, 8), ("post", 10, 8), ("barrier", 9, 9), ("girder", 9, 10, 2),   #   de dos, a
+        ("girders", 11, 11, 2), ("fence", 15, 11, 2), ("girders", 17, 11, 3),                                    #   la vista)
+        ("postsx", 13, 8), ("cone", 17, 8), ("pillar", 3, 8),
+        ("drum", 3, 13), ("post", 11, 15), ("barrier", 6, 14), ("cone", 18, 15), ("hpost", 8, 13), ("girderx", 13, 15)],
+    3: [("ammo", 7, 3, 2), ("steel", 11, 3, 2), ("post", 11, 8), ("post", 12, 8), ("barrier", 11, 9), ("girder", 11, 10, 2),
+        ("girders", 1, 11, 2), ("fence", 5, 11, 2), ("girders", 7, 11, 3), ("cone", 10, 11),
+        ("pillar", 18, 8), ("cone", 13, 4), ("postsx", 15, 10),
+        ("girderx", 4, 15), ("post", 13, 15), ("hpost", 10, 14), ("cone", 2, 14), ("drum", 16, 13)],
+    4: [("ammo", 13, 3, 2), ("steel", 10, 3, 2), ("post", 10, 8), ("post", 11, 8), ("barrier", 10, 9), ("girder", 10, 10, 2),
+        ("girders", 12, 11, 2), ("fence", 16, 11, 2), ("girders", 18, 11, 2),
+        ("postsx", 17, 9), ("cone", 13, 5), ("cone", 2, 8), ("hpost", 4, 10),
+        ("girderx", 3, 15), ("drum", 10, 13), ("post", 1, 15), ("cone", 14, 15), ("pillar", 17, 15)],
+    5: [("ammo", 9, 3, 2), ("steel", 13, 3, 2), ("post", 13, 8), ("post", 14, 8), ("barrier", 13, 9), ("girder", 13, 10, 2),
+        ("girders", 1, 11, 3), ("cone", 4, 11), ("fence", 7, 11, 2), ("girders", 9, 11, 2), ("barrier", 11, 11),
+        ("pillar", 9, 6), ("postsx", 17, 10), ("cone", 16, 5),
         ("drum", 3, 13), ("barrier", 7, 14), ("post", 11, 15), ("cone", 15, 15), ("girderx", 14, 14)],
 }
 def maze(F, pieces, ox, oy):

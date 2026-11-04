@@ -48,15 +48,20 @@ def _bw(name):
 def beam_post(F, x, y):                                                         # la viga larga de B/N, tumbada a lo largo (acaba en y)
     im = _bw("post"); X0 = x * A + (A - im.width) // 2; Y0 = (y + 1) * A - 1 - im.height
     F.shadow(X0, (y + 1) * A - 1, X0 + im.width, h=4); F.obj.alpha_composite(im, (X0, Y0))
-    _lying(F, x, y, 1, im.height)
+    _lying(F, X0, Y0, im)
 
-def _lying(F, x, y, w, h):                                                      # (tumbado en el suelo: bloquea todas las casillas que pisa)
-    n = (h + A - 1) // A; F.block(x, y - n + 1, w, n)
+def _lying(F, X0, Y0, im, minpx=40):                                            # (tumbado en el suelo: bloquea las casillas que pisa de verdad,
+    import numpy as np                                                          #   las que tienen dibujo, minpx px o mas: la colision, como
+    a = np.asarray(im)[..., 3] > 128                                            #   el dibujo; por donde solo asoma una punta, se pasa)
+    for cy in range(Y0 // A, (Y0 + im.height - 1) // A + 1):
+        for cx in range(X0 // A, (X0 + im.width - 1) // A + 1):
+            ys = slice(max(0, cy * A - Y0), max(0, (cy + 1) * A - Y0)); xs = slice(max(0, cx * A - X0), max(0, (cx + 1) * A - X0))
+            if a[ys, xs].sum() >= minpx: F.block(cx, cy, 1, 1)
 
 def posts_crossed(F, x, y):                                                     # las dos vigas largas tumbadas con otra cruzada encima (B/N)
     im = _bw("posts_x"); X0 = x * A + (2 * A - im.width) // 2; Y0 = (y + 1) * A - 1 - im.height
     F.shadow(X0, (y + 1) * A - 1, X0 + im.width, h=4); F.obj.alpha_composite(im, (X0, Y0))
-    _lying(F, x, y, 2, im.height)
+    _lying(F, X0, Y0, im)
 
 def girder_crossed(F, x, y):                                                    # la viga tumbada con otra cruzada encima (B/N), en cinco
     im = _bw("beam_x"); X0, Y0 = x * A + 2, (y + 1) * A - 1 - im.height         #   casillas
@@ -66,7 +71,7 @@ def girder_crossed(F, x, y):                                                    
 def _put(F, name, x, y, w=1, lying=False):                                      # una pieza de B/N en w casillas (centrada; su pie, abajo)
     im = _bw(name); X0 = x * A + (w * A - im.width) // 2; Y0 = (y + 1) * A - im.height
     F.obj.alpha_composite(im, (X0, Y0))
-    if lying: _lying(F, x, y, w, im.height); return
+    if lying: _lying(F, X0, Y0, im); return
     F.block(x, y, w, 1); F.high |= {(x + i, y - k) for i in range(w) for k in range(1, (im.height + A - 1) // A)}
 def hazard_post(F, x, y): _put(F, "hazard_post", x, y, lying=True)              # la senal de peligro (rayas), apoyada: sus dos casillas
 def cone(F, x, y): _put(F, "cone", x, y)                                        # cono
