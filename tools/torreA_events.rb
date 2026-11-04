@@ -2,7 +2,8 @@
 # un mapa: MGRoomMask, salas.rb, deja en negro lo que no es el piso de Snake) y el tejado (mapa 103). Las casillas salen de
 # work/blocks/torrea_*_points.json (python3 tools/blocks/torreA_blocks.py).
 #   - Se llega del Pasillo subterraneo por su puerta 6 (pasillo_events.rb) y se sale pulsando abajo desde el felpudo.
-#   - La puerta de nivel 6 de la sala de la municion (MGS1: "otra puerta mas de nivel 6") baja a la base de la torre.
+#   - La puerta de nivel 6 de la sala de la municion (MGS1: "otra puerta mas de nivel 6") baja a la base de la torre; en ella, la
+#     caja de la Cuerda de escalada.
 #   - Las escaleras se pisan para cambiar de piso, como en Pokemon (la que sube, a la llegada junto a la que baja del de encima, y al
 #     reves); la escalerilla del piso 5, al tejado por su escotilla.
 #   - La puerta helada del piso 3 (la de la pasarela entre las torres): no se abre ni con la tarjeta; la llamada de Otacon (guion).
@@ -33,6 +34,9 @@ def torrea_base_events
   TAB["up"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_PISOS, TAP["1"]["from_down"], arrive_dir("l")) }
   ev[10] = item_ball(10, 17, 5, ":POKEBALL", 2)                  # municion (MGS1: "despues de recoger algo de municion"), en su sala
   ev[11] = item_ball(11, 16, 3, ":SUPERPOTION")
+  rx, ry = TAB["rope"]                                           # la caja de la cuerda (MGS1: "una caja le llama la atencion por encima
+  ev[20] = chest(20, rx + 1, ry, TORRE_BASE, ":CLIMBROPE", "chest_rope")   #   de las demas"), contra la pared izquierda (dos casillas)
+  ev[21] = chest_side(21, rx, ry, TORRE_BASE, 20)
   ev
 end
 

@@ -4,7 +4,7 @@ Hoja de personaje de 4x4 fotogramas de 64x32 de arte (la caja ocupa 9..39 del fo
 derecha de las dos que ocupa): fila abajo = cerrada, izquierda/derecha = abriendose, arriba = abierta (con lo de dentro).
 Los colores y el dibujo son los de ammo_boxes (tools/blocks/hangar_rooms.py). Salida: work/blocks/chest_ammo.png (dentro una
 caja de carton), chest_goggles.png, chest_c4.png (el C4 de la Armeria), chest_vial.png, chest_detector.png, chest_telescope.png (el
-Telescopio de la Armeria, el PSG1 de MGS1), chest_empty.png (abierta y vacia, cuando ya se cogio) chest_snake.png (la de tapa roja
+Telescopio de la Armeria, el PSG1 de MGS1), chest_rope.png (la Cuerda de escalada, en la base de la Torre A), chest_empty.png (abierta y vacia, cuando ya se cogio) chest_snake.png (la de tapa roja
 con las cosas de Snake en la sala de tortura, MGS1: su traje doblado y sus Poke Ball) y chest_snake_empty.png (la misma, ya vacia).
 Con --install, los copia a game/Graphics/Characters."""
 import shutil, sys
@@ -79,6 +79,24 @@ def frame(stage, inside, dx=0, lid=OLIVE):                                      
             R(x, Y0 + 4, x + 5, Y0 + 5, "#3a3030"); R(x, Y0 + 5, x + 5, Y0 + 6, "#e8e8e0"); R(x + 1, Y0 + 6, x + 4, Y0 + 7, "#c8c8c0")
             R(x + 2, Y0 + 4, x + 3, Y0 + 5, "#f4f4ee")
         suit(X0 + 3, X0 + 15); ball(X0 + 17); ball(X0 + 23)
+    if stage == 3 and inside == "rope":                                         # la Cuerda de escalada (la de su icono): enrollada (dos
+        C = {"o": "#2c301e", "d": "#3e4828", "m": "#626e3e", "l": "#808c54", "L": "#aab478", "h": "#14170e"}   #   vueltas trenzadas
+        COIL = ["....oooooooooooo....",                                         #   y el hueco del rollo), verde oliva, con la
+                "..ooLlLlLlLlLlLloo..",                                         #   punta hasta su mosqueton de acero
+                ".olmlmlmlmlmlmlmlmo.",
+                "olmoooooooooooooomlo",
+                "omlohhhhhhhhhhhholmo",
+                "olmoooooooooooooomlo",
+                ".omlmlmlmlmlmlmlmlo.",
+                "..oodmdmdmdmdmdmoo..",
+                "....oooooooooooo...."]
+        cx0, cy0 = X0 + 3, Y0 + 1
+        for dy, row in enumerate(COIL):
+            for dx, ch in enumerate(row):
+                if ch in C: R(cx0 + dx, cy0 + dy, cx0 + dx + 1, cy0 + dy + 1, C[ch])
+        R(cx0 + 19, cy0 + 5, cx0 + 22, cy0 + 6, C["m"]); R(cx0 + 19, cy0 + 6, cx0 + 22, cy0 + 7, C["o"])   # la punta, al mosqueton
+        R(X1 - 5, Y0 + 3, X1 - 2, Y0 + 8, "#343a42"); R(X1 - 5, Y0 + 3, X1 - 4, Y0 + 7, "#c4ccd4")   # el mosqueton
+        R(X1 - 4, Y0 + 4, X1 - 3, Y0 + 6, "#20262b")
     lh = {1: 4, 2: 8, 3: 11}[stage]                                             # la tapa, levantandose hacia atras (se ve su cara de dentro)
     R(X0, Y0 - lh, X1, Y0 + 1, lid["mid"]); R(X0, Y0 - lh, X1, Y0 - lh + 1, lid["lit"])
     R(X0 + 1, Y0 - lh + 2, X1 - 1, Y0, lid["in"])
@@ -88,7 +106,7 @@ def frame(stage, inside, dx=0, lid=OLIVE):                                      
 # chest_vial: la caja centrada en la casilla del evento (dx 8), no entre dos casillas (carpa medica, bajo la cruz roja)
 for name, inside, dx, lid in (("chest_ammo", "box", 0, OLIVE), ("chest_goggles", "goggles", 0, OLIVE), ("chest_c4", "c4", 0, OLIVE),
                               ("chest_vial", "vial", 8, OLIVE), ("chest_detector", "detector", 0, OLIVE), ("chest_telescope", "telescope", 0, OLIVE),
-                              ("chest_empty", None, 0, OLIVE), ("chest_empty_c", None, 8, OLIVE), ("chest_snake", "suit_balls", 0, RED), ("chest_snake_empty", None, 0, RED)):   # (vacia: ya cogido;
+                              ("chest_rope", "rope", 0, OLIVE), ("chest_empty", None, 0, OLIVE), ("chest_empty_c", None, 8, OLIVE), ("chest_snake", "suit_balls", 0, RED), ("chest_snake_empty", None, 0, RED)):   # (vacia: ya cogido;
                                                                                                                                     #   la de Snake: su traje y sus Poke Ball)
     sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
     for row, stage in enumerate((0, 1, 2, 3)):                                  # abajo, izquierda, derecha, arriba
