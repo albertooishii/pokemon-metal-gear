@@ -470,22 +470,35 @@ def tortura_events
           "Johnny: Estaré aquí. Tampoco es que pueda alejarme mucho del váter... ¡Ugh! ¡Otra vez...!"]
   wc_x, wc_y = 17, 10                                                    # (su vater: tortura_blocks)
   bx, by = TP["bath_door"]
+  gx, gy = TP["liquid_door"][0] + 1, TP["liquid_door"][1]               # (la puerta doble, la hoja de la derecha: por ahi sube a la sala de tortura)
   meet = cmds {
-    script "MGTalkHop.cast({ 'Johnny' => #{WC_JOHNNY_T} })"
-    if_else("$game_switches[#{SW_JOHNNY_SHOP}]", proc {                   # (ya en el aseo: del vater, hacia Snake)
+    if_else("$game_switches[#{SW_JOHNNY_SHOP}]", proc {                   # (ya en el aseo: se levanta del vater y va hacia Snake)
+      script "MGTalkHop.cast({ 'Johnny' => #{WC_JOHNNY_T} })"
       script "e = #{ev_(WC_JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.through = true; MGScene.alert(#{WC_JOHNNY_T})"; wait 16
       script "e = #{ev_(WC_JOHNNY_T)}; p = $game_player; MGDetour.walk(e, p.x + 1, p.y, 5); e.turn_left; p.turn_right"
-    }, proc {                                                             # (del suelo de la celda: se levanta y entra corriendo por la puerta)
-      switch SW_JOHNNY_SHOP, true; wait 2                                 #   (fuera del suelo de la celda; su pagina, ya puesta)
+    }, proc {                                                             # (en el suelo de la celda: se levanta y viene corriendo de verdad,
+      script "MGTalkHop.cast({ 'Johnny' => #{JOHNNY_T} })"                #   por la celda, la puerta doble y la sala de tortura, hasta el aseo)
       script "p = $game_player; MGDetour.walk(p, #{bx + 3}, #{by}, 3); p.turn_left"   # (Snake se aparta de la puerta)
-      script "e = #{ev_(WC_JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.through = true; e.moveto(#{bx - 1}, #{by}); e.turn_right"
-      script "pbSEPlay('Battle flee', 70)"; wait 10                       #   (se le oye llegar corriendo)
+      script "e = #{ev_(JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.instance_variable_set(:@direction_fix, false); " \
+             "e.instance_variable_set(:@step_anime, false); e.through = true; e.jump(0, 0)"   # (se levanta de un salto)
+      wait 12
+      script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{gx}, #{gy + 1}, 5); e.turn_up"
+      se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
+      move JOHNNY_T, [:through_on, [:speed, 5], :up, :up]
+      se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
+      script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{bx - 1}, #{by}, 5); e.turn_right"
       se "Door enter"; move BATH_T, OPEN_LEAF; switch SW_BATH_DOOR, true
       say "Johnny: ¡Ay, ay, ay...! ¡Mi estómago! ¡Paso, paso, que no llego...!"
-      script "e = #{ev_(WC_JOHNNY_T)}; MGDetour.walk(e, #{bx + 2}, #{by}, 5); e.turn_right; MGScene.alert(#{WC_JOHNNY_T})"; wait 16
+      script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{bx + 2}, #{by}, 5); e.turn_right; MGScene.alert(#{JOHNNY_T})"; wait 16
     })
     talk.each { |l| say l }
-    script "e = #{ev_(WC_JOHNNY_T)}; MGDetour.walk(e, #{wc_x}, #{wc_y + 1}, 5); e.moveto(#{wc_x}, #{wc_y}); e.through = false; e.turn_down; MGScene.pose(e, 'johnny_wc_frente'); e.unlock"
+    if_else("$game_switches[#{SW_JOHNNY_SHOP}]", proc {                   # (y al vater: el mismo de antes, o el de la celda, que al sentarse
+      script "e = #{ev_(WC_JOHNNY_T)}; MGDetour.walk(e, #{wc_x}, #{wc_y + 1}, 5); e.moveto(#{wc_x}, #{wc_y}); e.through = false; e.turn_down; " \
+             "MGScene.pose(e, 'johnny_wc_frente'); e.unlock"            #   pasa a ser el de la tienda: su pagina)
+    }, proc {
+      script "e = #{ev_(JOHNNY_T)}; MGDetour.walk(e, #{wc_x}, #{wc_y + 1}, 5); e.moveto(#{wc_x}, #{wc_y}); e.turn_down; e.unlock"
+      switch SW_JOHNNY_SHOP, true; wait 2
+    })
     self_switch "A", true                                                 # (vista: una vez)
   }
   # (en el aseo, tras la fuga: Johnny ya alli, o en el suelo de la celda sin haber salido Snake del ala)
