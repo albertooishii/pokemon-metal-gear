@@ -19,8 +19,15 @@ TAT = JSON.parse(File.read("work/blocks/torrea_tejado_points.json"))
 PASILLO_DOOR6 = JSON.parse(File.read("work/blocks/pasillo_points.json"))["door6"]   # la puerta 6 del Pasillo (x, pie)
 ICE_EV = [38, 39]                                                # la puerta helada (sus dos casillas)
 
-def stairs_to(id, name, x, y, map, to, dir)                      # escalera: se pisa y se cambia de piso
-  event(id, name, x, y, [page(trigger: 1, list: cmds { door_exit map, to[0], to[1], dir })])
+def stairs_to(id, name, x, y, map, to, _dir = 2)                 # escalera (de frente): al pisarla, Snake sube (o baja) por ella unos
+  event(id, name, x, y, [page(trigger: 1, list: cmds {           #   pasos mientras se funde a negro; llega dentro de la del otro piso y
+    move_nowait(-1, [:through_on, :up, :up, :up])               #   baja por ella hasta quedar delante (to), mirando abajo
+    wait 8; se "Door exit"
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 12)"; wait_moves; wait 4
+    c(201, [0, map, to[0], to[1] - 2, 2, 1])
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12)"
+    move(-1, [:down, :down, :through_off])
+  })])
 end
 def arrive_dir(_side) = 2                                       # (se llega delante de la escalera, mirando abajo)
 
