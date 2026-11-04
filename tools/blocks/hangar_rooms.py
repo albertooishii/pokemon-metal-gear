@@ -23,8 +23,13 @@ def periodic(n, seed, sig):
 
 # suelo: rejilla de acero del 2F (la misma familia que las pasarelas del Hangar), en baldosas de 4x4 casillas
 GRATE = ramp("#4e5763", "#535c68", "#58616d")[dither_levels(0.3 + periodic(64, 121, ((8, 1.0), (2, 0.3))) * 0.4, 3, 0.25)].copy()
-for xx in range(1, 64, 3): GRATE[:, xx] = hexc("#414953")
 for g in (0, 32): GRATE[g, :] = hexc("#3a414b"); GRATE[g + 1, :] = hexc("#67707c")
+for xx in range(1, 62, 3):                                                       # ranuras huecas: oscuras, con su canto de la derecha con luz
+    for g in (0, 32):                                                            #   (luz de arriba a la izquierda); acaban antes de las juntas:
+        GRATE[g + 3:g + 31, xx] = hexc("#2e353e"); GRATE[g + 3, xx] = hexc("#262c34")   #   arriba, la punta en sombra; abajo, el borde con luz
+        GRATE[g + 3:g + 31, xx + 1] = np.minimum(GRATE[g + 3:g + 31, xx + 1].astype(int) + 16, 255)
+        GRATE[g + 31, xx] = np.minimum(GRATE[g + 31, xx].astype(int) + 6, 255)
+GRATE[:, 63] = hexc("#3a414b"); GRATE[:, 0] = hexc("#67707c")                    # junta vertical entre placas (64 no es multiplo de 3)
 
 class Room:
     def __init__(self, W, H):
