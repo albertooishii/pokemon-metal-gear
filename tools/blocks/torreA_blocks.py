@@ -106,7 +106,7 @@ BACK = cells(15, 7, 17, 8)                                                      
                                                                                 #   pasillo): se va pegado a el por dentro, tapado
 
 F = Floor(W, H); R = F.R
-F.paint(HALL | CORR, SLAB); F.paint(AMMO | cells(14, 7, 17, 9), GRATE)          # (el suelo de la sala sigue bajo su muro: se ve por la puerta)
+F.paint(HALL | CORR | AMMO | cells(14, 7, 17, 9), SLAB)                          # (todo baldosa; el de la sala sigue bajo su muro: se ve por la puerta)
 F.face(1, 12, 2, "steel", top=False); F.face(14, 19, 2, "steel", top=False)     # los muros del fondo
 F.face(13, 16, 9, "steel", top=True)                                            # el muro de delante de la sala (lo ve la base), con la puerta 6
 F.caps([(0, 0, 0, H - 1), (20, 20, 0, H - 1), (13, 13, 0, 6), (17, 17, 7, 16)])
