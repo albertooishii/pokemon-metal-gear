@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """El viento helado (Helipuerto y Pasillo subterraneo):
-  - lo que se ve (tiempo :MGColdWind, noche.rb: el del Pasillo): la bruma alargada de Essentials (Graphics/Weather/fog_tile_2) al 22 %
+  - lo que se ve (tiempo :MGColdWind, noche.rb: el del Pasillo; con la nieve, :MGColdSnow, el del Helipuerto; y en el viaje del
+    montacargas, MGLift): la bruma alargada de Essentials (Graphics/Weather/fog_tile_2) al 22 %
     (Essentials pinta las capas del tiempo opacas: la intensidad no las aclara) -> Graphics/Weather/viento_helado.png
   - lo que se oye (su sonido de fondo: el BGS de los dos mapas, muy bajito): un soplido grave con rafagas lentas y algo de silbido, hecho
     aqui (ruido filtrado), de 22,5 s, que se repite sin que se note el corte -> Audio/BGS/Viento helado.ogg

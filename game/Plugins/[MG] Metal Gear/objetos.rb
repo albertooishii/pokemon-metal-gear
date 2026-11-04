@@ -410,23 +410,24 @@ end
 module MGPuffs
   module_function
 
-  def add(x, y, rise: 30, life: 2.0, drift: 0, color: Color.new(200, 205, 215, 170))
+  def add(x, y, rise: 30, life: 2.0, drift: 0, color: Color.new(200, 205, 215, 170), bmp: nil, zoom: [1.5, 3.5])   # (bmp: otro dibujo; zoom: al salir y al
+  #                                                                                                                   irse)
     if !@vp || @vp.disposed?
       @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4950; @puffs = []; @bmps = {}
     end
-    bmp = (@bmps[[color.red, color.green, color.blue]] ||= (b = Bitmap.new(12, 10); [[2, 4], [4, 2], [6, 2], [8, 4], [4, 6], [6, 6]].each { |px, py| b.fill_rect(px, py, 2, 2, color) }; b))
-    p = Sprite.new(@vp); p.bitmap = bmp; p.ox = 6; p.oy = 5
-    @puffs << [p, System.uptime, x, y, rise, life, drift, rand * 6]
+    bmp ||= (@bmps[[color.red, color.green, color.blue]] ||= (b = Bitmap.new(12, 10); [[2, 4], [4, 2], [6, 2], [8, 4], [4, 6], [6, 6]].each { |px, py| b.fill_rect(px, py, 2, 2, color) }; b))
+    p = Sprite.new(@vp); p.bitmap = bmp; p.ox = bmp.width / 2; p.oy = bmp.height / 2
+    @puffs << [p, System.uptime, x, y, rise, life, drift, rand * 6, zoom]
   end
 
   def update
     return if !@puffs
     now = System.uptime; dx = $game_map.display_x / Game_Map::X_SUBPIXELS; dy = $game_map.display_y / Game_Map::Y_SUBPIXELS
-    @puffs.reject! do |p, born, x, y, rise, life, drift, ph|
+    @puffs.reject! do |p, born, x, y, rise, life, drift, ph, (z0, z1)|
       k = (now - born) / life
       if k >= 1 then p.dispose; next true end
       p.x = x - dx + drift * (now - born) + Math.sin(k * 6 + ph) * 4; p.y = y - dy - rise * k
-      p.zoom_x = p.zoom_y = 1.5 + 2 * k; p.opacity = 200 * (1 - k)
+      p.zoom_x = p.zoom_y = z0 + (z1 - z0) * k; p.opacity = 200 * (1 - k)
       false
     end
   end

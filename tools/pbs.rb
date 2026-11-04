@@ -22,7 +22,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Helipuerto de Shadow Moses
   Outdoor = true
   ShowArea = true
-  Weather = Snow,100
+  Weather = MGColdSnow,100
   BattleBack = heliport
   MapPosition = 0,13,11
   #-------------------------------

@@ -50,14 +50,13 @@ module MGLift
     shaft = Plane.new(vp); shaft.bitmap = RPG::Cache.picture("lift_shaft"); shaft.z = 0
     floor = Sprite.new(vp); floor.bitmap = RPG::Cache.picture("lift_floor"); floor.z = 1
     front = Sprite.new(vp); front.bitmap = RPG::Cache.picture("lift_front"); front.z = 3
+    wind = Plane.new(vp); wind.bitmap = RPG::Cache.load_bitmap("Graphics/Weather/", "viento_helado"); wind.z = 3   # el viento helado (el del Helipuerto)
     snake = Sprite.new(vp); snake.bitmap = RPG::Cache.character(hooded ? "snake_hood" : "snake_walk", 0); snake.z = 2
     snake.src_rect.set(0, 0, snake.bitmap.width / 4, snake.bitmap.height / 4)   # mirando a camara
     snake.zoom_x = snake.zoom_y = 2
     snake.x = (Graphics.width - (snake.src_rect.width * 2)) / 2; snake.y = 350 - (snake.src_rect.height * 2)
     logo = Sprite.new(vp); logo.bitmap = Bitmap.new(Graphics.width, Graphics.height); logo.z = 4; logo.opacity = 0
-    puff_bmp = Bitmap.new(16, 12)                                              # vaho en pixel art (bloques de 2 px)
-    [[4, 2], [6, 2], [8, 2], [2, 4], [10, 4], [2, 6], [10, 6], [4, 8], [6, 8], [8, 8], [12, 6]].each { |x, y| puff_bmp.fill_rect(x, y, 2, 2, Color.new(225, 238, 245, 120)) }   # borde tenue
-    [[4, 4], [6, 4], [8, 4], [4, 6], [6, 6], [8, 6]].each { |x, y| puff_bmp.fill_rect(x, y, 2, 2, Color.new(245, 250, 255, 230)) }                                  # nucleo
+    puff_bmp = puff_bitmap
     puffs = []; next_puff = hooded ? UNMASK_T + 0.8 : 0.6                     # con el respirador puesto no se ve el vaho
     mouth_x = snake.x + (16 * 4); mouth_y = snake.y + (17 * 4)                 # boca de Snake en el fotograma de frente
     MGIntro.draw_title(logo.bitmap, 60) if title
@@ -67,6 +66,7 @@ module MGLift
     loop do
       t = System.uptime - t0
       shaft.oy = ((down ? 1 : -1) * (t * (title ? 55 : 90)).to_i) % shaft.bitmap.height   # subiendo, las paredes bajan; bajando, suben
+      wind.ox = (t * 117).to_i; wind.oy = ((down ? 1 : -1) * (t * (title ? 33 : 54)).to_i)   # (cruza de lado y pasa, mas despacio que las paredes)
       if hooded && t >= UNMASK_T                                               # se quita la capucha y el respirador: se le ve la cara
         hooded = false; r = snake.src_rect.clone; snake.bitmap = RPG::Cache.character("snake_walk", 0); snake.src_rect = r   # al cambiar el bitmap se reinicia src_rect
         $game_switches[MGHood::SWITCH] = false; pbSEPlay("GUI storage pick up")
@@ -91,11 +91,20 @@ module MGLift
     end
     black.opacity = 255
     pbSEStop
-    puffs.each { |p, *| p.dispose }; puff_bmp.dispose
+    puffs.each { |p, *| p.dispose }
     logo.bitmap.dispose                                                        # los demas bitmaps son de la cache
-    [floor, front, snake, logo].each(&:dispose)
+    [floor, front, snake, logo, wind].each(&:dispose)
     @cover = [black, vp]                                                       # el negro sigue hasta el teletransporte
     shaft.dispose
+  end
+
+  # el vaho de Snake en pixel art (bloques de 2 px): borde tenue y nucleo; tambien el de los mapas con frio (MGBreath, noche.rb)
+  def puff_bitmap
+    return @puff_bmp if @puff_bmp && !@puff_bmp.disposed?
+    b = @puff_bmp = Bitmap.new(16, 12)
+    [[4, 2], [6, 2], [8, 2], [2, 4], [10, 4], [2, 6], [10, 6], [4, 8], [6, 8], [8, 8], [12, 6]].each { |x, y| b.fill_rect(x, y, 2, 2, Color.new(225, 238, 245, 120)) }
+    [[4, 4], [6, 4], [8, 4], [4, 6], [6, 6], [8, 6]].each { |x, y| b.fill_rect(x, y, 2, 2, Color.new(245, 250, 255, 230)) }
+    b
   end
 
   # Deja un sprite negro (con su viewport) tapando la pantalla hasta el proximo teletransporte

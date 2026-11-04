@@ -38,3 +38,48 @@ GameData::Weather.register({
   :graphics     => [nil, ["viento_helado"]],
   :tone_proc    => proc { |_strength| Tone.new(-6, -3, 8, 0) }
 })
+
+# El Helipuerto: la nevada de Essentials y, a la vez, esa misma bruma del viento helado
+snow, wind = GameData::Weather.get(:Snow), GameData::Weather.get(:MGColdWind)
+GameData::Weather.register({
+  :id               => :MGColdSnow,
+  :id_number        => 21,
+  :category         => snow.category,
+  :graphics         => [snow.graphics[0], wind.graphics[1]],
+  :particle_delta_x => snow.particle_delta_x,
+  :particle_delta_y => snow.particle_delta_y,
+  :tile_delta_x     => wind.tile_delta_x,
+  :tile_delta_y     => wind.tile_delta_y,
+  :tone_proc        => snow.tone_proc
+})
+
+# Con ese frio, a Snake se le ve el vaho de vez en cuando, como en el ascensor (MGLift.puff_bitmap): le sale de la boca hacia donde mira
+# (de frente o de espaldas, a un lado) y sube, creciendo y desvaneciendose (MGPuffs); tumbado, mas abajo y por delante. No con el
+# respirador, en la caja ni si no se le ve
+module MGBreath
+  WEATHERS = %i[MGColdWind MGColdSnow]
+  MOUTH = { 2 => [0, -28], 4 => [-11, -30], 6 => [11, -30], 8 => [0, -46] }  # (desde sus pies, en px; de espaldas, por encima de la cabeza)
+  PRONE = { 2 => [0, -5], 4 => [-25, -9], 6 => [25, -9], 8 => [0, -34] }     # (tumbado: la cabeza, por delante)
+  module_function
+
+  def update
+    p = $game_player
+    return @next = nil if !WEATHERS.include?($game_screen.weather_type) || p.transparent || p.character_name.empty? ||
+                          (p.respond_to?(:mg_boxed?) && p.mg_boxed?) || $game_switches[MGHood::SWITCH]
+    now = System.uptime
+    return @next = now + 1.0 + rand if !@next
+    return if now < @next
+    @next = now + 2.2 + (rand * 1.4)
+    dx, dy = (p.mg_crouching? ? PRONE : MOUTH)[p.direction]; side = { 4 => -1, 6 => 1 }[p.direction] || (rand < 0.5 ? -1 : 1)
+    MGPuffs.add(p.screen_x + dx + ($game_map.display_x / Game_Map::X_SUBPIXELS), p.screen_y + dy + ($game_map.display_y / Game_Map::Y_SUBPIXELS),
+                rise: 13, life: 1.3, drift: side * 14, bmp: MGLift.puff_bitmap, zoom: [1.0, 2.5])
+  end
+end
+
+class Scene_Map
+  alias __mg_breath_update_spritesets updateSpritesets unless method_defined?(:__mg_breath_update_spritesets) || private_method_defined?(:__mg_breath_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_breath_update_spritesets(*args)
+    MGBreath.update
+  end
+end
