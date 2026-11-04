@@ -58,12 +58,13 @@ def shaft(F, X0, X1, Y0, Y1, seed, cabin=False):
             if r.random() < 0.5: G[yy, cx] = hexc("#56616d")                    # (el trenzado, con algun brillo)
 
 def put_up(F, x, right, y=3):
-    """la escalera que sube, en las columnas x..x+2 contra la pared del fondo (su pie, en la fila y), subiendo hacia la derecha (right) o
-    la izquierda; con su sombra en el suelo. Devuelve la casilla que se pisa para subir (la de abajo); las otras dos, bloqueadas"""
-    stairs_up_shadow(F.obj, x * A, y * A + 16, right); stairs_up(F.obj, x * A, y * A, right)
-    low = (x if right else x + 2, y)
-    F.blocked |= cells(x, y, x + 2, y) - {low}
-    return low
+    """la escalera que sube: 3x3 casillas (columnas x..x+2, filas y..y+2, como la que baja), contra la pared del fondo, subiendo hacia la
+    derecha (right) o la izquierda; con su sombra en el suelo. Devuelve la columna que se pisa para subir (la de abajo); el resto,
+    bloqueado"""
+    stairs_up_shadow(F.obj, x * A, (y + 3) * A, right); stairs_up(F.obj, x * A, y * A, right, wd=3 * A)
+    low = x if right else x + 2
+    F.blocked |= cells(x, y, x + 2, y + 2) - cells(low, y, low, y + 2)
+    return [(low, y + k) for k in range(3)]
 
 def put_down(F, x, right, y=3):
     """la que baja: hueco de 3x3 en el suelo (columnas x..x+2, filas y..y+2), bajando hacia la derecha (right) o la izquierda. Devuelve la
@@ -124,10 +125,10 @@ put_drums(F, DRUMS)                                                             
 # la sala de la municion: cajas de municion y de acero contra el fondo
 Room.ammo_boxes(F, 14, 3, 2); Room.steel_boxes(F, 18, 3, 2)
 cast_on(F, (HALL | CORR | AMMO) - cells(px0, py0, px1, py1))                     # (no en el hueco)
-UP_CELL = put_up(F, UP, False)                                                  # la escalera que sube (despues de las sombras: no le caen)
-WALK = {c for c in HALL | CORR | AMMO | GAPS | {UP_CELL} if c not in F.blocked}
+UP_CELLS = put_up(F, UP, False)                                                 # la escalera que sube (despues de las sombras: no le caen)
+WALK = {c for c in HALL | CORR | AMMO | GAPS | set(UP_CELLS) if c not in F.blocked}
 n = F.save("torrea_base", "Shadow Moses Torre A Base", WALK)
-json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": list(UP_CELL), "from_up": [UP_CELL[0] + 1, 3], "rope": list(ROPE),
+json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP_CELLS[0][0] + 1, 4], "rope": list(ROPE),
            "camera": list(CAM), "pit": list(PIT)}, open(OUT + "torrea_base_points.json", "w"))
 print(f"torrea_base: {n} tiles, {len(WALK)} casillas transitables")
 
@@ -221,9 +222,9 @@ for k, (dn, upside) in STAIRS.items():
     down = put_down(F, ox + SX[dn], dn == "r", oy + 3); pts["down"] = down
     pts["from_down"] = [ox + (SX[dn] + 3 if dn == "l" else SX[dn] - 1), oy + 4]  # (al subir: al lado de la que baja, mirando fuera)
     if upside:
-        up = put_up(F, ox + SX[upside], upside == "r", oy + 3); pts["up"] = list(up)
-        pts["from_up"] = [up[0] + 1 if upside == "l" else up[0] - 1, oy + 3]     # (al bajar: al lado de la que sube)
-    WALK |= {c for c in FLOOR | set(down) | ({up} if upside else set()) if c not in F.blocked}
+        up = put_up(F, ox + SX[upside], upside == "r", oy + 3); pts["up"] = up
+        pts["from_up"] = [up[0][0] + 1 if upside == "l" else up[0][0] - 1, oy + 4]   # (al bajar: al lado de la que sube)
+    WALK |= {c for c in FLOOR | set(down) | (set(up) if upside else set()) if c not in F.blocked}
     PTS[k] = pts
 n = F.save("torrea_pisos", "Shadow Moses Torre A Pisos", WALK)
 json.dump(PTS, open(OUT + "torrea_pisos_points.json", "w"))
@@ -238,7 +239,7 @@ def reach(a, goal):
             if nb in WALK and nb not in seen: seen.add(nb); todo.append(nb)
     return any(g in seen for g in goal)
 for k, pts in PTS.items():
-    a = tuple(pts["from_down"]); goals = [tuple(pts["up"])] if "up" in pts else [tuple(c) for c in pts["ladder"]]
+    a = tuple(pts["from_down"]); goals = [tuple(c) for c in pts["up"]] if "up" in pts else [tuple(c) for c in pts["ladder"]]
     ok = reach(a, goals) and reach(a, [tuple(c) for c in pts["down"]]) and ("ice_door" not in pts or reach(a, [(pts["ice_door"][0] - 1, pts["ice_door"][1])]))
     ok = ok and tuple(pts["from_down"]) in WALK and ("from_up" not in pts or tuple(pts["from_up"]) in WALK)   # (y que las llegadas se pisan)
     print(f"  piso {k}: {'se llega' if ok else 'NO SE LLEGA'}")

@@ -16,7 +16,7 @@ TAB = JSON.parse(File.read("work/blocks/torrea_base_points.json"))
 TAP = JSON.parse(File.read("work/blocks/torrea_pisos_points.json"))
 TAT = JSON.parse(File.read("work/blocks/torrea_tejado_points.json"))
 PASILLO_DOOR6 = JSON.parse(File.read("work/blocks/pasillo_points.json"))["door6"]   # la puerta 6 del Pasillo (x, pie)
-ICE_EV = [35, 36]                                                # la puerta helada (sus dos casillas)
+ICE_EV = [38, 39]                                                # la puerta helada (sus dos casillas)
 
 def stairs_to(id, name, x, y, map, to, dir)                      # escalera: se pisa y se cambia de piso
   event(id, name, x, y, [page(trigger: 1, list: cmds { door_exit map, to[0], to[1], dir })])
@@ -30,7 +30,7 @@ def torrea_base_events
     ev[1 + i] = event(1 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit PASILLO, dx, dy + 1, 2 })])
   end
   card_door(ev, 3, *TAB["door6"], 6, SW_TA_DOOR6, 4)              # la puerta de nivel 6 (de la sala de la municion a la base)
-  ev[5] = stairs_to(5, "Escalera", *TAB["up"], TORRE_PISOS, TAP["1"]["from_down"], arrive_dir("l"))
+  TAB["up"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_PISOS, TAP["1"]["from_down"], arrive_dir("l")) }
   ev[10] = item_ball(10, 17, 5, ":POKEBALL", 2)                  # municion (MGS1: "despues de recoger algo de municion"), en su sala
   ev[11] = item_ball(11, 16, 3, ":SUPERPOTION")
   ev
@@ -43,7 +43,7 @@ def torrea_pisos_events
     pt = TAP[k.to_s]
     if up
       nxt = TAP[(k + 1).to_s]
-      ev[k * 10 + 1] = stairs_to(k * 10 + 1, "Escalera", *pt["up"], TORRE_PISOS, nxt["from_down"], arrive_dir(sides[k + 1][0]))
+      pt["up"].each_with_index { |(x, y), i| ev[k * 10 + 5 + i] = stairs_to(k * 10 + 5 + i, "Escalera", x, y, TORRE_PISOS, nxt["from_down"], arrive_dir(sides[k + 1][0])) }
     end
     to_map, to, dir = k == 1 ? [TORRE_BASE, TAB["from_up"], 6] : [TORRE_PISOS, TAP[(k - 1).to_s]["from_up"], arrive_dir(sides[k - 1][1])]
     pt["down"].each_with_index { |(x, y), i| ev[k * 10 + 2 + i] = stairs_to(k * 10 + 2 + i, "Escalera", x, y, to_map, to, dir) }
