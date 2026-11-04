@@ -36,7 +36,7 @@ def _bw(name):
         a = np.asarray(Image.open(_KIT).convert("RGBA"))[::2, ::2]
         y0, y1, x0, x1 = {"post": (12030, 12100, 112, 128), "beam": (12239, 12258, 0, 64),          # (la viga en pie de la derecha; la
                           "posts_x": (12022, 12094, 82, 112), "beam_x": (12256, 12286, 0, 80),      #   tumbada de arriba; las dos en pie
-                          "hazard_post": (12112, 12144, 62, 80), "cone": (12189, 12205, 81, 94),     #   con la cruzada; la tumbada con la
+                          "hazard_post": (12112, 12144, 64, 80), "cone": (12189, 12205, 81, 94),     #   con la cruzada; la tumbada con la
                           "barrier": (12222, 12235, 0, 32)}[name]                                   #   suya; el poste, el cono y la valla
         c = a[y0:y1, x0:x1].astype(float)                                                            #   de peligro)
         ys, xs = np.nonzero(c[..., 3]); c = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
