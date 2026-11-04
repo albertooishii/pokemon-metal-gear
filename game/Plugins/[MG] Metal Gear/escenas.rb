@@ -629,9 +629,12 @@ end
 # el primer interruptor, se enciende el segundo. B1: se llevan el cuerpo del Jefe DARPA y Johnny se encierra en el lavabo;
 # Canon: tras vencer a Raven, el artillero inconsciente ya no esta; Sala del Comandante: el cuerpo de Mantis. Tambien al entrar:
 # si el primero ya estaba encendido, es que ya se salio despues (por si al salir no se apunto: p. ej. un traslado por script)
-MG_ON_LEAVE = { 86 => { 119 => 140, 122 => 141 }, 91 => { 133 => 143 }, 97 => { 172 => 176 }, 100 => { 209 => 210 } }
+MG_ON_LEAVE = { 86 => { 119 => 140, 122 => 141 }, 91 => { 133 => 143 }, 97 => { 172 => 176 } }
+MG_ON_EXIT = { 100 => { 209 => 210 } }                                  # (estas, solo al salir de verdad a otro mapa: no al cargar ni al
+                                                                         #   moverse dentro de el; Johnny, del suelo de la celda al vater)
 EventHandlers.add(:on_enter_map, :mg_on_leave, proc { |old|
   [old, $game_map&.map_id].uniq.each { |m| (MG_ON_LEAVE[m] || {}).each { |on, sw| $game_switches[sw] = true if $game_switches[on] } }
+  (MG_ON_EXIT[old] || {}).each { |on, sw| $game_switches[sw] = true if $game_switches[on] } if old && old != $game_map&.map_id
   $game_map.need_refresh = true if $game_map
 })
 

@@ -33,10 +33,10 @@ OTA_T, VISIT_T, SW_OTACON_VISIT, SW_JOHNNY_OUT = 28, 29, 206, 207  # la visita d
 VISIT_WAIT = 600                                                   # (medio minuto despues de la llamada de Naomi: a Johnny le duele el estomago)
 KETCH_T, HIDE_T, NINJA_T, STAIN_T, NINJA_ACT = 30, 31, 32, 33, 34  # la fuga (MGS1, cap. 17): con el Ketchup, escondido bajo el catre o el Ninja;
 SW_KETCHUP, SW_JOHNNY_KO = 208, 209                                #   la mancha del ketchup; Johnny en el suelo (noqueado o el Ninja)
-SW_JOHNNY_SHOP, WC_JOHNNY_T = 210, 37                              # tras la fuga, Johnny en el aseo, sentado en el vater: ahi atiende la tienda
+SW_JOHNNY_SHOP, WC_JOHNNY_T, JOHNNY_MEET = 210, 37, 38           # tras la fuga, Johnny en el aseo, sentado en el vater: ahi atiende la tienda
                                                                    #   de placas (tienda.rb; y en el aseo de caballeros del almacen B1). Si se
                                                                    #   va corriendo, enseguida; si se queda en el suelo, al salir del mapa
-                                                                   #   (MG_ON_LEAVE, escenas.rb)
+                                                                   #   (MG_ON_EXIT, escenas.rb)
 GEARMON_T, MACHINE_T = 35, 36                                      # (el primer Pokemon de Snake, que sale a saludarle al recuperar el equipo;
                                                                    #   la maquina por delante, mientras Snake se viste detras de ella)
 NINJA_WAIT = 3600                                                  # (tres minutos en la celda tras la visita de Otacon: llega el Ninja)
@@ -452,6 +452,29 @@ def tortura_events
   # (ocupa dos casillas, como las cajas de los objetos clave: la de la izquierda no se pisa y abre el mismo)
   ev[WC_JOHNNY_T] = event(WC_JOHNNY_T, "Johnny", 17, 10, [page, page(graphic: "johnny_wc_frente", dir: 2, switch: SW_JOHNNY_SHOP,   # (el vater
                                                                     list: cmds { script "MGTags.shop" })])          #   del aseo: tortura_blocks)
+  # la primera vez que Snake entra en el aseo tras la fuga, Johnny se levanta del vater, va corriendo hacia el y le cuenta su trato; luego
+  # vuelve a sentarse (su tienda: WC_JOHNNY_T). Escrita para nuestro juego con lo que se sabe de el en la saga: el estomago, el uniforme
+  # que le quito Meryl en el B1 (de ahi el resfriado), el panico a las agujas (sin nanomaquinas) y su Pokemon, un Gulpin
+  meet = cmds {
+    script "MGTalkHop.cast({ 'Johnny' => #{WC_JOHNNY_T} })"
+    script "e = #{ev_(WC_JOHNNY_T)}; e.lock; MGScene.pose(e, 'trainer_GENOMESOLDIER_interior'); e.through = true; MGScene.alert(#{WC_JOHNNY_T})"; wait 16
+    script "e = #{ev_(WC_JOHNNY_T)}; p = $game_player; MGDetour.walk(e, p.x + 1, p.y, 5); e.turn_left; p.turn_right"
+    say "Johnny: ¡Eh, eh, eh! ¡Quieto, que no voy armado! ...Ah. Eres tú. El de la celda."
+    say "Snake: ¿Tú no eras el que me vigilaba?"
+    say "Johnny: Era. Ahora estoy de baja. Primero una tía me deja en calzoncillos en el B1, con el frío que hace... y desde entonces mi estómago va por libre."
+    say "Johnny: Y en la enfermería querían pincharme las nanomáquinas, como a todos. ¡Ni loco! A mí las agujas, ni de lejos."
+    say "Snake: ¿Y piensas quedarte aquí metido?"
+    say "Johnny: Aquí no viene nadie a buscarme. Y tengo material: cosas que los demás han ido perdiendo... o que yo me he ido encontrando."
+    say "Johnny: Lo guarda mi Gulpin. Se lo traga todo y me lo devuelve cuando hace falta. Somos tal para cual."
+    say "Johnny: Así que hagamos un trato. Cada compañero que tumbes lleva su placa. Tráemelas y te cambio lo que tengo."
+    say "Snake: ¿Y para qué quieres tú placas?"
+    say "Johnny: Con una placa, lo que falta del almacén se apunta como perdido en combate y nadie hace preguntas. Contabilidad militar, amigo."
+    say "Johnny: Estaré aquí. Tampoco es que pueda alejarme mucho del váter... ¡Ugh! ¡Otra vez...!"
+    script "e = #{ev_(WC_JOHNNY_T)}; MGDetour.walk(e, 17, 11, 5); e.moveto(17, 10); e.through = false; e.turn_down; MGScene.pose(e, 'johnny_wc_frente'); e.unlock"
+    self_switch "A", true                                                                                                 # (vista: una vez)
+  }                                                                                                                       # (a su sitio, sentado)
+  ev[JOHNNY_MEET] = zone_call(JOHNNY_MEET, "Johnny se presenta", "$game_switches[#{SW_JOHNNY_SHOP}] && $game_player.x.between?(14, 19) && " \
+                              "$game_player.y.between?(10, 12)", meet)
   ev[GEARMON_T] = event(GEARMON_T, "Pokemon de Snake", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[MACHINE_T] = event(MACHINE_T, "Maquina delante", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[CASE_SIDE_T] = event(CASE_SIDE_T, "Maletin de Snake", TP["case"][0] - 1, TP["case"][1],
