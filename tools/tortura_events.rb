@@ -523,14 +523,12 @@ def tortura_events
   leaf_door(ev, LEAF_L, lx, ly, "door_b1_l", SW_ALA_DOOR, "Puerta", both, block_gap: false)
   leaf_door(ev, LEAF_R, lx + 1, ly, "door_b1_r", SW_ALA_DOOR, "Puerta", both, block_gap: false)
   bx, by = TP["bath_door"]
-  # la del aseo: sin el equipo no se abre (que no entre sin vestirse)
+  # la del aseo: sin llave (la primera vez tras la fuga, Johnny se presenta)
   leaf_door(ev, BATH_T, bx, by, "door_side", SW_BATH_DOOR, "Puerta", cmds {
-    if_else("MGGear.taken?", proc { se "MGS doorbuzz"; whisper "Snake", "Primero, mi equipo." }, proc {
-      se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true
-      if_script("!$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'A']] && ($game_switches[#{SW_JOHNNY_SHOP}] || $game_switches[#{SW_JOHNNY_KO}])") {
-        script "$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'B']] = true; $game_map.need_refresh = true"   # (Johnny se presenta)
-      }
-    })
+    se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true
+    if_script("!$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'A']] && ($game_switches[#{SW_JOHNNY_SHOP}] || $game_switches[#{SW_JOHNNY_KO}])") {
+      script "$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'B']] = true; $game_map.need_refresh = true"   # (Johnny se presenta)
+    }
   }, block_gap: 1)
   ev[39] = item_ball(39, 14, 10, ":TM60")                                # MT60 Puno Drenaje, en la esquina del aseo, a la izquierda del lavabo
   ev[BIN_T] = trash_can(BIN_T, *TP["bin"], ":SUPERPOTION")                # (la Racion Doble, escondida en la papelera del aseo)
