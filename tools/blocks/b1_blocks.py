@@ -137,6 +137,6 @@ HOLE_TILE = np.asarray(hole_im)[0:A, gx * A:(gx + 1) * A].copy()
 TSNAME = "Shadow Moses B1"
 n = F.save("b1", TSNAME, WALK, {"duct_hole_jefe": HOLE_TILE}, {"duct_hole_x": DUCT_GRATES["jefe"]})
 pts = {"lift": [(x, 3) for x in LIFT], "lift_arrive": [(x, 4) for x in LIFT], "side_exit": [(SIDE6[0] + 1, SIDE6[1]), (SIDE6[0] + 1, SIDE6[1] + 1)], "side_door": (SIDE6[0], SIDE6[1] + 1), "door1": DOOR1, "cell_doors": CELL_DOORS,
-       "ladder": LADDER, "ladder_foot": (LADDER[0], LADDER[1] + 1), "beds": BEDS, "wcs": WCS, "bins": BINS, "wc_door": WC_DOOR, "wc_toilet": WC_TOILET}
+       "ladder": LADDER, "ladder_foot": (LADDER[0], LADDER[1] + 1), "beds": BEDS, "wcs": WCS, "bins": BINS, "wc_door": WC_DOOR}
 json.dump(pts, open(OUT + "b1_points.json", "w"))
 print(f"B1: {n} tiles, {len(WALK)} casillas transitables")

@@ -19,7 +19,7 @@ SOLDADO_POKE = %w[GEODUDE MAKUHITA KOFFING GRIMER ELEKID BRONZOR]   # (los de 1,
 SW_MUJER = 120                                                       # la mujer ha entrado en la celda (acaban las llamadas de tras la muerte: pausa.rb)
 CELL_IN = [16, 6]                                                    # dentro de la celda de Snake, junto a la puerta (la fuga empieza al empujarla)
 JEFE, CUERPO = 22, 24                                           # eventos del Jefe DARPA (sentado) y de su cuerpo
-SW_CUERPO_FUERA, SW_JOHNNY_WC = 140, 141                        # al salir del mapa (MG_ON_LEAVE, escenas.rb): ya no esta el cuerpo / Johnny en el lavabo
+SW_CUERPO_FUERA, SW_JOHNNY_GONE = 140, 141                      # al salir del mapa (MG_ON_LEAVE, escenas.rb): ya no estan el cuerpo / Johnny
 
 def b1_events
   ev = {}
@@ -257,12 +257,7 @@ end
 def fuga_events(ev)
   ev[JOHNNY] = event(JOHNNY, "Johnny", 18, 12, [page, page(graphic: "johnny_down", dir: 2, switch: SW_MUJER, step_anime: true, list: cmds {
     say "Está inconsciente... y le han dejado sin nada de ropa."
-  }), page(switch: SW_JOHNNY_WC)])
-  # despues (al volver al mapa), Johnny se encierra en el lavabo, sentado en el vater: ahi atiende la tienda de placas (tienda.rb)
-  # (asoma media casilla a la izquierda del vater, sobre la taza: esa casilla tambien es suya, para que nadie se le meta encima)
-  tx, ty = B1P["wc_toilet"]
-  ev[52] = event(52, "Johnny", tx, ty, [page, page(graphic: "johnny_wc_map", dir: 2, switch: SW_JOHNNY_WC, list: cmds { script "MGTags.shop" })])
-  ev[53] = event(53, "Johnny", tx - 1, ty, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_JOHNNY_WC, list: cmds { script "MGTags.shop" })])
+  }), page(switch: SW_JOHNNY_GONE)])
   ev[MUJER] = event(MUJER, "Mujer", 21, 10, [page, page(graphic: "trainer_GENOMESOLDIER_interior", dir: 4, switch: SW_MUJER), page(switch: SW_FUGA_FIN)])
   ev[POKE] = event(POKE, "Pokemon de la mujer", 18, 10, [page(through: true), page(switch: SW_SOLDADOS, through: true, step_anime: true)])
   (SPOKES + [SNPOKE]).each { |i| ev[i] = event(i, "Pokemon", 13, 22, [page, page(switch: SW_SOLDADOS, through: true, step_anime: true), page(switch: SW_FUGA_FIN)]) }

@@ -33,6 +33,10 @@ OTA_T, VISIT_T, SW_OTACON_VISIT, SW_JOHNNY_OUT = 28, 29, 206, 207  # la visita d
 VISIT_WAIT = 600                                                   # (medio minuto despues de la llamada de Naomi: a Johnny le duele el estomago)
 KETCH_T, HIDE_T, NINJA_T, STAIN_T, NINJA_ACT = 30, 31, 32, 33, 34  # la fuga (MGS1, cap. 17): con el Ketchup, escondido bajo el catre o el Ninja;
 SW_KETCHUP, SW_JOHNNY_KO = 208, 209                                #   la mancha del ketchup; Johnny en el suelo (noqueado o el Ninja)
+SW_JOHNNY_SHOP, WC_JOHNNY_T = 210, 37                              # tras la fuga, Johnny en el aseo, sentado en el vater: ahi atiende la tienda
+                                                                   #   de placas (tienda.rb; y en el aseo de caballeros del almacen B1). Si se
+                                                                   #   va corriendo, enseguida; si se queda en el suelo, al salir del mapa
+                                                                   #   (MG_ON_LEAVE, escenas.rb)
 GEARMON_T, MACHINE_T = 35, 36                                      # (el primer Pokemon de Snake, que sale a saludarle al recuperar el equipo;
                                                                    #   la maquina por delante, mientras Snake se viste detras de ella)
 NINJA_WAIT = 3600                                                  # (tres minutos en la celda tras la visita de Otacon: llega el Ninja)
@@ -240,7 +244,7 @@ def johnny_runs_off
   script "e = MGCell.johnny; MGDetour.walk(e, #{gx}, #{gy + 1}, 5); e.turn_up"
   se "Door enter"; move_nowait LEAF_L, OPEN_LEAF; move LEAF_R, OPEN_LEAF
   move JOHNNY_T, [:through_on, [:speed, 5], :up, :up]
-  switch SW_JOHNNY_OUT, true; script "MGCell.johnny.unlock"
+  switch SW_JOHNNY_OUT, true; switch SW_JOHNNY_SHOP, true; script "MGCell.johnny.unlock"
   se "Door exit"; move_nowait LEAF_L, CLOSE_LEAF; move LEAF_R, CLOSE_LEAF
   switch SW_CELL_DOOR, true                                        # (la celda, abierta: ya puede salir)
 end
@@ -446,6 +450,8 @@ def tortura_events
     }),
     page(graphic: "chest_snake", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
   # (ocupa dos casillas, como las cajas de los objetos clave: la de la izquierda no se pisa y abre el mismo)
+  ev[WC_JOHNNY_T] = event(WC_JOHNNY_T, "Johnny", 17, 10, [page, page(graphic: "johnny_wc_frente", dir: 2, switch: SW_JOHNNY_SHOP,   # (el vater
+                                                                    list: cmds { script "MGTags.shop" })])          #   del aseo: tortura_blocks)
   ev[GEARMON_T] = event(GEARMON_T, "Pokemon de Snake", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[MACHINE_T] = event(MACHINE_T, "Maquina delante", 0, 0, [page(through: true)])   # (actor: MGScene)
   ev[CASE_SIDE_T] = event(CASE_SIDE_T, "Maletin de Snake", TP["case"][0] - 1, TP["case"][1],
@@ -508,7 +514,8 @@ def tortura_events
                                                                 page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_CELL_CALL, route: patrol, speed: 2, freq: 6, list: hush),
                                                              page(graphic: "trainer_GENOMESOLDIER", dir: 4, switch: SW_TORTURE2),   # (en la segunda tortura, quieto en
                                                              page(graphic: "genome_down", dir: 2, switch: SW_JOHNNY_KO, step_anime: true, dir_fix: true, through: true),   # (en el suelo,
-                                                             page(switch: SW_JOHNNY_OUT, through: true)])   #   vestido: el Ninja) (en la segunda tortura, quieto en su puesto: ni se cuela en el arrastre ni salta al
+                                                             page(switch: SW_JOHNNY_OUT, through: true),
+                                                             page(switch: SW_JOHNNY_SHOP, through: true)])   #   vestido: el Ninja; tras la fuga, en el aseo) (en la segunda tortura, quieto en su puesto: ni se cuela en el arrastre ni salta al
   #                                                                       despertar Snake, con la foto desenfocada fija; en el aseo, no esta)
   # la segunda tortura (MGS1, cap. 16): un minuto despues de la llamada (en el menu no cuenta), Johnny recibe el aviso por radio: se para,
   # se vuelve hacia Snake y se lo dice. A negro: Snake, atado otra vez a la maquina (SW_TORTURE2), y Ocelot delante de el, mirandole, como
