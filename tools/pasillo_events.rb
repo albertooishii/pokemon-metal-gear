@@ -9,7 +9,9 @@
 #   - Con el Telescopio (Armeria B2), Meryl ya no esta (solo su sangre, MGS1) y, al llegar al saliente, el duelo con Wolf y su Inteleon
 #     desde la pasarela (duelo_wolf.rb); despues, la MT52 en la pasarela.
 #   - Vencida Wolf, la emboscada de la puerta 6: Snake, capturado, despierta en la sala de tortura (tortura_events.rb).
-#   - Tras la fuga, de vuelta, junto a la sangre de Meryl: la llamada del Coronel, Miller, Mei Ling y Naomi (MERYL_CALL).
+#   - Tras la fuga, de vuelta: al pisar la fila de arriba de la sala de las minas, Snake va andando hasta la sangre de Meryl, el recuerdo
+#     de cuando Wolf la abatio (en el tono de los recuerdos, MGFlash.wash) y, al acabar, la llamada del Coronel, Miller, Mei Ling y Naomi
+#     (MERYL_CALL).
 require_relative "evlib"
 require_relative "hangar_events"          # card_door, buried_voltorb
 require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PASS, SW_PASS_SHOT, PASS_ARRIVAL
@@ -28,7 +30,7 @@ DIRS = { [0, 1] => :down, [0, -1] => :up, [1, 0] => :right, [-1, 0] => :left }
 AMBUSH_PASS, AMBUSH_GUARDS, AMBUSH_POKE, SNPOKE_PASS, DRAG_PASS = 40, [41, 42], [43, 44], 45, 46   # (la emboscada: los soldados, sus Pokemon, el
                                                                                                    #   de Snake y Snake arrastrado)
 AMBUSH_MONS = %w[SNEASEL MACHOKE]          # (los de los soldados Gamma y Zeta: PBS, tools/pbs.rb)
-MERYL_CALL_PASS = 47                      # tras la fuga, junto a la sangre de Meryl: la llamada (MGS1, cap. 18 "Ascension"; cotejada con el juego
+MERYL_CALL_PASS = 48                      # tras la fuga, junto a la sangre de Meryl: el recuerdo y la llamada (MGS1, cap. 18 "Ascension"; cotejada con el juego
 SW_CELL_OPEN = 202                        #   en castellano y en ingles, referencias/mgs_textos_es/), resumida sin perder nada de lo que se cuenta
 MERYL_CALL = ["Campbell: Snake, sobre Meryl...",
               "Snake: Coronel, lo siento... Yo... no fui capaz de protegerla.",
@@ -86,7 +88,7 @@ def pasillo_events
   ev[WOLF_PASS] = event(WOLF_PASS, "Wolf", wx, wy, [page, page(graphic: "sniper_wolf", switch: SW_PASS_SCOPE), page(switch: SW_PASS_DUEL)])   # desde el
   ev[INTELEON_PASS] = event(INTELEON_PASS, "Inteleon de Wolf", wx - 1, wy, [page, page(graphic: "Followers/INTELEON", switch: SW_PASS_SCOPE),   # duelo
                                                                              page(switch: SW_PASS_DUEL)])
-  bx = mx - 2                                                    # la Poke Ball de Meryl: se le cae con el primer disparo y rueda fuera de su
+  bx = ball_x = mx - 2                                           # la Poke Ball de Meryl: se le cae con el primer disparo y rueda fuera de su
   ev[BALL_PASS] = event(BALL_PASS, "Poke Ball de Meryl", bx, my, [page, page(graphic: "Object ball", switch: SW_PASS_SHOT),   #   alcance
                                                                   page(switch: SW_PASS_SCOPE)])
   # al llegar (guion 3062-3076): Snake se aparta, Meryl sale por la compuerta, le dice que va delante y cruza el campo por su camino
@@ -122,10 +124,9 @@ def pasillo_events
   meryl = "$game_map.events[#{MERYL_PASS}]"
   cx, cy = PP["snake_cover"]
   kx = 19                                                        # (la esquina del muro, junto a la carretera: desde ahi la ve)
-  ev[23] = zone_call(23, "Disparo", "$game_switches[#{SW_PASS_CROSS}] && !$game_switches[#{SW_PASS_SHOT}] && $game_player.y <= #{cy}", cmds {   # (al llegar a la fila de arriba de la sala)
-    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 10)"; wait 12
-    script "p = $game_player; p.moveto(#{kx}, #{cy}); p.turn_left; #{meryl}.turn_down; MGCam.look(#{(mx + kx) / 2}, #{my + 1}, 0.01)"
-    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 10)"; wait 12
+  # el disparo (guion 3078-3120): la mira de Wolf, los tres disparos (de rodillas, en el suelo y uno junto a Snake, que se pega a la pared)
+  # y lo que se dicen, hasta "No me olvides..." (tambien en el recuerdo de despues de la fuga: MERYL_CALL_PASS)
+  shooting = proc {
     script "pbBGMPlay('Prologo'); MGWolf.target(#{meryl}, :heart)"   # (empieza Wolf: la musica del submarino, el Prologue de MGS1, y el
     wait 30                                                          #   punto rojo de su mira, quieto en el corazon de Meryl)
     say "Snake: ¿¡Meryl!?"
@@ -133,7 +134,7 @@ def pasillo_events
     script "MGWolf.target(#{meryl}, :sweep)"; wait 40               # (y se desliza por su cuerpo)
     say "Snake: ¡¡Agáchate!!"
     script "MGWolf.shoot(#{meryl}); MGScene.pose(#{meryl}, 'meryl_rodillas')"   # (en la pierna: de rodillas, y se le cae la Poke Ball,
-    script "b = $game_map.events[#{BALL_PASS}]; b.moveto(#{mx}, #{my}); MGScene.pose(b, 'Object ball'); b.jump(#{bx - mx}, 0); pbSEPlay('Battle ball drop')"   #   que rueda lejos)
+    script "b = $game_map.events[#{BALL_PASS}]; b.moveto(#{mx}, #{my}); MGScene.pose(b, 'Object ball'); b.jump(#{ball_x - mx}, 0); pbSEPlay('Battle ball drop')"   #   que rueda lejos)
     say "Meryl: ¡¡Yaaaaaahhh!!"
     script "MGWolf.aim(#{meryl}, 0.8); MGWolf.shoot(#{meryl})"     # (en el muslo)
     say "Snake: ¡Meryl!"
@@ -157,7 +158,14 @@ def pasillo_events
     say "Meryl: Te prometo... que no seré un estorbo. ¡Yo... puedo ayudar... quiero ayudarte!"
     say "Snake: ¡No te muevas, ahorra energías!"
     say "Meryl: Qué idiota. Quería ser un soldado. Y la guerra es fea. No hay nada glamoroso en ella."
-    say "Meryl: ¡Snake, por favor sálvate tú! ¡Sigue viviendo y no pierdas la esperanza! No me olvides... Ahora... ¡lárgate de aquí!"
+    say "Meryl: ¡Snake, por favor sálvate tú! ¡Sigue viviendo y no pierdas la esperanza! No me olvides..."
+  }
+  ev[23] = zone_call(23, "Disparo", "$game_switches[#{SW_PASS_CROSS}] && !$game_switches[#{SW_PASS_SHOT}] && $game_player.y <= #{cy}", cmds {   # (al llegar a la fila de arriba de la sala)
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 10)"; wait 12
+    script "p = $game_player; p.moveto(#{kx}, #{cy}); p.turn_left; #{meryl}.turn_down; MGCam.look(#{(mx + kx) / 2}, #{my + 1}, 0.01)"
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 10)"; wait 12
+    instance_exec(&shooting)
+    say "Meryl: Ahora... ¡lárgate de aquí!"
     script 'MGCodec.call(:campbell, "140.85")'
     say "Campbell: ¡Meryl! ¡Mierda! ¡Snake, es una trampa! Un truco de francotirador: está esperando que acuda a ayudar a Meryl para dispararle... ¡No lo haga!"
     say "Naomi: Debe ser Sniper Wolf, la mejor tiradora de FOX-HOUND. La conozco: puede esperar horas, días o semanas a que uno salga del escondrijo."
@@ -288,10 +296,25 @@ def pasillo_events
   ev[AMBUSH_PASS] = zone_call(AMBUSH_PASS, "Emboscada", "$game_switches[#{SW_PASS_DUEL}] && !$game_switches[#{SW_PASS_CAPTURED}] && " \
                               "$game_player.y == #{ay} && $game_player.x.between?(#{PP["building"][0]}, #{PP["building"][1]})", ambush)
   (AMBUSH_GUARDS + AMBUSH_POKE + [SNPOKE_PASS, DRAG_PASS]).each { |i| ev[i] = event(i, "Emboscada", 0, 0, [page]) }   # (actores: MGScene)
-  bx = PP["blood"].map(&:first).minmax; by = PP["blood"].map { |b| b[1] }.max
-  ev[MERYL_CALL_PASS] = zone_call(MERYL_CALL_PASS, "Sangre de Meryl", "$game_switches[#{SW_CELL_OPEN}] && $game_player.y <= #{by + 1} && " \
-                                  "$game_player.x.between?(#{bx[0] - 1}, #{bx[1] + 1})", cmds {   # (al llegar a su lado)
+  # tras la fuga, de vuelta (MGS1, cap. 18): al pisar la fila de arriba de la sala de las minas (la de la esquina con el pasillo), Snake va
+  # andando por ella hasta el centro, donde cayo Meryl, y un paso hacia arriba, al borde de su sangre; el recuerdo del disparo, tal cual,
+  # en el tono de los recuerdos y con Meryl en primer plano (MGZoom; sin la sangre hasta que la hieren; Snake, asomado a la esquina) y, al
+  # acabar, el codec
+  blood = PP["blood"].map { |x, y, *| [x, y] }
+  ev[MERYL_CALL_PASS] = zone_call(MERYL_CALL_PASS, "Sangre de Meryl", "$game_switches[#{SW_CELL_OPEN}] && $game_player.y <= #{cy}", cmds {
+    script "p = $game_player; pbMoveRoute(p, [p.x > #{mx} ? 2 : 3] * (p.x - #{mx}).abs + [19, 4])"   # (acabado el paso con el que la pisa:
+    wait_moves                                                   #   por esa fila, al centro, y uno arriba)
+    wait 30
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 14)"; wait 16
+    script "MGTiles.restore(#{blood.inspect}); MGScene.pose(#{meryl}, 'meryl'); #{meryl}.turn_down"   # (aun sin herir)
+    script "p = $game_player; p.moveto(#{kx}, #{cy}); p.turn_left; MGCam.look(#{mx}, #{my}, 0.01); MGZoom.on(#{MERYL_PASS}, 2, center: true)"
+    script "MGFlash.wash(true, 30)"; wait 34                     # (del negro, al recuerdo)
+    instance_exec(&shooting)
     wait 20
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20); pbBGMFade(1.2)"; wait 24
+    script "MGZoom.off; MGFlash.wash(false, 0); $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 0)"   # (de vuelta: Snake junto a la sangre)
+    script "MGScene.pose(#{meryl}, ''); MGScene.pose($game_map.events[#{BALL_PASS}], ''); p = $game_player; p.moveto(#{mx}, #{cy - 1}); p.turn_up; MGCam.back(0.01)"
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 24
     script 'MGCodec.call(:campbell, "140.85")'
     MERYL_CALL.each { |l| say l }
     script "MGCodec.close"

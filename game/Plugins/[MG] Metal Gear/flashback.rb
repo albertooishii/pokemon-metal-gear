@@ -268,11 +268,12 @@ end
 
 # Primer plano (MGS1: Snake arrastrado, sin que se vea quien le lleva): una foto de la pantalla en cada fotograma, ampliada k veces (pixel a
 # pixel), con los pies del actor id pegados al borde de abajo (cut: los px que se quedan fuera), tambaleandose (medio inconsciente: se
-# balancea, se va a los lados y se mece al paso). MGZoom.on(id) ... MGZoom.off
+# balancea, se va a los lados y se mece al paso). MGZoom.on(id) ... MGZoom.off. Con center: true, quieto y con el actor en el centro (un
+# recuerdo: Meryl cuando la hiere Wolf)
 module MGZoom
   module_function
 
-  def on(id, k = 2, cut: 16) = (@id, @k, @cut = id, k, cut)                  # (cut: lo que queda por debajo de la pantalla: las manos de
+  def on(id, k = 2, cut: 16, center: false) = (@id, @k, @cut, @center = id, k, cut, center)   # (cut: lo que queda por debajo de la pantalla: las manos de
   #                                                                       quien arrastran, que no se vean libres en el vaiven)
 
   def off
@@ -289,6 +290,7 @@ module MGZoom
     end
     @spr.visible = false                                                        # (la foto, sin ella misma)
     b = Graphics.snap_to_bitmap; @spr.bitmap&.dispose; @spr.bitmap = b; @spr.visible = true
+    return (@spr.ox = e.screen_x; @spr.oy = e.screen_y - 16; @spr.x = Graphics.width / 2; @spr.y = Graphics.height / 2) if @center
     t = System.uptime
     @spr.ox = e.screen_x; @spr.oy = e.screen_y; @spr.angle = 2.5 * Math.sin(t * 1.7)
     @spr.x = (Graphics.width / 2) + (8 * Math.sin(t * 1.1)).round; @spr.y = Graphics.height + @cut + (3 * Math.sin(t * 3.4)).round
