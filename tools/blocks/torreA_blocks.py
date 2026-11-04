@@ -93,15 +93,16 @@ def cast_on(F, floor):                                                          
 
 # =============================== LA PLANTA BAJA ===============================
 # se llega del Pasillo por abajo a la derecha y se sube por su pasillo al de arriba, el de la sala de la municion, que llega por encima del
-# muro de la puerta 6 hasta ella (MGS1: en ese tramo, la cuerda); a su izquierda, la estructura de la torre, maciza. La puerta, en la
+# muro de la puerta 6 hasta un poco pasada ella (MGS1: en ese tramo, la cuerda); a su izquierda, la estructura de la torre, maciza. La puerta, en la
 # columna 6, baja a la base de la torre: el hueco del montacargas en medio, los bidones y, contra el muro, a la izquierda, la escalera que
 # sube (se mete en la estructura). La camara, en la pared derecha de la base, vigila el muro por fuera (la salida de la puerta): da la
 # alarma (torreA_events.rb)
 W, H = 21, 18
 DOOR6 = (6, 8)                                                                  # la puerta de nivel 6 (pie): su muro, de lado a lado (cara: filas 6-8)
 WALL_Y = DOOR6[1]
-TOP = cells(DOOR6[0], 3, 19, 5)                                                 # arriba: el pasillo de la sala de la municion, hasta la puerta
-BLOCK = (0, DOOR6[0] - 1, 0, WALL_Y - 3)                                        # a su izquierda, la estructura de la torre, maciza (x0, x1, y0, y1)
+TOP_X0 = DOOR6[0] - 2                                                           # (el pasillo de arriba sigue un poco pasada la puerta)
+TOP = cells(TOP_X0, 3, 19, 5)                                                   # arriba: el pasillo de la sala de la municion
+BLOCK = (0, TOP_X0 - 1, 0, WALL_Y - 3)                                          # a su izquierda, la estructura de la torre, maciza (x0, x1, y0, y1)
 CORR = cells(18, 6, 19, 16)                                                     # el pasillo de la llegada (sube por la derecha)
 HALL = cells(1, WALL_Y + 1, 16, 16)                                             # la base de la torre
 ENTRY = (18, 19)                                                                # la llegada del Pasillo (fila 16; se sale pulsando abajo)
@@ -110,11 +111,11 @@ PIT = (7, 10, 11, 13)                                                           
 DRUMS = [(12, 13), (14, 13)]                                                    # los bidones (x, fila de arriba)
 ROPE, CAM = (9, 3), (16, WALL_Y + 1)                                            # la caja de la cuerda (contra el fondo del pasillo de arriba,
                                                                                 #   de camino a la puerta) y la camara (pared derecha de la base)
-BACK = cells(DOOR6[0] + 1, WALL_Y - 2, 17, WALL_Y - 1)                          # tras el muro: se va pegado a el por dentro, tapado
+BACK = cells(TOP_X0, WALL_Y - 2, 17, WALL_Y - 1) - cells(DOOR6[0], 0, DOOR6[0], H)   # tras el muro: se va pegado a el por dentro, tapado
 
 F = Floor(W, H); R = F.R
 F.paint(TOP | CORR | HALL | BACK | cells(DOOR6[0], WALL_Y - 2, DOOR6[0], WALL_Y), SLAB)   # (todo baldosa: tambien bajo el muro, lo que se ve
-F.face(DOOR6[0], 19, 2, "steel", top=False)                                    #   por la puerta)          el muro del fondo
+F.face(TOP_X0, 19, 2, "steel", top=False)                                    #   por la puerta)          el muro del fondo
 F.face(1, 17, WALL_Y, "steel", top=True)                                        # el de la puerta 6 (lo ve la base; con la esquina del pasillo)
 F.caps([BLOCK, (0, 0, BLOCK[3] + 1, H - 1), (20, 20, 0, H - 1), (17, 17, WALL_Y + 1, 16)])
 GAPS = F.door_gaps([DOOR6])
