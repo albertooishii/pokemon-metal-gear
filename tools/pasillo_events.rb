@@ -301,7 +301,8 @@ def pasillo_events
   # en el tono de los recuerdos y con Meryl en primer plano (MGZoom; sin la sangre hasta que la hieren; Snake, asomado a la esquina) y, al
   # acabar, el codec
   blood = PP["blood"].map { |x, y, *| [x, y] }
-  ev[MERYL_CALL_PASS] = zone_call(MERYL_CALL_PASS, "Sangre de Meryl", "$game_switches[#{SW_CELL_OPEN}] && $game_player.y <= #{cy}", cmds {
+  ev[MERYL_CALL_PASS] = zone_call(MERYL_CALL_PASS, "Sangre de Meryl", "$game_switches[#{SW_CELL_OPEN}] && $game_player.y == #{cy}", cmds {   # (en esa fila: no
+  #                                                                 desde la puerta de la torre, que esta mas arriba)
     script "p = $game_player; pbMoveRoute(p, [p.x > #{mx} ? 2 : 3] * (p.x - #{mx}).abs + [19, 4])"   # (acabado el paso con el que la pisa:
     wait_moves                                                   #   por esa fila, al centro, y uno arriba)
     wait 30
