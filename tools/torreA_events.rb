@@ -59,8 +59,8 @@ def torrea_base_events
   rx, ry = TAB["rope"]                                           # la caja de la cuerda (MGS1: "una caja le llama la atencion por encima
   ev[20] = chest(20, rx + 1, ry, TORRE_BASE, ":CLIMBROPE", "chest_rope")   #   de las demas"), en el pasillo de arriba, de camino a la puerta
   ev[21] = chest_side(21, rx, ry, TORRE_BASE, 20)
-  cx, cy = TAB["camera"]                                         # la camara, en la pared derecha de la base, mira a lo largo del muro
-  ev[22] = camera(22, cx, cy, cx - TAB["door6"][0], side: "oeste", alarm: SW_TA_ALARM)   #   hasta la puerta: la alarma
+  ev[22] = camera(22, *TAB["camera"], 5, only: "derecha", alarm: SW_TA_ALARM)   # la camara, en el muro, a la izquierda de la puerta: mira
+  #                                                                 hacia ella (barre de frente a la derecha) y, al salir por ella, la alarma
   ev
 end
 

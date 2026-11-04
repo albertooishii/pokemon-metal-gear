@@ -95,8 +95,7 @@ def cast_on(F, floor):                                                          
 # se llega del Pasillo por abajo a la derecha y se sube por su pasillo al de arriba, el de la sala de la municion, que llega por encima del
 # muro de la puerta 6 hasta un poco pasada ella (MGS1: en ese tramo, la cuerda); a su izquierda, la estructura de la torre, maciza. La puerta, en la
 # columna 6, baja a la base de la torre: el hueco del montacargas en medio, los bidones y, contra el muro, a la izquierda, la escalera que
-# sube (se mete en la estructura). La camara, en la pared derecha de la base, vigila el muro por fuera (la salida de la puerta): da la
-# alarma (torreA_events.rb)
+# sube (se mete en la estructura). La camara, en el muro, a la izquierda de la puerta, vigila su salida: da la alarma (torreA_events.rb)
 W, H = 21, 18
 DOOR6 = (6, 8)                                                                  # la puerta de nivel 6 (pie): su muro, de lado a lado (cara: filas 6-8)
 WALL_Y = DOOR6[1]
@@ -109,8 +108,9 @@ ENTRY = (18, 19)                                                                
 UP = (1, WALL_Y + 1)                                                            # la escalera que sube (columnas 1-3), contra el muro
 PIT = (7, 10, 11, 13)                                                           # el hueco del montacargas (x0, x1, y0, y1), centrado en la base
 DRUMS = [(12, 13), (14, 13)]                                                    # los bidones (x, fila de arriba)
-ROPE, CAM = (5, 3), (16, WALL_Y + 1)                                            # la caja de la cuerda (contra el fondo del pasillo de arriba,
-                                                                                #   de camino a la puerta) y la camara (pared derecha de la base)
+ROPE, CAM = (5, 3), (DOOR6[0] - 1, WALL_Y)                                      # la caja de la cuerda (contra el fondo del pasillo de arriba,
+                                                                                #   de camino a la puerta) y la camara (en el muro, a la izquierda de
+                                                                                #   la puerta, mirando hacia ella)
 BACK = cells(TOP_X0, WALL_Y - 2, 17, WALL_Y - 1) - cells(DOOR6[0], 0, DOOR6[0], H)   # tras el muro: se va pegado a el por dentro, tapado
 
 F = Floor(W, H); R = F.R

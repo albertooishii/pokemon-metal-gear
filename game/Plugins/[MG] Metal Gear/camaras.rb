@@ -4,6 +4,7 @@
 # todos los guardias del mapa pasan a ALERTA. La granada chaff las deja ciegas.
 # Giran siguiendo el barrido (izquierda / de frente / derecha). En el radar: punto rojo y cono azul.
 # Apagada (p. ej. en el Canon durante el combate con Raven): su pagina lleva el comentario "apagada" (camera de tools/evlib.rb).
+# Con "solo derecha" o "solo izquierda", barre de frente a ese lado y vuelve (la de la Torre A, junto a la puerta 6, mirando hacia ella).
 # La primera camara que Snake ve en la partida (en pantalla) le hace decir "¿Una cámara de vigilancia?".
 #===============================================================================
 module MGCamera
@@ -31,6 +32,8 @@ module MGCamera
 
   # Hacia que lados barre cada camara: solo hacia donde hay suelo (una camara en una esquina no mira a la pared)
   def sides(ev)
+    return [false, true] if ev.mg_camera_tag?("solo derecha")
+    return [true, false] if ev.mg_camera_tag?("solo izquierda")
     (@sides ||= {})[[ev.map_id, ev.id]] ||= [-1, 1].map do |dl|
       (1..3).any? { |k| (1..3).any? { |f| x, y = pos(ev, f, dl * k); $game_map.valid?(x, y) && $game_map.passable?(x, y, 0) } }
     end
