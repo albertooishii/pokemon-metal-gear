@@ -109,7 +109,7 @@ ENTRY = (18, 19)                                                                
 UP = (1, WALL_Y + 1)                                                            # la escalera que sube (columnas 1-3), contra el muro
 PIT = (7, 10, 11, 13)                                                           # el hueco del montacargas (x0, x1, y0, y1), centrado en la base
 DRUMS = [(12, 13), (14, 13)]                                                    # los bidones (x, fila de arriba)
-ROPE, CAM = (9, 3), (16, WALL_Y + 1)                                            # la caja de la cuerda (contra el fondo del pasillo de arriba,
+ROPE, CAM = (5, 3), (16, WALL_Y + 1)                                            # la caja de la cuerda (contra el fondo del pasillo de arriba,
                                                                                 #   de camino a la puerta) y la camara (pared derecha de la base)
 BACK = cells(TOP_X0, WALL_Y - 2, 17, WALL_Y - 1) - cells(DOOR6[0], 0, DOOR6[0], H)   # tras el muro: se va pegado a el por dentro, tapado
 
