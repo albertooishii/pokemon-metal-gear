@@ -5,7 +5,8 @@ quien pasa por detras (F.high):
   beam_post(F, x, y): la viga larga de B/N (sus pixeles, mas grisaceos), tumbada en el suelo a lo largo (de arriba abajo: 4 casillas,
     la de abajo en y); bloquea todas las que ocupa
   girders(F, x, y, w, stack): las vigas tumbadas de B/N, una encima de otra (w casillas de largo, una de fondo)
-  posts_crossed(F, x, y): las dos vigas largas tumbadas con otra cruzada encima (B/N): 2x5 casillas (las de abajo, en y), todas bloqueadas
+  posts_crossed(F, x, y): las dos vigas largas tumbadas con otra cruzada encima (B/N): bloquean las de las dos vigas (las de abajo,
+    en y); por la punta de arriba de la cruzada, apoyada en alto, se pasa por detras
   girder_crossed(F, x, y): la viga tumbada de lado con otra cruzada encima (cinco casillas)
   hazard_post / cone / barrier(F, x, y): lo de peligro de la obra de B/N (la senal de rayas, apoyada en el suelo: sus dos casillas
     bloqueadas; el cono y el caballete de dos casillas)
@@ -50,18 +51,23 @@ def beam_post(F, x, y):                                                         
     F.shadow(X0, (y + 1) * A - 1, X0 + im.width, h=4); F.obj.alpha_composite(im, (X0, Y0))
     _lying(F, X0, Y0, im)
 
-def _lying(F, X0, Y0, im, minpx=40):                                            # (tumbado en el suelo: bloquea las casillas que pisa de verdad,
+def _lying(F, X0, Y0, im, minpx=40, floor=None):                                # (tumbado en el suelo: bloquea las casillas que pisa de verdad,
     import numpy as np                                                          #   las que tienen dibujo, minpx px o mas: la colision, como
-    a = np.asarray(im)[..., 3] > 128                                            #   el dibujo; por donde solo asoma una punta, se pasa)
-    for cy in range(Y0 // A, (Y0 + im.height - 1) // A + 1):
+    a = np.asarray(im)[..., 3] > 128                                            #   el dibujo; por donde solo asoma una punta, se pasa. floor:
+    g = a if floor is None else floor                                           #   lo que esta en el suelo, si no es todo; lo de encima que
+    for cy in range(Y0 // A, (Y0 + im.height - 1) // A + 1):                    #   sobresale, en alto, tapa a quien pasa por detras)
         for cx in range(X0 // A, (X0 + im.width - 1) // A + 1):
             ys = slice(max(0, cy * A - Y0), max(0, (cy + 1) * A - Y0)); xs = slice(max(0, cx * A - X0), max(0, (cx + 1) * A - X0))
-            if a[ys, xs].sum() >= minpx: F.block(cx, cy, 1, 1)
+            if g[ys, xs].sum() >= minpx: F.block(cx, cy, 1, 1)
+            elif a[ys, xs].sum() >= minpx: F.high.add((cx, cy))
 
-def posts_crossed(F, x, y):                                                     # las dos vigas largas tumbadas con otra cruzada encima (B/N)
-    im = _bw("posts_x"); X0 = x * A + (2 * A - im.width) // 2; Y0 = (y + 1) * A - 1 - im.height
-    F.shadow(X0, (y + 1) * A - 1, X0 + im.width, h=4); F.obj.alpha_composite(im, (X0, Y0))
-    _lying(F, X0, Y0, im)
+def posts_crossed(F, x, y):                                                     # las dos vigas largas tumbadas con otra cruzada encima (B/N):
+    import numpy as np                                                          #   bloquean las dos del suelo; la punta de arriba de la
+    im = _bw("posts_x"); X0 = x * A + (2 * A - im.width) // 2; Y0 = (y + 1) * A - 1 - im.height   #   cruzada, apoyada en alto, deja
+    F.shadow(X0, (y + 1) * A - 1, X0 + im.width, h=4); F.obj.alpha_composite(im, (X0, Y0))     #   pasar por detras
+    a = np.asarray(im)[..., 3] > 128; beams = np.zeros_like(a)
+    beams[12:, 0:11] = a[12:, 0:11]; beams[12:, 15:26] = a[12:, 15:26]          # (las dos vigas: columnas 0-10 y 15-25, desde la fila 12)
+    _lying(F, X0, Y0, im, floor=beams)
 
 def girder_crossed(F, x, y):                                                    # la viga tumbada con otra cruzada encima (B/N), en cinco
     im = _bw("beam_x"); X0, Y0 = x * A + 2, (y + 1) * A - 1 - im.height         #   casillas
