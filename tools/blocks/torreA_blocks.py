@@ -319,8 +319,10 @@ for k, yy in enumerate(range(HY0 + 2, HY1 - 2, 3)):                             
     f = k / 3; R(HX0 + 3, yy, HX1 - 3, yy + 1, lerp("#9aa6b0", "#14181d", f))
 ov = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0)); ImageDraw.Draw(ov).rectangle((HX0 + 2, HY0 - 8, HX1 + 3, HY0 + 1), fill=(8, 12, 22, 90))
 F.obj.alpha_composite(ov)                                                       # (la sombra de los largueros en la nieve)
-for xx in (HX0, HX1 - 3):                                                         # los largueros, asomando por encima de la boca
-    R(xx, HY0 - 9, xx + 3, HY1 - 2, "#7c8892"); R(xx, HY0 - 9, xx + 1, HY1 - 2, "#a3afb8"); R(xx + 2, HY0 - 9, xx + 3, HY1 - 2, "#3a444a")
+for xx in (HX0, HX1 - 3):                                                         # los largueros: asoman por encima de la boca y bajan
+    for yy in range(HY0 - 9, HY1):                                              #   hasta abajo del todo, oscureciendose dentro
+        f = max(0, (yy - HY0) / (HY1 - HY0 - 1))
+        for i, c in enumerate(("#a3afb8", "#7c8892", "#3a444a")): R(xx + i, yy, xx + i + 1, yy + 1, lerp(c, "#000000", f))
     R(xx, HY0 - 10, xx + 3, HY0 - 9, "#56626a")
 # barandillas: alrededor del tejado (con el hueco del puente) y a los lados del puente
 FR = lambda x0, y0, x1, y1, c: ImageDraw.Draw(F.front).rectangle((x0, y0, x1 - 1, y1 - 1), fill=F.C(c))
