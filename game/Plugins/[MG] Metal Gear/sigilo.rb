@@ -487,12 +487,13 @@ class Scene_Map
   end
 end
 
-# al entrar o salir de un camion con la alerta puesta, sigue su musica (no la del mapa)
+# al entrar o salir de un camion con la alerta puesta (o al pasar a otro mapa de su grupo: la escalera de la Torre A), sigue su musica, no la
+# del mapa; y sin volver a empezarla si ya suena
 class Game_Map
   alias __mg_alert_autoplay autoplay unless method_defined?(:__mg_alert_autoplay) || private_method_defined?(:__mg_alert_autoplay)
   def autoplay
     return __mg_alert_autoplay if MGAlert.phase == :normal || !MGAlert.linked?(map_id)
-    pbBGMPlay(MGAlert.music)
+    pbBGMPlay(MGAlert.music) if $game_system.getPlayingBGM&.name != MGAlert.music
   end
 end
 
