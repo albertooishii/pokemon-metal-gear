@@ -60,8 +60,9 @@ F.face(13, 19, 15, "steel", True)                                               
 F.face(14, 19, 9, "tile", True)                                                 # la del fondo del aseo
 F.face(5, 11, CELL_DOOR[1], "glass", True)                                      # el frente de la celda
 F.behind |= BEHIND | WALL_BEHIND; F.blocked -= BEHIND | WALL_BEHIND
-GLASS_BASE = F.glass_base([(1, 4, 15, "glass"), (9, 12, 15, "glass"), (5, 11, CELL_DOOR[1], "glass")], BEHIND | WALL_BEHIND)   # (su pie, tambien)
 GAPS = F.door_gaps([LDOOR, (LDOOR[0] + 1, LDOOR[1]), CELL_DOOR])
+GLASS_BASE = F.glass_base([(1, 4, 15, "glass"), (9, 12, 15, "glass"), (5, 11, CELL_DOOR[1], "glass")], BEHIND | WALL_BEHIND)   # (su pie, tambien; despues
+                                                                                #   de los huecos de las puertas, que se quedan como estan)
 DX, DY = (LDOOR[0] + 1) * A, (LDOOR[1] - 1) * A                                 # la doble: sin el poste del medio, con la sombra del dintel seguida
 F.obj.paste((0, 0, 0, 0), (DX - 3, DY + 2, DX + 3, (LDOOR[1] + 1) * A - 2)); R(DX - 3, DY + 2, DX + 3, DY + 5, (8, 12, 22, 110))
 for gx, right in ((4, True), (12, False)):                                      # los lados de la celda (pegados a ella), del alto del frente al

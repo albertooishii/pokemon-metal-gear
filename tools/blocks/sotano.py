@@ -166,7 +166,7 @@ class Floor:
 
     # el pie de una pared de cristal con paso por detras tambien se pisa desde detras, tapado por el cristal como las filas de encima
     # (prioridad 1: no tapa a quien esta delante, pegado a ella) y sin cruzar a la fila de delante. Las casillas nuevas, para el suelo
-    # pisable del mapa (las de las puertas y lo que no estaba bloqueado se quedan como estaban)
+    # pisable del mapa (las de las puertas y lo que no estaba bloqueado se quedan como estaban: llamarla despues de door_gaps)
     def glass_base(self, faces, behind):
         new = set()
         for x0, x1, yb, kind, *_ in faces:
