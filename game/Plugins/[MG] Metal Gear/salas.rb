@@ -18,6 +18,8 @@ module MGRoomMask
                    [28, 28, 33, 33, [27, 25, 34, 34], [28, 25, 33, 30]],
                    [9, 3, 13, 9, [8, 0, 14, 10], [9, 2, 13, 6]],              #   y los dos cuartos de detras del muro del fondo (SIDE: los del C4,
                    [26, 3, 30, 9, [25, 0, 31, 10], [26, 2, 30, 6]]],          #   con su hueco en la fila 9)
+            89 => [[39, 3, 46, 10, [38, 0, 47, 11], [39, 0, 47, 10]],         # la zona sur de la Armeria: sus dos armerias de detras del tabique de
+                   [39, 15, 46, 19, [38, 11, 47, 20], [39, 11, 47, 20]]],     #   la derecha (tools/blocks/b2_blocks.py CAM_ROOM, J_ROOM; filas - 37)
             102 => [[0, 0, 20, 17, [0, 0, 20, 17], [0, 0, 20, 17]],
                     [23, 0, 43, 17, [23, 0, 43, 17], [23, 0, 43, 17]],
                     [46, 0, 66, 17, [46, 0, 66, 17], [46, 0, 66, 17]],

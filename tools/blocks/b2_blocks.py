@@ -4,7 +4,8 @@
     Seis armerias (dos filas de tres) con un pasillo alrededor; cada una con su puerta de nivel (5, 1, 3 / 1, 1, 2).
   - Muro sur: la puerta de nivel 4 (a la sala de Ocelot) y, a la izquierda, el primer muro cementado.
   - Zona sur (interferencias): pasillo de la izquierda, sala de Ocelot (columnas y Baker en el centro) y pasillo de la
-    derecha, con un muro comun abajo (tres muros cementados) y el pasillo de abajo de lado a lado.
+    derecha, con un muro comun abajo (tres muros cementados) y el pasillo de abajo de lado a lado. Tras el muro de la derecha, dos
+    armerias mas (MGS1: la B2-I, con la camara, puerta de nivel 4; y debajo la B2-J, de nivel 6), con puertas laterales de B/N.
 Los muros cementados son huecos rotos en el mapa; el cemento lo ponen eventos (charset c4_wall) y el C4 los quita. Salida en work/blocks/: tileset, b2_blocks.json, b2_points.json y vista previa.
 Uso: python3 tools/blocks/b2_blocks.py"""
 import sys, json
@@ -16,7 +17,7 @@ from hangar_rooms import Room
 from paintlib import dither_levels, rng
 from nieve import drum
 
-W, H = 40, 58
+W, H = 48, 58                                                                   # (la Armeria, solo las 40 primeras columnas)
 F = Floor(W, H); R = F.R
 
 # =============================== PLANO ===============================
@@ -33,6 +34,11 @@ BOTTOM = cells(2, 52, 37, 56)                                                   
 PILLARS = [(12, 41), (26, 41), (12, 45), (26, 45)]                              # torres de la sala de Ocelot: con la del centro (detras de
                                                                                 #   Baker, 19,43), como el cinco del domino
 BAKER = (19, 44)
+CAM_ROOM, J_ROOM = cells(39, 40, 46, 47), cells(39, 52, 46, 56)                 # las de detras del muro de la derecha (ahi, tabiques de una
+SIDE_DOORS = [(38, 43, 4), (38, 52, 6)]                                         #   casilla): sus fondos siguen la linea del muro sur y la del de
+                                                                                #   abajo; sus puertas (el tabique, primera fila del hueco, nivel;
+                                                                                #   la de abajo, en la linea del muro de abajo, con su tapa)
+SIDE_GAPS = set().union(*(cells(x, y, x, y + 1) for x, y, _ in SIDE_DOORS))
 
 def room_cells(x, y): return cells(x + 1, y + 3, x + 6, y + 7)                  # suelo de una armeria (filas y+6, y+7: detras de su frente)
 ROOM_FLOOR = set().union(*(room_cells(x, y) for x, y, _ in ROOMS))
@@ -50,11 +56,13 @@ FACES = ([(x0, x1, 2, "steel", False) for x0, x1 in SIDE]                       
          + [(x + 1, x + 6, y + 2, "steel", True) for x, y, _ in ROOMS]          # fondo de cada armeria (dentro)
          + [(x, x + 7, y + 8, "steel", True) for x, y, _ in ROOMS]              # frente de cada armeria (con su puerta), esquinas incluidas
          + [(2, 37, 39, "steel", True)]                                         # muro sur de la sala
-         + [(2, 37, 51, "steel", True)])                                        # muro de abajo de la zona sur (de lado a lado)
-CAPS = ([(0, 1, 0, 57), (38, 39, 0, 57)]                                        # muros de fuera
+         + [(2, 37, 51, "steel", True)]                                         # muro de abajo de la zona sur (de lado a lado)
+         + [(39, 46, 39, "steel", True), (39, 46, 51, "steel", True)])          # fondos de las dos armerias de la derecha
+CAPS = ([(0, 1, 0, 57), (38, 39, 0, 39), (38, 38, 40, 57)]                      # muros de fuera (en la zona sur, el de la derecha: un tabique)
         + [(x0 - 1, x0 - 1, 0, 6) for x0, _ in SIDE] + [(x1 + 1, x1 + 1, 0, 6) for _, x1 in SIDE]   # lados de los cuartos de detras
         + [(x, x, y, y + 5) for x, y, _ in ROOMS] + [(x + 7, x + 7, y, y + 5) for x, y, _ in ROOMS]  # lados de las armerias (hasta su frente:
-        + [(7, 8, 40, 48), (31, 32, 40, 48)])                                   #   en las esquinas va la cara, que no tapa a quien pasa al lado)
+        + [(7, 8, 40, 48), (31, 32, 40, 48)]                                    #   en las esquinas va la cara, que no tapa a quien pasa al lado)
+        + [(47, 47, 37, 57)])                                                   # (el de fuera de las dos de la derecha, otro tabique)
 C4_GAPS = SIDE_C4 + [SOUTH_C4] + BAND_C4
 
 # =============================== SUELOS ===============================
@@ -69,9 +77,9 @@ for g in (0, 32, 64, 96):
 
 GAP_CELLS = {(x, yb - k) for x, yb in C4_GAPS + ROOM_DOORS + [DOOR4] for k in range(3)} | {(x, BAND_TOP) for x, _ in BAND_C4}   # (los de
                                                                                 #   abajo atraviesan tambien la tapa del muro grueso)
-FLOOR = (HALL - ROOM_BLOCK) | ROOM_FLOOR | SIDE_FLOOR | LEFT | OCELOT | RIGHT | BOTTOM | GAP_CELLS | BEHIND
+FLOOR = (HALL - ROOM_BLOCK) | ROOM_FLOOR | SIDE_FLOOR | LEFT | OCELOT | RIGHT | BOTTOM | GAP_CELLS | BEHIND | CAM_ROOM | J_ROOM | SIDE_GAPS
 F.paint((HALL - ROOM_BLOCK) | cells(2, 37, 37, 38), SLAB)
-F.paint(ROOM_FLOOR | SIDE_FLOOR, PLATE)
+F.paint(ROOM_FLOOR | SIDE_FLOOR | CAM_ROOM | J_ROOM, PLATE)
 F.paint(LEFT | OCELOT | RIGHT | BOTTOM, WORN)
 for x, yb in C4_GAPS + ROOM_DOORS + [DOOR4]:                                     # por el hueco se ve el suelo de detras (arriba) y el de delante (el pie)
     F.paint({(x, yb - 2), (x, yb - 1)}, PLATE if (x, yb) in ROOM_DOORS or yb == 9 else WORN if yb >= 39 else SLAB)
@@ -83,6 +91,8 @@ for a_, b_, top in BACK:                                                        
     if not top: R(a_ * A, 6 * A, (b_ + 1) * A, 7 * A, "#151a1f"); R(a_ * A, 7 * A - 2, (b_ + 1) * A, 7 * A, "#2a3137")
 for x0, x1 in SIDE: R(x0 * A, 0, (x1 + 1) * A, A, "#151a1f"); R(x0 * A, A - 2, (x1 + 1) * A, A, "#2a3137")
 F.walls(FACES, BEHIND)
+CORNER = F.obj.crop((39 * A, 37 * A, 40 * A, 40 * A))                          # (la esquina de la B2-I: en la Armeria, muro de fuera; en la zona sur,
+                                                                                #   el principio de su fondo)
 F.door_gaps(ROOM_DOORS + [DOOR4])
 F.door_gaps(SIDE_C4 + [SOUTH_C4], frame=False)                                  # los del C4: rotos, con cascotes
 F.broken_gaps(BAND_C4, lintel=False)                                            #   (los de abajo, de arriba abajo: el muro es grueso)
@@ -90,9 +100,12 @@ F.lift(LIFT, 9, 2)                                                              
 for x, yb in ROOM_DOORS + [DOOR4]: F.reader((x + 1) * A + 2, (yb + 1) * A - 27)  # lectores de tarjeta
 F.caps(CAPS)
 cuts = sorted(x for x, _ in BAND_C4)                                           # tapa del muro de abajo, cortada por sus huecos
-F.hcaps([(a_ + 1, b_ - 1, BAND_TOP, a_ > 1, b_ < 38) for a_, b_ in zip([1] + cuts, cuts + [38])])
-R(2 * A, 57 * A, 38 * A, 57 * A + 7, "#3e4950"); R(2 * A, 57 * A, 38 * A, 57 * A + 2, "#5a6770"); R(2 * A, 57 * A + 6, 38 * A, 57 * A + 7, "#262d33")   # muro de abajo, fino
-F.blocked |= cells(2, 57, 37, 57)
+F.hcaps([(a_ + 1, b_ - 1, BAND_TOP, a_ > 1, b_ < 38) for a_, b_ in zip([1] + cuts, cuts + [38])] + [(39, 46, BAND_TOP, False, False)])
+for a_, b_ in ((2, 37), (39, 46)):                                              # muro de abajo, fino
+    R(a_ * A, 57 * A, (b_ + 1) * A, 57 * A + 7, "#3e4950"); R(a_ * A, 57 * A, (b_ + 1) * A, 57 * A + 2, "#5a6770"); R(a_ * A, 57 * A + 6, (b_ + 1) * A, 57 * A + 7, "#262d33")
+    F.blocked |= cells(a_, 57, b_, 57)
+for x, y, lv in SIDE_DOORS:                                                     # las puertas de las dos de la derecha (la hoja, en el hueco:
+    F.side_exit(x, y, PLATE, to=PLATE, top=y == 52); Room.plaque(F, x * A + 4, (y - 2) * A + 2 + (3 if y == 52 else 0), lv)   #   dentro: b2_events.rb), con su placa
 
 # placas con el nivel de la tarjeta sobre cada puerta (amarillas, como en MGS1), con la cifra de plantilla
 for (dx, yb), lv in [(d_, r[2]) for d_, r in zip(ROOM_DOORS, ROOMS)] + [(DOOR4, 4)]:
@@ -217,6 +230,15 @@ for cx, cy, n in ((4, 44, 5), (3, 54, 6), (14, 55, 5), (24, 53, 6), (35, 45, 5),
         R(X, Y + 2, X + w + 1, Y + 4, (8, 12, 22, 80)); R(X, Y, X + w, Y + 3, ("#6a655c", "#5a564e", "#77726a")[int(r.integers(0, 3))]); R(X, Y, X + w, Y + 1, "#8a857a")
 Room.steel_boxes(F, 28, 53, 2); Room.steel_boxes(F, 8, 53, 2)                    # material apilado en el pasillo de abajo
 Room.wood_crates(F, 36, 42, 1, 1, stack=1)                                      # y en el de la derecha
+# las dos armerias de detras del muro de la derecha (MGS1: estanterias y cajas; la camara, arriba a la izquierda de la B2-I, en su maletin)
+shelf(42, 40, "ammo"); Room.steel_boxes(F, 45, 39, 2)                           # B2-I: contra el fondo
+for k, n in enumerate((2, 1)): Room.wood_crates(F, 46, 44 + k, 1, 1, stack=n, cs=15)   #   y dos pilas de madera contra la pared derecha
+F.shadow(40 * A - 15, 42 * A - 1, 40 * A + 15, 6)                               #   (la sombra del maletin de la camara)
+shelf(41, 52, "shells"); Room.steel_boxes(F, 45, 51, 2)                         # B2-J: contra el fondo
+Room.wood_crates(F, 46, 55, 1, 1, stack=2, cs=15)
+X0, Y0 = 43 * A + 1, 55 * A + 1                                                 #   y una rejilla en el suelo (como las de la sala de Ocelot)
+R(X0, Y0, X0 + A - 2, Y0 + A - 2, "#2e2b27")
+for k in range(2, A - 3, 3): R(X0 + 1, Y0 + k, X0 + A - 3, Y0 + k + 1, "#4b4741")
 
 WALK = (FLOOR - F.blocked) | (cells(LIFT[0] - 1, 6, LIFT[1] + 1, 7) | cells(LIFT[0], 8, LIFT[1], 9))   # (y la cabina del ascensor)
 
@@ -282,10 +304,11 @@ wire_cells = {(x, y) for x in range(W) for y in range(H) if CUTS[y * A:(y + 1) *
 swaps = {f"nowire_{x}_{y}": (x, y, NOWIRE[y * A:(y + 1) * A, x * A:(x + 1) * A]) for x, y in wire_cells}
 with_towers = F.obj.crop((0, SOUTH_C4[1] * A, F.AW, (SOUTH_C4[1] + 1) * A))
 F.obj.paste(wall_foot, (0, SOUTH_C4[1] * A))                                 # (desde el pasillo no se ven: el muro las tapa)
-n = F.save("b2", "Shadow Moses B2", WALK, extra_tiles, rows=(0, SOUTH_C4[1] + 1))
-F.obj.paste(with_towers, (0, SOUTH_C4[1] * A))
+n = F.save("b2", "Shadow Moses B2", WALK, extra_tiles, rows=(0, SOUTH_C4[1] + 1), width=40)
+F.obj.paste(with_towers, (0, SOUTH_C4[1] * A)); F.obj.paste(CORNER, (39 * A, 37 * A)); F.cap_cells -= cells(39, 37, 39, 39)
 ns = F.save("b2s", "Shadow Moses B2 Sur", WALK, rows=(SY, H), swaps=swaps)
 pts = {"lift": [(x, 9) for x in LIFT], "lift_arrive": [(x, 10) for x in LIFT], "rooms": [[dx, yb, lv] for (dx, yb), (_, _, lv) in zip(ROOM_DOORS, ROOMS)],
-       "door4": DOOR4, "c4": SIDE_C4, "south_c4": SOUTH_C4, "band_c4": BAND_C4, "baker": BAKER, "trip": TRIP, "wire_cells": sorted(wire_cells), "ocelot_room": (min(OCELOT)[0], min(y for _, y in OCELOT), max(OCELOT)[0], max(y for _, y in OCELOT)), "south_top": SY, "traps": TRAPS}
+       "door4": DOOR4, "c4": SIDE_C4, "south_c4": SOUTH_C4, "band_c4": BAND_C4, "baker": BAKER, "trip": TRIP, "wire_cells": sorted(wire_cells), "ocelot_room": (min(OCELOT)[0], min(y for _, y in OCELOT), max(OCELOT)[0], max(y for _, y in OCELOT)), "south_top": SY, "traps": TRAPS,
+       "side_doors": [[x, y + 1, lv] for x, y, lv in SIDE_DOORS]}
 json.dump(pts, open(OUT + "b2_points.json", "w"))
 print(f"B2: {n} tiles; zona sur: {ns} tiles; {len(WALK)} casillas transitables")

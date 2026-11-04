@@ -20,6 +20,7 @@ SW_B2_DOOR4 = 129                                               # puerta de nive
 SW_OCELOT = 130                                                 # ya ha sido la escena de Ocelot (y el Ninja)
 SW_BAKER = 131                                                  # Baker ha muerto (cap. 5)
 SW_TELESCOPE = 185                                              # el Telescopio, conseguido (pasillo_events SW_PASS_SCOPE)
+SW_B2_SIDE = [213, 214]                                         # las armerias de detras del muro de la derecha de la zona sur, abiertas
 SW_B2_LASERS = [188, 190, 191]                                  # los rayos de la armeria del Telescopio han saltado: entra un guardia, cada vez
 LASER_GUARDS = { 121 => "Zulu", 122 => "November", 123 => "Omega" }   #   otro (MGBeams); vencidos los tres, se apagan (189)
 SW_B2_LASERS2 = [193, 194, 195]                                 # lo mismo en la armeria de nivel 2 (se puede entrar mucho antes: sus guardias,
@@ -97,6 +98,15 @@ def b2s_events
     c4_wall(ev, 35 + i * 3, x, yb - SY, graphic: "c4_wall_tall",                #   el hueco de arriba abajo; 100..108, el resto del hueco)
             blocks: (1..3).map { |k| [100 + (i * 3) + k - 1, yb - SY - k] })
   end
+  # las dos armerias de detras del muro de la derecha (MGS1: la B2-I, con la camara, de nivel 4; la B2-J, de nivel 6): puertas laterales
+  # (la corredera de la sala de tortura, en el hueco del tabique), con tarjeta
+  B2P["side_doors"].each_with_index do |(x, yb, lv), i|
+    card_door(ev, 110 + i * 2, x, yb - SY, lv, SW_B2_SIDE[i], nil, graphic: "door_side", gap: 1)
+  end
+  ev[114] = chest(114, 40, 41 - SY, B2S, ":CAMERA", "chest_ammo"); ev[115] = chest_side(115, 39, 41 - SY, B2S, 114)   # la camara, en su maletin
+  [[116, 43, 46, ":GREATBALL", 2],                                              # B2-I: municion -> Poke Balls
+   [117, 42, 54, ":POKEBALL", 3], [118, 44, 53, ":GREATBALL", 2], [119, 40, 56, ":ULTRABALL", 1],   # B2-J: su municion, las aturdidoras
+   [120, 40, 54, ":STUNGRENADE", 2], [121, 45, 56, ":CHAFFGRENADE", 2]].each { |id, x, y, it, n| ev[id] = item_ball(id, x, y - SY, it, n) }   #   y la chaff
   ev[49] = item_ball(49, 35, 47 - SY, ":SUPERPOTION")                          # al fondo del pasillo de la derecha (MGS1: la racion; desde el B2, la Doble)
   ev[50] = item_ball(50, 34, 41 - SY, ":REPEL", 2)                            # (zona de salvajes)
   # al entrar: el radar deja de funcionar (MGS1: el Jefe le avisó de las interferencias)

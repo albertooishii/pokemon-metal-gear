@@ -62,7 +62,7 @@ def card_door(ev, first_id, x, yb, level, sw, reader_id, graphic: "door_b1", gap
       proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{level}." })
   }
   leaf_door(ev, first_id, x, yb, graphic, sw, "Puerta", use, block_gap: gap, on_top: on_top, closes: closes)
-  ev[reader_id] = event(reader_id, "Puerta", x + 1, yb, [page(list: use), page(switch: sw)])   # (abierta: el lector ya no hace nada)
+  ev[reader_id] = event(reader_id, "Puerta", x + 1, yb, [page(list: use), page(switch: sw)]) if reader_id   # (abierta: el lector ya no hace nada)
 end
 
 # puerta corredera de los almacenes (hoja de una sola pieza que se mete en el muro hacia la derecha: door_slide)

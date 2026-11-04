@@ -672,6 +672,15 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   Flags = KeyItem
   Description = Cuerda larga y resistente, con su mosquetón. Sirve para bajar haciendo rápel.
+  #-------------------------------
+  [CAMERA]
+  Name = Cámara
+  NamePlural = Cámaras
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = ¡Toma fotos siempre que quieras! Apunta con la cruceta y dispara con el botón A.
 T
 cards = (1..7).map do |n|
   <<~C

@@ -5,9 +5,11 @@
 #   Granada chaff: 15 s de interferencias (camaras, puertas electronicas y el propio radar).
 #   Granada aturdidora: fogonazo; los guardias cercanos que lo vean quedan aturdidos.
 #   Prismaticos: camara libre con las teclas de direccion (salir: accion o cancelar).
+#   Camara (MGS1): el mismo visor libre, con el boton A hace una foto (a la carpeta Fotos del juego); en ciertos sitios sale un Pokemon
+#   fantasma en ella (como los fantasmas de las fotos de MGS1).
 # Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas. Una sola, como en MGS1: la nueva sustituye a la anterior.
 #===============================================================================
-[:CARDBOARDBOXA, :CARDBOARDBOXB, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES].each do |item|
+[:CARDBOARDBOXA, :CARDBOARDBOXB, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA].each do |item|
   ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
 end
 
@@ -40,6 +42,11 @@ ItemHandlers::UseInField.add(:CIGARETTES, proc { |_item|
 
 ItemHandlers::UseInField.add(:BINOCULARS, proc { |_item|
   MGBinoculars.use
+  next true
+})
+
+ItemHandlers::UseInField.add(:CAMERA, proc { |_item|
+  MGPhoto.use
   next true
 })
 
@@ -255,31 +262,103 @@ module MGBinoculars
   # Libre (sin target), siempre hacia donde mira Snake: lo que se ve por el visor empieza dos casillas por delante de el (AHEAD)
   # y no se acerca mas ni mira hacia atras: Snake no se ve a si mismo
   AHEAD = 2
+  def facing(p) = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }[p.direction]
   def use(target = nil, from: nil)
     w, h = Graphics.width, Graphics.height
-    p = $game_player; dx, dy = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }[p.direction]
+    p = $game_player; dx, dy = facing(p)
     $game_player.center(*(from || [p.x, p.y]))
     ahead(p, dx, dy, w, h) if !target
     vp, mask = build_mask
     pbSEPlay("GUI sel decision")
-    step = Game_Map::REAL_RES_X / 4
     loop do
-      Graphics.update; Input.update; pbUpdateSceneMap
-      $game_map.scroll_up(step)    if Input.press?(Input::UP)
-      $game_map.scroll_down(step)  if Input.press?(Input::DOWN)
-      $game_map.scroll_left(step)  if Input.press?(Input::LEFT)
-      $game_map.scroll_right(step) if Input.press?(Input::RIGHT)
-      mx = ($game_map.width - (w.to_f / Game_Map::TILE_WIDTH)) * Game_Map::REAL_RES_X     # sin salirse del mapa
-      my = ($game_map.height - (h.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
-      $game_map.display_x = $game_map.display_x.clamp(0, [mx, 0].max)
-      $game_map.display_y = $game_map.display_y.clamp(target ? -3 * Game_Map::REAL_RES_Y : 0, [my, 0].max)
-      ahead(p, dx, dy, w, h) if !target
+      look(p, dx, dy, w, h, !target)
       break if target ? centered?(*target) : (Input.trigger?(Input::BACK) || Input.trigger?(Input::USE))
     end
     return (@view = [vp, mask]; pbSEPlay("GUI sel decision"); pbWait(0.4)) if target
     pbSEPlay("GUI sel cancel")
     mask.bitmap.dispose; mask.dispose; vp.dispose
     $game_player.center($game_player.x, $game_player.y)
+  end
+
+  # un fotograma mirando con la cruceta; free: siempre por delante de Snake (si no, en escenas, se puede mirar un poco por encima del
+  # mapa: el cielo). Sin salirse del mapa (aunque, mirando hacia un borde cercano, no se llegue a ver tan por delante)
+  def look(p, dx, dy, w, h, free)
+    step = Game_Map::REAL_RES_X / 4
+    Graphics.update; Input.update; pbUpdateSceneMap
+    $game_map.scroll_up(step)    if Input.press?(Input::UP)
+    $game_map.scroll_down(step)  if Input.press?(Input::DOWN)
+    $game_map.scroll_left(step)  if Input.press?(Input::LEFT)
+    $game_map.scroll_right(step) if Input.press?(Input::RIGHT)
+    ahead(p, dx, dy, w, h) if free
+    mx = ($game_map.width - (w.to_f / Game_Map::TILE_WIDTH)) * Game_Map::REAL_RES_X
+    my = ($game_map.height - (h.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
+    $game_map.display_x = $game_map.display_x.clamp(0, [mx, 0].max)
+    $game_map.display_y = $game_map.display_y.clamp(free ? 0 : -3 * Game_Map::REAL_RES_Y, [my, 0].max)
+  end
+end
+
+#-------------------------------------------------------------------------------
+# Camara (MGS1): el visor de los prismaticos sin la mascara negra, con el encuadre; el boton A hace la foto (sin el visor ni el radar) y
+# la guarda en la carpeta Fotos del juego. Donde hay un evento "Fantasma(ESPECIE)" a la vista, en la foto (y solo en ella) sale ese
+# Pokemon, medio transparente (su miniatura, como en las visiones), como los fantasmas de las fotos de MGS1
+#-------------------------------------------------------------------------------
+module MGPhoto
+  DIR = "Fotos"
+  GHOST = /Fantasma\((\w+)\)/
+  INK = Color.new(140, 240, 170)                                     # (el verde del visor de los prismaticos)
+  module_function
+
+  def on? = !!@on
+  def use
+    w, h = Graphics.width, Graphics.height
+    p = $game_player; dx, dy = MGBinoculars.facing(p)
+    p.center(p.x, p.y); MGBinoculars.ahead(p, dx, dy, w, h)
+    @vp = Viewport.new(0, 0, w, h); @vp.z = 5300
+    @frame = Sprite.new(@vp); @frame.bitmap = Bitmap.new(w, h); pbSetSmallFont(@frame.bitmap); draw_frame(_INTL("CÁMARA"))
+    @on = true; seen = p.transparent; p.transparent = true                # (en primera persona, como en MGS1: Snake no sale)
+    pbSEPlay("GUI sel decision")
+    loop do
+      MGBinoculars.look(p, dx, dy, w, h, true)
+      draw_frame(_INTL("CÁMARA")) if @saved && System.uptime > @saved
+      break if Input.trigger?(Input::BACK)
+      shoot if Input.trigger?(Input::USE)
+    end
+    pbSEPlay("GUI sel cancel")
+    @on = false; @saved = nil; @frame.bitmap.dispose; @frame.dispose; @vp.dispose
+    p.transparent = seen; p.center(p.x, p.y)
+  end
+
+  def draw_frame(label)                                              # las cuatro esquinas del encuadre y la cruz del centro
+    b = @frame.bitmap; b.clear; w, h = b.width, b.height
+    c = Color.new(230, 240, 235, 200); x0, y0, x1, y1, l = 56, 40, w - 56, h - 56, 26
+    [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].each do |x, y, sx, sy|
+      b.fill_rect(sx > 0 ? x : x - l, sy > 0 ? y : y - 4, l, 4, c); b.fill_rect(sx > 0 ? x : x - 4, sy > 0 ? y : y - l, 4, l, c)
+    end
+    cx, cy = w / 2, (y0 + y1) / 2
+    b.fill_rect(cx - 10, cy - 1, 7, 2, c); b.fill_rect(cx + 4, cy - 1, 7, 2, c); b.fill_rect(cx - 1, cy - 10, 2, 7, c); b.fill_rect(cx - 1, cy + 4, 2, 7, c)
+    pbDrawTextPositions(b, [[label, w / 2, h - 30, :center, INK, Color.new(0, 30, 10)]])
+  end
+
+  def shoot
+    @vp.visible = false; Graphics.update                              # (la foto, sin el visor ni el radar)
+    b = Graphics.snap_to_bitmap; ghosts(b)
+    Dir.mkdir(DIR) if !File.directory?(DIR)
+    base = File.join(DIR, Time.now.strftime("foto_%Y%m%d_%H%M%S")); file = "#{base}.png"; k = 1
+    file = "#{base}_#{k += 1}.png" while File.exist?(file)
+    b.to_file(file); b.dispose
+    @vp.visible = true
+    pbSEPlay("Camara de fotos"); $game_screen.start_flash(Color.new(255, 255, 255, 230), 12)
+    draw_frame(_INTL("FOTO GUARDADA")); @saved = System.uptime + 1.2
+  end
+
+  def ghosts(b)
+    $game_map.events.each_value do |e|
+      next if !(m = e.name.match(GHOST))
+      bmp = RPG::Cache.character("Followers/#{m[1]}", 0) rescue next
+      fw, fh = bmp.width / 4, bmp.height / 4; sx, sy = e.screen_x, e.screen_y
+      next if sx + fw / 2 < 0 || sx - fw / 2 > b.width || sy < 0 || sy - fh > b.height
+      b.blt(sx - fw / 2, sy - fh, bmp, Rect.new(0, 0, fw, fh), 110)
+    end
   end
 end
 

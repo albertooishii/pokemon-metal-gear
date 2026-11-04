@@ -420,11 +420,12 @@ class Floor:
     # mitad en el hueco (como en las de abajo: se sale pulsando hacia la pared desde el, sin meterse en el hueco); en la mitad de fuera
     # del hueco, el paso que se pierde en la oscuridad. Entre dos salas del mismo mapa (to: el suelo de la de al lado, que se ve y se
     # pisa por el hueco), sin felpudo. La corredera y su piloto: un evento en el hueco (la hoja, en su mitad de fuera: tools/door_side.py)
-    def side_exit(self, x, y, tex, left=False, rows=3, to=None):
+    def side_exit(self, x, y, tex, left=False, rows=3, to=None, w=1, top=False):   # (w: el grosor del muro; con to, de una sala a otra del
+                                                                                #   mapa; top: con la tapa, en la linea de un muro que la lleva)
         from hangar_rooms import Room
-        R = self.R; X0, X1 = x * A, (x + 1) * A; W0 = y - rows; hole = {(x, y), (x, y + 1)}; inner = x + 1 if left else x - 1
+        R = self.R; X0, X1 = x * A, (x + w) * A; W0 = y - rows; hole = cells(x, y, x + w - 1, y + 1); inner = x + 1 if left else x - 1
         self.d.rectangle((X0, W0 * A, X1 - 1, (y + 2) * A - 1), fill=(0, 0, 0, 0))   # (fuera la tapa del muro)
-        self.cap_cells -= cells(x, W0, x, y + 1)                                    # (sin prioridad: no tapa a quien esta delante, ni la hoja)
+        self.cap_cells -= cells(x, W0, x + w - 1, y + 1)                            # (sin prioridad: no tapa a quien esta delante, ni la hoja)
         if to is not None: self.paint(hole, to); self.blocked -= hole
         else:
             self.paint(hole, tex); h = A // 2                                       # (el umbral: el suelo de la sala)
@@ -433,7 +434,7 @@ class Floor:
                 R(xx, y * A, xx + 1, (y + 2) * A, lerp("#2a3236", "#0b0e12", k / (h - 1)))
             MX0 = min(x, inner) * A + h                                             # el felpudo, mitad y mitad
             Room.mat(self, MX0, y * A + 2, MX0 + A, (y + 2) * A - 2, vertical=True)
-        self.face(x, x, y - 1, "steel", top=False, rows=rows)                       # (con su sombra en el hueco)
+        self.face(x, x + w - 1, y - 1, "steel", top=top, rows=rows)                 # (con su sombra en el hueco)
         R(X0, (y + 2) * A, X1, (y + 2) * A + 2, CAP_EDGE)                           # canto de arriba del muro de debajo
 
     # mesa del vigilante (MGS1: la del B1 y la de Johnny), w casillas de ancho y 2 de fondo: el portatil de frente (de Pokemon Anil, en gris
@@ -509,9 +510,10 @@ class Floor:
         return 1
 
     # =============================== GUARDAR ===============================
-    def save(self, name, tsname, walk, extra_tiles=None, extra=None, rows=None, swaps=None, gswaps=None):   # rows: (desde, hasta) para guardar solo esas
+    def save(self, name, tsname, walk, extra_tiles=None, extra=None, rows=None, swaps=None, gswaps=None, width=None):   # rows: (desde, hasta) para guardar solo esas
         # filas como mapa; swaps: {nombre: (x, y, baldosa)}, otra version de la capa de objetos de una casilla (con sus mismos
-        # atributos) que pone un evento (p. ej. sin los cables); su id en "extra" (-1: vacia); gswaps, lo mismo con el suelo
+        # atributos) que pone un evento (p. ej. sin los cables); su id en "extra" (-1: vacia); gswaps, lo mismo con el suelo; width: solo las
+        # primeras columnas
         tiles, attrs, index = [], [], {}
         def add(t, at):
             if t.shape[2] == 3: t = np.dstack([t, np.full((A, A), 255, np.uint8)])
@@ -519,7 +521,7 @@ class Floor:
             k = (t.tobytes(), at)
             if k not in index: index[k] = len(tiles); tiles.append(t); attrs.append(at)
             return index[k]
-        OBJ = np.asarray(self.obj); AIR = np.asarray(self.air); UP = np.asarray(self.up); FRONT = np.asarray(self.front); W, G = self.W, self.G
+        OBJ = np.asarray(self.obj); AIR = np.asarray(self.air); UP = np.asarray(self.up); FRONT = np.asarray(self.front); W, G = width or self.W, self.G
         y0, y1 = rows or (0, self.H); H = y1 - y0
         layers = [[[-1] * W for _ in range(H)] for _ in range(3)]
         def obj_attr(x, y):                                                     # (paso, prioridad) de la capa de objetos de una casilla
@@ -561,7 +563,7 @@ class Floor:
         for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
         ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + tsname + ".png")
         json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": tsname, "extra": extra}, open(OUT + f"{name}_blocks.json", "w"))
-        prev = np.zeros((H * A, self.AW, 3), np.uint8)
+        prev = np.zeros((H * A, W * A, 3), np.uint8)
         for li in (0, 2, 1):                                                # (lo del aire y la barandilla del 2F, encima de todo)
             for y in range(H):
                 for x in range(W):
@@ -569,5 +571,5 @@ class Floor:
                     if v < 0: continue
                     t = tiles[v]; al = t[..., 3:4] / 255.0; dst = prev[y * A:(y + 1) * A, x * A:(x + 1) * A]
                     dst[:] = (t[..., :3] * al + dst * (1 - al)).astype(np.uint8)
-        Image.fromarray(prev).resize((self.AW * 2, H * A * 2), Image.NEAREST).save(OUT + f"{name}_preview.png")
+        Image.fromarray(prev).resize((W * A * 2, H * A * 2), Image.NEAREST).save(OUT + f"{name}_preview.png")
         return len(tiles)
