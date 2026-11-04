@@ -1,30 +1,42 @@
 #===============================================================================
-# Pokemon Metal Gear: la Torre de comunicaciones A (MGS1, cap. 18 "Ascension"). Al coger la cuerda, la camara de la base ve a Snake y
-# salta la alarma: entran soldados por el pasillo de la llegada y la unica salida es subir. La planta baja y los pisos comparten la
-# alerta (MGAlert::GROUPS, sigilo.rb) y, mientras dure, al llegar a un piso, unos segundos despues sube detras uno de los que le
-# persiguen por la misma escalera (los eventos "Perseguidor" del mapa de los pisos, cada uno una vez; tools/torreA_events.rb).
+# Pokemon Metal Gear: la Torre de comunicaciones A (MGS1, cap. 18 "Ascension"). La camara de la base ve a Snake al salir por la puerta 6
+# (MGS1: al coger la cuerda) y salta la alarma, que se queda en rojo hasta el tejado (MGAlert.hold!; la planta baja y los pisos la comparten:
+# MGAlert::GROUPS, sigilo.rb; su interruptor la vuelve a poner al cargar la partida y se apaga en el tejado). Mientras dura, al llegar a cada
+# piso subiendo, unos segundos despues suben detras de el por la misma escalera los de ese piso, uno o dos a la vez (combate doble:
+# combate_doble.rb): los eventos "Perseguidor(piso)" del mapa de los pisos, cada uno una vez (tools/torreA_events.rb).
 #===============================================================================
 module MGChase
-  DELAY = 3.0                                                     # segundos hasta que aparece el que sube detras
+  DELAY = 3.0                                                     # segundos hasta que suben detras
+  ALARM_SW, MAPS, ROOF = 212, [101, 102], 103                     # (SW_TA_ALARM; la planta baja y los pisos; el tejado)
   module_function
 
-  def arrive(x, y)                                                # (lo llaman las escaleras al llegar: la casilla por donde se sale de ella)
-    @pending = MGAlert.phase == :alert ? [$game_map.map_id, x, y, System.uptime + DELAY] : nil
+  def arrive(x, y, floor)                                         # (lo llaman las escaleras que suben al llegar: la casilla por donde se sale
+    @pending = MGAlert.phase == :alert ? [$game_map.map_id, x, y, floor, System.uptime + DELAY] : nil   #   de ella)
+  end
+
+  def alarm
+    return if !$game_switches&.[](ALARM_SW) || !$game_map
+    return $game_switches[ALARM_SW] = false if $game_map.map_id == ROOF
+    MGAlert.hold!(se: false) if MAPS.include?($game_map.map_id) && MGAlert.phase == :normal
   end
 
   def update
+    alarm
     return if !@pending || $game_system.map_interpreter.running? || $game_temp.message_window_showing
-    map, x, y, t = @pending
+    map, x, y, floor, t = @pending
     return @pending = nil if map != $game_map.map_id || MGAlert.phase == :normal
     return if System.uptime < t
     @pending = nil
-    ev = $game_map.events.values.find do |e|
-      e.name[/Perseguidor/] && !$game_self_switches[[map, e.id, "D"]] && !$game_self_switches[[map, e.id, "A"]]
+    group = $game_map.events.values.select do |e|
+      e.name.include?("Perseguidor(#{floor})") && !$game_self_switches[[map, e.id, "D"]] && !$game_self_switches[[map, e.id, "A"]]
     end
-    return if !ev
-    $game_self_switches[[map, ev.id, "D"]] = true; $game_map.need_refresh = true; $game_map.refresh
-    ev.moveto(x, y); ev.turn_down
-    MGAlert.alert!; ev.mg_guard_alert                             # (sube corriendo y va a por el)
+    return if group.empty?
+    group.each { |ev| $game_self_switches[[map, ev.id, "D"]] = true }
+    $game_map.need_refresh = true; $game_map.refresh
+    group.each_with_index do |ev, i|                              # (por la escalera: en medio, o los dos a los lados)
+      ev.moveto(x + (group.size == 1 ? 0 : (i * 2) - 1), y); ev.turn_down
+    end
+    MGAlert.alert!; group.each(&:mg_guard_alert)                  # (suben corriendo y van a por el)
   end
 end
 

@@ -4,12 +4,12 @@ Como las torres de Pokemon: cada piso, un mapa del tamano de la planta baja, uni
 piso (pasarela.stairs_front_up / stairs_front_down, de frente: la que sube, hasta lo alto de la pared; la que baja, un hueco en el
 suelo que sigue por un paso bajo la pared; se entra por abajo), en zigzag
 (la que sube de un piso y la que baja del de encima, en el mismo sitio; la otra, al otro lado):
-  - La planta baja (torrea_base): se llega del Pasillo subterraneo (su puerta 6) por abajo a la derecha; un pasillo estrecho sube a la
-    sala de la municion (arriba a la derecha) y su puerta de nivel 6 (en su muro de delante) baja a la base de la torre: el hueco del
-    montacargas (roto: la cabina, al fondo), los bidones, la caja de la Cuerda de escalada contra la pared izquierda (y encima, su camara)
-    y, al fondo a la izquierda, la escalera que sube.
+  - La planta baja (torrea_base): se llega del Pasillo subterraneo (su puerta 6) por abajo a la derecha; un pasillo estrecho sube al de
+    arriba, de lado a lado (la sala de la municion y, de camino, la caja de la Cuerda de escalada), y la puerta de nivel 6 de su muro baja a
+    la base de la torre: el hueco del montacargas (roto: la cabina, al fondo) en medio, los bidones, la camara en la pared izquierda y,
+    contra el muro, a la derecha, la escalera que sube.
   - Los pisos 1-5 (torrea_pisos: los cinco en un mapa, como la Torre Pokemon de Anil): suelo de rejilla, el hueco del montacargas (en el
-    mismo sitio que el de abajo), la escalera que baja y la que sube, en las esquinas de arriba, y un pequeno laberinto de obra; en el 3,
+    mismo sitio en todos los pisos), la escalera que baja y la que sube, en las esquinas de arriba, y un pequeno laberinto de obra; en el 3,
     a la derecha, la puerta helada de la pasarela entre las torres; en el 5, en vez de la que sube, la escalerilla al tejado.
   - El tejado (torrea_tejado).
 Salida en work/blocks/torrea_*. Uso: python3 tools/blocks/torreA_blocks.py"""
@@ -92,24 +92,31 @@ def cast_on(F, floor):                                                          
     barandilla.cast(lambda: F.obj, ground)
 
 # =============================== LA PLANTA BAJA ===============================
+# se llega del Pasillo por abajo a la derecha y se sube por su pasillo al de arriba, el de la sala de la municion, que llega por encima del
+# muro de la puerta 6 hasta ella (MGS1: en ese tramo, la cuerda); a su izquierda, la estructura de la torre, maciza. La puerta, en la
+# columna 6, baja a la base de la torre: el hueco del montacargas en medio, los bidones y, contra el muro, a la izquierda, la escalera que
+# sube (se mete en la estructura). La camara, en la pared derecha de la base, vigila el muro por fuera (la salida de la puerta): da la
+# alarma (torreA_events.rb)
 W, H = 21, 18
-HALL = cells(1, 3, 12, 16) | cells(13, 10, 16, 16)                              # la base de la torre (en L, bajo la sala de la municion)
-AMMO = cells(14, 3, 19, 6)                                                      # la sala de la municion
-CORR = cells(18, 7, 19, 16)                                                     # el pasillo de la llegada
+DOOR6 = (6, 8)                                                                  # la puerta de nivel 6 (pie): su muro, de lado a lado (cara: filas 6-8)
+WALL_Y = DOOR6[1]
+TOP = cells(DOOR6[0], 3, 19, 5)                                                 # arriba: el pasillo de la sala de la municion, hasta la puerta
+BLOCK = (0, DOOR6[0] - 1, 0, WALL_Y - 3)                                        # a su izquierda, la estructura de la torre, maciza (x0, x1, y0, y1)
+CORR = cells(18, 6, 19, 16)                                                     # el pasillo de la llegada (sube por la derecha)
+HALL = cells(1, WALL_Y + 1, 16, 16)                                             # la base de la torre
 ENTRY = (18, 19)                                                                # la llegada del Pasillo (fila 16; se sale pulsando abajo)
-DOOR6 = (14, 9)                                                                 # la puerta de nivel 6 (en el muro de delante de la sala; pie)
-UP = 1                                                                          # la escalera que sube (columnas 1-3, hacia la izquierda: en la esquina)
-PIT = (5, 8, 7, 9)                                                              # el hueco del montacargas (x0, x1, y0, y1)
-DRUMS = [(9, 12), (11, 12)]                                                     # los bidones (x, fila de arriba)
-ROPE, CAM = (1, 12), (1, 9)                                                     # la caja de la cuerda y su camara (en la pared izquierda)
-BACK = cells(15, 7, 17, 8)                                                      # tras el muro de delante de la sala (y la punta del muro del
-                                                                                #   pasillo): se va pegado a el por dentro, tapado
+UP = (1, WALL_Y + 1)                                                            # la escalera que sube (columnas 1-3), contra el muro
+PIT = (7, 10, 11, 13)                                                           # el hueco del montacargas (x0, x1, y0, y1), centrado en la base
+DRUMS = [(12, 13), (14, 13)]                                                    # los bidones (x, fila de arriba)
+ROPE, CAM = (9, 3), (16, WALL_Y + 1)                                            # la caja de la cuerda (contra el fondo del pasillo de arriba,
+                                                                                #   de camino a la puerta) y la camara (pared derecha de la base)
+BACK = cells(DOOR6[0] + 1, WALL_Y - 2, 17, WALL_Y - 1)                          # tras el muro: se va pegado a el por dentro, tapado
 
 F = Floor(W, H); R = F.R
-F.paint(HALL | CORR | AMMO | cells(14, 7, 17, 9), SLAB)                          # (todo baldosa; el de la sala sigue bajo su muro: se ve por la puerta)
-F.face(1, 12, 2, "steel", top=False); F.face(14, 19, 2, "steel", top=False)     # los muros del fondo
-F.face(13, 16, 9, "steel", top=True)                                            # el muro de delante de la sala (lo ve la base), con la puerta 6
-F.caps([(0, 0, 0, H - 1), (20, 20, 0, H - 1), (13, 13, 0, 6), (17, 17, 7, 16)])
+F.paint(TOP | CORR | HALL | BACK | cells(DOOR6[0], WALL_Y - 2, DOOR6[0], WALL_Y), SLAB)   # (todo baldosa: tambien bajo el muro, lo que se ve
+F.face(DOOR6[0], 19, 2, "steel", top=False)                                    #   por la puerta)          el muro del fondo
+F.face(1, 17, WALL_Y, "steel", top=True)                                        # el de la puerta 6 (lo ve la base; con la esquina del pasillo)
+F.caps([BLOCK, (0, 0, BLOCK[3] + 1, H - 1), (20, 20, 0, H - 1), (17, 17, WALL_Y + 1, 16)])
 GAPS = F.door_gaps([DOOR6])
 F.behind |= BACK; F.blocked -= BACK
 Room.plaque(F, DOOR6[0] * A + 4, (DOOR6[1] - 2) * A + 2, 6)
@@ -124,13 +131,14 @@ shaft(F, px0 * A, (px1 + 1) * A, py0 * A, (py1 + 1) * A, 3, cabin=True)
 rails_ring(F, px0 * A, (px1 + 1) * A, py0 * A, (py1 + 1) * A)
 F.blocked |= cells(px0, py0, px1, py1)
 put_drums(F, DRUMS)                                                             # los bidones
-# la sala de la municion: cajas de municion y de acero contra el fondo
+# la sala de la municion (a la derecha del pasillo de arriba): cajas de municion y de acero contra el fondo; y la caja de la cuerda, su sombra
 Room.ammo_boxes(F, 14, 3, 2); Room.steel_boxes(F, 18, 3, 2)
-cast_on(F, (HALL | CORR | AMMO) - cells(px0, py0, px1, py1))                     # (no en el hueco)
-UP_CELLS = put_up(F, UP)                                                        # la escalera que sube (despues de las sombras: no le caen)
-WALK = {c for c in HALL | CORR | AMMO | GAPS | BACK | set(UP_CELLS) if c not in F.blocked}
+F.shadow((ROPE[0] + 1) * A - 15, (ROPE[1] + 1) * A - 1, (ROPE[0] + 1) * A + 15, 6)
+cast_on(F, (TOP | CORR | HALL) - cells(px0, py0, px1, py1))                      # (no en el hueco)
+UP_CELLS = put_up(F, *UP)                                                       # la escalera que sube (despues de las sombras: no le caen)
+WALK = {c for c in TOP | CORR | HALL | GAPS | BACK | set(UP_CELLS) if c not in F.blocked}
 n = F.save("torrea_base", "Shadow Moses Torre A Base", WALK)
-json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP + 1, 6], "rope": list(ROPE),
+json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP[0] + 1, UP[1] + 3], "rope": list(ROPE),
            "camera": list(CAM), "pit": list(PIT)}, open(OUT + "torrea_base_points.json", "w"))
 print(f"torrea_base: {n} tiles, {len(WALK)} casillas transitables")
 
@@ -140,6 +148,8 @@ print(f"torrea_base: {n} tiles, {len(WALK)} casillas transitables")
 # un piso, donde la que sube del de abajo; la que sube, en la otra esquina. Cada piso, un pequeno laberinto con el material de obra de B/N
 # (obra.py), los pilares de celosia, cajas y bidones; el hueco del montacargas, donde el de la planta baja
 FW, FH, GAP = 21, 18, 2
+PIT_UP = (5, 8, 7, 9)                                                           # su hueco del montacargas (el de la planta baja estaba ahi; los
+px0, px1, py0, py1 = PIT_UP                                                     #   laberintos, hechos alrededor)
 ORIGIN = {1: (0, 0), 2: (1, 0), 3: (2, 0), 4: (0, 1), 5: (1, 1)}               # piso -> (columna, fila) en la cuadricula
 STAIRS = {1: ("l", "r"), 2: ("r", "l"), 3: ("l", "r"), 4: ("r", "l"), 5: ("l", None)}   # piso -> (la que baja, la que sube)
 SX = {"l": 1, "r": 17}
@@ -206,7 +216,7 @@ for k, (dn, upside) in STAIRS.items():
     F.paint(FLOOR, GRATE); F.face(ox + 1, ox + 19, oy + 2, "steel", top=False)
     F.caps([(ox, ox, oy, oy + 17), (ox + 20, ox + 20, oy, oy + 17)]); bottom_wall(F, ox, ox + 20, oy + 17)
     F.blocked |= cells(ox + 1, oy, ox + 19, oy + 2)
-    sx0, sy0 = (px0 + ox) * A, (py0 + oy) * A                                   # el hueco del montacargas, donde el de la planta baja
+    sx0, sy0 = (px0 + ox) * A, (py0 + oy) * A                                   # el hueco del montacargas
     shaft(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A, k)
     rails_ring(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A); F.blocked |= cells(px0 + ox, py0 + oy, px1 + ox, py1 + oy)
     maze(F, MAZES[k], ox, oy)

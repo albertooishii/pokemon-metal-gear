@@ -227,9 +227,10 @@ module MGAlert
   end
 
   # Alerta de escena (p. ej. los pesados que entran en el bloque de celdas): suena la alarma y el radar marca 99.99
-  # aunque no haya guardias que te persigan, hasta MGAlert.release, que pasa a evasion y acaba sola.
-  def hold!
-    pbSEPlay("MGS alert"); alert!; @scripted = :alert; @alert_until = System.uptime + ALERT_TIME
+  # aunque no haya guardias que te persigan, hasta MGAlert.release, que pasa a evasion y acaba sola (o hasta salir del mapa o de su
+  # grupo: la de la Torre A, hasta el tejado). se: sin la alarma (al volver a ponerla, p. ej. al cargar la partida)
+  def hold!(se: true)
+    pbSEPlay("MGS alert") if se; alert!; @scripted = :alert; @alert_until = System.uptime + ALERT_TIME
   end
 
   def scripted? = !@scripted.nil?

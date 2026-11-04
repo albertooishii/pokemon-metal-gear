@@ -112,6 +112,30 @@ module MGPause
             "Snake: No tengo ni idea.",
             "¿Una trampa?",
             "Snake: Podría ser. Pero de momento, tendré que confiar en él..."] }]]
+  # la Torre de Comunicaciones A (planta baja, pisos y tejado): lo que dicen dentro (los textos del juego, referencias/mgs_textos_es/cd1_radio.txt),
+  # antes que cualquier otra de la historia (van las primeras de STORY_CALLS). Con la alarma, que suba al tejado; tras la puerta helada (su
+  # llamada de Otacon: torreA_events.rb), lo de la pasarela; si no, lo de la torre
+  TOWER_A = [101, 102, 103]
+  def self.tower? = TOWER_A.include?($game_map&.map_id)
+  TOWER_CALLS = [
+    [-> { tower? && $game_switches[212] }, {
+      campbell: ["Snake, tendrá que usar la pasarela sobre el tejado. ¡Suba allí ahora!",
+                 "Snake: Para usted es fácil decirlo..."] }],
+    [-> { $game_map&.map_id == 102 && $game_self_switches[[102, 38, "A"]] }, {   # (la puerta helada: ya la ha probado)
+      campbell: ["¿La puerta de la pasarela no se abre, eh?",
+                 "Snake: No. ¿Se le ocurre algo?",
+                 "Por qué no le pregunta a Emmerich.",
+                 "Un momento, Snake. Según estas fotos de satélite que consiguió Mei Ling, parece ser que también hay una pasarela en el tejado.",
+                 "Puede usarla para llegar al otro lado.",
+                 "Mei Ling: Ten cuidado, Snake."],
+      otacon: ["No funciona, Snake. Por lo visto esa puerta está congelada. La única manera de abrirla es hacerla explotar desde fuera.",
+               "Snake, también hay una pasarela en el tejado. Esa es la que deberías usar."] }],
+    [-> { tower? }, {
+      campbell: ["La ruta por tierra está bloqueada por un glaciar. Suba a la Torre de Comunicaciones para sortearlo.",
+                 "La Torre de Comunicaciones consiste en la torre A y la torre B. Ahora está en la torre A. Para llegar a la torre B, deberá usar la pasarela exterior."],
+      otacon: ["Ten cuidado. Siempre hay muchos soldados vigilando la Torre de Comunicaciones.",
+               "La pasarela está exactamente entre las Torres de Comunicaciones. Ve hacia allí."] }]]
+
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
   # Otacon (se va con el camuflaje) y hasta encontrar a Meryl en el B1 (MGS1)
   # Otacon, desde la celda, ya en camino (MGS1: tras su primera llamada y despues de la segunda tortura)
@@ -119,7 +143,7 @@ module MGPause
                    "Me dirijo hacia tu posición. ¿Puedes tranquilizarte?",
                    "Snake: Estoy tranquilo. Pero no sé cómo matar el tiempo.",
                    "De acuerdo. Estaré ahí en cuanto pueda."]
-  STORY_CALLS = [
+  STORY_CALLS = TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
     [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja

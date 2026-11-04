@@ -269,42 +269,32 @@ Pokemon = SNEASEL,28
 #-------------------------------
 [GENOMESOLDIER,Iota]
 LoseText = Arriba no hay salida, ¿lo sabías?
-Pokemon = VOLTORB,28
 Pokemon = MACHOKE,29
 #-------------------------------
 [GENOMESOLDIER,Mu]
 LoseText = Sube, sube... Arriba te esperan más.
 Pokemon = ELEKID,29
-Pokemon = GOLBAT,28
 #-------------------------------
 [GENOMESOLDIER,Nu]
 LoseText = ¡Uf! Tantas escaleras... y para esto.
 Pokemon = MAGNETON,30
+Pokemon = GOLBAT,29
 #-------------------------------
 [GENOMESOLDIER,Xi]
 LoseText = No me quedan fuerzas ni para subir otro tramo.
-Pokemon = SNEASEL,29
-Pokemon = ELEKID,29
+Pokemon = SNEASEL,30
 #-------------------------------
 [GENOMESOLDIER,Pi]
 LoseText = Te he seguido piso a piso... y aun así.
-Pokemon = MACHOKE,30
-Pokemon = VOLTORB,29
-#-------------------------------
-[GENOMESOLDIER,Rho]
-LoseText = Me dijeron que esperara aquí. Nadie dijo nada de esto.
-Pokemon = MAGNEMITE,29
-Pokemon = GOLBAT,29
+Pokemon = VOLTORB,30
 #-------------------------------
 [GENOMESOLDIER,Tau]
 LoseText = Este frío se mete hasta en las Poké Ball...
-Pokemon = MAGNETON,30
-Pokemon = MACHOKE,30
+Pokemon = MAGNETON,31
 #-------------------------------
 [GENOMESOLDIER,Phi]
 LoseText = ¿Al tejado? Allí arriba no tienes adónde ir.
 Pokemon = ELECTABUZZ,31
-Pokemon = SNEASEL,30
 #-------------------------------
 [OCELOT,Ocelot]
 LoseText = Mmm, no está nada mal...

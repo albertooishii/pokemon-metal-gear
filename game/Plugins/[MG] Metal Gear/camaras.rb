@@ -93,15 +93,20 @@ module MGCamera
     return if $game_system.map_interpreter.running? || $game_player.move_route_forcing || $game_temp.message_window_showing
     return if (@cool || 0) > System.uptime
     cameras.each do |c|
+      next if (sw = c.mg_camera_alarm) && $game_switches[sw]                      # (la de la alarma, ya dada)
       next if MGLevel.map? && c.mg_camera_upper? != MGLevel.upper?($game_player)   # (otro piso)
       next if c.mg_camera_tag?("torreta") && !MGPokeRun.active?                    # (las torretas del pasillo electrificado: solo vigilan el
       next if !cells(c).include?([$game_player.x, $game_player.y])                #   recorrido del Pokemon; si lo ven, vuelve con Snake)
       next MGPokeRun.caught if c.mg_camera_tag?("torreta")
       @cool = System.uptime + 3
       $scene.spriteset(c.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, c.x, c.y, true, 3)
-      pbSEPlay("MGS alert")
-      MGAlert.guards.each(&:mg_guard_report)
-      MGAlert.alert!
+      if sw                                                                        # la de la Torre A: su interruptor y la alerta, que se
+        $game_switches[sw] = true; $game_map.need_refresh = true; MGAlert.hold!    #   queda (torre.rb)
+      else
+        pbSEPlay("MGS alert")
+        MGAlert.guards.each(&:mg_guard_report)
+        MGAlert.alert!
+      end
       break
     end
   end
@@ -113,6 +118,10 @@ class Game_Event
   def mg_camera_off? = mg_camera_tag?("apagada")
   def mg_camera_upper? = mg_camera_tag?("arriba")
   def mg_camera_side = mg_camera_tag?("oeste") ? -1 : mg_camera_tag?("este") ? 1 : nil   # (en un muro lateral: hacia donde mira)
+  def mg_camera_alarm                                                # (la que da la alarma: su interruptor)
+    c = @page&.list&.find { |cm| cm.code == 108 && cm.parameters[0].to_s.start_with?("alarma ") }
+    c && c.parameters[0][/\d+/].to_i
+  end
 
   # La camara mira hacia donde barre: fila del charset = postura (2 de frente, 4 izquierda, 6 derecha; en un muro lateral, 2 abajo, 4 de frente, 8 arriba)
   alias __mg_camera_ev_update update unless method_defined?(:__mg_camera_ev_update) || private_method_defined?(:__mg_camera_ev_update)
