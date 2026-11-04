@@ -1,10 +1,14 @@
 """Material de obra (el de la construccion de Pokemon B/N, PkmnBlackWhiteSet 24040-24585: vigas de acero con oxido y la valla de reja),
 en el acero apagado de MGS (pasarela.TS, RUST), para los laberintos de los pisos de la Torre A. Pintan en un sotano.Floor (px de arte,
-16 por casilla) y bloquean su casilla; lo que sube por encima tapa a quien pasa por detras (F.high):
-  beam_post(F, x, y): la viga en pie de B/N (sus pixeles, mas grisaceos), en una casilla
+16 por casilla). Lo tumbado en el suelo bloquea todas las casillas que pisa; lo de pie, la suya, y lo que sube por encima tapa a
+quien pasa por detras (F.high):
+  beam_post(F, x, y): la viga larga de B/N (sus pixeles, mas grisaceos), tumbada en el suelo a lo largo (de arriba abajo: 4 casillas,
+    la de abajo en y); bloquea todas las que ocupa
   girders(F, x, y, w, stack): las vigas tumbadas de B/N, una encima de otra (w casillas de largo, una de fondo)
-  posts_crossed(F, x, y) / girder_crossed(F, x, y): las de B/N con otra viga cruzada encima (dos casillas / cinco)
-  hazard_post / cone / barrier(F, x, y): lo de peligro de la obra de B/N (poste de rayas, cono y caballete de dos casillas)
+  posts_crossed(F, x, y): las dos vigas largas tumbadas con otra cruzada encima (B/N): 2x5 casillas (las de abajo, en y), todas bloqueadas
+  girder_crossed(F, x, y): la viga tumbada de lado con otra cruzada encima (cinco casillas)
+  hazard_post / cone / barrier(F, x, y): lo de peligro de la obra de B/N (la senal de rayas, apoyada en el suelo: sus dos casillas
+    bloqueadas; el cono y el caballete de dos casillas)
   fence(F, x, y, w): valla de obra de reja (rombos: se ve el suelo a traves), de w casillas, con sus postes"""
 import random
 from pasarela import RUST
@@ -41,26 +45,30 @@ def _bw(name):
         _cache[name] = Image.fromarray(c.clip(0, 255).astype(np.uint8), "RGBA")
     return _cache[name]
 
-def beam_post(F, x, y):                                                         # la viga en pie de B/N, en su casilla (su pie, abajo)
+def beam_post(F, x, y):                                                         # la viga larga de B/N, tumbada a lo largo (acaba en y)
     im = _bw("post"); X0 = x * A + (A - im.width) // 2; Y0 = (y + 1) * A - 1 - im.height
     F.shadow(X0, (y + 1) * A - 1, X0 + im.width, h=4); F.obj.alpha_composite(im, (X0, Y0))
-    F.block(x, y, 1, 1); F.high |= {(x, y - k) for k in range(1, (im.height + A - 1) // A)}
+    _lying(F, x, y, 1, im.height)
 
-def posts_crossed(F, x, y):                                                     # las dos vigas en pie con otra cruzada encima (B/N), en dos
-    im = _bw("posts_x"); X0 = x * A + (2 * A - im.width) // 2; Y0 = (y + 1) * A - 1 - im.height   #   casillas
+def _lying(F, x, y, w, h):                                                      # (tumbado en el suelo: bloquea todas las casillas que pisa)
+    n = (h + A - 1) // A; F.block(x, y - n + 1, w, n)
+
+def posts_crossed(F, x, y):                                                     # las dos vigas largas tumbadas con otra cruzada encima (B/N)
+    im = _bw("posts_x"); X0 = x * A + (2 * A - im.width) // 2; Y0 = (y + 1) * A - 1 - im.height
     F.shadow(X0, (y + 1) * A - 1, X0 + im.width, h=4); F.obj.alpha_composite(im, (X0, Y0))
-    F.block(x, y, 2, 1); F.high |= {(x + i, y - k) for i in (0, 1) for k in range(1, (im.height + A - 1) // A)}
+    _lying(F, x, y, 2, im.height)
 
 def girder_crossed(F, x, y):                                                    # la viga tumbada con otra cruzada encima (B/N), en cinco
     im = _bw("beam_x"); X0, Y0 = x * A + 2, (y + 1) * A - 1 - im.height         #   casillas
     F.shadow(X0, (y + 1) * A - 1, X0 + 56, h=4); F.obj.alpha_composite(im, (X0, Y0))
     F.block(x, y, 5, 1); F.high |= {(x + i, y - 1) for i in range(5)}
 
-def _put(F, name, x, y, w=1):                                                   # una pieza de B/N en w casillas (centrada; su pie, abajo)
+def _put(F, name, x, y, w=1, lying=False):                                      # una pieza de B/N en w casillas (centrada; su pie, abajo)
     im = _bw(name); X0 = x * A + (w * A - im.width) // 2; Y0 = (y + 1) * A - im.height
-    F.obj.alpha_composite(im, (X0, Y0)); F.block(x, y, w, 1)
-    F.high |= {(x + i, y - k) for i in range(w) for k in range(1, (im.height + A - 1) // A)}
-def hazard_post(F, x, y): _put(F, "hazard_post", x, y)                          # poste de peligro (rayas amarillas y negras)
+    F.obj.alpha_composite(im, (X0, Y0))
+    if lying: _lying(F, x, y, w, im.height); return
+    F.block(x, y, w, 1); F.high |= {(x + i, y - k) for i in range(w) for k in range(1, (im.height + A - 1) // A)}
+def hazard_post(F, x, y): _put(F, "hazard_post", x, y, lying=True)              # la senal de peligro (rayas), apoyada: sus dos casillas
 def cone(F, x, y): _put(F, "cone", x, y)                                        # cono
 def barrier(F, x, y): _put(F, "barrier", x, y, 2)                               # valla de peligro (caballete de rayas), dos casillas
 
