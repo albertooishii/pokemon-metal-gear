@@ -1,6 +1,6 @@
 #===============================================================================
 # Pokemon Metal Gear: camaras de vigilancia (eventos "Camara(n)", n = alcance).
-# Miran al sur desde la pared (o al norte, desde el muro de abajo: comentario "norte") y barren a izquierda y derecha (pegado a la pared no te ven). Si ven a Snake,
+# Miran al sur desde la pared y barren a izquierda y derecha (pegado a la pared no te ven). Si ven a Snake,
 # todos los guardias del mapa pasan a ALERTA. La granada chaff las deja ciegas.
 # Giran siguiendo el barrido (izquierda / de frente / derecha). En el radar: punto rojo y cono azul.
 # Apagada (p. ej. en el Canon durante el combate con Raven): su pagina lleva el comentario "apagada" (camera de tools/evlib.rb).
@@ -26,7 +26,7 @@ module MGCamera
   # las de un muro lateral (comentario "oeste" o "este"), hacia ese lado (lat: hacia abajo)
   def pos(ev, fwd, lat)
     o = origin(ev); side = ev.mg_camera_side
-    side ? [o + (side * fwd), ev.y + lat] : [ev.x + lat, ev.mg_camera_north? ? o - fwd : o + fwd]   # (la del muro de abajo, al norte)
+    side ? [o + (side * fwd), ev.y + lat] : [ev.x + lat, o + fwd]
   end
 
   # Hacia que lados barre cada camara: solo hacia donde hay suelo (una camara en una esquina no mira a la pared)
@@ -48,8 +48,8 @@ module MGCamera
         ox += side while (ox - ev.x).abs < 3 && !MGGuard.see_through?($game_map, ox + side, ev.y)
         ox
       else
-        dy = ev.mg_camera_north? ? -1 : 1; oy = ev.y
-        oy += dy while (oy - ev.y).abs < 3 && !MGGuard.see_through?($game_map, ev.x, oy + dy)
+        oy = ev.y
+        oy += 1 while oy < ev.y + 3 && !MGGuard.see_through?($game_map, ev.x, oy + 1)
         oy
       end
     end
@@ -84,7 +84,7 @@ module MGCamera
   # Pegado a la pared de la que cuelga la camara (no se puede seguir hacia ella: arriba, o hacia su lado en un muro
   # lateral): no te ve (MGS1); esas casillas no entran en su cono (ni en el del radar)
   def against_wall?(c, x, y)
-    d = c.mg_camera_side ? (c.mg_camera_side < 0 ? 6 : 4) : c.mg_camera_north? ? 2 : 8; ox, oy = MGGuard::DIRS[d]
+    d = c.mg_camera_side ? (c.mg_camera_side < 0 ? 6 : 4) : 8; ox, oy = MGGuard::DIRS[d]
     !$game_map.passable?(x, y, d) || !$game_map.passable?(x + ox, y + oy, 10 - d)
   end
 
@@ -113,7 +113,6 @@ class Game_Event
   def mg_camera_off? = mg_camera_tag?("apagada")
   def mg_camera_upper? = mg_camera_tag?("arriba")
   def mg_camera_side = mg_camera_tag?("oeste") ? -1 : mg_camera_tag?("este") ? 1 : nil   # (en un muro lateral: hacia donde mira)
-  def mg_camera_north? = mg_camera_tag?("norte")                                # (en el muro de abajo, mirando al norte)
 
   # La camara mira hacia donde barre: fila del charset = postura (2 de frente, 4 izquierda, 6 derecha; en un muro lateral, 2 abajo, 4 de frente, 8 arriba)
   alias __mg_camera_ev_update update unless method_defined?(:__mg_camera_ev_update) || private_method_defined?(:__mg_camera_ev_update)

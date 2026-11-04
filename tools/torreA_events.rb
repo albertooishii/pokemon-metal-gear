@@ -64,7 +64,7 @@ def torrea_base_events
   }
   ev[20] = chest(20, rx + 1, ry, TORRE_BASE, ":CLIMBROPE", "chest_rope", after: alarm)
   ev[21] = chest_side(21, rx, ry, TORRE_BASE, 20)
-  ev[22] = camera(22, *TAB["camera"], 6, side: "norte")         # la camara, en el muro de abajo, mirando arriba (a la caja)
+  ev[22] = camera(22, *TAB["camera"], 6, side: "este")          # la camara, en la pared izquierda, mirando a la base (y a la caja)
   BASE_GUARDS.each { |id, x, y, n| ev[id] = guard(id, x, y, n, 8, nil, switch: SW_TA_ALARM) }
   ev
 end
