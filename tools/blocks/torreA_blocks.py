@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Torre de comunicaciones A (MGS1, cap. 18; plano aprobado: work/planos/torreA_plano.py), con los bloques del sotano (sotano.Floor).
 Como las torres de Pokemon: cada piso, un mapa del tamano de la planta baja, unidos por escaleras de lado que se pisan para cambiar de
-piso (pasarela.stairs_up / stairs_down: la que sube, en diagonal contra la pared del fondo; la que baja, un hueco en el suelo), en zigzag
+piso (pasarela.stairs_front_up / stairs_front_down, de frente: la que sube, hasta lo alto de la pared; la que baja, un hueco en el
+suelo que sigue por un paso bajo la pared; se entra por abajo), en zigzag
 (la que sube de un piso y la que baja del de encima, en el mismo sitio; la otra, al otro lado):
   - La planta baja (torrea_base): se llega del Pasillo subterraneo (su puerta 6) por abajo a la derecha; un pasillo estrecho sube a la
     sala de la municion (arriba a la derecha) y su puerta de nivel 6 (en su muro de delante) baja a la base de la torre: el hueco del
@@ -19,7 +20,7 @@ from PIL import Image, ImageDraw
 from sotano import Floor, OUT, A, hexc, cells, lerp, SLAB
 from hangar_rooms import Room, GRATE
 from nieve import drum
-from pasarela import stairs_up, stairs_down, stairs_up_shadow
+from pasarela import stairs_front_up, stairs_front_down
 import barandilla, obra
 
 def rails_ring(F, X0, X1, Yt, Yb):
@@ -57,22 +58,20 @@ def shaft(F, X0, X1, Y0, Y1, seed, cabin=False):
         for yy in range(Y0 + 4, Y1 - 12, 4):
             if r.random() < 0.5: G[yy, cx] = hexc("#56616d")                    # (el trenzado, con algun brillo)
 
-def put_up(F, x, right, y=3):
-    """la escalera que sube: 3x3 casillas (columnas x..x+2, filas y..y+2, como la que baja), contra la pared del fondo, subiendo hacia la
-    derecha (right) o la izquierda; con su sombra en el suelo. Devuelve la columna que se pisa para subir (la de abajo); el resto,
+def put_up(F, x, y=3):
+    """la escalera que sube, de frente: 3x3 casillas (columnas x..x+2, filas y..y+2) contra la pared del fondo, hasta lo alto de ella; con
+    su sombra al pie. Devuelve la fila que se pisa para subir (la de abajo, por la que se entra: sin salir por los lados); el resto,
     bloqueado"""
-    stairs_up_shadow(F.obj, x * A, (y + 3) * A, right); stairs_up(F.obj, x * A, y * A, right, wd=3 * A)
-    low = x if right else x + 2
-    F.blocked |= cells(x, y, x + 2, y + 2) - cells(low, y, low, y + 2)
-    return [(low, y + k) for k in range(3)]
+    stairs_front_up(F.obj, x * A, (y + 3) * A); return _front_cells(F, x, y)
 
-def put_down(F, x, right, y=3):
-    """la que baja: hueco de 3x3 en el suelo (columnas x..x+2, filas y..y+2), bajando hacia la derecha (right) o la izquierda. Devuelve la
-    columna que se pisa para bajar (la del lado del suelo); el resto, bloqueado"""
-    img = Image.fromarray(F.G).convert("RGBA"); stairs_down(img, x * A, y * A, right); F.G[:] = np.asarray(img)[..., :3]
-    entry = x if right else x + 2
-    F.blocked |= cells(x, y, x + 2, y + 2) - cells(entry, y, entry, y + 2)
-    return [(entry, y + k) for k in range(3)]
+def put_down(F, x, y=3):
+    """la que baja, de frente: un hueco de 3x3 en el suelo que sigue por un paso bajo la pared (stairs_front_down); se entra por abajo"""
+    stairs_front_down(F.obj, x * A, (y + 3) * A); return _front_cells(F, x, y)
+
+def _front_cells(F, x, y):
+    F.blocked |= cells(x, y, x + 2, y + 1); entry = [(x + i, y + 2) for i in range(3)]
+    F.stairs |= set(entry); F.blocked -= set(entry)
+    return entry
 
 def put_drums(F, drums):                                                        # bidones quimicos del Muelle (2x3 cada uno), con su sombra
     sh = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0))
@@ -125,10 +124,10 @@ put_drums(F, DRUMS)                                                             
 # la sala de la municion: cajas de municion y de acero contra el fondo
 Room.ammo_boxes(F, 14, 3, 2); Room.steel_boxes(F, 18, 3, 2)
 cast_on(F, (HALL | CORR | AMMO) - cells(px0, py0, px1, py1))                     # (no en el hueco)
-UP_CELLS = put_up(F, UP, False)                                                 # la escalera que sube (despues de las sombras: no le caen)
+UP_CELLS = put_up(F, UP)                                                        # la escalera que sube (despues de las sombras: no le caen)
 WALK = {c for c in HALL | CORR | AMMO | GAPS | set(UP_CELLS) if c not in F.blocked}
 n = F.save("torrea_base", "Shadow Moses Torre A Base", WALK)
-json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP_CELLS[0][0] + 1, 4], "rope": list(ROPE),
+json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP + 1, 6], "rope": list(ROPE),
            "camera": list(CAM), "pit": list(PIT)}, open(OUT + "torrea_base_points.json", "w"))
 print(f"torrea_base: {n} tiles, {len(WALK)} casillas transitables")
 
@@ -163,7 +162,7 @@ MAZES = {                                                                       
         ("girderx", 4, 15), ("post", 13, 15), ("hpost", 10, 14), ("cone", 2, 14), ("drum", 16, 13)],
     4: [("ammo", 13, 3, 2), ("steel", 10, 3, 2), ("post", 10, 8), ("post", 11, 8), ("barrier", 10, 9), ("girder", 10, 10, 2),
         ("girders", 12, 11, 2), ("fence", 16, 11, 2), ("girders", 18, 11, 2),
-        ("postsx", 17, 9), ("cone", 13, 5), ("cone", 2, 8), ("hpost", 4, 10),
+        ("postsx", 15, 9), ("cone", 13, 5), ("cone", 2, 8), ("hpost", 4, 10),
         ("girderx", 3, 15), ("drum", 10, 13), ("post", 1, 15), ("cone", 14, 15), ("pillar", 17, 15)],
     5: [("ammo", 9, 3, 2), ("steel", 13, 3, 2), ("post", 13, 8), ("post", 14, 8), ("barrier", 13, 9), ("girder", 13, 10, 2),
         ("girders", 1, 11, 3), ("cone", 4, 11), ("fence", 7, 11, 2), ("girders", 9, 11, 2), ("barrier", 11, 11),
@@ -220,11 +219,11 @@ for k, (dn, upside) in STAIRS.items():
         for yy in range(Y0 + 6, Y0 + 3 * A - 2, 5): R(LX0 + 5, yy, LX1 - 5, yy + 1, "#949eab"); R(LX0 + 5, yy + 1, LX1 - 5, yy + 2, "#454d5b")
         pts["ladder"] = [[ox + x, oy + 3] for x in LADDER]
     cast_on(F, FLOOR - cells(px0 + ox, py0 + oy, px1 + ox, py1 + oy))
-    down = put_down(F, ox + SX[dn], dn == "r", oy + 3); pts["down"] = down
-    pts["from_down"] = [ox + (SX[dn] + 3 if dn == "l" else SX[dn] - 1), oy + 4]  # (al subir: al lado de la que baja, mirando fuera)
+    down = put_down(F, ox + SX[dn], oy + 3); pts["down"] = down
+    pts["from_down"] = [ox + SX[dn] + 1, oy + 6]                                # (al subir: delante de la que baja, mirando abajo)
     if upside:
-        up = put_up(F, ox + SX[upside], upside == "r", oy + 3); pts["up"] = up
-        pts["from_up"] = [up[0][0] + 1 if upside == "l" else up[0][0] - 1, oy + 4]   # (al bajar: al lado de la que sube)
+        up = put_up(F, ox + SX[upside], oy + 3); pts["up"] = up
+        pts["from_up"] = [ox + SX[upside] + 1, oy + 6]                          # (al bajar: delante de la que sube)
     WALK |= {c for c in FLOOR | set(down) | (set(up) if upside else set()) if c not in F.blocked}
     PTS[k] = pts
 n = F.save("torrea_pisos", "Shadow Moses Torre A Pisos", WALK)

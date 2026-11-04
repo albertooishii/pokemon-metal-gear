@@ -2,7 +2,8 @@
 Cada funcion recibe R(x0, y0, x1, y1, color) del lienzo que la usa:
   flight_up: escalera que sube hacia arriba (4 peldanos por casilla, con luz arriba)
   flight_grating: tramo de rejilla que sube hacia arriba (zancas con oxido, peldanos huecos; para los desechos, el Hangar...)
-  stairs_down / stairs_up (+ stairs_up_shadow): escaleras de lado entre pisos (la Torre A), de chapa
+  stairs_down / stairs_up (+ stairs_up_shadow): escaleras de lado entre pisos, de chapa (sobre la del ETS)
+  stairs_front_up / stairs_front_down: las de frente entre pisos (la Torre A): sube hasta lo alto de la pared; baja por un paso bajo ella
   grating: rejilla del suelo de la pasarela (en los puentes, con huecos de verdad; maciza donde debajo hay muro)
   deck_face: cara (muro) bajo una pasarela pegada al fondo: acero en sombra, mas oscuro abajo, con juntas y rejillas"""
 A = 16
@@ -126,3 +127,50 @@ def stairs_up_shadow(img, X0, Yf, right=True, run=48, KX=0.35, KY=0.6):
     pts = [(X0, Yf), (X0 + run, Yf)] + [(x + KX * hx(x), Yf + KY * hx(x)) for x in range(X0 + run - 1, X0 - 1, -1)]
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
     od.polygon([(x + 2, y + 2) for x, y in pts], fill=(8, 12, 22, 45)); od.polygon(pts, fill=(8, 12, 22, 100)); img.alpha_composite(ov)
+
+# ---------- escaleras de frente entre pisos (la Torre A; las aprobadas): de 3x3 casillas contra la pared del fondo, se entra por abajo ----------
+def stairs_front_up(img, X0, Yf, w=3 * A, n=12):
+    """la que sube: de la linea del suelo de delante (Yf) a lo alto de la pared (Yf - 6 casillas), n peldanos de chapa (huella con luz,
+    contrahuella en sombra, manchas de desgaste), cada vez mas oscuros arriba; zancas de acero con oxido a los lados; su sombra al pie"""
+    from PIL import Image, ImageDraw
+    px = img.load(); top = Yf - 6 * A; step = (Yf - top) // n
+    for k in range(n):
+        yb = Yf - k * step; yt = yb - step; lit = 1 - (k / (n - 1)) ** 1.3 * 0.7
+        for x in range(X0 + 4, X0 + w - 4):
+            for y in range(yt, yb):
+                c = TS[5] if y == yt else TS[4] if y < yt + step // 2 else TS[1] if y < yb - 1 else TS[0]
+                px[x, y] = _sh(c, lit) + (255,)
+        _stains(px, X0 + 4, yt + 1, w - 8, max(3, step // 2 - 1), lit, k)
+    for xs, cols in ((X0, (TS[0], TS[2], TS[3], TS[4])), (X0 + w - 4, (TS[3], TS[2], TS[1], TS[0]))):
+        for y in range(top, Yf):
+            for i, c in enumerate(cols): px[xs + i, y] = c + (255,)
+        for y in range(top + 6, Yf - 3, 11): px[xs + 1, y] = RUST[1] + (255,); px[xs + 1, y + 1] = RUST[0] + (255,)
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).rectangle((X0 + 2, Yf, X0 + w + 1, Yf + 3), fill=(8, 12, 22, 100))
+    img.alpha_composite(ov)
+
+def stairs_front_down(img, X0, Yf, w=3 * A, n=12, lintel=12):
+    """la que baja: un hueco en el suelo (las tres filas de delante de la pared) que sigue por un paso abierto en la parte baja del muro
+    (con su marco y el dintel arriba: lintel px por debajo de lo alto de la pared), por debajo de ella; los peldanos bajan hacia el fondo,
+    cada vez mas oscuros, y al final, negro. El suelo, cortado: su canto con luz a los lados y delante; dentro, las paredes del hueco
+    en sombra (la de la izquierda, mas)"""
+    from PIL import Image, ImageDraw
+    px = img.load(); top = Yf - 6 * A; Yw = Yf - 3 * A; L = top + lintel; step = (Yf - L) // n
+    for y in range(L, Yf):
+        for x in range(X0, X0 + w): px[x, y] = (0, 0, 0, 255)                   # (el fondo: negro)
+    for k in range(n):
+        yb = Yf - k * step; yt = yb - step; lit = 1 - (k / (n - 1)) ** 0.75
+        if lit <= 0.04: continue                                                # (los ultimos, ya en el negro)
+        for x in range(X0 + 4, X0 + w - 4):
+            for y in range(yt, yb): px[x, y] = _sh(TS[5] if y == yt else TS[4] if y < yb - 2 else TS[1], lit) + (255,)
+        if lit > 0.35: _stains(px, X0 + 4, yt + 1, w - 8, max(3, step - 3), lit, k + 20)
+    for y in range(L, Yf):                                                      # las paredes del hueco (la izquierda, en sombra)
+        f = max(0.0, 1 - (Yf - y) / (Yf - L) * 1.05)
+        for i in range(4):
+            px[X0 + i, y] = _sh(TS[1] if i < 3 else TS[0], f * 0.8) + (255,); px[X0 + w - 4 + i, y] = _sh(TS[2] if i else TS[1], f) + (255,)
+    for y in range(Yw, Yf): px[X0, y] = TS[4] + (255,); px[X0 + w - 1, y] = TS[3] + (255,)   # el canto del suelo cortado
+    for x in range(X0, X0 + w): px[x, Yf - 1] = TS[5] + (255,)                  # (delante: el borde por donde se baja)
+    d = ImageDraw.Draw(img)                                                     # el paso en la pared: su marco y el dintel
+    d.rectangle((X0 - 2, L - 3, X0 + w + 1, L - 1), fill=(42, 49, 55)); d.rectangle((X0 - 2, L - 3, X0 + w + 1, L - 3), fill=(120, 132, 140))
+    for xs in (X0 - 2, X0 + w): d.rectangle((xs, L - 3, xs + 1, Yw - 1), fill=(42, 49, 55))
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).rectangle((X0, L, X0 + w - 1, L + 5), fill=(8, 12, 22, 120))
+    img.alpha_composite(ov)

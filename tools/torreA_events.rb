@@ -22,7 +22,7 @@ ICE_EV = [38, 39]                                                # la puerta hel
 def stairs_to(id, name, x, y, map, to, dir)                      # escalera: se pisa y se cambia de piso
   event(id, name, x, y, [page(trigger: 1, list: cmds { door_exit map, to[0], to[1], dir })])
 end
-def arrive_dir(side) = side == "l" ? 6 : 4                       # (se llega mirando hacia fuera de la escalera)
+def arrive_dir(_side) = 2                                       # (se llega delante de la escalera, mirando abajo)
 
 def torrea_base_events
   ev = {}
@@ -49,7 +49,7 @@ def torrea_pisos_events
       nxt = TAP[(k + 1).to_s]
       pt["up"].each_with_index { |(x, y), i| ev[k * 10 + 5 + i] = stairs_to(k * 10 + 5 + i, "Escalera", x, y, TORRE_PISOS, nxt["from_down"], arrive_dir(sides[k + 1][0])) }
     end
-    to_map, to, dir = k == 1 ? [TORRE_BASE, TAB["from_up"], 6] : [TORRE_PISOS, TAP[(k - 1).to_s]["from_up"], arrive_dir(sides[k - 1][1])]
+    to_map, to, dir = k == 1 ? [TORRE_BASE, TAB["from_up"], 2] : [TORRE_PISOS, TAP[(k - 1).to_s]["from_up"], arrive_dir(sides[k - 1][1])]
     pt["down"].each_with_index { |(x, y), i| ev[k * 10 + 2 + i] = stairs_to(k * 10 + 2 + i, "Escalera", x, y, to_map, to, dir) }
   end
   ix, iy = TAP["3"]["ice_door"]                                   # la puerta helada: la hoja (cerrada) y la casilla de arriba del hueco
