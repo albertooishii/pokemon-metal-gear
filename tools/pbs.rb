@@ -620,6 +620,14 @@ wr("items.txt", add(items, <<~T))
   FieldUse = Direct
   Flags = KeyItem
   Description = Una bomba con temporizador escondida entre tu equipo. Úsala para lanzarla lejos antes de que estalle.
+  #-------------------------------
+  [CLIMBROPE]
+  Name = Cuerda de escalada
+  NamePlural = Cuerdas de escalada
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = Cuerda larga y resistente, con su mosquetón. Sirve para bajar haciendo rápel.
 T
 cards = (1..7).map do |n|
   <<~C

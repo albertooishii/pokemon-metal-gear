@@ -69,7 +69,7 @@ def torrea_pisos_events
       script "$game_self_switches[[#{TORRE_PISOS}, #{ICE_EV[0]}, 'A']] = true"
     })
   }
-  ev[ICE_EV[0]] = event(ICE_EV[0], "Puerta", ix, iy + 1, [page(graphic: "door_side", dir: 2, list: frozen)])
+  ev[ICE_EV[0]] = event(ICE_EV[0], "Puerta", ix, iy + 1, [page(graphic: "door_side_ice", dir: 2, list: frozen)])
   ev[ICE_EV[1]] = event(ICE_EV[1], "Puerta", ix, iy, [page(graphic: "door_block", dir: 2, list: frozen)])
   hx, hy = TAT["hatch"]
   TAP["5"]["ladder"].each_with_index do |(x, y), i|               # la escalerilla del piso 5 (contra la pared): se sube pulsando arriba

@@ -151,7 +151,7 @@ STEEL_FOOT = ("#58616d", "#3a414d", "#454d5b", "#76808e", "#272c35")           #
 MAZES = {                                                                       # (una pared seguida de arriba abajo, de cajas de acero, dos vigas
     1: [("ammo", 9, 3, 2), ("steel", 12, 3, 2), ("post", 12, 8), ("post", 13, 8), ("barrier", 12, 9),          #   largas tumbadas y la
         ("girders", 9, 10, 3), ("girder", 12, 10, 2), ("fence", 14, 10, 2), ("girders", 18, 10, 2),                                     #   valla de peligro, y
-        ("pillar", 15, 7), ("cone", 15, 4), ("post", 4, 9),                                                      #   otra de lado a lado
+        ("pillar", 15, 7), ("cone", 15, 4), ("post", 1, 13),                                                      #   otra de lado a lado
         ("girderx", 2, 15), ("drum", 9, 12), ("postsx", 13, 15), ("barrier", 5, 12), ("cone", 18, 13), ("hpost", 7, 12)],   # con un paso
     2: [("ammo", 6, 3, 2), ("steel", 9, 3, 2), ("post", 9, 8), ("post", 10, 8), ("barrier", 9, 9), ("girder", 9, 10, 2),   #   de dos, a
         ("girders", 11, 11, 2), ("fence", 15, 11, 2), ("girders", 17, 11, 3),                                    #   la vista)
@@ -231,13 +231,14 @@ n = F.save("torrea_pisos", "Shadow Moses Torre A Pisos", WALK)
 json.dump(PTS, open(OUT + "torrea_pisos_points.json", "w"))
 print(f"torrea_pisos: {n} tiles, {len(WALK)} casillas transitables")
 # (que se llega de la entrada de cada piso a su salida: la que sube o la escalerilla, y a la puerta helada)
-def reach(a, goal):
+STAIR_CELLS = {tuple(c) for pts in PTS.values() for key in ("up", "down") for c in pts.get(key, [])}
+def reach(a, goal):                                                             # (las escaleras no son camino: al pisarlas se cambia de piso)
     seen, todo = {a}, [a]
     while todo:
         c = todo.pop()
         for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             nb = (c[0] + d[0], c[1] + d[1])
-            if nb in WALK and nb not in seen: seen.add(nb); todo.append(nb)
+            if nb in WALK and nb not in seen and (nb not in STAIR_CELLS or nb in goal): seen.add(nb); todo.append(nb) if nb not in STAIR_CELLS else None
     return any(g in seen for g in goal)
 for k, pts in PTS.items():
     a = tuple(pts["from_down"]); goals = [tuple(c) for c in pts["up"]] if "up" in pts else [tuple(c) for c in pts["ladder"]]
