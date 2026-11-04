@@ -18,10 +18,16 @@ module MGRoomMask
                    [28, 28, 33, 33, [27, 25, 34, 34], [28, 25, 33, 30]],
                    [9, 3, 13, 9, [8, 0, 14, 10], [9, 2, 13, 6]],              #   y los dos cuartos de detras del muro del fondo (SIDE: los del C4,
                    [26, 3, 30, 9, [25, 0, 31, 10], [26, 2, 30, 6]]],          #   con su hueco en la fila 9)
+            102 => [[0, 0, 20, 17, [0, 0, 20, 17], [0, 0, 20, 17]],
+                    [23, 0, 43, 17, [23, 0, 43, 17], [23, 0, 43, 17]],
+                    [46, 0, 66, 17, [46, 0, 66, 17], [46, 0, 66, 17]],
+                    [0, 20, 20, 37, [0, 20, 20, 37], [0, 20, 20, 37]],
+                    [23, 20, 43, 37, [23, 20, 43, 37], [23, 20, 43, 37]]],   # los pisos 1-5 de la Torre A (en un mapa, como
+  #                                                                         la Torre Pokemon de Anil): desde uno no se ven los de al lado (torreA_events.rb)
             99 => [[0, 0, 27, 13, [0, 0, 27, 13], [0, 0, 27, 13]]] }       # el Pasillo subterraneo: la torre, la pasarela de Wolf y la explanada,
   #                                                                         a oscuras desde abajo (MGS1: no se ve hasta el Telescopio)
   LIT = { 99 => 185 }                                                     # (el interruptor que lo ilumina: con el Telescopio, de golpe)
-  VOID = { 97 => [11, 14, 18], 99 => [7, 9, 13] }                                            # (el negro del vacio del mapa, si no es puro: que no se note la junta)
+  VOID = { 97 => [11, 14, 18], 99 => [7, 9, 13], 102 => [11, 14, 18] }                                            # (el negro del vacio del mapa, si no es puro: que no se note la junta)
   class << self; attr_accessor :reveal; end                               # (true: se ve todo; una escena que lo ensena)
   module_function
 

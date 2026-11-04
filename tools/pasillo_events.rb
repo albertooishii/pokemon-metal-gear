@@ -14,6 +14,7 @@ require_relative "evlib"
 require_relative "hangar_events"          # card_door, buried_voltorb
 require_relative "cueva_events"           # CUEVA, CVP, PASILLO, PP, CAVE_TO_PASS, SW_PASS_SHOT, PASS_ARRIVAL
 require_relative "tortura_events"         # TORTURA, TP
+require_relative "torreA_events"          # TORRE_BASE, TAB (la planta baja de la Torre A, tras la puerta 6)
 SW_PASS_DOOR6 = 182                       # la puerta 6 (Torre de comunicaciones A), abierta
 SW_PASS_CROSS = 183                       # Meryl ha cruzado el campo de minas (espera arriba)
 SW_PASS_SCOPE = 185                       # el Telescopio, conseguido (en la Armeria B2, b2_events SW_TELESCOPE): arriba ya se ve (MGRoomMask::LIT) y se acaban sus llamadas
@@ -70,6 +71,11 @@ def pasillo_events
   end
   dx, dy = PP["door6"]
   card_door(ev, 3, dx, dy, 6, SW_PASS_DOOR6, 4)                  # la puerta 6 (y su lector)
+  ev[49] = event(49, "Torre A", dx, dy - 1, [page(trigger: 1, list: cmds {   # y, cruzandola, la planta baja de la Torre A (torreA_events.rb)
+    se "Door enter"; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
+    transfer TORRE_BASE, TAB["entry"][0][0], TAB["entry"][0][1], 8
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)"
+  })])
   # las 4 Claymore: Voltorb enterrados que vigilan su cono (sus casillas: pasillo_blocks.py; con los cuatro, todo menos el camino de Meryl y la derecha)
   PP["mines"].each_with_index { |(x, y, cells), i| ev[30 + i] = buried_voltorb(30 + i, x, y, cone: cells) }
   # Meryl: llega detras de Snake, cruza el campo y espera arriba (MERYL_WAIT); herida, tendida en el suelo

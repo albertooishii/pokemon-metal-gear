@@ -172,22 +172,8 @@ tripwire()
 # pilares de la sala de Ocelot (MGS1): torres de acero de celosia, todas iguales (las cuatro de las esquinas y la del centro,
 # a la que esta atado Baker): tapa de chapa con luz, montantes a los lados y vigas con aspas en el frente, el hueco de
 # dentro en sombra, y en cada una su carga de C4. Dos casillas de ancho y altas
-def lattice_pillar(cx, Y1, w=20, h=3 * A - 4):                                  # cx: centro; w: ancho (los paneles, cuadrados)
-    X0, X1 = cx - w // 2, cx + w // 2; Y0 = Y1 - h; top = Y0 + 8; base = Y1 - 9
-    R(X0, Y0, X1, top, "#97a2a8"); R(X0, Y0, X1, Y0 + 1, "#c0c9ce"); R(X0, top, X1, top + 2, "#b2bcc1")   # tapa y canto
-    R(X0 + 3, top + 2, X1 - 3, base, "#1d2327")                                # dentro, en sombra
-    for xx, lite in ((X0, True), (X1 - 4, False)):                              # montantes (luz a la izquierda)
-        R(xx, top + 2, xx + 4, base, "#6f7b82" if lite else "#4a555c"); R(xx + (0 if lite else 3), top + 2, xx + (1 if lite else 4), base, "#99a5ab" if lite else "#323b41")
-    step = w - 8                                                                 # (tan alto como ancho: paneles cuadrados)
-    rows_ = list(range(top + 2, base - 2, step)) + [base]
-    for ya, yb_ in zip(rows_, rows_[1:]):                                       # vigas y aspas
-        R(X0 + 4, ya, X1 - 4, ya + 2, "#5f6b72"); R(X0 + 4, ya, X1 - 4, ya + 1, "#86929a")
-        F.d.line((X0 + 4, ya + 2, X1 - 5, yb_ - 1), fill=hexc("#56626a") + (255,), width=1)
-        F.d.line((X1 - 5, ya + 2, X0 + 4, yb_ - 1), fill=hexc("#4a555c") + (255,), width=1)
-    for k, yy in enumerate(range(base, Y1)):                                    # el primer tramo, de hormigon como el suelo: la misma columna,
-        R(X0, yy, X1, yy + 1, lerp("#5e5952", "#423e38", k / 8))                #   del mismo ancho, con sus aristas de luz y sombra
-    R(X0, base, X1, base + 1, "#4a463f"); R(X0, base + 1, X0 + 2, Y1, "#6b665d"); R(X1 - 2, base + 1, X1, Y1, "#3a3631")
-    F.O(X0, Y0, X1, Y1, "#20262b"); F.shadow(X0, Y1, X1)
+def lattice_pillar(cx, Y1, w=20):                                                # la torre (Floor.lattice_pillar) con su carga de C4
+    Y0, top, step = F.lattice_pillar(cx, Y1, w)
     cy = top + 2 + step // 2 + step                                              # la carga de C4, sujeta al frente
     obj, d = F.obj, F.d; F.obj, F.d = CHARGES, ImageDraw.Draw(CHARGES)         # (en su capa, encima de la torre: tambien se va)
     R(cx - 5, cy - 4, cx + 5, cy + 3, "#c8b98a"); R(cx - 5, cy - 4, cx + 5, cy - 3, "#e2d6ab"); R(cx - 5, cy + 3, cx + 5, cy + 4, "#6a6248")

@@ -153,7 +153,7 @@ for xx in range(X0 + 24, X1, 24): R(xx, YW + 3, xx + 1, Y1 - 3, "#3a414d")      
 R(X0, Y1 - 3, X1, Y1, "#272c35"); R(X0, by0 * A, X0 + 1, Y1, "#20252d")          # su pie y la arista de la izquierda
 for x in range(bx0, bx1 + 1): F.shadow(x * A, (by1 + 1) * A, (x + 1) * A)
 F.blocked |= cells(bx0, by0, bx1, by1)
-F.door_gaps([(DOOR6, by1)])
+DOOR6_GAP = F.door_gaps([(DOOR6, by1)])                                        # (el hueco se cruza: la Torre A, tras la puerta)
 R(DOOR6 * A, (by1 - 1) * A + 2, (DOOR6 + 1) * A, (by1 + 1) * A, (14, 17, 20, 255))   # (su hueco, oscuro: lo tapa la hoja)
 Room.plaque(F, DOOR6 * A + 4, (by1 - 2) * A + 3, 6); F.reader((DOOR6 + 1) * A + 2, (by1 + 1) * A - 34)
 lx, ly = 26 * A, (by1 - 2) * A                                                       # foco (el de la fachada del Helipuerto)
@@ -251,7 +251,7 @@ G2 = F.G.astype(float); G2 = G2 * (1 - al) + gm[..., :3] * al; F.G[:] = G2.clip(
 # la puerta 5: la compuerta abierta, como la salida de un interior de Pokemon (se sale pulsando abajo)
 exit_gap(R, d, C, EXIT[0] * A, (EXIT[1] + 1) * A, 50 * A)
 
-walk = (TRENCH - F.blocked) | stair_cells | {(x, 8) for a, b in BAYS for x in range(a, b + 1)}
+walk = (TRENCH - F.blocked) | stair_cells | {(x, 8) for a, b in BAYS for x in range(a, b + 1)} | DOOR6_GAP
 F.blocked -= F.upper
 # la sangre de Meryl, herida por Wolf (MGS1): un charco bajo ella y otro junto a su brazo; el mapa se guarda limpio y salen con los
 # disparos (MGTiles: interruptor de Meryl herida, tools/pasillo.rb)

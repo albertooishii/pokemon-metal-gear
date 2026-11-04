@@ -483,6 +483,26 @@ class Floor:
 
     # Lo alto de un mueble (estanteria, pila de cajas, columna) tapa a quien pasa por detras: cada fila que sube sobre su base
     # necesita una prioridad mas (la de justo encima, 1; la siguiente, 2...), o a Snake le asoma la cabeza por encima
+    # torre de acero de celosia (MGS1: los pilares de la sala de Ocelot; la estructura de la Torre A): tapa de chapa con luz, montantes a
+    # los lados y vigas con aspas en el frente, el hueco de dentro en sombra y el primer tramo macizo (foot: sus colores; el hormigon
+    # del suelo de la sala de Ocelot, por defecto). cx: centro; Y1: el pie; w: ancho (los paneles, cuadrados). Devuelve (Y0, top, step)
+    def lattice_pillar(self, cx, Y1, w=20, h=3 * A - 4, foot=("#5e5952", "#423e38", "#4a463f", "#6b665d", "#3a3631")):
+        R = self.R; X0, X1 = cx - w // 2, cx + w // 2; Y0 = Y1 - h; top = Y0 + 8; base = Y1 - 9
+        R(X0, Y0, X1, top, "#97a2a8"); R(X0, Y0, X1, Y0 + 1, "#c0c9ce"); R(X0, top, X1, top + 2, "#b2bcc1")   # tapa y canto
+        R(X0 + 3, top + 2, X1 - 3, base, "#1d2327")                            # dentro, en sombra
+        for xx, lite in ((X0, True), (X1 - 4, False)):                          # montantes (luz a la izquierda)
+            R(xx, top + 2, xx + 4, base, "#6f7b82" if lite else "#4a555c"); R(xx + (0 if lite else 3), top + 2, xx + (1 if lite else 4), base, "#99a5ab" if lite else "#323b41")
+        step = w - 8                                                             # (tan alto como ancho: paneles cuadrados)
+        rows_ = list(range(top + 2, base - 2, step)) + [base]
+        for ya, yb_ in zip(rows_, rows_[1:]):                                   # vigas y aspas
+            R(X0 + 4, ya, X1 - 4, ya + 2, "#5f6b72"); R(X0 + 4, ya, X1 - 4, ya + 1, "#86929a")
+            self.d.line((X0 + 4, ya + 2, X1 - 5, yb_ - 1), fill=hexc("#56626a") + (255,), width=1)
+            self.d.line((X1 - 5, ya + 2, X0 + 4, yb_ - 1), fill=hexc("#4a555c") + (255,), width=1)
+        for k, yy in enumerate(range(base, Y1)): R(X0, yy, X1, yy + 1, lerp(foot[0], foot[1], k / 8))   # el primer tramo, macizo, con sus
+        R(X0, base, X1, base + 1, foot[2]); R(X0, base + 1, X0 + 2, Y1, foot[3]); R(X1 - 2, base + 1, X1, Y1, foot[4])   #   aristas de luz y sombra
+        self.O(X0, Y0, X1, Y1, "#20262b"); self.shadow(X0, Y1, X1)
+        return Y0, top, step
+
     def rise(self, x, y):
         for k in range(1, 6):
             if (x, y + k) in self.blocked: return k
