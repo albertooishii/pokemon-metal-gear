@@ -9,10 +9,15 @@
 #   - La puerta helada del piso 3 (la de la pasarela entre las torres): no se abre ni con la tarjeta; la llamada de Otacon (guion).
 require_relative "evlib"
 require_relative "hangar_events"          # item_ball, card_door
+require_relative "dock_events"            # guard, camera
 require_relative "cueva_events"           # PASILLO
 require "json"
 TORRE_BASE, TORRE_PISOS, TORRE_TEJADO = 101, 102, 103
 SW_TA_DOOR6 = 211                                                # la puerta de nivel 6 de la base, abierta
+SW_TA_ALARM = 212                                                # la alarma de la cuerda (MGS1: la camara le ve al cogerla): soldados en la
+                                                                 #   base (por el pasillo) y esperando en los pisos 2, 4 y 5
+BASE_GUARDS = [[40, 18, 16, "Theta"], [41, 19, 15, "Iota"], [42, 18, 14, "Mu"]]   # (los que entran por el pasillo: id, x, y, nombre)
+CHASERS = [[60, "Nu"], [61, "Xi"], [62, "Pi"]]                   # los que suben detras de Snake por la escalera (MGChase, torre.rb)
 TAB = JSON.parse(File.read("work/blocks/torrea_base_points.json"))
 TAP = JSON.parse(File.read("work/blocks/torrea_pisos_points.json"))
 TAT = JSON.parse(File.read("work/blocks/torrea_tejado_points.json"))
@@ -27,6 +32,7 @@ def stairs_to(id, name, x, y, map, to, _dir = 2)                 # escalera (de 
     c(201, [0, map, to[0], to[1] - 2, 2, 1])
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12)"
     move(-1, [:down, :down, :through_off])
+    script "MGChase.arrive(#{to[0]}, #{to[1] - 1})"              # (en plena alerta, uno sube detras: torre.rb)
   })])
 end
 def climb(map, at, up, down)                                     # escalerilla: Snake sube (up) pasos por ella mientras se funde a negro y
@@ -51,8 +57,15 @@ def torrea_base_events
   ev[10] = item_ball(10, 17, 5, ":POKEBALL", 2)                  # municion (MGS1: "despues de recoger algo de municion"), en su sala
   ev[11] = item_ball(11, 16, 3, ":SUPERPOTION")
   rx, ry = TAB["rope"]                                           # la caja de la cuerda (MGS1: "una caja le llama la atencion por encima
-  ev[20] = chest(20, rx + 1, ry, TORRE_BASE, ":CLIMBROPE", "chest_rope")   #   de las demas"), contra la pared izquierda (dos casillas)
+  alarm = proc {                                                 #   de las demas"), contra la pared izquierda (dos casillas); al cogerla,
+    se "MGS alert"                                               #   la camara le ve: alarma, y entran los soldados por el pasillo
+    switch SW_TA_ALARM, true
+    script "$game_map.refresh; MGAlert.alert!; #{BASE_GUARDS.map(&:first).inspect}.each { |i| $game_map.events[i].mg_guard_alert }"
+  }
+  ev[20] = chest(20, rx + 1, ry, TORRE_BASE, ":CLIMBROPE", "chest_rope", after: alarm)
   ev[21] = chest_side(21, rx, ry, TORRE_BASE, 20)
+  ev[22] = camera(22, *TAB["camera"], 6, side: "este")          # la camara, en la pared izquierda, mirando a la base (y a la caja)
+  BASE_GUARDS.each { |id, x, y, n| ev[id] = guard(id, x, y, n, 8, nil, switch: SW_TA_ALARM) }
   ev
 end
 
@@ -68,6 +81,12 @@ def torrea_pisos_events
     to_map, to, dir = k == 1 ? [TORRE_BASE, TAB["from_up"], 2] : [TORRE_PISOS, TAP[(k - 1).to_s]["from_up"], arrive_dir(sides[k - 1][1])]
     pt["down"].each_with_index { |(x, y), i| ev[k * 10 + 2 + i] = stairs_to(k * 10 + 2 + i, "Escalera", x, y, to_map, to, dir) }
   end
+  { 2 => "Rho", 4 => "Tau", 5 => "Phi" }.each_with_index do |(k, n), i|   # los que esperan en los pisos 2, 4 y 5 (con la alarma): de ronda
+    ox, oy = TAP[k.to_s]["origin"]                               #   por la fila de abajo
+    ev[70 + i] = guard(70 + i, ox + 2 + i * 2, oy + 16, n, 6, [:right] * 12 + look_after(:right) + [:left] * 12 + look_after(:left), switch: SW_TA_ALARM)
+  end
+  CHASERS.each_with_index { |(id, n), i| ev[id] = guard(id, 21, 2 + i * 2, n, 2, nil, wake: "D", tag: "Perseguidor") }   # (escondidos en lo
+  #                                                                 oscuro, entre los pisos, hasta que suben detras de Snake)
   ix, iy = TAP["3"]["ice_door"]                                   # la puerta helada: la hoja (cerrada) y la casilla de arriba del hueco
   frozen = cmds {
     if_else("$game_self_switches[[#{TORRE_PISOS}, #{ICE_EV[0]}, 'A']]", proc {

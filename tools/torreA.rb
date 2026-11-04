@@ -3,7 +3,8 @@
 require_relative "blocks/blocks_map"; require_relative "torreA_events"
 FileUtils.cp("work/blocks/door_side_ice.png", "game/Graphics/Characters/door_side_ice.png")   # (tools/door_side.py --helada A: la puerta helada)
 build_blocks_map(json: "work/blocks/torrea_base_blocks.json", tileset_id: 46, map_id: TORRE_BASE, name: "Comm Tower A", bgm: "",
-                 events: torrea_base_events, switches: { SW_TA_DOOR6 => "Torre A: puerta 6 de la base abierta" })
+                 events: torrea_base_events, switches: { SW_TA_DOOR6 => "Torre A: puerta 6 de la base abierta",
+                                                        SW_TA_ALARM => "Torre A: alarma de la cuerda (soldados en la base y en los pisos)" })
 build_blocks_map(json: "work/blocks/torrea_pisos_blocks.json", tileset_id: 47, map_id: TORRE_PISOS, name: "Comm Tower A Stairs", bgm: "",
                  events: torrea_pisos_events)
 build_blocks_map(json: "work/blocks/torrea_tejado_blocks.json", tileset_id: 48, map_id: TORRE_TEJADO, name: "Comm Tower A Roof", bgm: "",

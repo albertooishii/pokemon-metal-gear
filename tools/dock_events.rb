@@ -14,7 +14,8 @@ HELIPORT = [77, 19, 46, 8]   # mapa, x, y, direccion: plataforma del ascensor en
 # la espalda queda libre para acercarse y estrangularlo). Esperas en veinteavos de segundo.
 def look_after(d) = [[:wait, 40]] + (%i[up down].include?(d) ? [:turn_left, [:wait, 160], :turn_right, [:wait, 160]] : [:turn_up, [:wait, 160], :turn_down, [:wait, 160]])
 
-def guard(id, x, y, n, dir, patrol, switch: nil)
+def guard(id, x, y, n, dir, patrol, switch: nil, wake: nil, tag: nil)   # (wake: se activa con ese interruptor local, p. ej. los que suben
+                                                                   #   detras de Snake en la Torre A, MGChase; tag: anadido al nombre)
   battle = cmds {
     script "pbTrainerIntro(:GENOMESOLDIER)"
     script "pbNoticePlayer(get_self)"
@@ -26,11 +27,11 @@ def guard(id, x, y, n, dir, patrol, switch: nil)
   # derrotado: se queda "fuera de combate"; al salir del mapa y volver ya no esta (pagina B, la pone sigilo.rb).
   # Sin mensaje: se le puede pasar por encima y, si estorbaba (p. ej. delante de un conducto), A usa lo de delante.
   after = cmds {}
-  pages = [page(graphic: "trainer_GENOMESOLDIER", dir: dir, trigger: 2, list: battle, route: patrol && route(patrol), switch: switch, speed: 2, freq: 6),   # ronda a paso tranquilo (0,5 s por casilla)
+  pages = [page(graphic: "trainer_GENOMESOLDIER", dir: dir, trigger: 2, list: battle, route: patrol && route(patrol), switch: switch, self_sw: wake, speed: 2, freq: 6),   # ronda a paso tranquilo (0,5 s por casilla)
            page(graphic: "genome_down", dir: 2, list: after, self_sw: "A", switch: switch, through: true, step_anime: true, dir_fix: true),   # KO en el suelo; no tapa el paso
            page(self_sw: "B")]
-  pages.unshift(page) if switch            # pagina 0 vacia: invisible hasta que se active el interruptor
-  event(id, "Guard(4)", x, y, pages)
+  pages.unshift(page) if switch || wake    # pagina 0 vacia: invisible hasta que se active el interruptor
+  event(id, tag ? "Guard(4) #{tag}" : "Guard(4)", x, y, pages)
 end
 
 def ration(id, x, y, item = ":POTION", qty = 1)

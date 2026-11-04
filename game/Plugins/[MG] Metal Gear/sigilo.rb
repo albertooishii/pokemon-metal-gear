@@ -210,7 +210,10 @@ module MGAlert
   def inside(map_id) = (MGTruck.place(map_id) if map_id == MGTruck::TRUCK)
 
   def phase = (@phase ||= :normal)
-  def linked?(map_id) = map_id == @map_id || inside(map_id) == @map_id || inside(@map_id) == map_id   # (el de la alerta o su camion)
+  GROUPS = [[101, 102]]   # mapas que comparten la alerta (la planta baja de la Torre A y sus pisos: la persecucion por la escalera, torre.rb)
+  def grouped?(a, b) = GROUPS.any? { |g| g.include?(a) && g.include?(b) }
+  def linked?(map_id) = map_id == @map_id || inside(map_id) == @map_id || inside(@map_id) == map_id || grouped?(map_id, @map_id)   # (el de la
+  #                                                                         alerta, su camion o su grupo)
   def music = (phase == :alert ? "Alerta" : "Evasion")
   def evasion_left = [(@until || 0) - System.uptime, 0].max
   def alert_left = [(@alert_until || 0) - System.uptime, 0].max * 99.99 / ALERT_TIME   # lo que marca el radar
@@ -255,8 +258,13 @@ module MGAlert
     return hud_hide if phase == :normal
     if @map_id != $game_map.map_id                                         # cambio de mapa: se acaba, salvo entre un camion y su mapa
       return (@phase = :normal; @saved_bgm = nil; @scripted = nil; hud_hide) if !linked?($game_map.map_id)
-      back = inside(@map_id); @map_id = $game_map.map_id
+      back = inside(@map_id); group = grouped?(@map_id, $game_map.map_id); @map_id = $game_map.map_id
       guards.each(&:mg_guard_report) if back && phase == :alert             # (de vuelta del camion: a por el)
+      @grace = System.uptime + 5 if group                                   # (otro mapa del grupo: aun no hay quien le persiga aqui;
+    end                                                                     #   unos segundos de gracia hasta que suben detras: MGChase)
+    if @grace
+      return if System.uptime < @grace && guards.none? { |g| [:alert, :search].include?(g.mg_guard_state) }
+      @grace = nil
     end
     if inside($game_map.map_id)                                             # dentro del camion: nadie le ve, el contador sigue bajando
       if phase == :alert && System.uptime >= (@alert_until || 0) then @phase = :evasion; @until = System.uptime + EVASION_TIME; pbBGMPlay("Evasion")
