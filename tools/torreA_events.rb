@@ -29,6 +29,15 @@ def stairs_to(id, name, x, y, map, to, _dir = 2)                 # escalera (de 
     move(-1, [:down, :down, :through_off])
   })])
 end
+def climb(map, at, up, down)                                     # escalerilla: Snake sube (up) pasos por ella mientras se funde a negro y
+  cmds {                                                         #   aparece en at (dentro de la del otro lado) y baja down pasos
+    move(-1, [:through_on] + [:up] * up) if up > 0
+    se "Door exit"; script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 10)"; wait 12
+    c(201, [0, map, at[0], at[1], 2, 1])
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 10)"
+    move(-1, [:through_on] + [:down] * down + [:through_off])
+  }
+end
 def arrive_dir(_side) = 2                                       # (se llega delante de la escalera, mirando abajo)
 
 def torrea_base_events
@@ -82,17 +91,15 @@ def torrea_pisos_events
   }
   ev[ICE_EV[0]] = event(ICE_EV[0], "Puerta", ix, iy + 1, [page(graphic: "door_side_ice", dir: 2, list: frozen)])
   ev[ICE_EV[1]] = event(ICE_EV[1], "Puerta", ix, iy, [page(graphic: "door_block", dir: 2, list: frozen)])
-  hx, hy = TAT["hatch"]
-  TAP["5"]["ladder"].each_with_index do |(x, y), i|               # la escalerilla del piso 5 (contra la pared): se sube pulsando arriba
-    ev[55 + i] = event(55 + i, "Escalerilla", x, y - 1, [page(trigger: 1, list: cmds { door_exit TORRE_TEJADO, hx, hy + 1, 2 })])
-  end
+  hx, hy = TAT["hatch"]; lx, ly = TAP["5"]["ladder"][0]           # la escalerilla del piso 5 (contra la pared): se sube pulsando arriba;
+  ev[55] = event(55, "Escalerilla", lx, ly - 1, [page(trigger: 1, list: climb(TORRE_TEJADO, [hx, hy], 1, 1))])   #   por la escotilla
   ev
 end
 
 def torrea_tejado_events
   ev = {}
   lx, ly = TAP["5"]["ladder"][0]
-  hx, hy = TAT["hatch"]                                           # la escotilla: se baja pisandola
-  ev[1] = event(1, "Escotilla", hx, hy, [page(trigger: 1, list: cmds { door_exit TORRE_PISOS, lx, ly, 2 })])
+  hx, hy = TAT["hatch"]                                           # la escotilla: se baja pisandola (llega por la escalerilla, a su pie)
+  ev[1] = event(1, "Escotilla", hx, hy, [page(trigger: 1, list: climb(TORRE_PISOS, [lx, ly - 2], 0, 2))])
   ev
 end

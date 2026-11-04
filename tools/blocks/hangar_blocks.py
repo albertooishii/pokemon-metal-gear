@@ -16,7 +16,7 @@ from paintlib import dither_levels, rng
 from tanque import draw_tank
 from compuerta import draw_gate
 import barandilla                                                              # la barandilla de todo el juego
-from pasarela import flight_up, grating, deck_face                             # escaleras, rejilla y caras del 2F (tambien el almacen)
+from pasarela import flight_up, grating, deck_face, wall_ladder                # escaleras, rejilla, caras del 2F (tambien el almacen) y la escalerilla
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16; W, H = 36, 30; AW, AH = W * A, H * A
@@ -158,17 +158,8 @@ for (a_, b_) in LIFT_COLS:
     WR(X0, Y1 - 4, X1, Y1, "#20262b")
 # escalerilla que sube al conducto: largueros y peldanos sobre el muro hasta el techo; arriba, la boca oscura por donde se entra
 lx0, lx1 = LADDER[0] * A - 2, (LADDER[1] + 1) * A + 2                                     # centrada con Snake
-lad = Image.new("RGBA", (AW, AH), (0, 0, 0, 0)); ld = ImageDraw.Draw(lad)
-def LR(x0, y0, x1, y1, c): ld.rectangle((x0, y0, x1 - 1, y1 - 1), fill=(hexc(c) + (255,)) if isinstance(c, str) else c)
-LR(lx0 + 3, A + 6, lx1 - 3, 5 * A, (20, 26, 30, 70))                                                          # sombra de la escalerilla en el muro
-for xx in (lx0, lx1 - 3): LR(xx, A, xx + 3, 5 * A, "#7c8892"); LR(xx, A, xx + 1, 5 * A, "#a3afb8"); LR(xx + 2, A, xx + 3, 5 * A, "#3a444a")   # largueros
-for yy in range(A + 9, 5 * A - 2, 7): LR(lx0 + 3, yy, lx1 - 3, yy + 2, "#9aa6b0"); LR(lx0 + 3, yy + 1, lx1 - 3, yy + 2, "#56626a")      # peldanos
-wall.alpha_composite(lad); wd = ImageDraw.Draw(wall)
-fade = Image.new("RGBA", (AW, AH), (0, 0, 0, 0)); fdd = ImageDraw.Draw(fade)
-for k, yy in enumerate(range(A, 2 * A + 6)):                                                                  # se pierde en la oscuridad al subir
-    fdd.line((lx0 - 2, yy, lx1 + 1, yy), fill=(11, 14, 18, int(235 * (1 - k / (A + 6)))))
-wall.alpha_composite(fade); wd = ImageDraw.Draw(wall)
-WR(lx0 - 2, 0, lx1 + 2, A, "#0b0e12")                                                                         # boca en el techo: por ahi se entra
+wall_ladder(wall, lx0, lx1, A, 5 * A)                                                                         # (pasarela.wall_ladder)
+wd = ImageDraw.Draw(wall)
 # registros con cables (MGS1): caja de conexiones en el muro con haces de cables que suben al techo
 for (rx, ry) in CABLES:
     X, Y = rx * A + 2, ry * A + 18

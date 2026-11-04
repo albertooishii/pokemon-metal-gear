@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 from sotano import Floor, OUT, A, hexc, cells, lerp, SLAB
 from hangar_rooms import Room, GRATE
 from nieve import drum
-from pasarela import stairs_front_up, stairs_front_down
+from pasarela import stairs_front_up, stairs_front_down, wall_ladder
 import barandilla, obra
 
 def rails_ring(F, X0, X1, Yt, Yb):
@@ -141,7 +141,7 @@ ORIGIN = {1: (0, 0), 2: (1, 0), 3: (2, 0), 4: (0, 1), 5: (1, 1)}               #
 STAIRS = {1: ("l", "r"), 2: ("r", "l"), 3: ("l", "r"), 4: ("r", "l"), 5: ("l", None)}   # piso -> (la que baja, la que sube)
 SX = {"l": 1, "r": 17}
 ICE_DOOR = (20, 10)                                                             # la puerta helada (piso 3, pared derecha: hueco, filas 10-11)
-LADDER = (17, 18)                                                               # la escalerilla del tejado (piso 5, en la esquina de la derecha)
+LADDER = 18                                                                     # la escalerilla del tejado (piso 5, en la esquina de la derecha)
 STEEL_FOOT = ("#58616d", "#3a414d", "#454d5b", "#76808e", "#272c35")           # (el pie de acero de los pilares de celosia)
 # los laberintos: (pieza, x, y[, ancho]) en coordenadas del piso. "post" viga en pie, "postsx" dos con la cruzada (2), "girders" vigas
 # tumbadas (ancho, dos apiladas), "girder" una sola, "girderx" tumbada con la cruzada (5), "fence" valla de reja, "pillar" pilar de
@@ -212,12 +212,9 @@ for k, (dn, upside) in STAIRS.items():
         F.side_exit(ox + ICE_DOOR[0], oy + ICE_DOOR[1], GRATE); FLOOR |= {(ox + ICE_DOOR[0], oy + ICE_DOOR[1] + d) for d in (0, 1)}
         pts["ice_door"] = [ox + ICE_DOOR[0], oy + ICE_DOOR[1]]
     if k == 5:                                                                  # la escalerilla, contra la pared, hasta la escotilla de arriba
-        LX0, LX1 = (ox + LADDER[0]) * A + 2, (ox + LADDER[1] + 1) * A - 2; Y0 = oy * A
-        R(LX0 - 2, Y0, LX1 + 2, Y0 + 6, "#9aa7b4"); R(LX0, Y0, LX1, Y0 + 4, "#cfd8e0")
-        for xr in (LX0 + 2, LX1 - 5):
-            R(xr, Y0, xr + 2, Y0 + 3 * A, "#76808e"); R(xr + 2, Y0, xr + 3, Y0 + 3 * A, "#363d49")
-        for yy in range(Y0 + 6, Y0 + 3 * A - 2, 5): R(LX0 + 5, yy, LX1 - 5, yy + 1, "#949eab"); R(LX0 + 5, yy + 1, LX1 - 5, yy + 2, "#454d5b")
-        pts["ladder"] = [[ox + x, oy + 3] for x in LADDER]
+        lx0, lx1 = (ox + LADDER) * A - 2, (ox + LADDER + 1) * A + 2              # (la del Hangar de tanques: pasarela.wall_ladder; la boca,
+        wall_ladder(F.obj, lx0, lx1, oy * A + 12, (oy + 3) * A, fade_h=16, mouth_h=12)   #   la escotilla del techo)
+        pts["ladder"] = [[ox + LADDER, oy + 3]]
     cast_on(F, FLOOR - cells(px0 + ox, py0 + oy, px1 + ox, py1 + oy))
     down = put_down(F, ox + SX[dn], oy + 3); pts["down"] = down
     pts["from_down"] = [ox + SX[dn] + 1, oy + 6]                                # (al subir: delante de la que baja, mirando abajo)
@@ -266,9 +263,9 @@ for k, yy in enumerate(range(Y1, Y1 + 2 * A)):                                  
     F.G[yy, X0:X1] = lerp("#5d6676", "#0b0e14", min(1, k / (1.6 * A)))
 F.G[Y1:Y1 + 2, X0:X1] = hexc("#e9eff6")                                         # el canto nevado
 for xx in range(X0 + 24, X1, 48): F.G[Y1 + 2:Y1 + 20, xx] = hexc("#3c4452")    # juntas de la cara
-GR = cells(10, 11, 15, 13)                                                      # rejillas en el suelo (MGS1: el centro del tejado), sin nieve
+GR = cells(12, 10, 15, 12)                                                      # rejillas en el suelo (MGS1: el centro del tejado), sin nieve
 F.paint(GR, (GRATE * 0.86).astype(np.uint8))
-gx0, gy0, gx1, gy1 = 10 * A, 11 * A, 16 * A, 14 * A
+gx0, gy0, gx1, gy1 = 12 * A, 10 * A, 16 * A, 13 * A
 F.G[gy0 - 2:gy0, gx0:gx1] = hexc("#eef3f9"); F.G[gy0:gy0 + 3, gx0:gx1] = (F.G[gy0:gy0 + 3, gx0:gx1] * 0.7).astype(np.uint8)   # el borde de la nieve
 F.G[gy1:gy1 + 2, gx0:gx1] = hexc("#a9b7cd"); F.G[gy0:gy1, gx0 - 2:gx0] = hexc("#dbe3ef"); F.G[gy0:gy1, gx1:gx1 + 2] = hexc("#b4c1d6")
 for k in range(4): F.G[Y0 + k, X0:X1] = (F.G[Y0 + k, X0:X1] * (0.8 + 0.05 * k)).astype(np.uint8)   # (la barandilla de atras sombrea el borde)
@@ -312,13 +309,19 @@ for ex, ey in ((DX0 + 10, DY0 + 14), (DX1 - 10, DY0 + 14), ((DX0 + DX1) // 2, DY
     F.d.line((ex, ey, fcx, fcy - 8), fill=F.C("#5d6676"), width=2)
 R(fcx - 3, fcy - 14, fcx + 3, fcy - 4, "#56606e"); R(fcx - 3, fcy - 14, fcx + 3, fcy - 12, "#a9b5c4")    # el alimentador
 F.block(ax0, ay0 + 2, ax1 - ax0 + 1, ay1 - ay0 - 1); F.high |= cells(ax0, ay0, ax1, ay0 + 1)
-# la escotilla: el marco, la tapa abierta (levantada, contra el borde de arriba) y el hueco con la escalerilla
-hx, hy = HATCH; HX, HY = hx * A, hy * A
-R(HX + 1, HY + 1, HX + A - 1, HY + A - 1, "#3a414d"); R(HX + 1, HY + 1, HX + A - 1, HY + 2, "#76808e")   # el marco
-R(HX + 3, HY + 3, HX + A - 3, HY + A - 2, "#14181d")                            # el hueco, con la escalerilla bajando
-for yy in range(HY + 5, HY + A - 2, 3): R(HX + 5, yy, HX + A - 5, yy + 1, "#5d6676")
-R(HX + 1, HY - 6, HX + A - 1, HY + 1, "#4a535f"); R(HX + 1, HY - 6, HX + A - 1, HY - 4, "#f2f6fb")   # la tapa, abierta (de pie, detras)
-R(HX + 1, HY, HX + A - 1, HY + 1, "#262c34")
+# la escotilla, del ancho de la escalerilla del piso 5 (la del Hangar): su boca en el suelo con el marco de acero (nieve en el canto de
+# arriba); dentro, los peldanos bajan pegados a la pared de enfrente hasta perderse en lo negro; los largueros asoman por encima, con su
+# sombra en la nieve
+hx, hy = HATCH; HX0, HX1 = hx * A - 2, (hx + 1) * A + 2; HY0, HY1 = hy * A + 2, (hy + 1) * A - 1
+R(HX0 - 2, HY0 - 2, HX1 + 2, HY1 + 1, "#3a414d"); R(HX0 - 2, HY0 - 2, HX1 + 2, HY0 - 1, "#e9eff6"); R(HX0 - 2, HY1, HX1 + 2, HY1 + 1, "#5d6676")   # el marco
+for k, yy in enumerate(range(HY0, HY1)): R(HX0, yy, HX1, yy + 1, lerp("#262c34", "#000000", k / (HY1 - HY0 - 1)))   # el hueco, hasta el negro
+for k, yy in enumerate(range(HY0 + 2, HY1 - 2, 3)):                                # los peldanos, bajando
+    f = k / 3; R(HX0 + 3, yy, HX1 - 3, yy + 1, lerp("#9aa6b0", "#14181d", f))
+ov = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0)); ImageDraw.Draw(ov).rectangle((HX0 + 2, HY0 - 8, HX1 + 3, HY0 + 1), fill=(8, 12, 22, 90))
+F.obj.alpha_composite(ov)                                                       # (la sombra de los largueros en la nieve)
+for xx in (HX0, HX1 - 3):                                                         # los largueros, asomando por encima de la boca
+    R(xx, HY0 - 9, xx + 3, HY1 - 2, "#7c8892"); R(xx, HY0 - 9, xx + 1, HY1 - 2, "#a3afb8"); R(xx + 2, HY0 - 9, xx + 3, HY1 - 2, "#3a444a")
+    R(xx, HY0 - 10, xx + 3, HY0 - 9, "#56626a")
 # barandillas: alrededor del tejado (con el hueco del puente) y a los lados del puente
 FR = lambda x0, y0, x1, y1, c: ImageDraw.Draw(F.front).rectangle((x0, y0, x1 - 1, y1 - 1), fill=F.C(c))
 XL, XR = X0, X1 - 5

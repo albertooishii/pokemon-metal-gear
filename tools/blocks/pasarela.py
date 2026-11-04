@@ -4,6 +4,7 @@ Cada funcion recibe R(x0, y0, x1, y1, color) del lienzo que la usa:
   flight_grating: tramo de rejilla que sube hacia arriba (zancas con oxido, peldanos huecos; para los desechos, el Hangar...)
   stairs_down / stairs_up (+ stairs_up_shadow): escaleras de lado entre pisos, de chapa (sobre la del ETS)
   stairs_front_up / stairs_front_down: las de frente entre pisos (la Torre A): sube hasta lo alto de la pared; baja por un paso bajo ella
+  wall_ladder: escalerilla contra un muro (la del Hangar de tanques), que se pierde arriba en una boca oscura
   grating: rejilla del suelo de la pasarela (en los puentes, con huecos de verdad; maciza donde debajo hay muro)
   deck_face: cara (muro) bajo una pasarela pegada al fondo: acero en sombra, mas oscuro abajo, con juntas y rejillas"""
 A = 16
@@ -174,3 +175,20 @@ def stairs_front_down(img, X0, Yf, w=3 * A, n=12, lintel=12):
     for xs in (X0 - 2, X0 + w): d.rectangle((xs, L - 3, xs + 1, Yw - 1), fill=(42, 49, 55))
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).rectangle((X0, L, X0 + w - 1, L + 5), fill=(8, 12, 22, 120))
     img.alpha_composite(ov)
+
+def wall_ladder(img, lx0, lx1, ytop, ybot, fade_h=A + 6, mouth_h=A, mouth="#0b0e12"):
+    """escalerilla contra un muro (la del Hangar de tanques, que sube al conducto): su sombra en el muro, los largueros y los peldanos de
+    ytop a ybot; arriba se pierde en la oscuridad (fade_h px) y, encima, la boca oscura (mouth_h px) por donde se entra. En img (RGBA)"""
+    from PIL import Image, ImageDraw
+    W, H = img.size
+    lad = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(lad)
+    def LR(x0, y0, x1, y1, c): ld.rectangle((x0, y0, x1 - 1, y1 - 1), fill=(hexc(c) + (255,)) if isinstance(c, str) else c)
+    LR(lx0 + 3, ytop + 6, lx1 - 3, ybot, (20, 26, 30, 70))                                                      # sombra en el muro
+    for xx in (lx0, lx1 - 3): LR(xx, ytop, xx + 3, ybot, "#7c8892"); LR(xx, ytop, xx + 1, ybot, "#a3afb8"); LR(xx + 2, ytop, xx + 3, ybot, "#3a444a")   # largueros
+    for yy in range(ytop + 9, ybot - 2, 7): LR(lx0 + 3, yy, lx1 - 3, yy + 2, "#9aa6b0"); LR(lx0 + 3, yy + 1, lx1 - 3, yy + 2, "#56626a")      # peldanos
+    img.alpha_composite(lad)
+    fade = Image.new("RGBA", (W, H), (0, 0, 0, 0)); fdd = ImageDraw.Draw(fade)
+    for k, yy in enumerate(range(ytop, ytop + fade_h)):                                                         # se pierde en la oscuridad
+        fdd.line((lx0 - 2, yy, lx1 + 1, yy), fill=(11, 14, 18, int(235 * (1 - k / fade_h))))
+    img.alpha_composite(fade)
+    if mouth_h: ImageDraw.Draw(img).rectangle((lx0 - 2, ytop - mouth_h, lx1 + 1, ytop - 1), fill=hexc(mouth) + (255,))   # la boca, encima
