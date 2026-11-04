@@ -448,7 +448,7 @@ def tortura_events
         script "MGScene.recall(#{GEARMON_T})"; wait 10
       }, proc { say "Está vacío." })
     }),
-    page(graphic: "chest_snake", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
+    page(graphic: "chest_snake_empty", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])   # (ya cogido: vacio)
   # (ocupa dos casillas, como las cajas de los objetos clave: la de la izquierda no se pisa y abre el mismo)
   ev[WC_JOHNNY_T] = event(WC_JOHNNY_T, "Johnny", 17, 10, [page, page(graphic: "johnny_wc_frente", dir: 2, switch: SW_JOHNNY_SHOP,   # (el vater
                                                                     list: cmds { script "MGTags.shop" })])          #   del aseo: tortura_blocks)

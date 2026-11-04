@@ -4,8 +4,8 @@ Hoja de personaje de 4x4 fotogramas de 64x32 de arte (la caja ocupa 9..39 del fo
 derecha de las dos que ocupa): fila abajo = cerrada, izquierda/derecha = abriendose, arriba = abierta (con lo de dentro).
 Los colores y el dibujo son los de ammo_boxes (tools/blocks/hangar_rooms.py). Salida: work/blocks/chest_ammo.png (dentro una
 caja de carton), chest_goggles.png, chest_c4.png (el C4 de la Armeria), chest_vial.png, chest_detector.png, chest_telescope.png (el
-Telescopio de la Armeria, el PSG1 de MGS1), chest_empty.png (abierta y vacia, cuando ya se cogio) y chest_snake.png (la de tapa roja
-con las cosas de Snake en la sala de tortura, MGS1).
+Telescopio de la Armeria, el PSG1 de MGS1), chest_empty.png (abierta y vacia, cuando ya se cogio) chest_snake.png (la de tapa roja
+con las cosas de Snake en la sala de tortura, MGS1: su traje doblado y sus Poke Ball) y chest_snake_empty.png (la misma, ya vacia).
 Con --install, los copia a game/Graphics/Characters."""
 import shutil, sys
 from PIL import Image, ImageDraw
@@ -70,21 +70,15 @@ def frame(stage, inside, dx=0, lid=OLIVE):                                      
         R(o + 2, Y0 + 3, o + 7, Y0 + 7, B); R(o + 3, Y0 + 2, o + 6, Y0 + 8, B)                            # cristal, redondo
         R(o + 3, Y0 + 2, o + 6, Y0 + 3, OL); R(o + 2, Y0 + 3, o + 3, Y0 + 4, OL)                          # (el aro le da sombra arriba)
         R(o + 3, Y0 + 3, o + 4, Y0 + 4, BL); R(o + 4, Y0 + 5, o + 6, Y0 + 6, RD)                          # brillo y reticula roja
-    if stage == 3 and inside in ("suit_balls", "bag_ball", "suit_bag"):         # las cosas de Snake (sala de tortura): su traje doblado, su mochila,
-        def suit(x0, x1):                                                         #   sus Poke Ball
+    if stage == 3 and inside == "suit_balls":                                   # las cosas de Snake (sala de tortura): su traje de infiltracion doblado
+        def suit(x0, x1):                                                         #   y sus Poke Ball
             R(x0, Y0 + 2, x1, TOP - 1, "#3d4a5c"); R(x0, Y0 + 2, x1, Y0 + 3, "#6d7f96")          # traje de infiltracion, doblado: luz arriba
             R(x0, Y0 + 5, x1, Y0 + 6, "#2c3644"); R(x0 + 2, Y0 + 3, x0 + 4, TOP - 1, "#4c5b70")   #   y el pliegue
         def ball(x):                                                              # Poke Ball de 5x5: roja arriba, blanca abajo, boton
             R(x + 1, Y0 + 2, x + 4, Y0 + 3, "#e0584c"); R(x, Y0 + 3, x + 5, Y0 + 4, "#c8403a")
             R(x, Y0 + 4, x + 5, Y0 + 5, "#3a3030"); R(x, Y0 + 5, x + 5, Y0 + 6, "#e8e8e0"); R(x + 1, Y0 + 6, x + 4, Y0 + 7, "#c8c8c0")
             R(x + 2, Y0 + 4, x + 3, Y0 + 5, "#f4f4ee")
-        def bag(x):                                                               # la mochila verde (la de la Mochila, en pequeno): cuerpo, solapa, broche
-            R(x + 1, Y0 + 1, x + 8, TOP - 1, "#5aa676"); R(x + 1, Y0 + 1, x + 8, Y0 + 2, "#8fd0a6")
-            R(x, Y0 + 3, x + 1, TOP - 2, "#3f7d58"); R(x + 8, Y0 + 3, x + 9, TOP - 2, "#3f7d58")   # asas
-            R(x + 2, Y0 + 3, x + 7, Y0 + 5, "#7cc196"); R(x + 4, Y0 + 4, x + 5, Y0 + 6, "#2f5f43")
-        if inside == "suit_balls": suit(X0 + 3, X0 + 15); ball(X0 + 17); ball(X0 + 23)
-        if inside == "bag_ball": bag(X0 + 7); ball(X0 + 19)
-        if inside == "suit_bag": suit(X0 + 3, X0 + 15); bag(X0 + 18)
+        suit(X0 + 3, X0 + 15); ball(X0 + 17); ball(X0 + 23)
     lh = {1: 4, 2: 8, 3: 11}[stage]                                             # la tapa, levantandose hacia atras (se ve su cara de dentro)
     R(X0, Y0 - lh, X1, Y0 + 1, lid["mid"]); R(X0, Y0 - lh, X1, Y0 - lh + 1, lid["lit"])
     R(X0 + 1, Y0 - lh + 2, X1 - 1, Y0, lid["in"])
@@ -94,7 +88,8 @@ def frame(stage, inside, dx=0, lid=OLIVE):                                      
 # chest_vial: la caja centrada en la casilla del evento (dx 8), no entre dos casillas (carpa medica, bajo la cruz roja)
 for name, inside, dx, lid in (("chest_ammo", "box", 0, OLIVE), ("chest_goggles", "goggles", 0, OLIVE), ("chest_c4", "c4", 0, OLIVE),
                               ("chest_vial", "vial", 8, OLIVE), ("chest_detector", "detector", 0, OLIVE), ("chest_telescope", "telescope", 0, OLIVE),
-                              ("chest_empty", None, 0, OLIVE), ("chest_empty_c", None, 8, OLIVE), ("chest_snake", None, 0, RED)):   # (vacia: ya cogido)
+                              ("chest_empty", None, 0, OLIVE), ("chest_empty_c", None, 8, OLIVE), ("chest_snake", "suit_balls", 0, RED), ("chest_snake_empty", None, 0, RED)):   # (vacia: ya cogido;
+                                                                                                                                    #   la de Snake: su traje y sus Poke Ball)
     sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
     for row, stage in enumerate((0, 1, 2, 3)):                                  # abajo, izquierda, derecha, arriba
         for col in range(4): sheet.alpha_composite(frame(stage, inside, dx, lid), (col * FW, row * FH))
