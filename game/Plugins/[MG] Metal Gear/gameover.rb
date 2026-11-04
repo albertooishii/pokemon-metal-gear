@@ -142,6 +142,7 @@ module Game
       __mg_zone_load(save_data)
       [:BINOCULARS, :CIGARETTES].each { |it| $bag.add(it) if !$bag.has?(it) && !$player.party.empty? }   # equipo inicial (partidas antiguas)
       MGReady.sweep                                                                  # objetos de uso en el mapa, al boton Select
+      $bag.mg_tidy_cards                                                             # (una sola tarjeta: partidas de antes)
       x, y, d = MGZone.entrance
       MGAlert.reset
       $map_factory.setup($game_map.map_id)

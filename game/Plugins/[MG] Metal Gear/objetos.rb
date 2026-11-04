@@ -5,7 +5,7 @@
 #   Granada chaff: 15 s de interferencias (camaras, puertas electronicas y el propio radar).
 #   Granada aturdidora: fogonazo; los guardias cercanos que lo vean quedan aturdidos.
 #   Prismaticos: camara libre con las teclas de direccion (salir: accion o cancelar).
-# Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas.
+# Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas. Una sola, como en MGS1: la nueva sustituye a la anterior.
 #===============================================================================
 [:CARDBOARDBOXA, :CARDBOARDBOXB, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES].each do |item|
   ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
@@ -43,11 +43,8 @@ ItemHandlers::UseInField.add(:BINOCULARS, proc { |_item|
   next true
 })
 
-# Tarjeta de mayor nivel que lleva Snake (0 si ninguna)
-def pbMGKeycardLevel
-  7.downto(1) { |n| return n if $bag.has?("KEYCARD#{n}".to_sym) }
-  0
-end
+# Tarjeta de mayor nivel que lleva Snake (0 si ninguna). Como en MGS1, una sola tarjeta: la nueva sustituye a la de antes (PokemonBag#add)
+def pbMGKeycardLevel = $bag.mg_card_level
 
 #-------------------------------------------------------------------------------
 # Caja de carton
@@ -408,8 +405,17 @@ class PokemonGlobalMetadata
 end
 
 class PokemonBag
+  def mg_card_level = 7.downto(1).find { |n| has?(:"KEYCARD#{n}") } || 0
+  # una sola tarjeta (MGS1): sin las de nivel inferior (tambien al cargar una partida de antes: gameover.rb)
+  def mg_tidy_cards = (1...mg_card_level).each { |k| remove(:"KEYCARD#{k}", quantity(:"KEYCARD#{k}")) if has?(:"KEYCARD#{k}") }
+
   alias __mg_ready_add add unless method_defined?(:__mg_ready_add) || private_method_defined?(:__mg_ready_add)
   def add(item, qty = 1)
+    if (n = GameData::Item.get(item).id.to_s[/\AKEYCARD(\d)\z/, 1]&.to_i)   # (una tarjeta: si ya lleva una de ese nivel o mas, nada; si no,
+      return true if mg_card_level >= n                                  #   sustituye a la que llevaba)
+      ret = __mg_ready_add(item, 1); mg_tidy_cards
+      return ret
+    end
     ret = __mg_ready_add(item, qty)
     __mg_sounds_register(item) if ret && MGReady.usable?(item) && !registered?(item)   # sin el sonido de equipar
     ret

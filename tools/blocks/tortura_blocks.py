@@ -54,8 +54,7 @@ for x0, x1 in ((1 * A + 2, 4 * A - 2), (10 * A + 2, 13 * A - 2)):              #
 F.caps([(0, 0, 0, 25), (13, 13, 0, 12), (20, 20, 7, 25)])
 F.side_exit(*DOOR6, PLATE)                                                      # la puerta 6, al B1 (por ella se va Wolf), y su placa de nivel 6
 Room.plaque(F, DOOR6[0] * A + 4, (DOOR6[1] - 2) * A + 2, 6)
-F.side_exit(*BATH_DOOR, PLATE, to=WCF)                                          # la del aseo, de nivel 4 (con su placa)
-Room.plaque(F, BATH_DOOR[0] * A + 4, (BATH_DOOR[1] - 2) * A + 2, 4)
+F.side_exit(*BATH_DOOR, PLATE, to=WCF)                                          # la del aseo
 F.face(1, 4, 15, "glass", True); F.face(5, 8, 15, "steel", True); F.face(9, 12, 15, "glass", True)   # entre las dos salas
 F.face(13, 19, 15, "steel", True)                                               # la pared de la sala de la celda, bajo el aseo
 F.face(14, 19, 9, "tile", True)                                                 # la del fondo del aseo

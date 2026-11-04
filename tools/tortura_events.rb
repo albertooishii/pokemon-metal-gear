@@ -523,16 +523,13 @@ def tortura_events
   leaf_door(ev, LEAF_L, lx, ly, "door_b1_l", SW_ALA_DOOR, "Puerta", both, block_gap: false)
   leaf_door(ev, LEAF_R, lx + 1, ly, "door_b1_r", SW_ALA_DOOR, "Puerta", both, block_gap: false)
   bx, by = TP["bath_door"]
-  # la del aseo, de nivel 4 (su placa: tortura_blocks); y sin el equipo, tampoco (Snake lleva la tarjeta 6 de Otacon: que no entre sin vestirse)
+  # la del aseo: sin el equipo no se abre (que no entre sin vestirse)
   leaf_door(ev, BATH_T, bx, by, "door_side", SW_BATH_DOOR, "Puerta", cmds {
     if_else("MGGear.taken?", proc { se "MGS doorbuzz"; whisper "Snake", "Primero, mi equipo." }, proc {
-      if_else("pbMGKeycardLevel >= 4", proc {
-        se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true
-        if_script("!$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'A']] && ($game_switches[#{SW_JOHNNY_SHOP}] || $game_switches[#{SW_JOHNNY_KO}])") {
-          script "$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'B']] = true; $game_map.need_refresh = true"   # (Johnny se presenta)
-        }
-      },
-        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 4." })
+      se "Door enter"; move(BATH_T, OPEN_LEAF); switch SW_BATH_DOOR, true
+      if_script("!$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'A']] && ($game_switches[#{SW_JOHNNY_SHOP}] || $game_switches[#{SW_JOHNNY_KO}])") {
+        script "$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'B']] = true; $game_map.need_refresh = true"   # (Johnny se presenta)
+      }
     })
   }, block_gap: 1)
   ev[39] = item_ball(39, 14, 10, ":TM60")                                # MT60 Puno Drenaje, en la esquina del aseo, a la izquierda del lavabo
