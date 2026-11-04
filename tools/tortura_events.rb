@@ -23,7 +23,7 @@ SNAKE_T, LIQUID_T, WOLF_T, OCELOT_T, WAKE_T, CASE_T, DOOR_T = 1, 2, 3, 4, 5, 6, 
 LEAF_L, LEAF_R, BATH_T, CELL_T, BIN_T = 9, 12, 15, 17, 18        # la puerta doble, la del aseo (y su hueco, 16), la de la celda y la papelera
                                                                    #   del aseo
 DRAG_T, CASE_SIDE_T, ITEM_T, CORPSE_T = 19, 20, 21, 23           # (Snake arrastrado tras la tortura: actor, MGScene; la otra mitad del maletin;
-                                                                   #   los objetos de la sala de la celda, 21-22; el Jefe DARPA muerto, 23-25)
+                                                                   #   los objetos de la sala de la celda, 21-22; el Jefe DARPA muerto, 23-24)
 SW_ALA_DOOR, SW_BATH_DOOR, SW_CELL_DOOR = 200, 201, 202            # (abiertas)
 JOHNNY_T, SW_CELL_CALL = 26, 203                                   # Johnny, el guardia de la celda; la llamada al Coronel desde ella, hecha
 TORT2_T, SW_TORTURE2, SW_TORTURE2_DONE = 27, 204, 205              # la segunda tortura (MGS1, cap. 16): su escena; Snake en la maquina otra vez;
@@ -480,7 +480,8 @@ def tortura_events
   ev[DRAG_T] = event(DRAG_T, "Snake", 0, 0, [page])
   # el Jefe DARPA, muerto, en la esquina de arriba a la izquierda de la celda, a media casilla, apoyado en el cristal (MGS1: "en una de
   # las esquinas hay un cadaver en avanzado estado de descomposicion": su mancha y sus gusanos, tools/jefe_cadaver.py; en el B1 ya no
-  # esta: SW_CUERPO_FUERA), desde que meten ahi a Snake; tumbado ocupa tres casillas
+  # esta: SW_CUERPO_FUERA), desde que meten ahi a Snake; tumbado ocupa dos casillas, la suya y la de su cabeza (a la izquierda: se dibuja
+  # desplazado); la de su derecha se pisa
   # (al examinarle, Snake, para si: el hedor, y lo que le dira al Coronel)
   kx, ky = TP["cell"][0] + 1, TP["cell"][1]
   worms = route((0...16).flat_map { |k| [[:script, "@direction = #{[2, 4, 6, 8][k / 4]}; @pattern = @original_pattern = #{k % 4}"], [:wait, 10]] })   # (medio
@@ -489,7 +490,7 @@ def tortura_events
   ev[CORPSE_T] = event(CORPSE_T, "Jefe DARPA offset(-12,0)", kx, ky, [page(through: true),
                                                                        page(graphic: "anderson_gusanos", dir: 2, switch: SW_TORTURE_DONE, freq: 6, list: look,
                                                                             route: worms)])   # (los gusanos: sus 16 fotogramas, en orden)
-  [-1, 1].each_with_index { |d, i| ev[CORPSE_T + 1 + i] = event(CORPSE_T + 1 + i, "Jefe DARPA", kx + d, ky, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_TORTURE_DONE, list: look)]) }
+  [-1].each_with_index { |d, i| ev[CORPSE_T + 1 + i] = event(CORPSE_T + 1 + i, "Jefe DARPA", kx + d, ky, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_TORTURE_DONE, list: look)]) }
   # Johnny (MGS1: el guardia resfriado), de guardia en la sala de la celda desde que meten ahi a Snake: quieto junto a la celda, mirandole,
   # hasta que estornuda y Snake llama al Coronel; despues, de ronda sin perderle de vista, despacio (como los guardias: dock_events guard),
   # alrededor de la celda en una U invertida: sube por su derecha, la cruza por encima y baja por su izquierda hasta abajo, donde mira a
