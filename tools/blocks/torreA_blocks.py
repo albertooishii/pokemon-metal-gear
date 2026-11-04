@@ -101,7 +101,7 @@ DOOR6 = (14, 9)                                                                 
 UP = 1                                                                          # la escalera que sube (columnas 1-3, hacia la izquierda: en la esquina)
 PIT = (5, 8, 7, 9)                                                              # el hueco del montacargas (x0, x1, y0, y1)
 DRUMS = [(9, 12), (11, 12)]                                                     # los bidones (x, fila de arriba)
-ROPE, CAM = (1, 12), (1, 9)                                                     # la caja de la cuerda y su camara (en la pared izquierda)
+ROPE, CAM = (1, 12), (3, 16)                                                     # la caja de la cuerda y su camara (en el muro de abajo, mirando arriba)
 
 F = Floor(W, H); R = F.R
 F.paint(HALL | CORR, SLAB); F.paint(AMMO, GRATE)

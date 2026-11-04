@@ -1,7 +1,9 @@
 """Camara de un muro lateral (camaras.rb, comentario "oeste"/"este"): la de camera.png (tools/camera_sprite.py) girada 90 grados, con el soporte
 en su muro, cabeceando arriba y abajo segun su barrido (sus posturas izquierda y derecha, giradas). Filas: abajo (2), de frente (4), igual (6),
 arriba (8); columnas, el piloto como en camera.png.
-Uso: python3 tools/camera_side.py [--install] -> work/capturas/camara_lateral.gif (y Graphics/Characters/camera_oeste.png, camera_este.png)"""
+La del muro de abajo (comentario "norte"), la misma girada 180 grados: camera_norte.png.
+Uso: python3 tools/camera_side.py [--install] -> work/capturas/camara_lateral.gif (y Graphics/Characters/camera_oeste.png, camera_este.png,
+camera_norte.png)"""
 import sys, numpy as np
 from PIL import Image
 SRC = np.asarray(Image.open("game/Graphics/Characters/camera.png").convert("RGBA"))[::2, ::2]   # (en pixeles de arte)
@@ -20,8 +22,15 @@ def sheet(k):                                                                   
         for c in range(4): s[r*FH:(r+1)*FH, c*OW:(c+1)*OW] = frame(src, c, k)
     return Image.fromarray(s).resize((OW*8, FH*8), Image.NEAREST)
 west, east = sheet(-1), sheet(1)
+def sheet_north():                                                                 # la del muro de abajo (comentario "norte"): la de camera.png
+    s = np.zeros((FH*4, FW*4, 4), np.uint8)                                        #   girada 180 grados, colgada del muro de abajo y mirando
+    for r, src in enumerate([0, 2, 1, 0]):                                         #   arriba (izquierda y derecha, cambiadas al girarla)
+        for c in range(4): s[r*FH:(r+1)*FH, c*FW:(c+1)*FW] = np.rot90(SRC[src*FH:(src+1)*FH, c*FW:(c+1)*FW], 2)
+    return Image.fromarray(s).resize((FW*8, FH*8), Image.NEAREST)
+north = sheet_north()
 if "--install" in sys.argv:
     west.save("game/Graphics/Characters/camera_oeste.png"); east.save("game/Graphics/Characters/camera_este.png")
+    north.save("game/Graphics/Characters/camera_norte.png")
 # vista previa sobre el mapa: las del muro derecho de la sala (miran al oeste) y las del izquierdo (al este), a contrafase
 S = 32; base = Image.open("work/blocks/almacen_b2_preview.png").convert("RGBA")
 def put(img, sh, x, y, row):
