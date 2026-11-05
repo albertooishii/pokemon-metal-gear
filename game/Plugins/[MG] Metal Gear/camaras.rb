@@ -104,7 +104,7 @@ module MGCamera
       @cool = System.uptime + 3
       $scene.spriteset(c.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, c.x, c.y, true, 3)
       if sw                                                                        # la de la Torre A: su interruptor y la alerta, que se
-        $game_switches[sw] = true; $game_map.need_refresh = true; MGAlert.hold!    #   queda (torre.rb)
+        $game_switches[sw] = true; $game_map.need_refresh = true; MGAlert.hold!(track: true)   #   queda (torre.rb)
       else
         pbSEPlay("MGS alert")
         MGAlert.guards.each(&:mg_guard_report)

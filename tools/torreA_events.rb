@@ -3,8 +3,9 @@
 # work/blocks/torrea_*_points.json (python3 tools/blocks/torreA_blocks.py).
 #   - Se llega del Pasillo subterraneo por su puerta 6 (pasillo_events.rb) y se sale pulsando abajo desde el felpudo.
 #   - El pasillo de arriba (el de la sala de la municion), con la caja de la Cuerda de escalada, lleva a la puerta de nivel 6 (MGS1: "otra
-#     puerta mas de nivel 6"), que baja a la base de la torre. Alli, la camara del muro le ve al salir: la alarma (roja hasta el tejado) y,
-#     en cada escalera que sube, soldados que suben detras de el, uno o dos (combate doble: combate_doble.rb; MGChase, torre.rb).
+#     puerta mas de nivel 6"), que baja a la base de la torre. Alli, la camara del muro le ve al salir: la alarma (roja hasta el tejado, con
+#     los guardias sabiendo siempre donde esta), dos soldados que llegan del pasillo de la entrada por esa puerta y, en cada escalera que
+#     sube, otros que suben detras de el, uno o dos (combate doble: combate_doble.rb; MGChase, torre.rb).
 #   - Las escaleras se pisan para cambiar de piso, como en Pokemon (la que sube, a la llegada junto a la que baja del de encima, y al
 #     reves); la escalerilla del piso 5, al tejado por su escotilla.
 #   - La puerta helada del piso 3 (la de la pasarela entre las torres): no se abre ni con la tarjeta; la llamada de Otacon (guion).
@@ -17,8 +18,9 @@ TORRE_BASE, TORRE_PISOS, TORRE_TEJADO = 101, 102, 103
 SW_TA_DOOR6 = 211                                                # la puerta de nivel 6 de la base, abierta
 SW_TA_ALARM = 212                                                # la alarma de la torre: la camara de la base le ha visto (MGS1: al coger la
                                                                  #   cuerda); roja hasta el tejado (MGChase, torre.rb)
-CHASE = { 1 => %w[Theta], 2 => %w[Iota Mu], 3 => %w[Nu], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los que suben detras de Snake al llegar a
-                                                                 #   cada piso (MGChase): uno, o dos a la vez (combate doble)
+CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta], 2 => %w[Iota Mu], 3 => %w[Nu], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los de la alarma (MGChase): los de
+                                                                 #   la planta baja (0), del pasillo de la entrada, y los que suben detras de Snake
+                                                                 #   al llegar a cada piso; uno, o dos a la vez (combate doble)
 TAB = JSON.parse(File.read("work/blocks/torrea_base_points.json"))
 TAP = JSON.parse(File.read("work/blocks/torrea_pisos_points.json"))
 TAT = JSON.parse(File.read("work/blocks/torrea_tejado_points.json"))
@@ -52,7 +54,9 @@ def torrea_base_events
   TAB["entry"].each_with_index do |(x, y), i|                     # salida como en Pokemon: pulsando abajo desde el felpudo, a la puerta 6
     ev[1 + i] = event(1 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit PASILLO, dx, dy + 1, 2 })])
   end
-  card_door(ev, 3, *TAB["door6"], 6, SW_TA_DOOR6, 4)              # la puerta de nivel 6 (del pasillo de arriba a la base)
+  card_door(ev, 3, *TAB["door6"], 6, SW_TA_DOOR6, 4, closes: false)   # la puerta de nivel 6 (del pasillo de arriba a la base; se queda abierta:
+  #                                                                 por ella llegan los de la alarma)
+  CHASE[0].each_with_index { |n, i| ev[40 + i] = guard(40 + i, 18 + i, 7, n, 8, nil, wake: "D", tag: "Perseguidor(0)") }   # (en lo alto del pasillo de la entrada)
   TAB["up"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_PISOS, TAP["1"]["from_down"], 1) }
   ev[10] = item_ball(10, 1, 16, ":POKEBALL", 2)                  # municion (MGS1: "despues de recoger algo de municion"), en la base, en su rincon
   ev[11] = item_ball(11, 16, 3, ":SUPERPOTION")
@@ -72,7 +76,7 @@ def torrea_pisos_events
     to_map, to = k == 1 ? [TORRE_BASE, TAB["from_up"]] : [TORRE_PISOS, TAP[(k - 1).to_s]["from_up"]]
     pt["down"].each_with_index { |(x, y), i| ev[k * 10 + 2 + i] = stairs_to(k * 10 + 2 + i, "Escalera", x, y, to_map, to) }
   end
-  CHASE.flat_map { |k, ns| ns.map { |n| [k, n] } }.each_with_index do |(k, n), i|   # (escondidos en lo oscuro, entre los pisos, hasta que
+  CHASE.reject { |k, _| k == 0 }.flat_map { |k, ns| ns.map { |n| [k, n] } }.each_with_index do |(k, n), i|   # (escondidos en lo oscuro, entre los pisos, hasta que
     ev[60 + i] = guard(60 + i, 21, 1 + i * 2, n, 2, nil, wake: "D", tag: "Perseguidor(#{k})")   #   suben detras de Snake)
   end
   ix, iy = TAP["3"]["ice_door"]                                   # la puerta helada: la hoja (cerrada) y la casilla de arriba del hueco

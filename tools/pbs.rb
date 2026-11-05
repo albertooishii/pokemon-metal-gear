@@ -355,6 +355,14 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = Ríete ahora, intruso...
   Pokemon = MACHOKE,26
   #-------------------------------
+  [GENOMESOLDIER,Rho]
+  LoseText = Ya ha saltado la alarma. No llegarás ni al primer piso.
+  Pokemon = VOLTORB,28
+  #-------------------------------
+  [GENOMESOLDIER,Chi]
+  LoseText = Da igual... por la escalera vienen más.
+  Pokemon = GOLBAT,28
+  #-------------------------------
   [GENOMESOLDIER,Theta]
   LoseText = ¡La cámara te ha visto! No vas a salir de esta torre...
   Pokemon = MAGNEMITE,28

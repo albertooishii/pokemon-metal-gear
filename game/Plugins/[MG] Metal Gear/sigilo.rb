@@ -216,7 +216,10 @@ module MGAlert
   #                                                                         alerta, su camion o su grupo)
   def music = (phase == :alert ? "Alerta" : "Evasion")
   def evasion_left = [(@until || 0) - System.uptime, 0].max
-  def alert_left = [(@alert_until || 0) - System.uptime, 0].max * 99.99 / ALERT_TIME   # lo que marca el radar
+  def alert_left                                                        # lo que marca el radar: 99.99 fijo mientras te ven o en la alarma de una
+    left = [(@alert_until || 0) - System.uptime, 0].max                 #   escena (el plazo se renueva cada fotograma: si no, baila en las centesimas)
+    @scripted == :alert || left > ALERT_TIME - 0.2 ? 99.99 : left * 99.99 / ALERT_TIME
+  end
   def guards = $game_map.events.values.select { |e| e.mg_guard? && e.mg_guard_active? }
 
   def alert!
@@ -228,10 +231,13 @@ module MGAlert
 
   # Alerta de escena (p. ej. los pesados que entran en el bloque de celdas): suena la alarma y el radar marca 99.99
   # aunque no haya guardias que te persigan, hasta MGAlert.release, que pasa a evasion y acaba sola (o hasta salir del mapa o de su
-  # grupo: la de la Torre A, hasta el tejado). se: sin la alarma (al volver a ponerla, p. ej. al cargar la partida)
-  def hold!(se: true)
-    pbSEPlay("MGS alert") if se; alert!; @scripted = :alert; @alert_until = System.uptime + ALERT_TIME
+  # grupo: la de la Torre A, hasta el tejado). se: false, sin la alarma (al volver a ponerla, p. ej. al cargar la partida); track: todos los
+  # guardias saben donde esta Snake en todo momento y van a por el (track?, mg_guard_think)
+  def hold!(se: true, track: false)
+    pbSEPlay("MGS alert") if se; alert!; @scripted = :alert; @track = track; @alert_until = System.uptime + ALERT_TIME
   end
+
+  def track? = @track && @scripted == :alert
 
   def scripted? = !@scripted.nil?
 
@@ -331,6 +337,7 @@ class Game_Event
     if %i[alert search investigate].include?(mg_guard_state) && MGGuard.friend?(self)   # (un lobo que le buscaba y Snake se ha vuelto a meter
       @mg_seeing = false; mg_guard_greet                                              #   en la caja marcada: ya no le busca, va a saludarle)
     end
+    mg_guard_alert if MGAlert.track? && %i[patrol search return investigate].include?(mg_guard_state)
     case mg_guard_state
     when :patrol
       if !MGGuard.friend?(self) then mg_guard_alert if MGGuard.sees?(self, @mg_guard_range, false)
@@ -348,7 +355,7 @@ class Game_Event
       else @mg_greet_next = now + MGGuard::GREET_AGAIN; @mg_state = :return   # (no llega hasta el)
       end
     when :alert
-      if MGGuard.sees?(self, @mg_guard_range, true)
+      if MGAlert.track? || MGGuard.sees?(self, @mg_guard_range, true)
         @mg_last_seen = now; @mg_target = [$game_player.x, $game_player.y]; @mg_target_up = MGLevel.upper?($game_player)
         @mg_stairs_followed = false
       end
@@ -366,7 +373,7 @@ class Game_Event
       elsif !@mg_seeing                                       # llego al ultimo punto (o no puede llegar): a buscar
         @mg_state = :search; @mg_look_t = now
       else
-        turn_toward_player                                    # te ve pero no puede llegar: te vigila
+        turn_toward_player; @mg_next_step = now + 0.4         # te ve pero no puede llegar: te vigila (sin buscar camino en cada fotograma)
       end
     when :search
       if MGGuard.sees?(self, @mg_guard_range, false)
@@ -498,6 +505,9 @@ class Game_Map
 end
 
 class Scene_Map
+  alias __mg_alert_autofade autofade unless method_defined?(:__mg_alert_autofade) || private_method_defined?(:__mg_alert_autofade)
+  def autofade(map_id) = (__mg_alert_autofade(map_id) if MGAlert.phase == :normal || !MGAlert.linked?(map_id))   # (la musica de alerta no se apaga
+  #                                                                         al pasar a un mapa que comparte la alerta)
   alias __mg_grace_transfer_player transfer_player unless method_defined?(:__mg_grace_transfer_player) || private_method_defined?(:__mg_grace_transfer_player)
   def transfer_player(*args)
     __mg_grace_transfer_player(*args)
