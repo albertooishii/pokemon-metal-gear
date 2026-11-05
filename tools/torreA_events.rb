@@ -188,8 +188,8 @@ def torrea_tejado_events
   (ledge[0] - 1..ledge[0] + 1).each_with_index do |x, i|                             # el borde de la cornisa
     ev[9 + i] = event(9 + i, "Cornisa", x, ledge[1] - 1, [page(list: cmds { whisper "Snake", "Aquí no hay dónde atarla." })])
   end
-  ev[20] = event(20, "Hind D", 14, 9, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAT_DOWN)])
-  ev[21] = event(21, "Morro", 14, 7, [page])                      # (sin dibujo: de ahi salen las rafagas)
+  ev[20] = event(20, "Hind D", 14, 12, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAT_DOWN)])
+  ev[21] = event(21, "Morro", 9, 8, [page])                      # (sin dibujo: de ahi salen las rafagas)
   ev
 end
 
@@ -231,8 +231,8 @@ def fachada_events
     script "MGRoof.hind_arrives(12, 0)"
     self_switch "A", true
   })
-  ev[20] = event(20, "Hind D", 12, foot + 20, [page, page(graphic: "hind", dir: 4, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
-  ev[21] = event(21, "Morro", 10, foot + 14, [page])               # (sin dibujo: de ahi salen las rafagas)
+  ev[20] = event(20, "Hind D", 12, foot + 17, [page, page(graphic: "hind", dir: 4, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
+  ev[21] = event(21, "Morro", 8, foot + 14, [page])               # (sin dibujo: de ahi salen las rafagas)
   TAF["exit"].each_with_index { |(x, y), i| ev[8 + i] = event(8 + i, "Salida", x, y + 1, [page(list: cmds { say "(La Torre B, en la siguiente tanda.)" })]) }
   ev
 end
