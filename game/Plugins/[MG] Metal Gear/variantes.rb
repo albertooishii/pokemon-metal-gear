@@ -1,13 +1,13 @@
 #===============================================================================
 # Pokemon Metal Gear: version de los soldados Genoma segun la zona. En los interiores (Hangar de tanques, sus
-# almacenes, sus sotanos y las oficinas del almacen) van de interior: pasamontanas negro y uniforme verde oliva; en el almacen de cabezas nucleares,
+# almacenes, sus sotanos, las oficinas del almacen y la Torre A) van de interior: pasamontanas negro y uniforme verde oliva; en el almacen de cabezas nucleares,
 # con mascara de gas. Se cambia solo el dibujo (mapa: de pie,
 # caido...; combate) si existe el archivo con el sufijo; los nombres logicos ("genome_down"...) siguen igual.
 #===============================================================================
 module MGGenome
-  VARIANTS = { 78 => "interior", 86 => "interior", 87 => "interior", 88 => "interior", 89 => "interior", 92 => "gas", 94 => "interior", 100 => "interior" }
+  VARIANTS = { 78 => "interior", 86 => "interior", 87 => "interior", 88 => "interior", 89 => "interior", 92 => "gas", 94 => "interior", 100 => "interior", 101 => "interior", 102 => "interior" }
   # (78: Hangar con sus almacenes; 86-87: sotano B1 y su conducto; 88-89: la Armeria B2 y su zona sur; 92: almacen de cabezas nucleares, la
-  #  unidad NBC; 94: su B1, las oficinas; 100: el ala de la sala de tortura)
+  #  unidad NBC; 94: su B1, las oficinas; 100: el ala de la sala de tortura; 101-102: la planta baja y los pisos de la Torre A)
   module_function
 
   def variant = VARIANTS[$game_map&.map_id]

@@ -33,7 +33,7 @@ module MGRoomMask
   class << self; attr_accessor :reveal; end                               # (true: se ve todo; una escena que lo ensena)
   module_function
 
-  def room = (ROOMS[$game_map&.map_id] || []).find { |x0, y0, x1, y1, *| $game_player.x.between?(x0, x1) && $game_player.y.between?(y0, y1) }
+  def room(x = $game_player.x, y = $game_player.y) = (ROOMS[$game_map&.map_id] || []).find { |x0, y0, x1, y1, *| x.between?(x0, x1) && y.between?(y0, y1) }
   def px(x0, y0, x1, y1)                                                  # (casillas -> rectangulo en pantalla; tiembla con el mapa; con decimales,
     sx, sy = MGMoveAnim.tile_screen(x0, y0); vp = Spriteset_Map.viewport   #   un trozo de casilla)
     [sx - 16 - vp.ox, sy - 32 - vp.oy, ((x1 - x0 + 1) * 32).round, ((y1 - y0 + 1) * 32).round]

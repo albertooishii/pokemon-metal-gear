@@ -5,7 +5,9 @@
 #   - El pasillo de arriba (el de la sala de la municion), con la caja de la Cuerda de escalada, lleva a la puerta de nivel 6 (MGS1: "otra
 #     puerta mas de nivel 6"), que baja a la base de la torre. Alli, la camara del muro le ve al salir: la alarma (roja hasta el tejado, con
 #     los guardias sabiendo siempre donde esta), dos soldados que llegan del pasillo de la entrada por esa puerta y, en cada escalera que
-#     sube, otros que suben detras de el, uno o dos (combate doble: combate_doble.rb; MGChase, torre.rb).
+#     sube, otros: uno detras de el y, si son dos, el otro por la salida del piso (combate doble si le pillan juntos: combate_doble.rb;
+#     MGChase, torre.rb).
+#   - En los rincones de cada piso, objetos (FLOOR_ITEMS): buscarlos con la alarma encima es lo que hace que le pillen.
 #   - Las escaleras se pisan para cambiar de piso, como en Pokemon (la que sube, a la llegada junto a la que baja del de encima, y al
 #     reves); la escalerilla del piso 5, al tejado por su escotilla.
 #   - La puerta helada del piso 3 (la de la pasarela entre las torres): no se abre ni con la tarjeta; la llamada de Otacon (guion).
@@ -21,12 +23,18 @@ SW_TA_ALARM = 212                                                # la alarma de 
 CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta], 2 => %w[Iota Mu], 3 => %w[Nu], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los de la alarma (MGChase): los de
                                                                  #   la planta baja (0), del pasillo de la entrada, y los que suben detras de Snake
                                                                  #   al llegar a cada piso; uno, o dos a la vez (combate doble)
+FLOOR_ITEMS = { 1 => [[11, 3, ":PARALYZEHEAL", 2], [19, 16, ":HYPERPOTION", 1]],     # objetos de cada piso (x, y en el piso, objeto, cantidad), en
+                2 => [[8, 3, ":STUNGRENADE", 2], [19, 16, ":ELIXIR", 1]],              #   rincones que no cortan el paso y lejos del camino de escalera
+                3 => [[10, 3, ":TM73", 1], [1, 16, ":FULLHEAL", 1]],                   #   a escalera (docs/objetos.md); sin Poke Ball: aqui no hay zona de
+                4 => [[12, 3, ":THUNDERSTONE", 1], [19, 16, ":REVIVE", 1]],            #   captura. La Municion, la de los pisos de MGS1
+                5 => [[12, 3, ":TM24", 1], [8, 3, ":MAXPOTION", 1]] }
 TAB = JSON.parse(File.read("work/blocks/torrea_base_points.json"))
 TAP = JSON.parse(File.read("work/blocks/torrea_pisos_points.json"))
 TAT = JSON.parse(File.read("work/blocks/torrea_tejado_points.json"))
 PASILLO_DOOR6 = JSON.parse(File.read("work/blocks/pasillo_points.json"))["door6"]   # la puerta 6 del Pasillo (x, pie)
 ICE_EV = [38, 39]                                                # la puerta helada (sus dos casillas)
 
+def floor_exit(k) = (TAP[k.to_s]["up"]&.[](1) || TAP[k.to_s]["ladder"][0])   # por donde se sale de ese piso: su escalera que sube o la escalerilla
 def stairs_to(id, name, x, y, map, to, chase = nil)              # escalera (de frente): al pisarla, Snake sube (o baja) por ella unos
   event(id, name, x, y, [page(trigger: 1, list: cmds {           #   pasos mientras se funde a negro; llega dentro de la del otro piso y
     move_nowait(-1, [:through_on, :up, :up, :up])               #   baja por ella hasta quedar delante (to), mirando abajo
@@ -35,7 +43,7 @@ def stairs_to(id, name, x, y, map, to, chase = nil)              # escalera (de 
     c(201, [0, map, to[0], to[1] - 2, 2, 1])
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12)"
     move(-1, [:down, :down, :through_off])
-    script "MGChase.arrive(#{to[0]}, #{to[1] - 1}, #{chase})" if chase   # (subiendo, en plena alerta, los de ese piso suben detras: torre.rb)
+    script "MGChase.arrive(#{to[0]}, #{to[1] - 1}, #{chase}, #{floor_exit(chase).join(", ")})" if chase   # (subiendo, en plena alerta, los de ese piso: torre.rb)
   })])
 end
 def climb(map, at, up, down)                                     # escalerilla: Snake sube (up) pasos por ella mientras se funde a negro y
@@ -78,6 +86,9 @@ def torrea_pisos_events
   end
   CHASE.reject { |k, _| k == 0 }.flat_map { |k, ns| ns.map { |n| [k, n] } }.each_with_index do |(k, n), i|   # (escondidos en lo oscuro, entre los pisos, hasta que
     ev[60 + i] = guard(60 + i, 21, 1 + i * 2, n, 2, nil, wake: "D", tag: "Perseguidor(#{k})")   #   suben detras de Snake)
+  end
+  FLOOR_ITEMS.flat_map { |k, items| items.map { |x, y, *it| [x + TAP[k.to_s]["origin"][0], y + TAP[k.to_s]["origin"][1], *it] } }.each_with_index do |(x, y, it, n), i|
+    ev[70 + i] = item_ball(70 + i, x, y, it, n)
   end
   ix, iy = TAP["3"]["ice_door"]                                   # la puerta helada: la hoja (cerrada) y la casilla de arriba del hueco
   frozen = cmds {
