@@ -25,7 +25,7 @@ CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta], 2 => %w[Iota Mu], 3 => %w[Nu], 4 => 
                                                                  #   al llegar a cada piso; uno, o dos a la vez (combate doble)
 FLOOR_ITEMS = { 1 => [[11, 3, ":PARALYZEHEAL", 2], [19, 16, ":HYPERPOTION", 1]],     # objetos de cada piso (x, y en el piso, objeto, cantidad), en
                 2 => [[8, 3, ":STUNGRENADE", 2], [19, 16, ":ELIXIR", 1]],              #   rincones que no cortan el paso y lejos del camino de escalera
-                3 => [[10, 3, ":TM73", 1], [13, 3, ":FULLHEAL", 1]],                   #   a escalera (docs/objetos.md); sin Poke Ball: aqui no hay zona de
+                3 => [[10, 10, ":TM73", 1], [13, 3, ":FULLHEAL", 1]],                   #   a escalera (docs/objetos.md); sin Poke Ball: aqui no hay zona de
                 4 => [[12, 3, ":THUNDERSTONE", 1], [1, 16, ":REVIVE", 1]],            #   captura. La Municion, la de los pisos de MGS1
                 5 => [[12, 3, ":TM24", 1], [8, 3, ":MAXPOTION", 1]] }
 TAB = JSON.parse(File.read("work/blocks/torrea_base_points.json"))
