@@ -114,13 +114,26 @@ module MGPause
             "Snake: Podría ser. Pero de momento, tendré que confiar en él..."] }]]
   # la Torre de Comunicaciones A (planta baja, pisos y tejado): lo que dicen dentro (los textos del juego, referencias/mgs_textos_es/cd1_radio.txt),
   # antes que cualquier otra de la historia (van las primeras de STORY_CALLS). Con la alarma, que suba al tejado; tras la puerta helada (su
-  # llamada de Otacon: torreA_events.rb), lo de la pasarela; si no, lo de la torre
+  # llamada de Otacon: torreA_events.rb), lo de la pasarela; si no, lo de la torre. En el tejado y la pasarela, las del juego para esa parte, con la
+  # de Nastasha sobre el Hind
   TOWER_A = [101, 102, 103, 104]
   def self.tower? = TOWER_A.include?($game_map&.map_id)
+  HIND_NASTASHA = ["Para vencer al Hind, necesitas un SAM, un misil tierra-aire.",
+                   "No puedes dispararlo con pequeñas armas de fuego. Si tuvieses un Stinger...",
+                   "Sólo unos pocos pilotos en el mundo pueden operar un Hind en una tormenta así.",
+                   "El infrarrojo y el equipo de visión nocturna serían inútiles. Debe estar pilotando en manual. Por lo que tu Chaff no funcionará."]
+  WALKWAY_CAMPBELL = ["Snake, el Hind sigue dando vueltas sobre la Torre de Comunicaciones.",
+                      "Snake: Mierda. Aquí no hay ningún arma que pueda usar para atacar.",
+                      "El Dr. Emmerich tal vez sepa dónde hay un arma que pueda utilizar contra el Hind. ¿Por qué no le pregunta?"]
+  STINGER_ROOM = "Los misiles Stinger están en una pequeña sala cerca de la entrada a la pasarela."
   TOWER_CALLS = [
     [-> { tower? && $game_switches[212] }, {
       campbell: ["Snake, tendrá que usar la pasarela sobre el tejado. ¡Suba allí ahora!",
                  "Snake: Para usted es fácil decirlo..."] }],
+    [-> { [101, 102].include?($game_map&.map_id) && $game_switches[215] && !$game_switches[216] }, {   # (de vuelta, sin el puente del tejado)
+      otacon: ["No funciona, Snake. Por lo visto esa puerta está congelada. La única manera de abrirla es hacerla explotar desde fuera.",
+               "Y como la pasarela del tejado ha sido destruida, para ir a la Torre B tendrás que usar la pasarela que está al otro lado de esa puerta.",
+               "Si tuvieses una cuerda, quizás podrías descender desde el tejado de la Torre A hasta el otro lado..."] }],
     [-> { $game_map&.map_id == 102 && $game_self_switches[[102, 38, "A"]] }, {   # (la puerta helada: ya la ha probado)
       campbell: ["¿La puerta de la pasarela no se abre, eh?",
                  "Snake: No. ¿Se le ocurre algo?",
@@ -130,11 +143,16 @@ module MGPause
                  "Mei Ling: Ten cuidado, Snake."],
       otacon: ["No funciona, Snake. Por lo visto esa puerta está congelada. La única manera de abrirla es hacerla explotar desde fuera.",
                "Snake, también hay una pasarela en el tejado. Esa es la que deberías usar."] }],
-    [-> { $game_map&.map_id == 104 }, {                                         # (la pasarela, tras el rapel)
-      campbell: ["Snake, el Hind sigue dando vueltas sobre la Torre de Comunicaciones.",
-                 "Snake: Mierda. Aquí no hay ningún arma que pueda usar para atacar.",
-                 "El Dr. Emmerich tal vez sepa dónde hay un arma que pueda utilizar contra el Hind. ¿Por qué no le pregunta?"],
-      otacon: ["Los misiles Stinger están en una pequeña sala cerca de la entrada a la pasarela."] }],
+    [-> { $game_map&.map_id == 104 && $game_switches[216] }, {                  # (la pasarela, tras el rapel, con la puerta ya sin hielo)
+      campbell: WALKWAY_CAMPBELL, nastasha: ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."],
+      otacon: [STINGER_ROOM] }],
+    [-> { $game_map&.map_id == 104 }, {                                         # (la pasarela, nada mas bajar)
+      campbell: WALKWAY_CAMPBELL, nastasha: ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."],
+      otacon: ["Bien hecho. ¡Conseguiste bajar!",
+               "Snake: No fue fácil.",
+               "Snake, la entrada que conduce de la pasarela a la Torre A está congelada. Si utilizas algo de C4, deberías poder pasar por ella.",
+               "Quizás ahora sería un buen momento para abrir esa puerta con explosivo C4, así podrás pasar luego.",
+               STINGER_ROOM] }],
     [-> { $game_map&.map_id == 103 && $game_switches[215] }, {                   # (el tejado: el puente, destrozado; el Hind, ahi)
       campbell: ["¿La pasarela en el tejado de la torre A fue destruida? ...Eso no significa que no haya otro camino.",
                  "¿No hay una cuerda o alguna cosa por ahí?",
@@ -154,7 +172,9 @@ module MGPause
                "Snake: Esto es real. No una acrobacia preparada. Si la cago, no habrá segunda toma.",
                "Sí... creo que tienes razón.",
                "Snake, hay algunos lugares en el muro de los que sale vapor del sistema de calefacción, o sea que ten cuidado.",
-               "Podrían causarte una quemadura."] }],
+               "Podrían causarte una quemadura.",
+               "¿Te están disparando? Pero para llegar adonde están los misiles Stinger, tienes que bajar por esa pasarela."],
+      nastasha: HIND_NASTASHA }],
     [-> { $game_map&.map_id == 103 }, {                                         # (el tejado, nada mas llegar)
       campbell: ["Snake: ... He llegado al tejado.",
                  "Naomi: Debes sentirte agotado, Snake.",
