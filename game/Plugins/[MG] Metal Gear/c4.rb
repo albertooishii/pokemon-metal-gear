@@ -10,7 +10,8 @@ module MGC4
   HEAR_RANGE = 14                                                            # casillas (el charco, 6)
   module_function
 
-  def blast(ids, ice: nil)                                                   # (ice: la puerta helada de la Torre A, su interruptor: abierta tambien por dentro)
+  def blast(ids, ice: nil)                                                   # (ice: la puerta helada de la Torre A: el C4 solo quita el hielo; su interruptor, que
+  #                                                                             ya se abre, por los dos lados)
     what = ice ? _INTL("La puerta está cubierta de hielo") : _INTL("La pared es de otro color: la han tapado con cemento hace poco")
     if !$bag.has?(:C4)
       pbMessage(_INTL("{1}.", what))
@@ -18,7 +19,7 @@ module MGC4
     end
     return if !pbConfirmMessage(_INTL("{1}. ¿Usar el C4?", what))
     pbSEPlay("MGS item equip")                                                # (el clic de colocar equipo de MGS1)
-    pbMessage(_INTL("\\PN pega el C4 en {1} y se aparta.", ice ? _INTL("la puerta") : _INTL("la pared")))
+    pbMessage(_INTL("\\PN pega el C4 en {1} y se aparta.", ice ? _INTL("el hielo") : _INTL("la pared")))
     pbMoveRoute($game_player, [PBMoveRoute::DIRECTION_FIX_ON, PBMoveRoute::BACKWARD, PBMoveRoute::BACKWARD, PBMoveRoute::DIRECTION_FIX_OFF])
     loop { Graphics.update; Input.update; pbUpdateSceneMap; break if !$game_player.move_route_forcing }
     pbWait(0.6)
@@ -30,5 +31,6 @@ module MGC4
     $game_switches[ice] = true if ice
     $game_map.refresh
     pbWait(0.5)
+    pbMessage(_INTL("El hielo ha saltado en pedazos. La puerta ya se puede abrir.")) if ice
   end
 end

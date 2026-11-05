@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """La fachada de la Torre A y la pasarela de abajo (MGS1, cap. 19), en un mapa, con la camara mirando al muro (MGS1: la cara interior de la
-torre, la que da a la B): arriba, el borde del tejado; el muro de hormigon con sus vigas en A, entre dos columnas de celosia, por el que se
+torre, la que da a la B), asi que todo va al reves que en el tejado y en los pisos: lo de su derecha, aqui a la izquierda. Arriba, el borde del
+tejado con lo que dejaron los misiles: el puente roto (a la derecha), los munones del mastil de la antena y la columna partida (a la izquierda,
+por donde empieza el rapel); el muro de hormigon con sus vigas en A, entre dos columnas de celosia, por el que se
 baja haciendo rapel, con las salidas de vapor de la calefaccion; a su pie, el balcon que lo recorre entero, con la puerta helada (la del
 piso 3) y la pasarela hacia la Torre B, que baja por la pantalla hasta su descansillo y su puerta.
 Salida en work/blocks/fachada_*. Uso: python3 tools/blocks/fachada_blocks.py"""
@@ -9,7 +11,7 @@ sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
 from sotano import Floor, OUT, A, hexc, cells, lerp, ramp
-from hangar_rooms import GRATE
+from hangar_rooms import GRATE, Room
 from nieve import VOID, periodic
 from paintlib import dither_levels
 import barandilla
@@ -18,7 +20,7 @@ W, H = 22, 67
 WALL_X0, WALL_X1 = 2, 19                                                         # el muro (columnas)
 TOP, BAY = 3, 8                                                                  # donde empieza y cada cuantas filas va una viga
 BAYS = 4
-FOOT = TOP + BAY * BAYS + 2                                                      # la ultima fila del muro (bajo la ultima viga, la puerta)
+FOOT = TOP + BAY * BAYS + 3                                                      # la ultima fila del muro (bajo la ultima viga, la puerta con su dintel)
 BALCONY = cells(WALL_X0, FOOT + 1, WALL_X1, FOOT + 4)                            # el balcon, a todo lo ancho
 DOOR = (5, FOOT)                                                                 # la puerta helada (x, pie)
 BRIDGE_X = (5, 7)
@@ -26,8 +28,9 @@ BRIDGE = cells(BRIDGE_X[0], FOOT + 5, BRIDGE_X[1], FOOT + 22)                   
 LANDING = cells(2, FOOT + 23, 10, FOOT + 27)                                     # el descansillo de la Torre B
 EXIT_Y = FOOT + 28
 EXIT = (5, 6)                                                                    # su puerta (salida como en Pokemon: se sale pulsando abajo)
-VENTS = [(7, 8), (13, 12), (16, 16), (5, 20), (10, 24), (15, 28), (8, 32)]       # las salidas de vapor
-ITEMS = [[4, 11, ":SUPERPOTION", 1], [13, 19, ":ETHER", 1], [17, 27, ":ETHER", 1]]   # (MGS1: municion y racion en el muro), sobre las vigas
+VENTS = [(4, 9), (8, 12), (3, 16), (6, 20), (11, 24), (4, 28), (7, 32)]         # las salidas de vapor
+ITEMS = [[6, 11, ":SUPERPOTION", 1], [10, 19, ":ETHER", 1], [3, 27, ":ETHER", 1]]   # (MGS1: municion y racion en el muro), sobre las vigas
+STUB_X = (13, 15)                                                                # lo que queda del puente del tejado (por fuera, a la derecha)
 F = Floor(W, H); R = F.R; d = F.d
 F.G[:] = F.tiled(VOID)
 WX0, WX1, Y0, Y1 = WALL_X0 * A, (WALL_X1 + 1) * A, TOP * A, (FOOT + 1) * A
@@ -62,13 +65,56 @@ for vx, vy in VENTS:
 for pcx in (WX0 - 8, WX1 + 8):
     Yt, tp, _ = F.lattice_pillar(pcx, Y1 + 9 * A, w=26, h=Y1 + 9 * A - 1 * A, foot=("#5d6676", "#3a414d", "#46505c", "#76808e", "#2f3540"))
     R(pcx - 13, Yt, pcx + 13, tp, "#e3eaf3"); R(pcx - 13, Yt, pcx + 13, Yt + 1, "#f4f8fc"); R(pcx - 13, tp - 1, pcx + 13, tp, "#a9b5c4")
-# arriba, el borde del tejado: su cara, con el canto nevado, y la barandilla
+# arriba, el borde del tejado: su cara, con el canto nevado, y la barandilla, cortada donde estaba el puente
+SX0, SX1 = STUB_X[0] * A, (STUB_X[1] + 1) * A
 R(WX0, 2 * A + 2, WX1, Y0, "#4a535f"); R(WX0, 2 * A, WX1, 2 * A + 3, "#e9eff6"); R(WX0, Y0 - 3, WX1, Y0, "#2f3540")
-barandilla.rail_h_px(R, WX0 + 1, WX1 - 1, 2 * A, False, False, shadow=False)
+barandilla.rail_h_px(R, WX0 + 1, SX0 + 3, 2 * A, False, False, shadow=False); barandilla.rail_h_px(R, SX1 - 4, WX1 - 1, 2 * A, False, False, shadow=False)
+r = np.random.default_rng(31)
+soot = lambda cx, cy, rx, ry, cut: [F.G.__setitem__(m, (F.G[m] * f).astype(np.uint8)) for f, m in ((f, (((XX - cx) / rx) ** 2 + ((YY - cy) / ry) ** 2 + (NOISE - 0.5) * 0.8 < lim) & (YY >= Y0)) for lim, f in ((1.0, 0.88), (0.62, 0.78), (0.3, 0.66)))]
+YY, XX = np.mgrid[0:F.AH, 0:F.AW]
+NOISE = np.tile(periodic(128, 92, ((6, 1.0), (2, 0.3))), (F.AH // 128 + 1, F.AW // 128 + 1))[:F.AH, :F.AW]
+soot((SX0 + SX1) // 2, 5 * A, 34, 30, 0); soot(4 * A + 8, 4 * A + 6, 36, 26, 0)  # (el hollin de las explosiones en el muro)
+beam_h(Y0)                                                                       # (la primera viga, encima del hollin)
+# el puente roto: la rejilla que queda, saliendo hacia la camara, con el borde arrancado y quemado; debajo, su sombra en el muro
+jag = np.round((__import__("scipy.ndimage").ndimage.gaussian_filter1d(r.random(SX1 - SX0), 2.0, mode="wrap") - 0.5) * 34).astype(int)
+END = 4 * A + 2
+ob = np.array(F.obj); GT = F.tiled(GRATE)
+for i, xx in enumerate(range(SX0, SX1)):
+    ye = END + jag[i]
+    ob[ye + 3:ye + 14, xx] = (10, 14, 24, 80); ob[ye + 14:ye + 18, xx] = (10, 14, 24, 36)
+    for y in range(2 * A, ye):
+        f = min(1.0, 0.42 + (0.58 * (ye - y) / 9)); ob[y, xx] = tuple(int(c * f) for c in GT[y, xx]) + (255,)
+    ob[ye, xx] = hexc("#7c8892") + (255,); ob[ye + 1:ye + 3, xx] = hexc("#2c323c") + (255,)
+F.obj.paste(Image.fromarray(ob))
+def bent(pts, lite="#a9b4c3", dark="#3a414d"):
+    d.line(pts, fill=F.C(dark), width=3); d.line(pts, fill=F.C(lite))
+for X, top, tip in ((SX0 - 1, END - 2, -7), (SX1 - 3, END - 8, 6)):              # sus barandillas, cortadas y dobladas
+    barandilla.rail_v_px(R, X, 2 * A - 13, top - 13, top, False, False)
+    bent([(X + 2, top - 13), (X + 3, top - 4), (X + tip, top + 2)])
+for x_, L in ((SX0 + 9, 8), (SX0 + 31, 6)):                                      # los perfiles asomando y un cable colgando
+    bent([(x_, END), (x_ + 1, END + L)], "#5c6470", "#2c323c")
+for k, (xa, ya) in enumerate(((SX0 + 20, END), (SX0 + 21, END + 8), (SX0 + 18, END + 16), (SX0 + 20, END + 24))):
+    if k: d.line((px_, py_, xa, ya), fill=F.C("#2c323c"))
+    px_, py_ = xa, ya
+# los munones del mastil de la antena, en el muro, retorcidos, con su placa (por en medio pasa la cuerda)
+for bx, top in ((3 * A - 2, 2 * A - 9), (5 * A + 8, 2 * A - 2)):
+    R(bx, top, bx + 5, 6 * A, "#4a535f"); R(bx, top, bx + 1, 6 * A, "#76808e"); R(bx + 4, top, bx + 5, 6 * A, "#262c34")
+    bent([(bx + 2, top + 1), (bx - 2, top - 6)], "#76808e", "#3a414d")
+    R(bx - 3, 6 * A, bx + 8, 6 * A + 5, "#3a424c"); R(bx - 3, 6 * A, bx + 8, 6 * A + 1, "#76808e"); R(bx - 3, 6 * A + 5, bx + 8, 6 * A + 8, (10, 14, 24, 80))
+# carambanos bajo las vigas
+for by in BEAMS:
+    q = np.random.default_rng(32)
+    for xx in range(WX0 + 6, WX1 - 4, 11):
+        L = int(q.integers(2, 7))
+        if q.random() < 0.6: R(xx, by + 9, xx + 1, by + 9 + L, "#c4dcec"); R(xx, by + 9 + L, xx + 1, by + 10 + L, "#9ec3dc")
 fade = np.array(F.obj)                                                           # (las columnas siguen bajando y se pierden en lo oscuro)
 for k, yy in enumerate(range(Y1 + 6 * A, Y1 + 9 * A)):
     for pcx in (WX0 - 8, WX1 + 8): fade[yy, pcx - 14:pcx + 14, 3] = (fade[yy, pcx - 14:pcx + 14, 3] * (1 - k / (3 * A - 1))).astype(np.uint8)
+PX, PCUT = WX0 - 8, 3 * A + 4                                                    # la columna de la izquierda (la partida del tejado): sin su parte de arriba
+fade[:PCUT, PX - 14:PX + 14] = 0
 F.obj.paste(Image.fromarray(fade))
+for x_, h_ in ((PX - 10, 10), (PX + 9, 6)):                                      # (los montantes, retorcidos)
+    s_ = -3 if x_ < PX else 3; d.line((x_, PCUT + 2, x_ + s_, PCUT - h_), fill=F.C("#3a414d"), width=4); d.line((x_, PCUT + 2, x_ + s_, PCUT - h_), fill=F.C("#99a5ab"))
 # el balcon, con el suelo de rejilla; su cara de delante se pierde en lo oscuro
 F.paint(BALCONY | BRIDGE | LANDING, GRATE)
 F.G[(FOOT + 1) * A:(FOOT + 1) * A + 6, WX0:WX1] = (F.G[(FOOT + 1) * A:(FOOT + 1) * A + 6, WX0:WX1] * 0.62).astype(np.uint8)   # (el muro sombrea el suelo)
@@ -82,6 +128,7 @@ F.G[BY1:BY1 + 2, WX0:BX0] = hexc("#a9b4c3"); F.G[BY1:BY1 + 2, BX1:WX1] = hexc("#
 gx, gy = DOOR
 F.G[(gy - 1) * A:(gy + 1) * A, gx * A:(gx + 1) * A] = hexc("#1b2026")
 F.door_gaps([DOOR])
+Room.plaque(F, gx * A + 4, (gy - 2) * A + 2, 6); F.reader((gx + 1) * A + 2, (gy + 1) * A - 27)   # (de nivel 6: su placa y su lector)
 # barandillas: las del balcon (con el hueco de la pasarela), las de la pasarela y las del descansillo
 FR = lambda x0, y0, x1, y1, c: ImageDraw.Draw(F.front).rectangle((x0, y0, x1 - 1, y1 - 1), fill=F.C(c))
 XL, XR = WX0, WX1 - 5
@@ -107,5 +154,5 @@ ground = np.zeros((F.AH, F.AW), bool)
 for x, y in WALK: ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.obj, ground)
 n = F.save("fachada", "Shadow Moses Torre A Fachada", WALK)
-json.dump({"foot": FOOT, "door": list(DOOR), "vents": VENTS, "items": ITEMS, "exit": [[x, EXIT_Y - 1] for x in EXIT], "start": [15, TOP + 1]}, open(OUT + "fachada_points.json", "w"))
+json.dump({"foot": FOOT, "door": list(DOOR), "vents": VENTS, "items": ITEMS, "exit": [[x, EXIT_Y - 1] for x in EXIT]}, open(OUT + "fachada_points.json", "w"))
 print(f"fachada: {n} tiles, {len(WALK)} casillas transitables")

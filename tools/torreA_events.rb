@@ -19,7 +19,7 @@ require "json"
 TORRE_BASE, TORRE_PISOS, TORRE_TEJADO, FACHADA = 101, 102, 103, 104
 SW_TA_DOOR6 = 211                                                # la puerta de nivel 6 de la base, abierta
 SW_TAT_DOWN = 215                                                # el puente y la antena, destrozados (el Hind sigue ahi)
-SW_TA_ICE, SW_TAF_HIND = 216, 217                                # la puerta helada, volada con el C4; el Hind, en la pasarela
+SW_TA_ICE, SW_TAF_HIND, SW_TA_ICE_OPEN = 216, 217, 218           # la puerta helada, sin el hielo (C4); el Hind, en la pasarela; la puerta, abierta
 SW_TA_ALARM = 212                                                # la alarma de la torre: la camara de la base le ha visto (MGS1: al coger la
                                                                  #   cuerda); roja hasta el tejado (MGChase, torre.rb)
 CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta], 2 => %w[Iota Mu], 3 => %w[Nu], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los de la alarma (MGChase): los de
@@ -38,6 +38,17 @@ PASILLO_DOOR6 = JSON.parse(File.read("work/blocks/pasillo_points.json"))["door6"
 ICE_EV = 38                                                      # la puerta helada
 
 SOLDIERS_F = [["Upsilon", 5, 25], ["Psi", 6, 24], ["Eta", 7, 25]]  # los de la pasarela: nombre, x, fila desde el pie del muro
+# La puerta helada, por cada lado (nivel 6): la hoja, con hielo (iced: lo que pasa al tocarla) y su lector; sin el hielo, una puerta de nivel 6
+# como las demas, que se queda abierta y por la que se pasa al otro lado (to)
+def ice_door(ev, id, reader, x, y, iced, to)
+  use = cmds {
+    if_else("pbMGKeycardLevel >= 6", proc { se "Door enter"; move(id, OPEN_LEAF); switch SW_TA_ICE_OPEN, true },
+            proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." })
+  }
+  ev[id] = event(id, "Puerta", x, y, [page(graphic: "door_b1_ice", dir: 2, list: iced), page(graphic: "door_b1", dir: 2, switch: SW_TA_ICE, list: use),
+                                      page(graphic: "door_b1", dir: 8, switch: SW_TA_ICE_OPEN, through: true, trigger: 1, list: cmds { transfer(*to) })])
+  ev[reader] = event(reader, "Puerta", x + 1, y, [page(list: iced), page(switch: SW_TA_ICE, list: use), page(switch: SW_TA_ICE_OPEN)])
+end
 def floor_exit(k) = (TAP[k.to_s]["up"]&.[](1) || TAP[k.to_s]["ladder"][0])   # por donde se sale de ese piso: su escalera que sube o la escalerilla
 def stairs_to(id, name, x, y, map, to, chase = nil)              # escalera (de frente): al pisarla, Snake sube (o baja) por ella unos
   event(id, name, x, y, [page(trigger: 1, list: cmds {           #   pasos mientras se funde a negro; llega dentro de la del otro piso y
@@ -112,9 +123,8 @@ def torrea_pisos_events
       script "$game_self_switches[[#{TORRE_PISOS}, #{ICE_EV}, 'A']] = true"
     })
   }
-  fx, fy = TAF["door"]                                            # (volada desde fuera, se pasa al balcon)
-  ev[ICE_EV] = event(ICE_EV, "Puerta", ix, iy, [page(graphic: "door_b1_ice", dir: 2, list: frozen),
-                                                page(switch: SW_TA_ICE, trigger: 1, list: cmds { transfer(FACHADA, fx, fy + 1, 2) })])
+  fx, fy = TAF["door"]
+  ice_door(ev, ICE_EV, ICE_EV + 1, ix, iy, frozen, [FACHADA, fx, fy + 1, 2])
   hx, hy = TAT["hatch"]; lx, ly = TAP["5"]["ladder"][0]           # la escalerilla del piso 5 (contra la pared): se sube pulsando arriba;
   ev[55] = event(55, "Escalerilla", lx, ly - 1, [page(trigger: 1, list: climb(TORRE_TEJADO, [hx, hy], 1, 1))])   #   por la escotilla
   ev
@@ -170,7 +180,7 @@ def torrea_tejado_events
         se "MGS item equip"
         script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16)"; wait 18
         script "$game_player.transparent = true"
-        c(201, [0, FACHADA, x, 2, 2, 1])
+        c(201, [0, FACHADA, 19 - x, 2, 2, 1])                      # (por fuera, la camara mira al reves: lo de la derecha, a la izquierda)
         script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 16)"
       }, proc { whisper "Snake", "Si tuviese una cuerda..." })
     })])
@@ -184,7 +194,7 @@ def torrea_tejado_events
 end
 
 # La fachada y la pasarela (MGS1, cap. 19; tools/blocks/fachada_blocks.py): el rapel (MGRappel, rapel.rb), desde donde ata la cuerda hasta el balcon;
-# delante, la puerta helada, que se vuela con el C4; al pisar la pasarela, los tres soldados pesados del otro lado (MGS1: "solo de lejos":
+# delante, la puerta helada: el C4 le quita el hielo y queda una puerta normal; al pisar la pasarela, los tres soldados pesados del otro lado (MGS1: "solo de lejos":
 # combate sin que se muevan de alli) y, a medio camino, vuelve el Hind y dispara a los talones hasta la Torre B
 def fachada_events
   ev = {}
@@ -196,7 +206,8 @@ def fachada_events
   ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds { self_switch "A", false; script "pbStartOver(true)" })])   # (el Hind ha acabado con el)
   things.each { |id, x, y, *| ev[id] = event(id, "Objeto del muro", x, y, [page(graphic: "Object ball", dir: 2, through: true), page(self_sw: "A")]) }
   dx, dy = TAF["door"]
-  c4_wall(ev, 2, dx, dy, exit: [TORRE_PISOS, TAP["3"]["ice_door"][0], TAP["3"]["ice_door"][1] + 1, 2], graphic: "door_b1_ice", ice: SW_TA_ICE)
+  ix, iy = TAP["3"]["ice_door"]
+  ice_door(ev, 2, 4, dx, dy, cmds { script "MGC4.blast([2], ice: #{SW_TA_ICE})" }, [TORRE_PISOS, ix, iy + 1, 2])
   ev[3] = item_ball(3, 18, foot + 3, ":C4")                       # (MGS1: un C4 en el balcon, por si no le queda)
   SOLDIERS_F.each_with_index do |(n, x, y), i|
     ev[10 + i] = event(10 + i, "Soldado", x, foot + y, [page(graphic: "trainer_GENOMESOLDIER_pesado", dir: 8), page(self_sw: "A")])

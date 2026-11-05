@@ -10,7 +10,7 @@ suelo que sigue por un paso bajo la pared; se entra por abajo), en zigzag
     contra el muro, a la derecha, la escalera que sube.
   - Los pisos 1-5 (torrea_pisos: los cinco en un mapa, como la Torre Pokemon de Anil): suelo de rejilla, el hueco del montacargas (en el
     mismo sitio en todos los pisos), la escalera que baja y la que sube, en las esquinas de arriba, y un pequeno laberinto de obra; en el 3,
-    en la pared de arriba, a la izquierda, la puerta helada de la otra pasarela entre las torres (debajo de la del tejado); en el 5, en vez de la que sube, la escalerilla al tejado.
+    en la pared de arriba, a la derecha, la puerta helada de la otra pasarela entre las torres (por fuera, a la izquierda: fachada_blocks.py); en el 5, en vez de la que sube, la escalerilla al tejado.
   - El tejado, aparte: tools/blocks/tejado_blocks.py.
 Salida en work/blocks/torrea_*. Uso: python3 tools/blocks/torreA_blocks.py"""
 import sys, json
@@ -151,8 +151,8 @@ px0, px1, py0, py1 = PIT_UP                                                     
 ORIGIN = {1: (0, 0), 2: (1, 0), 3: (2, 0), 4: (0, 1), 5: (1, 1)}               # piso -> (columna, fila) en la cuadricula
 STAIRS = {1: ("l", "r"), 2: ("r", "l"), 3: ("l", "r"), 4: ("r", "l"), 5: ("l", None)}   # piso -> (la que baja, la que sube)
 SX = {"l": 1, "r": 17}
-ICE_DOOR = (5, 2)                                                               # la puerta helada (piso 3, pared de arriba: x, pie), centrada en su panel: a la
-                                                                                #   izquierda, bajo el puente del tejado (da a la otra pasarela, a otra altura)
+ICE_DOOR = (14, 2)                                                              # la puerta helada (piso 3, pared de arriba: x, pie), centrada en su panel: a la
+                                                                                #   derecha (por fuera, con la camara al reves, cae a la izquierda)
 LADDER = 18                                                                     # la escalerilla del tejado (piso 5, en la esquina de la derecha)
 STEEL_FOOT = ("#58616d", "#3a414d", "#454d5b", "#76808e", "#272c35")           # (el pie de acero de los pilares de celosia)
 # los laberintos: (pieza, x, y[, ancho]) en coordenadas del piso. "post" viga en pie, "postsx" dos con la cruzada (2), "girders" vigas
@@ -222,7 +222,8 @@ for k, (dn, upside) in STAIRS.items():
     pts = {"origin": [ox, oy]}
     if k == 3:                                                                  # la puerta helada (su hoja, helada, es el evento)
         ix, iy = ox + ICE_DOOR[0], oy + ICE_DOOR[1]; F.G[(iy - 1) * A:(iy + 1) * A, ix * A:(ix + 1) * A] = hexc("#1b2026")
-        F.door_gaps([(ix, iy)]); pts["ice_door"] = [ix, iy]; FLOOR |= {(ix, iy)}       # (se pisa cuando la vuela el C4, desde fuera)
+        F.door_gaps([(ix, iy)]); pts["ice_door"] = [ix, iy]; FLOOR |= {(ix, iy)}       # (se pasa por ella cuando el C4 le quita el hielo, desde fuera)
+        Room.plaque(F, ix * A + 4, (iy - 2) * A + 2, 6); F.reader((ix + 1) * A + 2, (iy + 1) * A - 27)   # (de nivel 6: su placa y su lector)
     if k == 5:                                                                  # la escalerilla, contra la pared, hasta la escotilla de arriba
         lx0, lx1 = (ox + LADDER) * A - 2, (ox + LADDER + 1) * A + 2              # (la del Hangar de tanques: pasarela.wall_ladder; la boca,
         wall_ladder(F.obj, lx0, lx1, oy * A + 12, (oy + 3) * A, fade_h=16, mouth_h=12)   #   la escotilla del techo)

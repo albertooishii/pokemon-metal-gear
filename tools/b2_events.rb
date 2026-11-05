@@ -28,6 +28,18 @@ LASER_GUARDS2 = { 124 => "Kappa", 125 => "Lambda", 126 => "Sigma" }   #   de niv
 BAKER_EV, OCELOT_EV, NINJA_EV = 54, 55, 56
 BAKER_WALL = [B2P["baker"][0] + 2, B2P["ocelot_room"][1] - SY]               # (donde Snake lo deja, apoyado en la pared del fondo)
 
+# Muro tapado con cemento (MGS1): el parche (charset c4_wall, las dos filas del hueco); con el C4, MGC4.blast lo quita y
+# el hueco queda abierto. Como las puertas con tarjeta, desde el otro lado del muro se llega hasta el mismo parche.
+# exit: [mapa, x, y, dir] si por el hueco se pasa a otro mapa
+# graphic/blocks: en un muro grueso, el cemento alto (c4_wall_tall) y eventos que bloquean el resto del hueco ([id, fila]),
+# que se vuelan a la vez
+def c4_wall(ev, id, x, yb, exit: nil, graphic: "c4_wall", blocks: [])
+  use = cmds { script "MGC4.blast(#{[id, *blocks.map(&:first)].inspect})" }
+  ev[id] = event(id, "Muro de cemento", x, yb, [page(graphic: graphic, dir: 2, list: use),
+                                                page(self_sw: "A", trigger: exit ? 1 : 0, list: cmds { transfer(*exit) if exit })])
+  blocks.each { |bid, y| ev[bid] = event(bid, "Muro de cemento", x, y, [page(graphic: "door_block", dir: 2, list: use), page(self_sw: "A", through: true)]) }
+end
+
 # paso a otro mapa al pisar la casilla (por un hueco o una puerta abierta: switch)
 def map_exit(ev, id, x, y, dest, switch: nil)
   ev[id] = event(id, "Salida", x, y, [page(switch: switch, trigger: 1, through: true, list: cmds { transfer(*dest) })])

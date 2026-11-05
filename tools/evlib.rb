@@ -172,18 +172,6 @@ def chest_open_cmds(map, id, item, after = nil)
     instance_exec(&after) if after
   }
 end
-# Muro tapado con cemento (MGS1): el parche (charset c4_wall, las dos filas del hueco); con el C4, MGC4.blast lo quita y
-# el hueco queda abierto. Como las puertas con tarjeta, desde el otro lado del muro se llega hasta el mismo parche.
-# exit: [mapa, x, y, dir] si por el hueco se pasa a otro mapa
-# graphic/blocks: en un muro grueso, el cemento alto (c4_wall_tall) y eventos que bloquean el resto del hueco ([id, fila]),
-# que se vuelan a la vez
-def c4_wall(ev, id, x, yb, exit: nil, graphic: "c4_wall", blocks: [], ice: nil)   # (ice: MGC4.blast, la puerta helada)
-  use = cmds { script "MGC4.blast(#{[id, *blocks.map(&:first)].inspect}#{", ice: #{ice}" if ice})" }
-  ev[id] = event(id, "Muro de cemento", x, yb, [page(graphic: graphic, dir: 2, list: use),
-                                                page(self_sw: "A", trigger: exit ? 1 : 0, list: cmds { transfer(*exit) if exit })])
-  blocks.each { |bid, y| ev[bid] = event(bid, "Muro de cemento", x, y, [page(graphic: "door_block", dir: 2, list: use), page(self_sw: "A", through: true)]) }
-end
-
 # taquilla en la que uno se esconde (MGS1; taquilla.rb): con el boton A delante de ella, Snake se mete
 def locker_event(id, x, y) = event(id, "Taquilla", x, y, [page(graphic: "taquilla", dir: 2, list: cmds { script "MGLocker.enter(#{id})" })])
 def chest(id, x, y, map, item, graphic = "chest_ammo", empty: "chest_empty", after: nil)
