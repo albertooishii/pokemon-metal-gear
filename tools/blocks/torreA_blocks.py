@@ -221,7 +221,8 @@ for k, (dn, upside) in STAIRS.items():
     maze(F, MAZES[k], ox, oy)
     pts = {"origin": [ox, oy]}
     if k == 3:                                                                  # la puerta helada (su hoja, helada, es el evento)
-        F.door_gaps([(ox + ICE_DOOR[0], oy + ICE_DOOR[1])]); pts["ice_door"] = [ox + ICE_DOOR[0], oy + ICE_DOOR[1]]
+        ix, iy = ox + ICE_DOOR[0], oy + ICE_DOOR[1]; F.G[(iy - 1) * A:(iy + 1) * A, ix * A:(ix + 1) * A] = hexc("#1b2026")
+        F.door_gaps([(ix, iy)]); pts["ice_door"] = [ix, iy]; FLOOR |= {(ix, iy)}       # (se pisa cuando la vuela el C4, desde fuera)
     if k == 5:                                                                  # la escalerilla, contra la pared, hasta la escotilla de arriba
         lx0, lx1 = (ox + LADDER) * A - 2, (ox + LADDER + 1) * A + 2              # (la del Hangar de tanques: pasarela.wall_ladder; la boca,
         wall_ladder(F.obj, lx0, lx1, oy * A + 12, (oy + 3) * A, fade_h=16, mouth_h=12)   #   la escotilla del techo)

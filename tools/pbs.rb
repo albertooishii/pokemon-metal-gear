@@ -161,6 +161,14 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Weather = MGColdSnow,100
   BattleBack = heliport
   MapPosition = 0,13,6
+  #-------------------------------
+  [104]   # Comm Tower A Wall
+  Name = Torre de comunicaciones A
+  Outdoor = true
+  ShowArea = true
+  Weather = MGColdSnow,100
+  BattleBack = heliport
+  MapPosition = 0,13,6
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -362,6 +370,21 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   [GENOMESOLDIER,Zeta]
   LoseText = Ríete ahora, intruso...
   Pokemon = MACHOKE,26
+  #-------------------------------
+  [GENOMESOLDIER,Upsilon]
+  LoseText = Desde aquí... no debías llegar...
+  Pokemon = STARAVIA,31
+  Pokemon = SNOVER,31
+  #-------------------------------
+  [GENOMESOLDIER,Psi]
+  LoseText = ¿Desde tan lejos? Imposible...
+  Pokemon = SNEASEL,32
+  Pokemon = MAGNETON,31
+  #-------------------------------
+  [GENOMESOLDIER,Eta]
+  LoseText = El Hind... acabará contigo...
+  Pokemon = SWABLU,31
+  Pokemon = ELECTABUZZ,32
   #-------------------------------
   [GENOMESOLDIER,Rho]
   LoseText = Ya ha saltado la alarma. No llegarás ni al primer piso.

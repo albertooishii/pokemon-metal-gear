@@ -10,3 +10,5 @@ build_blocks_map(json: "work/blocks/torrea_pisos_blocks.json", tileset_id: 47, m
 build_blocks_map(json: "work/blocks/torrea_tejado_blocks.json", tileset_id: 48, map_id: TORRE_TEJADO, name: "Comm Tower A Roof", bgm: "", bgs: ["Viento helado", 60], panorama: "vacio_noche",
                  events: torrea_tejado_events, switches: { SW_TAT_DOWN => "Torre A: puente y antena destrozados" })
 save_tile_swaps(TORRE_TEJADO, [[SW_TAT_DOWN, TAT["down"]]])                       # lo destrozado por los misiles (MGTiles)
+build_blocks_map(json: "work/blocks/fachada_blocks.json", tileset_id: 49, map_id: FACHADA, name: "Comm Tower A Wall", bgm: "", bgs: ["Viento helado", 60], panorama: "vacio_noche",
+                 events: fachada_events, switches: { SW_TA_ICE => "Torre A: puerta helada volada", SW_TAF_HIND => "Torre A: el Hind en la pasarela" })

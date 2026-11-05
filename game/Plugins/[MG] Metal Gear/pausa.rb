@@ -115,7 +115,7 @@ module MGPause
   # la Torre de Comunicaciones A (planta baja, pisos y tejado): lo que dicen dentro (los textos del juego, referencias/mgs_textos_es/cd1_radio.txt),
   # antes que cualquier otra de la historia (van las primeras de STORY_CALLS). Con la alarma, que suba al tejado; tras la puerta helada (su
   # llamada de Otacon: torreA_events.rb), lo de la pasarela; si no, lo de la torre
-  TOWER_A = [101, 102, 103]
+  TOWER_A = [101, 102, 103, 104]
   def self.tower? = TOWER_A.include?($game_map&.map_id)
   TOWER_CALLS = [
     [-> { tower? && $game_switches[212] }, {
@@ -130,6 +130,11 @@ module MGPause
                  "Mei Ling: Ten cuidado, Snake."],
       otacon: ["No funciona, Snake. Por lo visto esa puerta está congelada. La única manera de abrirla es hacerla explotar desde fuera.",
                "Snake, también hay una pasarela en el tejado. Esa es la que deberías usar."] }],
+    [-> { $game_map&.map_id == 104 }, {                                         # (la pasarela, tras el rapel)
+      campbell: ["Snake, el Hind sigue dando vueltas sobre la Torre de Comunicaciones.",
+                 "Snake: Mierda. Aquí no hay ningún arma que pueda usar para atacar.",
+                 "El Dr. Emmerich tal vez sepa dónde hay un arma que pueda utilizar contra el Hind. ¿Por qué no le pregunta?"],
+      otacon: ["Los misiles Stinger están en una pequeña sala cerca de la entrada a la pasarela."] }],
     [-> { $game_map&.map_id == 103 && $game_switches[215] }, {                   # (el tejado: el puente, destrozado; el Hind, ahi)
       campbell: ["¿La pasarela en el tejado de la torre A fue destruida? ...Eso no significa que no haya otro camino.",
                  "¿No hay una cuerda o alguna cosa por ahí?",
