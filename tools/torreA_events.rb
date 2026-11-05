@@ -18,6 +18,7 @@ require_relative "cueva_events"           # PASILLO
 require "json"
 TORRE_BASE, TORRE_PISOS, TORRE_TEJADO = 101, 102, 103
 SW_TA_DOOR6 = 211                                                # la puerta de nivel 6 de la base, abierta
+SW_TAT_DOWN, SW_TAT_SPARE = 215, 216                             # el puente y la antena, destrozados (el Hind sigue ahi); la otra cuerda del tejado
 SW_TA_ALARM = 212                                                # la alarma de la torre: la camara de la base le ha visto (MGS1: al coger la
                                                                  #   cuerda); roja hasta el tejado (MGChase, torre.rb)
 CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta], 2 => %w[Iota Mu], 3 => %w[Nu], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los de la alarma (MGChase): los de
@@ -118,10 +119,51 @@ def torrea_pisos_events
   ev
 end
 
+# El tejado (MGS1, cap. 18): se llega por la escotilla. Yendo hacia el puente, los misiles del Hind lo destrozan, con la antena; sale el
+# Hind, Liquid le corta el paso y le dispara mientras corre a la cornisa. Desde ahi, el Hind sigue disparando a donde este (MGRoof, torre.rb)
+# y se baja haciendo rapel desde la barandilla del norte, con la Cuerda de escalada (si no cogio la de la base, hay otra aqui, detras de la
+# caseta: MGS1, "Tiene que haber una cuerda por aqui cerca")
 def torrea_tejado_events
   ev = {}
   lx, ly = TAP["5"]["ladder"][0]
   hx, hy = TAT["hatch"]                                           # la escotilla: se baja pisandola (llega por la escalerilla, a su pie)
   ev[1] = event(1, "Escotilla", hx, hy, [page(trigger: 1, list: climb(TORRE_PISOS, [lx, ly - 2], 0, 2))])
+  ledge = TAT["ledge"]; sx, sy = TAT["spare_rope"]; ry = TAT["rappel"][1] - 1
+  ev[2] = zone_call(2, "Los misiles", "$game_player.y <= #{TAT["north"] + 2}", cmds {
+    script "MGCam.look(10, 4)"                                    # (el puente y la antena, a la vista)
+    wait 16
+    script "MGRoof.attack"
+    wait 24
+    say "Snake: ¡Mierda!"
+    script "pbBGSPlay('MGS hind rotor', 70)"
+    wait 50
+    script "MGRoof.hind_arrives"
+    say "Voz: ¡Snake! ¡Siento no poder dejarte pasar de aquí!"
+    say "Snake: ¿Liquid?"
+    say "Liquid: ¡No llegarás más lejos! ¡Muere!"
+    script "MGRoof.run_to_ledge(#{ledge.join(", ")})"
+    wait 20
+    whisper "Snake", "Esto es demasiado alto."
+    whisper "Snake", "Si tuviese una cuerda."
+    if_else("$bag.has?(:CLIMBROPE)", proc { whisper "Snake", "Debería utilizar la cuerda que tengo..." },
+            proc { whisper "Snake", "Tiene que haber una cuerda por aquí cerca."; switch SW_TAT_SPARE, true })
+    say "Liquid: ¿Qué es lo que vas a hacer? ¿Enfrentarte a un Hind con las manos? ¡Eres mío, Snake!"
+    whisper "Snake", "Si me quedo, será el final."
+    script "MGCam.back(0.8)"
+    self_switch "A", true
+  })
+  ev[3] = chest(3, sx + 1, sy, TORRE_TEJADO, ":CLIMBROPE", "chest_rope", switch: SW_TAT_SPARE)
+  ev[4] = chest_side(4, sx, sy, TORRE_TEJADO, 3, switch: SW_TAT_SPARE)
+  ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds { self_switch "A", false; script "pbStartOver(true)" })])   # (el Hind ha acabado con el)
+  (TAT["rappel"][0] - 1..TAT["rappel"][0] + 1).each_with_index do |x, i|             # la barandilla del norte, tras la caja: aqui se ata la cuerda
+    ev[6 + i] = event(6 + i, "Barandilla", x, ry, [page, page(switch: SW_TAT_DOWN, list: cmds {
+      if_else("$bag.has?(:CLIMBROPE)", proc { say "(Aquí empieza el rápel: va en la siguiente tanda.)" }, proc { whisper "Snake", "Si tuviese una cuerda..." })
+    })])
+  end
+  (ledge[0] - 1..ledge[0] + 1).each_with_index do |x, i|                             # el borde de la cornisa
+    ev[9 + i] = event(9 + i, "Cornisa", x, ledge[1] - 1, [page(list: cmds { whisper "Snake", "Aquí no hay dónde atarla." })])
+  end
+  ev[20] = event(20, "Hind D", 14, 9, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAT_DOWN)])
+  ev[21] = event(21, "Morro", 14, 7, [page])                      # (sin dibujo: de ahi salen las rafagas)
   ev
 end

@@ -43,10 +43,125 @@ module MGChase
   end
 end
 
+#===============================================================================
+# El tejado (mapa 103, tools/torreA_events.rb): los tres misiles del Hind (el puente, lo que queda de el y la antena, que se precipita y se
+# pierde tras la barandilla) y, a partir de ahi, sus rafagas: van a donde estaba Snake un momento antes (si se queda quieto, le dan; como
+# con el tanque de Raven, pueden acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
+#===============================================================================
+module MGRoof
+  MAP, HIND_EV, GUN_EV, OVER_EV = 103, 20, 21, 5
+  SW_DOWN = 215                                                   # (SW_TAT_DOWN)
+  ROTOR = "MGS hind rotor"
+  DISH, DISH_CLIP = [472, 100], 230                               # el centro del plato y donde se pierde (px del mapa)
+  LAUNCH = [Graphics.width + 24, -24]                             # de donde vienen los misiles (en pantalla: de detras de la torre)
+  GUN_GAP, GUN_LOCK, GUN_HIT = 2.2, 0.7, 0.2                      # cada cuanto dispara, lo que tarda en llegar y lo que quita
+  HIND_FROM, HIND_AT = [24, 3], [14, 9]                            # (el evento: el dibujo sale 7 filas mas arriba)
+  module_function
+
+  def now = System.uptime
+  def here? = $game_map&.map_id == MAP
+  def screen(x, y) = [x - ($game_map.display_x / Game_Map::X_SUBPIXELS), y - ($game_map.display_y / Game_Map::Y_SUBPIXELS)]   # (px del mapa, en pantalla)
+  def wreck(&sel) = MGTiles.swap(MGTiles.story[MAP].flat_map { |_, c| c }.select { |x, y, *| sel.call(x, y) })
+  def step = (Graphics.update; Input.update; pbUpdateSceneMap)
+
+  def missile_bitmap
+    @missile ||= begin
+      b = Bitmap.new(24, 6)
+      b.fill_rect(0, 2, 7, 2, Color.new(255, 196, 96)); b.fill_rect(7, 1, 13, 4, Color.new(120, 128, 138))        # la llama y el cuerpo,
+      b.fill_rect(7, 1, 13, 1, Color.new(208, 214, 222)); b.fill_rect(20, 2, 3, 2, Color.new(70, 76, 86))         #   con su luz, y la punta
+      b.fill_rect(7, 0, 3, 6, Color.new(70, 76, 86)); b
+    end
+  end
+
+  # un misil hasta esa casilla, con su estela; al llegar, la explosion y lo que rompe (el bloque)
+  def strike(tx, ty, secs = 0.55, &broken)
+    tgt = MGMoveAnim.tile_screen(tx, ty); x0, y0 = LAUNCH
+    s = Sprite.new(Viewport.new(0, 0, Graphics.width, Graphics.height)); s.viewport.z = 98
+    s.bitmap = missile_bitmap; s.ox = 12; s.oy = 3
+    s.angle = Math.atan2(y0 - tgt[1], tgt[0] - x0) * 180 / Math::PI
+    pbSEPlay("Anim/PRSFX- Pin Missile", 90)
+    t0 = last = now
+    while (k = (now - t0) / secs) < 1
+      s.x = x0 + ((tgt[0] - x0) * k); s.y = y0 + ((tgt[1] - y0) * k)
+      if now - last > 0.04
+        last = now; mx = s.x + ($game_map.display_x / Game_Map::X_SUBPIXELS); my = s.y + ($game_map.display_y / Game_Map::Y_SUBPIXELS)
+        MGPuffs.add(mx, my, rise: 6, life: 0.6, zoom: [1.0, 2.5])
+      end
+      step
+    end
+    vp = s.viewport; s.dispose; vp.dispose
+    broken&.call
+    $game_screen.start_shake(7, 18, 18)
+    MGMoveAnim.play(:EXPLOSION, nil, tx, ty)
+  end
+
+  def dish_falls                                                  # (bajo la nieve, con el tono del mapa; se pierde tras la barandilla, volcandose)
+    wreck { |x, _| x > 9 }
+    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.picture("antena"); s.z = 500; pbDayNightTint(s)
+    x, y = screen(*DISH); h = s.bitmap.height; s.ox = s.bitmap.width / 2; clip = screen(0, DISH_CLIP)[1]; t0 = now
+    while (k = (now - t0) / 1.6) < 1
+      z = 1 - (0.35 * k); top = y - (h / 2 * z) + (k * k * 460)
+      s.zoom_y = z; s.x = x + (k * 18); s.y = top; s.src_rect.height = [((clip - top) / z).to_i, 0].max
+      step
+    end
+    s.dispose
+    pbWait(0.5)                                                   # (muchos metros mas abajo)
+    pbSEPlay("Anim/PRSFX- Explosion2", 70, 70); $game_screen.start_shake(3, 10, 24); MGRumble.pulse(500, 0.5)
+  end
+
+  def attack
+    strike(6, 2) { wreck { |x, y| x <= 9 && y < 6 } }
+    pbWait(0.3)
+    strike(6, 6) { wreck { |x, y| x <= 9 && y >= 6 } }
+    pbWait(0.4)
+    strike(15, 7)
+    dish_falls
+  end
+
+  def hind_arrives                                                # (se pone al sitio desde fuera de la pantalla)
+    $game_switches[SW_DOWN] = true; $game_map.need_refresh = true; $game_map.refresh
+    $game_map.events[HIND_EV].moveto(*HIND_FROM)
+    MGFly.go({ HIND_EV => HIND_AT }, 2.4, arc: 0, face: false)
+  end
+
+  def burst(x, y) = MGMoveAnim.play(:PINMISSILE, GUN_EV, x, y, fps: 14, path: true)
+
+  # Snake corre a la cornisa con las rafagas pisandole los talones
+  def run_to_ledge(x, y)
+    p = $game_player
+    MGDetour.run(p, x, y, 5, face: 8)
+    last = nil
+    while p.move_route_forcing
+      burst(*last) if last
+      last = [p.x, p.y]
+      step
+    end
+  end
+
+  def hurt
+    pbMGHurtParty(GUN_HIT, true)
+    return if $player.able_pokemon_count > 0
+    $game_self_switches[[MAP, OVER_EV, "A"]] = true; $game_map.need_refresh = true
+  end
+
+  def update
+    return @lock = nil if !here? || !$game_switches[SW_DOWN]
+    pbBGSPlay(ROTOR, 70) if $game_system.playing_bgs&.name != ROTOR && !pbMapInterpreterRunning?
+    return if pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu || MGCodec.busy?
+    p = $game_player
+    return @lock = { xy: [p.x, p.y], at: now + GUN_LOCK } if !@lock && now > (@next_shot ||= now + GUN_GAP)
+    return if !@lock || now < @lock[:at]
+    x, y = @lock[:xy]; @lock = nil; @next_shot = now + GUN_GAP
+    burst(x, y)
+    hurt if (x - p.x).abs + (y - p.y).abs <= 1
+  end
+end
+
 class Scene_Map
   alias __mg_chase_update update unless method_defined?(:__mg_chase_update)
   def update
     __mg_chase_update
     MGChase.update
+    MGRoof.update
   end
 end

@@ -153,6 +153,14 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Weather = MGColdWind,100
   BattleBack = heliport
   MapPosition = 0,13,6
+  #-------------------------------
+  [103]   # Comm Tower A Roof
+  Name = Torre de comunicaciones A
+  Outdoor = true
+  ShowArea = true
+  Weather = MGColdSnow,100
+  BattleBack = heliport
+  MapPosition = 0,13,6
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

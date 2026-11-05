@@ -412,7 +412,7 @@ module MGMoveAnim
           v = Complex(TARGET_B[0] - USER_B[0], TARGET_B[1] - USER_B[1])          #   girando el recorrido del combate hacia el objetivo
           k = Complex(txp - ux, typ - uy) / v                                    #   (si no, saltan de golpe a mitad de vuelo)
           q = Complex(ux, uy) + (k * Complex(c[AnimFrame::X] - USER_B[0], c[AnimFrame::Y] - USER_B[1]))
-          s.x = q.real; s.y = q.imaginary
+          s.x = q.real.round; s.y = q.imaginary.round
         else                                                                     # sobre uno de los dos: el que este mas cerca
           near_user = ((c[AnimFrame::X] - USER_B[0])**2) + ((c[AnimFrame::Y] - USER_B[1])**2) <
                       ((c[AnimFrame::X] - TARGET_B[0])**2) + ((c[AnimFrame::Y] - TARGET_B[1])**2)
@@ -747,7 +747,7 @@ end
 
 # El sonido de fondo de un mapa (su BGS: el viento helado del Helipuerto y del Pasillo subterraneo, tools/viento_helado.py): RMXP no lo
 # para al llegar a un mapa que no tiene, y se quedaba sonando
-MG_AMBIENT_BGS = ["Viento helado"]
+MG_AMBIENT_BGS = ["Viento helado", "MGS hind rotor"]
 class Game_Map
   alias __mg_ambient_autoplay autoplay unless method_defined?(:__mg_ambient_autoplay) || private_method_defined?(:__mg_ambient_autoplay)
   def play_bgs = (pbBGSPlay(@map.bgs) if @map.autoplay_bgs)                 # (solo su sonido de fondo, sin volver a empezar la musica)
