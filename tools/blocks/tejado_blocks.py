@@ -7,7 +7,7 @@ barandilla del norte (RAPPEL).
 Los misiles del Hind destrozan el puente y la antena: el mapa se guarda intacto y lo destrozado, en sus baldosas aparte (MGTiles; la escena,
 MGRoof, torre.rb, las pone por tramos). El plato, ademas, en Graphics/Pictures/antena.png (cae en la escena).
 Salida en work/blocks/torrea_tejado_*. Uso: python3 tools/blocks/tejado_blocks.py [--install]"""
-import sys, json, math
+import sys, os, json, math
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
@@ -25,7 +25,7 @@ BRIDGE = cells(5, 0, 7, NORTH - 1)                                              
 STUMP = cells(5, NORTH - 2, 7, NORTH - 1)                                       # lo que queda de el: la cornisa (se pisa)
 HUT, BOX, PIPES = (3, 11, 6, 16), (12, 8, 13, 10), (9, 8, 11, 9)                # caseta, caja metalica y tuberias (x0, y0, x1, y1)
 HATCH, RAPPEL, LEDGE = (13, 18), (15, NORTH), (6, NORTH - 2)                    # la escotilla (llegada), donde se ata la cuerda y a donde corre Snake
-SPARE_ROPE = (3, 9)                                                             # la otra cuerda (si no cogio la de la base), detras de la caseta
+ROPE = (3, 9)                                                                   # la caja de la cuerda, detras de la caseta
 
 F = Floor(W, H); R = F.R; d = F.d
 F.G[:] = F.tiled(VOID); F.paint(ROOF, SNOW)
@@ -116,6 +116,10 @@ for X, side in ((BL, "l"), (BR, "r")):
     barandilla.rail_v_px(R, X, 0, Y0, Y0, False, False); barandilla.corner_fix(R, X, Y0, "top", side)
 pillar(PX0, Y0 + 6, 3 * A); pillar(PX1, Y0 + 6, 3 * A)
 pillar(PX0, Y1 + 2 * A + 12, 3 * A + 16); pillar(PX1, Y1 + 2 * A + 12, 3 * A + 16)
+fade = np.array(F.obj)                                                           # (las de delante se pierden en lo oscuro, como la cara de la torre)
+for k, yy in enumerate(range(F.AH - A, F.AH)):
+    for X_ in (PX0, PX1): fade[yy, X_ - 12:X_ + 12, 3] = (fade[yy, X_ - 12:X_ + 12, 3] * (1 - k / (A - 1))).astype(np.uint8)
+F.obj.paste(Image.fromarray(fade))
 
 # la caseta (MGS1): tapa nevada con su reborde, frente de paneles con su rejilla de ventilacion
 hx0, hy0, hx1, hy1 = HUT; HX0, HY0, HX1, HY1 = hx0 * A + 1, hy0 * A + 2, (hx1 + 1) * A - 1, (hy1 + 1) * A - 2
@@ -173,6 +177,7 @@ for xx in (HX0, HX1 - 3):                                                       
         for i, c in enumerate(("#a3afb8", "#7c8892", "#3a444a")): R(xx + i, yy, xx + i + 1, yy + 1, lerp(c, "#000000", f))
     R(xx, HY0 - 10, xx + 3, HY0 - 9, "#56626a")
 
+F.shadow((ROPE[0] + 1) * A - 15, (ROPE[1] + 1) * A - 1, (ROPE[0] + 1) * A + 15, 6)   # (la sombra de la caja de la cuerda)
 WALK = (ROOF | STUMP) - F.blocked
 ground = mask(WALK | BRIDGE)
 barandilla.cast(lambda: F.obj, ground)
@@ -230,9 +235,11 @@ F.G[:] = G0; F.obj.paste(O0)
 n = F.save("torrea_tejado", "Shadow Moses Torre A Tejado", WALK, swaps=osw, gswaps=gsw)
 ex = json.load(open(OUT + "torrea_tejado_blocks.json"))["extra"]
 down = [[x, y, ex[f"roto_{x}_{y}_g"], None, ex[f"roto_{x}_{y}_o"]] for x, y in changed]
-json.dump({"hatch": list(HATCH), "rappel": list(RAPPEL), "ledge": list(LEDGE), "spare_rope": list(SPARE_ROPE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
+json.dump({"hatch": list(HATCH), "rappel": list(RAPPEL), "ledge": list(LEDGE), "rope": list(ROPE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
 PREV.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(OUT + "torrea_tejado_roto_preview.png")
-if "--install" in sys.argv:                                                      # (el plato, para la escena)
+if "--install" in sys.argv:                                                      # (el plato, para la escena; y el vacio, para fuera del mapa)
+    os.makedirs("game/Graphics/Panoramas", exist_ok=True)
+    Image.fromarray(VOID).resize((256, 256), Image.NEAREST).save("game/Graphics/Panoramas/vacio_noche.png")
     PLATO.crop((DCX - DRX, DCY - DRY, DCX + DRX + 1, DCY + DRY + 1)).resize(((2 * DRX + 1) * 2, (2 * DRY + 1) * 2), Image.NEAREST).save("game/Graphics/Pictures/antena.png")
 print(f"torrea_tejado: {n} tiles, {len(WALK)} casillas transitables, {len(changed)} destrozadas")
 seen, todo = {(HATCH[0], HATCH[1] + 1)}, [(HATCH[0], HATCH[1] + 1)]                # (comprobacion: se llega a todo lo que se usa)
@@ -240,5 +247,5 @@ while todo:
     x, y = todo.pop()
     for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
         if c in WALK and c not in seen: seen.add(c); todo.append(c)
-goals = {"cornisa": LEDGE, "cuerda": RAPPEL, "barandilla": (RAPPEL[0] - 1, NORTH), "barandilla2": (RAPPEL[0] + 1, NORTH), "caja": (SPARE_ROPE[0], SPARE_ROPE[1] + 1), "caja2": (SPARE_ROPE[0] + 1, SPARE_ROPE[1] + 1)}
+goals = {"cornisa": LEDGE, "cuerda": RAPPEL, "barandilla": (RAPPEL[0] - 1, NORTH), "barandilla2": (RAPPEL[0] + 1, NORTH), "caja": (ROPE[0], ROPE[1] + 1), "caja2": (ROPE[0] + 1, ROPE[1] + 1)}
 print("  " + ", ".join(f"{k}: {'si' if c in seen else 'NO SE LLEGA'}" for k, c in goals.items()) + f"; sin llegar: {sorted(WALK - seen)}")

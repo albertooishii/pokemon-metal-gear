@@ -5,12 +5,12 @@ piso (pasarela.stairs_front_up / stairs_front_down, de frente: la que sube, hast
 suelo que sigue por un paso bajo la pared; se entra por abajo), en zigzag
 (la que sube de un piso y la que baja del de encima, en el mismo sitio; la otra, al otro lado):
   - La planta baja (torrea_base): se llega del Pasillo subterraneo (su puerta 6) por abajo a la derecha; un pasillo estrecho sube al de
-    arriba, de lado a lado (la sala de la municion y, de camino, la caja de la Cuerda de escalada), y la puerta de nivel 6 de su muro baja a
+    arriba, de lado a lado (la sala de la municion), y la puerta de nivel 6 de su muro baja a
     la base de la torre: el hueco del montacargas (roto: la cabina, al fondo) en medio, los bidones, la camara en la pared izquierda y,
     contra el muro, a la derecha, la escalera que sube.
   - Los pisos 1-5 (torrea_pisos: los cinco en un mapa, como la Torre Pokemon de Anil): suelo de rejilla, el hueco del montacargas (en el
     mismo sitio en todos los pisos), la escalera que baja y la que sube, en las esquinas de arriba, y un pequeno laberinto de obra; en el 3,
-    a la derecha, la puerta helada de la pasarela entre las torres; en el 5, en vez de la que sube, la escalerilla al tejado.
+    en la pared de arriba, a la izquierda, la puerta helada de la otra pasarela entre las torres (debajo de la del tejado); en el 5, en vez de la que sube, la escalerilla al tejado.
   - El tejado, aparte: tools/blocks/tejado_blocks.py.
 Salida en work/blocks/torrea_*. Uso: python3 tools/blocks/torreA_blocks.py"""
 import sys, json
@@ -93,7 +93,7 @@ def cast_on(F, floor):                                                          
 
 # =============================== LA PLANTA BAJA ===============================
 # se llega del Pasillo por abajo a la derecha y se sube por su pasillo al de arriba, el de la sala de la municion, que llega por encima del
-# muro de la puerta 6 hasta un poco pasada ella (MGS1: en ese tramo, la cuerda); a su izquierda, la estructura de la torre, maciza. La puerta, en la
+# muro de la puerta 6 hasta un poco pasada ella ; a su izquierda, la estructura de la torre, maciza. La puerta, en la
 # columna 6, baja a la base de la torre: el hueco del montacargas en medio, los bidones y, contra el muro, a la izquierda, la escalera que
 # sube (se mete en la estructura). La camara, en el muro, a la izquierda de la puerta, vigila su salida: da la alarma (torreA_events.rb)
 W, H = 21, 18
@@ -108,9 +108,7 @@ ENTRY = (18, 19)                                                                
 UP = (1, WALL_Y + 1)                                                            # la escalera que sube (columnas 1-3), contra el muro
 PIT = (7, 10, 11, 13)                                                           # el hueco del montacargas (x0, x1, y0, y1), centrado en la base
 DRUMS = [(12, 13), (14, 13)]                                                    # los bidones (x, fila de arriba)
-ROPE, CAM = (5, 3), (DOOR6[0] - 1, WALL_Y)                                      # la caja de la cuerda (contra el fondo del pasillo de arriba,
-                                                                                #   de camino a la puerta) y la camara (en el muro, a la izquierda de
-                                                                                #   la puerta, mirando hacia ella)
+CAM = (DOOR6[0] - 1, WALL_Y)                                                    # la camara (en el muro, a la izquierda de la puerta, mirando hacia ella)
 BACK = cells(TOP_X0, WALL_Y - 2, 17, WALL_Y - 1) - cells(DOOR6[0], 0, DOOR6[0], H)   # tras el muro: se va pegado a el por dentro, tapado
 
 F = Floor(W, H); R = F.R
@@ -132,14 +130,13 @@ shaft(F, px0 * A, (px1 + 1) * A, py0 * A, (py1 + 1) * A, 3, cabin=True)
 rails_ring(F, px0 * A, (px1 + 1) * A, py0 * A, (py1 + 1) * A)
 F.blocked |= cells(px0, py0, px1, py1)
 put_drums(F, DRUMS)                                                             # los bidones
-# la sala de la municion (a la derecha del pasillo de arriba): cajas de municion y de acero contra el fondo; y la caja de la cuerda, su sombra
+# la sala de la municion (a la derecha del pasillo de arriba): cajas de municion y de acero contra el fondo
 Room.ammo_boxes(F, 14, 3, 2); Room.steel_boxes(F, 18, 3, 2)
-F.shadow((ROPE[0] + 1) * A - 15, (ROPE[1] + 1) * A - 1, (ROPE[0] + 1) * A + 15, 6)
 cast_on(F, (TOP | CORR | HALL) - cells(px0, py0, px1, py1))                      # (no en el hueco)
 UP_CELLS = put_up(F, *UP)                                                       # la escalera que sube (despues de las sombras: no le caen)
 WALK = {c for c in TOP | CORR | HALL | GAPS | BACK | set(UP_CELLS) if c not in F.blocked}
 n = F.save("torrea_base", "Shadow Moses Torre A Base", WALK)
-json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP[0] + 1, UP[1] + 3], "rope": list(ROPE),
+json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP[0] + 1, UP[1] + 3],
            "camera": list(CAM), "pit": list(PIT)}, open(OUT + "torrea_base_points.json", "w"))
 print(f"torrea_base: {n} tiles, {len(WALK)} casillas transitables")
 
@@ -154,7 +151,8 @@ px0, px1, py0, py1 = PIT_UP                                                     
 ORIGIN = {1: (0, 0), 2: (1, 0), 3: (2, 0), 4: (0, 1), 5: (1, 1)}               # piso -> (columna, fila) en la cuadricula
 STAIRS = {1: ("l", "r"), 2: ("r", "l"), 3: ("l", "r"), 4: ("r", "l"), 5: ("l", None)}   # piso -> (la que baja, la que sube)
 SX = {"l": 1, "r": 17}
-ICE_DOOR = (20, 10)                                                             # la puerta helada (piso 3, pared derecha: hueco, filas 10-11)
+ICE_DOOR = (5, 2)                                                               # la puerta helada (piso 3, pared de arriba: x, pie), centrada en su panel: a la
+                                                                                #   izquierda, bajo el puente del tejado (da a la otra pasarela, a otra altura)
 LADDER = 18                                                                     # la escalerilla del tejado (piso 5, en la esquina de la derecha)
 STEEL_FOOT = ("#58616d", "#3a414d", "#454d5b", "#76808e", "#272c35")           # (el pie de acero de los pilares de celosia)
 # los laberintos: (pieza, x, y[, ancho]) en coordenadas del piso. "post" viga en pie, "postsx" dos con la cruzada (2), "girders" vigas
@@ -223,8 +221,7 @@ for k, (dn, upside) in STAIRS.items():
     maze(F, MAZES[k], ox, oy)
     pts = {"origin": [ox, oy]}
     if k == 3:                                                                  # la puerta helada (su hoja, helada, es el evento)
-        F.side_exit(ox + ICE_DOOR[0], oy + ICE_DOOR[1], GRATE); FLOOR |= {(ox + ICE_DOOR[0], oy + ICE_DOOR[1] + d) for d in (0, 1)}
-        pts["ice_door"] = [ox + ICE_DOOR[0], oy + ICE_DOOR[1]]
+        F.door_gaps([(ox + ICE_DOOR[0], oy + ICE_DOOR[1])]); pts["ice_door"] = [ox + ICE_DOOR[0], oy + ICE_DOOR[1]]
     if k == 5:                                                                  # la escalerilla, contra la pared, hasta la escotilla de arriba
         lx0, lx1 = (ox + LADDER) * A - 2, (ox + LADDER + 1) * A + 2              # (la del Hangar de tanques: pasarela.wall_ladder; la boca,
         wall_ladder(F.obj, lx0, lx1, oy * A + 12, (oy + 3) * A, fade_h=16, mouth_h=12)   #   la escotilla del techo)
@@ -252,6 +249,6 @@ def reach(a, goal):                                                             
     return any(g in seen for g in goal)
 for k, pts in PTS.items():
     a = tuple(pts["from_down"]); goals = [tuple(c) for c in pts["up"]] if "up" in pts else [tuple(c) for c in pts["ladder"]]
-    ok = reach(a, goals) and reach(a, [tuple(c) for c in pts["down"]]) and ("ice_door" not in pts or reach(a, [(pts["ice_door"][0] - 1, pts["ice_door"][1])]))
+    ok = reach(a, goals) and reach(a, [tuple(c) for c in pts["down"]]) and ("ice_door" not in pts or reach(a, [(pts["ice_door"][0], pts["ice_door"][1] + 1)]))
     ok = ok and tuple(pts["from_down"]) in WALK and ("from_up" not in pts or tuple(pts["from_up"]) in WALK)   # (y que las llegadas se pisan)
     print(f"  piso {k}: {'se llega' if ok else 'NO SE LLEGA'}")

@@ -3,7 +3,8 @@
 require "json"; require "fileutils"; require_relative "../rxdata"; require_relative "../autotile"; require_relative "../fantasmas"
 IVS = ->(o, h) { h.each { |k, v| o.instance_variable_set("@#{k}", v) }; o } unless defined?(IVS)
 
-def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches: {}, bgs: nil)   # bgs: [nombre, volumen], su sonido de fondo
+def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches: {}, bgs: nil, panorama: "")   # bgs: [nombre, volumen], su sonido de fondo;
+  # panorama: lo que se ve fuera del mapa (Graphics/Panoramas; un mapa sobre el vacio, sin que se note donde acaba)
   o, d = "tools/orig", "game/Data"
   j = JSON.parse(File.read(json)); w, h, n = j["w"], j["h"], j["tiles"]
   FileUtils.cp("work/blocks/#{j["tileset"]}.png", "game/Graphics/Tilesets/#{j["tileset"]}.png")
@@ -17,7 +18,7 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
     (j["autotile_attrs"] || []).each_with_index { |a, k| (48 * (k + 1)...48 * (k + 2)).each { |t| vals[t] = a[i] } }
     t = Table.new; t.raw = [1, size, 1, 1, size].pack("l5") + vals.pack("s*"); ts.instance_variable_set("@#{key}", t)
   end
-  IVS.(ts, name: name, tileset_name: j["tileset"], autotile_names: (autos + [""] * 7).first(7), id: tileset_id)
+  IVS.(ts, name: name, tileset_name: j["tileset"], autotile_names: (autos + [""] * 7).first(7), id: tileset_id, panorama_name: panorama)
   tilesets[tileset_id] = ts
   rx_save("#{d}/Tilesets.rxdata", tilesets)
   data = Array.new(w * h * 3, 0)

@@ -83,3 +83,12 @@ class Scene_Map
     MGBreath.update
   end
 end
+
+# El panorama (lo que se ve fuera del mapa: el vacio alrededor del tejado de la Torre A), con el tono del mapa: si no, se notaba donde acaba
+class Spriteset_Map
+  alias __mg_panorama_update update unless method_defined?(:__mg_panorama_update)
+  def update
+    __mg_panorama_update
+    pbDayNightTint(@panorama)
+  end
+end

@@ -174,13 +174,10 @@ def chest_open_cmds(map, id, item, after = nil)
 end
 # taquilla en la que uno se esconde (MGS1; taquilla.rb): con el boton A delante de ella, Snake se mete
 def locker_event(id, x, y) = event(id, "Taquilla", x, y, [page(graphic: "taquilla", dir: 2, list: cmds { script "MGLocker.enter(#{id})" })])
-def chest(id, x, y, map, item, graphic = "chest_ammo", empty: "chest_empty", after: nil, switch: nil)   # (switch: no esta hasta que se enciende)
-  pages = [page(graphic: graphic, dir: 2, list: chest_open_cmds(map, id, item, after), switch: switch),
-           page(graphic: empty, dir: 8, dir_fix: true, self_sw: "A")]                   # abierta y vacia
-  pages.unshift(page) if switch
-  event(id, "Caja", x, y, pages)
+def chest(id, x, y, map, item, graphic = "chest_ammo", empty: "chest_empty", after: nil)
+  event(id, "Caja", x, y, [page(graphic: graphic, dir: 2, list: chest_open_cmds(map, id, item, after)),
+                           page(graphic: empty, dir: 8, dir_fix: true, self_sw: "A")])   # abierta y vacia
 end
-def chest_side(id, x, y, map, chest_id, switch: nil)                              # (door_block: transparente, pero no se pasa por encima)
-  side = page(graphic: "door_block", dir: 2, switch: switch, list: cmds { if_script("!$game_self_switches[[#{map}, #{chest_id}, 'A']]") { script "$game_map.events[#{chest_id}].start" } })
-  event(id, "Caja", x, y, switch ? [page, side] : [side])
+def chest_side(id, x, y, map, chest_id)                                           # (door_block: transparente, pero no se pasa por encima)
+  event(id, "Caja", x, y, [page(graphic: "door_block", dir: 2, list: cmds { if_script("!$game_self_switches[[#{map}, #{chest_id}, 'A']]") { script "$game_map.events[#{chest_id}].start" } })])
 end
