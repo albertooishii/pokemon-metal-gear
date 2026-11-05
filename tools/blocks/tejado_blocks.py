@@ -2,8 +2,8 @@
 """El tejado de la Torre A (MGS1, cap. 18), al aire libre, de noche y nevado (las texturas de fuera: nieve.py): el tejado de la torre sobre
 el vacio, rodeado de su barandilla, con una columna de celosia en cada esquina; la caseta a la izquierda, las chapas y las dos zonas de
 rejilla en medio, las tuberias y la caja metalica contra la barandilla del norte; detras, entre las torres, el puente a la Torre B (sale
-por arriba del mapa) y la antena gigante en su mastil. Se llega por la escotilla (abajo a la derecha), y se baja haciendo rapel desde la
-barandilla del norte (RAPPEL).
+por arriba del mapa) y la antena gigante en su mastil. Se llega por la escotilla (abajo a la derecha), y se baja haciendo rapel desde
+cualquier punto de la barandilla del norte.
 Los misiles del Hind destrozan el puente y la antena: el mapa se guarda intacto y lo destrozado, en sus baldosas aparte (MGTiles; la escena,
 MGRoof, torre.rb, las pone por tramos). El plato, ademas, en Graphics/Pictures/antena.png (cae en la escena).
 Salida en work/blocks/torrea_tejado_*. Uso: python3 tools/blocks/tejado_blocks.py [--install]"""
@@ -24,7 +24,7 @@ ROOF = cells(2, NORTH, 16, 19)
 BRIDGE = cells(5, 0, 7, NORTH - 1)                                              # el puente a la Torre B
 STUMP = cells(5, NORTH - 2, 7, NORTH - 1)                                       # lo que queda de el: la cornisa (se pisa)
 HUT, BOX, PIPES = (3, 11, 6, 16), (12, 8, 13, 10), (9, 8, 11, 9)                # caseta, caja metalica y tuberias (x0, y0, x1, y1)
-HATCH, RAPPEL, LEDGE = (13, 18), (15, NORTH), (6, NORTH - 2)                    # la escotilla (llegada), donde se ata la cuerda y a donde corre Snake
+HATCH, LEDGE = (13, 18), (6, NORTH - 2)                                         # la escotilla (llegada) y a donde corre Snake
 ROPE = (3, 9)                                                                   # la caja de la cuerda, detras de la caseta
 
 F = Floor(W, H); R = F.R; d = F.d
@@ -179,6 +179,7 @@ for xx in (HX0, HX1 - 3):                                                       
 
 F.shadow((ROPE[0] + 1) * A - 15, (ROPE[1] + 1) * A - 1, (ROPE[0] + 1) * A + 15, 6)   # (la sombra de la caja de la cuerda)
 WALK = (ROOF | STUMP) - F.blocked
+RAILS = [[x, NORTH - 1] for x in range(2, 17) if (x, NORTH) in WALK and (x, NORTH - 1) not in STUMP]   # la barandilla del norte: donde se puede atar la cuerda
 ground = mask(WALK | BRIDGE)
 barandilla.cast(lambda: F.obj, ground)
 G0, O0 = F.G.copy(), F.obj.copy()
@@ -235,7 +236,7 @@ F.G[:] = G0; F.obj.paste(O0)
 n = F.save("torrea_tejado", "Shadow Moses Torre A Tejado", WALK, swaps=osw, gswaps=gsw)
 ex = json.load(open(OUT + "torrea_tejado_blocks.json"))["extra"]
 down = [[x, y, ex[f"roto_{x}_{y}_g"], None, ex[f"roto_{x}_{y}_o"]] for x, y in changed]
-json.dump({"hatch": list(HATCH), "rappel": list(RAPPEL), "ledge": list(LEDGE), "rope": list(ROPE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
+json.dump({"hatch": list(HATCH), "rails": RAILS, "ledge": list(LEDGE), "rope": list(ROPE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
 PREV.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(OUT + "torrea_tejado_roto_preview.png")
 if "--install" in sys.argv:                                                      # (el plato, para la escena; y el vacio, para fuera del mapa)
     os.makedirs("game/Graphics/Panoramas", exist_ok=True)
@@ -247,5 +248,5 @@ while todo:
     x, y = todo.pop()
     for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
         if c in WALK and c not in seen: seen.add(c); todo.append(c)
-goals = {"cornisa": LEDGE, "cuerda": RAPPEL, "barandilla": (RAPPEL[0] - 1, NORTH), "barandilla2": (RAPPEL[0] + 1, NORTH), "caja": (ROPE[0], ROPE[1] + 1), "caja2": (ROPE[0] + 1, ROPE[1] + 1)}
+goals = {"cornisa": LEDGE, "caja": (ROPE[0], ROPE[1] + 1), "caja2": (ROPE[0] + 1, ROPE[1] + 1), **{f"barandilla {x}": (x, y + 1) for x, y in RAILS}}
 print("  " + ", ".join(f"{k}: {'si' if c in seen else 'NO SE LLEGA'}" for k, c in goals.items()) + f"; sin llegar: {sorted(WALK - seen)}")

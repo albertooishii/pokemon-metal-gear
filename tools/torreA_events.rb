@@ -117,14 +117,14 @@ end
 
 # El tejado (MGS1, cap. 18): se llega por la escotilla. Yendo hacia el puente, los misiles del Hind lo destrozan, con la antena; sale el
 # Hind, Liquid le corta el paso y le dispara mientras corre a la cornisa. Desde ahi, el Hind sigue disparando a donde este (MGRoof, torre.rb)
-# y se baja haciendo rapel desde la barandilla del norte, con la Cuerda de escalada: su caja esta detras de la caseta y se puede coger antes
+# y se baja haciendo rapel desde cualquier punto de la barandilla del norte, con la Cuerda de escalada: su caja esta detras de la caseta y se puede coger antes
 # de los misiles, sin acercarse al puente, o despues ("Tiene que haber una cuerda por aqui cerca")
 def torrea_tejado_events
   ev = {}
   lx, ly = TAP["5"]["ladder"][0]
   hx, hy = TAT["hatch"]                                           # la escotilla: se baja pisandola (llega por la escalerilla, a su pie)
   ev[1] = event(1, "Escotilla", hx, hy, [page(trigger: 1, list: climb(TORRE_PISOS, [lx, ly - 2], 0, 2))])
-  ledge = TAT["ledge"]; sx, sy = TAT["rope"]; ry = TAT["rappel"][1] - 1
+  ledge = TAT["ledge"]; sx, sy = TAT["rope"]
   ev[2] = zone_call(2, "Los misiles", "$game_player.y <= #{TAT["north"] + 2} && $game_player.x.between?(5, 11)", cmds {   # (yendo hacia el puente)
     script "MGCam.look(10, 4)"                                    # (el puente y la antena, a la vista)
     wait 16
@@ -151,8 +151,8 @@ def torrea_tejado_events
   ev[3] = chest(3, sx + 1, sy, TORRE_TEJADO, ":CLIMBROPE", "chest_rope")
   ev[4] = chest_side(4, sx, sy, TORRE_TEJADO, 3)
   ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds { self_switch "A", false; script "pbStartOver(true)" })])   # (el Hind ha acabado con el)
-  (TAT["rappel"][0] - 1..TAT["rappel"][0] + 1).each_with_index do |x, i|             # la barandilla del norte, tras la caja: aqui se ata la cuerda
-    ev[6 + i] = event(6 + i, "Barandilla", x, ry, [page, page(switch: SW_TAT_DOWN, list: cmds {
+  TAT["rails"].each_with_index do |(x, y), i|                                        # la barandilla del norte: la cuerda se ata en cualquier punto
+    ev[30 + i] = event(30 + i, "Barandilla", x, y, [page, page(switch: SW_TAT_DOWN, list: cmds {
       if_else("$bag.has?(:CLIMBROPE)", proc { say "(Aquí empieza el rápel: va en la siguiente tanda.)" }, proc { whisper "Snake", "Si tuviese una cuerda..." })
     })])
   end
