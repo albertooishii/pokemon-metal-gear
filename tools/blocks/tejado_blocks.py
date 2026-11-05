@@ -3,7 +3,7 @@
 el vacio, rodeado de su barandilla, con una columna de celosia en cada esquina; la caseta a la izquierda, las chapas y las dos zonas de
 rejilla en medio, las tuberias y la caja metalica contra la barandilla del norte; detras, entre las torres, el puente a la Torre B (sale
 por arriba del mapa) y la antena gigante en su mastil. Se llega por la escotilla (abajo a la derecha), y se baja haciendo rapel desde
-cualquier punto de la barandilla del norte.
+la barandilla del norte, a la derecha de la caja (MGS1: su punto de rapel).
 Los misiles del Hind destrozan el puente y la antena: el mapa se guarda intacto y lo destrozado, en sus baldosas aparte (MGTiles; la escena,
 MGRoof, torre.rb, las pone por tramos). El plato, ademas, en Graphics/Pictures/antena.png (cae en la escena).
 Salida en work/blocks/torrea_tejado_*. Uso: python3 tools/blocks/tejado_blocks.py [--install]"""
@@ -179,7 +179,7 @@ for xx in (HX0, HX1 - 3):                                                       
 
 F.shadow((ROPE[0] + 1) * A - 15, (ROPE[1] + 1) * A - 1, (ROPE[0] + 1) * A + 15, 6)   # (la sombra de la caja de la cuerda)
 WALK = (ROOF | STUMP) - F.blocked
-RAILS = [[x, NORTH - 1] for x in range(2, 17) if (x, NORTH) in WALK and (x, NORTH - 1) not in STUMP]   # la barandilla del norte: donde se puede atar la cuerda
+RAILS = [[x, NORTH - 1] for x in range(BOX[2] + 1, 17)]                         # donde se ata la cuerda: la barandilla, a la derecha de la caja (MGS1)
 ground = mask(WALK | BRIDGE)
 barandilla.cast(lambda: F.obj, ground)
 G0, O0 = F.G.copy(), F.obj.copy()

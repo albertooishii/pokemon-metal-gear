@@ -117,7 +117,7 @@ end
 
 # El tejado (MGS1, cap. 18): se llega por la escotilla. Yendo hacia el puente, los misiles del Hind lo destrozan, con la antena; sale el
 # Hind, Liquid le corta el paso y le dispara mientras corre a la cornisa. Desde ahi, el Hind sigue disparando a donde este (MGRoof, torre.rb)
-# y se baja haciendo rapel desde cualquier punto de la barandilla del norte, con la Cuerda de escalada: su caja esta detras de la caseta y se puede coger antes
+# y se baja haciendo rapel desde la barandilla del norte, a la derecha de la caja, con la Cuerda de escalada: su caja esta detras de la caseta y se puede coger antes
 # de los misiles, sin acercarse al puente, o despues ("Tiene que haber una cuerda por aqui cerca")
 def torrea_tejado_events
   ev = {}
@@ -151,7 +151,7 @@ def torrea_tejado_events
   ev[3] = chest(3, sx + 1, sy, TORRE_TEJADO, ":CLIMBROPE", "chest_rope")
   ev[4] = chest_side(4, sx, sy, TORRE_TEJADO, 3)
   ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds { self_switch "A", false; script "pbStartOver(true)" })])   # (el Hind ha acabado con el)
-  TAT["rails"].each_with_index do |(x, y), i|                                        # la barandilla del norte: la cuerda se ata en cualquier punto
+  TAT["rails"].each_with_index do |(x, y), i|                                        # la barandilla del norte, a la derecha de la caja: aqui se ata la cuerda
     ev[30 + i] = event(30 + i, "Barandilla", x, y, [page, page(switch: SW_TAT_DOWN, list: cmds {
       if_else("$bag.has?(:CLIMBROPE)", proc { say "(Aquí empieza el rápel: va en la siguiente tanda.)" }, proc { whisper "Snake", "Si tuviese una cuerda..." })
     })])
