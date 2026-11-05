@@ -10,14 +10,15 @@ module MGC4
   HEAR_RANGE = 14                                                            # casillas (el charco, 6)
   module_function
 
-  def blast(ids)
+  def blast(ids, ice: nil)                                                   # (ice: la puerta helada de la Torre A, su interruptor: abierta tambien por dentro)
+    what = ice ? _INTL("La puerta está cubierta de hielo") : _INTL("La pared es de otro color: la han tapado con cemento hace poco")
     if !$bag.has?(:C4)
-      pbMessage(_INTL("La pared es de otro color... Alguien la ha tapado con cemento hace poco."))
+      pbMessage(_INTL("{1}.", what))
       return
     end
-    return if !pbConfirmMessage(_INTL("La pared es de otro color: la han tapado con cemento hace poco. ¿Usar el C4?"))
+    return if !pbConfirmMessage(_INTL("{1}. ¿Usar el C4?", what))
     pbSEPlay("MGS item equip")                                                # (el clic de colocar equipo de MGS1)
-    pbMessage(_INTL("\\PN pega el C4 en la pared y se aparta."))
+    pbMessage(_INTL("\\PN pega el C4 en {1} y se aparta.", ice ? _INTL("la puerta") : _INTL("la pared")))
     pbMoveRoute($game_player, [PBMoveRoute::DIRECTION_FIX_ON, PBMoveRoute::BACKWARD, PBMoveRoute::BACKWARD, PBMoveRoute::DIRECTION_FIX_OFF])
     loop { Graphics.update; Input.update; pbUpdateSceneMap; break if !$game_player.move_route_forcing }
     pbWait(0.6)
@@ -26,6 +27,7 @@ module MGC4
     $game_screen.start_shake(7, 14, 14)
     MGGuard.noise(wall.x, wall.y, HEAR_RANGE)                                # (como en MGS1: la explosion se oye y los guardias van a mirar)
     ids.each { |id| $game_self_switches[[$game_map.map_id, id, "A"]] = true }
+    $game_switches[ice] = true if ice
     $game_map.refresh
     pbWait(0.5)
   end

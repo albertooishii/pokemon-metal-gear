@@ -262,6 +262,21 @@ Pokemon = SNEASEL,26
 LoseText = Ríete ahora, intruso...
 Pokemon = MACHOKE,26
 #-------------------------------
+[GENOMESOLDIER,Upsilon]
+LoseText = Desde aquí... no debías llegar...
+Pokemon = STARAVIA,31
+Pokemon = SNOVER,31
+#-------------------------------
+[GENOMESOLDIER,Psi]
+LoseText = ¿Desde tan lejos? Imposible...
+Pokemon = SNEASEL,32
+Pokemon = MAGNETON,31
+#-------------------------------
+[GENOMESOLDIER,Eta]
+LoseText = El Hind... acabará contigo...
+Pokemon = SWABLU,31
+Pokemon = ELECTABUZZ,32
+#-------------------------------
 [GENOMESOLDIER,Rho]
 LoseText = Ya ha saltado la alarma. No llegarás ni al primer piso.
 Pokemon = VOLTORB,28

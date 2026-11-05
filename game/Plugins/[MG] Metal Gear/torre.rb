@@ -51,15 +51,14 @@ end
 module MGRoof
   MAP, HIND_EV, GUN_EV, OVER_EV = 103, 20, 21, 5
   SW_DOWN = 215                                                   # (SW_TAT_DOWN)
+  FIRE = { MAP => [SW_DOWN, 2.2], 104 => [217, 1.2] }             # donde dispara: su interruptor y cada cuanto (en la pasarela, a los talones)
   ROTOR = "MGS hind rotor"
   DISH, DISH_CLIP = [472, 100], 230                               # el centro del plato y donde se pierde (px del mapa)
   LAUNCH = [Graphics.width + 24, -24]                             # de donde vienen los misiles (en pantalla: de detras de la torre)
-  GUN_GAP, GUN_LOCK, GUN_HIT = 2.2, 0.7, 0.2                      # cada cuanto dispara, lo que tarda en llegar y lo que quita
-  HIND_FROM, HIND_AT = [24, 3], [14, 9]                            # (el evento: el dibujo sale 7 filas mas arriba)
+  GUN_LOCK, GUN_HIT = 0.7, 0.2                                    # lo que tarda en llegar y lo que quita
   module_function
 
   def now = System.uptime
-  def here? = $game_map&.map_id == MAP
   def screen(x, y) = [x - ($game_map.display_x / Game_Map::X_SUBPIXELS), y - ($game_map.display_y / Game_Map::Y_SUBPIXELS)]   # (px del mapa, en pantalla)
   def wreck(&sel) = MGTiles.swap(MGTiles.story[MAP].flat_map { |_, c| c }.select { |x, y, *| sel.call(x, y) })
   def step = (Graphics.update; Input.update; pbUpdateSceneMap)
@@ -118,10 +117,10 @@ module MGRoof
     dish_falls
   end
 
-  def hind_arrives                                                # (se pone al sitio desde fuera de la pantalla)
-    $game_switches[SW_DOWN] = true; $game_map.need_refresh = true; $game_map.refresh
-    $game_map.events[HIND_EV].moveto(*HIND_FROM)
-    MGFly.go({ HIND_EV => HIND_AT }, 2.4, arc: 0, face: false)
+  def hind_arrives(from_x = 10, from_y = 0)                       # (se pone al sitio, entrando desde esa distancia: el dibujo sale 7 filas mas arriba)
+    $game_switches[FIRE[$game_map.map_id][0]] = true; $game_map.need_refresh = true; $game_map.refresh
+    h = $game_map.events[HIND_EV]; at = [h.x, h.y]; h.moveto(h.x + from_x, h.y + from_y)
+    MGFly.go({ HIND_EV => at }, 2.4, arc: 0, face: false)
   end
 
   def burst(x, y) = MGMoveAnim.play(:PINMISSILE, GUN_EV, x, y, fps: 14, path: true)
@@ -141,17 +140,18 @@ module MGRoof
   def hurt
     pbMGHurtParty(GUN_HIT, true)
     return if $player.able_pokemon_count > 0
-    $game_self_switches[[MAP, OVER_EV, "A"]] = true; $game_map.need_refresh = true
+    $game_self_switches[[$game_map.map_id, OVER_EV, "A"]] = true; $game_map.need_refresh = true
   end
 
   def update
-    return @lock = nil if !here? || !$game_switches[SW_DOWN]
+    sw, gap = FIRE[$game_map&.map_id]
+    return @lock = nil if !sw || !$game_switches[sw]
     pbBGSPlay(ROTOR, 70) if $game_system.playing_bgs&.name != ROTOR && !pbMapInterpreterRunning?
     return if pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu || MGCodec.busy?
     p = $game_player
-    return @lock = { xy: [p.x, p.y], at: now + GUN_LOCK } if !@lock && now > (@next_shot ||= now + GUN_GAP)
+    return @lock = { xy: [p.x, p.y], at: now + GUN_LOCK } if !@lock && now > (@next_shot ||= now + gap)
     return if !@lock || now < @lock[:at]
-    x, y = @lock[:xy]; @lock = nil; @next_shot = now + GUN_GAP
+    x, y = @lock[:xy]; @lock = nil; @next_shot = now + gap
     burst(x, y)
     hurt if (x - p.x).abs + (y - p.y).abs <= 1
   end
