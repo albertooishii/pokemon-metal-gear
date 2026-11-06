@@ -151,6 +151,7 @@ module Game
       { 2 => :turn_down, 4 => :turn_left, 6 => :turn_right, 8 => :turn_up }[d]&.then { |m| $game_player.send(m) }
       $game_player.center(x, y)
       MGBridge.refresh(true) if defined?(MGBridge)                                     # en la entrada: arriba o abajo segun por donde se entro
+      MGRappel.on_load
     end
   end
 end

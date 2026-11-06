@@ -8,6 +8,7 @@
 #===============================================================================
 module MGRappel
   T = 32
+  MAP, EVENT = 104, 1                                              # (el evento del rapel: torreA_events.rb)
   CHARGE = 0.7                                                     # lo que tarda en coger todo el impulso (s)
   JUMP, DROP = [0.32, 0.8], [20, 120]                              # lo que dura un salto (s) y lo que baja (px): de un toque y con todo el impulso
   SIDE, OUT = [36, 96], [0.55, 1.0]                                # lo que se va de lado (px) y lo que se separa del muro, igual
@@ -30,6 +31,8 @@ module MGRappel
   def now = System.uptime
   def landed? = @landed
   def active? = @running
+  # guardado a media bajada (Mei Ling), se carga como tras un GAME OVER: el evento del rapel vuelve a empezar, arriba
+  def on_load = ($game_system.map_interpreter.clear if $game_map.map_id == MAP && !$game_self_switches[[MAP, EVENT, "A"]])
   def screen(x, y) = MGRoof.screen(x, y)
   def screen_x = @sx                                               # (donde se ve Snake: el jugador se queda arriba; para MGPop)
   def screen_y = @sy

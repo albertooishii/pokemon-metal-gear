@@ -925,7 +925,7 @@ end
 MenuHandlers.add(:pause_menu, :save, {
   "name"      => proc { next _INTL("Mei Ling  (Guardar)  140.96") },
   "order"     => 60,
-  "condition" => proc { next !MGRappel.active? && $game_system && !$game_system.save_disabled && !pbInSafari? && !pbInBugContest? && $game_switches[MGMeiLing::SW_MET] },   # tras conocer a Mei Ling
+  "condition" => proc { next $game_system && !$game_system.save_disabled && !pbInSafari? && !pbInBugContest? && $game_switches[MGMeiLing::SW_MET] },   # tras conocer a Mei Ling
   "effect"    => proc { |menu| next MGMeiLing.call(menu) }
 })
 
