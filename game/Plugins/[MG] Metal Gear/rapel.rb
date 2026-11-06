@@ -41,6 +41,7 @@ end
 module MGRappel
   T = 32
   MAP, EVENT = 104, 1                                              # (el evento del rapel: torreA_events.rb)
+  MUSIC = "Duel"                                                   # (la de los minijuegos de los jefes, desde que salta del tejado)
   CHARGE = 0.7                                                     # lo que tarda en coger todo el impulso (s)
   JUMP, DROP = [0.32, 0.8], [20, 120]                              # lo que dura un salto (s) y lo que baja (px): de un toque y con todo el impulso
   SIDE, OUT = [36, 96], [0.55, 1.0]                                # lo que se va de lado (px) y lo que se separa del muro, igual
@@ -204,6 +205,7 @@ module MGRappel
     end
     draw(0)
     pbBGSPlay(MGRoof::ROTOR, 70)
+    pbBGMPlay(MUSIC) if $game_system.playing_bgm&.name != MUSIC          # (tras un GAME OVER o al cargar)
   end
 
   # desde donde cuelga hasta el pie del muro
@@ -225,6 +227,6 @@ module MGRappel
     p.moveto((@x / T).to_i, foot + 1); p.turn_down; p.transparent = false; p.center(p.x, p.y)
     $PokemonGlobal.mg_entrance = [$game_map.map_id, p.x, p.y, 2]                     # (si cae despues, vuelve al balcon, no a lo alto del muro)
     pbSEPlay("MGS item equip")
-    $game_map.play_bgs
+    $game_map.play_bgs; pbBGMFade(1.0)
   end
 end

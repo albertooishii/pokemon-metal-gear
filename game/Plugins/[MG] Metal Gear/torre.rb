@@ -167,6 +167,7 @@ module MGRoof
 
   # el borde: Snake ata la cuerda y salta; las rafagas del Hind empiezan justo donde estaba, que se libra por poco, y barren el tejado
   def jump_off
+    pbBGMPlay(MGRappel::MUSIC)
     p = $game_player; x, y = p.x, p.y; p.through = true; pbSEPlay("Player jump"); p.jump(0, -2)
     strafe(x, y, *STRAFE[0])
     MGCam.look(9, NORTH + 1, 0.5)
@@ -200,10 +201,10 @@ module MGRoof
     $game_self_switches[[$game_map.map_id, OVER_EV, "A"]] = true; $game_map.need_refresh = true
   end
 
-  # su tema: desde la escena del tejado, ahi y en la fachada, tambien al cargar o al volver; dentro de la torre, no
+  # su tema: desde la escena del tejado hasta que Snake se tira (el rapel, MGRappel, lleva el de los minijuegos de jefe), tambien al cargar o al volver
   def music
     return if !$game_map || pbMapInterpreterRunning?
-    on = FIRE.key?($game_map.map_id) && $game_self_switches[[MAP, SCENE_EV, "A"]]; playing = $game_system.playing_bgm&.name == MUSIC
+    on = $game_map.map_id == MAP && $game_self_switches[[MAP, SCENE_EV, "A"]]; playing = $game_system.playing_bgm&.name == MUSIC
     pbBGMPlay(MUSIC) if on && !playing
     pbBGMFade(1.0) if !on && playing
   end
