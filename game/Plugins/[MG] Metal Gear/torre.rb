@@ -48,7 +48,7 @@ end
 #===============================================================================
 # El tejado (mapa 103, tools/torreA_events.rb): al ir a cruzar el puente, los tres misiles del Hind (el puente, del que Snake se aparta a tiempo, lo que queda
 # de el y la antena, que se precipita y se
-# pierde tras la barandilla) Sobre el tejado no dispara a Snake: solo al atar la cuerda, con los misiles de jump_off. En la pasarela, sus rafagas van a
+# pierde tras la barandilla) Sobre el tejado no dispara a Snake: al tirarse con la cuerda, los misiles de jump_off caen detras de el. En la pasarela, sus rafagas van a
 # donde estaba Snake un momento antes (si se queda quieto, le dan; como con el tanque de Raven, pueden acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
 #===============================================================================
 module MGRoof
@@ -164,15 +164,22 @@ module MGRoof
 
   def burst(x, y) = MGMoveAnim.play(:PINMISSILE, GUN_EV, x, y, fps: 14, path: true)
 
-  # la barandilla (MGS1): el Hind dispara, el tejado empieza a saltar por los aires y Snake se tira con la cuerda
+  # la barandilla: Snake ata la cuerda y se tira, y detras el Hind dispara y el tejado empieza a saltar por los aires
   def jump_off
+    p = $game_player; p.through = true; pbSEPlay("Player jump"); p.jump(0, -2)
+    step while p.jumping?
+    p.through = false
+    t0 = now
+    while (k = (now - t0) / 0.15) < 1                             # (se pierde al otro lado)
+      p.opacity = 255 * (1 - k)
+      step
+    end
+    p.transparent = true; p.opacity = 255
     MGCam.look(9, NORTH + 1, 0.7)
     g = $game_map.events[GUN_EV]
     BLASTS.each { |x, y| strike(x, y, 0.4, [g.screen_x, g.screen_y]) }
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16)
-    p = $game_player; p.through = true; pbSEPlay("Player jump"); p.jump(0, -2)
-    step while p.jumping?
-    p.through = false; p.transparent = true
+    pbWait(0.8)
   end
 
   def hurt
