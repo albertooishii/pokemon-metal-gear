@@ -5,7 +5,7 @@
 #   - El pasillo de arriba (el de la sala de la municion) lleva a la puerta de nivel 6 (MGS1: "otra
 #     puerta mas de nivel 6"), que baja a la base de la torre. Alli, la camara del muro le ve al salir: la alarma (roja hasta el tejado, con
 #     los guardias sabiendo siempre donde esta), dos soldados que bajan por la escalera que hay que subir y, en cada escalera que
-#     sube, otros: uno detras de el y, si son dos, el otro por la salida del piso (combate doble si le pillan juntos: combate_doble.rb;
+#     sube, otros: uno detras de el y, el otro por la salida del piso (combate doble si le pillan juntos: combate_doble.rb;
 #     MGChase, torre.rb).
 #   - En los rincones de cada piso, objetos (FLOOR_ITEMS): buscarlos con la alarma encima es lo que hace que le pillen.
 #   - Las escaleras se pisan para cambiar de piso, como en Pokemon (la que sube, a la llegada junto a la que baja del de encima, y al
