@@ -3,8 +3,8 @@
 el vacio, rodeado de su barandilla, con una columna de celosia en cada esquina; la caseta a la izquierda, las chapas y las dos zonas de
 rejilla en medio, las tuberias y la caja metalica contra la barandilla del norte; detras, entre las torres, el puente a la Torre B y la antena gigante en su mastil; y arriba, en el mismo mapa, la Torre B (MGS1 se ve a lo lejos): su
 fachada, que da a la A, y su azotea (de momento, solo se ve: es la del Hind), con su caseta, la maquina de los hexagonos y sus tuberias. Se llega por la
-puerta de nivel 6 de la caseta (MGS1: la escalerilla del piso 5 acaba dentro: torreA_blocks.py), y se baja haciendo rapel desde la barandilla del norte, a la
-derecha de la caja (MGS1: su punto de rapel).
+puerta de nivel 6 de la caseta (MGS1: la escalerilla del piso 5 acaba dentro: torreA_blocks.py), y se baja haciendo rapel desde cualquier punto de la barandilla
+del norte o de la cornisa del puente.
 Los misiles del Hind destrozan el puente y la antena: el mapa se guarda intacto y lo destrozado, en sus baldosas aparte (MGTiles; la escena,
 MGRoof, torre.rb, las pone por tramos). El plato, ademas, en Graphics/Pictures/antena.png (cae en la escena).
 Salida en work/blocks/torrea_tejado_*. Uso: python3 tools/blocks/tejado_blocks.py [--install]"""
@@ -239,7 +239,8 @@ R(px0 * A + 3, PY_ - 2, px0 * A + 7, PY_ + 10, "#5c4037"); R(px0 * A + 3, PY_ - 
 R(PX_ - 2, (py1 + 1) * A - 8, PX_ + 10, (py1 + 1) * A - 5, "#5c4037"); R(PX_ - 2, (py1 + 1) * A - 8, PX_ + 10, (py1 + 1) * A - 7, "#b08e80")
 
 WALK = ((ROOF | STUMP) - F.blocked - set(HUT_GAP)) | {HUT_DOOR}
-RAILS = [[x, NORTH - 1] for x in range(BOX[2] + 1, 17)]                         # donde se ata la cuerda: la barandilla, a la derecha de la caja (MGS1)
+RAILS = [[x, NORTH - 1] for x, y in sorted(WALK) if y == NORTH and (x, NORTH - 1) not in WALK] + [[x, LEDGE[1] - 1] for x, y in sorted(STUMP) if y == LEDGE[1]]
+#                                                                                  donde se ata la cuerda: todo el borde de arriba que se pisa, con la cornisa del puente
 ground = mask(WALK | BRIDGE | ROOF_B)
 barandilla.cast(lambda: F.obj, ground)
 G0, O0 = F.G.copy(), F.obj.copy()

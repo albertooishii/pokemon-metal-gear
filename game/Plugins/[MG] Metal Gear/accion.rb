@@ -9,7 +9,7 @@ module MGAction
   LABELS = { "Conducto" => "Entrar", "Ascensor" => "Usar", "Catre" => "Descansar", "PC" => "Usar",
              "Item" => "Coger", "Vial" => "Coger", "Rejilla" => "Asomarse", "Puerta" => "Abrir",
              "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Compuerta" => "Abrir", "Caja" => "Abrir", "Muro de cemento" => "Examinar", "Johnny" => "Hablar",
-             "Ventana" => "Observar", "Soldado muerto" => "Examinar", "Jefe DARPA" => "Examinar", "Baker muerto" => "Examinar" }   # (todo evento que se usa con A lleva su aviso)
+             "Ventana" => "Observar", "Barandilla" => "Saltar", "Soldado muerto" => "Examinar", "Jefe DARPA" => "Examinar", "Baker muerto" => "Examinar" }   # (todo evento que se usa con A lleva su aviso)
   HERE_LABELS = { "Hueco" => "Bajar", "Rejilla del suelo" => "Asomarse" }                            # eventos que se usan desde su propia casilla
   module_function
 
@@ -45,6 +45,7 @@ module MGAction
     e = events_in_front.find { |ev| LABELS.key?(name(ev)) && usable?(ev) && ev.trigger == 0 && !(ev.name =~ /Item|Vial/ && ev.character_name == "") &&   # (lo que se
                                     # usa andando, como la compuerta abierta, sin aviso)
                                     !(ev.name == "Puerta" && $PokemonGlobal.bridge == 0 && MGBridge.data[$game_map.map_id]) &&   # (desde debajo de la pasarela no)
+                                    !(ev.name == "Barandilla" && !$bag.has?(:CLIMBROPE)) &&   # (sin la cuerda, no se puede saltar)
                                     !(ev.name == "Caja" && chest_of(ev)&.direction == 8) }   # (esa caja ya abierta)
     return LABELS[name(e)] if e
     h = here_event

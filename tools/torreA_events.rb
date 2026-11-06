@@ -139,7 +139,7 @@ def torrea_pisos_events
 end
 
 # El tejado (MGS1, cap. 18): se llega por la puerta de la caseta. Al ir a cruzar el puente a la Torre B (en el mismo mapa), los misiles del Hind lo destrozan, con la antena,
-# y Snake se aparta a tiempo; el Hind baja de detras de la Torre B, Liquid le corta el paso y Snake corre a la cornisa. Se baja haciendo rapel desde la barandilla del norte, a la derecha de la caja, con la Cuerda de
+# y Snake se aparta a tiempo; el Hind baja de detras de la Torre B, Liquid le corta el paso y Snake corre a la cornisa. Se baja haciendo rapel desde cualquier punto del borde de arriba, con la Cuerda de
 # escalada (la de la planta baja: si no la cogio, tiene que volver a por ella). El Hind vuela sobre el tejado sin dispararle; lo hace al atar la cuerda: la mini
 # escena de MGS1: Snake se tira y detras caen los misiles y las explosiones (MGRoof, torre.rb). Campbell explica el rapel ya colgado (fachada_events)
 def torrea_tejado_events
@@ -172,7 +172,7 @@ def torrea_tejado_events
     script "MGCam.back(0.8)"
     self_switch "A", true
   })
-  TAT["rails"].each_with_index do |(x, y), i|                                        # la barandilla del norte, a la derecha de la caja: aqui se ata la cuerda
+  TAT["rails"].each_with_index do |(x, y), i|                                        # el borde de arriba, entero: aqui se ata la cuerda
     ev[30 + i] = event(30 + i, "Barandilla", x, y, [page, page(switch: SW_TAT_DOWN, list: cmds {
       if_else("$bag.has?(:CLIMBROPE)", proc {
         se "MGS item equip"                                        # (ata la cuerda)
@@ -182,9 +182,6 @@ def torrea_tejado_events
         script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 16)"
       }, proc { whisper "Snake", "Si tuviese una cuerda..." })
     })])
-  end
-  (ledge[0] - 1..ledge[0] + 1).each_with_index do |x, i|                             # el borde de la cornisa
-    ev[9 + i] = event(9 + i, "Cornisa", x, ledge[1] - 1, [page(list: cmds { whisper "Snake", "Aquí no hay dónde atarla." })])
   end
   ev[20] = event(20, "Hind D", *hind, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAT_DOWN)])
   ev[21] = event(21, "Morro", hind[0], hind[1] - 1, [page])       # (sin dibujo: a la altura de la cabina; de ahi salen los misiles)
@@ -197,9 +194,9 @@ end
 # doble (en MGS1 se quedan quietos al final, para el rifle de francotirador) y, a medio camino, vuelve el Hind y dispara a los talones hasta la Torre B
 def fachada_events
   ev = {}
-  foot = TAF["foot"]; things = TAF["items"].each_with_index.map { |(x, y, it, n), i| [80 + i, x, y, it, n] }
+  foot = TAF["foot"]
   ev[1] = event(1, "Rápel", 0, 0, [page(trigger: 3, list: cmds {
-    script "MGRappel.hang($game_player.x, 5, #{foot}, #{TAF["vents"].inspect}, #{things.map { |id, x, y, it, n| "[#{id}, #{x}, #{y}, #{it}, #{n}]" }.join(", ").then { |t| "[#{t}]" }})"
+    script "MGRappel.hang($game_player.x, 5, #{foot}, #{TAF["vents"].inspect}, #{TAF["rations"].inspect})"
     wait 30
     if_script("!$game_self_switches[[#{FACHADA}, 1, 'B']]") {
       self_switch "B", true

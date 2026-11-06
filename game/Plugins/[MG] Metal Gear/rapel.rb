@@ -3,7 +3,7 @@
 # cuanto mas impulso, mas baja (un toque, poco a poco); en el aire, a los lados salta de lado; pegado al muro, a los lados
 # avanza despacio. El Hind barre el muro con rafagas que vienen del lado contrario al de Snake y los chorros de vapor (en horizontal, de un lado del muro hacia el
 # otro) queman (pueden acabar con el: GAME OVER y vuelve
-# a empezar arriba). Saltando se pasa por encima de ambos, sin que hagan dano; con el boton del menu se abre el codec; las raciones del muro se cogen al pasar y curan al momento (si no hace falta, a la mochila). Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Llega al balcon
+# a empezar arriba). Saltando se pasa por encima de ambos, sin que hagan dano; con el boton del menu se abre el codec; las raciones del muro se cogen al pasar y curan al momento; vuelven a estar si hay que empezar de nuevo. Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Llega al balcon
 # y sigue andando.
 #===============================================================================
 module MGRappel
@@ -14,7 +14,7 @@ module MGRappel
   SIDE, OUT = [36, 96], [0.55, 1.0]                                # lo que se va de lado (px) y lo que se separa del muro, igual
   CREEP = 34                                                       # andar pegado al muro (px/s)
   ROPE_DX = 6                                                      # la cuerda, a la izquierda de Snake (px)
-  RATION = 0.3                                                     # lo que cura una racion del muro (de la vida de cada Pokemon)
+  RATION, RATION_ITEM = 0.3, :SUPERPOTION                          # lo que cura una racion del muro (de la vida de cada Pokemon) y su icono
   ON_BEAM = 11                                                     # (su centro, sobre la fila de la viga: asi el icono se apoya en ella)
   X_MIN, X_MAX = 3 * T, 19 * T                                     # hasta donde llega (las columnas)
   GUN_GAP, GUN_HIT = 12.0, 0.25                                    # el Hind: cada cuanto dispara y lo que quita
@@ -60,7 +60,7 @@ module MGRappel
     @shadow.x = sx + 3 + (out * 12); @shadow.y = sy + 3 + (out * 22)
     ax, ay = screen(*@anchor); hx, hy = sx - ROPE_DX, sy - 56
     @rope.x = ax; @rope.y = ay; @rope.zoom_y = Math.hypot(hx - ax, hy - ay); @rope.angle = Math.atan2(hx - ax, hy - ay) * 180 / Math::PI
-    @items.each { |_, x, y, _, _, spr| spr.x, spr.y = screen(x, y) }
+    @items.each { |x, y, spr| spr.x, spr.y = screen(x, y) }
   end
 
   def by(range, k) = range[0] + ((range[1] - range[0]) * k)
@@ -169,21 +169,18 @@ module MGRappel
     end
   end
 
-  def items
-    @items.reject! do |id, x, y, it, n, spr|
+  def items                                                                          # (las raciones del muro curan al momento: no van a la mochila)
+    @items.reject! do |x, y, spr|
       next false if (x - @x).abs > 26 || (y - (@y - 26)).abs > 34
-      hurt_ones = $player.party.select { |pk| !pk.fainted? && pk.hp < pk.totalhp }
-      hurt_ones.each { |pk| pk.hp = [pk.hp + (pk.totalhp * RATION * n).floor, pk.totalhp].min }
-      $bag.add(it, n) if hurt_ones.empty?
-      pbSEPlay("MGS item used"); MGPop.say(self, GameData::Item.get(it).name)
-      $game_self_switches[[$game_map.map_id, id, "A"]] = true
+      $player.party.each { |pk| pk.hp = [pk.hp + (pk.totalhp * RATION).floor, pk.totalhp].min if !pk.fainted? }
+      pbSEPlay("MGS item used"); MGPop.say(self, GameData::Item.get(RATION_ITEM).name)
       spr.dispose
       true
     end
   end
 
-  # lo deja colgado en (cx, cy), quieto, con la cuerda a la vista (la llamada de Campbell); items: [[evento, x, y, objeto, cantidad]...]
-  def hang(cx, cy, foot, vents, things)
+  # lo deja colgado en (cx, cy), quieto, con la cuerda a la vista (la llamada de Campbell); rations: [[x, y]...]
+  def hang(cx, cy, foot, vents, rations)
     $game_player.transparent = true
     @x = (cx * T) + 16.0; @y = (cy + 1) * T.to_f; @anchor = [@x.to_i - ROPE_DX, 2 * T]; @foot = foot
     @landed = @dead = false; @jump = @charge = @burst = @pass = nil; @impacts = []; @out = 0
@@ -193,9 +190,9 @@ module MGRappel
       s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.picture("vapor"); s.oy = STEAM_H / 2; s.z = 615; s.mirror = dir < 0; s.visible = false; pbDayNightTint(s)
       { x: x, y: y, dir: dir, spr: s }
     end
-    @items = things.reject { |id, *| $game_self_switches[[$game_map.map_id, id, "A"]] }.map do |id, x, y, it, n|   # (los que aun estan: su icono, en el muro)
-      s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.load_bitmap("", GameData::Item.icon_filename(it)); s.ox = s.oy = 24; s.z = 580; pbDayNightTint(s)
-      [id, (x * T) + 16, (y * T) - ON_BEAM, it, n, s]
+    @items = rations.map do |x, y|
+      s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.load_bitmap("", GameData::Item.icon_filename(RATION_ITEM)); s.ox = s.oy = 24; s.z = 580; pbDayNightTint(s)
+      [(x * T) + 16, (y * T) - ON_BEAM, s]
     end
     draw(0)
     pbBGSPlay(MGRoof::ROTOR, 70)

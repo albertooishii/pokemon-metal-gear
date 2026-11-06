@@ -31,7 +31,7 @@ EXIT_Y = FOOT + 28
 EXIT = (5, 6)                                                                    # su puerta (salida como en Pokemon: se sale pulsando abajo)
 VENTS = [(y, 1 if k % 2 == 0 else -1) for k, y in enumerate((8, 13, 17, 22, 25, 30, 33, 38, 41, 46, 49, 54, 57, 62, 65))]   # las salidas de vapor (fila y hacia donde sale:
 #                                                                                  las de la izquierda, a la derecha)
-ITEMS = [[6, 11, ":SUPERPOTION", 1], [14, 27, ":SUPERPOTION", 1], [4, 43, ":SUPERPOTION", 1], [11, 59, ":SUPERPOTION", 1]]   # las raciones del muro, sobre las vigas
+RATIONS = [[6, 11], [14, 27], [4, 43], [11, 59]]                                 # las raciones del muro, sobre las vigas (rapel.rb)
 STUB_X = (13, 15)                                                                # lo que queda del puente del tejado (por fuera, a la derecha)
 F = Floor(W, H); R = F.R; d = F.d
 F.G[:] = F.tiled(VOID)
@@ -171,5 +171,5 @@ ground = np.zeros((F.AH, F.AW), bool)
 for x, y in WALK: ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.obj, ground)
 n = F.save("fachada", "Shadow Moses Torre A Fachada", WALK)
-json.dump({"foot": FOOT, "door": list(DOOR), "vents": VENT_PTS, "items": ITEMS, "exit": [[x, EXIT_Y - 1] for x in EXIT]}, open(OUT + "fachada_points.json", "w"))
+json.dump({"foot": FOOT, "door": list(DOOR), "vents": VENT_PTS, "rations": RATIONS, "exit": [[x, EXIT_Y - 1] for x in EXIT]}, open(OUT + "fachada_points.json", "w"))
 print(f"fachada: {n} tiles, {len(WALK)} casillas transitables")
