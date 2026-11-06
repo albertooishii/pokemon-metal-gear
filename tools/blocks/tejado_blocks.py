@@ -3,7 +3,8 @@
 el vacio, rodeado de su barandilla, con una columna de celosia en cada esquina; la caseta a la izquierda, las chapas y las dos zonas de
 rejilla en medio, las tuberias y la caja metalica contra la barandilla del norte; detras, entre las torres, el puente a la Torre B y la antena gigante en su mastil; y arriba, en el mismo mapa, la Torre B (MGS1 se ve a lo lejos): su
 fachada, que da a la A, y su azotea (de momento, solo se ve: es la del Hind), con su caseta, la maquina de los hexagonos y sus tuberias. Se llega por la
-escotilla (abajo a la derecha), y se baja haciendo rapel desde la barandilla del norte, a la derecha de la caja (MGS1: su punto de rapel).
+puerta de nivel 6 de la caseta (MGS1: la escalerilla del piso 5 acaba dentro: torreA_blocks.py), y se baja haciendo rapel desde la barandilla del norte, a la
+derecha de la caja (MGS1: su punto de rapel).
 Los misiles del Hind destrozan el puente y la antena: el mapa se guarda intacto y lo destrozado, en sus baldosas aparte (MGTiles; la escena,
 MGRoof, torre.rb, las pone por tramos). El plato, ademas, en Graphics/Pictures/antena.png (cae en la escena).
 Salida en work/blocks/torrea_tejado_*. Uso: python3 tools/blocks/tejado_blocks.py [--install]"""
@@ -26,8 +27,8 @@ ROOF = cells(2, NORTH, 16, 19 + T)
 ROOF_B = cells(2, B_TOP, 16, B_EDGE - 1)
 BRIDGE = cells(5, B_EDGE, 7, NORTH - 1)                                         # el puente a la Torre B
 STUMP = cells(5, NORTH - 2, 7, NORTH - 1)                                       # lo que queda de el: la cornisa (se pisa)
-HUT, BOX, PIPES = (3, 11 + T, 6, 16 + T), (12, 8 + T, 13, 10 + T), (9, 8 + T, 11, 9 + T)   # caseta, caja metalica y tuberias (x0, y0, x1, y1)
-HATCH, LEDGE = (13, 18 + T), (6, NORTH - 2)                                     # la escotilla (llegada) y a donde corre Snake
+HUT, BOX, PIPES = (3, 11 + T, 7, 16 + T), (12, 8 + T, 13, 10 + T), (9, 8 + T, 11, 9 + T)   # caseta, caja metalica y tuberias (x0, y0, x1, y1)
+HUT_DOOR, LEDGE = (5, 16 + T), (6, NORTH - 2)                                   # la puerta de la caseta (x, pie; la llegada) y a donde corre Snake
 HUT_B, UNIT, PIPES_B = (3, 3, 5, 9), (8, 4, 10, 8), (12, 9, 14, 10)             # la Torre B: su caseta (con la puerta), la maquina de los hexagonos y las tuberias
 
 F = Floor(W, H); R = F.R; d = F.d
@@ -169,13 +170,16 @@ def hut_end(HX0, FT, HX1, HY1):
     for k, yy in enumerate(range(FT + 4, HY1)):                                 # (la pared, mas oscura hacia abajo)
         ov = Image.new("RGBA", (HX1 - HX0, 1), (10, 14, 24, int(90 * k / (HY1 - FT - 4)))); F.obj.alpha_composite(ov, (HX0, yy))
     F.shadow(HX0, HY1, HX1)
-HX0, FT, HX1, HY1 = hut(HUT, 4)
+HX0, FT, HX1, HY1 = hut(HUT, 3)
+gx, gy = HUT_DOOR
+F.G[(gy - 1) * A:(gy + 1) * A, gx * A:(gx + 1) * A] = hexc("#1b2026")            # el hueco de su puerta (la hoja es el evento), con su placa y su lector
 hut_end(HX0, FT, HX1, HY1)
-vx0, vy0 = HX1 - 24, FT + 8
+vx0, vy0 = HX0 + 7, FT + 12
 R(vx0, vy0, vx0 + 18, vy0 + 13, "#262c34"); R(vx0 + 1, vy0 + 1, vx0 + 17, vy0 + 12, "#3a414d")
 for yy in range(vy0 + 2, vy0 + 12, 2): R(vx0 + 2, yy, vx0 + 16, yy + 1, "#667080")
 F.O(HX0, HUT[1] * A + 2, HX1, HY1, "#2a303a")
 F.block(HUT[0], HUT[1], HUT[2] - HUT[0] + 1, HUT[3] - HUT[1] + 1)
+HUT_GAP = F.door_gaps([HUT_DOOR]); Room.plaque(F, gx * A + 4, (gy - 2) * A + 2, 6); F.reader((gx + 1) * A + 2, (gy + 1) * A - 27)
 
 # las tuberias (MGS1: acero rojizo apagado), en L desde la barandilla del norte hasta meterse en el suelo
 px0, py0, px1, py1 = PIPES
@@ -234,23 +238,7 @@ R(PX_ - 1, PY_ - 2, PX_ + 9, PY_ + 9, "#6b4c42"); R(PX_ - 1, PY_ - 2, PX_ + 9, P
 R(px0 * A + 3, PY_ - 2, px0 * A + 7, PY_ + 10, "#5c4037"); R(px0 * A + 3, PY_ - 2, px0 * A + 7, PY_ - 1, "#b08e80"); R(px0 * A + 3, PY_ + 9, px0 * A + 7, PY_ + 10, "#322220")
 R(PX_ - 2, (py1 + 1) * A - 8, PX_ + 10, (py1 + 1) * A - 5, "#5c4037"); R(PX_ - 2, (py1 + 1) * A - 8, PX_ + 10, (py1 + 1) * A - 7, "#b08e80")
 
-# la escotilla, del ancho de la escalerilla del piso 5 (la del Hangar): su boca en el suelo con el marco de acero (nieve en el canto de
-# arriba); dentro, los peldanos bajan pegados a la pared de enfrente hasta perderse en lo negro; los largueros asoman por encima, con su
-# sombra en la nieve
-hx, hy = HATCH; HX0, HX1 = hx * A - 2, (hx + 1) * A + 2; HY0, HY1 = hy * A + 2, (hy + 1) * A - 1
-R(HX0 - 2, HY0 - 2, HX1 + 2, HY1 + 1, "#3a414d"); R(HX0 - 2, HY0 - 2, HX1 + 2, HY0 - 1, "#e9eff6"); R(HX0 - 2, HY1, HX1 + 2, HY1 + 1, "#5d6676")   # el marco
-for k, yy in enumerate(range(HY0, HY1)): R(HX0, yy, HX1, yy + 1, lerp("#262c34", "#000000", k / (HY1 - HY0 - 1)))   # el hueco, hasta el negro
-for k, yy in enumerate(range(HY0 + 2, HY1 - 2, 3)):                                # los peldanos, bajando
-    f = k / 3; R(HX0 + 3, yy, HX1 - 3, yy + 1, lerp("#9aa6b0", "#14181d", f))
-ov = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0)); ImageDraw.Draw(ov).rectangle((HX0 + 2, HY0 - 8, HX1 + 3, HY0 + 1), fill=(8, 12, 22, 90))
-F.obj.alpha_composite(ov)                                                       # (la sombra de los largueros en la nieve)
-for xx in (HX0, HX1 - 3):                                                         # los largueros: asoman por encima de la boca y bajan
-    for yy in range(HY0 - 9, HY1):                                              #   hasta abajo del todo, oscureciendose dentro
-        f = max(0, (yy - HY0) / (HY1 - HY0 - 1))
-        for i, c in enumerate(("#a3afb8", "#7c8892", "#3a444a")): R(xx + i, yy, xx + i + 1, yy + 1, lerp(c, "#000000", f))
-    R(xx, HY0 - 10, xx + 3, HY0 - 9, "#56626a")
-
-WALK = (ROOF | STUMP) - F.blocked
+WALK = ((ROOF | STUMP) - F.blocked - set(HUT_GAP)) | {HUT_DOOR}
 RAILS = [[x, NORTH - 1] for x in range(BOX[2] + 1, 17)]                         # donde se ata la cuerda: la barandilla, a la derecha de la caja (MGS1)
 ground = mask(WALK | BRIDGE | ROOF_B)
 barandilla.cast(lambda: F.obj, ground)
@@ -312,14 +300,14 @@ F.G[:] = G0; F.obj.paste(O0)
 n = F.save("torrea_tejado", "Shadow Moses Torre A Tejado", WALK, swaps=osw, gswaps=gsw)
 ex = json.load(open(OUT + "torrea_tejado_blocks.json"))["extra"]
 down = [[x, y, ex[f"roto_{x}_{y}_g"], None, ex[f"roto_{x}_{y}_o"]] for x, y in changed]
-json.dump({"hatch": list(HATCH), "rails": RAILS, "ledge": list(LEDGE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
+json.dump({"door": list(HUT_DOOR), "rails": RAILS, "ledge": list(LEDGE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
 PREV.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(OUT + "torrea_tejado_roto_preview.png")
 if "--install" in sys.argv:                                                      # (el plato, para la escena; y el vacio, para fuera del mapa)
     os.makedirs("game/Graphics/Panoramas", exist_ok=True)
     Image.fromarray(VOID).resize((256, 256), Image.NEAREST).save("game/Graphics/Panoramas/vacio_noche.png")
     PLATO.crop((DCX - DRX, DCY - DRY, DCX + DRX + 1, DCY + DRY + 1)).resize(((2 * DRX + 1) * 2, (2 * DRY + 1) * 2), Image.NEAREST).save("game/Graphics/Pictures/antena.png")
 print(f"torrea_tejado: {n} tiles, {len(WALK)} casillas transitables, {len(changed)} destrozadas")
-seen, todo = {(HATCH[0], HATCH[1] + 1)}, [(HATCH[0], HATCH[1] + 1)]                # (comprobacion: se llega a todo lo que se usa)
+seen, todo = {(gx, gy + 1)}, [(gx, gy + 1)]                                      # (comprobacion: se llega a todo lo que se usa)
 while todo:
     x, y = todo.pop()
     for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):

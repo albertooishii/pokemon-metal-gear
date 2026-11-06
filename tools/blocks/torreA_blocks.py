@@ -11,6 +11,7 @@ suelo que sigue por un paso bajo la pared; se entra por abajo), en zigzag
   - Los pisos 1-5 (torrea_pisos: los cinco en un mapa, como la Torre Pokemon de Anil): suelo de rejilla, el hueco del montacargas (en el
     mismo sitio en todos los pisos), la escalera que baja y la que sube, en las esquinas de arriba, y un pequeno laberinto de obra; en el 3,
     en la pared de arriba, a la derecha, la puerta helada de la otra pasarela entre las torres (por fuera, a la izquierda: fachada_blocks.py); en el 5, en vez de la que sube, la escalerilla al tejado.
+  - La caseta del tejado por dentro, donde acaba la escalerilla del piso 5, en el mismo mapa que los pisos.
   - El tejado, aparte: tools/blocks/tejado_blocks.py.
 Salida en work/blocks/torrea_*. Uso: python3 tools/blocks/torreA_blocks.py"""
 import sys, json
@@ -239,8 +240,34 @@ for k, (dn, upside) in STAIRS.items():
         pts["from_up"] = [ox + SX[upside] + 1, oy + 6]                          # (al bajar: delante de la que sube)
     WALK |= {c for c in FLOOR | set(down) | (set(up) if upside else set()) if c not in F.blocked}
     PTS[k] = pts
+# la caseta del tejado por dentro (MGS1: la escalerilla del piso 5 acaba aqui; se sale por su puerta de nivel 6, en el frente): un sitio estrecho, en el hueco
+# que queda libre en la cuadricula de los pisos, en negro desde ellos (MGRoomMask). Por fuera: tejado_blocks.py
+HX, HY = 2 * (FW + GAP) + 8, FH + GAP + 4                                       # su esquina (5x9, con los muros)
+HUT_FLOOR = cells(HX + 1, HY + 3, HX + 3, HY + 7); HATCH, HUT_DOOR = (HX + 2, HY + 3), (HX + 2, HY + 8)
+F.paint(HUT_FLOOR, GRATE)
+F.walls([(HX + 1, HX + 3, HY + 2, "steel", True), (HX, HX + 4, HY + 8, "steel", True)], cells(HX + 1, HY + 6, HX + 3, HY + 7))
+F.caps([(HX, HX, HY, HY + 5), (HX + 4, HX + 4, HY, HY + 5)])
+gx, gy = HUT_DOOR
+F.G[(gy - 1) * A:(gy + 1) * A, gx * A:(gx + 1) * A] = hexc("#1b2026")
+HUT_GAP = F.door_gaps([HUT_DOOR]); Room.plaque(F, gx * A + 4, (gy - 2) * A + 2, 6); F.reader((gx + 1) * A + 2, (gy + 1) * A - 27)
+def hatch(F, hx, hy):
+    """la escotilla, del ancho de la escalerilla del piso 5: su boca en el suelo con el marco de acero; dentro, los peldanos bajan pegados a la pared de enfrente
+    hasta perderse en lo negro; los largueros asoman por encima, con su sombra en el suelo"""
+    R = F.R; HX0, HX1 = hx * A - 2, (hx + 1) * A + 2; HY0, HY1 = hy * A + 2, (hy + 1) * A - 1
+    R(HX0 - 2, HY0 - 2, HX1 + 2, HY1 + 1, "#3a414d"); R(HX0 - 2, HY0 - 2, HX1 + 2, HY0 - 1, "#a9b4c3"); R(HX0 - 2, HY1, HX1 + 2, HY1 + 1, "#5d6676")   # el marco
+    for k, yy in enumerate(range(HY0, HY1)): R(HX0, yy, HX1, yy + 1, lerp("#262c34", "#0b0e12", k / (HY1 - HY0 - 1)))   # el hueco, hasta lo negro
+    for k, yy in enumerate(range(HY0 + 2, HY1 - 2, 3)): R(HX0 + 3, yy, HX1 - 3, yy + 1, lerp("#9aa6b0", "#14181d", k / 3))   # los peldanos, bajando
+    ov = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0)); ImageDraw.Draw(ov).rectangle((HX0 + 2, HY0 - 8, HX1 + 3, HY0 + 1), fill=(8, 12, 22, 90)); F.obj.alpha_composite(ov)   # (la sombra de los largueros)
+    for xx in (HX0, HX1 - 3):                                                    # los largueros: asoman por encima de la boca y bajan hasta abajo, oscureciendose
+        for yy in range(HY0 - 9, HY1):
+            f = max(0, (yy - HY0) / (HY1 - HY0 - 1))
+            for i, c in enumerate(("#a3afb8", "#7c8892", "#3a444a")): R(xx + i, yy, xx + i + 1, yy + 1, lerp(c, "#0b0e12", f))
+        R(xx, HY0 - 10, xx + 3, HY0 - 9, "#56626a")
+hatch(F, *HATCH)
+WALK |= (HUT_FLOOR | set(HUT_GAP)) - F.blocked
 n = F.save("torrea_pisos", "Shadow Moses Torre A Pisos", WALK)
 json.dump(PTS, open(OUT + "torrea_pisos_points.json", "w"))
+json.dump({"hatch": list(HATCH), "door": list(HUT_DOOR)}, open(OUT + "torrea_caseta_points.json", "w"))
 print(f"torrea_pisos: {n} tiles, {len(WALK)} casillas transitables")
 # (que se llega de la entrada de cada piso a su salida: la que sube o la escalerilla, y a la puerta helada)
 STAIR_CELLS = {tuple(c) for pts in PTS.values() for key in ("up", "down") for c in pts.get(key, [])}

@@ -16,8 +16,8 @@ module MGRappel
   RATION = 0.3                                                     # lo que cura una racion del muro (de la vida de cada Pokemon)
   ON_BEAM = 11                                                     # (su centro, sobre la fila de la viga: asi el icono se apoya en ella)
   X_MIN, X_MAX = 3 * T, 19 * T                                     # hasta donde llega (las columnas)
-  GUN_GAP, GUN_HIT = 1.5, 0.25                                     # el Hind: cada cuanto dispara y lo que quita
-  SHOT_SPEED, SHOT_STEP, IMPACT_LIFE = 560.0, 26, 0.5              # la rafaga: a que velocidad cruza el muro (px/s), cada cuantos px cae un disparo y lo que dura
+  GUN_GAP, GUN_HIT = 12.0, 0.25                                    # el Hind: cada cuanto dispara y lo que quita
+  SHOT_SPEED, SHOT_STEP, IMPACT_LIFE = 280.0, 26, 0.5              # la rafaga: a que velocidad cruza el muro (px/s), cada cuantos px cae un disparo y lo que dura
   PASSES, PASS_SECS = [0.3, 0.65], 2.6                             # por donde del descenso pasa el Hind y lo que tarda en cruzar
   HIND_F, HIND_Y, HIND_SWING, HIND_TILT = 448, 395, 480, 7         # (hind.png, de espaldas: su fotograma; donde queda el rotor; hasta donde va; grados)
   STEAM_EVERY, STEAM_ON, STEAM_HIT = 3.0, 1.4, 0.2                 # el vapor: cada cuanto, cuanto dura y lo que quita

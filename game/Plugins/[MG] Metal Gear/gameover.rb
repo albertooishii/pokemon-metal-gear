@@ -9,7 +9,7 @@ module MGZone
   ENTRANCES = {
     76 => [8, 44, 8],     # Muelle: cornisa donde sale Snake del agua
     77 => [19, 46, 8],    # Helipuerto: plataforma del ascensor
-    103 => [13, 34, 2]    # Tejado de la Torre A: su escotilla
+    103 => [5, 33, 2]     # Tejado de la Torre A: delante de la puerta de su caseta
   }
   # Salas dentro de una zona (almacenes, camion, carpa): al volver de ellas no cambia la entrada de la zona
   ROOMS = [79, 80, 81]

@@ -9,7 +9,7 @@
 #     MGChase, torre.rb).
 #   - En los rincones de cada piso, objetos (FLOOR_ITEMS): buscarlos con la alarma encima es lo que hace que le pillen.
 #   - Las escaleras se pisan para cambiar de piso, como en Pokemon (la que sube, a la llegada junto a la que baja del de encima, y al
-#     reves); la escalerilla del piso 5, al tejado por su escotilla.
+#     reves); la escalerilla del piso 5 acaba en la caseta del tejado, y su puerta de nivel 6 da al tejado.
 #   - La puerta helada del piso 3 (la de la pasarela entre las torres, en la pared de arriba): no se abre ni con la tarjeta; la llamada de Otacon (guion).
 require_relative "evlib"
 require_relative "hangar_events"          # item_ball, card_door
@@ -20,6 +20,7 @@ TORRE_BASE, TORRE_PISOS, TORRE_TEJADO, FACHADA = 101, 102, 103, 104
 SW_TA_DOOR6 = 211                                                # la puerta de nivel 6 de la base, abierta
 SW_TAT_DOWN = 215                                                # el puente y la antena, destrozados (el Hind sigue ahi)
 SW_TA_ICE, SW_TAF_HIND, SW_TA_ICE_OPEN = 216, 217, 218           # la puerta helada, sin el hielo (C4); el Hind, en la pasarela; la puerta, abierta
+SW_TA_HUT = 219                                                  # la puerta de la caseta del tejado, abierta
 SW_TA_ALARM = 212                                                # la alarma de la torre: la camara de la base le ha visto (MGS1: al coger la
                                                                  #   cuerda); roja hasta el tejado (MGChase, torre.rb)
 CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta Beta], 2 => %w[Iota Mu], 3 => %w[Nu Epsilon], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los de la alarma (MGChase): los de
@@ -33,6 +34,7 @@ FLOOR_ITEMS = { 1 => [[11, 3, ":PARALYZEHEAL", 2], [19, 16, ":HYPERPOTION", 1]],
 TAB = JSON.parse(File.read("work/blocks/torrea_base_points.json"))
 TAP = JSON.parse(File.read("work/blocks/torrea_pisos_points.json"))
 TAT = JSON.parse(File.read("work/blocks/torrea_tejado_points.json"))
+TAH = JSON.parse(File.read("work/blocks/torrea_caseta_points.json"))
 TAF = JSON.parse(File.read("work/blocks/fachada_points.json"))
 PASILLO_DOOR6 = JSON.parse(File.read("work/blocks/pasillo_points.json"))["door6"]   # la puerta 6 del Pasillo (x, pie)
 ICE_EV = 38                                                      # la puerta helada
@@ -40,14 +42,18 @@ ICE_EV = 38                                                      # la puerta hel
 SOLDIERS_F = [["Upsilon", 5, 25], ["Psi", 6, 24], ["Eta", 7, 25]]  # los de la pasarela: nombre, x, fila desde el pie del muro
 # La puerta helada, por cada lado (nivel 6): la hoja, con hielo (iced: lo que pasa al tocarla) y su lector; sin el hielo, una puerta de nivel 6
 # como las demas, que se queda abierta y por la que se pasa al otro lado (to)
-def ice_door(ev, id, reader, x, y, iced, to)
+# puerta de nivel 6 que lleva a otro sitio (to), con su hoja y su lector: la abre la tarjeta (sw); con iced, antes esta helada (lo que hace al usarla) y
+# hay que quitarle el hielo (SW_TA_ICE)
+def level6_door(ev, id, reader, x, y, sw, to, iced: nil)
   use = cmds {
-    if_else("pbMGKeycardLevel >= 6", proc { se "Door enter"; move(id, OPEN_LEAF); switch SW_TA_ICE_OPEN, true },
+    if_else("pbMGKeycardLevel >= 6", proc { se "Door enter"; move(id, OPEN_LEAF); switch sw, true },
             proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." })
   }
-  ev[id] = event(id, "Puerta", x, y, [page(graphic: "door_b1_ice", dir: 2, list: iced), page(graphic: "door_b1", dir: 2, switch: SW_TA_ICE, list: use),
-                                      page(graphic: "door_b1", dir: 8, switch: SW_TA_ICE_OPEN, through: true, trigger: 1, list: cmds { transfer(*to) })])
-  ev[reader] = event(reader, "Puerta", x + 1, y, [page(list: iced), page(switch: SW_TA_ICE, list: use), page(switch: SW_TA_ICE_OPEN)])
+  ice = iced ? [[page(graphic: "door_b1_ice", dir: 2, list: iced)], [page(list: iced)]] : [[], []]
+  thaw = iced ? SW_TA_ICE : nil
+  ev[id] = event(id, "Puerta", x, y, ice[0] + [page(graphic: "door_b1", dir: 2, switch: thaw, list: use),
+                                               page(graphic: "door_b1", dir: 8, switch: sw, through: true, trigger: 1, list: cmds { transfer(*to) })])
+  ev[reader] = event(reader, "Puerta", x + 1, y, ice[1] + [page(switch: thaw, list: use), page(switch: sw)])
 end
 def floor_exit(k) = (TAP[k.to_s]["up"]&.[](1) || TAP[k.to_s]["ladder"][0])   # por donde se sale de ese piso: su escalera que sube o la escalerilla
 def stairs_to(id, name, x, y, map, to, chase = nil)              # escalera (de frente): al pisarla, Snake sube (o baja) por ella unos
@@ -126,21 +132,23 @@ def torrea_pisos_events
     })
   }
   fx, fy = TAF["door"]
-  ice_door(ev, ICE_EV, ICE_EV + 1, ix, iy, frozen, [FACHADA, fx, fy + 1, 2])
-  hx, hy = TAT["hatch"]; lx, ly = TAP["5"]["ladder"][0]           # la escalerilla del piso 5 (contra la pared): se sube pulsando arriba;
-  ev[55] = event(55, "Escalerilla", lx, ly - 1, [page(trigger: 1, list: climb(TORRE_TEJADO, [hx, hy], 1, 1))])   #   por la escotilla
+  level6_door(ev, ICE_EV, ICE_EV + 1, ix, iy, SW_TA_ICE_OPEN, [FACHADA, fx, fy + 1, 2], iced: frozen)
+  hx, hy = TAH["hatch"]; lx, ly = TAP["5"]["ladder"][0]           # la escalerilla del piso 5 (contra la pared): se sube pulsando arriba y acaba
+  ev[55] = event(55, "Escalerilla", lx, ly - 1, [page(trigger: 1, list: climb(TORRE_PISOS, [hx, hy], 1, 1))])   #   dentro de la caseta del tejado (MGS1),
+  ev[56] = event(56, "Escotilla", hx, hy, [page(trigger: 1, list: climb(TORRE_PISOS, [lx, ly - 2], 0, 2))])       #   por su escotilla
+  dx, dy = TAH["door"]; rx, ry = TAT["door"]
+  level6_door(ev, 57, 58, dx, dy, SW_TA_HUT, [TORRE_TEJADO, rx, ry + 1, 2])   # (la puerta de la caseta, de nivel 6)
   ev
 end
 
-# El tejado (MGS1, cap. 18): se llega por la escotilla. Al ir a cruzar el puente a la Torre B (en el mismo mapa), los misiles del Hind lo destrozan, con la antena,
+# El tejado (MGS1, cap. 18): se llega por la puerta de la caseta. Al ir a cruzar el puente a la Torre B (en el mismo mapa), los misiles del Hind lo destrozan, con la antena,
 # y Snake se aparta a tiempo; el Hind baja de detras de la Torre B, Liquid le corta el paso y Snake corre a la cornisa. Se baja haciendo rapel desde la barandilla del norte, a la derecha de la caja, con la Cuerda de
 # escalada (la de la planta baja: si no la cogio, tiene que volver a por ella). El Hind vuela sobre el tejado sin dispararle; lo hace al atar la cuerda: la mini
 # escena de MGS1, con los misiles y las explosiones, antes de tirarse (MGRoof, torre.rb). Campbell explica el rapel ya colgado (fachada_events)
 def torrea_tejado_events
   ev = {}
-  lx, ly = TAP["5"]["ladder"][0]
-  hx, hy = TAT["hatch"]                                           # la escotilla: se baja pisandola (llega por la escalerilla, a su pie)
-  ev[1] = event(1, "Escotilla", hx, hy, [page(trigger: 1, list: climb(TORRE_PISOS, [lx, ly - 2], 0, 2))])
+  rx, ry = TAT["door"]; dx, dy = TAH["door"]                      # la puerta de la caseta, de nivel 6: dentro acaba la escalerilla del piso 5 (MGS1)
+  level6_door(ev, 3, 4, rx, ry, SW_TA_HUT, [TORRE_PISOS, dx, dy - 1, 8])
   ledge, north = TAT["ledge"], TAT["north"]; hind = [9, north - 5]   # (el Hind, centrado, mas alto que la antena: delante de la Torre B)
   ev[2] = zone_call(2, "Los misiles", "$game_player.y < #{north} && $game_player.x.between?(5, 7)", cmds {   # (al pisar el puente)
     script "MGCam.look(9, #{north - 4}, 0.8)"                     # (el puente y la antena, a la vista)
@@ -208,7 +216,7 @@ def fachada_events
   ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds { self_switch "A", false; script "pbStartOver(true)" })])   # (el Hind ha acabado con el)
   dx, dy = TAF["door"]
   ix, iy = TAP["3"]["ice_door"]
-  ice_door(ev, 2, 4, dx, dy, cmds { script "MGC4.blast([2], ice: #{SW_TA_ICE})" }, [TORRE_PISOS, ix, iy + 1, 2])
+  level6_door(ev, 2, 4, dx, dy, SW_TA_ICE_OPEN, [TORRE_PISOS, ix, iy + 1, 2], iced: cmds { script "MGC4.blast([2], ice: #{SW_TA_ICE})" })
   SOLDIERS_F.each_with_index do |(n, x, y), i|
     ev[10 + i] = event(10 + i, "Soldado", x, foot + y, [page(graphic: "trainer_GENOMESOLDIER_pesado", dir: 8), page(self_sw: "A")])
   end

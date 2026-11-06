@@ -24,7 +24,8 @@ module MGRoomMask
                     [23, 0, 43, 17, [23, 0, 43, 17], [23, 0, 43, 17]],
                     [46, 0, 66, 17, [46, 0, 66, 17], [46, 0, 66, 17]],
                     [0, 20, 20, 37, [0, 20, 20, 37], [0, 20, 20, 37]],
-                    [23, 20, 43, 37, [23, 20, 43, 37], [23, 20, 43, 37]]],   # los pisos 1-5 de la Torre A (en un mapa, como
+                    [23, 20, 43, 37, [23, 20, 43, 37], [23, 20, 43, 37]],
+                    [46, 20, 66, 37, [46, 20, 66, 37], [46, 20, 66, 37]]],   # los pisos 1-5 de la Torre A y la caseta del tejado (en un mapa, como
   #                                                                         la Torre Pokemon de Anil): desde uno no se ven los de al lado (torreA_events.rb)
             99 => [[0, 0, 27, 13, [0, 0, 27, 13], [0, 0, 27, 13]]] }       # el Pasillo subterraneo: la torre, la pasarela de Wolf y la explanada,
   #                                                                         a oscuras desde abajo (MGS1: no se ve hasta el Telescopio)
