@@ -7,7 +7,7 @@ ITEMS = {
  "Super Potion": ("Ración Doble", "Raciones Dobles", "Doble ración de pienso de campaña con bayas prensadas. Restaura 60 PS a un Pokémon."),
  "Hyper Potion": ("Ración Militar", "Raciones Militares", "La ración completa que reparten a los Pokémon de la tropa. Restaura 120 PS a un Pokémon."),
  "Max Potion":   ("Ración Completa", "Raciones Completas", "Un festín de bayas y pienso que solo prueban los Pokémon de los oficiales. Restaura todos los PS de un Pokémon."),
- "Full Restore": ("Medicina", "Medicinas", "Un medicamento que restaura todos los PS y cura cualquier problema de estado de un Pokémon."),
+ "Full Restore": ("Restaurar Todo", "Restaurar Todo", "Un medicamento que restaura todos los PS y cura cualquier problema de estado de un Pokémon."),
  # curativos de estado y de PP: su nombre oficial (solo las raciones se renombran); van aqui para deshacer los nombres de antes
  "Full Heal":    ("Cura Total", "Curas Totales", "Un medicamento en spray. Cura todos los problemas de estado de un Pokémon."),
  "Awakening":    ("Despertar", "Despertares", "Un medicamento en spray. Despierta a un Pokémon del sueño."),

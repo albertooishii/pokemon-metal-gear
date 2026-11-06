@@ -8015,3 +8015,371 @@ El campo '{1}' solo debe contener letras, dígitos y<<n>>guiones bajos, y no pue
 '{1}' no es un tipo definido (tipo {2}, Resistencias).
 '{1}' is not a defined type (type {2}, Immunities).
 '{1}' no es un tipo definido (tipo {2}, Inmunidades).
+Cheer
+Animar
+Launch
+Lanzar
+{1} can only use {2} due to its Encore!
+¡{1} solo puede usar {2} por el Otra Vez!
+{1} is completely immune to being copied!
+¡{1} es completamente inmune a ser copiado!
+Remove
+Quitar
+Do what with this rule?
+¿Qué quieres hacer con esta regla?
+There are no remaining battle rules to add.
+No quedan más reglas de combate que añadir.
+Selected battle rule is invalid.
+La regla de combate seleccionada no es válida.
+Battle rule inverted.
+Regla de combate invertida.
+Deluxe plugin settings...
+Ajustes del plugin Deluxe...
+Settings added by the Deluxe Battle Kit and other add-on plugins.
+Ajustes añadidos por el Deluxe Battle Kit y otros plugins adicionales.
+Set battle rules...
+Establecer reglas de combate...
+Set battle rules to apply to the next encounter.
+Establece las reglas de combate que se aplicarán en el próximo encuentro.
+Set partner trainer
+Establecer entrenador acompañante
+Set a partner trainer to accompany the player in battle.
+Establece un entrenador acompañante que acompañe al jugador en el combate.
+Replace
+Reemplazar
+Do what with the player's existing partner? ({1})
+¿Qué quieres hacer con el acompañante actual del jugador? ({1})
+Removed {1} as partner.
+Se ha quitado a {1} como acompañante.
+Choose a new partner.
+Elige un nuevo acompañante.
+PARTNER TRAINER
+ENTRENADOR ACOMPAÑANTE
+Registered {1} as partner.
+Se ha registrado a {1} como acompañante.
+Trainer is missing a back sprite.<<n>>Unable to set as partner.
+Al entrenador le falta un sprite de espalda.<<n>>No se puede establecer como acompañante.
+Toggle battle gimmicks...
+Activar/desactivar artificios de combate...
+Toggles for various battle gimmicks such as Mega Evolution.
+Activa o desactiva varios artificios de combate, como la Megaevolución.
+Toggle Mega Evolution
+Activar/desactivar Megaevolución
+Toggles the availability of Mega Evolution functionality.
+Activa o desactiva la disponibilidad de la Megaevolución.
+Mega Evolution {1}.
+Megaevolución {1}.
+<<[>>ADD NEW RULE<<]>>
+<<[>>AÑADIR NUEVA REGLA<<]>>
+Select a new battle rule to apply.
+Selecciona una nueva regla de combate que aplicar.
+<<[>>CLEAR ALL RULES<<]>>
+<<[>>BORRAR TODAS LAS REGLAS<<]>>
+Clear all active battle rules.
+Borra todas las reglas de combate activas.
+No battle active battle rules to clear.
+No hay reglas de combate activas que borrar.
+Are you sure you want to clear all active battle rules?
+¿Seguro que quieres borrar todas las reglas de combate activas?
+Determines the number of battlers on each side of the field.
+Determina el número de combatientes en cada lado del campo.
+Set the battle size.
+Establece el tamaño del combate.
+The player's partner trainer will not participate in battle.
+El entrenador acompañante del jugador no participará en el combate.
+The game will continue even if the player loses the battle.
+El juego continuará aunque el jugador pierda el combate.
+The player will be unable to select the Run command.
+El jugador no podrá seleccionar el comando Huir.
+Wild Pokémon will always attempt to flee as their first action.
+Los Pokémon salvajes siempre intentarán huir como primera acción.
+Trainers will be unable to manually switch out Pokémon.
+Los Entrenadores no podrán cambiar de Pokémon manualmente.
+Determines whether or not switch mode is enabled.
+Determina si el modo Cambio está activado o no.
+Set whether switch mode should be enabled. (Trainer battles only)
+Establece si el modo Cambio debe estar activado. (Solo combates contra Entrenadores)
+The player's Pokémon will not gain any experience.
+Los Pokémon del jugador no ganarán experiencia.
+The player will not lose or receive any prize money.
+El jugador no perderá ni recibirá dinero de premio.
+Determines the default battle weather.
+Determina el clima predeterminado del combate.
+Set the default battle weather.
+Establece el clima predeterminado del combate.
+Determines the default battle terrain.
+Determina el campo predeterminado del combate.
+Set the default battle terrain.
+Establece el campo predeterminado del combate.
+Determines the battle environment.
+Determina el entorno del combate.
+Set the battle environment.
+Establece el entorno del combate.
+Poké Balls will be unable to be selected from the bag.
+No se podrán seleccionar Poké Balls de la Mochila.
+Any captured Pokémon must be added to the party.
+Todo Pokémon capturado deberá añadirse al equipo.
+Determines whether or not battle animations are enabled.
+Determina si las animaciones de combate están activadas o no.
+Set whether battle animations should be enabled.
+Establece si las animaciones de combate deben estar activadas.
+Determines the graphic used for the battle background.
+Determina el gráfico usado para el fondo del combate.
+Set the name of the background graphic.
+Establece el nombre del gráfico de fondo.
+Determines the graphics used for the battle bases.
+Determina los gráficos usados para las bases del combate.
+Set the name of the battle base graphics.
+Establece el nombre de los gráficos de las bases del combate.
+The variable number used to store the battle outcome.
+El número de variable usado para almacenar el resultado del combate.
+Set a variable number.
+Establece un número de variable.
+Determines temporary player attributes.
+Determina los atributos temporales del jugador.
+Enter the player's temporary display name.
+Introduce el nombre temporal del jugador que se mostrará.
+Set the player's temporary outfit number.
+Establece el número de atuendo temporal del jugador.
+Determines the player's temporary party.
+Determina el equipo temporal del jugador.
+Add a temporary party member (slot {1}).<<n>>(Exit menu to end early)
+Añade un miembro temporal al equipo (hueco {1}).<<n>>(Sal del menú para terminar antes)
+Set a level for {1}.
+Establece un nivel para {1}.
+Set a temporary party of {1}.
+Se ha establecido un equipo temporal de {1}.
+Determines the player's temporary inventory.
+Determina el inventario temporal del jugador.
+Add a new item to the temporary bag.<<n>>(Exit menu to end)
+Añade un nuevo objeto a la mochila temporal.<<n>>(Sal del menú para terminar)
+Set the number of {1} to add.
+Establece la cantidad de {1} que añadir.
+Set a temporary inventory of {1} items.
+Se ha establecido un inventario temporal de {1} objetos.
+Trainers are unable to use any items from their inventories.
+Los Entrenadores no pueden usar ningún objeto de sus inventarios.
+Determines which side Mega Evolution is disabled for.
+Determina para qué bando está desactivada la Megaevolución.
+Choose a side to disable Mega Evolution for.
+Elige un bando para el que desactivar la Megaevolución.
+The AI will control the player's commands.
+La IA controlará los comandos del jugador.
+The battle functions like a Battle Tower or PvP battle.
+El combate funciona como uno de la Torre Batalla o un combate PvP.
+Type effectiveness will be inverted.
+Se invertirá la efectividad de los tipos.
+Determines a battle gimmick to be used by wild Pokémon.
+Determina un artificio de combate que usarán los Pokémon salvajes.
+Choose a battle gimmick for wild Pokémon to use.
+Elige un artificio de combate que usarán los Pokémon salvajes.
+Determines whether Poké Balls always succeeed or fail.
+Determina si las Poké Balls siempre tienen éxito o fallan.
+Set whether Poké Balls will always succeed or fail.
+Establece si las Poké Balls siempre tendrán éxito o fallarán.
+Captured Pokémon will not be kept or registered in the Pokédex.
+Los Pokémon capturados no se conservarán ni se registrarán en la Pokédex.
+You're prompted to capture a wild Pokémon when its HP drops to zero.
+Se te propone capturar a un Pokémon salvaje cuando sus PS llegan a cero.
+Determines the music effect upon capturing a Pokémon.
+Determina el efecto musical al capturar un Pokémon.
+Set the music effect that plays upon capturing a Pokémon.
+Establece el efecto musical que suena al capturar un Pokémon.
+Determines the battle background music.
+Determina la música de fondo del combate.
+Set the battle background music. (Set to None to disable)
+Establece la música de fondo del combate. (Ponla en Ninguna para desactivarla)
+Determines the battle victory music.
+Determina la música de victoria del combate.
+Set the battle victory music. (Set to None to disable)
+Establece la música de victoria del combate. (Ponla en Ninguna para desactivarla)
+Determines the low HP background music.
+Determina la música de fondo de PS bajos.
+Set the low HP background music. (Set to None to disable)
+Establece la música de fondo de PS bajos. (Ponla en Ninguna para desactivarla)
+Determines the text displayed at the start of an encounter.
+Determina el texto que se muestra al inicio de un encuentro.
+Set the displayed encounter text.
+Establece el texto de encuentro que se muestra.
+Determines the opposing trainer's win speech.
+Determina el discurso de victoria del Entrenador rival.
+Set the opposing trainer's win speech. (PvP-style battles only)
+Establece el discurso de victoria del Entrenador rival. (Solo combates de estilo PvP)
+Determines the opposing trainer's lose speech.
+Determina el discurso de derrota del Entrenador rival.
+Set the opposing trainer's lose speech.
+Establece el discurso de derrota del Entrenador rival.
+Determines the way opponents slide on screen when encountered.
+Determina la forma en que los rivales se deslizan por la pantalla al encontrarse.
+Set the way opponents slide on screen.
+Establece la forma en que los rivales se deslizan por la pantalla.
+Determines the style of the displayed databoxes.
+Determina el estilo de las cajas de datos que se muestran.
+Set the databox style to display.
+Establece el estilo de caja de datos que mostrar.
+Determines which mid-battle script to run.
+Determina qué script de mitad de combate se ejecutará.
+No valid midbattle scripts found.
+No se han encontrado scripts de mitad de combate válidos.
+Set a mid-battle script to run.
+Establece un script de mitad de combate que ejecutar.
+{1} used the {2} on {3}.
+¡{1} usó {2} contra {3}!
+{1} used the {2}.
+¡{1} usó {2}!
+{1} transformed into the {2}-type!
+¡{1} se transformó en el tipo {2}!
+{1} put on its {2}!
+¡{1} se puso su {2}!
+#{g}You don't have enough Pokémon in your party that can participate...
+#{g}No tienes suficientes Pokémon en tu equipo que puedan participar...
+#{g}Come back when you have enough Pokémon to battle with.
+#{g}Vuelve cuando tengas suficientes Pokémon con los que combatir.
+#{g}Huh? Changed your mind?
+#{g}¿Eh? ¿Has cambiado de opinión?
+#{g}Come back when you have the right Pokéméon you want to battle with.
+#{g}Vuelve cuando tengas los Pokémon adecuados con los que quieras combatir.
+{1} evolved into {2}!
+¡{1} evolucionó a {2}!
+{1} is weak!<<n>>Throw a Poké Ball now!
+¡{1} está débil!<<n>>¡Lanza una Poké Ball ahora!
+Capture {1}?
+¿Capturar a {1}?
+But there is no room left in the PC!
+¡Pero no queda espacio en el PC!
+Items can't be used in this battle.
+No se pueden usar objetos en este combate.
+{1} is completely immune to being put to sleep!
+¡{1} es completamente inmune a quedarse dormido!
+{1} is completely immune to poisoning!
+¡{1} es completamente inmune al envenenamiento!
+{1} is completely immune to burns!
+¡{1} es completamente inmune a las quemaduras!
+{1} is completely immune to paralysis!
+¡{1} es completamente inmune a la parálisis!
+{1} is completely immune to being frozen!
+¡{1} es completamente inmune a la congelación!
+{1} is completely immune to frostbite!
+¡{1} es completamente inmune a las congelaciones por frío!
+{1} is completely immune to becoming drowsy!
+¡{1} es completamente inmune a la somnolencia!
+{1} is completely immune to confusion!
+¡{1} es completamente inmune a la confusión!
+{1} is completely immune to infatuation!
+¡{1} es completamente inmune al enamoramiento!
+{1} is completely immune to having its stats lowered!
+¡{1} es completamente inmune a que le bajen las características!
+{1} is completely immune to indirect damage!
+¡{1} es completamente inmune al daño indirecto!
+{1} is completely immune to effects that may disable its moves!
+¡{1} es completamente inmune a los efectos que pueden anular sus movimientos!
+{1} radiates with Mega energy!
+¡{1} irradia energía Mega!
+{1}'s {2} radiates with Mega energy!
+¡{2} de {1} irradia energía Mega!
+Basic
+Básico
+Long
+Largo
+{1} reverted to its original typing!
+¡{1} volvió a su tipo original!
+{1}'s held {2} was removed!
+¡Se ha retirado el {2} que llevaba {1}!
+{1} obtained {2} {3}!
+¡{1} obtuvo {2} {3}!
+{1}'s stat changes returned to normal!
+¡Las características de {1} volvieron a la normalidad!
+{1}'s raised stats returned to normal!
+¡Las características aumentadas de {1} volvieron a la normalidad!
+{1}'s lowered stats returned to normal!
+¡Las características reducidas de {1} volvieron a la normalidad!
+{1} made a wish!
+¡{1} pidió un deseo!
+The snow stopped.
+Ha dejado de nevar.
+The hailstorm ended.
+Ha terminado el granizo.
+The weather cleared.
+El clima se ha despejado.
+The battlefield returned to normal.
+El campo de batalla volvió a la normalidad.
+{1} emited a powerful magnetic pulse!
+¡{1} emitió un potente pulso magnético!
+Your Poké Balls short-circuited!<<n>>They cannot be used this battle!
+¡Tus Poké Balls han sufrido un cortocircuito!<<n>>¡No se pueden usar en este combate!
+{1} possessed a new appliance!
+¡{1} poseyó un nuevo electrodoméstico!
+{1} equipped a {2} it found in the appliance!
+¡{1} se equipó con {2} que encontró en el electrodoméstico!
+{1} emited an electrical pulse out of desperation!
+¡{1} emitió un pulso eléctrico por desesperación!
+The cave ceiling begins to crumble down all around you!
+¡El techo de la cueva empieza a derrumbarse a vuestro alrededor!
+I am not letting you escape!
+¡No pienso dejar que escapes!
+I don't care if this whole cave collapses down on the both of us...haha!
+Me da igual que toda esta cueva se derrumbe sobre los dos... ¡ja, ja!
+Defeat your opponent before time runs out!
+¡Derrota a tu rival antes de que se acabe el tiempo!
+The cave continues to collapse all around you!
+¡La cueva sigue derrumbándose a tu alrededor!
+{1} was struck on the head by a falling rock!
+¡{1} recibió un golpe en la cabeza por una roca caída!
+You're running out of time!
+¡Se te está acabando el tiempo!
+You need to escape immediately!
+¡Tienes que escapar inmediatamente!
+You failed to defeat your opponent in time!
+¡No has logrado derrotar a tu rival a tiempo!
+You were forced to flee the battle!
+¡Te has visto obligado a huir del combate!
+My {1} will never give up!
+¡Mi {1} nunca se rendirá!
+{1} is standing its ground!
+¡{1} se mantiene firme!
+Haha...you'll never make it out alive!
+Ja, ja... ¡nunca saldrás con vida de aquí!
+{1}'s Mega Evolution faded!<<n>>It may now be captured!
+¡La Megaevolución de {1} se ha desvanecido!<<n>>¡Ahora se le puede capturar!
+Still
+Quieto
+Slowest
+Más lento
+Both
+Ambos
+Ally
+Aliado
+Enemy
+Enemigo
+Set Animation Speed
+Establecer velocidad de animación
+Set Super Shiny Hue
+Establecer tono de Super Shiny
+Search for a specific species.
+Busca una especie concreta.
+Pokémon Animations
+Animaciones de Pokémon
+Choose whether Pokémon sprites should be animated.
+Elige si los sprites de los Pokémon deben estar animados.
+Field '{1}' is not an integer.
+El campo '{1}' no es un entero.
+Field '{1}' is not a positive integer or 0.
+El campo '{1}' no es un entero positivo o 0.
+Field '{1}' is not a positive integer.
+El campo '{1}' no es un entero positivo.
+Field '{1}' must be greater than 0.
+El campo '{1}' debe ser mayor que 0.
+Field '{1}' is not a hexadecimal number.
+El campo '{1}' no es un número hexadecimal.
+Field '{1}' is not a number.
+El campo '{1}' no es un número.
+Field '{1}' is not a Boolean value (true, false, 1, 0).
+El campo '{1}' no es un valor booleano (true, false, 1, 0).
+Field '{1}' must contain only letters, digits, and<<n>>underscores and can't begin with a number.
+El campo '{1}' solo debe contener letras, dígitos y<<n>>guiones bajos, y no puede empezar por un número.
+'{1}' is not a defined type (type {2}, Weaknesses).
+'{1}' no es un tipo definido (tipo {2}, Debilidades).
+'{1}' is not a defined type (type {2}, Resistances).
+'{1}' no es un tipo definido (tipo {2}, Resistencias).
+'{1}' is not a defined type (type {2}, Immunities).
+'{1}' no es un tipo definido (tipo {2}, Inmunidades).

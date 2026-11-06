@@ -699,7 +699,7 @@ Ración Militar
 Max Potion
 Ración Completa
 Full Restore
-Medicina
+Restaurar Todo
 Sacred Ash
 Ceniza Sagrada
 Awakening
