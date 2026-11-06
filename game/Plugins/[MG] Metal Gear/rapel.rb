@@ -13,6 +13,7 @@ module MGRappel
   CREEP = 34                                                       # andar pegado al muro (px/s)
   ROPE_DX = 6                                                      # la cuerda, a la izquierda de Snake (px)
   RATION = 0.3                                                     # lo que cura una racion del muro (de la vida de cada Pokemon)
+  ON_BEAM = 11                                                     # (su centro, sobre la fila de la viga: asi el icono se apoya en ella)
   X_MIN, X_MAX = 3 * T, 19 * T                                     # hasta donde llega (las columnas)
   GUN_GAP, GUN_LOCK, GUN_HIT = 1.5, 0.6, 0.25                      # el Hind: cada cuanto, lo que tarda en llegar y lo que quita
   STEAM_EVERY, STEAM_ON, STEAM_HIT = 3.0, 1.4, 0.2                 # el vapor: cada cuanto, cuanto dura y lo que quita
@@ -135,7 +136,7 @@ module MGRappel
     end
     @items = things.reject { |id, *| $game_self_switches[[$game_map.map_id, id, "A"]] }.map do |id, x, y, it, n|   # (los que aun estan: su icono, en el muro)
       s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.load_bitmap("", GameData::Item.icon_filename(it)); s.ox = s.oy = 24; s.z = 580; pbDayNightTint(s)
-      [id, (x * T) + 16, (y * T) + 16, it, n, s]
+      [id, (x * T) + 16, (y * T) - ON_BEAM, it, n, s]
     end
     draw(0)
     pbBGSPlay(MGRoof::ROTOR, 70)
