@@ -47,8 +47,8 @@ end
 
 #===============================================================================
 # El tejado (mapa 103, tools/torreA_events.rb): los tres misiles del Hind (el puente, lo que queda de el y la antena, que se precipita y se
-# pierde tras la barandilla) y, a partir de ahi, sus rafagas: van a donde estaba Snake un momento antes (si se queda quieto, le dan; como
-# con el tanque de Raven, pueden acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
+# pierde tras la barandilla) Sobre el tejado no dispara a Snake: solo al atar la cuerda, con los misiles de jump_off. En la pasarela, sus rafagas van a
+# donde estaba Snake un momento antes (si se queda quieto, le dan; como con el tanque de Raven, pueden acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
 #===============================================================================
 module MGRoof
   MAP, HIND_EV, GUN_EV, OVER_EV = 103, 20, 21, 5
