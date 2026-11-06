@@ -147,7 +147,7 @@ module MGRappel
     until @y >= stop_y || @dead
       dt = [now - last, 0.05].min; last = now
       out = move(dt); gun; items
-      draw(out); steam; @bars.show([["PS", MGBars.party_life]])
+      draw(out); steam; @bars.show([[_INTL("VIDA"), MGBars.party_life]])
       MGRoof.step
     end
     dispose
