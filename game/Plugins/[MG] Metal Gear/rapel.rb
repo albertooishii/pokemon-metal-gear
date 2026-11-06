@@ -19,7 +19,7 @@ module MGRappel
   GUN_GAP, GUN_HIT = 1.5, 0.25                                     # el Hind: cada cuanto dispara y lo que quita
   SHOT_SPEED, SHOT_STEP, IMPACT_LIFE = 560.0, 26, 0.5              # la rafaga: a que velocidad cruza el muro (px/s), cada cuantos px cae un disparo y lo que dura
   PASSES, PASS_SECS = [0.3, 0.65], 2.6                             # por donde del descenso pasa el Hind y lo que tarda en cruzar
-  HIND_F, HIND_ZOOM, HIND_Y, HIND_SWING, HIND_TILT = 448, 2, 640, 440, 7   # (hind.png, de espaldas: su fotograma; zoom; donde queda el rotor; hasta donde va; grados)
+  HIND_F, HIND_Y, HIND_SWING, HIND_TILT = 448, 395, 480, 7         # (hind.png, de espaldas: su fotograma; donde queda el rotor; hasta donde va; grados)
   STEAM_EVERY, STEAM_ON, STEAM_HIT = 3.0, 1.4, 0.2                 # el vapor: cada cuanto, cuanto dura y lo que quita
   OVER = 0.3                                                       # (separado del muro mas que esto, pasa por encima del vapor)
   STEAM_LEN, STEAM_SPEED = 300, 700.0                              # hasta donde llega desde la boca (px) y a que velocidad
@@ -42,7 +42,7 @@ module MGRappel
     [@shadow, @snake].each { |s| s.bitmap = RPG::Cache.picture("snake_rapel"); s.ox = 32; s.oy = 64; s.src_rect.set(0, 0, 64, 64); pbDayNightTint(s) }
     @bars = MGBars.new
     @hind = Sprite.new(vp); @hind.bitmap = RPG::Cache.load_bitmap("", "Graphics/Characters/hind"); @hind.src_rect.set(0, 3 * HIND_F, HIND_F, HIND_F)
-    @hind.ox = @hind.oy = HIND_F / 2; @hind.zoom_x = @hind.zoom_y = HIND_ZOOM; @hind.z = 630; @hind.visible = false; pbDayNightTint(@hind)
+    @hind.ox = @hind.oy = HIND_F / 2; @hind.z = 630; @hind.visible = false; pbDayNightTint(@hind)
   end
 
   def dispose = (([@rope, @shadow, @snake, @hind] + @items.map(&:last) + @vents.map { |v| v[:spr] } + @impacts.map(&:first)).each(&:dispose); @bars.hide; MGHint.show(nil))
@@ -131,7 +131,7 @@ module MGRappel
     end
   end
 
-  # el Hind, a la altura de Snake por fuera de la torre: asoma el morro por abajo y cruza de un lado a otro, inclinandose hacia donde va; un par de veces en el
+  # el Hind, a la altura de Snake por fuera de la torre: asoma por abajo, del morro al principio de las alas, y cruza de un lado a otro, inclinandose hacia donde va; un par de veces en el
   # descenso, por el mismo lado que su rafaga
   def hind_pass
     if !@pass && @passes[0] && @y >= @passes[0]
