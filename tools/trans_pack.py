@@ -144,7 +144,7 @@ for t, pairs in sorted(want.items()):
         open(path, "w", encoding="utf-8-sig", newline="").write(raw)
     print(f"{t}: {len(add) // 2} anadidos")
 # --- nombres antiguos o erroneos de la traduccion de base: al nombre oficial actual (PokeAPI). Despues se vuelven a aplicar
-# los cambios de MGS (tools/overrides.py: Racion, Cargador...)
+# los cambios de MGS (tools/overrides.py: Racion...)
 CURRENT = {"MOVE_NAMES": moves_en, "ABILITY_NAMES": abils_en, "ITEM_NAMES": items_en}
 renamed = {}
 for t, cur in CURRENT.items():

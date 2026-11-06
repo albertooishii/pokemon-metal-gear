@@ -763,13 +763,13 @@ Hierba Revivir
 Max Honey
 Maxipanal
 Ether
-Cargador
+Éter
 Max Ether
-Cargador Máximo
+Éter Máximo
 Elixir
-Munición
+Elixir
 Max Elixir
-Munición Máxima
+Elixir Máximo
 PP Up
 Más PP
 PP Max

@@ -763,13 +763,13 @@ Hierbas Revivir
 Max Honeys
 Maxipanales
 Ethers
-Cargadores
+Éteres
 Max Ethers
-Cargadores Máximos
+Éteres Máximos
 Elixirs
-Municiones
+Elixires
 Max Elixirs
-Municiones Máximas
+Elixires Máximos
 PP Ups
 Más PP
 PP Maxes
