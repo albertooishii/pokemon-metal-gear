@@ -397,6 +397,9 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   [GENOMESOLDIER,Theta]
   LoseText = ¡La cámara te ha visto! No vas a salir de esta torre...
   Pokemon = MAGNEMITE,28
+  #-------------------------------
+  [GENOMESOLDIER,Beta]
+  LoseText = Esta torre tiene muchos pisos, intruso...
   Pokemon = SNEASEL,28
   #-------------------------------
   [GENOMESOLDIER,Iota]
@@ -410,6 +413,9 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   [GENOMESOLDIER,Nu]
   LoseText = ¡Uf! Tantas escaleras... y para esto.
   Pokemon = MAGNETON,30
+  #-------------------------------
+  [GENOMESOLDIER,Epsilon]
+  LoseText = Arriba te esperan más...
   Pokemon = GOLBAT,29
   #-------------------------------
   [GENOMESOLDIER,Xi]

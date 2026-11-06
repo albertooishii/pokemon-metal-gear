@@ -4,7 +4,7 @@
 #   - Se llega del Pasillo subterraneo por su puerta 6 (pasillo_events.rb) y se sale pulsando abajo desde el felpudo.
 #   - El pasillo de arriba (el de la sala de la municion) lleva a la puerta de nivel 6 (MGS1: "otra
 #     puerta mas de nivel 6"), que baja a la base de la torre. Alli, la camara del muro le ve al salir: la alarma (roja hasta el tejado, con
-#     los guardias sabiendo siempre donde esta), dos soldados que llegan del pasillo de la entrada por esa puerta y, en cada escalera que
+#     los guardias sabiendo siempre donde esta), dos soldados que bajan por la escalera que hay que subir y, en cada escalera que
 #     sube, otros: uno detras de el y, si son dos, el otro por la salida del piso (combate doble si le pillan juntos: combate_doble.rb;
 #     MGChase, torre.rb).
 #   - En los rincones de cada piso, objetos (FLOOR_ITEMS): buscarlos con la alarma encima es lo que hace que le pillen.
@@ -22,9 +22,9 @@ SW_TAT_DOWN = 215                                                # el puente y l
 SW_TA_ICE, SW_TAF_HIND, SW_TA_ICE_OPEN = 216, 217, 218           # la puerta helada, sin el hielo (C4); el Hind, en la pasarela; la puerta, abierta
 SW_TA_ALARM = 212                                                # la alarma de la torre: la camara de la base le ha visto (MGS1: al coger la
                                                                  #   cuerda); roja hasta el tejado (MGChase, torre.rb)
-CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta], 2 => %w[Iota Mu], 3 => %w[Nu], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los de la alarma (MGChase): los de
-                                                                 #   la planta baja (0), del pasillo de la entrada, y los que suben detras de Snake
-                                                                 #   al llegar a cada piso; uno, o dos a la vez (combate doble)
+CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta Beta], 2 => %w[Iota Mu], 3 => %w[Nu Epsilon], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los de la alarma (MGChase): los de
+                                                                 #   la planta baja (0), que bajan por la escalera, y los que suben detras de Snake
+                                                                 #   al llegar a cada piso: dos a la vez, con un Pokemon cada uno (si se juntan, combate doble)
 FLOOR_ITEMS = { 1 => [[11, 3, ":PARALYZEHEAL", 2], [19, 16, ":HYPERPOTION", 1]],     # objetos de cada piso (x, y en el piso, objeto, cantidad), en
                 2 => [[8, 3, ":STUNGRENADE", 2], [19, 16, ":ELIXIR", 1]],              #   rincones que no cortan el paso y lejos del camino de escalera
                 3 => [[10, 10, ":TM73", 1], [13, 3, ":FULLHEAL", 1]],                   #   a escalera (docs/objetos.md); sin Poke Ball: aqui no hay zona de
@@ -77,9 +77,8 @@ def torrea_base_events
   TAB["entry"].each_with_index do |(x, y), i|                     # salida como en Pokemon: pulsando abajo desde el felpudo, a la puerta 6
     ev[1 + i] = event(1 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit PASILLO, dx, dy + 1, 2 })])
   end
-  card_door(ev, 3, *TAB["door6"], 6, SW_TA_DOOR6, 4, closes: false)   # la puerta de nivel 6 (del pasillo de arriba a la base; se queda abierta:
-  #                                                                 por ella llegan los de la alarma)
-  CHASE[0].each_with_index { |n, i| ev[40 + i] = guard(40 + i, 18 + i, 7, n, 8, nil, wake: "D", tag: "Perseguidor(0)") }   # (en lo alto del pasillo de la entrada)
+  card_door(ev, 3, *TAB["door6"], 6, SW_TA_DOOR6, 4)              # la puerta de nivel 6 (del pasillo de arriba a la base)
+  CHASE[0].each_with_index { |n, i| ev[40 + i] = guard(40 + i, TAB["up"][i * 2][0], TAB["up"][0][1], n, 2, nil, wake: "D", tag: "Perseguidor(0)") }   # (bajan por la escalera que hay que subir)
   TAB["up"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_PISOS, TAP["1"]["from_down"], 1) }
   ev[10] = item_ball(10, 1, 16, ":POKEBALL", 2)                  # municion (MGS1: "despues de recoger algo de municion"), en la base, en su rincon
   ev[11] = item_ball(11, 16, 3, ":SUPERPOTION")

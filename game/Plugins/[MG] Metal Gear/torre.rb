@@ -2,12 +2,12 @@
 # Pokemon Metal Gear: la Torre de comunicaciones A (MGS1, cap. 18 "Ascension"). La camara de la base ve a Snake al salir por la puerta 6
 # (MGS1: al coger la cuerda) y salta la alarma, que se queda en rojo hasta el tejado (MGAlert.hold!; la planta baja y los pisos la comparten:
 # MGAlert::GROUPS, sigilo.rb; su interruptor la vuelve a poner al cargar la partida y se apaga en el tejado), y todos los guardias saben
-# donde esta en todo momento. Los eventos "Perseguidor(n)" (tools/torreA_events.rb), cada uno una vez: los del 0 salen en la planta baja, del
-# pasillo de la entrada, nada mas saltar; y al llegar a cada piso subiendo, unos segundos despues, los de ese piso: uno sube detras de el por
-# la misma escalera y, si son dos, el otro le sale por la salida del piso (si le pillan juntos, combate doble: combate_doble.rb).
+# donde esta en todo momento. Los eventos "Perseguidor(n)" (tools/torreA_events.rb), cada uno una vez: los del 0 salen en la planta baja, bajando
+# por la escalera que hay que subir, al poco de saltar; y al llegar a cada piso subiendo, unos segundos despues, los dos de ese piso: uno sube detras de el por
+# la misma escalera y el otro le sale por la salida del piso (si le pillan juntos, combate doble: combate_doble.rb).
 #===============================================================================
 module MGChase
-  DELAY = 3.0                                                     # segundos hasta que suben detras
+  DELAY, DOWN_DELAY = 3.0, 1.5                                    # segundos hasta que suben detras y hasta que bajan en la planta baja
   ALARM_SW, BASE, MAPS, ROOF = 212, 101, [101, 102], 103          # (SW_TA_ALARM; la planta baja; ella y los pisos; el tejado)
   module_function
 
@@ -29,7 +29,9 @@ module MGChase
     return $game_switches[ALARM_SW] = false if $game_map.map_id == ROOF
     return if !MAPS.include?($game_map.map_id)
     MGAlert.hold!(se: false, track: true) if MGAlert.phase == :normal
-    wake(0) if $game_map.map_id == BASE
+    return if $game_map.map_id != BASE
+    @down_at ||= System.uptime + DOWN_DELAY
+    wake(0) if System.uptime >= @down_at
   end
 
   def update
