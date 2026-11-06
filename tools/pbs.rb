@@ -154,6 +154,20 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   BattleBack = heliport
   MapPosition = 0,13,6
   #-------------------------------
+  [101]   # Comm Tower A
+  Name = Torre de comunicaciones A
+  Outdoor = false
+  ShowArea = true
+  BattleBack = torre
+  MapPosition = 0,13,6
+  #-------------------------------
+  [102]   # Comm Tower A Stairs
+  Name = Torre de comunicaciones A
+  Outdoor = false
+  ShowArea = false
+  BattleBack = torre
+  MapPosition = 0,13,6
+  #-------------------------------
   [103]   # Comm Tower A Roof
   Name = Torre de comunicaciones A
   Outdoor = true
