@@ -248,7 +248,7 @@ F.paint(HUT_FLOOR, GRATE)
 F.walls([(HX + 1, HX + 3, HY + 2, "steel", True), (HX, HX + 4, HY + 8, "steel", True)], cells(HX + 1, HY + 6, HX + 3, HY + 7))
 F.caps([(HX, HX, HY, HY + 5), (HX + 4, HX + 4, HY, HY + 5)])
 gx, gy = HUT_DOOR
-F.G[(gy - 1) * A:(gy + 1) * A, gx * A:(gx + 1) * A] = hexc("#1b2026")
+F.paint({(gx, gy)}, GRATE)                                                      # (el hueco: el suelo sigue)
 HUT_GAP = F.door_gaps([HUT_DOOR]); Room.plaque(F, gx * A + 4, (gy - 2) * A + 2, 6); F.reader((gx + 1) * A + 2, (gy + 1) * A - 27)
 def hatch(F, hx, hy):
     """la escotilla, del ancho de la escalerilla del piso 5: su boca en el suelo con el marco de acero; dentro, los peldanos bajan pegados a la pared de enfrente
