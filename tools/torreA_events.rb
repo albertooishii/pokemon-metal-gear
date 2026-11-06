@@ -133,30 +133,32 @@ def torrea_pisos_events
 end
 
 # El tejado (MGS1, cap. 18): se llega por la escotilla. Yendo hacia el puente, los misiles del Hind lo destrozan, con la antena; sale el
-# Hind, Liquid le corta el paso y le dispara mientras corre a la cornisa. Desde ahi, el Hind sigue disparando a donde este (MGRoof, torre.rb)
-# y se baja haciendo rapel desde la barandilla del norte, a la derecha de la caja, con la Cuerda de escalada (la de la planta baja: si no la cogio, tiene que
-# volver a por ella)
+# Hind, Liquid le corta el paso y Snake corre a la cornisa. Se baja haciendo rapel desde la barandilla del norte, a la derecha de la caja, con la Cuerda de
+# escalada (la de la planta baja: si no la cogio, tiene que volver a por ella). El Hind vuela sobre el tejado sin dispararle; lo hace al atar la cuerda: la mini
+# escena de MGS1, con los misiles y las explosiones, antes de tirarse (MGRoof, torre.rb). Campbell explica el rapel ya colgado (fachada_events)
 def torrea_tejado_events
   ev = {}
   lx, ly = TAP["5"]["ladder"][0]
   hx, hy = TAT["hatch"]                                           # la escotilla: se baja pisandola (llega por la escalerilla, a su pie)
   ev[1] = event(1, "Escotilla", hx, hy, [page(trigger: 1, list: climb(TORRE_PISOS, [lx, ly - 2], 0, 2))])
-  ledge = TAT["ledge"]
+  ledge = TAT["ledge"]; hind = [9, 3]                             # (el Hind, centrado sobre el tejado, mas alto que la antena)
   ev[2] = zone_call(2, "Los misiles", "$game_player.y <= #{TAT["north"] + 2} && $game_player.x.between?(5, 11)", cmds {   # (yendo hacia el puente)
-    script "MGCam.look(10, 4)"                                    # (el puente y la antena, a la vista)
+    script "MGCam.look(9, 4)"                                     # (el puente y la antena, a la vista)
     wait 16
     script "MGRoof.attack"
     wait 24
     say "Snake: ¡Mierda!"
     script "pbBGSPlay('MGS hind rotor', 70)"
     wait 50
+    script "MGRoof.look_up"
     script "MGRoof.hind_arrives(6, -12)"                          # (viene por detras de la torre, volando mas alto que el tejado)
     say "Voz: ¡Snaaaaake!"
     script "MGRoof.cockpit_on"                                    # (el pequeno zoom: Liquid en la cabina)
     say "Liquid: ¡Siento no poder dejarte pasar de aquí!"
     say "Liquid: ¡No llegarás más lejos! ¡Muere!"
     script "MGRoof.cockpit_off"
-    script "MGRoof.run_to_ledge(#{ledge.join(", ")})"
+    script "MGCam.look(9, 4, 0.6)"
+    script "MGDetour.walk($game_player, #{ledge.join(", ")}, 5); $game_player.turn_up"
     wait 20
     whisper "Snake", "Esto es demasiado alto."
     whisper "Snake", "Si tuviese una cuerda."
@@ -166,21 +168,12 @@ def torrea_tejado_events
     script "MGCam.back(0.8)"
     self_switch "A", true
   })
-  ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds { self_switch "A", false; script "pbStartOver(true)" })])   # (el Hind ha acabado con el)
   TAT["rails"].each_with_index do |(x, y), i|                                        # la barandilla del norte, a la derecha de la caja: aqui se ata la cuerda
     ev[30 + i] = event(30 + i, "Barandilla", x, y, [page, page(switch: SW_TAT_DOWN, list: cmds {
       if_else("$bag.has?(:CLIMBROPE)", proc {
-        script 'MGCodec.call(:campbell, "140.85")'                 # (MGS1: su llamada; aqui, con los botones)
-        say "Campbell: Así se hace rápel."
-        say "Campbell: Pulse el botón A para separarse del muro. Mientras está alejado del muro, pulse abajo en la cruceta para descender."
-        say "Campbell: Si salta mientras pulsa derecha o izquierda en la cruceta, puede realizar un gran salto en esa dirección."
-        say "Campbell: Pegado al muro, con la cruceta avanzará despacio de lado."
-        say "Campbell: Si calcula bien el ritmo, debería ser capaz de evitar los disparos del Hind mientras desciende en rápel."
-        say "Campbell: ¡Si alguien puede hacerlo, es usted, Snake!"
-        script "MGCodec.close"
-        se "MGS item equip"
-        script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16)"; wait 18
-        script "$game_player.transparent = true"
+        se "MGS item equip"                                        # (ata la cuerda)
+        wait 20
+        script "MGRoof.jump_off"
         c(201, [0, FACHADA, 19 - x, 2, 2, 1])                      # (por fuera, la camara mira al reves: lo de la derecha, a la izquierda)
         script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 16)"
       }, proc { whisper "Snake", "Si tuviese una cuerda..." })
@@ -189,19 +182,33 @@ def torrea_tejado_events
   (ledge[0] - 1..ledge[0] + 1).each_with_index do |x, i|                             # el borde de la cornisa
     ev[9 + i] = event(9 + i, "Cornisa", x, ledge[1] - 1, [page(list: cmds { whisper "Snake", "Aquí no hay dónde atarla." })])
   end
-  ev[20] = event(20, "Hind D", 14, 7, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAT_DOWN)])
-  ev[21] = event(21, "Morro", 14, 7, [page])                      # (sin dibujo: de ahi salen las rafagas)
+  ev[20] = event(20, "Hind D", *hind, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAT_DOWN)])
+  ev[21] = event(21, "Morro", hind[0], hind[1] - 1, [page])       # (sin dibujo: a la altura de la cabina; de ahi salen los misiles)
   ev
 end
 
-# La fachada y la pasarela (MGS1, cap. 19; tools/blocks/fachada_blocks.py): el rapel (MGRappel, rapel.rb), desde donde ata la cuerda hasta el balcon;
+# La fachada y la pasarela (MGS1, cap. 19; tools/blocks/fachada_blocks.py): el rapel (MGRappel, rapel.rb), desde donde ata la cuerda hasta el balcon, con la
+# explicacion de Campbell ya colgado (una vez: si cae, no la repite);
 # delante, la puerta helada: el C4 le quita el hielo y queda una puerta normal; al pisar la pasarela, los tres soldados pesados del otro lado (MGS1: "solo de lejos":
 # combate sin que se muevan de alli) y, a medio camino, vuelve el Hind y dispara a los talones hasta la Torre B
 def fachada_events
   ev = {}
   foot = TAF["foot"]; things = TAF["items"].each_with_index.map { |(x, y, it, n), i| [80 + i, x, y, it, n] }
   ev[1] = event(1, "Rápel", 0, 0, [page(trigger: 3, list: cmds {
-    script "MGRappel.run($game_player.x, 3, #{foot}, #{TAF["vents"].inspect}, #{things.map { |id, x, y, it, n| "[#{id}, #{x}, #{y}, #{it}, #{n}]" }.join(", ").then { |t| "[#{t}]" }})"
+    script "MGRappel.hang($game_player.x, 3, #{foot}, #{TAF["vents"].inspect}, #{things.map { |id, x, y, it, n| "[#{id}, #{x}, #{y}, #{it}, #{n}]" }.join(", ").then { |t| "[#{t}]" }})"
+    wait 30
+    if_script("!$game_self_switches[[#{FACHADA}, 1, 'B']]") {
+      self_switch "B", true
+      script 'MGCodec.call(:campbell, "140.85")'                   # (MGS1: su llamada; aqui, con los botones)
+      say "Campbell: Así se hace rápel."
+      say "Campbell: Pulse el botón A para separarse del muro. Mientras está alejado del muro, pulse abajo en la cruceta para descender."
+      say "Campbell: Si salta mientras pulsa derecha o izquierda en la cruceta, puede realizar un gran salto en esa dirección."
+      say "Campbell: Pegado al muro, con la cruceta avanzará despacio de lado."
+      say "Campbell: Si calcula bien el ritmo, debería ser capaz de evitar los disparos del Hind mientras desciende en rápel."
+      say "Campbell: ¡Si alguien puede hacerlo, es usted, Snake!"
+      script "MGCodec.close"
+    }
+    script "MGRappel.run"
     if_script("MGRappel.landed?") { self_switch "A", true }
   }), page(self_sw: "A")])
   ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds { self_switch "A", false; script "pbStartOver(true)" })])   # (el Hind ha acabado con el)
@@ -209,7 +216,6 @@ def fachada_events
   dx, dy = TAF["door"]
   ix, iy = TAP["3"]["ice_door"]
   ice_door(ev, 2, 4, dx, dy, cmds { script "MGC4.blast([2], ice: #{SW_TA_ICE})" }, [TORRE_PISOS, ix, iy + 1, 2])
-  ev[3] = item_ball(3, 18, foot + 3, ":C4")                       # (MGS1: un C4 en el balcon, por si no le queda)
   SOLDIERS_F.each_with_index do |(n, x, y), i|
     ev[10 + i] = event(10 + i, "Soldado", x, foot + y, [page(graphic: "trainer_GENOMESOLDIER_pesado", dir: 8), page(self_sw: "A")])
   end

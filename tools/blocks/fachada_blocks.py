@@ -149,7 +149,7 @@ for yy in range(TB0 + 6, F.AH, 6): R(1 * A, yy, 12 * A, yy + 1, "#59636e")
 ex0, ex1 = EXIT[0] * A, (EXIT[1] + 1) * A
 F.obj.paste((0, 0, 0, 0), (ex0, TB0, ex1, F.AH))
 for k, yy in enumerate(range(TB0, F.AH)): F.G[yy, ex0:ex1] = lerp("#2a3236", "#0b0e12", min(1, k / (A - 1)))
-WALK = ((BALCONY | BRIDGE | LANDING) - F.blocked) | {DOOR}                       # (la puerta: se pisa cuando la vuela el C4)
+WALK = ((BALCONY | BRIDGE | LANDING) - F.blocked) | {DOOR}                       # (la puerta: se pisa al abrirla)
 ground = np.zeros((F.AH, F.AW), bool)
 for x, y in WALK: ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.obj, ground)

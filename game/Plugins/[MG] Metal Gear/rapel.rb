@@ -41,7 +41,6 @@ module MGRappel
     @shadow.x = sx + 3 + (out * 12); @shadow.y = sy + 3 + (out * 22)
     ax, ay = screen(*@anchor); hx, hy = sx, sy - 56
     @rope.x = ax; @rope.y = ay; @rope.zoom_y = Math.hypot(hx - ax, hy - ay); @rope.angle = Math.atan2(hx - ax, hy - ay) * 180 / Math::PI
-    @bars.show([["PS", MGBars.party_life]])
     $game_map.display_x, $game_map.display_y = MGCam.target(@x / T.to_f - 0.5, @y / T.to_f - 1).map(&:round)
   end
 
@@ -104,21 +103,25 @@ module MGRappel
     end
   end
 
-  # desde (cx, cy) hasta el pie del muro (foot); items: [[evento, x, y, objeto, cantidad]...]
-  def run(cx, cy, foot, vents, things)
-    p = $game_player; p.transparent = true
-    @x = (cx * T) + 16.0; @y = (cy + 1) * T.to_f; @anchor = [@x.to_i, 2 * T]
-    @landed = @dead = false; @jump = nil; @combo = 0; @reach = DROP[0]; @lock = nil; @next_shot = now + 2.2
+  # lo deja colgado en (cx, cy), quieto (la llamada de Campbell); items: [[evento, x, y, objeto, cantidad]...]
+  def hang(cx, cy, foot, vents, things)
+    $game_player.transparent = true
+    @x = (cx * T) + 16.0; @y = (cy + 1) * T.to_f; @anchor = [@x.to_i, 2 * T]; @foot = foot
+    @landed = @dead = false; @jump = nil; @combo = 0; @reach = DROP[0]; @lock = nil
     @vents = vents.map { |x, y| [x, y] }; @items = things.map { |id, x, y, it, n| [id, (x * T) + 16, (y * T) + 16, it, n] }
-    stop_y = (foot + 2) * T.to_f
-    sprites
+    sprites; draw(0)
     pbBGSPlay(MGRoof::ROTOR, 70)
+  end
+
+  # desde donde cuelga hasta el pie del muro
+  def run
+    p = $game_player; foot = @foot; stop_y = (foot + 2) * T.to_f; @next_shot = now + 2.2
     MGHint.show(["boton_a", _INTL("Separarse del muro")])
     last = now
     until @y >= stop_y || @dead
       dt = [now - last, 0.05].min; last = now
       out = move(dt); gun; steam; items
-      draw(out)
+      draw(out); @bars.show([["PS", MGBars.party_life]])
       MGRoof.step
     end
     dispose

@@ -53,11 +53,14 @@ end
 module MGRoof
   MAP, HIND_EV, GUN_EV, OVER_EV = 103, 20, 21, 5
   SW_DOWN = 215                                                   # (SW_TAT_DOWN)
-  FIRE = { MAP => [SW_DOWN, 2.2], 104 => [217, 1.2] }             # donde dispara: su interruptor y cada cuanto (en la pasarela, a los talones)
+  FIRE = { MAP => [SW_DOWN, nil], 104 => [217, 1.2] }             # donde esta: su interruptor y cada cuanto dispara (en el tejado no dispara a Snake;
+  #                                                                 en la pasarela, a los talones)
   ROTOR = "MGS hind rotor"
   DISH, DISH_CLIP = [472, 100], 230                               # el centro del plato y donde se pierde (px del mapa)
   LAUNCH = [Graphics.width + 24, -24]                             # de donde vienen los misiles (en pantalla: de detras de la torre)
   GUN_LOCK, GUN_HIT = 0.7, 0.2                                    # lo que tarda en llegar y lo que quita
+  BLASTS = [[5, 13], [9, 14], [12, 11]]                           # los misiles de la barandilla: la caseta y el tejado, cada vez mas cerca de Snake
+  UP, FAR = -5 * Game_Map::REAL_RES_Y, -24 * Game_Map::REAL_RES_Y # la camara por encima del borde del mapa: el Hind entero; y solo el vacio, sin el
   module_function
 
   def now = System.uptime
@@ -75,8 +78,8 @@ module MGRoof
   end
 
   # un misil hasta esa casilla, con su estela; al llegar, la explosion y lo que rompe (el bloque)
-  def strike(tx, ty, secs = 0.55, &broken)
-    tgt = MGMoveAnim.tile_screen(tx, ty); x0, y0 = LAUNCH
+  def strike(tx, ty, secs = 0.55, from = LAUNCH, &broken)
+    tgt = MGMoveAnim.tile_screen(tx, ty); x0, y0 = from
     s = Sprite.new(Viewport.new(0, 0, Graphics.width, Graphics.height)); s.viewport.z = 98
     s.bitmap = missile_bitmap; s.ox = 12; s.oy = 3
     s.angle = Math.atan2(y0 - tgt[1], tgt[0] - x0) * 180 / Math::PI
@@ -125,40 +128,42 @@ module MGRoof
     MGFly.go({ HIND_EV => at }, 2.4, arc: 0, face: false)
   end
 
+  def look_up = MGCam.glide(MGCam.target(9, 0)[0], UP, 1.2)
+
   # el pequeno zoom a la cabina, con Liquid dentro (MGS1): se acerca al morro y aparece la cabina de cerca (tools/hind_cabina.py), que tiembla un poco con
-  # el rotor; cockpit_off, de vuelta a la vista normal
+  # el rotor, con el vacio de verdad detras (su niebla y su nieve); cockpit_off, de vuelta a la vista normal
   def cockpit_on
     MGZoom.glide(GUN_EV, 2, 0.7)
-    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 170   # (sobre el zoom, bajo los textos)
-    @cabin = Sprite.new(vp); @cabin.bitmap = RPG::Cache.picture("hind_cabina"); @cabin.opacity = 0
-    t0 = now
-    while (k = (now - t0) / 0.4) < 1
-      @cabin.opacity = 255 * k
-      step
-    end
-    @cabin.opacity = 255
+    Graphics.freeze
+    MGZoom.off
+    @cam = $game_map.display_y; $game_map.display_y = FAR
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 170   # (bajo los textos)
+    @cabin = Sprite.new(vp); @cabin.bitmap = RPG::Cache.picture("hind_cabina")
+    pbUpdateSceneMap
+    Graphics.transition(12)
   end
 
   def cockpit_off
-    return if !@cabin
+    Graphics.freeze
     vp = @cabin.viewport; @cabin.dispose; vp.dispose; @cabin = nil
-    MGZoom.off
+    $game_map.display_y = @cam
+    pbUpdateSceneMap
+    Graphics.transition(12)
   end
 
   def cockpit_update = (@cabin.oy = 4 + (Math.sin(now * 9) * 1.5).round if @cabin)
 
   def burst(x, y) = MGMoveAnim.play(:PINMISSILE, GUN_EV, x, y, fps: 14, path: true)
 
-  # Snake corre a la cornisa con las rafagas pisandole los talones
-  def run_to_ledge(x, y)
-    p = $game_player
-    MGDetour.run(p, x, y, 5, face: 8)
-    last = nil
-    while p.move_route_forcing
-      burst(*last) if last
-      last = [p.x, p.y]
-      step
-    end
+  # la barandilla (MGS1): el Hind dispara, el tejado empieza a saltar por los aires y Snake se tira con la cuerda
+  def jump_off
+    MGCam.look(9, 9, 0.7)
+    g = $game_map.events[GUN_EV]
+    BLASTS.each { |x, y| strike(x, y, 0.4, [g.screen_x, g.screen_y]) }
+    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16)
+    p = $game_player; p.through = true; pbSEPlay("Player jump"); p.jump(0, -2)
+    step while p.jumping?
+    p.through = false; p.transparent = true
   end
 
   def hurt
@@ -172,6 +177,7 @@ module MGRoof
     return @lock = nil if !sw || !$game_switches[sw]
     pbBGSPlay(ROTOR, 70) if $game_system.playing_bgs&.name != ROTOR && !pbMapInterpreterRunning?
     return if pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu || MGCodec.busy?
+    return if !gap
     p = $game_player
     return @lock = { xy: [p.x, p.y], at: now + GUN_LOCK } if !@lock && now > (@next_shot ||= now + gap)
     return if !@lock || now < @lock[:at]

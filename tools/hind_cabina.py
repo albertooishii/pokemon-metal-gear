@@ -3,7 +3,8 @@
 La cabina (Gemini, work/gemini/cabina/f3.png, recuperada con grid_sample.py a su pixel real, 4,68: 256x190) lleva el color del Hind (hind_sprite.tint) y se
 reduce a la mitad al tamano de pixel del muneco de mapa de Liquid (cada 2x2, su contorno si lo tiene, para que no se corte, y si no su color mas repetido).
 Se monta por capas: la cabina; dentro, en el asiento, el muneco de frente, con zoom (cada pixel suyo, ZOOM de pantalla) y sin pasar del salpicadero; y encima
-el cristal del parabrisas (su forma sale de la propia cabina), semitransparente, con sus reflejos en diagonal. Se ve a x4: la pantalla entera.
+el cristal del parabrisas (su forma sale de la propia cabina), semitransparente, con sus reflejos en diagonal. Se ve a x4: la pantalla entera; lo que no es
+el Hind queda transparente, para que detras se vea el vacio del mapa (MGRoof.cockpit_on).
 Salida: work/capturas/hind_cabina.png; --install: Graphics/Pictures/hind_cabina.png. Uso: python3 tools/hind_cabina.py [--install]"""
 import sys
 sys.path.insert(0, "tools")
@@ -38,6 +39,9 @@ def cabin():
     a = a.clip(0, 255)
     r = raw.astype(int); frame = (r[..., 0] - r[..., 2]) > 18                    # (lo color fuselaje; el parabrisas es lo que no lo es, alrededor de SEED)
     lab, _ = ndimage.label(~frame); pane = lab == lab[SEED[1], SEED[0]]
+    hind = ndimage.binary_dilation(ndimage.binary_fill_holes(np.pad(frame, ((1, 1), (0, 0)), constant_values=True))[1:-1])   # (su silueta, con el contorno;
+    #                                                                              lo cortado por el borde de arriba y de abajo tambien cuenta como cerrado)
+    lab, _ = ndimage.label(hind); hind = lab == lab[SEED[1], SEED[0]]            # (sin las motas sueltas del fondo)
     shine = pane & (r.sum(2) > 330)                                              # (los reflejos que ya traia)
     ys, xs = np.where(pane); cx = (xs.min() + xs.max() + 1) / 2 + SHIFT
     P = 4; PAD = (2, 1)
@@ -57,9 +61,11 @@ def cabin():
     g = np.array(G); g[~PANE] = 0
     S = up(shine); g[S] = (214, 234, 242, 150)
     im.alpha_composite(Image.fromarray(g))
-    return im.convert("RGB")
+    im.putalpha(Image.fromarray(np.kron(np.pad(hind, (PAD, (0, 0)), mode="edge"), np.ones((P, P), bool)).astype(np.uint8) * 255))
+    return im
 
 if __name__ == "__main__":
     im = cabin()
     if "--install" in sys.argv: im.save("game/Graphics/Pictures/hind_cabina.png"); print("hind_cabina.png")
-    else: im.crop((0, 4, 512, 388)).save("work/capturas/hind_cabina.png"); print(im.size)
+    else:
+        bg = Image.new("RGBA", im.size, (70, 72, 104, 255)); bg.alpha_composite(im); bg.crop((0, 4, 512, 388)).save("work/capturas/hind_cabina.png"); print(im.size)
