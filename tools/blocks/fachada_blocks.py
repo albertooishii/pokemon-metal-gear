@@ -29,7 +29,7 @@ LANDING = cells(2, FOOT + 23, 10, FOOT + 27)                                    
 EXIT_Y = FOOT + 28
 EXIT = (5, 6)                                                                    # su puerta (salida como en Pokemon: se sale pulsando abajo)
 VENTS = [(8, 1), (13, -1), (17, 1), (22, -1), (25, 1), (30, -1), (33, 1)]       # las salidas de vapor (fila y hacia donde sale: las de la izquierda, a la derecha)
-ITEMS = [[6, 11, ":SUPERPOTION", 1], [10, 19, ":ETHER", 1], [3, 27, ":ETHER", 1]]   # (MGS1: municion y racion en el muro), sobre las vigas
+ITEMS = [[6, 11, ":SUPERPOTION", 1], [10, 19, ":SUPERPOTION", 1], [3, 27, ":SUPERPOTION", 1]]   # las raciones del muro, sobre las vigas
 STUB_X = (13, 15)                                                                # lo que queda del puente del tejado (por fuera, a la derecha)
 F = Floor(W, H); R = F.R; d = F.d
 F.G[:] = F.tiled(VOID)

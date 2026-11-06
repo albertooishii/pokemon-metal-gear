@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: el rapel por la fachada de la Torre A (MGS1, cap. 19; mapa 104, tools/torreA_events.rb). Boton A: mantenerlo coge impulso y, al soltarlo, salta;
 # cuanto mas impulso, mas baja (un toque, poco a poco); en el aire, a los lados salta de lado; pegado al muro, a los lados
 # avanza despacio. El Hind dispara a donde estaba un momento antes y los chorros de vapor (en horizontal, de un lado del muro hacia el otro) queman (pueden acabar con el: GAME OVER y vuelve
-# a empezar arriba); los objetos del muro se cogen al pasar. Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Llega al balcon
+# a empezar arriba); las raciones del muro se cogen al pasar y curan al momento (si no hace falta, a la mochila). Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Llega al balcon
 # y sigue andando.
 #===============================================================================
 module MGRappel
@@ -11,7 +11,8 @@ module MGRappel
   JUMP, DROP = [0.32, 0.8], [20, 120]                              # lo que dura un salto (s) y lo que baja (px): de un toque y con todo el impulso
   SIDE, OUT = [36, 96], [0.55, 1.0]                                # lo que se va de lado (px) y lo que se separa del muro, igual
   CREEP = 34                                                       # andar pegado al muro (px/s)
-  ROPE_DX = 3                                                      # la cuerda, a la izquierda de Snake (px)
+  ROPE_DX = 6                                                      # la cuerda, a la izquierda de Snake (px)
+  RATION = 0.3                                                     # lo que cura una racion del muro (de la vida de cada Pokemon)
   X_MIN, X_MAX = 3 * T, 19 * T                                     # hasta donde llega (las columnas)
   GUN_GAP, GUN_LOCK, GUN_HIT = 1.7, 0.6, 0.15                      # el Hind: cada cuanto, lo que tarda en llegar y lo que quita
   STEAM_EVERY, STEAM_ON, STEAM_HIT = 3.0, 1.4, 0.1                 # el vapor: cada cuanto, cuanto dura y lo que quita
@@ -23,6 +24,8 @@ module MGRappel
   def now = System.uptime
   def landed? = @landed
   def screen(x, y) = MGRoof.screen(x, y)
+  def screen_x = @sx                                               # (donde se ve Snake: el jugador se queda arriba; para MGPop)
+  def screen_y = @sy
 
   def sprites
     vp = Spriteset_Map.viewport
@@ -39,7 +42,7 @@ module MGRappel
     $game_map.display_x, $game_map.display_y = MGCam.target(@x / T.to_f - 0.5, @y / T.to_f - 1).map(&:round)
     pose = @jump ? (out < 0.45 ? 1 : 2) : 0
     z = 1 + (0.14 * out)
-    sx, sy = screen(@x, @y)
+    sx, sy = screen(@x, @y); @sx = sx; @sy = sy
     @snake.src_rect.x = @shadow.src_rect.x = pose * 64
     @snake.x = sx; @snake.y = sy; @snake.zoom_x = z; @snake.zoom_y = z * (1 - (0.14 * (@charge || 0)))   # (cogiendo impulso, se encoge contra el muro)
     @shadow.x = sx + 3 + (out * 12); @shadow.y = sy + 3 + (out * 22)
@@ -108,7 +111,10 @@ module MGRappel
   def items
     @items.reject! do |id, x, y, it, n, spr|
       next false if (x - @x).abs > 26 || (y - (@y - 26)).abs > 34
-      $bag.add(it, n); pbSEPlay("MGS item used"); MGPop.say($game_player, GameData::Item.get(it).name)
+      hurt_ones = $player.party.select { |pk| !pk.fainted? && pk.hp < pk.totalhp }
+      hurt_ones.each { |pk| pk.hp = [pk.hp + (pk.totalhp * RATION * n).floor, pk.totalhp].min }
+      $bag.add(it, n) if hurt_ones.empty?
+      pbSEPlay("MGS item used"); MGPop.say(self, GameData::Item.get(it).name)
       $game_self_switches[[$game_map.map_id, id, "A"]] = true
       spr.dispose
       true
