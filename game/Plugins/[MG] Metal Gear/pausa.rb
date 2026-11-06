@@ -39,7 +39,7 @@ module MGPause
                "El otro código... si los terroristas también lo descubren...",
                "Snake: Sí.... debo darme prisa y rescatar al Presidente Baker..."]
   }
-  NAMES = { meiling: "Mei Ling", miller: "Miller", nastasha: "Nastasha", meryl: "Meryl", otacon: "Otacon" }
+  NAMES = { campbell: "Campbell", meiling: "Mei Ling", miller: "Miller", nastasha: "Nastasha", meryl: "Meryl", otacon: "Otacon" }
 
   # Llamadas de una zona tras algo que ha pasado alli (MGS1): mapa => [condicion, {contacto => lineas}] (sin prefijo = el
   # contacto; en las del Coronel puede intervenir otro, como Naomi o Mei Ling, en su misma frecuencia)
@@ -128,15 +128,22 @@ module MGPause
   HIND_OTACON = ["Snake, ¿vas a enfrentarte a un Hind con las manos vacías?",
                  "Snake: No soy tan estúpido. ¿No hay por ahí ningún arma que pueda utilizar contra él?",
                  "Hay misiles Stinger en la Torre de Comunicaciones B. Estoy casi seguro de que están cerca de la entrada a la pasarela."]
-  HIND_OTACON_END = ["Guau, Snake. ¡Eres como una estrella de cine!",
-                     "Snake: Soy muy distinto.",
-                     "Snake: Esto es real. No una acrobacia preparada. Si la cago, no habrá segunda toma.",
-                     "Sí... creo que tienes razón.",
-                     "Snake, hay algunos lugares en el muro de los que sale vapor del sistema de calefacción, o sea que ten cuidado.",
-                     "Podrían causarte una quemadura.",
-                     "¿Te están disparando? Pero para llegar adonde están los misiles Stinger, tienes que bajar por esa pasarela."]
+  RAPPEL_OTACON = ["Guau, Snake. ¡Eres como una estrella de cine!",
+                   "Snake: Soy muy distinto.",
+                   "Snake: Esto es real. No una acrobacia preparada. Si la cago, no habrá segunda toma.",
+                   "Sí... creo que tienes razón.",
+                   "Snake, hay algunos lugares en el muro de los que sale vapor del sistema de calefacción, o sea que ten cuidado.",
+                   "Podrían causarte una quemadura.",
+                   "¿Te están disparando? Pero para llegar adonde están los misiles Stinger, tienes que bajar por esa pasarela."]
+  RAPPEL_CAMPBELL = ["Así se hace rápel.",                              # (la llamada al empezar a bajar, y la misma si se le llama)
+                     "Pulse el botón A para impulsarse contra el muro y descender. Si lo mantiene pulsado, el salto será mayor al soltarlo.",
+                     "Si salta mientras pulsa derecha o izquierda en la cruceta, puede realizar un gran salto en esa dirección.",
+                     "Pegado al muro, con la cruceta avanzará despacio de lado.",
+                     "Si calcula bien el ritmo, debería ser capaz de evitar los disparos del Hind mientras desciende en rápel.",
+                     "¡Si alguien puede hacerlo, es usted, Snake!"]
   STINGER_ROOM = "Los misiles Stinger están en una pequeña sala cerca de la entrada a la pasarela."
   TOWER_CALLS = [
+    [-> { MGRappel.active? }, { campbell: RAPPEL_CAMPBELL, nastasha: HIND_NASTASHA, otacon: RAPPEL_OTACON }],   # (bajando: se puede llamar, como en MGS1)
     [-> { tower? && $game_switches[212] }, {
       campbell: ["Snake, tendrá que usar la pasarela sobre el tejado. ¡Suba allí ahora!",
                  "Snake: Para usted es fácil decirlo..."] }],
@@ -165,7 +172,7 @@ module MGPause
                STINGER_ROOM] }],
     [-> { $game_map&.map_id == 103 && $game_switches[215] && !$bag.has?(:CLIMBROPE) }, {   # (el tejado sin la cuerda de la planta baja)
       otacon: HIND_OTACON + ["Si tuvieses una cuerda, seguramente podrías cogerlos descendiendo desde el tejado.",
-                             "He visto una cuerda en la planta baja de la Torre A."] + HIND_OTACON_END }],
+                             "He visto una cuerda en la planta baja de la Torre A."] }],
     [-> { $game_map&.map_id == 103 && $game_switches[215] }, {                   # (el tejado: el puente, destrozado; el Hind, ahi)
       campbell: ["¿La pasarela en el tejado de la torre A fue destruida? ...Eso no significa que no haya otro camino.",
                  "¿No hay una cuerda o alguna cosa por ahí?",
@@ -176,7 +183,7 @@ module MGPause
                  "Es cierto, ¡pero no hay elección! El Hind no maniobra en espacios reducidos. ¡Es la única oportunidad!",
                  "Mei Ling: ¡Es una locura!",
                  "Naomi: El coronel tiene razón. No hay otra solución."],
-      otacon: HIND_OTACON + HIND_OTACON_END,
+      otacon: HIND_OTACON,
       nastasha: HIND_NASTASHA }],
     [-> { $game_map&.map_id == 103 }, {                                         # (el tejado, nada mas llegar)
       campbell: ["Snake: ... He llegado al tejado.",
@@ -918,7 +925,7 @@ end
 MenuHandlers.add(:pause_menu, :save, {
   "name"      => proc { next _INTL("Mei Ling  (Guardar)  140.96") },
   "order"     => 60,
-  "condition" => proc { next $game_system && !$game_system.save_disabled && !pbInSafari? && !pbInBugContest? && $game_switches[MGMeiLing::SW_MET] },   # tras conocer a Mei Ling
+  "condition" => proc { next !MGRappel.active? && $game_system && !$game_system.save_disabled && !pbInSafari? && !pbInBugContest? && $game_switches[MGMeiLing::SW_MET] },   # tras conocer a Mei Ling
   "effect"    => proc { |menu| next MGMeiLing.call(menu) }
 })
 

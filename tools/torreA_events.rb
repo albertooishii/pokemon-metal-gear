@@ -199,12 +199,7 @@ def fachada_events
     if_script("!$game_self_switches[[#{FACHADA}, 1, 'B']]") {
       self_switch "B", true
       script 'MGCodec.call(:campbell, "140.85")'                   # (MGS1: su llamada; aqui, con los botones)
-      say "Campbell: Así se hace rápel."
-      say "Campbell: Pulse el botón A para impulsarse contra el muro y descender. Si lo mantiene pulsado, el salto será mayor al soltarlo."
-      say "Campbell: Si salta mientras pulsa derecha o izquierda en la cruceta, puede realizar un gran salto en esa dirección."
-      say "Campbell: Pegado al muro, con la cruceta avanzará despacio de lado."
-      say "Campbell: Si calcula bien el ritmo, debería ser capaz de evitar los disparos del Hind mientras desciende en rápel."
-      say "Campbell: ¡Si alguien puede hacerlo, es usted, Snake!"
+      script "MGPause.say_lines(:campbell, MGPause::RAPPEL_CAMPBELL)"
       script "MGCodec.close"
     }
     script "MGRappel.run"
