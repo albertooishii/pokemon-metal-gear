@@ -149,9 +149,11 @@ def torrea_tejado_events
     script "pbBGSPlay('MGS hind rotor', 70)"
     wait 50
     script "MGRoof.hind_arrives"
-    say "Voz: ¡Snake! ¡Siento no poder dejarte pasar de aquí!"
-    say "Snake: ¿Liquid?"
+    say "Voz: ¡Snaaaaake!"
+    script "MGRoof.cockpit_on"                                    # (el pequeno zoom: Liquid en la cabina)
+    say "Liquid: ¡Siento no poder dejarte pasar de aquí!"
     say "Liquid: ¡No llegarás más lejos! ¡Muere!"
+    script "MGRoof.cockpit_off"
     script "MGRoof.run_to_ledge(#{ledge.join(", ")})"
     wait 20
     whisper "Snake", "Esto es demasiado alto."

@@ -273,11 +273,17 @@ end
 module MGZoom
   module_function
 
+  def glide(id, k, secs)                                                     # acercarse a ese evento poco a poco, desde la vista normal, y quedarse
+    on(id, 1, center: true); @from = System.uptime; @secs = secs; @to = k
+    t0 = System.uptime
+    (Graphics.update; Input.update; pbUpdateSceneMap) while System.uptime - t0 < secs
+  end
+
   def on(id, k = 2, cut: 16, center: false) = (@id, @k, @cut, @center = id, k, cut, center)   # (cut: lo que queda por debajo de la pantalla: las manos de
   #                                                                       quien arrastran, que no se vean libres en el vaiven)
 
   def off
-    @id = nil
+    @id = @from = nil
     return if !@spr
     vp = @spr.viewport; @spr.bitmap&.dispose; @spr.dispose; vp.dispose; @spr = nil
   end
@@ -290,6 +296,12 @@ module MGZoom
     end
     @spr.visible = false                                                        # (la foto, sin ella misma)
     b = Graphics.snap_to_bitmap; @spr.bitmap&.dispose; @spr.bitmap = b; @spr.visible = true
+    if @from                                                                    # (glide: del sitio en pantalla al centro, cada vez mas cerca)
+      p = [(System.uptime - @from) / @secs, 1].min; p = p * p * (3 - (2 * p))
+      @spr.ox = e.screen_x; @spr.oy = e.screen_y - 16; @spr.zoom_x = @spr.zoom_y = 1 + ((@to - 1) * p)
+      @spr.x = e.screen_x + (((Graphics.width / 2) - e.screen_x) * p); @spr.y = (e.screen_y - 16) + (((Graphics.height / 2) - (e.screen_y - 16)) * p)
+      return
+    end
     return (@spr.ox = e.screen_x; @spr.oy = e.screen_y - 16; @spr.x = Graphics.width / 2; @spr.y = Graphics.height / 2) if @center
     t = System.uptime
     @spr.ox = e.screen_x; @spr.oy = e.screen_y; @spr.angle = 2.5 * Math.sin(t * 1.7)

@@ -123,6 +123,28 @@ module MGRoof
     MGFly.go({ HIND_EV => at }, 2.4, arc: 0, face: false)
   end
 
+  # el pequeno zoom a la cabina, con Liquid dentro (MGS1): se acerca al morro y aparece la cabina de cerca (tools/hind_cabina.py), que tiembla un poco con
+  # el rotor; cockpit_off, de vuelta a la vista normal
+  def cockpit_on
+    MGZoom.glide(GUN_EV, 2, 0.7)
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 170   # (sobre el zoom, bajo los textos)
+    @cabin = Sprite.new(vp); @cabin.bitmap = RPG::Cache.picture("hind_cabina"); @cabin.opacity = 0
+    t0 = now
+    while (k = (now - t0) / 0.4) < 1
+      @cabin.opacity = 255 * k
+      step
+    end
+    @cabin.opacity = 255
+  end
+
+  def cockpit_off
+    return if !@cabin
+    vp = @cabin.viewport; @cabin.dispose; vp.dispose; @cabin = nil
+    MGZoom.off
+  end
+
+  def cockpit_update = (@cabin.oy = 4 + (Math.sin(now * 9) * 1.5).round if @cabin)
+
   def burst(x, y) = MGMoveAnim.play(:PINMISSILE, GUN_EV, x, y, fps: 14, path: true)
 
   # Snake corre a la cornisa con las rafagas pisandole los talones
@@ -158,6 +180,12 @@ module MGRoof
 end
 
 class Scene_Map
+  alias __mg_roof_update_spritesets updateSpritesets unless method_defined?(:__mg_roof_update_spritesets) || private_method_defined?(:__mg_roof_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_roof_update_spritesets(*args)
+    MGRoof.cockpit_update
+  end
+
   alias __mg_chase_update update unless method_defined?(:__mg_chase_update)
   def update
     __mg_chase_update

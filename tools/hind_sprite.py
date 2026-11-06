@@ -15,7 +15,7 @@ R, SQUASH = 104, 0.6                                                            
 STEEL = ("#26292d", "#3b4046", "#5d6369")                                       # contorno, pala, canto de luz
 NIGHT = np.array((40, 36, 0)) / 255                                             # (el tono de noche de los mapas de fuera le quita el color: se le adelanta)
 
-def tint(im, v):
+def tint(im, v, night=True):                                                    # (night=False: para lo que no lleva el tono de noche del mapa)
     if v == "A": return im
     a = np.array(im).astype(float) / 255
     for y, x in zip(*np.where(a[..., 3] > 0)):
@@ -24,7 +24,7 @@ def tint(im, v):
         h, s, l = colorsys.rgb_to_hsv(r, g, b)
         if v == "B": s, l = s * 0.62, l * 0.8
         else: h, s, l = 0.2, s * 0.8, l * 0.86
-        a[y, x, :3] = np.clip(np.array(colorsys.hsv_to_rgb(h, s, l)) + NIGHT, 0, 1)
+        a[y, x, :3] = np.clip(np.array(colorsys.hsv_to_rgb(h, s, l)) + (NIGHT if night else 0), 0, 1)
     return Image.fromarray((a * 255).astype(np.uint8))
 
 def blades(angle, alpha=255):
