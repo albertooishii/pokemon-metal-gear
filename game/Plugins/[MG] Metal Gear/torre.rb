@@ -117,7 +117,7 @@ module MGRoof
     dish_falls
   end
 
-  def hind_arrives(from_x = 10, from_y = 0)                       # (se pone al sitio, entrando desde esa distancia: el dibujo sale 7 filas mas arriba)
+  def hind_arrives(from_x, from_y)                                # (se pone al sitio, entrando desde esa distancia; el rotor, 6 filas sobre el evento)
     $game_switches[FIRE[$game_map.map_id][0]] = true; $game_map.need_refresh = true; $game_map.refresh
     h = $game_map.events[HIND_EV]; at = [h.x, h.y]; h.moveto(h.x + from_x, h.y + from_y)
     MGFly.go({ HIND_EV => at }, 2.4, arc: 0, face: false)

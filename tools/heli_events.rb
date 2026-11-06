@@ -44,7 +44,7 @@ def heli_events
       script "pbSetSelfSwitch(#{LIQUID_H}, \"A\", true)"
       script "pbBGSPlay('MGS hind rotor', 100, 110)"                   # (despega: mas fuerte y mas agudo)
       move_nowait SOLDIER_H, [:turn_up, [:wait, 10], :right, :right] + [:up] * 9 + [:left] * 2   # sale por la abertura del helipuerto hasta (18, 22): alli aparece Golf
-      move HIND, [[:wait, 30], [:speed, 2], :up, [:speed, 3], :up, :up, [:speed, 4]] + [:up] * 15 + [[:opacity, 0]]   # sube hasta salir de plano
+      move HIND, [[:wait, 30], [:speed, 2], :up, [:speed, 3], :up, :up, [:speed, 4]] + [:up] * 11 + [[:opacity, 0]]   # sube hasta salir de plano
       wait_moves
       script "pbBGSFade(2.0)"                                          # (se aleja)
       script "pbSetSelfSwitch(#{HIND}, \"A\", true); pbSetSelfSwitch(#{SOLDIER_H}, \"A\", true)"
@@ -184,7 +184,7 @@ def heli_events
     }
   })])
   # 20-22: escena inicial: el Hind en el helipuerto, Liquid y un soldado
-  ev[HIND] = event(HIND, "Hind D", 24, 36,                   # el cuerpo queda sobre la H (el rotor, en la fila 27)
+  ev[HIND] = event(HIND, "Hind D", 24, 36,                   # el rotor queda sobre la H (fila 30)
     [page(graphic: "hind", dir: 8, through: true, step_anime: true, dir_fix: true, speed: 4), page(self_sw: "A")])
   ev[LIQUID_H] = event(LIQUID_H, "Liquid", 20, 31, [page(graphic: "liquid", dir: 4), page(self_sw: "A")])
   ev[SOLDIER_H] = event(SOLDIER_H, "Soldado escena", 18, 31, [page(graphic: "trainer_GENOMESOLDIER", dir: 6), page(self_sw: "A")])
