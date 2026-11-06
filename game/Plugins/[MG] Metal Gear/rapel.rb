@@ -215,6 +215,7 @@ module MGRappel
     return pbStartOver(true) if @dead
     @landed = true
     p.moveto((@x / T).to_i, foot + 1); p.turn_down; p.transparent = false; p.center(p.x, p.y)
+    $PokemonGlobal.mg_entrance = [$game_map.map_id, p.x, p.y, 2]                     # (si cae despues, vuelve al balcon, no a lo alto del muro)
     pbSEPlay("MGS item equip")
     $game_map.play_bgs
   end

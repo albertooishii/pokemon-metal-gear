@@ -395,11 +395,6 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = SNEASEL,32
   Pokemon = MAGNETON,31
   #-------------------------------
-  [GENOMESOLDIER,Eta]
-  LoseText = El Hind... acabará contigo...
-  Pokemon = SWABLU,31
-  Pokemon = ELECTABUZZ,32
-  #-------------------------------
   [GENOMESOLDIER,Rho]
   LoseText = Ya ha saltado la alarma. No llegarás ni al primer piso.
   Pokemon = VOLTORB,28

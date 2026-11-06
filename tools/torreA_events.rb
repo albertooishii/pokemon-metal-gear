@@ -38,7 +38,7 @@ TAF = JSON.parse(File.read("work/blocks/fachada_points.json"))
 PASILLO_DOOR6 = JSON.parse(File.read("work/blocks/pasillo_points.json"))["door6"]   # la puerta 6 del Pasillo (x, pie)
 ICE_EV = 38                                                      # la puerta helada
 
-SOLDIERS_F = [["Upsilon", 5, 25], ["Psi", 6, 24], ["Eta", 7, 25]]  # los de la pasarela: nombre, x, fila desde el pie del muro
+SOLDIERS_F = [["Upsilon", 5, 25], ["Psi", 7, 25]]               # los de la pasarela: nombre, x, fila desde el pie del muro
 # La puerta helada, por cada lado (nivel 6): la hoja, con hielo (iced: lo que pasa al tocarla) y su lector; sin el hielo, una puerta de nivel 6
 # como las demas, que se queda abierta y por la que se pasa al otro lado (to)
 # puerta de nivel 6 que lleva a otro sitio (to) y se cruza como las demas: se abre, Snake pasa y se cierra (door_enter). Se usa desde ella o desde su lector, a su
@@ -193,8 +193,8 @@ end
 
 # La fachada y la pasarela (MGS1, cap. 19; tools/blocks/fachada_blocks.py): el rapel (MGRappel, rapel.rb), desde donde ata la cuerda hasta el balcon, con la
 # explicacion de Campbell ya colgado (una vez: si cae, no la repite);
-# delante, la puerta helada: el C4 le quita el hielo y queda una puerta normal; al pisar la pasarela, los tres soldados pesados del otro lado (MGS1: "solo de lejos":
-# combate sin que se muevan de alli) y, a medio camino, vuelve el Hind y dispara a los talones hasta la Torre B
+# delante, la puerta helada: el C4 le quita el hielo y queda una puerta normal; al pisar la pasarela, dos soldados pesados del otro lado vienen corriendo y hay combate
+# doble (en MGS1 se quedan quietos al final, para el rifle de francotirador) y, a medio camino, vuelve el Hind y dispara a los talones hasta la Torre B
 def fachada_events
   ev = {}
   foot = TAF["foot"]; things = TAF["items"].each_with_index.map { |(x, y, it, n), i| [80 + i, x, y, it, n] }
@@ -217,17 +217,22 @@ def fachada_events
   SOLDIERS_F.each_with_index do |(n, x, y), i|
     ev[10 + i] = event(10 + i, "Soldado", x, foot + y, [page(graphic: "trainer_GENOMESOLDIER_pesado", dir: 8), page(self_sw: "A")])
   end
-  ids = (0...SOLDIERS_F.size).map { |i| 10 + i }
-  ev[6] = zone_call(6, "Los soldados de la pasarela", "$game_player.y >= #{foot + 7}", cmds {
-    script "MGCam.look(6, #{foot + 21})"
-    say "Soldado: ¡Ahí está! ¡Fuego!"
-    script "MGGenome.battle = \"pesado\""
-    SOLDIERS_F.each_with_index do |(n, *), i|
-      if_script("TrainerBattle.start(:GENOMESOLDIER, \"#{n}\")") { script "MGScene.down(#{10 + i}, \"genome_down_pesado\")" }
-    end
-    script "MGGenome.battle = nil"
+  (a, _, _), (b, _, _) = SOLDIERS_F
+  ev[6] = zone_call(6, "Los soldados de la pasarela", "$game_player.y >= #{foot + 7}", cmds {   # (al pisar el puente: vienen corriendo los dos, a combate doble)
+    script "$game_player.turn_down; MGCam.look(6, #{foot + 21}, 0.8)"
+    script "MGScene.alert(10, 11)"
     wait 20
-    script "MGCam.back(1.0)"
+    say "Soldado: ¡Ahí está! ¡Fuego!"
+    script "e = $game_map.events[11]; e.through = true; MGDetour.run(e, $game_player.x + 1, $game_player.y + 2, 5)"
+    script "e = $game_map.events[10]; e.through = true; MGDetour.walk(e, $game_player.x - 1, $game_player.y + 2, 5, follow: true)"
+    wait_moves
+    script "MGCam.back(0.4); MGTags.foes = [10, 11].map { |i| $game_map.events[i] }; MGGenome.battle = \"pesado\"; setBattleRule('1v2') if !pbCanDoubleBattle?"
+    if_else("TrainerBattle.start(:GENOMESOLDIER, \"#{a}\", :GENOMESOLDIER, \"#{b}\")", proc {
+      script "MGGenome.battle = nil; MGScene.down(10, \"genome_down_pesado\"); MGScene.down(11, \"genome_down_pesado\")"
+    }, proc { script "MGGenome.battle = nil"; self_switch "B", false; exit_event })   # (perdido: tras el GAME OVER, otra vez al pisar el puente)
+    wait 30
+    script "MGScene.vanish(10, 0.4); MGScene.vanish(11, 0.4)"
+    script "$game_self_switches[[#{FACHADA}, 10, 'A']] = $game_self_switches[[#{FACHADA}, 11, 'A']] = true"
     self_switch "A", true
   })
   ev[7] = zone_call(7, "El Hind en la pasarela", "$game_player.y >= #{foot + 14}", cmds {
