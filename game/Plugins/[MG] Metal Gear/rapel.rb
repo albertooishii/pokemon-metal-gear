@@ -3,8 +3,8 @@
 # cuanto mas impulso, mas baja (un toque, poco a poco); en el aire, a los lados salta de lado; pegado al muro, a los lados
 # avanza despacio. El Hind barre el muro con rafagas que vienen del lado contrario al de Snake y los chorros de vapor (en horizontal, de un lado del muro hacia el
 # otro) queman (pueden acabar con el: GAME OVER y vuelve
-# a empezar arriba). Saltando se pasa por encima de ambos, sin que hagan dano; con el boton del menu se abre el codec; las raciones del muro se cogen al pasar y curan al momento; vuelven a estar si hay que empezar de nuevo. Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Llega al balcon
-# y sigue andando.
+# a empezar arriba). Saltando se pasa por encima de ambos, sin que hagan dano; con el boton del menu se abre el codec; las raciones del muro se cogen al pasar y curan al momento; vuelven a estar si hay que empezar de nuevo. Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Al llegar abajo salta al balcon,
+# de espaldas, y sigue andando.
 #===============================================================================
 # Los impactos de una rafaga del Hind, en px del mapa: el chispazo y el agujero que deja, que se va borrando (el rapel y el salto del tejado)
 module MGBullets
@@ -40,7 +40,7 @@ end
 
 module MGRappel
   T = 32
-  MAP, EVENT = 104, 1                                              # (el evento del rapel: torreA_events.rb)
+  MAP, EVENT, SW_DONE = 104, 1, 220                                # (el evento del rapel: torreA_events.rb; hecho: Liquid, visto en la ficha)
   MUSIC = "Duel"                                                   # (la de los minijuegos de los jefes, desde que salta del tejado)
   CHARGE = 0.7                                                     # lo que tarda en coger todo el impulso (s)
   JUMP, DROP = [0.32, 0.8], [20, 120]                              # lo que dura un salto (s) y lo que baja (px): de un toque y con todo el impulso
@@ -210,7 +210,7 @@ module MGRappel
 
   # desde donde cuelga hasta el pie del muro
   def run
-    p = $game_player; foot = @foot; stop_y = (foot + 2) * T.to_f; @next_shot = now + 2.2
+    p = $game_player; foot = @foot; stop_y = foot * T.to_f; @next_shot = now + 2.2
     MGHint.show(["boton_a", _INTL("Impulsarse")])
     last = now; @running = true
     until @y >= stop_y || @dead
@@ -224,9 +224,12 @@ module MGRappel
     dispose
     return pbStartOver(true) if @dead
     @landed = true
-    p.moveto((@x / T).to_i, foot + 1); p.turn_down; p.transparent = false; p.center(p.x, p.y)
+    p.moveto((@x / T).to_i, foot - 1); p.turn_up; p.transparent = false; p.center(p.x, p.y)   # (se suelta y salta al balcon, de espaldas: mirando al muro)
+    p.through = true; p.instance_variable_set(:@direction_fix, true); pbSEPlay("Player jump"); p.jump(0, 2)
+    MGRoof.step while p.jumping?
+    p.through = false; p.instance_variable_set(:@direction_fix, false); pbSEPlay("Player bump", 70)
+    $game_switches[SW_DONE] = true
     $PokemonGlobal.mg_entrance = [$game_map.map_id, p.x, p.y, 2]                     # (si cae despues, vuelve al balcon, no a lo alto del muro)
-    pbSEPlay("MGS item equip")
     $game_map.play_bgs; pbBGMFade(1.0)
   end
 end
