@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: el rapel por la fachada de la Torre A (MGS1, cap. 19; mapa 104, tools/torreA_events.rb). Boton A: mantenerlo coge impulso y, al soltarlo, salta;
 # cuanto mas impulso, mas baja (un toque, poco a poco); en el aire, a los lados salta de lado; pegado al muro, a los lados
 # avanza despacio. El Hind dispara a donde estaba un momento antes y los chorros de vapor (en horizontal, de un lado del muro hacia el otro) queman (pueden acabar con el: GAME OVER y vuelve
-# a empezar arriba); las raciones del muro se cogen al pasar y curan al momento (si no hace falta, a la mochila). Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Llega al balcon
+# a empezar arriba). Saltando se pasa por encima del vapor, sin que queme; las raciones del muro se cogen al pasar y curan al momento (si no hace falta, a la mochila). Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Llega al balcon
 # y sigue andando.
 #===============================================================================
 module MGRappel
@@ -14,8 +14,9 @@ module MGRappel
   ROPE_DX = 6                                                      # la cuerda, a la izquierda de Snake (px)
   RATION = 0.3                                                     # lo que cura una racion del muro (de la vida de cada Pokemon)
   X_MIN, X_MAX = 3 * T, 19 * T                                     # hasta donde llega (las columnas)
-  GUN_GAP, GUN_LOCK, GUN_HIT = 1.7, 0.6, 0.15                      # el Hind: cada cuanto, lo que tarda en llegar y lo que quita
-  STEAM_EVERY, STEAM_ON, STEAM_HIT = 3.0, 1.4, 0.1                 # el vapor: cada cuanto, cuanto dura y lo que quita
+  GUN_GAP, GUN_LOCK, GUN_HIT = 1.5, 0.6, 0.25                      # el Hind: cada cuanto, lo que tarda en llegar y lo que quita
+  STEAM_EVERY, STEAM_ON, STEAM_HIT = 3.0, 1.4, 0.2                 # el vapor: cada cuanto, cuanto dura y lo que quita
+  OVER = 0.3                                                       # (separado del muro mas que esto, pasa por encima del vapor)
   STEAM_LEN, STEAM_SPEED = 300, 700.0                              # hasta donde llega desde la boca (px) y a que velocidad
   STEAM_H, STEAM_FRAMES = 36, 4                                    # (tools/vapor_rapel.py)
   ROPE = Color.new(150, 140, 96)
@@ -41,7 +42,7 @@ module MGRappel
   def draw(out)
     $game_map.display_x, $game_map.display_y = MGCam.target(@x / T.to_f - 0.5, @y / T.to_f - 1).map(&:round)
     pose = @jump ? (out < 0.45 ? 1 : 2) : 0
-    z = 1 + (0.14 * out)
+    z = 1 + (0.14 * out); @out = out; @snake.z = out > OVER ? 620 : 610              # (el vapor, entre medias: z 615)
     sx, sy = screen(@x, @y); @sx = sx; @sy = sy
     @snake.src_rect.x = @shadow.src_rect.x = pose * 64
     @snake.x = sx; @snake.y = sy; @snake.zoom_x = z; @snake.zoom_y = z * (1 - (0.14 * (@charge || 0)))   # (cogiendo impulso, se encoge contra el muro)
@@ -83,7 +84,8 @@ module MGRappel
   def gun
     if !@lock
       return if now < @next_shot
-      @lock = { at: now + GUN_LOCK, x: @x, y: @y, n: 0, hit: false }
+      j = @jump                                                                      # (apunta adonde va a caer, si esta en el aire)
+      @lock = { at: now + GUN_LOCK, x: j ? j[:x] + (j[:side] * j[:reach]) : @x, y: j ? j[:y] + j[:drop] : @y, n: 0, hit: false }
     end
     return if now < @lock[:at]
     l = @lock; ix = l[:x] + ((l[:n] - 3) * 18); iy = l[:y] - 26 + rand(-6..6)
@@ -103,7 +105,7 @@ module MGRappel
       v[:loud] ||= (pbSEPlay("Anim/PRSFX- Steam Eruption1", 40) if near; true)
       s.src_rect.set(0, ((now * 12).to_i % STEAM_FRAMES) * STEAM_H, reach, STEAM_H); s.x = v[:dir] > 0 ? x : x - reach; s.y = y
       s.opacity = 255 * [(STEAM_ON - t) / 0.15, 1].min
-      next if v[:hit] || (v[:y] - (@y - 26)).abs > 26 || !(0..reach).cover?((@x - v[:x]) * v[:dir])
+      next if v[:hit] || @out > OVER || (v[:y] - (@y - 26)).abs > 26 || !(0..reach).cover?((@x - v[:x]) * v[:dir])
       hurt(STEAM_HIT); v[:hit] = true; pbSEPlay("Anim/PRSFX- Scald1", 50)
     end
   end

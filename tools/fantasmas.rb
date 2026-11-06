@@ -35,7 +35,7 @@ GHOSTS = {                           # (solo formas basicas, sin legendarios: es
   100 => [[5, 21, :YAMASK],          # 28 Shigeo Okajima: el cuerpo del Jefe DARPA de verdad, en la celda (la mascara del muerto)
           [7, 4, :ROTOM]],           # 29 Makoto Sonoyama: la maquina de tortura, por detras (Rotom, la electricidad)
   103 => [[17, 22, :PHANTUMP]],       # 30 Kumi Sato: la columna partida por los misiles del Hind (el tocon: lo que queda)
-  104 => [[3, 46, :DUSKULL]]         # 31 Scott Dolph: la pasarela, tras el rapel: a lo oscuro, entre los barrotes
+  104 => [[3, 78, :DUSKULL]]         # 31 Scott Dolph: la pasarela, tras el rapel: a lo oscuro, entre los barrotes
 }
 GHOST_ID0 = 240
 

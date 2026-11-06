@@ -16,11 +16,12 @@ from nieve import VOID, periodic
 from paintlib import dither_levels
 import barandilla
 
-W, H = 22, 67
+W = 22
 WALL_X0, WALL_X1 = 2, 19                                                         # el muro (columnas)
 TOP, BAY = 3, 8                                                                  # donde empieza y cada cuantas filas va una viga
-BAYS = 4
+BAYS = 8                                                                         # (MGS1: unas 70 filas de muro)
 FOOT = TOP + BAY * BAYS + 3                                                      # la ultima fila del muro (bajo la ultima viga, la puerta con su dintel)
+H = FOOT + 29
 BALCONY = cells(WALL_X0, FOOT + 1, WALL_X1, FOOT + 4)                            # el balcon, a todo lo ancho
 DOOR = (5, FOOT)                                                                 # la puerta helada (x, pie)
 BRIDGE_X = (5, 7)
@@ -28,8 +29,9 @@ BRIDGE = cells(BRIDGE_X[0], FOOT + 5, BRIDGE_X[1], FOOT + 22)                   
 LANDING = cells(2, FOOT + 23, 10, FOOT + 27)                                     # el descansillo de la Torre B
 EXIT_Y = FOOT + 28
 EXIT = (5, 6)                                                                    # su puerta (salida como en Pokemon: se sale pulsando abajo)
-VENTS = [(8, 1), (13, -1), (17, 1), (22, -1), (25, 1), (30, -1), (33, 1)]       # las salidas de vapor (fila y hacia donde sale: las de la izquierda, a la derecha)
-ITEMS = [[6, 11, ":SUPERPOTION", 1], [10, 19, ":SUPERPOTION", 1], [3, 27, ":SUPERPOTION", 1]]   # las raciones del muro, sobre las vigas
+VENTS = [(y, 1 if k % 2 == 0 else -1) for k, y in enumerate((8, 13, 17, 22, 25, 30, 33, 38, 41, 46, 49, 54, 57, 62, 65))]   # las salidas de vapor (fila y hacia donde sale:
+#                                                                                  las de la izquierda, a la derecha)
+ITEMS = [[6, 11, ":SUPERPOTION", 1], [14, 27, ":SUPERPOTION", 1], [4, 43, ":SUPERPOTION", 1], [11, 59, ":SUPERPOTION", 1]]   # las raciones del muro, sobre las vigas
 STUB_X = (13, 15)                                                                # lo que queda del puente del tejado (por fuera, a la derecha)
 F = Floor(W, H); R = F.R; d = F.d
 F.G[:] = F.tiled(VOID)
@@ -50,10 +52,20 @@ def strut(x0, y0, x1, y1):                                                      
     d.line((x0 + 2, y0 + 3, x1 + 2, y1 + 3), fill=F.C((16, 20, 30, 90)), width=9)  # (su sombra en el muro)
     d.line((x0, y0, x1, y1), fill=F.C("#59636e"), width=8); d.line((x0, y0 - 2, x1, y1 - 2), fill=F.C("#a9b4bf"), width=3); d.line((x0, y0 - 3, x1, y1 - 3), fill=F.C("#dfe6ee"))
 cx = (WX0 + WX1) // 2
-for by in BEAMS[:-1]:                                                            # las vigas en A de cada tramo
+def frame_a(by):                                                                 # un tramo con vigas en A
     top, foot = by + 9, by + BAY * A - 1
     strut(cx - 6, top + 2, WX0 + 22, foot); strut(cx + 6, top + 2, WX1 - 22, foot)
     R(cx - 16, top, cx + 16, top + 8, "#6a7480"); R(cx - 16, top, cx + 16, top + 2, "#a9b4bf"); R(cx - 16, top + 7, cx + 16, top + 8, "#3a424c")   # la cartela
+def shaft(by):                                                                   # (MGS1) un tramo con el hueco central y sus travesanos, una bajante y dos compuertas
+    top, foot = by + 9, by + BAY * A; x0, x1 = cx - 44, cx + 44
+    R(x0, top, x1, foot, "#39414c"); R(x0, top, x1, top + 10, (16, 20, 30, 90))
+    for yy in range(top + 12, foot - 4, 16): R(x0, yy, x1, yy + 3, "#6a7480"); R(x0, yy, x1, yy + 1, "#a9b4bf"); R(x0, yy + 3, x1, yy + 5, (16, 20, 30, 110))
+    R(x0 - 3, top, x0, foot, "#98a3ae"); R(x0 - 3, top, x0 - 2, foot, "#c4cdd6"); R(x1, top, x1 + 3, foot, "#59636e"); R(x1 + 3, top, x1 + 5, foot, (16, 20, 30, 90))
+    R(cx - 3, top, cx + 3, foot, "#59636e"); R(cx - 3, top, cx - 1, foot, "#a9b4bf"); R(cx + 2, top, cx + 3, foot, "#2c323c")   # la bajante
+    for gx in (WX0 + 26, x1 + 26):                                               # las compuertas
+        R(gx - 2, top + 28, gx + 40, top + 94, "#3a424c"); R(gx, top + 30, gx + 38, top + 92, "#4a535f"); R(gx, top + 30, gx + 38, top + 32, (16, 20, 30, 110))
+        for yy in range(top + 40, top + 90, 12): R(gx + 3, yy, gx + 35, yy + 1, "#6a7480"); R(gx + 3, yy + 1, gx + 35, yy + 2, "#2c323c")
+for k, by in enumerate(BEAMS[:-1]): (shaft if k % 2 else frame_a)(by)
 for by in BEAMS: beam_h(by)
 # las salidas de vapor: en cada lado del muro, una tuberia con su placa y su boca, que echa el vapor en horizontal a lo largo del muro (MGS1)
 VENT_LEN = 17                                                                    # (de la placa a la boca)
