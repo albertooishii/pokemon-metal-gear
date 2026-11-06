@@ -1,10 +1,12 @@
 #===============================================================================
-# Pokemon Metal Gear: la sombra de los personajes. Una ovalada fija bajo los pies (como en Pokemon Añil: Pictures/sombra_suelo, de
+# Pokemon Metal Gear: la sombra de los personajes. Una ovalada fija bajo los pies (tumbado, a lo largo del cuerpo; como en Pokemon Añil: Pictures/sombra_suelo, de
 # tools/sombra_suelo.py), tambien al saltar; no en la hierba ni en el agua, ni si el personaje esta escondido, tapado o sin grafico; ni los
 # charcos del suelo (eventos "Charco": la mancha de Otacon, otacon_mancha, empieza como su nombre).
 #===============================================================================
 module MGShadows
   CASTERS = /^(snake|genome|baker|otacon|meryl|anderson|johnny|raven|ocelot|ninja|mantis|liquid|trainer|NPC|girl|boy|Followers)/i   # (personajes; y los objetos que lanza Mantis, mantis_objetos)
+  STAND = ["sombra_suelo", 0, -4]                                 # (la imagen y su centro, desde los pies)
+  PRONE = { 2 => ["sombra_tumbado_largo", 0, -26], 8 => ["sombra_tumbado_largo", 0, -28], 4 => ["sombra_tumbado_lado", 2, -9], 6 => ["sombra_tumbado_lado", -2, -9] }
   module_function
 
   def update(spriteset)
@@ -13,25 +15,30 @@ module MGShadows
     return if !spriteset
     sprites = spriteset.instance_variable_get(:@character_sprites) || []
     player = $scene.spritesetGlobal&.playersprite rescue nil
-    @ground ||= {}
+    @ground ||= {}; @shape ||= {}
     seen = {}
     (sprites + [player].compact).each do |spr|
       ch = spr.character
       next if !ch
       seen[ch.object_id] = true
-      s = (@ground[ch.object_id] ||= Sprite.new(spr.viewport).tap { |g| g.bitmap = RPG::Cache.picture("sombra_suelo"); g.ox = g.bitmap.width / 2; g.oy = g.bitmap.height / 2 })
+      s = (@ground[ch.object_id] ||= Sprite.new(spr.viewport))
       s.visible = ch.character_name =~ CASTERS && !(ch.is_a?(Game_Event) && ch.name == "Charco") && spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0 && !MGBehind.covered?(ch) ? true : false
       next if !s.visible
-      s.x, s.y, s.z = ch.screen_x, ch.screen_y_ground - 4, spr.z - 1   # (del personaje: su sprite puede ir recortado, MGBehind)
+      shape = ch.character_name.include?("crouch") ? PRONE[ch.direction] : STAND
+      if !shape.equal?(@shape[ch.object_id])                         # (al tumbarse o al girarse)
+        @shape[ch.object_id] = shape
+        s.bitmap = RPG::Cache.picture(shape[0]); s.ox = s.bitmap.width / 2; s.oy = s.bitmap.height / 2
+      end
+      s.x, s.y, s.z = ch.screen_x + shape[1], ch.screen_y_ground + shape[2], spr.z - 1   # (del personaje: su sprite puede ir recortado, MGBehind)
       MGBehind.trim_shadow(s, ch)
       s.opacity = spr.opacity
     end
-    @ground.reject! { |id, s| seen[id] ? false : (s.dispose; true) }   # (la de quien ya no esta: un salvaje vencido, VOE, que se quita del mapa)
+    @ground.reject! { |id, s| seen[id] ? false : (s.dispose; @shape.delete(id); true) }   # (la de quien ya no esta: un salvaje vencido, VOE, que se quita del mapa)
   end
 
   def reset
     @ground&.each_value(&:dispose)
-    @ground = {}
+    @ground = {}; @shape = {}
   end
 end
 
