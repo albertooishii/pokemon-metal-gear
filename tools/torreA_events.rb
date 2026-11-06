@@ -223,9 +223,9 @@ def fachada_events
     script "$game_player.turn_down; MGCam.look(6, #{foot + 21}, 0.8)"
     script "MGScene.alert(10, 11)"
     wait 20
-    say "Soldado: ¡Ahí está! ¡Fuego!"
-    script "e = $game_map.events[11]; e.through = true; MGDetour.run(e, $game_player.x + 1, $game_player.y + 2, 5)"
-    script "e = $game_map.events[10]; e.through = true; MGDetour.walk(e, $game_player.x - 1, $game_player.y + 2, 5, follow: true)"
+    say "Soldado: ¡Ahí está! ¡A por él!"
+    script "e = $game_map.events[11]; e.through = true; MGDetour.run(e, e.x, $game_player.y + 2, 5)"   # (cada uno por su lado del puente: cabe vaya Snake por donde vaya)
+    script "e = $game_map.events[10]; e.through = true; MGDetour.walk(e, e.x, $game_player.y + 2, 5, follow: true)"
     wait_moves
     script "MGCam.back(0.4); MGTags.foes = [10, 11].map { |i| $game_map.events[i] }; MGGenome.battle = \"pesado\"; setBattleRule('1v2') if !pbCanDoubleBattle?"
     if_else("TrainerBattle.start(:GENOMESOLDIER, \"#{a}\", :GENOMESOLDIER, \"#{b}\")", proc {
