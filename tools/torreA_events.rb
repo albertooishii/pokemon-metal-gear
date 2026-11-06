@@ -195,7 +195,7 @@ def fachada_events
   ev = {}
   foot = TAF["foot"]; things = TAF["items"].each_with_index.map { |(x, y, it, n), i| [80 + i, x, y, it, n] }
   ev[1] = event(1, "Rápel", 0, 0, [page(trigger: 3, list: cmds {
-    script "MGRappel.hang($game_player.x, 3, #{foot}, #{TAF["vents"].inspect}, #{things.map { |id, x, y, it, n| "[#{id}, #{x}, #{y}, #{it}, #{n}]" }.join(", ").then { |t| "[#{t}]" }})"
+    script "MGRappel.hang($game_player.x, 5, #{foot}, #{TAF["vents"].inspect}, #{things.map { |id, x, y, it, n| "[#{id}, #{x}, #{y}, #{it}, #{n}]" }.join(", ").then { |t| "[#{t}]" }})"
     wait 30
     if_script("!$game_self_switches[[#{FACHADA}, 1, 'B']]") {
       self_switch "B", true

@@ -33,6 +33,7 @@ module MGRappel
   def dispose = ([@rope, @shadow, @snake].each(&:dispose); @bars.hide; MGHint.show(nil))
 
   def draw(out)
+    $game_map.display_x, $game_map.display_y = MGCam.target(@x / T.to_f - 0.5, @y / T.to_f - 1).map(&:round)
     pose = @jump ? (out < 0.45 ? 1 : 2) : 0
     z = 1 + (0.14 * out)
     sx, sy = screen(@x, @y)
@@ -41,7 +42,6 @@ module MGRappel
     @shadow.x = sx + 3 + (out * 12); @shadow.y = sy + 3 + (out * 22)
     ax, ay = screen(*@anchor); hx, hy = sx, sy - 56
     @rope.x = ax; @rope.y = ay; @rope.zoom_y = Math.hypot(hx - ax, hy - ay); @rope.angle = Math.atan2(hx - ax, hy - ay) * 180 / Math::PI
-    $game_map.display_x, $game_map.display_y = MGCam.target(@x / T.to_f - 0.5, @y / T.to_f - 1).map(&:round)
   end
 
   def move(dt)
@@ -103,7 +103,7 @@ module MGRappel
     end
   end
 
-  # lo deja colgado en (cx, cy), quieto (la llamada de Campbell); items: [[evento, x, y, objeto, cantidad]...]
+  # lo deja colgado en (cx, cy), quieto, con la cuerda a la vista (la llamada de Campbell); items: [[evento, x, y, objeto, cantidad]...]
   def hang(cx, cy, foot, vents, things)
     $game_player.transparent = true
     @x = (cx * T) + 16.0; @y = (cy + 1) * T.to_f; @anchor = [@x.to_i, 2 * T]; @foot = foot
