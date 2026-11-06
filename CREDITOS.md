@@ -15,6 +15,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - `Intro submarino.mid` — "Introduction", secuenciado por Jay Payne (mgs-Introduction.mid)
 - `Prologo.ogg` — "Prologue" (banda sonora original de Metal Gear Solid, aportado por el autor): intro del submarino
 - `Alerta.mid` — "Encounter", secuenciado por Jay Payne (mgs-Encounter-rv2.mid)
+- `Hind D.mid` — "Hind D", secuenciado por Jay Payne (mgs-HindD-rv3.mid)
 - `Muelle.mid` — "Cavern", secuencia de "KM" (MGS_Cavern-KM_GM.mid)
 - `Combate Genoma.mid` — "Duel (Genome Remix)" (Metal_Gear_Solid_Battle_Theme_remix.mid), autor no indicado en el archivo
 - Fanfarrias y temas de victoria: los originales de Pokémon Essentials (pendiente buscar unos de MGS; los recortes MIDI probados están en tools/orig/ME_mgs)

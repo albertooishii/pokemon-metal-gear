@@ -52,12 +52,12 @@ end
 # donde estaba Snake un momento antes (si se queda quieto, le dan; como con el tanque de Raven, pueden acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
 #===============================================================================
 module MGRoof
-  MAP, HIND_EV, GUN_EV, OVER_EV = 103, 20, 21, 5
+  MAP, HIND_EV, GUN_EV, OVER_EV, SCENE_EV = 103, 20, 21, 5, 2
   NORTH = 24                                                      # la primera fila del tejado de la Torre A (tools/blocks/tejado_blocks.py)
   SW_DOWN = 215                                                   # (SW_TAT_DOWN)
   FIRE = { MAP => [SW_DOWN, nil], 104 => [217, 1.2] }             # donde esta: su interruptor y cada cuanto dispara (en el tejado no dispara a Snake;
   #                                                                 en la pasarela, a los talones)
-  ROTOR = "MGS hind rotor"
+  ROTOR, MUSIC = "MGS hind rotor", "Hind D"
   DISH, DISH_CLIP = [472, 612], 742                               # el centro del plato y donde se pierde (px del mapa)
   LAUNCH = [Graphics.width / 2, -24]                              # de donde vienen los misiles (en pantalla: de arriba, de detras de la Torre B)
   GUN_LOCK, GUN_HIT = 0.7, 0.2                                    # lo que tarda en llegar y lo que quita
@@ -200,7 +200,16 @@ module MGRoof
     $game_self_switches[[$game_map.map_id, OVER_EV, "A"]] = true; $game_map.need_refresh = true
   end
 
+  # su tema: desde la escena del tejado, ahi y en la fachada, tambien al cargar o al volver; dentro de la torre, no
+  def music
+    return if !$game_map || pbMapInterpreterRunning?
+    on = FIRE.key?($game_map.map_id) && $game_self_switches[[MAP, SCENE_EV, "A"]]; playing = $game_system.playing_bgm&.name == MUSIC
+    pbBGMPlay(MUSIC) if on && !playing
+    pbBGMFade(1.0) if !on && playing
+  end
+
   def update
+    music
     sw, gap = FIRE[$game_map&.map_id]
     return @lock = nil if !sw || !$game_switches[sw]
     pbBGSPlay(ROTOR, 70) if $game_system.playing_bgs&.name != ROTOR && !pbMapInterpreterRunning?

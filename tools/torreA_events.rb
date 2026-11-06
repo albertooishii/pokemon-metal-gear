@@ -171,6 +171,7 @@ def torrea_tejado_events
     whisper "Snake", "Si tuviese una cuerda."
     if_script("$bag.has?(:CLIMBROPE)") { whisper "Snake", "Debería utilizar la cuerda que tengo..." }
     say "Liquid: ¿Qué es lo que vas a hacer? ¿Enfrentarte a un Hind con las manos? ¡Eres mío, Snake!"
+    script "pbBGMPlay(MGRoof::MUSIC)"                             # (su tema, desde aqui: MGRoof.music)
     whisper "Snake", "Si me quedo, será el final."
     script "MGCam.back(0.8)"
     self_switch "A", true
