@@ -125,6 +125,16 @@ module MGPause
   WALKWAY_CAMPBELL = ["Snake, el Hind sigue dando vueltas sobre la Torre de Comunicaciones.",
                       "Snake: Mierda. Aquí no hay ningún arma que pueda usar para atacar.",
                       "El Dr. Emmerich tal vez sepa dónde hay un arma que pueda utilizar contra el Hind. ¿Por qué no le pregunta?"]
+  HIND_OTACON = ["Snake, ¿vas a enfrentarte a un Hind con las manos vacías?",
+                 "Snake: No soy tan estúpido. ¿No hay por ahí ningún arma que pueda utilizar contra él?",
+                 "Hay misiles Stinger en la Torre de Comunicaciones B. Estoy casi seguro de que están cerca de la entrada a la pasarela."]
+  HIND_OTACON_END = ["Guau, Snake. ¡Eres como una estrella de cine!",
+                     "Snake: Soy muy distinto.",
+                     "Snake: Esto es real. No una acrobacia preparada. Si la cago, no habrá segunda toma.",
+                     "Sí... creo que tienes razón.",
+                     "Snake, hay algunos lugares en el muro de los que sale vapor del sistema de calefacción, o sea que ten cuidado.",
+                     "Podrían causarte una quemadura.",
+                     "¿Te están disparando? Pero para llegar adonde están los misiles Stinger, tienes que bajar por esa pasarela."]
   STINGER_ROOM = "Los misiles Stinger están en una pequeña sala cerca de la entrada a la pasarela."
   TOWER_CALLS = [
     [-> { tower? && $game_switches[212] }, {
@@ -153,6 +163,9 @@ module MGPause
                "Snake, la entrada que conduce de la pasarela a la Torre A está congelada. Si utilizas algo de C4, deberías poder pasar por ella.",
                "Quizás ahora sería un buen momento para abrir esa puerta con explosivo C4, así podrás pasar luego.",
                STINGER_ROOM] }],
+    [-> { $game_map&.map_id == 103 && $game_switches[215] && !$bag.has?(:CLIMBROPE) }, {   # (el tejado sin la cuerda de la planta baja)
+      otacon: HIND_OTACON + ["Si tuvieses una cuerda, seguramente podrías cogerlos descendiendo desde el tejado.",
+                             "He visto una cuerda en la planta baja de la Torre A."] + HIND_OTACON_END }],
     [-> { $game_map&.map_id == 103 && $game_switches[215] }, {                   # (el tejado: el puente, destrozado; el Hind, ahi)
       campbell: ["¿La pasarela en el tejado de la torre A fue destruida? ...Eso no significa que no haya otro camino.",
                  "¿No hay una cuerda o alguna cosa por ahí?",
@@ -163,17 +176,7 @@ module MGPause
                  "Es cierto, ¡pero no hay elección! El Hind no maniobra en espacios reducidos. ¡Es la única oportunidad!",
                  "Mei Ling: ¡Es una locura!",
                  "Naomi: El coronel tiene razón. No hay otra solución."],
-      otacon: ["Snake, ¿vas a enfrentarte a un Hind con las manos vacías?",
-               "Snake: No soy tan estúpido. ¿No hay por ahí ningún arma que pueda utilizar contra él?",
-               "Hay misiles Stinger en la Torre de Comunicaciones B. Estoy casi seguro de que están cerca de la entrada a la pasarela.",
-               "Si tuvieses una cuerda, seguramente podrías cogerlos descendiendo desde el tejado.",
-               "Guau, Snake. ¡Eres como una estrella de cine!",
-               "Snake: Soy muy distinto.",
-               "Snake: Esto es real. No una acrobacia preparada. Si la cago, no habrá segunda toma.",
-               "Sí... creo que tienes razón.",
-               "Snake, hay algunos lugares en el muro de los que sale vapor del sistema de calefacción, o sea que ten cuidado.",
-               "Podrían causarte una quemadura.",
-               "¿Te están disparando? Pero para llegar adonde están los misiles Stinger, tienes que bajar por esa pasarela."],
+      otacon: HIND_OTACON + HIND_OTACON_END,
       nastasha: HIND_NASTASHA }],
     [-> { $game_map&.map_id == 103 }, {                                         # (el tejado, nada mas llegar)
       campbell: ["Snake: ... He llegado al tejado.",

@@ -25,7 +25,7 @@ BRIDGE = cells(5, 0, 7, NORTH - 1)                                              
 STUMP = cells(5, NORTH - 2, 7, NORTH - 1)                                       # lo que queda de el: la cornisa (se pisa)
 HUT, BOX, PIPES = (3, 11, 6, 16), (12, 8, 13, 10), (9, 8, 11, 9)                # caseta, caja metalica y tuberias (x0, y0, x1, y1)
 HATCH, LEDGE = (13, 18), (6, NORTH - 2)                                         # la escotilla (llegada) y a donde corre Snake
-ROPE = (3, 9)                                                                   # la caja de la cuerda, detras de la caseta
+ROPE = (3, 18)                                                                  # la otra cuerda (si no cogio la de la base), bajo la caseta, fuera de la vista de la escena
 
 F = Floor(W, H); R = F.R; d = F.d
 F.G[:] = F.tiled(VOID); F.paint(ROOF, SNOW)
@@ -177,7 +177,6 @@ for xx in (HX0, HX1 - 3):                                                       
         for i, c in enumerate(("#a3afb8", "#7c8892", "#3a444a")): R(xx + i, yy, xx + i + 1, yy + 1, lerp(c, "#000000", f))
     R(xx, HY0 - 10, xx + 3, HY0 - 9, "#56626a")
 
-F.shadow((ROPE[0] + 1) * A - 15, (ROPE[1] + 1) * A - 1, (ROPE[0] + 1) * A + 15, 6)   # (la sombra de la caja de la cuerda)
 WALK = (ROOF | STUMP) - F.blocked
 RAILS = [[x, NORTH - 1] for x in range(BOX[2] + 1, 17)]                         # donde se ata la cuerda: la barandilla, a la derecha de la caja (MGS1)
 ground = mask(WALK | BRIDGE)

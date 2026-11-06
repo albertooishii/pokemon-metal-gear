@@ -5,7 +5,7 @@ piso (pasarela.stairs_front_up / stairs_front_down, de frente: la que sube, hast
 suelo que sigue por un paso bajo la pared; se entra por abajo), en zigzag
 (la que sube de un piso y la que baja del de encima, en el mismo sitio; la otra, al otro lado):
   - La planta baja (torrea_base): se llega del Pasillo subterraneo (su puerta 6) por abajo a la derecha; un pasillo estrecho sube al de
-    arriba, de lado a lado (la sala de la municion), y la puerta de nivel 6 de su muro baja a
+    arriba, de lado a lado (la sala de la municion y, de camino, la caja de la Cuerda de escalada), y la puerta de nivel 6 de su muro baja a
     la base de la torre: el hueco del montacargas (roto: la cabina, al fondo) en medio, los bidones, la camara en la pared izquierda y,
     contra el muro, a la derecha, la escalera que sube.
   - Los pisos 1-5 (torrea_pisos: los cinco en un mapa, como la Torre Pokemon de Anil): suelo de rejilla, el hueco del montacargas (en el
@@ -108,7 +108,9 @@ ENTRY = (18, 19)                                                                
 UP = (1, WALL_Y + 1)                                                            # la escalera que sube (columnas 1-3), contra el muro
 PIT = (7, 10, 11, 13)                                                           # el hueco del montacargas (x0, x1, y0, y1), centrado en la base
 DRUMS = [(12, 13), (14, 13)]                                                    # los bidones (x, fila de arriba)
-CAM = (DOOR6[0] - 1, WALL_Y)                                                    # la camara (en el muro, a la izquierda de la puerta, mirando hacia ella)
+ROPE, CAM = (5, 3), (DOOR6[0] - 1, WALL_Y)                                      # la caja de la cuerda (contra el fondo del pasillo de arriba,
+                                                                                #   de camino a la puerta) y la camara (en el muro, a la izquierda de
+                                                                                #   la puerta, mirando hacia ella)
 BACK = cells(TOP_X0, WALL_Y - 2, 17, WALL_Y - 1) - cells(DOOR6[0], 0, DOOR6[0], H)   # tras el muro: se va pegado a el por dentro, tapado
 
 F = Floor(W, H); R = F.R
@@ -130,13 +132,14 @@ shaft(F, px0 * A, (px1 + 1) * A, py0 * A, (py1 + 1) * A, 3, cabin=True)
 rails_ring(F, px0 * A, (px1 + 1) * A, py0 * A, (py1 + 1) * A)
 F.blocked |= cells(px0, py0, px1, py1)
 put_drums(F, DRUMS)                                                             # los bidones
-# la sala de la municion (a la derecha del pasillo de arriba): cajas de municion y de acero contra el fondo
+# la sala de la municion (a la derecha del pasillo de arriba): cajas de municion y de acero contra el fondo; y la caja de la cuerda, su sombra
 Room.ammo_boxes(F, 14, 3, 2); Room.steel_boxes(F, 18, 3, 2)
+F.shadow((ROPE[0] + 1) * A - 15, (ROPE[1] + 1) * A - 1, (ROPE[0] + 1) * A + 15, 6)
 cast_on(F, (TOP | CORR | HALL) - cells(px0, py0, px1, py1))                      # (no en el hueco)
 UP_CELLS = put_up(F, *UP)                                                       # la escalera que sube (despues de las sombras: no le caen)
 WALK = {c for c in TOP | CORR | HALL | GAPS | BACK | set(UP_CELLS) if c not in F.blocked}
 n = F.save("torrea_base", "Shadow Moses Torre A Base", WALK)
-json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP[0] + 1, UP[1] + 3],
+json.dump({"entry": [[x, 16] for x in ENTRY], "door6": list(DOOR6), "up": UP_CELLS, "from_up": [UP[0] + 1, UP[1] + 3], "rope": list(ROPE),
            "camera": list(CAM), "pit": list(PIT)}, open(OUT + "torrea_base_points.json", "w"))
 print(f"torrea_base: {n} tiles, {len(WALK)} casillas transitables")
 
