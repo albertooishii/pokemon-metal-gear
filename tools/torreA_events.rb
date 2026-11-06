@@ -181,6 +181,7 @@ def torrea_tejado_events
         se "MGS item equip"                                        # (ata la cuerda)
         wait 20
         script "MGRoof.jump_off"
+        script "$game_self_switches[[#{FACHADA}, 1, 'A']] = false"  # (si ya bajo una vez y ha vuelto a subir, el rapel otra vez)
         c(201, [0, FACHADA, 19 - x, 2, 2, 1])                      # (por fuera, la camara mira al reves: lo de la derecha, a la izquierda)
         script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 16)"
       }, proc { whisper "Snake", "Si tuviese una cuerda..." })
