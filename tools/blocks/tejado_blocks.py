@@ -25,7 +25,6 @@ BRIDGE = cells(5, 0, 7, NORTH - 1)                                              
 STUMP = cells(5, NORTH - 2, 7, NORTH - 1)                                       # lo que queda de el: la cornisa (se pisa)
 HUT, BOX, PIPES = (3, 11, 6, 16), (12, 8, 13, 10), (9, 8, 11, 9)                # caseta, caja metalica y tuberias (x0, y0, x1, y1)
 HATCH, LEDGE = (13, 18), (6, NORTH - 2)                                         # la escotilla (llegada) y a donde corre Snake
-ROPE = (3, 18)                                                                  # la otra cuerda (si no cogio la de la base), bajo la caseta, fuera de la vista de la escena
 
 F = Floor(W, H); R = F.R; d = F.d
 F.G[:] = F.tiled(VOID); F.paint(ROOF, SNOW)
@@ -235,7 +234,7 @@ F.G[:] = G0; F.obj.paste(O0)
 n = F.save("torrea_tejado", "Shadow Moses Torre A Tejado", WALK, swaps=osw, gswaps=gsw)
 ex = json.load(open(OUT + "torrea_tejado_blocks.json"))["extra"]
 down = [[x, y, ex[f"roto_{x}_{y}_g"], None, ex[f"roto_{x}_{y}_o"]] for x, y in changed]
-json.dump({"hatch": list(HATCH), "rails": RAILS, "ledge": list(LEDGE), "rope": list(ROPE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
+json.dump({"hatch": list(HATCH), "rails": RAILS, "ledge": list(LEDGE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
 PREV.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(OUT + "torrea_tejado_roto_preview.png")
 if "--install" in sys.argv:                                                      # (el plato, para la escena; y el vacio, para fuera del mapa)
     os.makedirs("game/Graphics/Panoramas", exist_ok=True)
@@ -247,5 +246,5 @@ while todo:
     x, y = todo.pop()
     for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
         if c in WALK and c not in seen: seen.add(c); todo.append(c)
-goals = {"cornisa": LEDGE, "caja": (ROPE[0], ROPE[1] + 1), "caja2": (ROPE[0] + 1, ROPE[1] + 1), **{f"barandilla {x}": (x, y + 1) for x, y in RAILS}}
+goals = {"cornisa": LEDGE, **{f"barandilla {x}": (x, y + 1) for x, y in RAILS}}
 print("  " + ", ".join(f"{k}: {'si' if c in seen else 'NO SE LLEGA'}" for k, c in goals.items()) + f"; sin llegar: {sorted(WALK - seen)}")
