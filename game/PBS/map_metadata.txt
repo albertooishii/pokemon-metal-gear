@@ -567,5 +567,5 @@ Name = Torre de comunicaciones A
 Outdoor = true
 ShowArea = true
 Weather = MGColdSnow,100
-BattleBack = heliport
+BattleBack = torre
 MapPosition = 0,13,6

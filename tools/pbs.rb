@@ -181,7 +181,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = true
   ShowArea = true
   Weather = MGColdSnow,100
-  BattleBack = heliport
+  BattleBack = torre
   MapPosition = 0,13,6
 T
 
