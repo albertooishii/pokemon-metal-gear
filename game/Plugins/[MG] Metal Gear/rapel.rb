@@ -6,6 +6,38 @@
 # a empezar arriba). Saltando se pasa por encima de ambos, sin que hagan dano; con el boton del menu se abre el codec; las raciones del muro se cogen al pasar y curan al momento; vuelven a estar si hay que empezar de nuevo. Todo en sus propios sprites, sobre el mapa: Snake no pisa el muro. Llega al balcon
 # y sigue andando.
 #===============================================================================
+# Los impactos de una rafaga del Hind, en px del mapa: el chispazo y el agujero que deja, que se va borrando (el rapel y el salto del tejado)
+module MGBullets
+  LIFE = 0.5
+  module_function
+
+  def bitmap                                                       # (el chispazo y, al lado, el agujero)
+    @bitmap ||= begin
+      b = Bitmap.new(48, 24); o = Color.new(255, 150, 50)
+      b.fill_rect(10, 0, 4, 24, o); b.fill_rect(0, 10, 24, 4, o); b.fill_rect(6, 6, 12, 12, o)
+      b.fill_rect(8, 8, 8, 8, Color.new(255, 228, 140)); b.fill_rect(10, 10, 4, 4, Color.new(255, 255, 240))
+      b.fill_rect(32, 8, 8, 8, Color.new(52, 58, 68)); b.fill_rect(32, 16, 8, 2, Color.new(170, 178, 190)); b
+    end
+  end
+
+  def hit(x, y)
+    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = bitmap; s.src_rect.set(0, 0, 24, 24); s.ox = s.oy = 12; s.z = 625; pbDayNightTint(s)
+    (@shots ||= []) << [s, System.uptime, x, y]
+  end
+
+  def update
+    @shots&.reject! do |s, t0, x, y|
+      age = System.uptime - t0
+      s.x, s.y = MGRoof.screen(x, y); s.src_rect.x = age < 0.09 ? 0 : 24
+      s.opacity = 255 * (1 - (age / LIFE))
+      next false if age < LIFE
+      s.dispose; true
+    end
+  end
+
+  def clear = (@shots&.each { |s, *| s.dispose }; @shots = nil)
+end
+
 module MGRappel
   T = 32
   MAP, EVENT = 104, 1                                              # (el evento del rapel: torreA_events.rb)
@@ -18,7 +50,7 @@ module MGRappel
   ON_BEAM = 11                                                     # (su centro, sobre la fila de la viga: asi el icono se apoya en ella)
   X_MIN, X_MAX = 3 * T, 19 * T                                     # hasta donde llega (las columnas)
   GUN_GAP, GUN_HIT = 12.0, 0.25                                    # el Hind: cada cuanto dispara y lo que quita
-  SHOT_SPEED, SHOT_STEP, IMPACT_LIFE = 280.0, 26, 0.5              # la rafaga: a que velocidad cruza el muro (px/s), cada cuantos px cae un disparo y lo que dura
+  SHOT_SPEED, SHOT_STEP = 280.0, 26                                # la rafaga: a que velocidad cruza el muro (px/s) y cada cuantos px cae un disparo
   PASSES, PASS_SECS = [0.3, 0.65], 2.6                             # por donde del descenso pasa el Hind y lo que tarda en cruzar
   HIND_F, HIND_Y, HIND_SWING, HIND_TILT = 448, 395, 480, 7         # (hind.png, de espaldas: su fotograma; donde queda el rotor; hasta donde va; grados)
   STEAM_EVERY, STEAM_ON, STEAM_HIT = 3.0, 1.4, 0.2                 # el vapor: cada cuanto, cuanto dura y lo que quita
@@ -48,7 +80,7 @@ module MGRappel
     @hind.ox = @hind.oy = HIND_F / 2; @hind.z = 630; @hind.visible = false; pbDayNightTint(@hind)
   end
 
-  def dispose = (([@rope, @shadow, @snake, @hind] + @items.map(&:last) + @vents.map { |v| v[:spr] } + @impacts.map(&:first)).each(&:dispose); @bars.hide; MGHint.show(nil))
+  def dispose = (([@rope, @shadow, @snake, @hind] + @items.map(&:last) + @vents.map { |v| v[:spr] }).each(&:dispose); MGBullets.clear; @bars.hide; MGHint.show(nil))
 
   def draw(out)
     $game_map.display_x, $game_map.display_y = MGCam.target(@x / T.to_f - 0.5, @y / T.to_f - 1).map(&:round)
@@ -102,36 +134,12 @@ module MGRappel
     end
     b = @burst
     while now >= b[:next] && b[:x].between?(X_MIN, X_MAX)
-      impact(b[:x], b[:y] + rand(-5..5))
+      MGBullets.hit(b[:x], b[:y] + rand(-5..5))
       pbSEPlay("Anim/PRSFX- Bullet Seed", 55, 130) if (b[:n] += 1).odd?
       (hurt(GUN_HIT); b[:hit] = true) if !b[:hit] && @out <= OVER && (b[:x] - @x).abs < 22 && (b[:y] - (@y - 26)).abs < 32
       b[:x] += b[:dir] * SHOT_STEP; b[:next] += SHOT_STEP / SHOT_SPEED
     end
     (@burst = nil; @next_shot = now + GUN_GAP) if !b[:x].between?(X_MIN, X_MAX)
-  end
-
-  def impact_bitmap                                                                   # (el chispazo y, al lado, el agujero que deja)
-    @impact ||= begin
-      b = Bitmap.new(48, 24); o = Color.new(255, 150, 50)
-      b.fill_rect(10, 0, 4, 24, o); b.fill_rect(0, 10, 24, 4, o); b.fill_rect(6, 6, 12, 12, o)
-      b.fill_rect(8, 8, 8, 8, Color.new(255, 228, 140)); b.fill_rect(10, 10, 4, 4, Color.new(255, 255, 240))
-      b.fill_rect(32, 8, 8, 8, Color.new(52, 58, 68)); b.fill_rect(32, 16, 8, 2, Color.new(170, 178, 190)); b
-    end
-  end
-
-  def impact(x, y)
-    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = impact_bitmap; s.src_rect.set(0, 0, 24, 24); s.ox = s.oy = 12; s.z = 625; pbDayNightTint(s)
-    @impacts << [s, now, x, y]
-  end
-
-  def update_impacts
-    @impacts.reject! do |s, t0, x, y|
-      age = now - t0
-      s.x, s.y = screen(x, y); s.src_rect.x = age < 0.09 ? 0 : 24
-      s.opacity = 255 * (1 - (age / IMPACT_LIFE))
-      next false if age < IMPACT_LIFE
-      s.dispose; true
-    end
   end
 
   # el Hind, a la altura de Snake por fuera de la torre: asoma por abajo, del morro al principio de las alas, y cruza de un lado a otro, inclinandose hacia donde va; un par de veces en el
@@ -183,7 +191,7 @@ module MGRappel
   def hang(cx, cy, foot, vents, rations)
     $game_player.transparent = true
     @x = (cx * T) + 16.0; @y = (cy + 1) * T.to_f; @anchor = [@x.to_i - ROPE_DX, 2 * T]; @foot = foot
-    @landed = @dead = false; @jump = @charge = @burst = @pass = nil; @impacts = []; @out = 0
+    @landed = @dead = false; @jump = @charge = @burst = @pass = nil; @out = 0
     @passes = PASSES.map { |k| @y + ((((foot + 2) * T) - @y) * k) }
     sprites
     @vents = vents.map do |x, y, dir|
@@ -207,7 +215,7 @@ module MGRappel
       menu if Input.trigger?(Input::ACTION)
       dt = [now - last, 0.05].min; last = now
       out = move(dt); items
-      draw(out); gun; steam; hind_pass; update_impacts; @bars.show([[_INTL("VIDA"), MGBars.party_life]])
+      draw(out); gun; steam; hind_pass; MGBullets.update; @bars.show([[_INTL("VIDA"), MGBars.party_life]])
       MGRoof.step
     end
     @running = false

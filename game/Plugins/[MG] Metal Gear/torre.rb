@@ -48,7 +48,7 @@ end
 #===============================================================================
 # El tejado (mapa 103, tools/torreA_events.rb): al ir a cruzar el puente, los tres misiles del Hind (el puente, del que Snake se aparta a tiempo, lo que queda
 # de el y la antena, que se precipita y se
-# pierde tras la barandilla) Sobre el tejado no dispara a Snake: al tirarse con la cuerda, los misiles de jump_off caen detras de el. En la pasarela, sus rafagas van a
+# pierde tras la barandilla) Sobre el tejado no dispara a Snake hasta que se tira con la cuerda: sus rafagas, jump_off, le rozan. En la pasarela, sus rafagas van a
 # donde estaba Snake un momento antes (si se queda quieto, le dan; como con el tanque de Raven, pueden acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
 #===============================================================================
 module MGRoof
@@ -61,7 +61,8 @@ module MGRoof
   DISH, DISH_CLIP = [472, 612], 742                               # el centro del plato y donde se pierde (px del mapa)
   LAUNCH = [Graphics.width / 2, -24]                              # de donde vienen los misiles (en pantalla: de arriba, de detras de la Torre B)
   GUN_LOCK, GUN_HIT = 0.7, 0.2                                    # lo que tarda en llegar y lo que quita
-  BLASTS = [[5, 29], [9, 30], [12, 27]]                           # los misiles de la barandilla: la caseta y el tejado, cada vez mas cerca de Snake
+  STRAFE, STRAFE_STEP, STRAFE_SPEED = [[9, 33], [4, 30], [14, 30]], 26, 460.0   # las rafagas al saltar con la cuerda: hasta que casilla llegan, cada cuantos px
+  #                                                                 cae un disparo y a que velocidad
   FAR = -24 * Game_Map::REAL_RES_Y                                # la camara por encima del mapa: solo el vacio (detras de la cabina de cerca)
   module_function
 
@@ -164,22 +165,33 @@ module MGRoof
 
   def burst(x, y) = MGMoveAnim.play(:PINMISSILE, GUN_EV, x, y, fps: 14, path: true)
 
-  # la barandilla: Snake ata la cuerda y se tira, y detras el Hind dispara y el tejado empieza a saltar por los aires
+  # el borde: Snake ata la cuerda y salta; las rafagas del Hind empiezan justo donde estaba, que se libra por poco, y barren el tejado
   def jump_off
-    p = $game_player; p.through = true; pbSEPlay("Player jump"); p.jump(0, -2)
-    step while p.jumping?
-    p.through = false
-    t0 = now
-    while (k = (now - t0) / 0.15) < 1                             # (se pierde al otro lado)
-      p.opacity = 255 * (1 - k)
-      step
-    end
-    p.transparent = true; p.opacity = 255
-    MGCam.look(9, NORTH + 1, 0.7)
-    g = $game_map.events[GUN_EV]
-    BLASTS.each { |x, y| strike(x, y, 0.4, [g.screen_x, g.screen_y]) }
+    p = $game_player; x, y = p.x, p.y; p.through = true; pbSEPlay("Player jump"); p.jump(0, -2)
+    strafe(x, y, *STRAFE[0])
+    MGCam.look(9, NORTH + 1, 0.5)
+    STRAFE[1..].each { |to| strafe(x, y, *to) }
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16)
-    pbWait(0.8)
+    t0 = now
+    (MGBullets.update; step) while now - t0 < 0.8
+    MGBullets.clear
+    p.through = false; p.transparent = true; p.opacity = 255
+  end
+
+  # una rafaga, de esa casilla a esa otra; mientras, Snake acaba de saltar y se pierde al otro lado
+  def strafe(x, y, tx, ty)
+    p = $game_player; x0, y0 = (x * 32) + 16, (y * 32) + 24; dx, dy = ((tx - x) * 32), ((ty - y) * 32) - 8
+    n = (Math.hypot(dx, dy) / STRAFE_STEP).to_i; t0 = now; shot = 0
+    while shot <= n
+      while shot <= n && now >= t0 + (shot * STRAFE_STEP / STRAFE_SPEED)
+        k = shot.to_f / n; hx, hy = x0 + (dx * k), y0 + (dy * k) + rand(-4..4)
+        MGBullets.hit(hx.round, hy.round); MGPuffs.add(hx, hy, rise: 10, life: 0.4, zoom: [1.0, 2.2], color: Color.new(235, 240, 245, 220))
+        pbSEPlay("Anim/PRSFX- Bullet Seed", 55, 130) if shot.even?
+        shot += 1
+      end
+      p.opacity = [p.opacity - 45, 0].max if !p.jumping?
+      MGBullets.update; step
+    end
   end
 
   def hurt

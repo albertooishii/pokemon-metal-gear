@@ -141,10 +141,13 @@ end
 # El tejado (MGS1, cap. 18): se llega por la puerta de la caseta. Al ir a cruzar el puente a la Torre B (en el mismo mapa), los misiles del Hind lo destrozan, con la antena,
 # y Snake se aparta a tiempo; el Hind baja de detras de la Torre B, Liquid le corta el paso y Snake corre a la cornisa. Se baja haciendo rapel desde cualquier punto del borde de arriba, con la Cuerda de
 # escalada (la de la planta baja: si no la cogio, tiene que volver a por ella). El Hind vuela sobre el tejado sin dispararle; lo hace al atar la cuerda: la mini
-# escena de MGS1: Snake se tira y detras caen los misiles y las explosiones (MGRoof, torre.rb). Campbell explica el rapel ya colgado (fachada_events)
+# escena de MGS1: Snake se tira y sus rafagas barren el tejado desde donde estaba (MGRoof, torre.rb). Campbell explica el rapel ya colgado (fachada_events)
 def torrea_tejado_events
   ev = {}
   rx, ry = TAT["door"]; dx, dy = TAH["door"]                      # la puerta de la caseta, de nivel 6: dentro acaba la escalerilla del piso 5 (MGS1)
+  ev[5] = item_ball(5, 2, TAT["north"] + 5, ":SUNSTONE")          # (detras de la caseta, pegada a la barandilla)
+  ev[6] = item_ball(6, 14, TAT["north"] + 3, ":SHARPBEAK")
+  ev[7] = item_ball(7, 16, TAT["north"] + 10, ":TM51")            # (en la esquina, junto a donde estaba la escotilla)
   level6_door(ev, 3, 4, rx, ry, [TORRE_PISOS, dx, dy - 3, 8])    # (dentro, por delante del muro: detras, no se le veria)
   ledge, north = TAT["ledge"], TAT["north"]; hind = [9, north - 5]   # (el Hind, centrado, mas alto que la antena: delante de la Torre B)
   ev[2] = zone_call(2, "Los misiles", "$game_player.y < #{north} && $game_player.x.between?(5, 7)", cmds {   # (al pisar el puente)
