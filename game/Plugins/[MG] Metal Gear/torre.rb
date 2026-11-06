@@ -46,21 +46,23 @@ module MGChase
 end
 
 #===============================================================================
-# El tejado (mapa 103, tools/torreA_events.rb): los tres misiles del Hind (el puente, lo que queda de el y la antena, que se precipita y se
+# El tejado (mapa 103, tools/torreA_events.rb): al ir a cruzar el puente, los tres misiles del Hind (el puente, del que Snake se aparta a tiempo, lo que queda
+# de el y la antena, que se precipita y se
 # pierde tras la barandilla) Sobre el tejado no dispara a Snake: solo al atar la cuerda, con los misiles de jump_off. En la pasarela, sus rafagas van a
 # donde estaba Snake un momento antes (si se queda quieto, le dan; como con el tanque de Raven, pueden acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
 #===============================================================================
 module MGRoof
   MAP, HIND_EV, GUN_EV, OVER_EV = 103, 20, 21, 5
+  NORTH = 24                                                      # la primera fila del tejado de la Torre A (tools/blocks/tejado_blocks.py)
   SW_DOWN = 215                                                   # (SW_TAT_DOWN)
   FIRE = { MAP => [SW_DOWN, nil], 104 => [217, 1.2] }             # donde esta: su interruptor y cada cuanto dispara (en el tejado no dispara a Snake;
   #                                                                 en la pasarela, a los talones)
   ROTOR = "MGS hind rotor"
-  DISH, DISH_CLIP = [472, 100], 230                               # el centro del plato y donde se pierde (px del mapa)
-  LAUNCH = [Graphics.width + 24, -24]                             # de donde vienen los misiles (en pantalla: de detras de la torre)
+  DISH, DISH_CLIP = [472, 612], 742                               # el centro del plato y donde se pierde (px del mapa)
+  LAUNCH = [Graphics.width / 2, -24]                              # de donde vienen los misiles (en pantalla: de arriba, de detras de la Torre B)
   GUN_LOCK, GUN_HIT = 0.7, 0.2                                    # lo que tarda en llegar y lo que quita
-  BLASTS = [[5, 13], [9, 14], [12, 11]]                           # los misiles de la barandilla: la caseta y el tejado, cada vez mas cerca de Snake
-  UP, FAR = -5 * Game_Map::REAL_RES_Y, -24 * Game_Map::REAL_RES_Y # la camara por encima del borde del mapa: el Hind entero; y solo el vacio, sin el
+  BLASTS = [[5, 29], [9, 30], [12, 27]]                           # los misiles de la barandilla: la caseta y el tejado, cada vez mas cerca de Snake
+  FAR = -24 * Game_Map::REAL_RES_Y                                # la camara por encima del mapa: solo el vacio (detras de la cabina de cerca)
   module_function
 
   def now = System.uptime
@@ -113,22 +115,29 @@ module MGRoof
     pbSEPlay("Anim/PRSFX- Explosion2", 70, 70); $game_screen.start_shake(3, 10, 24); MGRumble.pulse(500, 0.5)
   end
 
+  # Snake da dos pasos atras, sin dejar de mirar (sin parar la escena)
+  def back_off
+    p = $game_player; c = RPG::MoveCommand
+    p.force_move_route(MGDetour.route([c.new(29, [5]), c.new(35), c.new(1), c.new(1), c.new(36), c.new(29, [p.move_speed])], false))
+  end
+
   def attack
-    strike(6, 2) { wreck { |x, y| x <= 9 && y < 6 } }
-    pbWait(0.3)
-    strike(6, 6) { wreck { |x, y| x <= 9 && y >= 6 } }
+    strike(6, NORTH - 7) { wreck { |x, y| x <= 9 && y < NORTH - 2 } }
+    back_off
+    strike(6, NORTH - 2) { wreck { |x, y| x <= 9 && y >= NORTH - 2 } }
     pbWait(0.4)
-    strike(15, 7)
+    strike(15, NORTH - 1)
     dish_falls
   end
 
-  def hind_arrives(from_x, from_y)                                # (se pone al sitio, entrando desde esa distancia; el rotor, 6 filas sobre el evento)
+  # se pone al sitio, entrando desde esa distancia (de arriba o de fuera del mapa: moveto daria la vuelta al mapa, de ahi las coordenadas a mano); el rotor,
+  # 6 filas sobre el evento
+  def hind_arrives(from_x, from_y)
     $game_switches[FIRE[$game_map.map_id][0]] = true; $game_map.need_refresh = true; $game_map.refresh
-    h = $game_map.events[HIND_EV]; at = [h.x, h.y]; h.moveto(h.x + from_x, h.y + from_y)
+    h = $game_map.events[HIND_EV]; at = [h.x, h.y]
+    h.instance_variable_set(:@real_x, (h.x + from_x) * Game_Map::REAL_RES_X); h.instance_variable_set(:@real_y, (h.y + from_y) * Game_Map::REAL_RES_Y)
     MGFly.go({ HIND_EV => at }, 2.4, arc: 0, face: false)
   end
-
-  def look_up = MGCam.glide(MGCam.target(9, 0)[0], UP, 1.2)
 
   # el pequeno zoom a la cabina, con Liquid dentro (MGS1): se acerca al morro y aparece la cabina de cerca (tools/hind_cabina.py), que tiembla un poco con
   # el rotor, con el vacio de verdad detras (su niebla y su nieve); cockpit_off, de vuelta a la vista normal
@@ -157,7 +166,7 @@ module MGRoof
 
   # la barandilla (MGS1): el Hind dispara, el tejado empieza a saltar por los aires y Snake se tira con la cuerda
   def jump_off
-    MGCam.look(9, 9, 0.7)
+    MGCam.look(9, NORTH + 1, 0.7)
     g = $game_map.events[GUN_EV]
     BLASTS.each { |x, y| strike(x, y, 0.4, [g.screen_x, g.screen_y]) }
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16)

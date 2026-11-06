@@ -28,7 +28,7 @@ BRIDGE = cells(BRIDGE_X[0], FOOT + 5, BRIDGE_X[1], FOOT + 22)                   
 LANDING = cells(2, FOOT + 23, 10, FOOT + 27)                                     # el descansillo de la Torre B
 EXIT_Y = FOOT + 28
 EXIT = (5, 6)                                                                    # su puerta (salida como en Pokemon: se sale pulsando abajo)
-VENTS = [(4, 9), (8, 12), (3, 16), (6, 20), (11, 24), (4, 28), (7, 32)]         # las salidas de vapor
+VENTS = [(8, 1), (13, -1), (17, 1), (22, -1), (25, 1), (30, -1), (33, 1)]       # las salidas de vapor (fila y hacia donde sale: las de la izquierda, a la derecha)
 ITEMS = [[6, 11, ":SUPERPOTION", 1], [10, 19, ":ETHER", 1], [3, 27, ":ETHER", 1]]   # (MGS1: municion y racion en el muro), sobre las vigas
 STUB_X = (13, 15)                                                                # lo que queda del puente del tejado (por fuera, a la derecha)
 F = Floor(W, H); R = F.R; d = F.d
@@ -55,12 +55,17 @@ for by in BEAMS[:-1]:                                                           
     strut(cx - 6, top + 2, WX0 + 22, foot); strut(cx + 6, top + 2, WX1 - 22, foot)
     R(cx - 16, top, cx + 16, top + 8, "#6a7480"); R(cx - 16, top, cx + 16, top + 2, "#a9b4bf"); R(cx - 16, top + 7, cx + 16, top + 8, "#3a424c")   # la cartela
 for by in BEAMS: beam_h(by)
-# las salidas de vapor: una boca de acero en el muro, con su rejilla
-for vx, vy in VENTS:
-    x, y = vx * A + 2, vy * A + 3
-    R(x - 1, y - 1, x + 13, y + 10, "#3a424c"); R(x, y, x + 12, y + 9, "#59636e"); R(x, y, x + 12, y + 1, "#a9b4bf"); R(x + 2, y + 2, x + 10, y + 8, "#20262e")
-    for yy in range(y + 3, y + 8, 2): R(x + 2, yy, x + 10, yy + 1, "#4a535f")
-    R(x - 1, y + 10, x + 13, y + 13, (16, 20, 30, 80))
+# las salidas de vapor: en cada lado del muro, una tuberia con su placa y su boca, que echa el vapor en horizontal a lo largo del muro (MGS1)
+VENT_LEN = 17                                                                    # (de la placa a la boca)
+def vent(vy, sign):
+    y = vy * A + 8; x0 = WX0 + 1 if sign > 0 else WX1 - 2                        # (x0: el borde de la placa contra el lateral)
+    H = lambda a, b, y0, y1, c: R(min(x0 + sign * a, x0 + sign * b), y0, max(x0 + sign * a, x0 + sign * b) + 1, y1, c)   # (a y b, medidos desde el lateral)
+    H(0, 5, y - 7, y + 7, "#3a424c"); H(1, 4, y - 6, y + 6, "#59636e"); H(1, 4, y - 6, y - 5, "#a9b4bf")   # la placa
+    H(5, 14, y + 4, y + 6, (16, 20, 30, 80))                                     # (su sombra en el muro)
+    for k, c in enumerate(("#c4cdd6", "#98a3ae", "#76808e", "#59636e", "#3f4752", "#2c323c")): H(5, 14, y - 3 + k, y - 2 + k, c)   # el tubo
+    H(14, 16, y - 5, y + 5, "#59636e"); H(14, 16, y - 5, y - 4, "#a9b4bf"); H(14, 16, y + 4, y + 5, "#2c323c"); H(VENT_LEN - 1, VENT_LEN - 1, y - 3, y + 3, "#14181e")   # la boca
+    return (x0 + sign * VENT_LEN) * 2, y * 2 - 1                                 # (la boca, en px del mapa)
+VENT_PTS = [[*vent(vy, sign), sign] for vy, sign in VENTS]
 # las dos columnas de celosia, de arriba abajo
 for pcx in (WX0 - 8, WX1 + 8):
     Yt, tp, _ = F.lattice_pillar(pcx, Y1 + 9 * A, w=26, h=Y1 + 9 * A - 1 * A, foot=("#5d6676", "#3a414d", "#46505c", "#76808e", "#2f3540"))
@@ -154,5 +159,5 @@ ground = np.zeros((F.AH, F.AW), bool)
 for x, y in WALK: ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.obj, ground)
 n = F.save("fachada", "Shadow Moses Torre A Fachada", WALK)
-json.dump({"foot": FOOT, "door": list(DOOR), "vents": VENTS, "items": ITEMS, "exit": [[x, EXIT_Y - 1] for x in EXIT]}, open(OUT + "fachada_points.json", "w"))
+json.dump({"foot": FOOT, "door": list(DOOR), "vents": VENT_PTS, "items": ITEMS, "exit": [[x, EXIT_Y - 1] for x in EXIT]}, open(OUT + "fachada_points.json", "w"))
 print(f"fachada: {n} tiles, {len(WALK)} casillas transitables")
