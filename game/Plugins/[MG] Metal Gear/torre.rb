@@ -54,6 +54,7 @@ end
 module MGRoof
   MAP, HIND_EV, GUN_EV, OVER_EV, SCENE_EV = 103, 20, 21, 5, 2
   NORTH = 24                                                      # la primera fila del tejado de la Torre A (tools/blocks/tejado_blocks.py)
+  B_EDGE = NORTH - 10                                             # (lo de encima, la azotea de la Torre B)
   SW_DOWN = 215                                                   # (SW_TAT_DOWN)
   FIRE = { MAP => [SW_DOWN, nil], 104 => [217, 1.2] }             # donde esta: su interruptor y cada cuanto dispara (en el tejado no dispara a Snake;
   #                                                                 en la pasarela, a los talones)
@@ -201,10 +202,12 @@ module MGRoof
     $game_self_switches[[$game_map.map_id, OVER_EV, "A"]] = true; $game_map.need_refresh = true
   end
 
+  def gone? = $game_switches[MGRappel::SW_DONE]                    # (tras el rapel se va: vuelve en la azotea de la B)
+
   # su tema: desde la escena del tejado hasta que Snake se tira (el rapel, MGRappel, lleva el de los minijuegos de jefe), tambien al cargar o al volver
   def music
     return if !$game_map || pbMapInterpreterRunning?
-    on = $game_map.map_id == MAP && $game_self_switches[[MAP, SCENE_EV, "A"]]; playing = $game_system.playing_bgm&.name == MUSIC
+    on = $game_map.map_id == MAP && $game_self_switches[[MAP, SCENE_EV, "A"]] && !gone?; playing = $game_system.playing_bgm&.name == MUSIC
     pbBGMPlay(MUSIC) if on && !playing
     pbBGMFade(1.0) if !on && playing
   end
@@ -212,7 +215,7 @@ module MGRoof
   def update
     music
     sw, gap = FIRE[$game_map&.map_id]
-    return @lock = nil if !sw || !$game_switches[sw]
+    return @lock = nil if !sw || !$game_switches[sw] || ($game_map.map_id == MAP && gone?)
     pbBGSPlay(ROTOR, 70) if $game_system.playing_bgs&.name != ROTOR && !pbMapInterpreterRunning?
     return if pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu || MGCodec.busy?
     return if !gap
@@ -223,6 +226,13 @@ module MGRoof
     burst(x, y)
     hurt if (x - p.x).abs + (y - p.y).abs <= 1
   end
+end
+
+# en el mapa del tejado, la azotea de la Torre B (encima de la A: tools/blocks/tejado_blocks.py) lleva su nombre (el cartel de zona, al llegar
+# por su caseta, no sale: se viene de la propia Torre B)
+class Game_Map
+  alias __mg_roof_name name unless method_defined?(:__mg_roof_name)
+  def name = (@map_id == MGRoof::MAP && $game_player && $game_player.y < MGRoof::B_EDGE) ? _INTL("Torre de comunicaciones B") : __mg_roof_name
 end
 
 class Scene_Map

@@ -1,0 +1,11 @@
+# La Torre de comunicaciones B (mapas 105-107, tilesets 50-52), hecha con bloques (python3 tools/blocks/torreB_blocks.py): la planta de la pasarela,
+# los pisos (los seis en un mapa, con la caseta de la azotea) y la carpa medica del +4 por dentro (python3 tools/blocks/interiors.py). Su azotea esta en el mapa del tejado de la A (103: tools/torreA.rb).
+# Uso: ruby tools/torreB.rb
+require_relative "blocks/blocks_map"; require_relative "torreB_events"
+build_blocks_map(json: "work/blocks/torreb_pasarela_blocks.json", tileset_id: 50, map_id: TORRE_B, name: "Comm Tower B", bgm: "",
+                 events: torreb_pasarela_events, switches: { SW_TB_STAIRS => "Torre B: la escalera destrozada del -2, vista",
+                                                            SW_TB_OTACON => "Torre B: Otacon se queda a arreglar el ascensor" })
+build_blocks_map(json: "work/blocks/torreb_pisos_blocks.json", tileset_id: 51, map_id: TORRE_B_PISOS, name: "Comm Tower B Stairs", bgm: "",
+                 events: torreb_pisos_events)
+build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, map_id: TORRE_B_CARPA, name: "Comm Tower B Medical Tent", bgm: "",
+                 events: torreb_carpa_events)

@@ -30,6 +30,8 @@ STUMP = cells(5, NORTH - 2, 7, NORTH - 1)                                       
 HUT, BOX, PIPES = (3, 11 + T, 7, 16 + T), (12, 8 + T, 13, 10 + T), (9, 8 + T, 11, 9 + T)   # caseta, caja metalica y tuberias (x0, y0, x1, y1)
 HUT_DOOR, LEDGE = (5, 16 + T), (6, NORTH - 2)                                   # la puerta de la caseta (x, pie; la llegada) y a donde corre Snake
 HUT_B, UNIT, PIPES_B = (3, 3, 5, 9), (8, 4, 10, 8), (12, 9, 14, 10)             # la Torre B: su caseta (con la puerta), la maquina de los hexagonos y las tuberias
+HUT_B_DOOR = (4, 9)                                                             # (su puerta: x, pie; se llega delante, de la escalerilla del +4)
+BOX_B, VENTS_B = (14, 2, 15, 4), ((7, 12), (14, 12))                             # su caja metalica, contra la barandilla, y las rejillas del suelo
 
 F = Floor(W, H); R = F.R; d = F.d
 VOIDS = F.tiled(VOID); F.G[:] = VOIDS; F.paint(ROOF | ROOF_B, SNOW)
@@ -79,13 +81,13 @@ for xx in range(0, F.AW, 2 * A): PLATE[:, xx] = hexc("#55514a")
 GR = (F.tiled(GRATE) * 0.86).astype(np.uint8)
 noise = np.tile(periodic(128, 77, ((9, 1.0), (4, 0.3))), (F.AH // 128 + 1, F.AW // 128 + 1))[:F.AH, :F.AW]
 east = ((np.mgrid[0:F.AH, 0:F.AW][1] - 11 * A) / (5.0 * A)).clip(0, 1)            # (hacia el este, mas nieve)
-def roof_floor(cs, y0, plates, grates):                                          # el suelo de una azotea: sus losas, chapas y rejillas, y la nieve encima
+def roof_floor(cs, y0, plates, grates, east_k=44):                               # el suelo de una azotea: sus losas, chapas y rejillas, y la nieve encima
     snow = F.G.copy(); roof = mask(cs)
     F.G[roof] = SLABS[roof]
     for b in plates: panel(*b, PLATE)
     for b in grates: panel(*b, GR)
     dist = ndimage.distance_transform_edt(roof)
-    drift = roof & (ndimage.gaussian_filter((dist < 10 + noise * 22 + east * 44).astype(float), 3.0) > 0.5)   # (redondeada: sin picos)
+    drift = roof & (ndimage.gaussian_filter((dist < 10 + noise * 22 + east * east_k).astype(float), 3.0) > 0.5)   # (redondeada: sin picos)
     F.G[drift] = snow[drift]
     shade = ~drift & np.roll(drift, 2, axis=0) & roof; F.G[shade] = (F.G[shade] * 0.72).astype(np.uint8)   # (arriba, la nieve sombrea lo limpio)
     lip = drift & ~np.roll(drift, -1, axis=0) & roof; F.G[lip] = hexc("#eef3f9")   # (abajo, su filo de luz)
@@ -94,7 +96,8 @@ def roof_floor(cs, y0, plates, grates):                                         
 drift = roof_floor(ROOF, Y0, [(x0, y0 + T, x1, y1 + T) for x0, y0, x1, y1 in ((10, 10, 11, 12), (12, 11, 13, 12), (8, 14, 9, 16))],
                    [(x0, y0 + T, x1, y1 + T) for x0, y0, x1, y1 in ((8, 11, 9, 13), (10, 13, 13, 17))])
 F.prints |= {(x, y) for x, y in ROOF if drift[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.6}   # (deja huellas)
-roof_floor(ROOF_B, YT, ((8, 3, 10, 3), (11, 4, 12, 7), (6, 10, 7, 12), (11, 11, 13, 12), (3, 12, 4, 13)), ((3, 10, 5, 11), (8, 9, 10, 10), (13, 6, 14, 7)))
+roof_floor(ROOF_B, YT, ((8, 3, 10, 3), (11, 4, 12, 8), (6, 10, 7, 13), (11, 11, 13, 13), (3, 12, 4, 13)),   # (la de la B, como en MGS1: menos nieve
+           ((3, 10, 5, 11), (8, 10, 10, 11), (13, 6, 14, 7), (8, 12, 9, 13)), east_k=14)                     #   al este, que se vea su suelo)
 
 # la antena: el mastil de celosia y el plato crema de MGS1, mirando al cielo (concavo: lo de dentro, mas oscuro arriba a la izquierda; el
 # aro de acero con sus celdas; el alimentador en sus tres brazos), en su capa: al caer, el plugin usa el plato
@@ -135,8 +138,8 @@ FR = lambda x0, y0, x1, y1, c: ImageDraw.Draw(F.front).rectangle((x0, y0, x1 - 1
 XL, XR = X0, X1 - 5
 BL, BR = 5 * A - 1, 8 * A - 4                                                   # (los laterales del puente)
 def rails(top, bot, top_gap, bot_gap):                                           # la barandilla de una azotea, con el hueco del puente atras o delante
-    rail_gap = lambda RR, y, gap: (barandilla.rail_h_px(RR, XL + 1, BL + 4, y, False, False), barandilla.rail_h_px(RR, BR + 1, XR + 4, y, False, False)) if gap else barandilla.rail_h_px(RR, XL + 1, XR + 4, y, False, False)
-    rail_gap(R, top, top_gap); rail_gap(FR, bot, bot_gap)
+    rail_gap = lambda RR, y, gap, cap: (barandilla.rail_h_px(RR, XL + 1, BL + 4, y, False, cap), barandilla.rail_h_px(RR, BR + 1, XR + 4, y, cap, False)) if gap else barandilla.rail_h_px(RR, XL + 1, XR + 4, y, False, False)
+    rail_gap(R, top, top_gap, False); rail_gap(FR, bot, bot_gap, True)          # (el hueco del puente en la de la B, rematado con un poste a cada lado)
     for X, side in ((XL, "r"), (XR, "l")):
         barandilla.rail_v_px(R, X, top, bot - 11, bot - 5, False, False)
         barandilla.rail_v_px(R, X, top - 13, top, top, False, False); barandilla.corner_fix(R, X, top, "top", side)
@@ -196,25 +199,32 @@ R(px0 * A + 3, HY_ - 2, px0 * A + 7, HY_ + 10, "#5c4037"); R(px0 * A + 3, HY_ - 
 for k in range(0, 12, 3): R(px0 * A + 10 + 3 * k, HY_, px0 * A + 12 + 3 * k + (k % 2), HY_ + 1, "#f2f6fb")      # (algo de nieve encima)
 F.block(px0, py0, px1 - px0 + 1, py1 - py0 + 1)
 
-# la caja metalica (MGS1), de pie contra la barandilla: tapa nevada, frente con su marco y sus refuerzos
-bx0, by0, bx1, by1 = BOX; BX0, BY0, BX1, BY1 = bx0 * A + 3, by0 * A - 9, (bx1 + 1) * A - 3, (by1 + 1) * A - 2
-fr = Room.box3q(F, BX0, BY0, BX1, BY1, 11, "#dfe7f1", "#5e5a6c", "#3e3a4a", "#a29eb2", "#2b2836")
-R(BX0, BY0, BX1, BY0 + 2, "#f2f6fb")
-for bx in (BX0 + 1, BX1 - 4, (BX0 + BX1) // 2 - 1): R(bx, fr, bx + 3, BY1 - 1, "#6f6a80")
-R(BX0 + 1, fr + 12, BX1 - 1, fr + 15, "#6f6a80"); R(BX0 + 1, fr, BX1 - 1, fr + 2, "#7d788e"); R(BX0 + 1, BY1 - 3, BX1 - 1, BY1 - 1, "#4c485a")
-F.block(bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1)
+# la caja metalica (MGS1), de pie contra la barandilla: tapa nevada, frente con su marco y sus refuerzos (una en cada azotea)
+def metal_box(box):
+    bx0, by0, bx1, by1 = box; BX0, BY0, BX1, BY1 = bx0 * A + 3, by0 * A - 9, (bx1 + 1) * A - 3, (by1 + 1) * A - 2
+    fr = Room.box3q(F, BX0, BY0, BX1, BY1, 11, "#dfe7f1", "#5e5a6c", "#3e3a4a", "#a29eb2", "#2b2836")
+    R(BX0, BY0, BX1, BY0 + 2, "#f2f6fb")
+    for bx in (BX0 + 1, BX1 - 4, (BX0 + BX1) // 2 - 1): R(bx, fr, bx + 3, BY1 - 1, "#6f6a80")
+    R(BX0 + 1, fr + 12, BX1 - 1, fr + 15, "#6f6a80"); R(BX0 + 1, fr, BX1 - 1, fr + 2, "#7d788e"); R(BX0 + 1, BY1 - 3, BX1 - 1, BY1 - 1, "#4c485a")
+    F.block(bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1)
+metal_box(BOX); metal_box(BOX_B)
+def floor_vent(x, y):                                                           # rejilla de ventilacion pequena en el suelo (MGS1, en la azotea de la B): su
+    VX, VY = x * A + 3, y * A + 3                                               #   marco de acero con luz arriba, el hueco oscuro con sus lamas y nieve en el canto
+    R(VX - 1, VY - 1, VX + 11, VY + 11, "#3f4652"); R(VX - 1, VY - 1, VX + 11, VY, "#a9b4c3")
+    R(VX, VY, VX + 10, VY + 10, "#1b2026")
+    for yy in range(VY + 2, VY + 10, 3): R(VX + 1, yy, VX + 9, yy + 1, "#4a535f")
+    R(VX - 1, VY + 10, VX + 11, VY + 11, "#5d6676"); R(VX + 2, VY - 2, VX + 7, VY - 1, "#eef3f9")
+for v in VENTS_B: floor_vent(*v)
 
-# la Torre B (MGS1): la caseta alta con la puerta por la que se entra a la torre, en el frente, con su escalon
+# la Torre B (MGS1): la caseta alta con la puerta por la que se sale a la azotea (dentro acaba la escalerilla del +4: torreB_blocks.py), como la
+# de la A pero sin tarjeta: el hueco (la hoja es el evento)
 HX0, FT, HX1, HY1 = hut(HUT_B, 4)
-dx0, dx1, dy0 = (HX0 + HX1) // 2 - 12, (HX0 + HX1) // 2 + 12, HY1 - 20
-R(dx0 - 3, dy0 - 3, dx1 + 3, HY1, "#262c34"); R(dx0 - 2, dy0 - 2, dx1 + 2, HY1, "#7c8797"); R(dx0, dy0, dx1, HY1, "#39414d")
-for k, xa in enumerate((dx0, (dx0 + dx1) // 2 + 1)):                             # las dos hojas, con sus refuerzos
-    R(xa + 1, dy0 + 1, xa + 11, HY1, "#4a5361"); R(xa + 1, dy0 + 1, xa + 11, dy0 + 2, "#667080")
-    for yy in (dy0 + 5, dy0 + 13): R(xa + 2, yy, xa + 10, yy + 1, "#5d6776"); R(xa + 2, yy + 1, xa + 10, yy + 2, "#2c323c")
-R((dx0 + dx1) // 2, dy0, (dx0 + dx1) // 2 + 1, HY1, "#1f242c")
+bx, by = HUT_B_DOOR
+F.G[(by - 1) * A:(by + 1) * A, bx * A:(bx + 1) * A] = hexc("#1b2026")
 hut_end(HX0, FT, HX1, HY1)
 F.O(HX0, HUT_B[1] * A + 2, HX1, HY1, "#2a303a")
-R(dx0 - 2, HY1, dx1 + 2, HY1 + 3, "#98a3b0"); R(dx0 - 2, HY1, dx1 + 2, HY1 + 1, "#dfe6ef"); R(dx0 - 2, HY1 + 2, dx1 + 2, HY1 + 3, "#4a535f")
+F.block(HUT_B[0], HUT_B[1], HUT_B[2] - HUT_B[0] + 1, HUT_B[3] - HUT_B[1] + 1)
+HUT_B_GAP = F.door_gaps([HUT_B_DOOR])
 # la maquina de los dos hexagonos (MGS1): caja de acero sobre su bancada, con las dos tapas hexagonales juntas y aspas en el frente
 ux0, uy0, ux1, uy1 = UNIT; UX0, UY0, UX1, UY1 = ux0 * A + 3, uy0 * A, (ux1 + 1) * A - 3, (uy1 + 1) * A - 4
 fr = Room.box3q(F, UX0, UY0, UX1, UY1, 3 * A - 4, "#59636e", "#4a5361", "#2c323c", "#a9b4c3", "#20262e")
@@ -231,14 +241,17 @@ for xa in (UX0, (UX0 + UX1) // 2):                                              
     xb = xa + (UX1 - UX0) // 2 - 1
     R(xa + 2, fr + 2, xb - 1, UY1 - 3, "#2f3540"); d.line((xa + 3, fr + 3, xb - 2, UY1 - 4), fill=F.C("#667080"), width=2); d.line((xb - 2, fr + 3, xa + 3, UY1 - 4), fill=F.C("#667080"), width=2)
 R(UX0 + 2, UY0 + 1, UX1 - 2, UY0 + 2, "#f2f6fb")
+F.block(ux0, uy0, ux1 - ux0 + 1, uy1 - uy0 + 1)                                  # (no se rodea por detras: entera)
 px0, py0, px1, py1 = PIPES_B; PY_, PX_ = (py0 + 1) * A - 13, (px1 + 1) * A - 10   # las tuberias (MGS1): salen del suelo y se doblan hacia el sur
 F.shadow(px0 * A + 2, PY_ + 8, PX_ + 8, 5)
 pipe_h(px0 * A + 6, PX_ + 8, PY_); pipe_v(PX_, PY_ + 4, (py1 + 1) * A - 6)
 R(PX_ - 1, PY_ - 2, PX_ + 9, PY_ + 9, "#6b4c42"); R(PX_ - 1, PY_ - 2, PX_ + 9, PY_ - 1, "#b08e80"); R(PX_ - 1, PY_ + 8, PX_ + 9, PY_ + 9, "#322220")   # el codo
 R(px0 * A + 3, PY_ - 2, px0 * A + 7, PY_ + 10, "#5c4037"); R(px0 * A + 3, PY_ - 2, px0 * A + 7, PY_ - 1, "#b08e80"); R(px0 * A + 3, PY_ + 9, px0 * A + 7, PY_ + 10, "#322220")
 R(PX_ - 2, (py1 + 1) * A - 8, PX_ + 10, (py1 + 1) * A - 5, "#5c4037"); R(PX_ - 2, (py1 + 1) * A - 8, PX_ + 10, (py1 + 1) * A - 7, "#b08e80")
+F.block(px0, py0, px1 - px0 + 1, py1 - py0 + 1)
 
 WALK = ((ROOF | STUMP) - F.blocked - set(HUT_GAP)) | {HUT_DOOR}
+WALK_B = (ROOF_B - F.blocked - set(HUT_B_GAP)) | {HUT_B_DOOR}                  # la azotea de la B (se llega por su caseta)
 RAILS = [[x, NORTH - 1] for x, y in sorted(WALK) if y == NORTH and (x, NORTH - 1) not in WALK] + [[x, LEDGE[1] - 1] for x, y in sorted(STUMP) if y == LEDGE[1]]
 #                                                                                  donde se ata la cuerda: todo el borde de arriba que se pisa, con la cornisa del puente
 ground = mask(WALK | BRIDGE | ROOF_B)
@@ -298,10 +311,10 @@ gsw = {f"roto_{x}_{y}_g": (x, y, tile(DMG_G, x, y).copy()) for x, y in changed}
 osw = {f"roto_{x}_{y}_o": (x, y, Image.fromarray(tile(DMG_O, x, y).copy())) for x, y in changed}
 PREV = Image.fromarray(DMG_G).convert("RGBA"); PREV.alpha_composite(Image.fromarray(DMG_O)); PREV.alpha_composite(F.front)
 F.G[:] = G0; F.obj.paste(O0)
-n = F.save("torrea_tejado", "Shadow Moses Torre A Tejado", WALK, swaps=osw, gswaps=gsw)
+n = F.save("torrea_tejado", "Shadow Moses Torre A Tejado", WALK | WALK_B, swaps=osw, gswaps=gsw)
 ex = json.load(open(OUT + "torrea_tejado_blocks.json"))["extra"]
 down = [[x, y, ex[f"roto_{x}_{y}_g"], None, ex[f"roto_{x}_{y}_o"]] for x, y in changed]
-json.dump({"door": list(HUT_DOOR), "rails": RAILS, "ledge": list(LEDGE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
+json.dump({"door": list(HUT_DOOR), "door_b": list(HUT_B_DOOR), "rails": RAILS, "ledge": list(LEDGE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
 PREV.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(OUT + "torrea_tejado_roto_preview.png")
 if "--install" in sys.argv:                                                      # (el plato, para la escena; y el vacio, para fuera del mapa)
     os.makedirs("game/Graphics/Panoramas", exist_ok=True)

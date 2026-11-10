@@ -183,6 +183,26 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Weather = MGColdSnow,100
   BattleBack = torre
   MapPosition = 0,13,6
+  #-------------------------------
+  [105]   # Comm Tower B
+  Name = Torre de comunicaciones B
+  Outdoor = false
+  ShowArea = true
+  BattleBack = torre
+  MapPosition = 0,12,6
+  #-------------------------------
+  [106]   # Comm Tower B Stairs
+  Name = Torre de comunicaciones B
+  Outdoor = false
+  ShowArea = false
+  BattleBack = torre
+  MapPosition = 0,12,6
+  #-------------------------------
+  [107]   # Comm Tower B Medical Tent
+  Name = Carpa médica
+  Outdoor = false
+  ShowArea = false
+  MapPosition = 0,12,6
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -548,6 +568,14 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       25,GEODUDE,14,16
       25,KLINK,14,16
       20,ARON,14,16
+  #-------------------------------
+  [106] # Comm Tower B Stairs (sin soldados: salvajes de antenas y electricidad, que se ven por el mapa; Rotom, el raro)
+  Cave,8
+      30,MAGNEMITE,29,31
+      25,VOLTORB,29,31
+      20,ELEKID,29,31
+      20,MAGNETON,31,32
+      5,ROTOM,31
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas
@@ -716,6 +744,14 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   Flags = KeyItem
   Description = Cuerda larga y resistente, con su mosquetón. Sirve para bajar haciendo rápel.
+  #-------------------------------
+  [STINGER]
+  Name = Stinger
+  NamePlural = Stinger
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = Lanzamisiles portátil con guía por infrarrojos. Un arma eficaz contra el Hind... aunque esto sea un juego de Pokémon.
   #-------------------------------
   [CAMERA]
   Name = Cámara

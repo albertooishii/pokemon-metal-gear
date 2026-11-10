@@ -569,3 +569,23 @@ ShowArea = true
 Weather = MGColdSnow,100
 BattleBack = torre
 MapPosition = 0,13,6
+#-------------------------------
+[105]   # Comm Tower B
+Name = Torre de comunicaciones B
+Outdoor = false
+ShowArea = true
+BattleBack = torre
+MapPosition = 0,12,6
+#-------------------------------
+[106]   # Comm Tower B Stairs
+Name = Torre de comunicaciones B
+Outdoor = false
+ShowArea = false
+BattleBack = torre
+MapPosition = 0,12,6
+#-------------------------------
+[107]   # Comm Tower B Medical Tent
+Name = Carpa médica
+Outdoor = false
+ShowArea = false
+MapPosition = 0,12,6

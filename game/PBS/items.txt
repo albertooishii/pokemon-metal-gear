@@ -6867,6 +6867,14 @@ Price = 0
 Flags = KeyItem
 Description = Cuerda larga y resistente, con su mosquetón. Sirve para bajar haciendo rápel.
 #-------------------------------
+[STINGER]
+Name = Stinger
+NamePlural = Stinger
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Lanzamisiles portátil con guía por infrarrojos. Un arma eficaz contra el Hind... aunque esto sea un juego de Pokémon.
+#-------------------------------
 [CAMERA]
 Name = Cámara
 NamePlural = Cámaras

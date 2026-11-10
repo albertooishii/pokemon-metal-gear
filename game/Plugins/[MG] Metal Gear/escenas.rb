@@ -326,6 +326,15 @@ module MGScene
   # que pueda luchar): el que se ve en el mapa tras un combate de escena (la emboscada de la puerta 6)
   def last_out = (@last_out if @last_out && !@last_out.fainted? && $player.party.include?(@last_out)) || $player.first_able_pokemon
   def last_out=(pkmn); @last_out = pkmn; end
+  def appear(id, secs = 0.6)                                                  # al reves: aparece poco a poco (Otacon, quitandose el camuflaje optico)
+    e = ev(id) or return
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min; e.opacity = 255 * k
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+  end
   def vanish(id, secs = 0.6)                                                  # se desvanece (los caidos, como en MGS1) y desaparece
     e = ev(id) or return
     t0 = System.uptime

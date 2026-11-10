@@ -11,8 +11,9 @@ Con --install, los copia a game/Graphics/Characters."""
 import shutil, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, "tools")
-import icono_camara
+import icono_camara, icono_stinger
 CAMERA_V = "A"
+STINGER_V = "C"                                                                 # (la del icono del Stinger: tools/icono_stinger.py)
 def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 def lerp(a, b, f): a, b = hexc(a), hexc(b); return tuple(int(p * (1 - f) + q * f) for p, q in zip(a, b))
 FW, FH = 64, 32
@@ -116,6 +117,13 @@ def frame(stage, inside, dx=0, lid=OLIVE):                                      
         for dy, row in enumerate(MINI):
             for dx, ch in enumerate(row):
                 if ch in C: R(cx0 + dx, cy0 + dy, cx0 + dx + 1, cy0 + dy + 1, C[ch][:3] + (255,))
+    if stage == 3 and inside == "stinger":                                      # el Stinger (el de su icono), tumbado: el tubo con la luz arriba,
+        o, dk, md, ml, lt = icono_stinger.TUBES[STINGER_V]; st = icono_stinger.STEEL   #   los aros, la boca oscura a la derecha y la mira de acero encima
+        tx0, tx1, ty = X0 + 3, X1 - 3, Y0 + 3
+        for k, c in enumerate((o, lt, ml, md, dk, o)): R(tx0, ty + k, tx1, ty + k + 1, c + (255,))
+        for rx in (tx0, tx1 - 3): R(rx, ty, rx + 3, ty + 6, o + (255,)); R(rx + 1, ty + 1, rx + 2, ty + 5, md + (255,))   # los aros
+        R(tx1 - 1, ty + 2, tx1, ty + 4, o + (255,))
+        R(tx0 + 14, ty - 2, tx0 + 20, ty + 1, st[2] + (255,)); R(tx0 + 14, ty - 2, tx0 + 20, ty - 1, st[3] + (255,)); R(tx0 + 18, ty - 1, tx0 + 20, ty, (150, 200, 210, 255))   # la mira
     lh = {1: 4, 2: 8, 3: 11}[stage]                                             # la tapa, levantandose hacia atras (se ve su cara de dentro)
     R(X0, Y0 - lh, X1, Y0 + 1, lid["mid"]); R(X0, Y0 - lh, X1, Y0 - lh + 1, lid["lit"])
     R(X0 + 1, Y0 - lh + 2, X1 - 1, Y0, lid["in"])
@@ -125,7 +133,7 @@ def frame(stage, inside, dx=0, lid=OLIVE):                                      
 # chest_vial: la caja centrada en la casilla del evento (dx 8), no entre dos casillas (carpa medica, bajo la cruz roja)
 for name, inside, dx, lid in [] if __name__ != "__main__" else (("chest_ammo", "box", 0, OLIVE), ("chest_goggles", "goggles", 0, OLIVE), ("chest_c4", "c4", 0, OLIVE),
                               ("chest_vial", "vial", 8, OLIVE), ("chest_detector", "detector", 0, OLIVE), ("chest_telescope", "telescope", 0, OLIVE),
-                              ("chest_rope", "rope", 0, OLIVE), ("chest_camera", "camera", 0, OLIVE), ("chest_empty", None, 0, OLIVE), ("chest_empty_c", None, 8, OLIVE), ("chest_snake", "suit_balls", 0, RED), ("chest_snake_empty", None, 0, RED)):   # (vacia: ya cogido;
+                              ("chest_rope", "rope", 0, OLIVE), ("chest_camera", "camera", 0, OLIVE), ("chest_stinger", "stinger", 0, OLIVE), ("chest_empty", None, 0, OLIVE), ("chest_empty_c", None, 8, OLIVE), ("chest_snake", "suit_balls", 0, RED), ("chest_snake_empty", None, 0, RED)):   # (vacia: ya cogido;
                                                                                                                                     #   la de Snake: su traje y sus Poke Ball)
     sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
     for row, stage in enumerate((0, 1, 2, 3)):                                  # abajo, izquierda, derecha, arriba

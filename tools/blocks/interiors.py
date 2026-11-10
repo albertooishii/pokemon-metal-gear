@@ -200,94 +200,98 @@ s.save("store")
 # =============================== CARPA MEDICA (mapa 81) ===============================
 # 9x10: lona por dentro, tarima de madera (suelo x1..7, filas 2..7). PC de Pokemon B/N (tileset Gen 5
 # de Akizakura16, Shiney570 y UltimoSpriter, reducido a x1 sin perder pixeles), el catre donde se cura al equipo y el maletin del Vial.
-# Salida: felpudo en (4-5, 7), se sale pulsando abajo.
+# Salida: felpudo en (4-5, 7), se sale pulsando abajo. La misma carpa, en el +4 de la Torre B (mapa 107).
 def bw_asset(name):                                         # el arte de B/N ya va a x2: se toma un pixel de cada bloque de 2x2
     return Image.fromarray(np.asarray(Image.open(f"referencias/bw_tilesets/{name}.png").convert("RGBA"))[::2, ::2].copy())
-c = Room(9, 10); R = c.R
-def foot_shadow(x0, y, x1, h=4):                             # sombra pegada a la base del objeto, de bordes suaves
-    m = Image.new("RGBA", (x1 - x0 + 4, h + 2), (0, 0, 0, 0)); md = ImageDraw.Draw(m)
-    md.rounded_rectangle((0, 0, x1 - x0 + 3, h + 1), 3, fill=(8, 12, 22, 50)); md.rounded_rectangle((1, 0, x1 - x0 + 2, h), 2, fill=(8, 12, 22, 105))
-    c.obj.alpha_composite(m, (x0, y))
-PLANK = np.zeros((64, 64, 3), np.uint8)
-n = dither_levels(0.3 + periodic(64, 95, ((6, 1.0), (2, 0.3))) * 0.4, 3, 0.25)
-for yy in range(64):
-    k = yy // 8; base = ramp("#6c6453", "#6f6757", "#736b5b") if k % 2 else ramp("#696251", "#6c6555", "#706858")
-    PLANK[yy] = base[n[yy]]
-    if yy % 8 == 7: PLANK[yy] = hexc("#575043")
-    if yy % 8 == 0: PLANK[yy] = hexc("#7a7264")
-for k in range(0, 8, 2):                                    # alguna testa, al tresbolillo
-    x = (k * 19 + 40) % 64; PLANK[k * 8 + 1:k * 8 + 7, x] = hexc("#5c5546")
-c.floor(1, 2, 7, 7, PLANK)
-CANVAS, CANVAS_L, CANVAS_D = "#5d6449", "#6c7356", "#454b35"
-# lona del fondo vista de frente: arriba el faldon del tejado por dentro (en sombra), abajo la pared; postes de madera
-for k, yy in enumerate(range(0, A)): R(0, yy, 9 * A, yy + 1, tuple(int(a * (1 - k / 16) + b * k / 16) for a, b in zip(hexc("#3a3f2d"), hexc("#4a503a"))))
-R(0, A - 2, 9 * A, A, "#2f3324"); R(0, A, 9 * A, 2 * A, CANVAS)
-for fx in range(8, 9 * A, 16): R(fx, A + 1, fx + 3, 2 * A - 3, CANVAS_L); R(fx + 3, A + 1, fx + 4, 2 * A - 3, CANVAS_D)   # pliegues
-R(0, 2 * A - 4, 9 * A, 2 * A, CANVAS_D)
-for px_ in (A + 2, 8 * A - 5):                              # postes de las esquinas
-    R(px_, 0, px_ + 3, 2 * A, "#7a6a50"); R(px_, 0, px_ + 1, 2 * A, "#94836a"); R(px_ + 2, 0, px_ + 3, 2 * A, "#54483a")
-R(A, 2 * A, 8 * A, 2 * A + 5, (8, 12, 22, 110))                                            # sombra de la pared del fondo
-# bandera con la cruz roja en el fondo
-BX, BY = 4 * A + 1, 3
-R(BX - 1, BY - 1, BX + 15, BY + 14, "#8f9276"); R(BX, BY, BX + 14, BY + 13, "#d9d7c8"); R(BX, BY + 12, BX + 14, BY + 13, "#b9b7a6")
-R(BX + 6, BY + 2, BX + 9, BY + 11, "#a3423a"); R(BX + 2, BY + 5, BX + 13, BY + 8, "#a3423a"); R(BX + 6, BY + 10, BX + 9, BY + 11, "#7a2f2a")
-# lonas laterales vistas desde arriba (faldon por dentro), borde interior en sombra
-for x0 in (0, 8):
-    R(x0 * A, 2 * A, (x0 + 1) * A, 8 * A + 8, CANVAS)
-    for yy in range(2 * A + 6, 8 * A + 2, 14): R(x0 * A, yy, (x0 + 1) * A, yy + 2, CANVAS_L); R(x0 * A, yy + 2, (x0 + 1) * A, yy + 3, CANVAS_D)
-    R(x0 * A + (A - 3 if x0 == 0 else 0), 2 * A, x0 * A + (A if x0 == 0 else 3), 8 * A + 8, "#363b2a")
-    R(x0 * A, 8 * A + 7, (x0 + 1) * A, 8 * A + 8, CANVAS_D)
-    c.block(x0, 0, 1, 10)
-c.block(1, 0, 7, 2)
-# lona de abajo (solo se ve su canto) con la entrada abierta y sus solapas recogidas a los lados. Como en Pokemon, la
-# salida es el felpudo de la ultima fila de suelo; justo debajo ya se ve el negro de fuera y se sale pulsando abajo
-# (lona fina: media casilla; lo que da fuera del mapa, negro)
-for x0_, x1_ in ((A, 4 * A), (6 * A, 8 * A)):
-    R(x0_, 8 * A, x1_, 8 * A + 8, CANVAS); R(x0_, 8 * A, x1_, 8 * A + 2, CANVAS_L); R(x0_, 8 * A + 7, x1_, 8 * A + 8, CANVAS_D)
-for fx in (4 * A - 3, 6 * A): R(fx, 8 * A, fx + 3, 8 * A + 8, "#7e8664"); R(fx + (2 if fx < 4 * A else 0), 8 * A, fx + (3 if fx < 4 * A else 1), 8 * A + 8, "#4e543c")
-c.block(1, 8, 7, 1)
-MX0, MY0, MX1, MY1 = 4 * A + 1, 7 * A + 8, 6 * A - 1, 8 * A + 8                    # felpudo de salida, dos de ancho: mitad dentro, mitad en el hueco
-R(MX0, MY0, MX1, MY1, "#8a8f7e"); R(MX0 + 2, MY0 + 2, MX1 - 2, MY1 - 2, "#a3a893")
-for yy in range(MY0 + 4, MY1 - 3, 3): R(MX0 + 3, yy, MX1 - 3, yy + 1, "#8e937f")
-R(MX0, MY1 - 2, MX1, MY1, "#62675a")
-# PC (B/N) en (6, 2)
-pc = bw_asset("bw_pc"); px_, py_ = 6 * A + (A - pc.width) // 2, 3 * A - 1 - pc.height
-foot_shadow(px_ + 4, 3 * A - 3, px_ + 13, 3)
-c.obj.alpha_composite(pc, (px_, py_)); c.block(6, 2, 1, 1)
-# el maletin del Vial (evento chest_vial en (4, 2), la caja centrada bajo la cruz roja: asoma media casilla a cada lado)
-foot_shadow(4 * A - 7, 3 * A - 2, 5 * A + 6, 4); c.block(3, 2, 3, 1)
-# catre militar plegable (referencias/catre_militar.webp; aqui se cura al equipo), en horizontal y pegado a la esquina,
-# en 3/4: lona verde oliva (luz arriba, cede en el centro) cuyo costado en sombra envuelve el larguero, barras de aluminio
-# en los extremos, manta enrollada a los pies y tres aspas de patas vistas de lado (como de verdad: la pata de delante
-# entera y la de atras, mas corta, asomando detras), con el hueco en sombra y su sombra en el suelo.
-def camp_cot():
-    W, H = 32, 24; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    def C(c): return hexc(c) + (255,) if isinstance(c, str) else c
-    def R(x0, y0, x1, y1, c): d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=C(c))
-    X0, X1 = 2, 30; Y0, TOPB, FB, Y1 = 2, 10, 14, 22                   # lona arriba / costado de la lona / suelo
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
-    sd.rounded_rectangle((X0, Y1 - 3, X1, Y1 + 1), 2, fill=(8, 12, 22, 70)); sd.rectangle((X0 + 2, FB, X1 - 3, Y1 - 1), fill=(8, 12, 22, 110))
-    im.alpha_composite(sh)
-    MET, MET_L, MET_D = "#9ba4a9", "#c6cdd0", "#6b7479"
-    XM = (X0 + X1) // 2
-    for lx in (X0 + 1, XM - 1, X1 - 4):
-        R(lx + 2, FB, lx + 3, Y1 - 5, "#5d666b"); R(lx + 1, Y1 - 6, lx + 4, Y1 - 5, "#4a5156")   # pata de atras y su pie
-        R(lx, FB - 1, lx + 2, Y1, MET); R(lx, FB - 1, lx + 1, Y1, MET_L)                        # pata de delante
-        R(lx - 1, Y1 - 1, lx + 3, Y1, "#4a5156")                                                 # pie
-        R(lx, FB + 1, lx + 3, FB + 2, MET_D)                                                    # cruce del aspa
-    for k in range(Y0, TOPB):                                                                    # lona: mas clara arriba
-        f = (k - Y0) / (TOPB - Y0); R(X0, k, X1, k + 1, tuple(int(a * (1 - f) + b * f) for a, b in zip(hexc("#929b74"), hexc("#757e59"))) + (255,))
-    R(X0 + 6, Y0 + 3, X1 - 6, Y0 + 6, "#7f8862"); R(X0 + 8, Y0 + 4, X1 - 8, Y0 + 5, "#78815c")   # la lona cede en el centro
-    R(X0, TOPB, X1, FB, "#5f684a"); R(X0, TOPB, X1, TOPB + 1, "#6e7756"); R(X0, FB - 1, X1, FB, "#4b5339")   # costado
-    R(X0 + 3, FB, X1 - 3, FB + 1, MET_D)                                                        # larguero bajo la lona
-    for ex in (X0 - 1, X1 - 1):                                                                  # barras de los extremos
-        R(ex, Y0 + 1, ex + 2, FB, MET); R(ex, Y0 + 1, ex + 1, FB, MET_L); R(ex, FB - 1, ex + 2, FB, MET_D)
-    R(X1 - 9, Y0 + 1, X1 - 3, TOPB + 2, "#6a6f55"); R(X1 - 9, Y0 + 1, X1 - 3, Y0 + 3, "#858b6c"); R(X1 - 9, TOPB, X1 - 3, TOPB + 2, "#535842")   # manta
-    for xx in (X1 - 7, X1 - 5): R(xx, Y0 + 1, xx + 1, TOPB + 2, "#5b6049")
-    d.line((X0, Y0 - 1, X1 - 1, Y0 - 1), fill=C("#3c4232"))                                     # contorno (oliva oscuro)
-    for ex in (X0 - 2, X1 + 1): d.line((ex, Y0 + 1, ex, FB - 1), fill=C("#3c4232"))
-    d.point((X0 - 1, Y0), fill=C("#3c4232")); d.point((X1, Y0), fill=C("#3c4232"))
-    return im
-c.obj.alpha_composite(camp_cot(), (A, 2 * A - 1)); c.block(1, 2, 2, 1)                         # contra la lona del fondo y la izquierda;
-# solo bloquea la fila de la lona: las patas quedan en la de abajo y Snake se pone delante (tapandolas)
-c.save("tent")
+def tent(name, vial_case=True):                              # (vial_case: con el sitio del maletin del Vial; sin el, la de la Torre B,
+                                                            #   con el Vial extra en una Poke Ball)
+    c = Room(9, 10); R = c.R
+    def foot_shadow(x0, y, x1, h=4):                             # sombra pegada a la base del objeto, de bordes suaves
+        m = Image.new("RGBA", (x1 - x0 + 4, h + 2), (0, 0, 0, 0)); md = ImageDraw.Draw(m)
+        md.rounded_rectangle((0, 0, x1 - x0 + 3, h + 1), 3, fill=(8, 12, 22, 50)); md.rounded_rectangle((1, 0, x1 - x0 + 2, h), 2, fill=(8, 12, 22, 105))
+        c.obj.alpha_composite(m, (x0, y))
+    PLANK = np.zeros((64, 64, 3), np.uint8)
+    n = dither_levels(0.3 + periodic(64, 95, ((6, 1.0), (2, 0.3))) * 0.4, 3, 0.25)
+    for yy in range(64):
+        k = yy // 8; base = ramp("#6c6453", "#6f6757", "#736b5b") if k % 2 else ramp("#696251", "#6c6555", "#706858")
+        PLANK[yy] = base[n[yy]]
+        if yy % 8 == 7: PLANK[yy] = hexc("#575043")
+        if yy % 8 == 0: PLANK[yy] = hexc("#7a7264")
+    for k in range(0, 8, 2):                                    # alguna testa, al tresbolillo
+        x = (k * 19 + 40) % 64; PLANK[k * 8 + 1:k * 8 + 7, x] = hexc("#5c5546")
+    c.floor(1, 2, 7, 7, PLANK)
+    CANVAS, CANVAS_L, CANVAS_D = "#5d6449", "#6c7356", "#454b35"
+    # lona del fondo vista de frente: arriba el faldon del tejado por dentro (en sombra), abajo la pared; postes de madera
+    for k, yy in enumerate(range(0, A)): R(0, yy, 9 * A, yy + 1, tuple(int(a * (1 - k / 16) + b * k / 16) for a, b in zip(hexc("#3a3f2d"), hexc("#4a503a"))))
+    R(0, A - 2, 9 * A, A, "#2f3324"); R(0, A, 9 * A, 2 * A, CANVAS)
+    for fx in range(8, 9 * A, 16): R(fx, A + 1, fx + 3, 2 * A - 3, CANVAS_L); R(fx + 3, A + 1, fx + 4, 2 * A - 3, CANVAS_D)   # pliegues
+    R(0, 2 * A - 4, 9 * A, 2 * A, CANVAS_D)
+    for px_ in (A + 2, 8 * A - 5):                              # postes de las esquinas
+        R(px_, 0, px_ + 3, 2 * A, "#7a6a50"); R(px_, 0, px_ + 1, 2 * A, "#94836a"); R(px_ + 2, 0, px_ + 3, 2 * A, "#54483a")
+    R(A, 2 * A, 8 * A, 2 * A + 5, (8, 12, 22, 110))                                            # sombra de la pared del fondo
+    # bandera con la cruz roja en el fondo
+    BX, BY = 4 * A + 1, 3
+    R(BX - 1, BY - 1, BX + 15, BY + 14, "#8f9276"); R(BX, BY, BX + 14, BY + 13, "#d9d7c8"); R(BX, BY + 12, BX + 14, BY + 13, "#b9b7a6")
+    R(BX + 6, BY + 2, BX + 9, BY + 11, "#a3423a"); R(BX + 2, BY + 5, BX + 13, BY + 8, "#a3423a"); R(BX + 6, BY + 10, BX + 9, BY + 11, "#7a2f2a")
+    # lonas laterales vistas desde arriba (faldon por dentro), borde interior en sombra
+    for x0 in (0, 8):
+        R(x0 * A, 2 * A, (x0 + 1) * A, 8 * A + 8, CANVAS)
+        for yy in range(2 * A + 6, 8 * A + 2, 14): R(x0 * A, yy, (x0 + 1) * A, yy + 2, CANVAS_L); R(x0 * A, yy + 2, (x0 + 1) * A, yy + 3, CANVAS_D)
+        R(x0 * A + (A - 3 if x0 == 0 else 0), 2 * A, x0 * A + (A if x0 == 0 else 3), 8 * A + 8, "#363b2a")
+        R(x0 * A, 8 * A + 7, (x0 + 1) * A, 8 * A + 8, CANVAS_D)
+        c.block(x0, 0, 1, 10)
+    c.block(1, 0, 7, 2)
+    # lona de abajo (solo se ve su canto) con la entrada abierta y sus solapas recogidas a los lados. Como en Pokemon, la
+    # salida es el felpudo de la ultima fila de suelo; justo debajo ya se ve el negro de fuera y se sale pulsando abajo
+    # (lona fina: media casilla; lo que da fuera del mapa, negro)
+    for x0_, x1_ in ((A, 4 * A), (6 * A, 8 * A)):
+        R(x0_, 8 * A, x1_, 8 * A + 8, CANVAS); R(x0_, 8 * A, x1_, 8 * A + 2, CANVAS_L); R(x0_, 8 * A + 7, x1_, 8 * A + 8, CANVAS_D)
+    for fx in (4 * A - 3, 6 * A): R(fx, 8 * A, fx + 3, 8 * A + 8, "#7e8664"); R(fx + (2 if fx < 4 * A else 0), 8 * A, fx + (3 if fx < 4 * A else 1), 8 * A + 8, "#4e543c")
+    c.block(1, 8, 7, 1)
+    MX0, MY0, MX1, MY1 = 4 * A + 1, 7 * A + 8, 6 * A - 1, 8 * A + 8                    # felpudo de salida, dos de ancho: mitad dentro, mitad en el hueco
+    R(MX0, MY0, MX1, MY1, "#8a8f7e"); R(MX0 + 2, MY0 + 2, MX1 - 2, MY1 - 2, "#a3a893")
+    for yy in range(MY0 + 4, MY1 - 3, 3): R(MX0 + 3, yy, MX1 - 3, yy + 1, "#8e937f")
+    R(MX0, MY1 - 2, MX1, MY1, "#62675a")
+    # PC (B/N) en (6, 2)
+    pc = bw_asset("bw_pc"); px_, py_ = 6 * A + (A - pc.width) // 2, 3 * A - 1 - pc.height
+    foot_shadow(px_ + 4, 3 * A - 3, px_ + 13, 3)
+    c.obj.alpha_composite(pc, (px_, py_)); c.block(6, 2, 1, 1)
+    # el maletin del Vial (evento chest_vial en (4, 2), la caja centrada bajo la cruz roja: asoma media casilla a cada lado)
+    if vial_case: foot_shadow(4 * A - 7, 3 * A - 2, 5 * A + 6, 4); c.block(3, 2, 3, 1)
+    # catre militar plegable (referencias/catre_militar.webp; aqui se cura al equipo), en horizontal y pegado a la esquina,
+    # en 3/4: lona verde oliva (luz arriba, cede en el centro) cuyo costado en sombra envuelve el larguero, barras de aluminio
+    # en los extremos, manta enrollada a los pies y tres aspas de patas vistas de lado (como de verdad: la pata de delante
+    # entera y la de atras, mas corta, asomando detras), con el hueco en sombra y su sombra en el suelo.
+    def camp_cot():
+        W, H = 32, 24; im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        def C(c): return hexc(c) + (255,) if isinstance(c, str) else c
+        def R(x0, y0, x1, y1, c): d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=C(c))
+        X0, X1 = 2, 30; Y0, TOPB, FB, Y1 = 2, 10, 14, 22                   # lona arriba / costado de la lona / suelo
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
+        sd.rounded_rectangle((X0, Y1 - 3, X1, Y1 + 1), 2, fill=(8, 12, 22, 70)); sd.rectangle((X0 + 2, FB, X1 - 3, Y1 - 1), fill=(8, 12, 22, 110))
+        im.alpha_composite(sh)
+        MET, MET_L, MET_D = "#9ba4a9", "#c6cdd0", "#6b7479"
+        XM = (X0 + X1) // 2
+        for lx in (X0 + 1, XM - 1, X1 - 4):
+            R(lx + 2, FB, lx + 3, Y1 - 5, "#5d666b"); R(lx + 1, Y1 - 6, lx + 4, Y1 - 5, "#4a5156")   # pata de atras y su pie
+            R(lx, FB - 1, lx + 2, Y1, MET); R(lx, FB - 1, lx + 1, Y1, MET_L)                        # pata de delante
+            R(lx - 1, Y1 - 1, lx + 3, Y1, "#4a5156")                                                 # pie
+            R(lx, FB + 1, lx + 3, FB + 2, MET_D)                                                    # cruce del aspa
+        for k in range(Y0, TOPB):                                                                    # lona: mas clara arriba
+            f = (k - Y0) / (TOPB - Y0); R(X0, k, X1, k + 1, tuple(int(a * (1 - f) + b * f) for a, b in zip(hexc("#929b74"), hexc("#757e59"))) + (255,))
+        R(X0 + 6, Y0 + 3, X1 - 6, Y0 + 6, "#7f8862"); R(X0 + 8, Y0 + 4, X1 - 8, Y0 + 5, "#78815c")   # la lona cede en el centro
+        R(X0, TOPB, X1, FB, "#5f684a"); R(X0, TOPB, X1, TOPB + 1, "#6e7756"); R(X0, FB - 1, X1, FB, "#4b5339")   # costado
+        R(X0 + 3, FB, X1 - 3, FB + 1, MET_D)                                                        # larguero bajo la lona
+        for ex in (X0 - 1, X1 - 1):                                                                  # barras de los extremos
+            R(ex, Y0 + 1, ex + 2, FB, MET); R(ex, Y0 + 1, ex + 1, FB, MET_L); R(ex, FB - 1, ex + 2, FB, MET_D)
+        R(X1 - 9, Y0 + 1, X1 - 3, TOPB + 2, "#6a6f55"); R(X1 - 9, Y0 + 1, X1 - 3, Y0 + 3, "#858b6c"); R(X1 - 9, TOPB, X1 - 3, TOPB + 2, "#535842")   # manta
+        for xx in (X1 - 7, X1 - 5): R(xx, Y0 + 1, xx + 1, TOPB + 2, "#5b6049")
+        d.line((X0, Y0 - 1, X1 - 1, Y0 - 1), fill=C("#3c4232"))                                     # contorno (oliva oscuro)
+        for ex in (X0 - 2, X1 + 1): d.line((ex, Y0 + 1, ex, FB - 1), fill=C("#3c4232"))
+        d.point((X0 - 1, Y0), fill=C("#3c4232")); d.point((X1, Y0), fill=C("#3c4232"))
+        return im
+    c.obj.alpha_composite(camp_cot(), (A, 2 * A - 1)); c.block(1, 2, 2, 1)                         # contra la lona del fondo y la izquierda;
+    # solo bloquea la fila de la lona: las patas quedan en la de abajo y Snake se pone delante (tapandolas)
+    c.save(name)
+tent("tent")
+tent("torreb_carpa", vial_case=False)                       # (la del +4 de la Torre B: torreB_events.rb)

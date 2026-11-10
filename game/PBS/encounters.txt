@@ -362,3 +362,11 @@ Cave,8
     25,GEODUDE,14,16
     25,KLINK,14,16
     20,ARON,14,16
+#-------------------------------
+[106] # Comm Tower B Stairs (sin soldados: salvajes de antenas y electricidad, que se ven por el mapa; Rotom, el raro)
+Cave,8
+    30,MAGNEMITE,29,31
+    25,VOLTORB,29,31
+    20,ELEKID,29,31
+    20,MAGNETON,31,32
+    5,ROTOM,31

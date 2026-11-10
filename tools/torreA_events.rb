@@ -17,6 +17,7 @@ require_relative "dock_events"            # guard, camera
 require_relative "cueva_events"           # PASILLO
 require "json"
 TORRE_BASE, TORRE_PISOS, TORRE_TEJADO, FACHADA = 101, 102, 103, 104
+TORRE_B, TORRE_B_PISOS = 105, 106                                 # la Torre B: la planta de la pasarela y los pisos (torreB_events.rb)
 SW_TA_DOOR6 = 211                                                # la puerta de nivel 6 de la base, abierta
 SW_TAT_DOWN = 215                                                # el puente y la antena, destrozados (el Hind sigue ahi)
 SW_TA_ICE, SW_TAF_HIND = 216, 217                                # la puerta helada, sin el hielo (C4); el Hind, en la pasarela
@@ -36,6 +37,8 @@ TAP = JSON.parse(File.read("work/blocks/torrea_pisos_points.json"))
 TAT = JSON.parse(File.read("work/blocks/torrea_tejado_points.json"))
 TAH = JSON.parse(File.read("work/blocks/torrea_caseta_points.json"))
 TAF = JSON.parse(File.read("work/blocks/fachada_points.json"))
+TBP = JSON.parse(File.read("work/blocks/torreb_pasarela_points.json"))
+TBF = JSON.parse(File.read("work/blocks/torreb_pisos_points.json"))
 PASILLO_DOOR6 = JSON.parse(File.read("work/blocks/pasillo_points.json"))["door6"]   # la puerta 6 del Pasillo (x, pie)
 ICE_EV = 38                                                      # la puerta helada
 
@@ -189,8 +192,11 @@ def torrea_tejado_events
       }, proc { whisper "Snake", "Si tuviese una cuerda..." })
     })])
   end
-  ev[20] = event(20, "Hind D", *hind, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAT_DOWN)])
+  ev[20] = event(20, "Hind D", *hind, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAT_DOWN),
+                                       page(switch: SW_TA_RAPPEL)])   # (tras el rapel ya no esta: vuelve en la azotea de la B)
   ev[21] = event(21, "Morro", hind[0], hind[1] - 1, [page])       # (sin dibujo: a la altura de la cabina; de ahi salen los misiles)
+  bx, by = TAT["door_b"]; hx, hy = TBF["hut"]["door"]             # la puerta de la caseta de la B (sin tarjeta): dentro, la escalerilla del +4
+  ev[8] = event(8, "Puerta", bx, by, [page(graphic: "door_b1", dir: 2, list: cmds { door_enter(TORRE_B_PISOS, hx, hy - 3, 8, animated: true) })])
   ev
 end
 
@@ -246,6 +252,11 @@ def fachada_events
   })
   ev[20] = event(20, "Hind D", 12, foot + 17, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
   ev[21] = event(21, "Morro", 12, foot + 17, [page])               # (sin dibujo: de ahi salen las rafagas)
-  TAF["exit"].each_with_index { |(x, y), i| ev[8 + i] = event(8 + i, "Salida", x, y + 1, [page(list: cmds { say "(La Torre B, en la siguiente tanda.)" })]) }
+  TAF["exit"].each_with_index do |(x, y), i|                     # la puerta de la Torre B (por fuera la camara mira al reves: lo de la derecha, a la
+    ev[8 + i] = event(8 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds {   #   izquierda); dentro, sin el viento ni el Hind (MGS1: "reina de
+      script "$game_switches[#{SW_TAF_HIND}] = false; pbBGSFade(0.6)"            #   nuevo el silencio")
+      door_exit TORRE_B, 21 - x, TBP["entry"][0][1], 8
+    })])
+  end
   ev
 end
