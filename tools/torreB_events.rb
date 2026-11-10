@@ -25,9 +25,9 @@ def tb_at(k, x, y) = [x + tb_floor(k)["origin"][0], y + tb_floor(k)["origin"][1]
 
 def torreb_pasarela_events
   ev = {}
-  fy = TAF["exit"][0][1] + 1                                      # (por fuera la camara mira al reves: lo de la derecha, a la izquierda)
-  TBP["entry"].each_with_index do |(x, y), i|                     # salida como en Pokemon: pulsando abajo desde el felpudo, a la pasarela
-    ev[1 + i] = event(1 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit FACHADA, 21 - x, fy - 1, 8 })])
+  fx, fy = TAF["door_b"]
+  TBP["entry"].each_with_index do |(x, y), i|                     # salida como en Pokemon: pulsando abajo desde el felpudo, a la pasarela (delante de
+    ev[1 + i] = event(1 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit FACHADA, fx, fy + 1, 2 })])   #   la puerta, en su descansillo)
   end
   TBP["down"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(-1)["from_up"]) }
   TBP["up"].each_with_index { |(x, y), i| ev[8 + i] = stairs_to(8 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(1)["from_down"]) }

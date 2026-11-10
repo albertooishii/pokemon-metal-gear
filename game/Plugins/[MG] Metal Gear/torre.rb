@@ -48,20 +48,24 @@ end
 #===============================================================================
 # El tejado (mapa 103, tools/torreA_events.rb): al ir a cruzar el puente, los tres misiles del Hind (el puente, del que Snake se aparta a tiempo, lo que queda
 # de el y la antena, que se precipita y se
-# pierde tras la barandilla) Sobre el tejado no dispara a Snake hasta que se tira con la cuerda: sus rafagas, jump_off, le rozan. En la pasarela, sus rafagas van a
-# donde estaba Snake un momento antes (si se queda quieto, le dan; como con el tanque de Raven, pueden acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
+# pierde tras la barandilla) Sobre el tejado no dispara a Snake hasta que se tira con la cuerda: sus rafagas, jump_off, le rozan. En la pasarela de abajo, al
+# rodear la Torre B, le persigue por debajo, mirando a la pasarela y desplazandose de lado, con una rafaga que va por donde estaba Snake un momento antes: andando,
+# le sigue a los talones; si se para, le da (como con el tanque de Raven, puede acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
 #===============================================================================
 module MGRoof
   MAP, HIND_EV, GUN_EV, OVER_EV, SCENE_EV = 103, 20, 21, 5, 2
   NORTH = 24                                                      # la primera fila del tejado de la Torre A (tools/blocks/tejado_blocks.py)
   B_EDGE = NORTH - 10                                             # (lo de encima, la azotea de la Torre B)
   SW_DOWN = 215                                                   # (SW_TAT_DOWN)
-  FIRE = { MAP => [SW_DOWN, nil], 104 => [217, 1.2] }             # donde esta: su interruptor y cada cuanto dispara (en el tejado no dispara a Snake;
-  #                                                                 en la pasarela, a los talones)
+  FIRE = { MAP => [SW_DOWN, false], 104 => [217, true] }         # donde esta: su interruptor y si persigue a Snake (en el tejado no le dispara; en
+  #                                                                 la pasarela, a los talones)
+  CHASE_LAG, CHASE_EVERY, CHASE_REST = 0.9, 0.1, 0.8              # la rafaga va adonde estaba Snake hace CHASE_LAG s, un disparo cada CHASE_EVERY s, y tras
+  #                                                                 darle no vuelve a herir hasta CHASE_REST s despues
+  CHASE_FOLLOW = 0.035                                            # lo que se acerca el Hind cada fotograma a la altura de la rafaga (de lo que le falta)
   ROTOR, MUSIC = "MGS hind rotor", "Hind D"
   DISH, DISH_CLIP = [472, 612], 742                               # el centro del plato y donde se pierde (px del mapa)
   LAUNCH = [Graphics.width / 2, -24]                              # de donde vienen los misiles (en pantalla: de arriba, de detras de la Torre B)
-  GUN_LOCK, GUN_HIT = 0.7, 0.2                                    # lo que tarda en llegar y lo que quita
+  GUN_HIT = 0.2                                                   # lo que quita cada rafaga que le da (de la vida de cada Pokemon)
   STRAFE, STRAFE_STEP, STRAFE_SPEED = [[9, 33], [4, 30], [14, 30]], 26, 460.0   # las rafagas al saltar con la cuerda: hasta que casilla llegan, cada cuantos px
   #                                                                 cae un disparo y a que velocidad
   FAR = -24 * Game_Map::REAL_RES_Y                                # la camara por encima del mapa: solo el vacio (detras de la cabina de cerca)
@@ -164,8 +168,6 @@ module MGRoof
 
   def cockpit_update = (@cabin.oy = 4 + (Math.sin(now * 9) * 1.5).round if @cabin)
 
-  def burst(x, y) = MGMoveAnim.play(:PINMISSILE, GUN_EV, x, y, fps: 14, path: true)
-
   # el borde: Snake ata la cuerda y salta; las rafagas del Hind empiezan justo donde estaba, que se libra por poco, y barren el tejado
   def jump_off
     pbBGMPlay(MGRappel::MUSIC)
@@ -214,17 +216,39 @@ module MGRoof
 
   def update
     music
-    sw, gap = FIRE[$game_map&.map_id]
-    return @lock = nil if !sw || !$game_switches[sw] || ($game_map.map_id == MAP && gone?)
+    sw, chases = FIRE[$game_map&.map_id]
+    return stop_chase if !sw || !$game_switches[sw] || ($game_map.map_id == MAP && gone?)
     pbBGSPlay(ROTOR, 70) if $game_system.playing_bgs&.name != ROTOR && !pbMapInterpreterRunning?
     return if pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu || MGCodec.busy?
-    return if !gap
-    p = $game_player
-    return @lock = { xy: [p.x, p.y], at: now + GUN_LOCK } if !@lock && now > (@next_shot ||= now + gap)
-    return if !@lock || now < @lock[:at]
-    x, y = @lock[:xy]; @lock = nil; @next_shot = now + gap
-    burst(x, y)
-    hurt if (x - p.x).abs + (y - p.y).abs <= 1
+    chase if chases
+  end
+
+  # la persecucion de la pasarela: el Hind, por debajo y mirando hacia ella, se desplaza de lado hasta la altura de la rafaga, que va por el rastro de
+  # Snake con retraso
+  def chase
+    h = $game_map.events[HIND_EV] or return
+    return if h.character_name.empty?
+    p = $game_player; t = now; @chasing = true
+    px, py = (p.real_x / Game_Map::X_SUBPIXELS) + 16, (p.real_y / Game_Map::Y_SUBPIXELS) + 22   # (los pies de Snake, en px del mapa)
+    (@trail ||= []) << [t, px, py]
+    @trail.shift while @trail.size > 1 && @trail[1][0] <= t - CHASE_LAG
+    _, tx, ty = @trail.first
+    rx = h.real_x + (((tx - 16) * Game_Map::X_SUBPIXELS) - h.real_x) * CHASE_FOLLOW
+    h.instance_variable_set(:@real_x, rx); h.instance_variable_set(:@x, (rx / Game_Map::REAL_RES_X).round)
+    MGBullets.update
+    return if t < (@next_shot ||= t + CHASE_LAG)
+    @next_shot = t + CHASE_EVERY
+    sx, sy = tx + rand(-7..7), ty + rand(-6..6)
+    MGBullets.hit(sx, sy); MGPuffs.add(sx, sy, rise: 10, life: 0.4, zoom: [1.0, 2.0], color: Color.new(225, 230, 238, 200))
+    pbSEPlay("Anim/PRSFX- Bullet Seed", 55, 130) if (@shots = (@shots || 0) + 1).even?
+    return if Math.hypot(sx - px, sy - py) > 16 || t < (@hurt_at || 0)
+    @hurt_at = t + CHASE_REST
+    hurt
+  end
+
+  def stop_chase
+    return if !@chasing
+    @chasing = false; @trail = @next_shot = nil; MGBullets.clear
   end
 end
 

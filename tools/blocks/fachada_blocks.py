@@ -16,19 +16,26 @@ from nieve import VOID, periodic
 from paintlib import dither_levels
 import barandilla
 
-W = 22
 WALL_X0, WALL_X1 = 2, 19                                                         # el muro (columnas)
 TOP, BAY = 3, 8                                                                  # donde empieza y cada cuantas filas va una viga
 BAYS = 8                                                                         # (MGS1: unas 70 filas de muro)
 FOOT = TOP + BAY * BAYS + 3                                                      # la ultima fila del muro (bajo la ultima viga, la puerta con su dintel)
-H = FOOT + 29
+H = FOOT + 43                                                                    # (debajo de la pasarela, el vacio por el que vuela el Hind)
 BALCONY = cells(WALL_X0, FOOT + 1, WALL_X1, FOOT + 4)                            # el balcon, a todo lo ancho
 DOOR = (5, FOOT)                                                                 # la puerta helada (x, pie)
 BRIDGE_X = (5, 7)
-BRIDGE = cells(BRIDGE_X[0], FOOT + 5, BRIDGE_X[1], FOOT + 22)                    # la pasarela a la Torre B
-LANDING = cells(2, FOOT + 23, 10, FOOT + 27)                                     # el descansillo de la Torre B
-EXIT_Y = FOOT + 28
-EXIT = (5, 6)                                                                    # su puerta (salida como en Pokemon: se sale pulsando abajo)
+TB_X0 = BRIDGE_X[1] + 4                                                         # la Torre B: como la A, del mismo ancho (columnas de su fachada), a la
+TB_X1 = TB_X0 + (WALL_X1 - WALL_X0)                                              #   derecha de la pasarela, con aire entre las dos (su columna de celosia, en medio)
+TB_TOP = FOOT + 11                                                               # donde se pierde en lo oscuro (la torre sigue subiendo)
+TB_BEAMS = (TB_TOP + 3, TB_TOP + 3 + BAY)                                        # sus vigas (un tramo con vigas en A)
+TB_FOOT = TB_BEAMS[-1] + 3                                                       # su pie (la fila de la puerta, bajo la ultima viga, como en la A)
+LEG_Y = TB_FOOT + 3                                                              # el tramo de abajo (sus tres filas; entre el y la torre, dos de aire)
+B_DOOR = (TB_X1 - 3, TB_FOOT)                                                    # la puerta (en la esquina de abajo a la derecha: en MGS1, arriba a la izquierda,
+#                                                                                  pero aqui la vemos desde detras); se sube a ella por un descansillo
+BRIDGE = cells(BRIDGE_X[0], FOOT + 5, BRIDGE_X[1], LEG_Y + 2)                    # la pasarela (MGS1): baja hasta pasar la Torre B, la rodea por debajo
+LEG = cells(BRIDGE_X[1] + 1, LEG_Y, B_DOOR[0] + 2, LEG_Y + 2)                    #   y sube por el descansillo a la puerta
+STEP = cells(B_DOOR[0] - 1, TB_FOOT + 1, B_DOOR[0] + 1, LEG_Y - 1)
+W = TB_X1 + 3                                                                    # (el mapa, hasta la columna de la derecha de la Torre B)
 VENTS = [(y, 1 if k % 2 == 0 else -1) for k, y in enumerate((8, 13, 17, 22, 25, 30, 33, 38, 41, 46, 49, 54, 57, 62, 65))]   # las salidas de vapor (fila y hacia donde sale:
 #                                                                                  las de la izquierda, a la derecha)
 RATIONS = [[6, 11], [14, 27], [4, 43], [11, 59]]                                 # las raciones del muro, sobre las vigas (rapel.rb)
@@ -45,16 +52,16 @@ F.G[Y0:Y1, WX0:WX1] = PAN[Y0:Y1, WX0:WX1]
 BEAMS = [Y0 + k * BAY * A for k in range(BAYS + 1)]
 for by in BEAMS[:-1]:                                                            # bajo cada viga, su sombra, que se pierde hacia abajo
     for k in range(40): F.G[by + 8 + k, WX0:WX1] = (F.G[by + 8 + k, WX0:WX1] * (0.62 + 0.38 * min(1, k / 39))).astype(np.uint8)
-def beam_h(y):                                                                   # viga de acero: la cara de arriba con luz y nieve, el frente en sombra
-    R(WX0, y, WX1, y + 2, "#e9eff6"); R(WX0, y + 2, WX1, y + 3, "#c4cdd6"); R(WX0, y + 3, WX1, y + 6, "#98a3ae"); R(WX0, y + 6, WX1, y + 8, "#5d6772"); R(WX0, y + 8, WX1, y + 9, "#3a424c")
-    for xx in range(WX0 + 24, WX1, 48): R(xx, y + 3, xx + 2, y + 5, "#6a7480")
+def beam_h(y, x0=WX0, x1=WX1):                                                   # viga de acero: la cara de arriba con luz y nieve, el frente en sombra
+    R(x0, y, x1, y + 2, "#e9eff6"); R(x0, y + 2, x1, y + 3, "#c4cdd6"); R(x0, y + 3, x1, y + 6, "#98a3ae"); R(x0, y + 6, x1, y + 8, "#5d6772"); R(x0, y + 8, x1, y + 9, "#3a424c")
+    for xx in range(x0 + 24, x1, 48): R(xx, y + 3, xx + 2, y + 5, "#6a7480")
 def strut(x0, y0, x1, y1):                                                       # viga en diagonal: un perfil de acero, con su canto de luz
     d.line((x0 + 2, y0 + 3, x1 + 2, y1 + 3), fill=F.C((16, 20, 30, 90)), width=9)  # (su sombra en el muro)
     d.line((x0, y0, x1, y1), fill=F.C("#59636e"), width=8); d.line((x0, y0 - 2, x1, y1 - 2), fill=F.C("#a9b4bf"), width=3); d.line((x0, y0 - 3, x1, y1 - 3), fill=F.C("#dfe6ee"))
 cx = (WX0 + WX1) // 2
-def frame_a(by):                                                                 # un tramo con vigas en A
-    top, foot = by + 9, by + BAY * A - 1
-    strut(cx - 6, top + 2, WX0 + 22, foot); strut(cx + 6, top + 2, WX1 - 22, foot)
+def frame_a(by, x0=WX0, x1=WX1):                                                 # un tramo con vigas en A
+    top, foot = by + 9, by + BAY * A - 1; cx = (x0 + x1) // 2
+    strut(cx - 6, top + 2, x0 + 22, foot); strut(cx + 6, top + 2, x1 - 22, foot)
     R(cx - 16, top, cx + 16, top + 8, "#6a7480"); R(cx - 16, top, cx + 16, top + 2, "#a9b4bf"); R(cx - 16, top + 7, cx + 16, top + 8, "#3a424c")   # la cartela
 def shaft(by):                                                                   # (MGS1) un tramo con el hueco central y sus travesanos, una bajante y dos compuertas
     top, foot = by + 9, by + BAY * A; x0, x1 = cx - 44, cx + 44
@@ -79,9 +86,11 @@ def vent(vy, sign):
     return (x0 + sign * VENT_LEN) * 2, y * 2 - 1                                 # (la boca, en px del mapa)
 VENT_PTS = [[*vent(vy, sign), sign] for vy, sign in VENTS]
 # las dos columnas de celosia, de arriba abajo
-for pcx in (WX0 - 8, WX1 + 8):
-    Yt, tp, _ = F.lattice_pillar(pcx, Y1 + 9 * A, w=26, h=Y1 + 9 * A - 1 * A, foot=("#5d6676", "#3a414d", "#46505c", "#76808e", "#2f3540"))
-    R(pcx - 13, Yt, pcx + 13, tp, "#e3eaf3"); R(pcx - 13, Yt, pcx + 13, Yt + 1, "#f4f8fc"); R(pcx - 13, tp - 1, pcx + 13, tp, "#a9b5c4")
+def columns(x0, x1, top, foot):                                                  # (las de una torre: a los lados de su fachada, de top a foot, px)
+    for pcx in (x0 - 8, x1 + 8):
+        Yt, tp, _ = F.lattice_pillar(pcx, foot, w=26, h=foot - top, foot=("#5d6676", "#3a414d", "#46505c", "#76808e", "#2f3540"))
+        R(pcx - 13, Yt, pcx + 13, tp, "#e3eaf3"); R(pcx - 13, Yt, pcx + 13, Yt + 1, "#f4f8fc"); R(pcx - 13, tp - 1, pcx + 13, tp, "#a9b5c4")
+columns(WX0, WX1, 1 * A, Y1 + 9 * A)
 # arriba, el borde del tejado: su cara, con el canto nevado, y la barandilla, cortada donde estaba el puente
 SX0, SX1 = STUB_X[0] * A, (STUB_X[1] + 1) * A
 R(WX0, 2 * A + 2, WX1, Y0, "#4a535f"); R(WX0, 2 * A, WX1, 2 * A + 3, "#e9eff6"); R(WX0, Y0 - 3, WX1, Y0, "#2f3540")
@@ -119,11 +128,12 @@ for bx, top in ((3 * A - 2, 2 * A - 9), (5 * A + 8, 2 * A - 2)):
     bent([(bx + 2, top + 1), (bx - 2, top - 6)], "#76808e", "#3a414d")
     R(bx - 3, 6 * A, bx + 8, 6 * A + 5, "#3a424c"); R(bx - 3, 6 * A, bx + 8, 6 * A + 1, "#76808e"); R(bx - 3, 6 * A + 5, bx + 8, 6 * A + 8, (10, 14, 24, 80))
 # carambanos bajo las vigas
-for by in BEAMS:
+def icicles(by, x0=WX0, x1=WX1):
     q = np.random.default_rng(32)
-    for xx in range(WX0 + 6, WX1 - 4, 11):
+    for xx in range(x0 + 6, x1 - 4, 11):
         L = int(q.integers(2, 7))
         if q.random() < 0.6: R(xx, by + 9, xx + 1, by + 9 + L, "#c4dcec"); R(xx, by + 9 + L, xx + 1, by + 10 + L, "#9ec3dc")
+for by in BEAMS: icicles(by)
 fade = np.array(F.obj)                                                           # (las columnas siguen bajando y se pierden en lo oscuro)
 for k, yy in enumerate(range(Y1 + 6 * A, Y1 + 9 * A)):
     for pcx in (WX0 - 8, WX1 + 8): fade[yy, pcx - 14:pcx + 14, 3] = (fade[yy, pcx - 14:pcx + 14, 3] * (1 - k / (3 * A - 1))).astype(np.uint8)
@@ -133,7 +143,7 @@ F.obj.paste(Image.fromarray(fade))
 for x_, h_ in ((PX - 10, 10), (PX + 9, 6)):                                      # (los montantes, retorcidos)
     s_ = -3 if x_ < PX else 3; d.line((x_, PCUT + 2, x_ + s_, PCUT - h_), fill=F.C("#3a414d"), width=4); d.line((x_, PCUT + 2, x_ + s_, PCUT - h_), fill=F.C("#99a5ab"))
 # el balcon, con el suelo de rejilla; su cara de delante se pierde en lo oscuro
-F.paint(BALCONY | BRIDGE | LANDING, GRATE)
+F.paint(BALCONY | BRIDGE | LEG, GRATE)
 F.G[(FOOT + 1) * A:(FOOT + 1) * A + 6, WX0:WX1] = (F.G[(FOOT + 1) * A:(FOOT + 1) * A + 6, WX0:WX1] * 0.62).astype(np.uint8)   # (el muro sombrea el suelo)
 BY1 = (FOOT + 5) * A
 BX0, BX1 = BRIDGE_X[0] * A, (BRIDGE_X[1] + 1) * A
@@ -152,24 +162,53 @@ XL, XR = WX0, WX1 - 5
 barandilla.rail_h_px(FR, XL + 1, BX0 + 3, BY1, False, False); barandilla.rail_h_px(FR, BX1 - 4, XR + 4, BY1, False, False)
 for X, side in ((XL, "r"), (XR, "l")):
     barandilla.rail_v_px(R, X, Y1 - 13, BY1 - 11, BY1 - 5, False, False); barandilla.corner_fix(FR, X, BY1, "bot", side)
-LY0, LY1 = (FOOT + 23) * A, (FOOT + 28) * A
-LX0, LX1 = 2 * A, 11 * A
-for X in (BX0 - 1, BX1 - 4):
-    barandilla.rail_v_px(R, X, BY1 - 13, LY0, LY0, False, False)
-barandilla.rail_h_px(R, LX0 + 1, BX0 + 3, LY0, False, False); barandilla.rail_h_px(R, BX1 - 4, LX1 - 1, LY0, False, False)
-for X, side in ((LX0, "r"), (LX1 - 5, "l")):
-    barandilla.rail_v_px(R, X, LY0, LY1 - 2, LY1 - 2, False, False); barandilla.corner_fix(R, X, LY0, "top", side)
-# abajo, la Torre B: su muro, visto desde arriba, con la salida (dos casillas)
-TB0 = (FOOT + 28) * A
-R(1 * A, TB0, 12 * A, TB0 + 2, "#e9eff6"); R(1 * A, TB0 + 2, 12 * A, F.AH, "#6a7383")
-for yy in range(TB0 + 6, F.AH, 6): R(1 * A, yy, 12 * A, yy + 1, "#59636e")
-ex0, ex1 = EXIT[0] * A, (EXIT[1] + 1) * A
-F.obj.paste((0, 0, 0, 0), (ex0, TB0, ex1, F.AH))
-for k, yy in enumerate(range(TB0, F.AH)): F.G[yy, ex0:ex1] = lerp("#2a3236", "#0b0e12", min(1, k / (A - 1)))
-WALK = ((BALCONY | BRIDGE | LANDING) - F.blocked) | {DOOR}                       # (la puerta: se pisa al abrirla)
+# la Torre B (MGS1): su fachada, la que da a la pasarela de abajo, como la de la A (losas de hormigon, vigas con carambanos, un tramo con vigas en A
+# y sus dos columnas de celosia a los lados), que arriba se pierde en lo oscuro y abajo sigue bajando, en sombra; al pie, la puerta (la hoja es el
+# evento). La pasarela la rodea separada de ella (aire entre las dos) y sube a la puerta por un descansillo
+TX0, TX1, TY0, TY1 = TB_X0 * A, (TB_X1 + 1) * A, TB_TOP * A, (TB_FOOT + 1) * A
+VOIDS = F.tiled(VOID)
+F.G[TY0:TY1, TX0:TX1] = PAN[TY0:TY1, TX0:TX1]
+for k, yy in enumerate(range(TY1, LEG_Y * A)):                                   # (debajo del pie sigue la torre, en sombra, hasta perderse tras la pasarela)
+    F.G[yy, TX0:TX1] = (PAN[yy, TX0:TX1] * (0.42 - 0.3 * k / (LEG_Y * A - TY1))).astype(np.uint8)
+TBY = [b * A for b in TB_BEAMS]
+for by in TBY:
+    for k in range(40): F.G[by + 8 + k, TX0:TX1] = (F.G[by + 8 + k, TX0:TX1] * (0.62 + 0.38 * min(1, k / 39))).astype(np.uint8)
+frame_a(TBY[0], TX0, TX1)
+for by in TBY: beam_h(by, TX0, TX1); icicles(by, TX0, TX1)
+gx, gy = B_DOOR
+F.G[(gy - 1) * A:(gy + 1) * A, gx * A:(gx + 1) * A] = hexc("#1b2026")
+F.door_gaps([B_DOOR])
+columns(TX0, TX1, TY0, LEG_Y * A)
+ob = np.array(F.obj); g = F.G.astype(float)
+for k, yy in enumerate(range(TY0, TY0 + 3 * A)):                                 # arriba, se pierde en lo oscuro (la torre sigue subiendo)
+    f = (1 - k / (3 * A - 1)) ** 1.4
+    F.G[yy, TX0 - 24:TX1 + 24] = (g[yy, TX0 - 24:TX1 + 24] * (1 - f) + VOIDS[yy, TX0 - 24:TX1 + 24] * f).astype(np.uint8)
+    ob[yy, TX0 - 24:TX1 + 24, 3] = (ob[yy, TX0 - 24:TX1 + 24, 3] * (1 - f)).astype(np.uint8)
+for k, yy in enumerate(range(TY1, LEG_Y * A)):                                   # (y sus columnas, abajo, tambien: tras la pasarela ya no se ven)
+    for pcx in (TX0 - 8, TX1 + 8): ob[yy, pcx - 14:pcx + 14, 3] = (ob[yy, pcx - 14:pcx + 14, 3] * (1 - k / (LEG_Y * A - TY1))).astype(np.uint8)
+F.obj.paste(Image.fromarray(ob))
+F.paint(STEP, GRATE)
+LY, LT = (LEG_Y + 3) * A, LEG_Y * A                                              # (el borde de abajo y el de arriba del tramo de abajo)
+SX0, SX1 = (B_DOOR[0] - 1) * A, (B_DOOR[0] + 2) * A                              # (el descansillo)
+F.G[TY1:TY1 + 6, SX0:SX1] = (F.G[TY1:TY1 + 6, SX0:SX1] * 0.62).astype(np.uint8)   # (la torre sombrea el descansillo)
+LX1 = (B_DOOR[0] + 3) * A                                                        # (el final del tramo de abajo)
+for k, yy in enumerate(range(LY, LY + A + 6)):                                   # la cara de la pasarela se pierde en lo oscuro
+    F.G[yy, BX0:LX1] = lerp("#5d6676", "#0b0e14", min(1, k / (A + 4)))
+F.G[LY:LY + 2, BX0:LX1] = hexc("#a9b4c3")                                       # (su canto, con luz)
+for k, yy in enumerate(range(TY1, TY1 + 4)): F.G[yy, SX0:SX1] = (F.G[yy, SX0:SX1] * (0.85 + 0.05 * k)).astype(np.uint8)
+# las barandillas de la pasarela, por todo el borde: la de fuera baja hasta la esquina y dobla por delante del tramo de abajo; la de dentro baja
+# hasta el tramo de abajo y sigue por su lado de la torre, con el hueco del descansillo, que lleva las suyas hasta la torre
+barandilla.rail_v_px(R, BX0 - 1, BY1 - 13, LY - 11, LY - 5, False, False); barandilla.corner_fix(FR, BX0 - 1, LY, "bot", "r")
+barandilla.rail_h_px(FR, BX0, LX1 - 1, LY, False, False)
+barandilla.rail_v_px(R, BX1 - 4, BY1 - 13, LT, LT, False, False)
+barandilla.rail_h_px(R, BX1 - 4, SX0 + 3, LT, False, False); barandilla.rail_h_px(R, SX1 - 4, LX1 - 1, LT, False, False)
+for X in (SX0 - 1, SX1 - 4): barandilla.rail_v_px(R, X, TY1 - 13, LT, LT, False, False)
+barandilla.rail_v_px(R, LX1 - 5, LT, LY - 11, LY - 5, False, False)
+barandilla.corner_fix(R, LX1 - 5, LT, "top", "l"); barandilla.corner_fix(FR, LX1 - 5, LY, "bot", "l")
+WALK = ((BALCONY | BRIDGE | LEG | STEP) - F.blocked) | {DOOR, B_DOOR}                       # (la puerta: se pisa al abrirla)
 ground = np.zeros((F.AH, F.AW), bool)
 for x, y in WALK: ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.obj, ground)
 n = F.save("fachada", "Shadow Moses Torre A Fachada", WALK)
-json.dump({"foot": FOOT, "door": list(DOOR), "vents": VENT_PTS, "rations": RATIONS, "exit": [[x, EXIT_Y - 1] for x in EXIT]}, open(OUT + "fachada_points.json", "w"))
+json.dump({"foot": FOOT, "door": list(DOOR), "vents": VENT_PTS, "rations": RATIONS, "door_b": list(B_DOOR), "leg": LEG_Y}, open(OUT + "fachada_points.json", "w"))
 print(f"fachada: {n} tiles, {len(WALK)} casillas transitables")

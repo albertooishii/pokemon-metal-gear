@@ -43,6 +43,7 @@ PASILLO_DOOR6 = JSON.parse(File.read("work/blocks/pasillo_points.json"))["door6"
 ICE_EV = 38                                                      # la puerta helada
 
 SOLDIERS_F = [["Upsilon", 5, 25], ["Psi", 7, 25]]               # los de la pasarela: nombre, x, fila desde el pie del muro
+BRIDGE_X_F = 6                                                   # (la columna del medio de la pasarela de la fachada)
 # La puerta helada, por cada lado (nivel 6): la hoja, con hielo (iced: lo que pasa al tocarla) y su lector; sin el hielo, una puerta de nivel 6
 # como las demas, que se queda abierta y por la que se pasa al otro lado (to)
 # puerta de nivel 6 que lleva a otro sitio (to) y se cruza como las demas: se abre, Snake pasa y se cierra (door_enter). Se usa desde ella o desde su lector, a su
@@ -203,7 +204,8 @@ end
 # La fachada y la pasarela (MGS1, cap. 19; tools/blocks/fachada_blocks.py): el rapel (MGRappel, rapel.rb), desde donde ata la cuerda hasta el balcon, con la
 # explicacion de Campbell ya colgado (una vez: si cae, no la repite);
 # delante, la puerta helada: el C4 le quita el hielo y queda una puerta normal; al pisar la pasarela, dos soldados pesados del otro lado vienen corriendo y hay combate
-# doble (en MGS1 se quedan quietos al final, para el rifle de francotirador) y, a medio camino, vuelve el Hind y dispara a los talones hasta la Torre B
+# doble (en MGS1 se quedan quietos al final, para el rifle de francotirador); la pasarela rodea la Torre B y, al llegar abajo, vuelve el Hind y le persigue,
+# disparando a los talones, hasta la puerta de la Torre B
 def fachada_events
   ev = {}
   foot = TAF["foot"]
@@ -244,19 +246,19 @@ def fachada_events
     script "$game_self_switches[[#{FACHADA}, 10, 'A']] = $game_self_switches[[#{FACHADA}, 11, 'A']] = true"
     self_switch "A", true
   })
-  ev[7] = zone_call(7, "El Hind en la pasarela", "$game_player.y >= #{foot + 14}", cmds {
+  leg = TAF["leg"]                                                # al llegar abajo, el Hind entra por la izquierda, por debajo de la pasarela (mirando
+  #                                                                 hacia ella; sin su sombra en el suelo: vuela sobre el vacio, hind_aire) y le
+  ev[7] = zone_call(7, "El Hind en la pasarela", "$game_player.y >= #{leg - 2}", cmds {   #   persigue por el tramo de abajo (MGRoof.chase, torre.rb)
     script "pbBGSPlay('MGS hind rotor', 70)"
     wait 30
-    script "MGRoof.hind_arrives(12, 0)"
+    script "MGRoof.hind_arrives(-16, 0)"
     self_switch "A", true
   })
-  ev[20] = event(20, "Hind D", 12, foot + 17, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
-  ev[21] = event(21, "Morro", 12, foot + 17, [page])               # (sin dibujo: de ahi salen las rafagas)
-  TAF["exit"].each_with_index do |(x, y), i|                     # la puerta de la Torre B (por fuera la camara mira al reves: lo de la derecha, a la
-    ev[8 + i] = event(8 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds {   #   izquierda); dentro, sin el viento ni el Hind (MGS1: "reina de
-      script "$game_switches[#{SW_TAF_HIND}] = false; pbBGSFade(0.6)"            #   nuevo el silencio")
-      door_exit TORRE_B, 21 - x, TBP["entry"][0][1], 8
-    })])
-  end
+  ev[20] = event(20, "Hind D", BRIDGE_X_F, leg + 14, [page, page(graphic: "hind_aire", dir: 8, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
+  bx, by = TAF["door_b"]                                          # la puerta de la Torre B (al pie de su fachada, tras el descansillo); dentro, sin el
+  ev[8] = event(8, "Puerta", bx, by, [page(graphic: "door_b1", dir: 2, list: cmds {   #   viento ni el Hind (MGS1: "reina de nuevo el silencio")
+    script "$game_switches[#{SW_TAF_HIND}] = false; pbBGSFade(0.6)"
+    door_enter(TORRE_B, *TBP["entry"][1], 8, animated: true)
+  })])
   ev
 end

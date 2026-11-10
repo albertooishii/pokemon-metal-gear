@@ -50,6 +50,7 @@ module MGRappel
   RATION, RATION_ITEM = 0.3, :SUPERPOTION                          # lo que cura una racion del muro (de la vida de cada Pokemon) y su icono
   ON_BEAM = 11                                                     # (su centro, sobre la fila de la viga: asi el icono se apoya en ella)
   X_MIN, X_MAX = 3 * T, 19 * T                                     # hasta donde llega (las columnas)
+  VIEW_W = 22                                                      # lo que se ve del mapa en el rapel: la fachada de la A con sus columnas (casillas)
   GUN_GAP, GUN_HIT = 12.0, 0.25                                    # el Hind: cada cuanto dispara y lo que quita
   SHOT_SPEED, SHOT_STEP = 280.0, 26                                # la rafaga: a que velocidad cruza el muro (px/s) y cada cuantos px cae un disparo
   PASSES, PASS_SECS = [0.3, 0.65], 2.6                             # por donde del descenso pasa el Hind y lo que tarda en cruzar
@@ -85,6 +86,7 @@ module MGRappel
 
   def draw(out)
     $game_map.display_x, $game_map.display_y = MGCam.target(@x / T.to_f - 0.5, @y / T.to_f - 1).map(&:round)
+    $game_map.display_x = [$game_map.display_x, ((VIEW_W * T) - Graphics.width) * Game_Map::X_SUBPIXELS].min   # (a la derecha, la Torre B: no se ve)
     pose = @jump ? (out < 0.45 ? 1 : 2) : 0
     z = 1 + (0.14 * out); @out = out; @snake.z = out > OVER ? 620 : 610              # (el vapor, entre medias: z 615)
     sx, sy = screen(@x, @y); @sx = sx; @sy = sy

@@ -4,7 +4,8 @@ de MGS1 (Gemini, work/gemini/hind/: z_dn1 y z_up2, recuperados con grid_sample.p
 el rotor en el centro; filas: abajo, el morro hacia abajo; izquierda, ese girado; derecha, su reflejo; arriba, el morro hacia arriba y su sombra en el suelo
 (el Helipuerto). Cuatro fotogramas del rotor: cinco palas, cada uno 18 grados mas (asi el giro no se corta), con una estela suave.
 Tres colores: A, el de Gemini; B, gastado y mas oscuro, como el modelo de MGS1 (el elegido); C, verde oliva.
-Salida: work/capturas/hind_cenital.png; --install B: Graphics/Characters/hind.png (copia del anterior en work/backup_sprites/).
+Salida: work/capturas/hind_cenital.png; --install B: Graphics/Characters/hind.png (copia del anterior en work/backup_sprites/) y hind_aire.png, la
+misma sin la sombra en el suelo (la pasarela de la Torre A: vuela sobre el vacio).
 Uso: python3 tools/hind_sprite.py [--install B]"""
 import sys, math, shutil, colorsys
 import numpy as np
@@ -48,9 +49,9 @@ def frame(view, angle, shadow=False, turn=False, mirror=False, v="A"):
     out.alpha_composite(lay); out.alpha_composite(blades(angle - 7, 70)); out.alpha_composite(blades(angle))
     return out
 
-def sheet(v):
+def sheet(v, ground=True):                                                      # (ground=False: la de hind_aire, sin la sombra en el suelo: sobre el vacio)
     out = Image.new("RGBA", (F * 4, F * 4), (0, 0, 0, 0))
-    for row, (view, kw) in enumerate((("z_dn1", {}), ("z_dn1", {"turn": True}), ("z_dn1", {"turn": True, "mirror": True}), ("z_up2", {"shadow": True}))):
+    for row, (view, kw) in enumerate((("z_dn1", {}), ("z_dn1", {"turn": True}), ("z_dn1", {"turn": True, "mirror": True}), ("z_up2", {"shadow": ground}))):
         for c in range(4): out.alpha_composite(frame(view, c * 18, v=v, **kw), (c * F, row * F))
     return out
 
@@ -58,7 +59,8 @@ if __name__ == "__main__":
     v = sys.argv[sys.argv.index("--install") + 1] if "--install" in sys.argv else "B"
     if "--install" in sys.argv:
         shutil.copy("game/Graphics/Characters/hind.png", "work/backup_sprites/hind_antes_cenital.png")
-        sheet(v).resize((F * 8, F * 8), Image.NEAREST).save("game/Graphics/Characters/hind.png"); print("hind.png:", v); sys.exit()
+        sheet(v).resize((F * 8, F * 8), Image.NEAREST).save("game/Graphics/Characters/hind.png")
+        sheet(v, ground=False).resize((F * 8, F * 8), Image.NEAREST).save("game/Graphics/Characters/hind_aire.png"); print("hind.png, hind_aire.png:", v); sys.exit()
     bg = Image.new("RGBA", (F * 8, F * 2), (58, 66, 84, 255)); s_ = sheet(v)
     for k in range(4): bg.alpha_composite(s_.crop((0, k * F, F, (k + 1) * F)).resize((F * 2, F * 2), Image.NEAREST), (k * F * 2, 0))
     bg.convert("RGB").save("work/capturas/hind_cenital.png"); print(bg.size)
