@@ -49,7 +49,7 @@ end
 # El tejado (mapa 103, tools/torreA_events.rb): al ir a cruzar el puente, los tres misiles del Hind (el puente, del que Snake se aparta a tiempo, lo que queda
 # de el y la antena, que se precipita y se
 # pierde tras la barandilla) Sobre el tejado no dispara a Snake hasta que se tira con la cuerda: sus rafagas, jump_off, le rozan. En la pasarela de abajo, al
-# rodear la Torre B, le persigue por debajo, mirando a la pasarela y desplazandose de lado, con una rafaga que va por donde estaba Snake un momento antes: andando,
+# rodear la Torre B, le persigue por debajo (con la barra de VIDA del equipo arriba, como en el rapel), mirando a la pasarela y desplazandose de lado, con una rafaga que va por donde estaba Snake un momento antes: andando,
 # le sigue a los talones; si se para, le da (como con el tanque de Raven, puede acabar con el). Lo destrozado, en sus baldosas (MGTiles: tools/blocks/tejado_blocks.py)
 #===============================================================================
 module MGRoof
@@ -60,7 +60,7 @@ module MGRoof
   WALK = 104                                                      # (la fachada y la pasarela de abajo)
   FIRE = { MAP => [SW_DOWN, false], WALK => [217, true] }         # donde esta: su interruptor y si persigue a Snake (en el tejado no le dispara; en
   #                                                                 la pasarela, a los talones)
-  CHASE_LAG, CHASE_EVERY, CHASE_REST = 54, 6, 48                 # la rafaga va adonde estaba Snake hace CHASE_LAG fotogramas (casi un segundo), un disparo
+  CHASE_LAG, CHASE_EVERY, CHASE_REST = 30, 6, 48                 # la rafaga va adonde estaba Snake hace CHASE_LAG fotogramas (medio segundo), un disparo
   #                                                                 cada CHASE_EVERY y, tras darle, no vuelve a herir hasta CHASE_REST despues (en
   #                                                                 fotogramas, como el paso de Snake: si el juego va lento, la rafaga tambien)
   CHASE_FOLLOW = 0.035                                            # lo que se acerca el Hind cada fotograma a la altura de la rafaga (de lo que le falta)
@@ -234,6 +234,7 @@ module MGRoof
     h = $game_map.events[HIND_EV] or return
     return if h.character_name.empty?
     p = $game_player; @chasing = true; f = (@frame = (@frame || 0) + 1)
+    (@bars ||= MGBars.new).show([[_INTL("VIDA"), MGBars.party_life]])                         # (la vida del equipo, como en el rapel)
     px, py = (p.real_x / Game_Map::X_SUBPIXELS) + 16, (p.real_y / Game_Map::Y_SUBPIXELS) + 22   # (los pies de Snake, en px del mapa)
     (@trail ||= []) << [px, py]
     @trail.shift while @trail.size > CHASE_LAG
@@ -253,7 +254,7 @@ module MGRoof
 
   def stop_chase
     return if !@chasing
-    @chasing = false; @trail = @next_shot = @hurt_at = @frame = nil; MGBullets.clear
+    @chasing = false; @trail = @next_shot = @hurt_at = @frame = nil; MGBullets.clear; @bars&.hide
   end
 end
 
