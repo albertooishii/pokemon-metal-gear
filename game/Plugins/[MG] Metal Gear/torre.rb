@@ -60,8 +60,9 @@ module MGRoof
   WALK = 104                                                      # (la fachada y la pasarela de abajo)
   FIRE = { MAP => [SW_DOWN, false], WALK => [217, true] }         # donde esta: su interruptor y si persigue a Snake (en el tejado no le dispara; en
   #                                                                 la pasarela, a los talones)
-  CHASE_LAG, CHASE_EVERY, CHASE_REST = 0.9, 0.1, 0.8              # la rafaga va adonde estaba Snake hace CHASE_LAG s, un disparo cada CHASE_EVERY s, y tras
-  #                                                                 darle no vuelve a herir hasta CHASE_REST s despues
+  CHASE_LAG, CHASE_EVERY, CHASE_REST = 54, 6, 48                 # la rafaga va adonde estaba Snake hace CHASE_LAG fotogramas (casi un segundo), un disparo
+  #                                                                 cada CHASE_EVERY y, tras darle, no vuelve a herir hasta CHASE_REST despues (en
+  #                                                                 fotogramas, como el paso de Snake: si el juego va lento, la rafaga tambien)
   CHASE_FOLLOW = 0.035                                            # lo que se acerca el Hind cada fotograma a la altura de la rafaga (de lo que le falta)
   ROTOR, MUSIC = "MGS hind rotor", "Hind D"
   DISH, DISH_CLIP = [472, 612], 742                               # el centro del plato y donde se pierde (px del mapa)
@@ -232,27 +233,27 @@ module MGRoof
   def chase
     h = $game_map.events[HIND_EV] or return
     return if h.character_name.empty?
-    p = $game_player; t = now; @chasing = true
+    p = $game_player; @chasing = true; f = (@frame = (@frame || 0) + 1)
     px, py = (p.real_x / Game_Map::X_SUBPIXELS) + 16, (p.real_y / Game_Map::Y_SUBPIXELS) + 22   # (los pies de Snake, en px del mapa)
-    (@trail ||= []) << [t, px, py]
-    @trail.shift while @trail.size > 1 && @trail[1][0] <= t - CHASE_LAG
-    _, tx, ty = @trail.first
+    (@trail ||= []) << [px, py]
+    @trail.shift while @trail.size > CHASE_LAG
+    tx, ty = @trail.first
     rx = h.real_x + (((tx - 16) * Game_Map::X_SUBPIXELS) - h.real_x) * CHASE_FOLLOW
     h.instance_variable_set(:@real_x, rx); h.instance_variable_set(:@x, (rx / Game_Map::REAL_RES_X).round)
     MGBullets.update
-    return if t < (@next_shot ||= t + CHASE_LAG)
-    @next_shot = t + CHASE_EVERY
+    return if f < (@next_shot ||= f + CHASE_LAG)
+    @next_shot = f + CHASE_EVERY
     sx, sy = tx + rand(-7..7), ty + rand(-6..6)
     MGBullets.hit(sx, sy); MGPuffs.add(sx, sy, rise: 10, life: 0.4, zoom: [1.0, 2.0], color: Color.new(225, 230, 238, 200))
     pbSEPlay("Anim/PRSFX- Bullet Seed", 55, 130) if (@shots = (@shots || 0) + 1).even?
-    return if Math.hypot(sx - px, sy - py) > 16 || t < (@hurt_at || 0)
-    @hurt_at = t + CHASE_REST
+    return if Math.hypot(sx - px, sy - py) > 16 || f < (@hurt_at || 0)
+    @hurt_at = f + CHASE_REST
     hurt
   end
 
   def stop_chase
     return if !@chasing
-    @chasing = false; @trail = @next_shot = nil; MGBullets.clear
+    @chasing = false; @trail = @next_shot = @hurt_at = @frame = nil; MGBullets.clear
   end
 end
 

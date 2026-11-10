@@ -48,10 +48,10 @@ BRIDGE_X_F = 6                                                   # (la columna d
 # como las demas, que se queda abierta y por la que se pasa al otro lado (to)
 # puerta de nivel 6 que lleva a otro sitio (to) y se cruza como las demas: se abre, Snake pasa y se cierra (door_enter). Se usa desde ella o desde su lector, a su
 # derecha (Snake se pone delante); step: hacia donde se cruza. Con iced, antes esta helada (lo que hace al usarla) y hay que quitarle el hielo (SW_TA_ICE)
-def level6_door(ev, id, reader, x, y, to, step: :up, iced: nil)
+def level6_door(ev, id, reader, x, y, to, step: :up, iced: nil, before: nil)   # (before: lo que pasa justo antes de cruzarla)
   buzz = proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." }
-  door = cmds { if_else("pbMGKeycardLevel >= 6", proc { door_enter(*to, animated: true, step: step) }, buzz) }
-  card = cmds { if_else("pbMGKeycardLevel >= 6", proc { move(-1, [:left, :"turn_#{step}"]); door_enter(*to, animated: true, step: step, door: id) }, buzz) }
+  door = cmds { if_else("pbMGKeycardLevel >= 6", proc { instance_exec(&before) if before; door_enter(*to, animated: true, step: step) }, buzz) }
+  card = cmds { if_else("pbMGKeycardLevel >= 6", proc { move(-1, [:left, :"turn_#{step}"]); instance_exec(&before) if before; door_enter(*to, animated: true, step: step, door: id) }, buzz) }
   ice = iced ? [[page(graphic: "door_b1_ice", dir: 2, list: iced)], [page(list: iced)]] : [[], []]
   thaw = iced ? SW_TA_ICE : nil
   ev[id] = event(id, "Puerta", x, y, ice[0] + [page(graphic: "door_b1", dir: 2, switch: thaw, list: door)])
@@ -263,10 +263,8 @@ def fachada_events
     self_switch "A", true
   })
   ev[20] = event(20, "Hind D", BRIDGE_X_F, hy, [page, page(graphic: "hind_aire", dir: 8, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
-  bx, by = TAF["door_b"]                                          # la puerta de la Torre B (al pie de su fachada, tras el descansillo); dentro, sin el
-  ev[8] = event(8, "Puerta", bx, by, [page(graphic: "door_b1", dir: 2, list: cmds {   #   viento ni el Hind (MGS1: "reina de nuevo el silencio")
-    script "$game_switches[#{SW_TAF_HIND}] = false; pbBGSFade(0.6)"
-    door_enter(TORRE_B, *TBP["entry"][1], 8, animated: true)
-  })])
+  bx, by = TAF["door_b"]                                          # la puerta de la Torre B, de nivel 6 (al pie de su fachada, tras el descansillo); dentro,
+  level6_door(ev, 8, 9, bx, by, [TORRE_B, *TBP["entry"][1], 8],   #   sin el viento ni el Hind (MGS1: "reina de nuevo el silencio")
+              before: proc { script "$game_switches[#{SW_TAF_HIND}] = false; pbBGSFade(0.6)" })
   ev
 end

@@ -164,7 +164,7 @@ for X, side in ((XL, "r"), (XR, "l")):
     barandilla.rail_v_px(R, X, Y1 - 13, BY1 - 11, BY1 - 5, False, False); barandilla.corner_fix(FR, X, BY1, "bot", side)
 # la Torre B (MGS1): su fachada, la que da a la pasarela de abajo, como la de la A (losas de hormigon, vigas con carambanos, un tramo con vigas en A
 # y sus dos columnas de celosia a los lados), que arriba se pierde en lo oscuro y abajo sigue bajando, en sombra; al pie, la puerta (la hoja es el
-# evento). La pasarela la rodea separada de ella (aire entre las dos) y sube a la puerta por un descansillo
+# evento; de nivel 6, con su placa y su lector). La pasarela la rodea separada de ella (aire entre las dos) y sube a la puerta por un descansillo
 TX0, TX1, TY0, TY1 = TB_X0 * A, (TB_X1 + 1) * A, TB_TOP * A, (TB_FOOT + 1) * A
 VOIDS = F.tiled(VOID)
 F.G[TY0:TY1, TX0:TX1] = PAN[TY0:TY1, TX0:TX1]
@@ -178,6 +178,7 @@ for by in TBY: beam_h(by, TX0, TX1); icicles(by, TX0, TX1)
 gx, gy = B_DOOR
 F.G[(gy - 1) * A:(gy + 1) * A, gx * A:(gx + 1) * A] = hexc("#1b2026")
 F.door_gaps([B_DOOR])
+Room.plaque(F, gx * A + 4, (gy - 2) * A + 2, 6); F.reader((gx + 1) * A + 2, (gy + 1) * A - 27)   # (de nivel 6: su placa y su lector)
 columns(TX0, TX1, TY0, LEG_Y * A)
 ob = np.array(F.obj); g = F.G.astype(float)
 for k, yy in enumerate(range(TY0, TY0 + 3 * A)):                                 # arriba, se pierde en lo oscuro (la torre sigue subiendo)
@@ -200,9 +201,9 @@ for k, yy in enumerate(range(TY1, TY1 + 4)): F.G[yy, SX0:SX1] = (F.G[yy, SX0:SX1
 # descansillo hasta la torre; la de dentro baja hasta el tramo de abajo y sigue por su lado de la torre hasta el descansillo, y sube por su izquierda
 barandilla.rail_v_px(R, BX0 - 1, BY1 - 13, LY - 11, LY - 5, False, False); barandilla.corner_fix(FR, BX0 - 1, LY, "bot", "r")
 barandilla.rail_h_px(FR, BX0, LX1 - 1, LY, False, False)
-barandilla.rail_v_px(R, BX1 - 4, BY1 - 13, LT, LT, False, False)
+barandilla.rail_v_px(R, BX1 - 4, BY1 - 13, LT - 11, LT - 5, False, False); barandilla.corner_fix(R, BX1 - 4, LT, "bot", "r")
 barandilla.rail_h_px(R, BX1 - 4, SX0 + 3, LT, False, False)
-barandilla.rail_v_px(R, SX0 - 1, TY1 - 13, LT, LT, False, False)
+barandilla.rail_v_px(R, SX0 - 1, TY1 - 13, LT - 11, LT - 5, False, False); barandilla.corner_fix(R, SX0 - 1, LT, "bot", "l")
 barandilla.rail_v_px(R, LX1 - 5, TY1 - 13, LY - 11, LY - 5, False, False); barandilla.corner_fix(FR, LX1 - 5, LY, "bot", "l")
 WALK = ((BALCONY | BRIDGE | LEG | STEP) - F.blocked) | {DOOR, B_DOOR}                       # (la puerta: se pisa al abrirla)
 ground = np.zeros((F.AH, F.AW), bool)
