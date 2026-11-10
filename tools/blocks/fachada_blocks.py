@@ -20,7 +20,7 @@ WALL_X0, WALL_X1 = 2, 19                                                        
 TOP, BAY = 3, 8                                                                  # donde empieza y cada cuantas filas va una viga
 BAYS = 8                                                                         # (MGS1: unas 70 filas de muro)
 FOOT = TOP + BAY * BAYS + 3                                                      # la ultima fila del muro (bajo la ultima viga, la puerta con su dintel)
-H = FOOT + 43                                                                    # (debajo de la pasarela, el vacio por el que vuela el Hind)
+H = FOOT + 46                                                                    # (debajo de la pasarela, el vacio por el que vuela el Hind)
 BALCONY = cells(WALL_X0, FOOT + 1, WALL_X1, FOOT + 4)                            # el balcon, a todo lo ancho
 DOOR = (5, FOOT)                                                                 # la puerta helada (x, pie)
 BRIDGE_X = (5, 7)
@@ -33,7 +33,7 @@ LEG_Y = TB_FOOT + 3                                                             
 B_DOOR = (TB_X1 - 3, TB_FOOT)                                                    # la puerta (en la esquina de abajo a la derecha: en MGS1, arriba a la izquierda,
 #                                                                                  pero aqui la vemos desde detras); se sube a ella por un descansillo
 BRIDGE = cells(BRIDGE_X[0], FOOT + 5, BRIDGE_X[1], LEG_Y + 2)                    # la pasarela (MGS1): baja hasta pasar la Torre B, la rodea por debajo
-LEG = cells(BRIDGE_X[1] + 1, LEG_Y, B_DOOR[0] + 2, LEG_Y + 2)                    #   y sube por el descansillo a la puerta
+LEG = cells(BRIDGE_X[1] + 1, LEG_Y, B_DOOR[0] + 1, LEG_Y + 2)                    #   y al final sube recto a la puerta, por el descansillo
 STEP = cells(B_DOOR[0] - 1, TB_FOOT + 1, B_DOOR[0] + 1, LEG_Y - 1)
 W = TB_X1 + 3                                                                    # (el mapa, hasta la columna de la derecha de la Torre B)
 VENTS = [(y, 1 if k % 2 == 0 else -1) for k, y in enumerate((8, 13, 17, 22, 25, 30, 33, 38, 41, 46, 49, 54, 57, 62, 65))]   # las salidas de vapor (fila y hacia donde sale:
@@ -191,20 +191,19 @@ F.paint(STEP, GRATE)
 LY, LT = (LEG_Y + 3) * A, LEG_Y * A                                              # (el borde de abajo y el de arriba del tramo de abajo)
 SX0, SX1 = (B_DOOR[0] - 1) * A, (B_DOOR[0] + 2) * A                              # (el descansillo)
 F.G[TY1:TY1 + 6, SX0:SX1] = (F.G[TY1:TY1 + 6, SX0:SX1] * 0.62).astype(np.uint8)   # (la torre sombrea el descansillo)
-LX1 = (B_DOOR[0] + 3) * A                                                        # (el final del tramo de abajo)
+LX1 = (B_DOOR[0] + 2) * A                                                        # (el final del tramo de abajo: el lado derecho del descansillo)
 for k, yy in enumerate(range(LY, LY + A + 6)):                                   # la cara de la pasarela se pierde en lo oscuro
     F.G[yy, BX0:LX1] = lerp("#5d6676", "#0b0e14", min(1, k / (A + 4)))
 F.G[LY:LY + 2, BX0:LX1] = hexc("#a9b4c3")                                       # (su canto, con luz)
 for k, yy in enumerate(range(TY1, TY1 + 4)): F.G[yy, SX0:SX1] = (F.G[yy, SX0:SX1] * (0.85 + 0.05 * k)).astype(np.uint8)
-# las barandillas de la pasarela, por todo el borde: la de fuera baja hasta la esquina y dobla por delante del tramo de abajo; la de dentro baja
-# hasta el tramo de abajo y sigue por su lado de la torre, con el hueco del descansillo, que lleva las suyas hasta la torre
+# las barandillas de la pasarela, por todo el borde: la de fuera baja hasta la esquina, dobla por delante del tramo de abajo y sube por la derecha del
+# descansillo hasta la torre; la de dentro baja hasta el tramo de abajo y sigue por su lado de la torre hasta el descansillo, y sube por su izquierda
 barandilla.rail_v_px(R, BX0 - 1, BY1 - 13, LY - 11, LY - 5, False, False); barandilla.corner_fix(FR, BX0 - 1, LY, "bot", "r")
 barandilla.rail_h_px(FR, BX0, LX1 - 1, LY, False, False)
 barandilla.rail_v_px(R, BX1 - 4, BY1 - 13, LT, LT, False, False)
-barandilla.rail_h_px(R, BX1 - 4, SX0 + 3, LT, False, False); barandilla.rail_h_px(R, SX1 - 4, LX1 - 1, LT, False, False)
-for X in (SX0 - 1, SX1 - 4): barandilla.rail_v_px(R, X, TY1 - 13, LT, LT, False, False)
-barandilla.rail_v_px(R, LX1 - 5, LT, LY - 11, LY - 5, False, False)
-barandilla.corner_fix(R, LX1 - 5, LT, "top", "l"); barandilla.corner_fix(FR, LX1 - 5, LY, "bot", "l")
+barandilla.rail_h_px(R, BX1 - 4, SX0 + 3, LT, False, False)
+barandilla.rail_v_px(R, SX0 - 1, TY1 - 13, LT, LT, False, False)
+barandilla.rail_v_px(R, LX1 - 5, TY1 - 13, LY - 11, LY - 5, False, False); barandilla.corner_fix(FR, LX1 - 5, LY, "bot", "l")
 WALK = ((BALCONY | BRIDGE | LEG | STEP) - F.blocked) | {DOOR, B_DOOR}                       # (la puerta: se pisa al abrirla)
 ground = np.zeros((F.AH, F.AW), bool)
 for x, y in WALK: ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True

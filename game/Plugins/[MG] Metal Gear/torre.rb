@@ -57,7 +57,8 @@ module MGRoof
   NORTH = 24                                                      # la primera fila del tejado de la Torre A (tools/blocks/tejado_blocks.py)
   B_EDGE = NORTH - 10                                             # (lo de encima, la azotea de la Torre B)
   SW_DOWN = 215                                                   # (SW_TAT_DOWN)
-  FIRE = { MAP => [SW_DOWN, false], 104 => [217, true] }         # donde esta: su interruptor y si persigue a Snake (en el tejado no le dispara; en
+  WALK = 104                                                      # (la fachada y la pasarela de abajo)
+  FIRE = { MAP => [SW_DOWN, false], WALK => [217, true] }         # donde esta: su interruptor y si persigue a Snake (en el tejado no le dispara; en
   #                                                                 la pasarela, a los talones)
   CHASE_LAG, CHASE_EVERY, CHASE_REST = 0.9, 0.1, 0.8              # la rafaga va adonde estaba Snake hace CHASE_LAG s, un disparo cada CHASE_EVERY s, y tras
   #                                                                 darle no vuelve a herir hasta CHASE_REST s despues
@@ -206,10 +207,13 @@ module MGRoof
 
   def gone? = $game_switches[MGRappel::SW_DONE]                    # (tras el rapel se va: vuelve en la azotea de la B)
 
-  # su tema: desde la escena del tejado hasta que Snake se tira (el rapel, MGRappel, lleva el de los minijuegos de jefe), tambien al cargar o al volver
+  # su tema: desde la escena del tejado hasta que Snake se tira (el rapel, MGRappel, lleva el de los minijuegos de jefe) y en la pasarela, mientras le
+  # persigue; tambien al cargar o al volver
   def music
     return if !$game_map || pbMapInterpreterRunning?
-    on = $game_map.map_id == MAP && $game_self_switches[[MAP, SCENE_EV, "A"]] && !gone?; playing = $game_system.playing_bgm&.name == MUSIC
+    m = $game_map.map_id
+    on = (m == MAP && $game_self_switches[[MAP, SCENE_EV, "A"]] && !gone?) || (m == WALK && $game_switches[FIRE[WALK][0]])   # (en la pasarela, mientras
+    playing = $game_system.playing_bgm&.name == MUSIC                                                                     #   le persigue)
     pbBGMPlay(MUSIC) if on && !playing
     pbBGMFade(1.0) if !on && playing
   end

@@ -221,7 +221,11 @@ def fachada_events
     script "MGRappel.run"
     if_script("MGRappel.landed?") { self_switch "A", true }
   }), page(self_sw: "A")])
-  ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds { self_switch "A", false; script "pbStartOver(true)" })])   # (el Hind ha acabado con el)
+  ev[5] = event(5, "GAME OVER", 0, 0, [page, page(self_sw: "A", trigger: 3, list: cmds {   # (el Hind ha acabado con el: al continuar, se ha ido y vuelve a
+    self_switch "A", false                                                                     #   entrar cuando Snake baja otra vez)
+    script "$game_switches[#{SW_TAF_HIND}] = false; $game_self_switches[[#{FACHADA}, 7, 'A']] = $game_self_switches[[#{FACHADA}, 7, 'B']] = false"
+    script "pbStartOver(true)"
+  })])
   dx, dy = TAF["door"]
   ix, iy = TAP["3"]["ice_door"]
   level6_door(ev, 2, 4, dx, dy, [TORRE_PISOS, ix, iy + 1, 2], iced: cmds { script "MGC4.blast([2], ice: #{SW_TA_ICE})" })
@@ -248,13 +252,17 @@ def fachada_events
   })
   leg = TAF["leg"]                                                # al llegar abajo, el Hind entra por la izquierda, por debajo de la pasarela (mirando
   #                                                                 hacia ella; sin su sombra en el suelo: vuela sobre el vacio, hind_aire) y le
+  hy = leg + 17                                                   # (el Hind: con el morro bajo la pasarela; el rotor, 7 filas por encima del evento)
   ev[7] = zone_call(7, "El Hind en la pasarela", "$game_player.y >= #{leg - 2}", cmds {   #   persigue por el tramo de abajo (MGRoof.chase, torre.rb)
-    script "pbBGSPlay('MGS hind rotor', 70)"
-    wait 30
+    script "$game_player.straighten"
+    script "pbBGMPlay(MGRoof::MUSIC); pbBGSPlay('MGS hind rotor', 70)"   # (su tema, mientras este: MGRoof.music)
+    script "MGCam.look(#{BRIDGE_X_F + 3}, #{hy - 6}, 0.8)"
     script "MGRoof.hind_arrives(-16, 0)"
+    wait 30
+    script "MGCam.back(0.8)"
     self_switch "A", true
   })
-  ev[20] = event(20, "Hind D", BRIDGE_X_F, leg + 14, [page, page(graphic: "hind_aire", dir: 8, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
+  ev[20] = event(20, "Hind D", BRIDGE_X_F, hy, [page, page(graphic: "hind_aire", dir: 8, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
   bx, by = TAF["door_b"]                                          # la puerta de la Torre B (al pie de su fachada, tras el descansillo); dentro, sin el
   ev[8] = event(8, "Puerta", bx, by, [page(graphic: "door_b1", dir: 2, list: cmds {   #   viento ni el Hind (MGS1: "reina de nuevo el silencio")
     script "$game_switches[#{SW_TAF_HIND}] = false; pbBGSFade(0.6)"
