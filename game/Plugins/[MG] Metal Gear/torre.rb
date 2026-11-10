@@ -60,9 +60,10 @@ module MGRoof
   WALK = 104                                                      # (la fachada y la pasarela de abajo)
   FIRE = { MAP => [SW_DOWN, false], WALK => [217, true] }         # donde esta: su interruptor y si persigue a Snake (en el tejado no le dispara; en
   #                                                                 la pasarela, a los talones)
-  CHASE_LAG, CHASE_EVERY, CHASE_REST = 30, 6, 48                 # la rafaga va adonde estaba Snake hace CHASE_LAG fotogramas (medio segundo), un disparo
+  CHASE_LAG, CHASE_EVERY, CHASE_REST = 18, 6, 48                 # la rafaga va adonde estaba Snake hace CHASE_LAG fotogramas (unas decimas), un disparo
   #                                                                 cada CHASE_EVERY y, tras darle, no vuelve a herir hasta CHASE_REST despues (en
   #                                                                 fotogramas, como el paso de Snake: si el juego va lento, la rafaga tambien)
+  CHASE_START = 60                                                # (y el primer disparo, un segundo despues de que aparezca: para echar a andar)
   CHASE_FOLLOW = 0.035                                            # lo que se acerca el Hind cada fotograma a la altura de la rafaga (de lo que le falta)
   ROTOR, MUSIC = "MGS hind rotor", "Hind D"
   DISH, DISH_CLIP = [472, 612], 742                               # el centro del plato y donde se pierde (px del mapa)
@@ -242,7 +243,7 @@ module MGRoof
     rx = h.real_x + (((tx - 16) * Game_Map::X_SUBPIXELS) - h.real_x) * CHASE_FOLLOW
     h.instance_variable_set(:@real_x, rx); h.instance_variable_set(:@x, (rx / Game_Map::REAL_RES_X).round)
     MGBullets.update
-    return if f < (@next_shot ||= f + CHASE_LAG)
+    return if f < (@next_shot ||= f + CHASE_START)
     @next_shot = f + CHASE_EVERY
     sx, sy = tx + rand(-7..7), ty + rand(-6..6)
     MGBullets.hit(sx, sy); MGPuffs.add(sx, sy, rise: 10, life: 0.4, zoom: [1.0, 2.0], color: Color.new(225, 230, 238, 200))
