@@ -1,6 +1,7 @@
 """Barandilla del juego (la del Helipuerto y el 2F: bordillo de hormigon, postes y pasamanos de acero), en px de arte.
 Cada funcion recibe R(x0, y0, x1, y1, color): el rectangulo del mapa que la usa.
-  rail_h_px: tramo de frente; rail_v_px: lateral visto en 3/4; corner_fix: remate de una esquina en L.
+  rail_h_px: tramo de frente; rail_v_px: lateral visto en 3/4; corner_fix: remate de una esquina en L; fence: una barandilla entera
+  (tramos y laterales, con las esquinas y los extremos rematados).
 Sombras: cada pieza se apunta con su altura sobre el suelo y, al terminar, cast() proyecta la sombra de todas hacia abajo
 y a la derecha (mas lejos cuanto mas alta), solo en el suelo: con la luz pasando entre barras y postes, igual en todas."""
 RL, RM, RD, RP = "#a9b4c3", "#6e7888", "#3a414d", "#5d6777"                       # mismo acero que la barandilla del 2F
@@ -77,6 +78,32 @@ def corner_fix(R, X, Yb, kind, side):                      # remate de la esquin
         D(outer, Yb - 13, outer + 1, Yb, KD)                                    # canto de fuera seguido hasta abajo
         D(X + 1, Yb - 11, X + 3, Yb, RL); D(X + 3, Yb - 11, X + 4, Yb, RM)   # poste de la esquina hasta el suelo
         if side == "l": D(X + 3, Yb - 13, X + 4, Yb - 11, RM)   # el lado en sombra del lateral sigue de arriba abajo
+
+def fence(h_runs, v_runs):
+    """una barandilla entera, con sus esquinas rematadas como en el Helipuerto y el Muelle: tramos de frente h_runs [(R, x0, x1, Yb)] y laterales
+    v_runs [(R, X, y0, y1, wall)] (px; X, la columna del lateral; R, la capa de cada tramo; wall: arranca de un muro, sin poste). Donde un
+    lateral empieza o acaba en el extremo de un tramo de frente (a la misma altura), van juntos: el tramo acaba justo en el lateral y el lateral
+    llega a su pasamanos, con su pieza de esquina (pintada en la capa del tramo); los extremos sueltos llevan su poste"""
+    def joint(X, Y):                                       # (el tramo de frente con un extremo en ese lateral, a esa altura, y hacia donde sigue)
+        for R, x0, x1, Yb in h_runs:
+            if Yb == Y and abs(x0 - X) <= 1: return R, "r"
+            if Yb == Y and abs(x1 - (X + 4)) <= 1: return R, "l"
+        return None
+    ends = set()
+    for R, X, y0, y1, wall in v_runs:
+        top, bot = joint(X, y0), joint(X, y1)
+        Y0 = y0 if top else (y0 - HS if wall else y0)
+        Y1, YK = (y1 - 11, y1 - 5) if bot else (y1, y1)
+        rail_v_px(R, X, Y0, Y1, YK, not top and not wall, not bot)
+        ends |= {(X, y0) for _ in [0] if top} | {(X, y1) for _ in [0] if bot}
+    for R, x0, x1, Yb in h_runs:                           # (los tramos de frente, por encima en las esquinas)
+        cl = not any(abs(x0 - X) <= 1 and (X, Yb) in ends for _, X, *_ in v_runs)
+        cr = not any(abs(x1 - (X + 4)) <= 1 and (X, Yb) in ends for _, X, *_ in v_runs)
+        rail_h_px(R, x0, x1, Yb, cl, cr)
+    for R, X, y0, y1, wall in v_runs:                      # las esquinas: arriba, el lateral arranca del pasamanos; abajo, llega a el
+        if (j := joint(X, y0)):
+            rail_v_px(j[0], X, y0 - HS, y0, y0, False, False); corner_fix(j[0], X, y0, "top", j[1])
+        if (j := joint(X, y1)): corner_fix(j[0], X, y1, "bot", j[1])
 
 def cast(layer, ground=None, blend=False):
     """Pinta en una capa (layer(): la de ese momento) la sombra de todo lo dibujado desde la ultima vez, nunca sobre la propia

@@ -176,8 +176,8 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   BattleBack = heliport
   MapPosition = 0,13,6
   #-------------------------------
-  [104]   # Comm Tower A Wall
-  Name = Torre de comunicaciones A
+  [104]   # Comm Tower A Wall (la fachada del rapel y la pasarela que rodea la Torre B)
+  Name = Pasarela entre torres
   Outdoor = true
   ShowArea = true
   Weather = MGColdSnow,100

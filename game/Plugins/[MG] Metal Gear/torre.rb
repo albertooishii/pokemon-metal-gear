@@ -257,6 +257,9 @@ module MGRoof
   end
 end
 
+# del tejado a la pasarela entre torres (el rapel) no sale el cartel de la zona: taparia la barra de VIDA del rapel (si sale al llegar de las torres)
+Settings::NO_SIGNPOSTS.concat([MGRoof::MAP, MGRoof::WALK]) if !Settings::NO_SIGNPOSTS.each_slice(2).include?([MGRoof::MAP, MGRoof::WALK])
+
 # en el mapa del tejado, la azotea de la Torre B (encima de la A: tools/blocks/tejado_blocks.py) lleva su nombre (el cartel de zona, al llegar
 # por su caseta, no sale: se viene de la propia Torre B)
 class Game_Map

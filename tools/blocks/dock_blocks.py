@@ -236,19 +236,9 @@ def RA(x0, y0, x1, y1, c):                                                      
     if c[3] == 255: d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
     else: obj.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
 h_cells = [(x, y) for x0, x1, y in FENCE_H for x in range(x0, x1 + 1)]
-VX = {x: x * A + 6 for x, _, _ in FENCE_V}
-for x, ya, yb in FENCE_V:
-    top, bot = (x, ya) in h_cells, (x, yb) in h_cells
-    Y1, YK = (yb * A + A - 11, yb * A + A - 5) if bot else ((yb + 1) * A, (yb + 1) * A)
-    barandilla.rail_v_px(RA, VX[x], (ya + 1) * A if top else ya * A, Y1, YK, not top, not bot)
-for x0, x1, y in FENCE_H:
-    l = VX[x0] if x0 in VX else x0 * A; r = VX[x1] + 4 if x1 in VX else (x1 + 1) * A
-    barandilla.rail_h_px(RA, l, r, (y + 1) * A, x0 not in VX, x1 not in VX)
-for x, ya, yb in FENCE_V:                                                               # esquinas
-    side = "l" if x == max(VX) else "r"
-    if (x, ya) in h_cells:
-        Yb = (ya + 1) * A; barandilla.rail_v_px(RA, VX[x], Yb - 13, Yb, Yb, False, False); barandilla.corner_fix(RA, VX[x], Yb, "top", side)
-    if (x, yb) in h_cells: barandilla.corner_fix(RA, VX[x], (yb + 1) * A, "bot", side)
+VX = {x: x * A + 6 for x, _, _ in FENCE_V}                                              # (cada lateral, en medio de su columna)
+barandilla.fence([(RA, VX[x0] if x0 in VX else x0 * A, VX[x1] + 4 if x1 in VX else (x1 + 1) * A, (y + 1) * A) for x0, x1, y in FENCE_H],
+                 [(RA, VX[x], (ya + 1) * A if (x, ya) in h_cells else ya * A, (yb + 1) * A, False) for x, ya, yb in FENCE_V])
 barandilla.cast(lambda: obj)                                                           # sombras (abajo a la derecha, solo en el suelo)
 # torre de celosia y railes del ascensor
 lx0, ly0, lx1, ly1 = LATTICE; LX0, LX1, LH = lx0 * A, (lx1 + 1) * A, (ly1 + 1) * A

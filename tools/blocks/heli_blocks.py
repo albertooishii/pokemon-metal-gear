@@ -242,37 +242,21 @@ for (x, y) in LIGHTS:
     px, py = x * A, y * A
     R(px + 4, py + 4, px + 12, py + 14, "#2a2f38"); R(px + 5, py + 5, px + 11, py + 9, "#e9f1f4"); R(px + 4, py + 11, px + 12, py + 14, "#1d2128")
 # ---- barandilla del helipuerto: cuadrada alrededor (verde gris), pasamanos con luz, postes y sombra ----
-RL, RM, RD, RP = barandilla.RL, barandilla.RM, barandilla.RD, barandilla.RP          # (tools/blocks/barandilla.py: la misma en todo el juego)
-rail_h_px = partial(barandilla.rail_h_px, R); rail_v_px = partial(barandilla.rail_v_px, R)
-# barandilla alrededor del helipuerto: tramos seguidos; en las esquinas el lateral llega al pasamanos del tramo de frente
-# y este acaba justo en el lateral (sin huecos ni piezas sueltas)
+# barandilla alrededor del helipuerto (la de todo el juego, tools/blocks/barandilla.py: fence): tramos seguidos; en las esquinas el lateral llega al
+# pasamanos del tramo de frente y este acaba justo en el lateral (sin huecos ni piezas sueltas)
 h_cells = [(x, RAIL_H[2]) for x in range(RAIL_H[0], RAIL_H[1] + 1) if (x, PAD_FACE) not in PAD_STEPS] + list(RAIL_TOP)
 hruns = []
 for x, y in sorted(h_cells, key=lambda c: (c[1], c[0])):
     if hruns and hruns[-1][2] == y and hruns[-1][1] == x: hruns[-1][1] = x + 1
     else: hruns.append([x, x + 1, y])
 VX = {x: x * A + 6 for x, _, _ in RAILS_V}                 # columna de cada lateral
-for x, ya, yb in RAILS_V:
-    ys = [y for y in range(ya, yb + 1) if (x, y) not in PAD_GAPS]
-    runs = []
-    for y in ys:
-        if runs and runs[-1][1] == y: runs[-1][1] = y + 1
-        else: runs.append([y, y + 1])
-    for y0, y1 in runs:
-        top = any(c == (x, y0) for c in h_cells); bot = any(c == (x, y1 - 1) for c in h_cells)
-        Y0 = (y0 + 1) * A if top else y0 * A                # (el trozo de la esquina se pinta aparte, sin sombra)
-        Y1, YK = ((y1) * A - 11, y1 * A - 5) if bot else (y1 * A, y1 * A)
-        rail_v_px(VX[x], Y0, Y1, YK, not top, not bot)
-for x0, x1, y in hruns:                                     # el tramo de frente va por encima en las esquinas
-    Yb = (y + 1) * A
-    l = VX[x0] if x0 in VX else x0 * A; r = VX[x1 - 1] + 4 if (x1 - 1) in VX else x1 * A
-    rail_h_px(l, r, Yb, x0 not in VX, (x1 - 1) not in VX)
-corner_fix = partial(barandilla.corner_fix, R)
-for x, ya, yb in RAILS_V:                                   # esquinas: arriba el lateral (que esta delante) arranca del pasamanos
-    side = "r" if x == min(VX) else "l"
-    if (x, ya) in h_cells and (x, ya) not in PAD_GAPS:
-        Yb = (ya + 1) * A; rail_v_px(VX[x], Yb - 13, Yb, Yb, False, False); corner_fix(VX[x], Yb, "top", side)
-    if (x, yb) in h_cells and (x, yb) not in PAD_GAPS: corner_fix(VX[x], (yb + 1) * A, "bot", side)
+v_runs = []
+for x, ya, yb in RAILS_V:                                   # (cada lateral, en tramos, cortado por la rampa y la abertura)
+    for y in [y for y in range(ya, yb + 1) if (x, y) not in PAD_GAPS]:
+        if v_runs and v_runs[-1][0] == x and v_runs[-1][2] == y: v_runs[-1][2] = y + 1
+        else: v_runs.append([x, y, y + 1])
+barandilla.fence([(R, VX[x0] if x0 in VX else x0 * A, VX[x1 - 1] + 4 if (x1 - 1) in VX else x1 * A, (y + 1) * A) for x0, x1, y in hruns],
+                 [(R, VX[x], (y0 + 1) * A if (x, y0) in h_cells else y0 * A, y1 * A, False) for x, y0, y1 in v_runs])
 barandilla.cast(lambda: obj, cm("snow", "asphalt", "pad") > 0)   # sombras de toda la barandilla (abajo a la derecha, solo en el suelo)
 # ---- rampa al oeste del helipuerto: baja hacia la nieve (mas clara arriba, junto al helipuerto) ----
 rx0r = min(x for x, _ in RAMP); rx1r = max(x for x, _ in RAMP); ry0r = min(y for _, y in RAMP); ry1r = max(y for _, y in RAMP)
