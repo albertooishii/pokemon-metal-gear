@@ -4,7 +4,8 @@
 require_relative "blocks/blocks_map"; require_relative "torreB_events"
 build_blocks_map(json: "work/blocks/torreb_pasarela_blocks.json", tileset_id: 50, map_id: TORRE_B, name: "Comm Tower B", bgm: "",
                  events: torreb_pasarela_events, switches: { SW_TB_STAIRS => "Torre B: la escalera destrozada del -2, vista",
-                                                            SW_TB_OTACON => "Torre B: Otacon se queda a arreglar el ascensor" })
+                                                            SW_TB_OTACON => "Torre B: Otacon se queda a arreglar el ascensor",
+                                                            SW_TB_DOOR => "Torre B: la puerta de la sala del Stinger, abierta" })
 build_blocks_map(json: "work/blocks/torreb_pisos_blocks.json", tileset_id: 51, map_id: TORRE_B_PISOS, name: "Comm Tower B Stairs", bgm: "",
                  events: torreb_pisos_events)
 build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, map_id: TORRE_B_CARPA, name: "Comm Tower B Medical Tent", bgm: "",

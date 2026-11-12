@@ -2,15 +2,16 @@
 """Torre de comunicaciones B (MGS1, cap. 19-20; plano aprobado: work/planos/torreB_plano.py), gemela de la A (tools/blocks/torre.py):
   - En medio de cada planta, el hueco del ascensor (MGS1: el ascensor central), con su barandilla y, por fuera, una jaula alta de malla de
     acero como la de un montacargas; dentro se ven los cables y, al fondo, el techo de la cabina (parada abajo).
-  - La planta de la pasarela (torreb_pasarela): se llega de la pasarela de abajo (fachada_blocks.py) por abajo, a la derecha (por fuera la
-    camara mira al reves). En la jaula, la puerta del ascensor (MGS1: averiado hasta el Hind; la cabina, en el hueco: ascensor.rb); a los
-    lados, contra el fondo, la escalera que baja (izquierda) y la que sube (derecha), y abajo a la izquierda la sala pequena del Stinger
-    (el maletin), con su salida lateral de B/N.
+  - La planta de la pasarela (torreb_pasarela): se llega de la pasarela de abajo (fachada_blocks.py) a la sala pequena del Stinger, abajo a
+    la izquierda (MGS1: el maletin y sus misiles; se sale de ella por su puerta lateral de B/N, de nivel 6). En la jaula, la puerta del
+    ascensor (MGS1: averiado hasta el Hind; la cabina, en el hueco: ascensor.rb); a los lados, contra el fondo, la escalera que baja
+    (izquierda) y la que sube (derecha), tapada por unas cajas hasta que Otacon se queda a arreglar el ascensor (MGS1: "El camino a la
+    parte alta esta bloqueado"; las cajas son un evento: Graphics/Characters/tb_cajas.png, con --install).
   - Los pisos (torreb_pisos: los seis en un mapa, como los de la A, en una cuadricula de 3x2), sin laberintos (ya no hay soldados de los que
     esconderse: salvajes, game/PBS/encounters.txt): dos hacia abajo (en el -2, la escalera que baja, destrozada) y cuatro hacia arriba (en
     el +4, la carpa medica del Helipuerto contra el fondo, con el descanso dentro (mapa 107, interiors.py), y la escalerilla a la caseta de
     la azotea, que esta en el hueco de la derecha).
-Salida en work/blocks/torreb_*. Uso: python3 tools/blocks/torreB_blocks.py [--ascii]"""
+Salida en work/blocks/torreb_*. Uso: python3 tools/blocks/torreB_blocks.py [--install] [--ascii]"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
@@ -20,18 +21,12 @@ from sotano import Floor, OUT, A, hexc, cells, lerp
 from hangar_rooms import Room, GRATE
 from carpa import med_tent
 from pasarela import TS
-from torre import rails_ring, shaft, put_up, put_down, put_drums, bottom_wall, cast_on, stair_floor, ladder, hut_inside, check_floors
+from torre import rails_ring, shaft, put_up, put_down, put_drums, bottom_wall, exit_bottom, cast_on, stair_floor, ladder, hut_inside, check_floors
 
 def ascii_floor(F, walk, x0, y0, x1, y1, marks=None):                           # (--ascii: lo que se pisa, para revisar los laberintos)
     marks = marks or {}
     for y in range(y0, y1 + 1):
         print("    " + "".join(marks.get((x, y)) or ("." if (x, y) in walk else "s" if (x, y) in F.stairs else "#") for x in range(x0, x1 + 1)))
-
-def exit_bottom(F, xs, y):                                                      # salida como en Pokemon por el muro de abajo (xs: sus columnas; y: la
-    R = F.R                                                                     #   fila del muro): el hueco, su felpudo y, fuera, lo oscuro
-    F.obj.paste((0, 0, 0, 0), (xs[0] * A, y * A, (xs[-1] + 1) * A, (y + 1) * A))
-    Room.mat(F, xs[0] * A + 2, (y - 1) * A + 3, (xs[-1] + 1) * A - 2, y * A - 1)
-    for k in range(A): R(xs[0] * A, y * A + k, (xs[-1] + 1) * A, y * A + k + 1, lerp("#2a3236", "#0b0e12", k / (A - 1)))
 
 CAGE_H = 40                                                                     # lo alto de la jaula (px de arte: algo mas que Snake)
 CABIN_Y = 26                                                                    # (a que altura del hueco se ve el techo de la cabina, parada abajo)
@@ -66,22 +61,24 @@ def cage(F, cx0, cx1, cy0, cy1):
 
 # =============================== LA PLANTA DE LA PASARELA ===============================
 # 22x18 (par: la puerta del ascensor, de dos, centrada). En medio, el hueco con su jaula (6x5: la cabina del ascensor, x0 = 8, y0 = 7,
-# ascensor.rb) y, en su frente, la puerta del ascensor con su panel a la derecha. La sala del Stinger, abajo a la izquierda: su muro del
-# fondo (pie en la fila 11), el de la derecha (columna 5) con la salida lateral (filas 13-14) y dentro el maletin y las cajas de municion
+# ascensor.rb) y, en su frente, la puerta del ascensor con su panel a la derecha. La sala del Stinger, abajo a la izquierda (se llega a
+# ella de la pasarela, por su muro de abajo): su muro del fondo (pie en la fila 11), el de la derecha (columna 4) con la salida lateral
+# de nivel 6 (filas 13-14) y dentro el maletin y una Poke Ball; entre ella y la jaula, el pasillo (columnas 5 y 6)
 W, H = 22, 18
 FLOOR = cells(1, 3, 20, 16)
 CAB = (8, 8)                                                                    # la cabina (x0, y0: ascensor.rb, CABINS): el hueco, de 6x4, y su frente
 LIFT = (CAB[0] + 2, CAB[0] + 3)                                                 # la puerta del ascensor (columnas; pie en la fila de delante de la jaula)
-ROOM = cells(1, 12, 4, 16)                                                      # la sala del Stinger
-ROOM_WALL, ROOM_DOOR = 11, (5, 13)                                              # (pie de su muro del fondo; su salida lateral: la pared y su fila)
-CASE = (1, 12)                                                                  # el maletin del Stinger (sus dos casillas: x y x + 1; el evento, en la de la derecha)
-ENTRY = (15, 16)                                                                # la llegada de la pasarela (fila 16; se sale pulsando abajo)
+ROOM = cells(1, 12, 3, 16)                                                      # la sala del Stinger
+ROOM_WALL, ROOM_DOOR = 11, (4, 13)                                              # (pie de su muro del fondo; su salida lateral: la pared y su fila)
+CASE, BALL = (1, 12), (3, 12)                                                   # el maletin del Stinger (sus dos casillas: x y x + 1; el evento, en la de
+                                                                                #   la derecha) y, a su lado, la Poke Ball (los misiles de MGS1)
+ENTRY = (2, 3)                                                                  # la llegada de la pasarela (columnas; fila 16: se sale pulsando abajo)
 DOWN_X, UP_X = 1, 18                                                            # las escaleras (columnas de su izquierda)
-DRUMS, BOXES = [(18, 12)], (14, 3)                                              # bidones (2x3, fila de arriba) y cajas de acero contra el fondo
+DRUMS = [(18, 12)]                                                              # bidones (2x3, fila de arriba)
 
 F = Floor(W, H); R = F.R
 F.paint(FLOOR, GRATE); F.face(1, 20, 2, "steel", top=False)
-F.caps([(0, 0, 0, H - 1), (W - 1, W - 1, 0, H - 1)]); bottom_wall(F, 0, W - 1)
+F.caps([(0, 0, 0, H - 2), (W - 1, W - 1, 0, H - 2)]); bottom_wall(F, 0, W - 1)   # (los laterales acaban en el muro de abajo)
 exit_bottom(F, ENTRY, 17)
 F.blocked |= cells(1, 0, 20, 2)
 # el hueco del ascensor, con su barandilla y su jaula; en su frente, la puerta (las hojas son el evento door_lift) y el panel a su derecha
@@ -91,13 +88,13 @@ shaft(F, PX0, PX1, PY0, PY1, 7, cabin=True, cabin_y=PY0 + CABIN_Y); rails_ring(F
 cage(F, cx0 - 1, cx1 + 1, cy0 - 1, cy1)
 F.lift(LIFT, cy1, 0)
 # la sala del Stinger
-F.face(1, 4, ROOM_WALL, "steel", top=True)
-F.caps([(5, 5, ROOM_WALL - 2, 16)])
-F.side_exit(*ROOM_DOOR, GRATE, to=GRATE)
-Room.ammo_boxes(F, 3, 12, 2)                                                    # (la municion del Stinger, junto al maletin)
+F.face(1, ROOM_DOOR[0] - 1, ROOM_WALL, "steel", top=True)
+F.caps([(ROOM_DOOR[0], ROOM_DOOR[0], ROOM_WALL - 2, 16)])
+F.side_exit(*ROOM_DOOR, GRATE, to=GRATE); Room.plaque(F, ROOM_DOOR[0] * A + 4, (ROOM_DOOR[1] - 2) * A + 2, 6)   # (la hoja, el evento; su placa de
+                                                                                #   nivel 6; sin felpudo: es una puerta de dentro)
 F.block(*CASE, 2, 1)
-put_drums(F, DRUMS); Room.steel_boxes(F, *BOXES, 2)                           # en la planta: bidones y cajas de acero
-HALL = FLOOR - cells(1, ROOM_WALL - 2, 5, 16)
+put_drums(F, DRUMS)                                                             # en la planta, un bidon
+HALL = FLOOR - cells(1, ROOM_WALL - 2, ROOM_DOOR[0], 16)
 cast_on(F, FLOOR - cells(cx0 - 1, cy0 - 1, cx1 + 1, cy1))
 DOWN = put_down(F, DOWN_X, 3); UP = put_up(F, UP_X, 3)
 CABIN = cells(cx0 + 1, cy0 + 1, cx0 + 4, cy0 + 2) | cells(LIFT[0], cy0 + 3, LIFT[1], cy1)   # (la cabina: la pinta el plugin con Snake dentro;
@@ -105,12 +102,19 @@ for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cell
 WALK = {c for c in HALL | ROOM | set(DOWN) | set(UP) | {ROOM_DOOR, (ROOM_DOOR[0], ROOM_DOOR[1] + 1)} if c not in F.blocked} | CABIN
 WALK -= {CASE, (CASE[0] + 1, CASE[1])}
 n = F.save("torreb_pasarela", "Shadow Moses Torre B Pasarela", WALK)
+if "--install" in sys.argv:                                                     # las cajas que tapan la que sube (las de acero, en tres columnas, sobre sus
+    C = Floor(3, 3); Room.steel_boxes(C, 0, 1, 3, cols=3)                       #   primeros peldanos): un evento en la casilla de en medio de su fila de
+    img = C.obj.crop((0, 0, 3 * A, 3 * A)).resize((6 * A, 6 * A), Image.NEAREST)   #   entrada (las otras dos, door_block), hasta que Otacon se queda
+    sheet = Image.new("RGBA", (4 * img.width, 4 * img.height), (0, 0, 0, 0))   #   (MGS1: "El camino a la parte alta esta bloqueado"): todas
+    for i in range(16): sheet.paste(img, ((i % 4) * img.width, (i // 4) * img.height))   # las poses, iguales
+    sheet.save("game/Graphics/Characters/tb_cajas.png"); print("  instalada game/Graphics/Characters/tb_cajas.png")
 PTS = {"entry": [[x, 16] for x in ENTRY], "down": DOWN, "from_down": [DOWN_X + 1, 6], "up": UP, "from_up": [UP_X + 1, 6], "lift": list(LIFT),
-       "lift_y": cy1, "cabin": list(CAB), "button": [LIFT[1] + 1, cy1], "case": list(CASE), "otacon": [LIFT[0], cy1 + 1]}
+       "lift_y": cy1, "cabin": list(CAB), "button": [LIFT[1] + 1, cy1], "case": list(CASE), "ball": list(BALL), "otacon": [LIFT[0], cy1 + 1],
+       "room_door": [ROOM_DOOR[0], ROOM_DOOR[1] + 1]}
 json.dump(PTS, open(OUT + "torreb_pasarela_points.json", "w"))
 print(f"torreb_pasarela: {n} tiles, {len(WALK)} casillas transitables")
 check_floors(WALK - CABIN, {"pasarela": {"from_down": PTS["from_down"], "from_up": PTS["from_up"], "up": UP, "down": DOWN,
-                                         "goals": [[CASE[0] + 1, CASE[1] + 1], [ENTRY[0], 16], [LIFT[0], cy1 + 1], [LIFT[1] + 1, cy1 + 1]]}})
+                                         "goals": [[CASE[0] + 1, CASE[1] + 1], list(BALL), [ENTRY[0], 16], [LIFT[0], cy1 + 1], [LIFT[1] + 1, cy1 + 1]]}})
 if "--ascii" in sys.argv: ascii_floor(F, WALK, 0, 0, W - 1, H - 1)
 
 # =============================== LOS PISOS ===============================
@@ -126,7 +130,7 @@ STAIRS = {-2: ("l", "r"), -1: ("r", "l"), 1: ("r", "l"), 2: ("l", "r"), 3: ("r",
 SX = {"l": 1, "r": 17}
 LADDER = 5                                                                      # la escalerilla del +4 (junto a la escalera que baja)
 TENT, TENT_DOOR = (15, 3, 5, 4), (17, 6)                                        # la carpa del +4 (x, y, ancho, alto; su entrada), contra el fondo
-DECOR = {-2: [("steel", 5, 3, 2), ("drum", 17, 13)], -1: [("ammo", 14, 3, 2), ("drum", 2, 13)], 1: [("steel", 14, 3, 2), ("ammo", 4, 3, 2)],
+DECOR = {-2: [("steel", 4, 3, 2), ("drum", 17, 13)], -1: [("ammo", 14, 3, 2), ("drum", 2, 13)], 1: [("steel", 15, 3, 2), ("ammo", 4, 3, 2)],   # (fuera de lo alto de la jaula)
          2: [("ammo", 5, 3, 2), ("drum", 16, 13)], 3: [("steel", 4, 3, 2), ("drum", 2, 13)], 4: [("drum", 2, 13)]}
 
 def broken_down(F, x, y, seed=11):

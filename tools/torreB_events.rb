@@ -1,8 +1,11 @@
 # Eventos de la Torre de comunicaciones B (MGS1, cap. 19 "Soy tu sombra"): la planta de la pasarela (mapa 105) y los pisos (mapa 106: los seis en
 # un mapa, como los de la A, con la caseta de la azotea; MGRoomMask, salas.rb). Las casillas salen de work/blocks/torreb_*_points.json
 # (python3 tools/blocks/torreB_blocks.py).
-#   - Se llega de la pasarela de abajo (la de la fachada de la A, fachada_events) por abajo, y se sale pulsando abajo desde el felpudo.
-#   - En la sala pequena, el maletin del Stinger (y su broma: estamos en un juego de Pokemon) y unas Super Ball (los misiles de MGS1).
+#   - Se llega de la pasarela de abajo (la de la fachada de la A, fachada_events) a la sala pequena, por abajo, y se sale pulsando abajo
+#     desde el felpudo. En ella, el maletin del Stinger (y su broma: estamos en un juego de Pokemon) y unas Super Ball (los misiles de
+#     MGS1); de ella se sale por su puerta lateral, de nivel 6 (MGS1).
+#   - La escalera que sube esta tapada por unas cajas (MGS1: "El camino a la parte alta esta bloqueado... ¿Por que no va a ver que ocurre
+#     ahi abajo?"): no estan cuando Otacon se queda a arreglar el ascensor (fuera de la vista: la escalera queda lejos del ascensor).
 #   - El ascensor no funciona (MGS1: el pitido y la luz roja): hasta despues del Hind.
 #   - Bajando, en el -2, la escalera esta destrozada ("Mierda..."). Al volver a la planta de la pasarela, Otacon se quita el camuflaje
 #     optico delante del ascensor (su escena de MGS1) y se queda a arreglarlo; Snake sube a por el Hind.
@@ -12,7 +15,8 @@
 #   - En los pisos, sin soldados: salvajes que se ven por el mapa (encounters.txt, salvajes.rb).
 require_relative "torreA_events"          # stairs_to, climb, TORRE_TEJADO, FACHADA, TAT, TAF, TORRE_B, TORRE_B_PISOS, TBP, TBF
 SW_TB_STAIRS = 221                                               # la escalera destrozada del -2, vista
-SW_TB_OTACON = 222                                               # Otacon se ha quedado a arreglar el ascensor
+SW_TB_OTACON = 222                                               # Otacon se ha quedado a arreglar el ascensor (y las cajas de la escalera que sube, fuera)
+SW_TB_DOOR = 223                                                 # la puerta de la sala del Stinger, abierta (se cierra sola: MGDoorClose)
 TORRE_B_CARPA = 107                                              # la carpa medica del +4 por dentro (la del Helipuerto: interiors.py)
 TB_ITEMS = { -2 => [[19, 16, ":TM57", 1], [1, 16, ":REVIVE", 1]],   # objetos de cada piso (x, y en el piso, objeto, cantidad), en rincones que no
              -1 => [[1, 16, ":HYPERPOTION", 1]],                     #   cortan el paso (docs/objetos.md: la MT57 en lo hondo, la 43 en el +3); en el
@@ -30,14 +34,19 @@ def torreb_pasarela_events
     ev[1 + i] = event(1 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit FACHADA, fx, fy + 1, 2 })])   #   la puerta, en su descansillo)
   end
   TBP["down"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(-1)["from_up"]) }
-  TBP["up"].each_with_index { |(x, y), i| ev[8 + i] = stairs_to(8 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(1)["from_down"]) }
+  boxes = cmds { say "Hay cajas apiladas en la escalera. Por aquí no se puede subir." }   # la que sube, tapada por las cajas (tb_cajas, en
+  TBP["up"].each_with_index do |(x, y), i|                                                 #   la de en medio; en las otras, door_block)
+    ev[8 + i] = stairs_to(8 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(1)["from_down"], switch: SW_TB_OTACON,
+                          cover: page(graphic: i == 1 ? "tb_cajas" : "door_block", dir: 2, list: boxes))
+  end
   cx, cy = TBP["case"]                                            # el Stinger, en su maletin (MGS1: "Derribar un helicoptero no estaba en sus
   ev[20] = chest(20, cx + 1, cy, TORRE_B, ":STINGER", "chest_stinger", after: proc {   #   planes")
     wait 10
     whisper "Snake", "¿Para qué quiero esto si estamos en un juego de Pokémon?"
   })
   ev[21] = chest_side(21, cx, cy, TORRE_B, 20)
-  ev[22] = item_ball(22, 1, 16, ":GREATBALL", 3)                  # (los misiles del Stinger de MGS1)
+  ev[22] = item_ball(22, *TBP["ball"], ":GREATBALL", 3)           # (los misiles del Stinger de MGS1, junto al maletin)
+  card_door(ev, 27, *TBP["room_door"], 6, SW_TB_DOOR, nil, graphic: "door_side", gap: 1)   # la puerta de la sala (27 y 28), de nivel 6
   ev[23] = item_ball(23, 20, 16, ":HYPERPOTION")
   lx, ly = TBP["lift"][0], TBP["lift_y"]                          # el ascensor: sus hojas (las de siempre) y el boton, que no responde
   [[24, lx, "door_block"], [25, lx + 1, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2)]) }

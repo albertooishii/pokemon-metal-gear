@@ -85,6 +85,14 @@ def bottom_wall(F, x0=0, x1=None, y=17):                                        
     R(X0, y * A, X1, y * A + 7, "#3e4950"); R(X0, y * A, X1, y * A + 2, "#5a6770"); R(X0, y * A + 6, X1, y * A + 7, "#262d33")
     F.blocked |= cells(x0, y, x1, y)
 
+def exit_bottom(F, xs, y=17):
+    """la salida al exterior como en Pokemon, por el muro de abajo (xs: sus columnas, dos; y: la fila del muro): el hueco, que se pierde en
+    lo oscuro, y su felpudo, mitad dentro y mitad en el hueco (como el de las salas del Hangar). Se sale pulsando abajo desde el felpudo"""
+    R = F.R; X0, X1 = xs[0] * A, (xs[-1] + 1) * A
+    F.obj.paste((0, 0, 0, 0), (X0, y * A, X1, (y + 1) * A))
+    for k in range(A): R(X0, y * A + k, X1, y * A + k + 1, lerp("#2a3236", "#0b0e12", k / (A - 1)))
+    Room.mat(F, X0 + 1, (y - 1) * A + 8, X1 - 1, y * A + 8)
+
 def cast_on(F, floor):                                                           # las sombras de las barandillas, en el suelo que se pisa
     ground = np.zeros((F.AH, F.AW), bool)
     for x, y in floor: ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
@@ -139,7 +147,7 @@ def stair_floor(F, ox, oy, pit, pieces, dn, up, seed, special=None, cabin=False,
     px0, px1, py0, py1 = pit
     FLOOR = cells(ox + 1, oy + 3, ox + 19, oy + 16)
     F.paint(FLOOR, GRATE); F.face(ox + 1, ox + 19, oy + 2, "steel", top=False)
-    F.caps([(ox, ox, oy, oy + 17), (ox + 20, ox + 20, oy, oy + 17)]); bottom_wall(F, ox, ox + 20, oy + 17)
+    F.caps([(ox, ox, oy, oy + 16), (ox + 20, ox + 20, oy, oy + 16)]); bottom_wall(F, ox, ox + 20, oy + 17)   # (los laterales acaban en el de abajo)
     F.blocked |= cells(ox + 1, oy, ox + 19, oy + 2)
     sx0, sy0 = (px0 + ox) * A, (py0 + oy) * A                                   # el hueco del montacargas
     shaft(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A, seed, cabin=cabin, cabin_y=cabin_y and sy0 + cabin_y)

@@ -18,7 +18,7 @@ import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 from sotano import Floor, OUT, A, hexc, cells, lerp, SLAB
 from hangar_rooms import Room
-from torre import rails_ring, shaft, put_up, put_drums, bottom_wall, cast_on, stair_floor, ladder, hut_inside, check_floors
+from torre import rails_ring, shaft, put_up, put_drums, bottom_wall, exit_bottom, cast_on, stair_floor, ladder, hut_inside, check_floors
 
 # =============================== LA PLANTA BAJA ===============================
 # se llega del Pasillo por abajo a la derecha y se sube por su pasillo al de arriba, el de la sala de la municion, que llega por encima del
@@ -46,15 +46,12 @@ F = Floor(W, H); R = F.R
 F.paint(TOP | CORR | HALL | BACK | cells(DOOR6[0], WALL_Y - 2, DOOR6[0], WALL_Y), SLAB)   # (todo baldosa: tambien bajo el muro, lo que se ve
 F.face(TOP_X0, 19, 2, "steel", top=False)                                    #   por la puerta)          el muro del fondo
 F.face(1, 17, WALL_Y, "steel", top=True)                                        # el de la puerta 6 (lo ve la base; con la esquina del pasillo)
-F.caps([BLOCK, (0, 0, BLOCK[3] + 1, H - 1), (20, 20, 0, H - 1), (17, 17, WALL_Y + 1, 16)])
+F.caps([BLOCK, (0, 0, BLOCK[3] + 1, H - 2), (20, 20, 0, H - 2), (17, 17, WALL_Y + 1, 16)])   # (los laterales acaban en el muro de abajo)
 GAPS = F.door_gaps([DOOR6])
 F.behind |= BACK; F.blocked -= BACK
 Room.plaque(F, DOOR6[0] * A + 4, (DOOR6[1] - 2) * A + 2, 6)
 bottom_wall(F)
-F.obj.paste((0, 0, 0, 0), (ENTRY[0] * A, 17 * A, (ENTRY[1] + 1) * A, 18 * A))      # la salida al Pasillo: el hueco y su felpudo
-Room.mat(F, ENTRY[0] * A + 2, 16 * A + 3, (ENTRY[1] + 1) * A - 2, 17 * A - 1)
-for k in range(A):                                                              # (fuera, se pierde en lo oscuro)
-    R(ENTRY[0] * A, 17 * A + k, (ENTRY[1] + 1) * A, 17 * A + k + 1, lerp("#2a3236", "#0b0e12", k / (A - 1)))
+exit_bottom(F, ENTRY)                                                            # la salida al Pasillo
 # el hueco del montacargas (roto), con su barandilla
 px0, px1, py0, py1 = PIT
 shaft(F, px0 * A, (px1 + 1) * A, py0 * A, (py1 + 1) * A, 3, cabin=True)

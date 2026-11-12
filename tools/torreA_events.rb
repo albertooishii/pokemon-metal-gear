@@ -58,8 +58,9 @@ def level6_door(ev, id, reader, x, y, to, step: :up, iced: nil, before: nil)   #
   ev[reader] = event(reader, "Puerta", x + 1, y, ice[1] + [page(switch: thaw, list: card)])
 end
 def floor_exit(k) = (TAP[k.to_s]["up"]&.[](1) || TAP[k.to_s]["ladder"][0])   # por donde se sale de ese piso: su escalera que sube o la escalerilla
-def stairs_to(id, name, x, y, map, to, chase = nil)              # escalera (de frente): al pisarla, Snake sube (o baja) por ella unos
-  event(id, name, x, y, [page(trigger: 1, list: cmds {           #   pasos mientras se funde a negro; llega dentro de la del otro piso y
+def stairs_to(id, name, x, y, map, to, chase = nil, cover: nil, switch: nil)   # escalera (de frente): al pisarla, Snake sube (o baja) por
+  event(id, name, x, y, (cover ? [cover] : []) + [page(trigger: 1, switch: switch, list: cmds {   #   ella unos pasos mientras se funde a
+                                                                #   negro; llega dentro de la del otro piso y
     move_nowait(-1, [:through_on, :up, :up, :up])               #   baja por ella hasta quedar delante (to), mirando abajo
     wait 8; se "Door exit"
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 12)"; wait_moves; wait 4
@@ -67,7 +68,7 @@ def stairs_to(id, name, x, y, map, to, chase = nil)              # escalera (de 
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12)"
     move(-1, [:down, :down, :through_off])
     script "MGChase.arrive(#{to[0]}, #{to[1] - 1}, #{chase}, #{floor_exit(chase).join(", ")})" if chase   # (subiendo, en plena alerta, los de ese piso: torre.rb)
-  })])
+  })])                                                           # (cover: la pagina de antes de switch, p. ej. tapada por unas cajas)
 end
 def climb(map, at, up, down)                                     # escalerilla: Snake sube (up) pasos por ella mientras se funde a negro y
   cmds {                                                         #   aparece en at (dentro de la del otro lado) y baja down pasos
