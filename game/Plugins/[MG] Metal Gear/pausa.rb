@@ -142,7 +142,50 @@ module MGPause
                      "Si calcula bien el ritmo, debería ser capaz de evitar los disparos del Hind mientras desciende en rápel.",
                      "¡Si alguien puede hacerlo, es usted, Snake!"]
   STINGER_ROOM = "Los misiles Stinger están en una pequeña sala cerca de la entrada a la pasarela."
-  TOWER_CALLS = [
+  # la Torre B (la planta de la pasarela, los pisos y la carpa), hasta la azotea (los textos del juego, cd1_radio.txt): sin el Stinger, que vaya a por
+  # el; con el, que vea que pasa abajo; tras la escalera destrozada, que suba; y tras Otacon (que se queda con el ascensor), Liquid le espera arriba.
+  # Nastasha, segun lleve el Stinger o no
+  TOWER_B = [105, 106, 107]
+  def self.tower_b? = TOWER_B.include?($game_map&.map_id)
+  NEED_SAM = ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."]
+  STINGER_CHANCE = ["Tienes misiles Stinger. Ahora al menos tienes una oportunidad contra el Hind...",
+                    "Snake: ¿Sólo una dices?",
+                    "Bueno, no es que estéis muy igualados.",
+                    "El Hind es un monstruo. Y tú sólo tienes una pequeña oportunidad, pero siempre es mejor que nada...",
+                    "Snake: Qué análisis tan optimista, Nastasha."]
+  OTACON_COMING = ["Snake, voy hacia donde estás.",
+                   "Snake: ¿De qué me estás hablando?",
+                   "Hay algo que tengo que preguntarte...",
+                   "Snake: ¿De qué se trata?",
+                   "Umm... bueno verás... eh... te lo digo cuando te vea... chao.",
+                   "Snake: ¡Eh, un momento!"]
+  TOWER_B_CALLS = [
+    [-> { tower_b? && $game_switches[222] }, {                          # (tras Otacon, que se queda arreglando el ascensor: el Hind espera arriba)
+      campbell: [["Por lo visto Liquid realmente quiere enfrentarse a usted.",
+                  "Ahora estoy mirando las imágenes de satélite digitalmente ampliadas de Mei Ling.",
+                  "Mei Ling: Snake, te está esperando. Está describiendo círculos como un águila.",
+                  "Snake: Espero que todos disfruten con el espectáculo.",
+                  "Lo siento, Snake. Ojalá pudiera hacer algo por ayudarle.",
+                  "Naomi: Snake... esto no me gusta. Por favor, no subas al tejado.",
+                  "Snake: Debo hacerlo. No hay más remedio."],
+                 ["Liquid sigue dando vueltas sobre el tejado de la torre B. Le está esperando..."]],
+      otacon: ["¿Piensas perseguir a ese Hind ahora?",
+               "Sigo oyendo el ruido de los rotores. Está sobrevolando la torre. Debe estar esperándote.",
+               "Snake: Lo sé; pronto dejarás de oír ese ruido, Otacon.",
+               "...Bien. Mientras tanto, arreglaré el ascensor para que lo uses luego.",
+               "Arreglaré el ascensor mientras luchas contra el Hind. Quizás tarde un poco, no tengas prisa."] }],
+    [-> { tower_b? && $game_switches[221] }, {                          # (la escalera destrozada: de vuelta arriba, al ascensor)
+      campbell: ["La escalera está rota... mala suerte. Parece que el ascensor es el único medio para subir.",
+                 "Okay, Snake, quiero que se dirija hacia arriba enseguida."],
+      otacon: OTACON_COMING }],
+    [-> { tower_b? && $bag.has?(:STINGER) }, {                          # (con el Stinger: el ascensor no va, que vea que pasa abajo)
+      campbell: ["El camino a la parte alta está bloqueado, eh...",
+                 "Bueno, ya lo solucionaremos. ¿Por qué no va a ver qué ocurre ahí abajo?"],
+      otacon: OTACON_COMING, nastasha: STINGER_CHANCE }],
+    [-> { tower_b? }, {                                                 # (nada mas entrar, sin el Stinger)
+      campbell: ["Snake, dese prisa y hágase con esos misiles Stinger. ¿No dijo Emmerich que están cerca de la entrada a la pasarela en la torre B?"],
+      otacon: [STINGER_ROOM], nastasha: NEED_SAM }]]
+  TOWER_CALLS = TOWER_B_CALLS + [
     [-> { MGRappel.active? }, { campbell: RAPPEL_CAMPBELL, nastasha: HIND_NASTASHA, otacon: RAPPEL_OTACON }],   # (bajando: se puede llamar, como en MGS1)
     [-> { tower? && $game_switches[212] }, {
       campbell: ["Snake, tendrá que usar la pasarela sobre el tejado. ¡Suba allí ahora!",
@@ -161,10 +204,10 @@ module MGPause
       otacon: ["No funciona, Snake. Por lo visto esa puerta está congelada. La única manera de abrirla es hacerla explotar desde fuera.",
                "Snake, también hay una pasarela en el tejado. Esa es la que deberías usar."] }],
     [-> { $game_map&.map_id == 104 && $game_switches[216] }, {                  # (la pasarela, tras el rapel, con la puerta ya sin hielo)
-      campbell: WALKWAY_CAMPBELL, nastasha: ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."],
+      campbell: WALKWAY_CAMPBELL, nastasha: NEED_SAM,
       otacon: [STINGER_ROOM] }],
     [-> { $game_map&.map_id == 104 }, {                                         # (la pasarela, nada mas bajar)
-      campbell: WALKWAY_CAMPBELL, nastasha: ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."],
+      campbell: WALKWAY_CAMPBELL, nastasha: NEED_SAM,
       otacon: ["Bien hecho. ¡Conseguiste bajar!",
                "Snake: No fue fácil.",
                "Snake, la entrada que conduce de la pasarela a la Torre A está congelada. Si utilizas algo de C4, deberías poder pasar por ella.",
@@ -478,6 +521,12 @@ module MGPause
 
   # Nastasha comenta el ultimo objeto recogido (en MGS1, la ultima arma): que es, como se usa y un consejo. {1} = su nombre
   NASTASHA_ITEMS = {
+    STINGER: ["Encontraste misiles Stinger. ¡Perfecto!",                 # (la de MGS1; y un guino: aqui tus Pokemon pegan mas fuerte)
+              "Van equipados con un dispositivo buscador termal, y una vez localizado el objetivo, lo perseguirán automáticamente.",
+              "Los Stinger son muy potentes, de corto alcance, y SAMs de baja altitud.",
+              "En Afganistán, los muyahidines derribaron cientos de aviones soviéticos con ellos. De hecho, tuvieron que cambiar de táctica.",
+              "Uno de mis libros de terror favoritos se llama Stinger y mi cóctel favorito es el Stinger. Creo que tengo una debilidad por los Stingers.",
+              "Aunque, con lo que pegan tus Pokémon, igual ni te hace falta..."],
     ZOOMLENS: ["¡Bien hecho! Hallaste un Telescopio. No dispara nada: es una mira para tu Pokémon.",
                "Dáselo a uno que ataque a distancia y podrá alcanzar a quien esté demasiado lejos para un ataque normal.",
                "Y un consejo de francotiradora: el que espera a que el rival se mueva primero casi nunca falla."],
