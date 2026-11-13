@@ -153,7 +153,7 @@ def torreb_pasarela_events
     se "Vs flash"                                                 # (se pone el camuflaje)
     move 30, [[:opacity, 200], [:wait, 4], [:opacity, 120], [:wait, 4], [:opacity, 160], [:wait, 4], [:opacity, OTA_CAMO]]
     say "Snake: Extraña lógica. Pero confío en ti."
-    script "pbBGMFade(2.0)"
+    script "pbBGMFade(2.0)"; wait 40; script "$game_map.autoplay"   # (y vuelve la de fondo de la torre)
     script "$game_switches[#{SW_TB_OTACON}] = true; $game_map.need_refresh = true"
     self_switch "A", true
   })
