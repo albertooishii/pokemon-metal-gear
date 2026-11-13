@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Torre de comunicaciones B (MGS1, cap. 19-20; plano aprobado: work/planos/torreB_plano.py), gemela de la A (tools/blocks/torre.py):
   - En medio de cada planta, el hueco del ascensor (MGS1: el ascensor central), con su barandilla y, por fuera, una jaula alta de malla de
-    acero como la de un montacargas; dentro, la pared del pozo y los cables, que se pierden en lo negro (la cabina no se ve).
+    acero como la de un montacargas; dentro, en negro, como las mascaras de sala (no se ve la cabina ni nada de abajo).
   - La planta de la pasarela (torreb_pasarela): se llega de la pasarela de abajo (fachada_blocks.py) a la sala pequena del Stinger, abajo a
     la derecha, como la puerta por fuera (MGS1: el maletin y sus misiles; se sale de ella por su puerta lateral de B/N, de nivel 6). En la jaula, la puerta del
     ascensor (MGS1: averiado hasta el Hind; la cabina, en el hueco: ascensor.rb); a los lados, contra el fondo, la escalera que baja
@@ -84,7 +84,7 @@ F.blocked |= cells(1, 0, 20, 2)
 # el hueco del ascensor, con su barandilla y su jaula; en su frente, la puerta (las hojas son el evento door_lift) y el panel a su derecha
 cx0, cy0 = CAB; cx1, cy1 = cx0 + 5, cy0 + 4                                    # (la cabina: el hueco, filas cy0..cy1 - 1, y el frente de la jaula)
 PX0, PX1, PY0, PY1 = cx0 * A, (cx1 + 1) * A, cy0 * A, cy1 * A
-shaft(F, PX0, PX1, PY0, PY1, 7); rails_ring(F, PX0, PX1, PY0, PY1)   # (el hueco, en negro: la cabina no se ve)
+shaft(F, PX0, PX1, PY0, PY1, 7, dark=True); rails_ring(F, PX0, PX1, PY0, PY1)   # (el hueco, en negro: no se ve la cabina)
 cage(F, cx0 - 1, cx1 + 1, cy0 - 1, cy1)
 F.lift(LIFT, cy1, 0)
 # la sala del Stinger
@@ -95,7 +95,7 @@ F.side_exit(*ROOM_DOOR, GRATE, left=True, to=GRATE); Room.plaque(F, ROOM_DOOR[0]
 F.block(*CASE, 2, 1)
 put_drums(F, DRUMS)                                                             # en la planta, un bidon
 HALL = FLOOR - cells(ROOM_DOOR[0], ROOM_WALL - 2, W - 2, 16)
-cast_on(F, FLOOR - cells(cx0 - 1, cy0 - 1, cx1 + 1, cy1))
+cast_on(F, FLOOR - cells(cx0, cy0, cx1, cy1 - 1))                                # (como en los pisos: tambien dentro de la jaula, menos en el hueco)
 DOWN = put_down(F, DOWN_X, 3); UP = put_up(F, UP_X, 3)
 CABIN = cells(cx0 + 1, cy0 + 1, cx0 + 4, cy0 + 2) | cells(LIFT[0], cy0 + 3, LIFT[1], cy1)   # (la cabina: la pinta el plugin con Snake dentro;
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cells(cx0, cy0, cx1, cy1)   #   todo su rectangulo, sin prioridad)
@@ -187,7 +187,7 @@ def special(k, ox, oy):
     return f
 for k, (dn, up) in STAIRS.items():
     ox, oy = ORIGIN[k][0] * (FW + GAP), ORIGIN[k][1] * (FH + GAP)
-    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy))
+    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy), dark=True)
     if k == 1:                                                                  # la que baja, destrozada (se mira desde delante, mirando arriba)
         broken_down(F, ox + SX[dn], oy + 3); PTS[k]["broken"] = [[ox + SX[dn] + i, oy + 6] for i in range(3)]
         walk -= cells(ox + SX[dn], oy + 3, ox + SX[dn] + 2, oy + 5)

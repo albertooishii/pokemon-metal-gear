@@ -24,24 +24,28 @@ def rails_ring(F, X0, X1, Yt, Yb):
         barandilla.rail_v_px(FR, X, Yt - 13, Yt, Yt, False, False); barandilla.corner_fix(FR, X, Yt, "top", side)
         barandilla.corner_fix(F.R, X, Yb, "bot", side)
 
-def shaft(F, X0, X1, Y0, Y1, seed, cabin=False):
+BLACK = (11, 14, 18)                                                            # (el negro de las mascaras de sala de los pisos: salas.rb, VOID)
+def shaft(F, X0, X1, Y0, Y1, seed, cabin=False, dark=False):
     """el hueco del montacargas en el suelo (px): dentro, la pared de enfrente (la de arriba, en sombra, como en un pozo), de chapas con
     sus juntas, que se pierde en lo oscuro; mas abajo, una viga del piso de debajo; los dos cables bajando. cabin: en la planta baja,
-    al fondo, el techo de la cabina caida (MGS1: el montacargas de la torre A, roto)"""
+    al fondo, el techo de la cabina caida (MGS1: el montacargas de la torre A, roto); dark: todo en negro, como las mascaras de sala (BLACK):
+    no se ve lo de abajo, solo el canto de enfrente y los lados"""
     G = F.G; depth = Y1 - Y0
-    for k, yy in enumerate(range(Y0, Y1)): G[yy, X0:X1] = lerp("#3a424c", "#0d1014", min(1, k / (depth * 0.62)))
-    for xx in range(X0 + 8, X1 - 4, 16):                                        # juntas de la pared de enfrente (se pierden abajo)
-        for k, yy in enumerate(range(Y0 + 2, Y0 + depth // 2)):
-            G[yy, xx] = lerp("#262c34", "#0d1014", k / (depth // 2)); G[yy, xx + 1] = lerp("#4a535f", "#0d1014", k / (depth // 2))
-    BY = Y0 + int(depth * 0.55)                                                 # la viga del piso de abajo, en penumbra
-    G[BY:BY + 3, X0:X1] = hexc("#22282f"); G[BY, X0:X1] = hexc("#30373f")
-    if cabin:                                                                   # el techo de la cabina, abajo del todo: chapa con su trampilla
-        CY = Y1 - 12
-        G[CY:Y1 - 2, X0 + 6:X1 - 6] = hexc("#2a3038"); G[CY, X0 + 6:X1 - 6] = hexc("#3c444e")
-        G[CY + 3:CY + 7, X0 + 14:X0 + 26] = hexc("#1b2026"); G[CY + 3, X0 + 14:X0 + 26] = hexc("#353d46")
+    if dark: G[Y0:Y1, X0:X1] = BLACK
+    else:
+        for k, yy in enumerate(range(Y0, Y1)): G[yy, X0:X1] = lerp("#3a424c", "#0d1014", min(1, k / (depth * 0.62)))
+        for xx in range(X0 + 8, X1 - 4, 16):                                        # juntas de la pared de enfrente (se pierden abajo)
+            for k, yy in enumerate(range(Y0 + 2, Y0 + depth // 2)):
+                G[yy, xx] = lerp("#262c34", "#0d1014", k / (depth // 2)); G[yy, xx + 1] = lerp("#4a535f", "#0d1014", k / (depth // 2))
+        BY = Y0 + int(depth * 0.55)                                                 # la viga del piso de abajo, en penumbra
+        G[BY:BY + 3, X0:X1] = hexc("#22282f"); G[BY, X0:X1] = hexc("#30373f")
+        if cabin:                                                                   # el techo de la cabina, abajo del todo: chapa con su trampilla
+            CY = Y1 - 12
+            G[CY:Y1 - 2, X0 + 6:X1 - 6] = hexc("#2a3038"); G[CY, X0 + 6:X1 - 6] = hexc("#3c444e")
+            G[CY + 3:CY + 7, X0 + 14:X0 + 26] = hexc("#1b2026"); G[CY + 3, X0 + 14:X0 + 26] = hexc("#353d46")
     G[Y0:Y0 + 2, X0:X1] = hexc("#5a6470"); G[Y0 + 2, X0:X1] = hexc("#2a3038")   # el canto de enfrente (el corte de la rejilla, con luz)
     G[Y0:Y1, X0:X0 + 2] = hexc("#1e242b"); G[Y0:Y1, X1 - 2:X1] = hexc("#242a32")   # los lados, a media sombra
-    for cx in (X0 + (X1 - X0) // 3, X0 + 2 * (X1 - X0) // 3):                  # los cables (por delante de la viga)
+    for cx in () if dark else (X0 + (X1 - X0) // 3, X0 + 2 * (X1 - X0) // 3):  # los cables (por delante de la viga)
         cy_end = Y1 - (12 if cabin else 0)
         G[Y0 + 3:cy_end, cx] = hexc("#3e4752"); G[Y0 + 3:cy_end, cx + 1] = hexc("#1f252c")
         r = np.random.default_rng(seed + cx)
@@ -129,11 +133,11 @@ def hatch(F, hx, hy):
             for i, c in enumerate(("#a3afb8", "#7c8892", "#3a444a")): R(xx + i, yy, xx + i + 1, yy + 1, lerp(c, "#0b0e12", f))
         R(xx, HY0 - 10, xx + 3, HY0 - 9, "#56626a")
 
-def stair_floor(F, ox, oy, pit, pieces, dn, up, seed, special=None):
+def stair_floor(F, ox, oy, pit, pieces, dn, up, seed, special=None, dark=False):
     """un piso de la escalera (21x18, con su esquina en ox, oy), como la Torre Pokemon de Anil: suelo de rejilla, el muro del fondo, los
     laterales y el de abajo; el hueco del montacargas (pit: x0, x1, y0, y1 en el piso) con su barandilla; el laberinto de obra (pieces,
     ver maze); lo propio del piso (special(F, pts): devuelve las casillas de suelo que anade) y las escaleras contra el fondo: la que baja
-    (columna dn) y la que sube (columna up; sin ella, None). Devuelve las casillas que se pisan y sus puntos (origin, down/up: las
+    (columna dn) y la que sube (columna up; sin ella, None); dark: el hueco, en negro. Devuelve las casillas que se pisan y sus puntos (origin, down/up: las
     casillas de cada escalera; from_down/from_up: donde se llega delante de cada una)"""
     px0, px1, py0, py1 = pit
     FLOOR = cells(ox + 1, oy + 3, ox + 19, oy + 16)
@@ -141,7 +145,7 @@ def stair_floor(F, ox, oy, pit, pieces, dn, up, seed, special=None):
     F.caps([(ox, ox, oy, oy + 16), (ox + 20, ox + 20, oy, oy + 16)]); bottom_wall(F, ox, ox + 20, oy + 17)   # (los laterales acaban en el de abajo)
     F.blocked |= cells(ox + 1, oy, ox + 19, oy + 2)
     sx0, sy0 = (px0 + ox) * A, (py0 + oy) * A                                   # el hueco del montacargas
-    shaft(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A, seed)
+    shaft(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A, seed, dark=dark)
     rails_ring(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A); F.blocked |= cells(px0 + ox, py0 + oy, px1 + ox, py1 + oy)
     maze(F, pieces, ox, oy)
     pts = {"origin": [ox, oy]}
