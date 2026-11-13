@@ -46,6 +46,8 @@ module MGAction
                                     # usa andando, como la compuerta abierta, sin aviso)
                                     !(ev.name == "Puerta" && $PokemonGlobal.bridge == 0 && MGBridge.data[$game_map.map_id]) &&   # (desde debajo de la pasarela no)
                                     !(ev.name == "Barandilla" && !$bag.has?(:CLIMBROPE)) &&   # (sin la cuerda, no se puede saltar)
+                                    !(ev.name == MGElevator::DOOR_NAME && MGElevator.cabin && (MGElevator.state > 0 || MGElevator.inside?)) &&   # (la del ascensor, ya
+                                    #   abierta o abriendose, o vista desde dentro de la cabina, no)
                                     !(ev.name == "Caja" && chest_of(ev)&.direction == 8) }   # (esa caja ya abierta)
     return LABELS[name(e)] if e
     h = here_event

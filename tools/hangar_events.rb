@@ -82,8 +82,9 @@ end
 # dentro (se pulsa A en la casilla de suelo de debajo: en el B1 la pared del fondo cae fuera del mapa)
 def lift_events(ev, ids, x0, y0, button)
   dl, dr, bt, pn = ids
-  [[dl, x0 + 2, "door_block"], [dr, x0 + 3, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, y0 + 4, [page(graphic: g, dir: 2)]) }   # (door_block: transparente; sin grafico no bloquearia)
-  ev[bt] = event(bt, "Boton del ascensor", *button, [page(list: cmds { script "MGElevator.call" })])
+  call = cmds { script "MGElevator.call" }                      # (desde la puerta, cerrada, o desde el boton: llega y se abre)
+  [[dl, x0 + 2, "door_block"], [dr, x0 + 3, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, y0 + 4, [page(graphic: g, dir: 2, list: call)]) }   # (door_block:
+  ev[bt] = event(bt, "Boton del ascensor", *button, [page(list: call)])                                                     #   transparente; sin grafico no bloquearia)
   ev[pn] = event(pn, "Panel del ascensor", x0 + 4, y0 + 1, [page(through: true, list: cmds { script "MGElevator.panel" })])
 end
 
