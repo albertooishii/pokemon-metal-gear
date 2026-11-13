@@ -153,7 +153,8 @@ def torreb_pasarela_events
     move 30, [:right, :turn_up]                                   # (Otacon da un paso y se asoma por la jaula: se ve el hueco, con la cabina
     script "MGCam.look(#{shaft}, 0.6); $game_switches[#{SW_TB_PEEK}] = true; MGTiles.apply_story($game_map); " \
            "MGRoomMask.focus = [[7, 4, 14, #{oy}]]"                 #   parada abajo, y ellos dos delante; lo demas, en negro)
-    say "Otacon: Es muy raro. Antes funcionaba bien, pero ahora ya no."
+    say "Otacon: Es muy raro."
+    say "Snake: Antes funcionaba bien, pero ahora ya no."
     script "MGRoomMask.focus = nil; MGTiles.restore(MGTiles.cells(#{SW_TB_PEEK})); $game_switches[#{SW_TB_PEEK}] = false; MGCam.back(0.6)"
     move 30, [:left, :turn_left]                                  # (vuelve a su sitio)
     say "Otacon: ¿Quizás el panel está roto?"
