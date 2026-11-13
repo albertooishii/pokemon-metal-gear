@@ -58,17 +58,17 @@ def torreb_pasarela_events
   card_door(ev, 27, *TBP["room_door"], 6, SW_TB_DOOR, nil, graphic: "door_side_l", gap: 1)   # la puerta de la sala (27 y 28), de nivel 6
   ev[23] = item_ball(23, 1, 16, ":HYPERPOTION")
   lx, ly = TBP["lift"][0], TBP["lift_y"]                          # el ascensor: sus hojas (las de siempre), sus luces, en amarillo (ocupado: la
-  [[24, lx, "door_block"], [25, lx + 1, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2)]) }
-  ev[LAMPS_EV] = event(LAMPS_EV, "Luces offset(16,0)", *TBP["lamps"], [page(graphic: "lift_luces", dir: 2, through: true)])   #   cabina esta abajo),
-  bx, by = TBP["button"]                                          #   y el boton: se ponen en rojo y vuelven a amarillo (MGS1)
-  ev[26] = event(26, "Boton del ascensor", bx, by, [page(list: cmds {
-    se "MGS doorbuzz"
+  call = cmds {                                                   #   cabina esta abajo); la puerta y el boton, con su aviso, no lo abren: las
+    se "MGS doorbuzz"                                             #   luces se ponen en rojo y vuelven a amarillo (MGS1)
     move LAMPS_EV, [:turn_left, [:wait, 6], :turn_down, [:wait, 6], :turn_left, [:wait, 6], :turn_down]
     wait 10
     script "MGScene.question"                                     # (el "?" sigue mientras lo dice)
     wait 6
     say "Snake: ¡¿Eh?!"
-  })])
+  }
+  [[24, lx, "door_block"], [25, lx + 1, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2, list: call)]) }
+  ev[LAMPS_EV] = event(LAMPS_EV, "Luces offset(16,0)", *TBP["lamps"], [page(graphic: "lift_luces", dir: 2, through: true)])
+  ev[26] = event(26, "Boton del ascensor", *TBP["button"], [page(list: call)])
   # Otacon (MGS1): al volver de la escalera destrozada, un arrastre a lo lejos (Otacon, invisible, apartando las cajas para bajar) y el
   # ascensor, que baja; Snake se pega a la jaula y saca a su Pokemon; a oscuras, dos arrastres mas. Otacon, delante de los botones del
   # ascensor con el camuflaje optico (como en el laboratorio: casi transparente), se lo quita; al final se lo vuelve a poner y se queda ahi
