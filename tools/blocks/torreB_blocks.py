@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Torre de comunicaciones B (MGS1, cap. 19-20; plano aprobado: work/planos/torreB_plano.py), gemela de la A (tools/blocks/torre.py):
   - En medio de cada planta, el hueco del ascensor (MGS1: el ascensor central), con su barandilla y, por fuera, una jaula alta de malla de
-    acero como la de un montacargas; dentro se ven los cables y, al fondo, el techo de la cabina (parada abajo).
+    acero como la de un montacargas; dentro, la pared del pozo y los cables, que se pierden en lo negro (la cabina no se ve).
   - La planta de la pasarela (torreb_pasarela): se llega de la pasarela de abajo (fachada_blocks.py) a la sala pequena del Stinger, abajo a
     la derecha, como la puerta por fuera (MGS1: el maletin y sus misiles; se sale de ella por su puerta lateral de B/N, de nivel 6). En la jaula, la puerta del
     ascensor (MGS1: averiado hasta el Hind; la cabina, en el hueco: ascensor.rb); a los lados, contra el fondo, la escalera que baja
@@ -29,7 +29,6 @@ def ascii_floor(F, walk, x0, y0, x1, y1, marks=None):                           
         print("    " + "".join(marks.get((x, y)) or ("." if (x, y) in walk else "s" if (x, y) in F.stairs else "#") for x in range(x0, x1 + 1)))
 
 CAGE_H = 40                                                                     # lo alto de la jaula (px de arte: algo mas que Snake)
-CABIN_Y = 26                                                                    # (a que altura del hueco se ve el techo de la cabina, parada abajo)
 def cage(F, cx0, cx1, cy0, cy1):
     """la jaula del hueco del ascensor (MGS1), como la de un montacargas: malla de acero en un marco de tubo, de CAGE_H px de alto, alrededor
     del rectangulo de casillas (cx0, cx1, cy0, cy1) que rodea el hueco. En 3/4, como las vallas de B/N: el panel de atras (se ve por encima
@@ -85,7 +84,7 @@ F.blocked |= cells(1, 0, 20, 2)
 # el hueco del ascensor, con su barandilla y su jaula; en su frente, la puerta (las hojas son el evento door_lift) y el panel a su derecha
 cx0, cy0 = CAB; cx1, cy1 = cx0 + 5, cy0 + 4                                    # (la cabina: el hueco, filas cy0..cy1 - 1, y el frente de la jaula)
 PX0, PX1, PY0, PY1 = cx0 * A, (cx1 + 1) * A, cy0 * A, cy1 * A
-shaft(F, PX0, PX1, PY0, PY1, 7, cabin=True, cabin_y=PY0 + CABIN_Y); rails_ring(F, PX0, PX1, PY0, PY1)
+shaft(F, PX0, PX1, PY0, PY1, 7); rails_ring(F, PX0, PX1, PY0, PY1)   # (el hueco, en negro: la cabina no se ve)
 cage(F, cx0 - 1, cx1 + 1, cy0 - 1, cy1)
 F.lift(LIFT, cy1, 0)
 # la sala del Stinger
@@ -188,7 +187,7 @@ def special(k, ox, oy):
     return f
 for k, (dn, up) in STAIRS.items():
     ox, oy = ORIGIN[k][0] * (FW + GAP), ORIGIN[k][1] * (FH + GAP)
-    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy), cabin=True, cabin_y=CABIN_Y)
+    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy))
     if k == 1:                                                                  # la que baja, destrozada (se mira desde delante, mirando arriba)
         broken_down(F, ox + SX[dn], oy + 3); PTS[k]["broken"] = [[ox + SX[dn] + i, oy + 6] for i in range(3)]
         walk -= cells(ox + SX[dn], oy + 3, ox + SX[dn] + 2, oy + 5)

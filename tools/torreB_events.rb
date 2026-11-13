@@ -7,7 +7,7 @@
 #   - La escalera que sube esta tapada por unas cajas (MGS1: "El camino a la parte alta esta bloqueado... ¿Por que no va a ver que ocurre
 #     ahi abajo?"); Otacon, que dejo el ascensor mas arriba (despues Liquid lo bajo: "el ascensor averiado era parte de la trampa"),
 #     las corre a la izquierda al bajar, y por la derecha se pasa (como en MGS1); la escalera, tras su escena.
-#   - El ascensor esta ocupado (MGS1: la luz amarilla; la cabina, parada mas abajo, se ve en el hueco): al llamarlo, la luz se pone roja
+#   - El ascensor esta ocupado (MGS1: la luz amarilla; la cabina, parada mas abajo: en el hueco no se ve): al llamarlo, la luz se pone roja
 #     y vuelve a amarillo; Snake no lo entiende. Hasta despues del Hind.
 #   - Bajando, en el 1, la escalera esta destrozada ("Mierda..."). Al volver a la planta de la pasarela: a oscuras, el ruido de las cajas;
 #     Otacon, con el camuflaje optico, baja por la escalera y va a la puerta del ascensor. Snake se acerca con su Pokemon delante y Otacon
@@ -139,7 +139,7 @@ def torreb_pasarela_events
     say "Otacon: Umm... ya te lo dije antes, no quiero dañar a nadie."
     say "Snake: No quiero que lo hagas."
     say "Otacon: Vale."
-    script "MGCam.look(#{TBP["cabin"][0] + 2}, #{TBP["cabin"][1] + 1}, 0.6)"   # (la cabina, parada abajo en el hueco)
+    script "MGCam.look(#{TBP["cabin"][0] + 2}, #{TBP["cabin"][1] + 1}, 0.6)"   # (el hueco: la cabina, parada abajo, en lo negro)
     say "Snake: El ascensor está parado ahí abajo. Quiero que lo pongas en marcha. ¿Lo ves?"
     say "Otacon: Es muy raro. Antes funcionaba bien, pero ahora ya no. ¿Quizás el panel está roto?"
     script "MGCam.back(0.5)"
