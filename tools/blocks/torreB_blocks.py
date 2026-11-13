@@ -120,7 +120,7 @@ if "--install" in sys.argv:
         return im                                                               #   o rojas un momento (no responde); sin dibujo, las del mapa
     charset("lift_luces", [lamps("busy"), lamps("error"), lamps("on"), lamps(None)])
 PTS = {"entry": [[x, 16] for x in ENTRY], "down": DOWN, "from_down": [DOWN_X + 1, 6], "up": UP, "from_up": [UP_X + 2, 6], "lift": list(LIFT),
-       "lift_y": cy1, "cabin": list(CAB), "button": [LIFT[1] + 1, cy1], "case": list(CASE), "ball": list(BALL), "otacon": [LIFT[0], cy1 + 1],
+       "lift_y": cy1, "cabin": list(CAB), "button": [LIFT[1] + 1, cy1], "case": list(CASE), "ball": list(BALL), "otacon": [LIFT[1] + 1, cy1 + 1],
        "room_door": [ROOM_DOOR[0], ROOM_DOOR[1] + 1], "lamps": [LIFT[0], cy1]}
 json.dump(PTS, open(OUT + "torreb_pasarela_points.json", "w"))
 print(f"torreb_pasarela: {n} tiles, {len(WALK)} casillas transitables")

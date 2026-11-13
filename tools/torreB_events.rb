@@ -69,44 +69,43 @@ def torreb_pasarela_events
     wait 6
     say "Snake: ¡¿Eh?!"
   })])
-  # Otacon (MGS1): al volver de la escalera destrozada, nada mas llegar, a oscuras, el ruido de las cajas: Otacon baja apartandolas y va
-  # a la puerta del ascensor con el camuflaje optico (como en el laboratorio: casi transparente). Snake se acerca con su Pokemon delante;
-  # Otacon se quita el camuflaje y, al final, se lo vuelve a poner y se queda delante del ascensor
+  # Otacon (MGS1): al volver de la escalera destrozada, un arrastre a lo lejos (Otacon, invisible, apartando las cajas para bajar) y el
+  # ascensor, que baja; Snake se pega a la jaula y saca a su Pokemon; a oscuras, dos arrastres mas. Otacon, delante de los botones del
+  # ascensor, se quita el camuflaje optico y, al final, se lo vuelve a poner (como en el laboratorio: casi transparente) y se queda ahi
   ox, oy = TBP["otacon"]
   stay = cmds { say "Otacon: Me quedaré aquí y te esperaré. Suerte." }
-  ev[30] = event(30, "Otacon", ox, oy, [page(through: true), page(graphic: "otacon", dir: 2, opacity: OTA_CAMO, through: true, switch: SW_TB_BOXES),
+  ev[30] = event(30, "Otacon", ox, oy, [page(through: true), page(graphic: "otacon", dir: 4, opacity: 0, through: true, switch: SW_TB_BOXES),   # (sin verle)
                                         page(graphic: "otacon", dir: 8, opacity: OTA_CAMO, switch: SW_TB_OTACON, list: stay)])
   ev[32] = event(32, "Pokemon", 0, 0, [page(through: true)])     # (el Pokemon de Snake: MGScene.send_out)
-  gx, gy = TBP["up"][2]                                           # (la columna de la derecha de la escalera que sube: el paso que dejan las cajas)
   ev[31] = zone_call(31, "Otacon en el ascensor", "$game_switches[#{SW_TB_STAIRS}] && !$game_switches[#{SW_TB_OTACON}] && $game_player.x < 17 && " \
                      "$game_player.y >= 6 && !$game_player.moving?", cmds {   # (fuera de la sala del Stinger, ya fuera de la escalera)
     script "$game_player.straighten"
-    wait 20                                                       # (Snake llega: se le ve un momento)
-    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 22
-    3.times { se "Strength push"; wait 18 }                       # (a oscuras, el ruido de las cajas: Otacon, invisible, las aparta para bajar)
-    script "$game_switches[#{SW_TB_BOXES}] = true; $game_map.need_refresh = true"
-    script "e = $game_map.events[30]; e.moveto(#{gx}, #{gy}); e.turn_down; $game_map.display_x, $game_map.display_y = MGCam.target(#{gx}, #{gy + 2})"
-    wait 10
-    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 24
-    script "MGDetour.walk($game_map.events[30], #{ox}, #{oy}, follow: true); $game_map.events[30].turn_up"   # (a la puerta del ascensor)
     wait 20
-    script "MGCam.back(0.8)"
-    sx = TBP["cabin"][0] - 2                                      # (a la izquierda del ascensor: pegado a la pared izquierda de su jaula,
-    script "MGDetour.walk($game_player, #{sx}, $game_player.y, 2); MGDetour.walk($game_player, #{sx}, #{oy - 1}, 2); $game_player.turn_left"   #   de pie y
-                                                                  #   mirando a la izquierda; llega sigiloso: a la derecha hasta la jaula y baja junto a ella)
+    se "Strength push", 50                                        # (un arrastre, a lo lejos: Otacon, invisible, aparta las cajas para bajar)
+    wait 24
+    script "MGScene.question"
+    say "Snake: ¿Huh?"
+    se "Elevator moving", 70                                      # (y el ascensor, que baja: Liquid se lo lleva abajo)
+    sx = TBP["cabin"][0] - 2                                      # (pegado a la pared de la jaula, a la izquierda, abajo; llega sigiloso:
+    script "MGDetour.walk($game_player, #{sx}, $game_player.y, 2); MGDetour.walk($game_player, #{sx}, #{oy - 1}, 2); $game_player.turn_down"   #   a la
+    wait 10                                                       #   derecha hasta la jaula y baja junto a ella; mirando abajo)
+    script "pk = $player.first_able_pokemon; MGScene.send_out(32, MGScene.follower(pk), #{sx}, #{oy + 1}, 2); pk.play_cry"   # (en guardia, a dos casillas)
     wait 30
-    script "$game_player.turn_down; pk = $player.first_able_pokemon; MGScene.send_out(32, MGScene.follower(pk), #{sx}, #{oy}, 6); pk.play_cry"   # (en guardia,
-    wait 20                                                       #   en la esquina)
-    move_nowait 32, [[:speed, 2], :right, :right, :right]         # (doblan hacia la puerta, el Pokemon delante)
-    script "MGDetour.walk($game_player, #{sx + 2}, #{oy}, 2); $game_player.turn_right"
-    wait 16
-    script "$game_map.events[30].turn_toward_player"              # (Otacon se vuelve hacia el)
-    se "Vs flash"                                                 # (Otacon se quita el camuflaje: el chasquido y el parpadeo, como el Ninja)
-    move 30, [[:opacity, 140], [:wait, 4], [:opacity, 90], [:wait, 4], [:opacity, 200], [:wait, 4], [:opacity, 255]]
-    say "Otacon: ¡No me ataques! ¡Soy yo! ¡No me ataques! ¡Soy yo, Snake!"
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 22   # a oscuras, dos arrastres mas (se ve siempre a Snake:
+    2.times { se "Strength push", 80; wait 20 }                   #   ni a Otacon ni las cajas)
+    script "$game_switches[#{SW_TB_BOXES}] = true; $game_map.need_refresh = true"
+    wait 10
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 30
+    say "Otacon: ¡No me ataques!"                                 # (Otacon, invisible, a la altura de los botones del ascensor)
+    say "Otacon: ¡Soy yo! ¡No me ataques! ¡Soy yo, Snake!"
+    script "$game_map.events[30].turn_toward_player"
+    se "Vs flash"                                                 # (se quita el camuflaje: el chasquido y el parpadeo, como el Ninja)
+    move 30, [[:opacity, 60], [:wait, 4], [:opacity, 140], [:wait, 4], [:opacity, 90], [:wait, 4], [:opacity, 200], [:wait, 4], [:opacity, 255]]
     wait 10
     script "MGScene.recall(32)"                                   # (Snake lo devuelve a su Poke Ball)
-    wait 20
+    wait 16
+    script "MGDetour.walk($game_player, #{ox - 3}, #{oy}); $game_player.turn_right"   # (los dos delante de la puerta del ascensor: Snake, a su izquierda)
+    script "$game_map.events[30].turn_toward_player"
     say "Snake: ¿Otacon? ¿Cómo has llegado hasta aquí?"
     say "Otacon: No ha sido tan dramático como tu entrada, en serio. Yo tengo vértigo."
     say "Snake: ¿Estabas mirando?"
