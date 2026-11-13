@@ -79,7 +79,7 @@ def torreb_pasarela_events
   ev[32] = event(32, "Pokemon", 0, 0, [page(through: true)])     # (el Pokemon de Snake: MGScene.send_out)
   ev[31] = zone_call(31, "Otacon en el ascensor", "$game_switches[#{SW_TB_STAIRS}] && !$game_switches[#{SW_TB_OTACON}] && $game_player.x < 17 && " \
                      "$game_player.y >= 6 && !$game_player.moving?", cmds {   # (fuera de la sala del Stinger, ya fuera de la escalera)
-    script "$game_player.straighten"
+    script "$game_player.straighten; pbBGMFade(1.5)"             # (se apaga la musica de fondo: vuelve al cambiar de piso)
     wait 20
     se "Strength push", 50                                        # (un arrastre, a lo lejos: Otacon, invisible, aparta las cajas para bajar)
     wait 24
@@ -153,7 +153,7 @@ def torreb_pasarela_events
     se "Vs flash"                                                 # (se pone el camuflaje)
     move 30, [[:opacity, 200], [:wait, 4], [:opacity, 120], [:wait, 4], [:opacity, 160], [:wait, 4], [:opacity, OTA_CAMO]]
     say "Snake: Extraña lógica. Pero confío en ti."
-    script "pbBGMFade(2.0)"; wait 40; script "$game_map.autoplay"   # (y vuelve la de fondo de la torre)
+    script "pbBGMFade(2.0)"                                       # (en esta planta, ya sin musica hasta cambiar de piso)
     script "$game_switches[#{SW_TB_OTACON}] = true; $game_map.need_refresh = true"
     self_switch "A", true
   })
