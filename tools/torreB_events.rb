@@ -5,13 +5,15 @@
 #     desde el felpudo. En ella, el maletin del Stinger (y su broma: estamos en un juego de Pokemon) y unas Super Ball (los misiles de
 #     MGS1); de ella se sale por su puerta lateral, de nivel 6 (MGS1).
 #   - La escalera que sube esta tapada por unas cajas (MGS1: "El camino a la parte alta esta bloqueado... ¿Por que no va a ver que ocurre
-#     ahi abajo?"); Otacon, que dejo el ascensor mas arriba (despues Liquid lo bajo: "el ascensor averiado era parte de la trampa"),
-#     las corre a la izquierda al bajar, y por la derecha se pasa (como en MGS1); la escalera, tras su escena.
-#   - El ascensor esta ocupado (MGS1: la luz amarilla; la cabina, parada mas abajo: en el hueco no se ve): al llamarlo, la luz se pone roja
-#     y vuelve a amarillo; Snake no lo entiende. Hasta despues del Hind.
-#   - Bajando, en el 1, la escalera esta destrozada ("Mierda..."). Al volver a la planta de la pasarela: a oscuras, el ruido de las cajas;
-#     Otacon, con el camuflaje optico, baja por la escalera y va a la puerta del ascensor. Snake se acerca con su Pokemon delante y Otacon
-#     se quita el camuflaje (su escena de MGS1); al final se lo vuelve a poner y se queda a arreglar el ascensor; Snake sube a por el Hind.
+#     ahi abajo?"); Otacon, que se bajo del ascensor en esta planta (arriba no hay puertas), las corre a la izquierda para intentar subir,
+#     y por la derecha se pasa (como en MGS1); la escalera, tras su escena.
+#   - El ascensor esta ocupado (MGS1: la luz amarilla; despues, en la escena de Otacon, Liquid se lo lleva abajo: "el ascensor averiado
+#     era parte de la trampa"; desde entonces, desde el piso 1 se ve la cabina, parada abajo): al llamarlo, la luz se pone roja y vuelve a
+#     amarillo; Snake no lo entiende. Hasta despues del Hind.
+#   - Bajando, en el 1, la escalera esta destrozada ("Mierda..."). Al volver a la planta de la pasarela: un arrastre (Otacon, invisible,
+#     apartando las cajas), "Alguien: ¿Huh?" y el ascensor, que baja; Snake se acerca con su Pokemon delante; a oscuras, dos arrastres mas;
+#     Otacon, con el camuflaje optico, se lo quita delante del ascensor (su escena de MGS1); al final se lo vuelve a poner y se queda a
+#     arreglar el ascensor; Snake sube a por el Hind.
 #   - Arriba, el 5 con la carpa medica del descanso (dentro: catre, PC y un Vial extra; mapa 107) y la escalerilla a la caseta de la
 #     azotea, que da al tejado de la B (en el mapa del tejado de la A, el 103).
 #   - En los pisos, sin soldados: salvajes que se ven por el mapa (encounters.txt, salvajes.rb).
@@ -19,7 +21,8 @@ require_relative "torreA_events"          # stairs_to, climb, TORRE_TEJADO, FACH
 SW_TB_STAIRS = 221                                               # la escalera destrozada del 1, vista (al volver, la escena de Otacon)
 SW_TB_OTACON = 222                                               # Otacon se ha quedado a arreglar el ascensor (ya se sube por la escalera)
 SW_TB_DOOR = 223                                                 # la puerta de la sala del Stinger, abierta (se cierra sola: MGDoorClose)
-SW_TB_BOXES = 224                                                # Otacon ha bajado apartando las cajas de la escalera que sube (esta en el mapa)
+SW_TB_BOXES = 224                                                # Otacon ha apartado las cajas de la escalera que sube (esta en el mapa) y Liquid
+#                                                                  ha bajado el ascensor (desde el piso 1 se ve la cabina)
 LAMPS_EV = 33                                                    # las luces del ascensor (lift_luces: abajo amarillo, izquierda rojo)
 OTA_CAMO = 50                                                    # Otacon con el camuflaje optico (casi transparente, como en el laboratorio)
 TORRE_B_CARPA = 107                                              # la carpa medica del 5 por dentro (la del Helipuerto: interiors.py)
@@ -39,7 +42,7 @@ def torreb_pasarela_events
   TBP["down"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(2)["from_up"]) }
   TBP["up"].each_with_index { |(x, y), i| ev[8 + i] = stairs_to(8 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(4)["from_down"], switch: SW_TB_OTACON) }
   # la que sube, tapada por las cajas en el suelo de delante (tb_cajas, bajada por su sombra, en la de en medio; en las otras, door_block);
-  # desde que Otacon baja apartandolas (SW_TB_BOXES), corridas una casilla a la izquierda: por la derecha se pasa (MGS1). Eventos 11-14,
+  # desde que Otacon las aparta (SW_TB_BOXES), corridas una casilla a la izquierda: por la derecha se pasa (MGS1). Eventos 11-14,
   # de izquierda a derecha
   boxes = cmds { say "Hay cajas apiladas delante de la escalera. Por aquí no se puede subir." }
   ux, uy = TBP["up"][0]
@@ -69,7 +72,7 @@ def torreb_pasarela_events
   [[24, lx, "door_block"], [25, lx + 1, "door_lift_malla"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2, list: call)]) }   # (de reja)
   ev[LAMPS_EV] = event(LAMPS_EV, "Luces offset(16,0)", *TBP["lamps"], [page(graphic: "lift_luces", dir: 2, through: true)])
   ev[26] = event(26, "Boton del ascensor", *TBP["button"], [page(list: call)])
-  # Otacon (MGS1): al volver de la escalera destrozada, un arrastre a lo lejos (Otacon, invisible, apartando las cajas para bajar) y el
+  # Otacon (MGS1): al volver de la escalera destrozada, un arrastre a lo lejos (Otacon, invisible, apartando las cajas para subir) y el
   # ascensor, que baja; Snake se pega a la jaula y saca a su Pokemon; a oscuras, dos arrastres mas. Otacon, delante de los botones del
   # ascensor con el camuflaje optico (como en el laboratorio: casi transparente), se lo quita; al final se lo vuelve a poner y se queda ahi
   ox, oy = TBP["otacon"]
@@ -81,10 +84,10 @@ def torreb_pasarela_events
                      "$game_player.y >= 6 && !$game_player.moving?", cmds {   # (fuera de la sala del Stinger, ya fuera de la escalera)
     script "$game_player.straighten; pbBGMFade(1.5)"             # (se apaga la musica de fondo: vuelve al cambiar de piso)
     wait 20
-    se "Strength push", 50                                        # (un arrastre, a lo lejos: Otacon, invisible, aparta las cajas para bajar)
+    se "Strength push", 50                                        # (un arrastre, a lo lejos: Otacon, invisible, aparta las cajas para subir)
     wait 24
+    say "Alguien: ¿Huh?"                                          # (Otacon, al oir llegar a Snake; Snake no sabe quien es)
     script "MGScene.question"
-    say "Snake: ¿Huh?"
     se "Elevator moving", 70                                      # (y el ascensor, que baja: Liquid se lo lleva abajo)
     sx, sy = TBP["cabin"][0] - 2, TBP["from_down"][1]             # (la columna de la izquierda de la jaula, en la fila de la llegada de la escalera)
     script "MGDetour.walk($game_player, #{sx}, #{sy}, 2); $game_player.turn_down"   # (sigiloso, a la derecha hasta la jaula; al tocarla,
@@ -139,10 +142,8 @@ def torreb_pasarela_events
     say "Otacon: Umm... ya te lo dije antes, no quiero dañar a nadie."
     say "Snake: No quiero que lo hagas."
     say "Otacon: Vale."
-    script "MGCam.look(#{TBP["cabin"][0] + 2}, #{TBP["cabin"][1] + 1}, 0.6)"   # (el hueco: la cabina, parada abajo, en lo negro)
     say "Snake: El ascensor está parado ahí abajo. Quiero que lo pongas en marcha. ¿Lo ves?"
     say "Otacon: Es muy raro. Antes funcionaba bien, pero ahora ya no. ¿Quizás el panel está roto?"
-    script "MGCam.back(0.5)"
     say "Snake: ¿Lo arreglarás?"
     say "Otacon: Antes sí funcionaba. Y si es el mecanismo, yo lo arreglaré."
     script "$game_player.turn_up"                                 # (mirando hacia el techo)

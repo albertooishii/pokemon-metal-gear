@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Torre de comunicaciones B (MGS1, cap. 19-20; plano aprobado: work/planos/torreB_plano.py), gemela de la A (tools/blocks/torre.py):
   - En medio de cada planta, el hueco del ascensor (MGS1: el ascensor central), con su barandilla y, por fuera, una jaula alta de malla de
-    acero como la de un montacargas; dentro, la pared del pozo y los cables y, en el piso 1, al fondo, el techo de la cabina (parada abajo);
+    acero como la de un montacargas; dentro, la pared del pozo y los cables y, en el piso 1, desde la escena de Otacon (Liquid baja el
+    ascensor), al fondo, el techo de la cabina (parada abajo);
     en la planta de la pasarela, desde fuera, en negro, como si la jaula tuviera techo (la mascara de sala: salas.rb).
   - La planta de la pasarela (torreb_pasarela): se llega de la pasarela de abajo (fachada_blocks.py) a la sala pequena del Stinger, abajo a
     la derecha, como la puerta por fuera (MGS1: el maletin y sus misiles; se sale de ella por su puerta lateral de B/N, de nivel 6). En la jaula, la puerta del
@@ -31,7 +32,7 @@ def ascii_floor(F, walk, x0, y0, x1, y1, marks=None):                           
 
 CAGE_H = 40                                                                     # lo alto de la jaula (px de arte: algo mas que Snake)
 CABIN_Y = 26                                                                    # (en el 1, el de la escalera rota, a que altura del hueco se ve el techo
-                                                                                #   de la cabina, parada abajo; en los demas pisos, no se ve)
+                                                                                #   de la cabina, parada abajo, cuando Liquid baja el ascensor)
 def cage(F, cx0, cx1, cy0, cy1):
     """la jaula del hueco del ascensor (MGS1), como la de un montacargas: malla de acero en un marco de tubo, de CAGE_H px de alto, alrededor
     del rectangulo de casillas (cx0, cx1, cy0, cy1) que rodea el hueco. En 3/4, como las vallas de B/N: el panel de atras (se ve por encima
@@ -118,7 +119,7 @@ if "--install" in sys.argv:
     C = Floor(3, 4); Room.steel_boxes(C, 0, 1, 3, cols=3)                       # las cajas que tapan la que sube (las de acero, en tres columnas, en el suelo
     charset("tb_cajas", [C.obj.crop((0, 0, 3 * A, 4 * A))] * 4)                 #   de delante de ella, con su sombra en la fila de debajo): un evento en la de
                                                                                 #   en medio, bajado una casilla (offset(0,32)) por la sombra; las otras,
-                                                                                #   door_block. Las corre Otacon al bajar (MGS1)
+                                                                                #   door_block. Las corre Otacon, para intentar subir (MGS1)
     def lamps(state):                                                           # las luces del ascensor (2x3 casillas, con la puerta abajo: F.lift), para el
         im = Image.new("RGBA", (2 * A, 3 * A), (0, 0, 0, 0)); d = ImageDraw.Draw(im)   #   evento que las pone amarillas (ocupado: la cabina esta abajo, MGS1)
         if state: lift_lamps(lambda x0, y0, x1, y1, c: d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=hexc(c) + (255,)), 0, 2 * A, 3 * A - 28, state)
@@ -193,7 +194,7 @@ def special(k, ox, oy):
     return f
 for k, (dn, up) in STAIRS.items():
     ox, oy = ORIGIN[k][0] * (FW + GAP), ORIGIN[k][1] * (FH + GAP)
-    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy), cabin=k == 1, cabin_y=CABIN_Y)
+    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy))
     if k == 1:                                                                  # la que baja, destrozada (se mira desde delante, mirando arriba)
         broken_down(F, ox + SX[dn], oy + 3); PTS[k]["broken"] = [[ox + SX[dn] + i, oy + 6] for i in range(3)]
         walk -= cells(ox + SX[dn], oy + 3, ox + SX[dn] + 2, oy + 5)
@@ -201,8 +202,19 @@ for k, (dn, up) in STAIRS.items():
 HX, HY = 2 * (FW + GAP), FH + GAP + 4                                           # la caseta de la azotea por dentro, en la columna de la derecha
 HATCH, HUT_DOOR, hut_walk = hut_inside(F, HX, HY, card=False)                   #   (la de la B no pide tarjeta)
 WALK |= hut_walk
-n = F.save("torreb_pisos", "Shadow Moses Torre B Pisos", WALK)
-json.dump({str(k): v for k, v in PTS.items()} | {"hut": {"hatch": list(HATCH), "door": list(HUT_DOOR)}}, open(OUT + "torreb_pisos_points.json", "w"))
+# la cabina, parada abajo en el hueco del piso 1, solo desde que Liquid baja el ascensor (en la escena de Otacon, que lo dejo en la planta de
+# la pasarela: arriba no hay puertas): sus baldosas aparte, que pone MGTiles con el interruptor (tools/torreB.rb, save_tile_swaps)
+ox, oy = ORIGIN[1][0] * (FW + GAP), ORIGIN[1][1] * (FH + GAP)
+sx0, sy0 = (PIT[0] + ox) * A, (PIT[2] + oy) * A
+G0 = F.G.copy()
+shaft(F, sx0, sx0 + (PIT[1] - PIT[0] + 1) * A, sy0, sy0 + (PIT[3] - PIT[2] + 1) * A, 1 + 10, cabin=True, cabin_y=sy0 + CABIN_Y)
+G1 = F.G.copy(); F.G[:] = G0
+tile = lambda a, x, y: a[y * A:(y + 1) * A, x * A:(x + 1) * A]
+lifted = [(x, y) for x in range(PIT[0] + ox, PIT[1] + ox + 1) for y in range(PIT[2] + oy, PIT[3] + oy + 1) if (tile(G0, x, y) != tile(G1, x, y)).any()]
+n = F.save("torreb_pisos", "Shadow Moses Torre B Pisos", WALK, gswaps={f"cabina_{x}_{y}": (x, y, tile(G1, x, y).copy()) for x, y in lifted})
+ex = json.load(open(OUT + "torreb_pisos_blocks.json"))["extra"]
+json.dump({str(k): v for k, v in PTS.items()} | {"hut": {"hatch": list(HATCH), "door": list(HUT_DOOR)},
+          "cabin_down": [[x, y, ex[f"cabina_{x}_{y}"], None, None] for x, y in lifted]}, open(OUT + "torreb_pisos_points.json", "w"))
 print(f"torreb_pisos: {n} tiles, {len(WALK)} casillas transitables")
 for k, pts in PTS.items():
     if "broken" in pts: pts["goals"] = pts.pop("broken")

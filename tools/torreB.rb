@@ -12,5 +12,7 @@ build_blocks_map(json: "work/blocks/torreb_pasarela_blocks.json", tileset_id: 50
                                                             SW_TB_BOXES => "Torre B: Otacon ha apartado las cajas de la escalera" })
 build_blocks_map(json: "work/blocks/torreb_pisos_blocks.json", tileset_id: 51, map_id: TORRE_B_PISOS, name: "Comm Tower B Stairs", bgm: "Muelle",
                  events: torreb_pisos_events)
+save_tile_swaps(TORRE_B_PISOS, [[SW_TB_BOXES, TBF["cabin_down"]]])          # la cabina, parada abajo en el hueco del piso 1 (MGTiles), desde que
+#                                                                              Liquid baja el ascensor (la escena de Otacon)
 build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, map_id: TORRE_B_CARPA, name: "Comm Tower B Medical Tent", bgm: "Muelle",
                  events: torreb_carpa_events)
