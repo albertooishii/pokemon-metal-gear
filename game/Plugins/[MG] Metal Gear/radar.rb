@@ -25,9 +25,10 @@ module MGRadar
   module_function
 
   # zonas con interferencias (mapa => si hay en la casilla): la zona sur de la Armeria (B2; ahi tampoco se oye a Meryl por el codec,
-  # STATIC), el pasillo de los soldados muertos del laboratorio, mientras el Ninja anda cerca (de la matanza a vencerle), y la Cueva
-  # entera (MGS1)
+  # STATIC), el pasillo de los soldados muertos del laboratorio, mientras el Ninja anda cerca (de la matanza a vencerle), la Cueva
+  # entera y la Torre B por dentro: su planta de la pasarela, sus pisos y su carpa (MGS1: JAMMING; en su azotea se ve al Hind)
   JAMMED = { 89 => ->(_x, _y) { true }, 98 => ->(_x, _y) { true }, 99 => ->(_x, _y) { true },
+             105 => ->(_x, _y) { true }, 106 => ->(_x, _y) { true }, 107 => ->(_x, _y) { true },
              95 => ->(x, y) { $game_switches[154] && !$game_switches[169] && MGPause::B2_DEAD.call(x, y) } }
   STATIC = [89]
   def jammed? = !!JAMMED[$game_map.map_id]&.call($game_player.x, $game_player.y)
