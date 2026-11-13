@@ -269,7 +269,8 @@ end
 # Primer plano (MGS1: Snake arrastrado, sin que se vea quien le lleva): una foto de la pantalla en cada fotograma, ampliada k veces (pixel a
 # pixel), con los pies del actor id pegados al borde de abajo (cut: los px que se quedan fuera), tambaleandose (medio inconsciente: se
 # balancea, se va a los lados y se mece al paso). MGZoom.on(id) ... MGZoom.off. Con center: true, quieto y con el actor en el centro (un
-# recuerdo: Meryl cuando la hiere Wolf)
+# recuerdo: Meryl cuando la hiere Wolf). MGZoom.at(x, y, k): quieto, con ese punto del mapa en el centro (casillas, con decimales: lo que
+# ve alguien que se asoma, como Otacon al hueco del ascensor de la Torre B)
 module MGZoom
   module_function
 
@@ -282,20 +283,27 @@ module MGZoom
   def on(id, k = 2, cut: 16, center: false) = (@id, @k, @cut, @center = id, k, cut, center)   # (cut: lo que queda por debajo de la pantalla: las manos de
   #                                                                       quien arrastran, que no se vean libres en el vaiven)
 
+  def at(x, y, k = 2) = (@id = nil; @at = [x, y]; @k = k)
+
   def off
-    @id = @from = nil
+    @id = @from = @at = nil
     return if !@spr
     vp = @spr.viewport; @spr.bitmap&.dispose; @spr.dispose; vp.dispose; @spr = nil
   end
 
   def update
-    return if !@id || !(e = $game_map&.events&.[](@id))
+    return if !@at && (!@id || !(e = $game_map&.events&.[](@id)))
     if !@spr
       vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 160      # (sobre el mapa y su tono, bajo los textos)
       @spr = Sprite.new(vp); @spr.zoom_x = @spr.zoom_y = @k
     end
     @spr.visible = false                                                        # (la foto, sin ella misma)
     b = Graphics.snap_to_bitmap; @spr.bitmap&.dispose; @spr.bitmap = b; @spr.visible = true
+    if @at                                                                      # (un punto del mapa en el centro: su casilla, en pantalla)
+      sx, sy = MGMoveAnim.tile_screen(@at[0] - 0.5, @at[1] - 0.5)
+      @spr.zoom_x = @spr.zoom_y = @k; @spr.ox = sx; @spr.oy = sy - 16; @spr.x = Graphics.width / 2; @spr.y = Graphics.height / 2
+      return
+    end
     if @from                                                                    # (glide: del sitio en pantalla al centro, cada vez mas cerca)
       p = [(System.uptime - @from) / @secs, 1].min; p = p * p * (3 - (2 * p))
       @spr.ox = e.screen_x; @spr.oy = e.screen_y - 16; @spr.zoom_x = @spr.zoom_y = 1 + ((@to - 1) * p)

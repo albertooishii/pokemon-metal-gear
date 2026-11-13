@@ -150,13 +150,17 @@ def torreb_pasarela_events
     say "Snake: No quiero que lo hagas."
     say "Otacon: Vale."
     say "Snake: El ascensor está parado ahí abajo. Quiero que lo pongas en marcha. ¿Lo ves?"
-    move 30, [:right, :turn_up]                                   # (Otacon da un paso y se asoma por la jaula: se ve el hueco, con la cabina
-    script "MGCam.look(#{shaft}, 0.6); $game_switches[#{SW_TB_PEEK}] = true; MGTiles.apply_story($game_map); " \
-           "MGRoomMask.focus = [[7, 4, 14, #{oy}]]"                 #   parada abajo, y ellos dos delante; lo demas, en negro)
+    move 30, [:right, :turn_up]                                   # (Otacon da un paso y se asoma por la jaula; a oscuras, lo que ve: el hueco,
+    black = ->(on) { script "$game_screen.start_tone_change(Tone.new(#{on ? '-255, -255, -255' : '0, 0, 0'}, 0), 12)"; wait 14 }   #   con la cabina
+    black.(true)                                                  #   parada abajo, lo demas en negro, de cerca; ni el ni Snake)
+    script "$game_switches[#{SW_TB_PEEK}] = true; MGTiles.apply_story($game_map); MGRoomMask.focus = [[8, 7.25, 13, 9 + 7 / 16.0]]; MGZoom.at(11, 8.85, 2)"   # (hasta la reja de delante)
+    black.(false)
     say "Otacon: Es muy raro."
     say "Snake: Antes funcionaba bien, pero ahora ya no."
-    script "MGRoomMask.focus = nil; MGTiles.restore(MGTiles.cells(#{SW_TB_PEEK})); $game_switches[#{SW_TB_PEEK}] = false; MGCam.back(0.6)"
-    move 30, [:left, :turn_left]                                  # (vuelve a su sitio)
+    black.(true)
+    script "MGZoom.off; MGRoomMask.focus = nil; MGTiles.restore(MGTiles.cells(#{SW_TB_PEEK})); $game_switches[#{SW_TB_PEEK}] = false"
+    move 30, [:left, :turn_left]                                  # (ya en su sitio)
+    black.(false)
     say "Otacon: ¿Quizás el panel está roto?"
     say "Snake: ¿Lo arreglarás?"
     say "Otacon: Antes sí funcionaba. Y si es el mecanismo, yo lo arreglaré."
