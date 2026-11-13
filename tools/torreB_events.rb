@@ -99,10 +99,11 @@ def torreb_pasarela_events
     script "$game_switches[#{SW_TB_BOXES}] = true; $game_map.need_refresh = true"
     wait 10
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 30
-    say "Otacon: ¡No me ataques!"                                 # (Otacon, invisible, a la altura de los botones del ascensor)
     move_nowait 32, [[:speed, 2], :down] + [:right] * (ox - 1 - sx) + [:turn_right]   # (se acercan a la puerta del ascensor por su fila, el
     script "MGDetour.walk($game_player, #{ox - 3}, #{oy}, 2); $game_player.turn_right"   #   Pokemon delante, a dos casillas: Snake, a la izquierda de la puerta)
     wait_moves
+    wait 10
+    say "Otacon: ¡No me ataques!"                                 # (Otacon, invisible, a la altura de los botones del ascensor, ante el Pokemon)
     say "Otacon: ¡Soy yo! ¡No me ataques! ¡Soy yo, Snake!"
     script "$game_map.events[30].turn_toward_player"
     se "Vs flash"                                                 # (se quita el camuflaje: el chasquido y el parpadeo, como el Ninja)
