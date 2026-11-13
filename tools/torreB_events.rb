@@ -66,7 +66,7 @@ def torreb_pasarela_events
     wait 6
     say "Snake: ¡¿Eh?!"
   }
-  [[24, lx, "door_block"], [25, lx + 1, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2, list: call)]) }
+  [[24, lx, "door_block"], [25, lx + 1, "door_lift_malla"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2, list: call)]) }   # (de reja)
   ev[LAMPS_EV] = event(LAMPS_EV, "Luces offset(16,0)", *TBP["lamps"], [page(graphic: "lift_luces", dir: 2, through: true)])
   ev[26] = event(26, "Boton del ascensor", *TBP["button"], [page(list: call)])
   # Otacon (MGS1): al volver de la escalera destrozada, un arrastre a lo lejos (Otacon, invisible, apartando las cajas para bajar) y el

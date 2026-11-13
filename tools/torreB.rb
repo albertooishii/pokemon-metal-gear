@@ -2,7 +2,9 @@
 # los pisos 1, 2, 4 y 5 (en un mapa, con la caseta de la azotea; la pasarela es el 3, como en la A) y la carpa medica del 5 por dentro
 # (python3 tools/blocks/interiors.py). Su azotea esta en el mapa del tejado de la A (103: tools/torreA.rb).
 # Uso: ruby tools/torreB.rb
-require_relative "blocks/blocks_map"; require_relative "torreB_events"
+require_relative "blocks/blocks_map"; require_relative "torreB_events"; require "fileutils"
+%w[door_lift_malla door_lift_malla_in].each { |f| FileUtils.cp("work/blocks/#{f}.png", "game/Graphics/Characters/#{f}.png") }   # (la puerta de reja del
+#                                                                                                     ascensor: python3 tools/door_lift.py)
 build_blocks_map(json: "work/blocks/torreb_pasarela_blocks.json", tileset_id: 50, map_id: TORRE_B, name: "Comm Tower B", bgm: "Muelle",
                  events: torreb_pasarela_events, switches: { SW_TB_STAIRS => "Torre B: la escalera destrozada del 1, vista",
                                                             SW_TB_OTACON => "Torre B: Otacon se queda a arreglar el ascensor",
