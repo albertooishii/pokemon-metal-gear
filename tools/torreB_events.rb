@@ -90,8 +90,8 @@ def torreb_pasarela_events
     script "MGDetour.walk($game_player, #{sx}, #{sy}, 2); $game_player.turn_down"   # (sigiloso, a la derecha hasta la jaula; al tocarla,
     script "pk = $player.first_able_pokemon; MGScene.send_out(32, MGScene.follower(pk), #{sx}, #{sy + 2}, 2); pk.play_cry"   #   saca a su
     wait 20                                                       #   Pokemon, en guardia a dos casillas)
-    move_nowait 32, [[:speed, 2]] + [:down] * (oy - 1 - sy)       # (bajan pegados a la jaula, el Pokemon delante, hasta la esquina de abajo)
-    script "MGDetour.walk($game_player, #{sx}, #{oy - 1}, 2); $game_player.turn_down"
+    move_nowait 32, [[:speed, 2]] + [:down] * (oy - 3 - sy)       # (bajan pegados a la jaula, el Pokemon delante, hasta que el llega a la
+    script "MGDetour.walk($game_player, #{sx}, #{oy - 3}, 2); $game_player.turn_down"   #   esquina de abajo, sin pasarla)
     wait_moves
     wait 20
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 22   # a oscuras, dos arrastres mas (se ve siempre a Snake:
@@ -100,8 +100,8 @@ def torreb_pasarela_events
     wait 10
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 30
     say "Otacon: ¡No me ataques!"                                 # (Otacon, invisible, a la altura de los botones del ascensor)
-    move_nowait 32, [[:speed, 2]] + [:right] * (ox - 1 - sx) + [:up, :turn_right]   # (se acercan a la puerta del ascensor, el Pokemon delante: a
-    script "MGDetour.walk($game_player, #{ox - 3}, #{oy}, 2); $game_player.turn_right"   #   dos casillas de Snake, a la izquierda de la puerta)
+    move_nowait 32, [[:speed, 2], :down] + [:right] * (ox - 1 - sx) + [:turn_right]   # (se acercan a la puerta del ascensor por su fila, el
+    script "MGDetour.walk($game_player, #{ox - 3}, #{oy}, 2); $game_player.turn_right"   #   Pokemon delante, a dos casillas: Snake, a la izquierda de la puerta)
     wait_moves
     say "Otacon: ¡Soy yo! ¡No me ataques! ¡Soy yo, Snake!"
     script "$game_map.events[30].turn_toward_player"
