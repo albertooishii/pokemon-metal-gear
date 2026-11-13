@@ -7,17 +7,17 @@
     ascensor (MGS1: averiado hasta el Hind; la cabina, en el hueco: ascensor.rb); a los lados, contra el fondo, la escalera que baja
     (izquierda) y la que sube (derecha), tapada por unas cajas hasta que Otacon se queda a arreglar el ascensor (MGS1: "El camino a la
     parte alta esta bloqueado"; las cajas son un evento: Graphics/Characters/tb_cajas.png, con --install).
-  - Los pisos (torreb_pisos: los seis en un mapa, como los de la A, en una cuadricula de 3x2), sin laberintos (ya no hay soldados de los que
-    esconderse: salvajes, game/PBS/encounters.txt): dos hacia abajo (en el -2, la escalera que baja, destrozada) y cuatro hacia arriba (en
-    el +4, la carpa medica del Helipuerto contra el fondo, con el descanso dentro (mapa 107, interiors.py), y la escalerilla a la caseta de
-    la azotea, que esta en el hueco de la derecha).
+  - Los pisos, como los de la A (planta baja y pisos 1 a 5; la pasarela, en el 3 en las dos): torreb_pisos, el 1, el 2, el 4 y el 5 en un
+    mapa, en una cuadricula de 2x2, sin laberintos (ya no hay soldados de los que esconderse: salvajes, game/PBS/encounters.txt). En el 1,
+    la escalera que baja, destrozada (a la planta baja se llega en ascensor); en el 5, la carpa medica del Helipuerto contra el fondo, con
+    el descanso dentro (mapa 107, interiors.py), y la escalerilla a la caseta de la azotea, que esta en el hueco de la derecha.
 Salida en work/blocks/torreb_*. Uso: python3 tools/blocks/torreB_blocks.py [--install] [--ascii]"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
-from sotano import Floor, OUT, A, hexc, cells, lerp
+from sotano import Floor, OUT, A, hexc, cells, lerp, lift_lamps
 from hangar_rooms import Room, GRATE
 from carpa import med_tent
 from pasarela import TS
@@ -59,7 +59,7 @@ def cage(F, cx0, cx1, cy0, cy1):
     F.blocked |= cells(cx0, cy0, cx1, cy1)
     F.high |= {(x, y) for x in range(cx0, cx1 + 1) for y in range(cy0 - 3, cy0)}   # (lo de atras sube hasta tres filas por encima)
 
-# =============================== LA PLANTA DE LA PASARELA ===============================
+# =============================== LA PLANTA DE LA PASARELA (EL PISO 3) ===============================
 # 22x18 (par: la puerta del ascensor, de dos, centrada). En medio, el hueco con su jaula (6x5: la cabina del ascensor, x0 = 8, y0 = 7,
 # ascensor.rb) y, en su frente, la puerta del ascensor con su panel a la derecha. La sala del Stinger, abajo a la derecha (se llega a
 # ella de la pasarela, por su muro de abajo, como por fuera la puerta, en la esquina de abajo a la derecha): su muro del fondo (pie en la
@@ -103,15 +103,25 @@ for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cell
 WALK = {c for c in HALL | ROOM | set(DOWN) | set(UP) | {ROOM_DOOR, (ROOM_DOOR[0], ROOM_DOOR[1] + 1)} if c not in F.blocked} | CABIN
 WALK -= {CASE, (CASE[0] + 1, CASE[1])}
 n = F.save("torreb_pasarela", "Shadow Moses Torre B Pasarela", WALK)
-if "--install" in sys.argv:                                                     # las cajas que tapan la que sube (las de acero, en tres columnas, en el
-    C = Floor(3, 4); Room.steel_boxes(C, 0, 1, 3, cols=3)                       #   suelo de delante de ella, con su sombra en la fila de debajo): un evento
-    img = C.obj.crop((0, 0, 3 * A, 4 * A)).resize((6 * A, 8 * A), Image.NEAREST)   #   en la casilla de en medio, bajado una casilla (offset(0,32)) por la
-    sheet = Image.new("RGBA", (4 * img.width, 4 * img.height), (0, 0, 0, 0))   #   sombra (las otras dos, door_block), hasta que Otacon se queda (MGS1:
-    for i in range(16): sheet.paste(img, ((i % 4) * img.width, (i // 4) * img.height))   # "El camino a la parte alta esta bloqueado"): todas las poses, iguales
-    sheet.save("game/Graphics/Characters/tb_cajas.png"); print("  instalada game/Graphics/Characters/tb_cajas.png")
-PTS = {"entry": [[x, 16] for x in ENTRY], "down": DOWN, "from_down": [DOWN_X + 1, 6], "up": UP, "from_up": [UP_X + 1, 6], "lift": list(LIFT),
+def charset(name, rows):                                                       # un grafico de evento con una imagen por fila (abajo, izquierda, derecha,
+    w, h = rows[0].width * 2, rows[0].height * 2                                #   arriba: se cambia girando el evento), igual en sus cuatro poses, a x2
+    sheet = Image.new("RGBA", (4 * w, 4 * h), (0, 0, 0, 0))
+    for r, im in enumerate(rows):
+        for c in range(4): sheet.paste(im.resize((w, h), Image.NEAREST), (c * w, r * h))
+    sheet.save(f"game/Graphics/Characters/{name}.png"); print(f"  instalada game/Graphics/Characters/{name}.png")
+if "--install" in sys.argv:
+    C = Floor(3, 4); Room.steel_boxes(C, 0, 1, 3, cols=3)                       # las cajas que tapan la que sube (las de acero, en tres columnas, en el suelo
+    charset("tb_cajas", [C.obj.crop((0, 0, 3 * A, 4 * A))] * 4)                 #   de delante de ella, con su sombra en la fila de debajo): un evento en la de
+                                                                                #   en medio, bajado una casilla (offset(0,32)) por la sombra; las otras,
+                                                                                #   door_block. Tras la escena de Otacon, corridas a la izquierda (MGS1)
+    def lamps(state):                                                           # las luces del ascensor (2x3 casillas, con la puerta abajo: F.lift), para el
+        im = Image.new("RGBA", (2 * A, 3 * A), (0, 0, 0, 0)); d = ImageDraw.Draw(im)   #   evento que las pone amarillas (ocupado: la cabina esta abajo, MGS1)
+        if state: lift_lamps(lambda x0, y0, x1, y1, c: d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=hexc(c) + (255,)), 0, 2 * A, 3 * A - 28, state)
+        return im                                                               #   o rojas un momento (no responde); sin dibujo, las del mapa
+    charset("lift_luces", [lamps("busy"), lamps("error"), lamps("on"), lamps(None)])
+PTS = {"entry": [[x, 16] for x in ENTRY], "down": DOWN, "from_down": [DOWN_X + 1, 6], "up": UP, "from_up": [UP_X + 2, 6], "lift": list(LIFT),
        "lift_y": cy1, "cabin": list(CAB), "button": [LIFT[1] + 1, cy1], "case": list(CASE), "ball": list(BALL), "otacon": [LIFT[0], cy1 + 1],
-       "room_door": [ROOM_DOOR[0], ROOM_DOOR[1] + 1]}
+       "room_door": [ROOM_DOOR[0], ROOM_DOOR[1] + 1], "lamps": [LIFT[0], cy1]}
 json.dump(PTS, open(OUT + "torreb_pasarela_points.json", "w"))
 print(f"torreb_pasarela: {n} tiles, {len(WALK)} casillas transitables")
 check_floors(WALK - CABIN, {"pasarela": {"from_down": PTS["from_down"], "from_up": PTS["from_up"], "up": UP, "down": DOWN,
@@ -119,20 +129,20 @@ check_floors(WALK - CABIN, {"pasarela": {"from_down": PTS["from_down"], "from_up
 if "--ascii" in sys.argv: ascii_floor(F, WALK, 0, 0, W - 1, H - 1)
 
 # =============================== LOS PISOS ===============================
-# los seis en un mapa, como los de la A (21x18 cada uno, en una cuadricula de 3x2, separados por lo oscuro), con el hueco del ascensor en
-# medio de cada uno (con su jaula) y las escaleras, contra el fondo, en zigzag desde la planta de la pasarela (la que baja de ella, a la
-# izquierda: en el -1, la que sube, a la izquierda...). En el -2, la que baja esta destrozada (MGS1: "Mierda..."); en el +4, la escalerilla
-# a la caseta y la carpa medica del descanso. Sin laberintos: solo unas cajas o unos bidones por piso
+# el 1, el 2, el 4 y el 5 en un mapa (21x18 cada uno, en una cuadricula de 2x2, separados por lo oscuro), con el hueco del ascensor en
+# medio de cada uno (con su jaula) y las escaleras, contra el fondo, en zigzag desde la planta de la pasarela, el 3 (la que baja de ella,
+# a la izquierda: en el 2, la que sube, a la izquierda...). En el 1, la que baja esta destrozada (MGS1: "Mierda..."); en el 5, la
+# escalerilla a la caseta y la carpa medica del descanso. Sin laberintos: solo unas cajas o unos bidones por piso
 FW, FH, GAP = 21, 18, 2
 PIT = (7, 13, 8, 11)                                                            # el hueco (x0, x1, y0, y1 en el piso), en medio
 CAGE = (6, 14, 7, 12)                                                           # su jaula (una casilla alrededor)
-ORIGIN = {-2: (0, 0), -1: (1, 0), 1: (2, 0), 2: (0, 1), 3: (1, 1), 4: (2, 1)}  # piso -> (columna, fila) en la cuadricula
-STAIRS = {-2: ("l", "r"), -1: ("r", "l"), 1: ("r", "l"), 2: ("l", "r"), 3: ("r", "l"), 4: ("l", None)}   # piso -> (la que baja, la que sube)
+ORIGIN = {1: (0, 0), 2: (1, 0), 4: (0, 1), 5: (1, 1)}                          # piso -> (columna, fila) en la cuadricula
+STAIRS = {1: ("l", "r"), 2: ("r", "l"), 4: ("r", "l"), 5: ("l", None)}          # piso -> (la que baja, la que sube)
 SX = {"l": 1, "r": 17}
-LADDER = 5                                                                      # la escalerilla del +4 (junto a la escalera que baja)
-TENT, TENT_DOOR = (15, 3, 5, 4), (17, 6)                                        # la carpa del +4 (x, y, ancho, alto; su entrada), contra el fondo
-DECOR = {-2: [("steel", 4, 3, 2), ("drum", 17, 13)], -1: [("ammo", 14, 3, 2), ("drum", 2, 13)], 1: [("steel", 15, 3, 2), ("ammo", 4, 3, 2)],   # (fuera de lo alto de la jaula)
-         2: [("ammo", 5, 3, 2), ("drum", 16, 13)], 3: [("steel", 4, 3, 2), ("drum", 2, 13)], 4: [("drum", 2, 13)]}
+LADDER = 5                                                                      # la escalerilla del 5 (junto a la escalera que baja)
+TENT, TENT_DOOR = (15, 3, 5, 4), (17, 6)                                        # la carpa del 5 (x, y, ancho, alto; su entrada), contra el fondo
+DECOR = {1: [("steel", 4, 3, 2), ("drum", 17, 13)], 2: [("ammo", 14, 3, 2), ("drum", 2, 13)], 4: [("steel", 15, 3, 2), ("ammo", 4, 3, 2)],   # (fuera de lo alto
+         5: [("drum", 2, 13)]}                                                                                                          #   de la jaula)
 
 def broken_down(F, x, y, seed=11):
     """la escalera que baja, destrozada (MGS1: "la escalera esta destrozada, y no hay forma de llegar mas abajo"): el hueco de la de siempre
@@ -161,13 +171,13 @@ def broken_down(F, x, y, seed=11):
     for cx_, cy_, w_ in ((X0 + 5, Yf + 4, 3), (X0 + 15, Yf + 9, 2), (X0 + 27, Yf + 5, 3), (X0 + 38, Yf + 11, 2), (X1 + 3, Yf + 6, 2)):   # cascotes
         F.R(cx_, cy_, cx_ + w_, cy_ + 2, "#7c8892"); F.R(cx_, cy_ + 2, cx_ + w_, cy_ + 3, "#2a303a")
 
-W2, H2 = 3 * (FW + GAP) + 7, 2 * FH + GAP
+W2, H2 = 2 * (FW + GAP) + 7, 2 * FH + GAP
 F = Floor(W2, H2); R = F.R
 WALK, PTS = set(), {}
 def special(k, ox, oy):
     def f(F, pts):
         cage(F, CAGE[0] + ox, CAGE[1] + ox, CAGE[2] + oy, CAGE[3] + oy)        # la jaula del hueco
-        if k == 4:                                                              # la escalerilla y la carpa medica (la del Helipuerto, sin nieve
+        if k == 5:                                                              # la escalerilla y la carpa medica (la del Helipuerto, sin nieve
             ladder(F, ox + LADDER, oy); pts["ladder"] = [[ox + LADDER, oy + 3]] #   ni vientos: aqui dentro no hacen falta)
             tx, ty, tw, th = TENT
             F.shadow((ox + tx) * A + 2, (oy + ty + th) * A - 2, (ox + tx + tw) * A + 1, 7)
@@ -178,12 +188,12 @@ def special(k, ox, oy):
     return f
 for k, (dn, up) in STAIRS.items():
     ox, oy = ORIGIN[k][0] * (FW + GAP), ORIGIN[k][1] * (FH + GAP)
-    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == -2 else SX[dn], up and SX[up], k + 10, special(k, ox, oy), cabin=True, cabin_y=CABIN_Y)
-    if k == -2:                                                                 # la que baja, destrozada (se mira desde delante, mirando arriba)
+    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy), cabin=True, cabin_y=CABIN_Y)
+    if k == 1:                                                                  # la que baja, destrozada (se mira desde delante, mirando arriba)
         broken_down(F, ox + SX[dn], oy + 3); PTS[k]["broken"] = [[ox + SX[dn] + i, oy + 6] for i in range(3)]
         walk -= cells(ox + SX[dn], oy + 3, ox + SX[dn] + 2, oy + 5)
     WALK |= walk
-HX, HY = 3 * (FW + GAP), FH + GAP + 4                                           # la caseta de la azotea por dentro, en la columna de la derecha
+HX, HY = 2 * (FW + GAP), FH + GAP + 4                                           # la caseta de la azotea por dentro, en la columna de la derecha
 HATCH, HUT_DOOR, hut_walk = hut_inside(F, HX, HY, card=False)                   #   (la de la B no pide tarjeta)
 WALK |= hut_walk
 n = F.save("torreb_pisos", "Shadow Moses Torre B Pisos", WALK)

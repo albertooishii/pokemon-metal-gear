@@ -254,7 +254,7 @@ end
 # Actores de escena (eventos del mapa movidos desde un evento de historia):
 #   MGScene.show(id, "grafico", x, y, dir)  -> aparece en (x, y)        MGScene.walk(id, x, y, dir)  -> camina hasta alli
 #   MGScene.down(id, "genome_down_pesado")  -> cae al suelo (sin bloquear)   MGScene.hide(id)  -> desaparece
-#   MGScene.vanish(id)  -> se desvanece poco a poco y desaparece
+#   MGScene.vanish(id)  -> se desvanece poco a poco y desaparece           MGScene.question(id)  -> un "?" encima (sin id, Snake)
 #   MGScene.send_out(id, MGScene.follower(pkmn), x, y, dir) / MGScene.recall(id)  -> saca / devuelve un Pokemon a su Poke Ball
 #   MGScene.frame(id, k)  -> se queda en la columna k de su charset (otra cara: los ojos cerrados...)
 #===============================================================================
@@ -312,6 +312,8 @@ module MGScene
     ids.each { |id| (e = ev(id)) && $scene.spriteset($game_map.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, e.x, e.y, true, 3) }
     pbSEPlay("MGS alert")
   end
+  # el "?" de los guardias (sigilo.rb) sobre alguien (sin id, Snake), sin sonido: algo no cuadra (el ascensor de la Torre B)
+  def question(id = nil) = (c = id ? ev(id) : $game_player) && $scene.spriteset($game_map.map_id)&.addUserAnimation(MGGuard::QUESTION_ANIMATION_ID, c.x, c.y, true, 3)
   # un fotograma fijo de su charset (la columna k: Snake atado con los ojos cerrados, 1, o abiertos, 0)
   def frame(id, k) = (e = ev(id)) && (e.instance_variable_set(:@original_pattern, k); e.instance_variable_set(:@pattern, k))
   # sacar un Pokemon de su Poke Ball delante de su entrenador (y devolverlo)
@@ -326,15 +328,6 @@ module MGScene
   # que pueda luchar): el que se ve en el mapa tras un combate de escena (la emboscada de la puerta 6)
   def last_out = (@last_out if @last_out && !@last_out.fainted? && $player.party.include?(@last_out)) || $player.first_able_pokemon
   def last_out=(pkmn); @last_out = pkmn; end
-  def appear(id, secs = 0.6)                                                  # al reves: aparece poco a poco (Otacon, quitandose el camuflaje optico)
-    e = ev(id) or return
-    t0 = System.uptime
-    loop do
-      k = [(System.uptime - t0) / secs, 1].min; e.opacity = 255 * k
-      Graphics.update; Input.update; pbUpdateSceneMap
-      break if k >= 1
-    end
-  end
   def vanish(id, secs = 0.6)                                                  # se desvanece (los caidos, como en MGS1) y desaparece
     e = ev(id) or return
     t0 = System.uptime

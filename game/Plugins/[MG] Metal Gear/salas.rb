@@ -29,11 +29,10 @@ module MGRoomMask
   #                                                                         la Torre Pokemon de Anil): desde uno no se ven los de al lado (torreA_events.rb)
             106 => [[0, 0, 20, 17, [0, 0, 20, 17], [0, 0, 20, 17]],
                     [23, 0, 43, 17, [23, 0, 43, 17], [23, 0, 43, 17]],
-                    [46, 0, 66, 17, [46, 0, 66, 17], [46, 0, 66, 17]],
                     [0, 20, 20, 37, [0, 20, 20, 37], [0, 20, 20, 37]],
                     [23, 20, 43, 37, [23, 20, 43, 37], [23, 20, 43, 37]],
-                    [46, 20, 66, 37, [46, 20, 66, 37], [46, 20, 66, 37]],
-                    [69, 20, 75, 37, [69, 20, 75, 37], [69, 20, 75, 37]]],   # los pisos de la Torre B (-2 a +4) y la caseta de su azotea (torreB_events.rb)
+                    [46, 20, 52, 37, [46, 20, 52, 37], [46, 20, 52, 37]]],   # los pisos 1, 2, 4 y 5 de la Torre B (el 3, la pasarela, es el 105) y la caseta
+  #                                                                         de su azotea (torreB_events.rb)
             99 => [[0, 0, 27, 13, [0, 0, 27, 13], [0, 0, 27, 13]]] }       # el Pasillo subterraneo: la torre, la pasarela de Wolf y la explanada,
   #                                                                         a oscuras desde abajo (MGS1: no se ve hasta el Telescopio)
   LIT = { 99 => 185 }                                                     # (el interruptor que lo ilumina: con el Telescopio, de golpe)

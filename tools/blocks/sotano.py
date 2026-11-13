@@ -61,6 +61,11 @@ def polished_tile():                                                            
         for j in range(3): t[(6 + k + j) % 64, (20 - k) % 64] = hexc("#6c7872")
     return t
 
+LAMPS = {"on": ("#bfe8e4", "#5e8f8c"), "busy": ("#e3c35e", "#8c7432"), "error": ("#e0705e", "#8c3a30")}   # (luz, su canto de abajo)
+def lift_lamps(R, dx0, dx1, dy0, state="on"):                                   # las dos luces de encima de la puerta del ascensor (MGS1: verdes/blancas,
+    lite, dark = LAMPS[state]                                                   #   amarillas si esta ocupado en otra planta, rojas si no responde)
+    for lxx in (dx0 + 2, dx1 - 12): R(lxx, dy0 - 9, lxx + 10, dy0 - 5, lite); R(lxx, dy0 - 5, lxx + 10, dy0 - 4, dark)
+
 class Floor:
     def __init__(self, W, H):
         self.W, self.H = W, H; self.AW, self.AH = W * A, H * A
@@ -256,7 +261,7 @@ class Floor:
         ly1 = (fy + 1) * A; dx0, dx1 = lx[0] * A, (lx[1] + 1) * A; dy0 = ly1 - 28   # dos luces y el panel 1F / B1 / B2 (lit: la planta)
         R(dx0 - 6, dy0 - 12, dx1 + 6, ly1, "#3a454c"); R(dx0 - 6, dy0 - 12, dx1 + 6, dy0 - 11, "#76828a")
         R(dx0 - 3, dy0 - 3, dx1 + 3, ly1, "#2a3137")
-        for lxx in (dx0 + 2, dx1 - 12): R(lxx, dy0 - 9, lxx + 10, dy0 - 5, "#bfe8e4"); R(lxx, dy0 - 5, lxx + 10, dy0 - 4, "#5e8f8c")
+        lift_lamps(R, dx0, dx1, dy0)
         for k, yy in enumerate(range(dy0, ly1)): R(dx0, yy, dx1, yy + 1, lerp("#161b1f", "#2b3338", k / 27))
         px_ = dx1 + 6
         R(px_, dy0 - 2, px_ + 10, ly1 - 2, "#4b565d"); R(px_, dy0 - 2, px_ + 10, dy0 - 1, "#7d8990")
