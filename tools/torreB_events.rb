@@ -91,11 +91,12 @@ def torreb_pasarela_events
     script "MGDetour.walk($game_map.events[30], #{ox}, #{oy}, follow: true); $game_map.events[30].turn_up"   # (a la puerta del ascensor)
     wait 20
     script "MGCam.back(0.8)"
-    sx = TBP["cabin"][0] - 2                                      # (a la izquierda del ascensor: la esquina de abajo de su jaula)
-    script "MGDetour.walk($game_player, #{sx}, #{oy}, 2); $game_player.turn_right"   # (Snake se acerca sigiloso, despacio)
-    script "pk = $player.first_able_pokemon; MGScene.send_out(32, MGScene.follower(pk), #{sx + 1}, #{oy}, 6); pk.play_cry"   # (en guardia)
-    wait 20
-    move_nowait 32, [[:speed, 2], :right, :right]                 # (se acercan a la puerta, el Pokemon delante)
+    sx = TBP["cabin"][0] - 2                                      # (a la izquierda del ascensor: pegado a la pared izquierda de su jaula,
+    script "MGDetour.walk($game_player, #{sx}, #{oy - 1}, 2); $game_player.turn_left"   #   de pie y mirando a la izquierda; llega sigiloso)
+    wait 30
+    script "$game_player.turn_down; pk = $player.first_able_pokemon; MGScene.send_out(32, MGScene.follower(pk), #{sx}, #{oy}, 6); pk.play_cry"   # (en guardia,
+    wait 20                                                       #   en la esquina)
+    move_nowait 32, [[:speed, 2], :right, :right, :right]         # (doblan hacia la puerta, el Pokemon delante)
     script "MGDetour.walk($game_player, #{sx + 2}, #{oy}, 2); $game_player.turn_right"
     wait 16
     script "$game_map.events[30].turn_toward_player"              # (Otacon se vuelve hacia el)
