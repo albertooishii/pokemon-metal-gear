@@ -92,7 +92,8 @@ def torreb_pasarela_events
     wait 20
     script "MGCam.back(0.8)"
     sx = TBP["cabin"][0] - 2                                      # (a la izquierda del ascensor: pegado a la pared izquierda de su jaula,
-    script "MGDetour.walk($game_player, #{sx}, #{oy - 1}, 2); $game_player.turn_left"   #   de pie y mirando a la izquierda; llega sigiloso)
+    script "MGDetour.walk($game_player, #{sx}, $game_player.y, 2); MGDetour.walk($game_player, #{sx}, #{oy - 1}, 2); $game_player.turn_left"   #   de pie y
+                                                                  #   mirando a la izquierda; llega sigiloso: a la derecha hasta la jaula y baja junto a ella)
     wait 30
     script "$game_player.turn_down; pk = $player.first_able_pokemon; MGScene.send_out(32, MGScene.follower(pk), #{sx}, #{oy}, 6); pk.play_cry"   # (en guardia,
     wait 20                                                       #   en la esquina)
