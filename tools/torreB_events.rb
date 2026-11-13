@@ -34,10 +34,11 @@ def torreb_pasarela_events
     ev[1 + i] = event(1 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit FACHADA, fx, fy + 1, 2 })])   #   la puerta, en su descansillo)
   end
   TBP["down"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(-1)["from_up"]) }
-  boxes = cmds { say "Hay cajas apiladas en la escalera. Por aquí no se puede subir." }   # la que sube, tapada por las cajas (tb_cajas, en
-  TBP["up"].each_with_index do |(x, y), i|                                                 #   la de en medio; en las otras, door_block)
-    ev[8 + i] = stairs_to(8 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(1)["from_down"], switch: SW_TB_OTACON,
-                          cover: page(graphic: i == 1 ? "tb_cajas" : "door_block", dir: 2, list: boxes))
+  boxes = cmds { say "Hay cajas apiladas delante de la escalera. Por aquí no se puede subir." }   # la que sube, tapada por las cajas, en
+  TBP["up"].each_with_index do |(x, y), i|                                                 #   el suelo de delante (tb_cajas en la de en medio,
+    ev[8 + i] = stairs_to(8 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(1)["from_down"], switch: SW_TB_OTACON)   #   bajada por su sombra; en
+    ev[11 + i] = event(11 + i, i == 1 ? "Cajas offset(0,32)" : "Cajas", x, y + 1,                                  #   las otras, door_block)
+                       [page(graphic: i == 1 ? "tb_cajas" : "door_block", dir: 2, list: boxes), page(switch: SW_TB_OTACON, through: true)])
   end
   cx, cy = TBP["case"]                                            # el Stinger, en su maletin (MGS1: "Derribar un helicoptero no estaba en sus
   ev[20] = chest(20, cx + 1, cy, TORRE_B, ":STINGER", "chest_stinger", after: proc {   #   planes")

@@ -103,11 +103,11 @@ for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cell
 WALK = {c for c in HALL | ROOM | set(DOWN) | set(UP) | {ROOM_DOOR, (ROOM_DOOR[0], ROOM_DOOR[1] + 1)} if c not in F.blocked} | CABIN
 WALK -= {CASE, (CASE[0] + 1, CASE[1])}
 n = F.save("torreb_pasarela", "Shadow Moses Torre B Pasarela", WALK)
-if "--install" in sys.argv:                                                     # las cajas que tapan la que sube (las de acero, en tres columnas, sobre sus
-    C = Floor(3, 3); Room.steel_boxes(C, 0, 1, 3, cols=3)                       #   primeros peldanos): un evento en la casilla de en medio de su fila de
-    img = C.obj.crop((0, 0, 3 * A, 3 * A)).resize((6 * A, 6 * A), Image.NEAREST)   #   entrada (las otras dos, door_block), hasta que Otacon se queda
-    sheet = Image.new("RGBA", (4 * img.width, 4 * img.height), (0, 0, 0, 0))   #   (MGS1: "El camino a la parte alta esta bloqueado"): todas
-    for i in range(16): sheet.paste(img, ((i % 4) * img.width, (i // 4) * img.height))   # las poses, iguales
+if "--install" in sys.argv:                                                     # las cajas que tapan la que sube (las de acero, en tres columnas, en el
+    C = Floor(3, 4); Room.steel_boxes(C, 0, 1, 3, cols=3)                       #   suelo de delante de ella, con su sombra en la fila de debajo): un evento
+    img = C.obj.crop((0, 0, 3 * A, 4 * A)).resize((6 * A, 8 * A), Image.NEAREST)   #   en la casilla de en medio, bajado una casilla (offset(0,32)) por la
+    sheet = Image.new("RGBA", (4 * img.width, 4 * img.height), (0, 0, 0, 0))   #   sombra (las otras dos, door_block), hasta que Otacon se queda (MGS1:
+    for i in range(16): sheet.paste(img, ((i % 4) * img.width, (i // 4) * img.height))   # "El camino a la parte alta esta bloqueado"): todas las poses, iguales
     sheet.save("game/Graphics/Characters/tb_cajas.png"); print("  instalada game/Graphics/Characters/tb_cajas.png")
 PTS = {"entry": [[x, 16] for x in ENTRY], "down": DOWN, "from_down": [DOWN_X + 1, 6], "up": UP, "from_up": [UP_X + 1, 6], "lift": list(LIFT),
        "lift_y": cy1, "cabin": list(CAB), "button": [LIFT[1] + 1, cy1], "case": list(CASE), "ball": list(BALL), "otacon": [LIFT[0], cy1 + 1],
