@@ -46,8 +46,8 @@ def torreb_pasarela_events
   })
   ev[21] = chest_side(21, cx, cy, TORRE_B, 20)
   ev[22] = item_ball(22, *TBP["ball"], ":GREATBALL", 3)           # (los misiles del Stinger de MGS1, junto al maletin)
-  card_door(ev, 27, *TBP["room_door"], 6, SW_TB_DOOR, nil, graphic: "door_side", gap: 1)   # la puerta de la sala (27 y 28), de nivel 6
-  ev[23] = item_ball(23, 20, 16, ":HYPERPOTION")
+  card_door(ev, 27, *TBP["room_door"], 6, SW_TB_DOOR, nil, graphic: "door_side_l", gap: 1)   # la puerta de la sala (27 y 28), de nivel 6
+  ev[23] = item_ball(23, 1, 16, ":HYPERPOTION")
   lx, ly = TBP["lift"][0], TBP["lift_y"]                          # el ascensor: sus hojas (las de siempre) y el boton, que no responde
   [[24, lx, "door_block"], [25, lx + 1, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2)]) }
   bx, by = TBP["button"]
@@ -58,7 +58,7 @@ def torreb_pasarela_events
   # Otacon (MGS1): al volver de la escalera destrozada, de camino al ascensor, algo se mueve; se quita el camuflaje optico
   ox, oy = TBP["otacon"]
   ev[30] = event(30, "Otacon", ox, oy, [page(through: true), page(graphic: "otacon", dir: 2, opacity: 0, through: true, switch: SW_TB_STAIRS), page(through: true, switch: SW_TB_OTACON)])
-  ev[31] = zone_call(31, "Otacon en el ascensor", "$game_switches[#{SW_TB_STAIRS}] && !$game_switches[#{SW_TB_OTACON}] && $game_player.x >= 5 && $game_player.y >= 6", cmds {
+  ev[31] = zone_call(31, "Otacon en el ascensor", "$game_switches[#{SW_TB_STAIRS}] && !$game_switches[#{SW_TB_OTACON}] && $game_player.x.between?(5, 16) && $game_player.y >= 6", cmds {
     script "$game_player.straighten"
     se "Player bump"                                              # (MGS1: "oye un ruido, como si hubiera una persona alli")
     wait 30

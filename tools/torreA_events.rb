@@ -265,7 +265,7 @@ def fachada_events
   })
   ev[20] = event(20, "Hind D", BRIDGE_X_F, hy, [page, page(graphic: "hind_aire", dir: 8, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_TAF_HIND)])
   bx, by = TAF["door_b"]                                          # la puerta de la Torre B, de nivel 6 (al pie de su fachada, tras el descansillo); dentro,
-  level6_door(ev, 8, 9, bx, by, [TORRE_B, *TBP["entry"][1], 8],   #   sin el viento ni el Hind (MGS1: "reina de nuevo el silencio")
+  level6_door(ev, 8, 9, bx, by, [TORRE_B, *TBP["entry"][0], 8],   #   sin el viento ni el Hind (MGS1: "reina de nuevo el silencio")
               before: proc { script "$game_switches[#{SW_TAF_HIND}] = false; pbBGSFade(0.6)" })
   ev
 end

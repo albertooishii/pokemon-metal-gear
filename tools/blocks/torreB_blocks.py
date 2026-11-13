@@ -3,7 +3,7 @@
   - En medio de cada planta, el hueco del ascensor (MGS1: el ascensor central), con su barandilla y, por fuera, una jaula alta de malla de
     acero como la de un montacargas; dentro se ven los cables y, al fondo, el techo de la cabina (parada abajo).
   - La planta de la pasarela (torreb_pasarela): se llega de la pasarela de abajo (fachada_blocks.py) a la sala pequena del Stinger, abajo a
-    la izquierda (MGS1: el maletin y sus misiles; se sale de ella por su puerta lateral de B/N, de nivel 6). En la jaula, la puerta del
+    la derecha, como la puerta por fuera (MGS1: el maletin y sus misiles; se sale de ella por su puerta lateral de B/N, de nivel 6). En la jaula, la puerta del
     ascensor (MGS1: averiado hasta el Hind; la cabina, en el hueco: ascensor.rb); a los lados, contra el fondo, la escalera que baja
     (izquierda) y la que sube (derecha), tapada por unas cajas hasta que Otacon se queda a arreglar el ascensor (MGS1: "El camino a la
     parte alta esta bloqueado"; las cajas son un evento: Graphics/Characters/tb_cajas.png, con --install).
@@ -61,20 +61,21 @@ def cage(F, cx0, cx1, cy0, cy1):
 
 # =============================== LA PLANTA DE LA PASARELA ===============================
 # 22x18 (par: la puerta del ascensor, de dos, centrada). En medio, el hueco con su jaula (6x5: la cabina del ascensor, x0 = 8, y0 = 7,
-# ascensor.rb) y, en su frente, la puerta del ascensor con su panel a la derecha. La sala del Stinger, abajo a la izquierda (se llega a
-# ella de la pasarela, por su muro de abajo): su muro del fondo (pie en la fila 11), el de la derecha (columna 4) con la salida lateral
-# de nivel 6 (filas 13-14) y dentro el maletin y una Poke Ball; entre ella y la jaula, el pasillo (columnas 5 y 6)
+# ascensor.rb) y, en su frente, la puerta del ascensor con su panel a la derecha. La sala del Stinger, abajo a la derecha (se llega a
+# ella de la pasarela, por su muro de abajo, como por fuera la puerta, en la esquina de abajo a la derecha): su muro del fondo (pie en la
+# fila 11), el de la izquierda (columna 17) con la salida lateral de nivel 6 (filas 13-14) y dentro el maletin y una Poke Ball; entre ella
+# y la jaula, el pasillo (columnas 15 y 16)
 W, H = 22, 18
 FLOOR = cells(1, 3, 20, 16)
 CAB = (8, 8)                                                                    # la cabina (x0, y0: ascensor.rb, CABINS): el hueco, de 6x4, y su frente
 LIFT = (CAB[0] + 2, CAB[0] + 3)                                                 # la puerta del ascensor (columnas; pie en la fila de delante de la jaula)
-ROOM = cells(1, 12, 3, 16)                                                      # la sala del Stinger
-ROOM_WALL, ROOM_DOOR = 11, (4, 13)                                              # (pie de su muro del fondo; su salida lateral: la pared y su fila)
-CASE, BALL = (1, 12), (3, 12)                                                   # el maletin del Stinger (sus dos casillas: x y x + 1; el evento, en la de
+ROOM = cells(18, 12, 20, 16)                                                    # la sala del Stinger
+ROOM_WALL, ROOM_DOOR = 11, (17, 13)                                             # (pie de su muro del fondo; su salida lateral: la pared y su fila)
+CASE, BALL = (19, 12), (18, 12)                                                 # el maletin del Stinger (sus dos casillas: x y x + 1; el evento, en la de
                                                                                 #   la derecha) y, a su lado, la Poke Ball (los misiles de MGS1)
-ENTRY = (2, 3)                                                                  # la llegada de la pasarela (columnas; fila 16: se sale pulsando abajo)
+ENTRY = (18, 19)                                                                # la llegada de la pasarela (columnas; fila 16: se sale pulsando abajo)
 DOWN_X, UP_X = 1, 18                                                            # las escaleras (columnas de su izquierda)
-DRUMS = [(18, 12)]                                                              # bidones (2x3, fila de arriba)
+DRUMS = [(2, 12)]                                                               # bidones (2x3, fila de arriba)
 
 F = Floor(W, H); R = F.R
 F.paint(FLOOR, GRATE); F.face(1, 20, 2, "steel", top=False)
@@ -88,13 +89,13 @@ shaft(F, PX0, PX1, PY0, PY1, 7, cabin=True, cabin_y=PY0 + CABIN_Y); rails_ring(F
 cage(F, cx0 - 1, cx1 + 1, cy0 - 1, cy1)
 F.lift(LIFT, cy1, 0)
 # la sala del Stinger
-F.face(1, ROOM_DOOR[0] - 1, ROOM_WALL, "steel", top=True)
+F.face(ROOM_DOOR[0] + 1, W - 2, ROOM_WALL, "steel", top=True)
 F.caps([(ROOM_DOOR[0], ROOM_DOOR[0], ROOM_WALL - 2, 16)])
-F.side_exit(*ROOM_DOOR, GRATE, to=GRATE); Room.plaque(F, ROOM_DOOR[0] * A + 4, (ROOM_DOOR[1] - 2) * A + 2, 6)   # (la hoja, el evento; su placa de
+F.side_exit(*ROOM_DOOR, GRATE, left=True, to=GRATE); Room.plaque(F, ROOM_DOOR[0] * A + 4, (ROOM_DOOR[1] - 2) * A + 2, 6)   # (la hoja, el evento; su placa de
                                                                                 #   nivel 6; sin felpudo: es una puerta de dentro)
 F.block(*CASE, 2, 1)
 put_drums(F, DRUMS)                                                             # en la planta, un bidon
-HALL = FLOOR - cells(1, ROOM_WALL - 2, ROOM_DOOR[0], 16)
+HALL = FLOOR - cells(ROOM_DOOR[0], ROOM_WALL - 2, W - 2, 16)
 cast_on(F, FLOOR - cells(cx0 - 1, cy0 - 1, cx1 + 1, cy1))
 DOWN = put_down(F, DOWN_X, 3); UP = put_up(F, UP_X, 3)
 CABIN = cells(cx0 + 1, cy0 + 1, cx0 + 4, cy0 + 2) | cells(LIFT[0], cy0 + 3, LIFT[1], cy1)   # (la cabina: la pinta el plugin con Snake dentro;
