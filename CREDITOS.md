@@ -14,6 +14,8 @@ siendo de sus dueños, y los recursos de terceros de esta lista mantienen la lic
 Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka y otros.
 - `Intro submarino.mid` — "Introduction", secuenciado por Jay Payne (mgs-Introduction.mid)
 - `Prologo.ogg` — "Prologue" (banda sonora original de Metal Gear Solid, aportado por el autor): intro del submarino
+- `The Best is Yet to Come.ogg` — "The Best is Yet to Come" (banda sonora original de Metal Gear Solid, de Rika Muranaka, con la voz de Aoife
+  Ní Fhearraigh; aportado por el autor): las escenas de Meryl (Wolf la hiere en el Pasillo; Snake y Otacon hablan de ella en la Torre B)
 - `Alerta.mid` — "Encounter", secuenciado por Jay Payne (mgs-Encounter-rv2.mid)
 - `Hind D.mid` — "Hind D", secuenciado por Jay Payne (mgs-HindD-rv3.mid)
 - `Muelle.mid` — "Cavern", secuencia de "KM" (MGS_Cavern-KM_GM.mid)

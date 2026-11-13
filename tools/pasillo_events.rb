@@ -127,7 +127,7 @@ def pasillo_events
   # el disparo (guion 3078-3120): la mira de Wolf, los tres disparos (de rodillas, en el suelo y uno junto a Snake, que se pega a la pared)
   # y lo que se dicen, hasta "No me olvides..." (tambien en el recuerdo de despues de la fuga: MERYL_CALL_PASS)
   shooting = proc {
-    script "pbBGMPlay('Prologo'); MGWolf.target(#{meryl}, :heart)"   # (empieza Wolf: la musica del submarino, el Prologue de MGS1, y el
+    script "pbBGMPlay('The Best is Yet to Come'); MGWolf.target(#{meryl}, :heart)"   # (empieza Wolf: la musica de Meryl de MGS1, y el
     wait 30                                                          #   punto rojo de su mira, quieto en el corazon de Meryl)
     say "Snake: ¿¡Meryl!?"
     say "Meryl: ¿Qué ocurre?"

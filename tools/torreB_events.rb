@@ -118,7 +118,7 @@ def torreb_pasarela_events
     say "Snake: ¿Funcionaba el ascensor?"
     say "Otacon: Sí, funcionaba."
     say "Otacon: Tú eres increíble... como un héroe de las películas."
-    script "pbBGMPlay('Prologo')"                                 # (MGS1: la musica, desde aqui)
+    script "pbBGMPlay('The Best is Yet to Come')"                 # (MGS1: la de Meryl, desde aqui)
     say "Snake: No... te equivocas. En las pelis el héroe siempre salva a la chica..."
     say "Otacon: ...¿Hablas de Meryl? Perdón... olvida lo que he dicho..."
     say "Otacon: Snake, hay algo que realmente quisiera preguntarte. Y por eso te he seguido hasta aquí... Dime... ¿has amado a alguien?"
