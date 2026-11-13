@@ -33,10 +33,13 @@ module MGRoomMask
                     [23, 20, 43, 37, [23, 20, 43, 37], [23, 20, 43, 37]],
                     [46, 20, 52, 37, [46, 20, 52, 37], [46, 20, 52, 37]]],   # los pisos 1, 2, 4 y 5 de la Torre B (el 3, la pasarela, es el 105) y la caseta
   #                                                                         de su azotea (torreB_events.rb)
+            105 => [[9, 9, 12, 12, [7, 4, 14, 12], [7 + 6 / 16.0, 5 + 1 / 16.0, 13 + 10 / 16.0, 9 + 6 / 16.0]]],   # la jaula del ascensor de la Torre B, como
+  #                                                                         con techo: desde fuera, su hueco en negro; dentro de la cabina, solo se ve la jaula
+  #                                                                         (tools/blocks/torreB_blocks.py, cage: el techo, entre sus tubos de arriba y sus postes)
             99 => [[0, 0, 27, 13, [0, 0, 27, 13], [0, 0, 27, 13]]] }       # el Pasillo subterraneo: la torre, la pasarela de Wolf y la explanada,
   #                                                                         a oscuras desde abajo (MGS1: no se ve hasta el Telescopio)
   LIT = { 99 => 185 }                                                     # (el interruptor que lo ilumina: con el Telescopio, de golpe)
-  VOID = { 97 => [11, 14, 18], 99 => [7, 9, 13], 102 => [11, 14, 18], 106 => [11, 14, 18] }                                            # (el negro del vacio del mapa, si no es puro: que no se note la junta)
+  VOID = { 97 => [11, 14, 18], 99 => [7, 9, 13], 102 => [11, 14, 18], 105 => [11, 14, 18], 106 => [11, 14, 18] }                                            # (el negro del vacio del mapa, si no es puro: que no se note la junta)
   class << self; attr_accessor :reveal; end                               # (true: se ve todo; una escena que lo ensena)
   module_function
 

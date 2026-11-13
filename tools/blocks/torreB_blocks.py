@@ -29,11 +29,14 @@ def ascii_floor(F, walk, x0, y0, x1, y1, marks=None):                           
         print("    " + "".join(marks.get((x, y)) or ("." if (x, y) in walk else "s" if (x, y) in F.stairs else "#") for x in range(x0, x1 + 1)))
 
 CAGE_H = 40                                                                     # lo alto de la jaula (px de arte: algo mas que Snake)
-def cage(F, cx0, cx1, cy0, cy1):
+BLACK = (11, 14, 18)                                                            # (el negro de las mascaras de sala: salas.rb, VOID)
+def cage(F, cx0, cx1, cy0, cy1, roof=False):
     """la jaula del hueco del ascensor (MGS1), como la de un montacargas: malla de acero en un marco de tubo, de CAGE_H px de alto, alrededor
     del rectangulo de casillas (cx0, cx1, cy0, cy1) que rodea el hueco. En 3/4, como las vallas de B/N: el panel de atras (se ve por encima
     de su fila), los laterales de canto (sus postes) y el de delante, por encima del hueco (se ve el hueco a traves); su sombra, delante.
-    Se bloquea entera; por detras se pasa, tapado por ella (F.high)"""
+    Se bloquea entera; por detras se pasa, tapado por ella (F.high). Desde fuera no se ve lo de dentro, como si tuviera techo: en negro,
+    entre sus tubos de arriba y sus postes (como las salas de la Armeria). roof: pintado en el mapa (los pisos: no se entra); si no, lo
+    pone la mascara de sala (MGRoomMask, salas.rb: la planta de la pasarela, desde dentro de la cabina se ve). Devuelve ese rectangulo (px)"""
     R = F.R; X0, X1 = cx0 * A + 3, (cx1 + 1) * A - 3; Yb, Yf = cy0 * A + 6, (cy1 + 1) * A - 2
     def panel(yb, wire, tint, bar_lite, bar_mid, bar_dark):                     # un panel de frente: la malla de alambre en rombo (lo de detras, algo
         top = yb - CAGE_H                                                       #   en sombra a traves de ella) y los tubos de arriba, en medio y abajo
@@ -53,10 +56,14 @@ def cage(F, cx0, cx1, cy0, cy1):
     panel(Yb, hexc("#5d6777"), (8, 12, 22, 115), "#8f9aaa", "#5d6777", "#3a414d")   # el de atras (mas oscuro: mira hacia abajo, en sombra)
     for xx, lite in ((X0, True), (X1 - 3, False)):                             # los laterales, de canto: sus postes, de arriba atras a abajo delante
         R(xx, Yb - CAGE_H, xx + 3, Yf, "#5d6777"); R(xx + (0 if lite else 2), Yb - CAGE_H, xx + (1 if lite else 3), Yf, "#8f9aaa" if lite else "#3a414d")
-    panel(Yf, hexc("#7c8797"), (8, 12, 22, 75), "#b4bfcd", "#76808e", "#454d5b")   # el de delante (encima del hueco)
+    top = (X0 + 3, Yb - CAGE_H + 3, X1 - 3, Yf - CAGE_H)                       # el techo: del tubo de arriba de atras al de delante, entre los postes
+    if roof:
+        F.obj.paste(BLACK + (255,), top); ImageDraw.Draw(F.front).rectangle((top[0], top[1], top[2] - 1, top[3] - 1), fill=(0, 0, 0, 0))   # (y la
+    panel(Yf, hexc("#7c8797"), (8, 12, 22, 75), "#b4bfcd", "#76808e", "#454d5b")   # el de delante (encima del hueco)                barandilla)
     F.shadow(X0, Yf, X1, 6)
     F.blocked |= cells(cx0, cy0, cx1, cy1)
     F.high |= {(x, y) for x in range(cx0, cx1 + 1) for y in range(cy0 - 3, cy0)}   # (lo de atras sube hasta tres filas por encima)
+    return top
 
 # =============================== LA PLANTA DE LA PASARELA (EL PISO 3) ===============================
 # 22x18 (par: la puerta del ascensor, de dos, centrada). En medio, el hueco con su jaula (6x5: la cabina del ascensor, x0 = 8, y0 = 7,
@@ -85,7 +92,8 @@ F.blocked |= cells(1, 0, 20, 2)
 cx0, cy0 = CAB; cx1, cy1 = cx0 + 5, cy0 + 4                                    # (la cabina: el hueco, filas cy0..cy1 - 1, y el frente de la jaula)
 PX0, PX1, PY0, PY1 = cx0 * A, (cx1 + 1) * A, cy0 * A, cy1 * A
 shaft(F, PX0, PX1, PY0, PY1, 7); rails_ring(F, PX0, PX1, PY0, PY1)   # (el hueco, en negro: la cabina no se ve)
-cage(F, cx0 - 1, cx1 + 1, cy0 - 1, cy1)
+ROOF = cage(F, cx0 - 1, cx1 + 1, cy0 - 1, cy1)                                  # (su techo, la mascara de sala: salas.rb, en casillas)
+print("  techo de la jaula (casillas, para salas.rb):", [ROOF[0] / A, ROOF[1] / A, ROOF[2] / A - 1, ROOF[3] / A - 1])
 F.lift(LIFT, cy1, 0)
 # la sala del Stinger
 F.face(ROOM_DOOR[0] + 1, W - 2, ROOM_WALL, "steel", top=True)
@@ -175,7 +183,7 @@ F = Floor(W2, H2); R = F.R
 WALK, PTS = set(), {}
 def special(k, ox, oy):
     def f(F, pts):
-        cage(F, CAGE[0] + ox, CAGE[1] + ox, CAGE[2] + oy, CAGE[3] + oy)        # la jaula del hueco
+        cage(F, CAGE[0] + ox, CAGE[1] + ox, CAGE[2] + oy, CAGE[3] + oy, roof=True)   # la jaula del hueco, con su techo negro (no se entra)
         if k == 5:                                                              # la escalerilla y la carpa medica (la del Helipuerto, sin nieve
             ladder(F, ox + LADDER, oy); pts["ladder"] = [[ox + LADDER, oy + 3]] #   ni vientos: aqui dentro no hacen falta)
             tx, ty, tw, th = TENT
