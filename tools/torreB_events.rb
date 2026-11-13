@@ -71,10 +71,10 @@ def torreb_pasarela_events
   })])
   # Otacon (MGS1): al volver de la escalera destrozada, un arrastre a lo lejos (Otacon, invisible, apartando las cajas para bajar) y el
   # ascensor, que baja; Snake se pega a la jaula y saca a su Pokemon; a oscuras, dos arrastres mas. Otacon, delante de los botones del
-  # ascensor, se quita el camuflaje optico y, al final, se lo vuelve a poner (como en el laboratorio: casi transparente) y se queda ahi
+  # ascensor con el camuflaje optico (como en el laboratorio: casi transparente), se lo quita; al final se lo vuelve a poner y se queda ahi
   ox, oy = TBP["otacon"]
   stay = cmds { say "Otacon: Me quedaré aquí y te esperaré. Suerte." }
-  ev[30] = event(30, "Otacon", ox, oy, [page(through: true), page(graphic: "otacon", dir: 4, opacity: 0, through: true, switch: SW_TB_BOXES),   # (sin verle)
+  ev[30] = event(30, "Otacon", ox, oy, [page(through: true), page(graphic: "otacon", dir: 4, opacity: OTA_CAMO, through: true, switch: SW_TB_BOXES),   # (con el camuflaje)
                                         page(graphic: "otacon", dir: 8, opacity: OTA_CAMO, switch: SW_TB_OTACON, list: stay)])
   ev[32] = event(32, "Pokemon", 0, 0, [page(through: true)])     # (el Pokemon de Snake: MGScene.send_out)
   ev[31] = zone_call(31, "Otacon en el ascensor", "$game_switches[#{SW_TB_STAIRS}] && !$game_switches[#{SW_TB_OTACON}] && $game_player.x < 17 && " \
@@ -103,11 +103,11 @@ def torreb_pasarela_events
     script "MGDetour.walk($game_player, #{ox - 3}, #{oy}, 2); $game_player.turn_right"   #   Pokemon delante, a dos casillas: Snake, a la izquierda de la puerta)
     wait_moves
     wait 10
-    say "Otacon: ¡No me ataques!"                                 # (Otacon, invisible, a la altura de los botones del ascensor, ante el Pokemon)
-    say "Otacon: ¡Soy yo! ¡No me ataques! ¡Soy yo, Snake!"
     script "$game_map.events[30].turn_toward_player"
+    say "Otacon: ¡No me ataques!"                                 # (Otacon, con el camuflaje: transparente, a la altura de los botones del
+    say "Otacon: ¡Soy yo! ¡No me ataques! ¡Soy yo, Snake!"       #   ascensor, ante el Pokemon)
     se "Vs flash"                                                 # (se quita el camuflaje: el chasquido y el parpadeo, como el Ninja)
-    move 30, [[:opacity, 60], [:wait, 4], [:opacity, 140], [:wait, 4], [:opacity, 90], [:wait, 4], [:opacity, 200], [:wait, 4], [:opacity, 255]]
+    move 30, [[:opacity, 140], [:wait, 4], [:opacity, 90], [:wait, 4], [:opacity, 200], [:wait, 4], [:opacity, 255]]
     wait 10
     script "MGScene.recall(32)"                                   # (Snake lo devuelve a su Poke Ball)
     wait 16
