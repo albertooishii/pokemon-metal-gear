@@ -113,7 +113,7 @@ if "--install" in sys.argv:
     C = Floor(3, 4); Room.steel_boxes(C, 0, 1, 3, cols=3)                       # las cajas que tapan la que sube (las de acero, en tres columnas, en el suelo
     charset("tb_cajas", [C.obj.crop((0, 0, 3 * A, 4 * A))] * 4)                 #   de delante de ella, con su sombra en la fila de debajo): un evento en la de
                                                                                 #   en medio, bajado una casilla (offset(0,32)) por la sombra; las otras,
-                                                                                #   door_block. Tras la escena de Otacon, corridas a la izquierda (MGS1)
+                                                                                #   door_block. Con Otacon en el mapa, corridas a la izquierda (MGS1)
     def lamps(state):                                                           # las luces del ascensor (2x3 casillas, con la puerta abajo: F.lift), para el
         im = Image.new("RGBA", (2 * A, 3 * A), (0, 0, 0, 0)); d = ImageDraw.Draw(im)   #   evento que las pone amarillas (ocupado: la cabina esta abajo, MGS1)
         if state: lift_lamps(lambda x0, y0, x1, y1, c: d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=hexc(c) + (255,)), 0, 2 * A, 3 * A - 28, state)

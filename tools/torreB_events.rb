@@ -5,7 +5,8 @@
 #     desde el felpudo. En ella, el maletin del Stinger (y su broma: estamos en un juego de Pokemon) y unas Super Ball (los misiles de
 #     MGS1); de ella se sale por su puerta lateral, de nivel 6 (MGS1).
 #   - La escalera que sube esta tapada por unas cajas (MGS1: "El camino a la parte alta esta bloqueado... ¿Por que no va a ver que ocurre
-#     ahi abajo?"); tras la escena de Otacon estan corridas a la izquierda y por la derecha se pasa (como en MGS1; lejos del ascensor).
+#     ahi abajo?"); desde que Otacon esta en el mapa (al volver de la escalera rota) estan corridas a la izquierda y por la derecha se
+#     pasa (como en MGS1); la escalera, tras su escena (que salta antes de llegar a ella).
 #   - El ascensor esta ocupado (MGS1: la luz amarilla; la cabina, parada mas abajo, se ve en el hueco): al llamarlo, la luz se pone roja
 #     y vuelve a amarillo; Snake no lo entiende. Hasta despues del Hind.
 #   - Bajando, en el 1, la escalera esta destrozada ("Mierda..."). Al volver a la planta de la pasarela, algo se mueve: Snake saca a su
@@ -15,8 +16,8 @@
 #     azotea, que da al tejado de la B (en el mapa del tejado de la A, el 103).
 #   - En los pisos, sin soldados: salvajes que se ven por el mapa (encounters.txt, salvajes.rb).
 require_relative "torreA_events"          # stairs_to, climb, TORRE_TEJADO, FACHADA, TAT, TAF, TORRE_B, TORRE_B_PISOS, TBP, TBF
-SW_TB_STAIRS = 221                                               # la escalera destrozada del 1, vista
-SW_TB_OTACON = 222                                               # Otacon se ha quedado a arreglar el ascensor (y las cajas de la escalera que sube, corridas)
+SW_TB_STAIRS = 221                                               # la escalera destrozada del 1, vista (Otacon, en el mapa; las cajas, corridas)
+SW_TB_OTACON = 222                                               # Otacon se ha quedado a arreglar el ascensor (ya se sube por la escalera)
 SW_TB_DOOR = 223                                                 # la puerta de la sala del Stinger, abierta (se cierra sola: MGDoorClose)
 LAMPS_EV = 33                                                    # las luces del ascensor (lift_luces: abajo amarillo, izquierda rojo)
 OTA_CAMO = 50                                                    # Otacon con el camuflaje optico (casi transparente, como en el laboratorio)
@@ -37,13 +38,14 @@ def torreb_pasarela_events
   TBP["down"].each_with_index { |(x, y), i| ev[5 + i] = stairs_to(5 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(2)["from_up"]) }
   TBP["up"].each_with_index { |(x, y), i| ev[8 + i] = stairs_to(8 + i, "Escalera", x, y, TORRE_B_PISOS, tb_floor(4)["from_down"], switch: SW_TB_OTACON) }
   # la que sube, tapada por las cajas en el suelo de delante (tb_cajas, bajada por su sombra, en la de en medio; en las otras, door_block);
-  # tras la escena de Otacon, corridas una casilla a la izquierda: por la derecha se pasa (MGS1). Eventos 11-14, de izquierda a derecha
+  # desde que Otacon esta en el mapa (SW_TB_STAIRS), corridas una casilla a la izquierda: por la derecha se pasa (MGS1). Eventos 11-14,
+  # de izquierda a derecha
   boxes = cmds { say "Hay cajas apiladas delante de la escalera. Por aquí no se puede subir." }
   ux, uy = TBP["up"][0]
   ["", "door_block", "tb_cajas", "door_block"].zip(["door_block", "tb_cajas", "door_block", ""]).each_with_index do |(before, after), i|
     pg = ->(g, **k) { g.empty? ? page(through: true, **k) : page(graphic: g, dir: 2, **k) }
     ev[11 + i] = event(11 + i, i.between?(1, 2) ? "Cajas offset(0,32)" : "Cajas", ux - 1 + i, uy + 1,
-                       [pg.(before, list: boxes), pg.(after, switch: SW_TB_OTACON)])
+                       [pg.(before, list: boxes), pg.(after, switch: SW_TB_STAIRS)])
   end
   cx, cy = TBP["case"]                                            # el Stinger, en su maletin (MGS1: "Derribar un helicoptero no estaba en sus
   ev[20] = chest(20, cx + 1, cy, TORRE_B, ":STINGER", "chest_stinger", after: proc {   #   planes")
