@@ -108,7 +108,13 @@ CABIN = cells(cx0 + 1, cy0 + 1, cx0 + 4, cy0 + 2) | cells(LIFT[0], cy0 + 3, LIFT
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cells(cx0, cy0, cx1, cy1)   #   todo su rectangulo, sin prioridad)
 WALK = {c for c in HALL | ROOM | set(DOWN) | set(UP) | {ROOM_DOOR, (ROOM_DOOR[0], ROOM_DOOR[1] + 1)} if c not in F.blocked} | CABIN
 WALK -= {CASE, (CASE[0] + 1, CASE[1])}
-n = F.save("torreb_pasarela", "Shadow Moses Torre B Pasarela", WALK)
+G0 = F.G.copy()                                                                 # el hueco con la cabina parada abajo (como en el piso 1), en baldosas
+shaft(F, PX0, PX1, PY0, PY1, 7, cabin=True, cabin_y=PY0 + CABIN_Y)              #   aparte: cuando Otacon se asoma por la jaula (MGTiles, escena de Otacon)
+G1 = F.G.copy(); F.G[:] = G0
+tile = lambda a, x, y: a[y * A:(y + 1) * A, x * A:(x + 1) * A]
+peek = [(x, y) for x in range(cx0, cx1 + 1) for y in range(cy0, cy1) if (tile(G0, x, y) != tile(G1, x, y)).any()]
+n = F.save("torreb_pasarela", "Shadow Moses Torre B Pasarela", WALK, gswaps={f"cabina_{x}_{y}": (x, y, tile(G1, x, y).copy()) for x, y in peek})
+ex = json.load(open(OUT + "torreb_pasarela_blocks.json"))["extra"]
 def charset(name, rows):                                                       # un grafico de evento con una imagen por fila (abajo, izquierda, derecha,
     w, h = rows[0].width * 2, rows[0].height * 2                                #   arriba: se cambia girando el evento), igual en sus cuatro poses, a x2
     sheet = Image.new("RGBA", (4 * w, 4 * h), (0, 0, 0, 0))
@@ -127,7 +133,7 @@ if "--install" in sys.argv:
     charset("lift_luces", [lamps("busy"), lamps("error"), lamps("on"), lamps(None)])
 PTS = {"entry": [[x, 16] for x in ENTRY], "down": DOWN, "from_down": [DOWN_X + 1, 6], "up": UP, "from_up": [UP_X + 2, 6], "lift": list(LIFT),
        "lift_y": cy1, "cabin": list(CAB), "button": [LIFT[1] + 1, cy1], "case": list(CASE), "ball": list(BALL), "otacon": [LIFT[1] + 1, cy1 + 1],
-       "room_door": [ROOM_DOOR[0], ROOM_DOOR[1] + 1], "lamps": [LIFT[0], cy1]}
+       "room_door": [ROOM_DOOR[0], ROOM_DOOR[1] + 1], "lamps": [LIFT[0], cy1], "cabin_view": [[x, y, ex[f"cabina_{x}_{y}"], None, None] for x, y in peek]}
 json.dump(PTS, open(OUT + "torreb_pasarela_points.json", "w"))
 print(f"torreb_pasarela: {n} tiles, {len(WALK)} casillas transitables")
 check_floors(WALK - CABIN, {"pasarela": {"from_down": PTS["from_down"], "from_up": PTS["from_up"], "up": UP, "down": DOWN,

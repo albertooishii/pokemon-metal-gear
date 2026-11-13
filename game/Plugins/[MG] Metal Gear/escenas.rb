@@ -510,6 +510,7 @@ module MGTiles
 
   def self.story = (@story ||= (File.exist?("Data/mg_swaps.rxdata") ? load_data("Data/mg_swaps.rxdata") : {}))
   def self.apply_story(map) = (story[map.map_id] || []).each { |sw, cells| swap(cells, map) if $game_switches && $game_switches[sw] }
+  def self.cells(sw, map = $game_map) = (story[map.map_id] || []).select { |s, _| s == sw }.flat_map { |_, c| c }   # (las de ese interruptor)
   def self.restore(cells, map = $game_map)                                    # esas casillas, como en el mapa (sin lo de la historia: un recuerdo)
     orig = load_data(format("Data/Map%03d.rxdata", map.map_id)).data
     cells.each { |x, y| 3.times { |l| map.data[x, y, l] = orig[x, y, l] } }

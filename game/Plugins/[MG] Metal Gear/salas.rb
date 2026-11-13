@@ -40,7 +40,8 @@ module MGRoomMask
   #                                                                         a oscuras desde abajo (MGS1: no se ve hasta el Telescopio)
   LIT = { 99 => 185 }                                                     # (el interruptor que lo ilumina: con el Telescopio, de golpe)
   VOID = { 97 => [11, 14, 18], 99 => [7, 9, 13], 102 => [11, 14, 18], 105 => [11, 14, 18], 106 => [11, 14, 18] }                                            # (el negro del vacio del mapa, si no es puro: que no se note la junta)
-  class << self; attr_accessor :reveal; end                               # (true: se ve todo; una escena que lo ensena)
+  class << self; attr_accessor :reveal, :focus; end                       # (reveal, true: se ve todo; una escena que lo ensena. focus: solo esas
+  #                                                                         casillas a la vista, lo demas en negro, como desde dentro de una sala)
   module_function
 
   def room(x = $game_player.x, y = $game_player.y) = (ROOMS[$game_map&.map_id] || []).find { |x0, y0, x1, y1, *| x.between?(x0, x1) && y.between?(y0, y1) }
@@ -72,15 +73,28 @@ module MGRoomMask
       @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 100
       @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     end
+    @spr.opacity = @alpha || 255
     sprs = front(rooms.flat_map { |rr| rr[6] || [] })
-    key = [$game_map.display_x, $game_map.display_y, Spriteset_Map.viewport.ox, room, sprs.map { |s| [s.x - s.viewport.ox, s.y - s.viewport.oy, s.src_rect.x, s.src_rect.y] }]
+    key = [$game_map.display_x, $game_map.display_y, Spriteset_Map.viewport.ox, room, @focus, sprs.map { |s| [s.x - s.viewport.ox, s.y - s.viewport.oy, s.src_rect.x, s.src_rect.y] }]
     return if key == @key
     @key = key; b = @spr.bitmap; black = Color.new(*VOID.fetch($game_map.map_id, [0, 0, 0]))
-    if (r = room)                                                           # dentro: todo negro menos su sala
-      b.fill_rect(0, 0, b.width, b.height, black); rects(r[4]).each { |v| b.clear_rect(*px(*v)) }
+    if (r = room) || @focus                                                 # dentro: todo negro menos su sala (o lo que ensena una escena)
+      b.fill_rect(0, 0, b.width, b.height, black); rects(@focus || r[4]).each { |v| b.clear_rect(*px(*v)) }
     else                                                                    # fuera: lo de dentro de cada sala, en negro
       b.clear; rooms.each { |rr| rects(rr[5]).each { |v| b.fill_rect(*px(*v), black); sprs.each { |s| blt_in(b, s, *px(*v)) } } }
     end
+  end
+
+  # una escena: la mascara, mas clara (o mas oscura) poco a poco; nil, la de siempre (la camara de MGS1 dentro del hueco del ascensor, a
+  # oscuras: Torre B)
+  def fade(to, secs = 0.6)
+    from = @alpha || 255; t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min; @alpha = (from + ((to || 255) - from) * k).round
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    @alpha = to
   end
 
   def dispose

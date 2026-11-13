@@ -23,6 +23,7 @@ SW_TB_OTACON = 222                                               # Otacon se ha 
 SW_TB_DOOR = 223                                                 # la puerta de la sala del Stinger, abierta (se cierra sola: MGDoorClose)
 SW_TB_BOXES = 224                                                # Otacon ha apartado las cajas de la escalera que sube (esta en el mapa) y Liquid
 #                                                                  ha bajado el ascensor (desde el piso 1 se ve la cabina)
+SW_TB_PEEK = 225                                                 # (en la escena de Otacon, mientras se asoma al hueco: la cabina, abajo)
 LAMPS_EV = 33                                                    # las luces del ascensor (lift_luces: abajo amarillo, izquierda rojo)
 OTA_CAMO = 50                                                    # Otacon con el camuflaje optico (casi transparente, como en el laboratorio)
 TORRE_B_CARPA = 107                                              # la carpa medica del 5 por dentro (la del Helipuerto: interiors.py)
@@ -76,9 +77,8 @@ def torreb_pasarela_events
   # ascensor, que baja; Snake se pega a la jaula y saca a su Pokemon; a oscuras, dos arrastres mas. Otacon, delante de los botones del
   # ascensor con el camuflaje optico (como en el laboratorio: casi transparente), se lo quita; al final se lo vuelve a poner y se queda ahi
   ox, oy = TBP["otacon"]
-  stay = cmds { say "Otacon: Me quedaré aquí y te esperaré. Suerte." }
   ev[30] = event(30, "Otacon", ox, oy, [page(through: true), page(graphic: "otacon", dir: 4, opacity: OTA_CAMO, through: true, switch: SW_TB_BOXES),   # (con el camuflaje)
-                                        page(graphic: "otacon", dir: 8, opacity: OTA_CAMO, switch: SW_TB_OTACON, list: stay)])
+                                        page(through: true, switch: SW_TB_OTACON)])   # (al acabar se va corriendo, con el camuflaje)
   ev[32] = event(32, "Pokemon", 0, 0, [page(through: true)])     # (el Pokemon de Snake: MGScene.send_out)
   ev[31] = zone_call(31, "Otacon en el ascensor", "$game_switches[#{SW_TB_STAIRS}] && !$game_switches[#{SW_TB_OTACON}] && $game_player.x < 17 && " \
                      "$game_player.y >= 6 && !$game_player.moving?", cmds {   # (fuera de la sala del Stinger, ya fuera de la escalera)
@@ -121,14 +121,21 @@ def torreb_pasarela_events
     say "Snake: ¿Cómo has llegado arriba?"
     say "Otacon: En ascensor, por supuesto."
     say "Snake: El primer piso de la escalera de caracol fue destruido."
+    shaft = "#{TBP["cabin"][0] + 2}.5, #{TBP["cabin"][1] + 1}"      # (MGS1: la camara, dentro del hueco del ascensor, a oscuras: la mascara de
+    script "MGCam.look(#{shaft}, 0.8); MGRoomMask.fade(110, 0.8)"   #   la jaula, mas clara)
     say "Otacon: Por eso utilicé el ascensor..."
     say "Snake: ¿Funcionaba el ascensor?"
     say "Otacon: Sí, funcionaba."
+    script "MGCam.back(0.6)"
+    move -1, [:right, :turn_up]                                   # (Snake da un paso y se asoma al hueco)
     say "Otacon: Tú eres increíble... como un héroe de las películas."
     script "pbBGMPlay('The Best is Yet to Come')"                 # (MGS1: la de Meryl, desde aqui)
     say "Snake: No... te equivocas. En las pelis el héroe siempre salva a la chica..."
     say "Otacon: ...¿Hablas de Meryl? Perdón... olvida lo que he dicho..."
-    say "Otacon: Snake, hay algo que realmente quisiera preguntarte. Y por eso te he seguido hasta aquí... Dime... ¿has amado a alguien?"
+    say "Otacon: Snake, hay algo que realmente quisiera preguntarte. Y por eso te he seguido hasta aquí..."
+    say "Otacon: ..."                                             # (la pausa)
+    script "$game_player.turn_right; MGRoomMask.fade(nil, 0.6)"  # (Snake se vuelve hacia el)
+    say "Otacon: Dime... ¿has amado a alguien?"
     say "Snake: ¿Has venido para preguntarme eso?"
     say "Otacon: No... bueno. Yo... me preguntaba si los soldados se enamoran..."
     say "Snake: ¿Qué pretendes decirme?"
@@ -143,19 +150,34 @@ def torreb_pasarela_events
     say "Snake: No quiero que lo hagas."
     say "Otacon: Vale."
     say "Snake: El ascensor está parado ahí abajo. Quiero que lo pongas en marcha. ¿Lo ves?"
-    say "Otacon: Es muy raro. Antes funcionaba bien, pero ahora ya no. ¿Quizás el panel está roto?"
+    move 30, [:right, :turn_up]                                   # (Otacon da un paso y se asoma por la jaula: se ve el hueco, con la cabina
+    script "MGCam.look(#{shaft}, 0.6); $game_switches[#{SW_TB_PEEK}] = true; MGTiles.apply_story($game_map); " \
+           "MGRoomMask.focus = [[7, 4, 14, #{oy}]]"                 #   parada abajo, y ellos dos delante; lo demas, en negro)
+    say "Otacon: Es muy raro. Antes funcionaba bien, pero ahora ya no."
+    script "MGRoomMask.focus = nil; MGTiles.restore(MGTiles.cells(#{SW_TB_PEEK})); $game_switches[#{SW_TB_PEEK}] = false; MGCam.back(0.6)"
+    move 30, [:left, :turn_left]                                  # (vuelve a su sitio)
+    say "Otacon: ¿Quizás el panel está roto?"
     say "Snake: ¿Lo arreglarás?"
     say "Otacon: Antes sí funcionaba. Y si es el mecanismo, yo lo arreglaré."
+    script "pbBGSPlay('MGS hind rotor', 35)"                      # (a lo lejos, el helicoptero: lo que queda de escena)
+    wait 30
     script "$game_player.turn_up"                                 # (mirando hacia el techo)
     say "Snake: Tengo que ir a aplastar un Beedrill."
     say "Otacon: De acuerdo. Me quedaré aquí y te esperaré. Suerte."
+    move 30, [:down] + [:left] * 4 + [:up, :turn_right]           # (Otacon pasa por detras de Snake y se le pone a la izquierda)
+    script "$game_player.turn_left"
     say "Snake: Tienes muy mal aspecto. ¿Estás bien?"
-    say "Otacon: Si hago esto, todo irá muy bien. Hago como que no estoy aquí. Y ya no tengo miedo."
+    say "Otacon: Tranquilo. Si hago esto, todo irá muy bien."
     se "Vs flash"                                                 # (se pone el camuflaje)
     move 30, [[:opacity, 200], [:wait, 4], [:opacity, 120], [:wait, 4], [:opacity, 160], [:wait, 4], [:opacity, OTA_CAMO]]
+    say "Otacon: Hago como que no estoy aquí. Y ya no tengo miedo."
     say "Snake: Extraña lógica. Pero confío en ti."
-    script "pbBGMFade(2.0)"                                       # (en esta planta, ya sin musica hasta cambiar de piso)
-    script "$game_switches[#{SW_TB_OTACON}] = true; $game_map.need_refresh = true"
+    script "MGDetour.walk($game_map.events[30], #{TBP["from_down"][0]}, #{TBP["from_down"][1] + 1}, 5)"   # (se va corriendo, hacia la escalera)
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 24
+    script "pbBGMFade(1.0); pbBGSFade(1.0)"                       # (en esta planta, ya sin musica hasta cambiar de piso)
+    script "$game_switches[#{SW_TB_OTACON}] = true; $game_map.need_refresh = true"   # (ya no esta)
+    wait 20
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 10
     self_switch "A", true
   })
   ev
