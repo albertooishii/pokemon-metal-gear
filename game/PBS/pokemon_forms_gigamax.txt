@@ -1,0 +1,431 @@
+# Las formas Gigamax como megaevoluciones, con una sola piedra para todas, la Gigamaxita (tools/pbs.rb). Datos del Gigantamax Megas
+# Pack de 4AllNighterGrinder64 (CREDITOS.md), en los numeros de forma de los sprites Gigamax que ya trae el juego (pokemon_metrics_gmax.txt);
+# Toxtricity Grave y Urshifu Fluido, desde su forma 1 (UnmegaForm)
+#-------------------------------
+[VENUSAUR,2]
+FormName = Venusaur Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 80,122,123,40,130,130
+BaseExp = 313
+Abilities = LONGREACH
+HiddenAbilities = LONGREACH
+Height = 24.0
+Weight = 9999.9
+Pokedex = En combate, agita dos gruesas lianas. Si golpearan un edificio de diez plantas, lo derribarían sin ningún problema.
+Generation = 8
+#-------------------------------
+[CHARIZARD,3]
+FormName = Charizard Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 78,109,103,50,159,135
+BaseExp = 317
+Abilities = FLAMEBODY
+HiddenAbilities = FLAMEBODY
+Height = 28.0
+Weight = 9999.9
+Pokedex = La energía Gigamax ha dado lugar a este colosal Charizard de alas de fuego.
+Generation = 8
+#-------------------------------
+[BLASTOISE,2]
+FormName = Blastoise Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 79,100,127,30,149,145
+BaseExp = 315
+Abilities = STAMINA
+HiddenAbilities = STAMINA
+Height = 25.0
+Weight = 9999.9
+Pokedex = El agua que dispara su cañón central tiene potencia suficiente para abrir un agujero en una montaña.
+Generation = 8
+#-------------------------------
+[BUTTERFREE,1]
+FormName = Butterfree Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 60,25,80,100,120,100
+BaseExp = 284
+Abilities = TINTEDLENS
+HiddenAbilities = TINTEDLENS
+Height = 17.0
+Weight = 9999.9
+Pokedex = Sus escamas, de un brillo cegador y resistentes al veneno, están hechas de energía Gigamax cristalizada.
+Generation = 8
+#-------------------------------
+[PIKACHU,17]
+FormName = Pikachu Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 35,80,50,120,75,60
+BaseExp = 198
+Abilities = TRANSISTOR
+HiddenAbilities = TRANSISTOR
+Height = 21.0
+Weight = 9999.9
+Pokedex = Cuando golpea al rival con su cola en forma de rayo, le transmite una descarga como la de un relámpago.
+Generation = 8
+#-------------------------------
+[MEOWTH,3]
+FormName = Meowth Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 40,75,35,125,75,40
+BaseExp = 198
+Abilities = GOODASGOLD
+HiddenAbilities = GOODASGOLD
+Height = 33.0
+Weight = 9999.9
+Pokedex = Se cree que el dibujo que ha aparecido en su moneda gigante es la clave para desvelar los secretos del fenómeno Dinamax.
+Generation = 8
+#-------------------------------
+[MACHAMP,1]
+FormName = Machamp Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 90,170,105,55,75,110
+BaseExp = 303
+Abilities = PARENTALBOND
+HiddenAbilities = PARENTALBOND
+Height = 25.0
+Weight = 9999.9
+Pokedex = La energía Gigamax que recorre sus brazos hace que sus puñetazos golpeen como bombas.
+Generation = 8
+#-------------------------------
+[GENGAR,2]
+FormName = Gengar Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 60,170,95,130,65,80
+BaseExp = 300
+Abilities = EARTHEATER
+HiddenAbilities = EARTHEATER
+Height = 20.0
+Weight = 9999.9
+Pokedex = Se rumorea que su gigantesca boca no lleva a su cuerpo, lleno de energía maldita, sino directamente al más allá.
+Generation = 8
+#-------------------------------
+[KINGLER,1]
+FormName = Kingler Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 55,170,135,100,30,85
+BaseExp = 232
+Abilities = TOUGHCLAWS
+HiddenAbilities = TOUGHCLAWS
+Height = 19.0
+Weight = 9999.9
+Pokedex = La energía Gigamax ha hecho crecer su pinza izquierda hasta un tamaño descomunal. Puede pulverizar cualquier cosa.
+Generation = 8
+#-------------------------------
+[LAPRAS,1]
+FormName = Lapras Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 130,105,110,50,125,115
+BaseExp = 274
+Abilities = LIQUIDVOICE
+HiddenAbilities = LIQUIDVOICE
+Height = 24.0
+Weight = 9999.9
+Pokedex = Más de 5000 personas pueden viajar a la vez sobre su caparazón. Y es un viaje muy cómodo, sin el menor balanceo.
+Generation = 8
+#-------------------------------
+[EEVEE,2]
+FormName = Eevee Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 55,75,70,75,65,85
+BaseExp = 130
+Abilities = FURCOAT
+HiddenAbilities = FURCOAT
+Height = 18.0
+Weight = 9999.9
+Pokedex = Más cariñoso e inocente que nunca, intenta jugar con todo el que tiene cerca... y acaba aplastándolo con su enorme cuerpo.
+Generation = 8
+#-------------------------------
+[SNORLAX,1]
+FormName = Snorlax Gigamax
+MegaStone = GIGANTAITE
+Types = NORMAL,GRASS
+BaseStats = 160,130,75,30,85,160
+BaseExp = 278
+Abilities = COMATOSE
+HiddenAbilities = COMATOSE
+Height = 35.0
+Weight = 9999.9
+Pokedex = Tiene una fuerza aterradora y el tamaño de una montaña. Y se mueve más o menos lo mismo que una.
+Generation = 8
+#-------------------------------
+[GARBODOR,1]
+FormName = Garbodor Gigamax
+MegaStone = GIGANTAITE
+Types = STEEL,POISON
+BaseStats = 80,110,117,55,105,107
+BaseExp = 232
+Abilities = STEELYSPIRIT
+HiddenAbilities = STEELYSPIRIT
+Height = 21.0
+Weight = 9999.9
+Pokedex = Por la energía Gigamax, su gas tóxico se ha espesado tanto que forma masas con forma de juguetes desechados.
+Generation = 8
+#-------------------------------
+[MELMETAL,1]
+FormName = Melmetal Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 135,183,183,24,110,65
+BaseExp = 600
+Abilities = TRANSISTOR
+HiddenAbilities = TRANSISTOR
+Height = 25.0
+Weight = 9999.9
+Pokedex = En una tierra lejana hay leyendas de un gigante de un solo ojo. En realidad, era un Melmetal desbordado de energía Gigamax.
+Generation = 8
+#-------------------------------
+[RILLABOOM,1]
+FormName = Rillaboom Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 100,150,105,65,105,105
+BaseExp = 330
+Abilities = GRASSYSURGE
+HiddenAbilities = GRASSYSURGE
+Height = 28.0
+Weight = 9999.9
+Pokedex = La energía Gigamax ha convertido su tocón en una batería que parece un bosque.
+Generation = 8
+#-------------------------------
+[CINDERACE,1]
+FormName = Cinderace Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 80,145,90,140,95,80
+BaseExp = 330
+Abilities = LIBERO
+HiddenAbilities = LIBERO
+Height = 27.0
+Weight = 9999.9
+Pokedex = Imbuido de su espíritu de lucha, su gigantesco Balón Ígneo nunca falla y abrasa por completo a sus rivales.
+Generation = 8
+#-------------------------------
+[INTELEON,1]
+FormName = Inteleon Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 70,125,70,145,150,70
+BaseExp = 330
+Abilities = TECHNICIAN
+HiddenAbilities = TECHNICIAN
+Height = 40.0
+Weight = 9999.9
+Pokedex = Su Pistola Agua sale disparada a Mach 7. Al apuntar, mide el viento y la temperatura con la cresta de su cabeza.
+Generation = 8
+#-------------------------------
+[CORVIKNIGHT,1]
+FormName = Corviknight Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 98,112,130,57,53,145
+BaseExp = 330
+Abilities = MIRRORARMOR
+HiddenAbilities = MIRRORARMOR
+Height = 14.0
+Weight = 9999.9
+Pokedex = Imbuido de energía Gigamax, bate las alas con más fuerza que un huracán. Sus ráfagas se lo llevan todo por delante.
+Generation = 8
+#-------------------------------
+[ORBEETLE,1]
+FormName = Orbeetle Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 60,45,130,100,120,150
+BaseExp = 306
+Abilities = MAGICBOUNCE
+HiddenAbilities = MAGICBOUNCE
+Height = 14.0
+Weight = 9999.9
+Pokedex = Si usara hasta la última pizca de su poder, podría controlar la mente de todos los seres vivos de su alrededor.
+Generation = 8
+#-------------------------------
+[DREDNAW,1]
+FormName = Drednaw Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 90,145,120,84,68,78
+BaseExp = 240
+Abilities = STRONGJAW
+HiddenAbilities = STRONGJAW
+Height = 24.0
+Weight = 9999.9
+Pokedex = En Galar se cuenta que este Pokémon masticó una montaña y usó los escombros para detener una inundación.
+Generation = 8
+#-------------------------------
+[COALOSSAL,1]
+FormName = Coalossal Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 110,110,140,10,140,100
+BaseExp = 310
+Abilities = SANDSTREAM
+HiddenAbilities = SANDSTREAM
+Height = 42.0
+Weight = 9999.9
+Pokedex = Cuando un crudo invierno azotó Galar, este Pokémon hizo de estufa gigante y salvó muchas vidas.
+Generation = 8
+#-------------------------------
+[FLAPPLE,1]
+FormName = Flapple Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 70,130,100,110,95,80
+BaseExp = 240
+Abilities = HUSTLE
+HiddenAbilities = HUSTLE
+Height = 24.0
+Weight = 9999.9
+Pokedex = Si estira el cuello, desprende el fuerte aroma de su néctar. Es tan empalagoso que basta olerlo para que otros Pokémon se desmayen.
+Generation = 8
+#-------------------------------
+[APPLETUN,1]
+FormName = Appletun Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 110,85,125,30,110,125
+BaseExp = 240
+Abilities = THICKFAT
+HiddenAbilities = THICKFAT
+Height = 24.0
+Weight = 9999.9
+Pokedex = Por la energía Gigamax, su néctar se ha espesado. Al ser más viscoso, absorbe más daño que antes.
+Generation = 8
+#-------------------------------
+[SANDACONDA,1]
+FormName = Sandaconda Gigamax
+MegaStone = GIGANTAITE
+Types = GROUND,FLYING
+BaseStats = 72,142,135,106,70,85
+BaseExp = 240
+Abilities = SANDSTREAM
+HiddenAbilities = SANDSTREAM
+Height = 22.0
+Weight = 9999.9
+Pokedex = Su bolsa de arena ha crecido hasta un tamaño descomunal. Más de un millón de toneladas de arena giran alrededor de su cuerpo.
+Generation = 8
+#-------------------------------
+[TOXTRICITY,2]
+FormName = Toxtricity Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 75,82,90,121,144,90
+BaseExp = 252
+Abilities = PUNKROCK
+HiddenAbilities = PUNKROCK
+Height = 24.0
+Weight = 9999.9
+Pokedex = Su arma es su desbordante energía eléctrica. Puede acumular más electricidad que cualquier nube de tormenta.
+Generation = 8
+#-------------------------------
+[TOXTRICITY,3]
+FormName = Toxtricity Gigamax
+MegaStone = GIGANTAITE
+UnmegaForm = 1
+BaseStats = 75,82,90,121,144,90
+BaseExp = 252
+Abilities = SOUNDPROOF
+HiddenAbilities = SOUNDPROOF
+Height = 24.0
+Weight = 9999.9
+Pokedex = Su arma es su desbordante energía eléctrica. Puede acumular más electricidad que cualquier nube de tormenta.
+Generation = 8
+#-------------------------------
+[CENTISKORCH,1]
+FormName = Centiskorch Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 100,165,90,105,75,90
+BaseExp = 268
+Abilities = SPEEDBOOST
+HiddenAbilities = SPEEDBOOST
+Height = 75.0
+Weight = 9999.9
+Pokedex = El calor que desprende puede desestabilizar las corrientes de aire. A veces, incluso provoca tormentas.
+Generation = 8
+#-------------------------------
+[HATTERENE,1]
+FormName = Hatterene Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 57,110,95,49,166,133
+BaseExp = 310
+Abilities = QUEENLYMAJESTY
+HiddenAbilities = QUEENLYMAJESTY
+Height = 26.0
+Weight = 9999.9
+Pokedex = Lee las emociones de los seres vivos a más de 50 km. En cuanto percibe hostilidad, ataca. Algunos la llaman la Diosa de la Ira.
+Generation = 8
+#-------------------------------
+[GRIMMSNARL,1]
+FormName = Grimmsnarl Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 95,135,75,85,110,105
+BaseExp = 310
+Abilities = TANGLINGHAIR
+HiddenAbilities = TANGLINGHAIR
+Height = 26.0
+Weight = 9999.9
+Pokedex = La energía Gigamax le ha hecho brotar aún más pelo por todo el cuerpo. Con esa fuerza, puede saltar el edificio más alto del mundo.
+Generation = 8
+#-------------------------------
+[ALCREMIE,63]
+FormName = Alcremie Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 65,80,80,84,140,146
+BaseExp = 246
+Abilities = WELLBAKEDBODY
+HiddenAbilities = WELLBAKEDBODY
+Height = 30.0
+Weight = 9999.9
+Pokedex = De su cuerpo mana nata sin fin. La nata se endurece al recibir un golpe: cuanto más fuerte es, más dura se vuelve.
+Generation = 8
+#-------------------------------
+[COPPERAJAH,1]
+FormName = Copperajah Gigamax
+MegaStone = GIGANTAITE
+Types = WATER,STEEL
+BaseStats = 122,160,89,30,89,110
+BaseExp = 250
+Abilities = HEAVYMETAL
+HiddenAbilities = HEAVYMETAL
+Height = 23.0
+Weight = 9999.9
+Pokedex = Su trompa encierra tanto poder que, si lo liberase, la explosión arrasaría montañas y cambiaría el paisaje.
+Generation = 8
+#-------------------------------
+[DURALUDON,1]
+FormName = Duraludon Gigamax
+MegaStone = GIGANTAITE
+BaseStats = 70,155,135,90,110,75
+BaseExp = 274
+Abilities = MIRRORARMOR
+HiddenAbilities = MIRRORARMOR
+Height = 43.0
+Weight = 9999.9
+Pokedex = Ha crecido hasta parecer un rascacielos. Partes de su imponente cuerpo brillan por el exceso de energía.
+Generation = 8
+#-------------------------------
+[ETERNATUS,1]
+FormName = Eternatus Eternamax
+MegaStone = GIGANTAITE
+BaseStats = 140,149,119,124,149,119
+BaseExp = 690
+Abilities = CORROSION
+HiddenAbilities = CORROSION
+Height = 100.0
+Weight = 9999.9
+Pokedex = De su núcleo agrandado mana energía infinita, que deforma el espacio-tiempo a su alrededor.
+Generation = 8
+#-------------------------------
+[URSHIFU,2]
+FormName = Urshifu Brusco Gigamax
+MegaStone = GIGANTAITE
+Types = FIGHTING,DARK
+BaseStats = 100,180,120,110,60,80
+BaseExp = 350
+Abilities = UNSEENFIST
+HiddenAbilities = UNSEENFIST
+Height = 26.0
+Weight = 9999.9
+Pokedex = Lo llaman la encarnación de la ira. Se dice que su expresión aterradora y su grito librarán al mundo del mal.
+Generation = 8
+#-------------------------------
+[URSHIFU,3]
+FormName = Urshifu Fluido Gigamax
+MegaStone = GIGANTAITE
+UnmegaForm = 1
+Types = FIGHTING,WATER
+BaseStats = 100,100,105,180,60,105
+BaseExp = 350
+Abilities = TECHNICIAN
+HiddenAbilities = TECHNICIAN
+Height = 29.0
+Weight = 9999.9
+Pokedex = Mientras espera el momento de desatar su poder Gigamax, se mantiene sobre una pierna en una postura perfecta. Ni se inmuta.
+Generation = 8

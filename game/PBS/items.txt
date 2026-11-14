@@ -6893,6 +6893,14 @@ FieldUse = Direct
 Flags = KeyItem
 Description = ¡Toma fotos siempre que quieras! Apunta con la cruceta y dispara con el botón A.
 #-------------------------------
+[GIGANTAITE]
+Name = Gigamaxita
+NamePlural = Gigamaxitas
+Pocket = 1
+Price = 0
+Flags = MegaStone,Fling_80
+Description = Una megapiedra misteriosa cargada de energía Gigamax. Si la lleva un Pokémon que puede gigamaxizarse, megaevoluciona a su forma Gigamax.
+#-------------------------------
 [KEYCARD1]
 Name = Tarjeta Nv1
 NamePlural = Tarjetas Nv1
