@@ -1,6 +1,6 @@
 #===============================================================================
 # Pokemon Metal Gear: la caza de Sniper Wolf en el campo nevado (MGS1, cap. 20; "Wolf utiliza los arboles para esconderse"). Al llegar se
-# anda libre; a los FIRST_STEPS pasos, el primer disparo (first_shot, por su mira, y la llamada de Otacon: tools/campo_events.rb). Wolf, escondida tras un pino con su Inteleon al lado (su francotirador, el del Pasillo),
+# anda libre; a los FIRST_STEPS pasos (desde la altura de las vigas), el primer disparo (first_shot, por su mira, y la llamada de Otacon: tools/campo_events.rb). Wolf, escondida tras un pino con su Inteleon al lado (su francotirador, el del Pasillo),
 # apunta con su mira laser: el haz rojo sale de ella y busca a Snake; si le tiene al descubierto (sin nada entre los dos que no se pise:
 # un pino, una loma, una caseta, el camion...), el punto rojo se le queda encima (el de MGWolf, wolf.rb) y el Inteleon dispara (Disparo
 # Certero): cada disparo quita 1/6 de los PS de todo el equipo; sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. La
@@ -22,7 +22,8 @@ module MGWolfHunt
   CLOSE = 3                                       # a esa distancia (casillas, la mayor de las dos), ya no dispara: se esconde
   NEAR = 5                                        # de cerca, se le ve el vaho
   HIT = 1.0 / 6
-  FIRST_STEPS = 10                                # pasos por el campo hasta el primer disparo
+  FIRST_STEPS = 10                                # pasos por el campo hasta el primer disparo, contados desde la altura de las vigas para arriba
+  FIRST_ROW = 33                                  #   (la de arriba de la estructura de la Torre B: tools/blocks/campo_blocks.py BEAMS)
   BEAM = Color.new(255, 50, 40, 110)              # el haz de la mira, en la ventisca
   module_function
 
@@ -132,9 +133,10 @@ module MGWolfHunt
     shoot if k >= 1
   end
 
-  # al llegar, se anda libre: a los FIRST_STEPS pasos, la escena del primer disparo (la pagina de la Caza sin interruptor)
+  # al llegar, se anda libre: a los FIRST_STEPS pasos desde la altura de las vigas para arriba, la escena del primer disparo (la pagina de
+  # la Caza sin interruptor)
   def step
-    return if !here? || $game_switches[SW_ON] || pbMapInterpreterRunning?
+    return if !here? || $game_switches[SW_ON] || pbMapInterpreterRunning? || $game_player.y > FIRST_ROW
     @steps = (@steps || 0) + 1
     $game_map.events[HUNT_EV].start if @steps >= FIRST_STEPS
   end
