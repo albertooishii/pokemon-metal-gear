@@ -94,3 +94,28 @@ class Spriteset_Map
     pbDayNightTint(@panorama)
   end
 end
+
+# Aullidos de fondo (el campo nevado, desde que se llega: los lobos de Sniper Wolf, como en MGS1): de vez en cuando, a lo lejos (bajos de
+# volumen y de tono), un Pokemon lobo o perro distinto cada vez
+module MGHowls
+  MAPS = { 110 => 7.0..16.0 }                                          # mapa => cada cuanto (segundos, al azar)
+  POOL = %w[MIGHTYENA MIGHTYENA POOCHYENA LYCANROC LYCANROC_1 LYCANROC_2 ROCKRUFF HOUNDOUR HOUNDOOM ELECTRIKE MANECTRIC]
+  module_function
+
+  def update
+    gap = MAPS[$game_map&.map_id] or return (@next = nil)
+    now = System.uptime
+    return @next = now + rand(gap) if !@next
+    return if now < @next
+    @next = now + rand(gap)
+    pbSEPlay("Cries/#{POOL.sample}", 25 + rand(25), 55 + rand(35))
+  end
+end
+
+class Scene_Map
+  alias __mg_howls_update_spritesets updateSpritesets unless method_defined?(:__mg_howls_update_spritesets) || private_method_defined?(:__mg_howls_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_howls_update_spritesets(*args)
+    MGHowls.update
+  end
+end
