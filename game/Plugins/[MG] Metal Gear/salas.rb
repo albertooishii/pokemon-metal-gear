@@ -74,6 +74,7 @@ module MGRoomMask
       @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     end
     @spr.opacity = @alpha || 255
+    @vp.tone.set($game_screen.tone)                                         # (con el tono de la pantalla: en un fundido a negro, se funde con ella)
     sprs = front(rooms.flat_map { |rr| rr[6] || [] })
     key = [$game_map.display_x, $game_map.display_y, Spriteset_Map.viewport.ox, room, @focus, sprs.map { |s| [s.x - s.viewport.ox, s.y - s.viewport.oy, s.src_rect.x, s.src_rect.y] }]
     return if key == @key
