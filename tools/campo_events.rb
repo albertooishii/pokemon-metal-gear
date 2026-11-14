@@ -14,6 +14,7 @@ require_relative "torreB_events"          # TORRE_B_PASILLO, TBPS, CAMPO, CPF, l
 require_relative "truck_events"           # TRUCK_STOPS (el camion por dentro: mapa 79)
 SW_HUNT, SW_WOLF_DONE = 229, 230                                   # la caza de Wolf (tras la escena de entrada); vencida y su muerte vista
 WOLF_EV, HUNT_EV, OTA_EV, MATE_EV, BALL_EV = 40, 41, 42, 43, 44    # (wolf_campo.rb: MGWolfHunt; Otacon, en su muerte; su Inteleon y su Poke Ball)
+MON_EV, BODY_EV = 45, 46                                          # (en su muerte, el primer Pokemon de Snake; despues, su cuerpo, con el 47)
 
 def campo_events
   ev = {}
@@ -33,8 +34,6 @@ def campo_events
   ev[22] = item_ball(22, 56, 36, ":HYPERPOTION")
   ev[23] = item_ball(23, 12, 21, ":PARALYZEHEAL")                 # (MGS1: Diazepam, entre las casetas de la izquierda)
   ev[24] = buried_item(24, 36, 30, ":TM14")                       # la MT14 Ventisca, enterrada en la nieve (gafas termicas, detector)
-  ev[25] = item_ball(25, CPF["wolf"][2][0] + 1, CPF["wolf"][2][1] + 2, ":TM13", 1, switch: SW_WOLF_DONE)   # (su premio, la MT13 Rayo Hielo: en la
-                                                                   #   nieve donde cae)
   campo_wolf(ev)
   ppx, ppy = CPF["parachute"]                                      # el paracaidas (su pino: el tronco, su casilla de abajo a la izquierda): despues
   ev[26] = event(26, "Paracaídas", ppx, ppy, [page(through: true),  #   del combate, se examina desde el campo y Snake llama al Coronel
@@ -65,6 +64,11 @@ def campo_wolf(ev)
   ev[WOLF_EV] = event(WOLF_EV, "Wolf", wx, wy, [page, page(graphic: "sniper_wolf", dir: 2, switch: SW_HUNT), page(switch: SW_WOLF_DONE)])
   ev[OTA_EV] = event(OTA_EV, "Otacon", 0, 0, [page(through: true)])
   ev[BALL_EV] = event(BALL_EV, "Poké Ball de Wolf", 0, 0, [page(through: true)])
+  ev[MON_EV] = event(MON_EV, "Pokémon de Snake", 0, 0, [page(through: true)])
+  bx, by = CPF["wolf"][2][0] + 1, CPF["wolf"][2][1] + 2               # su cuerpo, despues, donde cae (con el pañuelo; como el Jefe DARPA en la
+  ev[BODY_EV] = event(BODY_EV, "Wolf offset(16,0)", bx, by, [page(through: true),   #   celda: dibujado media casilla a la derecha, justo
+                      page(graphic: "sniper_wolf_panuelo", dir: 2, switch: SW_WOLF_DONE)])   #   en sus dos casillas, y las dos sin paso)
+  ev[BODY_EV + 1] = event(BODY_EV + 1, "Wolf", bx + 1, by, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_WOLF_DONE)])
   ev[MATE_EV] = event(MATE_EV, "Inteleon de Wolf", wx + 1, wy, [page, page(graphic: "Followers/INTELEON", dir: 2, switch: SW_HUNT), page(switch: SW_WOLF_DONE)])   # (con ella,
                                                                    #   a su derecha: wolf_campo.rb SIDE)
   entry = cmds {                                                   # (a los pocos pasos por el campo: MGWolfHunt.step)
@@ -109,6 +113,7 @@ def campo_wolf(ev)
   # despues se aparta, de espaldas, y al final se va corriendo con el camuflaje
   fall = [CPF["wolf"][2][0] + 1, CPF["wolf"][2][1] + 2]; fx, fy = fall      # (su cabeza, en la columna de su casilla)
   snake_at, ball_at, ota_from, ota_stop = [fx, fy + 2], [fx + 6, fy - 1], [fx + 9, fy - 1], [fx + 7, fy - 1]
+  ota_out = [fx + 3, fy + 9]                                       # (al final, corriendo hacia abajo: fuera de la pantalla)
   kneel, away, mate_at = [fx, fy - 1], [fx + 3, fy - 1], [fx - 2, fy]
   howl = proc { |v| script "pbSEPlay('Cries/MIGHTYENA', #{v}, 62); pbWait(0.5); pbSEPlay('Cries/LYCANROC_1', #{v - 10}, 74); pbWait(0.7); pbSEPlay('Cries/MIGHTYENA', #{v - 20}, 55)" }
   wolf_death = cmds {                                              # su muerte, como en MGS1 (cd1_demo.txt), resumida sin suavizar
@@ -151,14 +156,24 @@ def campo_wolf(ev)
     script "MGScene.send_out(#{MATE_EV}, 'Followers/INTELEON', #{mate_at.join(', ')}, 6); pbSEPlay('Cries/INTELEON', 60, 95)"; wait 30
     say "Wolf: Forma parte de mí..."
     say "Wolf: Él no es un lobo... Lo saqué de una guerra, como Saladino me sacó a mí. Cuídalo, Snake..."   # (era un Sobble que no paraba de llorar)
+    say "Wolf: Y toma... Rayo Hielo. Mi último disparo... úsalo bien."   # (su premio, de su mano, antes de que la libere)
+    script "pbReceiveItem(:TM13)"
     say "Snake: ..."
     wait 20; instance_exec(80, &howl); wait 30                     # (los lobos, a lo lejos, a la vez)
     say "Wolf: Ya están todos aquí... ¡Okay, héroe! ¡Libérame!"
     script "MGScene.show(#{OTA_EV}, 'otacon', #{kneel.join(', ')}, 6)"; move OTA_EV, Array.new(away[0] - kneel[0], :right); wait 20   # (se aparta, de
                                                                    #   espaldas: no quiere mirar)
     say "Otacon: Adiós..."
-    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 24)"; wait 40   # (el disparo, fuera de plano; su eco y los lobos)
-    se "MGS disparo", 90; wait 50
+    # la libera el primer Pokemon de Snake (en MGS1, su pistola; aqui no lleva): lo saca delante de el, entre los dos (a un lado, lo tapaba
+    # un pino); se vuelve a mirarle y, despues, a ella; en negro, fuera de plano, su grito y el golpe; despues, los lobos (y el Pokemon, ya
+    # guardado)
+    script "$game_player.turn_up; MGScene.send_out(#{MON_EV}, MGScene.follower($player.first_able_pokemon), #{snake_at[0]}, #{snake_at[1] - 1}, 8)"; wait 30
+    script "$game_map.events[#{MON_EV}].turn_down"; wait 30
+    script "$game_map.events[#{MON_EV}].turn_up"; wait 30
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 24)"; wait 40
+    script "$player.first_able_pokemon.play_cry"; wait 40
+    se "Battle damage super", 100; wait 60
+    script "MGScene.hide(#{MON_EV})"
     instance_exec(70, &howl); wait 60
     script "$bag.remove(:WOLFSCARF) if $bag.has?(:WOLFSCARF); $PokemonGlobal.mg_scarf = false; $game_map.events[#{OTA_EV}].turn_left"
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 24)"; wait 30
@@ -187,16 +202,17 @@ def campo_wolf(ev)
     say "Snake: Si al final salimos de esta, te lo contaré."
     say "Otacon: De acuerdo. Yo también buscaré."
     move OTA_EV, [[:opacity, 160], [:wait, 4], [:opacity, 90], [:wait, 4], [:opacity, OTA_CAMO]]   # (vuelve a ponerse el camuflaje, medio transparente
-    script "pbBGMFade(4.0); e = $game_map.events[#{OTA_EV}]; e.through = true; MGDetour.run(e, #{ota_from.join(', ')}, 5)"   #   como otras veces, y se va
-    wait 24                                                         #   corriendo)
-    wait 20                                                         # su Inteleon mira a Wolf una ultima vez y se va con Snake, como ella le pidio:
-    script "e = $game_map.events[#{MATE_EV}]; e.turn_right; pbWait(0.8); MGDetour.walk(e, #{snake_at[0] + 2}, #{fy + 1}); e.turn_right; $game_player.turn_left"   #   entra en su equipo
+    script "pbBGMFade(4.0); e = $game_map.events[#{OTA_EV}]; e.through = true; MGDetour.run(e, #{ota_out.join(', ')}, 5, avoid: [[$game_player.x, $game_player.y], #{[snake_at[0] + 2, fy + 1]}, #{[fx, fy]}, #{[fx + 1, fy]}])"   #   como otras veces, y se va
+    wait 44                                                         #   corriendo hacia abajo, hasta salir de la pantalla)
+    # su Inteleon mira a Wolf una ultima vez y se va con Snake, como ella le pidio: entra en su equipo
+    script "e = $game_map.events[#{MATE_EV}]; e.turn_right; pbWait(0.8); MGDetour.walk(e, #{snake_at[0] + 2}, #{fy + 1}); e.turn_right; $game_player.turn_left"
+    script "MGScene.hide(#{OTA_EV})"                               # (Otacon, ya fuera)
     wait 20; script "pbSEPlay('Cries/INTELEON', 70, 90)"; wait 20
     script "pk = Pokemon.new(:INTELEON, 38); pk.ability = :SNIPER; pk.item = :SCOPELENS; pk.forget_all_moves; %i[SNIPESHOT ICEBEAM UTURN SUCKERPUNCH].each { |m| pk.learn_move(m) }; pk.owner = Pokemon::Owner.new_foreign('Wolf', 1); pbAddPokemon(pk)"
     script "MGScene.recall(#{MATE_EV})"; wait 20                   #   (el de su combate: Francotirador y el Periscopio; ella, su entrenadora)
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 30
     script "MGVial.boss_heal"                                       # (como Snake en MGS1, tras el jefe)
-    switch SW_WOLF_DONE, true                                       # (Wolf y Otacon ya no estan; en la nieve donde cae, la MT13)
+    switch SW_WOLF_DONE, true                                       # (Otacon ya no esta; Wolf, su cuerpo con el pañuelo, en la nieve)
     script "$game_map.autoplay"; wait 10
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"
   }

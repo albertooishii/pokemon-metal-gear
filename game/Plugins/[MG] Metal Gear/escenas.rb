@@ -198,9 +198,10 @@ module MGDetour
   end
 
   # sin parar la partida (el jugador puede moverse mientras): el camino entero hasta (tx, ty) por el escenario y se va por el a esa
-  # velocidad, atravesando a quien se cruce; en el evento, "esperar a que acaben los movimientos". face: al llegar, mira hacia ahi
-  def run(ev, tx, ty, speed, face: nil)
-    dirs = path(ev, tx, ty).map { |d| RPG::MoveCommand.new(d / 2) }
+  # velocidad, atravesando a quien se cruce; en el evento, "esperar a que acaben los movimientos". face: al llegar, mira hacia ahi;
+  # avoid: casillas por las que no pasa (quien esta parado en el camino: le rodea en vez de atravesarle)
+  def run(ev, tx, ty, speed, face: nil, avoid: [])
+    dirs = path(ev, tx, ty, avoid).map { |d| RPG::MoveCommand.new(d / 2) }
     back = RPG::MoveCommand.new(ev.through ? 37 : 38); ev.through = true   # (al llegar, como estaba: si no, Snake se quedaba atravesandolo todo)
     turn = face ? [RPG::MoveCommand.new(15 + (face / 2))] : []
     ev.force_move_route(route([RPG::MoveCommand.new(29, [speed])] + dirs + turn + [back], false))
@@ -214,14 +215,14 @@ module MGDetour
     ev.force_move_route(route([], false))
   end
 
-  def path(ev, tx, ty)                                                     # (busqueda en anchura sobre el mapa: las direcciones)
+  def path(ev, tx, ty, avoid = [])                                         # (busqueda en anchura sobre el mapa: las direcciones)
     prev = { [ev.x, ev.y] => nil }; todo = [[ev.x, ev.y]]
     until todo.empty?
       x, y = c = todo.shift
       break if c == [tx, ty]
       [[2, 0, 1], [4, -1, 0], [6, 1, 0], [8, 0, -1]].each do |d, dx, dy|
         n = [x + dx, y + dy]
-        next if prev.key?(n) || !ev.map.passable?(x, y, d, ev) || !ev.map.passable?(*n, 10 - d, ev)   # (solo el escenario: a la gente, la atraviesa)
+        next if prev.key?(n) || avoid.include?(n) || !ev.map.passable?(x, y, d, ev) || !ev.map.passable?(*n, 10 - d, ev)   # (solo el escenario: a la gente, la atraviesa)
         prev[n] = [c, d]; todo << n
       end
     end
