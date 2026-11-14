@@ -388,13 +388,14 @@ Cave,8
     5,ABSOL,33
 #-------------------------------
 [110] # Snowfield (las tres zonas de hierba alta nevada; no durante la caza de Sniper Wolf: Rockruff, el lobo (el autor: algun lobo, que no
-Land,21 #   se repita: Mightyena ya sale en otras zonas); Lycanroc (Nocturno: fuera es de noche, noche.rb), Beartic y Glalie, los raros)
-    15,SNOVER,33,35
+Land,21 #   se repita); Vulpix de Alola (salvajes.rb FORMS), Bergmite y Snom en vez de Sneasel, Snover y Cubchoo, que ya salen en el
+#         Helipuerto y el Canon; Lycanroc (Nocturno: fuera es de noche, noche.rb), Beartic y Glalie, los raros)
+    15,BERGMITE,33,35
     15,PILOSWINE,33,35
-    15,SNEASEL,33,35
     15,ROCKRUFF,33,35
+    15,VULPIX,33,35
     15,VANILLISH,33,35
-    10,CUBCHOO,33,34
+    10,SNOM,33,34
     5,LYCANROC,35,36
     5,BEARTIC,35,36
     5,GLALIE,35,36

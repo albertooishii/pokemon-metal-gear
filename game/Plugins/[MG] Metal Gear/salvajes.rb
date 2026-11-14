@@ -12,6 +12,8 @@ module MGWild
                                                                              #   baja y el pasillo de la Torre B)
   def self.visible? = VISIBLE.include?($game_map.map_id)
 
+  FORMS = { 110 => { VULPIX: 1 } }                                           # mapa => especies que salen en otra forma (el campo nevado:
+  #                                                                          Vulpix de Alola; Essentials solo da la regional a los huevos)
   DUST = [98]                                                                # (mapas donde los salvajes de tierra se ven como la nube de polvo de
 end                                                                          #  las cuevas de B/N: Characters/polvo_cueva, tools/cueva_kit.py; los
                                                                              #  voladores, tal cual)
@@ -42,3 +44,7 @@ class Game_PokeEvent
     __mg_lift_passable(x, y, d, strict)
   end
 end
+
+# en su zona, en su forma (FORMS)
+EventHandlers.add(:on_wild_pokemon_created, :mg_wild_forms,
+  proc { |pkmn| (f = MGWild::FORMS.dig($game_map&.map_id, pkmn.species)) && (pkmn.form = f) })
