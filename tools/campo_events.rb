@@ -208,8 +208,8 @@ def campo_wolf(ev)
     script "e = $game_map.events[#{MATE_EV}]; e.turn_right; pbWait(0.8); MGDetour.walk(e, #{snake_at[0] + 2}, #{fy + 1}); e.turn_right; $game_player.turn_left"
     script "MGScene.hide(#{OTA_EV})"                               # (Otacon, ya fuera)
     wait 20; script "pbSEPlay('Cries/INTELEON', 70, 90)"; wait 20
-    script "pk = Pokemon.new(:INTELEON, 38); pk.ability = :SNIPER; pk.item = :SCOPELENS; pk.forget_all_moves; %i[SNIPESHOT ICEBEAM UTURN SUCKERPUNCH].each { |m| pk.learn_move(m) }; pk.owner = Pokemon::Owner.new_foreign('Wolf', 1); pbAddPokemon(pk)"
-    script "MGScene.recall(#{MATE_EV})"; wait 20                   #   (el de su combate: Francotirador y el Periscopio; ella, su entrenadora)
+    script "pk = Pokemon.new(:INTELEON, 38); pk.ability = :SNIPER; pk.item = :GIGANTAITE; pk.forget_all_moves; %i[SNIPESHOT ICEBEAM UTURN SUCKERPUNCH].each { |m| pk.learn_move(m) }; pk.owner = Pokemon::Owner.new_foreign('Wolf', 1); pbAddPokemon(pk)"
+    script "MGScene.recall(#{MATE_EV})"; wait 20                   #   (el de su combate: Francotirador y la Gigamaxita; ella, su entrenadora)
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 30
     script "MGVial.boss_heal"                                       # (como Snake en MGS1, tras el jefe)
     switch SW_WOLF_DONE, true                                       # (Otacon ya no esta; Wolf, su cuerpo con el pañuelo, en la nieve)
