@@ -1,6 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: camara y recuerdos en las escenas.
-#   MGCam.look(x, y)  -> la camara se desliza hasta la casilla (sin pasarse del borde del mapa);  MGCam.back -> vuelve a Snake
+#   MGCam.look(x, y)  -> la camara se desliza hasta la casilla (sin pasarse del borde del mapa; free: true, si: lo de mas alla, el vacio);
+#   MGCam.back -> vuelve a Snake
 #   MGFlash.open("flash_rex") ... mensajes ... MGFlash.teal ... MGFlash.close   (open(pic, teal: true): verdoso desde el principio)
 #     Recuerdo a pantalla completa (Pictures/<nombre>.png, mas grande que la pantalla: la camara sube despacio), con el
 #     tono sepia lavado de MGS1; entra y sale con un fundido a blanco. MGFlash.teal lo pasa al tono verdoso.
@@ -13,13 +14,13 @@
 module MGCam
   module_function
 
-  def target(x, y)
+  def target(x, y, free = false)
     m = $game_map
     tx = (x * Game_Map::REAL_RES_X) - Game_Player::SCREEN_CENTER_X
     ty = (y * Game_Map::REAL_RES_Y) - Game_Player::SCREEN_CENTER_Y
     max_x = (m.width - (Graphics.width.to_f / Game_Map::TILE_WIDTH)) * Game_Map::REAL_RES_X
     max_y = (m.height - (Graphics.height.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
-    [tx.clamp(0, [max_x, 0].max), ty.clamp(0, [max_y, 0].max)]
+    free ? [tx, ty] : [tx.clamp(0, [max_x, 0].max), ty.clamp(0, [max_y, 0].max)]
   end
 
   def glide(tx, ty, secs)
@@ -32,7 +33,7 @@ module MGCam
     end
   end
 
-  def look(x, y, secs = 1.6) = glide(*target(x, y), secs)
+  def look(x, y, secs = 1.6, free: false) = glide(*target(x, y, free), secs)
   def back(secs = 1.6) = glide(*target($game_player.x, $game_player.y), secs)
 end
 

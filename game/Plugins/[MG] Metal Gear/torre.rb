@@ -141,12 +141,12 @@ module MGRoof
   end
 
   # se pone al sitio, entrando desde esa distancia (de arriba o de fuera del mapa: moveto daria la vuelta al mapa, de ahi las coordenadas a mano); el rotor,
-  # 6 filas sobre el evento. ev y sw: el Hind de la azotea de la B (MGHind) y su interruptor
-  def hind_arrives(from_x, from_y, ev = HIND_EV, sw = FIRE[$game_map.map_id][0])
-    $game_switches[sw] = true; $game_map.need_refresh = true; $game_map.refresh
-    h = $game_map.events[ev]; at = [h.x, h.y]
+  # 6 filas sobre el evento
+  def hind_arrives(from_x, from_y)
+    $game_switches[FIRE[$game_map.map_id][0]] = true; $game_map.need_refresh = true; $game_map.refresh
+    h = $game_map.events[HIND_EV]; at = [h.x, h.y]
     h.instance_variable_set(:@real_x, (h.x + from_x) * Game_Map::REAL_RES_X); h.instance_variable_set(:@real_y, (h.y + from_y) * Game_Map::REAL_RES_Y)
-    MGFly.go({ ev => at }, 2.4, arc: 0, face: false)
+    MGFly.go({ HIND_EV => at }, 2.4, arc: 0, face: false)
   end
 
   # el pequeno zoom a la cabina, con Liquid dentro (MGS1): se acerca al morro y aparece la cabina de cerca (tools/hind_cabina.py), que tiembla un poco con

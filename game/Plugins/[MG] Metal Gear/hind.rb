@@ -6,17 +6,21 @@
 #   Iman) y el viento del rotor (Tajo Aereo); y las fases de MGS1, solo en ellas: a media vida se aleja y lanza el misil izquierdo (Onda
 #   Ignea, a los tres), luego baja por debajo de la azotea (Vuelo: no se le ve, solo se oye el rotor) y, al final, el misil derecho, y
 #   Liquid se rie. Sin ayudas: los textos cuentan lo que hace, no que hacer. Al ganar, la azotea queda con los dos misiles (MGTiles: sus zonas
-#   calcinadas) y en el mapa el Hind arde, gira sin control y cae por detras del borde; abajo, la bola de fuego.
+#   calcinadas) y en el mapa el Hind arde, gira sin control y cae por detras del edificio; abajo, la bola de fuego.
+#   En el mapa (MGS1): sube de debajo, tapado por el edificio, hasta quedarse detras de la barandilla de arriba de la azotea, delante de
+#   Snake; es un dibujo aparte (el Hind cenital, Characters/hind), recortado por lo alto de esa barandilla: lo de debajo, tras el edificio.
 #   No se captura ni sale en la Pokedex (Flags = MGNoDex).
 #===============================================================================
 module MGHind
-  EV, NOSE_EV = 60, 61                                             # el Hind de la azotea de la B y su morro (de ahi el zoom a la cabina), en el mapa del tejado
+  NOSE_EV = 61                                                    # su morro (de ahi el zoom a la cabina), en el mapa del tejado
+  RAIL_Y = 38                                                     # lo alto de la barandilla de arriba de la azotea de la B (px del mapa): por debajo, tras el edificio
+  HUB_DY = 170                                                    # (el rotor, sobre ella: queda tras la barandilla de la cabina para abajo)
   SW_SCENE, SW_DONE = 226, 227                                     # Liquid ha llegado con el Hind; el Hind, derribado (la azotea, quemada)
   LEVEL, HP_LEVEL = 34, 3
   IMMUNE = [:ALLSTATUS, :FLINCH, :OHKO, :ESCAPE, :PPLOSS, :TYPECHANGE]   # (una maquina: ni estados, ni retroceso...)
   module_function
 
-  def present? = $game_switches[SW_SCENE] && !$game_self_switches[[MGRoof::MAP, EV, "A"]]
+  def present? = $game_switches[SW_SCENE] && !$game_switches[SW_DONE]
 
   # el combate (true si se gana). En un combate de 3 contra 1 si hay tres que puedan luchar; si no, con los que haya
   def battle
@@ -26,8 +30,9 @@ module MGHind
     setBattleRule("backdrop", "azotea"); setBattleRule("battleBGM", MGRoof::MUSIC); setBattleRule("cannotRun")
     setBattleRule("battleIntroText", _INTL("¡Liquid ataca con el Hind D!"))
     setBattleRule("midbattleScript", :mg_hind)
-    @battling = true
+    @battling = true; @vp.visible = false if @vp                     # (el del mapa, sobre el combate no)
     WildBattle.start(pk)
+    @vp.visible = true if @vp
     $game_switches[SW_DONE]                                         # (lo pone ended al ganar)
   end
 
@@ -39,7 +44,7 @@ module MGHind
     if outcome == 1
       $game_switches[SW_DONE] = true; MGTiles.apply_story($game_map)
     else
-      $game_switches[SW_SCENE] = false
+      $game_switches[SW_SCENE] = false; dispose
     end
     $game_map.need_refresh = true
   end
@@ -76,26 +81,37 @@ module MGHind
   end
 
   #-----------------------------------------------------------------------------
-  # Tras el combate, en el mapa: arde, gira sin control y se aleja hundiendose hasta perderse tras el borde de arriba (crash_start, y
-  # crash_fall espera a que se pierda); abajo, la bola de fuego (fireball) y la columna de humo que sube unos segundos
+  # En el mapa: el Hind, un dibujo aparte (el charset cenital, con el morro hacia Snake y el rotor girando), en una ventana que acaba en lo alto
+  # de la barandilla: lo que baja de ahi queda tras el edificio. rise: sube de debajo hasta su sitio (y espera); crash_start: arde y gira sin
+  # control; crash_fall: cae tras el edificio (y espera a que se pierda); fireball: abajo, la bola de fuego y la columna de humo que sube
   #-----------------------------------------------------------------------------
   def now = System.uptime
 
+  def rise(x, secs = 2.8)
+    dispose
+    $game_switches[SW_SCENE] = true
+    bmp = RPG::Cache.character("hind", 0); @fw, fh = bmp.width / 4, bmp.height / 4
+    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 1           # (sobre el mapa: lo de encima de la barandilla es el vacio)
+    @heli = Sprite.new(@vp); @heli.bitmap = bmp; @heli.src_rect.set(0, 0, @fw, fh); @heli.ox, @heli.oy = @fw / 2, fh / 2
+    pbDayNightTint(@heli)
+    top, @hub = RAIL_Y + (fh / 2) + 8, [x, RAIL_Y - HUB_DY]; @t0 = now; @crash = @fall = nil
+    t0 = now
+    loop do                                                                     # (de tapado del todo a su sitio, frenando)
+      k = [(now - t0) / secs, 1].min; e = 1 - ((1 - k)**3)
+      @y = top + ((@hub[1] - top) * e)
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+  end
+
   def crash_start
-    ev = $game_map.events[EV]; bmp = RPG::Cache.character(ev.character_name, 0)
-    fw, fh = bmp.width / 4, bmp.height / 4
-    @wreck = Sprite.new(Spriteset_Map.viewport); @wreck.bitmap = bmp; @wreck.src_rect.set(0, 0, fw, fh)
-    @wreck.ox, @wreck.oy = fw / 2, fh / 2; @wreck.z = ev.screen_z(fh) + 1; pbDayNightTint(@wreck)
-    @hub = [(ev.real_x / Game_Map::X_SUBPIXELS) + 16, (ev.real_y / Game_Map::Y_SUBPIXELS) + 32 - (fh / 2)]   # (el rotor, en px del mapa)
-    @fw = fw; @t0 = now; @fall = nil; @puff_at = 0
-    ev.transparent = true
+    @crash = now; @puff_at = 0
     pbSEPlay("Anim/PRSFX- Explosion2", 80, 120); $game_screen.start_shake(4, 10, 16); MGRumble.pulse(400, 0.5)
-    update
   end
 
   def crash_fall
     @fall = now
-    (Graphics.update; Input.update; pbUpdateSceneMap) while @wreck
+    (Graphics.update; Input.update; pbUpdateSceneMap) while @heli
   end
 
   def fireball
@@ -104,25 +120,35 @@ module MGHind
     @smoke_until = now + 6
   end
 
+  def dispose
+    @heli&.dispose; @vp&.dispose; @heli = @vp = nil
+  end
+
   def update
     smoke if @smoke_until
-    return if !@wreck
-    t = now - @t0; tf = @fall ? now - @fall : 0
-    x, y = @hub
-    x += (t * 10) + (tf * tf * 30); y -= (t * 4) + (tf * tf * 140)        # (se aleja de la torre, hacia arriba, y al caer se pierde tras el borde)
-    @wreck.angle = -((t * 40) + (t * t * 22))                               # (gira cada vez mas deprisa)
-    @wreck.zoom_x = @wreck.zoom_y = [1 - (tf * 0.25), 0.4].max
-    @wreck.src_rect.x = @fw * ((t * 12).to_i % 4)                           # (el rotor sigue girando)
-    @wreck.x, @wreck.y = MGRoof.screen(x, y)
-    if now >= @puff_at
-      @puff_at = now + 0.05
-      MGPuffs.add(x + rand(-20..20), y + rand(-16..16), rise: 20, life: 1.4, zoom: [2.0, 4.5], color: Color.new(52, 50, 54, 200))
-      MGPuffs.add(x + rand(-10..10), y + rand(-8..8), rise: 8, life: 0.4, zoom: [1.0, 2.0], color: Color.new(255, 150, 60, 220)) if rand < 0.6
+    return if !@heli
+    return dispose if $game_map&.map_id != MGRoof::MAP
+    t = now - @t0; x = @hub[0]; y = @y || @hub[1]
+    @heli.src_rect.x = @fw * ((t * 12).to_i % 4)                                 # (el rotor)
+    if @crash                                                                   # (arde: gira cada vez mas deprisa, se ladea y, al caer, se hunde
+      tc = now - @crash; tf = @fall ? now - @fall : 0                           #   tras el edificio)
+      x += (tc * 8); y += (tf * tf * 260) - (tc * 3)
+      @heli.angle = -((tc * 40) + (tc * tc * 22)); @heli.zoom_x = @heli.zoom_y = [1 - (tf * 0.15), 0.6].max
+      smoke_trail(x, y)
+    else
+      y += Math.sin(t * 2.2) * 3                                                # (el vaiven)
     end
-    return if !@fall || @wreck.y + (@wreck.oy * @wreck.zoom_y) > -40
-    @smoke_x = x.clamp(4 * 32, 15 * 32)                                    # (por ahi subira el humo)
-    @wreck.dispose; @wreck = nil
-    $game_self_switches[[MGRoof::MAP, EV, "A"]] = true; $game_map.need_refresh = true
+    @heli.x, @heli.y = MGRoof.screen(x, y)
+    @vp.rect.height = [MGRoof.screen(0, RAIL_Y)[1], 0].max; @vp.tone.set($game_screen.tone)
+    return if !@fall || @heli.y - (@heli.oy * @heli.zoom_y) < @vp.rect.height
+    @smoke_x = x; dispose                                                       # (perdido del todo tras el edificio: por ahi subira el humo)
+  end
+
+  def smoke_trail(x, y)                                                         # (solo mientras se le ve: tras el edificio, no)
+    return if now < @puff_at || MGRoof.screen(x, y)[1] > @vp.rect.height
+    @puff_at = now + 0.05
+    MGPuffs.add(x + rand(-20..20), y + rand(-16..16), rise: 20, life: 1.4, zoom: [2.0, 4.5], color: Color.new(52, 50, 54, 200))
+    MGPuffs.add(x + rand(-10..10), y + rand(-8..8), rise: 8, life: 0.4, zoom: [1.0, 2.0], color: Color.new(255, 150, 60, 220)) if rand < 0.6
   end
 
   # la columna de humo y llamas que sube de la base de la torre (de detras del borde de arriba de la azotea)
@@ -130,7 +156,7 @@ module MGHind
     return @smoke_until = nil if now > @smoke_until
     return if now < (@smoke_at || 0)
     @smoke_at = now + 0.03
-    x, y = (@smoke_x || (10 * 32)) + rand(-30..30), (MGRoof::B_TOP * 32) - 4
+    x, y = (@smoke_x || (10 * 32)) + rand(-30..30), RAIL_Y + 6
     MGPuffs.add(x, y, rise: 160, life: 2.8, drift: 6, zoom: [2.5, 7.0], color: Color.new(46, 44, 48, 200))
     MGPuffs.add(x + rand(-16..16), y + 4, rise: 50, life: 0.7, zoom: [2.0, 4.0], color: Color.new(255, 140, 50, 210)) if rand < 0.6
   end

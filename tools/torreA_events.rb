@@ -204,43 +204,51 @@ def torrea_tejado_events
   ev
 end
 
-# La azotea de la B (MGS1, cap. 19, "Soy tu sombra"): al salir de la caseta, tras dejar a Otacon con el ascensor, el Hind baja de arriba y se
-# planta delante, por encima de la azotea; el zoom a la cabina, Liquid ("Yo soy tu sombra") y el combate, 3 de tus Pokemon contra el Hind
-# (MGHind, hind.rb). Ganado: arde, gira sin control y se pierde tras el borde de arriba ("¡Venga, vuela!..."); Snake se asoma a la cornisa,
-# abajo la bola de fuego ("A eso se le llama una incineracion"), el equipo se cura y llama Otacon: el ascensor ya funciona. La azotea queda
-# con las dos zonas de los misiles (MGTiles) y, en la del puente, la MT94 Vuelo que se le cayo. Si pierde, al continuar vuelve a la puerta
-# de la caseta (MGRoof::B_ENTRANCE) y la escena empieza otra vez
+# La azotea de la B (MGS1, cap. 19, "Soy tu sombra"): al salir de la caseta, tras dejar a Otacon con el ascensor, se oye el rotor; Snake va al
+# medio y sube corriendo, entre la caseta y la maquina, hasta tres casillas de la barandilla de arriba, y el Hind sube de debajo, tapado por el
+# edificio, hasta quedarse tras ella (MGHind.rise, hind.rb). Liquid habla en el mapa; en lo de "hermano", la cabina de cerca ("Yo soy tu
+# sombra") y de vuelta a Snake, que saca a sus Pokemon (el primero en medio, el segundo a la izquierda y el tercero a la derecha), y al
+# combate: 3 de tus Pokemon contra el Hind. Ganado: vuelven, el Hind arde, gira sin control y cae tras el edificio ("¡Venga, vuela!...");
+# Snake se asoma a la barandilla, abajo la bola de fuego ("A eso se le llama una incineracion"), el equipo se cura y llama Otacon: el ascensor
+# ya funciona. La azotea queda con las dos zonas de los misiles (MGTiles) y, en la del puente, la MT94 Vuelo que se le cayo. Si pierde, al
+# continuar vuelve a la puerta de la caseta (MGRoof::B_ENTRANCE) y la escena empieza otra vez
 def hind_b_events(ev, bx, by)
-  hind = [9, 9]                                                   # (el rotor, 6 filas mas arriba, sobre la maquina; el morro, hacia Snake)
-  edge = [12, 2]                                                  # (la cornisa, donde el misil derecho arranco la barandilla: ahi cae)
-  ev[60] = event(60, "Hind D", *hind, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_HIND_B),
-                                       page(self_sw: "A")])       # (derribado: MGHind.crash)
-  ev[61] = event(61, "Morro", hind[0], hind[1] - 1, [page])       # (sin dibujo: a la altura de la cabina, para el zoom)
+  col = 7                                                         # (la columna por la que sube Snake, entre la caseta y la maquina; el Hind, delante)
+  snake = [col, 5]                                                # (tres casillas por debajo de la barandilla)
+  mons = [[col, 3], [col - 2, 3], [col + 2, 3]]                   # (sus tres Pokemon: en medio, a la izquierda y a la derecha)
+  ev[61] = event(61, "Morro", col, 1, [page])                     # (sin dibujo: a la altura de la cabina del Hind, para el zoom)
+  mons.each_index { |i| ev[64 + i] = event(64 + i, "Pokemon", 0, 0, [page(through: true)]) }
   ev[63] = item_ball(63, 6, 12, ":TM94", switch: SW_HIND_DONE)    # (entre lo quemado del misil izquierdo, donde daba el puente)
-  ev[62] = zone_call(62, "Liquid", "$game_player.y < #{TAT["north"] - 10} && $game_switches[222] && !$game_switches[#{SW_HIND_DONE}]", cmds {   # (222: SW_TB_OTACON, torreB_events.rb)
-    script "$game_switches[#{SW_HIND_B}] = false; $game_map.need_refresh = true"   # (al volver de un GAME OVER, sin el Hind)
-    script "pbBGMFade(1.0); pbBGSPlay('MGS hind rotor', 35)"      # (se oye llegar)
-    wait 40
-    script "pbBGSPlay('MGS hind rotor', 80); MGCam.look(#{hind[0]}, #{hind[1] - 1}, 0.8)"
-    script "MGRoof.hind_arrives(0, -16, 60, #{SW_HIND_B})"        # (baja de arriba: MGS1, asoma delante de el)
+  out = mons.each_with_index.map { |(x, y), i| "(pk = $player.able_party[#{i}]) && (MGScene.send_out(#{64 + i}, MGScene.follower(pk), #{x}, #{y}, 8); pk.play_cry; pbWait(0.4))" }
+  back = mons.each_index.map { |i| "MGScene.recall(#{64 + i}) if $game_map.events[#{64 + i}].character_name != ''" }
+  ev[62] = zone_call(62, "Liquid", "$game_player.y < #{TAT["north"] - 10} && $game_switches[222] && !$game_switches[#{SW_HIND_DONE}]", cmds {   # (222: SW_TB_OTACON,
+    script "$game_switches[#{SW_HIND_B}] = false; MGHind.dispose"                       #   torreB_events.rb; al volver de un GAME OVER, sin el Hind)
+    script "pbBGMFade(1.0); pbBGSPlay('MGS hind rotor', 35)"      # (se oye, de abajo)
+    script "MGDetour.walk($game_player, #{col}, 10, 4)"           # (al medio)
+    script "MGDetour.walk($game_player, #{snake.join(", ")}, 5); $game_player.turn_up"   # (y sube corriendo hacia la barandilla)
+    script "pbBGSPlay('MGS hind rotor', 80); MGCam.look(#{col}, 0, 1.0, free: true)"   # (lo de mas alla de la barandilla)
+    script "MGHind.rise(#{col * 32 + 16})"                        # (sube de debajo, tapado por el edificio, hasta quedarse tras la barandilla)
     script "pbBGMPlay(MGRoof::MUSIC)"
-    script "MGRoof.cockpit_on(61)"
     say "Liquid: ¿El Ekans salió por fin de su escondrijo? ¿Estás ya preparado... hermano?"
     say "Snake: ¿Y por qué me llamas hermano? ¿¡Quién demonios eres!?"
+    script "MGRoof.cockpit_on(61)"                                # (la cabina de cerca: Liquid)
     say "Liquid: Yo soy tu sombra."
+    script "MGRoof.cockpit_off; MGCam.back(0.6)"                  # (y de vuelta a Snake)
     say "Snake: ¿¡Qué!?"
+    out.each { |o| script o }                                     # (saca a sus Pokemon)
+    script "MGCam.look(#{col}, 1, 0.6, free: true)"           # (Snake, sus Pokemon y el Hind)
     say "Liquid: ¡Pregunta al padre que mataste! ¡Te enviaré al infierno junto a él!"
-    script "MGRoof.cockpit_off"
     if_script("MGHind.battle") {
-      script "MGCam.look(#{hind[0]}, #{hind[1] - 2}, 0.6)"
+      back.each { |b| script b }                                  # (vuelven a sus Poke Ball)
+      script "MGCam.look(#{col}, 0, 0.6, free: true)"
       script "MGHind.crash_start"                                 # (arde y empieza a girar sin control)
       wait 30
       say "Liquid: ¡Venga, vuela!..."
       say "Liquid: ¡Mierda! ¡Snaaaake!"
-      script "MGHind.crash_fall"                                  # (se pierde tras el borde de arriba)
+      script "MGHind.crash_fall"                                  # (cae tras el edificio)
       script "pbBGMFade(2.0); pbBGSFade(2.0)"
       wait 30
-      script "MGDetour.walk($game_player, #{edge.join(", ")}, 4); $game_player.turn_up"   # (a la cornisa)
+      script "MGDetour.walk($game_player, #{col}, 2, 4); $game_player.turn_up"   # (a la barandilla)
       wait 20
       script "MGHind.fireball"                                    # (abajo, en la base de la torre)
       wait 50
