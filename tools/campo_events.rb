@@ -202,6 +202,10 @@ def campo_wolf(ev)
   }
   found = cmds {                                                   # golpeada: huye o, sin vida, acorralada: el combate (perdido: GAME OVER y otra vez)
     if_else("MGWolfHunt.cornered?", proc {
+      # el ultimo golpe: herida, no se rinde (en MGS1 solo se queja; sus frases del Pasillo, "he dejado mi marca en ti", y de la llamada,
+      # "nunca acabais lo que empezais", vueltas contra el)
+      script "MGWolfHunt.pair.each(&:turn_toward_player)"; wait 10
+      say "Wolf: ¡Agh...! Ahora soy yo la que lleva tu marca... Pero una loba herida es más peligrosa, Snake. ¡Y mis lobos y yo sí acabamos lo que empezamos!"
       script "MGWolfHunt.face_off"; wait 30
       script 'setBattleRule("midbattleScript", { "AfterSendOut_foe" => "Puedo verte perfectamente desde aquí.", "AfterLastSendOut_foe" => "Te lo dije... nunca abandono la caza." })'
       if_else('TrainerBattle.start(:SNIPERWOLF, "Wolf")', proc { script "MGWolfHunt.finish"; self_switch "E", true }, proc { self_switch "A", false })
