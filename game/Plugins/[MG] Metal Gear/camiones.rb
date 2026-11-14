@@ -22,7 +22,7 @@ module MGTruck
   #                                                                   vueltas al camion la encuentra siempre)
   DRIVE_WAIT = 3.0                                                  # segundos quieto en la caja para que arranque
   CARGO = 196                                                       # Snake se ha subido en el almacen: su carga (si no, la del Helipuerto)
-  CARGO_C = 231                                                     # ...o en el campo nevado: sin carga
+  CARGO_C = 231                                                     # ...o en el campo nevado: la suya (la Piedra Lunar)
   module_function
 
   def busy? = @busy

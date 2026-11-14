@@ -4,19 +4,20 @@ require_relative "evlib"
 TRUCK_STOPS = { 77 => [21, 16], 92 => [31, 20], 110 => [19, 30] }   # donde puede estar (MGTruck::PLACES): al bajar, detras, al pie de su rampa, mirando al sur
 
 TRUCK_CARGO = 196                         # subido en el almacen: su carga (MGTruck::CARGO); si no, la del Helipuerto
-TRUCK_CARGO_C = 231                       # subido en el campo nevado: sin carga (MGTruck::CARGO_C)
+TRUCK_CARGO_C = 231                       # subido en el campo nevado: su carga (MGTruck::CARGO_C)
 
-# la carga de cada sitio (al subir por su rampa): la del Helipuerto, sin el interruptor; la del almacen, con el
-def cargo(id, x, y, item, qty, nuke)
-  ball = page(graphic: "Object ball", switch: (TRUCK_CARGO if nuke), list: cmds { if_script("pbItemBall(:#{item}, #{qty})") { self_switch "A", true } })
-  event(id, "Item", x, y, (nuke ? [page, ball] : [ball, page(switch: TRUCK_CARGO), page(switch: TRUCK_CARGO_C)]) + [page(self_sw: "A")])
+# la carga de cada sitio (al subir por su rampa): la del Helipuerto, sin interruptor; la del almacen y la del campo nevado, con el suyo
+def cargo(id, x, y, item, qty, sw = nil)
+  ball = page(graphic: "Object ball", switch: sw, list: cmds { if_script("pbItemBall(:#{item}, #{qty})") { self_switch "A", true } })
+  event(id, "Item", x, y, (sw ? [page, ball] : [ball, page(switch: TRUCK_CARGO), page(switch: TRUCK_CARGO_C)]) + [page(self_sw: "A")])
 end
 
 def truck_events
   out = cmds { TRUCK_STOPS.each { |m, (x, y)| if_script("MGTruck.at == #{m}") { door_exit m, x, y, 2 } } }
   {
-    1 => cargo(1, 4, 2, :POKEBALL, 5, false),                       # la del Helipuerto (MGS1: la SOCOM)
-    5 => cargo(5, 4, 2, :POKEBALL, 3, true), 4 => cargo(4, 7, 5, :GREATBALL, 2, true),   # la del almacen (MGS1: la municion)
+    1 => cargo(1, 4, 2, :POKEBALL, 5),                              # la del Helipuerto (MGS1: la SOCOM)
+    5 => cargo(5, 4, 2, :POKEBALL, 3, TRUCK_CARGO), 4 => cargo(4, 7, 5, :GREATBALL, 2, TRUCK_CARGO),   # la del almacen (MGS1: la municion)
+    6 => cargo(6, 4, 2, :MOONSTONE, 1, TRUCK_CARGO_C),              # la del campo nevado: la Piedra Lunar (de noche; docs/objetos.md)
     2 => event(2, "Salida", 4, 10, [page(trigger: 1, list: out)]),  # salida de dos de ancho: pulsando abajo
     3 => event(3, "Salida", 5, 10, [page(trigger: 1, list: out)])   # desde el borde del suelo (4-5, 9)
   }
