@@ -5,7 +5,7 @@
 # caseta, el camion...), el punto rojo se le queda encima (el de MGWolf, wolf.rb) y el Inteleon dispara (Disparo Certero): cada disparo
 # quita 1/6 de los PS de todo el equipo; sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. Los dos se ven tras su pino
 # (los tapa en parte) y, de cerca, su vaho; con las Gafas termicas, ademas, el haz de la mira y ellos, en rojo, a traves del pino (sin las
-# gafas, del laser solo se ve el punto sobre Snake). Hay que llegar a su lado y golpearla con el boton A (como al Ninja: el aviso abajo, MGHint;
+# gafas, del laser solo se ve el punto: sobre Snake o, a cubierto, buscandole por el suelo). Hay que llegar a su lado y golpearla con el boton A (como al Ninja: el aviso abajo, MGHint;
 # le baja la vida); de cerca (CLOSE) ya no dispara. Golpeada, huye lejos, a otro escondite de la otra mitad del recinto (HIDES, tras los
 # pinos: de arriba abajo y al reves), con el Inteleon corriendo detras, dejando huellas (sin parar la partida: se la puede seguir); y si
 # Snake tarda en llegar (RELOCATE), tambien se cambia de sitio. Con los HITS golpes se queda sin vida y, en negro, acorralada ante la puerta
@@ -145,10 +145,12 @@ module MGWolfHunt
     dist = [(p.x - w.x).abs, (p.y - w.y).abs].max
     breath if dist <= NEAR
     return (@t0 = nil; MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?) if dist <= CLOSE || now < (@next || 0)
-    if (c = cover(p.x, p.y))                                                # a cubierto: el haz, contra lo que le tapa; no dispara
-      @t0 = nil; MGWolf.hide_dot
+    if (c = cover(p.x, p.y))                                                # a cubierto: el punto le busca por el suelo, al pie de lo que le
+      @t0 = nil                                                             #   tapa (y el haz, con las gafas); no dispara
       sx, sy = MGMoveAnim.tile_screen(*c)
-      return beam(sx + (Math.sin(now * 2.3) * 9).round, sy - 16 + (Math.cos(now * 1.7) * 5).round)
+      tx, ty = sx + (Math.sin(now * 2.3) * 9).round, sy - 16 + (Math.cos(now * 1.7) * 5).round
+      MGWolf.place_at(tx, ty)
+      return beam(tx, ty)
     end
     @t0 ||= now; @aim ||= rand(AIM)                                         # al descubierto: el punto se le pone encima y, al rato, el disparo
     @t0 += Graphics.delta * (1 - WALK_AIM) if p.moving?                    # (andando, algo mas despacio)

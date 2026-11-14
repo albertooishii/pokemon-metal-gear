@@ -31,10 +31,8 @@ module MGWolf
     vp = ($scene.spriteset.viewport1 rescue nil) || Spriteset_Map.viewport
     @dot = Sprite.new(vp); @dot.bitmap = b; @dot.ox = @dot.oy = 4; @dot.z = 999; @dot
   end
-  def place(ch, k)                                                      # (k, de 0 a 1: de la cabeza a la cintura, con el pulso)
-    d = dot; d.visible = true
-    d.x = ch.screen_x + rand(-1..1); d.y = ch.screen_y - 26 + (14 * k).round + rand(-1..1)
-  end
+  def place(ch, k) = place_at(ch.screen_x, ch.screen_y - 26 + (14 * k).round)   # (k, de 0 a 1: de la cabeza a la cintura)
+  def place_at(x, y) = (d = dot; d.visible = true; d.x = x + rand(-1..1); d.y = y + rand(-1..1))   # (en la pantalla, con el pulso)
   def hide_dot = (@dot.visible = false if @dot && !@dot.disposed?)
 
   # en una escena: el punto se desliza por el cuerpo de ch, secs segundos
