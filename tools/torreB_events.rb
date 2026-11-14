@@ -22,7 +22,7 @@
 #     ascensor, retenido; 300 kilos) y aparecen los cuatro soldados con camuflaje: dos combates dobles seguidos, sin curar entre uno y otro
 #     (casi transparentes tambien en el combate: MGGenome.camo, variantes.rb). Caen y, como en MGS1, se desvanecen; abajo se abre la puerta.
 #   - La planta baja (mapa 108, torreb_base): el ascensor, la escalera que sube destrozada y, abajo, el hueco al pasillo (mapa 109,
-#     torreb_pasillo), en U como en MGS1, hasta la puerta del campo nevado (cerrada por ahora: el campo nevado aun no existe). Los dos,
+#     torreb_pasillo), en U como en MGS1, hasta la puerta del campo nevado (de nivel 6: campo_events.rb, mapa 110). Los dos,
 #     sin luz (la oscuridad de la Cueva) y con salvajes que se ven por el mapa.
 require_relative "torreA_events"          # stairs_to, climb, TORRE_TEJADO, FACHADA, TAT, TAF, TORRE_B, TORRE_B_PISOS, TBP, TBF
 SW_TB_STAIRS = 221                                               # la escalera destrozada del 1, vista (al volver, la escena de Otacon)
@@ -39,6 +39,8 @@ SW_TB_AMBUSH = 228                                               # los cuatro so
 TBB = JSON.parse(File.read("work/blocks/torreb_base_points.json"))
 TORRE_B_PASILLO = 109                                            # el pasillo al campo nevado (torreb_pasillo)
 TBPS = JSON.parse(File.read("work/blocks/torreb_pasillo_points.json"))
+CAMPO = 110                                                      # el campo nevado (tools/campo_events.rb)
+CPF = JSON.parse(File.read("work/blocks/campo_points.json"))
 CAMO = 110                                                       # los soldados con camuflaje optico, en el mapa (medio transparentes)
 TB_ITEMS = { 1 => [[19, 16, ":TM57", 1], [1, 16, ":REVIVE", 1]],     # objetos de cada piso (x, y en el piso, objeto, cantidad), en rincones que no
              2 => [[1, 16, ":HYPERPOTION", 1]],                      #   cortan el paso (docs/objetos.md: la MT57 en lo hondo, la 43 en el 4); en el
@@ -343,18 +345,17 @@ def torreb_base_events
   ev
 end
 
-# las puertas de nivel 6 de la planta baja y su pasillo (MGS1): con la tarjeta, lo que hagan; sin ella, el zumbido
-def level6(ok) = cmds { if_else("pbMGKeycardLevel >= 6", ok, proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." }) }
+# las puertas de tarjeta (la planta baja y su pasillo, de nivel 6; las del campo nevado): con la tarjeta, lo que hagan; sin ella, el zumbido
+def level(n, ok) = cmds { if_else("pbMGKeycardLevel >= #{n}", ok, proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{n}." }) }
+def level6(ok) = level(6, ok)
 
 # El pasillo al campo nevado (mapa 109; MGS1): de la planta baja, por la puerta de nivel 6 de arriba del ramal de la derecha; la del campo
-# nevado, tambien de nivel 6, arriba a la izquierda, cerrada por ahora (el campo nevado aun no existe). Sin luz y con salvajes
+# nevado, tambien de nivel 6, arriba a la izquierda (se llega delante de la puerta de la torre, en su felpudo). Sin luz y con salvajes
 def torreb_pasillo_events
   ev = {}
   bx, by = TBB["exit"][0]                                          # la de la planta baja: se abre, entra y, al otro lado, el felpudo
   ev[1] = event(1, "Puerta", *TBPS["entry"], [page(graphic: "door_b1", dir: 2, list: level6(proc { door_enter(TORRE_B_BASE, bx, by, 8, animated: true) }))])
-  ev[3] = event(3, "Puerta", *TBPS["snow"], [page(graphic: "door_b1", dir: 2, list: level6(proc {   # la del campo nevado (aun no existe)
-    say "Es la puerta del campo nevado. Todavía no hace falta salir."
-  }))])
+  ev[3] = event(3, "Puerta", *TBPS["snow"], [page(graphic: "door_b1", dir: 2, list: level6(proc { door_enter(CAMPO, *CPF["entry"], 8, animated: true) }))])
   TBPS["balls"].each_with_index { |(x, y, it), i| ev[10 + i] = item_ball(10 + i, x, y, it) }
   ev
 end

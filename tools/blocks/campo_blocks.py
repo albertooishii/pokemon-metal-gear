@@ -47,7 +47,8 @@ GRASS = cells(25, 28, 31, 31) | cells(43, 21, 48, 23) | cells(6, 22, 7, 27)     
 PINES = [(13, 17), (16, 17), (19, 17), (24, 17), (27, 18), (30, 16), (42, 16), (46, 16), (49, 17), (52, 16), (55, 15), (13, 20),
          (55, 26), (50, 29), (52, 29), (28, 36)]                                # los del recinto (tronco: abajo a la izquierda)
 WOLF = [(42, 15), (16, 16), (47, 11)]                                           # sus escondites (tras su pino) y, el tercero, acorralada
-PARACHUTE = (65, 26)                                                              # el pino del paracaidas, fuera de la valla
+PARACHUTE = (58, 33)                                                              # el pino del paracaidas: fuera, al borde del bosque, bajo la caseta de abajo
+                                                                                  #   a la derecha (desde el campo se ve)
 
 F = Floor(W, H); R = F.R
 F.paint(cells(0, 0, W - 1, H - 1), SNOW)                                         # todo nieve (lo de fuera, bajo el bosque)

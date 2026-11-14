@@ -219,6 +219,14 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   DarkMap = true
   BattleBack = torre
   MapPosition = 0,12,6
+  #-------------------------------
+  [110]   # Snowfield (el campo nevado: fuera, de noche, con la nieve y el viento helado)
+  Name = Campo nevado
+  Outdoor = true
+  ShowArea = true
+  Weather = MGColdSnow,100
+  BattleBack = heliport
+  MapPosition = 0,12,5
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -626,6 +634,16 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       20,MURKROW,31,33
       20,SNORUNT,31,32
       5,ABSOL,33
+  #-------------------------------
+  [110] # Snowfield (las tres zonas de hierba alta nevada; no durante la caza de Sniper Wolf: Beartic y Glalie, los raros)
+  Land,21
+      25,SNOVER,33,35
+      20,PILOSWINE,33,35
+      20,SNEASEL,33,35
+      15,VANILLISH,33,35
+      10,CUBCHOO,33,34
+      5,BEARTIC,35,36
+      5,GLALIE,35,36
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas

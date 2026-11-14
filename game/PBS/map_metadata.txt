@@ -605,3 +605,11 @@ ShowArea = false
 DarkMap = true
 BattleBack = torre
 MapPosition = 0,12,6
+#-------------------------------
+[110]   # Snowfield (el campo nevado: fuera, de noche, con la nieve y el viento helado)
+Name = Campo nevado
+Outdoor = true
+ShowArea = true
+Weather = MGColdSnow,100
+BattleBack = heliport
+MapPosition = 0,12,5

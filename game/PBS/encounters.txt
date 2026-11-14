@@ -386,3 +386,13 @@ Cave,8
     20,MURKROW,31,33
     20,SNORUNT,31,32
     5,ABSOL,33
+#-------------------------------
+[110] # Snowfield (las tres zonas de hierba alta nevada; no durante la caza de Sniper Wolf: Beartic y Glalie, los raros)
+Land,21
+    25,SNOVER,33,35
+    20,PILOSWINE,33,35
+    20,SNEASEL,33,35
+    15,VANILLISH,33,35
+    10,CUBCHOO,33,34
+    5,BEARTIC,35,36
+    5,GLALIE,35,36
