@@ -246,7 +246,7 @@ def lift_ambush(ev, lx, ly)
       say "Snake: Otacon, ¿tú cuánto pesas?"
       say "Otacon: Unos 62 kilos. Y el ascensor tiene un límite de peso de 300 kilos."
       say "Snake: Harían falta al menos cinco personas para superarlo."
-      script "MGCodec.closeup(20, 30)"                             # (MGS1: de cerca, los ojos y la boca, desesperado)
+      script "MGCodec.closeup(27, 35, 3)"                          # (MGS1: muy de cerca, los ojos y la boca, desesperado)
       say "Otacon: ¡C... cuidado, Snake! ¡¡¡Los tipos que me robaron los prototipos de camuflaje están ahí!!!"
       script "MGCodec.closeup(nil); MGCodec.close"
       wait 10

@@ -1,7 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: llamadas de codec (estilo MGS1).
 # Desde un evento: script  MGCodec.call(:campbell, "140.85")  ... mensajes ...  MGCodec.close
-# Primer plano del retrato de la izquierda, temblando (desesperado): MGCodec.closeup(x, y) ... MGCodec.closeup(nil)
+# Primer plano del retrato de la izquierda, temblando (desesperado): MGCodec.closeup(x, y, zoom) ... MGCodec.closeup(nil)
 # Los mensajes que empiezan por "Campbell:", "Snake:", "Mei Ling:", "Naomi:", "Nastasha:" o "Miller:" iluminan el
 # retrato de quien habla. Las barras de senal se animan mientras hay texto en pantalla.
 # :noise (Garganta Profunda, "Voz:"; y "Soldado:", las interferencias cuando a Meryl la descubren hablando): sin cara, solo ruido blanco que se mueve.
@@ -101,12 +101,16 @@ module MGCodec
   end                                                                       # (:meryl_mask sigue siendo Meryl)
 
   # primer plano (MGS1: Otacon, desesperado, al avisar de los soldados con camuflaje del ascensor de la Torre B): el retrato de la izquierda,
-  # de cerca (un trozo de la mitad de ancho y alto, a doble tamano, con la esquina en x, y) y temblando; closeup(nil), el retrato entero
-  def closeup(x, y = nil)
+  # de cerca (zoom veces, en bloques: el trozo con la esquina en x, y) y temblando; closeup(nil), el retrato entero. El trozo, un pixel mas
+  # por cada lado, para el temblor sin salirse del recuadro
+  def closeup(x, y = nil, zoom = 2)
     s = @sprites&.[](:left) or return
-    @closeup = x && [x, y]
-    s.zoom_x = s.zoom_y = x ? 2 : 1
-    s.src_rect.set(*(x ? [x, y, SCAN_W / 2, SCAN_H / 2] : [0, 0, SCAN_W, SCAN_H]))
+    @closeup_bmp&.dispose; @closeup_bmp = nil; @closeup = nil
+    return (s.bitmap = portrait(@who); s.src_rect.set(0, 0, SCAN_W, SCAN_H)) if !x
+    src = portrait(@who); w, h = (SCAN_W / zoom.to_f).ceil + 2, (SCAN_H / zoom.to_f).ceil + 2
+    @closeup_bmp = Bitmap.new(w * zoom, h * zoom)
+    h.times { |j| w.times { |i| @closeup_bmp.fill_rect(i * zoom, j * zoom, zoom, zoom, src.get_pixel(x - 1 + i, y - 1 + j)) } }
+    @closeup = zoom; s.bitmap = @closeup_bmp; s.src_rect.set(zoom, zoom, SCAN_W, SCAN_H)
   end
 
   # retrato de la izquierda (p. ej. face(:meryl) cuando se quita el pasamontanas)
@@ -127,8 +131,8 @@ module MGCodec
   def update
     return if !active? || @hidden
     noise_frame if @who == :noise
-    if @closeup && (@last_shake || 0) < System.uptime - 0.05                  # (el primer plano tiembla: el trozo se mueve un pixel)
-      @last_shake = System.uptime; @sprites[:left].src_rect.set(@closeup[0] + rand(-1..1), @closeup[1] + rand(-1..1), SCAN_W / 2, SCAN_H / 2)
+    if @closeup && (@last_shake || 0) < System.uptime - 0.05                  # (el primer plano tiembla: un pixel del retrato)
+      @last_shake = System.uptime; @sprites[:left].src_rect.set(@closeup * (1 + rand(-1..1)), @closeup * (1 + rand(-1..1)), SCAN_W, SCAN_H)
     end
     talking = $game_temp.message_window_showing
     roll = SCAN_LOOP - ((System.uptime * 24).to_i % SCAN_LOOP)
@@ -153,7 +157,7 @@ module MGCodec
     fade(255, 0) if !@hidden
     @hidden = false
     @sprites.each_value { |s| s.bitmap.dispose if s.bitmap && [:freq, :bars].include?(@sprites.key(s)); s.dispose }
-    @scan&.dispose; @scan = nil; @noise&.dispose; @noise = nil
+    @scan&.dispose; @scan = nil; @noise&.dispose; @noise = nil; @closeup_bmp&.dispose; @closeup_bmp = @closeup = nil
     @vp.dispose; @sprites = nil; @vp = nil
   end
 end
