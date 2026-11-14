@@ -18,6 +18,7 @@ from obra import fence_path
 import torre
 from truck_art import truck
 from pino import pine
+from paracaidas import parachute
 from paintlib import rng
 
 W, H = 70, 42
@@ -89,7 +90,7 @@ def truck_at():
 seg_cells = lambda path: {(x, y) for (ax, ay), (bx, by) in zip(path, path[1:]) for x in range(min(ax, bx), max(ax, bx) + 1) for y in range(min(ay, by), max(ay, by) + 1)}
 taken = INSIDE | cells(TOWER[0], H - 1, TOWER[1], H + 1) | seg_cells(WALL) | cells(TRUCK[0], TRUCK[1], TRUCK[0] + 2, TRUCK[1] + 4)
 taken |= set().union(*(seg_cells(p_) for p_ in FENCES)) | set().union(*(cells(x0, y, x1, y) for x0, x1, y in RIDGES))
-taken |= set().union(*(cells(x, y - 2, x + 1, y) for x, y in PINES + [PARACHUTE]))
+taken |= set().union(*(cells(x, y - 2, x + 1, y) for x, y in PINES)) | cells(PARACHUTE[0], PARACHUTE[1] - 3, PARACHUTE[0] + 2, PARACHUTE[1])
 for x0, y0, x1, y1, _ in BUILDINGS.values(): taken |= cells(x0 - 1, y0, x1 + 1, y1 + 1)
 for x0, y0, x1, y1 in HUTS.values(): taken |= cells(x0 - 1, y0, x1 + 1, y1 + 1)
 over = taken - seg_cells(WALL)                                                    # (la copa de un pino del bosque puede tapar el muro: esta delante)
@@ -100,7 +101,7 @@ items += [(y1, lambda b=b, k=k: building(*b, 3, HUT_DOORS[k])) for k, b in HUTS.
 items += [(max(y for _, y in p_), lambda p_=p_: fence_path(F, p_)) for p_ in FENCES]
 items += [(WALL[2][1], lambda: low_wall_path(F, WALL)), (TRUCK[1] + TRUCK[3] - 1, truck_at), (H, tower), (H + 1, frame)]   # (el muro, por su tramo de arriba: los pinos
 items += [(y, lambda a=a, b=b, y=y: ridge(a, b, y)) for a, b, y in RIDGES]                      #   de fuera, al sur, lo tapan)
-items += [(y, lambda x=x, y=y: pine(F, x, y)) for x, y in PINES + [PARACHUTE] + forest]
+items += [(y, lambda x=x, y=y: pine(F, x, y)) for x, y in PINES + forest] + [(PARACHUTE[1], lambda: parachute(F, *PARACHUTE))]
 for _, draw in sorted(items, key=lambda t: t[0]): draw()
 F.grass.update(snow_grass(GRASS, A))                                              # la hierba alta nevada (salvajes)
 WALK = {c for c in INSIDE | DOOR_B if c not in F.blocked}
