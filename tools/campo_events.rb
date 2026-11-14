@@ -37,6 +37,11 @@ def campo_events
   # lo que no cabe en las casetas (el autor: dentro, solo algunos; el resto, por el campo, en esquinas y recovecos)
   [[3, 24, ":GREATBALL", 2], [5, 27, ":ULTRABALL", 1], [66, 12, ":HYPERPOTION", 1], [66, 16, ":GREATBALL", 4], [65, 30, ":ULTRABALL", 1]]
     .each_with_index { |(x, y, it, q), i| ev[28 + i] = item_ball(28 + i, x, y, it, q) }
+  # en el fondo de algunos recovecos, objetos enterrados (el autor: como los ocultos de Pokemon; aqui, enterrados: se ven con las Gafas
+  # termicas o el detector y se cogen con A encima): detras de la valla, pegado al alto horno; entre los pinos de la franja de la izquierda;
+  # a la derecha de la caseta D; y junto a la explanada de la Torre B
+  [[17, 12, ":RARECANDY"], [2, 18, ":ETHER"], [65, 22, ":REVIVE"], [56, 40, ":FULLHEAL"]]
+    .each_with_index { |(x, y, it), i| ev[34 + i] = buried_item(34 + i, x, y, it) }
   campo_wolf(ev)
   ppx, ppy = CPF["parachute"]                                      # el paracaidas (su pino: el tronco, su casilla de abajo a la izquierda): despues
   ev[26] = event(26, "Paracaídas", ppx, ppy, [page(through: true),  #   del combate, se examina desde el campo y Snake llama al Coronel
