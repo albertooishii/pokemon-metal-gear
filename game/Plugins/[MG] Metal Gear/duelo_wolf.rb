@@ -37,7 +37,7 @@ module MGWolfDuel
   SEND_X, SEND_Y = 9..21, 37          # la fila de debajo de la rejilla del borde de la carretera, hasta el saliente: desde ella, mire a donde
   #                                     mire, se envia al Pokemon...
   OUT = [13, 36]                      # ...que sale en esa rejilla, en medio de la carretera
-  SHOT_SE = "Anim/PRSFX- Hydro Pump"  # (el de Disparo Certero)
+  SHOT_SE = "Anim/PRSFX- Hydro Pump"  # (el de Disparo Certero: el de tu Pokemon; los de Wolf, su estampido, como fuera de la mira: wolf.rb)
   module_function
 
   def now = System.uptime
@@ -249,7 +249,7 @@ module MGWolfDuel
 
   # el disparo de Wolf (o de su Inteleon): al Pokemon enviado
   def wolf_fire
-    pbSEPlay(SHOT_SE, 90)
+    pbSEPlay("MGS disparo", 90)
     puff(((gunner || inteleon).real_x / Game_Map::X_SUBPIXELS) + 16, (ROW * 32) + 2, Color.new(255, 255, 255, 230), 0)   # (el fogonazo)
     $game_screen.start_shake(5, 14, 10)
     hit(MGPokeRun.pokemon)
