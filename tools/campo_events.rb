@@ -66,9 +66,10 @@ def campo_wolf(ev)
   ev[BALL_EV] = event(BALL_EV, "Poké Ball de Wolf", 0, 0, [page(through: true)])
   ev[MON_EV] = event(MON_EV, "Pokémon de Snake", 0, 0, [page(through: true)])
   bx, by = CPF["wolf"][2][0] + 1, CPF["wolf"][2][1] + 2               # su cuerpo, despues, donde cae (con el pañuelo; como el Jefe DARPA en la
-  ev[BODY_EV] = event(BODY_EV, "Wolf offset(16,0)", bx, by, [page(through: true),   #   celda: dibujado media casilla a la derecha, justo
-                      page(graphic: "sniper_wolf_panuelo", dir: 2, switch: SW_WOLF_DONE)])   #   en sus dos casillas, y las dos sin paso)
-  ev[BODY_EV + 1] = event(BODY_EV + 1, "Wolf", bx + 1, by, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_WOLF_DONE)])
+  look = cmds { whisper "Snake", "Descansa, Wolf... Ya eres libre." }   #   celda: dibujado media casilla a la derecha, justo en sus dos casillas,
+  ev[BODY_EV] = event(BODY_EV, "Wolf muerta offset(16,0)", bx, by, [page(through: true),   #   las dos sin paso; al examinarla, Snake, para si)
+                      page(graphic: "sniper_wolf_panuelo", dir: 2, switch: SW_WOLF_DONE, list: look)])
+  ev[BODY_EV + 1] = event(BODY_EV + 1, "Wolf muerta", bx + 1, by, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_WOLF_DONE, list: look)])
   ev[MATE_EV] = event(MATE_EV, "Inteleon de Wolf", wx + 1, wy, [page, page(graphic: "Followers/INTELEON", dir: 2, switch: SW_HUNT), page(switch: SW_WOLF_DONE)])   # (con ella,
                                                                    #   a su derecha: wolf_campo.rb SIDE)
   entry = cmds {                                                   # (a los pocos pasos por el campo: MGWolfHunt.step)
@@ -186,6 +187,7 @@ def campo_wolf(ev)
     say "Otacon: ¿Por qué?"
     say "Snake: Nunca he derramado una lágrima."
     say "Otacon: ..."
+    script "$game_player.turn_right"; wait 10                    # (deja de mirarla: a Otacon, que esta arriba a la derecha)
     say "Snake: Iré hacia la base subterránea. No queda tiempo."
     say "Otacon: Lo sé."
     say "Snake: Ahora deberás protegerte tú mismo. No confíes en nadie."
@@ -197,8 +199,9 @@ def campo_wolf(ev)
     say "Snake: Si quieres puedes irte. Y empezar de nuevo... iniciar una nueva vida."
     move -1, [:right, :right, :right]                               # (se va, hacia la base)
     wait 10; script "$game_map.events[#{MATE_EV}].turn_right"; wait 20   # (el Inteleon le mira irse)
+    script "$game_map.events[#{OTA_EV}].turn_down"; wait 6         # (Otacon, justo encima de el: se miran)
     say "Otacon: ¡Snake! ¿Por qué luchaba ella? ¿Y por qué lucho yo? ¿Y tú por qué luchas, Snake?"
-    script "$game_player.turn_left"; wait 10
+    script "$game_player.turn_up"; wait 10
     say "Snake: Si al final salimos de esta, te lo contaré."
     say "Otacon: De acuerdo. Yo también buscaré."
     move OTA_EV, [[:opacity, 160], [:wait, 4], [:opacity, 90], [:wait, 4], [:opacity, OTA_CAMO]]   # (vuelve a ponerse el camuflaje, medio transparente
