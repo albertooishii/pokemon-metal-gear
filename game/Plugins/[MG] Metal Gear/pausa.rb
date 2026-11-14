@@ -168,10 +168,8 @@ module MGPause
                  "Pero en fin, el que hayamos acabado con su líder no significa que vayan a rendirse. Seguirán intentando lanzar esa bomba nuclear.",
                  "Snake: Tiene razón. No hay tiempo que perder.",
                  "Rápido. La base subterránea está pasada la Torre de Comunicaciones. El ascensor vuelve a funcionar otra vez, ¿no?"],
-      otacon: ["Snake, antes me he olvidado de decirte una cosa.",
-               "Había cinco prototipos de camuflaje óptico en mi laboratorio.",
-               "Si coges el que llevo puesto yo ahora, quedarán cuatro.",
-               "Snake: ¡Ey! ¡Esto no es una clase de matemáticas!"],
+      otacon: ["Snake, el ascensor ya funciona.",                       # (lo de su llamada tras el Hind; la de los trajes de camuflaje es la
+               "La entrada a la base subterránea de mantenimiento está en la parte de atrás del campo de nieve que hay delante."],   #   del ascensor)
       nastasha: ["Dios santo, has conseguido derribar el Hind...",
                  "Snake: Tú eras la que me dijo que podría hacerlo con un Stinger... Pero no pensabas que realmente pudiese, ¿no?",
                  "Al fin y al cabo, el Hind derribó dos F-16. Es difícil creer que después de eso pudiera caer ante un solo hombre... y sus Pokémon.",
