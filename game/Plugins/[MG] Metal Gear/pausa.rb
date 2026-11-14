@@ -171,7 +171,11 @@ module MGPause
       otacon: ["Snake, antes me he olvidado de decirte una cosa.",
                "Había cinco prototipos de camuflaje óptico en mi laboratorio.",
                "Si coges el que llevo puesto yo ahora, quedarán cuatro.",
-               "Snake: ¡Ey! ¡Esto no es una clase de matemáticas!"] }],
+               "Snake: ¡Ey! ¡Esto no es una clase de matemáticas!"],
+      nastasha: ["Dios santo, has conseguido derribar el Hind...",
+                 "Snake: Tú eras la que me dijo que podría hacerlo con un Stinger... Pero no pensabas que realmente pudiese, ¿no?",
+                 "Al fin y al cabo, el Hind derribó dos F-16. Es difícil creer que después de eso pudiera caer ante un solo hombre... y sus Pokémon.",
+                 "Buen trabajo, Snake."] }],
     [-> { tower_b? && $game_switches[222] }, {                          # (tras Otacon, que se queda arreglando el ascensor: el Hind espera arriba)
       campbell: [["Por lo visto Liquid realmente quiere enfrentarse a usted.",
                   "Ahora estoy mirando las imágenes de satélite digitalmente ampliadas de Mei Ling.",
@@ -185,7 +189,9 @@ module MGPause
                "Sigo oyendo el ruido de los rotores. Está sobrevolando la torre. Debe estar esperándote.",
                "Snake: Lo sé; pronto dejarás de oír ese ruido, Otacon.",
                "...Bien. Mientras tanto, arreglaré el ascensor para que lo uses luego.",
-               "Arreglaré el ascensor mientras luchas contra el Hind. Quizás tarde un poco, no tengas prisa."] }],
+               "Arreglaré el ascensor mientras luchas contra el Hind. Quizás tarde un poco, no tengas prisa."],
+      nastasha: ["Para derribar el Hind, tendrás que buscar un lugar con buena visibilidad.",
+                 "No trates de luchar en esa pasarela. Súbete al tejado, allí dispondrás de una buena visibilidad."] }],
     [-> { tower_b? && $game_switches[221] }, {                          # (la escalera destrozada: de vuelta arriba, al ascensor)
       campbell: ["La escalera está rota... mala suerte. Parece que el ascensor es el único medio para subir.",
                  "Okay, Snake, quiero que se dirija hacia arriba enseguida."],

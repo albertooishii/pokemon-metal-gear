@@ -235,11 +235,14 @@ module MGHind
     return @smoke_until = nil if now > @smoke_until
     return if now < (@smoke_at || 0)
     @smoke_at = now + 0.02
-    2.times do                                                                  # (casi todo llamas, altas, y algo de humo por encima)
+    2.times do                                                                  # (casi todo llamas, altas)
       x, y = @smoke_cx + ((rand - rand) * SMOKE_W), ROOF_Y - 4
       puff(x, y, rise: rand(110..190), life: 1.8, drift: 4, zoom: [3.0, 6.5], color: rand < 0.5 ? FLAME : FLAME_D)
-      puff(x + rand(-24..24), y - 120, rise: 150, life: 2.4, drift: 6, zoom: [3.5, 8.0], color: Color.new(96, 90, 94, 255)) if rand < 0.3
     end
+    return if rand > 0.25                                                       # (y algo de humo alrededor, de los lados por encima: no una
+    a = rand * Math::PI                                                         #   columna)
+    puff(@smoke_cx + (Math.cos(a) * SMOKE_W * 1.15), ROOF_Y - 4 - (Math.sin(a) * 175), rise: 30, life: 1.8, drift: 4, zoom: [3.0, 5.5],
+         color: Color.new(96, 90, 94, 255))
   end
 end
 
