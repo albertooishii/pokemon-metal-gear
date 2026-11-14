@@ -207,7 +207,9 @@ def special(k, ox, oy):
     def f(F, pts):
         tx, ty, tw, th = TENT; dx, dy = ox + TENT_DOOR[0], oy + TENT_DOOR[1]
         def tent():                                                             # la carpa medica (la del Helipuerto, sin nieve ni vientos: aqui dentro)
-            F.shadow((ox + tx) * A + 2, (oy + ty + th) * A - 2, (ox + tx + tw) * A + 1, 7)
+            X0, Y, X1 = (ox + tx) * A + 2, (oy + ty + th) * A - 2, (ox + tx + tw) * A + 1   # (su sombra, en el suelo: en esa fila la reja de
+            for y0_, y1_, a in ((Y, Y + 5, 100), (Y + 5, Y + 7, 45)):                       #   delante tapa a Snake, y la sombra no debe)
+                F.G[y0_:y1_, X0:X1] = (F.G[y0_:y1_, X0:X1] * (1 - (a / 255)) + (np.array((8, 12, 22)) * (a / 255))).astype(np.uint8)
             med_tent(F.R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=F.C(c), width=w),
                      (ox + tx, oy + ty, tw, th), (dx, dy), snow=False, ropes=False)
         cage(F, CAGE[0] + ox, CAGE[1] + ox, CAGE[2] + oy, CAGE[3] + oy, roof=k in (2, 4),   # la jaula: en negro (como con techo) en el 2 y el 4;
@@ -216,8 +218,8 @@ def special(k, ox, oy):
             ladder(F, ox + LADDER, oy); pts["ladder"] = [[ox + LADDER, oy + 3]]  # la escalerilla
             inner = (cells(CAGE[0] + ox + 1, CAGE[2] + oy + 1, CAGE[1] + ox - 1, CAGE[3] + oy - 1) - cells(ox + tx, oy + ty, ox + tx + tw - 1, oy + ty + th - 1)
                      ) | {(dx, CAGE[3] + oy)}                                   # (por la abertura se entra en la jaula: delante de la carpa y a sus lados;
-            F.blocked -= inner; pts["tent"] = [dx, dy]                           #   la reja de delante tapa a quien esta justo detras)
-            F.high |= {(x, CAGE[3] + oy - 1) for x in range(CAGE[0] + ox + 1, CAGE[1] + ox)}
+            F.blocked -= inner; pts["tent"] = [dx, dy]                           #   la reja de delante, de casi tres filas de alto, tapa a quien
+            F.high |= {(x, CAGE[3] + oy - k) for x in range(CAGE[0] + ox + 1, CAGE[1] + ox) for k in (1, 2)}   #   esta detras, en las dos)
             return inner
     return f
 for k, (dn, up) in STAIRS.items():
