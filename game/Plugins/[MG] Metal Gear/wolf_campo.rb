@@ -131,6 +131,34 @@ module MGWolfHunt
     shoot if k >= 1
   end
 
+  # el primer disparo (la escena de entrada, como en MGS1): lo que ve Wolf por su mira, de cerca (ZOOM): la mira busca a Snake y se le queda
+  # en el pecho, con el punto rojo del laser. Cada fotograma, la pantalla sin la mira (snap_to_bitmap), ampliada alrededor de el
+  ZOOM = 2.5
+  def scope_aim(ch, secs = 2.6)
+    w, h = Graphics.width, Graphics.height
+    vp = Viewport.new(0, 0, w, h); vp.z = 5058; view = Sprite.new(vp); view.zoom_x = view.zoom_y = ZOOM; view.x = w / 2; view.y = h / 2
+    sv = Viewport.new(0, 0, w, h); sv.z = 5060; scope = Sprite.new(sv); scope.bitmap = MGWolfDuel.scope_bitmap; scope.x = -w / 2; scope.y = -h / 2
+    dot = Sprite.new(sv); dot.bitmap = MGWolf.dot.bitmap; dot.ox = dot.oy = 4; dot.zoom_x = dot.zoom_y = 2
+    MGWolf.hide_dot; dir0 = ch.direction; ch.turn_down                       # (por su mira, Wolf, que esta delante de el, le ve de frente)
+    pbSEPlay("GUI sel cursor", 60, 60)                                      # (el clic de la mira)
+    t0 = now
+    loop do
+      k = (now - t0) / secs
+      break if k >= 1
+      drift = [1 - (k * 1.6), 0].max                                         # (la mira llega de arriba a la izquierda y se fija)
+      tx = ch.screen_x + (-46 * drift) + (Math.sin(now * 3.1) * 2 * drift); ty = ch.screen_y - 24 + (-30 * drift) + (Math.cos(now * 2.3) * 2 * drift)
+      vp.visible = sv.visible = false; snap = Graphics.snap_to_bitmap; vp.visible = sv.visible = true
+      view.bitmap&.dispose; view.bitmap = snap; view.ox = tx; view.oy = ty
+      bob = k < 0.6 ? (1 - Math.cos(k / 0.6 * Math::PI * 3)) / 2 : 0.55    # (el punto le recorre y se queda en el corazon)
+      dot.x = w / 2 + ((ch.screen_x - tx) * ZOOM) + rand(-1..1); dot.y = h / 2 + ((ch.screen_y - 30 + (14 * bob) - ty) * ZOOM) + rand(-1..1)
+      Graphics.update; Input.update; pbUpdateSceneMap
+    end
+  ensure
+    ch.send(:"turn_#{{ 2 => "down", 4 => "left", 6 => "right", 8 => "up" }[dir0]}") if dir0
+    view&.bitmap&.dispose; [view, scope, dot].each { |s| s&.dispose }; scope&.bitmap&.dispose
+    vp&.dispose; sv&.dispose
+  end
+
   def shoot
     @busy = true; @t0 = @aim = nil
     MGWolf.hide_dot; @beam.visible = false

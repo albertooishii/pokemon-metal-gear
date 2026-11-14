@@ -286,12 +286,11 @@ module MGWolfDuel
   #-----------------------------------------------------------------------------
   # La mira (un circulo con su reticula; lo de fuera, negro); los efectos (vaho, fogonazo, polvo,
   # proyectil, destello), en la capa del mapa, bajo la mira
-  def build
-    dispose
+  # el dibujo de la mira: el doble de la pantalla, con el centro en (ancho, alto) (para moverla sin que se vea su borde); tambien la del
+  # primer disparo de Wolf en el campo nevado (wolf_campo.rb)
+  def scope_bitmap
     w, h = Graphics.width, Graphics.height
-    @vp = Viewport.new(0, 0, w, h); @vp.z = 5060
-    @scope = Sprite.new(@vp); @scope.bitmap = Bitmap.new(w * 2, h * 2)
-    b = @scope.bitmap; cx, cy = w, h; black = Color.new(6, 8, 10); rim = Color.new(28, 32, 36); line = Color.new(12, 16, 20, 220)
+    b = Bitmap.new(w * 2, h * 2); cx, cy = w, h; black = Color.new(6, 8, 10); rim = Color.new(28, 32, 36); line = Color.new(12, 16, 20, 220)
     (0...(h * 2)).step(2) do |y|                                           # (de dos en dos: pixeles de arte)
       d = (y + 1 - cy).abs
       if d >= R
@@ -306,6 +305,14 @@ module MGWolfDuel
     b.fill_rect(cx - 1, cy - R, 2, R - 10, line); b.fill_rect(cx - 1, cy + 10, 2, R - 10, line)
     [-1, 1].each { |s| [36, 72].each { |k| b.fill_rect(cx + (s * k) - 1, cy - 6, 2, 12, line); b.fill_rect(cx - 6, cy + (s * k) - 1, 12, 2, line) } }
     b.fill_rect(cx - 1, cy - 1, 2, 2, Color.new(200, 40, 30))             # (el punto rojo del centro)
+    b
+  end
+
+  def build
+    dispose
+    w, h = Graphics.width, Graphics.height
+    @vp = Viewport.new(0, 0, w, h); @vp.z = 5060
+    @scope = Sprite.new(@vp); @scope.bitmap = scope_bitmap
     mv = Spriteset_Map.viewport
     @trace = Sprite.new(mv); @trace.bitmap = Bitmap.new(w, h); @trace.z = 3000
     @star = Sprite.new(mv); @star.bitmap = Bitmap.new(22, 22); @star.ox = @star.oy = 11; @star.z = 3001
