@@ -97,3 +97,33 @@ def snow_building(F, x0, y0, x1, y1, wall=4):
     R(X0, Y1 - 3, X1, Y1, "#272c35"); R(X0, y0 * 16, X0 + 1, Y1, "#20252d")      # su pie y la arista de la izquierda
     for x in range(x0, x1 + 1): F.shadow(x * 16, Y1, (x + 1) * 16)
     F.blocked |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+
+# muro bajo de hormigon con nieve encima (el patio del camion del campo nevado), que dobla esquinas: pts, sus casillas de vuelta en orden.
+# De frente: su tapa con nieve y su cara, en sombra; de lado: su tapa (una franja de 8 px). En cada esquina las tapas se juntan (el tramo de
+# frente llega hasta el borde de fuera del de lado) y la cara de frente se corta donde sigue el de lado; los extremos sueltos, su cara
+def low_wall_path(F, pts):
+    R, A = F.R, 16; mix = lambda a, b, f: tuple(int(p * (1 - f) + q * f) for p, q in zip(hexc(a), hexc(b)))
+    segs = list(zip(pts, pts[1:])); sides = [((a, b) if a[1] < b[1] else (b, a)) for a, b in segs if a[0] == b[0]]
+    side_x = lambda x: x * A + 1                                                 # (la franja de lado: x*A+1 .. +9)
+    def front(a, b):
+        (x0, y), (x1, _) = sorted((a, b)); Y = y * A
+        X0 = side_x(x0) if any(x0 == s[0][0] and y in (s[0][1], s[1][1]) for s in sides) else x0 * A
+        X1 = side_x(x1) + 8 if any(x1 == s[0][0] and y in (s[0][1], s[1][1]) for s in sides) else (x1 + 1) * A
+        R(X0, Y + 2, X1, Y + 7, "#e3eaf3"); R(X0, Y + 7, X1, Y + 8, "#b9c5d6")
+        for k, yy in enumerate(range(Y + 8, Y + A)): R(X0, yy, X1, yy + 1, mix("#7a8392", "#545d6b", k / (A - 9)))
+        for xe, sg in ((X0, 1), (X1, -1)):                                       # (sus extremos: la arista)
+            R(min(xe, xe + sg), Y + 2, max(xe, xe + sg), Y + A, "#4b5462")
+        F.shadow(X0, Y + A, X1, h=4); F.blocked |= {(x, y) for x in range(x0, x1 + 1)}
+    def side(t, b):
+        x, (y0, y1) = t[0], (t[1], b[1]); X = side_x(x)
+        fronts_y = {p[1] for a, b2 in segs if a[1] == b2[1] for p in (a, b2) if p[0] == x}
+        Ya = y0 * A + 2 if y0 in fronts_y else y0 * A                            # (desde la tapa del de frente, o desde arriba)
+        Yb = y1 * A + 2 if y1 in fronts_y else (y1 + 1) * A - 7                  # (hasta su tapa, o su cara al sur)
+        R(X, Ya, X + 8, Yb, "#e3eaf3"); R(X + 6, Ya, X + 8, Yb, "#b9c5d6"); R(X - 1, Ya, X, Yb, "#4b5462"); R(X + 8, Ya, X + 9, Yb, "#4b5462")
+        if y1 not in fronts_y:                                                   # (el extremo suelto, al sur: su cara)
+            for k, yy in enumerate(range(Yb, Yb + 7)): R(X - 1, yy, X + 9, yy + 1, mix("#7a8392", "#545d6b", k / 6))
+            F.shadow(X - 1, Yb + 7, X + 9, h=4)
+        F.blocked |= {(x, y) for y in range(y0, y1 + 1)}
+    for a, b in segs:
+        if a[1] == b[1]: front(a, b)
+    for t, b in sides: side(t, b)

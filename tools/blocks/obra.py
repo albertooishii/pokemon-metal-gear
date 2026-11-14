@@ -108,3 +108,38 @@ def fence(F, x, y, w=2, h=26):
     _rust(F, X0 + 1, Y0 + 1, X1 - 1, Y0 + 2, w, x + y); _rust(F, X0 + 1, Y1 - 2, X1 - 1, Y1 - 1, w, x * 3 + y)
     F.shadow(X0, Y1 + 3, X1, h=4)
     F.block(x, y, w, 1); F.high |= {(x + i, y - 1) for i in range(w)}
+
+def fence_side(F, X, Ya, Yb, posts):                                           # la valla de lado (de norte a sur): la reja de rombos en una
+    for yy in range(Ya, Yb):                                                    #   franja estrecha (X..X+6) entre sus dos largueros, de Ya a Yb
+        for xx in range(X + 1, X + 6):                                          #   (px), y sus postes (las y de su remate) con su remate
+            if (xx + yy) % 4 == 0 or (xx - yy) % 4 == 0: F.R(xx, yy, xx + 1, yy + 1, "#8a8f86")
+    F.R(X, Ya, X + 1, Yb, "#c9cdc2"); F.R(X + 6, Ya, X + 7, Yb, "#5d625a")
+    for Yp in posts:
+        F.R(X - 1, Yp, X + 8, Yp + 6, "#7d8278"); F.R(X - 1, Yp, X + 8, Yp + 2, "#c9cdc2"); F.R(X - 1, Yp + 5, X + 8, Yp + 6, "#4c5149")
+    F.shadow(X + 7, Ya + 4, X + 10, h=4)
+
+def fence_path(F, pts, h=26):
+    """una valla de reja que dobla esquinas: pts, sus casillas de vuelta en orden (tramos rectos, de frente o de lado). En cada esquina
+    comparten el poste: el tramo de lado acaba (o sale) en el poste del extremo del de frente, a su altura (sobre su larguero de arriba,
+    o desde su pie). Lo de lado que queda detras de una esquina se dibuja antes; lo de delante, despues"""
+    segs = list(zip(pts, pts[1:])); fronts, sides = [], []
+    for (ax, ay), (bx, by) in segs:
+        (fronts if ay == by else sides).append(((ax, ay), (bx, by)))
+    def corner_x(c):                                                            # el poste de la esquina c en un tramo de frente (su centro)
+        for (ax, ay), (bx, by) in fronts:
+            if c in ((ax, ay), (bx, by)): return (min(ax, bx) * A + 2) if c[0] == min(ax, bx) else ((max(ax, bx) + 1) * A - 3)
+    def side(seg, after):
+        (ax, ay), (bx, by) = seg; x, y0, y1 = ax, min(ay, by), max(ay, by)
+        top_c, bot_c = (x, y0), (x, y1)
+        top_front, bot_front = corner_x(top_c) is not None, corner_x(bot_c) is not None
+        if after != top_front: return                                           # (detras de una esquina: antes del tramo de frente)
+        X = (corner_x(top_c) if top_front else corner_x(bot_c) if bot_front else x * A + 8) - 3
+        Ya = (y0 + 1) * A - 3 if top_front else y0 * A - h + 8                  # (sale del pie del poste, o sube su altura)
+        Yb = (y1 + 1) * A - 3 - h + 3 if bot_front else (y1 + 1) * A - 3        # (acaba en el larguero de arriba, o en su pie)
+        rows = range(y0 + (1 if top_front else 0), y1 + (0 if bot_front else 1))
+        posts = [((r + 1) * A - 9) for r in rows if r > y0 or not top_front][:-1 if bot_front else None] + ([] if top_front else [Ya])
+        fence_side(F, X, Ya, Yb, posts)
+        F.blocked |= {(x, r) for r in rows}; F.high |= {(x, y0 - 1)}
+    for seg in sides: side(seg, False)
+    for (ax, ay), (bx, by) in fronts: fence(F, min(ax, bx), ay, abs(bx - ax) + 1, h)
+    for seg in sides: side(seg, True)
