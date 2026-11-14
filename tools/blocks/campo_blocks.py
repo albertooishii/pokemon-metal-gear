@@ -21,15 +21,15 @@ from paintlib import rng
 W, H = 70, 42
 # =============================== EL PLANO (en casillas del mapa) ===============================
 YARD = cells(5, 13, 57, 36)                                                     # el recinto: la nieve que se pisa
-GAPS_N = cells(5, 13, 17, 13) | cells(27, 11, 31, 12) | cells(39, 11, 43, 12) | cells(52, 11, 57, 12)   # hasta la valla del norte, entre edificios
+GAPS_N = cells(5, 13, 17, 13) | cells(27, 11, 57, 12)                          # hasta la valla del norte y las fachadas de los edificios
 OUT_SW = cells(5, 29, 22, 36)                                                   # fuera del muro del camion (abajo a la izquierda)...
 TRUCK_YARD = cells(12, 21, 22, 31)                                              # ...menos el patio del camion
-BUILDINGS = {"horno": (18, 7, 26, 14, 4), "almacen": (32, 7, 38, 13, 4), "base": (44, 5, 51, 11, 4)}   # x0, y0, x1, y1, filas de pared
-DOORS = {"horno": (20, 14, 6), "almacen": (35, 13, 7), "base": (47, 11, 6)}     # (x, fila del pie, nivel de la tarjeta)
+BUILDINGS = {"horno": (18, 5, 26, 12, 4), "almacen": (32, 5, 38, 11, 4), "base": (44, 4, 51, 10, 4)}   # x0, y0, x1, y1, filas de pared
+DOORS = {"horno": (20, 12, 6), "almacen": (35, 11, 7), "base": (47, 10, 6)}     # (x, fila del pie, nivel de la tarjeta)
 HUTS = {"a": (4, 14, 10, 20), "b": (9, 22, 15, 28), "c": (58, 13, 64, 20), "d": (57, 22, 63, 28)}   # las casetas (mas adelante, por dentro)
 HUT_DOORS = {"a": (7, 20, 6), "b": (12, 28, 1), "c": (61, 20, 6), "d": (60, 28, 6)}   # sus puertas (en medio)
 FENCES = [[(4, 12), (17, 12)], [(27, 10), (31, 10)], [(39, 10), (43, 10)], [(52, 10), (58, 10), (58, 15)],   # la valla (recorridos: sus
-          [(4, 21), (4, 29), (10, 29)], [(57, 29), (57, 37), (38, 37)]]          #   esquinas en orden; obra.fence_path)
+          [(4, 21), (4, 29), (10, 29)]]                                         #   esquinas en orden; obra.fence_path)
 WALL = [(11, 29), (11, 31), (23, 31), (23, 37), (34, 37)]                       # el muro bajo del patio del camion (nieve.low_wall_path)
 TRUCK = (18, 25, 3, 5)                                                           # x, y, ancho, alto (la caja; el capo asoma arriba)
 ENTRY = 36                                                                        # la llegada de la Torre B: un camino que sale por abajo (MGS1: su puerta
@@ -38,7 +38,7 @@ RIDGES = [(20, 24, 22), (25, 29, 21), (30, 33, 22), (34, 37, 21), (38, 41, 20), 
 GRASS = cells(25, 28, 31, 31) | cells(43, 21, 48, 23) | cells(6, 22, 7, 27)      # hierba alta nevada (salvajes)
 PINES = [(13, 17), (16, 17), (19, 17), (24, 17), (27, 18), (30, 16), (42, 16), (46, 16), (49, 17), (52, 16), (55, 15), (13, 20),
          (55, 26), (50, 29), (52, 29), (28, 36)]                                # los del recinto (tronco: abajo a la izquierda)
-WOLF = [(42, 15), (16, 16), (47, 12)]                                           # sus escondites (tras su pino) y, el tercero, acorralada
+WOLF = [(42, 15), (16, 16), (47, 11)]                                           # sus escondites (tras su pino) y, el tercero, acorralada
 PARACHUTE = (65, 26)                                                              # el pino del paracaidas, fuera de la valla
 
 F = Floor(W, H); R = F.R
