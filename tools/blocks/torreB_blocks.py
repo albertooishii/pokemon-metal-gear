@@ -11,8 +11,9 @@
     parte alta esta bloqueado"; las cajas son un evento: Graphics/Characters/tb_cajas.png, con --install).
   - Los pisos, como los de la A (planta baja y pisos 1 a 5; la pasarela, en el 3 en las dos): torreb_pisos, el 1, el 2, el 4 y el 5 en un
     mapa, en una cuadricula de 2x2, sin laberintos (ya no hay soldados de los que esconderse: salvajes, game/PBS/encounters.txt). En el 1,
-    la escalera que baja, destrozada (a la planta baja se llega en ascensor); en el 5, la carpa medica del Helipuerto contra el fondo, con
-    el descanso dentro (mapa 107, interiors.py), y la escalerilla a la caseta de la azotea, que esta en el hueco de la derecha.
+    la escalera que baja, destrozada (a la planta baja se llega en ascensor); en el 5, donde ya no llega el ascensor (sin hueco), la carpa
+    medica del Helipuerto dentro de la jaula, con una abertura en la reja delante de su entrada y el descanso dentro (mapa 107,
+    interiors.py), y la escalerilla a la caseta de la azotea, que esta en el hueco de la derecha.
 Salida en work/blocks/torreb_*. Uso: python3 tools/blocks/torreB_blocks.py [--install] [--ascii]"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
@@ -34,17 +35,19 @@ CAGE_H = 40                                                                     
 CABIN_Y = 26                                                                    # (en el 1, el de la escalera rota, a que altura del hueco se ve el techo
                                                                                 #   de la cabina, parada abajo, cuando Liquid baja el ascensor)
 BLACK = (11, 14, 18)                                                            # (el negro de las mascaras de sala: salas.rb, VOID)
-def cage(F, cx0, cx1, cy0, cy1, roof=False):
+def cage(F, cx0, cx1, cy0, cy1, roof=False, inside=None, gap=None):
     """la jaula del hueco del ascensor (MGS1), como la de un montacargas: malla de acero en un marco de tubo, de CAGE_H px de alto, alrededor
     del rectangulo de casillas (cx0, cx1, cy0, cy1) que rodea el hueco. En 3/4, como las vallas de B/N: el panel de atras (se ve por encima
     de su fila), los laterales de canto (sus postes) y el de delante, por encima del hueco (se ve el hueco a traves); su sombra, delante.
     Se bloquea entera; por detras se pasa, tapado por ella (F.high). Desde fuera no se ve lo de dentro, como si tuviera techo: en negro,
-    entre sus tubos de arriba y sus postes. roof: pintado en el mapa (los pisos 2, 4 y 5: no se entra); en la planta de la pasarela lo pone
+    entre sus tubos de arriba y sus postes. roof: pintado en el mapa (los pisos 2 y 4: no se entra); en la planta de la pasarela lo pone
     la mascara de sala (MGRoomMask, salas.rb: desde la cabina se ve); en el piso 1, el de abajo del todo, se ve el hueco. Devuelve el
-    rectangulo del techo (px)"""
+    rectangulo del techo (px). inside: lo que va dentro (dibujado entre la reja de atras y la de delante: la carpa del piso 5, donde ya no
+    llega el ascensor); gap: (x0, x1) px de una abertura en la de delante, con un poste a cada lado (para entrar)"""
     R = F.R; X0, X1 = cx0 * A + 3, (cx1 + 1) * A - 3; Yb, Yf = cy0 * A + 6, (cy1 + 1) * A - 2
-    def panel(yb, wire, tint, bar_lite, bar_mid, bar_dark):                     # un panel de frente: la malla de alambre en rombo (lo de detras, algo
+    def panel(yb, wire, tint, bar_lite, bar_mid, bar_dark, gap=None):           # un panel de frente: la malla de alambre en rombo (lo de detras, algo
         top = yb - CAGE_H                                                       #   en sombra a traves de ella) y los tubos de arriba, en medio y abajo
+        before = np.array(F.obj)                                                #   (gap: sin nada en esas columnas)
         mx0, mx1, my0, my1 = X0 + 3, X1 - 3, top + 3, yb - 2
         F.obj.alpha_composite(Image.new("RGBA", (mx1 - mx0, my1 - my0), tint), (mx0, my0))
         a = np.array(F.obj)
@@ -57,14 +60,20 @@ def cage(F, cx0, cx1, cy0, cy1, roof=False):
         R(X0, yb - 2, X1, yb, bar_dark)                                                                             # (abajo, el pie)
         n = max(1, round((X1 - X0) / 40))                                                                           # (montantes, repartidos)
         for k in range(1, n):
-            xx_ = X0 + round(k * (X1 - X0) / n) - 1; R(xx_, top + 3, xx_ + 2, yb - 2, bar_mid); R(xx_, top + 3, xx_ + 1, yb - 2, bar_lite)
+            xx_ = X0 + round(k * (X1 - X0) / n) - 1
+            if not (gap and gap[0] - 3 <= xx_ < gap[1] + 1): R(xx_, top + 3, xx_ + 2, yb - 2, bar_mid); R(xx_, top + 3, xx_ + 1, yb - 2, bar_lite)
+        if gap:                                                                 # la abertura: lo de antes en sus columnas, y un poste a cada lado
+            a = np.array(F.obj); a[top:yb, gap[0]:gap[1]] = before[top:yb, gap[0]:gap[1]]; F.obj.paste(Image.fromarray(a))
+            for gx, lite in ((gap[0] - 3, True), (gap[1], False)):
+                R(gx, top, gx + 3, yb, bar_mid); R(gx + (0 if lite else 2), top, gx + (1 if lite else 3), yb, bar_lite if lite else bar_dark)
     panel(Yb, hexc("#5d6777"), (8, 12, 22, 115), "#8f9aaa", "#5d6777", "#3a414d")   # el de atras (mas oscuro: mira hacia abajo, en sombra)
     for xx, lite in ((X0, True), (X1 - 3, False)):                             # los laterales, de canto: sus postes, de arriba atras a abajo delante
         R(xx, Yb - CAGE_H, xx + 3, Yf, "#5d6777"); R(xx + (0 if lite else 2), Yb - CAGE_H, xx + (1 if lite else 3), Yf, "#8f9aaa" if lite else "#3a414d")
     top = (X0 + 3, Yb - CAGE_H + 3, X1 - 3, Yf - CAGE_H)                       # el techo: del tubo de arriba de atras al de delante, entre los postes
     if roof:                                                                    # (en negro; tambien lo de la barandilla de dentro)
         F.obj.paste(BLACK + (255,), top); ImageDraw.Draw(F.front).rectangle((top[0], top[1], top[2] - 1, top[3] - 1), fill=(0, 0, 0, 0))
-    panel(Yf, hexc("#7c8797"), (8, 12, 22, 75), "#b4bfcd", "#76808e", "#454d5b")   # el de delante (encima del hueco)
+    if inside: inside()
+    panel(Yf, hexc("#7c8797"), (8, 12, 22, 75), "#b4bfcd", "#76808e", "#454d5b", gap)   # el de delante (encima del hueco)
     F.shadow(X0, Yf, X1, 6)
     F.blocked |= cells(cx0, cy0, cx1, cy1)
     F.high |= {(x, y) for x in range(cx0, cx1 + 1) for y in range(cy0 - 3, cy0)}   # (lo de atras sube hasta tres filas por encima)
@@ -158,7 +167,8 @@ ORIGIN = {1: (0, 0), 2: (1, 0), 4: (0, 1), 5: (1, 1)}                          #
 STAIRS = {1: ("l", "r"), 2: ("r", "l"), 4: ("r", "l"), 5: ("l", None)}          # piso -> (la que baja, la que sube)
 SX = {"l": 1, "r": 17}
 LADDER = 5                                                                      # la escalerilla del 5 (junto a la escalera que baja)
-TENT, TENT_DOOR = (15, 3, 5, 4), (17, 6)                                        # la carpa del 5 (x, y, ancho, alto; su entrada), contra el fondo
+TENT = (8, 8, 5, 4)                                                             # la carpa del 5 (x, y, ancho, alto), dentro de la jaula (ahi ya no llega el
+TENT_DOOR = (TENT[0] + 2, TENT[1] + TENT[3] - 1)                                #   ascensor: sin hueco); su entrada, en medio, con su abertura en la reja
 DECOR = {1: [("steel", 4, 3, 2), ("drum", 17, 13)], 2: [("ammo", 14, 3, 2), ("drum", 2, 13)], 4: [("steel", 15, 3, 2), ("ammo", 4, 3, 2)],   # (fuera de lo alto
          5: [("drum", 2, 13)]}                                                                                                          #   de la jaula)
 
@@ -194,19 +204,21 @@ F = Floor(W2, H2); R = F.R
 WALK, PTS = set(), {}
 def special(k, ox, oy):
     def f(F, pts):
-        cage(F, CAGE[0] + ox, CAGE[1] + ox, CAGE[2] + oy, CAGE[3] + oy, roof=k != 1)   # la jaula del hueco: en negro, menos en el piso 1, el de abajo
-        if k == 5:                                                              # la escalerilla y la carpa medica (la del Helipuerto, sin nieve
-            ladder(F, ox + LADDER, oy); pts["ladder"] = [[ox + LADDER, oy + 3]] #   ni vientos: aqui dentro no hacen falta)
-            tx, ty, tw, th = TENT
+        tx, ty, tw, th = TENT; dx, dy = ox + TENT_DOOR[0], oy + TENT_DOOR[1]
+        def tent():                                                             # la carpa medica (la del Helipuerto, sin nieve ni vientos: aqui dentro)
             F.shadow((ox + tx) * A + 2, (oy + ty + th) * A - 2, (ox + tx + tw) * A + 1, 7)
             med_tent(F.R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=F.C(c), width=w),
-                     (ox + tx, oy + ty, tw, th), (ox + TENT_DOOR[0], oy + TENT_DOOR[1]), snow=False, ropes=False)
-            F.block(ox + tx, oy + ty, tw, th)
-            pts["tent"] = [ox + TENT_DOOR[0], oy + TENT_DOOR[1]]
+                     (ox + tx, oy + ty, tw, th), (dx, dy), snow=False, ropes=False)
+        cage(F, CAGE[0] + ox, CAGE[1] + ox, CAGE[2] + oy, CAGE[3] + oy, roof=k in (2, 4),   # la jaula: en negro (como con techo) en el 2 y el 4;
+             inside=tent if k == 5 else None, gap=(dx * A, (dx + 1) * A) if k == 5 else None)   #   en el 1 se ve el hueco; en el 5, la carpa dentro
+        if k == 5:
+            ladder(F, ox + LADDER, oy); pts["ladder"] = [[ox + LADDER, oy + 3]]  # la escalerilla
+            F.blocked.discard((dx, dy + 1)); pts["tent"] = [dx, dy]              # (por la abertura se llega a la entrada de la carpa)
+            return {(dx, dy + 1)}
     return f
 for k, (dn, up) in STAIRS.items():
     ox, oy = ORIGIN[k][0] * (FW + GAP), ORIGIN[k][1] * (FH + GAP)
-    walk, PTS[k] = stair_floor(F, ox, oy, PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy))
+    walk, PTS[k] = stair_floor(F, ox, oy, None if k == 5 else PIT, DECOR[k], None if k == 1 else SX[dn], up and SX[up], k + 10, special(k, ox, oy))
     if k == 1:                                                                  # la que baja, destrozada (se mira desde delante, mirando arriba)
         broken_down(F, ox + SX[dn], oy + 3); PTS[k]["broken"] = [[ox + SX[dn] + i, oy + 6] for i in range(3)]
         walk -= cells(ox + SX[dn], oy + 3, ox + SX[dn] + 2, oy + 5)

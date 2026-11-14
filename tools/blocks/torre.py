@@ -140,22 +140,23 @@ def hatch(F, hx, hy):
 
 def stair_floor(F, ox, oy, pit, pieces, dn, up, seed, special=None):
     """un piso de la escalera (21x18, con su esquina en ox, oy), como la Torre Pokemon de Anil: suelo de rejilla, el muro del fondo, los
-    laterales y el de abajo; el hueco del montacargas (pit: x0, x1, y0, y1 en el piso) con su barandilla; el laberinto de obra (pieces,
+    laterales y el de abajo; el hueco del montacargas (pit: x0, x1, y0, y1 en el piso; None, sin el) con su barandilla; el laberinto de obra (pieces,
     ver maze); lo propio del piso (special(F, pts): devuelve las casillas de suelo que anade) y las escaleras contra el fondo: la que baja
     (columna dn) y la que sube (columna up; sin ella, None). Devuelve las casillas que se pisan y sus puntos (origin, down/up: las
     casillas de cada escalera; from_down/from_up: donde se llega delante de cada una)"""
-    px0, px1, py0, py1 = pit
     FLOOR = cells(ox + 1, oy + 3, ox + 19, oy + 16)
     F.paint(FLOOR, GRATE); F.face(ox + 1, ox + 19, oy + 2, "steel", top=False)
     F.caps([(ox, ox, oy, oy + 16), (ox + 20, ox + 20, oy, oy + 16)]); bottom_wall(F, ox, ox + 20, oy + 17)   # (los laterales acaban en el de abajo)
     F.blocked |= cells(ox + 1, oy, ox + 19, oy + 2)
-    sx0, sy0 = (px0 + ox) * A, (py0 + oy) * A                                   # el hueco del montacargas
-    shaft(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A, seed)
-    rails_ring(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A); F.blocked |= cells(px0 + ox, py0 + oy, px1 + ox, py1 + oy)
+    hole = set()
+    if pit:                                                                     # el hueco del montacargas
+        px0, px1, py0, py1 = pit; sx0, sy0 = (px0 + ox) * A, (py0 + oy) * A; hole = cells(px0 + ox, py0 + oy, px1 + ox, py1 + oy)
+        shaft(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A, seed)
+        rails_ring(F, sx0, sx0 + (px1 - px0 + 1) * A, sy0, sy0 + (py1 - py0 + 1) * A); F.blocked |= hole
     maze(F, pieces, ox, oy)
     pts = {"origin": [ox, oy]}
     FLOOR |= (special and special(F, pts)) or set()
-    cast_on(F, FLOOR - cells(px0 + ox, py0 + oy, px1 + ox, py1 + oy))
+    cast_on(F, FLOOR - hole)
     stairs = []
     if dn is not None:
         down = put_down(F, ox + dn, oy + 3); pts["down"] = down; stairs += down
