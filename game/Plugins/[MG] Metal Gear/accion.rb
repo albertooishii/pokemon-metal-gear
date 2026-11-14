@@ -16,7 +16,16 @@ module MGAction
 
   def front = [$game_player.x + ($game_player.direction == 6 ? 1 : $game_player.direction == 4 ? -1 : 0),
                $game_player.y + ($game_player.direction == 2 ? 1 : $game_player.direction == 8 ? -1 : 0)]
-  def events_in_front = (fx, fy = front; $game_map.events.values.select { |e| e.x == fx && e.y == fy && MGLevel.same?($game_player, e) })
+  def events_in_front = (fx, fy = front; $game_map.events.values.select { |e| e.x == fx && e.y == fy && MGLevel.same?($game_player, e) && !across_fence?(e) })
+
+  # entre Snake y lo que tiene delante, un borde que no se cruza (una valla de lado: los bits de paso de su casilla hacia donde mira): un
+  # objeto del otro lado no se coge (el autor), ni sale su aviso. Solo los objetos: lo que se usa a traves de un borde (la barandilla que se
+  # salta) sigue igual
+  def fenced_front?
+    p = $game_player; bit = { 2 => 1, 4 => 2, 6 => 4, 8 => 8 }[p.direction]; m = $game_map
+    [0, 1, 2].any? { |l| (t = m.data[p.x, p.y, l].to_i) > 0 && (m.passages[t] & 0x0f) != 0x0f && (m.passages[t] & bit) != 0 }
+  end
+  def across_fence?(ev) = ev.name.start_with?("Item", "Vial") && fenced_front?
 
   # Guardia al que se puede estrangular: delante de Snake, de espaldas (mirando hacia donde mira Snake) y sin verle,
   # o dormido / aturdido (por cualquier lado). Desde un hueco donde no le ven ni pegado (bajo una persiana, en un
@@ -149,6 +158,8 @@ class Game_Player
   alias __mg_action_there check_event_trigger_there unless method_defined?(:__mg_action_there) || private_method_defined?(:__mg_action_there)
   def check_event_trigger_there(triggers)
     MGAction.pressed_a = true
+    fx, fy = MGAction.front
+    return false if $game_map.events.values.any? { |e| e.x == fx && e.y == fy && MGAction.across_fence?(e) }   # (un objeto al otro lado de una valla)
     h = !$game_system.map_interpreter.running? && MGAction.here_event
     return (h.start; true) if h && [h.x, h.y] != [@x, @y]                     # (tumbado, la rejilla de delante)
     __mg_action_there(triggers)
