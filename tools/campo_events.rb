@@ -35,7 +35,7 @@ def campo_events
   ev[23] = item_ball(23, 12, 21, ":PARALYZEHEAL")                 # (MGS1: Diazepam, entre las casetas de la izquierda)
   ev[24] = buried_item(24, 36, 30, ":TM14")                       # la MT14 Ventisca, enterrada en la nieve (gafas termicas, detector)
   # lo que no cabe en las casetas (el autor: dentro, solo algunos; el resto, por el campo, en esquinas y recovecos)
-  [[3, 24, ":GREATBALL", 2], [5, 27, ":ULTRABALL", 1], [66, 12, ":HYPERPOTION", 1], [66, 16, ":GREATBALL", 4], [65, 30, ":ULTRABALL", 1]]
+  [[3, 24, ":GREATBALL", 2], [4, 27, ":ULTRABALL", 1], [66, 12, ":HYPERPOTION", 1], [66, 16, ":GREATBALL", 4], [65, 30, ":ULTRABALL", 1]]
     .each_with_index { |(x, y, it, q), i| ev[28 + i] = item_ball(28 + i, x, y, it, q) }
   # en el fondo de algunos recovecos, objetos enterrados (el autor: como los ocultos de Pokemon; aqui, enterrados: se ven con las Gafas
   # termicas o el detector y se cogen con A encima): detras de la valla, pegado al alto horno; entre los pinos de la franja de la izquierda;

@@ -44,7 +44,7 @@ FRAME = (41, 53)                                                                
 BEAMS = (33, 37)                                                                  #   la derecha de la puerta al final de la torre) y las filas de sus vigas
                                                                                   #   (la de arriba y la de en medio, con las de A entre ellas)
 RIDGES = [(20, 24, 22), (25, 29, 21), (30, 33, 22), (34, 37, 21), (38, 41, 20), (42, 46, 19)]   # lomas (x0, x1, fila)
-GRASS = cells(25, 28, 31, 31) | cells(43, 21, 48, 23) | cells(6, 22, 7, 27)      # hierba alta nevada (salvajes)
+GRASS = cells(25, 28, 31, 31) | cells(43, 21, 48, 23) | cells(5, 22, 7, 27)      # hierba alta nevada (salvajes)
 PINES = [(13, 17), (16, 17), (19, 17), (24, 17), (27, 18), (30, 16), (42, 16), (46, 16), (49, 17), (52, 16), (55, 15), (13, 20),
          (55, 26), (50, 29), (52, 29), (28, 36)]                                # los del recinto (tronco: abajo a la izquierda)
 PINES += [(x, 26) for x in (24, 27, 30, 33, 39, 42, 45, 48, 51)] + [(x, 32) for x in (34, 41, 44, 47, 50)]   # y dos hileras de mas (el autor,
@@ -119,8 +119,16 @@ items += [(y, lambda x=x, y=y: pine(F, x, y)) for x, y in PINES + forest] + [(PA
 for _, draw in sorted(items, key=lambda t: t[0]): draw()
 # las casetas, como todo lo que se ve en perspectiva: su base no se pisa; lo de arriba de su dibujo (lo que sube su pared), si, por detras,
 # tapando a Snake (el autor: como en todos los escenarios; Floor.rise, la prioridad); sin cruzar la valla que baja hasta la caseta C
-hut_rise = set().union(*(cells(x0, y0, x1, y0 + HUT_WALL - 1) for x0, y0, x1, y1 in HUTS.values())) - set().union(*(seg_cells(p_) for p_ in FENCES))
+hut_rise = set().union(*(cells(x0, y0, x1, y0 + HUT_WALL - 1) for x0, y0, x1, y1 in HUTS.values()))
 F.blocked -= hut_rise; F.high |= hut_rise
+# los tramos de arriba abajo de las vallas se dibujan en un borde de su casilla (obra.fence_path): el resto es nieve y se pisa; solo no se
+# cruza ese borde (el autor). La de la caseta B, en su borde izquierdo; la que baja a la caseta C, en el derecho (tambien por detras de ella)
+VSIDE = {(4, y): 2 for y in range(21, 29)} | {(58, y): 4 for y in range(11, 16)}   # casilla -> el lado que no se cruza (2: izquierda, 4: derecha)
+F.blocked -= set(VSIDE)
+for c, bit in VSIDE.items(): F.edge_bits[c] = F.edge_bits.get(c, 0) | bit
+behind_h = set().union(*(cells(min(a[0], b[0]), a[1] - 2, max(a[0], b[0]), a[1] - 1) for p_ in FENCES for a, b in zip(p_, p_[1:]) if a[1] == b[1]))
+F.high -= set(VSIDE) - hut_rise - behind_h                                        # (Snake, a su lado, la tapa a ella, no al reves (el autor);
+#                                                                                 si, detras de una caseta o de una valla de frente)
 F.grass.update(snow_grass(GRASS, A))                                              # la hierba alta nevada (salvajes)
 # fuera del recinto, la nieve que queda libre hasta el bosque, desde el recinto (el autor: el tope, los pinos; sin meterse bajo las copas
 # del bosque, ni en las casetas y edificios): a los lados de las casetas, detras de ellas y de la valla, junto a la Torre B... Lo que tapa
