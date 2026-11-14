@@ -9,7 +9,7 @@
 #     llamada de Otacon y Wolf, que se mete en el codec), la caza (wolf_campo.rb: encontrarla tres veces) y, acorralada, el combate.
 require_relative "torreB_events"          # TORRE_B_PASILLO, TBPS, CAMPO, CPF, level, item_ball, buried_item
 SW_HUNT, SW_WOLF_DONE = 229, 230                                   # la caza de Wolf (tras la escena de entrada); vencida y su muerte vista
-WOLF_EV, HUNT_EV, OTA_EV = 40, 41, 42                              # (wolf_campo.rb: MGWolfHunt; Otacon, en su muerte)
+WOLF_EV, HUNT_EV, OTA_EV, MATE_EV = 40, 41, 42, 43                 # (wolf_campo.rb: MGWolfHunt; Otacon, en su muerte; su Inteleon)
 
 def campo_events
   ev = {}
@@ -35,6 +35,8 @@ def campo_wolf(ev)
   wx, wy = CPF["wolf"][0]
   ev[WOLF_EV] = event(WOLF_EV, "Wolf", wx, wy, [page, page(graphic: "sniper_wolf", dir: 2, switch: SW_HUNT), page(switch: SW_WOLF_DONE)])
   ev[OTA_EV] = event(OTA_EV, "Otacon", 0, 0, [page(through: true)])
+  ev[MATE_EV] = event(MATE_EV, "Inteleon de Wolf", wx + 1, wy, [page, page(graphic: "Followers/INTELEON", dir: 2, switch: SW_HUNT), page(switch: SW_WOLF_DONE)])   # (con ella,
+                                                                   #   a su derecha: wolf_campo.rb SIDE)
   ex, ey = CPF["entry"]; px, py = CPF["parachute"]
   entry = cmds {
     wait 20
@@ -60,7 +62,7 @@ def campo_wolf(ev)
     move -1, Array.new(ey - 3 - 25, :up)                           # (cruza el campo hacia la base...)
     wait 10
     script "MGWolf.aim($game_player, 1.4)"                         # (...y, en la tormenta, el punto rojo de una mira: el disparo)
-    script "MGMoveAnim.play(:SNIPESHOT, #{WOLF_EV}, $game_player.x, $game_player.y); pbMGHurtParty(1.0 / 6)"
+    script "MGMoveAnim.play(:SNIPESHOT, #{MATE_EV}, $game_player.x, $game_player.y); pbMGHurtParty(1.0 / 6)"
     script "$game_player.mg_set_crouch(true)"; se "Battle damage super"; wait 20
     move -1, [[:speed, 2], :up, :up, :up, [:speed, 3]]              # (gateando, tras la loma)
     wait 20
@@ -101,7 +103,8 @@ def campo_wolf(ev)
                                                                    #   no se mete en el muro)
   howl = proc { |v| script "pbSEPlay('Cries/MIGHTYENA', #{v}, 62); pbWait(0.5); pbSEPlay('Cries/LYCANROC_1', #{v - 10}, 74); pbWait(0.7); pbSEPlay('Cries/MIGHTYENA', #{v - 20}, 55)" }
   wolf_death = cmds {                                              # su muerte, como en MGS1 (cd1_demo.txt), resumida sin suavizar
-    script "pbBGMFade(2.0); MGScene.show(#{WOLF_EV}, 'sniper_wolf_tirada', #{wx3}, #{wy3}, 2)"   # (cae boca arriba en la nieve)
+    script "pbBGMFade(2.0); MGScene.show(#{WOLF_EV}, 'sniper_wolf_tirada', #{wx3}, #{wy3}, 2); MGScene.hide(#{MATE_EV})"   # (cae boca arriba
+                                                                   #   en la nieve; su Inteleon, en su Poke Ball)
     wait 40
     script "p = $game_player; MGDetour.walk(p, #{wx3 + 1}, #{wy3 + 2}); p.turn_up"   # (Snake se acerca; aun respira. Delante de el, no tras el pino)
     wait 30
@@ -147,6 +150,7 @@ def campo_wolf(ev)
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 24)"; wait 30
     say "Otacon: Snake, dijiste que el amor podía surgir en una guerra... Pero no podía salvarla."
     script "$game_player.mg_set_crouch(true)"; wait 30              # (Snake se agacha y le cubre la cara con el pañuelo)
+    script "MGScene.show(#{WOLF_EV}, 'sniper_wolf_panuelo', #{wx3}, #{wy3}, 2)"; wait 20
     say "Otacon: ¿Qué estás haciendo?"
     say "Snake: Se lo devuelvo a su dueña. Yo no necesito ningún pañuelo."
     say "Otacon: ¿Por qué?"

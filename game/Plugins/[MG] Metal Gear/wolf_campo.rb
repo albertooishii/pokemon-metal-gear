@@ -1,15 +1,18 @@
 #===============================================================================
 # Pokemon Metal Gear: la caza de Sniper Wolf en el campo nevado (MGS1, cap. 20; "Wolf utiliza los arboles para esconderse"). Tras la
-# escena de entrada (tools/campo_events.rb), Wolf, escondida tras un pino, apunta con su mira laser: el haz rojo sale de ella y busca a
-# Snake; si le tiene al descubierto (sin nada entre los dos que no se pise: un pino, una loma, una caseta, el camion...), el punto rojo
-# se le queda encima (el de MGWolf, wolf.rb) y su Inteleon dispara (Disparo Certero): cada disparo quita 1/6 de los PS de todo el equipo;
-# sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. La delatan el haz, su vaho de cerca y las Gafas termicas (con
-# ellas se la ve, en rojo, a traves del pino). Al llegar a su lado (FOUND) huye a otro escondite dejando huellas; a la tercera,
+# escena de entrada (tools/campo_events.rb), Wolf, escondida tras un pino con su Inteleon al lado (su francotirador, el del Pasillo),
+# apunta con su mira laser: el haz rojo sale de ella y busca a Snake; si le tiene al descubierto (sin nada entre los dos que no se pise:
+# un pino, una loma, una caseta, el camion...), el punto rojo se le queda encima (el de MGWolf, wolf.rb) y el Inteleon dispara (Disparo
+# Certero): cada disparo quita 1/6 de los PS de todo el equipo; sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. La
+# delatan el haz, su vaho de cerca y las Gafas termicas (escondidos no se los ve: la copa del pino es estrecha arriba y asomaba la cabeza;
+# con las gafas, en rojo, a traves del pino; acorralada, a la vista). Al llegar a su lado (FOUND)
+# huye a otro escondite, con el Inteleon corriendo detras, dejando huellas; a la tercera,
 # acorralada ante la puerta de la base: el combate (el evento "Caza", su pagina A). Arriba, las barras de MGS1: la vida del equipo y la
 # de Wolf (el minijuego la deja a la mitad: lo demas, el combate). Duel; las puertas, bloqueadas (MGBossLock); sin salvajes (MGWild).
 #===============================================================================
 module MGWolfHunt
-  MAP, WOLF_EV, HUNT_EV = 110, 40, 41
+  MAP, WOLF_EV, HUNT_EV, MATE_EV = 110, 40, 41, 43     # (MATE: su Inteleon)
+  SIDE = 1                                        # (el Inteleon, a su derecha)
   SPOTS = [[42, 15], [16, 16], [47, 11]]          # sus escondites (tools/blocks/campo_blocks.py WOLF): tras su pino; el ultimo, acorralada
   SW_ON, SW_DONE = 229, 230                       # la caza (desde la escena de entrada); Wolf, vencida y su muerte vista
   AIM = 1.6..2.4                                  # segundos con el punto encima antes del disparo (al azar: nunca igual)
@@ -26,11 +29,14 @@ module MGWolfHunt
   def stage = @stage || 0
   def cornered? = stage >= SPOTS.length - 1
   def wolf = $game_map.events[WOLF_EV]
+  def mate = $game_map.events[MATE_EV]
+  def pair = [wolf, mate]
+  def mate_spot(k) = [SPOTS[k][0] + SIDE, SPOTS[k][1]]
 
   # empieza (o vuelve a empezar, tras un GAME OVER): Wolf en su primer escondite
   def start
     @stage = 0; @busy = false; @t0 = nil; @next = now + rand(RELOAD)
-    w = wolf; w.moveto(*SPOTS[0]); w.turn_down; w.mg_prints = true
+    pair.zip([SPOTS[0], mate_spot(0)]).each { |e, c| e.moveto(*c); e.turn_down; e.mg_prints = true }
     pbBGMPlay("Duel")
     bars
     MGIntro.instructions(["Sniper Wolf se esconde en el campo nevado y te dispara.", "Encuéntrala."])
@@ -89,9 +95,10 @@ module MGWolfHunt
     return stop_fx if !active?
     w = wolf; p = $game_player
     goggles = MGMines.goggles?
-    w.instance_variable_set(:@always_on_top, goggles)                       # (con las Gafas termicas, se la ve a traves del pino)
+    pair.each { |e| e.instance_variable_set(:@always_on_top, goggles) }     # (con las Gafas termicas, se los ve a traves del pino)
     bars
     return MGWolf.hide_dot if @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu
+    pair.each { |e| e.opacity = goggles || cornered? ? 255 : 0 }
     dist = [(p.x - w.x).abs, (p.y - w.y).abs].max
     breath if dist <= NEAR
     return found if dist <= FOUND
@@ -112,7 +119,7 @@ module MGWolfHunt
     @busy = true; @t0 = @aim = nil
     MGWolf.hide_dot; @beam.visible = false
     p = $game_player
-    MGMoveAnim.play(:SNIPESHOT, WOLF_EV, p.x, p.y)
+    MGMoveAnim.play(:SNIPESHOT, MATE_EV, p.x, p.y)                          # (dispara el Inteleon)
     $game_screen.start_flash(Color.new(255, 255, 255, 120), 4)
     pbMGHurtParty(HIT, true)
     bars
@@ -133,14 +140,16 @@ module MGWolfHunt
     $game_map.events[HUNT_EV].start
   end
 
-  # se deja ver, mira a Snake y se va corriendo al siguiente escondite (sus huellas se quedan en la nieve)
+  # se dejan ver, miran a Snake y se van corriendo al siguiente escondite, el Inteleon detras de ella (sus huellas se quedan en la nieve)
   def flee
-    w = wolf; w.instance_variable_set(:@always_on_top, false)
-    w.turn_toward_player; MGScene.alert(WOLF_EV); pbWait(0.5)
-    MGDetour.run(w, *SPOTS[stage + 1], 5, face: 2)                         # (por su ruta: asi deja las huellas, huellas.rb)
+    w, m = pair; pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.opacity = 255; e.turn_toward_player }
+    MGScene.alert(WOLF_EV, MATE_EV); pbWait(0.5)
+    to = [SPOTS[stage + 1], mate_spot(stage + 1)]
+    MGDetour.run(w, *to[0], 5, face: 2)                                     # (por su ruta: asi dejan las huellas, huellas.rb)
+    pbWait(0.3); MGDetour.run(m, *to[1], 5, face: 2)
     t = now
-    (Graphics.update; Input.update; pbUpdateSceneMap) while w.move_route_forcing && now - t < 12
-    (w.moveto(*SPOTS[stage + 1]); w.turn_down) if [w.x, w.y] != SPOTS[stage + 1]
+    (Graphics.update; Input.update; pbUpdateSceneMap) while pair.any?(&:move_route_forcing) && now - t < 12
+    pair.zip(to).each { |e, c| (e.moveto(*c); e.turn_down) if [e.x, e.y] != c }
     @stage += 1; @t0 = @aim = nil; @next = now + rand(RELOAD) + 1.0
     bars
   ensure
@@ -149,8 +158,8 @@ module MGWolfHunt
 
   # acorralada: se acaba la caza y se miran (despues, el combate)
   def face_off
-    stop_fx; w = wolf; w.instance_variable_set(:@always_on_top, false)
-    w.turn_toward_player; p = $game_player; dx, dy = w.x - p.x, w.y - p.y
+    stop_fx; w = wolf; pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.opacity = 255; e.turn_toward_player }
+    p = $game_player; dx, dy = w.x - p.x, w.y - p.y
     dx.abs > dy.abs ? (dx > 0 ? p.turn_right : p.turn_left) : (dy > 0 ? p.turn_down : p.turn_up)
   end
 end
