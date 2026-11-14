@@ -155,17 +155,33 @@ hp.save(OUT + "overlay_hp.png")
 # larga, con el hueco de la vida a todo lo largo (del borde de la izquierda a la punta) y el doble de alto (dos filas de arte mas, las de su
 # brillo); y su barra de PS a juego
 BOSS_EXTRA = 40
+def thick(im):
+    """dos filas de arte mas (las del brillo del hueco, 34-35, dos veces mas)"""
+    w, h = im.size; out = Image.new("RGBA", (w, h + 4))
+    out.alpha_composite(im.crop((0, 0, w, 36)))
+    out.alpha_composite(im.crop((0, 34, w, 36)), (0, 36)); out.alpha_composite(im.crop((0, 34, w, 36)), (0, 38))
+    out.alpha_composite(im.crop((0, 36, w, h)), (0, 40))
+    return out
+def thick_tip(tip):
+    """la punta, para la barra gruesa: su diagonal de arriba sigue bajando (un pixel de arte a la derecha cada dos filas) dos pasos mas y lo de
+    abajo, desde la fila de la punta, baja y se corre lo mismo: la flecha, 4 px mas larga y con la punta en medio de la barra"""
+    w, h = tip.size; out = Image.new("RGBA", (w + 4, h + 4))
+    def row(y, dx):                                                              # (esa fila, corrida dx px: a la izquierda, el color del cuerpo)
+        r = Image.new("RGBA", (w + 4, 1)); r.alpha_composite(tip.crop((0, y, w, y + 1)), (dx, 0))
+        if dx: r.alpha_composite(Image.new("RGBA", (dx, 1), tip.getpixel((0, y))))
+        return r
+    for y in range(h + 4):
+        out.alpha_composite(row(y, 0) if y < 38 else row(36 + y % 2, y - 36 - y % 2) if y < 42 else row(y - 4, 4), (0, y))
+    return out
 def boss_box(box):
     w, h = box.size
     cols = [box.crop((0, 0, 4, h)), box.crop((86, 0, 88, h))]                    # (el acero del borde y el borde del hueco)
-    n = w + BOSS_EXTRA - 34                                                      # (lo de dentro del hueco)
-    cols += [box.crop((120, 0, 121, h))] * n + [box.crop((184, 0, 190, h)), box.crop((226, 0, w, h))]   # (su otro borde, un poco de
-    flat = Image.new("RGBA", (w + BOSS_EXTRA, h)); x = 0                                                  #  acero y la punta)
+    n = w + BOSS_EXTRA - 38                                                      # (lo de dentro del hueco)
+    cols += [box.crop((120, 0, 121, h))] * n + [box.crop((184, 0, 190, h))]     # (su otro borde y un poco de acero)
+    flat = Image.new("RGBA", (w + BOSS_EXTRA - 26, h)); x = 0
     for c in cols: flat.alpha_composite(c, (x, 0)); x += c.width
-    im = Image.new("RGBA", (flat.width, h + 4))
-    im.alpha_composite(flat.crop((0, 0, flat.width, 36)))                         # (las filas del brillo del hueco, 34-35, dos veces mas)
-    im.alpha_composite(flat.crop((0, 34, flat.width, 36)), (0, 36)); im.alpha_composite(flat.crop((0, 34, flat.width, 36)), (0, 38))
-    im.alpha_composite(flat.crop((0, 36, flat.width, h)), (0, 40))
+    im = Image.new("RGBA", (w + BOSS_EXTRA, h + 4))
+    im.alpha_composite(thick(flat)); im.alpha_composite(thick_tip(box.crop((226, 0, w, h))), (flat.width, 0))   # (y la punta)
     return im, n
 bb, BOSS_HP = boss_box(foe); bb.save(OUT + "databox_boss_foe.png")
 hpb = Image.new("RGBA", (BOSS_HP, 24)); d = ImageDraw.Draw(hpb)
