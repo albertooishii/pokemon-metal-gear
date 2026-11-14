@@ -167,8 +167,9 @@ ORIGIN = {1: (0, 0), 2: (1, 0), 4: (0, 1), 5: (1, 1)}                          #
 STAIRS = {1: ("l", "r"), 2: ("r", "l"), 4: ("r", "l"), 5: ("l", None)}          # piso -> (la que baja, la que sube)
 SX = {"l": 1, "r": 17}
 LADDER = 5                                                                      # la escalerilla del 5 (junto a la escalera que baja)
-TENT = (8, 8, 5, 4)                                                             # la carpa del 5 (x, y, ancho, alto), dentro de la jaula (ahi ya no llega el
-TENT_DOOR = (TENT[0] + 2, TENT[1] + TENT[3] - 1)                                #   ascensor: sin hueco); su entrada, en medio, con su abertura en la reja
+TENT = (8, 6, 5, 4)                                                             # la carpa del 5 (x, y, ancho, alto), dentro de la jaula, contra la reja de
+TENT_DOOR = (TENT[0] + 2, TENT[1] + TENT[3] - 1)                                #   atras (ahi ya no llega el ascensor: sin hueco); su entrada, en medio, y
+                                                                                #   delante, suelo hasta la reja de delante, con su abertura
 DECOR = {1: [("steel", 4, 3, 2), ("drum", 17, 13)], 2: [("ammo", 14, 3, 2), ("drum", 2, 13)], 4: [("steel", 15, 3, 2), ("ammo", 4, 3, 2)],   # (fuera de lo alto
          5: [("drum", 2, 13)]}                                                                                                          #   de la jaula)
 
@@ -213,8 +214,11 @@ def special(k, ox, oy):
              inside=tent if k == 5 else None, gap=(dx * A, (dx + 1) * A) if k == 5 else None)   #   en el 1 se ve el hueco; en el 5, la carpa dentro
         if k == 5:
             ladder(F, ox + LADDER, oy); pts["ladder"] = [[ox + LADDER, oy + 3]]  # la escalerilla
-            F.blocked.discard((dx, dy + 1)); pts["tent"] = [dx, dy]              # (por la abertura se llega a la entrada de la carpa)
-            return {(dx, dy + 1)}
+            inner = (cells(CAGE[0] + ox + 1, CAGE[2] + oy + 1, CAGE[1] + ox - 1, CAGE[3] + oy - 1) - cells(ox + tx, oy + ty, ox + tx + tw - 1, oy + ty + th - 1)
+                     ) | {(dx, CAGE[3] + oy)}                                   # (por la abertura se entra en la jaula: delante de la carpa y a sus lados;
+            F.blocked -= inner; pts["tent"] = [dx, dy]                           #   la reja de delante tapa a quien esta justo detras)
+            F.high |= {(x, CAGE[3] + oy - 1) for x in range(CAGE[0] + ox + 1, CAGE[1] + ox)}
+            return inner
     return f
 for k, (dn, up) in STAIRS.items():
     ox, oy = ORIGIN[k][0] * (FW + GAP), ORIGIN[k][1] * (FH + GAP)
