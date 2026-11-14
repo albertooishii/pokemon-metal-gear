@@ -5,8 +5,8 @@ la variante A). Al norte, contra la valla: el alto horno (puerta 6), el almacen 
 las cuatro casetas (sus puertas, mas adelante); abajo a la izquierda, el patio del camion con su muro bajo; abajo, entre los pinos, el
 muro de hormigon de la Torre B (visto desde arriba, con nieve; del ancho de la torre, 22 casillas, como su planta baja) con su puerta, como
 la puerta de carga del Canon: se entra pulsando abajo. Alrededor, el bosque. Por el medio, las lomas de nieve y roca (cubren de los
-disparos de Wolf) y tres zonas de hierba alta nevada. Los escondites de Wolf, tras sus pinos. Sin la estructura de vigas del original (solo
-adorno: quitada el 15-nov-2026).
+disparos de Wolf) y tres zonas de hierba alta nevada. Los escondites de Wolf, tras sus pinos. La estructura de vigas del original: la de la Torre B (las
+columnas de celosia y las vigas en A de su fachada, torre.py), sobre su muro, delante de todo (en el aire: se pasa por detras).
 Salida en work/blocks/: tileset, campo_blocks.json, campo_points.json y vista previa. Uso: python3 tools/blocks/campo_blocks.py [--ascii]"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 from sotano import Floor, A, OUT, cells, lerp
 from nieve import SNOW, rock, snow_grass, snow_building, low_wall_path, hexc
 from obra import fence_path
-from compuerta import exit_gap
+import torre
 from truck_art import truck
 from pino import pine
 from paintlib import rng
@@ -32,11 +32,14 @@ HUTS = {"a": (4, 14, 10, 20), "b": (9, 22, 15, 28), "c": (58, 13, 64, 20), "d": 
 HUT_DOORS = {"a": (7, 20, 6), "b": (12, 28, 1), "c": (61, 20, 6), "d": (60, 28, 6)}   # sus puertas (en medio)
 FENCES = [[(4, 12), (17, 12)], [(27, 10), (31, 10)], [(39, 10), (43, 10)], [(52, 10), (58, 10), (58, 15)],   # la valla (recorridos: sus
           [(4, 21), (4, 29), (10, 29)]]                                         #   esquinas en orden; obra.fence_path)
-WALL = [(11, 29), (11, 31), (23, 31), (23, 37), (33, 37)]                       # el muro bajo del patio del camion (nieve.low_wall_path), hasta la torre
+WALL = [(11, 29), (11, 31), (23, 31), (23, 37), (32, 37)]                       # el muro bajo del patio del camion (nieve.low_wall_path), hasta la torre
 TRUCK = (18, 25, 3, 5)                                                           # x, y, ancho, alto (la caja; el capo asoma arriba)
 TOWER = (34, 55)                                                                  # la Torre B (columnas): su muro, en la ultima fila, y delante su
 BAY = cells(TOWER[0], 37, TOWER[1], H - 2)                                        #   explanada, entre los pinos
-GATE = 36                                                                         # su puerta (MGS1: a la izquierda; mira al norte, no se veria su cara)
+GATE = 37                                                                         # su puerta (MGS1: a la izquierda; mira al norte, no se veria su cara)
+FRAME = (36, 53)                                                                  # su estructura de vigas (columnas del muro de la fachada: 18, como en
+VIGAS = next((a[8:] for a in sys.argv if a.startswith("--vigas=")), "A")         #   fachada_blocks; las de celosia, a sus lados), alta (A) o baja (B)
+BEAMS = {"A": (29, 37), "B": (33, 37)}[VIGAS]                                  # (filas de sus vigas: la de arriba y la de en medio, con las de A entre ellas)
 RIDGES = [(20, 24, 22), (25, 29, 21), (30, 33, 22), (34, 37, 21), (38, 41, 20), (42, 46, 19)]   # lomas (x0, x1, fila)
 GRASS = cells(25, 28, 31, 31) | cells(43, 21, 48, 23) | cells(6, 22, 7, 27)      # hierba alta nevada (salvajes)
 PINES = [(13, 17), (16, 17), (19, 17), (24, 17), (27, 18), (30, 16), (42, 16), (46, 16), (49, 17), (52, 16), (55, 15), (13, 20),
@@ -69,7 +72,16 @@ def tower():                                                                    
     X0, X1, Y = TOWER[0] * A, (TOWER[1] + 1) * A, (H - 1) * A                     #   hormigon visto desde arriba, con nieve, y su puerta abierta
     R(X0, Y, X1, H * A, "#5d6873"); R(X0, Y, X1, Y + 5, "#e8eef5"); R(X0, Y + 5, X1, Y + 6, "#aeb9c7"); R(X0, Y + 6, X1, Y + 7, "#7a8692")
     R(X0, Y, X0 + 1, H * A, "#4b5462"); R(X1 - 1, Y, X1, H * A, "#4b5462")        # (sus extremos, entre los pinos: la arista)
-    exit_gap(R, F.d, F.C, GATE * A, (GATE + 1) * A, Y); F.blocked |= cells(TOWER[0], H - 1, TOWER[1], H - 1) - DOOR_B
+    torre.exit_bottom(F, [GATE], H - 1); F.blocked |= cells(TOWER[0], H - 1, TOWER[1], H - 1) - DOOR_B   # (con su felpudo, mitad y mitad)
+def frame():                                                                      # la estructura de la Torre B: delante de todo (en el aire)
+    o, dd = F.obj, F.d; F.obj, F.d = F.air, ImageDraw.Draw(F.air)
+    X0, X1, (b0, b1) = FRAME[0] * A, (FRAME[1] + 1) * A, (y * A for y in BEAMS)
+    torre.frame_a(F, b0, b1 - b0, X0, X1, wall=False)
+    for by in (b0, b1): torre.beam_h(F, by, X0, X1); torre.icicles(F, by, X0, X1)
+    torre.columns(F, X0, X1, b0 - 12, H * A)
+    ar = np.array(F.air); inner = (ar[..., :3] == hexc("#1d2327")).all(-1) & (ar[..., 3] == 255)   # (sus columnas, de celosia: por dentro se ve
+    ar[inner] = (22, 28, 40, 70); F.air.paste(Image.fromarray(ar))                                #   la nieve de detras, en su sombra)
+    F.obj, F.d = o, dd
 def truck_at():
     tx, ty, tw, th = TRUCK; F.obj.alpha_composite(truck(), (tx * A, ty * A - 6)); F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1)
     F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
@@ -85,7 +97,7 @@ forest = [(x, y) for y in range(1, H + 2, 2) for x in range(-1 + (y // 2) % 2, W
 items = [(y1, lambda b=b, k=k: building(*b, DOORS[k])) for k, b in BUILDINGS.items()]
 items += [(y1, lambda b=b, k=k: building(*b, 3, HUT_DOORS[k])) for k, b in HUTS.items() for y1 in [b[3]]]
 items += [(max(y for _, y in p_), lambda p_=p_: fence_path(F, p_)) for p_ in FENCES]
-items += [(WALL[2][1], lambda: low_wall_path(F, WALL)), (TRUCK[1] + TRUCK[3] - 1, truck_at), (H, tower)]   # (el muro, por su tramo de arriba: los pinos
+items += [(WALL[2][1], lambda: low_wall_path(F, WALL)), (TRUCK[1] + TRUCK[3] - 1, truck_at), (H, tower), (H + 1, frame)]   # (el muro, por su tramo de arriba: los pinos
 items += [(y, lambda a=a, b=b, y=y: ridge(a, b, y)) for a, b, y in RIDGES]                      #   de fuera, al sur, lo tapan)
 items += [(y, lambda x=x, y=y: pine(F, x, y)) for x, y in PINES + [PARACHUTE] + forest]
 for _, draw in sorted(items, key=lambda t: t[0]): draw()

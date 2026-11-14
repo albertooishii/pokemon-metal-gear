@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Lo comun a las dos torres de comunicaciones (MGS1: gemelas), con los bloques del sotano (sotano.Floor): el hueco del montacargas con su
 barandilla, las escaleras de frente (la que sube y la que baja), los bidones, el muro de abajo, las sombras de las barandillas, los
-pequenos laberintos de obra de los pisos y la escotilla de la caseta del tejado. Lo usan torreA_blocks.py y torreB_blocks.py"""
+pequenos laberintos de obra de los pisos, la escotilla de la caseta del tejado y su estructura de acero (vigas en A y columnas de celosia). Lo
+usan torreA_blocks.py, torreB_blocks.py, fachada_blocks.py (el rapel) y campo_blocks.py (la estructura de la B, vista desde el campo nevado)"""
 import sys
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
@@ -204,3 +205,30 @@ def check_floors(WALK, PTS):
         if "ice_door" in pts: goals.append([(pts["ice_door"][0], pts["ice_door"][1] + 1)])
         ok = all(reach(a, g) for g in goals) and all(tuple(pts[key]) in WALK for key in ("from_down", "from_up") if key in pts)
         print(f"  piso {k}: {'se llega' if ok else 'NO SE LLEGA'}")
+
+# =============================== LA ESTRUCTURA DE ACERO (la fachada del rapel; la de la B, desde el campo nevado) ===============================
+def beam_h(F, y, x0, x1):                                                       # viga de acero: la cara de arriba con luz y nieve, el frente en sombra
+    R = F.R
+    R(x0, y, x1, y + 2, "#e9eff6"); R(x0, y + 2, x1, y + 3, "#c4cdd6"); R(x0, y + 3, x1, y + 6, "#98a3ae"); R(x0, y + 6, x1, y + 8, "#5d6772"); R(x0, y + 8, x1, y + 9, "#3a424c")
+    for xx in range(x0 + 24, x1, 48): R(xx, y + 3, xx + 2, y + 5, "#6a7480")
+
+def strut(F, x0, y0, x1, y1, wall=True):                                        # viga en diagonal: un perfil de acero, con su canto de luz (wall: su
+    d = F.d                                                                     #   sombra en el muro de detras)
+    if wall: d.line((x0 + 2, y0 + 3, x1 + 2, y1 + 3), fill=F.C((16, 20, 30, 90)), width=9)
+    d.line((x0, y0, x1, y1), fill=F.C("#59636e"), width=8); d.line((x0, y0 - 2, x1, y1 - 2), fill=F.C("#a9b4bf"), width=3); d.line((x0, y0 - 3, x1, y1 - 3), fill=F.C("#dfe6ee"))
+
+def frame_a(F, by, h, x0, x1, wall=True):                                       # un tramo con vigas en A (bajo la viga de by, de h px de alto)
+    R = F.R; top, foot = by + 9, by + h - 1; cx = (x0 + x1) // 2
+    strut(F, cx - 6, top + 2, x0 + 22, foot, wall); strut(F, cx + 6, top + 2, x1 - 22, foot, wall)
+    R(cx - 16, top, cx + 16, top + 8, "#6a7480"); R(cx - 16, top, cx + 16, top + 2, "#a9b4bf"); R(cx - 16, top + 7, cx + 16, top + 8, "#3a424c")   # la cartela
+
+def icicles(F, by, x0, x1):                                                     # carambanos bajo una viga
+    q = np.random.default_rng(32)
+    for xx in range(x0 + 6, x1 - 4, 11):
+        L = int(q.integers(2, 7))
+        if q.random() < 0.6: F.R(xx, by + 9, xx + 1, by + 9 + L, "#c4dcec"); F.R(xx, by + 9 + L, xx + 1, by + 10 + L, "#9ec3dc")
+
+def columns(F, x0, x1, top, foot):                                              # las dos columnas de celosia de una torre: a los lados de su fachada
+    for pcx in (x0 - 8, x1 + 8):                                                #   (de x0 a x1), de top a foot (px), con nieve en su tapa
+        Yt, tp, _ = F.lattice_pillar(pcx, foot, w=26, h=foot - top, foot=("#5d6676", "#3a414d", "#46505c", "#76808e", "#2f3540"))
+        F.R(pcx - 13, Yt, pcx + 13, tp, "#e3eaf3"); F.R(pcx - 13, Yt, pcx + 13, Yt + 1, "#f4f8fc"); F.R(pcx - 13, tp - 1, pcx + 13, tp, "#a9b5c4")

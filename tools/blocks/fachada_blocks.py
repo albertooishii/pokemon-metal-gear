@@ -14,7 +14,7 @@ from sotano import Floor, OUT, A, hexc, cells, lerp, ramp
 from hangar_rooms import GRATE, Room
 from nieve import VOID, periodic
 from paintlib import dither_levels
-import barandilla
+import barandilla, torre
 
 WALL_X0, WALL_X1 = 2, 19                                                         # el muro (columnas)
 TOP, BAY = 3, 8                                                                  # donde empieza y cada cuantas filas va una viga
@@ -52,17 +52,9 @@ F.G[Y0:Y1, WX0:WX1] = PAN[Y0:Y1, WX0:WX1]
 BEAMS = [Y0 + k * BAY * A for k in range(BAYS + 1)]
 for by in BEAMS[:-1]:                                                            # bajo cada viga, su sombra, que se pierde hacia abajo
     for k in range(40): F.G[by + 8 + k, WX0:WX1] = (F.G[by + 8 + k, WX0:WX1] * (0.62 + 0.38 * min(1, k / 39))).astype(np.uint8)
-def beam_h(y, x0=WX0, x1=WX1):                                                   # viga de acero: la cara de arriba con luz y nieve, el frente en sombra
-    R(x0, y, x1, y + 2, "#e9eff6"); R(x0, y + 2, x1, y + 3, "#c4cdd6"); R(x0, y + 3, x1, y + 6, "#98a3ae"); R(x0, y + 6, x1, y + 8, "#5d6772"); R(x0, y + 8, x1, y + 9, "#3a424c")
-    for xx in range(x0 + 24, x1, 48): R(xx, y + 3, xx + 2, y + 5, "#6a7480")
-def strut(x0, y0, x1, y1):                                                       # viga en diagonal: un perfil de acero, con su canto de luz
-    d.line((x0 + 2, y0 + 3, x1 + 2, y1 + 3), fill=F.C((16, 20, 30, 90)), width=9)  # (su sombra en el muro)
-    d.line((x0, y0, x1, y1), fill=F.C("#59636e"), width=8); d.line((x0, y0 - 2, x1, y1 - 2), fill=F.C("#a9b4bf"), width=3); d.line((x0, y0 - 3, x1, y1 - 3), fill=F.C("#dfe6ee"))
+beam_h = lambda y, x0=WX0, x1=WX1: torre.beam_h(F, y, x0, x1)                # (la estructura de acero de las torres: torre.py)
 cx = (WX0 + WX1) // 2
-def frame_a(by, x0=WX0, x1=WX1):                                                 # un tramo con vigas en A
-    top, foot = by + 9, by + BAY * A - 1; cx = (x0 + x1) // 2
-    strut(cx - 6, top + 2, x0 + 22, foot); strut(cx + 6, top + 2, x1 - 22, foot)
-    R(cx - 16, top, cx + 16, top + 8, "#6a7480"); R(cx - 16, top, cx + 16, top + 2, "#a9b4bf"); R(cx - 16, top + 7, cx + 16, top + 8, "#3a424c")   # la cartela
+frame_a = lambda by, x0=WX0, x1=WX1: torre.frame_a(F, by, BAY * A, x0, x1)
 def shaft(by):                                                                   # (MGS1) un tramo con el hueco central y sus travesanos, una bajante y dos compuertas
     top, foot = by + 9, by + BAY * A; x0, x1 = cx - 44, cx + 44
     R(x0, top, x1, foot, "#39414c"); R(x0, top, x1, top + 10, (16, 20, 30, 90))
@@ -86,10 +78,7 @@ def vent(vy, sign):
     return (x0 + sign * VENT_LEN) * 2, y * 2 - 1                                 # (la boca, en px del mapa)
 VENT_PTS = [[*vent(vy, sign), sign] for vy, sign in VENTS]
 # las dos columnas de celosia, de arriba abajo
-def columns(x0, x1, top, foot):                                                  # (las de una torre: a los lados de su fachada, de top a foot, px)
-    for pcx in (x0 - 8, x1 + 8):
-        Yt, tp, _ = F.lattice_pillar(pcx, foot, w=26, h=foot - top, foot=("#5d6676", "#3a414d", "#46505c", "#76808e", "#2f3540"))
-        R(pcx - 13, Yt, pcx + 13, tp, "#e3eaf3"); R(pcx - 13, Yt, pcx + 13, Yt + 1, "#f4f8fc"); R(pcx - 13, tp - 1, pcx + 13, tp, "#a9b5c4")
+columns = lambda x0, x1, top, foot: torre.columns(F, x0, x1, top, foot)
 columns(WX0, WX1, 1 * A, Y1 + 9 * A)
 # arriba, el borde del tejado: su cara, con el canto nevado, y la barandilla, cortada donde estaba el puente
 SX0, SX1 = STUB_X[0] * A, (STUB_X[1] + 1) * A
@@ -128,11 +117,7 @@ for bx, top in ((3 * A - 2, 2 * A - 9), (5 * A + 8, 2 * A - 2)):
     bent([(bx + 2, top + 1), (bx - 2, top - 6)], "#76808e", "#3a414d")
     R(bx - 3, 6 * A, bx + 8, 6 * A + 5, "#3a424c"); R(bx - 3, 6 * A, bx + 8, 6 * A + 1, "#76808e"); R(bx - 3, 6 * A + 5, bx + 8, 6 * A + 8, (10, 14, 24, 80))
 # carambanos bajo las vigas
-def icicles(by, x0=WX0, x1=WX1):
-    q = np.random.default_rng(32)
-    for xx in range(x0 + 6, x1 - 4, 11):
-        L = int(q.integers(2, 7))
-        if q.random() < 0.6: R(xx, by + 9, xx + 1, by + 9 + L, "#c4dcec"); R(xx, by + 9 + L, xx + 1, by + 10 + L, "#9ec3dc")
+icicles = lambda by, x0=WX0, x1=WX1: torre.icicles(F, by, x0, x1)
 for by in BEAMS: icicles(by)
 fade = np.array(F.obj)                                                           # (las columnas siguen bajando y se pierden en lo oscuro)
 for k, yy in enumerate(range(Y1 + 6 * A, Y1 + 9 * A)):
