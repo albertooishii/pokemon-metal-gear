@@ -107,6 +107,8 @@ for x0, y0, x1, y1 in HUTS.values(): taken |= cells(x0 - 1, y0, x1 + 1, y1 + 1)
 over = taken - seg_cells(WALL)                                                    # (la copa de un pino del bosque puede tapar el muro: esta delante)
 forest = [(x, y) for y in range(1, H + 2, 2) for x in range(-1 + (y // 2) % 2, W, 2)
           if not (cells(x, y - 1, x + 1, y) & taken) and not (cells(x, y - 2, x + 1, y - 2) & over)]   # (al tresbolillo)
+forest += [(16, 11)]                                                              # (el autor: un pino donde la valla de arriba a la izquierda acaba
+#                                                                                 contra el alto horno; si no, quedaba un hueco por el que no se subia)
 items = [(y1, lambda b=b, k=k: building(*b, DOORS[k])) for k, b in BUILDINGS.items()]
 items += [(y1, lambda b=b, k=k: building(*b, 3, HUT_DOORS[k])) for k, b in HUTS.items() for y1 in [b[3]]]
 items += [(max(y for _, y in p_), lambda p_=p_: fence_path(F, p_)) for p_ in FENCES]
@@ -128,7 +130,8 @@ def reach(seeds, ok):
 canopy = set().union(*(cells(x, y - 2, x + 1, y - 1) for x, y in forest))      # (bajo las copas del bosque, no)
 F.blocked -= FENCE_ROWS                                                           # (su fila: de lado a lado, no hacia arriba ni abajo; y por
 F.edge_bits.update({c: 1 | 8 for c in FENCE_ROWS})                                #   encima de Snake: la prioridad 1, como lo de detras de un
-F.pri.update({c: max(F.pri.get(c, 0), 1) for c in FENCE_ROWS})                    #   mueble alto)
+F.pri.update({c: max(F.pri.get(c, 0), 1) for c in FENCE_ROWS})                    #   mueble alto; y lo de detras, los troncos y lo alto de la
+F.pri.update({(x, y - 1): max(F.pri.get((x, y - 1), 0), 2) for x, y in FENCE_ROWS}) #   valla, le tapa la cabeza)
 walls = set().union(*(cells(x0 - 1, y0 - 1, x1 + 1, y1) for x0, y0, x1, y1, _ in BUILDINGS.values()),   # (los edificios, con sus lados y
                     *(cells(*h) for h in HUTS.values()))                          #   su parte de atras: no se pasa por detras; las casetas, si)
 free = {c for c in cells(0, 0, W - 1, H - 1) if c not in F.blocked and c not in canopy} - walls
