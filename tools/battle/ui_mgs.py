@@ -151,6 +151,27 @@ hp = Image.new("RGBA", (96, 12)); d = ImageDraw.Draw(hp)
 for i, c in enumerate(("#4fd18a", "#e8c838", "#e8483a")):
     d.rectangle((0, i * 4, 95, i * 4 + 3), fill=darken(hexc(c), 0.2)); d.rectangle((0, i * 4, 95, i * 4 + 1), fill=hexc(c))
 hp.save(OUT + "overlay_hp.png")
+# el del rival jefe (el Hind D, REX: los jefes del DBK, batalla_info.rb): no es un Pokemon, solo su barra: la del rival, sin "PS", BOSS_EXTRA px mas
+# larga, con el hueco de la vida a todo lo largo (del borde de la izquierda a la punta) y el doble de alto (dos filas de arte mas, las de su
+# brillo); y su barra de PS a juego
+BOSS_EXTRA = 40
+def boss_box(box):
+    w, h = box.size
+    cols = [box.crop((0, 0, 4, h)), box.crop((86, 0, 88, h))]                    # (el acero del borde y el borde del hueco)
+    n = w + BOSS_EXTRA - 34                                                      # (lo de dentro del hueco)
+    cols += [box.crop((120, 0, 121, h))] * n + [box.crop((184, 0, 190, h)), box.crop((226, 0, w, h))]   # (su otro borde, un poco de
+    flat = Image.new("RGBA", (w + BOSS_EXTRA, h)); x = 0                                                  #  acero y la punta)
+    for c in cols: flat.alpha_composite(c, (x, 0)); x += c.width
+    im = Image.new("RGBA", (flat.width, h + 4))
+    im.alpha_composite(flat.crop((0, 0, flat.width, 36)))                         # (las filas del brillo del hueco, 34-35, dos veces mas)
+    im.alpha_composite(flat.crop((0, 34, flat.width, 36)), (0, 36)); im.alpha_composite(flat.crop((0, 34, flat.width, 36)), (0, 38))
+    im.alpha_composite(flat.crop((0, 36, flat.width, h)), (0, 40))
+    return im, n
+bb, BOSS_HP = boss_box(foe); bb.save(OUT + "databox_boss_foe.png")
+hpb = Image.new("RGBA", (BOSS_HP, 24)); d = ImageDraw.Draw(hpb)
+for i, c in enumerate(("#4fd18a", "#e8c838", "#e8483a")):
+    d.rectangle((0, i * 8, hpb.width - 1, i * 8 + 7), fill=darken(hexc(c), 0.2)); d.rectangle((0, i * 8, hpb.width - 1, i * 8 + 3), fill=hexc(c))
+hpb.save(OUT + "overlay_hp_boss.png")
 ex = Image.new("RGBA", (160, 2)); d = ImageDraw.Draw(ex); d.rectangle((0, 0, 159, 1), fill=hexc("#3fb4e8")); ex.save(OUT + "overlay_exp.png")
 # numeros (Nv y PS): digitos claros sobre el acero (se recolorea el original de Essentials)
 if os.path.exists("tools/orig/UI_Battle/icon_numbers.png"):

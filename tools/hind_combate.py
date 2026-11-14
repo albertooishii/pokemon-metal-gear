@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
 """El Hind D de combate (el jefe de la azotea de la Torre B): su sprite de frente, animado como los de los Pokemon (Animated Pokemon
 System: una tira de fotogramas cuadrados), con las palas del rotor girando y un vaiven suave. Parte del dibujo de Gemini sin las palas
-(work/gemini/hind_combate/p2.png: la variante C aprobada, redibujada a su tamano de combate, con sus pixeles recuperados por grid_sample) y las palas, las del rotor
+(work/gemini/hind_combate/r3.png: la variante C aprobada, redibujada a su tamano de combate, que cabe entera con el rotor entre el borde de arriba y
+las barras de tus tres Pokemon; con sus pixeles recuperados por grid_sample) y las palas, las del rotor
 principal y las del de cola, se dibujan aqui en cada fotograma. Contornos sin negro: en un tono oscuro de lo que rodean.
 Uso: python3 tools/hind_combate.py [--gif salida.gif] [--install]"""
 import math, sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-SRC = "work/gemini/hind_combate/p2_px.png"
+SRC = "work/gemini/hind_combate/r3_px.png"
 OUT = "game/Graphics/Pokemon/Front/HINDD.png"
 N = 12                                                          # fotogramas: el rotor avanza STEP grados en cada uno
 STEP = 12                                                       # (5 palas: cada 72 grados se repite; 12 x 12 = dos pasadas)
-HUB = (99, 74)                                                  # el centro del rotor (la base de las palas, bajo la tapa del buje)
-CAP = (96, 69, 102, 72)                                         # la tapa del buje (x0, y0, x1, y1), encima de las palas
-MAST = (97, 101)                                                # el mastil (columnas), que se queda
-R, RY = 54, 9                                                   # el disco del rotor, en perspectiva (radios en x y en y)
-TAIL, TR, TRY = (149, 84), 4, 14                                # el rotor de cola (de canto: casi vertical) y sus radios
-TAIL_BOX = (145, 62, 170, 100)                                  # (donde estaban las palas de cola de Gemini)
+HUB = (99, 80)                                                  # el centro del rotor (la base de las palas, bajo la tapa del buje)
+CAP = (97, 77, 102, 79)                                         # la tapa del buje (x0, y0, x1, y1), encima de las palas
+MAST = (98, 101)                                                # el mastil (columnas), que se queda
+R, RY = 44, 7                                                    # el disco del rotor, en perspectiva (radios en x y en y)
+TAIL, TR, TRY = (142, 87), 3, 12                                # el rotor de cola (de canto: casi vertical) y sus radios
+TAIL_BOX = (139, 70, 165, 100)                                  # (donde estaban las palas de cola de Gemini)
 BLADE = [(42, 47, 44), (86, 95, 88), (128, 138, 130)]           # las palas: contorno, cuerpo y su canto con luz
 TIP = (150, 58, 52)                                             # (las puntas del de cola, rojas)
 BOB = [0] * 6 + [1] * 6                                         # el vaiven (px de arte, hacia abajo)
@@ -63,7 +64,7 @@ def frame(body, cap, k):
     hx, hy = HUB
     tips = [(hx + R * math.cos(math.radians(k * STEP + 72 * i)), hy + RY * math.sin(math.radians(k * STEP + 72 * i))) for i in range(5)]
     for tx, ty in sorted(tips, key=lambda t: t[1]):              # (de las de atras a las de delante)
-        blade(d, round(hx), round(hy), round(tx), round(ty), 3 if ty > hy else 2)
+        blade(d, round(hx), round(hy), round(tx), round(ty), 2 if ty > hy else 1)
     im.alpha_composite(cap)                                      # la tapa del buje, encima de las palas
     cx, cy = TAIL
     for i in range(3):                                           # el rotor de cola: tres palas, deprisa

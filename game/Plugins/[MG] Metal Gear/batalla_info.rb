@@ -30,9 +30,16 @@ class Battle::Scene::PokemonDataBox
   # posiciones en el lienzo de cada recuadro: rival / tuyo
   LAYOUT = { foe:    { name: 8, gender: 120, nv: 162, lv: 190, hp: [88, 34], types_end: 56, status: [62, 43], owned: [200, 29] },
              player: { name: 28, gender: 138, nv: 154, lv: 182, hp: [112, 34], types_end: 80, status: [88, 42], exp: [64, 62],
-                       hpnum: [100, 38] } }
+                       hpnum: [100, 38] },
+             boss:   { name: 8, gender: 120, nv: 162, lv: 190, hp: [6, 34], types_end: 56, status: [62, 47], owned: [200, 29] } }
 
-  def mg_layout = LAYOUT[@battler.index.even? ? :player : :foe]
+  BOSS_TOP = 0                                                        # (el jefe: lo alto de su recuadro, con el nombre encima de la barra)
+
+  def mg_layout = LAYOUT[@battler.index.even? ? :player : (mg_boss? ? :boss : :foe)]
+
+  # el rival jefe (los del DBK, con los PS multiplicados: el Hind D, REX) no es un Pokemon: su barra, mas larga y gruesa, arriba del todo,
+  # con su nombre en mayusculas encima (como en MGS1: "HIND D"), sin nivel, tipos ni Poke Ball de capturado (graficos de tools/battle/ui_mgs.py)
+  def mg_boss? = @battler.opposes?(0) && @battler.pokemon && @battler.pokemon.hp_level > 1
 
   def mg_thin? = @mg_side_size != 1                                   # (dobles: recuadros finos, el estado en lugar de los tipos)
 
@@ -42,6 +49,9 @@ class Battle::Scene::PokemonDataBox
     @mg_side_size = sideSize
     @spriteX += @battler.index.even? ? 4 : 16                           # (pegados al borde; en los dobles, escalonados como en Essentials)
     @spriteY -= 14 if @battler.index.even?                              # (el tuyo, un poco mas arriba)
+    return if !mg_boss?
+    @databoxBitmap.dispose; @databoxBitmap = AnimatedBitmap.new("Graphics/UI/Battle/databox_boss_foe")
+    @spriteY = BOSS_TOP
   end
 
   alias __mg_bw_initializeOtherGraphics initializeOtherGraphics
@@ -49,6 +59,9 @@ class Battle::Scene::PokemonDataBox
     __mg_bw_initializeOtherGraphics(viewport)
     @hpNumbers.bitmap = Bitmap.new(124, 24)                               # (los PS en numero, con la fuente pequena)
     pbSetSmallFont(@hpNumbers.bitmap)
+    return if !mg_boss?
+    @hpBarBitmap.dispose; @hpBarBitmap = AnimatedBitmap.new("Graphics/UI/Battle/overlay_hp_boss")
+    @hpBar.bitmap = @hpBarBitmap.bitmap; @hpBar.src_rect.height = @hpBarBitmap.height / 3
   end
 
   # la barra sigue hasta el borde de la pantalla cuando el recuadro esta escalonado (dobles): su primera columna (la del rival) o
@@ -89,21 +102,23 @@ class Battle::Scene::PokemonDataBox
     pbDrawTextPositions(self.bitmap, [[text, x, 4, :left, base, NAME_SHADOW_COLOR, :outline]])
   end
 
-  def draw_name = mg_text(@battler.name, mg_layout[:name])
+  def draw_name = mg_text(mg_boss? ? @battler.name.upcase : @battler.name, mg_layout[:name])
 
   def draw_level
+    return if mg_boss?
     pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/overlay_lv", mg_layout[:nv], 10]])
     mg_text(@battler.level.to_s, mg_layout[:lv])
   end
 
   def draw_gender
+    return if mg_boss?
     g = @battler.displayGender
     return if ![0, 1].include?(g)
     mg_text(g == 0 ? _INTL("♂") : _INTL("♀"), mg_layout[:gender], g == 0 ? MALE_BASE_COLOR : FEMALE_BASE_COLOR)
   end
 
   def draw_shiny_icon
-    return if !@battler.shiny?
+    return if !@battler.shiny? || mg_boss?
     pbDrawImagePositions(self.bitmap, [["Graphics/UI/shiny", mg_layout[:gender] + 16, 8]])
   end
 
@@ -116,7 +131,7 @@ class Battle::Scene::PokemonDataBox
   end
 
   def draw_owned_icon
-    return if !@battler.owned? || !@battler.opposes?(0)
+    return if !@battler.owned? || !@battler.opposes?(0) || mg_boss?
     pbDrawImagePositions(self.bitmap, [["Graphics/UI/Battle/icon_own", *mg_layout[:owned]]])
   end
 
@@ -131,7 +146,7 @@ class Battle::Scene::PokemonDataBox
   end
 
   def mg_draw_types
-    return if @style || (mg_thin? && @battler.status != :NONE)
+    return if @style || mg_boss? || (mg_thin? && @battler.status != :NONE)
     types = @battler.pbTypes(true)
     types.each_with_index do |t, i|
       x = mg_layout[:types_end] - ((types.length - i) * (TYPE_W + 2)) + 2
