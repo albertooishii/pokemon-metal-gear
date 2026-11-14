@@ -132,15 +132,16 @@ module MGHind
   end
 
   # ardiendo y sin control, dispara a la azotea: sus misiles dejan lo quemado (MGTiles) y la barandilla arrancada; la camara, de la mira a la
-  # azotea con el Hind encima: primero el lado de la derecha, de cerca, y luego baja y el otro cae donde daba el puente
+  # azotea con el Hind encima: los dos seguidos, el de la derecha de cerca y el otro, fuera de plano, donde daba el puente; y luego la camara
+  # baja a verlo, recien quemado y humeando (asi no se ve lo quemado, ni la MT que se le cayo, antes de que caiga)
   def rampage
     col = (@hub[0] - 16) / 32.0
     MGCam.look(col, -1, 0.5, free: true)
     MGRoof.strike(12, 3, 0.45, MGRoof.screen(*@pos)) { burn { |_, y| y < 8 } }
-    pbWait(0.3)
-    MGCam.look(col, 7, 0.5)
-    MGRoof.strike(6, 11, 0.6, MGRoof.screen(*@pos)) { burn { |_, y| y >= 8 } }
-    pbWait(0.5)
+    MGRoof.strike(6, 11, 0.35, MGRoof.screen(*@pos)) { burn { |_, y| y >= 8 } }
+    6.times { MGPuffs.add((6 * 32) + 16 + rand(-40..40), (12 * 32) + rand(-12..12), rise: 30, life: 2.4, zoom: [2.0, 5.0], color: Color.new(52, 50, 54, 200)) }
+    MGCam.look(col, 7, 0.6)
+    pbWait(0.8)
     MGCam.look(col, -1, 0.6, free: true)
   end
 
@@ -157,7 +158,7 @@ module MGHind
   def fireball
     pbSEPlay("Anim/PRSFX- Explosion2", 90, 60); $game_screen.start_shake(6, 12, 30); MGRumble.pulse(700, 0.8)
     $game_screen.start_flash(Color.new(255, 150, 60, 150), 20)
-    @smoke_until = now + 6; @fired = true
+    @smoke_until = now + 6; @fired = true; @smoke_cx = ($game_player.x * 32) + 16   # (alrededor de Snake, que se asoma)
   end
 
   def dispose
@@ -226,16 +227,18 @@ module MGHind
     puff(x + rand(-12..12), y + rand(-10..10), rise: 10, life: 0.5, zoom: [1.5, 3.0], color: Color.new(255, 140, 50, 255)) if rand < 0.7
   end
 
-  # la columna de humo y llamas que sube de la base de la torre (de detras del borde de arriba de la azotea), a casi todo lo ancho del edificio
-  SMOKE_X = (3 * 32)..(16 * 32)                                    # (px del mapa: la azotea de la B, de un lado a otro)
+  # la columna de humo y llamas que sube de la base de la torre (de detras del borde de arriba de la azotea): ancha, mas densa por donde
+  # se asoma Snake
+  SMOKE_W = 130                                                    # (px del mapa a cada lado, cada vez menos hacia los bordes)
+  FLAME, FLAME_D = Color.new(255, 150, 50, 255), Color.new(232, 96, 40, 255)
   def smoke
     return @smoke_until = nil if now > @smoke_until
     return if now < (@smoke_at || 0)
     @smoke_at = now + 0.02
-    2.times do
-      x, y = rand(SMOKE_X), ROOF_Y - 4
-      puff(x, y, rise: 190, life: 3.0, drift: 6, zoom: [3.0, 8.5], color: Color.new(96, 90, 94, 255))
-      puff(x + rand(-18..18), y + 4, rise: 60, life: 0.8, zoom: [2.5, 4.5], color: Color.new(255, 140, 50, 255)) if rand < 0.7
+    2.times do                                                                  # (casi todo llamas, altas, y algo de humo por encima)
+      x, y = @smoke_cx + ((rand - rand) * SMOKE_W), ROOF_Y - 4
+      puff(x, y, rise: rand(110..190), life: 1.8, drift: 4, zoom: [3.0, 6.5], color: rand < 0.5 ? FLAME : FLAME_D)
+      puff(x + rand(-24..24), y - 120, rise: 150, life: 2.4, drift: 6, zoom: [3.5, 8.0], color: Color.new(96, 90, 94, 255)) if rand < 0.3
     end
   end
 end
