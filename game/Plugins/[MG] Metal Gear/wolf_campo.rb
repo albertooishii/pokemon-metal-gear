@@ -159,13 +159,13 @@ module MGWolfHunt
     vp&.dispose; sv&.dispose
   end
 
+  # un disparo (del Inteleon, sin la animacion del movimiento: el autor, se veia raro): su estampido con el eco del campo y el golpe en el equipo
+  def fire(lethal) = (pbSEPlay("MGS disparo", 85); pbMGHurtParty(HIT, lethal))
+
   def shoot
     @busy = true; @t0 = @aim = nil
     MGWolf.hide_dot; @beam.visible = false
-    p = $game_player
-    MGMoveAnim.play(:SNIPESHOT, MATE_EV, p.x, p.y)                          # (dispara el Inteleon)
-    $game_screen.start_flash(Color.new(255, 255, 255, 120), 4)
-    pbMGHurtParty(HIT, true)
+    fire(true)
     bars
     @next = now + rand(RELOAD)
     lost if $player.able_pokemon_count == 0

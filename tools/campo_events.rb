@@ -73,7 +73,7 @@ def campo_wolf(ev)
     move -1, Array.new(ey - 25, :up)                               # (sale de la puerta y cruza el campo hacia la base...)
     wait 10
     script "MGWolfHunt.scope_aim($game_player)"                    # (...y, en la tormenta, lo que ve Wolf por su mira, de cerca: el disparo)
-    script "MGMoveAnim.play(:SNIPESHOT, #{MATE_EV}, $game_player.x, $game_player.y); pbMGHurtParty(1.0 / 6)"
+    script "MGWolfHunt.fire(false)"
     script "$game_player.mg_set_crouch(true)"; se "Battle damage super"; wait 20
     move -1, [[:speed, 2], :up, :up, :up, [:speed, 3]]              # (gateando, tras la loma)
     wait 20
