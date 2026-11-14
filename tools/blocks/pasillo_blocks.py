@@ -11,7 +11,7 @@ import json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from sotano import Floor, A, cells, OUT, lerp
-from nieve import hexc, periodic, CONC, panel_wall, concrete_slab, drum
+from nieve import hexc, periodic, CONC, panel_wall, concrete_slab, drum, snow_building
 from acantilado import wall_band
 from scipy import ndimage
 from paintlib import rng, dither_levels
@@ -144,15 +144,7 @@ for x, y, whole in DRUMS:
 # su canto con luz y su pared, en sombra y mas oscura abajo, con la puerta 6 (tarjeta de nivel 6: la hoja es un evento), su placa,
 # su lector y un foco; encima, el vacio
 bx0, by0, bx1, by1 = BUILDING
-X0, X1, YW, Y1 = bx0 * A, (bx1 + 1) * A, (by1 - 3) * A, (by1 + 1) * A           # (el techo, filas 0-3; la pared, 4-7)
-def L(x0, y0, x1, y1, c): d.line((x0, y0, x1, y1), fill=C(c))
-concrete_slab(R, L, X0, by0 * A, X1, YW)
-R(X0, YW, X1, YW + 3, "#a3aebd")                                                # canto iluminado del techo
-for k, yy in enumerate(range(YW + 3, Y1)): R(X0, yy, X1, yy + 1, lerp("#545d6b", "#363c47", k / (Y1 - YW - 4)))
-for xx in range(X0 + 24, X1, 24): R(xx, YW + 3, xx + 1, Y1 - 3, "#3a414d")       # juntas de la pared
-R(X0, Y1 - 3, X1, Y1, "#272c35"); R(X0, by0 * A, X0 + 1, Y1, "#20252d")          # su pie y la arista de la izquierda
-for x in range(bx0, bx1 + 1): F.shadow(x * A, (by1 + 1) * A, (x + 1) * A)
-F.blocked |= cells(bx0, by0, bx1, by1)
+snow_building(F, bx0, by0, bx1, by1)                                            # (el techo, filas 0-3; la pared, 4-7: nieve.py)
 DOOR6_GAP = F.door_gaps([(DOOR6, by1)])                                        # (el hueco se cruza: la Torre A, tras la puerta)
 R(DOOR6 * A, (by1 - 1) * A + 2, (DOOR6 + 1) * A, (by1 + 1) * A, (14, 17, 20, 255))   # (su hueco, oscuro: lo tapa la hoja)
 Room.plaque(F, DOOR6 * A + 4, (by1 - 2) * A + 3, 6); F.reader((DOOR6 + 1) * A + 2, (by1 + 1) * A - 34)

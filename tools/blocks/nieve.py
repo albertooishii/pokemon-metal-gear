@@ -83,3 +83,17 @@ def concrete_slab(R, L, X0, Y0, X1, Y1):
             R(xx, yy, xe, yy + 1, "#7d8796"); R(xx, yy, xx + 1, ye, "#7d8796"); R(xe - 1, yy, xe, ye, "#4f5866"); R(xx, ye - 1, xe, ye, "#4f5866")
             L(xx + 3, yy + 3, xe - 4, ye - 4, "#5d6676"); L(xe - 4, yy + 3, xx + 3, ye - 4, "#5d6676")
     R(X0, Y0, X1, Y0 + 4, "#e3eaf3"); R(X0, Y0 + 4, X1, Y0 + 5, "#b9c5d6")
+
+# bloque de hormigon con techo nevado (los del Helipuerto; el edificio de la puerta 6 del Pasillo, las casetas y edificios del campo
+# nevado): el techo (losas con nieve; mira hacia arriba: claro), su canto con luz y la pared, en sombra y mas oscura abajo, con juntas;
+# su sombra al suelo y se bloquea entero. F: un sotano.Floor; x0..x1, y0..y1: sus casillas (incluidas); wall: las filas de pared, abajo
+def snow_building(F, x0, y0, x1, y1, wall=4):
+    R = F.R; X0, X1, YW, Y1 = x0 * 16, (x1 + 1) * 16, (y1 - wall + 1) * 16, (y1 + 1) * 16
+    mix = lambda a, b, f: tuple(int(p * (1 - f) + q * f) for p, q in zip(hexc(a), hexc(b)))
+    concrete_slab(R, lambda a, b, c, e, col: F.d.line((a, b, c, e), fill=hexc(col) + (255,)), X0, y0 * 16, X1, YW)
+    R(X0, YW, X1, YW + 3, "#a3aebd")                                            # canto iluminado del techo
+    for k, yy in enumerate(range(YW + 3, Y1)): R(X0, yy, X1, yy + 1, mix("#545d6b", "#363c47", k / (Y1 - YW - 4)))
+    for xx in range(X0 + 24, X1, 24): R(xx, YW + 3, xx + 1, Y1 - 3, "#3a414d")   # juntas de la pared
+    R(X0, Y1 - 3, X1, Y1, "#272c35"); R(X0, y0 * 16, X0 + 1, Y1, "#20252d")      # su pie y la arista de la izquierda
+    for x in range(x0, x1 + 1): F.shadow(x * 16, Y1, (x + 1) * 16)
+    F.blocked |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
