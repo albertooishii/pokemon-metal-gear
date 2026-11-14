@@ -14,7 +14,7 @@
 module MGHind
   NOSE_EV = 61                                                    # su morro (de ahi el zoom a la cabina), en el mapa del tejado
   RAIL_Y = 38                                                     # lo alto de la barandilla de arriba de la azotea de la B (px del mapa): por debajo, tras el edificio
-  HUB_DY = 170                                                    # (el rotor, sobre ella: queda tras la barandilla de la cabina para abajo)
+  HUB_DY = 202                                                    # (el rotor, sobre ella: la barandilla solo le tapa la punta del morro)
   SW_SCENE, SW_DONE = 226, 227                                     # Liquid ha llegado con el Hind; el Hind, derribado (la azotea, quemada)
   LEVEL, HP_LEVEL = 34, 3
   IMMUNE = [:ALLSTATUS, :FLINCH, :OHKO, :ESCAPE, :PPLOSS, :TYPECHANGE]   # (una maquina: ni estados, ni retroceso...)
@@ -30,9 +30,8 @@ module MGHind
     setBattleRule("backdrop", "azotea"); setBattleRule("battleBGM", MGRoof::MUSIC); setBattleRule("cannotRun")
     setBattleRule("battleIntroText", _INTL("¡Liquid ataca con el Hind D!"))
     setBattleRule("midbattleScript", :mg_hind)
-    @battling = true; @vp.visible = false if @vp                     # (el del mapa, sobre el combate no)
+    @battling = true                                                # (el del mapa sigue: la transicion y el combate van por encima)
     WildBattle.start(pk)
-    @vp.visible = true if @vp
     $game_switches[SW_DONE]                                         # (lo pone ended al ganar)
   end
 
