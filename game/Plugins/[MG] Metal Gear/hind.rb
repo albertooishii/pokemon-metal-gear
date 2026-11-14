@@ -90,6 +90,7 @@ module MGHind
   # En el mapa: el Hind, un dibujo aparte (el charset cenital, con el morro hacia Snake y el rotor girando), en la capa del mapa, justo sobre
   # el suelo, con lo de delante redibujado encima (cover): la barandilla y los pilares (entre sus barrotes se le ve) y la azotea y lo de
   # debajo (lo que baja del borde, tras el edificio). Snake, sus Pokemon, sus huellas, la bruma y la sacudida van por encima, como siempre.
+  # Su humo (la estela al arder y la columna que sube de abajo al final), igual: entre el Hind y lo de delante (haze).
   # rise: sube de debajo hasta su sitio (y espera); stinger: Snake le dispara con la mira; crash_start: arde y gira sin control; rampage: dispara sin control a la azotea;
   # crash_fall: cae tras el edificio (y espera a que se pierda); fireball: abajo, la bola de fuego y la columna de humo que sube
   #-----------------------------------------------------------------------------
@@ -100,8 +101,11 @@ module MGHind
     $game_switches[SW_SCENE] = true
     @bmp = RPG::Cache.character("hind", 0); @fw, @fh = @bmp.width / 4, @bmp.height / 4
     @heli = Sprite.new(Spriteset_Map.viewport); @heli.bitmap = @bmp; @heli.src_rect.set(0, 0, @fw, @fh); @heli.ox, @heli.oy = @fw / 2, @fh / 2
-    @heli.z = 0; pbDayNightTint(@heli); cover                                   # (z 0, creado despues de las baldosas: sobre ellas; bajo las huellas, 1)
+    @heli.z = 0; pbDayNightTint(@heli)                                          # (z 0, creado despues de las baldosas: sobre ellas; bajo las huellas, 1)
+    @haze = Sprite.new(Spriteset_Map.viewport); @haze.z = 0; @haze.bitmap = Bitmap.new(Graphics.width, Graphics.height); pbDayNightTint(@haze)
+    @puffs = []; @fired = false; cover                                          # (el humo y, encima, lo de delante: por ese orden)
     top, @hub = ROOF_Y + (@fh / 2) + 8, [x, RAIL_Y - HUB_DY]; @t0 = now; @crash = @fall = nil
+    @y = top; update                                                            # (en su sitio antes de pintarse: si no, un fotograma en la esquina)
     t0 = now
     loop do                                                                     # (de tapado del todo a su sitio, frenando)
       k = [(now - t0) / secs, 1].min; e = 1 - ((1 - k)**3)
@@ -152,17 +156,17 @@ module MGHind
   def fireball
     pbSEPlay("Anim/PRSFX- Explosion2", 90, 60); $game_screen.start_shake(6, 12, 30); MGRumble.pulse(700, 0.8)
     $game_screen.start_flash(Color.new(255, 150, 60, 150), 20)
-    @smoke_until = now + 6
+    @smoke_until = now + 6; @fired = true
   end
 
   def dispose
-    @cover&.bitmap&.dispose; @cover&.dispose; @heli&.dispose; @heli = @cover = nil
+    [@cover, @haze].each { |sp| sp&.bitmap&.dispose; sp&.dispose }; @heli&.dispose; @heli = @cover = @haze = nil
   end
 
   # lo de delante del Hind, con sus baldosas de ahora: encima del borde de la azotea, la barandilla y los pilares (sin el vacio de detras:
   # entre sus barrotes se le ve); del borde para abajo, todo (tras el edificio no se le ve)
   def cover
-    @cover&.bitmap&.dispose; @cover ||= Sprite.new(@heli.viewport); @cover.z = 0   # (creado despues que el Hind: encima)
+    @cover&.bitmap&.dispose; @cover ||= Sprite.new(Spriteset_Map.viewport); @cover.z = 0   # (creado despues que el Hind y su humo: encima)
     ts = RPG::Cache.tileset($game_map.tileset_name); edge = ROOF_Y / 32; b = Bitmap.new($game_map.width * 32, COVER_ROWS * 32)
     $game_map.width.times do |x|
       COVER_ROWS.times do |y|
@@ -176,9 +180,12 @@ module MGHind
   end
 
   def update
-    smoke if @smoke_until
-    return if !@heli
+    return if !@cover
     return dispose if $game_map&.map_id != MGRoof::MAP
+    smoke if @smoke_until
+    @cover.x, @cover.y = MGRoof.screen(0, 0); haze
+    return dispose if !@heli && @fired && !@smoke_until && @puffs.empty?       # (acabado el humo de abajo: todo fuera)
+    return if !@heli
     t = now - @t0; x = @hub[0]; y = @y || @hub[1]
     @heli.src_rect.x = @fw * ((t * 12).to_i % 4)                                 # (el rotor)
     if @crash                                                                   # (arde: gira cada vez mas deprisa, se ladea y, al caer, se hunde
@@ -189,26 +196,43 @@ module MGHind
     else
       y += Math.sin(t * 2.2) * 3                                                # (el vaiven)
     end
-    @pos = [x, y]; @heli.x, @heli.y = MGRoof.screen(x, y); @cover.x, @cover.y = MGRoof.screen(0, 0)
+    @pos = [x, y]; @heli.x, @heli.y = MGRoof.screen(x, y)
     return if !@fall || @heli.y - (Math.hypot(@heli.ox, @heli.oy) * @heli.zoom_y) < MGRoof.screen(0, ROOF_Y)[1]   # (girado: su esquina mas alta)
-    @smoke_x = x; dispose                                                       # (perdido del todo tras el edificio: por ahi subira el humo)
+    @smoke_x = x; @heli.dispose; @heli = nil                                    # (perdido del todo tras el edificio: por ahi subira el humo)
+  end
+
+  # una voluta de humo (como las de MGPuffs, en px del mapa), detras de lo de delante
+  def puff(x, y, rise:, life:, drift: 0, zoom:, color:) = @puffs << [x, y, rise, life, drift, rand * 6, zoom, color, now]
+  def puff_bitmap(c) = (@pbs ||= {})[[c.red, c.green, c.blue, c.alpha]] ||= Bitmap.new(12, 10).tap { |b| [[2, 4], [4, 2], [6, 2], [8, 4], [4, 6], [6, 6]].each { |px, py| b.fill_rect(px, py, 2, 2, c) } }
+
+  def haze
+    b = @haze.bitmap; b.clear
+    @puffs.reject! do |x, y, rise, life, drift, ph, (z0, z1), c, born|
+      k = (now - born) / life
+      next true if k >= 1
+      sx, sy = MGRoof.screen(x + (drift * (now - born)) + (Math.sin((k * 6) + ph) * 4), y - (rise * k))
+      z = z0 + ((z1 - z0) * k); pb = puff_bitmap(c)
+      b.stretch_blt(Rect.new((sx - (6 * z)).round, (sy - (5 * z)).round, (12 * z).round, (10 * z).round), pb, pb.rect, (255 * (1 - (k * k))).round)   # (bajo la
+      #                                                                                                                                     bruma: opaco)
+      false
+    end
   end
 
   def smoke_trail(x, y)                                                         # (solo mientras se le ve: tras el edificio, no)
     return if now < @puff_at || y > ROOF_Y
     @puff_at = now + 0.05
-    MGPuffs.add(x + rand(-20..20), y + rand(-16..16), rise: 20, life: 1.4, zoom: [2.0, 4.5], color: Color.new(52, 50, 54, 200))
-    MGPuffs.add(x + rand(-10..10), y + rand(-8..8), rise: 8, life: 0.4, zoom: [1.0, 2.0], color: Color.new(255, 150, 60, 220)) if rand < 0.6
+    puff(x + rand(-20..20), y + rand(-16..16), rise: 24, life: 1.6, zoom: [2.5, 5.5], color: Color.new(78, 74, 80, 255))
+    puff(x + rand(-12..12), y + rand(-10..10), rise: 10, life: 0.5, zoom: [1.5, 3.0], color: Color.new(255, 140, 50, 255)) if rand < 0.7
   end
 
   # la columna de humo y llamas que sube de la base de la torre (de detras del borde de arriba de la azotea)
   def smoke
     return @smoke_until = nil if now > @smoke_until
     return if now < (@smoke_at || 0)
-    @smoke_at = now + 0.03
+    @smoke_at = now + 0.02
     x, y = (@smoke_x || (10 * 32)) + rand(-30..30), ROOF_Y - 4
-    MGPuffs.add(x, y, rise: 160, life: 2.8, drift: 6, zoom: [2.5, 7.0], color: Color.new(46, 44, 48, 200))
-    MGPuffs.add(x + rand(-16..16), y + 4, rise: 50, life: 0.7, zoom: [2.0, 4.0], color: Color.new(255, 140, 50, 210)) if rand < 0.6
+    puff(x, y, rise: 190, life: 3.0, drift: 6, zoom: [3.0, 8.5], color: Color.new(96, 90, 94, 255))
+    puff(x + rand(-18..18), y + 4, rise: 60, life: 0.8, zoom: [2.5, 4.5], color: Color.new(255, 140, 50, 255)) if rand < 0.7
   end
 end
 
