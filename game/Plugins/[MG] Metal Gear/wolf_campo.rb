@@ -1,11 +1,11 @@
 #===============================================================================
 # Pokemon Metal Gear: la caza de Sniper Wolf en el campo nevado (MGS1, cap. 20; "Wolf utiliza los arboles para esconderse"). Al llegar se
 # anda libre; a los FIRST_STEPS pasos (desde la altura de las vigas), el primer disparo (first_shot, por su mira, y la llamada de Otacon: tools/campo_events.rb). Wolf, escondida tras un pino con su Inteleon al lado (su francotirador, el del Pasillo),
-# apunta con su mira laser: el haz rojo sale de ella y busca a Snake; si le tiene al descubierto (sin nada entre los dos que no se pise:
-# un pino, una loma, una caseta, el camion...), el punto rojo se le queda encima (el de MGWolf, wolf.rb) y el Inteleon dispara (Disparo
-# Certero): cada disparo quita 1/6 de los PS de todo el equipo; sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. La
-# delatan el haz, su vaho de cerca y las Gafas termicas (escondidos no se los ve: la copa del pino es estrecha arriba y asomaba la cabeza;
-# con las gafas, en rojo, a traves del pino). Hay que llegar a su lado y golpearla con el boton A (como al Ninja: el aviso abajo, MGHint;
+# apunta con su mira laser y busca a Snake; si le tiene al descubierto (sin nada entre los dos que no se pise: un pino, una loma, una
+# caseta, el camion...), el punto rojo se le queda encima (el de MGWolf, wolf.rb) y el Inteleon dispara (Disparo Certero): cada disparo
+# quita 1/6 de los PS de todo el equipo; sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. Los dos se ven tras su pino
+# (los tapa en parte) y, de cerca, su vaho; con las Gafas termicas, ademas, el haz de la mira y ellos, en rojo, a traves del pino (sin las
+# gafas, del laser solo se ve el punto sobre Snake). Hay que llegar a su lado y golpearla con el boton A (como al Ninja: el aviso abajo, MGHint;
 # le baja la vida); de cerca (CLOSE) ya no dispara. Golpeada, huye lejos, a otro escondite de la otra mitad del recinto (HIDES, tras los
 # pinos: de arriba abajo y al reves), con el Inteleon corriendo detras, dejando huellas (sin parar la partida: se la puede seguir); y si
 # Snake tarda en llegar (RELOCATE), tambien se cambia de sitio. Con los HITS golpes se queda sin vida y, en negro, acorralada ante la puerta
@@ -91,7 +91,6 @@ module MGWolfHunt
     return if @busy || !target?
     w = wolf; p = $game_player
     p.turn_generic(w.x > p.x ? 6 : w.x < p.x ? 4 : w.y > p.y ? 2 : 8)
-    pair.each { |e| e.opacity = 255 }
     pbSEPlay("Battle damage super"); $game_screen.start_shake(4, 10, 6); MGRumble.pulse(200, 0.6)
     @stage += 1; bars
     found
@@ -119,7 +118,7 @@ module MGWolfHunt
     end
     w = wolf; x0, y0 = w.screen_x + 4, w.screen_y - 22
     @beam.x, @beam.y = x0, y0; @beam.zoom_x = Math.hypot(sx - x0, sy - y0)
-    @beam.angle = -Math.atan2(sy - y0, sx - x0) * 180 / Math::PI; @beam.visible = true
+    @beam.angle = -Math.atan2(sy - y0, sx - x0) * 180 / Math::PI; @beam.visible = MGMines.goggles?   # (solo con las Gafas termicas)
   end
 
   def breath
@@ -141,7 +140,6 @@ module MGWolfHunt
     (MGHint.show(idle && target? ? ["boton_a", _INTL("Golpear")] : nil); @hint = true)
     return running if @run
     return MGWolf.hide_dot if !idle
-    pair.each { |e| e.opacity = goggles ? 255 : 0 }
     return relocate if now >= (@leave || now + 1)                           # (si Snake no llega a tiempo, se cambia de sitio)
     dist = [(p.x - w.x).abs, (p.y - w.y).abs].max
     breath if dist <= NEAR
@@ -228,7 +226,7 @@ module MGWolfHunt
 
   # golpeada, se deja ver, mira a Snake y se va corriendo, lejos, a otro escondite, el Inteleon detras
   def flee
-    pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.opacity = 255; e.turn_toward_player }
+    pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.turn_toward_player }
     MGScene.alert(WOLF_EV, MATE_EV); pbWait(0.5)
     run_to(new_hide)
   ensure
@@ -241,7 +239,7 @@ module MGWolfHunt
   def run_to(c)
     @run = [c, mate_at(c)]; @run_t = now; @mate_go = now + 0.3
     MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
-    pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.opacity = 255 }
+    pair.each { |e| e.instance_variable_set(:@always_on_top, false) }
     MGDetour.run(wolf, *@run[0], 5, face: 2)
   end
 
@@ -259,7 +257,7 @@ module MGWolfHunt
   def face_off
     stop_fx; @run = nil
     MGFade.fade_out
-    pair.zip([CORNER, mate_at(CORNER)]).each { |e, c| e.instance_variable_set(:@always_on_top, false); e.opacity = 255; e.moveto(*c); e.turn_down }
+    pair.zip([CORNER, mate_at(CORNER)]).each { |e, c| e.instance_variable_set(:@always_on_top, false); e.moveto(*c); e.turn_down }
     p = $game_player; p.moveto(*FACE); p.turn_up; p.center(*FACE)
   end
 end
