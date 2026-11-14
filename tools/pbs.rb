@@ -555,6 +555,19 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = SLOWKING,22
   Pokemon = ALAKAZAM,24
       Item = ALAKAZITE
+  #-------------------------------
+  [SNIPERWOLF,Wolf]
+  LoseText = Yo... he esperado este momento...
+  Pokemon = LYCANROC,34
+      Form = 1
+  Pokemon = MIGHTYENA,34
+  Pokemon = HOUNDOOM,35
+  Pokemon = MANECTRIC,35
+  Pokemon = DECIDUEYE,36
+  Pokemon = INTELEON,38
+      Ability = SNIPER
+      Item = SCOPELENS
+      Moves = SNIPESHOT,ICEBEAM,UTURN,SUCKERPUNCH
 T
 
 wr("encounters.txt", add(rd("encounters.txt"), <<~T))

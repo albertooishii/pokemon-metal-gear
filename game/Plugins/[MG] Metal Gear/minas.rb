@@ -60,7 +60,7 @@ module MGMines
   THERMAL = Tone.new(20, -75, -85, 190)
   NIGHT = Tone.new(-40, 70, -60, 255)                                  # vision nocturna: todo en verde, sin color
   HOT = Color.new(255, 60, 30, 175)
-  def hot?(ch) = ch.is_a?(Game_Player) || (ch.is_a?(Game_Event) && (MINES.key?(ch.name) || %w[Objeto\ enterrado Ninja].include?(ch.name) || ch.mg_guard?))
+  def hot?(ch) = ch.is_a?(Game_Player) || (ch.is_a?(Game_Event) && (MINES.key?(ch.name) || %w[Objeto\ enterrado Ninja Wolf].include?(ch.name) || ch.mg_guard?))
 
   def update
     try_use

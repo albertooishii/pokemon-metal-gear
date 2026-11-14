@@ -1,0 +1,172 @@
+#===============================================================================
+# Pokemon Metal Gear: la caza de Sniper Wolf en el campo nevado (MGS1, cap. 20; "Wolf utiliza los arboles para esconderse"). Tras la
+# escena de entrada (tools/campo_events.rb), Wolf, escondida tras un pino, apunta con su mira laser: el haz rojo sale de ella y busca a
+# Snake; si le tiene al descubierto (sin nada entre los dos que no se pise: un pino, una loma, una caseta, el camion...), el punto rojo
+# se le queda encima (el de MGWolf, wolf.rb) y su Inteleon dispara (Disparo Certero): cada disparo quita 1/6 de los PS de todo el equipo;
+# sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. La delatan el haz, su vaho de cerca y las Gafas termicas (con
+# ellas se la ve, en rojo, a traves del pino). Al llegar a su lado (FOUND) huye a otro escondite dejando huellas; a la tercera,
+# acorralada ante la puerta de la base: el combate (el evento "Caza", su pagina A). Arriba, las barras de MGS1: la vida del equipo y la
+# de Wolf (el minijuego la deja a la mitad: lo demas, el combate). Duel; las puertas, bloqueadas (MGBossLock); sin salvajes (MGWild).
+#===============================================================================
+module MGWolfHunt
+  MAP, WOLF_EV, HUNT_EV = 110, 40, 41
+  SPOTS = [[42, 15], [16, 16], [47, 11]]          # sus escondites (tools/blocks/campo_blocks.py WOLF): tras su pino; el ultimo, acorralada
+  SW_ON, SW_DONE = 229, 230                       # la caza (desde la escena de entrada); Wolf, vencida y su muerte vista
+  AIM = 1.6..2.4                                  # segundos con el punto encima antes del disparo (al azar: nunca igual)
+  RELOAD = 1.2..2.0                               # tras disparar o cambiar de escondite, sin apuntar
+  FOUND = 2                                       # a esa distancia (casillas, la mayor de las dos), descubierta
+  NEAR = 5                                        # de cerca, se le ve el vaho
+  HIT = 1.0 / 6
+  BEAM = Color.new(255, 50, 40, 110)              # el haz de la mira, en la ventisca
+  module_function
+
+  def now = System.uptime
+  def here? = $game_map&.map_id == MAP
+  def active? = here? && !@stage.nil? && $game_switches[SW_ON] && !$game_switches[SW_DONE]
+  def stage = @stage || 0
+  def cornered? = stage >= SPOTS.length - 1
+  def wolf = $game_map.events[WOLF_EV]
+
+  # empieza (o vuelve a empezar, tras un GAME OVER): Wolf en su primer escondite
+  def start
+    @stage = 0; @busy = false; @t0 = nil; @next = now + rand(RELOAD)
+    w = wolf; w.moveto(*SPOTS[0]); w.turn_down; w.mg_prints = true
+    pbBGMPlay("Duel")
+    bars
+    MGIntro.instructions(["Sniper Wolf se esconde en el campo nevado y te dispara.", "Encuéntrala."])
+  end
+
+  # al montar el mapa (entrar, GAME OVER, cargar partida): si la caza sigue, vuelve a empezar (la pagina de la Caza que la empieza)
+  def reset
+    @stage = nil; @busy = false; stop_fx
+    k = [MAP, HUNT_EV]
+    $game_self_switches[k + ["A"]] = false if $game_switches[SW_ON] && !$game_switches[SW_DONE] && !$game_self_switches[k + ["E"]]
+  end
+
+  def finish = (@stage = nil; stop_fx)                                       # (vencida: se acaba)
+
+  def bars = (@bars ||= MGBars.new).boss(active?, "WOLF", 1 - (stage / ((SPOTS.length - 1) * 2.0)))   # (barras.rb: el minijuego, la mitad)
+
+  def stop_fx
+    MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
+    @bars&.hide
+  end
+
+  # lo que tapa: lo que no se pisa en ninguna direccion (pinos, lomas, casetas, edificios, el camion, muros; no la hierba ni las vigas)
+  def solid?(x, y) = [2, 4, 6, 8].none? { |d| $game_map.passable?(x, y, d) }
+  # la primera casilla que tapa en la linea de Wolf a (x, y), sin contar su propio pino (lo de su lado); nil: al descubierto
+  def cover(x, y)
+    w = wolf; dx, dy = x - w.x, y - w.y; n = [dx.abs, dy.abs].max
+    (1...n).each do |i|
+      cx, cy = w.x + (dx * i / n.to_f).round, w.y + (dy * i / n.to_f).round
+      next if (cx - w.x).abs <= 1 && (cy - w.y).abs <= 1
+      return [cx, cy] if solid?(cx, cy)
+    end
+    nil
+  end
+
+  # el haz: de su mira (a la altura del pecho) hasta (sx, sy), en px de la pantalla
+  def beam(sx, sy)
+    if !@beam || @beam.disposed?
+      vp = ($scene.spriteset.viewport1 rescue nil) || Spriteset_Map.viewport
+      @beam = Sprite.new(vp); @beam.bitmap = Bitmap.new(1, 2); @beam.bitmap.fill_rect(0, 0, 1, 2, BEAM); @beam.oy = 1; @beam.z = 998
+    end
+    w = wolf; x0, y0 = w.screen_x + 4, w.screen_y - 22
+    @beam.x, @beam.y = x0, y0; @beam.zoom_x = Math.hypot(sx - x0, sy - y0)
+    @beam.angle = -Math.atan2(sy - y0, sx - x0) * 180 / Math::PI; @beam.visible = true
+  end
+
+  def breath
+    return if (@puff || 0) > now
+    @puff = now + 1.2 + (rand * 0.8)
+    w = wolf; dx, dy = MGBreath::MOUTH[w.direction]
+    MGPuffs.add(w.screen_x + dx + ($game_map.display_x / Game_Map::X_SUBPIXELS), w.screen_y + dy + ($game_map.display_y / Game_Map::Y_SUBPIXELS),
+                rise: 13, life: 1.3, drift: (rand < 0.5 ? -1 : 1) * 14, bmp: MGLift.puff_bitmap, zoom: [1.0, 2.5])
+  end
+
+  def update
+    return if !here? || @stage.nil?
+    return stop_fx if !active?
+    w = wolf; p = $game_player
+    goggles = MGMines.goggles?
+    w.instance_variable_set(:@always_on_top, goggles)                       # (con las Gafas termicas, se la ve a traves del pino)
+    bars
+    return MGWolf.hide_dot if @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu
+    dist = [(p.x - w.x).abs, (p.y - w.y).abs].max
+    breath if dist <= NEAR
+    return found if dist <= FOUND
+    return (@beam.visible = false if @beam && !@beam.disposed?) if now < (@next || 0)
+    if (c = cover(p.x, p.y))                                                # a cubierto: el haz, contra lo que le tapa; no dispara
+      @t0 = nil; MGWolf.hide_dot
+      sx, sy = MGMoveAnim.tile_screen(*c)
+      return beam(sx + (Math.sin(now * 2.3) * 9).round, sy - 16 + (Math.cos(now * 1.7) * 5).round)
+    end
+    @t0 ||= now; @aim ||= rand(AIM)                                         # al descubierto: el punto se le pone encima y, al rato, el disparo
+    k = (now - @t0) / @aim
+    MGWolf.place(p, (1 - Math.cos(k * Math::PI * 4)) / 2)
+    beam(p.screen_x, p.screen_y - 18)
+    shoot if k >= 1
+  end
+
+  def shoot
+    @busy = true; @t0 = @aim = nil
+    MGWolf.hide_dot; @beam.visible = false
+    p = $game_player
+    MGMoveAnim.play(:SNIPESHOT, WOLF_EV, p.x, p.y)
+    $game_screen.start_flash(Color.new(255, 255, 255, 120), 4)
+    pbMGHurtParty(HIT, true)
+    bars
+    @next = now + rand(RELOAD)
+    lost if $player.able_pokemon_count == 0
+  ensure
+    @busy = false
+  end
+
+  def lost                                                                    # sin nadie en pie: GAME OVER (al continuar, otra vez la caza)
+    @stage = nil; stop_fx
+    pbStartOver(true)
+  end
+
+  # descubierta: el evento de la Caza (huye o, acorralada, el combate)
+  def found
+    @busy = true; MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
+    $game_map.events[HUNT_EV].start
+  end
+
+  # se deja ver, mira a Snake y se va corriendo al siguiente escondite (sus huellas se quedan en la nieve)
+  def flee
+    w = wolf; w.instance_variable_set(:@always_on_top, false)
+    w.turn_toward_player; MGScene.alert(WOLF_EV); pbWait(0.5)
+    MGDetour.run(w, *SPOTS[stage + 1], 5, face: 2)                         # (por su ruta: asi deja las huellas, huellas.rb)
+    t = now
+    (Graphics.update; Input.update; pbUpdateSceneMap) while w.move_route_forcing && now - t < 12
+    (w.moveto(*SPOTS[stage + 1]); w.turn_down) if [w.x, w.y] != SPOTS[stage + 1]
+    @stage += 1; @t0 = @aim = nil; @next = now + rand(RELOAD) + 1.0
+    bars
+  ensure
+    @busy = false
+  end
+
+  # acorralada: se acaba la caza y se miran (despues, el combate)
+  def face_off
+    stop_fx; w = wolf; w.instance_variable_set(:@always_on_top, false)
+    w.turn_toward_player; p = $game_player; dx, dy = w.x - p.x, w.y - p.y
+    dx.abs > dy.abs ? (dx > 0 ? p.turn_right : p.turn_left) : (dy > 0 ? p.turn_down : p.turn_up)
+  end
+end
+
+class Game_Map
+  alias __mg_hunt_setup setup unless method_defined?(:__mg_hunt_setup) || private_method_defined?(:__mg_hunt_setup)
+  def setup(map_id)
+    MGWolfHunt.reset if map_id == MGWolfHunt::MAP
+    __mg_hunt_setup(map_id)
+  end
+end
+
+class Scene_Map
+  alias __mg_hunt_update_spritesets updateSpritesets unless method_defined?(:__mg_hunt_update_spritesets) || private_method_defined?(:__mg_hunt_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_hunt_update_spritesets(*args)
+    MGWolfHunt.update
+  end
+end

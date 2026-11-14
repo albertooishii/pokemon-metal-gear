@@ -3,8 +3,9 @@
 # casillas donde salen; y en los mapas de VISIBLE, los salvajes se ven siempre por el mapa (plugin VOE). P. ej. la Armeria (B2): solo en los pasillos de la zona sur, la abandonada (no en la sala de Ocelot).
 #===============================================================================
 module MGWild
-  ZONES = { 89 => ->(x, y) { !(x.between?(9, 30) && y.between?(3, 13)) && x < 38 } }    # mapa => donde hay encuentros (Armeria: la zona sur,
-                                                                              #   sin la sala de Ocelot: como la sala de un lider)
+  ZONES = { 89 => ->(x, y) { !(x.between?(9, 30) && y.between?(3, 13)) && x < 38 },   # mapa => donde hay encuentros (Armeria: la zona sur,
+            110 => ->(_x, _y) { !MGWolfHunt.active? } }                       #   sin la sala de Ocelot: como la sala de un lider; el campo
+                                                                              #   nevado, no mientras se caza a Wolf)
   def self.allowed? = (z = ZONES[$game_map.map_id]).nil? || z.call($game_player.x, $game_player.y)
 
   VISIBLE = [82, 83, 87, 98, 106, 108, 109]                                  # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva; los pisos, la planta
@@ -18,6 +19,12 @@ alias __mg_ow_sprite_filename ow_sprite_filename unless defined?(__mg_ow_sprite_
 def ow_sprite_filename(x, y, species, *rest)
   return "Graphics/Characters/polvo_cueva" if MGWild::DUST.include?($game_map.map_id) && !GameData::Species.get(species.to_sym).types.include?(:FLYING)
   __mg_ow_sprite_filename(x, y, species, *rest)
+end
+
+# fuera de sus zonas (ZONES), sin encuentros
+class PokemonEncounters
+  alias __mg_zone_possible encounter_possible_here? unless method_defined?(:__mg_zone_possible)
+  def encounter_possible_here? = MGWild.allowed? && __mg_zone_possible
 end
 
 # fuera de esos mapas, los encuentros de siempre

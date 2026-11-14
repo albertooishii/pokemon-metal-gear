@@ -65,6 +65,7 @@ module MGWolf
 
   # en el Pasillo, mientras vigila: a tiro, apunta y dispara; en la carretera o junto a Meryl, enseguida, y Snake vuelve a cubrirse
   def update
+    return if MGWolfHunt.active?                                        # (en el campo nevado, su punto lo lleva la caza: wolf_campo.rb)
     return show_target if @target
     return (@t0 = @gap = nil; hide_dot) if !active? || @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu ||
                                    MGWolfDuel.sending?                  # (mientras sale el Pokemon del duelo, no)
