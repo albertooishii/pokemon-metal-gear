@@ -94,9 +94,11 @@ def truck_at():
     tx, ty, tw, th = TRUCK; F.obj.alpha_composite(truck(), (tx * A, ty * A - 6)); F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1)
     F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 seg_cells = lambda path: {(x, y) for (ax, ay), (bx, by) in zip(path, path[1:]) for x in range(min(ax, bx), max(ax, bx) + 1) for y in range(min(ay, by), max(ay, by) + 1)}
-FENCE_ROW = cells(4, 12, 17, 12)                                                 # la valla de arriba a la izquierda: se pasa por detras, a lo largo
-#                                                                                 (el autor: desde la franja de la izquierda, solo a la derecha),
-#                                                                                 tapado por ella; sin cruzarla ni meterse en los pinos
+FENCE_ROWS = cells(4, 12, 17, 12) | cells(53, 10, 58, 10)                         # las vallas con nieve a su lado (la de arriba a la izquierda, desde
+#                                                                                 la franja; la de arriba a la derecha, desde detras de la caseta C):
+#                                                                                 se pasa por detras, a lo largo de su fila, tapado por ella (el
+#                                                                                 autor); sin cruzarla ni meterse en los pinos. Las de entre los
+#                                                                                 edificios y la de la caseta B no tienen por donde entrar
 taken = INSIDE | cells(TOWER[0], H - 1, TOWER[1], H + 1) | seg_cells(WALL) | cells(TRUCK[0], TRUCK[1], TRUCK[0] + 2, TRUCK[1] + 4)
 taken |= set().union(*(seg_cells(p_) for p_ in FENCES)) | set().union(*(cells(x0, y, x1, y) for x0, x1, y in RIDGES))
 taken |= set().union(*(cells(x, y - 2, x + 1, y) for x, y in PINES)) | cells(PARACHUTE[0], PARACHUTE[1] - 3, PARACHUTE[0] + 2, PARACHUTE[1])
@@ -124,9 +126,9 @@ def reach(seeds, ok):
             if n in ok and n not in seen: seen.add(n); todo.append(n)
     return seen
 canopy = set().union(*(cells(x, y - 2, x + 1, y - 1) for x, y in forest))      # (bajo las copas del bosque, no)
-F.blocked -= FENCE_ROW                                                            # (su fila: de lado a lado, no hacia arriba ni abajo; y por
-F.edge_bits.update({c: 1 | 8 for c in FENCE_ROW})                                 #   encima de Snake: la prioridad 1, como lo de detras de un
-F.pri.update({c: max(F.pri.get(c, 0), 1) for c in FENCE_ROW})                     #   mueble alto)
+F.blocked -= FENCE_ROWS                                                           # (su fila: de lado a lado, no hacia arriba ni abajo; y por
+F.edge_bits.update({c: 1 | 8 for c in FENCE_ROWS})                                #   encima de Snake: la prioridad 1, como lo de detras de un
+F.pri.update({c: max(F.pri.get(c, 0), 1) for c in FENCE_ROWS})                    #   mueble alto)
 walls = set().union(*(cells(x0 - 1, y0 - 1, x1 + 1, y1) for x0, y0, x1, y1, _ in BUILDINGS.values()),   # (los edificios, con sus lados y
                     *(cells(*h) for h in HUTS.values()))                          #   su parte de atras: no se pasa por detras; las casetas, si)
 free = {c for c in cells(0, 0, W - 1, H - 1) if c not in F.blocked and c not in canopy} - walls
