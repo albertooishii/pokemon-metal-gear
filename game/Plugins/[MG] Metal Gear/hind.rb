@@ -26,6 +26,7 @@ module MGHind
   module_function
 
   def present? = $game_switches[SW_SCENE] && !$game_switches[SW_DONE]
+  def battling? = @battling
 
   # el combate (true si se gana). En un combate de 3 contra 1 si hay tres que puedan luchar; si no, con los que haya
   def battle
@@ -302,6 +303,16 @@ end
 
 MidbattleHandlers.add(:midbattle_scripts, :mg_hind, proc { |battle, _idx, _target, trigger| MGHind.midbattle(battle, trigger) })
 EventHandlers.add(:on_end_battle, :mg_hind, proc { |outcome, _can_lose| MGHind.ended(outcome) })
+
+# en el combate se sigue oyendo el rotor (Essentials pausa el sonido de fondo del mapa al entrar; al acabar, vuelve el del mapa): escondido
+# bajo la azotea (Vuelo), solo se le oye, como en MGS1
+class Battle::Scene
+  alias __mg_hind_pbStartBattle pbStartBattle unless method_defined?(:__mg_hind_pbStartBattle)
+  def pbStartBattle(battle)
+    pbBGSPlay(MGRoof::ROTOR, 75) if MGHind.battling?
+    __mg_hind_pbStartBattle(battle)
+  end
+end
 
 # en el combate es el Hind de Liquid, no uno "salvaje" (solo su nombre, como "{1} salvaje" o "{1} rival" en la traduccion); y al usar
 # Vuelo, baja por debajo de la azotea (MGS1: se esconde, solo se oye)
