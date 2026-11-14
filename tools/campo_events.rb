@@ -144,9 +144,9 @@ def campo_wolf(ev)
     say "Otacon: ¿Por qué? ¿Por qué?... Te quiero..."
     script "pbBGMPlay('The Best is Yet to Come')"; wait 20
     say "Snake: ¿Qué pasa?"
-    say "Wolf: Mi rifle... dámelo."                                 # (su rifle es su Inteleon, el francotirador: Otacon recoge su Poke Ball de
-    wait 12                                                         #   la nieve, va corriendo hasta ella y se la da, de rodillas encima de ella;
-    script "MGScene.hide(#{BALL_EV}); pbSEPlay('Battle ball shake')"; wait 16          #   ella lo saca: a su lado)
+    say "Wolf: Mis Poké Ball... tráemelas."                         # (en MGS1, su rifle; aqui, sus Poke Ball: Otacon las recoge de la nieve, va
+    wait 12                                                         #   corriendo hasta ella y se las da, de rodillas encima de ella; ella saca a
+    script "MGScene.hide(#{BALL_EV}); pbSEPlay('Battle ball shake')"; wait 16          #   su Inteleon, el francotirador: a su lado)
     script "e = $game_map.events[#{OTA_EV}]; e.through = true; MGDetour.walk(e, #{kneel.join(', ')}, 5); MGScene.show(#{OTA_EV}, 'otacon_rodillas', #{kneel.join(', ')}, 2)"; wait 30
     script "MGScene.send_out(#{MATE_EV}, 'Followers/INTELEON', #{mate_at.join(', ')}, 6); pbSEPlay('Cries/INTELEON', 60, 95)"; wait 30
     say "Wolf: Forma parte de mí..."
