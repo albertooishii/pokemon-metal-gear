@@ -199,7 +199,7 @@ module MGHind
     end
     @pos = [x, y]; @heli.x, @heli.y = MGRoof.screen(x, y)
     return if !@fall || @heli.y - (Math.hypot(@heli.ox, @heli.oy) * @heli.zoom_y) < MGRoof.screen(0, ROOF_Y)[1]   # (girado: su esquina mas alta)
-    @smoke_x = x; @heli.dispose; @heli = nil                                    # (perdido del todo tras el edificio: por ahi subira el humo)
+    @heli.dispose; @heli = nil                                                  # (perdido del todo tras el edificio)
   end
 
   # una voluta de humo (como las de MGPuffs, en px del mapa), detras de lo de delante
@@ -226,14 +226,17 @@ module MGHind
     puff(x + rand(-12..12), y + rand(-10..10), rise: 10, life: 0.5, zoom: [1.5, 3.0], color: Color.new(255, 140, 50, 255)) if rand < 0.7
   end
 
-  # la columna de humo y llamas que sube de la base de la torre (de detras del borde de arriba de la azotea)
+  # la columna de humo y llamas que sube de la base de la torre (de detras del borde de arriba de la azotea), a casi todo lo ancho del edificio
+  SMOKE_X = (3 * 32)..(16 * 32)                                    # (px del mapa: la azotea de la B, de un lado a otro)
   def smoke
     return @smoke_until = nil if now > @smoke_until
     return if now < (@smoke_at || 0)
     @smoke_at = now + 0.02
-    x, y = (@smoke_x || (10 * 32)) + rand(-30..30), ROOF_Y - 4
-    puff(x, y, rise: 190, life: 3.0, drift: 6, zoom: [3.0, 8.5], color: Color.new(96, 90, 94, 255))
-    puff(x + rand(-18..18), y + 4, rise: 60, life: 0.8, zoom: [2.5, 4.5], color: Color.new(255, 140, 50, 255)) if rand < 0.7
+    2.times do
+      x, y = rand(SMOKE_X), ROOF_Y - 4
+      puff(x, y, rise: 190, life: 3.0, drift: 6, zoom: [3.0, 8.5], color: Color.new(96, 90, 94, 255))
+      puff(x + rand(-18..18), y + 4, rise: 60, life: 0.8, zoom: [2.5, 4.5], color: Color.new(255, 140, 50, 255)) if rand < 0.7
+    end
   end
 end
 

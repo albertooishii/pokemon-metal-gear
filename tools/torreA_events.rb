@@ -252,8 +252,10 @@ def hind_b_events(ev, bx, by)
       wait 30
       script "MGDetour.walk($game_player, #{col}, 2, 4); $game_player.turn_up"   # (a la barandilla)
       wait 20
-      script "MGHind.fireball"                                    # (abajo, en la base de la torre)
-      wait 50
+      script "MGHind.fireball"                                    # (abajo, en la base de la torre: Snake lo mira desde la barandilla)
+      wait 70
+      script "$game_player.turn_down"                             # (y se da la vuelta)
+      wait 16
       say "Snake: Vete al infierno... Liquid."
       say "Snake: ...A eso se le llama una incineración."
       script "MGCam.back(0.8)"
