@@ -312,17 +312,19 @@ module MGScene
   def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
   # alguien (-1: Snake) se desplaza unos pixeles fuera de su casilla, andando (media casilla: Snake, en medio de la cabina del ascensor de la
   # Torre B); dx, dy: hasta donde, desde su casilla (0, 0: vuelve a ella)
+  STEP_FRAME = 0.135                                                          # (un fotograma de andar: medio paso, a paso normal)
   def nudge(id, dx, dy = 0, secs = 0.3)
     e = id == -1 ? $game_player : ev(id) or return
-    x0, y0, anim = e.x_offset, e.y_offset, e.instance_variable_get(:@step_anime); t0 = System.uptime
-    e.instance_variable_set(:@step_anime, true)
+    x0, y0, p0 = e.x_offset, e.y_offset, e.instance_variable_get(:@original_pattern) || 0; t0 = System.uptime
+    e.instance_variable_set(:@lock_pattern, true)                              # (las piernas, a mano: como andando)
     loop do
-      k = [(System.uptime - t0) / secs, 1].min
+      t = System.uptime - t0; k = [t / secs, 1].min
       e.instance_variable_set(:@x_offset, (x0 + (dx - x0) * k).round); e.instance_variable_set(:@y_offset, (y0 + (dy - y0) * k).round)
+      e.instance_variable_set(:@pattern, (p0 + 1 + (t / STEP_FRAME).floor) % 4)
       Graphics.update; Input.update; pbUpdateSceneMap
       break if k >= 1
     end
-    e.instance_variable_set(:@step_anime, anim); e.instance_variable_set(:@pattern, e.instance_variable_get(:@original_pattern))
+    e.instance_variable_set(:@lock_pattern, false); e.instance_variable_set(:@pattern, p0)
   end
   # alguien (-1: Snake) va andando en linea recta hasta un punto (la casilla tx, ty y, desde ella, dx, dy px: el centro de la cabina del
   # ascensor de la Torre B), sin ir casilla a casilla ni mover la camara
