@@ -229,8 +229,8 @@ def lift_ambush(ev, lx, ly)
     }
     if_script("MGElevator.depart") {                              # (la planta baja: se cierra la puerta)
       script "$PokemonGlobal.mg_entrance = [#{TORRE_B}, #{lx + 1}, #{ly + 1}, 8]"   # (si cae, delante del ascensor)
-      script "MGDetour.walk($game_player, #{cx + 2}, #{cy + 2}); $game_player.turn_down; MGScene.nudge(-1, 16, 16)"   # (en medio de la cabina, entre
-                                                                 #   las cuatro esquinas: media casilla a la derecha y abajo)
+      script "$game_player.turn_down; MGScene.glide(-1, #{cx + 2}, #{cy + 2}, 16, 16)"   # (derecho al medio de la cabina, entre las cuatro
+                                                                 #   esquinas: media casilla a la derecha y abajo de esa)
       script "pbSEPlay('Elevator moving'); MGElevator.hum(3.0)"   # (baja unos segundos y Otacon llama)
       script 'MGCodec.call(:otacon, "141.12")'                     # (MGS1: en el viaje)
       say "Otacon: Snake, antes me he olvidado de decirte una cosa."

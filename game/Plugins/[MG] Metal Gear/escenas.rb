@@ -258,6 +258,7 @@ end
 #   MGScene.send_out(id, MGScene.follower(pkmn), x, y, dir) / MGScene.recall(id)  -> saca / devuelve un Pokemon a su Poke Ball
 #   MGScene.frame(id, k)  -> se queda en la columna k de su charset (otra cara: los ojos cerrados...)
 #   MGScene.nudge(id, dx, dy)  -> se desplaza unos pixeles fuera de su casilla, andando (-1: Snake)
+#   MGScene.glide(id, x, y, dx, dy)  -> va andando en linea recta hasta la casilla (x, y), desplazado dx, dy px
 #===============================================================================
 module MGScene
   HEART_ANIMATION_ID = 12                                                     # (el globo con corazon: tools/emote_corazon.py)
@@ -322,6 +323,16 @@ module MGScene
       break if k >= 1
     end
     e.instance_variable_set(:@step_anime, anim); e.instance_variable_set(:@pattern, e.instance_variable_get(:@original_pattern))
+  end
+  # alguien (-1: Snake) va andando en linea recta hasta un punto (la casilla tx, ty y, desde ella, dx, dy px: el centro de la cabina del
+  # ascensor de la Torre B), sin ir casilla a casilla ni mover la camara
+  def glide(id, tx, ty, dx = 0, dy = 0, secs = nil)
+    e = id == -1 ? $game_player : ev(id) or return
+    ox = ((e.x - tx) * Game_Map::TILE_WIDTH) + e.x_offset; oy = ((e.y - ty) * Game_Map::TILE_HEIGHT) + e.y_offset
+    e.instance_variable_set(:@x, tx); e.instance_variable_set(:@y, ty)
+    e.instance_variable_set(:@real_x, tx * Game_Map::REAL_RES_X); e.instance_variable_set(:@real_y, ty * Game_Map::REAL_RES_Y)
+    e.instance_variable_set(:@x_offset, ox); e.instance_variable_set(:@y_offset, oy)
+    nudge(id, dx, dy, secs || (Math.hypot(dx - ox, dy - oy) / Game_Map::TILE_WIDTH * 0.27))   # (a paso de andar)
   end
   # el "!" de siempre sobre quien ve a Snake (el de los guardias: sigilo.rb), con el sonido de alerta
   def alert(*ids)
