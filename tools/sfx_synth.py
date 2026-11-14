@@ -4,8 +4,9 @@
   BGS/MGS hind rotor    rotor del Hind D (el "fup-fup" de las palas y la turbina) (bucle)
   SE/MGS tank cannon    canonazo del tanque
   SE/MGS arrastre       un tiron de Snake arrastrado (la ropa contra el suelo: un roce sordo y aspero, sin golpe; evlib tugs)
+  SE/MGS disparo        un disparo de pistola a lo lejos, con su eco en el campo nevado (la muerte de Sniper Wolf, fuera de plano)
 Los bucles (4 s) se cierran sin corte: lo periodico cabe entero en ellos y el ruido se funde con su principio.
-Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre)"""
+Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre, disparo)"""
 import os, subprocess, sys, tempfile, wave
 import numpy as np
 
@@ -76,8 +77,16 @@ def body_drag(secs=0.42):
     env = np.sin(np.pi * t / secs) ** 1.5                               # (sube y se apaga con el tiron)
     return band * (0.5 + 0.8 * g) * env
 
+def gunshot(secs=2.2):
+    r = np.random.default_rng(13); t = np.arange(int(secs * SR)) / SR
+    shot = lambda d, g: np.roll(r.standard_normal(len(t)) * np.exp(-t * 55) * np.minimum(1, t * 3000)                    # el chasquido
+                                + np.sin(2 * np.pi * (90 * np.exp(-t * 12) + 45) * t) * np.exp(-t * 18) * 1.6, int(d * SR)) * g   #   y el golpe
+    x = shot(0, 1.0) + lowpass(shot(0.32, 0.35), 1800) + lowpass(shot(0.71, 0.16), 1100) + lowpass(shot(1.15, 0.07), 700)   # (su eco, cada vez
+    return x * np.minimum(1, (secs - t) * 6)                                                                                 #   mas apagado)
+
 SOUNDS = {"tank_engine": (tank_engine, "game/Audio/BGS/MGS tank engine.ogg", 0.8), "hind_rotor": (hind_rotor, "game/Audio/BGS/MGS hind rotor.ogg", 0.8),
-          "tank_cannon": (tank_cannon, "game/Audio/SE/MGS tank cannon.ogg", 0.95), "arrastre": (body_drag, "game/Audio/SE/MGS arrastre.ogg", 0.7)}
+          "tank_cannon": (tank_cannon, "game/Audio/SE/MGS tank cannon.ogg", 0.95), "arrastre": (body_drag, "game/Audio/SE/MGS arrastre.ogg", 0.7),
+          "disparo": (gunshot, "game/Audio/SE/MGS disparo.ogg", 0.85)}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or SOUNDS):

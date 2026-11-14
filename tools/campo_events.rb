@@ -9,7 +9,7 @@
 #     llamada de Otacon y Wolf, que se mete en el codec), la caza (wolf_campo.rb: encontrarla tres veces) y, acorralada, el combate.
 require_relative "torreB_events"          # TORRE_B_PASILLO, TBPS, CAMPO, CPF, level, item_ball, buried_item
 SW_HUNT, SW_WOLF_DONE = 229, 230                                   # la caza de Wolf (tras la escena de entrada); vencida y su muerte vista
-WOLF_EV, HUNT_EV = 40, 41                                          # (wolf_campo.rb: MGWolfHunt)
+WOLF_EV, HUNT_EV, OTA_EV = 40, 41, 42                              # (wolf_campo.rb: MGWolfHunt; Otacon, en su muerte)
 
 def campo_events
   ev = {}
@@ -23,7 +23,8 @@ def campo_events
   ev[22] = item_ball(22, 56, 36, ":HYPERPOTION")
   ev[23] = item_ball(23, 12, 21, ":PARALYZEHEAL")                 # (MGS1: Diazepam, entre las casetas de la izquierda)
   ev[24] = buried_item(24, 45, 31, ":TM14")                       # la MT14 Ventisca, enterrada en la nieve (gafas termicas, detector)
-  ev[25] = item_ball(25, *CPF["wolf"][2], ":TM13", 1, switch: SW_WOLF_DONE)   # (su premio, la MT13 Rayo Hielo: en la nieve donde cae)
+  ev[25] = item_ball(25, CPF["wolf"][2][0], CPF["wolf"][2][1] + 1, ":TM13", 1, switch: SW_WOLF_DONE)   # (su premio, la MT13 Rayo Hielo: en la
+                                                                   #   nieve donde cae)
   campo_wolf(ev)
   ev
 end
@@ -33,6 +34,7 @@ end
 def campo_wolf(ev)
   wx, wy = CPF["wolf"][0]
   ev[WOLF_EV] = event(WOLF_EV, "Wolf", wx, wy, [page, page(graphic: "sniper_wolf", dir: 2, switch: SW_HUNT), page(switch: SW_WOLF_DONE)])
+  ev[OTA_EV] = event(OTA_EV, "Otacon", 0, 0, [page(through: true)])
   ex, ey = CPF["entry"]; px, py = CPF["parachute"]
   entry = cmds {
     wait 20
@@ -95,6 +97,84 @@ def campo_wolf(ev)
     script "MGCodec.close"
     switch SW_HUNT, true                                           # (la caza: la pagina siguiente)
   }
+  wx3, wy3 = CPF["wolf"][2]; wy3 += 1                             # (donde cae: acorralada ante la puerta de la base, una fila mas abajo: tumbada
+                                                                   #   no se mete en el muro)
+  howl = proc { |v| script "pbSEPlay('Cries/MIGHTYENA', #{v}, 62); pbWait(0.5); pbSEPlay('Cries/LYCANROC_1', #{v - 10}, 74); pbWait(0.7); pbSEPlay('Cries/MIGHTYENA', #{v - 20}, 55)" }
+  wolf_death = cmds {                                              # su muerte, como en MGS1 (cd1_demo.txt), resumida sin suavizar
+    script "pbBGMFade(2.0); MGScene.show(#{WOLF_EV}, 'sniper_wolf_tirada', #{wx3}, #{wy3}, 2)"   # (cae boca arriba en la nieve)
+    wait 40
+    script "p = $game_player; MGDetour.walk(p, #{wx3 + 1}, #{wy3 + 2}); p.turn_up"   # (Snake se acerca; aun respira. Delante de el, no tras el pino)
+    wait 30
+    say "Wolf: Yo... he esperado este momento... Soy asesina. Esperar es lo mío... Sin mover un músculo..."
+    say "Wolf: Estoy herida. No puedes salvarme... Te pido... que acabes conmigo."
+    say "Wolf: Soy kurda. Siempre he soñado con la paz de un sitio como este..."
+    say "Snake: Entonces, por eso te llaman Wolf..."
+    say "Wolf: Nací en medio de la guerra. Y crecí entre combates. Disparos, sirenas y aullidos... fueron mi infancia..."
+    say "Wolf: Perseguidos como perros día tras día, sacados de los andrajosos cobijos... Esa fue mi vida."
+    say "Wolf: Cada mañana me despertaba... y hallaba a varios de mis amigos y familiares muertos a mi lado."
+    say "Wolf: Miraba el sol de la mañana y rezaba para llegar al final del día. Los gobiernos del mundo ignoraban totalmente nuestra miseria."
+    say "Wolf: Y entonces... apareció él. Mi héroe... Saladino... que me sacó de todo eso..."
+    say "Snake: ¿Saladino? ¿O sea, Big Boss?"
+    say "Wolf: Me hice asesina... Oculta, lo veía todo a través de la mira telescópica. Ahora puedo ver la guerra, no desde dentro, sino por fuera, como observadora..."
+    say "Wolf: Observé la brutalidad, la estupidez humana, en la mira telescópica de mi rifle. Me uní a este grupo para poder vengarme del mundo."
+    say "Wolf: Pero... me he avergonzado a mí y a mi gente. Ya no soy la loba que nací para ser... En nombre de la venganza, he vendido el cuerpo y el alma. Ahora... no soy más que una perra."
+    say "Snake: Los lobos son animales nobles. No son como los perros. En yupik, la palabra lobo es Kegluneq, y los aleutas los veneran como honorables primos."
+    say "Snake: Al mercenario le llaman \"Perro de la Guerra\". Es cierto, todos nos vendemos por un precio u otro. Pero tú eres distinta... Tú no eres una perra... eres una loba."
+    say "Wolf: ¿Quién eres tú? ¿Eres Saladino?"
+    say "Snake: Wolf... tú no mataste a Meryl."
+    say "Wolf: Ella... nu... nunca fue mi objetivo real... Y no mato por deporte."
+    say "Snake: Descansa. Morirás como la loba orgullosa que eres."
+    say "Wolf: Ahora comprendo. No esperaba para matar gente... Esperaba que alguien me matase... Alguien como tú... Eres un héroe. Snake... hazme libre..."
+    wait 30                                                         # (Otacon llega corriendo y se quita el camuflaje optico)
+    script "MGScene.show(#{OTA_EV}, 'otacon', #{wx3 + 6}, #{wy3 + 1}, 4); $game_map.events[#{OTA_EV}].opacity = 40"
+    move OTA_EV, [[:speed, 4], :left, :left, :left, [:speed, 3]]
+    move OTA_EV, [[:opacity, 120], [:wait, 4], [:opacity, 70], [:wait, 4], [:opacity, 190], [:wait, 4], [:opacity, 255]]
+    script "MGTalkHop.hop(#{OTA_EV})"
+    say "Otacon: ¿Por qué? ¿Por qué?... Te quiero..."
+    wait 20
+    say "Snake: ¿Qué pasa?"
+    say "Wolf: Mi rifle... dámelo."
+    script "MGScene.show(#{OTA_EV}, 'otacon_rodillas', #{wx3 + 2}, #{wy3 + 1}, 4)"; wait 30   # (Otacon lo recoge de la nieve y se lo da)
+    say "Wolf: Forma parte de mí..."
+    wait 20; instance_exec(80, &howl); wait 30                     # (los lobos, a lo lejos, a la vez)
+    say "Wolf: Ya están todos aquí... ¡Okay, héroe! ¡Libérame!"
+    script "MGScene.show(#{OTA_EV}, 'otacon', #{wx3 + 3}, #{wy3 + 1}, 6)"; wait 30   # (se aparta, de espaldas: no quiere mirar)
+    say "Otacon: Adiós..."
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 24)"; wait 40   # (el disparo, fuera de plano; su eco y los lobos)
+    se "MGS disparo", 90; wait 50
+    instance_exec(70, &howl); wait 60
+    script "$bag.remove(:WOLFSCARF) if $bag.has?(:WOLFSCARF); $PokemonGlobal.mg_scarf = false; $game_map.events[#{OTA_EV}].turn_left"
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 24)"; wait 30
+    say "Otacon: Snake, dijiste que el amor podía surgir en una guerra... Pero no podía salvarla."
+    script "$game_player.mg_set_crouch(true)"; wait 30              # (Snake se agacha y le cubre la cara con el pañuelo)
+    say "Otacon: ¿Qué estás haciendo?"
+    say "Snake: Se lo devuelvo a su dueña. Yo no necesito ningún pañuelo."
+    say "Otacon: ¿Por qué?"
+    say "Snake: Nunca he derramado una lágrima."
+    say "Otacon: ..."
+    script "$game_player.mg_set_crouch(false)"; wait 20
+    say "Snake: Iré hacia la base subterránea. No queda tiempo."
+    say "Otacon: Lo sé."
+    say "Snake: Ahora deberás protegerte tú mismo. No confíes en nadie."
+    say "Otacon: Sí..."
+    say "Snake: Si no detengo a Metal Gear, todo este lugar será intensamente bombardeado."
+    say "Otacon: Sí..."
+    say "Snake: Quizá ya no nos veamos."
+    say "Otacon: Me mantendré en contacto por códec. Y te ayudaré."
+    say "Snake: Si quieres puedes irte. Y empezar de nuevo... iniciar una nueva vida."
+    move -1, [:right, :right, :right]                               # (se va, hacia la base)
+    wait 10
+    say "Otacon: ¡Snake! ¿Por qué luchaba ella? ¿Y por qué lucho yo? ¿Y tú por qué luchas, Snake?"
+    script "$game_player.turn_left"; wait 10
+    say "Snake: Si al final salimos de esta, te lo contaré."
+    say "Otacon: De acuerdo. Yo también buscaré."
+    move OTA_EV, [[:opacity, 160], [:wait, 4], [:opacity, 90], [:wait, 4], [:opacity, 40], [:wait, 4], [:opacity, 0]]   # (vuelve a ponerse el camuflaje)
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 30
+    script "MGVial.boss_heal"                                       # (como Snake en MGS1, tras el jefe)
+    switch SW_WOLF_DONE, true                                       # (Wolf y Otacon ya no estan; en la nieve donde cae, la MT13)
+    script "$game_map.autoplay"; wait 10
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"
+  }
   found = cmds {                                                   # encontrada: huye o, acorralada, el combate (perdido: GAME OVER y otra vez)
     if_else("MGWolfHunt.cornered?", proc {
       script "MGWolfHunt.face_off"; wait 20
@@ -106,8 +186,6 @@ def campo_wolf(ev)
     page(trigger: 3, list: entry),
     page(trigger: 3, switch: SW_HUNT, list: cmds { script "MGWolfHunt.start"; self_switch "A", true }),
     page(switch: SW_HUNT, self_sw: "A", list: found),
-    page(trigger: 3, switch: SW_HUNT, self_sw: "E", list: cmds {   # vencida: su muerte (por hacer: Wolf tirada en la nieve, a la espera
-      script "MGVial.boss_heal"; switch SW_WOLF_DONE, true          #   de su dibujo)
-    }),
+    page(trigger: 3, switch: SW_HUNT, self_sw: "E", list: wolf_death),
     page(switch: SW_WOLF_DONE)])
 end
