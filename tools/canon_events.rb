@@ -176,7 +176,7 @@ RAVEN_RADIO = proc {
   say "Ocelot: ¿Lo ve? Ya se lo dije... Pero le mataré."
   say "Raven: General Iván. Oí decir que le quitó una mano además de la dignidad."
   say "Ocelot: ¡Mide tus palabras, brujo!"
-  say "Raven: En la lengua de los sioux, «sioux» significa Ekans. Un animal al que hay que temer."
+  say "Raven: En la lengua de los sioux, «sioux» significa Ekans. Un Pokémon al que hay que temer."
   say "Ocelot: Ahora es mío. Cuando vuelva a verlo, me encargaré de él."
   say "Liquid: ¡Aún no! No le mates todavía..."
   say "Raven: Él y yo volveremos a combatir."

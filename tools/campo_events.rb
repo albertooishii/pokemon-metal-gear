@@ -129,7 +129,7 @@ def campo_wolf(ev)
     say "Wolf: Me hice asesina... Oculta, lo veía todo a través de la mira telescópica. Ahora puedo ver la guerra, no desde dentro, sino por fuera, como observadora..."
     say "Wolf: Observé la brutalidad, la estupidez humana, en la mira telescópica de mi rifle. Me uní a este grupo para poder vengarme del mundo."
     say "Wolf: Pero... me he avergonzado a mí y a mi gente. Ya no soy la loba que nací para ser... En nombre de la venganza, he vendido el cuerpo y el alma. Ahora... no soy más que una perra."
-    say "Snake: Los lobos son animales nobles. No son como los perros. En yupik, la palabra lobo es Kegluneq, y los aleutas los veneran como honorables primos."
+    say "Snake: Los lobos son Pokémon nobles. No son como los perros. En yupik, la palabra lobo es Kegluneq, y los aleutas los veneran como honorables primos."
     say "Snake: Al mercenario le llaman \"Perro de la Guerra\". Es cierto, todos nos vendemos por un precio u otro. Pero tú eres distinta... Tú no eres una perra... eres una loba."
     say "Wolf: ¿Quién eres tú? ¿Eres Saladino?"
     say "Snake: Wolf... tú no mataste a Meryl."
