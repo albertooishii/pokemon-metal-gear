@@ -261,6 +261,8 @@ def lift_ambush(ev, lx, ly)
       script "pbSEStop; MGGenome.battle = 'interior'; MGGenome.camo = true"   # (de interior y, en el combate, casi transparentes)
       battle.(35, 36, "Alfa 2", "Bravo 2", proc {
         wait 10
+        script "$game_map.events[37].turn_up; $game_map.events[38].turn_up"   # (los de abajo se vuelven hacia Snake)
+        wait 12
         script "MGTalkHop.hop(37)"
         say "Soldado: ¡Aún quedamos nosotros!"                    # (los de abajo; y el otro combate, seguido: sin curar)
         script "$game_player.turn_down"; wait 16                  # (Snake se da la vuelta y se enfrenta a ellos)
