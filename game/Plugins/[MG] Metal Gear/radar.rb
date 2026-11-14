@@ -26,13 +26,15 @@ module MGRadar
 
   # zonas con interferencias (mapa => si hay en la casilla): la zona sur de la Armeria (B2; ahi tampoco se oye a Meryl por el codec,
   # STATIC), el pasillo de los soldados muertos del laboratorio, mientras el Ninja anda cerca (de la matanza a vencerle), la Cueva
-  # entera y la Torre B por dentro: su planta de la pasarela, sus pisos y su carpa (MGS1: JAMMING; en su azotea se ve al Hind)
-  JAMMED = { 89 => ->(_x, _y) { true }, 98 => ->(_x, _y) { true }, 99 => ->(_x, _y) { true },
+  # entera, los pisos de la Torre A (el autor) y la Torre B por dentro: su planta de la pasarela, sus pisos y su carpa (MGS1: JAMMING; en
+  # su azotea se ve al Hind)
+  JAMMED = { 89 => ->(_x, _y) { true }, 98 => ->(_x, _y) { true }, 99 => ->(_x, _y) { true }, 102 => ->(_x, _y) { true },
              105 => ->(_x, _y) { true }, 106 => ->(_x, _y) { true }, 107 => ->(_x, _y) { true }, 108 => ->(_x, _y) { true }, 109 => ->(_x, _y) { true },
              95 => ->(x, y) { $game_switches[154] && !$game_switches[169] && MGPause::B2_DEAD.call(x, y) } }
   STATIC = [89]
-  ALWAYS = [110]                                                     # mapas con el radar siempre a la vista, aunque no haya guardias (el
-  #                                                                    campo nevado, el autor: normal y corriente; a Wolf no la marca)
+  ALWAYS = [91, 110]                                                 # mapas con el radar siempre a la vista, aunque no haya guardias (el
+  #                                                                    autor: normal y corriente): el Canon (con el detector, ademas, las
+  #                                                                    minas) y el campo nevado (a Wolf no la marca)
   def jammed? = !!JAMMED[$game_map.map_id]&.call($game_player.x, $game_player.y)
   def static? = jammed? && STATIC.include?($game_map.map_id)
 
