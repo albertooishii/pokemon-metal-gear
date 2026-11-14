@@ -246,8 +246,9 @@ def lift_ambush(ev, lx, ly)
       say "Snake: Otacon, ¿tú cuánto pesas?"
       say "Otacon: Unos 62 kilos. Y el ascensor tiene un límite de peso de 300 kilos."
       say "Snake: Harían falta al menos cinco personas para superarlo."
+      script "MGCodec.closeup(20, 30)"                             # (MGS1: de cerca, los ojos y la boca, desesperado)
       say "Otacon: ¡C... cuidado, Snake! ¡¡¡Los tipos que me robaron los prototipos de camuflaje están ahí!!!"
-      script "MGCodec.close"
+      script "MGCodec.closeup(nil); MGCodec.close"
       wait 10
       se "Vs flash"                                               # (estaban ahi: un temblor en el aire y se dejan ver, casi transparentes)
       foes.each { |id, x, y, d| script "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_interior', #{x}, #{y}, #{d}); $game_map.events[#{id}].opacity = 0" }

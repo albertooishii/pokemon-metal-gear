@@ -1,6 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: llamadas de codec (estilo MGS1).
 # Desde un evento: script  MGCodec.call(:campbell, "140.85")  ... mensajes ...  MGCodec.close
+# Primer plano del retrato de la izquierda, temblando (desesperado): MGCodec.closeup(x, y) ... MGCodec.closeup(nil)
 # Los mensajes que empiezan por "Campbell:", "Snake:", "Mei Ling:", "Naomi:", "Nastasha:" o "Miller:" iluminan el
 # retrato de quien habla. Las barras de senal se animan mientras hay texto en pantalla.
 # :noise (Garganta Profunda, "Voz:"; y "Soldado:", las interferencias cuando a Meryl la descubren hablando): sin cara, solo ruido blanco que se mueve.
@@ -31,7 +32,7 @@ module MGCodec
     close
     pbSEPlay("MGS codec open") if outgoing
     @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 5200
-    @sprites = {}; @who = who; @speaker = nil; @t0 = System.uptime
+    @sprites = {}; @who = who; @speaker = nil; @t0 = System.uptime; @closeup = nil
     spr = lambda { |bmp, x, y, z| s = Sprite.new(@vp); s.bitmap = bmp; s.x = x; s.y = y; s.z = z; s }
     @sprites[:bg]    = spr.call(RPG::Cache.picture("codec_bg"), 0, 0, 0)
     @sprites[:left]  = spr.call(portrait(who), 64, 70, 1)
@@ -99,6 +100,15 @@ module MGCodec
     face(@speaker) if @speaker && @speaker != :snake && !@who.to_s.start_with?(@speaker.to_s)   # varios interlocutores: cambia el retrato
   end                                                                       # (:meryl_mask sigue siendo Meryl)
 
+  # primer plano (MGS1: Otacon, desesperado, al avisar de los soldados con camuflaje del ascensor de la Torre B): el retrato de la izquierda,
+  # de cerca (un trozo de la mitad de ancho y alto, a doble tamano, con la esquina en x, y) y temblando; closeup(nil), el retrato entero
+  def closeup(x, y = nil)
+    s = @sprites&.[](:left) or return
+    @closeup = x && [x, y]
+    s.zoom_x = s.zoom_y = x ? 2 : 1
+    s.src_rect.set(*(x ? [x, y, SCAN_W / 2, SCAN_H / 2] : [0, 0, SCAN_W, SCAN_H]))
+  end
+
   # retrato de la izquierda (p. ej. face(:meryl) cuando se quita el pasamontanas)
   def face(who) = (@who = who; @sprites[:left].bitmap = portrait(who))
   def portrait(who) = who == :noise ? (@noise ||= Bitmap.new(SCAN_W, SCAN_H)) : RPG::Cache.picture("codec_#{who}")
@@ -117,6 +127,9 @@ module MGCodec
   def update
     return if !active? || @hidden
     noise_frame if @who == :noise
+    if @closeup && (@last_shake || 0) < System.uptime - 0.05                  # (el primer plano tiembla: el trozo se mueve un pixel)
+      @last_shake = System.uptime; @sprites[:left].src_rect.set(@closeup[0] + rand(-1..1), @closeup[1] + rand(-1..1), SCAN_W / 2, SCAN_H / 2)
+    end
     talking = $game_temp.message_window_showing
     roll = SCAN_LOOP - ((System.uptime * 24).to_i % SCAN_LOOP)
     { left: @speaker != :snake, right: @speaker == :snake }.each do |k, on|
