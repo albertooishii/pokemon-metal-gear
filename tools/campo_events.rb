@@ -34,6 +34,9 @@ def campo_events
   ev[22] = item_ball(22, 56, 36, ":HYPERPOTION")
   ev[23] = item_ball(23, 12, 21, ":PARALYZEHEAL")                 # (MGS1: Diazepam, entre las casetas de la izquierda)
   ev[24] = buried_item(24, 36, 30, ":TM14")                       # la MT14 Ventisca, enterrada en la nieve (gafas termicas, detector)
+  # lo que no cabe en las casetas (el autor: dentro, solo algunos; el resto, por el campo, en esquinas y recovecos)
+  [[5, 13, ":GREATBALL", 2], [5, 27, ":ULTRABALL", 1], [66, 12, ":HYPERPOTION", 1], [66, 16, ":GREATBALL", 4], [65, 30, ":ULTRABALL", 1]]
+    .each_with_index { |(x, y, it, q), i| ev[28 + i] = item_ball(28 + i, x, y, it, q) }
   campo_wolf(ev)
   ppx, ppy = CPF["parachute"]                                      # el paracaidas (su pino: el tronco, su casilla de abajo a la izquierda): despues
   ev[26] = event(26, "Paracaídas", ppx, ppy, [page(through: true),  #   del combate, se examina desde el campo y Snake llama al Coronel
@@ -244,17 +247,17 @@ end
 # Hiperpocion, granada -> aturdidora), y la Caja de carton C en su maletin; la MT72 Alud, en la C. Se entra al felpudo y se sale pulsando
 # abajo desde el, delante de su puerta
 CASETA_IN = [4, 6]
-CASETAS = {
-  "a" => [111, [[2, 4, ":GREATBALL", 2], [7, 4, ":GREATBALL", 2], [3, 5, ":ULTRABALL", 1], [6, 5, ":ULTRABALL", 1]]],
-  "b" => [112, [[2, 4, ":HYPERPOTION", 1], [7, 4, ":HYPERPOTION", 1]]],
-  "c" => [113, [[3, 4, ":GREATBALL", 2], [6, 4, ":GREATBALL", 2], [2, 5, ":ULTRABALL", 1], [7, 5, ":ULTRABALL", 1], [4, 4, ":TM72", 1]]],
-  "d" => [114, [[2, 4, ":CHAFFGRENADE", 1], [7, 4, ":STUNGRENADE", 2]]]
+CASETAS = {                                                       # (dentro, solo algunos: el resto, por el campo, campo_events; cada uno
+  "a" => [111, [[10, 2, 4, ":GREATBALL", 2], [13, 6, 5, ":ULTRABALL", 1]]],   #   con su numero de evento de siempre: lo ya cogido sigue cogido)
+  "b" => [112, [[11, 7, 4, ":HYPERPOTION", 1]]],
+  "c" => [113, [[14, 4, 4, ":TM72", 1], [13, 7, 5, ":ULTRABALL", 1]]],
+  "d" => [114, [[10, 2, 4, ":CHAFFGRENADE", 1], [11, 7, 4, ":STUNGRENADE", 2]]]
 }
 def caseta_events(k)
   map, items = CASETAS[k]; dx, dy, = CPF["huts"][k]
   ev = {}
   [[1, 4], [2, 5]].each { |id, x| ev[id] = event(id, "Salida", x, 7, [page(trigger: 1, list: cmds { door_exit CAMPO, dx, dy + 1, 2 })]) }
-  items.each_with_index { |(x, y, it, q), i| ev[10 + i] = item_ball(10 + i, x, y, it, q) }
+  items.each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
   (ev[20] = chest(20, 5, 2, map, ":CARDBOARDBOXC"); ev[21] = chest_side(21, 4, 2, map, 20)) if k == "b"   # (MGS1: la C.BOX C)
   ev
 end
