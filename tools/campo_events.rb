@@ -164,10 +164,10 @@ def campo_wolf(ev)
     script "MGScene.show(#{OTA_EV}, 'otacon', #{kneel.join(', ')}, 6)"; move OTA_EV, Array.new(away[0] - kneel[0], :right); wait 20   # (se aparta, de
                                                                    #   espaldas: no quiere mirar)
     say "Otacon: Adiós..."
-    # la libera el primer Pokemon de Snake (en MGS1, su pistola; aqui no lleva): lo saca delante de el, entre los dos (a un lado, lo tapaba
-    # un pino); se vuelve a mirarle y, despues, a ella; en negro, fuera de plano, su grito y el golpe; despues, los lobos (y el Pokemon, ya
-    # guardado)
-    script "$game_player.turn_up; MGScene.send_out(#{MON_EV}, MGScene.follower($player.first_able_pokemon), #{snake_at[0]}, #{snake_at[1] - 1}, 8)"; wait 30
+    # la libera el primer Pokemon de Snake (en MGS1, su pistola; aqui no lleva): lo saca delante de el, sobre ella (a un lado, lo tapaba
+    # un pino; el autor: aunque la tape); se vuelve a mirarle y, despues, a ella; en negro, fuera de plano, su grito y el golpe; despues,
+    # los lobos (y el Pokemon, ya guardado)
+    script "$game_player.turn_up; MGScene.send_out(#{MON_EV}, MGScene.follower($player.first_able_pokemon), #{fx}, #{fy}, 8)"; wait 30
     script "$game_map.events[#{MON_EV}].turn_down"; wait 30
     script "$game_map.events[#{MON_EV}].turn_up"; wait 30
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 24)"; wait 40
