@@ -107,12 +107,13 @@ def low_wall_path(F, pts):
     side_x = lambda x: x * A + 1                                                 # (la franja de lado: x*A+1 .. +9)
     def front(a, b):
         (x0, y), (x1, _) = sorted((a, b)); Y = y * A
-        X0 = side_x(x0) if any(x0 == s[0][0] and y in (s[0][1], s[1][1]) for s in sides) else x0 * A
-        X1 = side_x(x1) + 8 if any(x1 == s[0][0] and y in (s[0][1], s[1][1]) for s in sides) else (x1 + 1) * A
+        j0 = any(x0 == s[0][0] and y in (s[0][1], s[1][1]) for s in sides); j1 = any(x1 == s[0][0] and y in (s[0][1], s[1][1]) for s in sides)
+        X0 = side_x(x0) - 1 if j0 else x0 * A                                    # (en una esquina, hasta la arista de fuera del de lado)
+        X1 = side_x(x1) + 9 if j1 else (x1 + 1) * A
         R(X0, Y + 2, X1, Y + 7, "#e3eaf3"); R(X0, Y + 7, X1, Y + 8, "#b9c5d6")
         for k, yy in enumerate(range(Y + 8, Y + A)): R(X0, yy, X1, yy + 1, mix("#7a8392", "#545d6b", k / (A - 9)))
-        for xe, sg in ((X0, 1), (X1, -1)):                                       # (sus extremos: la arista)
-            R(min(xe, xe + sg), Y + 2, max(xe, xe + sg), Y + A, "#4b5462")
+        for xe, sg, j in ((X0, 1, j0), (X1, -1, j1)):                            # (sus extremos sueltos: la arista; en una esquina la pone
+            if not j: R(min(xe, xe + sg), Y + 2, max(xe, xe + sg), Y + A, "#4b5462")   #   el de lado)
         F.shadow(X0, Y + A, X1, h=4); F.blocked |= {(x, y) for x in range(x0, x1 + 1)}
     def side(t, b):
         x, (y0, y1) = t[0], (t[1], b[1]); X = side_x(x)
