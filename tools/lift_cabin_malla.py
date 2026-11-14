@@ -3,7 +3,8 @@
 medidas: las paredes de los lados vistas desde arriba, la del fondo con el panel de plantas, el suelo y la pared de abajo con el hueco
 de la puerta, donde van las hojas de malla de dentro, door_lift_malla_in) pero de malla de acero en un marco de tubo, como la jaula de
 los pisos (tools/blocks/torreB_blocks.py): a traves de ella, el hueco oscuro con sus cables. Dos luces en el panel (planta baja y la de la
-pasarela). Variantes: A, toda de malla y el suelo de rejilla (el de la pasarela); B, con chapa abajo y suelo de chapa estriada.
+pasarela). Variantes: A, toda de malla y el suelo de rejilla (el de la pasarela); B, con chapa abajo y suelo de chapa estriada. La pared
+del fondo, como la jaula por fuera (tubo arriba, en medio y el pie); el dintel de encima de la puerta, macizo, como en lift_cabin.py.
 Salida: work/capturas/lift_cabin_malla_<v>.png (cabina, y con lo de delante encima); --install v: Graphics/Pictures/lift_cabin_malla y
 lift_cabin_malla_front. Uso: python3 tools/lift_cabin_malla.py [--install A]"""
 import sys
@@ -43,13 +44,11 @@ def build(v):
     for y0, y1, al in ((A, A + 2, 80), (A + 2, A + 4, 40)):                      # (la sombra de la pared del fondo)
         im.alpha_composite(Image.new("RGBA", (X1 - X0, y1 - y0), (14, 18, 26, al)), (X0, y0))
     # pared del fondo (fila 0): el hueco tras la malla; en B, chapa abajo; el tubo de arriba y el panel de plantas a la derecha
-    shaft(X0, 0, X1, A)
-    kick = A if v == "A" else 8
-    mesh(X0, 3, X1, kick, WIRE_D)
-    if v == "B":
-        for k, y in enumerate(range(8, A)): R(X0, y, X1, y + 1, lerp("#6b777f", "#4a555c", k / 7))
-        R(X0, 8, X1, 9, "#8a969e")
-    tube(X0, X1, 0)
+    shaft(X0, 0, X1, A)                                                          # (como la jaula vista desde fuera: el tubo de arriba,
+    mesh(X0, 3, X1, A - 2, WIRE_D)                                               #   la malla con su tubo del medio y el pie, en sombra;
+    tube(X0, X1, 0)                                                              #   sin chapa: a media altura parecia el borde del suelo)
+    R(X0, 7, X1, 9, TUBE[1]); R(X0, 9, X1, 10, TUBE[2])
+    R(X0, A - 2, X1, A, TUBE[2])
     for xx in range(X0 + 2 * A, X1, 2 * A): post(xx - 1, 3, A)
     px = X1 - A + 2
     R(px, 1, px + 9, 9, "#2b3338"); R(px + 1, 1, px + 9, 2, "#4f5a61")
@@ -65,7 +64,8 @@ def build(v):
         R(a_, 5 * A - 3, b_, 5 * A, "#2a3137")
     tube(X0, X1, LT); R(X0, 3 * A - 1, X1, 3 * A, "#454d5b")
     post(2 * A - 3, LT, 5 * A); post(4 * A, LT, 5 * A, False)
-    R(2 * A - 3, 3 * A, 4 * A + 3, 3 * A + 3, "#2a3137")                         # (el marco de arriba del hueco)
+    for k, y in enumerate(range(LT + 3, 3 * A)): R(2 * A - 3, y, 4 * A + 3, y + 1, lerp("#6b777f", "#56636b", k / 3))   # (el dintel, macizo: Snake,
+    R(2 * A - 3, 3 * A, 4 * A + 3, 3 * A + 3, "#2a3137")                         #   en la puerta, pasa por detras como en las demas; y el marco de arriba)
     R(2 * A, 5 * A - 3, 4 * A, 5 * A, "#3a434a"); R(2 * A, 5 * A - 3, 4 * A, 5 * A - 2, "#7c8890")   # umbral
     # paredes de los lados (columnas 0 y 5), vistas desde arriba: el hueco con sus cables y, por dentro, el tubo del marco de la malla
     for x0, inner in ((0, A - 3), ((CW - 1) * A, (CW - 1) * A)):
