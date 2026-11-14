@@ -422,6 +422,7 @@ module MGPuffs
 
   def update
     return if !@puffs
+    @vp.tone.set($game_screen.tone) if !@vp.disposed?                   # (con los fundidos de la pantalla: a negro, tambien ellas)
     now = System.uptime; dx = $game_map.display_x / Game_Map::X_SUBPIXELS; dy = $game_map.display_y / Game_Map::Y_SUBPIXELS
     @puffs.reject! do |p, born, x, y, rise, life, drift, ph, (z0, z1)|
       k = (now - born) / life

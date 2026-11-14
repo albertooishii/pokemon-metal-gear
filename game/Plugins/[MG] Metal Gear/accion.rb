@@ -9,7 +9,7 @@ module MGAction
   LABELS = { "Conducto" => "Entrar", "Ascensor" => "Usar", "Puerta del ascensor" => "Abrir", "Boton del ascensor" => "Llamar", "Catre" => "Descansar", "PC" => "Usar",
              "Item" => "Coger", "Vial" => "Coger", "Rejilla" => "Asomarse", "Puerta" => "Abrir",
              "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Compuerta" => "Abrir", "Caja" => "Abrir", "Muro de cemento" => "Examinar", "Johnny" => "Hablar",
-             "Ventana" => "Observar", "Paracaídas" => "Observar", "Barandilla" => "Saltar", "Soldado muerto" => "Examinar", "Jefe DARPA" => "Examinar", "Baker muerto" => "Examinar" }   # (todo evento que se usa con A lleva su aviso)
+             "Ventana" => "Observar", "Paracaídas" => "Examinar", "Barandilla" => "Saltar", "Soldado muerto" => "Examinar", "Jefe DARPA" => "Examinar", "Baker muerto" => "Examinar" }   # (todo evento que se usa con A lleva su aviso)
   HERE_LABELS = { "Hueco" => "Bajar", "Rejilla del suelo" => "Asomarse" }                            # eventos que se usan desde su propia casilla
   module_function
 
