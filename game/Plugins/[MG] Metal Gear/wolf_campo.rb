@@ -16,8 +16,9 @@
 module MGWolfHunt
   MAP, WOLF_EV, HUNT_EV, MATE_EV = 110, 40, 41, 43     # (MATE: su Inteleon)
   SIDE = 1                                        # (el Inteleon, a su derecha)
-  START, CORNER, FACE = [42, 15], [47, 11], [47, 13]   # el primer escondite (tras su pino, donde esta en MGS1); al final, acorralada ante
-  #                                                   la puerta de la base, y Snake delante
+  START, CORNER, FACE = [42, 15], [48, 13], [48, 15]   # el primer escondite (tras su pino, donde esta en MGS1); al final, acorralada ante
+  #                                                   la puerta de la base, donde despues cae, y Snake delante, donde esta en su muerte
+  #                                                   (tools/campo_events.rb: fall y snake_at)
   NORTH = 21                                      # (las filas de encima: la mitad de arriba del recinto; las demas, la de abajo)
   HIDES = [[13, 17], [16, 17], [19, 17], [24, 17], [27, 18], [30, 16], [46, 16], [49, 17], [52, 16], [50, 29], [52, 29], [24, 26], [27, 26],
            [30, 26], [33, 26], [39, 26], [42, 26], [45, 26], [48, 26], [51, 26], [34, 32], [41, 32], [44, 32], [47, 32], [50, 32]]
@@ -268,6 +269,12 @@ module MGWolfHunt
 end
 
 EventHandlers.add(:on_player_step_taken, :mg_wolf_first_shot, proc { MGWolfHunt.step })
+
+# ganado el combate, se vuelve al mapa ya en negro (su muerte empieza en negro: sin verla de pie un momento)
+EventHandlers.add(:on_end_battle, :mg_wolf_black,
+  proc { |outcome, _can_lose|
+    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 0) if outcome == 1 && MGWolfHunt.active? && MGWolfHunt.cornered?
+  })
 
 # sus Pokemon, tocados por los golpes de la caza (como los del Ninja, ninja.rb): sin vida ella, a la mitad
 EventHandlers.add(:on_trainer_load, :mg_wolf_hits,
