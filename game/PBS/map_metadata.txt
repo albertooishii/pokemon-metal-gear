@@ -611,7 +611,7 @@ Name = Campo nevado
 Outdoor = true
 ShowArea = true
 Weather = MGColdSnow,100
-BattleBack = heliport
+BattleBack = campo
 MapPosition = 0,12,5
 #-------------------------------
 [111]   # Snowfield Hut A (una caseta por dentro)
