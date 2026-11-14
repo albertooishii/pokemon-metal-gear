@@ -210,27 +210,24 @@ end
 # x0, y0 de TBP["cabin"]), y la alarma de sobrepeso al entrar (39). lx, ly: la puerta del ascensor (si se cae, se vuelve delante de ella)
 def lift_ambush(ev, lx, ly)
   cx, cy = TBP["cabin"]
-  foes = [[35, cx + 1, cy + 1, 2], [36, cx + 4, cy + 1, 2], [37, cx + 1, cy + 4, 6], [38, cx + 4, cy + 4, 4]]   # (en las cuatro esquinas, mirando a
-                                                                 #   Snake, en medio; los de abajo, detras de la malla, de lado: de espaldas,
-                                                                 #   el fusil les asoma sobre las hojas de la puerta)
+  foes = [[35, cx + 1, cy + 1, 2], [36, cx + 4, cy + 1, 2], [37, cx + 1, cy + 3, 6], [38, cx + 4, cy + 3, 4]]   # (en las esquinas, los de abajo una
+                                                                 #   fila mas arriba y de lado, mirando a Snake, en cx + 3, cy + 2)
   foes.each { |id, *| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }
-  nudge = ->(i) { _, x, y = foes.assoc(i); 12 * (x == cx + 1 ? 1 : -1) * (y == cy + 4 ? -1 : 1) }   # (tumbados ocupan casi dos casillas: los de
-                                                                 #   arriba, hacia dentro, sin pisar las paredes; los de abajo, hacia fuera, tras
-                                                                 #   la malla y las paredes, sin asomar sobre las hojas de la puerta)
+  nudge = { 35 => 12, 36 => -12, 37 => -12, 38 => 12 }          # (tumbados ocupan casi dos casillas: los de arriba, hacia dentro, sin pisar las
+                                                                 #   paredes; los de abajo, hacia fuera, tras la malla, sin asomar a la puerta)
   ambush = cmds {
     battle = ->(a, b, na, nb, after) {                           # un combate doble (si queda un Pokemon, 1 contra 2); perdido: GAME OVER y otra vez
       script "MGTags.foes = [#{a}, #{b}].map { |i| $game_map.events[i] }; setBattleRule('1v2') if !pbCanDoubleBattle?"   # (sus placas: tienda.rb)
       if_else("TrainerBattle.start(:GENOMESOLDIER, #{na.inspect}, :GENOMESOLDIER, #{nb.inspect})", proc {
-        script [a, b].map { |i| "MGScene.down(#{i}, 'genome_down_interior', #{nudge.(i)}); $game_map.events[#{i}].opacity = 255" }.join("; ")   # (vencidos, caen: el
+        script [a, b].map { |i| "MGScene.down(#{i}, 'genome_down_interior', #{nudge[i] || 0}); $game_map.events[#{i}].opacity = 255" }.join("; ")   # (vencidos, caen: el
         wait 30                                                   #   camuflaje ya no los tapa; y, como los caidos en MGS1, se desvanecen)
         script "MGScene.vanish([#{a}, #{b}], 0.8)"
         instance_exec(&after)
-      }, proc { script "MGGenome.battle = nil; MGTalkHop.reset; MGScene.nudge(-1, 0, 0, 0)"; exit_event })
+      }, proc { script "MGGenome.battle = nil; MGTalkHop.reset"; exit_event })
     }
     if_script("MGElevator.depart") {                              # (la planta baja: se cierra la puerta)
       script "$PokemonGlobal.mg_entrance = [#{TORRE_B}, #{lx + 1}, #{ly + 1}, 8]"   # (si cae, delante del ascensor)
-      script "$game_player.turn_down; MGScene.glide(-1, #{cx + 2}, #{cy + 2}, 16, 16)"   # (derecho al medio de la cabina, entre las cuatro
-                                                                 #   esquinas: media casilla a la derecha y abajo de esa)
+      move -1, [:left, :down, :turn_down]                         # (del panel al medio de los cuatro: un paso a la izquierda y otro abajo)
       script "pbSEPlay('Elevator moving'); MGElevator.hum(3.0)"   # (baja unos segundos y Otacon llama)
       script 'MGCodec.call(:otacon, "141.12")'                     # (MGS1: en el viaje)
       say "Otacon: Snake, antes me he olvidado de decirte una cosa."
@@ -269,7 +266,7 @@ def lift_ambush(ev, lx, ly)
         script "$game_player.turn_down"; wait 16                  # (Snake se da la vuelta y se enfrenta a ellos)
       })
       battle.(37, 38, "Charlie 2", "Delta 2", proc {})
-      script "MGGenome.battle = nil; $game_switches[#{SW_TB_AMBUSH}] = true"   # (Snake sigue en medio: vuelve a su casilla con su primer paso, abajo)
+      script "MGGenome.battle = nil; $game_switches[#{SW_TB_AMBUSH}] = true"
       wait 20
       script "MGElevator.ride; MGElevator.arrive"                 # (y sigue bajando)
     }

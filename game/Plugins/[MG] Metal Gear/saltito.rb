@@ -53,3 +53,18 @@ class Scene_Map
     MGTalkHop.reset if MGTalkHop.instance_variable_get(:@cast) || MGTalkHop.instance_variable_get(:@lines)   # (acabada la escena)
   end
 end
+
+# quien va casi transparente (los soldados con camuflaje optico del ascensor de la Torre B) no levanta polvo al caer del saltito: se veria el
+# polvo entero bajo alguien que casi no se ve
+class Game_Event
+  alias __mg_hop_update_move update_move unless method_defined?(:__mg_hop_update_move) || private_method_defined?(:__mg_hop_update_move)
+  def update_move
+    return __mg_hop_update_move if @opacity >= 255 || @transparent || !jumping?
+    @transparent = true                                                # (el polvo de Essentials no sale si es transparente; solo mientras cae)
+    begin
+      __mg_hop_update_move
+    ensure
+      @transparent = false
+    end
+  end
+end
