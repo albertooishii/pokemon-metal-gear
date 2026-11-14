@@ -677,11 +677,12 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       20,SNORUNT,31,32
       5,ABSOL,33
   #-------------------------------
-  [110] # Snowfield (las tres zonas de hierba alta nevada; no durante la caza de Sniper Wolf: Beartic y Glalie, los raros)
-  Land,21
-      25,SNOVER,33,35
-      20,PILOSWINE,33,35
-      20,SNEASEL,33,35
+  [110] # Snowfield (las tres zonas de hierba alta nevada; no durante la caza de Sniper Wolf: Mightyena, de la manada de Wolf (el autor: algun
+  Land,21 #   lobo); Beartic y Glalie, los raros)
+      20,SNOVER,33,35
+      15,PILOSWINE,33,35
+      15,SNEASEL,33,35
+      15,MIGHTYENA,33,35
       15,VANILLISH,33,35
       10,CUBCHOO,33,34
       5,BEARTIC,35,36
