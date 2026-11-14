@@ -4,8 +4,9 @@
 #   helicoptero (un jefe unico: la especie HINDD de tools/pbs.rb, con su sprite animado de tools/hind_combate.py), con el DBK de jefe (PS
 #   multiplicados, inmune a estados, retroceso, KO directo, sin huida). Por su cuenta usa la ametralladora (Pin Misil), sus misiles (Bomba
 #   Iman) y el viento del rotor (Tajo Aereo); y las fases de MGS1, solo en ellas: a media vida se aleja y lanza el misil izquierdo (Onda
-#   Ignea, a los tres), luego baja por debajo de la azotea (Vuelo: no se le ve, solo se oye el rotor) y, al final, el misil derecho, y
-#   Liquid se rie. Sin ayudas: los textos cuentan lo que hace, no que hacer. Al ganar, la azotea queda con los dos misiles (MGTiles: sus zonas
+#   Ignea, a los tres: "¡¡Muere!!"), luego baja por debajo de la azotea (Vuelo: no se le ve, solo se oye el rotor; al salir, "¡¡Toma
+#   esto!!") y, al final, el misil derecho, y Liquid se rie. Al acabar, en el mapa, Snake le apunta con el Stinger (MGStinger: la cabina con
+#   Liquid y su visor; con A, el golpe de gracia), el misil le da y, ardiendo y sin control, dispara a la azotea. Sin ayudas: los textos cuentan lo que hace, no que hacer. Al ganar, la azotea queda con los dos misiles (MGTiles: sus zonas
 #   calcinadas) y en el mapa el Hind arde, gira sin control y cae por detras del edificio; abajo, la bola de fuego.
 #   En el mapa (MGS1): sube de debajo, tapado por el edificio, hasta quedarse detras de la barandilla de arriba de la azotea, delante de
 #   Snake; es un dibujo aparte (el Hind cenital, Characters/hind), recortado por el borde de la azotea (lo de debajo, tras el edificio) y con
@@ -38,13 +39,12 @@ module MGHind
     $game_switches[SW_DONE]                                         # (lo pone ended al ganar)
   end
 
-  # al acabar (aun con la pantalla del combate): si gana, la azotea ya esta quemada al volver; si pierde, Liquid se va (la escena empieza de
-  # nuevo al continuar)
+  # al acabar (aun con la pantalla del combate): si pierde, Liquid se va (la escena empieza de nuevo al continuar)
   def ended(outcome)
     return if !@battling
     @battling = false
     if outcome == 1
-      $game_switches[SW_DONE] = true; MGTiles.apply_story($game_map)
+      $game_switches[SW_DONE] = true                                  # (la azotea se quema despues, con sus disparos sin control: rampage)
     else
       $game_switches[SW_SCENE] = false; dispose
     end
@@ -62,6 +62,9 @@ module MGHind
       battle.disablePokeBalls = true
     when "TurnStart_foe"
       return if hind.fainted?
+      if hind.effects[PBEffects::TwoTurnAttack]                          # (sale de debajo de la azotea: el segundo turno de Vuelo)
+        say(battle, _INTL("Liquid: ¡¡Toma esto!!")); return
+      end
       f = hind.hp.to_f / hind.totalhp
       phase = (!st[:m1] && f <= 0.5 && :m1) || (st[:m1] && !st[:fly] && f <= 0.34 && :fly) || (st[:fly] && !st[:m2] && f <= 0.2 && :m2)
       return if !phase
@@ -72,7 +75,7 @@ module MGHind
       return hind.moves.pop if battle.choices[hind.index][2]&.id != move   # (no ha podido: lo intenta en su siguiente turno)
       st[phase] = true
       case phase
-      when :m1 then say(battle, _INTL("¡El Hind D se aleja de la azotea y se pone de cara a la torre!"))
+      when :m1 then say(battle, _INTL("¡El Hind D se aleja de la azotea y se pone de cara a la torre!")); say(battle, _INTL("Liquid: ¡¡Muere!!"))
       when :m2 then say(battle, _INTL("¡El Hind D se aleja otra vez y apunta al otro lado de la azotea!")); st[:laugh] = true
       end
     when "AfterMove_foe"
@@ -83,20 +86,21 @@ module MGHind
   end
 
   #-----------------------------------------------------------------------------
-  # En el mapa: el Hind, un dibujo aparte (el charset cenital, con el morro hacia Snake y el rotor girando), en una ventana que acaba en el
-  # borde de la azotea (lo que baja de ahi queda tras el edificio), con la barandilla delante (rail). rise: sube de debajo hasta su sitio (y espera); crash_start: arde y gira sin
-  # control; crash_fall: cae tras el edificio (y espera a que se pierda); fireball: abajo, la bola de fuego y la columna de humo que sube
+  # En el mapa: el Hind, un dibujo aparte (el charset cenital, con el morro hacia Snake y el rotor girando), con la barandilla delante (rail)
+  # y recortado por el borde de la azotea (lo que baja de ahi queda tras el edificio): subiendo y en vuelo, en la capa del mapa, justo sobre
+  # el suelo (Snake y sus Pokemon, pegados a la barandilla, se ven delante; el recorte, el del propio dibujo); al arder y girar, en una ventana
+  # aparte que acaba en el borde (layer). rise: sube de debajo hasta su sitio (y
+  # espera); stinger: Snake le dispara con la mira; crash_start: arde y gira sin control; rampage: dispara sin control a la azotea;
+  # crash_fall: cae tras el edificio (y espera a que se pierda); fireball: abajo, la bola de fuego y la columna de humo que sube
   #-----------------------------------------------------------------------------
   def now = System.uptime
 
   def rise(x, secs = 2.8)
     dispose
     $game_switches[SW_SCENE] = true
-    bmp = RPG::Cache.character("hind", 0); @fw, fh = bmp.width / 4, bmp.height / 4
-    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 1           # (sobre el mapa: lo de encima de la barandilla es el vacio)
-    @heli = Sprite.new(@vp); @heli.bitmap = bmp; @heli.src_rect.set(0, 0, @fw, fh); @heli.ox, @heli.oy = @fw / 2, fh / 2
-    pbDayNightTint(@heli); rail
-    top, @hub = ROOF_Y + (fh / 2) + 8, [x, RAIL_Y - HUB_DY]; @t0 = now; @crash = @fall = nil
+    @bmp = RPG::Cache.character("hind", 0); @fw, @fh = @bmp.width / 4, @bmp.height / 4
+    layer(Spriteset_Map.viewport)
+    top, @hub = ROOF_Y + (@fh / 2) + 8, [x, RAIL_Y - HUB_DY]; @t0 = now; @crash = @fall = nil
     t0 = now
     loop do                                                                     # (de tapado del todo a su sitio, frenando)
       k = [(now - t0) / secs, 1].min; e = 1 - ((1 - k)**3)
@@ -107,8 +111,37 @@ module MGHind
   end
 
   def crash_start
-    @crash = now; @puff_at = 0; rail                                              # (la barandilla, ya con lo que arranco el misil)
+    @crash = now; @puff_at = 0
+    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 1; layer(@vp)   # (girando, el recorte es el de la ventana)
     pbSEPlay("Anim/PRSFX- Explosion2", 80, 120); $game_screen.start_shake(4, 10, 16); MGRumble.pulse(400, 0.5)
+  end
+
+  # el Stinger (MGS1): Snake lo saca y apunta a la cabina, con Liquid dentro (MGStinger: la vista del Stinger); con A, el golpe de gracia: el
+  # misil sube de abajo hasta el Hind y estalla
+  def stinger
+    pbSEPlay("MGS item equip"); pbWait(0.3)
+    MGStinger.aim("hind_cabina", 256, 140)
+    pbSEPlay("MGS tank cannon", 70, 140)
+    hx, hy = @hub[0], @y || @hub[1]
+    MGRoof.strike((hx - 16) / 32.0, (hy - 32) / 32.0, 0.55, [Graphics.width / 2, Graphics.height + 16])
+  end
+
+  # ardiendo y sin control, dispara a la azotea: sus misiles dejan lo quemado (MGTiles) y la barandilla arrancada; la camara, de la mira a la
+  # azotea con el Hind encima: primero el lado de la derecha, de cerca, y luego baja y el otro cae donde daba el puente
+  def rampage
+    col = (@hub[0] - 16) / 32.0
+    MGCam.look(col, -1, 0.5, free: true)
+    MGRoof.strike(12, 3, 0.45, MGRoof.screen(*@pos)) { burn { |_, y| y < 8 } }
+    pbWait(0.3)
+    MGCam.look(col, 7, 0.5)
+    MGRoof.strike(6, 11, 0.6, MGRoof.screen(*@pos)) { burn { |_, y| y >= 8 } }
+    pbWait(0.5)
+    MGCam.look(col, -1, 0.6, free: true)
+  end
+
+  def burn(&sel)
+    MGTiles.swap(MGTiles.cells(SW_DONE).select { |x, y, *| sel.call(x, y) })
+    rail                                                                          # (la barandilla de delante, ya arrancada)
   end
 
   def crash_fall
@@ -126,9 +159,16 @@ module MGHind
     @rail&.bitmap&.dispose; @rail&.dispose; @heli&.dispose; @vp&.dispose; @heli = @vp = @rail = nil
   end
 
+  # el Hind y la barandilla de delante, en esa ventana
+  def layer(vp)
+    @heli&.dispose; @rail&.bitmap&.dispose; @rail&.dispose; @rail = nil
+    @heli = Sprite.new(vp); @heli.bitmap = @bmp; @heli.src_rect.set(0, 0, @fw, @fh); @heli.ox, @heli.oy = @fw / 2, @fh / 2; @heli.z = 1
+    pbDayNightTint(@heli); rail
+  end
+
   # la fila de la barandilla (la de encima del borde de la azotea), con sus baldosas de ahora, delante del Hind
   def rail
-    @rail&.bitmap&.dispose; @rail ||= Sprite.new(@vp); @rail.z = 10
+    @rail&.bitmap&.dispose; @rail ||= Sprite.new(@heli.viewport); @rail.z = 2
     ts = RPG::Cache.tileset($game_map.tileset_name); row = (ROOF_Y / 32) - 1; b = Bitmap.new($game_map.width * 32, 32)
     $game_map.width.times do |x|
       [1, 2].each do |l|
@@ -153,9 +193,11 @@ module MGHind
     else
       y += Math.sin(t * 2.2) * 3                                                # (el vaiven)
     end
-    @heli.x, @heli.y = MGRoof.screen(x, y); @rail.x, @rail.y = MGRoof.screen(0, ROOF_Y - 32)
-    @vp.rect.height = [MGRoof.screen(0, ROOF_Y)[1], 0].max; @vp.tone.set($game_screen.tone)
-    return if !@fall || @heli.y - (@heli.oy * @heli.zoom_y) < @vp.rect.height
+    @pos = [x, y]; @heli.x, @heli.y = MGRoof.screen(x, y); @rail.x, @rail.y = MGRoof.screen(0, ROOF_Y - 32)
+    roof = [MGRoof.screen(0, ROOF_Y)[1], 0].max
+    return @heli.src_rect.height = (roof - (@heli.y - @heli.oy)).clamp(0, @fh) if !@vp   # (en la capa del mapa: el recorte, del dibujo)
+    @vp.rect.height = roof; @vp.tone.set($game_screen.tone)
+    return if !@fall || @heli.y - (@heli.oy * @heli.zoom_y) < roof
     @smoke_x = x; dispose                                                       # (perdido del todo tras el edificio: por ahi subira el humo)
   end
 
@@ -174,6 +216,70 @@ module MGHind
     x, y = (@smoke_x || (10 * 32)) + rand(-30..30), ROOF_Y - 4
     MGPuffs.add(x, y, rise: 160, life: 2.8, drift: 6, zoom: [2.5, 7.0], color: Color.new(46, 44, 48, 200))
     MGPuffs.add(x + rand(-16..16), y + 4, rise: 50, life: 0.7, zoom: [2.0, 4.0], color: Color.new(255, 140, 50, 210)) if rand < 0.6
+  end
+end
+
+#-------------------------------------------------------------------------------
+# La vista del Stinger (MGS1), a pantalla completa: lo que se apunta (una imagen: la cabina del Hind, con Liquid dentro), con su visor en el
+# verde de los prismaticos: la escala de la izquierda, las lineas finas que cruzan la pantalla, la reticula en M con su corchete y "STINGER"
+# abajo. La reticula va con el pulso de Snake hasta asentarse en el blanco (tx, ty); al fijarlo, el pitido, en rojo y el aviso "A Golpe de
+# gracia"; vuelve al pulsar A (con un destello)
+#-------------------------------------------------------------------------------
+module MGStinger
+  GREEN, SHADOW, RED, SKY = Color.new(140, 240, 170), Color.new(0, 30, 10), Color.new(240, 84, 66), Color.new(14, 18, 30)
+  module_function
+
+  def aim(pic, tx, ty, settle = 1.8)
+    w, h = Graphics.width, Graphics.height
+    vp = Viewport.new(0, 0, w, h); vp.z = 5060; vp.color = Color.new(0, 0, 0, 255)
+    sky = Sprite.new(vp); sky.bitmap = Bitmap.new(w, h); sky.bitmap.fill_rect(0, 0, w, h, SKY)
+    view = Sprite.new(vp); view.bitmap = RPG::Cache.picture(pic)
+    hud = Sprite.new(vp); hud.bitmap = hud_bitmap
+    marks = [reticle(GREEN), reticle(RED)]; ret = Sprite.new(vp); ret.bitmap = marks[0]; ret.ox = w; ret.oy = h
+    t0 = System.uptime; locked = false
+    loop do
+      t = System.uptime - t0; k = [1 - (t / settle), 0].max                   # (el pulso, cada vez mas quieto: se asienta en el blanco)
+      vp.color.alpha = [255 * (1 - (t / 0.25)), 0].max
+      view.oy = 4 + (Math.sin(t * 9) * 1.5).round                              # (la cabina tiembla con el rotor)
+      ret.x = tx + (Math.sin(t * 2.3) * 34 * k).round; ret.y = ty + (Math.cos(t * 1.7) * 24 * k).round
+      if !locked && t > settle
+        locked = true; ret.bitmap = marks[1]; pbSEPlay("Anim/PRSFX- Lock On"); MGHint.show(["boton_a", _INTL("Golpe de gracia")])
+      end
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if locked && Input.trigger?(Input::USE)
+    end
+    MGHint.show(nil)
+    vp.color = Color.new(255, 255, 255, 200)
+    t0 = System.uptime
+    (vp.color.alpha = 200 * (1 - ((System.uptime - t0) / 0.2)); Graphics.update; Input.update; pbUpdateSceneMap) while System.uptime - t0 < 0.2
+    [sky, hud].each { |sp| sp.bitmap.dispose }; marks.each(&:dispose)
+    [sky, view, hud, ret].each(&:dispose); vp.dispose
+  end
+
+  def line(b, x0, y0, x1, y1, c)                                              # (de dos en dos px: pixeles de arte)
+    n = [((x1 - x0).abs / 2), ((y1 - y0).abs / 2), 1].max
+    (0..n).each { |i| b.fill_rect((x0 + ((x1 - x0) * i / n)) & ~1, (y0 + ((y1 - y0) * i / n)) & ~1, 2, 2, c) }
+  end
+
+  # la reticula: las lineas finas que cruzan la pantalla (con hueco en medio), la M y su corchete; en un lienzo del doble, con el centro en medio
+  def reticle(c)
+    w, h = Graphics.width, Graphics.height; b = Bitmap.new(w * 2, h * 2); f = Color.new(c.red, c.green, c.blue, 110)
+    b.fill_rect(0, h, w - 44, 2, f); b.fill_rect(w + 44, h, w - 44, 2, f); b.fill_rect(w, 0, 2, h - 40, f); b.fill_rect(w, h + 42, 2, h - 42, f)
+    [[-28, 6, -14, -8], [-14, -8, 0, 4], [0, 4, 14, -8], [14, -8, 28, 6]].each { |x0, y0, x1, y1| line(b, w + x0, h + y0, w + x1, h + y1, c) }
+    b.fill_rect(w - 34, h + 22, 70, 2, c); b.fill_rect(w - 34, h + 14, 2, 8, c); b.fill_rect(w + 34, h + 14, 2, 8, c)
+    b
+  end
+
+  # lo fijo: la escala de la izquierda (de 20 a -20) y "STINGER" abajo a la derecha
+  def hud_bitmap
+    w, h = Graphics.width, Graphics.height; b = Bitmap.new(w, h); pbSetSmallFont(b); f = Color.new(GREEN.red, GREEN.green, GREEN.blue, 150)
+    b.fill_rect(70, 36, 2, h - 108, f)
+    texts = (-4..4).map do |k|
+      y = (h / 2) + (k * 34) - 22; b.fill_rect(70, y + 10, 14, 2, f)
+      [(k > 0 ? "-" : "") + format("%02d", k.abs * 5), 62, y, :right, GREEN, SHADOW]
+    end
+    pbDrawTextPositions(b, texts + [[_INTL("STINGER"), w - 14, h - 34, :right, GREEN, SHADOW]])
+    b
   end
 end
 

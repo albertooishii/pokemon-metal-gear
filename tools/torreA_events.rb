@@ -208,7 +208,8 @@ end
 # medio y sube corriendo, entre la caseta y la maquina, hasta dos casillas de la barandilla de arriba, y el Hind sube de debajo, tapado por el
 # edificio, hasta quedarse tras ella (MGHind.rise, hind.rb). Liquid habla en el mapa; en lo de "hermano", la cabina de cerca ("Yo soy tu
 # sombra") y de vuelta a Snake, que saca a sus Pokemon (de izquierda a derecha, pegados a la barandilla), y al
-# combate: 3 de tus Pokemon contra el Hind. Ganado: vuelven, el Hind arde, gira sin control y cae tras el edificio ("¡Venga, vuela!...");
+# combate: 3 de tus Pokemon contra el Hind. Ganado: vuelven, Snake le apunta con el Stinger (la mira; con A, el golpe de gracia), el Hind arde,
+# gira, dispara sin control a la azotea (lo quemado y la barandilla rota) y cae tras el edificio ("¡Venga, vuela!...");
 # Snake se asoma a la barandilla, abajo la bola de fuego ("A eso se le llama una incineracion"), el equipo se cura y llama Otacon: el ascensor
 # ya funciona. La azotea queda con las dos zonas de los misiles (MGTiles) y, en la del puente, la MT94 Vuelo que se le cayo. Si pierde, al
 # continuar vuelve a la puerta de la caseta (MGRoof::B_ENTRANCE) y la escena empieza otra vez
@@ -240,9 +241,10 @@ def hind_b_events(ev, bx, by)
     say "Liquid: ¡Pregunta al padre que mataste! ¡Te enviaré al infierno junto a él!"
     if_script("MGHind.battle") {
       back.each { |b| script b }                                  # (vuelven a sus Poke Ball)
-      script "MGCam.look(#{col}, -1, 0.6, free: true)"
+      script "MGHind.stinger"                                     # (Snake le apunta con la mira y, con A, el golpe de gracia)
       script "MGHind.crash_start"                                 # (arde y empieza a girar sin control)
-      wait 30
+      script "MGHind.rampage"                                     # (y dispara sin control a la azotea: lo quemado y la barandilla rota)
+      wait 20
       say "Liquid: ¡Venga, vuela!..."
       say "Liquid: ¡Mierda! ¡Snaaaake!"
       script "MGHind.crash_fall"                                  # (cae tras el edificio)
