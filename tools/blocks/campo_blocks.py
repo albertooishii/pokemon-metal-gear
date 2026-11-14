@@ -36,7 +36,8 @@ WALL = [(11, 29), (11, 31), (23, 31), (23, 37), (32, 37)]                       
 TRUCK = (18, 25, 3, 5)                                                           # x, y, ancho, alto (la caja; el capo asoma arriba)
 TOWER = (34, 55)                                                                  # la Torre B (columnas): su muro, en la ultima fila, y delante su
 BAY = cells(TOWER[0], 37, TOWER[1], H - 2)                                        #   explanada, entre los pinos
-GATE = 37                                                                         # su puerta (MGS1: a la izquierda; mira al norte, no se veria su cara)
+GATE = (36, 37)                                                                   # su puerta, de dos (MGS1: a la izquierda; mira al norte, no se veria su
+                                                                                  #   cara); por dentro, la del pasillo es de una
 FRAME = (41, 53)                                                                  # su estructura de vigas (columnas entre las de celosia, a sus lados: de
 BEAMS = (33, 37)                                                                  #   la derecha de la puerta al final de la torre) y las filas de sus vigas
                                                                                   #   (la de arriba y la de en medio, con las de A entre ellas)
@@ -50,7 +51,7 @@ PARACHUTE = (65, 26)                                                            
 F = Floor(W, H); R = F.R
 F.paint(cells(0, 0, W - 1, H - 1), SNOW)                                         # todo nieve (lo de fuera, bajo el bosque)
 INSIDE = (YARD | GAPS_N) - OUT_SW | TRUCK_YARD | BAY
-DOOR_B = {(GATE, H - 1)}                                                          # (la casilla de su puerta: se pisa y se entra)
+DOOR_B = cells(GATE[0], H - 1, GATE[1], H - 1)                                    # (las casillas de su puerta: se pisan y se entra)
 # =============================== LO QUE SE DIBUJA, DE ATRAS ADELANTE ===============================
 # cada cosa, por la fila del suelo de lo mas al sur que tiene (lo de delante tapa a lo de detras): los edificios y las casetas (con sus
 # puertas), las vallas (la que baja hasta la caseta de arriba a la derecha, por detras de ella: su techo la tapa), el muro del camion, el
@@ -72,7 +73,7 @@ def tower():                                                                    
     X0, X1, Y = TOWER[0] * A, (TOWER[1] + 1) * A, (H - 1) * A                     #   hormigon visto desde arriba, con nieve, y su puerta abierta
     R(X0, Y, X1, H * A, "#5d6873"); R(X0, Y, X1, Y + 5, "#e8eef5"); R(X0, Y + 5, X1, Y + 6, "#aeb9c7"); R(X0, Y + 6, X1, Y + 7, "#7a8692")
     R(X0, Y, X0 + 1, H * A, "#4b5462"); R(X1 - 1, Y, X1, H * A, "#4b5462")        # (sus extremos, entre los pinos: la arista)
-    torre.exit_bottom(F, [GATE], H - 1); F.blocked |= cells(TOWER[0], H - 1, TOWER[1], H - 1) - DOOR_B   # (con su felpudo, mitad y mitad)
+    torre.exit_bottom(F, GATE, H - 1); F.blocked |= cells(TOWER[0], H - 1, TOWER[1], H - 1) - DOOR_B   # (con su felpudo, mitad y mitad)
 def frame():                                                                      # la estructura de la Torre B: delante de todo (en el aire)
     o, dd = F.obj, F.d; F.obj, F.d = F.air, ImageDraw.Draw(F.air)
     X0, X1, (b0, b1) = FRAME[0] * A, (FRAME[1] + 1) * A, (y * A for y in BEAMS)
@@ -105,7 +106,7 @@ F.grass.update(snow_grass(GRASS, A))                                            
 WALK = {c for c in INSIDE | DOOR_B if c not in F.blocked}
 F.prints |= WALK                                                                  # (huellas en la nieve)
 n = F.save("campo", "Shadow Moses Campo Nevado", WALK)
-PTS = {"entry": [GATE, H - 2], "exit": sorted(map(list, DOOR_B)), "wolf": [list(c) for c in WOLF], "doors": {k: list(v) for k, v in DOORS.items()},
+PTS = {"entry": [GATE[1], H - 2], "exit": sorted(map(list, DOOR_B)), "wolf": [list(c) for c in WOLF], "doors": {k: list(v) for k, v in DOORS.items()},
        "huts": {k: list(v) for k, v in HUT_DOORS.items()}, "parachute": list(PARACHUTE), "truck": list(TRUCK)}
 json.dump(PTS, open(OUT + "campo_points.json", "w"))
 print(f"campo: {n} tiles, {len(WALK)} casillas transitables, {len(forest)} pinos de bosque")
