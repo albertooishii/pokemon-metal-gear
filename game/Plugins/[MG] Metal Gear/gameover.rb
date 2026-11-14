@@ -61,7 +61,8 @@ end
 class Game_Player
   def mg_reset_stance
     @mg_crouch = false; @mg_box = false
-    set_movement_type(:walking_stopped)
+    @move_timer = nil                                                    # (sin acabar el paso que daba al caer: si no, se le veia arrastrado
+    set_movement_type(:walking_stopped)                                  #   por el mapa hasta la entrada)
   end
 end
 

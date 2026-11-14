@@ -239,7 +239,7 @@ module MGWolfHunt
   def run_to(c)
     @run = [c, mate_at(c)]; @run_t = now; @mate_go = now + 0.3
     MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
-    pair.each { |e| e.instance_variable_set(:@always_on_top, false) }
+    pair.each { |e| e.instance_variable_set(:@always_on_top, false); MGFootprints.fade(e) }   # (su rastro de antes se va borrando)
     MGDetour.run(wolf, *@run[0], 5, face: 2)
   end
 

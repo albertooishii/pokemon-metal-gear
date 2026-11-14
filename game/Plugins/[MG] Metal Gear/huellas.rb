@@ -3,7 +3,8 @@
 # una huella hundida (Pictures/footprints, de tools/huellas.py) en la direccion en que anda, que se va borrando. La nieve se reconoce por
 # su baldosa del suelo: clara y fria, sin nada encima (la cache por baldosa de cada tileset). Otros suelos que no son nieve tambien
 # las dejan con la etiqueta de terreno :Prints (el suelo helado del campo de minas del Pasillo subterraneo). Tambien las deja quien
-# lleve mg_prints (Meryl cruzando el campo de minas): las suyas no se borran hasta salir del mapa (MGS1).
+# lleve mg_prints (Meryl cruzando el campo de minas): las suyas no se borran hasta salir del mapa (MGS1), o hasta que deje otro rastro
+# (fade: Sniper Wolf, que cambia de escondite: wolf_campo.rb); al volver a montar el mapa (un GAME OVER), se borran todas.
 #===============================================================================
 GameData::TerrainTag.register({
   :id        => :Prints,
@@ -12,6 +13,7 @@ GameData::TerrainTag.register({
 
 module MGFootprints
   LIFE = 6.0                                                            # segundos hasta borrarse
+  FADE = 2.0                                                            # (las de un rastro anterior, al dejar otro)
   START = 230                                                           # opacidad al dejarla
   module_function
 
@@ -44,18 +46,22 @@ module MGFootprints
     (r + g + b) / 3 > 175 && b >= r - 4 ? :snow : :solid
   end
 
-  def leave(x, y, dir, life = LIFE)                                     # (life nil: hasta salir del mapa)
+  def leave(x, y, dir, life = LIFE, who = nil)                          # (life nil: hasta salir del mapa; who, de quien son)
     return if !snow?(x, y) || !$scene.is_a?(Scene_Map)
     vp = $scene.spriteset&.viewport1 rescue nil
     vp ||= Spriteset_Map.viewport
     s = Sprite.new(vp); s.bitmap = RPG::Cache.picture("footprints"); s.z = 1
     s.src_rect.set({ 2 => 0, 8 => 1, 6 => 2, 4 => 3 }.fetch(dir, 0) * 32, 0, 32, 32)
-    (@prints ||= []) << [s, x, y, System.uptime, $game_map.map_id, life]
+    (@prints ||= []) << [s, x, y, System.uptime, $game_map.map_id, life, who]
   end
+
+  # su rastro de antes se va borrando (deja otro)
+  def fade(who) = @prints&.each { |p| (p[3] = System.uptime; p[5] = FADE) if p[6].equal?(who) && p[5].nil? }
+  def clear = (@prints&.each { |s, *| s.dispose if !s.disposed? }; @prints = [])
 
   def update
     return if !@prints
-    @prints.reject! do |s, x, y, t, map, life|
+    @prints.reject! do |s, x, y, t, map, life, _who|
       k = life ? (System.uptime - t) / life : 0
       if k >= 1 || map != $game_map&.map_id || s.disposed? then s.dispose if !s.disposed?; next true end
       sx, sy = MGMoveAnim.tile_screen(x, y); s.x = sx - 16; s.y = sy - 32
@@ -83,7 +89,15 @@ class Game_Event
   def update
     ox, oy = @x, @y
     __mg_foot_ev_update
-    MGFootprints.leave(ox, oy, @direction, nil) if @mg_prints && [ox, oy] != [@x, @y] && !jumping? && !transparent
+    MGFootprints.leave(ox, oy, @direction, nil, self) if @mg_prints && [ox, oy] != [@x, @y] && !jumping? && !transparent
+  end
+end
+
+class Game_Map
+  alias __mg_foot_setup setup unless method_defined?(:__mg_foot_setup) || private_method_defined?(:__mg_foot_setup)
+  def setup(map_id)
+    MGFootprints.clear
+    __mg_foot_setup(map_id)
   end
 end
 
