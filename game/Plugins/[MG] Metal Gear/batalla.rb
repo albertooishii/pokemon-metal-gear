@@ -93,3 +93,16 @@ class Battle::Scene
     end
   end
 end
+
+# El DBK, con un texto de entrada propio (battleIntroText: el Hind D), escribe a mano y en ingles el mensaje de sacar a los Pokemon ("Go! A, B
+# and C!"): se traduce con las frases de serie
+class Battle
+  SEND_OUT_GO = ["Go! {1}!", "Go! {1} and {2}!", "Go! {1}, {2} and {3}!"]
+  SEND_OUT_FOE = ["{1} sent out {2}!", "{1} sent out {2} and {3}!", "{1} sent out {2}, {3} and {4}!"]
+  alias __mg_dbk_pbDisplayBrief pbDisplayBrief unless method_defined?(:__mg_dbk_pbDisplayBrief)
+  def pbDisplayBrief(msg)
+    msg = msg.gsub(/^Go! (.+)!$/) { n = $1.split(/, | and /); _INTL(SEND_OUT_GO[n.size - 1], *n) }
+             .gsub(/^(.+) sent out (.+)!$/) { t = $1; n = $2.split(/, | and /); _INTL(SEND_OUT_FOE[n.size - 1], t, *n) }
+    __mg_dbk_pbDisplayBrief(msg)
+  end
+end

@@ -146,7 +146,7 @@ module MGPause
   # el; con el, que vea que pasa abajo; tras la escalera destrozada, que suba; y tras Otacon (que se queda con el ascensor), Liquid le espera arriba.
   # Nastasha, segun lleve el Stinger o no
   TOWER_B = [105, 106, 107]
-  def self.tower_b? = TOWER_B.include?($game_map&.map_id)
+  def self.tower_b? = TOWER_B.include?($game_map&.map_id) || (MGRoof::MAP == $game_map&.map_id && $game_player.y < MGRoof::B_EDGE)   # (y su azotea)
   NEED_SAM = ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."]
   STINGER_CHANCE = ["Tienes misiles Stinger. Ahora al menos tienes una oportunidad contra el Hind...",
                     "Snake: ¿Sólo una dices?",
@@ -160,6 +160,18 @@ module MGPause
                    "Umm... bueno verás... eh... te lo digo cuando te vea... chao.",
                    "Snake: ¡Eh, un momento!"]
   TOWER_B_CALLS = [
+    [-> { tower_b? && $game_switches[MGHind::SW_DONE] }, {             # (tras derribar el Hind: el ascensor vuelve a funcionar)
+      campbell: ["¡Lo consiguió, Snake! ¡Ha derribado el Hind!",
+                 "Naomi: Estaba tan preocupada...",
+                 "Snake: Liquid no puede haber sobrevivido.",
+                 "Naomi: Me pregunto...",
+                 "Pero en fin, el que hayamos acabado con su líder no significa que vayan a rendirse. Seguirán intentando lanzar esa bomba nuclear.",
+                 "Snake: Tiene razón. No hay tiempo que perder.",
+                 "Rápido. La base subterránea está pasada la Torre de Comunicaciones. El ascensor vuelve a funcionar otra vez, ¿no?"],
+      otacon: ["Snake, antes me he olvidado de decirte una cosa.",
+               "Había cinco prototipos de camuflaje óptico en mi laboratorio.",
+               "Si coges el que llevo puesto yo ahora, quedarán cuatro.",
+               "Snake: ¡Ey! ¡Esto no es una clase de matemáticas!"] }],
     [-> { tower_b? && $game_switches[222] }, {                          # (tras Otacon, que se queda arreglando el ascensor: el Hind espera arriba)
       campbell: [["Por lo visto Liquid realmente quiere enfrentarse a usted.",
                   "Ahora estoy mirando las imágenes de satélite digitalmente ampliadas de Mei Ling.",

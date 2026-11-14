@@ -55,7 +55,8 @@ end
 module MGRoof
   MAP, HIND_EV, GUN_EV, OVER_EV, SCENE_EV = 103, 20, 21, 5, 2
   NORTH = 24                                                      # la primera fila del tejado de la Torre A (tools/blocks/tejado_blocks.py)
-  B_EDGE = NORTH - 10                                             # (lo de encima, la azotea de la Torre B)
+  B_TOP, B_EDGE = 2, NORTH - 10                                   # (lo de encima, la azotea de la Torre B: su primera fila y donde acaba)
+  B_ENTRANCE = [4, 10, 2]                                         # (delante de la puerta de su caseta: ahi se vuelve al continuar tras un GAME OVER)
   SW_DOWN = 215                                                   # (SW_TAT_DOWN)
   WALK = 104                                                      # (la fachada y la pasarela de abajo)
   FIRE = { MAP => [SW_DOWN, false], WALK => [217, true] }         # donde esta: su interruptor y si persigue a Snake (en el tejado no le dispara; en
@@ -140,18 +141,18 @@ module MGRoof
   end
 
   # se pone al sitio, entrando desde esa distancia (de arriba o de fuera del mapa: moveto daria la vuelta al mapa, de ahi las coordenadas a mano); el rotor,
-  # 6 filas sobre el evento
-  def hind_arrives(from_x, from_y)
-    $game_switches[FIRE[$game_map.map_id][0]] = true; $game_map.need_refresh = true; $game_map.refresh
-    h = $game_map.events[HIND_EV]; at = [h.x, h.y]
+  # 6 filas sobre el evento. ev y sw: el Hind de la azotea de la B (MGHind) y su interruptor
+  def hind_arrives(from_x, from_y, ev = HIND_EV, sw = FIRE[$game_map.map_id][0])
+    $game_switches[sw] = true; $game_map.need_refresh = true; $game_map.refresh
+    h = $game_map.events[ev]; at = [h.x, h.y]
     h.instance_variable_set(:@real_x, (h.x + from_x) * Game_Map::REAL_RES_X); h.instance_variable_set(:@real_y, (h.y + from_y) * Game_Map::REAL_RES_Y)
-    MGFly.go({ HIND_EV => at }, 2.4, arc: 0, face: false)
+    MGFly.go({ ev => at }, 2.4, arc: 0, face: false)
   end
 
   # el pequeno zoom a la cabina, con Liquid dentro (MGS1): se acerca al morro y aparece la cabina de cerca (tools/hind_cabina.py), que tiembla un poco con
   # el rotor, con el vacio de verdad detras (su niebla y su nieve); cockpit_off, de vuelta a la vista normal
-  def cockpit_on
-    MGZoom.glide(GUN_EV, 2, 0.7)
+  def cockpit_on(ev = GUN_EV)
+    MGZoom.glide(ev, 2, 0.7)
     Graphics.freeze
     MGZoom.off
     @cam = $game_map.display_y; $game_map.display_y = FAR
@@ -214,7 +215,7 @@ module MGRoof
   def music
     return if !$game_map || pbMapInterpreterRunning?
     m = $game_map.map_id
-    on = (m == MAP && $game_self_switches[[MAP, SCENE_EV, "A"]] && !gone?) || (m == WALK && $game_switches[FIRE[WALK][0]])   # (en la pasarela, mientras
+    on = (m == MAP && (($game_self_switches[[MAP, SCENE_EV, "A"]] && !gone?) || MGHind.present?)) || (m == WALK && $game_switches[FIRE[WALK][0]])   # (en la pasarela, mientras
     playing = $game_system.playing_bgm&.name == MUSIC                                                                     #   le persigue)
     pbBGMPlay(MUSIC) if on && !playing
     pbBGMFade(1.0) if !on && playing
@@ -222,6 +223,8 @@ module MGRoof
 
   def update
     music
+    return pbBGSPlay(ROTOR, 70) if $game_map&.map_id == MAP && MGHind.present? && $game_system.playing_bgs&.name != ROTOR && !pbMapInterpreterRunning?
+    return if $game_map&.map_id == MAP && MGHind.present?           # (el de la azotea de la B: el combate es aparte)
     sw, chases = FIRE[$game_map&.map_id]
     return stop_chase if !sw || !$game_switches[sw] || ($game_map.map_id == MAP && gone?)
     pbBGSPlay(ROTOR, 70) if $game_system.playing_bgs&.name != ROTOR && !pbMapInterpreterRunning?
@@ -261,6 +264,18 @@ end
 
 # del tejado a la pasarela entre torres (el rapel) no sale el cartel de la zona: taparia la barra de VIDA del rapel (si sale al llegar de las torres)
 Settings::NO_SIGNPOSTS.concat([MGRoof::MAP, MGRoof::WALK]) if !Settings::NO_SIGNPOSTS.each_slice(2).include?([MGRoof::MAP, MGRoof::WALK])
+
+# al continuar tras un GAME OVER en la azotea de la B (el Hind), delante de su caseta: la entrada del mapa es la del tejado de la A, y entre
+# las dos ya no hay puente
+module MGZone
+  class << self
+    alias __mg_roof_entrance entrance unless method_defined?(:__mg_roof_entrance)
+    def entrance(map_id = $game_map.map_id)
+      return MGRoof::B_ENTRANCE if map_id == MGRoof::MAP && $game_player && $game_player.y < MGRoof::B_EDGE
+      __mg_roof_entrance(map_id)
+    end
+  end
+end
 
 # en el mapa del tejado, la azotea de la Torre B (encima de la A: tools/blocks/tejado_blocks.py) lleva su nombre (el cartel de zona, al llegar
 # por su caseta, no sale: se viene de la propia Torre B)

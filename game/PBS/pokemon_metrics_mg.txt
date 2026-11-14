@@ -1,0 +1,8 @@
+# Medidas de los sprites de las especies propias (tools/pbs.rb)
+#-------------------------------
+[HINDD]
+BackSprite = 0,0
+FrontSprite = 0,0
+FrontSpriteAltitude = 6
+ShadowSprite = 0,0,3
+AnimationSpeed = 1,1

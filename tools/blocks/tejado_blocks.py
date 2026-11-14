@@ -324,24 +324,55 @@ for _ in range(14):
     dd.rectangle((cx_, cy_, cx_ + s_, cy_ + 1), fill=F.C("#7c8892")); dd.rectangle((cx_, cy_ + 2, cx_ + s_, cy_ + 2), fill=F.C("#2a303a"))
 DMG_G, DMG_O = F.G.copy(), np.array(Fo)
 
+# ------------------------------- la azotea de la B, tras el Hind -------------------------------
+# los dos misiles grandes de MGS1 (sobre el puente ya destrozado): el izquierdo, a la zona que daba al puente (abajo); el derecho, al otro
+# lado (arriba a la derecha), con la barandilla arrancada y doblada hacia fuera. Hollin con la nieve derretida y cascotes alrededor
+BURN_G, BURN_O = DMG_G.copy(), DMG_O.copy()
+ROOF_BM, FLOOR_BM = mask(ROOF_B | STUMP_B), mask(set(VENTS_B))
+def scorch(cx, cy, rx, ry, seed):
+    rr = np.random.default_rng(seed)
+    sm = (1 - ((xx2 - cx) / rx) ** 2 - ((yy2 - cy) / ry) ** 2) + (noise - 0.5) * 0.7
+    for lo_, f_ in ((0.05, 0.8), (0.4, 0.66), (0.75, 0.52)):                   # (tambien lo del suelo que se pisa: las rejillas)
+        m = (sm > lo_) & ROOF_BM; BURN_G[m] = (BURN_G[m] * f_).astype(np.uint8)
+        m &= FLOOR_BM; BURN_O[m, :3] = (BURN_O[m, :3] * f_).astype(np.uint8)
+    for _ in range(22):
+        a_, k_ = rr.uniform(0, 2 * np.pi), rr.uniform(0.35, 1.25)
+        px_, py_ = int(cx + np.cos(a_) * rx * k_), int(cy + np.sin(a_) * ry * k_); s_ = int(rr.integers(1, 4))
+        if not ROOF_BM[py_:py_ + 3, px_:px_ + s_ + 1].all() or DMG_O[py_:py_ + 3, px_:px_ + s_ + 1, 3].any(): continue   # (en el suelo, no encima de nada)
+        BURN_O[py_:py_ + 2, px_:px_ + s_ + 1] = hexc("#7c8892") + (255,); BURN_O[py_ + 2, px_:px_ + s_ + 1] = hexc("#2a303a") + (255,)
+scorch(6.5 * A, 12.2 * A, 2.7 * A, 1.5 * A, 41)                                  # (el izquierdo: donde daba el puente)
+scorch(12.6 * A, 3.7 * A, 2.7 * A, 1.6 * A, 42)                                  # (el derecho: el otro lado)
+CUT0, CUT1 = int(11.4 * A), int(13.7 * A)                                        # (la barandilla de atras, arrancada ahi)
+BURN_O[YT - 16:YT + 9, CUT0:CUT1] = 0
+Fb = Image.fromarray(BURN_O); dd = ImageDraw.Draw(Fb)
+bent([(CUT0 - 1, YT + 6), (CUT0, YT - 4), (CUT0 + 6, YT - 9)]); bent([(CUT1, YT + 6), (CUT1 - 1, YT - 2), (CUT1 - 7, YT - 6)])
+BURN_O = np.array(Fb)
+
 # las casillas que cambian, por tramos (para la escena), y las baldosas de cada una
 O0A = np.array(O0)
 def tile(a, x, y): return a[y * A:(y + 1) * A, x * A:(x + 1) * A]
 changed = [(x, y) for y in range(H) for x in range(W) if (tile(G0, x, y) != tile(DMG_G, x, y)).any() or (tile(O0A, x, y) != tile(DMG_O, x, y)).any()]
 gsw = {f"roto_{x}_{y}_g": (x, y, tile(DMG_G, x, y).copy()) for x, y in changed}
 osw = {f"roto_{x}_{y}_o": (x, y, Image.fromarray(tile(DMG_O, x, y).copy())) for x, y in changed}
+burnt = [(x, y) for y in range(H) for x in range(W) if (tile(DMG_G, x, y) != tile(BURN_G, x, y)).any() or (tile(DMG_O, x, y) != tile(BURN_O, x, y)).any()]
+gsw.update({f"quemado_{x}_{y}_g": (x, y, tile(BURN_G, x, y).copy()) for x, y in burnt})
+osw.update({f"quemado_{x}_{y}_o": (x, y, Image.fromarray(tile(BURN_O, x, y).copy())) for x, y in burnt})
 PREV = Image.fromarray(DMG_G).convert("RGBA"); PREV.alpha_composite(Image.fromarray(DMG_O)); PREV.alpha_composite(F.front)
 F.G[:] = G0; F.obj.paste(O0)
 n = F.save("torrea_tejado", "Shadow Moses Torre A Tejado", WALK | WALK_B, swaps=osw, gswaps=gsw)
 ex = json.load(open(OUT + "torrea_tejado_blocks.json"))["extra"]
 down = [[x, y, ex[f"roto_{x}_{y}_g"], None, ex[f"roto_{x}_{y}_o"]] for x, y in changed]
-json.dump({"door": list(HUT_DOOR), "door_b": list(HUT_B_DOOR), "rails": RAILS, "ledge": list(LEDGE), "north": NORTH, "down": down}, open(OUT + "torrea_tejado_points.json", "w"))
+burnt_sw = [[x, y, ex[f"quemado_{x}_{y}_g"], None, ex[f"quemado_{x}_{y}_o"]] for x, y in burnt]   # (tras el Hind: se aplican despues de down)
+json.dump({"door": list(HUT_DOOR), "door_b": list(HUT_B_DOOR), "rails": RAILS, "ledge": list(LEDGE), "north": NORTH, "down": down, "burnt": burnt_sw},
+          open(OUT + "torrea_tejado_points.json", "w"))
 PREV.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(OUT + "torrea_tejado_roto_preview.png")
+PREV = Image.fromarray(BURN_G).convert("RGBA"); PREV.alpha_composite(Image.fromarray(BURN_O)); PREV.alpha_composite(F.front)
+PREV.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(OUT + "torrea_tejado_quemado_preview.png")
 if "--install" in sys.argv:                                                      # (el plato, para la escena; y el vacio, para fuera del mapa)
     os.makedirs("game/Graphics/Panoramas", exist_ok=True)
     Image.fromarray(VOID).resize((256, 256), Image.NEAREST).save("game/Graphics/Panoramas/vacio_noche.png")
     PLATO.crop((DCX - DRX, DCY - DRY, DCX + DRX + 1, DCY + DRY + 1)).resize(((2 * DRX + 1) * 2, (2 * DRY + 1) * 2), Image.NEAREST).save("game/Graphics/Pictures/antena.png")
-print(f"torrea_tejado: {n} tiles, {len(WALK)} casillas transitables, {len(changed)} destrozadas")
+print(f"torrea_tejado: {n} tiles, {len(WALK)} casillas transitables, {len(changed)} destrozadas, {len(burnt)} quemadas")
 seen, todo = {(gx, gy + 1)}, [(gx, gy + 1)]                                      # (comprobacion: se llega a todo lo que se usa)
 while todo:
     x, y = todo.pop()

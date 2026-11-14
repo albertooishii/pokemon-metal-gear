@@ -782,3 +782,45 @@ puts "PBS aplicados"
 require "fileutils"
 FileUtils.cp("#{P}/Shadow Pokémon backup/types_shadow_pkmn.txt", "#{P}/types_shadow_pkmn.txt")
 %w[moves_shadow_pkmn shadow_pokemon].each { |f| FileUtils.rm_f("#{P}/#{f}.txt") }
+
+# El Hind D (MGS1, la azotea de la Torre B): un jefe unico, inventado para su combate (3 de tus Pokemon contra el; hind.rb), con su sprite de
+# frente animado (tools/hind_combate.py) y movimientos que ya existen: Pin Misil (la ametralladora; con Encadenado, siempre 5 golpes), Bomba
+# Iman (los misiles) y Tajo Aereo (el rotor); en sus fases, Vuelo y Onda Ignea (hind.rb). No se captura ni sale en la Pokedex
+# (Flags = MGNoDex: hind.rb). En archivos aparte: el compilador lee tambien pokemon_*.txt y pokemon_metrics_*.txt
+File.binwrite("#{P}/pokemon_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
+  # Especies propias de Pokémon Metal Gear (tools/pbs.rb)
+  #-------------------------------
+  [HINDD]
+  Name = Hind D
+  Types = STEEL,FLYING
+  BaseStats = 110,115,100,100,90,75
+  GenderRatio = Genderless
+  GrowthRate = Slow
+  BaseExp = 270
+  EVs = DEFENSE,3
+  CatchRate = 3
+  Happiness = 0
+  Abilities = SKILLLINK
+  Moves = 1,PINMISSILE,1,MAGNETBOMB,1,AIRSLASH
+  EggGroups = Undiscovered
+  HatchSteps = 30720
+  Height = 17.5
+  Weight = 999.9
+  Color = Brown
+  Shape = Winged
+  Category = Cañonero
+  Pokedex = Helicóptero de ataque Mil Mi-24 que Liquid Snake pilota en Shadow Moses. Su ametralladora y sus misiles barren cualquier azotea.
+  Generation = 9
+  Flags = MGNoDex
+T
+File.binwrite("#{P}/pokemon_metrics_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
+  # Medidas de los sprites de las especies propias (tools/pbs.rb)
+  #-------------------------------
+  [HINDD]
+  BackSprite = 0,0
+  FrontSprite = 0,0
+  FrontSpriteAltitude = 6
+  ShadowSprite = 0,0,3
+  AnimationSpeed = 1,1
+T
+puts "Hind D listo"

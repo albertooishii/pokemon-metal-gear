@@ -1,0 +1,24 @@
+# Especies propias de Pokémon Metal Gear (tools/pbs.rb)
+#-------------------------------
+[HINDD]
+Name = Hind D
+Types = STEEL,FLYING
+BaseStats = 110,115,100,100,90,75
+GenderRatio = Genderless
+GrowthRate = Slow
+BaseExp = 270
+EVs = DEFENSE,3
+CatchRate = 3
+Happiness = 0
+Abilities = SKILLLINK
+Moves = 1,PINMISSILE,1,MAGNETBOMB,1,AIRSLASH
+EggGroups = Undiscovered
+HatchSteps = 30720
+Height = 17.5
+Weight = 999.9
+Color = Brown
+Shape = Winged
+Category = Cañonero
+Pokedex = Helicóptero de ataque Mil Mi-24 que Liquid Snake pilota en Shadow Moses. Su ametralladora y sus misiles barren cualquier azotea.
+Generation = 9
+Flags = MGNoDex

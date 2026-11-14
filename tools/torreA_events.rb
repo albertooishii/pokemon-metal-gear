@@ -22,6 +22,7 @@ SW_TA_DOOR6 = 211                                                # la puerta de 
 SW_TAT_DOWN = 215                                                # el puente y la antena, destrozados (el Hind sigue ahi)
 SW_TA_ICE, SW_TAF_HIND = 216, 217                                # la puerta helada, sin el hielo (C4); el Hind, en la pasarela
 SW_TA_RAPPEL = 220                                               # el rapel, hecho (MGRappel::SW_DONE): Liquid sale como visto en la ficha
+SW_HIND_B, SW_HIND_DONE = 226, 227                               # el Hind de Liquid en la azotea de la B; derribado (MGHind, hind.rb: la azotea, quemada)
 SW_TA_ALARM = 212                                                # la alarma de la torre: la camara de la base le ha visto (MGS1: al coger la
                                                                  #   cuerda); roja hasta el tejado (MGChase, torre.rb)
 CHASE = { 0 => %w[Rho Chi], 1 => %w[Theta Beta], 2 => %w[Iota Mu], 3 => %w[Nu Epsilon], 4 => %w[Xi Pi], 5 => %w[Tau Phi] }   # los de la alarma (MGChase): los de
@@ -199,7 +200,74 @@ def torrea_tejado_events
   ev[21] = event(21, "Morro", hind[0], hind[1] - 1, [page])       # (sin dibujo: a la altura de la cabina; de ahi salen los misiles)
   bx, by = TAT["door_b"]; hx, hy = TBF["hut"]["door"]             # la puerta de la caseta de la B (sin tarjeta): dentro, la escalerilla del +4
   ev[8] = event(8, "Puerta", bx, by, [page(graphic: "door_b1", dir: 2, list: cmds { door_enter(TORRE_B_PISOS, hx, hy - 3, 8, animated: true) })])
+  hind_b_events(ev, bx, by)
   ev
+end
+
+# La azotea de la B (MGS1, cap. 19, "Soy tu sombra"): al salir de la caseta, tras dejar a Otacon con el ascensor, el Hind baja de arriba y se
+# planta delante, por encima de la azotea; el zoom a la cabina, Liquid ("Yo soy tu sombra") y el combate, 3 de tus Pokemon contra el Hind
+# (MGHind, hind.rb). Ganado: arde, gira sin control y se pierde tras el borde de arriba ("¡Venga, vuela!..."); Snake se asoma a la cornisa,
+# abajo la bola de fuego ("A eso se le llama una incineracion"), el equipo se cura y llama Otacon: el ascensor ya funciona. La azotea queda
+# con las dos zonas de los misiles (MGTiles) y, en la del puente, la MT94 Vuelo que se le cayo. Si pierde, al continuar vuelve a la puerta
+# de la caseta (MGRoof::B_ENTRANCE) y la escena empieza otra vez
+def hind_b_events(ev, bx, by)
+  hind = [9, 9]                                                   # (el rotor, 6 filas mas arriba, sobre la maquina; el morro, hacia Snake)
+  edge = [12, 2]                                                  # (la cornisa, donde el misil derecho arranco la barandilla: ahi cae)
+  ev[60] = event(60, "Hind D", *hind, [page, page(graphic: "hind", dir: 2, through: true, step_anime: true, dir_fix: true, speed: 4, on_top: true, switch: SW_HIND_B),
+                                       page(self_sw: "A")])       # (derribado: MGHind.crash)
+  ev[61] = event(61, "Morro", hind[0], hind[1] - 1, [page])       # (sin dibujo: a la altura de la cabina, para el zoom)
+  ev[63] = item_ball(63, 6, 12, ":TM94", switch: SW_HIND_DONE)    # (entre lo quemado del misil izquierdo, donde daba el puente)
+  ev[62] = zone_call(62, "Liquid", "$game_player.y < #{TAT["north"] - 10} && $game_switches[222] && !$game_switches[#{SW_HIND_DONE}]", cmds {   # (222: SW_TB_OTACON, torreB_events.rb)
+    script "$game_switches[#{SW_HIND_B}] = false; $game_map.need_refresh = true"   # (al volver de un GAME OVER, sin el Hind)
+    script "pbBGMFade(1.0); pbBGSPlay('MGS hind rotor', 35)"      # (se oye llegar)
+    wait 40
+    script "pbBGSPlay('MGS hind rotor', 80); MGCam.look(#{hind[0]}, #{hind[1] - 1}, 0.8)"
+    script "MGRoof.hind_arrives(0, -16, 60, #{SW_HIND_B})"        # (baja de arriba: MGS1, asoma delante de el)
+    script "pbBGMPlay(MGRoof::MUSIC)"
+    script "MGRoof.cockpit_on(61)"
+    say "Liquid: ¿El Ekans salió por fin de su escondrijo? ¿Estás ya preparado... hermano?"
+    say "Snake: ¿Y por qué me llamas hermano? ¿¡Quién demonios eres!?"
+    say "Liquid: Yo soy tu sombra."
+    say "Snake: ¿¡Qué!?"
+    say "Liquid: ¡Pregunta al padre que mataste! ¡Te enviaré al infierno junto a él!"
+    script "MGRoof.cockpit_off"
+    if_script("MGHind.battle") {
+      script "MGCam.look(#{hind[0]}, #{hind[1] - 2}, 0.6)"
+      script "MGHind.crash_start"                                 # (arde y empieza a girar sin control)
+      wait 30
+      say "Liquid: ¡Venga, vuela!..."
+      say "Liquid: ¡Mierda! ¡Snaaaake!"
+      script "MGHind.crash_fall"                                  # (se pierde tras el borde de arriba)
+      script "pbBGMFade(2.0); pbBGSFade(2.0)"
+      wait 30
+      script "MGDetour.walk($game_player, #{edge.join(", ")}, 4); $game_player.turn_up"   # (a la cornisa)
+      wait 20
+      script "MGHind.fireball"                                    # (abajo, en la base de la torre)
+      wait 50
+      say "Snake: Vete al infierno... Liquid."
+      say "Snake: ...A eso se le llama una incineración."
+      script "MGCam.back(0.8)"
+      script "MGVial.boss_heal"
+      script "$game_map.autoplay"
+      wait 40
+      script 'MGCodec.call(:otacon, "141.12")'                    # (MGS1, cap. 20)
+      say "Otacon: Snake, el ascensor ya funciona."
+      say "Snake: ¿Lo arreglaste?"
+      say "Otacon: No, eso es lo más extraño. Se ha arreglado solo. Y ahora se dirige hacia ti."
+      say "Snake: ¿Ah, sí? Muy bien."
+      say "Otacon: La explosión de antes... ¿qué ha sido?"
+      say "Snake: Ah... tuve que liquidar el helicóptero."
+      say "Otacon: ¿Helicóptero? ¡Eso es increíble, Snake!"
+      say "Snake: Escucha. Sólo quiero asegurarme bien. ¿Es este el camino que lleva adonde guardan Metal Gear?"
+      say "Otacon: Sí. La entrada a la base subterránea de mantenimiento está en la parte de atrás del campo de nieve que hay delante."
+      say "Snake: Ok. Busca un lugar seguro para esconderte un rato. Yo me voy bajo tierra."
+      say "Otacon: Lo sé, lo sé. No tienes por qué decírmelo."
+      say "Snake: Y déjame en paz un rato. No intentes convertirte en un héroe."
+      say "Otacon: De acuerdo, llámame si me necesitas."
+      script "MGCodec.close"
+      self_switch "A", true
+    }
+  })
 end
 
 # La fachada y la pasarela (MGS1, cap. 19; tools/blocks/fachada_blocks.py): el rapel (MGRappel, rapel.rb), desde donde ata la cuerda hasta el balcon, con la
