@@ -53,7 +53,8 @@ def parachute(F, x, y):
     im, sh, (px, py) = render(); X0, Y1 = x * A + A - CW // 2, (y + 1) * A    # (el pino, centrado en sus dos casillas, como pino.pine)
     g = Image.fromarray(F.G).convert("RGBA"); _paste(g, sh, X0 + px - 3, Y1 - 6); F.G[:] = np.asarray(g)[..., :3]   # (su sombra, en el suelo)
     _paste(F.obj, im, X0, Y1 - CH)
-    F.blocked |= {(x, y), (x + 1, y), (x + 2, y)}; F.high |= {(x + i, y - k) for i in (0, 1, 2) for k in (1, 2, 3)}
+    F.blocked |= {(x, y), (x + 1, y), (x + 2, y)}; F.high |= {(x + i, y - k) for i in (0, 1, 2) for k in (1, 2)}   # (como pino.pine: su base,
+    #                                                                               tronco y tela, sin paso; por detras se pasa, tapado por su copa)
 
 if __name__ == "__main__":
     im, sh, (px, py) = render()

@@ -110,8 +110,9 @@ items += [(y, lambda a=a, b=b, y=y: ridge(a, b, y)) for a, b, y in RIDGES]      
 items += [(y, lambda x=x, y=y: pine(F, x, y)) for x, y in PINES + forest] + [(PARACHUTE[1], lambda: parachute(F, *PARACHUTE))]
 for _, draw in sorted(items, key=lambda t: t[0]): draw()
 F.grass.update(snow_grass(GRASS, A))                                              # la hierba alta nevada (salvajes)
-# a la derecha, fuera del recinto (las casetas C y D): la nieve que queda libre hasta el bosque, desde los caminos de sus puertas (el autor:
-# el tope, los arboles; sin meterse bajo las copas)
+# fuera del recinto, la nieve que queda libre hasta el bosque, desde el recinto (el autor: el tope, los pinos; sin meterse bajo las copas
+# del bosque, ni en las casetas y edificios): a los lados de las casetas, detras de ellas, junto a la Torre B... Al pino del paracaidas se le
+# rodea como a los del recinto, tambien por detras
 def reach(seeds, ok):
     seen, todo = set(seeds), list(seeds)
     while todo:
@@ -119,9 +120,11 @@ def reach(seeds, ok):
         for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
             if n in ok and n not in seen: seen.add(n); todo.append(n)
     return seen
-free = {c for c in cells(58, 11, W - 1, 31) if c not in F.blocked and c not in F.high} - set().union(*(cells(*h) for h in HUTS.values()))   # (sin sus puertas)
-EAST = reach(HUT_PATHS, free | HUT_PATHS) - HUT_PATHS
-WALK = {c for c in INSIDE | DOOR_B | EAST if c not in F.blocked}
+behind = cells(PARACHUTE[0], PARACHUTE[1] - 2, PARACHUTE[0] + 2, PARACHUTE[1] - 1)   # (bajo su copa)
+walls = set().union(*(cells(x0, y0, x1, y1) for x0, y0, x1, y1, _ in BUILDINGS.values()), *(cells(*h) for h in HUTS.values()))   # (y sus puertas)
+free = {c for c in cells(0, 0, W - 1, H - 1) if c not in F.blocked and (c not in F.high or c in behind)} - walls
+base = {c for c in INSIDE | DOOR_B if c not in F.blocked}
+WALK = reach(base, free | base)
 F.prints |= WALK                                                                  # (huellas en la nieve)
 n = F.save("campo", "Shadow Moses Campo Nevado", WALK)
 PTS = {"entry": [GATE[1], H - 2], "exit": sorted(map(list, DOOR_B)), "wolf": [list(c) for c in WOLF], "doors": {k: list(v) for k, v in DOORS.items()},
