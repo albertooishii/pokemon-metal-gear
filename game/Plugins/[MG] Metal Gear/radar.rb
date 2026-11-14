@@ -31,6 +31,8 @@ module MGRadar
              105 => ->(_x, _y) { true }, 106 => ->(_x, _y) { true }, 107 => ->(_x, _y) { true }, 108 => ->(_x, _y) { true }, 109 => ->(_x, _y) { true },
              95 => ->(x, y) { $game_switches[154] && !$game_switches[169] && MGPause::B2_DEAD.call(x, y) } }
   STATIC = [89]
+  ALWAYS = [110]                                                     # mapas con el radar siempre a la vista, aunque no haya guardias (el
+  #                                                                    campo nevado, el autor: normal y corriente; a Wolf no la marca)
   def jammed? = !!JAMMED[$game_map.map_id]&.call($game_player.x, $game_player.y)
   def static? = jammed? && STATIC.include?($game_map.map_id)
 
@@ -38,7 +40,7 @@ module MGRadar
     @scene = v
   end
 
-  def active? = $game_map && (jammed? || MGAlert.scripted? ||   # (con interferencias se ve aunque no haya guardias: JAMMING)
+  def active? = $game_map && (ALWAYS.include?($game_map.map_id) || jammed? || MGAlert.scripted? ||   # (con interferencias se ve aunque no haya guardias: JAMMING)
                                $game_map.events.each_value.any? { |e| (e.mg_guard? && e.mg_guard_active?) || e.mg_camera_range || target?(e) } ||
                                (MGMines.detector? && MGMines.mines.any?))
   def target?(e) = e.name.start_with?("Objetivo") && e.character_name != ""   # senal que se busca (Jefe DARPA...): punto verde que parpadea
