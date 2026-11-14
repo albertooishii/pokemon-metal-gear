@@ -38,7 +38,7 @@ class Battle::Scene::PokemonDataBox
   def mg_layout = LAYOUT[@battler.index.even? ? :player : (mg_boss? ? :boss : :foe)]
 
   # el rival jefe (los del DBK, con los PS multiplicados: el Hind D, REX) no es un Pokemon: su barra, mas larga y gruesa, arriba del todo,
-  # con su nombre en mayusculas encima (como en MGS1: "HIND D"), sin nivel, tipos ni Poke Ball de capturado (graficos de tools/battle/ui_mgs.py)
+  # con su nombre encima ("Hind D"), sin nivel, tipos ni Poke Ball de capturado (graficos de tools/battle/ui_mgs.py)
   def mg_boss? = @battler.opposes?(0) && @battler.pokemon && @battler.pokemon.hp_level > 1
 
   def mg_thin? = @mg_side_size != 1                                   # (dobles: recuadros finos, el estado en lugar de los tipos)
@@ -102,7 +102,7 @@ class Battle::Scene::PokemonDataBox
     pbDrawTextPositions(self.bitmap, [[text, x, 4, :left, base, NAME_SHADOW_COLOR, :outline]])
   end
 
-  def draw_name = mg_text(mg_boss? ? @battler.name.upcase : @battler.name, mg_layout[:name])
+  def draw_name = mg_text(@battler.name, mg_layout[:name])
 
   def draw_level
     return if mg_boss?
