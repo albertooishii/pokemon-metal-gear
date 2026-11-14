@@ -267,7 +267,8 @@ if "--ascii" in sys.argv:
 # planta de la pasarela, con la jaula del ascensor en el mismo sitio (en negro, como si tuviera techo: con Snake dentro, la cabina la pinta
 # el plugin, ascensor.rb); contra el fondo, a la izquierda, la escalera que sube, destrozada mas arriba (la del 1: a la planta baja solo se
 # llega en ascensor), con sus cascotes; a la derecha, cajas de municion y de acero y unos bidones (MGS1: "Snake recoge algo de municion y
-# raciones"), y abajo, centrada con la puerta del ascensor, la salida al pasillo que lleva al campo nevado (sin felpudo: es de dentro)
+# raciones"), y abajo, centrada con la puerta del ascensor, la salida al pasillo que lleva al campo nevado (con felpudo; al otro lado, en
+# el pasillo, la puerta de nivel 6)
 EXIT = (10, 11)                                                                 # la salida (columnas; fila 16: se sale pulsando abajo)
 UP_B = 1                                                                        # la escalera que sube (columnas de su izquierda)
 DRUMS_B = [(17, 12)]
@@ -303,7 +304,8 @@ F = Floor(W, H); R = F.R
 F.paint(FLOOR, SLAB)                                                            # (baldosa: la planta baja, como la de la A)
 F.face(1, 20, 2, "steel", top=False)
 F.caps([(0, 0, 0, H - 2), (W - 1, W - 1, 0, H - 2)]); bottom_wall(F, 0, W - 1)
-exit_bottom(F, EXIT, 17, mat=False)                                             # la salida al pasillo del campo nevado (de dentro: sin felpudo)
+exit_bottom(F, EXIT, 17)                                                        # la salida al pasillo del campo nevado (con felpudo; por fuera, la
+                                                                                #   puerta de nivel 6: torreb_pasillo)
 cx0, cy0 = CAB; cx1, cy1 = cx0 + 5, cy0 + 4
 PX0, PX1, PY0, PY1 = cx0 * A, (cx1 + 1) * A, cy0 * A, cy1 * A
 shaft(F, PX0, PX1, PY0, PY1, 21, cabin=True, cabin_y=PY0 + 6)                  # (el fondo del hueco, con la cabina: tras la malla de delante)
@@ -326,37 +328,32 @@ check_floors(WALK - CABIN_B, {"planta baja": {"from_down": [LIFT[0], cy1 + 1],
 if "--ascii" in sys.argv: print("  planta baja:"); ascii_floor(F, WALK, 0, 0, W - 1, H - 1)
 
 # =============================== EL PASILLO ===============================
-# (MGS1: de la planta baja de la Torre B al campo nevado.) En U, como en MGS1: se llega de la planta baja por el hueco de arriba del ramal de
-# la derecha; abajo, el pasillo largo, con un ramal sin salida a la derecha (las cajas de carton) y, a la izquierda, el ramal que sube
-# hasta la puerta doble del campo nevado (cerrada por ahora), con las cajas de acero en su esquina. Entre los ramales, lo oscuro. Sin luz,
-# como la planta baja (la oscuridad de la Cueva: map_metadata), con salvajes
+# (MGS1: de la planta baja de la Torre B al campo nevado.) En U, como en MGS1: se llega de la planta baja por la puerta de nivel 6 de arriba
+# del ramal de la derecha; abajo, el pasillo largo, con un ramal sin salida a la derecha (las cajas de carton) y, a la izquierda, el ramal
+# que sube hasta la del campo nevado, tambien de nivel 6 (cerrada por ahora), con las cajas de acero en su esquina. Las dos, de una hoja,
+# centradas en su ramal (de tres de ancho). Entre los ramales, lo oscuro. Sin luz, como la planta baja (la oscuridad de la Cueva:
+# map_metadata), con salvajes
 WP, HPS = 31, 22
-ARM_L, ARM_R, LOW = (1, 4), (18, 21), (18, 20)                                 # columnas de los ramales y filas del pasillo de abajo
-ENTRY_P, SNOW = (19, 20), (2, 3)                                                # el hueco de la planta baja y la puerta del campo nevado (columnas)
+ARM_L, ARM_R, LOW = (1, 3), (18, 20), (18, 20)                                 # columnas de los ramales y filas del pasillo de abajo
+ENTRY_P, SNOW = 19, 2                                                           # las puertas de nivel 6 (columnas: la de la planta baja y la del campo nevado)
 FLOOR_P = cells(ARM_L[0], 3, ARM_L[1], LOW[1]) | cells(ARM_R[0], 3, ARM_R[1], LOW[1]) | cells(1, LOW[0], 29, LOW[1])
-BALLS_P = [(4, 3, ":ETHER"), (29, 20, ":HYPERPOTION"), (21, 3, ":GREATBALL")]
+BALLS_P = [(3, 3, ":ETHER"), (29, 20, ":HYPERPOTION"), (20, 3, ":GREATBALL")]
 F = Floor(WP, HPS); R = F.R
-F.paint(FLOOR_P | cells(ENTRY_P[0], 0, ENTRY_P[1], 2) | cells(SNOW[0], 0, SNOW[1], 2), SLAB)
+F.paint(FLOOR_P | cells(ENTRY_P, 0, ENTRY_P, 2) | cells(SNOW, 0, SNOW, 2), SLAB)   # (tambien lo que se ve por las puertas)
 F.face(ARM_L[0], ARM_L[1], 2, "steel", top=False); F.face(ARM_R[0], ARM_R[1], 2, "steel", top=False)   # el fondo de los ramales
 F.face(ARM_L[1] + 1, ARM_R[0] - 1, LOW[0] - 1, "steel", top=True)                # el de abajo, entre los ramales y a la derecha
 F.face(ARM_R[1] + 1, 29, LOW[0] - 1, "steel", top=True)
 F.caps([(0, 0, 0, LOW[1]), (ARM_L[1] + 1, ARM_L[1] + 1, 0, LOW[0] - 4), (ARM_R[0] - 1, ARM_R[0] - 1, 0, LOW[0] - 4),
         (ARM_R[1] + 1, ARM_R[1] + 1, 0, LOW[0] - 4), (30, 30, LOW[0] - 3, LOW[1])])
 bottom_wall(F, 0, WP - 1, LOW[1] + 1)
-gaps = F.door_gaps([(ENTRY_P[0], 2), (ENTRY_P[1], 2), (SNOW[0], 2), (SNOW[1], 2)])   # el hueco de la planta baja y la puerta doble
-for x in (ENTRY_P[1], SNOW[1]):                                                 # (de dos: sin el poste del medio, la sombra del dintel seguida)
-    DX = x * A; F.obj.paste((0, 0, 0, 0), (DX - 3, A + 2, DX + 3, 3 * A - 2)); R(DX - 3, A + 2, DX + 3, A + 5, (8, 12, 22, 110))
-X0g, X1g = ENTRY_P[0] * A, (ENTRY_P[1] + 1) * A                                 # lo de detras del hueco de la planta baja, que se pierde en lo oscuro
-for k in range(2 * A - 2): R(X0g, A + 2 + k, X1g, A + 3 + k, lerp("#0b0e12", "#2a3236", k / (2 * A - 3)) + (255,))
-PX, PY = (SNOW[1] + 1) * A + 4, 3 * A - 27                                      # la puerta doble: su panel a la derecha (MGS1) y su luz encima
-R(PX, PY + 8, PX + 7, PY + 20, "#26323e"); R(PX + 1, PY + 10, PX + 6, PY + 13, "#e35548"); R(PX + 1, PY + 15, PX + 6, PY + 16, "#4f5b63")
-R(SNOW[0] * A + 4, 9, (SNOW[1] + 1) * A - 4, 12, "#bfe8e4"); R(SNOW[0] * A + 4, 12, (SNOW[1] + 1) * A - 4, 13, "#5e8f8c")
+F.door_gaps([(ENTRY_P, 2), (SNOW, 2)])                                          # las dos puertas de nivel 6 (las hojas, eventos door_b1),
+for x in (ENTRY_P, SNOW): Room.plaque(F, x * A + 4, 2, 6)                       #   con su placa encima, como las demas
 Room.cardboard(F, 27, LOW[0], 3)                                                # el ramal sin salida: cajas de carton (MGS1), contra el fondo
 Room.steel_boxes(F, ARM_L[0], LOW[0] + 1, 2)                                    # la esquina de abajo a la izquierda: cajas de acero (MGS1)
-WALK_P = {c for c in FLOOR_P if c not in F.blocked} | {(x, 2) for x in ENTRY_P}
+WALK_P = {c for c in FLOOR_P if c not in F.blocked}
 n = F.save("torreb_pasillo", "Shadow Moses Torre B Pasillo", WALK_P)
-PTS_P = {"entry": [[x, 2] for x in ENTRY_P], "snow": [[x, 2] for x in SNOW], "balls": [[x, y, it] for x, y, it in BALLS_P]}
+PTS_P = {"entry": [ENTRY_P, 2], "snow": [SNOW, 2], "balls": [[x, y, it] for x, y, it in BALLS_P]}
 json.dump(PTS_P, open(OUT + "torreb_pasillo_points.json", "w"))
 print(f"torreb_pasillo: {n} tiles, {len(WALK_P)} casillas transitables")
-check_floors(WALK_P, {"pasillo": {"from_down": [ENTRY_P[0], 3], "goals": [[x, 3] for x in SNOW] + [[x, y] for x, y, _ in BALLS_P]}})
+check_floors(WALK_P, {"pasillo": {"from_down": [ENTRY_P, 3], "goals": [[SNOW, 3]] + [[x, y] for x, y, _ in BALLS_P]}})
 if "--ascii" in sys.argv: print("  pasillo:"); ascii_floor(F, WALK_P, 0, 0, WP - 1, HPS - 1)

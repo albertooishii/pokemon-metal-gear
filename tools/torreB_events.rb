@@ -334,25 +334,27 @@ def torreb_base_events
   ev = {}
   cx, cy = TBB["cabin"]
   lift_events(ev, [1, 2, 3, 4], cx, cy, TBB["button"], door: "door_lift_malla")
-  TBB["exit"].each_with_index do |(x, y), i|                      # (se sale pulsando abajo desde la ultima fila: al pasillo, por su hueco de arriba)
-    ex, ey = TBPS["entry"][i]
-    ev[5 + i] = event(5 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit TORRE_B_PASILLO, ex, ey + 1, 2 })])
+  ex, ey = TBPS["entry"]                                          # (se sale pulsando abajo desde el felpudo: por fuera, la puerta de nivel 6 del
+  TBB["exit"].each_with_index do |(x, y), i|                      #   pasillo; se llega delante de ella)
+    ev[5 + i] = event(5 + i, "Salida", x, y + 1, [page(trigger: 1, list: level6(proc { door_exit TORRE_B_PASILLO, ex, ey + 1, 2 }))])
   end
   TBB["up"].each_with_index { |(x, y), i| ev[7 + i] = event(7 + i, "Escalera rota", x, y, [page(list: cmds { say "La escalera está destrozada. Por aquí no se puede subir." })]) }
   TBB["balls"].each_with_index { |(x, y, it), i| ev[10 + i] = item_ball(10 + i, x, y, it) }   # (MGS1: municion y raciones)
   ev
 end
 
-# El pasillo al campo nevado (mapa 109; MGS1): de la planta baja, por el hueco de arriba del ramal de la derecha; la puerta doble del campo
-# nevado, arriba a la izquierda, cerrada por ahora (el campo nevado aun no existe). Sin luz y con salvajes, como la planta baja
+# las puertas de nivel 6 de la planta baja y su pasillo (MGS1): con la tarjeta, lo que hagan; sin ella, el zumbido
+def level6(ok) = cmds { if_else("pbMGKeycardLevel >= 6", ok, proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." }) }
+
+# El pasillo al campo nevado (mapa 109; MGS1): de la planta baja, por la puerta de nivel 6 de arriba del ramal de la derecha; la del campo
+# nevado, tambien de nivel 6, arriba a la izquierda, cerrada por ahora (el campo nevado aun no existe). Sin luz y con salvajes
 def torreb_pasillo_events
   ev = {}
-  TBPS["entry"].each_with_index do |(x, y), i|                    # (se entra andando por el hueco: a la ultima fila de la planta baja)
-    bx, by = TBB["exit"][i]
-    ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit TORRE_B_BASE, bx, by, 8 })])
-  end
-  shut = cmds { say "Es la puerta del campo nevado. Todavía no hace falta salir." }
-  TBPS["snow"].zip(%w[door_b1_l door_b1_r]).each_with_index { |((x, y), g), i| ev[3 + i] = event(3 + i, "Puerta", x, y, [page(graphic: g, dir: 2, list: shut)]) }
+  bx, by = TBB["exit"][0]                                          # la de la planta baja: se abre, entra y, al otro lado, el felpudo
+  ev[1] = event(1, "Puerta", *TBPS["entry"], [page(graphic: "door_b1", dir: 2, list: level6(proc { door_enter(TORRE_B_BASE, bx, by, 8, animated: true) }))])
+  ev[3] = event(3, "Puerta", *TBPS["snow"], [page(graphic: "door_b1", dir: 2, list: level6(proc {   # la del campo nevado (aun no existe)
+    say "Es la puerta del campo nevado. Todavía no hace falta salir."
+  }))])
   TBPS["balls"].each_with_index { |(x, y, it), i| ev[10 + i] = item_ball(10 + i, x, y, it) }
   ev
 end
