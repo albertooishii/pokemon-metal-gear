@@ -216,12 +216,14 @@ def campo_wolf(ev)
     script "$game_map.autoplay"; wait 10
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"
   }
-  found = cmds {                                                   # golpeada: huye o, sin vida, acorralada: el combate (perdido: GAME OVER y otra vez)
-    if_else("MGWolfHunt.cornered?", proc {
-      # el ultimo golpe: herida, no se rinde (en MGS1 solo se queja; sus frases del Pasillo, "he dejado mi marca en ti", y de la llamada,
-      # "nunca acabais lo que empezais", vueltas contra el)
+  found = cmds {                                                   # golpeada (o sin mas arboles): huye o, acorralada, el combate (perdido:
+    if_else("MGWolfHunt.cornered?", proc {                         #   GAME OVER y otra vez)
+      # sin vida (el ultimo golpe): herida, no se rinde (en MGS1 solo se queja; sus frases del Pasillo, "he dejado mi marca en ti", y de la
+      # llamada, "nunca acabais lo que empezais", vueltas contra el); sin mas arboles, deja de esconderse
       script "MGWolfHunt.pair.each(&:turn_toward_player)"; wait 10
-      say "Wolf: ¡Agh...! Ahora soy yo la que lleva tu marca... Pero una loba herida es más peligrosa, Snake. ¡Y mis lobos y yo sí acabamos lo que empezamos!"
+      if_else("MGWolfHunt.wounded?", proc {
+        say "Wolf: ¡Agh...! Ahora soy yo la que lleva tu marca... Pero una loba herida es más peligrosa, Snake. ¡Y mis lobos y yo sí acabamos lo que empezamos!"
+      }, proc { say "Wolf: Se acabó el escondite, Snake. ¡Ahora te las verás con mis lobos!" })
       script "MGWolfHunt.face_off"; wait 30
       script 'setBattleRule("midbattleScript", { "AfterSendOut_foe" => "Puedo verte perfectamente desde aquí.", "AfterLastSendOut_foe" => "Te lo dije... nunca abandono la caza." })'
       if_else('TrainerBattle.start(:SNIPERWOLF, "Wolf")', proc { script "MGWolfHunt.finish"; self_switch "E", true }, proc { self_switch "A", false })
