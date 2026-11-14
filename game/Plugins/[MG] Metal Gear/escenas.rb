@@ -595,6 +595,7 @@ def pbMGHurtParty(frac, lethal = false, mons: $player.party)            # (mons:
     next if pk.fainted?
     floor = lethal ? 0 : (pk.totalhp / 2.0).ceil
     hp = [pk.hp - [(pk.totalhp * frac).floor, 1].max, floor].max
+    hp = 0 if lethal && hp < pk.totalhp * frac                                 # (si no aguanta otro golpe, cae: 1/6 son seis, no siete por el redondeo)
     pk.hp = hp if hp < pk.hp
   end
   pbSEPlay("Battle damage normal")

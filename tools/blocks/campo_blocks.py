@@ -4,7 +4,7 @@ bloques. El recinto vallado (la valla de reja de obra.py), nieve con huellas, y 
 la variante A). Al norte, contra la valla: el alto horno (puerta 6), el almacen (puerta 7) y la entrada a la base (puerta 6); a los lados,
 las cuatro casetas (sus puertas, mas adelante); abajo a la izquierda, el patio del camion con su muro bajo; abajo, entre los pinos, el
 muro de hormigon de la Torre B (visto desde arriba, con nieve; del ancho de la torre, 22 casillas, como su planta baja) con su puerta, como
-la puerta de carga del Canon: se entra pulsando abajo. Alrededor, el bosque. Por el medio, las lomas de nieve y roca (cubren de los
+la puerta de carga del Canon: se entra pulsando abajo. Alrededor, el bosque. Por el medio, las lomas de nieve y roca (se saltan hacia abajo, como en Pokemon; cubren de los
 disparos de Wolf) y tres zonas de hierba alta nevada. Los escondites de Wolf, tras sus pinos. La estructura de vigas del original: la de la Torre B (las
 columnas de celosia y las vigas en A de su fachada, torre.py), sobre su muro, delante de todo (en el aire: se pasa por detras).
 Salida en work/blocks/: tileset, campo_blocks.json, campo_points.json y vista previa. Uso: python3 tools/blocks/campo_blocks.py [--ascii]"""
@@ -74,7 +74,8 @@ def ridge(x0, x1, y):                                                           
     for i, xx in enumerate(range(X0, X1)):
         t = top[i]; R(xx, t, xx + 1, t + 5, "#e3eaf3"); R(xx, t + 5, xx + 1, t + 6, "#b9c5d6")   # la nieve de encima
         for yy in range(t + 6, Y + A - 1): R(xx, yy, xx + 1, yy + 1, tuple(int(v * 0.9) for v in face[yy, xx]) + (255,))   # la roca, en sombra
-    R(X0, Y + A - 1, X1, Y + A, "#232a3a"); F.shadow(X0, Y + A, X1, h=4); F.blocked |= cells(x0, y, x1, y)
+    R(X0, Y + A - 1, X1, Y + A, "#232a3a"); F.shadow(X0, Y + A, X1, h=4); F.ledges |= cells(x0, y, x1, y)   # (un salto de Pokemon, como
+    #                                                                               las lomas del Canon: se bajan saltando)
 def tower():                                                                      # la Torre B, al sur: como la puerta de carga del Canon, su muro de
     X0, X1, Y = TOWER[0] * A, (TOWER[1] + 1) * A, (H - 1) * A                     #   hormigon visto desde arriba, con nieve, y su puerta abierta
     R(X0, Y, X1, H * A, "#5d6873"); R(X0, Y, X1, Y + 5, "#e8eef5"); R(X0, Y + 5, X1, Y + 6, "#aeb9c7"); R(X0, Y + 6, X1, Y + 7, "#7a8692")

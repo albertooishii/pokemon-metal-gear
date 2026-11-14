@@ -97,8 +97,9 @@ module MGWolfHunt
     found
   end
 
-  # lo que tapa: lo que no se pisa en ninguna direccion (pinos, lomas, casetas, edificios, el camion, muros; no la hierba ni las vigas)
-  def solid?(x, y) = [2, 4, 6, 8].none? { |d| $game_map.passable?(x, y, d) }
+  # lo que tapa: lo que no se pisa en ninguna direccion (pinos, casetas, edificios, el camion, muros; no la hierba ni las vigas) y las lomas
+  # (se saltan hacia abajo, como en Pokemon)
+  def solid?(x, y) = [2, 4, 6, 8].none? { |d| $game_map.passable?(x, y, d) } || $game_map.terrain_tag(x, y).ledge
   # la primera casilla que tapa en la linea de Wolf a (x, y), sin contar su propio pino (lo de su lado); nil: al descubierto
   def cover(x, y)
     w = wolf; dx, dy = x - w.x, y - w.y; n = [dx.abs, dy.abs].max
