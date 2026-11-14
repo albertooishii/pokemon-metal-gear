@@ -1,6 +1,6 @@
-# La Torre de comunicaciones B (mapas 105-107, tilesets 50-52), hecha con bloques (python3 tools/blocks/torreB_blocks.py): la planta de la pasarela,
-# los pisos 1, 2, 4 y 5 (en un mapa, con la caseta de la azotea; la pasarela es el 3, como en la A) y la carpa medica del 5 por dentro
-# (python3 tools/blocks/interiors.py). Su azotea esta en el mapa del tejado de la A (103: tools/torreA.rb).
+# La Torre de comunicaciones B (mapas 105-108, tilesets 50-53), hecha con bloques (python3 tools/blocks/torreB_blocks.py): la planta de la pasarela,
+# los pisos 1, 2, 4 y 5 (en un mapa, con la caseta de la azotea; la pasarela es el 3, como en la A), la carpa medica del 5 por dentro
+# (python3 tools/blocks/interiors.py) y la planta baja (a la que solo llega el ascensor). Su azotea esta en el mapa del tejado de la A (103: tools/torreA.rb).
 # Uso: ruby tools/torreB.rb
 require_relative "blocks/blocks_map"; require_relative "torreB_events"; require "fileutils"
 %w[door_lift_malla door_lift_malla_in].each { |f| FileUtils.cp("work/blocks/#{f}.png", "game/Graphics/Characters/#{f}.png") }   # (la puerta de reja del
@@ -18,3 +18,5 @@ save_tile_swaps(TORRE_B_PISOS, [[SW_TB_BOXES, TBF["cabin_down"]]])          # la
 #                                                                              Liquid baja el ascensor (la escena de Otacon)
 build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, map_id: TORRE_B_CARPA, name: "Comm Tower B Medical Tent", bgm: "Muelle",
                  events: torreb_carpa_events)
+build_blocks_map(json: "work/blocks/torreb_base_blocks.json", tileset_id: 53, map_id: TORRE_B_BASE, name: "Comm Tower B Base", bgm: "Muelle",
+                 events: torreb_base_events, switches: { SW_TB_AMBUSH => "Torre B: los soldados con camuflaje del ascensor, vencidos" })

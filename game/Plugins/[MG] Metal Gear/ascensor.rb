@@ -1,6 +1,7 @@
 #===============================================================================
-# Pokemon Metal Gear: ascensores de la instalacion (Hangar 1F / sotanos B1 y B2; almacen de cabezas nucleares 1F / B1 y B2), con
-# la cabina dentro del propio mapa. Cada edificio es un grupo de CABINS: de un ascensor se baja a las plantas de su grupo.
+# Pokemon Metal Gear: ascensores de la instalacion (Hangar 1F / sotanos B1 y B2; almacen de cabezas nucleares 1F / B1 y B2; Torre B,
+# la planta de la pasarela / planta baja), con la cabina dentro del propio mapa. Cada edificio es un grupo de CABINS, con sus plantas
+# (FLOORS): de un ascensor se va a las plantas de su grupo. La Torre B, con la cabina y las hojas de malla (LOOK: la jaula de MGS1).
 #   - Fuera, el boton del panel junto a la puerta (MGElevator.call) abre las hojas (las de siempre: door_lift).
 #   - La cabina esta detras de la puerta (6x5 casillas: x0, y0 en CABINS; puerta en las columnas x0+2..x0+3, fila y0+4).
 #     Por fuera se ve el muro; con Snake dentro se pinta la cabina (Pictures/lift_cabin, y lift_cabin_front por encima de
@@ -10,15 +11,19 @@
 #   - Si Snake sale y se aleja, la puerta se cierra sola. Si se empieza dentro (cargar partida), la puerta se abre.
 #===============================================================================
 module MGElevator
-  FLOORS = ["1F", "B1", "B2"]
+  FLOORS = { hangar: ["1F", "B1", "B2"], nuke: ["1F", "B1", "B2"], torre_b: ["Piso 3", "Planta baja"] }   # (de arriba abajo: las luces del panel)
   CABINS = { 78 => ["1F", 12, 11, :hangar], 86 => ["B1", 5, -1, :hangar], 88 => ["B2", 17, 5, :hangar],   # mapa => [planta, x0, y0,
-             92 => ["1F", 8, 9, :nuke], 94 => ["B1", 18, 9, :nuke], 95 => ["B2", 27, 5, :nuke] }                                                                     #   edificio] (tools/*_events.rb)
+             92 => ["1F", 8, 9, :nuke], 94 => ["B1", 18, 9, :nuke], 95 => ["B2", 27, 5, :nuke],                                          #   edificio] (tools/*_events.rb)
+             105 => ["Piso 3", 8, 8, :torre_b], 108 => ["Planta baja", 8, 8, :torre_b] }
+  LOOK = { torre_b: "_malla" }                                                  # cabina (Pictures/lift_cabin_malla: tools/lift_cabin_malla.py) y hojas
+                                                                                #   (door_lift_malla: tools/door_lift.py) de reja
   DOOR_NAME = "Puerta del ascensor"
   LIGHT_X, LIGHT_Y = 69, 2                                                      # luces del panel de la cabina (arte: tools/lift_cabin.py)
   module_function
 
   def cabin(map_id = $game_map&.map_id) = CABINS[map_id]
   def here = cabin&.first
+  def floors = FLOORS[cabin[3]]
 
   # dentro de la cabina: su suelo (4x2) y el hueco de la puerta
   def inside?(x = $game_player.x, y = $game_player.y)
@@ -65,9 +70,10 @@ module MGElevator
   end
 
   def choose(cur)
-    opts = FLOORS.map { |f| f == cur ? _INTL("{1} (aquí)", f) : f } + [_INTL("Cancelar")]
+    fl = floors
+    opts = fl.map { |f| f == cur ? _INTL("{1} (aquí)", f) : f } + [_INTL("Cancelar")]
     i = pbMessage(_INTL("¿A qué planta?"), opts, opts.length - 1)
-    @pick = (i < FLOORS.length && FLOORS[i] != cur) ? FLOORS[i] : nil
+    @pick = (i < fl.length && fl[i] != cur) ? fl[i] : nil
     if @pick && CABINS.none? { |_, c| c[0] == @pick && c[3] == cabin[3] }     # (aun no existe)
       pbMessage(_INTL("Todavía no hace falta bajar a {1}.", @pick)); @pick = nil
     end
@@ -81,6 +87,19 @@ module MGElevator
     dest = choose(cur) or return
     animate(0)
     ride(cur, dest)
+    arrive(dest)
+  end
+
+  # una escena en pleno viaje (la emboscada de la Torre B): se elige planta y se cierra; luego, en el evento, hum, la escena, ride y arrive
+  def depart
+    cur = here or return
+    return if !MGAlert.lift_ok?(_INTL("el ascensor"))
+    (@pick = choose(cur)) && animate(0)
+    @pick
+  end
+  def dest = @pick
+
+  def arrive(dest = @pick)
     map_id, (_, x1, y1) = CABINS.find { |_, c| c[0] == dest && c[3] == cabin[3] }
     _, x0, y0 = cabin
     $game_temp.player_new_map_id = map_id
@@ -90,18 +109,19 @@ module MGElevator
   end
 
   # el viaje: vibra, suena el motor y el indicador pasa de planta en planta
-  def ride(cur, dest)
-    a, b = FLOORS.index(cur), FLOORS.index(dest)
+  def ride(cur = here, dest = @pick)
+    fl = floors; a, b = fl.index(cur), fl.index(dest)
     pbSEPlay("Elevator moving")
-    (a < b ? (a..b).to_a : a.downto(b).to_a).each do |k|
-      @light = k
-      t0 = System.uptime
-      while System.uptime - t0 < 0.9
-        $game_screen.start_shake(1, 25, 2) if (System.uptime * 10).to_i.even?
-        Graphics.update; Input.update; pbUpdateSceneMap
-      end
-    end
+    (a < b ? (a..b).to_a : a.downto(b).to_a).each { |k| @light = k; hum(0.9) }
     pbSEStop; pbSEPlay("Elevator end")
+  end
+
+  def hum(secs)                                                                 # la cabina vibra con el motor (sin cambiar de planta)
+    t0 = System.uptime
+    while System.uptime - t0 < secs
+      $game_screen.start_shake(1, 25, 2) if (System.uptime * 10).to_i.even?
+      Graphics.update; Input.update; pbUpdateSceneMap
+    end
   end
 
   #-----------------------------------------------------------------------------
@@ -133,24 +153,25 @@ module MGElevator
   end
 
   def draw(c)
+    door = "door_lift#{LOOK[c[3]]}"
     if !inside?
-      doors.each { |e| e.instance_variable_set(:@character_name, "door_lift") if e.character_name == "door_lift_in" }
+      doors.each { |e| e.instance_variable_set(:@character_name, door) if e.character_name == "#{door}_in" }
       return hide
     end
-    doors.each { |e| e.instance_variable_set(:@character_name, "door_lift_in") if e.character_name == "door_lift" }
+    doors.each { |e| e.instance_variable_set(:@character_name, "#{door}_in") if e.character_name == door }
     _, x0, y0 = c
     sx, sy = MGMoveAnim.tile_screen(x0, y0); sx -= 16; sy -= 32               # esquina de la cabina en pantalla
     vp = Spriteset_Map.viewport
     if !@back
-      @back = Sprite.new(vp); @back.bitmap = RPG::Cache.picture("lift_cabin"); @back.z = 1
-      @front = Sprite.new(vp); @front.bitmap = RPG::Cache.picture("lift_cabin_front"); @front.z = 99_999
+      @back = Sprite.new(vp); @back.bitmap = RPG::Cache.picture("lift_cabin#{LOOK[c[3]]}"); @back.z = 1
+      @front = Sprite.new(vp); @front.bitmap = RPG::Cache.picture("lift_cabin#{LOOK[c[3]]}_front"); @front.z = 99_999
       @lamp = Sprite.new(vp); @lamp.bitmap = Bitmap.new(8, 2); @lamp.bitmap.fill_rect(0, 0, 8, 2, Color.new(216, 240, 236)); @lamp.z = 2
       @mvp = Viewport.new(0, 0, Graphics.width, Graphics.height); @mvp.z = 100
       @mask = Sprite.new(@mvp); @mask.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     end
     [@back, @front, @lamp, @mask].each { |s| s.visible = true }
     [@back, @front].each { |s| s.x = sx; s.y = sy }
-    k = @light || FLOORS.index(c[0])
+    k = @light || floors.index(c[0])
     @lamp.x = sx + (LIGHT_X * 2); @lamp.y = sy + ((LIGHT_Y + (k * 2)) * 2)
     if @mask_at != [sx, sy]                                                     # negro alrededor de la cabina
       @mask_at = [sx, sy]; b = @mask.bitmap

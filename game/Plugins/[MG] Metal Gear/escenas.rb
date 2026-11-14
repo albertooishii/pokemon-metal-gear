@@ -253,8 +253,8 @@ end
 #===============================================================================
 # Actores de escena (eventos del mapa movidos desde un evento de historia):
 #   MGScene.show(id, "grafico", x, y, dir)  -> aparece en (x, y)        MGScene.walk(id, x, y, dir)  -> camina hasta alli
-#   MGScene.down(id, "genome_down_pesado")  -> cae al suelo (sin bloquear)   MGScene.hide(id)  -> desaparece
-#   MGScene.vanish(id)  -> se desvanece poco a poco y desaparece           MGScene.question(id)  -> un "?" encima (sin id, Snake)
+#   MGScene.down(id, "genome_down_pesado"[, dx])  -> cae al suelo (sin bloquear)   MGScene.hide(id)  -> desaparece
+#   MGScene.vanish(id)  -> se desvanece poco a poco y desaparece (o [ids], a la vez)           MGScene.question(id)  -> un "?" encima (sin id, Snake)
 #   MGScene.send_out(id, MGScene.follower(pkmn), x, y, dir) / MGScene.recall(id)  -> saca / devuelve un Pokemon a su Poke Ball
 #   MGScene.frame(id, k)  -> se queda en la columna k de su charset (otra cara: los ojos cerrados...)
 #===============================================================================
@@ -301,9 +301,10 @@ module MGScene
     MGDetour.walk(e, x, e.y) if first == :h
     MGDetour.walk(e, x, y); dir ? e.turn_generic(dir) : e.turn_toward_player
   end
-  def down(id, graphic)
+  def down(id, graphic, dx = 0)                                               # (dx: px hacia un lado, si tumbado se saldria de donde cae)
     e = ev(id) or return
     e.instance_variable_set(:@character_name, graphic); e.through = true; e.instance_variable_set(:@step_anime, true)
+    e.instance_variable_set(:@x_offset, dx) if dx != 0
     pbSEPlay("Battle damage normal")
   end
   def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
@@ -328,15 +329,16 @@ module MGScene
   # que pueda luchar): el que se ve en el mapa tras un combate de escena (la emboscada de la puerta 6)
   def last_out = (@last_out if @last_out && !@last_out.fainted? && $player.party.include?(@last_out)) || $player.first_able_pokemon
   def last_out=(pkmn); @last_out = pkmn; end
-  def vanish(id, secs = 0.6)                                                  # se desvanece (los caidos, como en MGS1) y desaparece
-    e = ev(id) or return
+  def vanish(id, secs = 0.6)                                                  # se desvanece (los caidos, como en MGS1) y desaparece (id: uno o varios, a la vez)
+    es = Array(id).filter_map { |i| ev(i) }
+    return if es.empty?
     t0 = System.uptime
     loop do
-      k = [(System.uptime - t0) / secs, 1].min; e.opacity = 255 * (1 - k)
+      k = [(System.uptime - t0) / secs, 1].min; es.each { |e| e.opacity = 255 * (1 - k) }
       Graphics.update; Input.update; pbUpdateSceneMap
       break if k >= 1
     end
-    hide(id); e.opacity = 255
+    es.each { |e| hide(e.id); e.opacity = 255 }
   end
 end
 
@@ -807,5 +809,32 @@ class Battle
   def pbEndOfBattle
     MGScene.last_out = [0, 2].map { |i| @battlers[i] }.find { |b| b && !b.fainted? }&.pokemon   # (los de Snake: 0 y, en dobles, 2)
     __mg_last_out_pbEndOfBattle
+  end
+end
+
+#===============================================================================
+# Los globos de encima de la cabeza (el "!" de quien ve a Snake y el "?"), por encima de lo que tapa el mapa: la cabina del ascensor y las
+# salas en negro (ascensor.rb, salas.rb: z 100). Van en su propia capa (z 150, por debajo de las imagenes), que se mueve y se tine con la
+# del mapa (el temblor y los fundidos)
+#===============================================================================
+class Spriteset_Map
+  def self.balloons
+    @@mg_balloons = nil if !defined?(@@mg_balloons) || @@mg_balloons&.disposed?
+    @@mg_balloons ||= Viewport.new(0, 0, Graphics.width, Graphics.height).tap { |v| v.z = 150 }
+  end
+
+  alias __mg_balloon_add addUserAnimation unless method_defined?(:__mg_balloon_add) || private_method_defined?(:__mg_balloon_add)
+  def addUserAnimation(anim_id, x, y, tinting = false, height = 3)
+    return __mg_balloon_add(anim_id, x, y, tinting, height) if ![Settings::EXCLAMATION_ANIMATION_ID, MGGuard::QUESTION_ANIMATION_ID].include?(anim_id)
+    sprite = AnimationSprite.new(anim_id, self.map, x, y, Spriteset_Map.balloons, tinting, height)
+    addUserSprite(sprite)
+    sprite
+  end
+
+  alias __mg_balloon_update update unless method_defined?(:__mg_balloon_update) || private_method_defined?(:__mg_balloon_update)
+  def update
+    __mg_balloon_update
+    v = Spriteset_Map.balloons; v1 = @@viewport1
+    v.ox = v1.ox; v.oy = v1.oy; v.tone = v1.tone; v.color = v1.color
   end
 end

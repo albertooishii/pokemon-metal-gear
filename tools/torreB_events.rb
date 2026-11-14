@@ -17,6 +17,12 @@
 #   - Arriba, el 5 con la carpa medica del descanso (dentro: catre, PC y un Vial extra; mapa 107) y la escalerilla a la caseta de la
 #     azotea, que da al tejado de la B (en el mapa del tejado de la A, el 103).
 #   - En los pisos, sin soldados: salvajes que se ven por el mapa (encounters.txt, salvajes.rb).
+#   - Tras el Hind (MGS1, cap. 20), el ascensor funciona (MGElevator, ascensor.rb: la cabina de reja). Al entrar, la alarma de sobrepeso
+#     ("¿Eh?"); se baja a la planta baja y, en el viaje, Otacon llama (los cinco prototipos de camuflaje optico, faltan cuatro; el
+#     ascensor, retenido; 300 kilos) y aparecen los cuatro soldados con camuflaje: dos combates dobles seguidos, sin curar entre uno y otro
+#     (casi transparentes tambien en el combate: MGGenome.camo, variantes.rb). Caen y, como en MGS1, se desvanecen; abajo se abre la puerta.
+#   - La planta baja (mapa 108, torreb_base): el ascensor, la escalera que sube destrozada y, abajo, la salida al campo nevado (cerrada
+#     por ahora: el campo nevado aun no existe).
 require_relative "torreA_events"          # stairs_to, climb, TORRE_TEJADO, FACHADA, TAT, TAF, TORRE_B, TORRE_B_PISOS, TBP, TBF
 SW_TB_STAIRS = 221                                               # la escalera destrozada del 1, vista (al volver, la escena de Otacon)
 SW_TB_OTACON = 222                                               # Otacon se ha quedado a arreglar el ascensor (ya se sube por la escalera)
@@ -27,6 +33,10 @@ SW_TB_PEEK = 225                                                 # (en la escena
 LAMPS_EV = 33                                                    # las luces del ascensor (lift_luces: abajo amarillo, izquierda rojo)
 OTA_CAMO = 50                                                    # Otacon con el camuflaje optico (casi transparente, como en el laboratorio)
 TORRE_B_CARPA = 107                                              # la carpa medica del 5 por dentro (la del Helipuerto: interiors.py)
+TORRE_B_BASE = 108                                               # la planta baja (tools/blocks/torreB_blocks.py: torreb_base)
+SW_TB_AMBUSH = 228                                               # los cuatro soldados con camuflaje del ascensor, vencidos
+TBB = JSON.parse(File.read("work/blocks/torreb_base_points.json"))
+CAMO = 70                                                        # los soldados con camuflaje optico, en el mapa (casi transparentes)
 TB_ITEMS = { 1 => [[19, 16, ":TM57", 1], [1, 16, ":REVIVE", 1]],     # objetos de cada piso (x, y en el piso, objeto, cantidad), en rincones que no
              2 => [[1, 16, ":HYPERPOTION", 1]],                      #   cortan el paso (docs/objetos.md: la MT57 en lo hondo, la 43 en el 4); en el
              4 => [[19, 16, ":ETHER", 1], [1, 16, ":TM43", 1]],      #   5, raciones y municion (MGS1), con el descanso
@@ -70,9 +80,13 @@ def torreb_pasarela_events
     wait 6
     say "Snake: ¡¿Eh?!"
   }
-  [[24, lx, "door_block"], [25, lx + 1, "door_lift_malla"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2, list: call)]) }   # (de reja)
-  ev[LAMPS_EV] = event(LAMPS_EV, "Luces offset(16,0)", *TBP["lamps"], [page(graphic: "lift_luces", dir: 2, through: true)])
-  ev[26] = event(26, "Boton del ascensor", *TBP["button"], [page(list: call)])
+  works = cmds { script "MGElevator.call" }                      # (tras el Hind ya funciona: MGElevator, la cabina de reja; las luces, las del mapa)
+  [[24, lx, "door_block"], [25, lx + 1, "door_lift_malla"]].each do |id, x, g|   # (de reja)
+    ev[id] = event(id, "Puerta del ascensor", x, ly, [page(graphic: g, dir: 2, list: call), page(graphic: g, dir: 2, list: works, switch: SW_HIND_DONE)])
+  end
+  ev[LAMPS_EV] = event(LAMPS_EV, "Luces offset(16,0)", *TBP["lamps"], [page(graphic: "lift_luces", dir: 2, through: true), page(through: true, switch: SW_HIND_DONE)])
+  ev[26] = event(26, "Boton del ascensor", *TBP["button"], [page(list: call), page(list: works, switch: SW_HIND_DONE)])
+  lift_ambush(ev, lx, ly)
   # Otacon (MGS1): al volver de la escalera destrozada, un arrastre a lo lejos (Otacon, invisible, apartando las cajas para subir) y el
   # ascensor, que baja; Snake se pega a la jaula y saca a su Pokemon; a oscuras, dos arrastres mas. Otacon, delante de los botones del
   # ascensor con el camuflaje optico (como en el laboratorio: casi transparente), se lo quita; al final se lo vuelve a poner y se queda ahi
@@ -189,6 +203,79 @@ def torreb_pasarela_events
   ev
 end
 
+# La emboscada del ascensor (MGS1, cap. 20 "Saladino"): el panel de dentro (34) y los cuatro soldados con camuflaje (35-38, en la cabina:
+# x0, y0 de TBP["cabin"]), y la alarma de sobrepeso al entrar (39). lx, ly: la puerta del ascensor (si se cae, se vuelve delante de ella)
+def lift_ambush(ev, lx, ly)
+  cx, cy = TBP["cabin"]
+  foes = [[35, cx + 2, cy + 2, 6], [36, cx + 1, cy + 1, 6], [37, cx + 2, cy + 1, 6], [38, cx + 4, cy + 2, 8]]   # (Snake, en el panel: cx + 4, cy + 1;
+                                                                 #   cada pareja, donde al caer no se pisa con nadie)
+  foes.each { |id, *| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }
+  nudge = ->(i) { x = foes.assoc(i)[1]; x == cx + 1 ? 12 : (x == cx + 4 ? -12 : 0) }   # (tumbados ocupan casi dos casillas: junto a una pared, hacia dentro)
+  ambush = cmds {
+    battle = ->(a, b, na, nb, after) {                           # un combate doble (si queda un Pokemon, 1 contra 2); perdido: GAME OVER y otra vez
+      script "MGTags.foes = [#{a}, #{b}].map { |i| $game_map.events[i] }; setBattleRule('1v2') if !pbCanDoubleBattle?"   # (sus placas: tienda.rb)
+      if_else("TrainerBattle.start(:GENOMESOLDIER, #{na.inspect}, :GENOMESOLDIER, #{nb.inspect})", proc {
+        script [a, b].map { |i| "MGScene.down(#{i}, 'genome_down_interior', #{nudge.(i)}); $game_map.events[#{i}].opacity = 255" }.join("; ")   # (vencidos, caen: el
+        wait 30                                                   #   camuflaje ya no los tapa; y, como los caidos en MGS1, se desvanecen)
+        script "MGScene.vanish([#{a}, #{b}], 0.8)"
+        instance_exec(&after)
+      }, proc { script "MGGenome.battle = nil; MGTalkHop.reset"; exit_event })
+    }
+    if_script("MGElevator.depart") {                              # (la planta baja: se cierra la puerta)
+      script "$PokemonGlobal.mg_entrance = [#{TORRE_B}, #{lx + 1}, #{ly + 1}, 8]"   # (si cae, delante del ascensor)
+      script "pbSEPlay('Elevator moving'); MGElevator.hum(1.6)"
+      script 'MGCodec.call(:otacon, "141.12")'                     # (MGS1: en el viaje)
+      say "Otacon: Snake, antes me he olvidado de decirte una cosa."
+      say "Snake: ¿Qué?"
+      say "Otacon: Había cinco prototipos de camuflaje óptico en mi laboratorio."
+      say "Snake: ¿Y qué?"
+      say "Otacon: Si cuentas el que llevo puesto yo ahora, quedarán cuatro."
+      say "Snake: ¡Eh! ¡Esto no es una clase de matemáticas!"
+      say "Otacon: Pensé en coger uno para ti, por lo que volví al laboratorio y..."
+      say "Snake: ¿Y...?"
+      say "Otacon: Faltaban los cuatro trajes."
+      say "Snake: Mmm..."
+      say "Otacon: Además... en cuanto al ascensor que revisé... Es muy extraño. Es como si alguien lo retuviese intencionadamente."
+      say "Snake: Cuando lo utilizaste... ¿te saltó la alarma de límite de sobrepeso?"
+      say "Otacon: Esa es otra cosa que también resulta muy extraña... La alarma saltó, y es imposible que excediese el límite de peso."
+      say "Snake: Otacon, ¿tú cuánto pesas?"
+      say "Otacon: Unos 62 kilos. Y el ascensor tiene un límite de peso de 300 kilos."
+      say "Snake: Harían falta al menos cinco personas para superarlo."
+      say "Otacon: ¡C... cuidado, Snake! ¡¡¡Los tipos que me robaron los prototipos de camuflaje están ahí!!!"
+      script "MGCodec.close"
+      wait 10
+      se "Vs flash"                                               # (estaban ahi: un temblor en el aire y se dejan ver, casi transparentes)
+      foes.each { |id, x, y, d| script "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_interior', #{x}, #{y}, #{d}); $game_map.events[#{id}].opacity = 0" }
+      foes.each { |id, *| move_nowait id, [[:opacity, 120], [:wait, 3], [:opacity, 20], [:wait, 3], [:opacity, 150], [:wait, 3], [:opacity, CAMO]] }
+      wait_moves
+      script "MGScene.alert(#{foes.map(&:first).join(', ')})"; wait 20
+      script "MGTalkHop.hop(35)"                                  # (irrumpe: su saltito)
+      say "Soldado: ¡Demasiado tarde, Snake! ¡Muere!"
+      script "$game_player.turn_left"                             # (hacia el que ha hablado)
+      wait 10
+      script "pbSEStop; MGGenome.battle = 'interior'; MGGenome.camo = true"   # (de interior y, en el combate, casi transparentes)
+      battle.(35, 36, "Eta", "Omicron", proc {
+        wait 10
+        script "MGTalkHop.hop(37)"
+        say "Soldado: ¡Aún quedamos nosotros!"                    # (y el otro combate, seguido: sin curar)
+      })
+      battle.(37, 38, "Koppa", "Sampi", proc {})
+      script "MGGenome.battle = nil; $game_switches[#{SW_TB_AMBUSH}] = true"
+      wait 20
+      script "MGElevator.ride; MGElevator.arrive"                 # (y sigue bajando)
+    }
+  }
+  ev[34] = event(34, "Panel del ascensor", cx + 4, cy + 1, [page(through: true), page(through: true, switch: SW_HIND_DONE, list: ambush),
+                                                            page(through: true, switch: SW_TB_AMBUSH, list: cmds { script "MGElevator.panel" })])
+  ev[39] = zone_call(39, "Alarma de sobrepeso", "$game_switches[#{SW_HIND_DONE}] && !$game_switches[#{SW_TB_AMBUSH}] && MGElevator.inside? && " \
+                     "!$game_player.moving?", cmds {             # (MGS1: al entrar, el pitido de emergencia por limite de peso)
+    2.times { se "MGS doorbuzz"; wait 10 }
+    script "MGScene.question"
+    say "Snake: ¿Eh?"
+    self_switch "A", true
+  })
+end
+
 def torreb_pisos_events
   ev = {}
   pas = [TORRE_B, TBP]
@@ -229,5 +316,19 @@ def torreb_carpa_events
   [[3, 1], [4, 2]].each { |id, cx| ev[id] = event(id, "Catre", cx, 2, [page(list: cmds { script "MGVial.rest" })]) }   # se cura el equipo y se rellena el Vial
   ev[5] = event(5, "PC", 6, 2, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
   ev[6] = event(6, "Item", 4, 2, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")])
+  ev
+end
+
+# La planta baja (mapa 108; MGS1: aqui baja el ascensor tras la emboscada): el ascensor (el de la cabina de reja), la escalera que sube,
+# destrozada, y la salida al campo nevado, cerrada por ahora
+def torreb_base_events
+  ev = {}
+  cx, cy = TBB["cabin"]
+  lift_events(ev, [1, 2, 3, 4], cx, cy, TBB["button"], door: "door_lift_malla")
+  TBB["exit"].each_with_index do |(x, y), i|                      # (se sale pulsando abajo desde el felpudo)
+    ev[5 + i] = event(5 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { say "Todavía no hace falta salir al campo nevado." })])
+  end
+  TBB["up"].each_with_index { |(x, y), i| ev[7 + i] = event(7 + i, "Escalera rota", x, y, [page(list: cmds { say "La escalera está destrozada. Por aquí no se puede subir." })]) }
+  TBB["balls"].each_with_index { |(x, y, it), i| ev[10 + i] = item_ball(10 + i, x, y, it) }   # (MGS1: municion y raciones)
   ev
 end

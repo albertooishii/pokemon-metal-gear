@@ -80,10 +80,10 @@ end
 # Ascensor con la cabina dentro del mapa (MGElevator, ascensor.rb; CABINS alli con los mismos x0, y0): las dos hojas
 # (door_lift en la casilla derecha de la puerta), el boton del panel de fuera, que lo llama, y el panel de plantas de
 # dentro (se pulsa A en la casilla de suelo de debajo: en el B1 la pared del fondo cae fuera del mapa)
-def lift_events(ev, ids, x0, y0, button)
+def lift_events(ev, ids, x0, y0, button, door: "door_lift")    # (door: sus hojas; las de reja de la Torre B, door_lift_malla)
   dl, dr, bt, pn = ids
   call = cmds { script "MGElevator.call" }                      # (desde la puerta, cerrada, o desde el boton: llega y se abre)
-  [[dl, x0 + 2, "door_block"], [dr, x0 + 3, "door_lift"]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, y0 + 4, [page(graphic: g, dir: 2, list: call)]) }   # (door_block:
+  [[dl, x0 + 2, "door_block"], [dr, x0 + 3, door]].each { |id, x, g| ev[id] = event(id, "Puerta del ascensor", x, y0 + 4, [page(graphic: g, dir: 2, list: call)]) }   # (door_block:
   ev[bt] = event(bt, "Boton del ascensor", *button, [page(list: call)])                                                     #   transparente; sin grafico no bloquearia)
   ev[pn] = event(pn, "Panel del ascensor", x0 + 4, y0 + 1, [page(through: true, list: cmds { script "MGElevator.panel" })])
 end

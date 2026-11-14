@@ -203,6 +203,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = false
   MapPosition = 0,12,6
+  #-------------------------------
+  [108]   # Comm Tower B Base
+  Name = Torre de comunicaciones B
+  Outdoor = false
+  ShowArea = true
+  BattleBack = torre
+  MapPosition = 0,12,6
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -462,6 +469,24 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   [GENOMESOLDIER,Phi]
   LoseText = ¿Al tejado? Allí arriba no tienes adónde ir.
   Pokemon = ELECTABUZZ,31
+  #-------------------------------
+  [GENOMESOLDIER,Eta]
+  LoseText = ¿Cómo... nos has visto?
+  Pokemon = KECLEON,34
+  #-------------------------------
+  [GENOMESOLDIER,Omicron]
+  LoseText = Era un camuflaje perfecto...
+  Pokemon = ZORUA,29
+  Pokemon = HAUNTER,33
+  #-------------------------------
+  [GENOMESOLDIER,Koppa]
+  LoseText = Ni siendo invisibles...
+  Pokemon = NINJASK,33
+  Pokemon = SABLEYE,33
+  #-------------------------------
+  [GENOMESOLDIER,Sampi]
+  LoseText = Sigue, Snake... En el campo nevado te espera ella.
+  Pokemon = MIMIKYU,34
   #-------------------------------
   [OCELOT,Ocelot]
   LoseText = Mmm, no está nada mal...

@@ -14,7 +14,11 @@ module MGGenome
   # combate con otro modelo que el de la zona (p. ej. los pesados que entran en el bloque de celdas): MGGenome.battle = "pesado"
   def battle=(v)
     @battle = v
+    @camo = false if v.nil?
   end
+  # con camuflaje optico (la emboscada del ascensor de la Torre B): en combate, casi transparentes y temblando (se quita con battle = nil)
+  def camo=(v); @camo = v; end
+  def camo? = @camo
   def battle_variant = @battle || variant
   def file_for(name, folder, suffix)
     @cache ||= {}
@@ -45,5 +49,16 @@ module GameData
         __mg_variant_front_sprite(tr_type)
       end
     end
+  end
+end
+
+class Battle::Scene
+  alias __mg_camo_graphics_update pbGraphicsUpdate unless method_defined?(:__mg_camo_graphics_update) || private_method_defined?(:__mg_camo_graphics_update)
+  def pbGraphicsUpdate                                                          # (antes de pintar: las animaciones de entrada les ponen opacidad entera)
+    if MGGenome.camo?
+      o = 75 + (Math.sin(System.uptime * 11) * 25).round
+      @sprites.each { |k, s| s.opacity = o if k.start_with?("trainer_") && s && !s.disposed? }
+    end
+    __mg_camo_graphics_update
   end
 end

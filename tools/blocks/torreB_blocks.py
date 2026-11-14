@@ -20,7 +20,7 @@ sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
-from sotano import Floor, OUT, A, hexc, cells, lerp, lift_lamps
+from sotano import Floor, OUT, A, hexc, cells, lerp, lift_lamps, SLAB
 from hangar_rooms import Room, GRATE
 from carpa import med_tent
 from pasarela import TS
@@ -254,3 +254,66 @@ if "--ascii" in sys.argv:
     for k in STAIRS:
         ox, oy = ORIGIN[k][0] * (FW + GAP), ORIGIN[k][1] * (FH + GAP)
         print(f"  piso {k}:"); ascii_floor(F, WALK, ox, oy, ox + FW - 1, oy + FH - 1)
+
+# =============================== LA PLANTA BAJA ===============================
+# (MGS1, cap. 20: aqui llega el ascensor tras la emboscada de los soldados con camuflaje; de aqui se sale al campo nevado.) 22x18, como la
+# planta de la pasarela, con la jaula del ascensor en el mismo sitio (en negro, como si tuviera techo: con Snake dentro, la cabina la pinta
+# el plugin, ascensor.rb); contra el fondo, a la izquierda, la escalera que sube, destrozada mas arriba (la del 1: a la planta baja solo se
+# llega en ascensor), con sus cascotes; a la derecha, cajas de municion y de acero y unos bidones (MGS1: "Snake recoge algo de municion y
+# raciones"), y abajo, centrada con la puerta del ascensor, la salida al campo nevado (de las de fuera: con felpudo)
+EXIT = (10, 11)                                                                 # la salida (columnas; fila 16: se sale pulsando abajo)
+UP_B = 1                                                                        # la escalera que sube (columnas de su izquierda)
+DRUMS_B = [(17, 12)]
+BALLS_B = [(19, 15, ":HYPERPOTION"), (2, 15, ":REVIVE")]
+
+def broken_up(F, x, y, seed=12):
+    """la escalera que sube, destrozada (la del 1 baja hasta aqui: MGS1, "la escalera esta destrozada"): solo quedan los primeros peldanos;
+    de ahi para arriba, el vacio, con el borde partido; las zancas, dobladas hacia lo oscuro, y cascotes al pie. Se bloquea entera"""
+    put_up(F, x, y); F.stairs -= cells(x, y, x + 2, y + 2); F.blocked |= cells(x, y, x + 2, y + 2)
+    r = np.random.default_rng(seed); obj = np.array(F.obj)
+    X0, X1, Yf = x * A, (x + 3) * A, (y + 3) * A
+    top, cut = Yf - 6 * A, Yf - 2 * A + 4                                      # (lo alto de la pared y donde se parte: quedan los de abajo)
+    jag = np.round((ndimage.gaussian_filter1d(r.random(X1 - X0 - 8), 1.4) - 0.5) * 8).astype(int)
+    for i, xx in enumerate(range(X0 + 4, X1 - 4)):
+        e = cut + jag[i]
+        obj[top:e, xx] = (0, 0, 0, 255)
+        obj[e, xx] = TS[4] + (255,); obj[e + 1, xx] = TS[2] + (255,)            # el canto partido (con luz) y su grueso
+    for yy in range(top, cut + 4):                                              # las zancas, cortadas: se pierden en lo oscuro
+        f = max(0.0, (yy - top) / (cut + 4 - top)) ** 2
+        for xx in list(range(X0, X0 + 4)) + list(range(X1 - 4, X1)):
+            obj[yy, xx, :3] = (obj[yy, xx, :3] * f).astype(np.uint8)
+    Fo = Image.fromarray(obj); d = ImageDraw.Draw(Fo)
+    def bent(pts, lite, dark, w=3): d.line(pts, fill=dark + (255,), width=w); d.line(pts, fill=lite + (255,))
+    sh = lambda c, f: tuple(int(v * f) for v in c)
+    bent([(X0 + 6, cut + 2), (X0 + 6, cut - 8), (X0 + 11, cut - 13)], TS[3], TS[1])   # (dobladas hacia arriba, a lo oscuro)
+    bent([(X1 - 7, cut + 2), (X1 - 7, cut - 6), (X1 - 12, cut - 9)], sh(TS[3], 0.8), TS[0])
+    F.obj.paste(Fo)
+    for cx_, cy_, w_ in ((X0 + 4, Yf + 3, 4), (X0 + 14, Yf + 8, 3), (X0 + 25, Yf + 4, 4), (X0 + 36, Yf + 10, 2), (X1 + 2, Yf + 5, 3),
+                         (X0 + 20, Yf - 6, 3), (X0 + 32, Yf - 9, 2)):          # cascotes, al pie y en los peldanos que quedan
+        F.R(cx_, cy_, cx_ + w_, cy_ + 2, "#7c8892"); F.R(cx_, cy_ + 2, cx_ + w_, cy_ + 3, "#2a303a")
+
+F = Floor(W, H); R = F.R
+F.paint(FLOOR, SLAB)                                                            # (baldosa: la planta baja, como la de la A)
+F.face(1, 20, 2, "steel", top=False)
+F.caps([(0, 0, 0, H - 2), (W - 1, W - 1, 0, H - 2)]); bottom_wall(F, 0, W - 1)
+exit_bottom(F, EXIT, 17)                                                        # la salida al campo nevado
+cx0, cy0 = CAB; cx1, cy1 = cx0 + 5, cy0 + 4
+PX0, PX1, PY0, PY1 = cx0 * A, (cx1 + 1) * A, cy0 * A, cy1 * A
+shaft(F, PX0, PX1, PY0, PY1, 21, cabin=True, cabin_y=PY0 + 6)                  # (el fondo del hueco, con la cabina: tras la malla de delante)
+cage(F, cx0 - 1, cx1 + 1, cy0 - 1, cy1, roof=True)                              # (en negro por arriba, como en el 2 y el 4)
+F.lift(LIFT, cy1, 2)                                                            # (en el panel, encendido el de abajo: la planta baja; la pasarela, el de arriba)
+put_drums(F, DRUMS_B)
+Room.ammo_boxes(F, 14, 3, 2); Room.steel_boxes(F, 17, 3, 2)
+cast_on(F, FLOOR - cells(cx0 - 1, cy0 - 1, cx1 + 1, cy1))
+broken_up(F, UP_B, 3)
+CABIN_B = cells(cx0 + 1, cy0 + 1, cx0 + 4, cy0 + 2) | cells(LIFT[0], cy0 + 3, LIFT[1], cy1)
+for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cells(cx0, cy0, cx1, cy1)
+WALK = {c for c in FLOOR if c not in F.blocked} | CABIN_B | {(x, 16) for x in EXIT}
+n = F.save("torreb_base", "Shadow Moses Torre B Base", WALK)
+PTS_B = {"exit": [[x, 16] for x in EXIT], "lift": list(LIFT), "lift_y": cy1, "cabin": list(CAB), "button": [LIFT[1] + 1, cy1], "lamps": [LIFT[0], cy1],
+         "up": [[UP_B + i, 5] for i in range(3)], "balls": [[x, y, it] for x, y, it in BALLS_B]}
+json.dump(PTS_B, open(OUT + "torreb_base_points.json", "w"))
+print(f"torreb_base: {n} tiles, {len(WALK)} casillas transitables")
+check_floors(WALK - CABIN_B, {"planta baja": {"from_down": [LIFT[0], cy1 + 1],
+                                              "goals": [[x, 16] for x in EXIT] + [[x, y] for x, y, _ in BALLS_B] + [[UP_B + 1, 6], [LIFT[1] + 1, cy1 + 1]]}})
+if "--ascii" in sys.argv: print("  planta baja:"); ascii_floor(F, WALK, 0, 0, W - 1, H - 1)
