@@ -8,12 +8,15 @@
 #   Liquid se rie. Sin ayudas: los textos cuentan lo que hace, no que hacer. Al ganar, la azotea queda con los dos misiles (MGTiles: sus zonas
 #   calcinadas) y en el mapa el Hind arde, gira sin control y cae por detras del edificio; abajo, la bola de fuego.
 #   En el mapa (MGS1): sube de debajo, tapado por el edificio, hasta quedarse detras de la barandilla de arriba de la azotea, delante de
-#   Snake; es un dibujo aparte (el Hind cenital, Characters/hind), recortado por lo alto de esa barandilla: lo de debajo, tras el edificio.
+#   Snake; es un dibujo aparte (el Hind cenital, Characters/hind), recortado por el borde de la azotea (lo de debajo, tras el edificio) y con
+#   la fila de la barandilla delante (sus baldosas del mapa, redibujadas encima: entre sus barrotes se le ve).
 #   No se captura ni sale en la Pokedex (Flags = MGNoDex).
 #===============================================================================
 module MGHind
   NOSE_EV = 61                                                    # su morro (de ahi el zoom a la cabina), en el mapa del tejado
-  RAIL_Y = 38                                                     # lo alto de la barandilla de arriba de la azotea de la B (px del mapa): por debajo, tras el edificio
+  RAIL_Y = 38                                                     # lo alto de la barandilla de arriba de la azotea de la B (px del mapa)
+  ROOF_Y = 64                                                     # (y el borde de la azotea: por debajo, el edificio tapa al Hind; por encima, la
+  #                                                                 barandilla, redibujada delante, deja verlo entre sus barrotes)
   HUB_DY = 202                                                    # (el rotor, sobre ella: la barandilla solo le tapa la punta del morro)
   SW_SCENE, SW_DONE = 226, 227                                     # Liquid ha llegado con el Hind; el Hind, derribado (la azotea, quemada)
   LEVEL, HP_LEVEL = 34, 3
@@ -80,8 +83,8 @@ module MGHind
   end
 
   #-----------------------------------------------------------------------------
-  # En el mapa: el Hind, un dibujo aparte (el charset cenital, con el morro hacia Snake y el rotor girando), en una ventana que acaba en lo alto
-  # de la barandilla: lo que baja de ahi queda tras el edificio. rise: sube de debajo hasta su sitio (y espera); crash_start: arde y gira sin
+  # En el mapa: el Hind, un dibujo aparte (el charset cenital, con el morro hacia Snake y el rotor girando), en una ventana que acaba en el
+  # borde de la azotea (lo que baja de ahi queda tras el edificio), con la barandilla delante (rail). rise: sube de debajo hasta su sitio (y espera); crash_start: arde y gira sin
   # control; crash_fall: cae tras el edificio (y espera a que se pierda); fireball: abajo, la bola de fuego y la columna de humo que sube
   #-----------------------------------------------------------------------------
   def now = System.uptime
@@ -92,8 +95,8 @@ module MGHind
     bmp = RPG::Cache.character("hind", 0); @fw, fh = bmp.width / 4, bmp.height / 4
     @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 1           # (sobre el mapa: lo de encima de la barandilla es el vacio)
     @heli = Sprite.new(@vp); @heli.bitmap = bmp; @heli.src_rect.set(0, 0, @fw, fh); @heli.ox, @heli.oy = @fw / 2, fh / 2
-    pbDayNightTint(@heli)
-    top, @hub = RAIL_Y + (fh / 2) + 8, [x, RAIL_Y - HUB_DY]; @t0 = now; @crash = @fall = nil
+    pbDayNightTint(@heli); rail
+    top, @hub = ROOF_Y + (fh / 2) + 8, [x, RAIL_Y - HUB_DY]; @t0 = now; @crash = @fall = nil
     t0 = now
     loop do                                                                     # (de tapado del todo a su sitio, frenando)
       k = [(now - t0) / secs, 1].min; e = 1 - ((1 - k)**3)
@@ -104,7 +107,7 @@ module MGHind
   end
 
   def crash_start
-    @crash = now; @puff_at = 0
+    @crash = now; @puff_at = 0; rail                                              # (la barandilla, ya con lo que arranco el misil)
     pbSEPlay("Anim/PRSFX- Explosion2", 80, 120); $game_screen.start_shake(4, 10, 16); MGRumble.pulse(400, 0.5)
   end
 
@@ -120,7 +123,20 @@ module MGHind
   end
 
   def dispose
-    @heli&.dispose; @vp&.dispose; @heli = @vp = nil
+    @rail&.bitmap&.dispose; @rail&.dispose; @heli&.dispose; @vp&.dispose; @heli = @vp = @rail = nil
+  end
+
+  # la fila de la barandilla (la de encima del borde de la azotea), con sus baldosas de ahora, delante del Hind
+  def rail
+    @rail&.bitmap&.dispose; @rail ||= Sprite.new(@vp); @rail.z = 10
+    ts = RPG::Cache.tileset($game_map.tileset_name); row = (ROOF_Y / 32) - 1; b = Bitmap.new($game_map.width * 32, 32)
+    $game_map.width.times do |x|
+      [1, 2].each do |l|
+        id = $game_map.data[x, row, l]
+        b.blt(x * 32, 0, ts, Rect.new(((id - 384) % 8) * 32, ((id - 384) / 8) * 32, 32, 32)) if id && id >= 384
+      end
+    end
+    @rail.bitmap = b; pbDayNightTint(@rail)
   end
 
   def update
@@ -137,8 +153,8 @@ module MGHind
     else
       y += Math.sin(t * 2.2) * 3                                                # (el vaiven)
     end
-    @heli.x, @heli.y = MGRoof.screen(x, y)
-    @vp.rect.height = [MGRoof.screen(0, RAIL_Y)[1], 0].max; @vp.tone.set($game_screen.tone)
+    @heli.x, @heli.y = MGRoof.screen(x, y); @rail.x, @rail.y = MGRoof.screen(0, ROOF_Y - 32)
+    @vp.rect.height = [MGRoof.screen(0, ROOF_Y)[1], 0].max; @vp.tone.set($game_screen.tone)
     return if !@fall || @heli.y - (@heli.oy * @heli.zoom_y) < @vp.rect.height
     @smoke_x = x; dispose                                                       # (perdido del todo tras el edificio: por ahi subira el humo)
   end
@@ -155,7 +171,7 @@ module MGHind
     return @smoke_until = nil if now > @smoke_until
     return if now < (@smoke_at || 0)
     @smoke_at = now + 0.03
-    x, y = (@smoke_x || (10 * 32)) + rand(-30..30), RAIL_Y + 6
+    x, y = (@smoke_x || (10 * 32)) + rand(-30..30), ROOF_Y - 4
     MGPuffs.add(x, y, rise: 160, life: 2.8, drift: 6, zoom: [2.5, 7.0], color: Color.new(46, 44, 48, 200))
     MGPuffs.add(x + rand(-16..16), y + 4, rise: 50, life: 0.7, zoom: [2.0, 4.0], color: Color.new(255, 140, 50, 210)) if rand < 0.6
   end
