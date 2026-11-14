@@ -37,9 +37,9 @@ TRUCK = (18, 25, 3, 5)                                                          
 TOWER = (34, 55)                                                                  # la Torre B (columnas): su muro, en la ultima fila, y delante su
 BAY = cells(TOWER[0], 37, TOWER[1], H - 2)                                        #   explanada, entre los pinos
 GATE = 37                                                                         # su puerta (MGS1: a la izquierda; mira al norte, no se veria su cara)
-FRAME = (36, 53)                                                                  # su estructura de vigas (columnas del muro de la fachada: 18, como en
-VIGAS = next((a[8:] for a in sys.argv if a.startswith("--vigas=")), "A")         #   fachada_blocks; las de celosia, a sus lados), alta (A) o baja (B)
-BEAMS = {"A": (29, 37), "B": (33, 37)}[VIGAS]                                  # (filas de sus vigas: la de arriba y la de en medio, con las de A entre ellas)
+FRAME = (41, 53)                                                                  # su estructura de vigas (columnas entre las de celosia, a sus lados: de
+BEAMS = (33, 37)                                                                  #   la derecha de la puerta al final de la torre) y las filas de sus vigas
+                                                                                  #   (la de arriba y la de en medio, con las de A entre ellas)
 RIDGES = [(20, 24, 22), (25, 29, 21), (30, 33, 22), (34, 37, 21), (38, 41, 20), (42, 46, 19)]   # lomas (x0, x1, fila)
 GRASS = cells(25, 28, 31, 31) | cells(43, 21, 48, 23) | cells(6, 22, 7, 27)      # hierba alta nevada (salvajes)
 PINES = [(13, 17), (16, 17), (19, 17), (24, 17), (27, 18), (30, 16), (42, 16), (46, 16), (49, 17), (52, 16), (55, 15), (13, 20),
