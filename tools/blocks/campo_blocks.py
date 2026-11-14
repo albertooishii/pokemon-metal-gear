@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""El campo nevado (MGS1, cap. 20; plano aprobado: work/planos/campo_plano.py, medido sobre VGCartography a 35 px por casilla), 70x39, con
+"""El campo nevado (MGS1, cap. 20; plano aprobado: work/planos/campo_plano.py, medido sobre VGCartography a 35 px por casilla), 70x42, con
 bloques. El recinto vallado (la valla de reja de obra.py), nieve con huellas, y alrededor el bosque de pinos nevados (tools/blocks/pino.py,
 la variante A). Al norte, contra la valla: el alto horno (puerta 6), el almacen (puerta 7) y la entrada a la base (puerta 6); a los lados,
-las cuatro casetas (sus puertas, mas adelante); abajo a la izquierda, el patio del camion con su muro bajo; abajo, de lado a lado, el
-edificio de hormigon de la Torre B (su muro con nieve) con su puerta en medio, como la puerta de carga del Canon: se entra pulsando abajo.
-El bosque, a la izquierda, arriba y a la derecha. Por el medio, las lomas de nieve y roca (cubren de los
+las cuatro casetas (sus puertas, mas adelante); abajo a la izquierda, el patio del camion con su muro bajo; abajo, entre los pinos, el
+muro de hormigon de la Torre B (visto desde arriba, con nieve; del ancho de la torre, 22 casillas, como su planta baja) con su puerta, como
+la puerta de carga del Canon: se entra pulsando abajo. Alrededor, el bosque. Por el medio, las lomas de nieve y roca (cubren de los
 disparos de Wolf) y tres zonas de hierba alta nevada. Los escondites de Wolf, tras sus pinos. Sin la estructura de vigas del original (solo
 adorno: quitada el 15-nov-2026).
 Salida en work/blocks/: tileset, campo_blocks.json, campo_points.json y vista previa. Uso: python3 tools/blocks/campo_blocks.py [--ascii]"""
@@ -20,11 +20,11 @@ from truck_art import truck
 from pino import pine
 from paintlib import rng
 
-W, H = 70, 39
+W, H = 70, 42
 # =============================== EL PLANO (en casillas del mapa) ===============================
-YARD = cells(5, 13, 57, 37)                                                     # el recinto: la nieve que se pisa
+YARD = cells(5, 13, 57, 36)                                                     # el recinto: la nieve que se pisa
 GAPS_N = cells(5, 13, 17, 13) | cells(27, 11, 57, 12)                          # hasta la valla del norte y las fachadas de los edificios
-OUT_SW = cells(5, 29, 22, 37)                                                   # fuera del muro del camion (abajo a la izquierda)...
+OUT_SW = cells(5, 29, 22, 36)                                                   # fuera del muro del camion (abajo a la izquierda)...
 TRUCK_YARD = cells(12, 21, 22, 31)                                              # ...menos el patio del camion
 BUILDINGS = {"horno": (18, 5, 26, 12, 4), "almacen": (32, 5, 38, 11, 4), "base": (44, 4, 51, 10, 4)}   # x0, y0, x1, y1, filas de pared
 DOORS = {"horno": (20, 12, 6), "almacen": (35, 11, 7), "base": (47, 10, 6)}     # (x, fila del pie, nivel de la tarjeta)
@@ -32,10 +32,11 @@ HUTS = {"a": (4, 14, 10, 20), "b": (9, 22, 15, 28), "c": (58, 13, 64, 20), "d": 
 HUT_DOORS = {"a": (7, 20, 6), "b": (12, 28, 1), "c": (61, 20, 6), "d": (60, 28, 6)}   # sus puertas (en medio)
 FENCES = [[(4, 12), (17, 12)], [(27, 10), (31, 10)], [(39, 10), (43, 10)], [(52, 10), (58, 10), (58, 15)],   # la valla (recorridos: sus
           [(4, 21), (4, 29), (10, 29)]]                                         #   esquinas en orden; obra.fence_path)
-WALL = [(11, 29), (11, 31), (23, 31), (23, 37)]                                 # el muro bajo del patio del camion (nieve.low_wall_path), hasta la torre
+WALL = [(11, 29), (11, 31), (23, 31), (23, 37), (33, 37)]                       # el muro bajo del patio del camion (nieve.low_wall_path), hasta la torre
 TRUCK = (18, 25, 3, 5)                                                           # x, y, ancho, alto (la caja; el capo asoma arriba)
-TOWER = H - 1                                                                     # la Torre B: su muro, en la ultima fila
-GATE = (35, 36)                                                                   # su puerta (columnas; MGS1: mira al norte, no se veria su cara)
+TOWER = (34, 55)                                                                  # la Torre B (columnas): su muro, en la ultima fila, y delante su
+BAY = cells(TOWER[0], 37, TOWER[1], H - 2)                                        #   explanada, entre los pinos
+GATE = 36                                                                         # su puerta (MGS1: a la izquierda; mira al norte, no se veria su cara)
 RIDGES = [(20, 24, 22), (25, 29, 21), (30, 33, 22), (34, 37, 21), (38, 41, 20), (42, 46, 19)]   # lomas (x0, x1, fila)
 GRASS = cells(25, 28, 31, 31) | cells(43, 21, 48, 23) | cells(6, 22, 7, 27)      # hierba alta nevada (salvajes)
 PINES = [(13, 17), (16, 17), (19, 17), (24, 17), (27, 18), (30, 16), (42, 16), (46, 16), (49, 17), (52, 16), (55, 15), (13, 20),
@@ -45,8 +46,8 @@ PARACHUTE = (65, 26)                                                            
 
 F = Floor(W, H); R = F.R
 F.paint(cells(0, 0, W - 1, H - 1), SNOW)                                         # todo nieve (lo de fuera, bajo el bosque)
-INSIDE = (YARD | GAPS_N) - OUT_SW | TRUCK_YARD
-DOOR_B = cells(GATE[0], TOWER, GATE[1], TOWER)                                   # (la casilla de su puerta: se pisa y se entra)
+INSIDE = (YARD | GAPS_N) - OUT_SW | TRUCK_YARD | BAY
+DOOR_B = {(GATE, H - 1)}                                                          # (la casilla de su puerta: se pisa y se entra)
 # =============================== LO QUE SE DIBUJA, DE ATRAS ADELANTE ===============================
 # cada cosa, por la fila del suelo de lo mas al sur que tiene (lo de delante tapa a lo de detras): los edificios y las casetas (con sus
 # puertas), las vallas (la que baja hasta la caseta de arriba a la derecha, por detras de ella: su techo la tapa), el muro del camion, el
@@ -65,19 +66,22 @@ def ridge(x0, x1, y):                                                           
         for yy in range(t + 6, Y + A - 1): R(xx, yy, xx + 1, yy + 1, tuple(int(v * 0.9) for v in face[yy, xx]) + (255,))   # la roca, en sombra
     R(X0, Y + A - 1, X1, Y + A, "#232a3a"); F.shadow(X0, Y + A, X1, h=4); F.blocked |= cells(x0, y, x1, y)
 def tower():                                                                      # la Torre B, al sur: como la puerta de carga del Canon, su muro de
-    X1, Y = W * A, TOWER * A                                                      #   hormigon visto desde arriba, con nieve, y su puerta abierta
-    R(0, Y, X1, H * A, "#5d6873"); R(0, Y, X1, Y + 5, "#e8eef5"); R(0, Y + 5, X1, Y + 6, "#aeb9c7"); R(0, Y + 6, X1, Y + 7, "#7a8692")
-    exit_gap(R, F.d, F.C, GATE[0] * A, (GATE[1] + 1) * A, TOWER * A); F.blocked |= cells(0, TOWER, W - 1, H - 1) - DOOR_B
+    X0, X1, Y = TOWER[0] * A, (TOWER[1] + 1) * A, (H - 1) * A                     #   hormigon visto desde arriba, con nieve, y su puerta abierta
+    R(X0, Y, X1, H * A, "#5d6873"); R(X0, Y, X1, Y + 5, "#e8eef5"); R(X0, Y + 5, X1, Y + 6, "#aeb9c7"); R(X0, Y + 6, X1, Y + 7, "#7a8692")
+    R(X0, Y, X0 + 1, H * A, "#4b5462"); R(X1 - 1, Y, X1, H * A, "#4b5462")        # (sus extremos, entre los pinos: la arista)
+    exit_gap(R, F.d, F.C, GATE * A, (GATE + 1) * A, Y); F.blocked |= cells(TOWER[0], H - 1, TOWER[1], H - 1) - DOOR_B
 def truck_at():
     tx, ty, tw, th = TRUCK; F.obj.alpha_composite(truck(), (tx * A, ty * A - 6)); F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1)
     F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 seg_cells = lambda path: {(x, y) for (ax, ay), (bx, by) in zip(path, path[1:]) for x in range(min(ax, bx), max(ax, bx) + 1) for y in range(min(ay, by), max(ay, by) + 1)}
-taken = INSIDE | cells(0, TOWER, W - 1, H + 1) | seg_cells(WALL) | cells(TRUCK[0], TRUCK[1], TRUCK[0] + 2, TRUCK[1] + 4)
+taken = INSIDE | cells(TOWER[0], H - 1, TOWER[1], H + 1) | seg_cells(WALL) | cells(TRUCK[0], TRUCK[1], TRUCK[0] + 2, TRUCK[1] + 4)
 taken |= set().union(*(seg_cells(p_) for p_ in FENCES)) | set().union(*(cells(x0, y, x1, y) for x0, x1, y in RIDGES))
 taken |= set().union(*(cells(x, y - 2, x + 1, y) for x, y in PINES + [PARACHUTE]))
 for x0, y0, x1, y1, _ in BUILDINGS.values(): taken |= cells(x0 - 1, y0, x1 + 1, y1 + 1)
 for x0, y0, x1, y1 in HUTS.values(): taken |= cells(x0 - 1, y0, x1 + 1, y1 + 1)
-forest = [(x, y) for y in range(1, H + 2, 2) for x in range(-1 + (y // 2) % 2, W, 2) if not (cells(x, y - 2, x + 1, y) & taken)]   # (al tresbolillo)
+over = taken - seg_cells(WALL)                                                    # (la copa de un pino del bosque puede tapar el muro: esta delante)
+forest = [(x, y) for y in range(1, H + 2, 2) for x in range(-1 + (y // 2) % 2, W, 2)
+          if not (cells(x, y - 1, x + 1, y) & taken) and not (cells(x, y - 2, x + 1, y - 2) & over)]   # (al tresbolillo)
 items = [(y1, lambda b=b, k=k: building(*b, DOORS[k])) for k, b in BUILDINGS.items()]
 items += [(y1, lambda b=b, k=k: building(*b, 3, HUT_DOORS[k])) for k, b in HUTS.items() for y1 in [b[3]]]
 items += [(max(y for _, y in p_), lambda p_=p_: fence_path(F, p_)) for p_ in FENCES]
@@ -89,7 +93,7 @@ F.grass.update(snow_grass(GRASS, A))                                            
 WALK = {c for c in INSIDE | DOOR_B if c not in F.blocked}
 F.prints |= WALK                                                                  # (huellas en la nieve)
 n = F.save("campo", "Shadow Moses Campo Nevado", WALK)
-PTS = {"entry": [GATE[0], TOWER - 1], "exit": sorted(map(list, DOOR_B)), "wolf": [list(c) for c in WOLF], "doors": {k: list(v) for k, v in DOORS.items()},
+PTS = {"entry": [GATE, H - 2], "exit": sorted(map(list, DOOR_B)), "wolf": [list(c) for c in WOLF], "doors": {k: list(v) for k, v in DOORS.items()},
        "huts": {k: list(v) for k, v in HUT_DOORS.items()}, "parachute": list(PARACHUTE), "truck": list(TRUCK)}
 json.dump(PTS, open(OUT + "campo_points.json", "w"))
 print(f"campo: {n} tiles, {len(WALK)} casillas transitables, {len(forest)} pinos de bosque")
