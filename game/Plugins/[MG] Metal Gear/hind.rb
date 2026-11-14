@@ -16,6 +16,7 @@
 module MGHind
   NOSE_EV = 61                                                    # su morro (de ahi el zoom a la cabina), en el mapa del tejado
   RAIL_Y = 38                                                     # lo alto de la barandilla de arriba de la azotea de la B (px del mapa)
+  COVER_ROWS = 21                                                 # (lo que se redibuja delante del Hind: hasta donde llega al subir y al caer)
   ROOF_Y = 64                                                     # (y el borde de la azotea: por debajo, el edificio tapa al Hind; por encima, la
   #                                                                 barandilla, redibujada delante, deja verlo entre sus barrotes)
   HUB_DY = 202                                                    # (el rotor, sobre ella: la barandilla solo le tapa la punta del morro)
@@ -86,11 +87,10 @@ module MGHind
   end
 
   #-----------------------------------------------------------------------------
-  # En el mapa: el Hind, un dibujo aparte (el charset cenital, con el morro hacia Snake y el rotor girando), con la barandilla delante (rail)
-  # y recortado por el borde de la azotea (lo que baja de ahi queda tras el edificio): subiendo y en vuelo, en la capa del mapa, justo sobre
-  # el suelo (Snake y sus Pokemon, pegados a la barandilla, se ven delante; el recorte, el del propio dibujo); al arder y girar, en una ventana
-  # aparte que acaba en el borde (layer). rise: sube de debajo hasta su sitio (y
-  # espera); stinger: Snake le dispara con la mira; crash_start: arde y gira sin control; rampage: dispara sin control a la azotea;
+  # En el mapa: el Hind, un dibujo aparte (el charset cenital, con el morro hacia Snake y el rotor girando), en la capa del mapa, justo sobre
+  # el suelo, con lo de delante redibujado encima (cover): la barandilla y los pilares (entre sus barrotes se le ve) y la azotea y lo de
+  # debajo (lo que baja del borde, tras el edificio). Snake, sus Pokemon, sus huellas, la bruma y la sacudida van por encima, como siempre.
+  # rise: sube de debajo hasta su sitio (y espera); stinger: Snake le dispara con la mira; crash_start: arde y gira sin control; rampage: dispara sin control a la azotea;
   # crash_fall: cae tras el edificio (y espera a que se pierda); fireball: abajo, la bola de fuego y la columna de humo que sube
   #-----------------------------------------------------------------------------
   def now = System.uptime
@@ -99,7 +99,8 @@ module MGHind
     dispose
     $game_switches[SW_SCENE] = true
     @bmp = RPG::Cache.character("hind", 0); @fw, @fh = @bmp.width / 4, @bmp.height / 4
-    layer(Spriteset_Map.viewport)
+    @heli = Sprite.new(Spriteset_Map.viewport); @heli.bitmap = @bmp; @heli.src_rect.set(0, 0, @fw, @fh); @heli.ox, @heli.oy = @fw / 2, @fh / 2
+    @heli.z = 0; pbDayNightTint(@heli); cover                                   # (z 0, creado despues de las baldosas: sobre ellas; bajo las huellas, 1)
     top, @hub = ROOF_Y + (@fh / 2) + 8, [x, RAIL_Y - HUB_DY]; @t0 = now; @crash = @fall = nil
     t0 = now
     loop do                                                                     # (de tapado del todo a su sitio, frenando)
@@ -112,7 +113,6 @@ module MGHind
 
   def crash_start
     @crash = now; @puff_at = 0
-    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 1; layer(@vp)   # (girando, el recorte es el de la ventana)
     pbSEPlay("Anim/PRSFX- Explosion2", 80, 120); $game_screen.start_shake(4, 10, 16); MGRumble.pulse(400, 0.5)
   end
 
@@ -141,7 +141,7 @@ module MGHind
 
   def burn(&sel)
     MGTiles.swap(MGTiles.cells(SW_DONE).select { |x, y, *| sel.call(x, y) })
-    rail                                                                          # (la barandilla de delante, ya arrancada)
+    cover                                                                         # (lo de delante, ya quemado y con la barandilla arrancada)
   end
 
   def crash_fall
@@ -156,27 +156,23 @@ module MGHind
   end
 
   def dispose
-    @rail&.bitmap&.dispose; @rail&.dispose; @heli&.dispose; @vp&.dispose; @heli = @vp = @rail = nil
+    @cover&.bitmap&.dispose; @cover&.dispose; @heli&.dispose; @heli = @cover = nil
   end
 
-  # el Hind y la barandilla de delante, en esa ventana
-  def layer(vp)
-    @heli&.dispose; @rail&.bitmap&.dispose; @rail&.dispose; @rail = nil
-    @heli = Sprite.new(vp); @heli.bitmap = @bmp; @heli.src_rect.set(0, 0, @fw, @fh); @heli.ox, @heli.oy = @fw / 2, @fh / 2; @heli.z = 1
-    pbDayNightTint(@heli); rail
-  end
-
-  # la fila de la barandilla (la de encima del borde de la azotea), con sus baldosas de ahora, delante del Hind
-  def rail
-    @rail&.bitmap&.dispose; @rail ||= Sprite.new(@heli.viewport); @rail.z = 2
-    ts = RPG::Cache.tileset($game_map.tileset_name); row = (ROOF_Y / 32) - 1; b = Bitmap.new($game_map.width * 32, 32)
+  # lo de delante del Hind, con sus baldosas de ahora: encima del borde de la azotea, la barandilla y los pilares (sin el vacio de detras:
+  # entre sus barrotes se le ve); del borde para abajo, todo (tras el edificio no se le ve)
+  def cover
+    @cover&.bitmap&.dispose; @cover ||= Sprite.new(@heli.viewport); @cover.z = 0   # (creado despues que el Hind: encima)
+    ts = RPG::Cache.tileset($game_map.tileset_name); edge = ROOF_Y / 32; b = Bitmap.new($game_map.width * 32, COVER_ROWS * 32)
     $game_map.width.times do |x|
-      [1, 2].each do |l|
-        id = $game_map.data[x, row, l]
-        b.blt(x * 32, 0, ts, Rect.new(((id - 384) % 8) * 32, ((id - 384) / 8) * 32, 32, 32)) if id && id >= 384
+      COVER_ROWS.times do |y|
+        (y < edge ? [1, 2] : [0, 1, 2]).each do |l|
+          id = $game_map.data[x, y, l]
+          b.blt(x * 32, y * 32, ts, Rect.new(((id - 384) % 8) * 32, ((id - 384) / 8) * 32, 32, 32)) if id && id >= 384
+        end
       end
     end
-    @rail.bitmap = b; pbDayNightTint(@rail)
+    @cover.bitmap = b; pbDayNightTint(@cover)
   end
 
   def update
@@ -193,16 +189,13 @@ module MGHind
     else
       y += Math.sin(t * 2.2) * 3                                                # (el vaiven)
     end
-    @pos = [x, y]; @heli.x, @heli.y = MGRoof.screen(x, y); @rail.x, @rail.y = MGRoof.screen(0, ROOF_Y - 32)
-    roof = [MGRoof.screen(0, ROOF_Y)[1], 0].max
-    return @heli.src_rect.height = (roof - (@heli.y - @heli.oy)).clamp(0, @fh) if !@vp   # (en la capa del mapa: el recorte, del dibujo)
-    @vp.rect.height = roof; @vp.tone.set($game_screen.tone)
-    return if !@fall || @heli.y - (@heli.oy * @heli.zoom_y) < roof
+    @pos = [x, y]; @heli.x, @heli.y = MGRoof.screen(x, y); @cover.x, @cover.y = MGRoof.screen(0, 0)
+    return if !@fall || @heli.y - (Math.hypot(@heli.ox, @heli.oy) * @heli.zoom_y) < MGRoof.screen(0, ROOF_Y)[1]   # (girado: su esquina mas alta)
     @smoke_x = x; dispose                                                       # (perdido del todo tras el edificio: por ahi subira el humo)
   end
 
   def smoke_trail(x, y)                                                         # (solo mientras se le ve: tras el edificio, no)
-    return if now < @puff_at || MGRoof.screen(x, y)[1] > @vp.rect.height
+    return if now < @puff_at || y > ROOF_Y
     @puff_at = now + 0.05
     MGPuffs.add(x + rand(-20..20), y + rand(-16..16), rise: 20, life: 1.4, zoom: [2.0, 4.5], color: Color.new(52, 50, 54, 200))
     MGPuffs.add(x + rand(-10..10), y + rand(-8..8), rise: 8, life: 0.4, zoom: [1.0, 2.0], color: Color.new(255, 150, 60, 220)) if rand < 0.6
