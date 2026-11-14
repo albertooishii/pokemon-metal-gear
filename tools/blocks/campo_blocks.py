@@ -94,7 +94,7 @@ def truck_at():
     tx, ty, tw, th = TRUCK; F.obj.alpha_composite(truck(), (tx * A, ty * A - 6)); F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1)
     F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 seg_cells = lambda path: {(x, y) for (ax, ay), (bx, by) in zip(path, path[1:]) for x in range(min(ax, bx), max(ax, bx) + 1) for y in range(min(ay, by), max(ay, by) + 1)}
-FENCE_ROWS = cells(4, 12, 17, 12) | cells(53, 10, 58, 10)                         # las vallas con nieve a su lado (la de arriba a la izquierda, desde
+FENCE_ROWS = cells(4, 12, 17, 12) | cells(52, 10, 58, 10)                         # las vallas con nieve a su lado (la de arriba a la izquierda, desde
 #                                                                                 la franja; la de arriba a la derecha, desde detras de la caseta C):
 #                                                                                 se pasa por detras, a lo largo de su fila, tapado por ella (el
 #                                                                                 autor); sin cruzarla ni meterse en los pinos. Las de entre los
@@ -134,7 +134,8 @@ F.pri.update({c: max(F.pri.get(c, 0), 1) for c in FENCE_ROWS})                  
 F.pri.update({(x, y - 1): max(F.pri.get((x, y - 1), 0), 2) for x, y in FENCE_ROWS}) #   valla, le tapa la cabeza)
 walls = set().union(*(cells(x0 - 1, y0 - 1, x1 + 1, y1) for x0, y0, x1, y1, _ in BUILDINGS.values()),   # (los edificios, con sus lados y
                     *(cells(*h) for h in HUTS.values()))                          #   su parte de atras: no se pasa por detras; las casetas, si)
-free = {c for c in cells(0, 0, W - 1, H - 1) if c not in F.blocked and c not in canopy} - walls
+free = {c for c in cells(0, 0, W - 1, H - 1) if c not in F.blocked and c not in canopy} - (walls - FENCE_ROWS)   # (la fila de una valla,
+#                                                                                 hasta pegado al edificio)
 base = {c for c in INSIDE | DOOR_B if c not in F.blocked}
 WALK = reach(base, free | base)
 F.prints |= WALK                                                                  # (huellas en la nieve)
