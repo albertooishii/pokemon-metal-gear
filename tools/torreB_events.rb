@@ -39,7 +39,7 @@ SW_TB_AMBUSH = 228                                               # los cuatro so
 TBB = JSON.parse(File.read("work/blocks/torreb_base_points.json"))
 TORRE_B_PASILLO = 109                                            # el pasillo al campo nevado (torreb_pasillo)
 TBPS = JSON.parse(File.read("work/blocks/torreb_pasillo_points.json"))
-CAMO = 70                                                        # los soldados con camuflaje optico, en el mapa (casi transparentes)
+CAMO = 110                                                       # los soldados con camuflaje optico, en el mapa (medio transparentes)
 TB_ITEMS = { 1 => [[19, 16, ":TM57", 1], [1, 16, ":REVIVE", 1]],     # objetos de cada piso (x, y en el piso, objeto, cantidad), en rincones que no
              2 => [[1, 16, ":HYPERPOTION", 1]],                      #   cortan el paso (docs/objetos.md: la MT57 en lo hondo, la 43 en el 4); en el
              4 => [[19, 16, ":ETHER", 1], [1, 16, ":TM43", 1]],      #   5, raciones y municion (MGS1), con el descanso
@@ -210,10 +210,13 @@ end
 # x0, y0 de TBP["cabin"]), y la alarma de sobrepeso al entrar (39). lx, ly: la puerta del ascensor (si se cae, se vuelve delante de ella)
 def lift_ambush(ev, lx, ly)
   cx, cy = TBP["cabin"]
-  foes = [[35, cx + 2, cy + 2, 6], [36, cx + 1, cy + 1, 6], [37, cx + 2, cy + 1, 6], [38, cx + 4, cy + 2, 8]]   # (Snake, en el panel: cx + 4, cy + 1;
-                                                                 #   cada pareja, donde al caer no se pisa con nadie)
+  foes = [[35, cx + 1, cy + 1, 2], [36, cx + 4, cy + 1, 2], [37, cx + 1, cy + 4, 6], [38, cx + 4, cy + 4, 4]]   # (en las cuatro esquinas, mirando a
+                                                                 #   Snake, en medio; los de abajo, detras de la malla, de lado: de espaldas,
+                                                                 #   el fusil les asoma sobre las hojas de la puerta)
   foes.each { |id, *| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }
-  nudge = ->(i) { x = foes.assoc(i)[1]; x == cx + 1 ? 12 : (x == cx + 4 ? -12 : 0) }   # (tumbados ocupan casi dos casillas: junto a una pared, hacia dentro)
+  nudge = ->(i) { _, x, y = foes.assoc(i); 12 * (x == cx + 1 ? 1 : -1) * (y == cy + 4 ? -1 : 1) }   # (tumbados ocupan casi dos casillas: los de
+                                                                 #   arriba, hacia dentro, sin pisar las paredes; los de abajo, hacia fuera, tras
+                                                                 #   la malla y las paredes, sin asomar sobre las hojas de la puerta)
   ambush = cmds {
     battle = ->(a, b, na, nb, after) {                           # un combate doble (si queda un Pokemon, 1 contra 2); perdido: GAME OVER y otra vez
       script "MGTags.foes = [#{a}, #{b}].map { |i| $game_map.events[i] }; setBattleRule('1v2') if !pbCanDoubleBattle?"   # (sus placas: tienda.rb)
@@ -222,11 +225,13 @@ def lift_ambush(ev, lx, ly)
         wait 30                                                   #   camuflaje ya no los tapa; y, como los caidos en MGS1, se desvanecen)
         script "MGScene.vanish([#{a}, #{b}], 0.8)"
         instance_exec(&after)
-      }, proc { script "MGGenome.battle = nil; MGTalkHop.reset"; exit_event })
+      }, proc { script "MGGenome.battle = nil; MGTalkHop.reset; MGScene.nudge(-1, 0, 0, 0)"; exit_event })
     }
     if_script("MGElevator.depart") {                              # (la planta baja: se cierra la puerta)
       script "$PokemonGlobal.mg_entrance = [#{TORRE_B}, #{lx + 1}, #{ly + 1}, 8]"   # (si cae, delante del ascensor)
-      script "pbSEPlay('Elevator moving'); MGElevator.hum(1.6)"
+      script "MGDetour.walk($game_player, #{cx + 2}, #{cy + 2}); $game_player.turn_down; MGScene.nudge(-1, 16, 16)"   # (en medio de la cabina, entre
+                                                                 #   las cuatro esquinas: media casilla a la derecha y abajo)
+      script "pbSEPlay('Elevator moving'); MGElevator.hum(3.0)"   # (baja unos segundos y Otacon llama)
       script 'MGCodec.call(:otacon, "141.12")'                     # (MGS1: en el viaje)
       say "Otacon: Snake, antes me he olvidado de decirte una cosa."
       say "Snake: ¿Qué?"
@@ -254,16 +259,17 @@ def lift_ambush(ev, lx, ly)
       script "MGScene.alert(#{foes.map(&:first).join(', ')})"; wait 20
       script "MGTalkHop.hop(35)"                                  # (irrumpe: su saltito)
       say "Soldado: ¡Demasiado tarde, Snake! ¡Muere!"
-      script "$game_player.turn_left"                             # (hacia el que ha hablado)
+      script "$game_player.turn_up"                               # (hacia el que ha hablado, arriba a la izquierda)
       wait 10
       script "pbSEStop; MGGenome.battle = 'interior'; MGGenome.camo = true"   # (de interior y, en el combate, casi transparentes)
       battle.(35, 36, "Alfa 2", "Bravo 2", proc {
         wait 10
         script "MGTalkHop.hop(37)"
-        say "Soldado: ¡Aún quedamos nosotros!"                    # (y el otro combate, seguido: sin curar)
+        say "Soldado: ¡Aún quedamos nosotros!"                    # (los de abajo; y el otro combate, seguido: sin curar)
+        script "$game_player.turn_down"; wait 16                  # (Snake se da la vuelta y se enfrenta a ellos)
       })
       battle.(37, 38, "Charlie 2", "Delta 2", proc {})
-      script "MGGenome.battle = nil; $game_switches[#{SW_TB_AMBUSH}] = true"
+      script "MGGenome.battle = nil; $game_switches[#{SW_TB_AMBUSH}] = true"   # (Snake sigue en medio: vuelve a su casilla con su primer paso, abajo)
       wait 20
       script "MGElevator.ride; MGElevator.arrive"                 # (y sigue bajando)
     }

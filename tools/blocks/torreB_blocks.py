@@ -79,6 +79,13 @@ def cage(F, cx0, cx1, cy0, cy1, roof=False, inside=None, gap=None):
     F.high |= {(x, y) for x in range(cx0, cx1 + 1) for y in range(cy0 - 3, cy0)}   # (lo de atras sube hasta tres filas por encima)
     return top
 
+def cabin_cells(F, cx0, cy0, cy1):
+    """el suelo de la cabina del ascensor (la pinta el plugin con Snake dentro: ascensor.rb), 4x4: llega hasta la pared de abajo, que es
+    de malla (por los lados de la puerta se baja hasta su pie, detras de ella); por ahi no se sale ni se entra desde fuera"""
+    for x in (cx0 + 1, cx0 + 4):
+        F.edge_bits[(x, cy1)] = F.edge_bits.get((x, cy1), 0) | 1; F.edge_bits[(x, cy1 + 1)] = F.edge_bits.get((x, cy1 + 1), 0) | 8
+    return cells(cx0 + 1, cy0 + 1, cx0 + 4, cy1)
+
 # =============================== LA PLANTA DE LA PASARELA (EL PISO 3) ===============================
 # 22x18 (par: la puerta del ascensor, de dos, centrada). En medio, el hueco con su jaula (6x5: la cabina del ascensor, x0 = 8, y0 = 7,
 # ascensor.rb) y, en su frente, la puerta del ascensor con su panel a la derecha. La sala del Stinger, abajo a la derecha (se llega a
@@ -119,7 +126,7 @@ put_drums(F, DRUMS)                                                             
 HALL = FLOOR - cells(ROOM_DOOR[0], ROOM_WALL - 2, W - 2, 16)
 cast_on(F, FLOOR - cells(cx0 - 1, cy0 - 1, cx1 + 1, cy1))
 DOWN = put_down(F, DOWN_X, 3); UP = put_up(F, UP_X, 3)
-CABIN = cells(cx0 + 1, cy0 + 1, cx0 + 4, cy0 + 2) | cells(LIFT[0], cy0 + 3, LIFT[1], cy1)   # (la cabina: la pinta el plugin con Snake dentro;
+CABIN = cabin_cells(F, cx0, cy0, cy1)                                           # (la cabina: la pinta el plugin con Snake dentro;
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cells(cx0, cy0, cx1, cy1)   #   todo su rectangulo, sin prioridad)
 WALK = {c for c in HALL | ROOM | set(DOWN) | set(UP) | {ROOM_DOOR, (ROOM_DOOR[0], ROOM_DOOR[1] + 1)} if c not in F.blocked} | CABIN
 WALK -= {CASE, (CASE[0] + 1, CASE[1])}
@@ -306,7 +313,7 @@ put_drums(F, DRUMS_B)
 Room.ammo_boxes(F, 14, 3, 2); Room.steel_boxes(F, 17, 3, 2)
 cast_on(F, FLOOR - cells(cx0 - 1, cy0 - 1, cx1 + 1, cy1))
 broken_up(F, UP_B, 3)
-CABIN_B = cells(cx0 + 1, cy0 + 1, cx0 + 4, cy0 + 2) | cells(LIFT[0], cy0 + 3, LIFT[1], cy1)
+CABIN_B = cabin_cells(F, cx0, cy0, cy1)
 for st in (F.behind, F.cap_cells, F.lintels, F.lintel_sides, F.high): st -= cells(cx0, cy0, cx1, cy1)
 WALK = {c for c in FLOOR if c not in F.blocked} | CABIN_B | {(x, 16) for x in EXIT}
 n = F.save("torreb_base", "Shadow Moses Torre B Base", WALK)

@@ -257,6 +257,7 @@ end
 #   MGScene.vanish(id)  -> se desvanece poco a poco y desaparece (o [ids], a la vez)           MGScene.question(id)  -> un "?" encima (sin id, Snake)
 #   MGScene.send_out(id, MGScene.follower(pkmn), x, y, dir) / MGScene.recall(id)  -> saca / devuelve un Pokemon a su Poke Ball
 #   MGScene.frame(id, k)  -> se queda en la columna k de su charset (otra cara: los ojos cerrados...)
+#   MGScene.nudge(id, dx, dy)  -> se desplaza unos pixeles fuera de su casilla, andando (-1: Snake)
 #===============================================================================
 module MGScene
   HEART_ANIMATION_ID = 12                                                     # (el globo con corazon: tools/emote_corazon.py)
@@ -308,6 +309,20 @@ module MGScene
     pbSEPlay("Battle damage normal")
   end
   def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
+  # alguien (-1: Snake) se desplaza unos pixeles fuera de su casilla, andando (media casilla: Snake, en medio de la cabina del ascensor de la
+  # Torre B); dx, dy: hasta donde, desde su casilla (0, 0: vuelve a ella)
+  def nudge(id, dx, dy = 0, secs = 0.3)
+    e = id == -1 ? $game_player : ev(id) or return
+    x0, y0, anim = e.x_offset, e.y_offset, e.instance_variable_get(:@step_anime); t0 = System.uptime
+    e.instance_variable_set(:@step_anime, true)
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min
+      e.instance_variable_set(:@x_offset, (x0 + (dx - x0) * k).round); e.instance_variable_set(:@y_offset, (y0 + (dy - y0) * k).round)
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    e.instance_variable_set(:@step_anime, anim); e.instance_variable_set(:@pattern, e.instance_variable_get(:@original_pattern))
+  end
   # el "!" de siempre sobre quien ve a Snake (el de los guardias: sigilo.rb), con el sonido de alerta
   def alert(*ids)
     ids.each { |id| (e = ev(id)) && $scene.spriteset($game_map.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, e.x, e.y, true, 3) }
@@ -339,6 +354,22 @@ module MGScene
       break if k >= 1
     end
     es.each { |e| hide(e.id); e.opacity = 255 }
+  end
+end
+
+# Snake, apartado de su casilla con MGScene.nudge, vuelve a ella poco a poco en su primer paso (sin saltar al moverse)
+class Game_Player
+  alias __mg_nudge_update update unless method_defined?(:__mg_nudge_update) || private_method_defined?(:__mg_nudge_update)
+  def update
+    __mg_nudge_update
+    return if x_offset == 0 && y_offset == 0 && !@mg_nudged
+    if moving?
+      @mg_nudged ||= [x_offset, y_offset]
+      left = [(@real_x - (@x * Game_Map::REAL_RES_X)).abs, (@real_y - (@y * Game_Map::REAL_RES_Y)).abs].max.to_f / Game_Map::REAL_RES_X   # (lo que le
+      @x_offset, @y_offset = @mg_nudged.map { |o| (o * left).round }                                                                   #   queda del paso)
+    elsif @mg_nudged
+      @x_offset = @y_offset = 0; @mg_nudged = nil
+    end
   end
 end
 

@@ -24,6 +24,14 @@ end
 alias __mg_voe_pbBattleOrSpawnOnStepTaken pbBattleOrSpawnOnStepTaken unless defined?(__mg_voe_pbBattleOrSpawnOnStepTaken)
 def pbBattleOrSpawnOnStepTaken(repel_active) = !MGWild.visible? || __mg_voe_pbBattleOrSpawnOnStepTaken(repel_active)
 
-# los que se ven por el mapa no salen dentro de la cabina de un ascensor (ascensor.rb: la planta baja de la Torre B)
+# los que se ven por el mapa no salen dentro de la cabina de un ascensor (ascensor.rb: la planta baja de la Torre B) ni se meten en ella
 alias __mg_voe_tile_possible pbTileIsPossible unless defined?(__mg_voe_tile_possible)
 def pbTileIsPossible(x, y) = !MGElevator.inside?(x, y) && __mg_voe_tile_possible(x, y)
+
+class Game_PokeEvent
+  alias __mg_lift_passable passable? unless method_defined?(:__mg_lift_passable) || private_method_defined?(:__mg_lift_passable)
+  def passable?(x, y, d, strict = false)
+    return false if MGElevator.inside?(x + (d == 6 ? 1 : d == 4 ? -1 : 0), y + (d == 2 ? 1 : d == 8 ? -1 : 0))
+    __mg_lift_passable(x, y, d, strict)
+  end
+end

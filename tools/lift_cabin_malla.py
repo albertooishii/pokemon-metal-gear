@@ -4,7 +4,8 @@ medidas: las paredes de los lados vistas desde arriba, la del fondo con el panel
 de la puerta, donde van las hojas de malla de dentro, door_lift_malla_in) pero de malla de acero en un marco de tubo, como la jaula de
 los pisos (tools/blocks/torreB_blocks.py): a traves de ella, el hueco oscuro con sus cables. Dos luces en el panel (planta baja y la de la
 pasarela). Variantes: A, toda de malla y el suelo de rejilla (el de la pasarela); B, con chapa abajo y suelo de chapa estriada. La pared
-del fondo, como la jaula por fuera (tubo arriba, en medio y el pie). La puerta, sin dintel (la elegida, lintel "sin"): el hueco llega al
+del fondo, como la jaula por fuera (tubo arriba, en medio y el pie); por la malla de la de abajo se ve el suelo de la cabina (llega
+hasta ella: Snake baja por los lados de la puerta, detras de la malla, ascensor.rb). La puerta, sin dintel (la elegida, lintel "sin"): el hueco llega al
 tubo de arriba de la pared y por encima de las hojas cerradas se ve la chapa del suelo; Snake, en la puerta, se ve entero. Probadas
 tambien: "malla" (dintel de malla, como el de lift_cabin.py) y "sin_tubo".
 Salida: work/capturas/lift_cabin_malla_<v>.png (cabina, y con lo de delante encima); --install v: Graphics/Pictures/lift_cabin_malla y
@@ -57,9 +58,9 @@ def build(v, lintel="sin"):
     for k in range(2): R(px + 3, 2 + k * 2, px + 7, 3 + k * 2, "#7aa0c8")       # planta baja / pasarela (apagadas)
     # pared de abajo (filas 3-4, del alto de la puerta): malla a los lados del hueco, el tubo de arriba (el dintel) y el del pie; en B,
     # chapa abajo. El hueco de la puerta, con sus postes y el umbral
-    for a_, b_ in ((X0, 2 * A - 3), (4 * A + 3, X1)):
-        shaft(a_, LT, b_, 5 * A)
-        mesh(a_, LT + 3, b_, 5 * A - 3 if v == "A" else 4 * A, WIRE)
+    base = im.copy()                                                             # (lo de delante: lo que se pinta desde aqui; por la malla, el suelo)
+    for a_, b_ in ((X0, 2 * A - 3), (4 * A + 3, X1)):                            # (sin el pozo detras: el suelo de la cabina llega hasta esta pared,
+        mesh(a_, LT + 3, b_, 5 * A - 3 if v == "A" else 4 * A, WIRE)             #   y Snake baja por los lados de la puerta, detras de la malla)
         if v == "B":
             for k, y in enumerate(range(4 * A, 5 * A)): R(a_, y, b_, y + 1, lerp("#56636b", "#3c464d", k / (A - 1)))
             R(a_, 4 * A, b_, 4 * A + 1, "#87939b")
@@ -79,10 +80,10 @@ def build(v, lintel="sin"):
         shaft(x0, 0, x0 + A, CH * A)
         post(inner, 0, CH * A, x0 == 0)
     R(0, 0, CW * A, 1, "#1b2126")
-    front = Image.new("RGBA", im.size, (0, 0, 0, 0)); front.paste(im.crop((0, LT, im.width, im.height)), (0, LT))
-    fa = front.load()
-    for y in range(top, 5 * A):                                                 # (el hueco de la puerta, sin tapar)
-        for x in range(2 * A, 4 * A): fa[x, y] = (0, 0, 0, 0)
+    front = Image.new("RGBA", im.size, (0, 0, 0, 0)); fa, ia, ba = front.load(), im.load(), base.load()
+    for y in range(LT, im.height):                                              # (por encima de los personajes: la pared de abajo y los lados, sin el
+        for x in range(im.width):                                               #   suelo que se ve por la malla)
+            if ia[x, y] != ba[x, y] and not (y >= top and 2 * A <= x < 4 * A): fa[x, y] = ia[x, y]   # (ni el hueco de la puerta)
     return im, front
 
 if __name__ == "__main__":
