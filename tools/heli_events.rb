@@ -86,7 +86,7 @@ def heli_events
       say "Naomi: En serio, Snake. Estamos aquí para apoyarte, o sea que llama si necesitas información o consejos."
       say "Mei Ling: Yo me encargo también de los datos de la misión. Si quieres que guarde tu progreso, llámame. Mi frecuencia es 140.96."
       say "Mei Ling: Ah, y otra cosa: te he instalado una Pokédex en el Códec. Registrará los datos de cada Pokémon que veas."
-      say "Snake: ¿Una enciclopedia de bichos? ¿Para qué la quiero?"
+      say "Snake: ¿Una enciclopedia de Pokémon? ¿Para qué la quiero?"
       say "Mei Ling: Conoce a tu enemigo y conócete a ti mismo... Aquí cada soldado lleva sus Pokémon. Te vendrá bien saber a qué te enfrentas."
       script "$player.has_pokedex = true; $player.pokedex.unlock(-1)"
       say "\\me[Key item get]¡Snake ha recibido la Pokédex!\\wtnp[40]"

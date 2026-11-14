@@ -162,8 +162,8 @@ NAOMI_CALL = ["Campbell: ¿Está bien, Snake?",
               "Naomi: ¿Y le conocías bien?",
               "Snake: No. Nunca hablamos de nuestra vida personal. Era una norma no escrita. Cuando volví a verlo en el campo de batalla, ya éramos enemigos. Luchábamos sin armas en un campo de minas.",
               "Snake: Sé que a muchos les puede parecer extraño. Éramos sólo dos soldados cumpliendo órdenes. Era como un deporte.",
-              "Naomi: ¡Los hombres y sus juegos! ¡Sois animales salvajes!",
-              "Snake: Tienes razón, somos animales.",
+              "Naomi: ¡Los hombres y sus juegos! ¡Sois Pokémon salvajes!",
+              "Snake: Tienes razón, somos Pokémon salvajes.",
               "Naomi: Y si erais amigos, ¿entonces cómo explicarías la actitud del Ninja?",
               "Snake: No lo sé.",
               "Naomi: Son tus genes, ellos son los que te predisponen a la violencia.",
@@ -361,7 +361,7 @@ def tortura_events
     script "#{ev_(OCELOT_T)}.turn_right"; wait 6                    # (se vuelve hacia Snake: lo de la llave, mirandole)
     say "Ocelot: Tenías en tu poder una llave, ¿dónde están las otras dos? ¿¡Qué truco encierran esas llaves!?"
     say "Snake: ¿Truco?"
-    say "Ocelot: Esa maldita rata de presidente dijo que había algún truco para usar la llave."
+    say "Ocelot: Ese maldito Rattata de presidente dijo que había algún truco para usar la llave."
     say "Snake: No tengo ni idea."
     say "Ocelot: Ya veo. No hay problema. Vamos a jugar a un juego, Snake. Y descubriremos qué tipo de hombre eres realmente."
     say "Ocelot: Cuando el dolor se haga insoportable, date por vencido y acabará tu sufrimiento. Pero si lo haces, la chica será para mí."
@@ -409,7 +409,7 @@ def tortura_events
       # Coronel (MGS1, cap. 15; Naomi interviene). Despues, Johnny hace su ronda
       script "MGTalkHop.reset"; wait 20                            # (en el codec, nadie salta)
       script "MGTalkHop.hop(#{JOHNNY_T})"
-      say "Soldado: ¡¡Aaattchís!! ¡Joder! Me he resfriado. ¡Esa zorra! ¡Se llevó mi ropa!"
+      say "Soldado: ¡¡Aaattchís!! ¡Joder! Me he resfriado. ¡Esa Zorua! ¡Se llevó mi ropa!"
       move -1, [:turn_right]; wait 20
       script 'MGCodec.open(:campbell, "140.85")'
       CELL_CALL.each { |l| say l }
@@ -600,7 +600,7 @@ def tortura_events
       say "Ocelot: Cuando tu vida llegue a cero, la partida se acabó."
       say "Ocelot: Y no hay continuación, amigo."
       say "Ocelot: Yo he luchado en Afganistán, Mozambique, Eritrea y el Chad. Entre las guerrillas muyahidines me conocían y temían como Shalashaska."
-      say "Ocelot: Fui entrenado por la GRU rusa. No soy un gusano de la KGB. Para mí esto no es tortura, es un deporte."
+      say "Ocelot: Fui entrenado por la GRU rusa. No soy un Caterpie de la KGB. Para mí esto no es tortura, es un deporte."
       say "Snake: Sois todos un montón de sádicos."
       say "Ocelot: No me confundas con esos idiotas en uniforme. ¿Qué... empezamos ya?"
       script "#{ev_(OCELOT_T)}.turn_down; MGDetour.walk(#{ev_(OCELOT_T)}, #{cx}, #{cy + 1}, 2); #{ev_(OCELOT_T)}.turn_up"; wait 10   # (despacio, al ordenador)

@@ -181,7 +181,7 @@ RAVEN_RADIO = proc {
   say "Liquid: ¡Aún no! No le mates todavía..."
   say "Raven: Él y yo volveremos a combatir."
   say "Ocelot: ¿La predicción de siempre?"
-  say "Raven: Sí. El cuervo de mi cabeza está sediento de su sangre."
+  say "Raven: Sí. El Murkrow de mi cabeza está sediento de su sangre."
   script fly.(CROW_SPOTS, 2.4, 1.5)                                # vuelven con el
   script fly.([HATCH] * CROWS.size, 0.6, 0.3)
   se "Battle recall"; script sw.(false)

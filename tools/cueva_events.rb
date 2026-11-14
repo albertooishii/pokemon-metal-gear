@@ -70,7 +70,7 @@ def cueva_events
       script "e = $game_map.events[30]; e.through = true; MGDetour.run(e, #{SNAKE_IN[0] - 2}, #{SNAKE_IN[1]}, 3)"
       wait_moves
       script "$game_map.events[30].turn_right; $game_player.turn_left"
-      say "Meryl: ¿Podría haber lobos por aquí?"
+      say "Meryl: ¿Podría haber Pokémon lobo por aquí?"
       say "Snake: Mightyena. Evolucionan de Poochyena y cazan en manada."
       say "Meryl: ¿Cómo es que sabes tanto?"
       say "Snake: Yo llevo trineos de Mightyena. Soy un musher."

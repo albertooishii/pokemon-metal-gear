@@ -285,7 +285,7 @@ def lab_otacon_scene(ev)
       move -1, [:down, :turn_left]
       wait_moves
       say "Snake: ¿En qué lugar?"
-      say "Hal: No sea tan burro... Tenga, una tarjeta de seguridad. Es seguridad nivel 4."
+      say "Hal: No sea tan Slowpoke... Tenga, una tarjeta de seguridad. Es seguridad nivel 4."
       script "pbReceiveItem(:KEYCARD4)"
       say "Snake: ¿No estará sufriendo, verdad? ¿Está bien? ¿No le molesta nada?"
       say "Hal: ¿Qué ocurre? ¿De repente es usted amable?"

@@ -177,7 +177,7 @@ def pasillo_events
     say "Snake: ¿Estás intentando decir que sólo me interesa salvar el pellejo?"
     say "Naomi: Yo no diría tanto, sin embargo..."
     say "Snake: No sé qué maldito aspecto tienen mis genes y no me importa. Funciono por instinto."
-    say "Naomi: ¿Como un animal?"
+    say "Naomi: ¿Como un Pokémon salvaje?"
     say "Snake: Voy a salvar a Meryl. No necesito ninguna excusa. Tampoco lo hago por ninguna otra persona. Voy a rescatar a Meryl por mí mismo."
     say "Snake: Coronel, ¡no se preocupe!"
     say "Campbell: Gracias, Snake."
