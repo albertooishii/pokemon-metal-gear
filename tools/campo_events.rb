@@ -200,9 +200,9 @@ def campo_wolf(ev)
     script "$game_map.autoplay"; wait 10
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"
   }
-  found = cmds {                                                   # encontrada: huye o, acorralada, el combate (perdido: GAME OVER y otra vez)
+  found = cmds {                                                   # golpeada: huye o, sin vida, acorralada: el combate (perdido: GAME OVER y otra vez)
     if_else("MGWolfHunt.cornered?", proc {
-      script "MGWolfHunt.face_off"; wait 20
+      script "MGWolfHunt.face_off"; wait 30
       script 'setBattleRule("midbattleScript", { "AfterSendOut_foe" => "Puedo verte perfectamente desde aquí.", "AfterLastSendOut_foe" => "Te lo dije... nunca abandono la caza." })'
       if_else('TrainerBattle.start(:SNIPERWOLF, "Wolf")', proc { script "MGWolfHunt.finish"; self_switch "E", true }, proc { self_switch "A", false })
     }, proc { script "MGWolfHunt.flee" })

@@ -5,27 +5,30 @@
 # un pino, una loma, una caseta, el camion...), el punto rojo se le queda encima (el de MGWolf, wolf.rb) y el Inteleon dispara (Disparo
 # Certero): cada disparo quita 1/6 de los PS de todo el equipo; sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. La
 # delatan el haz, su vaho de cerca y las Gafas termicas (escondidos no se los ve: la copa del pino es estrecha arriba y asomaba la cabeza;
-# con las gafas, en rojo, a traves del pino; acorralada, a la vista). Hay que llegar a su lado y golpearla con el boton A (como al Ninja:
-# el aviso abajo, MGHint; le baja la vida); de cerca (CLOSE) ya no dispara. Golpeada, huye a otro escondite (HIDES, tras los pinos del
-# recinto, lejos de Snake), con el Inteleon corriendo detras, dejando huellas; y si Snake tarda en llegar (RELOCATE), tambien se cambia
-# de sitio. A la segunda, se va ante la puerta de la base y, a la tercera, acorralada alli: el combate (el evento "Caza", su pagina A).
-# Arriba, las barras de MGS1: la vida del equipo y la de Wolf (los tres golpes la dejan a la mitad: lo demas, el combate). Duel; las
-# puertas, bloqueadas (MGBossLock); sin salvajes (MGWild).
+# con las gafas, en rojo, a traves del pino). Hay que llegar a su lado y golpearla con el boton A (como al Ninja: el aviso abajo, MGHint;
+# le baja la vida); de cerca (CLOSE) ya no dispara. Golpeada, huye lejos, a otro escondite de la otra mitad del recinto (HIDES, tras los
+# pinos: de arriba abajo y al reves), con el Inteleon corriendo detras, dejando huellas (sin parar la partida: se la puede seguir); y si
+# Snake tarda en llegar (RELOCATE), tambien se cambia de sitio. Con los HITS golpes se queda sin vida y, en negro, acorralada ante la puerta
+# de la base (CORNER), Snake delante: el combate (el evento "Caza", su pagina A), con sus Pokemon tocados (a la mitad, como los del Ninja).
+# Arriba, las barras de MGS1: la vida del equipo y la de Wolf. Duel; las puertas, bloqueadas (MGBossLock); sin salvajes (MGWild).
 #===============================================================================
 module MGWolfHunt
   MAP, WOLF_EV, HUNT_EV, MATE_EV = 110, 40, 41, 43     # (MATE: su Inteleon)
   SIDE = 1                                        # (el Inteleon, a su derecha)
-  START, CORNER = [42, 15], [47, 11]               # el primer escondite (tras su pino, donde esta en MGS1) y, al final, acorralada ante la base
+  START, CORNER, FACE = [42, 15], [47, 11], [47, 13]   # el primer escondite (tras su pino, donde esta en MGS1); al final, acorralada ante
+  #                                                   la puerta de la base, y Snake delante
+  NORTH = 21                                      # (las filas de encima: la mitad de arriba del recinto; las demas, la de abajo)
   HIDES = [[13, 17], [16, 17], [19, 17], [24, 17], [27, 18], [30, 16], [46, 16], [49, 17], [52, 16], [50, 29], [52, 29], [24, 26], [27, 26],
            [30, 26], [33, 26], [39, 26], [42, 26], [45, 26], [48, 26], [51, 26], [34, 32], [41, 32], [44, 32], [47, 32], [50, 32]]
            .map { |x, y| [x, y - 1] }                   # los demas: tras los pinos del recinto (tools/blocks/campo_blocks.py PINES), en su copa
-  HITS = 3                                        # golpes: dos huidas y, a la tercera, el combate
+  HITS = 6                                        # golpes hasta dejarla sin vida (y, despues, el combate)
   RELOCATE = 20.0..30.0                           # si Snake no llega en ese rato, se cambia de escondite
-  FAR = 10                                        # (a un escondite a esa distancia de Snake o mas)
+  LONG_RUN = 20                                   # (segundos como mucho corriendo: si se atasca, aparece en su escondite)
   SW_ON, SW_DONE = 229, 230                       # la caza (desde la escena de entrada); Wolf, vencida y su muerte vista
-  AIM = 1.3..1.9                                  # segundos con el punto encima antes del disparo (al azar: nunca igual; andando, al WALK_AIM
-  WALK_AIM = 0.7                                  #   de rapido: le cuesta algo mas seguirle)
-  RELOAD = 2.2..3.2                               # tras disparar o cambiar de escondite, sin apuntar
+  AIM = 0.9..1.3                                  # segundos con el punto encima antes del disparo (al azar: nunca igual; andando, al WALK_AIM
+  WALK_AIM = 0.85                                 #   de rapido: le cuesta algo mas seguirle)
+  RELOAD = 1.4..2.0                               # tras disparar, sin apuntar (el cerrojo)
+  SETTLE = 0.4..0.8                               # al llegar a un escondite, lo que tarda en ponerse a apuntar
   CLOSE = 2                                       # a esa distancia (casillas, la mayor de las dos), ya no dispara: se esconde
   NEAR = 5                                        # de cerca, se le ve el vaho
   HIT = 1.0 / 6
@@ -39,7 +42,6 @@ module MGWolfHunt
   def active? = here? && !@stage.nil? && $game_switches[SW_ON] && !$game_switches[SW_DONE]
   def stage = @stage || 0                                                    # (los golpes que lleva)
   def cornered? = stage >= HITS
-  def at_corner? = stage >= HITS - 1
   def wolf = $game_map.events[WOLF_EV]
   def mate = $game_map.events[MATE_EV]
   def pair = [wolf, mate]
@@ -47,42 +49,43 @@ module MGWolfHunt
 
   # empieza (o vuelve a empezar, tras un GAME OVER): Wolf en su primer escondite
   def start
-    @stage = 0; @busy = false; @t0 = nil; @next = now + rand(RELOAD)
+    @stage = 0; @busy = false; @run = nil; @t0 = nil
     pair.zip([START, mate_at(START)]).each { |e, c| e.moveto(*c); e.turn_down; e.mg_prints = true }
-    @leave = now + rand(RELOCATE)
     pbBGMPlay("Duel")
     bars
     MGIntro.instructions(["Sniper Wolf se esconde en el campo nevado y te dispara.", "Encuéntrala y golpéala con el botón A."])
+    @next = now + rand(RELOAD); @leave = now + rand(RELOCATE)                # (desde que se cierran las instrucciones)
   end
 
-  # otro escondite: lejos de Snake (FAR), libre y que no sea el de ahora
+  # otro escondite, lejos: en la otra mitad del recinto (de arriba abajo y al reves), libre y de los mas apartados de Snake
   def new_hide
-    p = $game_player; w = wolf
-    ok = HIDES.select { |c| [(c[0] - p.x).abs, (c[1] - p.y).abs].max >= FAR && c != [w.x, w.y] &&
+    p = $game_player; w = wolf; north = w.y < NORTH
+    ok = HIDES.select { |c| (c[1] < NORTH) != north &&
                             [c, mate_at(c)].all? { |x, y| $game_map.passable?(x, y, 0) && $game_map.events.values.none? { |e| e != w && e != mate && e.x == x && e.y == y && !e.through } } }
-    (ok.empty? ? HIDES.reject { |c| c == [w.x, w.y] } : ok).sample
+    ok = HIDES.reject { |c| c == [w.x, w.y] } if ok.empty?
+    ok.max_by(4) { |x, y| Math.hypot(x - p.x, y - p.y) }.sample
   end
 
   # al montar el mapa (entrar, GAME OVER, cargar partida): si la caza sigue, vuelve a empezar (la pagina de la Caza que la empieza)
   def reset
-    @stage = nil; @busy = false; @steps = 0; stop_fx
+    @stage = nil; @busy = false; @run = nil; @steps = 0; stop_fx
     k = [MAP, HUNT_EV]
     $game_self_switches[k + ["A"]] = false if $game_switches[SW_ON] && !$game_switches[SW_DONE] && !$game_self_switches[k + ["E"]]
   end
 
   def finish = (@stage = nil; stop_fx)                                       # (vencida: se acaba)
 
-  def bars = (@bars ||= MGBars.new).boss(active?, "WOLF", 1 - (stage / (HITS * 2.0)))   # (barras.rb: los golpes, la mitad)
+  def bars = (@bars ||= MGBars.new).boss(active?, "WOLF", 1 - (stage / HITS.to_f))   # (barras.rb)
 
   def stop_fx
     MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
     @bars&.hide; MGHint.show(nil) if @hint; @hint = false
   end
 
-  # al lado de ella o de su Inteleon (y quieto): se la puede golpear con A (como al Ninja): le baja la vida y huye (o, a la tercera, el combate)
+  # al lado de ella o de su Inteleon (y quieto): se la puede golpear con A (como al Ninja): le baja la vida y huye (o, sin vida, el combate)
   def target?
     p = $game_player
-    !p.moving? && pair.any? { |e| (p.x - e.x).abs <= 1 && (p.y - e.y).abs <= 1 }
+    !@run && !p.moving? && pair.any? { |e| (p.x - e.x).abs <= 1 && (p.y - e.y).abs <= 1 }
   end
   def catch
     return if @busy || !target?
@@ -135,9 +138,10 @@ module MGWolfHunt
     bars
     idle = !@busy && !pbMapInterpreterRunning? && !$game_temp.message_window_showing && !$game_temp.in_menu
     (MGHint.show(idle && target? ? ["boton_a", _INTL("Golpear")] : nil); @hint = true)
+    return running if @run
     return MGWolf.hide_dot if !idle
-    pair.each { |e| e.opacity = goggles || at_corner? ? 255 : 0 }
-    return relocate if !at_corner? && now >= (@leave || now + 1)                # (si Snake no llega a tiempo, se cambia de sitio)
+    pair.each { |e| e.opacity = goggles ? 255 : 0 }
+    return relocate if now >= (@leave || now + 1)                           # (si Snake no llega a tiempo, se cambia de sitio)
     dist = [(p.x - w.x).abs, (p.y - w.y).abs].max
     breath if dist <= NEAR
     return (@t0 = nil; MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?) if dist <= CLOSE || now < (@next || 0)
@@ -221,43 +225,52 @@ module MGWolfHunt
     $game_map.events[HUNT_EV].start
   end
 
-  # golpeada, se deja ver, mira a Snake y se va corriendo a otro escondite (a la segunda, ante la puerta de la base), el Inteleon detras
+  # golpeada, se deja ver, mira a Snake y se va corriendo, lejos, a otro escondite, el Inteleon detras
   def flee
     pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.opacity = 255; e.turn_toward_player }
     MGScene.alert(WOLF_EV, MATE_EV); pbWait(0.5)
-    run_to(at_corner? ? CORNER : new_hide)
-  ensure
-    @busy = false
-  end
-
-  # sin que Snake llegue: se va a otro escondite, sin mas (se la ve correr y deja sus huellas)
-  def relocate
-    @busy = true; MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
-    pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.opacity = 255 }
     run_to(new_hide)
   ensure
     @busy = false
   end
 
+  def relocate = run_to(new_hide)                                           # sin que Snake llegue: se va a otro escondite, sin mas
+
+  # a su escondite, por su ruta (MGDetour.run: asi dejan las huellas, huellas.rb), el Inteleon un momento despues; sin parar la partida
   def run_to(c)
-    w, m = pair; to = [c, mate_at(c)]
-    MGDetour.run(w, *to[0], 5, face: 2)                                     # (por su ruta: asi dejan las huellas, huellas.rb)
-    pbWait(0.3); MGDetour.run(m, *to[1], 5, face: 2)
-    t = now
-    (Graphics.update; Input.update; pbUpdateSceneMap) while pair.any?(&:move_route_forcing) && now - t < 12
-    pair.zip(to).each { |e, p| (e.moveto(*p); e.turn_down) if [e.x, e.y] != p }
-    @t0 = @aim = nil; @next = now + rand(RELOAD) + 1.0; @leave = now + rand(RELOCATE)
+    @run = [c, mate_at(c)]; @run_t = now; @mate_go = now + 0.3
+    MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
+    pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.opacity = 255 }
+    MGDetour.run(wolf, *@run[0], 5, face: 2)
   end
 
-  # acorralada: se acaba la caza y se miran (despues, el combate)
+  # corriendo: se los ve (y no dispara); al llegar (o si se atasca, LONG_RUN), escondidos otra vez
+  def running
+    MGWolf.hide_dot
+    (MGDetour.run(mate, *@run[1], 5, face: 2); @mate_go = nil) if @mate_go && now >= @mate_go
+    return if (@mate_go || pair.any?(&:move_route_forcing)) && now - @run_t < LONG_RUN
+    pair.zip(@run).each { |e, c| (e.force_move_route(MGDetour.route([RPG::MoveCommand.new(38)], false)); e.moveto(*c); e.turn_down) if [e.x, e.y] != c }
+    @run = nil; @t0 = @aim = nil; @next = now + rand(SETTLE); @leave = now + rand(RELOCATE)
+  end
+
+  # sin vida: se acaba la caza y, en negro (fundido.rb vuelve solo), acorralada ante la puerta de la base con su Inteleon, y Snake delante;
+  # se miran (despues, el combate)
   def face_off
-    stop_fx; w = wolf; pair.each { |e| e.instance_variable_set(:@always_on_top, false); e.opacity = 255; e.turn_toward_player }
-    p = $game_player; dx, dy = w.x - p.x, w.y - p.y
-    dx.abs > dy.abs ? (dx > 0 ? p.turn_right : p.turn_left) : (dy > 0 ? p.turn_down : p.turn_up)
+    stop_fx; @run = nil
+    MGFade.fade_out
+    pair.zip([CORNER, mate_at(CORNER)]).each { |e, c| e.instance_variable_set(:@always_on_top, false); e.opacity = 255; e.moveto(*c); e.turn_down }
+    p = $game_player; p.moveto(*FACE); p.turn_up; p.center(*FACE)
   end
 end
 
 EventHandlers.add(:on_player_step_taken, :mg_wolf_first_shot, proc { MGWolfHunt.step })
+
+# sus Pokemon, tocados por los golpes de la caza (como los del Ninja, ninja.rb): sin vida ella, a la mitad
+EventHandlers.add(:on_trainer_load, :mg_wolf_hits,
+  proc { |tr|
+    next if !tr || tr.trainer_type != :SNIPERWOLF || MGWolfHunt.stage <= 0
+    tr.party.each { |pk| pk.hp = pk.totalhp - (pk.totalhp * MGWolfHunt.stage / (MGWolfHunt::HITS * 2)) }
+  })
 
 class Game_Map
   alias __mg_hunt_setup setup unless method_defined?(:__mg_hunt_setup) || private_method_defined?(:__mg_hunt_setup)
