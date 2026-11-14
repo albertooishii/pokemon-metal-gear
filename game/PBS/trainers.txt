@@ -391,6 +391,7 @@ Pokemon = ALAKAZAM,24
 #-------------------------------
 [SNIPERWOLF,Wolf]
 LoseText = Yo... he esperado este momento...
+Items = MEGARING
 Pokemon = LYCANROC,34
     Form = 1
 Pokemon = MIGHTYENA,34
@@ -399,5 +400,5 @@ Pokemon = MANECTRIC,35
 Pokemon = DECIDUEYE,36
 Pokemon = INTELEON,38
     Ability = SNIPER
-    Item = SCOPELENS
+    Item = GIGANTAITE
     Moves = SNIPESHOT,ICEBEAM,UTURN,SUCKERPUNCH

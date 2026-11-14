@@ -586,6 +586,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [SNIPERWOLF,Wolf]
   LoseText = Yo... he esperado este momento...
+  Items = MEGARING
   Pokemon = LYCANROC,34
       Form = 1
   Pokemon = MIGHTYENA,34
@@ -594,7 +595,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = DECIDUEYE,36
   Pokemon = INTELEON,38
       Ability = SNIPER
-      Item = SCOPELENS
+      Item = GIGANTAITE
       Moves = SNIPESHOT,ICEBEAM,UTURN,SUCKERPUNCH
 T
 
