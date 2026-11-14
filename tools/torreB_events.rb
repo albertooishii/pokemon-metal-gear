@@ -150,6 +150,7 @@ def torreb_pasarela_events
     say "Snake: No quiero que lo hagas."
     say "Otacon: Vale."
     say "Snake: El ascensor está parado ahí abajo. Quiero que lo pongas en marcha. ¿Lo ves?"
+    script "pbBGMFade(1.5)"; wait 30                              # (la de Meryl se acaba antes de que Otacon se asome)
     move 30, [:right, :turn_up]                                   # (Otacon da un paso y se asoma por la jaula; a oscuras, lo que ve: el hueco,
     black = ->(on) { script "$game_screen.start_tone_change(Tone.new(#{on ? '-255, -255, -255' : '0, 0, 0'}, 0), 12)"; wait 14 }   #   con la cabina
     black.(true)                                                  #   parada abajo, lo demas en negro, de cerca; ni el ni Snake)
@@ -179,7 +180,7 @@ def torreb_pasarela_events
     say "Snake: Extraña lógica. Pero confío en ti."
     script "MGDetour.walk($game_map.events[30], #{TBP["from_down"][0]}, #{TBP["from_down"][1] + 1}, 5)"   # (se va corriendo, hacia la escalera)
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 24
-    script "pbBGMFade(1.0); pbBGSFade(1.0)"                       # (en esta planta, ya sin musica hasta cambiar de piso)
+    script "pbBGSFade(1.0)"                                       # (en esta planta, ya sin musica hasta cambiar de piso)
     script "$game_switches[#{SW_TB_OTACON}] = true; $game_map.need_refresh = true"   # (ya no esta)
     wait 20
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 20)"; wait 10
