@@ -140,6 +140,7 @@ module MGWolfHunt
     (MGHint.show(idle && target? ? ["boton_a", _INTL("Golpear")] : nil); @hint = true)
     return running if @run
     return MGWolf.hide_dot if !idle
+    pair.each { |e| e.turn_toward_player if !e.moving? }                   # (los dos, siempre mirando hacia Snake)
     return relocate if now >= (@leave || now + 1)                           # (si Snake no llega a tiempo, se cambia de sitio)
     dist = [(p.x - w.x).abs, (p.y - w.y).abs].max
     breath if dist <= NEAR
