@@ -30,6 +30,7 @@ TRUCK_YARD = cells(12, 21, 22, 31)                                              
 BUILDINGS = {"horno": (18, 5, 26, 12, 4), "almacen": (32, 5, 38, 11, 4), "base": (44, 4, 51, 10, 4)}   # x0, y0, x1, y1, filas de pared
 DOORS = {"horno": (20, 12, 6), "almacen": (35, 11, 7), "base": (47, 10, 6)}     # (x, fila del pie, nivel de la tarjeta)
 HUTS = {"a": (4, 14, 10, 20), "b": (9, 22, 15, 28), "c": (58, 13, 64, 20), "d": (57, 22, 63, 28)}   # las casetas (mas adelante, por dentro)
+HUT_WALL = 3                                                                      # (las filas de su pared: lo que sube su dibujo sobre su base)
 HUT_DOORS = {"a": (7, 20, 6), "b": (12, 28, 1), "c": (61, 20, 6), "d": (60, 28, 6)}   # sus puertas (en medio)
 FENCES = [[(4, 12), (17, 12)], [(27, 10), (31, 10)], [(39, 10), (43, 10)], [(52, 10), (58, 10), (58, 15)],   # la valla (recorridos: sus
           [(4, 21), (4, 29), (10, 29)]]                                         #   esquinas en orden; obra.fence_path)
@@ -110,12 +111,16 @@ forest = [(x, y) for y in range(1, H + 2, 2) for x in range(-1 + (y // 2) % 2, W
 forest += [(16, 11)]                                                              # (el autor: un pino donde la valla de arriba a la izquierda acaba
 #                                                                                 contra el alto horno; si no, quedaba un hueco por el que no se subia)
 items = [(y1, lambda b=b, k=k: building(*b, DOORS[k])) for k, b in BUILDINGS.items()]
-items += [(y1, lambda b=b, k=k: building(*b, 3, HUT_DOORS[k])) for k, b in HUTS.items() for y1 in [b[3]]]
+items += [(y1, lambda b=b, k=k: building(*b, HUT_WALL, HUT_DOORS[k])) for k, b in HUTS.items() for y1 in [b[3]]]
 items += [(max(y for _, y in p_), lambda p_=p_: fence_path(F, p_)) for p_ in FENCES]
 items += [(WALL[2][1], lambda: low_wall_path(F, WALL)), (TRUCK[1] + TRUCK[3] - 1, truck_at), (H, tower), (H + 1, frame)]   # (el muro, por su tramo de arriba: los pinos
 items += [(y, lambda a=a, b=b, y=y: ridge(a, b, y)) for a, b, y in RIDGES]                      #   de fuera, al sur, lo tapan)
 items += [(y, lambda x=x, y=y: pine(F, x, y)) for x, y in PINES + forest] + [(PARACHUTE[1], lambda: parachute(F, *PARACHUTE))]
 for _, draw in sorted(items, key=lambda t: t[0]): draw()
+# las casetas, como todo lo que se ve en perspectiva: su base no se pisa; lo de arriba de su dibujo (lo que sube su pared), si, por detras,
+# tapando a Snake (el autor: como en todos los escenarios; Floor.rise, la prioridad); sin cruzar la valla que baja hasta la caseta C
+hut_rise = set().union(*(cells(x0, y0, x1, y0 + HUT_WALL - 1) for x0, y0, x1, y1 in HUTS.values())) - set().union(*(seg_cells(p_) for p_ in FENCES))
+F.blocked -= hut_rise; F.high |= hut_rise
 F.grass.update(snow_grass(GRASS, A))                                              # la hierba alta nevada (salvajes)
 # fuera del recinto, la nieve que queda libre hasta el bosque, desde el recinto (el autor: el tope, los pinos; sin meterse bajo las copas
 # del bosque, ni en las casetas y edificios): a los lados de las casetas, detras de ellas y de la valla, junto a la Torre B... Lo que tapa
@@ -133,7 +138,8 @@ F.edge_bits.update({c: 1 | 8 for c in FENCE_ROWS})                              
 F.pri.update({c: max(F.pri.get(c, 0), 1) for c in FENCE_ROWS})                    #   mueble alto; y lo de detras, los troncos y lo alto de la
 F.pri.update({(x, y - 1): max(F.pri.get((x, y - 1), 0), 2) for x, y in FENCE_ROWS}) #   valla, le tapa la cabeza)
 walls = set().union(*(cells(x0 - 1, y0 - 1, x1 + 1, y1) for x0, y0, x1, y1, _ in BUILDINGS.values()),   # (los edificios, con sus lados y
-                    *(cells(*h) for h in HUTS.values()))                          #   su parte de atras: no se pasa por detras; las casetas, si)
+                    *(cells(x0, y0 + HUT_WALL, x1, y1) for x0, y0, x1, y1 in HUTS.values()))   #   su parte de atras: no se pasa por detras;
+#                                                                                 las casetas, solo su base)
 free = {c for c in cells(0, 0, W - 1, H - 1) if c not in F.blocked and c not in canopy} - (walls - FENCE_ROWS)   # (la fila de una valla,
 #                                                                                 hasta pegado al edificio)
 base = {c for c in INSIDE | DOOR_B if c not in F.blocked}
