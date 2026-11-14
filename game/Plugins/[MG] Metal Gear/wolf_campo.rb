@@ -1,6 +1,6 @@
 #===============================================================================
-# Pokemon Metal Gear: la caza de Sniper Wolf en el campo nevado (MGS1, cap. 20; "Wolf utiliza los arboles para esconderse"). Tras la
-# escena de entrada (tools/campo_events.rb), Wolf, escondida tras un pino con su Inteleon al lado (su francotirador, el del Pasillo),
+# Pokemon Metal Gear: la caza de Sniper Wolf en el campo nevado (MGS1, cap. 20; "Wolf utiliza los arboles para esconderse"). Al llegar se
+# anda libre; a los FIRST_STEPS pasos, el primer disparo (first_shot, por su mira, y la llamada de Otacon: tools/campo_events.rb). Wolf, escondida tras un pino con su Inteleon al lado (su francotirador, el del Pasillo),
 # apunta con su mira laser: el haz rojo sale de ella y busca a Snake; si le tiene al descubierto (sin nada entre los dos que no se pise:
 # un pino, una loma, una caseta, el camion...), el punto rojo se le queda encima (el de MGWolf, wolf.rb) y el Inteleon dispara (Disparo
 # Certero): cada disparo quita 1/6 de los PS de todo el equipo; sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. La
@@ -22,6 +22,7 @@ module MGWolfHunt
   CLOSE = 3                                       # a esa distancia (casillas, la mayor de las dos), ya no dispara: se esconde
   NEAR = 5                                        # de cerca, se le ve el vaho
   HIT = 1.0 / 6
+  FIRST_STEPS = 10                                # pasos por el campo hasta el primer disparo
   BEAM = Color.new(255, 50, 40, 110)              # el haz de la mira, en la ventisca
   module_function
 
@@ -46,7 +47,7 @@ module MGWolfHunt
 
   # al montar el mapa (entrar, GAME OVER, cargar partida): si la caza sigue, vuelve a empezar (la pagina de la Caza que la empieza)
   def reset
-    @stage = nil; @busy = false; stop_fx
+    @stage = nil; @busy = false; @steps = 0; stop_fx
     k = [MAP, HUNT_EV]
     $game_self_switches[k + ["A"]] = false if $game_switches[SW_ON] && !$game_switches[SW_DONE] && !$game_self_switches[k + ["E"]]
   end
@@ -131,25 +132,38 @@ module MGWolfHunt
     shoot if k >= 1
   end
 
-  # el primer disparo (la escena de entrada, como en MGS1): lo que ve Wolf por su mira, de cerca (ZOOM): la mira busca a Snake y se le queda
-  # en el pecho, con el punto rojo del laser. Cada fotograma, la pantalla sin la mira (snap_to_bitmap), ampliada alrededor de el
+  # al llegar, se anda libre: a los FIRST_STEPS pasos, la escena del primer disparo (la pagina de la Caza sin interruptor)
+  def step
+    return if !here? || $game_switches[SW_ON] || pbMapInterpreterRunning?
+    @steps = (@steps || 0) + 1
+    $game_map.events[HUNT_EV].start if @steps >= FIRST_STEPS
+  end
+
+  # el primer disparo (como en MGS1), todo por la mira de Wolf, de cerca (ZOOM): la mira busca a Snake y se le queda en el pecho, con el
+  # punto rojo del laser; el disparo, Snake cae al suelo y se levanta. Cada fotograma, la pantalla sin la mira (snap_to_bitmap),
+  # ampliada alrededor de el
   ZOOM = 2.5
-  def scope_aim(ch, secs = 2.6)
+  AIM_SECS, DOWN_SECS, UP_SECS = 2.6, 1.3, 0.9                             # (apunta; tirado; ya de pie, aun en la mira)
+  def first_shot(ch)
+    secs = AIM_SECS + DOWN_SECS + UP_SECS
     w, h = Graphics.width, Graphics.height
     vp = Viewport.new(0, 0, w, h); vp.z = 5058; view = Sprite.new(vp); view.zoom_x = view.zoom_y = ZOOM; view.x = w / 2; view.y = h / 2
     sv = Viewport.new(0, 0, w, h); sv.z = 5060; scope = Sprite.new(sv); scope.bitmap = MGWolfDuel.scope_bitmap; scope.x = -w / 2; scope.y = -h / 2
     dot = Sprite.new(sv); dot.bitmap = MGWolf.dot.bitmap; dot.ox = dot.oy = 4; dot.zoom_x = dot.zoom_y = 2
     MGWolf.hide_dot; dir0 = ch.direction; ch.turn_down                       # (por su mira, Wolf, que esta delante de el, le ve de frente)
     pbSEPlay("GUI sel cursor", 60, 60)                                      # (el clic de la mira)
-    t0 = now
+    t0 = now; fired = up = false
     loop do
-      k = (now - t0) / secs
-      break if k >= 1
+      e = now - t0; k = [e / AIM_SECS, 1].min
+      break if e >= secs
+      (fired = true; fire(false); ch.mg_set_crouch(true); pbSEPlay("Battle damage super")) if !fired && e >= AIM_SECS   # (el disparo: cae)
+      (up = true; ch.mg_set_crouch(false); ch.turn_down) if !up && e >= AIM_SECS + DOWN_SECS                          # (y se levanta)
       drift = [1 - (k * 1.6), 0].max                                         # (la mira llega de arriba a la izquierda y se fija)
       tx = ch.screen_x + (-46 * drift) + (Math.sin(now * 3.1) * 2 * drift); ty = ch.screen_y - 24 + (-30 * drift) + (Math.cos(now * 2.3) * 2 * drift)
       vp.visible = sv.visible = false; snap = Graphics.snap_to_bitmap; vp.visible = sv.visible = true
       view.bitmap&.dispose; view.bitmap = snap; view.ox = tx; view.oy = ty
       bob = k < 0.6 ? (1 - Math.cos(k / 0.6 * Math::PI * 3)) / 2 : 0.55    # (el punto le recorre y se queda en el corazon)
+      dot.visible = !fired
       dot.x = w / 2 + ((ch.screen_x - tx) * ZOOM) + rand(-1..1); dot.y = h / 2 + ((ch.screen_y - 30 + (14 * bob) - ty) * ZOOM) + rand(-1..1)
       Graphics.update; Input.update; pbUpdateSceneMap
     end
@@ -207,6 +221,8 @@ module MGWolfHunt
     dx.abs > dy.abs ? (dx > 0 ? p.turn_right : p.turn_left) : (dy > 0 ? p.turn_down : p.turn_up)
   end
 end
+
+EventHandlers.add(:on_player_step_taken, :mg_wolf_first_shot, proc { MGWolfHunt.step })
 
 class Game_Map
   alias __mg_hunt_setup setup unless method_defined?(:__mg_hunt_setup) || private_method_defined?(:__mg_hunt_setup)

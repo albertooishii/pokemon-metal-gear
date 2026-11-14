@@ -67,16 +67,9 @@ def campo_wolf(ev)
   ev[BALL_EV] = event(BALL_EV, "Poké Ball de Wolf", 0, 0, [page(through: true)])
   ev[MATE_EV] = event(MATE_EV, "Inteleon de Wolf", wx + 1, wy, [page, page(graphic: "Followers/INTELEON", dir: 2, switch: SW_HUNT), page(switch: SW_WOLF_DONE)])   # (con ella,
                                                                    #   a su derecha: wolf_campo.rb SIDE)
-  ex, ey = CPF["entry"]
-  entry = cmds {
-    wait 20
-    move -1, Array.new(ey - 25, :up)                               # (sale de la puerta y cruza el campo hacia la base...)
-    wait 10
-    script "MGWolfHunt.scope_aim($game_player)"                    # (...y, en la tormenta, lo que ve Wolf por su mira, de cerca: el disparo)
-    script "MGWolfHunt.fire(false)"
-    script "$game_player.mg_set_crouch(true)"; se "Battle damage super"; wait 20
-    move -1, [[:speed, 2], :up, :up, :up, [:speed, 3]]              # (gateando, tras la loma)
-    wait 20
+  entry = cmds {                                                   # (a los pocos pasos por el campo: MGWolfHunt.step)
+    script "MGWolfHunt.first_shot($game_player)"                   # (lo que ve Wolf por su mira, de cerca: el disparo, cae y se levanta)
+    wait 20                                                         # (y, sin moverse de ahi, la llamada)
     script 'MGCodec.call(:otacon, "141.12")'
     say "Otacon: ¡¡Snake!! ¿¡Estás bien!?"
     say "Snake: ¡Otacon! ¿Había otros prototipos de camuflaje?"
@@ -215,7 +208,7 @@ def campo_wolf(ev)
     }, proc { script "MGWolfHunt.flee" })
   }
   ev[HUNT_EV] = event(HUNT_EV, "Caza", 0, 0, [
-    page(trigger: 3, list: entry),
+    page(list: entry),
     page(trigger: 3, switch: SW_HUNT, list: cmds { script "MGWolfHunt.start"; self_switch "A", true }),
     page(switch: SW_HUNT, self_sw: "A", list: found),
     page(trigger: 3, switch: SW_HUNT, self_sw: "E", list: wolf_death),

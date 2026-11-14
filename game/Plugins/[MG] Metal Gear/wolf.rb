@@ -55,11 +55,12 @@ module MGWolf
     place(ch, mode == :heart ? 0.55 : (1 - Math.cos(System.uptime * Math::PI * 1.6)) / 2)
   end
 
-  # Disparo Certero desde la pasarela hasta ch (o, sin alcanzar a nadie, a esa casilla)
+  # el disparo desde la pasarela a ch (o, sin alcanzar a nadie, a esa casilla): su estampido con eco y el fogonazo (sin la animacion del
+  # movimiento: el autor, se veia raro; como en el campo nevado, wolf_campo.rb)
   def shoot(ch) = shoot_at(ch.x, ch.y)
-  def shoot_at(x, y)
+  def shoot_at(_x, _y)
     @target = nil; hide_dot
-    MGMoveAnim.play(:SNIPESHOT, WOLF_EV, x, y)
+    pbSEPlay("MGS disparo", 85)
     $game_screen.start_flash(Color.new(255, 255, 255, 120), 4)
   end
 
