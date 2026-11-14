@@ -290,7 +290,7 @@ module MGPause
                  ["Snake, ¡dese prisa y vaya a la base subterránea de Metal Gear! La entrada debe de estar en la parte de atrás del Campo de Nieve."]],
       miller: [["Así que venció a Wolf, eh. Fue una estúpida al usar las mismas tácticas que en su primer encuentro.",
                 "Pero recuerde: no baje la guardia hasta que haya confirmado una muerte."],
-               ["Snake: Master, usted y yo... no somos nada más que Pokémon de alquiler, ¿no?",
+               ["Snake: Master, usted y yo... no somos nada más que perros, ¿no?",
                 "No hable así, Snake. No deje que Sniper Wolf le amargue con palabras.",
                 "Mire. No hay ningún soldado vivo que no se cuestione a sí mismo. Y si lo hay, no es más que un simple asesino.",
                 "Pero alguien como Wolf... un soldado que no busca nada más que su propia muerte tampoco es bueno para nadie.",
