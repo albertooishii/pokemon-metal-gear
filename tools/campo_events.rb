@@ -1,14 +1,17 @@
 # Eventos del campo nevado (mapa 110; MGS1, cap. 20). Las casillas salen de work/blocks/campo_points.json (python3 tools/blocks/campo_blocks.py):
 #   - Se llega del pasillo de la Torre B (su puerta de nivel 6) por la puerta de la torre, abajo, a su felpudo; se vuelve pulsando abajo
 #     desde el.
-#   - Las puertas de los edificios del norte (el alto horno y la entrada a la base, de nivel 6; el almacen, de nivel 7) y de las casetas,
-#     cerradas por ahora (sus mapas aun no existen).
+#   - Las puertas de los edificios del norte (el alto horno y la entrada a la base, de nivel 6; el almacen, de nivel 7), cerradas por ahora
+#     (sus mapas aun no existen). Las de las casetas (A, C y D de nivel 6; B, de nivel 1), a cada una por dentro (mapas 111-114,
+#     tools/blocks/casetas_blocks.py), con lo que guardan en MGS1 (CASETAS).
+#   - El camion (camiones.rb): se sube por su rampa; la Caja de carton C (en la caseta B) lleva hasta aqui.
 #   - Los objetos de MGS1 de fuera de las casetas (municion -> Super Ball, racion -> Hiperpocion, Diazepam -> Antiparalizador) y la MT14
 #     Ventisca, enterrada en la nieve (docs/objetos.md).
 #   - Sniper Wolf (MGS1, cap. 20): la escena de entrada (el disparo, Snake gateando tras una loma; la llamada de Otacon y Wolf, que se mete
 #     en el codec), la caza (wolf_campo.rb: encontrarla tres veces) y, acorralada, el combate; su muerte. De fondo, aullidos (MGHowls).
 #   - El paracaidas: despues del combate, al examinarlo (A, "Examinar"), Snake llama al Coronel (el autor: no al llegar).
 require_relative "torreB_events"          # TORRE_B_PASILLO, TBPS, CAMPO, CPF, level, item_ball, buried_item
+require_relative "truck_events"           # TRUCK_STOPS (el camion por dentro: mapa 79)
 SW_HUNT, SW_WOLF_DONE = 229, 230                                   # la caza de Wolf (tras la escena de entrada); vencida y su muerte vista
 WOLF_EV, HUNT_EV, OTA_EV, MATE_EV, BALL_EV = 40, 41, 42, 43, 44    # (wolf_campo.rb: MGWolfHunt; Otacon, en su muerte; su Inteleon y su Poke Ball)
 
@@ -16,9 +19,15 @@ def campo_events
   ev = {}
   sx, sy = TBPS["snow"]                                            # la salida: delante de la puerta del pasillo, mirando abajo
   CPF["exit"].each_with_index { |(x, y), i| ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit TORRE_B_PASILLO, sx, sy + 1, 2 })]) }
-  (CPF["doors"].values + CPF["huts"].values).each_with_index do |(x, y, lv), i|   # (con la tarjeta: aun no hace falta; sin ella, el zumbido)
+  CPF["doors"].values.each_with_index do |(x, y, lv), i|          # (con la tarjeta: aun no hace falta; sin ella, el zumbido)
     ev[5 + i] = event(5 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { say "Todavía no hace falta entrar." }))])
   end
+  CASETAS.each_with_index do |(k, (map, *)), i|                     # las casetas: se abre, se entra y, dentro, el felpudo
+    x, y, lv = CPF["huts"][k]
+    ev[8 + i] = event(8 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { door_enter(map, *CASETA_IN, 8, animated: true) }))])
+  end
+  tx, ty = TRUCK_STOPS[CAMPO]                                      # el camion: se sube por su rampa (al chocar con ella, como en el Helipuerto)
+  ev[27] = event(27, "Camion", tx, ty - 1, [page(dir: 8, trigger: 1, list: cmds { script "MGTruck.board(#{CAMPO})"; door_enter 79, 4, 9, 8 })])
   ev[20] = item_ball(20, 26, 36, ":GREATBALL", 2)                 # (MGS1: municion, abajo a la izquierda, junto al pino)
   ev[21] = item_ball(21, 57, 36, ":GREATBALL", 2)                 # (MGS1: municion y una racion, abajo a la derecha)
   ev[22] = item_ball(22, 56, 36, ":HYPERPOTION")
@@ -211,4 +220,23 @@ def campo_wolf(ev)
     page(switch: SW_HUNT, self_sw: "A", list: found),
     page(trigger: 3, switch: SW_HUNT, self_sw: "E", list: wolf_death),
     page(switch: SW_WOLF_DONE)])
+end
+
+# Las casetas por dentro (mapas 111-114; tools/blocks/casetas_blocks.py): lo que guardan en MGS1 (municion -> Super Ball y Ultra Ball, racion ->
+# Hiperpocion, granada -> aturdidora), y la Caja de carton C en su maletin; la MT72 Alud, en la C. Se entra al felpudo y se sale pulsando
+# abajo desde el, delante de su puerta
+CASETA_IN = [4, 6]
+CASETAS = {
+  "a" => [111, [[2, 4, ":GREATBALL", 2], [7, 4, ":GREATBALL", 2], [3, 5, ":ULTRABALL", 1], [6, 5, ":ULTRABALL", 1]]],
+  "b" => [112, [[2, 4, ":HYPERPOTION", 1], [7, 4, ":HYPERPOTION", 1]]],
+  "c" => [113, [[3, 4, ":GREATBALL", 2], [6, 4, ":GREATBALL", 2], [2, 5, ":ULTRABALL", 1], [7, 5, ":ULTRABALL", 1], [4, 4, ":TM72", 1]]],
+  "d" => [114, [[2, 4, ":CHAFFGRENADE", 1], [7, 4, ":STUNGRENADE", 2]]]
+}
+def caseta_events(k)
+  map, items = CASETAS[k]; dx, dy, = CPF["huts"][k]
+  ev = {}
+  [[1, 4], [2, 5]].each { |id, x| ev[id] = event(id, "Salida", x, 7, [page(trigger: 1, list: cmds { door_exit CAMPO, dx, dy + 1, 2 })]) }
+  items.each_with_index { |(x, y, it, q), i| ev[10 + i] = item_ball(10 + i, x, y, it, q) }
+  (ev[20] = chest(20, 5, 2, map, ":CARDBOARDBOXC"); ev[21] = chest_side(21, 4, 2, map, 20)) if k == "b"   # (MGS1: la C.BOX C)
+  ev
 end

@@ -55,7 +55,8 @@ PARACHUTE = (58, 33)                                                            
 
 F = Floor(W, H); R = F.R
 F.paint(cells(0, 0, W - 1, H - 1), SNOW)                                         # todo nieve (lo de fuera, bajo el bosque)
-INSIDE = (YARD | GAPS_N) - OUT_SW | TRUCK_YARD | BAY
+HUT_PATHS = cells(58, 21, 61, 21) | cells(58, 29, 60, 29)                        # (hasta las puertas de las casetas de la derecha: dan fuera del recinto)
+INSIDE = (YARD | GAPS_N) - OUT_SW | TRUCK_YARD | BAY | HUT_PATHS
 DOOR_B = cells(GATE[0], H - 1, GATE[1], H - 1)                                    # (las casillas de su puerta: se pisan y se entra)
 # =============================== LO QUE SE DIBUJA, DE ATRAS ADELANTE ===============================
 # cada cosa, por la fila del suelo de lo mas al sur que tiene (lo de delante tapa a lo de detras): los edificios y las casetas (con sus

@@ -227,6 +227,34 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Weather = MGColdSnow,100
   BattleBack = heliport
   MapPosition = 0,12,5
+  #-------------------------------
+  [111]   # Snowfield Hut A (una caseta por dentro)
+  Name = Campo nevado
+  Outdoor = false
+  ShowArea = false
+  BattleBack = hangar
+  MapPosition = 0,12,5
+  #-------------------------------
+  [112]   # Snowfield Hut B (una caseta por dentro)
+  Name = Campo nevado
+  Outdoor = false
+  ShowArea = false
+  BattleBack = hangar
+  MapPosition = 0,12,5
+  #-------------------------------
+  [113]   # Snowfield Hut C (una caseta por dentro)
+  Name = Campo nevado
+  Outdoor = false
+  ShowArea = false
+  BattleBack = hangar
+  MapPosition = 0,12,5
+  #-------------------------------
+  [114]   # Snowfield Hut D (una caseta por dentro)
+  Name = Campo nevado
+  Outdoor = false
+  ShowArea = false
+  BattleBack = hangar
+  MapPosition = 0,12,5
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -687,6 +715,15 @@ wr("items.txt", add(items, <<~T))
   FieldUse = Direct
   Flags = KeyItem
   Description = Otra caja de cartón, de las del almacén. Si te metes dentro y no te mueves, los guardias no te ven. Úsala otra vez para salir.
+  #-------------------------------
+  [CARDBOARDBOXC]
+  Name = Caja de cartón C
+  NamePlural = Cajas de cartón C
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = La caja de cartón de las casetas del campo nevado. Metido en ella en el camión, te lleva hasta allí. Úsala otra vez para salir.
   #-------------------------------
   [CHAFFGRENADE]
   Name = Granada chaff

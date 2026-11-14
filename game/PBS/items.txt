@@ -6729,6 +6729,15 @@ FieldUse = Direct
 Flags = KeyItem
 Description = Otra caja de cartón, de las del almacén. Si te metes dentro y no te mueves, los guardias no te ven. Úsala otra vez para salir.
 #-------------------------------
+[CARDBOARDBOXC]
+Name = Caja de cartón C
+NamePlural = Cajas de cartón C
+Pocket = 8
+Price = 0
+FieldUse = Direct
+Flags = KeyItem
+Description = La caja de cartón de las casetas del campo nevado. Metido en ella en el camión, te lleva hasta allí. Úsala otra vez para salir.
+#-------------------------------
 [CHAFFGRENADE]
 Name = Granada chaff
 NamePlural = Granadas chaff

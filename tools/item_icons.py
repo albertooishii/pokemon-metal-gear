@@ -48,7 +48,7 @@ def box(letter, x0=3, y0=6, x1=20, y1=20):                                      
     return dr
 LETTERS = {"A": [".##.", "#..#", "####", "#..#", "#..#"], "B": ["###.", "#..#", "###.", "#..#", "###."],
            "C": [".###", "#...", "#...", "#...", ".###"]}
-icon("CARDBOARDBOXA", box("A")); icon("CARDBOARDBOXB", box("B"))
+icon("CARDBOARDBOXA", box("A")); icon("CARDBOARDBOXB", box("B")); icon("CARDBOARDBOXC", box("C"))
 
 # Llave PAL (MGS1): tarjeta "Permissive Action Link Key" en gris muy oscuro con su emblema y su franja de color (referencias/llaves_pal.png).
 # La misma llave cambia con la temperatura: normal (amarilla), caliente (roja) y fria (azul)

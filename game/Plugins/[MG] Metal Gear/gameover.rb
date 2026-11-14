@@ -12,7 +12,7 @@ module MGZone
     103 => [5, 33, 2]     # Tejado de la Torre A: delante de la puerta de su caseta
   }
   # Salas dentro de una zona (almacenes, camion, carpa): al volver de ellas no cambia la entrada de la zona
-  ROOMS = [79, 80, 81, 107]
+  ROOMS = [79, 80, 81, 107, 111, 112, 113, 114]
   module_function
 
   def entrance(map_id = $game_map.map_id)

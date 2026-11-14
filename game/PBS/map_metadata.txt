@@ -613,3 +613,31 @@ ShowArea = true
 Weather = MGColdSnow,100
 BattleBack = heliport
 MapPosition = 0,12,5
+#-------------------------------
+[111]   # Snowfield Hut A (una caseta por dentro)
+Name = Campo nevado
+Outdoor = false
+ShowArea = false
+BattleBack = hangar
+MapPosition = 0,12,5
+#-------------------------------
+[112]   # Snowfield Hut B (una caseta por dentro)
+Name = Campo nevado
+Outdoor = false
+ShowArea = false
+BattleBack = hangar
+MapPosition = 0,12,5
+#-------------------------------
+[113]   # Snowfield Hut C (una caseta por dentro)
+Name = Campo nevado
+Outdoor = false
+ShowArea = false
+BattleBack = hangar
+MapPosition = 0,12,5
+#-------------------------------
+[114]   # Snowfield Hut D (una caseta por dentro)
+Name = Campo nevado
+Outdoor = false
+ShowArea = false
+BattleBack = hangar
+MapPosition = 0,12,5

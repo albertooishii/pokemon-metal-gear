@@ -277,7 +277,48 @@ module MGPause
                    "Me dirijo hacia tu posición. ¿Puedes tranquilizarte?",
                    "Snake: Estoy tranquilo. Pero no sé cómo matar el tiempo.",
                    "De acuerdo. Estaré ahí en cuanto pueda."]
-  STORY_CALLS = TOWER_CALLS + [
+  # El campo nevado (MGS1, los textos del juego: cd1_radio.txt): cazando a Sniper Wolf y, vencida, la charla de los kurdos y la de Miller
+  # (wolf_campo.rb: MGWolfHunt). Delante de las demas: si no, el Coronel seguia mandando a escalar la Torre de Comunicaciones
+  CAMPO_CALLS = [
+    [-> { $game_map&.map_id == MGWolfHunt::MAP && $game_switches[MGWolfHunt::SW_DONE] }, {
+      campbell: [["Por lo visto Wolf ha caído. Ahora vaya corriendo a la base subterránea de Metal Gear.",
+                  "Es una pena. No deberíamos haber abandonado a los kurdos tras la Guerra del Golfo...",
+                  "Snake: Escuche. No somos responsables de sus actos. Cada uno decide su destino, al margen de donde haya nacido.",
+                  "Snake: Palabras como destino, karma... son solo una triste excusa para renunciar...",
+                  "Naomi: No estoy de acuerdo, Snake. Si ella no hubiese nacido en medio de la guerra, quizás hubiese sido mucho más feliz.",
+                  "Naomi: Y no se hubiera convertido en una asesina..."],
+                 ["Snake, ¡dese prisa y vaya a la base subterránea de Metal Gear! La entrada debe de estar en la parte de atrás del Campo de Nieve."]],
+      miller: [["Así que venció a Wolf, eh. Fue una estúpida al usar las mismas tácticas que en su primer encuentro.",
+                "Pero recuerde: no baje la guardia hasta que haya confirmado una muerte."],
+               ["Snake: Master, usted y yo... no somos nada más que perros, ¿no?",
+                "No hable así, Snake. No deje que Sniper Wolf le amargue con palabras.",
+                "Mire. No hay ningún soldado vivo que no se cuestione a sí mismo. Y si lo hay, no es más que un simple asesino.",
+                "Pero alguien como Wolf... un soldado que no busca nada más que su propia muerte tampoco es bueno para nadie.",
+                "Una vez empezó a buscar la muerte, fue el fin.",
+                "Así es como acabará usted, Snake..."]],
+      otacon: ["La entrada a la base subterránea de mantenimiento está al norte del Campo de Nieve.", "...Estaré vigilando, Snake..."] }],
+    [-> { $game_map&.map_id == MGWolfHunt::MAP }, {
+      campbell: [["Por lo visto el tiempo empeora por momentos. Utilice los prismáticos.",
+                  "Snake, Wolf está escondida en ese Campo de Nieve. Primero tendrá que descubrir dónde está."],
+                 ["Aquí el frío es intenso, Snake. Si no se da prisa, sus raciones se congelarán.",
+                  "Una manera de evitar que las raciones se congelen es mantenerlas cerca de su cuerpo cubriéndolas."],
+                 ["Naomi: El tranquilizante que utiliza Wolf es diazepán.",
+                  "Naomi: Una droga contra la ansiedad. Tiene un gran efecto en el sistema nervioso central y se usa como droga psicotrópica.",
+                  "Snake: ¿Y cómo consigue que paren de temblar las manos?",
+                  "Naomi: Los ansiolíticos también sirven para relajar los músculos."]],
+      miller: [["¿Está en el campo nevado? Esa hierba alta es de Snover: en invierno bajan de las montañas y se quedan tan quietos que parecen pinos pequeños.",   # (sus
+                "Los Piloswine no ven nada con tanto pelo: se guían por el olfato. Y no deje nada a la vista: los Sneasel trepan a los pinos con sus garras para robar huevos de los nidos."],   #   salvajes)
+               ["Cuando la temperatura baja a menos 30 o menos 40 grados, la niebla se congela. Y entonces la humedad del aire se congela también.",
+                "Parece muy bonito, pero limitará severamente su visión. Tenga cuidado."],
+               ["Kipling, un poeta inglés que obtuvo el premio Nobel, dijo que una vez se superan los 65 grados norte, se está más allá de la protección divina y la ley humana.",
+                "Para sobrevivir en esos entornos, hay que ser lo bastante fuerte como para no confiar ni en Dios ni en nadie."],
+               ["En este frío, más del 70% del calor del cuerpo se pierde por la cabeza. Use algún tipo de sombrero.",
+                "Snake: Los odio. ¿Servirá un pañuelo?",
+                "Bueno, supongo que es mejor que nada."],
+               ["Es fácil deshidratarse a temperaturas bajo cero. Asegúrese de recuperar sus fluidos.",
+                "Pero ni se le ocurra comer nieve. De esa manera congelaría el estómago, y su temperatura corporal descendería.",
+                "Derrita siempre la nieve y luego hiérvala antes de beberla."]] }]]
+  STORY_CALLS = CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
     [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja

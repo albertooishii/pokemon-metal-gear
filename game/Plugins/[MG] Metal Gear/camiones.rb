@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: el camion y las cajas de carton (MGS1). Hay un solo camion por dentro (mapa TRUCK), que puede estar en el
 # Helipuerto o en el Almacen de Cabezas Nucleares (PLACES; se apunta al subir por su rampa, MGTruck.board, y por ahi se baja). Su
 # carga depende de donde se subio Snake (la de cada sitio: el interruptor CARGO, tools/truck_events.rb; viajando no cambia). Cada
-# caja lleva escrito su destino: A, el Helipuerto; B, el Almacen (C, el campo nevado, cuando exista). Dentro del camion, metido en la
+# caja lleva escrito su destino: A, el Helipuerto; B, el Almacen; C, el campo nevado. Dentro del camion, metido en la
 # caja de otro destino y quieto un rato, un soldado sube a la cabina y lo lleva hasta alli: Snake sigue en el mismo sitio y, al bajar,
 # esta en el otro. Y fuera, metido en una caja cerca del camion, si un guardia de ronda la ve o se topa con ella, la coge y la sube al
 # camion (ahi, en la caja y quieto, ni pegado a el le descubre: MGTruck.loading?, sigilo.rb).
@@ -11,7 +11,8 @@
 module MGTruck
   TRUCK = 79                                                        # el camion por dentro (tools/truck_events.rb)
   PLACES = { 77 => [:CARDBOARDBOXA, 21, 16, [16, 7, 26, 19]],       # donde puede estar => la caja que lleva hasta alli, la casilla al pie
-             92 => [:CARDBOARDBOXB, 31, 20, [27, 11, 36, 27]] }     #   de su rampa (la de bajar) y la zona en la que un guardia sube la caja:
+             92 => [:CARDBOARDBOXB, 31, 20, [27, 11, 36, 27]],      #   de su rampa (la de bajar) y la zona en la que un guardia sube la caja:
+             110 => [:CARDBOARDBOXC, 19, 30, [15, 22, 23, 31]] }    #   (en el campo nevado no hay guardias)
   #                                                                   en el Helipuerto, a 4 casillas o menos del camion (tools/layout_heli.py
   #                                                                   TRUCK); en el almacen, todo el pasillo del camion, el de la ronda del
   #                                                                   soldado que le da vueltas (almacen_blocks.py LANE, almacen_events.rb)
@@ -21,6 +22,7 @@ module MGTruck
   #                                                                   vueltas al camion la encuentra siempre)
   DRIVE_WAIT = 3.0                                                  # segundos quieto en la caja para que arranque
   CARGO = 196                                                       # Snake se ha subido en el almacen: su carga (si no, la del Helipuerto)
+  CARGO_C = 231                                                     # ...o en el campo nevado: sin carga
   module_function
 
   def busy? = @busy
@@ -28,7 +30,7 @@ module MGTruck
   def at = $PokemonGlobal.mg_truck_at || 77
   def board(place)                                                  # (subiendo por la rampa, o en la caja que sube un guardia)
     $PokemonGlobal.mg_truck_at = place
-    $game_switches[CARGO] = place == 92; $game_map.need_refresh = true
+    $game_switches[CARGO] = place == 92; $game_switches[CARGO_C] = place == 110; $game_map.need_refresh = true
   end
   def place(map_id) = map_id == TRUCK ? at : map_id                 # (dentro del camion, el sitio donde esta: su alerta, sus llamadas)
   def near?(p, (x0, y0, x1, y1)) = p.x.between?(x0, x1) && p.y.between?(y0, y1)
