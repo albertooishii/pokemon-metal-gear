@@ -5,6 +5,7 @@
 #===============================================================================
 module PBDayNight
   NIGHT_TONE = Tone.new(-45, -40, 0, 35)               # noche fria y natural (la de Essentials tira a morado)
+  DARKER = { 110 => Tone.new(-110, -100, -35, 55) }   # donde no hay focos ni nada que alumbre (el campo nevado): noche cerrada
   class << self
     # fuera (mapas Outdoor), de noche; dentro de los edificios cuenta como de dia (con luz): asi las evoluciones de dia y de noche
     # (Riolu, Eevee...) se pueden hacer, segun donde se suba de nivel
@@ -14,8 +15,9 @@ module PBDayNight
     def isMorning?(_time = nil) = false
     def isAfternoon?(_time = nil) = !outdoor?
     def isEvening?(_time = nil) = false
-    def getToneInternal = (@cachedTone = NIGHT_TONE)
-    def getTone = NIGHT_TONE
+    def night_tone = DARKER[$game_map&.map_id] || NIGHT_TONE
+    def getToneInternal = (@cachedTone = night_tone)
+    def getTone = night_tone
   end
 end
 

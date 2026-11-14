@@ -46,6 +46,9 @@ RIDGES = [(20, 24, 22), (25, 29, 21), (30, 33, 22), (34, 37, 21), (38, 41, 20), 
 GRASS = cells(25, 28, 31, 31) | cells(43, 21, 48, 23) | cells(6, 22, 7, 27)      # hierba alta nevada (salvajes)
 PINES = [(13, 17), (16, 17), (19, 17), (24, 17), (27, 18), (30, 16), (42, 16), (46, 16), (49, 17), (52, 16), (55, 15), (13, 20),
          (55, 26), (50, 29), (52, 29), (28, 36)]                                # los del recinto (tronco: abajo a la izquierda)
+PINES += [(x, 26) for x in (24, 27, 30, 33, 39, 42, 45, 48, 51)] + [(x, 32) for x in (34, 41, 44, 47, 50)]   # y dos hileras de mas (el autor,
+                                                                                  #   16-nov-2026: a Wolf se la busca de cerca, entre arboles;
+                                                                                  #   el hueco de en medio, el camino de la llegada)
 WOLF = [(42, 15), (16, 16), (47, 11)]                                           # sus escondites (tras su pino) y, el tercero, acorralada
 PARACHUTE = (58, 33)                                                              # el pino del paracaidas: fuera, al borde del bosque, bajo la caseta de abajo
                                                                                   #   a la derecha (desde el campo se ve)

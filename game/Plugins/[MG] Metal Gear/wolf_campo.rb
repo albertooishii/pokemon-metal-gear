@@ -5,8 +5,9 @@
 # un pino, una loma, una caseta, el camion...), el punto rojo se le queda encima (el de MGWolf, wolf.rb) y el Inteleon dispara (Disparo
 # Certero): cada disparo quita 1/6 de los PS de todo el equipo; sin nadie en pie, GAME OVER y otra vez desde la puerta de la torre. La
 # delatan el haz, su vaho de cerca y las Gafas termicas (escondidos no se los ve: la copa del pino es estrecha arriba y asomaba la cabeza;
-# con las gafas, en rojo, a traves del pino; acorralada, a la vista). Al llegar a su lado (FOUND)
-# huye a otro escondite, con el Inteleon corriendo detras, dejando huellas; a la tercera,
+# con las gafas, en rojo, a traves del pino; acorralada, a la vista). Para atraparla hay que llegar a su lado y pulsar el boton A (como
+# al golpear a Mantis: el aviso abajo, MGHint); de cerca (CLOSE) ya no dispara. Huye a otro escondite, con el Inteleon corriendo
+# detras, dejando huellas; a la tercera,
 # acorralada ante la puerta de la base: el combate (el evento "Caza", su pagina A). Arriba, las barras de MGS1: la vida del equipo y la
 # de Wolf (el minijuego la deja a la mitad: lo demas, el combate). Duel; las puertas, bloqueadas (MGBossLock); sin salvajes (MGWild).
 #===============================================================================
@@ -15,9 +16,10 @@ module MGWolfHunt
   SIDE = 1                                        # (el Inteleon, a su derecha)
   SPOTS = [[42, 15], [16, 16], [47, 11]]          # sus escondites (tools/blocks/campo_blocks.py WOLF): tras su pino; el ultimo, acorralada
   SW_ON, SW_DONE = 229, 230                       # la caza (desde la escena de entrada); Wolf, vencida y su muerte vista
-  AIM = 1.6..2.4                                  # segundos con el punto encima antes del disparo (al azar: nunca igual)
-  RELOAD = 1.2..2.0                               # tras disparar o cambiar de escondite, sin apuntar
-  FOUND = 2                                       # a esa distancia (casillas, la mayor de las dos), descubierta
+  AIM = 2.8..3.8                                  # segundos con el punto encima antes del disparo (al azar: nunca igual; andando, la mitad de
+  #                                                 rapido: le cuesta mas seguirle)
+  RELOAD = 3.5..5.0                               # tras disparar o cambiar de escondite, sin apuntar
+  CLOSE = 3                                       # a esa distancia (casillas, la mayor de las dos), ya no dispara: se esconde
   NEAR = 5                                        # de cerca, se le ve el vaho
   HIT = 1.0 / 6
   BEAM = Color.new(255, 50, 40, 110)              # el haz de la mira, en la ventisca
@@ -55,7 +57,19 @@ module MGWolfHunt
 
   def stop_fx
     MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
-    @bars&.hide
+    @bars&.hide; MGHint.show(nil) if @hint; @hint = false
+  end
+
+  # al lado de ella o de su Inteleon (y quieto): se la puede atrapar con A
+  def target?
+    p = $game_player
+    !p.moving? && pair.any? { |e| (p.x - e.x).abs <= 1 && (p.y - e.y).abs <= 1 }
+  end
+  def catch
+    return if @busy || !target?
+    w = wolf; p = $game_player
+    p.turn_generic(w.x > p.x ? 6 : w.x < p.x ? 4 : w.y > p.y ? 2 : 8)
+    found
   end
 
   # lo que tapa: lo que no se pisa en ninguna direccion (pinos, lomas, casetas, edificios, el camion, muros; no la hierba ni las vigas)
@@ -97,18 +111,20 @@ module MGWolfHunt
     goggles = MGMines.goggles?
     pair.each { |e| e.instance_variable_set(:@always_on_top, goggles) }     # (con las Gafas termicas, se los ve a traves del pino)
     bars
-    return MGWolf.hide_dot if @busy || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu
+    idle = !@busy && !pbMapInterpreterRunning? && !$game_temp.message_window_showing && !$game_temp.in_menu
+    (MGHint.show(idle && target? ? ["boton_a", _INTL("Atrapar")] : nil); @hint = true)
+    return MGWolf.hide_dot if !idle
     pair.each { |e| e.opacity = goggles || cornered? ? 255 : 0 }
     dist = [(p.x - w.x).abs, (p.y - w.y).abs].max
     breath if dist <= NEAR
-    return found if dist <= FOUND
-    return (@beam.visible = false if @beam && !@beam.disposed?) if now < (@next || 0)
+    return (@t0 = nil; MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?) if dist <= CLOSE || now < (@next || 0)
     if (c = cover(p.x, p.y))                                                # a cubierto: el haz, contra lo que le tapa; no dispara
       @t0 = nil; MGWolf.hide_dot
       sx, sy = MGMoveAnim.tile_screen(*c)
       return beam(sx + (Math.sin(now * 2.3) * 9).round, sy - 16 + (Math.cos(now * 1.7) * 5).round)
     end
     @t0 ||= now; @aim ||= rand(AIM)                                         # al descubierto: el punto se le pone encima y, al rato, el disparo
+    @t0 += Graphics.delta / 2.0 if p.moving?                                # (andando, a la mitad)
     k = (now - @t0) / @aim
     MGWolf.place(p, (1 - Math.cos(k * Math::PI * 4)) / 2)
     beam(p.screen_x, p.screen_y - 18)
@@ -134,9 +150,9 @@ module MGWolfHunt
     pbStartOver(true)
   end
 
-  # descubierta: el evento de la Caza (huye o, acorralada, el combate)
+  # atrapada: el evento de la Caza (huye o, acorralada, el combate)
   def found
-    @busy = true; MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?
+    @busy = true; MGWolf.hide_dot; @beam.visible = false if @beam && !@beam.disposed?; MGHint.show(nil)
     $game_map.events[HUNT_EV].start
   end
 
@@ -169,6 +185,14 @@ class Game_Map
   def setup(map_id)
     MGWolfHunt.reset if map_id == MGWolfHunt::MAP
     __mg_hunt_setup(map_id)
+  end
+end
+
+class Game_Player
+  alias __mg_hunt_update update unless method_defined?(:__mg_hunt_update) || private_method_defined?(:__mg_hunt_update)
+  def update
+    MGWolfHunt.catch if Input.trigger?(Input::USE) && MGWolfHunt.active? && !pbMapInterpreterRunning?
+    __mg_hunt_update
   end
 end
 

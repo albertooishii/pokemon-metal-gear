@@ -22,7 +22,7 @@ def campo_events
   ev[21] = item_ball(21, 57, 36, ":GREATBALL", 2)                 # (MGS1: municion y una racion, abajo a la derecha)
   ev[22] = item_ball(22, 56, 36, ":HYPERPOTION")
   ev[23] = item_ball(23, 12, 21, ":PARALYZEHEAL")                 # (MGS1: Diazepam, entre las casetas de la izquierda)
-  ev[24] = buried_item(24, 45, 31, ":TM14")                       # la MT14 Ventisca, enterrada en la nieve (gafas termicas, detector)
+  ev[24] = buried_item(24, 36, 30, ":TM14")                       # la MT14 Ventisca, enterrada en la nieve (gafas termicas, detector)
   ev[25] = item_ball(25, CPF["wolf"][2][0], CPF["wolf"][2][1] + 1, ":TM13", 1, switch: SW_WOLF_DONE)   # (su premio, la MT13 Rayo Hielo: en la
                                                                    #   nieve donde cae)
   campo_wolf(ev)
