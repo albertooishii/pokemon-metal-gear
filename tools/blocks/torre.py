@@ -85,13 +85,14 @@ def bottom_wall(F, x0=0, x1=None, y=17):                                        
     R(X0, y * A, X1, y * A + 7, "#3e4950"); R(X0, y * A, X1, y * A + 2, "#5a6770"); R(X0, y * A + 6, X1, y * A + 7, "#262d33")
     F.blocked |= cells(x0, y, x1, y)
 
-def exit_bottom(F, xs, y=17):
+def exit_bottom(F, xs, y=17, mat=True):
     """la salida al exterior como en Pokemon, por el muro de abajo (xs: sus columnas, dos; y: la fila del muro): el hueco, que se pierde en
-    lo oscuro, y su felpudo, mitad dentro y mitad en el hueco (como el de las salas del Hangar). Se sale pulsando abajo desde el felpudo"""
+    lo oscuro, y su felpudo, mitad dentro y mitad en el hueco (como el de las salas del Hangar). Se sale pulsando abajo desde el felpudo
+    (mat=False: a otra sala de dentro, sin felpudo)"""
     R = F.R; X0, X1 = xs[0] * A, (xs[-1] + 1) * A
     F.obj.paste((0, 0, 0, 0), (X0, y * A, X1, (y + 1) * A))
     for k in range(A): R(X0, y * A + k, X1, y * A + k + 1, lerp("#2a3236", "#0b0e12", k / (A - 1)))
-    Room.mat(F, X0 + 1, (y - 1) * A + 8, X1 - 1, y * A + 8)
+    if mat: Room.mat(F, X0 + 1, (y - 1) * A + 8, X1 - 1, y * A + 8)
 
 def cast_on(F, floor):                                                           # las sombras de las barandillas, en el suelo que se pisa
     ground = np.zeros((F.AH, F.AW), bool)

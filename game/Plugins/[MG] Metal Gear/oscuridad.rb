@@ -3,7 +3,8 @@
 # circulo de luz alrededor de Snake, la que entra por las rejillas, las bocas y los huecos, y con las gafas de vision nocturna
 # puestas se ve todo (en el verde de la vision nocturna, minas.rb).
 #===============================================================================
-Settings::OPACITY_DARK_MAP_BY_ID[98] = 238                              # (la Cueva, mas oscura donde no hay luz; los conductos, como estaban)
+[98, 108, 109].each { |m| Settings::OPACITY_DARK_MAP_BY_ID[m] = 238 }  # (la Cueva, mas oscura donde no hay luz, y la planta baja de la Torre B
+                                                                        #   y su pasillo, igual; los conductos, como estaban)
 
 class DarknessSprite
   LIGHTS = /^(Rejilla|Boca|Hueco|Linterna)/                              # (eventos por los que entra luz; las linternas de la Cueva)

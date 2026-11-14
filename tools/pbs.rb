@@ -204,10 +204,19 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   MapPosition = 0,12,6
   #-------------------------------
-  [108]   # Comm Tower B Base
+  [108]   # Comm Tower B Base (sin luz: la oscuridad de la Cueva)
   Name = Torre de comunicaciones B
   Outdoor = false
   ShowArea = true
+  DarkMap = true
+  BattleBack = torre
+  MapPosition = 0,12,6
+  #-------------------------------
+  [109]   # Comm Tower B Passage (el pasillo al campo nevado, sin luz)
+  Name = Torre de comunicaciones B
+  Outdoor = false
+  ShowArea = false
+  DarkMap = true
   BattleBack = torre
   MapPosition = 0,12,6
 T
@@ -470,21 +479,21 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = ¿Al tejado? Allí arriba no tienes adónde ir.
   Pokemon = ELECTABUZZ,31
   #-------------------------------
-  [GENOMESOLDIER,Eta]
+  [GENOMESOLDIER,Alfa 2]
   LoseText = ¿Cómo... nos has visto?
   Pokemon = KECLEON,34
   #-------------------------------
-  [GENOMESOLDIER,Omicron]
+  [GENOMESOLDIER,Bravo 2]
   LoseText = Era un camuflaje perfecto...
   Pokemon = ZORUA,29
   Pokemon = HAUNTER,33
   #-------------------------------
-  [GENOMESOLDIER,Koppa]
+  [GENOMESOLDIER,Charlie 2]
   LoseText = Ni siendo invisibles...
   Pokemon = NINJASK,33
   Pokemon = SABLEYE,33
   #-------------------------------
-  [GENOMESOLDIER,Sampi]
+  [GENOMESOLDIER,Delta 2]
   LoseText = Sigue, Snake... En el campo nevado te espera ella.
   Pokemon = MIMIKYU,34
   #-------------------------------
@@ -601,6 +610,22 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       20,ELEKID,29,31
       20,MAGNETON,31,32
       5,ROTOM,31
+  #-------------------------------
+  [108] # Comm Tower B Base (la planta baja, sin luz: salvajes de lo oscuro y del frio del campo nevado, que se ven por el mapa; Absol, el raro)
+  Cave,8
+      30,GOLBAT,31,33
+      25,SNEASEL,31,33
+      20,MURKROW,31,33
+      20,SNORUNT,31,32
+      5,ABSOL,33
+  #-------------------------------
+  [109] # Comm Tower B Passage (el pasillo al campo nevado: los mismos)
+  Cave,8
+      30,GOLBAT,31,33
+      25,SNEASEL,31,33
+      20,MURKROW,31,33
+      20,SNORUNT,31,32
+      5,ABSOL,33
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas

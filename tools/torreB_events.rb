@@ -21,8 +21,9 @@
 #     ("¿Eh?"); se baja a la planta baja y, en el viaje, Otacon llama (los cinco prototipos de camuflaje optico, faltan cuatro; el
 #     ascensor, retenido; 300 kilos) y aparecen los cuatro soldados con camuflaje: dos combates dobles seguidos, sin curar entre uno y otro
 #     (casi transparentes tambien en el combate: MGGenome.camo, variantes.rb). Caen y, como en MGS1, se desvanecen; abajo se abre la puerta.
-#   - La planta baja (mapa 108, torreb_base): el ascensor, la escalera que sube destrozada y, abajo, la salida al campo nevado (cerrada
-#     por ahora: el campo nevado aun no existe).
+#   - La planta baja (mapa 108, torreb_base): el ascensor, la escalera que sube destrozada y, abajo, el hueco al pasillo (mapa 109,
+#     torreb_pasillo), en U como en MGS1, hasta la puerta del campo nevado (cerrada por ahora: el campo nevado aun no existe). Los dos,
+#     sin luz (la oscuridad de la Cueva) y con salvajes que se ven por el mapa.
 require_relative "torreA_events"          # stairs_to, climb, TORRE_TEJADO, FACHADA, TAT, TAF, TORRE_B, TORRE_B_PISOS, TBP, TBF
 SW_TB_STAIRS = 221                                               # la escalera destrozada del 1, vista (al volver, la escena de Otacon)
 SW_TB_OTACON = 222                                               # Otacon se ha quedado a arreglar el ascensor (ya se sube por la escalera)
@@ -36,6 +37,8 @@ TORRE_B_CARPA = 107                                              # la carpa medi
 TORRE_B_BASE = 108                                               # la planta baja (tools/blocks/torreB_blocks.py: torreb_base)
 SW_TB_AMBUSH = 228                                               # los cuatro soldados con camuflaje del ascensor, vencidos
 TBB = JSON.parse(File.read("work/blocks/torreb_base_points.json"))
+TORRE_B_PASILLO = 109                                            # el pasillo al campo nevado (torreb_pasillo)
+TBPS = JSON.parse(File.read("work/blocks/torreb_pasillo_points.json"))
 CAMO = 70                                                        # los soldados con camuflaje optico, en el mapa (casi transparentes)
 TB_ITEMS = { 1 => [[19, 16, ":TM57", 1], [1, 16, ":REVIVE", 1]],     # objetos de cada piso (x, y en el piso, objeto, cantidad), en rincones que no
              2 => [[1, 16, ":HYPERPOTION", 1]],                      #   cortan el paso (docs/objetos.md: la MT57 en lo hondo, la 43 en el 4); en el
@@ -254,12 +257,12 @@ def lift_ambush(ev, lx, ly)
       script "$game_player.turn_left"                             # (hacia el que ha hablado)
       wait 10
       script "pbSEStop; MGGenome.battle = 'interior'; MGGenome.camo = true"   # (de interior y, en el combate, casi transparentes)
-      battle.(35, 36, "Eta", "Omicron", proc {
+      battle.(35, 36, "Alfa 2", "Bravo 2", proc {
         wait 10
         script "MGTalkHop.hop(37)"
         say "Soldado: ¡Aún quedamos nosotros!"                    # (y el otro combate, seguido: sin curar)
       })
-      battle.(37, 38, "Koppa", "Sampi", proc {})
+      battle.(37, 38, "Charlie 2", "Delta 2", proc {})
       script "MGGenome.battle = nil; $game_switches[#{SW_TB_AMBUSH}] = true"
       wait 20
       script "MGElevator.ride; MGElevator.arrive"                 # (y sigue bajando)
@@ -320,15 +323,30 @@ def torreb_carpa_events
 end
 
 # La planta baja (mapa 108; MGS1: aqui baja el ascensor tras la emboscada): el ascensor (el de la cabina de reja), la escalera que sube,
-# destrozada, y la salida al campo nevado, cerrada por ahora
+# destrozada, y abajo, el hueco al pasillo del campo nevado. Sin luz (la oscuridad de la Cueva) y con salvajes
 def torreb_base_events
   ev = {}
   cx, cy = TBB["cabin"]
   lift_events(ev, [1, 2, 3, 4], cx, cy, TBB["button"], door: "door_lift_malla")
-  TBB["exit"].each_with_index do |(x, y), i|                      # (se sale pulsando abajo desde el felpudo)
-    ev[5 + i] = event(5 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { say "Todavía no hace falta salir al campo nevado." })])
+  TBB["exit"].each_with_index do |(x, y), i|                      # (se sale pulsando abajo desde la ultima fila: al pasillo, por su hueco de arriba)
+    ex, ey = TBPS["entry"][i]
+    ev[5 + i] = event(5 + i, "Salida", x, y + 1, [page(trigger: 1, list: cmds { door_exit TORRE_B_PASILLO, ex, ey + 1, 2 })])
   end
   TBB["up"].each_with_index { |(x, y), i| ev[7 + i] = event(7 + i, "Escalera rota", x, y, [page(list: cmds { say "La escalera está destrozada. Por aquí no se puede subir." })]) }
   TBB["balls"].each_with_index { |(x, y, it), i| ev[10 + i] = item_ball(10 + i, x, y, it) }   # (MGS1: municion y raciones)
+  ev
+end
+
+# El pasillo al campo nevado (mapa 109; MGS1): de la planta baja, por el hueco de arriba del ramal de la derecha; la puerta doble del campo
+# nevado, arriba a la izquierda, cerrada por ahora (el campo nevado aun no existe). Sin luz y con salvajes, como la planta baja
+def torreb_pasillo_events
+  ev = {}
+  TBPS["entry"].each_with_index do |(x, y), i|                    # (se entra andando por el hueco: a la ultima fila de la planta baja)
+    bx, by = TBB["exit"][i]
+    ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit TORRE_B_BASE, bx, by, 8 })])
+  end
+  shut = cmds { say "Es la puerta del campo nevado. Todavía no hace falta salir." }
+  TBPS["snow"].zip(%w[door_b1_l door_b1_r]).each_with_index { |((x, y), g), i| ev[3 + i] = event(3 + i, "Puerta", x, y, [page(graphic: g, dir: 2, list: shut)]) }
+  TBPS["balls"].each_with_index { |(x, y, it), i| ev[10 + i] = item_ball(10 + i, x, y, it) }
   ev
 end

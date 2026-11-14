@@ -28,7 +28,7 @@ module MGRadar
   # STATIC), el pasillo de los soldados muertos del laboratorio, mientras el Ninja anda cerca (de la matanza a vencerle), la Cueva
   # entera y la Torre B por dentro: su planta de la pasarela, sus pisos y su carpa (MGS1: JAMMING; en su azotea se ve al Hind)
   JAMMED = { 89 => ->(_x, _y) { true }, 98 => ->(_x, _y) { true }, 99 => ->(_x, _y) { true },
-             105 => ->(_x, _y) { true }, 106 => ->(_x, _y) { true }, 107 => ->(_x, _y) { true }, 108 => ->(_x, _y) { true },
+             105 => ->(_x, _y) { true }, 106 => ->(_x, _y) { true }, 107 => ->(_x, _y) { true }, 108 => ->(_x, _y) { true }, 109 => ->(_x, _y) { true },
              95 => ->(x, y) { $game_switches[154] && !$game_switches[169] && MGPause::B2_DEAD.call(x, y) } }
   STATIC = [89]
   def jammed? = !!JAMMED[$game_map.map_id]&.call($game_player.x, $game_player.y)

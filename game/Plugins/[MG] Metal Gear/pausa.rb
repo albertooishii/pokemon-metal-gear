@@ -145,7 +145,7 @@ module MGPause
   # la Torre B (la planta de la pasarela, los pisos y la carpa), hasta la azotea (los textos del juego, cd1_radio.txt): sin el Stinger, que vaya a por
   # el; con el, que vea que pasa abajo; tras la escalera destrozada, que suba; y tras Otacon (que se queda con el ascensor), Liquid le espera arriba.
   # Nastasha, segun lleve el Stinger o no
-  TOWER_B = [105, 106, 107, 108]
+  TOWER_B = [105, 106, 107, 108, 109]
   def self.tower_b? = TOWER_B.include?($game_map&.map_id) || (MGRoof::MAP == $game_map&.map_id && $game_player.y < MGRoof::B_EDGE)   # (y su azotea)
   NEED_SAM = ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."]
   STINGER_CHANCE = ["Tienes misiles Stinger. Ahora al menos tienes una oportunidad contra el Hind...",
@@ -160,7 +160,7 @@ module MGPause
                    "Umm... bueno verás... eh... te lo digo cuando te vea... chao.",
                    "Snake: ¡Eh, un momento!"]
   TOWER_B_CALLS = [
-    [-> { $game_map&.map_id == 108 }, {                                 # (la planta baja, tras la emboscada del ascensor: fuera, el campo nevado)
+    [-> { [108, 109].include?($game_map&.map_id) }, {                   # (la planta baja y el pasillo, tras la emboscada del ascensor: el campo nevado)
       otacon: ["Snake: Otacon, ¿en qué dirección está la base subterránea?",
                "En el campo de nieve al norte de la Torre B. La puerta es Seguridad nivel 6.",
                "El tiempo es horrible. Cuidado, no vayas a perderte ahí fuera.",

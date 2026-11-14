@@ -127,6 +127,22 @@ class Room:
             self.O(bx0, Y0, bx1, Y1, "#263537")
         self.shadow(X0, Y1, X1)
         self.block(x, y, w, 2); self.high |= {(x + i, y - 1) for i in range(w)}   # (la tapa sube 12 px sobre su casilla: solo esa fila)
+    def cardboard(self, x, y, w, cols=2):                                              # cajas de carton (MGS1), como las de acero: columnas de dos,
+        R = self.R; X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 1; CW = (X1 - X0 - 2 * (cols - 1)) // cols   #   apiladas, con su cinta y
+        FH = 17; FT = Y1 - 2 * FH; Y0 = FT - 9                                                      #   un sello en el frente
+        for c in range(cols):
+            bx0 = X0 + c * (CW + 2); bx1 = bx0 + CW; mx = (bx0 + bx1) // 2
+            R(bx0, Y0, bx1, FT, "#c49a62"); R(bx0, Y0, bx1, Y0 + 1, "#dcb882"); R(mx - 2, Y0, mx + 2, FT, "#d8c8a2")   # tapa, con la cinta
+            R(bx0, FT, bx1, FT + 2, "#e2c290")                                                       # canto iluminado
+            for r_ in range(2):
+                by0, by1 = FT + 2 + r_ * FH - (2 if r_ else 0), FT + (r_ + 1) * FH
+                for k, yy in enumerate(range(by0, by1)): R(bx0, yy, bx1, yy + 1, lerp("#a57b49" if r_ == 0 else "#97703f", "#7a5733", k / max(1, by1 - by0 - 1)))
+                R(mx - 2, by0, mx + 2, by0 + 6, "#c9b88f")                                           # la cinta, que baja por el frente
+                R(bx0 + 3, by1 - 8, bx0 + 9, by1 - 4, "#5e4326")                                     # el sello
+                R(bx0, by1 - 1, bx1, by1, "#4d341d")                                                 # junta
+            self.O(bx0, Y0, bx1, Y1, "#4d341d")
+        self.shadow(X0, Y1, X1)
+        self.block(x, y, w, 2); self.high |= {(x + i, y - 1) for i in range(w)}   # (la tapa sube 12 px sobre su casilla: solo esa fila)
     def sprite(self, x, y, w, img):                                                     # mueble ya dibujado (px de arte), de pie en el suelo: ocupa w x 2 casillas
         X0, X1, Y1 = x * A + 1, (x + w) * A - 1, (y + 2) * A - 1
         self.obj.alpha_composite(img, (X0 + (X1 - X0 - img.width) // 2, Y1 - img.height))

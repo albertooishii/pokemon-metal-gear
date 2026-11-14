@@ -590,9 +590,18 @@ Outdoor = false
 ShowArea = false
 MapPosition = 0,12,6
 #-------------------------------
-[108]   # Comm Tower B Base
+[108]   # Comm Tower B Base (sin luz: la oscuridad de la Cueva)
 Name = Torre de comunicaciones B
 Outdoor = false
 ShowArea = true
+DarkMap = true
+BattleBack = torre
+MapPosition = 0,12,6
+#-------------------------------
+[109]   # Comm Tower B Passage (el pasillo al campo nevado, sin luz)
+Name = Torre de comunicaciones B
+Outdoor = false
+ShowArea = false
+DarkMap = true
 BattleBack = torre
 MapPosition = 0,12,6

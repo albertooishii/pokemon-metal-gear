@@ -1,6 +1,6 @@
-# La Torre de comunicaciones B (mapas 105-108, tilesets 50-53), hecha con bloques (python3 tools/blocks/torreB_blocks.py): la planta de la pasarela,
+# La Torre de comunicaciones B (mapas 105-109, tilesets 50-54), hecha con bloques (python3 tools/blocks/torreB_blocks.py): la planta de la pasarela,
 # los pisos 1, 2, 4 y 5 (en un mapa, con la caseta de la azotea; la pasarela es el 3, como en la A), la carpa medica del 5 por dentro
-# (python3 tools/blocks/interiors.py) y la planta baja (a la que solo llega el ascensor). Su azotea esta en el mapa del tejado de la A (103: tools/torreA.rb).
+# (python3 tools/blocks/interiors.py) la planta baja (a la que solo llega el ascensor) y el pasillo al campo nevado. Su azotea esta en el mapa del tejado de la A (103: tools/torreA.rb).
 # Uso: ruby tools/torreB.rb
 require_relative "blocks/blocks_map"; require_relative "torreB_events"; require "fileutils"
 %w[door_lift_malla door_lift_malla_in].each { |f| FileUtils.cp("work/blocks/#{f}.png", "game/Graphics/Characters/#{f}.png") }   # (la puerta de reja del
@@ -20,3 +20,5 @@ build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, m
                  events: torreb_carpa_events)
 build_blocks_map(json: "work/blocks/torreb_base_blocks.json", tileset_id: 53, map_id: TORRE_B_BASE, name: "Comm Tower B Base", bgm: "Muelle",
                  events: torreb_base_events, switches: { SW_TB_AMBUSH => "Torre B: los soldados con camuflaje del ascensor, vencidos" })
+build_blocks_map(json: "work/blocks/torreb_pasillo_blocks.json", tileset_id: 54, map_id: TORRE_B_PASILLO, name: "Comm Tower B Passage", bgm: "Muelle",
+                 events: torreb_pasillo_events)

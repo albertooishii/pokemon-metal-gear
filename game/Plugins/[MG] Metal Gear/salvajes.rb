@@ -7,7 +7,8 @@ module MGWild
                                                                               #   sin la sala de Ocelot: como la sala de un lider)
   def self.allowed? = (z = ZONES[$game_map.map_id]).nil? || z.call($game_player.x, $game_player.y)
 
-  VISIBLE = [82, 83, 87, 98, 106]                                            # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva; los pisos de la Torre B)
+  VISIBLE = [82, 83, 87, 98, 106, 108, 109]                                  # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva; los pisos, la planta
+                                                                             #   baja y el pasillo de la Torre B)
   def self.visible? = VISIBLE.include?($game_map.map_id)
 
   DUST = [98]                                                                # (mapas donde los salvajes de tierra se ven como la nube de polvo de
@@ -22,3 +23,7 @@ end
 # fuera de esos mapas, los encuentros de siempre
 alias __mg_voe_pbBattleOrSpawnOnStepTaken pbBattleOrSpawnOnStepTaken unless defined?(__mg_voe_pbBattleOrSpawnOnStepTaken)
 def pbBattleOrSpawnOnStepTaken(repel_active) = !MGWild.visible? || __mg_voe_pbBattleOrSpawnOnStepTaken(repel_active)
+
+# los que se ven por el mapa no salen dentro de la cabina de un ascensor (ascensor.rb: la planta baja de la Torre B)
+alias __mg_voe_tile_possible pbTileIsPossible unless defined?(__mg_voe_tile_possible)
+def pbTileIsPossible(x, y) = !MGElevator.inside?(x, y) && __mg_voe_tile_possible(x, y)
