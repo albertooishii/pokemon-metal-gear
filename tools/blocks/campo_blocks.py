@@ -94,6 +94,8 @@ def truck_at():
     tx, ty, tw, th = TRUCK; F.obj.alpha_composite(truck(), (tx * A, ty * A - 6)); F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1)
     F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 seg_cells = lambda path: {(x, y) for (ax, ay), (bx, by) in zip(path, path[1:]) for x in range(min(ax, bx), max(ax, bx) + 1) for y in range(min(ay, by), max(ay, by) + 1)}
+BEHIND_FENCE = cells(3, 11, 17, 11)                                              # detras de la valla de arriba a la izquierda (el autor: se pasa
+#                                                                                 por detras, tapado por ella; el bosque, como esta)
 taken = INSIDE | cells(TOWER[0], H - 1, TOWER[1], H + 1) | seg_cells(WALL) | cells(TRUCK[0], TRUCK[1], TRUCK[0] + 2, TRUCK[1] + 4)
 taken |= set().union(*(seg_cells(p_) for p_ in FENCES)) | set().union(*(cells(x0, y, x1, y) for x0, x1, y in RIDGES))
 taken |= set().union(*(cells(x, y - 2, x + 1, y) for x, y in PINES)) | cells(PARACHUTE[0], PARACHUTE[1] - 3, PARACHUTE[0] + 2, PARACHUTE[1])
@@ -111,8 +113,8 @@ items += [(y, lambda x=x, y=y: pine(F, x, y)) for x, y in PINES + forest] + [(PA
 for _, draw in sorted(items, key=lambda t: t[0]): draw()
 F.grass.update(snow_grass(GRASS, A))                                              # la hierba alta nevada (salvajes)
 # fuera del recinto, la nieve que queda libre hasta el bosque, desde el recinto (el autor: el tope, los pinos; sin meterse bajo las copas
-# del bosque, ni en las casetas y edificios): a los lados de las casetas, detras de ellas, junto a la Torre B... Al pino del paracaidas se le
-# rodea como a los del recinto, tambien por detras
+# del bosque, ni en las casetas y edificios): a los lados de las casetas, detras de ellas y de la valla, junto a la Torre B... Lo que tapa
+# por arriba (la valla, el pino del paracaidas) se pisa por detras, tapando a Snake, como los pinos del recinto
 def reach(seeds, ok):
     seen, todo = set(seeds), list(seeds)
     while todo:
@@ -120,9 +122,11 @@ def reach(seeds, ok):
         for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
             if n in ok and n not in seen: seen.add(n); todo.append(n)
     return seen
-behind = cells(PARACHUTE[0], PARACHUTE[1] - 2, PARACHUTE[0] + 2, PARACHUTE[1] - 1)   # (bajo su copa)
-walls = set().union(*(cells(x0, y0, x1, y1) for x0, y0, x1, y1, _ in BUILDINGS.values()), *(cells(*h) for h in HUTS.values()))   # (y sus puertas)
-free = {c for c in cells(0, 0, W - 1, H - 1) if c not in F.blocked and (c not in F.high or c in behind)} - walls
+canopy = set().union(*(cells(x, y - 2, x + 1, y - 1) for x, y in forest))      # (bajo las copas del bosque, no)
+F.blocked -= BEHIND_FENCE                                                         # (los troncos de detras de la valla: los tapa ella)
+walls = set().union(*(cells(x0 - 1, y0 - 1, x1 + 1, y1) for x0, y0, x1, y1, _ in BUILDINGS.values()),   # (los edificios, con sus lados y
+                    *(cells(*h) for h in HUTS.values()))                          #   su parte de atras: no se pasa por detras; las casetas, si)
+free = {c for c in cells(0, 0, W - 1, H - 1) if c not in F.blocked and c not in canopy} - walls
 base = {c for c in INSIDE | DOOR_B if c not in F.blocked}
 WALK = reach(base, free | base)
 F.prints |= WALK                                                                  # (huellas en la nieve)
