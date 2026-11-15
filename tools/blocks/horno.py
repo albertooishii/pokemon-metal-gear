@@ -7,10 +7,12 @@ casilla), en un mapa de bloques (sotano.Floor). Aprobadas por el autor el 15-nov
   - wall(F, ...): la pared de la nave, la del Hangar (columnas cada 3 casillas y paneles rebajados) en oxido; con pipes (dos tuberias a lo
     largo, con bridas), vents (rejillas de ventilacion de Anil, en medio de sus paneles) y arch (el arco de tubos de Anil, contra ella):
     las tres se reparten por la nave
+  - ledge(F, ...): la cornisa alta sobre el foso (chapa y la pared bajando al metal, con su luz: molten_glow)
   - oxido(R): las piezas del 2F del Hangar (pasarela.py: rejilla de lineas, cara, escalera; barandilla.py), pintadas en oxido
 El foso de metal fundido, aparte: tools/foso_metal.py (un autotile animado).
 Uso: python3 tools/blocks/horno.py -> work/capturas/horno_piezas.png (las piezas en un trozo de nave, para verlas)
-     python3 tools/blocks/horno.py --pasarela -> work/capturas/pasarela_horno.png (la pasarela, su escalera y su barandilla)"""
+     python3 tools/blocks/horno.py --pasarela -> work/capturas/pasarela_horno.png (la pasarela, su escalera y su barandilla)
+     python3 tools/blocks/horno.py --cornisa -> work/capturas/cornisa_horno.png"""
 import sys
 import numpy as np
 from PIL import Image
@@ -88,6 +90,19 @@ def oxido(R, rail=False):                                               # R que 
         R(x0, y0, x1, y1, c)
     return W
 
+GLOW = np.array((236, 150, 60), float)                                  # la luz del metal fundido
+def molten_glow(F, X0, X1, Y0, Y1, k=0.42):                             # que sube por una cara junto al foso (MGS1: luz rojiza), mas fuerte abajo
+    o = np.array(F.obj).astype(float)
+    for i, yy in enumerate(range(Y0, Y1)):
+        f = (i / max(1, Y1 - Y0 - 1)) ** 1.6 * k; o[yy, X0:X1, :3] = o[yy, X0:X1, :3] * (1 - f) + GLOW * f
+    F.obj.paste(Image.fromarray(o.astype(np.uint8)), (0, 0))
+
+LEDGE = np.clip(FLOOR.astype(int) * 1.06 + 4, 0, 255).astype(np.uint8)  # (la chapa, algo mas clara: mas cerca de la luz)
+def ledge(F, x0, x1, y, rows=3):                                        # la cornisa alta sobre el foso (y: su fila), sin barandilla (MGS1: se cruza
+    F.paint(cells(x0, y, x1, y), LEDGE)                                 #   pegado a la pared): chapa y, debajo, la pared de paneles bajando rows
+    wall(F, x0, x1, y + rows, rows=rows)                                #   filas hasta el metal, con su luz (aprobada por el autor, la C)
+    molten_glow(F, x0 * A, (x1 + 1) * A, (y + 1) * A, (y + rows + 1) * A)
+
 def _pasarela():                                                        # la pasarela contra la pared: rejilla, cara, escalera y barandilla
     import foso_metal as fm
     from PIL import ImageDraw
@@ -111,7 +126,18 @@ def _pasarela():                                                        # la pas
     im.crop((8 * A, 3 * A, 18 * A, 11 * A)).resize((10 * A * 4, 8 * A * 4), Image.NEAREST).save("work/capturas/pasarela_horno_cerca.png")
     print("work/capturas/pasarela_horno.png y _cerca.png")
 
-if __name__ == "__main__" and "--pasarela" in sys.argv: _pasarela()
+def _cornisa():                                                         # la cornisa sobre el foso, para verla
+    import foso_metal as fm
+    W, H, Y = 16, 13, 4
+    F = Floor(W, H); F.paint(cells(0, 11, W - 1, H - 1), FLOOR)
+    wall(F, 0, W - 1, Y - 1); vents(F, 0, W - 1, Y - 1, panels=(1, 3)); ledge(F, 0, W - 1, Y)
+    pit = {(x + 1, y) for x in range(-1, W + 1) for y in range(Y + 4, 11)}
+    im = Image.fromarray(F.G).convert("RGBA")
+    im.alpha_composite(Image.fromarray(fm.compose(pit, fm.FRAMES[0], W + 2, H)[:, A:(W + 1) * A].copy())); im.alpha_composite(F.obj)
+    im.resize((im.width * 2, im.height * 2), Image.NEAREST).save("work/capturas/cornisa_horno.png"); print("work/capturas/cornisa_horno.png")
+
+if __name__ == "__main__" and "--cornisa" in sys.argv: _cornisa()
+elif __name__ == "__main__" and "--pasarela" in sys.argv: _pasarela()
 elif __name__ == "__main__":
     import foso_metal as fm
     W, H, rows = 36, 9, 4
