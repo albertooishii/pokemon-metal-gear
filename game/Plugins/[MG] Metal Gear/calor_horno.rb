@@ -8,8 +8,8 @@
 #   - el aire caliente sobre el metal: el metal fundido va en su capa (Pictures/horno_metal_0..3, de tools/calor_horno.py; en el mapa, su
 #     foso es un autotile vacio, solo para su paso), justo debajo de las baldosas, y ondula despacio; las pasarelas, el suelo y los
 #     personajes, quietos (el autor; por la rejilla, el metal de debajo tambien ondula)
-#   - la sombra en el metal de quien va por arriba (Snake y los soldados, el autor): su silueta, aplastada y oscura, algo mas abajo y a la
-#     derecha, como la de las pasarelas; entre el metal y las baldosas, asi que solo se ve en el metal (tambien por la rejilla)
+#   - la sombra en el metal de quien va por arriba (Snake y los soldados, el autor): su silueta boca abajo (de los pies hacia abajo, la cabeza
+#     lejos: el autor), aplastada y oscura; entre el metal y las baldosas, asi que solo se ve en el metal (tambien por la rejilla)
 # Y su sonido de fondo, el BGS "Horno" (tools/horno.rb).
 #===============================================================================
 GameData::Weather.register({
@@ -29,8 +29,8 @@ module MGHeat
   WAVE = [2, 240, 55]                                                     # el metal: 2 pixeles, ondas largas que suben despacio (55 grados por
                                                                           #   segundo, una cada 6,5 s: el motor no avanza la fase solo; el autor)
   FRAME = 0.25                                                            # (sus 4 fotogramas: como los autotiles de Essentials)
-  CAST = [6, 34, 0.5, 105]                                                # la sombra en el metal: desplazada (px a la derecha y abajo), aplastada y
-  CAST_COLOR = Color.new(10, 14, 24, 255)                                 #   su opacidad (la de las pasarelas en el metal, mas o menos)
+  CAST = [4, 10, 0.5, 105]                                                # la sombra en el metal: desplazada (px a la derecha y abajo desde los pies),
+  CAST_COLOR = Color.new(10, 14, 24, 255)                                 #   aplastada y su opacidad (la de las pasarelas en el metal, mas o menos)
   module_function
 
   def update
@@ -55,10 +55,22 @@ module MGHeat
       next if !ch || !spr.bitmap || !spr.visible || spr.opacity == 0 || ch.transparent || ch.character_name !~ MGShadows::CASTERS || !MGLevel.upper?(ch)
       seen[ch.object_id] = true
       s = (@cast[ch.object_id] ||= Sprite.new(vp).tap { |c| c.z = -1; c.color = CAST_COLOR; c.zoom_y = CAST[2] })
-      s.bitmap = spr.bitmap; s.src_rect.set(spr.src_rect); s.ox, s.oy = spr.ox, spr.oy
+      r = spr.src_rect; fh = spr.bitmap.height / 4; band = r.y / fh * fh    # (su fotograma, boca abajo en la hoja volteada: los pies arriba)
+      s.bitmap = flipped(spr.bitmap); s.src_rect.set(r.x, band + fh - (r.y - band) - r.height, r.width, r.height)
+      s.ox, s.oy = spr.ox, r.height - spr.oy
       s.x, s.y = spr.x + CAST[0], spr.y + CAST[1]; s.opacity = CAST[3] * spr.opacity / 255
     end
     @cast.reject! { |id, s| seen[id] ? false : (s.dispose; true) }
+  end
+
+  def flipped(bmp)                                                        # (la hoja de un personaje con cada fotograma boca abajo, una vez por hoja: el
+    @flip ||= {}                                                          #   motor no voltea un sprite en vertical; con zoom negativo no se dibuja)
+    @flip.delete_if { |b, f| b.disposed? && (f.dispose; true) }
+    @flip[bmp] ||= begin
+      fh = bmp.height / 4; f = Bitmap.new(bmp.width, bmp.height)
+      bmp.height.times { |y| f.blt(0, (y / fh * fh) + fh - 1 - (y % fh), bmp, Rect.new(0, y, bmp.width, 1)) }
+      f
+    end
   end
 
   def lava                                                                # (el metal a la vista: su autotile, el primero, sin nada encima)
