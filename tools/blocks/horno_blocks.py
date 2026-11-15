@@ -109,6 +109,7 @@ deck_face(hn.oxido(R), 16 * A, 9 * A, 26 * A, 12 * A); F.blocked |= cells(16, 9,
 hn.molten_glow(F, 16 * A, 26 * A, 9 * A, 12 * A)
 hn.wall(F, 26, 34, 15)                                                          # la pared de la zona del vapor (la de la nave, 4 filas), con su
 hn.vents(F, 26, 34, 15, panels=(0,))                                            #   puerta siempre abierta (2 filas) y el dintel encima, que tapa
+hn.pipes(F, 27, DOOR2 - 1, 15); hn.pipes(F, DOOR2 + 1, 34, 15)                # (sus tuberias, como las de la nave, a los lados de la puerta: el autor)
 F.door_gaps([(DOOR2, 15)])                                                      #   (su marco; el dintel, de dos filas en esta pared de cuatro,
 F.blocked.discard((DOOR2, 12)); F.pri[(DOOR2, 12)] = 3                          #   tapa a quien pasa)
 hn.wall(F, 21, 26, 25); hn.arch(F, 22, 25)                                     # la pared de encima del brazo de abajo (la de la nave), con el arco de tubos
