@@ -171,9 +171,9 @@ def u_room(F, x0, gate=True, rail="front", lift=True):
     barandilla.cast(lambda: F.obj, ground)
     if gate: exit_gap(F.R, F.d, F.C, (x0 + 9) * A, (x0 + 14) * A, 18 * A)
 
-TENT, TENT_DOOR = (1, 4, 5, 4), (3, 7)                                  # la carpa del piso 3 (x, y, ancho, alto) y su entrada: arriba a la izquierda,
-CRATES3 = [(2, 10), (18, 6), (18, 9)]                                   #   pegada a la pared (el autor), en vez de la caja de alli; la de debajo,
-#                                                                         una fila mas abajo (si no, tapaba la entrada); a la derecha, las dos
+TENT, TENT_DOOR = (1, 3, 5, 4), (3, 6)                                  # la carpa del piso 3 (x, y, ancho, alto) y su entrada: arriba a la izquierda,
+CRATES3 = [(2, 9), (18, 6), (18, 9)]                                    #   metida contra la pared (el autor: su fondo, en el pie del muro), en vez
+#                                                                         de la caja de alli; a la derecha, las dos
 ICE = [hexc(c) for c in ("#e6f0f7", "#c4dcec", "#9ec3dc", "#7aa6c4")]   # la escarcha (la de la puerta helada: tools/door_full.py)
 
 def side_shaft(F, x, y0, y1, step=28):
