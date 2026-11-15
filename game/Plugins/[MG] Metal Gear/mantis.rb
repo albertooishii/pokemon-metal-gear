@@ -622,10 +622,11 @@ module MGWarp
   module_function
 
   def on? = !!@spr && !@spr.disposed?
-  def on(amp: 5, length: 96, speed: 600, color: Color.new(110, 50, 160, 70), under: false, opacity: 255)   # (opacity: sobre la vista sin ondas,
-    #                                                                       a media fuerza)
+  def on(amp: 5, length: 96, speed: 600, color: Color.new(110, 50, 160, 70), under: false, opacity: 255, drift: nil)   # (opacity: sobre la
+    #                                                                       vista sin ondas, a media fuerza; drift: la onda se mueve, tantos
+    #                                                                       grados por segundo: este motor no le avanza la fase sola)
     return if on?
-    w, h = Graphics.width, Graphics.height; @under = under
+    w, h = Graphics.width, Graphics.height; @under = under; @drift = drift
     @vp = Viewport.new(0, 0, w, h); @vp.z = under ? 50 : 99_998
     @spr = Sprite.new(@vp)
     @spr.ox = w / 2; @spr.x = w / 2; @spr.zoom_x = 1.04 if amp > 2       # (algo mas ancha: las ondas no dejan ver los bordes)
@@ -650,6 +651,7 @@ module MGWarp
     @spr.visible = false; bmp = Graphics.snap_to_bitmap; @spr.visible = true
     shown.each { |w| w.visible = true }; radar.visible = seen if radar
     @spr.bitmap&.dispose; @spr.bitmap = bmp; @spr.update
+    @spr.wave_phase = (System.uptime * @drift) % 360 if @drift
   ensure
     @busy = false
   end

@@ -22,8 +22,9 @@ module MGHeat
   COLORS = [[255, 248, 220], [255, 150, 58], [218, 78, 30], [158, 44, 22]]  # (del blanco al rojo, al enfriarse; el blanco dura
   COOL = [0.12, 0.4, 0.7]                                                 #   poco: sobre el metal se ven el naranja y el rojo)
   RIM = [140, 44, 20, 120]                                                # (su borde)
-  WAVE = [1, 240, 60, 150]                                                # el aire: un pixel (lo minimo), ondas largas y lentas, y a media
-                                                                          #   fuerza (sobre el mapa sin ondas: el autor, "mas suave y lenta")
+  WAVE = [1, 240, 90, 230]                                                # el aire: un pixel (lo minimo), ondas largas que suben despacio (90
+                                                                          #   grados por segundo: una cada 4 s) y casi entera, sobre el mapa sin
+                                                                          #   ondas (el autor)
   module_function
 
   def update
@@ -35,7 +36,7 @@ module MGHeat
     @glow.x, @glow.y = -ox, -oy
     k = (Math.sin(2 * Math::PI * now / PULSE) + 1) / 2; @glow.opacity = GLOW.begin + ((GLOW.end - GLOW.begin) * k)
     embers(vp, dt, ox, oy)
-    MGWarp.on(amp: WAVE[0], length: WAVE[1], speed: WAVE[2], opacity: WAVE[3], color: nil, under: true) if !MGWarp.on?
+    MGWarp.on(amp: WAVE[0], length: WAVE[1], drift: WAVE[2], opacity: WAVE[3], color: nil, under: true) if !MGWarp.on?
   end
 
   def lava                                                                # (el metal a la vista: su autotile, el primero, sin nada encima)
