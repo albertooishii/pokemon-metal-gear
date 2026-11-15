@@ -13,11 +13,9 @@ module MGShadows
     reset if spriteset != @spriteset
     @spriteset = spriteset
     return if !spriteset
-    sprites = spriteset.instance_variable_get(:@character_sprites) || []
-    player = $scene.spritesetGlobal&.playersprite rescue nil
     @ground ||= {}; @shape ||= {}
     seen = {}
-    (sprites + [player].compact).each do |spr|
+    characters(spriteset).each do |spr|
       ch = spr.character
       next if !ch
       seen[ch.object_id] = true
@@ -34,6 +32,12 @@ module MGShadows
       s.opacity = spr.opacity
     end
     @ground.reject! { |id, s| seen[id] ? false : (s.dispose; @shape.delete(id); true) }   # (la de quien ya no esta: un salvaje vencido, VOE, que se quita del mapa)
+  end
+
+  def characters(spriteset)                                              # (los sprites de los personajes del mapa, Snake incluido: tambien su
+    sprites = spriteset&.instance_variable_get(:@character_sprites) || []   #   sombra en el metal del alto horno, calor_horno.rb)
+    player = $scene.spritesetGlobal&.playersprite rescue nil
+    sprites + [player].compact
   end
 
   def reset

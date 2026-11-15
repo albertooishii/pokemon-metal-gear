@@ -8,6 +8,8 @@
 #   - el aire caliente sobre el metal: el metal fundido va en su capa (Pictures/horno_metal_0..3, de tools/calor_horno.py; en el mapa, su
 #     foso es un autotile vacio, solo para su paso), justo debajo de las baldosas, y ondula despacio; las pasarelas, el suelo y los
 #     personajes, quietos (el autor; por la rejilla, el metal de debajo tambien ondula)
+#   - la sombra en el metal de quien va por arriba (Snake y los soldados, el autor): su silueta, aplastada y oscura, algo mas abajo y a la
+#     derecha, como la de las pasarelas; entre el metal y las baldosas, asi que solo se ve en el metal (tambien por la rejilla)
 # Y su sonido de fondo, el BGS "Horno" (tools/horno.rb).
 #===============================================================================
 GameData::Weather.register({
@@ -27,6 +29,8 @@ module MGHeat
   WAVE = [2, 240, 55]                                                     # el metal: 2 pixeles, ondas largas que suben despacio (55 grados por
                                                                           #   segundo, una cada 6,5 s: el motor no avanza la fase solo; el autor)
   FRAME = 0.25                                                            # (sus 4 fotogramas: como los autotiles de Essentials)
+  CAST = [6, 34, 0.5, 105]                                                # la sombra en el metal: desplazada (px a la derecha y abajo), aplastada y
+  CAST_COLOR = Color.new(10, 14, 24, 255)                                 #   su opacidad (la de las pasarelas en el metal, mas o menos)
   module_function
 
   def update
@@ -37,10 +41,24 @@ module MGHeat
     #                                                                       pasarelas, bajo los personajes: la luz es del escenario; encima, los lavaba)
     @glow.x, @glow.y = -ox, -oy
     k = (Math.sin(2 * Math::PI * now / PULSE) + 1) / 2; @glow.opacity = GLOW.begin + ((GLOW.end - GLOW.begin) * k)
-    @metal ||= Sprite.new(vp).tap { |s| s.z = -1; s.wave_amp, s.wave_length = WAVE[0], WAVE[1] }   # (bajo las baldosas, z 0)
+    @metal ||= Sprite.new(vp).tap { |s| s.z = -2; s.wave_amp, s.wave_length = WAVE[0], WAVE[1] }   # (bajo las baldosas, z 0, y las sombras)
     @metal.bitmap = RPG::Cache.picture("horno_metal_#{(now / FRAME).floor % 4}")
     @metal.x, @metal.y = -ox, -oy; @metal.wave_phase = (now * WAVE[2]) % 360
     embers(vp, dt, ox, oy)
+    cast(vp)
+  end
+
+  def cast(vp)                                                            # (la sombra en el metal de cada personaje de arriba)
+    @cast ||= {}; seen = {}
+    MGShadows.characters($scene.spriteset).each do |spr|
+      ch = spr.character
+      next if !ch || !spr.bitmap || !spr.visible || spr.opacity == 0 || ch.transparent || ch.character_name !~ MGShadows::CASTERS || !MGLevel.upper?(ch)
+      seen[ch.object_id] = true
+      s = (@cast[ch.object_id] ||= Sprite.new(vp).tap { |c| c.z = -1; c.color = CAST_COLOR; c.zoom_y = CAST[2] })
+      s.bitmap = spr.bitmap; s.src_rect.set(spr.src_rect); s.ox, s.oy = spr.ox, spr.oy
+      s.x, s.y = spr.x + CAST[0], spr.y + CAST[1]; s.opacity = CAST[3] * spr.opacity / 255
+    end
+    @cast.reject! { |id, s| seen[id] ? false : (s.dispose; true) }
   end
 
   def lava                                                                # (el metal a la vista: su autotile, el primero, sin nada encima)
@@ -85,6 +103,7 @@ module MGHeat
 
   def dispose
     @glow&.dispose; @metal&.dispose; @glow = @metal = nil
+    @cast&.each_value(&:dispose); @cast = nil
     @embers&.each { |e| e[:s].dispose }; @embers = nil; @last = nil
   end
 end
