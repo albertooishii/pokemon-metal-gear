@@ -112,7 +112,8 @@ hn.vents(F, 26, 34, 15, panels=(0,))                                            
 hn.pipes(F, 27, DOOR2 - 1, 15); hn.pipes(F, DOOR2 + 1, 34, 15)                # (sus tuberias, como las de la nave, a los lados de la puerta: el autor)
 F.door_gaps([(DOOR2, 15)])                                                      #   (su marco; el dintel, de dos filas en esta pared de cuatro,
 F.blocked.discard((DOOR2, 12)); F.pri[(DOOR2, 12)] = 3                          #   tapa a quien pasa)
-hn.wall(F, 21, 26, 25); hn.arch(F, 22, 25)                                     # la pared de encima del brazo de abajo (la de la nave), con el arco de tubos
+hn.wall(F, 21, 26, 25); hn.pipes(F, 21, 26, 25); hn.arch(F, 22, 25)         # la pared de encima del brazo de abajo (la de la nave), con sus tuberias
+                                                                                #   (el autor) y, por delante, el arco de tubos
 F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
                                                                                 #   abajo, sobre ella, y desde lo alto de la de la puerta) y la de la derecha, hasta
                                                                                 #   arriba, menos la ultima casilla, en negro (el autor)
