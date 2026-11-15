@@ -32,7 +32,8 @@ def horno_events
   band = 19                                                        # los guardias del original: Eta va y viene por la pasarela flotante y
   ev[30] = guard(30, 10, band, "Eta", 4, [:left] * 6 + look_after(:left) + [:right] * 12 + look_after(:right) + [:left] * 6)   #   Omicron, por
   ev[31] = guard(31, 22, 6, "Ómicron", 4, [:left] * 5 + look_after(:left) + [:right] * 7 + look_after(:right) + [:left] * 2)   #   la de arriba
-  cx0, cx1, cy = HOP["crane"]                                      # la grua (grua.rb): va y viene por la cornisa, con su sombra por debajo; si su
+  cx0, cx1, cy = HOP["crane"]                                      # la grua (grua.rb): va y viene por la cornisa (de la 3 a la 14: su caja, de 3,
+  #                                                                   no sale de ella a las pasarelas de los lados; el autor), con su sombra por debajo; si su
   span = [:dir_fix_on, :walk_anim_off] + [:right] * (cx1 - cx0) + [[:wait, 40]] + [:left] * (cx1 - cx0) + [[:wait, 40]]   #   caja pilla a Snake de
   ev[50] = event(50, "Grua", cx0, cy, [page(graphic: "grua", dir: 2, route: route(span), speed: 3, freq: 6, through: true)])     #   pie, lo tira:
   ev[51] = event(51, "Sombra", cx0, cy, [page(graphic: "grua_sombra", dir: 2, route: route(span), speed: 3, freq: 6, through: true)])   #   a la isla,

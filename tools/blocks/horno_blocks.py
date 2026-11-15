@@ -221,7 +221,7 @@ n = F.save("horno", "Shadow Moses Blast Furnace", walk, swaps=GATE_SW)
 json.dump({"upper": sorted((F.upper - PLAT - UNDER_W) | CORNISA), "decks": sorted(PLAT | UNDER_W),   # (la cornisa, a la altura del 2F; la plataforma y
                                                                                 #   la pasarela sobre la isla, de los dos pisos: puentes.rb)
             "arrive": [[x, H - 2] for x in DOOR6], "top": [[2, 6], [3, 6], [26, 7], [27, 7]], "bottom": [[2, 8], [3, 8], [26, 10], [27, 10]],
-           "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [DOOR2, 15], "crane": [2, 15, 5],
+           "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [DOOR2, 15], "crane": [3, 14, 5],
            "nozzles": NOZZLES, "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
            "isla_up": [4, 10], "lava": sorted(LAVA)},
           open(OUT + "horno_points.json", "w"))
