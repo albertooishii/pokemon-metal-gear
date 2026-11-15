@@ -36,8 +36,8 @@ module MGRoomMask
             105 => [[9, 9, 12, 12, [7, 4, 14, 12], [7 + 6 / 16.0, 5 + 1 / 16.0, 13 + 10 / 16.0, 9 + 6 / 16.0]]],   # la jaula del ascensor de la Torre B, como
   #                                                                         con techo: desde fuera, su hueco en negro; dentro de la cabina, solo se ve la jaula
   #                                                                         (tools/blocks/torreB_blocks.py, cage: el techo, entre sus tubos de arriba y sus postes)
-            115 => [[27, 14, 34, 25, [[26, 12, 35, 25], [21, 22, 35, 33]], [[27, 16, 35, 25], [21, 22, 35, 33]]],   # el vapor del alto horno, en L
-                    [21, 26, 34, 32, [[26, 12, 35, 25], [21, 22, 35, 33]], [[27, 16, 35, 25], [21, 22, 35, 33]]]],  #   invertida (dos salas, una por brazo: desde
+            115 => [[27, 15, 34, 25, [[26, 12, 35, 25], [21, 22, 35, 33]], [[27, 16, 35, 25], [21, 22, 35, 33]]],   # el vapor del alto horno, en L
+                    [21, 26, 34, 32, [[26, 12, 35, 25], [21, 22, 35, 33]], [[27, 16, 35, 25], [21, 22, 35, 33]]]],  #   invertida (dos salas, una por brazo, desde la fila de su puerta: por detras de su pared se pasa; desde
   #                                                                         dentro solo se ve ella, con sus paredes; desde fuera, en negro, menos la pared de su puerta
   #                                                                         (para que se vea que la hay) y el tabique de su izquierda: el autor)
             99 => [[0, 0, 27, 13, [0, 0, 27, 13], [0, 0, 27, 13]]] }       # el Pasillo subterraneo: la torre, la pasarela de Wolf y la explanada,

@@ -112,6 +112,8 @@ hn.vents(F, 26, 34, 15, panels=(0,))                                            
 hn.pipes(F, 27, DOOR2 - 1, 15); hn.pipes(F, DOOR2 + 1, 34, 15)                # (sus tuberias, como las de la nave, a los lados de la puerta: el autor)
 F.door_gaps([(DOOR2, 15)])                                                      #   (su marco; el dintel, de dos filas en esta pared de cuatro,
 F.blocked.discard((DOOR2, 12)); F.pri[(DOOR2, 12)] = 3                          #   tapa a quien pasa)
+BEHIND = cells(27, 12, 34, 14)                                                  # por detras de ella se pasa, tapado: solo se bloquea su pie, en
+F.behind |= BEHIND; F.blocked -= BEHIND                                         #   perspectiva (como en los demas mapas: el autor)
 hn.wall(F, 21, 26, 25); hn.pipes(F, 21, 26, 25); hn.arch(F, 22, 25)         # la pared de encima del brazo de abajo (la de la nave), con sus tuberias
                                                                                 #   (el autor) y, por delante, el arco de tubos
 F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
@@ -151,7 +153,13 @@ ta[T0:T1, L0:L1] = hn._slots(L1 - L0, T1 - T0, (14, 12, 12, 30))
 ta[T0:T0 + 2, L0:L1] = hn.SLOT[4] + (255,); ta[T0 + 2, L0:L1] = hn.SLOT[3] + (255,)
 ta[T0:T1, L0:L0 + 2] = hn.SLOT[3] + (255,); ta[T0:T1, L1 - 2:L1] = hn.SLOT[1] + (255,)
 F.up = Image.fromarray(ta)
+before = np.array(F.up)
 for cx_, cy_ in CRATES: Room.steel_boxes(UpF(), cx_, cy_, 2, cols=1)
+after = np.array(F.up); lid = np.zeros_like(after)                          # (su tapa, la fila de encima de su casilla, tambien delante
+for cx_, cy_ in CRATES:                                                         #   (sotano.Floor front, prioridad 1): tapa a quien esta detras;
+    sl = np.s_[(cy_ - 1) * A:cy_ * A, cx_ * A:(cx_ + 2) * A]                    #   la plataforma es un puente y en ella Snake va por encima)
+    m = (after[sl] != before[sl]).any(-1); lid[sl][m] = after[sl][m]
+F.front.alpha_composite(Image.fromarray(lid))
 Room.mat(UpF(), DOOR6[0] * A + 1, (H - 2) * A + 8, (DOOR6[1] + 1) * A - 1, (H - 1) * A + 8)   # (la mitad de arriba, sobre la plataforma; la de abajo, en el hueco: exit_bottom)
 # la escalera de lado, metida en la pasarela: baja hacia la derecha 3 alturas en 12 peldanos (de la fila 7 a la zona del montacargas),
 # comiendose su parte de abajo y su cara; arriba, el corte de la pasarela, en sombra; a su lado de delante, la zanca y el pasamanos
@@ -179,7 +187,8 @@ barandilla.fence([(RB, 20 * A, 26 * A - 1, 7 * A), (RF, 16 * A, 20 * A, 9 * A), 
 up_mask = np.zeros((F.AH, F.AW), bool)
 for x, y in UPPER_G | PLAT: up_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.up, up_mask, blend=True)
-F.upper |= UPPER_G | PLAT; F.decks |= PLAT                                     # (la plataforma: un puente, como los del Hangar)
+F.upper |= UPPER_G | PLAT; F.decks |= PLAT | UNDER_W | cells(0, 8, 1, 8)       # (la plataforma: un puente, como los del Hangar; y la pasarela de
+                                                                                #   la pared izquierda sobre la isla, que tapa a quien pasa por debajo)
 shade = np.zeros((F.AH, F.AW), float)
 for (x, y) in F.upper:
     if (x, y + 1) not in F.upper:
@@ -207,10 +216,14 @@ for (x, y) in F.upper:                                                          
 F.up_bits.update({(x, H - 2): F.up_bits[(x, H - 2)] & ~1 for x in DOOR6})     # (la salida, por la puerta 6)
 
 # =============================== GUARDAR ===============================
-walk = (MONTA | cells(DOOR2, 12, DOOR2, 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
+walk = (MONTA | BEHIND | cells(DOOR2, 12, DOOR2, 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
         | PATHS) - F.blocked | PATHS | ST_ISLA
+spill = Image.new("RGBA", F.up.size, (0, 0, 0, 0))                            # lo del 2F que sube por encima de sus casillas (los postes de
+for (x, y) in {(x, y) for y in range(H) for x in range(W)} - F.upper:         #   las barandillas de atras, sobre el foso), en la capa de
+    b = (x * A, y * A, (x + 1) * A, (y + 1) * A); spill.paste(F.up.crop(b), b[:2])   #   objetos: si no, no sale (sotano.Floor solo
+F.obj.alpha_composite(spill)                                                    #   exporta el 2F en sus casillas)
 n = F.save("horno", "Shadow Moses Blast Furnace", walk, swaps=GATE_SW)
-json.dump({"upper": sorted(F.upper - F.decks), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
+json.dump({"upper": sorted(F.upper - PLAT - UNDER_W), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
            "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [DOOR2, 15], "crane": [2, 15, 5],
            "nozzles": NOZZLES, "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
            "side_stairs": [20, 8, 26, 11], "isla_up": [4, 10], "lava": sorted(LAVA)},

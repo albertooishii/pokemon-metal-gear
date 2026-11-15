@@ -15,7 +15,7 @@ lava = np.array(Image.open(SRC).convert("RGBA"))[::2, ::2]              # (sus p
 FR = [lava[:, k * 48:(k + 1) * 48] for k in range(4)]                   # 4 fotogramas de 48x64 (3x4 casillas)
 
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
-REDS = sorted({tuple(p[:3]) for f in FR for p in f.reshape(-1, 4) if p[3] and p[0] > 150 and p[0] > p[1] + 60}, key=lum)
+REDS = sorted({tuple(p[:3]) for f in FR for p in f.reshape(-1, 4) if p[3] and p[0] > 100 and p[0] > p[1] + 60}, key=lum)
 MOLTEN = [(0, (222, 142, 46)), (0.45, (242, 180, 62)), (0.8, (252, 214, 104)), (1, (255, 236, 160))]   # (de la costra al brillo)
 
 def ramp(t):

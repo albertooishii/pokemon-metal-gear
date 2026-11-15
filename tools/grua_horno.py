@@ -15,9 +15,9 @@ sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import caja
 
 FH = 96                                                                 # alto del fotograma (arte): el pie, en el fondo de la casilla de la cornisa
-HIT = FH - 20                                                           # lo mas bajo de la caja: 20 px sobre el suelo (Snake de pie llega a
-                                                                        #   31: le tapa media cabeza; agachado, de lado, a 22: la caja, delante, le
-                                                                        #   tapa el pelo al pasar: con la perspectiva se ve que de pie no cabe)
+HIT = FH - 14                                                           # lo mas bajo de la caja: 14 px sobre el suelo (Snake de pie llega a
+                                                                        #   31: le tapa la cabeza y los hombros; agachado, de lado, a 22: la caja,
+                                                                        #   delante, le tapa la cabeza al pasar: se ve que de pie no cabe; el autor)
 def hx(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 OCHRE = [hx(c) for c in ("#4e3a1e", "#7a5c2c", "#a07c3e", "#c09a52", "#d8b86c")]   # el bloque del gancho: amarillo de maquinaria, apagado
 STEEL = [hx(c) for c in ("#3c3936", "#5e5a54", "#8a857d", "#b4afa6")]              # gancho, cables y eslingas
