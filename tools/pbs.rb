@@ -606,8 +606,9 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
       Form = 1
   Pokemon = MIGHTYENA,34
   Pokemon = HOUNDOOM,35
-  Pokemon = MANECTRIC,35
-  Pokemon = DECIDUEYE,36
+  Pokemon = LYCANROC,35
+  Pokemon = LYCANROC,36
+      Form = 2
   Pokemon = INTELEON,38
       Ability = SNIPER
       Item = GIGANTAITE
