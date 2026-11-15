@@ -20,6 +20,8 @@ class Game_Event
     return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
     return z + 1 if @event.name == "Respaldo"                                # el respaldo de una silla tapa a quien se sienta en ella
     return 1 if @event.name == "Charco"                                      # en el suelo, bajo los personajes (la mancha de Otacon)
+    return 1 if @event.name == "Sombra"                                      # (la sombra de la grua del alto horno, en la cornisa: grua.rb)
+    return z + 1 if @event.name == "Grua"                                    # (su caja, por delante de quien pasa por debajo)
     return z - Game_Map::TILE_HEIGHT - 1 if @direction == 8 && @character_name.start_with?("door_side")   # (tools/door_side.py)
     z
   end

@@ -5,7 +5,7 @@
 #     (sin tarjeta, se cierra sola al pasar); la escalera de lado de la pasarela de arriba a la derecha (se baja y se sube peldano a
 #     peldano, MGBridge: abajo, el 1F); la compuerta del montacargas, cerrada por ahora; los dos guardias del original (Eta, por la
 #     pasarela flotante; Omicron, por la de arriba a la derecha) y los objetos de las islas y del vapor.
-#   Por hacer: la grua de la cornisa, los chorros de vapor y el montacargas.
+#   La grua de la cornisa (grua.rb). Por hacer: los chorros de vapor y el montacargas.
 require_relative "evlib"
 require_relative "hangar_events"          # leaf_door, item_ball, OPEN_LEAF
 require_relative "dock_events"            # guard, look_after
@@ -47,6 +47,18 @@ def horno_events
   band = 19                                                        # los guardias del original: Eta va y viene por la pasarela flotante y
   ev[30] = guard(30, 10, band, "Eta", 4, [:left] * 6 + look_after(:left) + [:right] * 12 + look_after(:right) + [:left] * 6)   #   Omicron, por
   ev[31] = guard(31, 22, 6, "Ómicron", 4, [:left] * 5 + look_after(:left) + [:right] * 7 + look_after(:right) + [:left] * 2)   #   la de arriba
+  cx0, cx1, cy = HOP["crane"]                                      # la grua (grua.rb): va y viene por la cornisa, con su sombra por debajo; si su
+  span = [:dir_fix_on, :walk_anim_off] + [:right] * (cx1 - cx0) + [[:wait, 40]] + [:left] * (cx1 - cx0) + [[:wait, 40]]   #   caja pilla a Snake de
+  ev[50] = event(50, "Grua", cx0, cy, [page(graphic: "grua", dir: 2, route: route(span), speed: 3, freq: 6, through: true)])     #   pie, lo tira:
+  ev[51] = event(51, "Sombra", cx0, cy, [page(graphic: "grua_sombra", dir: 2, route: route(span), speed: 3, freq: 6, through: true)])   #   a la isla,
+  ev[52] = event(52, "Grua: vigia", 0, 0, [page(trigger: 4, list: cmds {    #   pierde vida; al metal, muere (el autor). Agachado, pasa por debajo
+    if_script("MGCrane.hit?") {
+      script "MGCrane.hit_fx"
+      if_else("MGCrane.over_isle?",
+        proc { script "pbBridgeOff"; move(-1, [:through_on, [:jump, 0, 10 - cy], :through_off]); script "MGCrane.hurt" },
+        proc { move(-1, [:through_on, [:jump, 0, 4], :through_off]); script "MGCrane.burn"; wait 24; script "MGCrane.die" })
+    }
+  })])
   ix, iy = HOP["isla_up"]                                           # los objetos: en la isla de arriba a la izquierda (a la que baja la escalera de la
   ev[40] = item_ball(40, ix, iy, ":FIRESTONE")                     #   cornisa), una Piedra Fuego; en la isla de los objetos (la del laberinto) y en
   ev[41] = item_ball(41, 10, 24, ":HYPERPOTION")                   #   la esquina del vapor, lo demas

@@ -6,7 +6,8 @@ de lo alto de la pared), a x2. La C del autor (frente a solo el gancho, como en 
 viga carril de oxido, el bloque de poleas y el gancho y, colgando de el, una caja metalica grande del escenario (caja.py, la del Muelle);
 su sombra, aparte (bajo los personajes: sombra()). La caja, de 3x2 casillas (la 2 del autor, frente a la de 2x2), baja hasta tapar el
 pelo de Snake agachado (el autor): de pie se ve que no cabe.
-Uso: python3 tools/grua_horno.py -> work/capturas/grua_horno.png (en la cornisa, con Snake de pie y agachado)"""
+Uso: python3 tools/grua_horno.py -> work/capturas/grua_horno.png (en la cornisa, con Snake de pie y agachado)
+     python3 tools/grua_horno.py --install -> game/Graphics/Characters/grua.png y grua_sombra.png (los eventos de la grua: grua.rb)"""
 import sys
 import numpy as np
 from PIL import Image
@@ -88,6 +89,13 @@ def rail_beam(R, x0, x1, y):                                            # la vig
     R(x0, y + 3, x1, y + 8, RUSTB[1]); R(x0, y + 8, x1, y + 10, RUSTB[2]); R(x0, y + 10, x1, y + 11, RUSTB[0])
     for xx in range(x0 + 24, x1, 48): R(xx, y + 4, xx + 2, y + 6, RUSTB[3])
 
+if __name__ == "__main__" and "--install" in sys.argv:                          # los charsets del evento (4x4, el mismo fotograma: no anda), a x2:
+    for name, im in (("grua", crane(3)), ("grua_sombra", sombra(3))):           #   la grua y su sombra (otro evento, bajo los personajes)
+        big = im.resize((im.width * 2, im.height * 2), Image.NEAREST); sheet = Image.new("RGBA", (big.width * 4, big.height * 4), (0, 0, 0, 0))
+        for i in range(4):
+            for j in range(4): sheet.paste(big, (i * big.width, j * big.height))
+        sheet.save(f"game/Graphics/Characters/{name}.png"); print(f"game/Graphics/Characters/{name}.png", sheet.size)
+    sys.exit()
 if __name__ == "__main__":
     import horno as hn, foso_metal as fm
     from sotano import Floor, A, cells
