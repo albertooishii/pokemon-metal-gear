@@ -25,16 +25,17 @@ from grua_horno import rail_beam, FH as CRANE_H
 W, H = 34, 34
 # =============================== PLANO (el aprobado) ===============================
 CORNISA = cells(2, 5, 15, 5)                                                    # la cornisa de la grua (2F, sin barandilla); su cara, filas 6-8
-ISLA_UP = cells(2, 9, 5, 11)                                                    # la isla pequena de arriba a la izquierda, con un objeto
+ISLA_UP = cells(0, 9, 5, 11)                                                    # la isla pequena de arriba a la izquierda, con un objeto (hasta la pared,
+UNDER_W = cells(0, 9, 1, 11)                                                    #   por debajo de la pasarela de la pared izquierda: el autor)
 ST_ISLA = cells(2, 6, 3, 8)                                                     # su escalera, de la cornisa (metida en su cara)
 WEST = cells(0, 5, 1, 19)                                                       # la pasarela de la pared izquierda (2F)
-BAND = cells(2, 18, 20, 19)                                                     # la pasarela flotante (2F)...
-NS = cells(19, 20, 20, 22)                                                      #   ...y su tramo que sube de la plataforma
+BAND = cells(2, 18, 19, 19)                                                     # la pasarela flotante (2F)...
+NS = cells(18, 20, 19, 22)                                                      #   ...y su tramo que sube de la plataforma
 TOPR = cells(16, 5, 25, 8)                                                      # la pasarela de arriba a la derecha (2F, 4 filas; cara 9-11)
 SIDE = cells(20, 7, 25, 8)                                                      # su escalera de lado, metida en sus filas de abajo y su cara
-MONTA = cells(26, 5, 32, 13)                                                    # la zona del montacargas (1F), con su hueco en la pared
-LIFT = (28, 32)                                                                 #   (columnas; la plataforma, filas 3-4)
-DOOR2 = (29, 30)                                                                # la pared de la zona (filas 14-15) y su puerta, siempre abierta
+MONTA = cells(26, 5, 32, 11)                                                    # la zona del montacargas (1F)
+LIFT = (29, 30)                                                                 #   su puerta, la del ascensor del almacen (con sus luces), centrada
+DOOR2 = (29, 30)                                                                # la pared de la zona (la de la nave, filas 12-15) y su puerta, siempre abierta
 STEAM_V = cells(28, 16, 32, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
 STEAM_H = cells(21, 26, 32, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
 ISLA = cells(9, 23, 12, H - 2)                                                  # la isla de los objetos
@@ -51,13 +52,13 @@ MAZE = ["########",
         "#......#",
         "########"]
 PATHS = {(PX0 + i, PY0 + j) for j, row in enumerate(MAZE) for i, ch in enumerate(row) if ch == "."}
-DOOR6 = (19, 20)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
-CRATES = [(14, 24), (16, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
-DRUM, BOX = (28, 16), (28, 19)                                                  # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
+DOOR6 = (18, 19)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
+CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
+DRUM, BOX = (28, 16), (28, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
 NOZZLES = [(33, 17, "l"), (33, 19, "l"), (27, 22, "r")]                         # boquillas del vapor en las paredes (y hacia donde echan)
 VALVE = (29, 28)                                                                # el tubo con su valvula (2x2), en medio del brazo de abajo
 FLOOR_VENT = (24, 32)                                                           # la boquilla del suelo
-LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 26, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 24, 26, 25)
+LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 26, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 22, 26, 25)
         - cells(26, 5, 33, 15) - cells(27, 16, 27, 25) - cells(9, H - 1, 33, H - 1))
 
 F = Floor(W, H); R = F.R; C = Floor.C
@@ -74,10 +75,8 @@ class UpF:                                                                      
     def block(s, x, y, w, h): F.up_bits.update({(x + i, y + j): 15 for i in range(w) for j in range(h)})
 
 # =============================== SUELOS ===============================
-F.paint(STEAM_V | STEAM_H | ISLA | ISLA_UP, hn.FLOOR)
-def blue(t):                                                                    # la chapa, en el acero azulado de la zona del montacargas
-    L = hn.lum(t.astype(float)); return np.dstack([np.clip(L * k + a, 0, 255) for k, a in ((0.78, 4), (0.86, 8), (0.96, 14))]).astype(np.uint8)
-F.paint(MONTA, blue(hn.FLOOR))
+F.paint(STEAM_V | STEAM_H | ISLA | ISLA_UP | cells(DOOR2[0], 14, DOOR2[1], 15), hn.FLOOR)   # (y el suelo del hueco de la puerta)
+F.paint(MONTA, hn.GRATE)                                                        # (la zona del montacargas: la rejilla de Anil, la aprobada)
 F.autos = {c: ("Molten metal", (15, 0, 0)) for c in LAVA}
 # el laberinto (1F), debajo de la plataforma: sus pasillos, la chapa en penumbra; sus muros, maquinaria oscura con el canto de arriba con luz
 for x, y in PLAT:
@@ -86,31 +85,24 @@ for x, y in PLAT:
     else:
         F.G[Y:Y + A, X:X + A] = (22, 19, 17); F.G[Y + 3:Y + A - 3, X + 3:X + A - 3] = (30, 26, 23)
         if (x, y - 1) not in PLAT or (x, y - 1) in PATHS: F.G[Y:Y + 2, X:X + A] = (70, 60, 52)
-F.crawl |= PATHS; F.under |= PATHS
+F.crawl |= PATHS; F.under |= PATHS | UNDER_W
 
 # =============================== MUROS ===============================
 hn.wall(F, 0, 25, 4); hn.vents(F, 0, 15, 4, panels=(1, 3)); hn.vents(F, 16, 25, 4, panels=(1,)); hn.pipes(F, 16, 25, 4)
-F.face(26, 33, 4, "steel", top=False, rows=4)                                   # la pared del montacargas, de acero azulado, con su hueco
-X0, X1 = LIFT[0] * A, (LIFT[1] + 1) * A
-F.obj.paste((0, 0, 0, 0), (X0, A, X1, 5 * A + 6))
-for k, yy in enumerate(range(A, 3 * A)): R(X0, yy, X1, yy + 1, tuple(int(14 + 12 * k / (2 * A)) for _ in range(3)))   # el pozo, oscuro
-for gx in (X0 + 3, X1 - 6): R(gx, A, gx + 3, 3 * A + 2, "#56626c"); R(gx, A, gx + 1, 3 * A + 2, "#8a98a2")              # sus guias
-R(X0 + 1, 3 * A, X1 - 1, 5 * A, "#5d6872")                                      # la plataforma de carga, de rejilla, con su canto de franjas
-for yy in range(3 * A + 3, 5 * A - 5, 3): R(X0 + 3, yy, X1 - 3, yy + 1, "#4a545d")
-R(X0 + 1, 3 * A, X1 - 1, 3 * A + 2, "#8a98a2")
-for k, xx in enumerate(range(X0 + 1, X1 - 1, 6)): R(xx, 5 * A - 4, min(xx + 6, X1 - 1), 5 * A, "#9a8440" if k % 2 == 0 else "#2c2e30")
-R(X0, A, X0 + 1, 5 * A, "#2a3137"); R(X1 - 1, A, X1, 5 * A, "#2a3137")
-F.blocked -= cells(LIFT[0], 3, LIFT[1], 4)
+F.face(26, 33, 4, "steel", top=False, rows=4)                                   # la pared del montacargas, de acero azulado, y su puerta: la del
+F.lift(LIFT, 4, 0)                                                              #   ascensor del almacen, con sus dos luces encima (el autor)
 hn.ledge(F, 2, 15, 5)                                                           # la cornisa sobre el foso, con su cara y la luz del metal
 o = np.array(F.obj); o[6 * A:9 * A, 2 * A:4 * A] = 0; F.obj.paste(Image.fromarray(o), (0, 0))   # su escalera a la isla, metida en la cara
 flight_up(hn.oxido(R), 2 * A, 4 * A, 6 * A, 9 * A); F.blocked -= ST_ISLA; F.stairs |= ST_ISLA
 deck_face(hn.oxido(R), 16 * A, 9 * A, 26 * A, 12 * A); F.blocked |= cells(16, 9, 25, 11)   # la cara de la pasarela de arriba a la derecha
 hn.molten_glow(F, 16 * A, 26 * A, 9 * A, 12 * A)
-hn.wall(F, 26, 32, 15, rows=2)                                                  # la pared de la zona del vapor, con su puerta siempre abierta
-o = np.array(F.obj); o[14 * A:16 * A + 6, DOOR2[0] * A:(DOOR2[1] + 1) * A] = 0; F.obj.paste(Image.fromarray(o), (0, 0))
-for xx in (DOOR2[0] * A - 3, (DOOR2[1] + 1) * A): R(xx, 14 * A, xx + 3, 16 * A, "#3a302a"); R(xx, 14 * A, xx + 1, 16 * A, "#86705f")
-F.blocked -= cells(DOOR2[0], 14, DOOR2[1], 15)
-hn.wall(F, 21, 26, 25, rows=2)                                                  # el muro bajo de encima del brazo de abajo (del foso)
+hn.wall(F, 26, 32, 15)                                                          # la pared de la zona del vapor (la de la nave, 4 filas), con su
+hn.vents(F, 26, 32, 15, panels=(0,))                                            #   puerta siempre abierta (2 filas) y el dintel encima, que tapa
+o = np.array(F.obj); o[14 * A:16 * A + 6, DOOR2[0] * A:(DOOR2[1] + 1) * A] = 0; F.obj.paste(Image.fromarray(o), (0, 0))   #   a quien pasa
+for k, yy in enumerate(range(14 * A, 14 * A + 4)): R(DOOR2[0] * A, yy, (DOOR2[1] + 1) * A, yy + 1, (8, 12, 22, 120 - 25 * k))
+for xx in (DOOR2[0] * A - 3, (DOOR2[1] + 1) * A): R(xx, 13 * A, xx + 3, 16 * A, "#3a302a"); R(xx, 13 * A, xx + 1, 16 * A, "#86705f")
+F.blocked -= cells(DOOR2[0], 14, DOOR2[1], 15); F.pri.update({(x, 13): 2 for x in range(DOOR2[0] - 1, DOOR2[1] + 2)})
+hn.wall(F, 21, 26, 25); hn.arch(F, 22, 25)                                     # la pared de encima del brazo de abajo (la de la nave), con el arco de tubos
 F.caps([(27, 27, 16, 25), (33, 33, 5, H - 2)])                                  # la pared de la izquierda del brazo de arriba abajo y la de la derecha
 for x in range(9, W):                                                           # abajo: el borde del mapa; la puerta 6, en la esquina de la plataforma
     if x not in DOOR6: R(x * A, (H - 1) * A, (x + 1) * A, H * A, "#0b0e12")
@@ -118,17 +110,8 @@ torre.exit_bottom(F, DOOR6, H - 1, mat=False)                                  #
 rail_beam(R, 2 * A, 16 * A, 6 * A - CRANE_H + 6)                                # la viga carril de la grua, por el oscuro de encima de la pared
 
 # =============================== EL VAPOR ===============================
-def lying_drum(x, y):                                                           # bidon grande tumbado (2x2; quimico, gris verdoso), el eje de lado a lado
-    X0, X1, Y0, Y1 = x * A + 2, (x + 2) * A - 2, y * A - 6, (y + 2) * A - 3
-    BODY = [C(c) for c in ("#7d9486", "#6b8275", "#5d7266", "#506357", "#43554a", "#38483f")]
-    for k, yy in enumerate(range(Y0, Y1)):
-        R(X0 + 4, yy, X1 - 4, yy + 1, BODY[min(len(BODY) - 1, k * len(BODY) // (Y1 - Y0))])
-    for xx in (X0 + 4 + (X1 - X0 - 8) // 3, X0 + 4 + 2 * (X1 - X0 - 8) // 3): R(xx, Y0, xx + 2, Y1, "#3e4f45"); R(xx, Y0, xx + 1, Y1, "#8aa092")   # aros
-    d = F.d; d.ellipse((X0, Y0, X0 + 9, Y1 - 1), fill=C("#9cb2a4"), outline=C("#26302b")); d.ellipse((X0 + 2, Y0 + 5, X0 + 6, Y1 - 6), fill=C("#7f9588"))   # tapa (luz)
-    d.ellipse((X1 - 9, Y0, X1 - 1, Y1 - 1), fill=C("#38483f"), outline=C("#26302b"))   # el otro lado, en sombra
-    R(X0 + 4, Y0, X1 - 4, Y0 + 1, "#26302b"); R(X0 + 4, Y1 - 1, X1 - 4, Y1, "#26302b")
-    F.shadow(X0 + 2, Y1, X1 - 2); F.blocked |= cells(x, y, x + 1, y + 1); F.high |= cells(x, y - 1, x + 1, y - 1)
-lying_drum(*DRUM)
+from nieve import drum                                                           # el bidon grande (el del Muelle, 2x3), de pie, en la esquina
+x, y = DRUM; drum(F.d, C, x * A + 2, (x + 2) * A - 3, y * A + 4, (y + 3) * A - 2); F.blocked |= cells(x, y, x + 1, y + 2)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1)
 def nozzle(x, y, to):                                                           # boquilla del vapor en una pared: tubo con su brida y la boca
     cy = y * A + 6
@@ -178,16 +161,13 @@ d = ImageDraw.Draw(F.obj); d.line((20 * A, 9 * A - 13, 26 * A, 9 * A - 13 + 48),
 F.blocked |= SIDE | cells(20, 9, 25, 11)
 # barandillas (la de todo el juego, en oxido): por donde se cae al foso o a otro piso
 RB, RF, RO = hn.oxido(U, True), hn.oxido(lambda *a: U(*a, img=F.front), True), hn.oxido(R, True)
-barandilla.rail_h_px(RB, 20 * A, 26 * A, 7 * A, True, False)                    # el borde del hueco de la escalera de lado
-barandilla.rail_h_px(RF, 16 * A, 20 * A, 9 * A, False, True)                    # el borde de delante de la pasarela, hasta la escalera
-barandilla.rail_v_px(RB, 26 * A - 5, 5 * A - 13, 7 * A, 7 * A, False, False)    # su lado derecho, sobre la zona del montacargas
-barandilla.rail_v_px(RB, 2 * A - 5, 6 * A, 18 * A, 18 * A, False, False)        # la de la pared izquierda, sobre la escalera y el foso
-barandilla.rail_h_px(RB, 2 * A, 21 * A, 18 * A, False, False)                   # la flotante: detras, sobre el foso
-barandilla.rail_h_px(RF, 2 * A, 19 * A, 20 * A, False, False)                   #   delante, hasta su tramo de la plataforma
-barandilla.rail_v_px(RB, 19 * A - 3, 20 * A, 23 * A, 23 * A, False, False)     #   y los lados de ese tramo, hasta la plataforma
-barandilla.rail_v_px(RB, 21 * A - 5, 18 * A, H * A - A, H * A - A, False, False)   # el lado derecho, de la flotante a abajo (sobre el vapor)
-barandilla.rail_h_px(RB, PX0 * A, 19 * A - 3, PY0 * A, True, False)             # la plataforma: detras, sobre el foso
-barandilla.rail_v_px(RB, PX0 * A + 1, PY0 * A, (H - 1) * A, (H - 1) * A, False, False)   # y su lado izquierdo, sobre la isla
+barandilla.fence([(RB, 20 * A, 26 * A - 1, 7 * A), (RF, 16 * A, 20 * A, 9 * A),              # la pasarela de arriba a la derecha: el borde del
+                  (RB, 2 * A - 5, 20 * A - 1, 18 * A), (RF, 0, 18 * A + 1, 20 * A),                #   hueco de su escalera y el de delante; la flotante,
+                  (RB, PX0 * A + 1, 18 * A + 1, PY0 * A), (RB, 20 * A - 5, 21 * A - 1, PY0 * A)],   #   detras y delante; la plataforma, detras
+                 [(RB, 26 * A - 5, 5 * A, 7 * A, True),                                          # (laterales: el derecho de arriba, desde la pared;
+                  (RB, 2 * A - 5, 6 * A, 18 * A, False),                                         #   el de la pared izquierda, sobre la isla y el foso;
+                  (RB, 18 * A - 3, 20 * A, PY0 * A, False), (RB, 20 * A - 5, 18 * A, PY0 * A, False),   #   los del tramo de la flotante;
+                  (RB, PX0 * A + 1, PY0 * A, (H - 1) * A, False), (RB, 21 * A - 5, PY0 * A, (H - 1) * A, False)])   #   y los de la plataforma)
 up_mask = np.zeros((F.AH, F.AW), bool)
 for x, y in UPPER_G | PLAT: up_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.up, up_mask, blend=True)
@@ -199,11 +179,11 @@ for (x, y) in F.upper:                                                          
 F.up_bits.update({(x, H - 2): F.up_bits[(x, H - 2)] & ~1 for x in DOOR6})     # (la salida, por la puerta 6)
 
 # =============================== GUARDAR ===============================
-walk = (MONTA | cells(LIFT[0], 3, LIFT[1], 4) | cells(DOOR2[0], 14, DOOR2[1], 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
+walk = (MONTA | cells(DOOR2[0], 14, DOOR2[1], 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
         | PATHS) - F.blocked | PATHS | ST_ISLA
 n = F.save("horno", "Shadow Moses Blast Furnace", walk)
 json.dump({"upper": sorted(F.upper), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
-           "door6": [list(DOOR6), H - 1], "lift": [LIFT[0], 3, LIFT[1], 4], "door2": [list(DOOR2), 15], "crane": [2, 15, 5],
+           "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "door2": [list(DOOR2), 15], "crane": [2, 15, 5],
            "nozzles": NOZZLES, "valve": list(VALVE), "floor_vent": list(FLOOR_VENT), "maze_in": [PX0 + 7, PY0 + 7], "maze_out": [PX0, PY0 + 2],
            "side_stairs": [20, 8, 26, 11], "isla_up": [4, 10], "lava": sorted(LAVA)},
           open(OUT + "horno_points.json", "w"))
