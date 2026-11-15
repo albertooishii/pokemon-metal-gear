@@ -34,7 +34,8 @@ NS = cells(18, 20, 19, 22)                                                      
 TOPR = cells(16, 5, 25, 8)                                                      # la pasarela de arriba a la derecha (2F, 4 filas; cara 9-11)
 SIDE = cells(20, 7, 25, 8)                                                      # su escalera de lado, metida en sus filas de abajo y su cara
 MONTA = cells(26, 5, 33, 11)                                                    # la zona del montacargas (1F)
-LIFT = 30                                                                       #   su puerta, la de las armerias (la de la sala de los laseres), centrada
+LIFT = (28, 32)                                                                 #   su puerta: la compuerta de persiana (la de la zona de cabezas nucleares
+                                                                                #   y la puerta de carga, compuerta.py), de 5, centrada, con sus dos luces
 DOOR2 = (29, 30)                                                                # la pared de la zona (la de la nave, filas 12-15) y su puerta, siempre abierta
 STEAM_V = cells(27, 16, 33, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
 STEAM_H = cells(21, 26, 33, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
@@ -75,10 +76,10 @@ class UpF:                                                                      
     def block(s, x, y, w, h): F.up_bits.update({(x + i, y + j): 15 for i in range(w) for j in range(h)})
 
 # =============================== SUELOS ===============================
-F.paint(STEAM_V | STEAM_H | ISLA | ISLA_UP, hn.FLOOR); F.paint(cells(DOOR2[0], 14, DOOR2[1], 15), hn.GRATE)   # (el hueco de la puerta, enrejado: el autor)
+F.paint(STEAM_V | STEAM_H | ISLA | ISLA_UP, hn.FLOOR)
 def blue(t):                                                                    # la chapa, en el acero azulado de la zona del montacargas (el autor)
     L = hn.lum(t.astype(float)); return np.dstack([np.clip(L * k + a, 0, 255) for k, a in ((0.78, 4), (0.86, 8), (0.96, 14))]).astype(np.uint8)
-F.paint(MONTA, blue(hn.FLOOR))
+F.paint(MONTA | cells(DOOR2[0], 14, DOOR2[1], 15), blue(hn.FLOOR))     # (por el hueco de la puerta, lo de detras: su suelo azulado)
 F.autos = {c: ("Molten metal", (15, 0, 0)) for c in LAVA}
 # el laberinto (1F), debajo de la plataforma: sus pasillos, la chapa en penumbra; sus muros, maquinaria oscura con el canto de arriba con luz
 for x, y in PLAT:
@@ -92,8 +93,10 @@ F.crawl |= PATHS; F.under |= PATHS | UNDER_W
 # =============================== MUROS ===============================
 hn.wall(F, 0, 25, 4); hn.vents(F, 0, 15, 4, panels=(1, 3)); hn.vents(F, 16, 25, 4, panels=(1,)); hn.pipes(F, 16, 25, 4)
 F.face(26, 34, 4, "steel", top=False, rows=4)                                   # la pared del montacargas, de acero azulado, y su puerta, centrada:
-F.paint({(LIFT, 3), (LIFT, 4)}, hn.GRATE); F.door_gaps([(LIFT, 4)])             #   la de las armerias del B2 (la hoja, un evento), con su luz encima
-lamp_x = LIFT * A + 3; R(lamp_x, A + 4, lamp_x + 10, A + 8, "#d8f0ec"); R(lamp_x, A + 8, lamp_x + 10, A + 9, "#3a6a64")
+from compuerta import gate_swaps                                                #   la compuerta de persiana, cerrada (sus fotogramas abriendose, para
+from sotano import lift_lamps                                                   #   el evento: gate<k>_<x>_<y>), con sus dos luces encima
+GATE_SW = gate_swaps(F, LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A, cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4))
+lift_lamps(R, LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A - 38)
 hn.ledge(F, 2, 15, 5)                                                           # la cornisa sobre el foso, con su cara y la luz del metal
 o = np.array(F.obj); o[6 * A:9 * A, 2 * A:4 * A] = 0; F.obj.paste(Image.fromarray(o), (0, 0))   # su escalera a la isla, metida en la cara
 flight_up(hn.oxido(R), 2 * A, 4 * A, 6 * A, 9 * A); F.blocked -= ST_ISLA; F.stairs |= ST_ISLA
@@ -202,9 +205,9 @@ F.up_bits.update({(x, H - 2): F.up_bits[(x, H - 2)] & ~1 for x in DOOR6})     # 
 # =============================== GUARDAR ===============================
 walk = (MONTA | cells(DOOR2[0], 14, DOOR2[1], 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
         | PATHS) - F.blocked | PATHS | ST_ISLA
-n = F.save("horno", "Shadow Moses Blast Furnace", walk)
+n = F.save("horno", "Shadow Moses Blast Furnace", walk, swaps=GATE_SW)
 json.dump({"upper": sorted(F.upper), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
-           "door6": [list(DOOR6), H - 1], "lift": [LIFT, 4], "door2": [list(DOOR2), 15], "crane": [2, 15, 5],
+           "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [list(DOOR2), 15], "crane": [2, 15, 5],
            "nozzles": NOZZLES, "valve": list(VALVE), "floor_vent": list(FLOOR_VENT), "maze_in": [PX0 + 7, PY0 + 7], "maze_out": [PX0, PY0 + 2],
            "side_stairs": [20, 8, 26, 11], "isla_up": [4, 10], "lava": sorted(LAVA)},
           open(OUT + "horno_points.json", "w"))
