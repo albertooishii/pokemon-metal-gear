@@ -36,7 +36,7 @@ SIDE = cells(20, 7, 25, 8)                                                      
 MONTA = cells(26, 5, 32, 11)                                                    # la zona del montacargas (1F)
 LIFT = (29, 30)                                                                 #   su puerta, la del ascensor del almacen (con sus luces), centrada
 DOOR2 = (29, 30)                                                                # la pared de la zona (la de la nave, filas 12-15) y su puerta, siempre abierta
-STEAM_V = cells(28, 16, 32, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
+STEAM_V = cells(27, 16, 32, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
 STEAM_H = cells(21, 26, 32, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
 ISLA = cells(9, 23, 12, H - 2)                                                  # la isla de los objetos
 PX0, PY0 = 13, 23                                                               # la plataforma (2F, x 13-20, filas 23-32), con el laberinto debajo
@@ -54,12 +54,12 @@ MAZE = ["########",
 PATHS = {(PX0 + i, PY0 + j) for j, row in enumerate(MAZE) for i, ch in enumerate(row) if ch == "."}
 DOOR6 = (18, 19)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
 CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
-DRUM, BOX = (28, 16), (28, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
-NOZZLES = [(33, 17, "l"), (33, 19, "l"), (27, 22, "r")]                         # boquillas del vapor en las paredes (y hacia donde echan)
+DRUM, BOX = (27, 16), (27, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
+NOZZLES = [(33, 17, "l"), (33, 19, "l"), (26, 21, "r")]                         # boquillas del vapor en las paredes (y hacia donde echan)
 VALVE = (29, 28)                                                                # el tubo con su valvula (2x2), en medio del brazo de abajo
 FLOOR_VENT = (24, 32)                                                           # la boquilla del suelo
 LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 26, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 22, 26, 25)
-        - cells(26, 5, 33, 15) - cells(27, 16, 27, 25) - cells(9, H - 1, 33, H - 1))
+        - cells(26, 5, 33, 15) - cells(26, 16, 26, 21) - cells(9, H - 1, 33, H - 1))
 
 F = Floor(W, H); R = F.R; C = Floor.C
 def U(x0, y0, x1, y1, c, img=None):                                             # pintar en la capa del 2F (o en otra)
@@ -75,7 +75,7 @@ class UpF:                                                                      
     def block(s, x, y, w, h): F.up_bits.update({(x + i, y + j): 15 for i in range(w) for j in range(h)})
 
 # =============================== SUELOS ===============================
-F.paint(STEAM_V | STEAM_H | ISLA | ISLA_UP | cells(DOOR2[0], 14, DOOR2[1], 15), hn.FLOOR)   # (y el suelo del hueco de la puerta)
+F.paint(STEAM_V | STEAM_H | ISLA | ISLA_UP, hn.FLOOR); F.paint(cells(DOOR2[0], 14, DOOR2[1], 15), hn.GRATE)   # (el hueco de la puerta, enrejado: el autor)
 F.paint(MONTA, hn.GRATE)                                                        # (la zona del montacargas: la rejilla de Anil, la aprobada)
 F.autos = {c: ("Molten metal", (15, 0, 0)) for c in LAVA}
 # el laberinto (1F), debajo de la plataforma: sus pasillos, la chapa en penumbra; sus muros, maquinaria oscura con el canto de arriba con luz
@@ -103,15 +103,24 @@ for k, yy in enumerate(range(14 * A, 14 * A + 4)): R(DOOR2[0] * A, yy, (DOOR2[1]
 for xx in (DOOR2[0] * A - 3, (DOOR2[1] + 1) * A): R(xx, 13 * A, xx + 3, 16 * A, "#3a302a"); R(xx, 13 * A, xx + 1, 16 * A, "#86705f")
 F.blocked -= cells(DOOR2[0], 14, DOOR2[1], 15); F.pri.update({(x, 13): 2 for x in range(DOOR2[0] - 1, DOOR2[1] + 2)})
 hn.wall(F, 21, 26, 25); hn.arch(F, 22, 25)                                     # la pared de encima del brazo de abajo (la de la nave), con el arco de tubos
-F.caps([(27, 27, 16, 25), (33, 33, 5, H - 2)])                                  # la pared de la izquierda del brazo de arriba abajo y la de la derecha
+F.caps([(26, 26, 16, 21), (33, 33, 5, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
+                                                                                #   abajo, sobre ella: el autor) y la pared de la derecha
 for x in range(9, W):                                                           # abajo: el borde del mapa; la puerta 6, en la esquina de la plataforma
     if x not in DOOR6: R(x * A, (H - 1) * A, (x + 1) * A, H * A, "#0b0e12")
 torre.exit_bottom(F, DOOR6, H - 1, mat=False)                                  # (el felpudo, en el 2F: abajo)
 rail_beam(R, 2 * A, 16 * A, 6 * A - CRANE_H + 6)                                # la viga carril de la grua, por el oscuro de encima de la pared
 
 # =============================== EL VAPOR ===============================
-from nieve import drum                                                           # el bidon grande (el del Muelle, 2x3), de pie, en la esquina
-x, y = DRUM; drum(F.d, C, x * A + 2, (x + 2) * A - 3, y * A + 4, (y + 3) * A - 2); F.blocked |= cells(x, y, x + 1, y + 2)
+def lying_drum(x, y):                                                           # bidon grande tumbado (2x2; quimico, gris verdoso), con el eje de
+    X0, X1, Y0, Y1 = x * A + 2, (x + 2) * A - 2, y * A - 4, (y + 2) * A - 2     #   arriba abajo: el cuerpo, redondo de lado a lado (luz arriba a la
+    BODY = [C(c) for c in ("#38483f", "#506357", "#6b8275", "#8aa092", "#7d9486", "#5d7266", "#43554a", "#2e3a33")]   #   izquierda), y la tapa, de frente
+    for k, xx in enumerate(range(X0, X1)): R(xx, Y0 + 4, xx + 1, Y1 - 12, BODY[k * len(BODY) // (X1 - X0)])
+    for yy in (Y0 + 8, Y0 + 16): R(X0, yy, X1, yy + 2, "#3e4f45"); R(X0 + 3, yy, X1 - 3, yy + 1, "#8aa092")   # (sus aros)
+    d = F.d; d.ellipse((X0, Y0, X1 - 1, Y0 + 9), fill=C("#5d7266"), outline=C("#26302b"))    # (el lado de detras, en sombra)
+    d.ellipse((X0, Y1 - 22, X1 - 1, Y1 - 1), fill=C("#9cb2a4"), outline=C("#26302b"))        # la tapa, de frente, con su tapon y su aro
+    d.ellipse((X0 + 4, Y1 - 18, X1 - 5, Y1 - 5), outline=C("#7f9588")); d.ellipse((X0 + 8, Y1 - 15, X0 + 13, Y1 - 11), fill=C("#5d7266"))
+    F.shadow(X0 + 2, Y1, X1 - 2); F.blocked |= cells(x, y, x + 1, y + 1); F.high |= cells(x, y - 1, x + 1, y - 1)
+lying_drum(*DRUM)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1)
 def nozzle(x, y, to):                                                           # boquilla del vapor en una pared: tubo con su brida y la boca
     cy = y * A + 6
@@ -146,7 +155,6 @@ for cx_, cy_ in CRATES: Room.steel_boxes(UpF(), cx_, cy_, 2, cols=1)
 Room.mat(UpF(), DOOR6[0] * A + 1, (H - 2) * A + 8, (DOOR6[1] + 1) * A - 1, (H - 1) * A + 8)
 # la escalera de lado, metida en la pasarela: baja hacia la derecha 3 alturas en 12 peldanos (de la fila 7 a la zona del montacargas),
 # comiendose su parte de abajo y su cara; arriba, el corte de la pasarela, en sombra; a su lado de delante, la zanca y el pasamanos
-o = np.array(F.obj); o[7 * A:12 * A, 20 * A:26 * A] = 0; F.obj.paste(Image.fromarray(o), (0, 0))
 STEP = [C(c) for c in ("#b29a86", "#9a8270", "#86705f", "#6e5a4e", "#4a3c35", "#352b26")]
 for i in range(12):
     x, top = 20 * A + 8 * i, 7 * A + 4 * i; lit = 1 - i / 11 * 0.35
@@ -154,8 +162,8 @@ for i in range(12):
     R(x, 7 * A, x + 8, top, "#2a221e")                                          # el corte (la pared del hueco), en sombra
     R(x, top, x + 8, top + 2 * A, sh(STEP[2])); R(x, top, x + 8, top + 2, sh(STEP[0])); R(x, top + 2, x + 1, top + 2 * A, sh(STEP[4]))
     for yy in range(top + 6, top + 2 * A - 2, 6): R(x + 2, yy, x + 7, yy + 1, sh(STEP[3]))
-    R(x, top + 2 * A, x + 8, 12 * A, sh(STEP[5]))                               # la zanca de delante, en sombra, hasta abajo
-    R(x, top + 2 * A, x + 8, top + 2 * A + 2, sh(STEP[3]))
+    R(x, top + 2 * A, x + 8, top + 2 * A + 3, sh(STEP[4])); R(x, top + 2 * A + 3, x + 8, top + 2 * A + 5, (8, 12, 22, 90))   # su canto y
+                                                                                #   su sombra en la cara (que sigue debajo, como el resto: el autor)
     R(x, top + 2 * A - 13, x + 1, top + 2 * A, "#86705f")                       # sus postes
 d = ImageDraw.Draw(F.obj); d.line((20 * A, 9 * A - 13, 26 * A, 9 * A - 13 + 48), fill=C("#c0a088"), width=2)   # el pasamanos, en diagonal
 F.blocked |= SIDE | cells(20, 9, 25, 11)
