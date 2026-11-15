@@ -16,7 +16,7 @@ HOP = JSON.parse(File.read("work/blocks/horno_points.json"))
 HOPP = JSON.parse(File.read("work/blocks/horno_pasillo_points.json"))
 HORNO_FROM_CAMPO = [HORNO_PASILLO, *HOPP["arrive_down"], 8]       # (la puerta 6 del campo nevado: al pie de la escalera, mirando arriba)
 SW_HORNO_DOOR = 232                       # la puerta del vapor, abierta (MGDoorClose la cierra al pasar)
-DOOR_EV = 10                              # (su hoja; 11-13, su hueco)
+DOOR_EV = 10                              # (su hoja)
 
 def horno_events
   ev = {}
@@ -24,7 +24,8 @@ def horno_events
     ev[1 + i] = event(1 + i, "Salida", x, HOP["door6"][1], [page(trigger: 1, list: cmds { door_exit HORNO_PASILLO, *HOPP["arrive_top"], 2 })])
   end
   open_door = cmds { se "Door enter"; move(DOOR_EV, OPEN_LEAF); switch SW_HORNO_DOOR, true }   # la puerta del vapor: la normal del juego, sin tarjeta
-  leaf_door(ev, DOOR_EV, HOP["door2"][0], HOP["door2"][1], "door_b1", SW_HORNO_DOOR, "Puerta", open_door, block_gap: 3)
+  leaf_door(ev, DOOR_EV, HOP["door2"][0], HOP["door2"][1], "door_b1", SW_HORNO_DOOR, "Puerta", open_door, block_gap: false)   # (sin bloques
+  #                                                                   en su hueco: por detras de la pared se pasa; cerrada, la hoja la cierra)
   x0, x1 = HOP["lift"][0]                                           # la compuerta del montacargas (MGS1: "No ha llegado aun... tendras que esperar")
   (x0..x1).each_with_index do |x, i|
     ev[20 + i] = event(20 + i, "Compuerta", x, HOP["lift"][1], [page(list: cmds { se "MGS doorbuzz"; say "La compuerta del montacargas está cerrada." })])

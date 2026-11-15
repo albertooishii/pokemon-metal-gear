@@ -115,13 +115,14 @@ hn.vents(F, 26, 34, 15, panels=(0,))                                            
 hn.pipes(F, 27, DOOR2 - 1, 15); hn.pipes(F, DOOR2 + 1, 34, 15)                # (sus tuberias, como las de la nave, a los lados de la puerta: el autor)
 F.door_gaps([(DOOR2, 15)])                                                      #   (su marco; el dintel, de dos filas en esta pared de cuatro,
 F.blocked.discard((DOOR2, 12)); F.pri[(DOOR2, 12)] = 3                          #   tapa a quien pasa)
-BEHIND = cells(27, 12, 34, 14)                                                  # por detras de ella se pasa, tapado: solo se bloquea su pie, en
-F.behind |= BEHIND; F.blocked -= BEHIND                                         #   perspectiva (como en los demas mapas: el autor)
 hn.wall(F, 21, 26, 25); hn.pipes(F, 21, 26, 25); hn.arch(F, 22, 25)         # la pared de encima del brazo de abajo (la de la nave), con sus tuberias
                                                                                 #   (el autor) y, por delante, el arco de tubos
 F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
                                                                                 #   abajo, sobre ella, y desde lo alto de la de la puerta) y la de la derecha, hasta
                                                                                 #   arriba, menos la ultima casilla, en negro (el autor)
+BEHIND = cells(26, 12, 34, 14)                                                  # por detras de la pared de la puerta y de lo alto del tabique se pasa,
+F.behind |= BEHIND; F.blocked -= BEHIND                                         #   tapado: solo se bloquea su pie, en perspectiva (como en los demas
+                                                                                #   mapas: el autor; despues de los tabiques, que lo bloqueaban)
 for x in range(9, W):                                                           # abajo: el borde del mapa; la puerta 6, en la esquina de la plataforma
     if x not in DOOR6: R(x * A, (H - 1) * A, (x + 1) * A, H * A, "#0b0e12")
 torre.exit_bottom(F, DOOR6, H - 1)                                              # (su felpudo, mitad y mitad: la de arriba, en el 2F, abajo)
