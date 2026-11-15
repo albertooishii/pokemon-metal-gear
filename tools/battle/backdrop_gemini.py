@@ -28,6 +28,8 @@ def build(zone, bg_src, base_src, out="game/Graphics/Battlebacks"):
     b1.save(f"{out}/{zone}_base1.png")
     b0 = Image.new("RGBA", (512, 64), (0, 0, 0, 0)); o = base(base_src, 392, 56); b0.alpha_composite(o, ((512 - o.width) // 2, 32 - o.height // 2))
     b0.save(f"{out}/{zone}_base0.png")
+    import shutil                                                                # (y su franja de mensajes: la misma en todas las zonas, la del Helipuerto)
+    shutil.copy("game/Graphics/Battlebacks/heliport_message.png", f"{out}/{zone}_message.png")
 
 if __name__ == "__main__":
     build(*sys.argv[1:4], *(sys.argv[4:5] or []))

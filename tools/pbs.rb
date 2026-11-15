@@ -256,18 +256,18 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   BattleBack = hangar
   MapPosition = 0,12,5
   #-------------------------------
-  [115]   # Blast Furnace (el alto horno; su fondo de combate, por hacer: de momento el del Hangar)
+  [115]   # Blast Furnace (el alto horno; su fondo de combate, el fondo 2 y la base 1 de Gemini: work/gemini/gen_fondo_horno.sh)
   Name = Alto horno
   Outdoor = false
   ShowArea = true
-  BattleBack = hangar
+  BattleBack = horno
   MapPosition = 0,12,4
   #-------------------------------
   [116]   # Blast Furnace Stairs (el pasillo de escaleras de su entrada)
   Name = Alto horno
   Outdoor = false
   ShowArea = false
-  BattleBack = hangar
+  BattleBack = horno
   MapPosition = 0,12,4
 T
 
