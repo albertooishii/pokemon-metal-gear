@@ -33,8 +33,8 @@ WEST = cells(0, 5, 1, 19)                                                       
 BAND = cells(2, 18, 19, 19)                                                     # la pasarela flotante (2F)...
 NS = cells(18, 20, 19, 21)                                                      #   ...y su tramo que sube de la plataforma
 TOPR = cells(16, 5, 25, 8)                                                      # la pasarela de arriba a la derecha (2F, 4 filas; cara 9-11)
-LANDING = cells(26, 5, 26, 6)                                                   # su rellano, en su punta (2F), y la escalera que baja de el, como la
-STAIR = cells(26, 7, 26, 10)                                                    #   del Hangar (la A del autor), pegada a su cara, al suelo azulado
+LANDING = cells(26, 5, 27, 6)                                                   # su rellano, en su punta (2F), y la escalera que baja de el, como la
+STAIR = cells(26, 7, 27, 10)                                                    #   del Hangar, de dos casillas (el autor), pegada a su cara, al suelo azulado
 MONTA = cells(26, 5, 34, 11)                                                    # la zona del montacargas (1F)
 LIFT = (28, 32)                                                                 #   su puerta: la compuerta de persiana (la de la zona de cabezas nucleares
                                                                                 #   y la puerta de carga, compuerta.py), de 5, centrada, con sus dos luces
@@ -162,7 +162,7 @@ for cx_, cy_ in CRATES:                                                         
     m = (after[sl] != before[sl]).any(-1); lid[sl][m] = after[sl][m]
 F.front.alpha_composite(Image.fromarray(lid))
 Room.mat(UpF(), DOOR6[0] * A + 1, (H - 2) * A + 8, (DOOR6[1] + 1) * A - 1, (H - 1) * A + 8)   # (la mitad de arriba, sobre la plataforma; la de abajo, en el hueco: exit_bottom)
-flight_up(hn.oxido(R), 26 * A, 27 * A - 2, 7 * A, 11 * A); F.stairs |= STAIR      # la escalera (como la del Hangar: peldanos y su barandilla
+flight_up(hn.oxido(R), 26 * A, 28 * A - 2, 7 * A, 11 * A); F.stairs |= STAIR      # la escalera (como la del Hangar: peldanos y su barandilla
                                                                                 #   por el lado del suelo; por el otro, la pasarela y su cara)
 # barandillas (la de todo el juego, en oxido): por donde se cae al foso o a otro piso
 RB, RF, RO = hn.oxido(U, True), hn.oxido(lambda *a: U(*a, img=F.front), True), hn.oxido(R, True)
@@ -176,7 +176,7 @@ barandilla.fence([(RF, 16 * A, 26 * A - 1, 9 * A),                              
 up_mask = np.zeros((F.AH, F.AW), bool)
 for x, y in UPPER_G | PLAT: up_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.up, up_mask, blend=True)
-barandilla.fence([], [(RB, 27 * A - 5, 5 * A, 11 * A, True)])                  # la del rellano y la escalera, por el lado del suelo, desde la
+barandilla.fence([], [(RB, 28 * A - 5, 5 * A, 11 * A, True)])                  # la del rellano y la escalera, por el lado del suelo, desde la
 floor_mask = np.zeros((F.AH, F.AW), bool)                                       #   pared hasta el pie (en el 2F: lo de la escalera sale en la
 for x, y in MONTA - LANDING - STAIR: floor_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True   #   capa de objetos: spill), con su sombra
 barandilla.cast(lambda: F.obj, floor_mask)                                      #   en el suelo azulado
@@ -206,7 +206,7 @@ for (x, y) in F.upper:                                                          
     if (x, y) in F.up_bits: continue
     F.up_bits[(x, y)] = sum(bit for (dx, dy), bit in (((0, 1), 1), ((-1, 0), 2), ((1, 0), 4), ((0, -1), 8)) if (x + dx, y + dy) not in LEVEL2)
 F.up_bits.update({(x, H - 2): F.up_bits[(x, H - 2)] & ~1 for x in DOOR6})     # (la salida, por la puerta 6)
-F.up_bits[(26, 6)] &= ~1                                                        # (del rellano a la escalera)
+for x in (26, 27): F.up_bits[(x, 6)] &= ~1                                      # (del rellano a la escalera)
 
 # =============================== GUARDAR ===============================
 walk = ((MONTA - LANDING) | BEHIND | cells(DOOR2, 12, DOOR2, 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
@@ -216,7 +216,7 @@ for (x, y) in {(x, y) for y in range(H) for x in range(W)} - F.upper:         # 
     b = (x * A, y * A, (x + 1) * A, (y + 1) * A); spill.paste(F.up.crop(b), b[:2])   #   objetos: si no, no sale (sotano.Floor solo
 F.obj.alpha_composite(spill)                                                    #   exporta el 2F en sus casillas)
 n = F.save("horno", "Shadow Moses Blast Furnace", walk, swaps=GATE_SW)
-json.dump({"upper": sorted(F.upper - PLAT - UNDER_W), "arrive": [[x, H - 2] for x in DOOR6], "top": [[2, 6], [3, 6], [26, 7]], "bottom": [[2, 8], [3, 8], [26, 10]],
+json.dump({"upper": sorted(F.upper - PLAT - UNDER_W), "arrive": [[x, H - 2] for x in DOOR6], "top": [[2, 6], [3, 6], [26, 7], [27, 7]], "bottom": [[2, 8], [3, 8], [26, 10], [27, 10]],
            "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [DOOR2, 15], "crane": [2, 15, 5],
            "nozzles": NOZZLES, "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
            "isla_up": [4, 10], "lava": sorted(LAVA)},
