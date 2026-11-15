@@ -65,6 +65,8 @@ def horno_events
   ev[42] = item_ball(42, 11, 28, ":ULTRABALL", 2)
   ev[43] = item_ball(43, 9, 31, ":FULLHEAL")
   ev[44] = item_ball(44, 40, 32, ":REVIVE")
+  ev[45] = item_ball(45, 23, 29, ":ULTRABALL", 2)                  #   (en el brazo de abajo del vapor, donde estaba su boquilla: el autor;
+  #                                                                   la municion de esa sala en MGS1)
   ev
 end
 

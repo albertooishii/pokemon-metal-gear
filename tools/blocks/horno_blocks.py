@@ -71,7 +71,7 @@ ARCH_CRATE = (27, 26)                                                           
                                                                                 #   metalica grande (la de la grua y el Muelle), de 3, pegada a la pared (el autor)
 DRUM, BOX = (33, 15), (33, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
 NOZZLES = [(41, 17, "l"), (41, 19, "l"), (32, 21, "r"), (41, 24, "l"),          # boquillas del vapor, solo en las paredes (MGS1; el autor), y hacia donde
-           (37, 33, "u"), (32, 25, "d"), (23, 33, "u"), (22, 25, "d"), (30, 33, "u")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
+           (37, 33, "u"), (32, 25, "d"), (26, 33, "u"), (22, 25, "d"), (30, 33, "u")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
                                                                                 #   el vapor caliente) y de la de abajo, alternando
 LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 32, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 22, 32, 25)
         - cells(26, 5, 41, 11) - cells(32, 12, 41, 15) - cells(32, 12, 32, 21) - cells(7, H - 1, 41, H - 1))   # (bajo la isla, el borde del mapa)
