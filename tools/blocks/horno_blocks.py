@@ -22,8 +22,8 @@ from hangar_rooms import Room
 import horno as hn, foso_metal as fm, barandilla, torre
 from grua_horno import rail_beam, FH as CRANE_H
 
-W, H = 36, 34                                                                   # (dos mas a la derecha: la compuerta del montacargas, centrada, con la pared
-                                                                                #   de la derecha subiendo hasta arriba del todo)
+W, H = 42, 34                                                                   # (6 mas a la derecha que el plano: la zona del montacargas mas ancha y
+                                                                                #   el brazo de abajo del vapor mas largo; el autor)
 # =============================== PLANO (el aprobado) ===============================
 CORNISA = cells(2, 5, 15, 5)                                                    # la cornisa de la grua (2F, sin barandilla); su cara, filas 6-8
 ISLA_UP = cells(0, 9, 5, 11)                                                    # la isla pequena de arriba a la izquierda, con un objeto (hasta la pared,
@@ -35,13 +35,13 @@ NS = cells(18, 20, 19, 21)                                                      
 TOPR = cells(16, 5, 25, 8)                                                      # la pasarela de arriba a la derecha (2F, 4 filas; cara 9-11)
 LANDING = cells(26, 5, 27, 6)                                                   # su rellano, en su punta (2F), y la escalera que baja de el, como la
 STAIR = cells(26, 7, 27, 10)                                                    #   del Hangar, de dos casillas (el autor), pegada a su cara, al suelo azulado
-MONTA = cells(26, 5, 34, 11)                                                    # la zona del montacargas (1F)
-LIFT = (28, 32)                                                                 #   su puerta: la compuerta de persiana (la de la zona de cabezas nucleares
+MONTA = cells(26, 5, 40, 11)                                                    # la zona del montacargas (1F)
+LIFT = (31, 35)                                                                 #   su puerta: la compuerta de persiana (la de la zona de cabezas nucleares
                                                                                 #   y la puerta de carga, compuerta.py), de 5, centrada, con sus dos luces
-DOOR2 = 30                                                                      # la pared de la zona (la de la nave, filas 12-15) y su puerta: la normal del
+DOOR2 = 36                                                                      # la pared de la zona (la de la nave, filas 12-15) y su puerta: la normal del
                                                                                 #   juego (la corredera de las armerias, sin tarjeta; la hoja, un evento)
-STEAM_V = cells(27, 16, 34, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
-STEAM_H = cells(21, 26, 34, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
+STEAM_V = cells(33, 16, 40, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
+STEAM_H = cells(21, 26, 40, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
 ISLA = cells(7, 23, 12, H - 2)                                                  # la isla de los objetos (dos mas ancha, para sus cajas: el autor)
 ISLA_BOXES = (8, 24)                                                            #   y en ella, arriba, las tres cajas de acero del original, en fila
 PX0, PY0 = 13, 22                                                               # la plataforma (2F, x 13-20, filas 22-32: una mas arriba, a la altura de la
@@ -66,12 +66,12 @@ MOUTHS = [(21, 30, True), (12, 27, False)]                                     #
                                                                                 #   vapor, y la salida, a la isla de los objetos
 CRATES = [(14, 24), (18, 27), (14, 30)]                                         # las cajas de acero de encima (2x2; la de la derecha, fuera de la barandilla: el
                                                                                 #   autor; se rodea por la izquierda)
-DRUM, BOX = (27, 15), (27, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
-NOZZLES = [(35, 17, "l"), (35, 19, "l"), (26, 21, "r"), (35, 24, "l"),          # boquillas del vapor, solo en las paredes (MGS1; el autor), y hacia donde
-           (31, 33, "u"), (26, 25, "d"), (23, 33, "u"), (22, 25, "d")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
+DRUM, BOX = (33, 15), (33, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
+NOZZLES = [(41, 17, "l"), (41, 19, "l"), (32, 21, "r"), (41, 24, "l"),          # boquillas del vapor, solo en las paredes (MGS1; el autor), y hacia donde
+           (37, 33, "u"), (32, 25, "d"), (23, 33, "u"), (22, 25, "d"), (28, 33, "u")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
                                                                                 #   el vapor caliente) y de la de abajo, alternando
-LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 26, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 22, 26, 25)
-        - cells(26, 5, 35, 15) - cells(26, 12, 26, 21) - cells(7, H - 1, 35, H - 1))   # (bajo la isla, el borde del mapa)
+LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 32, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 22, 32, 25)
+        - cells(26, 5, 41, 11) - cells(32, 12, 41, 15) - cells(32, 12, 32, 21) - cells(7, H - 1, 41, H - 1))   # (bajo la isla, el borde del mapa)
 
 F = Floor(W, H); R = F.R; C = Floor.C
 def U(x0, y0, x1, y1, c, img=None):                                             # pintar en la capa del 2F (o en otra)
@@ -105,7 +105,7 @@ F.crawl |= PATHS; F.under |= PATHS | UNDER_W
 
 # =============================== MUROS ===============================
 hn.wall(F, 0, 25, 4); hn.vents(F, 0, 15, 4, panels=(1, 3)); hn.vents(F, 16, 25, 4, panels=(1,)); hn.pipes(F, 16, 25, 4)
-F.face(26, 35, 4, "steel", top=False, rows=4)                                   # la pared del montacargas, de acero azulado, y su puerta, centrada:
+F.face(26, 41, 4, "steel", top=False, rows=4)                                   # la pared del montacargas, de acero azulado, y su puerta, centrada:
 from compuerta import gate_swaps                                                #   la compuerta de persiana, cerrada (sus fotogramas abriendose, para
 from sotano import lift_lamps                                                   #   el evento: gate<k>_<x>_<y>), con sus dos luces encima
 GATE_SW = gate_swaps(F, LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A, cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4))
@@ -115,21 +115,21 @@ o = np.array(F.obj); o[6 * A:9 * A, 2 * A:4 * A] = 0; F.obj.paste(Image.fromarra
 flight_up(hn.oxido(R), 2 * A, 4 * A, 6 * A, 9 * A); F.blocked -= ST_ISLA; F.stairs |= ST_ISLA
 deck_face(hn.oxido(R), 16 * A, 9 * A, 26 * A, 12 * A); F.blocked |= cells(16, 9, 25, 11)   # la cara de la pasarela de arriba a la derecha
 hn.molten_glow(F, 16 * A, 26 * A, 9 * A, 12 * A)
-hn.wall(F, 26, 34, 15)                                                          # la pared de la zona del vapor (la de la nave, 4 filas), con su
-hn.vents(F, 26, 34, 15, panels=(0,))                                            #   puerta siempre abierta (2 filas) y el dintel encima, que tapa
-hn.pipes(F, 27, DOOR2 - 1, 15); hn.pipes(F, DOOR2 + 1, 34, 15)                # (sus tuberias, como las de la nave, a los lados de la puerta: el autor)
+hn.wall(F, 32, 40, 15)                                                          # la pared de la zona del vapor (la de la nave, 4 filas), con su
+hn.vents(F, 32, 40, 15, panels=(0,))                                            #   puerta siempre abierta (2 filas) y el dintel encima, que tapa
+hn.pipes(F, 33, DOOR2 - 1, 15); hn.pipes(F, DOOR2 + 1, 40, 15)                # (sus tuberias, como las de la nave, a los lados de la puerta: el autor)
 F.door_gaps([(DOOR2, 15)])                                                      #   (su marco; el dintel, de dos filas en esta pared de cuatro,
 F.blocked.discard((DOOR2, 12)); F.pri[(DOOR2, 12)] = 3                          #   tapa a quien pasa)
-hn.wall(F, 21, 26, 25); hn.pipes(F, 21, 26, 25); hn.arch(F, 22, 25)         # la pared de encima del brazo de abajo (la de la nave), con sus tuberias
+hn.wall(F, 21, 32, 25); hn.pipes(F, 21, 32, 25); hn.arch(F, 22, 25)         # la pared de encima del brazo de abajo (la de la nave), con sus tuberias
                                                                                 #   (el autor) y, por delante, el arco de tubos
-F.caps([(35, 35, 1, 11)])                                                       # (la pared de la derecha, en la zona del montacargas, de acero, como su sala;
+F.caps([(41, 41, 1, 11)])                                                       # (la pared de la derecha, en la zona del montacargas, de acero, como su sala;
 F.cap_R = hn.oxido(R)                                                           #   los tabiques del vapor y del laberinto, en oxido, como la cara de sus
-F.caps([(26, 26, 12, 21), (35, 35, 12, H - 2), (21, 21, 22, H - 2), (12, 12, 22, H - 2)])   #   bocas: el autor)                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
+F.caps([(32, 32, 12, 21), (41, 41, 12, H - 2), (21, 21, 22, H - 2), (12, 12, 22, H - 2)])   #   bocas: el autor)                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
                                                                                 #   abajo, sobre ella, y desde lo alto de la de la puerta) y la de la derecha, hasta
                                                                                 #   arriba, menos la ultima casilla, en negro (el autor); y los de los
 for mx, my, ml in MOUTHS:                                                       #   lados del laberinto, pegados a la plataforma, con sus bocas (la cara
     F.side_crawl(mx, my, ml, face=lambda x_, yb, r: hn.wall(F, x_, x_, yb, r))   #   de encima, la de la pared de la nave: la A del autor)
-BEHIND = cells(26, 12, 34, 14)                                                  # por detras de la pared de la puerta y de lo alto del tabique se pasa,
+BEHIND = cells(32, 12, 40, 14)                                                  # por detras de la pared de la puerta y de lo alto del tabique se pasa,
 F.behind |= BEHIND; F.blocked -= BEHIND                                         #   tapado: solo se bloquea su pie, en perspectiva (como en los demas
                                                                                 #   mapas: el autor; despues de los tabiques, que lo bloqueaban)
 for x in range(7, W):                                                           # abajo: el borde del mapa; la puerta 6, en la esquina de la plataforma
@@ -204,7 +204,7 @@ for (x, y) in F.upper | F.blocked - LAVA: shade[y * A:(y + 1) * A, x * A:(x + 1)
 def add_shade(x0, y0, x1, y1, a): shade[y0:y1, x0:x1] = np.maximum(shade[y0:y1, x0:x1], a)
 for (x, y) in UNDER_W: add_shade(x * A, y * A, (x + 1) * A, (y + 1) * A, 0.4)     # la isla, bajo la pasarela de la pared izquierda (por la rejilla)
 for k in range(10): add_shade(16 * A, 12 * A + k, 26 * A, 12 * A + k + 1, 0.5 - 0.04 * k)   # al pie de la cara de la pasarela de arriba a la
-add_shade(27 * A, 16 * A, 27 * A + 6, 22 * A, 0.4)                              #   derecha, en el metal; y a la derecha del tabique del vapor
+add_shade(33 * A, 16 * A, 33 * A + 6, 22 * A, 0.4)                              #   derecha, en el metal; y a la derecha del tabique del vapor
 add_shade(22 * A, 26 * A, 22 * A + 6, (H - 1) * A, 0.4)                          #   y del de la boca del laberinto
 o = np.array(F.obj); g = F.G.astype(float)
 for (x, y) in {(x, y) for y in range(H) for x in range(W)}:

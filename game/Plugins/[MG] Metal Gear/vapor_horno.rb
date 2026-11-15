@@ -6,9 +6,10 @@
 #===============================================================================
 module MGSteamJets
   MAP = 115
-  JETS = [[35, 17, :l, 6], [35, 19, :l, 6], [26, 21, :r, 8], [35, 24, :l, 6],   # boquilla (casilla), hacia donde echa y cuantas casillas cubre
-          [31, 33, :u, 7], [26, 25, :d, 7], [23, 33, :u, 6], [22, 25, :d, 7]]   #   (en el brazo de abajo, desde la pared del arco o la de abajo)
-  ZONE = [[27, 15, 34, 25], [22, 26, 34, 32]]                             # (la zona del vapor, en L: con Snake dentro, suenan)
+  JETS = [[41, 17, :l, 6], [41, 19, :l, 6], [32, 21, :r, 8], [41, 24, :l, 6],   # boquilla (casilla), hacia donde echa y cuantas casillas cubre
+          [37, 33, :u, 7], [32, 25, :d, 7], [23, 33, :u, 6], [22, 25, :d, 7], [28, 33, :u, 6]]   #   (en el brazo de abajo, desde la pared
+  #                                                                         del arco o la de abajo; las de tools/blocks/horno_blocks.py NOZZLES)
+  ZONE = [[33, 15, 40, 25], [22, 26, 40, 32]]                             # (la zona del vapor, en L: con Snake dentro, suenan)
   EVERY, ON, HIT = 3.0, 1.4, 0.2                                          # cada cuanto, cuanto dura y lo que quita (los del rapel)
   STEP = 0.75                                                             # (desfase entre una boquilla y la siguiente: se alternan)
   SPEED, H, FRAMES = 700.0, 36, 4                                         # (lo que avanza el chorro por segundo, en px de pantalla; la imagen)

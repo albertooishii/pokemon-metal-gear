@@ -64,7 +64,7 @@ def horno_events
   ev[41] = item_ball(41, 7, 25, ":HYPERPOTION")                    #   (la Hiperpocion, a la izquierda de sus cajas: la armadura del original)                   #   la esquina del vapor, lo demas
   ev[42] = item_ball(42, 11, 28, ":ULTRABALL", 2)
   ev[43] = item_ball(43, 9, 31, ":FULLHEAL")
-  ev[44] = item_ball(44, 34, 32, ":REVIVE")
+  ev[44] = item_ball(44, 40, 32, ":REVIVE")
   ev
 end
 
