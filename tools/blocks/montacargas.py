@@ -171,7 +171,9 @@ def u_room(F, x0, gate=True, rail="front", lift=True):
     barandilla.cast(lambda: F.obj, ground)
     if gate: exit_gap(F.R, F.d, F.C, (x0 + 9) * A, (x0 + 14) * A, 18 * A)
 
-TENT, TENT_DOOR = (6, 5, 5, 4), (8, 8)                                  # la carpa del piso 3 (x, y, ancho, alto) y su entrada
+TENT, TENT_DOOR = (1, 4, 5, 4), (3, 7)                                  # la carpa del piso 3 (x, y, ancho, alto) y su entrada: arriba a la izquierda,
+CRATES3 = [(2, 10), (18, 6), (18, 9)]                                   #   pegada a la pared (el autor), en vez de la caja de alli; la de debajo,
+#                                                                         una fila mas abajo (si no, tapaba la entrada); a la derecha, las dos
 ICE = [hexc(c) for c in ("#e6f0f7", "#c4dcec", "#9ec3dc", "#7aa6c4")]   # la escarcha (la de la puerta helada: tools/door_full.py)
 
 def side_shaft(F, x, y0, y1, step=28):
@@ -248,7 +250,7 @@ def shaft_plane(W, unit=128):
 
 def floor3(F, rail="back"):
     """el piso 3 (23 x 22 casillas; el radar de referencias/montacargas_piso3_mgs1.webp): arriba, la sala ancha con la puerta 6 doble (algo a
-    la derecha), dos cajas de acero a cada lado, una encima de otra, y la carpa medica del descanso; abajo, mas estrecha (las paredes entran
+    la derecha), dos cajas de acero a la derecha, una encima de otra, y a la izquierda la carpa medica del descanso y una caja; abajo, mas estrecha (las paredes entran
     3 a cada lado), el pozo con la plataforma, que llega con la barandilla de detras bajada; todo escarchado"""
     walk = cells(1, 4, 21, 10)
     F.paint(walk, hn.blue(hn.FLOOR))
@@ -257,11 +259,10 @@ def floor3(F, rail="back"):
     F.R(14 * A + 4, 2 * A + 2, 14 * A + 10, 2 * A + 12, "#26323e"); F.R(14 * A + 5, 2 * A + 4, 14 * A + 9, 2 * A + 6, "#e35548")   # el lector
     F.caps([(0, 0, 4, 10), (22, 22, 4, 10), (0, 2, 11, 11), (20, 22, 11, 11), (2, 2, 12, 21), (20, 20, 12, 21)])   # (fuera, negro)
     from caja import metal_crate
-    for cx in (2, 18):
-        for cy in (6, 9):
-            X0, X1, Y1 = cx * A + 1, (cx + 3) * A - 1, (cy + 1) * A - 1
-            metal_crate(F.R, lambda x0, y0, x1, y1, c: F.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=F.C(c)), X0, Y1 - 32, X1, Y1)
-            F.shadow(X0, Y1 + 1, X1); F.blocked |= cells(cx, cy, cx + 2, cy)
+    for cx, cy in CRATES3:
+        X0, X1, Y1 = cx * A + 1, (cx + 3) * A - 1, (cy + 1) * A - 1
+        metal_crate(F.R, lambda x0, y0, x1, y1, c: F.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=F.C(c)), X0, Y1 - 32, X1, Y1)
+        F.shadow(X0, Y1 + 1, X1); F.blocked |= cells(cx, cy, cx + 2, cy); F.high |= cells(cx, cy - 1, cx + 2, cy - 1)   # (su tapa tapa a quien pasa por detras)
     from carpa import med_tent                                          # el descanso de antes de Raven (el autor): la carpa medica del
     tx, ty, tw, th = TENT; X0, Y, X1 = tx * A + 2, (ty + th) * A - 2, (tx + tw) * A + 1   #   Helipuerto y la Torre B (por dentro, la de la
     for y0_, y1_, a in ((Y, Y + 5, 100), (Y + 5, Y + 7, 45)):           #   Torre B: catre, PC y Vial extra), sin nieve ni vientos
