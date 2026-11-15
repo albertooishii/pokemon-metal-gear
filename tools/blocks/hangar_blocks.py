@@ -16,7 +16,7 @@ from paintlib import dither_levels, rng
 from tanque import draw_tank
 from compuerta import draw_gate
 import barandilla                                                              # la barandilla de todo el juego
-from pasarela import flight_up, grating, deck_face, wall_ladder                # escaleras, rejilla, caras del 2F (tambien el almacen) y la escalerilla
+from pasarela import flight_up, grating, deck_face, wall_ladder, crawl_mouth                # escaleras, rejilla, caras del 2F (tambien el almacen) y la escalerilla
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16; W, H = 36, 30; AW, AH = W * A, H * A
@@ -230,12 +230,7 @@ stair_rail_r(STAIRS["W"][0], STAIRS["W"][1], STAIRS["W"][3])
 # (a la izquierda la escalera no lleva barandilla propia: los peldanos llegan hasta la viga de la pasarela)
 
 DUCT_MOUTH = (34, 26)                                                                    # boca del conducto de abajo: muro este, abajo (se ve bien)
-dx, dy = DUCT_MOUTH; X, Y = dx * A, dy * A                                               # a ras de suelo, en el canto del muro: marco y hueco oscuro
-HY0, HY1 = Y + 4, Y + 17                                                                 # hueco a la altura del cuerpo de Snake gateando (lo que entra en la boca)
-R(X, HY0 - 2, X + 12, HY1 + 2, "#6f7a8a"); R(X, HY0 - 2, X + 12, HY0 - 1, "#9aa5b4")             # marco: arriba con luz,
-R(X, HY1, X + 12, HY1 + 2, "#566170"); R(X, HY1 + 1, X + 12, HY1 + 2, "#3d4652")                  # abajo el labio (en sombra)
-R(X, HY0, X + 10, HY1, "#0d1116"); R(X, HY0, X + 10, HY0 + 3, "#1b2129")                          # hueco oscuro
-R(X - 6, HY1 + 1, X, HY1 + 3, (8, 12, 22, 90))
+crawl_mouth(R, DUCT_MOUTH[0] * A, DUCT_MOUTH[1], -1)                                      # a ras de suelo, en el canto del muro (pasarela.py)
 for tx, ty, tw, th in TANKS: draw_tank(obj, tx * A + 1, ty * A - 10, (tx + tw) * A - 1, (ty + th) * A - 1)   # (tanque.py)
 # cajas de madera apiladas (MGS1): 4, dos de fondo y dos de alto, en una columna. Arriba las dos tapas de tablas (la de
 # atras algo mas oscura) con su rotulo; delante, los frentes de listones de las dos de abajo (marco, aspa y huecos oscuros)

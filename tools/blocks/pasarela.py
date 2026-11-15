@@ -63,6 +63,15 @@ def grating(U, clear, upper, solid):                                            
         if (x - 1, y) not in upper: U(X, Y, X + 2, Y + A - (7 if (x - 1, y + 1) in upper else 0), "#6a7482")   # cantos laterales (luz a la izquierda; acaba tras la barandilla de la esquina)
         if (x + 1, y) not in upper: U(X + A - 2, Y, X + A, Y + A, "#2f3540")
 
+def crawl_mouth(R, xc, y, face):                                                 # boca para entrar gateando, a ras de suelo en el canto de un
+    def H(a, b, y0, y1, c):                                                      #   muro (la del conducto del Hangar): xc, el canto (px); y, la
+        R(*((xc + a, y0, xc + b, y1) if face < 0 else (xc - b, y0, xc - a, y1)), c)   #   fila; face: -1, se abre a la izquierda (el muro, a su
+    Y0, Y1 = y * A + 4, y * A + 17                                               #   derecha); 1, a la derecha. Hueco a la altura de Snake gateando
+    H(0, 12, Y0 - 2, Y1 + 2, "#6f7a8a"); H(0, 12, Y0 - 2, Y0 - 1, "#9aa5b4")     # marco: arriba con luz,
+    H(0, 12, Y1, Y1 + 2, "#566170"); H(0, 12, Y1 + 1, Y1 + 2, "#3d4652")          # abajo el labio (en sombra)
+    H(0, 10, Y0, Y1, "#0d1116"); H(0, 10, Y0, Y0 + 3, "#1b2129")                  # hueco oscuro
+    H(-6, 0, Y1 + 1, Y1 + 3, (8, 12, 22, 90))                                    # (su sombra, en el suelo)
+
 def deck_face(R, fx0, fy0, fx1, fy1):
     for k, yy in enumerate(range(fy0, fy1)):
         f = k / (fy1 - fy0 - 1); R(fx0, yy, fx1, yy + 1, lerp("#4a555c", "#262d33", f))

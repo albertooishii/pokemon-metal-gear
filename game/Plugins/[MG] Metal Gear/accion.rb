@@ -54,7 +54,8 @@ module MGAction
     return "Granada" if MGTank.grenade_ready?                          # (el tanque de Raven, tanque.rb)
     e = events_in_front.find { |ev| LABELS.key?(name(ev)) && usable?(ev) && ev.trigger == 0 && !(ev.name =~ /Item|Vial/ && ev.character_name == "") &&   # (lo que se
                                     # usa andando, como la compuerta abierta, sin aviso)
-                                    !(ev.name == "Puerta" && $PokemonGlobal.bridge == 0 && MGBridge.data[$game_map.map_id]) &&   # (desde debajo de la pasarela no)
+                                    !(ev.name == "Puerta" && $PokemonGlobal.bridge == 0 && MGLevel.map? && MGLevel.upper?(ev)) &&   # (la de arriba, desde debajo de la
+                                    #   pasarela no; la del suelo de un mapa con pasarelas, como la del vapor del alto horno, si)
                                     !(ev.name == "Barandilla" && !$bag.has?(:CLIMBROPE)) &&   # (sin la cuerda, no se puede saltar)
                                     !(ev.name == MGElevator::DOOR_NAME && MGElevator.cabin && (MGElevator.state > 0 || MGElevator.inside?)) &&   # (la del ascensor, ya
                                     #   abierta o abriendose, o vista desde dentro de la cabina, no)

@@ -2,12 +2,13 @@
 # Pokemon Metal Gear: los chorros de vapor del alto horno (MGS1: de las paredes de la zona del vapor, cada pocos segundos; el autor: el del
 # rapel, Pictures/vapor de tools/vapor_rapel.py, con su sonido y su dano). Cada boquilla (tools/blocks/horno_blocks.py NOZZLES) echa el
 # suyo de la pared hasta lo de enfrente, alternandose; en el brazo de abajo, girado (de arriba abajo o de abajo arriba). Si pilla a
-# Snake, quita al equipo (como en el rapel) y, si no queda nadie, GAME OVER. Solo se ven con Snake dentro de la zona (su mascara: salas.rb).
+# Snake, quita al equipo (como en el rapel) y, si no queda nadie, GAME OVER. Se oyen con Snake en la zona (ZONE).
 #===============================================================================
 module MGSteamJets
   MAP = 115
   JETS = [[35, 17, :l, 6], [35, 19, :l, 6], [26, 21, :r, 8], [35, 24, :l, 6],   # boquilla (casilla), hacia donde echa y cuantas casillas cubre
-          [31, 33, :u, 7], [26, 25, :d, 7], [23, 33, :u, 6], [21, 25, :d, 7]]   #   (en el brazo de abajo, desde la pared del arco o la de abajo)
+          [31, 33, :u, 7], [26, 25, :d, 7], [23, 33, :u, 6], [22, 25, :d, 7]]   #   (en el brazo de abajo, desde la pared del arco o la de abajo)
+  ZONE = [[27, 15, 34, 25], [22, 26, 34, 32]]                             # (la zona del vapor, en L: con Snake dentro, suenan)
   EVERY, ON, HIT = 3.0, 1.4, 0.2                                          # cada cuanto, cuanto dura y lo que quita (los del rapel)
   STEP = 0.75                                                             # (desfase entre una boquilla y la siguiente: se alternan)
   SPEED, H, FRAMES = 700.0, 36, 4                                         # (lo que avanza el chorro por segundo, en px de pantalla; la imagen)
@@ -37,13 +38,13 @@ module MGSteamJets
       s.angle = { l: 180, r: 0, d: -90, u: 90 }[dir]; s.visible = false; s
     end
     @hit ||= {}
-    inside = MGRoomMask.room ? true : false                               # (con Snake fuera, la zona esta en negro: no se ven)
+    inside = ZONE.any? { |x0, y0, x1, y1| $game_player.x.between?(x0, x1) && $game_player.y.between?(y0, y1) }   # (fuera, no se oyen)
     now = System.uptime; p = $game_player
     JETS.each_with_index do |(x, y, dir, n), i|
       s = @sprites[i]; t = (now + (i * STEP)) % EVERY
       on = t < ON
       @hit[i] = false if !on
-      s.visible = on && inside
+      s.visible = on
       next if !on
       if !@loud_at || now - @loud_at > 0.5
         pbSEPlay("Anim/PRSFX- Steam Eruption1", 35) if inside && t < 0.05; @loud_at = now if t < 0.05

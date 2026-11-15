@@ -17,7 +17,7 @@ sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
 from sotano import Floor, A, cells, OUT
-from pasarela import grating, flight_up, deck_face
+from pasarela import grating, flight_up, deck_face, crawl_mouth
 from hangar_rooms import Room
 import horno as hn, foso_metal as fm, barandilla, torre
 from grua_horno import rail_beam, FH as CRANE_H
@@ -60,10 +60,12 @@ MAZE = ["########",
 PLAT = cells(PX0, PY0, PX0 + 7, PY0 + len(MAZE) - 1)
 PATHS = {(PX0 + i, PY0 + j) for j, row in enumerate(MAZE) for i, ch in enumerate(row) if ch == "."}
 DOOR6 = (18, 19)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
+MOUTH = (21, 30)                                                                # la entrada al laberinto, desde el vapor: una boca en el tabique de la
+                                                                                #   izquierda del brazo de abajo (la del conducto del Hangar; el autor)
 CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
 DRUM, BOX = (27, 15), (27, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
 NOZZLES = [(35, 17, "l"), (35, 19, "l"), (26, 21, "r"), (35, 24, "l"),          # boquillas del vapor, solo en las paredes (MGS1; el autor), y hacia donde
-           (31, 33, "u"), (26, 25, "d"), (23, 33, "u"), (21, 25, "d")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
+           (31, 33, "u"), (26, 25, "d"), (23, 33, "u"), (22, 25, "d")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
                                                                                 #   el vapor caliente) y de la de abajo, alternando
 LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 26, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 22, 26, 25)
         - cells(26, 5, 35, 15) - cells(26, 12, 26, 21) - cells(9, H - 1, 35, H - 1))
@@ -117,9 +119,12 @@ F.door_gaps([(DOOR2, 15)])                                                      
 F.blocked.discard((DOOR2, 12)); F.pri[(DOOR2, 12)] = 3                          #   tapa a quien pasa)
 hn.wall(F, 21, 26, 25); hn.pipes(F, 21, 26, 25); hn.arch(F, 22, 25)         # la pared de encima del brazo de abajo (la de la nave), con sus tuberias
                                                                                 #   (el autor) y, por delante, el arco de tubos
-F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
+F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2), (21, 21, 22, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
                                                                                 #   abajo, sobre ella, y desde lo alto de la de la puerta) y la de la derecha, hasta
-                                                                                #   arriba, menos la ultima casilla, en negro (el autor)
+                                                                                #   arriba, menos la ultima casilla, en negro (el autor); y el de la
+                                                                                #   izquierda del brazo de abajo, pegado a la plataforma, con la boca
+crawl_mouth(R, (MOUTH[0] + 1) * A, MOUTH[1], 1)                                 #   del laberinto (solo se pasa gateando, de lado)
+F.blocked.discard(MOUTH); F.crawl.add(MOUTH); F.crawl_edges[MOUTH] = 1 | 8
 BEHIND = cells(26, 12, 34, 14)                                                  # por detras de la pared de la puerta y de lo alto del tabique se pasa,
 F.behind |= BEHIND; F.blocked -= BEHIND                                         #   tapado: solo se bloquea su pie, en perspectiva (como en los demas
                                                                                 #   mapas: el autor; despues de los tabiques, que lo bloqueaban)
@@ -195,6 +200,7 @@ def add_shade(x0, y0, x1, y1, a): shade[y0:y1, x0:x1] = np.maximum(shade[y0:y1, 
 for (x, y) in UNDER_W: add_shade(x * A, y * A, (x + 1) * A, (y + 1) * A, 0.4)     # la isla, bajo la pasarela de la pared izquierda (por la rejilla)
 for k in range(10): add_shade(16 * A, 12 * A + k, 26 * A, 12 * A + k + 1, 0.5 - 0.04 * k)   # al pie de la cara de la pasarela de arriba a la
 add_shade(27 * A, 16 * A, 27 * A + 6, 22 * A, 0.4)                              #   derecha, en el metal; y a la derecha del tabique del vapor
+add_shade(22 * A, 26 * A, 22 * A + 6, (H - 1) * A, 0.4)                          #   y del de la boca del laberinto
 o = np.array(F.obj); g = F.G.astype(float)
 for (x, y) in {(x, y) for y in range(H) for x in range(W)}:
     sl = shade[y * A:(y + 1) * A, x * A:(x + 1) * A]
@@ -213,7 +219,7 @@ for x in (26, 27): F.up_bits[(x, 6)] &= ~1                                      
 
 # =============================== GUARDAR ===============================
 walk = ((MONTA - LANDING) | BEHIND | cells(DOOR2, 12, DOOR2, 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
-        | PATHS) - F.blocked | PATHS | ST_ISLA | STAIR
+        | PATHS) - F.blocked | PATHS | ST_ISLA | STAIR | {MOUTH}
 spill = Image.new("RGBA", F.up.size, (0, 0, 0, 0))                            # lo del 2F que sube por encima de sus casillas (los postes de
 for (x, y) in {(x, y) for y in range(H) for x in range(W)} - F.upper:         #   las barandillas de atras, sobre el foso), en la capa de
     b = (x * A, y * A, (x + 1) * A, (y + 1) * A); spill.paste(F.up.crop(b), b[:2])   #   objetos: si no, no sale (sotano.Floor solo
