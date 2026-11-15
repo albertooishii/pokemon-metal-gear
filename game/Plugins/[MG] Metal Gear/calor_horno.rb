@@ -1,6 +1,6 @@
 #===============================================================================
 # Pokemon Metal Gear: el calor del alto horno (el autor: "que de sensacion de que irradia calor el escenario"; la D de las pruebas de
-# tools/calor_horno.py, con mucha menos distorsion, las ascuas mucho mas pequenas y tenues y mas resplandor):
+# tools/calor_horno.py, con mucha menos distorsion y las ascuas mucho mas pequenas, pero que se vean):
 #   - un tono algo calido (su tiempo, :MGHeat en los metadatos del mapa: como el frio del viento helado del Pasillo, al reves)
 #   - el resplandor: la luz del metal fundido en lo de alrededor (Pictures/horno_resplandor, sumada), que respira despacio; en el
 #     escenario, no en los personajes
@@ -17,9 +17,11 @@ GameData::Weather.register({
 
 module MGHeat
   MAP = 115
-  PULSE, GLOW = 2.6, 115..190                                             # el resplandor: cada cuanto respira y entre que opacidades
-  RATE, LIFE, RISE, SWAY = 9.0, 1.4..2.6, 30..56, 2..6                    # ascuas: por segundo (en pantalla), vida (s), lo que suben (px/s) y su vaiven (px)
-  COLORS = [[255, 236, 170], [250, 176, 80], [214, 100, 40], [150, 56, 26]]   # (del amarillo al rojo, al enfriarse)
+  PULSE, GLOW = 2.6, 184..255                                             # el resplandor: cada cuanto respira y entre que opacidades
+  RATE, LIFE, RISE, SWAY = 24.0, 1.6..2.8, 30..56, 2..6                   # ascuas: por segundo (en pantalla), vida (s), lo que suben (px/s) y su vaiven (px)
+  COLORS = [[255, 248, 220], [255, 150, 58], [218, 78, 30], [158, 44, 22]]  # (del blanco al rojo, al enfriarse; el blanco dura
+  COOL = [0.12, 0.4, 0.7]                                                 #   poco: sobre el metal se ven el naranja y el rojo)
+  RIM = [140, 44, 20, 120]                                                # (su borde)
   module_function
 
   def update
@@ -42,9 +44,14 @@ module MGHeat
     end
   end
 
-  def dots                                                                # (un pixel de arte, de cada color)
-    @dots = nil if @dots&.first&.disposed?
-    @dots ||= COLORS.map { |c| Bitmap.new(2, 2).tap { |b| b.fill_rect(0, 0, 2, 2, Color.new(*c)) } }
+  def dots                                                                # (un pixel de arte de cada color, con un borde suave en cruz,
+    @dots = nil if @dots&.first&.disposed?                                #   rojo oscuro: sobre el metal hace de contorno; en lo oscuro,
+    @dots ||= COLORS.map do |c|                                           #   casi no se nota)
+      Bitmap.new(6, 6).tap do |b|
+        [[2, 0], [0, 2], [4, 2], [2, 4]].each { |x, y| b.fill_rect(x, y, 2, 2, Color.new(*RIM)) }
+        b.fill_rect(2, 2, 2, 2, Color.new(*c))
+      end
+    end
   end
 
   def embers(vp, dt, ox, oy)
@@ -61,10 +68,11 @@ module MGHeat
     @embers.each do |e|
       s = e[:s]; e[:t] += dt; u = e[:t] / e[:life]
       next s.visible = false if u >= 1
-      s.visible = true; s.bitmap = dots[[(u * COLORS.size).floor, COLORS.size - 1].min]
-      s.x = (e[:x] + (Math.sin(e[:ph] + (e[:t] * 3.2)) * e[:sway])).round / 2 * 2 - ox
-      s.y = (e[:y] - (e[:rise] * e[:t])).round / 2 * 2 - oy
-      s.opacity = 150 * ((1 - u)**0.8)                                    # (tenues)
+      s.visible = true; s.bitmap = dots[COOL.count { |c| u >= c }]
+      s.x = (e[:x] + (Math.sin(e[:ph] + (e[:t] * 3.2)) * e[:sway])).round / 2 * 2 - ox - 2
+      s.y = (e[:y] - (e[:rise] * e[:t])).round / 2 * 2 - oy - 2
+      s.opacity = (u < 0.65 ? 255 : 255 * (1 - u) / 0.35) * (0.8 + (0.2 * Math.sin(e[:ph] + (e[:t] * 17))))   # (enteras casi toda su vida,
+      #                                                                     titilando; al final se apagan)
     end
   end
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """El calor del alto horno (el autor: "que de sensacion de que irradia calor el escenario"; la D de las pruebas, con mucha menos
-distorsion, las ascuas mucho mas pequenas y tenues y mas resplandor). Lo que se ve lo mueve calor_horno.rb (MGHeat); aqui:
-  - el resplandor: la luz del metal fundido en lo de alrededor (en lo que no es metal a la vista: el metal ya brilla; por la rejilla de las
-    pasarelas, sus barras si), difuminada -> Graphics/Pictures/horno_resplandor.png (a 1x: el sprite va a x2, sumado)
+distorsion y las ascuas mucho mas pequenas). Lo que se ve lo mueve calor_horno.rb (MGHeat); aqui:
+  - el resplandor, el de la D (el autor: "mas, no"): la luz del metal fundido en lo de alrededor, difuminada; no en el metal ni en lo que
+    hay sobre el -> Graphics/Pictures/horno_resplandor.png (a 1x: el sprite va a x2, sumado)
   - lo que se oye (su sonido de fondo, el BGS del horno, con la musica del Muelle): el rumor grave del horno, el metal que borbotea de vez
     en cuando y algun chasquido, hecho aqui (ruido filtrado y burbujas), de 24 s, que se repite sin que se note el corte -> Audio/BGS/Horno.ogg
 Uso: python3 tools/calor_horno.py [--install] (sin --install, en work/capturas y work/sonidos)"""
@@ -15,24 +15,12 @@ A = 16
 
 # --- el resplandor ---
 j = json.load(open("work/blocks/horno_blocks.json")); W, H = j["w"], j["h"]
-ts = np.array(Image.open(f"work/blocks/{j['tileset']}.png").convert("RGBA"))[::2, ::2]          # (el tileset va a x2)
-lava = {tuple(c) for c in json.load(open("work/blocks/horno_points.json"))["lava"]}
-cover = np.zeros((H * A, W * A))                                                              # lo que tapa el metal (capas 1 y 2)
-for li in (1, 2):
-    for y in range(H):
-        for x in range(W):
-            v = j["layers"][li][y][x]
-            if v >= 0:
-                t = ts[(v // 8) * A:(v // 8 + 1) * A, (v % 8) * A:(v % 8 + 1) * A, 3] / 255.0
-                c = cover[y * A:(y + 1) * A, x * A:(x + 1) * A]; c[:] = 1 - (1 - c) * (1 - t)
-seen = np.zeros((H * A, W * A))                                                               # el metal a la vista
-for (x, y) in lava: seen[y * A:(y + 1) * A, x * A:(x + 1) * A] = 1
-seen *= (1 - cover)
-lava_img = np.zeros_like(seen)
-for (x, y) in lava: lava_img[y * A:(y + 1) * A, x * A:(x + 1) * A] = 255                       # (la luz sale de todo el metal, tambien
-blur = np.array(Image.fromarray(lava_img.astype(np.uint8)).filter(ImageFilter.GaussianBlur(17)), float) / 255.0   #   del de bajo las pasarelas)
-glow = np.clip(blur * 1.4, 0, 1) ** 0.8 * 0.5 * (1 - seen)                                # (con tope: en las pasarelas, rodeadas de metal,
-                                                                                              #   sin borrar su dibujo)
+lava = np.zeros((H * A, W * A))                                                               # el metal (tambien el de bajo las pasarelas,
+for (x, y) in json.load(open("work/blocks/horno_points.json"))["lava"]:                       #   que no se iluminan: como en la D)
+    lava[y * A:(y + 1) * A, x * A:(x + 1) * A] = 255
+blur = np.array(Image.fromarray(lava.astype(np.uint8)).filter(ImageFilter.GaussianBlur(15)), float) / 255.0
+glow = blur * (1 - lava / 255) * 0.42                                                         # (la fuerza de la D: el sprite respira de 72 a
+                                                                                              #   100 % de esto)
 out = np.zeros((H * A, W * A, 4), np.uint8); out[..., 0], out[..., 1], out[..., 2] = 255, 150, 60
 out[..., 3] = (glow * 255).astype(np.uint8)
 Image.fromarray(out).save("game/Graphics/Pictures/horno_resplandor.png" if INSTALL else "work/capturas/horno_resplandor.png")
