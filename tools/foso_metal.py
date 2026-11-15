@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""El foso de metal fundido del alto horno: un autotile animado (4 fotogramas, formato RMXP 96x128 por fotograma) a partir de la lava de
+"""El foso de metal fundido del alto horno: sus 4 fotogramas (formato de autotile de RMXP, 48x64 de arte cada uno) a partir de la lava de
 Pokemon Anil (su textura animada y su borde): la lava, recoloreada a metal fundido amarillo (MGS1), con poco contraste (un liquido con
 costras); su borde de roca, pasado a acero oxidado (la variante 2, aprobada por el autor el 15-nov-2026; el borde de acero en perspectiva,
 descartado: "mejor los originales").
-Uso: python3 tools/foso_metal.py -> work/capturas/foso.png y foso.gif (una L sobre un suelo de prueba, para verlo)
-     python3 tools/foso_metal.py --install -> work/blocks/Molten metal.png (el builder lo copia a Graphics/Autotiles)"""
+En el horno no es un autotile del mapa: tools/calor_horno.py lo compone en su capa (Pictures/horno_metal_*), que ondula (calor_horno.rb).
+Uso: python3 tools/foso_metal.py -> work/capturas/foso.png y foso.gif (una L sobre un suelo de prueba, para verlo)"""
 import sys
 import numpy as np
 from PIL import Image
@@ -55,10 +55,6 @@ def test_floor(W, H):                                                   # (chapa
     return a
 
 if __name__ == "__main__":
-    if "--install" in sys.argv:
-        sheet = np.concatenate(FRAMES, axis=1)
-        Image.fromarray(sheet).resize((sheet.shape[1] * 2, sheet.shape[0] * 2), Image.NEAREST).save("work/blocks/Molten metal.png")
-        print("work/blocks/Molten metal.png"); sys.exit()
     W, H = 10, 7
     cells = {(x, y) for x in range(1, 7) for y in range(1, 5)} | {(x, y) for x in range(4, 9) for y in range(4, 6)}   # (una L)
     gif = []

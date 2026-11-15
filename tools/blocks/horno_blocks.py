@@ -86,7 +86,9 @@ F.paint(STEAM_V | STEAM_H | ISLA | ISLA_UP, hn.FLOOR)
 def blue(t):                                                                    # la chapa, en el acero azulado de la zona del montacargas (el autor)
     L = hn.lum(t.astype(float)); return np.dstack([np.clip(L * k + a, 0, 255) for k, a in ((0.78, 4), (0.86, 8), (0.96, 14))]).astype(np.uint8)
 F.paint(MONTA | cells(DOOR2, 12, DOOR2, 15), blue(hn.FLOOR))           # (por el hueco de la puerta, lo de detras: su suelo azulado)
-F.autos = {c: ("Molten metal", (15, 0, 0)) for c in LAVA}
+PIT = "Molten metal hidden"                                                     # el foso: un autotile vacio, solo su paso (no se pisa); el metal
+Image.new("RGBA", (96, 128), (0, 0, 0, 0)).save(OUT + PIT + ".png")              #   lo pinta debajo calor_horno.rb, en su capa, que ondula (el autor)
+F.autos = {c: (PIT, (15, 0, 0)) for c in LAVA}
 # el laberinto (1F), debajo de la plataforma: sus pasillos, la chapa en penumbra; sus muros, maquinaria oscura con el canto de arriba con luz
 for x, y in PLAT:
     X, Y = x * A, y * A

@@ -5,7 +5,9 @@
 #   - el resplandor: la luz del metal fundido en lo de alrededor (Pictures/horno_resplandor, sumada), que respira despacio; en el
 #     escenario, no en los personajes
 #   - ascuas: puntitos que salen del metal a la vista, suben con un leve vaiven y se enfrian hasta apagarse
-#   - el aire caliente: el mapa ondula muy poco y despacio (MGWarp con under: solo el mapa, de un pixel, a media fuerza)
+#   - el aire caliente sobre el metal: el metal fundido va en su capa (Pictures/horno_metal_0..3, de tools/calor_horno.py; en el mapa, su
+#     foso es un autotile vacio, solo para su paso), justo debajo de las baldosas, y ondula despacio; las pasarelas, el suelo y los
+#     personajes, quietos (el autor; por la rejilla, el metal de debajo tambien ondula)
 # Y su sonido de fondo, el BGS "Horno" (tools/horno.rb).
 #===============================================================================
 GameData::Weather.register({
@@ -22,9 +24,9 @@ module MGHeat
   COLORS = [[255, 248, 220], [255, 150, 58], [218, 78, 30], [158, 44, 22]]  # (del blanco al rojo, al enfriarse; el blanco dura
   COOL = [0.12, 0.4, 0.7]                                                 #   poco: sobre el metal se ven el naranja y el rojo)
   RIM = [140, 44, 20, 120]                                                # (su borde)
-  WAVE = [1, 240, 55, 230]                                                # el aire: un pixel (lo minimo), ondas largas que suben despacio (55
-                                                                          #   grados por segundo: una cada 6,5 s) y casi entera, sobre el mapa sin
-                                                                          #   ondas (el autor)
+  WAVE = [2, 240, 55]                                                     # el metal: 2 pixeles, ondas largas que suben despacio (55 grados por
+                                                                          #   segundo, una cada 6,5 s: el motor no avanza la fase solo; el autor)
+  FRAME = 0.25                                                            # (sus 4 fotogramas: como los autotiles de Essentials)
   module_function
 
   def update
@@ -35,8 +37,10 @@ module MGHeat
     #                                                                       pasarelas, bajo los personajes: la luz es del escenario; encima, los lavaba)
     @glow.x, @glow.y = -ox, -oy
     k = (Math.sin(2 * Math::PI * now / PULSE) + 1) / 2; @glow.opacity = GLOW.begin + ((GLOW.end - GLOW.begin) * k)
+    @metal ||= Sprite.new(vp).tap { |s| s.z = -1; s.wave_amp, s.wave_length = WAVE[0], WAVE[1] }   # (bajo las baldosas, z 0)
+    @metal.bitmap = RPG::Cache.picture("horno_metal_#{(now / FRAME).floor % 4}")
+    @metal.x, @metal.y = -ox, -oy; @metal.wave_phase = (now * WAVE[2]) % 360
     embers(vp, dt, ox, oy)
-    MGWarp.on(amp: WAVE[0], length: WAVE[1], drift: WAVE[2], opacity: WAVE[3], color: nil, under: true) if !MGWarp.on?
   end
 
   def lava                                                                # (el metal a la vista: su autotile, el primero, sin nada encima)
@@ -80,8 +84,7 @@ module MGHeat
   end
 
   def dispose
-    MGWarp.off if @glow && MGWarp.on?
-    @glow&.dispose; @glow = nil
+    @glow&.dispose; @metal&.dispose; @glow = @metal = nil
     @embers&.each { |e| e[:s].dispose }; @embers = nil; @last = nil
   end
 end

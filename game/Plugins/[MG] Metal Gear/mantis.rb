@@ -615,25 +615,19 @@ class Battle
 end
 
 # La vista distorsionada de Mantis (ondas y tinte morado), mientras dura: cada fotograma, una foto de la pantalla sin los mensajes
-# (las ventanas se ocultan un instante) en un sprite con ondas, por encima del mapa y por debajo de los mensajes. Con under, solo el mapa
-# (el aire caliente del alto horno: calor_horno.rb): por debajo de la mascara de las salas, del radar (que se oculta en la foto) y de
-# todo lo demas, y sin onda mientras hay un menu, un mensaje, el codec o un destello (su foto los llevaria, ondulados, debajo de ellos)
+# (las ventanas se ocultan un instante) en un sprite con ondas, por encima del mapa y por debajo de los mensajes
 module MGWarp
   module_function
 
   def on? = !!@spr && !@spr.disposed?
-  def on(amp: 5, length: 96, speed: 600, color: Color.new(110, 50, 160, 70), under: false, opacity: 255, drift: nil)   # (opacity: sobre la
-    #                                                                       vista sin ondas, a media fuerza; drift: la onda se mueve, tantos
-    #                                                                       grados por segundo: este motor no le avanza la fase sola)
+  def on
     return if on?
-    w, h = Graphics.width, Graphics.height; @under = under; @drift = drift
-    @vp = Viewport.new(0, 0, w, h); @vp.z = under ? 50 : 99_998
-    @spr = Sprite.new(@vp)
-    @spr.ox = w / 2; @spr.x = w / 2; @spr.zoom_x = 1.04 if amp > 2       # (algo mas ancha: las ondas no dejan ver los bordes)
-    @spr.wave_amp = amp; @spr.wave_length = length; @spr.wave_speed = speed; @spr.color = color if color; @spr.opacity = opacity
-    @wins = under ? ObjectSpace.each_object(SpriteWindow).reject(&:disposed?) : []   # (con under, tambien las que ya estaban)
+    w, h = Graphics.width, Graphics.height
+    @vp = Viewport.new(0, 0, w, h); @vp.z = 99_998
+    @spr = Sprite.new(@vp); @spr.ox = w / 2; @spr.x = w / 2; @spr.zoom_x = 1.04   # (algo mas ancha: las ondas no dejan ver los bordes)
+    @spr.wave_amp = 5; @spr.wave_length = 96; @spr.wave_speed = 600; @spr.color = Color.new(110, 50, 160, 70)
+    @wins = []
   end
-  def held? = $game_temp.in_menu || $game_temp.message_window_showing || MGCodec.busy? || $game_screen.flash_color.alpha > 0
 
   def off
     return if !on?
@@ -644,14 +638,11 @@ module MGWarp
 
   def tick
     return if !on? || @busy
-    return @spr.visible = false if @under && held?
     @busy = true
     @wins.reject!(&:disposed?); shown = @wins.select(&:visible); shown.each { |w| w.visible = false }
-    radar = (MGRadar.viewport if @under); seen = radar&.visible; radar.visible = false if radar
     @spr.visible = false; bmp = Graphics.snap_to_bitmap; @spr.visible = true
-    shown.each { |w| w.visible = true }; radar.visible = seen if radar
+    shown.each { |w| w.visible = true }
     @spr.bitmap&.dispose; @spr.bitmap = bmp; @spr.update
-    @spr.wave_phase = (System.uptime * @drift) % 360 if @drift
   ensure
     @busy = false
   end

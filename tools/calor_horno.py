@@ -3,10 +3,15 @@
 distorsion y las ascuas mucho mas pequenas). Lo que se ve lo mueve calor_horno.rb (MGHeat); aqui:
   - el resplandor, el de la D (el autor: "mas, no"): la luz del metal fundido en lo de alrededor, difuminada; no en el metal ni en lo que
     hay sobre el -> Graphics/Pictures/horno_resplandor.png (a 1x: el sprite va a x2, sumado)
+  - el metal fundido, en su capa (no es un autotile del mapa: alli el foso esta vacio, solo para su paso), que ondula con el calor
+    (calor_horno.rb): sus 4 fotogramas (tools/foso_metal.py) en todo el foso; fuera de el, el color de su borde de roca (al ondular, lo que
+    asoma en la orilla; lo demas lo tapa el suelo) -> Graphics/Pictures/horno_metal_0..3.png (a x2)
   - lo que se oye (su sonido de fondo, el BGS del horno, con la musica del Muelle): el rumor grave del horno, el metal que borbotea de vez
     en cuando y algun chasquido, hecho aqui (ruido filtrado y burbujas), de 24 s, que se repite sin que se note el corte -> Audio/BGS/Horno.ogg
 Uso: python3 tools/calor_horno.py [--install] (sin --install, en work/capturas y work/sonidos)"""
 import sys, json, wave, subprocess, os
+sys.path.insert(0, "tools")
+import foso_metal as fm
 import numpy as np
 from PIL import Image, ImageFilter
 from scipy import signal
@@ -24,6 +29,14 @@ glow = blur * (1 - lava / 255) * 0.42                                           
 out = np.zeros((H * A, W * A, 4), np.uint8); out[..., 0], out[..., 1], out[..., 2] = 255, 150, 60
 out[..., 3] = (glow * 255).astype(np.uint8)
 Image.fromarray(out).save("game/Graphics/Pictures/horno_resplandor.png" if INSTALL else "work/capturas/horno_resplandor.png")
+
+# --- el metal fundido, en su capa ---
+cells = {tuple(c) for c in json.load(open("work/blocks/horno_points.json"))["lava"]}
+EDGE = np.array([60, 54, 52], float)
+for k, fr in enumerate(fm.FRAMES):
+    a = np.array(Image.fromarray(fm.compose(cells, fr, W, H)).resize((W * A * 2, H * A * 2), Image.NEAREST), float)
+    al = a[..., 3:4] / 255.0; rgb = (a[..., :3] * al + EDGE * (1 - al)).astype(np.uint8)
+    Image.fromarray(rgb).save(f"game/Graphics/Pictures/horno_metal_{k}.png" if INSTALL else f"work/capturas/horno_metal_{k}.png")
 
 # --- el sonido de fondo ---
 sr, secs = 22050, 25
