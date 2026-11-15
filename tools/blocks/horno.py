@@ -150,7 +150,7 @@ def corridor(F, xs, y0, y1, stairs=6, down=False):                     # el pasi
         flight_down(F.R, x0 * A, (x1 + 1) * A, (y0 + 1) * A, (y0 + 1 + stairs) * A); F.stairs |= cells(x0, y0 + 1, x1, y0 + stairs)
     else:
         flight_up(F.R, x0 * A, (x1 + 1) * A, y0 * A, (y0 + stairs) * A); F.stairs |= cells(x0, y0, x1, y0 + stairs - 1)
-    F.caps([(x0 - 1, x0 - 1, y0, y1), (x1 + 1, x1 + 1, y0, y1)]); torre.exit_bottom(F, xs, y1)
+    F.caps([(x0 - 1, x0 - 1, y0, y1 - 1), (x1 + 1, x1 + 1, y0, y1 - 1)]); torre.exit_bottom(F, xs, y1)   # (los tabiques, hasta el suelo: el autor)
 
 def _pasillo():                                                         # el pasillo de la entrada, para verlo (bajo la pasarela flotante)
     import foso_metal as fm
