@@ -72,8 +72,8 @@ module MGLevel
       stairs = (d[:top] || []).zip(d[:bottom] || []).flat_map do |(tx, ty), b|   # (los peldanos de cada escalera, de arriba abajo:
         b ? (ty..b[1]).map { |yy| [tx, yy] } : []                                  #   ahi se puede estar en cualquiera de los dos pisos)
       end
-      ((d[:upper] || []) | (d[:arrive] || []) | stairs).to_h { |c| [c, true] }
-    end
+      ((d[:upper] || []) | (d[:arrive] || []) | (d[:decks] || []) | stairs).to_h { |c| [c, true] }   # (decks: lo que se pisa por arriba
+    end                                                                          #   y por debajo, como la plataforma del alto horno)
     @deck[$game_map.map_id][[x, y]]
   end
   # casilla de una escalera (o justo al pie o en lo alto de una)
@@ -90,8 +90,9 @@ module MGLevel
   # un guardia vencido o estrangulado se queda en el piso donde ha caido, que es el de Snake (si no, al bajar Snake se le
   # podia dibujar en el otro: bajo la pasarela, visto solo por la rejilla)
   def stay(ev) = (ev.instance_variable_set(:@mg_upper, upper?($game_player)) if map? && ev.is_a?(Game_Event))
-  def guard?(ch) = ch.is_a?(Game_Event) && ch.respond_to?(:mg_guard?) && ch.mg_guard?
-  def same?(a, b) = !map? || !(guard?(a) || guard?(b)) || upper?(a) == upper?(b)   # (solo cuenta para los guardias)
+  def walker?(ch) = ch.is_a?(Game_Event) && ((ch.respond_to?(:mg_guard?) && ch.mg_guard?) || (defined?(Game_PokeEvent) && ch.is_a?(Game_PokeEvent)))
+  def same?(a, b) = !map? || !(walker?(a) || walker?(b)) || upper?(a) == upper?(b)   # (solo cuenta para los guardias y los salvajes que
+  #                                                                               se ven por el mapa: no chocan ni se tocan de un piso a otro)
 
   def with(upper)                                                                # pasabilidad como si se fuera por ese piso
     old = $PokemonGlobal.bridge; $PokemonGlobal.bridge = (upper ? MGBridge::HEIGHT : 0)
@@ -198,7 +199,7 @@ class Game_Player
   end
 end
 
-# Guardia bajo una pasarela con Snake arriba: solo se le ve por los huecos de la rejilla (donde el tile del puente es
+# Guardia (o salvaje) bajo una pasarela con Snake arriba: solo se le ve por los huecos de la rejilla (donde el tile del puente es
 # transparente), igual que se ve a Snake desde abajo
 module MGLevel
   def self.solid_mask(tile_id)                                                   # 32x32: true donde el tile del puente tapa
@@ -222,7 +223,7 @@ class Sprite_Character
   def mg_grate_mask
     ch = @character
     return if !self.bitmap || @tile_id != 0 || !ch.is_a?(Game_Event) || !MGLevel.map? || $PokemonGlobal.bridge == 0 ||
-              MGLevel.upper?(ch) || !MGLevel.guard?(ch)
+              MGLevel.upper?(ch) || !MGLevel.walker?(ch)
     w, h = self.src_rect.width, self.src_rect.height
     return if w <= 0 || h <= 0
     wx0 = ((self.x - self.ox) + ($game_map.display_x / Game_Map::X_SUBPIXELS)).round   # esquina del sprite en pixeles del mapa

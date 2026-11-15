@@ -4,6 +4,6 @@
 require_relative "blocks/blocks_map"; require_relative "horno_events"
 build_blocks_map(json: "work/blocks/horno_blocks.json", tileset_id: 60, map_id: HORNO, name: "Blast Furnace", bgm: "Muelle", bgs: ["Horno", 45], events: horno_events,
                  switches: { SW_HORNO_DOOR => "Alto horno: puerta del vapor abierta" })
-save_bridges(HORNO, { upper: HOP["upper"], arrive: HOP["arrive"], top: HOP["top"], bottom: HOP["bottom"] })
+save_bridges(HORNO, { upper: HOP["upper"], arrive: HOP["arrive"], top: HOP["top"], bottom: HOP["bottom"], decks: HOP["decks"] })
 build_blocks_map(json: "work/blocks/horno_pasillo_blocks.json", tileset_id: 61, map_id: HORNO_PASILLO, name: "Blast Furnace Stairs", bgm: "Muelle",
                  events: horno_pasillo_events)
