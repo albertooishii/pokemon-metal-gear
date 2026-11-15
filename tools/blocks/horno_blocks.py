@@ -54,7 +54,7 @@ MAZE = ["########",
 PATHS = {(PX0 + i, PY0 + j) for j, row in enumerate(MAZE) for i, ch in enumerate(row) if ch == "."}
 DOOR6 = (18, 19)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
 CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
-DRUM, BOX = (27, 16), (27, 20)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
+DRUM, BOX = (27, 15), (27, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
 NOZZLES = [(34, 17, "l"), (34, 19, "l"), (26, 21, "r")]                         # boquillas del vapor en las paredes (y hacia donde echan)
 VALVE = (29, 28)                                                                # el tubo con su valvula (2x2), en medio del brazo de abajo
 FLOOR_VENT = (24, 32)                                                           # la boquilla del suelo
