@@ -9,7 +9,7 @@
 #   fantasma en ella (como los fantasmas de las fotos de MGS1).
 # Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas. Una sola, como en MGS1: la nueva sustituye a la anterior.
 #===============================================================================
-[:CARDBOARDBOXA, :CARDBOARDBOXB, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA].each do |item|
+[:CARDBOARDBOXA, :CARDBOARDBOXB, :CARDBOARDBOXC, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA].each do |item|
   ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
 end
 
@@ -21,7 +21,8 @@ ItemHandlers::UseInField.add(:CARDBOARDBOXA, proc { |item|
   $game_player.mg_box_toggle(item)
   next true
 })
-ItemHandlers::UseInField.copy(:CARDBOARDBOXA, :CARDBOARDBOXB)       # (la B, la de las oficinas del almacen: igual que la A)
+ItemHandlers::UseInField.copy(:CARDBOARDBOXA, :CARDBOARDBOXB, :CARDBOARDBOXC)   # (la B, la de las oficinas del almacen, y la C, la de las casetas
+                                                                                 #   del campo nevado: igual que la A)
 
 ItemHandlers::UseInField.add(:CHAFFGRENADE, proc { |_item|
   MGChaff.throw!
@@ -68,7 +69,7 @@ class Game_Player
 
   def mg_box_toggle(item = nil)
     @mg_box = !mg_boxed?
-    @mg_box_charset = item == :CARDBOARDBOXB ? "snake_box_b" : "snake_box" if item   # (la letra de la caja: item_icons.py)
+    @mg_box_charset = { CARDBOARDBOXB: "snake_box_b", CARDBOARDBOXC: "snake_box_c" }[item] || "snake_box" if item   # (la letra de la caja: item_icons.py)
     @mg_box_item = item if item
     @mg_crouch = false
     pbSEPlay(@mg_box ? "GUI storage pick up" : "GUI storage put down")

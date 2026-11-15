@@ -632,6 +632,8 @@ module MGPause
                     "Eso sí: no te muevas cuando te estén mirando. Una caja que anda llama bastante la atención."],
     CARDBOARDBOXB: ["¡Bien hecho! Hallaste otra caja de cartón. Esta lleva una B: es de las del almacén.",
                     "Se usa igual que la otra: métete dentro con el botón Select y no te muevas."],
+    CARDBOARDBOXC: ["¡Bien hecho! Hallaste otra caja de cartón. Esta lleva una C: es de las casetas del campo nevado.",
+                    "Se usa igual que las otras: métete dentro con el botón Select y no te muevas."],
     THERMALGOGGLES: ["¡Bien hecho! Hallaste unas gafas térmicas. Muestran el calor de lo que te rodea.",
                      "Póntelas y quítatelas con el botón Select. Con ellas verás rayos infrarrojos y trampas.",
                      "Los soldados Genoma no son los únicos que desprenden calor: los Pokémon también. Ni enterrados se te escaparán."],
