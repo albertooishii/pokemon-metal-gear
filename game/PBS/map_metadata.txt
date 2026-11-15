@@ -646,6 +646,7 @@ MapPosition = 0,12,5
 Name = Alto horno
 Outdoor = false
 ShowArea = true
+Weather = MGHeat,100
 BattleBack = horno
 MapPosition = 0,12,4
 #-------------------------------

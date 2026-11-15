@@ -260,6 +260,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Alto horno
   Outdoor = false
   ShowArea = true
+  Weather = MGHeat,100
   BattleBack = horno
   MapPosition = 0,12,4
   #-------------------------------

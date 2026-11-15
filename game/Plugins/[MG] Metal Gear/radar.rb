@@ -69,6 +69,8 @@ module MGRadar
     @cones = {}
   end
 
+  def viewport = (@vp unless @vp&.disposed?)                         # (MGWarp lo oculta en su foto del mapa)
+
   def dispose
     return if !@spr
     @spr.bitmap.dispose; @spr.dispose; @vp.dispose; @map&.dispose
