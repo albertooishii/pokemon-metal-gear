@@ -29,7 +29,7 @@ module MGHeat
   WAVE = [2, 240, 55]                                                     # el metal: 2 pixeles, ondas largas que suben despacio (55 grados por
                                                                           #   segundo, una cada 6,5 s: el motor no avanza la fase solo; el autor)
   FRAME = 0.25                                                            # (sus 4 fotogramas: como los autotiles de Essentials)
-  CAST = [4, 10, 1.5, 105]                                                # la sombra en el metal: desplazada (px a la derecha y abajo desde los pies),
+  CAST = [4, 10, 1.0, 70]                                                # la sombra en el metal: desplazada (px a la derecha y abajo desde los pies),
   CAST_COLOR = Color.new(10, 14, 24, 255)                                 #   aplastada y su opacidad (la de las pasarelas en el metal, mas o menos)
   module_function
 
