@@ -110,9 +110,9 @@ for k, yy in enumerate(range(14 * A, 14 * A + 4)): R(DOOR2[0] * A, yy, (DOOR2[1]
 for xx in (DOOR2[0] * A - 3, (DOOR2[1] + 1) * A): R(xx, 13 * A, xx + 3, 16 * A, "#3a302a"); R(xx, 13 * A, xx + 1, 16 * A, "#86705f")
 F.blocked -= cells(DOOR2[0], 14, DOOR2[1], 15); F.pri.update({(x, 13): 2 for x in range(DOOR2[0] - 1, DOOR2[1] + 2)})
 hn.wall(F, 21, 26, 25); hn.arch(F, 22, 25)                                     # la pared de encima del brazo de abajo (la de la nave), con el arco de tubos
-F.caps([(26, 26, 12, 21), (35, 35, 0, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
+F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
                                                                                 #   abajo, sobre ella, y desde lo alto de la de la puerta) y la de la derecha, hasta
-                                                                                #   arriba del todo (el autor)
+                                                                                #   arriba, menos la ultima casilla, en negro (el autor)
 for x in range(9, W):                                                           # abajo: el borde del mapa; la puerta 6, en la esquina de la plataforma
     if x not in DOOR6: R(x * A, (H - 1) * A, (x + 1) * A, H * A, "#0b0e12")
 torre.exit_bottom(F, DOOR6, H - 1, mat=False)                                  # (el felpudo, en el 2F: abajo)
@@ -189,6 +189,11 @@ for (x, y) in F.upper:
         for k in range(A): shade[(y + 1) * A + k, x * A:(x + 1) * A] = np.maximum(shade[(y + 1) * A + k, x * A:(x + 1) * A], 0.55 - 0.025 * k)
     if (x + 1, y) not in F.upper: shade[y * A:(y + 1) * A, (x + 1) * A:(x + 1) * A + 8] = np.maximum(shade[y * A:(y + 1) * A, (x + 1) * A:(x + 1) * A + 8], 0.45)
 for (x, y) in F.upper | F.blocked - LAVA: shade[y * A:(y + 1) * A, x * A:(x + 1) * A] = 0     # (no en lo alto ni en paredes y caras)
+def add_shade(x0, y0, x1, y1, a): shade[y0:y1, x0:x1] = np.maximum(shade[y0:y1, x0:x1], a)
+for (x, y) in UNDER_W: add_shade(x * A, y * A, (x + 1) * A, (y + 1) * A, 0.4)     # la isla, bajo la pasarela de la pared izquierda (por la rejilla)
+for k in range(10): add_shade(16 * A, 12 * A + k, 26 * A, 12 * A + k + 1, 0.5 - 0.04 * k)   # al pie de la cara de la pasarela de arriba a la
+add_shade(27 * A, 16 * A, 27 * A + 6, 22 * A, 0.4)                              #   derecha, en el metal; a la derecha del tabique del vapor
+add_shade(26 * A, 9 * A, 26 * A + 6, 12 * A, 0.4)                               #   y de la escalera de lado
 o = np.array(F.obj); g = F.G.astype(float)
 for (x, y) in {(x, y) for y in range(H) for x in range(W)}:
     sl = shade[y * A:(y + 1) * A, x * A:(x + 1) * A]
