@@ -81,6 +81,7 @@ class Floor:
         # Bridge, con los bordes que no se cruzan en up_bits), su suelo y barandillas se pintan en up y la barandilla delantera en
         # front (tapa a quien va por la pasarela); las escaleras (stairs) no dejan salir por los lados
         self.upper, self.up_bits, self.stairs = set(), {}, set()
+        self.cap_R = None
         self.edge_bits = {}                                                     # suelo con un borde que no se cruza (barandilla): casilla -> bits
         self.crawl = set()                                                      # huecos por los que solo se pasa gateando (etiqueta :Crawl)
         self.crawl_edges = {}                                                   # (sus lados cerrados: bajo un catre horizontal, arriba y abajo)
@@ -237,7 +238,7 @@ class Floor:
         return {(x, yb - k) for x, yb in doors for k in range(3)}
 
     def caps(self, caps):                                                       # muros verticales (x0, x1, y0, y1): tapa en sombra, cantos
-        R = self.R
+        R = self.cap_R or self.R                                                # (cap_R: otro pincel para los tabiques, como el oxido del alto horno)
         for x0, x1, y0, y1 in caps:
             X0, X1, Y0, Y1 = x0 * A, (x1 + 1) * A, y0 * A, (y1 + 1) * A
             R(X0, Y0, X1, Y1, CAP); R(X0 + 3, Y0, X1 - 3, Y1, "#2c343a")
@@ -444,6 +445,21 @@ class Floor:
             Room.mat(self, MX0, y * A + 2, MX0 + A, (y + 2) * A - 2, vertical=True)
         self.face(x, x + w - 1, y - 1, "steel", top=top, rows=rows)                 # (con su sombra en el hueco)
         R(X0, (y + 2) * A, X1, (y + 2) * A + 2, CAP_EDGE)                           # canto de arriba del muro de debajo
+
+    # boca para entrar gateando en un muro lateral (la salida lateral de B/N, side_exit, a la altura de Snake gateando): la tapa del muro se
+    # corta y, encima de la boca, su cara de frente (rows filas; face(x, yb, rows): la cara, si no la de acero), con su sombra en ella; la
+    # boca, de una fila, a ras de suelo: el suelo de la sala y, hacia fuera, se pierde en lo oscuro; debajo, el canto del muro que sigue.
+    # left: el muro, a la izquierda de la sala. Solo se pasa gateando, de lado
+    def side_crawl(self, x, y, left=False, rows=3, face=None):
+        R = self.R; X0, X1 = x * A, (x + 1) * A; h = A // 2
+        self.d.rectangle((X0, (y - rows) * A, X1 - 1, (y + 1) * A - 1), fill=(0, 0, 0, 0))   # (fuera la tapa)
+        self.cap_cells -= cells(x, y - rows, x, y)
+        (face or (lambda x_, yb, r: self.face(x_, x_, yb, "steel", top=False, rows=r)))(x, y - 1, rows)
+        for k in range(h):                                                      # (la mitad de fuera, en lo oscuro)
+            xx = X0 + h - 1 - k if left else X0 + h + k
+            R(xx, y * A, xx + 1, (y + 1) * A, lerp("#2a3236", "#0b0e12", k / (h - 1)))
+        (self.cap_R or R)(X0, (y + 1) * A, X1, (y + 1) * A + 2, CAP_EDGE)       # canto de arriba del muro de debajo
+        self.blocked.discard((x, y)); self.crawl.add((x, y)); self.crawl_edges[(x, y)] = 1 | 8
 
     # mesa del vigilante (MGS1: la del B1 y la de Johnny), w casillas de ancho y 2 de fondo: el portatil de frente (de Pokemon Anil, en gris
     # acero) delante de su silla (seat: su columna; si no, la de en medio), con un monton de papeles a un lado y una hoja escrita de B/N
