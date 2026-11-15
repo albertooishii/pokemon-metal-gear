@@ -45,6 +45,9 @@ VENT = rust(anil(8, Y4 + 302, 48, 40), base=(96, 80, 70), spread=(70, 58, 50))  
 ARCH = rust(anil(0, Y2 + 1765, 128, 96), base=(112, 92, 80), spread=(110, 92, 80))     # arco de tubos (4x3 casillas)
 
 def hx(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+def blue(t):                                                            # una pieza, en el acero azulado de la zona del montacargas (el autor; la
+    L = lum(t.astype(float))                                            #   chapa del alto horno y las salas del montacargas)
+    return np.dstack([np.clip(L * k + a, 0, 255) for k, a in ((0.78, 4), (0.86, 8), (0.96, 14))]).astype(np.uint8)
 def mix(a, b, f): return tuple(int(x * (1 - f) + y * f) for x, y in zip(a, b))
 W_BASE, W_LITE, W_DARK, W_COL = hx("#6e5a4e"), hx("#86705f"), hx("#4a3c35"), hx("#5c4a40")
 EDGE_LITE, EDGE_DARK, FOOT = hx("#a08672"), hx("#4c3e36"), hx("#352b26")
