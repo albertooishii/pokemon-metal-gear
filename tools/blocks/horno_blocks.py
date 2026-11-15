@@ -119,7 +119,7 @@ F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2)])                                  
                                                                                 #   arriba, menos la ultima casilla, en negro (el autor)
 for x in range(9, W):                                                           # abajo: el borde del mapa; la puerta 6, en la esquina de la plataforma
     if x not in DOOR6: R(x * A, (H - 1) * A, (x + 1) * A, H * A, "#0b0e12")
-torre.exit_bottom(F, DOOR6, H - 1, mat=False)                                  # (el felpudo, en el 2F: abajo)
+torre.exit_bottom(F, DOOR6, H - 1)                                              # (su felpudo, mitad y mitad: la de arriba, en el 2F, abajo)
 rail_beam(R, 2 * A, 16 * A, 6 * A - CRANE_H + 6)                                # la viga carril de la grua, por el oscuro de encima de la pared
 
 # =============================== EL VAPOR ===============================
@@ -152,7 +152,7 @@ ta[T0:T0 + 2, L0:L1] = hn.SLOT[4] + (255,); ta[T0 + 2, L0:L1] = hn.SLOT[3] + (25
 ta[T0:T1, L0:L0 + 2] = hn.SLOT[3] + (255,); ta[T0:T1, L1 - 2:L1] = hn.SLOT[1] + (255,)
 F.up = Image.fromarray(ta)
 for cx_, cy_ in CRATES: Room.steel_boxes(UpF(), cx_, cy_, 2, cols=1)
-Room.mat(UpF(), DOOR6[0] * A + 1, (H - 2) * A + 8, (DOOR6[1] + 1) * A - 1, (H - 1) * A + 8)
+Room.mat(UpF(), DOOR6[0] * A + 1, (H - 2) * A + 8, (DOOR6[1] + 1) * A - 1, (H - 1) * A + 8)   # (la mitad de arriba, sobre la plataforma; la de abajo, en el hueco: exit_bottom)
 # la escalera de lado, metida en la pasarela: baja hacia la derecha 3 alturas en 12 peldanos (de la fila 7 a la zona del montacargas),
 # comiendose su parte de abajo y su cara; arriba, el corte de la pasarela, en sombra; a su lado de delante, la zanca y el pasamanos
 STEP = [C(c) for c in ("#b29a86", "#9a8270", "#86705f", "#6e5a4e", "#4a3c35", "#352b26")]
