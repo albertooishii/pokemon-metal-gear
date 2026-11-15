@@ -105,8 +105,8 @@ for x, y in PLAT:
 F.crawl |= PATHS; F.under |= PATHS | UNDER_W
 
 # =============================== MUROS ===============================
-hn.wall(F, 0, 25, 4); hn.vents(F, 0, 15, 4, panels=(1, 3)); hn.vents(F, 16, 25, 4, panels=(1,)); hn.pipes(F, 16, 25, 4)
-F.face(26, 41, 4, "steel", top=False, rows=4)                                   # la pared del montacargas, de acero azulado, y su puerta, centrada:
+hn.wall(F, 0, 27, 4); hn.vents(F, 0, 15, 4, panels=(1, 3)); hn.vents(F, 16, 25, 4, panels=(1,)); hn.pipes(F, 16, 27, 4)   # (hasta el rellano)
+F.face(28, 41, 4, "steel", top=False, rows=4)                                   # la pared del montacargas, de acero azulado, y su puerta, centrada:
 from compuerta import gate_swaps                                                #   la compuerta de persiana, cerrada (sus fotogramas abriendose, para
 from sotano import lift_lamps                                                   #   el evento: gate<k>_<x>_<y>), con sus dos luces encima
 GATE_SW = gate_swaps(F, LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A, cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4))
