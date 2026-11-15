@@ -86,6 +86,7 @@ class Floor:
         self.crawl_edges = {}                                                   # (sus lados cerrados: bajo un catre horizontal, arriba y abajo)
         self.ice = set()                                                        # hielo que resbala (etiqueta :Ice, como en Pokemon)
         self.under = set()                                                      # casillas del 2F por cuyo suelo de debajo se pasa (el laberinto del alto horno)
+        self.decks = set()                                                      #   y las del puente que lo tapa (prioridad 2, como los del Hangar)
         self.autos = {}                                                         # suelo con un autotile animado: casilla -> (nombre, (paso, prioridad, etiqueta))
         self.prints = set()                                                     # suelo que deja huellas sin ser nieve (etiqueta :Prints)
         self.up = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))
@@ -558,7 +559,7 @@ class Floor:
                     layers[1][y - y0][x] = add(np.asarray(g), (0x40, 0, 2))
                 elif t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 5, 0))   # (en el aire: no bloquea y tapa a quien pase por debajo)
                 if (x, y) in self.upper:                                        # 2F: por arriba, su rejilla con sus bordes (capa 3, Bridge);
-                    layers[2][y - y0][x] = add(UP[y * A:(y + 1) * A, x * A:(x + 1) * A], (self.up_bits.get((x, y), 0), 0, BRIDGE))   # por abajo, muro
+                    layers[2][y - y0][x] = add(UP[y * A:(y + 1) * A, x * A:(x + 1) * A], (self.up_bits.get((x, y), 0), 2 if (x, y) in self.decks else 0, BRIDGE))   # por abajo, muro
                     if (x, y) not in self.under and (x, y) not in self.autos: layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], (15, 0, 0))
                 t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 1, 0))     # barandilla delantera del 2F: tapa a quien va por ella

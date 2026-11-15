@@ -147,7 +147,7 @@ def clear(x0, y0, x1, y1): ImageDraw.Draw(F.up).rectangle((x0, y0, x1 - 1, y1 - 
 grating(hn.oxido(U), clear, UPPER_G, SOLID)                                     # las pasarelas: por la rejilla de los puentes se ve el metal
 ta = np.array(F.up)                                                             # la plataforma: chapa perforada de ranuras (la rejilla de gatear, la A)
 T0, T1, L0, L1 = PY0 * A, (PY0 + len(MAZE)) * A, PX0 * A, (PX0 + 8) * A
-ta[T0:T1, L0:L1] = hn._slots(L1 - L0, T1 - T0, (14, 12, 12, 60))
+ta[T0:T1, L0:L1] = hn._slots(L1 - L0, T1 - T0, (14, 12, 12, 30))
 ta[T0:T0 + 2, L0:L1] = hn.SLOT[4] + (255,); ta[T0 + 2, L0:L1] = hn.SLOT[3] + (255,)
 ta[T0:T1, L0:L0 + 2] = hn.SLOT[3] + (255,); ta[T0:T1, L1 - 2:L1] = hn.SLOT[1] + (255,)
 F.up = Image.fromarray(ta)
@@ -179,7 +179,7 @@ barandilla.fence([(RB, 20 * A, 26 * A - 1, 7 * A), (RF, 16 * A, 20 * A, 9 * A), 
 up_mask = np.zeros((F.AH, F.AW), bool)
 for x, y in UPPER_G | PLAT: up_mask[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 barandilla.cast(lambda: F.up, up_mask, blend=True)
-F.upper |= UPPER_G | PLAT
+F.upper |= UPPER_G | PLAT; F.decks |= PLAT                                     # (la plataforma: un puente, como los del Hangar)
 shade = np.zeros((F.AH, F.AW), float)
 for (x, y) in F.upper:
     if (x, y + 1) not in F.upper:
@@ -210,7 +210,7 @@ F.up_bits.update({(x, H - 2): F.up_bits[(x, H - 2)] & ~1 for x in DOOR6})     # 
 walk = (MONTA | cells(DOOR2, 12, DOOR2, 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
         | PATHS) - F.blocked | PATHS | ST_ISLA
 n = F.save("horno", "Shadow Moses Blast Furnace", walk, swaps=GATE_SW)
-json.dump({"upper": sorted(F.upper), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
+json.dump({"upper": sorted(F.upper - F.decks), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
            "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [DOOR2, 15], "crane": [2, 15, 5],
            "nozzles": NOZZLES, "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
            "side_stairs": [20, 8, 26, 11], "isla_up": [4, 10], "lava": sorted(LAVA)},
