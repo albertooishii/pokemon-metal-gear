@@ -36,7 +36,8 @@ TOPR = cells(16, 5, 25, 8)                                                      
 LANDING = cells(26, 5, 27, 6)                                                   # su rellano, en su punta (2F), y la escalera que baja de el, como la
 STAIR = cells(26, 7, 27, 10)                                                    #   del Hangar, de dos casillas (el autor), pegada a su cara, al suelo azulado
 MONTA = cells(26, 5, 40, 11)                                                    # la zona del montacargas (1F)
-LIFT = (31, 35)                                                                 #   su puerta: la compuerta de persiana (la de la zona de cabezas nucleares
+LIFT = (34, 38)                                                                 #   su puerta: la compuerta de persiana (la de la zona de cabezas nucleares;
+                                                                                #   centrada con la puerta del vapor: el autor)
                                                                                 #   y la puerta de carga, compuerta.py), de 5, centrada, con sus dos luces
 DOOR2 = 36                                                                      # la pared de la zona (la de la nave, filas 12-15) y su puerta: la normal del
                                                                                 #   juego (la corredera de las armerias, sin tarjeta; la hoja, un evento)
