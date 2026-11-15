@@ -13,6 +13,7 @@ from scipy import ndimage
 from paintlib import dither_levels, rng
 sys.path.insert(0, "tools/blocks")
 from papelera import bw_bin
+import caja
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16
@@ -41,17 +42,10 @@ class Room:
     def shadow(self, x, y, w, h, off=(1, 6)):             # sombra del objeto en el suelo, hacia abajo
         X0, Y0, X1, Y1 = x * A + off[0], (y + h) * A, (x + w) * A + off[0], (y + h) * A + off[1]
         self.R(X0, Y0, X1, Y1, (8, 12, 22, 105)); self.R(X0, Y1, X1, Y1 + 2, (8, 12, 22, 50))
-    def metal_crate(self, x, y, w, h):                   # caja metalica: tapa (techo, con luz) / canto / frente (pared, en sombra)
-        R = self.R; px, py, pw, ph = x * A + 1, y * A + 1, x * A + w * A - 1, y * A + h * A - 1
+    def metal_crate(self, x, y, w, h):                   # caja metalica (caja.py), con su sombra
         self.shadow(x, y, w, h)
-        top = int((ph - py) * 0.45); fr = py + top
-        R(px, py, pw, fr, "#98a4a2"); R(px + 2, py + 2, pw - 2, py + 3, "#b9c4c2")
-        R(px, fr, pw, fr + 2, "#c7d1cf")
-        for k, yy in enumerate(range(fr + 2, ph)):
-            f = k / max(1, ph - fr - 3); R(px, yy, pw, yy + 1, tuple(int(a * (1 - f) + b * f) for a, b in zip(hexc("#6b7674"), hexc("#454e4c"))))
-        for xx in range(px + 3, pw - 2, 4): R(xx, fr + 3, xx + 1, ph - 3, (30, 36, 35, 70))
-        cx = (px + pw) // 2; R(cx - 4, fr + 4, cx + 4, fr + 7, "#9aa5a3")
-        R(px, ph - 2, pw, ph, "#2e3534"); self.d.rectangle((px, py, pw - 1, ph - 1), outline=hexc("#252b2a") + (255,))
+        caja.metal_crate(self.R, lambda x0, y0, x1, y1, c: self.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=hexc(c) + (255,)),
+                         x * A + 1, y * A + 1, x * A + w * A - 1, y * A + h * A - 1)
         self.block(x, y, w, h)
     def save(self, name):
         tiles, attrs, index = [], [], {}
