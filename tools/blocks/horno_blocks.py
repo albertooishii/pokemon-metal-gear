@@ -44,7 +44,7 @@ DOOR2 = 36                                                                      
 STEAM_V = cells(33, 16, 40, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
 STEAM_H = cells(21, 26, 40, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
 ISLA = cells(7, 23, 12, H - 2)                                                  # la isla de los objetos (dos mas ancha, para sus cajas: el autor)
-ISLA_BOXES = (8, 24)                                                            #   y en ella, arriba, las tres cajas de acero del original, en fila
+ISLA_BOXES = (8, 24)                                                            #   y en ella, arriba, las cajas del original: la caja metalica grande (el autor)
 PX0, PY0 = 13, 22                                                               # la plataforma (2F, x 13-20, filas 22-32: una mas arriba, a la altura de la
                                                                                 #   pared del vapor de su derecha: el autor), con el laberinto debajo
 
@@ -148,10 +148,11 @@ for y in (DRUM[1], DRUM[1] + 2):                                                
     F.shadow(x * A + 2, (y + 2) * A, (x + 2) * A - 3)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1)
 from caja import metal_crate
-cx_, cy_ = ARCH_CRATE; X0c, X1c, Y1c = cx_ * A + 1, (cx_ + 3) * A - 1, (cy_ + 1) * A - 1   # (su pie, en la fila de debajo de la pared; su tapa,
-metal_crate(R, lambda x0, y0, x1, y1, c: F.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=C(c)), X0c, Y1c - 32, X1c, Y1c)   #   por delante de su pie)
-F.shadow(X0c, Y1c + 1, X1c); F.blocked |= cells(cx_, cy_, cx_ + 2, cy_)
-Room.steel_boxes(F, *ISLA_BOXES, 3, cols=3)
+def big_crate(x, y):                                                            # la caja metalica grande (la de la grua y el Muelle), de 3: su pie, en la
+    X0, X1, Y1 = x * A + 1, (x + 3) * A - 1, (y + 1) * A - 1                    #   fila y; su tapa sube por la de encima (por detras, si se pasa, tapa)
+    metal_crate(R, lambda x0, y0, x1, y1, c: F.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=C(c)), X0, Y1 - 32, X1, Y1)
+    F.shadow(X0, Y1 + 1, X1); F.blocked |= cells(x, y, x + 2, y); F.high |= cells(x, y - 1, x + 2, y - 1)
+big_crate(*ARCH_CRATE); big_crate(*ISLA_BOXES)
 def nozzle(x, y, to):                                                           # boquilla del vapor en una pared: tubo con su brida y la boca
     if to in ("l", "r"):                                                        #   (de lado: en las de los lados; hacia abajo, al pie de la pared
         cy = y * A + 6; X0 = x * A - 7 if to == "l" else (x + 1) * A            #   de arriba; hacia arriba, en la de abajo)
