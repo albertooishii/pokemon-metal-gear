@@ -109,10 +109,14 @@ F.crawl |= PATHS; F.under |= PATHS | UNDER_W
 # =============================== MUROS ===============================
 hn.wall(F, 0, 27, 4); hn.vents(F, 0, 15, 4, panels=(1, 3)); hn.vents(F, 16, 25, 4, panels=(1,)); hn.pipes(F, 16, 27, 4)   # (hasta el rellano)
 F.face(28, 41, 4, "steel", top=False, rows=4)                                   # la pared del montacargas, de acero azulado, y su puerta, centrada:
-from compuerta import gate_swaps                                                #   la compuerta de persiana, cerrada (sus fotogramas abriendose, para
-from sotano import lift_lamps                                                   #   el evento: gate<k>_<x>_<y>), con sus dos luces encima
-GATE_SW = gate_swaps(F, LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A, cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4))
-lift_lamps(R, LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A - 38)
+from compuerta import gate_swaps, draw_slide_gate                               #   la puerta corredera del original, cerrada (sus fotogramas abriendose,
+from sotano import lift_lamps                                                   #   para el evento: gate<k>_<x>_<y>), con sus dos luces encima y, en el
+GATE_SW = gate_swaps(F, LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A, cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4), draw=draw_slide_gate)   #   suelo de delante, las
+lift_lamps(R, LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A - 51)                      #   marcas en L (referencias/montacargas_puerta_mgs1_a/b.webp)
+GX0, GX1, GY = LIFT[0] * A, (LIFT[1] + 1) * A, 5 * A
+for (x, y, sx, sy) in ((GX0 + 2, GY + 3, 1, 1), (GX1 - 3, GY + 3, -1, 1), (GX0 + 2, GY + 2 * A - 3, 1, -1), (GX1 - 3, GY + 2 * A - 3, -1, -1)):
+    R(min(x, x + sx * 9), min(y, y + sy * 2), max(x, x + sx * 9) + 1, max(y, y + sy * 2) + 1, "#aebac2")
+    R(min(x, x + sx * 2), min(y, y + sy * 9), max(x, x + sx * 2) + 1, max(y, y + sy * 9) + 1, "#aebac2")
 hn.ledge(F, 2, 15, 5)                                                           # la cornisa sobre el foso, con su cara y la luz del metal
 o = np.array(F.obj); o[6 * A:9 * A, 2 * A:4 * A] = 0; F.obj.paste(Image.fromarray(o), (0, 0))   # su escalera a la isla, metida en la cara
 flight_up(hn.oxido(R), 2 * A, 4 * A, 6 * A, 9 * A); F.blocked -= ST_ISLA; F.stairs |= ST_ISLA

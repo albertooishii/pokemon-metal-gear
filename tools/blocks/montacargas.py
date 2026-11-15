@@ -35,7 +35,7 @@ def _cluster(F, x, widths, y0, y1, clamps):                             # un rac
         F.R(x - 2, cy, xx + 1, cy + 4, "#56646d"); F.R(x - 2, cy, xx + 1, cy + 1, "#93a3ad"); F.R(x - 2, cy + 3, xx + 1, cy + 4, "#262e34")
         F.R(x - 1, cy + 1, x + 1, cy + 3, "#a6b4bd"); F.R(xx - 2, cy + 1, xx, cy + 3, "#a6b4bd")   # (sus tornillos)
 
-def shaft_wall(F, x0, x1, y_floor, y_end):
+def shaft_wall(F, x0, x1, y_floor, y_end, beam=None):
     """la pared del pozo encima de el (x0..x1 casillas): de lo alto a y_end (px), por debajo del suelo (y_floor) perdiendose en lo oscuro;
     una viga de doble T arriba, a lo ancho; columnas con cruces de San Andres entre ellas, racimos de tubos y dos tubos fluorescentes"""
     X0, X1 = x0 * A, (x1 + 1) * A
@@ -69,10 +69,11 @@ def shaft_wall(F, x0, x1, y_floor, y_end):
         F.R(cx, 18, cx + 4, 50, TUBE[0]); F.R(cx + 1, 18, cx + 3, 50, TUBE[1])
     for k, yy in enumerate(range(y_floor, y_end)):                      # (bajo el suelo, se pierde en lo oscuro)
         F.R(X0, yy, X1, yy + 1, (6, 8, 10, int(255 * min(1, (k / (y_end - y_floor)) ** 0.8))))
-    F.R(0, 0, F.AW, 11, "#3a454c"); F.R(0, 0, F.AW, 2, "#8a98a2"); F.R(0, 2, F.AW, 3, "#5d6a72")   # la viga, de lado a lado, arriba del todo:
-    F.R(0, 9, F.AW, 11, "#252c31")                                      #   ala de arriba con luz, alma y ala de abajo; remaches; su sombra
-    for xx in range(6, F.AW, 16): F.R(xx, 5, xx + 2, 7, "#6f7d86")      #   en la pared
-    F.R(0, 11, F.AW, 14, (8, 12, 22, 90))
+    B0, B1 = beam or (0, F.AW)                                          # la viga, de lado a lado de la sala (beam, en px), arriba del todo:
+    F.R(B0, 0, B1, 11, "#3a454c"); F.R(B0, 0, B1, 2, "#8a98a2"); F.R(B0, 2, B1, 3, "#5d6a72")   #   ala de arriba con luz, alma y ala de
+    F.R(B0, 9, B1, 11, "#252c31")                                       #   abajo; remaches; su sombra en la pared
+    for xx in range(B0 + 6, B1, 16): F.R(xx, 5, xx + 2, 7, "#6f7d86")
+    F.R(B0, 11, B1, 14, (8, 12, 22, 90))
 
 def pit(F, cs):
     """el pozo (hueco hasta abajo): oscuro"""
@@ -154,7 +155,7 @@ def u_room(F, x0, gate=True):
     W = 23; px = x0 + 3; pw = W - 6                                     # el pozo: x0+3 .. x0+19
     F.paint(cells(x0, 4, x0 + W - 1, 17) - cells(px, 4, px + pw - 1, 14), hn.blue(hn.FLOOR))
     F.face(x0, x0 + 2, 3, "steel", top=False, rows=4); F.face(x0 + W - 3, x0 + W - 1, 3, "steel", top=False, rows=4)
-    shaft_wall(F, px, px + pw - 1, 4 * A, 5 * A)
+    shaft_wall(F, px, px + pw - 1, 4 * A, 5 * A, (x0 * A, (x0 + W) * A))
     for xx in (px * A - 3, (px + pw) * A - 2): F.R(xx, 11, xx + 5, 4 * A, W_COL); F.R(xx, 11, xx + 1, 4 * A, W_LITE); F.R(xx + 4, 11, xx + 5, 4 * A, W_DARK)
     pit(F, cells(px, 4, px + pw - 1, 4) | cells(px, 5, px, 14) | cells(px + pw - 1, 5, px + pw - 1, 14))
     F.G[4 * A:5 * A, px * A:(px + pw) * A] = np.asarray(F.obj)[4 * A:5 * A, px * A:(px + pw) * A, :3]   # (el pozo de arriba: la pared, bajando)
@@ -170,6 +171,98 @@ def u_room(F, x0, gate=True):
     barandilla.cast(lambda: F.obj, ground)
     if gate: exit_gap(F.R, F.d, F.C, (x0 + 9) * A, (x0 + 14) * A, 18 * A)
 
+ICE = [hexc(c) for c in ("#e6f0f7", "#c4dcec", "#9ec3dc", "#7aa6c4")]   # la escarcha (la de la puerta helada: tools/door_full.py)
+
+def side_shaft(F, x, y0, y1):
+    """la pared de un lado del pozo (casilla x, de la fila y0 a la y1), en la bajada: oscura, con sus vigas y un tubo"""
+    X0, X1, Y0, Y1 = x * A, (x + 1) * A, y0 * A, (y1 + 1) * A
+    F.R(X0, Y0, X1, Y1, "#1c2227"); F.R(X0 + 6, Y0, X0 + 11, Y1, "#2a3238"); F.R(X0 + 6, Y0, X0 + 7, Y1, "#56646d")
+    for yy in range(Y0 + 10, Y1, 28): F.R(X0, yy, X1, yy + 4, "#323c43"); F.R(X0, yy, X1, yy + 1, "#6f7d86"); F.R(X0, yy + 4, X1, yy + 6, (6, 8, 10, 160))
+
+def frost(F, walk, k=0.3, seed=11):
+    """todo escarchado (el piso 3): cada color, un poco hacia el hielo (menos las luces), escarcha a parches en el suelo (walk) y
+    carambanos bajo la viga"""
+    def chill(a):
+        rgb = a[..., :3].astype(float); mx, mn = rgb.max(-1), rgb.min(-1)
+        lit = ((mx > 190) & (mx - mn > 70)) | (mx < 24)                     # (las luces y lo negro de fuera y del pozo, como estan)
+        out = rgb * (1 - k) + np.array(ICE[1]) * k
+        a[..., :3] = np.where(lit[..., None], rgb, out).astype(np.uint8)
+    chill(F.G); o = np.asarray(F.obj).copy(); chill(o); F.obj = Image.fromarray(o, "RGBA"); F.d = ImageDraw.Draw(F.obj)
+    r = np.random.default_rng(seed)
+    for x, y in sorted(walk):
+        for _ in range(int(r.integers(0, 3))):
+            px_, py_ = x * A + int(r.integers(1, 14)), y * A + int(r.integers(1, 14))
+            F.G[py_, px_] = ICE[0]; F.G[py_, px_ + 1] = ICE[1]; F.G[py_ + 1, px_] = ICE[2]
+    xx = 3                                                              # carambanos bajo el canto de la pared, a trechos
+    while xx < F.AW - 4:
+        L = int(r.integers(2, 8))
+        F.R(xx, 4, xx + 2, 6, ICE[0]); F.R(xx, 6, xx + 1, 4 + L, ICE[1]); F.R(xx, 4 + L, xx + 1, 5 + L, ICE[2])
+        xx += int(r.integers(4, 11))
+    F.R(0, 0, F.AW, 2, ICE[0]); F.R(0, 2, F.AW, 4, ICE[1])                 # (la escarcha en el canto)
+
+def ride(F):
+    """la bajada (19 x 16 casillas): la plataforma, con toda su barandilla subida, en medio del pozo; detras, su pared (que pasa hacia arriba
+    en el juego) y a los lados, las del pozo"""
+    shaft_wall(F, 0, F.W - 1, 4 * A, 5 * A)
+    pit(F, cells(1, 4, F.W - 2, 4) | cells(1, 5, 1, 15) | cells(F.W - 2, 5, F.W - 2, 15) | cells(1, 15, F.W - 2, 15))
+    F.G[4 * A:5 * A, :] = np.asarray(F.obj)[4 * A:5 * A, :, :3]
+    for x in (0, F.W - 1): side_shaft(F, x, 4, 15)
+    platform(F, 2, 5); console(F, 13, 7); rails(F, 2, 5)
+    ground = np.zeros((F.AH, F.AW), bool); ground[5 * A:15 * A, 2 * A:17 * A] = True
+    barandilla.cast(lambda: F.obj, ground)
+
+def floor3(F):
+    """el piso 3 (23 x 22 casillas; el radar de referencias/montacargas_piso3_mgs1.webp): arriba, la sala ancha con la puerta 6 doble (algo a
+    la derecha) y dos cajas de acero a cada lado, una encima de otra; abajo, mas estrecha (las paredes entran 3 a cada lado), el pozo con la
+    plataforma, que llega con la barandilla de detras bajada; todo escarchado"""
+    walk = cells(1, 4, 21, 10)
+    F.paint(walk, hn.blue(hn.FLOOR))
+    F.face(0, 22, 3, "steel", top=False, rows=4)
+    F.door_gaps([(12, 3), (13, 3)])
+    F.R(14 * A + 4, 2 * A + 2, 14 * A + 10, 2 * A + 12, "#26323e"); F.R(14 * A + 5, 2 * A + 4, 14 * A + 9, 2 * A + 6, "#e35548")   # el lector
+    F.caps([(0, 0, 4, 10), (22, 22, 4, 10), (0, 2, 11, 11), (20, 22, 11, 11), (2, 2, 12, 21), (20, 20, 12, 21)])   # (fuera, negro)
+    from caja import metal_crate
+    for cx in (2, 18):
+        for cy in (6, 9):
+            X0, X1, Y1 = cx * A + 1, (cx + 3) * A - 1, (cy + 1) * A - 1
+            metal_crate(F.R, lambda x0, y0, x1, y1, c: F.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=F.C(c)), X0, Y1 - 32, X1, Y1)
+            F.shadow(X0, Y1 + 1, X1); F.blocked |= cells(cx, cy, cx + 2, cy)
+    pit(F, cells(3, 11, 3, 20) | cells(19, 11, 19, 20) | cells(3, 21, 19, 21))
+    platform(F, 4, 11); console(F, 15, 13); rails(F, 4, 11, down="back")
+    ground = np.zeros((F.AH, F.AW), bool)
+    for x, y in walk | cells(4, 11, 18, 20): ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
+    barandilla.cast(lambda: F.obj, ground)
+    frost(F, walk | cells(4, 11, 18, 20))
+    def leaf(name, x):                                                  # (las hojas de la puerta 6, como las pondran sus eventos)
+        fr = Image.open(f"game/Graphics/Characters/{name}.png").convert("RGBA"); fr = fr.crop((0, 0, fr.width // 4, fr.height // 4))
+        fr = fr.resize((fr.width // 2, fr.height // 2), Image.NEAREST); F.obj.alpha_composite(fr, (x * A + 8 - fr.width // 2, 4 * A - fr.height))
+    leaf("door_b1_l", 12); leaf("door_b1_r", 13)
+
+def wall_lamps(F, xs, Y):
+    """lamparitas en la pared (MGS1, la sala del piso 2: un tubo vertical en su caja), en las x (px) y a la altura Y; con su luz alrededor"""
+    yy, xx = np.mgrid[0:F.AH, 0:F.AW]
+    for X in xs:
+        k = np.clip(1 - np.hypot((xx - (X + 4)) / 18, (yy - (Y + 7)) / 16), 0, 1) ** 2
+        glow = np.zeros((F.AH, F.AW, 4), np.uint8); glow[..., :3] = (150, 220, 235); glow[..., 3] = (k * 70).astype(np.uint8)
+        F.obj.alpha_composite(Image.fromarray(glow, "RGBA")); F.d = ImageDraw.Draw(F.obj)
+        F.R(X, Y, X + 8, Y + 15, "#2c353b"); F.R(X, Y, X + 8, Y + 1, "#6f7d86"); F.R(X + 2, Y + 2, X + 6, Y + 13, "#7fc8d6"); F.R(X + 3, Y + 3, X + 5, Y + 12, "#d8fbff")
+        F.R(X + 1, Y + 15, X + 7, Y + 17, (8, 12, 22, 90))
+
+def floor2(F):
+    """el piso 2 (46 x 19): a la izquierda, la sala a la que llega el ascensor 1 (referencias/montacargas_piso2_mgs1.webp: el autor, «nada
+    especial»: paneles y cuatro lamparitas en la pared); llega con la barandilla de detras bajada y Snake sale al rellano de arriba; por el
+    pasillo de arriba a la derecha (como en el original), a la sala en U del ascensor 2 (la del piso 1, sin la compuerta)"""
+    F.face(0, 21, 3, "steel", top=False, rows=4)
+    wall_lamps(F, [2 * A + 4, 6 * A + 4, 11 * A + 4, 15 * A + 4], 18)
+    F.paint(cells(1, 4, 17, 6) | cells(18, 4, 21, 5), hn.blue(hn.FLOOR))
+    F.caps([(0, 0, 0, 18), (18, 18, 6, 18), (19, 21, 6, 6), (21, 21, 7, 17), (45, 45, 0, 17)])
+    pit(F, cells(1, 7, 1, 17) | cells(17, 7, 17, 17) | cells(1, 18, 17, 18))
+    platform(F, 2, 7); console(F, 13, 9); rails(F, 2, 7, down="back")
+    ground = np.zeros((F.AH, F.AW), bool)
+    for x, y in cells(1, 4, 21, 5) | cells(1, 6, 17, 6) | cells(2, 7, 16, 16): ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
+    barandilla.cast(lambda: F.obj, ground)
+    u_room(F, 22, gate=False)
+
 def flat(F):                                                            # (la vista previa: suelo, objetos y lo de delante)
     im = Image.fromarray(F.G).convert("RGBA"); im.alpha_composite(F.obj); im.alpha_composite(F.front); im.alpha_composite(F.air)
     return im.convert("RGB")
@@ -177,4 +270,10 @@ def flat(F):                                                            # (la vi
 if __name__ == "__main__":
     F = Floor(23, 19); u_room(F, 0)
     flat(F).resize((23 * A * 2, 19 * A * 2), Image.NEAREST).save("work/capturas/montacargas_u.png")
-    print("work/capturas/montacargas_u.png")
+    F = Floor(19, 16); ride(F)
+    flat(F).resize((19 * A * 2, 16 * A * 2), Image.NEAREST).save("work/capturas/montacargas_bajada.png")
+    F = Floor(46, 19); floor2(F)
+    flat(F).resize((46 * A * 2, 19 * A * 2), Image.NEAREST).save("work/capturas/montacargas_piso2.png")
+    F = Floor(23, 22); floor3(F)
+    flat(F).resize((23 * A * 2, 22 * A * 2), Image.NEAREST).save("work/capturas/montacargas_piso3.png")
+    print("work/capturas/montacargas_u.png, montacargas_bajada.png, montacargas_piso3.png")
