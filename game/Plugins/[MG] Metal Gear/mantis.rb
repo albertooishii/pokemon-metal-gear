@@ -622,13 +622,14 @@ module MGWarp
   module_function
 
   def on? = !!@spr && !@spr.disposed?
-  def on(amp: 5, length: 96, speed: 600, color: Color.new(110, 50, 160, 70), under: false)
+  def on(amp: 5, length: 96, speed: 600, color: Color.new(110, 50, 160, 70), under: false, opacity: 255)   # (opacity: sobre la vista sin ondas,
+    #                                                                       a media fuerza)
     return if on?
     w, h = Graphics.width, Graphics.height; @under = under
     @vp = Viewport.new(0, 0, w, h); @vp.z = under ? 50 : 99_998
     @spr = Sprite.new(@vp)
     @spr.ox = w / 2; @spr.x = w / 2; @spr.zoom_x = 1.04 if amp > 2       # (algo mas ancha: las ondas no dejan ver los bordes)
-    @spr.wave_amp = amp; @spr.wave_length = length; @spr.wave_speed = speed; @spr.color = color if color
+    @spr.wave_amp = amp; @spr.wave_length = length; @spr.wave_speed = speed; @spr.color = color if color; @spr.opacity = opacity
     @wins = under ? ObjectSpace.each_object(SpriteWindow).reject(&:disposed?) : []   # (con under, tambien las que ya estaban)
   end
   def held? = $game_temp.in_menu || $game_temp.message_window_showing || MGCodec.busy? || $game_screen.flash_color.alpha > 0
