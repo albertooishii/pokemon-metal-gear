@@ -71,9 +71,9 @@ def vents(F, x0, x1, yb, rows=4, panels=(1, 3)):                        # rejill
     Y0 = (yb - rows + 1) * A
     for k in panels: F.obj.alpha_composite(Image.fromarray(VENT), (x0 * A + 48 * k + 12, Y0 + 12))
 
-def arch(F, x, yb):                                                     # el arco de tubos contra la pared (pie en yb): sus bases pisan la fila
-    F.obj.alpha_composite(Image.fromarray(ARCH), (x * A, (yb + 1) * A - 3 * A + 8))   #   de debajo de la pared, sin paso
-    F.blocked |= {(x, yb + 1), (x + 3, yb + 1)}
+def arch(F, x, yb):                                                     # el arco de tubos contra la pared (pie en yb): sus bases, enteras en la
+    F.obj.alpha_composite(Image.fromarray(ARCH), (x * A, (yb - 1) * A))   #   fila de suelo de debajo de la pared (el autor) y los tubos subiendo
+    F.blocked |= cells(x, yb + 1, x + 3, yb + 1)                        #   por ella; esa fila, sin paso (pegado a la pared: no se rodea)
 
 if __name__ == "__main__":
     import foso_metal as fm
