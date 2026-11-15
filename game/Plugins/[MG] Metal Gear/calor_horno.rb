@@ -22,8 +22,8 @@ module MGHeat
   COLORS = [[255, 248, 220], [255, 150, 58], [218, 78, 30], [158, 44, 22]]  # (del blanco al rojo, al enfriarse; el blanco dura
   COOL = [0.12, 0.4, 0.7]                                                 #   poco: sobre el metal se ven el naranja y el rojo)
   RIM = [140, 44, 20, 120]                                                # (su borde)
-  WAVE = [1, 240, 90, 230]                                                # el aire: un pixel (lo minimo), ondas largas que suben despacio (90
-                                                                          #   grados por segundo: una cada 4 s) y casi entera, sobre el mapa sin
+  WAVE = [1, 240, 55, 230]                                                # el aire: un pixel (lo minimo), ondas largas que suben despacio (55
+                                                                          #   grados por segundo: una cada 6,5 s) y casi entera, sobre el mapa sin
                                                                           #   ondas (el autor)
   module_function
 
