@@ -39,7 +39,10 @@ GHOSTS = {                           # (solo formas basicas, sin legendarios: es
   110 => [[20, 13, :LITWICK]],       # 32 Takashi Kinbara: la puerta del alto horno, lo alto de su escalera en MGS1 (la llama del horno)
   115 => [[26, 5, :DRIFLOON],        # 33 Motoyuki Yoshioka (productor): el andamio junto al ascensor, la pared oeste (aqui, en el rellano de la
                                      #   escalera de la pasarela de arriba a la derecha, junto al montacargas; el globo que sube, como en los demas ascensores)
-          [38, 14, :SINISTEA]]       # 34 Hiroyuki Togo (compositor): la sala de las tuberias de vapor, la pared del norte (el vapor de su te)
+          [38, 14, :SINISTEA]],      # 34 Hiroyuki Togo (compositor): la sala de las tuberias de vapor, la pared del norte (el vapor de su te)
+  117 => [[12, 4, :DREEPY]],         # 35 Satoshi Hirano: el montacargas, arriba: el hueco del norte, hacia abajo (cae en picado)
+  119 => [[33, 18, :GOLETT]],        # 36 Motosada Mori (asesor militar): el montacargas, en medio: la pared del sur (el soldado de barro)
+  120 => [[6, 1, :ROTOM]]            # 37 Kazunobu Uehara (programador): el montacargas, abajo: las luces del techo (la electricidad)
 }
 GHOST_ID0 = 240
 

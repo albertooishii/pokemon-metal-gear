@@ -3,14 +3,15 @@
 #   - El pasillo de escaleras: de la puerta 6 del campo nevado (abajo, su felpudo) sube a la puerta 6 del horno (arriba, de nivel 6).
 #   - El horno: se llega por la puerta 6 de abajo a lo alto de la plataforma (2F, puentes.rb); la puerta del vapor, la normal del juego
 #     (sin tarjeta, se cierra sola al pasar); la escalera del rellano de la pasarela de arriba a la derecha, como la del Hangar (se
-#     anda: MGBridge apaga el 2F en su peldano de abajo y lo enciende en el de arriba); la compuerta del montacargas, cerrada por ahora; los dos guardias del original (Eta, por la
+#     anda: MGBridge apaga el 2F en su peldano de abajo y lo enciende en el de arriba); la puerta del montacargas, que lleva a su sala (tools/montacargas_events.rb); los dos guardias del original (Eta, por la
 #     pasarela flotante; Omicron, por la de arriba a la derecha) y los objetos de las islas y del vapor.
 #   La grua de la cornisa (grua.rb), los chorros de vapor (vapor_horno.rb) y, al llegar, la llamada del Coronel y Naomi (las del menu:
-#   pausa.rb HORNO_CALLS). Por hacer: el montacargas.
+#   pausa.rb HORNO_CALLS).
 require_relative "evlib"
 require_relative "hangar_events"          # leaf_door, item_ball, OPEN_LEAF
 require_relative "dock_events"            # guard, look_after
 require_relative "torreB_events"          # CAMPO, level6_door (torreA_events)
+require_relative "montacargas_events"     # MONTA1
 HORNO, HORNO_PASILLO = 115, 116
 HOP = JSON.parse(File.read("work/blocks/horno_points.json"))
 HOPP = JSON.parse(File.read("work/blocks/horno_pasillo_points.json"))
@@ -26,9 +27,9 @@ def horno_events
   open_door = cmds { se "Door enter"; move(DOOR_EV, OPEN_LEAF); switch SW_HORNO_DOOR, true }   # la puerta del vapor: la normal del juego, sin tarjeta
   leaf_door(ev, DOOR_EV, HOP["door2"][0], HOP["door2"][1], "door_b1", SW_HORNO_DOOR, "Puerta", open_door, block_gap: false)   # (sin bloques
   #                                                                   en su hueco: por detras de la pared se pasa; cerrada, la hoja la cierra)
-  x0, x1 = HOP["lift"][0]                                           # la compuerta del montacargas (MGS1: "No ha llegado aun... tendras que esperar")
-  (x0..x1).each_with_index do |x, i|
-    ev[20 + i] = event(20 + i, "Compuerta", x, HOP["lift"][1], [page(list: cmds { se "MGS doorbuzz"; say "La compuerta del montacargas está cerrada." })])
+  x0, x1 = HOP["lift"][0]                                           # la puerta del montacargas (la corredera del original): con A se abre
+  (x0..x1).each_with_index do |x, i|                                #   (MGGate) y se pasa a su sala, abajo, por la misma columna
+    ev[20 + i] = event(20 + i, "Compuerta", x, HOP["lift"][1], [page(list: cmds { script "MGGate.open"; door_exit MONTA1, x - 24, 17, 8 })])
   end
   band = 19                                                        # los guardias del original: Eta va y viene por la pasarela flotante y
   ev[30] = guard(30, 10, band, "Eta", 4, [:left] * 6 + look_after(:left) + [:right] * 12 + look_after(:right) + [:left] * 6)   #   Omicron, por

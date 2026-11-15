@@ -338,7 +338,27 @@ module MGPause
                 "Si bajas en ese montacargas, acabarás llegando a la base subterránea de Metal Gear.",
                 "Está conectado para subir y bajar automáticamente entre el alto horno y la base subterránea de mantenimiento.",
                 "No ha llegado aún... tendrás que esperar."]] }]]
-  STORY_CALLS = HORNO_CALLS + CAMPO_CALLS + TOWER_CALLS + [
+  MONTA_CALLS = [                                                            # el montacargas (MGS1, los textos del juego: cd1_radio.txt; los
+    [-> { $game_map&.map_id == 117 || ($game_map&.map_id == 118 && MGCargo.lift == 1) }, {   #   cuervos, Murkrow)
+      otacon: ["El ascensor es para transportar vehículos y materiales de construcción a la base subterránea de mantenimiento.",
+               "Snake: ¿Por eso es tan grande?",
+               "El ascensor en el que estás ahora es el ascensor 1.",
+               "Ese ascensor no te llevará hasta abajo del todo, tendrás que cambiar al ascensor 2 en el punto de parada.",
+               "Snake, el ascensor no se moverá si no aprietas el interruptor.",
+               "Hay un panel de control, ¿no? Acércate y pulsa el botón A."] }],
+    [-> { $game_map&.map_id == 119 }, {
+      otacon: [["Snake, ese es el punto de parada entre el ascensor 1 y el ascensor 2.",
+                "Snake: ¿Por qué lo conectaron así?",
+                "Bueno, durante mucho tiempo sí se podía utilizar un ascensor para bajar hasta el final del todo,",
+                "pero me enteré de que lo cambiaron debido a algo que tenía que ver con la integridad estructural de la roca.",
+                "El ascensor 2 está junto a ti, ¿no? Pásate a ese ascensor."],
+               ["Si bajas en ese ascensor, llegarás al almacén. La base subterránea de mantenimiento de Metal Gear está justo después del almacén."]] }],
+    [-> { $game_map&.map_id == 120 || ($game_map&.map_id == 118 && MGCargo.lift == 2) }, {
+      otacon: ["Snake: Por aquí hay muchos Murkrow.",
+               "Hace ya tiempo que hay Murkrow por aquí.",
+               "Pero por algún motivo su número empezó a aumentar en esta zona coincidiendo más o menos con la llegada de FOX-HOUND a la base.",
+               "Es muy extraño. ¿Me pregunto qué significará...?"] }]]
+  STORY_CALLS = HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
     [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja

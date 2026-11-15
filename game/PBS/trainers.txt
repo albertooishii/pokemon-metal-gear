@@ -413,3 +413,22 @@ Pokemon = KLANG,36
 LoseText = Ni la grúa ni yo hemos podido contigo...
 Pokemon = MAGNETON,36
 Pokemon = HEATMOR,37
+#-------------------------------
+[GENOMESOLDIER,Eco 2]
+LoseText = ¿Ni con toda esta armadura...?
+Pokemon = LAIRON,36
+Pokemon = MACHOKE,36
+#-------------------------------
+[GENOMESOLDIER,Foxtrot 2]
+LoseText = No tenías que llegar abajo...
+Pokemon = METANG,37
+#-------------------------------
+[GENOMESOLDIER,Golf 2]
+LoseText = Llevamos el blindaje más pesado de la base...
+Pokemon = FORRETRESS,36
+Pokemon = PAWNIARD,36
+#-------------------------------
+[GENOMESOLDIER,Hotel 2]
+LoseText = Sigue bajando, Snake... Abajo te espera Raven.
+Pokemon = SKARMORY,37
+Pokemon = BRONZOR,35

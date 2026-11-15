@@ -270,6 +270,34 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   BattleBack = horno
   MapPosition = 0,12,4
+  #-------------------------------
+  [117]   # Cargo Elevator (el montacargas, piso 1: la sala en U del ascensor 1; su fondo de combate, por ahora el del Hangar)
+  Name = Montacargas
+  Outdoor = false
+  ShowArea = true
+  BattleBack = hangar
+  MapPosition = 0,12,4
+  #-------------------------------
+  [118]   # Cargo Elevator Shaft (la bajada: la plataforma en medio del pozo)
+  Name = Montacargas
+  Outdoor = false
+  ShowArea = false
+  BattleBack = hangar
+  MapPosition = 0,12,4
+  #-------------------------------
+  [119]   # Cargo Elevator Stop (piso 2: el punto de parada entre los dos ascensores)
+  Name = Montacargas
+  Outdoor = false
+  ShowArea = false
+  BattleBack = hangar
+  MapPosition = 0,12,4
+  #-------------------------------
+  [120]   # Cargo Elevator Bottom (piso 3: escarchado, con la puerta al almacen de Raven)
+  Name = Montacargas
+  Outdoor = false
+  ShowArea = false
+  BattleBack = hangar
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -623,6 +651,25 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = Ni la grúa ni yo hemos podido contigo...
   Pokemon = MAGNETON,36
   Pokemon = HEATMOR,37
+  #-------------------------------
+  [GENOMESOLDIER,Eco 2]
+  LoseText = ¿Ni con toda esta armadura...?
+  Pokemon = LAIRON,36
+  Pokemon = MACHOKE,36
+  #-------------------------------
+  [GENOMESOLDIER,Foxtrot 2]
+  LoseText = No tenías que llegar abajo...
+  Pokemon = METANG,37
+  #-------------------------------
+  [GENOMESOLDIER,Golf 2]
+  LoseText = Llevamos el blindaje más pesado de la base...
+  Pokemon = FORRETRESS,36
+  Pokemon = PAWNIARD,36
+  #-------------------------------
+  [GENOMESOLDIER,Hotel 2]
+  LoseText = Sigue bajando, Snake... Abajo te espera Raven.
+  Pokemon = SKARMORY,37
+  Pokemon = BRONZOR,35
 T
 
 wr("encounters.txt", add(rd("encounters.txt"), <<~T))
@@ -724,6 +771,12 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       15,NUMEL,35,37
       5,MAGCARGO,38
       5,MAGMAR,38
+  #-------------------------------
+  [118] # Cargo Elevator Shaft (los cuervos de la bajada del ascensor 2, MGS1: solo entonces, salvajes.rb; se ven volando por la
+  Cave,10 #   plataforma; Honchkrow, el raro)
+      60,MURKROW,36,38
+      30,CORVISQUIRE,36,38
+      10,HONCHKROW,39
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas

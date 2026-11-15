@@ -1,0 +1,23 @@
+# El montacargas (MGS1, tras el alto horno): piso 1 (mapa 117), la bajada (118), piso 2 (119) y piso 3 (120), hechos con bloques
+# (python3 tools/blocks/montacargas_blocks.py --install), y las barandillas de sus ascensores en Data/mg_cargo.rxdata (montacargas.rb).
+# Uso: ruby tools/montacargas.rb (y despues ruby tools/horno.rb: la puerta del alto horno lleva aqui). Su musica, la del Muelle (la del
+# alto horno)
+require_relative "blocks/blocks_map"; require_relative "montacargas_events"
+sw = { SW_MONTA_AMBUSH => "Montacargas: los soldados pesados, vencidos", SW_MONTA_CROWS => "Montacargas: la segunda bajada (Miller)" }
+build_blocks_map(json: "work/blocks/montacargas1_blocks.json", tileset_id: 62, map_id: MONTA1, name: "Cargo Elevator", bgm: "Muelle",
+                 events: monta1_events, switches: sw)
+build_blocks_map(json: "work/blocks/montacargas_bajada_blocks.json", tileset_id: 63, map_id: MONTA_BAJADA, name: "Cargo Elevator Shaft", bgm: "Muelle",
+                 events: bajada_events)
+build_blocks_map(json: "work/blocks/montacargas2_blocks.json", tileset_id: 64, map_id: MONTA2, name: "Cargo Elevator Stop", bgm: "Muelle",
+                 events: monta2_events)
+build_blocks_map(json: "work/blocks/montacargas3_blocks.json", tileset_id: 65, map_id: MONTA3, name: "Cargo Elevator Bottom", bgm: "Muelle",
+                 events: monta3_events)
+
+# las barandillas de cada ascensor en cada piso: {mapa => {"l1_up" => casillas para MGTiles.swap (capa de objetos), "l1_dn" => ...}}
+cargo = {}
+{ MONTA1 => "montacargas1", MONTA2 => "montacargas2", MONTA3 => "montacargas3" }.each do |map, name|
+  extra = JSON.parse(File.read("work/blocks/#{name}_blocks.json"))["extra"]
+  cargo[map] = extra.group_by { |k, _| k[/^l\d_(up|dn)/] }.transform_values { |kv| kv.map { |k, id| x, y = k.split("_")[2..].map(&:to_i); [x, y, nil, nil, id] } }
+end
+rx_save("game/Data/mg_cargo.rxdata", cargo)
+puts "montacargas: barandillas de #{cargo.keys.join(', ')}"

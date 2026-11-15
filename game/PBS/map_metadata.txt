@@ -656,3 +656,31 @@ Outdoor = false
 ShowArea = false
 BattleBack = horno
 MapPosition = 0,12,4
+#-------------------------------
+[117]   # Cargo Elevator (el montacargas, piso 1: la sala en U del ascensor 1; su fondo de combate, por ahora el del Hangar)
+Name = Montacargas
+Outdoor = false
+ShowArea = true
+BattleBack = hangar
+MapPosition = 0,12,4
+#-------------------------------
+[118]   # Cargo Elevator Shaft (la bajada: la plataforma en medio del pozo)
+Name = Montacargas
+Outdoor = false
+ShowArea = false
+BattleBack = hangar
+MapPosition = 0,12,4
+#-------------------------------
+[119]   # Cargo Elevator Stop (piso 2: el punto de parada entre los dos ascensores)
+Name = Montacargas
+Outdoor = false
+ShowArea = false
+BattleBack = hangar
+MapPosition = 0,12,4
+#-------------------------------
+[120]   # Cargo Elevator Bottom (piso 3: escarchado, con la puerta al almacen de Raven)
+Name = Montacargas
+Outdoor = false
+ShowArea = false
+BattleBack = hangar
+MapPosition = 0,12,4
