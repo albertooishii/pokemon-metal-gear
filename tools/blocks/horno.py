@@ -140,12 +140,16 @@ def _cornisa():                                                         # la cor
     im.alpha_composite(Image.fromarray(fm.compose(pit, fm.FRAMES[0], W + 2, H)[:, A:(W + 1) * A].copy())); im.alpha_composite(F.obj)
     im.resize((im.width * 2, im.height * 2), Image.NEAREST).save("work/capturas/cornisa_horno.png"); print("work/capturas/cornisa_horno.png")
 
-def corridor(F, xs, y0, y1, stairs=6):                                 # el pasillo de la entrada (MGS1: escalera de bajada hasta la puerta 6, entre
+def corridor(F, xs, y0, y1, stairs=6, down=False):                     # el pasillo de la entrada (MGS1: escalera de bajada hasta la puerta 6, entre
     from hangar_rooms import GRATE as STEEL_GRATE                       #   muros de acero azulado; referencias/horno_pasillo_entrada_mgs1.webp; la
     import torre                                                        #   A del autor): xs, sus dos columnas; de la fila y0 (arriba, donde llega
     x0, x1 = xs                                                         #   la pasarela) a y1 (el muro de abajo, con la salida y su felpudo); los
-    F.paint(cells(x0, y0, x1, y1 - 1), STEEL_GRATE)                     #   muros, los del pasillo de Mantis (caps); la escalera, de chapa y larga
-    flight_up(F.R, x0 * A, (x1 + 1) * A, y0 * A, (y0 + stairs) * A); F.stairs |= cells(x0, y0, x1, y0 + stairs - 1)
+    F.paint(cells(x0, y0, x1, y1 - 1), STEEL_GRATE)                     #   muros, los del pasillo de Mantis (caps); la escalera, de chapa y larga;
+    if down:                                                            #   down: baja hacia arriba, hasta un rellano delante de la puerta del fondo
+        from pasarela import flight_down                               #   (la del pasillo del alto horno: en MGS1 se baja a su puerta 6; el autor)
+        flight_down(F.R, x0 * A, (x1 + 1) * A, (y0 + 1) * A, (y0 + 1 + stairs) * A); F.stairs |= cells(x0, y0 + 1, x1, y0 + stairs)
+    else:
+        flight_up(F.R, x0 * A, (x1 + 1) * A, y0 * A, (y0 + stairs) * A); F.stairs |= cells(x0, y0, x1, y0 + stairs - 1)
     F.caps([(x0 - 1, x0 - 1, y0, y1), (x1 + 1, x1 + 1, y0, y1)]); torre.exit_bottom(F, xs, y1)
 
 def _pasillo():                                                         # el pasillo de la entrada, para verlo (bajo la pasarela flotante)

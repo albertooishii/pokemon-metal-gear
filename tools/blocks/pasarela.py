@@ -1,6 +1,6 @@
 """Piezas del 2F de las naves (Hangar de tanques, almacen de cabezas nucleares), en px de arte (16 por casilla).
 Cada funcion recibe R(x0, y0, x1, y1, color) del lienzo que la usa:
-  flight_up: escalera que sube hacia arriba (4 peldanos por casilla, con luz arriba)
+  flight_up: escalera que sube hacia arriba (4 peldanos por casilla, con luz arriba); flight_down, la que baja hacia arriba
   flight_grating: tramo de rejilla que sube hacia arriba (zancas con oxido, peldanos huecos; para los desechos, el Hangar...)
   stairs_down / stairs_up (+ stairs_up_shadow): escaleras de lado entre pisos, de chapa (sobre la del ETS)
   stairs_front_up / stairs_front_down: las de frente entre pisos (la Torre A): sube hasta lo alto de la pared; baja por un paso bajo ella
@@ -20,6 +20,15 @@ def flight_up(R, X0, X1, Y0, Y1):
         R(X0 + 1, yy + 2, X1 - 1, yy + 3, sh("#323a44")); R(X0 + 1, yy + 3, X1 - 1, yy + 4, sh("#4f5965"))   # contrahuella: arriba, en la sombra
                                                                                 # del peldano de encima; abajo, algo menos
     R(X1 - 1, Y0, X1, Y1, "#323844")                                            # (a la izquierda, sin canto: llegan a la barandilla)
+
+def flight_down(R, X0, X1, Y0, Y1):                                             # escalera que baja hacia arriba (hacia el fondo: el pasillo de escaleras
+    n = (Y1 - Y0) // 4                                                          #   del alto horno, MGS1): vistas desde arriba, las huellas y, en su
+    for k in range(n):                                                          #   borde del fondo, el corte del peldano, en sombra; cuanto mas abajo
+        yy = Y0 + k * 4; lit = 0.5 + 0.5 * k / max(1, n - 1)                   #   (mas al fondo), mas oscuras
+        sh = lambda c: tuple(int(v * lit) for v in hexc(c))
+        R(X0 + 1, yy, X1 - 1, yy + 1, sh("#2a3038")); R(X0 + 1, yy + 1, X1 - 1, yy + 2, sh("#c3ccd8"))
+        R(X0 + 1, yy + 2, X1 - 1, yy + 4, sh("#a6b1c1"))
+    R(X1 - 1, Y0, X1, Y1, "#323844")
 
 TS = [hexc(c) for c in ("#272c35", "#363d49", "#454d5b", "#58616d", "#76808e", "#949eab")]   # acero de la torre, de oscuro a claro
 RUST = [hexc(c) for c in ("#4f4238", "#64513f", "#74604c")]                             # oxido apagado (las vigas de obra de B/N)
