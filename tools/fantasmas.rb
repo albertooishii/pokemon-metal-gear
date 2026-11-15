@@ -36,7 +36,10 @@ GHOSTS = {                           # (solo formas basicas, sin legendarios: es
           [7, 4, :ROTOM]],           # 29 Makoto Sonoyama: la maquina de tortura, por detras (Rotom, la electricidad)
   103 => [[17, 22, :PHANTUMP]],       # 30 Kumi Sato: la columna partida por los misiles del Hind (el tocon: lo que queda)
   104 => [[3, 78, :DUSKULL]],        # 31 Scott Dolph: la pasarela, tras el rapel: a lo oscuro, entre los barrotes
-  110 => [[20, 13, :LITWICK]]        # 32 Takashi Kinbara: la puerta del alto horno, lo alto de su escalera en MGS1 (la llama del horno)
+  110 => [[20, 13, :LITWICK]],       # 32 Takashi Kinbara: la puerta del alto horno, lo alto de su escalera en MGS1 (la llama del horno)
+  115 => [[26, 5, :DRIFLOON],        # 33 Motoyuki Yoshioka (productor): el andamio junto al ascensor, la pared oeste (aqui, al pie de la pasarela
+                                     #   de arriba a la derecha, junto al montacargas; el globo que sube, como en los demas ascensores)
+          [32, 14, :SINISTEA]]       # 34 Hiroyuki Togo (compositor): la sala de las tuberias de vapor, la pared del norte (el vapor de su te)
 }
 GHOST_ID0 = 240
 
