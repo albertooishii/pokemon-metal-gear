@@ -61,9 +61,9 @@ PATHS = {(PX0 + i, PY0 + j) for j, row in enumerate(MAZE) for i, ch in enumerate
 DOOR6 = (18, 19)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
 CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
 DRUM, BOX = (27, 15), (27, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
-NOZZLES = [(35, 17, "l"), (35, 19, "l"), (26, 21, "r")]                         # boquillas del vapor en las paredes (y hacia donde echan)
-VALVE = (29, 28)                                                                # el tubo con su valvula (2x2), en medio del brazo de abajo
-FLOOR_VENT = (24, 32)                                                           # la boquilla del suelo
+NOZZLES = [(35, 17, "l"), (35, 19, "l"), (26, 21, "r"), (35, 24, "l"),          # boquillas del vapor, solo en las paredes (MGS1; el autor), y hacia donde
+           (31, 33, "u"), (26, 25, "d"), (23, 33, "u"), (21, 25, "d")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
+                                                                                #   el vapor caliente) y de la de abajo, alternando
 LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 26, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 22, 26, 25)
         - cells(26, 5, 35, 15) - cells(26, 12, 26, 21) - cells(9, H - 1, 35, H - 1))
 
@@ -130,22 +130,15 @@ for y in (DRUM[1], DRUM[1] + 2):                                                
     F.shadow(x * A + 2, (y + 2) * A, (x + 2) * A - 3)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1)
 def nozzle(x, y, to):                                                           # boquilla del vapor en una pared: tubo con su brida y la boca
-    cy = y * A + 6
-    if to == "l": X0 = x * A - 7
-    else: X0 = (x + 1) * A
-    R(X0, cy, X0 + 7, cy + 5, "#6e5a4e"); R(X0, cy, X0 + 7, cy + 1, "#a08672"); R(X0, cy + 4, X0 + 7, cy + 5, "#3a302a")
-    bx = X0 if to == "l" else X0 + 5; R(bx, cy - 2, bx + 2, cy + 7, "#86705f"); R(bx, cy - 2, bx + 2, cy - 1, "#b29a86")
+    if to in ("l", "r"):                                                        #   (de lado: en las de los lados; hacia abajo, al pie de la pared
+        cy = y * A + 6; X0 = x * A - 7 if to == "l" else (x + 1) * A            #   de arriba; hacia arriba, en la de abajo)
+        R(X0, cy, X0 + 7, cy + 5, "#6e5a4e"); R(X0, cy, X0 + 7, cy + 1, "#a08672"); R(X0, cy + 4, X0 + 7, cy + 5, "#3a302a")
+        bx = X0 if to == "l" else X0 + 5; R(bx, cy - 2, bx + 2, cy + 7, "#86705f"); R(bx, cy - 2, bx + 2, cy - 1, "#b29a86")
+    else:
+        cx = x * A + 5; Y0 = (y + 1) * A - 3 if to == "d" else y * A - 5
+        R(cx, Y0, cx + 6, Y0 + 8, "#6e5a4e"); R(cx, Y0, cx + 1, Y0 + 8, "#a08672"); R(cx + 5, Y0, cx + 6, Y0 + 8, "#3a302a")
+        by = Y0 + 6 if to == "d" else Y0; R(cx - 2, by, cx + 8, by + 2, "#86705f"); R(cx - 2, by, cx + 8, by + 1, "#b29a86")
 for n in NOZZLES: nozzle(*n)
-vx, vy = VALVE                                                                  # el tubo con su valvula: baja del techo, con bocas arriba y abajo
-X0, X1, Y0, Y1 = vx * A + 6, (vx + 2) * A - 6, vy * A - 6, (vy + 2) * A - 2
-for k, c in enumerate(hn.PIPE): R(X0 + k * (X1 - X0) // len(hn.PIPE), Y0, X0 + (k + 1) * (X1 - X0) // len(hn.PIPE), Y1, c)
-for yy in (Y0 + 4, Y1 - 6): R(X0 - 3, yy, X1 + 3, yy + 3, "#6a584c"); R(X0 - 3, yy, X1 + 3, yy + 1, "#b29a86")
-cx, cy = (X0 + X1) // 2, (Y0 + Y1) // 2
-F.d.ellipse((cx - 7, cy - 4, cx + 7, cy + 4), outline=C("#8a3a2a"), width=2); R(cx - 1, cy - 4, cx + 1, cy + 4, "#8a3a2a"); R(cx - 7, cy - 1, cx + 7, cy + 1, "#8a3a2a")
-F.shadow(X0 - 2, Y1, X1 + 2); F.blocked |= cells(vx, vy, vx + 1, vy + 1); F.high |= cells(vx, vy - 1, vx + 1, vy - 1)
-fx, fy = FLOOR_VENT                                                             # la boquilla del suelo: rejilla redonda
-F.d.ellipse((fx * A + 3, fy * A + 4, fx * A + 13, fy * A + 11), fill=C("#2e2926"), outline=C("#7c7268"))
-for xx in range(fx * A + 5, fx * A + 12, 2): R(xx, fy * A + 5, xx + 1, fy * A + 10, "#4a433e")
 
 # =============================== 2F ===============================
 UPPER_G = WEST | BAND | NS | (TOPR - SIDE)
@@ -219,7 +212,7 @@ walk = (MONTA | cells(DOOR2, 12, DOOR2, 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP
 n = F.save("horno", "Shadow Moses Blast Furnace", walk, swaps=GATE_SW)
 json.dump({"upper": sorted(F.upper), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
            "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [DOOR2, 15], "crane": [2, 15, 5],
-           "nozzles": NOZZLES, "valve": list(VALVE), "floor_vent": list(FLOOR_VENT), "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
+           "nozzles": NOZZLES, "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
            "side_stairs": [20, 8, 26, 11], "isla_up": [4, 10], "lava": sorted(LAVA)},
           open(OUT + "horno_points.json", "w"))
 # vista previa (con el metal fundido, que en el mapa es un autotile animado)
