@@ -70,7 +70,8 @@ CRATES = [(14, 24), (18, 27), (14, 30)]                                         
 ARCH_CRATE = (27, 26)                                                           # en el brazo de abajo, a la derecha del arco de tubos (dejando una casilla), la caja
                                                                                 #   metalica grande (la de la grua y el Muelle), de 3, pegada a la pared (el autor)
 BOX_R = (39, 23)                                                                # (y en la de enfrente, otra pila igual, encima de su boquilla: el autor)
-DRUM, BOX = (33, 15), (33, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
+DRUMS = [(33, 15), (33, 17), (39, 30)]                                           # (el ultimo, sobre el Revivir de la esquina de abajo: el autor)
+BOX = (33, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
 NOZZLES = [(41, 17, "l"), (41, 19, "l"), (32, 21, "r"), (41, 25, "l"),          # boquillas del vapor, solo en las paredes (MGS1; el autor), y hacia donde
            (37, 33, "u"), (32, 25, "d"), (26, 33, "u"), (22, 25, "d"), (30, 33, "u")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
                                                                                 #   el vapor caliente) y de la de abajo, alternando
@@ -142,9 +143,9 @@ torre.exit_bottom(F, DOOR6, H - 1)                                              
 rail_beam(R, 2 * A, 16 * A, 6 * A - CRANE_H + 6)                                # la viga carril de la grua, por el oscuro de encima de la pared
 
 # =============================== EL VAPOR ===============================
-from nieve import drum                                                           # dos bidones de pie (los del Muelle), pegados al tabique, uno
-x = DRUM[0]                                                                     #   detras de otro, y despues las cajas de acero (el autor)
-for y in (DRUM[1], DRUM[1] + 2):                                                #   (anchos, de 2 casillas, como el primero: el autor)
+from nieve import drum                                                           # bidones de pie (los del Muelle), anchos, de 2 casillas: dos pegados
+for x, y in DRUMS:                                                              #   al tabique, uno detras de otro, y despues las cajas de acero; otro, en el
+                                                                                #   brazo de abajo, sobre el Revivir
     drum(F.d, C, x * A + 2, (x + 2) * A - 3, y * A - 8, (y + 2) * A - 2); F.blocked |= cells(x, y, x + 1, y + 1); F.high |= cells(x, y - 1, x + 1, y - 1)
     F.shadow(x * A + 2, (y + 2) * A, (x + 2) * A - 3)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1); Room.steel_boxes(F, *BOX_R, 2, cols=1)
