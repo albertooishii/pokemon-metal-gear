@@ -67,8 +67,8 @@ MOUTHS = [(21, 30, True), (12, 27, False)]                                     #
                                                                                 #   vapor, y la salida, a la isla de los objetos
 CRATES = [(14, 24), (18, 27), (14, 30)]                                         # las cajas de acero de encima (2x2; la de la derecha, fuera de la barandilla: el
                                                                                 #   autor; se rodea por la izquierda)
-ARCH_BOXES = (27, 26)                                                           # en el brazo de abajo, a la derecha del arco de tubos (dejando una casilla), unas
-                                                                                #   cajas de acero contra la pared (el autor)
+ARCH_CRATE = (27, 26)                                                           # en el brazo de abajo, a la derecha del arco de tubos (dejando una casilla), la caja
+                                                                                #   metalica grande (la de la grua y el Muelle), de 3, pegada a la pared (el autor)
 DRUM, BOX = (33, 15), (33, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
 NOZZLES = [(41, 17, "l"), (41, 19, "l"), (32, 21, "r"), (41, 24, "l"),          # boquillas del vapor, solo en las paredes (MGS1; el autor), y hacia donde
            (37, 33, "u"), (32, 25, "d"), (23, 33, "u"), (22, 25, "d"), (30, 33, "u")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
@@ -147,7 +147,10 @@ for y in (DRUM[1], DRUM[1] + 2):                                                
     drum(F.d, C, x * A + 2, (x + 2) * A - 3, y * A - 8, (y + 2) * A - 2); F.blocked |= cells(x, y, x + 1, y + 1); F.high |= cells(x, y - 1, x + 1, y - 1)
     F.shadow(x * A + 2, (y + 2) * A, (x + 2) * A - 3)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1)
-Room.steel_boxes(F, *ARCH_BOXES, 2, cols=2)
+from caja import metal_crate
+cx_, cy_ = ARCH_CRATE; X0c, X1c, Y1c = cx_ * A + 1, (cx_ + 3) * A - 1, (cy_ + 1) * A - 1   # (su pie, en la fila de debajo de la pared; su tapa,
+metal_crate(R, lambda x0, y0, x1, y1, c: F.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=C(c)), X0c, Y1c - 32, X1c, Y1c)   #   por delante de su pie)
+F.shadow(X0c, Y1c + 1, X1c); F.blocked |= cells(cx_, cy_, cx_ + 2, cy_)
 Room.steel_boxes(F, *ISLA_BOXES, 3, cols=3)
 def nozzle(x, y, to):                                                           # boquilla del vapor en una pared: tubo con su brida y la boca
     if to in ("l", "r"):                                                        #   (de lado: en las de los lados; hacia abajo, al pie de la pared
