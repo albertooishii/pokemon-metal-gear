@@ -5,7 +5,8 @@
 #     (sin tarjeta, se cierra sola al pasar); la escalera de lado de la pasarela de arriba a la derecha (se baja y se sube peldano a
 #     peldano, MGBridge: abajo, el 1F); la compuerta del montacargas, cerrada por ahora; los dos guardias del original (Eta, por la
 #     pasarela flotante; Omicron, por la de arriba a la derecha) y los objetos de las islas y del vapor.
-#   La grua de la cornisa (grua.rb). Por hacer: los chorros de vapor y el montacargas.
+#   La grua de la cornisa (grua.rb), los chorros de vapor (vapor_horno.rb) y, al llegar, la llamada del Coronel y Naomi (las del menu:
+#   pausa.rb HORNO_CALLS). Por hacer: el montacargas.
 require_relative "evlib"
 require_relative "hangar_events"          # leaf_door, item_ball, OPEN_LEAF
 require_relative "dock_events"            # guard, look_after
@@ -59,6 +60,19 @@ def horno_events
         proc { move(-1, [:through_on, [:jump, 0, 4], :through_off]); script "MGCrane.burn"; wait 24; script "MGCrane.die" })
     }
   })])
+  ev[60] = zone_call(60, "Llegada", "$game_player.y < #{HOP["door6"][1] - 1}", cmds {   # al entrar (MGS1, los textos del juego: cd1_radio.txt):
+    script 'MGCodec.call(:campbell, "140.85")'                                         #   llaman el Coronel y Naomi
+    say "Campbell: Snake, eso es un alto horno."
+    say "Snake: ¿Un alto horno? ¿Y para qué lo utilizan?"
+    say "Naomi: No hay aeropuerto en la base, por lo que es difícil traer provisiones."
+    say "Naomi: Habrán construido el alto horno para poder fabricar materiales de construcción."
+    say "Snake: Tiene su lógica. Uff, empiezo a sudar. El ambiente se está caldeando."
+    say "Naomi: Ten cuidado, no vayas a resfriarte."
+    say "Campbell: La entrada a la base subterránea está más abajo."
+    say "Campbell: Cerca de donde está, debe de haber un montacargas con el que podrá bajar. Trate de encontrarlo."
+    script "MGCodec.close"
+    self_switch "A", true
+  })
   ix, iy = HOP["isla_up"]                                           # los objetos: en la isla de arriba a la izquierda (a la que baja la escalera de la
   ev[40] = item_ball(40, ix, iy, ":FIRESTONE")                     #   cornisa), una Piedra Fuego; en la isla de los objetos (la del laberinto) y en
   ev[41] = item_ball(41, 10, 24, ":HYPERPOTION")                   #   la esquina del vapor, lo demas

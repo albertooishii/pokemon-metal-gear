@@ -318,7 +318,27 @@ module MGPause
                ["Es fácil deshidratarse a temperaturas bajo cero. Asegúrese de recuperar sus fluidos.",
                 "Pero ni se le ocurra comer nieve. De esa manera congelaría el estómago, y su temperatura corporal descendería.",
                 "Derrita siempre la nieve y luego hiérvala antes de beberla."]] }]]
-  STORY_CALLS = CAMPO_CALLS + TOWER_CALLS + [
+  # El alto horno y su pasillo de escaleras (MGS1, los textos del juego: cd1_radio.txt; los ratones, Rattata). Delante de las del campo
+  HORNO_CALLS = [
+    [-> { [115, 116].include?($game_map&.map_id) }, {
+      campbell: [["La entrada a la base subterránea está más abajo.",
+                  "Cerca de donde está, debe de haber un montacargas con el que podrá bajar. Trate de encontrarlo."],
+                 ["El ascensor que lleva a la base subterránea estaba en el noreste de la planta baja. ¿No es así, Snake?"]],
+      otacon: [["Snake: El ascensor está parado en un piso inferior y no sube más. ¿Hay alguna manera de hallar un ascensor que me pueda llevar más abajo?",
+                "Ehh... sí hay uno, pero...",
+                "¿Puedes ver la parte oeste del alto horno?",
+                "¿Ves esa grúa, Snake? Creo que si bajas esos peldaños, podrás llegar al otro lado.",
+                "Snake: ¿Has visto a alguien bajar por ahí alguna vez?",
+                "No, pero he visto entrar Rattata.",
+                "Snake: ¿Y te parezco acaso un Rattata?",
+                "Y ten cuidado con la grúa."],
+               ["¿Estás en la sala de calderas? Esas cañerías son muy viejas. De vez en cuando lanzan vapor, ten cuidado."],
+               ["Hay un montacargas en la zona noreste de la planta baja. Puedes usarlo para ir a la base subterránea de Metal Gear.",
+                "Lo verás enseguida, tiene acoplada una enorme luz de patrulla.",
+                "Si bajas en ese montacargas, acabarás llegando a la base subterránea de Metal Gear.",
+                "Está conectado para subir y bajar automáticamente entre el alto horno y la base subterránea de mantenimiento.",
+                "No ha llegado aún... tendrás que esperar."]] }]]
+  STORY_CALLS = HORNO_CALLS + CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
     [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja
