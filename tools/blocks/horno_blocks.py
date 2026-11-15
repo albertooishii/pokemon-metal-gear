@@ -116,9 +116,9 @@ rail_beam(R, 2 * A, 16 * A, 6 * A - CRANE_H + 6)                                
 # =============================== EL VAPOR ===============================
 from nieve import drum                                                           # dos bidones de pie (los del Muelle), pegados al tabique, uno
 x = DRUM[0]                                                                     #   detras de otro, y despues las cajas de acero (el autor)
-for y in (DRUM[1], DRUM[1] + 2):
-    drum(F.d, C, x * A + 1, (x + 1) * A - 2, y * A - 4, (y + 2) * A - 2); F.blocked |= cells(x, y, x, y + 1); F.high.add((x, y - 1))
-    F.shadow(x * A + 1, (y + 2) * A, (x + 1) * A - 2)
+for y in (DRUM[1], DRUM[1] + 2):                                                #   (anchos, de 2 casillas, como el primero: el autor)
+    drum(F.d, C, x * A + 2, (x + 2) * A - 3, y * A - 8, (y + 2) * A - 2); F.blocked |= cells(x, y, x + 1, y + 1); F.high |= cells(x, y - 1, x + 1, y - 1)
+    F.shadow(x * A + 2, (y + 2) * A, (x + 2) * A - 3)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1)
 def nozzle(x, y, to):                                                           # boquilla del vapor en una pared: tubo con su brida y la boca
     cy = y * A + 6
