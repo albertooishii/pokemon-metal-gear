@@ -49,9 +49,9 @@ PX0, PY0 = 13, 22                                                               
 MAZE = ["########",
         "########",
         "#...#..#",
-        "..#.#.##",
-        "###...##",
-        "#...#..#",
+        "###.#.##",                                                             # (su salida a la isla, en la fila de abajo de las dos que siguen,
+        "###...##",                                                             #   para que su boca tenga tabique encima: el autor)
+        "....#..#",
         "#.####.#",
         "#....#.#",
         "####.#..",
@@ -60,7 +60,7 @@ MAZE = ["########",
 PLAT = cells(PX0, PY0, PX0 + 7, PY0 + len(MAZE) - 1)
 PATHS = {(PX0 + i, PY0 + j) for j, row in enumerate(MAZE) for i, ch in enumerate(row) if ch == "."}
 DOOR6 = (18, 19)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
-MOUTHS = [(21, 30, True), (12, 25, False)]                                     # las bocas del laberinto, en los tabiques de sus lados (salidas laterales
+MOUTHS = [(21, 30, True), (12, 27, False)]                                     # las bocas del laberinto, en los tabiques de sus lados (salidas laterales
                                                                                 #   de B/N a ras de suelo, side_crawl; el autor): la entrada, desde el
                                                                                 #   vapor, y la salida, a la isla de los objetos
 CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
@@ -120,8 +120,9 @@ F.door_gaps([(DOOR2, 15)])                                                      
 F.blocked.discard((DOOR2, 12)); F.pri[(DOOR2, 12)] = 3                          #   tapa a quien pasa)
 hn.wall(F, 21, 26, 25); hn.pipes(F, 21, 26, 25); hn.arch(F, 22, 25)         # la pared de encima del brazo de abajo (la de la nave), con sus tuberias
                                                                                 #   (el autor) y, por delante, el arco de tubos
-F.cap_R = hn.oxido(R)                                                           # (los tabiques, en oxido, como la cara de sus bocas: el autor)
-F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2), (21, 21, 22, H - 2), (12, 12, 22, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
+F.caps([(35, 35, 1, 11)])                                                       # (la pared de la derecha, en la zona del montacargas, de acero, como su sala;
+F.cap_R = hn.oxido(R)                                                           #   los tabiques del vapor y del laberinto, en oxido, como la cara de sus
+F.caps([(26, 26, 12, 21), (35, 35, 12, H - 2), (21, 21, 22, H - 2), (12, 12, 22, H - 2)])   #   bocas: el autor)                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
                                                                                 #   abajo, sobre ella, y desde lo alto de la de la puerta) y la de la derecha, hasta
                                                                                 #   arriba, menos la ultima casilla, en negro (el autor); y los de los
 for mx, my, ml in MOUTHS:                                                       #   lados del laberinto, pegados a la plataforma, con sus bocas (la cara
@@ -230,7 +231,7 @@ json.dump({"upper": sorted((F.upper - PLAT - UNDER_W) | CORNISA), "decks": sorte
                                                                                 #   la pasarela sobre la isla, de los dos pisos: puentes.rb)
             "arrive": [[x, H - 2] for x in DOOR6], "top": [[2, 6], [3, 6], [26, 7], [27, 7]], "bottom": [[2, 8], [3, 8], [26, 10], [27, 10]],
            "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [DOOR2, 15], "crane": [3, 14, 5],
-           "nozzles": NOZZLES, "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
+           "nozzles": NOZZLES, "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 5],
            "isla_up": [4, 10], "lava": sorted(LAVA)},
           open(OUT + "horno_points.json", "w"))
 # vista previa (con el metal fundido, que en el mapa es un autotile animado)
