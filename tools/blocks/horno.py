@@ -8,11 +8,13 @@ casilla), en un mapa de bloques (sotano.Floor). Aprobadas por el autor el 15-nov
     largo, con bridas), vents (rejillas de ventilacion de Anil, en medio de sus paneles) y arch (el arco de tubos de Anil, contra ella):
     las tres se reparten por la nave
   - ledge(F, ...): la cornisa alta sobre el foso (chapa y la pared bajando al metal, con su luz: molten_glow)
+  - corridor(F, ...): el pasillo de la entrada (escalera de bajada a la puerta 6 entre los muros del pasillo de Mantis)
   - oxido(R): las piezas del 2F del Hangar (pasarela.py: rejilla de lineas, cara, escalera; barandilla.py), pintadas en oxido
 El foso de metal fundido, aparte: tools/foso_metal.py (un autotile animado).
 Uso: python3 tools/blocks/horno.py -> work/capturas/horno_piezas.png (las piezas en un trozo de nave, para verlas)
      python3 tools/blocks/horno.py --pasarela -> work/capturas/pasarela_horno.png (la pasarela, su escalera y su barandilla)
-     python3 tools/blocks/horno.py --cornisa -> work/capturas/cornisa_horno.png"""
+     python3 tools/blocks/horno.py --cornisa -> work/capturas/cornisa_horno.png
+     python3 tools/blocks/horno.py --pasillo -> work/capturas/pasillo_horno.png"""
 import sys
 import numpy as np
 from PIL import Image
@@ -136,7 +138,36 @@ def _cornisa():                                                         # la cor
     im.alpha_composite(Image.fromarray(fm.compose(pit, fm.FRAMES[0], W + 2, H)[:, A:(W + 1) * A].copy())); im.alpha_composite(F.obj)
     im.resize((im.width * 2, im.height * 2), Image.NEAREST).save("work/capturas/cornisa_horno.png"); print("work/capturas/cornisa_horno.png")
 
-if __name__ == "__main__" and "--cornisa" in sys.argv: _cornisa()
+def corridor(F, xs, y0, y1, stairs=6):                                 # el pasillo de la entrada (MGS1: escalera de bajada hasta la puerta 6, entre
+    from hangar_rooms import GRATE as STEEL_GRATE                       #   muros de acero azulado; referencias/horno_pasillo_entrada_mgs1.webp; la
+    import torre                                                        #   A del autor): xs, sus dos columnas; de la fila y0 (arriba, donde llega
+    x0, x1 = xs                                                         #   la pasarela) a y1 (el muro de abajo, con la salida y su felpudo); los
+    F.paint(cells(x0, y0, x1, y1 - 1), STEEL_GRATE)                     #   muros, los del pasillo de Mantis (caps); la escalera, de chapa y larga
+    flight_up(F.R, x0 * A, (x1 + 1) * A, y0 * A, (y0 + stairs) * A); F.stairs |= cells(x0, y0, x1, y0 + stairs - 1)
+    F.caps([(x0 - 1, x0 - 1, y0, y1), (x1 + 1, x1 + 1, y0, y1)]); torre.exit_bottom(F, xs, y1)
+
+def _pasillo():                                                         # el pasillo de la entrada, para verlo (bajo la pasarela flotante)
+    import foso_metal as fm
+    from PIL import ImageDraw
+    W, H = 10, 13
+    F = Floor(W, H); F.paint(cells(0, 4, 2, H - 2) | cells(7, 4, 9, H - 2), FLOOR); corridor(F, (4, 5), 4, H - 1)
+    for x in (0, 1, 2, 7, 8, 9): F.R(x * A, (H - 1) * A, (x + 1) * A, H * A, "#0b0e12")
+    def U(x0, y0, x1, y1, c, img=None):
+        img = img or F.up; c = Floor.C(c); x0, x1 = max(0, x0), min(F.AW, x1)
+        if x1 <= x0: return
+        if c[3] == 255: ImageDraw.Draw(img).rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+        else: img.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+    clear = lambda x0, y0, x1, y1: ImageDraw.Draw(F.up).rectangle((x0, y0, x1 - 1, y1 - 1), fill=(0, 0, 0, 0))
+    grating(oxido(U), clear, cells(4, -1, 5, 3), set())                 # la pasarela flotante (puente: por la rejilla se ve el metal)
+    RV = oxido(lambda *a: U(*a, img=F.front), True)
+    barandilla.rail_v_px(RV, 4 * A - 3, 0, 4 * A, 4 * A, False, False); barandilla.rail_v_px(RV, 6 * A - 2, 0, 4 * A, 4 * A, False, False)
+    im = Image.fromarray(F.G).convert("RGBA")
+    im.alpha_composite(Image.fromarray(fm.compose({(x, y) for x in range(2, 9) for y in range(0, 4)}, fm.FRAMES[0], W, H)))
+    for L in (F.obj, F.up, F.front, F.air): im.alpha_composite(L)
+    im.resize((im.width * 3, im.height * 3), Image.NEAREST).save("work/capturas/pasillo_horno.png"); print("work/capturas/pasillo_horno.png")
+
+if __name__ == "__main__" and "--pasillo" in sys.argv: _pasillo()
+elif __name__ == "__main__" and "--cornisa" in sys.argv: _cornisa()
 elif __name__ == "__main__" and "--pasarela" in sys.argv: _pasarela()
 elif __name__ == "__main__":
     import foso_metal as fm
