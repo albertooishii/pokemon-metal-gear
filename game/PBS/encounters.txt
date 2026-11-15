@@ -399,3 +399,12 @@ Land,21 #   se repita); Vulpix de Alola (salvajes.rb FORMS), Bergmite y Snom en 
     5,LYCANROC,35,36
     5,BEARTIC,35,36
     5,GLALIE,35,36
+#-------------------------------
+[115] # Blast Furnace (el alto horno, el mapa siguiente: salvajes industriales de carbon y lava, que se ven por el mapa, solo en el suelo;
+Cave,8 #   Magcargo y Magmar, los raros)
+    30,CARKOL,35,37
+    25,SLUGMA,35,37
+    20,TORKOAL,35,37
+    15,NUMEL,35,37
+    5,MAGCARGO,38
+    5,MAGMAR,38

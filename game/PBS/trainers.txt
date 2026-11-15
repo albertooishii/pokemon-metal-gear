@@ -402,3 +402,13 @@ Pokemon = INTELEON,38
     Ability = SNIPER
     Item = GIGANTAITE
     Moves = SNIPESHOT,ICEBEAM,UTURN,SUCKERPUNCH
+#-------------------------------
+[GENOMESOLDIER,Eta]
+LoseText = ¡Qué calor...! Aquí dentro no hay quien vigile.
+Pokemon = GROWLITHE,35
+Pokemon = KLANG,36
+#-------------------------------
+[GENOMESOLDIER,Ómicron]
+LoseText = Ni la grúa ni yo hemos podido contigo...
+Pokemon = MAGNETON,36
+Pokemon = HEATMOR,37

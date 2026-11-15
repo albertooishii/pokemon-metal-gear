@@ -597,6 +597,16 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
       Ability = SNIPER
       Item = GIGANTAITE
       Moves = SNIPESHOT,ICEBEAM,UTURN,SUCKERPUNCH
+  #-------------------------------
+  [GENOMESOLDIER,Eta]
+  LoseText = ¡Qué calor...! Aquí dentro no hay quien vigile.
+  Pokemon = GROWLITHE,35
+  Pokemon = KLANG,36
+  #-------------------------------
+  [GENOMESOLDIER,Ómicron]
+  LoseText = Ni la grúa ni yo hemos podido contigo...
+  Pokemon = MAGNETON,36
+  Pokemon = HEATMOR,37
 T
 
 wr("encounters.txt", add(rd("encounters.txt"), <<~T))
@@ -689,6 +699,15 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       5,LYCANROC,35,36
       5,BEARTIC,35,36
       5,GLALIE,35,36
+  #-------------------------------
+  [115] # Blast Furnace (el alto horno, el mapa siguiente: salvajes industriales de carbon y lava, que se ven por el mapa, solo en el suelo;
+  Cave,8 #   Magcargo y Magmar, los raros)
+      30,CARKOL,35,37
+      25,SLUGMA,35,37
+      20,TORKOAL,35,37
+      15,NUMEL,35,37
+      5,MAGCARGO,38
+      5,MAGMAR,38
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas
