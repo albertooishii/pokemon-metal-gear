@@ -1,7 +1,8 @@
 # Eventos del campo nevado (mapa 110; MGS1, cap. 20). Las casillas salen de work/blocks/campo_points.json (python3 tools/blocks/campo_blocks.py):
 #   - Se llega del pasillo de la Torre B (su puerta de nivel 6) por la puerta de la torre, abajo, a su felpudo; se vuelve pulsando abajo
 #     desde el.
-#   - Las puertas de los edificios del norte (el alto horno y la entrada a la base, de nivel 6; el almacen, de nivel 7), cerradas por ahora
+#   - Las puertas de los edificios del norte: la del alto horno (nivel 6), a su pasillo de escaleras; la entrada a la base (nivel 6) y el
+#     almacen (nivel 7), cerradas por ahora
 #     (sus mapas aun no existen). Las de las casetas (A, C y D de nivel 6; B, de nivel 1), a cada una por dentro (mapas 111-114,
 #     tools/blocks/casetas_blocks.py), con lo que guardan en MGS1 (CASETAS).
 #   - El camion (camiones.rb): se sube por su rampa; la Caja de carton C (en la caseta B) lleva hasta aqui.
@@ -12,6 +13,7 @@
 #   - El paracaidas: despues del combate, al examinarlo (A, "Examinar"), Snake llama al Coronel (el autor: no al llegar).
 require_relative "torreB_events"          # TORRE_B_PASILLO, TBPS, CAMPO, CPF, level, item_ball, buried_item
 require_relative "truck_events"           # TRUCK_STOPS (el camion por dentro: mapa 79)
+require_relative "horno_events"           # HORNO_FROM_CAMPO (la puerta 6 del alto horno: su pasillo de escaleras)
 SW_HUNT, SW_WOLF_DONE = 229, 230                                   # la caza de Wolf (tras la escena de entrada); vencida y su muerte vista
 WOLF_EV, HUNT_EV, OTA_EV, MATE_EV, BALL_EV = 40, 41, 42, 43, 44    # (wolf_campo.rb: MGWolfHunt; Otacon, en su muerte; su Inteleon y su Poke Ball)
 MON_EV, BODY_EV = 45, 46                                          # (en su muerte, el primer Pokemon de Snake; despues, su cuerpo, con el 47)
@@ -20,9 +22,10 @@ def campo_events
   ev = {}
   sx, sy = TBPS["snow"]                                            # la salida: delante de la puerta del pasillo, mirando abajo
   CPF["exit"].each_with_index { |(x, y), i| ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit TORRE_B_PASILLO, sx, sy + 1, 2 })]) }
-  CPF["doors"].values.each_with_index do |(x, y, lv), i|          # (con la tarjeta: aun no hace falta; sin ella, el zumbido)
-    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { say "Todavía no hace falta entrar." }))])
-  end
+  CPF["doors"].each_with_index do |(k, (x, y, lv)), i|            # (con la tarjeta: la del alto horno, a su pasillo de escaleras (horno_events.rb);
+    go = k == "horno" ? proc { door_enter(*HORNO_FROM_CAMPO, animated: true) } : proc { say "Todavía no hace falta entrar." }   #   las otras, aun
+    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, go))])                            #   no hace falta; sin
+  end                                                                                                                             #   ella, el zumbido)
   CASETAS.each_with_index do |(k, (map, *)), i|                     # las casetas: se abre, se entra y, dentro, el felpudo
     x, y, lv = CPF["huts"][k]
     ev[8 + i] = event(8 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { door_enter(map, *CASETA_IN, 8, animated: true) }))])

@@ -255,6 +255,20 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   BattleBack = hangar
   MapPosition = 0,12,5
+  #-------------------------------
+  [115]   # Blast Furnace (el alto horno; su fondo de combate, por hacer: de momento el del Hangar)
+  Name = Alto horno
+  Outdoor = false
+  ShowArea = true
+  BattleBack = hangar
+  MapPosition = 0,12,4
+  #-------------------------------
+  [116]   # Blast Furnace Stairs (el pasillo de escaleras de su entrada)
+  Name = Alto horno
+  Outdoor = false
+  ShowArea = false
+  BattleBack = hangar
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

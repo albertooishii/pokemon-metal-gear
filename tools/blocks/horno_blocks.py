@@ -220,3 +220,14 @@ im = Image.fromarray(F.G).convert("RGBA"); im.alpha_composite(Image.fromarray(fm
 for L in (F.obj, F.up, F.front, F.air): im.alpha_composite(L)
 im.resize((im.width * 2, im.height * 2), Image.NEAREST).save("work/capturas/horno_mapa.png")
 print(f"horno: {n} tiles; work/capturas/horno_mapa.png")
+
+# =============================== EL PASILLO DE ESCALERAS (mapa 116) ===============================
+# entre las dos puertas 6 (MGS1: referencias/horno_pasillo_entrada_mgs1.webp): abajo, la salida al campo nevado (felpudo); la escalera
+# larga (horno.corridor, la A del autor) sube hasta la puerta 6 del horno, en la pared de arriba, con su lector y su placa
+P = Floor(5, 12)
+P.face(1, 3, 2, "steel", top=False, rows=3); P.caps([(0, 0, 0, 2), (4, 4, 0, 2)])
+P.door_gaps([(2, 2)]); Room.plaque(P, 2 * A + 4, 3, 6); P.reader(3 * A + 2, 3 * A - 34)
+hn.corridor(P, (1, 3), 3, 11, stairs=6)
+nP = P.save("horno_pasillo", "Shadow Moses Furnace Stairs", cells(1, 3, 3, 10))
+json.dump({"door6": [2, 2], "exit": [[x, 11] for x in (1, 2, 3)], "arrive_down": [2, 10], "arrive_top": [2, 3]}, open(OUT + "horno_pasillo_points.json", "w"))
+print(f"pasillo de escaleras: {nP} tiles")

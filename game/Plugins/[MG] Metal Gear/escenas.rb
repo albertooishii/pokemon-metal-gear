@@ -668,7 +668,8 @@ module MGDoorClose
   def open_doors = $game_map.events.each_value.select { |e| e.mg_camera_tag?("se cierra") }
   def near?(e)                                                          # (Snake, quien le sigue o un guardia en pie: no se le cierra encima)
     guards = $game_map.events.values.select { |g| g.mg_guard? && g.mg_guard_active? }
-    [$game_player, MGFollow.ev, *guards].compact.any? { |p| p.x.between?(e.x - 1, e.x + 2) && p.y.between?(e.y - 3, e.y + 2) }   # (el hueco, una casilla a cada lado y las de delante y detras)
+    [$game_player, MGFollow.ev, *guards].compact.any? { |p| p.x.between?(e.x - 1, e.x + 2) && p.y.between?(e.y - 4, e.y + 2) }   # (el hueco, una casilla a cada lado y las de delante y detras;
+    #                                                                     hasta 4 por encima: las paredes de 4 filas del alto horno)
   end
 
   def update
