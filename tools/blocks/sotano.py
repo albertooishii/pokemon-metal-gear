@@ -48,8 +48,8 @@ TILEW = ramp("#7c8781", "#818c86")[dither_levels(0.4 + periodic(32, 93, ((3, 1.0
 for g in range(0, 32, 8): TILEW[:, g] = hexc("#66716b"); TILEW[g, :] = hexc("#66716b")
 
 
-BRIDGE, SIDES, CRAWL, ICE, PRINTS = 15, 2 | 4, 18, 12, 19                        # etiquetas :Bridge, :Crawl (tumbarse.rb), :Ice (resbala) y :Prints (deja huellas sin ser
-                                                                                #   nieve: huellas.rb); paso de una escalera (ni izquierda ni derecha)
+BRIDGE, CRAWL, ICE, PRINTS = 15, 18, 12, 19                                 # etiquetas :Bridge, :Crawl (tumbarse.rb), :Ice (resbala) y :Prints (deja huellas sin ser
+                                                                                #   nieve: huellas.rb)
 LEDGE = 1 | 2 | 4                                                               # paso de un salto: solo se entra desde arriba
                                                                                 #   (etiqueta de terreno 1: Essentials salta 2 casillas)
 def polished_tile():                                                            # baldosas grandes pulidas (2x2 casillas) con brillo en diagonal: el pasillo
@@ -540,7 +540,8 @@ class Floor:
                 pri = max(pri, self.rise(x, y))                                 # (o sobre un muro, si hay suelo entre medias: tapa la cabeza de quien pasa)
             pri = max(pri, self.pri.get((x, y), 0))
             if (x, y) in self.ledges: return (LEDGE, pri, 1)
-            if (x, y) in self.stairs: return (SIDES, pri, 0)
+            if (x, y) in self.stairs:                                           # (de una escalera no se sale por los lados; de un peldano
+                return ((2 if (x - 1, y) not in self.stairs else 0) | (4 if (x + 1, y) not in self.stairs else 0), pri, 0)   #   al de al lado, si: el autor)
             if (x, y) in self.crawl: return (self.crawl_edges.get((x, y), 0), pri, CRAWL)
             return (self.edge_bits.get((x, y), 0) if (x, y) in walk else 15, pri, 0)
         def gnd_attr(x, y): return (LEDGE, 0, 1) if (x, y) in self.ledges else (self.crawl_edges.get((x, y), 0), 0, CRAWL) if (x, y) in self.crawl else \
