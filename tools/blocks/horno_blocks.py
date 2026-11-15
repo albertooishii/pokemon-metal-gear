@@ -37,7 +37,8 @@ SIDE = cells(20, 7, 25, 8)                                                      
 MONTA = cells(26, 5, 34, 11)                                                    # la zona del montacargas (1F)
 LIFT = (28, 32)                                                                 #   su puerta: la compuerta de persiana (la de la zona de cabezas nucleares
                                                                                 #   y la puerta de carga, compuerta.py), de 5, centrada, con sus dos luces
-DOOR2 = (30, 31)                                                                # la pared de la zona (la de la nave, filas 12-15) y su puerta, siempre abierta
+DOOR2 = 30                                                                      # la pared de la zona (la de la nave, filas 12-15) y su puerta: la normal del
+                                                                                #   juego (la corredera de las armerias, sin tarjeta; la hoja, un evento)
 STEAM_V = cells(27, 16, 34, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
 STEAM_H = cells(21, 26, 34, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
 ISLA = cells(9, 23, 12, H - 2)                                                  # la isla de los objetos
@@ -83,7 +84,7 @@ class UpF:                                                                      
 F.paint(STEAM_V | STEAM_H | ISLA | ISLA_UP, hn.FLOOR)
 def blue(t):                                                                    # la chapa, en el acero azulado de la zona del montacargas (el autor)
     L = hn.lum(t.astype(float)); return np.dstack([np.clip(L * k + a, 0, 255) for k, a in ((0.78, 4), (0.86, 8), (0.96, 14))]).astype(np.uint8)
-F.paint(MONTA | cells(DOOR2[0], 14, DOOR2[1], 15), blue(hn.FLOOR))     # (por el hueco de la puerta, lo de detras: su suelo azulado)
+F.paint(MONTA | cells(DOOR2, 12, DOOR2, 15), blue(hn.FLOOR))           # (por el hueco de la puerta, lo de detras: su suelo azulado)
 F.autos = {c: ("Molten metal", (15, 0, 0)) for c in LAVA}
 # el laberinto (1F), debajo de la plataforma: sus pasillos, la chapa en penumbra; sus muros, maquinaria oscura con el canto de arriba con luz
 for x, y in PLAT:
@@ -108,10 +109,8 @@ deck_face(hn.oxido(R), 16 * A, 9 * A, 26 * A, 12 * A); F.blocked |= cells(16, 9,
 hn.molten_glow(F, 16 * A, 26 * A, 9 * A, 12 * A)
 hn.wall(F, 26, 34, 15)                                                          # la pared de la zona del vapor (la de la nave, 4 filas), con su
 hn.vents(F, 26, 34, 15, panels=(0,))                                            #   puerta siempre abierta (2 filas) y el dintel encima, que tapa
-o = np.array(F.obj); o[14 * A:16 * A + 6, DOOR2[0] * A:(DOOR2[1] + 1) * A] = 0; F.obj.paste(Image.fromarray(o), (0, 0))   #   a quien pasa
-for k, yy in enumerate(range(14 * A, 14 * A + 4)): R(DOOR2[0] * A, yy, (DOOR2[1] + 1) * A, yy + 1, (8, 12, 22, 120 - 25 * k))
-for xx in (DOOR2[0] * A - 3, (DOOR2[1] + 1) * A): R(xx, 13 * A, xx + 3, 16 * A, "#3a302a"); R(xx, 13 * A, xx + 1, 16 * A, "#86705f")
-F.blocked -= cells(DOOR2[0], 14, DOOR2[1], 15); F.pri.update({(x, 13): 2 for x in range(DOOR2[0] - 1, DOOR2[1] + 2)})
+F.door_gaps([(DOOR2, 15)])                                                      #   (su marco; el dintel, de dos filas en esta pared de cuatro,
+F.blocked.discard((DOOR2, 12)); F.pri[(DOOR2, 12)] = 3                          #   tapa a quien pasa)
 hn.wall(F, 21, 26, 25); hn.arch(F, 22, 25)                                     # la pared de encima del brazo de abajo (la de la nave), con el arco de tubos
 F.caps([(26, 26, 12, 21), (35, 35, 1, H - 2)])                                  # el tabique de la izquierda del brazo de arriba abajo (hasta la pared de
                                                                                 #   abajo, sobre ella, y desde lo alto de la de la puerta) y la de la derecha, hasta
@@ -213,11 +212,11 @@ for (x, y) in F.upper:                                                          
 F.up_bits.update({(x, H - 2): F.up_bits[(x, H - 2)] & ~1 for x in DOOR6})     # (la salida, por la puerta 6)
 
 # =============================== GUARDAR ===============================
-walk = (MONTA | cells(DOOR2[0], 14, DOOR2[1], 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
+walk = (MONTA | cells(DOOR2, 12, DOOR2, 15) | STEAM_V | STEAM_H | ISLA | ISLA_UP | CORNISA | ST_ISLA
         | PATHS) - F.blocked | PATHS | ST_ISLA
 n = F.save("horno", "Shadow Moses Blast Furnace", walk, swaps=GATE_SW)
 json.dump({"upper": sorted(F.upper), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
-           "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [list(DOOR2), 15], "crane": [2, 15, 5],
+           "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [DOOR2, 15], "crane": [2, 15, 5],
            "nozzles": NOZZLES, "valve": list(VALVE), "floor_vent": list(FLOOR_VENT), "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
            "side_stairs": [20, 8, 26, 11], "isla_up": [4, 10], "lava": sorted(LAVA)},
           open(OUT + "horno_points.json", "w"))
