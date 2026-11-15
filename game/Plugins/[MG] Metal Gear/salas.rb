@@ -147,14 +147,18 @@ module MGBehind
   end
   def solid?(m, x, y) = m.valid?(x, y) && !m.passable?(x, y, 0) && prio(m, x, y) == 0
   # la sombra, ovalada y algo mas ancha y mas baja que la casilla, no se sale sobre un muro o un mueble (sin prioridad) de al lado o de
-  # debajo (pegado a una mesa por arriba, no le cae encima)
+  # debajo (pegado a una mesa por arriba, no le cae encima); en el 2F, sobre lo que no se pisa arriba
   def trim_shadow(s, ch)
     m = $game_map; cx = (ch.real_x.to_f / Game_Map::REAL_RES_X).round; cy = (ch.real_y.to_f / Game_Map::REAL_RES_Y).round
     s.src_rect.set(0, 0, s.bitmap.width, s.bitmap.height)
-    trim(s, cx) { |nx| solid?(m, nx, cy) }
+    up = MGLevel.map? && MGLevel.upper?(ch)
+    trim(s, cx) { |nx| up ? deck_solid?(m, nx, cy) : solid?(m, nx, cy) }
     over = s.y - s.oy + s.src_rect.height - MGMoveAnim.tile_screen(cx, cy)[1]
-    s.src_rect.height -= over if over > 0 && solid?(m, cx, cy + 1)
+    s.src_rect.height -= over if over > 0 && (up ? deck_solid?(m, cx, cy + 1) : solid?(m, cx, cy + 1))
   end
+  # en el 2F, lo que no se pisa arriba (una caja de la plataforma del alto horno, el foso al borde de una pasarela): con el puente, se
+  # dibuja al fondo y la sombra le caia encima
+  def deck_solid?(m, x, y) = m.valid?(x, y) && !MGLevel.with(true) { m.playerPassable?(x, y, 0) }
   # (recorta a la columna cx lo que sobresale del sprite por cada lado en que el bloque lo pide, con la casilla de ese lado)
   def trim(spr, cx, inset = 0)                                                     # (inset: px hacia dentro de la casilla)
     left = MGMoveAnim.tile_screen(cx, 0)[0] - 16                                   # (la casilla, en pantalla)
