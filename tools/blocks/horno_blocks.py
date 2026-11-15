@@ -31,7 +31,7 @@ UNDER_W = cells(0, 9, 1, 11)                                                    
 ST_ISLA = cells(2, 6, 3, 8)                                                     # su escalera, de la cornisa (metida en su cara)
 WEST = cells(0, 5, 1, 19)                                                       # la pasarela de la pared izquierda (2F)
 BAND = cells(2, 18, 19, 19)                                                     # la pasarela flotante (2F)...
-NS = cells(18, 20, 19, 22)                                                      #   ...y su tramo que sube de la plataforma
+NS = cells(18, 20, 19, 21)                                                      #   ...y su tramo que sube de la plataforma
 TOPR = cells(16, 5, 25, 8)                                                      # la pasarela de arriba a la derecha (2F, 4 filas; cara 9-11)
 SIDE = cells(20, 7, 25, 8)                                                      # su escalera de lado, metida en sus filas de abajo y su cara
 MONTA = cells(26, 5, 34, 11)                                                    # la zona del montacargas (1F)
@@ -41,9 +41,11 @@ DOOR2 = (30, 31)                                                                
 STEAM_V = cells(27, 16, 34, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
 STEAM_H = cells(21, 26, 34, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
 ISLA = cells(9, 23, 12, H - 2)                                                  # la isla de los objetos
-PX0, PY0 = 13, 23                                                               # la plataforma (2F, x 13-20, filas 23-32), con el laberinto debajo
-PLAT = cells(PX0, PY0, PX0 + 7, PY0 + 9)
+PX0, PY0 = 13, 22                                                               # la plataforma (2F, x 13-20, filas 22-32: una mas arriba, a la altura de la
+                                                                                #   pared del vapor de su derecha: el autor), con el laberinto debajo
+
 MAZE = ["########",
+        "########",
         "#...#..#",
         "..#.#.##",
         "###...##",
@@ -53,6 +55,7 @@ MAZE = ["########",
         "####.#..",
         "#......#",
         "########"]
+PLAT = cells(PX0, PY0, PX0 + 7, PY0 + len(MAZE) - 1)
 PATHS = {(PX0 + i, PY0 + j) for j, row in enumerate(MAZE) for i, ch in enumerate(row) if ch == "."}
 DOOR6 = (18, 19)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
 CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
@@ -149,7 +152,7 @@ SOLID = cells(0, 5, 1, 8) | TOPR
 def clear(x0, y0, x1, y1): ImageDraw.Draw(F.up).rectangle((x0, y0, x1 - 1, y1 - 1), fill=(0, 0, 0, 0))
 grating(hn.oxido(U), clear, UPPER_G, SOLID)                                     # las pasarelas: por la rejilla de los puentes se ve el metal
 ta = np.array(F.up)                                                             # la plataforma: chapa perforada de ranuras (la rejilla de gatear, la A)
-T0, T1, L0, L1 = PY0 * A, (PY0 + 10) * A, PX0 * A, (PX0 + 8) * A
+T0, T1, L0, L1 = PY0 * A, (PY0 + len(MAZE)) * A, PX0 * A, (PX0 + 8) * A
 ta[T0:T1, L0:L1] = hn._slots(L1 - L0, T1 - T0, (14, 12, 12, 60))
 ta[T0:T0 + 2, L0:L1] = hn.SLOT[4] + (255,); ta[T0 + 2, L0:L1] = hn.SLOT[3] + (255,)
 ta[T0:T1, L0:L0 + 2] = hn.SLOT[3] + (255,); ta[T0:T1, L1 - 2:L1] = hn.SLOT[1] + (255,)
@@ -215,7 +218,7 @@ walk = (MONTA | cells(DOOR2[0], 14, DOOR2[1], 15) | STEAM_V | STEAM_H | ISLA | I
 n = F.save("horno", "Shadow Moses Blast Furnace", walk, swaps=GATE_SW)
 json.dump({"upper": sorted(F.upper), "arrive": [[x, H - 2] for x in DOOR6], "top": [[x, 6] for x in (2, 3)], "bottom": [[x, 8] for x in (2, 3)],
            "door6": [list(DOOR6), H - 1], "lift": [list(LIFT), 4], "gate_cells": sorted(cells(LIFT[0] - 1, 2, LIFT[1] + 1, 4)), "door2": [list(DOOR2), 15], "crane": [2, 15, 5],
-           "nozzles": NOZZLES, "valve": list(VALVE), "floor_vent": list(FLOOR_VENT), "maze_in": [PX0 + 7, PY0 + 7], "maze_out": [PX0, PY0 + 2],
+           "nozzles": NOZZLES, "valve": list(VALVE), "floor_vent": list(FLOOR_VENT), "maze_in": [PX0 + 7, PY0 + 8], "maze_out": [PX0, PY0 + 3],
            "side_stairs": [20, 8, 26, 11], "isla_up": [4, 10], "lava": sorted(LAVA)},
           open(OUT + "horno_points.json", "w"))
 # vista previa (con el metal fundido, que en el mapa es un autotile animado)
