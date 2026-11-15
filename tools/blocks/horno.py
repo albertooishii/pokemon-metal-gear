@@ -7,13 +7,17 @@ casilla), en un mapa de bloques (sotano.Floor). Aprobadas por el autor el 15-nov
   - wall(F, ...): la pared de la nave, la del Hangar (columnas cada 3 casillas y paneles rebajados) en oxido; con pipes (dos tuberias a lo
     largo, con bridas), vents (rejillas de ventilacion de Anil, en medio de sus paneles) y arch (el arco de tubos de Anil, contra ella):
     las tres se reparten por la nave
+  - oxido(R): las piezas del 2F del Hangar (pasarela.py: rejilla de lineas, cara, escalera; barandilla.py), pintadas en oxido
 El foso de metal fundido, aparte: tools/foso_metal.py (un autotile animado).
-Uso: python3 tools/blocks/horno.py -> work/capturas/horno_piezas.png (las piezas en un trozo de nave, para verlas)"""
+Uso: python3 tools/blocks/horno.py -> work/capturas/horno_piezas.png (las piezas en un trozo de nave, para verlas)
+     python3 tools/blocks/horno.py --pasarela -> work/capturas/pasarela_horno.png (la pasarela, su escalera y su barandilla)"""
 import sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 from sotano import Floor, A, cells
+from pasarela import flight_up, grating, deck_face
+import barandilla
 
 ANIL = "referencias/anil/Pokemon Anil v4.14/Graphics/Tilesets/Interior1.png"
 _sheet = np.array(Image.open(ANIL).convert("RGBA"))
@@ -75,7 +79,40 @@ def arch(F, x, yb):                                                     # el arc
     F.obj.alpha_composite(Image.fromarray(ARCH), (x * A, (yb - 1) * A))   #   fila de suelo de debajo de la pared (el autor) y los tubos subiendo
     F.blocked |= cells(x, yb + 1, x + 3, yb + 1)                        #   por ella; esa fila, sin paso (pegado a la pared: no se rodea)
 
-if __name__ == "__main__":
+STEEL_K, RAIL_K = ((1.0, 4), (0.83, 3), (0.71, 2)), ((1.02, 12), (0.80, 4), (0.64, 2))   # (la barandilla, mas viva: que se lea sobre la rejilla)
+def oxido(R, rail=False):                                               # R que pinta en oxido lo que las piezas del Hangar pintan en acero:
+    def W(x0, y0, x1, y1, c):                                           #   cada color, por su luz (lo semitransparente, las sombras, igual)
+        c = Floor.C(c)
+        if c[3] == 255:
+            L = lum(np.array(c[:3], float)); c = tuple(int(np.clip(L * k + a, 0, 255)) for k, a in (RAIL_K if rail else STEEL_K)) + (255,)
+        R(x0, y0, x1, y1, c)
+    return W
+
+def _pasarela():                                                        # la pasarela contra la pared: rejilla, cara, escalera y barandilla
+    import foso_metal as fm
+    from PIL import ImageDraw
+    W, H = 20, 14; UP = cells(0, 4, W - 1, 5); SX0, SX1 = 12, 13
+    F = Floor(W, H); F.paint(cells(0, 9, W - 1, H - 1), FLOOR)
+    wall(F, 0, W - 1, 3); vents(F, 0, W - 1, 3, panels=(1, 4))
+    def U(x0, y0, x1, y1, c, img=None):
+        img = img or F.up; c = Floor.C(c)
+        if c[3] == 255: ImageDraw.Draw(img).rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+        else: img.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+    grating(oxido(U), None, UP, UP)                                     # (maciza: debajo, la cara)
+    deck_face(oxido(F.R), 0, 6 * A, SX0 * A, 9 * A); deck_face(oxido(F.R), (SX1 + 1) * A, 6 * A, W * A, 9 * A)
+    flight_up(oxido(F.R), SX0 * A - 1, (SX1 + 1) * A, 6 * A, 9 * A); F.shadow(0, 9 * A, W * A)
+    XL, XR = SX0 * A - 5, (SX1 + 1) * A - 1; RF = oxido(lambda *a: U(*a, img=F.front), True)
+    barandilla.fence([(RF, 0, XL + 4, 6 * A), (RF, XR, W * A, 6 * A)],
+                     [(oxido(F.R, True), XL, 6 * A, 9 * A, False), (oxido(F.R, True), XR, 6 * A, 9 * A, False)])
+    ground = np.zeros((F.AH, F.AW), bool); ground[9 * A:] = True; barandilla.cast(lambda: F.obj, ground)
+    im = Image.fromarray(F.G).convert("RGBA"); im.alpha_composite(Image.fromarray(fm.compose(cells(2, 10, 7, 12), fm.FRAMES[0], W, H)))
+    for L in (F.obj, F.up, F.front, F.air): im.alpha_composite(L)
+    im.resize((im.width * 2, im.height * 2), Image.NEAREST).save("work/capturas/pasarela_horno.png")
+    im.crop((8 * A, 3 * A, 18 * A, 11 * A)).resize((10 * A * 4, 8 * A * 4), Image.NEAREST).save("work/capturas/pasarela_horno_cerca.png")
+    print("work/capturas/pasarela_horno.png y _cerca.png")
+
+if __name__ == "__main__" and "--pasarela" in sys.argv: _pasarela()
+elif __name__ == "__main__":
     import foso_metal as fm
     W, H, rows = 36, 9, 4
     F = Floor(W, H); F.paint(cells(0, 0, W - 1, H - 1), FLOOR); F.paint(cells(10, rows, 10, H - 1), GRATE)
