@@ -54,7 +54,7 @@ MAZE = ["########",
 PATHS = {(PX0 + i, PY0 + j) for j, row in enumerate(MAZE) for i, ch in enumerate(row) if ch == "."}
 DOOR6 = (18, 19)                                                                # la puerta 6 (fila H-1), en la esquina de la plataforma
 CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
-DRUM, BOX = (27, 16), (27, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
+DRUM, BOX = (27, 16), (27, 20)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
 NOZZLES = [(34, 17, "l"), (34, 19, "l"), (26, 21, "r")]                         # boquillas del vapor en las paredes (y hacia donde echan)
 VALVE = (29, 28)                                                                # el tubo con su valvula (2x2), en medio del brazo de abajo
 FLOOR_VENT = (24, 32)                                                           # la boquilla del suelo
@@ -114,10 +114,11 @@ torre.exit_bottom(F, DOOR6, H - 1, mat=False)                                  #
 rail_beam(R, 2 * A, 16 * A, 6 * A - CRANE_H + 6)                                # la viga carril de la grua, por el oscuro de encima de la pared
 
 # =============================== EL VAPOR ===============================
-from nieve import drum                                                           # dos bidones de pie (los del Muelle), en la esquina de la puerta:
-for x in (DRUM[0], DRUM[0] + 1):                                                #   uno pegado al tabique y el otro a su lado (el autor)
-    drum(F.d, C, x * A + 1, (x + 1) * A - 2, DRUM[1] * A - 4, (DRUM[1] + 2) * A - 2); F.blocked |= cells(x, DRUM[1], x, DRUM[1] + 1)
-F.high |= cells(DRUM[0], DRUM[1] - 1, DRUM[0] + 1, DRUM[1] - 1); F.shadow(DRUM[0] * A + 1, (DRUM[1] + 2) * A, (DRUM[0] + 2) * A - 1)
+from nieve import drum                                                           # dos bidones de pie (los del Muelle), pegados al tabique, uno
+x = DRUM[0]                                                                     #   detras de otro, y despues las cajas de acero (el autor)
+for y in (DRUM[1], DRUM[1] + 2):
+    drum(F.d, C, x * A + 1, (x + 1) * A - 2, y * A - 4, (y + 2) * A - 2); F.blocked |= cells(x, y, x, y + 1); F.high.add((x, y - 1))
+    F.shadow(x * A + 1, (y + 2) * A, (x + 1) * A - 2)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1)
 def nozzle(x, y, to):                                                           # boquilla del vapor en una pared: tubo con su brida y la boca
     cy = y * A + 6
