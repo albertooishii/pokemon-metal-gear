@@ -2,8 +2,8 @@
 # work/planos/horno_plano.py; "montamos todo asi y vamos refinando").
 #   - El pasillo de escaleras: de la puerta 6 del campo nevado (abajo, su felpudo) sube a la puerta 6 del horno (arriba, de nivel 6).
 #   - El horno: se llega por la puerta 6 de abajo a lo alto de la plataforma (2F, puentes.rb); la puerta del vapor, la normal del juego
-#     (sin tarjeta, se cierra sola al pasar); la escalera de lado de la pasarela de arriba a la derecha (se baja y se sube peldano a
-#     peldano, MGBridge: abajo, el 1F); la compuerta del montacargas, cerrada por ahora; los dos guardias del original (Eta, por la
+#     (sin tarjeta, se cierra sola al pasar); la escalera del rellano de la pasarela de arriba a la derecha, como la del Hangar (se
+#     anda: MGBridge apaga el 2F en su peldano de abajo y lo enciende en el de arriba); la compuerta del montacargas, cerrada por ahora; los dos guardias del original (Eta, por la
 #     pasarela flotante; Omicron, por la de arriba a la derecha) y los objetos de las islas y del vapor.
 #   La grua de la cornisa (grua.rb), los chorros de vapor (vapor_horno.rb) y, al llegar, la llamada del Coronel y Naomi (las del menu:
 #   pausa.rb HORNO_CALLS). Por hacer: el montacargas.
@@ -18,17 +18,6 @@ HORNO_FROM_CAMPO = [HORNO_PASILLO, *HOPP["arrive_down"], 8]       # (la puerta 6
 SW_HORNO_DOOR = 232                       # la puerta del vapor, abierta (MGDoorClose la cierra al pasar)
 DOOR_EV = 10                              # (su hoja; 11-13, su hueco)
 
-# la escalera de lado (metida en la pasarela de arriba a la derecha): al tocar su peldano de arriba desde la pasarela, Snake baja en zigzag,
-# una casilla a la derecha y otra en diagonal, hasta la zona del montacargas (el 1F); al tocar el de abajo desde ella, sube igual
-SIDE_DOWN = %i[right lower_right right lower_right right lower_right right]
-SIDE_UP = %i[left upper_left left upper_left left upper_left left]
-def side_stairs(id, x, y, steps, bridge)
-  event(id, "Escalera", x, y, [page(trigger: 1, list: cmds {
-    move(-1, [:through_on, [:speed, 3]] + steps + [[:speed, 4], :through_off])
-    script(bridge ? "pbBridgeOn(MGBridge::HEIGHT)" : "pbBridgeOff")
-  })])
-end
-
 def horno_events
   ev = {}
   HOP["door6"][0].each_with_index do |x, i|                        # la salida: la puerta 6, al pasillo de escaleras (arriba, delante de su puerta)
@@ -40,11 +29,6 @@ def horno_events
   (x0..x1).each_with_index do |x, i|
     ev[20 + i] = event(20 + i, "Compuerta", x, HOP["lift"][1], [page(list: cmds { se "MGS doorbuzz"; say "La compuerta del montacargas está cerrada." })])
   end
-  sx, sy, ex, ey = HOP["side_stairs"]                               # la escalera de lado: arriba (desde la pasarela, filas 7-8) y abajo
-  ev[26] = side_stairs(26, sx, sy, SIDE_DOWN, false)
-  ev[27] = side_stairs(27, sx, sy - 1, [:lower_right] + SIDE_DOWN.drop(1), false)
-  ev[28] = side_stairs(28, ex - 1, ey, SIDE_UP, true)
-  ev[29] = side_stairs(29, ex - 1, ey - 1, [:lower_left] + SIDE_UP.drop(1), true)
   band = 19                                                        # los guardias del original: Eta va y viene por la pasarela flotante y
   ev[30] = guard(30, 10, band, "Eta", 4, [:left] * 6 + look_after(:left) + [:right] * 12 + look_after(:right) + [:left] * 6)   #   Omicron, por
   ev[31] = guard(31, 22, 6, "Ómicron", 4, [:left] * 5 + look_after(:left) + [:right] * 7 + look_after(:right) + [:left] * 2)   #   la de arriba
