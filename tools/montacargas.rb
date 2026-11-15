@@ -1,4 +1,4 @@
-# El montacargas (MGS1, tras el alto horno): piso 1 (mapa 117), la bajada (118), piso 2 (119) y piso 3 (120), hechos con bloques
+# El montacargas (MGS1, tras el alto horno): piso 1 (mapa 117), la bajada (118), piso 2 (119), piso 3 (120) y su carpa (121), hechos con bloques
 # (python3 tools/blocks/montacargas_blocks.py --install), y las barandillas de sus ascensores en Data/mg_cargo.rxdata (montacargas.rb).
 # Uso: ruby tools/montacargas.rb (y despues ruby tools/horno.rb: la puerta del alto horno lleva aqui). Su musica, la del Muelle (la del
 # alto horno)
@@ -12,6 +12,8 @@ build_blocks_map(json: "work/blocks/montacargas2_blocks.json", tileset_id: 64, m
                  events: monta2_events)
 build_blocks_map(json: "work/blocks/montacargas3_blocks.json", tileset_id: 65, map_id: MONTA3, name: "Cargo Elevator Bottom", bgm: "Muelle",
                  events: monta3_events)
+build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, map_id: MONTA_CARPA, name: "Cargo Elevator Medical Tent", bgm: "Muelle",
+                 events: monta_carpa_events)                    # (la carpa por dentro: la de la Torre B, con su mismo tileset)
 
 # las barandillas de cada ascensor en cada piso: {mapa => {"l1_up" => casillas para MGTiles.swap (capa de objetos), "l1_dn" => ...}}
 cargo = {}

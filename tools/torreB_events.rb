@@ -319,11 +319,12 @@ def torreb_pisos_events
   ev
 end
 
-# la carpa medica del 5 por dentro (la del Helipuerto, sin el maletin: el Vial extra va en una Poke Ball, como en los demas descansos)
-def torreb_carpa_events
-  x, y = tb_floor(5)["tent"]
+# la carpa medica por dentro (la del Helipuerto, sin el maletin: el Vial extra va en una Poke Ball, como en los demas descansos), la de un
+# descanso: la del 5 de la Torre B y la del piso 3 del montacargas (map, x, y: su entrada por fuera)
+def torreb_carpa_events = carpa_events(TORRE_B_PISOS, *tb_floor(5)["tent"])
+def carpa_events(map, x, y)
   ev = {}
-  [[1, 4], [2, 5]].each { |id, ex| ev[id] = event(id, "Salida", ex, 8, [page(trigger: 1, list: cmds { door_exit TORRE_B_PISOS, x, y + 1, 2 })]) }   # (desde el felpudo, abajo)
+  [[1, 4], [2, 5]].each { |id, ex| ev[id] = event(id, "Salida", ex, 8, [page(trigger: 1, list: cmds { door_exit map, x, y + 1, 2 })]) }   # (desde el felpudo, abajo)
   [[3, 1], [4, 2]].each { |id, cx| ev[id] = event(id, "Catre", cx, 2, [page(list: cmds { script "MGVial.rest" })]) }   # se cura el equipo y se rellena el Vial
   ev[5] = event(5, "PC", 6, 2, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
   ev[6] = event(6, "Item", 4, 2, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")])

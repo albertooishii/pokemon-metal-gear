@@ -86,7 +86,7 @@ F, sw = rail_swaps(p3, [2])
 walk = (cells(1, 4, 21, 10) | cells(4, 11, 18, 20) | {(12, 3), (13, 3)}) - F.blocked
 n = F.save("montacargas3", "Shadow Moses Cargo Elevator Ice", walk, swaps=sw)
 flat(F).save("work/capturas/montacargas3_mapa.png")
-points["p3"] = {"plat": [4, 11], "console": [15, 13], "door": [[12, 3], [13, 3]]}
+points["p3"] = {"plat": [4, 11], "console": [15, 13], "door": [[12, 3], [13, 3]], "tent": list(mc.TENT_DOOR)}
 print(f"piso 3: {n} tiles")
 
 json.dump(points, open(OUT + "montacargas_points.json", "w"))

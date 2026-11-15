@@ -684,3 +684,9 @@ Outdoor = false
 ShowArea = false
 BattleBack = hangar
 MapPosition = 0,12,4
+#-------------------------------
+[121]   # Cargo Elevator Medical Tent (la carpa del descanso de antes de Raven, por dentro: la de la Torre B)
+Name = Carpa médica
+Outdoor = false
+ShowArea = false
+MapPosition = 0,12,4

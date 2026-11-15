@@ -171,6 +171,7 @@ def u_room(F, x0, gate=True, rail="front", lift=True):
     barandilla.cast(lambda: F.obj, ground)
     if gate: exit_gap(F.R, F.d, F.C, (x0 + 9) * A, (x0 + 14) * A, 18 * A)
 
+TENT, TENT_DOOR = (6, 5, 5, 4), (8, 8)                                  # la carpa del piso 3 (x, y, ancho, alto) y su entrada
 ICE = [hexc(c) for c in ("#e6f0f7", "#c4dcec", "#9ec3dc", "#7aa6c4")]   # la escarcha (la de la puerta helada: tools/door_full.py)
 
 def side_shaft(F, x, y0, y1, step=28):
@@ -247,8 +248,8 @@ def shaft_plane(W, unit=128):
 
 def floor3(F, rail="back"):
     """el piso 3 (23 x 22 casillas; el radar de referencias/montacargas_piso3_mgs1.webp): arriba, la sala ancha con la puerta 6 doble (algo a
-    la derecha) y dos cajas de acero a cada lado, una encima de otra; abajo, mas estrecha (las paredes entran 3 a cada lado), el pozo con la
-    plataforma, que llega con la barandilla de detras bajada; todo escarchado"""
+    la derecha), dos cajas de acero a cada lado, una encima de otra, y la carpa medica del descanso; abajo, mas estrecha (las paredes entran
+    3 a cada lado), el pozo con la plataforma, que llega con la barandilla de detras bajada; todo escarchado"""
     walk = cells(1, 4, 21, 10)
     F.paint(walk, hn.blue(hn.FLOOR))
     F.face(0, 22, 3, "steel", top=False, rows=4)
@@ -261,6 +262,12 @@ def floor3(F, rail="back"):
             X0, X1, Y1 = cx * A + 1, (cx + 3) * A - 1, (cy + 1) * A - 1
             metal_crate(F.R, lambda x0, y0, x1, y1, c: F.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=F.C(c)), X0, Y1 - 32, X1, Y1)
             F.shadow(X0, Y1 + 1, X1); F.blocked |= cells(cx, cy, cx + 2, cy)
+    from carpa import med_tent                                          # el descanso de antes de Raven (el autor): la carpa medica del
+    tx, ty, tw, th = TENT; X0, Y, X1 = tx * A + 2, (ty + th) * A - 2, (tx + tw) * A + 1   #   Helipuerto y la Torre B (por dentro, la de la
+    for y0_, y1_, a in ((Y, Y + 5, 100), (Y + 5, Y + 7, 45)):           #   Torre B: catre, PC y Vial extra), sin nieve ni vientos
+        F.G[y0_:y1_, X0:X1] = (F.G[y0_:y1_, X0:X1] * (1 - (a / 255)) + (np.array((8, 12, 22)) * (a / 255))).astype(np.uint8)
+    med_tent(F.R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=F.C(c), width=w), TENT, TENT_DOOR, snow=False, ropes=False)
+    F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
     pit(F, cells(3, 11, 3, 20) | cells(19, 11, 19, 20) | cells(3, 21, 19, 21))
     platform(F, 4, 11); console(F, 15, 13); rails(F, 4, 11, down=rail)
     ground = np.zeros((F.AH, F.AW), bool)

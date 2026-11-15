@@ -298,6 +298,12 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   BattleBack = hangar
   MapPosition = 0,12,4
+  #-------------------------------
+  [121]   # Cargo Elevator Medical Tent (la carpa del descanso de antes de Raven, por dentro: la de la Torre B)
+  Name = Carpa médica
+  Outdoor = false
+  ShowArea = false
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

@@ -6,11 +6,13 @@
 #   - La bajada (118): la emboscada, dos combates dobles seguidos; en la del ascensor 2, los cuervos (Murkrow...) y la llamada de Miller.
 #   - Piso 2 (119): llega el ascensor 1; el pasillo; la sala en U del ascensor 2, con Voltorb y Electrode enterrados (la Claymore del
 #     original) y un objeto camuflado.
-#   - Piso 3 (120): escarchado; la puerta 6 al almacen de Raven (cerrada por ahora: su mapa aun no existe).
+#   - Piso 3 (120): escarchado; la carpa medica del descanso de antes de Raven (dentro, el mapa 121: la de la Torre B) y la puerta 6 al
+#     almacen de Raven (cerrada por ahora: su mapa aun no existe).
 # Los dos montacargas van en los dos sentidos (mas adelante, con la llave PAL, se vuelve a subir).
 require_relative "evlib"
 require_relative "hangar_events"          # item_ball, buried_voltorb, buried_item
-MONTA1, MONTA_BAJADA, MONTA2, MONTA3 = 117, 118, 119, 120
+require_relative "torreB_events"          # carpa_events
+MONTA1, MONTA_BAJADA, MONTA2, MONTA3, MONTA_CARPA = 117, 118, 119, 120, 121
 MP = JSON.parse(File.read("work/blocks/montacargas_points.json"))
 SW_MONTA_AMBUSH = 233                     # los cuatro soldados del montacargas, vencidos
 SW_MONTA_CROWS = 234                      # la bajada del ascensor 2, hecha (los cuervos y la llamada de Miller)
@@ -132,5 +134,7 @@ def monta3_events
   ev[10] = event(10, "Puerta", dl, dy, [page(graphic: "door_b1_l", list: closed)])
   ev[11] = event(11, "Puerta", dr, dy, [page(graphic: "door_b1_r", list: closed)])
   ev[12] = event(12, "Puerta", dr + 1, dy, [page(list: closed)])   # (su lector)
-  ev
+  ev[13] = event(13, "Carpa medica", *MP["p3"]["tent"], [page(dir: 8, trigger: 1, list: cmds { door_enter MONTA_CARPA, 4, 7, 8 })])   # el descanso
+  ev                                                                #   de antes de Raven (dentro: catre, PC y un Vial extra; mapa 121)
 end
+def monta_carpa_events = carpa_events(MONTA3, *MP["p3"]["tent"])
