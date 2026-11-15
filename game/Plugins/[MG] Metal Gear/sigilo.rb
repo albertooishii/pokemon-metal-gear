@@ -63,9 +63,10 @@ module MGGuard
   # Snake en un hueco (paredes o cajas a los dos lados, p. ej. entre dos torres de cajas): solo le ve quien esta en
   # la linea del hueco y mira hacia dentro; al pasar por delante, no
   def self.in_niche?(ev, px, py)
-    pass = ->(x, y, d) { MGLevel.map? ? $game_map.playerPassable?(x, y, d) : $game_map.passable?(x, y, d) }   # (con dos pisos, en el de
-    #                                                                     Snake: el passable? de Essentials, en una pasarela con prioridad, mira el
-    #                                                                     suelo de debajo; en la plataforma del alto horno, los muros del laberinto)
+    pass = ->(x, y, d) { $game_map.valid?(x, y) && (MGLevel.map? ? $game_map.playerPassable?(x, y, d) : $game_map.passable?(x, y, d)) }   # (con dos
+    #                                                                     pisos, en el de Snake: el passable? de Essentials, en una pasarela con
+    #                                                                     prioridad, mira el suelo de debajo, y en la plataforma del alto horno eran
+    #                                                                     los muros del laberinto; fuera del mapa, cerrado)
     open = ->(d) { fx, fy = DIRS[d]; pass.(px, py, d) && pass.(px + fx, py + fy, 10 - d) }
     if !open.(8) && !open.(2)                                 # hueco a lo ancho (se entra de lado)
       ev.y != py || DIRS[ev.direction][0] != (px <=> ev.x)
