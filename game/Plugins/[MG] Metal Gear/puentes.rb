@@ -160,8 +160,9 @@ class Game_Event                                                                
     z = __mg_level_screen_z(height)
     return z if z >= 999 || !MGLevel.map?
     return z if !MGLevel.upper?(self) || $PokemonGlobal.bridge > 0
-    z = screen_y_ground + 66                                                    # arriba con Snake abajo: sobre la pasarela de su fila
-    rail = self.map.priorities[self.map.data[x, y, 1]].to_i == 1               # (baldosa: arriba de su fila + 97) y bajo su barandilla
+    deck = self.map.priorities[self.map.data[x, y, 2]].to_i                    # arriba con Snake abajo: sobre la pasarela de su fila (baldosa:
+    z = screen_y_ground + (32 * [deck, 2].max) + 2                              #   arriba de su fila + 32 por su prioridad + 33; la de un puente del
+    rail = self.map.priorities[self.map.data[x, y, 1]].to_i == 1               #   alto horno crece hacia atras: sotano.Floor.deck_pri) y bajo su barandilla
     rail ? [z, screen_y_ground + 32].min : z                                    # delantera (+ 129; la de los mapas de bloques, sotano.Floor:
   end                                                                           # en su misma casilla, capa 2 con prioridad 1, + 65: justo debajo)
 end

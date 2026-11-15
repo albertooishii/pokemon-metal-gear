@@ -512,6 +512,11 @@ class Floor:
         self.O(X0, Y0, X1, Y1, "#20262b"); self.shadow(X0, Y1, X1)
         return Y0, top, step
 
+    def deck_pri(self, x, y):                                                   # una pasarela que se pisa por debajo: tapa a quien pasa, mas cuanto mas
+        d = 0                                                                   #   lejos de su borde de delante (al andar debajo de una fila a otra, a
+        while (x, y + d + 1) in self.decks: d += 1                              #   Snake le asomaba la cabeza), de 2 a 5 (lo maximo de Essentials)
+        return min(5, max(2, d + 1))
+
     def rise(self, x, y):
         for k in range(1, 6):
             if (x, y + k) in self.blocked: return k
@@ -538,6 +543,8 @@ class Floor:
                    else 0)                                                       # esta en la casilla de la hoja, dos filas mas abajo) y muros: tapan a Snake
             if (x, y) in self.high and (x, y) not in self.lintels and ((x, y) in walk or self.rise(x, y) > 1):   # lo alto de un mueble
                 pri = max(pri, self.rise(x, y))                                 # (o sobre un muro, si hay suelo entre medias: tapa la cabeza de quien pasa)
+            if (x, y) in self.behind: pri = max(pri, self.rise(x, y))          # (detras de una pared de mas de dos filas, creciente hacia arriba: al
+            #                                                                     pasar de una fila a otra, a Snake le asomaba la cabeza por encima)
             pri = max(pri, self.pri.get((x, y), 0))
             if (x, y) in self.ledges: return (LEDGE, pri, 1)
             if (x, y) in self.stairs:                                           # (de una escalera no se sale por los lados; de un peldano
@@ -560,7 +567,7 @@ class Floor:
                     layers[1][y - y0][x] = add(np.asarray(g), (0x40, 0, 2))
                 elif t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 5, 0))   # (en el aire: no bloquea y tapa a quien pase por debajo)
                 if (x, y) in self.upper:                                        # 2F: por arriba, su rejilla con sus bordes (capa 3, Bridge);
-                    layers[2][y - y0][x] = add(UP[y * A:(y + 1) * A, x * A:(x + 1) * A], (self.up_bits.get((x, y), 0), 2 if (x, y) in self.decks else 0, BRIDGE))   # por abajo, muro
+                    layers[2][y - y0][x] = add(UP[y * A:(y + 1) * A, x * A:(x + 1) * A], (self.up_bits.get((x, y), 0), self.deck_pri(x, y) if (x, y) in self.decks else 0, BRIDGE))   # por abajo, muro
                     if (x, y) not in self.under and (x, y) not in self.autos: layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], (15, 0, 0))
                 t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 1, 0))     # barandilla delantera del 2F: tapa a quien va por ella
