@@ -61,7 +61,7 @@ def horno_events
   })
   ix, iy = HOP["isla_up"]                                           # los objetos: en la isla de arriba a la izquierda (a la que baja la escalera de la
   ev[40] = item_ball(40, ix, iy, ":FIRESTONE")                     #   cornisa), una Piedra Fuego; en la isla de los objetos (la del laberinto) y en
-  ev[41] = item_ball(41, 10, 24, ":HYPERPOTION")                   #   la esquina del vapor, lo demas
+  ev[41] = item_ball(41, 7, 25, ":HYPERPOTION")                    #   (la Hiperpocion, a la izquierda de sus cajas: la armadura del original)                   #   la esquina del vapor, lo demas
   ev[42] = item_ball(42, 11, 28, ":ULTRABALL", 2)
   ev[43] = item_ball(43, 9, 31, ":FULLHEAL")
   ev[44] = item_ball(44, 34, 32, ":REVIVE")

@@ -42,7 +42,8 @@ DOOR2 = 30                                                                      
                                                                                 #   juego (la corredera de las armerias, sin tarjeta; la hoja, un evento)
 STEAM_V = cells(27, 16, 34, 25)                                                 # el vapor en L invertida: el brazo de arriba abajo...
 STEAM_H = cells(21, 26, 34, H - 2)                                              #   ...y el de abajo, hacia la izquierda, hasta el laberinto
-ISLA = cells(9, 23, 12, H - 2)                                                  # la isla de los objetos
+ISLA = cells(7, 23, 12, H - 2)                                                  # la isla de los objetos (dos mas ancha, para sus cajas: el autor)
+ISLA_BOXES = (8, 24)                                                            #   y en ella, arriba, las tres cajas de acero del original, en fila
 PX0, PY0 = 13, 22                                                               # la plataforma (2F, x 13-20, filas 22-32: una mas arriba, a la altura de la
                                                                                 #   pared del vapor de su derecha: el autor), con el laberinto debajo
 
@@ -63,13 +64,14 @@ DOOR6 = (18, 19)                                                                
 MOUTHS = [(21, 30, True), (12, 27, False)]                                     # las bocas del laberinto, en los tabiques de sus lados (salidas laterales
                                                                                 #   de B/N a ras de suelo, side_crawl; el autor): la entrada, desde el
                                                                                 #   vapor, y la salida, a la isla de los objetos
-CRATES = [(14, 24), (19, 27), (14, 30)]                                         # las cajas de acero de encima (2x2), sin cortar el paso recto
+CRATES = [(14, 24), (18, 27), (14, 30)]                                         # las cajas de acero de encima (2x2; la de la derecha, fuera de la barandilla: el
+                                                                                #   autor; se rodea por la izquierda)
 DRUM, BOX = (27, 15), (27, 19)                                                    # tras la puerta, en la esquina: el bidon tumbado y la caja de acero
 NOZZLES = [(35, 17, "l"), (35, 19, "l"), (26, 21, "r"), (35, 24, "l"),          # boquillas del vapor, solo en las paredes (MGS1; el autor), y hacia donde
            (31, 33, "u"), (26, 25, "d"), (23, 33, "u"), (22, 25, "d")]          #   echan: en el brazo de abajo, de la pared del arco (por sus tuberias pasa
                                                                                 #   el vapor caliente) y de la de abajo, alternando
 LAVA = ((cells(0, 9, 15, H - 1) | cells(16, 12, 26, H - 1)) - ISLA_UP - ISLA - PLAT - STEAM_H - cells(21, 22, 26, 25)
-        - cells(26, 5, 35, 15) - cells(26, 12, 26, 21) - cells(9, H - 1, 35, H - 1))
+        - cells(26, 5, 35, 15) - cells(26, 12, 26, 21) - cells(7, H - 1, 35, H - 1))   # (bajo la isla, el borde del mapa)
 
 F = Floor(W, H); R = F.R; C = Floor.C
 def U(x0, y0, x1, y1, c, img=None):                                             # pintar en la capa del 2F (o en otra)
@@ -130,7 +132,7 @@ for mx, my, ml in MOUTHS:                                                       
 BEHIND = cells(26, 12, 34, 14)                                                  # por detras de la pared de la puerta y de lo alto del tabique se pasa,
 F.behind |= BEHIND; F.blocked -= BEHIND                                         #   tapado: solo se bloquea su pie, en perspectiva (como en los demas
                                                                                 #   mapas: el autor; despues de los tabiques, que lo bloqueaban)
-for x in range(9, W):                                                           # abajo: el borde del mapa; la puerta 6, en la esquina de la plataforma
+for x in range(7, W):                                                           # abajo: el borde del mapa; la puerta 6, en la esquina de la plataforma
     if x not in DOOR6: R(x * A, (H - 1) * A, (x + 1) * A, H * A, "#0b0e12")
 torre.exit_bottom(F, DOOR6, H - 1)                                              # (su felpudo, mitad y mitad: la de arriba, en el 2F, abajo)
 rail_beam(R, 2 * A, 16 * A, 6 * A - CRANE_H + 6)                                # la viga carril de la grua, por el oscuro de encima de la pared
@@ -142,6 +144,7 @@ for y in (DRUM[1], DRUM[1] + 2):                                                
     drum(F.d, C, x * A + 2, (x + 2) * A - 3, y * A - 8, (y + 2) * A - 2); F.blocked |= cells(x, y, x + 1, y + 1); F.high |= cells(x, y - 1, x + 1, y - 1)
     F.shadow(x * A + 2, (y + 2) * A, (x + 2) * A - 3)
 Room.steel_boxes(F, BOX[0], BOX[1], 2, cols=1)
+Room.steel_boxes(F, *ISLA_BOXES, 3, cols=3)
 def nozzle(x, y, to):                                                           # boquilla del vapor en una pared: tubo con su brida y la boca
     if to in ("l", "r"):                                                        #   (de lado: en las de los lados; hacia abajo, al pie de la pared
         cy = y * A + 6; X0 = x * A - 7 if to == "l" else (x + 1) * A            #   de arriba; hacia arriba, en la de abajo)
