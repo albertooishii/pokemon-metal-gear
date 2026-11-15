@@ -9,12 +9,14 @@ casilla), en un mapa de bloques (sotano.Floor). Aprobadas por el autor el 15-nov
     las tres se reparten por la nave
   - ledge(F, ...): la cornisa alta sobre el foso (chapa y la pared bajando al metal, con su luz: molten_glow)
   - corridor(F, ...): el pasillo de la entrada (escalera de bajada a la puerta 6 entre los muros del pasillo de Mantis)
+  - crawl_grate(F, ...): la rejilla grande por la que se pasa gateando por debajo, con su tubo de anillas
   - oxido(R): las piezas del 2F del Hangar (pasarela.py: rejilla de lineas, cara, escalera; barandilla.py), pintadas en oxido
 El foso de metal fundido, aparte: tools/foso_metal.py (un autotile animado).
 Uso: python3 tools/blocks/horno.py -> work/capturas/horno_piezas.png (las piezas en un trozo de nave, para verlas)
      python3 tools/blocks/horno.py --pasarela -> work/capturas/pasarela_horno.png (la pasarela, su escalera y su barandilla)
      python3 tools/blocks/horno.py --cornisa -> work/capturas/cornisa_horno.png
-     python3 tools/blocks/horno.py --pasillo -> work/capturas/pasillo_horno.png"""
+     python3 tools/blocks/horno.py --pasillo -> work/capturas/pasillo_horno.png
+     python3 tools/blocks/horno.py --gatear -> work/capturas/gatear_horno.png"""
 import sys
 import numpy as np
 from PIL import Image
@@ -166,7 +168,60 @@ def _pasillo():                                                         # el pas
     for L in (F.obj, F.up, F.front, F.air): im.alpha_composite(L)
     im.resize((im.width * 3, im.height * 3), Image.NEAREST).save("work/capturas/pasillo_horno.png"); print("work/capturas/pasillo_horno.png")
 
-if __name__ == "__main__" and "--pasillo" in sys.argv: _pasillo()
+SLOT = [hx(c) for c in ("#2e2926", "#4a433e", "#625a53", "#7c7268", "#9a8e82")]   # la rejilla de gatear: acero oscuro con la luz del horno
+def _slots(w, h, hole):                                                 # chapa perforada con ranuras al tresbolillo (MGS1): huecos de 4x5 px,
+    t = np.zeros((h, w, 4), np.uint8); t[...] = SLOT[2] + (255,)        #   barras de 2 en horizontal y de 3 en vertical
+    for yy in range(1, h - 5, 8):
+        off = 0 if (yy // 8) % 2 == 0 else 3
+        for xx in range(-6 + off, w, 6):
+            a, b = max(0, xx + 1), min(w, xx + 5)
+            if b <= a: continue
+            t[yy:yy + 5, a:b] = hole; t[yy, a:b] = (8, 8, 10, 235)                  # (el hueco; su canto de arriba, en sombra)
+            t[yy - 1, a:b] = SLOT[3] + (255,); t[yy + 5, a:b] = SLOT[4] + (255,)    # (encima, la barra en sombra; debajo, su canto con luz)
+    return t
+
+def crawl_grate(F, x0, x1, y0, y1, skip=(), ht=10):                   # la rejilla grande por la que se pasa gateando por debajo (MGS1: referencias/
+    """de x0 a x1, filas y0-y1, levantada ht px (la A del autor): chapa perforada de ranuras al tresbolillo (por los huecos se ve,       #   horno_gatear_
+    oscurecido, a Snake gateando debajo), su marco y su frente (el canto y el hueco oscuro), el tubo de anillas detras, a lo largo, y su   #   rejilla_mgs1.webp)
+    sombra; debajo, el suelo en sombra. skip: columnas que van por encima (el pasillo de la entrada, que la cruza). En la capa de objetos:
+    la prioridad (que tape a Snake debajo), el paso gateando y lo que se bloquea, al montar el mapa"""
+    X0, X1, T0, T1 = x0 * A, (x1 + 1) * A, y0 * A - ht, (y1 + 1) * A - ht
+    G = F.G.astype(float); G[y0 * A:(y1 + 1) * A, X0:X1] *= 0.38
+    for c in skip: G[:, c * A:(c + 1) * A] = F.G[:, c * A:(c + 1) * A]
+    F.G[:] = G.astype(np.uint8)
+    ta = np.zeros((F.AH, F.AW, 4), np.uint8)
+    ta[T0:T1, X0:X1] = _slots(X1 - X0, T1 - T0, (14, 12, 12, 95))
+    ta[T0:T0 + 2, X0:X1] = SLOT[4] + (255,); ta[T0 + 2, X0:X1] = SLOT[3] + (255,)          # su marco: el canto de arriba, con luz,
+    ta[T0:T1, X0:X0 + 2] = SLOT[3] + (255,); ta[T0:T1, X1 - 2:X1] = SLOT[1] + (255,)       #   y los lados
+    ta[T1:T1 + 3, X0:X1] = SLOT[3] + (255,); ta[T1, X0:X1] = SLOT[4] + (255,)              # el frente: el canto (3 px) y el hueco
+    for k in range(ht - 3): ta[T1 + 3 + k, X0 + 2:X1 - 2] = (12, 10, 10, 255 - 9 * k)     #   por el que se gatea, oscuro
+    ta[T1 + 3:T1 + ht, X0:X0 + 2] = SLOT[2] + (255,); ta[T1 + 3:T1 + ht, X1 - 2:X1] = SLOT[1] + (255,)   # (sus patas)
+    PY = T0 - 12                                                        # el tubo de anillas, detras, a lo largo: un cilindro (luz arriba, sombra
+    for i, c in enumerate((SLOT[1], SLOT[3], SLOT[4], SLOT[4], SLOT[3], SLOT[2], SLOT[2], SLOT[1], SLOT[1], SLOT[0], SLOT[0])):   #   abajo) con
+        ta[PY + i, X0 + 2:X1 - 2] = c + (255,)                          #   sus anillas cada 4 px y las bocas
+    for xx in range(X0 + 4, X1 - 4, 4):
+        ta[PY + 1:PY + 10, xx] = SLOT[0] + (255,); ta[PY + 2:PY + 4, xx + 1] = SLOT[4] + (255,)
+    for xx in (X0, X1 - 3): ta[PY - 1:PY + 12, xx:xx + 3] = SLOT[1] + (255,); ta[PY - 1, xx:xx + 3] = SLOT[4] + (255,)
+    ta[PY + 11:PY + 13, X0:X1] = (8, 12, 22, 110)                       # (su sombra, en la rejilla)
+    ta[(y1 + 1) * A:(y1 + 1) * A + 5, X0:X1] = (8, 12, 22, 90)          # (la de la rejilla, en el suelo)
+    for c in skip: ta[:, c * A:(c + 1) * A] = 0                         # (bajo lo que la cruza por encima, no se ve)
+    top = Image.fromarray(ta); top.alpha_composite(F.obj); F.obj.paste(top, (0, 0))   # (lo que ya hay, el pasillo, por encima)
+
+def _gatear():                                                          # la rejilla de gatear bajo el pasillo de la entrada, para verla
+    W, H, Y0, Y1 = 14, 10, 4, 5
+    walk = np.array(Image.open("game/Graphics/Characters/snake_walk.png").convert("RGBA"))[::2, ::2]
+    crawl = np.array(Image.open("game/Graphics/Characters/snake_crouch.png").convert("RGBA"))[::2, ::2]
+    F = Floor(W, H); F.paint(cells(0, 0, W - 1, H - 2), FLOOR); corridor(F, (6, 7), 0, H - 1, stairs=3)
+    for x in [x for x in range(W) if x not in (6, 7)]: F.R(x * A, (H - 1) * A, (x + 1) * A, H * A, "#0b0e12")
+    crawl_grate(F, 1, 12, Y0, Y1, skip=range(5, 9))
+    im = Image.fromarray(F.G).convert("RGBA")
+    im.alpha_composite(Image.fromarray(crawl[64:96, 0:32].copy()), (2 * A, (Y0 + 1) * A - 32))   # Snake, gateando por debajo
+    im.alpha_composite(F.obj)
+    im.alpha_composite(Image.fromarray(walk[64:96, 0:32].copy()), (10 * A, (Y1 + 3) * A - 32))   # y de pie, delante, para la escala
+    im.resize((im.width * 3, im.height * 3), Image.NEAREST).save("work/capturas/gatear_horno.png"); print("work/capturas/gatear_horno.png")
+
+if __name__ == "__main__" and "--gatear" in sys.argv: _gatear()
+elif __name__ == "__main__" and "--pasillo" in sys.argv: _pasillo()
 elif __name__ == "__main__" and "--cornisa" in sys.argv: _cornisa()
 elif __name__ == "__main__" and "--pasarela" in sys.argv: _pasarela()
 elif __name__ == "__main__":
