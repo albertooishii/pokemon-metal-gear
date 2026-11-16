@@ -10,7 +10,7 @@
 #     de Miller van en eventos de la bajada) y, a negro, llega al otro piso, donde baja la barandilla.
 #   - En la bajada del ascensor 2, los cuervos (MGS1), tras la llamada de Miller: llegan volando desde arriba (crows), graznando, y se quedan
 #     en la plataforma como salvajes que se ven (VOE: si tocan a Snake, combate, y se pueden atrapar); de vez en cuando se oyen otros por el
-#     fondo (caws); sus especies, las del mapa 118 (encounters).
+#     fondo (MGHowls, noche.rb); sus especies, las del mapa 118 (encounters).
 #   - La primera vez en el piso 1 el ascensor 1 no esta (MGS1: "No ha llegado aun... tendras que esperar"): el pozo, vacio (no se puede
 #     pisar), y al rato (summon, tras la llamada de Otacon) sube desde el fondo (Pictures/montacargas_plataforma, acercandose).
 #   - Si se cae en la bajada (GAME OVER), se vuelve al piso de donde salio, delante del panel.
@@ -31,8 +31,6 @@ module MGCargo
   CENTER = [7, 5]                                                              # (el centro de la plataforma, desde su esquina: ahi va Snake)
   FADE = 0.35                                                                  # (lo que tarda en fundirse a negro al ir a la bajada y al llegar)
   CROWS, CROW_EVERY, CROW_FLY = 3, 4.5, 1.4                                    # cuervos: cuantos a la vez, cada cuanto llega uno y lo que tarda volando
-  CAWS = [3.0, 7.0, 1..3, 30..50]                                              # y sus graznidos por el fondo (el autor): cada cuanto (de un tiempo a
-  #                                                                              otro), cuantos seguidos y lo fuerte (el que llega, con su volumen)
   module_function
 
   def data = (@data ||= (File.exist?("Data/mg_cargo.rxdata") ? load_data("Data/mg_cargo.rxdata") : {}))
@@ -157,7 +155,6 @@ module MGCargo
         Pokemon.play_cry(sp, 0, 80)                                            # (grazna al llegar: el autor)
       end
     end
-    caws(now)
     @flights.reject! do |ev, sx, sy, tx, ty, t0|
       k = [(now - t0) / CROW_FLY, 1].min; e = 1 - ((1 - k)**2)                   # (baja frenando hasta posarse)
       ev.instance_variable_set(:@real_x, sx + ((tx - sx) * e)); ev.instance_variable_set(:@real_y, sy + ((ty - sy) * e))
@@ -165,15 +162,6 @@ module MGCargo
       next false if k < 1
       ev.mg_fly = false; ev.instance_variable_set(:@direction, 2); true
     end
-  end
-
-  def caws(now)                                                                # los que se oyen por el fondo del pozo, de vez en cuando: unos
-    @caw_t ||= now + rand(CAWS[0]..CAWS[1])                                    #   cuantos seguidos, flojos y cada uno con su tono
-    if now >= @caw_t
-      @caw_t = now + rand(CAWS[0]..CAWS[1])
-      @caw_q = (@caw_q || []) + Array.new(rand(CAWS[2])) { |i| [now + (i * rand(0.25..0.6)), $PokemonEncounters.choose_wild_pokemon(:Cave)&.first] }
-    end
-    (@caw_q || []).reject! { |t, sp| now >= t && (sp && Pokemon.play_cry(sp, 0, rand(CAWS[3]), rand(88..112)); true) }
   end
 
   def crow_spot                                                                # (un sitio libre de la plataforma, a 3 casillas de Snake o mas)
@@ -216,7 +204,7 @@ module MGCargo
     dispose_rise
   end
 
-  def dispose_ride = (@plane&.dispose; @plane = nil; @scroll = 0; @crow_t = nil; @flights = nil; @caw_t = nil; @caw_q = nil)
+  def dispose_ride = (@plane&.dispose; @plane = nil; @scroll = 0; @crow_t = nil; @flights = nil)
   def dispose_rise = (@cover&.dispose; @plat&.dispose; @cover = @plat = nil; @rise = nil; @summon_t = nil)
   def dispose = (dispose_ride; dispose_rise)
 end

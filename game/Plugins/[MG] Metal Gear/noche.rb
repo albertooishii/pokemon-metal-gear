@@ -95,20 +95,28 @@ class Spriteset_Map
   end
 end
 
-# Aullidos de fondo (el campo nevado, desde que se llega: los lobos de Sniper Wolf, como en MGS1): de vez en cuando, a lo lejos (bajos de
-# volumen y de tono), un Pokemon lobo o perro distinto cada vez
+# Gritos de fondo: de vez en cuando, a lo lejos, un Pokemon distinto cada vez (sus gritos, flojos y con su tono). El campo nevado, desde que
+# se llega: los lobos de Sniper Wolf (como en MGS1), bajos de tono. El montacargas: los Pokemon cuervo (el autor), unos cuantos seguidos, en
+# su piso 3 y en la bajada del ascensor 2 tras la llamada de Miller (cuando llegan los que se posan: MGCargo.crows)
 module MGHowls
-  MAPS = { 110 => 7.0..16.0 }                                          # mapa => cada cuanto (segundos, al azar)
-  POOL = %w[MIGHTYENA MIGHTYENA POOCHYENA LYCANROC LYCANROC_1 LYCANROC_2 ROCKRUFF HOUNDOUR HOUNDOOM ELECTRIKE MANECTRIC]
+  WOLVES = %w[MIGHTYENA MIGHTYENA POOCHYENA LYCANROC LYCANROC_1 LYCANROC_2 ROCKRUFF HOUNDOUR HOUNDOOM ELECTRIKE MANECTRIC]
+  CROWS = %w[MURKROW MURKROW MURKROW CORVISQUIRE CORVISQUIRE HONCHKROW]
+  MAPS = { 110 => [7.0..16.0, WOLVES, 1..1, 25..49, 55..89, nil],    # mapa => cada cuanto (s), quienes, cuantos seguidos, volumen, tono y
+           118 => [3.0..7.0, CROWS, 1..3, 30..50, 88..112, -> { MGCargo.lift == 2 && $game_switches[MGCargo::SW_MILLER] }],   #   cuando (si
+           120 => [4.0..10.0, CROWS, 1..3, 25..45, 88..112, nil] }   #   no, siempre)
   module_function
 
   def update
-    gap = MAPS[$game_map&.map_id] or return (@next = nil)
+    cfg = MAPS[$game_map&.map_id]
+    return (@next = nil; @queue = nil) if !cfg
+    gap, pool, n, vol, pitch, cond = cfg
     now = System.uptime
+    @queue&.reject! { |t, sp| now >= t && (pbSEPlay("Cries/#{sp}", rand(vol), rand(pitch)); true) }
+    return if cond && !cond.call
     return @next = now + rand(gap) if !@next
     return if now < @next
     @next = now + rand(gap)
-    pbSEPlay("Cries/#{POOL.sample}", 25 + rand(25), 55 + rand(35))
+    @queue = (@queue || []) + Array.new(rand(n)) { |i| [now + (i * rand(0.25..0.6)), pool.sample] }   # (los que van seguidos, uno tras otro)
   end
 end
 
