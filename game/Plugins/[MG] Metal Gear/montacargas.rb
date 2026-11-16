@@ -23,6 +23,8 @@ module MGCargo
   SPEED = 150.0                                                                # lo que pasa la pared (px de pantalla por segundo)
   TIME = { 1 => 6.0, 2 => 36.0 }                                               # lo que dura cada viaje (s; el 2, con los cuervos: MGS1)
   SW_HERE = 235                                                                # el ascensor 1 ya ha subido al piso 1 (la primera vez no esta)
+  SW_MILLER = 234                                                              # la llamada de Miller de la bajada del ascensor 2, hecha: hasta
+  #                                                                              entonces no llegan los cuervos (el autor)
   WAIT, RISE = 8.0, 4.0                                                        # entonces: lo que tarda en llegar y lo que tarda en subir (s)
   LOWER = 0.6                                                                  # al llegar, lo que tarda en bajar la barandilla
   CENTER = [7, 5]                                                              # (el centro de la plataforma, desde su esquina: ahi va Snake)
@@ -127,7 +129,7 @@ module MGCargo
     if (k = (now * 2).to_i) != @shook then @shook = k; $game_screen.start_shake(1, 25, 2) end   # (el temblor del motor)
     free = !pbMapInterpreterRunning? && !$game_temp.in_battle && !$game_temp.player_transferring && !$game_temp.message_window_showing
     s[4] += dt if free
-    crows(now, s) if s[0] == 2 && free
+    crows(now, s) if s[0] == 2 && free && $game_switches[SW_MILLER]
     arrive if free && s[4] >= TIME[s[0]]
   end
 
