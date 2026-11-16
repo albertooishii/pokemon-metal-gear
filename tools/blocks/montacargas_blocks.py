@@ -54,17 +54,17 @@ m.paste(255, (A * 2 - 2, 0, plat.width - A * 2 + 2, plat.height)); plat.putalpha
 print(f"piso 1: {n} tiles")
 
 # ------------------------------- la bajada (118) -------------------------------
-F = Floor(19, 16); mc.ride(F)
-F.autos = {c: (EMPTY, (15, 0, 0)) for c in cells(0, 0, 18, 15) - cells(2, 5, 16, 14)}   # (fuera de la plataforma, la pared que pasa)
+F = Floor(19, 15); mc.ride(F)
+F.autos = {c: (EMPTY, (15, 0, 0)) for c in cells(0, 0, 18, 14) - cells(2, 5, 16, 14)}   # (fuera de la plataforma, la pared que pasa)
 walk = cells(2, 5, 16, 14) - F.blocked
 n = F.save("montacargas_bajada", "Shadow Moses Cargo Elevator Shaft", walk)
 mc.shaft_plane(19).resize((19 * A * 2, 128 * 2), Image.NEAREST).save(PIC + "montacargas_pozo.png")
-prev = Image.new("RGBA", (19 * A, 16 * A)); pl = mc.shaft_plane(19)
-for yy in range(0, 16 * A, 128): prev.paste(pl, (0, yy))
+prev = Image.new("RGBA", (19 * A, 15 * A)); pl = mc.shaft_plane(19)
+for yy in range(0, 15 * A, 128): prev.paste(pl, (0, yy))
 g = np.asarray(Image.fromarray(F.G).convert("RGBA")).copy()
 for x, y in F.autos: g[y * A:(y + 1) * A, x * A:(x + 1) * A, 3] = 0
 prev.alpha_composite(Image.fromarray(g)); prev.alpha_composite(F.obj); prev.alpha_composite(F.front)
-prev.resize((19 * A * 2, 16 * A * 2), Image.NEAREST).save("work/capturas/montacargas_bajada_mapa.png")
+prev.resize((19 * A * 2, 15 * A * 2), Image.NEAREST).save("work/capturas/montacargas_bajada_mapa.png")
 points["ride"] = {"plat": [2, 5], "console": [13, 7]}
 print(f"bajada: {n} tiles")
 
@@ -72,16 +72,16 @@ print(f"bajada: {n} tiles")
 def p2(st):
     F = Floor(46, 19); mc.floor2(F, left=st.get(1, "back"), right=st.get(2, "front")); return F
 F, sw = rail_swaps(p2, [1, 2])
-walk = (cells(1, 4, 17, 6) | cells(18, 4, 21, 5) | cells(2, 7, 16, 16) | cells(22, 4, 24, 14) | cells(42, 4, 44, 14) | cells(22, 15, 44, 17)
+walk = (cells(1, 6, 17, 8) | cells(18, 6, 21, 7) | cells(2, 9, 16, 18) | cells(22, 4, 24, 14) | cells(42, 4, 44, 14) | cells(22, 15, 44, 17)
         | cells(26, 5, 40, 14)) - F.blocked
 n = F.save("montacargas2", "Shadow Moses Cargo Elevator Stop", walk, swaps=sw)
 flat(F).save("work/capturas/montacargas2_mapa.png")
-points["p2"] = {"plat1": [2, 7], "console1": [13, 9], "plat2": [26, 5], "console2": [38, 7]}
+points["p2"] = {"plat1": [2, 9], "console1": [13, 11], "plat2": [26, 5], "console2": [38, 7]}
 print(f"piso 2: {n} tiles")
 
 # ------------------------------- piso 3 (120) -------------------------------
 def p3(st):
-    F = Floor(23, 22); mc.floor3(F, rail=st.get(2, "back")); return F
+    F = Floor(23, 21); mc.floor3(F, rail=st.get(2, "back")); return F
 F, sw = rail_swaps(p3, [2])
 walk = (cells(1, 4, 21, 10) | cells(4, 11, 18, 20) | {(12, 3), (13, 3)}) - F.blocked
 n = F.save("montacargas3", "Shadow Moses Cargo Elevator Ice", walk, swaps=sw)

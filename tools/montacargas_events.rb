@@ -111,7 +111,7 @@ def monta2_events
   ev = {}
   cargo_panel(ev, 1, *MP["p2"]["console1"], cmds { script "MGCargo.depart(1)" })   # el ascensor 1 (sube al piso 1)
   cargo_panel(ev, 3, *MP["p2"]["console2"], cmds { script "MGCargo.depart(2)" })   # el ascensor 2 (baja al piso 3)
-  ev[10] = item_ball(10, 19, 4, ":ULTRABALL", 2)                   # (MGS1: municion en el pasillo, otra arriba a la derecha y una racion abajo)
+  ev[10] = item_ball(10, 19, 6, ":ULTRABALL", 2)                   # (MGS1: municion en el pasillo, otra arriba a la derecha y una racion abajo)
   ev[11] = item_ball(11, 43, 4, ":ULTRABALL", 2)
   ev[12] = item_ball(12, 44, 17, ":HYPERPOTION")
   ev[20] = buried_voltorb(20, 23, 8)                                # la Claymore del original: Voltorb y Electrode enterrados camino del

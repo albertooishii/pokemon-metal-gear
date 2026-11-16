@@ -16,7 +16,7 @@
 #===============================================================================
 module MGCargo
   P1, RIDE, P2, P3 = 117, 118, 119, 120
-  STOPS = { P1 => { 1 => [5, 5] }, P2 => { 1 => [2, 7], 2 => [26, 5] }, P3 => { 2 => [4, 11] } }   # la esquina de cada plataforma en cada piso
+  STOPS = { P1 => { 1 => [5, 5] }, P2 => { 1 => [2, 9], 2 => [26, 5] }, P3 => { 2 => [4, 11] } }   # la esquina de cada plataforma en cada piso
   LINKS = { 1 => [P1, P2], 2 => [P2, P3] }                                     # cada ascensor: su piso de arriba y el de abajo
   RIDE_AT = [2, 5]                                                             # (la plataforma en la bajada)
   SIZE = [15, 10]

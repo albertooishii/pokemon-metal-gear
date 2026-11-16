@@ -211,11 +211,12 @@ def frost(F, walk, k=0.3, seed=11):
     F.R(0, 0, F.AW, 2, ICE[0]); F.R(0, 2, F.AW, 4, ICE[1])                 # (la escarcha en el canto)
 
 def ride(F):
-    """la bajada (19 x 16 casillas): la plataforma, con toda su barandilla subida, en medio del pozo; alrededor, la pared del pozo, que pasa
+    """la bajada (19 x 15 casillas): la plataforma, con toda su barandilla subida, abajo del todo; alrededor, la pared del pozo, que pasa
     por debajo de las baldosas (Pictures/montacargas_pozo, de shaft_plane: montacargas.rb)"""
-    gaps = cells(1, 5, 1, 15) | cells(F.W - 2, 5, F.W - 2, 15) | cells(1, 15, F.W - 2, 15)   # (alrededor de la plataforma, la pared que pasa,
-    for x, y in gaps: F.R(x * A, y * A, (x + 1) * A, (y + 1) * A, (6, 8, 10, int(255 * depth(y, 4))))   #   mas oscura cuanto mas honda: como el
-    F.blocked |= cells(0, 0, F.W - 1, 15) - cells(2, 5, 16, 14)                 #   pozo de los pisos)
+    gaps = cells(1, 5, 1, 14) | cells(F.W - 2, 5, F.W - 2, 14)               # (a los lados de la plataforma, la pared que pasa, mas oscura cuanto
+    for x, y in gaps: F.R(x * A, y * A, (x + 1) * A, (y + 1) * A, (6, 8, 10, int(255 * depth(y, 4))))   #   mas honda: como el pozo de los
+    F.blocked |= cells(0, 0, F.W - 1, 14) - cells(2, 5, 16, 14)                 #   pisos; debajo, nada: el mapa acaba en ella y el hueco se ve
+    #                                                                             arriba, el autor)
     platform(F, 2, 5); console(F, 13, 7); rails(F, 2, 5)
     ground = np.zeros((F.AH, F.AW), bool); ground[5 * A:15 * A, 2 * A:17 * A] = True
     barandilla.cast(lambda: F.obj, ground)
@@ -255,7 +256,7 @@ def shaft_plane(W, unit=128):
     return im
 
 def floor3(F, rail="back"):
-    """el piso 3 (23 x 22 casillas; el radar de referencias/montacargas_piso3_mgs1.webp): arriba, la sala ancha con la puerta 6 doble (algo a
+    """el piso 3 (23 x 21 casillas; el radar de referencias/montacargas_piso3_mgs1.webp): arriba, la sala ancha con la puerta 6 doble (algo a
     la derecha), dos cajas de acero a la derecha, una encima de otra, y a la izquierda la carpa medica del descanso y una caja; abajo, mas estrecha (las paredes entran
     3 a cada lado), el pozo con la plataforma, que llega con la barandilla de detras bajada; todo escarchado, menos la plataforma"""
     walk = cells(1, 4, 21, 10)
@@ -263,7 +264,7 @@ def floor3(F, rail="back"):
     F.face(0, 22, 3, "steel", top=False, rows=4)
     F.door_gaps([(12, 3), (13, 3)])
     F.R(14 * A + 4, 2 * A + 2, 14 * A + 10, 2 * A + 12, "#26323e"); F.R(14 * A + 5, 2 * A + 4, 14 * A + 9, 2 * A + 6, "#e35548")   # el lector
-    F.caps([(0, 0, 4, 10), (22, 22, 4, 10), (0, 2, 11, 11), (20, 22, 11, 11), (2, 2, 12, 21), (20, 20, 12, 21)])   # (fuera, negro)
+    F.caps([(0, 0, 4, 10), (22, 22, 4, 10), (0, 2, 11, 11), (20, 22, 11, 11), (2, 2, 12, 20), (20, 20, 12, 20)])   # (fuera, negro)
     from caja import metal_crate
     for cx, cy in CRATES3:
         X0, X1, Y1 = cx * A + 1, (cx + 3) * A - 1, (cy + 1) * A - 1
@@ -275,7 +276,7 @@ def floor3(F, rail="back"):
         F.G[y0_:y1_, X0:X1] = (F.G[y0_:y1_, X0:X1] * (1 - (a / 255)) + (np.array((8, 12, 22)) * (a / 255))).astype(np.uint8)
     med_tent(F.R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=F.C(c), width=w), TENT, TENT_DOOR, snow=False, ropes=False)
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
-    pit(F, cells(3, 11, 3, 20) | cells(19, 11, 19, 20) | cells(3, 21, 19, 21), 2, 11)
+    pit(F, cells(3, 11, 3, 20) | cells(19, 11, 19, 20), 2, 11)          # (debajo de la plataforma, nada: el mapa acaba en ella)
     frost(F, walk)                                                      # (la plataforma, despues: es la misma que llega de arriba, sin
     platform(F, 4, 11); console(F, 15, 13); rails(F, 4, 11, down=rail)  #   escarcha: el autor)
     ground = np.zeros((F.AH, F.AW), bool)
@@ -299,15 +300,16 @@ def wall_lamps(F, xs, Y):
 def floor2(F, left="back", right="front"):
     """el piso 2 (46 x 19): a la izquierda, la sala a la que llega el ascensor 1 (referencias/montacargas_piso2_mgs1.webp: el autor, «nada
     especial»: paneles y cuatro lamparitas en la pared); llega con la barandilla de detras bajada y Snake sale al rellano de arriba; por el
-    pasillo de arriba a la derecha (como en el original), a la sala en U del ascensor 2 (la del piso 1, sin la compuerta)"""
-    F.face(0, 21, 3, "steel", top=False, rows=4)
-    wall_lamps(F, [2 * A + 4, 6 * A + 4, 11 * A + 4, 15 * A + 4], 18)
-    F.paint(cells(1, 4, 17, 6) | cells(18, 4, 21, 5), hn.blue(hn.FLOOR))
-    F.caps([(0, 0, 0, 18), (18, 18, 6, 18), (19, 21, 6, 6), (21, 21, 7, 17), (45, 45, 0, 17)])
-    pit(F, cells(1, 7, 1, 17) | cells(17, 7, 17, 17) | cells(1, 18, 17, 18), 0, 7)
-    platform(F, 2, 7); console(F, 13, 9); rails(F, 2, 7, down=left)
+    pasillo de arriba a la derecha (como en el original), a la sala en U del ascensor 2 (la del piso 1, sin la compuerta). La sala de la
+    izquierda va dos filas mas abajo que la U: su plataforma acaba en el borde del mapa (el autor: sin hueco debajo)"""
+    F.face(0, 20, 5, "steel", top=False, rows=4)
+    wall_lamps(F, [2 * A + 4, 6 * A + 4, 11 * A + 4, 15 * A + 4], 2 * A + 18)
+    F.paint(cells(1, 6, 17, 8) | cells(18, 6, 21, 7), hn.blue(hn.FLOOR))
+    F.caps([(0, 0, 2, 18), (18, 18, 8, 18), (19, 21, 8, 8), (21, 21, 2, 5), (21, 21, 9, 17), (45, 45, 0, 17)])   # (x 21: la pared de la U)
+    pit(F, cells(1, 9, 1, 18) | cells(17, 9, 17, 18), 0, 9)
+    platform(F, 2, 9); console(F, 13, 11); rails(F, 2, 9, down=left)
     ground = np.zeros((F.AH, F.AW), bool)
-    for x, y in cells(1, 4, 21, 5) | cells(1, 6, 17, 6) | cells(2, 7, 16, 16): ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
+    for x, y in cells(1, 6, 21, 7) | cells(1, 8, 17, 8) | cells(2, 9, 16, 18): ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
     barandilla.cast(lambda: F.obj, ground)
     u_room(F, 22, gate=False, rail=right)
 
@@ -318,10 +320,10 @@ def flat(F):                                                            # (la vi
 if __name__ == "__main__":
     F = Floor(23, 19); u_room(F, 0)
     flat(F).resize((23 * A * 2, 19 * A * 2), Image.NEAREST).save("work/capturas/montacargas_u.png")
-    F = Floor(19, 16); ride(F)
-    flat(F).resize((19 * A * 2, 16 * A * 2), Image.NEAREST).save("work/capturas/montacargas_bajada.png")
+    F = Floor(19, 15); ride(F)
+    flat(F).resize((19 * A * 2, 15 * A * 2), Image.NEAREST).save("work/capturas/montacargas_bajada.png")
     F = Floor(46, 19); floor2(F)
     flat(F).resize((46 * A * 2, 19 * A * 2), Image.NEAREST).save("work/capturas/montacargas_piso2.png")
-    F = Floor(23, 22); floor3(F)
-    flat(F).resize((23 * A * 2, 22 * A * 2), Image.NEAREST).save("work/capturas/montacargas_piso3.png")
+    F = Floor(23, 21); floor3(F)
+    flat(F).resize((23 * A * 2, 21 * A * 2), Image.NEAREST).save("work/capturas/montacargas_piso3.png")
     print("work/capturas/montacargas_u.png, montacargas_bajada.png, montacargas_piso3.png")

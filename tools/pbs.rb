@@ -276,6 +276,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = true
   BattleBack = hangar
+  SnapEdges = true
   MapPosition = 0,12,4
   #-------------------------------
   [118]   # Cargo Elevator Shaft (la bajada: la plataforma en medio del pozo)
@@ -283,6 +284,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = false
   BattleBack = hangar
+  SnapEdges = true
   MapPosition = 0,12,4
   #-------------------------------
   [119]   # Cargo Elevator Stop (piso 2: el punto de parada entre los dos ascensores)
@@ -290,6 +292,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = false
   BattleBack = hangar
+  SnapEdges = true
   MapPosition = 0,12,4
   #-------------------------------
   [120]   # Cargo Elevator Bottom (piso 3: escarchado, con la puerta al almacen de Raven)
@@ -297,6 +300,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = false
   BattleBack = hangar
+  SnapEdges = true
   MapPosition = 0,12,4
   #-------------------------------
   [121]   # Cargo Elevator Medical Tent (la carpa del descanso de antes de Raven, por dentro: la de la Torre B)
