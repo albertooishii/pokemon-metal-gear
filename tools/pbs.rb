@@ -271,8 +271,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   BattleBack = horno
   MapPosition = 0,12,4
   #-------------------------------
-  [117]   # Cargo Elevator (el montacargas, piso 1: la sala en U del ascensor 1; su fondo de combate, de Gemini: work/gemini/gen_fondo_montacargas.sh,
-          #   el fondo 3 y la base 1, con las marcas pintadas en gris, y el suelo completo 3)
+  [117]   # Cargo Elevator (el montacargas, piso 1: la sala en U del ascensor 1; su fondo de combate, de Gemini: work/gemini/gen_fondo_montacargas.sh)
   Name = Montacargas
   Outdoor = false
   ShowArea = true

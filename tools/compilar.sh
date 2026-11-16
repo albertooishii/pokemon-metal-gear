@@ -15,5 +15,8 @@ if echo "$out" | grep -qE "Error in Plugin|Exception:|Plugin Error" || ! echo "$
   echo "ERROR al compilar:"; echo "$out" | grep -E -A10 "Error in Plugin|Exception:|Plugin Error" | head -40
   echo "$out" | grep -q "Successfully loaded" || echo "(no se cargaron los plugins)"; exit 1
 fi
+for f in species items moves trainers trainer_types encounters map_metadata metadata types abilities; do   # (si el compilador de PBS
+  [ -s "Data/$f.dat" ] || { echo "ERROR al compilar: falta Data/$f.dat (el compilador de PBS se paro: mira el ultimo PBS)"; exit 1; }   #   se para, ya ha
+done                                                                               #   borrado los .dat y el juego no arranca)
 despues=$(stat -c %Y Data/PluginScripts.rxdata 2>/dev/null || echo 0)
 echo "compilado bien (PluginScripts.rxdata: $( [ "$despues" -gt "$antes" ] && echo actualizado || echo sin cambios en los plugins))"
