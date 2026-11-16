@@ -338,26 +338,40 @@ module MGPause
                 "Si bajas en ese montacargas, acabarás llegando a la base subterránea de Metal Gear.",
                 "Está conectado para subir y bajar automáticamente entre el alto horno y la base subterránea de mantenimiento.",
                 "No ha llegado aún... tendrás que esperar."]] }]]
-  MONTA_CALLS = [                                                            # el montacargas (MGS1, los textos del juego: cd1_radio.txt; los
-    [-> { $game_map&.map_id == 117 || ($game_map&.map_id == 118 && MGCargo.lift == 1) }, {   #   cuervos, Murkrow)
+  MONTA_PERMAFROST = ["Esto está en pleno permafrost: el suelo no se deshiela nunca. Más del 85% de Alaska es así."]
+  MONTA_CALLS = [                                                            # el montacargas (MGS1, cd1_radio.txt, adaptado; los cuervos,
+    [-> { $game_map&.map_id == 117 && !MGCargo.here? }, {                    #   Murkrow; el Halcon del gran Norte, Honchkrow). Mientras se
+      nastasha: ["Snake, ¿ese no es el ascensor que baja a la base subterránea?",   #   espera al ascensor 1, Nastasha
+                 "Snake: Sí, pero no hay ningún botón para llamarlo.",
+                 "Puede que llegue si esperas. Si no, pregúntale a Emmerich."] }],
+    [-> { $game_map&.map_id == 117 || ($game_map&.map_id == 118 && MGCargo.lift == 1) }, {
+      campbell: ["Snake, suba a ese ascensor y baje directamente a la base subterránea."],
       otacon: ["El ascensor es para transportar vehículos y materiales de construcción a la base subterránea de mantenimiento.",
                "Snake: ¿Por eso es tan grande?",
                "El ascensor en el que estás ahora es el ascensor 1.",
                "Ese ascensor no te llevará hasta abajo del todo, tendrás que cambiar al ascensor 2 en el punto de parada.",
                "Snake, el ascensor no se moverá si no aprietas el interruptor.",
-               "Hay un panel de control, ¿no? Acércate y pulsa el botón A."] }],
+               "Hay un panel de control, ¿no? Acércate y pulsa el botón A."],
+      miller: MONTA_PERMAFROST }],
     [-> { $game_map&.map_id == 119 }, {
+      campbell: [["Parece que el ascensor que usaba ya no baja más. Cámbiese al otro."], ["Metal Gear está justo abajo. ¡Póngalo en marcha!"]],
       otacon: [["Snake, ese es el punto de parada entre el ascensor 1 y el ascensor 2.",
                 "Snake: ¿Por qué lo conectaron así?",
                 "Bueno, durante mucho tiempo sí se podía utilizar un ascensor para bajar hasta el final del todo,",
                 "pero me enteré de que lo cambiaron debido a algo que tenía que ver con la integridad estructural de la roca.",
                 "El ascensor 2 está junto a ti, ¿no? Pásate a ese ascensor."],
-               ["Si bajas en ese ascensor, llegarás al almacén. La base subterránea de mantenimiento de Metal Gear está justo después del almacén."]] }],
+               ["Si bajas en ese ascensor, llegarás al almacén. La base subterránea de mantenimiento de Metal Gear está justo después del almacén."]],
+      miller: MONTA_PERMAFROST }],
     [-> { $game_map&.map_id == 120 || ($game_map&.map_id == 118 && MGCargo.lift == 2) }, {
+      campbell: ["Metal Gear está justo abajo, Snake. Siga adelante."],
       otacon: ["Snake: Por aquí hay muchos Murkrow.",
                "Hace ya tiempo que hay Murkrow por aquí.",
                "Pero por algún motivo su número empezó a aumentar en esta zona coincidiendo más o menos con la llegada de FOX-HOUND a la base.",
-               "Es muy extraño. ¿Me pregunto qué significará...?"] }]]
+               "Es muy extraño. ¿Me pregunto qué significará...?"],
+      miller: [["Los Murkrow se comen casi de todo: bayas, carne, desperdicios... Por eso aguantan incluso en un clima como este."],
+               ["Dicen que un Murkrow vive tres veces más que un hombre, y un Honchkrow, tres veces más que un Murkrow.",
+                "Es un cuento de viejas, pero sí viven más que muchos otros Pokémon pájaro."],
+               MONTA_PERMAFROST] }]]
   STORY_CALLS = HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
