@@ -1,9 +1,9 @@
 # Eventos del montacargas (MGS1, cap. 21 "El espiritu del cuervo"; boceto aprobado: work/planos/montacargas_plano.py), de
 # tools/blocks/montacargas_blocks.py. Lo de los ascensores (la barandilla, el viaje, la llegada) lo hace montacargas.rb (MGCargo):
 #   - Piso 1 (117): se entra por la puerta corredera del alto horno (abajo). La primera vez el ascensor 1 no esta (Otacon: "No ha llegado
-#     aun... tendras que esperar") y sube por el pozo al rato. Con A en su panel baja y, nada mas empezar, entran de un salto cuatro
-#     soldados pesados (uno por la izquierda, otro por la derecha y dos por abajo: el autor).
-#   - La bajada (118): la emboscada, dos combates dobles seguidos; en la del ascensor 2, los cuervos (Murkrow...) y la llamada de Miller.
+#     aun... tendras que esperar") y sube por el pozo al rato. Con A en su panel arranca mientras Snake va al centro.
+#   - La bajada (118): la primera vez, ya bajando, saltan a la plataforma cuatro soldados pesados (uno por la izquierda, otro por la derecha
+#     y dos por abajo: el autor), dos combates dobles seguidos; en la del ascensor 2, los cuervos y la llamada de Miller.
 #   - Piso 2 (119): llega el ascensor 1; el pasillo; la sala en U del ascensor 2, con Voltorb y Electrode enterrados (la Claymore del
 #     original) y un objeto camuflado.
 #   - Piso 3 (120): escarchado; la carpa medica del descanso de antes de Raven (dentro, el mapa 121: la de la Torre B) y la puerta 6 al
@@ -37,27 +37,15 @@ def monta1_events
     self_switch "A", true
   }), page(self_sw: "A")])
   ev[11] = item_ball(11, 2, 5, ":ULTRABALL", 2)                     # (MGS1: municion mientras se espera, a la izquierda)
-  foes = { 20 => [[2, 10], [4, 0]], 21 => [[22, 10], [-4, 0]],      # los cuatro soldados: desde donde saltan a la plataforma (uno por la
-           22 => [[8, 16], [0, -3]], 23 => [[16, 16], [0, -3]] }      #   izquierda, otro por la derecha y dos por abajo: el autor) y el salto
-  foes.each_key { |id| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }
-  ride = cmds { script "MGCargo.depart(1)" }
-  ambush = cmds {                                                   # la primera vez: Snake va al centro, arranca y, justo entonces, saltan
-    script "MGCargo.depart(1, now: false)"
-    foes.each { |id, ((x, y), (dx, _))| script "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_pesado', #{x}, #{y}, #{dx > 0 ? 6 : dx < 0 ? 4 : 8})" }
-    script "MGScene.alert(#{foes.keys.join(', ')})"; wait 8
-    foes.each { |id, (_, (dx, dy))| move_nowait id, [:through_on, [:jump, dx, dy]] }
-    wait_moves
-    wait 10
-    script "MGCargo.go"                                             # (y la bajada: alli, los combates)
-  }
-  cargo_panel(ev, 30, *MP["p1"]["console"], pages: [page(list: ambush), page(switch: SW_MONTA_AMBUSH, list: ride)])
+  cargo_panel(ev, 30, *MP["p1"]["console"], cmds { script "MGCargo.depart(1)" })   # el ascensor 1 (la primera vez, en la bajada, la emboscada)
   ev
 end
 
 def bajada_events
   ev = {}
-  foes = [[1, 3, 10, 6], [2, 15, 10, 4], [3, 5, 13, 8], [4, 13, 13, 8]]   # los soldados, como cayeron en la plataforma (la del piso 1, 3 a la izquierda)
-  foes.each { |id, *| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }
+  foes = { 1 => [[0, 10], [3, 0], 6], 2 => [[18, 10], [-3, 0], 4],   # los cuatro soldados (el autor: ya bajando, saltan a la plataforma uno
+           3 => [[5, 15], [0, -2], 8], 4 => [[13, 15], [0, -2], 8] }  #   por la izquierda, otro por la derecha y dos por abajo): de donde
+  foes.each_key { |id| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }   #   saltan, el salto y hacia donde miran
   nudge = { 1 => 12, 2 => -12, 3 => -12, 4 => 12 }
   battle = ->(a, b, na, nb, shout) {                                # un combate doble de pesados (si queda un Pokemon, 1 contra 2); perdido: GAME
     proc {                                                          #   OVER y otra vez desde el panel del piso 1
@@ -70,7 +58,11 @@ def bajada_events
     }
   }
   ev[10] = zone_call(10, "Emboscada", "MGCargo.lift == 1 && MGCargo.down? && !$game_switches[#{SW_MONTA_AMBUSH}]", cmds {
-    foes.each { |id, x, y, d| script "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_pesado', #{x}, #{y}, #{d})" }
+    wait 30                                                         # (ya se ve bajar; y saltan)
+    foes.each { |id, ((x, y), _, d)| script "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_pesado', #{x}, #{y}, #{d})" }
+    script "MGScene.alert(#{foes.keys.join(', ')})"; wait 8
+    foes.each { |id, (_, (dx, dy), _)| move_nowait id, [:through_on, [:jump, dx, dy]] }
+    wait_moves; wait 10
     script "MGGenome.battle = 'pesado'"
     instance_exec(&battle.(1, 2, "Eco 2", "Foxtrot 2", "¡Ahí está! ¡No dejéis que llegue abajo!"))
     instance_exec(&battle.(3, 4, "Golf 2", "Hotel 2", "¡Aún quedamos nosotros!"))

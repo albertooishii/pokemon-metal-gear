@@ -46,14 +46,13 @@ module MGCargo
     x.between?(px, px + SIZE[0] - 1) && y.between?(py, py + SIZE[1] - 1)
   end
 
-  # el panel: Snake, al centro de la plataforma; sube su barandilla, arranca y (now) pasa a la bajada; si no, la escena sigue en el piso
-  # (la emboscada: luego go)
+  # el panel: sube su barandilla y arranca, Snake va al centro de la plataforma y (now) pasa a la bajada
   def depart(lift, now: true)
     here = $game_map.map_id; px, py = STOPS[here][lift]; p = $game_player
     $PokemonGlobal.mg_cargo = [lift, here == LINKS[lift][0] ? :down : :up, *CENTER, 0.0, [here, p.x, p.y, p.direction]]
+    pbSEPlay("Door enter"); rails(lift, :up); pbWait(0.3)
+    pbSEPlay("Elevator moving"); $game_screen.start_shake(1, 25, 400)        # (arranca; y Snake, mientras, al centro: el autor)
     walk_to(px + CENTER[0], py + CENTER[1])
-    pbSEPlay("Door enter"); rails(lift, :up); pbWait(0.4)
-    pbSEPlay("Elevator moving"); $game_screen.start_shake(2, 25, 8)
     go if now
   end
 
@@ -71,6 +70,7 @@ module MGCargo
   def go                                                                       # a la bajada (a negro), con Snake en el mismo sitio de la plataforma
     s = state or return
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 8); pbWait(FADE)
+    $game_screen.start_shake(1, 25, 1)                                       # (deja de temblar)
     transfer(RIDE, RIDE_AT[0] + s[2], RIDE_AT[1] + s[3]); @fade_at = System.uptime + 0.3
   end
 
@@ -172,7 +172,13 @@ module MGCargo
     vp = Spriteset_Map.viewport
     px, py = STOPS[P1][1]; bx, by = (px - 1) * 32, (py - 1) * 32                # (las imagenes: el pozo de su fila de arriba a la de abajo)
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
-    @cover ||= Sprite.new(vp).tap { |sp| sp.bitmap = RPG::Cache.picture("montacargas_vacio"); sp.z = 1 }
+    if !@cover                                                                 # (lo suyo con prioridad, como lo alto del pupitre, se veria por
+      orig = (@orig ||= load_data(format("Data/Map%03d.rxdata", P1)).data)     #   encima del pozo vacio: fuera hasta que llegue; las casillas,
+      @hidden = (px...(px + SIZE[0])).flat_map { |x| ((py - 1)...(py + SIZE[1])).map { |y| [x, y] } }   #   del mapa tal cual: al rehacer
+                  .select { |x, y| (id = orig[x, y, 2]) > 0 && $game_map.priorities[id] > 0 }   #   los sprites, ya estaban vacias)
+      MGTiles.swap(@hidden.map { |x, y| [x, y, nil, nil, -1] })
+      @cover = Sprite.new(vp).tap { |sp| sp.bitmap = RPG::Cache.picture("montacargas_vacio"); sp.z = 1 }
+    end
     @cover.x, @cover.y = bx - ox, by - oy
     @summon_t ||= now if $game_self_switches[[P1, 10, "A"]]                    # (si se fue antes de que llegase: al volver, otra vez la espera)
     return if !@summon_t
@@ -186,7 +192,7 @@ module MGCargo
     @plat.zoom_x = @plat.zoom_y = 0.72 + (0.28 * e); @plat.opacity = 255 * [k * 2.5, 1].min
     t = -170 * (1 - e); @plat.tone = Tone.new(t, t, t * 0.9, 0)
     return if k < 1
-    rails(1, :up); $game_switches[SW_HERE] = true; $game_map.need_refresh = true
+    MGTiles.restore(@hidden); rails(1, :up); $game_switches[SW_HERE] = true; $game_map.need_refresh = true
     pbSEStop; pbSEPlay("Elevator end"); @lower = [1, now + LOWER]
     dispose_rise
   end
