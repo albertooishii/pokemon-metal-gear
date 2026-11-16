@@ -3,8 +3,8 @@
 # En ALERTA, EVASION o con interferencias, el radar muestra su panel (como en MGS1). Muestra el entorno de Snake (punto blanco), los enemigos (puntos rojos: guardias y camaras) y su campo de
 # vision en azul (amarillo el de las camaras; lo que tapa la vista no se pinta), sobre un fondo verde transparente
 # con el contorno del mapa en verde, como en MGS1. En ALERTA y EVASION el radar queda bloqueado.
-# Solo aparece en mapas con guardias y se oculta durante las escenas (salvo MGRadar.scene = true: la explicacion del radar,
-# y la alarma de una escena, MGAlert.hold!: se ve en ALERTA/EVASION aunque no queden guardias).
+# Sale siempre (el autor), menos durante las escenas (salvo MGRadar.scene = true: la explicacion del radar, y la alarma de una escena,
+# MGAlert.hold!: se ve en ALERTA/EVASION).
 #===============================================================================
 module MGRadar
   CELL = 6                  # px por casilla
@@ -32,10 +32,6 @@ module MGRadar
              105 => ->(_x, _y) { true }, 106 => ->(_x, _y) { true }, 107 => ->(_x, _y) { true }, 108 => ->(_x, _y) { true }, 109 => ->(_x, _y) { true },
              95 => ->(x, y) { $game_switches[154] && !$game_switches[169] && MGPause::B2_DEAD.call(x, y) } }
   STATIC = [89]
-  ALWAYS = [91, 110, 120]                                            # mapas con el radar siempre a la vista, aunque no haya guardias (el
-  #                                                                    autor: normal y corriente): el Canon (con el detector, ademas, las
-  #                                                                    minas), el campo nevado (a Wolf no la marca) y el piso de abajo
-  #                                                                    del montacargas (MGS1: ahi el radar va)
   def jammed? = !!JAMMED[$game_map.map_id]&.call($game_player.x, $game_player.y)
   def static? = jammed? && STATIC.include?($game_map.map_id)
 
@@ -43,17 +39,16 @@ module MGRadar
     @scene = v
   end
 
-  def active? = $game_map && (ALWAYS.include?($game_map.map_id) || jammed? || MGAlert.scripted? ||   # (con interferencias se ve aunque no haya guardias: JAMMING)
-                               $game_map.events.each_value.any? { |e| (e.mg_guard? && e.mg_guard_active?) || e.mg_camera_range || target?(e) } ||
-                               (MGMines.detector? && MGMines.mines.any?))
+  def active? = !!$game_map
   def target?(e) = e.name.start_with?("Objetivo") && e.character_name != ""   # senal que se busca (Jefe DARPA...): punto verde que parpadea
 
   def update
     return dispose if !active?
     create if !@spr
     build_map if @map_id != $game_map.map_id
-    @spr.visible = !MGWolfDuel.scope? && !MGPhoto.on? && (@scene || MGAlert.scripted? || (!$game_system.map_interpreter.running? && !$game_player.move_route_forcing && !MGTrap.falling?))   # (alarma de
-    #                                                                     escena: a la vista; mirando por el Telescopio, no)
+    @spr.visible = !MGWolfDuel.scope? && !MGPhoto.on? && $game_screen.tone.red > -128 &&   # (mirando por el Telescopio o fundido a negro, no;
+                   (@scene || MGAlert.scripted? || (!$game_system.map_interpreter.running? && !$game_player.move_route_forcing && !MGTrap.falling?))
+    #                                                                     alarma de escena: a la vista)
     return if !@spr.visible || (@t || 0) > System.uptime - 0.066         # ~15 fotogramas por segundo
     @t = System.uptime
     case                                                                 # como en MGS1, el propio radar cambia de estado
