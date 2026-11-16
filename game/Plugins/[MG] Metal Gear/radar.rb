@@ -32,9 +32,10 @@ module MGRadar
              105 => ->(_x, _y) { true }, 106 => ->(_x, _y) { true }, 107 => ->(_x, _y) { true }, 108 => ->(_x, _y) { true }, 109 => ->(_x, _y) { true },
              95 => ->(x, y) { $game_switches[154] && !$game_switches[169] && MGPause::B2_DEAD.call(x, y) } }
   STATIC = [89]
-  ALWAYS = [91, 110]                                                 # mapas con el radar siempre a la vista, aunque no haya guardias (el
+  ALWAYS = [91, 110, 120]                                            # mapas con el radar siempre a la vista, aunque no haya guardias (el
   #                                                                    autor: normal y corriente): el Canon (con el detector, ademas, las
-  #                                                                    minas) y el campo nevado (a Wolf no la marca)
+  #                                                                    minas), el campo nevado (a Wolf no la marca) y el piso de abajo
+  #                                                                    del montacargas (MGS1: ahi el radar va)
   def jammed? = !!JAMMED[$game_map.map_id]&.call($game_player.x, $game_player.y)
   def static? = jammed? && STATIC.include?($game_map.map_id)
 
