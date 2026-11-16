@@ -79,7 +79,7 @@ def bajada_events
   })
   ev[11] = zone_call(11, "Llamada de Miller", "MGCargo.lift == 2 && MGCargo.down? && !$game_switches[#{SW_MONTA_CROWS}] && MGCargo.elapsed > 6", cmds {
     script 'MGCodec.call(:miller, "141.80")'                        # (MGS1, cap. 21: en la segunda bajada; los textos del juego: cd1_radio.txt,
-    say "Miller: Hay muchos Murkrow por aquí... Los esquimales y otros pueblos nativos veneraban a los cuervos como dioses creadores."   #   adaptados;
+    say "Miller: Hay muchos Pokémon cuervo por aquí... Los esquimales y otros pueblos nativos los veneraban como dioses creadores."   #   adaptados;
     say "Miller: Y hay quien dice que pueden predecir la muerte. Un poeta inglés escribió sobre ello hace cuatro siglos."   #   empieza por los cuervos)
     say "Snake: Master, eso es bastante lúgubre."
     say "Miller: Por cierto... Tengo algo que decirle acerca de Naomi Hunter."

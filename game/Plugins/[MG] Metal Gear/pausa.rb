@@ -340,7 +340,7 @@ module MGPause
                 "No ha llegado aún... tendrás que esperar."]] }]]
   MONTA_PERMAFROST = ["Esto está en pleno permafrost: el suelo no se deshiela nunca. Más del 85% de Alaska es así."]
   MONTA_CALLS = [                                                            # el montacargas (MGS1, cd1_radio.txt, adaptado; los cuervos,
-    [-> { $game_map&.map_id == 117 && !MGCargo.here? }, {                    #   Murkrow; el Halcon del gran Norte, Honchkrow). Mientras se
+    [-> { $game_map&.map_id == 117 && !MGCargo.here? }, {                    #   Pokemon cuervo; en la leyenda, Murkrow y Honchkrow). Mientras se
       nastasha: ["Snake, ¿ese no es el ascensor que baja a la base subterránea?",   #   espera al ascensor 1, Nastasha
                  "Snake: Sí, pero no hay ningún botón para llamarlo.",
                  "Puede que llegue si esperas. Si no, pregúntale a Emmerich."] }],
@@ -364,11 +364,11 @@ module MGPause
       miller: MONTA_PERMAFROST }],
     [-> { $game_map&.map_id == 120 || ($game_map&.map_id == 118 && MGCargo.lift == 2) }, {
       campbell: ["Metal Gear está justo abajo, Snake. Siga adelante."],
-      otacon: ["Snake: Por aquí hay muchos Murkrow.",
-               "Hace ya tiempo que hay Murkrow por aquí.",
+      otacon: ["Snake: Por aquí hay muchos Pokémon cuervo.",
+               "Hace ya tiempo que hay Pokémon cuervo por aquí.",
                "Pero por algún motivo su número empezó a aumentar en esta zona coincidiendo más o menos con la llegada de FOX-HOUND a la base.",
                "Es muy extraño. ¿Me pregunto qué significará...?"],
-      miller: [["Los Murkrow se comen casi de todo: bayas, carne, desperdicios... Por eso aguantan incluso en un clima como este."],
+      miller: [["Los Pokémon cuervo se comen casi de todo: bayas, carne, desperdicios... Por eso aguantan incluso en un clima como este."],
                ["Dicen que un Murkrow vive tres veces más que un hombre, y un Honchkrow, tres veces más que un Murkrow.",
                 "Es un cuento de viejas, pero sí viven más que muchos otros Pokémon pájaro."],
                MONTA_PERMAFROST] }]]
