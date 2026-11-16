@@ -80,8 +80,9 @@ module MGCargo
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 8)
   end
 
-  def land
-    lift, dir, dx, dy = state
+  def land                                                                     # (en el mismo sitio de la plataforma en que este Snake: si se
+    lift, dir = state                                                          #   ha movido en la bajada, no se le recoloca: el autor)
+    dx, dy = $game_player.x - RIDE_AT[0], $game_player.y - RIDE_AT[1]
     dest = LINKS[lift][dir == :down ? 1 : 0]; px, py = STOPS[dest][lift]
     clear; $PokemonGlobal.mg_cargo_arrival = [dest, lift]
     transfer(dest, px + dx, py + dy); @fade_at = System.uptime + 0.3
