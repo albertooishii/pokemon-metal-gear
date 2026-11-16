@@ -43,9 +43,10 @@ end
 
 def bajada_events
   ev = {}
-  foes = { 1 => [[0, 10], [3, 0], 6], 2 => [[18, 10], [-3, 0], 4],   # los cuatro soldados (el autor: ya bajando, saltan a la plataforma uno
-           3 => [[5, 15], [0, -2], 8], 4 => [[13, 15], [0, -2], 8] }  #   por la izquierda, otro por la derecha y dos por abajo): de donde
-  foes.each_key { |id| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }   #   saltan, el salto y hacia donde miran
+  foes = { 1 => [[-1, 10], [3, 10], 6], 2 => [[19, 10], [15, 10], 4],   # los cuatro soldados (el autor: ya bajando, saltan a la plataforma uno
+           3 => [[5, 17], [5, 13], 8], 4 => [[13, 17], [13, 13], 8] }    #   por la izquierda, otro por la derecha y dos por abajo): de donde
+  foes.each_key { |id| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }   #   saltan (fuera de la pantalla), donde caen y hacia
+  #                                                                   donde miran
   near = { 1 => [:right] * 4 + [:up, :turn_right], 3 => [:up, :up, :right, :right, :turn_right],   # luego se acercan a Snake (en el centro,
            2 => [:left] * 4 + [:up, :turn_left], 4 => [:up, :up, :left, :left, :turn_left] }       #   9,10): primero los dos de la izquierda y
   nudge = { 1 => -8, 3 => -8, 2 => 8, 4 => 8 }                     #   luego los de la derecha (el autor); caidos, un poco hacia fuera
@@ -61,10 +62,11 @@ def bajada_events
   }
   ev[10] = zone_call(10, "Emboscada", "MGCargo.lift == 1 && MGCargo.down? && !$game_switches[#{SW_MONTA_AMBUSH}]", cmds {
     wait 30                                                         # (ya se ve bajar; y saltan)
-    foes.each { |id, ((x, y), _, d)| script "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_pesado', #{x}, #{y}, #{d})" }
-    script "MGScene.alert(#{foes.keys.join(', ')})"; wait 8
-    foes.each { |id, (_, (dx, dy), _)| move_nowait id, [:through_on, [:jump, dx, dy]] }
-    wait_moves; wait 10
+    script foes.map { |id, ((fx, fy), (x, y), d)|                   # (entran ya en el aire, desde fuera de la pantalla: si no, se veian un
+      "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_pesado', #{x}, #{y}, #{d}); $game_map.events[#{id}].instance_variable_set(:@real_x, #{fx * 128}); " \
+      "$game_map.events[#{id}].instance_variable_set(:@real_y, #{fy * 128})" }.join("; ")   #   instante quietos sobre el pozo: el autor)
+    script "MGFly.go({ #{foes.map { |id, (_, (x, y), _)| "#{id} => [#{x}, #{y}]" }.join(', ')} }, 1.0, arc: 1.3, face: false)"
+    script "MGScene.alert(#{foes.keys.join(', ')})"; wait 16
     script "MGGenome.battle = 'pesado'"
     [[1, 3, 4, "Eco 2", "Foxtrot 2", "¡Ahí está! ¡No dejéis que llegue abajo!"], [2, 4, 6, "Golf 2", "Hotel 2", "¡Aún quedamos nosotros!"]].each do |a, b, look, na, nb, shout|
       [a, b].each { |i| move_nowait i, [:through_on, [:speed, 4]] + near[i] }   # (se acercan y Snake se vuelve hacia ellos)
