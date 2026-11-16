@@ -144,7 +144,8 @@ module MGCargo
         rx, ry = Game_Map::REAL_RES_X, Game_Map::REAL_RES_Y
         sx, sy = ev.real_x + (rand(-3..3) * rx), ev.real_y - (8 * ry)
         ev.mg_fly = true; ev.instance_variable_set(:@real_x, sx); ev.instance_variable_set(:@real_y, sy)
-        @flights << [ev, sx, sy, ev.x * rx, ev.y * ry, now]
+        $scene.spritesets[$game_map.map_id]&.character_sprites&.find { |c| c.character == ev }&.update   # (ya arriba en este mismo
+        @flights << [ev, sx, sy, ev.x * rx, ev.y * ry, now]                                                #   fotograma: si no, se veia un instante posado)
       end
     end
     @flights.reject! do |ev, sx, sy, tx, ty, t0|
