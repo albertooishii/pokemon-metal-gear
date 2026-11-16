@@ -1011,13 +1011,13 @@ module MGMeiLing
   ]
   module_function
 
-  # cada dos guardados, la siguiente charla (si quedan): true si la ha contado
-  def talk
+  # cada dos guardados, la siguiente charla (si quedan; si no, nil). Se decide (y se apunta) antes de guardar: si no, al cargar la partida se
+  # repetia siempre la misma (el autor: "siempre pregunta por el radar Soliton")
+  def next_talk
     b = ($PokemonGlobal.mg_bags ||= {}); b[:meiling_saves] = (b[:meiling_saves] || 0) + 1; n = b[:meiling_talks] || 0
-    return false if n >= TALKS.size || b[:meiling_saves].odd?
+    return nil if n >= TALKS.size || b[:meiling_saves].odd?
     b[:meiling_talks] = n + 1
-    MGPause.say_lines(:meiling, TALKS[n].map { |l| _INTL(l) })
-    true
+    TALKS[n]
   end
 
   def call(menu)
@@ -1052,16 +1052,16 @@ module MGMeiLing
     end
     pbMessage(_INTL("Mei Ling: ¿Qué ocurre, Snake?")) if !said
     if pbConfirmMessage(_INTL("Mei Ling: ¿Quieres guardar tu progreso?"))
+      after = last || (!told && next_talk)                               # (lo que dira despues, decidido antes de guardar: va en la partida)
+      proverb = PROVERBS[MGPause.pick(:meiling, PROVERBS.length)] if !after && !told   # (si no, un proverbio al azar que no haya salido aun)
       if Game.save
         pbSEPlay("GUI save choice")
         pbMessage(_INTL("Mei Ling: Datos guardados."))
-        if last
-          MGPause.say_lines(:meiling, last.map { |l| _INTL(l) })
-        elsif !told && !talk                                             # (si ya ha contado el de la historia o una charla, no otro)
-          i = MGPause.pick(:meiling, PROVERBS.length)                    # (uno al azar que no haya salido aun: MGPause.pick)
-          proverb, meaning = PROVERBS[i]
-          pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb))
-          pbMessage(_INTL("Mei Ling: {1}", meaning))
+        if after
+          MGPause.say_lines(:meiling, after.map { |l| _INTL(l) })
+        elsif proverb
+          pbMessage(_INTL("Mei Ling: Hay un proverbio chino que dice: «{1}»", proverb[0]))
+          pbMessage(_INTL("Mei Ling: {1}", proverb[1]))
         end
       else
         pbMessage(_INTL("Mei Ling: Vaya... no he podido guardar los datos. Inténtalo de nuevo."))
