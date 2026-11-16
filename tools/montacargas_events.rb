@@ -46,7 +46,9 @@ def bajada_events
   foes = { 1 => [[0, 10], [3, 0], 6], 2 => [[18, 10], [-3, 0], 4],   # los cuatro soldados (el autor: ya bajando, saltan a la plataforma uno
            3 => [[5, 15], [0, -2], 8], 4 => [[13, 15], [0, -2], 8] }  #   por la izquierda, otro por la derecha y dos por abajo): de donde
   foes.each_key { |id| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }   #   saltan, el salto y hacia donde miran
-  nudge = { 1 => 12, 2 => -12, 3 => -12, 4 => 12 }
+  near = { 1 => [:right] * 4 + [:up, :turn_right], 3 => [:up, :up, :right, :right, :turn_right],   # luego se acercan a Snake (en el centro,
+           2 => [:left] * 4 + [:up, :turn_left], 4 => [:up, :up, :left, :left, :turn_left] }       #   9,10): primero los dos de la izquierda y
+  nudge = { 1 => -8, 3 => -8, 2 => 8, 4 => 8 }                     #   luego los de la derecha (el autor); caidos, un poco hacia fuera
   battle = ->(a, b, na, nb, shout) {                                # un combate doble de pesados (si queda un Pokemon, 1 contra 2); perdido: GAME
     proc {                                                          #   OVER y otra vez desde el panel del piso 1
       script "MGTalkHop.hop(#{a})"; say "Soldado: #{shout}"
@@ -64,8 +66,12 @@ def bajada_events
     foes.each { |id, (_, (dx, dy), _)| move_nowait id, [:through_on, [:jump, dx, dy]] }
     wait_moves; wait 10
     script "MGGenome.battle = 'pesado'"
-    instance_exec(&battle.(1, 2, "Eco 2", "Foxtrot 2", "¡Ahí está! ¡No dejéis que llegue abajo!"))
-    instance_exec(&battle.(3, 4, "Golf 2", "Hotel 2", "¡Aún quedamos nosotros!"))
+    [[1, 3, 4, "Eco 2", "Foxtrot 2", "¡Ahí está! ¡No dejéis que llegue abajo!"], [2, 4, 6, "Golf 2", "Hotel 2", "¡Aún quedamos nosotros!"]].each do |a, b, look, na, nb, shout|
+      [a, b].each { |i| move_nowait i, [:through_on, [:speed, 4]] + near[i] }   # (se acercan y Snake se vuelve hacia ellos)
+      script "$game_player.turn_#{look == 4 ? 'left' : 'right'}"
+      wait_moves; wait 6
+      instance_exec(&battle.(a, b, na, nb, shout))
+    end
     script "MGGenome.battle = nil; $game_switches[#{SW_MONTA_AMBUSH}] = true"
     self_switch "A", true
   })
