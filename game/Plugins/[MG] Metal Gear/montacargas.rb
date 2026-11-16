@@ -140,7 +140,9 @@ module MGCargo
       @crow_t = now
       sp, lv = $PokemonEncounters.choose_wild_pokemon(:Cave)
       if sp
+        $game_temp.encounter_type = :Cave                                      # (el combate de VOE lo necesita: su tipo de encuentro)
         $game_map.spawnPokeEvent(*spot, Pokemon.new(sp, lv)); ev = $game_map.events[$game_map.events.keys.max]
+        $game_temp.encounter_type = nil
         rx, ry = Game_Map::REAL_RES_X, Game_Map::REAL_RES_Y
         sx, sy = ev.real_x + (rand(-3..3) * rx), ev.real_y - (8 * ry)
         ev.mg_fly = true; ev.instance_variable_set(:@real_x, sx); ev.instance_variable_set(:@real_y, sy)
