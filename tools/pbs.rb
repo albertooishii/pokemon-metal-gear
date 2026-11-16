@@ -778,8 +778,8 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       5,MAGCARGO,38
       5,MAGMAR,38
   #-------------------------------
-  [118] # Cargo Elevator Shaft (los cuervos de la bajada del ascensor 2, MGS1: solo entonces, salvajes.rb; se ven volando por la
-  Cave,10 #   plataforma; Honchkrow, el raro)
+  [118] # Cargo Elevator Shaft (los cuervos de la bajada del ascensor 2, MGS1: llegan volando y se quedan en la plataforma, MGCargo.crows,
+  Cave,10 #   montacargas.rb; sin encuentros al andar, salvajes.rb; Honchkrow, el raro)
       60,MURKROW,36,38
       30,CORVISQUIRE,36,38
       10,HONCHKROW,39

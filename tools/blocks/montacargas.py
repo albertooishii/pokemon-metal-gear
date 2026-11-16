@@ -75,9 +75,17 @@ def shaft_wall(F, x0, x1, y_floor, y_end, beam=None):
     for xx in range(B0 + 6, B1, 16): F.R(xx, 5, xx + 2, 7, "#6f7d86")
     F.R(B0, 11, B1, 14, (8, 12, 22, 90))
 
-def pit(F, cs):
-    """el pozo (hueco hasta abajo): oscuro"""
-    for x, y in cs: F.G[y * A:(y + 1) * A, x * A:(x + 1) * A] = (7, 9, 11)
+_PLANE = []
+def depth(y, y_top): return min(0.6, 0.22 + 0.045 * (y - y_top))      # (lo oscuro del pozo, segun lo hondo: de la fila del suelo hacia abajo)
+
+def pit(F, cs, x_off=0, y_top=None):
+    """el pozo (el hueco hasta abajo): su pared bajando (la de la bajada, shaft_plane: el autor, «el mismo fondo de la pared de arriba»; x_off,
+    la columna del mapa de su columna 0), mas oscura cuanto mas honda (y_top: la fila del suelo, donde empieza a bajar)"""
+    if not _PLANE: _PLANE.append(np.asarray(shaft_plane(19).convert("RGB")).astype(float))
+    tex = _PLANE[0]; y_top = min(y for _, y in cs) if y_top is None else y_top
+    for x, y in cs:
+        c = min(max(x - x_off, 1), 17); rows = np.arange(y * A, (y + 1) * A) % tex.shape[0]
+        F.G[y * A:(y + 1) * A, x * A:(x + 1) * A] = (tex[rows][:, c * A:(c + 1) * A] * (1 - depth(y, y_top))).astype(np.uint8)
     F.blocked |= cs
 
 def _mesh(d, X0, Y0, X1, Y1):                                           # malla de rombos en su marco (la franja de detras)
@@ -155,12 +163,11 @@ def u_room(F, x0, gate=True, rail="front", lift=True):
     W = 23; px = x0 + 3; pw = W - 6                                     # el pozo: x0+3 .. x0+19
     F.paint(cells(x0, 4, x0 + W - 1, 17) - cells(px, 4, px + pw - 1, 14), hn.blue(hn.FLOOR))
     F.face(x0, x0 + 2, 3, "steel", top=False, rows=4); F.face(x0 + W - 3, x0 + W - 1, 3, "steel", top=False, rows=4)
-    shaft_wall(F, px, px + pw - 1, 4 * A, 5 * A, (x0 * A, (x0 + W) * A))
+    shaft_wall(F, px, px + pw - 1, 4 * A, 4 * A, (x0 * A, (x0 + W) * A))
     for xx in (px * A - 3, (px + pw) * A - 2): F.R(xx, 11, xx + 5, 4 * A, W_COL); F.R(xx, 11, xx + 1, 4 * A, W_LITE); F.R(xx + 4, 11, xx + 5, 4 * A, W_DARK)
-    pit(F, cells(px, 4, px + pw - 1, 4) | cells(px, 5, px, 14) | cells(px + pw - 1, 5, px + pw - 1, 14))
-    F.G[4 * A:5 * A, px * A:(px + pw) * A] = np.asarray(F.obj)[4 * A:5 * A, px * A:(px + pw) * A, :3]   # (el pozo de arriba: la pared, bajando)
+    gaps = cells(px, 4, px + pw - 1, 4) | cells(px, 5, px, 14) | cells(px + pw - 1, 5, px + pw - 1, 14)
+    pit(F, gaps if lift else cells(px, 4, px + pw - 1, 14), px - 1, 4)  # (el pozo: alrededor de la plataforma o, sin ella, entero)
     if lift: platform(F, px + 1, 5); console(F, px + pw - 4, 7)
-    else: pit(F, cells(px, 5, px + pw - 1, 14))
     R = F.R
     barandilla.fence([(R, px * A - 5, (px + 1) * A, 15 * A), (R, (px + pw - 1) * A, (px + pw) * A + 4, 15 * A)],
                      [(R, px * A - 5, 4 * A, 15 * A, True), (R, (px + pw) * A, 4 * A, 15 * A, True)])
@@ -204,12 +211,11 @@ def frost(F, walk, k=0.3, seed=11):
     F.R(0, 0, F.AW, 2, ICE[0]); F.R(0, 2, F.AW, 4, ICE[1])                 # (la escarcha en el canto)
 
 def ride(F):
-    """la bajada (19 x 16 casillas): la plataforma, con toda su barandilla subida, en medio del pozo; detras, su pared (que pasa hacia arriba
-    en el juego) y a los lados, las del pozo"""
-    shaft_wall(F, 0, F.W - 1, 4 * A, 5 * A)
-    pit(F, cells(1, 4, F.W - 2, 4) | cells(1, 5, 1, 15) | cells(F.W - 2, 5, F.W - 2, 15) | cells(1, 15, F.W - 2, 15))
-    F.G[4 * A:5 * A, :] = np.asarray(F.obj)[4 * A:5 * A, :, :3]
-    for x in (0, F.W - 1): side_shaft(F, x, 4, 15)
+    """la bajada (19 x 16 casillas): la plataforma, con toda su barandilla subida, en medio del pozo; alrededor, la pared del pozo, que pasa
+    por debajo de las baldosas (Pictures/montacargas_pozo, de shaft_plane: montacargas.rb)"""
+    gaps = cells(1, 5, 1, 15) | cells(F.W - 2, 5, F.W - 2, 15) | cells(1, 15, F.W - 2, 15)   # (alrededor de la plataforma, la pared que pasa,
+    for x, y in gaps: F.R(x * A, y * A, (x + 1) * A, (y + 1) * A, (6, 8, 10, int(255 * depth(y, 4))))   #   mas oscura cuanto mas honda: como el
+    F.blocked |= cells(0, 0, F.W - 1, 15) - cells(2, 5, 16, 14)                 #   pozo de los pisos)
     platform(F, 2, 5); console(F, 13, 7); rails(F, 2, 5)
     ground = np.zeros((F.AH, F.AW), bool); ground[5 * A:15 * A, 2 * A:17 * A] = True
     barandilla.cast(lambda: F.obj, ground)
@@ -251,7 +257,7 @@ def shaft_plane(W, unit=128):
 def floor3(F, rail="back"):
     """el piso 3 (23 x 22 casillas; el radar de referencias/montacargas_piso3_mgs1.webp): arriba, la sala ancha con la puerta 6 doble (algo a
     la derecha), dos cajas de acero a la derecha, una encima de otra, y a la izquierda la carpa medica del descanso y una caja; abajo, mas estrecha (las paredes entran
-    3 a cada lado), el pozo con la plataforma, que llega con la barandilla de detras bajada; todo escarchado"""
+    3 a cada lado), el pozo con la plataforma, que llega con la barandilla de detras bajada; todo escarchado, menos la plataforma"""
     walk = cells(1, 4, 21, 10)
     F.paint(walk, hn.blue(hn.FLOOR))
     F.face(0, 22, 3, "steel", top=False, rows=4)
@@ -269,12 +275,12 @@ def floor3(F, rail="back"):
         F.G[y0_:y1_, X0:X1] = (F.G[y0_:y1_, X0:X1] * (1 - (a / 255)) + (np.array((8, 12, 22)) * (a / 255))).astype(np.uint8)
     med_tent(F.R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=F.C(c), width=w), TENT, TENT_DOOR, snow=False, ropes=False)
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
-    pit(F, cells(3, 11, 3, 20) | cells(19, 11, 19, 20) | cells(3, 21, 19, 21))
-    platform(F, 4, 11); console(F, 15, 13); rails(F, 4, 11, down=rail)
+    pit(F, cells(3, 11, 3, 20) | cells(19, 11, 19, 20) | cells(3, 21, 19, 21), 2, 11)
+    frost(F, walk)                                                      # (la plataforma, despues: es la misma que llega de arriba, sin
+    platform(F, 4, 11); console(F, 15, 13); rails(F, 4, 11, down=rail)  #   escarcha: el autor)
     ground = np.zeros((F.AH, F.AW), bool)
     for x, y in walk | cells(4, 11, 18, 20): ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
     barandilla.cast(lambda: F.obj, ground)
-    frost(F, walk | cells(4, 11, 18, 20))
     def leaf(name, x):                                                  # (las hojas de la puerta 6, como las pondran sus eventos)
         fr = Image.open(f"game/Graphics/Characters/{name}.png").convert("RGBA"); fr = fr.crop((0, 0, fr.width // 4, fr.height // 4))
         fr = fr.resize((fr.width // 2, fr.height // 2), Image.NEAREST); F.obj.alpha_composite(fr, (x * A + 8 - fr.width // 2, 4 * A - fr.height))
@@ -298,7 +304,7 @@ def floor2(F, left="back", right="front"):
     wall_lamps(F, [2 * A + 4, 6 * A + 4, 11 * A + 4, 15 * A + 4], 18)
     F.paint(cells(1, 4, 17, 6) | cells(18, 4, 21, 5), hn.blue(hn.FLOOR))
     F.caps([(0, 0, 0, 18), (18, 18, 6, 18), (19, 21, 6, 6), (21, 21, 7, 17), (45, 45, 0, 17)])
-    pit(F, cells(1, 7, 1, 17) | cells(17, 7, 17, 17) | cells(1, 18, 17, 18))
+    pit(F, cells(1, 7, 1, 17) | cells(17, 7, 17, 17) | cells(1, 18, 17, 18), 0, 7)
     platform(F, 2, 7); console(F, 13, 9); rails(F, 2, 7, down=left)
     ground = np.zeros((F.AH, F.AW), bool)
     for x, y in cells(1, 4, 21, 5) | cells(1, 6, 17, 6) | cells(2, 7, 16, 16): ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True

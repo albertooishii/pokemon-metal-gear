@@ -55,7 +55,7 @@ print(f"piso 1: {n} tiles")
 
 # ------------------------------- la bajada (118) -------------------------------
 F = Floor(19, 16); mc.ride(F)
-F.autos = {c: (EMPTY, (15, 0, 0)) for c in cells(0, 0, 18, 4) | cells(0, 5, 0, 15) | cells(18, 5, 18, 15)}   # (por ahi, la pared que pasa)
+F.autos = {c: (EMPTY, (15, 0, 0)) for c in cells(0, 0, 18, 15) - cells(2, 5, 16, 14)}   # (fuera de la plataforma, la pared que pasa)
 walk = cells(2, 5, 16, 14) - F.blocked
 n = F.save("montacargas_bajada", "Shadow Moses Cargo Elevator Shaft", walk)
 mc.shaft_plane(19).resize((19 * A * 2, 128 * 2), Image.NEAREST).save(PIC + "montacargas_pozo.png")

@@ -8,7 +8,7 @@ module MGAction
   KO_TIME = 30.0
   LABELS = { "Conducto" => "Entrar", "Ascensor" => "Usar", "Puerta del ascensor" => "Abrir", "Boton del ascensor" => "Llamar", "Catre" => "Descansar", "PC" => "Usar",
              "Item" => "Coger", "Vial" => "Coger", "Rejilla" => "Asomarse", "Puerta" => "Abrir",
-             "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Compuerta" => "Abrir", "Caja" => "Abrir", "Muro de cemento" => "Examinar", "Johnny" => "Hablar",
+             "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Compuerta" => "Abrir", "Caja" => "Abrir", "Muro de cemento" => "Examinar", "Johnny" => "Hablar", "Panel del montacargas" => "Activar",
              "Ventana" => "Observar", "Paracaídas" => "Examinar", "Barandilla" => "Saltar", "Soldado muerto" => "Examinar", "Jefe DARPA" => "Examinar", "Baker muerto" => "Examinar",
              "Wolf muerta" => "Examinar" }   # (todo evento que se usa con A lleva su aviso)
   HERE_LABELS = { "Hueco" => "Bajar", "Rejilla del suelo" => "Asomarse" }                            # eventos que se usan desde su propia casilla

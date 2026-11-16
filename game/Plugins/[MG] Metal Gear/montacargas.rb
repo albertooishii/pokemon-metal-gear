@@ -3,10 +3,13 @@
 # plataforma en dos pisos (STOPS; el 1, del piso 1 al 2; el 2, del 2 al 3) y van en los dos sentidos (con la llave PAL se vuelve a subir).
 #   - Su barandilla de delante y la de detras suben y bajan: baldosas de la capa de objetos (Data/mg_cargo.rxdata, tools/montacargas.rb).
 #     Parada, esta bajada la del lado por donde se sube o se baja (arriba, la de delante; abajo, la de detras).
-#   - El panel (depart): sube la barandilla, arranca y Snake pasa a la bajada (el mapa 118: la misma plataforma en medio del pozo, en el
-#     mismo sitio de ella), donde la pared del pozo (Pictures/montacargas_pozo, por debajo de las baldosas: su suelo alli es un autotile
-#     vacio) pasa hacia arriba al bajar y hacia abajo al subir, con el motor y el temblor. El viaje dura TIME (sin contar escenas ni
-#     combates: la emboscada y la llamada de Miller van en eventos de la bajada) y llega al otro piso, donde baja la barandilla.
+#   - El panel ("Activar"; depart): Snake va andando al centro de la plataforma (el autor), sube la barandilla, arranca (el motor suena una
+#     vez) y, a negro, pasa a la bajada (el mapa 118: la misma plataforma en medio del pozo), donde la pared del pozo (Pictures/
+#     montacargas_pozo, por debajo de las baldosas: su suelo alli es un autotile vacio; tambien alrededor de la plataforma) pasa hacia
+#     arriba al bajar y hacia abajo al subir, con el temblor. El viaje dura TIME (sin contar escenas ni combates: la emboscada y la llamada
+#     de Miller van en eventos de la bajada) y, a negro, llega al otro piso, donde baja la barandilla.
+#   - En la bajada del ascensor 2, los cuervos (MGS1): llegan volando desde arriba (crows) y se quedan en la plataforma como salvajes que
+#     se ven (VOE: si tocan a Snake, combate, y se pueden atrapar); sus especies, las del mapa 118 (encounters).
 #   - La primera vez en el piso 1 el ascensor 1 no esta (MGS1: "No ha llegado aun... tendras que esperar"): el pozo, vacio (no se puede
 #     pisar), y al rato (summon, tras la llamada de Otacon) sube desde el fondo (Pictures/montacargas_plataforma, acercandose).
 #   - Si se cae en la bajada (GAME OVER), se vuelve al piso de donde salio, delante del panel.
@@ -22,6 +25,9 @@ module MGCargo
   SW_HERE = 235                                                                # el ascensor 1 ya ha subido al piso 1 (la primera vez no esta)
   WAIT, RISE = 8.0, 4.0                                                        # entonces: lo que tarda en llegar y lo que tarda en subir (s)
   LOWER = 0.6                                                                  # al llegar, lo que tarda en bajar la barandilla
+  CENTER = [7, 5]                                                              # (el centro de la plataforma, desde su esquina: ahi va Snake)
+  FADE = 0.35                                                                  # (lo que tarda en fundirse a negro al ir a la bajada y al llegar)
+  CROWS, CROW_EVERY, CROW_FLY = 3, 4.5, 1.4                                    # cuervos: cuantos a la vez, cada cuanto llega uno y lo que tarda volando
   module_function
 
   def data = (@data ||= (File.exist?("Data/mg_cargo.rxdata") ? load_data("Data/mg_cargo.rxdata") : {}))
@@ -40,28 +46,45 @@ module MGCargo
     x.between?(px, px + SIZE[0] - 1) && y.between?(py, py + SIZE[1] - 1)
   end
 
-  # el panel: sube su barandilla, arranca y (now) pasa a la bajada; si no, la escena sigue en el piso (la emboscada: luego go)
+  # el panel: Snake, al centro de la plataforma; sube su barandilla, arranca y (now) pasa a la bajada; si no, la escena sigue en el piso
+  # (la emboscada: luego go)
   def depart(lift, now: true)
-    here = $game_map.map_id; top, _bot = LINKS[lift]; px, py = STOPS[here][lift]; p = $game_player
-    $PokemonGlobal.mg_cargo = [lift, here == top ? :down : :up, p.x - px, p.y - py, 0.0, [here, p.x, p.y, p.direction]]
+    here = $game_map.map_id; px, py = STOPS[here][lift]; p = $game_player
+    $PokemonGlobal.mg_cargo = [lift, here == LINKS[lift][0] ? :down : :up, *CENTER, 0.0, [here, p.x, p.y, p.direction]]
+    walk_to(px + CENTER[0], py + CENTER[1])
     pbSEPlay("Door enter"); rails(lift, :up); pbWait(0.4)
     pbSEPlay("Elevator moving"); $game_screen.start_shake(2, 25, 8)
     go if now
   end
 
-  def go                                                                       # a la bajada, en el mismo sitio de la plataforma
-    s = state or return
-    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6); pbWait(0.3)
-    transfer(RIDE, RIDE_AT[0] + s[2], RIDE_AT[1] + s[3]); @fade_in = true
+  def walk_to(tx, ty)                                                          # (en la plataforma no hay nada en medio: arriba o abajo y
+    p = $game_player                                                           #   luego a un lado; y de cara)
+    codes = ([ty > p.y ? 1 : 4] * (ty - p.y).abs) + ([tx > p.x ? 3 : 2] * (tx - p.x).abs) + [16]
+    route = RPG::MoveRoute.new; route.repeat = false; route.skippable = false
+    route.list = codes.map { |c| RPG::MoveCommand.new(c) } + [RPG::MoveCommand.new(0)]
+    p.force_move_route(route)
+    while p.move_route_forcing
+      Graphics.update; Input.update; pbUpdateSceneMap
+    end
   end
 
-  def arrive                                                                   # al otro piso: alli, la barandilla baja (setup)
+  def go                                                                       # a la bajada (a negro), con Snake en el mismo sitio de la plataforma
+    s = state or return
+    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 8); pbWait(FADE)
+    transfer(RIDE, RIDE_AT[0] + s[2], RIDE_AT[1] + s[3]); @fade_at = System.uptime + 0.3
+  end
+
+  def arrive                                                                   # al otro piso (a negro: el autor; alli, la barandilla baja: setup)
+    @leaving = System.uptime
+    pbSEStop; pbSEPlay("Elevator end")
+    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 8)
+  end
+
+  def land
     lift, dir, dx, dy = state
     dest = LINKS[lift][dir == :down ? 1 : 0]; px, py = STOPS[dest][lift]
     clear; $PokemonGlobal.mg_cargo_arrival = [dest, lift]
-    pbSEStop; pbSEPlay("Elevator end")
-    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)
-    transfer(dest, px + dx, py + dy); @fade_in = true
+    transfer(dest, px + dx, py + dy); @fade_at = System.uptime + 0.3
   end
 
   def transfer(map, x, y)
@@ -82,8 +105,9 @@ module MGCargo
   def update
     return dispose if !$scene.is_a?(Scene_Map) || !$game_map
     now = System.uptime; dt = [now - (@last || now), 0.1].min; @last = now
-    if @fade_in && !$game_temp.player_transferring
-      $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 10); @fade_in = false
+    if @leaving && now - @leaving >= FADE then @leaving = nil; land end
+    if @fade_at && now >= @fade_at && !$game_temp.player_transferring
+      $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12); @fade_at = nil
     end
     if @lower && now >= @lower[1] && !$game_temp.player_transferring
       rails(@lower[0], :dn); pbSEPlay("Door exit"); @lower = nil
@@ -98,12 +122,48 @@ module MGCargo
     @scroll = (@scroll || 0) + (s ? (s[1] == :down ? 1 : -1) * SPEED * dt : 0)
     @plane.ox = $game_map.display_x / Game_Map::X_SUBPIXELS
     @plane.oy = ($game_map.display_y / Game_Map::Y_SUBPIXELS + @scroll).round % @plane.bitmap.height
-    return if !s
-    if !@hum || now - @hum > 12.0 then pbSEPlay("Elevator moving"); @hum = now end   # (el motor, otra vez al acabarse)
+    return if !s || @leaving
     if (k = (now * 2).to_i) != @shook then @shook = k; $game_screen.start_shake(1, 25, 2) end   # (el temblor del motor)
     free = !pbMapInterpreterRunning? && !$game_temp.in_battle && !$game_temp.player_transferring && !$game_temp.message_window_showing
     s[4] += dt if free
+    crows(now, s) if s[0] == 2 && free
     arrive if free && s[4] >= TIME[s[0]]
+  end
+
+  # los cuervos de la bajada del ascensor 2: cada rato llega uno volando desde arriba (por el pozo) a un sitio libre de la plataforma, lejos
+  # de Snake, y alli se queda como un salvaje mas (VOE: se mueve por la plataforma y, si toca a Snake, combate)
+  def crows(now, s)
+    @crow_t ||= now - CROW_EVERY + 1.5
+    @flights ||= []
+    landed = $game_map.events.values.count { |e| e.is_a?(Game_PokeEvent) }
+    if now - @crow_t >= CROW_EVERY && landed < CROWS && s[4] < TIME[2] - 4 && (spot = crow_spot)
+      @crow_t = now
+      sp, lv = $PokemonEncounters.choose_wild_pokemon(:Cave)
+      if sp
+        $game_map.spawnPokeEvent(*spot, Pokemon.new(sp, lv)); ev = $game_map.events[$game_map.events.keys.max]
+        rx, ry = Game_Map::REAL_RES_X, Game_Map::REAL_RES_Y
+        sx, sy = ev.real_x + (rand(-3..3) * rx), ev.real_y - (8 * ry)
+        ev.mg_fly = true; ev.instance_variable_set(:@real_x, sx); ev.instance_variable_set(:@real_y, sy)
+        @flights << [ev, sx, sy, ev.x * rx, ev.y * ry, now]
+      end
+    end
+    @flights.reject! do |ev, sx, sy, tx, ty, t0|
+      k = [(now - t0) / CROW_FLY, 1].min; e = 1 - ((1 - k)**2)                   # (baja frenando hasta posarse)
+      ev.instance_variable_set(:@real_x, sx + ((tx - sx) * e)); ev.instance_variable_set(:@real_y, sy + ((ty - sy) * e))
+      ev.instance_variable_set(:@direction, (tx - sx).abs > (ty - sy).abs * 0.6 ? (tx > sx ? 6 : 4) : 2)
+      next false if k < 1
+      ev.mg_fly = false; ev.instance_variable_set(:@direction, 2); true
+    end
+  end
+
+  def crow_spot                                                                # (un sitio libre de la plataforma, a 3 casillas de Snake o mas)
+    rx, ry = RIDE_AT; p = $game_player
+    10.times do
+      x, y = rx + rand(SIZE[0]), ry + rand(SIZE[1])
+      next if (x - p.x).abs + (y - p.y).abs < 3 || !$game_map.passable?(x, y, 0) || $game_map.events.values.any? { |e| e.x == x && e.y == y }
+      return [x, y]
+    end
+    nil
   end
 
   def first_arrival(now)                                                       # la primera vez en el piso 1: el pozo vacio y, al rato, sube
@@ -130,7 +190,7 @@ module MGCargo
     dispose_rise
   end
 
-  def dispose_ride = (@plane&.dispose; @plane = nil; @scroll = 0; @hum = nil)
+  def dispose_ride = (@plane&.dispose; @plane = nil; @scroll = 0; @crow_t = nil; @flights = nil)
   def dispose_rise = (@cover&.dispose; @plat&.dispose; @cover = @plat = nil; @rise = nil; @summon_t = nil)
   def dispose = (dispose_ride; dispose_rise)
 end

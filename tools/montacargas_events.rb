@@ -37,19 +37,15 @@ def monta1_events
     self_switch "A", true
   }), page(self_sw: "A")])
   ev[11] = item_ball(11, 2, 5, ":ULTRABALL", 2)                     # (MGS1: municion mientras se espera, a la izquierda)
-  foes = { 20 => [[2, 4], [2, 10], [4, 0]], 21 => [[22, 4], [22, 10], [-4, 0]],   # los cuatro soldados: de donde entran, adonde corren y
-           22 => [[11, 17], [8, 16], [0, -3]], 23 => [[13, 17], [16, 16], [0, -3]] }   #   el salto (por los lados, desde arriba; por abajo, por la
-  foes.each_key { |id| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }   #   puerta del horno)
+  foes = { 20 => [[2, 10], [4, 0]], 21 => [[22, 10], [-4, 0]],      # los cuatro soldados: desde donde saltan a la plataforma (uno por la
+           22 => [[8, 16], [0, -3]], 23 => [[16, 16], [0, -3]] }      #   izquierda, otro por la derecha y dos por abajo: el autor) y el salto
+  foes.each_key { |id| ev[id] = event(id, "Soldado", 0, 0, [page(through: true)]) }
   ride = cmds { script "MGCargo.depart(1)" }
-  ambush = cmds {                                                   # la primera vez: arranca y, nada mas empezar, entran de un salto
+  ambush = cmds {                                                   # la primera vez: Snake va al centro, arranca y, justo entonces, saltan
     script "MGCargo.depart(1, now: false)"
-    script "$PokemonGlobal.mg_entrance = [#{MONTA1}, $game_player.x, $game_player.y, 8]"   # (si cae, aqui otra vez)
-    foes.each { |id, ((x, y), *)| script "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_pesado', #{x}, #{y}, #{y > 10 ? 8 : 2})" }
-    foes.each { |id, (from, to, _)| move_nowait id, [:through_on, [:speed, 5]] + (from[1] < to[1] ? [:down] * (to[1] - from[1]) : [:up] * (from[1] - to[1])) +
-                                                     (from[0] < to[0] ? [:right] * (to[0] - from[0]) : [:left] * (from[0] - to[0])) }
-    wait_moves
-    script "MGScene.alert(#{foes.keys.join(', ')})"; wait 16
-    foes.each { |id, (_, _, (dx, dy))| move_nowait id, [[:jump, dx, dy], dx > 0 ? :turn_right : dx < 0 ? :turn_left : :turn_up] }
+    foes.each { |id, ((x, y), (dx, _))| script "MGScene.show(#{id}, 'trainer_GENOMESOLDIER_pesado', #{x}, #{y}, #{dx > 0 ? 6 : dx < 0 ? 4 : 8})" }
+    script "MGScene.alert(#{foes.keys.join(', ')})"; wait 8
+    foes.each { |id, (_, (dx, dy))| move_nowait id, [:through_on, [:jump, dx, dy]] }
     wait_moves
     wait 10
     script "MGCargo.go"                                             # (y la bajada: alli, los combates)
