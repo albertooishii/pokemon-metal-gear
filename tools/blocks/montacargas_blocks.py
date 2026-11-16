@@ -22,18 +22,19 @@ Image.new("RGBA", (96, 128), (0, 0, 0, 0)).save(OUT + EMPTY + ".png")
 
 def rail_swaps(build, lifts):
     """el mapa con las barandillas como estan al llegar (build(states)) y, de cada ascensor, sus baldosas con su barandilla subida
-    ("l<k>_up_x_y") y bajada ("l<k>_dn_x_y"): las casillas que cambian. lifts: {k: (estado al llegar, nombre del estado en build)}"""
+    ("l<k>_up_x_y") y bajada ("l<k>_dn_x_y"): las casillas que cambian, de la capa de objetos y (fswaps, "l<k>f_...") de la delantera"""
     base = build({})
-    swaps = {}
+    swaps, fswaps = {}, {}
     for k in lifts:
         up = build({k: None})
-        a, b = np.asarray(base.obj), np.asarray(up.obj)
-        for y in range(base.H):
-            for x in range(base.W):
-                sa, sb = a[y * A:(y + 1) * A, x * A:(x + 1) * A], b[y * A:(y + 1) * A, x * A:(x + 1) * A]
-                if not np.array_equal(sa, sb):
-                    swaps[f"l{k}_up_{x}_{y}"] = (x, y, sb.copy()); swaps[f"l{k}_dn_{x}_{y}"] = (x, y, sa.copy())
-    return base, swaps
+        for layer, out, tag in (("obj", swaps, ""), ("front", fswaps, "f")):
+            a, b = np.asarray(getattr(base, layer)), np.asarray(getattr(up, layer))
+            for y in range(base.H):
+                for x in range(base.W):
+                    sa, sb = a[y * A:(y + 1) * A, x * A:(x + 1) * A], b[y * A:(y + 1) * A, x * A:(x + 1) * A]
+                    if not np.array_equal(sa, sb):
+                        out[f"l{k}{tag}_up_{x}_{y}"] = (x, y, sb.copy()); out[f"l{k}{tag}_dn_{x}_{y}"] = (x, y, sa.copy())
+    return base, swaps, fswaps
 
 def flat(F): return mc.flat(F).resize((F.W * A * 2, F.H * A * 2), Image.NEAREST)
 points = {}
@@ -41,9 +42,9 @@ points = {}
 # ------------------------------- piso 1 (117) -------------------------------
 def p1(st):
     F = Floor(25, 19); mc.u_room(F, 1, rail=st.get(1, "front")); F.caps([(0, 0, 0, 17), (24, 24, 0, 17)]); return F
-F, sw = rail_swaps(p1, [1])
+F, sw, fsw = rail_swaps(p1, [1])
 walk = (cells(1, 4, 3, 14) | cells(21, 4, 23, 14) | cells(1, 15, 23, 17) | cells(5, 5, 19, 14)) - F.blocked
-n = F.save("montacargas1", "Shadow Moses Cargo Elevator", walk, swaps=sw)
+n = F.save("montacargas1", "Shadow Moses Cargo Elevator", walk, swaps=sw, fswaps=fsw)
 flat(F).save("work/capturas/montacargas1_mapa.png")
 points["p1"] = {"plat": [5, 5], "console": [17, 7], "exit": [[x, 18] for x in range(10, 15)], "lift_cells": sorted(cells(5, 5, 19, 14))}
 up = p1({1: None}); empty = Floor(25, 19); mc.u_room(empty, 1, lift=False); empty.caps([(0, 0, 0, 17), (24, 24, 0, 17)])
@@ -71,10 +72,10 @@ print(f"bajada: {n} tiles")
 # ------------------------------- piso 2 (119) -------------------------------
 def p2(st):
     F = Floor(46, 19); mc.floor2(F, left=st.get(1, "back"), right=st.get(2, "front")); return F
-F, sw = rail_swaps(p2, [1, 2])
+F, sw, fsw = rail_swaps(p2, [1, 2])
 walk = (cells(1, 6, 17, 8) | cells(18, 6, 21, 7) | cells(2, 9, 16, 18) | cells(22, 4, 24, 14) | cells(42, 4, 44, 14) | cells(22, 15, 44, 17)
         | cells(26, 5, 40, 14)) - F.blocked
-n = F.save("montacargas2", "Shadow Moses Cargo Elevator Stop", walk, swaps=sw)
+n = F.save("montacargas2", "Shadow Moses Cargo Elevator Stop", walk, swaps=sw, fswaps=fsw)
 flat(F).save("work/capturas/montacargas2_mapa.png")
 points["p2"] = {"plat1": [2, 9], "console1": [13, 11], "plat2": [26, 5], "console2": [38, 7]}
 print(f"piso 2: {n} tiles")
@@ -82,9 +83,9 @@ print(f"piso 2: {n} tiles")
 # ------------------------------- piso 3 (120) -------------------------------
 def p3(st):
     F = Floor(23, 21); mc.floor3(F, rail=st.get(2, "back")); return F
-F, sw = rail_swaps(p3, [2])
+F, sw, fsw = rail_swaps(p3, [2])
 walk = (cells(1, 4, 21, 10) | cells(4, 11, 18, 20) | {(12, 3), (13, 3)}) - F.blocked
-n = F.save("montacargas3", "Shadow Moses Cargo Elevator Ice", walk, swaps=sw)
+n = F.save("montacargas3", "Shadow Moses Cargo Elevator Ice", walk, swaps=sw, fswaps=fsw)
 flat(F).save("work/capturas/montacargas3_mapa.png")
 points["p3"] = {"plat": [4, 11], "console": [15, 13], "door": [[12, 3], [13, 3]], "tent": list(mc.TENT_DOOR)}
 print(f"piso 3: {n} tiles")

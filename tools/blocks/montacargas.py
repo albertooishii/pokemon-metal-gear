@@ -149,11 +149,22 @@ def console(F, x, y):
     F.R(X1 - 6, Yb - 24, X1 - 3, Yb - 21, "#e35548")
     F.blocked |= cells(x, y, x + 1, y + 1); F.high |= cells(x, y - 1, x + 1, y - 1)
 
+def front_R(F):
+    """R que pinta en la capa delantera (prioridad 1: tapa a quien esta en su fila, detras de ella)"""
+    d = ImageDraw.Draw(F.front)
+    def R(x0, y0, x1, y1, c):
+        c = F.C(c)
+        if x1 <= x0 or y1 <= y0: return
+        if c[3] == 255: d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=c)
+        else: F.front.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
+    return R
+
 def rails(F, x0, y0, down=None, R=None):
-    """la barandilla de la plataforma: los lados, fijos; delante y detras, salvo la que esta bajada (down: "front" o "back")"""
+    """la barandilla de la plataforma: los lados, fijos; delante y detras, salvo la que esta bajada (down: "front" o "back"). La de delante,
+    en la capa delantera: tapa a Snake si esta detras de ella, en la ultima fila de la plataforma (el autor)"""
     R = R or F.R
     X0, Y0, X1, Y1 = x0 * A, y0 * A, (x0 + PLAT_W) * A, (y0 + PLAT_H) * A
-    h = [(R, X0 + 1, X1 - 1, Y0 + 2)] * (down != "back") + [(R, X0 + 1, X1 - 1, Y1 - 1)] * (down != "front")
+    h = [(R, X0 + 1, X1 - 1, Y0 + 2)] * (down != "back") + [(front_R(F), X0 + 1, X1 - 1, Y1 - 1)] * (down != "front")
     barandilla.fence(h, [(R, X0 + 1, Y0 + 2, Y1 - 1, False), (R, X1 - 5, Y0 + 2, Y1 - 1, False)])
 
 def u_room(F, x0, gate=True, rail="front", lift=True):

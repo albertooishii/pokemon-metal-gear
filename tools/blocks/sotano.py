@@ -539,7 +539,7 @@ class Floor:
         return 1
 
     # =============================== GUARDAR ===============================
-    def save(self, name, tsname, walk, extra_tiles=None, extra=None, rows=None, swaps=None, gswaps=None, width=None):   # rows: (desde, hasta) para guardar solo esas
+    def save(self, name, tsname, walk, extra_tiles=None, extra=None, rows=None, swaps=None, gswaps=None, width=None, fswaps=None):   # rows: (desde, hasta) para guardar solo esas
         # filas como mapa; swaps: {nombre: (x, y, baldosa)}, otra version de la capa de objetos de una casilla (con sus mismos
         # atributos) que pone un evento (p. ej. sin los cables); su id en "extra" (-1: vacia); gswaps, lo mismo con el suelo; width: solo las
         # primeras columnas
@@ -591,6 +591,8 @@ class Floor:
         extra.update({k: add(np.asarray(t), (self.up_bits.get((x, y), 0), 0, BRIDGE) if (x, y) in self.upper else obj_attr(x, y))   # (en el 2F,
                       for k, (x, y, t) in (swaps or {}).items()})                                                                  #   su rejilla)
         extra.update({k: add(np.ascontiguousarray(t), gnd_attr(x, y)) for k, (x, y, t) in (gswaps or {}).items()})
+        extra.update({k: add(np.ascontiguousarray(t), (0, 1, 0)) for k, (x, y, t) in (fswaps or {}).items()})   # (fswaps: lo mismo con la capa
+        #                                                                         delantera, la de prioridad 1: la barandilla de delante del montacargas)
         cols = 8; rows = (len(tiles) + cols - 1) // cols
         ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
         for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))

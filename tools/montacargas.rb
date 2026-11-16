@@ -19,7 +19,9 @@ build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, m
 cargo = {}
 { MONTA1 => "montacargas1", MONTA2 => "montacargas2", MONTA3 => "montacargas3" }.each do |map, name|
   extra = JSON.parse(File.read("work/blocks/#{name}_blocks.json"))["extra"]
-  cargo[map] = extra.group_by { |k, _| k[/^l\d_(up|dn)/] }.transform_values { |kv| kv.map { |k, id| x, y = k.split("_")[2..].map(&:to_i); [x, y, nil, nil, id] } }
+  cargo[map] = extra.select { |k, _| k =~ /^l\df?_(up|dn)_/ }.group_by { |k, _| k.sub(/^(l\d)f/, '\1')[/^l\d_(up|dn)/] }.transform_values do |kv|
+    kv.map { |k, id| x, y = k.split("_")[2..].map(&:to_i); k =~ /^l\df/ ? [x, y, nil, id, nil] : [x, y, nil, nil, id] }   # (las de la capa delantera,
+  end                                                                                                                    #   la 1)
 end
 rx_save("game/Data/mg_cargo.rxdata", cargo)
 puts "montacargas: barandillas de #{cargo.keys.join(', ')}"
