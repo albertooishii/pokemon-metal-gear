@@ -7,12 +7,12 @@
 #   - Piso 2 (119): llega el ascensor 1; el pasillo; la sala en U del ascensor 2, con Voltorb y Electrode enterrados (la Claymore del
 #     original) y un objeto camuflado.
 #   - Piso 3 (120): escarchado; la carpa medica del descanso de antes de Raven (dentro, el mapa 121: la de la Torre B) y la puerta 6 al
-#     almacen de Raven (cerrada por ahora: su mapa aun no existe).
+#     almacen de Raven (mapa 122): la corredera helada, de nivel 6 (MGGate).
 # Los dos montacargas van en los dos sentidos (mas adelante, con la llave PAL, se vuelve a subir).
 require_relative "evlib"
 require_relative "hangar_events"          # item_ball, buried_voltorb, buried_item
 require_relative "torreB_events"          # carpa_events
-MONTA1, MONTA_BAJADA, MONTA2, MONTA3, MONTA_CARPA = 117, 118, 119, 120, 121
+MONTA1, MONTA_BAJADA, MONTA2, MONTA3, MONTA_CARPA, ALMACEN_RAVEN = 117, 118, 119, 120, 121, 122
 MP = JSON.parse(File.read("work/blocks/montacargas_points.json"))
 SW_MONTA_AMBUSH = 233                     # los cuatro soldados del montacargas, vencidos
 SW_MONTA_CROWS = 234                      # la bajada del ascensor 2, hecha (los cuervos y la llamada de Miller)
@@ -128,11 +128,15 @@ end
 def monta3_events
   ev = {}
   cargo_panel(ev, 1, *MP["p3"]["console"], cmds { script "MGCargo.depart(2)" })   # el ascensor 2 (sube al piso 2)
-  closed = cmds { se "MGS doorbuzz"; say "La puerta está cerrada." }   # (el almacen de Raven, aun por hacer)
-  (dl, dy), (dr, _) = MP["p3"]["door"]
-  ev[10] = event(10, "Puerta", dl, dy, [page(graphic: "door_b1_l", list: closed)])
-  ev[11] = event(11, "Puerta", dr, dy, [page(graphic: "door_b1_r", list: closed)])
-  ev[12] = event(12, "Puerta", dr + 1, dy, [page(list: closed)])   # (su lector)
+  # la puerta 6 (la corredera helada, de nivel 6): con A se abre (MGGate) y se pasa al almacen de Raven, abajo, por la misma columna;
+  # desde su lector, por la de la derecha
+  rp = JSON.parse(File.read("work/blocks/almacen_raven_points.json"))
+  buzz = proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." }
+  doors = MP["p3"]["door"].zip(rp["door6"]).map { |(x, y), (rx, _)| [x, y, rx] }
+  (doors + [[doors[-1][0] + 1, doors[-1][1], doors[-1][2]]]).each_with_index do |(x, y, rx), i|
+    ev[10 + i] = event(10 + i, "Puerta", x, y, [page(list: cmds { if_else("pbMGKeycardLevel >= 6", proc {
+      script "MGGate.open"; door_exit ALMACEN_RAVEN, rx, rp["arrive"][1], 8 }, buzz) })])
+  end
   ev[13] = event(13, "Carpa medica", *MP["p3"]["tent"], [page(dir: 8, trigger: 1, list: cmds { door_enter MONTA_CARPA, 4, 7, 8 })])   # el descanso
   ev                                                                #   de antes de Raven (dentro: catre, PC y un Vial extra; mapa 121)
 end

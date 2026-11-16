@@ -84,10 +84,11 @@ print(f"piso 2: {n} tiles")
 def p3(st):
     F = Floor(23, 21); mc.floor3(F, rail=st.get(2, "back")); return F
 F, sw, fsw = rail_swaps(p3, [2])
-walk = (cells(1, 4, 21, 10) | cells(4, 11, 18, 20) | {(12, 3), (13, 3)}) - F.blocked
-n = F.save("montacargas3", "Shadow Moses Cargo Elevator Ice", walk, swaps=sw, fswaps=fsw)
+walk = (cells(1, 4, 21, 10) | cells(4, 11, 18, 20)) - F.blocked
+n = F.save("montacargas3", "Shadow Moses Cargo Elevator Ice", walk, swaps={**sw, **F.gate}, fswaps=fsw)   # (y los fotogramas de la puerta 6)
 flat(F).save("work/capturas/montacargas3_mapa.png")
-points["p3"] = {"plat": [4, 11], "console": [15, 13], "door": [[12, 3], [13, 3]], "tent": list(mc.TENT_DOOR)}
+points["p3"] = {"plat": [4, 11], "console": [15, 13], "door": [[12, 3], [13, 3]], "tent": list(mc.TENT_DOOR),
+                "gate_cells": sorted(cells(11, 1, 14, 3))}
 print(f"piso 3: {n} tiles")
 
 json.dump(points, open(OUT + "montacargas_points.json", "w"))

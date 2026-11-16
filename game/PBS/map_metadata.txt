@@ -694,3 +694,10 @@ Name = Carpa médica
 Outdoor = false
 ShowArea = false
 MapPosition = 0,12,4
+#-------------------------------
+[122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb)
+Name = Almacén frigorífico
+Outdoor = false
+ShowArea = true
+SnapEdges = true
+MapPosition = 0,12,4

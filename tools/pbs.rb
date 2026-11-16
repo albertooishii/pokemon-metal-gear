@@ -308,6 +308,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = false
   MapPosition = 0,12,4
+  #-------------------------------
+  [122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb)
+  Name = Almacén frigorífico
+  Outdoor = false
+  ShowArea = true
+  SnapEdges = true
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

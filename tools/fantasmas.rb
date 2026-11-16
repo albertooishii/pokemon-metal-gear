@@ -42,7 +42,8 @@ GHOSTS = {                           # (solo formas basicas, sin legendarios: es
           [38, 14, :SINISTEA]],      # 34 Hiroyuki Togo (compositor): la sala de las tuberias de vapor, la pared del norte (el vapor de su te)
   117 => [[12, 4, :DREEPY]],         # 35 Satoshi Hirano: el montacargas, arriba: el hueco del norte, hacia abajo (cae en picado)
   119 => [[33, 18, :GOLETT]],        # 36 Motosada Mori (asesor militar): el montacargas, en medio: la pared del sur (el soldado de barro)
-  120 => [[6, 1, :ROTOM]]            # 37 Kazunobu Uehara (programador): el montacargas, abajo: las luces del techo (la electricidad)
+  120 => [[6, 1, :ROTOM]],           # 37 Kazunobu Uehara (programador): el montacargas, abajo: las luces del techo (la electricidad)
+  122 => [[23, 18, :MIMIKYU]]        # 38 So Toyota: el almacen frigorifico, el monton de contenedores del medio (escondido bajo su disfraz)
 }
 GHOST_ID0 = 240
 

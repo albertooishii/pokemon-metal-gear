@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 from sotano import Floor, A, cells, hexc, W_COL, W_LITE, W_DARK
 import horno as hn
 import barandilla
-from compuerta import exit_gap
+from compuerta import exit_gap, gate_swaps, draw_slide_gate
 
 PLAT_W, PLAT_H = 15, 10                                                 # la plataforma (casillas): impar, centrada con la compuerta de 5
 SHAFT = [hexc(c) for c in ("#38434a", "#2c353b", "#20272c", "#151a1e")]   # la pared del pozo, de arriba a abajo
@@ -200,15 +200,17 @@ def side_shaft(F, x, y0, y1, step=28):
     F.R(X0, Y0, X1, Y1, "#1c2227"); F.R(X0 + 6, Y0, X0 + 11, Y1, "#2a3238"); F.R(X0 + 6, Y0, X0 + 7, Y1, "#56646d")
     for yy in range(Y0 + 10, Y1, step): F.R(X0, yy, X1, yy + 4, "#323c43"); F.R(X0, yy, X1, yy + 1, "#6f7d86"); F.R(X0, yy + 4, X1, yy + 6, (6, 8, 10, 160))
 
+def chill(a, k=0.3, dark=24, only=None):
+    """cada color de a (RGB o RGBA), un poco hacia el hielo; menos las luces, lo mas oscuro que dark y, si only, lo que no este en esa mascara"""
+    rgb = a[..., :3].astype(float); mx, mn = rgb.max(-1), rgb.min(-1)
+    keep = ((mx > 190) & (mx - mn > 70)) | (mx < dark)
+    if only is not None: keep |= ~only
+    a[..., :3] = np.where(keep[..., None], rgb, rgb * (1 - k) + np.array(ICE[1]) * k).astype(np.uint8)
+
 def frost(F, walk, k=0.3, seed=11):
-    """todo escarchado (el piso 3): cada color, un poco hacia el hielo (menos las luces), escarcha a parches en el suelo (walk) y
-    carambanos bajo la viga"""
-    def chill(a):
-        rgb = a[..., :3].astype(float); mx, mn = rgb.max(-1), rgb.min(-1)
-        lit = ((mx > 190) & (mx - mn > 70)) | (mx < 24)                     # (las luces y lo negro de fuera y del pozo, como estan)
-        out = rgb * (1 - k) + np.array(ICE[1]) * k
-        a[..., :3] = np.where(lit[..., None], rgb, out).astype(np.uint8)
-    chill(F.G); o = np.asarray(F.obj).copy(); chill(o); F.obj = Image.fromarray(o, "RGBA"); F.d = ImageDraw.Draw(F.obj)
+    """todo escarchado (el piso 3): cada color, un poco hacia el hielo (menos las luces y lo negro de fuera y del pozo), escarcha a
+    parches en el suelo (walk) y carambanos bajo la viga"""
+    chill(F.G, k); o = np.asarray(F.obj).copy(); chill(o, k); F.obj = Image.fromarray(o, "RGBA"); F.d = ImageDraw.Draw(F.obj)
     r = np.random.default_rng(seed)
     for x, y in sorted(walk):
         for _ in range(int(r.integers(0, 3))):
@@ -220,6 +222,24 @@ def frost(F, walk, k=0.3, seed=11):
         F.R(xx, 4, xx + 2, 6, ICE[0]); F.R(xx, 6, xx + 1, 4 + L, ICE[1]); F.R(xx, 4 + L, xx + 1, 5 + L, ICE[2])
         xx += int(r.integers(4, 11))
     F.R(0, 0, F.AW, 2, ICE[0]); F.R(0, 2, F.AW, 4, ICE[1])                 # (la escarcha en el canto)
+
+def iced(F, paint):
+    """lo que pinta paint en la capa de objetos de F, escarchado como lo de alrededor (frost), menos lo oscuro (los huecos de las puertas)"""
+    before = np.asarray(F.obj).copy(); paint()
+    a = np.asarray(F.obj).copy(); chill(a, dark=70, only=(a != before).any(-1)); F.obj.paste(Image.fromarray(a, "RGBA"), (0, 0))
+
+def icy_gate(F, x, yb, floor=("#3b454a", "#56616a", "#2f383d")):
+    """la puerta corredera del montacargas (la del alto horno, draw_slide_gate) a 2 casillas (x, x+1; su pie en la fila yb), helada como el
+    piso 3 (el autor: las puertas 6 y 7 del almacen de Raven): escarchada menos su hueco oscuro, carambanos bajo el dintel y su lector de
+    tarjeta a la derecha. La deja cerrada en F (despues de frost) y da sus fotogramas abriendose (gate_swaps, para MGGate)"""
+    h = 34
+    def draw(R, d, C, cx0, cx1, cy1, k, fl):
+        iced(F, lambda: (draw_slide_gate(R, d, C, cx0, cx1, cy1, k, fl, h=h), F.reader(cx1 + 5, cy1 - h)))
+        xx, r = cx0 - 5, np.random.default_rng(x * 31 + yb)
+        while xx < cx1 + 5:
+            L = int(r.integers(1, 4)); R(xx, cy1 - h - 1, xx + 1, cy1 - h - 1 + L, ICE[1]); R(xx, cy1 - h - 1 + L, xx + 1, cy1 - h + L, ICE[2])
+            xx += int(r.integers(4, 9))
+    return gate_swaps(F, x * A, (x + 2) * A, (yb + 1) * A, cells(x - 1, yb - 2, x + 2, yb), floor, draw=draw)
 
 def ride(F):
     """la bajada (19 x 15 casillas): la plataforma, con toda su barandilla subida, abajo del todo; alrededor, la pared del pozo, que pasa
@@ -267,14 +287,12 @@ def shaft_plane(W, unit=128):
     return im
 
 def floor3(F, rail="back"):
-    """el piso 3 (23 x 21 casillas; el radar de referencias/montacargas_piso3_mgs1.webp): arriba, la sala ancha con la puerta 6 doble (algo a
-    la derecha), dos cajas de acero a la derecha, una encima de otra, y a la izquierda la carpa medica del descanso y una caja; abajo, mas estrecha (las paredes entran
+    """el piso 3 (23 x 21 casillas; el radar de referencias/montacargas_piso3_mgs1.webp): arriba, la sala ancha con la puerta 6 (la corredera
+    helada, algo a la derecha), dos cajas de acero a la derecha, una encima de otra, y a la izquierda la carpa medica del descanso y una caja; abajo, mas estrecha (las paredes entran
     3 a cada lado), el pozo con la plataforma, que llega con la barandilla de detras bajada; todo escarchado, menos la plataforma"""
     walk = cells(1, 4, 21, 10)
     F.paint(walk, hn.blue(hn.FLOOR))
     F.face(0, 22, 3, "steel", top=False, rows=4)
-    F.door_gaps([(12, 3), (13, 3)])
-    F.R(14 * A + 4, 2 * A + 2, 14 * A + 10, 2 * A + 12, "#26323e"); F.R(14 * A + 5, 2 * A + 4, 14 * A + 9, 2 * A + 6, "#e35548")   # el lector
     F.caps([(0, 0, 4, 10), (22, 22, 4, 10), (0, 2, 11, 11), (20, 22, 11, 11), (2, 2, 12, 20), (20, 20, 12, 20)])   # (fuera, negro)
     from caja import metal_crate
     for cx, cy in CRATES3:
@@ -289,14 +307,11 @@ def floor3(F, rail="back"):
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
     pit(F, cells(3, 11, 3, 20) | cells(19, 11, 19, 20), 2, 11)          # (debajo de la plataforma, nada: el mapa acaba en ella)
     frost(F, walk)                                                      # (la plataforma, despues: es la misma que llega de arriba, sin
+    F.gate = icy_gate(F, 12, 3)                                         #   escarcha: el autor; la puerta 6, la corredera helada)
     platform(F, 4, 11); console(F, 15, 13); rails(F, 4, 11, down=rail)  #   escarcha: el autor)
     ground = np.zeros((F.AH, F.AW), bool)
     for x, y in walk | cells(4, 11, 18, 20): ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
     barandilla.cast(lambda: F.obj, ground)
-    def leaf(name, x):                                                  # (las hojas de la puerta 6, como las pondran sus eventos)
-        fr = Image.open(f"game/Graphics/Characters/{name}.png").convert("RGBA"); fr = fr.crop((0, 0, fr.width // 4, fr.height // 4))
-        fr = fr.resize((fr.width // 2, fr.height // 2), Image.NEAREST); F.obj.alpha_composite(fr, (x * A + 8 - fr.width // 2, 4 * A - fr.height))
-    leaf("door_b1_l", 12); leaf("door_b1_r", 13)
 
 def wall_lamps(F, xs, Y):
     """lamparitas en la pared (MGS1, la sala del piso 2: un tubo vertical en su caja), en las x (px) y a la altura Y; con su luz alrededor"""

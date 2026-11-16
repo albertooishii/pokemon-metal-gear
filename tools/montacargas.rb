@@ -24,4 +24,5 @@ cargo = {}
   end                                                                                                                    #   la 1)
 end
 rx_save("game/Data/mg_cargo.rxdata", cargo)
+save_gate(MONTA3, gate_frames("work/blocks/montacargas3_blocks.json", MP["p3"]["gate_cells"]))   # la puerta 6 del piso 3 (MGGate)
 puts "montacargas: barandillas de #{cargo.keys.join(', ')}"
