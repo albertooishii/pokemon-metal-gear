@@ -19,7 +19,9 @@ class Game_Event
     return z - 1 if @event.name == "Plataforma"
     return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
     return z + 1 if @event.name == "Respaldo"                                # el respaldo de una silla tapa a quien se sienta en ella
-    return z + (2 * Game_Map::TILE_HEIGHT) if @character_name == "anderson_sit"   # el Jefe DARPA, sentado sobre su catre (no debajo)
+    return z + (2 * Game_Map::TILE_HEIGHT) if %w[anderson_sit anderson_down].include?(@character_name) && !@mg_dragged   # el Jefe DARPA,
+    #                                                                         sentado sobre su catre o caido junto a el, por encima (no debajo); a
+    #                                                                         rastras (MGScene.drag), no: lo tapa quien tira de el
     return 1 if @event.name == "Charco"                                      # en el suelo, bajo los personajes (la mancha de Otacon)
     return 1 if @event.name == "Sombra"                                      # (la sombra de la grua del alto horno, en la cornisa: grua.rb)
     return z + 1 if @event.name == "Grua"                                    # (su caja, por delante de quien pasa por debajo)
@@ -315,25 +317,31 @@ module MGScene
     pbSEPlay("Battle damage normal")
   end
   def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
-  # alguien que arrastra un cuerpo andando de espaldas (Raven se lleva al falso Jefe DARPA de la celda): va por path de cara al cuerpo, que
-  # le sigue por donde ha pasado el (y por las casillas que les separan al empezar), a la misma distancia
+  # alguien que arrastra un cuerpo andando de espaldas (Raven se lleva al falso Jefe DARPA de la celda): primero tira de el hasta tenerlo a
+  # su lado; luego va por path de cara al cuerpo, que le sigue pegado, por la casilla que el deja (tapado por el: drag lo marca, screen_z)
   def drag(id, body_id, path, speed = 3)
     e = ev(id); b = ev(body_id); return if !e || !b
-    trail = []; x, y = b.x, b.y
-    (x += e.x <=> x; y += e.y <=> y; trail << [x, y]) until [x, y] == [e.x, e.y]
+    step = ->(c, (x, y)) { c.move_generic(x > c.x ? 6 : x < c.x ? 4 : y > c.y ? 2 : 8) }
+    wait = -> { (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving? || b.moving? }
     fix = ->(v) { e.instance_variable_set(:@direction_fix, v) }
     old = [e.through, b.through, e.instance_variable_get(:@direction_fix), e.move_speed, b.move_speed]
-    e.through = b.through = true; e.move_speed = b.move_speed = speed
+    e.through = b.through = true; e.move_speed = b.move_speed = speed; b.instance_variable_set(:@mg_dragged, true)
+    (step.(b, [b.x + (e.x <=> b.x), b.y + (e.y <=> b.y)]); wait.()) while (e.x - b.x).abs + (e.y - b.y).abs > 1   # (el tiron)
     path.each do |tx, ty|
       d = tx > e.x ? 6 : tx < e.x ? 4 : ty > e.y ? 2 : 8
       fix.(false); e.turn_generic(10 - d); fix.(true)                       # (de cara al cuerpo, de espaldas a donde va)
-      e.move_generic(d); trail << [tx, ty]
-      bx, by = trail.shift
-      b.move_generic(bx > b.x ? 6 : bx < b.x ? 4 : by > b.y ? 2 : 8) if [bx, by] != [b.x, b.y]
-      (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving? || b.moving?
+      prev = [e.x, e.y]; step.(e, [tx, ty]); step.(b, prev); wait.()
     end
   ensure
     (e.through, b.through, f, e.move_speed, b.move_speed = old; fix.(f)) if old
+  end
+  # alguien que se retuerce (el Jefe DARPA, al morir): tiembla secs segundos
+  def tremble(id, secs = 1.6)
+    e = ev(id) or return
+    t0 = System.uptime
+    (e.x_offset = rand(-2..2); Graphics.update; Input.update; pbUpdateSceneMap) while System.uptime - t0 < secs
+  ensure
+    e.x_offset = 0 if e
   end
   # el "!" de siempre sobre quien ve a Snake (el de los guardias: sigilo.rb), con el sonido de alerta
   def alert(*ids)

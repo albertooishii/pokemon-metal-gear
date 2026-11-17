@@ -143,7 +143,7 @@ def raven_flash
     script "MGZoom.at(13.5, 5, 2); MGFlash.wash(true, 30, tone: MGFlash::SEPIA_LIGHT)"; wait 40   # (de blanco, al tono de los recuerdos: el claro, el B1 es claro)
     script "e = $game_map.events[#{JEFE}]; e.instance_variable_set(:@character_name, 'anderson'); e.turn_right"   # se levanta
     move JEFE, [:right]
-    script "$game_screen.start_shake(5, 12, 20)"; wait 34                 # (el ataque al corazon)
+    script "$game_screen.start_shake(3, 12, 40); pbSEPlay('Battle damage normal', 50, 60); MGScene.tremble(#{JEFE}, 1.8)"   # (el ataque al corazon: se retuerce)
     script "MGScene.hide(#{JEFE}); MGScene.show(#{CUERPO}, 'anderson_down', 13, 5, 2); pbSEPlay('Battle damage normal')"; wait 40   # (se desploma)
     move -1, [:down, :left, :left, :turn_up]                            # Snake se acerca: debajo de el, mirandole
     wait 20
