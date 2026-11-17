@@ -67,7 +67,7 @@ def b1_events
                                                      page(switch: SW_CUERPO_FUERA)])
   ev[25] = jefe_escena
   ev[RAVEN_FLASH] = raven_flash
-  ev[RAVEN_ACTOR] = event(RAVEN_ACTOR, "Raven (delante)", 0, 0, [page])           # (sin atravesar: entra por la puerta de la celda)
+  ev[RAVEN_ACTOR] = event(RAVEN_ACTOR, "Raven", 0, 0, [page])           # (sin atravesar: entra por la puerta de la celda)
   fuga_events(ev)
   ev[28] = event(28, "Meryl", MERYL_X, 5, [page(graphic: "meryl_situp", dir: 2, through: true, step_anime: true, speed: 2), page(switch: SW_MUJER)])   # en su catre, haciendo abdominales (flashback.rb: en ropa interior en el easter egg)
   # el guardia del bloque de celdas (MGS1: Johnny, el resfriado del lavabo): de guardia, quieto delante de las celdas y sin combate
@@ -153,14 +153,14 @@ def raven_flash
     script "p = $game_player; p.transparent = p.through = true; MGScene.show(#{RAVEN_ACTOR}, 'raven', 16, 10, 8); MGScene.show(#{CUERPO}, 'anderson_down', 13, 5, 2)"
     script "MGZoom.at(14.5, 7.5, 2); MGFlash.wash(true, 24, tone: MGFlash::SEPIA_LIGHT)"; wait 30
     se "Door enter"; move CELL_A_DOOR_ID, OPEN_LEAF                     # (llega Raven y se abre la celda)
-    script "MGScene.walk(#{RAVEN_ACTOR}, 14, 5, 4)"                       # (entra y se pone a su lado, mirandolo)
+    script "MGScene.walk(#{RAVEN_ACTOR}, 14, 5, 4); MGScene.front(#{RAVEN_ACTOR}, true)"   # (entra y se pone a su lado, mirandolo, por delante)
     script "MGZoom.at(13.5, 5.5, 3)"; wait 20
     script "$game_screen.start_flash(Color.new(255, 255, 255, 160), 10); e = $game_map.events[#{CUERPO}]; MGScene.pose(e, 'octopus_down') if pbResolveBitmap('Graphics/Characters/octopus_down')"
     wait 40                                                               # (le quita la mascara)
     say "Raven: Un maestro del disfraz. Se hacía pasar por los demás hasta en la sangre: se inyectó la del Jefe DARPA."
     # (corte: ya tirando de el, en la columna de la puerta, a lo largo y con la cabeza hacia ella: el giro, sobre sus pies, y centrado)
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 8)"; wait 10
-    script "r = $game_map.events[#{RAVEN_ACTOR}]; r.moveto(16, 7); r.turn_up; MGScene.show(#{CUERPO}, pbResolveBitmap('Graphics/Characters/octopus_down') ? 'octopus_down' : 'anderson_down', 16, 6, 2); MGScene.rotate(#{CUERPO}, 90, 24, -16); MGZoom.at(16, 8, 2)"
+    script "MGScene.front(#{RAVEN_ACTOR}, false); r = $game_map.events[#{RAVEN_ACTOR}]; r.moveto(16, 7); r.turn_up; MGScene.show(#{CUERPO}, pbResolveBitmap('Graphics/Characters/octopus_down') ? 'octopus_down' : 'anderson_down', 16, 6, 2); MGScene.rotate(#{CUERPO}, 90, 24, -16); MGZoom.at(16, 8, 2)"
     script "MGFlash.wash(true, 10, tone: MGFlash::SEPIA_LIGHT)"; wait 12
     script "MGScene.drag(#{RAVEN_ACTOR}, #{CUERPO}, #{(8..12).map { |y| [16, y] }.inspect})"   # (y se lo lleva a rastras, recto hacia la puerta, saliendo de espaldas)
     script "MGScene.rotate(#{CUERPO}, 0); MGScene.hide(#{RAVEN_ACTOR}); MGScene.hide(#{CUERPO})"

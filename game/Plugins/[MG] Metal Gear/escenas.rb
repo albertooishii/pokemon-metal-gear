@@ -19,7 +19,8 @@ class Game_Event
     return z - 1 if @event.name == "Plataforma"
     return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
     return z + 1 if @event.name == "Respaldo"                                # el respaldo de una silla tapa a quien se sienta en ella
-    return z + 3 if @event.name.end_with?("(delante)")                      # por delante de quien esta tumbado a su lado (Raven, junto al Jefe DARPA)
+    return z + 3 if @mg_front                                               # por delante de quien esta tumbado a su lado (Raven, junto al Jefe DARPA:
+    #                                                                         solo mientras, MGScene.front; si no, andando se le veia sobre los muros)
     return z + 2 if @character_name.start_with?("anderson", "octopus")      # el Jefe DARPA (y sin la mascara: octopus_down), por encima de su catre (sus baldosas, justo por encima
     #                                                                         de su fila: sentado, al levantarse y caido) y debajo de quien esta en la de abajo
     return 1 if @event.name == "Charco"                                      # en el suelo, bajo los personajes (la mancha de Otacon)
@@ -317,6 +318,7 @@ module MGScene
     pbSEPlay("Battle damage normal")
   end
   def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
+  def front(id, on) = ev(id)&.instance_variable_set(:@mg_front, on)      # (por delante de quien esta tumbado a su lado: screen_z)
   # alguien que arrastra un cuerpo andando de espaldas (Raven se lleva al falso Jefe DARPA de la celda), a tirones y con el sonido de
   # Fuerza de Pokemon: primero tira de el hasta tenerlo a su lado; luego va por path de cara al cuerpo, que le sigue pegado por la casilla
   # que el deja (tapado por el)

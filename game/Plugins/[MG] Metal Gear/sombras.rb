@@ -20,7 +20,8 @@ module MGShadows
       next if !ch
       seen[ch.object_id] = true
       s = (@ground[ch.object_id] ||= Sprite.new(spr.viewport))
-      s.visible = ch.character_name =~ CASTERS && !(ch.is_a?(Game_Event) && ch.name == "Charco") && spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0 && !MGBehind.covered?(ch) ? true : false
+      s.visible = ch.character_name =~ CASTERS && !(ch.is_a?(Game_Event) && ch.name == "Charco") && spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0 && !MGBehind.covered?(ch) &&
+                  !ch.instance_variable_get(:@always_on_top) ? true : false   # (ni lo que va por encima de todo: los Pokemon cuervo posados sobre Raven)
       next if !s.visible
       shape = ch.character_name.include?("crouch") ? PRONE[ch.direction] : STAND
       if !shape.equal?(@shape[ch.object_id])                         # (al tumbarse o al girarse)
