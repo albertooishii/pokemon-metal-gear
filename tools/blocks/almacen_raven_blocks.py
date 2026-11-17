@@ -5,6 +5,7 @@ ellos en las dos direcciones; arriba, la pared escarchada (con sus lamparas) y l
 la puerta 6 vista desde dentro (su hueco, como la salida del piso 1 del montacargas), por la que se llega del piso 3. Todo escarchado.
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/almacen_raven_blocks.py"""
 import sys, json
+import numpy as np
 sys.path.insert(0, "tools/blocks")
 from PIL import Image
 from sotano import Floor, A, cells, OUT
@@ -37,6 +38,19 @@ F.blocked |= back; walk -= back                        #   fila, la de arriba de
 import contenedor_girado as cg
 from PIL import ImageDraw
 spots, holes = [], {}
+def hidden_behind(ang, X1, Y1, around):
+    """las casillas de around en las que alguien de pie, detras del contenedor caido (girado ang, con el centro de su base en X1, Y1 px),
+    queda tapado hasta la cabeza: mas de un cuarto de ella (sus 10 px de arriba, en lo que ocupa Snake: 12 de ancho y 28 de alto)"""
+    al = np.asarray(cg.draw(ang))[..., 3] == 255                         # (solo el contenedor: no su sombra)
+    O = 4 * A                                                           # (margen: los de los bordes se salen un poco del mapa)
+    M = np.zeros(((H * A) + (2 * O), (W * A) + (2 * O)), bool); sx0, sy0 = X1 - cg.CX + O, Y1 - cg.CY + O
+    M[sy0:sy0 + cg.S, sx0:sx0 + cg.S] = al
+    out = []
+    for cx, cy in sorted(around):
+        bot = (cy + 1) * A + O; lx = (cx * A) + O
+        if bot - O >= Y1 + 22: continue                                 # (delante de el: se le dibuja encima, raven.rb)
+        if M[bot - 28:bot - 18, lx + 2:lx + 14].mean() > 0.25: out.append([cx, cy])
+    return out
 for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS):
     for i in (0, 1):
         T = Floor(W, H); T.obj = F.obj.copy(); T.obj.paste((0, 0, 0, 0), (x * A, y * A, (x + 6) * A, (y + 6) * A)); T.d = ImageDraw.Draw(T.obj)
@@ -52,6 +66,9 @@ for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS):
                                 if any(cg.inside((cx * A + 8 + dx, cy * A + 8 + dy), fp) for dx in (-4, 0, 4) for dy in (-4, 0, 4))],
                       "hole": [[cx, y + 4] for cx in range(x + 3 * i, x + 3 * i + 3)],
                       "tiles": [[cx, cy] for cx, cy in sorted(cells(x, y, x + 5, y + 5))]})
+        sp = spots[-1]; behind = hidden_behind(ang, X1, Y1, cells(x - 1, y + 4, x + 6, y + 8))   # (como en los montones: por detras, solo
+        sp["cells"] += [c for c in behind if c not in sp["cells"]]                              #   donde se le ve la cabeza entera)
+        sp["hole"] = [c for c in sp["hole"] if c not in behind]
 n = F.save("almacen_raven", "Shadow Moses Cold Storage", walk, swaps={**gate, **holes})
 mc.flat(F).resize((W * A * 2, H * A * 2), Image.NEAREST).save("work/capturas/almacen_raven_mapa.png")
 c0, c1 = DX // A, (DX1 - 1) // A                       # (las columnas que toca: las de las medias casillas, solo para darle a A en la 7;
