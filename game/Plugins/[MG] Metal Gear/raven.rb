@@ -14,10 +14,11 @@
 #   - el francotirador: con un Pokemon que lleve el Telescopio o tenga Francotirador (MGWolfDuel.shooter), al principio de un pasillo
 #     (en el hueco entre el ultimo monton y la pared, mirando a lo largo: snipe_zone) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
 #     y B la quita. Raven sigue a lo suyo: si ve a Snake, le dispara.
-# Cada golpe le aturde un momento (sin que se le pueda dar otra vez) y, furioso, empuja el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
+# Cada golpe, furioso y sin pararse, corre a empujar el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
 # y corta ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
-# sin salida, y tira MAX_FALLEN como mucho (el autor: que no se quede atascado); despues huye a esconderse lejos y, al rato, vuelve a por el
-# (retreating?). De debajo del que cae sale una racion, de las del rapel,
+# sin salida (el autor: que no se quede atascado; como solo caen en los pasillos de lado a lado, en un cruce no hay mas de dos); despues
+# huye corriendo a esconderse lejos y, al rato, vuelve a por el (retreating?). Desde el golpe hasta que se esconde, ni dispara ni se le
+# puede dar (guarded?: el autor, si no, se le daba una y otra vez desde lejos). De debajo del que cae sale una racion, de las del rapel,
 # que cura al momento al pisarla (MGRappel.eat_ration; su casilla, la del pasillo mas cerca, donde se ve: tools/blocks/almacen_raven_blocks.py). Las baldosas del hueco y lo que tapa cada uno: Data/mg_raven.rxdata (tools/almacen_raven.rb); el contenedor girando,
 # Graphics/Pictures/raven_contenedor (tools/contenedor_girado.py). Sin vida, el combate (la pagina B de su escena), con sus
 # Pokemon a la mitad. Arriba, las barras de MGS1; Duel; las puertas, bloqueadas (MGBossLock).
@@ -31,7 +32,6 @@ module MGRaven
   AIM = 0.7..1.1                                  # lo que tarda en disparar desde que le ve
   COOL = 1.6                                      # entre dos rafagas
   HUNT = 8.0                                      # lo que tarda en olvidar donde le vio
-  STUN = 2.5
   HIT = 1.0 / 6
   C4_NEAR = 2
   FUEL = 15.0                                     # el recorrido del Pokemon electrico
@@ -77,7 +77,7 @@ module MGRaven
     if $game_switches && !$game_switches[SW_DONE]                          # (la escena vuelve a empezar la pelea)
       %w[A B].each { |c| $game_self_switches[[MAP, SCENE_EV, c]] = false }
     end
-    @on = false; @aim = @burst = @scope = @push = @retreat = nil; @path = nil; @seen = nil; @stun_until = 0; @shove = false
+    @on = false; @aim = @burst = @scope = @push = @retreat = nil; @path = nil; @seen = nil; @shove = false
     MGCharge.clear(@charges ||= [])
     (@fallen || []).each { |f| f[:spr].dispose }; @fallen = []
     (@rations || []).each { |q| q[:spr].dispose }; @rations = []
@@ -201,10 +201,10 @@ module MGRaven
   def raven_tick
     r = raven
     follow
-    return if now < @stun_until || r.moving?
+    return if r.moving? || r.jumping?                                      # (el saltito del golpe)
     return firing if @burst
     return aiming if @aim
-    if now >= @next_shot && !fleeing? && (t = target)                     # le ve: se para, le apunta y su Mamoswine se le pone al lado
+    if now >= @next_shot && !guarded? && (t = target)                     # le ve: se para, le apunta y su Mamoswine se le pone al lado
       xy = t == :runner ? [$game_player.x, $game_player.y] : snake_xy
       @aim = { who: t, at: now + rand(AIM) }; face(r, xy); to_front(xy)
       return
@@ -354,7 +354,8 @@ module MGRaven
     @retreat = nil; raven.move_speed = SPEED
     false
   end
-  def fleeing? = retreating? && !@retreat[:in]
+  # desde el golpe hasta que se esconde (con el contenedor y huyendo), ni dispara ni se le puede dar
+  def guarded? = !!(@shove || @push || (@retreat && !@retreat[:in]))
   def retreat_goal
     sx, sy = snake_xy; r = raven
     far = crosses.select { |x, y| (x - sx).abs + (y - sy).abs >= FAR }
@@ -399,18 +400,16 @@ module MGRaven
   end
 
   #-----------------------------------------------------------------------------
-  # un golpe (dmg: lo que quita, en golpes): aturdido un momento y, furioso, empuja un contenedor (sin vida, el combate)
+  # un golpe (dmg: lo que quita, en golpes): furioso, sin pararse, corre a empujar un contenedor y a esconderse (sin vida, el combate)
   def wound(dmg = 1)
-    return if now < @stun_until                                            # (aturdido por el golpe de antes: no se le puede dar otra vez)
+    return if guarded?                                                     # (hasta que se esconde, no se le puede dar otra vez)
     @hits += dmg; bars
     pbSEPlay("Battle damage super"); $game_screen.start_shake(6, 12, 10); MGRumble.pulse(250, 0.7)
-    r = raven; r.jump(0, 0)
-    @aim = @burst = nil; @path = nil; @stun_until = now + STUN
+    r = raven; r.jump(0, 0); r.move_speed = RUN
+    @aim = @burst = nil; @path = nil
     return finish if @hits >= HITS
-    @shove = @fallen.size + (@push ? 1 : 0) < MAX_FALLEN                    # (los que ya ha tirado, como mucho MAX_FALLEN)
-    @retreat = {}; @goal = nil                                             # (y luego, a esconderse)
+    @shove = true; @retreat = {}; @goal = nil                              # (el contenedor, si queda alguno que pueda tirar; luego, a esconderse)
   end
-  MAX_FALLEN = 3
 
   def finish                                                               # (sus Pokemon, a la mitad: on_trainer_load, abajo)
     @on = false; @bars&.hide; MGCharge.clear(@charges)
@@ -552,10 +551,10 @@ module MGRaven
   end
 
   #-----------------------------------------------------------------------------
-  # pegado a Raven (Snake o el Pokemon enviado, quieto; no mientras se recupera del golpe de antes): con A, un golpe o la descarga
+  # pegado a Raven (Snake o el Pokemon enviado, quieto; no mientras huye del golpe de antes): con A, un golpe o la descarga
   def close?
     p = $game_player; r = raven
-    active? && !p.moving? && !@push && now >= @stun_until && (p.x - r.x).abs + (p.y - r.y).abs == 1
+    active? && !p.moving? && !guarded? && (p.x - r.x).abs + (p.y - r.y).abs == 1
   end
   def strike
     p = $game_player; r = raven
