@@ -80,6 +80,38 @@ module MGRaven
 
   def bars = (@bars ||= MGBars.new).boss(active?, "RAVEN", 1 - (hits / HITS.to_f))   # (barras.rb)
 
+  #-----------------------------------------------------------------------------
+  # sus escenas (tools/almacen_raven_events.rb): la llegada, con Raven de pie sobre el monton de delante de la puerta 6 y su Mamoswine
+  # abajo; su salto al suelo, y los dos se van por el pasillo antes de empezar; tras el combate, en negro, Raven herido con Snake delante
+  PERCH, MATE_AT, LAND, AWAY = [23, 24], [20, 28], [19, 28], [[18, 22], [18, 21]]
+  def stage_arrival
+    r = raven; r.moveto(*PERCH); r.turn_down; r.instance_variable_set(:@always_on_top, true)   # (encima de la tapa del monton)
+    m = mate; m.moveto(*MATE_AT); m.turn_right
+  end
+  def leap
+    r = raven; r.jump(LAND[0] - r.x, LAND[1] - r.y)
+    pbWait(0.05) while r.jumping?
+    r.instance_variable_set(:@always_on_top, false); $game_screen.start_shake(4, 12, 8); pbSEPlay("Rock Smash", 70, 60)
+    MGDetour.run(mate, *AWAY[1], 4); MGDetour.run(r, *AWAY[0], 4)
+    pbWait(0.05) while [r, mate].any?(&:move_route_forcing)
+  end
+  def stage_death
+    MGFade.fade_out                                                         # (fundido.rb vuelve solo)
+    r = raven; mate.transparent = true; r.turn_down
+    p = $game_player
+    spot = [[0, 1], [-1, 0], [1, 0], [0, -1]].map { |dx, dy| [r.x + dx, r.y + dy] }.find { |x, y| $game_map.passable?(x, y, 0) }
+    p.moveto(*spot) if spot
+    p.turn_generic(r.x > p.x ? 6 : r.x < p.x ? 4 : r.y > p.y ? 2 : 8); r.turn_toward_player
+    p.center(p.x, p.y)
+  end
+  # los Pokemon cuervo se lo llevan: graznidos y, en negro, ya no esta
+  def crows_take
+    %i[MURKROW HONCHKROW MURKROW MURKROW].each_with_index { |sp, i| Pokemon.play_cry(sp, 0, 70, 90 + (i * 6)); pbWait(0.35) }
+    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16); pbWait(0.6)
+    MGScene.hide(RAVEN_EV); %i[HONCHKROW MURKROW].each { |sp| Pokemon.play_cry(sp, 0, 55, 85); pbWait(0.4) }
+    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.6)
+  end
+
   def fallen_cell?(x, y) = (@fallen || []).any? { |f| f[:cells].include?([x, y]) }
   def hole_cell?(x, y) = (@fallen || []).any? { |f| f[:hole].include?([x, y]) }
 
