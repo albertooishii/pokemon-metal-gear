@@ -177,7 +177,7 @@ module MGRaven
     MGFade.fade_out if !back                                                # (fundido.rb vuelve solo)
     r = raven; mate.transparent = true; r.moveto(*END_AT); r.turn_down; r.transparent = false
     MGScene.pose(r, "raven_sentado") if pbResolveBitmap("Graphics/Characters/raven_sentado")
-    MGScene.show(BLOOD_EV, "mancha_ketchup", r.x, r.y, 8)                  # (la mas grande)
+    MGScene.show(BLOOD_EV, "mancha_ketchup", r.x, r.y + 1, 8)              # (la mas grande, a sus pies: en su casilla quedaba sobre la puerta)
     perch(true) if back
     p = $game_player
     spot = [[0, 1], [-1, 0], [1, 0], [0, -1]].map { |dx, dy| [r.x + dx, r.y + dy] }.find { |x, y| $game_map.passable?(x, y, 0) }
@@ -194,11 +194,23 @@ module MGRaven
     crow_cry; MGFly.go({ PERCH_EV => [r.x, r.y] }, 1.4, arc: 0.6); crow_cry
     $game_map.events[PERCH_EV].turn_left
   end
-  # los Pokemon cuervo se lo llevan: graznidos y, en negro, ya no esta (ni el del hombro)
+  # mientras se despide (sus ultimas frases), van llegando Pokemon cuervo, de dos en dos, y se le posan encima hasta taparle (k: la tanda)
+  COVER = [[-14, -6], [14, -8], [-8, -30], [12, -34], [0, -18], [-18, -24]]   # (donde se le posan, en px)
+  def gather(k)
+    r = raven; ids = CROWS.keys[k * 2, 2]
+    ids.each_with_index do |id, i|
+      MGScene.show(id, "Followers/#{CROWS[id]}", r.x + (i == 0 ? -6 : 6), r.y - 7, i == 0 ? 6 : 4)
+      e = $game_map.events[id]; e.x_offset, e.y_offset = COVER[(k * 2) + i]
+    end
+    crow_cry; MGFly.go(ids.to_h { |id| [id, [r.x, r.y]] }, 1.2, arc: 0.5); crow_cry
+  end
+  # los Pokemon cuervo se lo llevan: graznidos y, en negro, ya no esta (ni los cuervos; queda su sangre)
   def crows_take
     %i[MURKROW HONCHKROW MURKROW MURKROW].each_with_index { |sp, i| Pokemon.play_cry(sp, 0, 70, 90 + (i * 6)); pbWait(0.35) }
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16); pbWait(0.6)
-    MGScene.hide(RAVEN_EV); MGScene.hide(PERCH_EV); %i[HONCHKROW MURKROW].each { |sp| Pokemon.play_cry(sp, 0, 55, 85); pbWait(0.4) }
+    MGScene.hide(RAVEN_EV); MGScene.hide(PERCH_EV)
+    CROWS.each_key { |id| MGScene.hide(id); e = $game_map.events[id]; e.x_offset = e.y_offset = 0 }
+    %i[HONCHKROW MURKROW].each { |sp| Pokemon.play_cry(sp, 0, 55, 85); pbWait(0.4) }
     $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.6)
   end
 

@@ -158,7 +158,7 @@ def raven_flash
     wait 40                                                               # (le quita la mascara)
     say "Raven: Un maestro del disfraz. Se hacía pasar por los demás hasta en la sangre: se inyectó la del Jefe DARPA."
     script "MGZoom.at(14.5, 7.5, 2)"
-    script "MGScene.drag(#{RAVEN_ACTOR}, #{CUERPO}, #{(5..12).map { |y| [16, y] }.inspect})"   # (y se lo lleva a rastras, saliendo de espaldas)
+    script "MGScene.drag(#{RAVEN_ACTOR}, #{CUERPO}, #{(5..12).map { |y| [16, y] }.inspect}, turn: 90)"   # (y se lo lleva a rastras, saliendo de espaldas)
     script "MGScene.hide(#{RAVEN_ACTOR}); MGScene.hide(#{CUERPO})"
     se "Door exit"; move CELL_A_DOOR_ID, CLOSE_LEAF                     # (la celda, otra vez cerrada)
     say "Raven: Pero al Ángel de la Muerte no pudo engañarle."

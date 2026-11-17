@@ -19,9 +19,8 @@ class Game_Event
     return z - 1 if @event.name == "Plataforma"
     return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
     return z + 1 if @event.name == "Respaldo"                                # el respaldo de una silla tapa a quien se sienta en ella
-    return z + (2 * Game_Map::TILE_HEIGHT) if %w[anderson_sit anderson_down].include?(@character_name) && !@mg_dragged   # el Jefe DARPA,
-    #                                                                         sentado sobre su catre o caido junto a el, por encima (no debajo); a
-    #                                                                         rastras (MGScene.drag), no: lo tapa quien tira de el
+    return z + 2 if @character_name.start_with?("anderson")                 # el Jefe DARPA, por encima de su catre (sus baldosas, justo por encima
+    #                                                                         de su fila: sentado, al levantarse y caido) y debajo de quien esta en la de abajo
     return 1 if @event.name == "Charco"                                      # en el suelo, bajo los personajes (la mancha de Otacon)
     return 1 if @event.name == "Sombra"                                      # (la sombra de la grua del alto horno, en la cornisa: grua.rb)
     return z + 1 if @event.name == "Grua"                                    # (su caja, por delante de quien pasa por debajo)
@@ -317,23 +316,34 @@ module MGScene
     pbSEPlay("Battle damage normal")
   end
   def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
-  # alguien que arrastra un cuerpo andando de espaldas (Raven se lleva al falso Jefe DARPA de la celda): primero tira de el hasta tenerlo a
-  # su lado; luego va por path de cara al cuerpo, que le sigue pegado, por la casilla que el deja (tapado por el: drag lo marca, screen_z)
-  def drag(id, body_id, path, speed = 3)
+  # alguien que arrastra un cuerpo andando de espaldas (Raven se lleva al falso Jefe DARPA de la celda), a tirones y con el sonido de
+  # arrastre (como Snake en el pasillo: tugs, evlib): primero tira de el hasta tenerlo a su lado; luego va por path de cara al cuerpo, que le
+  # sigue pegado por la casilla que el deja (tapado por el). turn: al ir en vertical, el cuerpo girado esos grados (90: la cabeza, si la
+  # tiene a la izquierda, hacia abajo; con su desplazamiento, en su casilla)
+  def sprite_of(c) = $scene.spriteset&.instance_variable_get(:@character_sprites)&.find { |s| s.character == c }
+  def drag(id, body_id, path, speed = 4, turn: nil)
     e = ev(id); b = ev(body_id); return if !e || !b
     step = ->(c, (x, y)) { c.move_generic(x > c.x ? 6 : x < c.x ? 4 : y > c.y ? 2 : 8) }
-    wait = -> { (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving? || b.moving? }
+    tug = lambda do                                                         # (un tiron: el paso, rapido, y un momento quietos)
+      pbSEPlay("MGS arrastre", 80, 92 + rand(17))
+      (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving? || b.moving?
+      t0 = System.uptime; (Graphics.update; Input.update; pbUpdateSceneMap) while System.uptime - t0 < 0.22
+    end
     fix = ->(v) { e.instance_variable_set(:@direction_fix, v) }
     old = [e.through, b.through, e.instance_variable_get(:@direction_fix), e.move_speed, b.move_speed]
-    e.through = b.through = true; e.move_speed = b.move_speed = speed; b.instance_variable_set(:@mg_dragged, true)
-    (step.(b, [b.x + (e.x <=> b.x), b.y + (e.y <=> b.y)]); wait.()) while (e.x - b.x).abs + (e.y - b.y).abs > 1   # (el tiron)
+    e.through = b.through = true; e.move_speed = b.move_speed = speed
+    (step.(b, [b.x + (e.x <=> b.x), b.y + (e.y <=> b.y)]); tug.()) while (e.x - b.x).abs + (e.y - b.y).abs > 1   # (el tiron)
     path.each do |tx, ty|
       d = tx > e.x ? 6 : tx < e.x ? 4 : ty > e.y ? 2 : 8
       fix.(false); e.turn_generic(10 - d); fix.(true)                       # (de cara al cuerpo, de espaldas a donde va)
-      prev = [e.x, e.y]; step.(e, [tx, ty]); step.(b, prev); wait.()
+      if turn && [2, 8].include?(d) && (s = sprite_of(b)) && s.angle != turn
+        s.angle = turn; b.x_offset = 12; b.y_offset = -16                   # (girado, centrado en su casilla)
+      end
+      prev = [e.x, e.y]; step.(e, [tx, ty]); step.(b, prev); tug.()
     end
   ensure
     (e.through, b.through, f, e.move_speed, b.move_speed = old; fix.(f)) if old
+    (sprite_of(b)&.angle = 0; b.x_offset = b.y_offset = 0) if turn && b
   end
   # alguien que se retuerce (el Jefe DARPA, al morir): tiembla secs segundos
   def tremble(id, secs = 1.6)

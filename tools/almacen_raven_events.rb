@@ -97,8 +97,11 @@ def almacen_raven_events
     say "Snake: ¿El Ángel de la Muerte? ¿Y para qué tanto lío haciéndose pasar por el Jefe?"
     say "Raven: Ja, ja, ja... Hasta aquí llega mi pista. El resto del enigma tendrás que resolverlo tú."
     say "Raven: En la naturaleza, ninguna matanza dura para siempre: todas tienen un final. Pero tú eres diferente."
+    script "MGRaven.gather(0)"; wait 8                                    # (se despide: le van tapando los Pokemon cuervo)
     say "Snake: ¿Qué quieres decir?"
+    script "MGRaven.gather(1)"; wait 8
     say "Raven: Tu camino no tiene final. Está cubierto de enemigos caídos, y sus almas te perseguirán siempre. Nunca encontrarás la paz."
+    script "MGRaven.gather(2)"; wait 8
     say "Raven: ¡Escucha, Snake! ¡Mi espíritu te estará observando!"
     script "MGRaven.crows_take"; wait 20
     say "En el suelo, donde estaba Raven, ha quedado algo."
