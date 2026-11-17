@@ -808,6 +808,12 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       60,MURKROW,36,38
       30,CORVISQUIRE,36,38
       10,HONCHKROW,39
+  #-------------------------------
+  [120] # Cargo Elevator Bottom (piso 3: los mismos cuervos que en la bajada, el autor; llegan volando por donde se ve, MGCargo.crows)
+  Cave,10
+      60,MURKROW,36,38
+      30,CORVISQUIRE,36,38
+      10,HONCHKROW,39
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas

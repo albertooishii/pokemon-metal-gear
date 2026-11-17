@@ -1,11 +1,12 @@
 # Eventos del almacen frigorifico de Vulcan Raven (mapa 122; MGS1, cap. 21), de tools/blocks/almacen_raven_blocks.py:
 #   - Abajo, la puerta 6 desde dentro (su hueco): se sale pulsando abajo, al piso 3 del montacargas (su corredera, abierta, se cierra tras el).
 #   - Arriba, la puerta 7 (la corredera helada, MGGate): de nivel 7, la tarjeta que da Raven al morir; cerrada hasta que exista lo de detras.
-#   - Los objetos del original (municion -> Ultra Ball, raciones -> Hiperpocion). Los C4, la llegada de Raven, su minijuego y su combate,
-#     por hacer (boceto: work/planos/almacen_raven_plano.py).
+#   - Los objetos del original (municion -> Ultra Ball, raciones -> Hiperpocion). La llegada de Raven (con los cuervos que rodean a Snake),
+#     su minijuego (raven.rb), su combate y su muerte: abajo (boceto del mapa: work/planos/almacen_raven_plano.py).
 require_relative "montacargas_events"
 RP = JSON.parse(File.read("work/blocks/almacen_raven_points.json"))
 RAVEN_EV, RAVEN_SCENE, RAVEN_STAND, RAVEN_MATE = 30, 31, 32, 33   # (los de raven.rb: MGRaven)
+RAVEN_CROWS, RAVEN_SHOULDER = (34..39).to_a, 40               # (los cuervos de su llegada: MGRaven::CROWS y SHOULDER_EV)
 SW_RAVEN_DONE = 236                                       # Raven, vencido
 RAVEN_TO_MONTA = door_cols(RP["door6"].map(&:first), MP["p3"]["door"].map(&:first))   # (cada columna de la puerta 6 con la del piso 3)
 
@@ -26,21 +27,45 @@ def almacen_raven_events
   ev[RAVEN_EV] = event(RAVEN_EV, "Raven", 24, 5, [page(graphic: "raven", dir: 2), page(switch: SW_RAVEN_DONE)])
   ev[RAVEN_STAND] = event(RAVEN_STAND, "Snake", 0, 0, [page(through: true)])
   ev[RAVEN_MATE] = event(RAVEN_MATE, "Mamoswine", 25, 5, [page(graphic: "Followers/MAMOSWINE", dir: 2, through: true), page(switch: SW_RAVEN_DONE)])   # (su ametralladora)
-  # la pelea. La llegada (la primera vez; su D: visto): Raven sobre el monton de delante de la puerta, su Mamoswine abajo, los Pokemon cuervo
-  # graznando; su charla (con nuestras palabras: el tanque del Canon, aqui lucha con su fuerza y la de Mamoswine, los cuervos esperan al que
-  # caiga), salta al suelo y se van por el pasillo: el minijuego (MGRaven). Tras un GAME OVER, sin la charla. Con los seis golpes (su B), el
+  RAVEN_CROWS.each { |id| ev[id] = event(id, "Cuervo", 0, 0, [page(through: true, on_top: true, step_anime: true)]) }   # (su grafico, en la escena)
+  ev[RAVEN_SHOULDER] = event(RAVEN_SHOULDER, "Cuervo offset(10,-30)", 0, 0, [page(through: true, on_top: true, step_anime: true)])   # (en el hombro de Snake)
+  # la pelea. La llegada (la primera vez; su D: visto), la de MGS1 (cap. 21; todo lo que se cuenta, con nuestras palabras y alguna frase
+  # mitica tal cual): los Pokemon cuervo rodean a Snake (de cerca) y se van; Raven, sobre el monton de delante de la puerta con su Mamoswine,
+  # le da la bienvenida; lo del tanque del Canon; saltan al suelo; el cuervo en el hombro de Snake, la marca de la muerte y sus antepasados
+  # comunes (la vista distorsionada); la Olimpiada Esquimal-India y el tiron de orejas; "la violencia no es deporte"; y se van por el pasillo:
+  # el minijuego (MGRaven). Tras un GAME OVER, sin la charla. Sin vida (su B), el
   # combate; ganado, su muerte: herido, el Jefe DARPA era Decoy Octopus, nada es lo que parece, la tarjeta de nivel 7, los Pokemon cuervo se
   # lo llevan; queda la MT89 Ida y vuelta. Y la cura del equipo (MGS1)
   arrival = proc {
-    script "MGRaven.stage_arrival"; wait 10
-    script "Pokemon.play_cry(:MURKROW, 0, 70, 95)"; wait 18; script "Pokemon.play_cry(:HONCHKROW, 0, 60, 90)"; wait 24
-    say "Raven: Te esperaba, Snake. Los Pokémon cuervo me dijeron que vendrías."
-    say "Snake: Raven... Creí que te habías quedado en el Cañón con tu tanque."
-    say "Raven: Aquel tanque era un juguete. Aquí, entre el hielo, lucharé como mis antepasados: con mi propia fuerza... y con la de Mamoswine."
-    say "Snake: ¿Y esos cuervos?"
-    say "Raven: Ellos solo miran. Esperan para llevarse al que caiga hoy. Veremos a cuál de los dos eligen."
-    say "Raven: ¡Basta de palabras! ¡Que empiece la caza!"
-    script "MGRaven.leap"
+    script "MGRaven.stage_arrival"
+    script "MGRaven.swarm"; wait 6; script "MGRaven.scatter"; wait 16
+    say "Raven: ¡Bienvenido, kasak! Tu camino termina aquí. ¿Verdad que sí, amigos míos?"
+    script "MGRaven.crow_cry"; wait 8; script "MGRaven.crow_cry"; wait 14
+    say "Raven: ¿Los oyes? Están de acuerdo. Y tú te has atrevido a pelear contra ellos..."
+    say "Raven: Todos creen que los cuervos viven de la carroña, pero se equivocan. Lo que hacen es devolver a la naturaleza lo que al mundo ya le sobra."
+    say "Raven: Y, de vez en cuando, se lanzan sobre algún zorro malherido."
+    say "Snake: Así que eras tú el del tanque del Cañón. Con ese tamaño, ahí dentro no debías de caber."
+    say "Raven: ¡Ja, ja, ja, ja! Aquello no fue una batalla de verdad."
+    script "MGRaven.leap"; wait 10
+    say "Raven: Mis cuervos y yo solo queríamos saber qué clase de hombre eres. Y ya tienen su respuesta: para ellos, eres un verdadero guerrero."
+    script "MGRaven.shoulder"; wait 10
+    whisper "Snake", "¿Estoy alucinando...? No... No puedo moverme..."
+    script "MGRaven.peck"; wait 10
+    say "Raven: El Cuervo te ha puesto la marca de la muerte."
+    say "Raven: Por tus venas corre sangre de Oriente... Veo antepasados que llegaron de las llanuras secas de Mongolia."
+    say "Raven: Los inuit y los japoneses somos de la misma familia. Tú y yo tenemos muchos abuelos en común."
+    say "Snake: Puede ser, pero en mi familia no hay ningún cuervo."
+    say "Raven: Te lo tomas a broma, pero el cuervo y la serpiente nunca se han llevado bien. No importa: serás un rival digno."
+    script "MGRaven.unshoulder"; wait 10
+    say "Raven: Tú también vives en Alaska. ¿Conoces la Olimpiada Mundial Esquimal-India?"
+    say "Snake: La conozco. Seguro que en la prueba de comer muktuk no tienes rival."
+    say "Raven: Ja, ja... Aciertas. Pero hay otra en la que también destaco: el tirón de orejas."
+    say "Raven: Dos rivales se tiran de las orejas el uno al otro mientras aguantan un frío terrible. Pone a prueba el cuerpo... y el espíritu."
+    say "Snake: ¿Y ahora quieres tirarme de las orejas?"
+    say "Raven: De otra manera, pero con el mismo espíritu. ¡Alégrate, Snake! Será una batalla gloriosa."
+    say "Snake: Esto no tiene nada de glorioso. Es un asesinato. ¡La violencia no es deporte!"
+    say "Raven: ¡Ya veremos si hay hierro en tus palabras!"
+    script "MGRaven.away"
   }
   death = proc {
     script "MGRaven.stage_death"; wait 30

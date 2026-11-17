@@ -620,12 +620,12 @@ module MGWarp
   module_function
 
   def on? = !!@spr && !@spr.disposed?
-  def on
+  def on(tint = Color.new(110, 50, 160, 70))                           # (tint: el de Mantis, morado; otro, p. ej. la alucinacion de Raven)
     return if on?
     w, h = Graphics.width, Graphics.height
     @vp = Viewport.new(0, 0, w, h); @vp.z = 99_998
     @spr = Sprite.new(@vp); @spr.ox = w / 2; @spr.x = w / 2; @spr.zoom_x = 1.04   # (algo mas ancha: las ondas no dejan ver los bordes)
-    @spr.wave_amp = 5; @spr.wave_length = 96; @spr.wave_speed = 600; @spr.color = Color.new(110, 50, 160, 70)
+    @spr.wave_amp = 5; @spr.wave_length = 96; @spr.wave_speed = 600; @spr.color = tint
     @wins = []
   end
 

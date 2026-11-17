@@ -88,17 +88,63 @@ module MGRaven
   def bars = (@bars ||= MGBars.new).boss(active?, "RAVEN", 1 - (hits / HITS.to_f))   # (barras.rb)
 
   #-----------------------------------------------------------------------------
-  # sus escenas (tools/almacen_raven_events.rb): la llegada, con Raven de pie sobre el monton de delante de la puerta 6 y su Mamoswine
-  # abajo; su salto al suelo, y los dos se van por el pasillo antes de empezar; tras el combate, en negro, Raven herido con Snake delante
-  PERCH, MATE_AT, LAND, AWAY = [23, 24], [20, 28], [19, 28], [[18, 22], [18, 21]]
-  def stage_arrival
-    r = raven; r.moveto(*PERCH); r.turn_down; r.instance_variable_set(:@always_on_top, true)   # (encima de la tapa del monton)
-    m = mate; m.moveto(*MATE_AT); m.turn_right
+  # sus escenas (tools/almacen_raven_events.rb). La llegada (MGS1): al entrar, los Pokemon cuervo rodean a Snake, de cerca (swarm: con el
+  # zoom, solo el y ellos) y se van (scatter); entonces se ve a Raven de pie sobre el monton de delante de la puerta 6, con su Mamoswine al
+  # lado, y los dos saltan al suelo (leap); su tatuaje brilla y un cuervo se le posa a Snake en el hombro, que no puede moverse, con la
+  # vista distorsionada como con Mantis (shoulder, MGWarp de mantis.rb), y le marca la cara (peck) hasta que se va (unshoulder); tras la
+  # charla, los dos se van por el pasillo (away) y empieza la pelea. Tras el combate, en negro, Raven herido con Snake delante
+  PERCH, MATE_PERCH, LAND, MATE_LAND, AWAY = [23, 24], [25, 24], [23, 28], [25, 28], [[18, 22], [18, 21]]
+  CROWS = { 34 => :MURKROW, 35 => :MURKROW, 36 => :CORVISQUIRE, 37 => :MURKROW, 38 => :HONCHKROW, 39 => :MURKROW }   # (los del corro)
+  SHOULDER_EV = 40                                                          # (el del hombro)
+  RING = [[-2, 0], [-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]]             # el corro, alrededor de Snake (lo que se ve con el zoom)
+  HALLUCINATION = Color.new(40, 50, 90, 80)                                 # (el tinte de la vista distorsionada: el de los cuervos)
+
+  def stage_arrival                                                         # (los dos, encima de la tapa del monton)
+    [[raven, PERCH], [mate, MATE_PERCH]].each { |e, xy| e.moveto(*xy); e.turn_down; e.instance_variable_set(:@always_on_top, true) }
+  end
+  def crow_cry = Pokemon.play_cry(CROWS.values.sample, 0, rand(55..80), rand(88..112))
+  def swarm
+    p = $game_player; ids = CROWS.keys
+    ids.each_with_index { |id, i| MGScene.show(id, "Followers/#{CROWS[id]}", p.x + (RING[i][0] * 3), p.y - 8) }
+    MGZoom.at(p.x + 0.5, p.y, 3)
+    ring = ->(k) { ids.each_with_index.to_h { |id, i| dx, dy = RING[(i + k) % RING.size]; [id, [p.x + dx, p.y + dy]] } }
+    pbSEPlay("Anim/PRSFX- Gust", 80); crow_cry
+    MGFly.go(ring.(0), 1.0, arc: 0.4)
+    1.upto(6) { |k| crow_cry if k.odd?; pbSEPlay("Anim/PRSFX- Wing Attack#{1 + (k % 2)}", 50) if k.even?; MGFly.go(ring.(k), 0.4, arc: 0.3) }
+  end
+  def scatter
+    p = $game_player; crow_cry; pbSEPlay("Anim/PRSFX- Gust", 70)
+    MGFly.go(CROWS.keys.each_with_index.to_h { |id, i| [id, [p.x + (RING[i][0] * 4), p.y - 10]] }, 1.0, arc: 0.5)
+    CROWS.each_key { |id| MGScene.hide(id) }
+    MGZoom.off
   end
   def leap
-    r = raven; r.jump(LAND[0] - r.x, LAND[1] - r.y)
-    pbWait(0.05) while r.jumping?
-    r.instance_variable_set(:@always_on_top, false); $game_screen.start_shake(4, 12, 8); pbSEPlay("Rock Smash", 70, 60)
+    r = raven; m = mate
+    [[r, LAND], [m, MATE_LAND]].each { |e, (x, y)| e.jump(x - e.x, y - e.y) }
+    pbWait(0.05) while r.jumping? || m.jumping?
+    [r, m].each { |e| e.instance_variable_set(:@always_on_top, false) }
+    $game_screen.start_shake(4, 12, 8); pbSEPlay("Rock Smash", 70, 60); Pokemon.play_cry(:MAMOSWINE, 0, 60)
+  end
+  def shoulder
+    p = $game_player
+    pbSEPlay("Saint6", 70, 60); $game_screen.start_flash(Color.new(120, 140, 210, 170), 14)   # (su tatuaje brilla)
+    MGWarp.on(HALLUCINATION)
+    MGScene.show(SHOULDER_EV, "Followers/MURKROW", p.x + 4, p.y - 7)
+    crow_cry; MGFly.go({ SHOULDER_EV => [p.x, p.y] }, 1.1, arc: 0.6)
+    $game_map.events[SHOULDER_EV].turn_generic(p.direction)
+  end
+  def peck                                                                  # (le hace una herida en la mejilla)
+    c = $game_map.events[SHOULDER_EV]; c.jump(0, 0)
+    pbSEPlay("Anim/PRSFX- Peck", 80); $game_screen.start_flash(Color.new(200, 30, 30, 120), 8)
+    pbWait(0.05) while c.jumping?
+  end
+  def unshoulder
+    p = $game_player; crow_cry
+    MGFly.go({ SHOULDER_EV => [p.x - 4, p.y - 9] }, 1.0, arc: 0.5); MGScene.hide(SHOULDER_EV)
+    MGWarp.off
+  end
+  def away
+    r = raven
     MGDetour.run(mate, *AWAY[1], 4); MGDetour.run(r, *AWAY[0], 4)
     pbWait(0.05) while [r, mate].any?(&:move_route_forcing)
   end

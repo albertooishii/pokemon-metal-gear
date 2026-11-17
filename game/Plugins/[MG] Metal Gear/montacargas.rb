@@ -10,7 +10,7 @@
 #     de Miller van en eventos de la bajada) y, a negro, llega al otro piso, donde baja la barandilla.
 #   - En la bajada del ascensor 2, los cuervos (MGS1), tras la llamada de Miller: llegan volando desde arriba (crows), graznando, y se quedan
 #     en la plataforma como salvajes que se ven (VOE: si tocan a Snake, combate, y se pueden atrapar); de vez en cuando se oyen otros por el
-#     fondo (MGHowls, noche.rb); sus especies, las del mapa 118 (encounters).
+#     fondo (MGHowls, noche.rb); sus especies, las del mapa 118 (encounters). En el piso 3, igual (el autor), por donde se ve, con las del 120.
 #   - La primera vez en el piso 1 el ascensor 1 no esta (MGS1: "No ha llegado aun... tendras que esperar"): el pozo, vacio (no se puede
 #     pisar), y al rato (summon, tras la llamada de Otacon) sube desde el fondo (Pictures/montacargas_plataforma, acercandose).
 #   - Si se cae en la bajada (GAME OVER), se vuelve al piso de donde salio, delante del panel.
@@ -117,6 +117,7 @@ module MGCargo
       rails(@lower[0], :dn); pbSEPlay("Door exit"); @lower = nil
     end
     $game_map.map_id == RIDE ? ride(now, dt) : (dispose_ride; first_arrival(now))
+    crows(now) if $game_map.map_id == P3 && !pbMapInterpreterRunning? && !$game_temp.in_battle && !$game_temp.player_transferring && !$game_temp.message_window_showing
   end
 
   def ride(now, dt)
@@ -130,17 +131,18 @@ module MGCargo
     if (k = (now * 2).to_i) != @shook then @shook = k; $game_screen.start_shake(1, 25, 2) end   # (el temblor del motor)
     free = !pbMapInterpreterRunning? && !$game_temp.in_battle && !$game_temp.player_transferring && !$game_temp.message_window_showing
     s[4] += dt if free
-    crows(now, s) if s[0] == 2 && free && $game_switches[SW_MILLER]
+    crows(now, s[4] < TIME[2] - 4) if s[0] == 2 && free && $game_switches[SW_MILLER]
     arrive if free && s[4] >= TIME[s[0]]
   end
 
-  # los cuervos de la bajada del ascensor 2: cada rato llega uno volando desde arriba (por el pozo) a un sitio libre de la plataforma, lejos
-  # de Snake, y alli se queda como un salvaje mas (VOE: se mueve por la plataforma y, si toca a Snake, combate)
-  def crows(now, s)
+  # los cuervos de la bajada del ascensor 2 (y del piso 3): cada rato llega uno volando desde arriba (por el pozo) a un sitio libre, lejos
+  # de Snake, y alli se queda como un salvaje mas (VOE: se mueve por ahi y, si toca a Snake, combate). spawn: si pueden llegar mas
+  def crows(now, spawn = true)
+    (@crow_map = $game_map.map_id; @crow_t = @flights = nil) if @crow_map != $game_map.map_id   # (otro mapa: los de antes ya no estan)
     @crow_t ||= now - CROW_EVERY + 1.5
     @flights ||= []
     landed = $game_map.events.values.count { |e| e.is_a?(Game_PokeEvent) }
-    if now - @crow_t >= CROW_EVERY && landed < CROWS && s[4] < TIME[2] - 4 && (spot = crow_spot)
+    if spawn && now - @crow_t >= CROW_EVERY && landed < CROWS && (spot = crow_spot)
       @crow_t = now
       sp, lv = $PokemonEncounters.choose_wild_pokemon(:Cave)
       if sp
@@ -164,11 +166,12 @@ module MGCargo
     end
   end
 
-  def crow_spot                                                                # (un sitio libre de la plataforma, a 3 casillas de Snake o mas)
-    rx, ry = RIDE_AT; p = $game_player
+  def crow_spot                                                                # (un sitio libre de la plataforma, o del piso 3 por donde se ve,
+    p = $game_player                                                           #   a 3 casillas de Snake o mas)
+    x0, y0, w, h = $game_map.map_id == RIDE ? [*RIDE_AT, *SIZE] : [p.x - 7, p.y - 5, 15, 11]
     10.times do
-      x, y = rx + rand(SIZE[0]), ry + rand(SIZE[1])
-      next if (x - p.x).abs + (y - p.y).abs < 3 || !$game_map.passable?(x, y, 0) || $game_map.events.values.any? { |e| e.x == x && e.y == y }
+      x, y = x0 + rand(w), y0 + rand(h)
+      next if !$game_map.valid?(x, y) || (x - p.x).abs + (y - p.y).abs < 3 || !$game_map.passable?(x, y, 0) || $game_map.events.values.any? { |e| e.x == x && e.y == y }
       return [x, y]
     end
     nil
@@ -204,7 +207,7 @@ module MGCargo
     dispose_rise
   end
 
-  def dispose_ride = (@plane&.dispose; @plane = nil; @scroll = 0; @crow_t = nil; @flights = nil)
+  def dispose_ride = (@plane&.dispose; @plane = nil; @scroll = 0)
   def dispose_rise = (@cover&.dispose; @plat&.dispose; @cover = @plat = nil; @rise = nil; @summon_t = nil)
   def dispose = (dispose_ride; dispose_rise)
 end
