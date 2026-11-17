@@ -140,7 +140,7 @@ def raven_flash
     # como en su escena (jefe_escena): el Jefe, sentado en el catre; Snake, donde cayo, mirandole; la celda, aun cerrada
     script "MGRaven.no_signpost; MGScene.show(#{JEFE}, 'anderson_sit', 12, 5, 2); MGScene.hide(#{CUERPO}); MGScene.hide(#{RAVEN_ACTOR})"
     script "p = $game_player; p.moveto(15, 5); p.turn_left"; move_nowait CELL_A_DOOR_ID, [:turn_down]
-    script "MGZoom.at(13.5, 5, 2); MGFlash.wash(true, 30, tone: MGFlash::SEPIA_LIGHT)"; wait 40   # (de blanco, al tono de los recuerdos: el claro, el B1 es claro)
+    script "MGZoom.at(13.5, 5, 2); MGFlash.wash(true, 0, tone: MGFlash::SEPIA_LIGHT)"; wait 40   # (y vuelve de blanco solo: fundido.rb)   # (de blanco, al tono de los recuerdos: el claro, el B1 es claro)
     script "e = $game_map.events[#{JEFE}]; e.instance_variable_set(:@character_name, 'anderson'); e.turn_right"   # se levanta
     move JEFE, [:right]
     script "$game_screen.start_shake(3, 12, 40); pbSEPlay('Battle damage normal', 50, 60); MGScene.tremble(#{JEFE}, 1.8)"   # (el ataque al corazon: se retuerce)
@@ -149,20 +149,24 @@ def raven_flash
     wait 20
     say "Raven: ...no era el Jefe DARPA. Era Decoy Octopus, de FOX-HOUND."
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 16)"; wait 18   # (otra escena: la misma celda, despues, cerrada)
-    script "p = $game_player; p.transparent = p.through = true; MGScene.show(#{RAVEN_ACTOR}, 'raven', 16, 10, 8)"
+    # (despues, la misma celda: el cuerpo, donde cayo)
+    script "p = $game_player; p.transparent = p.through = true; MGScene.show(#{RAVEN_ACTOR}, 'raven', 16, 10, 8); MGScene.show(#{CUERPO}, 'anderson_down', 13, 5, 2)"
     script "MGZoom.at(14.5, 7.5, 2); MGFlash.wash(true, 24, tone: MGFlash::SEPIA_LIGHT)"; wait 30
     se "Door enter"; move CELL_A_DOOR_ID, OPEN_LEAF                     # (llega Raven y se abre la celda)
-    script "MGScene.walk(#{RAVEN_ACTOR}, 15, 5, 4)"                       # (entra y se pone a su lado, mirandolo: delante, lo tapaba)
+    script "MGScene.walk(#{RAVEN_ACTOR}, 15, 5, 4)"                       # (entra y se pone a su lado, mirandolo)
     script "MGZoom.at(14, 5.5, 3)"; wait 20
     script "$game_screen.start_flash(Color.new(255, 255, 255, 160), 10); e = $game_map.events[#{CUERPO}]; MGScene.pose(e, 'octopus_down') if pbResolveBitmap('Graphics/Characters/octopus_down')"
     wait 40                                                               # (le quita la mascara)
     say "Raven: Un maestro del disfraz. Se hacía pasar por los demás hasta en la sangre: se inyectó la del Jefe DARPA."
-    script "MGZoom.at(14.5, 7.5, 2)"
-    script "MGScene.drag(#{RAVEN_ACTOR}, #{CUERPO}, #{(5..12).map { |y| [16, y] }.inspect}, turn: 90)"   # (y se lo lleva a rastras, saliendo de espaldas)
-    script "MGScene.hide(#{RAVEN_ACTOR}); MGScene.hide(#{CUERPO})"
+    # (corte: ya tirando de el, en la columna de la puerta, a lo largo y con la cabeza hacia ella: el giro, sobre sus pies, y centrado)
+    script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 8)"; wait 10
+    script "r = $game_map.events[#{RAVEN_ACTOR}]; r.moveto(16, 7); r.turn_up; MGScene.show(#{CUERPO}, 'anderson_down', 16, 6, 2); MGScene.rotate(#{CUERPO}, 90, 24, -16); MGZoom.at(16, 8, 2)"
+    script "MGFlash.wash(true, 10, tone: MGFlash::SEPIA_LIGHT)"; wait 12
+    script "MGScene.drag(#{RAVEN_ACTOR}, #{CUERPO}, #{(8..12).map { |y| [16, y] }.inspect})"   # (y se lo lleva a rastras, recto hacia la puerta, saliendo de espaldas)
+    script "MGScene.rotate(#{CUERPO}, 0); MGScene.hide(#{RAVEN_ACTOR}); MGScene.hide(#{CUERPO})"
     se "Door exit"; move CELL_A_DOOR_ID, CLOSE_LEAF                     # (la celda, otra vez cerrada)
     say "Raven: Pero al Ángel de la Muerte no pudo engañarle."
-    script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 20)"; wait 22
+    script "MGFade.fade_out(white: true, secs: 0.4)"                    # (a blanco, tapando tambien el cambio de mapa)
     script "MGZoom.off; p = $game_player; p.transparent = p.through = false; MGScene.hide(#{RAVEN_ACTOR})"
     switch SW_RAVEN_FLASH, false; switch SW_RAVEN_BACK, true
     transfer(*RAVEN_FLASH_BACK, fade: false)

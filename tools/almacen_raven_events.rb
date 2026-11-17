@@ -88,12 +88,11 @@ def almacen_raven_events
     say "Raven: Porque eres un Ekans que no salió de la naturaleza. Tú y Liquid venís de otro mundo... un mundo que no quiero conocer."
     say "Raven: Ve y lucha contra él. Yo te miraré desde arriba."
     say "Raven: Pero antes, una pista. El hombre al que viste morir delante de tus ojos..."
-    script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 20)"; wait 22   # (a blanco: el recuerdo, en el B1)
+    script "MGFade.fade_out(white: true, secs: 0.4)"                    # (a blanco, tapando tambien el cambio de mapa: el recuerdo, en el B1)
     switch SW_RAVEN_FLASH, true; transfer(*RAVEN_FLASH_AT, fade: false)
   }
   back = proc {                                                           # de vuelta del recuerdo (en blanco): todo en su sitio, y sigue
-    script "MGRaven.no_signpost; MGRaven.stage_death(back: true); MGFlash.wash(false, 0); $game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 0)"
-    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 30)"; wait 32
+    script "MGRaven.no_signpost; MGRaven.stage_death(back: true); MGFlash.wash(false, 0)"; wait 24   # (y vuelve de blanco solo: fundido.rb)
     say "Snake: ¿El Ángel de la Muerte? ¿Y para qué tanto lío haciéndose pasar por el Jefe?"
     say "Raven: Ja, ja, ja... Hasta aquí llega mi pista. El resto del enigma tendrás que resolverlo tú."
     say "Raven: En la naturaleza, ninguna matanza dura para siempre: todas tienen un final. Pero tú eres diferente."

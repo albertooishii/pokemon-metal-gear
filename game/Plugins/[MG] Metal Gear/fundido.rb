@@ -7,20 +7,21 @@ module MGFade
   OUT, IN = 0.22, 0.3                                                            # segundos
   module_function
 
-  def sprite
+  def sprite(white = false)                                                      # (white: a blanco, el de los recuerdos)
     if !@spr || @spr.disposed?
       @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 999_999
-      @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(Graphics.width, Graphics.height)
-      @spr.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(0, 0, 0)); @spr.opacity = 0
+      @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(Graphics.width, Graphics.height); @spr.opacity = 0; @white = nil
     end
+    (@white = white; @spr.bitmap.fill_rect(@spr.bitmap.rect, white ? Color.new(255, 255, 255) : Color.new(0, 0, 0))) if @white != white
     @spr
   end
 
-  def fade_out                                                                   # bloquea hasta quedar en negro
-    t0 = System.uptime
+  def fade_out(white: false, secs: OUT)                                          # bloquea hasta quedar en negro (o en blanco: un recuerdo,
+    t0 = System.uptime                                                           #   que tapa tambien el cambio de mapa)
     loop do
-      k = [(System.uptime - t0) / OUT, 1].min
-      sprite.opacity = 255 * k
+      k = [(System.uptime - t0) / secs, 1].min
+      sprite(white)
+      @spr.opacity = 255 * k
       Graphics.update; Input.update; pbUpdateSceneMap
       break if k >= 1
     end
