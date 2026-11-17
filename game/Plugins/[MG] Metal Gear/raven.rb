@@ -1,7 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: el minijuego de Vulcan Raven en el almacen frigorifico (mapa 122; tools/almacen_raven_events.rb), antes del combate.
 # Raven recorre los pasillos entre los montones de contenedores con su Mamoswine delante, que le hace de Vulcan (va a donde vio a Snake por
-# ultima vez o, si no, de un cruce a otro). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
+# ultima vez o, si no, de un cruce a otro, casi siempre al que mas le acerca a el: CHASE). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
 # donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone delante y le suelta una rafaga de Carambano: 1/6 de los PS
 # de todo el equipo (como los disparos de Wolf en
 # el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Cuatro maneras de herirle (su vida: HITS golpes):
@@ -292,12 +292,16 @@ module MGRaven
   end
 
   def crosses = (VAISLES.map { |x| x + 1 }.product(HAISLES.map { |y| y + 1 }))
-  def next_cross(r)
-    here = crosses.min_by { |x, y| (x - r.x).abs + (y - r.y).abs }
+  def next_cross(r)                                                        # (el autor: que venga a por Snake; casi siempre, el de al lado
+    here = crosses.min_by { |x, y| (x - r.x).abs + (y - r.y).abs }         #   que mas le acerca a el, y si no, otro: asi se le puede emboscar)
     near = crosses.select { |x, y| [(x - here[0]).abs, (y - here[1]).abs].sort == [0, 8] || [(x - here[0]).abs, (y - here[1]).abs].sort == [0, 10] }
     near.reject! { |c| c == @last_cross } if near.size > 1
-    near.empty? ? here : near.sample
+    sx, sy = snake_xy
+    return near.empty? ? here : near.sample if rand >= CHASE
+    best = (near + [here]).min_by { |x, y| (x - sx).abs + (y - sy).abs + rand }
+    best == here ? [sx, sy] : best                                         # (ya en el cruce mas cerca de el: a por el, hasta su rincon)
   end
+  CHASE = 0.75
 
   def free?(x, y, who = nil)
     return false if !$game_map.valid?(x, y) || !$game_map.passable?(x, y, 0)
@@ -481,7 +485,8 @@ module MGRaven
   # el aviso de abajo: lo que hace el boton A ahi (o B, con el Pokemon enviado)
   def hint
     p = $game_player
-    return if p.moving?                                                    # (andando, el de antes: si no, parpadea a cada paso)
+    return if p.moving? || @scope                                          # (andando, el de antes: si no, parpadea a cada paso; con la mira,
+    #                                                                        los suyos: open_scope)
     h = nil
     if !@scope && !@push && !$game_temp.message_window_showing && !pbMapInterpreterRunning?
       if MGPokeRun.active? then h = nil                                    # (el suyo: electrico.rb)
