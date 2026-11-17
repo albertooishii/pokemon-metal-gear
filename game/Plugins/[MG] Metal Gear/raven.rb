@@ -9,7 +9,7 @@
 #   - el Nikita: un Pokemon electrico o con el Electrizador (MGElectric.runner) se envia con A y se le maneja (MGPokeRun) un rato (FUEL);
 #     si llega a su lado, le suelta una descarga. Si Raven le ve, le dispara a el (1/6) y, si cae, vuelve. Snake espera donde estaba.
 #   - el francotirador: con un Pokemon que lleve el Telescopio o tenga Francotirador (MGWolfDuel.shooter), al principio de un pasillo
-#     (sus dos ultimas casillas por cada extremo, mirando a lo largo: snipe_zone) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
+#     (en el hueco entre el ultimo monton y la pared, mirando a lo largo: snipe_zone) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
 #     y B la quita. Raven sigue a lo suyo: si ve a Snake, le dispara.
 # Cada golpe le aturde un momento y, furioso, empuja el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
 # y tapa ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
@@ -96,9 +96,13 @@ module MGRaven
 
   def tick
     MGCharge.draw(@charges)
-    return scope_tick if @scope
+    scope_input if @scope                                                  # (con la mira, Raven sigue a lo suyo: si ve a Snake, le dispara)
     return pushing if @push
     runner_tick if MGPokeRun.active?
+    raven_tick
+  end
+
+  def raven_tick
     r = raven
     return if now < @stun_until || r.moving?
     return firing if @burst
@@ -173,7 +177,7 @@ module MGRaven
   # andar: a donde le vio por ultima vez (si hace poco) o, si no, a otro cruce de pasillos, uno de los de al lado
   def walk
     r = raven
-    goal = @shove ? @shove[:cell] : (@seen && now - @seen[1] < HUNT ? @seen[0] : nil)
+    goal = @shove.is_a?(Hash) ? @shove[:cell] : (@seen && now - @seen[1] < HUNT ? @seen[0] : nil)
     goal = nil if goal == [r.x, r.y]
     @seen = nil if !goal && @seen
     if goal && @goal != goal then @goal = goal; @path = nil end
@@ -380,17 +384,18 @@ module MGRaven
   end
 
   #-----------------------------------------------------------------------------
-  # el francotirador: al principio de un pasillo (sus dos ultimas casillas por cada extremo), mirando a lo largo de el
-  ZONE = 2
+  # el francotirador: al principio de un pasillo, mirando a lo largo de el: en el hueco entre el ultimo monton y la pared (el autor; en los
+  # de arriba abajo, sus 3 filas de arriba o de abajo; en los de lado a lado, junto a los montones de las paredes: sus 6 casillas)
+  ZONE_V, ZONE_H = 3, 6
   def snipe_zone
     p = $game_player; d = p.direction
     VAISLES.each do |x0|
       next if !p.x.between?(x0, x0 + 3)
-      return [:v, x0, TOP, BOTTOM] if (p.y > BOTTOM - ZONE && d == 8) || (p.y < TOP + ZONE && d == 2)
+      return [:v, x0, TOP, BOTTOM] if (p.y > BOTTOM - ZONE_V && d == 8) || (p.y < TOP + ZONE_V && d == 2)
     end
     HAISLES.each do |y0|
       next if !p.y.between?(y0, y0 + 2)
-      return [:h, y0, LEFT, RIGHT] if (p.x < LEFT + ZONE && d == 6) || (p.x > RIGHT - ZONE && d == 4)
+      return [:h, y0, LEFT, RIGHT] if (p.x < LEFT + ZONE_H && d == 6) || (p.x > RIGHT - ZONE_H && d == 4)
     end
     nil
   end
@@ -415,7 +420,7 @@ module MGRaven
     MGHint.show(nil); @hint_was = nil
   end
 
-  def scope_tick
+  def scope_input
     s = @scope; dt = [Graphics.delta, 0.1].min
     return close_scope if Input.trigger?(Input::BACK)
     d = Input.dir8
@@ -432,15 +437,6 @@ module MGRaven
     px, py = reticle
     @sspr.x = px.round - Graphics.width; @sspr.y = py.round - Graphics.height
     snipe(px, py) if Input.trigger?(Input::USE) && now - s[:last] >= RELOAD
-    r = raven                                                               # (Raven sigue a lo suyo: si ve a Snake, le dispara)
-    return if now < @stun_until || r.moving?
-    return firing if @burst
-    return aiming if @aim
-    if now >= @next_shot && (t = target)
-      @aim = { who: t, at: now + rand(AIM) }; face(r, snake_xy)
-      return
-    end
-    walk
   end
 
   def reticle
