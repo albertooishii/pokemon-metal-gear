@@ -46,7 +46,7 @@ module MGOcelot
 
   def stop
     @on = false
-    @charges&.each { |c| c[:spr].dispose }; @charges = []
+    MGCharge.clear(@charges ||= [])
   end
 
   def finish
@@ -69,7 +69,7 @@ module MGOcelot
   end
 
   def stopped? = now < @stop_until && %i[reload stun].include?(@stop_kind)
-  def wall?(x, y) = !$game_map.valid?(x, y) || !$game_map.passable?(x, y, 2)
+  def wall?(x, y) = MGCharge.wall?(x, y)
   def near?(a, b, r = 1) = (a[0] - b[0]).abs <= r && (a[1] - b[1]).abs <= r
   def player_xy = [$game_player.x, $game_player.y]
 
@@ -178,21 +178,11 @@ module MGOcelot
     end
   end
 
-  # C4: con el boton A, pegar una carga en la pared de delante; con otra ya puesta, detonarla
+  # C4: con el boton A, pegar una carga en la pared de delante; con otra ya puesta, detonarla (MGCharge, c4.rb)
   def use
     return false if !active? || @busy || $game_player.moving?
-    p = $game_player
     return (detonate; true) if !@charges.empty?
-    fx = p.x + (p.direction == 6 ? 1 : p.direction == 4 ? -1 : 0)
-    fy = p.y + (p.direction == 2 ? 1 : p.direction == 8 ? -1 : 0)
-    return false if !wall?(fx, fy) || $game_map.events.values.any? { |e| e.x == fx && e.y == fy && e.character_name != "" }
-    pbSEPlay("MGS item equip")
-    spr = Sprite.new(Spriteset_Map.viewport);   # (con el mapa: quien esta delante la tapa)
-    spr.bitmap = RPG::Cache.picture("c4_charge"); spr.src_rect.set(0, 0, 32, 32)
-    pri = (0..2).map { |l| $game_map.priorities[$game_map.data[fx, fy, l]] || 0 }.max   # (encima de su muro, aunque sea una tapa con prioridad)
-    @charges << { x: fx, y: fy, at: [p.x, p.y], spr: spr, pri: pri }
-    draw_charges
-    true
+    MGCharge.plant(@charges)
   end
 
   def detonate
@@ -208,9 +198,7 @@ module MGOcelot
   def blast_all
     charges = @charges; @charges = []
     charges.each do |c|
-      c[:spr].dispose
-      MGMoveAnim.play(:EXPLOSION, OCELOT_EV, c[:x], c[:y])
-      $game_screen.start_shake(7, 14, 12)
+      MGCharge.blast(c, OCELOT_EV)
       o = ocelot
       if near?([o.x, o.y], c[:at])
         @foe_hits = [@foe_hits + 1, MAX_FOE_HITS].min
@@ -224,14 +212,7 @@ module MGOcelot
     end
   end
 
-  def draw_charges
-    blink = (now * 2).to_i.even? ? 0 : 32
-    @charges.each do |c|
-      sx, sy = MGMoveAnim.tile_screen(c[:x], c[:y])
-      c[:spr].x = sx - 16; c[:spr].y = sy - 32; c[:spr].src_rect.x = blink
-      c[:spr].z = c[:pri] == 0 ? sy : sy + (c[:pri] * 32) + 33   # (encima de su muro: una fila por encima de sus casillas con prioridad)
-    end
-  end
+  def draw_charges = MGCharge.draw(@charges)
 end
 
 class Scene_Map

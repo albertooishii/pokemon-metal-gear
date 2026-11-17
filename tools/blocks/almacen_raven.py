@@ -68,25 +68,25 @@ def face(R, X, Y, p, mark, rust, seed):
     for _ in range(3):                                                  # carambanitos bajo el larguero
         x = X + int(r.integers(6, CW - 6)); R(x, Y + 5, x + 1, Y + 5 + int(r.integers(1, 3)), mc.ICE[1])
 
-def pile(F, x, y, pal, seed=0):
+def pile(F, x, y, pal, seed=0, missing=None):
     """un monton de 4 contenedores (x, y: la casilla de arriba a la izquierda de su tapa): 2 de ancho por 2 de fondo, la tapa de 3 filas y la
     cara de 2; su sombra en el suelo justo debajo. Bloquea su base (las 3 filas de abajo, tan honda como su tapa) y las 2 de arriba tapan a
-    quien pasa por detras"""
+    quien pasa por detras. missing: el de delante que falta (0, el de la izquierda; 1, el de la derecha: el que ha empujado Raven): se ve la
+    cara del de detras y, delante, el suelo (su ultima fila se pisa)"""
     R = F.R; X0, Y0 = x * A, y * A; pals = PALS[pal]
     r = rng(seed)
-    for j in range(2):                                                  # (de atras a delante)
+    plates = [bool(r.random() < 0.4) for _ in range(4)]; rusts = [bool(r.random() < 0.6) for _ in range(4)]
+    o = pals[0][8]
+    for j in range(2):                                                  # (de atras a delante: la cara de los de atras, tapada por los de delante)
         for i in range(2):
-            p = pals[(i + 2 * j + seed) % len(pals)]
-            lid(R, X0 + i * CW, Y0 + j * CH, p, plate=bool(r.random() < 0.4))
-    for i in range(2):
-        p = pals[(i + 2 + seed) % len(pals)]
-        face(R, X0 + i * CW, Y0 + 2 * CH, p, mark=(i == (seed % 2)), rust=bool(r.random() < 0.6), seed=seed * 10 + i)
-    o = pals[0][8]                                                      # el contorno, en el tono oscuro del propio contenedor
-    F.d.rectangle((X0, Y0, X0 + 2 * CW - 1, Y0 + 2 * CH + FH - 1), outline=F.C(o))
-    F.R(X0 + CW - 1, Y0, X0 + CW + 1, Y0 + 2 * CH, o); F.R(X0, Y0 + CH - 1, X0 + 2 * CW, Y0 + CH, o)   # (las juntas entre tapas)
-    F.R(X0 + CW - 1, Y0 + 2 * CH, X0 + CW + 1, Y0 + 2 * CH + FH, o)
-    F.shadow(X0, Y0 + 2 * CH + FH, X0 + 2 * CW)
+            if j == 1 and i == missing: continue
+            p = pals[(i + 2 * j + seed) % len(pals)]; X, Y = X0 + i * CW, Y0 + j * CH
+            lid(R, X, Y, p, plates[i + 2 * j])
+            face(R, X, Y + CH, p, mark=(i == (seed % 2)) == (j == 1), rust=rusts[i + 2 * j], seed=seed * 10 + i + 2 * j)
+            F.d.rectangle((X, Y, X + CW - 1, Y + CH + FH - 1), outline=F.C(o))   # (su contorno: las juntas, en el tono oscuro del contenedor)
+            if j == 1 or i == missing: F.shadow(X, Y + CH + FH, X + CW)
     F.blocked |= cells(x, y + 2, x + 5, y + 4); F.high |= cells(x, y, x + 5, y + 1)
+    if missing is not None: F.blocked -= cells(x + 3 * missing, y + 4, x + 3 * missing + 2, y + 4)
 
 if __name__ == "__main__":
     F = Floor(22, 10)

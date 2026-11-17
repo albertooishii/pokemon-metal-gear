@@ -309,10 +309,11 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   MapPosition = 0,12,4
   #-------------------------------
-  [122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb)
+  [122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb; su fondo de combate, de momento el del montacargas)
   Name = Almacén frigorífico
   Outdoor = false
   ShowArea = true
+  BattleBack = montacargas
   SnapEdges = true
   MapPosition = 0,12,4
 T
@@ -643,6 +644,15 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = SLOWKING,22
   Pokemon = ALAKAZAM,24
       Item = ALAKAZITE
+  #-------------------------------
+  [RAVEN,Raven]
+  LoseText = Tu espíritu ha volado más alto que el mío...
+  Pokemon = HONCHKROW,40
+  Pokemon = CORVIKNIGHT,40
+  Pokemon = MAMOSWINE,40
+  Pokemon = WEAVILE,40
+  Pokemon = ABOMASNOW,40
+  Pokemon = AVALUGG,40
   #-------------------------------
   [SNIPERWOLF,Wolf]
   LoseText = Yo... he esperado este momento...

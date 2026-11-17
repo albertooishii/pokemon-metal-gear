@@ -695,9 +695,10 @@ Outdoor = false
 ShowArea = false
 MapPosition = 0,12,4
 #-------------------------------
-[122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb)
+[122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb; su fondo de combate, de momento el del montacargas)
 Name = Almacén frigorífico
 Outdoor = false
 ShowArea = true
+BattleBack = montacargas
 SnapEdges = true
 MapPosition = 0,12,4

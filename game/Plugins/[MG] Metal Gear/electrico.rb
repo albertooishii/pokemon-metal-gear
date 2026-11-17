@@ -141,7 +141,7 @@ end
 # estaba, o donde se le diga (el evento STAND, con su charset). En la llave de alto voltaje (sus eventos llaman a MGPokeRun.panel) la revienta
 # y se vuelve a Snake. Tambien en el duelo con Sniper Wolf (duelo_wolf.rb, con sus propios botones)
 module MGPokeRun
-  STAND = { 95 => 106, 99 => 28 }                                       # mapa => evento que hace de Snake mientras espera
+  STAND = { 95 => 106, 99 => 28, 122 => 32 }                           # mapa => evento que hace de Snake mientras espera
   BOUNDS = { 99 => [5, 14, 22, 37] }                                    # (hasta donde puede ir el Pokemon: en el Pasillo, la carretera
   #                                                                       hasta su final, sin subir a la torre ni bajar al campo de minas)
   module_function

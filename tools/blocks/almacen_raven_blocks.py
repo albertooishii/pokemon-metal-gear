@@ -28,10 +28,32 @@ mc.iced(F, lambda: exit_gap(F.R, F.d, F.C, DX, DX1, (H - 1) * A))   # la puerta 
 for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS): ar.pile(F, x, y, "B", seed=n)
 walk -= F.blocked
 mc.rime(F, walk)                                       # la escarcha al pie de las paredes y de los montones
-n = F.save("almacen_raven", "Shadow Moses Cold Storage", walk, swaps=gate)
+# los contenedores que empuja Raven (raven.rb): cada uno de los de delante de cada monton cae girado en el hueco de debajo (CG: 45 grados el
+# de la derecha, -45 el de la izquierda) y su monton se queda con su hueco (sus baldosas: "hole<monton>_<cual>_<x>_<y>"); de cada uno, lo
+# que tapa al caer (las casillas que pisa lo que ocupa en el suelo) y lo que deja libre (la ultima fila de su sitio)
+import contenedor_girado as cg
+from PIL import ImageDraw
+spots, holes = [], {}
+for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS):
+    for i in (0, 1):
+        T = Floor(W, H); T.obj = F.obj.copy(); T.obj.paste((0, 0, 0, 0), (x * A, y * A, (x + 6) * A, (y + 6) * A)); T.d = ImageDraw.Draw(T.obj)
+        ar.pile(T, x, y, "B", seed=n, missing=i)
+        for cx, cy in sorted(cells(x, y, x + 5, y + 5)):
+            holes[f"hole{n}_{i}_{cx}_{cy}"] = (cx, cy, T.obj.crop((cx * A, cy * A, (cx + 1) * A, (cy + 1) * A)))
+        ang = 45 if i else -45
+        X0 = (x + 3 * i) * A + ar.CW // 2; Y0 = y * A + 2 * ar.CH + ar.FH - ar.CH // 2   # (el centro de su base, en el monton)
+        X1, Y1 = X0, (y + 5) * A + 3 * A // 2                                             # (y en el hueco de debajo: sus 3 filas)
+        fp = cg.footprint(ang, X1, Y1)
+        spots.append({"pile": n, "missing": i, "angle": ang, "from": [X0, Y0], "to": [X1, Y1],
+                      "cells": [[cx, cy] for cx, cy in sorted(cells(x - 1, y + 4, x + 6, y + 9))   # (las que pisa algo mas que una punta)
+                                if any(cg.inside((cx * A + 8 + dx, cy * A + 8 + dy), fp) for dx in (-4, 0, 4) for dy in (-4, 0, 4))],
+                      "hole": [[cx, y + 4] for cx in range(x + 3 * i, x + 3 * i + 3)],
+                      "tiles": [[cx, cy] for cx, cy in sorted(cells(x, y, x + 5, y + 5))]})
+n = F.save("almacen_raven", "Shadow Moses Cold Storage", walk, swaps={**gate, **holes})
 mc.flat(F).resize((W * A * 2, H * A * 2), Image.NEAREST).save("work/capturas/almacen_raven_mapa.png")
 c0, c1 = DX // A, (DX1 - 1) // A                       # (las columnas que toca: las de las medias casillas, solo para darle a A en la 7;
 points = {"door7": [[x, 3] for x in range(c0, c1 + 1)], "gate_cells": sorted(cells(c0, 1, c1, 3)), "reader7": [(DX1 + 9) // A, 3],   #   por la 6
-          "door6": [[x, H - 1] for x in range(c0 + 1, c1)], "arrive_y": H - 2, "piles": [[x, y] for y in ROWS for x in COLS]}   #   se sale por las enteras)
+          "door6": [[x, H - 1] for x in range(c0 + 1, c1)], "arrive_y": H - 2, "piles": [[x, y] for y in ROWS for x in COLS],   #   se sale por las
+          "spots": spots}                                                                                                       #   enteras)
 json.dump(points, open(OUT + "almacen_raven_points.json", "w"))
 print(f"almacen de Raven: {n} tiles")

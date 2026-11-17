@@ -1,0 +1,528 @@
+#===============================================================================
+# Pokemon Metal Gear: el minijuego de Vulcan Raven en el almacen frigorifico (mapa 122; tools/almacen_raven_events.rb), antes del combate.
+# Raven recorre los pasillos entre los montones de contenedores con su Vulcan (va a donde vio a Snake por ultima vez o, si no, de un
+# cruce a otro). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia donde mira o, de cerca,
+# mire a donde mire), se para, le apunta un momento y le suelta una rafaga: 1/6 de los PS de todo el equipo (como los disparos de Wolf en
+# el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Tres maneras de herirle, seis golpes en total:
+#   - C4 en las cajas (como con Ocelot: MGCharge, c4.rb): con A ante un monton se pega y con A otra vez estalla; si Raven esta cerca
+#     (C4_NEAR), le alcanza. A Snake, si esta al lado, tambien.
+#   - el Nikita: un Pokemon electrico o con el Electrizador (MGElectric.runner) se envia con A y se le maneja (MGPokeRun) un rato (FUEL);
+#     si llega a su lado, le suelta una descarga. Si Raven le ve, le dispara a el (1/6) y, si cae, vuelve. Snake espera donde estaba.
+#   - el francotirador: con un Pokemon que lleve el Telescopio o tenga Francotirador (MGWolfDuel.shooter), al principio de un pasillo
+#     (SNIPE: sus extremos, mirando a lo largo) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
+#     y B la quita. Raven sigue a lo suyo: si ve a Snake, le dispara.
+# Cada golpe le aturde un momento y, furioso, empuja el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
+# y tapa ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
+# sin salida. Las baldosas del hueco y lo que tapa cada uno: Data/mg_raven.rxdata (tools/almacen_raven.rb); el contenedor girando,
+# Graphics/Pictures/raven_contenedor (tools/contenedor_girado.py). Con los seis golpes, el combate (la pagina B de su escena), con sus
+# Pokemon a la mitad. Arriba, las barras de MGS1; Duel; las puertas, bloqueadas (MGBossLock).
+#===============================================================================
+module MGRaven
+  MAP, RAVEN_EV, SCENE_EV, STAND_EV = 122, 30, 31, 32
+  HITS = 6
+  SPEED = 2.8                                     # (Snake anda a 3)
+  SIGHT, NEAR = 14, 2                             # hasta donde ve por un pasillo; tan cerca, le ve mire a donde mire
+  AIM = 0.7..1.1                                  # lo que tarda en disparar desde que le ve
+  COOL = 1.6                                      # entre dos rafagas
+  HUNT = 8.0                                      # lo que tarda en olvidar donde le vio
+  STUN = 2.5
+  HIT = 1.0 / 6
+  C4_NEAR = 2
+  FUEL = 15.0                                     # el recorrido del Pokemon electrico
+  RELOAD = 1.2                                    # entre dos disparos con la mira
+  VAISLES = [7, 17, 27, 37]                       # los pasillos de arriba abajo (4 de ancho) y los de lado a lado (3 de alto), de la
+  HAISLES = [4, 12, 20, 28]                       #   pared a la pared (tools/blocks/almacen_raven_blocks.py)
+  TOP, BOTTOM, LEFT, RIGHT = 4, 30, 1, 46
+  DIRS = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }
+  module_function
+
+  def now = System.uptime
+  def here? = $game_map&.map_id == MAP
+  def active? = here? && !!@on
+  def hits = @hits.to_i
+  def raven = $game_map.events[RAVEN_EV]
+  def data = (@data ||= (File.exist?("Data/mg_raven.rxdata") ? load_data("Data/mg_raven.rxdata") : { "spots" => [] }))
+  def snake_xy = MGPokeRun.active? && (e = MGPokeRun.stand) ? [e.x, e.y] : [$game_player.x, $game_player.y]   # (donde esta Snake)
+
+  # empieza (desde su escena; o otra vez, tras un GAME OVER)
+  def start
+    reset
+    @on = true; @hits = 0
+    r = raven; r.move_speed = SPEED; r.through = false
+    pbBGMPlay("Duel")
+    bars
+    MGIntro.instructions(["Vulcan Raven recorre el almacén con su Vulcan y te dispara.",
+                          "Hiérele seis veces con el C4 en las cajas (botón A ante ellas: pegarlo; otra vez: detonarlo)."])
+    @next_shot = now + 1.5
+  end
+
+  # al montar el mapa (entrar, GAME OVER, cargar partida): todo como estaba; si la pelea no se ha ganado, su escena la vuelve a empezar
+  SW_DONE = 236                                   # (Raven, vencido)
+  def reset
+    if $game_switches && !$game_switches[SW_DONE]                          # (la escena vuelve a empezar la pelea)
+      %w[A B].each { |c| $game_self_switches[[MAP, SCENE_EV, c]] = false }
+    end
+    @on = false; @aim = @burst = @scope = @push = nil; @path = nil; @seen = nil; @stun_until = 0; @shove = false
+    MGCharge.clear(@charges ||= [])
+    (@fallen || []).each { |f| f[:spr].dispose }; @fallen = []
+    @fx&.each { |s, *| s.bitmap&.dispose; s.dispose }; @fx = []
+    @trace&.bitmap&.dispose; @trace&.dispose; @trace = nil
+    close_scope
+    @bars&.hide
+    MGHint.show(nil) if @hint; @hint = false
+  end
+
+  def bars = (@bars ||= MGBars.new).boss(active?, "RAVEN", 1 - (hits / HITS.to_f))   # (barras.rb)
+
+  def fallen_cell?(x, y) = (@fallen || []).any? { |f| f[:cells].include?([x, y]) }
+  def hole_cell?(x, y) = (@fallen || []).any? { |f| f[:hole].include?([x, y]) }
+
+  #-----------------------------------------------------------------------------
+  # cada fotograma
+  def update
+    return if !here?
+    draw_fx
+    return if !@on
+    bars
+    hint
+    return if pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.in_menu || @busy
+    @busy = true
+    begin
+      tick
+    ensure
+      @busy = false
+    end
+  end
+
+  def tick
+    MGCharge.draw(@charges)
+    return scope_tick if @scope
+    return pushing if @push
+    runner_tick if MGPokeRun.active?
+    r = raven
+    return if now < @stun_until || r.moving?
+    return firing if @burst
+    return aiming if @aim
+    if now >= @next_shot && (t = target)                                   # le ve: se para y le apunta
+      @aim = { who: t, at: now + rand(AIM) }; face(r, t == :runner ? [$game_player.x, $game_player.y] : snake_xy)
+      return
+    end
+    return shove if @shove == true                                         # (furioso: elige el contenedor y va a por el)
+    return push if @shove && ([r.x, r.y] == @shove[:cell] || now - @shove[:t0] > 8)
+    walk
+  end
+
+  # a quien ve: a Snake o al Pokemon enviado (:snake, :runner o nil)
+  def target
+    return :runner if MGPokeRun.active? && sees?($game_player.x, $game_player.y)
+    return :snake if sees?(*snake_xy)
+    nil
+  end
+  def sees?(x, y)
+    r = raven; dx, dy = x - r.x, y - r.y
+    return false if (dx != 0 && dy != 0) || (n = dx.abs + dy.abs) > SIGHT || n == 0
+    fx, fy = DIRS[r.direction]
+    return false if n > NEAR && (dx * fx) + (dy * fy) <= 0                  # (de lejos, solo lo que tiene delante)
+    sx, sy = dx <=> 0, dy <=> 0
+    ok = (1...n).all? { |k| $game_map.passable?(r.x + (sx * k), r.y + (sy * k), 0) }
+    @seen = [[x, y], now] if ok
+    ok
+  end
+
+  def aiming
+    r = raven; t = @aim[:who]
+    xy = t == :runner ? [$game_player.x, $game_player.y] : snake_xy
+    return (@aim = nil) if !sees?(*xy)                                     # (se ha escondido a tiempo)
+    return if now < @aim[:at]
+    @burst = { who: t, xy: xy, t0: now, n: 0 }; @aim = nil
+  end
+
+  # la rafaga: tres estampidos seguidos, el fogonazo y las trazas hasta el blanco; el golpe, con el primero
+  def firing
+    b = @burst; e = now - b[:t0]
+    while b[:n] < 3 && e >= b[:n] * 0.09
+      pbSEPlay("MGS disparo", 80, 120 - (b[:n] * 8)); b[:n] += 1
+      tracer(*b[:xy])
+      if b[:n] == 1
+        $game_screen.start_shake(4, 16, 10); MGRumble.pulse(150, 0.5)
+        b[:who] == :runner ? hurt_runner : hurt_snake
+        return if !@on
+      end
+    end
+    (@burst = nil; @next_shot = now + COOL) if e >= 0.4
+  end
+
+  def hurt_snake
+    pbMGHurtParty(HIT, true)
+    lost if $player.able_pokemon_count == 0
+  end
+  def hurt_runner
+    pk = MGPokeRun.pokemon or return
+    pbMGHurtParty(HIT, true, mons: [pk])
+    return if !pk.fainted?
+    pbMessage(_INTL("¡{1} se ha debilitado!", pk.name))
+    $player.able_pokemon_count == 0 ? lost : MGPokeRun.finish
+  end
+
+  def lost                                                                 # sin nadie en pie: GAME OVER (al continuar, otra vez la pelea)
+    reset
+    pbStartOver(true)
+  end
+
+  #-----------------------------------------------------------------------------
+  # andar: a donde le vio por ultima vez (si hace poco) o, si no, a otro cruce de pasillos, uno de los de al lado
+  def walk
+    r = raven
+    goal = @shove ? @shove[:cell] : (@seen && now - @seen[1] < HUNT ? @seen[0] : nil)
+    goal = nil if goal == [r.x, r.y]
+    @seen = nil if !goal && @seen
+    if goal && @goal != goal then @goal = goal; @path = nil end
+    if !@path || @path.empty?
+      @goal ||= goal || next_cross(r)
+      @path = route([r.x, r.y], @goal)
+      (@goal = nil; @path = nil; return) if !@path || @path.empty?
+    end
+    nx, ny = @path.first
+    return (@path = nil) if !free?(nx, ny, r)                                # (algo en medio: otro camino)
+    @path.shift; step_to(r, [nx, ny])
+    (@last_cross = @goal; @goal = nil) if @path.empty?
+  end
+
+  def crosses = (VAISLES.map { |x| x + 1 }.product(HAISLES.map { |y| y + 1 }))
+  def next_cross(r)
+    here = crosses.min_by { |x, y| (x - r.x).abs + (y - r.y).abs }
+    near = crosses.select { |x, y| [(x - here[0]).abs, (y - here[1]).abs].sort == [0, 8] || [(x - here[0]).abs, (y - here[1]).abs].sort == [0, 10] }
+    near.reject! { |c| c == @last_cross } if near.size > 1
+    near.empty? ? here : near.sample
+  end
+
+  def free?(x, y, who = nil)
+    return false if !$game_map.valid?(x, y) || !$game_map.passable?(x, y, 0)
+    $game_map.events.values.none? { |e| e != who && e.x == x && e.y == y && !e.through && e.character_name != "" } &&
+      [$game_player.x, $game_player.y] != [x, y]
+  end
+
+  # el camino mas corto por donde se anda (en anchura), sin la casilla de salida
+  def route(from, to, blocked = [])
+    prev = { from => nil }; q = [from]
+    until q.empty?
+      c = q.shift
+      break if c == to
+      DIRS.each_value do |dx, dy|
+        n = [c[0] + dx, c[1] + dy]
+        next if prev.key?(n) || blocked.include?(n) || (n != to && !free?(*n, raven))
+        prev[n] = c; q << n
+      end
+    end
+    return nil if !prev.key?(to)
+    path = [to]; path.unshift(prev[path.first]) while prev[path.first] && prev[path.first] != from
+    path
+  end
+
+  def face(o, (tx, ty))
+    dx, dy = tx - o.x, ty - o.y
+    dx.abs >= dy.abs ? (dx > 0 ? o.turn_right : o.turn_left) : (dy > 0 ? o.turn_down : o.turn_up)
+  end
+  def step_to(o, (tx, ty))
+    if tx > o.x then o.move_right elsif tx < o.x then o.move_left elsif ty > o.y then o.move_down elsif ty < o.y then o.move_up end
+  end
+
+  #-----------------------------------------------------------------------------
+  # un golpe: aturdido un momento y, furioso, empuja un contenedor (con los seis, el combate)
+  def wound
+    @hits += 1; bars
+    pbSEPlay("Battle damage super"); $game_screen.start_shake(6, 12, 10); MGRumble.pulse(250, 0.7)
+    r = raven; r.jump(0, 0)
+    @aim = @burst = nil; @path = nil; @stun_until = now + STUN
+    return finish if @hits >= HITS
+    @shove = true
+  end
+
+  def finish                                                               # (sus Pokemon, a la mitad: on_trainer_load, abajo)
+    @on = false; @bars&.hide; MGCharge.clear(@charges)
+    MGPokeRun.finish if MGPokeRun.active?
+    close_scope
+    $game_self_switches[[MAP, SCENE_EV, "B"]] = true
+    $game_map.need_refresh = true
+  end
+
+  #-----------------------------------------------------------------------------
+  # elige el contenedor de delante del monton mas cercano que pueda empujar (sin tapar a nadie ni dejar una zona sin salida) y va a su lado,
+  # al del pasillo (push_cell: los de las paredes, no)
+  def push_cell(sp)
+    x, y = data["piles"][sp["pile"]]
+    sp["missing"] == 0 ? [x - 1, y + 4] : [x + 6, y + 4]
+  end
+  def shove
+    @shove = nil
+    r = raven; used = @fallen.map { |f| f[:pile] }
+    snake = snake_xy
+    before = reach(snake, [])
+    cand = data["spots"].reject { |s| used.include?(s["pile"]) }
+                        .sort_by { |s| Math.hypot((s["to"][0] / 16.0) - r.x, (s["to"][1] / 16.0) - r.y) }.first(8)
+    s = cand.find do |sp|
+      cells = sp["cells"]; pc = push_cell(sp)
+      next false if !$game_map.passable?(*pc, 0) || (pc != [r.x, r.y] && !route([r.x, r.y], pc))
+      next false if cells.any? { |x, y| !free?(x, y, raven) || [r.x, r.y] == [x, y] || snake == [x, y] }
+      after = reach(snake, cells, sp["hole"])
+      (before - cells).all? { |c| after.include?(c) }                      # (todo lo que se alcanzaba se sigue alcanzando)
+    end
+    return if !s
+    @shove = { spot: s, cell: push_cell(s), t0: now }; @path = nil; @goal = nil
+  end
+
+  # ya a su lado: lo empuja (cae girado en el hueco de debajo de su monton)
+  def push
+    s = @shove[:spot]; @shove = nil; r = raven; @path = nil; @goal = nil
+    return if s["cells"].any? { |x, y| !free?(x, y, r) }                  # (alguien se ha metido en medio)
+    face(r, [s["from"][0] / 16, s["from"][1] / 16])
+    pbSEPlay("Strength push", 90, 80)
+    MGTiles.swap(s["tiles"])                                               # (su monton, con el hueco)
+    spr = Sprite.new(Spriteset_Map.viewport); spr.bitmap = RPG::Cache.picture("raven_contenedor")
+    spr.ox, spr.oy = 112, 152; spr.src_rect.set(0, 0, 224, 224)
+    @push = { spot: s, spr: spr, t0: now }
+  end
+
+  # lo que se alcanza andando desde from (con esas casillas tapadas y, si las hay, las del hueco ya libres)
+  def reach(from, cells, hole = [])
+    seen = { from => true }; q = [from]
+    until q.empty?
+      c = q.shift
+      DIRS.each_value do |dx, dy|
+        n = [c[0] + dx, c[1] + dy]
+        next if seen[n] || cells.include?(n)
+        next if !hole.include?(n) && !$game_map.passable?(*n, 0)
+        seen[n] = true; q << n
+      end
+    end
+    seen.keys
+  end
+
+  PUSH_TIME = 0.7
+  def pushing
+    p = @push; s = p[:spot]; k = [(now - p[:t0]) / PUSH_TIME, 1].min; e = 1 - ((1 - k)**2)
+    frame = [(k * 4).floor, 3].min + (s["angle"] < 0 ? 4 : 0)
+    p[:spr].src_rect.x = frame * 224
+    p[:x] = s["from"][0] + ((s["to"][0] - s["from"][0]) * e); p[:y] = s["from"][1] + ((s["to"][1] - s["from"][1]) * e)
+    place(p)
+    return if k < 1
+    pbSEPlay("Rock Smash", 90, 70); $game_screen.start_shake(5, 14, 8); MGRumble.pulse(200, 0.6)
+    3.times { |i| MGPuffs.add((s["to"][0] * 2) - 30 + (i * 30), (s["to"][1] * 2) + 30, rise: 14, life: 0.9, color: Color.new(205, 215, 222, 150)) }
+    @fallen << { pile: s["pile"], cells: s["cells"], hole: s["hole"], spr: p[:spr], x: p[:x], y: p[:y], bottom: s["to"][1] + 22 }
+    @push = nil
+  end
+
+  # un contenedor (empujado o cayendo) en su sitio de la pantalla: su base en (x, y) px de arte; tapa a quien este detras (por encima)
+  def place(f)
+    m = $game_map; ox = m.display_x / Game_Map::X_SUBPIXELS; oy = m.display_y / Game_Map::Y_SUBPIXELS
+    f[:spr].x = (f[:x] * 2) - ox; f[:spr].y = (f[:y] * 2) - oy
+    f[:spr].z = ((f[:bottom] || (f[:y] + 22)) * 2) - oy
+  end
+
+  #-----------------------------------------------------------------------------
+  # con el boton A: el C4 (ante un monton, o detonar el que haya), la mira (al principio de un pasillo) o el Pokemon electrico
+  def use
+    return false if !active? || @busy || $game_player.moving? || @scope || @push
+    return false if MGAction.events_in_front.any? { |e| e.list && e.list.size > 1 }   # (un objeto, una puerta...: lo suyo)
+    return (detonate; true) if !@charges.empty?
+    return true if !MGPokeRun.active? && MGCharge.plant(@charges)
+    return false if MGPokeRun.active?
+    if (z = snipe_zone) && (pk = MGWolfDuel.shooter)
+      open_scope(z, pk); return true
+    end
+    if (pk = MGElectric.runner)
+      return true if !pbConfirmMessage(_INTL("¿Envías a {1} contra Raven? Aguanta la electricidad.", pk.name))
+      pbHiddenMoveAnimation(pk); MGPokeRun.start(pk); @fuel_until = now + FUEL
+      return true
+    end
+    false
+  end
+
+  def detonate
+    c = @charges.shift or return
+    MGCharge.blast(c, RAVEN_EV)
+    r = raven
+    wound if [(r.x - c[:x]).abs, (r.y - c[:y]).abs].max <= C4_NEAR
+    pbMGHurtParty(HIT, true) if @on && [($game_player.x - c[:x]).abs, ($game_player.y - c[:y]).abs].max <= 1
+    lost if @on && $player.able_pokemon_count == 0
+  end
+
+  # el aviso de abajo: lo que hace el boton A ahi (o B, con el Pokemon enviado)
+  def hint
+    p = $game_player
+    h = nil
+    if !@scope && !@push && !$game_temp.message_window_showing && !pbMapInterpreterRunning? && !p.moving?
+      if MGPokeRun.active? then h = nil                                    # (el suyo: electrico.rb)
+      elsif !@charges.empty? then h = ["boton_a", _INTL("Detonar el C4")]
+      elsif MGCharge.wall?(p.x + DIRS[p.direction][0], p.y + DIRS[p.direction][1]) && !snipe_zone then h = ["boton_a", _INTL("Pegar el C4")]
+      elsif snipe_zone && (pk = MGWolfDuel.shooter) then h = ["boton_a", _INTL("Apuntar con {1}", pk.name)]
+      elsif (pk = MGElectric.runner) then h = ["boton_a", _INTL("Enviar a {1}", pk.name)]
+      end
+    end
+    return if h == @hint_was
+    @hint_was = h; @hint = true; MGHint.show(h)
+  end
+
+  #-----------------------------------------------------------------------------
+  # el Pokemon electrico: si llega al lado de Raven, la descarga; si se le acaba el tiempo, vuelve
+  def runner_tick
+    p = $game_player; r = raven
+    if (p.x - r.x).abs + (p.y - r.y).abs <= 1 && !p.moving?
+      name = MGPokeRun.pokemon&.name
+      $game_screen.start_flash(Color.new(255, 235, 120, 220), 12); pbSEPlay("Battle damage super")
+      pbMessage(_INTL("¡{1} ha soltado una descarga sobre Raven!", name))
+      MGPokeRun.finish
+      wound
+    elsif now >= (@fuel_until || now + 1)
+      pbMessage(_INTL("{1} se ha quedado sin fuerzas y vuelve con Snake.", MGPokeRun.pokemon&.name)); MGPokeRun.finish
+    end
+  end
+
+  #-----------------------------------------------------------------------------
+  # el francotirador: al principio de un pasillo, mirando a lo largo de el (sus dos extremos)
+  def snipe_zone
+    p = $game_player; d = p.direction
+    VAISLES.each do |x0|
+      next if !p.x.between?(x0, x0 + 3)
+      return [:v, x0, TOP, BOTTOM] if (p.y == BOTTOM && d == 8) || (p.y == TOP && d == 2)
+    end
+    HAISLES.each do |y0|
+      next if !p.y.between?(y0, y0 + 2)
+      return [:h, y0, LEFT, RIGHT] if (p.x == LEFT && d == 6) || (p.x == RIGHT && d == 4)
+    end
+    nil
+  end
+
+  def open_scope(z, pk)
+    axis, a0, lo, hi = z
+    p = $game_player
+    @scope = { axis: axis, band: axis == :v ? [a0 * 32, (a0 + 4) * 32] : [a0 * 32, (a0 + 3) * 32], lo: lo * 32, hi: (hi + 1) * 32, pk: pk, last: 0 }
+    @ax = axis == :v ? (a0 * 32) + 64 : (p.x * 32) + 16; @ay = axis == :v ? (p.y * 32) + 16 : (a0 * 32) + 48
+    pbSEPlay("GUI sel cursor", 60, 60)
+    w, h = Graphics.width, Graphics.height
+    @svp = Viewport.new(0, 0, w, h); @svp.z = 5060
+    @sspr = Sprite.new(@svp); @sspr.bitmap = MGWolfDuel.scope_bitmap
+    MGHint.show([["boton_a", _INTL("Disparar")], ["boton_b", _INTL("Quitar la mira")]]); @hint_was = :scope
+  end
+
+  def close_scope
+    return if !@scope && !@sspr
+    @sspr&.bitmap&.dispose; @sspr&.dispose; @svp&.dispose; @sspr = @svp = nil
+    @scope = nil
+    $game_player.center($game_player.x, $game_player.y) if $game_map
+    MGHint.show(nil); @hint_was = nil
+  end
+
+  def scope_tick
+    s = @scope; dt = [Graphics.delta, 0.1].min
+    return close_scope if Input.trigger?(Input::BACK)
+    d = Input.dir8
+    dx = [1, 4, 7].include?(d) ? -1 : ([3, 6, 9].include?(d) ? 1 : 0); dy = [1, 2, 3].include?(d) ? 1 : ([7, 8, 9].include?(d) ? -1 : 0)
+    sp = 260
+    if s[:axis] == :v
+      @ax = (@ax + (dx * sp * dt)).clamp(s[:band][0] + 8, s[:band][1] - 8); @ay = (@ay + (dy * sp * dt)).clamp(s[:lo] + 8, s[:hi] - 8)
+    else
+      @ax = (@ax + (dx * sp * dt)).clamp(s[:lo] + 8, s[:hi] - 8); @ay = (@ay + (dy * sp * dt)).clamp(s[:band][0] + 8, s[:band][1] - 8)
+    end
+    m = $game_map
+    m.display_x = ((@ax - (Graphics.width / 2)) * Game_Map::X_SUBPIXELS).round.clamp(0, ((m.width * 32) - Graphics.width) * Game_Map::X_SUBPIXELS)
+    m.display_y = ((@ay - (Graphics.height / 2)) * Game_Map::Y_SUBPIXELS).round.clamp(0, ((m.height * 32) - Graphics.height) * Game_Map::Y_SUBPIXELS)
+    px, py = reticle
+    @sspr.x = px.round - Graphics.width; @sspr.y = py.round - Graphics.height
+    snipe(px, py) if Input.trigger?(Input::USE) && now - s[:last] >= RELOAD
+    r = raven                                                               # (Raven sigue a lo suyo: si ve a Snake, le dispara)
+    return if now < @stun_until || r.moving?
+    return firing if @burst
+    return aiming if @aim
+    if now >= @next_shot && (t = target)
+      @aim = { who: t, at: now + rand(AIM) }; face(r, snake_xy)
+      return
+    end
+    walk
+  end
+
+  def reticle
+    m = $game_map; t = now
+    [@ax - (m.display_x / Game_Map::X_SUBPIXELS) + (Math.sin(t * 1.7) * 5) + (Math.sin(t * 4.3) * 2),
+     @ay - (m.display_y / Game_Map::Y_SUBPIXELS) + (Math.sin((t * 1.3) + 1) * 4) + (Math.cos(t * 3.1) * 2)]
+  end
+
+  def snipe(px, py)
+    @scope[:last] = now
+    pbSEPlay("MGS disparo", 85)
+    r = raven
+    if (px - r.screen_x).abs <= 15 && py.between?(r.screen_y - 58, r.screen_y - 8)
+      wound; close_scope if !@on
+    else
+      pbSEPlay("Battle damage weak", 60)
+      m = $game_map
+      MGPuffs.add(px + (m.display_x / Game_Map::X_SUBPIXELS), py + (m.display_y / Game_Map::Y_SUBPIXELS), rise: 8, life: 0.8, color: Color.new(200, 206, 212, 180))
+    end
+  end
+
+  #-----------------------------------------------------------------------------
+  # las trazas de la rafaga, del Vulcan al blanco (en el mapa), y los contenedores caidos en su sitio de la pantalla
+  def tracer(tx, ty)
+    vp = Spriteset_Map.viewport
+    (@trace = Sprite.new(vp); @trace.bitmap = Bitmap.new(Graphics.width, Graphics.height); @trace.z = 3000) if !@trace || @trace.disposed?
+    r = raven; fx, fy = DIRS[r.direction]
+    x0, y0 = r.screen_x + (fx * 14), r.screen_y - 22 + (fy * 6)
+    t = tx == $game_player.x && ty == $game_player.y ? $game_player : (MGPokeRun.stand || $game_player)
+    x1, y1 = t.screen_x + rand(-6..6), t.screen_y - 16 + rand(-6..6)
+    b = @trace.bitmap; n = [Math.hypot(x1 - x0, y1 - y0) / 6, 1].max.round
+    (0..n).each { |i| next if i.odd?; k = i / n.to_f; b.fill_rect((x0 + ((x1 - x0) * k)).round - 1, (y0 + ((y1 - y0) * k)).round - 1, 3, 2, Color.new(255, 236, 170, 230)) }
+    b.fill_rect(x0 - 5, y0 - 5, 10, 10, Color.new(255, 250, 220, 200)); b.fill_rect(x0 - 2, y0 - 8, 4, 16, Color.new(255, 255, 255)); b.fill_rect(x0 - 8, y0 - 2, 16, 4, Color.new(255, 255, 255))
+    @trace.opacity = 255
+  end
+
+  def draw_fx
+    (@trace.opacity -= 45; @trace.bitmap.clear if @trace.opacity <= 0) if @trace && !@trace.disposed? && @trace.opacity > 0
+    (@fallen || []).each { |f| place(f) }
+  end
+end
+
+class Game_Map                                                                  # (los contenedores caidos tapan; el hueco que dejan, se pisa)
+  alias __mg_raven_passable passable? unless method_defined?(:__mg_raven_passable)
+  def passable?(x, y, d, self_event = nil)
+    if @map_id == MGRaven::MAP
+      return false if MGRaven.fallen_cell?(x, y)
+      return true if MGRaven.hole_cell?(x, y)
+    end
+    __mg_raven_passable(x, y, d, self_event)
+  end
+
+  alias __mg_raven_setup setup unless method_defined?(:__mg_raven_setup) || private_method_defined?(:__mg_raven_setup)
+  def setup(map_id)
+    MGRaven.reset if map_id == MGRaven::MAP || MGRaven.active?
+    __mg_raven_setup(map_id)
+  end
+end
+
+class Game_Player
+  alias __mg_raven_update update unless method_defined?(:__mg_raven_update) || private_method_defined?(:__mg_raven_update)
+  def update
+    MGRaven.use if Input.trigger?(Input::USE) && MGRaven.active? && !pbMapInterpreterRunning? && !MGRaven.instance_variable_get(:@scope)
+    __mg_raven_update
+  end
+
+  alias __mg_raven_update_command_new update_command_new unless method_defined?(:__mg_raven_update_command_new) || private_method_defined?(:__mg_raven_update_command_new)
+  def update_command_new                                                        # (con la mira, Snake no se mueve: la cruceta la mueve)
+    return if MGRaven.active? && MGRaven.instance_variable_get(:@scope)
+    __mg_raven_update_command_new
+  end
+end
+
+class Scene_Map
+  alias __mg_raven_update_spritesets updateSpritesets unless method_defined?(:__mg_raven_update_spritesets) || private_method_defined?(:__mg_raven_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_raven_update_spritesets(*args)
+    MGRaven.update
+  end
+end
+
+# sus Pokemon, tocados por los golpes del minijuego (como los de Wolf y el Ninja): con los seis, a la mitad
+EventHandlers.add(:on_trainer_load, :mg_raven_hits,
+  proc { |tr|
+    next if !tr || tr.trainer_type != :RAVEN || MGRaven.hits <= 0 || !MGRaven.here?
+    tr.party.each { |pk| pk.hp = pk.totalhp - (pk.totalhp * MGRaven.hits / (MGRaven::HITS * 2)) }
+  })
