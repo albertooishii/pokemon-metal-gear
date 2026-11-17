@@ -103,7 +103,9 @@ module MGRaven
     [[raven, PERCH], [mate, MATE_PERCH]].each { |e, xy| e.moveto(*xy); e.turn_down; e.instance_variable_set(:@always_on_top, true) }
   end
   def crow_cry = Pokemon.play_cry(CROWS.values.sample, 0, rand(55..80), rand(88..112))
+  def sign? = ($scene.spriteset&.getAnimations || []).any? { |s| s.is_a?(LocationWindow) && !s.disposed? }   # (el cartel del mapa, al entrar)
   def swarm
+    pbWait(0.05) while sign?                                                # (los cuervos, cuando se ha ido: si no, sale encima del zoom)
     p = $game_player; ids = CROWS.keys
     ids.each_with_index { |id, i| MGScene.show(id, "Followers/#{CROWS[id]}", p.x + (RING[i][0] * 3), p.y - 8) }
     MGZoom.at(p.x + 0.5, p.y, 3)

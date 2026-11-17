@@ -42,20 +42,20 @@ def almacen_raven_events
     say "Raven: ¡Bienvenido, kasak! Tu camino termina aquí. ¿Verdad que sí, amigos míos?"
     script "MGRaven.crow_cry"; wait 8; script "MGRaven.crow_cry"; wait 14
     say "Raven: ¿Los oyes? Están de acuerdo. Y tú te has atrevido a pelear contra ellos..."
-    say "Raven: Todos creen que los cuervos viven de la carroña, pero se equivocan. Lo que hacen es devolver a la naturaleza lo que al mundo ya le sobra."
+    say "Raven: Todos creen que los Pokémon cuervo viven de la carroña, pero se equivocan. Lo que hacen es devolver a la naturaleza lo que al mundo ya le sobra."
     say "Raven: Y, de vez en cuando, se lanzan sobre algún zorro malherido."
     say "Snake: Así que eras tú el del tanque del Cañón. Con ese tamaño, ahí dentro no debías de caber."
     say "Raven: ¡Ja, ja, ja, ja! Aquello no fue una batalla de verdad."
     script "MGRaven.leap"; wait 10
-    say "Raven: Mis cuervos y yo solo queríamos saber qué clase de hombre eres. Y ya tienen su respuesta: para ellos, eres un verdadero guerrero."
+    say "Raven: Mis Pokémon cuervo y yo solo queríamos saber qué clase de hombre eres. Y ya tienen su respuesta: para ellos, eres un verdadero guerrero."
     script "MGRaven.shoulder"; wait 10
     whisper "Snake", "¿Estoy alucinando...? No... No puedo moverme..."
     script "MGRaven.peck"; wait 10
-    say "Raven: El Cuervo te ha puesto la marca de la muerte."
+    say "Raven: El Murkrow te ha puesto la marca de la muerte."
     say "Raven: Por tus venas corre sangre de Oriente... Veo antepasados que llegaron de las llanuras secas de Mongolia."
     say "Raven: Los inuit y los japoneses somos de la misma familia. Tú y yo tenemos muchos abuelos en común."
-    say "Snake: Puede ser, pero en mi familia no hay ningún cuervo."
-    say "Raven: Te lo tomas a broma, pero el cuervo y la serpiente nunca se han llevado bien. No importa: serás un rival digno."
+    say "Snake: Puede ser, pero en mi familia no hay ningún Murkrow."
+    say "Raven: Te lo tomas a broma, pero los Murkrow y los Ekans nunca se han llevado bien. No importa: serás un rival digno."
     script "MGRaven.unshoulder"; wait 10
     say "Raven: Tú también vives en Alaska. ¿Conoces la Olimpiada Mundial Esquimal-India?"
     say "Snake: La conozco. Seguro que en la prueba de comer muktuk no tienes rival."
