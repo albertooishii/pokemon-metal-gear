@@ -272,10 +272,7 @@ module MGRaven
     lost if $player.able_pokemon_count == 0
   end
   def hurt_runner
-    pk = MGPokeRun.pokemon or return
-    pbMGHurtParty(HIT, true, mons: [pk])
-    return if !pk.fainted?
-    pbMessage(_INTL("¡{1} se ha debilitado!", pk.name))
+    return if !MGPokeRun.hurt(HIT)
     $player.able_pokemon_count == 0 ? lost : MGPokeRun.finish
   end
 

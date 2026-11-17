@@ -6,7 +6,7 @@
 def pbCheckHiddenMoveBadge(_badge = -1, _showmsg = true) = true
 
 def mg_strong_pokemon
-  $player.pokemon_party.find { |pk| !pk.fainted? && (pk.hasType?(:FIGHTING) || pk.hasType?(:ROCK) || pk.hasMove?(:STRENGTH)) }
+  $player.pokemon_party.find { |pk| pk.hasType?(:FIGHTING) || pk.hasType?(:ROCK) || pk.hasMove?(:STRENGTH) }   # (como las MO: tambien debilitado)
 end
 
 def pbStrength

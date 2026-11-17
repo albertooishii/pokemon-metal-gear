@@ -49,8 +49,8 @@ module MGWolfDuel
   def inteleon = $game_map.events[INTELEON_EV]
   def pair = [wolf, inteleon]
 
-  # el Pokemon que dispara: el primero que lleva el Telescopio o que tiene Francotirador (y no esta debilitado)
-  def shooter = $player.party.find { |pk| !pk.egg? && !pk.fainted? && (pk.item_id == :ZOOMLENS || pk.hasAbility?(:SNIPER)) }
+  # el Pokemon que dispara: el primero que lleva el Telescopio o que tiene Francotirador (aunque este debilitado, como con las MO; antes, uno en pie)
+  def shooter = $player.party.select { |pk| !pk.egg? && (pk.item_id == :ZOOMLENS || pk.hasAbility?(:SNIPER)) }.min_by { |pk| pk.fainted? ? 1 : 0 }
 
   # justo debajo del borde de la carretera, con alguien que pueda disparar tan lejos: se le puede enviar (sale ahi mismo)
   def send_spot?
@@ -258,10 +258,7 @@ module MGWolfDuel
   # un disparo de Wolf al Pokemon enviado: solo a el, y puede caer (para seguir, hay que equipar el Telescopio a otro): vuelve con Snake;
   # si no queda nadie en pie, GAME OVER (la pagina G). Tambien los que le dan en la carretera, sin la mira (MGWolf)
   def hit(pk)
-    return if !pk
-    pbMGHurtParty(HIT, true, mons: [pk])
-    return if !pk.fainted?
-    pbMessage(_INTL("¡{1} se ha debilitado!", pk.name))
+    return if !MGPokeRun.hurt(HIT, pk)
     if $player.able_pokemon_count == 0
       stop; dispose; @hits = nil; ss("G", true); $game_map.need_refresh = true
     else

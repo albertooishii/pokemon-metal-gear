@@ -16,7 +16,8 @@ module MGElectric
   def on? = !zones.nil? && !$game_switches[SW_OFF]
   def inside?(x, y) = zones.any? { |x0, y0, x1, y1| x.between?(x0, x1) && y.between?(y0, y1) }
   def immune?(pk) = pk.hasType?(:ELECTRIC) || pk.hasItem?(:ELECTIRIZER)
-  def runner = $player.party.find { |pk| !pk.fainted? && immune?(pk) }       # (el que puede cruzar)
+  def runner = $player.party.select { |pk| !pk.egg? && immune?(pk) }.min_by { |pk| pk.fainted? ? 1 : 0 }   # (el que puede cruzar; como con las
+  #                                                                         MO, tambien debilitado, aunque antes uno en pie: el autor)
 
   # al acabar cada paso
   def stepped
@@ -175,6 +176,17 @@ module MGPokeRun
   def snake_pos = (r = $PokemonGlobal.mg_pokerun) && [r[:x], r[:y]]
   def stand = (id = STAND[$game_map.map_id]) && $game_map.events[id]
   def pokemon = (r = $PokemonGlobal&.mg_pokerun) && $player.party.find { |pk| pk.personalID == r[:pid] }   # (el que se maneja)
+
+  # le dan al que se maneja (Raven, Wolf): pierde frac y, si cae (o ya estaba debilitado: puede ir asi, como con las MO), se dice. true si
+  # ya no puede seguir (quien le da decide: que vuelva o el GAME OVER)
+  def hurt(frac, pk = pokemon)
+    return false if !pk
+    was = pk.fainted?
+    pbMGHurtParty(frac, true, mons: [pk])
+    return false if !pk.fainted?
+    pbMessage(was ? _INTL("¡{1} no puede más y vuelve con Snake!", pk.name) : _INTL("¡{1} se ha debilitado!", pk.name))
+    true
+  end
 
   # desde la casilla de antes de la rejilla (mirando hacia ella), con el boton A; o despues de pisarla
   def offer
