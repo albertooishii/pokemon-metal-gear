@@ -34,8 +34,10 @@ def almacen_raven_events
   # le da la bienvenida; lo del tanque del Canon; saltan al suelo; el cuervo en el hombro de Snake, la marca de la muerte y sus antepasados
   # comunes (la vista distorsionada); la Olimpiada Esquimal-India y el tiron de orejas; "la violencia no es deporte"; y se van por el pasillo:
   # el minijuego (MGRaven). Tras un GAME OVER, sin la charla. Sin vida (su B), en negro, arriba, delante de la puerta de salida
-  # (MGRaven.stage_end), sus frases y el combate; ganado, sin musica, su muerte: herido, el Jefe DARPA era Decoy Octopus, nada es lo que parece, la tarjeta de nivel 7, los Pokemon cuervo se
-  # lo llevan; queda la MT89 Ida y vuelta. Y la cura del equipo (MGS1)
+  # (MGRaven.stage_end), sus frases y el combate; ganado, sin musica, su muerte (MGS1, todo lo que cuenta, con
+  # nuestras palabras): volvera a la Madre Tierra con los Pokemon cuervo, la tarjeta de nivel 7, Snake y Liquid son de otro mundo, la pista
+  # (el Jefe DARPA era Decoy Octopus, y el Angel de la Muerte), el camino sin final de Snake; los Pokemon cuervo se lo llevan; queda la MT89
+  # Ida y vuelta. Y la cura del equipo (MGS1)
   arrival = proc {
     script "MGRaven.stage_arrival"
     script "MGRaven.swarm"; wait 6; script "MGRaven.scatter"; wait 16
@@ -70,13 +72,24 @@ def almacen_raven_events
   death = proc {
     script "pbBGMStop"                                                    # (sin musica tras el combate: el autor)
     script "MGRaven.stage_death"; wait 30
-    say "Raven: Ha sido una buena lucha, Snake... Tu espíritu es más fuerte que el mío."
-    say "Raven: Antes de irme, escucha. El Jefe DARPA que viste en la celda... no era él. Era Decoy Octopus, de FOX-HOUND. Un maestro del disfraz."
-    say "Snake: ¿Decoy Octopus? Entonces, el Jefe ya estaba muerto..."
-    say "Raven: En esta isla nada es lo que parece. Ni siquiera Liquid conoce toda la verdad."
-    say "Raven: Toma. Con esta tarjeta se abre la puerta de ahí detrás."
+    say "Raven: Ya lo dijo Liquid... En este mundo ya no queda sitio para alguien como yo."
+    say "Raven: Pero mi cuerpo no se quedará aquí. Mi espíritu y mi carne se harán uno con los Pokémon cuervo... y así volveré a la Madre Tierra que me dio la vida."
+    say "Raven: Te estaré vigilando, Snake... ¿Lo entiendes?"
+    say "Raven: Toma esta tarjeta. Con ella abrirás esa puerta."
     script "pbReceiveItem(:KEYCARD7)"
-    say "Raven: Ya están aquí. Los Pokémon cuervo vienen a por mí... Desde arriba, Snake, te estaré mirando."
+    say "Snake: ¿Por qué me ayudas?"
+    say "Raven: Porque eres un Ekans que no salió de la naturaleza. Tú y Liquid venís de otro mundo... un mundo que no quiero conocer."
+    say "Raven: Ve y lucha contra él. Yo te miraré desde arriba."
+    say "Raven: Pero antes, una pista. El hombre al que viste morir delante de tus ojos..."
+    say "Raven: ...no era el Jefe DARPA. Era Decoy Octopus, de FOX-HOUND."
+    say "Raven: Un maestro del disfraz. Se hacía pasar por los demás hasta en la sangre: se inyectó la del Jefe DARPA."
+    say "Raven: Pero al Ángel de la Muerte no pudo engañarle."
+    say "Snake: ¿El Ángel de la Muerte? ¿Y para qué tanto lío haciéndose pasar por el Jefe?"
+    say "Raven: Ja, ja, ja... Hasta aquí llega mi pista. El resto del enigma tendrás que resolverlo tú."
+    say "Raven: En la naturaleza, ninguna matanza dura para siempre: todas tienen un final. Pero tú eres diferente."
+    say "Snake: ¿Qué quieres decir?"
+    say "Raven: Tu camino no tiene final. Está cubierto de enemigos caídos, y sus almas te perseguirán siempre. Nunca encontrarás la paz."
+    say "Raven: ¡Escucha, Snake! ¡Mi espíritu te estará observando!"
     script "MGRaven.crows_take"; wait 20
     say "En el suelo, donde estaba Raven, ha quedado algo."
     script "pbReceiveItem(:TM89)"

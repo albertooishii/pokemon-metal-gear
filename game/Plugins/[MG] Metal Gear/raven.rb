@@ -1,8 +1,9 @@
 #===============================================================================
 # Pokemon Metal Gear: el minijuego de Vulcan Raven en el almacen frigorifico (mapa 122; tools/almacen_raven_events.rb), antes del combate.
 # Raven recorre los pasillos entre los montones de contenedores con su Mamoswine delante, que le hace de Vulcan (va a donde vio a Snake por
-# ultima vez o, si no, de un cruce a otro, casi siempre al que mas le acerca a el: CHASE; en el mas cercano, se queda un rato mirando hacia el). Si le ve a lo largo de un pasillo (en su fila o columna o a una casilla de ella: WIDE; sin nada que no se pise en medio; hacia
-# donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone delante y le suelta una rafaga de Carambano: 1/6 de los PS
+# ultima vez o, si no, de un cruce a otro, casi siempre al que mas le acerca a el: CHASE; en el mas cercano, se queda un rato mirando hacia el). Si le ve (su
+# alcance, reach_cells: hacia donde mira, el pasillo entero en el que esta, todo su ancho, cada fila o columna hasta lo primero que no se
+# pisa; en el radar, como el cono de los soldados: azul y, si estas dentro, rojizo, con el "!" al entrar), se para, su Mamoswine se le pone delante y le suelta una rafaga de Carambano: 1/6 de los PS
 # de todo el equipo (como los disparos de Wolf en
 # el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Cuatro maneras de herirle (su vida: HITS golpes):
 #   - un golpe: pegado a el (no a su Mamoswine), boton A (como a Wolf y a Mantis). Quita menos que lo demas (PUNCH).
@@ -30,7 +31,6 @@ module MGRaven
   HITS = 6                                        # su vida, en golpes de C4, descargas o disparos
   PUNCH = 0.5                                     # lo que quita un golpe de Snake, de cerca (el autor: menos que lo demas)
   SPEED = 2.8                                     # (Snake anda a 3)
-  SIGHT, NEAR = 14, 2                             # hasta donde ve por un pasillo; tan cerca, le ve mire a donde mire
   AIM = 0.7..1.1                                  # lo que tarda en disparar desde que le ve
   COOL = 1.6                                      # entre dos rafagas
   HUNT = 8.0                                      # lo que tarda en olvidar donde le vio
@@ -80,7 +80,7 @@ module MGRaven
     if $game_switches && !$game_switches[SW_DONE]                          # (la escena vuelve a empezar la pelea)
       %w[A B].each { |c| $game_self_switches[[MAP, SCENE_EV, c]] = false }
     end
-    @on = false; @aim = @burst = @scope = @push = @retreat = nil; @path = nil; @seen = nil; @shove = false
+    @on = false; @aim = @burst = @scope = @push = @retreat = @reach = nil; @path = nil; @seen = nil; @shove = false
     MGCharge.clear(@charges ||= [])
     (@fallen || []).each { |f| f[:spr].dispose }; @fallen = []
     (@rations || []).each { |q| q[:spr].dispose }; @rations = []
@@ -207,6 +207,7 @@ module MGRaven
 
   def tick
     MGCharge.draw(@charges)
+    alarm
     scope_input if @scope                                                  # (con la mira, Raven sigue a lo suyo: si ve a Snake, le dispara)
     rations_tick
     return pushing if @push
@@ -240,16 +241,38 @@ module MGRaven
     seen << [:snake, *snake_xy] if sees?(*snake_xy)
     seen.min_by { |_, x, y| [((x - r.x) * fx) + ((y - r.y) * fy) > 0 ? 0 : 1, (x - r.x).abs + (y - r.y).abs] }&.first
   end
-  # si ve (x, y): a lo largo de un pasillo, en su linea o a WIDE casillas de ella (el autor: solo justo delante, era muy torpe), sin nada que
-  # no se pise en medio; de lejos, solo lo que tiene delante
-  WIDE = 1
-  def sees?(x, y)
-    r = raven; dx, dy = x - r.x, y - r.y; fx, fy = DIRS[r.direction]
-    return false if [dx.abs, dy.abs].max > SIGHT || ([dx.abs, dy.abs].max > NEAR && (dx * fx) + (dy * fy) <= 0) || !in_line?([r.x, r.y], [x, y])
-    @seen = [[x, y], now]; true
+  # si ve (x, y): en su alcance (y se acuerda de donde)
+  def sees?(x, y) = in_reach?(x, y) && (@seen = [[x, y], now]; true)
+  def in_reach?(x, y) = reach_cells.include?([x, y])
+  # su alcance (el autor: una fila o columna completa, como el cono de los soldados en el radar): hacia donde mira, el pasillo entero en el
+  # que esta, todo su ancho (4 columnas los de arriba abajo, 3 filas los de lado a lado; fuera de ellos, su fila o columna), cada una
+  # hasta lo primero que no se pisa (un monton, un contenedor caido, la pared). Lo de su lado, no: se le puede pillar por la espalda
+  def reach_cells
+    r = raven; key = [r.x, r.y, r.direction, @fallen.size]
+    return @reach[1] if @reach && @reach[0] == key
+    fx, fy = DIRS[r.direction]
+    lanes = if fx == 0 then (VAISLES.map { |a| a..(a + 3) }.find { |a| a.cover?(r.x) } || [r.x]).map { |x| [x, r.y] }
+            else (HAISLES.map { |a| a..(a + 2) }.find { |a| a.cover?(r.y) } || [r.y]).map { |y| [r.x, y] }
+            end
+    cells = lanes.flat_map do |x, y|
+      out = []
+      loop { x += fx; y += fy; break if !$game_map.valid?(x, y) || !$game_map.passable?(x, y, 0); out << [x, y] }
+      out
+    end
+    (@reach = [key, cells])[1]
+  end
+  # te puede dar (en su alcance, sin huir): su cono, en rojizo (radar.rb); al entrar, su "!" (como los soldados)
+  def danger? = active? && !guarded? && (in_reach?(*snake_xy) || (MGPokeRun.active? && in_reach?($game_player.x, $game_player.y)))
+  def alarm
+    d = danger?
+    if d && !@danger && now >= (@alarm_at || 0)
+      $scene.spriteset($game_map.map_id)&.addUserAnimation(Settings::EXCLAMATION_ANIMATION_ID, raven.x, raven.y, true, 3)
+      pbSEPlay("MGS alert"); @alarm_at = now + 1.0
+    end
+    @danger = d
   end
   # de a a b, a lo largo de un pasillo: en su fila o columna o a wide casillas de ella, sin nada que no se pise en medio
-  def in_line?((ax, ay), (bx, by), wide = WIDE)
+  def in_line?((ax, ay), (bx, by), wide)
     dx, dy = bx - ax, by - ay
     n, side = dx.abs >= dy.abs ? [dx.abs, dy.abs] : [dy.abs, dx.abs]       # (a lo largo y hacia un lado)
     return false if n == 0 || side > wide

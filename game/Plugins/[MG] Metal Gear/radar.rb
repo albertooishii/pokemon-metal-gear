@@ -16,6 +16,7 @@ module MGRadar
   C_WATER = Color.new(20, 80, 100, 110)
   C_CRAWL = Color.new(30, 120, 70, 110)
   C_CONE  = Color.new(80, 160, 255, 120)    # campo de vision: azul, como en MGS1
+  C_DANGER = Color.new(255, 90, 80, 130)    # el de Vulcan Raven, si te puede dar: rojizo, como en MGS1 (raven.rb)
   C_GUARD = Color.new(255, 70, 60)
   C_SNAKE = Color.new(255, 255, 255)
   C_CAMCONE = Color.new(240, 215, 60, 120)  # camaras: punto rojo y zona de vision amarilla, como en MGS1
@@ -119,6 +120,11 @@ module MGRadar
     MGCamera.cameras.each do |c|                                          # camaras: zona amarilla y punto rojo
       MGCamera.cells(c).each { |x, y| cell(b, x, y, C_CAMCONE) }
       cell(b, c.x, c.y, C_CAM, 1)
+    end
+    if MGRaven.active?                                                    # Vulcan Raven (raven.rb): su alcance, azul o, si te puede dar, rojizo
+      col = MGRaven.danger? ? C_DANGER : C_CONE
+      MGRaven.reach_cells.each { |x, y| cell(b, x, y, col) }
+      cell(b, MGRaven.raven.x, MGRaven.raven.y, C_GUARD, 1)
     end
     MGMines.mines.each { |m| cell(b, m.x, m.y, C_MINE, 1) } if MGMines.detector?
     guards.each { |g| cell(b, g.x, g.y, C_GUARD, 1) }
