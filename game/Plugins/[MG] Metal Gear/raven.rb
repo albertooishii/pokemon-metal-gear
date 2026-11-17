@@ -88,8 +88,9 @@ module MGRaven
     @trace&.bitmap&.dispose; @trace&.dispose; @trace = nil
     close_scope
     @bars&.hide
-    MGHint.show(nil) if @hint; @hint = false
+    hide_hint
   end
+  def hide_hint = (MGHint.show(nil) if @hint; @hint = false; @hint_was = nil)   # (y que el siguiente se vuelva a poner)
 
   def bars = (@bars ||= MGBars.new).boss(active?, "RAVEN", 1 - (hits / HITS.to_f))   # (barras.rb)
 
@@ -154,6 +155,18 @@ module MGRaven
     r = raven
     MGDetour.run(mate, *AWAY[1], 4); MGDetour.run(r, *AWAY[0], 4)
     pbWait(0.05) while [r, mate].any?(&:move_route_forcing)
+  end
+  # sin vida en el minijuego (su escena, la pagina B): en negro, arriba, Raven delante de la puerta 7 (la salida, a su espalda) con su
+  # Mamoswine al lado, y Snake delante de el; ahi, sus frases y el combate (el autor)
+  END_AT, MATE_END, SNAKE_END = [23, 4], [24, 4], [23, 6]
+  def stage_end
+    r = raven; m = mate; p = $game_player
+    MGFade.fade_out                                                         # (fundido.rb vuelve solo)
+    t = System.uptime; pbWait(0.05) while [r, m, p].any? { |e| e.moving? || e.move_route_forcing } && System.uptime - t < 3   # (que acaben su paso)
+    r.moveto(*END_AT); r.turn_down; r.move_speed = SPEED
+    m.moveto(*MATE_END); m.turn_down; m.transparent = false
+    p.mg_set_crouch(false); p.moveto(*SNAKE_END); p.turn_up
+    p.center(p.x, p.y)
   end
   def stage_death
     MGFade.fade_out                                                         # (fundido.rb vuelve solo)
@@ -420,7 +433,7 @@ module MGRaven
   def finish                                                               # (sus Pokemon, a la mitad: on_trainer_load, abajo)
     @on = false; @bars&.hide; MGCharge.clear(@charges)
     MGPokeRun.finish if MGPokeRun.active?
-    close_scope
+    close_scope; hide_hint
     $game_self_switches[[MAP, SCENE_EV, "B"]] = true
     $game_map.need_refresh = true
   end

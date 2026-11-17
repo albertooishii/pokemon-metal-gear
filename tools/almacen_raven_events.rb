@@ -33,8 +33,8 @@ def almacen_raven_events
   # mitica tal cual): los Pokemon cuervo rodean a Snake (de cerca) y se van; Raven, sobre el monton de delante de la puerta con su Mamoswine,
   # le da la bienvenida; lo del tanque del Canon; saltan al suelo; el cuervo en el hombro de Snake, la marca de la muerte y sus antepasados
   # comunes (la vista distorsionada); la Olimpiada Esquimal-India y el tiron de orejas; "la violencia no es deporte"; y se van por el pasillo:
-  # el minijuego (MGRaven). Tras un GAME OVER, sin la charla. Sin vida (su B), el
-  # combate; ganado, su muerte: herido, el Jefe DARPA era Decoy Octopus, nada es lo que parece, la tarjeta de nivel 7, los Pokemon cuervo se
+  # el minijuego (MGRaven). Tras un GAME OVER, sin la charla. Sin vida (su B), en negro, arriba, delante de la puerta de salida
+  # (MGRaven.stage_end), sus frases y el combate; ganado, sin musica, su muerte: herido, el Jefe DARPA era Decoy Octopus, nada es lo que parece, la tarjeta de nivel 7, los Pokemon cuervo se
   # lo llevan; queda la MT89 Ida y vuelta. Y la cura del equipo (MGS1)
   arrival = proc {
     script "MGRaven.stage_arrival"
@@ -68,6 +68,7 @@ def almacen_raven_events
     script "MGRaven.away"
   }
   death = proc {
+    script "pbBGMStop"                                                    # (sin musica tras el combate: el autor)
     script "MGRaven.stage_death"; wait 30
     say "Raven: Ha sido una buena lucha, Snake... Tu espíritu es más fuerte que el mío."
     say "Raven: Antes de irme, escucha. El Jefe DARPA que viste en la celda... no era él. Era Decoy Octopus, de FOX-HOUND. Un maestro del disfraz."
@@ -87,6 +88,7 @@ def almacen_raven_events
     page(trigger: 3, self_sw: "D", list: cmds { instance_exec(&start) }),
     page(self_sw: "A"),
     page(trigger: 3, self_sw: "B", list: cmds {
+      script "MGRaven.stage_end"; wait 12                                # (arriba, delante de la puerta de salida: el autor)
       script "r = MGRaven.raven; r.turn_toward_player; MGCam.look(r.x, r.y, 0.6)"   # (sin vida en el minijuego: en MGS1 caia y moria; aqui,
       say "Raven: ¡Ugh...! Hacía mucho que nadie me hería así... Tu espíritu es fuerte, Snake."   #   sus Pokemon: con nuestras palabras)
       say "Raven: Pero Mamoswine y yo seguimos en pie. ¡Que hablen nuestros Pokémon! El Murkrow decidirá a cuál de los dos se lleva hoy."
