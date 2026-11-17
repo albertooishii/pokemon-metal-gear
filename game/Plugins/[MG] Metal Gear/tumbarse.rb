@@ -23,6 +23,7 @@ class Game_Player
     return if @mg_crouch && mg_under_something?
     return if respond_to?(:mg_boxed?) && mg_boxed?                   # dentro de la caja no se tumba
     return if MGPokeRun.active?                                      # (manejando a un Pokemon: con ese boton se vuelve con Snake)
+    return if MGRaven.scope?                                         # (con la mira contra Raven: con ese boton se quita)
     @mg_crouch = !@mg_crouch
     set_movement_type(moving? ? :walking : :walking_stopped)
   end

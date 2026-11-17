@@ -47,6 +47,7 @@ module MGRaven
   def now = System.uptime
   def here? = $game_map&.map_id == MAP
   def active? = here? && !!@on
+  def scope? = !@scope.nil?                                                # (con la mira)
   def hits = @hits || 0
   def raven = $game_map.events[RAVEN_EV]
   def mate = $game_map.events[MATE_EV]
@@ -632,6 +633,7 @@ module MGRaven
     @svp = Viewport.new(0, 0, w, h); @svp.z = 5060
     @sspr = Sprite.new(@svp); @sspr.bitmap = MGWolfDuel.scope_bitmap
     MGHint.show([["boton_a", _INTL("Disparar")], ["boton_b", _INTL("Quitar la mira")]]); @hint_was = :scope
+    scope_view                                                             # (ya en su sitio: si no, salia abajo a la derecha hasta el fundido)
   end
 
   def close_scope
@@ -654,12 +656,16 @@ module MGRaven
     else
       @ax = (@ax + (dx * sp * dt)).clamp(s[:lo] + 8, s[:hi] - 8); @ay = (@ay + (dy * sp * dt)).clamp(s[:band][0] + 8, s[:band][1] - 8)
     end
+    px, py = scope_view
+    snipe(px, py) if Input.trigger?(Input::USE) && now - s[:last] >= RELOAD
+  end
+  def scope_view                                                           # la camara con la mira, y la mira en su sitio: donde apunta
     m = $game_map
     m.display_x = ((@ax - (Graphics.width / 2)) * Game_Map::X_SUBPIXELS).round.clamp(0, ((m.width * 32) - Graphics.width) * Game_Map::X_SUBPIXELS)
     m.display_y = ((@ay - (Graphics.height / 2)) * Game_Map::Y_SUBPIXELS).round.clamp(0, ((m.height * 32) - Graphics.height) * Game_Map::Y_SUBPIXELS)
     px, py = reticle
     @sspr.x = px.round - Graphics.width; @sspr.y = py.round - Graphics.height
-    snipe(px, py) if Input.trigger?(Input::USE) && now - s[:last] >= RELOAD
+    [px, py]
   end
 
   def reticle
@@ -763,13 +769,13 @@ class Game_Player
 
   alias __mg_raven_update update unless method_defined?(:__mg_raven_update) || private_method_defined?(:__mg_raven_update)
   def update
-    MGRaven.use if pbMGFieldUse? && MGRaven.active? && !MGRaven.instance_variable_get(:@scope)
+    MGRaven.use if pbMGFieldUse? && MGRaven.active? && !MGRaven.scope?
     __mg_raven_update
   end
 
   alias __mg_raven_update_command_new update_command_new unless method_defined?(:__mg_raven_update_command_new) || private_method_defined?(:__mg_raven_update_command_new)
   def update_command_new                                                        # (con la mira, Snake no se mueve: la cruceta la mueve)
-    return if MGRaven.active? && MGRaven.instance_variable_get(:@scope)
+    return if MGRaven.active? && MGRaven.scope?
     __mg_raven_update_command_new
   end
 end
