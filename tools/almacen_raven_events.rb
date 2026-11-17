@@ -43,7 +43,7 @@ def almacen_raven_events
     script "MGRaven.crow_cry"; wait 8; script "MGRaven.crow_cry"; wait 14
     say "Raven: ¿Los oyes? Están de acuerdo. Y tú te has atrevido a pelear contra ellos..."
     say "Raven: Todos creen que los Pokémon cuervo viven de la carroña, pero se equivocan. Lo que hacen es devolver a la naturaleza lo que al mundo ya le sobra."
-    say "Raven: Y, de vez en cuando, se lanzan sobre algún zorro malherido."
+    say "Raven: Y, de vez en cuando, se lanzan sobre algún Zorua malherido."
     say "Snake: Así que eras tú el del tanque del Cañón. Con ese tamaño, ahí dentro no debías de caber."
     say "Raven: ¡Ja, ja, ja, ja! Aquello no fue una batalla de verdad."
     script "MGRaven.leap"; wait 10
