@@ -8,6 +8,10 @@ RP = JSON.parse(File.read("work/blocks/almacen_raven_points.json"))
 RAVEN_EV, RAVEN_SCENE, RAVEN_STAND, RAVEN_MATE = 30, 31, 32, 33   # (los de raven.rb: MGRaven)
 RAVEN_CROWS, RAVEN_SHOULDER = (34..39).to_a, 40               # (los cuervos de su llegada: MGRaven::CROWS y SHOULDER_EV)
 SW_RAVEN_DONE = 236                                       # Raven, vencido
+SW_RAVEN_FLASH, SW_RAVEN_BACK = 237, 238                  # su muerte: el recuerdo en la celda del Jefe DARPA del B1 (b1_events.rb) y, de
+#                                                           vuelta, el resto (los dos mapas, sin musica: MG_SILENT_MAPS, escenas.rb)
+RAVEN_FLASH_AT = [86, 15, 5, 4]                           # (el B1: Snake en la celda, junto al Jefe, como cuando murio)
+RAVEN_BLOOD, RAVEN_PERCH = 9, 42                          # (los de MGRaven: BLOOD_EV, de numero mas bajo que el suyo para quedar debajo, y PERCH_EV)
 RAVEN_TO_MONTA = door_cols(RP["door6"].map(&:first), MP["p3"]["door"].map(&:first))   # (cada columna de la puerta 6 con la del piso 3)
 
 def almacen_raven_events
@@ -29,6 +33,8 @@ def almacen_raven_events
   ev[RAVEN_MATE] = event(RAVEN_MATE, "Mamoswine", 25, 5, [page(graphic: "Followers/MAMOSWINE", dir: 2, through: true), page(switch: SW_RAVEN_DONE)])   # (su ametralladora)
   RAVEN_CROWS.each { |id| ev[id] = event(id, "Cuervo", 0, 0, [page(through: true, on_top: true, step_anime: true)]) }   # (su grafico, en la escena)
   ev[RAVEN_SHOULDER] = event(RAVEN_SHOULDER, "Cuervo offset(10,-30)", 0, 0, [page(through: true, on_top: true, step_anime: true)])   # (en el hombro de Snake)
+  ev[RAVEN_BLOOD] = event(RAVEN_BLOOD, "Sangre", 0, 0, [page(through: true)])                            # (su muerte: bajo el)
+  ev[RAVEN_PERCH] = event(RAVEN_PERCH, "Cuervo offset(14,-36)", 0, 0, [page(through: true, on_top: true, step_anime: true)])   # (en su hombro)
   # la pelea. La llegada (la primera vez; su D: visto), la de MGS1 (cap. 21; todo lo que se cuenta, con nuestras palabras y alguna frase
   # mitica tal cual): los Pokemon cuervo rodean a Snake (de cerca) y se van; Raven, sobre el monton de delante de la puerta con su Mamoswine,
   # le da la bienvenida; lo del tanque del Canon; saltan al suelo; el cuervo en el hombro de Snake, la marca de la muerte y sus antepasados
@@ -72,6 +78,7 @@ def almacen_raven_events
   death = proc {
     script "pbBGMStop"                                                    # (sin musica tras el combate: el autor)
     script "MGRaven.stage_death"; wait 30
+    script "MGRaven.perch"; wait 16                                       # (un Murkrow, a su hombro)
     say "Raven: Ya lo dijo Liquid... En este mundo ya no queda sitio para alguien como yo."
     say "Raven: Pero mi cuerpo no se quedará aquí. Mi espíritu y mi carne se harán uno con los Pokémon cuervo... y así volveré a la Madre Tierra que me dio la vida."
     say "Raven: Te estaré vigilando, Snake... ¿Lo entiendes?"
@@ -81,9 +88,12 @@ def almacen_raven_events
     say "Raven: Porque eres un Ekans que no salió de la naturaleza. Tú y Liquid venís de otro mundo... un mundo que no quiero conocer."
     say "Raven: Ve y lucha contra él. Yo te miraré desde arriba."
     say "Raven: Pero antes, una pista. El hombre al que viste morir delante de tus ojos..."
-    say "Raven: ...no era el Jefe DARPA. Era Decoy Octopus, de FOX-HOUND."
-    say "Raven: Un maestro del disfraz. Se hacía pasar por los demás hasta en la sangre: se inyectó la del Jefe DARPA."
-    say "Raven: Pero al Ángel de la Muerte no pudo engañarle."
+    script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 20)"; wait 22   # (a blanco: el recuerdo, en el B1)
+    switch SW_RAVEN_FLASH, true; transfer(*RAVEN_FLASH_AT, fade: false)
+  }
+  back = proc {                                                           # de vuelta del recuerdo (en blanco): todo en su sitio, y sigue
+    script "MGRaven.no_signpost; MGRaven.stage_death(back: true); MGFlash.wash(false, 0); $game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 0)"
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 30)"; wait 32
     say "Snake: ¿El Ángel de la Muerte? ¿Y para qué tanto lío haciéndose pasar por el Jefe?"
     say "Raven: Ja, ja, ja... Hasta aquí llega mi pista. El resto del enigma tendrás que resolverlo tú."
     say "Raven: En la naturaleza, ninguna matanza dura para siempre: todas tienen un final. Pero tú eres diferente."
@@ -93,7 +103,7 @@ def almacen_raven_events
     script "MGRaven.crows_take"; wait 20
     say "En el suelo, donde estaba Raven, ha quedado algo."
     script "pbReceiveItem(:TM89)"
-    switch SW_RAVEN_DONE, true; script "MGVial.boss_heal"; self_switch "C", true
+    switch SW_RAVEN_DONE, true; script "MGVial.boss_heal"
   }
   start = proc { script "MGRaven.start"; self_switch "A", true }
   ev[RAVEN_SCENE] = event(RAVEN_SCENE, "Pelea", 0, 0, [
@@ -109,6 +119,7 @@ def almacen_raven_events
       if_else('TrainerBattle.start(:RAVEN, "Raven")', proc { instance_exec(&death) }, proc { self_switch "A", false; self_switch "B", false })
     }),
     page(self_sw: "C"),
+    page(trigger: 3, switch: SW_RAVEN_BACK, list: cmds { instance_exec(&back) }),
     page(switch: SW_RAVEN_DONE)])
   ev
 end

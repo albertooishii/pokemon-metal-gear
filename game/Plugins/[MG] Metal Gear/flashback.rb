@@ -73,10 +73,12 @@ module MGFlash
 
   # el mismo tono sobre el mapa (lo que se ve medio inconsciente: Snake tras la emboscada de Wolf): el tono, con $game_screen y su fundido
   # en frames; la capa crema, por encima del mapa, a la par (cuanto mas gris el tono, mas se ve: tambien al fundirse a negro y al quitarlo)
-  def wash(on, frames = 20)
+  # (tone: otro, en un mapa claro: con el de siempre, el B1 se quedaba casi en blanco)
+  def wash(on, frames = 20, tone: SEPIA[0])
     @wash = on
-    $game_screen.start_tone_change(on ? SEPIA[0] : Tone.new(0, 0, 0, 0), frames)
+    $game_screen.start_tone_change(on ? tone : Tone.new(0, 0, 0, 0), frames)
   end
+  SEPIA_LIGHT = Tone.new(20, 0, -45, 255)                                      # (el de los mapas claros: el recuerdo de Raven en el B1)
 
   # despertar (MGS1: Snake recupera la consciencia): del negro a la pantalla desenfocada, en el tono de los recuerdos. Es una foto de la
   # pantalla emborronada, por encima del mapa y bajo los textos; se saca aun tapada, sin textos (llamarlo antes del primero), y se vuelve a

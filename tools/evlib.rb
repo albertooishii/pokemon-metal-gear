@@ -33,7 +33,7 @@ class Cmds
   def audio(name, vol) = (a = dup(rx_load("tools/orig/Map002.rxdata").instance_variable_get(:@bgm)); set(a, name: name, volume: vol, pitch: 100))
   def switch(id, on) = c(121, [id, id, on ? 0 : 1])
   def self_switch(ch, on) = c(123, [ch, on ? 0 : 1])
-  def transfer(map, x, y, dir) = c(201, [0, map, x, y, dir, 0])
+  def transfer(map, x, y, dir, fade: true) = c(201, [0, map, x, y, dir, fade ? 0 : 1])   # (fade: false, sin fundido: un recuerdo, en blanco)
   def move(char_id, steps) = (c(209, [char_id, route(steps, repeat: false)]); c(210))   # -1 = jugador; espera a que termine
   def move_nowait(char_id, steps) = c(209, [char_id, route(steps, repeat: false)])
   def wait_moves = c(210)

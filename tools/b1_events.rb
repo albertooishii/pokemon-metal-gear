@@ -20,6 +20,9 @@ SW_MUJER = 120                                                       # la mujer 
 CELL_IN = [16, 6]                                                    # dentro de la celda de Snake, junto a la puerta (la fuga empieza al empujarla)
 JEFE, CUERPO = 22, 24                                           # eventos del Jefe DARPA (sentado) y de su cuerpo
 SW_CUERPO_FUERA, SW_JOHNNY_GONE = 140, 141                      # al salir del mapa (MG_ON_LEAVE, escenas.rb): ya no estan el cuerpo / Johnny
+RAVEN_FLASH, RAVEN_ACTOR = 52, 53                               # el recuerdo de la muerte de Raven (almacen_raven_events.rb) y el en el
+SW_RAVEN_FLASH, SW_RAVEN_BACK = 237, 238                        #   (sus interruptores: los de almacen_raven_events.rb)
+RAVEN_FLASH_BACK = [122, 23, 6, 8]                              #   (de vuelta, al almacen: delante de el, MGRaven::SNAKE_END)
 
 def b1_events
   ev = {}
@@ -63,6 +66,8 @@ def b1_events
                                                      list: cmds { whisper "Snake", "Mmm... muerto. Un ataque al corazón o algo parecido..." }),   #   Snake, para si)
                                                      page(switch: SW_CUERPO_FUERA)])
   ev[25] = jefe_escena
+  ev[RAVEN_FLASH] = raven_flash
+  ev[RAVEN_ACTOR] = event(RAVEN_ACTOR, "Raven", 0, 0, [page])           # (sin atravesar: entra por la puerta de la celda)
   fuga_events(ev)
   ev[28] = event(28, "Meryl", MERYL_X, 5, [page(graphic: "meryl_situp", dir: 2, through: true, step_anime: true, speed: 2), page(switch: SW_MUJER)])   # en su catre, haciendo abdominales (flashback.rb: en ropa interior en el easter egg)
   # el guardia del bloque de celdas (MGS1: Johnny, el resfriado del lavabo): de guardia, quieto delante de las celdas y sin combate
@@ -124,6 +129,34 @@ def duct_b1_events
   ev[6] = event(6, "Hueco", *B1D["hole"], [page(through: true), page(switch: SW_JEFE_ESCENA, through: true, list: cmds { instance_eval(&drop) })])
   ev[7] = item_ball(7, *B1D["end"], ":QUICKCLAW")                   # al fondo del conducto (MGS1: la municion del desvio): para llevar
   ev
+end
+
+# el recuerdo de Raven al morir (almacen_raven_events.rb; el autor), en el tono de los recuerdos (MGFlash.wash) y de cerca (MGZoom): Snake
+# vuelve a ver morir al Jefe DARPA delante de el ("...no era el Jefe DARPA. Era Decoy Octopus"); luego ("Un maestro del disfraz"), la misma
+# celda: entra Raven, le quita la mascara al cuerpo (Characters/octopus_down, si esta: su cara de verdad) y se lo lleva (raven_carga, si
+# esta). Con el "Angel de la Muerte", de vuelta al almacen, en blanco (su pagina de SW_RAVEN_BACK sigue la escena)
+def raven_flash
+  event(RAVEN_FLASH, "Recuerdo de Raven", 0, 0, [page, page(trigger: 3, switch: SW_RAVEN_FLASH, list: cmds {
+    script "MGRaven.no_signpost; MGScene.show(#{JEFE}, 'anderson', 14, 5, 6); MGScene.hide(#{CUERPO}); MGScene.hide(#{RAVEN_ACTOR})"
+    script "MGZoom.at(14.5, 5, 2); MGFlash.wash(true, 30, tone: MGFlash::SEPIA_LIGHT)"; wait 40   # (de blanco, al tono de los recuerdos: el claro, el B1 es claro)
+    script "$game_screen.start_shake(5, 12, 20)"; wait 34                 # (el ataque al corazon)
+    script "MGScene.hide(#{JEFE}); MGScene.show(#{CUERPO}, 'anderson_down', 13, 5, 2); pbSEPlay('Battle damage normal')"; wait 30   # (se desploma)
+    say "Raven: ...no era el Jefe DARPA. Era Decoy Octopus, de FOX-HOUND."
+    script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 16)"; wait 18   # (otra escena: la misma celda, despues)
+    script "$game_player.transparent = true; MGScene.show(#{RAVEN_ACTOR}, 'raven', 16, 10, 8); MGZoom.at(14.5, 6.5, 2); MGFlash.wash(true, 24, tone: MGFlash::SEPIA_LIGHT)"; wait 26
+    script "MGScene.walk(#{RAVEN_ACTOR}, 14, 6, 4)"                       # (entra y se pone junto al cuerpo, mirandolo)
+    script "MGZoom.at(13.5, 5.5, 3)"; wait 20
+    script "$game_screen.start_flash(Color.new(255, 255, 255, 160), 10); e = $game_map.events[#{CUERPO}]; MGScene.pose(e, 'octopus_down') if pbResolveBitmap('Graphics/Characters/octopus_down')"
+    wait 40                                                               # (le quita la mascara)
+    say "Raven: Un maestro del disfraz. Se hacía pasar por los demás hasta en la sangre: se inyectó la del Jefe DARPA."
+    script "e = $game_map.events[#{RAVEN_ACTOR}]; MGScene.hide(#{CUERPO}); MGScene.pose(e, 'raven_carga') if pbResolveBitmap('Graphics/Characters/raven_carga'); MGZoom.at(15, 7.5, 2)"
+    script "MGScene.walk(#{RAVEN_ACTOR}, 16, 10, 2)"                      # (y se lo lleva)
+    say "Raven: Pero al Ángel de la Muerte no pudo engañarle."
+    script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 20)"; wait 22
+    script "MGZoom.off; $game_player.transparent = false; MGScene.hide(#{RAVEN_ACTOR})"
+    switch SW_RAVEN_FLASH, false; switch SW_RAVEN_BACK, true
+    transfer(*RAVEN_FLASH_BACK, fade: false)
+  })])
 end
 
 # Snake cae en la celda del Jefe DARPA: la conversacion (guion espanol de MGS1, resumida con sus frases clave), la

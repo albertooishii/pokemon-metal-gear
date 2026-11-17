@@ -110,9 +110,10 @@ module MGRaven
     [[raven, PERCH], [mate, MATE_PERCH]].each { |e, xy| e.moveto(*xy); e.turn_down; e.instance_variable_set(:@always_on_top, true) }
   end
   def crow_cry = Pokemon.play_cry(CROWS.values.sample, 0, rand(55..80), rand(88..112))
+  def no_signpost = ($scene.spriteset&.getAnimations || []).each { |s| s.dispose if s.is_a?(LocationWindow) }   # (el cartel del mapa, fuera)
   def swarm
-    ($scene.spriteset&.getAnimations || []).each { |s| s.dispose if s.is_a?(LocationWindow) }   # (el autor: los cuervos nada mas entrar;
-    p = $game_player; ids = CROWS.keys                                                          #   el cartel del mapa, fuera: tapaba el zoom)
+    no_signpost                                                                                 # (el autor: los cuervos nada mas entrar;
+    p = $game_player; ids = CROWS.keys                                                          #   el cartel del mapa tapaba el zoom)
     ids.each_with_index { |id, i| MGScene.show(id, "Followers/#{CROWS[id]}", p.x + (RING[i][0] * 3), p.y - 8) }
     MGZoom.at(p.x + 0.5, p.y, 3)
     ring = ->(k) { ids.each_with_index.to_h { |id, i| dx, dy = RING[(i + k) % RING.size]; [id, [p.x + dx, p.y + dy]] } }
@@ -168,20 +169,36 @@ module MGRaven
     p.mg_set_crouch(false); p.moveto(*SNAKE_END); p.turn_up
     p.center(p.x, p.y)
   end
-  def stage_death
-    MGFade.fade_out                                                         # (fundido.rb vuelve solo)
-    r = raven; mate.transparent = true; r.turn_down
+  # tras el combate (el autor): Raven sentado (Characters/raven_sentado, si esta; si no, el suyo), con su sangre debajo (la mancha roja
+  # de la tortura: su evento, de numero mas bajo, se dibuja bajo el) y Snake delante. back: de vuelta del recuerdo (en blanco), con el
+  # Murkrow ya en su hombro
+  BLOOD_EV, PERCH_EV = 9, 42
+  def stage_death(back: false)
+    MGFade.fade_out if !back                                                # (fundido.rb vuelve solo)
+    r = raven; mate.transparent = true; r.moveto(*END_AT); r.turn_down; r.transparent = false
+    MGScene.pose(r, "raven_sentado") if pbResolveBitmap("Graphics/Characters/raven_sentado")
+    MGScene.show(BLOOD_EV, "mancha_ketchup", r.x, r.y, 8)                  # (la mas grande)
+    perch(true) if back
     p = $game_player
     spot = [[0, 1], [-1, 0], [1, 0], [0, -1]].map { |dx, dy| [r.x + dx, r.y + dy] }.find { |x, y| $game_map.passable?(x, y, 0) }
     p.moveto(*spot) if spot
     p.turn_generic(r.x > p.x ? 6 : r.x < p.x ? 4 : r.y > p.y ? 2 : 8); r.turn_toward_player
     p.center(p.x, p.y)
   end
-  # los Pokemon cuervo se lo llevan: graznidos y, en negro, ya no esta
+  # un Murkrow llega volando, graznando, y se le posa en el hombro: a su derecha en pantalla, mirandole (el autor; como el de Snake en su
+  # llegada). now: ya posado
+  def perch(now = false)
+    r = raven
+    return MGScene.show(PERCH_EV, "Followers/MURKROW", r.x, r.y, 4) if now
+    MGScene.show(PERCH_EV, "Followers/MURKROW", r.x + 6, r.y - 7, 4)
+    crow_cry; MGFly.go({ PERCH_EV => [r.x, r.y] }, 1.4, arc: 0.6); crow_cry
+    $game_map.events[PERCH_EV].turn_left
+  end
+  # los Pokemon cuervo se lo llevan: graznidos y, en negro, ya no esta (ni el del hombro)
   def crows_take
     %i[MURKROW HONCHKROW MURKROW MURKROW].each_with_index { |sp, i| Pokemon.play_cry(sp, 0, 70, 90 + (i * 6)); pbWait(0.35) }
     $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16); pbWait(0.6)
-    MGScene.hide(RAVEN_EV); %i[HONCHKROW MURKROW].each { |sp| Pokemon.play_cry(sp, 0, 55, 85); pbWait(0.4) }
+    MGScene.hide(RAVEN_EV); MGScene.hide(PERCH_EV); %i[HONCHKROW MURKROW].each { |sp| Pokemon.play_cry(sp, 0, 55, 85); pbWait(0.4) }
     $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 16); pbWait(0.6)
   end
 

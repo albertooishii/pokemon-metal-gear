@@ -752,7 +752,8 @@ end
 
 # Mapas que se quedan sin musica desde un momento de la historia (mapa => interruptor): el B1 de las oficinas tras encontrar a Meryl (MGS1:
 # "¿Y que ha pasado con la musica?"). Solo la del mapa: la de alerta o la de un combate suenan igual
-MG_SILENT_MAPS = { 94 => 168 }
+MG_SILENT_MAPS = { 94 => 168,
+                   86 => 237, 122 => 238 }                             # (la muerte de Raven: el recuerdo en el B1 y, de vuelta, el almacen: raven.rb)
 class Game_Map
   alias __mg_silent_autoplay autoplay unless method_defined?(:__mg_silent_autoplay) || private_method_defined?(:__mg_silent_autoplay)
   def autoplay
