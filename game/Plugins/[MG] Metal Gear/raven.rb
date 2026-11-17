@@ -1,8 +1,9 @@
 #===============================================================================
 # Pokemon Metal Gear: el minijuego de Vulcan Raven en el almacen frigorifico (mapa 122; tools/almacen_raven_events.rb), antes del combate.
-# Raven recorre los pasillos entre los montones de contenedores con su Vulcan (va a donde vio a Snake por ultima vez o, si no, de un
-# cruce a otro). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia donde mira o, de cerca,
-# mire a donde mire), se para, le apunta un momento y le suelta una rafaga: 1/6 de los PS de todo el equipo (como los disparos de Wolf en
+# Raven recorre los pasillos entre los montones de contenedores con su Mamoswine detras, que le hace de Vulcan (va a donde vio a Snake por
+# ultima vez o, si no, de un cruce a otro). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
+# donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone al lado y le suelta una rafaga de Carambano: 1/6 de los PS
+# de todo el equipo (como los disparos de Wolf en
 # el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Tres maneras de herirle, seis golpes en total:
 #   - C4 en las cajas (como con Ocelot: MGCharge, c4.rb): con A ante un monton se pega y con A otra vez estalla; si Raven esta cerca
 #     (C4_NEAR), le alcanza. A Snake, si esta al lado, tambien.
@@ -18,7 +19,7 @@
 # Pokemon a la mitad. Arriba, las barras de MGS1; Duel; las puertas, bloqueadas (MGBossLock).
 #===============================================================================
 module MGRaven
-  MAP, RAVEN_EV, SCENE_EV, STAND_EV = 122, 30, 31, 32
+  MAP, RAVEN_EV, SCENE_EV, STAND_EV, MATE_EV = 122, 30, 31, 32, 33   # (MATE: su Mamoswine, la ametralladora: Carambano)
   HITS = 6
   SPEED = 2.8                                     # (Snake anda a 3)
   SIGHT, NEAR = 14, 2                             # hasta donde ve por un pasillo; tan cerca, le ve mire a donde mire
@@ -41,6 +42,9 @@ module MGRaven
   def active? = here? && !!@on
   def hits = @hits.to_i
   def raven = $game_map.events[RAVEN_EV]
+  def mate = $game_map.events[MATE_EV]
+  def pair = [raven, mate]
+  def near_pair?(x, y, d) = pair.any? { |e| [(e.x - x).abs, (e.y - y).abs].max <= d }   # (a esa distancia de Raven o de su Mamoswine)
   def data = (@data ||= (File.exist?("Data/mg_raven.rxdata") ? load_data("Data/mg_raven.rxdata") : { "spots" => [] }))
   def snake_xy = MGPokeRun.active? && (e = MGPokeRun.stand) ? [e.x, e.y] : [$game_player.x, $game_player.y]   # (donde esta Snake)
 
@@ -49,9 +53,11 @@ module MGRaven
     reset
     @on = true; @hits = 0
     r = raven; r.move_speed = SPEED; r.through = false
+    m = mate; m.move_speed = SPEED; m.through = true                      # (Raven pasa por su lado; a Snake no le deja: Game_Player, abajo)
+    @trail = nil
     pbBGMPlay("Duel")
     bars
-    MGIntro.instructions(["Vulcan Raven recorre el almacén con su Vulcan y te dispara.",
+    MGIntro.instructions(["Vulcan Raven recorre el almacén con su Mamoswine, que te ametralla con Carámbano.",
                           "Hiérele seis veces con el C4 en las cajas (botón A ante ellas: pegarlo; otra vez: detonarlo)."])
     @next_shot = now + 1.5
   end
@@ -104,11 +110,13 @@ module MGRaven
 
   def raven_tick
     r = raven
+    follow
     return if now < @stun_until || r.moving?
     return firing if @burst
     return aiming if @aim
-    if now >= @next_shot && (t = target)                                   # le ve: se para y le apunta
-      @aim = { who: t, at: now + rand(AIM) }; face(r, t == :runner ? [$game_player.x, $game_player.y] : snake_xy)
+    if now >= @next_shot && (t = target)                                   # le ve: se para, le apunta y su Mamoswine se le pone al lado
+      xy = t == :runner ? [$game_player.x, $game_player.y] : snake_xy
+      @aim = { who: t, at: now + rand(AIM) }; face(r, xy); flank(xy)
       return
     end
     return shove if @shove == true                                         # (furioso: elige el contenedor y va a por el)
@@ -141,11 +149,12 @@ module MGRaven
     @burst = { who: t, xy: xy, t0: now, n: 0 }; @aim = nil
   end
 
-  # la rafaga: tres estampidos seguidos, el fogonazo y las trazas hasta el blanco; el golpe, con el primero
+  # la rafaga: el Carambano de su Mamoswine, tres esquirlas de hielo seguidas hasta el blanco; el golpe, con la primera
   def firing
     b = @burst; e = now - b[:t0]
+    (mate.turn_toward_player; face(mate, b[:xy])) if b[:n] == 0
     while b[:n] < 3 && e >= b[:n] * 0.09
-      pbSEPlay("MGS disparo", 80, 120 - (b[:n] * 8)); b[:n] += 1
+      pbSEPlay("Anim/Ice2", 85, 110 - (b[:n] * 10)); b[:n] += 1
       tracer(*b[:xy])
       if b[:n] == 1
         $game_screen.start_shake(4, 16, 10); MGRumble.pulse(150, 0.5)
@@ -188,6 +197,7 @@ module MGRaven
     end
     nx, ny = @path.first
     return (@path = nil) if !free?(nx, ny, r)                                # (algo en medio: otro camino)
+    @trail = [r.x, r.y]                                                      # (por donde va su Mamoswine, detras)
     @path.shift; step_to(r, [nx, ny])
     (@last_cross = @goal; @goal = nil) if @path.empty?
   end
@@ -204,6 +214,19 @@ module MGRaven
     return false if !$game_map.valid?(x, y) || !$game_map.passable?(x, y, 0)
     $game_map.events.values.none? { |e| e != who && e.x == x && e.y == y && !e.through && e.character_name != "" } &&
       [$game_player.x, $game_player.y] != [x, y]
+  end
+
+  # su Mamoswine: detras de el, por donde ha pasado (mas lejos, dando la vuelta); al apuntar, a su lado (fuera de la linea del disparo)
+  def follow
+    m = mate; return if m.moving? || m.move_route_forcing || !@trail || [m.x, m.y] == @trail || @aim || @burst
+    (m.x - @trail[0]).abs + (m.y - @trail[1]).abs == 1 ? step_to(m, @trail) : MGDetour.run(m, *@trail, 4)
+  end
+  def flank((tx, ty))
+    r = raven; m = mate
+    sides = tx == r.x ? [[r.x - 1, r.y], [r.x + 1, r.y]] : [[r.x, r.y - 1], [r.x, r.y + 1]]
+    side = sides.select { |c| free?(*c, m) && c != snake_xy }.min_by { |x, y| (x - m.x).abs + (y - m.y).abs }
+    MGDetour.run(m, *side, 4, face: tx > r.x ? 6 : tx < r.x ? 4 : ty > r.y ? 2 : 8) if side && [m.x, m.y] != side
+    @trail = nil
   end
 
   # el camino mas corto por donde se anda (en anchura), sin la casilla de salida
@@ -345,8 +368,7 @@ module MGRaven
   def detonate
     c = @charges.shift or return
     MGCharge.blast(c, RAVEN_EV)
-    r = raven
-    wound if [(r.x - c[:x]).abs, (r.y - c[:y]).abs].max <= C4_NEAR
+    wound if near_pair?(c[:x], c[:y], C4_NEAR)
     pbMGHurtParty(HIT, true) if @on && [($game_player.x - c[:x]).abs, ($game_player.y - c[:y]).abs].max <= 1
     lost if @on && $player.able_pokemon_count == 0
   end
@@ -371,8 +393,8 @@ module MGRaven
   #-----------------------------------------------------------------------------
   # el Pokemon electrico: si llega al lado de Raven, la descarga; si se le acaba el tiempo, vuelve
   def runner_tick
-    p = $game_player; r = raven
-    if (p.x - r.x).abs + (p.y - r.y).abs <= 1 && !p.moving?
+    p = $game_player
+    if pair.any? { |e| (p.x - e.x).abs + (p.y - e.y).abs <= 1 } && !p.moving?
       name = MGPokeRun.pokemon&.name
       $game_screen.start_flash(Color.new(255, 235, 120, 220), 12); pbSEPlay("Battle damage super")
       pbMessage(_INTL("¡{1} ha soltado una descarga sobre Raven!", name))
@@ -448,8 +470,7 @@ module MGRaven
   def snipe(px, py)
     @scope[:last] = now
     pbSEPlay("MGS disparo", 85)
-    r = raven
-    if (px - r.screen_x).abs <= 15 && py.between?(r.screen_y - 58, r.screen_y - 8)
+    if pair.any? { |e| (px - e.screen_x).abs <= 15 && py.between?(e.screen_y - 58, e.screen_y - 8) }
       wound; close_scope if !@on
     else
       pbSEPlay("Battle damage weak", 60)
@@ -463,13 +484,18 @@ module MGRaven
   def tracer(tx, ty)
     vp = Spriteset_Map.viewport
     (@trace = Sprite.new(vp); @trace.bitmap = Bitmap.new(Graphics.width, Graphics.height); @trace.z = 3000) if !@trace || @trace.disposed?
-    r = raven; fx, fy = DIRS[r.direction]
-    x0, y0 = r.screen_x + (fx * 14), r.screen_y - 22 + (fy * 6)
+    r = (m = mate) && (m.x - raven.x).abs + (m.y - raven.y).abs <= 2 ? m : raven   # (desde su Mamoswine, si esta a su lado)
+    fx, fy = DIRS[r.direction]
+    x0, y0 = r.screen_x + (fx * 16), r.screen_y - 18 + (fy * 8)
     t = tx == $game_player.x && ty == $game_player.y ? $game_player : (MGPokeRun.stand || $game_player)
     x1, y1 = t.screen_x + rand(-6..6), t.screen_y - 16 + rand(-6..6)
     b = @trace.bitmap; n = [Math.hypot(x1 - x0, y1 - y0) / 6, 1].max.round
-    (0..n).each { |i| next if i.odd?; k = i / n.to_f; b.fill_rect((x0 + ((x1 - x0) * k)).round - 1, (y0 + ((y1 - y0) * k)).round - 1, 3, 2, Color.new(255, 236, 170, 230)) }
-    b.fill_rect(x0 - 5, y0 - 5, 10, 10, Color.new(255, 250, 220, 200)); b.fill_rect(x0 - 2, y0 - 8, 4, 16, Color.new(255, 255, 255)); b.fill_rect(x0 - 8, y0 - 2, 16, 4, Color.new(255, 255, 255))
+    (0..n).each do |i|                                                       # (esquirlas de hielo: blancas con el borde azulado)
+      next if i % 3 != 0
+      k = i / n.to_f; x, y = (x0 + ((x1 - x0) * k)).round, (y0 + ((y1 - y0) * k)).round
+      b.fill_rect(x - 2, y - 2, 5, 4, Color.new(150, 205, 235, 200)); b.fill_rect(x - 1, y - 1, 3, 2, Color.new(240, 250, 255))
+    end
+    b.fill_rect(x0 - 6, y0 - 6, 12, 12, Color.new(180, 225, 250, 150)); b.fill_rect(x0 - 2, y0 - 8, 4, 16, Color.new(235, 248, 255)); b.fill_rect(x0 - 8, y0 - 2, 16, 4, Color.new(235, 248, 255))
     @trace.opacity = 255
   end
 
@@ -497,6 +523,15 @@ class Game_Map                                                                  
 end
 
 class Game_Player
+  alias __mg_raven_passable? passable? unless method_defined?(:__mg_raven_passable?) || private_method_defined?(:__mg_raven_passable?)
+  def passable?(x, y, d, strict = false)                                        # (el Mamoswine de Raven no se deja atravesar: lo es solo para el)
+    if MGRaven.active? && (m = MGRaven.mate)
+      nx = x + (d == 6 ? 1 : d == 4 ? -1 : 0); ny = y + (d == 2 ? 1 : d == 8 ? -1 : 0)
+      return false if [m.x, m.y] == [nx, ny]
+    end
+    __mg_raven_passable?(x, y, d, strict)
+  end
+
   alias __mg_raven_update update unless method_defined?(:__mg_raven_update) || private_method_defined?(:__mg_raven_update)
   def update
     MGRaven.use if pbMGFieldUse? && MGRaven.active? && !MGRaven.instance_variable_get(:@scope)
