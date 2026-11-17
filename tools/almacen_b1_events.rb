@@ -86,7 +86,8 @@ def meryl_return_events(ev)
       wait_moves
       move 42, [:turn_up]
       se "Door enter"; move(31, OPEN_LEAF); switch SW_B1O_WOMEN, true
-      move 42, [:through_on, :up]                                      # (por el hueco de la puerta)
+      move 42, [:through_on, [:speed, 4], :up]                         # (por el hueco de la puerta, corriendo aun: MGDetour.run, al acabar,
+                                                                       #   le devuelve su velocidad)
       script "MGScene.hide(42); $game_temp.instance_variable_set(:@mg_meryl_t, System.uptime)"   # (desaparece al entrar; para el easter egg)
       switch SW_B1O_MERYL_IN, true
       self_switch "A", true

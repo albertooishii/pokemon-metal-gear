@@ -206,7 +206,10 @@ module MGDetour
     dirs = path(ev, tx, ty, avoid).map { |d| RPG::MoveCommand.new(d / 2) }
     back = RPG::MoveCommand.new(ev.through ? 37 : 38); ev.through = true   # (al llegar, como estaba: si no, Snake se quedaba atravesandolo todo)
     turn = face ? [RPG::MoveCommand.new(15 + (face / 2))] : []
-    ev.force_move_route(route([RPG::MoveCommand.new(29, [speed])] + dirs + turn + [back], false))
+    base = (ev.move_route_forcing && ev.instance_variable_get(:@mg_speed_before)) || ev.move_speed   # (y con su velocidad de antes: si no, se
+    ev.instance_variable_set(:@mg_speed_before, base)                      #   quedaba con la del rodeo y, si iba detras de alguien, mas rapido
+    speeds = [RPG::MoveCommand.new(29, [speed]), RPG::MoveCommand.new(29, [base])]   #   que el, le esperaba a cada paso: tirones, el autor)
+    ev.force_move_route(route([speeds[0]] + dirs + turn + [speeds[1], back], false))
   end
 
   # su ruta de siempre (unos perros jugando...), en pausa mientras una escena le lleva a algun sitio; resume: vuelve a donde estaba y la

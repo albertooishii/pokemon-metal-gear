@@ -326,8 +326,8 @@ module MGRaven
     m = mate; return if m.moving? || m.move_route_forcing || !@lead || [m.x, m.y] == @lead || @aim || @burst
     return if !free?(*@lead, m)
     return MGDetour.run(m, *@lead, 4) if (m.x - @lead[0]).abs + (m.y - @lead[1]).abs != 1   # (si se ha quedado atras, corriendo)
-    m.move_speed = SPEED; step_to(m, @lead)                               # (a su paso: los rodeos le dejan su velocidad, y mas rapido que el
-  end                                                                      #   le esperaba a cada casilla: tirones)
+    step_to(m, @lead)
+  end
   def to_front((tx, ty))
     r = raven; m = mate
     dx, dy = tx <=> r.x, ty <=> r.y
