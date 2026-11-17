@@ -1,7 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: el minijuego de Vulcan Raven en el almacen frigorifico (mapa 122; tools/almacen_raven_events.rb), antes del combate.
 # Raven recorre los pasillos entre los montones de contenedores con su Mamoswine delante, que le hace de Vulcan (va a donde vio a Snake por
-# ultima vez o, si no, de un cruce a otro, casi siempre al que mas le acerca a el: CHASE; en el mas cercano, se queda un rato mirando hacia el). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
+# ultima vez o, si no, de un cruce a otro, casi siempre al que mas le acerca a el: CHASE; en el mas cercano, se queda un rato mirando hacia el). Si le ve a lo largo de un pasillo (en su fila o columna o a una casilla de ella: WIDE; sin nada que no se pise en medio; hacia
 # donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone delante y le suelta una rafaga de Carambano: 1/6 de los PS
 # de todo el equipo (como los disparos de Wolf en
 # el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Cuatro maneras de herirle (su vida: HITS golpes):
@@ -214,19 +214,25 @@ module MGRaven
     follow                                                                 # (su Mamoswine, en el mismo fotograma que el: si no, se paraba uno
   end                                                                      #   a cada casilla y, al pararse, Essentials le reinicia el paso: tirones)
 
-  # a quien ve: a Snake o al Pokemon enviado (:snake, :runner o nil)
+  # a quien ve: a Snake o al Pokemon enviado (:snake, :runner o nil); si a los dos, al que tiene delante (sin darse la vuelta) y, si no, al
+  # mas cercano (el autor: con Snake a su lado, se volvia hacia el Pokemon de detras)
   def target
-    return :runner if MGPokeRun.active? && sees?($game_player.x, $game_player.y)
-    return :snake if sees?(*snake_xy)
-    nil
+    r = raven; fx, fy = DIRS[r.direction]
+    seen = []
+    seen << [:runner, $game_player.x, $game_player.y] if MGPokeRun.active? && sees?($game_player.x, $game_player.y)
+    seen << [:snake, *snake_xy] if sees?(*snake_xy)
+    seen.min_by { |_, x, y| [((x - r.x) * fx) + ((y - r.y) * fy) > 0 ? 0 : 1, (x - r.x).abs + (y - r.y).abs] }&.first
   end
+  # si ve (x, y): a lo largo de un pasillo, en su linea o a WIDE casillas de ella (el autor: solo justo delante, era muy torpe), sin nada que
+  # no se pise en medio; de lejos, solo lo que tiene delante
+  WIDE = 1
   def sees?(x, y)
     r = raven; dx, dy = x - r.x, y - r.y
-    return false if (dx != 0 && dy != 0) || (n = dx.abs + dy.abs) > SIGHT || n == 0
+    n, side = dx.abs >= dy.abs ? [dx.abs, dy.abs] : [dy.abs, dx.abs]       # (a lo largo y hacia un lado)
+    return false if n == 0 || n > SIGHT || side > WIDE
     fx, fy = DIRS[r.direction]
-    return false if n > NEAR && (dx * fx) + (dy * fy) <= 0                  # (de lejos, solo lo que tiene delante)
-    sx, sy = dx <=> 0, dy <=> 0
-    ok = (1...n).all? { |k| $game_map.passable?(r.x + (sx * k), r.y + (sy * k), 0) }
+    return false if n > NEAR && (dx * fx) + (dy * fy) <= 0
+    ok = (1...n).all? { |k| $game_map.passable?(r.x + (dx * k / n.to_f).round, r.y + (dy * k / n.to_f).round, 0) }
     @seen = [[x, y], now] if ok
     ok
   end
