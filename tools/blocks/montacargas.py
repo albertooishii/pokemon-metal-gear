@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, "tools/blocks")
 import numpy as np
 from PIL import Image, ImageDraw
-from sotano import Floor, A, cells, hexc, W_COL, W_LITE, W_DARK
+from sotano import Floor, A, cells, hexc, periodic, W_COL, W_LITE, W_DARK
 import horno as hn
 import barandilla
 from compuerta import exit_gap, gate_swaps, draw_slide_gate
@@ -207,15 +207,34 @@ def chill(a, k=0.3, dark=24, only=None):
     if only is not None: keep |= ~only
     a[..., :3] = np.where(keep[..., None], rgb, rgb * (1 - k) + np.array(ICE[1]) * k).astype(np.uint8)
 
+def rime(F, walk, seed=11):
+    """escarcha en el suelo (walk), blanquecina junto a lo que lo rodea y que se pierde hacia fuera en tres escalones (nada borroso) con el
+    borde irregular: al pie de las paredes (por encima y a los lados, no por debajo) y alrededor de la base de los objetos (F.blocked:
+    montones, cajas, la carpa), redondeada en sus esquinas"""
+    from scipy import ndimage
+    def mask(cs):
+        m = np.zeros((F.AH, F.AW), bool)
+        for x, y in cs: m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
+        return m
+    m, obj = mask(walk), mask(F.blocked)
+    room = m | obj                                                      # (para las paredes, las bases de los objetos cuentan como suelo)
+    def run(a):                                                         # (cuantos pixeles de suelo seguidos hay hasta el borde, por filas)
+        out = np.zeros(a.shape, int)
+        for i in range(1, a.shape[0]): out[i] = np.where(a[i], out[i - 1] + 1, 0)
+        return np.where(a, out, 0)
+    up, left, right = run(room), run(room.T).T, run(room.T[::-1])[::-1].T
+    n = periodic(max(F.AH, F.AW), seed, ((3, 1.0),))[:F.AH, :F.AW]
+    a = np.maximum(1 - up / (8 + 12 * n), np.maximum(1 - left / (6 + 9 * n), 1 - right / (6 + 9 * n)))
+    if obj.any(): a = np.maximum(a, 1 - ndimage.distance_transform_edt(~obj) / (6 + 9 * n))
+    f = (np.ceil(np.clip(a, 0, 1) * 3) / 3 * 0.5 * m)[..., None]
+    F.G[:] = (F.G * (1 - f) + np.array(ICE[0]) * f).astype(np.uint8)
+
 def frost(F, walk, k=0.3, seed=11):
-    """todo escarchado (el piso 3): cada color, un poco hacia el hielo (menos las luces y lo negro de fuera y del pozo), escarcha a
-    parches en el suelo (walk) y carambanos bajo la viga"""
+    """todo escarchado (el piso 3): cada color, un poco hacia el hielo (menos las luces y lo negro de fuera y del pozo), la escarcha al pie
+    de las paredes y de lo que haya ya en el suelo (walk: rime) y carambanos bajo la viga"""
     chill(F.G, k); o = np.asarray(F.obj).copy(); chill(o, k); F.obj = Image.fromarray(o, "RGBA"); F.d = ImageDraw.Draw(F.obj)
     r = np.random.default_rng(seed)
-    for x, y in sorted(walk):
-        for _ in range(int(r.integers(0, 3))):
-            px_, py_ = x * A + int(r.integers(1, 14)), y * A + int(r.integers(1, 14))
-            F.G[py_, px_] = ICE[0]; F.G[py_, px_ + 1] = ICE[1]; F.G[py_ + 1, px_] = ICE[2]
+    if walk: rime(F, walk - F.blocked, seed)
     xx = 3                                                              # carambanos bajo el canto de la pared, a trechos
     while xx < F.AW - 4:
         L = int(r.integers(2, 8))

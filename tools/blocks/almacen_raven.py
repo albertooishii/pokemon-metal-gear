@@ -29,9 +29,9 @@ PALS = {
           ("#b0aaa2", "#a39d95", "#bdb7af", "#918b83", "#74695f", "#857a70", "#61574e", "#5c534a", "#423a33")],         #   oxido apagado
 }
 
-def lid(R, X, Y, p, plate, seed):
+def lid(R, X, Y, p, plate):
     """la tapa de un contenedor (X, Y: su esquina, px): el borde con luz arriba y a la izquierda, el panel hundido con sus nervios y, si
-    plate, una placa en relieve en medio; escarcha a motas, mas en el borde de arriba"""
+    plate, una placa en relieve en medio; escarcha en el borde de arriba"""
     top, pan, rl, rd = p[0], p[1], p[2], p[3]
     R(X, Y, X + CW, Y + CH, top)
     R(X, Y, X + CW, Y + 2, mc.ICE[1]); R(X, Y, X + 1, Y + CH, rl); R(X + CW - 1, Y, X + CW, Y + CH, rd); R(X, Y + CH - 2, X + CW, Y + CH, rd)
@@ -43,10 +43,6 @@ def lid(R, X, Y, p, plate, seed):
         R(px, py, px + 14, py + 8, top); R(px, py, px + 14, py + 1, rl); R(px, py + 7, px + 14, py + 8, rd); R(px + 3, py + 3, px + 11, py + 5, rd)
     for cx, cy in ((X + 1, Y + 2), (X + CW - 5, Y + 2), (X + 1, Y + CH - 5), (X + CW - 5, Y + CH - 5)):   # las cantoneras de las esquinas
         R(cx, cy, cx + 4, cy + 3, rd); R(cx, cy, cx + 4, cy + 1, rl); R(cx + 1, cy + 1, cx + 3, cy + 2, p[8])
-    r = rng(seed)
-    for _ in range(9):
-        x, y = X + int(r.integers(1, CW - 1)), Y + int(r.integers(2, CH - 2)) if r.random() < 0.6 else Y + 2
-        R(x, y, x + 1, y + 1, mc.ICE[0])
 
 def face(R, X, Y, p, mark, rust, seed):
     """la cara de un contenedor (la larga, que mira hacia abajo): el canto con luz, el larguero de arriba, la chapa acanalada mas oscura
@@ -81,7 +77,7 @@ def pile(F, x, y, pal, seed=0):
     for j in range(2):                                                  # (de atras a delante)
         for i in range(2):
             p = pals[(i + 2 * j + seed) % len(pals)]
-            lid(R, X0 + i * CW, Y0 + j * CH, p, plate=bool(r.random() < 0.4), seed=seed * 10 + i + 2 * j)
+            lid(R, X0 + i * CW, Y0 + j * CH, p, plate=bool(r.random() < 0.4))
     for i in range(2):
         p = pals[(i + 2 + seed) % len(pals)]
         face(R, X0 + i * CW, Y0 + 2 * CH, p, mark=(i == (seed % 2)), rust=bool(r.random() < 0.6), seed=seed * 10 + i)
@@ -95,7 +91,6 @@ def pile(F, x, y, pal, seed=0):
 if __name__ == "__main__":
     F = Floor(22, 10)
     walk = cells(0, 0, 21, 9); F.paint(walk, ICE_SLAB)
-    mc.frost(F, walk, k=0.0)                                            # (solo las motas de escarcha del suelo; los carambanos del canto, fuera)
     F.obj = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0)); F.d = ImageDraw.Draw(F.obj)
     for n, (pal, x) in enumerate((("A", 1), ("B", 8), ("C", 15))): pile(F, x, 2, pal, seed=n)
     sn = Image.open("game/Graphics/Characters/snake_walk.png").convert("RGBA"); sn = sn.crop((0, 0, sn.width // 4, sn.height // 4))
