@@ -217,10 +217,10 @@ module MGPokeRun
 
   def hint(h) = ((@hinted = !!h; MGHint.show(h)) if h || @hinted)     # (el aviso de abajo, accion.rb; solo quita el suyo, no el de otros: la tortura...)
 
-  # una torreta de vigilancia lo ha visto (camaras.rb): vuelve con Snake y el recorrido, otra vez
+  # una camara de vigilancia del recorrido lo ha visto (las torretas de MGS1: camaras.rb, sin hacer dano): vuelve con Snake y el recorrido, otra vez
   def caught
     pbSEPlay("MGS alert")
-    pbMessage(_INTL("¡Una torreta de vigilancia ha visto a {1}!", $PokemonGlobal.mg_pokerun[:name]))
+    pbMessage(_INTL("¡Una cámara de vigilancia ha visto a {1}!", $PokemonGlobal.mg_pokerun[:name]))
     pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish
   end
 
