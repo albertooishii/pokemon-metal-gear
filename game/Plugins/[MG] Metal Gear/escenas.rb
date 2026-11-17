@@ -594,8 +594,9 @@ end
 # lo que pierden los Pokemon de Snake por una trampa (cables de Ocelot, Voltorb enterrados): nunca por debajo de la mitad;
 # con lethal (el tanque de Raven), hasta debilitarse
 # el boton A es para el mapa (los minijuegos de los jefes): no con una escena, un mensaje o el menu abierto (el menu actualiza el mapa
-# por debajo y su A, al elegir, llegaba al minijuego: el autor, Raven enviaba al Pokemon electrico al entrar en "Pokemon")
-def pbMGFieldUse? = Input.trigger?(Input::USE) && !pbMapInterpreterRunning? && !$game_temp.in_menu && !$game_temp.message_window_showing
+# por debajo y su A, al elegir, llegaba al minijuego: el autor, Raven enviaba al Pokemon electrico al entrar en "Pokemon"), ni en los
+# refrescos del mapa de una animacion (in_mini_update: la de enviar un Pokemon, la de MO, refresca el mapa y cada A volvia a enviarlo)
+def pbMGFieldUse? = Input.trigger?(Input::USE) && !pbMapInterpreterRunning? && !$game_temp.in_menu && !$game_temp.message_window_showing && !$game_temp.in_mini_update
 
 def pbMGHurtParty(frac, lethal = false, mons: $player.party)            # (mons: solo esos)
   mons.each do |pk|

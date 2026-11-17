@@ -167,9 +167,9 @@ module MGPokeRun
   # de accion (el boton y el texto, sin fondo)
   def update
     return if MGWolfDuel.here?                                          # (el duelo con Wolf lleva sus botones y avisos: duelo_wolf.rb)
-    free = !$game_system.map_interpreter.running? && !$game_temp.message_window_showing && !$game_temp.in_menu && !$game_player.moving? && !MGCodec.busy?
+    free = !$game_system.map_interpreter.running? && !$game_temp.message_window_showing && !$game_temp.in_menu && !$game_temp.in_mini_update && !$game_player.moving? && !MGCodec.busy?
     panel = active? && MGAction.events_in_front.any? { |e| e.name == "Llave de alto voltaje" }
-    hint(!active? || $game_temp.message_window_showing || $game_system.map_interpreter.running? ? nil : panel ? ["boton_a", _INTL("Destruir la llave de alto voltaje")] : ["boton_b", _INTL("Volver con Snake")])
+    hint(!active? || $game_temp.message_window_showing || $game_system.map_interpreter.running? ? nil : panel ? ["boton_a", _INTL("Destruir la llave de alto voltaje")] : MGRaven.close? ? ["boton_a", _INTL("Soltar una descarga")] : ["boton_b", _INTL("Volver con Snake")])
     return if !free
     if active? && Input.trigger?(Input::BACK)
       pbMessage(_INTL("{1} vuelve con Snake.", $PokemonGlobal.mg_pokerun[:name])); finish

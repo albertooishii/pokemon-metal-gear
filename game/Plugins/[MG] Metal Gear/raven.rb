@@ -4,11 +4,13 @@
 # ultima vez o, si no, de un cruce a otro). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
 # donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone delante y le suelta una rafaga de Carambano: 1/6 de los PS
 # de todo el equipo (como los disparos de Wolf en
-# el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Tres maneras de herirle, seis golpes en total:
+# el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Cuatro maneras de herirle, seis golpes en total:
+#   - un golpe: pegado a el (no a su Mamoswine), boton A (como a Wolf y a Mantis).
 #   - C4 en las cajas (como con Ocelot: MGCharge, c4.rb): con A ante un monton se pega y con A otra vez estalla; si Raven esta cerca
 #     (C4_NEAR), le alcanza. A Snake, si esta al lado, tambien.
 #   - el Nikita: un Pokemon electrico o con el Electrizador (MGElectric.runner) se envia con A y se le maneja (MGPokeRun) un rato (FUEL);
-#     si llega a su lado, le suelta una descarga. Si Raven le ve, le dispara a el (1/6) y, si cae, vuelve. Snake espera donde estaba.
+#     pegado a Raven, con A le suelta una descarga (a su Mamoswine, de tierra, no le hace nada). Si Raven le ve, le dispara a el (1/6) y,
+#     si cae, vuelve. Snake espera donde estaba.
 #   - el francotirador: con un Pokemon que lleve el Telescopio o tenga Francotirador (MGWolfDuel.shooter), al principio de un pasillo
 #     (en el hueco entre el ultimo monton y la pared, mirando a lo largo: snipe_zone) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
 #     y B la quita. Raven sigue a lo suyo: si ve a Snake, le dispara.
@@ -382,9 +384,19 @@ module MGRaven
   end
 
   #-----------------------------------------------------------------------------
-  # con el boton A: el C4 (ante un monton, o detonar el que haya), la mira (al principio de un pasillo) o el Pokemon electrico
+  # con el boton A: el golpe (o la descarga) pegado a Raven, el C4 (ante un monton, o detonar el que haya), la mira (al principio de un
+  # pasillo) o el Pokemon electrico
   def use
     return false if !active? || @busy || $game_player.moving? || @scope || @push
+    @busy = true                                                           # (mientras pregunta o sale el Pokemon, A no vuelve a entrar aqui)
+    begin
+      act
+    ensure
+      @busy = false
+    end
+  end
+  def act
+    return (strike; true) if close?
     return false if MGAction.events_in_front.any? { |e| e.list && e.list.size > 1 }   # (un objeto, una puerta...: lo suyo)
     return (detonate; true) if !@charges.empty?
     return true if !MGPokeRun.active? && MGCharge.plant(@charges)
@@ -393,7 +405,7 @@ module MGRaven
       open_scope(z, pk); return true
     end
     if (pk = MGElectric.runner)
-      return true if !pbConfirmMessage(_INTL("¿Envías a {1} contra Raven? Aguanta la electricidad.", pk.name))
+      return true if !pbConfirmMessage(_INTL("¿Envías a {1} contra Raven?", pk.name))
       pbHiddenMoveAnimation(pk); MGPokeRun.start(pk); @fuel_until = now + FUEL
       return true
     end
@@ -415,6 +427,7 @@ module MGRaven
     h = nil
     if !@scope && !@push && !$game_temp.message_window_showing && !pbMapInterpreterRunning?
       if MGPokeRun.active? then h = nil                                    # (el suyo: electrico.rb)
+      elsif close? then h = ["boton_a", _INTL("Golpear")]
       elsif !@charges.empty? then h = ["boton_a", _INTL("Detonar el C4")]
       elsif MGCharge.wall?(p.x + DIRS[p.direction][0], p.y + DIRS[p.direction][1]) && !snipe_zone then h = ["boton_a", _INTL("Pegar el C4")]
       elsif snipe_zone && (pk = MGWolfDuel.shooter) then h = ["boton_a", _INTL("Apuntar con {1}", pk.name)]
@@ -426,18 +439,26 @@ module MGRaven
   end
 
   #-----------------------------------------------------------------------------
-  # el Pokemon electrico: si llega al lado de Raven, la descarga; si se le acaba el tiempo, vuelve
-  def runner_tick
-    p = $game_player
-    if pair.any? { |e| (p.x - e.x).abs + (p.y - e.y).abs <= 1 } && !p.moving?
-      name = MGPokeRun.pokemon&.name
+  # pegado a Raven (Snake o el Pokemon enviado, quieto; no mientras se recupera del golpe de antes): con A, un golpe o la descarga
+  def close?
+    p = $game_player; r = raven
+    active? && !p.moving? && !@push && now >= @stun_until && (p.x - r.x).abs + (p.y - r.y).abs == 1
+  end
+  def strike
+    p = $game_player; r = raven
+    p.turn_generic(r.x > p.x ? 6 : r.x < p.x ? 4 : r.y > p.y ? 2 : 8)
+    if (pk = MGPokeRun.active? && MGPokeRun.pokemon)
       $game_screen.start_flash(Color.new(255, 235, 120, 220), 12); pbSEPlay("Battle damage super")
-      pbMessage(_INTL("¡{1} ha soltado una descarga sobre Raven!", name))
+      pbMessage(_INTL("¡{1} ha soltado una descarga sobre Raven!", pk.name))
       MGPokeRun.finish
-      wound
-    elsif now >= (@fuel_until || now + 1)
-      pbMessage(_INTL("{1} se ha quedado sin fuerzas y vuelve con Snake.", MGPokeRun.pokemon&.name)); MGPokeRun.finish
     end
+    wound
+  end
+
+  # el Pokemon electrico: si se le acaba el tiempo, vuelve
+  def runner_tick
+    return if now < (@fuel_until || now + 1)
+    pbMessage(_INTL("{1} se ha quedado sin fuerzas y vuelve con Snake.", MGPokeRun.pokemon&.name)); MGPokeRun.finish
   end
 
   #-----------------------------------------------------------------------------
