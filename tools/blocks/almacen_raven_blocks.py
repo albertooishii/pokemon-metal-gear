@@ -23,7 +23,7 @@ F.caps([(0, 0, 4, H - 2), (W - 1, W - 1, 4, H - 2)])   # (las paredes de los lad
 mc.frost(F, set())                                     # la pared, escarchada, con sus carambanos
 F.paint(walk, ar.ICE_SLAB)                             # el suelo de losas
 mc.wall_lamps(F, [X * A + 4 for X in (8, 18, 29, 39)], A + 2)   # las lamparas de la pared (MGS1: los paneles de luz del fondo)
-gate = mc.icy_gate(F, DX, 3)                           # la puerta 7
+gate = mc.icy_gate(F, DX, 3, 7)                        # la puerta 7
 mc.iced(F, lambda: exit_gap(F.R, F.d, F.C, DX, DX1, (H - 1) * A))   # la puerta 6, desde dentro (como la salida del piso 1)
 for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS): ar.pile(F, x, y, "B", seed=n)
 walk -= F.blocked

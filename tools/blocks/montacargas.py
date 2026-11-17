@@ -17,6 +17,7 @@ from sotano import Floor, A, cells, hexc, periodic, W_COL, W_LITE, W_DARK
 import horno as hn
 import barandilla
 from compuerta import exit_gap, gate_swaps, draw_slide_gate
+from hangar_rooms import Room
 
 PLAT_W, PLAT_H = 15, 10                                                 # la plataforma (casillas): impar, centrada con la compuerta de 5
 SHAFT = [hexc(c) for c in ("#38434a", "#2c353b", "#20272c", "#151a1e")]   # la pared del pozo, de arriba a abajo
@@ -249,13 +250,17 @@ def iced(F, paint):
 
 GATE_W = 5                                                              # (las puertas grandes: 5 casillas, como la del alto horno)
 
-def icy_gate(F, X0, yb, floor=("#3b454a", "#56616a", "#2f383d")):
+def icy_gate(F, X0, yb, lv=None, floor=("#3b454a", "#56616a", "#2f383d")):
     """la puerta corredera del montacargas (la del alto horno, draw_slide_gate, de su mismo tamano: GATE_W casillas desde el pixel X0; su pie
     en la fila yb), helada como el piso 3 (el autor: la 6 y la 7 del almacen de Raven): escarchada menos su hueco oscuro, carambanos bajo el
-    dintel y su lector de tarjeta a la derecha. La deja cerrada en F (despues de frost) y da sus fotogramas abriendose (gate_swaps, MGGate)"""
+    dintel y, a la derecha, su lector de tarjeta con la placa amarilla de su nivel encima (lv: Room.plaque, la de las demas puertas). La deja
+    cerrada en F (despues de frost) y da sus fotogramas abriendose (gate_swaps, MGGate)"""
     X1, Y1, h = X0 + GATE_W * A, (yb + 1) * A, 46
+    def side(cx1, cy1):                                                 # (el lector, a media altura, y su placa encima)
+        F.reader(cx1 + 5, cy1 - h + 14)
+        if lv: Room.plaque(F, cx1 + 8, cy1 - h + 10, lv)
     def draw(R, d, C, cx0, cx1, cy1, k, fl):
-        iced(F, lambda: (draw_slide_gate(R, d, C, cx0, cx1, cy1, k, fl, h=h), F.reader(cx1 + 5, cy1 - h)))
+        iced(F, lambda: (draw_slide_gate(R, d, C, cx0, cx1, cy1, k, fl, h=h), side(cx1, cy1)))
         xx, r = cx0 - 5, np.random.default_rng(X0 + yb)
         while xx < cx1 + 5:
             L = int(r.integers(1, 4)); R(xx, cy1 - h - 1, xx + 1, cy1 - h - 1 + L, ICE[1]); R(xx, cy1 - h - 1 + L, xx + 1, cy1 - h + L, ICE[2])
@@ -328,7 +333,7 @@ def floor3(F, rail="back"):
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
     pit(F, cells(3, 11, 3, 20) | cells(19, 11, 19, 20), 2, 11)          # (debajo de la plataforma, nada: el mapa acaba en ella)
     frost(F, walk)                                                      # (la plataforma, despues: es la misma que llega de arriba, sin
-    F.gate = icy_gate(F, 11 * A, 3)                                     #   escarcha: el autor; la puerta 6, la corredera helada)
+    F.gate = icy_gate(F, 11 * A, 3, 6)                                  #   escarcha: el autor; la puerta 6, la corredera helada)
     platform(F, 4, 11); console(F, 15, 13); rails(F, 4, 11, down=rail)  #   escarcha: el autor)
     ground = np.zeros((F.AH, F.AW), bool)
     for x, y in walk | cells(4, 11, 18, 20): ground[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
