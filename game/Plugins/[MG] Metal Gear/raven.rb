@@ -1,7 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: el minijuego de Vulcan Raven en el almacen frigorifico (mapa 122; tools/almacen_raven_events.rb), antes del combate.
 # Raven recorre los pasillos entre los montones de contenedores con su Mamoswine delante, que le hace de Vulcan (va a donde vio a Snake por
-# ultima vez o, si no, de un cruce a otro, casi siempre al que mas le acerca a el: CHASE). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
+# ultima vez o, si no, de un cruce a otro, casi siempre al que mas le acerca a el: CHASE; en el mas cercano, se queda un rato mirando hacia el). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
 # donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone delante y le suelta una rafaga de Carambano: 1/6 de los PS
 # de todo el equipo (como los disparos de Wolf en
 # el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Cuatro maneras de herirle (su vida: HITS golpes):
@@ -272,15 +272,17 @@ module MGRaven
   end
 
   #-----------------------------------------------------------------------------
-  # andar: a donde le vio por ultima vez (si hace poco) o, si no, a otro cruce de pasillos, uno de los de al lado
+  # andar: si le ve, quieto (le dispara); si le vio hace poco, al cruce de donde le vio; si no, a otro cruce de pasillos, uno de los de al lado
   def walk
     r = raven
-    goal = @shove.is_a?(Hash) ? @shove[:cell] : (@seen && now - @seen[1] < HUNT ? @seen[0] : nil)
+    return watch(r) if !@shove.is_a?(Hash) && sees?(*snake_xy)              # (si le ve, no se le acerca: se queda y le dispara; el autor)
+    goal = @shove.is_a?(Hash) ? @shove[:cell] : (@seen && now - @seen[1] < HUNT ? cross_near(@seen[0]) : nil)   # (si no, al cruce de donde le vio)
     goal = nil if goal == [r.x, r.y]
     @seen = nil if !goal && @seen
     if goal && @goal != goal then @goal = goal; @path = nil end
     if !@path || @path.empty?
       @goal ||= goal || next_cross(r)
+      return watch(r) if @goal == [r.x, r.y]
       @path = route([r.x, r.y], @goal)
       (@goal = nil; @path = nil; return) if !@path || @path.empty?
     end
@@ -291,6 +293,7 @@ module MGRaven
     (@last_cross = @goal; @goal = nil) if @path.empty?
   end
 
+  def cross_near((x, y)) = crosses.min_by { |cx, cy| (cx - x).abs + (cy - y).abs }
   def crosses = (VAISLES.map { |x| x + 1 }.product(HAISLES.map { |y| y + 1 }))
   def next_cross(r)                                                        # (el autor: que venga a por Snake; casi siempre, el de al lado
     here = crosses.min_by { |x, y| (x - r.x).abs + (y - r.y).abs }         #   que mas le acerca a el, y si no, otro: asi se le puede emboscar)
@@ -299,9 +302,16 @@ module MGRaven
     sx, sy = snake_xy
     return near.empty? ? here : near.sample if rand >= CHASE
     best = (near + [here]).min_by { |x, y| (x - sx).abs + (y - sy).abs + rand }
-    best == here ? [sx, sy] : best                                         # (ya en el cruce mas cerca de el: a por el, hasta su rincon)
+    return (@wait_until = nil; best) if best != here
+    return here if now < (@wait_until ||= now + LINGER)                    # (ya en el cruce mas cerca de el: ahi se queda un rato, mirando
+    @wait_until = nil                                                      #   hacia el, sin pegarse: el autor; luego, a otro)
+    near.empty? ? here : near.sample
   end
-  CHASE = 0.75
+  CHASE, LINGER = 0.75, 4.0
+  def watch(r)                                                             # (en el cruce, mirando hacia Snake, con su Mamoswine delante)
+    @goal = @path = nil
+    face(r, snake_xy); fx, fy = DIRS[r.direction]; @lead = [r.x + fx, r.y + fy]
+  end
 
   def free?(x, y, who = nil)
     return false if !$game_map.valid?(x, y) || !$game_map.passable?(x, y, 0)
