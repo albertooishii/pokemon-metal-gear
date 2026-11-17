@@ -160,7 +160,7 @@ def raven_flash
     say "Raven: Un maestro del disfraz. Se hacía pasar por los demás hasta en la sangre: se inyectó la del Jefe DARPA."
     # (corte: ya tirando de el, en la columna de la puerta, a lo largo y con la cabeza hacia ella: el giro, sobre sus pies, y centrado)
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 8)"; wait 10
-    script "r = $game_map.events[#{RAVEN_ACTOR}]; r.moveto(16, 7); r.turn_up; MGScene.show(#{CUERPO}, 'anderson_down', 16, 6, 2); MGScene.rotate(#{CUERPO}, 90, 24, -16); MGZoom.at(16, 8, 2)"
+    script "r = $game_map.events[#{RAVEN_ACTOR}]; r.moveto(16, 7); r.turn_up; MGScene.show(#{CUERPO}, pbResolveBitmap('Graphics/Characters/octopus_down') ? 'octopus_down' : 'anderson_down', 16, 6, 2); MGScene.rotate(#{CUERPO}, 90, 24, -16); MGZoom.at(16, 8, 2)"
     script "MGFlash.wash(true, 10, tone: MGFlash::SEPIA_LIGHT)"; wait 12
     script "MGScene.drag(#{RAVEN_ACTOR}, #{CUERPO}, #{(8..12).map { |y| [16, y] }.inspect})"   # (y se lo lleva a rastras, recto hacia la puerta, saliendo de espaldas)
     script "MGScene.rotate(#{CUERPO}, 0); MGScene.hide(#{RAVEN_ACTOR}); MGScene.hide(#{CUERPO})"
