@@ -1,8 +1,8 @@
 #===============================================================================
 # Pokemon Metal Gear: el minijuego de Vulcan Raven en el almacen frigorifico (mapa 122; tools/almacen_raven_events.rb), antes del combate.
-# Raven recorre los pasillos entre los montones de contenedores con su Mamoswine detras, que le hace de Vulcan (va a donde vio a Snake por
+# Raven recorre los pasillos entre los montones de contenedores con su Mamoswine delante, que le hace de Vulcan (va a donde vio a Snake por
 # ultima vez o, si no, de un cruce a otro). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
-# donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone al lado y le suelta una rafaga de Carambano: 1/6 de los PS
+# donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone delante y le suelta una rafaga de Carambano: 1/6 de los PS
 # de todo el equipo (como los disparos de Wolf en
 # el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Tres maneras de herirle, seis golpes en total:
 #   - C4 en las cajas (como con Ocelot: MGCharge, c4.rb): con A ante un monton se pega y con A otra vez estalla; si Raven esta cerca
@@ -54,7 +54,7 @@ module MGRaven
     @on = true; @hits = 0
     r = raven; r.move_speed = SPEED; r.through = false
     m = mate; m.move_speed = SPEED; m.through = true                      # (Raven pasa por su lado; a Snake no le deja: Game_Player, abajo)
-    @trail = nil
+    @lead = nil
     pbBGMPlay("Duel")
     bars
     MGIntro.instructions(["Vulcan Raven recorre el almacén con su Mamoswine, que te ametralla con Carámbano.",
@@ -116,7 +116,7 @@ module MGRaven
     return aiming if @aim
     if now >= @next_shot && (t = target)                                   # le ve: se para, le apunta y su Mamoswine se le pone al lado
       xy = t == :runner ? [$game_player.x, $game_player.y] : snake_xy
-      @aim = { who: t, at: now + rand(AIM) }; face(r, xy); flank(xy)
+      @aim = { who: t, at: now + rand(AIM) }; face(r, xy); to_front(xy)
       return
     end
     return shove if @shove == true                                         # (furioso: elige el contenedor y va a por el)
@@ -197,8 +197,8 @@ module MGRaven
     end
     nx, ny = @path.first
     return (@path = nil) if !free?(nx, ny, r)                                # (algo en medio: otro camino)
-    @trail = [r.x, r.y]                                                      # (por donde va su Mamoswine, detras)
     @path.shift; step_to(r, [nx, ny])
+    @lead = @path.first || [nx + DIRS[r.direction][0], ny + DIRS[r.direction][1]]   # (su Mamoswine, una casilla por delante)
     (@last_cross = @goal; @goal = nil) if @path.empty?
   end
 
@@ -216,17 +216,20 @@ module MGRaven
       [$game_player.x, $game_player.y] != [x, y]
   end
 
-  # su Mamoswine: detras de el, por donde ha pasado (mas lejos, dando la vuelta); al apuntar, a su lado (fuera de la linea del disparo)
+  # su Mamoswine: delante de el, por donde va a pasar (el autor: la ametralladora va delante); al apuntar, entre el y el blanco (o, si ahi no
+  # cabe, a su lado: fuera de la linea del disparo)
   def follow
-    m = mate; return if m.moving? || m.move_route_forcing || !@trail || [m.x, m.y] == @trail || @aim || @burst
-    (m.x - @trail[0]).abs + (m.y - @trail[1]).abs == 1 ? step_to(m, @trail) : MGDetour.run(m, *@trail, 4)
+    m = mate; return if m.moving? || m.move_route_forcing || !@lead || [m.x, m.y] == @lead || @aim || @burst
+    return if !free?(*@lead, m)
+    (m.x - @lead[0]).abs + (m.y - @lead[1]).abs == 1 ? step_to(m, @lead) : MGDetour.run(m, *@lead, 4)
   end
-  def flank((tx, ty))
+  def to_front((tx, ty))
     r = raven; m = mate
-    sides = tx == r.x ? [[r.x - 1, r.y], [r.x + 1, r.y]] : [[r.x, r.y - 1], [r.x, r.y + 1]]
-    side = sides.select { |c| free?(*c, m) && c != snake_xy }.min_by { |x, y| (x - m.x).abs + (y - m.y).abs }
-    MGDetour.run(m, *side, 4, face: tx > r.x ? 6 : tx < r.x ? 4 : ty > r.y ? 2 : 8) if side && [m.x, m.y] != side
-    @trail = nil
+    dx, dy = tx <=> r.x, ty <=> r.y
+    spots = [[r.x + dx, r.y + dy]] + (dx == 0 ? [[r.x - 1, r.y], [r.x + 1, r.y]] : [[r.x, r.y - 1], [r.x, r.y + 1]])
+    spot = spots.find { |c| [m.x, m.y] == c } || spots.find { |c| free?(*c, m) && c != snake_xy && c != [$game_player.x, $game_player.y] }
+    MGDetour.run(m, *spot, 4, face: dx > 0 ? 6 : dx < 0 ? 4 : dy > 0 ? 2 : 8) if spot && [m.x, m.y] != spot
+    @lead = nil
   end
 
   # el camino mas corto por donde se anda (en anchura), sin la casilla de salida
@@ -484,7 +487,7 @@ module MGRaven
   def tracer(tx, ty)
     vp = Spriteset_Map.viewport
     (@trace = Sprite.new(vp); @trace.bitmap = Bitmap.new(Graphics.width, Graphics.height); @trace.z = 3000) if !@trace || @trace.disposed?
-    r = (m = mate) && (m.x - raven.x).abs + (m.y - raven.y).abs <= 2 ? m : raven   # (desde su Mamoswine, si esta a su lado)
+    r = (m = mate) && (m.x - raven.x).abs + (m.y - raven.y).abs <= 2 ? m : raven   # (desde su Mamoswine, si esta con el)
     fx, fy = DIRS[r.direction]
     x0, y0 = r.screen_x + (fx * 16), r.screen_y - 18 + (fy * 8)
     t = tx == $game_player.x && ty == $game_player.y ? $game_player : (MGPokeRun.stand || $game_player)

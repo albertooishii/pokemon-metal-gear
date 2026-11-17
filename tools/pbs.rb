@@ -647,12 +647,14 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [RAVEN,Raven]
   LoseText = Tu espíritu ha volado más alto que el mío...
+  Items = MEGARING
   Pokemon = HONCHKROW,40
-  Pokemon = CORVIKNIGHT,40
   Pokemon = MAMOSWINE,40
   Pokemon = WEAVILE,40
   Pokemon = ABOMASNOW,40
   Pokemon = AVALUGG,40
+  Pokemon = CORVIKNIGHT,40
+      Item = GIGANTAITE
   #-------------------------------
   [SNIPERWOLF,Wolf]
   LoseText = Yo... he esperado este momento...
