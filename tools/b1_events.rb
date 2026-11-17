@@ -67,7 +67,7 @@ def b1_events
                                                      page(switch: SW_CUERPO_FUERA)])
   ev[25] = jefe_escena
   ev[RAVEN_FLASH] = raven_flash
-  ev[RAVEN_ACTOR] = event(RAVEN_ACTOR, "Raven", 0, 0, [page])           # (sin atravesar: entra por la puerta de la celda)
+  ev[RAVEN_ACTOR] = event(RAVEN_ACTOR, "Raven (delante)", 0, 0, [page])           # (sin atravesar: entra por la puerta de la celda)
   fuga_events(ev)
   ev[28] = event(28, "Meryl", MERYL_X, 5, [page(graphic: "meryl_situp", dir: 2, through: true, step_anime: true, speed: 2), page(switch: SW_MUJER)])   # en su catre, haciendo abdominales (flashback.rb: en ropa interior en el easter egg)
   # el guardia del bloque de celdas (MGS1: Johnny, el resfriado del lavabo): de guardia, quieto delante de las celdas y sin combate
