@@ -87,9 +87,7 @@ module MGTorture
     return if System.uptime < @zap_next
     @zap_next = System.uptime + 0.12; b = @zap.bitmap; b.clear
     ELECTRODES.sample(rand(2..3)).each do |ex, ey|
-      tx, ty = BODY[0] + rand(-14..14), BODY[1] + rand(-16..16); n = rand(5..8)
-      pts = [[ex, ey]] + (1..n).map { |k| [ex + ((tx - ex) * k / n) + rand(-4..4), ey + ((ty - ey) * k / n) + rand(-4..4)] }
-      MGCurrent.draw_bolt(b, pts.map { |x, y| [(x - x0) / 2 * 2, (y - y0) / 2 * 2] })
+      MGCurrent.arc(b, ex - x0, ey - y0, BODY[0] + rand(-14..14) - x0, BODY[1] + rand(-16..16) - y0)
     end
   end
 

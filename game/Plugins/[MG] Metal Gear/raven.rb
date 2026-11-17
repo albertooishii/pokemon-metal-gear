@@ -9,11 +9,13 @@
 #   - C4 en las cajas (como con Ocelot: MGCharge, c4.rb): con A ante un monton se pega y con A otra vez estalla; si Raven esta cerca
 #     (C4_NEAR), le alcanza. A Snake, si esta al lado, tambien.
 #   - el Nikita: un Pokemon electrico o con el Electrizador (MGElectric.runner) se envia con A y se le maneja (MGPokeRun) un rato (FUEL);
-#     pegado a Raven, con A le suelta una descarga (a su Mamoswine, de tierra, no le hace nada). Si Raven le ve, le dispara a el (1/6) y,
+#     pegado a Raven, con A le suelta una descarga (los rayos del pasillo electrificado: MGCurrent.discharge; a su Mamoswine, de tierra, no
+#     le hace nada). Si Raven le ve, le dispara a el (1/6) y,
 #     si cae, vuelve. Snake espera donde estaba.
 #   - el francotirador: con un Pokemon que lleve el Telescopio o tenga Francotirador (MGWolfDuel.shooter), al principio de un pasillo
-#     (en el hueco entre el ultimo monton y la pared, mirando a lo largo: snipe_zone) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
-#     y B la quita. Raven sigue a lo suyo: si ve a Snake, le dispara.
+#     (en el hueco entre el ultimo monton y la pared, mirando a lo largo: snipe_zone) se saca la mira con A: como en el duelo con Wolf, el
+#     Pokemon sale como en las MO y se pone a su lado (aim); la mira (la de Wolf) solo recorre ese pasillo; A dispara y B la quita (y el
+#     Pokemon vuelve a su Poke Ball). Raven sigue a lo suyo: si ve a Snake, le dispara.
 # Cada golpe, furioso y sin pararse, corre a empujar el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
 # y corta ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
 # sin salida (el autor: que no se quede atascado; como solo caen en los pasillos de lado a lado, en un cruce no hay mas de dos); despues
@@ -359,12 +361,13 @@ module MGRaven
   # desde el golpe hasta que se esconde (con el contenedor y huyendo), ni dispara ni se le puede dar
   def guarded? = !!(@shove || @push || (@retreat && !@retreat[:in]))
   # su escondite: un cruce lejos de Snake y de donde le ha dado (el autor: si no, con la mira de lejos, se quedaba en el mismo sitio), por
-  # donde Snake no le vea
+  # donde Snake no le vea y, si puede, mas cerca de el que de Snake (hacia el otro lado: si no, al huir pasaba a su lado)
   def retreat_goal
     s = snake_xy; r = [raven.x, raven.y]
     d = ->((x, y), (ox, oy)) { (x - ox).abs + (y - oy).abs }
     hid = crosses.reject { |c| in_line?(s, c, 2) }
-    hid.select { |c| d.(c, s) >= FAR && d.(c, r) >= FAR }.sample || (hid.empty? ? crosses : hid).max_by { |c| d.(c, s) + d.(c, r) }
+    far = hid.select { |c| d.(c, s) >= FAR && d.(c, r) >= FAR }
+    far.select { |c| d.(c, s) > d.(c, r) }.sample || far.sample || (hid.empty? ? crosses : hid).max_by { |c| d.(c, s) + d.(c, r) }
   end
   def shout                                                                # (MGS1, al perderle de vista; de vez en cuando)
     return if now < (@shout_at || 0)
@@ -518,7 +521,7 @@ module MGRaven
     return true if !MGPokeRun.active? && MGCharge.plant(@charges)
     return false if MGPokeRun.active?
     if (z = snipe_zone) && (pk = MGWolfDuel.shooter)
-      open_scope(z, pk); return true
+      aim(z, pk); return true
     end
     if (pk = MGElectric.runner)
       return true if !pbConfirmMessage(_INTL("¿Envías a {1} contra Raven?", pk.name))
@@ -565,7 +568,7 @@ module MGRaven
     p = $game_player; r = raven
     p.turn_generic(r.x > p.x ? 6 : r.x < p.x ? 4 : r.y > p.y ? 2 : 8)
     if (pk = MGPokeRun.active? && MGPokeRun.pokemon)
-      $game_screen.start_flash(Color.new(255, 235, 120, 220), 12); pbSEPlay("Battle damage super")
+      MGCurrent.discharge(p, r)                                            # (sus rayos, los del pasillo electrificado: electrico.rb)
       pbMessage(_INTL("¡{1} ha soltado una descarga sobre Raven!", pk.name))
       MGPokeRun.finish
     end
@@ -595,6 +598,30 @@ module MGRaven
     nil
   end
 
+  # como en el duelo con Wolf: el Pokemon sale como en las MO y se pone al lado de Snake (en el evento de Snake que espera, STAND, que con
+  # la mira esta libre: el Pokemon electrico no esta fuera), y la mira, con un fundido; con B, al reves, y vuelve a su Poke Ball
+  def aim(z, pk)
+    pbHiddenMoveAnimation(pk)
+    p = $game_player; fx, fy = DIRS[p.direction]
+    spot = [[-fy, fx], [fy, -fx], [-fx, -fy]].map { |dx, dy| [p.x + dx, p.y + dy] }.find { |c| free?(*c) }
+    if spot && (e = MGPokeRun.stand)
+      e.moveto(*spot); e.instance_variable_set(:@character_name, MGPokeRun.charset({ species: pk.species, form: pk.form }))
+      e.direction = p.direction; e.through = false; e.opacity = 255; @shooter = e
+    end
+    pbSEPlay("Battle recall"); pk.play_cry rescue nil
+    pbWait(0.5)
+    fade { open_scope(z, pk) }
+  end
+  def unaim
+    fade { close_scope }
+    pbSEPlay("Battle recall")
+  end
+  def fade
+    $game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 8); pbWait(0.4)
+    yield
+    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 8); pbWait(0.4)
+  end
+
   def open_scope(z, pk)
     axis, a0, lo, hi = z
     p = $game_player
@@ -611,13 +638,14 @@ module MGRaven
     return if !@scope && !@sspr
     @sspr&.bitmap&.dispose; @sspr&.dispose; @svp&.dispose; @sspr = @svp = nil
     @scope = nil
+    (@shooter.moveto(0, 0); @shooter.instance_variable_set(:@character_name, ""); @shooter.through = true; @shooter = nil) if @shooter
     $game_player.center($game_player.x, $game_player.y) if $game_map
     MGHint.show(nil); @hint_was = nil
   end
 
   def scope_input
     s = @scope; dt = [Graphics.delta, 0.1].min
-    return close_scope if Input.trigger?(Input::BACK)
+    return unaim if Input.trigger?(Input::BACK)
     d = Input.dir8
     dx = [1, 4, 7].include?(d) ? -1 : ([3, 6, 9].include?(d) ? 1 : 0); dy = [1, 2, 3].include?(d) ? 1 : ([7, 8, 9].include?(d) ? -1 : 0)
     sp = 260

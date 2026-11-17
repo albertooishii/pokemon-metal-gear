@@ -130,6 +130,31 @@ module MGCurrent
     6.times { b.fill_rect(ex + (rand(-5..5) * 2), ey + (rand(-5..5) * 2), 2, 2, SPARK) }
   end
 
+  # un rayo en zigzag de (ax, ay) a (bx, by), px de su bitmap (los de la maquina de la tortura y la descarga de un personaje a otro)
+  def arc(b, ax, ay, bx, by, j = 4)
+    n = rand(5..8)
+    pts = [[ax, ay]] + (1..n).map { |k| [ax + ((bx - ax) * k / n) + rand(-j..j), ay + ((by - ay) * k / n) + rand(-j..j)] }
+    draw_bolt(b, pts.map { |x, y| [x.round / 2 * 2, y.round / 2 * 2] })
+  end
+
+  # una descarga de un personaje a otro (el Pokemon electrico sobre Raven: raven.rb): rayos de el al cuerpo del otro, que tiembla, con
+  # destellos, su sonido y el mando a sacudidas (como la tortura). Espera a que acabe
+  def discharge(from, to, secs = 1.2)
+    spr = Sprite.new(Spriteset_Map.viewport); spr.bitmap = Bitmap.new(Graphics.width, Graphics.height); spr.z = 3000
+    pbSEPlay("Anim/PRSFX- Discharge", 80); $game_screen.start_shake(2, 25, (secs * 20).round)
+    t0 = System.uptime; nxt = 0
+    while (t = System.uptime) - t0 < secs
+      if t >= nxt
+        nxt = t + 0.08; spr.bitmap.clear; to.x_offset = rand(-2..2)
+        $game_screen.start_flash(Color.new(200, 225, 255, rand(60..140)), rand(2..4)); MGRumble.pulse(300, rand(0.6..1.0))
+        rand(2..3).times { arc(spr.bitmap, from.screen_x + rand(-6..6), from.screen_y - 18 + rand(-6..6), to.screen_x + rand(-12..12), to.screen_y - 26 + rand(-14..14), 6) }
+      end
+      Graphics.update; Input.update; pbUpdateSceneMap
+    end
+  ensure
+    to.x_offset = 0; MGRumble.stop; spr.bitmap.dispose; spr.dispose
+  end
+
   def dispose
     return if !@glow
     @glow.flatten.each(&:dispose); @bolts.bitmap.dispose; @bolts.dispose
@@ -205,8 +230,7 @@ module MGPokeRun
     p.moveto(p.x + { 4 => -1, 6 => 1 }.fetch(d, 0), p.y + { 8 => -1, 2 => 1 }.fetch(d, 0))
   end
 
-  def charset
-    r = $PokemonGlobal.mg_pokerun
+  def charset(r = $PokemonGlobal.mg_pokerun)                              # (r: su especie y forma; tambien el que dispara con Raven)
     name = "Followers/#{r[:species]}#{r[:form] > 0 ? "_#{r[:form]}" : ""}"
     pbResolveBitmap("Graphics/Characters/#{name}") ? name : "Followers/#{r[:species]}"
   end
