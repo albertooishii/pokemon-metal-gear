@@ -89,7 +89,7 @@ def almacen_raven_events
     page(trigger: 3, self_sw: "B", list: cmds {
       script "r = MGRaven.raven; r.turn_toward_player; MGCam.look(r.x, r.y, 0.6)"   # (sin vida en el minijuego: en MGS1 caia y moria; aqui,
       say "Raven: ¡Ugh...! Hacía mucho que nadie me hería así... Tu espíritu es fuerte, Snake."   #   sus Pokemon: con nuestras palabras)
-      say "Raven: Pero Mamoswine y yo seguimos en pie. ¡Que hablen nuestros Pokémon! El Cuervo decidirá a cuál de los dos se lleva hoy."
+      say "Raven: Pero Mamoswine y yo seguimos en pie. ¡Que hablen nuestros Pokémon! El Murkrow decidirá a cuál de los dos se lleva hoy."
       script "MGCam.back(0.4)"
       if_else('TrainerBattle.start(:RAVEN, "Raven")', proc { instance_exec(&death) }, proc { self_switch "A", false; self_switch "B", false })
     }),
