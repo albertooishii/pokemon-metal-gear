@@ -8,9 +8,9 @@
 # A dispara (Disparo Certero) y B la quita. Los avisos de los botones, abajo (MGHint); arriba, su vida y la de Wolf (MGBars).
 # Wolf, con su Inteleon al lado, se esconde tras las columnas de la pasarela (se ve su vaho, como en MGS1), se asoma (a veces los dos,
 # a veces solo uno; a veces aun no), apunta (el destello de su mira; unas veces enseguida y otras no, y a veces amaga y se cambia de
-# sitio sin disparar, o vuelve a apuntar tras disparar) y dispara el que se ve: el Pokemon enviado (solo el) pierde 1/6 y puede caer: vuelve con Snake (para seguir, el
-# Telescopio a otro); sin nadie en pie, GAME OVER (al continuar, otra vez). Fuera de la mira, Wolf vigila la carretera como siempre
-# (MGWolf), y al Pokemon enviado tambien le dispara solo a el.
+# sitio sin disparar, o vuelve a apuntar tras disparar) y dispara el que se ve: al Pokemon enviado (como a Snake, todo el equipo pierde
+# 1/6: MGPokeRun.hurt) y, si el cae (o ya estaba debilitado: puede ir asi, como con las MO), vuelve con Snake; sin nadie en pie, GAME OVER
+# (al continuar, otra vez). Fuera de la mira, Wolf vigila la carretera como siempre (MGWolf), y al Pokemon enviado tambien le dispara.
 # Al principio, tras disparar se va a otra columna a la vista; desde el primer impacto, a escondidas (solo el vaho la delata).
 # Seis impactos: se acaba. El final es el evento "Duelo" (tools/pasillo_events.rb): su interruptor B; G: GAME OVER.
 #===============================================================================
@@ -200,12 +200,13 @@ module MGWolfDuel
     hide_at
   end
 
-  # la vida, como en MGS1 (barras.rb): mientras esta fuera el Pokemon, sus PS y la de Wolf (WOLF, lo que le queda de sus impactos)
+  # la vida, como en MGS1 (barras.rb): mientras esta fuera el Pokemon, los PS del equipo (los disparos le dan a todos) y la de Wolf (WOLF,
+  # lo que le queda de sus impactos)
   def bars
     @bars ||= MGBars.new
     pk = here? && MGPokeRun.pokemon
     return @bars.hide if !pk
-    @bars.show([["PS", pk.hp.to_f / pk.totalhp], ["WOLF", 1 - ((@hits || 0).to_f / MAX_HITS), 180, MGBars::BOSS]])
+    @bars.show([["PS", MGBars.party_life], ["WOLF", 1 - ((@hits || 0).to_f / MAX_HITS), 180, MGBars::BOSS]])
   end
 
   # la mira: la cruceta la mueve; la camara la sigue (centrada, salvo en los bordes del mapa)

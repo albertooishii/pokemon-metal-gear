@@ -10,8 +10,8 @@
 #     (C4_NEAR), le alcanza. A Snake, si esta al lado, tambien.
 #   - el Nikita: un Pokemon electrico o con el Electrizador (MGElectric.runner) se envia con A y se le maneja (MGPokeRun) un rato (FUEL);
 #     pegado a Raven, con A le suelta una descarga (los rayos del pasillo electrificado: MGCurrent.discharge; a su Mamoswine, de tierra, no
-#     le hace nada). Si Raven le ve, le dispara a el (1/6) y,
-#     si cae, vuelve. Snake espera donde estaba.
+#     le hace nada). Si Raven le ve, le dispara (como a Snake: 1/6 a todo el equipo) y, si el cae (o ya estaba debilitado: puede ir asi,
+#     como con las MO), vuelve. Snake espera donde estaba.
 #   - el francotirador: con un Pokemon que lleve el Telescopio o tenga Francotirador (MGWolfDuel.shooter), al principio de un pasillo
 #     (en el hueco entre el ultimo monton y la pared, mirando a lo largo: snipe_zone) se saca la mira con A: como en el duelo con Wolf, el
 #     Pokemon sale como en las MO y se pone a su lado (aim); la mira (la de Wolf) solo recorre ese pasillo; A dispara y B la quita (y el

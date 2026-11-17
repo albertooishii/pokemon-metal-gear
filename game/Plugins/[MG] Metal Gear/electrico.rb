@@ -177,12 +177,12 @@ module MGPokeRun
   def stand = (id = STAND[$game_map.map_id]) && $game_map.events[id]
   def pokemon = (r = $PokemonGlobal&.mg_pokerun) && $player.party.find { |pk| pk.personalID == r[:pid] }   # (el que se maneja)
 
-  # le dan al que se maneja (Raven, Wolf): pierde frac y, si cae (o ya estaba debilitado: puede ir asi, como con las MO), se dice. true si
-  # ya no puede seguir (quien le da decide: que vuelva o el GAME OVER)
+  # le dan al que se maneja (Raven, Wolf): como a Snake, todo el equipo pierde frac (el autor); si el cae (o ya estaba debilitado: puede ir
+  # asi, como con las MO), se dice. true si ya no puede seguir (quien le da decide: que vuelva o el GAME OVER)
   def hurt(frac, pk = pokemon)
     return false if !pk
     was = pk.fainted?
-    pbMGHurtParty(frac, true, mons: [pk])
+    pbMGHurtParty(frac, true)
     return false if !pk.fainted?
     pbMessage(was ? _INTL("¡{1} no puede más y vuelve con Snake!", pk.name) : _INTL("¡{1} se ha debilitado!", pk.name))
     true
