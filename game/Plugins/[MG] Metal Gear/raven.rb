@@ -228,14 +228,16 @@ module MGRaven
   # no se pise en medio; de lejos, solo lo que tiene delante
   WIDE = 1
   def sees?(x, y)
-    r = raven; dx, dy = x - r.x, y - r.y
+    r = raven; dx, dy = x - r.x, y - r.y; fx, fy = DIRS[r.direction]
+    return false if [dx.abs, dy.abs].max > SIGHT || ([dx.abs, dy.abs].max > NEAR && (dx * fx) + (dy * fy) <= 0) || !in_line?([r.x, r.y], [x, y])
+    @seen = [[x, y], now]; true
+  end
+  # de a a b, a lo largo de un pasillo: en su fila o columna o a wide casillas de ella, sin nada que no se pise en medio
+  def in_line?((ax, ay), (bx, by), wide = WIDE)
+    dx, dy = bx - ax, by - ay
     n, side = dx.abs >= dy.abs ? [dx.abs, dy.abs] : [dy.abs, dx.abs]       # (a lo largo y hacia un lado)
-    return false if n == 0 || n > SIGHT || side > WIDE
-    fx, fy = DIRS[r.direction]
-    return false if n > NEAR && (dx * fx) + (dy * fy) <= 0
-    ok = (1...n).all? { |k| $game_map.passable?(r.x + (dx * k / n.to_f).round, r.y + (dy * k / n.to_f).round, 0) }
-    @seen = [[x, y], now] if ok
-    ok
+    return false if n == 0 || side > wide
+    (1...n).all? { |k| $game_map.passable?(ax + (dx * k / n.to_f).round, ay + (dy * k / n.to_f).round, 0) }
   end
 
   def aiming
@@ -345,7 +347,7 @@ module MGRaven
 
   # herido (el autor: si no, se le podia dar una y otra vez sin que se moviera): tras tirar su contenedor, huye corriendo a esconderse a un
   # cruce lejos de Snake (sin dispararle por el camino) y, escondido un rato (HIDE), vuelve a por el
-  RUN, HIDE, FAR, FLEE_MAX = 3.6, 5.0, 16, 15.0
+  RUN, HIDE, FAR, FLEE_MAX = 3.6, 5.0, 16, 20.0
   def retreating?
     return false if !@retreat || @shove                                    # (primero, el contenedor)
     @retreat = { goal: retreat_goal, until: now + FLEE_MAX } if !@retreat[:goal]
@@ -356,10 +358,13 @@ module MGRaven
   end
   # desde el golpe hasta que se esconde (con el contenedor y huyendo), ni dispara ni se le puede dar
   def guarded? = !!(@shove || @push || (@retreat && !@retreat[:in]))
+  # su escondite: un cruce lejos de Snake y de donde le ha dado (el autor: si no, con la mira de lejos, se quedaba en el mismo sitio), por
+  # donde Snake no le vea
   def retreat_goal
-    sx, sy = snake_xy; r = raven
-    far = crosses.select { |x, y| (x - sx).abs + (y - sy).abs >= FAR }
-    (far.empty? ? crosses : far).min_by { |x, y| (x - r.x).abs + (y - r.y).abs + rand(4) }
+    s = snake_xy; r = [raven.x, raven.y]
+    d = ->((x, y), (ox, oy)) { (x - ox).abs + (y - oy).abs }
+    hid = crosses.reject { |c| in_line?(s, c, 2) }
+    hid.select { |c| d.(c, s) >= FAR && d.(c, r) >= FAR }.sample || (hid.empty? ? crosses : hid).max_by { |c| d.(c, s) + d.(c, r) }
   end
   def shout                                                                # (MGS1, al perderle de vista; de vez en cuando)
     return if now < (@shout_at || 0)
