@@ -294,7 +294,7 @@ end
 class Game_Player
   alias __mg_hunt_update update unless method_defined?(:__mg_hunt_update) || private_method_defined?(:__mg_hunt_update)
   def update
-    MGWolfHunt.catch if Input.trigger?(Input::USE) && MGWolfHunt.active? && !pbMapInterpreterRunning?
+    MGWolfHunt.catch if pbMGFieldUse? && MGWolfHunt.active?
     __mg_hunt_update
   end
 end

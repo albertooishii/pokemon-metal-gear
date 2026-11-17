@@ -280,7 +280,7 @@ end
 class Game_Player
   alias __mg_tank_update update unless method_defined?(:__mg_tank_update) || private_method_defined?(:__mg_tank_update)
   def update
-    MGTank.use if Input.trigger?(Input::USE) && MGTank.active? && !pbMapInterpreterRunning?
+    MGTank.use if pbMGFieldUse? && MGTank.active?
     __mg_tank_update
   end
 end

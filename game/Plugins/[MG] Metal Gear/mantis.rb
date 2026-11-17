@@ -550,7 +550,7 @@ end
 class Game_Player
   alias __mg_mantis_update update unless method_defined?(:__mg_mantis_update) || private_method_defined?(:__mg_mantis_update)
   def update
-    MGMantis.punch if Input.trigger?(Input::USE) && MGMantis.active? && !pbMapInterpreterRunning?
+    MGMantis.punch if pbMGFieldUse? && MGMantis.active?
     __mg_mantis_update
   end
 end

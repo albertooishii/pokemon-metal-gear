@@ -593,6 +593,10 @@ end
 
 # lo que pierden los Pokemon de Snake por una trampa (cables de Ocelot, Voltorb enterrados): nunca por debajo de la mitad;
 # con lethal (el tanque de Raven), hasta debilitarse
+# el boton A es para el mapa (los minijuegos de los jefes): no con una escena, un mensaje o el menu abierto (el menu actualiza el mapa
+# por debajo y su A, al elegir, llegaba al minijuego: el autor, Raven enviaba al Pokemon electrico al entrar en "Pokemon")
+def pbMGFieldUse? = Input.trigger?(Input::USE) && !pbMapInterpreterRunning? && !$game_temp.in_menu && !$game_temp.message_window_showing
+
 def pbMGHurtParty(frac, lethal = false, mons: $player.party)            # (mons: solo esos)
   mons.each do |pk|
     next if pk.fainted?

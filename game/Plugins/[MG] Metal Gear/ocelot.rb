@@ -226,7 +226,7 @@ end
 class Game_Player
   alias __mg_ocelot_update update unless method_defined?(:__mg_ocelot_update) || private_method_defined?(:__mg_ocelot_update)
   def update
-    MGOcelot.use if Input.trigger?(Input::USE) && MGOcelot.active? && !pbMapInterpreterRunning?
+    MGOcelot.use if pbMGFieldUse? && MGOcelot.active?
     __mg_ocelot_update
   end
 end

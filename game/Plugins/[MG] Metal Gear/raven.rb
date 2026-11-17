@@ -503,7 +503,7 @@ end
 class Game_Player
   alias __mg_raven_update update unless method_defined?(:__mg_raven_update) || private_method_defined?(:__mg_raven_update)
   def update
-    MGRaven.use if Input.trigger?(Input::USE) && MGRaven.active? && !pbMapInterpreterRunning? && !MGRaven.instance_variable_get(:@scope)
+    MGRaven.use if pbMGFieldUse? && MGRaven.active? && !MGRaven.instance_variable_get(:@scope)
     __mg_raven_update
   end
 
