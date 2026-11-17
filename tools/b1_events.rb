@@ -133,8 +133,8 @@ end
 
 # el recuerdo de Raven al morir (almacen_raven_events.rb; el autor), en el tono de los recuerdos (MGFlash.wash) y de cerca (MGZoom): Snake
 # vuelve a ver morir al Jefe DARPA delante de el ("...no era el Jefe DARPA. Era Decoy Octopus"); luego ("Un maestro del disfraz"), la misma
-# celda: entra Raven, le quita la mascara al cuerpo (Characters/octopus_down, si esta: su cara de verdad) y se lo lleva (raven_carga, si
-# esta). Con el "Angel de la Muerte", de vuelta al almacen, en blanco (su pagina de SW_RAVEN_BACK sigue la escena)
+# celda: entra Raven, le quita la mascara al cuerpo (Characters/octopus_down, si esta: su cara de verdad) y se lo lleva a rastras, saliendo
+# de espaldas (MGScene.drag). Con el "Angel de la Muerte", de vuelta al almacen, en blanco (su pagina de SW_RAVEN_BACK sigue la escena)
 def raven_flash
   event(RAVEN_FLASH, "Recuerdo de Raven", 0, 0, [page, page(trigger: 3, switch: SW_RAVEN_FLASH, list: cmds {
     # como en su escena (jefe_escena): el Jefe, sentado en el catre; Snake, donde cayo, mirandole; la celda, aun cerrada
@@ -157,8 +157,9 @@ def raven_flash
     script "$game_screen.start_flash(Color.new(255, 255, 255, 160), 10); e = $game_map.events[#{CUERPO}]; MGScene.pose(e, 'octopus_down') if pbResolveBitmap('Graphics/Characters/octopus_down')"
     wait 40                                                               # (le quita la mascara)
     say "Raven: Un maestro del disfraz. Se hacía pasar por los demás hasta en la sangre: se inyectó la del Jefe DARPA."
-    script "e = $game_map.events[#{RAVEN_ACTOR}]; MGScene.hide(#{CUERPO}); MGScene.pose(e, 'raven_carga') if pbResolveBitmap('Graphics/Characters/raven_carga'); MGZoom.at(14.5, 7.5, 2)"
-    script "MGScene.walk(#{RAVEN_ACTOR}, 16, 10, 2)"                      # (y se lo lleva)
+    script "MGZoom.at(14.5, 7.5, 2)"
+    script "MGScene.drag(#{RAVEN_ACTOR}, #{CUERPO}, #{(5..12).map { |y| [16, y] }.inspect})"   # (y se lo lleva a rastras, saliendo de espaldas)
+    script "MGScene.hide(#{RAVEN_ACTOR}); MGScene.hide(#{CUERPO})"
     se "Door exit"; move CELL_A_DOOR_ID, CLOSE_LEAF                     # (la celda, otra vez cerrada)
     say "Raven: Pero al Ángel de la Muerte no pudo engañarle."
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 20)"; wait 22
