@@ -211,7 +211,8 @@ module MGRaven
     return shove if @shove == true                                         # (furioso: elige el contenedor y va a por el)
     return push if @shove && ([r.x, r.y] == @shove[:cell] || now - @shove[:t0] > 8)
     walk
-  end
+    follow                                                                 # (su Mamoswine, en el mismo fotograma que el: si no, se paraba uno
+  end                                                                      #   a cada casilla y, al pararse, Essentials le reinicia el paso: tirones)
 
   # a quien ve: a Snake o al Pokemon enviado (:snake, :runner o nil)
   def target
@@ -324,8 +325,9 @@ module MGRaven
   def follow
     m = mate; return if m.moving? || m.move_route_forcing || !@lead || [m.x, m.y] == @lead || @aim || @burst
     return if !free?(*@lead, m)
-    (m.x - @lead[0]).abs + (m.y - @lead[1]).abs == 1 ? step_to(m, @lead) : MGDetour.run(m, *@lead, 4)
-  end
+    return MGDetour.run(m, *@lead, 4) if (m.x - @lead[0]).abs + (m.y - @lead[1]).abs != 1   # (si se ha quedado atras, corriendo)
+    m.move_speed = SPEED; step_to(m, @lead)                               # (a su paso: los rodeos le dejan su velocidad, y mas rapido que el
+  end                                                                      #   le esperaba a cada casilla: tirones)
   def to_front((tx, ty))
     r = raven; m = mate
     dx, dy = tx <=> r.x, ty <=> r.y
