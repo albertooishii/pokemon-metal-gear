@@ -9,7 +9,7 @@
 #   - el Nikita: un Pokemon electrico o con el Electrizador (MGElectric.runner) se envia con A y se le maneja (MGPokeRun) un rato (FUEL);
 #     si llega a su lado, le suelta una descarga. Si Raven le ve, le dispara a el (1/6) y, si cae, vuelve. Snake espera donde estaba.
 #   - el francotirador: con un Pokemon que lleve el Telescopio o tenga Francotirador (MGWolfDuel.shooter), al principio de un pasillo
-#     (SNIPE: sus extremos, mirando a lo largo) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
+#     (sus dos ultimas casillas por cada extremo, mirando a lo largo: snipe_zone) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
 #     y B la quita. Raven sigue a lo suyo: si ve a Snake, le dispara.
 # Cada golpe le aturde un momento y, furioso, empuja el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
 # y tapa ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
@@ -350,8 +350,9 @@ module MGRaven
   # el aviso de abajo: lo que hace el boton A ahi (o B, con el Pokemon enviado)
   def hint
     p = $game_player
+    return if p.moving?                                                    # (andando, el de antes: si no, parpadea a cada paso)
     h = nil
-    if !@scope && !@push && !$game_temp.message_window_showing && !pbMapInterpreterRunning? && !p.moving?
+    if !@scope && !@push && !$game_temp.message_window_showing && !pbMapInterpreterRunning?
       if MGPokeRun.active? then h = nil                                    # (el suyo: electrico.rb)
       elsif !@charges.empty? then h = ["boton_a", _INTL("Detonar el C4")]
       elsif MGCharge.wall?(p.x + DIRS[p.direction][0], p.y + DIRS[p.direction][1]) && !snipe_zone then h = ["boton_a", _INTL("Pegar el C4")]
@@ -379,16 +380,17 @@ module MGRaven
   end
 
   #-----------------------------------------------------------------------------
-  # el francotirador: al principio de un pasillo, mirando a lo largo de el (sus dos extremos)
+  # el francotirador: al principio de un pasillo (sus dos ultimas casillas por cada extremo), mirando a lo largo de el
+  ZONE = 2
   def snipe_zone
     p = $game_player; d = p.direction
     VAISLES.each do |x0|
       next if !p.x.between?(x0, x0 + 3)
-      return [:v, x0, TOP, BOTTOM] if (p.y == BOTTOM && d == 8) || (p.y == TOP && d == 2)
+      return [:v, x0, TOP, BOTTOM] if (p.y > BOTTOM - ZONE && d == 8) || (p.y < TOP + ZONE && d == 2)
     end
     HAISLES.each do |y0|
       next if !p.y.between?(y0, y0 + 2)
-      return [:h, y0, LEFT, RIGHT] if (p.x == LEFT && d == 6) || (p.x == RIGHT && d == 4)
+      return [:h, y0, LEFT, RIGHT] if (p.x < LEFT + ZONE && d == 6) || (p.x > RIGHT - ZONE && d == 4)
     end
     nil
   end
