@@ -14,9 +14,10 @@
 #   - el francotirador: con un Pokemon que lleve el Telescopio o tenga Francotirador (MGWolfDuel.shooter), al principio de un pasillo
 #     (en el hueco entre el ultimo monton y la pared, mirando a lo largo: snipe_zone) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
 #     y B la quita. Raven sigue a lo suyo: si ve a Snake, le dispara.
-# Cada golpe le aturde un momento y, furioso, empuja el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
+# Cada golpe le aturde un momento (sin que se le pueda dar otra vez) y, furioso, empuja el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
 # y corta ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
-# sin salida, y tira MAX_FALLEN como mucho (el autor: que no se quede atascado). De debajo del que cae sale una racion, de las del rapel,
+# sin salida, y tira MAX_FALLEN como mucho (el autor: que no se quede atascado); despues huye a esconderse lejos y, al rato, vuelve a por el
+# (retreating?). De debajo del que cae sale una racion, de las del rapel,
 # que cura al momento al pisarla (MGRappel.eat_ration; su casilla, la del pasillo mas cerca, donde se ve: tools/blocks/almacen_raven_blocks.py). Las baldosas del hueco y lo que tapa cada uno: Data/mg_raven.rxdata (tools/almacen_raven.rb); el contenedor girando,
 # Graphics/Pictures/raven_contenedor (tools/contenedor_girado.py). Sin vida, el combate (la pagina B de su escena), con sus
 # Pokemon a la mitad. Arriba, las barras de MGS1; Duel; las puertas, bloqueadas (MGBossLock).
@@ -76,7 +77,7 @@ module MGRaven
     if $game_switches && !$game_switches[SW_DONE]                          # (la escena vuelve a empezar la pelea)
       %w[A B].each { |c| $game_self_switches[[MAP, SCENE_EV, c]] = false }
     end
-    @on = false; @aim = @burst = @scope = @push = nil; @path = nil; @seen = nil; @stun_until = 0; @shove = false
+    @on = false; @aim = @burst = @scope = @push = @retreat = nil; @path = nil; @seen = nil; @stun_until = 0; @shove = false
     MGCharge.clear(@charges ||= [])
     (@fallen || []).each { |f| f[:spr].dispose }; @fallen = []
     (@rations || []).each { |q| q[:spr].dispose }; @rations = []
@@ -203,7 +204,7 @@ module MGRaven
     return if now < @stun_until || r.moving?
     return firing if @burst
     return aiming if @aim
-    if now >= @next_shot && (t = target)                                   # le ve: se para, le apunta y su Mamoswine se le pone al lado
+    if now >= @next_shot && !fleeing? && (t = target)                     # le ve: se para, le apunta y su Mamoswine se le pone al lado
       xy = t == :runner ? [$game_player.x, $game_player.y] : snake_xy
       @aim = { who: t, at: now + rand(AIM) }; face(r, xy); to_front(xy)
       return
@@ -240,7 +241,7 @@ module MGRaven
   def aiming
     r = raven; t = @aim[:who]
     xy = t == :runner ? [$game_player.x, $game_player.y] : snake_xy
-    return (@aim = nil) if !sees?(*xy)                                     # (se ha escondido a tiempo)
+    return (@aim = nil; shout) if !sees?(*xy)                              # (se ha escondido a tiempo)
     return if now < @aim[:at]
     @burst = { who: t, xy: xy, t0: now, n: 0 }; @aim = nil
   end
@@ -281,9 +282,16 @@ module MGRaven
   #-----------------------------------------------------------------------------
   # andar: si le ve, quieto (le dispara); si le vio hace poco, al cruce de donde le vio; si no, a otro cruce de pasillos, uno de los de al lado
   def walk
-    r = raven
-    return watch(r) if !@shove.is_a?(Hash) && sees?(*snake_xy)              # (si le ve, no se le acerca: se queda y le dispara; el autor)
-    goal = @shove.is_a?(Hash) ? @shove[:cell] : (@seen && now - @seen[1] < HUNT ? cross_near(@seen[0]) : nil)   # (si no, al cruce de donde le vio)
+    r = raven; hide = retreating?
+    return watch(r) if !@shove.is_a?(Hash) && !hide && sees?(*snake_xy)     # (si le ve, no se le acerca: se queda y le dispara; el autor)
+    goal = if @shove.is_a?(Hash) then @shove[:cell]
+           elsif hide then @retreat[:goal]                                 # (herido, a esconderse)
+           elsif @seen && now - @seen[1] < HUNT then cross_near(@seen[0])  # (si no, al cruce de donde le vio)
+           end
+    if hide && goal == [r.x, r.y]                                          # (ya escondido: quieto un rato, mirando hacia el)
+      (@retreat[:in] = true; @retreat[:until] = now + HIDE; r.move_speed = SPEED) if !@retreat[:in]
+      return watch(r)
+    end
     goal = nil if goal == [r.x, r.y]
     @seen = nil if !goal && @seen
     if goal && @goal != goal then @goal = goal; @path = nil end
@@ -332,7 +340,29 @@ module MGRaven
     m = mate; return if m.moving? || m.move_route_forcing || !@lead || [m.x, m.y] == @lead || @aim || @burst
     return if !free?(*@lead, m)
     return MGDetour.run(m, *@lead, 4) if (m.x - @lead[0]).abs + (m.y - @lead[1]).abs != 1   # (si se ha quedado atras, corriendo)
-    step_to(m, @lead)
+    m.move_speed = raven.move_speed; step_to(m, @lead)                     # (a su paso: tambien huyendo, RUN)
+  end
+
+  # herido (el autor: si no, se le podia dar una y otra vez sin que se moviera): tras tirar su contenedor, huye corriendo a esconderse a un
+  # cruce lejos de Snake (sin dispararle por el camino) y, escondido un rato (HIDE), vuelve a por el
+  RUN, HIDE, FAR, FLEE_MAX = 3.6, 5.0, 16, 15.0
+  def retreating?
+    return false if !@retreat || @shove                                    # (primero, el contenedor)
+    @retreat = { goal: retreat_goal, until: now + FLEE_MAX } if !@retreat[:goal]
+    raven.move_speed = RUN if !@retreat[:in]
+    return true if now < @retreat[:until]
+    @retreat = nil; raven.move_speed = SPEED
+    false
+  end
+  def fleeing? = retreating? && !@retreat[:in]
+  def retreat_goal
+    sx, sy = snake_xy; r = raven
+    far = crosses.select { |x, y| (x - sx).abs + (y - sy).abs >= FAR }
+    (far.empty? ? crosses : far).min_by { |x, y| (x - r.x).abs + (y - r.y).abs + rand(4) }
+  end
+  def shout                                                                # (MGS1, al perderle de vista; de vez en cuando)
+    return if now < (@shout_at || 0)
+    @shout_at = now + 10; MGPop.say(raven, _INTL("¡Déjate ver!"))
   end
   def to_front((tx, ty))
     r = raven; m = mate
@@ -371,12 +401,14 @@ module MGRaven
   #-----------------------------------------------------------------------------
   # un golpe (dmg: lo que quita, en golpes): aturdido un momento y, furioso, empuja un contenedor (sin vida, el combate)
   def wound(dmg = 1)
+    return if now < @stun_until                                            # (aturdido por el golpe de antes: no se le puede dar otra vez)
     @hits += dmg; bars
     pbSEPlay("Battle damage super"); $game_screen.start_shake(6, 12, 10); MGRumble.pulse(250, 0.7)
     r = raven; r.jump(0, 0)
     @aim = @burst = nil; @path = nil; @stun_until = now + STUN
     return finish if @hits >= HITS
     @shove = @fallen.size + (@push ? 1 : 0) < MAX_FALLEN                    # (los que ya ha tirado, como mucho MAX_FALLEN)
+    @retreat = {}; @goal = nil                                             # (y luego, a esconderse)
   end
   MAX_FALLEN = 3
 
