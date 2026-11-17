@@ -19,7 +19,7 @@ class Game_Event
     return z - 1 if @event.name == "Plataforma"
     return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
     return z + 1 if @event.name == "Respaldo"                                # el respaldo de una silla tapa a quien se sienta en ella
-    return z + 2 if @character_name.start_with?("anderson")                 # el Jefe DARPA, por encima de su catre (sus baldosas, justo por encima
+    return z + 2 if @character_name.start_with?("anderson", "octopus")      # el Jefe DARPA (y sin la mascara: octopus_down), por encima de su catre (sus baldosas, justo por encima
     #                                                                         de su fila: sentado, al levantarse y caido) y debajo de quien esta en la de abajo
     return 1 if @event.name == "Charco"                                      # en el suelo, bajo los personajes (la mancha de Otacon)
     return 1 if @event.name == "Sombra"                                      # (la sombra de la grua del alto horno, en la cornisa: grua.rb)
