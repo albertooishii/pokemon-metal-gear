@@ -11,7 +11,7 @@ build_blocks_map(json: "work/blocks/montacargas_bajada_blocks.json", tileset_id:
 build_blocks_map(json: "work/blocks/montacargas2_blocks.json", tileset_id: 64, map_id: MONTA2, name: "Cargo Elevator Stop", bgm: "Muelle",
                  events: monta2_events)
 build_blocks_map(json: "work/blocks/montacargas3_blocks.json", tileset_id: 65, map_id: MONTA3, name: "Cargo Elevator Bottom", bgm: "Muelle",
-                 events: monta3_events)
+                 bgs: ["Viento helado", 20], events: monta3_events)   # (frio: el viento helado, flojo, y la bruma: map_metadata)
 build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, map_id: MONTA_CARPA, name: "Cargo Elevator Medical Tent", bgm: "Muelle",
                  events: monta_carpa_events)                    # (la carpa por dentro: la de la Torre B, con su mismo tileset)
 

@@ -295,10 +295,11 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   SnapEdges = true
   MapPosition = 0,12,4
   #-------------------------------
-  [120]   # Cargo Elevator Bottom (piso 3: escarchado, con la puerta al almacen de Raven)
+  [120]   # Cargo Elevator Bottom (piso 3: escarchado, con la puerta al almacen de Raven; frio: la bruma del Pasillo, el autor)
   Name = Montacargas
   Outdoor = false
   ShowArea = false
+  Weather = MGColdWind,100
   BattleBack = montacargas
   SnapEdges = true
   MapPosition = 0,12,4
@@ -309,10 +310,11 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   MapPosition = 0,12,4
   #-------------------------------
-  [122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb; su fondo de combate, de momento el del montacargas)
+  [122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb; frio: la bruma del Pasillo; su fondo de combate, de momento el del montacargas)
   Name = Almacén frigorífico
   Outdoor = false
   ShowArea = true
+  Weather = MGColdWind,100
   BattleBack = montacargas
   SnapEdges = true
   MapPosition = 0,12,4
