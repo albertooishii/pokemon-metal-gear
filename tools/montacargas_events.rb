@@ -132,10 +132,11 @@ def monta3_events
   # desde su lector, por la de la derecha
   rp = JSON.parse(File.read("work/blocks/almacen_raven_points.json"))
   buzz = proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." }
-  doors = MP["p3"]["door"].zip(rp["door6"]).map { |(x, y), (rx, _)| [x, y, rx] }
-  (doors + [[doors[-1][0] + 1, doors[-1][1], doors[-1][2]]]).each_with_index do |(x, y, rx), i|
-    ev[10 + i] = event(10 + i, "Puerta", x, y, [page(list: cmds { if_else("pbMGKeycardLevel >= 6", proc {
-      script "MGGate.open"; door_exit ALMACEN_RAVEN, rx, rp["arrive"][1], 8 }, buzz) })])
+  to = door_cols(MP["p3"]["door"].map(&:first), rp["door6"].map(&:first))
+  (dx, dy) = MP["p3"]["door"][-1]
+  (MP["p3"]["door"] + [[dx + 1, dy]]).each_with_index do |(x, y), i|      # (y su lector, a la derecha: por la columna de al lado)
+    ev[20 + i] = event(20 + i, "Puerta", x, y, [page(list: cmds { if_else("pbMGKeycardLevel >= 6", proc {
+      script "MGGate.open"; door_exit ALMACEN_RAVEN, to[[x, dx].min], rp["arrive_y"], 8 }, buzz) })])
   end
   ev[13] = event(13, "Carpa medica", *MP["p3"]["tent"], [page(dir: 8, trigger: 1, list: cmds { door_enter MONTA_CARPA, 4, 7, 8 })])   # el descanso
   ev                                                                #   de antes de Raven (dentro: catre, PC y un Vial extra; mapa 121)

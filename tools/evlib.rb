@@ -102,6 +102,9 @@ def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y,
 
 # Fotogramas de una compuerta abriendose (tools/blocks/compuerta.py, gate_swaps): para MGTiles.swap, de cada uno las
 # casillas con su baldosa de la capa de objetos (extra "gate<k>_<x>_<y>" del json de bloques del mapa)
+# columnas de una puerta => las de otra de distinto ancho (cada una, a la que le cae en proporcion: las del centro, al centro)
+def door_cols(from, to) = from.each_with_index.to_h { |x, i| [x, to[((i + 0.5) * to.size / from.size).floor]] }
+
 def gate_frames(blocks_json, cells)
   extra = JSON.parse(File.read(blocks_json))["extra"]
   (1..4).map { |k| cells.map { |x, y| [x, y, nil, nil, extra["gate#{k}_#{x}_#{y}"]] } }

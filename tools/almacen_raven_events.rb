@@ -5,7 +5,7 @@
 #     por hacer (boceto: work/planos/almacen_raven_plano.py).
 require_relative "montacargas_events"
 RP = JSON.parse(File.read("work/blocks/almacen_raven_points.json"))
-RAVEN_TO_MONTA = RP["door6"].map(&:first).zip(MP["p3"]["door"].map(&:first)).to_h   # (cada columna de la puerta 6 con la del piso 3)
+RAVEN_TO_MONTA = door_cols(RP["door6"].map(&:first), MP["p3"]["door"].map(&:first))   # (cada columna de la puerta 6 con la del piso 3)
 
 def almacen_raven_events
   ev = {}
@@ -14,8 +14,8 @@ def almacen_raven_events
       script "MGGate.arrive(#{MONTA3})"; door_exit MONTA3, RAVEN_TO_MONTA[x], MP["p3"]["door"][0][1] + 1, 2 })])
   end
   closed = cmds { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 7." }
-  (RP["door7"] + [[RP["door7"][-1][0] + 1, RP["door7"][0][1]]]).each_with_index do |(x, y), i|   # la puerta 7 y su lector
-    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(list: closed)])
+  (RP["door7"] + [RP["reader7"]]).each_with_index do |(x, y), i|   # la puerta 7 y su lector
+    ev[20 + i] = event(20 + i, "Puerta", x, y, [page(list: closed)])
   end
   [[10, 9, 5, ":ULTRABALL", 2], [11, 3, 13, ":ULTRABALL", 2], [12, 44, 13, ":ULTRABALL", 2],   # (MGS1: municion y raciones, donde
    [13, 3, 29, ":ULTRABALL", 2], [14, 44, 29, ":ULTRABALL", 2],                               #   estan alli)
