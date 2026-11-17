@@ -28,6 +28,9 @@ mc.iced(F, lambda: exit_gap(F.R, F.d, F.C, DX, DX1, (H - 1) * A))   # la puerta 
 for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS): ar.pile(F, x, y, "B", seed=n)
 walk -= F.blocked
 mc.rime(F, walk)                                       # la escarcha al pie de las paredes y de los montones
+back = set().union(*(cells(x, y + 1, x + 5, y + 1) for y in ROWS for x in COLS))   # (el autor: por detras de cada monton solo se pasa por una
+F.blocked |= back; walk -= back                        #   fila, la de arriba de su tapa; en la segunda no se veia a Snake. Despues de
+                                                       #   la escarcha, que va alrededor de su base)
 # los contenedores que empuja Raven (raven.rb): cada uno de los de delante de cada monton cae girado en el hueco de debajo (CG: 45 grados el
 # de la derecha, -45 el de la izquierda) y su monton se queda con su hueco (sus baldosas: "hole<monton>_<cual>_<x>_<y>"); de cada uno, lo
 # que tapa al caer (las casillas que pisa lo que ocupa en el suelo) y lo que deja libre (la ultima fila de su sitio)
