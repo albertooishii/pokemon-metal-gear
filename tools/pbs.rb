@@ -310,12 +310,12 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   MapPosition = 0,12,4
   #-------------------------------
-  [122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb; frio: la bruma del Pasillo; su fondo de combate, de momento el del montacargas)
+  [122]   # Cold Storage (el almacen frigorifico de Vulcan Raven: tools/almacen_raven.rb; frio: la bruma del Pasillo; su fondo de combate, de Gemini: work/gemini/gen_fondo_frigorifico.sh)
   Name = Almacén frigorífico
   Outdoor = false
   ShowArea = true
   Weather = MGColdWind,100
-  BattleBack = montacargas
+  BattleBack = frigorifico
   SnapEdges = true
   MapPosition = 0,12,4
 T
