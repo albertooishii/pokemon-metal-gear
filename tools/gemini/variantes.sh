@@ -15,6 +15,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -f "$prompt" ] && prompt=$(cat "$prompt")
+[ -n "$prompt" ] || [ "$n" = 0 ] || { echo "El prompt está vacío"; exit 1; }
 dir=work/gemini/$name; mkdir -p "$dir" work/capturas
 last=$(ls "$dir" | grep -oE '^[0-9]+\.png$' | sort -n | tail -1); last=${last%.png}; last=${last:-0}
 for i in $(seq $((last + 1)) $((last + n))); do
