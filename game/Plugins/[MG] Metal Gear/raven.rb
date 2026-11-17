@@ -15,8 +15,9 @@
 #     (en el hueco entre el ultimo monton y la pared, mirando a lo largo: snipe_zone) se saca la mira con A; la mira (la del duelo con Wolf) solo recorre ese pasillo; A dispara
 #     y B la quita. Raven sigue a lo suyo: si ve a Snake, le dispara.
 # Cada golpe le aturde un momento y, furioso, empuja el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
-# y tapa ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
-# sin salida. Las baldosas del hueco y lo que tapa cada uno: Data/mg_raven.rxdata (tools/almacen_raven.rb); el contenedor girando,
+# y corta ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
+# sin salida, y tira MAX_FALLEN como mucho (el autor: que no se quede atascado). De debajo del que cae sale una racion, de las del rapel,
+# que cura al momento al pisarla (MGRappel.eat_ration; su casilla, la del pasillo mas cerca, donde se ve: tools/blocks/almacen_raven_blocks.py). Las baldosas del hueco y lo que tapa cada uno: Data/mg_raven.rxdata (tools/almacen_raven.rb); el contenedor girando,
 # Graphics/Pictures/raven_contenedor (tools/contenedor_girado.py). Sin vida, el combate (la pagina B de su escena), con sus
 # Pokemon a la mitad. Arriba, las barras de MGS1; Duel; las puertas, bloqueadas (MGBossLock).
 #===============================================================================
@@ -78,6 +79,7 @@ module MGRaven
     @on = false; @aim = @burst = @scope = @push = nil; @path = nil; @seen = nil; @stun_until = 0; @shove = false
     MGCharge.clear(@charges ||= [])
     (@fallen || []).each { |f| f[:spr].dispose }; @fallen = []
+    (@rations || []).each { |q| q[:spr].dispose }; @rations = []
     @fx&.each { |s, *| s.bitmap&.dispose; s.dispose }; @fx = []
     @trace&.bitmap&.dispose; @trace&.dispose; @trace = nil
     close_scope
@@ -190,6 +192,7 @@ module MGRaven
   def tick
     MGCharge.draw(@charges)
     scope_input if @scope                                                  # (con la mira, Raven sigue a lo suyo: si ve a Snake, le dispara)
+    rations_tick
     return pushing if @push
     runner_tick if MGPokeRun.active?
     raven_tick
@@ -352,8 +355,9 @@ module MGRaven
     r = raven; r.jump(0, 0)
     @aim = @burst = nil; @path = nil; @stun_until = now + STUN
     return finish if @hits >= HITS
-    @shove = true
+    @shove = @fallen.size + (@push ? 1 : 0) < MAX_FALLEN                    # (los que ya ha tirado, como mucho MAX_FALLEN)
   end
+  MAX_FALLEN = 3
 
   def finish                                                               # (sus Pokemon, a la mitad: on_trainer_load, abajo)
     @on = false; @bars&.hide; MGCharge.clear(@charges)
@@ -381,6 +385,7 @@ module MGRaven
       cells = sp["cells"]; pc = push_cell(sp)
       next false if !$game_map.passable?(*pc, 0) || (pc != [r.x, r.y] && !route([r.x, r.y], pc))
       next false if cells.any? { |x, y| !free?(x, y, raven) || [r.x, r.y] == [x, y] || snake == [x, y] }
+      next false if fallen_cell?(*sp["ration"]) || @rations.any? { |q| cells.include?(q[:xy]) }   # (su racion, a la vista; ninguna, tapada)
       after = reach(snake, cells, sp["hole"])
       (before - cells).all? { |c| after.include?(c) }                      # (todo lo que se alcanzaba se sigue alcanzando)
     end
@@ -427,6 +432,7 @@ module MGRaven
     3.times { |i| MGPuffs.add((s["to"][0] * 2) - 30 + (i * 30), (s["to"][1] * 2) + 30, rise: 14, life: 0.9, color: Color.new(205, 215, 222, 150)) }
     @fallen << { pile: s["pile"], cells: s["cells"], hole: s["hole"], spr: p[:spr], x: p[:x], y: p[:y], bottom: s["to"][1] + 22 }
     @push = nil
+    ration(s)
   end
 
   # un contenedor (empujado o cayendo) en su sitio de la pantalla: su base en (x, y) px de arte; tapa a quien este detras (por encima)
@@ -611,6 +617,34 @@ module MGRaven
   def draw_fx
     (@trace.opacity -= 45; @trace.bitmap.clear if @trace.opacity <= 0) if @trace && !@trace.disposed? && @trace.opacity > 0
     (@fallen || []).each { |f| place(f) }
+    (@rations || []).each { |q| place_ration(q) }
+  end
+
+  #-----------------------------------------------------------------------------
+  # la racion que sale de debajo del contenedor al caer: salta desde su centro a su casilla y, al pisarla Snake, cura al momento
+  RATION_HOP = 0.45
+  def ration(s)
+    spr = Sprite.new(Spriteset_Map.viewport); spr.bitmap = MGRappel.ration_bitmap; spr.ox = spr.oy = 24
+    @rations << { xy: s["ration"], from: s["to"], t0: now, spr: spr }
+    pbSEPlay("MGS item equip", 60)
+  end
+  def place_ration(q)
+    m = $game_map; ox = m.display_x / Game_Map::X_SUBPIXELS; oy = m.display_y / Game_Map::Y_SUBPIXELS
+    k = [(now - q[:t0]) / RATION_HOP, 1].min
+    tx, ty = (q[:xy][0] * 32) + 16, (q[:xy][1] * 32) + 16
+    fx, fy = q[:from][0] * 2, (q[:from][1] * 2) - 16
+    q[:spr].x = (fx + ((tx - fx) * k)).round - ox
+    q[:spr].y = (fy + ((ty - fy) * k) - (Math.sin(k * Math::PI) * 28)).round - oy
+    q[:spr].z = ((q[:xy][1] + 1) * 32) - oy                                 # (en el suelo: debajo de quien la pisa; encima del contenedor)
+  end
+  def rations_tick
+    p = $game_player
+    return if MGPokeRun.active? || p.moving?                                # (solo Snake, no el Pokemon que se maneja)
+    @rations.reject! do |q|
+      next false if [p.x, p.y] != q[:xy] || now - q[:t0] < RATION_HOP
+      MGRappel.eat_ration(p); q[:spr].dispose
+      true
+    end
   end
 end
 

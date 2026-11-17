@@ -38,19 +38,36 @@ F.blocked |= back; walk -= back                        #   fila, la de arriba de
 import contenedor_girado as cg
 from PIL import ImageDraw
 spots, holes = [], {}
-def hidden_behind(ang, X1, Y1, around):
-    """las casillas de around en las que alguien de pie, detras del contenedor caido (girado ang, con el centro de su base en X1, Y1 px),
-    queda tapado hasta la cabeza: mas de un cuarto de ella (sus 10 px de arriba, en lo que ocupa Snake: 12 de ancho y 28 de alto)"""
+PILES = [(x, y) for y in ROWS for x in COLS]
+def fallen_mask(ang, X1, Y1):
+    """lo que tapa el dibujo del contenedor caido (girado ang, con el centro de su base en X1, Y1 px): una mascara del mapa con un margen O
+    (los de los bordes se salen un poco)"""
     al = np.asarray(cg.draw(ang))[..., 3] == 255                         # (solo el contenedor: no su sombra)
-    O = 4 * A                                                           # (margen: los de los bordes se salen un poco del mapa)
+    O = 4 * A
     M = np.zeros(((H * A) + (2 * O), (W * A) + (2 * O)), bool); sx0, sy0 = X1 - cg.CX + O, Y1 - cg.CY + O
     M[sy0:sy0 + cg.S, sx0:sx0 + cg.S] = al
+    return M, O
+
+def hidden_behind(M, O, Y1, around):
+    """las casillas de around en las que alguien de pie, detras del contenedor caido, queda tapado hasta la cabeza: mas de un cuarto de
+    ella (sus 10 px de arriba, en lo que ocupa Snake: 12 de ancho y 28 de alto)"""
     out = []
     for cx, cy in sorted(around):
         bot = (cy + 1) * A + O; lx = (cx * A) + O
         if bot - O >= Y1 + 22: continue                                 # (delante de el: se le dibuja encima, raven.rb)
         if M[bot - 28:bot - 18, lx + 2:lx + 14].mean() > 0.25: out.append([cx, cy])
     return out
+
+def ration_cell(M, O, X1, Y1, around, taken):
+    """donde sale la racion de debajo del contenedor caido (raven.rb): la casilla del pasillo, libre, mas cerca de su centro, en la que se
+    ve entera (ni detras de el ni en la fila de arriba de un monton, que la tapa)"""
+    best = None
+    for cx, cy in sorted(around):
+        if (cx, cy) not in walk or [cx, cy] in taken or any(cy == py for _, py in PILES): continue
+        if (cy + 1) * A < Y1 + 22 and M[(cy * A) + O:((cy + 1) * A) + O, (cx * A) + O:((cx + 1) * A) + O].mean() > 0.05: continue
+        d = ((cx * A) + 8 - X1) ** 2 + ((cy * A) + 8 - Y1) ** 2
+        if best is None or d < best[0]: best = (d, [cx, cy])
+    return best[1]
 for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS):
     for i in (0, 1):
         T = Floor(W, H); T.obj = F.obj.copy(); T.obj.paste((0, 0, 0, 0), (x * A, y * A, (x + 6) * A, (y + 6) * A)); T.d = ImageDraw.Draw(T.obj)
@@ -66,9 +83,11 @@ for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS):
                                 if any(cg.inside((cx * A + 8 + dx, cy * A + 8 + dy), fp) for dx in (-4, 0, 4) for dy in (-4, 0, 4))],
                       "hole": [[cx, y + 4] for cx in range(x + 3 * i, x + 3 * i + 3)],
                       "tiles": [[cx, cy] for cx, cy in sorted(cells(x, y, x + 5, y + 5))]})
-        sp = spots[-1]; behind = hidden_behind(ang, X1, Y1, cells(x - 1, y + 4, x + 6, y + 8))   # (como en los montones: por detras, solo
-        sp["cells"] += [c for c in behind if c not in sp["cells"]]                              #   donde se le ve la cabeza entera)
+        sp = spots[-1]; M, O = fallen_mask(ang, X1, Y1)
+        behind = hidden_behind(M, O, Y1, cells(x - 1, y + 4, x + 6, y + 8))          # (como en los montones: por detras, solo donde se le
+        sp["cells"] += [c for c in behind if c not in sp["cells"]]                  #   ve la cabeza entera)
         sp["hole"] = [c for c in sp["hole"] if c not in behind]
+        sp["ration"] = ration_cell(M, O, X1, Y1, cells(x - 1, y + 5, x + 6, y + 7), sp["cells"])   # (la racion que sale de debajo)
 n = F.save("almacen_raven", "Shadow Moses Cold Storage", walk, swaps={**gate, **holes})
 mc.flat(F).resize((W * A * 2, H * A * 2), Image.NEAREST).save("work/capturas/almacen_raven_mapa.png")
 c0, c1 = DX // A, (DX1 - 1) // A                       # (las columnas que toca: las de las medias casillas, solo para darle a A en la 7;

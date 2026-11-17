@@ -183,12 +183,18 @@ module MGRappel
   def items                                                                          # (las raciones del muro curan al momento: no van a la mochila)
     @items.reject! do |x, y, spr|
       next false if (x - @x).abs > 26 || (y - (@y - 26)).abs > 34
-      $player.party.each { |pk| pk.hp = [pk.hp + (pk.totalhp * RATION).floor, pk.totalhp].min if !pk.fainted? }
-      pbSEPlay("MGS item used"); MGPop.say(self, GameData::Item.get(RATION_ITEM).name)
-      spr.dispose
+      eat_ration(self); spr.dispose
       true
     end
   end
+
+  # una racion de las que curan al momento (no van a la mochila): las del muro y las que salen de debajo de los contenedores que tira
+  # Raven (raven.rb). ch: quien la coge (su nombre sale encima: MGPop)
+  def eat_ration(ch)
+    $player.party.each { |pk| pk.hp = [pk.hp + (pk.totalhp * RATION).floor, pk.totalhp].min if !pk.fainted? }
+    pbSEPlay("MGS item used"); MGPop.say(ch, GameData::Item.get(RATION_ITEM).name)
+  end
+  def ration_bitmap = RPG::Cache.load_bitmap("", GameData::Item.icon_filename(RATION_ITEM))
 
   # lo deja colgado en (cx, cy), quieto, con la cuerda a la vista (la llamada de Campbell); rations: [[x, y]...]
   def hang(cx, cy, foot, vents, rations)
@@ -202,7 +208,7 @@ module MGRappel
       { x: x, y: y, dir: dir, spr: s }
     end
     @items = rations.map do |x, y|
-      s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.load_bitmap("", GameData::Item.icon_filename(RATION_ITEM)); s.ox = s.oy = 24; s.z = 580; pbDayNightTint(s)
+      s = Sprite.new(Spriteset_Map.viewport); s.bitmap = ration_bitmap; s.ox = s.oy = 24; s.z = 580; pbDayNightTint(s)
       [(x * T) + 16, (y * T) - ON_BEAM, s]
     end
     draw(0)
