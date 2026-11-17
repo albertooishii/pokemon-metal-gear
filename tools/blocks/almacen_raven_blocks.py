@@ -38,6 +38,9 @@ F.blocked |= back; walk -= back                        #   fila, la de arriba de
 import contenedor_girado as cg
 from PIL import ImageDraw
 spots, holes = [], {}
+DROP = 12                                              # (el autor: el caido, algo mas abajo, para que corte el paso tambien por la fila de
+                                                       #   detras del monton de abajo, que se pisa; con 12 px cortan todos: cut. Los de la
+                                                       #   ultima fila, no: debajo esta la pared de la puerta 6)
 PILES = [(x, y) for y in ROWS for x in COLS]
 def fallen_mask(ang, X1, Y1):
     """lo que tapa el dibujo del contenedor caido (girado ang, con el centro de su base en X1, Y1 px): una mascara del mapa con un margen O
@@ -58,6 +61,18 @@ def hidden_behind(M, O, Y1, around):
         if M[bot - 28:bot - 18, lx + 2:lx + 14].mean() > 0.25: out.append([cx, cy])
     return out
 
+def cut(sp, x, y):
+    """si el contenedor caido corta el paso de un lado al otro de su tramo de pasillo: entre los pasillos de los lados (o la pared), por
+    sus filas, su hueco y la de detras del monton de abajo"""
+    w = (walk | {tuple(c) for c in sp["hole"]}) - {tuple(c) for c in sp["cells"]}
+    region = cells(x, y + 4, x + 5, y + 8)
+    start = [c for c in region if c[0] == x and c in w]; seen = set(start); q = list(start)
+    while q:
+        cx, cy = q.pop()
+        for n in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+            if n in region and n in w and n not in seen: seen.add(n); q.append(n)
+    return not any(c[0] == x + 5 for c in seen)
+
 def ration_cell(M, O, X1, Y1, around, taken):
     """donde sale la racion de debajo del contenedor caido (raven.rb): la casilla del pasillo, libre, mas cerca de su centro, en la que se
     ve entera (ni detras de el ni en la fila de arriba de un monton, que la tapa)"""
@@ -76,7 +91,7 @@ for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS):
             holes[f"hole{n}_{i}_{cx}_{cy}"] = (cx, cy, T.obj.crop((cx * A, cy * A, (cx + 1) * A, (cy + 1) * A)))
         ang = 45 if i else -45
         X0 = (x + 3 * i) * A + ar.CW // 2; Y0 = y * A + 2 * ar.CH + ar.FH - ar.CH // 2   # (el centro de su base, en el monton)
-        X1, Y1 = X0, (y + 5) * A + 3 * A // 2                                             # (y en el hueco de debajo: sus 3 filas)
+        X1, Y1 = X0, (y + 5) * A + 3 * A // 2 + (DROP if y != ROWS[-1] else 0)            # (y en el hueco de debajo: sus 3 filas)
         fp = cg.footprint(ang, X1, Y1)
         spots.append({"pile": n, "missing": i, "angle": ang, "from": [X0, Y0], "to": [X1, Y1],
                       "cells": [[cx, cy] for cx, cy in sorted(cells(x - 1, y + 4, x + 6, y + 9))   # (las que pisa algo mas que una punta)
@@ -87,6 +102,7 @@ for n, (x, y) in enumerate((x, y) for y in ROWS for x in COLS):
         behind = hidden_behind(M, O, Y1, cells(x - 1, y + 4, x + 6, y + 8))          # (como en los montones: por detras, solo donde se le
         sp["cells"] += [c for c in behind if c not in sp["cells"]]                  #   ve la cabeza entera)
         sp["hole"] = [c for c in sp["hole"] if c not in behind]
+        if not cut(sp, x, y): print(f"  ¡el contenedor {sp['pile']}/{i} no corta el paso!")
         sp["ration"] = ration_cell(M, O, X1, Y1, cells(x - 1, y + 5, x + 6, y + 7), sp["cells"])   # (la racion que sale de debajo)
 n = F.save("almacen_raven", "Shadow Moses Cold Storage", walk, swaps={**gate, **holes})
 mc.flat(F).resize((W * A * 2, H * A * 2), Image.NEAREST).save("work/capturas/almacen_raven_mapa.png")
