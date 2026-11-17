@@ -4,8 +4,8 @@
 # ultima vez o, si no, de un cruce a otro). Si le ve a lo largo de un pasillo (en su fila o columna, sin nada que no se pise en medio; hacia
 # donde mira o, de cerca, mire a donde mire), se para, su Mamoswine se le pone delante y le suelta una rafaga de Carambano: 1/6 de los PS
 # de todo el equipo (como los disparos de Wolf en
-# el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Cuatro maneras de herirle, seis golpes en total:
-#   - un golpe: pegado a el (no a su Mamoswine), boton A (como a Wolf y a Mantis).
+# el campo nevado: sin nadie en pie, GAME OVER y otra vez desde la puerta 6). Cuatro maneras de herirle (su vida: HITS golpes):
+#   - un golpe: pegado a el (no a su Mamoswine), boton A (como a Wolf y a Mantis). Quita menos que lo demas (PUNCH).
 #   - C4 en las cajas (como con Ocelot: MGCharge, c4.rb): con A ante un monton se pega y con A otra vez estalla; si Raven esta cerca
 #     (C4_NEAR), le alcanza. A Snake, si esta al lado, tambien.
 #   - el Nikita: un Pokemon electrico o con el Electrizador (MGElectric.runner) se envia con A y se le maneja (MGPokeRun) un rato (FUEL);
@@ -17,12 +17,13 @@
 # Cada golpe le aturde un momento y, furioso, empuja el contenedor de delante del monton mas cercano: cae girado en el hueco de debajo
 # y tapa ese tramo de pasillo, y su monton se queda con su hueco (el de MGS1 es de dos alturas; el nuestro, de una). Nunca deja una zona
 # sin salida. Las baldosas del hueco y lo que tapa cada uno: Data/mg_raven.rxdata (tools/almacen_raven.rb); el contenedor girando,
-# Graphics/Pictures/raven_contenedor (tools/contenedor_girado.py). Con los seis golpes, el combate (la pagina B de su escena), con sus
+# Graphics/Pictures/raven_contenedor (tools/contenedor_girado.py). Sin vida, el combate (la pagina B de su escena), con sus
 # Pokemon a la mitad. Arriba, las barras de MGS1; Duel; las puertas, bloqueadas (MGBossLock).
 #===============================================================================
 module MGRaven
   MAP, RAVEN_EV, SCENE_EV, STAND_EV, MATE_EV = 122, 30, 31, 32, 33   # (MATE: su Mamoswine, la ametralladora: Carambano)
-  HITS = 6
+  HITS = 6                                        # su vida, en golpes de C4, descargas o disparos
+  PUNCH = 0.5                                     # lo que quita un golpe de Snake, de cerca (el autor: menos que lo demas)
   SPEED = 2.8                                     # (Snake anda a 3)
   SIGHT, NEAR = 14, 2                             # hasta donde ve por un pasillo; tan cerca, le ve mire a donde mire
   AIM = 0.7..1.1                                  # lo que tarda en disparar desde que le ve
@@ -42,7 +43,7 @@ module MGRaven
   def now = System.uptime
   def here? = $game_map&.map_id == MAP
   def active? = here? && !!@on
-  def hits = @hits.to_i
+  def hits = @hits || 0
   def raven = $game_map.events[RAVEN_EV]
   def mate = $game_map.events[MATE_EV]
   def pair = [raven, mate]
@@ -60,7 +61,7 @@ module MGRaven
     pbBGMPlay("Duel")
     bars
     MGIntro.instructions(["Vulcan Raven recorre el almacén con su Mamoswine, que te ametralla con Carámbano.",
-                          "Hiérele seis veces con el botón A:",
+                          "Hiérele con el botón A:",
                           "- Pegado a él, golpéale.",
                           "- Ante las cajas, pega el C4; otra vez, detónalo.",
                           "- Envía a un Pokémon eléctrico (o con el Electrizador) y, pegado a él, suelta una descarga.",
@@ -296,9 +297,9 @@ module MGRaven
   end
 
   #-----------------------------------------------------------------------------
-  # un golpe: aturdido un momento y, furioso, empuja un contenedor (con los seis, el combate)
-  def wound
-    @hits += 1; bars
+  # un golpe (dmg: lo que quita, en golpes): aturdido un momento y, furioso, empuja un contenedor (sin vida, el combate)
+  def wound(dmg = 1)
+    @hits += dmg; bars
     pbSEPlay("Battle damage super"); $game_screen.start_shake(6, 12, 10); MGRumble.pulse(250, 0.7)
     r = raven; r.jump(0, 0)
     @aim = @burst = nil; @path = nil; @stun_until = now + STUN
@@ -456,7 +457,7 @@ module MGRaven
       pbMessage(_INTL("¡{1} ha soltado una descarga sobre Raven!", pk.name))
       MGPokeRun.finish
     end
-    wound
+    wound(pk ? 1 : PUNCH)
   end
 
   # el Pokemon electrico: si se le acaba el tiempo, vuelve
@@ -613,9 +614,9 @@ class Scene_Map
   end
 end
 
-# sus Pokemon, tocados por los golpes del minijuego (como los de Wolf y el Ninja): con los seis, a la mitad
+# sus Pokemon, tocados por los golpes del minijuego (como los de Wolf y el Ninja): sin vida, a la mitad
 EventHandlers.add(:on_trainer_load, :mg_raven_hits,
   proc { |tr|
     next if !tr || tr.trainer_type != :RAVEN || MGRaven.hits <= 0 || !MGRaven.here?
-    tr.party.each { |pk| pk.hp = pk.totalhp - (pk.totalhp * MGRaven.hits / (MGRaven::HITS * 2)) }
+    tr.party.each { |pk| pk.hp = pk.totalhp - (pk.totalhp * MGRaven.hits / (MGRaven::HITS * 2)).floor }
   })
