@@ -38,7 +38,7 @@ DOOR = (8, 3)                                                                   
 FALL = (1, 3)                                                                   # la cascada (columnas): tunel en el muro (filas 1-2), cae (3-9)
 PIPES = (4, 5)                                                                  # los tubos que bajan al agua, entre la cascada y la pasarela
 RIVER = cells(0, 10, W - 1, 13) | cells(22, 8, W - 1, 9)                        # (bajo la cornisa, mas ancho; bajo el puente sigue)
-CASCADE = cells(FALL[0], 3, FALL[1], 9)
+CASCADE = cells(FALL[0], 2, FALL[1], 9)                                         # (nace dentro del tunel: fila 2)
 TRAPS = [(6, 23, 2, 2), (6, 26, 2, 2)]                                        # x, y, ancho, alto: una tras otra en medio del pasillo
 RATION = (6, 20)
 AMMO = [(7, 6), (31, 4), (32, 4), (33, 5)]                                      # municion (MGS1): junto a la puerta y al fondo de la cornisa
@@ -74,8 +74,9 @@ FALLW = recolor("catarataCueva", "Pasaje cascada", rim=False)
 WATER = (15, 0, 0)                                                              # (no se pisa)
 F.autos = {c: (CUR, WATER) for c in RIVER}
 F.autos.update({c: (FALLW, WATER) for c in CASCADE})
-for k, yy in enumerate(range(3 * A, 10 * A)):                                   # (detras de la cascada, por sus lados, la pared que baja al agua)
-    F.G[yy, FALL[0] * A:(FALL[1] + 1) * A] = lerp("#3e4a52", "#1c2328", k / (7 * A - 1))
+for k, yy in enumerate(range(3 * A, 10 * A)):                                   # (detras de la cascada, por sus lados, la pared que baja al agua;
+    F.G[yy, FALL[0] * A:(FALL[1] + 1) * A] = lerp("#3e4a52", "#1c2328", k / (7 * A - 1))   #   arriba, lo oscuro del tunel)
+for k, yy in enumerate(range(1 * A - 2, 3 * A)): F.G[yy, FALL[0] * A:(FALL[1] + 1) * A] = lerp("#040607", "#0c1214", k / (2 * A + 1))
 
 # =============================== SUELO Y MUROS ===============================
 FLOOR = hn.blue(hn.FLOOR)                                                       # la chapa con tornillos, en acero azulado (el montacargas)
@@ -89,8 +90,22 @@ def low_wall(x0, x1, y0, y1):                                                   
 low_wall(0, 0, 4, 9); low_wall(PIPES[0], PIPES[1], 4, 9)
 F.face(6, 21, 9, "steel", top=False, rows=2)                                    # las caras de la pasarela (filas 8-9) y de la cornisa (6-7)
 F.face(22, W - 1, 7, "steel", top=False, rows=2)
-F.caps([(4, 4, 14, 33), (27, 27, 14, 18), (9, 9, 18, 33), (5, 5, 33, 33), (8, 8, 33, 33)])  # los muros del rellano y del pasillo (fuera, lo oscuro)
-F.hcaps([(10, 26, 18, False, False)])
+# los muros del rellano y del pasillo, de una pieza (fuera, lo oscuro): la tapa en sombra con su canto solo por fuera, asi las esquinas casan;
+# abajo, el muro con el hueco de la puerta del almacen, a ras de los demas
+CAPS = (cells(4, 14, 4, 33) | cells(9, 18, 9, 33) | cells(4, 33, 9, 33) | cells(9, 18, 27, 18) | cells(27, 14, 27, 18)) - {(x, 33) for x in EXIT}
+def cap_union(cs):
+    for x, y in cs:
+        X0, Y0 = x * A, y * A; n = lambda dx, dy: (x + dx, y + dy) in cs
+        R(X0, Y0, X0 + A, Y0 + A, "#2c343a")
+        if not n(-1, 0): R(X0, Y0, X0 + 3, Y0 + A, "#262d33"); R(X0, Y0, X0 + 2, Y0 + A, "#3c464d"); R(X0 + 2, Y0, X0 + 3, Y0 + A, "#5a666e")
+        if not n(1, 0): R(X0 + A - 3, Y0, X0 + A, Y0 + A, "#262d33"); R(X0 + A - 2, Y0, X0 + A, Y0 + A, "#3c464d")
+        if not n(0, -1): R(X0, Y0, X0 + A, Y0 + 3, "#262d33"); R(X0, Y0, X0 + A, Y0 + 2, "#3c464d"); R(X0, Y0 + 2, X0 + A, Y0 + 3, "#5a666e")
+        if not n(0, 1): R(X0, Y0 + A - 3, X0 + A, Y0 + A, "#262d33"); R(X0, Y0 + A - 2, X0 + A, Y0 + A, "#3c464d")
+        for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):                       # (esquinas de dentro: el canto, tambien en el rincon)
+            if n(dx, 0) and n(0, dy) and not n(dx, dy):
+                cx, cy = X0 + (0 if dx < 0 else A - 2), Y0 + (0 if dy < 0 else A - 2); R(cx, cy, cx + 2, cy + 2, "#3c464d")
+    F.blocked |= cs; F.cap_cells |= cs
+cap_union(CAPS)
 
 # lamparitas en la pared del fondo, con su luz (las del montacargas), y dos rejillas de ventilacion
 mc.wall_lamps(F, [13 * A + 4, 19 * A + 4, 25 * A + 4, 31 * A + 4], 18)
@@ -101,13 +116,8 @@ F.d = d = ImageDraw.Draw(F.obj)
 # el tunel de la cascada, en el muro (filas 1-2): la boca con su marco de acero remachado y, dentro, lo hondo y el agua que corre hacia fuera
 TX0, TX1, TY0, TY1 = FALL[0] * A, (FALL[1] + 1) * A, 1 * A - 2, 3 * A
 F.obj.paste((0, 0, 0, 0), (TX0, TY0, TX1, 4 * A))                               # (fuera la pared: aqui el tunel y, debajo, la cresta del agua)
-for k, yy in enumerate(range(TY0, TY1)):                                        # lo hondo: negro arriba, el agua verde al fondo, cada vez mas clara
-    f = k / (TY1 - TY0 - 1)
-    R(TX0, yy, TX1, yy + 1, lerp("#05080a", "#0d1513", min(1, f * 2)) if f < 0.55 else lerp("#1d3b32", "#3c6a52", (f - 0.55) / 0.45))
-for yy in range(TY0 + 21, TY1, 3):                                              # sus olas, de lado a lado (corre hacia fuera)
-    for xx in range(TX0 + (yy // 3 % 2) * 4, TX1, 8): R(xx, yy, xx + 3, yy + 1, "#5c8a68")
-R(TX0, TY0, TX1, TY0 + 6, "#0b1012")                                            # el techo del tunel, en sombra
-R(TX0, TY0 + 6, TX0 + 3, TY1 - 8, "#1a2226"); R(TX1 - 3, TY0 + 6, TX1, TY1 - 8, "#1a2226")   # sus paredes, en perspectiva
+R(TX0, TY0, TX1, TY0 + 8, "#030405"); R(TX0, TY0 + 8, TX1, 2 * A + 6, (3, 4, 5, 150))   # (la sombra del dintel sobre el agua que asoma)
+R(TX0, TY0 + 6, TX0 + 3, TY1, (20, 26, 30, 200)); R(TX1 - 3, TY0 + 6, TX1, TY1, (20, 26, 30, 200))   # sus paredes, en perspectiva
 for xx, yy0, yy1 in ((TX0 - 4, TY0 - 4, TY1), (TX1, TY0 - 4, TY1)):             # el marco: montantes de acero y el dintel, con luz arriba y remaches
     R(xx, yy0, xx + 4, yy1, "#56646d"); R(xx, yy0, xx + 1, yy1, "#93a3ad"); R(xx + 3, yy0, xx + 4, yy1, "#262e34")
 R(TX0 - 4, TY0 - 6, TX1 + 4, TY0, "#56646d"); R(TX0 - 4, TY0 - 6, TX1 + 4, TY0 - 5, "#a6b4bd"); R(TX0 - 4, TY0 - 1, TX1 + 4, TY0, "#262e34")
@@ -165,7 +175,8 @@ def RF(x0, y0, x1, y1, c):
     F.front.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
 YW, YL, YC = 8 * A, 14 * A + 4, 6 * A                                           # bases: borde de la pasarela, del rellano y de la cornisa
 barandilla.fence([(RF, 6 * A, BX0, YW), (R, 5 * A, BX0, YL), (R, BX1, 27 * A, YL), (RF, BX1, W * A, YC)],
-                 [(R, BX0 - 4, YW, YL, False), (R, BX1, YC, YL, False)])
+                 [(R, BX0 - 4, YW, YL, False), (R, BX1, YC, YL, False), (R, 6 * A, 4 * A, YW, True)])   # (y la del lado izquierdo de la
+#                                                                                 pasarela, junto a la puerta de la base: abajo, los tubos y el agua)
 barandilla.fence([], [(RF, BX0 - 4, YC, YW, False)])                              # (entre la pasarela y los escalones)
 barandilla.cast(lambda: F.obj, cmask(LANDING | CORRIDOR | WALKWAY | LEDGE | BRIDGE))
 
