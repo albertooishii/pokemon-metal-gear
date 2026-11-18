@@ -372,7 +372,38 @@ module MGPause
                ["Dicen que un Murkrow vive tres veces más que un hombre, y un Honchkrow, tres veces más que un Murkrow.",
                 "Es un cuento de viejas, pero sí viven más que muchos otros Pokémon pájaro."],
                MONTA_PERMAFROST] }]]
-  STORY_CALLS = HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
+  # Tras Raven y la llamada de Miller (almacen_raven_events.rb): todos hablan de Naomi (MGS1, cd1_radio.txt, resumido). Delante de las
+  # demas, en cualquier mapa: lo del horno o el montacargas ya no toca. (Lo de las llaves PAL y su arresto, delante de estas al hacerlo)
+  NAOMI_CALLS = [
+    [-> { $game_switches[236] }, {                                       # (236: Raven, vencido; MGRaven::SW_DONE)
+      campbell: [["Snake, si es por Naomi, ya me estoy ocupando. Deme un poco más de tiempo.",
+                  "Snake: ¿Dónde está?",
+                  "Sigue durmiendo.",
+                  "Snake: Primero resulta que el Jefe DARPA era un impostor y ahora Naomi... ¿Qué demonios está pasando?",
+                  "Snake: Y supongo que usted no sabe nada, ¿no?",
+                  "Lo siento, Snake.",
+                  "Un loco amenaza al mundo con un arma nuclear. Eso es lo que debería preocuparnos ahora.",
+                  "Vaya a la Sala de Control de la base subterránea y evite el lanzamiento. Y llame al Dr. Emmerich.",
+                  "Snake: La Sala de Control está en la base subterránea, ¿no?",
+                  "¡No hay tiempo!"],
+                 ["Snake, dese prisa y vaya a la base subterránea de Metal Gear. Está al norte del almacén donde luchó con Raven."]],
+      miller: [["Snake, estoy convencido: la mujer que se hace llamar Naomi es una espía.",
+                "Y empiezo a pensar que Campbell también esconde algo. No se fíe de él."],
+               ["Snake: Master, quiero preguntarle por Naomi.",
+                "Sigo mirando los detalles, pero la cosa pinta mal. ¿Nunca llegó a sospechar de ella, Snake?",
+                "Snake: ...",
+                "No baje la guardia, Snake."]],
+      meiling: ["¿Así que Naomi se comportaba de forma extraña...?",
+                "No... no puedo creer que Naomi sea una espía del enemigo. Me niego a creerlo.",
+                "Snake: Yo tampoco quiero creerlo, pero...",
+                "No lo digas, Snake."],
+      nastasha: ["¿¡Naomi, una espía del enemigo!? ¡No puede ser!",
+                 "Snake: Yo tampoco me lo creo, pero...",
+                 "Snake, deja eso en manos del Coronel. Tú céntrate en detener a Metal Gear.",
+                 "Snake: Tienes razón..."],
+      otacon: ["De la Dra. Naomi no sé nada, así que poco te puedo decir...",
+               "Pero eso mejor déjaselo al Coronel. ¿No deberías ir ya a la Sala de Control?"] }]]
+  STORY_CALLS = NAOMI_CALLS + HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
     [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja
