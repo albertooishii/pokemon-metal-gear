@@ -80,11 +80,15 @@ def lab_secreto_events
   LSP["exit"].each_with_index do |(x, y), i|                         # la salida, por abajo: a la Cueva, delante de la puerta de nivel 7
     ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit CUEVA_ID, lx, ly + 1, 2 })])
   end
-  # las puertas de dos hojas: la blindada (la abre el escaner genetico con el Ditto) y la de las megapiedras (con Mewtwo en el equipo)
-  { "cont" => [3, SW_LAB_SCAN, "La puerta blindada no se abre. A su derecha hay un escáner genético."],
-    "mega" => [5, SW_LAB_MEGA, nil] }.each do |k, (id, sw, msg)|
-    x, yb = LSP["doors"][k]
-    shut = msg ? cmds { se "MGS doorbuzz"; say msg } : cmds { script "$game_map.events[22].start" }
+  # las puertas de dos hojas: la blindada (la abre su escaner genetico, con el Ditto) y la de las megapiedras (el suyo, con Mewtwo). Con A
+  # en la puerta, Snake ve el escaner de al lado, va solo hasta el y lo usa (sus eventos: 14 y 22)
+  { "cont" => [3, SW_LAB_SCAN, 14, "scanner"], "mega" => [5, SW_LAB_MEGA, 22, "scanner_mega"] }.each do |k, (id, sw, scan, use)|
+    x, yb = LSP["doors"][k]; ux, uy = LSP["use"][use]
+    shut = cmds {
+      whisper "Snake", "Cerrada... Al lado hay un escáner genético."
+      script "p = $game_player; MGDetour.walk(p, #{ux}, #{uy}, 3); p.turn_up"
+      script "$game_map.events[#{scan}].start"
+    }
     %w[door_b1_l door_b1_r].each_with_index do |g, i|
       ev[id + i] = event(id + i, "Puerta", x + i, yb, [page(graphic: g, dir: 2, list: shut), page(graphic: g, dir: 8, switch: sw, through: true)])
     end
@@ -240,8 +244,8 @@ def lab_secreto_events
   })])
   side.("code", 20, "Consola")
   # el lector de la puerta de las megapiedras: con Mewtwo en el equipo, se abre
-  # el escaner genetico de la puerta de las megapiedras (se usa desde la puerta: debajo del escaner hay una terminal): con Mewtwo en el
-  # equipo, como con el Ditto, Snake se aparta, saca a Mewtwo y el escaner le lee (MGLab.scan)
+  # el escaner genetico de la puerta de las megapiedras: con Mewtwo en el equipo, como con el Ditto, Snake se aparta, saca a Mewtwo y el
+  # escaner le lee (MGLab.scan)
   ev[22] = event(22, "Escáner", LSP["doors"]["mega"][0] + 2, LSP["doors"]["mega"][1], [page(list: cmds {
     se "MGS doorbuzz"; say "ESCÁNER GENÉTICO. Acceso restringido: solo muestras de ADN del sujeto 150."
     if_script("MGLab.mewtwo?") {
