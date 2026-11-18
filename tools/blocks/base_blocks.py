@@ -196,12 +196,138 @@ CHAFF, RATION, AMMO = (7, 11), (7, 8), [(32, 18), (33, 18)]
 WILD = [(1, 6), (1, 13), (10, 20), (40, 10)]                                    # (donde la camara de la captura 6, y por el foso: salvajes)
 for c in [CHAFF, RATION, *AMMO, *WILD, OTACON]: assert c in seen, f"no se llega a {c}"
 n2 = F.save("base", "Shadow Moses REX Base", WALK)
+
+# =============================== EL NIVEL MEDIO (127) ===============================
+# MGS1 (el verde del detalle del andamiaje de VGCartography; capturas 13-16): un anillo de pasarelas alrededor del torso de REX, abierto en
+# el centro por arriba y por abajo, sobre el vacio; se llega por la escalerilla de la planta baja, al final del brazo de la derecha, y se
+# sube al nivel de arriba por las dos escalerillas de arriba. REX, aparte (su sitio, en lo oscuro)
+def rail_outline(Fm, walk, gaps, inner):
+    """la barandilla de todo el borde de las pasarelas walk (sobre el vacio), con barandilla.fence: de frente, la del borde de abajo (en la capa
+    delantera: tapa a quien va por ella) y la de arriba (detras); los laterales; las esquinas, de fuera y de dentro, juntas. gaps: bordes sin
+    barandilla ((x, y, lado) con lado n/s/w/e: las escalerillas); inner(x, y): si da a REX (con franjas de aviso)"""
+    RFm = front_R(Fm)
+    def edge(x, y, sd):
+        n_ = {"n": (x, y - 1), "s": (x, y + 1), "w": (x - 1, y), "e": (x + 1, y)}[sd]
+        return n_ not in walk and (x, y, sd) not in gaps
+    runs_h, runs_v = [], []
+    for sd in ("n", "s"):
+        for y in range(Fm.H):
+            xs = [x for x in range(Fm.W) if (x, y) in walk and edge(x, y, sd)]
+            for x in xs:
+                if x - 1 in xs: continue
+                x1 = x
+                while x1 + 1 in xs: x1 += 1
+                runs_h.append((sd, x, x1, y))
+    for sd in ("w", "e"):
+        for x in range(Fm.W):
+            ys = [y for y in range(Fm.H) if (x, y) in walk and edge(x, y, sd)]
+            for y in ys:
+                if y - 1 in ys: continue
+                y1 = y
+                while y1 + 1 in ys: y1 += 1
+                runs_v.append((sd, x, y, y1))
+    lat = []
+    for sd, x, y0, y1 in runs_v:
+        X = x * A if sd == "w" else (x + 1) * A - 4
+        top = y0 * A + 4 if (x, y0 - 1) not in walk else y0 * A               # (arriba: el borde de la pasarela o, en un rincon, la de encima)
+        bot = (y1 + 1) * A if (x, y1 + 1) not in walk else (y1 + 1) * A + 4
+        lat.append((X, top, bot, sd, x, y0, y1))
+    h_runs = []
+    for sd, x0, x1, y in runs_h:
+        Yb = y * A + 4 if sd == "n" else (y + 1) * A
+        a, b = x0 * A, (x1 + 1) * A
+        for X, top, bot, *_ in lat:                                             # (en un rincon, el tramo entra hasta el lateral)
+            if Yb in (top, bot) and X == a - 4: a = X
+            if Yb in (top, bot) and X == b: b = X + 4
+        h_runs.append(((RFm if sd == "s" else Fm.R), a, b, Yb, sd, x0, x1, y))
+    barandilla.fence([(r_, a, b, Yb) for r_, a, b, Yb, *_ in h_runs], [(Fm.R, X, top, bot, False) for X, top, bot, *_ in lat])
+    # las franjas de aviso de la barandilla que da a REX (capturas 15, 16): en su pasamanos y su barra media
+    for layer_name, runs in (("front", [r for r in h_runs if r[0] is RFm]), ("obj", [r for r in h_runs if r[0] is not RFm])):
+        img = getattr(Fm, layer_name); a_ = np.array(img)
+        for _, a, b, Yb, sd, x0, x1, y in runs:
+            if not inner(x0, y + (1 if sd == "s" else -1)): continue
+            for yy in list(range(Yb - 13, Yb - 11)) + list(range(Yb - 6, Yb - 5)):
+                for xx in range(a, b):
+                    if a_[yy, xx, 3]: a_[yy, xx, :3] = hexc("#c9b45a") if (xx // 5) % 2 == 0 else hexc("#2f3335")
+        setattr(Fm, layer_name, Image.fromarray(a_)); Fm.d = ImageDraw.Draw(Fm.obj)
+    a_ = np.array(Fm.obj)
+    for X, top, bot, sd, x, y0, y1 in lat:
+        if not inner(x + (1 if sd == "e" else -1), y0): continue
+        for yy in range(top - 13, bot - 11):
+            for xx in range(X + 1, X + 4):
+                if a_[yy, xx, 3]: a_[yy, xx, :3] = hexc("#c9b45a") if (yy // 5) % 2 == 0 else hexc("#2f3335")
+    Fm.obj = Image.fromarray(a_); Fm.d = ImageDraw.Draw(Fm.obj)
+
+MW, MH = 42, 20
+M = Floor(MW, MH); R = M.R
+REX_AREA = cells(13, 6, 30, 15)                                                 # (el torso de REX, en lo oscuro: aparte)
+M_LEFT, M_TOPL, M_TOPR, M_RIGHT = cells(11, 4, 12, 17), cells(13, 4, 17, 5), cells(26, 4, 30, 5), cells(31, 4, 32, 17)
+M_BOTL, M_BOTR, M_ARM = cells(13, 16, 18, 17), cells(25, 16, 30, 17), cells(33, 9, 38, 10)
+M_WALK = M_LEFT | M_TOPL | M_TOPR | M_RIGHT | M_BOTL | M_BOTR | M_ARM
+M_UP = [(16, 17), (26, 27)]                                                     # las escalerillas que suben al nivel de arriba (columnas)
+M_DOWN = (37, 38)                                                               # la que baja a la planta baja, al final del brazo
+# detras, lo alto de la nave en lo oscuro: el muro del fondo, lejos (paneles apagados)
+for k_, yy_ in enumerate(range(0, 2 * A)): R(0, yy_, MW * A, yy_ + 1, lerp("#262e33", "#121719", k_ / (2 * A - 1)))
+for xx in range(0, MW * A, 48): R(xx, 0, xx + 3, 2 * A, "#1c2327"); R(xx, 0, xx + 1, 2 * A, "#2f383e")
+# las patas del andamiaje, que siguen subiendo (por detras del brazo de la derecha)
+for lx0, lx1 in LEGS:
+    LX0_, LX1_ = lx0 * A, (lx1 + 1) * A
+    R(LX0_, 0, LX1_, MH * A, (24, 20, 18))
+    for bx in (LX0_, LX1_ - 6): R(bx, 0, bx + 6, MH * A, RU[1]); R(bx, 0, bx + 1, MH * A, RU[2]); R(bx + 5, 0, bx + 6, MH * A, (40, 32, 26))
+    for y0_ in range(0, MH * A, A):
+        M.d.line((LX0_ + 6, y0_, LX1_ - 7, y0_ + A), fill=M.C(RU[1]), width=2); M.d.line((LX1_ - 7, y0_, LX0_ + 6, y0_ + A), fill=M.C(RU[0]), width=2)
+        R(LX0_ + 6, y0_, LX1_ - 6, y0_ + 2, RU[2])
+    M.blocked |= cells(lx0, 0, lx1, MH - 1)
+# las pasarelas: la chapa con su borde amarillo (capturas 14, 15) y, por debajo, su canto y sus soportes que se pierden en lo oscuro
+M.paint(M_WALK, FLOOR)
+M.obj.paste((0, 0, 0, 0), (33 * A, 9 * A, 35 * A, 11 * A))                      # (el brazo, por delante de la pata)
+M.blocked -= M_WALK
+for x, y in M_WALK:
+    X0_, Y0_ = x * A, y * A
+    if (x, y - 1) not in M_WALK: M.G[Y0_ + 2:Y0_ + 4, X0_:X0_ + A] = hexc("#b9a24c")
+    if (x, y + 1) not in M_WALK: M.G[Y0_ + A - 4:Y0_ + A - 2, X0_:X0_ + A] = hexc("#b9a24c")
+    if (x - 1, y) not in M_WALK: M.G[Y0_:Y0_ + A, X0_ + 2:X0_ + 4] = hexc("#b9a24c")
+    if (x + 1, y) not in M_WALK: M.G[Y0_:Y0_ + A, X0_ + A - 4:X0_ + A - 2] = hexc("#b9a24c")
+for x, y in M_WALK:                                                             # el canto de la pasarela (mira hacia abajo: en sombra)
+    if (x, y + 1) in M_WALK: continue
+    Y = (y + 1) * A
+    for k_, yy_ in enumerate(range(Y, Y + 7)): R(x * A, yy_, (x + 1) * A, yy_ + 1, lerp("#4b5a64", "#262e34", k_ / 6))
+    if x % 3 == 0:                                                              # sus soportes, cada 3 casillas
+        for k_, yy_ in enumerate(range(Y + 7, Y + 2 * A + 8)):
+            a_ = int(255 * max(0, 1 - k_ / (2 * A)))
+            R(x * A + 6, yy_, x * A + 10, yy_ + 1, (75, 88, 96, a_)); R(x * A + 6, yy_, x * A + 7, yy_ + 1, (120, 134, 142, a_))
+# las escalerillas: las dos que suben al nivel de arriba (hacia lo oscuro) y la que baja a la planta baja (se pierde abajo)
+for lx0, lx1 in M_UP:
+    wall_ladder(M.obj, lx0 * A + 4, (lx1 + 1) * A - 4, 0, 4 * A + 3, fade_h=2 * A, mouth_h=0); M.d = ImageDraw.Draw(M.obj)
+LX0_, LX1_ = M_DOWN[0] * A + 4, (M_DOWN[1] + 1) * A - 4
+for xx in (LX0_, LX1_ - 3): R(xx, 11 * A + 6, xx + 3, 14 * A, "#7c8892"); R(xx, 11 * A + 6, xx + 1, 14 * A, "#a3afb8")
+for yy in range(11 * A + 12, 14 * A, 7): R(LX0_ + 3, yy, LX1_ - 3, yy + 2, "#9aa6b0")
+for k_, yy_ in enumerate(range(12 * A, 14 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
+gaps = {(x, 4, "n") for a, b in M_UP for x in (a, b)} | {(x, 10, "s") for x in M_DOWN}
+rail_outline(M, M_WALK, gaps, lambda x, y: (x, y) in REX_AREA)
+barandilla.cast(lambda: M.obj, cmask(M, M_WALK))
+floor_lights(M, [(11 * A + 10, 9 * A, True), (32 * A + 2, 13 * A, True), (28 * A, 16 * A + 10, False)])
+green_light(M, set())
+M_AMMO, M_ARRIVE, M_OTACON = (12, 7), (37, 10), (27, 4)
+def flood(start):
+    seen_, todo_ = set(), [start]
+    while todo_:
+        c = todo_.pop()
+        if c in seen_ or c not in M_WALK: continue
+        seen_.add(c); todo_ += [(c[0] + dx_, c[1] + dy_) for dx_, dy_ in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    return seen_
+RIGHT_HALF, LEFT_HALF = flood(M_ARRIVE), flood(M_AMMO)                          # (como en MGS1: dos mitades; a la de la izquierda se llega por
+assert RIGHT_HALF | LEFT_HALF == M_WALK and M_OTACON in RIGHT_HALF, f"casillas sueltas: {sorted(M_WALK - RIGHT_HALF - LEFT_HALF)}"   #   su escalerilla, desde arriba)
+n3 = M.save("base_medio", "Shadow Moses REX Scaffold", M_WALK)
+MEDIO = {"arrive": list(M_ARRIVE), "down": [[x, 11] for x in M_DOWN], "up": [[x, 3] for a, b in M_UP for x in (a, b)],
+         "otacon": list(M_OTACON), "ammo": list(M_AMMO)}
+
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},
            "base": {"upper": sorted(BRIDGE), "top": sorted({(x, 22) for x in range(20, 24)} | {(x, 15) for x in range(20, 24)}),
                     "bottom": sorted({(x, 23) for x in range(20, 24)} | {(x, 14) for x in range(20, 24)} | {(x, 17) for x, _ in STAIRS_DER} | {(x, 7) for x, _ in STAIRS_AGUA}),
                     "ladder": [[x, 3] for x in LADDER], "otacon": list(OTACON), "chaff": list(CHAFF), "ration": list(RATION),
                     "ammo": [list(c) for c in AMMO], "wild": [list(c) for c in WILD], "pal": [1, 12]},
-           "connection": {"corridor_x": 0, "base_x": 17}}, open(OUT + "base_points.json", "w"))
+           "connection": {"corridor_x": 0, "base_x": 17}, "medio": MEDIO}, open(OUT + "base_points.json", "w"))
 
 # las vistas previas, con el agua (compuesta como el autotile de RMXP) y, la de los dos juntos, como se veran en el juego
 from foso_metal import QUART
@@ -223,4 +349,5 @@ def flat(Fm):
 base, cor = flat(F), flat(P)
 both = Image.new("RGBA", (W * A, (H + PH) * A), (11, 14, 18, 255)); both.alpha_composite(base, (0, 0)); both.alpha_composite(cor, (17 * A, H * A))
 both.resize((both.width * 2, both.height * 2), Image.NEAREST).save("work/capturas/base_mapa.png")
-print(f"pasillo largo: {n1} baldosas; base: {n2} baldosas, {len(WALK)} casillas transitables")
+mid = flat(M); mid.resize((mid.width * 2, mid.height * 2), Image.NEAREST).save("work/capturas/base_medio_mapa.png")
+print(f"pasillo largo: {n1} baldosas; base: {n2} baldosas, {len(WALK)} casillas transitables; nivel medio: {n3} baldosas")
