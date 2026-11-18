@@ -264,7 +264,8 @@ REX_AREA = cells(13, 6, 30, 15)                                                 
 M_LEFT, M_TOPL, M_TOPR, M_RIGHT = cells(11, 4, 12, 17), cells(13, 4, 17, 5), cells(26, 4, 30, 5), cells(31, 4, 32, 17)
 M_BOTL, M_BOTR, M_ARM = cells(13, 16, 18, 17), cells(25, 16, 30, 17), cells(33, 9, 38, 10)
 M_WALK = M_LEFT | M_TOPL | M_TOPR | M_RIGHT | M_BOTL | M_BOTR | M_ARM
-M_UP = [(16, 17), (26, 27)]                                                     # las escalerillas que suben al nivel de arriba (columnas)
+M_UP = [(14, 15), (28, 29)]                                                     # las escalerillas que suben al nivel de arriba (columnas: las del
+#                                                                                 tramo de arriba del nivel de arriba)
 M_DOWN = (37, 38)                                                               # la que baja a la planta baja, al final del brazo
 # detras, lo alto de la nave en lo oscuro: el muro del fondo, lejos (paneles apagados)
 for k_, yy_ in enumerate(range(0, 2 * A)): R(0, yy_, MW * A, yy_ + 1, lerp("#262e33", "#121719", k_ / (2 * A - 1)))
@@ -308,7 +309,7 @@ rail_outline(M, M_WALK, gaps, lambda x, y: (x, y) in REX_AREA)
 barandilla.cast(lambda: M.obj, cmask(M, M_WALK))
 floor_lights(M, [(11 * A + 10, 9 * A, True), (32 * A + 2, 13 * A, True), (28 * A, 16 * A + 10, False)])
 green_light(M, set())
-M_AMMO, M_ARRIVE, M_OTACON = (12, 7), (37, 10), (27, 4)
+M_AMMO, M_ARRIVE, M_OTACON = (12, 7), (37, 10), (29, 4)
 def flood(start):
     seen_, todo_ = set(), [start]
     while todo_:
@@ -330,12 +331,13 @@ MEDIO = {"arrive": list(M_ARRIVE), "down": [[x, 11] for x in M_DOWN], "up": [[x,
 # despues). REX, aparte (debajo, en lo oscuro)
 UW, UH = 42, 22
 U2 = Floor(UW, UH); R = U2.R
-U_REX = cells(13, 5, 30, 15)
+U_REX = cells(14, 5, 29, 15)                                                    # (lo que da a REX: barandilla con franjas)
 U_WALK = (cells(3, 3, 5, 19) | cells(3, 3, 17, 4) | cells(16, 5, 17, 8) | cells(26, 3, 38, 4) | cells(26, 5, 27, 8) | cells(36, 5, 38, 19)
           | cells(18, 7, 25, 8)                                                 # el paso por encima de REX, entre las dos bajadas
           | cells(6, 9, 8, 10) | cells(6, 13, 7, 14) | cells(33, 11, 35, 12)    # los brazos del anillo (el de la derecha, hasta su pata)
           | cells(3, 18, 12, 19) | cells(11, 16, 12, 17) | cells(11, 16, 30, 16) | cells(23, 13, 24, 15) | cells(31, 16, 38, 19))
-U_DOWN = [(16, 17), (26, 27)]                                                   # las bajadas: sus escalerillas, al pie (fila 9)
+U_DOWN = [(14, 15), (28, 29)]                                                   # las escalerillas al nivel medio: bajan del tramo de arriba, junto a
+#                                                                                 la esquina de cada bajada (el autor)
 U_CTRL = cells(13, 17, 30, 21)                                                  # el techo de la sala de control (abajo)
 for k_, yy_ in enumerate(range(0, 2 * A)): R(0, yy_, UW * A, yy_ + 1, lerp("#262e33", "#121719", k_ / (2 * A - 1)))
 for xx in range(0, UW * A, 48): R(xx, 0, xx + 3, 2 * A, "#1c2327"); R(xx, 0, xx + 1, 2 * A, "#2f383e")
@@ -382,16 +384,16 @@ for x, y in cells(18, 7, 25, 8): U2.G[y * A:(y + 1) * A, x * A:(x + 1) * A] = gr
 # las escalerillas de las bajadas: desde su pie, abajo, al nivel medio (se pierden en lo oscuro)
 for lx0, lx1 in U_DOWN:
     LX0_, LX1_ = lx0 * A + 4, (lx1 + 1) * A - 4
-    for xx_ in (LX0_, LX1_ - 3): R(xx_, 9 * A + 6, xx_ + 3, 12 * A, "#7c8892"); R(xx_, 9 * A + 6, xx_ + 1, 12 * A, "#a3afb8")
-    for yy_ in range(9 * A + 12, 12 * A, 7): R(LX0_ + 3, yy_, LX1_ - 3, yy_ + 2, "#9aa6b0")
-    for k_, yy_ in enumerate(range(10 * A, 12 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
-u_gaps = {(x, 8, "s") for a, b in U_DOWN for x in (a, b)} | {(x, 16, "s") for x in range(13, 31)}   # (la sala, debajo: sin barandilla en su techo)
+    for xx_ in (LX0_, LX1_ - 3): R(xx_, 5 * A + 6, xx_ + 3, 8 * A, "#7c8892"); R(xx_, 5 * A + 6, xx_ + 1, 8 * A, "#a3afb8")
+    for yy_ in range(5 * A + 12, 8 * A, 7): R(LX0_ + 3, yy_, LX1_ - 3, yy_ + 2, "#9aa6b0")
+    for k_, yy_ in enumerate(range(6 * A, 8 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
+u_gaps = {(x, 4, "s") for a, b in U_DOWN for x in (a, b)} | {(x, 16, "s") for x in range(13, 31)}   # (la sala, debajo: sin barandilla en su techo)
 rail_outline(U2, U_WALK, u_gaps, lambda x, y: (x, y) in U_REX)
 barandilla.cast(lambda: U2.obj, cmask(U2, U_WALK))
 floor_lights(U2, [(4 * A + 2, 8 * A, True), (37 * A + 2, 8 * A, True), (8 * A, 18 * A + 10, False), (34 * A, 18 * A + 10, False)])
 green_light(U2, set())
 U_CROSS, U_RATION, U_AMMO, U_CHAFF = (21, 7), (7, 9), (6, 14), (35, 11)
-U_ARRIVE = {"r": (26, 8), "l": (16, 8)}
+U_ARRIVE = {"r": (28, 4), "l": (14, 4)}
 def uflood(start):
     seen_, todo_ = set(), [start]
     while todo_:
@@ -403,7 +405,7 @@ U_SEEN = uflood(U_ARRIVE["r"])
 assert U_SEEN == U_WALK, f"casillas sueltas: {sorted(U_WALK - U_SEEN)}"
 for c in (U_CROSS, U_RATION, U_AMMO, U_CHAFF, U_ARRIVE["l"]): assert c in U_SEEN, f"no se llega a {c}"
 n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_WALK)
-ARRIBA = {"arrive": {k: list(v) for k, v in U_ARRIVE.items()}, "down": {"l": [[16, 9], [17, 9]], "r": [[26, 9], [27, 9]]},
+ARRIBA = {"arrive": {k: list(v) for k, v in U_ARRIVE.items()}, "down": {"l": [[14, 5], [15, 5]], "r": [[28, 5], [29, 5]]},
           "cross": list(U_CROSS), "ration": list(U_RATION), "ammo": list(U_AMMO), "chaff": list(U_CHAFF)}
 
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},
