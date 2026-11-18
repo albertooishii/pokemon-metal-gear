@@ -10,7 +10,7 @@ module MGWild
             120 => ->(_x, _y) { false },                                      #   piso 3, nunca asi: sus cuervos llegan volando, MGCargo.crows;
             123 => ->(_x, y) { $game_switches[243] && y.between?(23, 32) } }  #   el laboratorio secreto, solo en la sala de investigacion: los Ditto,
                                                                              #   tras el del escaner, para no confundirlos con el que te sigue)
-  def self.allowed? = (z = ZONES[$game_map.map_id]).nil? || z.call($game_player.x, $game_player.y)
+  def self.allowed?(x = $game_player.x, y = $game_player.y) = (z = ZONES[$game_map.map_id]).nil? || z.call(x, y)
 
   VISIBLE = [82, 83, 87, 98, 106, 108, 109, 115, 123, 124, 126]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva; los pisos, la planta
                                                                              #   baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX)
@@ -27,10 +27,13 @@ def ow_sprite_filename(x, y, species, *rest)
   __mg_ow_sprite_filename(x, y, species, *rest)
 end
 
-# fuera de sus zonas (ZONES), sin encuentros
+# fuera de sus zonas (ZONES), sin encuentros: ni al andar ni los que se ven por el mapa (VOE elige su casilla con otra comprobacion, la de
+# la casilla: sin esto salian igual; los Ditto del laboratorio secreto antes de su puzle)
 class PokemonEncounters
   alias __mg_zone_possible encounter_possible_here? unless method_defined?(:__mg_zone_possible)
   def encounter_possible_here? = MGWild.allowed? && __mg_zone_possible
+  alias __mg_zone_possible_tile encounter_possible_here_on_tile? unless method_defined?(:__mg_zone_possible_tile)
+  def encounter_possible_here_on_tile?(x, y) = MGWild.allowed?(x, y) && __mg_zone_possible_tile(x, y)
 end
 
 # fuera de esos mapas, los encuentros de siempre
