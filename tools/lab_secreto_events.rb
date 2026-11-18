@@ -223,11 +223,10 @@ def lab_secreto_events
                                              page(self_sw: "A", list: cmds { say "La vitrina está vacía." })])
     ev[id + 1] = lab_forward(id + 1, x + 1, y - 1, id, "Vitrina")
   end
-  # papeles por el suelo (los del tileset, en su casilla): los diarios y dos notas
+  # papeles por el suelo (los del tileset, en su casilla): los diarios y dos notas. Lo primero lo dice Snake para si; lo escrito, en azul
+  # (INK). Con un grafico invisible: sin el, Essentials lo activa al pisarlo, no de frente con A
   LAB_PAPERS.zip(LSP["papers"]).each_with_index do |(lines, (x, y)), i|
-    ev[40 + i] = event(40 + i, "Papel", x, y, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS item open"; whisper "Snake", lines[0]; lines[1..].each { |t| say "#{INK}#{t}" } })])   # (lo escrito, en azul:
-    #                                                                     INK)   # (con
-    #                                                                     un grafico invisible: sin el, Essentials lo activa al pisarlo, no de frente con A)
+    ev[40 + i] = event(40 + i, "Papel", x, y, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS item open"; whisper "Snake", lines[0]; lines[1..].each { |t| say "#{INK}#{t}" } })])
   end
   # al entrar en la sala de investigacion, Snake ve el primero y va a leerlo (una vez)
   fx, fy = LSP["papers"][FIRST_PAPER]
