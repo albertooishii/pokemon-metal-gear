@@ -187,7 +187,7 @@ def lab_secreto_events
   ev[29] = event(29, "Vuelta de la vision", 0, 0, [page, page(trigger: 3, switch: SW_LAB_BACK, list: cmds {
     script "MGTiles.swap(#{M2_WHOLE.inspect})"                        # (en el recuerdo, el tanque de Mewtwo aun entero)
     wait 24                                                           # (vuelve de blanco solo, fundido.rb; la vineta sigue)
-    script "MGScene.show(#{ACTOR}, 'cientifico_bw', #{cx}, #{cy - 1}, 8)"; wait 20   # (pegado a la consola)
+    script "MGScene.show(#{ACTOR}, 'cientifico_bw', #{cx}, #{cy}, 8)"; wait 20   # (delante de la consola, mirandola, donde se pone Snake)
     say "Investigador: Código de apertura del tanque del sujeto 151... Uno. Nueve. Siete..."
     script "$game_screen.start_flash(Color.new(255, 255, 255, 255), 16); MGScene.hide(#{ACTOR})"; wait 24
     # Mewtwo en su tanque, entero; entra Liquid por la puerta blindada y se le pone delante: el cristal salta en pedazos al acercarse el

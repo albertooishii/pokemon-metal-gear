@@ -173,7 +173,7 @@ for x, y, k, j in PAPERS:                                                       
     F.obj.alpha_composite(pp, (x * A + (A - pp.width) // 2 + j, y * A + max(0, (A - pp.height) // 2) - j))
 
 # =============================== CONSOLAS, ESCANER Y VITRINAS ===============================
-CONSOLES = {"code": (13, 11, 2), "diary4": (18, 11, 2), "diary1": (4, 26, 3), "diary3": (21, 26, 3), "diary2": (10, 25, 2)}   # (x, y, ancho): la del
+CONSOLES = {"code": (13, 10, 2), "diary4": (18, 10, 2), "diary1": (4, 26, 3), "diary3": (21, 26, 3), "diary2": (10, 25, 2)}   # (x, y, ancho): la del
 for x, y, w in CONSOLES.values(): Room.console(F, x, y, w, "down")              #   codigo del tanque y las terminales (se usan desde abajo, en
 #                                                                                 cualquiera de sus casillas: sus eventos)
 def scanner(x, yb):                                                              # escaner genetico en el muro, a la derecha de la puerta: placa con su pantalla
@@ -212,7 +212,7 @@ while todo:
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
-USE = {"code": (13, 13), "diary4": (18, 13), "diary1": (5, 28), "diary2": (10, 27), "diary3": (22, 28), "scanner": (17, 20), "scanner_mega": (17, 11),
+USE = {"code": (13, 12), "diary4": (18, 12), "diary1": (5, 28), "diary2": (10, 27), "diary3": (22, 28), "scanner": (17, 20), "scanner_mega": (17, 11),
        "mew": (10, 13), "ditto": (6, 22), "mega_x": (13, 6), "mega_y": (17, 6)}
 ITEMS = [(3, 29, ":MAXREVIVE"), (28, 29, ":MAXELIXIR"), (17, 39, ":ULTRABALL")]    # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
 PAPER_CELLS = [(x, y) for x, y, _, _ in PAPERS]
