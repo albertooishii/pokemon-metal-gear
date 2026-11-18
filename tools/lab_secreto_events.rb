@@ -121,7 +121,8 @@ def lab_secreto_events
   ev[14] = event(14, "Escáner", sx, sy - 1, [
     page(list: cmds {
       if_else("$game_switches[#{SW_LAB_DITTO}]", proc {
-        whisper "Snake", "Solo deja pasar el ADN del sujeto 151... Vamos a ver si te reconoce."
+        se "MGS doorbuzz"; say "ESCÁNER GENÉTICO. Acceso restringido: solo muestras de ADN del sujeto 151."   # (lo dice el escaner: Snake no
+        whisper "Snake", "Sujeto 151... como el Mew del diario. Vamos a ver si te reconoce."                     #   tiene por que haber leido la nota)
         move -1, [:backward]                                              # (Snake se aparta del escaner...)
         script "e = MGFollow.ev; MGDetour.walk(e, #{sx}, #{sy}, 3); e.turn_up"; wait 10   # (...y el Pokemon rosa se pone delante)
         script "MGLab.scan(MGFollow.ev)"
