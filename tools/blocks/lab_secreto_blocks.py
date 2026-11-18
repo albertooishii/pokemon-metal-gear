@@ -161,10 +161,9 @@ for x, y, k, j in PAPERS:                                                       
     pp = bw_paper(k); F.obj.alpha_composite(pp, (x * A + (A - pp.width) // 2 + j, y * A + max(0, (A - pp.height) // 2) - j))   #   evento (se lee)
 
 # =============================== CONSOLAS, ESCANER Y VITRINAS ===============================
-Room.console(F, 13, 11, 2, "down")                                              # la del codigo del tanque (junto a el)
-Room.console(F, 17, 11, 2, "down")                                              # terminal del diario 4
-Room.console(F, 4, 29, 3, "down"); Room.console(F, 21, 29, 3, "down")           # terminales de los diarios 1 y 3
-Room.console(F, 10, 28, 2, "down")                                              # y la del diario 2
+CONSOLES = {"code": (13, 11, 2), "diary4": (17, 11, 2), "diary1": (4, 29, 3), "diary3": (21, 29, 3), "diary2": (10, 28, 2)}   # (x, y, ancho): la del
+for x, y, w in CONSOLES.values(): Room.console(F, x, y, w, "down")              #   codigo del tanque y las terminales (se usan desde abajo, en
+#                                                                                 cualquiera de sus casillas: sus eventos)
 def scanner(x, yb):                                                              # escaner genetico en el muro, a la derecha de la puerta: placa con su pantalla
     X0, Y0 = x * A + 3, (yb - 1) * A - 2                                         #   verde y la ranura de la muestra con su luz
     R(X0, Y0, X0 + 11, Y0 + 20, "#3a434b"); R(X0, Y0, X0 + 11, Y0 + 1, "#7c8893")
@@ -204,10 +203,12 @@ USE = {"code": (13, 13), "diary4": (17, 13), "diary1": (5, 31), "diary2": (10, 3
        "mew": (10, 13), "ditto": (6, 25), "mega_x": (13, 6), "mega_y": (17, 6)}
 ITEMS = [(3, 32, ":MAXREVIVE"), (28, 32, ":MAXELIXIR"), (17, 42, ":ULTRABALL")]    # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
 PAPER_CELLS = [(x, y) for x, y, _, _ in PAPERS]
-for k, c in list(USE.items()) + [(i, (x, y)) for x, y, i in ITEMS] + [("papel", c) for c in PAPER_CELLS]: assert c in seen, f"no se llega a {k} {c}"
+CONSOLE_USE = [(k, (x + i, y + 2)) for k, (x, y, w) in CONSOLES.items() for i in range(w)]
+for k, c in list(USE.items()) + [(i, (x, y)) for x, y, i in ITEMS] + [("papel", c) for c in PAPER_CELLS] + CONSOLE_USE: assert c in seen, f"no se llega a {k} {c}"
 n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK)
 json.dump({"exit": [[x, 44] for x in EXIT], "arrive": [EXIT[0], 43], "doors": {k: list(v) for k, v in DOORS.items()},
            "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 23]}, "use": {k: list(v) for k, v in USE.items()},
-           "showcases": [[13, 5], [17, 5]], "zone": [3, 23, 28, 32], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS]}, open(OUT + "lab_secreto_points.json", "w"))
+           "showcases": [[13, 5], [17, 5]], "zone": [3, 23, 28, 32], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
+           "consoles": {k: list(v) for k, v in CONSOLES.items()}}, open(OUT + "lab_secreto_points.json", "w"))
 Image.open(OUT + "lab_secreto_preview.png").save("work/capturas/lab_secreto_mapa.png")
 print(f"laboratorio secreto: {n} baldosas; {len(WALK)} casillas transitables")

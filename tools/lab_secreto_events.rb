@@ -86,9 +86,15 @@ def lab_secreto_events
     end
   end
   # las terminales (de pie delante, mirando arriba)
+  fid = 50                                                            # (las casillas de al lado de cada consola: lo mismo)
+  side = lambda do |k, main, name|
+    cx0, cy0, w = LSP["consoles"][k]; mx_, = LSP["use"][k]
+    (0...w).each { |i| next if cx0 + i == mx_; ev[fid] = lab_forward(fid, cx0 + i, cy0 + 1, main, name); fid += 1 }
+  end
   LAB_TERMINALS.each_with_index do |(k, lines), i|
     x, y = LSP["use"][k]
     ev[7 + i] = event(7 + i, "Terminal", x, y - 1, [page(list: cmds { se "PC open"; lines.each { |t| say t }; se "PC close" })])
+    side.(k, 7 + i, "Terminal")
   end
   # el tanque del Ditto: dentro, un Pokemon rosa (el Ditto transformado en Mew). Sale y te sigue (13, "Acompanante"); en su tanque, cuando
   # vuelve, ya como Ditto
@@ -198,7 +204,7 @@ def lab_secreto_events
       }, proc { se "MGS doorbuzz"; say "CÓDIGO INCORRECTO." })
     })
   })])
-  ev[21] = lab_forward(21, cx + 1, cy - 1, 20, "Consola")
+  side.("code", 20, "Consola")
   # el lector de la puerta de las megapiedras: con Mewtwo en el equipo, se abre
   ev[22] = event(22, "Lector", LSP["doors"]["mega"][0] + 2, LSP["doors"]["mega"][1], [page(list: cmds {
     if_else("MGLab.mewtwo?", proc {
