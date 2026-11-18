@@ -49,14 +49,14 @@ LAB_DIARIES = {                                                       # (el auto
 
 INK = "<c3=78B0F8,485058>"                                             # (lo escrito en los papeles: azul claro con la sombra del texto normal de
 #                                                                       la caja oscura; el \b de Essentials lleva sombra clara, para cajas claras)
-DIARY_PAGE = "Una página de un diario del laboratorio..."   # (lo primero de cada papel lo dice Snake para si: en pequeno)
+TORN_PAGE = "Una página arrancada del diario del laboratorio..."   # (lo primero de cada papel lo dice Snake para si: en pequeno)
 LAB_PAPERS = [                                                        # (los papeles del suelo, en el orden de lab_secreto_blocks.PAPERS)
   ["Una nota a mano...", "«Uno de los Ditto ha copiado a Mew a través del cristal de su tanque. Nadie sabe cómo lo ha aprendido.»"],
-  [DIARY_PAGE] + LAB_DIARIES["diary1"],
-  [DIARY_PAGE] + LAB_DIARIES["diary2"],
-  [DIARY_PAGE] + LAB_DIARIES["diary3"],
+  ["El diario del laboratorio... Le han arrancado páginas."] + LAB_DIARIES["diary1"] + LAB_DIARIES["diary2"],   # (el diario: lo lee Snake al
+  ["Una nota a mano...", "«Turno de noche: el sujeto 151 juega con las burbujas de su tanque. A veces parece que se ríe.»"],   #   entrar; las demas
+  [TORN_PAGE] + LAB_DIARIES["diary3"],                                                                                 #   paginas, arrancadas)
   ["Una nota a mano...", "«El escáner de la puerta blindada solo deja pasar el ADN del sujeto 151. Ni el director tiene acceso.»"],
-  [DIARY_PAGE] + LAB_DIARIES["diary4"]
+  [TORN_PAGE] + LAB_DIARIES["diary4"]
 ]
 FIRST_PAPER = 1                                                       # (el que Snake va a leer al entrar en la sala de investigacion: el diario 1)
 LAB_TERMINALS = {                                                     # (las terminales, en las consolas de los diarios de antes)
