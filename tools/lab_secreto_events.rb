@@ -45,13 +45,13 @@ LAB_DIARIES = {                                                       # (el auto
                "4 de febrero de 2005. Hoy se ha roto el cristal."]
 }
 
-DIARY_PAGE = "Es una página de un diario del laboratorio."
+DIARY_PAGE = "Una página de un diario del laboratorio..."   # (lo primero de cada papel lo dice Snake para si: en pequeno)
 LAB_PAPERS = [                                                        # (los papeles del suelo, en el orden de lab_secreto_blocks.PAPERS)
-  ["Es una nota a mano.", "«Uno de los Ditto ha copiado a Mew a través del cristal de su tanque. Nadie sabe cómo lo ha aprendido.»"],
+  ["Una nota a mano...", "«Uno de los Ditto ha copiado a Mew a través del cristal de su tanque. Nadie sabe cómo lo ha aprendido.»"],
   [DIARY_PAGE] + LAB_DIARIES["diary1"],
   [DIARY_PAGE] + LAB_DIARIES["diary2"],
   [DIARY_PAGE] + LAB_DIARIES["diary3"],
-  ["Es una nota a mano.", "«El escáner de la puerta blindada solo deja pasar el ADN del sujeto 151. Ni el director tiene acceso.»"],
+  ["Una nota a mano...", "«El escáner de la puerta blindada solo deja pasar el ADN del sujeto 151. Ni el director tiene acceso.»"],
   [DIARY_PAGE] + LAB_DIARIES["diary4"]
 ]
 FIRST_PAPER = 1                                                       # (el que Snake va a leer al entrar en la sala de investigacion: el diario 1)
@@ -223,7 +223,7 @@ def lab_secreto_events
   end
   # papeles por el suelo (los del tileset, en su casilla): los diarios y dos notas
   LAB_PAPERS.zip(LSP["papers"]).each_with_index do |(lines, (x, y)), i|
-    ev[40 + i] = event(40 + i, "Papel", x, y, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS item open"; lines.each { |t| say t } })])   # (con
+    ev[40 + i] = event(40 + i, "Papel", x, y, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS item open"; whisper "Snake", lines[0]; lines[1..].each { |t| say t } })])   # (con
     #                                                                     un grafico invisible: sin el, Essentials lo activa al pisarlo, no de frente con A)
   end
   # al entrar en la sala de investigacion, Snake ve el primero y va a leerlo (una vez)
@@ -231,7 +231,7 @@ def lab_secreto_events
   ev[17] = zone_call(17, "Primer papel", "$game_player.y.between?(23, 32)", cmds {
     whisper "Snake", "Hay papeles tirados por el suelo..."
     script "p = $game_player; MGDetour.walk(p, #{fx}, #{fy + 1}, 3); p.turn_up"; wait 10
-    se "MGS item open"; LAB_PAPERS[FIRST_PAPER].each { |t| say t }
+    se "MGS item open"; whisper "Snake", LAB_PAPERS[FIRST_PAPER][0]; LAB_PAPERS[FIRST_PAPER][1..].each { |t| say t }
     self_switch "A", true
   })
   # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
