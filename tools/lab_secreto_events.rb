@@ -263,7 +263,7 @@ def lab_secreto_events
   # al entrar en la sala de investigacion, Snake ve el primero y va a leerlo (una vez)
   fx, fy = LSP["papers"][FIRST_PAPER]
   ev[17] = zone_call(17, "Primer papel", "$game_player.y.between?(#{LSP["zone"][1]}, #{LSP["zone"][3]})", cmds {
-    whisper "Snake", "Hay papeles tirados por el suelo..."
+    whisper "Snake", "Hay un cuaderno abierto en el suelo..."
     script "p = $game_player; MGDetour.walk(p, #{fx}, #{fy + 1}, 3); p.turn_up"; wait 10
     se "MGS item open"; whisper "Snake", LAB_PAPERS[FIRST_PAPER][0]; LAB_PAPERS[FIRST_PAPER][1..].each { |t| say "#{INK}#{t}" }
     self_switch "A", true
