@@ -5,12 +5,12 @@
 #     municion -> Ultra Ball), salvajes que se ven en vez de su camara (el autor) y, al pie de la escalerilla al nivel medio, la llamada de
 #     Otacon (MGS1, la primera de la base; los textos del juego, cd1_radio.txt, resumidos); la escalerilla sube al nivel medio.
 #   - El nivel medio (127): el anillo de pasarelas alrededor de REX; la escalerilla del brazo baja a la planta baja; la segunda llamada de Otacon
-#     al pie de la escalerilla de arriba a la derecha; la municion (Ultra Ball) en la mitad de la izquierda. Las de arriba, sin uso hasta que
-#     exista el nivel de arriba.
+#     al pie de la escalerilla de arriba a la derecha; la municion (Ultra Ball) en la mitad de la izquierda. Las de arriba suben al nivel
+#     de arriba (128): su anillo, el paso por encima de REX (la tercera llamada de Otacon, la del Railgun) y el techo de la sala de control.
 require_relative "pasaje_events"
-BASE_PASILLO, BASE, BASE_MEDIO = 125, 126, 127
+BASE_PASILLO, BASE, BASE_MEDIO, BASE_ARRIBA = 125, 126, 127, 128
 BP = JSON.parse(File.read("work/blocks/base_points.json"))
-SW_BASE_OTACON, SW_BASE_OTACON2 = 239, 240                            # la primera y la segunda llamada de Otacon en la base, hechas
+SW_BASE_OTACON, SW_BASE_OTACON2, SW_BASE_OTACON3 = 239, 240, 241       # las llamadas de Otacon en la base (1.a, 2.a y la del Railgun), hechas
 
 def base_pasillo_events
   ev = {}
@@ -62,6 +62,11 @@ def base_medio_events
     ev[1 + i] = event(1 + i, "Escalerilla", x, y, [page(list: cmds { script "$game_temp.mg_ladder = true"; transfer BASE, lx + i, ly, 8 })])
   end
   ev[3] = item_ball(3, *m["ammo"], ":ULTRABALL", 2)
+  up = BP["arriba"]
+  m["up"].each_with_index do |(x, y), i|                             # las de arriba: al nivel de arriba, al pie de la suya (la izquierda o la derecha)
+    side = x < 20 ? "l" : "r"; ax, ay = up["arrive"][side]
+    ev[20 + i] = event(20 + i, "Escalerilla", x, y, [page(list: cmds { script "MGLadder.climb"; transfer BASE_ARRIBA, ax + (i % 2), ay, 8 })])
+  end
   ox, oy = m["otacon"]
   ev[10] = zone_call(10, "Llamada de Otacon", "!$game_switches[#{SW_BASE_OTACON2}] && $game_player.y == #{oy} && $game_player.x.between?(#{ox - 1}, #{ox})", cmds {
     script 'MGCodec.call(:otacon, "141.12")'                          # (MGS1: la segunda de la base, al subir; cd1_radio.txt, resumida)
@@ -73,6 +78,48 @@ def base_medio_events
     say "Snake: Bien. Sigue intentándolo."
     script "MGCodec.close"
     switch SW_BASE_OTACON2, true; self_switch "A", true
+  })
+  ev
+end
+
+def base_arriba_events
+  u = BP["arriba"]
+  med = BP["medio"]["up"]
+  ev = {}
+  { "l" => med[0..1], "r" => med[2..3] }.each_with_index do |(side, to), k|   # las escalerillas: bajan al nivel medio, al pie de la suya
+    u["down"][side].each_with_index do |(x, y), i|
+      tx, ty = to[i]
+      ev[1 + k * 2 + i] = event(1 + k * 2 + i, "Escalerilla", x, y, [page(list: cmds { script "$game_temp.mg_ladder = true"; transfer BASE_MEDIO, tx, ty + 1, 8 })])
+    end
+  end
+  ev[5] = item_ball(5, *u["ration"], ":HYPERPOTION")
+  ev[6] = item_ball(6, *u["ammo"], ":ULTRABALL", 2)
+  ev[7] = item_ball(7, *u["chaff"], ":CHAFFGRENADE", 2)
+  cx, cy = u["cross"]
+  ev[10] = zone_call(10, "Llamada de Otacon", "!$game_switches[#{SW_BASE_OTACON3}] && $game_player.y.between?(#{cy}, #{cy + 1}) && $game_player.x.between?(#{cx - 1}, #{cx + 2})", cmds {
+    script 'MGCodec.call(:otacon, "141.12")'                          # (MGS1: encima de REX; el guion, resumido)
+    say "Otacon: ¡Snake, lo conseguí! He entrado en el archivo confidencial de Metal Gear."
+    say "Snake: ¿Y el sistema de anulación PAL del que habló Baker?"
+    say "Otacon: Aún no lo he encontrado. Pero he descubierto algo más: el secreto de la nueva arma nuclear."
+    say "Otacon: La cabeza nuclear se dispara con el Railgun, como un proyectil. No usa combustible, así que no cuenta como misil: se salta todos los tratados internacionales."
+    say "Snake: ¡Qué cabrones!"
+    say "Otacon: Y eso no es lo peor. ¡Es un arma invisible! Un misil se detecta por su propulsión desde los satélites, pero el Railgun no quema combustible: ningún radar puede verla."
+    say "Otacon: Imposible de interceptar, y con una cabeza penetrante pensada para destrozar bases subterráneas blindadas."
+    say "Snake: Es el arma definitiva. Y, de paso, se salta las inspecciones y la reducción de armas nucleares. Coronel, ¿es cierto? ¿Está escuchando?"
+    say "Campbell: Sí, escucho..."
+    say "Snake: Si esto sale a la luz, puede retrasar la firma del START III y provocar un grave incidente internacional. ¿Lo sabía, Coronel?"
+    say "Campbell: Lo siento..."
+    say "Snake: Usted ha cambiado, Coronel."
+    say "Campbell: No voy a buscar excusas."
+    say "Otacon: Snake, escúchame: esa arma nunca se ha probado de verdad, solo en simulaciones. Para eso era este ejercicio: necesitaban datos reales."
+    say "Snake: El presidente me dio un disco óptico con los datos de la prueba... pero Ocelot me lo quitó."
+    say "Campbell: Mierda..."
+    say "Otacon: Los terroristas han cambiado la cabeza nuclear de prueba por una de verdad. En cuanto metan los códigos detonadores, podrán lanzarla."
+    say "Snake: ¿Y la anulación de los códigos?"
+    say "Otacon: Aún no la tengo. Debe de estar en otro archivo: estoy repasando todos los archivos personales de Baker."
+    say "Snake: Contamos contigo."
+    script "MGCodec.close"
+    switch SW_BASE_OTACON3, true; self_switch "A", true
   })
   ev
 end

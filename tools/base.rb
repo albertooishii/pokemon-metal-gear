@@ -1,5 +1,5 @@
 # El pasillo largo (mapa 125, tileset 69), la planta baja de la base subterranea de mantenimiento de REX (mapa 126, tileset 70) y su nivel
-# medio (127, tileset 71; por la escalerilla), hechos con
+# medio (127, tileset 71) y su nivel de arriba (128, tileset 72), por las escalerillas, hechos con
 # bloques (PYTHONPATH=tools/pilfix python3 tools/blocks/base_blocks.py), unidos sin carga como una ruta y su ciudad (PBS/map_connections.txt)
 # y con el puente de la base (Data/mg_bridges.rxdata, puentes.rb). Uso: ruby tools/base.rb (despues de ruby tools/pasaje.rb)
 require_relative "blocks/blocks_map"; require_relative "base_events"
@@ -7,6 +7,8 @@ build_blocks_map(json: "work/blocks/base_pasillo_blocks.json", tileset_id: 69, m
 build_blocks_map(json: "work/blocks/base_blocks.json", tileset_id: 70, map_id: BASE, name: "REX Base", bgm: "Muelle", events: base_events,
                  switches: { SW_BASE_OTACON => "Base: Otacon, primera llamada", SW_BASE_OTACON2 => "Base: Otacon, segunda llamada" })
 build_blocks_map(json: "work/blocks/base_medio_blocks.json", tileset_id: 71, map_id: BASE_MEDIO, name: "REX Scaffold", bgm: "Muelle", events: base_medio_events)
+build_blocks_map(json: "work/blocks/base_arriba_blocks.json", tileset_id: 72, map_id: BASE_ARRIBA, name: "REX Catwalks", bgm: "Muelle", events: base_arriba_events,
+                 switches: { SW_BASE_OTACON3 => "Base: Otacon, la del Railgun" })
 b = BP["base"]
 save_bridges(BASE, { upper: b["upper"], arrive: [], top: b["top"], bottom: b["bottom"] })
 # la union sin carga: el borde de arriba del pasillo con el de abajo de la base, en la columna de su boca

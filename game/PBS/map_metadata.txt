@@ -733,3 +733,10 @@ Outdoor = false
 ShowArea = false
 BattleBack = montacargas
 MapPosition = 0,12,4
+#-------------------------------
+[128]   # REX Catwalks (el nivel de arriba de la base de REX, por las escalerillas: tools/base.rb)
+Name = Base subterránea
+Outdoor = false
+ShowArea = false
+BattleBack = montacargas
+MapPosition = 0,12,4

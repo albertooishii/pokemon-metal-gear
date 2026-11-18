@@ -347,6 +347,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   BattleBack = montacargas
   MapPosition = 0,12,4
+  #-------------------------------
+  [128]   # REX Catwalks (el nivel de arriba de la base de REX, por las escalerillas: tools/base.rb)
+  Name = Base subterránea
+  Outdoor = false
+  ShowArea = false
+  BattleBack = montacargas
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
