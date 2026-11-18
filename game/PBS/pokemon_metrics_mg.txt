@@ -6,3 +6,9 @@ FrontSprite = 6,0
 FrontSpriteAltitude = 9
 ShadowSprite = 0,0,3
 AnimationSpeed = 1,1
+#-------------------------------
+[REX]
+BackSprite = 0,0
+FrontSprite = 0,0
+ShadowSprite = 0,0,0
+AnimationSpeed = 1,1

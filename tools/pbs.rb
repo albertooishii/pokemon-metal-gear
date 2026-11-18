@@ -1121,6 +1121,29 @@ File.binwrite("#{P}/pokemon_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   Pokedex = Helicóptero de ataque Mil Mi-24 que Liquid Snake pilota en Shadow Moses. Su ametralladora y sus misiles barren cualquier azotea.
   Generation = 9
   Flags = MGNoDex
+  #-------------------------------
+  [REX]
+  Name = Metal Gear REX
+  Types = STEEL,ELECTRIC
+  BaseStats = 120,125,130,55,110,90
+  GenderRatio = Genderless
+  GrowthRate = Slow
+  BaseExp = 300
+  EVs = DEFENSE,3
+  CatchRate = 3
+  Happiness = 0
+  Abilities = FILTER
+  Moves = 1,ZAPCANNON,1,MAGNETBOMB,1,EARTHQUAKE,1,FLASHCANNON
+  EggGroups = Undiscovered
+  HatchSteps = 30720
+  Height = 25.0
+  Weight = 999.9
+  Color = Gray
+  Shape = Bipedal
+  Category = Andador nuclear
+  Pokedex = El arma definitiva de ArmsTech: un andador blindado que dispara cabezas nucleares con su cañón de raíles. Ningún Pokémon puede pararlo.
+  Generation = 9
+  Flags = MGNoDex
 T
 File.binwrite("#{P}/pokemon_metrics_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   # Medidas de los sprites de las especies propias (tools/pbs.rb)
@@ -1130,6 +1153,12 @@ File.binwrite("#{P}/pokemon_metrics_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   FrontSprite = 6,0
   FrontSpriteAltitude = 9
   ShadowSprite = 0,0,3
+  AnimationSpeed = 1,1
+  #-------------------------------
+  [REX]
+  BackSprite = 0,0
+  FrontSprite = 0,0
+  ShadowSprite = 0,0,0
   AnimationSpeed = 1,1
 T
 

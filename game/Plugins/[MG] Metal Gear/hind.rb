@@ -22,7 +22,6 @@ module MGHind
   HUB_DY = 202                                                    # (el rotor, sobre ella: la barandilla solo le tapa la punta del morro)
   SW_SCENE, SW_DONE = 226, 227                                     # Liquid ha llegado con el Hind; el Hind, derribado (la azotea, quemada)
   LEVEL, HP_LEVEL = 34, 3
-  IMMUNE = [:ALLSTATUS, :FLINCH, :OHKO, :ESCAPE, :PPLOSS, :TYPECHANGE]   # (una maquina: ni estados, ni retroceso...)
   module_function
 
   def present? = $game_switches[SW_SCENE] && !$game_switches[SW_DONE]
@@ -30,14 +29,9 @@ module MGHind
 
   # el combate (true si se gana). En un combate de 3 contra 1 si hay tres que puedan luchar; si no, con los que haya
   def battle
-    pk = Pokemon.new(:HINDD, LEVEL); pk.hp_level = HP_LEVEL; pk.immunities = IMMUNE.dup; pk.shiny = false; pk.calc_stats; pk.heal
-    n = [$player.able_pokemon_count, 3].min
-    setBattleRule("#{n}v1") if n > 1
-    setBattleRule("backdrop", "azotea"); setBattleRule("battleBGM", MGRoof::MUSIC); setBattleRule("cannotRun")
-    setBattleRule("battleIntroText", _INTL("¡Liquid ataca con el Hind D!"))
-    setBattleRule("midbattleScript", :mg_hind)
     @battling = true                                                # (el del mapa sigue: la transicion y el combate van por encima)
-    WildBattle.start(pk)
+    MGMachineBoss.start(:HINDD, LEVEL, HP_LEVEL, backdrop: "azotea", bgm: MGRoof::MUSIC,   # (jefe_maquina.rb)
+                        intro: _INTL("¡Liquid ataca con el Hind D!"), script: :mg_hind)
     $game_switches[SW_DONE]                                         # (lo pone ended al ganar)
   end
 
@@ -57,8 +51,8 @@ module MGHind
 
   # las fases (en su turno, antes de atacar): cada una una vez y en orden, aunque un golpe fuerte se salte algun umbral
   def midbattle(battle, trigger)
-    hind = battle.battlers.find { |b| b && b.opposes?(0) && b.species == :HINDD } or return
-    st = (battle.instance_variable_get(:@mg_hind) || battle.instance_variable_set(:@mg_hind, {}))
+    hind = MGMachineBoss.boss(battle, :HINDD) or return
+    st = MGMachineBoss.state(battle, :@mg_hind)
     case trigger
     when "RoundStartCommand_1_foe"
       battle.disablePokeBalls = true

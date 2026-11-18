@@ -22,6 +22,9 @@ L = rgb @ np.array([0.3, 0.59, 0.11])
 rgb[(L < 34) & on] = DARK
 out = np.dstack([rgb, np.where(on, 255, 0).astype(np.uint8)])
 sprite = Image.fromarray(out.astype(np.uint8), "RGBA")
+side = max(sprite.size)                                         # (un solo fotograma cuadrado, con los pies abajo: el Animated Pokemon
+sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))              #   System parte la tira en cuadros de su alto)
+sq.alpha_composite(sprite, ((side - sprite.width) // 2, side - sprite.height)); sprite = sq
 print(f"REX de combate: {sprite.size}, {len(np.unique(out[on][:, :3], axis=0))} colores")
 prev = Image.new("RGBA", (sprite.width * 3 + 20, sprite.height * 3 + 20), (70, 80, 90, 255))
 prev.alpha_composite(sprite.resize((sprite.width * 3, sprite.height * 3), Image.NEAREST), (10, 10))

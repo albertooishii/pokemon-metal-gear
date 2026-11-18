@@ -1,0 +1,42 @@
+#===============================================================================
+# Pokemon Metal Gear: el combate contra Metal Gear REX (MGS1, cap. 23). Un jefe maquina (jefe_maquina.rb): la especie REX de tools/pbs.rb,
+# un andador nuestro (docs/diseno_pendiente.md; su sprite, tools/rex_combate.py), 3 de tus Pokemon contra el. Por su cuenta usa el canon de
+# railes (Electrocanon), los misiles (Bomba Iman), los pisotones (Terremoto) y los canones de la cabina (Foco Resplandor).
+# Las dos fases del guion: a media vida el radar salta en pedazos y REX se queda ciego; Liquid abre la cabina para ver (MGS1: "sin el radar
+# esta completamente ciego") y desde ahi pega mas fuerte pero falla mas (Ataque y Ataque Especial +1, Precision -1). Sin ayudas: el texto
+# cuenta lo que pasa, no que hacer.
+#   MGRex.battle -> true si se gana (el evento de la batalla, con su escena: la sala del hangar, por hacer)
+#===============================================================================
+module MGRex
+  LEVEL, HP_LEVEL = 46, 4
+  BACKDROP = "montacargas"                                          # (provisional: el del hangar de la batalla, cuando exista; su altura,
+  #                                                                   la de su sprite, se ajusta entonces con sus medidas: el autor)
+  module_function
+
+  def battle
+    MGMachineBoss.start(:REX, LEVEL, HP_LEVEL, backdrop: BACKDROP, bgm: "Combate jefe",
+                        intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex) == 1
+  end
+
+  def say(battle, text) = battle.pbDisplayPaused(text)
+
+  def midbattle(battle, trigger)
+    rex = MGMachineBoss.boss(battle, :REX) or return
+    st = MGMachineBoss.state(battle, :@mg_rex)
+    case trigger
+    when "RoundStartCommand_1_foe"
+      battle.disablePokeBalls = true
+    when "TurnStart_foe"
+      return if rex.fainted? || st[:blind] || rex.hp > rex.totalhp / 2
+      st[:blind] = true
+      battle.pbCommonAnimation("StatDown", rex)
+      say(battle, _INTL("¡El radar de Metal Gear REX salta en pedazos!"))
+      say(battle, _INTL("Sin el radar, REX está ciego: Liquid abre la cabina para ver con sus propios ojos."))
+      rex.stages[:ATTACK] = [rex.stages[:ATTACK] + 1, 6].min
+      rex.stages[:SPECIAL_ATTACK] = [rex.stages[:SPECIAL_ATTACK] + 1, 6].min
+      rex.stages[:ACCURACY] = [rex.stages[:ACCURACY] - 1, -6].max
+      say(battle, _INTL("¡REX pega más fuerte, pero ya no apunta tan bien!"))
+    end
+  end
+end
+MidbattleHandlers.add(:midbattle_scripts, :mg_rex, proc { |battle, _idx, _target, trigger| MGRex.midbattle(battle, trigger) })
