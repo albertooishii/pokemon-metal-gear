@@ -180,12 +180,33 @@ barandilla.fence([(RF, 6 * A, BX0, YW), (R, 5 * A, BX0, YL), (R, BX1, 27 * A, YL
 barandilla.fence([], [(RF, BX0 - 4, YC, YW, False)])                              # (entre la pasarela y los escalones)
 barandilla.cast(lambda: F.obj, cmask(LANDING | CORRIDOR | WALKWAY | LEDGE | BRIDGE))
 
+# =============================== LA LUZ VERDE DEL AGUA ===============================
+# MGS1: todo el pasaje con una luz verdosa. Como el metal fundido del horno (horno.molten_glow), el agua radiactiva tine de verde lo que tiene
+# cerca (paredes, caras, suelo, barandillas, tubos), mas cuanto mas cerca, en escalones (pixel art, nada borroso); y todo lleva un poco de
+# ese tono. El agua, no: es la fuente
+from scipy import ndimage
+GLOW, AMBIENT = np.array((84, 178, 116), float), np.array((52, 92, 70), float)
+_dist = ndimage.distance_transform_edt(~cmask(RIVER | CASCADE))
+GLOW_F = (np.round(0.28 * np.exp(-_dist / 36) * 12) / 12)[..., None]
+AMB_F = 0.06
+def green(a, X=0, Y=0):                                                         # (a: RGB o RGBA, en su sitio del mapa a partir de X, Y)
+    h_, w_ = a.shape[:2]; f = GLOW_F[Y:Y + h_, X:X + w_]
+    lit = (np.abs(a[..., :3].astype(int) - np.array(hexc("#0b0e12"))).sum(-1) > 6)[..., None]   # (lo negro de fuera, no: alli no hay nada)
+    t = np.clip(a[..., :3] * (1 - f - AMB_F) + GLOW * f + AMBIENT * AMB_F, 0, 255).astype(np.uint8)
+    a[..., :3] = np.where(lit, t, a[..., :3])
+    return a
+green(F.G)
+for name in ("obj", "front", "up", "air"):
+    setattr(F, name, Image.fromarray(green(np.array(getattr(F, name))), "RGBA"))
+F.d = d = ImageDraw.Draw(F.obj)
+
 # =============================== TRAMPILLAS (baldosas sueltas: las ponen sus eventos, trampillas.rb) ===============================
 extra_tiles = {}
 for i, (tx, ty, tw, th) in enumerate(TRAPS):
     for st, im_ in enumerate(trap_frames(tw, th)[1:], 1):                       # (cerrada no hace falta: es el suelo, camuflada)
         a_ = np.asarray(im_)
-        for k in range(tw * th): extra_tiles[f"trap{i}_{st}_{k}"] = a_[(k // tw) * A:(k // tw + 1) * A, (k % tw) * A:(k % tw + 1) * A].copy()
+        for k in range(tw * th):                                                # (con la misma luz que el suelo de su sitio)
+            extra_tiles[f"trap{i}_{st}_{k}"] = green(a_[(k // tw) * A:(k // tw + 1) * A, (k % tw) * A:(k % tw + 1) * A].copy(), (tx + k % tw) * A, (ty + k // tw) * A)
 
 # =============================== COMPROBAR Y GUARDAR ===============================
 DOOR_CELLS = {(dx + i, DOOR[1] - k) for i in (0, 1) for k in range(3)}
@@ -201,7 +222,7 @@ while todo:
     seen.add(c); todo += [(c[0] + dx_, c[1] + dy_) for dx_, dy_ in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
 for c in [RATION, *AMMO, *WILD]: assert c in seen, f"no se llega a {c}"
-n = F.save("pasaje", "Shadow Moses Underground Passage", WALK, extra_tiles=extra_tiles)
+n = F.save("pasaje", "Shadow Moses Sewer Passage", WALK, extra_tiles=extra_tiles)
 j = json.load(open(OUT + "pasaje_blocks.json")); j["autotile_join"] = {CUR: [FALLW]}   # (el rio, sin borde bajo la cascada: blocks_map.rb)
 json.dump(j, open(OUT + "pasaje_blocks.json", "w"))
 json.dump({"exit": [[x, 33] for x in EXIT], "arrive": [EXIT[0], 32], "door": list(DOOR), "base_arrive": [DOOR[0], DOOR[1] + 1],

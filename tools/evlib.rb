@@ -184,3 +184,13 @@ end
 def chest_side(id, x, y, map, chest_id)                                           # (door_block: transparente, pero no se pasa por encima)
   event(id, "Caja", x, y, [page(graphic: "door_block", dir: 2, list: cmds { if_script("!$game_self_switches[[#{map}, #{chest_id}, 'A']]") { script "$game_map.events[#{chest_id}].start" } })])
 end
+
+# Trampilla de tw x th (trampillas.rb): una baldosa por casilla, con sus estados: cerrada (sin dibujo: camuflada, se ve el
+# suelo del mapa), A abriendose y B abierta (la Armeria B2 y el Pasaje subterraneo)
+def trapdoor(ev, first_id, tx, ty, tw, th, n, extra)
+  (tw * th).times do |k|
+    id = first_id + k; tile = ->(st) { 384 + extra["trap#{n}_#{st}_#{k}"] }
+    ev[id] = event(id, "Trampilla #{n}", tx + k % tw, ty + k / tw, [page(through: true), page(tile: tile.(1), self_sw: "A", through: true),
+                                                                    page(tile: tile.(2), self_sw: "B", through: true)])
+  end
+end

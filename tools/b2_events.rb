@@ -118,16 +118,6 @@ def b2s_events
   ev
 end
 
-# Trampilla de tw x th (trampillas.rb): una baldosa por casilla, con sus estados: cerrada (sin dibujo: camuflada, se ve el
-# suelo del mapa), A abriendose y B abierta
-def trapdoor(ev, first_id, tx, ty, tw, th, n, extra)
-  (tw * th).times do |k|
-    id = first_id + k; tile = ->(st) { 384 + extra["trap#{n}_#{st}_#{k}"] }
-    ev[id] = event(id, "Trampilla #{n}", tx + k % tw, ty + k / tw, [page(through: true), page(tile: tile.(1), self_sw: "A", through: true),
-                                                                    page(tile: tile.(2), self_sw: "B", through: true)])
-  end
-end
-
 # Sala de Ocelot (MGS1, cap. 4): Baker atado y rodeado de C4; Ocelot sale de detras de una columna, combate, y aparece el
 # Ninja con el camuflaje optico: le corta la mano a Ocelot (fuera de plano), libera a Baker y se va gritando
 def ocelot_events(ev)

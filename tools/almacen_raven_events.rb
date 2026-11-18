@@ -1,6 +1,7 @@
 # Eventos del almacen frigorifico de Vulcan Raven (mapa 122; MGS1, cap. 21), de tools/blocks/almacen_raven_blocks.py:
 #   - Abajo, la puerta 6 desde dentro (su hueco): se sale pulsando abajo, al piso 3 del montacargas (su corredera, abierta, se cierra tras el).
-#   - Arriba, la puerta 7 (la corredera helada, MGGate): de nivel 7, la tarjeta que da Raven al morir; cerrada hasta que exista lo de detras.
+#   - Arriba, la puerta 7 (la corredera helada, MGGate): de nivel 7, la tarjeta que da Raven al morir; con ella se abre y se pasa al Pasaje
+#     subterraneo (mapa 124, pasaje_events.rb), por la misma columna.
 #   - Los objetos del original (municion -> Ultra Ball, raciones -> Hiperpocion). La llegada de Raven (con los cuervos que rodean a Snake),
 #     su minijuego (raven.rb), su combate y su muerte: abajo (boceto del mapa: work/planos/almacen_raven_plano.py).
 require_relative "montacargas_events"
@@ -13,6 +14,8 @@ SW_RAVEN_FLASH, SW_RAVEN_BACK = 237, 238                  # su muerte: el recuer
 RAVEN_FLASH_AT = [86, 15, 5, 4]                           # (el B1: Snake en la celda, junto al Jefe, como cuando murio)
 RAVEN_BLOOD, RAVEN_PERCH = 9, 42                          # (los de MGRaven: BLOOD_EV, de numero mas bajo que el suyo para quedar debajo, y PERCH_EV)
 RAVEN_TO_MONTA = door_cols(RP["door6"].map(&:first), MP["p3"]["door"].map(&:first))   # (cada columna de la puerta 6 con la del piso 3)
+PASAJE = 124
+RAVEN_TO_PASAJE = door_cols(RP["door7"].map(&:first), JSON.parse(File.read("work/blocks/pasaje_points.json"))["exit"].map(&:first))
 
 def almacen_raven_events
   ev = {}
@@ -20,9 +23,11 @@ def almacen_raven_events
     ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds {
       script "MGGate.arrive(#{MONTA3})"; door_exit MONTA3, RAVEN_TO_MONTA[x], MP["p3"]["door"][0][1] + 1, 2 })])
   end
-  closed = cmds { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 7." }
-  (RP["door7"] + [RP["reader7"]]).each_with_index do |(x, y), i|   # la puerta 7 y su lector
-    ev[20 + i] = event(20 + i, "Puerta", x, y, [page(list: closed)])
+  buzz = proc { se "MGS doorbuzz"; say "La compuerta está cerrada. Hace falta una tarjeta de nivel 7." }
+  (RP["door7"] + [RP["reader7"]]).each_with_index do |(x, y), i|   # la puerta 7 y su lector (por la columna de su izquierda): con la tarjeta 7,
+    col = RAVEN_TO_PASAJE[[x, RP["door7"][-1][0]].min]               #   se abre (MGGate) y al Pasaje subterraneo, al pie de su pasillo
+    ev[20 + i] = event(20 + i, "Puerta", x, y, [page(list: cmds { if_else("pbMGKeycardLevel >= 7", proc {
+      script "MGGate.open"; door_exit PASAJE, col, 32, 8 }, buzz) })])
   end
   [[10, 9, 5, ":ULTRABALL", 2], [11, 3, 13, ":ULTRABALL", 2], [12, 44, 13, ":ULTRABALL", 2],   # (MGS1: municion y raciones, donde
    [13, 3, 29, ":ULTRABALL", 2], [14, 44, 29, ":ULTRABALL", 2],                               #   estan alli)

@@ -318,6 +318,14 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   BattleBack = frigorifico
   SnapEdges = true
   MapPosition = 0,12,4
+  #-------------------------------
+  [124]   # Sewer Passage (el Pasaje subterraneo, del almacen de Raven a la base: tools/pasaje.rb; su fondo de combate, el del montacargas)
+  Name = Pasaje subterráneo
+  Outdoor = false
+  ShowArea = true
+  BattleBack = montacargas
+  SnapEdges = true
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -814,6 +822,15 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       60,MURKROW,36,38
       30,CORVISQUIRE,36,38
       10,HONCHKROW,39
+  #-------------------------------
+  [124] # Sewer Passage (el Pasaje subterraneo: en vez de sus camaras con ametralladora, el autor; aguas residuales radiactivas, que se
+  Cave,8 #   ven por el mapa, por las pasarelas; Toxapex, el raro)
+      25,MUK,39,41
+      25,GARBODOR,39,41
+      20,WEEZING,39,41
+      15,TOXICROAK,39,41
+      10,SWALOT,39,41
+      5,TOXAPEX,41
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas
