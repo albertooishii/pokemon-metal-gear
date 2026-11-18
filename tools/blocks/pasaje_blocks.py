@@ -28,18 +28,19 @@ W, H = 34, 34
 # =============================== PLANO (el aprobado) ===============================
 WALKWAY = cells(6, 4, 21, 7)                                                    # la pasarela de arriba (su cara, filas 8-9)
 LEDGE = cells(22, 4, 33, 5)                                                     # la cornisa (su cara, filas 6-7; debajo, el rio), hasta el borde
-STEPS = cells(15, 8, 16, 9)                                                     # escalones de la pasarela al puente
-BRIDGE = cells(15, 10, 16, 13)
+STEPS = cells(22, 6, 23, 7)                                                     # escalones de la cornisa al puente (el autor: el puente, a la
+#                                                                                 derecha, seguido con la cornisa)
+BRIDGE = cells(22, 8, 23, 13)
 LANDING = cells(5, 14, 26, 17)
-CORRIDOR = cells(14, 18, 17, 32)
-EXIT = (15, 16)                                                                 # la puerta 7 del almacen (fila 33)
+CORRIDOR = cells(5, 18, 8, 32)                                                  # (la entrada, a la izquierda: sube pegada al muro, captura 3)
+EXIT = (6, 7)                                                                 # la puerta 7 del almacen (fila 33)
 DOOR = (8, 3)                                                                   # la puerta 7 de la base (x izquierda, pie del muro): dos de ancho
 FALL = (1, 3)                                                                   # la cascada (columnas): tunel en el muro (filas 1-2), cae (3-9)
 PIPES = (4, 5)                                                                  # los tubos que bajan al agua, entre la cascada y la pasarela
 RIVER = cells(0, 10, W - 1, 13) | cells(22, 8, W - 1, 9)                        # (bajo la cornisa, mas ancho; bajo el puente sigue)
 CASCADE = cells(FALL[0], 3, FALL[1], 9)
-TRAPS = [(15, 23, 2, 2), (15, 26, 2, 2)]                                        # x, y, ancho, alto: una tras otra en medio del pasillo
-RATION = (15, 20)
+TRAPS = [(6, 23, 2, 2), (6, 26, 2, 2)]                                        # x, y, ancho, alto: una tras otra en medio del pasillo
+RATION = (6, 20)
 AMMO = [(7, 6), (31, 4), (32, 4), (33, 5)]                                      # municion (MGS1): junto a la puerta y al fondo de la cornisa
 WILD = [(8, 15), (24, 16), (11, 6), (19, 5)]                                    # (donde las camaras: salvajes que se ven por el mapa)
 
@@ -88,8 +89,8 @@ def low_wall(x0, x1, y0, y1):                                                   
 low_wall(0, 0, 4, 9); low_wall(PIPES[0], PIPES[1], 4, 9)
 F.face(6, 21, 9, "steel", top=False, rows=2)                                    # las caras de la pasarela (filas 8-9) y de la cornisa (6-7)
 F.face(22, W - 1, 7, "steel", top=False, rows=2)
-F.caps([(4, 4, 14, 18), (27, 27, 14, 18), (13, 13, 18, 33), (18, 18, 18, 33)])  # los muros del rellano y del pasillo (fuera, lo oscuro)
-F.hcaps([(5, 12, 18, False, False), (19, 26, 18, False, False)])
+F.caps([(4, 4, 14, 33), (27, 27, 14, 18), (9, 9, 18, 33), (5, 5, 33, 33), (8, 8, 33, 33)])  # los muros del rellano y del pasillo (fuera, lo oscuro)
+F.hcaps([(10, 26, 18, False, False)])
 
 # lamparitas en la pared del fondo, con su luz (las del montacargas), y dos rejillas de ventilacion
 mc.wall_lamps(F, [13 * A + 4, 19 * A + 4, 25 * A + 4, 31 * A + 4], 18)
@@ -123,15 +124,15 @@ for xx in (PX - 2, PX + 12, PX + 25): R(xx, PY + 3, xx + 2, PY + 5, "#a6b4bd"); 
 for xx in range(PX - 3, PX + 27, 3): R(xx, 10 * A + 9 + (xx % 2), xx + 2, 10 * A + 10 + (xx % 2), "#93ba8f")   # el agua revuelta donde entran
 
 # el puentecito: rejilla (la de las pasarelas del horno, en acero azulado) sobre dos vigas, y su sombra en el agua; los escalones
-BX0, BX1 = 15 * A, 17 * A
+BX0, BX1 = 22 * A, 24 * A
 grate = F.tiled(hn.blue(hn.GRATE))
 for x, y in BRIDGE: F.obj.alpha_composite(Image.fromarray(np.dstack([grate[y * A:(y + 1) * A, x * A:(x + 1) * A], np.full((A, A), 255, np.uint8)])), (x * A, y * A))
 F.d = d = ImageDraw.Draw(F.obj)
-for xx in (BX0, BX1 - 3): R(xx, 10 * A, xx + 3, 14 * A, "#4b5a64"); R(xx, 10 * A, xx + 1, 14 * A, "#93a3ad")
-R(BX0 - 3, 10 * A + 2, BX0, 14 * A, (8, 12, 22, 90)); R(BX1, 10 * A + 2, BX1 + 4, 14 * A, (8, 12, 22, 70))   # su sombra en el agua
-F.obj.paste((0, 0, 0, 0), (BX0, 8 * A, BX1, 10 * A))                            # (la cara de la pasarela, fuera: los escalones)
-flight_up(R, BX0, BX1, 8 * A, 10 * A); F.stairs |= STEPS; F.blocked -= STEPS
-for yy, xs in ((7 * A + 10, (BX0, BX1)), (14 * A + 2, (BX0, BX1))):             # franjas de aviso pintadas al pie y en lo alto del puente
+for xx in (BX0, BX1 - 3): R(xx, 8 * A, xx + 3, 14 * A, "#4b5a64"); R(xx, 8 * A, xx + 1, 14 * A, "#93a3ad")
+R(BX0 - 3, 8 * A + 2, BX0, 14 * A, (8, 12, 22, 90)); R(BX1, 8 * A + 2, BX1 + 4, 14 * A, (8, 12, 22, 70))   # su sombra en el agua
+F.obj.paste((0, 0, 0, 0), (BX0, 6 * A, BX1, 8 * A))                             # (la cara de la cornisa, fuera: los escalones)
+flight_up(R, BX0, BX1, 6 * A, 8 * A); F.stairs |= STEPS; F.blocked -= STEPS
+for yy, xs in ((5 * A + 10, (BX0, BX1)), (14 * A + 2, (BX0, BX1))):             # franjas de aviso pintadas al pie y en lo alto del puente
     for xx in range(xs[0], xs[1]):
         for k in range(4): d.point((xx, yy + k), fill=C("#c9a94a" if ((xx + yy + k) // 3) % 2 == 0 else "#2a2e2c"))
 
@@ -145,15 +146,15 @@ Room.plaque(F, (dx + 2) * A + 3, (DOOR[1] - 2) * A + 5, 7); F.reader((dx + 2) * 
 # perdiendo pasillo arriba
 exit_gap(R, d, C, EXIT[0] * A, (EXIT[1] + 1) * A, 33 * A)
 for y in range(26, 34):                                                         # (el suelo, cada vez mas frio hacia la puerta, y escarcha a
-    for x in range(14, 18):                                                     #   motas junto a ella, que se van espaciando)
+    for x in range(5, 9):                                                       #   motas junto a ella, que se van espaciando)
         blk = F.G[y * A:(y + 1) * A, x * A:(x + 1) * A]; mc.chill(blk, 0.26 * (y - 25) / 8)
 _g0 = F.G.copy(); mc.rime(F, CORRIDOR)                                           #   la de los pies de las paredes (la del piso 3 del montacargas),
 _w = np.clip((np.arange(AH) - 28 * A) / (5 * A), 0, 1)[:, None, None]           #   solo junto a la puerta
 F.G[:] = (_g0 * (1 - _w) + F.G * _w).astype(np.uint8)
 
 # racimos de tubos a lo largo de los muros del pasillo (captura 1: la conduccion de la pared), de grosores distintos
-mc._cluster(F, 13 * A + 3, (5, 3), 18 * A + 4, 33 * A, (21 * A, 27 * A))
-mc._cluster(F, 18 * A + 4, (4, 6), 18 * A + 4, 33 * A, (19 * A + 8, 24 * A, 30 * A))
+mc._cluster(F, 4 * A + 3, (5, 3), 14 * A + 4, 33 * A, (16 * A, 21 * A, 27 * A))
+mc._cluster(F, 9 * A + 4, (4, 6), 18 * A + 4, 33 * A, (19 * A + 8, 24 * A, 30 * A))
 
 # =============================== BARANDILLAS ===============================
 # de frente: la de la pasarela y la de la cornisa (delante: tapan a quien va por ellas, prioridad 1) y la del rellano, sobre el rio; los
@@ -163,9 +164,9 @@ def RF(x0, y0, x1, y1, c):
     if x1 <= x0 or y1 <= y0: return
     F.front.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
 YW, YL, YC = 8 * A, 14 * A + 4, 6 * A                                           # bases: borde de la pasarela, del rellano y de la cornisa
-barandilla.fence([(RF, 6 * A, BX0, YW), (RF, BX1, 22 * A, YW), (R, 5 * A, BX0, YL), (R, BX1, 27 * A, YL)],
-                 [(R, BX0 - 4, YW, YL, False), (R, BX1, YW, YL, False)])
-barandilla.fence([(RF, 22 * A, W * A, YC)], [(RF, 22 * A - 4, YC, YW, False)])
+barandilla.fence([(RF, 6 * A, BX0, YW), (R, 5 * A, BX0, YL), (R, BX1, 27 * A, YL), (RF, BX1, W * A, YC)],
+                 [(R, BX0 - 4, YW, YL, False), (R, BX1, YC, YL, False)])
+barandilla.fence([], [(RF, BX0 - 4, YC, YW, False)])                              # (entre la pasarela y los escalones)
 barandilla.cast(lambda: F.obj, cmask(LANDING | CORRIDOR | WALKWAY | LEDGE | BRIDGE))
 
 # =============================== TRAMPILLAS (baldosas sueltas: las ponen sus eventos, trampillas.rb) ===============================
@@ -178,8 +179,8 @@ for i, (tx, ty, tw, th) in enumerate(TRAPS):
 # =============================== COMPROBAR Y GUARDAR ===============================
 DOOR_CELLS = {(dx + i, DOOR[1] - k) for i in (0, 1) for k in range(3)}
 WALK = ((WALKWAY | LEDGE | STEPS | BRIDGE | LANDING | CORRIDOR) - F.blocked) | DOOR_CELLS | {(x, 33) for x in EXIT}
-F.edge_bits.update({(x, 7): 1 for x in range(6, 22) if (x, 8) not in STEPS})   # (de la pasarela no se baja al agua; la barandilla)
-F.edge_bits.update({(x, 5): 1 for x in range(22, W)})
+F.edge_bits.update({(x, 7): 1 for x in range(6, 22)})   # (de la pasarela no se baja al agua; la barandilla)
+F.edge_bits.update({(x, 5): 1 for x in range(22, W) if (x, 6) not in STEPS})
 F.edge_bits.update({(x, 14): 8 for x in range(5, 27) if (x, 13) not in BRIDGE})
 F.edge_bits.update({(21, y): 4 for y in (6, 7)})                                # (ni por el lado derecho de la pasarela, bajo la cornisa)
 seen, todo = set(), [(EXIT[0], 32)]
