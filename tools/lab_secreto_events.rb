@@ -172,7 +172,7 @@ def lab_secreto_events
       }, proc {
         # la vision (una vez), con los bordes de la pantalla oscurecidos (MGVignette), en sus colores: su captura, en el bosque de los lagos
         # (bosque_mew.rb); de vuelta (SW_LAB_BACK, aqui delante del tanque), lo que vio desde el tanque
-        say "Dentro del tanque flota un Pokémon rosa, dormido. Al acercarse Snake, abre los ojos."
+        say "Dentro del tanque flota un Pokémon rosa. Se queda mirando a Snake."
         script "pbSEPlay('Cries/MEW')"; wait 20
         script "MGVignette.set(true)"
         script "MGFade.fade_out(white: true, secs: 0.4)"              # (a blanco, tapando tambien el cambio de mapa)
