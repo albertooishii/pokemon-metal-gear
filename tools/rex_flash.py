@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Recuerdo de Metal Gear Rex en la escena del Jefe DARPA (MGS1: "...un tanque andante con capacidad nuclear"): la sala
-de la batalla final (Base subterranea, referencias/vgcartography_mgs1/10) con Rex en medio, vista desde arriba.
-PROVISIONAL: sala y Rex dibujados a mano en sencillo. Cuando exista el mapa de la batalla final y el sprite de Rex,
-este script debe pintar ESE mapa (su _preview.png) con ESE Rex, para que la escena se actualice sola.
+"""Recuerdo de Metal Gear Rex en la escena del Jefe DARPA (MGS1: "...un tanque andante con capacidad nuclear"; tambien Baker y Otacon):
+Rex en la base subterranea de mantenimiento, en su andamiaje (la parte de en medio de referencias/vgcartography_mgs1/10; el autor, 18-nov-2026:
+es la sala a la que lleva el pasillo de la puerta 7 del Pasaje, no la de la batalla final, que se confundio al hacerlo), vista desde arriba.
+PROVISIONAL: sala y Rex dibujados a mano en sencillo (y con la sala de la batalla). Cuando exista el mapa de la base de mantenimiento y el
+sprite de Rex, este script debe pintar ESE mapa (su _preview.png) con ESE Rex, para que la escena se actualice sola.
 El tono (sepia lavado y, al final, verdoso) lo pone el plugin (flashback.rb) con Tone, no va en la imagen.
 Salida: work/capturas/flash_rex.png (y game/Graphics/Pictures/flash_rex.png con --install). Uso: python3 tools/rex_flash.py"""
 import sys
