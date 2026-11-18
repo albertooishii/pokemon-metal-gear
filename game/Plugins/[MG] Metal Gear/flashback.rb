@@ -9,6 +9,8 @@
 #   MGFlash.wake ... MGFlash.focus   -> del negro a la pantalla desenfocada en ese tono (quien recupera la consciencia), y a enfocar
 #   MGVision.open("mantis", x, y) ... mensajes ... MGVision.close
 #     Vision (MGS1: Mantis en la mente de Snake): su sprite de mapa flotando sobre la casilla, en verdoso y vibrando.
+#   MGVignette.set(true) ... MGVignette.set(false)   -> los bordes de la pantalla oscurecidos, con los colores de siempre (la vision de Mew en
+#     el laboratorio secreto: el autor, que no sea como un recuerdo, con el sepia no se aprecian los colores). Sigue al cambiar de mapa.
 #   En el mapa, el evento "Meryl" usa la version en ropa interior cuando ya toca el easter egg (rejillas.rb).
 #===============================================================================
 module MGCam
@@ -207,6 +209,56 @@ module MGVision
     $game_screen.instance_variable_set(:@shake_timer_start, nil); $game_screen.instance_variable_set(:@shake, 0)   # (para la vibracion; con fuerza 0, Game_Screen divide entre 0)
     $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 12)
     @spr.dispose; @vp.dispose; @vp = nil
+  end
+end
+
+module MGVignette
+  DARK = Color.new(8, 10, 14)
+  module_function
+
+  def active? = !@spr.nil?
+
+  def set(on, secs = 0.6)
+    open if on
+    return if !@spr
+    from, to, t0 = @spr.opacity, (on ? 255 : 0), System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min
+      @spr.opacity = from + ((to - from) * k)
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+    close if !on
+  end
+
+  def open
+    return if @spr
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 150      # (sobre el mapa, bajo los textos y los fundidos)
+    @spr = Sprite.new(vp); @spr.bitmap = bitmap; @spr.opacity = 0
+  end
+
+  # la mascara: transparente en el centro y cada vez mas oscura hacia los bordes (una elipse del tamano de la pantalla); pequena, ampliada y
+  # emborronada (sin escalones)
+  def bitmap
+    return @bmp if @bmp && !@bmp.disposed?
+    w, h = 64, 48
+    small = Bitmap.new(w, h)
+    h.times do |y|
+      w.times do |x|
+        d = Math.sqrt(((((x + 0.5) / w) * 2) - 1)**2 + ((((y + 0.5) / h) * 2) - 1)**2)
+        a = [[(d - 0.55) / 0.65, 0].max, 1].min
+        small.set_pixel(x, y, Color.new(DARK.red, DARK.green, DARK.blue, 190 * (a**1.5)))
+      end
+    end
+    @bmp = Bitmap.new(Graphics.width, Graphics.height)
+    @bmp.stretch_blt(@bmp.rect, small, small.rect); small.dispose
+    3.times { @bmp.blur }
+    @bmp
+  end
+
+  def close
+    return if !@spr
+    vp = @spr.viewport; @spr.dispose; vp.dispose; @spr = nil
   end
 end
 

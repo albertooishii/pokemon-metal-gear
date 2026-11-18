@@ -10,7 +10,7 @@ def bosque_mew_events
   ev[2] = event(2, "Investigador", 0, 0, [page(through: true)]); ev[3] = event(3, "Investigador", 0, 0, [page(through: true)])
   mx, my = BMP["mew"]; nx, ny = BMP["net"]; (s1x, s1y), (s2x, s2y) = BMP["scientists"]
   ev[4] = event(4, "Recuerdo de Mew", 0, 0, [page, page(trigger: 3, switch: SW_LAB_FOREST, list: cmds {
-    script "p = $game_player; p.transparent = p.through = true; MGFlash.wash(true, 0)"; wait 30   # (y vuelve de blanco solo: fundido.rb)
+    script "p = $game_player; p.transparent = p.through = true"; wait 30   # (vuelve de blanco solo, fundido.rb; la vineta de la vision sigue)
     script "MGScene.show(1, 'Followers/MEW', #{mx}, #{my}, 2)"
     move 1, [[:jump, 0, 0], [:wait, 8], :turn_left, [:jump, 0, 0], [:wait, 8], :turn_right, [:jump, 0, 0]]   # (juega junto al lago)
     say "12 de mayo de 1968. Bosque de los Lagos, al norte de Canadá."

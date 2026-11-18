@@ -3,7 +3,7 @@
 #   - Sala de investigacion: los diarios 1-3 en sus terminales, Ditto salvajes (salvajes.rb) y, en su tanque, un Ditto transformado en Mew:
 #     sale y te sigue (acompanante.rb, MGFollow); si sales de la sala, vuelve a su tanque. Con el, el escaner genetico de la puerta blindada lo
 #     toma por Mew y la abre; ahi se descubre que era un Ditto, que vuelve a su tanque.
-#   - Sala de contencion: el diario 4; al acercarse al tanque de Mew, su vision (en el tono de los recuerdos: su captura en el bosque de
+#   - Sala de contencion: el diario 4; al acercarse al tanque de Mew, su vision (con los bordes de la pantalla oscurecidos, MGVignette: su captura en el bosque de
 #     los lagos, mapa 129, bosque_mew.rb; de vuelta, el investigador tecleando el codigo, "uno, nueve, siete..."; Mewtwo rompiendo su tanque); la consola del codigo (1972) abre el tanque y se combate con Mew (nivel 50).
 #   - La puerta de las megapiedras: solo con Mewtwo en el equipo (posjuego); dentro, la Mewtwonita X y la Y.
 require_relative "evlib"
@@ -120,20 +120,20 @@ def lab_secreto_events
     }),
     page(switch: SW_LAB_MEW, list: cmds { say "El tanque está vacío." })])
   ev[23] = lab_forward(23, mx - 1, my + 1, MEW_EV); ev[24] = lab_forward(24, mx + 1, my + 1, MEW_EV)
-  # la vision de Mew, al acercarse a su tanque (una vez), en el tono de los recuerdos (MGFlash.wash): su captura, en el bosque de los lagos
+  # la vision de Mew, al acercarse a su tanque (una vez), con los bordes de la pantalla oscurecidos (MGVignette), en sus colores: su captura, en el bosque de los lagos
   # (bosque_mew.rb); de vuelta (SW_LAB_BACK, aqui delante del tanque), lo que vio desde el tanque
   cx, cy = LSP["use"]["code"]
   ev[17] = zone_call(17, "Vision de Mew", "!$game_switches[#{SW_LAB_MEW}] && $game_player.y.between?(#{my + 2}, #{my + 4}) && $game_player.x.between?(#{mx - 2}, #{mx + 2})", cmds {
     say "Al acercarse Snake, el Pokémon del tanque abre los ojos."
     script "pbSEPlay('Cries/MEW')"; wait 20
-    script "MGFlash.wash(true, 30)"; wait 34
+    script "MGVignette.set(true)"
     say "Una imagen se le mete a Snake en la cabeza..."
     self_switch "A", true
     script "MGFade.fade_out(white: true, secs: 0.4)"                  # (a blanco, tapando tambien el cambio de mapa)
     switch SW_LAB_FOREST, true; transfer(BOSQUE_MEW, 12, 12, 2, fade: false)
   })
   ev[29] = event(29, "Vuelta de la vision", 0, 0, [page, page(trigger: 3, switch: SW_LAB_BACK, list: cmds {
-    script "MGFlash.wash(true, 0)"; wait 24                           # (y vuelve de blanco solo: fundido.rb)
+    wait 24                                                           # (vuelve de blanco solo, fundido.rb; la vineta sigue)
     script "MGScene.show(#{ACTOR}, 'trainer_SCIENTIST', #{cx}, #{cy}, 8)"; wait 20
     say "Investigador: Código de apertura del tanque del sujeto 151... Uno. Nueve. Siete..."
     script "$game_screen.start_flash(Color.new(255, 255, 255, 255), 16); MGScene.hide(#{ACTOR})"; wait 24
@@ -146,7 +146,7 @@ def lab_secreto_events
     say "¡Mewtwo hace pedazos el cristal de su tanque!"
     script "MGScene.vanish(#{MEWTWO_ACTOR})"
     say "Investigador: ¡Se ha escapado! ¡Que alguien avise a...!"
-    script "MGScene.hide(#{ACTOR}); MGFlash.wash(false, 30)"; wait 32
+    script "MGScene.hide(#{ACTOR}); MGVignette.set(false)"
     say "Mew mira a Snake... y después a la consola de al lado."
     whisper "Snake", "¿Eran sus recuerdos? Lo que vio desde ese tanque..."
     switch SW_LAB_BACK, false; switch SW_LAB_VISION, true
