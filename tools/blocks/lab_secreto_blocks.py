@@ -156,7 +156,8 @@ for x0, y0, x1 in ((6, 25, 5), (10, 25, 10), (21, 25, 22), (25, 25, 23)):       
     pts = [(int(X + (XT - X) * t + 6 * np.sin(t * 3.1)), int(Y + (YT - Y) * t)) for t in np.linspace(0, 1, 40)]
     for (ax, ay) in pts: R(ax, ay, ax + 2, ay + 2, "#262c31"); R(ax, ay, ax + 1, ay + 1, "#4a535b")
 from fr_muebles import bw_paper
-for (px, py), k in (((7 * A + 3, 31 * A + 6), 0), ((12 * A + 9, 30 * A + 4), 3), ((19 * A + 4, 31 * A + 9), 1), ((25 * A + 2, 28 * A + 5), 2), ((16 * A + 6, 26 * A + 9), 3)):
+PAPERS = (((7 * A + 3, 31 * A + 6), 0), ((12 * A + 9, 30 * A + 4), 3), ((19 * A + 4, 31 * A + 9), 1), ((25 * A + 2, 28 * A + 5), 2), ((16 * A + 6, 26 * A + 9), 3))
+for (px, py), k in PAPERS:                                                       # papeles por el suelo (se leen: sus eventos, en su casilla)
     F.obj.alpha_composite(bw_paper(k), (px, py))
 
 # =============================== CONSOLAS, ESCANER Y VITRINAS ===============================
@@ -202,10 +203,11 @@ assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
 USE = {"code": (13, 13), "diary4": (17, 13), "diary1": (5, 31), "diary2": (10, 30), "diary3": (22, 31), "scanner": (17, 23),
        "mew": (10, 13), "ditto": (13, 25), "mega_x": (13, 6), "mega_y": (17, 6)}
 ITEMS = [(3, 32, ":MAXREVIVE"), (28, 32, ":MAXELIXIR"), (17, 42, ":ULTRABALL")]    # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
-for k, c in list(USE.items()) + [(i, (x, y)) for x, y, i in ITEMS]: assert c in seen, f"no se llega a {k} {c}"
+PAPER_CELLS = [(px // A, py // A) for (px, py), _ in PAPERS]
+for k, c in list(USE.items()) + [(i, (x, y)) for x, y, i in ITEMS] + [("papel", c) for c in PAPER_CELLS]: assert c in seen, f"no se llega a {k} {c}"
 n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK)
 json.dump({"exit": [[x, 44] for x in EXIT], "arrive": [EXIT[0], 43], "doors": {k: list(v) for k, v in DOORS.items()},
            "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [13, 23]}, "use": {k: list(v) for k, v in USE.items()},
-           "showcases": [[13, 5], [17, 5]], "zone": [3, 23, 28, 32], "items": [list(i) for i in ITEMS]}, open(OUT + "lab_secreto_points.json", "w"))
+           "showcases": [[13, 5], [17, 5]], "zone": [3, 23, 28, 32], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS]}, open(OUT + "lab_secreto_points.json", "w"))
 Image.open(OUT + "lab_secreto_preview.png").save("work/capturas/lab_secreto_mapa.png")
 print(f"laboratorio secreto: {n} baldosas; {len(WALK)} casillas transitables")
