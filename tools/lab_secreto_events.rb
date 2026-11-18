@@ -112,9 +112,9 @@ def lab_secreto_events
       say "Dentro del tanque flota un Pokémon rosa, pequeño, con una cola larga."
       whisper "Snake", "¿Es el Pokémon del diario...? ¿Mew?"
       script "pbSEPlay('Cries/MEW'); $game_map.events[#{DITTO_EV}].jump(0, 0)"; wait 24   # (da un saltito en el agua)
-      script "$game_screen.start_flash(Color.new(200, 255, 245, 140), 10); MGScene.vanish(#{DITTO_EV}, 0.4)"   # (atraviesa el cristal...)
+      script "MGLab.teleport($game_map.events[#{DITTO_EV}])"           # (se teletransporta, como Mew, fuera del tanque...)
       switch SW_LAB_DITTO, true
-      script "$game_map.refresh; MGFollow.arrive; e = MGFollow.ev; (e.jump(0, 0); MGScene.heart(#{13})) if e"; wait 30   # (...y aparece junto a Snake)
+      script "$game_map.refresh; MGFollow.arrive; e = MGFollow.ev; (e.opacity = 0; MGLab.teleport(e, false); e.jump(0, 0); MGScene.heart(13)) if e"; wait 30   # (...junto a Snake)
       say "Parece que quiere acompañarle."
     }),
     page(switch: SW_LAB_DITTO, list: cmds { say "El tanque está vacío." }),
