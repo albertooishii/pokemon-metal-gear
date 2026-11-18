@@ -23,6 +23,7 @@ from trapdoor import frames as trap_frames
 import horno as hn
 import montacargas as mc
 import barandilla
+from subterraneo import recolor, cap_union, green_light
 
 W, H = 34, 34
 # =============================== PLANO (el aprobado) ===============================
@@ -54,21 +55,6 @@ def cmask(cs):
 # =============================== AGUA (Pokemon Anil, piezas de B/N, recoloreada) ===============================
 # el agua de cueva (con su borde de roca) y la cascada de cueva, en sus formatos de autotile de RMXP: lo que es agua, por su luz, a una rampa
 # de verdes apagados (de lo hondo a la espuma); la roca del borde, al acero azulado de la chapa (como el foso del horno, tools/foso_metal.py)
-ANIL = "referencias/anil/Pokemon Anil v4.14/Graphics/Autotiles/"
-GREEN = [hexc(c) for c in ("#152c26", "#20443a", "#2d5a49", "#43765b", "#679879", "#a0c69d", "#d8ecd0")]
-def ramp(t):
-    t = np.clip(t, 0, 1) * (len(GREEN) - 1); i = np.floor(t).astype(int).clip(0, len(GREEN) - 2); f = (t - i)[..., None]
-    g = np.array(GREEN, float); return (g[i] * (1 - f) + g[i + 1] * f).round()
-def recolor(src, dst, rim=True):
-    a = np.array(Image.open(ANIL + src + ".png").convert("RGBA")); rgb = a[..., :3].astype(float)
-    L = rgb @ np.array([0.3, 0.59, 0.11]); vis = a[..., 3] > 0
-    water = vis & (rgb[..., 2] > rgb[..., 0] + 25) if rim else vis
-    lo, hi = np.percentile(L[water], 1), np.percentile(L[water], 99.5)
-    out = a.copy(); out[..., :3][water] = ramp((L[water] - lo) / max(1, hi - lo))
-    if rim:                                                                     # (el borde, en el acero de la chapa: horno.blue, algo mas oscuro)
-        edge = vis & ~water
-        out[..., :3][edge] = np.clip(np.stack([L[edge] * k + c for k, c in ((0.70, 6), (0.78, 10), (0.88, 16))], -1), 0, 255)
-    Image.fromarray(out).save(OUT + dst + ".png"); return dst
 CUR = recolor("Agua cueva", "Pasaje agua")
 FALLW = recolor("catarataCueva", "Pasaje cascada", rim=False)
 WATER = (15, 0, 0)                                                              # (no se pisa)
@@ -93,19 +79,7 @@ F.face(22, W - 1, 7, "steel", top=False, rows=2)
 # los muros del rellano y del pasillo, de una pieza (fuera, lo oscuro): la tapa en sombra con su canto solo por fuera, asi las esquinas casan;
 # abajo, el muro con el hueco de la puerta del almacen, a ras de los demas
 CAPS = (cells(4, 14, 4, 33) | cells(9, 18, 9, 33) | cells(4, 33, 9, 33) | cells(9, 18, 27, 18) | cells(27, 14, 27, 18)) - {(x, 33) for x in EXIT}
-def cap_union(cs):
-    for x, y in cs:
-        X0, Y0 = x * A, y * A; n = lambda dx, dy: (x + dx, y + dy) in cs
-        R(X0, Y0, X0 + A, Y0 + A, "#2c343a")
-        if not n(-1, 0): R(X0, Y0, X0 + 3, Y0 + A, "#262d33"); R(X0, Y0, X0 + 2, Y0 + A, "#3c464d"); R(X0 + 2, Y0, X0 + 3, Y0 + A, "#5a666e")
-        if not n(1, 0): R(X0 + A - 3, Y0, X0 + A, Y0 + A, "#262d33"); R(X0 + A - 2, Y0, X0 + A, Y0 + A, "#3c464d")
-        if not n(0, -1): R(X0, Y0, X0 + A, Y0 + 3, "#262d33"); R(X0, Y0, X0 + A, Y0 + 2, "#3c464d"); R(X0, Y0 + 2, X0 + A, Y0 + 3, "#5a666e")
-        if not n(0, 1): R(X0, Y0 + A - 3, X0 + A, Y0 + A, "#262d33"); R(X0, Y0 + A - 2, X0 + A, Y0 + A, "#3c464d")
-        for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):                       # (esquinas de dentro: el canto, tambien en el rincon)
-            if n(dx, 0) and n(0, dy) and not n(dx, dy):
-                cx, cy = X0 + (0 if dx < 0 else A - 2), Y0 + (0 if dy < 0 else A - 2); R(cx, cy, cx + 2, cy + 2, "#3c464d")
-    F.blocked |= cs; F.cap_cells |= cs
-cap_union(CAPS)
+cap_union(F, CAPS)
 
 # lamparitas en la pared del fondo, con su luz (las del montacargas), y dos rejillas de ventilacion
 mc.wall_lamps(F, [13 * A + 4, 19 * A + 4, 25 * A + 4, 31 * A + 4], 18)
@@ -184,21 +158,7 @@ barandilla.cast(lambda: F.obj, cmask(LANDING | CORRIDOR | WALKWAY | LEDGE | BRID
 # MGS1: todo el pasaje con una luz verdosa. Como el metal fundido del horno (horno.molten_glow), el agua radiactiva tine de verde lo que tiene
 # cerca (paredes, caras, suelo, barandillas, tubos), mas cuanto mas cerca, en escalones (pixel art, nada borroso); y todo lleva un poco de
 # ese tono. El agua, no: es la fuente
-from scipy import ndimage
-GLOW, AMBIENT = np.array((84, 178, 116), float), np.array((52, 92, 70), float)
-_dist = ndimage.distance_transform_edt(~cmask(RIVER | CASCADE))
-GLOW_F = (np.round(0.28 * np.exp(-_dist / 36) * 12) / 12)[..., None]
-AMB_F = 0.06
-def green(a, X=0, Y=0):                                                         # (a: RGB o RGBA, en su sitio del mapa a partir de X, Y)
-    h_, w_ = a.shape[:2]; f = GLOW_F[Y:Y + h_, X:X + w_]
-    lit = (np.abs(a[..., :3].astype(int) - np.array(hexc("#0b0e12"))).sum(-1) > 6)[..., None]   # (lo negro de fuera, no: alli no hay nada)
-    t = np.clip(a[..., :3] * (1 - f - AMB_F) + GLOW * f + AMBIENT * AMB_F, 0, 255).astype(np.uint8)
-    a[..., :3] = np.where(lit, t, a[..., :3])
-    return a
-green(F.G)
-for name in ("obj", "front", "up", "air"):
-    setattr(F, name, Image.fromarray(green(np.array(getattr(F, name))), "RGBA"))
-F.d = d = ImageDraw.Draw(F.obj)
+green = green_light(F, RIVER | CASCADE); d = F.d
 
 # =============================== TRAMPILLAS (baldosas sueltas: las ponen sus eventos, trampillas.rb) ===============================
 extra_tiles = {}
