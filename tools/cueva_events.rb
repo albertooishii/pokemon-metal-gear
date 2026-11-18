@@ -43,9 +43,9 @@ def cueva_events
   end
   rx, ry = CVP["north"][-1]
   ev[n + 2] = event(n + 2, "Puerta", rx + 1, ry, [page(list: open5), page(switch: SW_CAVE_DOOR5)])   # (su lector)
-  # la del laboratorio secreto del posjuego (Mewtwo; docs/diseno_pendiente.md): de tarjeta como las del B1, de nivel 7, que de momento no
-  # se abre (la hoja y su lector)
-  lab = cmds { if_else("pbMGKeycardLevel >= 7", proc { se "MGS doorbuzz"; say "La puerta no se abre con la tarjeta. Está bloqueada desde dentro." },
+  # la del laboratorio secreto (lab_secreto_events.rb): de tarjeta como las del B1, de nivel 7 (la de Raven): se abre y se entra (la hoja y su lector)
+  ls = JSON.parse(File.read("work/blocks/lab_secreto_points.json"))["arrive"]
+  lab = cmds { if_else("pbMGKeycardLevel >= 7", proc { se "Door enter"; move(n + 3, OPEN_LEAF); door_exit 123, ls[0], ls[1], 8 },
                        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 7." }) }
   lx, ly = CVP["lab_door"]
   ev[n + 3] = event(n + 3, "Puerta", lx, ly, [page(graphic: "door_b1", list: lab)])

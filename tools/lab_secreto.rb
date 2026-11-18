@@ -1,0 +1,4 @@
+# El laboratorio secreto (mapa 123, tileset 67; zona nuestra, tras la puerta de nivel 7 de la Cueva), hecho con bloques
+# (PYTHONPATH=tools/pilfix python3 tools/blocks/lab_secreto_blocks.py). Uso: ruby tools/lab_secreto.rb
+require_relative "blocks/blocks_map"; require_relative "lab_secreto_events"
+build_blocks_map(json: "work/blocks/lab_secreto_blocks.json", tileset_id: 67, map_id: LAB_SECRETO, name: "Secret Lab", bgm: "Muelle", events: lab_secreto_events)
