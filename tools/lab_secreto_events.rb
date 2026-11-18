@@ -45,6 +45,8 @@ LAB_DIARIES = {                                                       # (el auto
                "4 de febrero de 2005. Hoy se ha roto el cristal."]
 }
 
+INK = "<c3=78B0F8,485058>"                                             # (lo escrito en los papeles: azul claro con la sombra del texto normal de
+#                                                                       la caja oscura; el \b de Essentials lleva sombra clara, para cajas claras)
 DIARY_PAGE = "Una página de un diario del laboratorio..."   # (lo primero de cada papel lo dice Snake para si: en pequeno)
 LAB_PAPERS = [                                                        # (los papeles del suelo, en el orden de lab_secreto_blocks.PAPERS)
   ["Una nota a mano...", "«Uno de los Ditto ha copiado a Mew a través del cristal de su tanque. Nadie sabe cómo lo ha aprendido.»"],
@@ -223,8 +225,8 @@ def lab_secreto_events
   end
   # papeles por el suelo (los del tileset, en su casilla): los diarios y dos notas
   LAB_PAPERS.zip(LSP["papers"]).each_with_index do |(lines, (x, y)), i|
-    ev[40 + i] = event(40 + i, "Papel", x, y, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS item open"; whisper "Snake", lines[0]; lines[1..].each { |t| say "\\b#{t}" } })])   # (lo escrito, en azul:
-    #                                                                     el \b de los mensajes de Essentials)   # (con
+    ev[40 + i] = event(40 + i, "Papel", x, y, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS item open"; whisper "Snake", lines[0]; lines[1..].each { |t| say "#{INK}#{t}" } })])   # (lo escrito, en azul:
+    #                                                                     INK)   # (con
     #                                                                     un grafico invisible: sin el, Essentials lo activa al pisarlo, no de frente con A)
   end
   # al entrar en la sala de investigacion, Snake ve el primero y va a leerlo (una vez)
@@ -232,7 +234,7 @@ def lab_secreto_events
   ev[17] = zone_call(17, "Primer papel", "$game_player.y.between?(23, 32)", cmds {
     whisper "Snake", "Hay papeles tirados por el suelo..."
     script "p = $game_player; MGDetour.walk(p, #{fx}, #{fy + 1}, 3); p.turn_up"; wait 10
-    se "MGS item open"; whisper "Snake", LAB_PAPERS[FIRST_PAPER][0]; LAB_PAPERS[FIRST_PAPER][1..].each { |t| say "\\b#{t}" }
+    se "MGS item open"; whisper "Snake", LAB_PAPERS[FIRST_PAPER][0]; LAB_PAPERS[FIRST_PAPER][1..].each { |t| say "#{INK}#{t}" }
     self_switch "A", true
   })
   # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
