@@ -3,11 +3,14 @@
 #   - El pasillo: abajo, la puerta 7 del Pasaje (su hueco): se sale pulsando abajo, delante de la puerta 7 del Pasaje.
 #   - La base: el puente (2F de puentes.rb: Data/mg_bridges.rxdata, de tools/base.rb), los objetos del original (chaff, racion -> Hiperpocion,
 #     municion -> Ultra Ball), salvajes que se ven en vez de su camara (el autor) y, al pie de la escalerilla al nivel medio, la llamada de
-#     Otacon (MGS1, la primera de la base; los textos del juego, cd1_radio.txt, resumidos). La escalerilla, sin uso hasta que exista el nivel medio.
+#     Otacon (MGS1, la primera de la base; los textos del juego, cd1_radio.txt, resumidos); la escalerilla sube al nivel medio.
+#   - El nivel medio (127): el anillo de pasarelas alrededor de REX; la escalerilla del brazo baja a la planta baja; la segunda llamada de Otacon
+#     al pie de la escalerilla de arriba a la derecha; la municion (Ultra Ball) en la mitad de la izquierda. Las de arriba, sin uso hasta que
+#     exista el nivel de arriba.
 require_relative "pasaje_events"
-BASE_PASILLO, BASE = 125, 126
+BASE_PASILLO, BASE, BASE_MEDIO = 125, 126, 127
 BP = JSON.parse(File.read("work/blocks/base_points.json"))
-SW_BASE_OTACON = 239                                                  # la primera llamada de Otacon en la base, hecha
+SW_BASE_OTACON, SW_BASE_OTACON2 = 239, 240                            # la primera y la segunda llamada de Otacon en la base, hechas
 
 def base_pasillo_events
   ev = {}
@@ -43,6 +46,33 @@ def base_events
     say "Snake: Confío en ti."
     script "MGCodec.close"
     switch SW_BASE_OTACON, true; self_switch "A", true
+  })
+  la = BP["medio"]["arrive"]
+  b["ladder"].each_with_index do |(x, y), i|                         # la escalerilla del muro del fondo: sube al nivel medio, al final del brazo
+    ev[11 + i] = event(11 + i, "Escalerilla", x, y - 1, [page(list: cmds { script "MGLadder.climb"; transfer BASE_MEDIO, *la, 8 })])
+  end
+  ev
+end
+
+def base_medio_events
+  m = BP["medio"]
+  lx, ly = BP["base"]["ladder"][0]
+  ev = {}
+  m["down"].each_with_index do |(x, y), i|                           # la escalerilla del brazo: baja a la planta baja, al pie de la del muro
+    ev[1 + i] = event(1 + i, "Escalerilla", x, y, [page(list: cmds { script "$game_temp.mg_ladder = true"; transfer BASE, lx + i, ly, 8 })])
+  end
+  ev[3] = item_ball(3, *m["ammo"], ":ULTRABALL", 2)
+  ox, oy = m["otacon"]
+  ev[10] = zone_call(10, "Llamada de Otacon", "!$game_switches[#{SW_BASE_OTACON2}] && $game_player.y == #{oy} && $game_player.x.between?(#{ox - 1}, #{ox})", cmds {
+    script 'MGCodec.call(:otacon, "141.12")'                          # (MGS1: la segunda de la base, al subir; cd1_radio.txt, resumida)
+    say "Otacon: Snake... soy yo otra vez."
+    say "Snake: ¿Cómo va eso?"
+    say "Otacon: Tirando. Acabo de pasar el tercer nivel de seguridad. Baker era un tipo muy cuidadoso."
+    say "Snake: ¿Crees que entrarás pronto?"
+    say "Otacon: Para mí no hay sistema impenetrable."
+    say "Snake: Bien. Sigue intentándolo."
+    script "MGCodec.close"
+    switch SW_BASE_OTACON2, true; self_switch "A", true
   })
   ev
 end
