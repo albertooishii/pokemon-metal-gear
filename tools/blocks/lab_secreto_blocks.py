@@ -225,7 +225,7 @@ M2_SWAPS = {f"m2_{x}_{y}": (x, y, _whole[y * A:(y + 1) * A, x * A:(x + 1) * A]) 
 n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK, swaps=M2_SWAPS)
 json.dump({"exit": [[x, 41] for x in EXIT], "arrive": [EXIT[0], 40], "doors": {k: list(v) for k, v in DOORS.items()},
            "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 20], "clones": [[x + 1, 20] for x in INV_TANKS]}, "use": {k: list(v) for k, v in USE.items()},
-           "showcases": [[13, 5], [17, 5]], "zone": [3, 20, 28, 29], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
+           "showcases": [[13, 5], [17, 5]], "zone": [3, 20, 28, 29], "airlock": [14, 35], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
            "consoles": {k: list(v) for k, v in CONSOLES.items()},
            "m2_cells": [[x, y] for x, y, _ in M2_SWAPS.values()]}, open(OUT + "lab_secreto_points.json", "w"))
 Image.open(OUT + "lab_secreto_preview.png").save("work/capturas/lab_secreto_mapa.png")

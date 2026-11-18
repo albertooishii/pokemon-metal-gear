@@ -154,11 +154,13 @@ class Scene_Map
   end
 end
 
-# Las camaras estancas del B2 (la del ascensor y la de Hal): al entrar Snake se cierran sus puertas, se pone entre las maquinas de
+# Las camaras estancas del B2 (la del ascensor y la de Hal) y la esclusa del laboratorio secreto: al entrar Snake se cierran sus puertas, se pone entre las maquinas de
 # descontaminacion, que le echan vapor (MGPuffs) desde su reja hacia el paso, y se vuelven a abrir (el evento de cada una, almacen_b2_events.rb)
 module MGDecon
   ROOMS = { 95 => [[[27, 17, 32, 21], [[27, 17], [31, 17]]],               # mapa => [[sala x0, y0, x1, y1], maquinas (x, y de su base de 2x2)]...
-                   [[48, 42, 53, 46], [[48, 42], [52, 42]]]] }
+                   [[48, 42, 53, 46], [[48, 42], [52, 42]]]],
+            123 => [[[14, 34, 17, 37], [[11, 34], [18, 34]]]] }             # (la esclusa del laboratorio secreto: sus dos postes con boquillas,
+  #                                                                           como si fueran la reja de una maquina: el vapor sale de ellos)
   module_function
 
   def room                                                               # (la de Snake)

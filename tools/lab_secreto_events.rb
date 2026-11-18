@@ -16,7 +16,7 @@ CUEVA_ID = 98
 CVP_LAB = JSON.parse(File.read("work/blocks/cueva_points.json"))["lab_door"]   # (la puerta de nivel 7 de la Cueva: se vuelve delante de ella)
 SW_LAB_DITTO, SW_LAB_SCAN, SW_LAB_VISION, SW_LAB_MEGA = 242, 243, 244, 246   # (el de Mew atrapado, 245: MGLab::SW_MEW)
 SW_LAB_MEW = 245
-SW_LAB_FOREST, SW_LAB_BACK = 247, 248                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
+SW_LAB_FOREST, SW_LAB_BACK, SW_LAB_AIRLOCK = 247, 248, 249                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
 BOSQUE_MEW = 129
 DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR, MEWTWO_OUT, LIQUID_ACTOR, MEWTWO_SCAN = 11, 16, 18, 19, 34, 35, 36
 LSX = JSON.parse(File.read("work/blocks/lab_secreto_blocks.json"))["extra"]
@@ -281,6 +281,26 @@ def lab_secreto_events
     se "MGS item open"; whisper "Snake", LAB_PAPERS[FIRST_PAPER][0]; LAB_PAPERS[FIRST_PAPER][1..].each { |t| say "#{INK}#{t}" }
     self_switch "A", true
   })
+  # la esclusa del pasillo de entrada (como las camaras estancas del B2, MGDecon): la puerta de la sala de investigacion, cerrada; al pisar
+  # la rejilla entre los postes, Snake se pone en medio, le echan vapor y se abre. Al volver hacia la Cueva, se cierra detras de el
+  ix, iy = LSP["doors"]["inv"]
+  %w[door_b1_l door_b1_r].each_with_index do |g, i|
+    ev[37 + i] = event(37 + i, "Puerta", ix + i, iy, [page(graphic: g, dir: 2, list: cmds { whisper "Snake", "Cerrada... Primero, la esclusa." }),
+                                                     page(graphic: g, dir: 8, switch: SW_LAB_AIRLOCK, through: true)])
+  end
+  gx0, gy = LSP["airlock"]
+  ev[39] = event(39, "Esclusa", 0, 0, [
+    page(trigger: 4, list: cmds { if_script("$game_player.x.between?(#{gx0}, #{gx0 + 3}) && $game_player.y == #{gy}") { self_switch "A", true } }),
+    page(self_sw: "A", trigger: 3, list: cmds {
+      script "MGDecon.center"; wait 10
+      se "Door enter", 60; script "MGDecon.spray"
+      wait 80
+      se "Door enter"; move_nowait 37, OPEN_LEAF; move 38, OPEN_LEAF
+      switch SW_LAB_AIRLOCK, true; self_switch "A", false
+    }),
+    page(switch: SW_LAB_AIRLOCK, trigger: 4, list: cmds {
+      if_script("$game_player.y > #{gy + 1}") { se "Door exit"; move_nowait 37, CLOSE_LEAF; move 38, CLOSE_LEAF; switch SW_LAB_AIRLOCK, false }
+    })])
   # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
   LSP["items"].each_with_index { |(x, y, item), i| ev[30 + i] = item_ball(30 + i, x, y, item) }
   ev
