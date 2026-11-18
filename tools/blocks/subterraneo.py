@@ -45,13 +45,14 @@ def cap_union(F, cs):
     F.blocked |= cs; F.cap_cells |= cs
 
 GLOW, AMBIENT, AMB_F = np.array((84, 178, 116), float), np.array((52, 92, 70), float), 0.06
-def green_light(F, water):
-    """tine F (su suelo y sus capas) con la luz del agua de las casillas water; devuelve green(a, X, Y), para tenir igual baldosas sueltas
-    (a: RGB o RGBA, en su sitio del mapa a partir de X, Y px)"""
+def green_light(F, water, plain=()):
+    """tine F (su suelo y sus capas) con la luz del agua de las casillas water (las de plain, solo con el tono de toda la zona: las tapas de los
+    muros, que miran hacia arriba); devuelve green(a, X, Y), para tenir igual baldosas sueltas (a: RGB o RGBA, en su sitio a partir de X, Y px)"""
     from scipy import ndimage
     m = np.zeros((F.AH, F.AW), bool)
     for x, y in water: m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
-    glow_f = (np.round(0.28 * np.exp(-ndimage.distance_transform_edt(~m) / 36) * 12) / 12)[..., None]
+    glow_f = (np.round(0.28 * np.exp(-ndimage.distance_transform_edt(~m) / 36) * 12) / 12)[..., None] if m.any() else np.zeros((F.AH, F.AW, 1))
+    for x, y in plain: glow_f[y * A:(y + 1) * A, x * A:(x + 1) * A] = 0
     void = np.array(hexc("#0b0e12"))
     def green(a, X=0, Y=0):
         h_, w_ = a.shape[:2]; f = glow_f[Y:Y + h_, X:X + w_]
