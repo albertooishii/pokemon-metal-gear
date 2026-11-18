@@ -586,7 +586,10 @@ class Floor:
                     layers[2][y - y0][x] = add(UP[y * A:(y + 1) * A, x * A:(x + 1) * A], (self.up_bits.get((x, y), 0), self.deck_pri(x, y) if (x, y) in self.decks else 0, BRIDGE))   # por abajo, muro
                     if (x, y) not in self.under and (x, y) not in self.autos: layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], (15, 0, 0))
                 t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
-                if t[..., 3].any(): layers[1][y - y0][x] = add(t, (0, 1, 0))     # barandilla delantera del 2F: tapa a quien va por ella
+                if t[..., 3].any():                                             # barandilla delantera del 2F: tapa a quien va por ella
+                    a_ = AIR[y * A:(y + 1) * A, x * A:(x + 1) * A]              # (con algo en el aire encima, juntos y con la prioridad del aire)
+                    layers[1][y - y0][x] = add(np.asarray(Image.alpha_composite(Image.fromarray(np.ascontiguousarray(t)), Image.fromarray(np.ascontiguousarray(a_)))), (0, 5, 0)) \
+                        if a_[..., 3].any() and (x, y) not in self.grass else add(t, (0, 1, 0))
         extra = {**{k: add(t, (15, 0, 0)) for k, t in (extra_tiles or {}).items()}, **(extra or {})}   # baldosas sueltas (las pone un evento)
         extra.update({k: add(np.asarray(t), (self.up_bits.get((x, y), 0), 0, BRIDGE) if (x, y) in self.upper else obj_attr(x, y))   # (en el 2F,
                       for k, (x, y, t) in (swaps or {}).items()})                                                                  #   su rejilla)

@@ -25,18 +25,26 @@ import barandilla
 from subterraneo import recolor, cap_union, green_light
 
 FLOOR = hn.blue(hn.FLOOR)                                                       # la chapa con tornillos, en acero azulado (el montacargas, el Pasaje)
-# REX (provisional: el andador nuestro de frente y desde arriba, tools/rex_mapa.py; el autor: "ya puliremos los disenos"), el mismo dibujo en
-# los tres niveles: de pie en su plataforma (planta baja) y, en los de arriba, en su hueco, por debajo de las pasarelas
+# REX (provisional: el andador nuestro de frente y desde arriba, tools/rex_mapa.py; el autor: "ya puliremos los disenos"), grande, el mismo
+# dibujo en los tres niveles, atravesandolos: de pie en su plataforma (planta baja; el casco se sale por arriba), el casco en el hueco del
+# nivel medio (las patas bajan a lo oscuro) y lo alto bajo el paso del nivel de arriba; cuanto mas arriba el nivel, mas abajo en la pantalla
 REX_IMG = np.asarray(Image.open(OUT + "rex_mapa.png").convert("RGBA"))
-def rex_into(dst, cx, y0):
-    """REX en dst (el suelo RGB de un mapa, o una capa RGBA), centrado en cx (px) y con su borde de arriba en y0 (px); recortado al mapa"""
+VOID = np.array((11, 14, 18))                                                   # (lo oscuro de debajo de las pasarelas)
+def rex_into(dst, cx, y0, fade=None, clip=None):
+    """REX en dst (el suelo RGB de un mapa, o una capa RGBA), centrado en cx (px) y con su borde de arriba en y0 (px); recortado al mapa.
+    fade (ya, yb): de ya a yb se pierde en lo oscuro (lo que baja a otro nivel); clip (ya, yb): solo esas filas del mapa"""
     h, w = REX_IMG.shape[:2]; x0 = cx - w // 2
-    sy0, sx0 = max(0, -y0), max(0, -x0)
-    ey, ex = min(h, dst.shape[0] - y0), min(w, dst.shape[1] - x0)
-    src = REX_IMG[sy0:ey, sx0:ex]; al = src[..., 3:4] / 255.0
+    ya, yb = clip or (0, dst.shape[0])
+    sy0, sx0 = max(0, ya - y0), max(0, -x0)
+    ey, ex = min(h, yb - y0), min(w, dst.shape[1] - x0)
+    if ey <= sy0: return
+    src = REX_IMG[sy0:ey, sx0:ex].astype(float); al = src[..., 3:4] / 255.0
+    if fade:
+        f = np.clip((np.arange(y0 + sy0, y0 + ey) - fade[0]) / (fade[1] - fade[0]), 0, 1)[:, None, None]
+        src[..., :3] = src[..., :3] * (1 - f) + VOID * f
     reg = dst[y0 + sy0:y0 + ey, x0 + sx0:x0 + ex]
     reg[..., :3] = (src[..., :3] * al + reg[..., :3] * (1 - al)).astype(np.uint8)
-    if dst.shape[2] == 4: reg[..., 3] = np.maximum(reg[..., 3], src[..., 3])
+    if dst.shape[2] == 4: reg[..., 3] = np.maximum(reg[..., 3], src[..., 3]).astype(np.uint8)
 
 def cmask(F, cs):
     m = np.zeros((F.AH, F.AW), bool)
@@ -113,7 +121,8 @@ mc.wall_lamps(F, [2 * A + 4, 14 * A + 4, 21 * A + 4, 29 * A + 4, 40 * A + 4], 12
 # la plataforma: sus marcas (el sitio de REX, la franja de aviso del borde) y su cara de paneles con la franja de chevrones (capturas 2, 4, 10)
 X0, X1 = PLAT[0] * A, (PLAT[1] + 1) * A
 d = F.d
-d.ellipse((15 * A, 3 * A + 8, 29 * A, 10 * A - 6), outline=C("#b9c6c9"), width=2)  # el circulo pintado donde va REX (el del recuerdo)
+_g = Image.fromarray(F.G); ImageDraw.Draw(_g).ellipse((13 * A, 3 * A + 8, 31 * A, 10 * A - 6), outline=hexc("#b9c6c9"), width=2)   # el circulo
+F.G = np.array(_g)                                                              #   pintado donde va REX (el del recuerdo), en el suelo: no tapa a nadie
 for xx in range(X0, X1):
     for k_ in range(4): d.point((xx, 10 * A - 5 + k_), fill=C("#c9a94a" if ((xx + k_) // 4) % 2 == 0 else "#2a2e2c"))
 F.face(PLAT[0], PLAT[1], 12, "steel", top=False, rows=3)
@@ -186,7 +195,14 @@ for xx in range(LADDER[0] * A + 2, (LADDER[1] + 1) * A - 2):
     for k_ in range(3): F.d.point((xx, 3 * A - 3 + k_), fill=C("#c9a94a" if ((xx + k_) // 3) % 2 == 0 else "#2a2e2c"))
 floor_lights(F, [(6 * A + 2, 8 * A, True), (6 * A + 2, 11 * A, True), (16 * A, 14 * A + 10, False), (31 * A, 14 * A + 10, False),
                  (37 * A + 2, 7 * A, True), (37 * A + 2, 11 * A, True)])
-_o = np.array(F.obj); rex_into(_o, 22 * A, 10 * A - 2 - REX_IMG.shape[0]); F.obj = Image.fromarray(_o); F.d = ImageDraw.Draw(F.obj)   # (sus pies, en el circulo)
+# REX, de pie en el circulo (el casco se sale por arriba): se bloquean sus pies; lo de encima tapa a quien pasa por detras (Floor.rise)
+REX_FEET = cells(16, 7, 27, 9)
+for fx0, fx1 in ((269, 344), (355, 431)): F.shadow(fx0, 10 * A - 10, fx1, h=5)   # (la sombra de sus pies en el suelo)
+_o = np.array(F.obj); _b = _o.copy(); rex_into(_o, 22 * A, 10 * A - 2 - REX_IMG.shape[0]); F.obj = Image.fromarray(_o); F.d = ImageDraw.Draw(F.obj)
+F.blocked |= REX_FEET
+for x in range(W):
+    for y in range(7):
+        if (_o[y * A:(y + 1) * A, x * A:(x + 1) * A] != _b[y * A:(y + 1) * A, x * A:(x + 1) * A]).any(): F.pri[(x, y)] = max(F.pri.get((x, y), 0), min(5, 7 - y))
 green = green_light(F, WATER, plain=CAPS)
 
 # =============================== COMPROBAR Y GUARDAR ===============================
@@ -294,7 +310,10 @@ for lx0, lx1 in LEGS:
         R(LX0_ + 6, y0_, LX1_ - 6, y0_ + 2, RU[2])
     M.blocked |= cells(lx0, 0, lx1, MH - 1)
 # las pasarelas: la chapa con su borde amarillo (capturas 14, 15) y, por debajo, su canto y sus soportes que se pierden en lo oscuro
-rex_into(M.G, 22 * A, 4 * A)                                                     # (en su hueco, por debajo de las pasarelas)
+REX_M = 50                                                                      # (el casco en el hueco, por debajo de las pasarelas de delante; las
+rex_into(M.G, 22 * A, REX_M, fade=(14 * A, 19 * A))                             #   patas, a lo oscuro)
+_a = np.array(M.air); rex_into(_a, 22 * A, REX_M, clip=(0, 6 * A)); M.air = Image.fromarray(_a)   # (lo que sube por encima del hueco tapa las
+#                                                                                 pasarelas de detras, y a quien va por ellas)
 M.paint(M_WALK, FLOOR)
 M.obj.paste((0, 0, 0, 0), (33 * A, 9 * A, 35 * A, 11 * A))                      # (el brazo, por delante de la pata)
 M.blocked -= M_WALK
@@ -378,7 +397,7 @@ glow = np.zeros((U2.AH, U2.AW, 4), np.uint8); glow[..., :3] = (120, 230, 160); g
 U2.obj.alpha_composite(Image.fromarray(glow, "RGBA")); U2.d = ImageDraw.Draw(U2.obj)
 U2.blocked |= U_CTRL - U_WALK
 # las pasarelas, como las del nivel medio: chapa con su borde amarillo, su canto y sus soportes
-rex_into(U2.G, 22 * A, 4 * A)                                                    # (bajo el paso por encima de REX)
+rex_into(U2.G, 22 * A, 80, fade=(12 * A, 17 * A))                              # (lo alto, bajo el paso por encima de REX y las bajadas)
 U2.paint(U_WALK, FLOOR)
 for x, y in U_WALK:
     X0_, Y0_ = x * A, y * A
