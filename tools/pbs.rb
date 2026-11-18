@@ -354,6 +354,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   BattleBack = montacargas
   MapPosition = 0,12,4
+  #-------------------------------
+  [123]   # Secret Lab (el laboratorio secreto de Mew, tras la puerta de nivel 7 de la Cueva: tools/lab_secreto.rb; el fondo, el del laboratorio del B2)
+  Name = Laboratorio secreto
+  Outdoor = false
+  ShowArea = true
+  BattleBack = b2
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -868,6 +875,10 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       15,TOXICROAK,40,42
       10,SWALOT,40,42
       5,TOXAPEX,42
+  #-------------------------------
+  [123] # Secret Lab (los clones fallidos de Mew: Ditto, solo en la sala de investigacion, MGWild::ZONES; se ven por el mapa)
+  Cave,8
+      100,DITTO,38,41
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas

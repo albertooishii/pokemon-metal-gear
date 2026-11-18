@@ -201,10 +201,11 @@ while todo:
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
 USE = {"code": (13, 13), "diary4": (17, 13), "diary1": (5, 31), "diary2": (10, 30), "diary3": (22, 31), "scanner": (17, 23),
        "mew": (10, 13), "ditto": (13, 25), "mega_x": (13, 6), "mega_y": (17, 6)}
-for k, c in USE.items(): assert c in seen, f"no se llega a {k} {c}"
+ITEMS = [(3, 32, ":MAXREVIVE"), (28, 32, ":MAXELIXIR"), (17, 42, ":ULTRABALL")]    # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
+for k, c in list(USE.items()) + [(i, (x, y)) for x, y, i in ITEMS]: assert c in seen, f"no se llega a {k} {c}"
 n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK)
 json.dump({"exit": [[x, 44] for x in EXIT], "arrive": [EXIT[0], 43], "doors": {k: list(v) for k, v in DOORS.items()},
            "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [13, 23]}, "use": {k: list(v) for k, v in USE.items()},
-           "showcases": [[13, 5], [17, 5]], "zone": [3, 23, 28, 32]}, open(OUT + "lab_secreto_points.json", "w"))
+           "showcases": [[13, 5], [17, 5]], "zone": [3, 23, 28, 32], "items": [list(i) for i in ITEMS]}, open(OUT + "lab_secreto_points.json", "w"))
 Image.open(OUT + "lab_secreto_preview.png").save("work/capturas/lab_secreto_mapa.png")
 print(f"laboratorio secreto: {n} baldosas; {len(WALK)} casillas transitables")

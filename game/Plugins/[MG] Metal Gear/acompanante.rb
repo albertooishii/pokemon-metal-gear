@@ -50,7 +50,7 @@ module MGFollowStare
   def update
     e = MGFollow.ev
     p = $game_player
-    return reset(e) if !e || p.moving? || !looking?(p, e)
+    return reset(e) if !e || !e.character_name.start_with?("meryl") || p.moving? || !looking?(p, e)   # (solo Meryl: no el Ditto del laboratorio)
     return if pbMapInterpreterRunning? || $game_temp.message_window_showing
     @t ||= System.uptime; @k ||= 0
     secs, line, blush = LINES[@k]

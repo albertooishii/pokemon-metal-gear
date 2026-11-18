@@ -438,3 +438,7 @@ Cave,8
     15,TOXICROAK,40,42
     10,SWALOT,40,42
     5,TOXAPEX,42
+#-------------------------------
+[123] # Secret Lab (los clones fallidos de Mew: Ditto, solo en la sala de investigacion, MGWild::ZONES; se ven por el mapa)
+Cave,8
+    100,DITTO,38,41

@@ -740,3 +740,10 @@ Outdoor = false
 ShowArea = false
 BattleBack = montacargas
 MapPosition = 0,12,4
+#-------------------------------
+[123]   # Secret Lab (el laboratorio secreto de Mew, tras la puerta de nivel 7 de la Cueva: tools/lab_secreto.rb; el fondo, el del laboratorio del B2)
+Name = Laboratorio secreto
+Outdoor = false
+ShowArea = true
+BattleBack = b2
+MapPosition = 0,12,4

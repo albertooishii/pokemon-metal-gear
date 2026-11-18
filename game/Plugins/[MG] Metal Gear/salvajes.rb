@@ -7,11 +7,12 @@ module MGWild
             110 => ->(_x, _y) { !MGWolfHunt.active? },                        #   sin la sala de Ocelot: como la sala de un lider; el campo
             115 => ->(_x, _y) { $PokemonGlobal.bridge == 0 },                 #   nevado, no mientras se caza a Wolf; el alto horno, solo en
             118 => ->(_x, _y) { false },                                      #   el suelo, no en las pasarelas; el pozo del montacargas y su
-            120 => ->(_x, _y) { false } }                                     #   piso 3, nunca asi: sus cuervos llegan volando, MGCargo.crows)
+            120 => ->(_x, _y) { false },                                      #   piso 3, nunca asi: sus cuervos llegan volando, MGCargo.crows;
+            123 => ->(_x, y) { y.between?(23, 32) } }                         #   el laboratorio secreto, solo en la sala de investigacion: los Ditto)
   def self.allowed? = (z = ZONES[$game_map.map_id]).nil? || z.call($game_player.x, $game_player.y)
 
-  VISIBLE = [82, 83, 87, 98, 106, 108, 109, 115, 124, 126]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva; los pisos, la planta
-                                                                             #   baja y el pasillo de la Torre B; el alto horno; el Pasaje subterraneo y la base de REX)
+  VISIBLE = [82, 83, 87, 98, 106, 108, 109, 115, 123, 124, 126]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva; los pisos, la planta
+                                                                             #   baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX)
   def self.visible? = VISIBLE.include?($game_map.map_id)
 
   FORMS = { 110 => { VULPIX: 1 } }                                           # mapa => especies que salen en otra forma (el campo nevado:
