@@ -22,6 +22,8 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
   tilesets[tileset_id] = ts
   rx_save("#{d}/Tilesets.rxdata", tilesets)
   data = Array.new(w * h * 3, 0)
+  joins = (j["autotile_join"] || {}).to_h { |a, bs| [-2 - autos.index(a), bs.map { |b| -2 - autos.index(b) }] }   # (un autotile que sigue sin borde
+  #                                                                  junto a otros: el rio, bajo la cascada que cae en el)
   j["layers"].each_with_index do |layer, l|
     h.times do |y|
       w.times do |x|
@@ -29,7 +31,10 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
         data[x + y * w + l * w * h] =
           if v >= 0 then 384 + v
           elsif v <= -2                                            # autotile: patron segun los vecinos con el mismo autotile
-            same = ->(dx, dy) { (0...w).cover?(x + dx) && (0...h).cover?(y + dy) && layer[y + dy][x + dx] == v }
+            same = lambda do |dx, dy|                                 # (fuera del mapa, sigue: el agua que sale del mapa, sin borde)
+              next true unless (0...w).cover?(x + dx) && (0...h).cover?(y + dy)
+              lv = layer[y + dy][x + dx]; lv == v || (joins[v] || []).include?(lv)
+            end
             48 * (-1 - v) + autotile_pattern(same)
           else 0
           end
