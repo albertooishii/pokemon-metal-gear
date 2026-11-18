@@ -168,9 +168,10 @@ for x0, y0, x1 in ((6, 22, 5), (11, 22, 10), (20, 22, 22), (25, 22, 23)):       
     pts = [(int(X + (XT - X) * t + 6 * np.sin(t * 3.1)), int(Y + (YT - Y) * t)) for t in np.linspace(0, 1, 40)]
     for (ax, ay) in pts: R(ax, ay, ax + 2, ay + 2, "#262c31"); R(ax, ay, ax + 1, ay + 1, "#4a535b")
 from fr_muebles import bw_paper
-PAPERS = [(7, 28, 0, 1), (12, 27, 3, -1), (19, 28, 1, 0), (25, 25, 2, 1), (16, 23, 3, 0), (15, 15, 0, -1)]   # papeles por el suelo (casilla, su dibujo y
-for x, y, k, j in PAPERS:                                                         #   un poco de desorden): cada uno dentro de su casilla, la de su
-    pp = bw_paper(k); F.obj.alpha_composite(pp, (x * A + (A - pp.width) // 2 + j, y * A + max(0, (A - pp.height) // 2) - j))   #   evento (se lee)
+PAPERS = [(7, 28, 0, 1), (12, 27, "diario", 0), (19, 28, 1, 0), (25, 25, 2, 1), (16, 23, 3, 0), (15, 15, 0, -1)]   # papeles por el suelo (casilla, su
+for x, y, k, j in PAPERS:                                                         #   dibujo y un poco de desorden): cada uno dentro de su casilla, la de
+    pp = Image.open(OUT + "cuaderno.png").convert("RGBA") if k == "diario" else bw_paper(k)   #   su evento (se lee); el diario, abierto (tools/cuaderno_lab.py, B)
+    F.obj.alpha_composite(pp, (x * A + (A - pp.width) // 2 + j, y * A + max(0, (A - pp.height) // 2) - j))
 
 # =============================== CONSOLAS, ESCANER Y VITRINAS ===============================
 CONSOLES = {"code": (13, 11, 2), "diary4": (17, 11, 2), "diary1": (4, 26, 3), "diary3": (21, 26, 3), "diary2": (10, 25, 2)}   # (x, y, ancho): la del
