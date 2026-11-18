@@ -147,18 +147,18 @@ for _ in range(26):                                                             
     cx, cy = int(r.integers(19 * A, 25 * A)), int(r.integers(13 * A, 15 * A + 8))
     R(cx, cy, cx + 3, cy + 2, "#b9dbe6"); R(cx, cy + 2, cx + 3, cy + 3, "#5f8294")
 R(20 * A, 13 * A + 2, 23 * A, 13 * A + 10, (120, 170, 160, 60))                  # el charco de lo que habia dentro
-INV_TANKS = [(5, False), (9, False), (20, False), (24, False)]                  # sala de investigacion: rotos, y entero el del Ditto
-for x, _ in INV_TANKS: tank(x, 23, 2, 2, 20 * A + 5, broken=True)
-DITTO_TANK = tank(13, 23, 2, 2, 20 * A + 5)
+INV_TANKS = [4, 8, 19, 23]                                                      # sala de investigacion: rotos, y entero el del Ditto (grandes, como
+for x in INV_TANKS: tank(x, 23, 3, 3, 20 * A + 5, broken=True)                  #   los de la sala de contencion: el autor)
+DITTO_TANK = tank(12, 23, 3, 3, 20 * A + 5)
 
-for x0, y0, x1 in ((6, 25, 5), (10, 25, 10), (21, 25, 22), (25, 25, 23)):        # cables por el suelo, de los tanques rotos a las terminales (sueltos, curvos)
+for x0, y0, x1 in ((5, 25, 5), (9, 25, 10), (20, 25, 22), (24, 25, 23)):        # cables por el suelo, de los tanques rotos a las terminales (sueltos, curvos)
     X, Y = x0 * A + 8, y0 * A + 2; XT = x1 * A + 8; YT = (29 if x1 in (5, 22, 23) else 28) * A - 6
     pts = [(int(X + (XT - X) * t + 6 * np.sin(t * 3.1)), int(Y + (YT - Y) * t)) for t in np.linspace(0, 1, 40)]
     for (ax, ay) in pts: R(ax, ay, ax + 2, ay + 2, "#262c31"); R(ax, ay, ax + 1, ay + 1, "#4a535b")
 from fr_muebles import bw_paper
-PAPERS = (((7 * A + 3, 31 * A + 6), 0), ((12 * A + 9, 30 * A + 4), 3), ((19 * A + 4, 31 * A + 9), 1), ((25 * A + 2, 28 * A + 5), 2), ((16 * A + 6, 26 * A + 9), 3))
-for (px, py), k in PAPERS:                                                       # papeles por el suelo (se leen: sus eventos, en su casilla)
-    F.obj.alpha_composite(bw_paper(k), (px, py))
+PAPERS = [(7, 31, 0, 1), (12, 30, 3, -1), (19, 31, 1, 0), (25, 28, 2, 1), (16, 26, 3, 0), (15, 15, 0, -1)]   # papeles por el suelo (casilla, su dibujo y
+for x, y, k, j in PAPERS:                                                         #   un poco de desorden): cada uno dentro de su casilla, la de su
+    pp = bw_paper(k); F.obj.alpha_composite(pp, (x * A + (A - pp.width) // 2 + j, y * A + max(0, (A - pp.height) // 2) - j))   #   evento (se lee)
 
 # =============================== CONSOLAS, ESCANER Y VITRINAS ===============================
 Room.console(F, 13, 11, 2, "down")                                              # la del codigo del tanque (junto a el)
@@ -203,7 +203,7 @@ assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
 USE = {"code": (13, 13), "diary4": (17, 13), "diary1": (5, 31), "diary2": (10, 30), "diary3": (22, 31), "scanner": (17, 23),
        "mew": (10, 13), "ditto": (13, 25), "mega_x": (13, 6), "mega_y": (17, 6)}
 ITEMS = [(3, 32, ":MAXREVIVE"), (28, 32, ":MAXELIXIR"), (17, 42, ":ULTRABALL")]    # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
-PAPER_CELLS = [(px // A, py // A) for (px, py), _ in PAPERS]
+PAPER_CELLS = [(x, y) for x, y, _, _ in PAPERS]
 for k, c in list(USE.items()) + [(i, (x, y)) for x, y, i in ITEMS] + [("papel", c) for c in PAPER_CELLS]: assert c in seen, f"no se llega a {k} {c}"
 n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK)
 json.dump({"exit": [[x, 44] for x in EXIT], "arrive": [EXIT[0], 43], "doors": {k: list(v) for k, v in DOORS.items()},

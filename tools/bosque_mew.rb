@@ -14,15 +14,14 @@ def bosque_mew_events
     script "MGScene.show(1, 'Followers/MEW', #{mx}, #{my}, 2)"
     move 1, [[:jump, 0, 0], [:wait, 8], :turn_left, [:jump, 0, 0], [:wait, 8], :turn_right, [:jump, 0, 0]]   # (juega junto al lago)
     say "12 de mayo de 1968. Bosque de los Lagos, al norte de Canadá."
-    script "MGScene.show(2, 'trainer_SCIENTIST', #{s1x}, #{s1y}, 6); MGScene.show(3, 'trainer_SCIENTIST', #{s2x}, #{s2y}, 6)"
+    script "MGScene.show(2, 'cientifico_bw', #{s1x}, #{s1y}, 6); MGScene.show(3, 'cientifica_bw', #{s2x}, #{s2y}, 6)"
     script "MGScene.walk(2, #{nx - 2}, #{ny}, 6); MGScene.walk(3, #{nx - 2}, #{ny + 1}, 6)"
     say "Investigador: ...Ahí está. Tres años detrás de él y por fin lo tenemos delante."
     script "MGScene.walk(1, #{nx}, #{ny}, 4); MGScene.heart(1)"; wait 30   # (se acerca, curioso)
     say "Investigador: Míralo... Juega con nosotros. No tiene ni idea de para qué hemos venido."
-    say "Investigador: Lo siento, pequeño. Te necesitamos."
-    script "pbSEPlay('Battle throw')"; wait 12
-    script "$game_screen.start_flash(Color.new(255, 255, 255, 220), 12); pbSEPlay('Battle recall'); MGScene.hide(1)"; wait 20
-    script "pbSEPlay('Battle ball shake')"; wait 30; script "pbSEPlay('Battle ball shake')"; wait 30; script "pbSEPlay('Battle ball drop')"; wait 30
+    say "Investigadora: Lo siento, pequeño. Te necesitamos."
+    move 3, [:right]                                                    # (ella, un paso al frente, y lanza)
+    script "MGLab.throw_ball($game_map.events[3], $game_map.events[1])"   # (la Master Ball: vuela, se lo traga, tres sacudidas y atrapado)
     say "Investigador: Sujeto 151... capturado."
     script "MGFade.fade_out(white: true, secs: 0.4)"                    # (a blanco: de vuelta al laboratorio, a lo que vio desde su tanque)
     script "p = $game_player; p.transparent = p.through = false; MGScene.hide(2); MGScene.hide(3)"

@@ -5,6 +5,9 @@
 #   MGLab.battle  -> el combate con Mew (nivel 50, sin huida): si se atrapa, su interruptor (SW_MEW: el tanque, vacio); si se le
 #                    debilita sin atraparlo, vuelve a su tanque (se puede volver a intentar)
 #   MGLab.mewtwo? -> Mewtwo en el equipo (la puerta de las megapiedras)
+#   MGLab.scan(ev)  -> el escaner genetico lee a ev: una franja de luz verde que le recorre de arriba abajo y vuelve, y el, tenido de verde
+#   MGLab.throw_ball(from, to, ball) -> from lanza una Poke Ball (la de los combates: Graphics/Battle animations/ball_<ball>) a to: vuela en
+#                    arco girando, se abre con un destello y se lo traga, cae, se mueve tres veces y queda cerrada (la vision de Mew)
 #===============================================================================
 module MGLab
   CODE, SW_MEW = 1972, 245
@@ -23,4 +26,70 @@ module MGLab
   end
 
   def mewtwo? = $player.party.any? { |pk| pk.isSpecies?(:MEWTWO) }
+
+  # (un viewport sobre el mapa y la vineta, bajo los textos; la animacion, fotograma a fotograma: k de 0 a 1 en secs)
+  def overlay = (vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 151; vp)
+  def tween(secs)
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / secs, 1].min
+      yield k
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if k >= 1
+    end
+  end
+  def pause(secs) = tween(secs) { |_k| }
+
+  def scan(ev)
+    vp = overlay; beam = Sprite.new(vp); glow = Sprite.new(vp)
+    beam.bitmap = Bitmap.new(44, 2); beam.bitmap.fill_rect(0, 0, 44, 2, Color.new(150, 255, 180, 230))
+    glow.bitmap = Bitmap.new(52, 10)
+    5.times { |i| glow.bitmap.fill_rect(i, i, 52 - (2 * i), 10 - (2 * i), Color.new(90, 230, 140, 26)) }
+    [beam, glow].each { |sp| sp.blend_type = 1; sp.ox = sp.bitmap.width / 2; sp.oy = sp.bitmap.height / 2 }
+    pbSEPlay("PC access")
+    top, bot = ev.screen_y - 58, ev.screen_y - 6
+    [[top, bot], [bot, top]].each do |a, b|
+      tween(0.8) do |k|
+        y = a + ((b - a) * k)
+        beam.x = glow.x = ev.screen_x; beam.y = glow.y = y
+        ev.mg_color = Color.new(90, 230, 140, 70 + (60 * Math.sin(k * Math::PI)))
+      end
+    end
+    ev.mg_color = nil
+    [beam, glow].each { |sp| sp.bitmap.dispose; sp.dispose }; vp.dispose
+  end
+
+  def throw_ball(from, to, ball = "MASTERBALL")
+    closed = RPG::Cache.load_bitmap("Graphics/Battle animations/", "ball_#{ball}")
+    opened = RPG::Cache.load_bitmap("Graphics/Battle animations/", "ball_#{ball}_open")
+    vp = overlay; s = Sprite.new(vp); s.bitmap = closed; s.src_rect.set(0, 0, 32, 64); s.ox = 16; s.oy = 32; s.zoom_x = s.zoom_y = 0.75
+    sx, sy = from.screen_x, from.screen_y - 40
+    tx, ty = to.screen_x, to.screen_y - 30
+    pbSEPlay("Battle throw")
+    tween(0.7) do |k|                                                   # en arco, girando
+      s.x = sx + ((tx - sx) * k); s.y = sy + ((ty - sy) * k) - (70 * Math.sin(k * Math::PI))
+      s.src_rect.x = ((k * 20).to_i % 8) * 32
+    end
+    s.bitmap = opened; s.src_rect.set(0, 0, 32, 64)                    # se abre: un destello, y se lo traga
+    pbSEPlay("Battle recall"); $game_screen.start_flash(Color.new(255, 255, 255, 220), 12)
+    tween(0.35) { |k| to.opacity = 255 * (1 - k) }
+    to.instance_variable_set(:@character_name, ""); to.opacity = 255
+    pause(0.2)
+    s.bitmap = closed; s.src_rect.set(0, 0, 32, 64)
+    gy = to.screen_y - 10
+    tween(0.3) { |k| s.y = ty + ((gy - ty) * k * k) }                    # cae al suelo
+    pbSEPlay("Battle ball drop")
+    tween(0.15) { |k| s.y = gy - (8 * Math.sin(k * Math::PI)) }           # (un botecito)
+    pause(0.4)
+    3.times do                                                          # tres sacudidas
+      pbSEPlay("Battle ball shake")
+      tween(0.45) { |k| s.angle = 22 * Math.sin(k * Math::PI * 2) }
+      s.angle = 0; pause(0.35)
+    end
+    pbSEPlay("Battle catch click")
+    tween(0.25) { |k| s.color = Color.new(0, 0, 0, 110 * Math.sin(k * Math::PI)) }   # (atrapado: se oscurece un instante)
+    pause(0.8)
+    tween(0.4) { |k| s.opacity = 255 * (1 - k) }
+    s.dispose; vp.dispose
+  end
 end

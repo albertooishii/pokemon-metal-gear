@@ -1,9 +1,10 @@
 # Eventos del laboratorio secreto (mapa 123; zona nuestra, tras la puerta de nivel 7 de la Cueva). Plano: work/planos/lab_secreto_plano.py;
 # bloques: tools/blocks/lab_secreto_blocks.py; el diseno, docs/diseno_pendiente.md (seccion 4); lo de Ruby, laboratorio.rb (MGLab).
-#   - Sala de investigacion: los diarios 1-3 en sus terminales, Ditto salvajes (salvajes.rb) y, en su tanque, un Ditto transformado en Mew:
-#     sale y te sigue (acompanante.rb, MGFollow); si sales de la sala, vuelve a su tanque. Con el, el escaner genetico de la puerta blindada lo
-#     toma por Mew y la abre; ahi se descubre que era un Ditto, que vuelve a su tanque.
-#   - Sala de contencion: el diario 4; con A en el tanque de Mew, su vision (con los bordes de la pantalla oscurecidos, MGVignette: su captura en el bosque de
+#   - Sala de investigacion: los diarios 1-3 en papeles por el suelo (al entrar, Snake va a leer el primero) y otros dos papeles con notas; en
+#     las terminales, sus registros. Ditto salvajes (salvajes.rb, tras el puzle) y, en su tanque, un Ditto transformado en Mew: sale y te sigue
+#     (acompanante.rb, MGFollow); si sales de la sala, vuelve a su tanque. Con el, en el escaner genetico de la puerta blindada, Snake se aparta,
+#     el se acerca y le escanea (MGLab.scan); lo toma por Mew y la abre; ahi se descubre que era un Ditto, que vuelve botando a su tanque.
+#   - Sala de contencion: el diario 4, en un papel; con A en el tanque de Mew, su vision (con los bordes de la pantalla oscurecidos, MGVignette: su captura en el bosque de
 #     los lagos, mapa 129, bosque_mew.rb; de vuelta, el investigador tecleando el codigo, "uno, nueve, siete..."; Mewtwo rompiendo su tanque); la consola del codigo (1972) abre el tanque y se combate con Mew (nivel 50).
 #   - La puerta de las megapiedras: solo con Mewtwo en el equipo (posjuego); dentro, la Mewtwonita X y la Y.
 require_relative "evlib"
@@ -44,13 +45,26 @@ LAB_DIARIES = {                                                       # (el auto
                "4 de febrero de 2005. Hoy se ha roto el cristal."]
 }
 
+DIARY_PAGE = "Es una página de un diario del laboratorio."
 LAB_PAPERS = [                                                        # (los papeles del suelo, en el orden de lab_secreto_blocks.PAPERS)
-  "«Intento 9: el clon aguanta la forma de Mew cuatro horas. Luego se deshace. Igual que los ocho anteriores.»",
-  "«Recordatorio: no dejar a los Ditto delante de un espejo. Se copian a sí mismos y luego no hay quien los distinga.»",
-  "«El escáner de la puerta blindada solo deja pasar el ADN del sujeto 151. Ni el director tiene acceso.»",
-  "«Uno de los Ditto ha copiado a Mew a través del cristal de su tanque. Nadie sabe cómo lo ha aprendido.»",
-  "«Turno de noche: el sujeto 151 juega con las burbujas de su tanque. A veces parece que se ríe.»"
+  ["Es una nota a mano.", "«Uno de los Ditto ha copiado a Mew a través del cristal de su tanque. Nadie sabe cómo lo ha aprendido.»"],
+  [DIARY_PAGE] + LAB_DIARIES["diary1"],
+  [DIARY_PAGE] + LAB_DIARIES["diary2"],
+  [DIARY_PAGE] + LAB_DIARIES["diary3"],
+  ["Es una nota a mano.", "«El escáner de la puerta blindada solo deja pasar el ADN del sujeto 151. Ni el director tiene acceso.»"],
+  [DIARY_PAGE] + LAB_DIARIES["diary4"]
 ]
+FIRST_PAPER = 1                                                       # (el que Snake va a leer al entrar en la sala de investigacion: el diario 1)
+LAB_TERMINALS = {                                                     # (las terminales, en las consolas de los diarios de antes)
+  "diary1" => ["REGISTRO DE MUESTRAS. SUJETO 151.", "ADN analizado: coincide con el de todas las especies registradas.",
+               "Conclusión: el sujeto 151 es el origen común de todos los Pokémon."],
+  "diary2" => ["PROGRAMA DE CLONACIÓN. Intentos del 1 al 14: forma inestable. El clon copia lo que ve y olvida lo que era.",
+               "Clones sueltos por los conductos: sin contar.",
+               "Nota del turno de noche: «No dejar a los Ditto delante de un espejo. Se copian a sí mismos y luego no hay quien los distinga.»"],
+  "diary3" => ["ESCÁNER GENÉTICO DE LA PUERTA BLINDADA.", "ADN autorizado: sujeto 151.", "Última apertura: 30 de octubre de 1972."],
+  "diary4" => ["CONSTANTES DEL SUJETO 150.", "4 de febrero de 2005, 03:12. Actividad cerebral: fuera de escala.", "Cristal del tanque: roto.",
+               "SEÑAL PERDIDA."]
+}
 
 # lo que hay en una casilla de al lado (la otra de una consola, de un tanque...) hace lo mismo que el evento target
 def lab_forward(id, x, y, target, name) = event(id, name, x, y, [page(list: cmds { script "$game_map.events[#{target}].start" })])   # (name: el del evento
@@ -71,43 +85,49 @@ def lab_secreto_events
       ev[id + i] = event(id + i, "Puerta", x + i, yb, [page(graphic: g, dir: 2, list: shut), page(graphic: g, dir: 8, switch: sw, through: true)])
     end
   end
-  # los diarios, en sus terminales (de pie delante, mirando arriba)
-  LAB_DIARIES.each_with_index do |(k, lines), i|
+  # las terminales (de pie delante, mirando arriba)
+  LAB_TERMINALS.each_with_index do |(k, lines), i|
     x, y = LSP["use"][k]
-    ev[7 + i] = event(7 + i, "Diario", x, y - 1, [page(list: cmds { se "MGS item open"; say "Es un diario del laboratorio."; lines.each { |t| say t } })])
+    ev[7 + i] = event(7 + i, "Terminal", x, y - 1, [page(list: cmds { se "PC open"; lines.each { |t| say t }; se "PC close" })])
   end
   # el tanque del Ditto: dentro, un Pokemon rosa (el Ditto transformado en Mew). Sale y te sigue (13, "Acompanante"); en su tanque, cuando
   # vuelve, ya como Ditto
   dx, dy = LSP["tanks"]["ditto"]
-  ev[DITTO_EV] = event(DITTO_EV, "Tanque offset(16,-44)", dx, dy + 1, [
+  ev[DITTO_EV] = event(DITTO_EV, "Tanque offset(0,-56)", dx, dy + 1, [
     page(graphic: "Followers/MEW", dir: 2, step_anime: true, list: cmds {
       say "Dentro del tanque flota un Pokémon rosa, pequeño, con una cola larga."
-      whisper "Snake", "¿Es el Pokémon de los diarios...?"
-      script "pbSEPlay('Cries/MEW')"
-      say "¡El Pokémon atraviesa el cristal como si fuera agua y se pone al lado de Snake!"
+      whisper "Snake", "¿Es el Pokémon del diario...? ¿Mew?"
+      script "pbSEPlay('Cries/MEW'); $game_map.events[#{DITTO_EV}].jump(0, 0)"; wait 24   # (da un saltito en el agua)
+      script "$game_screen.start_flash(Color.new(200, 255, 245, 140), 10); MGScene.vanish(#{DITTO_EV}, 0.4)"   # (atraviesa el cristal...)
       switch SW_LAB_DITTO, true
-      script "$game_map.refresh; MGFollow.arrive"
+      script "$game_map.refresh; MGFollow.arrive; e = MGFollow.ev; (e.jump(0, 0); MGScene.heart(#{13})) if e"; wait 30   # (...y aparece junto a Snake)
+      say "¡El Pokémon atraviesa el cristal como si fuera agua y se pone al lado de Snake!"
       say "Parece que quiere acompañarle."
     }),
     page(switch: SW_LAB_DITTO, list: cmds { say "El tanque está vacío." }),
     page(graphic: "Followers/DITTO", dir: 2, step_anime: true, switch: SW_LAB_SCAN, list: cmds { script "pbSEPlay('Cries/DITTO')"; say "Un Ditto flota tranquilo en su tanque." })])
-  ev[12] = lab_forward(12, dx + 1, dy + 1, DITTO_EV, "Tanque")
+  ev[12] = lab_forward(12, dx + 1, dy + 1, DITTO_EV, "Tanque"); ev[33] = lab_forward(33, dx - 1, dy + 1, DITTO_EV, "Tanque")
   ev[13] = event(13, "Acompanante", dx, dy + 2, [page, page(graphic: "Followers/MEW", dir: 2, switch: SW_LAB_DITTO, through: true, step_anime: true)])
   # el escaner genetico de la puerta blindada: con el Ditto, la abre (lo toma por Mew); ahi se descubre que era un Ditto
   sx, sy = LSP["use"]["scanner"]
   ev[14] = event(14, "Escáner", sx, sy - 1, [
     page(list: cmds {
       if_else("$game_switches[#{SW_LAB_DITTO}]", proc {
-        say "El Pokémon rosa se acerca flotando al escáner. Una luz verde lo recorre de arriba abajo."
+        whisper "Snake", "Solo deja pasar el ADN del sujeto 151... Vamos a ver si te reconoce."
+        move -1, [:backward]                                              # (Snake se aparta del escaner...)
+        script "e = MGFollow.ev; MGDetour.walk(e, #{sx}, #{sy}, 3); e.turn_up"; wait 10   # (...y el Pokemon rosa se pone delante)
+        script "MGLab.scan(MGFollow.ev)"
         se "MGS item used"
         say "ESCÁNER GENÉTICO. Muestra: sujeto 151. Acceso autorizado."
         se "Door enter"; move_nowait 3, OPEN_LEAF; move 4, OPEN_LEAF
-        script "$game_screen.start_flash(Color.new(255, 255, 255, 200), 12); MGFollow.ev&.instance_variable_set(:@character_name, 'Followers/DITTO'); pbSEPlay('Cries/DITTO')"
-        wait 16
+        script "MGScene.tremble(13, 1.0)"                                 # (se le escapa la forma...)
+        script "$game_screen.start_flash(Color.new(255, 255, 255, 200), 12); e = MGFollow.ev; e.instance_variable_set(:@character_name, 'Followers/DITTO'); e.jump(0, 0); pbSEPlay('Cries/DITTO')"
+        wait 20
         say "¡El Pokémon rosa se derrite y cambia de forma...! ¡Era un Ditto transformado en Mew!"
         whisper "Snake", "Una copia tan buena que engaña hasta a la máquina... Uno de los clones fallidos."
         say "El Ditto vuelve botando a su tanque."
-        script "MGScene.vanish(13)"
+        script "e = MGFollow.ev; MGDetour.walk(e, #{dx}, #{dy + 2}, 4); e.turn_up; e.jump(0, 0)"; wait 24   # (botando: y de un salto, al tanque)
+        script "MGScene.vanish(13, 0.3)"
         switch SW_LAB_DITTO, false; switch SW_LAB_SCAN, true
       }, proc { se "MGS doorbuzz"; say "ESCÁNER GENÉTICO. Acceso restringido: solo muestras de ADN del sujeto 151." })
     }),
@@ -140,19 +160,21 @@ def lab_secreto_events
   cx, cy = LSP["use"]["code"]
   ev[29] = event(29, "Vuelta de la vision", 0, 0, [page, page(trigger: 3, switch: SW_LAB_BACK, list: cmds {
     wait 24                                                           # (vuelve de blanco solo, fundido.rb; la vineta sigue)
-    script "MGScene.show(#{ACTOR}, 'trainer_SCIENTIST', #{cx}, #{cy}, 8)"; wait 20
+    script "MGScene.show(#{ACTOR}, 'cientifico_bw', #{cx}, #{cy}, 8)"; wait 20
     say "Investigador: Código de apertura del tanque del sujeto 151... Uno. Nueve. Siete..."
     script "$game_screen.start_flash(Color.new(255, 255, 255, 255), 16); MGScene.hide(#{ACTOR})"; wait 24
     say "La imagen se corta. Llega otra."
-    script "MGScene.show(#{MEWTWO_ACTOR}, 'Followers/MEWTWO', #{LSP["tanks"]["mewtwo"][0]}, #{LSP["tanks"]["mewtwo"][1] + 1}, 2); MGScene.show(#{ACTOR}, 'trainer_SCIENTIST', 19, 15, 6)"
+    script "MGCam.look(#{LSP["tanks"]["mewtwo"][0]}, #{LSP["tanks"]["mewtwo"][1] + 3})"   # (la camara, a su tanque: si no, no se ve)
+    script "MGScene.show(#{MEWTWO_ACTOR}, 'Followers/MEWTWO', #{LSP["tanks"]["mewtwo"][0]}, #{LSP["tanks"]["mewtwo"][1] + 1}, 2); MGScene.show(#{ACTOR}, 'cientifica_bw', 19, 15, 6)"
     wait 20
-    say "Investigador: Las constantes del sujeto 150 se disparan... ¡Se ha despertado!"
+    say "Investigadora: Las constantes del sujeto 150 se disparan... ¡Se ha despertado!"
     script "$game_screen.start_shake(6, 20, 30); pbSEPlay('Cries/MEWTWO')"; wait 30
     script "$game_screen.start_flash(Color.new(255, 255, 255, 220), 10); pbSEPlay('Battle damage super')"; wait 12
     say "¡Mewtwo hace pedazos el cristal de su tanque!"
     script "MGScene.vanish(#{MEWTWO_ACTOR})"
-    say "Investigador: ¡Se ha escapado! ¡Que alguien avise a...!"
-    script "MGScene.hide(#{ACTOR}); MGVignette.set(false)"
+    say "Investigadora: ¡Se ha escapado! ¡Que alguien avise a...!"
+    script "MGScene.hide(#{ACTOR}); MGCam.back"
+    script "MGVignette.set(false)"
     say "Mew mira a Snake... y después a la consola de al lado."
     whisper "Snake", "¿Eran sus recuerdos? Lo que vio desde ese tanque..."
     switch SW_LAB_BACK, false; switch SW_LAB_VISION, true
@@ -193,10 +215,18 @@ def lab_secreto_events
                                              page(self_sw: "A", list: cmds { say "La vitrina está vacía." })])
     ev[id + 1] = lab_forward(id + 1, x + 1, y - 1, id, "Vitrina")
   end
-  # papeles por el suelo de la sala de investigacion (los del tileset, en su casilla)
-  LAB_PAPERS.zip(LSP["papers"]).each_with_index do |(t, (x, y)), i|
-    ev[40 + i] = event(40 + i, "Papel", x, y, [page(list: cmds { say "Hay un papel en el suelo."; say t })])
+  # papeles por el suelo (los del tileset, en su casilla): los diarios y dos notas
+  LAB_PAPERS.zip(LSP["papers"]).each_with_index do |(lines, (x, y)), i|
+    ev[40 + i] = event(40 + i, "Papel", x, y, [page(list: cmds { se "MGS item open"; lines.each { |t| say t } })])
   end
+  # al entrar en la sala de investigacion, Snake ve el primero y va a leerlo (una vez)
+  fx, fy = LSP["papers"][FIRST_PAPER]
+  ev[17] = zone_call(17, "Primer papel", "$game_player.y.between?(23, 32)", cmds {
+    whisper "Snake", "Hay papeles tirados por el suelo..."
+    script "p = $game_player; MGDetour.walk(p, #{fx}, #{fy + 1}, 3); p.turn_up"; wait 10
+    se "MGS item open"; LAB_PAPERS[FIRST_PAPER].each { |t| say t }
+    self_switch "A", true
+  })
   # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
   LSP["items"].each_with_index { |(x, y, item), i| ev[30 + i] = item_ball(30 + i, x, y, item) }
   ev
