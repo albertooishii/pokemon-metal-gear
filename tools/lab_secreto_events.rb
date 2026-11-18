@@ -5,7 +5,7 @@
 #     (acompanante.rb, MGFollow); si sales de la sala, vuelve a su tanque. Con el, en el escaner genetico de la puerta blindada, Snake se aparta,
 #     el se acerca y le escanea (MGLab.scan); lo toma por Mew y la abre; ahi se descubre que era un Ditto, que vuelve botando a su tanque.
 #   - Sala de contencion: el diario 4, en un papel; con A en el tanque de Mew, su vision (con los bordes de la pantalla oscurecidos, MGVignette: su captura en el bosque de
-#     los lagos, mapa 129, bosque_mew.rb; de vuelta, el investigador tecleando el codigo, "uno, nueve, siete..."; Mewtwo rompiendo su tanque); la consola del codigo (1972) abre el tanque y se combate con Mew (nivel 50).
+#     los lagos, mapa 129, bosque_mew.rb; de vuelta, el investigador tecleando el codigo, "uno, nueve, siete..."; Liquid entrando y Mewtwo rompiendo su tanque al acercarse, con el cristal entero antes (MGTiles.swap) y sus pedazos saltando (MGLab.shatter)); la consola del codigo (1972) abre el tanque y se combate con Mew (nivel 50).
 #   - La puerta de las megapiedras: solo con Mewtwo en el equipo (posjuego); dentro, la Mewtwonita X y la Y.
 require_relative "evlib"
 require_relative "hangar_events"                                     # (item_ball)
@@ -18,7 +18,9 @@ SW_LAB_DITTO, SW_LAB_SCAN, SW_LAB_VISION, SW_LAB_MEGA = 242, 243, 244, 246   # (
 SW_LAB_MEW = 245
 SW_LAB_FOREST, SW_LAB_BACK = 247, 248                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
 BOSQUE_MEW = 129
-DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR = 11, 16, 18, 19
+DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR, MEWTWO_OUT, LIQUID_ACTOR = 11, 16, 18, 19, 34, 35
+LSX = JSON.parse(File.read("work/blocks/lab_secreto_blocks.json"))["extra"]
+M2_WHOLE = LSP["m2_cells"].map { |x, y| [x, y, nil, nil, LSX["m2_#{x}_#{y}"]] }   # (el tanque de Mewtwo entero: MGTiles.swap; MGTiles.restore, roto)
 LAB_BACK_AT = [LSP["tanks"]["mew"][0], LSP["tanks"]["mew"][1] + 2, 8]   # (de vuelta de la vision: delante del tanque de Mew, mirandolo)
 
 LAB_DIARIES = {                                                       # (el autor, 18-nov-2026: docs/diseno_pendiente.md, seccion 4)
@@ -167,21 +169,37 @@ def lab_secreto_events
     page(switch: SW_LAB_MEW, list: cmds { say "El tanque está vacío." })])
   ev[23] = lab_forward(23, mx - 1, my + 1, MEW_EV, "Tanque"); ev[24] = lab_forward(24, mx + 1, my + 1, MEW_EV, "Tanque")
   cx, cy = LSP["use"]["code"]
+  m2x, m2y = LSP["tanks"]["mewtwo"]; m2y += 1                       # (la base del tanque de Mewtwo)
+  ddx, ddy = LSP["doors"]["cont"]                                     # (la puerta blindada: por ella entra Liquid)
   ev[29] = event(29, "Vuelta de la vision", 0, 0, [page, page(trigger: 3, switch: SW_LAB_BACK, list: cmds {
+    script "MGTiles.swap(#{M2_WHOLE.inspect})"                        # (en el recuerdo, el tanque de Mewtwo aun entero)
     wait 24                                                           # (vuelve de blanco solo, fundido.rb; la vineta sigue)
     script "MGScene.show(#{ACTOR}, 'cientifico_bw', #{cx}, #{cy}, 8)"; wait 20
     say "Investigador: Código de apertura del tanque del sujeto 151... Uno. Nueve. Siete..."
     script "$game_screen.start_flash(Color.new(255, 255, 255, 255), 16); MGScene.hide(#{ACTOR})"; wait 24
     say "La imagen se corta. Llega otra."
-    script "MGCam.look(#{LSP["tanks"]["mewtwo"][0]}, #{LSP["tanks"]["mewtwo"][1] + 3})"   # (la camara, a su tanque: si no, no se ve)
-    script "MGScene.show(#{MEWTWO_ACTOR}, 'Followers/MEWTWO', #{LSP["tanks"]["mewtwo"][0]}, #{LSP["tanks"]["mewtwo"][1] + 1}, 2); MGScene.show(#{ACTOR}, 'cientifica_bw', 19, 15, 6)"
-    wait 20
-    say "Investigadora: Las constantes del sujeto 150 se disparan... ¡Se ha despertado!"
-    script "$game_screen.start_shake(6, 20, 30); pbSEPlay('Cries/MEWTWO')"; wait 30
-    script "$game_screen.start_flash(Color.new(255, 255, 255, 220), 10); pbSEPlay('Battle damage super')"; wait 12
+    # Mewtwo en su tanque, entero; entra Liquid por la puerta blindada y se le pone delante: el cristal salta en pedazos al acercarse el
+    script "MGCam.look(#{m2x - 1}, #{m2y + 2})"                      # (la camara, a su tanque: si no, no se ve)
+    script "MGScene.show(#{MEWTWO_ACTOR}, 'Followers/MEWTWO', #{m2x}, #{m2y}, 2); MGScene.show(#{ACTOR}, 'cientifica_bw', #{m2x - 2}, #{m2y + 3}, 8)"
+    wait 30
+    se "Door enter"; script "MGScene.show(#{LIQUID_ACTOR}, 'liquid', #{ddx + 1}, #{ddy - 3}, 8)"; wait 10
+    script "MGScene.walk(#{LIQUID_ACTOR}, #{m2x}, #{m2y + 2}, 8)"
+    script "$game_map.events[#{ACTOR}].turn_right"
+    say "Investigadora: ¿Quién es usted? ¡No puede estar aquí!"
+    say "Liquid: Tranquila, doctora. Solo vengo a ver a mi hermano."
+    say "Liquid: Tú también eres una copia, ¿verdad? Te hicieron para obedecer... igual que a mí."
+    say "Liquid: Ninguno de los dos pidió nacer. Pero lo que hagamos con lo que somos, eso sí lo elegimos nosotros."
+    say "Liquid: Sal de ahí."
+    script "$game_screen.start_shake(4, 18, 40); pbSEPlay('Cries/MEWTWO'); MGScene.tremble(#{MEWTWO_ACTOR}, 1.2)"
+    say "Investigadora: Las constantes del sujeto 150 se disparan... ¡No, espere!"
+    script "MGTiles.restore(#{M2_WHOLE.map { |x, y, *| [x, y] }.inspect}); MGLab.shatter(#{m2x}, #{m2y})"   # (el cristal salta en pedazos)
     say "¡Mewtwo hace pedazos el cristal de su tanque!"
-    script "MGScene.vanish(#{MEWTWO_ACTOR})"
-    say "Investigadora: ¡Se ha escapado! ¡Que alguien avise a...!"
+    script "MGScene.hide(#{MEWTWO_ACTOR}); MGScene.show(#{MEWTWO_OUT}, 'Followers/MEWTWO', #{m2x}, #{m2y + 1}, 2); $game_map.events[#{MEWTWO_OUT}].jump(0, 0)"
+    wait 24                                                           # (sale de un salto y se planta delante de Liquid)
+    say "Liquid: Bienvenido al mundo, hermano."
+    script "MGScene.walk(#{LIQUID_ACTOR}, #{ddx + 1}, #{ddy - 3}); MGScene.vanish(#{LIQUID_ACTOR}, 0.3)"   # (se va por donde vino...)
+    script "MGScene.walk(#{MEWTWO_OUT}, #{ddx + 1}, #{ddy - 3}); MGScene.vanish(#{MEWTWO_OUT}, 0.3)"     # (...y Mewtwo, detras)
+    say "Investigadora: ¡Se lo lleva! ¡Que alguien avise a...!"
     script "MGScene.hide(#{ACTOR}); MGCam.back"
     script "MGVignette.set(false)"
     say "Mew mira a Snake... y después a la consola de al lado."
@@ -189,7 +207,9 @@ def lab_secreto_events
     switch SW_LAB_BACK, false; switch SW_LAB_VISION, true
   })])
   ev[ACTOR] = event(ACTOR, "Investigador", 0, 0, [page(through: true)])
-  ev[MEWTWO_ACTOR] = event(MEWTWO_ACTOR, "Mewtwo offset(0,-56)", 0, 0, [page(through: true, step_anime: true)])
+  ev[MEWTWO_ACTOR] = event(MEWTWO_ACTOR, "Mewtwo offset(0,-56)", 0, 0, [page(through: true, step_anime: true)])   # (en su tanque)
+  ev[MEWTWO_OUT] = event(MEWTWO_OUT, "Mewtwo", 0, 0, [page(through: true, step_anime: true)])                       # (ya fuera)
+  ev[LIQUID_ACTOR] = event(LIQUID_ACTOR, "Liquid", 0, 0, [page(through: true)])
   # la consola del tanque: con el codigo (1972), se abre y se combate con Mew (MGLab.battle)
   ev[20] = event(20, "Consola", cx, cy - 1, [page(list: cmds {
     if_else("$game_switches[#{SW_LAB_MEW}]", proc { say "La consola del tanque está apagada." }, proc {

@@ -6,6 +6,8 @@
 #                    debilita sin atraparlo, vuelve a su tanque (se puede volver a intentar)
 #   MGLab.mewtwo? -> Mewtwo en el equipo (la puerta de las megapiedras)
 #   MGLab.scan(ev)  -> el escaner genetico lee a ev: una franja de luz verde que le recorre de arriba abajo y vuelve, y el, tenido de verde
+#   MGLab.shatter(tx, ty) -> el cristal de un tanque (centrado en la casilla tx, ty: su base) salta en pedazos: trozos de cristal que salen
+#                    disparados, caen al suelo rebotando y se apagan (la vision: Mewtwo rompe el suyo)
 #   MGLab.throw_ball(from, to, ball) -> from lanza una Poke Ball (la de los combates: Graphics/Battle animations/ball_<ball>) a to: vuela en
 #                    arco girando, se abre con un destello y se lo traga, cae, se mueve tres veces y queda cerrada (la vision de Mew)
 #===============================================================================
@@ -57,6 +59,34 @@ module MGLab
     end
     ev.mg_color = nil
     [beam, glow].each { |sp| sp.bitmap.dispose; sp.dispose }; vp.dispose
+  end
+
+  def shatter(tx, ty, n = 34)
+    vp = overlay; cx, cy = MGMoveAnim.tile_screen(tx, ty)
+    cy -= 80                                                            # (a media altura del cristal: tres casillas sobre su base)
+    shards = Array.new(n) do
+      sp = Sprite.new(vp); w, h = rand(2..5), rand(2..4)
+      sp.bitmap = Bitmap.new(w, h); sp.bitmap.fill_rect(0, 0, w, h, Color.new(185, 220, 232)); sp.bitmap.fill_rect(0, 0, w, 1, Color.new(235, 250, 255))
+      sp.bitmap.fill_rect(0, h - 1, w, 1, Color.new(95, 130, 148)) if h > 2
+      sp.ox, sp.oy = w / 2, h / 2
+      a = rand * Math::PI * 2; v = 60 + rand(140)
+      { sp: sp, x: cx + rand(-14..14), y: cy + rand(-20..20), vx: Math.cos(a) * v, vy: (Math.sin(a) * v) - 120, spin: rand(-720..720),
+        floor: cy + 80 + rand(0..40) }                                  # (caen por el suelo de delante del tanque)
+    end
+    pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(220, 245, 255, 200), 8); $game_screen.start_shake(5, 25, 16)
+    last = System.uptime
+    tween(1.3) do |k|
+      dt = System.uptime - last; last = System.uptime
+      shards.each do |s|
+        s[:vy] += 520 * dt; s[:x] += s[:vx] * dt; s[:y] += s[:vy] * dt
+        if s[:y] >= s[:floor] && s[:vy] > 0                             # (rebota en el suelo, cada vez menos)
+          s[:y] = s[:floor]; s[:vy] *= -0.35; s[:vx] *= 0.6; s[:spin] *= 0.5
+        end
+        sp = s[:sp]; sp.x = s[:x]; sp.y = s[:y]; sp.angle += s[:spin] * dt
+        sp.opacity = 255 * [1, (1 - k) * 3].min                          # (se apagan al final)
+      end
+    end
+    shards.each { |s| s[:sp].bitmap.dispose; s[:sp].dispose }; vp.dispose
   end
 
   def throw_ball(from, to, ball = "MASTERBALL")

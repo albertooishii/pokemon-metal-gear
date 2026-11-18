@@ -10,7 +10,7 @@ Salida en work/blocks/: tileset, lab_secreto_blocks.json, lab_secreto_points.jso
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from sotano import Floor, OUT, A, hexc, lerp, cells, SLAB, CAP, CAP_EDGE
 from hangar_rooms import Room, GRATE
 from torre import exit_bottom
@@ -137,16 +137,28 @@ def tank(x, y, w, rows, ceil, broken=False, liquid=("#7fd3c8", "#2f7f86")):
     F.block(x, y, w, 2)
 
 MEW_TANK = tank(9, 11, 3, 3, 8 * A + 5)                                                    # sala de contencion: el grande (rosa palido) y el otro, roto
+_before = np.array(F.obj)                                                         # (para el tanque de Mewtwo entero del recuerdo: lo de antes)
 M2_TANK = tank(20, 11, 3, 3, 8 * A + 5, broken=True)
+_m_tank = (np.array(F.obj) != _before).any(2)                                     # (lo del roto: el tanque...)
 for yy, th in ((8 * A + 5, 4), (8 * A + 11, 3)):                                  # tubos que los unen, por la pared por encima de la puerta, de tapa a tapa
     R(12 * A - 2, yy, 20 * A + 2, yy + th, "#5b6670"); R(12 * A - 2, yy, 20 * A + 2, yy + 1, "#8794a0"); R(12 * A - 2, yy + th - 1, 20 * A + 2, yy + th, "#343c44")
     for xx in range(12 * A + 6, 20 * A, 20): R(xx, yy - 1, xx + 3, yy + th + 1, "#46505a")
 R(13 * A + 6, 8 * A + 3, 13 * A + 10, 8 * A + 16, "#46505a"); R(13 * A + 5, 8 * A + 2, 13 * A + 11, 8 * A + 4, "#c0443a")   # (una valvula, con su volante)
 r = rng(77)
+_before_floor = np.array(F.obj)                                                   # (...y, despues de los tubos, los cristales y el charco)
 for _ in range(26):                                                              # cristales rotos por el suelo, delante del roto
     cx, cy = int(r.integers(19 * A, 25 * A)), int(r.integers(13 * A, 15 * A + 8))
     R(cx, cy, cx + 3, cy + 2, "#b9dbe6"); R(cx, cy + 2, cx + 3, cy + 3, "#5f8294")
 R(20 * A, 13 * A + 2, 23 * A, 13 * A + 10, (120, 170, 160, 60))                  # el charco de lo que habia dentro
+# el tanque de Mewtwo entero, sin cristales por el suelo, para la vision de Mew (antes de que lo rompa): baldosas de recambio de la capa de
+# objetos (MGTiles.swap; MGTiles.restore lo deja roto). Lo del roto se quita (vuelve lo de antes) y encima, el entero
+_m_floor = (np.array(F.obj) != _before_floor).any(2)
+_before[_m_floor] = _before_floor[_m_floor]; M2_BROKEN = _m_tank | _m_floor
+_obj, _air = F.obj, F.air
+F.obj = Image.new("RGBA", _obj.size, (0, 0, 0, 0)); F.air = Image.new("RGBA", _air.size, (0, 0, 0, 0)); F.d = ImageDraw.Draw(F.obj)
+tank(20, 11, 3, 3, 8 * A + 5, liquid=("#9fd0c8", "#3f7f86"))
+M2_INTACT = F.obj
+F.obj, F.air = _obj, _air; F.d = ImageDraw.Draw(F.obj)
 INV_TANKS = [10, 19, 24]                                                        # sala de investigacion: dos a cada lado de la puerta, simetricos (el
 for x in INV_TANKS: tank(x, 23, 3, 3, 20 * A + 5, broken=True)                  #   autor), grandes como los de contencion; rotos, y entero el del Ditto,
 DITTO_TANK = tank(5, 23, 3, 3, 20 * A + 5)                                      #   el de la izquierda del todo
@@ -205,10 +217,15 @@ ITEMS = [(3, 32, ":MAXREVIVE"), (28, 32, ":MAXELIXIR"), (17, 42, ":ULTRABALL")] 
 PAPER_CELLS = [(x, y) for x, y, _, _ in PAPERS]
 CONSOLE_USE = [(k, (x + i, y + 2)) for k, (x, y, w) in CONSOLES.items() for i in range(w)]
 for k, c in list(USE.items()) + [(i, (x, y)) for x, y, i in ITEMS] + [("papel", c) for c in PAPER_CELLS] + CONSOLE_USE: assert c in seen, f"no se llega a {k} {c}"
-n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK)
+_fin = np.array(F.obj); _whole = _fin.copy(); _whole[M2_BROKEN] = _before[M2_BROKEN]
+_whole = np.array(Image.alpha_composite(Image.fromarray(_whole), M2_INTACT))
+M2_SWAPS = {f"m2_{x}_{y}": (x, y, _whole[y * A:(y + 1) * A, x * A:(x + 1) * A]) for x in range(18, 26) for y in range(5, 17)
+            if (_whole[y * A:(y + 1) * A, x * A:(x + 1) * A] != _fin[y * A:(y + 1) * A, x * A:(x + 1) * A]).any()}
+n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK, swaps=M2_SWAPS)
 json.dump({"exit": [[x, 44] for x in EXIT], "arrive": [EXIT[0], 43], "doors": {k: list(v) for k, v in DOORS.items()},
            "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 23]}, "use": {k: list(v) for k, v in USE.items()},
            "showcases": [[13, 5], [17, 5]], "zone": [3, 23, 28, 32], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
-           "consoles": {k: list(v) for k, v in CONSOLES.items()}}, open(OUT + "lab_secreto_points.json", "w"))
+           "consoles": {k: list(v) for k, v in CONSOLES.items()},
+           "m2_cells": [[x, y] for x, y, _ in M2_SWAPS.values()]}, open(OUT + "lab_secreto_points.json", "w"))
 Image.open(OUT + "lab_secreto_preview.png").save("work/capturas/lab_secreto_mapa.png")
 print(f"laboratorio secreto: {n} baldosas; {len(WALK)} casillas transitables")
