@@ -111,7 +111,6 @@ def lab_secreto_events
       script "$game_screen.start_flash(Color.new(200, 255, 245, 140), 10); MGScene.vanish(#{DITTO_EV}, 0.4)"   # (atraviesa el cristal...)
       switch SW_LAB_DITTO, true
       script "$game_map.refresh; MGFollow.arrive; e = MGFollow.ev; (e.jump(0, 0); MGScene.heart(#{13})) if e"; wait 30   # (...y aparece junto a Snake)
-      say "¡El Pokémon atraviesa el cristal como si fuera agua y se pone al lado de Snake!"
       say "Parece que quiere acompañarle."
     }),
     page(switch: SW_LAB_DITTO, list: cmds { say "El tanque está vacío." }),
@@ -134,9 +133,7 @@ def lab_secreto_events
         script "MGScene.tremble(13, 1.0)"                                 # (se le escapa la forma...)
         script "$game_screen.start_flash(Color.new(255, 255, 255, 200), 12); e = MGFollow.ev; e.instance_variable_set(:@character_name, 'Followers/DITTO'); e.jump(0, 0); pbSEPlay('Cries/DITTO')"
         wait 20
-        say "¡El Pokémon rosa se derrite y cambia de forma...! ¡Era un Ditto transformado en Mew!"
-        whisper "Snake", "Una copia tan buena que engaña hasta a la máquina... Uno de los clones fallidos."
-        say "El Ditto vuelve botando a su tanque."
+        whisper "Snake", "¿Un Ditto...? Una copia tan buena que engaña hasta a la máquina... Uno de los clones fallidos."
         script "e = MGFollow.ev; MGDetour.walk(e, #{dx}, #{dy + 2}, 4); e.turn_up; e.jump(0, 0)"; wait 24   # (botando: y de un salto, al tanque)
         script "MGScene.vanish(13, 0.3)"
         switch SW_LAB_DITTO, false; switch SW_LAB_SCAN, true
@@ -155,13 +152,16 @@ def lab_secreto_events
   mx, my = LSP["tanks"]["mew"]
   ev[MEW_EV] = event(MEW_EV, "Tanque offset(0,-56)", mx, my + 1, [
     page(graphic: "Followers/MEW", dir: 2, step_anime: true, list: cmds {
-      if_else("$game_switches[#{SW_LAB_VISION}]", proc { say "Mew flota en el tanque. Mira a Snake... y después a la consola de al lado." }, proc {
+      if_else("$game_switches[#{SW_LAB_VISION}]", proc {
+        script "e = $game_map.events[#{MEW_EV}]; e.turn_down"; wait 20; script "$game_map.events[#{MEW_EV}].turn_right"; wait 20   # (mira a Snake y a la consola)
+        whisper "Snake", "Me señala la consola..."
+        script "$game_map.events[#{MEW_EV}].turn_down"
+      }, proc {
         # la vision (una vez), con los bordes de la pantalla oscurecidos (MGVignette), en sus colores: su captura, en el bosque de los lagos
         # (bosque_mew.rb); de vuelta (SW_LAB_BACK, aqui delante del tanque), lo que vio desde el tanque
         say "Dentro del tanque flota un Pokémon rosa, dormido. Al acercarse Snake, abre los ojos."
         script "pbSEPlay('Cries/MEW')"; wait 20
         script "MGVignette.set(true)"
-        say "Una imagen se le mete a Snake en la cabeza..."
         script "MGFade.fade_out(white: true, secs: 0.4)"              # (a blanco, tapando tambien el cambio de mapa)
         switch SW_LAB_FOREST, true; transfer(BOSQUE_MEW, 12, 12, 2, fade: false)
       })
@@ -174,10 +174,9 @@ def lab_secreto_events
   ev[29] = event(29, "Vuelta de la vision", 0, 0, [page, page(trigger: 3, switch: SW_LAB_BACK, list: cmds {
     script "MGTiles.swap(#{M2_WHOLE.inspect})"                        # (en el recuerdo, el tanque de Mewtwo aun entero)
     wait 24                                                           # (vuelve de blanco solo, fundido.rb; la vineta sigue)
-    script "MGScene.show(#{ACTOR}, 'cientifico_bw', #{cx}, #{cy}, 8)"; wait 20
+    script "MGScene.show(#{ACTOR}, 'cientifico_bw', #{cx}, #{cy - 1}, 8)"; wait 20   # (pegado a la consola)
     say "Investigador: Código de apertura del tanque del sujeto 151... Uno. Nueve. Siete..."
     script "$game_screen.start_flash(Color.new(255, 255, 255, 255), 16); MGScene.hide(#{ACTOR})"; wait 24
-    say "La imagen se corta. Llega otra."
     # Mewtwo en su tanque, entero; entra Liquid por la puerta blindada y se le pone delante: el cristal salta en pedazos al acercarse el
     script "MGCam.look(#{m2x - 1}, #{m2y + 2})"                      # (la camara, a su tanque: si no, no se ve)
     script "MGScene.show(#{MEWTWO_ACTOR}, 'Followers/MEWTWO', #{m2x}, #{m2y}, 2); MGScene.show(#{ACTOR}, 'cientifica_bw', #{m2x - 2}, #{m2y + 3}, 8)"
@@ -193,7 +192,6 @@ def lab_secreto_events
     script "$game_screen.start_shake(4, 18, 40); pbSEPlay('Cries/MEWTWO'); MGScene.tremble(#{MEWTWO_ACTOR}, 1.2)"
     say "Investigadora: Las constantes del sujeto 150 se disparan... ¡No, espere!"
     script "MGTiles.restore(#{M2_WHOLE.map { |x, y, *| [x, y] }.inspect}); MGLab.shatter(#{m2x}, #{m2y})"   # (el cristal salta en pedazos)
-    say "¡Mewtwo hace pedazos el cristal de su tanque!"
     script "MGScene.hide(#{MEWTWO_ACTOR}); MGScene.show(#{MEWTWO_OUT}, 'Followers/MEWTWO', #{m2x}, #{m2y + 1}, 2); $game_map.events[#{MEWTWO_OUT}].jump(0, 0)"
     wait 24                                                           # (sale de un salto y se planta delante de Liquid)
     say "Liquid: Bienvenido al mundo, hermano."
@@ -202,7 +200,8 @@ def lab_secreto_events
     say "Investigadora: ¡Se lo lleva! ¡Que alguien avise a...!"
     script "MGScene.hide(#{ACTOR}); MGCam.back"
     script "MGVignette.set(false)"
-    say "Mew mira a Snake... y después a la consola de al lado."
+    script "e = $game_map.events[#{MEW_EV}]; e.turn_down"; wait 20; script "$game_map.events[#{MEW_EV}].turn_right"; wait 30   # (Mew mira a Snake y
+    script "$game_map.events[#{MEW_EV}].turn_down"                                                                         #   despues a la consola)
     whisper "Snake", "¿Eran sus recuerdos? Lo que vio desde ese tanque..."
     switch SW_LAB_BACK, false; switch SW_LAB_VISION, true
   })])
