@@ -361,6 +361,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = true
   BattleBack = b2
   MapPosition = 0,12,4
+  #-------------------------------
+  [129]   # Mew Lake Forest (el bosque de los lagos de la vision de Mew, 1968: solo en el recuerdo, tools/bosque_mew.rb)
+  Name = Bosque de los Lagos
+  Outdoor = false
+  ShowArea = false
+  BattleBack = forest
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

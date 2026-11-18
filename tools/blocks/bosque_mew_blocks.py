@@ -2,7 +2,7 @@
 """El bosque de los lagos de la vision de Mew (laboratorio secreto, docs/diseno_pendiente.md, seccion 4: "12 de mayo de 1968. Bosque de los
 Lagos, al norte de Canada"): un claro en el bosque con un lago grande y una charca, rodeado de arboles. Con las piezas de exterior de Pokemon
 Anil (hoja "ExteriorBosqueCeleste": la hierba, los arboles redondos y los abetos, el lago con su orilla de tierra y sus esquinas de dentro,
-y las flores), apagadas de color como la Cueva (bw_cave.desat). Solo para la escena (Snake no anda por el): el claro se pisa
+y las flores; la hierba alta, la del Canon en verano), apagadas de color como la Cueva (bw_cave.desat). Solo para la escena (Snake no anda por el): el claro se pisa
 para los que salen en ella.
 Salida en work/blocks/: tileset, bosque_mew_blocks.json, bosque_mew_points.json y vista previa (work/capturas/bosque_mew_mapa.png).
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/bosque_mew_blocks.py"""
@@ -53,6 +53,10 @@ def decal(t, x, y):                                                      # una p
 FLOWERS = [cut(96, 32, A, A), cut(96, 48, A, A), cut(80, 48, A, A), cut(64, 48, A, A)]   # (las flores blancas, las rosas y las matas de hierba)
 for x, y in [(6, 8), (7, 8), (6, 9), (11, 6), (12, 6), (13, 14), (14, 14), (13, 15), (9, 11), (24, 17), (25, 17), (4, 11), (10, 18), (26, 13), (15, 5)]:
     if (x, y) in CLEAR: decal(FLOWERS[int(r.integers(0, 4))], x, y)
+
+from nieve import tall_grass                                              # la hierba alta: la del Canon (el kit B/N), en su version de verano
+F.grass = tall_grass(cells(13, 7, 15, 8) | cells(4, 13, 5, 14) | cells(9, 15, 10, 16) | cells(23, 15, 25, 16),   # (manchas de 2x2 o mas: la
+                     "referencias/essentials_bw/repo/Graphics/Tilesets/Outdoor_summer.png", desat)   #   pieza es de 3x3)
 
 # =============================== ARBOLES ===============================
 ROUND, PINE = cut(64, 660, 32, 60), cut(96, 660, 32, 60)                 # (el redondo y el abeto sueltos de la hoja, con su pie de hierba)
