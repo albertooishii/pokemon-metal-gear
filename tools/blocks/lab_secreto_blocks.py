@@ -55,7 +55,6 @@ for x0, yb in DOORS.values():                                                   
 F.caps(CAPS)
 exit_bottom(F, EXIT, 41)
 R(2 * A, 41 * A, 13 * A, 42 * A, "#262d33"); R(19 * A, 41 * A, 30 * A, 42 * A, "#262d33")
-F.reader((DOORS["mega"][0] + 2) * A + 2, (DOORS["mega"][1] + 1) * A - 27)       # el lector de la puerta de las megapiedras (no abre sin Mewtwo)
 
 # =============================== TANQUES (nuestros) ===============================
 def Ri(x0, y0, x1, y1, c): R(int(x0), int(y0), int(x1), int(y1), c)    # (R con px que salen de cuentas)
@@ -184,6 +183,7 @@ def scanner(x, yb):                                                             
     R(X0 + 3, Y0 + 12, X0 + 8, Y0 + 15, "#1b2025"); R(X0 + 4, Y0 + 13, X0 + 7, Y0 + 14, "#e0953a")
     R(X0, Y0 + 20, X0 + 11, Y0 + 22, (8, 12, 22, 70))
 scanner(DOORS["cont"][0] + 2, DOORS["cont"][1])
+scanner(DOORS["mega"][0] + 2, DOORS["mega"][1])                                  # (y el de la puerta de las megapiedras: solo con Mewtwo)
 def showcase(x, y):                                                             # vitrina (2x1, contra la pared): pedestal de acero y campana de cristal con la
     X0, X1 = x * A + 4, (x + 2) * A - 4; YB = (y + 1) * A - 2                   #   peana (la piedra la pone un evento)
     R(X0, YB - 12, X1, YB - 8, "#8a96a1"); R(X0, YB - 12, X1, YB - 11, "#c3ccd4")

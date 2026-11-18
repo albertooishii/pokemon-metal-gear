@@ -18,7 +18,7 @@ SW_LAB_DITTO, SW_LAB_SCAN, SW_LAB_VISION, SW_LAB_MEGA = 242, 243, 244, 246   # (
 SW_LAB_MEW = 245
 SW_LAB_FOREST, SW_LAB_BACK = 247, 248                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
 BOSQUE_MEW = 129
-DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR, MEWTWO_OUT, LIQUID_ACTOR = 11, 16, 18, 19, 34, 35
+DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR, MEWTWO_OUT, LIQUID_ACTOR, MEWTWO_SCAN = 11, 16, 18, 19, 34, 35, 36
 LSX = JSON.parse(File.read("work/blocks/lab_secreto_blocks.json"))["extra"]
 M2_WHOLE = LSP["m2_cells"].map { |x, y| [x, y, nil, nil, LSX["m2_#{x}_#{y}"]] }   # (el tanque de Mewtwo entero: MGTiles.swap; MGTiles.restore, roto)
 LAB_BACK_AT = [LSP["tanks"]["mew"][0], LSP["tanks"]["mew"][1] + 2, 8]   # (de vuelta de la vision: delante del tanque de Mew, mirandolo)
@@ -240,18 +240,27 @@ def lab_secreto_events
   })])
   side.("code", 20, "Consola")
   # el lector de la puerta de las megapiedras: con Mewtwo en el equipo, se abre
-  ev[22] = event(22, "Lector", LSP["doors"]["mega"][0] + 2, LSP["doors"]["mega"][1], [page(list: cmds {
-    if_else("MGLab.mewtwo?", proc {
-      se "MGS item used"
-      say "ESCÁNER GENÉTICO. Muestra: sujeto 150. Acceso autorizado."
+  # el escaner genetico de la puerta de las megapiedras (se usa desde la puerta: debajo del escaner hay una terminal): con Mewtwo en el
+  # equipo, como con el Ditto, Snake se aparta, saca a Mewtwo y el escaner le lee (MGLab.scan)
+  ev[22] = event(22, "Escáner", LSP["doors"]["mega"][0] + 2, LSP["doors"]["mega"][1], [page(list: cmds {
+    se "MGS doorbuzz"; say "ESCÁNER GENÉTICO. Acceso restringido: solo muestras de ADN del sujeto 150."
+    if_script("MGLab.mewtwo?") {
+      whisper "Snake", "Sujeto 150... Mewtwo. A ver qué guardaban aquí."
+      move -1, [:backward, :backward]
+      script "p = $game_player; MGScene.send_out(#{MEWTWO_SCAN}, 'Followers/MEWTWO', p.x, p.y - 2, 8)"; wait 16
+      script "MGLab.scan($game_map.events[#{MEWTWO_SCAN}])"
+      se "MGS item used"; say "ESCÁNER GENÉTICO. Muestra: sujeto 150. Acceso autorizado."
       se "Door enter"; move_nowait 5, OPEN_LEAF; move 6, OPEN_LEAF
+      script "MGScene.recall(#{MEWTWO_SCAN})"
       switch SW_LAB_MEGA, true
-    }, proc { se "MGS doorbuzz"; say "ESCÁNER GENÉTICO. Acceso restringido: solo muestras de ADN del sujeto 150." })
+    }
   }), page(switch: SW_LAB_MEGA, list: cmds { say "ESCÁNER GENÉTICO. Acceso autorizado." })])
+  ev[MEWTWO_SCAN] = event(MEWTWO_SCAN, "Mewtwo", 0, 0, [page(through: true, step_anime: true)])
   # las vitrinas, con sus megapiedras
   { "mega_x" => [25, ":MEWTWONITEX"], "mega_y" => [27, ":MEWTWONITEY"] }.each do |k, (id, item)|
     x, y = LSP["use"][k]
-    ev[id] = event(id, "Vitrina", x, y - 1, [page(list: cmds { say "En la vitrina brilla una megapiedra."; script "pbReceiveItem(#{item})"; self_switch "A", true }),
+    ev[id] = event(id, "Vitrina offset(16,-20)", x, y - 1, [page(graphic: "megapiedra_#{item[-1]}", dir: 2, list: cmds {   # (la piedra, en su peana)
+                                               say "En la vitrina brilla una megapiedra."; script "pbReceiveItem(#{item})"; self_switch "A", true }),
                                              page(self_sw: "A", list: cmds { say "La vitrina está vacía." })])
     ev[id + 1] = lab_forward(id + 1, x + 1, y - 1, id, "Vitrina")
   end
