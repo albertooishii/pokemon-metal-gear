@@ -142,7 +142,7 @@ def lab_secreto_events
     page(switch: SW_LAB_SCAN, list: cmds { say "ESCÁNER GENÉTICO. Acceso autorizado." })])
   # si Snake sale de la sala de investigacion con el, se vuelve a su tanque
   ev[15] = event(15, "Vuelta al tanque", 0, 0, [page,
-    page(trigger: 4, switch: SW_LAB_DITTO, list: cmds { if_script("$game_player.y > 33") { self_switch "B", true } }),
+    page(trigger: 4, switch: SW_LAB_DITTO, list: cmds { if_script("$game_player.y > #{LSP["zone"][3] + 1}") { self_switch "B", true } }),
     page(trigger: 3, switch: SW_LAB_DITTO, self_sw: "B", list: cmds {
       say "El Pokémon rosa se para, se da la vuelta y vuelve flotando a su tanque."
       script "MGScene.vanish(13)"
@@ -178,7 +178,7 @@ def lab_secreto_events
     say "Investigador: Código de apertura del tanque del sujeto 151... Uno. Nueve. Siete..."
     script "$game_screen.start_flash(Color.new(255, 255, 255, 255), 16); MGScene.hide(#{ACTOR})"; wait 24
     # Mewtwo en su tanque, entero; entra Liquid por la puerta blindada y se le pone delante: el cristal salta en pedazos al acercarse el
-    script "MGCam.look(#{m2x - 1}, #{m2y + 2})"                      # (la camara, a su tanque: si no, no se ve)
+    script "MGCam.look(#{m2x - 2}, #{m2y + 2})"                      # (la camara, entre su tanque y la puerta blindada: si no, no se ve)
     script "MGScene.show(#{MEWTWO_ACTOR}, 'Followers/MEWTWO', #{m2x}, #{m2y}, 2); MGScene.show(#{ACTOR}, 'cientifica_bw', #{m2x - 2}, #{m2y + 3}, 8)"
     wait 30
     se "Door enter"; script "MGScene.show(#{LIQUID_ACTOR}, 'liquid', #{ddx + 1}, #{ddy - 3}, 8)"; wait 10
@@ -195,8 +195,11 @@ def lab_secreto_events
     script "MGScene.hide(#{MEWTWO_ACTOR}); MGScene.show(#{MEWTWO_OUT}, 'Followers/MEWTWO', #{m2x}, #{m2y + 1}, 2); $game_map.events[#{MEWTWO_OUT}].jump(0, 0)"
     wait 24                                                           # (sale de un salto y se planta delante de Liquid)
     say "Liquid: Bienvenido al mundo, hermano."
-    script "MGScene.walk(#{LIQUID_ACTOR}, #{ddx + 1}, #{ddy - 3}); MGScene.vanish(#{LIQUID_ACTOR}, 0.3)"   # (se va por donde vino...)
-    script "MGScene.walk(#{MEWTWO_OUT}, #{ddx + 1}, #{ddy - 3}); MGScene.vanish(#{MEWTWO_OUT}, 0.3)"     # (...y Mewtwo, detras)
+    # se va por donde vino, por la puerta blindada, y Mewtwo detras, siguiendole a un paso; no desaparecen hasta haberla cruzado
+    out = m2x - (ddx + 1); down = (ddy + 2) - (m2y + 2)
+    move_nowait LIQUID_ACTOR, [:through_on] + [:left] * out + [:down] * down
+    move MEWTWO_OUT, [:through_on, :down] + [:left] * out + [:down] * (down - 1)
+    script "MGScene.vanish([#{LIQUID_ACTOR}, #{MEWTWO_OUT}], 0.3)"
     say "Investigadora: ¡Se lo lleva! ¡Que alguien avise a...!"
     script "MGScene.hide(#{ACTOR}); MGCam.back"
     script "MGVignette.set(false)"
@@ -250,7 +253,7 @@ def lab_secreto_events
   end
   # al entrar en la sala de investigacion, Snake ve el primero y va a leerlo (una vez)
   fx, fy = LSP["papers"][FIRST_PAPER]
-  ev[17] = zone_call(17, "Primer papel", "$game_player.y.between?(23, 32)", cmds {
+  ev[17] = zone_call(17, "Primer papel", "$game_player.y.between?(#{LSP["zone"][1]}, #{LSP["zone"][3]})", cmds {
     whisper "Snake", "Hay papeles tirados por el suelo..."
     script "p = $game_player; MGDetour.walk(p, #{fx}, #{fy + 1}, 3); p.turn_up"; wait 10
     se "MGS item open"; whisper "Snake", LAB_PAPERS[FIRST_PAPER][0]; LAB_PAPERS[FIRST_PAPER][1..].each { |t| say "#{INK}#{t}" }

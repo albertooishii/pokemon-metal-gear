@@ -8,7 +8,7 @@ module MGWild
             115 => ->(_x, _y) { $PokemonGlobal.bridge == 0 },                 #   nevado, no mientras se caza a Wolf; el alto horno, solo en
             118 => ->(_x, _y) { false },                                      #   el suelo, no en las pasarelas; el pozo del montacargas y su
             120 => ->(_x, _y) { false },                                      #   piso 3, nunca asi: sus cuervos llegan volando, MGCargo.crows;
-            123 => ->(_x, y) { $game_switches[243] && y.between?(23, 32) } }  #   el laboratorio secreto, solo en la sala de investigacion: los Ditto,
+            123 => ->(_x, y) { $game_switches[243] && y.between?(20, 29) } }  #   el laboratorio secreto, solo en la sala de investigacion: los Ditto,
                                                                              #   tras el del escaner, para no confundirlos con el que te sigue)
   def self.allowed?(x = $game_player.x, y = $game_player.y) = (z = ZONES[$game_map.map_id]).nil? || z.call(x, y)
 

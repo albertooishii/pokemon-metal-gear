@@ -16,19 +16,19 @@ from hangar_rooms import Room, GRATE
 from torre import exit_bottom
 from paintlib import rng
 
-W, H = 32, 45
+W, H = 32, 42
 F = Floor(W, H); R = F.R
 
 # =============================== PLANO ===============================
 MEGA = cells(12, 5, 19, 7)                                                      # 4. sala de las megapiedras
-CONT = cells(6, 11, 25, 19)                                                     # 3. sala de contencion
-INV = cells(3, 23, 28, 32)                                                      # 2. sala de investigacion
-ENTRY = cells(13, 36, 18, 43)                                                   # 1. pasillo de entrada
-DOORS = {"mega": (15, 10), "cont": (15, 22), "inv": (15, 35)}                   # (x izquierda, pie del muro): puertas de dos de ancho
-EXIT = (15, 16)                                                                 # salida a la Cueva, por el muro de abajo (fila 44)
-FACES = [(12, 19, 4, "lab", False), (6, 25, 10, "lab", True), (3, 28, 22, "lab", True), (3, 28, 35, "lab", True)]
-CAPS = [(0, 1, 0, H - 1), (30, 31, 0, H - 1), (2, 29, 0, 1), (2, 11, 2, 7), (20, 29, 2, 7), (2, 5, 8, 19), (26, 29, 8, 19),
-        (2, 2, 20, 35), (29, 29, 20, 35), (2, 12, 36, 43), (19, 29, 36, 43)]
+CONT = cells(6, 11, 25, 16)                                                     # 3. sala de contencion
+INV = cells(3, 20, 28, 29)                                                      # 2. sala de investigacion
+ENTRY = cells(13, 33, 18, 40)                                                   # 1. pasillo de entrada
+DOORS = {"mega": (15, 10), "cont": (15, 19), "inv": (15, 32)}                   # (x izquierda, pie del muro): puertas de dos de ancho
+EXIT = (15, 16)                                                                 # salida a la Cueva, por el muro de abajo (fila 41)
+FACES = [(12, 19, 4, "lab", False), (6, 25, 10, "lab", True), (3, 28, 19, "lab", True), (3, 28, 32, "lab", True)]
+CAPS = [(0, 1, 0, H - 1), (30, 31, 0, H - 1), (2, 29, 0, 1), (2, 11, 2, 7), (20, 29, 2, 7), (2, 5, 8, 16), (26, 29, 8, 16),
+        (2, 2, 17, 32), (29, 29, 17, 32), (2, 12, 33, 40), (19, 29, 33, 40)]
 OPEN = MEGA | CONT | INV | ENTRY
 DOOR_CELLS = {(x, yb - k) for x0, yb in DOORS.values() for x in (x0, x0 + 1) for k in range(3)}
 BEHIND = {(x, y) for a, b, yb, _, top in FACES if top for x in range(a, b + 1) if (x, yb - 3) in OPEN for y in range(yb - 2, yb)}
@@ -41,10 +41,10 @@ _n = (_n - _n.min()) / (_n.max() - _n.min())
 for yy in range(5 * A):
     for xx in range(6 * A):
         k = yy / (5 * A - 1); v = _n[yy, xx] + 0.75 * k - 0.62
-        X, Y = 13 * A + xx, 39 * A + yy
+        X, Y = 13 * A + xx, 36 * A + yy
         if v > 0.32: F.G[Y, X] = np.array(lerp("#a9bfca", "#c9dae2", min(1, (v - 0.32) * 3)))
         elif v > 0.27: F.G[Y, X] = (F.G[Y, X].astype(int) * 0.5 + np.array(hexc("#8fa6b2")) * 0.5).astype(np.uint8)
-F.paint(cells(13, 38, 18, 38), GRATE)                                           # la rejilla de la esclusa
+F.paint(cells(13, 35, 18, 35), GRATE)                                           # la rejilla de la esclusa
 
 # =============================== MUROS ===============================
 F.walls(FACES, BEHIND)
@@ -53,8 +53,8 @@ F.door_gaps(DOOR_GAPS)
 for x0, yb in DOORS.values():                                                    # (de dos de ancho: un solo marco, sin el poste del medio)
     F.obj.paste((0, 0, 0, 0), ((x0 + 1) * A - 3, (yb - 1) * A + 2, (x0 + 1) * A + 1, (yb + 1) * A - 2))
 F.caps(CAPS)
-exit_bottom(F, EXIT, 44)
-R(2 * A, 44 * A, 13 * A, 45 * A, "#262d33"); R(19 * A, 44 * A, 30 * A, 45 * A, "#262d33")
+exit_bottom(F, EXIT, 41)
+R(2 * A, 41 * A, 13 * A, 42 * A, "#262d33"); R(19 * A, 41 * A, 30 * A, 42 * A, "#262d33")
 F.reader((DOORS["mega"][0] + 2) * A + 2, (DOORS["mega"][1] + 1) * A - 27)       # el lector de la puerta de las megapiedras (no abre sin Mewtwo)
 
 # =============================== TANQUES (nuestros) ===============================
@@ -160,20 +160,20 @@ tank(20, 11, 3, 3, 8 * A + 5, liquid=("#9fd0c8", "#3f7f86"))
 M2_INTACT = F.obj
 F.obj, F.air = _obj, _air; F.d = ImageDraw.Draw(F.obj)
 INV_TANKS = [10, 19, 24]                                                        # sala de investigacion: dos a cada lado de la puerta, simetricos (el
-for x in INV_TANKS: tank(x, 23, 3, 3, 20 * A + 5, broken=True)                  #   autor), grandes como los de contencion; rotos, y entero el del Ditto,
-DITTO_TANK = tank(5, 23, 3, 3, 20 * A + 5)                                      #   el de la izquierda del todo
+for x in INV_TANKS: tank(x, 20, 3, 3, 17 * A + 5, broken=True)                  #   autor), grandes como los de contencion; rotos, y entero el del Ditto,
+DITTO_TANK = tank(5, 20, 3, 3, 17 * A + 5)                                      #   el de la izquierda del todo
 
-for x0, y0, x1 in ((6, 25, 5), (11, 25, 10), (20, 25, 22), (25, 25, 23)):        # cables por el suelo, de los tanques rotos a las terminales (sueltos, curvos)
-    X, Y = x0 * A + 8, y0 * A + 2; XT = x1 * A + 8; YT = (29 if x1 in (5, 22, 23) else 28) * A - 6
+for x0, y0, x1 in ((6, 22, 5), (11, 22, 10), (20, 22, 22), (25, 22, 23)):        # cables por el suelo, de los tanques rotos a las terminales (sueltos, curvos)
+    X, Y = x0 * A + 8, y0 * A + 2; XT = x1 * A + 8; YT = (26 if x1 in (5, 22, 23) else 25) * A - 6
     pts = [(int(X + (XT - X) * t + 6 * np.sin(t * 3.1)), int(Y + (YT - Y) * t)) for t in np.linspace(0, 1, 40)]
     for (ax, ay) in pts: R(ax, ay, ax + 2, ay + 2, "#262c31"); R(ax, ay, ax + 1, ay + 1, "#4a535b")
 from fr_muebles import bw_paper
-PAPERS = [(7, 31, 0, 1), (12, 30, 3, -1), (19, 31, 1, 0), (25, 28, 2, 1), (16, 26, 3, 0), (15, 15, 0, -1)]   # papeles por el suelo (casilla, su dibujo y
+PAPERS = [(7, 28, 0, 1), (12, 27, 3, -1), (19, 28, 1, 0), (25, 25, 2, 1), (16, 23, 3, 0), (15, 15, 0, -1)]   # papeles por el suelo (casilla, su dibujo y
 for x, y, k, j in PAPERS:                                                         #   un poco de desorden): cada uno dentro de su casilla, la de su
     pp = bw_paper(k); F.obj.alpha_composite(pp, (x * A + (A - pp.width) // 2 + j, y * A + max(0, (A - pp.height) // 2) - j))   #   evento (se lee)
 
 # =============================== CONSOLAS, ESCANER Y VITRINAS ===============================
-CONSOLES = {"code": (13, 11, 2), "diary4": (17, 11, 2), "diary1": (4, 29, 3), "diary3": (21, 29, 3), "diary2": (10, 28, 2)}   # (x, y, ancho): la del
+CONSOLES = {"code": (13, 11, 2), "diary4": (17, 11, 2), "diary1": (4, 26, 3), "diary3": (21, 26, 3), "diary2": (10, 25, 2)}   # (x, y, ancho): la del
 for x, y, w in CONSOLES.values(): Room.console(F, x, y, w, "down")              #   codigo del tanque y las terminales (se usan desde abajo, en
 #                                                                                 cualquiera de sus casillas: sus eventos)
 def scanner(x, yb):                                                              # escaner genetico en el muro, a la derecha de la puerta: placa con su pantalla
@@ -195,25 +195,25 @@ def showcase(x, y):                                                             
 showcase(13, 5); showcase(17, 5)
 # la esclusa: dos postes con las boquillas del vapor y la viga de arriba (en el aire: se pasa por debajo)
 for px in (13 * A + 1, 19 * A - 7):
-    R(px, 37 * A - 4, px + 6, 39 * A - 2, "#59636d"); R(px, 37 * A - 4, px + 1, 39 * A - 2, "#8794a0")
-    for k in range(3): R(px + (6 if px < 16 * A else -2), 37 * A + 4 + k * 8, px + (8 if px < 16 * A else 0), 37 * A + 7 + k * 8, "#c3ccd4")
-    F.shadow(px, 39 * A - 2, px + 6, 4)
-F.air.paste(Image.new("RGBA", (6 * A - 2, 6), hexc("#59636d") + (255,)), (13 * A + 1, 36 * A + 8))
-F.air.paste(Image.new("RGBA", (6 * A - 2, 1), hexc("#9aa6b1") + (255,)), (13 * A + 1, 36 * A + 8))
-for x in range(13, 19): F.air.paste(Image.new("RGBA", (2, 3), hexc("#c3ccd4") + (255,)), (x * A + 7, 36 * A + 14))
+    R(px, 34 * A - 4, px + 6, 36 * A - 2, "#59636d"); R(px, 34 * A - 4, px + 1, 36 * A - 2, "#8794a0")
+    for k in range(3): R(px + (6 if px < 16 * A else -2), 34 * A + 4 + k * 8, px + (8 if px < 16 * A else 0), 34 * A + 7 + k * 8, "#c3ccd4")
+    F.shadow(px, 36 * A - 2, px + 6, 4)
+F.air.paste(Image.new("RGBA", (6 * A - 2, 6), hexc("#59636d") + (255,)), (13 * A + 1, 33 * A + 8))
+F.air.paste(Image.new("RGBA", (6 * A - 2, 1), hexc("#9aa6b1") + (255,)), (13 * A + 1, 33 * A + 8))
+for x in range(13, 19): F.air.paste(Image.new("RGBA", (2, 3), hexc("#c3ccd4") + (255,)), (x * A + 7, 33 * A + 14))
 
 # =============================== COMPROBAR Y GUARDAR ===============================
-FLOOR = OPEN | DOOR_CELLS | BEHIND | {(x, 44) for x in EXIT}
-WALK = (FLOOR - F.blocked) | DOOR_CELLS | {(x, 44) for x in EXIT}
-seen, todo = set(), [(EXIT[0], 43)]
+FLOOR = OPEN | DOOR_CELLS | BEHIND | {(x, 41) for x in EXIT}
+WALK = (FLOOR - F.blocked) | DOOR_CELLS | {(x, 41) for x in EXIT}
+seen, todo = set(), [(EXIT[0], 40)]
 while todo:
     c = todo.pop()
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
-USE = {"code": (13, 13), "diary4": (17, 13), "diary1": (5, 31), "diary2": (10, 30), "diary3": (22, 31), "scanner": (17, 23),
-       "mew": (10, 13), "ditto": (6, 25), "mega_x": (13, 6), "mega_y": (17, 6)}
-ITEMS = [(3, 32, ":MAXREVIVE"), (28, 32, ":MAXELIXIR"), (17, 42, ":ULTRABALL")]    # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
+USE = {"code": (13, 13), "diary4": (17, 13), "diary1": (5, 28), "diary2": (10, 27), "diary3": (22, 28), "scanner": (17, 20),
+       "mew": (10, 13), "ditto": (6, 22), "mega_x": (13, 6), "mega_y": (17, 6)}
+ITEMS = [(3, 29, ":MAXREVIVE"), (28, 29, ":MAXELIXIR"), (17, 39, ":ULTRABALL")]    # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
 PAPER_CELLS = [(x, y) for x, y, _, _ in PAPERS]
 CONSOLE_USE = [(k, (x + i, y + 2)) for k, (x, y, w) in CONSOLES.items() for i in range(w)]
 for k, c in list(USE.items()) + [(i, (x, y)) for x, y, i in ITEMS] + [("papel", c) for c in PAPER_CELLS] + CONSOLE_USE: assert c in seen, f"no se llega a {k} {c}"
@@ -222,9 +222,9 @@ _whole = np.array(Image.alpha_composite(Image.fromarray(_whole), M2_INTACT))
 M2_SWAPS = {f"m2_{x}_{y}": (x, y, _whole[y * A:(y + 1) * A, x * A:(x + 1) * A]) for x in range(18, 26) for y in range(5, 17)
             if (_whole[y * A:(y + 1) * A, x * A:(x + 1) * A] != _fin[y * A:(y + 1) * A, x * A:(x + 1) * A]).any()}
 n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK, swaps=M2_SWAPS)
-json.dump({"exit": [[x, 44] for x in EXIT], "arrive": [EXIT[0], 43], "doors": {k: list(v) for k, v in DOORS.items()},
-           "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 23]}, "use": {k: list(v) for k, v in USE.items()},
-           "showcases": [[13, 5], [17, 5]], "zone": [3, 23, 28, 32], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
+json.dump({"exit": [[x, 41] for x in EXIT], "arrive": [EXIT[0], 40], "doors": {k: list(v) for k, v in DOORS.items()},
+           "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 20]}, "use": {k: list(v) for k, v in USE.items()},
+           "showcases": [[13, 5], [17, 5]], "zone": [3, 20, 28, 29], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
            "consoles": {k: list(v) for k, v in CONSOLES.items()},
            "m2_cells": [[x, y] for x, y, _ in M2_SWAPS.values()]}, open(OUT + "lab_secreto_points.json", "w"))
 Image.open(OUT + "lab_secreto_preview.png").save("work/capturas/lab_secreto_mapa.png")
