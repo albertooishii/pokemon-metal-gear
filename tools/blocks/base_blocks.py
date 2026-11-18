@@ -6,8 +6,9 @@ de una pieza) y las del montacargas (la chapa en acero azulado, la pared de pane
 La base, de abajo arriba (el autor: el agua del foso se pisa sin hacer dano, como en MGS1; su camara, salvajes):
   - la boca del pasillo (su muro, con la luz roja encima, es la cara de arriba del pasillo) y el puente, que cruza por encima de la orilla y el
     foso (un puente de Essentials, puentes.rb: se pasa por debajo) hasta la pasarela de delante de la plataforma de REX;
-  - la pasarela de la izquierda, con su bajada al agua y la escalera de rejilla a la orilla seca; por la orilla (o el agua), por debajo del
-    puente, a la subida de la derecha y la pasarela de la derecha, que sube junto a la plataforma hasta la escalerilla al nivel medio;
+  - la pasarela de la izquierda, con su bajada al agua arriba (captura 6); por el foso y la orilla seca, por debajo del puente, a la subida de
+    la derecha (junto al puente) y la pasarela de la derecha, que sube junto a la plataforma hasta la escalerilla al nivel medio (la entrada
+    del foso hasta la plataforma separa las dos pasarelas de delante);
   - la plataforma de REX con su cara de chevrones y el andamiaje oxidado a sus lados (REX, aparte).
 Salida en work/blocks/: tilesets, base_pasillo_blocks.json, base_blocks.json, base_points.json y las vistas previas.
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/base_blocks.py"""
@@ -17,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from sotano import Floor, A, cells, OUT, lerp, hexc
 from compuerta import exit_gap
-from pasarela import flight_up, wall_ladder, RUST
+from pasarela import flight_up, flight_down, wall_ladder, RUST
 import horno as hn
 import montacargas as mc
 import barandilla
@@ -72,15 +73,17 @@ W, H = 40, 24
 F = Floor(W, H); R, C = F.R, F.C
 PLAT = (9, 30)                                                                  # la plataforma de REX (columnas): tapa, filas 3-9; cara, 10-12
 LEGS = [(7, 8), (31, 32)]                                                       # las patas del andamiaje
-LEFT_W = cells(3, 6, 6, 12) | cells(3, 3, 6, 5)                                 # pasarela de la izquierda
-FRONT_W = cells(3, 13, 25, 15)                                                  # pasarela de delante (acaba en la maquinaria)
+LEFT_W = cells(3, 7, 6, 12)                                                     # pasarela de la izquierda (arriba, su escalera al agua: captura 6)
+FRONT_W = cells(3, 13, 21, 15)                                                  # pasarela de delante, hasta la llegada del puente
+FRONT_R = cells(24, 13, 36, 15)                                                 # y, pasada la entrada del foso, la de la derecha
+INLET = cells(22, 13, 23, 18)                                                   # la entrada del foso hasta la plataforma (las separa:
+#                                                                                 a la derecha se llega por debajo del puente)
 RIGHT_W = cells(33, 3, 36, 15)                                                  # pasarela de la derecha
-MACH = (26, 32)                                                                 # la maquinaria entre la pasarela de delante y la de la derecha
 BRIDGE = cells(18, 16, 21, 21)                                                  # el puente: cruza la cara, la orilla y el foso (se pasa por debajo)
 MOUTH = cells(18, 22, 21, 23)                                                   # la boca del pasillo (en su muro)
-STAIRS_ORILLA, STAIRS_AGUA, STAIRS_DER = cells(10, 16, 11, 17), cells(3, 16, 4, 17), cells(34, 16, 35, 17)
-ORILLA = cells(3, 18, 36, 18)
-WATER = cells(0, 19, W - 1, 21) | cells(0, 3, 2, 18) | cells(37, 3, W - 1, 18)
+STAIRS_AGUA, STAIRS_DER = cells(3, 5, 6, 6), cells(24, 16, 25, 17)             # (el autor: arriba a la izquierda, al foso; a la derecha, junto al puente)
+ORILLA = cells(3, 18, 21, 18) | cells(24, 18, 36, 18)                           # (cortada por la entrada del foso, que sigue hasta el)
+WATER = cells(0, 19, W - 1, 21) | cells(0, 3, 2, 18) | cells(37, 3, W - 1, 18) | cells(3, 3, 6, 4) | INLET
 LADDER = (34, 35)                                                               # la escalerilla al nivel medio, en el muro del fondo
 OTACON = (34, 4)                                                                # (donde llama Otacon: al pie de la escalerilla)
 
@@ -88,7 +91,7 @@ OTACON = (34, 4)                                                                
 FOSO = recolor("Agua cueva", "Base foso")
 F.autos = {c: (FOSO, (0, 0, 16)) for c in WATER}
 # suelos
-F.paint(LEFT_W | FRONT_W | RIGHT_W | ORILLA | MOUTH, FLOOR)
+F.paint(LEFT_W | FRONT_W | FRONT_R | RIGHT_W | ORILLA | MOUTH, FLOOR)
 PLAT_C = cells(PLAT[0], 3, PLAT[1], 9)
 F.paint(PLAT_C, np.clip(FLOOR.astype(int) * 1.08 + 6, 0, 255).astype(np.uint8))   # (la plataforma, algo mas clara: mas cerca de la luz)
 # el muro del fondo, de paneles, con sus lamparitas
@@ -126,21 +129,12 @@ for lx0, lx1 in LEGS:
     F.shadow(LX0_ - 2, YB, LX1_ + 2)
     F.blocked |= cells(lx0, 3, lx1, 12)
     F.high |= cells(lx0, 0, lx1, 2)
-# la maquinaria entre las pasarelas (MGS1: el bloque del pie de la plataforma): una caja de acero con rejillas y tubos
-MX0, MX1 = MACH[0] * A, (MACH[1] + 1) * A
-R(MX0, 13 * A, MX1, 14 * A + 6, "#5e6c75"); R(MX0, 13 * A, MX1, 13 * A + 2, "#93a3ad")    # su tapa, con luz
-for k_, yy_ in enumerate(range(14 * A + 6, 16 * A)): R(MX0, yy_, MX1, yy_ + 1, lerp("#46535c", "#2a3238", k_ / (2 * A - 7)))
-for vx in range(MX0 + 8, MX1 - 16, 26):
-    R(vx, 14 * A + 12, vx + 16, 16 * A - 6, "#20272c")
-    for yy_ in range(14 * A + 14, 16 * A - 8, 3): R(vx + 1, yy_, vx + 15, yy_ + 1, "#56646d")
-mc._cluster(F, MX0 + 2, (6, 4), 12 * A + 10, 14 * A + 4, (13 * A + 2,))
-F.blocked |= cells(MACH[0], 13, MACH[1], 15)
 # la cara de las pasarelas sobre la orilla (filas 16-17), con sus escaleras, y la orilla seca con su franja de aviso
-F.face(3, 36, 17, "steel", top=False, rows=2)
-for sx in (STAIRS_ORILLA, STAIRS_AGUA, STAIRS_DER):
-    xs = sorted({x for x, _ in sx}); SX0, SX1 = xs[0] * A, (xs[-1] + 1) * A
-    F.obj.paste((0, 0, 0, 0), (SX0, 16 * A, SX1, 18 * A))
-    flight_up(R, SX0, SX1, 16 * A, 18 * A); F.stairs |= sx; F.blocked -= sx
+F.face(3, 21, 17, "steel", top=False, rows=2); F.face(24, 36, 17, "steel", top=False, rows=2)
+F.obj.paste((0, 0, 0, 0), (24 * A, 16 * A, 26 * A, 18 * A))                     # la subida de la derecha, junto al puente
+flight_up(R, 24 * A, 26 * A, 16 * A, 18 * A)
+flight_down(R, 3 * A, 7 * A, 5 * A - 8, 7 * A)                                  # la bajada de la izquierda, arriba: baja hacia el fondo, al agua
+F.stairs |= STAIRS_AGUA | STAIRS_DER; F.blocked -= STAIRS_AGUA | STAIRS_DER
 F.obj.paste((0, 0, 0, 0), (18 * A, 16 * A, 22 * A, 18 * A))                     # (bajo el puente, la cara se ve igual: la pinta el suelo)
 for x in range(18, 22):
     F.G[16 * A:18 * A, x * A:(x + 1) * A] = np.array(lerp("#3e4a52", "#1c2328", 0.5))
@@ -166,22 +160,25 @@ F.under |= BRIDGE & (ORILLA | WATER)
 # barandillas: la de delante de las pasarelas (tapa a quien va por ellas) y los laterales sobre el foso de los lados
 RF = front_R(F)
 YW = 16 * A
-runs = [(5 * A, 10 * A), (12 * A, 18 * A), (22 * A, 26 * A), (33 * A, 34 * A), (36 * A, 37 * A)]
-barandilla.fence([(RF, a, b, YW) for a, b in runs], [(R, 3 * A, 3 * A, YW, True), (R, 37 * A - 4, 3 * A, YW, True)])
-barandilla.cast(lambda: F.obj, cmask(F, LEFT_W | FRONT_W | RIGHT_W | ORILLA))
+runs = [(3 * A, 18 * A), (26 * A, 37 * A)]
+barandilla.fence([(RF, a, b, YW) for a, b in runs], [(R, 3 * A, 7 * A, YW, False), (R, 37 * A - 4, 3 * A, YW, True),   # (los lados, sobre el foso; y
+                 (R, 22 * A - 4, 13 * A, YW, True), (R, 24 * A, 13 * A, YW, True)])                                #   los de la entrada del foso)
+barandilla.fence([], [(R, 3 * A, 5 * A - 8, 7 * A, False), (R, 7 * A - 4, 5 * A - 8, 7 * A, False)])            # (y los de la bajada al agua)
+barandilla.cast(lambda: F.obj, cmask(F, LEFT_W | FRONT_W | FRONT_R | RIGHT_W | ORILLA))
 # la escalerilla al nivel medio (capturas 10, 11), en el muro del fondo, con su franja de aviso abajo, y las luces del suelo
 wall_ladder(F.obj, LADDER[0] * A + 4, (LADDER[1] + 1) * A - 4, 0, 3 * A - 2, fade_h=12, mouth_h=0); F.d = ImageDraw.Draw(F.obj)
 for xx in range(LADDER[0] * A + 2, (LADDER[1] + 1) * A - 2):
     for k_ in range(3): F.d.point((xx, 3 * A - 3 + k_), fill=C("#c9a94a" if ((xx + k_) // 3) % 2 == 0 else "#2a2e2c"))
-floor_lights(F, [(4 * A + 2, 8 * A, True), (4 * A + 2, 11 * A, True), (14 * A, 14 * A + 10, False), (23 * A, 14 * A + 10, False),
+floor_lights(F, [(4 * A + 2, 8 * A, True), (4 * A + 2, 11 * A, True), (14 * A, 14 * A + 10, False), (29 * A, 14 * A + 10, False),
                  (35 * A + 2, 7 * A, True), (35 * A + 2, 11 * A, True)])
 green = green_light(F, WATER, plain=CAPS)
 
 # =============================== COMPROBAR Y GUARDAR ===============================
-WALK = ((LEFT_W | FRONT_W | RIGHT_W | ORILLA | WATER | MOUTH | STAIRS_ORILLA | STAIRS_AGUA | STAIRS_DER) - F.blocked) | (BRIDGE & (ORILLA | WATER))
-F.edge_bits.update({(x, 15): 1 for x in range(3, 26) if (x, 16) not in STAIRS_ORILLA | STAIRS_AGUA and not 18 <= x <= 21})   # (de las pasarelas no
-F.edge_bits.update({(x, 15): 1 for x in range(33, 37) if (x, 16) not in STAIRS_DER})                                         #   se baja: barandilla)
-F.edge_bits.update({(3, y): 2 for y in range(3, 16)}); F.edge_bits.update({(36, y): 4 for y in range(3, 16)})
+WALK = ((LEFT_W | FRONT_W | FRONT_R | RIGHT_W | ORILLA | WATER | MOUTH | STAIRS_AGUA | STAIRS_DER) - F.blocked) | (BRIDGE & (ORILLA | WATER))
+F.edge_bits.update({(x, 15): 1 for x in range(3, 18)})                           # (de las pasarelas no se baja: barandilla)
+F.edge_bits.update({(x, 15): 1 for x in range(26, 37)})
+F.edge_bits.update({(3, y): 2 for y in range(7, 16)}); F.edge_bits.update({(36, y): 4 for y in range(3, 16)})
+F.edge_bits.update({(21, y): 4 for y in range(13, 16)}); F.edge_bits.update({(24, y): 2 for y in range(13, 16)})
 seen, todo = set(), [(19, 23)]
 def step(c, n_):                                                                 # (por el puente se va de la boca a la pasarela, por encima)
     if c in BRIDGE and n_ in BRIDGE | {(n_[0], 15), (n_[0], 22)}: return True
@@ -194,13 +191,13 @@ while todo:
         n_ = (c[0] + dx, c[1] + dy)
         if n_ in WALK or (n_ in BRIDGE and (c in MOUTH or c[1] == 15 or c in BRIDGE)): todo.append(n_)
 assert WALK <= seen, f"casillas sueltas: {sorted(WALK - seen)}"
-CHAFF, RATION, AMMO = (5, 9), (5, 6), [(30, 18), (31, 18)]
-WILD = [(1, 9), (4, 18), (8, 20), (38, 10)]                                    # (donde la camara de la captura 6, y por el foso: salvajes)
+CHAFF, RATION, AMMO = (5, 11), (5, 8), [(30, 18), (31, 18)]
+WILD = [(4, 3), (1, 12), (8, 20), (38, 10)]                                    # (donde la camara de la captura 6, y por el foso: salvajes)
 for c in [CHAFF, RATION, *AMMO, *WILD, OTACON]: assert c in seen, f"no se llega a {c}"
 n2 = F.save("base", "Shadow Moses REX Base", WALK)
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},
            "base": {"upper": sorted(BRIDGE), "top": sorted({(x, 22) for x in range(18, 22)} | {(x, 15) for x in range(18, 22)}),
-                    "bottom": sorted({(x, 23) for x in range(18, 22)} | {(x, 14) for x in range(18, 22)} | {(x, 17) for x, _ in STAIRS_ORILLA | STAIRS_AGUA | STAIRS_DER}),
+                    "bottom": sorted({(x, 23) for x in range(18, 22)} | {(x, 14) for x in range(18, 22)} | {(x, 17) for x, _ in STAIRS_DER} | {(x, 5) for x, _ in STAIRS_AGUA}),
                     "ladder": [[x, 3] for x in LADDER], "otacon": list(OTACON), "chaff": list(CHAFF), "ration": list(RATION),
                     "ammo": [list(c) for c in AMMO], "wild": [list(c) for c in WILD], "pal": [1, 12]},
            "connection": {"corridor_x": 0, "base_x": 15}}, open(OUT + "base_points.json", "w"))
