@@ -160,8 +160,8 @@ tank(20, 11, 3, 3, 8 * A + 5, liquid=("#9fd0c8", "#3f7f86"))
 M2_INTACT = F.obj
 F.obj, F.air = _obj, _air; F.d = ImageDraw.Draw(F.obj)
 INV_TANKS = [10, 19, 24]                                                        # sala de investigacion: dos a cada lado de la puerta, simetricos (el
-for x in INV_TANKS: tank(x, 20, 3, 3, 17 * A + 5, broken=True)                  #   autor), grandes como los de contencion; rotos, y entero el del Ditto,
-DITTO_TANK = tank(5, 20, 3, 3, 17 * A + 5)                                      #   el de la izquierda del todo
+for x in INV_TANKS: tank(x, 20, 3, 3, 17 * A + 5)                               #   autor), grandes como los de contencion, enteros, con un Ditto cada
+DITTO_TANK = tank(5, 20, 3, 3, 17 * A + 5)                                      #   uno (sus eventos); el del Ditto que se hace Mew, el de la izquierda
 
 for x0, y0, x1 in ((6, 22, 5), (11, 22, 10), (20, 22, 22), (25, 22, 23)):        # cables por el suelo, de los tanques rotos a las terminales (sueltos, curvos)
     X, Y = x0 * A + 8, y0 * A + 2; XT = x1 * A + 8; YT = (26 if x1 in (5, 22, 23) else 25) * A - 6
@@ -223,7 +223,7 @@ M2_SWAPS = {f"m2_{x}_{y}": (x, y, _whole[y * A:(y + 1) * A, x * A:(x + 1) * A]) 
             if (_whole[y * A:(y + 1) * A, x * A:(x + 1) * A] != _fin[y * A:(y + 1) * A, x * A:(x + 1) * A]).any()}
 n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK, swaps=M2_SWAPS)
 json.dump({"exit": [[x, 41] for x in EXIT], "arrive": [EXIT[0], 40], "doors": {k: list(v) for k, v in DOORS.items()},
-           "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 20]}, "use": {k: list(v) for k, v in USE.items()},
+           "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 20], "clones": [[x + 1, 20] for x in INV_TANKS]}, "use": {k: list(v) for k, v in USE.items()},
            "showcases": [[13, 5], [17, 5]], "zone": [3, 20, 28, 29], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
            "consoles": {k: list(v) for k, v in CONSOLES.items()},
            "m2_cells": [[x, y] for x, y, _ in M2_SWAPS.values()]}, open(OUT + "lab_secreto_points.json", "w"))

@@ -140,6 +140,15 @@ def lab_secreto_events
       }, proc { se "MGS doorbuzz"; say "ESCÁNER GENÉTICO. Acceso restringido: solo muestras de ADN del sujeto 151." })
     }),
     page(switch: SW_LAB_SCAN, list: cmds { say "ESCÁNER GENÉTICO. Acceso autorizado." })])
+  # los otros tanques de la sala de investigacion: un Ditto en cada uno (los clones fallidos), flotando
+  LSP["tanks"]["clones"].each_with_index do |(tx, ty), i|
+    id = 60 + (3 * i)
+    ev[id] = event(id, "Tanque offset(0,-56)", tx, ty + 1, [page(graphic: "Followers/DITTO", dir: 2, step_anime: true, list: cmds {
+      script "pbSEPlay('Cries/DITTO'); $game_map.events[#{id}].jump(0, 0)"; wait 20
+      whisper "Snake", "Otro Ditto... Uno de los clones fallidos."
+    })])
+    ev[id + 1] = lab_forward(id + 1, tx - 1, ty + 1, id, "Tanque"); ev[id + 2] = lab_forward(id + 2, tx + 1, ty + 1, id, "Tanque")
+  end
   # si Snake sale de la sala de investigacion con el, se vuelve a su tanque
   ev[15] = event(15, "Vuelta al tanque", 0, 0, [page,
     page(trigger: 4, switch: SW_LAB_DITTO, list: cmds { if_script("$game_player.y > #{LSP["zone"][3] + 1}") { self_switch "B", true } }),
