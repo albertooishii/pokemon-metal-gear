@@ -16,11 +16,14 @@ CUEVA_ID = 98
 CVP_LAB = JSON.parse(File.read("work/blocks/cueva_points.json"))["lab_door"]   # (la puerta de nivel 7 de la Cueva: se vuelve delante de ella)
 SW_LAB_DITTO, SW_LAB_SCAN, SW_LAB_VISION, SW_LAB_MEGA = 242, 243, 244, 246   # (el de Mew atrapado, 245: MGLab::SW_MEW)
 SW_LAB_MEW = 245
-SW_LAB_FOREST, SW_LAB_BACK, SW_LAB_AIRLOCK = 247, 248, 249                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
+SW_LAB_FOREST, SW_LAB_BACK, SW_LAB_AIRLOCK, SW_LAB_FREE = 247, 248, 249, 250   # (FREE: tras lo de Mew, los Ditto escapados)                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
 BOSQUE_MEW = 129
 DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR, MEWTWO_OUT, LIQUID_ACTOR, MEWTWO_SCAN = 11, 16, 18, 19, 34, 35, 36
 LSX = JSON.parse(File.read("work/blocks/lab_secreto_blocks.json"))["extra"]
-M2_WHOLE = LSP["m2_cells"].map { |x, y| [x, y, nil, nil, LSX["m2_#{x}_#{y}"]] }   # (el tanque de Mewtwo entero: MGTiles.swap; MGTiles.restore, roto)
+M2_WHOLE = LSP["m2_cells"].map { |x, y| [x, y, nil, nil, LSX["m2_#{x}_#{y}"]] }
+INV_AIR = LSP["inv_air"].to_h { |c| [c, true] }
+INV_BROKEN = LSP["inv_broken"].map { |x, y| [x, y, nil, INV_AIR[[x, y]] ? -1 : nil, LSX["invb_#{x}_#{y}"]] }   # (los tanques de la sala de
+#                                                                       investigacion, rotos: los pone la historia con SW_LAB_FREE, MGTiles)   # (el tanque de Mewtwo entero: MGTiles.swap; MGTiles.restore, roto)
 LAB_BACK_AT = [LSP["tanks"]["mew"][0], LSP["tanks"]["mew"][1] + 2, 8]   # (de vuelta de la vision: delante del tanque de Mew, mirandolo)
 
 LAB_DIARIES = {                                                       # (el autor, 18-nov-2026: docs/diseno_pendiente.md, seccion 4)
@@ -118,7 +121,8 @@ def lab_secreto_events
       say "Parece que quiere acompañarle."
     }),
     page(switch: SW_LAB_DITTO, list: cmds { say "El tanque está vacío." }),
-    page(graphic: "Followers/DITTO", dir: 2, step_anime: true, switch: SW_LAB_SCAN, list: cmds { script "pbSEPlay('Cries/DITTO')"; say "Un Ditto flota tranquilo en su tanque." })])
+    page(graphic: "Followers/DITTO", dir: 2, step_anime: true, switch: SW_LAB_SCAN, list: cmds { script "pbSEPlay('Cries/DITTO')"; say "Un Ditto flota tranquilo en su tanque." }),
+    page(switch: SW_LAB_FREE, list: cmds { say "El tanque está roto y vacío." })])
   ev[12] = lab_forward(12, dx + 1, dy + 1, DITTO_EV, "Tanque"); ev[33] = lab_forward(33, dx - 1, dy + 1, DITTO_EV, "Tanque")
   ev[13] = event(13, "Acompanante", dx, dy + 2, [page, page(graphic: "Followers/MEW", dir: 2, switch: SW_LAB_DITTO, through: true, step_anime: true)])
   # el escaner genetico de la puerta blindada: con el Ditto, la abre (lo toma por Mew); ahi se descubre que era un Ditto
@@ -151,7 +155,7 @@ def lab_secreto_events
       script "pbSEPlay('Cries/DITTO'); $game_map.events[#{id}].jump(0, 0)"; wait 20
       say "En la placa del tanque pone: «SUJETO 132. INTENTO #{[3, 9, 14][i]}»."   # (el numero de Ditto, como el 151 de Mew y el 150 de Mewtwo)
       whisper "Snake", "Uno de los clones fallidos..."
-    })])
+    }), page(switch: SW_LAB_FREE, list: cmds { say "El tanque está roto y vacío." })])
     ev[id + 1] = lab_forward(id + 1, tx - 1, ty + 1, id, "Tanque"); ev[id + 2] = lab_forward(id + 2, tx + 1, ty + 1, id, "Tanque")
   end
   # si Snake sale de la sala de investigacion con el, se vuelve a su tanque
@@ -240,6 +244,14 @@ def lab_secreto_events
         script "MGLab.battle"
         if_else("$game_switches[#{SW_LAB_MEW}]", proc { whisper "Snake", "El origen de todos los Pokémon... Ahora viene conmigo." },
                 proc { say "Mew se escabulle hasta su tanque y el cristal vuelve a bajar." })
+        if_script("!$game_switches[#{SW_LAB_FREE}]") {                  # (la primera vez: con el alboroto, los Ditto de la sala de al lado rompen
+          wait 20                                                        #   sus tanques y se escapan)
+          script "$game_screen.start_shake(4, 16, 36); pbSEPlay('Battle damage super', 70, 70)"; wait 12
+          script "pbSEPlay('Battle damage super', 60, 85)"; wait 30
+          whisper "Snake", "¿Cristales rompiéndose...? Viene de la sala de al lado."
+          switch SW_LAB_FREE, true
+          script "MGTiles.swap(#{INV_BROKEN.inspect}); $game_map.need_refresh = true"
+        }
       }, proc { se "MGS doorbuzz"; say "CÓDIGO INCORRECTO." })
     })
   })])
@@ -302,6 +314,11 @@ def lab_secreto_events
     page(switch: SW_LAB_AIRLOCK, trigger: 4, list: cmds {
       if_script("$game_player.y > #{gy + 1}") { se "Door exit"; move_nowait 37, CLOSE_LEAF; move 38, CLOSE_LEAF; switch SW_LAB_AIRLOCK, false }
     })])
+  # al volver a la sala de investigacion despues: los tanques rotos y los Ditto sueltos (salvajes: salvajes.rb)
+  ev[69] = zone_call(69, "Ditto escapados", "$game_switches[#{SW_LAB_FREE}] && $game_player.y.between?(#{LSP["zone"][1]}, #{LSP["zone"][3]})", cmds {
+    whisper "Snake", "Los tanques, rotos... Los Ditto se han escapado."
+    self_switch "A", true
+  })
   # objetos (el plano: dos en la sala de investigacion y uno en la entrada)
   LSP["items"].each_with_index { |(x, y, item), i| ev[30 + i] = item_ball(30 + i, x, y, item) }
   ev

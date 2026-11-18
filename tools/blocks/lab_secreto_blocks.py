@@ -159,8 +159,23 @@ tank(20, 11, 3, 3, 8 * A + 5, liquid=("#9fd0c8", "#3f7f86"))
 M2_INTACT = F.obj
 F.obj, F.air = _obj, _air; F.d = ImageDraw.Draw(F.obj)
 INV_TANKS = [10, 19, 24]                                                        # sala de investigacion: dos a cada lado de la puerta, simetricos (el
-for x in INV_TANKS: tank(x, 20, 3, 3, 17 * A + 5)                               #   autor), grandes como los de contencion, enteros, con un Ditto cada
-DITTO_TANK = tank(5, 20, 3, 3, 17 * A + 5)                                      #   uno (sus eventos); el del Ditto que se hace Mew, el de la izquierda
+_inv_before, _inv_air_before = np.array(F.obj), np.array(F.air)                  #   autor), grandes como los de contencion, enteros, con un Ditto cada
+for x in INV_TANKS: tank(x, 20, 3, 3, 17 * A + 5)                               #   uno (sus eventos); el del Ditto que se hace Mew, el de la izquierda
+DITTO_TANK = tank(5, 20, 3, 3, 17 * A + 5)
+# los mismos, rotos y con sus cristales por el suelo: cuando los Ditto se escapan, tras lo de Mew (baldosas de recambio que pone la historia,
+# MGTiles: lo de los enteros se quita, vuelve lo de antes, y encima los rotos; su cristal del aire, fuera)
+_inv_after = np.array(F.obj)
+_inv_mask = (_inv_after != _inv_before).any(2); _inv_air = (np.array(F.air) != _inv_air_before).any(2)
+_obj, _air = F.obj, F.air
+F.obj = Image.new("RGBA", _obj.size, (0, 0, 0, 0)); F.air = Image.new("RGBA", _air.size, (0, 0, 0, 0)); F.d = ImageDraw.Draw(F.obj)
+_r = rng(132)
+for x in INV_TANKS + [5]:
+    tank(x, 20, 3, 3, 17 * A + 5, broken=True)
+    for _ in range(14):                                                          # (sus cristales, por el suelo de delante)
+        cx, cy = int(_r.integers((x - 1) * A, (x + 4) * A)), int(_r.integers(22 * A + 2, 23 * A + 12))
+        R(cx, cy, cx + 3, cy + 2, "#b9dbe6"); R(cx, cy + 2, cx + 3, cy + 3, "#5f8294")
+INV_BROKEN = F.obj
+F.obj, F.air = _obj, _air; F.d = ImageDraw.Draw(F.obj)
 
 for x0, y0, x1 in ((6, 22, 5), (11, 22, 10), (20, 22, 22), (25, 22, 23)):        # cables por el suelo, de los tanques rotos a las terminales (sueltos, curvos)
     X, Y = x0 * A + 8, y0 * A + 2; XT = x1 * A + 8; YT = (26 if x1 in (5, 22, 23) else 25) * A - 6
@@ -222,11 +237,18 @@ _fin = np.array(F.obj); _whole = _fin.copy(); _whole[M2_BROKEN] = _before[M2_BRO
 _whole = np.array(Image.alpha_composite(Image.fromarray(_whole), M2_INTACT))
 M2_SWAPS = {f"m2_{x}_{y}": (x, y, _whole[y * A:(y + 1) * A, x * A:(x + 1) * A]) for x in range(18, 26) for y in range(5, 17)
             if (_whole[y * A:(y + 1) * A, x * A:(x + 1) * A] != _fin[y * A:(y + 1) * A, x * A:(x + 1) * A]).any()}
-n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK, swaps=M2_SWAPS)
+_keep = (_fin == _inv_after).all(2)                                              # (lo dibujado despues de los tanques, como los cables, se queda)
+_wb = _fin.copy(); _m = _inv_mask & _keep; _wb[_m] = _inv_before[_m]
+_wb = np.array(Image.alpha_composite(Image.fromarray(_wb), INV_BROKEN))
+INV_SWAPS = {f"invb_{x}_{y}": (x, y, _wb[y * A:(y + 1) * A, x * A:(x + 1) * A]) for x in range(2, 30) for y in range(14, 25)
+             if (_wb[y * A:(y + 1) * A, x * A:(x + 1) * A] != _fin[y * A:(y + 1) * A, x * A:(x + 1) * A]).any()}
+INV_AIR = {(x, y) for x in range(2, 30) for y in range(14, 25) if _inv_air[y * A:(y + 1) * A, x * A:(x + 1) * A].any()}
+n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK, swaps={**M2_SWAPS, **INV_SWAPS})
 json.dump({"exit": [[x, 41] for x in EXIT], "arrive": [EXIT[0], 40], "doors": {k: list(v) for k, v in DOORS.items()},
            "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 20], "clones": [[x + 1, 20] for x in INV_TANKS]}, "use": {k: list(v) for k, v in USE.items()},
            "showcases": [[13, 5], [17, 5]], "zone": [3, 20, 28, 29], "airlock": [14, 35], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
            "consoles": {k: list(v) for k, v in CONSOLES.items()},
-           "m2_cells": [[x, y] for x, y, _ in M2_SWAPS.values()]}, open(OUT + "lab_secreto_points.json", "w"))
+           "m2_cells": [[x, y] for x, y, _ in M2_SWAPS.values()],
+           "inv_broken": sorted({(x, y) for x, y, _ in INV_SWAPS.values()} | INV_AIR), "inv_air": sorted(INV_AIR)}, open(OUT + "lab_secreto_points.json", "w"))
 Image.open(OUT + "lab_secreto_preview.png").save("work/capturas/lab_secreto_mapa.png")
 print(f"laboratorio secreto: {n} baldosas; {len(WALK)} casillas transitables")
