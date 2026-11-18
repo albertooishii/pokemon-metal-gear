@@ -217,7 +217,8 @@ def lab_secreto_events
   end
   # papeles por el suelo (los del tileset, en su casilla): los diarios y dos notas
   LAB_PAPERS.zip(LSP["papers"]).each_with_index do |(lines, (x, y)), i|
-    ev[40 + i] = event(40 + i, "Papel", x, y, [page(list: cmds { se "MGS item open"; lines.each { |t| say t } })])
+    ev[40 + i] = event(40 + i, "Papel", x, y, [page(graphic: "door_block", dir: 2, list: cmds { se "MGS item open"; lines.each { |t| say t } })])   # (con
+    #                                                                     un grafico invisible: sin el, Essentials lo activa al pisarlo, no de frente con A)
   end
   # al entrar en la sala de investigacion, Snake ve el primero y va a leerlo (una vez)
   fx, fy = LSP["papers"][FIRST_PAPER]
