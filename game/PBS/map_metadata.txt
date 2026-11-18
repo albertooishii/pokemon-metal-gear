@@ -712,3 +712,17 @@ ShowArea = true
 BattleBack = montacargas
 SnapEdges = true
 MapPosition = 0,12,4
+#-------------------------------
+[125]   # REX Corridor (el pasillo largo de la base, unido sin carga con ella: tools/base.rb)
+Name = Base subterránea
+Outdoor = false
+ShowArea = true
+BattleBack = montacargas
+MapPosition = 0,12,4
+#-------------------------------
+[126]   # REX Base (la planta baja de la base de mantenimiento de REX: tools/base.rb; el mismo nombre que su pasillo: al pasar, no sale otra vez)
+Name = Base subterránea
+Outdoor = false
+ShowArea = true
+BattleBack = montacargas
+MapPosition = 0,12,4

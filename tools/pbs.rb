@@ -326,6 +326,20 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   BattleBack = montacargas
   SnapEdges = true
   MapPosition = 0,12,4
+  #-------------------------------
+  [125]   # REX Corridor (el pasillo largo de la base, unido sin carga con ella: tools/base.rb)
+  Name = Base subterránea
+  Outdoor = false
+  ShowArea = true
+  BattleBack = montacargas
+  MapPosition = 0,12,4
+  #-------------------------------
+  [126]   # REX Base (la planta baja de la base de mantenimiento de REX: tools/base.rb; el mismo nombre que su pasillo: al pasar, no sale otra vez)
+  Name = Base subterránea
+  Outdoor = false
+  ShowArea = true
+  BattleBack = montacargas
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
@@ -831,6 +845,15 @@ wr("encounters.txt", add(rd("encounters.txt"), <<~T))
       15,TOXICROAK,39,41
       10,SWALOT,39,41
       5,TOXAPEX,41
+  #-------------------------------
+  [126] # REX Base (el foso de aguas radiactivas de la base: en vez de su camara, el autor; los del Pasaje, que se ven por el mapa)
+  Cave,8
+      25,MUK,40,42
+      25,GARBODOR,40,42
+      20,WEEZING,40,42
+      15,TOXICROAK,40,42
+      10,SWALOT,40,42
+      5,TOXAPEX,42
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
 # las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas

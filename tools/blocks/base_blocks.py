@@ -81,8 +81,9 @@ RIGHT_W = cells(35, 3, 38, 15)                                                  
 BRIDGE = cells(20, 16, 23, 21)                                                  # el puente: cruza la cara, la orilla y el foso (se pasa por debajo)
 MOUTH = cells(20, 22, 23, 23)                                                   # la boca del pasillo (en su muro)
 STAIRS_DER = cells(24, 16, 25, 17)                                              # la subida de la derecha, pegada al puente (el autor)
-ORILLA = cells(5, 18, 38, 18)
-WATER = cells(0, 19, W - 1, 21) | cells(0, 3, 2, 18) | cells(3, 8, 4, 18) | cells(39, 3, W - 1, 18)
+ORILLA = cells(3, 18, 38, 18) | cells(3, 8, 4, 17)                             # (y la de la izquierda, del pie de su escalera
+#                                                                                 hasta la de abajo: el autor)
+WATER = cells(0, 19, W - 1, 21) | cells(0, 3, 2, 18) | cells(39, 3, W - 1, 18)
 LADDER = (36, 37)                                                               # la escalerilla al nivel medio, en el muro del fondo
 OTACON = (36, 4)                                                                # (donde llama Otacon: al pie de la escalerilla)
 
@@ -137,8 +138,10 @@ F.stairs |= STAIRS_AGUA | STAIRS_DER; F.blocked -= STAIRS_AGUA | STAIRS_DER
 F.obj.paste((0, 0, 0, 0), (20 * A, 16 * A, 24 * A, 18 * A))                     # (bajo el puente, la cara se ve igual: la pinta el suelo)
 for x in range(20, 24):
     F.G[16 * A:18 * A, x * A:(x + 1) * A] = np.array(lerp("#3e4a52", "#1c2328", 0.5))
-for xx in range(5 * A, 39 * A):                                                 # la franja de aviso del borde de la orilla (captura 9)
+for xx in range(3 * A, 39 * A):                                                 # la franja de aviso del borde de la orilla (captura 9)
     for k_ in range(3): F.G[19 * A - 3 + k_, xx] = hexc("#c9a94a" if ((xx + k_) // 4) % 2 == 0 else "#2a2e2c")
+for yy in range(8 * A, 19 * A):                                                 #   (y la del borde de la de la izquierda, sobre el foso)
+    for k_ in range(3): F.G[yy, 3 * A + k_] = hexc("#c9a94a" if ((yy + k_) // 4) % 2 == 0 else "#2a2e2c")
 # los muros de una pieza: el de la boca (abajo; su cara, en el pasillo) y los cortes a los lados de la pasarela
 CAPS = (cells(0, 22, 19, 23) | cells(24, 22, W - 1, 23))
 cap_union(F, CAPS)
@@ -190,7 +193,7 @@ while todo:
         if n_ in WALK or (n_ in BRIDGE and (c in MOUTH or c[1] == 15 or c in BRIDGE)): todo.append(n_)
 assert WALK <= seen, f"casillas sueltas: {sorted(WALK - seen)}"
 CHAFF, RATION, AMMO = (7, 11), (7, 8), [(32, 18), (33, 18)]
-WILD = [(1, 6), (3, 12), (10, 20), (40, 10)]                                    # (donde la camara de la captura 6, y por el foso: salvajes)
+WILD = [(1, 6), (1, 13), (10, 20), (40, 10)]                                    # (donde la camara de la captura 6, y por el foso: salvajes)
 for c in [CHAFF, RATION, *AMMO, *WILD, OTACON]: assert c in seen, f"no se llega a {c}"
 n2 = F.save("base", "Shadow Moses REX Base", WALK)
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},

@@ -429,3 +429,12 @@ Cave,8 #   ven por el mapa, por las pasarelas; Toxapex, el raro)
     15,TOXICROAK,39,41
     10,SWALOT,39,41
     5,TOXAPEX,41
+#-------------------------------
+[126] # REX Base (el foso de aguas radiactivas de la base: en vez de su camara, el autor; los del Pasaje, que se ven por el mapa)
+Cave,8
+    25,MUK,40,42
+    25,GARBODOR,40,42
+    20,WEEZING,40,42
+    15,TOXICROAK,40,42
+    10,SWALOT,40,42
+    5,TOXAPEX,42
