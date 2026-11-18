@@ -7,7 +7,7 @@
 #   MGLab.mewtwo? -> Mewtwo en el equipo (la puerta de las megapiedras)
 #   MGLab.scan(ev)  -> el escaner genetico lee a ev: una franja de luz verde que le recorre de arriba abajo y vuelve, y el, tenido de verde
 #   MGLab.teleport(ev, out) -> ev se teletransporta (Mew, o el Ditto que lo copia): parpadea cada vez mas deprisa hasta desaparecer
-#                    (out: true) o hasta quedarse (false), con un destello y el sonido psiquico
+#                    (out: true) o hasta quedarse (false), con un destello y el sonido del ataque Teletransporte
 #   MGLab.shatter(tx, ty) -> el cristal de un tanque (centrado en la casilla tx, ty: su base) salta en pedazos: trozos de cristal que salen
 #                    disparados, caen al suelo rebotando y se apagan (la vision: Mewtwo rompe el suyo)
 #   MGLab.throw_ball(from, to, ball) -> from lanza una Poke Ball (la de los combates: Graphics/Battle animations/ball_<ball>) a to: vuela en
@@ -64,7 +64,7 @@ module MGLab
   end
 
   def teleport(ev, out = true)
-    pbSEPlay("PRSFX- Psychic", 70, 120); $game_screen.start_flash(Color.new(235, 210, 255, 110), 8)
+    pbSEPlay("Anim/PRSFX- Teleport", 80); $game_screen.start_flash(Color.new(235, 210, 255, 110), 8)
     tween(0.6) do |k|
       t = out ? k : 1 - k                                               # (lo que lleva ido)
       on = ((k * (8 + (k * 22))).floor % 2).zero?                       # (parpadeo, cada vez mas rapido)
