@@ -19,9 +19,10 @@ SW_LAB_MEW = 245
 SW_LAB_FOREST, SW_LAB_BACK, SW_LAB_AIRLOCK, SW_LAB_FREE, SW_LAB_MEWSEEN = 247, 248, 249, 250, 251   # (FREE: tras lo de Mew, los Ditto
 #                                                                       escapados; MEWSEEN: Mew ya se ha dejado ver, tras transformarse)                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
 BOSQUE_MEW = 129
-DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR, MEWTWO_OUT, LIQUID_ACTOR, MEWTWO_SCAN = 11, 16, 18, 19, 34, 35, 36
+DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR, MEWTWO_OUT, LIQUID_ACTOR, MEWTWO_SCAN, MEW_OUT = 11, 16, 18, 19, 34, 35, 36, 71
 LSX = JSON.parse(File.read("work/blocks/lab_secreto_blocks.json"))["extra"]
 M2_WHOLE = LSP["m2_cells"].map { |x, y| [x, y, nil, nil, LSX["m2_#{x}_#{y}"]] }
+MEW_EMPTY = LSP["mew_empty"].map { |x, y| [x, y, nil, nil, LSX["mewe_#{x}_#{y}"]] }   # (el tanque de Mew, vaciado al meter el codigo)
 INV_AIR = LSP["inv_air"].to_h { |c| [c, true] }
 INV_BROKEN = LSP["inv_broken"].map { |x, y| [x, y, nil, INV_AIR[[x, y]] ? -1 : nil, LSX["invb_#{x}_#{y}"]] }   # (los tanques de la sala de
 #                                                                       investigacion, rotos: los pone la historia con SW_LAB_FREE, MGTiles)   # (el tanque de Mewtwo entero: MGTiles.swap; MGTiles.restore, roto)
@@ -251,13 +252,19 @@ def lab_secreto_events
       if_else("MGLab.code?", proc {
         se "MGS item used"
         say "CÓDIGO CORRECTO. Apertura del tanque."
-        script "$game_screen.start_shake(3, 12, 30)"; wait 30
-        say "El líquido del tanque se vacía y el cristal sube despacio..."
-        script "pbSEPlay('Cries/MEW')"
-        say "¡Mew sale del tanque y se lanza contra Snake!"
-        script "MGLab.battle"
-        if_else("$game_switches[#{SW_LAB_MEW}]", proc { whisper "Snake", "El origen de todos los Pokémon... Ahora viene conmigo." },
-                proc { say "Mew se escabulle hasta su tanque y el cristal vuelve a bajar." })
+        # el tanque se vacia (vapor por la base; el tanque, ya vacio: MGTiles), Mew sale teletransportandose y reaparece delante de Snake, que
+        # se vuelve hacia el; se le lanza (un salto, la exclamacion) y al combate
+        script "MGLab.drain(#{mx}, #{my + 1}); MGTiles.swap(#{MEW_EMPTY.inspect})"; wait 10
+        script "MGLab.teleport($game_map.events[#{MEW_EV}])"
+        script "p = $game_player; p.turn_down; MGScene.show(#{MEW_OUT}, 'Followers/MEW', p.x, p.y + 2, 8); e = $game_map.events[#{MEW_OUT}]; e.opacity = 0; MGLab.teleport(e, false)"
+        script "pbSEPlay('Cries/MEW'); MGScene.alert(#{MEW_OUT})"; wait 20
+        move MEW_OUT, [[:jump, 0, -1]]
+        script "MGScene.hide(#{MEW_OUT}); MGLab.battle"
+        if_else("$game_switches[#{SW_LAB_MEW}]", proc { whisper "Snake", "El origen de todos los Pokémon... Ahora viene conmigo." }, proc {
+          # sin atraparlo: se teletransporta de vuelta a su tanque, que se vuelve a llenar
+          script "p = $game_player; MGScene.show(#{MEW_OUT}, 'Followers/MEW', p.x, p.y + 1, 8); MGLab.teleport($game_map.events[#{MEW_OUT}]); MGScene.hide(#{MEW_OUT})"
+          script "MGTiles.restore(#{MEW_EMPTY.map { |x, y, *| [x, y] }.inspect}); e = $game_map.events[#{MEW_EV}]; e.opacity = 0; MGLab.teleport(e, false)"
+        })
         if_script("!$game_switches[#{SW_LAB_FREE}]") {                  # (la primera vez: con el alboroto, los Ditto de la sala de al lado rompen
           wait 20                                                        #   sus tanques y se escapan)
           script "$game_screen.start_shake(4, 16, 36); pbSEPlay('Battle damage super', 70, 70)"; wait 12
@@ -270,7 +277,6 @@ def lab_secreto_events
     })
   })])
   side.("code", 20, "Consola")
-  # el lector de la puerta de las megapiedras: con Mewtwo en el equipo, se abre
   # el escaner genetico de la puerta de las megapiedras: con Mewtwo en el equipo, como con el Ditto, Snake se aparta, saca a Mewtwo y el
   # escaner le lee (MGLab.scan)
   ev[22] = event(22, "Escáner", LSP["doors"]["mega"][0] + 2, LSP["doors"]["mega"][1], [page(list: cmds {
@@ -287,6 +293,7 @@ def lab_secreto_events
     }
   }), page(switch: SW_LAB_MEGA, list: cmds { say "ESCÁNER GENÉTICO. Acceso autorizado." })])
   ev[MEWTWO_SCAN] = event(MEWTWO_SCAN, "Mewtwo", 0, 0, [page(through: true, step_anime: true)])
+  ev[MEW_OUT] = event(MEW_OUT, "Mew", 0, 0, [page(through: true, step_anime: true)])   # (Mew fuera de su tanque, delante de Snake)
   # las vitrinas, con sus megapiedras
   { "mega_x" => [25, ":MEWTWONITEX"], "mega_y" => [27, ":MEWTWONITEY"] }.each do |k, (id, item)|
     x, y = LSP["use"][k]

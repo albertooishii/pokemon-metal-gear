@@ -10,6 +10,7 @@
 #                    (out: true) o hasta quedarse (false), con un destello y el sonido del ataque Teletransporte
 #   MGLab.transform(ev, graphic) -> ev se transforma (como el ataque Transformacion): se ilumina de blanco temblando, cambia de grafico y se
 #                    apaga, con su sonido (Mew en su tanque: de Liquid a Mew, a Snake y otra vez a Mew)
+#   MGLab.drain(tx, ty) -> el tanque de la casilla tx, ty (su base) se vacia: el liquido sale por la base en vapor (MGPuffs), con su sonido
 #   MGLab.shatter(tx, ty) -> el cristal de un tanque (centrado en la casilla tx, ty: su base) salta en pedazos: trozos de cristal que salen
 #                    disparados, caen al suelo rebotando y se apagan (la vision: Mewtwo rompe el suyo)
 #   MGLab.throw_ball(from, to, ball) -> from lanza una Poke Ball (la de los combates: Graphics/Battle animations/ball_<ball>) a to: vuela en
@@ -83,6 +84,20 @@ module MGLab
     ev.instance_variable_set(:@character_name, graphic)
     tween(0.4) { |k| ev.mg_color = Color.new(255, 255, 255, 230 * (1 - k)); ev.x_offset = x0 + (k < 0.6 ? rand(-1..1) : 0) }
     ev.mg_color = nil; ev.x_offset = x0
+  end
+
+  def drain(tx, ty, secs = 1.6)
+    pbSEPlay("Anim/PRSFX- Bubblebeam", 70, 70); pbSEPlay("Door exit", 60)
+    $game_screen.start_shake(2, 10, (secs * 40).round)
+    nxt = 0
+    tween(secs) do |_k|
+      next if System.uptime < nxt
+      nxt = System.uptime + 0.08
+      [-1, 1].each do |side|                                            # (por los dos lados de la base, hacia fuera)
+        MGPuffs.add((tx * 32) + 16 + (side * 40) + rand(-4..4), (ty * 32) + 24 + rand(-4..4), rise: 18, life: 1.4, drift: side * 36,
+                    color: Color.new(200, 236, 232, 150))
+      end
+    end
   end
 
   def shatter(tx, ty, n = 34)

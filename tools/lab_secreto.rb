@@ -9,4 +9,4 @@ build_blocks_map(json: "work/blocks/lab_secreto_blocks.json", tileset_id: 67, ma
                              SW_LAB_FOREST => "Lab: la vision, en el bosque", SW_LAB_BACK => "Lab: de vuelta de la vision",
                              SW_LAB_AIRLOCK => "Lab: la esclusa, abierta", SW_LAB_FREE => "Lab: los Ditto, escapados",
                              SW_LAB_MEWSEEN => "Lab: Mew, visto (se transforma)" })
-save_tile_swaps(LAB_SECRETO, [[SW_LAB_FREE, INV_BROKEN]])           # (los tanques de la sala de investigacion, rotos: MGTiles, al montar el mapa)
+save_tile_swaps(LAB_SECRETO, [[SW_LAB_FREE, INV_BROKEN], [SW_LAB_MEW, MEW_EMPTY]])   # (y el de Mew, vacio una vez atrapado)           # (los tanques de la sala de investigacion, rotos: MGTiles, al montar el mapa)

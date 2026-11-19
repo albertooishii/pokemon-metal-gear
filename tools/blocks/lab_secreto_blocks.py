@@ -76,7 +76,7 @@ def _cyl(cx, rx, ry, y_top, y_bot, shade, lid=None, facets=0):
 def _steel(u, t, lo="#353d45", hi="#aab5bf"):                                    # acero con la luz de arriba a la izquierda
     k = max(0.0, min(1.0, 0.55 - 0.45 * u - 0.15 * t)); return lerp(lo, hi, k)
 
-def tank(x, y, w, rows, ceil, broken=False, liquid=("#7fd3c8", "#2f7f86")):
+def tank(x, y, w, rows, ceil, broken=False, liquid=("#7fd3c8", "#2f7f86"), empty=False):   # (empty: entero pero vacio, sin liquido ni luz)
     """tanque de cultivo en 3/4 (a nuestra manera, con la construccion de las capsulas de B/N): base redonda de acero con su anillo y sus
     patas (casillas x..x+w-1, filas y..y+1), cilindro de cristal de 'rows' casillas con su liquido (el suelo y la superficie, en elipse) y
     la tapa facetada, con sus tubos por la pared hasta 'ceil' (px). El reflejo del cristal de delante va en el aire: lo de dentro (un
@@ -108,6 +108,11 @@ def tank(x, y, w, rows, ceil, broken=False, liquid=("#7fd3c8", "#2f7f86")):
             u = (xx + 0.5 - cx) / rx; e = ry * np.sqrt(max(0.0, 1 - u * u))
             yt = int(h[min(i, len(h) - 1)] + e)
             Ri(xx, yt, xx + 1, int(Cb + e), lerp("#9cc0ce", "#4f6f80", (u + 1) / 2) + (140,)); Ri(xx, yt, xx + 1, yt + 1, "#e2f3f8")
+    elif empty:                                                                  # vaciado: dentro, oscuro, y el suelo mojado
+        _cyl(cx, rx, ry, Cg1, Cb, lambda u, t: lerp("#141a20", "#232b33", t))
+        for xx in range(int(cx - rx), int(cx + rx) + 1):
+            e = ry * np.sqrt(max(0.0, 1 - ((xx + 0.5 - cx) / rx) ** 2))
+            Ri(xx, int(Cb - e), xx + 1, int(Cb + e), "#2c4447")
     else:
         lq = lambda u, t: mix(mix(liquid[0], liquid[1], 0.15 + 0.7 * t), "#1d4f55", max(0.0, abs(u) - 0.55) * 1.6)   # (mas oscuro en los bordes)
         _cyl(cx, rx, ry, Cg1, Cb, lq)
@@ -119,11 +124,13 @@ def tank(x, y, w, rows, ceil, broken=False, liquid=("#7fd3c8", "#2f7f86")):
         for _ in range(w * 6):                                                   # burbujas
             bx, by = int(r.integers(int(cx - rx + 4), int(cx + rx - 4))), int(r.integers(int(Cg1 + 12), int(Cb - 2)))
             Ri(bx, by, bx + 2, by + 2, "#d4f6f1")
+    if not broken:
         for xx in range(int(cx - rx), int(cx + rx) + 1):                         # el cristal de delante, en el aire: reflejos verticales a la izquierda,
             u = (xx + 0.5 - cx) / rx; e = ry * np.sqrt(max(0.0, 1 - u * u))      #   un filo a la derecha y el borde de arriba, para que lo de dentro
             a_ = 110 if -0.72 < u < -0.5 else 60 if 0.55 < u < 0.68 else 0       #   quede detras del cristal
             if a_: F.air.paste(Image.new("RGBA", (1, int(Cb - Cg1) - 6), (230, 252, 252, a_)), (xx, int(Cg1 + e) + 3))
             F.air.paste(Image.new("RGBA", (1, 1), (230, 252, 252, 120)), (xx, int(Cb + e) - 1))
+    if not broken and not empty:
         gw, gh = int(2 * rb) + 16, 2 * ryb + 6                                      # su luz en el suelo, en elipse, mas fuerte en el centro
         yy_, xx_ = np.mgrid[0:gh, 0:gw]; d_ = ((xx_ - gw / 2) / (gw / 2)) ** 2 + ((yy_ - gh / 2) / (gh / 2)) ** 2
         ga = np.zeros((gh, gw, 4), np.uint8); ga[..., :3] = hexc(liquid[0]); ga[..., 3] = np.where(d_ < 1, (1 - d_) * 70, 0).astype(np.uint8)
@@ -135,7 +142,14 @@ def tank(x, y, w, rows, ceil, broken=False, liquid=("#7fd3c8", "#2f7f86")):
     Ri(cx - rc + 3, Cg1 + ryc, cx + rc - 3, Cg1 + ryc + 2, (8, 12, 22, 90))       # (su sombra sobre el cristal)
     F.block(x, y, w, 2)
 
+_mew_before = np.array(F.obj)
 MEW_TANK = tank(9, 11, 3, 3, 8 * A + 5)                                                    # sala de contencion: el grande (rosa palido) y el otro, roto
+_mew_after = np.array(F.obj); _mew_mask = (_mew_after != _mew_before).any(2)        # (el de Mew, vaciado al meter el codigo: recambio)
+_obj, _air = F.obj, F.air
+F.obj = Image.new("RGBA", _obj.size, (0, 0, 0, 0)); F.air = Image.new("RGBA", _air.size, (0, 0, 0, 0)); F.d = ImageDraw.Draw(F.obj)
+tank(9, 11, 3, 3, 8 * A + 5, empty=True)
+MEW_EMPTY = F.obj
+F.obj, F.air = _obj, _air; F.d = ImageDraw.Draw(F.obj)
 _before = np.array(F.obj)                                                         # (para el tanque de Mewtwo entero del recuerdo: lo de antes)
 M2_TANK = tank(20, 11, 3, 3, 8 * A + 5, broken=True)
 _m_tank = (np.array(F.obj) != _before).any(2)                                     # (lo del roto: el tanque...)
@@ -243,12 +257,17 @@ _wb = np.array(Image.alpha_composite(Image.fromarray(_wb), INV_BROKEN))
 INV_SWAPS = {f"invb_{x}_{y}": (x, y, _wb[y * A:(y + 1) * A, x * A:(x + 1) * A]) for x in range(2, 30) for y in range(14, 25)
              if (_wb[y * A:(y + 1) * A, x * A:(x + 1) * A] != _fin[y * A:(y + 1) * A, x * A:(x + 1) * A]).any()}
 INV_AIR = {(x, y) for x in range(2, 30) for y in range(14, 25) if _inv_air[y * A:(y + 1) * A, x * A:(x + 1) * A].any()}
-n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK, swaps={**M2_SWAPS, **INV_SWAPS})
+_we = _fin.copy(); _m = _mew_mask & (_fin == _mew_after).all(2); _we[_m] = _mew_before[_m]
+_we = np.array(Image.alpha_composite(Image.fromarray(_we), MEW_EMPTY))
+MEW_SWAPS = {f"mewe_{x}_{y}": (x, y, _we[y * A:(y + 1) * A, x * A:(x + 1) * A]) for x in range(7, 14) for y in range(5, 15)
+             if (_we[y * A:(y + 1) * A, x * A:(x + 1) * A] != _fin[y * A:(y + 1) * A, x * A:(x + 1) * A]).any()}
+n = F.save("lab_secreto", "Shadow Moses Secret Lab", WALK, swaps={**M2_SWAPS, **INV_SWAPS, **MEW_SWAPS})
 json.dump({"exit": [[x, 41] for x in EXIT], "arrive": [EXIT[0], 40], "doors": {k: list(v) for k, v in DOORS.items()},
            "tanks": {"mew": [10, 11], "mewtwo": [21, 11], "ditto": [6, 20], "clones": [[x + 1, 20] for x in INV_TANKS]}, "use": {k: list(v) for k, v in USE.items()},
            "showcases": [[13, 5], [17, 5]], "zone": [3, 20, 28, 29], "airlock": [14, 35], "items": [list(i) for i in ITEMS], "papers": [list(c) for c in PAPER_CELLS],
            "consoles": {k: list(v) for k, v in CONSOLES.items()},
            "m2_cells": [[x, y] for x, y, _ in M2_SWAPS.values()],
+           "mew_empty": [[x, y] for x, y, _ in MEW_SWAPS.values()],
            "inv_broken": sorted({(x, y) for x, y, _ in INV_SWAPS.values()} | INV_AIR), "inv_air": sorted(INV_AIR)}, open(OUT + "lab_secreto_points.json", "w"))
 Image.open(OUT + "lab_secreto_preview.png").save("work/capturas/lab_secreto_mapa.png")
 print(f"laboratorio secreto: {n} baldosas; {len(WALK)} casillas transitables")
