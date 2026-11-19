@@ -741,11 +741,11 @@ ShowArea = false
 BattleBack = montacargas
 MapPosition = 0,12,4
 #-------------------------------
-[123]   # Secret Lab (el laboratorio secreto de Mew, tras la puerta de nivel 7 de la Cueva: tools/lab_secreto.rb; el fondo, el del laboratorio del B2)
+[123]   # Secret Lab (el laboratorio secreto de Mew, tras la puerta de nivel 7 de la Cueva: tools/lab_secreto.rb; su fondo de combate, de Gemini: work/gemini/gen_fondo_lab.sh)
 Name = Laboratorio secreto
 Outdoor = false
 ShowArea = true
-BattleBack = b2
+BattleBack = lab
 MapPosition = 0,12,4
 #-------------------------------
 [129]   # Mew Lake Forest (el bosque de los lagos de la vision de Mew, 1968: solo en el recuerdo, tools/bosque_mew.rb)
