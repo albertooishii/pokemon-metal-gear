@@ -5,7 +5,7 @@ require_relative "blocks/blocks_map"; require_relative "lab_secreto_events"; req
 { "BW066" => "cientifico_bw", "BW067" => "cientifica_bw" }.each { |f, n| FileUtils.cp("referencias/essentials_bw/#{f}.png", "game/Graphics/Characters/#{n}.png") }
 build_blocks_map(json: "work/blocks/lab_secreto_blocks.json", tileset_id: 67, map_id: LAB_SECRETO, name: "Secret Lab", bgm: "Muelle", events: lab_secreto_events,
                  switches: { SW_LAB_DITTO => "Lab: el Ditto te sigue", SW_LAB_SCAN => "Lab: puerta blindada abierta", SW_LAB_VISION => "Lab: vision de Mew",
-                             SW_LAB_MEW => "Lab: Mew atrapado", SW_LAB_MEGA => "Lab: sala de las megapiedras abierta",
+                             SW_LAB_MEW => "Lab: Mew, terminado (atrapado, derrotado o huido)", SW_LAB_MEGA => "Lab: sala de las megapiedras abierta",
                              SW_LAB_FOREST => "Lab: la vision, en el bosque", SW_LAB_BACK => "Lab: de vuelta de la vision",
                              SW_LAB_AIRLOCK => "Lab: la esclusa, abierta", SW_LAB_FREE => "Lab: los Ditto, escapados",
                              SW_LAB_MEWSEEN => "Lab: Mew, visto (se transforma)" })

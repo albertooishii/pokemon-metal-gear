@@ -260,10 +260,10 @@ def lab_secreto_events
         script "pbSEPlay('Cries/MEW'); MGScene.alert(#{MEW_OUT})"; wait 20
         move MEW_OUT, [[:jump, 0, -1]]
         script "MGScene.hide(#{MEW_OUT}); MGLab.battle"
-        if_else("$game_switches[#{SW_LAB_MEW}]", proc { whisper "Snake", "El origen de todos los Pokémon... Ahora viene conmigo." }, proc {
-          # sin atraparlo: se teletransporta de vuelta a su tanque, que se vuelve a llenar
-          script "p = $game_player; MGScene.show(#{MEW_OUT}, 'Followers/MEW', p.x, p.y + 1, 8); MGLab.teleport($game_map.events[#{MEW_OUT}]); MGScene.hide(#{MEW_OUT})"
-          script "MGTiles.restore(#{MEW_EMPTY.map { |x, y, *| [x, y] }.inspect}); e = $game_map.events[#{MEW_EV}]; e.opacity = 0; MGLab.teleport(e, false)"
+        # una sola vez (el autor): atrapado, se queda con Snake; derrotado o si Snake huye, se teletransporta y desaparece. El tanque, vacio
+        if_else("$player.owned?(:MEW)", proc { whisper "Snake", "El origen de todos los Pokémon... Ahora viene conmigo." }, proc {
+          script "p = $game_player; MGScene.show(#{MEW_OUT}, 'Followers/MEW', p.x, p.y + 1, 8); pbSEPlay('Cries/MEW'); MGLab.teleport($game_map.events[#{MEW_OUT}]); MGScene.hide(#{MEW_OUT})"
+          whisper "Snake", "Se ha ido..."
         })
         if_script("!$game_switches[#{SW_LAB_FREE}]") {                  # (la primera vez: con el alboroto, los Ditto de la sala de al lado rompen
           wait 20                                                        #   sus tanques y se escapan)
