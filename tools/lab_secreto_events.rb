@@ -165,9 +165,10 @@ def lab_secreto_events
   ev[15] = event(15, "Vuelta al tanque", 0, 0, [page,
     page(trigger: 4, switch: SW_LAB_DITTO, list: cmds { if_script("$game_player.y > #{LSP["zone"][3] + 1}") { self_switch "B", true } }),
     page(trigger: 3, switch: SW_LAB_DITTO, self_sw: "B", list: cmds {
-      say "El Pokémon rosa se para, se da la vuelta y vuelve flotando a su tanque."
-      script "MGScene.vanish(13)"
+      say "El Pokémon rosa se da la vuelta... y se teletransporta de vuelta a su tanque."
+      script "MGLab.teleport(MGFollow.ev)"                              # (como al salir: con el efecto y el sonido de Teletransporte...)
       switch SW_LAB_DITTO, false; self_switch "B", false
+      script "$game_map.refresh; e = $game_map.events[#{DITTO_EV}]; e.opacity = 0; MGLab.teleport(e, false)"   # (...y reaparece en el tanque)
     })])
   # el tanque de Mew (sala de contencion): Mew dentro, flotando (en su tanque, por encima de su base: offset)
   mx, my = LSP["tanks"]["mew"]
