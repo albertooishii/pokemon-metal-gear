@@ -140,7 +140,7 @@ def lab_secreto_events
         say "ESCÁNER GENÉTICO. Muestra: sujeto 151. Acceso autorizado."
         se "Door enter"; move_nowait 3, OPEN_LEAF; move 4, OPEN_LEAF
         script "MGScene.tremble(13, 1.0)"                                 # (se le escapa la forma...)
-        script "$game_screen.start_flash(Color.new(255, 255, 255, 200), 12); e = MGFollow.ev; e.instance_variable_set(:@character_name, 'Followers/DITTO'); e.jump(0, 0); pbSEPlay('Cries/DITTO')"
+        script "e = MGFollow.ev; MGLab.transform(e, 'Followers/DITTO'); e.jump(0, 0); pbSEPlay('Cries/DITTO')"   # (...y vuelve a ser Ditto)
         wait 20
         whisper "Snake", "¿Un Ditto...? Una copia tan buena que engaña hasta a la máquina... Uno de los clones fallidos."
         script "e = MGFollow.ev; MGDetour.walk(e, #{dx}, #{dy + 2}, 4); e.turn_up; e.jump(0, 0)"; wait 24   # (botando: y de un salto, al tanque)
