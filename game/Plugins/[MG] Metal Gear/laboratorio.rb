@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: el laboratorio secreto de Mew (mapa 123; sus eventos, tools/lab_secreto_events.rb; docs/diseno_pendiente.md, sec. 4).
 #   MGLab.code?   -> la consola del tanque de Mew pide el codigo (cuatro cifras): true si es el bueno, 1972 (el ano de Les Enfants
 #                    Terribles, del diario 3)
-#   MGLab.battle  -> el combate con Mew (nivel 50), una sola vez: lo atrape, lo derrote o huya, su interruptor (SW_MEW: el tanque, vacio
+#   MGLab.battle  -> el combate con Mew (nivel 50, con su musica: Combate legendario), una sola vez: lo atrape, lo derrote o huya, su interruptor (SW_MEW: el tanque, vacio
 #                    para siempre; el autor); si pierde, lo de siempre de Essentials
 #   MGLab.mewtwo? -> Mewtwo en el equipo (la puerta de las megapiedras)
 #   MGLab.scan(ev)  -> el escaner genetico lee a ev: una franja de luz verde que le recorre de arriba abajo y vuelve, y el, tenido de verde
@@ -28,6 +28,7 @@ module MGLab
   end
 
   def battle
+    setBattleRule("battleBGM", "Combate legendario")                    # (MGS2, "Secret Boss": el autor)
     out = WildBattle.start(:MEW, 50)
     return if [2, 5].include?(out)                                      # (perdido o empate: nada)
     $game_switches[SW_MEW] = true; $game_map.need_refresh = true
