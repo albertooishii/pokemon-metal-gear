@@ -16,7 +16,8 @@ CUEVA_ID = 98
 CVP_LAB = JSON.parse(File.read("work/blocks/cueva_points.json"))["lab_door"]   # (la puerta de nivel 7 de la Cueva: se vuelve delante de ella)
 SW_LAB_DITTO, SW_LAB_SCAN, SW_LAB_VISION, SW_LAB_MEGA = 242, 243, 244, 246   # (el de Mew atrapado, 245: MGLab::SW_MEW)
 SW_LAB_MEW = 245
-SW_LAB_FOREST, SW_LAB_BACK, SW_LAB_AIRLOCK, SW_LAB_FREE = 247, 248, 249, 250   # (FREE: tras lo de Mew, los Ditto escapados)                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
+SW_LAB_FOREST, SW_LAB_BACK, SW_LAB_AIRLOCK, SW_LAB_FREE, SW_LAB_MEWSEEN = 247, 248, 249, 250, 251   # (FREE: tras lo de Mew, los Ditto
+#                                                                       escapados; MEWSEEN: Mew ya se ha dejado ver, tras transformarse)                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
 BOSQUE_MEW = 129
 DITTO_EV, MEW_EV, ACTOR, MEWTWO_ACTOR, MEWTWO_OUT, LIQUID_ACTOR, MEWTWO_SCAN = 11, 16, 18, 19, 34, 35, 36
 LSX = JSON.parse(File.read("work/blocks/lab_secreto_blocks.json"))["extra"]
@@ -149,12 +150,14 @@ def lab_secreto_events
     }),
     page(switch: SW_LAB_SCAN, list: cmds { say "ESCÁNER GENÉTICO. Acceso autorizado." })])
   # los otros tanques de la sala de investigacion: un Ditto en cada uno (los clones fallidos), flotando
-  LSP["tanks"]["clones"].each_with_index do |(tx, ty), i|
+  # (de izquierda a derecha, tras el del falso Mew: uno sin transformar y dos transformados, en Bulbasaur y en Pikachu: el autor)
+  LSP["tanks"]["clones"].zip(%w[DITTO BULBASAUR PIKACHU]).each_with_index do |((tx, ty), sp), i|
     id = 60 + (3 * i)
-    ev[id] = event(id, "Tanque offset(0,-56)", tx, ty + 1, [page(graphic: "Followers/DITTO", dir: 2, step_anime: true, list: cmds {
-      script "pbSEPlay('Cries/DITTO'); $game_map.events[#{id}].jump(0, 0)"; wait 20
+    ev[id] = event(id, "Tanque offset(0,-56)", tx, ty + 1, [page(graphic: "Followers/#{sp}", dir: 2, step_anime: true, list: cmds {
+      script "pbSEPlay('Cries/#{sp}'); $game_map.events[#{id}].jump(0, 0)"; wait 20
+      whisper "Snake", "¿Un #{sp.capitalize}...?" if sp != "DITTO"
       say "En la placa del tanque pone: «SUJETO 132. INTENTO #{[3, 9, 14][i]}»."   # (el numero de Ditto, como el 151 de Mew y el 150 de Mewtwo)
-      whisper "Snake", "Uno de los clones fallidos..."
+      whisper "Snake", sp == "DITTO" ? "Uno de los clones fallidos..." : "Otro Ditto. Copia lo que tiene delante."
     }), page(switch: SW_LAB_FREE, list: cmds { say "El tanque está roto y vacío." })])
     ev[id + 1] = lab_forward(id + 1, tx - 1, ty + 1, id, "Tanque"); ev[id + 2] = lab_forward(id + 2, tx + 1, ty + 1, id, "Tanque")
   end
@@ -169,7 +172,8 @@ def lab_secreto_events
   # el tanque de Mew (sala de contencion): Mew dentro, flotando (en su tanque, por encima de su base: offset)
   mx, my = LSP["tanks"]["mew"]
   ev[MEW_EV] = event(MEW_EV, "Tanque offset(0,-56)", mx, my + 1, [
-    page(graphic: "Followers/MEW", dir: 2, step_anime: true, list: cmds {
+    page(graphic: "liquid", dir: 2),                                     # (hasta que se deja ver: con la forma de Liquid, el ultimo que vio)
+    page(graphic: "Followers/MEW", dir: 2, step_anime: true, switch: SW_LAB_MEWSEEN, list: cmds {
       if_else("$game_switches[#{SW_LAB_VISION}]", proc {
         script "e = $game_map.events[#{MEW_EV}]; e.turn_down"; wait 20; script "$game_map.events[#{MEW_EV}].turn_right"; wait 20   # (mira a Snake y a la consola)
         whisper "Snake", "Me señala la consola..."
@@ -186,6 +190,20 @@ def lab_secreto_events
     }),
     page(switch: SW_LAB_MEW, list: cmds { say "El tanque está vacío." })])
   ev[23] = lab_forward(23, mx - 1, my + 1, MEW_EV, "Tanque"); ev[24] = lab_forward(24, mx + 1, my + 1, MEW_EV, "Tanque")
+  # al subir Snake a la sala de contencion (una vez): Mew, en su tanque con la forma de Liquid, se transforma en el mismo, luego en Snake y
+  # otra vez en el (MGLab.transform)
+  ev[70] = zone_call(70, "Mew se transforma", "!$game_switches[#{SW_LAB_MEWSEEN}] && $game_player.y.between?(#{my}, #{my + 5})", cmds {
+    script "MGCam.look(#{mx + 2}, #{my + 2})"
+    whisper "Snake", "¿Liquid...? ¿Dentro de ese tanque?"
+    script "MGLab.transform($game_map.events[#{MEW_EV}], 'Followers/MEW'); $game_map.events[#{MEW_EV}].instance_variable_set(:@step_anime, true)"; wait 40
+    script "MGLab.transform($game_map.events[#{MEW_EV}], $game_player.character_name)"; wait 30
+    whisper "Snake", "¿Ese... soy yo?"
+    script "MGLab.transform($game_map.events[#{MEW_EV}], 'Followers/MEW'); pbSEPlay('Cries/MEW')"; wait 20
+    whisper "Snake", "Copia a quien tiene delante, como los Ditto... Pero este es el de verdad. Mew."
+    script "MGCam.back"
+    switch SW_LAB_MEWSEEN, true
+    self_switch "A", true
+  })
   cx, cy = LSP["use"]["code"]
   m2x, m2y = LSP["tanks"]["mewtwo"]; m2y += 1                       # (la base del tanque de Mewtwo)
   ddx, ddy = LSP["doors"]["cont"]                                     # (la puerta blindada: por ella entra Liquid)

@@ -8,6 +8,8 @@
 #   MGLab.scan(ev)  -> el escaner genetico lee a ev: una franja de luz verde que le recorre de arriba abajo y vuelve, y el, tenido de verde
 #   MGLab.teleport(ev, out) -> ev se teletransporta (Mew, o el Ditto que lo copia): parpadea cada vez mas deprisa hasta desaparecer
 #                    (out: true) o hasta quedarse (false), con un destello y el sonido del ataque Teletransporte
+#   MGLab.transform(ev, graphic) -> ev se transforma (como el ataque Transformacion): se ilumina de blanco temblando, cambia de grafico y se
+#                    apaga, con su sonido (Mew en su tanque: de Liquid a Mew, a Snake y otra vez a Mew)
 #   MGLab.shatter(tx, ty) -> el cristal de un tanque (centrado en la casilla tx, ty: su base) salta en pedazos: trozos de cristal que salen
 #                    disparados, caen al suelo rebotando y se apagan (la vision: Mewtwo rompe el suyo)
 #   MGLab.throw_ball(from, to, ball) -> from lanza una Poke Ball (la de los combates: Graphics/Battle animations/ball_<ball>) a to: vuela en
@@ -71,6 +73,15 @@ module MGLab
       ev.opacity = on ? 255 * (1 - t) : 60 * (1 - t)
     end
     ev.opacity = out ? 0 : 255
+  end
+
+  def transform(ev, graphic)
+    pbSEPlay("Anim/PRSFX- Transform", 80)
+    x0 = ev.x_offset.to_i
+    tween(0.4) { |k| ev.mg_color = Color.new(255, 255, 255, 230 * k); ev.x_offset = x0 + rand(-2..2) }
+    ev.instance_variable_set(:@character_name, graphic)
+    tween(0.4) { |k| ev.mg_color = Color.new(255, 255, 255, 230 * (1 - k)); ev.x_offset = x0 + (k < 0.6 ? rand(-1..1) : 0) }
+    ev.mg_color = nil; ev.x_offset = x0
   end
 
   def shatter(tx, ty, n = 34)
