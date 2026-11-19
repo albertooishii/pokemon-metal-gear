@@ -14,8 +14,8 @@ LAB_SECRETO = 123
 LSP = JSON.parse(File.read("work/blocks/lab_secreto_points.json"))
 CUEVA_ID = 98
 CVP_LAB = JSON.parse(File.read("work/blocks/cueva_points.json"))["lab_door"]   # (la puerta de nivel 7 de la Cueva: se vuelve delante de ella)
-SW_LAB_DITTO, SW_LAB_SCAN, SW_LAB_VISION, SW_LAB_MEGA = 242, 243, 244, 246   # (el de Mew atrapado, 245: MGLab::SW_MEW)
-SW_LAB_MEW = 245
+SW_LAB_DITTO, SW_LAB_SCAN, SW_LAB_VISION, SW_LAB_MEGA = 242, 243, 244, 246
+SW_LAB_MEW = 245                                                     # (Mew, liberado: el tanque vacio; en la batalla final se une a Snake)
 SW_LAB_FOREST, SW_LAB_BACK, SW_LAB_AIRLOCK, SW_LAB_FREE, SW_LAB_MEWSEEN = 247, 248, 249, 250, 251   # (FREE: tras lo de Mew, los Ditto
 #                                                                       escapados; MEWSEEN: Mew ya se ha dejado ver, tras transformarse)                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
 BOSQUE_MEW = 129
@@ -245,7 +245,8 @@ def lab_secreto_events
   ev[MEWTWO_ACTOR] = event(MEWTWO_ACTOR, "Mewtwo offset(0,-56)", 0, 0, [page(through: true, step_anime: true)])   # (en su tanque)
   ev[MEWTWO_OUT] = event(MEWTWO_OUT, "Mewtwo", 0, 0, [page(through: true, step_anime: true)])                       # (ya fuera)
   ev[LIQUID_ACTOR] = event(LIQUID_ACTOR, "Liquid", 0, 0, [page(through: true)])
-  # la consola del tanque: con el codigo (1972), se abre y se combate con Mew (MGLab.battle)
+  # la consola del tanque: con el codigo (1972), se abre y Mew queda libre (el autor: sin combate; en la batalla final contra Liquid y su
+  # Mewtwo, Mew se une a Snake)
   ev[20] = event(20, "Consola", cx, cy - 1, [page(list: cmds {
     if_else("$game_switches[#{SW_LAB_MEW}]", proc { say "La consola del tanque está apagada." }, proc {
       say "CONSOLA DEL TANQUE DEL SUJETO 151."
@@ -257,14 +258,12 @@ def lab_secreto_events
         script "MGLab.drain(#{mx}, #{my + 1}); MGTiles.swap(#{MEW_EMPTY.inspect})"; wait 10
         script "MGLab.teleport($game_map.events[#{MEW_EV}])"
         script "p = $game_player; p.turn_down; MGScene.show(#{MEW_OUT}, 'Followers/MEW', p.x, p.y + 2, 8); e = $game_map.events[#{MEW_OUT}]; e.opacity = 0; MGLab.teleport(e, false)"
-        script "pbSEPlay('Cries/MEW'); MGScene.alert(#{MEW_OUT})"; wait 20
-        move MEW_OUT, [[:jump, 0, -1]]
-        script "MGScene.hide(#{MEW_OUT}); MGLab.battle"
-        # una sola vez (el autor): atrapado, se queda con Snake; derrotado o si Snake huye, se teletransporta y desaparece. El tanque, vacio
-        if_else("$player.owned?(:MEW)", proc { whisper "Snake", "El origen de todos los Pokémon... Ahora viene conmigo." }, proc {
-          script "p = $game_player; MGScene.show(#{MEW_OUT}, 'Followers/MEW', p.x, p.y + 1, 8); pbSEPlay('Cries/MEW'); MGLab.teleport($game_map.events[#{MEW_OUT}]); MGScene.hide(#{MEW_OUT})"
-          whisper "Snake", "Se ha ido..."
-        })
+        # libre: se acerca a Snake de un saltito, le sale un corazon y se va teletransportandose
+        script "pbSEPlay('Cries/MEW')"; move MEW_OUT, [[:jump, 0, -1]]
+        script "MGScene.heart(#{MEW_OUT})"; wait 40
+        whisper "Snake", "Eres libre. Vete."
+        script "MGLab.teleport($game_map.events[#{MEW_OUT}]); MGScene.hide(#{MEW_OUT})"
+        switch SW_LAB_MEW, true
         if_script("!$game_switches[#{SW_LAB_FREE}]") {                  # (la primera vez: con el alboroto, los Ditto de la sala de al lado rompen
           wait 20                                                        #   sus tanques y se escapan)
           script "$game_screen.start_shake(4, 16, 36); pbSEPlay('Battle damage super', 70, 70)"; wait 12

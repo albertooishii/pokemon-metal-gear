@@ -2,8 +2,6 @@
 # Pokemon Metal Gear: el laboratorio secreto de Mew (mapa 123; sus eventos, tools/lab_secreto_events.rb; docs/diseno_pendiente.md, sec. 4).
 #   MGLab.code?   -> la consola del tanque de Mew pide el codigo (cuatro cifras): true si es el bueno, 1972 (el ano de Les Enfants
 #                    Terribles, del diario 3)
-#   MGLab.battle  -> el combate con Mew (nivel 50, con su musica: Combate legendario), una sola vez: lo atrape, lo derrote o huya, su interruptor (SW_MEW: el tanque, vacio
-#                    para siempre; el autor); si pierde, lo de siempre de Essentials
 #   MGLab.mewtwo? -> Mewtwo en el equipo (la puerta de las megapiedras)
 #   MGLab.scan(ev)  -> el escaner genetico lee a ev: una franja de luz verde que le recorre de arriba abajo y vuelve, y el, tenido de verde
 #   MGLab.teleport(ev, out) -> ev se teletransporta (Mew, o el Ditto que lo copia): parpadea cada vez mas deprisa hasta desaparecer
@@ -17,7 +15,7 @@
 #                    arco girando, se abre con un destello y se lo traga, cae, se mueve tres veces y queda cerrada (la vision de Mew)
 #===============================================================================
 module MGLab
-  CODE, SW_MEW = 1972, 245
+  CODE = 1972
   TANK_PERSON_DY = 16                                                   # (las personas en un tanque, cuanto mas abajo que un Pokemon)
   module_function
 
@@ -25,13 +23,6 @@ module MGLab
     params = ChooseNumberParams.new
     params.setRange(0, 9999); params.setMaxDigits(4); params.setDefaultValue(0); params.setCancelValue(-1)
     pbMessageChooseNumber(_INTL("Introduzca el código del tanque."), params) == CODE
-  end
-
-  def battle
-    setBattleRule("battleBGM", "Combate legendario")                    # (MGS2, "Secret Boss": el autor)
-    out = WildBattle.start(:MEW, 50)
-    return if [2, 5].include?(out)                                      # (perdido o empate: nada)
-    $game_switches[SW_MEW] = true; $game_map.need_refresh = true
   end
 
   def mewtwo? = $player.party.any? { |pk| pk.isSpecies?(:MEWTWO) }
