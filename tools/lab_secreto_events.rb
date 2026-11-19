@@ -172,39 +172,34 @@ def lab_secreto_events
     })])
   # el tanque de Mew (sala de contencion): Mew dentro, flotando (en su tanque, por encima de su base: offset)
   mx, my = LSP["tanks"]["mew"]
+  # la vision (una vez), con los bordes de la pantalla oscurecidos (MGVignette), en sus colores: su captura, en el bosque de los lagos
+  # (bosque_mew.rb); de vuelta (SW_LAB_BACK, aqui delante del tanque), lo que vio desde el tanque
+  vision = proc {
+    say "Dentro del tanque flota un Pokémon rosa. Se queda mirando a Snake."
+    script "pbSEPlay('Cries/MEW')"; wait 20
+    script "MGVignette.set(true)"
+    script "MGFade.fade_out(white: true, secs: 0.4)"                    # (a blanco, tapando tambien el cambio de mapa)
+    switch SW_LAB_FOREST, true; transfer(BOSQUE_MEW, 12, 12, 2, fade: false)
+  }
   ev[MEW_EV] = event(MEW_EV, "Tanque offset(0,-56)", mx, my + 1, [
-    page(graphic: "liquid", dir: 2),                                     # (hasta que se deja ver: con la forma de Liquid, el ultimo que vio)
+    # al examinarlo la primera vez: tiene la forma de Liquid (el ultimo que vio) y se transforma en el mismo, en Snake y otra vez en el
+    # (MGLab.transform); despues, la vision
+    page(graphic: "liquid", dir: 2, list: cmds {
+      script "e = $game_map.events[#{MEW_EV}]; MGLab.transform(e, 'Followers/MEW'); e.instance_variable_set(:@step_anime, true)"; wait 40
+      script "MGLab.transform($game_map.events[#{MEW_EV}], $game_player.character_name)"; wait 30
+      script "MGLab.transform($game_map.events[#{MEW_EV}], 'Followers/MEW'); pbSEPlay('Cries/MEW')"; wait 30
+      switch SW_LAB_MEWSEEN, true
+      instance_exec(&vision)
+    }),
     page(graphic: "Followers/MEW", dir: 2, step_anime: true, switch: SW_LAB_MEWSEEN, list: cmds {
       if_else("$game_switches[#{SW_LAB_VISION}]", proc {
         script "e = $game_map.events[#{MEW_EV}]; e.turn_down"; wait 20; script "$game_map.events[#{MEW_EV}].turn_right"; wait 20   # (mira a Snake y a la consola)
         whisper "Snake", "Me señala la consola..."
         script "$game_map.events[#{MEW_EV}].turn_down"
-      }, proc {
-        # la vision (una vez), con los bordes de la pantalla oscurecidos (MGVignette), en sus colores: su captura, en el bosque de los lagos
-        # (bosque_mew.rb); de vuelta (SW_LAB_BACK, aqui delante del tanque), lo que vio desde el tanque
-        say "Dentro del tanque flota un Pokémon rosa. Se queda mirando a Snake."
-        script "pbSEPlay('Cries/MEW')"; wait 20
-        script "MGVignette.set(true)"
-        script "MGFade.fade_out(white: true, secs: 0.4)"              # (a blanco, tapando tambien el cambio de mapa)
-        switch SW_LAB_FOREST, true; transfer(BOSQUE_MEW, 12, 12, 2, fade: false)
-      })
+      }, vision)
     }),
     page(switch: SW_LAB_MEW, list: cmds { say "El tanque está vacío." })])
   ev[23] = lab_forward(23, mx - 1, my + 1, MEW_EV, "Tanque"); ev[24] = lab_forward(24, mx + 1, my + 1, MEW_EV, "Tanque")
-  # al subir Snake a la sala de contencion (una vez): Mew, en su tanque con la forma de Liquid, se transforma en el mismo, luego en Snake y
-  # otra vez en el (MGLab.transform)
-  ev[70] = zone_call(70, "Mew se transforma", "!$game_switches[#{SW_LAB_MEWSEEN}] && $game_player.y.between?(#{my}, #{my + 5})", cmds {
-    script "MGCam.look(#{mx + 2}, #{my + 2})"
-    whisper "Snake", "¿Liquid...? ¿Dentro de ese tanque?"
-    script "MGLab.transform($game_map.events[#{MEW_EV}], 'Followers/MEW'); $game_map.events[#{MEW_EV}].instance_variable_set(:@step_anime, true)"; wait 40
-    script "MGLab.transform($game_map.events[#{MEW_EV}], $game_player.character_name)"; wait 30
-    whisper "Snake", "¿Ese... soy yo?"
-    script "MGLab.transform($game_map.events[#{MEW_EV}], 'Followers/MEW'); pbSEPlay('Cries/MEW')"; wait 20
-    whisper "Snake", "Copia a quien tiene delante, como los Ditto... Pero este es el de verdad. Mew."
-    script "MGCam.back"
-    switch SW_LAB_MEWSEEN, true
-    self_switch "A", true
-  })
   cx, cy = LSP["use"]["code"]
   m2x, m2y = LSP["tanks"]["mewtwo"]; m2y += 1                       # (la base del tanque de Mewtwo)
   ddx, ddy = LSP["doors"]["cont"]                                     # (la puerta blindada: por ella entra Liquid)

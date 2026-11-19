@@ -17,6 +17,7 @@
 #===============================================================================
 module MGLab
   CODE, SW_MEW = 1972, 245
+  TANK_PERSON_DY = 16                                                   # (las personas en un tanque, cuanto mas abajo que un Pokemon)
   module_function
 
   def code?
@@ -146,3 +147,16 @@ module MGLab
     s.dispose; vp.dispose
   end
 end
+
+# lo que flota en un tanque del laboratorio (eventos "Tanque", con offset): si es una persona (Liquid, Snake: lo que copia Mew), mas abajo que un
+# Pokemon, para que no se salga por arriba del cristal (el autor)
+class Game_Event
+  alias __mg_tank_screen_y screen_y unless method_defined?(:__mg_tank_screen_y)
+  def screen_y
+    y = __mg_tank_screen_y
+    n = @character_name.to_s
+    y += MGLab::TANK_PERSON_DY if !n.empty? && !n.start_with?("Followers/") && @event.name.start_with?("Tanque")
+    y
+  end
+end
+
