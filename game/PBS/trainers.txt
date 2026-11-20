@@ -443,3 +443,18 @@ Pokemon = PAWNIARD,36
 LoseText = Sigue bajando, Snake... Abajo te espera Raven.
 Pokemon = SKARMORY,37
 Pokemon = BRONZOR,35
+#-------------------------------
+[GENOMESOLDIER,India 2]
+LoseText = No... la sala de control no es sitio para ti.
+Pokemon = MAGNETON,41
+Pokemon = TOXICROAK,41
+#-------------------------------
+[GENOMESOLDIER,Juliett 2]
+LoseText = Desde aquí arriba se ve todo... menos a ti.
+Pokemon = SKARMORY,41
+Pokemon = MANECTRIC,42
+#-------------------------------
+[GENOMESOLDIER,Kilo 2]
+LoseText = El jefe está ahí dentro... No pasarás.
+Pokemon = METANG,42
+Pokemon = WEEZING,41

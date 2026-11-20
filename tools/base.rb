@@ -8,7 +8,7 @@ build_blocks_map(json: "work/blocks/base_blocks.json", tileset_id: 70, map_id: B
                  switches: { SW_BASE_OTACON => "Base: Otacon, primera llamada", SW_BASE_OTACON2 => "Base: Otacon, segunda llamada" })
 build_blocks_map(json: "work/blocks/base_medio_blocks.json", tileset_id: 71, map_id: BASE_MEDIO, name: "REX Scaffold", bgm: "Muelle", events: base_medio_events)
 build_blocks_map(json: "work/blocks/base_arriba_blocks.json", tileset_id: 72, map_id: BASE_ARRIBA, name: "REX Catwalks", bgm: "Muelle", events: base_arriba_events,
-                 switches: { SW_BASE_OTACON3 => "Base: Otacon, la del Railgun" })
+                 switches: { SW_BASE_OTACON3 => "Base: Otacon, la del Railgun", SW_BASE_CAMS_OFF => "Base: camaras de la sala de control, apagadas" })
 b = BP["base"]
 save_bridges(BASE, { upper: b["upper"], arrive: [], top: b["top"], bottom: b["bottom"] })
 # la union sin carga: el borde de arriba del pasillo con el de abajo de la base, en la columna de su boca

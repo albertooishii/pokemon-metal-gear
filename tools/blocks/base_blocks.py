@@ -16,7 +16,7 @@ import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
-from sotano import Floor, A, cells, OUT, lerp, hexc
+from sotano import Floor, A, cells, OUT, lerp, hexc, SLAB
 from compuerta import exit_gap
 from pasarela import flight_up, flight_down, wall_ladder, RUST
 import horno as hn
@@ -358,21 +358,82 @@ MEDIO = {"arrive": list(M_ARRIVE), "down": [[x, 11] for x in M_DOWN], "up": [[x,
          "otacon": list(M_OTACON), "ammo": list(M_AMMO)}
 
 
+# =============================== LA SALA DE CONTROL (en el nivel de arriba) ===============================
+C_PAL = [(20, 19), (21, 19), (22, 19)]                                          # las tres terminales PAL (1 ambiente, 2 frio, 3 calor: izq. a der.)
+C_PAL_USE = [(x, 21) for x, _ in C_PAL]                                         # (desde donde se usan: delante de la mesa)
+C_RATION, C_CAM = (28, 27), (28, 21)
+def control_room(Fm):
+    """la cabina de cristal de la sala de control (U_CTRL), en 3/4 y sin techo: suelo de chapa lisa con la rejilla de la puerta, la cristalera de
+    arriba (detras, REX) con la pantalla grande, los cristales de los lados y de abajo, las consolas con sus sillas, la mesa de las terminales
+    PAL con sus tres portatiles, los armarios de la derecha y la caja; devuelve las casillas que se pisan"""
+    global C_WALK
+    from hangar_rooms import Room
+    from fr_muebles import office_chair, anil_laptop
+    R = Fm.R
+    Fm.paint(C_FLOOR | set(C_DOOR), np.clip(SLAB.astype(int) * 0.9 + np.array([0, 6, 8]), 0, 255).astype(np.uint8))   # (chapa lisa, verdosa)
+    Fm.paint(cells(14, 22, 15, 23), hn.blue(hn.GRATE))                          # la rejilla de la entrada
+    # la cristalera de arriba (detras, lo oscuro y REX), con la pantalla grande en medio, y la de abajo
+    Fm.face(13, 30, 18, "glass", top=True, rows=2)
+    SX0, SX1, SY0, SY1 = 19 * A + 4, 25 * A - 4, 17 * A + 7, 18 * A + 12        # la pantalla grande: verde, con sus graficas
+    R(SX0, SY0, SX1, SY1, (60, 140, 120, 170)); R(SX0, SY0, SX1, SY0 + 1, (150, 230, 210, 220))
+    for k_, h_ in enumerate((5, 9, 7, 12, 8, 14, 10, 6, 11)): R(SX0 + 6 + k_ * 9, SY1 - 3 - h_, SX0 + 11 + k_ * 9, SY1 - 3, (140, 230, 200, 200))
+    for k_ in range(3): R(SX1 - 34, SY0 + 5 + k_ * 5, SX1 - 6, SY0 + 6 + k_ * 5, (180, 240, 225, 200))
+    Fm.face(13, 30, 28, "glass", top=True, rows=1)
+    # los cristales de los lados (el izquierdo, con su puerta)
+    Fm.glass_v(13, 19, 21, right=True); Fm.glass_v(13, 24, 27, right=True); Fm.glass_v(30, 19, 27)
+    for yy in (22 * A - 3, 24 * A):                                             # (el marco de la puerta: acero, arriba y abajo)
+        R(13 * A + 6, yy, 14 * A, yy + 3, "#59636d"); R(13 * A + 6, yy, 14 * A, yy + 1, "#8794a0")
+    # arriba: la consola de la esquina, las de los lados y, en medio, la mesa de las terminales PAL con sus portatiles
+    Room.console(Fm, 14, 19, 2, "down"); Room.console(Fm, 16, 19, 3, "down"); Room.console(Fm, 25, 19, 4, "down", per=2)
+    X0, X1, Y0, Y1 = 19 * A + 2, 25 * A - 2, 19 * A - 2, 21 * A - 3            # la mesa PAL: tablero claro y su frente
+    R(X0, Y0, X1, Y0 + 18, "#a9b8b6"); R(X0, Y0, X1, Y0 + 1, "#cfdbd9"); R(X0, Y0 + 18, X1, Y0 + 19, "#7f8f8d")
+    for k_, yy in enumerate(range(Y0 + 19, Y1)): R(X0 + 2, yy, X1 - 2, yy + 1, lerp("#5e6e6c", "#2f3a39", k_ / max(1, Y1 - Y0 - 20)))
+    Fm.O(X0, Y0, X1, Y1, "#222c2b"); Fm.shadow(X0 + 2, Y1, X1 - 2)
+    lap = anil_laptop()
+    for x, y in C_PAL: Fm.obj.alpha_composite(lap, (x * A + (A - lap.width) // 2, Y0 - 6))
+    Fm.block(19, 19, 6, 2); Fm.high |= {(x, 18) for x in range(19, 25)}
+    for x in (17, 26, 28): office_chair(Fm, x, 21)
+    # abajo: dos mesas de consolas vistas por detras, con sus sillas mirandolas
+    Room.console(Fm, 16, 25, 5, "up"); Room.console(Fm, 23, 25, 5, "up")
+    for x in (17, 19, 24, 26): office_chair(Fm, x, 24, facing=2)
+    # los armarios de equipos de la derecha, contra el cristal: tapa, frente con rejillas y luces
+    for y0 in range(19, 27, 2):
+        AX0, AX1, AY0, AY1 = 29 * A + 1, 30 * A, y0 * A - 8, (y0 + 2) * A - 2
+        R(AX0, AY0, AX1, AY0 + 6, "#7c8a8e"); R(AX0, AY0, AX1, AY0 + 1, "#a3b0b4")
+        for k_, yy in enumerate(range(AY0 + 6, AY1)): R(AX0, yy, AX1, yy + 1, lerp("#4c585c", "#2f383b", k_ / (AY1 - AY0 - 7)))
+        for yy in range(AY0 + 10, AY1 - 4, 4): R(AX0 + 3, yy, AX1 - 3, yy + 1, "#262e31")
+        R(AX0 + 3, AY0 + 8, AX0 + 5, AY0 + 9, "#e0c050" if y0 % 4 else "#6fd0a0")
+        Fm.O(AX0, AY0, AX1, AY1, "#222b2e")
+    Fm.block(29, 19, 1, 8); Fm.high |= {(29, 18)}
+    # la caja, junto a la racion (abajo a la derecha)
+    BX0, BY0 = 27 * A + 2, 27 * A - 2
+    R(BX0, BY0, BX0 + 12, BY0 + 5, "#b49a6a"); R(BX0, BY0, BX0 + 12, BY0 + 1, "#d2bb8a")
+    R(BX0, BY0 + 5, BX0 + 12, BY0 + 14, "#8a7048"); R(BX0 + 5, BY0, BX0 + 7, BY0 + 14, "#c8b07a"); Fm.O(BX0, BY0, BX0 + 12, BY0 + 14, "#5a4630")
+    Fm.shadow(BX0, BY0 + 14, BX0 + 12, 4); Fm.block(27, 27, 1, 1)
+    C_WALK = (C_FLOOR - Fm.blocked) | set(C_DOOR)
+    Fm.blocked -= set(C_DOOR)
+
 # =============================== EL NIVEL DE ARRIBA (128) ===============================
 # MGS1 (el azul del detalle del andamiaje de VGCartography; el guion: "a la altura de la cabeza de REX, una escalera le permite pasar por
 # encima del gigantesco tanque"): el anillo de fuera, pegado a la nave, con sus brazos; las dos bajadas a las escalerillas del nivel medio y,
-# entre ellas, el paso por encima de REX (ahi, la tercera llamada de Otacon); abajo, las pasarelas de la sala de control (su techo: la sala,
-# despues). REX, aparte (debajo, en lo oscuro)
-UW, UH = 42, 22
+# entre ellas, el paso por encima de REX (ahi, la tercera llamada de Otacon); abajo, las pasarelas y la sala de control (MGS1, cap. 23; capturas
+# del autor en referencias/sala_control/; plano work/planos/sala_control_plano.py): una cabina de cristal a la vista, en 3/4, con la cristalera
+# de arriba hacia REX, sus consolas, las tres terminales PAL en medio, los armarios de la derecha, y su puerta en el muro izquierdo, a la que
+# baja una escalera desde la pasarela de abajo a la izquierda. REX, aparte (debajo, en lo oscuro)
+UW, UH = 42, 30
 U2 = Floor(UW, UH); R = U2.R
 U_REX = cells(14, 5, 29, 15)                                                    # (lo que da a REX: barandilla con franjas)
 U_WALK = (cells(3, 3, 5, 19) | cells(3, 3, 17, 4) | cells(16, 5, 17, 8) | cells(26, 3, 38, 4) | cells(26, 5, 27, 8) | cells(36, 5, 38, 19)
           | cells(18, 7, 25, 8)                                                 # el paso por encima de REX, entre las dos bajadas
           | cells(6, 9, 8, 10) | cells(6, 13, 7, 14) | cells(33, 11, 35, 12)    # los brazos del anillo (el de la derecha, hasta su pata)
           | cells(3, 18, 12, 19) | cells(11, 16, 12, 17) | cells(11, 16, 30, 16) | cells(23, 13, 24, 15) | cells(31, 16, 38, 19))
+U_STAIRS, U_LANDING = cells(11, 20, 12, 21), cells(11, 22, 12, 23)            # la escalera que baja a la puerta de la sala de control, y su rellano
+U_WALK |= U_STAIRS | U_LANDING
 U_DOWN = [(14, 15), (28, 29)]                                                   # las escalerillas al nivel medio: bajan del tramo de arriba, junto a
 #                                                                                 la esquina de cada bajada (el autor)
-U_CTRL = cells(13, 17, 30, 21)                                                  # el techo de la sala de control (abajo)
+U_CTRL = cells(13, 17, 30, 28)                                                  # la sala de control (sus muros de cristal incluidos)
+C_FLOOR = cells(14, 19, 29, 27)                                                 #   su suelo
+C_DOOR = [(13, 22), (13, 23)]                                                   #   y su puerta, en el muro izquierdo
 for k_, yy_ in enumerate(range(0, 2 * A)): R(0, yy_, UW * A, yy_ + 1, lerp("#262e33", "#121719", k_ / (2 * A - 1)))
 for xx in range(0, UW * A, 48): R(xx, 0, xx + 3, 2 * A, "#1c2327"); R(xx, 0, xx + 1, 2 * A, "#2f383e")
 for lx0, lx1 in LEGS:                                                           # las patas del andamiaje, que llegan arriba del todo
@@ -385,17 +446,6 @@ for lx0, lx1 in LEGS:                                                           
     for x in (lx0, lx1):
         for y in range(UH):
             if (x, y) in U_WALK: U2.obj.paste((0, 0, 0, 0), (x * A, y * A, (x + 1) * A, (y + 1) * A))   # (las pasarelas, por delante)
-# el techo de la sala de control: chapa oscura con sus rejillas y, por su borde de arriba, la luz verde de sus pantallas (MGS1: su cristalera)
-CX0, CX1, CY0, CY1 = 13 * A, 31 * A, 17 * A, 22 * A
-R(CX0, CY0, CX1, CY1, "#3a454d"); R(CX0, CY0, CX1, CY0 + 2, "#76838c"); R(CX0, CY0, CX0 + 2, CY1, "#5a666e"); R(CX1 - 2, CY0, CX1, CY1, "#262e34")
-for xx in range(CX0 + 10, CX1 - 20, 44):
-    R(xx, CY0 + 18, xx + 28, CY0 + 34, "#20272c")
-    for yy_ in range(CY0 + 20, CY0 + 32, 3): R(xx + 1, yy_, xx + 27, yy_ + 1, "#56646d")
-yy, xx = np.mgrid[0:U2.AH, 0:U2.AW]
-k = np.clip(1 - np.abs(yy - CY0) / 22, 0, 1) ** 2 * ((xx > CX0) & (xx < CX1))
-glow = np.zeros((U2.AH, U2.AW, 4), np.uint8); glow[..., :3] = (120, 230, 160); glow[..., 3] = (k * 70).astype(np.uint8)
-U2.obj.alpha_composite(Image.fromarray(glow, "RGBA")); U2.d = ImageDraw.Draw(U2.obj)
-U2.blocked |= U_CTRL - U_WALK
 # las pasarelas, como las del nivel medio: chapa con su borde amarillo, su canto y sus soportes
 rex_into(U2.G, 22 * A, 80, fade=(12 * A, 17 * A))                              # (lo alto, bajo el paso por encima de REX y las bajadas)
 U2.paint(U_WALK, FLOOR)
@@ -406,7 +456,7 @@ for x, y in U_WALK:
     if (x - 1, y) not in U_WALK: U2.G[Y0_:Y0_ + A, X0_ + 2:X0_ + 4] = hexc("#b9a24c")
     if (x + 1, y) not in U_WALK: U2.G[Y0_:Y0_ + A, X0_ + A - 4:X0_ + A - 2] = hexc("#b9a24c")
 for x, y in U_WALK:
-    if (x, y + 1) in U_WALK or (x, y + 1) in U_CTRL: continue
+    if (x, y + 1) in U_WALK or (x, y + 1) in U_CTRL or (x, y) in U_STAIRS: continue
     Y = (y + 1) * A
     for k_, yy_ in enumerate(range(Y, Y + 7)): R(x * A, yy_, (x + 1) * A, yy_ + 1, lerp("#4b5a64", "#262e34", k_ / 6))
     if x % 3 == 0:
@@ -422,26 +472,32 @@ for lx0, lx1 in U_DOWN:
     for xx_ in (LX0_, LX1_ - 3): R(xx_, 5 * A + 6, xx_ + 3, 8 * A, "#7c8892"); R(xx_, 5 * A + 6, xx_ + 1, 8 * A, "#a3afb8")
     for yy_ in range(5 * A + 12, 8 * A, 7): R(LX0_ + 3, yy_, LX1_ - 3, yy_ + 2, "#9aa6b0")
     for k_, yy_ in enumerate(range(6 * A, 8 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
-u_gaps = {(x, 4, "s") for a, b in U_DOWN for x in (a, b)} | {(x, 16, "s") for x in range(13, 31)}   # (la sala, debajo: sin barandilla en su techo)
+u_gaps = ({(x, 4, "s") for a, b in U_DOWN for x in (a, b)} | {(x, 16, "s") for x in range(13, 31)}   # (la cristalera de la sala, debajo: hace de
+          | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17)})                       #   barandilla; la puerta, desde el rellano)
 rail_outline(U2, U_WALK, u_gaps, lambda x, y: (x, y) in U_REX)
 barandilla.cast(lambda: U2.obj, cmask(U2, U_WALK))
+flight_up(U2.R, 11 * A, 13 * A, 20 * A, 22 * A); U2.stairs |= U_STAIRS             # (la escalera: baja de la pasarela al rellano)
 floor_lights(U2, [(4 * A + 2, 8 * A, True), (37 * A + 2, 8 * A, True), (8 * A, 18 * A + 10, False), (34 * A, 18 * A + 10, False)])
+control_room(U2)
 green_light(U2, set())
 U_CROSS, U_RATION, U_AMMO, U_CHAFF = (21, 7), (7, 9), (6, 14), (35, 11)
 U_ARRIVE = {"r": (28, 4), "l": (14, 4)}
-def uflood(start):
+U_ALL = U_WALK | C_WALK
+def uflood(start, walk=U_ALL):
     seen_, todo_ = set(), [start]
     while todo_:
         c = todo_.pop()
-        if c in seen_ or c not in U_WALK: continue
+        if c in seen_ or c not in walk: continue
         seen_.add(c); todo_ += [(c[0] + dx_, c[1] + dy_) for dx_, dy_ in ((1, 0), (-1, 0), (0, 1), (0, -1))]
     return seen_
 U_SEEN = uflood(U_ARRIVE["r"])
-assert U_SEEN == U_WALK, f"casillas sueltas: {sorted(U_WALK - U_SEEN)}"
-for c in (U_CROSS, U_RATION, U_AMMO, U_CHAFF, U_ARRIVE["l"]): assert c in U_SEEN, f"no se llega a {c}"
-n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_WALK)
+assert U_SEEN == U_ALL, f"casillas sueltas: {sorted(U_ALL - U_SEEN)}"
+for c in (U_CROSS, U_RATION, U_AMMO, U_CHAFF, U_ARRIVE["l"], C_RATION, *C_PAL_USE): assert c in U_SEEN, f"no se llega a {c}"
+n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_ALL)
 ARRIBA = {"arrive": {k: list(v) for k, v in U_ARRIVE.items()}, "down": {"l": [[14, 5], [15, 5]], "r": [[28, 5], [29, 5]]},
-          "cross": list(U_CROSS), "ration": list(U_RATION), "ammo": list(U_AMMO), "chaff": list(U_CHAFF)}
+          "cross": list(U_CROSS), "ration": list(U_RATION), "ammo": list(U_AMMO), "chaff": list(U_CHAFF),
+          "ctrl": {"door": [list(c) for c in C_DOOR], "landing": [12, 22], "pal": [list(c) for c in C_PAL], "pal_use": [list(c) for c in C_PAL_USE],
+                   "ration": list(C_RATION), "cam_in": list(C_CAM), "cams_out": [[12, 17], [31, 17]]}}
 
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},
            "base": {"upper": sorted(BRIDGE), "top": sorted({(x, 22) for x in range(20, 24)} | {(x, 15) for x in range(20, 24)}),

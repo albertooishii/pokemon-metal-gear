@@ -9,6 +9,13 @@
 #     de arriba (128): su anillo, el paso por encima de REX (la tercera llamada de Otacon, la del Railgun) y el techo de la sala de control.
 require_relative "pasaje_events"
 BASE_PASILLO, BASE, BASE_MEDIO, BASE_ARRIBA = 125, 126, 127, 128
+SW_BASE_CAMS_OFF = 252                                               # (las camaras del nivel de arriba, apagadas: sus tres soldados, vencidos)
+# los soldados de la zona de la sala de control (el autor): S1 baja por la pasarela de la izquierda y recorre la de abajo hasta la escalera de
+# la sala; S2, la de arriba a la izquierda; S3, la de junto a la cristalera grande. Las camaras los llaman (camaras.rb) y, con los tres
+# vencidos, se apagan
+UPPER_GUARDS = [[20, "India 2", [4, 4], 2, [:down] * 14 + [:right] * 6 + [:left] * 6 + [:up] * 14],
+                [21, "Juliett 2", [6, 3], 6, [:right] * 10 + [:left] * 10],
+                [22, "Kilo 2", [14, 16], 6, [:right] * 15 + [:left] * 15]]
 BP = JSON.parse(File.read("work/blocks/base_points.json"))
 SW_BASE_OTACON, SW_BASE_OTACON2, SW_BASE_OTACON3 = 239, 240, 241       # las llamadas de Otacon en la base (1.a, 2.a y la del Railgun), hechas
 
@@ -121,5 +128,17 @@ def base_arriba_events
     script "MGCodec.close"
     switch SW_BASE_OTACON3, true; self_switch "A", true
   })
+  # la sala de control: sus soldados, sus camaras (dos fuera, en las esquinas de arriba de la cabina, y una dentro, en los armarios), que se
+  # apagan con los tres soldados vencidos, y la racion de dentro (las terminales PAL y la escena de Liquid y Ocelot, despues)
+  c = u["ctrl"]
+  UPPER_GUARDS.each { |id, name, (x, y), dir, patrol| ev[id] = guard(id, x, y, name, dir, patrol) }
+  (cl, cly), (cr, cry) = c["cams_out"]
+  ev[23] = camera(23, cl + 1, cly, 5, off_switch: SW_BASE_CAMS_OFF, side: "oeste")
+  ev[24] = camera(24, cr - 1, cry, 5, off_switch: SW_BASE_CAMS_OFF, side: "este")
+  ev[25] = camera(25, c["cam_in"][0] + 1, c["cam_in"][1], 6, off_switch: SW_BASE_CAMS_OFF, side: "oeste")
+  down = UPPER_GUARDS.map { |id, *| "$game_self_switches[[#{BASE_ARRIBA}, #{id}, 'A']]" }.join(" && ")
+  ev[26] = event(26, "Camaras de la sala", 0, 0, [page(trigger: 4, list: cmds { if_script(down) { switch SW_BASE_CAMS_OFF, true } }),
+                                                 page(switch: SW_BASE_CAMS_OFF)])
+  ev[27] = item_ball(27, *c["ration"], ":HYPERPOTION")
   ev
 end
