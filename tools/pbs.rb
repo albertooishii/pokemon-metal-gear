@@ -442,6 +442,11 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   BaseMoney = 0
   BattleBGM = Mantis
   #-------------------------------
+  [MERYLFINAL]
+  Name = Meryl
+  Gender = Female
+  BaseMoney = 0
+  #-------------------------------
   [SNIPERWOLF]
   Name = Sniper
   Gender = Female
@@ -813,7 +818,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   # la huida (tools/escape.rb): Meryl u Otacon, de compañeros en los controles del tunel (2 contra 2), y los soldados de cada control.
   # Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Sniper Wolf (se los dejo a el: campo_events.rb)
-  [MERYL,final]
+  [MERYLFINAL,final]
   Pokemon = ARCANINE,48
   Pokemon = BISHARP,46
   Pokemon = NIDOQUEEN,46

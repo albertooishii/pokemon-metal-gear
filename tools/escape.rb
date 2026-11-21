@@ -31,7 +31,7 @@ def escape_tunel_events
   [[11, 12, 22], [13, 14, 36]].each do |a, b, cy|
     ev[a] = event(a, "Soldado", 9, cy - 1, [page(through: true)]); ev[b] = event(b, "Soldado", 11, cy - 1, [page(through: true)])
   end
-  partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYL, 'final')"
+  partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYLFINAL, 'final')"
   checkpoint = proc do |cy, a, b, na, nb|                               # (dentro de cmds, con instance_exec)
     script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 9, #{cy - 1}, 8); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 11, #{cy - 1}, 8)"   # (delante de la barrera de la izquierda)
     script "pbSEPlay('MGS alert')"

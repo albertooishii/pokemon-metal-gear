@@ -474,7 +474,7 @@ Pokemon = WEEZING,41
 #-------------------------------
 # la huida (tools/escape.rb): Meryl u Otacon, de compañeros en los controles del tunel (2 contra 2), y los soldados de cada control.
 # Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Sniper Wolf (se los dejo a el: campo_events.rb)
-[MERYL,final]
+[MERYLFINAL,final]
 Pokemon = ARCANINE,48
 Pokemon = BISHARP,46
 Pokemon = NIDOQUEEN,46

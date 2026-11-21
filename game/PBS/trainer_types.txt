@@ -451,6 +451,11 @@ Gender = Female
 BaseMoney = 0
 BattleBGM = Mantis
 #-------------------------------
+[MERYLFINAL]
+Name = Meryl
+Gender = Female
+BaseMoney = 0
+#-------------------------------
 [SNIPERWOLF]
 Name = Sniper
 Gender = Female
