@@ -8,7 +8,7 @@ work/gemini/jeep_v3/1_px.png), visto desde arriba mirando hacia abajo, sin girar
     quieto; mirando abajo, la variante 1 (el de Snake), y a los lados, la 3 (el de Liquid).
 Los que van en el (Snake de pie tras la ametralladora; el conductor al volante) no se dibujan aqui: sus sitios, en RIDERS
 (work/blocks/jeep_riders.json): de cuerpo entero, Snake de pie en el pasillo de debajo del asiento de atras y el conductor sentado. Lo que va delante de ellos, en una
-capa aparte (FRONT: la ametralladora, que le tapa los pies a Snake, y el volante entero, que le tapa las piernas al conductor), con
+capa aparte (FRONT: la ametralladora, menos el tramo del poste que queda detras de las piernas de Snake, y el volante entero), con
 los mismos pixeles en su sitio de un fotograma de 128x160: el juego (MGJeep) la pone encima de los pasajeros.
 Uso: PYTHONPATH=tools/pilfix python3 tools/jeep_sprite.py [--install] -> work/capturas/jeep_nuevo.png (y el GIF jeep_nuevo.gif)"""
 import sys, json
@@ -22,10 +22,11 @@ FW, FH = 64, 80                                                                 
 # redondeadas, que no se tocan. Atras, 2 columnas de banda; delante, 1
 STRIPS = {"rear_l": (15, 28, 0, [1, 2]), "rear_r": (15, 28, 48, [47, 46]), "front_l": (50, 64, 0, [1]), "front_r": (50, 64, 48, [47])}
 OUT_C, RUB, LUG, HI = (13, 16, 26, 255), (40, 42, 36, 255), (74, 73, 57, 255), (100, 100, 72, 255)
-RIDERS = {"gunner": [23.5, 27], "driver": [35.5, 45]}                           # (donde van los pies de cada uno en el jeep, px de arte desde arriba
+RIDERS = {"gunner": [23.5, 27], "driver": [35.5, 34]}                           # (donde van los pies de cada uno en el jeep, px de arte desde arriba
                                                                                 #   izq.: Snake, centrado en el arma (columnas 21-26), en el pasillo; el
-                                                                                #   conductor, en su asiento, con la cintura en lo alto del volante)
-GUN = (18, 26, 14, 44)                                                          # (la ametralladora: columnas y filas del jeep; dentro, lo que no es
+                                                                                #   conductor, en su asiento, con los pies encima del aro del volante)
+GUN = (18, 26, [(14, 20), (27, 44)])                                            # (la ametralladora: columnas y filas del jeep (sin las 21-26, detras de
+                                                                                #   las piernas de Snake); dentro, lo que no es
 OLIVE = {(85, 86, 58), (99, 97, 66), (133, 131, 92), (114, 112, 74), (110, 107, 71)}   #   chapa verde oliva: el gris oscuro y su contorno)
 WHEEL = (28, 40, 34, 44)                                                        # (el volante, entero: el aro de arriba y su contorno)
 
@@ -76,8 +77,8 @@ def frame(j, phase, steer):
 def front(j, off):
     """lo que va delante de los pasajeros (la ametralladora y el volante), en un fotograma (FW x FH) alineado con los del jeep"""
     g = np.zeros_like(j)
-    x0, x1, y0, y1 = GUN
-    for y in range(y0, y1 + 1):
+    x0, x1, bands = GUN
+    for y in [y for y0, y1 in bands for y in range(y0, y1 + 1)]:
         for x in range(x0, x1 + 1):
             if j[y, x, 3] and tuple(j[y, x, :3]) not in OLIVE: g[y, x] = j[y, x]
     x0, x1, y0, y1 = WHEEL; g[y0:y1 + 1, x0:x1 + 1] = j[y0:y1 + 1, x0:x1 + 1]
