@@ -34,7 +34,7 @@ card.save(OUT + "card.png")
 # busto se llama distinto (el de su presentacion VS)
 BUST = {"WOLF": "SNIPERWOLF"}
 BOSSES = [("OCELOT", (45, 4, 40)), ("NINJA", (52, 4, 40)), ("MANTIS", (51, 0, 40)), ("WOLF", (53, 2, 40)), ("RAVEN", (62, 0, 40)),
-          ("LIQUID", None)]                                              # (FOX-HOUND, con el Ninja en vez de Decoy Octopus)
+          ("LIQUID", (66, 0, 48))]                                       # (FOX-HOUND, con el Ninja en vez de Decoy Octopus)
 shape = Image.open(K + "leaderfaces.png").convert("RGBA").crop((0, 0, 64, 150)).getchannel("A")
 def strip(name, crop):
     out = Image.new("RGBA", (64, 150), (0, 0, 0, 255))
