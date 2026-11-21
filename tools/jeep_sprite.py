@@ -23,7 +23,7 @@ FW, FH = 64, 80                                                                 
 # redondeadas, que no se tocan. Atras, 2 columnas de banda; delante, 1
 STRIPS = {"rear_l": (15, 28, 0, [1, 2]), "rear_r": (15, 28, 48, [47, 46]), "front_l": (50, 64, 0, [1]), "front_r": (50, 64, 48, [47])}
 OUT_C, RUB, LUG, HI = (13, 16, 26, 255), (40, 42, 36, 255), (74, 73, 57, 255), (100, 100, 72, 255)
-RIDERS = {"gunner": [23.5, 27], "driver": [35.5, 45]}                           # (donde van los pies de cada uno en el jeep, px de arte desde arriba
+RIDERS = {"gunner": [23.5, 27], "driver": [35, 45]}                           # (donde van los pies de cada uno en el jeep, px de arte desde arriba
                                                                                 #   izq.: Snake, centrado en el arma (columnas 21-26), en el pasillo; el
                                                                                 #   conductor, en su asiento, con la cintura en lo alto del volante)
 GUN = (18, 26, 14, 44)                                                          # (la ametralladora: columnas y filas del jeep; dentro, lo que no es
