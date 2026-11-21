@@ -11,6 +11,8 @@ require_relative "pasaje_events"
 BASE_PASILLO, BASE, BASE_MEDIO, BASE_ARRIBA = 125, 126, 127, 128
 SW_BASE_CAMS_OFF = 252                                               # (las camaras del nivel de arriba, apagadas: sus tres soldados, vencidos)
 SW_CTRL_SHUT = 253                                                   # (la puerta de la sala de control, cerrada: la escena de Liquid y Ocelot)
+SW_CTRL_SCENE, SW_PAL_BACK = 254, 255                                # (la escena de la sala de control, vista; la llave PAL, recuperada del Raticate)
+LIQUID_C, OCELOT_C = 29, 30                                          # (Liquid y Ocelot, en la sala de control)
 # los soldados de la zona de la sala de control (el autor): S1 baja por la pasarela de la izquierda y recorre la de abajo hasta la escalera de
 # la sala; S2, la de arriba a la izquierda; S3, la de junto a la cristalera grande. Las camaras los llaman (camaras.rb) y, con los tres
 # vencidos, se apagan
@@ -32,6 +34,25 @@ end
 def base_events
   b = BP["base"]
   ev = {}
+  # la llave PAL, en el foso (cayo de la sala de control, arriba): un Raticate se la lleva y corretea por el canal de la izquierda. Si se le
+  # pilla y se le vence (o se le atrapa), suelta la llave; si Snake huye, sigue con ella (el autor: como la rata de MGS1)
+  rx, ry = b["pal"]
+  rat = cmds {
+    script "pbSEPlay('Cries/RATICATE'); pbNoticePlayer(get_self)"
+    say "¡El Raticate lleva la llave PAL entre los dientes!"
+    script "$game_switches[#{SW_PAL_BACK}] = [1, 4].include?(WildBattle.start(:RATICATE, 42))"
+    if_else("$game_switches[#{SW_PAL_BACK}]", proc {
+      script "pbReceiveItem(:PALKEY)"
+      switch SW_CTRL_SHUT, false                                    # (arriba, la sala se queda abierta y sin Liquid ni Ocelot)
+    }, proc { say "El Raticate se escabulle por el agua con la llave..." })
+  }
+  ev[30] = event(30, "Raticate", rx, ry, [page, page(graphic: "Followers/RATICATE", dir: 2, trigger: 2, switch: SW_CTRL_SCENE, list: rat, step_anime: true,
+                                                     route: route([:down] * 5 + [[:wait, 20]] + [:up] * 8 + [[:wait, 30]] + [:down] * 3), speed: 4, freq: 5),
+                                          page(switch: SW_PAL_BACK)])
+  ev[31] = zone_call(31, "La llave, en el foso", "$game_switches[#{SW_CTRL_SCENE}] && !$game_switches[#{SW_PAL_BACK}] && $game_player.x <= 6", cmds {
+    whisper "Snake", "Ahí está la llave... ¡Un Raticate se la lleva por el agua!"
+    self_switch "A", true
+  })
   ev[1] = item_ball(1, *b["chaff"], ":CHAFFGRENADE", 2)
   ev[2] = item_ball(2, *b["ration"], ":HYPERPOTION")
   b["ammo"].each_with_index { |(x, y), i| ev[3 + i] = item_ball(3 + i, x, y, ":ULTRABALL", 2) }
@@ -146,5 +167,44 @@ def base_arriba_events
   dx, dy = c["door"][1]
   ev[28] = event(28, "Puerta", dx, dy, [page(graphic: "door_side_l", dir: 8, through: true),
                                         page(graphic: "door_side_l", dir: 2, switch: SW_CTRL_SHUT, list: cmds { se "MGS doorbuzz"; whisper "Snake", "Cerrada..." })])
+  # Liquid y Ocelot, en la sala, junto a las terminales PAL (hasta que Snake recupera la llave: entonces ya no estan, MGS1)
+  (p1x, p1y), (p2x, _), (p3x, _) = c["pal_use"]
+  ev[LIQUID_C] = event(LIQUID_C, "Liquid", p3x - 1, p1y + 1, [page(graphic: "liquid", dir: 4), page(switch: SW_PAL_BACK)])
+  ev[OCELOT_C] = event(OCELOT_C, "Ocelot", p1x, p1y + 1, [page(graphic: "ocelot_sin_mano", dir: 6), page(switch: SW_PAL_BACK)])
+  # MGS1, cap. 23 (el guion en castellano y las llamadas de cd1_radio.txt, resumidos): en el rellano de la puerta, Snake escucha a Liquid y
+  # Ocelot; Otacon le explica la llave; Ocelot le ve y dispara: la llave cae al foso de la planta baja (alli se la lleva un Raticate). La
+  # puerta se cierra, Liquid se rie de el tras el cristal y salta la alarma: vienen los soldados de la zona
+  lx, ly = c["landing"]
+  ev[31] = zone_call(31, "Sala de control: Liquid y Ocelot", "!$game_switches[#{SW_CTRL_SCENE}] && $game_player.x.between?(#{lx - 1}, #{lx}) && $game_player.y.between?(#{ly}, #{ly + 1})", cmds {
+    script "$game_player.turn_right"; wait 10
+    say "Ocelot: Jefe, ¿no le preocupa que anulen el PAL? Si se vuelve a marcar el código, quedará desactivado."
+    say "Liquid: No hay de qué preocuparse. El Jefe DARPA y el presidente de ArmsTech ya están muertos."
+    say "Ocelot: ¿Y Snake? ¿Sabrá cómo funciona la anulación?"
+    say "Liquid: Tú lo interrogaste. ¿No lo sabes?"
+    say "Ocelot: No llevaba ninguna llave encima."
+    say "Liquid: Entonces nadie puede detener a Metal Gear."
+    say "Ocelot: Por cierto, ¿qué hacemos con la mujer? ¿La mato?"
+    say "Liquid: Déjala vivir. Es la sobrina de Campbell, y a Snake le gusta... Nos servirá de as en la manga."
+    whisper "Snake", "Meryl... está viva."
+    script 'MGCodec.call(:otacon, "141.12")'
+    say "Otacon: ¡Snake, tengo los ficheros secretos de Baker!"
+    say "Snake: Han terminado de introducir los códigos PAL. ¿Cómo los desactivo?"
+    say "Otacon: Con el sistema de anulación del que habló Baker: si insertas las llaves con la cabeza nuclear activada, la desactivas. Pero las llaves solo sirven una vez."
+    say "Snake: ¡Pero hacen falta tres llaves! ¡Y yo solo tengo una!"
+    say "Otacon: Ese es el truco: ya tienes las tres. La llave es de una aleación maleable de memoria: cambia de forma con la temperatura."
+    say "Snake: O sea, que esta llave son tres llaves en una... Buen truco."
+    say "Otacon: ¿Ves las tres terminales portátiles en el centro de la sala? Las llaves van de izquierda a derecha: la primera a temperatura ambiente, la segunda en frío y la tercera en caliente."
+    say "Otacon: Cada terminal lee la llave una sola vez. Ten cuidado, Snake: el mundo depende de esa llave."
+    script "MGCodec.close"
+    script "e = $game_map.events[#{OCELOT_C}]; e.turn_left; MGScene.alert(#{OCELOT_C})"; wait 20
+    say "Ocelot: ¿¡Quién anda ahí!?"
+    script "pbSEPlay('MGS disparo'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 8); $game_screen.start_shake(4, 18, 12); $bag.remove(:PALKEY)"; wait 16
+    script "pbSEPlay('Splash', 60, 80)"; wait 20                         # (la llave, al agua, abajo)
+    say "Snake: ¡¡Joder!! ¡La llave ha caído en la vía de desagüe!"
+    se "Door exit"; move 28, CLOSE_LEAF; switch SW_CTRL_SHUT, true
+    say "Liquid: ¡Snake! ¡Este cristal es antibalas! ¡No puedes entrar! ¡Disfrutaré viéndote morir!"
+    script "pbSEPlay('MGS alert'); MGAlert.guards.each(&:mg_guard_report); MGAlert.alert!"
+    switch SW_CTRL_SCENE, true; self_switch "A", true
+  })
   ev
 end
