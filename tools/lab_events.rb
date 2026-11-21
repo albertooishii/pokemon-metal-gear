@@ -1,6 +1,6 @@
 # Eventos del laboratorio de Otacon (mapa 96; MGS1 cap. 9-10). Las casillas salen de work/blocks/lab_points.json (python3 tools/blocks/lab_blocks.py).
 # La salida al pasillo de los muertos del B2, los objetos (como en MGS1: racion en la salita, municion -> Poke Ball) y la escena del Ninja (cap. 9:
-# presentacion, minijuego (ninja.rb), combate y final, con la llamada de Naomi y Campbell). La de Otacon (cap. 10), mas adelante
+# presentacion, minijuego (ninja.rb), combate y final, con la llamada de Naomi y Campbell). Y la de Otacon (cap. 10, LAB_OTA).
 require_relative "evlib"
 require_relative "hangar_events"          # item_ball
 require_relative "almacen_events"         # NUKE_B2
