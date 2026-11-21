@@ -13,43 +13,37 @@ from PIL import Image, ImageDraw
 
 SRC = "work/gemini/jeep_v3/1_px.png"
 FW, FH = 64, 80                                                                 # (el lienzo de cada fotograma, en px de arte; en el juego, x2)
-REAR, FRONT = (13, 31), (47, 66)                                                # (filas de las ruedas de atras y de delante)
-TIRE_W = 5                                                                      # (columnas de rueda a cada lado)
+# lo que asoma de cada rueda por fuera del guardabarros: una tira (filas y0..y1; columnas: el contorno de fuera y la banda), sin sus puntas
+# redondeadas, que no se tocan. Atras, 2 columnas de banda; delante, 1
+STRIPS = {"rear_l": (15, 28, 0, [1, 2]), "rear_r": (15, 28, 48, [47, 46]), "front_l": (50, 64, 0, [1]), "front_r": (50, 64, 48, [47])}
+OUT_C, RUB, LUG, HI = (13, 16, 26, 255), (40, 42, 36, 255), (74, 73, 57, 255), (100, 100, 72, 255)
 RIDERS = {"gunner": [23, 12], "driver": [31, 33]}                               # (donde van los pies de cada uno en el jeep, px de arte desde arriba izq.)
 
 def jeep():
     return np.array(Image.open(SRC).convert("RGBA"))
 
-def tire_mask(j, rows):
-    m = np.zeros(j.shape[:2], bool); W = j.shape[1]
-    m[rows[0]:rows[1] + 1, :TIRE_W] = True; m[rows[0]:rows[1] + 1, W - TIRE_W:] = True
-    return m & (j[..., 3] > 0)
+def tread(y, k, phase):
+    """la banda: una barra cada 4 filas (con su brillo en la columna de fuera), que baja con phase (rodando hacia abajo)"""
+    r = (y - phase) % 4
+    return (HI if k == 0 else LUG) if r == 0 else LUG if r == 1 else RUB
 
 def roll(j, phase, steer=0):
-    """las bandas de las ruedas avanzan (phase 0-3: lo de dentro de cada rueda baja phase px, en bucle; el contorno de arriba y abajo, quieto);
-    steer: -1/1, las de delante inclinadas"""
-    out = j.copy()
-    for rows in (REAR, FRONT):
-        a, b = rows[0] + 2, rows[1] - 1
-        for xs in (range(0, TIRE_W), range(j.shape[1] - TIRE_W, j.shape[1])):
-            for x in xs:
-                col = j[a:b, x].copy()
-                if col[..., 3].all(): out[a:b, x] = np.roll(col, phase, 0)
-    if steer:                                                                   # las de delante, inclinadas: neumaticos limpios (contorno oscuro,
-        tm = tire_mask(j, FRONT)                                                #   bandas que giran), por detras de la carroceria
-        body = out.copy(); body[tm] = 0
-        tires = np.zeros_like(out); yc = (FRONT[0] + FRONT[1]) / 2; W = j.shape[1]
-        OUT_C, TREAD = (30, 34, 38, 255), ((44, 49, 46, 255), (62, 68, 64, 255))
-        for y in range(FRONT[0] + 1, FRONT[1]):
-            dx = int(round((y - yc) * 0.3 * steer))
-            for x0 in (0, W - TIRE_W):
-                xa = x0 + dx
-                edge = y in (FRONT[0] + 1, FRONT[1] - 1)
-                for x in range(max(0, xa), min(W, xa + TIRE_W)):
-                    side = x in (xa, xa + TIRE_W - 1)
-                    tires[y, x] = OUT_C if edge or side else TREAD[((y + phase) // 2) % 2]
-        out = tires; keep = body[..., 3] > 0; out[keep] = body[keep]
-    return out
+    """las bandas de las cuatro ruedas, en el fotograma phase (0-3); steer -1/1: las de delante, escalonadas (// o \\) por detras del
+    guardabarros. Lo demas del jeep, tal cual"""
+    body = np.pad(j, ((0, 0), (1, 1), (0, 0))); tires = np.zeros_like(body)    # (un pixel de margen a cada lado: la rueda girada asoma)
+    for name, (y0, y1, xo, xs) in STRIPS.items():
+        xo, xs = xo + 1, [x + 1 for x in xs]
+        front = name.startswith("front")
+        for y in range(y0, y1 + 1):
+            for x in [xo] + xs: body[y, x] = 0                                # (la tira sale del jeep: va por detras)
+            third = (y - y0) * 3 // (y1 - y0 + 1)                              # (arriba, en medio, abajo)
+            dx = (steer * (1 - third)) if front else 0                         # (/: arriba a la derecha, abajo a la izquierda)
+            out = 1 if xo < xs[0] else -1                                      # (hacia donde queda el guardabarros)
+            ox, inner = xo + dx, xs[-1] + out                                  # el contorno, corrido; la banda, de el hasta el guardabarros:
+            tires[y, ox] = OUT_C                                               #   asoma una columna mas o se mete debajo, sin huecos
+            for k, x in enumerate(range(ox + out, inner, out)): tires[y, x] = tread(y, k, phase)
+    keep = body[..., 3] > 0; tires[keep] = body[keep]
+    return tires
 
 def frame(j, phase, steer):
     im = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
