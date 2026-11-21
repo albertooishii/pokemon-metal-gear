@@ -5,7 +5,8 @@
 require_relative "blocks/blocks_map"; require_relative "base_events"
 build_blocks_map(json: "work/blocks/base_pasillo_blocks.json", tileset_id: 69, map_id: BASE_PASILLO, name: "REX Corridor", bgm: "Muelle", events: base_pasillo_events)
 build_blocks_map(json: "work/blocks/base_blocks.json", tileset_id: 70, map_id: BASE, name: "REX Base", bgm: "Muelle", events: base_events,
-                 switches: { SW_BASE_OTACON => "Base: Otacon, primera llamada", SW_BASE_OTACON2 => "Base: Otacon, segunda llamada" })
+                 switches: { SW_BASE_OTACON => "Base: Otacon, primera llamada", SW_BASE_OTACON2 => "Base: Otacon, segunda llamada",
+                             SW_REX_ARRIVED => "Base: plataforma subida al Hangar de REX" })
 build_blocks_map(json: "work/blocks/base_medio_blocks.json", tileset_id: 71, map_id: BASE_MEDIO, name: "REX Scaffold", bgm: "Muelle", events: base_medio_events)
 build_blocks_map(json: "work/blocks/base_arriba_blocks.json", tileset_id: 72, map_id: BASE_ARRIBA, name: "REX Catwalks", bgm: "Muelle", events: base_arriba_events,
                  switches: { SW_BASE_OTACON3 => "Base: Otacon, la del Railgun", SW_BASE_CAMS_OFF => "Base: camaras de la sala de control, apagadas",

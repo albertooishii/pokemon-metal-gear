@@ -3,8 +3,9 @@
 # original, en Poke Ball), la salida a la ruta de escape (cerrada hasta despues de Liquid: SW_HANGAR_EXIT) y su fantasma (fantasmas.rb).
 # REX no va en las baldosas: lo pondra su evento cuando este su diseno. Uso: ruby tools/hangar_rex.rb
 require_relative "blocks/blocks_map"; require_relative "base_events"
-HANGAR_REX = 130
 SW_HANGAR_EXIT = 259                                                 # la salida del hangar, abierta (tras Liquid)
+SW_REX_DONE, SW_LIQUID_DONE = 261, 262
+SW_LIQUID_SEEN, SW_LAB_MEW = 220, 245
 HRP = JSON.parse(File.read("work/blocks/hangar_rex_points.json"))
 
 def hangar_rex_events
@@ -20,8 +21,71 @@ def hangar_rex_events
   dx, dy = HRP["door"]
   ev[10] = event(10, "Puerta", dx, dy, [page(graphic: "door_side", dir: 2, list: shut), page(graphic: "door_side", dir: 8, switch: SW_HANGAR_EXIT, through: true)])
   ev[11] = event(11, "Puerta", dx, dy - 1, [page(graphic: "door_block", dir: 2, list: shut), page(switch: SW_HANGAR_EXIT)])
+  # REX en la plataforma octogonal (y su version destrozada tras el combate)
+  ev[12] = event(12, "Metal Gear REX", 16, 15, [
+    page(graphic: "$rex_hangar", dir: 2),
+    page(graphic: "$rex_destrozado", dir: 2, switch: SW_REX_DONE)
+  ])
+  # Gray Fox en el saliente izquierdo, Liquid encima de REX destrozado, y Mew (si SW_LAB_MEW)
+  lx, ly = HRP["ledge"]
+  ev[13] = event(13, "Gray Fox", lx, ly, [page(through: true)])
+  ev[14] = event(14, "Liquid", 16, 15, [page(through: true), page(graphic: "liquid", dir: 2, switch: SW_REX_DONE, on_top: true), page(switch: SW_LIQUID_DONE)])
+  ev[15] = event(15, "Mew", 17, 17, [page(through: true, step_anime: true)])
+  # Escena 1: llegada con REX, combate (MGRex.battle) y despedida de Gray Fox
+  ev[20] = event(20, "Escena: REX", 0, 0, [
+    page(trigger: 3, switch: SW_REX_ARRIVED, list: cmds {
+      script "$game_player.turn_up"; wait 15
+      say "Liquid: ¡Bienvenido al hangar principal, hermano! Contempla el arma definitiva: Metal Gear REX."
+      say "Snake: No dejaré que la lances, Liquid."
+      say "Liquid: ¡Demasiado tarde! ¡Veamos si tus Pokémon pueden arañar siquiera su blindaje!"
+      if_else("MGRex.battle", proc {
+        script "pbSEPlay('Explosion'); $game_screen.start_flash(Color.new(255, 255, 255, 220), 12); $game_screen.start_shake(5, 16, 20)"
+        switch SW_REX_DONE, true; wait 24
+        script "MGScene.show(13, 'ninja', #{lx}, #{ly}, 6); pbSEPlay('MGS alert'); $game_player.turn_left"; wait 16
+        say "Ninja: ¡Snake...! ¡No soy ningún instrumento del gobierno ni de nadie!"
+        say "Ninja: Acorralado, un zorro es más peligroso que un chacal... ¡Adiós, Snake!"
+        script "MGScene.hide(13); $game_player.turn_up; MGVial.boss_heal"; wait 15
+      }, proc { wait 10 })
+    }),
+    page(switch: SW_REX_DONE)
+  ])
+  # Escena 2: Liquid sobre REX destrozado, combate final (con Mew si SW_LAB_MEW) y desbloqueo de la salida
+  after_liquid = proc {
+    switch SW_LIQUID_DONE, true
+    script "MGScene.hide(15); pbSEPlay('Cries/MEW') if $game_switches[#{SW_LAB_MEW}]"
+    script "MGVial.boss_heal"; wait 20
+    say "Snake: Se acabó, Liquid..."
+    script 'MGCodec.call(:otacon, "141.12")'
+    say "Otacon: ¡Snake! ¡Los bombarderos B-2 ya están de camino para arrasar Shadow Moses! ¡Tienes que salir de ahí ahora mismo!"
+    say "Otacon: ¡La puerta de la derecha lleva al túnel de escape! ¡Corre!"
+    script "MGCodec.close"
+    switch SW_HANGAR_EXIT, true
+  }
+  ev[21] = event(21, "Escena: Liquid", 0, 0, [
+    page,
+    page(trigger: 3, switch: SW_REX_DONE, list: cmds {
+      switch SW_LIQUID_SEEN, true
+      wait 15
+      say "Liquid: ¡Maldito seas, Snake! ¡Aún no ha terminado! ¡Míranos: llevamos el mismo ADN! ¡Los dos somos hijos de Big Boss!"
+      say "Snake: ¡Liquid... no necesito tu discurso! ¡Acabemos con esto!"
+      say "Liquid: ¡Ven aquí, hermano! ¡Demuestra quién es el dominante y quién el recesivo!"
+      if_else("$game_switches[#{SW_LAB_MEW}]", proc {
+        script "pbSEPlay('Cries/MEW'); MGScene.show(15, 'Followers/MEW', 17, 17, 8)"; wait 20
+        whisper "Snake", "¿Mew...?"
+        say "¡Mew ha acudido a luchar a tu lado contra el Mewtwo de Liquid!"
+        if_else("MGRex.liquid_battle(mew: true) == 1", after_liquid, proc { script "MGScene.hide(15)"; wait 10 })
+      }, proc {
+        if_else("MGRex.liquid_battle(mew: false) == 1", after_liquid, proc { wait 10 })
+      })
+    }),
+    page(switch: SW_LIQUID_DONE)
+  ])
   ev
 end
 
 build_blocks_map(json: "work/blocks/hangar_rex_blocks.json", tileset_id: 74, map_id: HANGAR_REX, name: "REX Hangar", bgm: "Muelle",
-                 events: hangar_rex_events, switches: { SW_HANGAR_EXIT => "Hangar de REX: salida abierta" })
+                 events: hangar_rex_events, switches: {
+                   SW_HANGAR_EXIT => "Hangar de REX: salida abierta",
+                   SW_REX_DONE => "Hangar de REX: REX derrotado",
+                   SW_LIQUID_DONE => "Hangar de REX: Liquid derrotado"
+                 })

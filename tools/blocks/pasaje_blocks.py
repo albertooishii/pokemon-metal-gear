@@ -23,12 +23,13 @@ from trapdoor import frames as trap_frames
 import horno as hn
 import montacargas as mc
 import barandilla
+from carpa import med_tent
 from subterraneo import recolor, cap_union, green_light
 
-W, H = 34, 34
+W, H = 40, 34
 # =============================== PLANO (el aprobado) ===============================
 WALKWAY = cells(6, 4, 21, 7)                                                    # la pasarela de arriba (su cara, filas 8-9)
-LEDGE = cells(22, 4, 33, 5)                                                     # la cornisa (su cara, filas 6-7; debajo, el rio), hasta el borde
+LEDGE = cells(22, 4, 31, 5) | cells(32, 4, 39, 7)                               # la cornisa (22-31) y su ensanche a la derecha para la carpa (32-39)
 STEPS = cells(22, 6, 23, 7)                                                     # escalones de la cornisa al puente (el autor: el puente, a la
 #                                                                                 derecha, seguido con la cornisa)
 BRIDGE = cells(22, 8, 23, 13)
@@ -38,11 +39,13 @@ EXIT = (6, 7)                                                                 # 
 DOOR = (8, 3)                                                                   # la puerta 7 de la base (x izquierda, pie del muro): dos de ancho
 FALL = (1, 3)                                                                   # la cascada (columnas): tunel en el muro (filas 1-2), cae (3-9)
 PIPES = (4, 5)                                                                  # los tubos que bajan al agua, entre la cascada y la pasarela
-RIVER = cells(0, 10, W - 1, 13) | cells(22, 8, W - 1, 9)                        # (bajo la cornisa, mas ancho; bajo el puente sigue)
+RIVER = cells(0, 10, W - 1, 13) | cells(22, 8, 31, 9)                           # (bajo la cornisa, mas ancho; bajo el ensanche de la carpa, 10-13)
 CASCADE = cells(FALL[0], 2, FALL[1], 9)                                         # (nace dentro del tunel: fila 2)
 TRAPS = [(6, 23, 2, 2), (6, 26, 2, 2)]                                        # x, y, ancho, alto: una tras otra en medio del pasillo
 RATION = (6, 20)
-AMMO = [(7, 6), (31, 4), (32, 4), (33, 5)]                                      # municion (MGS1): junto a la puerta y al fondo de la cornisa
+AMMO = [(7, 6), (29, 4), (30, 4), (31, 5)]                                      # municion (MGS1): junto a la puerta y antes de la carpa
+TENT = (34, 3, 5, 4)                                                            # la carpa medica del descanso de antes de la Base / REX
+TENT_DOOR = (36, 6)
 WILD = [(8, 15), (24, 16), (11, 6), (19, 5)]                                    # (donde las camaras: salvajes que se ven por el mapa)
 
 F = Floor(W, H); R, d, C = F.R, F.d, F.C
@@ -74,8 +77,9 @@ def low_wall(x0, x1, y0, y1):                                                   
     for yy in range(Y0 + 12, Y1, 24): R(X0, yy, X1, yy + 1, "#262e34"); R(X0, yy + 1, X1, yy + 2, "#56646d")
     F.blocked |= cells(x0, y0, x1, y1)
 low_wall(0, 0, 4, 9); low_wall(PIPES[0], PIPES[1], 4, 9)
-F.face(6, 21, 9, "steel", top=False, rows=2)                                    # las caras de la pasarela (filas 8-9) y de la cornisa (6-7)
-F.face(22, W - 1, 7, "steel", top=False, rows=2)
+F.face(6, 21, 9, "steel", top=False, rows=2)                                    # las caras de la pasarela (filas 8-9), de la cornisa (6-7) y del ensanche (8-9)
+F.face(22, 31, 7, "steel", top=False, rows=2)
+F.face(32, W - 1, 9, "steel", top=False, rows=2)
 # los muros del rellano y del pasillo, de una pieza (fuera, lo oscuro): la tapa en sombra con su canto solo por fuera, asi las esquinas casan;
 # abajo, el muro con el hueco de la puerta del almacen, a ras de los demas
 CAPS = (cells(4, 14, 4, 33) | cells(9, 18, 9, 33) | cells(4, 33, 9, 33) | cells(9, 18, 27, 18) | cells(27, 14, 27, 18)) - {(x, 33) for x in EXIT}
@@ -148,11 +152,19 @@ def RF(x0, y0, x1, y1, c):
     if x1 <= x0 or y1 <= y0: return
     F.front.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), c), (x0, y0))
 YW, YL, YC = 8 * A, 14 * A + 4, 6 * A                                           # bases: borde de la pasarela, del rellano y de la cornisa
-barandilla.fence([(RF, 6 * A, BX0, YW), (R, 5 * A, BX0, YL), (R, BX1, 27 * A, YL), (RF, BX1, W * A, YC)],
-                 [(R, BX0 - 4, YW, YL, False), (R, BX1, YC, YL, False), (R, 6 * A, 4 * A, YW, True)])   # (y la del lado izquierdo de la
-#                                                                                 pasarela, junto a la puerta de la base: abajo, los tubos y el agua)
+barandilla.fence([(RF, 6 * A, BX0, YW), (R, 5 * A, BX0, YL), (R, BX1, 27 * A, YL), (RF, BX1, 32 * A, YC), (RF, 32 * A, W * A, YW)],
+                 [(R, BX0 - 4, YW, YL, False), (R, BX1, YC, YL, False), (R, 6 * A, 4 * A, YW, True), (RF, 32 * A - 4, YC, YW, False)])
 barandilla.fence([], [(RF, BX0 - 4, YC, YW, False)])                              # (entre la pasarela y los escalones)
 barandilla.cast(lambda: F.obj, cmask(LANDING | CORRIDOR | WALKWAY | LEDGE | BRIDGE))
+
+# carpa medica del descanso de antes de la Base / REX (docs/descansos.md), en el ensanche de la derecha
+tx, ty, tw, th = TENT
+X0, Y, X1 = tx * A + 2, (ty + th) * A - 2, (tx + tw) * A + 1
+for y0_, y1_, a in ((Y, Y + 5, 100), (Y + 5, Y + 7, 45)):
+    F.G[y0_:y1_, X0:X1] = (F.G[y0_:y1_, X0:X1] * (1 - (a / 255)) + (np.array((8, 12, 22)) * (a / 255))).astype(np.uint8)
+med_tent(R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=C(c), width=w), TENT, TENT_DOOR, snow=False, ropes=False)
+F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.blocked.discard(TENT_DOOR)
+F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 
 # =============================== LA LUZ VERDE DEL AGUA ===============================
 # MGS1: todo el pasaje con una luz verdosa. Como el metal fundido del horno (horno.molten_glow), el agua radiactiva tine de verde lo que tiene
@@ -172,7 +184,9 @@ for i, (tx, ty, tw, th) in enumerate(TRAPS):
 DOOR_CELLS = {(dx + i, DOOR[1] - k) for i in (0, 1) for k in range(3)}
 WALK = ((WALKWAY | LEDGE | STEPS | BRIDGE | LANDING | CORRIDOR) - F.blocked) | DOOR_CELLS | {(x, 33) for x in EXIT}
 F.edge_bits.update({(x, 7): 1 for x in range(6, 22)})   # (de la pasarela no se baja al agua; la barandilla)
-F.edge_bits.update({(x, 5): 1 for x in range(22, W) if (x, 6) not in STEPS})
+F.edge_bits.update({(x, 5): 1 for x in range(22, 32) if (x, 6) not in STEPS})
+F.edge_bits.update({(x, 7): 1 for x in range(32, W)})
+F.edge_bits.update({(32, y): 2 for y in (6, 7)})
 F.edge_bits.update({(x, 14): 8 for x in range(5, 27) if (x, 13) not in BRIDGE})
 F.edge_bits.update({(21, y): 4 for y in (6, 7)})                                # (ni por el lado derecho de la pasarela, bajo la cornisa)
 seen, todo = set(), [(EXIT[0], 32)]
@@ -187,7 +201,7 @@ j = json.load(open(OUT + "pasaje_blocks.json")); j["autotile_join"] = {CUR: [FAL
 json.dump(j, open(OUT + "pasaje_blocks.json", "w"))
 json.dump({"exit": [[x, 33] for x in EXIT], "arrive": [EXIT[0], 32], "door": list(DOOR), "base_arrive": [DOOR[0], DOOR[1] + 1],
            "traps": TRAPS, "ration": list(RATION), "ammo": [list(c) for c in AMMO], "wild": [list(c) for c in WILD],
-           "zone": [5, 4, 33, 17]}, open(OUT + "pasaje_points.json", "w"))
+           "tent": list(TENT_DOOR), "zone": [5, 4, 39, 17]}, open(OUT + "pasaje_points.json", "w"))
 
 # la vista previa, con el agua (su primer fotograma, compuesta como el autotile de RMXP: las cuartas partes de cada casilla segun sus vecinos)
 from foso_metal import QUART

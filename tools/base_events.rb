@@ -8,11 +8,12 @@
 #     al pie de la escalerilla de arriba a la derecha; la municion (Ultra Ball) en la mitad de la izquierda. Las de arriba suben al nivel
 #     de arriba (128): su anillo, el paso por encima de REX (la tercera llamada de Otacon, la del Railgun) y el techo de la sala de control.
 require_relative "pasaje_events"
-BASE_PASILLO, BASE, BASE_MEDIO, BASE_ARRIBA = 125, 126, 127, 128
+BASE_PASILLO, BASE, BASE_MEDIO, BASE_ARRIBA, HANGAR_REX = 125, 126, 127, 128, 130
 SW_BASE_CAMS_OFF = 252                                               # (las camaras del nivel de arriba, apagadas: sus tres soldados, vencidos)
 SW_CTRL_SHUT = 253                                                   # (la puerta de la sala de control, cerrada: la escena de Liquid y Ocelot)
 SW_CTRL_SCENE, SW_PAL_BACK = 254, 255                                # (la escena de la sala de control, vista; la llave PAL, recuperada del Raticate)
 SW_PAL3 = 258                                                        # (la tercera terminal PAL, con su codigo: pal.rb, MGPal::SW_DONE)
+SW_REX_ARRIVED = 260                                                 # (la plataforma de REX sube al hangar principal)
 LIQUID_C, OCELOT_C = 29, 30                                          # (Liquid y Ocelot, en la sala de control)
 # los soldados de la zona de la sala de control (el autor): S1 baja por la pasarela de la izquierda y recorre la de abajo hasta la escalera de
 # la sala; S2, la de arriba a la izquierda; S3, la de junto a la cristalera grande. Las camaras los llaman (camaras.rb) y, con los tres
@@ -81,6 +82,17 @@ def base_events
   b["ladder"].each_with_index do |(x, y), i|                         # la escalerilla del muro del fondo: sube al nivel medio, al final del brazo
     ev[11 + i] = event(11 + i, "Escalerilla", x, y - 1, [page(list: cmds { script "MGLadder.climb"; transfer BASE_MEDIO, *la, 8 })])
   end
+  # tras meter los 3 codigos PAL (SW_PAL3), al acercarse a la plataforma de REX, Liquid la sube hasta el Hangar principal (mapa 130)
+  ev[35] = zone_call(35, "Subida a REX", "$game_switches[#{SW_PAL3}] && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.y.between?(13, 15) && $game_player.x.between?(18, 25)", cmds {
+    script "$game_player.turn_up"; wait 10
+    script "pbSEPlay('MGS alert')"
+    say "Liquid: ¡Por fin llegas, hermano! ¿Lo oyes? Metal Gear ya está despierto."
+    say "Snake: ¡Liquid!"
+    say "Liquid: Subamos al hangar principal. Allí decidiremos de una vez por todas quién es el verdadero heredero de Big Boss."
+    script "pbSEPlay('Door exit'); $game_screen.start_shake(3, 14, 30)"; wait 30
+    switch SW_REX_ARRIVED, true; self_switch "A", true
+    transfer HANGAR_REX, 16, 18, 8
+  })
   ev
 end
 

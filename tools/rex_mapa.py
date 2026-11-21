@@ -11,6 +11,7 @@ sys.path.insert(0, "tools/gemini")
 import extract_figures as ef
 
 SRC = "work/gemini/rex_mapa_nuevo/2.png"
+WRECK_SRC = "work/gemini/rex_destrozado/2.png"
 DARK = (30, 34, 38)
 COLORS = 32
 TARGETS = [
@@ -20,8 +21,8 @@ TARGETS = [
 ]
 
 
-def _extract_clean_figure():
-    src = Image.open(SRC).convert("RGBA")
+def _extract_clean_figure(src_path=SRC):
+    src = Image.open(src_path).convert("RGBA")
     _, labs, _ = ef.figures(src, min_area=5000)
     fg = (labs == 1)
     arr = np.asarray(src).copy()
@@ -55,13 +56,27 @@ def build_variant(fig, target_h):
     return Image.fromarray(out, "RGBA")
 
 
+def save_char_sheet(im_1x, out_path):
+    """Guarda im_1x a escala x2 como hoja 4x4 de RMXP ($nombre.png) para eventos de mapa."""
+    f = im_1x.resize((im_1x.width * 2, im_1x.height * 2), Image.NEAREST)
+    sheet = Image.new("RGBA", (f.width * 4, f.height * 4), (0, 0, 0, 0))
+    for r in range(4):
+        for c in range(4):
+            sheet.paste(f, (c * f.width, r * f.height), f)
+    sheet.save(out_path)
+    print(f"Character -> {out_path}: {sheet.size}")
+
+
 def main():
-    fig = _extract_clean_figure()
+    fig = _extract_clean_figure(SRC)
     for path, h in TARGETS:
         im = build_variant(fig, h)
         im.save(path)
         print(f"REX -> {path}: {im.size}")
     base = Image.open("work/blocks/rex_mapa.png").convert("RGBA")
+    save_char_sheet(base, "game/Graphics/Characters/$rex_hangar.png")
+    wreck = build_variant(_extract_clean_figure(WRECK_SRC), 265)
+    save_char_sheet(wreck, "game/Graphics/Characters/$rex_destrozado.png")
     prev = Image.new("RGBA", (base.width + 24, base.height + 24), (24, 30, 36, 255))
     prev.paste(base, (12, 12), base)
     prev.resize((prev.width * 2, prev.height * 2), Image.NEAREST).save("work/capturas/rex_mapa_frente.png")

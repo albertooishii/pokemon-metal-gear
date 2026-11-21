@@ -439,6 +439,18 @@ LoseText = Llevamos el blindaje más pesado de la base...
 Pokemon = FORRETRESS,36
 Pokemon = PAWNIARD,36
 #-------------------------------
+[LIQUID,Liquid]
+LoseText = ¡Imposible...! ¡No puedes vencerme... hermano!
+Items = MEGARING
+Pokemon = STARAPTOR,48
+Pokemon = ROTOM,48
+    Form = 4
+Pokemon = TALONFLAME,48
+Pokemon = SALAMENCE,49
+Pokemon = CHARIZARD,49
+    Item = CHARIZARDITEX
+Pokemon = MEWTWO,50
+#-------------------------------
 [GENOMESOLDIER,Hotel 2]
 LoseText = Sigue bajando, Snake... Abajo te espera Raven.
 Pokemon = SKARMORY,37

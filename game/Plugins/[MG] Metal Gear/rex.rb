@@ -9,13 +9,37 @@
 #===============================================================================
 module MGRex
   LEVEL, HP_LEVEL = 46, 4
-  BACKDROP = "montacargas"                                          # (provisional: el del hangar de la batalla, cuando exista; su altura,
-  #                                                                   la de su sprite, se ajusta entonces con sus medidas: el autor)
+  BACKDROP = "hangar_rex"                                           # (el del hangar de la batalla, fondo 1 + base_hangar_1)
   module_function
 
   def battle
     MGMachineBoss.start(:REX, LEVEL, HP_LEVEL, backdrop: BACKDROP, bgm: "Combate jefe",
                         intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex) == 1
+  end
+
+  def liquid_battle(mew: false)
+    saved_last = nil
+    added_mew = nil
+    if mew && !$player.party.any? { |p| p&.species == :MEW }
+      added_mew = Pokemon.new(:MEW, 50)
+      added_mew.learn_move(:PSYCHIC)
+      added_mew.learn_move(:AURASPHERE)
+      added_mew.learn_move(:SHADOWBALL)
+      added_mew.learn_move(:DAZZLINGGLEAM)
+      added_mew.calc_stats
+      if $player.party.length < 6
+        $player.party << added_mew
+      else
+        saved_last = $player.party[-1]
+        $player.party[-1] = added_mew
+      end
+    end
+    TrainerBattle.start(:LIQUID, "Liquid")
+  ensure
+    if added_mew
+      $player.party.delete(added_mew)
+      $player.party << saved_last if saved_last
+    end
   end
 
   def say(battle, text) = battle.pbDisplayPaused(text)

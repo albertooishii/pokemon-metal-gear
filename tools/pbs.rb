@@ -319,6 +319,12 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   SnapEdges = true
   MapPosition = 0,12,4
   #-------------------------------
+  [131]   # Sewer Medical Tent (la carpa del descanso del Pasaje subterraneo, antes de REX: tools/pasaje.rb)
+  Name = Carpa médica
+  Outdoor = false
+  ShowArea = false
+  MapPosition = 0,12,4
+  #-------------------------------
   [124]   # Sewer Passage (el Pasaje subterraneo, del almacen de Raven a la base: tools/pasaje.rb; su fondo de combate, el del montacargas)
   Name = Pasaje subterráneo
   Outdoor = false
@@ -420,6 +426,12 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   [SNIPERWOLF]
   Name = Sniper
   Gender = Female
+  BaseMoney = 100
+  BattleBGM = Combate jefe
+  #-------------------------------
+  [LIQUID]
+  Name = Liquid
+  Gender = Male
   BaseMoney = 100
   BattleBGM = Combate jefe
 T
@@ -746,6 +758,18 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = Llevamos el blindaje más pesado de la base...
   Pokemon = FORRETRESS,36
   Pokemon = PAWNIARD,36
+  #-------------------------------
+  [LIQUID,Liquid]
+  LoseText = ¡Imposible...! ¡No puedes vencerme... hermano!
+  Items = MEGARING
+  Pokemon = STARAPTOR,48
+  Pokemon = ROTOM,48
+      Form = 4
+  Pokemon = TALONFLAME,48
+  Pokemon = SALAMENCE,49
+  Pokemon = CHARIZARD,49
+      Item = CHARIZARDITEX
+  Pokemon = MEWTWO,50
   #-------------------------------
   [GENOMESOLDIER,Hotel 2]
   LoseText = Sigue bajando, Snake... Abajo te espera Raven.

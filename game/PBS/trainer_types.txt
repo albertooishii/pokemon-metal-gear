@@ -451,3 +451,9 @@ Name = Sniper
 Gender = Female
 BaseMoney = 100
 BattleBGM = Combate jefe
+#-------------------------------
+[LIQUID]
+Name = Liquid
+Gender = Male
+BaseMoney = 100
+BattleBGM = Combate jefe

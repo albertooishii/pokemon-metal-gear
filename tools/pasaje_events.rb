@@ -4,6 +4,8 @@
 #   - Las dos trampillas del pasillo (trampillas.rb), la Racion y la municion del original (municion -> Ultra Ball, racion -> Hiperpocion).
 #   - Salvajes que se ven por el mapa en vez de sus camaras con ametralladora (salvajes.rb; encounters.txt, de tools/pbs.rb).
 require_relative "almacen_raven_events"
+require_relative "torreB_events"          # carpa_events
+PASAJE_CARPA = 131
 PSP = JSON.parse(File.read("work/blocks/pasaje_points.json"))
 PASAJE_TO_RAVEN = door_cols(PSP["exit"].map(&:first), RP["door7"].map(&:first))   # (cada columna de la salida con una de la puerta 7)
 
@@ -24,5 +26,7 @@ def pasaje_events
   extra = JSON.parse(File.read("work/blocks/pasaje_blocks.json"))["extra"]
   id = 20
   PSP["traps"].each_with_index { |(tx, ty, tw, th), i| trapdoor(ev, id, tx, ty, tw, th, i, extra); id += tw * th }
+  ev[30] = event(30, "Carpa medica", *PSP["tent"], [page(dir: 8, trigger: 1, list: cmds { door_enter PASAJE_CARPA, 4, 7, 8 })])
   ev
 end
+def pasaje_carpa_events = carpa_events(PASAJE, *PSP["tent"])

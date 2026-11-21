@@ -705,6 +705,12 @@ BattleBack = frigorifico
 SnapEdges = true
 MapPosition = 0,12,4
 #-------------------------------
+[131]   # Sewer Medical Tent (la carpa del descanso del Pasaje subterraneo, antes de REX: tools/pasaje.rb)
+Name = Carpa médica
+Outdoor = false
+ShowArea = false
+MapPosition = 0,12,4
+#-------------------------------
 [124]   # Sewer Passage (el Pasaje subterraneo, del almacen de Raven a la base: tools/pasaje.rb; su fondo de combate, el del montacargas)
 Name = Pasaje subterráneo
 Outdoor = false
