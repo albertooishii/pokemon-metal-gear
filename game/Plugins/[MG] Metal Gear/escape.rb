@@ -11,7 +11,7 @@
 #===============================================================================
 module MGJeep
   FW, FH = 128, 160                                                    # (el fotograma del jeep: tools/jeep_sprite.py)
-  SEATS = { gunner: [60, 36, 3, 44], driver: [76, 78, 0, 34] }         # asiento: x, y (los pies, px del fotograma), fila del charset (3: de
+  SEATS = { gunner: [60, 54, 3, 44], driver: [76, 82, 0, 34] }         # asiento: x, y (los pies, px del fotograma), fila del charset (3: de
   module_function                                                      #   espaldas, mirando atras; 0: de frente) y alto que se ve
 
   def ride(ev, list)
