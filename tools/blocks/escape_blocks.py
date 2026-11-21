@@ -307,7 +307,7 @@ def wide_face(seed):
     return np.clip(t, 0, 255)
 faces = np.zeros((E.AH, E.AW), bool)
 for k, ty in enumerate(TIERS):
-    low = yy_e >= (ty * A + 5 * np.sin(xx_e * 0.035 + 2.1 * k) + 2 * np.cos(xx_e * 0.11 + 2 * k) + 2 * np.sin(xx_e * 0.31 + k)).astype(int)
+    low = yy_e >= ty * A                                                       # (recto, como las paredes de la Cueva: la roca casa sin costuras)
     f_, _ = cliff_walls(E.G, low, wide_face(300 + k)); faces |= f_
     x0, x1 = STAIRS_E[k]                                                       # la escalera: huellas con nieve y tabicas en sombra, sobre la cara
     ys_ = np.nonzero(f_[:, x0 * A + 8])[0]; SY0, SY1 = ys_.min() - 2, ys_.max() + 3

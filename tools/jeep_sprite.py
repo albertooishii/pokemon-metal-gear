@@ -1,104 +1,109 @@
 #!/usr/bin/env python3
-"""Sprite animado del Jeep militar de la huida (MGS1, cap. 26): hecho desde el diseno aprobado mirando al Sur
-(work/gemini/jeep_sur/1.png), siempre mirando hacia abajo en todas las filas (0/3 recto, 1 viraje leve a la
-izquierda, 2 viraje leve a la derecha), con 4 fotogramas de ruedas girando + traqueteo minimo, y el jeep
-accidentado en la nieve ($jeep_volcado.png).
-Uso: PYTHONPATH=tools/pilfix python3 tools/jeep_sprite.py [--install]"""
-import sys
+"""El jeep de la huida (MGS1, cap. 26), desde el diseno de Gemini elegido por el autor (work/gemini/jeep_sur/1.png, visto desde arriba mirando
+hacia abajo), sin girarlo ni aplastarlo:
+  - sus pixeles reales (grid_sample.py, bloques de 7) y a la mitad, bloque a bloque y sin emborronar (en cada 2x2 manda el contorno si ocupa
+    la mitad; si no, el color que mas se repite): 49 x 71 px de arte, unas 3 x 4,5 casillas;
+  - el jeep va siempre recto: solo se animan las ruedas. Filas 0 y 3 (abajo y arriba): las bandas de las cuatro ruedas avanzan (4 fotogramas);
+    filas 1 y 2 (izquierda y derecha: esquivando), las de delante inclinadas (// o \\) y girando igual.
+Los que van en el (Snake de pie tras la ametralladora; Meryl u Otacon, o Liquid, al volante) no se dibujan aqui: los pone el juego encima con
+sus propios sprites de mapa (MGJeep, escape.rb), en RIDERS.
+Uso: PYTHONPATH=tools/pilfix python3 tools/jeep_sprite.py [--install] -> work/capturas/jeep_nuevo.png (y el GIF jeep_nuevo.gif)"""
+import sys, subprocess, json
 import numpy as np
-from PIL import Image
+from collections import Counter
+from PIL import Image, ImageDraw
 
-sys.path.insert(0, "tools/gemini")
-import extract_figures as ef
+SRC = "work/gemini/jeep_sur/1.png"
+TMP = "work/gemini/jeep_sur/1_px.png"
+FW, FH = 64, 80                                                                 # (el lienzo de cada fotograma, en px de arte; en el juego, x2)
+REAR, FRONT = (13, 31), (47, 66)                                                # (filas de las ruedas de atras y de delante)
+TIRE_W = 6                                                                      # (columnas de rueda a cada lado)
+RIDERS = {"gunner": [23, 8], "driver": [33, 27]}                               # (donde van los pies de cada uno en el jeep, px de arte desde arriba izq.)
 
-SRC_DOWN = "work/gemini/jeep_sur/1.png"
-DARK = (30, 34, 38)
-F = 64  # lienzo por fotograma en px de arte (x2 = 128)
+def half(a, oy=1, ox=0):
+    H, W = a.shape[:2]; H2, W2 = (H - oy + 1) // 2, (W - ox + 1) // 2
+    out = np.zeros((H2, W2, 4), np.uint8)
+    for y in range(H2):
+        for x in range(W2):
+            blk = a[oy + 2 * y:oy + 2 * y + 2, ox + 2 * x:ox + 2 * x + 2].reshape(-1, 4)
+            op = [tuple(p) for p in blk if p[3] > 0]
+            if len(op) < 2: continue
+            lum = [0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2] for p in op]
+            dark = [p for p, l in zip(op, lum) if l < 48]
+            if len(dark) >= 2: out[y, x] = min(dark, key=lambda p: sum(p[:3]))
+            else: out[y, x] = Counter([p for p, l in zip(op, lum) if l >= 48] or op).most_common(1)[0][0]
+    return out
 
+def jeep():
+    subprocess.run(["python3", "tools/gemini/grid_sample.py", SRC, TMP, "7"], check=True, capture_output=True)
+    a = np.array(Image.open(TMP).convert("RGBA")).astype(int)
+    ys, xs = np.nonzero(a[..., 3]); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    j = half(a); r, g, b = (j[..., k].astype(int) for k in range(3))
+    j[(j[..., 3] > 0) & (r - g > 14) & (b - g > 14), :3] = (30, 34, 38)         # (restos del fondo magenta: al contorno)
+    return j
 
-def extract_b_n(path, target_w, target_h):
-    src = Image.open(path).convert("RGBA")
-    _, labs, _ = ef.figures(src, min_area=5000)
-    fg = (labs == 1)
-    arr = np.asarray(src).copy()
-    r, g, b = arr[..., 0].astype(int), arr[..., 1].astype(int), arr[..., 2].astype(int)
-    fg &= ~((r - g > 14) & (b - g > 14))
-    ys, xs = np.where(fg)
-    arr[~fg, :3] = DARK
-    arr[~fg, 3] = 0
-    crop = Image.fromarray(arr[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA")
-    im = crop.resize((target_w, target_h), Image.NEAREST)
-    a = np.asarray(im).copy()
-    alpha = a[..., 3] > 128
-    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
-    spill = alpha & (r - g > 10) & (b - g > 10)
-    a[spill, 0] = a[spill, 1]
-    a[spill, 2] = a[spill, 1]
-    pal = Image.fromarray(a[alpha, :3].reshape(1, -1, 3)).quantize(colors=32, method=Image.MEDIANCUT, dither=Image.Dither.NONE)
-    rgb = Image.fromarray(a[..., :3]).quantize(palette=pal, dither=Image.Dither.NONE).convert("RGB")
-    out = np.zeros_like(a)
-    out[..., :3] = np.asarray(rgb)
-    out[..., 3] = np.where(alpha, 255, 0)
-    dark = alpha & (out[..., 0] < 24) & (out[..., 1] < 24) & (out[..., 2] < 24)
-    out[dark, :3] = DARK
-    return Image.fromarray(out, "RGBA")
+def tire_mask(j, rows):
+    m = np.zeros(j.shape[:2], bool); W = j.shape[1]
+    m[rows[0]:rows[1] + 1, :TIRE_W] = True; m[rows[0]:rows[1] + 1, W - TIRE_W:] = True
+    return m & (j[..., 3] > 0)
 
+def roll(j, phase, steer=0):
+    """las bandas de las ruedas avanzan (phase 0-3: lo de dentro de cada rueda baja phase px, en bucle; el contorno de arriba y abajo, quieto);
+    steer: -1/1, las de delante inclinadas"""
+    out = j.copy()
+    for rows in (REAR, FRONT):
+        a, b = rows[0] + 2, rows[1] - 1
+        for xs in (range(0, TIRE_W), range(j.shape[1] - TIRE_W, j.shape[1])):
+            for x in xs:
+                col = j[a:b, x].copy()
+                if col[..., 3].all(): out[a:b, x] = np.roll(col, phase, 0)
+    if steer:                                                                   # las de delante, inclinadas: neumaticos limpios (contorno oscuro,
+        tm = tire_mask(j, FRONT)                                                #   bandas que giran), por detras de la carroceria
+        body = out.copy(); body[tm] = 0
+        tires = np.zeros_like(out); yc = (FRONT[0] + FRONT[1]) / 2; W = j.shape[1]
+        OUT_C, TREAD = (30, 34, 38, 255), ((44, 49, 46, 255), (62, 68, 64, 255))
+        for y in range(FRONT[0] + 1, FRONT[1]):
+            dx = int(round((y - yc) * 0.3 * steer))
+            for x0 in (0, W - TIRE_W):
+                xa = x0 + dx
+                edge = y in (FRONT[0] + 1, FRONT[1] - 1)
+                for x in range(max(0, xa), min(W, xa + TIRE_W)):
+                    side = x in (xa, xa + TIRE_W - 1)
+                    tires[y, x] = OUT_C if edge or side else TREAD[((y + phase) // 2) % 2]
+        out = tires; keep = body[..., 3] > 0; out[keep] = body[keep]
+    return out
 
-def spin_wheels(im, col_phase, tilt_deg=0):
-    """Anima el dibujo de las 4 ruedas, mete ligera vibracion de marcha y aplica leve rotacion de giro."""
-    arr = np.asarray(im).copy()
-    h, w = arr.shape[:2]
-    lum = arr[..., :3].mean(axis=-1)
-    wheel_mask = (arr[..., 3] > 0) & (lum < 72) & (
-        ((np.arange(w)[None, :] < 6) | (np.arange(w)[None, :] >= w - 6))
-    )
-    ys, xs = np.where(wheel_mask)
-    for y, x in zip(ys, xs):
-        if (y + col_phase) % 3 == 0:
-            arr[y, x, :3] = np.clip(arr[y, x, :3].astype(int) + 20, 0, 255).astype(np.uint8)
-    res = Image.fromarray(arr, "RGBA")
-    if tilt_deg:
-        res = res.rotate(tilt_deg, resample=Image.NEAREST, expand=True)
-    canvas = Image.new("RGBA", (F, F), (0, 0, 0, 0))
-    dy = 1 if (col_phase % 2 == 1) else 0
-    ox = (F - res.width) // 2
-    oy = F - res.height - 2 - dy
-    sh = Image.new("RGBA", (max(8, res.width - 4), 4), (10, 14, 22, 95))
-    canvas.alpha_composite(sh, ((F - sh.width) // 2, F - 5))
-    canvas.alpha_composite(res, (ox, oy))
-    return canvas
-
-
-def build_sheets():
-    down = extract_b_n(SRC_DOWN, 34, 50)
-    # Todas las filas mirando hacia abajo: 0 recto, 1 giro leve izq (+7), 2 giro leve der (-7), 3 recto
-    sheet = Image.new("RGBA", (F * 4, F * 4), (0, 0, 0, 0))
-    for r, tilt in enumerate((0, 7, -7, 0)):
-        for c in range(4):
-            sheet.alpha_composite(spin_wheels(down, c, tilt_deg=tilt), (c * F, r * F))
-
-    wreck = Image.new("RGBA", (F * 4, F * 4), (0, 0, 0, 0))
-    for r, deg in enumerate((-22, 24, -22, 24)):
-        w_im = down.rotate(deg, resample=Image.NEAREST, expand=True)
-        cell = Image.new("RGBA", (F, F), (0, 0, 0, 0))
-        cell.alpha_composite(w_im, ((F - w_im.width) // 2, F - w_im.height - 2))
-        for c in range(4):
-            wreck.alpha_composite(cell, (c * F, r * F))
-
-    return sheet, wreck
-
+def frame(j, phase, steer):
+    im = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    ox, oy = (FW - j.shape[1]) // 2, FH - j.shape[0] - 3
+    d.ellipse((ox + 1, oy + j.shape[0] - 8, ox + j.shape[1] - 1, oy + j.shape[0] + 3), fill=(10, 14, 22, 90))   # su sombra en el suelo
+    im.alpha_composite(Image.fromarray(roll(j, phase, steer)), (ox, oy))
+    return im, (ox, oy)
 
 def main():
-    sheet, wreck = build_sheets()
-    bg = Image.new("RGBA", (sheet.width, sheet.height), (68, 76, 84, 255))
-    bg.alpha_composite(sheet)
-    bg.resize((bg.width * 2, bg.height * 2), Image.NEAREST).save("work/capturas/jeep_animado.png")
-    print("Preview -> work/capturas/jeep_animado.png")
+    j = jeep()
+    sheet = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
+    for r, steer in enumerate((0, -1, 1, 0)):                                   # (abajo, izquierda, derecha, arriba: como las filas de un charset)
+        for c in range(4):
+            fr, off = frame(j, c, steer); sheet.alpha_composite(fr, (c * FW, r * FH))
+    riders = {k: [off[0] + x, off[1] + y] for k, (x, y) in RIDERS.items()}    # (en el lienzo del fotograma)
+    # vista previa (x3) con los sitios de los que van en el (solo las marcas: sus sprites los pone el juego) y el GIF
+    prev = Image.new("RGBA", sheet.size, (70, 78, 86, 255)); prev.alpha_composite(sheet); pd = ImageDraw.Draw(prev)
+    for c in range(4):
+        for r in range(4):
+            for k, (x, y) in riders.items(): pd.rectangle((c * FW + x - 1, r * FH + y - 1, c * FW + x + 1, r * FH + y + 1), outline=(240, 80, 80))
+    prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save("work/capturas/jeep_nuevo.png")
+    frames = []
+    for r, n in ((0, 8), (1, 8), (0, 4), (2, 8)):
+        for k in range(n):
+            f = Image.new("RGBA", (FW, FH), (70, 78, 86, 255)); f.alpha_composite(sheet.crop(((k % 4) * FW, r * FH, (k % 4 + 1) * FW, (r + 1) * FH)))
+            frames.append(f.resize((FW * 4, FH * 4), Image.NEAREST).convert("RGB"))
+    frames[0].save("work/capturas/jeep_nuevo.gif", save_all=True, append_images=frames[1:], duration=90, loop=0)
+    json.dump({"frame": [FW * 2, FH * 2], "riders": {k: [x * 2, y * 2] for k, (x, y) in riders.items()}}, open("work/blocks/jeep_riders.json", "w"))
+    print("-> work/capturas/jeep_nuevo.png y .gif", riders)
     if "--install" in sys.argv:
         sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save("game/Graphics/Characters/$jeep.png")
-        wreck.resize((wreck.width * 2, wreck.height * 2), Image.NEAREST).save("game/Graphics/Characters/$jeep_volcado.png")
-        print("Installed -> game/Graphics/Characters/$jeep.png and $jeep_volcado.png")
-
+        print("-> game/Graphics/Characters/$jeep.png")
 
 if __name__ == "__main__":
     main()
