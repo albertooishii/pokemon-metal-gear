@@ -408,6 +408,7 @@ Pokemon = LYCANROC,34
 Pokemon = MIGHTYENA,34
 Pokemon = HOUNDOOM,35
 Pokemon = LYCANROC,35
+    Form = 0
 Pokemon = LYCANROC,36
     Form = 2
 Pokemon = INTELEON,38
@@ -485,6 +486,7 @@ Pokemon = LYCANROC,46
 Pokemon = MIGHTYENA,46
 Pokemon = HOUNDOOM,47
 Pokemon = LYCANROC,47
+    Form = 0
 Pokemon = LYCANROC,48
     Form = 2
 #-------------------------------

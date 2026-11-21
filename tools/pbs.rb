@@ -747,6 +747,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = MIGHTYENA,34
   Pokemon = HOUNDOOM,35
   Pokemon = LYCANROC,35
+      Form = 0
   Pokemon = LYCANROC,36
       Form = 2
   Pokemon = INTELEON,38
@@ -824,6 +825,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = MIGHTYENA,46
   Pokemon = HOUNDOOM,47
   Pokemon = LYCANROC,47
+      Form = 0
   Pokemon = LYCANROC,48
       Form = 2
   #-------------------------------
