@@ -1,7 +1,8 @@
 #===============================================================================
 # Pokemon Metal Gear: la huida en jeep por el tunel (MGS1, cap. 26; el mapa 132, tools/escape.rb) y los creditos.
 #   MGJeep.ride(ev, [[charset, :gunner/:driver], ...]) -> encima del jeep (el evento ev, $jeep), los charsets que se le digan, en sus
-#                     asientos (los de tools/jeep_sprite.py: SEATS); MGJeep.clear, se bajan
+#                     asientos (los de tools/jeep_sprite.py: SEATS) y, si va tirador, la ametralladora encima de el (jeep_arma);
+#                     MGJeep.clear, se bajan
 #   MGEscape.drive(ev, y, secs) -> el jeep va solo por el tunel hasta la fila y, con la camara detras
 #   MGEscape.chase(jeep, liquid) -> la persecucion de Liquid (el minijuego): tres carriles, el tramo que se repite sin costuras (LOOP);
 #                     Liquid detras, en su carril, avisa con un fogonazo y dispara por el; las cajas caidas, por esquivar. Se gana
@@ -11,19 +12,28 @@
 #===============================================================================
 module MGJeep
   FW, FH = 128, 160                                                    # (el fotograma del jeep: tools/jeep_sprite.py)
-  SEATS = { gunner: [60, 54, 3, 44], driver: [76, 82, 0, 34] }         # asiento: x, y (los pies, px del fotograma), fila del charset (3: de
-  module_function                                                      #   espaldas, mirando atras; 0: de frente) y alto que se ve
+  SEATS = { gunner: [63, 54, 3, 44], driver: [83, 82, 0, 34] }         # asiento: x (el centro de su silueta), y (los pies), en px del
+  module_function                                                      #   fotograma; fila del charset (3: de espaldas, mirando atras; 0: de
+                                                                       #   frente) y alto que se ve
 
   def ride(ev, list)
     clear(ev)
     vp = Spriteset_Map.viewport
-    (@rides ||= {})[ev] = list.map do |name, seat|
+    (@rides ||= {})[ev] = list.flat_map do |name, seat|
       s = Sprite.new(vp); s.bitmap = RPG::Cache.character(name, 0)
       x, y, row, vis = SEATS[seat]; cw, chh = s.bitmap.width / 4, s.bitmap.height / 4
-      s.src_rect.set(0, row * chh, cw, vis); s.ox = cw / 2; s.oy = vis
-      [s, x, y]
+      s.src_rect.set(0, row * chh, cw, vis); s.ox = mid(s.bitmap, s.src_rect); s.oy = vis
+      next [[s, x, y]] if seat != :gunner
+      gun = Sprite.new(vp); gun.bitmap = RPG::Cache.picture("jeep_arma")   # (la ametralladora, justo encima del tirador)
+      [[s, x, y], [gun, 0, 0]]
     end
     update
+  end
+
+  # el centro de la silueta (no todos los charsets estan centrados en su fotograma)
+  def mid(b, r)
+    xs = (r.x...r.x + r.width).select { |x| (r.y...r.y + r.height).any? { |y| b.get_pixel(x, y).alpha > 0 } }
+    xs.empty? ? r.width / 2 : (xs.first + xs.last + 1) / 2 - r.x
   end
 
   def clear(ev = nil)
