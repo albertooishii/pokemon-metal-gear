@@ -51,8 +51,8 @@ def roll(j, phase, steer=0):
         for y in range(y0 + 1, y1 + 1):
             if sticks(y - 1) > sticks(y): close(y, oxs[y], oxs[y - 1])
             elif sticks(y) > sticks(y - 1): close(y - 1, oxs[y - 1], oxs[y])
-        if sticks(y0) > 0: close(y0 - 1, xo, oxs[y0])
-        if sticks(y1) > 0: close(y1 + 1, xo, oxs[y1])
+        if sticks(y0) > 0: close(y0, xo, oxs[y0])                             # (la punta, en la primera y la ultima fila de la tira: encima
+        if sticks(y1) > 0: close(y1, xo, oxs[y1])                             #   y debajo de ella no hay rueda)
     keep = body[..., 3] > 0; tires[keep] = body[keep]
     return tires
 
