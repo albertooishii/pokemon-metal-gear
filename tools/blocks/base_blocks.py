@@ -359,7 +359,8 @@ MEDIO = {"arrive": list(M_ARRIVE), "down": [[x, 11] for x in M_DOWN], "up": [[x,
 
 
 # =============================== LA SALA DE CONTROL (en el nivel de arriba) ===============================
-C_PAL = [(20, 19), (21, 19), (22, 19)]                                          # las tres terminales PAL (1 ambiente, 2 frio, 3 calor: izq. a der.)
+C_PAL = [(19, 19), (21, 19), (23, 19)]                                          # las tres terminales PAL (1 ambiente, 2 frio, 3 calor: izq. a der.;
+#                                                                                 con un hueco entre cada una: el autor)
 C_PAL_USE = [(x, 21) for x, _ in C_PAL]                                         # (desde donde se usan: delante de la mesa)
 C_RATION, C_CAM = (28, 27), (28, 21)
 def control_room(Fm):
@@ -384,18 +385,18 @@ def control_room(Fm):
     for yy in (22 * A - 3, 24 * A):                                             # (el marco de la puerta: acero, arriba y abajo)
         R(13 * A + 6, yy, 14 * A, yy + 3, "#59636d"); R(13 * A + 6, yy, 14 * A, yy + 1, "#8794a0")
     # arriba: la consola de la esquina, las de los lados y, en medio, la mesa de las terminales PAL con sus portatiles
-    Room.console(Fm, 14, 19, 2, "down"); Room.console(Fm, 16, 19, 3, "down"); Room.console(Fm, 25, 19, 4, "down", per=2)
-    X0, X1, Y0, Y1 = 19 * A + 2, 25 * A - 2, 19 * A - 2, 21 * A - 3            # la mesa PAL: tablero claro y su frente
+    Room.console(Fm, 14, 19, 2, "down"); Room.console(Fm, 16, 19, 2, "down"); Room.console(Fm, 25, 19, 4, "down", per=2)
+    X0, X1, Y0, Y1 = 18 * A + 2, 25 * A - 2, 19 * A - 2, 21 * A - 3            # la mesa PAL (7 casillas: los portatiles, centrados): tablero claro y su frente
     R(X0, Y0, X1, Y0 + 18, "#a9b8b6"); R(X0, Y0, X1, Y0 + 1, "#cfdbd9"); R(X0, Y0 + 18, X1, Y0 + 19, "#7f8f8d")
     for k_, yy in enumerate(range(Y0 + 19, Y1)): R(X0 + 2, yy, X1 - 2, yy + 1, lerp("#5e6e6c", "#2f3a39", k_ / max(1, Y1 - Y0 - 20)))
     Fm.O(X0, Y0, X1, Y1, "#222c2b"); Fm.shadow(X0 + 2, Y1, X1 - 2)
     lap = anil_laptop()
     for x, y in C_PAL: Fm.obj.alpha_composite(lap, (x * A + (A - lap.width) // 2, Y0 - 6))
-    Fm.block(19, 19, 6, 2); Fm.high |= {(x, 18) for x in range(19, 25)}
+    Fm.block(18, 19, 7, 2); Fm.high |= {(x, 18) for x in range(18, 25)}
     for x in (17, 26, 28): office_chair(Fm, x, 21)
-    # abajo: dos mesas de consolas vistas por detras, con sus sillas mirandolas
-    Room.console(Fm, 16, 25, 5, "up"); Room.console(Fm, 23, 25, 5, "up")
+    # abajo: dos mesas de consolas vistas por detras, con sus sillas mirandolas (las sillas antes: la mesa les tapa la parte de abajo)
     for x in (17, 19, 24, 26): office_chair(Fm, x, 24, facing=2)
+    Room.console(Fm, 16, 25, 5, "up"); Room.console(Fm, 23, 25, 5, "up")
     # los armarios de equipos de la derecha, contra el cristal: tapa, frente con rejillas y luces
     for y0 in range(19, 27, 2):
         AX0, AX1, AY0, AY1 = 29 * A + 1, 30 * A, y0 * A - 8, (y0 + 2) * A - 2
