@@ -407,6 +407,11 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Female
   BaseMoney = 0
   #-------------------------------
+  [OTACON]
+  Name = Ingeniero
+  Gender = Male
+  BaseMoney = 0
+  #-------------------------------
   [OCELOT]
   Name = Revolver
   Gender = Male
@@ -804,6 +809,43 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = El jefe está ahí dentro... No pasarás.
   Pokemon = METANG,42
   Pokemon = WEEZING,41
+  #-------------------------------
+  # la huida (tools/escape.rb): Meryl u Otacon, de compañeros en los controles del tunel (2 contra 2), y los soldados de cada control.
+  # Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Sniper Wolf (se los dejo a el: campo_events.rb)
+  [MERYL,final]
+  Pokemon = ARCANINE,48
+  Pokemon = BISHARP,46
+  Pokemon = NIDOQUEEN,46
+  Pokemon = STARAPTOR,46
+  #-------------------------------
+  [OTACON,Otacon]
+  Pokemon = LYCANROC,46
+      Form = 1
+  Pokemon = MIGHTYENA,46
+  Pokemon = HOUNDOOM,47
+  Pokemon = LYCANROC,47
+  Pokemon = LYCANROC,48
+      Form = 2
+  #-------------------------------
+  [GENOMESOLDIER,Lima 2]
+  LoseText = ¡No pasaréis el control!
+  Pokemon = MAGNEZONE,46
+  Pokemon = SKARMORY,45
+  #-------------------------------
+  [GENOMESOLDIER,Mike 2]
+  LoseText = ¡Avisad al siguiente control!
+  Pokemon = TOXICROAK,45
+  Pokemon = MANECTRIC,46
+  #-------------------------------
+  [GENOMESOLDIER,Oscar 2]
+  LoseText = Liquid... no os dejará salir...
+  Pokemon = METANG,46
+  Pokemon = WEEZING,46
+  #-------------------------------
+  [GENOMESOLDIER,Papa 2]
+  LoseText = Este túnel será vuestra tumba...
+  Pokemon = KLANG,46
+  Pokemon = BRONZONG,47
 T
 
 wr("encounters.txt", add(rd("encounters.txt"), <<~T))

@@ -26,6 +26,25 @@ def escape_tunel_events
   ])
   ev[5] = event(5, "Jeep", jx, jy, [page(graphic: "$jeep", dir: 2), page(switch: SW_ESCAPE_DONE)])
   ev[10] = event(10, "Liquid Jeep", 16, 4, [page(through: true)])
+  # los controles (MGS1): dos soldados cortan el paso; Snake y su acompanante se bajan y pelean con ellos, 2 contra 2 (el acompanante, de
+  # companero: Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Wolf); luego vuelven al jeep
+  [[11, 12, 22], [13, 14, 36]].each do |a, b, cy|
+    ev[a] = event(a, "Soldado", 12, cy + 1, [page(through: true)]); ev[b] = event(b, "Soldado", 17, cy + 1, [page(through: true)])
+  end
+  partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYL, 'final')"
+  checkpoint = proc do |cy, a, b, na, nb|                               # (dentro de cmds, con instance_exec)
+    script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 12, #{cy + 1}, 8); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 17, #{cy + 1}, 8)"
+    script "pbSEPlay('MGS alert')"
+    say "Soldado: ¡Alto! ¡Es el intruso! ¡No saldréis de aquí!"
+    script "j = $game_map.events[5]; p = $game_player; p.moveto(j.x - 2, j.y); p.turn_down; p.transparent = false; p.through = false; " \
+           "e = $game_map.events[3]; e.moveto(j.x + 2, j.y); e.turn_down; e.transparent = false"
+    if_else("!$game_switches[#{SW_SUBMIT}]", proc { say "Meryl: ¡Bajemos! ¡Acabemos con ellos!" }, proc { say "Otacon: ¡Snake! ¡Los lobos de Wolf me ayudarán!" })
+    script partner
+    script "TrainerBattle.start(:GENOMESOLDIER, '#{na}', :GENOMESOLDIER, '#{nb}')"
+    script "pbDeregisterPartner"
+    script "MGScene.down(#{a}, 'genome_down'); MGScene.down(#{b}, 'genome_down')"; wait 20
+    script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true"   # (vuelven al jeep)
+  end
   ev[6] = event(6, "Escena: aparcamiento", 0, 0, [
     page(trigger: 3, list: cmds {
       move -1, [:right] * 8
@@ -45,7 +64,13 @@ def escape_tunel_events
         say "Snake: Otacon... Meryl no lo consiguió."
         say "Otacon: Lo sé... Pero aún podemos salir de aquí juntos. ¡Súbete atrás, yo conduzco!"
       })
-      script "MGEscape.start(10, 3)"
+      script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true"   # (suben al jeep)
+      script "MGEscape.place($game_map.events[5], 15, #{jy}, 2); MGEscape.drive(5, 19.0)"   # al primer control
+      instance_exec(22, 11, 12, "Lima 2", "Mike 2", &checkpoint)
+      script "MGEscape.drive(5, 33.0)"                                  # al segundo
+      instance_exec(36, 13, 14, "Oscar 2", "Papa 2", &checkpoint)
+      script "MGEscape.drive(5, 42.0)"                                  # al tramo de la persecucion
+      script "MGEscape.chase(5, 10); MGEscape.final_run(5, 10)"         # la persecucion de Liquid (se repite entera si se pierde)
       transfer ESCAPE_SALIDA, *EP["salida"]["arrive"], 2, fade: false
     }),
     page(switch: SW_ESCAPE_DONE)
@@ -131,7 +156,7 @@ def escape_salida_events
   ev
 end
 
-build_blocks_map(json: "work/blocks/escape_tunel_blocks.json", tileset_id: 75, map_id: ESCAPE_TUNEL, name: "Escape Tunnel", bgm: "Combate jefe",
+build_blocks_map(json: "work/blocks/escape_tunel_blocks.json", tileset_id: 75, map_id: ESCAPE_TUNEL, name: "Escape Tunnel", bgm: "Huida",
                  events: escape_tunel_events, switches: {
                    SW_ESCAPE_DONE => "Escape: túnel completado"
                  })

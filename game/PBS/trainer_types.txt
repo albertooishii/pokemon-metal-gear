@@ -416,6 +416,11 @@ Name = Mujer
 Gender = Female
 BaseMoney = 0
 #-------------------------------
+[OTACON]
+Name = Ingeniero
+Gender = Male
+BaseMoney = 0
+#-------------------------------
 [OCELOT]
 Name = Revolver
 Gender = Male
