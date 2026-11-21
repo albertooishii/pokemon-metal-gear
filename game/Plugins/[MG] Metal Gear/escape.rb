@@ -34,14 +34,14 @@ module MGJeep
   def update
     return if !@rides
     @rides.each do |ev, list|
-      list.each do |s, x, y|
-        s.x = ev.screen_x - (FW / 2) + x; s.y = ev.screen_y - FH + y; s.z = ev.screen_z + 1
+      list.each_with_index do |(s, x, y), i|
+        s.x = ev.screen_x - (FW / 2) + x; s.y = ev.screen_y - FH + y; s.z = ev.screen_z(FH) + 1 + i
         s.opacity = ev.opacity; s.visible = !ev.transparent && ev.character_name != ""
       end
     end
   end
 
-  def riding?(ev) = @rides&.key?(ev)
+  def riding?(ev) = @rides&.[](ev)&.any? && @rides[ev].none? { |s, *| s.disposed? }
 end
 
 class Scene_Map
