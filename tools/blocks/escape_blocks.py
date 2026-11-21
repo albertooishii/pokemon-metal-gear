@@ -18,8 +18,9 @@ import montacargas as mc
 
 # ==================== 1. TUNEL DE ESCAPE (132, NORTE -> SUR, CON BUCLE INFINITO SIN COSTURAS) ====================
 # La calzada, de 11 casillas (columnas LX..RX): caben tres carriles del jeep (LANES; el jeep mide 3 casillas de ancho, JEEP_HALF a cada lado de
-# su centro) sin tocar bordillos, muros, mediana ni rocas (lo comprueba check_jeep, abajo). Los controles: la garita en un hueco del muro
-# derecho y la barrera de lado a lado (la pone escape.rb, que la abre); la mediana cierra el carril de en medio y el derrumbe, el de la derecha
+# su centro) sin tocar bordillos, muros, mediana, garitas ni rocas (se comprueba abajo). Los controles: la garita en su isleta, en medio (en
+# el carril de en medio, como la mediana), y una barrera a cada lado (las pone escape.rb, que las abre); el jeep va por la izquierda. La
+# mediana cierra el carril de en medio y el derrumbe, el de la derecha
 W, H = 24, 96
 F = Floor(W, H); R, d, C = F.R, F.d, F.C
 LX, RX = 8, 18                                                                  # (la calzada: columnas 8 a 18)
@@ -32,11 +33,11 @@ ROCK_X = 15.3                                                                   
 CORR = cells(0, 7, 7, 9)
 GARAGE = cells(8, 4, 21, 10)
 ROAD = cells(LX, 11, RX, 95)
-BOOTHS = set().union(*[cells(19, cy - 2, 20, cy) for cy in CPS])                # (los huecos de las garitas en el muro derecho)
+ISLE_X = (13.5 - 0.9, 13.5 + 0.9)                                              # (la isleta de cada garita, en el carril de en medio)
 
 F.paint(CORR | GARAGE, SLAB)
 asphalt = np.clip(SLAB.astype(int) * 0.72 + np.array([-4, -2, 2]), 0, 255).astype(np.uint8)
-F.paint(ROAD | BOOTHS, asphalt)
+F.paint(ROAD, asphalt)
 
 # muros del fondo del pasillo (y=4..6) y del aparcamiento (y=0..3)
 F.face(0, 7, 6, "steel", top=False, rows=3)
@@ -45,7 +46,7 @@ mc.wall_lamps(F, [10 * A + 4, 14 * A + 4, 18 * A + 4], 14)
 
 # ---------- los muros del tunel: dos casillas de hormigon junto a la calzada (con sus costillas cada tramo, sus tubos y sus lamparas) y, detras,
 # la roca en la que esta excavado; el muro del pasillo y del aparcamiento, de una pieza (cap_union) ----------
-WALLS = (cells(0, 0, 7, 3) | cells(0, 10, LX - 1, 95) | cells(22, 0, 23, 95) | cells(RX + 1, 11, 21, 95)) - CORR - GARAGE - ROAD - BOOTHS
+WALLS = (cells(0, 0, 7, 3) | cells(0, 10, LX - 1, 95) | cells(22, 0, 23, 95) | cells(RX + 1, 11, 21, 95)) - CORR - GARAGE - ROAD
 cap_union(F, WALLS)
 STONE = ramp("#22272a", "#2a2f33", "#333a3e", "#3d4448")[dither_levels(
     np.tile(periodic(64, 77, ((3, 1.0), (1, 0.4))), (H * A // 64 + 1, W * A // 64 + 1))[:H * A, :W * A], 4, 0.6)]
@@ -56,7 +57,7 @@ F.d = ImageDraw.Draw(F.obj)
 for y in range(11, 96):
     R((LX - 2) * A - 2, y * A, (LX - 2) * A + 2, (y + 1) * A, "#3c464d")       # (el canto del hormigon contra la roca, a 2 casillas de la calzada)
     R((RX + 3) * A - 2, y * A, (RX + 3) * A + 2, (y + 1) * A, "#3c464d")
-    if y % 6 == 3 and not any(cy - 2 <= y <= cy for cy in CPS):               # las costillas del tunel: una banda de hormigon de lado a lado
+    if y % 6 == 3:                                                             # las costillas del tunel: una banda de hormigon de lado a lado
         for lx0, lx1 in ((LX - 2, LX), (RX + 1, RX + 3)):
             R(lx0 * A, y * A + 2, lx1 * A, y * A + 9, "#3d464c"); R(lx0 * A, y * A + 2, lx1 * A, y * A + 3, "#5b666d")
             R(lx0 * A, y * A + 9, lx1 * A, y * A + 11, (8, 12, 22, 90))
@@ -67,7 +68,7 @@ for y in range(11, 96):
     for off, w, base, lite in ((0, 5, "#55606a", "#8a96a0"), (6, 3, "#6a5a44", "#a08a64"), (10, 2, "#4c565e", "#7c8890")):
         R(PX + off, y * A, PX + off + w, (y + 1) * A, base); R(PX + off, y * A, PX + off + 1, (y + 1) * A, lite)
     if y % 6 == 0: R(PX - 1, y * A + 6, PX + 13, y * A + 9, "#2e353b"); R(PX - 1, y * A + 6, PX + 13, y * A + 7, "#6c7880")
-    if 57 <= y <= 63 or (RX + 1, y) in BOOTHS: continue
+    if 57 <= y <= 63: continue
     BX = (RX + 1) * A + 3
     R(BX, y * A, BX + 8, (y + 1) * A, "#2a3035"); R(BX + 1, y * A, BX + 7, (y + 1) * A, "#3a4248")
     for k, col in ((2, "#7a3a2c"), (4, "#3c5a3c"), (6, "#4a4f8a")): R(BX + k, y * A, BX + k + 1, (y + 1) * A, col)   # (los cables)
@@ -75,7 +76,7 @@ for y in range(11, 96):
 yy_, xx_ = np.mgrid[0:F.AH, 0:F.AW]
 light = np.zeros((F.AH, F.AW))
 for y in range(12, 91, 6):
-    for X in [LX * A - 2] + ([] if 57 <= y <= 63 or any(cy - 2 <= y <= cy for cy in CPS) else [(RX + 1) * A - 2]):
+    for X in [LX * A - 2] + ([] if 57 <= y <= 63 else [(RX + 1) * A - 2]):
         R(X - 1, y * A + 2, X + 5, y * A + 14, "#2a3136"); R(X, y * A + 3, X + 4, y * A + 13, "#9fd8f0"); R(X + 1, y * A + 4, X + 3, y * A + 12, "#e6fbff")
         light += np.clip(1 - np.hypot((xx_ - X) / 64, (yy_ - (y * A + 8)) / 30), 0, 1) ** 1.6
 road_m = np.zeros((F.AH, F.AW), bool)
@@ -116,23 +117,27 @@ AX = int(13.5 * A)
 R(AX - 2, 12 * A + 2, AX + 2, 13 * A + 6, "#c8cfd4")                           # la flecha pintada al empezar el tunel (hacia abajo)
 for k in range(8): R(AX - 8 + k, 13 * A + 6 + k, AX + 8 - k, 13 * A + 7 + k, "#c8cfd4")
 
-# ---------- los dos controles: la linea de STOP de lado a lado, el poste de la barrera junto a la calzada (el brazo, el de escape.rb) y la garita
-# en su hueco del muro derecho, con su ventana a la calzada, su luz de aviso y dos bidones ----------
+# ---------- los dos controles: la linea de STOP de lado a lado y, en medio, la garita en su isleta (con su franja de aviso, su ventana y su luz),
+# con el poste de cada barrera a sus lados (los brazos, los de escape.rb) ----------
 for cy in CPS:
-    R(LX * A + 12, (cy - 1) * A + 4, (RX + 1) * A - 12, (cy - 1) * A + 9, "#c8cfd4")   # la linea de STOP
-    PX_, PY_ = (RX + 1) * A - 4, cy * A + 2                                     # el poste de la barrera, contra el bordillo
-    R(PX_ - 3, PY_ - 14, PX_ + 4, PY_ + 6, "#3a434a"); R(PX_ - 2, PY_ - 13, PX_ + 3, PY_ - 9, "#8a969e"); F.shadow(PX_ - 3, PY_ + 6, PX_ + 5, 3)
-    BX0, BY0, BX1 = 19 * A + 2, (cy - 2) * A, 21 * A - 2                        # la garita: techo con luz, frente con la ventana y la puerta
-    R(BX0, BY0 - 6, BX1, BY0 + 6, "#8a969e"); R(BX0, BY0 - 6, BX1, BY0 - 5, "#b0bcc4")
-    for k, yy in enumerate(range(BY0 + 6, BY0 + 2 * A - 2)): R(BX0, yy, BX1, yy + 1, lerp("#4a545b", "#2f373c", k / (2 * A - 9)))
-    R(BX0 + 3, BY0 + 10, BX0 + 14, BY0 + 20, "#6da8b8"); R(BX0 + 4, BY0 + 11, BX0 + 7, BY0 + 15, "#b8dde8")   # (la ventana, a la calzada)
-    R(BX1 - 10, BY0 + 12, BX1 - 3, BY0 + 2 * A - 2, "#262d33")
-    R(BX1 - 7, BY0 - 10, BX1 - 3, BY0 - 6, "#d97a2b"); R(BX1 - 6, BY0 - 9, BX1 - 4, BY0 - 8, "#ffd27a")       # (su luz de aviso)
-    F.shadow(BX0, BY0 + 2 * A - 2, BX1, 5)
-    for dx in (19, 20):                                                         # dos bidones al pie
-        drum(F.d, C, dx * A + 2, (dx + 1) * A - 2, cy * A - 6, (cy + 1) * A - 1)
-        F.shadow(dx * A + 2, (cy + 1) * A - 1, (dx + 1) * A - 2)
-    F.blocked |= cells(19, cy - 2, 20, cy)
+    R(LX * A + 12, (cy - 2) * A + 4, (RX + 1) * A - 12, (cy - 2) * A + 9, "#c8cfd4")   # la linea de STOP
+    IX0, IX1, IY0, IY1 = int(ISLE_X[0] * A), int(ISLE_X[1] * A), (cy - 1) * A, (cy + 1) * A + 4   # la isleta: bordillo y franja de aviso
+    R(IX0 + 2, IY0 + 4, IX1 + 3, IY1 + 4, (8, 12, 22, 80))
+    R(IX0, IY0, IX1, IY1, "#5d686f"); R(IX0 + 2, IY0 + 2, IX1 - 2, IY1 - 4, "#7c8890")
+    for yy in range(IY0 + 2, IY1 - 4):
+        col = "#b9a24c" if (yy // 4) % 2 == 0 else "#33393c"
+        R(IX0 + 2, yy, IX0 + 4, yy + 1, col); R(IX1 - 4, yy, IX1 - 2, yy + 1, col)
+    for k, yy in enumerate(range(IY1 - 4, IY1)): R(IX0, yy, IX1, yy + 1, lerp("#5d686f", "#363e44", k / 3))
+    GX0, GX1, GY0 = IX0 + 5, IX1 - 5, IY0 + 2                                    # la garita: techo con luz, frente con su ventana y su puerta
+    R(GX0 - 1, GY0 - 8, GX1 + 1, GY0 + 4, "#8a969e"); R(GX0 - 1, GY0 - 8, GX1 + 1, GY0 - 7, "#b0bcc4")
+    for k, yy in enumerate(range(GY0 + 4, GY0 + 2 * A - 6)): R(GX0, yy, GX1, yy + 1, lerp("#4a545b", "#2f373c", k / (2 * A - 11)))
+    R(GX0 + 3, GY0 + 8, GX1 - 3, GY0 + 16, "#6da8b8"); R(GX0 + 4, GY0 + 9, GX0 + 7, GY0 + 12, "#b8dde8")
+    R(GX0 + 6, GY0 + 18, GX1 - 6, GY0 + 2 * A - 6, "#262d33")
+    R(GX1 - 5, GY0 - 12, GX1 - 1, GY0 - 8, "#d97a2b"); R(GX1 - 4, GY0 - 11, GX1 - 2, GY0 - 10, "#ffd27a")   # (su luz de aviso)
+    F.shadow(GX0, GY0 + 2 * A - 6, GX1, 3)
+    for PX_ in (IX0 - 4, IX1 + 1):                                              # los postes de las barreras, a los lados de la isleta
+        R(PX_, cy * A - 12, PX_ + 4, cy * A + 8, "#3a434a"); R(PX_ + 1, cy * A - 11, PX_ + 3, cy * A - 7, "#8a969e")
+    F.blocked |= cells(13, cy - 1, 13, cy)
 
 # ---------- el derrumbe (y=57..63, a la derecha): el muro reventado y rocas de distintos tamanos en 3/4 que cierran el carril de la derecha ----------
 PINCH = cells(15, 57, RX, 63)
@@ -201,7 +206,7 @@ snow_a = np.clip((yy - (91.5 * A - 26 * np.exp(-np.clip(side_, 0, None) * 1.3)))
 F.G[:] = (F.G * (1 - snow_a[..., None] * 0.85) + SN_T * snow_a[..., None] * 0.85).astype(np.uint8)
 F.d = ImageDraw.Draw(F.obj)
 
-# ---------- el jeep no toca nada: por el centro hasta cada control (para delante de la barrera) y del ultimo a la persecucion; en la
+# ---------- el jeep no toca nada: por la izquierda hasta cada control (para delante de la barrera) y del ultimo a la persecucion; en la
 # persecucion, por los tres carriles del tramo que se repite; y al final, por el de la izquierda hasta la boca ----------
 CURB = (LX + 0.4, RX + 1 - 0.4)
 def hits(cx, base):
@@ -209,17 +214,19 @@ def hits(cx, base):
     if x0 < CURB[0] or x1 > CURB[1]: return "el bordillo"
     if any(y1 > m0 and y0 < m1 + 1 for m0, m1 in MEDIANS) and x1 > MED_X[0] and x0 < MED_X[1]: return "la mediana"
     if y1 > ROCK_SPAN[1] and y0 < ROCK_SPAN[2] and x1 > ROCK_SPAN[0]: return "las rocas"
+    if any(y1 > cy - 1 and y0 < cy + 1.3 for cy in CPS) and x1 > ISLE_X[0] and x0 < ISLE_X[1]: return "una garita"
     return None
-JEEP_STOPS = [cy - 3.0 for cy in CPS]                                          # (donde para el jeep, antes de cada barrera)
-for base in np.arange(12.0, 42.01, 0.25):                                       # el camino del centro (las barreras, abiertas al pasar)
-    h = hits(LANES[1], base); assert not h, f"el jeep, por el centro en la fila {base}, toca {h}"
+JEEP_STOPS = [cy - 2.6 for cy in CPS]                                          # (donde para el jeep, antes de cada barrera)
+for base in np.arange(12.0, 42.01, 0.25):                                       # el camino, por la izquierda (las barreras, abiertas al pasar)
+    h = hits(LANES[0], base); assert not h, f"el jeep, por la izquierda en la fila {base}, toca {h}"
 for cy, stop in zip(CPS, JEEP_STOPS): assert stop < cy, "el jeep tiene que parar antes de la barrera"
 for lane in LANES:                                                               # la persecucion
     for base in np.arange(42.0, 54.01, 0.25):
         h = hits(lane, base); assert not h, f"el jeep, en el carril {lane} de la persecucion (fila {base}), toca {h}"
 for base in np.arange(54.0, 92.6, 0.25):                                       # la salida, por la izquierda
     h = hits(LANES[0], base); assert not h, f"el jeep, saliendo por la izquierda (fila {base}), toca {h}"
-assert hits(LANES[1], 70) == "la mediana" and hits(LANES[2], 60) == "las rocas", "la mediana y el derrumbe tienen que cerrar su carril"
+assert hits(LANES[1], 70) == "la mediana" and hits(LANES[2], 60) == "las rocas" and hits(LANES[1], CPS[0] + 1) == "una garita", \
+    "la mediana, el derrumbe y las garitas tienen que cerrar su carril"
 
 WALK = ((CORR | GARAGE | ROAD) - F.blocked)
 n1 = F.save("escape_tunel", "Shadow Moses Escape Tunnel", WALK)
@@ -364,7 +371,7 @@ Image.open(OUT + "escape_salida_preview.png").save("work/capturas/escape_salida_
 
 json.dump({
     "tunel": {
-        "arrive": [1, 8], "jeep_parked": [14, 7], "lanes": list(LANES), "checkpoints": list(CPS), "stops": JEEP_STOPS,
+        "arrive": [1, 8], "jeep_parked": [11, 7], "lanes": list(LANES), "checkpoints": list(CPS), "stops": JEEP_STOPS,
         "loop_a": [42, 54], "exit": [LANES[0], 92.5]
     },
     "salida": {"arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],

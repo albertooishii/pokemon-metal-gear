@@ -57,11 +57,11 @@ class Scene_Map
   end
 end
 
-# Las barreras de los controles del tunel (mapa 132; su poste y la garita, en tools/blocks/escape_blocks.py): un brazo a rayas de lado a lado
-# de la calzada, que se abre girando sobre su poste (MGBarrier.open, al ganar el combate del control)
+# Las barreras de los controles del tunel (mapa 132; la garita en su isleta y los postes, en tools/blocks/escape_blocks.py): un brazo a rayas a
+# cada lado de la isleta, hasta el bordillo, que se levantan girando sobre su poste (MGBarrier.open, al ganar el combate del control)
 module MGBarrier
   MAP, ROWS = 132, [22, 36]
-  PIVOT_X, LEFT_X = 18.75, 8.25                                        # (el poste y la punta del brazo, en casillas)
+  ARMS = [[12.5, 8.3], [14.5, 18.7]]                                   # (cada brazo: su poste y su punta, en casillas)
   module_function
 
   def open(cy)
@@ -76,24 +76,26 @@ module MGBarrier
 
   def update
     return dispose if $game_map&.map_id != MAP || !$scene.is_a?(Scene_Map)
-    @sprites ||= ROWS.to_h do |cy|
-      s = Sprite.new(Spriteset_Map.viewport); w = ((PIVOT_X - LEFT_X) * 32).round
-      s.bitmap = Bitmap.new(w, 8)
-      s.bitmap.fill_rect(0, 0, w, 8, Color.new(46, 52, 56))
-      (0...w).step(24) { |x| s.bitmap.fill_rect(x + 1, 1, 12, 6, Color.new(185, 162, 76)); s.bitmap.fill_rect(x + 13, 1, 10, 6, Color.new(210, 214, 216)) }
-      s.bitmap.fill_rect(1, 1, w - 2, 1, Color.new(235, 235, 225, 140))
-      s.ox, s.oy = w, 4
-      [cy, s]
+    @sprites ||= ROWS.flat_map do |cy|
+      ARMS.map do |pivot, tip|
+        s = Sprite.new(Spriteset_Map.viewport); w = ((pivot - tip).abs * 32).round
+        s.bitmap = Bitmap.new(w, 8)
+        s.bitmap.fill_rect(0, 0, w, 8, Color.new(46, 52, 56))
+        (0...w).step(24) { |x| s.bitmap.fill_rect(x + 1, 1, 12, 6, Color.new(185, 162, 76)); s.bitmap.fill_rect(x + 13, 1, 10, 6, Color.new(210, 214, 216)) }
+        s.bitmap.fill_rect(1, 1, w - 2, 1, Color.new(235, 235, 225, 140))
+        s.ox, s.oy = (tip < pivot ? w : 0), 4                          # (gira sobre su poste)
+        [cy, pivot, tip < pivot ? -1 : 1, s]
+      end
     end
-    @sprites.each do |cy, s|
-      s.x = ((PIVOT_X * Game_Map::REAL_RES_X) - $game_map.display_x) / Game_Map::X_SUBPIXELS
+    @sprites.each do |cy, pivot, sign, s|
+      s.x = ((pivot * Game_Map::REAL_RES_X) - $game_map.display_x) / Game_Map::X_SUBPIXELS
       s.y = (((cy + 0.25) * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS
-      s.angle = -90 * ((@open || {})[cy] || 0); s.z = s.y + 32
+      s.angle = sign * 90 * ((@open || {})[cy] || 0); s.z = s.y + 32   # (el de la izquierda, a derechas; el otro, al reves: los dos, hacia arriba)
     end
   end
 
   def dispose
-    @sprites&.each_value { |s| s.bitmap.dispose; s.dispose }; @sprites = nil; @open = nil
+    @sprites&.each { |*, s| s.bitmap.dispose; s.dispose }; @sprites = nil; @open = nil
   end
 end
 
@@ -103,7 +105,7 @@ module MGEscape
   LOOP = [42.0, 54.0]                                                  # el tramo abierto que se repite sin costuras (12 filas)
   SPEED = 6.0                                                          # (casillas por segundo)
   BEHIND = 4.6                                                         # Liquid, tantas filas por detras
-  JEEP_HP, LIQUID_HP = 100, 60
+  JEEP_HP, LIQUID_HP = 100, 48
   SHOT, CRATE = 14, 16                                                 # lo que quita una bala de Liquid y chocar con una caja
   WARN, BURST, GAP = 0.5, 3, 0.16                                      # el fogonazo antes de disparar, las balas de la rafaga y entre ellas
   module_function
@@ -161,7 +163,7 @@ module MGEscape
   end
 
   def chase_round(jeep, liq, fx, bars)
-    lane, px, py = 1, LANES[1], LOOP[0]
+    lane = LANES.index(LANES.min_by { |l| (l - pos(jeep)[0]).abs }); px, py = LANES[lane], LOOP[0]   # (en el carril en que venga)
     llane, lx = 1, LANES[1]
     hp, lhp = JEEP_HP, LIQUID_HP
     hurt = shot_cd = 0.0
@@ -175,7 +177,7 @@ module MGEscape
       # el jeep: carril a carril, con su deslizamiento y las ruedas inclinadas al cambiar
       lane -= 1 if Input.trigger?(Input::LEFT) && lane > 0
       lane += 1 if Input.trigger?(Input::RIGHT) && lane < 2
-      d = LANES[lane] - px; px += d.clamp(-9 * dt, 9 * dt)
+      d = LANES[lane] - px; px += d.clamp(-12 * dt, 12 * dt)          # (de carril a carril, en un cuarto de segundo)
       dir = d < -0.05 ? 4 : d > 0.05 ? 6 : 2
       py += SPEED * dt
       if py >= LOOP[1]                                                 # el tramo se repite: todo sube 12 filas a la vez

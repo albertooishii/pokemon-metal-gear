@@ -29,11 +29,11 @@ def escape_tunel_events
   # los controles (MGS1): dos soldados cortan el paso; Snake y su acompanante se bajan y pelean con ellos, 2 contra 2 (el acompanante, de
   # companero: Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Wolf); luego vuelven al jeep
   [[11, 12, 22], [13, 14, 36]].each do |a, b, cy|
-    ev[a] = event(a, "Soldado", 11, cy - 1, [page(through: true)]); ev[b] = event(b, "Soldado", 16, cy - 1, [page(through: true)])
+    ev[a] = event(a, "Soldado", 9, cy - 1, [page(through: true)]); ev[b] = event(b, "Soldado", 11, cy - 1, [page(through: true)])
   end
   partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYL, 'final')"
   checkpoint = proc do |cy, a, b, na, nb|                               # (dentro de cmds, con instance_exec)
-    script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 11, #{cy - 1}, 8); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 16, #{cy - 1}, 8)"   # (delante de la barrera)
+    script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 9, #{cy - 1}, 8); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 11, #{cy - 1}, 8)"   # (delante de la barrera de la izquierda)
     script "pbSEPlay('MGS alert')"
     say "Soldado: ¡Alto! ¡Es el intruso! ¡No saldréis de aquí!"
     script "MGJeep.clear($game_map.events[5]); j = $game_map.events[5]; p = $game_player; p.moveto(j.x - 2, j.y); p.turn_down; p.transparent = false; p.through = false; " \
@@ -66,7 +66,7 @@ def escape_tunel_events
         say "Otacon: Lo sé... Pero aún podemos salir de aquí juntos. ¡Súbete atrás, yo conduzco!"
       })
       script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true; MGEscape.board"   # (suben al jeep)
-      script "MGEscape.place($game_map.events[5], 13.5, #{jy}, 2); MGEscape.drive(5, #{t["stops"][0]})"   # al primer control (por el carril de en medio)
+      script "MGEscape.place($game_map.events[5], #{t["lanes"][0]}, #{jy}, 2); MGEscape.drive(5, #{t["stops"][0]})"   # al primer control (por la izquierda)
       instance_exec(22, 11, 12, "Lima 2", "Mike 2", &checkpoint)
       script "MGEscape.drive(5, #{t["stops"][1]})"                      # al segundo
       instance_exec(36, 13, 14, "Oscar 2", "Papa 2", &checkpoint)
