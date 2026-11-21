@@ -423,10 +423,7 @@ module MGPause
     [-> { $game_map&.map_id == 122 && !$game_switches[236] }, RAVEN_SIDE.merge(
       campbell: ["…Snake, los terroristas ya habrán finalizado los preparativos para el lanzamiento. ¡No pierda tiempo!",
                  "Vulcan Raven es mitad nativo americano y mitad inuit. Le criaron como a un chamán y entrenó en Rusia con las fuerzas especiales Vympel.",
-                 "No solo es fuerte: también es inteligente. Tenga cuidado ahí dentro."])],
-    [-> { $game_switches[236] && !$game_switches[245] && !$game_switches[258] && (122..128).include?($game_map&.map_id) }, {
-      otacon: ["Con la tarjeta de nivel 7 que soltó Raven podrías abrir aquella puerta sellada de la Cueva, antes de salir al pasillo de Wolf.",
-               "Si puedes volver atrás antes de enfrentarte a REX, merece la pena ver qué escondía ArmsTech allí abajo."] }]
+                 "No solo es fuerte: también es inteligente. Tenga cuidado ahí dentro."])]
   ]
   MOAT_KEY_CALLS = [
     [-> { $game_switches[254] && !$game_switches[255] }, {
@@ -477,6 +474,10 @@ module MGPause
       nastasha: [["¿¡Naomi, una espía del enemigo!? ¡No puede ser!",
                   "Snake, deja eso en manos del Coronel. Tú céntrate en detener a Metal Gear."],
                  ["Snake, detecto niveles altos de radiación en la cascada y el foso de desagüe. Todavía no existe un programa serio de tratamiento de residuos nucleares allí."]] }],
+    [-> { $game_switches[236] && !$game_switches[245] && !$game_switches[258] && (122..128).include?($game_map&.map_id) }, {
+      otacon: [["Con la tarjeta de nivel 7 que soltó Raven podrías abrir aquella puerta sellada de la Cueva, antes de salir al pasillo de Wolf.",
+                "Si puedes volver atrás antes de enfrentarte a REX, merece la pena ver qué escondía ArmsTech allí abajo."],
+               ["Ese camino lleva a la base subterránea donde tienen a Metal Gear. Ten cuidado con las trampillas del pasaje y las cámaras de la Sala de Control, Snake."]] }],
     [-> { $game_map&.map_id == 124 && $game_switches[236] }, {
       campbell: [["Snake, si es por Naomi, ya me estoy ocupando. Ahora cruce ese pasaje subterráneo hasta la base de Metal Gear."],
                  ["Al otro lado de ese pasaje de desagüe está la base subterránea. ¡Dese prisa!"]],
