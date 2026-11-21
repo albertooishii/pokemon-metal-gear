@@ -34,6 +34,7 @@ def roll(j, phase, steer=0):
     for name, (y0, y1, xo, xs) in STRIPS.items():
         xo, xs = xo + 1, [x + 1 for x in xs]
         front = name.startswith("front")
+        oxs = {}
         for y in range(y0, y1 + 1):
             for x in [xo] + xs: body[y, x] = 0                                # (la tira sale del jeep: va por detras)
             third = (y - y0) * 3 // (y1 - y0 + 1)                              # (arriba, en medio, abajo)
@@ -42,6 +43,16 @@ def roll(j, phase, steer=0):
             ox, inner = xo + dx, xs[-1] + out                                  # el contorno, corrido; la banda, de el hasta el guardabarros:
             tires[y, ox] = OUT_C                                               #   asoma una columna mas o se mete debajo, sin huecos
             for k, x in enumerate(range(ox + out, inner, out)): tires[y, x] = tread(y, k, phase)
+            oxs[y] = ox
+        # cerrado: donde asoma de mas, el contorno sigue por la punta (arriba y abajo) y por cada escalon, como en las demas
+        sticks = lambda y: (xo - oxs[y]) * out                                 # (cuanto asoma hacia fuera esa fila)
+        def close(y, a, b):
+            for x in range(min(a, b), max(a, b) + 1): tires[y, x] = OUT_C
+        for y in range(y0 + 1, y1 + 1):
+            if sticks(y - 1) > sticks(y): close(y, oxs[y], oxs[y - 1])
+            elif sticks(y) > sticks(y - 1): close(y - 1, oxs[y - 1], oxs[y])
+        if sticks(y0) > 0: close(y0 - 1, xo, oxs[y0])
+        if sticks(y1) > 0: close(y1 + 1, xo, oxs[y1])
     keep = body[..., 3] > 0; tires[keep] = body[keep]
     return tires
 
