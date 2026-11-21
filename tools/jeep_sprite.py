@@ -1,46 +1,24 @@
 #!/usr/bin/env python3
-"""El jeep de la huida (MGS1, cap. 26), desde el diseno de Gemini elegido por el autor (work/gemini/jeep_sur/1.png, visto desde arriba mirando
-hacia abajo), sin girarlo ni aplastarlo:
-  - sus pixeles reales (grid_sample.py, bloques de 7) y a la mitad, bloque a bloque y sin emborronar (en cada 2x2 manda el contorno si ocupa
-    la mitad; si no, el color que mas se repite): 49 x 71 px de arte, unas 3 x 4,5 casillas;
+"""El jeep de la huida (MGS1, cap. 26): el diseno del autor (variante 1 de work/gemini/jeep_v3/, la de Gemini redibujada ya a su tamano de juego
+sobre la rejilla del diseno 1 de jeep_sur: 49 x 71 px de arte, unas 3 x 4,5 casillas; sus pixeles, con su paleta limpia, en
+work/gemini/jeep_v3/1_px.png), visto desde arriba mirando hacia abajo, sin girarlo ni reducirlo:
   - el jeep va siempre recto: solo se animan las ruedas. Filas 0 y 3 (abajo y arriba): las bandas de las cuatro ruedas avanzan (4 fotogramas);
     filas 1 y 2 (izquierda y derecha: esquivando), las de delante inclinadas (// o \\) y girando igual.
-Los que van en el (Snake de pie tras la ametralladora; Meryl u Otacon, o Liquid, al volante) no se dibujan aqui: los pone el juego encima con
-sus propios sprites de mapa (MGJeep, escape.rb), en RIDERS.
+Los que van en el (Snake de pie tras la ametralladora; el conductor al volante) no se dibujan aqui: sus sitios, en RIDERS
+(work/blocks/jeep_riders.json).
 Uso: PYTHONPATH=tools/pilfix python3 tools/jeep_sprite.py [--install] -> work/capturas/jeep_nuevo.png (y el GIF jeep_nuevo.gif)"""
-import sys, subprocess, json
+import sys, json
 import numpy as np
-from collections import Counter
 from PIL import Image, ImageDraw
 
-SRC = "work/gemini/jeep_sur/1.png"
-TMP = "work/gemini/jeep_sur/1_px.png"
+SRC = "work/gemini/jeep_v3/1_px.png"
 FW, FH = 64, 80                                                                 # (el lienzo de cada fotograma, en px de arte; en el juego, x2)
 REAR, FRONT = (13, 31), (47, 66)                                                # (filas de las ruedas de atras y de delante)
-TIRE_W = 6                                                                      # (columnas de rueda a cada lado)
-RIDERS = {"gunner": [23, 8], "driver": [33, 27]}                               # (donde van los pies de cada uno en el jeep, px de arte desde arriba izq.)
-
-def half(a, oy=1, ox=0):
-    H, W = a.shape[:2]; H2, W2 = (H - oy + 1) // 2, (W - ox + 1) // 2
-    out = np.zeros((H2, W2, 4), np.uint8)
-    for y in range(H2):
-        for x in range(W2):
-            blk = a[oy + 2 * y:oy + 2 * y + 2, ox + 2 * x:ox + 2 * x + 2].reshape(-1, 4)
-            op = [tuple(p) for p in blk if p[3] > 0]
-            if len(op) < 2: continue
-            lum = [0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2] for p in op]
-            dark = [p for p, l in zip(op, lum) if l < 48]
-            if len(dark) >= 2: out[y, x] = min(dark, key=lambda p: sum(p[:3]))
-            else: out[y, x] = Counter([p for p, l in zip(op, lum) if l >= 48] or op).most_common(1)[0][0]
-    return out
+TIRE_W = 5                                                                      # (columnas de rueda a cada lado)
+RIDERS = {"gunner": [23, 12], "driver": [31, 33]}                               # (donde van los pies de cada uno en el jeep, px de arte desde arriba izq.)
 
 def jeep():
-    subprocess.run(["python3", "tools/gemini/grid_sample.py", SRC, TMP, "7"], check=True, capture_output=True)
-    a = np.array(Image.open(TMP).convert("RGBA")).astype(int)
-    ys, xs = np.nonzero(a[..., 3]); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    j = half(a); r, g, b = (j[..., k].astype(int) for k in range(3))
-    j[(j[..., 3] > 0) & (r - g > 14) & (b - g > 14), :3] = (30, 34, 38)         # (restos del fondo magenta: al contorno)
-    return j
+    return np.array(Image.open(SRC).convert("RGBA"))
 
 def tire_mask(j, rows):
     m = np.zeros(j.shape[:2], bool); W = j.shape[1]
