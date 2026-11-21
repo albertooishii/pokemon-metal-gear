@@ -28,7 +28,7 @@ def escape_tunel_events
   ev[10] = event(10, "Liquid Jeep", 16, 4, [page(through: true)])
   # los controles (MGS1): dos soldados cortan el paso; Snake y su acompanante se bajan y pelean con ellos, 2 contra 2 (el acompanante, de
   # companero: Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Wolf); luego vuelven al jeep
-  [[11, 12, 22], [13, 14, 36]].each do |a, b, cy|
+  [[11, 12], [13, 14]].zip(t["checkpoints"]).each do |(a, b), cy|
     ev[a] = event(a, "Soldado", 9, cy - 1, [page(through: true)]); ev[b] = event(b, "Soldado", 11, cy - 1, [page(through: true)])
   end
   partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYLFINAL, 'final')"
@@ -67,9 +67,9 @@ def escape_tunel_events
       })
       script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true; MGEscape.board"   # (suben al jeep)
       script "MGEscape.place($game_map.events[5], #{t["lanes"][0]}, #{jy}, 2); MGEscape.drive(5, #{t["stops"][0]})"   # al primer control (por la izquierda)
-      instance_exec(22, 11, 12, "Lima 2", "Mike 2", &checkpoint)
+      instance_exec(t["checkpoints"][0], 11, 12, "Lima 2", "Mike 2", &checkpoint)
       script "MGEscape.drive(5, #{t["stops"][1]})"                      # al segundo
-      instance_exec(36, 13, 14, "Oscar 2", "Papa 2", &checkpoint)
+      instance_exec(t["checkpoints"][1], 13, 14, "Oscar 2", "Papa 2", &checkpoint)
       script "MGEscape.drive(5, 42.0)"                                  # al tramo de la persecucion
       script "MGEscape.chase(5, 10); MGEscape.final_run(5, 10)"         # la persecucion de Liquid (se repite entera si se pierde)
       transfer ESCAPE_SALIDA, *EP["salida"]["arrive"], 2, fade: false

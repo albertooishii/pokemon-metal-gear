@@ -70,7 +70,7 @@ end
 # Las barreras de los controles del tunel (mapa 132; la garita en su isleta y los postes, en tools/blocks/escape_blocks.py): un brazo a rayas a
 # cada lado de la isleta, hasta el bordillo, que se levantan girando sobre su poste (MGBarrier.open, al ganar el combate del control)
 module MGBarrier
-  MAP, ROWS = 132, [22, 36]
+  MAP, ROWS = 132, [20, 30]                                            # (las filas de los controles: CPS de tools/blocks/escape_blocks.py)
   ARMS = [[12.5, 8.3], [14.5, 18.7]]                                   # (cada brazo: su poste y su punta, en casillas)
   module_function
 

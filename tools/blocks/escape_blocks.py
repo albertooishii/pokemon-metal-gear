@@ -25,8 +25,11 @@ W, H = 24, 96
 F = Floor(W, H); R, d, C = F.R, F.d, F.C
 LX, RX = 8, 18                                                                  # (la calzada: columnas 8 a 18)
 LANES, JEEP_HALF, JEEP_LEN = (10.5, 13.5, 16.5), 1.55, 4.5                      # (los carriles; el jeep: medio ancho y largo, en casillas)
-CPS = (22, 36)                                                                  # (la fila de la barrera de cada control)
-MEDIANS = ((65, 70), (77, 82))
+CPS = (20, 30)                                                                  # (la fila de la barrera de cada control)
+PY0 = 61                                                                        # (el derrumbe: filas PY0..PY0+6)
+CHASE = (42, 54)                                                                # (el tramo de la persecucion, que se repite: 12 filas)
+VIEW_UP, VIEW_DOWN = 8, 4.5                                                     # (lo que se ve por encima y por debajo del jeep: escape.rb, camera)
+MEDIANS = ((71, 76), (81, 86))
 MED_X = (13.5 - 0.62, 13.5 + 0.62)                                              # (la mediana, centrada en el carril de en medio)
 ROCK_X = 15.3                                                                   # (el derrumbe, de aqui a la derecha: el carril de la derecha)
 
@@ -68,7 +71,7 @@ for y in range(11, 96):
     for off, w, base, lite in ((0, 5, "#55606a", "#8a96a0"), (6, 3, "#6a5a44", "#a08a64"), (10, 2, "#4c565e", "#7c8890")):
         R(PX + off, y * A, PX + off + w, (y + 1) * A, base); R(PX + off, y * A, PX + off + 1, (y + 1) * A, lite)
     if y % 6 == 0: R(PX - 1, y * A + 6, PX + 13, y * A + 9, "#2e353b"); R(PX - 1, y * A + 6, PX + 13, y * A + 7, "#6c7880")
-    if 57 <= y <= 63: continue
+    if PY0 <= y <= PY0 + 6: continue
     BX = (RX + 1) * A + 3
     R(BX, y * A, BX + 8, (y + 1) * A, "#2a3035"); R(BX + 1, y * A, BX + 7, (y + 1) * A, "#3a4248")
     for k, col in ((2, "#7a3a2c"), (4, "#3c5a3c"), (6, "#4a4f8a")): R(BX + k, y * A, BX + k + 1, (y + 1) * A, col)   # (los cables)
@@ -76,7 +79,7 @@ for y in range(11, 96):
 yy_, xx_ = np.mgrid[0:F.AH, 0:F.AW]
 light = np.zeros((F.AH, F.AW))
 for y in range(12, 91, 6):
-    for X in [LX * A - 2] + ([] if 57 <= y <= 63 else [(RX + 1) * A - 2]):
+    for X in [LX * A - 2] + ([] if PY0 <= y <= PY0 + 6 else [(RX + 1) * A - 2]):
         R(X - 1, y * A + 2, X + 5, y * A + 14, "#2a3136"); R(X, y * A + 3, X + 4, y * A + 13, "#9fd8f0"); R(X + 1, y * A + 4, X + 3, y * A + 12, "#e6fbff")
         light += np.clip(1 - np.hypot((xx_ - X) / 64, (yy_ - (y * A + 8)) / 30), 0, 1) ** 1.6
 road_m = np.zeros((F.AH, F.AW), bool)
@@ -88,7 +91,7 @@ F.d = ImageDraw.Draw(F.obj)
 # ---------- la calzada: bordillos, lineas de borde, las dos que separan los carriles, el desgaste de las ruedas, juntas y alguna mancha ----------
 def in_median(y): return any(m0 <= y <= m1 for m0, m1 in MEDIANS)
 for y in range(11, 96):
-    broken = 57 <= y <= 63                                                     # (el derrumbe se lleva el bordillo y la linea de la derecha)
+    broken = PY0 <= y <= PY0 + 6                                                     # (el derrumbe se lleva el bordillo y la linea de la derecha)
     for X0_, X1_ in ((LX * A, LX * A + 6),) + (() if broken else (((RX + 1) * A - 6, (RX + 1) * A),)):   # el bordillo: tapa clara, cara en sombra
         R(X0_, y * A, X1_, (y + 1) * A, "#5d686f")
     R(LX * A + 1, y * A, LX * A + 3, (y + 1) * A, "#7c8890"); R(LX * A + 6, y * A, LX * A + 8, (y + 1) * A, (8, 12, 22, 70))
@@ -139,18 +142,18 @@ for cy in CPS:
         R(PX_, cy * A - 12, PX_ + 4, cy * A + 8, "#3a434a"); R(PX_ + 1, cy * A - 11, PX_ + 3, cy * A - 7, "#8a969e")
     F.blocked |= cells(13, cy - 1, 13, cy)
 
-# ---------- el derrumbe (y=57..63, a la derecha): el muro reventado y rocas de distintos tamanos en 3/4 que cierran el carril de la derecha ----------
-PINCH = cells(15, 57, RX, 63)
+# ---------- el derrumbe (filas PY0..PY0+6, a la derecha): el muro reventado y rocas de distintos tamanos en 3/4 que cierran el carril de la derecha ----------
+PINCH = cells(15, PY0, RX, PY0 + 6)
 F.blocked |= PINCH
-R((RX + 1) * A, 57 * A, (RX + 4) * A, 64 * A, (0, 0, 0, 0))
-F.G[57 * A:64 * A, (RX + 1) * A:(RX + 4) * A] = STONE[57 * A:64 * A, (RX + 1) * A:(RX + 4) * A]   # (el muro, reventado: la roca de detras)
-for yy in range(57 * A, 64 * A):                                                 #   sus bordes rotos
-    t_ = (yy - 57 * A) / (7 * A)
+R((RX + 1) * A, PY0 * A, (RX + 4) * A, (PY0 + 7) * A, (0, 0, 0, 0))
+F.G[PY0 * A:(PY0 + 7) * A, (RX + 1) * A:(RX + 4) * A] = STONE[PY0 * A:(PY0 + 7) * A, (RX + 1) * A:(RX + 4) * A]   # (el muro, reventado: la roca de detras)
+for yy in range(PY0 * A, (PY0 + 7) * A):                                         #   sus bordes rotos
+    t_ = (yy - PY0 * A) / (7 * A)
     if t_ < 0.08 or t_ > 0.92: continue
     e = int(3 * np.sin(yy * 0.9) + 2 * np.cos(yy * 0.37))
     R((RX + 1) * A + e, yy, (RX + 1) * A + e + 3, yy + 1, "#4a555c")
-rocks = [(18.2, 58.2, 26), (16.9, 59.6, 19), (18.4, 60.8, 23), (16.4, 61.4, 14), (17.6, 62.6, 18), (16.0, 59.0, 10), (16.1, 62.9, 9),
-         (18.7, 63.3, 12), (16.8, 57.7, 11)]
+rocks = [(x, PY0 + dy, r) for x, dy, r in ((18.2, 1.2, 26), (16.9, 2.6, 19), (18.4, 3.8, 23), (16.4, 4.4, 14), (17.6, 5.6, 18), (16.0, 2.0, 10),
+                                            (16.1, 5.9, 9), (18.7, 6.3, 12), (16.8, 0.7, 11))]
 ROCK_C = ("#3a3734", "#4e4a46", "#64605a", "#7d7870", "#9a948a")              # (gris pardo apagado, como la roca del Canon)
 sh = Image.new("L", F.obj.size, 0); sd = ImageDraw.Draw(sh)
 for cx_, cy_, r_ in rocks: sd.ellipse((cx_ * A - r_ + 3, cy_ * A + r_ * 0.3, cx_ * A + r_ + 6, cy_ * A + r_ * 0.7 + 5), fill=255)
@@ -173,10 +176,10 @@ def boulder(cx, cy, r, seed):
     F.d.line([top[6], top[7], top[0]], fill=C(ROCK_C[4]), width=1)              # (el canto de arriba, con mas luz)
     F.d.line((cx - r * 0.1, cy, cx + r * 0.25, cy + r * 0.4), fill=C(ROCK_C[0]), width=1)
 for k, (cx_, cy_, r_) in enumerate(sorted(rocks, key=lambda r: r[1])): boulder(cx_ * A, cy_ * A, r_, 900 + k)
-ROCK_SPAN = (min(cx - r / A for cx, _, r in rocks), 56.4, 64.2)                 # (lo que ocupan las rocas: x minima, filas)
+ROCK_SPAN = (min(cx - r / A for cx, _, r in rocks), PY0 - 0.6, PY0 + 7.2)                 # (lo que ocupan las rocas: x minima, filas)
 for k in range(26):                                                              # piedrecitas sueltas, junto a las rocas
     r_ = rng(500 + k).random(3)
-    X_, Y_ = int(ROCK_X * A + r_[0] * 3.2 * A), int(56.6 * A + r_[1] * 7.6 * A)
+    X_, Y_ = int(ROCK_X * A + r_[0] * 3.2 * A), int((PY0 - 0.4) * A + r_[1] * 7.6 * A)
     R(X_, Y_, X_ + 2 + int(r_[2] * 2), Y_ + 2, ROCK_C[2]); R(X_, Y_ + 2, X_ + 2 + int(r_[2] * 2), Y_ + 3, ROCK_C[0])
 
 # ---------- la mediana: barrera de hormigon en 3/4 (tapa con luz, cara en sombra) con chevrones en sus extremos, en el carril de en medio ----------
@@ -195,7 +198,7 @@ for m0, m1 in MEDIANS:
 
 # ---------- la boca del sur: la claridad del amanecer, que entra desde bastante antes y va a mas (sin corte), y algo de nieve fundida en ella ----------
 yy, xx = np.mgrid[0:F.AH, 0:F.AW]
-glow_t = np.clip((yy - 80 * A) / (15 * A), 0, 1) ** 1.8                         # (de la fila 80 a la boca, cada vez mas: despues del bucle B)
+glow_t = np.clip((yy - 84 * A) / (11 * A), 0, 1) ** 1.8                         # (de la fila 84 a la boca, cada vez mas: despues de la persecucion)
 in_tunnel = np.clip(1 - np.maximum(0, np.abs(xx - 13.5 * A) - 5.5 * A) / (2.5 * A), 0, 1) * 0.75 + 0.25
 dawn = np.zeros((F.AH, F.AW, 4), np.uint8)
 dawn[..., :3] = (236, 228, 212); dawn[..., 3] = (glow_t * in_tunnel * 205).astype(np.uint8)
@@ -220,12 +223,15 @@ JEEP_STOPS = [cy - 2.6 for cy in CPS]                                          #
 for base in np.arange(12.0, 42.01, 0.25):                                       # el camino, por la izquierda (las barreras, abiertas al pasar)
     h = hits(LANES[0], base); assert not h, f"el jeep, por la izquierda en la fila {base}, toca {h}"
 for cy, stop in zip(CPS, JEEP_STOPS): assert stop < cy, "el jeep tiene que parar antes de la barrera"
+VIEW = (CHASE[0] - VIEW_UP, CHASE[1] + VIEW_DOWN)                               # lo que se ve en la persecucion: nada que no se repita
+assert all(cy + 1.3 < VIEW[0] for cy in CPS), f"en la persecucion se ve un control (lo que se ve: filas {VIEW})"
+assert ROCK_SPAN[1] > VIEW[1] and all(m0 > VIEW[1] for m0, _ in MEDIANS), f"en la persecucion asoman las rocas o la mediana (filas {VIEW})"
 for lane in LANES:                                                               # la persecucion
-    for base in np.arange(42.0, 54.01, 0.25):
+    for base in np.arange(CHASE[0], CHASE[1] + 0.01, 0.25):
         h = hits(lane, base); assert not h, f"el jeep, en el carril {lane} de la persecucion (fila {base}), toca {h}"
 for base in np.arange(54.0, 92.6, 0.25):                                       # la salida, por la izquierda
     h = hits(LANES[0], base); assert not h, f"el jeep, saliendo por la izquierda (fila {base}), toca {h}"
-assert hits(LANES[1], 70) == "la mediana" and hits(LANES[2], 60) == "las rocas" and hits(LANES[1], CPS[0] + 1) == "una garita", \
+assert hits(LANES[1], MEDIANS[0][0] + 3) == "la mediana" and hits(LANES[2], PY0 + 3) == "las rocas" and hits(LANES[1], CPS[0] + 1) == "una garita", \
     "la mediana, el derrumbe y las garitas tienen que cerrar su carril"
 
 WALK = ((CORR | GARAGE | ROAD) - F.blocked)
@@ -372,7 +378,7 @@ Image.open(OUT + "escape_salida_preview.png").save("work/capturas/escape_salida_
 json.dump({
     "tunel": {
         "arrive": [1, 8], "jeep_parked": [11, 7], "lanes": list(LANES), "checkpoints": list(CPS), "stops": JEEP_STOPS,
-        "loop_a": [42, 54], "exit": [LANES[0], 92.5]
+        "loop_a": list(CHASE), "exit": [LANES[0], 92.5]
     },
     "salida": {"arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],
                "plain": [13, 28], "snowmobile": [19, 30]}
