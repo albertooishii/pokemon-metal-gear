@@ -29,16 +29,20 @@ FLOOR = hn.blue(hn.FLOOR)                                                       
 # dibujo en los tres niveles, atravesandolos: de pie en su plataforma (planta baja; el casco se sale por arriba), el casco en el hueco del
 # nivel medio (las patas bajan a lo oscuro) y lo alto bajo el paso del nivel de arriba; cuanto mas arriba el nivel, mas abajo en la pantalla
 REX_IMG = np.asarray(Image.open(OUT + "rex_mapa.png").convert("RGBA"))
+REX_MEDIO = np.asarray(Image.open(OUT + "rex_mapa_medio.png").convert("RGBA"))
+REX_ARRIBA = np.asarray(Image.open(OUT + "rex_mapa_arriba.png").convert("RGBA"))
 VOID = np.array((11, 14, 18))                                                   # (lo oscuro de debajo de las pasarelas)
-def rex_into(dst, cx, y0, fade=None, clip=None):
+def rex_into(dst, cx, y0, fade=None, clip=None, clip_x=None, img=None):
     """REX en dst (el suelo RGB de un mapa, o una capa RGBA), centrado en cx (px) y con su borde de arriba en y0 (px); recortado al mapa.
-    fade (ya, yb): de ya a yb se pierde en lo oscuro (lo que baja a otro nivel); clip (ya, yb): solo esas filas del mapa"""
-    h, w = REX_IMG.shape[:2]; x0 = cx - w // 2
+    fade (ya, yb): de ya a yb se pierde en lo oscuro (lo que baja a otro nivel); clip (ya, yb) y clip_x (xa, xb): ventana del mapa"""
+    src_img = REX_IMG if img is None else img
+    h, w = src_img.shape[:2]; x0 = cx - w // 2
     ya, yb = clip or (0, dst.shape[0])
-    sy0, sx0 = max(0, ya - y0), max(0, -x0)
-    ey, ex = min(h, yb - y0), min(w, dst.shape[1] - x0)
-    if ey <= sy0: return
-    src = REX_IMG[sy0:ey, sx0:ex].astype(float); al = src[..., 3:4] / 255.0
+    xa, xb = clip_x or (0, dst.shape[1])
+    sy0, sx0 = max(0, ya - y0), max(0, xa - x0)
+    ey, ex = min(h, yb - y0), min(w, xb - x0)
+    if ey <= sy0 or ex <= sx0: return
+    src = src_img[sy0:ey, sx0:ex].astype(float); al = src[..., 3:4] / 255.0
     if fade:
         f = np.clip((np.arange(y0 + sy0, y0 + ey) - fade[0]) / (fade[1] - fade[0]), 0, 1)[:, None, None]
         src[..., :3] = src[..., :3] * (1 - f) + VOID * f
@@ -197,8 +201,8 @@ floor_lights(F, [(6 * A + 2, 8 * A, True), (6 * A + 2, 11 * A, True), (16 * A, 1
                  (37 * A + 2, 7 * A, True), (37 * A + 2, 11 * A, True)])
 # REX, de pie en el circulo (el casco se sale por arriba): se bloquean sus pies; lo de encima tapa a quien pasa por detras (Floor.rise)
 REX_FEET = cells(16, 7, 27, 9)
-for fx0, fx1 in ((269, 344), (355, 431)): F.shadow(fx0, 10 * A - 10, fx1, h=5)   # (la sombra de sus pies en el suelo)
-_o = np.array(F.obj); _b = _o.copy(); rex_into(_o, 22 * A, 10 * A - 2 - REX_IMG.shape[0]); F.obj = Image.fromarray(_o); F.d = ImageDraw.Draw(F.obj)
+for fx0, fx1 in ((236, 280), (438, 482)): F.shadow(fx0, 10 * A - 8, fx1, h=4)   # (la sombra de sus pies en el suelo)
+_o = np.array(F.obj); _b = _o.copy(); rex_into(_o, 22 * A, 10 * A - 4 - REX_IMG.shape[0]); F.obj = Image.fromarray(_o); F.d = ImageDraw.Draw(F.obj)
 F.blocked |= REX_FEET
 for x in range(W):
     for y in range(7):
@@ -310,10 +314,12 @@ for lx0, lx1 in LEGS:
         R(LX0_ + 6, y0_, LX1_ - 6, y0_ + 2, RU[2])
     M.blocked |= cells(lx0, 0, lx1, MH - 1)
 # las pasarelas: la chapa con su borde amarillo (capturas 14, 15) y, por debajo, su canto y sus soportes que se pierden en lo oscuro
-REX_M = 50                                                                      # (el casco en el hueco, por debajo de las pasarelas de delante; las
-rex_into(M.G, 22 * A, REX_M, fade=(14 * A, 19 * A))                             #   patas, a lo oscuro)
-_a = np.array(M.air); rex_into(_a, 22 * A, REX_M, clip=(0, 6 * A)); M.air = Image.fromarray(_a)   # (lo que sube por encima del hueco tapa las
-#                                                                                 pasarelas de detras, y a quien va por ellas)
+REX_M = -65                                                                     # (cabeza y muslos en el hueco, subiendo hacia el piso 3; las patas,
+rex_into(M.G, 22 * A, REX_M, fade=(14 * A, 19 * A), clip_x=(176, 528), img=REX_MEDIO)   #   detras de las pasarelas de abajo hacia lo oscuro)
+_a = np.array(M.air)
+rex_into(_a, 22 * A, REX_M, clip=(0, 4 * A), clip_x=(176, 528), img=REX_MEDIO)          # (sobre el muro del fondo: sin cortar el radar redondo)
+rex_into(_a, 22 * A, REX_M, clip=(4 * A, 6 * A + 7), clip_x=(208, 496), img=REX_MEDIO)  # (por encima del hueco tapa las pasarelas de detras)
+M.air = Image.fromarray(_a)
 M.paint(M_WALK, FLOOR)
 M.obj.paste((0, 0, 0, 0), (33 * A, 9 * A, 35 * A, 11 * A))                      # (el brazo, por delante de la pata)
 M.blocked -= M_WALK
@@ -327,7 +333,7 @@ for x, y in M_WALK:                                                             
     if (x, y + 1) in M_WALK: continue
     Y = (y + 1) * A
     for k_, yy_ in enumerate(range(Y, Y + 7)): R(x * A, yy_, (x + 1) * A, yy_ + 1, lerp("#4b5a64", "#262e34", k_ / 6))
-    if x % 3 == 0:                                                              # sus soportes, cada 3 casillas
+    if x % 3 == 0 and (x, y + 1) not in REX_AREA:                               # sus soportes, cada 3 casillas (detras de REX, no encima)
         for k_, yy_ in enumerate(range(Y + 7, Y + 2 * A + 8)):
             a_ = int(255 * max(0, 1 - k_ / (2 * A)))
             R(x * A + 6, yy_, x * A + 10, yy_ + 1, (75, 88, 96, a_)); R(x * A + 6, yy_, x * A + 7, yy_ + 1, (120, 134, 142, a_))
@@ -475,26 +481,29 @@ for lx0, lx1 in LEGS:                                                           
     for x in (lx0, lx1):
         for y in range(UH):
             if (x, y) in U_WALK: U2.obj.paste((0, 0, 0, 0), (x * A, y * A, (x + 1) * A, (y + 1) * A))   # (las pasarelas, por delante)
-# las pasarelas, como las del nivel medio: chapa con su borde amarillo, su canto y sus soportes
-rex_into(U2.G, 22 * A, 80, fade=(12 * A, 17 * A))                              # (lo alto, bajo el paso por encima de REX y las bajadas)
-U2.paint(U_WALK, FLOOR)
-for x, y in U_WALK:
+# las pasarelas, como las del nivel medio: chapa con su borde amarillo, su canto y sus soportes; sobre REX se pisa directo su cabeza (sin rejilla)
+U_HEAD = cells(18, 7, 25, 8)
+U_METAL = U_WALK - U_HEAD
+REX_U = 2
+rex_into(U2.G, 22 * A, REX_U, fade=(14 * A, 17 * A - 2), clip_x=(176, 528), img=REX_ARRIBA)   # (mas zoom: cabeza horizontal justo en y=7..8)
+_ua = np.array(U2.air)
+rex_into(_ua, 22 * A, REX_U, clip=(0, 2 * A + 2), clip_x=(176, 528), img=REX_ARRIBA)          # (sobre el muro 0..32 sin tapar la barandilla)
+U2.air = Image.fromarray(_ua)
+U2.paint(U_METAL, FLOOR)
+for x, y in U_METAL:
     X0_, Y0_ = x * A, y * A
-    if (x, y - 1) not in U_WALK: U2.G[Y0_ + 2:Y0_ + 4, X0_:X0_ + A] = hexc("#b9a24c")
-    if (x, y + 1) not in U_WALK: U2.G[Y0_ + A - 4:Y0_ + A - 2, X0_:X0_ + A] = hexc("#b9a24c")
-    if (x - 1, y) not in U_WALK: U2.G[Y0_:Y0_ + A, X0_ + 2:X0_ + 4] = hexc("#b9a24c")
-    if (x + 1, y) not in U_WALK: U2.G[Y0_:Y0_ + A, X0_ + A - 4:X0_ + A - 2] = hexc("#b9a24c")
-for x, y in U_WALK:
-    if (x, y + 1) in U_WALK or (x, y + 1) in U_CTRL or (x, y) in U_STAIRS: continue
+    if (x, y - 1) not in U_METAL: U2.G[Y0_ + 2:Y0_ + 4, X0_:X0_ + A] = hexc("#b9a24c")
+    if (x, y + 1) not in U_METAL: U2.G[Y0_ + A - 4:Y0_ + A - 2, X0_:X0_ + A] = hexc("#b9a24c")
+    if (x - 1, y) not in U_METAL: U2.G[Y0_:Y0_ + A, X0_ + 2:X0_ + 4] = hexc("#b9a24c")
+    if (x + 1, y) not in U_METAL: U2.G[Y0_:Y0_ + A, X0_ + A - 4:X0_ + A - 2] = hexc("#b9a24c")
+for x, y in U_METAL:
+    if (x, y + 1) in U_METAL or (x, y + 1) in U_CTRL or (x, y) in U_STAIRS: continue
     Y = (y + 1) * A
     for k_, yy_ in enumerate(range(Y, Y + 7)): R(x * A, yy_, (x + 1) * A, yy_ + 1, lerp("#4b5a64", "#262e34", k_ / 6))
     if x % 3 == 0:
         for k_, yy_ in enumerate(range(Y + 7, Y + 2 * A + 8)):
             a_ = int(255 * max(0, 1 - k_ / (2 * A)))
             R(x * A + 6, yy_, x * A + 10, yy_ + 1, (75, 88, 96, a_)); R(x * A + 6, yy_, x * A + 7, yy_ + 1, (120, 134, 142, a_))
-# el paso por encima de REX: una pasarela de rejilla (se ve el vacio por debajo) con sus vigas, de una bajada a la otra
-gr = U2.tiled(hn.blue(hn.GRATE))
-for x, y in cells(18, 7, 25, 8): U2.G[y * A:(y + 1) * A, x * A:(x + 1) * A] = gr[y * A:(y + 1) * A, x * A:(x + 1) * A]
 # las escalerillas de las bajadas: desde su pie, abajo, al nivel medio (se pierden en lo oscuro)
 for lx0, lx1 in U_DOWN:
     LX0_, LX1_ = lx0 * A + 4, (lx1 + 1) * A - 4
@@ -502,9 +511,10 @@ for lx0, lx1 in U_DOWN:
     for yy_ in range(5 * A + 12, 8 * A, 7): R(LX0_ + 3, yy_, LX1_ - 3, yy_ + 2, "#9aa6b0")
     for k_, yy_ in enumerate(range(6 * A, 8 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
 u_gaps = ({(x, 4, "s") for a, b in U_DOWN for x in (a, b)} | {(x, 16, "s") for x in range(13, 31)}   # (la cristalera de la sala, debajo: hace de
-          | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17)})                       #   barandilla; la puerta, desde el rellano)
-rail_outline(U2, U_WALK, u_gaps, lambda x, y: (x, y) in U_REX)
-barandilla.cast(lambda: U2.obj, cmask(U2, U_WALK))
+          | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17)}                       #   barandilla; la puerta, desde el rellano;
+          | {(17, 7, "e"), (17, 8, "e"), (26, 7, "w"), (26, 8, "w")})                                  #   y los bordes abiertos hacia la cabeza de REX)
+rail_outline(U2, U_METAL, u_gaps, lambda x, y: (x, y) in U_REX)
+barandilla.cast(lambda: U2.obj, cmask(U2, U_METAL))
 flight_up(U2.R, 11 * A, 13 * A, 20 * A, 22 * A); U2.stairs |= U_STAIRS             # (la escalera: baja de la pasarela al rellano)
 floor_lights(U2, [(4 * A + 2, 8 * A, True), (37 * A + 2, 8 * A, True), (8 * A, 18 * A + 10, False), (34 * A, 18 * A + 10, False)])
 control_room(U2)
@@ -550,7 +560,7 @@ def compose(Fm, name, cs):
 compose(F, FOSO, WATER)
 def flat(Fm):
     im = Image.fromarray(Fm.G).convert("RGBA")
-    for layer in (Fm.obj, Fm.up, Fm.air, Fm.front): im.alpha_composite(layer)
+    for layer in (Fm.obj, Fm.up, Fm.front, Fm.air): im.alpha_composite(layer)
     return im
 base, cor = flat(F), flat(P)
 both = Image.new("RGBA", (W * A, (H + PH) * A), (11, 14, 18, 255)); both.alpha_composite(base, (0, 0)); both.alpha_composite(cor, (17 * A, H * A))
