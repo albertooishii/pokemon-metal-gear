@@ -69,6 +69,23 @@ for y in range(11, 96):
     if 57 <= y <= 63: continue                                                 # (en el derrumbe, el muro reventado: sin bandeja)
     R(BX, y * A, BX + 8, (y + 1) * A, "#2a3035"); R(BX + 1, y * A, BX + 7, (y + 1) * A, "#3a4248")
     for k, col in ((2, "#7a3a2c"), (4, "#3c5a3c"), (6, "#4a4f8a")): R(BX + k, y * A, BX + k + 1, (y + 1) * A, col)   # (los cables)
+# el ensanche de los controles (WIDE, una casilla mas a cada lado): sus esquinas. Arriba, el muro que sobresale enseña su cara (mira hacia
+# abajo: en sombra) y debajo su sombra; abajo, su canto con luz. Los tubos, la bandeja y el canto del hormigon doblan la esquina
+for cy in (22, 36):
+    t, b = (cy - 2) * A, (cy + 3) * A                                          # (filas cy-2..cy+2: el ensanche)
+    for side in (-1, 1):
+        X0, X1 = (10 * A, 11 * A) if side < 0 else (19 * A, 20 * A)            # el escalon del muro
+        for k, yy in enumerate(range(t, t + 10)): R(X0, yy, X1, yy + 1, lerp("#4a545b", "#2b3237", k / 9))   # su cara
+        R(X0, t, X1, t + 2, "#5a666e"); R(X0, t + 10, X1, t + 14, (8, 12, 22, 80))                          # (su canto y su sombra)
+        R(X0, b - 3, X1, b, "#3c464d"); R(X0, b - 3, X1, b - 2, "#5a666e")                                  # abajo: el canto con luz
+        if side < 0:                                                           # los tubos: bajan, doblan hacia fuera y vuelven
+            for off, w, base, lite in ((0, 5, "#55606a", "#8a96a0"), (6, 3, "#6a5a44", "#a08a64"), (10, 2, "#4c565e", "#7c8890")):
+                for yb in (t, b):
+                    R(10 * A - 13 + off, yb - 1 - w // 2, 11 * A - 13 + off + w, yb + w - w // 2, base); R(10 * A - 13 + off, yb - 1 - w // 2, 11 * A - 13 + off + w, yb - w // 2, lite)
+        else:                                                                  # la bandeja de cables, igual
+            for yb in (t, b): R(19 * A + 3, yb - 4, 20 * A + 11, yb + 4, "#2a3035"); R(19 * A + 4, yb - 3, 20 * A + 10, yb + 3, "#3a4248")
+        XC0, XC1 = (8 * A - 2, 9 * A + 2) if side < 0 else (21 * A - 2, 22 * A + 2)   # el canto del hormigon contra la roca
+        for yb in (t, b): R(XC0, yb - 2, XC1, yb + 2, "#3c464d")
 # las lamparas (cada 6 filas, a los dos lados) con su charco de luz en el asfalto
 yy_, xx_ = np.mgrid[0:F.AH, 0:F.AW]
 light = np.zeros((F.AH, F.AW))
@@ -105,9 +122,10 @@ for x, y, rx_, ry_ in ((13, 29, 9, 5), (16, 47, 7, 4), (13, 73, 8, 4), (17, 85, 
 F.d = ImageDraw.Draw(F.obj)
 
 # ---------- el aparcamiento: plazas pintadas, pilares con su sombra, el rotulo y la flecha del tunel ----------
-for bx in (10, 13, 16, 19):
-    R(bx * A, 4 * A + 4, bx * A + 2, 7 * A, "#b9a24c")                        # las lineas de las plazas (arriba, contra el muro)
-R(10 * A, 4 * A + 4, 21 * A + 2, 4 * A + 6, "#b9a24c")
+for bx in (10, 13, 16, 19, 22):
+    X_ = bx * A if bx < 22 else 22 * A - 4                                     # (la ultima, la de cierre, contra el muro de la derecha)
+    R(X_, 4 * A + 4, X_ + 2, 7 * A, "#b9a24c")                                 # las lineas de las plazas (arriba, contra el muro)
+R(10 * A, 4 * A + 4, 22 * A - 2, 4 * A + 6, "#b9a24c")
 from hangar_rooms import Room
 F.GLYPHS = Room.GLYPHS                                                         # (los rotulos de plantilla de las salas)
 Room.sign(F, 12 * A + 6, 1 * A + 10, "B-03")
@@ -192,22 +210,17 @@ for m0, m1 in ((65, 70), (77, 82)):
                 if ((xx - MX0 + k) // 3) % 2 == 0: R(xx, yb + k, xx + 1, yb + k + 1, "#b9a24c")
     F.blocked |= cells(14, m0, 15, m1)
 
-# ---------- la boca del sur: la luz del amanecer y la nieve que entra con el viento ----------
+# ---------- la boca del sur: la claridad del amanecer, que entra desde bastante antes y va a mas (sin corte), y algo de nieve fundida en ella ----------
 yy, xx = np.mgrid[0:F.AH, 0:F.AW]
-glow_t = np.clip((yy - 89 * A) / (6 * A), 0, 1) ** 1.4
-in_tunnel = np.clip(1 - np.maximum(0, np.abs(xx - 15 * A) - 3.5 * A) / (1.2 * A), 0, 1)
+glow_t = np.clip((yy - 80 * A) / (15 * A), 0, 1) ** 1.8                         # (de la fila 80 a la boca, cada vez mas: despues del bucle B)
+in_tunnel = np.clip(1 - np.maximum(0, np.abs(xx - 15 * A) - 4.5 * A) / (2.5 * A), 0, 1) * 0.75 + 0.25
 dawn = np.zeros((F.AH, F.AW, 4), np.uint8)
-dawn[..., :3] = (232, 224, 206); dawn[..., 3] = (glow_t * in_tunnel * 150).astype(np.uint8)
+dawn[..., :3] = (236, 228, 212); dawn[..., 3] = (glow_t * in_tunnel * 205).astype(np.uint8)
 F.obj.alpha_composite(Image.fromarray(dawn, "RGBA"))
-drift_ = np.zeros((F.AH, F.AW), bool)
-for x in range(11 * A, 19 * A):                                                # (mas alta junto a las paredes, en curva suave)
-    side = min(x - 11 * A, 19 * A - x) / A
-    top = int(92.6 * A - 22 * np.exp(-side * 1.3) - 3 * np.sin(x * 0.05))
-    drift_[top:96 * A, x] = True
-SN_T = np.tile(SNOW, (F.AH // 128 + 1, F.AW // 128 + 1, 1))[:F.AH, :F.AW]
-F.G[drift_] = SN_T[drift_]
-edge_ = drift_ & ~np.roll(drift_, 1, 0); F.G[edge_] = hexc("#eef3f9"); F.G[np.roll(edge_, 1, 0) & drift_] = hexc("#d7e0ea")   # (su canto con luz)
-F.G[np.roll(edge_, -1, 0) & ~drift_] = (F.G[np.roll(edge_, -1, 0) & ~drift_] * 0.7).astype(np.uint8)
+SN_T = np.tile(SNOW, (F.AH // 128 + 1, F.AW // 128 + 1, 1))[:F.AH, :F.AW].astype(float)
+side_ = np.minimum(xx - 11 * A, 19 * A - xx) / A
+snow_a = np.clip((yy - (91.5 * A - 26 * np.exp(-np.clip(side_, 0, None) * 1.3))) / (2.2 * A), 0, 1) * ((xx >= 11 * A) & (xx < 19 * A))   # (mas junto a las paredes)
+F.G[:] = (F.G * (1 - snow_a[..., None] * 0.85) + SN_T * snow_a[..., None] * 0.85).astype(np.uint8)
 F.d = ImageDraw.Draw(F.obj)
 
 WALK = ((CORR | GARAGE | ROAD | WIDE) - F.blocked)
@@ -267,17 +280,35 @@ E.d.line((GR_GAP[1] - 1, 7 * A + 8, GR_GAP[1] - 12, 8 * A + 8), fill=E.C("#7c889
 # cornisa de debajo; entre ellos, cornisas de nieve; y las escaleras talladas en cada cara, una a cada lado: el sendero en zigzag
 yy_e, xx_e = np.mgrid[0:E.AH, 0:E.AW]
 KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
-bw = np.asarray(KIT).astype(float)[5520 + 112:5520 + 198:2, 96:128:2, :3]      # (la cara de roca del kit: la del Canon, canon_blocks.py)
+bw = np.asarray(KIT).astype(float)[5520 + 112:5520 + 198:2, 96:128:2, :3]      # (la cara de roca del kit: la del Canon, canon_blocks.py; casa sola cada 16 px)
 lum = (0.3 * bw[..., 0] + 0.59 * bw[..., 1] + 0.11 * bw[..., 2] - 58) / 70
 STOPS = [hexc(h) for h in ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")]
 lv = np.clip(lum, 0, 1) * (len(STOPS) - 1); iv = np.minimum(lv.astype(int), len(STOPS) - 2); fv = (lv - iv)[..., None]
 FACE_TILE = np.array(STOPS)[iv] * (1 - fv) + np.array(STOPS)[iv + 1] * fv
 TIERS = [16, 21, 26]                                                            # (la fila donde empieza lo de debajo de cada cara)
 STAIRS_E = [(9, 11), (4, 6), (10, 12)]                                          # (las columnas de su escalera)
+def wide_face(seed):
+    """la cara de roca del kit, a lo ancho del mapa (casa sola: sin costuras), sin que se note que se repite: la luz cambia poco a poco a lo
+    largo de la pared (ruido suave, sin cortes), grietas verticales sueltas en el tono oscuro de la roca, neveros que cuelgan del borde de
+    arriba, y cada escalon desplazado (seed)"""
+    r = rng(seed); FH_, W_ = FACE_TILE.shape[0], E.AW
+    t = np.tile(FACE_TILE, (1, W_ // 16 + 2, 1))[:, :W_].astype(float)
+    t = np.roll(t, int(r.integers(0, 16)), 1)
+    light = ndimage.gaussian_filter1d(r.random(W_), 14, mode="wrap"); light = (light - light.mean()) / (light.std() + 1e-9)
+    t *= (1 + 0.07 * light)[None, :, None]
+    for _ in range(W_ // 70):                                                 # grietas
+        cx = int(r.integers(2, W_ - 3)); y0 = int(r.integers(8, 20))
+        for yy in range(y0, min(FH_ - 6, y0 + int(r.integers(8, 16)))): t[yy, cx + (yy // 4) % 2] = hexc("#232c3e")
+    for _ in range(W_ // 90):                                                 # neveros colgando del borde de arriba
+        cx = int(r.integers(4, W_ - 12)); w_ = int(r.integers(6, 14)); h_ = int(r.integers(3, 8))
+        for xx in range(cx, cx + w_):
+            hh = int(h_ * np.sin(np.pi * (xx - cx) / w_))
+            t[0:hh, xx] = hexc("#e6edf5"); t[hh:hh + 1, xx] = hexc("#aab6c8")
+    return np.clip(t, 0, 255)
 faces = np.zeros((E.AH, E.AW), bool)
 for k, ty in enumerate(TIERS):
     low = yy_e >= (ty * A + 5 * np.sin(xx_e * 0.035 + 2.1 * k) + 2 * np.cos(xx_e * 0.11 + 2 * k) + 2 * np.sin(xx_e * 0.31 + k)).astype(int)
-    f_, _ = cliff_walls(E.G, low, FACE_TILE); faces |= f_
+    f_, _ = cliff_walls(E.G, low, wide_face(300 + k)); faces |= f_
     x0, x1 = STAIRS_E[k]                                                       # la escalera: huellas con nieve y tabicas en sombra, sobre la cara
     ys_ = np.nonzero(f_[:, x0 * A + 8])[0]; SY0, SY1 = ys_.min() - 2, ys_.max() + 3
     SX0, SX1 = x0 * A + 4, (x1 + 1) * A - 4
