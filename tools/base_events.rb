@@ -10,6 +10,7 @@
 require_relative "pasaje_events"
 BASE_PASILLO, BASE, BASE_MEDIO, BASE_ARRIBA = 125, 126, 127, 128
 SW_BASE_CAMS_OFF = 252                                               # (las camaras del nivel de arriba, apagadas: sus tres soldados, vencidos)
+SW_CTRL_SHUT = 253                                                   # (la puerta de la sala de control, cerrada: la escena de Liquid y Ocelot)
 # los soldados de la zona de la sala de control (el autor): S1 baja por la pasarela de la izquierda y recorre la de abajo hasta la escalera de
 # la sala; S2, la de arriba a la izquierda; S3, la de junto a la cristalera grande. Las camaras los llaman (camaras.rb) y, con los tres
 # vencidos, se apagan
@@ -140,5 +141,10 @@ def base_arriba_events
   ev[26] = event(26, "Camaras de la sala", 0, 0, [page(trigger: 4, list: cmds { if_script(down) { switch SW_BASE_CAMS_OFF, true } }),
                                                  page(switch: SW_BASE_CAMS_OFF)])
   ev[27] = item_ball(27, *c["ration"], ":HYPERPOTION")
+  # la puerta de la sala: la corredera de las salidas laterales (door_side_l, la de la puerta 6 del B1), en la casilla de abajo del hueco:
+  # abierta (metida en la pared) y, cerrada, la que pone la escena
+  dx, dy = c["door"][1]
+  ev[28] = event(28, "Puerta", dx, dy, [page(graphic: "door_side_l", dir: 8, through: true),
+                                        page(graphic: "door_side_l", dir: 2, switch: SW_CTRL_SHUT, list: cmds { se "MGS doorbuzz"; whisper "Snake", "Cerrada..." })])
   ev
 end

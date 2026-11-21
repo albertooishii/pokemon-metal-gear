@@ -371,7 +371,8 @@ def control_room(Fm):
     from hangar_rooms import Room
     from fr_muebles import office_chair, anil_laptop
     R = Fm.R
-    Fm.paint(C_FLOOR | set(C_DOOR), np.clip(SLAB.astype(int) * 0.9 + np.array([0, 6, 8]), 0, 255).astype(np.uint8))   # (chapa lisa, verdosa)
+    cfloor = np.clip(SLAB.astype(int) * 0.9 + np.array([0, 6, 8]), 0, 255).astype(np.uint8)   # (chapa lisa, verdosa)
+    Fm.paint(C_FLOOR | set(C_DOOR), cfloor)
     Fm.paint(cells(14, 22, 15, 23), hn.blue(hn.GRATE))                          # la rejilla de la entrada
     # la cristalera de arriba (detras, lo oscuro y REX), con la pantalla grande en medio, y la de abajo
     Fm.face(13, 30, 18, "glass", top=True, rows=2)
@@ -380,20 +381,22 @@ def control_room(Fm):
     for k_, h_ in enumerate((5, 9, 7, 12, 8, 14, 10, 6, 11)): R(SX0 + 6 + k_ * 9, SY1 - 3 - h_, SX0 + 11 + k_ * 9, SY1 - 3, (140, 230, 200, 200))
     for k_ in range(3): R(SX1 - 34, SY0 + 5 + k_ * 5, SX1 - 6, SY0 + 6 + k_ * 5, (180, 240, 225, 200))
     Fm.face(13, 30, 28, "glass", top=True, rows=1)
-    # los cristales de los lados, de una casilla de grosor (como los de arriba y abajo: encajan en sus esquinas), vistos desde arriba: el cristal
-    # con sus dos cantos de acero y un montante cada dos filas; el izquierdo, con su puerta (el marco de acero a los dos lados del hueco)
+    # los cristales de los lados, de una casilla de grosor, vistos desde arriba (la tapa del muro: el cristal con sus dos cantos de acero y un
+    # montante cada dos filas): empiezan arriba, sobre la cristalera (en 3/4, la tapa del muro lateral llega hasta la del de arriba), y acaban
+    # en la tapa del de abajo. En el izquierdo, la puerta: la salida lateral de B/N (Floor.side_exit, como la puerta 6 del B1: la tapa se corta y
+    # encima del hueco queda el frente del dintel; su corredera, door_side_l, la pone su evento)
     glass, rail, rail_d = Floor.GLASS_V
-    def side_glass(x, y0, y1, door_top=False, door_bot=False):
-        X0_, X1_, T_, B_ = x * A, (x + 1) * A, y0 * A, (y1 + 1) * A
+    def side_glass(x, T_, B_):
+        X0_, X1_ = x * A, (x + 1) * A
         R(X0_, T_, X1_, B_, glass[:3] + (150,))
         R(X0_, T_, X0_ + 3, B_, rail); R(X1_ - 3, T_, X1_, B_, rail_d)
         for yy in range(T_ + 2 * A, B_ - 4, 2 * A): R(X0_, yy, X1_, yy + 3, "#59636d"); R(X0_, yy, X1_, yy + 1, "#8794a0")
         for k_ in range(3): R(X0_ + 5 + k_ * 2, T_ + 10 + k_ * 3, X0_ + 7 + k_ * 2, T_ + 12 + k_ * 3, "#c6dde6")   # (un reflejo)
-        if door_top: R(X0_, B_ - 4, X1_, B_, "#59636d"); R(X0_, B_ - 4, X1_, B_ - 3, "#8794a0")   # (el marco de la puerta)
-        if door_bot: R(X0_, T_, X1_, T_ + 4, "#59636d"); R(X0_, T_, X1_, T_ + 1, "#8794a0")
-        Fm.block(x, y0, 1, y1 - y0 + 1)
-    side_glass(13, 19, 21, door_top=True); side_glass(13, 24, 27, door_bot=True); side_glass(30, 19, 27)
+        R(X0_, T_, X1_, T_ + 1, "#cfe2ea")                                       # (su canto de arriba, con luz)
+        Fm.block(x, 17, 1, 12)
+    for x in (13, 30): side_glass(x, 17 * A, 28 * A + 5)
     R(14 * A, 19 * A, 14 * A + 3, 28 * A, (8, 12, 22, 60))                      # (su sombra en el suelo, junto al de la izquierda)
+    Fm.side_exit(C_DOOR[0][0], C_DOOR[0][1], cfloor, left=True, rows=2, to=cfloor)
     # arriba: la consola de la esquina, las de los lados y, en medio, la mesa de las terminales PAL con sus portatiles
     Room.console(Fm, 14, 19, 2, "down"); Room.console(Fm, 16, 19, 2, "down"); Room.console(Fm, 25, 19, 4, "down", per=2)
     X0, X1, Y0, Y1 = 18 * A + 2, 25 * A - 2, 19 * A - 2, 21 * A - 3            # la mesa PAL (7 casillas: los portatiles, centrados): tablero claro y su frente
@@ -423,6 +426,7 @@ def control_room(Fm):
     Fm.shadow(BX0, BY0 + 14, BX0 + 12, 4); Fm.block(27, 27, 1, 1)
     C_WALK = (C_FLOOR - Fm.blocked) | set(C_DOOR)
     Fm.blocked -= set(C_DOOR)
+    return cfloor
 
 # =============================== EL NIVEL DE ARRIBA (128) ===============================
 # MGS1 (el azul del detalle del andamiaje de VGCartography; el guion: "a la altura de la cabeza de REX, una escalera le permite pasar por
