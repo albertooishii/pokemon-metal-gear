@@ -12,7 +12,7 @@
 #===============================================================================
 module MGJeep
   FW, FH = 128, 172                                                    # (el fotograma del jeep: tools/jeep_sprite.py)
-  SEATS = { gunner: [63, 86, 3], driver: [86, 114, 0, "jeep_volante"] }   # asiento: x (el centro de su silueta), y (los pies), en px del
+  SEATS = { gunner: [64, 86, 3], driver: [86, 114, 0, "jeep_volante"] }   # asiento: x (el centro de su silueta), y (los pies), en px del
   module_function                                                      #   fotograma; fila del charset (3: de espaldas, mirando atras; 0: de
                                                                        #   frente) y lo del jeep que le tapa. Snake, de pie en el pasillo, tras
                                                                        #   la ametralladora; el conductor, sentado
