@@ -373,12 +373,26 @@ module MGPause
                 "Es un cuento de viejas, pero sí viven más que muchos otros Pokémon pájaro."],
                MONTA_PERMAFROST] }]]
   # Tras la tercera terminal PAL (258: Miller era Liquid) y el Hangar de REX (130), hasta abrir la salida tras Liquid (259)
+  NO_ANSWER = ["Snake: ...No contesta nadie. Solo ruido."]                  # (Miller, desde que se sabe que era Liquid y Liquid ha caido)
   REX_CALLS = [
-    [-> { $game_switches[259] }, {
-      campbell: ["¡El peligro de lanzamiento ha terminado, Snake! Salga del hangar por la compuerta del fondo."],
+    [-> { $game_map&.map_id == 133 }, {                                         # la salida, al amanecer (la escena del final)
+      campbell: ["Snake: Coronel... ¿Me oye?", "Snake: <fs=21>Nada...</fs>"],
+      otacon: ["Snake, ya estáis fuera... Ahora, a salir de esta isla."],
+      nastasha: ["Has salido, Snake. Ya está. Ahora vive."],
+      meiling: ["Snake... ¡lo has conseguido! ¡Estás vivo!"],
+      miller: NO_ANSWER }],
+    [-> { $game_map&.map_id == 132 }, {                                         # el túnel de escape (MGS1, cd1_radio.txt: el Coronel, arrestado)
+      campbell: ["Snake: Coronel... ¿Coronel?", "Snake: <fs=21>No contesta...</fs>"],
+      meiling: ["Snake, han arrestado al Coronel. No sé qué hacer...", "Puede que esta sea la última vez que guardes la partida."],
+      otacon: ["Las compuertas del túnel ya están abiertas. ¡Coged un jeep y salid de ahí, Snake!"],
+      nastasha: ["Tienes que salir de esa base cuanto antes, Snake. ¡Corre!"],
+      miller: NO_ANSWER }],
+    [-> { $game_switches[259] }, {                                              # el hangar, con Liquid vencido y la salida abierta
+      campbell: ["¡El peligro de lanzamiento ha terminado, Snake! Salga del hangar por la compuerta de la derecha."],
       otacon: ["¡La compuerta de salida al túnel está abierta! Corre hacia el aparcamiento para escapar de la base, Snake."],
       nastasha: ["Lo lograste... Metal Gear ha caído. Sal de ahí antes de que pase algo peor."],
-      meiling: ["¡No te entretengas ahí dentro, Snake! ¡Sal con vida!"] }],
+      meiling: ["¡No te entretengas ahí dentro, Snake! ¡Sal con vida!"],
+      miller: NO_ANSWER }],
     [-> { $game_map&.map_id == 130 && !$game_switches[259] }, {
       campbell: [["¡Santo cielo! Metal Gear se mueve...",
                   "Snake, todo depende de usted. ¡Tiene que detener a esa cosa!"],
@@ -404,7 +418,7 @@ module MGPause
     [-> { $game_switches[258] && !$game_switches[259] }, {
       otacon: ["Snake, Metal Gear ya está listo para lanzar. Si Liquid se mete en él, nadie podrá pararle. ¡Tienes que detenerle!",
                "La puerta de la Sala de Control ya está abierta. ¡Corre hacia abajo y busca a Liquid!"],
-      campbell: ["Snake, lo siento... No supe ver que Máster no era él. ¡Qué está haciendo ahí quieto? Persiga a Liquid antes de que lance la cabeza nuclear."],
+      campbell: ["Snake, lo siento... No supe ver que Máster no era él. ¡No se quede ahí quieto! Persiga a Liquid antes de que lance la cabeza nuclear."],
       miller: ["Liquid: Ven a buscarme, hermano. Estoy muy cerca."],
       nastasha: ["Snake, ¿qué estás haciendo? ¡Busca a Liquid!"],
       meiling: ["Por favor, Snake... prométeme que volverás con vida."] }]
@@ -738,10 +752,11 @@ module MGPause
   def self.once(who)
     STORY_CALLS.each do |cond, lines|
       next if !lines[who] || !cond.call
-      told = ($PokemonGlobal.mg_nastasha_zone ||= {}); key = lines[who].first
-      return nil if told[key]
-      told[key] = true
-      return lines[who]
+      told = ($PokemonGlobal.mg_nastasha_zone ||= {})
+      calls = lines[who].first.is_a?(Array) ? lines[who] : [lines[who]]   # (varias llamadas: cada una, una vez y en orden)
+      call = calls.find { |c| !told[c.first] } or return nil
+      told[call.first] = true
+      return call
     end
     nil
   end
@@ -1080,8 +1095,14 @@ module MGPause
     when 122 then _INTL("Cruce el almacén frigorífico y abra la puerta norte de nivel 7 hacia la base subterránea.")
     when 123 then _INTL("Investigue el laboratorio secreto de ArmsTech. Cuando esté listo, vuelva a la Cueva.")
     when 124 then _INTL("Atraviese el pasaje subterráneo hasta la puerta de la base de mantenimiento de Metal Gear.")
-    when 125..128 then _INTL("Suba hasta la Sala de Control en el tercer piso de la base e introduzca los tres códigos PAL para desactivar Metal Gear.")
-    when 130 then _INTL("Detenga a Metal Gear REX y a Liquid Snake antes de que lancen la cabeza nuclear.")
+    when 125..128
+      return _INTL("Liquid ha activado Metal Gear. Vaya tras él: está con REX, en la planta baja de la base.") if $game_switches[MGPal::SW_DONE[2]]
+      _INTL("Suba hasta la Sala de Control en el tercer piso de la base e introduzca los tres códigos PAL para desactivar Metal Gear.")
+    when 130
+      return _INTL("Salga del hangar por la compuerta de la derecha y escape por el túnel.") if $game_switches[259]
+      _INTL("Detenga a Metal Gear REX y a Liquid Snake antes de que lancen la cabeza nuclear.")
+    when 132 then _INTL("Escape por el túnel en un jeep antes de que sea tarde.")
+    when 133 then _INTL("Salga de Shadow Moses.")
     else _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.")
     end
   end
