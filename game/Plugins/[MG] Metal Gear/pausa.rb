@@ -861,9 +861,9 @@ module MGPause
     AFTER_JEFE[who]
   end
 
-  # dice las lineas (las de Snake llevan su prefijo; el resto, el nombre del contacto)
+  # dice las lineas (las de Snake o Liquid llevan su prefijo; el resto, el nombre del contacto)
   def say_lines(who, lines)
-    lines.each { |l| pbMessage(l.start_with?("Snake:") ? l : _INTL("{1}: {2}", NAMES[who], l)) }
+    lines.each { |l| pbMessage(l.start_with?("Snake:", "Liquid:") ? l : _INTL("{1}: {2}", NAMES[who], l)) }
   end
 
   def contact_for(name) = CONTACTS.find { |k, _| name.to_s.start_with?(k) }&.last
@@ -1190,7 +1190,11 @@ MenuHandlers.add(:pause_menu, :miller, {
   "condition" => proc { next $game_switches[MGPause::SW_MILLER] },
   "effect"    => proc { |menu|
     menu.pbHideMenu
-    if (l = MGPause.story_lines(:miller)) then MGPause.say_lines(:miller, l)
+    if (l = MGPause.story_lines(:miller))
+      liq = l.any? { |s| s.start_with?("Liquid:") }
+      menu.mg_face(:liquid) if liq
+      MGPause.say_lines(:miller, l)
+      menu.mg_face(:miller) if liq
     elsif (l = MGPause.miller_habitat) then MGPause.say_lines(:miller, l.map { |t| _INTL(t) })
     else                                                                # si no, una de sus charlas (MGS1), sin repetir hasta que salen todas;
       talk = MGPause::MILLER_TALKS[MGPause.pick(:miller, MGPause::MILLER_TALKS.size)]   #   una de ellas, el consejo de la zona
