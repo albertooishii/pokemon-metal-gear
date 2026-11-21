@@ -17,18 +17,26 @@ from nieve import SNOW, drum, periodic, ramp
 import montacargas as mc
 
 # ==================== 1. TUNEL DE ESCAPE (132, NORTE -> SUR, CON BUCLE INFINITO SIN COSTURAS) ====================
+# La calzada, de 11 casillas (columnas LX..RX): caben tres carriles del jeep (LANES; el jeep mide 3 casillas de ancho, JEEP_HALF a cada lado de
+# su centro) sin tocar bordillos, muros, mediana ni rocas (lo comprueba check_jeep, abajo). Los controles: la garita en un hueco del muro
+# derecho y la barrera de lado a lado (la pone escape.rb, que la abre); la mediana cierra el carril de en medio y el derrumbe, el de la derecha
 W, H = 24, 96
 F = Floor(W, H); R, d, C = F.R, F.d, F.C
+LX, RX = 8, 18                                                                  # (la calzada: columnas 8 a 18)
+LANES, JEEP_HALF, JEEP_LEN = (10.5, 13.5, 16.5), 1.55, 4.5                      # (los carriles; el jeep: medio ancho y largo, en casillas)
+CPS = (22, 36)                                                                  # (la fila de la barrera de cada control)
+MEDIANS = ((65, 70), (77, 82))
+MED_X = (13.5 - 0.62, 13.5 + 0.62)                                              # (la mediana, centrada en el carril de en medio)
+ROCK_X = 15.3                                                                   # (el derrumbe, de aqui a la derecha: el carril de la derecha)
 
-# Pasillo de llegada desde REX Hangar (izq, y=7..9) -> Aparcamiento (x=8..21, y=4..10) -> Tunel vertical (x=11..18, y=11..95)
 CORR = cells(0, 7, 7, 9)
 GARAGE = cells(8, 4, 21, 10)
-ROAD = cells(11, 11, 18, 95)
-WIDE = cells(10, 20, 19, 24) | cells(10, 34, 19, 38)   # ensanches de los 2 controles (MGS1)
+ROAD = cells(LX, 11, RX, 95)
+BOOTHS = set().union(*[cells(19, cy - 2, 20, cy) for cy in CPS])                # (los huecos de las garitas en el muro derecho)
 
 F.paint(CORR | GARAGE, SLAB)
 asphalt = np.clip(SLAB.astype(int) * 0.72 + np.array([-4, -2, 2]), 0, 255).astype(np.uint8)
-F.paint(ROAD | WIDE, asphalt)
+F.paint(ROAD | BOOTHS, asphalt)
 
 # muros del fondo del pasillo (y=4..6) y del aparcamiento (y=0..3)
 F.face(0, 7, 6, "steel", top=False, rows=3)
@@ -37,91 +45,65 @@ mc.wall_lamps(F, [10 * A + 4, 14 * A + 4, 18 * A + 4], 14)
 
 # ---------- los muros del tunel: dos casillas de hormigon junto a la calzada (con sus costillas cada tramo, sus tubos y sus lamparas) y, detras,
 # la roca en la que esta excavado; el muro del pasillo y del aparcamiento, de una pieza (cap_union) ----------
-WALLS = (cells(0, 0, 7, 3) | cells(0, 10, 10, 95) | cells(22, 0, 23, 95) | cells(19, 11, 21, 95)) - CORR - GARAGE - ROAD - WIDE
+WALLS = (cells(0, 0, 7, 3) | cells(0, 10, LX - 1, 95) | cells(22, 0, 23, 95) | cells(RX + 1, 11, 21, 95)) - CORR - GARAGE - ROAD - BOOTHS
 cap_union(F, WALLS)
 STONE = ramp("#22272a", "#2a2f33", "#333a3e", "#3d4448")[dither_levels(
     np.tile(periodic(64, 77, ((3, 1.0), (1, 0.4))), (H * A // 64 + 1, W * A // 64 + 1))[:H * A, :W * A], 4, 0.6)]
-open_ = ROAD | WIDE | CORR | GARAGE
-def near_road(x, y, k): return any((x + dx, y) in ROAD | WIDE for dx in range(-k, k + 1))
 for x, y in WALLS:
-    if y < 11 or near_road(x, y, 2): continue                                  # lejos de la calzada: la roca (en sombra)
+    if y < 11 or LX - 2 <= x <= RX + 2: continue                                # lejos de la calzada: la roca (en sombra)
     F.R(x * A, y * A, (x + 1) * A, (y + 1) * A, (0, 0, 0, 0)); F.G[y * A:(y + 1) * A, x * A:(x + 1) * A] = STONE[y * A:(y + 1) * A, x * A:(x + 1) * A]
 F.d = ImageDraw.Draw(F.obj)
 for y in range(11, 96):
-    for side in (-1, 1):                                                       # (el canto del hormigon contra la roca, a 2 casillas de la calzada)
-        lx = (10 if (10, y) in WIDE else 11) if side < 0 else (19 if (19, y) in WIDE else 18)
-        X = (lx - 2) * A if side < 0 else (lx + 3) * A
-        R(X - 2, y * A, X + 2, (y + 1) * A, "#3c464d")
-    if y % 6 == 3:                                                             # las costillas del tunel: una banda de hormigon de lado a lado
-        for lx0, lx1 in (((10 if (10, y) in WIDE else 11) - 2, (10 if (10, y) in WIDE else 11)),
-                         ((19 if (19, y) in WIDE else 18) + 1, (19 if (19, y) in WIDE else 18) + 3)):
+    R((LX - 2) * A - 2, y * A, (LX - 2) * A + 2, (y + 1) * A, "#3c464d")       # (el canto del hormigon contra la roca, a 2 casillas de la calzada)
+    R((RX + 3) * A - 2, y * A, (RX + 3) * A + 2, (y + 1) * A, "#3c464d")
+    if y % 6 == 3 and not any(cy - 2 <= y <= cy for cy in CPS):               # las costillas del tunel: una banda de hormigon de lado a lado
+        for lx0, lx1 in ((LX - 2, LX), (RX + 1, RX + 3)):
             R(lx0 * A, y * A + 2, lx1 * A, y * A + 9, "#3d464c"); R(lx0 * A, y * A + 2, lx1 * A, y * A + 3, "#5b666d")
             R(lx0 * A, y * A + 9, lx1 * A, y * A + 11, (8, 12, 22, 90))
-# los tubos de la pared izquierda (racimo de grosores distintos, con sus abrazaderas) y la bandeja de cables de la derecha
+# los tubos de la pared izquierda (racimo de grosores distintos, con sus abrazaderas) y la bandeja de cables de la derecha (salvo en las garitas
+# y en el derrumbe)
 for y in range(11, 96):
-    lx = 10 if (10, y) in WIDE else 11
-    PX = lx * A - 13
+    PX = LX * A - 13
     for off, w, base, lite in ((0, 5, "#55606a", "#8a96a0"), (6, 3, "#6a5a44", "#a08a64"), (10, 2, "#4c565e", "#7c8890")):
         R(PX + off, y * A, PX + off + w, (y + 1) * A, base); R(PX + off, y * A, PX + off + 1, (y + 1) * A, lite)
     if y % 6 == 0: R(PX - 1, y * A + 6, PX + 13, y * A + 9, "#2e353b"); R(PX - 1, y * A + 6, PX + 13, y * A + 7, "#6c7880")
-    rx = 19 if (19, y) in WIDE else 18
-    BX = (rx + 1) * A + 3
-    if 57 <= y <= 63: continue                                                 # (en el derrumbe, el muro reventado: sin bandeja)
+    if 57 <= y <= 63 or (RX + 1, y) in BOOTHS: continue
+    BX = (RX + 1) * A + 3
     R(BX, y * A, BX + 8, (y + 1) * A, "#2a3035"); R(BX + 1, y * A, BX + 7, (y + 1) * A, "#3a4248")
     for k, col in ((2, "#7a3a2c"), (4, "#3c5a3c"), (6, "#4a4f8a")): R(BX + k, y * A, BX + k + 1, (y + 1) * A, col)   # (los cables)
-# el ensanche de los controles (WIDE, una casilla mas a cada lado): sus esquinas. Arriba, el muro que sobresale enseña su cara (mira hacia
-# abajo: en sombra) y debajo su sombra; abajo, su canto con luz. Los tubos, la bandeja y el canto del hormigon doblan la esquina
-for cy in (22, 36):
-    t, b = (cy - 2) * A, (cy + 3) * A                                          # (filas cy-2..cy+2: el ensanche)
-    for side in (-1, 1):
-        X0, X1 = (10 * A, 11 * A) if side < 0 else (19 * A, 20 * A)            # el escalon del muro
-        for k, yy in enumerate(range(t, t + 10)): R(X0, yy, X1, yy + 1, lerp("#4a545b", "#2b3237", k / 9))   # su cara
-        R(X0, t, X1, t + 2, "#5a666e"); R(X0, t + 10, X1, t + 14, (8, 12, 22, 80))                          # (su canto y su sombra)
-        R(X0, b - 3, X1, b, "#3c464d"); R(X0, b - 3, X1, b - 2, "#5a666e")                                  # abajo: el canto con luz
-        if side < 0:                                                           # los tubos: bajan, doblan hacia fuera y vuelven
-            for off, w, base, lite in ((0, 5, "#55606a", "#8a96a0"), (6, 3, "#6a5a44", "#a08a64"), (10, 2, "#4c565e", "#7c8890")):
-                for yb in (t, b):
-                    R(10 * A - 13 + off, yb - 1 - w // 2, 11 * A - 13 + off + w, yb + w - w // 2, base); R(10 * A - 13 + off, yb - 1 - w // 2, 11 * A - 13 + off + w, yb - w // 2, lite)
-        else:                                                                  # la bandeja de cables, igual
-            for yb in (t, b): R(19 * A + 3, yb - 4, 20 * A + 11, yb + 4, "#2a3035"); R(19 * A + 4, yb - 3, 20 * A + 10, yb + 3, "#3a4248")
-        XC0, XC1 = (8 * A - 2, 9 * A + 2) if side < 0 else (21 * A - 2, 22 * A + 2)   # el canto del hormigon contra la roca
-        for yb in (t, b): R(XC0, yb - 2, XC1, yb + 2, "#3c464d")
 # las lamparas (cada 6 filas, a los dos lados) con su charco de luz en el asfalto
 yy_, xx_ = np.mgrid[0:F.AH, 0:F.AW]
 light = np.zeros((F.AH, F.AW))
 for y in range(12, 91, 6):
-    for side in ((-1,) if 57 <= y <= 63 else (-1, 1)):
-        lx = 10 if (10, y) in WIDE else 11; rx = 19 if (19, y) in WIDE else 18
-        X = lx * A - 2 if side < 0 else (rx + 1) * A - 2
+    for X in [LX * A - 2] + ([] if 57 <= y <= 63 or any(cy - 2 <= y <= cy for cy in CPS) else [(RX + 1) * A - 2]):
         R(X - 1, y * A + 2, X + 5, y * A + 14, "#2a3136"); R(X, y * A + 3, X + 4, y * A + 13, "#9fd8f0"); R(X + 1, y * A + 4, X + 3, y * A + 12, "#e6fbff")
-        light += np.clip(1 - np.hypot((xx_ - X) / 56, (yy_ - (y * A + 8)) / 30), 0, 1) ** 1.6
+        light += np.clip(1 - np.hypot((xx_ - X) / 64, (yy_ - (y * A + 8)) / 30), 0, 1) ** 1.6
 road_m = np.zeros((F.AH, F.AW), bool)
-for x, y in ROAD | WIDE: road_m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
+for x, y in ROAD: road_m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 L = np.clip(light, 0, 1)[..., None] * road_m[..., None]
 F.G[:] = np.clip(F.G.astype(float) + L * np.array([26, 32, 36]), 0, 255).astype(np.uint8)
 F.d = ImageDraw.Draw(F.obj)
 
-# ---------- la calzada: bordillos, lineas de borde, la de en medio, el desgaste de las ruedas, juntas y alguna mancha ----------
+# ---------- la calzada: bordillos, lineas de borde, las dos que separan los carriles, el desgaste de las ruedas, juntas y alguna mancha ----------
+def in_median(y): return any(m0 <= y <= m1 for m0, m1 in MEDIANS)
 for y in range(11, 96):
-    lx = 10 if (10, y) in WIDE else 11
-    rx = 19 if (19, y) in WIDE else 18
     broken = 57 <= y <= 63                                                     # (el derrumbe se lleva el bordillo y la linea de la derecha)
-    for X0_, X1_ in ((lx * A, lx * A + 6),) + (() if broken else (((rx + 1) * A - 6, (rx + 1) * A),)):   # el bordillo: tapa clara, cara en sombra
+    for X0_, X1_ in ((LX * A, LX * A + 6),) + (() if broken else (((RX + 1) * A - 6, (RX + 1) * A),)):   # el bordillo: tapa clara, cara en sombra
         R(X0_, y * A, X1_, (y + 1) * A, "#5d686f")
-    R(lx * A + 1, y * A, lx * A + 3, (y + 1) * A, "#7c8890"); R(lx * A + 6, y * A, lx * A + 8, (y + 1) * A, (8, 12, 22, 70))
-    if not broken: R((rx + 1) * A - 6, y * A, (rx + 1) * A - 4, (y + 1) * A, "#7c8890"); R((rx + 1) * A - 12, y * A, (rx + 1) * A - 10, (y + 1) * A, "#b9c0c4")
-    R(lx * A + 10, y * A, lx * A + 12, (y + 1) * A, "#b9c0c4")                 # lineas de borde
-    for cx in (12.5, 17.0):                                                    # el desgaste de las ruedas, por carril
-        R(int(cx * A) - 6, y * A, int(cx * A) - 2, (y + 1) * A, (6, 10, 14, 26)); R(int(cx * A) + 6, y * A, int(cx * A) + 10, (y + 1) * A, (6, 10, 14, 26))
-    if y % 12 == 7 and 11 < y < 90: R(11 * A + 12, y * A, 19 * A - 12, y * A + 1, (8, 12, 22, 60))   # juntas de la losa
-    if y % 2 == 0 and 13 < y < 91 and not (57 <= y <= 63) and not any(m0 <= y <= m1 for m0, m1 in ((65, 70), (77, 82))) \
-            and not any(cy - 2 <= y <= cy + 1 for cy in (22, 36)):
-        R(15 * A - 1, y * A + 3, 15 * A + 2, (y + 1) * A - 3, "#c8cfd4")            # la linea discontinua del centro
-for x, y, rx_, ry_ in ((13, 29, 9, 5), (16, 47, 7, 4), (13, 73, 8, 4), (17, 85, 6, 3)):    # manchas de aceite (en su sitio del tramo: el bucle
-    F.d.ellipse((x * A - rx_, y * A + 8 - ry_, x * A + rx_, y * A + 8 + ry_), fill=(10, 12, 16, 70))   #   repite cada 12 filas igual)
+    R(LX * A + 1, y * A, LX * A + 3, (y + 1) * A, "#7c8890"); R(LX * A + 6, y * A, LX * A + 8, (y + 1) * A, (8, 12, 22, 70))
+    if not broken: R((RX + 1) * A - 6, y * A, (RX + 1) * A - 4, (y + 1) * A, "#7c8890"); R((RX + 1) * A - 12, y * A, (RX + 1) * A - 10, (y + 1) * A, "#b9c0c4")
+    R(LX * A + 10, y * A, LX * A + 12, (y + 1) * A, "#b9c0c4")                 # lineas de borde
+    for cx in LANES:                                                           # el desgaste de las ruedas, por carril
+        R(int(cx * A) - 18, y * A, int(cx * A) - 14, (y + 1) * A, (6, 10, 14, 26)); R(int(cx * A) + 14, y * A, int(cx * A) + 18, (y + 1) * A, (6, 10, 14, 26))
+    if y % 12 == 7 and 11 < y < 90: R(LX * A + 12, y * A, (RX + 1) * A - 12, y * A + 1, (8, 12, 22, 60))   # juntas de la losa
+    if y % 2 == 0 and 13 < y < 91 and not broken and not in_median(y) and not any(cy - 2 <= y <= cy + 1 for cy in CPS):
+        for xl in (12.0, 15.0):                                                # las lineas discontinuas entre carriles
+            R(int(xl * A) - 1, y * A + 3, int(xl * A) + 2, (y + 1) * A - 3, "#c8cfd4")
+for x, y, rx_, ry_ in ((10.5, 29, 9, 5), (16.5, 47, 7, 4), (10.5, 73, 8, 4), (16.5, 85, 6, 3)):   # manchas de aceite (en su sitio del tramo: el
+    F.d.ellipse((x * A - rx_, y * A + 8 - ry_, x * A + rx_, y * A + 8 + ry_), fill=(10, 12, 16, 70))   #   bucle repite cada 12 filas igual)
 F.d = ImageDraw.Draw(F.obj)
 
-# ---------- el aparcamiento: plazas pintadas, pilares con su sombra, el rotulo y la flecha del tunel ----------
+# ---------- el aparcamiento: plazas pintadas, el rotulo y la flecha del tunel ----------
 for bx in (10, 13, 16, 19, 22):
     X_ = bx * A if bx < 22 else 22 * A - 4                                     # (la ultima, la de cierre, contra el muro de la derecha)
     R(X_, 4 * A + 4, X_ + 2, 7 * A, "#b9a24c")                                 # las lineas de las plazas (arriba, contra el muro)
@@ -130,45 +112,40 @@ from hangar_rooms import Room
 F.GLYPHS = Room.GLYPHS                                                         # (los rotulos de plantilla de las salas)
 Room.sign(F, 12 * A + 6, 1 * A + 10, "B-03")
 Room.sign(F, 4 * A, 4 * A + 14, "B-03")
-R(15 * A - 2, 12 * A + 2, 15 * A + 2, 13 * A + 6, "#c8cfd4")                   # la flecha pintada al empezar el tunel (hacia abajo)
-for k in range(8): R(15 * A - 8 + k, 13 * A + 6 + k, 15 * A + 8 - k, 13 * A + 7 + k, "#c8cfd4")
+AX = int(13.5 * A)
+R(AX - 2, 12 * A + 2, AX + 2, 13 * A + 6, "#c8cfd4")                           # la flecha pintada al empezar el tunel (hacia abajo)
+for k in range(8): R(AX - 8 + k, 13 * A + 6 + k, AX + 8 - k, 13 * A + 7 + k, "#c8cfd4")
 
-# dos controles de seguridad (y=22 y y=36): franjas STOP, isleta y garita central + bidones
-for cy in (22, 36):
-    R(11 * A + 12, (cy - 2) * A + 6, 19 * A - 12, (cy - 2) * A + 10, "#c8cfd4")   # la linea de STOP, de lado a lado
-    for x in (11, 12, 17, 18):
-        R(x * A + 2, (cy - 1) * A + 2, (x + 1) * A - 2, (cy - 1) * A + 5, "#b8c0c4")
-    IX0, IY0, IX1, IY1 = 14 * A, (cy - 1) * A, 16 * A, (cy + 1) * A
-    R(IX0 - 2, IY0 - 2, IX1 + 2, IY1 + 2, "#2a2e2c")
-    R(IX0, IY0, IX1, IY1, "#707a80")
-    for yy in range(IY0, IY1):
-        col = "#c9a94a" if (yy // 4) % 2 == 0 else "#2a2e2c"
-        R(IX0, yy, IX0 + 3, yy + 1, col); R(IX1 - 3, yy, IX1, yy + 1, col)
-    R(IX0 + 5, IY0 - 16, IX1 - 5, IY0 - 10, "#8a969e"); R(IX0 + 5, IY0 - 16, IX1 - 5, IY0 - 15, "#b0bcc4")   # la garita: su techo con luz,
-    R(IX0 + 6, IY0 - 10, IX1 - 6, IY1 - 4, "#3a434a")                                                     #   su frente y su ventana
-    R(IX0 + 8, IY0 - 7, IX1 - 8, IY0 + 3, "#6da8b8"); R(IX0 + 9, IY0 - 6, IX0 + 12, IY0 - 2, "#b8dde8")
-    F.shadow(IX0 + 6, IY1 - 4, IX1 - 6, 4)
-    for lx in (IX0 + 2, IX1 - 5):
-        R(lx, IY0 + 6, lx + 3, IY0 + 13, "#d97a2b"); R(lx + 1, IY0 + 7, lx + 2, IY0 + 9, "#ffd27a")
-    F.blocked |= cells(14, cy - 1, 15, cy)
-    F.high |= cells(14, cy - 2, 15, cy - 2)
-    for dx in (11, 18):
-        drum(F.d, C, dx * A + 2, (dx + 1) * A - 2, (cy + 1) * A - 6, (cy + 2) * A - 1)
-        F.shadow(dx * A + 2, (cy + 2) * A - 1, (dx + 1) * A - 2); F.blocked.add((dx, cy + 1))
+# ---------- los dos controles: la linea de STOP de lado a lado, el poste de la barrera junto a la calzada (el brazo, el de escape.rb) y la garita
+# en su hueco del muro derecho, con su ventana a la calzada, su luz de aviso y dos bidones ----------
+for cy in CPS:
+    R(LX * A + 12, (cy - 1) * A + 4, (RX + 1) * A - 12, (cy - 1) * A + 9, "#c8cfd4")   # la linea de STOP
+    PX_, PY_ = (RX + 1) * A - 4, cy * A + 2                                     # el poste de la barrera, contra el bordillo
+    R(PX_ - 3, PY_ - 14, PX_ + 4, PY_ + 6, "#3a434a"); R(PX_ - 2, PY_ - 13, PX_ + 3, PY_ - 9, "#8a969e"); F.shadow(PX_ - 3, PY_ + 6, PX_ + 5, 3)
+    BX0, BY0, BX1 = 19 * A + 2, (cy - 2) * A, 21 * A - 2                        # la garita: techo con luz, frente con la ventana y la puerta
+    R(BX0, BY0 - 6, BX1, BY0 + 6, "#8a969e"); R(BX0, BY0 - 6, BX1, BY0 - 5, "#b0bcc4")
+    for k, yy in enumerate(range(BY0 + 6, BY0 + 2 * A - 2)): R(BX0, yy, BX1, yy + 1, lerp("#4a545b", "#2f373c", k / (2 * A - 9)))
+    R(BX0 + 3, BY0 + 10, BX0 + 14, BY0 + 20, "#6da8b8"); R(BX0 + 4, BY0 + 11, BX0 + 7, BY0 + 15, "#b8dde8")   # (la ventana, a la calzada)
+    R(BX1 - 10, BY0 + 12, BX1 - 3, BY0 + 2 * A - 2, "#262d33")
+    R(BX1 - 7, BY0 - 10, BX1 - 3, BY0 - 6, "#d97a2b"); R(BX1 - 6, BY0 - 9, BX1 - 4, BY0 - 8, "#ffd27a")       # (su luz de aviso)
+    F.shadow(BX0, BY0 + 2 * A - 2, BX1, 5)
+    for dx in (19, 20):                                                         # dos bidones al pie
+        drum(F.d, C, dx * A + 2, (dx + 1) * A - 2, cy * A - 6, (cy + 1) * A - 1)
+        F.shadow(dx * A + 2, (cy + 1) * A - 1, (dx + 1) * A - 2)
+    F.blocked |= cells(19, cy - 2, 20, cy)
 
-# ---------- el derrumbe (y=57..63, a la derecha): el muro reventado y rocas de distintos tamanos en 3/4 sobre la calzada ----------
-ROCK_C = ("#3b3633", "#4f4844", "#655c56", "#7c726a", "#958a80")
-PINCH = cells(15, 57, 18, 63)
+# ---------- el derrumbe (y=57..63, a la derecha): el muro reventado y rocas de distintos tamanos en 3/4 que cierran el carril de la derecha ----------
+PINCH = cells(15, 57, RX, 63)
 F.blocked |= PINCH
-R(19 * A, 57 * A, 22 * A, 64 * A, (0, 0, 0, 0))
-F.G[57 * A:64 * A, 19 * A:22 * A] = STONE[57 * A:64 * A, 19 * A:22 * A]          # (el muro, reventado: la roca de detras)
+R((RX + 1) * A, 57 * A, (RX + 4) * A, 64 * A, (0, 0, 0, 0))
+F.G[57 * A:64 * A, (RX + 1) * A:(RX + 4) * A] = STONE[57 * A:64 * A, (RX + 1) * A:(RX + 4) * A]   # (el muro, reventado: la roca de detras)
 for yy in range(57 * A, 64 * A):                                                 #   sus bordes rotos
     t_ = (yy - 57 * A) / (7 * A)
     if t_ < 0.08 or t_ > 0.92: continue
     e = int(3 * np.sin(yy * 0.9) + 2 * np.cos(yy * 0.37))
-    R(19 * A + e, yy, 19 * A + e + 3, yy + 1, "#4a555c")
-rocks = [(18.2, 58.2, 26), (16.9, 59.6, 19), (18.4, 60.8, 23), (16.2, 61.4, 14), (17.6, 62.6, 18), (15.6, 59.0, 10), (15.9, 62.9, 9),
-         (18.7, 63.3, 12), (16.7, 57.7, 11)]
+    R((RX + 1) * A + e, yy, (RX + 1) * A + e + 3, yy + 1, "#4a555c")
+rocks = [(18.2, 58.2, 26), (16.9, 59.6, 19), (18.4, 60.8, 23), (16.4, 61.4, 14), (17.6, 62.6, 18), (16.0, 59.0, 10), (16.1, 62.9, 9),
+         (18.7, 63.3, 12), (16.8, 57.7, 11)]
 ROCK_C = ("#3a3734", "#4e4a46", "#64605a", "#7d7870", "#9a948a")              # (gris pardo apagado, como la roca del Canon)
 sh = Image.new("L", F.obj.size, 0); sd = ImageDraw.Draw(sh)
 for cx_, cy_, r_ in rocks: sd.ellipse((cx_ * A - r_ + 3, cy_ * A + r_ * 0.3, cx_ * A + r_ + 6, cy_ * A + r_ * 0.7 + 5), fill=255)
@@ -191,14 +168,15 @@ def boulder(cx, cy, r, seed):
     F.d.line([top[6], top[7], top[0]], fill=C(ROCK_C[4]), width=1)              # (el canto de arriba, con mas luz)
     F.d.line((cx - r * 0.1, cy, cx + r * 0.25, cy + r * 0.4), fill=C(ROCK_C[0]), width=1)
 for k, (cx_, cy_, r_) in enumerate(sorted(rocks, key=lambda r: r[1])): boulder(cx_ * A, cy_ * A, r_, 900 + k)
-for k in range(26):                                                              # piedrecitas sueltas por la calzada
+ROCK_SPAN = (min(cx - r / A for cx, _, r in rocks), 56.4, 64.2)                 # (lo que ocupan las rocas: x minima, filas)
+for k in range(26):                                                              # piedrecitas sueltas, junto a las rocas
     r_ = rng(500 + k).random(3)
-    X_, Y_ = int(14.6 * A + r_[0] * 4.4 * A), int(56.6 * A + r_[1] * 7.6 * A)
+    X_, Y_ = int(ROCK_X * A + r_[0] * 3.2 * A), int(56.6 * A + r_[1] * 7.6 * A)
     R(X_, Y_, X_ + 2 + int(r_[2] * 2), Y_ + 2, ROCK_C[2]); R(X_, Y_ + 2, X_ + 2 + int(r_[2] * 2), Y_ + 3, ROCK_C[0])
 
-# ---------- la mediana (65..70 y 77..82): barrera de hormigon en 3/4 (tapa con luz, cara en sombra) con chevrones en sus extremos ----------
-for m0, m1 in ((65, 70), (77, 82)):
-    MX0, MX1 = 14 * A + 6, 15 * A + 10
+# ---------- la mediana: barrera de hormigon en 3/4 (tapa con luz, cara en sombra) con chevrones en sus extremos, en el carril de en medio ----------
+for m0, m1 in MEDIANS:
+    MX0, MX1 = int(MED_X[0] * A), int(MED_X[1] * A)
     R(MX0 + 2, m0 * A + 4, MX1 + 3, (m1 + 1) * A + 4, (8, 12, 22, 80))                # (su sombra, abajo a la derecha)
     R(MX0, m0 * A, MX1, (m1 + 1) * A, "#4b555c")
     R(MX0 + 2, m0 * A, MX1 - 2, (m1 + 1) * A - 6, "#7c8890"); R(MX0 + 3, m0 * A, MX0 + 5, (m1 + 1) * A - 6, "#a3afb7")   # su tapa
@@ -208,22 +186,42 @@ for m0, m1 in ((65, 70), (77, 82)):
         for k in range(8):
             for xx in range(MX0 + 2, MX1 - 2):
                 if ((xx - MX0 + k) // 3) % 2 == 0: R(xx, yb + k, xx + 1, yb + k + 1, "#b9a24c")
-    F.blocked |= cells(14, m0, 15, m1)
+    F.blocked |= cells(13, m0, 13, m1)
 
 # ---------- la boca del sur: la claridad del amanecer, que entra desde bastante antes y va a mas (sin corte), y algo de nieve fundida en ella ----------
 yy, xx = np.mgrid[0:F.AH, 0:F.AW]
 glow_t = np.clip((yy - 80 * A) / (15 * A), 0, 1) ** 1.8                         # (de la fila 80 a la boca, cada vez mas: despues del bucle B)
-in_tunnel = np.clip(1 - np.maximum(0, np.abs(xx - 15 * A) - 4.5 * A) / (2.5 * A), 0, 1) * 0.75 + 0.25
+in_tunnel = np.clip(1 - np.maximum(0, np.abs(xx - 13.5 * A) - 5.5 * A) / (2.5 * A), 0, 1) * 0.75 + 0.25
 dawn = np.zeros((F.AH, F.AW, 4), np.uint8)
 dawn[..., :3] = (236, 228, 212); dawn[..., 3] = (glow_t * in_tunnel * 205).astype(np.uint8)
 F.obj.alpha_composite(Image.fromarray(dawn, "RGBA"))
 SN_T = np.tile(SNOW, (F.AH // 128 + 1, F.AW // 128 + 1, 1))[:F.AH, :F.AW].astype(float)
-side_ = np.minimum(xx - 11 * A, 19 * A - xx) / A
-snow_a = np.clip((yy - (91.5 * A - 26 * np.exp(-np.clip(side_, 0, None) * 1.3))) / (2.2 * A), 0, 1) * ((xx >= 11 * A) & (xx < 19 * A))   # (mas junto a las paredes)
+side_ = np.minimum(xx - LX * A, (RX + 1) * A - xx) / A
+snow_a = np.clip((yy - (91.5 * A - 26 * np.exp(-np.clip(side_, 0, None) * 1.3))) / (2.2 * A), 0, 1) * ((xx >= LX * A) & (xx < (RX + 1) * A))   # (mas junto a las paredes)
 F.G[:] = (F.G * (1 - snow_a[..., None] * 0.85) + SN_T * snow_a[..., None] * 0.85).astype(np.uint8)
 F.d = ImageDraw.Draw(F.obj)
 
-WALK = ((CORR | GARAGE | ROAD | WIDE) - F.blocked)
+# ---------- el jeep no toca nada: por el centro hasta cada control (para delante de la barrera) y del ultimo a la persecucion; en la
+# persecucion, por los tres carriles del tramo que se repite; y al final, por el de la izquierda hasta la boca ----------
+CURB = (LX + 0.4, RX + 1 - 0.4)
+def hits(cx, base):
+    x0, x1, y0, y1 = cx - JEEP_HALF, cx + JEEP_HALF, base - JEEP_LEN, base
+    if x0 < CURB[0] or x1 > CURB[1]: return "el bordillo"
+    if any(y1 > m0 and y0 < m1 + 1 for m0, m1 in MEDIANS) and x1 > MED_X[0] and x0 < MED_X[1]: return "la mediana"
+    if y1 > ROCK_SPAN[1] and y0 < ROCK_SPAN[2] and x1 > ROCK_SPAN[0]: return "las rocas"
+    return None
+JEEP_STOPS = [cy - 3.0 for cy in CPS]                                          # (donde para el jeep, antes de cada barrera)
+for base in np.arange(12.0, 42.01, 0.25):                                       # el camino del centro (las barreras, abiertas al pasar)
+    h = hits(LANES[1], base); assert not h, f"el jeep, por el centro en la fila {base}, toca {h}"
+for cy, stop in zip(CPS, JEEP_STOPS): assert stop < cy, "el jeep tiene que parar antes de la barrera"
+for lane in LANES:                                                               # la persecucion
+    for base in np.arange(42.0, 54.01, 0.25):
+        h = hits(lane, base); assert not h, f"el jeep, en el carril {lane} de la persecucion (fila {base}), toca {h}"
+for base in np.arange(54.0, 92.6, 0.25):                                       # la salida, por la izquierda
+    h = hits(LANES[0], base); assert not h, f"el jeep, saliendo por la izquierda (fila {base}), toca {h}"
+assert hits(LANES[1], 70) == "la mediana" and hits(LANES[2], 60) == "las rocas", "la mediana y el derrumbe tienen que cerrar su carril"
+
+WALK = ((CORR | GARAGE | ROAD) - F.blocked)
 n1 = F.save("escape_tunel", "Shadow Moses Escape Tunnel", WALK)
 Image.open(OUT + "escape_tunel_preview.png").save("work/capturas/escape_tunel_mapa.png")
 
@@ -366,8 +364,8 @@ Image.open(OUT + "escape_salida_preview.png").save("work/capturas/escape_salida_
 
 json.dump({
     "tunel": {
-        "arrive": [1, 8], "jeep_parked": [14, 7], "jeep_chase": [13, 14],
-        "cp1": 22, "cp2": 36, "loop_a": [42, 54], "loop_b": [65, 77], "exit": [13, 94]
+        "arrive": [1, 8], "jeep_parked": [14, 7], "lanes": list(LANES), "checkpoints": list(CPS), "stops": JEEP_STOPS,
+        "loop_a": [42, 54], "exit": [LANES[0], 92.5]
     },
     "salida": {"arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],
                "plain": [13, 28], "snowmobile": [19, 30]}

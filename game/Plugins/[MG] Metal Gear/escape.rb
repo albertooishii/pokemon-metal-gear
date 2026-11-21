@@ -48,18 +48,58 @@ class Scene_Map
   alias __mg_jeep_update_spritesets updateSpritesets unless method_defined?(:__mg_jeep_update_spritesets) || private_method_defined?(:__mg_jeep_update_spritesets)
   def updateSpritesets(*args)
     __mg_jeep_update_spritesets(*args)
-    MGJeep.update
+    MGJeep.update; MGBarrier.update
   end
   alias __mg_jeep_dispose_spritesets disposeSpritesets unless method_defined?(:__mg_jeep_dispose_spritesets) || private_method_defined?(:__mg_jeep_dispose_spritesets)
   def disposeSpritesets(*args)
-    MGJeep.clear
+    MGJeep.clear; MGBarrier.dispose
     __mg_jeep_dispose_spritesets(*args)
+  end
+end
+
+# Las barreras de los controles del tunel (mapa 132; su poste y la garita, en tools/blocks/escape_blocks.py): un brazo a rayas de lado a lado
+# de la calzada, que se abre girando sobre su poste (MGBarrier.open, al ganar el combate del control)
+module MGBarrier
+  MAP, ROWS = 132, [22, 36]
+  PIVOT_X, LEFT_X = 18.75, 8.25                                        # (el poste y la punta del brazo, en casillas)
+  module_function
+
+  def open(cy)
+    pbSEPlay("Door exit", 70, 60)
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / 0.9, 1].min
+      (@open ||= {})[cy] = k; Graphics.update; Input.update; pbUpdateSceneMap; update
+      break if k >= 1
+    end
+  end
+
+  def update
+    return dispose if $game_map&.map_id != MAP || !$scene.is_a?(Scene_Map)
+    @sprites ||= ROWS.to_h do |cy|
+      s = Sprite.new(Spriteset_Map.viewport); w = ((PIVOT_X - LEFT_X) * 32).round
+      s.bitmap = Bitmap.new(w, 8)
+      s.bitmap.fill_rect(0, 0, w, 8, Color.new(46, 52, 56))
+      (0...w).step(24) { |x| s.bitmap.fill_rect(x + 1, 1, 12, 6, Color.new(185, 162, 76)); s.bitmap.fill_rect(x + 13, 1, 10, 6, Color.new(210, 214, 216)) }
+      s.bitmap.fill_rect(1, 1, w - 2, 1, Color.new(235, 235, 225, 140))
+      s.ox, s.oy = w, 4
+      [cy, s]
+    end
+    @sprites.each do |cy, s|
+      s.x = ((PIVOT_X * Game_Map::REAL_RES_X) - $game_map.display_x) / Game_Map::X_SUBPIXELS
+      s.y = (((cy + 0.25) * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS
+      s.angle = -90 * ((@open || {})[cy] || 0); s.z = s.y + 32
+    end
+  end
+
+  def dispose
+    @sprites&.each_value { |s| s.bitmap.dispose; s.dispose }; @sprites = nil; @open = nil
   end
 end
 
 module MGEscape
   SW_DONE, SW_CLEARED = 265, 264
-  LANES = [12.5, 15.0, 17.5]                                           # los tres carriles (x, casillas)
+  LANES = [10.5, 13.5, 16.5]                                           # los tres carriles (x, casillas; los de tools/blocks/escape_blocks.py)
   LOOP = [42.0, 54.0]                                                  # el tramo abierto que se repite sin costuras (12 filas)
   SPEED = 6.0                                                          # (casillas por segundo)
   BEHIND = 4.6                                                         # Liquid, tantas filas por detras
@@ -80,7 +120,7 @@ module MGEscape
     $game_map.display_y = sy.round.clamp(0, [($game_map.height * Game_Map::REAL_RES_Y) - (Graphics.height * Game_Map::Y_SUBPIXELS), 0].max)
   end
   def pos(ch) = [ch.real_x.to_f / Game_Map::REAL_RES_X, ch.real_y.to_f / Game_Map::REAL_RES_Y]
-  def frame = (Graphics.update; Input.update; pbUpdateSceneMap; MGJeep.update)
+  def frame = (Graphics.update; Input.update; pbUpdateSceneMap; MGJeep.update; MGBarrier.update)
 
   def drive(ev, to_y, secs = nil)
     jeep = ev.is_a?(Integer) ? $game_map.events[ev] : ev
