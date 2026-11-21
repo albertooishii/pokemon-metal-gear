@@ -374,6 +374,20 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = false
   BattleBack = forest
   MapPosition = 0,12,4
+  #-------------------------------
+  [132]   # Escape Tunnel (el tunel de escape tras Liquid: tools/escape.rb)
+  Name = Túnel de escape
+  Outdoor = false
+  ShowArea = true
+  BattleBack = montacargas
+  MapPosition = 0,12,4
+  #-------------------------------
+  [133]   # Escape Exit (el exterior al amanecer y los dos finales: tools/escape.rb)
+  Name = Exterior de Shadow Moses
+  Outdoor = true
+  ShowArea = true
+  BattleBack = campo
+  MapPosition = 0,12,4
 T
 
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))

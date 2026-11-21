@@ -5,7 +5,8 @@
 require_relative "blocks/blocks_map"; require_relative "base_events"
 SW_HANGAR_EXIT = 259                                                 # la salida del hangar, abierta (tras Liquid)
 SW_REX_DONE, SW_LIQUID_DONE = 261, 262
-SW_LIQUID_SEEN, SW_LAB_MEW = 220, 245
+SW_LIQUID_SEEN = 220
+SW_LAB_MEW = 245 unless defined?(SW_LAB_MEW)
 HRP = JSON.parse(File.read("work/blocks/hangar_rex_points.json"))
 
 def hangar_rex_events
@@ -21,6 +22,9 @@ def hangar_rex_events
   dx, dy = HRP["door"]
   ev[10] = event(10, "Puerta", dx, dy, [page(graphic: "door_side", dir: 2, list: shut), page(graphic: "door_side", dir: 8, switch: SW_HANGAR_EXIT, through: true)])
   ev[11] = event(11, "Puerta", dx, dy - 1, [page(graphic: "door_block", dir: 2, list: shut), page(switch: SW_HANGAR_EXIT)])
+  HRP["exit"].each_with_index do |(ex, ey), i|
+    ev[16 + i] = event(16 + i, "Salida al túnel", ex, ey, [page, page(trigger: 1, switch: SW_HANGAR_EXIT, list: cmds { door_exit 132, 1, 7 + i, 6 })])
+  end
   # REX en la plataforma octogonal (y su version destrozada tras el combate)
   ev[12] = event(12, "Metal Gear REX", 16, 15, [
     page(graphic: "$rex_hangar", dir: 2),

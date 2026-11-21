@@ -824,7 +824,7 @@ end
 # lleve a otro mapa ni ninguna puerta ("Puerta"; suena el zumbido de puerta cerrada), y las del mismo mapa, aunque esten abiertas, no se cruzan
 #===============================================================================
 module MGBossLock
-  BOSSES = %w[MGOcelot MGTank MGNinja MGMantis MGWolfDuel MGWolfHunt MGRaven]    # (los minijuegos, con su active?)
+  BOSSES = %w[MGOcelot MGTank MGNinja MGMantis MGWolfDuel MGWolfHunt MGRaven MGEscape]    # (los minijuegos, con su active?)
   module_function
 
   def on? = BOSSES.any? { |m| Object.const_defined?(m) && Object.const_get(m).active? }
