@@ -801,6 +801,9 @@ def tortura_events
     }), done])
   ev[CELL_T] = event(CELL_T, "Puerta de celda", *TP["cell_door"], [page(graphic: "door_cell", dir: 2, list: cmds { se "MGS doorbuzz"; say "Está cerrada con llave." }),
                                                          page(graphic: "door_cell", dir: 8, switch: SW_CELL_DOOR, through: true)])
+  # el catre de la celda: punto de descanso (docs/descansos.md; sin Vial extra), pero solo con el equipo recuperado (sin el, Snake no descansa)
+  rest = cmds { if_else("MGGear.taken?", proc { whisper "Snake", "Ahora no es momento de descansar... Primero, mi equipo." }, proc { script "MGVial.rest" }) }
+  [10, 11].each_with_index { |id, k| ev[id] = event(id, "Catre", TP["cot"][0] + k, TP["cot"][1], [page(list: rest)]) }
   ev
 end
 def ev_(id) = "$game_map.events[#{id}]"
