@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: la huida en jeep por el tunel (MGS1, cap. 26; el mapa 132, tools/escape.rb) y los creditos.
 #   MGJeep.ride(ev, [[charset, :gunner/:driver], ...]) -> encima del jeep (el evento ev, $jeep), los charsets que se le digan, en sus
 #                     asientos (los de tools/jeep_sprite.py: SEATS), de cuerpo entero, y encima de ellos lo del jeep que les tapa
-#                     (jeep_delante: la ametralladora y el aro del volante); MGJeep.clear, se bajan
+#                     (jeep_delante: la ametralladora, los respaldos y el asiento con el volante); MGJeep.clear, se bajan
 #   MGEscape.drive(ev, y, secs) -> el jeep va solo por el tunel hasta la fila y, con la camara detras
 #   MGEscape.chase(jeep, liquid) -> la persecucion de Liquid (el minijuego): tres carriles, el tramo que se repite sin costuras (LOOP);
 #                     Liquid detras, en su carril, avisa con un fogonazo y dispara por el; las cajas caidas, por esquivar. Se gana
