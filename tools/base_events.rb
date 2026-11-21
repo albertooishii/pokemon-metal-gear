@@ -171,6 +171,8 @@ def base_arriba_events
   (p1x, p1y), (p2x, _), (p3x, _) = c["pal_use"]
   ev[LIQUID_C] = event(LIQUID_C, "Liquid", p3x - 1, p1y + 1, [page(graphic: "liquid", dir: 4), page(switch: SW_PAL_BACK)])
   ev[OCELOT_C] = event(OCELOT_C, "Ocelot", p1x, p1y + 1, [page(graphic: "ocelot_sin_mano", dir: 6), page(switch: SW_PAL_BACK)])
+  # las tres terminales PAL, en la mesa (de pie delante, mirando arriba): la llave, en orden y con su forma (pal.rb)
+  c["pal_use"].each_with_index { |(x, y), i| ev[32 + i] = event(32 + i, "Terminal", x, y - 1, [page(list: cmds { script "MGPal.terminal(#{i})" })]) }
   # MGS1, cap. 23 (el guion en castellano y las llamadas de cd1_radio.txt, resumidos): en el rellano de la puerta, Snake escucha a Liquid y
   # Ocelot; Otacon le explica la llave; Ocelot le ve y dispara: la llave cae al foso de la planta baja (alli se la lleva un Raticate). La
   # puerta se cierra, Liquid se rie de el tras el cristal y salta la alarma: vienen los soldados de la zona

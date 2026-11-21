@@ -51,8 +51,10 @@ module MGPop
       if !spr
         @vp ||= Viewport.new(0, 0, Graphics.width, Graphics.height).tap { |v| v.z = 5050 }   # (sobre el mapa, bajo los avisos y los textos)
         spr = pop[3] = Sprite.new(@vp); spr.bitmap = Bitmap.new(160, 32); pbSetSystemFont(spr.bitmap)
-        pbDrawTextPositions(spr.bitmap, [[text, 80, 2, :center, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
-        spr.ox = 80; spr.oy = 32
+        w = [160, spr.bitmap.text_size(text).width + 8].max                # (lo que ocupe la frase)
+        (spr.bitmap.dispose; spr.bitmap = Bitmap.new(w, 32); pbSetSystemFont(spr.bitmap)) if w > 160
+        pbDrawTextPositions(spr.bitmap, [[text, w / 2, 2, :center, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
+        spr.ox = w / 2; spr.oy = 32
       end
       spr.x = ch.screen_x; spr.y = ch.screen_y - 60 - (RISE * k).round
       spr.opacity = 255 * [(1 - k) * 4, 1].min                          # (se va en el ultimo cuarto)

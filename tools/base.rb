@@ -10,7 +10,8 @@ build_blocks_map(json: "work/blocks/base_medio_blocks.json", tileset_id: 71, map
 build_blocks_map(json: "work/blocks/base_arriba_blocks.json", tileset_id: 72, map_id: BASE_ARRIBA, name: "REX Catwalks", bgm: "Muelle", events: base_arriba_events,
                  switches: { SW_BASE_OTACON3 => "Base: Otacon, la del Railgun", SW_BASE_CAMS_OFF => "Base: camaras de la sala de control, apagadas",
                              SW_CTRL_SHUT => "Base: puerta de la sala de control, cerrada", SW_CTRL_SCENE => "Base: Liquid y Ocelot en la sala de control",
-                             SW_PAL_BACK => "Base: llave PAL, recuperada del Raticate" })
+                             SW_PAL_BACK => "Base: llave PAL, recuperada del Raticate", 256 => "Base: código PAL 1 (ambiente)",
+                             257 => "Base: código PAL 2 (frío)", 258 => "Base: código PAL 3 (calor)" })
 b = BP["base"]
 save_bridges(BASE, { upper: b["upper"], arrive: [], top: b["top"], bottom: b["bottom"] })
 # la union sin carga: el borde de arriba del pasillo con el de abajo de la base, en la columna de su boca

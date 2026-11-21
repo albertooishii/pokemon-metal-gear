@@ -403,7 +403,36 @@ module MGPause
                  "Snake: Tienes razón..."],
       otacon: ["De la Dra. Naomi no sé nada, así que poco te puedo decir...",
                "Pero eso mejor déjaselo al Coronel. ¿No deberías ir ya a la Sala de Control?"] }]]
-  STORY_CALLS = NAOMI_CALLS + HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
+  # La Llave PAL, desde que se recupera hasta la tercera terminal (MGS1, cd1_radio.txt, resumido; pal.rb): segun la terminal que toca y
+  # la forma que tiene la llave. Delante de las de Naomi
+  PAL_IC = ["Se trata de una llave IC. Sus clavijas y su cuerpo están hechos de una aleación maleable de memoria.",
+            "Si no cambia a la forma correcta, la terminal de la Sala de Control no la reconocerá."]
+  def self.pal_at?(i, f) = $game_switches[MGPal::SW_BACK] && (i.zero? || $game_switches[MGPal::SW_DONE[i - 1]]) && !$game_switches[MGPal::SW_DONE[i]] &&
+                           (f == true || (f == :other) == (MGPal.form != MGPal::FORMS[i]))
+  PAL_CALLS = [
+    [-> { pal_at?(0, :other) }, {
+      otacon: ["Snake, la llave ha cambiado de forma. ¡Debes devolverla a la temperatura de la sala!"] + PAL_IC,
+      campbell: ["Snake, la llave ha cambiado de forma. Eso no es bueno. Cámbiela otra vez."] }],
+    [-> { pal_at?(0, true) }, {
+      otacon: ["¿Has encontrado la llave? Primero va la llave a temperatura de la sala. Métela en la terminal de la izquierda."],
+      campbell: ["Ya tiene la llave... bien. Ahora vuelva a la Sala de Control y use la llave para reintroducir los códigos PAL.", "¡Evite el lanzamiento!"] }],
+    [-> { pal_at?(1, :other) }, {
+      otacon: PAL_IC + ["Y ahora tienes que enfriar la llave.", "Snake: ¿Y dónde debería hacerlo?", "Esto es Alaska. Sal afuera, hace frío en todas partes.",
+                        "Pero estás cerca del almacén donde te enfrentaste a Raven, ¿no? Está en pleno permafrost y no tiene calefacción."],
+      campbell: ["Tiene que bajar la temperatura de esa llave. ¡Busque un lugar frío!"] }],
+    [-> { pal_at?(1, true) }, {
+      otacon: ["Parece que has cambiado bien la forma de la llave. Métela en la terminal de en medio de la Sala de Control.",
+               "Antes de que vuelva a su forma original."],
+      campbell: ["Bien. La llave ha cambiado de forma. ¡Vaya rápido a la Sala de Control, Snake!"] }],
+    [-> { pal_at?(2, :other) }, {
+      otacon: PAL_IC + ["¿Algún sitio caliente? ¿Qué tal el alto horno?",
+                        "El problema es que, si al volver pasas por un sitio frío, la llave podría cambiar otra vez de forma. Tienes que volver deprisa."],
+      campbell: ["Snake, ¿qué está haciendo? Tiene que calentar la llave. Busque un lugar caliente."] }],
+    [-> { pal_at?(2, true) }, {
+      otacon: ["Parece que has cambiado bien la forma. La última va en la terminal de la derecha de la Sala de Control.",
+               "Pero cuidado: si estás mucho tiempo en un sitio frío, volverá a su forma original. Date prisa."],
+      campbell: ["Bien. La llave ha cambiado de forma. ¡Vaya rápido a la Sala de Control, Snake!"] }]]
+  STORY_CALLS = PAL_CALLS + NAOMI_CALLS + HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
     [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja

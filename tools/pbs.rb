@@ -923,6 +923,22 @@ wr("items.txt", add(items, <<~T))
   Flags = KeyItem
   Description = La llave que Baker le dio a Meryl. Es una de las tres que hacen falta para anular el código de lanzamiento de las cabezas nucleares.
   #-------------------------------
+  [PALKEY_COLD]
+  Name = Llave PAL fría
+  NamePlural = Llaves PAL frías
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = La Llave PAL, helada: con el frío ha cambiado de forma y se ha vuelto azul. Si se calienta, volverá a la de antes.
+  #-------------------------------
+  [PALKEY_HOT]
+  Name = Llave PAL caliente
+  NamePlural = Llaves PAL calientes
+  Pocket = 8
+  Price = 0
+  Flags = KeyItem
+  Description = La Llave PAL, al rojo: con el calor ha cambiado de forma y se ha vuelto roja. Si se enfría, volverá a la de antes.
+  #-------------------------------
   [CARDBOARDBOXB]
   Name = Caja de cartón B
   NamePlural = Cajas de cartón B
