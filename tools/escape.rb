@@ -33,16 +33,16 @@ def escape_tunel_events
   end
   partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYLFINAL, 'final')"
   checkpoint = proc do |cy, a, b, na, nb|                               # (dentro de cmds, con instance_exec)
-    script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 16, #{cy - 5}, 4); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 16, #{cy - 3}, 4)"   # (a la derecha del jeep, mirandole)
+    script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER_pesado', 16, #{cy - 5}, 4); MGScene.show(#{b}, 'trainer_GENOMESOLDIER_pesado', 16, #{cy - 3}, 4)"   # (los de asalto, a la derecha del jeep, mirandole)
     script "pbSEPlay('MGS alert')"
     say "Soldado: ¡Alto! ¡Es el intruso! ¡No saldréis de aquí!"
     if_else("!$game_switches[#{SW_SUBMIT}]", proc { say "Meryl: ¡Bajemos! ¡Acabemos con ellos!" }, proc { say "Otacon: ¡Snake! ¡Los lobos de Wolf me ayudarán!" })
     # saltan del jeep, los dos a la derecha, y van a por los soldados: Snake, al de arriba; su acompanante, al de abajo
     script "MGEscape.get_off($game_map.events[5], [13, #{cy - 5}, [:right] * 2, 6], [13, #{cy - 3}, [:right] * 2, 6])"
     script partner
-    script "TrainerBattle.start(:GENOMESOLDIER, '#{na}', :GENOMESOLDIER, '#{nb}')"
-    script "pbDeregisterPartner"
-    script "MGScene.down(#{a}, 'genome_down'); MGScene.down(#{b}, 'genome_down')"; wait 20
+    script "MGGenome.battle = 'pesado'; TrainerBattle.start(:GENOMESOLDIER, '#{na}', :GENOMESOLDIER, '#{nb}')"   # (en combate, tambien los de asalto)
+    script "pbDeregisterPartner; MGGenome.battle = nil"
+    script "MGScene.down(#{a}, 'genome_down_pesado'); MGScene.down(#{b}, 'genome_down_pesado')"; wait 20
     script "MGBarrier.open(#{cy})"                                    # (la barrera se abre: el paso, libre)
     script "MGEscape.get_on($game_map.events[5], [:left] * 2, [:left] * 2)"   # (vuelven al jeep y saltan a su asiento)
   end
