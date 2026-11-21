@@ -380,7 +380,6 @@ def control_room(Fm):
     R(SX0, SY0, SX1, SY1, (60, 140, 120, 170)); R(SX0, SY0, SX1, SY0 + 1, (150, 230, 210, 220))
     for k_, h_ in enumerate((5, 9, 7, 12, 8, 14, 10, 6, 11)): R(SX0 + 6 + k_ * 9, SY1 - 3 - h_, SX0 + 11 + k_ * 9, SY1 - 3, (140, 230, 200, 200))
     for k_ in range(3): R(SX1 - 34, SY0 + 5 + k_ * 5, SX1 - 6, SY0 + 6 + k_ * 5, (180, 240, 225, 200))
-    Fm.face(13, 30, 28, "glass", top=True, rows=1)
     # los cristales de los lados, de una casilla de grosor, vistos desde arriba (la tapa del muro: el cristal con sus dos cantos de acero y un
     # montante cada dos filas): empiezan arriba, sobre la cristalera (en 3/4, la tapa del muro lateral llega hasta la del de arriba), y acaban
     # en la tapa del de abajo. En el izquierdo, la puerta: la salida lateral de B/N (Floor.side_exit, como la puerta 6 del B1: la tapa se corta y
@@ -393,15 +392,23 @@ def control_room(Fm):
         for yy in range(T_ + 2 * A, B_ - 4, 2 * A): R(X0_, yy, X1_, yy + 3, "#59636d"); R(X0_, yy, X1_, yy + 1, "#8794a0")
         for k_ in range(3): R(X0_ + 5 + k_ * 2, T_ + 10 + k_ * 3, X0_ + 7 + k_ * 2, T_ + 12 + k_ * 3, "#c6dde6")   # (un reflejo)
         R(X0_, T_, X1_, T_ + 1, "#cfe2ea")                                       # (su canto de arriba, con luz)
-        Fm.block(x, 17, 1, 12)
-    for x in (13, 30): side_glass(x, 17 * A, 28 * A + 5)
+        Fm.block(x, 17, 1, 13)
+    for x in (13, 30): side_glass(x, 17 * A, 29 * A)
     R(14 * A, 19 * A, 14 * A + 3, 28 * A, (8, 12, 22, 60))                      # (su sombra en el suelo, junto al de la izquierda)
     Fm.side_exit(C_DOOR[0][0], C_DOOR[0][1], cfloor, left=True, rows=2, to=cfloor)
-    # la tapa oscura del muro, como la de la cristalera de arriba, por fuera de los cristales de los lados: con la de arriba y la de abajo,
-    # un rectangulo alrededor de toda la sala (el cristal, por dentro); solo se corta en el hueco de la puerta
-    for x, outer in ((13, 13 * A), (30, 31 * A - 6)):
-        for T_, B_ in (((17 * A, 22 * A), (24 * A, 28 * A + 5)) if x == 13 else ((17 * A, 28 * A + 5),)):
-            R(outer, T_, outer + 6, B_, CAP); R(outer + (5 if x == 13 else 0), T_, outer + (6 if x == 13 else 1), B_, CAP_EDGE)
+    # el cristal de abajo: el cristal arriba (por dentro) y la tapa oscura abajo (por fuera), al reves que el de arriba
+    R(14 * A, 28 * A, 30 * A, 29 * A - 6, glass[:3] + (150,)); R(14 * A, 28 * A, 30 * A, 28 * A + 1, "#9cc0ce")
+    for xx in range(15 * A, 30 * A, 2 * A):
+        for k_ in range(3): R(xx + k_ * 3, 29 * A - 9 - k_ * 2, xx + k_ * 3 + 2, 29 * A - 8 - k_ * 2, "#c6dde6")   # (reflejos)
+    Fm.block(13, 28, 18, 1)
+    # la tapa oscura del muro, por fuera de los cuatro cristales (arriba, la de la cristalera; a los lados y abajo, la suya): un rectangulo
+    # continuo alrededor de toda la sala, con su canto de fuera; se pinta al final, entera, para que nada la corte en las esquinas. Solo se
+    # corta en el hueco de la puerta
+    X0_, X1_, Y0_, Y1_ = 13 * A, 31 * A, 17 * A, 29 * A
+    R(X0_, Y0_, X1_, Y0_ + 5, CAP); R(X0_, Y0_, X1_, Y0_ + 1, CAP_EDGE)                                  # arriba
+    R(X0_, Y1_ - 6, X1_, Y1_, CAP); R(X0_, Y1_ - 1, X1_, Y1_, CAP_EDGE)                                  # abajo
+    R(X1_ - 6, Y0_, X1_, Y1_, CAP); R(X1_ - 1, Y0_, X1_, Y1_, CAP_EDGE)                                  # derecha
+    for T_, B_ in ((Y0_, 22 * A), (24 * A, Y1_)): R(X0_, T_, X0_ + 6, B_, CAP); R(X0_, T_, X0_ + 1, B_, CAP_EDGE)   # izquierda
     # arriba: la consola de la esquina, las de los lados y, en medio, la mesa de las terminales PAL con sus portatiles
     Room.console(Fm, 14, 19, 2, "down"); Room.console(Fm, 16, 19, 2, "down"); Room.console(Fm, 25, 19, 4, "down", per=2)
     X0, X1, Y0, Y1 = 18 * A + 2, 25 * A - 2, 19 * A - 2, 21 * A - 3            # la mesa PAL (7 casillas: los portatiles, centrados): tablero claro y su frente
