@@ -379,7 +379,7 @@ module MGCredits
   module_function
 
   def play(meryl_ending)
-    bgm = meryl_ending ? "Muelle" : "Muelle"
+    pbBGMPlay("The Best is Yet to Come")                               # (la del final de MGS1, en los dos finales)
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_999
     bg = Sprite.new(vp); bg.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(8, 12, 18))
@@ -431,8 +431,25 @@ module MGCredits
       txt.y = (Graphics.height - (total_h * (el / dur))).round
     end
     MGFade.fade_out(white: false, secs: 0.4)
+    pbBGMFade(1.0)
+    ocelot_call(vp)
     $game_switches[MGEscape::SW_CLEARED] = true
-    pbHealAll
+    $player.heal_party
     bmp.dispose; txt.dispose; bg.bitmap.dispose; bg.dispose; vp.dispose
+  end
+
+  # tras los creditos, a negro, la llamada de Ocelot (MGS1; el guion en castellano, resumido): da cuenta al Presidente. Solo se oye a Ocelot
+  def ocelot_call(vp)
+    black = Sprite.new(vp); black.bitmap = Bitmap.new(Graphics.width, Graphics.height); black.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(0, 0, 0))
+    pbWait(1.2); pbSEPlay("MGS codec", 60); pbWait(1.0)
+    ["Sí, señor. La unidad entera ha caído... Solo esos dos siguen con vida.",
+     "¿El vector? FoxDie se activará muy pronto, tal y como estaba previsto.",
+     "Los datos de la cabeza nuclear de REX están a salvo conmigo.",
+     "No, señor. Nadie sabe quién soy en realidad. El único que lo sabía, el Jefe DARPA, ya no está.",
+     "Al final ganó el que se creía inferior... Y el otro tampoco sabe la verdad.",
+     "Nadie sabe que usted era el tercero... Solidus.",
+     "¿La mujer? Entendido. La mantendré vigilada.",
+     "Sí... Adiós, señor Presidente."].each { |l| pbMessage(_INTL("Ocelot: {1}", l)) }
+    pbWait(1.0); black.bitmap.dispose; black.dispose
   end
 end

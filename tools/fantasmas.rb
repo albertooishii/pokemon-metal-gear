@@ -43,7 +43,10 @@ GHOSTS = {                           # (solo formas basicas, sin legendarios: es
   117 => [[12, 4, :DREEPY]],         # 35 Satoshi Hirano: el montacargas, arriba: el hueco del norte, hacia abajo (cae en picado)
   119 => [[33, 18, :GOLETT]],        # 36 Motosada Mori (asesor militar): el montacargas, en medio: la pared del sur (el soldado de barro)
   120 => [[6, 1, :ROTOM]],           # 37 Kazunobu Uehara (programador): el montacargas, abajo: las luces del techo (la electricidad)
-  122 => [[23, 18, :MIMIKYU]],       # 38 So Toyota: el almacen frigorifico, el monton de contenedores del medio (escondido bajo su disfraz)
+  122 => [[23, 18, :MIMIKYU],        # 38 So Toyota: el almacen frigorifico, el monton de contenedores del medio (escondido bajo su disfraz)
+          [18, 4, :FRILLISH]],       # 39 Yutaka Negishi: el almacen frigorifico, al norte, junto a la puerta 7 (en MGS1, el chorro de agua de la
+  #                                    sala del norte: Frillish, el fantasma del agua)
+  128 => [[21, 18, :ROTOM]],         # 41 Ichiro Kutome: la sala de control de REX, la cristalera de detras de los portatiles PAL (los aparatos)
   130 => [[16, 27, :SPIRITOMB]]      # 42 Takashi Mizutani: los bidones de PELIGRO del hangar de REX (lo que no conviene destapar)
 }
 GHOST_ID0 = 240
