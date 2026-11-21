@@ -5,7 +5,7 @@
 require_relative "blocks/blocks_map"; require_relative "base_events"
 SW_HANGAR_EXIT = 259                                                 # la salida del hangar, abierta (tras Liquid)
 SW_REX_DONE, SW_LIQUID_DONE = 261, 262
-SW_LIQUID_SEEN = 220
+SW_LIQUID_SEEN, SW_SUBMIT = 220, 198
 SW_LAB_MEW = 245 unless defined?(SW_LAB_MEW)
 HRP = JSON.parse(File.read("work/blocks/hangar_rex_points.json"))
 
@@ -33,15 +33,15 @@ def hangar_rex_events
   # Gray Fox en el saliente izquierdo, Liquid encima de REX destrozado, y Mew (si SW_LAB_MEW)
   lx, ly = HRP["ledge"]
   ev[13] = event(13, "Gray Fox", lx, ly, [page(through: true)])
-  ev[14] = event(14, "Liquid", 16, 15, [page(through: true), page(graphic: "liquid", dir: 2, switch: SW_REX_DONE, on_top: true), page(switch: SW_LIQUID_DONE)])
+  ev[14] = event(14, "Liquid", 16, 15, [page(through: true), page(graphic: "liquid_sin", dir: 2, switch: SW_REX_DONE, on_top: true), page(switch: SW_LIQUID_DONE)])
   ev[15] = event(15, "Mew", 17, 17, [page(through: true, step_anime: true)])
-  # Escena 1: llegada con REX, combate (MGRex.battle) y despedida de Gray Fox
+  # Escena 1: llegada con REX y combate (Gray Fox se sacrifica dentro de MGRex.midbattle, rex.rb)
   ev[20] = event(20, "Escena: REX", 0, 0, [
     page(trigger: 3, switch: SW_REX_ARRIVED, list: cmds {
       script "$game_player.turn_up"; wait 15
       say "Liquid: ¡Bienvenido al hangar principal, hermano! Contempla el arma definitiva: Metal Gear REX."
-      say "Snake: No dejaré que la lances, Liquid."
-      say "Liquid: ¡Demasiado tarde! ¡Veamos si tus Pokémon pueden arañar siquiera su blindaje!"
+      say "Snake: No dejaré que la lances, Liquid. Todo ha acabado."
+      say "Liquid: ¿De verdad crees eso? ¡Veamos si tus Pokémon pueden arañar siquiera su blindaje!"
       if_else("MGRex.battle", proc {
         script "pbSEPlay('Explosion'); $game_screen.start_flash(Color.new(255, 255, 255, 220), 12); $game_screen.start_shake(5, 16, 20)"
         switch SW_REX_DONE, true; wait 24
@@ -52,15 +52,15 @@ def hangar_rex_events
     }),
     page(switch: SW_REX_DONE)
   ])
-  # Escena 2: Liquid sobre REX destrozado, combate final (con Mew si SW_LAB_MEW) y desbloqueo de la salida
+  # Escena 2: Liquid sin gabardina sobre REX destrozado (Les Enfants Terribles + Pentagono B-2), combate final y salida
   after_liquid = proc {
     switch SW_LIQUID_DONE, true
     script "MGScene.hide(15); pbSEPlay('Cries/MEW') if $game_switches[#{SW_LAB_MEW}]"
     script "MGVial.boss_heal"; wait 20
     say "Snake: Se acabó, Liquid..."
     script 'MGCodec.call(:otacon, "141.12")'
-    say "Otacon: ¡Snake! ¡Los bombarderos B-2 ya están de camino para arrasar Shadow Moses! ¡Tienes que salir de ahí ahora mismo!"
-    say "Otacon: ¡La puerta de la derecha lleva al túnel de escape! ¡Corre!"
+    say "Otacon: ¡Snake! Puedes usar el túnel de carga del este: hay un aparcamiento justo a tu lado."
+    say "Otacon: ¡Corre hacia la compuerta de la derecha! Yo abriré las puertas desde dentro."
     script "MGCodec.close"
     switch SW_HANGAR_EXIT, true
   }
@@ -69,9 +69,26 @@ def hangar_rex_events
     page(trigger: 3, switch: SW_REX_DONE, list: cmds {
       switch SW_LIQUID_SEEN, true
       wait 15
-      say "Liquid: ¡Maldito seas, Snake! ¡Aún no ha terminado! ¡Míranos: llevamos el mismo ADN! ¡Los dos somos hijos de Big Boss!"
-      say "Snake: ¡Liquid... no necesito tu discurso! ¡Acabemos con esto!"
-      say "Liquid: ¡Ven aquí, hermano! ¡Demuestra quién es el dominante y quién el recesivo!"
+      say "Liquid: ¿Acostándote siempre tarde, eh, Snake? No moriré mientras tú sigas con vida."
+      say "Snake: Tu gran revolución ha fracasado, Liquid. ¿Qué es lo que pretendías realmente?"
+      say "Liquid: Un mundo que honre como antaño a los guerreros como nosotros. Fue el último deseo de Big Boss."
+      say "Liquid: Fuimos creados en los años 70 con sus células: el proyecto «Les Enfants Terribles»."
+      say "Liquid: ¡Me usaron de conejillo de indias para darte a ti los genes dominantes! ¡Yo me quedé con los recesivos!"
+      say "Liquid: Los Soldados Genoma también son hermanos nuestros... y todos estamos al borde de la extinción."
+      say "Snake: ¿Por eso quieres el ADN de Big Boss?"
+      say "Liquid: Todo ser vivo nace para transmitir sus genes. Pero primero acabaré contigo... ¡y romperé la maldición de mi linaje!"
+      if_else("!$game_switches[#{SW_SUBMIT}]", proc {
+        say "Liquid: Mira ahí abajo... Tu querida Meryl aún vivía hace unas horas. ¡En cuanto acabemos decidirás su destino!"
+      }, proc {
+        say "Liquid: Ni siquiera aguantaste en la sala de torturas y dejaste morir a tu chica... ¡Patético!"
+      })
+      say "Liquid: Y casi no nos queda tiempo: ahora que Metal Gear ha caído, el Pentágono viene a borrarlo todo."
+      script 'MGCodec.call(:campbell, "140.85")'
+      say "Snake: ¡Coronel! ¿Qué intenta hacer el Pentágono?"
+      say "Campbell: El Ministro de Defensa ha tomado el control ejecutivo. Bombarderos B-2 acaban de despegar con armas nucleares para eliminar pruebas."
+      say "Campbell: Tranquilo, Snake: daré la orden de retrasar el ataque para ganar tiempo. ¡Le daré la oportunidad de escapar!"
+      script "MGCodec.close"
+      say "Liquid: ¡Ven aquí, hermano! ¡Sin pasado ni futuro, demostremos quién merece vivir!"
       if_else("$game_switches[#{SW_LAB_MEW}]", proc {
         script "pbSEPlay('Cries/MEW'); MGScene.show(15, 'Followers/MEW', 17, 17, 8)"; wait 20
         whisper "Snake", "¿Mew...?"

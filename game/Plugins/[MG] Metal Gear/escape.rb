@@ -19,6 +19,7 @@ module MGEscape
   module_function
 
   def active? = !!@running
+  def last_result = @last_result
 
   def set_subpixel(ch, tx, ty, dir = nil)
     rx = (tx * Game_Map::REAL_RES_X).round
@@ -56,7 +57,7 @@ module MGEscape
     ]
   end
 
-  def start(liquid_ev_id, partner_ev_id = nil)
+  def start(liquid_ev_id, partner_ev_id = nil, bot: nil)
     @running = true
     p = $game_player
     liq = $game_map.events[liquid_ev_id]
@@ -65,13 +66,14 @@ module MGEscape
     old_walk = p.walk_anime
     old_through = p.through
 
-    pbMessage(_INTL("Huida por el túnel: usa la cruceta (izquierda y derecha) para cambiar de carril y el botón A para disparar hacia los controles y el Jeep de Liquid."))
+    pbMessage(_INTL("Huida por el túnel: usa la cruceta (izquierda y derecha) para cambiar de carril y el botón A para disparar hacia los controles y el Jeep de Liquid.")) unless bot
 
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 95_000
     fx = Sprite.new(vp); fx.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     bars = MGBars.new
 
     loop_won = false
+    @last_result = nil
     loop do
       # Preparar o reintentar desde el arranque del tunel
       px, py = 13.0, 12.5
@@ -99,16 +101,21 @@ module MGEscape
       loop do
         Graphics.update; Input.update
         now = System.uptime
-        dt = [(now - last_t), 0.05].min
+        dt = bot ? 0.03 : [(now - last_t), 0.05].min
         last_t = now
         hurt_cd = [hurt_cd - dt, 0.0].max
         shot_cd = [shot_cd - dt, 0.0].max
         liq_cd = [liq_cd - dt, 0.0].max
 
-        # Direccion lateral del jugador
-        steer = 0
-        steer -= 1 if Input.press?(Input::LEFT)
-        steer += 1 if Input.press?(Input::RIGHT)
+        # Direccion lateral del jugador (o del bot en pruebas)
+        steer, shoot = 0, false
+        if bot
+          steer, shoot = bot.call(px: px, py: py, lx: lx, ly: ly, phase: phase)
+        else
+          steer -= 1 if Input.press?(Input::LEFT)
+          steer += 1 if Input.press?(Input::RIGHT)
+          shoot = Input.trigger?(Input::USE) || Input.press?(Input::USE)
+        end
         px += steer * 5.2 * dt
         px = px.clamp(ROAD_X_MIN, ROAD_X_MAX)
         p_dir = steer < 0 ? 4 : steer > 0 ? 6 : 2
@@ -193,7 +200,7 @@ module MGEscape
           set_subpixel(liq, lx, ly, l_dir)
 
           if liq_cd <= 0
-            liq_cd = phase == :loop_b ? 0.65 : 0.9
+            liq_cd = phase == :loop_b ? 0.85 : 1.1
             bullets << [lx, ly + 0.8, (px - lx) * 0.35, speed + 7.5, false]
             pbSEPlay("MGS disparo", 65, 90)
           end
@@ -203,7 +210,7 @@ module MGEscape
         end
 
         # Disparo del jugador con Boton A
-        if (Input.trigger?(Input::USE) || Input.press?(Input::USE)) && shot_cd <= 0
+        if shoot && shot_cd <= 0
           shot_cd = 0.16
           pbSEPlay("MGS disparo", 75, 115)
           if phase == :cp1 || phase == :cp2
@@ -237,7 +244,7 @@ module MGEscape
           if !b[4] && (b[0] - px).abs < 0.75 && (b[1] - py).abs < 0.75
             b[4] = :hit
             if hurt_cd <= 0
-              jeep_hp -= 10; hurt_cd = 0.45
+              jeep_hp -= 8; hurt_cd = 0.5
               pbSEPlay("Battle damage normal", 80); $game_screen.start_shake(3, 12, 8)
             end
           end
@@ -276,22 +283,27 @@ module MGEscape
       if ret == :lost
         bars.hide
         pbSEPlay("Explosion", 90); $game_screen.start_flash(Color.new(255, 140, 80, 220), 14)
+        @last_result = { won: false, hp: jeep_hp }
+        break if bot
         pbMessage(_INTL("El Jeep ha quedado destrozado... ¡Inténtalo de nuevo!"))
         next
       end
 
+      @last_result = { won: true, hp: jeep_hp }
       loop_won = true
       break
     end
 
     bars.hide
     fx.bitmap.dispose; fx.dispose; vp.dispose
-    pbSEPlay("Explosion", 90)
-    $game_screen.start_shake(6, 20, 25)
-    MGFade.fade_out(white: true, secs: 0.45)
+    if !bot && loop_won
+      pbSEPlay("Explosion", 90)
+      $game_screen.start_shake(6, 20, 25)
+      MGFade.fade_out(white: true, secs: 0.45)
+    end
     p.character_name = old_char; p.instance_variable_set(:@step_anime, old_step); p.walk_anime = old_walk; p.through = old_through
     liq.erase
-    $game_switches[SW_DONE] = true
+    $game_switches[SW_DONE] = true if loop_won
     loop_won
   ensure
     @running = false
