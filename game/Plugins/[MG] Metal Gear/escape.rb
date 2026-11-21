@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: la huida en jeep por el tunel (MGS1, cap. 26; el mapa 132, tools/escape.rb) y los creditos.
 #   MGJeep.ride(ev, [[charset, :gunner/:driver], ...]) -> encima del jeep (el evento ev, $jeep), los charsets que se le digan, en sus
 #                     asientos (los de tools/jeep_sprite.py: SEATS), de cuerpo entero, y encima de ellos lo del jeep que les tapa
-#                     (jeep_delante: la ametralladora y el salpicadero); MGJeep.clear, se bajan
+#                     (jeep_delante: la ametralladora y el volante); MGJeep.clear, se bajan
 #   MGEscape.drive(ev, y, secs) -> el jeep va solo por el tunel hasta la fila y, con la camara detras
 #   MGEscape.chase(jeep, liquid) -> la persecucion de Liquid (el minijuego): tres carriles, el tramo que se repite sin costuras (LOOP);
 #                     Liquid detras, en su carril, avisa con un fogonazo y dispara por el; las cajas caidas, por esquivar. Se gana
@@ -12,9 +12,9 @@
 #===============================================================================
 module MGJeep
   FW, FH = 128, 160                                                    # (el fotograma del jeep: tools/jeep_sprite.py)
-  SEATS = { gunner: [63, 52, 3], driver: [89, 102, 0] }               # asiento: x (el centro de su silueta), y (los pies), en px del
+  SEATS = { gunner: [63, 66, 3], driver: [87, 102, 0] }               # asiento: x (el centro de su silueta), y (los pies), en px del
   module_function                                                      #   fotograma, y fila del charset (3: de espaldas, mirando atras; 0: de
-                                                                       #   frente). Snake, de pie en la caja; el conductor, sentado
+                                                                       #   frente). Snake, de pie en el pasillo; el conductor, sentado
 
   def ride(ev, list)
     clear(ev)
