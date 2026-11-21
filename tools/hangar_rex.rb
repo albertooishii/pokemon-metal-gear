@@ -45,10 +45,9 @@ def hangar_rex_events
       if_else("MGRex.battle", proc {
         script "pbSEPlay('Explosion'); $game_screen.start_flash(Color.new(255, 255, 255, 220), 12); $game_screen.start_shake(5, 16, 20)"
         switch SW_REX_DONE, true; wait 24
-        script "MGScene.show(13, 'ninja', #{lx}, #{ly}, 6); pbSEPlay('MGS alert'); $game_player.turn_left"; wait 16
-        say "Ninja: ¡Snake...! ¡No soy ningún instrumento del gobierno ni de nadie!"
-        say "Ninja: Acorralado, un zorro es más peligroso que un chacal... ¡Adiós, Snake!"
-        script "MGScene.hide(13); $game_player.turn_up; MGVial.boss_heal"; wait 15
+        script "$game_player.turn_left"; wait 20                       # (Gray Fox murio en el combate, aplastado por REX: rex.rb)
+        whisper "Snake", "Fox... Descansa en paz, amigo."
+        script "$game_player.turn_up; MGVial.boss_heal"; wait 15
       }, proc { wait 10 })
     }),
     page(switch: SW_REX_DONE)

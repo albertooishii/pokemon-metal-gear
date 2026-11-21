@@ -2,9 +2,9 @@
 # Pokemon Metal Gear: el combate contra Metal Gear REX (MGS1, cap. 23). Un jefe maquina (jefe_maquina.rb): la especie REX de tools/pbs.rb,
 # un andador nuestro (docs/diseno_pendiente.md; su sprite, tools/rex_combate.py), 3 de tus Pokemon contra el. Por su cuenta usa el canon de
 # railes (Electrocanon), los misiles (Bomba Iman), los pisotones (Terremoto) y los canones de la cabina (Foco Resplandor).
-# Las dos fases del guion: a media vida el radar salta en pedazos y REX se queda ciego; Liquid abre la cabina para ver (MGS1: "sin el radar
-# esta completamente ciego") y desde ahi pega mas fuerte pero falla mas (Ataque y Ataque Especial +1, Precision -1). Sin ayudas: el texto
-# cuenta lo que pasa, no que hacer.
+# Las fases del guion: a media vida aparece Gray Fox y parte el radar; REX se queda ciego y Liquid abre la cabina para ver (MGS1: "sin el
+# radar esta completamente ciego"), y desde ahi pega mas fuerte pero falla mas (Ataque y Ataque Especial +1, Precision -1). A un cuarto de vida,
+# REX aplasta a Gray Fox (sus ultimas palabras, resumidas del guion). Sin ayudas: el texto cuenta lo que pasa, no que hacer.
 #   MGRex.battle -> true si se gana (el evento de la batalla, con su escena: la sala del hangar, por hacer)
 #===============================================================================
 module MGRex
@@ -51,10 +51,21 @@ module MGRex
     when "RoundStartCommand_1_foe"
       battle.disablePokeBalls = true
     when "TurnStart_foe"
-      return if rex.fainted? || st[:blind] || rex.hp > rex.totalhp / 2
+      return if rex.fainted?
+      if !st[:fox_down] && st[:blind] && rex.hp <= rex.totalhp / 4         # (MGS1: REX arrincona a Gray Fox contra la pared y lo aplasta)
+        st[:fox_down] = true
+        say(battle, _INTL("¡Metal Gear REX arrincona a Gray Fox contra la pared y lo aplasta con su pata!"))
+        say(battle, _INTL("Ninja: Snake... no somos herramientas de nadie. Luchamos... y vivimos a nuestra manera."))
+        say(battle, _INTL("Ninja: Dile a Naomi... que se olvide de mí. Que viva su vida..."))
+        say(battle, _INTL("Snake: ¡¡Fox!!"))
+        return
+      end
+      return if st[:blind] || rex.hp > rex.totalhp / 2
       st[:blind] = true
+      say(battle, _INTL("¡Un ninja salta desde el saliente del muro! ¡Es Gray Fox!"))
+      say(battle, _INTL("Ninja: Snake, el radar es sus ojos. ¡Yo me encargo!"))
       battle.pbCommonAnimation("StatDown", rex)
-      say(battle, _INTL("¡El radar de Metal Gear REX salta en pedazos!"))
+      say(battle, _INTL("¡Gray Fox parte el radar de Metal Gear REX en pedazos!"))
       say(battle, _INTL("Sin el radar, REX está ciego: Liquid abre la cabina para ver con sus propios ojos."))
       rex.stages[:ATTACK] = [rex.stages[:ATTACK] + 1, 6].min
       rex.stages[:SPECIAL_ATTACK] = [rex.stages[:SPECIAL_ATTACK] + 1, 6].min

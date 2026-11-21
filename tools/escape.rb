@@ -86,8 +86,8 @@ def escape_salida_events
       script "pbSEPlay('MGS alert'); e = $game_map.events[3]; e.move_left; e.move_left"; wait 24
       say "Liquid: ¡Snake...! ¡Aún no hemos acabado...!"
       script "pbSEPlay('Battle damage super'); $game_screen.start_shake(2, 10, 12)"; wait 18
-      say "Liquid: ¿F... Fox...?"
-      say "Snake: ...Die."
+      say "Liquid: ¡Ngh...! Fox... Die..."                                  # (MGS1: el virus le alcanza a el tambien; lo dice Liquid)
+      whisper "Snake", "FoxDie..."
       script "pbSEPlay('MGS alert'); $game_map.events[3].erase"
       switch SW_LIQUID_FOXDIE, true
       wait 24

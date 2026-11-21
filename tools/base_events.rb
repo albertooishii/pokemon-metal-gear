@@ -82,17 +82,6 @@ def base_events
   b["ladder"].each_with_index do |(x, y), i|                         # la escalerilla del muro del fondo: sube al nivel medio, al final del brazo
     ev[11 + i] = event(11 + i, "Escalerilla", x, y - 1, [page(list: cmds { script "MGLadder.climb"; transfer BASE_MEDIO, *la, 8 })])
   end
-  # tras meter los 3 codigos PAL (SW_PAL3), al acercarse a la plataforma de REX, Liquid la sube hasta el Hangar principal (mapa 130)
-  ev[35] = zone_call(35, "Subida a REX", "$game_switches[#{SW_PAL3}] && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.y.between?(13, 15) && $game_player.x.between?(18, 25)", cmds {
-    script "$game_player.turn_up"; wait 10
-    script "pbSEPlay('MGS alert')"
-    say "Liquid: ¡Por fin llegas, hermano! ¿Lo oyes? Metal Gear ya está despierto."
-    say "Snake: ¡Liquid!"
-    say "Liquid: Subamos al hangar principal. Allí decidiremos de una vez por todas quién es el verdadero heredero de Big Boss."
-    script "pbSEPlay('Door exit'); $game_screen.start_shake(3, 14, 30)"; wait 30
-    switch SW_REX_ARRIVED, true; self_switch "A", true
-    transfer HANGAR_REX, 16, 18, 8
-  })
   ev
 end
 
@@ -229,6 +218,34 @@ def base_arriba_events
     whisper "Snake", "Liquid... Tiene que estar con Metal Gear."
     self_switch "A", true
   }), page(self_sw: "A")])
+  # MGS1, cap. 24 (el guion en castellano, resumido): tras el gas, Liquid espera en el paso por encima de REX, junto a su cabeza. La conversacion
+  # (Miller, FoxDie, Naomi, los gemelos; y Mewtwo, la otra copia que nadie queria), salta a la cabina y REX despierta: Snake salta a la
+  # plataforma, que sube con REX al hangar (mapa 130)
+  gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'A']]"
+  ev[36] = event(36, "Liquid", cx + 2, cy, [page, page(graphic: "liquid", dir: 4, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
+  ev[37] = zone_call(37, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.y.between?(#{cy}, #{cy + 1}) && $game_player.x.between?(#{cx - 5}, #{cx + 5})", cmds {
+    script "p = $game_player; p.direction = p.x < #{cx + 2} ? 6 : 4"; wait 10
+    say "Snake: ¡¡Liquid!!"
+    say "Liquid: Hermano... ¿Me prefieres con la voz de Máster Miller?"
+    say "Snake: ¿Por qué te hiciste pasar por él?"
+    say "Liquid: Para manejarte mejor. Aunque en el Pentágono hacen lo mismo contigo: obedeces sin preguntar. Ya no eres un guerrero, Snake: eres un peón."
+    say "Liquid: Rescatar a los rehenes, parar el lanzamiento... todo era una tapadera. Te mandaron aquí como portador de FoxDie: para matarnos a todos y recuperar Metal Gear intacto."
+    say "Snake: ¿FoxDie...? ¿Naomi trabajaba para ellos?"
+    say "Liquid: Eso creían. Pero alteró el programa antes de la misión, y nadie sabe cómo ni por qué."
+    say "Liquid: A Ocelot y a mí no nos ha matado. Y si a ti tampoco, a mí no me preocupa: tenemos los mismos genes."
+    say "Snake: Somos gemelos..."
+    say "Liquid: Les Enfants Terribles. A ti te dieron los genes dominantes del viejo; a mí, los recesivos. Yo solo existo para que tú fueras el mejor."
+    say "Liquid: Como ese Mewtwo del laboratorio: la copia que nadie quería. Él y yo nos entendemos."
+    say "Liquid: Pero hoy voy a superar a nuestro padre... ¡y a ti!"
+    move 36, [[:jump, 0, 2]]; wait 16
+    script "MGScene.hide(36); pbSEPlay('Door exit'); $game_screen.start_shake(4, 14, 30)"; wait 30
+    script "pbSEPlay('MGS alert'); $game_screen.start_flash(Color.new(255, 80, 60, 120), 10)"
+    whisper "Snake", "¡Metal Gear se mueve...!"
+    say "Snake salta a la plataforma, a los pies de REX, que sube hacia el hangar..."
+    script "$game_screen.start_shake(3, 10, 60)"
+    switch SW_REX_ARRIVED, true
+    transfer HANGAR_REX, 16, 18, 8
+  })
   # MGS1, cap. 23 (el guion en castellano y las llamadas de cd1_radio.txt, resumidos): en el rellano de la puerta, Snake escucha a Liquid y
   # Ocelot; Otacon le explica la llave; Ocelot le ve y dispara: la llave cae al foso de la planta baja (alli se la lleva un Raticate). La
   # puerta se cierra, Liquid se rie de el tras el cristal y salta la alarma: vienen los soldados de la zona
