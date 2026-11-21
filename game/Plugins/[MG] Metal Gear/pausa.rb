@@ -431,7 +431,11 @@ module MGPause
     [-> { pal_at?(2, true) }, {
       otacon: ["Parece que has cambiado bien la forma. La última va en la terminal de la derecha de la Sala de Control.",
                "Pero cuidado: si estás mucho tiempo en un sitio frío, volverá a su forma original. Date prisa."],
-      campbell: ["Bien. La llave ha cambiado de forma. ¡Vaya rápido a la Sala de Control, Snake!"] }]]
+      campbell: ["Bien. La llave ha cambiado de forma. ¡Vaya rápido a la Sala de Control, Snake!"] }],
+    [-> { $game_switches[MGPal::SW_DONE[2]] }, {                       # tras la tercera: Miller era Liquid (base_events.rb)
+      otacon: ["Snake, Metal Gear ya está listo para lanzar. Si Liquid se mete en él, nadie podrá pararle. ¡Tienes que detenerle!"],
+      campbell: ["Snake, lo siento... No supe ver que Máster no era él. Detenga a Liquid antes de que lance la cabeza nuclear."],
+      miller: ["Liquid: Ven a buscarme, hermano. Estoy muy cerca."] }]]
   STORY_CALLS = PAL_CALLS + NAOMI_CALLS + HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)

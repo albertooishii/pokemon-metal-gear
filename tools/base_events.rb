@@ -12,6 +12,7 @@ BASE_PASILLO, BASE, BASE_MEDIO, BASE_ARRIBA = 125, 126, 127, 128
 SW_BASE_CAMS_OFF = 252                                               # (las camaras del nivel de arriba, apagadas: sus tres soldados, vencidos)
 SW_CTRL_SHUT = 253                                                   # (la puerta de la sala de control, cerrada: la escena de Liquid y Ocelot)
 SW_CTRL_SCENE, SW_PAL_BACK = 254, 255                                # (la escena de la sala de control, vista; la llave PAL, recuperada del Raticate)
+SW_PAL3 = 258                                                        # (la tercera terminal PAL, con su codigo: pal.rb, MGPal::SW_DONE)
 LIQUID_C, OCELOT_C = 29, 30                                          # (Liquid y Ocelot, en la sala de control)
 # los soldados de la zona de la sala de control (el autor): S1 baja por la pasarela de la izquierda y recorre la de abajo hasta la escalera de
 # la sala; S2, la de arriba a la izquierda; S3, la de junto a la cristalera grande. Las camaras los llaman (camaras.rb) y, con los tres
@@ -173,6 +174,49 @@ def base_arriba_events
   ev[OCELOT_C] = event(OCELOT_C, "Ocelot", p1x, p1y + 1, [page(graphic: "ocelot_sin_mano", dir: 6), page(switch: SW_PAL_BACK)])
   # las tres terminales PAL, en la mesa (de pie delante, mirando arriba): la llave, en orden y con su forma (pal.rb)
   c["pal_use"].each_with_index { |(x, y), i| ev[32 + i] = event(32 + i, "Terminal", x, y - 1, [page(list: cmds { script "MGPal.terminal(#{i})" })]) }
+  # MGS1, cap. 23-24 (el guion en castellano, resumido): tras la tercera, Miller llama: es Liquid. La puerta se cierra y la sala se llena de
+  # gas (con la mascara de gas puesta, Snake aguanta); Otacon entra en el sistema de seguridad y la abre. Despues, Liquid en la cabeza de REX
+  gas = [[14, 22], [15, 22], [14, 23], [15, 23]] + (19..27).flat_map { |y| [[14, y], [29, y]] }   # (la rejilla de la entrada y las de los lados)
+  ev[35] = event(35, "Sala de control: Miller", 0, 0, [page, page(trigger: 3, switch: SW_PAL3, list: cmds {
+    wait 20
+    script 'MGCodec.call(:miller, "141.80")'
+    say "Miller: Gracias, Snake. El código detonador ya está completo. Ya nada puede detener a Metal Gear."
+    say "Snake: Máster, ¿qué está pasando?"
+    say "Miller: Que ha encontrado la llave y ha activado la cabeza nuclear por nosotros. Siento haberle liado con lo de la aleación maleable de memoria."
+    say "Miller: El Jefe DARPA no soltó su código: ni Mantis pudo leerle la mente, y Ocelot se lo cargó en el interrogatorio. Sin la amenaza nuclear, la Casa Blanca nunca cedería."
+    say "Miller: Así que pensé que usted nos sería útil. Decoy Octopus se hizo pasar por el Jefe DARPA para sacarle información... pero no sobrevivió. Gracias a FoxDie."
+    say "Snake: ¿Lo planeó todo desde el principio? ¡Para que yo metiese el código!"
+    say "Miller: ¿No pensaría que había llegado tan lejos usted solo?"
+    say "Snake: ¿Quién demonios es usted?"
+    say "Miller: Cuando el mundo vea de lo que es capaz esta arma, la Casa Blanca me dará la vacuna de FoxDie. Usted es el único que no sabe nada, Snake. Pobre imbécil."
+    say "Snake: ¡¿Pero quién es usted?!"
+    say "Miller: Se lo contaré todo si viene a donde estoy. Estoy muy cerca de usted."
+    say "Campbell: ¡Snake, ese no es Máster Miller! Han encontrado su cadáver en su casa: llevaba muerto al menos tres días. Mei Ling dice que la señal sale de dentro de la base."
+    say "Snake: ¿Y quién es?"
+    say "Campbell: Snake, ha estado hablando con..."
+    say "Liquid: ...conmigo, querido hermano."
+    say "Snake: Liquid..."
+    say "Liquid: Nos has sido muy útil. ¡Ahora puedes morir!"
+    script "MGCodec.close"
+    script "pbSEPlay('MGS alert')"; se "Door exit"; move 28, CLOSE_LEAF; switch SW_CTRL_SHUT, true; wait 10
+    script "pbSEPlay('Anim/PRSFX- Poison Gas', 80); MGPal.gas(#{gas}, 2.5, 1.0, 0.75)"
+    if_else("MGO2.mask?", proc { whisper "Snake", "Gas... Menos mal que llevo puesta la máscara de gas." },
+                          proc { whisper "Snake", "¡Gas! *cof*... No aguantaré mucho..." })
+    script 'MGCodec.call(:otacon, "141.12")'
+    say "Otacon: ¡Snake! ¡Ese cristal es antibalas: no podrás romperlo con un arma normal!"
+    say "Snake: ¿Puedes abrir el cierre de seguridad?"
+    say "Otacon: Lo intentaré. ¡Aguanta un momento!"
+    script "MGCodec.close"
+    script "MGPal.gas(#{gas}, 4.0, 0.75, 0.2)"
+    script "MGGas.poison!(_INTL('El gas se ha colado en las Poké Balls.')) unless MGO2.mask?"
+    script 'MGCodec.call(:otacon, "141.12")'
+    say "Otacon: ¡Ya estoy dentro del sistema de seguridad! ¡Snake, voy a abrir la puerta!"
+    script "MGCodec.close"
+    se "Door exit"; move 28, OPEN_LEAF; switch SW_CTRL_SHUT, false
+    script "MGPal.gas_off"; wait 20
+    whisper "Snake", "Liquid... Tiene que estar con Metal Gear."
+    self_switch "A", true
+  }), page(self_sw: "A")])
   # MGS1, cap. 23 (el guion en castellano y las llamadas de cd1_radio.txt, resumidos): en el rellano de la puerta, Snake escucha a Liquid y
   # Ocelot; Otacon le explica la llave; Ocelot le ve y dispara: la llave cae al foso de la planta baja (alli se la lleva un Raticate). La
   # puerta se cierra, Liquid se rie de el tras el cristal y salta la alarma: vienen los soldados de la zona

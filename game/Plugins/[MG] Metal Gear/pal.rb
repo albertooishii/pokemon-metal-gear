@@ -41,6 +41,26 @@ module MGPal
     pbSEPlay("MGS item equip"); MGPop.say($game_player, SAY[to])
   end
 
+  # la sala de control llenandose de gas (MGS1, tras la tercera terminal): el tono del gas (el del almacen, MGGas), volutas verdes que salen
+  # de la rejilla (casillas gx, gy) y la barra O2 (la del B2, MGBars) bajando de o2a a o2b en secs; con la mascara de gas puesta, no baja
+  def gas(cells, secs, o2a, o2b)
+    $game_screen.start_tone_change(MGGas::TONE, 40) if o2a >= 1
+    @bars ||= MGBars.new; nxt = 0
+    mask = MGO2.mask?
+    MGLab.tween(secs) do |k|
+      @bars.show([["O2", mask ? 1 : o2a + ((o2b - o2a) * k), 120, Color.new(80, 170, 230)]])
+      next if System.uptime < nxt
+      nxt = System.uptime + 0.12
+      gx, gy = cells.sample
+      MGPuffs.add((gx * 32) + rand(4..28), (gy * 32) + rand(8..24), rise: 26, life: 2.2, drift: rand(-14..14), color: Color.new(150, 190, 110, 150))
+    end
+  end
+
+  def gas_off
+    @bars&.hide; @bars = nil
+    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 30)
+  end
+
   def terminal(i)
     pbSEPlay("PC open")
     if done?(i)

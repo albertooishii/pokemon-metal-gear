@@ -7,7 +7,7 @@
 # :noise (Garganta Profunda, "Voz:"; y "Soldado:", las interferencias cuando a Meryl la descubren hablando): sin cara, solo ruido blanco que se mueve.
 #===============================================================================
 module MGCodec
-  SPEAKERS = { "Campbell" => :campbell, "Coronel" => :campbell, "Mei Ling" => :meiling, "Naomi" => :naomi, "Nastasha" => :nastasha, "Miller" => :miller, "Meryl" => :meryl, "Otacon" => :otacon, "Voz" => :noise, "Soldado" => :noise, "Wolf" => :wolf }   # retrato que se ilumina
+  SPEAKERS = { "Campbell" => :campbell, "Coronel" => :campbell, "Mei Ling" => :meiling, "Naomi" => :naomi, "Nastasha" => :nastasha, "Miller" => :miller, "Meryl" => :meryl, "Otacon" => :otacon, "Voz" => :noise, "Soldado" => :noise, "Liquid" => :noise, "Wolf" => :wolf }   # retrato que se ilumina
   module_function
 
   def active? = !@sprites.nil?
