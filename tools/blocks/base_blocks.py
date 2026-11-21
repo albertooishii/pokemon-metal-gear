@@ -395,7 +395,8 @@ def control_room(Fm):
         Fm.block(x, 17, 1, 13)
     for x in (13, 30): side_glass(x, 17 * A, 29 * A)
     R(14 * A, 19 * A, 14 * A + 3, 28 * A, (8, 12, 22, 60))                      # (su sombra en el suelo, junto al de la izquierda)
-    Fm.side_exit(C_DOOR[0][0], C_DOOR[0][1], cfloor, left=True, rows=2, to=cfloor)
+    Fm.side_exit(C_DOOR[0][0], C_DOOR[0][1], cfloor, left=True, rows=2, to=cfloor, kind="glass")   # (encima del hueco, el frente del muro de
+    #                                                                             cristal, que baja de su tapa al suelo)
     # el cristal de abajo: el cristal arriba (por dentro) y la tapa oscura abajo (por fuera), al reves que el de arriba
     R(14 * A, 28 * A, 30 * A, 29 * A - 6, glass[:3] + (150,)); R(14 * A, 28 * A, 30 * A, 28 * A + 1, "#9cc0ce")
     for xx in range(15 * A, 30 * A, 2 * A):
@@ -408,7 +409,8 @@ def control_room(Fm):
     R(X0_, Y0_, X1_, Y0_ + 5, CAP); R(X0_, Y0_, X1_, Y0_ + 1, CAP_EDGE)                                  # arriba
     R(X0_, Y1_ - 6, X1_, Y1_, CAP); R(X0_, Y1_ - 1, X1_, Y1_, CAP_EDGE)                                  # abajo
     R(X1_ - 6, Y0_, X1_, Y1_, CAP); R(X1_ - 1, Y0_, X1_, Y1_, CAP_EDGE)                                  # derecha
-    for T_, B_ in ((Y0_, 22 * A), (24 * A, Y1_)): R(X0_, T_, X0_ + 6, B_, CAP); R(X0_, T_, X0_ + 1, B_, CAP_EDGE)   # izquierda
+    for T_, B_ in ((Y0_, (C_DOOR[0][1] - 2) * A), (24 * A, Y1_)): R(X0_, T_, X0_ + 6, B_, CAP); R(X0_, T_, X0_ + 1, B_, CAP_EDGE)   # izquierda
+    #                                                                             (la de arriba acaba donde empieza el frente de la puerta)
     # arriba: la consola de la esquina, las de los lados y, en medio, la mesa de las terminales PAL con sus portatiles
     Room.console(Fm, 14, 19, 2, "down"); Room.console(Fm, 16, 19, 2, "down"); Room.console(Fm, 25, 19, 4, "down", per=2)
     X0, X1, Y0, Y1 = 18 * A + 2, 25 * A - 2, 19 * A - 2, 21 * A - 3            # la mesa PAL (7 casillas: los portatiles, centrados): tablero claro y su frente

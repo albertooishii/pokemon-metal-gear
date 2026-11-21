@@ -429,8 +429,9 @@ class Floor:
     # mitad en el hueco (como en las de abajo: se sale pulsando hacia la pared desde el, sin meterse en el hueco); en la mitad de fuera
     # del hueco, el paso que se pierde en la oscuridad. Entre dos salas del mismo mapa (to: el suelo de la de al lado, que se ve y se
     # pisa por el hueco), sin felpudo. La corredera y su piloto: un evento en el hueco (la hoja, en su mitad de fuera: tools/door_side.py)
-    def side_exit(self, x, y, tex, left=False, rows=3, to=None, w=1, top=False):   # (w: el grosor del muro; con to, de una sala a otra del
-                                                                                #   mapa; top: con la tapa, en la linea de un muro que la lleva)
+    def side_exit(self, x, y, tex, left=False, rows=3, to=None, w=1, top=False, kind="steel"):   # (w: el grosor del muro; con to, de una sala a
+                                                                                #   otra del mapa; top: con la tapa, en la linea de un muro que la lleva;
+                                                                                #   kind: el del frente del muro encima del hueco, como el muro)
         from hangar_rooms import Room
         R = self.R; X0, X1 = x * A, (x + w) * A; W0 = y - rows; hole = cells(x, y, x + w - 1, y + 1); inner = x + 1 if left else x - 1
         self.d.rectangle((X0, W0 * A, X1 - 1, (y + 2) * A - 1), fill=(0, 0, 0, 0))   # (fuera la tapa del muro)
@@ -443,7 +444,7 @@ class Floor:
                 R(xx, y * A, xx + 1, (y + 2) * A, lerp("#2a3236", "#0b0e12", k / (h - 1)))
             MX0 = min(x, inner) * A + h                                             # el felpudo, mitad y mitad
             Room.mat(self, MX0, y * A + 2, MX0 + A, (y + 2) * A - 2, vertical=True)
-        self.face(x, x + w - 1, y - 1, "steel", top=top, rows=rows)                 # (con su sombra en el hueco)
+        self.face(x, x + w - 1, y - 1, kind, top=top, rows=rows)                    # (con su sombra en el hueco)
         R(X0, (y + 2) * A, X1, (y + 2) * A + 2, CAP_EDGE)                           # canto de arriba del muro de debajo
 
     # boca para entrar gateando en un muro lateral (la salida lateral de B/N, side_exit, a la altura de Snake gateando): la tapa del muro se
