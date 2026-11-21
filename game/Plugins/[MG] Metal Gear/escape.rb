@@ -127,13 +127,16 @@ module MGEscape
   def drive(ev, to_y, secs = nil)
     jeep = ev.is_a?(Integer) ? $game_map.events[ev] : ev
     x, y = pos(jeep); secs ||= (to_y - y).abs / SPEED
+    rolling(jeep, true)
     t0 = System.uptime
     loop do
       k = [(System.uptime - t0) / secs, 1].min
       place(jeep, x, y + ((to_y - y) * k), 2); camera(x, y + ((to_y - y) * k)); frame
       break if k >= 1
     end
+    rolling(jeep, false)                                               # (parado: las ruedas, quietas)
   end
+  def rolling(jeep, on) = (jeep.instance_variable_set(:@step_anime, on); jeep.instance_variable_set(:@walk_anime, false))   # (las ruedas giran)
 
   def board(jeep = $game_map.events[5])
     MGJeep.ride(jeep, [["snake_walk", :gunner], [$game_switches[198] ? "otacon" : "meryl", :driver]])
@@ -147,7 +150,8 @@ module MGEscape
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 95_000
     fx = Sprite.new(vp); fx.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     bars = MGBars.new
-    liq.instance_variable_set(:@character_name, "$jeep"); liq.instance_variable_set(:@step_anime, true); liq.through = true; liq.opacity = 255
+    liq.instance_variable_set(:@character_name, "$jeep"); liq.through = true; liq.opacity = 255
+    rolling(jeep, true); rolling(liq, true)
     board(jeep) unless MGJeep.riding?(jeep)
     MGJeep.ride(liq, [["liquid_sin", :driver]])
     won = false
