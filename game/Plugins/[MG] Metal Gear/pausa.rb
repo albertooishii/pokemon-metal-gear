@@ -372,9 +372,116 @@ module MGPause
                ["Dicen que un Murkrow vive tres veces más que un hombre, y un Honchkrow, tres veces más que un Murkrow.",
                 "Es un cuento de viejas, pero sí viven más que muchos otros Pokémon pájaro."],
                MONTA_PERMAFROST] }]]
-  # Tras Raven y la llamada de Miller (almacen_raven_events.rb): todos hablan de Naomi (MGS1, cd1_radio.txt, resumido). Delante de las
-  # demas, en cualquier mapa: lo del horno o el montacargas ya no toca. (Lo de las llaves PAL y su arresto, delante de estas al hacerlo)
+  # Tras la tercera terminal PAL (258: Miller era Liquid) y el Hangar de REX (130), hasta abrir la salida tras Liquid (259)
+  REX_CALLS = [
+    [-> { $game_switches[259] }, {
+      campbell: ["¡El peligro de lanzamiento ha terminado, Snake! Salga del hangar por la compuerta del fondo."],
+      otacon: ["¡La compuerta de salida al túnel está abierta! Corre hacia el aparcamiento para escapar de la base, Snake."],
+      nastasha: ["Lo lograste... Metal Gear ha caído. Sal de ahí antes de que pase algo peor."],
+      meiling: ["¡No te entretengas ahí dentro, Snake! ¡Sal con vida!"] }],
+    [-> { $game_map&.map_id == 130 && !$game_switches[259] }, {
+      campbell: [["¡Santo cielo! Metal Gear se mueve...",
+                  "Snake, todo depende de usted. ¡Tiene que detener a esa cosa!"],
+                 ["¡Destruya Metal Gear! ¡No queda tiempo!",
+                  "Si usted no puede, tendré que utilizar mi última opción.",
+                  "Snake: ¿Su última opción?",
+                  "Tenemos un submarino listo para lanzar un ataque nuclear sobre la base.",
+                  "Snake: ¡Qué demonios!"]],
+      otacon: [["Snake, la armadura de Rex es impenetrable. ¡No puedes dañarla con un ataque normal!",
+                "El asiento del piloto funciona como un sistema de realidad virtual precintado. ¿Ves esa placa redonda en su lado derecho?",
+                "Es su visor de radar y sensores: es como ojos, oídos y nariz todo en uno. Si consigues dañarlo lo bastante para partirlo, Rex se quedará ciego y Liquid tendrá que abrir la cabina.",
+                "Snake: ¿Se quedará ciego?",
+                "Sí, aunque entonces atacará a ciegas con más rabia y menos puntería. Aprovecha para golpearle cuando quede expuesto."],
+               ["Lo vi en los archivos secretos de Baker: Rex lleva el Railgun, un láser de electrón libre en el ombligo, misiles en las rodillas y unos pisotones capaces de hacer temblar todo el hangar.",
+                "Es un prototipo, pero llevan años probándolo en simulaciones. ¡Ten cuidado y protege a tus Pokémon!"]],
+      nastasha: ["Soy analista militar y experta en armas de alta tecnología, pero Metal Gear juega en otra liga...",
+                 "Ese visor redondo protege un grupo escaneador electrónico supersensible: radar, sensores infrarrojos y detectores de movimiento.",
+                 "Si logras destruirlo, quizá tengas una oportunidad. ¡Confía en tus Pokémon, Snake!"],
+      miller: ["Liquid: Te estoy esperando dentro de Metal Gear, querido hermano.",
+               "Liquid: ¡Veamos si tus Pokémon pueden hacerle un rasguño al arma definitiva!"],
+      meiling: [["¡No te rindas, Snake! ¡Puedes hacerlo!"],
+                ["Por favor, Snake... prométeme que volverás con vida."]] }],
+    [-> { $game_switches[258] && !$game_switches[259] }, {
+      otacon: ["Snake, Metal Gear ya está listo para lanzar. Si Liquid se mete en él, nadie podrá pararle. ¡Tienes que detenerle!",
+               "La puerta de la Sala de Control ya está abierta. ¡Corre hacia abajo y busca a Liquid!"],
+      campbell: ["Snake, lo siento... No supe ver que Máster no era él. ¡Qué está haciendo ahí quieto? Persiga a Liquid antes de que lance la cabeza nuclear."],
+      miller: ["Liquid: Ven a buscarme, hermano. Estoy muy cerca."],
+      nastasha: ["Snake, ¿qué estás haciendo? ¡Busca a Liquid!"],
+      meiling: ["Por favor, Snake... prométeme que volverás con vida."] }]
+  ]
+  # Tras Raven (236): almacen frigorifico (122), laboratorio secreto (123), llave caida al foso (254..255), pasaje (124) y base (125..128)
+  RAVEN_SIDE = {
+    nastasha: ["Parece ser que Raven lleva una fuerza tremenda en ese almacén helado.",
+               "Si te enfrentas a él de cara te hará picadillo. Mantente cubierto tras los contenedores y atácale desde los flancos o por detrás."],
+    otacon: ["La base subterránea de Metal Gear está justo al norte de ese almacén frigorífico, Snake. ¡Ten cuidado con Raven!"],
+    miller: ["Pobrecitos... Los cuervos también son criaturas vivas, y en este almacén helado vigilan cada paso que das."]
+  }
+  RAVEN_CALLS = [
+    [-> { $game_map&.map_id == 122 && !$game_switches[236] && MGRaven.active? }, RAVEN_SIDE.merge(
+      campbell: ["El cañón de su equipo y la fuerza de ese Mamoswine le harán picadillo si le ataca de frente.",
+                 "Muévase entre los contenedores para sorprenderle por los lados o por detrás con su Pokémon eléctrico."])],
+    [-> { $game_map&.map_id == 122 && !$game_switches[236] }, RAVEN_SIDE.merge(
+      campbell: ["…Snake, los terroristas ya habrán finalizado los preparativos para el lanzamiento. ¡No pierda tiempo!",
+                 "Vulcan Raven es mitad nativo americano y mitad inuit. Le criaron como a un chamán y entrenó en Rusia con las fuerzas especiales Vympel.",
+                 "No solo es fuerte: también es inteligente. Tenga cuidado ahí dentro."])]
+  ]
+  MOAT_KEY_CALLS = [
+    [-> { $game_switches[254] && !$game_switches[255] }, {
+      campbell: [["¡Encuentre la llave PAL! Cayó al canal de desagüe de abajo.",
+                  "Use el Detector de Minas: funciona como detector de metales y la posición de la llave aparecerá cerca del agua."],
+                 ["Snake, saque la llave de ese maldito Raticate. Vigile su ruta por el canal de desagüe del foso y córtale el paso."]],
+      otacon: ["¡Los terroristas han terminado de introducir los códigos!",
+               "Ahora solo se puede impedir el lanzamiento encontrando esa llave PAL en el foso de la planta baja y reintroduciendo los códigos."],
+      miller: [["Snake, saque la llave de ese maldito Raticate. Vigile su ruta por el canal y atrápelo antes de que se escape."],
+               ["Snake, el agua del foso está contaminada con residuos nucleares. Tenga cuidado ahí abajo.",
+                "Si quiere saber más sobre esos residuos, llame a Nastasha al 141.52."]],
+      nastasha: ["Snake, detecto altos niveles de radiación en la cascada y el canal de desagüe de esa base.",
+                 "No te quedes más tiempo del necesario junto al agua radiactiva. Recupera esa llave rápido."] }]
+  ]
+  LAB_SECRETO_CALLS = [
+    [-> { $game_map&.map_id == 123 && $game_switches[245] }, {
+      campbell: ["Así que ArmsTech guardaba allí al Pokémon original del que nació todo aquel experimento genético...",
+                 "Con Mew libre, al menos queda una chispa de esperanza. Ahora salga de ahí y céntrese en detener a Metal Gear, Snake."],
+      otacon: ["¿Lo liberaste del tanque? ¡Bien hecho, Snake!",
+               "Ojalá todos los proyectos secretos de ArmsTech hubieran acabado así en vez de crear armas."],
+      miller: ["Los Ditto de la sala han roto los tanques al marcharse Mew... Vaya sitio se ocultaba bajo esa cueva."],
+      nastasha: ["Experimentos genéticos sellados desde 1972 y reabiertos para el programa Genoma... Qué locura, Snake."] }],
+    [-> { $game_map&.map_id == 123 }, {
+      campbell: ["Snake: Coronel, tras esa puerta de nivel 7 hay un laboratorio secreto de ArmsTech sellado desde hace años.",
+                 "¿Un laboratorio oculto bajo la cueva? Tenga cuidado: no tengo ningún dato oficial de esas instalaciones."],
+      otacon: ["¿Un laboratorio antiguo debajo de la cueva? ArmsTech cerró varios expedientes secretos de los años setenta... Mira bien las terminales, seguro que cuentan qué hacían ahí."],
+      miller: ["Esa esclusa de aire y los tanques rotos no traen nada bueno. Si hay clones sueltos, no baje la guardia."],
+      nastasha: ["Ese proyecto es anterior incluso al programa Genoma. Ten mucho cuidado con lo que guardaran en esos tanques, Snake."] }]
+  ]
   NAOMI_CALLS = [
+    [-> { [125, 126, 127, 128].include?($game_map&.map_id) && $game_switches[236] }, {
+      campbell: [["Snake, si es por Naomi, ya me estoy ocupando. Deme un poco más de tiempo.",
+                  "Snake: ¿Dónde está?",
+                  "Sigue durmiendo.",
+                  "Snake: Primero resulta que el Jefe DARPA era un impostor y ahora Naomi... ¿Qué demonios está pasando?",
+                  "Lo siento, Snake. Un loco amenaza al mundo con un arma nuclear: eso es lo primero.",
+                  "Vaya a la Sala de Control en el tercer piso de esa base subterránea y llame al Dr. Emmerich."],
+                 ["La Sala de Control está en el tercer piso de la base subterránea, encima de Metal Gear. ¡No hay tiempo!"]],
+      otacon: [["¿Ves la escalerilla que sube por el muro junto a Metal Gear? Puedes subir por ahí hacia los pisos de arriba.",
+                "La Sala de Control está en el tercer piso. Sigo buscando los archivos secretos de Baker para darte una salida."],
+               ["De la Dra. Naomi no sé nada, así que poco te puedo decir... Eso déjaselo al Coronel y sube a la Sala de Control."]],
+      miller: [["Snake, estoy convencido: la mujer que se hace llamar Naomi es una espía. Y empiezo a pensar que Campbell también esconde algo."],
+               ["Snake, el agua del foso de esa base está contaminada con residuos nucleares.",
+                "Fueron muy descuidados al deshacerse del material radiactivo. Nastasha sabe todo sobre ello en el 141.52."]],
+      meiling: ["¿Así que Naomi se comportaba de forma extraña...? Me niego a creer que sea una espía del enemigo.",
+                "Snake: Yo tampoco quiero creerlo, pero...",
+                "No lo digas, Snake."],
+      nastasha: [["¿¡Naomi, una espía del enemigo!? ¡No puede ser!",
+                  "Snake, deja eso en manos del Coronel. Tú céntrate en detener a Metal Gear."],
+                 ["Snake, detecto niveles altos de radiación en la cascada y el foso de desagüe. Todavía no existe un programa serio de tratamiento de residuos nucleares allí."]] }],
+    [-> { $game_map&.map_id == 124 && $game_switches[236] }, {
+      campbell: [["Snake, si es por Naomi, ya me estoy ocupando. Ahora cruce ese pasaje subterráneo hasta la base de Metal Gear."],
+                 ["Al otro lado de ese pasaje de desagüe está la base subterránea. ¡Dese prisa!"]],
+      otacon: ["Ese pasaje lleva directamente a la base subterránea donde tienen a Metal Gear. Cuidado con las trampillas del suelo, Snake."],
+      miller: [["Snake, estoy convencido: la mujer que se hace llamar Naomi es una espía. No se fíe de Campbell tampoco."],
+               ["El agua de ese pasaje está contaminada con residuos nucleares y llena de Pokémon de veneno. No baje la guardia en las pasarelas."]],
+      meiling: ["¿Así que Naomi se comportaba de forma extraña...? No... no puedo creer que sea una espía."],
+      nastasha: ["Ese canal transporta aguas residuales contaminadas de la planta. Todavía hace falta un programa serio de tratamiento de residuos..."] }],
     [-> { $game_switches[236] }, {                                       # (236: Raven, vencido; MGRaven::SW_DONE)
       campbell: [["Snake, si es por Naomi, ya me estoy ocupando. Deme un poco más de tiempo.",
                   "Snake: ¿Dónde está?",
@@ -431,12 +538,8 @@ module MGPause
     [-> { pal_at?(2, true) }, {
       otacon: ["Parece que has cambiado bien la forma. La última va en la terminal de la derecha de la Sala de Control.",
                "Pero cuidado: si estás mucho tiempo en un sitio frío, volverá a su forma original. Date prisa."],
-      campbell: ["Bien. La llave ha cambiado de forma. ¡Vaya rápido a la Sala de Control, Snake!"] }],
-    [-> { $game_switches[MGPal::SW_DONE[2]] }, {                       # tras la tercera: Miller era Liquid (base_events.rb)
-      otacon: ["Snake, Metal Gear ya está listo para lanzar. Si Liquid se mete en él, nadie podrá pararle. ¡Tienes que detenerle!"],
-      campbell: ["Snake, lo siento... No supe ver que Máster no era él. Detenga a Liquid antes de que lance la cabeza nuclear."],
-      miller: ["Liquid: Ven a buscarme, hermano. Estoy muy cerca."] }]]
-  STORY_CALLS = PAL_CALLS + NAOMI_CALLS + HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
+      campbell: ["Bien. La llave ha cambiado de forma. ¡Vaya rápido a la Sala de Control, Snake!"] }]]
+  STORY_CALLS = REX_CALLS + PAL_CALLS + MOAT_KEY_CALLS + LAB_SECRETO_CALLS + NAOMI_CALLS + RAVEN_CALLS + HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
     [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja
@@ -681,13 +784,26 @@ module MGPause
            "Snake: ¿Y los Poochyena?",
            "Son crías de Mightyena. Donde hay cachorros, la manada no anda lejos. Vaya con cuidado."],
     89 => ["Esos pasillos estarán llenos de Aron, ¿verdad? Comen hierro: raíles, tornillos, lo que pillen.",
-           "Si una armería está así de llena de ellos, es que hace mucho que nadie baja ahí. Y los Magnemite y los Klink se pegan a cualquier cosa con corriente."]
+           "Si una armería está así de llena de ellos, es que hace mucho que nadie baja ahí. Y los Magnemite y los Klink se pegan a cualquier cosa con corriente."],
+    106 => ["Las antenas de la Torre B atraen a Magnemite, Voltorb y Elekid como un imán.",
+            "Y si ve algún aparato chisporroteando más de la cuenta, cuidado: a veces se cuela algún Rotom buscando corriente."],
+    108 => ["Ahí abajo no entra ni un rayo de luz: Golbat, Sneasel y algún Absol aprovechan la oscuridad para cazar.",
+            "Encienda las gafas de visión nocturna o lleve un Pokémon que aguante bien los golpes de tipo Siniestro."],
+    110 => ["Ese campo nevado es pura tundra: los Bergmite parecen témpanos y los Piloswine solo se guían por el olfato bajo la ventisca.",
+            "Cuidado con los Snom y los Rockruff entre la hierba alta; de noche hasta algún Lycanroc ronda la zona."],
+    115 => ["Junto a la lava del alto horno viven Carkol, Slugma, Torkoal y algún Numel acostumbrado al calor.",
+            "Si se cruza con un Magcargo o un Magmar, no se acerque sin un buen tipo Agua o Tierra."],
+    123 => ["Si esos tanques están rotos, los Ditto sueltos copian al primer Pokémon que les planten delante.",
+            "No dé nada por hecho contra un Ditto: en cuanto salga, tomará la forma y los movimientos de su propio Pokémon."],
+    124 => ["En esas aguas residuales radiactivas sobreviven Muk, Garbodor, Weezing y hasta algún Toxicroak y Toxapex.",
+            "Un Pokémon de tipo Tierra o Psíquico le quitará muchos problemas en las pasarelas."]
   }
   def self.miller_habitat
+    id = { 109 => 108, 126 => 124 }.fetch($game_map.map_id, $game_map.map_id)
     told = (($PokemonGlobal.mg_bags ||= {})[:miller_habitats] ||= [])
-    l = MILLER_HABITATS[$game_map.map_id] or return nil
-    return nil if told.include?($game_map.map_id)
-    told << $game_map.map_id
+    l = MILLER_HABITATS[id] or return nil
+    return nil if told.include?(id)
+    told << id
     l
   end
 
@@ -697,6 +813,14 @@ module MGPause
     when 78 then _INTL("En el hangar llevan Pokémon de tipo Lucha, Acero y Veneno. Uno de tipo Psíquico le vendrá muy bien ahí dentro.")
     when 82, 83, 87 then _INTL("En los conductos viven Pokémon salvajes; no se confíe. Y escuche a los guardias antes de bajar: sabrá qué Pokémon le esperan.")
     when 86 then _INTL("En el sótano llevan Pokémon de tipo Roca, Lucha, Eléctrico y Acero. Uno de tipo Tierra pone en apuros a casi todos.")
+    when 98, 99 then _INTL("Con los lobos y guardias de esa zona abundan el tipo Siniestro y Roca. Un Pokémon de tipo Lucha le abrirá camino rápido.")
+    when 101..109 then _INTL("En las torres y el tejado mandan el Acero, el Eléctrico y el Volador. Lleve algo eléctrico o roca para no quedarse vendido.")
+    when 110..114 then _INTL("En el campo nevado el Hielo y la ventisca castigan duro. Lleve curativos y un Pokémon de Fuego o Acero en cabeza.")
+    when 115..121 then _INTL("Entre el horno y el montacargas dominan Fuego, Roca, Acero y Volador: Agua y Eléctrico son oro puro aquí.")
+    when 122 then _INTL("En el almacén helado Raven confía en el Hielo y sus Pokémon cuervo: Fuego, Lucha y Roca golpean justo donde más duele.")
+    when 123 then _INTL("En ese laboratorio antiguo todos los clones son de tipo Normal o Psíquico. Tenga cuidado con lo que copien.")
+    when 124..128 then _INTL("Entre el pasaje y la base abundan Veneno y Acero, además de las patrullas de élite. Tierra y Fuego cubren casi todo.")
+    when 130 then _INTL("Metal Gear REX es pura coraza de Acero y descarga Eléctrica: Agua, Fuego y Tierra serán sus mejores armas en ese triple combate.")
     else _INTL("Conozca los tipos de sus Pokémon, Snake. Un mal emparejamiento le puede costar la misión.")
     end
   end
@@ -760,7 +884,20 @@ module MGPause
                 "Debilítalo antes de lanzarla: un Pokémon cansado se escapa menos."],
     VIAL: ["¡Bien hecho! Hallaste un vial. Una jeringa de primeros auxilios que cura a todo tu equipo de una vez.",
            "Se rellena en las carpas médicas: aprovecha cada una que encuentres.",
-           "En una misión larga, saber cuándo curarse es tan importante como saber luchar."]
+           "En una misión larga, saber cuándo curarse es tan importante como saber luchar."],
+    ULTRABALL: ["¡Bien hecho! Hallaste una Ultra Ball. Mucho mejor que una Poké Ball o Super Ball normal.",
+                "Resérvala para Pokémon salvajes duros o raros en las zonas profundas de la isla."],
+    CLIMBROPE: ["¿Una cuerda de escalada? Puede aguantar tu peso sin problemas.",
+                "Acércate al borde de un muro o tejado desde el que puedas descender y úsala para bajar haciendo rápel."],
+    CIGARETTES: ["¿Sigues llevando cigarrillos encima? El tabaco contiene benzopireno y te quita salud poco a poco.",
+                 "Aunque supongo que el humo puede servirte para ver rayos láser infrarrojos en los pasillos... No abuses de ellos."],
+    KETCHUP: ["¿Un bote de kétchup? Parece una broma, pero en una emergencia podría engañar incluso a un guardia poco atento.",
+              "Úsalo en el momento justo si quieres que piensen que estás inconsciente."],
+    WOLFSCARF: ["El pañuelo de Wolf... Aún conserva su olor. Los lobos de su manada lo reconocen al instante.",
+                "Si te lo pones desde el equipo, puede que los Mightyena y los lobos de la cueva no te ataquen."],
+    TIMEBOMB: ["¡Es un temporizador C4! Deshazte de ese paquete antes de que llegue a cero o te explotará encima."],
+    PALKEY: ["Esa es la llave de anulación del sistema PAL. Sus clavijas están hechas de una aleación maleable de memoria.",
+             "Cambia de forma con la temperatura: ambiente, fría o caliente. Cada terminal de la Sala de Control pide una distinta."]
   }
   RATION_LINES = ["¡Bien hecho! Hallaste una {1}. Comida concentrada de campaña: repone las fuerzas de tus Pokémon.",
                   "Úsala desde la Mochila, en combate o fuera de él.",
@@ -770,6 +907,7 @@ module MGPause
                    "Las puertas de más nivel tendrán que esperar a que encuentres otra tarjeta."]
   def self.nastasha_item_lines
     it = $PokemonGlobal&.mg_last_item or return nil
+    it = :PALKEY if %i[PALKEY_COLD PALKEY_HOT].include?(it)
     lines = NASTASHA_ITEMS[it] || (%i[POTION SUPERPOTION HYPERPOTION MAXPOTION].include?(it) && RATION_LINES) ||
             (it.to_s.start_with?("KEYCARD") && KEYCARD_LINES) or return nil
     name = GameData::Item.get(it).name
@@ -822,6 +960,13 @@ module MGPause
                         "MASA significa \"Material sin Aparecer\".",                                                                         #   la primera
                         "Y supone el que alguien esté robando material nuclear y vendiéndolo seguramente en el mercado negro."],               #   llamada y
                        NASTASHA_MALETIN]                                                                                                     #   la segunda)
+  NASTASHA_ZONE[115] = ["Ese alto horno funde acero para el armazón de la base. Las cañerías viejas sueltan vapor ardiendo de vez en cuando.",
+                        "Pasa entre los huecos cuando veas cortar el vapor o busca el camino por debajo de la rejilla."]
+  NASTASHA_ZONE[122] = ["Es un almacén frigorífico conectado al permafrost. Conserva el material sin gasto de energía.",
+                        "Con contenedores así de grandes es fácil perder la línea de tiro... o usarlos para cubrirte."]
+  NASTASHA_ZONE[124] = ["El problema de los residuos nucleares en bases militares sigue sin un programa de tratamiento serio.",
+                        "Detecto altos niveles de radiación en ese canal de aguas residuales. No te acerques al agua más de lo necesario."]
+  NASTASHA_ZONE[126] = NASTASHA_ZONE[124]
   # lo que cuenta de cada zona, una vez cada charla y por orden (una lista de lineas, o varias charlas); despues, lo habitual
   def self.nastasha_zone_lines
     z = NASTASHA_ZONE[MGTruck.place($game_map.map_id)] or return nil
@@ -836,6 +981,10 @@ module MGPause
   def self.nastasha_tip
     case $game_map.map_id
     when 77 then _INTL("Las cámaras de la fachada son inalámbricas: mandan la imagen a una sala de seguridad. Una granada chaff las deja ciegas un rato... y tu radar también, ojo.")
+    when 110..114 then _INTL("En el campo nevado los prismáticos y las gafas térmicas marcan la diferencia entre ver al tirador o caer en su mira.")
+    when 115..121 then _INTL("Si hay cámaras o puertas electrónicas por el camino, una granada chaff sigue siendo tu mejor seguro.")
+    when 124..128 then _INTL("El detector de minas sirve también para objetos metálicos como la llave si se cae, y la máscara de gas evita respirar toxinas.")
+    when 130 then _INTL("Con Metal Gear frente a ti, solo tus mejores Pokémon y las curaciones de la mochila podrán resistir su potencia.")
     else _INTL("Cada objeto tiene su momento, Snake. Una granada aturdidora a tiempo vale más que diez combates.")
     end
   end
@@ -919,6 +1068,16 @@ module MGPause
       _INTL("Baker tiene que estar en este sótano. Esos muros recién tapados con cemento son sospechosos: quizá con C4 pueda abrirse paso.")
     when 91 then _INTL("Cruce el Cañón hasta el almacén de cabezas nucleares, al norte. El Dr. Emmerich debe de estar preso allí. Cuidado con los Voltorb enterrados en la nieve.")
     when 98 then _INTL("Los Mightyena ven y huelen mejor que usted a oscuras: use las gafas de visión nocturna. Cruce la cueva; al otro lado, un pasadizo lleva a la Torre de Comunicaciones.")
+    when 99 then _INTL("Cruce el pasillo subterráneo hacia el norte para llegar a las Torres de Comunicaciones.")
+    when 100 then _INTL("Recupere su equipo en la sala de tortura antes de salir hacia las Torres de Comunicaciones.")
+    when 101..109 then _INTL("Suba por las Torres de Comunicaciones y cruce al Campo de Nieve al norte de la Torre B.")
+    when 110..114 then _INTL("Cruce el Campo de Nieve hacia la puerta norte del fondo para entrar en la zona de los altos hornos.")
+    when 115..121 then _INTL("Baje en el montacargas desde el alto horno hasta el almacén frigorífico de la base.")
+    when 122 then _INTL("Cruce el almacén frigorífico y abra la puerta norte de nivel 7 hacia la base subterránea.")
+    when 123 then _INTL("Investigue el laboratorio secreto de ArmsTech. Cuando esté listo, vuelva a la Cueva.")
+    when 124 then _INTL("Atraviese el pasaje subterráneo hasta la puerta de la base de mantenimiento de Metal Gear.")
+    when 125..128 then _INTL("Suba hasta la Sala de Control en el tercer piso de la base e introduzca los tres códigos PAL para desactivar Metal Gear.")
+    when 130 then _INTL("Detenga a Metal Gear REX y a Liquid Snake antes de que lancen la cabeza nuclear.")
     else _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.")
     end
   end
