@@ -4,6 +4,8 @@ sobre la rejilla del diseno 1 de jeep_sur: 49 x 71 px de arte, unas 3 x 4,5 casi
 work/gemini/jeep_v3/1_px.png), visto desde arriba mirando hacia abajo, sin girarlo ni reducirlo:
   - el jeep va siempre recto: solo se animan las ruedas. Filas 0 y 3 (abajo y arriba): las bandas de las cuatro ruedas avanzan (4 fotogramas);
     filas 1 y 2 (izquierda y derecha: esquivando), las de delante inclinadas (// o \\) y girando igual.
+  - el volcado del choque del final ($jeep_volcado): el mismo jeep boca abajo (variante 1 de work/gemini/jeep_volcado/, sobre la misma
+    rejilla), quieto; a los lados, en espejo.
 Los que van en el (Snake de pie tras la ametralladora; el conductor al volante) no se dibujan aqui: sus sitios, en RIDERS
 (work/blocks/jeep_riders.json).
 Uso: PYTHONPATH=tools/pilfix python3 tools/jeep_sprite.py [--install] -> work/capturas/jeep_nuevo.png (y el GIF jeep_nuevo.gif)"""
@@ -12,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 SRC = "work/gemini/jeep_v3/1_px.png"
+SRC_WRECK = "work/gemini/jeep_volcado/1_px.png"                            # (el volcado: la variante 1, elegida por el autor)
 FW, FH = 64, 80                                                                 # (el lienzo de cada fotograma, en px de arte; en el juego, x2)
 # lo que asoma de cada rueda por fuera del guardabarros: una tira (filas y0..y1; columnas: el contorno de fuera y la banda), sin sus puntas
 # redondeadas, que no se tocan. Atras, 2 columnas de banda; delante, 1
@@ -84,7 +87,21 @@ def main():
     frames[0].save("work/capturas/jeep_nuevo.gif", save_all=True, append_images=frames[1:], duration=90, loop=0)
     json.dump({"frame": [FW * 2, FH * 2], "riders": {k: [x * 2, y * 2] for k, (x, y) in riders.items()}}, open("work/blocks/jeep_riders.json", "w"))
     print("-> work/capturas/jeep_nuevo.png y .gif", riders)
+    # el volcado (el choque del final): el mismo jeep boca abajo, quieto; mirando abajo, tal cual, y a los lados, en espejo (asi los dos del
+    # choque no son iguales)
+    w = np.array(Image.open(SRC_WRECK).convert("RGBA"))
+    wreck = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
+    for r in range(4):
+        im = Image.fromarray(w if r in (0, 3) else w[:, ::-1].copy())
+        cell = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); d = ImageDraw.Draw(cell)
+        ox, oy = (FW - im.width) // 2, FH - im.height - 3
+        d.ellipse((ox + 1, oy + im.height - 8, ox + im.width - 1, oy + im.height + 3), fill=(24, 34, 58, 70))   # (su sombra en la nieve)
+        cell.alpha_composite(im, (ox, oy))
+        for c in range(4): wreck.alpha_composite(cell, (c * FW, r * FH))
+    pv = Image.new("RGBA", (FW * 2, FH), (226, 232, 240, 255)); pv.alpha_composite(wreck.crop((0, 0, FW, FH)), (0, 0))
+    pv.alpha_composite(wreck.crop((0, FH, FW, FH * 2)), (FW, 0)); pv.resize((pv.width * 3, pv.height * 3), Image.NEAREST).save("work/capturas/jeep_volcado.png")
     if "--install" in sys.argv:
+        wreck.resize((wreck.width * 2, wreck.height * 2), Image.NEAREST).save("game/Graphics/Characters/$jeep_volcado.png")
         sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save("game/Graphics/Characters/$jeep.png")
         print("-> game/Graphics/Characters/$jeep.png")
 

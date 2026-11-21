@@ -353,6 +353,7 @@ ER(SX + 25, SY + 11, SX + 38, SY + 16, "#2e353b")   # asiento oscuro
 ER(SX + 14, SY + 14, SX + 17, SY + 16, "#d9c87a")   # faro delantero
 E.blocked |= cells(18, 29, 20, 30)
 
+E.blocked |= cells(5, 11, 7, 12) | cells(16, 11, 18, 12)                     # (los dos jeeps volcados del choque, en la cornisa: su sitio)
 EWALK = GROUND - E.blocked
 seen, todo = set(), [(13, 10)]                                                  # (de la cornisa del choque se baja andando a la llanura)
 while todo:
@@ -368,7 +369,7 @@ json.dump({
         "arrive": [1, 8], "jeep_parked": [14, 7], "jeep_chase": [13, 14],
         "cp1": 22, "cp2": 36, "loop_a": [42, 54], "loop_b": [65, 77], "exit": [13, 94]
     },
-    "salida": {"arrive": [13, 10], "jeep_player": [11, 9], "jeep_liquid": [16, 9], "liquid": [15, 10],
+    "salida": {"arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],
                "plain": [13, 28], "snowmobile": [19, 30]}
 }, open(OUT + "escape_points.json", "w"))
 print(f"escape_tunel: {n1} baldosas; escape_salida: {n2} baldosas")
