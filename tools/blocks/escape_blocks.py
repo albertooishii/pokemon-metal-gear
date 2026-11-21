@@ -97,7 +97,10 @@ for y in range(11, 96):
     for cx in (12.5, 17.0):                                                    # el desgaste de las ruedas, por carril
         R(int(cx * A) - 6, y * A, int(cx * A) - 2, (y + 1) * A, (6, 10, 14, 26)); R(int(cx * A) + 6, y * A, int(cx * A) + 10, (y + 1) * A, (6, 10, 14, 26))
     if y % 12 == 7 and 11 < y < 90: R(11 * A + 12, y * A, 19 * A - 12, y * A + 1, (8, 12, 22, 60))   # juntas de la losa
-for x, y, rx_, ry_ in ((13, 29, 9, 5), (16, 47, 7, 4), (12, 73, 8, 4), (17, 85, 6, 3)):    # manchas de aceite (en su sitio del tramo: el bucle
+    if y % 2 == 0 and 13 < y < 91 and not (57 <= y <= 63) and not any(m0 <= y <= m1 for m0, m1 in ((65, 70), (77, 82))) \
+            and not any(cy - 2 <= y <= cy + 1 for cy in (22, 36)):
+        R(15 * A - 1, y * A + 3, 15 * A + 2, (y + 1) * A - 3, "#c8cfd4")            # la linea discontinua del centro
+for x, y, rx_, ry_ in ((13, 29, 9, 5), (16, 47, 7, 4), (13, 73, 8, 4), (17, 85, 6, 3)):    # manchas de aceite (en su sitio del tramo: el bucle
     F.d.ellipse((x * A - rx_, y * A + 8 - ry_, x * A + rx_, y * A + 8 + ry_), fill=(10, 12, 16, 70))   #   repite cada 12 filas igual)
 F.d = ImageDraw.Draw(F.obj)
 
