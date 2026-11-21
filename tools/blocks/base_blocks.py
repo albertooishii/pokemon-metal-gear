@@ -380,10 +380,20 @@ def control_room(Fm):
     for k_, h_ in enumerate((5, 9, 7, 12, 8, 14, 10, 6, 11)): R(SX0 + 6 + k_ * 9, SY1 - 3 - h_, SX0 + 11 + k_ * 9, SY1 - 3, (140, 230, 200, 200))
     for k_ in range(3): R(SX1 - 34, SY0 + 5 + k_ * 5, SX1 - 6, SY0 + 6 + k_ * 5, (180, 240, 225, 200))
     Fm.face(13, 30, 28, "glass", top=True, rows=1)
-    # los cristales de los lados (el izquierdo, con su puerta)
-    Fm.glass_v(13, 19, 21, right=True); Fm.glass_v(13, 24, 27, right=True); Fm.glass_v(30, 19, 27)
-    for yy in (22 * A - 3, 24 * A):                                             # (el marco de la puerta: acero, arriba y abajo)
-        R(13 * A + 6, yy, 14 * A, yy + 3, "#59636d"); R(13 * A + 6, yy, 14 * A, yy + 1, "#8794a0")
+    # los cristales de los lados, de una casilla de grosor (como los de arriba y abajo: encajan en sus esquinas), vistos desde arriba: el cristal
+    # con sus dos cantos de acero y un montante cada dos filas; el izquierdo, con su puerta (el marco de acero a los dos lados del hueco)
+    glass, rail, rail_d = Floor.GLASS_V
+    def side_glass(x, y0, y1, door_top=False, door_bot=False):
+        X0_, X1_, T_, B_ = x * A, (x + 1) * A, y0 * A, (y1 + 1) * A
+        R(X0_, T_, X1_, B_, glass[:3] + (150,))
+        R(X0_, T_, X0_ + 3, B_, rail); R(X1_ - 3, T_, X1_, B_, rail_d)
+        for yy in range(T_ + 2 * A, B_ - 4, 2 * A): R(X0_, yy, X1_, yy + 3, "#59636d"); R(X0_, yy, X1_, yy + 1, "#8794a0")
+        for k_ in range(3): R(X0_ + 5 + k_ * 2, T_ + 10 + k_ * 3, X0_ + 7 + k_ * 2, T_ + 12 + k_ * 3, "#c6dde6")   # (un reflejo)
+        if door_top: R(X0_, B_ - 4, X1_, B_, "#59636d"); R(X0_, B_ - 4, X1_, B_ - 3, "#8794a0")   # (el marco de la puerta)
+        if door_bot: R(X0_, T_, X1_, T_ + 4, "#59636d"); R(X0_, T_, X1_, T_ + 1, "#8794a0")
+        Fm.block(x, y0, 1, y1 - y0 + 1)
+    side_glass(13, 19, 21, door_top=True); side_glass(13, 24, 27, door_bot=True); side_glass(30, 19, 27)
+    R(14 * A, 19 * A, 14 * A + 3, 28 * A, (8, 12, 22, 60))                      # (su sombra en el suelo, junto al de la izquierda)
     # arriba: la consola de la esquina, las de los lados y, en medio, la mesa de las terminales PAL con sus portatiles
     Room.console(Fm, 14, 19, 2, "down"); Room.console(Fm, 16, 19, 2, "down"); Room.console(Fm, 25, 19, 4, "down", per=2)
     X0, X1, Y0, Y1 = 18 * A + 2, 25 * A - 2, 19 * A - 2, 21 * A - 3            # la mesa PAL (7 casillas: los portatiles, centrados): tablero claro y su frente
