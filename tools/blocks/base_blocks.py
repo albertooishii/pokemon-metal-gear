@@ -16,7 +16,7 @@ import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image, ImageDraw
-from sotano import Floor, A, cells, OUT, lerp, hexc, SLAB
+from sotano import Floor, A, cells, OUT, lerp, hexc, SLAB, CAP, CAP_EDGE
 from compuerta import exit_gap
 from pasarela import flight_up, flight_down, wall_ladder, RUST
 import horno as hn
@@ -397,6 +397,11 @@ def control_room(Fm):
     for x in (13, 30): side_glass(x, 17 * A, 28 * A + 5)
     R(14 * A, 19 * A, 14 * A + 3, 28 * A, (8, 12, 22, 60))                      # (su sombra en el suelo, junto al de la izquierda)
     Fm.side_exit(C_DOOR[0][0], C_DOOR[0][1], cfloor, left=True, rows=2, to=cfloor)
+    # la tapa oscura del muro, como la de la cristalera de arriba, por fuera de los cristales de los lados: con la de arriba y la de abajo,
+    # un rectangulo alrededor de toda la sala (el cristal, por dentro); solo se corta en el hueco de la puerta
+    for x, outer in ((13, 13 * A), (30, 31 * A - 6)):
+        for T_, B_ in (((17 * A, 22 * A), (24 * A, 28 * A + 5)) if x == 13 else ((17 * A, 28 * A + 5),)):
+            R(outer, T_, outer + 6, B_, CAP); R(outer + (5 if x == 13 else 0), T_, outer + (6 if x == 13 else 1), B_, CAP_EDGE)
     # arriba: la consola de la esquina, las de los lados y, en medio, la mesa de las terminales PAL con sus portatiles
     Room.console(Fm, 14, 19, 2, "down"); Room.console(Fm, 16, 19, 2, "down"); Room.console(Fm, 25, 19, 4, "down", per=2)
     X0, X1, Y0, Y1 = 18 * A + 2, 25 * A - 2, 19 * A - 2, 21 * A - 3            # la mesa PAL (7 casillas: los portatiles, centrados): tablero claro y su frente
