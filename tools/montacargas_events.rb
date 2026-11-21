@@ -16,6 +16,7 @@ MONTA1, MONTA_BAJADA, MONTA2, MONTA3, MONTA_CARPA, ALMACEN_RAVEN = 117, 118, 119
 MP = JSON.parse(File.read("work/blocks/montacargas_points.json"))
 SW_MONTA_AMBUSH = 233                     # los cuatro soldados del montacargas, vencidos
 SW_MONTA_CROWS = 234                      # la bajada del ascensor 2, hecha (los cuervos y la llamada de Miller)
+SW_MILLER_FOXDIE, SW_NAOMI_CALL = 267, 269  # las llamadas de FoxDie (Miller, al subir) y de Naomi (al bajar con la llave caliente), hechas
 
 # el panel de un ascensor (sus dos casillas de abajo: se le da a A desde delante)
 def cargo_panel(ev, id, x, y, list = nil, pages: nil)
@@ -106,6 +107,58 @@ def bajada_events
     say "Miller: Si descubro algo, le llamaré. Mientras tanto... ¡Tenga cuidado!"
     script "MGCodec.close; $game_switches[#{SW_MONTA_CROWS}] = true"
     self_switch "A", true
+  })
+  # MGS1, cap. 23 (el guion en castellano, resumido): con la llave fria ya metida (la segunda terminal), al subir hacia el horno, Miller habla de
+  # FoxDie y el Coronel confirma que ha arrestado a Naomi; y al volver a bajar con la llave caliente, la llamada de Naomi, que corta el Coronel
+  ev[12] = zone_call(12, "Llamada de Miller: FoxDie", "!MGCargo.down? && MGCargo.elapsed > 3 && $game_switches[257] && !$game_switches[258] && !$game_switches[#{SW_MILLER_FOXDIE}]", cmds {
+    script 'MGCodec.call(:miller, "141.80")'
+    say "Miller: Snake, es sobre Naomi Hunter. Apague su monitor: no quiero que lo oiga el Coronel."
+    say "Snake: Ya está. Adelante."
+    say "Miller: Un amigo del Pentágono me ha hablado de una nueva arma para asesinar. ¿Le suena algo llamado FoxDie?"
+    say "Snake: ...Liquid y los suyos hablaban de eso."
+    say "Miller: Es un virus que ataca a personas concretas. Y mata simulando un ataque al corazón."
+    say "Snake: Como el presidente de ArmsTech... y el Jefe DARPA."
+    say "Miller: Exacto. Haga memoria, Snake: ¿Naomi le puso alguna inyección?"
+    say "Snake: ...Las nanomáquinas."
+    say "Miller: Pudo hacerlo. Lo que no sé es por qué."
+    say "Snake: Se lo preguntaré al Coronel. Coronel, ¿hay noticias de Naomi?"
+    say "Campbell: La he puesto bajo arresto. Enviaba mensajes codificados a la base. No quería creerlo, pero trabaja con los terroristas."
+    say "Snake: ¿Está seguro?"
+    say "Campbell: Lo siento, Snake. Ahora la están interrogando."
+    say "Snake: Llámeme si descubre algo."
+    say "Miller: Entonces es verdad... La vacuna de FoxDie tiene que estar por aquí. Y usted podría estar infectado."
+    say "Snake: Ahora tengo cosas más importantes en las que pensar. Que se encargue el Coronel."
+    script "MGCodec.close"
+    switch SW_MILLER_FOXDIE, true; self_switch "A", true
+  })
+  ev[13] = zone_call(13, "Llamada de Naomi", "MGCargo.down? && MGCargo.elapsed > 3 && $game_switches[#{SW_MILLER_FOXDIE}] && !$game_switches[258] && !$game_switches[#{SW_NAOMI_CALL}]", cmds {
+    script 'MGCodec.call(:naomi, "140.85")'
+    say "Naomi: Snake, ¿me oyes? Soy Naomi. Los demás están ocupados... Te llamo desde otro códec."
+    say "Snake: Naomi... ¿Es verdad lo que dice el Coronel?"
+    say "Naomi: Sí. Pero no todo lo que te dije era mentira."
+    say "Snake: ¿Quién eres?"
+    say "Naomi: No lo sé. Ni mi nombre de verdad, ni quiénes eran mis padres. Compré mi identidad. Por eso me dediqué a la genética: quería saber de dónde venía."
+    say "Naomi: Me encontraron en Rodesia, en los ochenta... una huerfanita muerta de hambre. Me recogió un soldado joven y compartió sus raciones conmigo."
+    say "Naomi: Era Frank Jaeger. Mi hermano. Mi única familia."
+    say "Snake: ¿Gray Fox...?"
+    say "Naomi: Big Boss nos trajo a América. Luego ellos volvieron a luchar... y tú mataste a uno y dejaste tullido al otro. Juré vengarme y entré en FOX-HOUND para encontrarte."
+    say "Snake: ¿Y sigues odiándome?"
+    say "Naomi: ...No exactamente. En parte me equivocaba."
+    say "Snake: Dime una cosa: FoxDie."
+    say "Naomi: Es un retrovirus que reconoce el ADN de sus víctimas. Cuando lo encuentra, hace que las células del corazón se suiciden. Parece un ataque al corazón."
+    say "Snake: ...Lo programaste para matarme a mí, ¿no? ¿Me queda tiempo?"
+    say "Naomi: ..."
+    say "Snake: No te culpo por quererme muerto. Pero no puedo morir aún: tengo una misión."
+    say "Naomi: Snake, yo no decidí usar FoxDie. Te lo inyectaron como parte de esta operación. Pero eso no es todo lo que quería decirte... Snake, yo..."
+    script "MGCodec.close; pbSEPlay('MGS codec close')"; wait 10
+    script 'MGCodec.call(:campbell, "140.85")'
+    say "Campbell: Snake, no puedo dejar que Naomi haga más transmisiones. Ya no forma parte de esta operación."
+    say "Snake: ¿¡Qué quería decir con que FoxDie era parte de la operación!? ¡Déjeme hablar con ella!"
+    say "Campbell: Lo siento. Está arrestada."
+    say "Snake: Coronel... ¡me ha traicionado!"
+    say "Campbell: ¡No hay tiempo para esto, Snake! Su misión es detener a Metal Gear."
+    script "MGCodec.close"
+    switch SW_NAOMI_CALL, true; self_switch "A", true
   })
   ev
 end

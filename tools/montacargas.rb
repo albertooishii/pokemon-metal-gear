@@ -3,7 +3,8 @@
 # Uso: ruby tools/montacargas.rb (y despues ruby tools/horno.rb: la puerta del alto horno lleva aqui). Su musica, la del Muelle (la del
 # alto horno)
 require_relative "blocks/blocks_map"; require_relative "montacargas_events"
-sw = { SW_MONTA_AMBUSH => "Montacargas: los soldados pesados, vencidos", SW_MONTA_CROWS => "Montacargas: la segunda bajada (Miller)" }
+sw = { SW_MONTA_AMBUSH => "Montacargas: los soldados pesados, vencidos", SW_MONTA_CROWS => "Montacargas: la segunda bajada (Miller)",
+      SW_MILLER_FOXDIE => "Montacargas: Miller y FoxDie (subiendo)", SW_NAOMI_CALL => "Montacargas: la llamada de Naomi (bajando)" }
 build_blocks_map(json: "work/blocks/montacargas1_blocks.json", tileset_id: 62, map_id: MONTA1, name: "Cargo Elevator", bgm: "Muelle",
                  events: monta1_events, switches: sw)
 build_blocks_map(json: "work/blocks/montacargas_bajada_blocks.json", tileset_id: 63, map_id: MONTA_BAJADA, name: "Cargo Elevator Shaft", bgm: "Muelle",
