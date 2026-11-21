@@ -29,22 +29,22 @@ def escape_tunel_events
   # los controles (MGS1): dos soldados cortan el paso; Snake y su acompanante se bajan y pelean con ellos, 2 contra 2 (el acompanante, de
   # companero: Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Wolf); luego vuelven al jeep
   [[11, 12], [13, 14]].zip(t["checkpoints"]).each do |(a, b), cy|
-    ev[a] = event(a, "Soldado", 9, cy - 1, [page(through: true)]); ev[b] = event(b, "Soldado", 11, cy - 1, [page(through: true)])
+    ev[a] = event(a, "Soldado", 16, cy - 5, [page(through: true)]); ev[b] = event(b, "Soldado", 16, cy - 3, [page(through: true)])
   end
   partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYLFINAL, 'final')"
   checkpoint = proc do |cy, a, b, na, nb|                               # (dentro de cmds, con instance_exec)
-    script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 9, #{cy - 1}, 8); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 11, #{cy - 1}, 8)"   # (delante de la barrera de la izquierda)
+    script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 16, #{cy - 5}, 4); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 16, #{cy - 3}, 4)"   # (a la derecha del jeep, mirandole)
     script "pbSEPlay('MGS alert')"
     say "Soldado: ¡Alto! ¡Es el intruso! ¡No saldréis de aquí!"
     if_else("!$game_switches[#{SW_SUBMIT}]", proc { say "Meryl: ¡Bajemos! ¡Acabemos con ellos!" }, proc { say "Otacon: ¡Snake! ¡Los lobos de Wolf me ayudarán!" })
-    # saltan del jeep y van a por los soldados: Snake, al lado del de la izquierda; su acompanante, al del de la derecha, rodeando la garita
-    script "MGEscape.get_off($game_map.events[5], [8, #{cy - 4}, [:down] * 3, 6], [13, #{cy - 3}, [:down, :lower_left], 4])"
+    # saltan del jeep, los dos a la derecha, y van a por los soldados: Snake, al de arriba; su acompanante, al de abajo
+    script "MGEscape.get_off($game_map.events[5], [13, #{cy - 5}, [:right] * 2, 6], [13, #{cy - 3}, [:right] * 2, 6])"
     script partner
     script "TrainerBattle.start(:GENOMESOLDIER, '#{na}', :GENOMESOLDIER, '#{nb}')"
     script "pbDeregisterPartner"
     script "MGScene.down(#{a}, 'genome_down'); MGScene.down(#{b}, 'genome_down')"; wait 20
     script "MGBarrier.open(#{cy})"                                    # (la barrera se abre: el paso, libre)
-    script "MGEscape.get_on($game_map.events[5], [:up] * 3, [:upper_right, :up])"   # (vuelven al jeep y saltan a su asiento)
+    script "MGEscape.get_on($game_map.events[5], [:left] * 2, [:left] * 2)"   # (vuelven al jeep y saltan a su asiento)
   end
   ev[6] = event(6, "Escena: aparcamiento", 0, 0, [
     page(trigger: 3, list: cmds {
