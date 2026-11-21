@@ -40,6 +40,8 @@ module MGJeep
       end
     end
   end
+
+  def riding?(ev) = @rides&.key?(ev)
 end
 
 class Scene_Map
@@ -91,6 +93,10 @@ module MGEscape
     end
   end
 
+  def board(jeep = $game_map.events[5])
+    MGJeep.ride(jeep, [["snake_walk", :gunner], [$game_switches[198] ? "otacon" : "meryl", :driver]])
+  end
+
   # --- la persecucion ---------------------------------------------------------------------------------------------------------------
   def chase(jeep_id, liquid_id)
     jeep, liq = $game_map.events[jeep_id], $game_map.events[liquid_id]
@@ -100,6 +106,8 @@ module MGEscape
     fx = Sprite.new(vp); fx.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     bars = MGBars.new
     liq.instance_variable_set(:@character_name, "$jeep"); liq.instance_variable_set(:@step_anime, true); liq.through = true; liq.opacity = 255
+    board(jeep) unless MGJeep.riding?(jeep)
+    MGJeep.ride(liq, [["liquid_sin", :driver]])
     won = false
     until won
       won = chase_round(jeep, liq, fx, bars)

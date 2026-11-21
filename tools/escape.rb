@@ -36,14 +36,14 @@ def escape_tunel_events
     script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 12, #{cy + 1}, 8); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 17, #{cy + 1}, 8)"
     script "pbSEPlay('MGS alert')"
     say "Soldado: ¡Alto! ¡Es el intruso! ¡No saldréis de aquí!"
-    script "j = $game_map.events[5]; p = $game_player; p.moveto(j.x - 2, j.y); p.turn_down; p.transparent = false; p.through = false; " \
+    script "MGJeep.clear($game_map.events[5]); j = $game_map.events[5]; p = $game_player; p.moveto(j.x - 2, j.y); p.turn_down; p.transparent = false; p.through = false; " \
            "e = $game_map.events[3]; e.moveto(j.x + 2, j.y); e.turn_down; e.transparent = false"
     if_else("!$game_switches[#{SW_SUBMIT}]", proc { say "Meryl: ¡Bajemos! ¡Acabemos con ellos!" }, proc { say "Otacon: ¡Snake! ¡Los lobos de Wolf me ayudarán!" })
     script partner
     script "TrainerBattle.start(:GENOMESOLDIER, '#{na}', :GENOMESOLDIER, '#{nb}')"
     script "pbDeregisterPartner"
     script "MGScene.down(#{a}, 'genome_down'); MGScene.down(#{b}, 'genome_down')"; wait 20
-    script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true"   # (vuelven al jeep)
+    script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true; MGEscape.board"   # (vuelven al jeep)
   end
   ev[6] = event(6, "Escena: aparcamiento", 0, 0, [
     page(trigger: 3, list: cmds {
@@ -64,7 +64,7 @@ def escape_tunel_events
         say "Snake: Otacon... Meryl no lo consiguió."
         say "Otacon: Lo sé... Pero aún podemos salir de aquí juntos. ¡Súbete atrás, yo conduzco!"
       })
-      script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true"   # (suben al jeep)
+      script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true; MGEscape.board"   # (suben al jeep)
       script "MGEscape.place($game_map.events[5], 15, #{jy}, 2); MGEscape.drive(5, 19.0)"   # al primer control
       instance_exec(22, 11, 12, "Lima 2", "Mike 2", &checkpoint)
       script "MGEscape.drive(5, 33.0)"                                  # al segundo
