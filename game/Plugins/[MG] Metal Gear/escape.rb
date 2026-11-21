@@ -61,7 +61,7 @@ module MGEscape
     p = $game_player
     liq = $game_map.events[liquid_ev_id]
     old_char = p.character_name
-    old_step = p.step_anime
+    old_step = p.instance_variable_get(:@step_anime)
     old_walk = p.walk_anime
     old_through = p.through
 
@@ -86,9 +86,9 @@ module MGEscape
       bullets = []   # [x, y, vx, vy, friendly]
       flashes = []   # [x0, y0, x1, y1, ttl, color]
 
-      p.character_name = "$jeep"; p.step_anime = true; p.walk_anime = false; p.through = true
+      p.character_name = "$jeep"; p.instance_variable_set(:@step_anime, true); p.walk_anime = false; p.through = true
       $game_map.events[partner_ev_id]&.erase if partner_ev_id
-      liq.character_name = "$jeep"; liq.step_anime = true; liq.walk_anime = false; liq.through = true
+      liq.character_name = "$jeep"; liq.instance_variable_set(:@step_anime, true); liq.walk_anime = false; liq.through = true
       liq.opacity = 255
       set_subpixel(p, px, py, 2)
       set_subpixel(liq, lx, ly - 8, 2) # oculto arriba hasta entrar Liquid en fase loop_a
@@ -289,7 +289,7 @@ module MGEscape
     pbSEPlay("Explosion", 90)
     $game_screen.start_shake(6, 20, 25)
     MGFade.fade_out(white: true, secs: 0.45)
-    p.character_name = old_char; p.step_anime = old_step; p.walk_anime = old_walk; p.through = old_through
+    p.character_name = old_char; p.instance_variable_set(:@step_anime, old_step); p.walk_anime = old_walk; p.through = old_through
     liq.erase
     $game_switches[SW_DONE] = true
     loop_won
