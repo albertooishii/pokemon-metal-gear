@@ -1,6 +1,6 @@
 #===============================================================================
 # Pokemon Metal Gear: el combate contra Metal Gear REX (MGS1, cap. 23). Un jefe maquina (jefe_maquina.rb): la especie REX de tools/pbs.rb,
-# un andador nuestro (docs/diseno_pendiente.md; su sprite, tools/rex_combate.py), 3 de tus Pokemon contra el. Por su cuenta usa el canon de
+# su sprite, tools/rex_combate.py; 3 de tus Pokemon contra el. Por su cuenta usa el canon de
 # railes (Electrocanon), los misiles (Bomba Iman), los pisotones (Terremoto) y los canones de la cabina (Foco Resplandor).
 # Las fases del guion: a media vida aparece Gray Fox y parte el radar; REX se queda ciego y Liquid abre la cabina para ver (MGS1: "sin el
 # radar esta completamente ciego"), y desde ahi pega mas fuerte pero falla mas (Ataque y Ataque Especial +1, Precision -1). A un cuarto de vida,

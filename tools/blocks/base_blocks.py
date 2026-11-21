@@ -25,7 +25,7 @@ import barandilla
 from subterraneo import recolor, cap_union, green_light
 
 FLOOR = hn.blue(hn.FLOOR)                                                       # la chapa con tornillos, en acero azulado (el montacargas, el Pasaje)
-# REX (provisional: el andador nuestro de frente y desde arriba, tools/rex_mapa.py; el autor: "ya puliremos los disenos"), grande, el mismo
+# REX (de frente y desde arriba, tools/rex_mapa.py; el autor: "ya puliremos los disenos"), grande, el mismo
 # dibujo en los tres niveles, atravesandolos: de pie en su plataforma (planta baja; el casco se sale por arriba), el casco en el hueco del
 # nivel medio (las patas bajan a lo oscuro) y lo alto bajo el paso del nivel de arriba; cuanto mas arriba el nivel, mas abajo en la pantalla
 REX_IMG = np.asarray(Image.open(OUT + "rex_mapa.png").convert("RGBA"))
