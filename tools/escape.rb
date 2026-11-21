@@ -36,18 +36,19 @@ def escape_tunel_events
     script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER', 9, #{cy - 1}, 8); MGScene.show(#{b}, 'trainer_GENOMESOLDIER', 11, #{cy - 1}, 8)"   # (delante de la barrera de la izquierda)
     script "pbSEPlay('MGS alert')"
     say "Soldado: ¡Alto! ¡Es el intruso! ¡No saldréis de aquí!"
-    script "MGJeep.clear($game_map.events[5]); j = $game_map.events[5]; p = $game_player; p.moveto(j.x - 2, j.y); p.turn_down; p.transparent = false; p.through = false; " \
-           "e = $game_map.events[3]; e.moveto(j.x + 2, j.y); e.turn_down; e.transparent = false"
     if_else("!$game_switches[#{SW_SUBMIT}]", proc { say "Meryl: ¡Bajemos! ¡Acabemos con ellos!" }, proc { say "Otacon: ¡Snake! ¡Los lobos de Wolf me ayudarán!" })
+    # saltan del jeep y van a por los soldados: Snake, al lado del de la izquierda; su acompanante, al del de la derecha, rodeando la garita
+    script "MGEscape.get_off($game_map.events[5], [8, #{cy - 4}, [:down] * 3, 6], [13, #{cy - 3}, [:down, :lower_left], 4])"
     script partner
     script "TrainerBattle.start(:GENOMESOLDIER, '#{na}', :GENOMESOLDIER, '#{nb}')"
     script "pbDeregisterPartner"
     script "MGScene.down(#{a}, 'genome_down'); MGScene.down(#{b}, 'genome_down')"; wait 20
     script "MGBarrier.open(#{cy})"                                    # (la barrera se abre: el paso, libre)
-    script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true; MGEscape.board"   # (vuelven al jeep)
+    script "MGEscape.get_on($game_map.events[5], [:up] * 3, [:upper_right, :up])"   # (vuelven al jeep y saltan a su asiento)
   end
   ev[6] = event(6, "Escena: aparcamiento", 0, 0, [
     page(trigger: 3, list: cmds {
+      script "MGEscape.place($game_map.events[5], #{t["lanes"][0]}, #{jy}, 2)"   # (el jeep, ya en el carril por el que saldra)
       move -1, [:right] * 8
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Meryl: ¡Snake! ¡Por aquí!"
@@ -65,8 +66,8 @@ def escape_tunel_events
         say "Snake: Otacon... Meryl no lo consiguió."
         say "Otacon: Lo sé... Pero aún podemos salir de aquí juntos. ¡Súbete atrás, yo conduzco!"
       })
-      script "p = $game_player; p.transparent = true; p.through = true; $game_map.events[3].transparent = true; MGEscape.board"   # (suben al jeep)
-      script "MGEscape.place($game_map.events[5], #{t["lanes"][0]}, #{jy}, 2); MGEscape.drive(5, #{t["stops"][0]})"   # al primer control (por la izquierda)
+      script "MGEscape.get_on($game_map.events[5], [8, #{jy - 3}], [13, #{jy - 2}])"   # (cada uno a su lado del jeep, y saltan a su asiento)
+      script "MGEscape.drive(5, #{t["stops"][0]})"                      # al primer control (por la izquierda)
       instance_exec(t["checkpoints"][0], 11, 12, "Lima 2", "Mike 2", &checkpoint)
       script "MGEscape.drive(5, #{t["stops"][1]})"                      # al segundo
       instance_exec(t["checkpoints"][1], 13, 14, "Oscar 2", "Papa 2", &checkpoint)

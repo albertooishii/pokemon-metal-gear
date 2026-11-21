@@ -2,7 +2,8 @@
 # Pokemon Metal Gear: la huida en jeep por el tunel (MGS1, cap. 26; el mapa 132, tools/escape.rb) y los creditos.
 #   MGJeep.ride(ev, [[charset, :gunner/:driver], ...]) -> encima del jeep (el evento ev, $jeep), los charsets que se le digan, en sus
 #                     asientos (los de tools/jeep_sprite.py: SEATS), de cuerpo entero, y encima del conductor, el volante
-#                     (jeep_volante); MGJeep.clear, se bajan
+#                     (jeep_volante); MGJeep.clear, se bajan. MGJeep.jump, saltan entre su asiento y el suelo
+#   MGEscape.get_on / get_off -> suben al jeep andando hasta su lado y saltando a su asiento / bajan saltando y van andando a su sitio
 #   MGEscape.drive(ev, y, secs) -> el jeep va solo por el tunel hasta la fila y, con la camara detras
 #   MGEscape.chase(jeep, liquid) -> la persecucion de Liquid (el minijuego): tres carriles, el tramo que se repite sin costuras (LOOP);
 #                     Liquid detras, en su carril, avisa con un fogonazo y dispara por el; las cajas caidas, por esquivar. Se gana
@@ -17,18 +18,59 @@ module MGJeep
                                                                        #   frente) y lo del jeep que le tapa. Snake, de pie en el pasillo, tras
                                                                        #   la ametralladora; el conductor, sentado
 
+  JUMP, PEAK = 0.45, 26                                                # un salto: lo que dura (s) y lo alto del arco (px)
+
   def ride(ev, list)
     clear(ev)
+    list.each { |name, seat| add(ev, name, seat) }
+  end
+
+  # sube a uno a su asiento (y, encima de el, lo del jeep que le tapa); los asientos, en el orden de SEATS (el de atras, debajo)
+  def add(ev, name, seat)
     vp = Spriteset_Map.viewport
-    (@rides ||= {})[ev] = list.flat_map do |name, seat|
-      s = Sprite.new(vp); s.bitmap = RPG::Cache.character(name, 0)
-      x, y, row, front = SEATS[seat]; cw, chh = s.bitmap.width / 4, s.bitmap.height / 4
-      s.src_rect.set(0, row * chh, cw, chh); s.ox = mid(s.bitmap, s.src_rect); s.oy = chh
-      next [[s, x, y]] if !front
-      f = Sprite.new(vp); f.bitmap = RPG::Cache.picture(front)          # (justo encima de el)
-      [[s, x, y], [f, 0, 0]]
-    end
+    s = Sprite.new(vp); s.bitmap = RPG::Cache.character(name, 0)
+    x, y, row, front = SEATS[seat]; cw, chh = s.bitmap.width / 4, s.bitmap.height / 4
+    s.src_rect.set(0, row * chh, cw, chh); s.ox = mid(s.bitmap, s.src_rect); s.oy = chh
+    list = ((@rides ||= {})[ev] ||= [])
+    list << [s, x, y, seat]
+    (f = Sprite.new(vp); f.bitmap = RPG::Cache.picture(front); list << [f, 0, 0, seat]) if front
+    list.sort_by!.with_index { |(*, st), i| [SEATS.keys.index(st), i] }
     update
+  end
+
+  def remove(ev, seat) = @rides&.[](ev)&.reject! { |s, *, st| st == seat && (s.dispose; true) }
+
+  # saltan a la vez entre su asiento y el suelo: list, [[ch, charset, asiento], ...] (ch, el personaje del mapa, ya en su casilla del
+  # suelo); on: true, del suelo al asiento; si no, al reves. En el aire, su charset mirando hacia donde salta, en arco
+  def jump(ev, list, on:)
+    vp = Spriteset_Map.viewport
+    jumps = list.map do |ch, name, seat|
+      x, y, row = SEATS[seat]
+      s = Sprite.new(vp); s.bitmap = RPG::Cache.character(name, 0); cw, chh = s.bitmap.width / 4, s.bitmap.height / 4
+      seat_ox = mid(s.bitmap, Rect.new(0, row * chh, cw, chh))
+      right = (ev.screen_x - (FW / 2) + x > ch.screen_x) == on        # (hacia donde va: al asiento o desde el)
+      on ? ch.transparent = true : remove(ev, seat)
+      (right ? ch.turn_right : ch.turn_left) if !on
+      [s, ch, name, seat, x, y, cw, chh, seat_ox, right ? 2 : 1]
+    end
+    pbSEPlay("Player jump")
+    t0 = System.uptime
+    loop do
+      k = [(System.uptime - t0) / JUMP, 1].min; a = on ? k : 1 - k      # (a: 0, en el suelo; 1, en el asiento)
+      jumps.each do |s, ch, _, _, x, y, cw, chh, seat_ox, row|
+        sx, sy = ev.screen_x - (FW / 2) + x, ev.screen_y - FH + y
+        s.src_rect.set(k < 1 ? cw : 0, row * chh, cw, chh)
+        s.ox = (cw / 2) + ((seat_ox - (cw / 2)) * a); s.oy = chh
+        s.x = ch.screen_x + ((sx - ch.screen_x) * a); s.y = ch.screen_y + ((sy - ch.screen_y) * a) - (PEAK * 4 * k * (1 - k))
+        s.z = ev.screen_z(FH) + 10
+      end
+      MGEscape.frame
+      break if k >= 1
+    end
+    jumps.each do |s, ch, name, seat|
+      s.dispose
+      on ? add(ev, name, seat) : ch.transparent = false
+    end
   end
 
   # el centro de la silueta (no todos los charsets estan centrados en su fotograma)
@@ -149,8 +191,47 @@ module MGEscape
   end
   def rolling(jeep, on) = (jeep.instance_variable_set(:@step_anime, on); jeep.instance_variable_set(:@walk_anime, false))   # (las ruedas giran)
 
-  def board(jeep = $game_map.events[5])
-    MGJeep.ride(jeep, [["snake_walk", :gunner], [$game_switches[198] ? "otacon" : "meryl", :driver]])
+  def crew = [["snake_walk", :gunner], [$game_switches[198] ? "otacon" : "meryl", :driver]]   # (Snake y su acompanante, el evento 3)
+  def board(jeep = $game_map.events[5]) = MGJeep.ride(jeep, crew)
+
+  # suben: cada uno anda hasta su lado del jeep (Snake, snake; su acompanante, partner: sus pasos, [:up, :left...], o la casilla, [x, y])
+  # y salta a su asiento
+  def get_on(jeep, snake, partner)
+    p, e = $game_player, $game_map.events[3]
+    d0 = [$game_map.display_x, $game_map.display_y]
+    camera(*pos(jeep)); cam = [$game_map.display_x, $game_map.display_y]   # (la camara, mientras van, al encuadre del jeep: el de la marcha)
+    $game_map.display_x, $game_map.display_y = d0
+    walk([p, snake], [e, partner], cam: cam)
+    MGJeep.jump(jeep, [p, e].zip(crew).map { |ch, (name, seat)| [ch, name, seat] }, on: true)
+  end
+
+  # bajan: saltan de su asiento a su casilla y andan sus pasos hasta su sitio, mirando hacia dir. snake y partner: [x, y, pasos, dir]
+  def get_off(jeep, snake, partner)
+    p, e = $game_player, $game_map.events[3]
+    dx, dy = $game_map.display_x, $game_map.display_y
+    [[p, snake], [e, partner]].each { |ch, (x, y)| ch.moveto(x, y); ch.through = true; ch.transparent = true }
+    $game_map.display_x, $game_map.display_y = dx, dy                  # (la camara, quieta: moveto de Snake la centraria en el)
+    MGJeep.jump(jeep, [p, e].zip(crew).map { |ch, (name, seat)| [ch, name, seat] }, on: false)
+    walk([p, snake[2]], [e, partner[2]])
+    [[p, snake], [e, partner]].each { |ch, (*, dir)| ch.direction = dir }
+  end
+
+  # andan a la vez, cada uno sus pasos ([:down, :lower_left...]) o hasta su casilla ([x, y]: primero en horizontal), sin chocar y con la
+  # camara quieta o yendo poco a poco a cam ([display_x, display_y])
+  def walk(*paths, cam: nil)
+    dx, dy = $game_map.display_x, $game_map.display_y; t0 = System.uptime
+    paths = paths.map do |ch, to|
+      ch.through = true; ch.move_speed = 4   # (deprisa: van huyendo)
+      to = ([to[0] > ch.x ? :right : :left] * (to[0] - ch.x).abs) + ([to[1] > ch.y ? :down : :up] * (to[1] - ch.y).abs) if to[0].is_a?(Integer)
+      [ch, to.dup]
+    end
+    loop do
+      paths.each { |ch, steps| ch.send(:"move_#{steps.shift}") if !ch.moving? && steps.any? }
+      frame
+      k = cam ? [(System.uptime - t0) / 0.8, 1].min : 0; k = k * k * (3 - (2 * k))   # (suave)
+      $game_map.display_x, $game_map.display_y = (cam || [dx, dy]).zip([dx, dy]).map { |to, from| (from + ((to - from) * k)).round }
+      break if paths.all? { |ch, steps| steps.empty? && !ch.moving? } && k >= (cam ? 1 : 0)
+    end
   end
 
   # --- la persecucion ---------------------------------------------------------------------------------------------------------------
