@@ -423,7 +423,10 @@ module MGPause
     [-> { $game_map&.map_id == 122 && !$game_switches[236] }, RAVEN_SIDE.merge(
       campbell: ["…Snake, los terroristas ya habrán finalizado los preparativos para el lanzamiento. ¡No pierda tiempo!",
                  "Vulcan Raven es mitad nativo americano y mitad inuit. Le criaron como a un chamán y entrenó en Rusia con las fuerzas especiales Vympel.",
-                 "No solo es fuerte: también es inteligente. Tenga cuidado ahí dentro."])]
+                 "No solo es fuerte: también es inteligente. Tenga cuidado ahí dentro."])],
+    [-> { $game_switches[236] && !$game_switches[245] && !$game_switches[258] && (122..128).include?($game_map&.map_id) }, {
+      otacon: ["Con la tarjeta de nivel 7 que soltó Raven podrías abrir aquella puerta sellada de la Cueva, antes de salir al pasillo de Wolf.",
+               "Si puedes volver atrás antes de enfrentarte a REX, merece la pena ver qué escondía ArmsTech allí abajo."] }]
   ]
   MOAT_KEY_CALLS = [
     [-> { $game_switches[254] && !$game_switches[255] }, {

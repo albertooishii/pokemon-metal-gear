@@ -6,6 +6,8 @@
 require_relative "almacen_raven_events"
 require_relative "torreB_events"          # carpa_events
 PASAJE_CARPA = 131
+SW_LAB_MEW = 245
+SW_PASAJE_LAB_HINT = 263
 PSP = JSON.parse(File.read("work/blocks/pasaje_points.json"))
 PASAJE_TO_RAVEN = door_cols(PSP["exit"].map(&:first), RP["door7"].map(&:first))   # (cada columna de la salida con una de la puerta 7)
 
@@ -27,6 +29,22 @@ def pasaje_events
   id = 20
   PSP["traps"].each_with_index { |(tx, ty, tw, th), i| trapdoor(ev, id, tx, ty, tw, th, i, extra); id += tw * th }
   ev[30] = event(30, "Carpa medica", *PSP["tent"], [page(dir: 8, trigger: 1, list: cmds { door_enter PASAJE_CARPA, 4, 7, 8 })])
+  ev[31] = event(31, "Llamada: laboratorio secreto", 0, 0, [
+    page,
+    page(trigger: 3, switch: SW_RAVEN_DONE, list: cmds {
+      if_else("!$game_switches[#{SW_LAB_MEW}]", proc {
+        wait 15
+        script 'MGCodec.call(:otacon, "141.12")'
+        say "Otacon: Snake, un momento. Al revisar los planos antiguos de ArmsTech he visto una entrada que no figura en los archivos actuales."
+        say "Otacon: ¿Recuerdas la puerta de nivel 7 que había en la Cueva, antes de salir al pasillo de Wolf? Ahora que tienes la tarjeta 7 podrías abrirla."
+        say "Snake: ¿Un laboratorio?"
+        say "Otacon: Eso parece: algo que sellaron antes de empezar con Metal Gear. Si puedes volver atrás antes de bajar hasta REX, quizá descubramos qué escondía ArmsTech ahí."
+        script "MGCodec.close"
+      }, proc {})
+      switch SW_PASAJE_LAB_HINT, true
+    }),
+    page(switch: SW_PASAJE_LAB_HINT)
+  ])
   ev
 end
 def pasaje_carpa_events = carpa_events(PASAJE, *PSP["tent"])
