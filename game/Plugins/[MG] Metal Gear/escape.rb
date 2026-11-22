@@ -194,10 +194,11 @@ module MGEscape
   # despues el jeep vuelve solo al carril de la izquierda y para delante de la barrera (to_y). Filas: "free" de escape_points.json
   def free_drive(ev, y0, y1, to_y)
     jeep = ev.is_a?(Integer) ? $game_map.events[ev] : ev
-    px, py = pos(jeep); lane = 0; last = System.uptime
+    px, py = pos(jeep); lane = 0; last = System.uptime; told = false
     rolling(jeep, true)
     loop do
       frame
+      (told = true; pbMessage(_INTL("Cambia de carril con la cruceta.")); last = System.uptime) if !told && py >= y0
       now = System.uptime; dt = [now - last, 0.05].min; last = now
       if py.between?(y0, y1)
         lane -= 1 if Input.trigger?(Input::LEFT) && lane > 0
@@ -273,7 +274,7 @@ module MGEscape
   def chase(jeep_id, liquid_id)
     jeep, liq = $game_map.events[jeep_id], $game_map.events[liquid_id]
     pbBGMPlay("Huida")
-    pbMessage(_INTL("Liquid os persigue en su jeep. Cambia de carril con la cruceta y dispara con el botón A hasta detenerle."))
+    pbMessage(_INTL("Liquid os persigue en su jeep. Dispara con el botón A hasta detenerle."))   # (la cruceta, ya en el tramo libre)
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 95_000
     fx = Sprite.new(vp); fx.bitmap = Bitmap.new(Graphics.width, Graphics.height)
     bars = MGBars.new
