@@ -512,7 +512,6 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   [GENOMESOLDIER,Alfa]
   LoseText = ¡Ugh...! ¿Qué ha sido eso...?
   Pokemon = ZUBAT,2
-  Pokemon = HOUNDOUR,3
   #-------------------------------
   [GENOMESOLDIER,Bravo]
   LoseText = Tenía que haber pedido refuerzos...
@@ -524,7 +523,6 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [GENOMESOLDIER,Delta]
   LoseText = ¡La puerta...! Tenía que vigilar la puerta...
-  Pokemon = SNOVER,3
   Pokemon = MAGNEMITE,4
   #-------------------------------
   [GENOMESOLDIER,Eco]
@@ -626,7 +624,6 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [GENOMESOLDIER,Omega]
   LoseText = Tres ya... Que apaguen esos rayos de una vez.
-  Pokemon = GRIMER,24
   Pokemon = ELECTRIKE,24
   Pokemon = GOLBAT,25
   #-------------------------------
@@ -644,7 +641,6 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = Que alguien apague esos rayos, por favor...
   Pokemon = GRIMER,13
   Pokemon = HOUNDOUR,13
-  Pokemon = ZUBAT,14
   #-------------------------------
   [GENOMESOLDIER,Gamma]
   LoseText = Da igual... de aquí no vas a salir.
@@ -826,6 +822,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   [GENOMESOLDIER,Foxtrot 2]
   LoseText = No tenías que llegar abajo...
   Pokemon = METANG,37
+  Pokemon = SNEASEL,36
   #-------------------------------
   [GENOMESOLDIER,Golf 2]
   LoseText = Llevamos el blindaje más pesado de la base...
@@ -848,6 +845,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = Sigue bajando, Snake... Abajo te espera Raven.
   Pokemon = SKARMORY,37
   Pokemon = BRONZOR,35
+  Pokemon = TOXICROAK,37
   #-------------------------------
   [GENOMESOLDIER,India 2]
   LoseText = No... la sala de control no es sitio para ti.
@@ -858,11 +856,13 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = Desde aquí arriba se ve todo... menos a ti.
   Pokemon = SKARMORY,41
   Pokemon = MANECTRIC,42
+  Pokemon = WEEZING,41
   #-------------------------------
   [GENOMESOLDIER,Kilo 2]
   LoseText = El jefe está ahí dentro... No pasarás.
   Pokemon = METANG,42
   Pokemon = WEEZING,41
+  Pokemon = MACHOKE,41
   #-------------------------------
   # la huida (tools/escape.rb): Meryl u Otacon, de compañeros en los controles del tunel (2 contra 2), y los soldados de cada control.
   # Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Sniper Wolf (se los dejo a el: campo_events.rb)
@@ -886,6 +886,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = ¡No pasaréis el control!
   Pokemon = MAGNEZONE,46
   Pokemon = SKARMORY,45
+  Pokemon = HOUNDOOM,45
   #-------------------------------
   [GENOMESOLDIER,Mike 2]
   LoseText = ¡Avisad al siguiente control!
@@ -901,6 +902,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   LoseText = Este túnel será vuestra tumba...
   Pokemon = KLANG,46
   Pokemon = BRONZONG,47
+  Pokemon = MAGNEZONE,46
 T
 
 wr("encounters.txt", add(rd("encounters.txt"), <<~T))
