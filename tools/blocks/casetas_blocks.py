@@ -29,13 +29,14 @@ def b(r):
     r.block(4, 2, 2, 1); r.shadow(4 * A + 1, 3 * A - 1, 6 * A - 1)
 def c(r):
     r.wood_crates(1, 2, 2, 2); r.wood_crates(6, 2, 2, 1, stack=1)            # cajas de madera (MGS1), al fondo (una fila por delante: pegadas al
-    r.ammo_boxes(5, 2, 1, n=1)                                               #   muro se saldrian del mapa por arriba) y una de municion: la de su
-                                                                             #   izquierda es la cajita de la MT72 (evento: campo_events.rb)
+    r.shadow(4 * A + 1, 3 * A - 1, 6 * A - 1)                                #   muro se saldrian del mapa por arriba); entre ellas, la sombra de las
+                                                                             #   dos cajitas (eventos: la MT72 y el Huevo Suerte, campo_events.rb)
 def d(r):
     r.shelf(1, 1, 3, goods="shells"); r.steel_boxes(6, 1, 3)                 # proyectiles y taquillas
 def e(r):
     r.steel_boxes(1, 1, 3); r.shelf(6, 1, 3, goods="ammo")                   # taquillas y una estanteria de municion
 def f(r):
     r.shelf(1, 1, 2, goods="shells"); r.steel_boxes(7, 1, 2)                 # proyectiles y taquillas; en medio, las dos cajitas (eventos)
+    r.shadow(4 * A + 1, 3 * A - 1, 6 * A - 1)
 
 for name, fn in (("a", a), ("b", b), ("c", c), ("d", d), ("e", e), ("f", f)): hut(name, fn)

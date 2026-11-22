@@ -267,11 +267,11 @@ end
 # abajo desde el, delante de su puerta
 CASETA_IN = [4, 6]
 CASETAS = {                                                       # (dentro, solo algunos: el resto, por el campo, campo_events; cada uno
-  "a" => [111, [[10, 2, 4, ":GREATBALL", 2], [13, 6, 5, ":ULTRABALL", 1]]],   #   con su numero de evento de siempre: lo ya cogido sigue cogido)
-  "b" => [112, [[11, 7, 4, ":HYPERPOTION", 1]]],
-  "c" => [113, [[14, 4, 2, ":TM72", 1, :box], [13, 7, 5, ":ULTRABALL", 1]]],   # (la MT72, en la cajita de la izquierda de las de municion)
-  "d" => [114, [[10, 2, 4, ":CHAFFGRENADE", 1], [11, 7, 4, ":STUNGRENADE", 2]]],
-  "e" => [134, [[10, 2, 4, ":HYPERPOTION", 1], [11, 7, 4, ":STUNGRENADE", 2], [12, 4, 5, ":PARALYZEHEAL", 1]]],   # (MGS1: racion, aturdidoras, Diazepam)
+  "a" => [111, [[10, 4, 2, ":GREATBALL", 2], [13, 8, 6, ":ULTRABALL", 1]]],     #   (los objetos, en un hueco del fondo o en una esquina, no en medio)   #   con su numero de evento de siempre: lo ya cogido sigue cogido)
+  "b" => [112, [[11, 1, 6, ":HYPERPOTION", 1]]],
+  "c" => [113, [[14, 4, 2, ":TM72", 1, :box], [15, 5, 2, ":LUCKYEGG", 1, :box], [13, 8, 2, ":ULTRABALL", 1]]],   # (las cajitas, en el sitio de las de municion)
+  "d" => [114, [[10, 4, 2, ":CHAFFGRENADE", 1], [11, 1, 6, ":STUNGRENADE", 2]]],
+  "e" => [134, [[10, 4, 2, ":HYPERPOTION", 1], [11, 5, 2, ":STUNGRENADE", 2], [12, 8, 6, ":PARALYZEHEAL", 1]]],   # (MGS1: racion, aturdidoras, Diazepam)
   "f" => [135, [[10, 4, 2, ":ABILITYPATCH", 1, :box], [11, 5, 2, ":ABILITYCAPSULE", 1, :box]]]   # (en MGS1, municion: aqui, en cajitas)
 }
 HUT_DOORS = { "e" => "base", "f" => "almacen" }                    # (las casetas que son edificios del norte: su puerta, la de CPF["doors"])
