@@ -819,6 +819,35 @@ class Game_Map
   end
 end
 
+# El sonido de un sitio del mapa (la cascada del Pasaje subterraneo: tools/sfx_synth.py cascada): suena mas cuanto mas cerca esta Snake y,
+# lejos, nada. Por mapa: [BGS, x, y (casillas), volumen maximo, alcance (casillas)]
+MG_SOUND_SPOTS = { 124 => ["Cascada", 2, 6, 85, 16] }
+module MGSoundSpot
+  module_function
+
+  def update
+    return if (@t || 0) > System.uptime
+    @t = System.uptime + 0.2
+    spot = MG_SOUND_SPOTS[$game_map&.map_id]
+    name, x, y, vmax, r = spot
+    v = spot ? (vmax * (1 - (Math.hypot($game_player.x - x, $game_player.y - y) / r))).round : 0
+    if v >= 5 then (pbBGSPlay(name, v); @on = name) if @on != name || @v != v
+    elsif @on
+      pbBGSStop if $game_system.playing_bgs&.name == @on
+      @on = nil
+    end
+    @v = v
+  end
+end
+
+class Scene_Map
+  alias __mg_spot_update update unless method_defined?(:__mg_spot_update)
+  def update
+    __mg_spot_update
+    MGSoundSpot.update
+  end
+end
+
 #===============================================================================
 # En los minijuegos de los jefes (Ocelot, el tanque de Raven, el Ninja, Mantis...) las puertas se bloquean: no arranca ningun evento que
 # lleve a otro mapa ni ninguna puerta ("Puerta"; suena el zumbido de puerta cerrada), y las del mismo mapa, aunque esten abiertas, no se cruzan

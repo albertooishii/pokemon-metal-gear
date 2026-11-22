@@ -94,16 +94,13 @@ F.d = d = ImageDraw.Draw(F.obj)
 # el tunel de la cascada, en el muro (filas 1-2): la boca con su marco de acero remachado y, dentro, lo hondo y el agua que corre hacia fuera
 TX0, TX1, TY0, TY1 = FALL[0] * A, (FALL[1] + 1) * A, 1 * A - 2, 3 * A
 F.obj.paste((0, 0, 0, 0), (TX0, TY0, TX1, 4 * A))                               # (fuera la pared: aqui el tunel y, debajo, la cresta del agua)
-R(TX0, TY0, TX1, TY0 + 8, "#030405"); R(TX0, TY0 + 8, TX1, 2 * A + 6, (3, 4, 5, 150))   # (la sombra del dintel sobre el agua que asoma)
 R(TX0, TY0 + 6, TX0 + 3, TY1, (20, 26, 30, 200)); R(TX1 - 3, TY0 + 6, TX1, TY1, (20, 26, 30, 200))   # sus paredes, en perspectiva
 for xx, yy0, yy1 in ((TX0 - 4, TY0 - 4, TY1), (TX1, TY0 - 4, TY1)):             # el marco: montantes de acero y el dintel, con luz arriba y remaches
     R(xx, yy0, xx + 4, yy1, "#56646d"); R(xx, yy0, xx + 1, yy1, "#93a3ad"); R(xx + 3, yy0, xx + 4, yy1, "#262e34")
 R(TX0 - 4, TY0 - 6, TX1 + 4, TY0, "#56646d"); R(TX0 - 4, TY0 - 6, TX1 + 4, TY0 - 5, "#a6b4bd"); R(TX0 - 4, TY0 - 1, TX1 + 4, TY0, "#262e34")
 for xx in range(TX0 + 2, TX1, 8): R(xx, TY0 - 4, xx + 2, TY0 - 2, "#a6b4bd")
 for x0_, x1_ in ((TX0 + 3, TX0 + A // 2), (TX1 - A // 2, TX1 - 3)):          # a los lados del agua (la cascada deja medio tile a cada lado), la
-    for k, yy in enumerate(range(2 * A, TY1 - 5)): R(x0_, yy, x1_, yy + 1, lerp("#16211d", "#24332d", k / 10))   #   pared de dentro del tunel
-for x0_, x1_ in ((TX0, TX0 + A // 2), (TX1 - A // 2, TX1)):                  #   (si no, dos huecos negros) y el borde de la boca, por donde
-    R(x0_, TY1 - 5, x1_, TY1 - 4, "#7c8890"); R(x0_, TY1 - 4, x1_, TY1, "#4b555c")   #   rebosa el agua: su canto con luz y su cara (no por encima del agua)
+    for k, yy in enumerate(range(2 * A, TY1)): R(x0_, yy, x1_, yy + 1, lerp("#16211d", "#24332d", k / 15))   #   pared de dentro del tunel
 
 # los tubos que bajan al agua (captura 6): un racimo de dos, de grosores distintos, que salen del muro con su codo, con abrazaderas, y se meten
 # en el rio
@@ -175,6 +172,9 @@ F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 # cerca (paredes, caras, suelo, barandillas, tubos), mas cuanto mas cerca, en escalones (pixel art, nada borroso); y todo lleva un poco de
 # ese tono. El agua, no: es la fuente
 green = green_light(F, RIVER | CASCADE); d = F.d
+for k, yy in enumerate(range(TY0, TY1)):                                        # lo hondo del tunel de la cascada (despues de la luz verde, que lo
+    R(TX0, yy, TX1, yy + 1, (2, 3, 4, int(250 * (1 - k / (TY1 - TY0)) ** 1.3)))   #   aclaraba): negro al fondo, que se aclara hacia la boca; el agua
+#                                                                                 sale de lo oscuro (encima de la cascada)
 
 # =============================== TRAMPILLAS (baldosas sueltas: las ponen sus eventos, trampillas.rb) ===============================
 extra_tiles = {}

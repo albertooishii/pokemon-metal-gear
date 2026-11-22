@@ -5,8 +5,9 @@
   SE/MGS tank cannon    canonazo del tanque
   SE/MGS arrastre       un tiron de Snake arrastrado (la ropa contra el suelo: un roce sordo y aspero, sin golpe; evlib tugs)
   SE/MGS disparo        un disparo de pistola a lo lejos, con su eco en el campo nevado (la muerte de Sniper Wolf, fuera de plano)
+  BGS/Cascada           el agua de una cascada que cae a un rio: el rumor grave del golpe, el siseo del chorro y salpicaduras (bucle)
 Los bucles (4 s) se cierran sin corte: lo periodico cabe entero en ellos y el ruido se funde con su principio.
-Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre, disparo)"""
+Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre, disparo, cascada)"""
 import os, subprocess, sys, tempfile, wave
 import numpy as np
 
@@ -84,9 +85,25 @@ def gunshot(secs=2.2):
     x = shot(0, 1.0) + lowpass(shot(0.32, 0.35), 1800) + lowpass(shot(0.71, 0.16), 1100) + lowpass(shot(1.15, 0.07), 700)   # (su eco, cada vez
     return x * np.minimum(1, (secs - t) * 6)                                                                                 #   mas apagado)
 
+def waterfall(secs=4.25):
+    n = int((secs + 0.25) * SR)
+    rumble = lowpass(np.cumsum(rng.normal(0, 1, n)) * 0.02, 220)                  # el golpe del agua en el rio: grave y continuo
+    rumble -= lowpass(rumble, 25)                                                 # (sin la deriva lenta del ruido marron)
+    white = rng.normal(0, 1, n)
+    hiss = lowpass(white, 3800) - lowpass(white, 700)                             # el chorro: un siseo de banda media
+    t = np.arange(n) / SR
+    swell = 1 + 0.18 * np.sin(2 * np.pi * t / (secs + 0.25) * 3) + 0.1 * np.sin(2 * np.pi * t / (secs + 0.25) * 7)   # (el caudal, que va y viene)
+    drops = np.zeros(n)                                                           # salpicaduras: golpecitos de ruido brillante
+    for _ in range(int(secs * 22)):
+        i = rng.integers(0, n - 4000); L = rng.integers(600, 3500)
+        drops[i:i + L] += rng.normal(0, 1, L) * np.exp(-np.arange(L) / (L / 5)) * rng.uniform(0.3, 1.0)
+    drops = drops - lowpass(drops, 1500)
+    x = rumble / np.abs(rumble).max() * 0.9 + hiss / np.abs(hiss).max() * 0.55 * swell + drops / np.abs(drops).max() * 0.25
+    return loopable(x)
+
 SOUNDS = {"tank_engine": (tank_engine, "game/Audio/BGS/MGS tank engine.ogg", 0.8), "hind_rotor": (hind_rotor, "game/Audio/BGS/MGS hind rotor.ogg", 0.8),
           "tank_cannon": (tank_cannon, "game/Audio/SE/MGS tank cannon.ogg", 0.95), "arrastre": (body_drag, "game/Audio/SE/MGS arrastre.ogg", 0.7),
-          "disparo": (gunshot, "game/Audio/SE/MGS disparo.ogg", 0.85)}
+          "disparo": (gunshot, "game/Audio/SE/MGS disparo.ogg", 0.85), "cascada": (waterfall, "game/Audio/BGS/Cascada.ogg", 0.85)}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or SOUNDS):
