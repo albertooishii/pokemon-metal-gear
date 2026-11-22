@@ -238,6 +238,11 @@ for base in np.arange(CHASE[1], 92.6 + S, 0.25):                                
     h = hits(LANES[0], base); assert not h, f"el jeep, saliendo por la izquierda (fila {base}), toca {h}"
 assert hits(LANES[1], MEDIANS[0][0] + 3) == "la mediana" and hits(LANES[2], PY0 + 3) == "las rocas" and hits(LANES[1], CPS[0] + 1) == "una garita", \
     "la mediana, el derrumbe y las garitas tienen que cerrar su carril"
+import re                                                                       # el plugin (escape.rb) lleva las mismas filas: que casen
+PLUG = open("game/Plugins/[MG] Metal Gear/escape.rb").read()
+assert re.search(r"ROWS = 132, \[(\d+), (\d+)\]", PLUG).groups() == tuple(map(str, CPS)), "MGBarrier::ROWS (escape.rb) no son los CPS"
+assert re.search(r"LOOP = \[([\d.]+), ([\d.]+)\]", PLUG).groups() == tuple(f"{v:.1f}" for v in CHASE), "MGEscape::LOOP (escape.rb) no es CHASE"
+assert f"py >= {92.5 + S}" in PLUG, "la boca de final_run (escape.rb) no es la de \"exit\""
 
 WALK = ((CORR | GARAGE | ROAD) - F.blocked)
 n1 = F.save("escape_tunel", "Shadow Moses Escape Tunnel", WALK)
