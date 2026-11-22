@@ -226,16 +226,22 @@ module MGEscape
   end
 
   # andan a la vez, cada uno sus pasos ([:down, :lower_left...]), sin chocar, a la velocidad speed, y con la camara quieta, yendo poco a
-  # poco a cam ([display_x, display_y]) o, con follow, siguiendo a Snake como siempre
-  def walk(*paths, cam: nil, speed: 4, follow: false)                  # (4: deprisa, van huyendo)
+  # poco a cam ([display_x, display_y]) o, con follow, siguiendo a Snake como siempre. Con trail, el acompanante va detras del primero,
+  # por las casillas que deja y a la distancia de siempre (MGFollow: si no, la cinta de Snake le tapa)
+  def walk(*paths, cam: nil, speed: 4, follow: false, trail: false)    # (4: deprisa, van huyendo)
     dx, dy = $game_map.display_x, $game_map.display_y; t0 = System.uptime
     paths = paths.map { |ch, steps| ch.through = true; ch.move_speed = speed; [ch, steps.dup] }
+    lead = paths[0][0]; last = [lead.x, lead.y]; left = []
     loop do
       paths.each { |ch, steps| ch.send(:"move_#{steps.shift}") if !ch.moving? && steps.any? }
       frame
+      if trail && [lead.x, lead.y] != last
+        left << last; last = [lead.x, lead.y]
+        MGFollow.step(*left.shift) if left.size > MGFollow::GAP
+      end
       k = cam ? [(System.uptime - t0) / 0.8, 1].min : 0; k = k * k * (3 - (2 * k))   # (suave)
       $game_map.display_x, $game_map.display_y = (cam || [dx, dy]).zip([dx, dy]).map { |to, from| (from + ((to - from) * k)).round } if !follow
-      break if paths.all? { |ch, steps| steps.empty? && !ch.moving? } && k >= (cam ? 1 : 0)
+      break if paths.all? { |ch, steps| steps.empty? && !ch.moving? } && k >= (cam ? 1 : 0) && !(trail && MGFollow.ev&.moving?)
     end
   end
 

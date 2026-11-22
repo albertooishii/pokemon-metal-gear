@@ -49,7 +49,7 @@ def escape_tunel_events
   ev[6] = event(6, "Escena: aparcamiento", 0, 0, [
     page(trigger: 3, list: cmds {
       script "MGEscape.place($game_map.events[5], #{t["lanes"][0]}, #{jy}, 2)"   # (el jeep, ya en el carril por el que saldra)
-      script "MGEscape.walk([$game_player, [:right] * 8], [$game_map.events[3], [:right] * 8], speed: 3, follow: true)"   # (llegan, el acompanante detras)
+      script "MGEscape.walk([$game_player, [:right] * 8], speed: 3, follow: true, trail: true)"   # (llegan, el acompanante detras)
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Meryl: ¡Snake! ¡Por aquí!"
         script 'MGCodec.call(:otacon, "141.12")'
