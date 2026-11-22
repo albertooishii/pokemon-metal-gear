@@ -834,7 +834,7 @@ module MGPause
     when 86 then _INTL("En el sótano llevan Pokémon de tipo Roca, Lucha, Eléctrico y Acero. Uno de tipo Tierra pone en apuros a casi todos.")
     when 98, 99 then _INTL("Con los lobos y guardias de esa zona abundan el tipo Siniestro y Roca. Un Pokémon de tipo Lucha le abrirá camino rápido.")
     when 101..109 then _INTL("En las torres y el tejado mandan el Acero, el Eléctrico y el Volador. Lleve algo eléctrico o roca para no quedarse vendido.")
-    when 110..114, 134 then _INTL("En el campo nevado el Hielo y la ventisca castigan duro. Lleve curativos y un Pokémon de Fuego o Acero en cabeza.")
+    when 110..114, 134, 135 then _INTL("En el campo nevado el Hielo y la ventisca castigan duro. Lleve curativos y un Pokémon de Fuego o Acero en cabeza.")
     when 115..121 then _INTL("Entre el horno y el montacargas dominan Fuego, Roca, Acero y Volador: Agua y Eléctrico son oro puro aquí.")
     when 122 then _INTL("En el almacén helado Raven confía en el Hielo y sus Pokémon cuervo: Fuego, Lucha y Roca golpean justo donde más duele.")
     when 123 then _INTL("En ese laboratorio antiguo todos los clones son de tipo Normal o Psíquico. Tenga cuidado con lo que copien.")
@@ -1000,7 +1000,7 @@ module MGPause
   def self.nastasha_tip
     case $game_map.map_id
     when 77 then _INTL("Las cámaras de la fachada son inalámbricas: mandan la imagen a una sala de seguridad. Una granada chaff las deja ciegas un rato... y tu radar también, ojo.")
-    when 110..114, 134 then _INTL("En el campo nevado los prismáticos y las gafas térmicas marcan la diferencia entre ver al tirador o caer en su mira.")
+    when 110..114, 134, 135 then _INTL("En el campo nevado los prismáticos y las gafas térmicas marcan la diferencia entre ver al tirador o caer en su mira.")
     when 115..121 then _INTL("Si hay cámaras o puertas electrónicas por el camino, una granada chaff sigue siendo tu mejor seguro.")
     when 124..128 then _INTL("El detector de minas sirve también para objetos metálicos como la llave si se cae, y la máscara de gas evita respirar toxinas.")
     when 130 then _INTL("Con Metal Gear frente a ti, solo tus mejores Pokémon y las curaciones de la mochila podrán resistir su potencia.")
@@ -1090,7 +1090,7 @@ module MGPause
     when 99 then _INTL("Cruce el pasillo subterráneo hacia el norte para llegar a las Torres de Comunicaciones.")
     when 100 then _INTL("Recupere su equipo en la sala de tortura antes de salir hacia las Torres de Comunicaciones.")
     when 101..109 then _INTL("Suba por las Torres de Comunicaciones y cruce al Campo de Nieve al norte de la Torre B.")
-    when 110..114, 134 then _INTL("Cruce el Campo de Nieve hacia la puerta norte del fondo para entrar en la zona de los altos hornos.")
+    when 110..114, 134, 135 then _INTL("Cruce el Campo de Nieve hacia la puerta norte del fondo para entrar en la zona de los altos hornos.")
     when 115..121 then _INTL("Baje en el montacargas desde el alto horno hasta el almacén frigorífico de la base.")
     when 122 then _INTL("Cruce el almacén frigorífico y abra la puerta norte de nivel 7 hacia la base subterránea.")
     when 123 then _INTL("Investigue el laboratorio secreto de ArmsTech. Cuando esté listo, vuelva a la Cueva.")

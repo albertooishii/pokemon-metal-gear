@@ -25,7 +25,7 @@ def campo_events
   sx, sy = TBPS["snow"]                                            # la salida: delante de la puerta del pasillo, mirando abajo
   CPF["exit"].each_with_index { |(x, y), i| ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit TORRE_B_PASILLO, sx, sy + 1, 2 })]) }
   CPF["doors"].each_with_index do |(k, (x, y, lv)), i|            # (con la tarjeta: la del alto horno, a su pasillo de escaleras (horno_events.rb);
-    next if k == "base"                                            # (la de nivel 6 de la derecha: la caseta E, con las demas, abajo)
+    next if HUT_DOORS.value?(k)                                    # (las de nivel 6 de la derecha y 7 de en medio: las casetas E y F, abajo)
     go = k == "horno" ? proc { door_enter(*HORNO_FROM_CAMPO, animated: true) } : proc { say "Todavía no hace falta entrar." }   #   las otras, aun
     ev[5 + i] = event(5 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, go))])                            #   no hace falta; sin
   end                                                                                                                             #   ella, el zumbido)
@@ -269,16 +269,18 @@ CASETA_IN = [4, 6]
 CASETAS = {                                                       # (dentro, solo algunos: el resto, por el campo, campo_events; cada uno
   "a" => [111, [[10, 2, 4, ":GREATBALL", 2], [13, 6, 5, ":ULTRABALL", 1]]],   #   con su numero de evento de siempre: lo ya cogido sigue cogido)
   "b" => [112, [[11, 7, 4, ":HYPERPOTION", 1]]],
-  "c" => [113, [[14, 4, 4, ":TM72", 1], [13, 7, 5, ":ULTRABALL", 1]]],
+  "c" => [113, [[14, 4, 2, ":TM72", 1, :box], [13, 7, 5, ":ULTRABALL", 1]]],   # (la MT72, en la cajita de la izquierda de las de municion)
   "d" => [114, [[10, 2, 4, ":CHAFFGRENADE", 1], [11, 7, 4, ":STUNGRENADE", 2]]],
-  "e" => [134, [[10, 2, 4, ":HYPERPOTION", 1], [11, 7, 4, ":STUNGRENADE", 2], [12, 4, 5, ":PARALYZEHEAL", 1]]]   # (MGS1: racion, aturdidoras, Diazepam)
+  "e" => [134, [[10, 2, 4, ":HYPERPOTION", 1], [11, 7, 4, ":STUNGRENADE", 2], [12, 4, 5, ":PARALYZEHEAL", 1]]],   # (MGS1: racion, aturdidoras, Diazepam)
+  "f" => [135, [[10, 4, 2, ":ABILITYPATCH", 1, :box], [11, 5, 2, ":ABILITYCAPSULE", 1, :box]]]   # (en MGS1, municion: aqui, en cajitas)
 }
-def hut_door(k) = CPF["huts"][k] || CPF["doors"]["base"]          # (la E es el edificio de nivel 6 del norte, a la derecha)
+HUT_DOORS = { "e" => "base", "f" => "almacen" }                    # (las casetas que son edificios del norte: su puerta, la de CPF["doors"])
+def hut_door(k) = CPF["huts"][k] || CPF["doors"][HUT_DOORS[k]]
 def caseta_events(k)
   map, items = CASETAS[k]; dx, dy, = hut_door(k)
   ev = {}
   [[1, 4], [2, 5]].each { |id, x| ev[id] = event(id, "Salida", x, 7, [page(trigger: 1, list: cmds { door_exit CAMPO, dx, dy + 1, 2 })]) }
-  items.each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
+  items.each { |id, x, y, it, q, box| ev[id] = box ? small_chest(id, x, y, it, q) : item_ball(id, x, y, it, q) }
   (ev[20] = chest(20, 5, 2, map, ":CARDBOARDBOXC"); ev[21] = chest_side(21, 4, 2, map, 20)) if k == "b"   # (MGS1: la C.BOX C)
   ev
 end

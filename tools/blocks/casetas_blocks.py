@@ -7,6 +7,7 @@ abajo en medio, como la puerta de fuera). Una por mapa (tools/campo.rb), 10x8: s
   - c (nivel 6, arriba a la derecha): municion (MGS1: seis) entre cajas de madera; aqui, tambien la MT72 Alud.
   - d (nivel 6, abajo a la derecha): la chaff y dos granadas (las aturdidoras); estanteria de proyectiles y taquillas.
   - e (nivel 6, el edificio del norte a la derecha): una racion, aturdidoras y Diazepam; taquillas y estanteria.
+  - f (nivel 7, el edificio del norte en medio; en MGS1, solo municion): dos cajitas, el Parche Habilidad y la Caps. Habilidad.
 Estanterias y taquillas, contra el muro del fondo (su base, en la primera fila del suelo); lo demas, una fila por delante.
 Lo que se coge (los objetos y el maletin) son eventos: tools/campo_events.rb (CASETAS).
 Salida en work/blocks/: caseta_<x>_blocks.json, tileset y vista previa. Uso: python3 tools/blocks/casetas_blocks.py"""
@@ -28,10 +29,13 @@ def b(r):
     r.block(4, 2, 2, 1); r.shadow(4 * A + 1, 3 * A - 1, 6 * A - 1)
 def c(r):
     r.wood_crates(1, 2, 2, 2); r.wood_crates(6, 2, 2, 1, stack=1)            # cajas de madera (MGS1), al fondo (una fila por delante: pegadas al
-    r.ammo_boxes(4, 2, 2)                                                    #   muro se saldrian del mapa por arriba) y las de municion
+    r.ammo_boxes(5, 2, 1, n=1)                                               #   muro se saldrian del mapa por arriba) y una de municion: la de su
+                                                                             #   izquierda es la cajita de la MT72 (evento: campo_events.rb)
 def d(r):
     r.shelf(1, 1, 3, goods="shells"); r.steel_boxes(6, 1, 3)                 # proyectiles y taquillas
 def e(r):
     r.steel_boxes(1, 1, 3); r.shelf(6, 1, 3, goods="ammo")                   # taquillas y una estanteria de municion
+def f(r):
+    r.shelf(1, 1, 2, goods="shells"); r.steel_boxes(7, 1, 2)                 # proyectiles y taquillas; en medio, las dos cajitas (eventos)
 
-for name, f in (("a", a), ("b", b), ("c", c), ("d", d), ("e", e)): hut(name, f)
+for name, fn in (("a", a), ("b", b), ("c", c), ("d", d), ("e", e), ("f", f)): hut(name, fn)

@@ -25,6 +25,15 @@ def item_ball(id, x, y, item, qty = 1, switch: nil, after: nil)
   event(id, "Item", x, y, (switch ? [page(through: true)] : []) + [ball, page(self_sw: "A")])
 end
 
+# MT y objetos especiales en una cajita verde (tools/chest_small.py: la caja pequena de municion de las salas), que se abre como los
+# maletines (chest_open_cmds); dentro, la Poke Ball dorada de las MT o una normal; despues, abierta y vacia. Solo en los almacenes (fuera,
+# las MT siguen en la Poke Ball dorada: item_ball), en el sitio de una de las cajitas de adorno si la habia. Como item_ball, con su A de cogido
+def small_chest(id, x, y, item, qty = 1, switch: nil, after: nil)
+  g = item.start_with?(":TM") ? "chest_small_tm" : "chest_small_item"
+  shut = page(graphic: g, dir: 2, switch: switch, list: chest_open_cmds("$game_map.map_id", id, "#{item}, #{qty}", after))
+  event(id, "Caja", x, y, (switch ? [page(through: true)] : []) + [shut, page(graphic: "chest_small_empty", dir: 8, dir_fix: true, self_sw: "A")])
+end
+
 # Canon (minas.rb): Voltorb enterrados y, entre ellos, objetos camuflados. Los dos parecen un objeto en el suelo (como los
 # Voltorb que se hacen pasar por Poke Ball en Pokemon), medio enterrado en la nieve (Object ball buried, tools/ball_buried.py),
 # se pasa por encima y solo se ven con las gafas termicas
