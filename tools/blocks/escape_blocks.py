@@ -29,7 +29,7 @@ LANES, JEEP_HALF, JEEP_LEN = (10.5, 13.5, 16.5), 1.55, 4.5                      
 CPS = (20, 30 + S)                                                                 # (la fila de la barrera de cada control)
 PY0 = 61 + S                                                                      # (el derrumbe: filas PY0..PY0+6)
 CHASE = (42 + S, 54 + S)                                                              # (el tramo de la persecucion, que se repite: 12 filas)
-VIEW_UP, VIEW_DOWN = 8, 4.5                                                     # (lo que se ve por encima y por debajo del jeep: escape.rb, camera)
+VIEW_UP, VIEW_DOWN = 8.4, 2.6                                                   # (lo que se ve por encima y por debajo del jeep: escape.rb, camera y CAM_Y)
 MEDIANS = ((71 + S, 76 + S), (81 + S, 86 + S))
 MED_X = (13.5 - 0.62, 13.5 + 0.62)                                              # (la mediana, centrada en el carril de en medio)
 ROCK_X = 15.3                                                                   # (el derrumbe, de aqui a la derecha: el carril de la derecha)
@@ -156,10 +156,13 @@ for yy in range(PY0 * A, (PY0 + 7) * A):                                        
 rocks = [(x, PY0 + dy, r) for x, dy, r in ((18.2, 1.2, 26), (16.9, 2.6, 19), (18.4, 3.8, 23), (16.4, 4.4, 14), (17.6, 5.6, 18), (16.0, 2.0, 10),
                                             (16.1, 5.9, 9), (18.7, 6.3, 12), (16.8, 0.7, 11))]
 ROCK_C = ("#3a3734", "#4e4a46", "#64605a", "#7d7870", "#9a948a")              # (gris pardo apagado, como la roca del Canon)
-sh = Image.new("L", F.obj.size, 0); sd = ImageDraw.Draw(sh)
-for cx_, cy_, r_ in rocks: sd.ellipse((cx_ * A - r_ + 3, cy_ * A + r_ * 0.3, cx_ * A + r_ + 6, cy_ * A + r_ * 0.7 + 5), fill=255)
-F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", sh.size, v) for v in (8, 12, 22)], sh.point(lambda v: v * 90 // 255))))
-F.d = ImageDraw.Draw(F.obj)
+from contextlib import contextmanager
+@contextmanager
+def on(img):
+    """dibujar en img (del tamano del mapa) en vez de en el mapa: F.R mezcla lo semitransparente en F.obj"""
+    obj0 = F.obj; F.obj = img; F.d = ImageDraw.Draw(img)
+    try: yield
+    finally: F.obj = obj0; F.d = ImageDraw.Draw(obj0)
 def boulder(cx, cy, r, seed):
     """una roca en 3/4 de caras planas: el contorno irregular (contorno oscuro de la propia roca), la cara de delante en sombra, la de un lado a
     media luz y la tapa con luz; alguna grieta"""
@@ -176,26 +179,38 @@ def boulder(cx, cy, r, seed):
     F.d.polygon(side, fill=C(ROCK_C[2]))
     F.d.line([top[6], top[7], top[0]], fill=C(ROCK_C[4]), width=1)              # (el canto de arriba, con mas luz)
     F.d.line((cx - r * 0.1, cy, cx + r * 0.25, cy + r * 0.4), fill=C(ROCK_C[0]), width=1)
-for k, (cx_, cy_, r_) in enumerate(sorted(rocks, key=lambda r: r[1])): boulder(cx_ * A, cy_ * A, r_, 900 + k)
+def rocks_on(img, road=False):
+    """el derrumbe (su sombra, las rocas y las piedrecitas sueltas) sobre img, del tamano del mapa; road: su sombra, solo en la calzada (suelto,
+    contra el muro entero)"""
+    sh = Image.new("L", img.size, 0); sd = ImageDraw.Draw(sh)
+    for cx_, cy_, r_ in rocks: sd.ellipse((cx_ * A - r_ + 3, cy_ * A + r_ * 0.3, cx_ * A + r_ + 6, cy_ * A + r_ * 0.7 + 5), fill=255)
+    if road: sd.rectangle(((RX + 1) * A, 0, img.width, img.height), fill=0)
+    img.alpha_composite(Image.merge("RGBA", (*[Image.new("L", sh.size, v) for v in (8, 12, 22)], sh.point(lambda v: v * 90 // 255))))
+    with on(img):
+        for k, (cx_, cy_, r_) in enumerate(sorted(rocks, key=lambda r: r[1])): boulder(cx_ * A, cy_ * A, r_, 900 + k)
+        for k in range(26):                                                      # piedrecitas sueltas, junto a las rocas
+            r_ = rng(500 + k).random(3)
+            X_, Y_ = int(ROCK_X * A + r_[0] * 3.2 * A), int((PY0 - 0.4) * A + r_[1] * 7.6 * A)
+            R(X_, Y_, X_ + 2 + int(r_[2] * 2), Y_ + 2, ROCK_C[2]); R(X_, Y_ + 2, X_ + 2 + int(r_[2] * 2), Y_ + 3, ROCK_C[0])
+rocks_on(F.obj)
 ROCK_SPAN = (min(cx - r / A for cx, _, r in rocks), PY0 - 0.6, PY0 + 7.2)                 # (lo que ocupan las rocas: x minima, filas)
-for k in range(26):                                                              # piedrecitas sueltas, junto a las rocas
-    r_ = rng(500 + k).random(3)
-    X_, Y_ = int(ROCK_X * A + r_[0] * 3.2 * A), int((PY0 - 0.4) * A + r_[1] * 7.6 * A)
-    R(X_, Y_, X_ + 2 + int(r_[2] * 2), Y_ + 2, ROCK_C[2]); R(X_, Y_ + 2, X_ + 2 + int(r_[2] * 2), Y_ + 3, ROCK_C[0])
 
 # ---------- la mediana: barrera de hormigon en 3/4 (tapa con luz, cara en sombra) con chevrones en sus extremos, en el carril de en medio ----------
+def median_on(img, m0, m1):
+    """un tramo de mediana, de la fila m0 a la m1, sobre img, del tamano del mapa"""
+    with on(img):
+        MX0, MX1 = int(MED_X[0] * A), int(MED_X[1] * A)
+        R(MX0 + 2, m0 * A + 4, MX1 + 3, (m1 + 1) * A + 4, (8, 12, 22, 80))                # (su sombra, abajo a la derecha)
+        R(MX0, m0 * A, MX1, (m1 + 1) * A, "#4b555c")
+        R(MX0 + 2, m0 * A, MX1 - 2, (m1 + 1) * A - 6, "#7c8890"); R(MX0 + 3, m0 * A, MX0 + 5, (m1 + 1) * A - 6, "#a3afb7")   # su tapa
+        for k, yy in enumerate(range((m1 + 1) * A - 6, (m1 + 1) * A)): R(MX0, yy, MX1, yy + 1, lerp("#5d686f", "#363e44", k / 5))   # su frente
+        for yy in range(m0 * A + 12, (m1 + 1) * A - 8, 2 * A): R(MX0 + 2, yy, MX1 - 2, yy + 1, "#5d686f")   # (juntas)
+        for yb in (m0 * A + 2, (m1 + 1) * A - 14):                                                         # chevrones de aviso
+            for k in range(8):
+                for xx in range(MX0 + 2, MX1 - 2):
+                    if ((xx - MX0 + k) // 3) % 2 == 0: R(xx, yb + k, xx + 1, yb + k + 1, "#b9a24c")
 for m0, m1 in MEDIANS:
-    MX0, MX1 = int(MED_X[0] * A), int(MED_X[1] * A)
-    R(MX0 + 2, m0 * A + 4, MX1 + 3, (m1 + 1) * A + 4, (8, 12, 22, 80))                # (su sombra, abajo a la derecha)
-    R(MX0, m0 * A, MX1, (m1 + 1) * A, "#4b555c")
-    R(MX0 + 2, m0 * A, MX1 - 2, (m1 + 1) * A - 6, "#7c8890"); R(MX0 + 3, m0 * A, MX0 + 5, (m1 + 1) * A - 6, "#a3afb7")   # su tapa
-    for k, yy in enumerate(range((m1 + 1) * A - 6, (m1 + 1) * A)): R(MX0, yy, MX1, yy + 1, lerp("#5d686f", "#363e44", k / 5))   # su frente
-    for yy in range(m0 * A + 12, (m1 + 1) * A - 8, 2 * A): R(MX0 + 2, yy, MX1 - 2, yy + 1, "#5d686f")   # (juntas)
-    for yb in (m0 * A + 2, (m1 + 1) * A - 14):                                                         # chevrones de aviso
-        for k in range(8):
-            for xx in range(MX0 + 2, MX1 - 2):
-                if ((xx - MX0 + k) // 3) % 2 == 0: R(xx, yb + k, xx + 1, yb + k + 1, "#b9a24c")
-    F.blocked |= cells(13, m0, 13, m1)
+    median_on(F.obj, m0, m1); F.blocked |= cells(13, m0, 13, m1)
 
 # ---------- la boca del sur: la claridad del amanecer, que entra desde bastante antes y va a mas (sin corte), y algo de nieve fundida en ella ----------
 yy, xx = np.mgrid[0:F.AH, 0:F.AW]
@@ -247,6 +262,17 @@ assert re.search(r"ROWS = 132, \[(\d+), (\d+)\]", PLUG).groups() == tuple(map(st
 assert re.search(r"LOOP = \[([\d.]+), ([\d.]+)\]", PLUG).groups() == tuple(f"{v:.1f}" for v in CHASE), "MGEscape::LOOP (escape.rb) no es CHASE"
 assert re.search(r"FREE_LOOP, FREE_SECS = \[([\d.]+), ([\d.]+)\]", PLUG).groups() == tuple(f"{v:.1f}" for v in FREE_LOOP), "MGEscape::FREE_LOOP (escape.rb) no es FREE_LOOP"
 assert f"py >= {92.5 + S}" in PLUG, "la boca de final_run (escape.rb) no es la de \"exit\""
+
+# ---------- las piezas de las fases de la persecucion (escape.rb): el derrumbe y un tramo de mediana del mapa, sueltos, para que vayan apareciendo
+# en el tramo que se repite segun le quede vida a Liquid. Sus recortes (casillas): el derrumbe, columnas 14-21 (contra el muro) y filas PY0-1 a PY0+8; la
+# mediana, columnas 12-15 y de su primera fila a 2 por debajo de la ultima (su sombra) ----------
+PIECES = {"rocas": (lambda im: rocks_on(im, road=True), (14, PY0 - 1, 21, PY0 + 8)), "mediana": (lambda im: median_on(im, *MEDIANS[0]), (12, MEDIANS[0][0], 15, MEDIANS[0][1] + 2))}
+for name, (draw_, (x0_, y0_, x1_, y1_)) in PIECES.items():
+    im = Image.new("RGBA", F.obj.size, (0, 0, 0, 0)); draw_(im)
+    bb = im.getbbox()
+    pc = im.crop((x0_ * A, y0_ * A, x1_ * A, y1_ * A)); assert x0_ * A <= bb[0] and bb[2] <= x1_ * A and y0_ * A <= bb[1] and bb[3] <= y1_ * A, f"{name}: se sale de su recorte"
+    pc.resize((pc.width * 2, pc.height * 2), Image.NEAREST).save(f"game/Graphics/Pictures/escape_{name}.png")
+assert ROCK_SPAN[0] > LANES[1] + JEEP_HALF and MED_X[0] > LANES[0] + JEEP_HALF and MED_X[1] < LANES[2] - JEEP_HALF, "cada pieza cierra solo su carril"
 
 WALK = ((CORR | GARAGE | ROAD) - F.blocked)
 n1 = F.save("escape_tunel", "Shadow Moses Escape Tunnel", WALK)

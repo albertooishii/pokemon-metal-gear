@@ -129,6 +129,12 @@ def main():
         for c in range(4):
             fr, off = frame(j, c, steer, gun); sheet.alpha_composite(fr, (c * FW, r * FH))
     riders = {k: [off[0] + x, off[1] + y] for k, (x, y) in RIDERS.items()}    # (en el lienzo del fotograma)
+    # el de Liquid ($jeep_liquid): la ametralladora de 1_px.png tal cual, mirando hacia delante (dispara al de Snake, que va delante)
+    lsrc = source(); liquid = Image.new("RGBA", (FW * 4, FH * 4), (0, 0, 0, 0))
+    for r, steer in enumerate((0, -1, 1, 0)):
+        for c in range(4): liquid.alpha_composite(frame(lsrc, c, steer)[0], (c * FW, r * FH))
+    lp = Image.new("RGBA", (FW * 2, FH), (70, 78, 86, 255)); lp.alpha_composite(sheet.crop((0, 0, FW, FH))); lp.alpha_composite(liquid.crop((0, 0, FW, FH)), (FW, 0))
+    lp.resize((lp.width * 3, lp.height * 3), Image.NEAREST).save("work/capturas/jeep_liquid.png")
     # vista previa (x3) con los sitios de los que van en el (solo las marcas: sus sprites los pone el juego) y el GIF
     prev = Image.new("RGBA", sheet.size, (70, 78, 86, 255)); prev.alpha_composite(sheet); pd = ImageDraw.Draw(prev)
     for c in range(4):
@@ -159,8 +165,9 @@ def main():
     if "--install" in sys.argv:
         wreck.resize((wreck.width * 2, wreck.height * 2), Image.NEAREST).save("game/Graphics/Characters/$jeep_volcado.png")
         sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save("game/Graphics/Characters/$jeep.png")
+        liquid.resize((liquid.width * 2, liquid.height * 2), Image.NEAREST).save("game/Graphics/Characters/$jeep_liquid.png")
         wheel(j, off).resize((FW * 2, FH * 2), Image.NEAREST).save("game/Graphics/Pictures/jeep_volante.png")
-        print("-> game/Graphics/Characters/$jeep.png, $jeep_volcado.png y game/Graphics/Pictures/jeep_volante.png")
+        print("-> game/Graphics/Characters/$jeep.png, $jeep_liquid.png, $jeep_volcado.png y game/Graphics/Pictures/jeep_volante.png")
 
 if __name__ == "__main__":
     main()

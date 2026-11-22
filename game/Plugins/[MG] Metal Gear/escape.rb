@@ -160,10 +160,21 @@ module MGEscape
   LOOP = [66.0, 78.0]                                                  # el tramo abierto que se repite sin costuras (12 filas)
   FREE_LOOP, FREE_SECS = [30.0, 42.0], 12.0                             # el tramo libre entre los controles: se repite (12 filas) mientras dura
   SPEED = 6.0                                                          # (casillas por segundo)
-  BEHIND = 4.6                                                         # Liquid, tantas filas por detras
-  JEEP_HP, LIQUID_HP = 100, 48
-  SHOT, CRATE = 14, 16                                                 # lo que quita una bala de Liquid y chocar con una caja
+  BEHIND = 5.45                                                        # Liquid, tantas filas por detras: de su jeep, arriba, se ve la mitad
+  CAM_Y = 300                                                          # (la base del jeep, en pantalla: abajo, para que se vea lo de detras)
+  JEEP_HP, LIQUID_HP = 100, 56
+  SHOT, RATION_HP = 7, 25                                              # lo que quita una bala de Liquid y lo que cura una racion del suelo
   WARN, BURST, GAP = 0.5, 3, 0.16                                      # el fogonazo antes de disparar, las balas de la rafaga y entre ellas
+  MUZZLE, LMUZZLE, BACK = 4.8, 1.25, 4.1                               # filas desde la base de cada jeep (en coordenadas de scr): la boca de
+                                                                       #   nuestra ametralladora (atras), la de la de Liquid (delante, sobre su
+                                                                       #   capo) y nuestra trasera (tools/jeep_sprite.py: el fotograma, 172 px)
+  ENGINE = "Camion motor"                                              # (el motor de los jeeps, mientras estan en marcha o al ralenti)
+  # las fases, segun la vida que le quede a Liquid (como el tunel de MGS1: el derrumbe y luego la mediana): por debajo de 2/3, rocas caidas
+  # contra el muro de la derecha, que cierran su carril; por debajo de 1/3, tramos de mediana en el de en medio (y alguna roca). Sus piezas,
+  # las del mapa sueltas (tools/blocks/escape_blocks.py, PIECES): dibujo, su columna izquierda, filas de lo que ocupan (desde lo alto del
+  # dibujo) y columnas que cierran
+  OBSTACLES = { rocks: ["escape_rocas", 14, [0.4, 8.2], [15.31, 21.0]], median: ["escape_mediana", 12, [0.0, 6.0], [12.88, 14.12]] }
+  HIT = 10                                                             # (lo que quita chocar con ellas)
   module_function
 
   def place(ch, tx, ty, dir = nil)
@@ -173,7 +184,7 @@ module MGEscape
   end
   def camera(tx, ty)
     sx = (tx * Game_Map::REAL_RES_X) - (((Graphics.width / 2) - 16) * Game_Map::X_SUBPIXELS)
-    sy = (ty * Game_Map::REAL_RES_Y) - (((Graphics.height * 2 / 3) - 16) * Game_Map::Y_SUBPIXELS)   # (el jeep, abajo: se ve lo de detras)
+    sy = (ty * Game_Map::REAL_RES_Y) - ((CAM_Y - 32) * Game_Map::Y_SUBPIXELS)
     $game_map.display_x = sx.round.clamp(0, [($game_map.width * Game_Map::REAL_RES_X) - (Graphics.width * Game_Map::X_SUBPIXELS), 0].max)
     $game_map.display_y = sy.round.clamp(0, [($game_map.height * Game_Map::REAL_RES_Y) - (Graphics.height * Game_Map::Y_SUBPIXELS), 0].max)
   end
@@ -183,7 +194,7 @@ module MGEscape
   def drive(ev, to_y, secs = nil)
     jeep = ev.is_a?(Integer) ? $game_map.events[ev] : ev
     x, y = pos(jeep); secs ||= (to_y - y).abs / SPEED
-    rolling(jeep, true)
+    rolling(jeep, true); engine(true)
     t0 = System.uptime
     loop do
       k = [(System.uptime - t0) / secs, 1].min
@@ -192,31 +203,38 @@ module MGEscape
     end
     rolling(jeep, false)                                               # (parado: las ruedas, quietas)
   end
-  # entre los controles conduce el jugador, sin peligro: de la fila y0 a la y1 cambia de carril con la cruceta (como en la persecucion);
-  # despues el jeep vuelve solo al carril de la izquierda y para delante de la barrera (to_y). Filas: "free" de escape_points.json
+  # entre los controles conduce el jugador, sin peligro: de la fila y0 a la y1 cambia de carril con la cruceta y dispara con el boton A (como
+  # en la persecucion; al empezar, sus instrucciones); despues el jeep vuelve solo al carril de la izquierda y para delante de la barrera
+  # (to_y). Filas: "free" de escape_points.json
   def free_drive(ev, y0, y1, to_y)
     jeep = ev.is_a?(Integer) ? $game_map.events[ev] : ev
     px, py = pos(jeep); lane = 0; last = t0 = System.uptime; told = false
-    rolling(jeep, true)
+    rolling(jeep, true); engine(true); fx_on
     loop do
       frame
-      (told = true; pbMessage(_INTL("Cambia de carril con la cruceta.")); last = t0 = System.uptime) if !told && py >= y0
+      if !told && py >= y0
+        told = true; last = t0 = System.uptime
+        MGIntro.instructions([_INTL("Huid por el túnel en el jeep."), _INTL("Cambia de carril con la cruceta y dispara con el botón A.")])
+      end
       now = System.uptime; dt = [now - last, 0.05].min; last = now
       if py.between?(y0, y1)
         lane -= 1 if Input.trigger?(Input::LEFT) && lane > 0
         lane += 1 if Input.trigger?(Input::RIGHT) && lane < 2
+        gun(px, py, dt)
       elsif py > y1
         lane = 0
       end
       d = LANES[lane] - px; px += d.clamp(-12 * dt, 12 * dt)
       py = [py + (SPEED * dt), to_y].min
-      py -= 12 if py >= FREE_LOOP[1] && told && now - t0 < FREE_SECS      # (el tramo se repite sin costuras, como el de la persecucion)
-      place(jeep, px, py, d < -0.05 ? 4 : d > 0.05 ? 6 : 2); camera(LANES[0], py)
+      (py -= 12; shift(-12)) if py >= FREE_LOOP[1] && told && now - t0 < FREE_SECS   # (el tramo se repite sin costuras, como el de la persecucion)
+      @shots.each { |s| s[1] -= 24 * dt }; @shots.reject! { |s| s[1] < py - 12 }
+      place(jeep, px, py, d < -0.05 ? 4 : d > 0.05 ? 6 : 2); camera(LANES[0], py); draw(dt)
       @now = { lane: lane, px: px, py: py }                           # (las pruebas)
       break if py >= to_y && (px - LANES[0]).abs < 0.01
     end
-    jeep.direction = 2; rolling(jeep, false)
+    fx_off; jeep.direction = 2; rolling(jeep, false)
   end
+  def engine(on) = on ? (pbBGSPlay(ENGINE, 70) if $game_system.playing_bgs&.name != ENGINE) : pbBGSFade(0.6)
   def rolling(jeep, on) = (jeep.instance_variable_set(:@step_anime, on); jeep.instance_variable_set(:@walk_anime, false))   # (las ruedas giran)
 
   def crew = [["snake_walk", :gunner], [$game_switches[198] ? "otacon" : "meryl", :driver]]   # (Snake y su acompanante, el evento 3)
@@ -274,55 +292,72 @@ module MGEscape
   end
 
   # --- la persecucion ---------------------------------------------------------------------------------------------------------------
+  # si el jeep se queda sin vida, GAME OVER (gameover.rb): CONTINUAR, otra vez desde el principio; SALIR, a la pantalla de titulo (false)
   def chase(jeep_id, liquid_id)
     jeep, liq = $game_map.events[jeep_id], $game_map.events[liquid_id]
-    pbBGMPlay("Huida")
-    pbMessage(_INTL("Liquid os persigue en su jeep. Dispara con el botón A hasta detenerle."))   # (la cruceta, ya en el tramo libre)
-    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 95_000
-    fx = Sprite.new(vp); fx.bitmap = Bitmap.new(Graphics.width, Graphics.height)
-    bars = MGBars.new
-    liq.instance_variable_set(:@character_name, "$jeep"); liq.through = true; liq.opacity = 255
+    fx_on; bars = MGBars.new
+    liq.instance_variable_set(:@character_name, "$jeep_liquid"); liq.through = true; liq.opacity = 255   # (su ametralladora, hacia delante)
     rolling(jeep, true); rolling(liq, true)
     board(jeep) unless MGJeep.riding?(jeep)
     MGJeep.ride(liq, [["liquid_sin", :driver]])
-    won = false
-    until won
-      won = chase_round(jeep, liq, fx, bars)
-      next if won
-      bars.hide; fx.bitmap.clear
-      pbSEPlay("Explosion", 90); $game_screen.start_flash(Color.new(255, 140, 80, 220), 14)
-      pbMessage(_INTL("¡El jeep no aguanta más!"))
+    pbBGMPlay("Huida") if $game_system.playing_bgm&.name != "Huida"
+    MGIntro.instructions([_INTL("Liquid os persigue en su jeep y os dispara."), _INTL("Dispárale con el botón A hasta detenerle.")])
+    loop do
+      pbBGMPlay("Huida") if $game_system.playing_bgm&.name != "Huida"   # (tras un GAME OVER)
+      engine(true)
+      break if chase_round(jeep, liq, bars)
+      bars.hide; @fx.bitmap.clear
+      pbSEPlay("Explosion", 90); $game_screen.start_flash(Color.new(255, 140, 80, 220), 14); $game_screen.start_shake(6, 20, 20)
+      t = System.uptime; frame while System.uptime - t < 1.2
+      next if MGGameOver.show
+      bars.hide; fx_off; MGJeep.clear; $scene = pbCallTitle
+      return false
     end
-    bars.hide; fx.bitmap.dispose; fx.dispose; vp.dispose
+    bars.hide; fx_off
     true
   end
 
-  def chase_round(jeep, liq, fx, bars)
+  def chase_round(jeep, liq, bars)
     lane = LANES.index(LANES.min_by { |l| (l - pos(jeep)[0]).abs }); px, py = LANES[lane], LOOP[0]   # (en el carril en que venga)
     llane, lx = 1, LANES[1]
     hp, lhp = JEEP_HP, LIQUID_HP
-    hurt = shot_cd = 0.0
     state, timer, shots = :move, 1.6, 0                                # Liquid: :move (va a un carril), :warn (fogonazo), :fire
-    bullets = []; crates = []; next_crate = 2.5; tracers = []
+    @bullets = []; @rations = []; @shots.clear; @sparks.clear; next_ration = 6.0
+    clear_obstacles; phase = 0; next_obst = 0.0
     last = System.uptime
     loop do
       frame
       now = System.uptime; dt = [now - last, 0.05].min; last = now
-      hurt -= dt; shot_cd -= dt; timer -= dt; next_crate -= dt
+      timer -= dt; next_ration -= dt; next_obst -= dt
       # el jeep: carril a carril, con su deslizamiento y las ruedas inclinadas al cambiar
       lane -= 1 if Input.trigger?(Input::LEFT) && lane > 0
       lane += 1 if Input.trigger?(Input::RIGHT) && lane < 2
       d = LANES[lane] - px; px += d.clamp(-12 * dt, 12 * dt)          # (de carril a carril, en un cuarto de segundo)
       dir = d < -0.05 ? 4 : d > 0.05 ? 6 : 2
       py += SPEED * dt
-      if py >= LOOP[1]                                                 # el tramo se repite: todo sube 12 filas a la vez
-        py -= 12; bullets.each { |b| b[1] -= 12 }; crates.each { |c| c[1] -= 12 }
-      end
+      (py -= 12; shift(-12)) if py >= LOOP[1]                          # el tramo se repite: todo sube 12 filas a la vez
       ly = py - BEHIND
-      # Liquid: se pone en un carril (mas a menudo en el tuyo), avisa con un fogonazo y dispara una rafaga por el
+      # las fases: al bajarle la vida a Liquid, el derrumbe y luego la mediana, por delante (aparecen por abajo); chocar quita vida y echa al
+      # jeep a un carril libre
+      ph = lhp > LIQUID_HP * 2 / 3 ? 0 : lhp > LIQUID_HP / 3 ? 1 : 2
+      (phase = ph; pbSEPlay("PRSFX- Earthquake", 80); $game_screen.start_shake(5, 20, 30); next_obst = 1.0) if ph > phase
+      if phase > 0 && next_obst <= 0
+        kind = phase == 1 || rand < 0.3 ? :rocks : :median
+        add_obstacle(kind, py + 3.2); next_obst = (phase == 1 ? 3.5 : 3.0) + (rand * 1.5)
+      end
+      @obst.each do |o|
+        next if o[:hit] || !over?(o, py - 3.6, py + 1) || !in_lane?(o, px)
+        o[:hit] = true; hp -= HIT; pbSEPlay("Rock Smash", 90); $game_screen.start_shake(5, 16, 10)
+        lane = ([0, 1, 2] - blocked(py - 3.6, py + 1)).min_by { |l| (LANES[l] - px).abs } || lane   # (rebota a un carril libre)
+      end
+      @obst.reject! { |o| (o[:top] + OBSTACLES[o[:kind]][2][1] < py - 10) && (o[:spr].dispose || true) }
+      # Liquid: se pone en un carril (mas a menudo en el tuyo), avisa con un fogonazo y dispara una rafaga hacia delante, por el; si le llega
+      # algo de lo de la calzada a su carril, se aparta (y deja de disparar)
+      lfree = [0, 1, 2] - blocked(ly - 4.6, ly + 4.0)
+      (llane = lfree.min_by { |l| (LANES[l] - lx).abs }; state = :move; timer = 0.4) if !lfree.include?(llane) && lfree.any?
       case state
       when :move                                                       # (al acabar de moverse, a por tu carril casi siempre)
-        (llane = rand < 0.7 ? lane : rand(3); state = :aim) if timer <= 0
+        (llane = rand < 0.7 && lfree.include?(lane) ? lane : (lfree.sample || llane); state = :aim) if timer <= 0
         lx += (LANES[llane] - lx).clamp(-5 * dt, 5 * dt)
       when :aim
         lx += (LANES[llane] - lx).clamp(-6 * dt, 6 * dt)
@@ -331,37 +366,40 @@ module MGEscape
         (state = :fire; timer = 0; shots = BURST) if timer <= 0
       when :fire
         if timer <= 0
-          bullets << [lx, ly + 1.2]; pbSEPlay("MGS disparo", 70, 90); shots -= 1; timer = GAP
+          @bullets << [lx, ly - LMUZZLE]; @sparks << [lx, ly - LMUZZLE, 0.06]; pbSEPlay("MGS disparo", 90, 85); shots -= 1; timer = GAP
           (state = :move; timer = 0.6 + (rand * 0.6); llane = ([0, 1, 2] - [lane]).sample) if shots <= 0   # (y se aparta de tu carril)
         end
       end
-      # las cajas caidas por la calzada, por delante (se acercan al jeep)
-      if next_crate <= 0
-        crates << [LANES[rand(3)], py + 9.0]; next_crate = 1.6 + (rand * 1.4)
+      # las raciones (las del rapel y el almacen de Raven: MGRappel), por la calzada: al pasarles por encima, curan al jeep
+      if next_ration <= 0 && (free = [0, 1, 2] - blocked(py + 3.5, py + 5.5)).any?
+        @rations << [LANES[free.sample], py + 5.0]; next_ration = 10.0 + (rand * 4)
       end
-      crates.each do |c|
-        next if c[2] || (c[1] - py).abs > 0.7 || (c[0] - px).abs > 1.0
-        c[2] = true; (hp -= CRATE; hurt = 0.8; pbSEPlay("Battle damage normal"); $game_screen.start_shake(4, 14, 10)) if hurt <= 0
+      @rations.reject! do |r|
+        got = r[1].between?(py - BACK, py + 0.3) && (r[0] - px).abs < 1.2
+        (hp = [hp + RATION_HP, JEEP_HP].min; pbSEPlay("MGS item used")) if got
+        got || r[1] < py - 12
       end
-      crates.reject! { |c| c[1] < py - 4 || c[2] }
-      # las balas de Liquid bajan por su carril
-      bullets.each { |b| b[1] += 15 * dt }
-      bullets.each do |b|
-        next if b[2] || (b[1] - py).abs > 0.6 || (b[0] - px).abs > 0.9
-        b[2] = true; (hp -= SHOT; hurt = 0.12; pbSEPlay("Battle damage normal", 80); $game_screen.start_shake(3, 12, 8)) if hurt <= 0
+      # las balas de Liquid bajan por su carril hasta nuestra trasera
+      @bullets.each { |b| b[1] += 15 * dt }
+      @bullets.reject! do |b|
+        hit = b[1] >= py - BACK && (b[0] - px).abs < 1.1
+        (hp -= SHOT; pbSEPlay("Battle damage super", 85); $game_screen.start_shake(3, 12, 8); @sparks << [b[0], py - BACK, 0.12]) if hit
+        hit || b[1] > py + 2
       end
-      bullets.reject! { |b| b[2] || b[1] > py + 6 }
-      # Snake dispara hacia atras, por su carril: le da a Liquid si va por el
-      if Input.press?(Input::USE) && shot_cd <= 0
-        shot_cd = 0.18; pbSEPlay("MGS disparo", 60, 120)
-        tracers << [px, py - 0.8, ly + 0.4, 0.06]
-        (lhp -= 1; pbSEPlay("Battle damage normal", 70, 130)) if (lx - px).abs < 0.9
+      # Snake dispara hacia atras: sus balas suben hasta el capo de Liquid, si va por su carril
+      gun(px, py, dt)
+      @shots.each { |s| s[1] -= 24 * dt }
+      @shots.reject! do |s|
+        hit = s[1] <= ly - 0.1 && (s[0] - lx).abs < 1.0
+        (lhp -= 1; pbSEPlay("Battle damage normal", 80, 130); @sparks << [s[0], ly - 0.1, 0.1]) if hit
+        hit || s[1] < py - 12
       end
       # todo en su sitio
       place(jeep, px, py, dir); place(liq, lx, ly, (LANES[llane] - lx) < -0.05 ? 4 : (LANES[llane] - lx) > 0.05 ? 6 : 2)
       camera(LANES[1], py)
-      draw(fx, bullets, crates, tracers, state == :warn ? [lx, ly] : nil, dt)
-      @now = { lane: lane, px: px, py: py, liquid_lane: llane, lx: lx, state: state, crates: crates, bullets: bullets, hp: hp, lhp: lhp }   # (las pruebas)
+      draw(dt, state == :warn ? [lx, ly - LMUZZLE] : nil)
+      @now = { lane: lane, px: px, py: py, liquid_lane: llane, lx: lx, state: state, rations: @rations, bullets: @bullets, hp: hp, lhp: lhp,
+               phase: phase, blocked: blocked(py - 3.6, py + 6) }   # (las pruebas)
       bars.show([[_INTL("JEEP"), hp.to_f / JEEP_HP], [_INTL("LIQUID"), lhp.to_f / LIQUID_HP, 120, MGBars::BOSS]])
       return true if lhp <= 0
       return false if hp <= 0
@@ -372,43 +410,77 @@ module MGEscape
   def scr(tx, ty) = [((tx * Game_Map::REAL_RES_X) - $game_map.display_x) / Game_Map::X_SUBPIXELS + 16,
                      ((ty * Game_Map::REAL_RES_Y) - $game_map.display_y) / Game_Map::Y_SUBPIXELS + 16]
 
-  def draw(fx, bullets, crates, tracers, warn, dt)
-    b = fx.bitmap; b.clear
-    crates.each do |cx, cy|                                            # caja de madera caida, en 3/4
-      x, y = scr(cx, cy); x -= 14; y -= 10
-      b.fill_rect(x + 2, y + 22, 26, 4, Color.new(10, 14, 22, 90))
-      b.fill_rect(x, y, 28, 24, Color.new(58, 44, 28)); b.fill_rect(x + 1, y + 1, 26, 9, Color.new(196, 160, 108))
-      b.fill_rect(x + 1, y + 10, 26, 13, Color.new(140, 106, 60)); b.fill_rect(x + 1, y + 10, 26, 1, Color.new(224, 192, 138))
-      b.fill_rect(x + 13, y + 11, 2, 12, Color.new(110, 82, 46))
+  # la capa de los disparos, las raciones y los fogonazos (encima del mapa), con lo que hay en ella: nuestras balas (@shots), las de Liquid
+  # (@bullets), las raciones (@rations) y los fogonazos (@sparks: x, y, lo que le queda)
+  def fx_on
+    @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 95_000
+    @fx = Sprite.new(@vp); @fx.bitmap = Bitmap.new(Graphics.width, Graphics.height)
+    @shots, @bullets, @rations, @sparks, @cd = [], [], [], [], 0.0
+    clear_obstacles
+  end
+  def fx_off = (clear_obstacles; @fx.bitmap.dispose; @fx.dispose; @vp.dispose)
+  def shift(dy) = ([@shots, @bullets, @rations, @sparks].each { |l| l.each { |o| o[1] += dy } }; (@obst || []).each { |o| o[:top] += dy })
+
+  # lo de las fases en la calzada (OBSTACLES): o[:top], la fila de lo alto de su dibujo; en el mapa, debajo de los jeeps segun su base
+  def add_obstacle(kind, top)
+    name, col, = OBSTACLES[kind]
+    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.picture(name)
+    @obst << { kind: kind, top: top, col: col, spr: s }
+  end
+  def clear_obstacles = ((@obst || []).each { |o| o[:spr].dispose }; @obst = [])
+  def over?(o, y0, y1) = (r = OBSTACLES[o[:kind]][2]) && o[:top] + r[0] < y1 && o[:top] + r[1] > y0   # (filas del mapa: la casilla y, de y a y + 1)
+  def in_lane?(o, x) = (c = OBSTACLES[o[:kind]][3]) && x + 1.55 > c[0] && x - 1.55 < c[1]         # (el jeep: 1,55 casillas a cada lado)
+  def blocked(y0, y1) = [0, 1, 2].select { |l| @obst.any? { |o| over?(o, y0, y1) && in_lane?(o, LANES[l]) } }
+  def place_obstacles
+    @obst.each do |o|
+      x, y = scr(o[:col], o[:top]); o[:spr].x = x - 16; o[:spr].y = y - 16
+      o[:spr].z = o[:spr].y + o[:spr].bitmap.height                  # (como los personajes: por su base)
     end
-    bullets.each do |bx, by|
-      x, y = scr(bx, by); b.fill_rect(x - 2, y - 5, 4, 10, Color.new(255, 150, 70)); b.fill_rect(x - 1, y - 3, 2, 6, Color.new(255, 240, 200))
+  end
+
+  # Snake dispara con el boton A (mantenido), hacia atras: de la boca de la ametralladora salen las balas, con su fogonazo
+  def gun(px, py, dt)
+    @cd -= dt
+    return if !Input.press?(Input::USE) || @cd > 0
+    @cd = 0.18; @shots << [px, py - MUZZLE]; @sparks << [px, py - MUZZLE, 0.05]; pbSEPlay("MGS disparo", 80, 120)
+  end
+
+  def draw(dt, warn = nil)
+    place_obstacles
+    b = @fx.bitmap; b.clear
+    rb = MGRappel.ration_bitmap
+    @rations.each { |rx, ry| x, y = scr(rx, ry); b.blt(x - (rb.width / 2), y - (rb.height / 2), rb, rb.rect) }
+    @shots.each do |sx, sy|                                            # (las nuestras, subiendo; las de Liquid, bajando)
+      x, y = scr(sx, sy); b.fill_rect(x - 1, y - 2, 3, 10, Color.new(255, 214, 110)); b.fill_rect(x, y - 1, 1, 6, Color.new(255, 250, 225))
     end
-    tracers.each do |t|
-      t[3] -= dt; x0, y0 = scr(t[0], t[1]); _, y1 = scr(t[0], t[2])
-      (y1.to_i..y0.to_i).step(6) { |yy| b.fill_rect(x0 - 1, yy, 2, 3, Color.new(255, 230, 140)) }
+    @bullets.each do |bx, by|
+      x, y = scr(bx, by); b.fill_rect(x - 1, y - 8, 3, 10, Color.new(255, 150, 70)); b.fill_rect(x, y - 5, 1, 6, Color.new(255, 240, 200))
     end
-    tracers.reject! { |t| t[3] <= 0 }
+    @sparks.each do |s|
+      s[2] -= dt; x, y = scr(s[0], s[1])
+      b.fill_rect(x - 4, y - 4, 8, 8, Color.new(255, 210, 110, 200)); b.fill_rect(x - 2, y - 2, 4, 4, Color.new(255, 255, 235))
+    end
+    @sparks.reject! { |s| s[2] <= 0 }
     return if !warn
-    x, y = scr(warn[0], warn[1] + 0.6)                                 # el fogonazo en el arma de Liquid: va a disparar
+    x, y = scr(*warn)                                                  # el fogonazo en el arma de Liquid: va a disparar
     b.fill_rect(x - 5, y - 5, 10, 10, Color.new(255, 220, 120, 200)); b.fill_rect(x - 2, y - 2, 4, 4, Color.new(255, 255, 230))
   end
 
   # vencido Liquid: el jeep sale solo, por el carril de la izquierda (libre de la mediana y del derrumbe), con Liquid detras embistiendo
   def final_run(jeep_id, liquid_id)
     jeep, liq = $game_map.events[jeep_id], $game_map.events[liquid_id]
-    px, py = pos(jeep); lx, = pos(liq); t0 = System.uptime; last = t0
+    px, py = pos(jeep); lx, ly = pos(liq); off = py - ly; t0 = System.uptime; last = t0
     loop do
       frame
       now = System.uptime; dt = [now - last, 0.05].min; last = now
       px += (LANES[0] - px).clamp(-6 * dt, 6 * dt); lx += (LANES[0] - lx).clamp(-6 * dt, 6 * dt)
-      py += (SPEED + 2) * dt
+      py += (SPEED + 2) * dt; off += (3.8 - off).clamp(-1.5 * dt, 1.5 * dt)   # (Liquid se acerca a embestir)
       ram = Math.sin((now - t0) * 3).abs < 0.08
-      place(jeep, px, py, 2); place(liq, lx, py - (ram ? 3.2 : 3.8), 2); camera(LANES[1], py)
+      place(jeep, px, py, 2); place(liq, lx, py - (ram ? off - 0.6 : off), 2); camera(LANES[1], py)
       $game_screen.start_shake(4, 16, 6) if ram
       break if py >= 116.5                                             # (la boca: "exit" de escape_points.json)
     end
-    pbSEPlay("Explosion", 90); $game_screen.start_shake(6, 20, 25)
+    engine(false); pbSEPlay("Explosion", 90); $game_screen.start_shake(6, 20, 25)
     MGFade.fade_out(white: true, secs: 0.45)
     MGJeep.clear; $game_switches[SW_DONE] = true
   end

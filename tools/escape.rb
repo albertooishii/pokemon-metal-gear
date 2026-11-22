@@ -73,8 +73,10 @@ def escape_tunel_events
       script "MGEscape.free_drive(5, #{t["free"][0]}, #{t["free"][1]}, #{t["stops"][1]})"   # al segundo: un tramo en el que conduce el jugador
       instance_exec(t["checkpoints"][1], 13, 14, "Oscar 2", "Papa 2", &checkpoint)
       script "MGEscape.drive(5, #{t["loop_a"][0]})"                     # al tramo de la persecucion
-      script "MGEscape.chase(5, 10); MGEscape.final_run(5, 10)"         # la persecucion de Liquid (se repite entera si se pierde)
-      transfer ESCAPE_SALIDA, *EP["salida"]["arrive"], 2, fade: false
+      if_else("MGEscape.chase(5, 10)", proc {                          # la persecucion de Liquid (si se pierde, GAME OVER: CONTINUAR la repite
+        script "MGEscape.final_run(5, 10)"                              #   entera; SALIR, a la pantalla de titulo)
+        transfer ESCAPE_SALIDA, *EP["salida"]["arrive"], 2, fade: false
+      }, proc { wait 1 })
     }),
     page(switch: SW_ESCAPE_DONE)
   ])
