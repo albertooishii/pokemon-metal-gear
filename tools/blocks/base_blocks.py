@@ -459,8 +459,9 @@ def control_room(Fm):
 UW, UH = 42, 30
 U2 = Floor(UW, UH); R = U2.R
 U_REX = cells(14, 5, 29, 15)                                                    # (lo que da a REX: barandilla con franjas)
-U_WALK = (cells(3, 3, 5, 19) | cells(3, 3, 17, 4) | cells(16, 5, 17, 8) | cells(26, 3, 38, 4) | cells(26, 5, 27, 8) | cells(36, 5, 38, 19)
-          | cells(18, 7, 25, 8)                                                 # el paso por encima de REX, entre las dos bajadas
+U_WALK = (cells(3, 3, 5, 19) | cells(3, 3, 17, 4) | cells(16, 5, 17, 7) | cells(26, 3, 38, 4) | cells(26, 5, 27, 7) | cells(36, 5, 38, 19)
+          | cells(18, 6, 25, 7)                                                 # el paso por encima de REX, entre las dos bajadas (filas 6-7: lo de
+          #                                                                       arriba de su cabeza, como se ve; el autor)
           | cells(6, 9, 8, 10) | cells(6, 13, 7, 14) | cells(33, 11, 35, 12)    # los brazos del anillo (el de la derecha, hasta su pata)
           | cells(3, 18, 12, 19) | cells(11, 16, 12, 17) | cells(11, 16, 30, 16) | cells(23, 13, 24, 15) | cells(31, 16, 38, 19))
 U_STAIRS, U_LANDING = cells(11, 20, 12, 21), cells(11, 22, 12, 23)            # la escalera que baja a la puerta de la sala de control, y su rellano
@@ -483,7 +484,7 @@ for lx0, lx1 in LEGS:                                                           
         for y in range(UH):
             if (x, y) in U_WALK: U2.obj.paste((0, 0, 0, 0), (x * A, y * A, (x + 1) * A, (y + 1) * A))   # (las pasarelas, por delante)
 # las pasarelas, como las del nivel medio: chapa con su borde amarillo, su canto y sus soportes; sobre REX se pisa directo su cabeza (sin rejilla)
-U_HEAD = cells(18, 7, 25, 8)
+U_HEAD = cells(18, 6, 25, 7)
 U_METAL = U_WALK - U_HEAD
 REX_U = 2
 rex_into(U2.G, 22 * A, REX_U, fade=(14 * A, 17 * A - 2), clip_x=(176, 528), img=REX_ARRIBA)   # (mas zoom: cabeza horizontal justo en y=7..8)
@@ -513,7 +514,7 @@ for lx in U_DOWN:
     for k_, yy_ in enumerate(range(6 * A, 8 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
 u_gaps = ({(x, 4, "s") for x in U_DOWN} | {(x, 16, "s") for x in range(13, 31)}   # (la cristalera de la sala, debajo: hace de
           | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17)}                       #   barandilla; la puerta, desde el rellano;
-          | {(17, 7, "e"), (17, 8, "e"), (26, 7, "w"), (26, 8, "w")})                                  #   y los bordes abiertos hacia la cabeza de REX)
+          | {(17, 6, "e"), (17, 7, "e"), (26, 6, "w"), (26, 7, "w")})                                  #   y los bordes abiertos hacia la cabeza de REX)
 rail_outline(U2, U_METAL, u_gaps, lambda x, y: (x, y) in U_REX)
 barandilla.cast(lambda: U2.obj, cmask(U2, U_METAL))
 flight_up(U2.R, 11 * A, 13 * A, 20 * A, 22 * A); U2.stairs |= U_STAIRS             # (la escalera: baja de la pasarela al rellano)
