@@ -104,7 +104,7 @@ for y in range(11, H):
     if y % 2 == 0 and 13 < y < 91 + S and not broken and not in_median(y) and not any(cy - 2 <= y <= cy + 1 for cy in CPS):
         for xl in (12.0, 15.0):                                                # las lineas discontinuas entre carriles
             R(int(xl * A) - 1, y * A + 3, int(xl * A) + 2, (y + 1) * A - 3, "#c8cfd4")
-for x, y, rx_, ry_ in ((10.5, 29, 9, 5), (16.5, 41, 6, 3), (16.5, 47 + S, 7, 4), (10.5, 73 + S, 8, 4), (16.5, 85 + S, 6, 3)):   # manchas de aceite (en su sitio del tramo: el
+for x, y, rx_, ry_ in ((10.5, 29, 9, 5), (10.5, 41, 9, 5), (16.5, 47 + S, 7, 4), (10.5, 73 + S, 8, 4), (16.5, 85 + S, 6, 3)):   # manchas de aceite (en su sitio del tramo: el
     F.d.ellipse((x * A - rx_, y * A + 8 - ry_, x * A + rx_, y * A + 8 + ry_), fill=(10, 12, 16, 70))   #   bucle repite cada 12 filas igual)
 F.d = ImageDraw.Draw(F.obj)
 
@@ -224,7 +224,9 @@ JEEP_STOPS = [cy - 2.6 for cy in CPS]                                          #
 for base in np.arange(12.0, CHASE[0] + 0.01, 0.25):                                       # el camino, por la izquierda (las barreras, abiertas al pasar)
     h = hits(LANES[0], base); assert not h, f"el jeep, por la izquierda en la fila {base}, toca {h}"
 for cy, stop in zip(CPS, JEEP_STOPS): assert stop < cy, "el jeep tiene que parar antes de la barrera"
-FREE = (CPS[0] + 1.3 + JEEP_LEN, CPS[1] - 6.0)                                 # entre los controles conduce el jugador, por los tres carriles (escape.rb,
+FREE = (CPS[0] + 1.3 + JEEP_LEN, CPS[1] - 6.0)
+FREE_LOOP = (30, 42)                                                            # (y, mientras dura, el tramo libre se repite: estas 12 filas)
+assert CPS[0] + 1.3 < FREE_LOOP[0] - VIEW_UP and CPS[1] - 2 > FREE_LOOP[1] + VIEW_DOWN, "en el bucle del tramo libre se ve un control"                                 # entre los controles conduce el jugador, por los tres carriles (escape.rb,
 for lane in LANES:                                                               #   free_drive; luego, en medio segundo, vuelve a la izquierda)
     for base in np.arange(FREE[0], FREE[1] + 3.01, 0.25):
         h = hits(lane, base); assert not h, f"el jeep, en el carril {lane} del tramo libre (fila {base}), toca {h}"
@@ -242,6 +244,7 @@ import re                                                                       
 PLUG = open("game/Plugins/[MG] Metal Gear/escape.rb").read()
 assert re.search(r"ROWS = 132, \[(\d+), (\d+)\]", PLUG).groups() == tuple(map(str, CPS)), "MGBarrier::ROWS (escape.rb) no son los CPS"
 assert re.search(r"LOOP = \[([\d.]+), ([\d.]+)\]", PLUG).groups() == tuple(f"{v:.1f}" for v in CHASE), "MGEscape::LOOP (escape.rb) no es CHASE"
+assert re.search(r"FREE_LOOP, FREE_SECS = \[([\d.]+), ([\d.]+)\]", PLUG).groups() == tuple(f"{v:.1f}" for v in FREE_LOOP), "MGEscape::FREE_LOOP (escape.rb) no es FREE_LOOP"
 assert f"py >= {92.5 + S}" in PLUG, "la boca de final_run (escape.rb) no es la de \"exit\""
 
 WALK = ((CORR | GARAGE | ROAD) - F.blocked)

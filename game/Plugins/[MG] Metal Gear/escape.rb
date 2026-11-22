@@ -5,7 +5,8 @@
 #                     (jeep_volante); MGJeep.clear, se bajan. MGJeep.jump, saltan entre su asiento y el suelo
 #   MGEscape.get_on / get_off -> suben al jeep andando hasta su lado y saltando a su asiento / bajan saltando y van andando a su sitio
 #   MGEscape.drive(ev, y, secs) -> el jeep va solo por el tunel hasta la fila y, con la camara detras
-#   MGEscape.free_drive(ev, y0, y1, y) -> entre los controles conduce el jugador (cambia de carril, sin peligro) y para en la fila y
+#   MGEscape.free_drive(ev, y0, y1, y) -> entre los controles conduce el jugador (cambia de carril, sin peligro; el tramo se repite
+#                     FREE_SECS segundos: FREE_LOOP) y para en la fila y
 #   MGEscape.chase(jeep, liquid) -> la persecucion de Liquid (el minijuego): tres carriles, el tramo que se repite sin costuras (LOOP);
 #                     Liquid detras, en su carril, avisa con un fogonazo y dispara por el; las cajas caidas, por esquivar. Se gana
 #                     dejandole sin vida; si el jeep se queda sin ella, se repite entera
@@ -157,6 +158,7 @@ module MGEscape
   SW_DONE, SW_CLEARED = 265, 264
   LANES = [10.5, 13.5, 16.5]                                           # los tres carriles (x, casillas; los de tools/blocks/escape_blocks.py)
   LOOP = [66.0, 78.0]                                                  # el tramo abierto que se repite sin costuras (12 filas)
+  FREE_LOOP, FREE_SECS = [30.0, 42.0], 12.0                             # el tramo libre entre los controles: se repite (12 filas) mientras dura
   SPEED = 6.0                                                          # (casillas por segundo)
   BEHIND = 4.6                                                         # Liquid, tantas filas por detras
   JEEP_HP, LIQUID_HP = 100, 48
@@ -194,11 +196,11 @@ module MGEscape
   # despues el jeep vuelve solo al carril de la izquierda y para delante de la barrera (to_y). Filas: "free" de escape_points.json
   def free_drive(ev, y0, y1, to_y)
     jeep = ev.is_a?(Integer) ? $game_map.events[ev] : ev
-    px, py = pos(jeep); lane = 0; last = System.uptime; told = false
+    px, py = pos(jeep); lane = 0; last = t0 = System.uptime; told = false
     rolling(jeep, true)
     loop do
       frame
-      (told = true; pbMessage(_INTL("Cambia de carril con la cruceta.")); last = System.uptime) if !told && py >= y0
+      (told = true; pbMessage(_INTL("Cambia de carril con la cruceta.")); last = t0 = System.uptime) if !told && py >= y0
       now = System.uptime; dt = [now - last, 0.05].min; last = now
       if py.between?(y0, y1)
         lane -= 1 if Input.trigger?(Input::LEFT) && lane > 0
@@ -208,6 +210,7 @@ module MGEscape
       end
       d = LANES[lane] - px; px += d.clamp(-12 * dt, 12 * dt)
       py = [py + (SPEED * dt), to_y].min
+      py -= 12 if py >= FREE_LOOP[1] && told && now - t0 < FREE_SECS      # (el tramo se repite sin costuras, como el de la persecucion)
       place(jeep, px, py, d < -0.05 ? 4 : d > 0.05 ? 6 : 2); camera(LANES[0], py)
       @now = { lane: lane, px: px, py: py }                           # (las pruebas)
       break if py >= to_y && (px - LANES[0]).abs < 0.01
