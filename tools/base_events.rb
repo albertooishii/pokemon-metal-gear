@@ -20,7 +20,7 @@ LIQUID_C, OCELOT_C = 29, 30                                          # (Liquid y
 # vencidos, se apagan
 UPPER_GUARDS = [[20, "India 2", [4, 4], 2, [:down] * 14 + [:right] * 6 + [:left] * 6 + [:up] * 14],
                 [21, "Juliett 2", [6, 3], 6, [:right] * 10 + [:left] * 10],
-                [22, "Kilo 2", [14, 16], 6, [:right] * 15 + [:left] * 15]]
+                [22, "Kilo 2", [14, 15], 6, [:right] * 15 + [:left] * 15]]   # (por la pasarela de encima de la sala de control, por su medio)
 BP = JSON.parse(File.read("work/blocks/base_points.json"))
 SW_BASE_OTACON, SW_BASE_OTACON2, SW_BASE_OTACON3 = 239, 240, 241       # las llamadas de Otacon en la base (1.a, 2.a y la del Railgun), hechas
 

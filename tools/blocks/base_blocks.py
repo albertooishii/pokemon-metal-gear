@@ -463,7 +463,9 @@ U_WALK = (cells(3, 3, 5, 19) | cells(3, 3, 17, 4) | cells(16, 5, 17, 7) | cells(
           | cells(18, 6, 25, 7)                                                 # el paso por encima de REX, entre las dos bajadas (filas 6-7: lo de
           #                                                                       arriba de su cabeza, como se ve; el autor)
           | cells(6, 9, 8, 10) | cells(6, 13, 7, 14) | cells(33, 11, 35, 12)    # los brazos del anillo (el de la derecha, hasta su pata)
-          | cells(3, 18, 12, 19) | cells(11, 16, 12, 17) | cells(11, 16, 30, 16) | cells(23, 13, 24, 15) | cells(31, 16, 38, 19))
+          | cells(3, 18, 12, 19) | cells(11, 16, 12, 17) | cells(11, 15, 30, 16) | cells(23, 13, 24, 14) | cells(31, 15, 38, 19))   # (sobre la sala de
+#                                                                                 control, la pasarela, de dos filas: en una sola, entre la barandilla y el
+#                                                                                 canto de la sala apenas cabia media; el autor)
 U_STAIRS, U_LANDING = cells(11, 20, 12, 21), cells(11, 22, 12, 23)            # la escalera que baja a la puerta de la sala de control, y su rellano
 U_WALK |= U_STAIRS | U_LANDING
 U_DOWN = [14, 28]                                                               # las escalerillas al nivel medio: bajan del tramo de arriba, junto a
