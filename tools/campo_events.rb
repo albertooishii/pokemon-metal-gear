@@ -25,11 +25,12 @@ def campo_events
   sx, sy = TBPS["snow"]                                            # la salida: delante de la puerta del pasillo, mirando abajo
   CPF["exit"].each_with_index { |(x, y), i| ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit TORRE_B_PASILLO, sx, sy + 1, 2 })]) }
   CPF["doors"].each_with_index do |(k, (x, y, lv)), i|            # (con la tarjeta: la del alto horno, a su pasillo de escaleras (horno_events.rb);
+    next if k == "base"                                            # (la de nivel 6 de la derecha: la caseta E, con las demas, abajo)
     go = k == "horno" ? proc { door_enter(*HORNO_FROM_CAMPO, animated: true) } : proc { say "Todavía no hace falta entrar." }   #   las otras, aun
     ev[5 + i] = event(5 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, go))])                            #   no hace falta; sin
   end                                                                                                                             #   ella, el zumbido)
   CASETAS.each_with_index do |(k, (map, *)), i|                     # las casetas: se abre, se entra y, dentro, el felpudo
-    x, y, lv = CPF["huts"][k]
+    x, y, lv = hut_door(k)
     ev[8 + i] = event(8 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { door_enter(map, *CASETA_IN, 8, animated: true) }))])
   end
   tx, ty = TRUCK_STOPS[CAMPO]                                      # el camion: se sube por su rampa (al chocar con ella, como en el Helipuerto)
@@ -269,10 +270,12 @@ CASETAS = {                                                       # (dentro, sol
   "a" => [111, [[10, 2, 4, ":GREATBALL", 2], [13, 6, 5, ":ULTRABALL", 1]]],   #   con su numero de evento de siempre: lo ya cogido sigue cogido)
   "b" => [112, [[11, 7, 4, ":HYPERPOTION", 1]]],
   "c" => [113, [[14, 4, 4, ":TM72", 1], [13, 7, 5, ":ULTRABALL", 1]]],
-  "d" => [114, [[10, 2, 4, ":CHAFFGRENADE", 1], [11, 7, 4, ":STUNGRENADE", 2]]]
+  "d" => [114, [[10, 2, 4, ":CHAFFGRENADE", 1], [11, 7, 4, ":STUNGRENADE", 2]]],
+  "e" => [134, [[10, 2, 4, ":HYPERPOTION", 1], [11, 7, 4, ":STUNGRENADE", 2], [12, 4, 5, ":PARALYZEHEAL", 1]]]   # (MGS1: racion, aturdidoras, Diazepam)
 }
+def hut_door(k) = CPF["huts"][k] || CPF["doors"]["base"]          # (la E es el edificio de nivel 6 del norte, a la derecha)
 def caseta_events(k)
-  map, items = CASETAS[k]; dx, dy, = CPF["huts"][k]
+  map, items = CASETAS[k]; dx, dy, = hut_door(k)
   ev = {}
   [[1, 4], [2, 5]].each { |id, x| ev[id] = event(id, "Salida", x, 7, [page(trigger: 1, list: cmds { door_exit CAMPO, dx, dy + 1, 2 })]) }
   items.each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }

@@ -5,6 +5,6 @@ build_blocks_map(json: "work/blocks/campo_blocks.json", tileset_id: 55, map_id: 
                  switches: { SW_HUNT => "Campo nevado: la caza de Wolf (escena de entrada vista)", SW_WOLF_DONE => "Campo nevado: Wolf vencida y su muerte vista",
                              TRUCK_CARGO_C => "Camion: subido en el campo nevado (sin carga)" })
 CASETAS.each_with_index do |(k, (map, *)), i|                     # las casetas por dentro (python3 tools/blocks/casetas_blocks.py)
-  build_blocks_map(json: "work/blocks/caseta_#{k}_blocks.json", tileset_id: 56 + i, map_id: map, name: "Snowfield Hut #{k.upcase}", bgm: "",
+  build_blocks_map(json: "work/blocks/caseta_#{k}_blocks.json", tileset_id: k == "e" ? 77 : 56 + i, map_id: map, name: "Snowfield Hut #{k.upcase}", bgm: "",   # (la E, el 77: el 60 es del alto horno)
                    bgs: ["Viento helado", 25], events: caseta_events(k))
 end
