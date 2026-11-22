@@ -1471,6 +1471,7 @@ MenuHandlers.add(:pause_menu, :pickup, {
       next false
     end
     pbBGSPlay(MGRoof::ROTOR, 70); MGFade.fade_out
+    menu.pbEndScene                                                     # (al devolver true, el menu no cierra el codec: se cierra aqui)
     $game_temp.player_new_map_id, $game_temp.player_new_x, $game_temp.player_new_y = dest
     $game_temp.player_new_direction = 2; $game_temp.player_transferring = true
     pbBGSFade(1.0)
