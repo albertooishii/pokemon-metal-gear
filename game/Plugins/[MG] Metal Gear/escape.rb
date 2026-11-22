@@ -337,7 +337,14 @@ module MGEscape
 
   # --- la persecucion ---------------------------------------------------------------------------------------------------------------
   # si el jeep se queda sin vida, GAME OVER (gameover.rb): CONTINUAR, otra vez desde el principio; SALIR, a la pantalla de titulo (false)
+  def active? = !!@running                                             # (el minijuego, en marcha: las puertas, bloqueadas, MGBossLock)
   def chase(jeep_id, liquid_id)
+    @running = true
+    chase_loop(jeep_id, liquid_id)
+  ensure
+    @running = false
+  end
+  def chase_loop(jeep_id, liquid_id)
     jeep, liq = $game_map.events[jeep_id], $game_map.events[liquid_id]
     fx_on; bars = MGBars.new
     liq.instance_variable_set(:@character_name, "$jeep_liquid"); liq.through = true; liq.opacity = 255   # (su ametralladora, hacia delante)
