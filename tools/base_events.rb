@@ -313,14 +313,12 @@ def base_arriba_events
     say "Snake: ¡Pero hacen falta tres llaves! ¡Y yo solo tengo una!"
     say "Otacon: Ese es el truco: ya tienes las tres. La llave es de una aleación maleable de memoria: cambia de forma con la temperatura."
     say "Snake: O sea, que esta llave son tres llaves en una... Buen truco."
-    # Snake mira las terminales con los prismaticos, de una en una y de cerca (como al llegar al Helipuerto), mientras Otacon se las explica
+    # Snake mira las tres terminales con los prismaticos, de cerca (como al llegar al Helipuerto), mientras Otacon se las explica
     pal = c["pal"]
-    script "$game_player.turn_right; MGCodec.hide; MGBinoculars.show_view(#{pal[0][0]}, #{pal[0][1]}, 4); MGBinoculars.zoom"
+    script "$game_player.turn_right; MGCodec.hide; MGBinoculars.show_view(#{pal[1][0]}, #{pal[1][1]}, 4); MGBinoculars.zoom"
     say "Otacon: ¿Ves las tres terminales portátiles en el centro de la sala? La llave se mete en las tres, de izquierda a derecha."
     say "Otacon: En la primera, la de la pantalla amarilla, la llave a temperatura ambiente."
-    script "MGBinoculars.zoom(false); MGBinoculars.show_view(#{pal[1][0]}, #{pal[1][1]}, 4); MGBinoculars.zoom"
     say "Otacon: En la segunda, la azul, fría."
-    script "MGBinoculars.zoom(false); MGBinoculars.show_view(#{pal[2][0]}, #{pal[2][1]}, 4); MGBinoculars.zoom"
     say "Otacon: Y en la tercera, la roja, caliente."
     script "MGBinoculars.hide_view; MGCodec.show"
     say "Otacon: Cada terminal lee la llave una sola vez. Ten cuidado, Snake: el mundo depende de esa llave."
