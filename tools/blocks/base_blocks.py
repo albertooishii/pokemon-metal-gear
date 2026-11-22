@@ -3,7 +3,7 @@
 capturas referencias/base_subterranea/). Dos mapas unidos sin carga (map_connections, como una ruta y su ciudad): el pasillo (125), de la
 puerta 7 del Pasaje a la boca de la base, y la base (126). Con las piezas del Pasaje (subterraneo.py: el agua verde de Anil, su luz y los muros
 de una pieza) y las del montacargas (la chapa en acero azulado, la pared de paneles con sus lamparitas, la barandilla del juego).
-La base, de abajo arriba (el autor: el agua del foso se pisa sin hacer dano, como en MGS1; su camara, salvajes):
+La base, de abajo arriba (el autor: el agua del foso se pisa y envenena a los Pokemon, MGToxicWater de charcos.rb; su camara, salvajes):
   - la boca del pasillo (su muro, con la luz roja encima, es la cara de arriba del pasillo) y el puente, que cruza por encima de la orilla y el
     foso (un puente de Essentials, puentes.rb: se pasa por debajo) hasta la pasarela de delante de la plataforma de REX;
   - la pasarela de delante, seguida de lado a lado hasta la de la derecha, que sube junto a la plataforma hasta la escalerilla al nivel
@@ -113,7 +113,7 @@ LADDER = 36                                                                     
 def lad_x(x): return x * A - 2, (x + 1) * A + 2                                 # (las escalerillas: de una casilla, centradas con Snake, como la del Hangar)
 OTACON = (36, 4)                                                                # (donde llama Otacon: al pie de la escalerilla)
 
-# el agua del foso: la del Pasaje, que aqui se pisa (charco: chapotea, como el agua del Muelle)
+# el agua del foso: la del Pasaje, que aqui se pisa (charco: chapotea, como el agua del Muelle; y envenena, MGToxicWater)
 FOSO = recolor("Agua cueva", "Base foso")
 F.autos = {c: (FOSO, (0, 0, 16)) for c in WATER}
 # suelos

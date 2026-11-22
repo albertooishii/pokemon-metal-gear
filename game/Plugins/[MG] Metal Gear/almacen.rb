@@ -9,9 +9,12 @@ module MGGas
   TONE = Tone.new(-40, 10, -60, 90)                                    # el gas, verde apagado
   module_function
 
+  # los del equipo a los que les puede afectar el veneno (sanos, salvo los de tipo Veneno y Acero)
+  def poisonable = $player.party.select { |pk| !pk.fainted? && pk.status == :NONE && !pk.hasType?(:POISON) && !pk.hasType?(:STEEL) }
+
   # envenena al equipo (salvo los de tipo Veneno y Acero) y lo dice: what, lo que ha pasado
   def poison!(what)
-    hit = $player.party.select { |pk| !pk.fainted? && pk.status == :NONE && !pk.hasType?(:POISON) && !pk.hasType?(:STEEL) }
+    hit = poisonable
     hit.each { |pk| pk.status = :POISON; pk.statusCount = 0 }
     pbMessage(hit.empty? ? _INTL("{1} Por suerte, a tus Pokémon no les ha afectado.", what) : _INTL("{1} Tus Pokémon han sido envenenados.", what))
   end

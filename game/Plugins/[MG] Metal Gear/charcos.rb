@@ -29,6 +29,25 @@ EventHandlers.add(:on_player_step_taken, :mg_puddle_noise,
 )
 
 #-------------------------------------------------------------------------------
+# Agua que envenena (las aguas residuales radiactivas del foso de la base de REX): al meterse, un Pokemon del equipo queda
+# envenenado y, andando dentro, otro cada EVERY pasos (uno al azar de los que les puede afectar, MGGas.poisonable).
+#-------------------------------------------------------------------------------
+module MGToxicWater
+  MAPS = [126]              # la planta baja de la base de REX (su foso)
+  EVERY = 4                 # pasos dentro del agua entre un envenenamiento y el siguiente
+
+  def self.step
+    return @steps = nil unless MAPS.include?($game_map.map_id) && $game_map.terrain_tag($game_player.x, $game_player.y).id == :Puddle
+    @steps = @steps ? @steps + 1 : 0
+    return unless @steps % EVERY == 0 && (pk = MGGas.poisonable.sample)
+    pk.status = :POISON; pk.statusCount = 0
+    MGPop.say($game_player, _INTL("¡El agua radiactiva ha envenenado a {1}!", pk.name))
+  end
+end
+
+EventHandlers.add(:on_player_step_taken, :mg_toxic_water, proc { MGToxicWater.step })
+
+#-------------------------------------------------------------------------------
 # Agua del muelle (terrain tag Puddle): cubre la parte baja de quien esta dentro, quieto o moviendose,
 # en vez de que parezca que camina por encima.
 #-------------------------------------------------------------------------------
