@@ -56,14 +56,14 @@ def b2_events
   c4_wall(ev, 32, sx, sy, exit: [B2S, sx, sy - SY + 1, 2])                      # 32: el del pasillo de la izquierda, a la zona sur
   # objetos (MGS1: C4 en la armeria de nivel 1 de arriba; granadas, municion... adaptados a Pokemon)
   ev[44] = chest(44, 20, 16, B2, ":C4", "chest_c4"); ev[59] = chest_side(59, 19, 16, B2, 44)   # el C4, en su caja-cofre (como los objetos clave del Hangar)
-  ev[45] = item_ball(45, 9, 29, ":STUNGRENADE")
-  ev[46] = item_ball(46, 20, 29, ":GREATBALL", 2)                               # (MGS1: municion; aqui abajo, Ocaso Ball)
+  ev[45] = item_ball(45, 9, 28, ":STUNGRENADE")                                 # (los objetos, contra las paredes o los muebles)
+  ev[46] = item_ball(46, 20, 28, ":GREATBALL", 2)                               # (MGS1: municion; aqui abajo, Ocaso Ball)
   ev[47] = item_ball(47, 11, 5, ":CHAFFGRENADE")                              # cuartos de detras del muro del fondo (con C4)
-  ev[48] = item_ball(48, 28, 5, ":MAGNET")                                     # cuarto del C4 (MGS1: municion y C4): objetos para llevar,
-  ev[95] = item_ball(95, 28, 3, ":SILKSCARF")                             #   en medio y al fondo, pegado a la estanteria
+  ev[48] = small_chest(48, 29, 3, ":MAGNET")                                     # cuarto del C4 (MGS1: municion y C4): objetos para llevar,
+  ev[95] = small_chest(95, 28, 3, ":SILKSCARF")                             #   en medio y al fondo, pegado a la estanteria
   ev[58] = small_chest(58, 33, 28, ":TM34")                                      # armeria de nivel 2 (MGS1: el FA-MAS; con la tarjeta de Baker): las armas son MT
   ev[112] = small_chest(112, 28, 28, ":TM23")                                    #   (como en Pokemon, ninguna MT antes de la de Ocelot), al fondo con el detector
-  [[113, 28, 17, :TM47], [114, 31, 17, :TM74], [115, 33, 18, :TM91],          # armeria de nivel 3 (MT de Acero) y de nivel 5 (de tipo Normal):
+  [[113, 28, 17, :TM47], [114, 31, 16, :TM74], [115, 33, 18, :TM91],          # armeria de nivel 3 (MT de Acero) y de nivel 5 (de tipo Normal):
    [116, 10, 16, :TM17], [117, 11, 16, :TM90], [118, 11, 18, :TM75]].each { |i, x, y, it| ev[i] = small_chest(i, x, y, ":#{it}") }   # (en cajitas: almacen)   #   premio por volver con la tarjeta
   ev[110] = chest(110, 31, 28, B2, ":MINEDETECTOR", "chest_detector"); ev[111] = chest_side(111, 30, 28, B2, 110)   #   y el detector de minas (MGS1, cap. 7)
   ev[119] = chest(119, 9, 16, B2, ":ZOOMLENS", "chest_telescope", after: proc {   # el Telescopio (MGS1: el PSG1, en la armeria de nivel 5),
@@ -104,11 +104,11 @@ def b2s_events
     card_door(ev, 110 + i * 2, x, yb - SY, lv, SW_B2_SIDE[i], nil, graphic: "door_side", gap: 1)
   end
   ev[114] = chest(114, 40, 41 - SY, B2S, ":CAMERA", "chest_camera"); ev[115] = chest_side(115, 39, 41 - SY, B2S, 114)   # la camara, en su maletin
-  [[116, 43, 46, ":GREATBALL", 2],                                              # B2-I: municion -> Poke Balls
-   [117, 42, 54, ":POKEBALL", 3], [118, 44, 53, ":GREATBALL", 2], [119, 40, 56, ":ULTRABALL", 1],   # B2-J: su municion, las aturdidoras
-   [120, 40, 54, ":STUNGRENADE", 2], [121, 45, 56, ":CHAFFGRENADE", 2]].each { |id, x, y, it, n| ev[id] = item_ball(id, x, y - SY, it, n) }   #   y la chaff
-  ev[49] = item_ball(49, 35, 47 - SY, ":SUPERPOTION")                          # al fondo del pasillo de la derecha (MGS1: la racion; desde el B2, la Doble)
-  ev[50] = item_ball(50, 34, 41 - SY, ":REPEL", 2)                            # (zona de salvajes)
+  [[116, 46, 46, ":GREATBALL", 2],                                              # B2-I: municion -> Poke Balls
+   [117, 44, 52, ":POKEBALL", 3], [118, 43, 52, ":GREATBALL", 2], [119, 40, 56, ":ULTRABALL", 1],   # B2-J: su municion, las aturdidoras
+   [120, 40, 52, ":STUNGRENADE", 2], [121, 45, 56, ":CHAFFGRENADE", 2]].each { |id, x, y, it, n| ev[id] = item_ball(id, x, y - SY, it, n) }   #   y la chaff
+  ev[49] = item_ball(49, 37, 47 - SY, ":SUPERPOTION")                          # al fondo del pasillo de la derecha (MGS1: la racion; desde el B2, la Doble)
+  ev[50] = item_ball(50, 33, 40 - SY, ":REPEL", 2)                            # (zona de salvajes)
   # al entrar: el radar deja de funcionar (MGS1: el Jefe le avisó de las interferencias)
   ev[53] = event(53, "Interferencias", sx, sy - SY + 1, [page(trigger: 3, list: cmds {
     say "Snake: El radar no funciona... Interferencias electromagnéticas. El Jefe ya me lo advirtió."

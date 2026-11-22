@@ -49,12 +49,12 @@ def almacen_b1_events
   meryl_return_events(ev)
   # objetos (en Pokemon: municion -> Poke Balls, racion -> Superpocion, medicina -> Cura Total, Diazepam -> Antiparalizador, aturdidora, la
   # suya)
-  [[50, 6, 22, ":SUPERPOTION", 1],                                               # nivel 4
-   [51, 7, 32, ":FULLHEAL", 1],                                                  # nivel 6
-   [52, 6, 46, ":POKEBALL", 3], [53, 7, 44, ":PARALYZEHEAL", 1],               # nivel 5 de la izquierda (el descanso)
+  [[50, 3, 22, ":SUPERPOTION", 1],                                               # (contra las paredes o los muebles, no en medio)                                               # nivel 4
+   [51, 8, 31, ":FULLHEAL", 1],                                                  # nivel 6
+   [52, 8, 41, ":POKEBALL", 3], [53, 8, 44, ":PARALYZEHEAL", 1],               # nivel 5 de la izquierda (el descanso)
    [54, 34, 27, ":POKEBALL", 2],                                                 # nivel 3
-   [55, 30, 38, ":POKEBALL", 2], [56, 33, 40, ":SUPERPOTION", 1],             # nivel 5 de la derecha
-   [57, 34, 21, ":STUNGRENADE", 1],                                              # junto a la libreria de encima de la sala de nivel 3 (MGS1)
+   [55, 29, 35, ":POKEBALL", 2], [56, 35, 38, ":SUPERPOTION", 1],             # nivel 5 de la derecha
+   [57, 35, 21, ":STUNGRENADE", 1],                                              # junto a la libreria de encima de la sala de nivel 3 (MGS1)
    [58, 25, 35, ":POKEBALL", 2]                                                  # en las oficinas, junto a las mesas
   ].each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
   # el Electrizador, en un maletin (donde la caja del Nikita, en la sala de nivel 3): con el, cualquier Pokemon aguanta el suelo electrificado
@@ -66,7 +66,7 @@ def almacen_b1_events
   px, py = AB1["pc"]; cx, cy = AB1["cot"]
   ev[70] = event(70, "PC", px, py, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
   [[71, cy], [72, cy + 1]].each { |id, y| ev[id] = event(id, "Catre", cx, y, [page(list: cmds { script "MGVial.rest" })]) }
-  ev[73] = event(73, "Item", 4, 46, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")])
+  ev[73] = small_chest(73, 2, 46, ":POKEBALL", give: "MGVial.extra")   # (una carga mas del Vial: en su cajita)
   ev
 end
 

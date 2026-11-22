@@ -106,13 +106,13 @@ def almacen_b2_events
   end
   # objetos (como en MGS1, en Pokemon: lo que se gasta, en Poke Ball): municion -> Poke Balls, granadas y C4 -> Super Ball / Ultra Ball,
   # armadura -> Chaleco Asalto, racion -> Superpocion, aturdidoras y chaff, las suyas
-  [[70, 20, 29, ":POKEBALL", 3], [71, 22, 29, ":POKEBALL", 3],                                    # municion (nivel 4)
-   [72, 20, 35, ":GREATBALL", 2], [73, 22, 35, ":GREATBALL", 2], [74, 18, 36, ":ULTRABALL", 1],   # granadas y C4 (nivel 4)
-   [75, 20, 44, ":ASSAULTVEST", 1],                                                              # armadura (nivel 6)
-   [76, 40, 26, ":SUPERPOTION", 1], [77, 40, 35, ":STUNGRENADE", 2],                              # racion (nivel 1) y aturdidoras (nivel 4)
-   [78, 13, 12, ":SUPERPOTION", 1], [79, 20, 10, ":CHAFFGRENADE", 1],                             # racion y chaff, en la sala del generador
-   [80, 44, 11, ":CHAFFGRENADE", 1], [81, 50, 23, ":POKEBALL", 3]                                 # chaff junto a la puerta 4 y municion, en el pasillo de los muertos
-  ].each { |id, x, y, it, q| ev[id] = item_ball(id, x, y, it, q) }
+  [[70, 18, 28, ":POKEBALL", 3], [71, 23, 28, ":POKEBALL", 3],       # (contra las paredes o los muebles, no en medio)                                    # municion (nivel 4)
+   [72, 18, 34, ":GREATBALL", 2], [73, 23, 34, ":GREATBALL", 2], [74, 15, 34, ":ULTRABALL", 1],   # granadas y C4 (nivel 4)
+   [75, 18, 43, ":ASSAULTVEST", 1, :box],                                                              # armadura (nivel 6)
+   [76, 43, 25, ":SUPERPOTION", 1], [77, 38, 34, ":STUNGRENADE", 2],                              # racion (nivel 1) y aturdidoras (nivel 4)
+   [78, 12, 11, ":SUPERPOTION", 1], [79, 20, 10, ":CHAFFGRENADE", 1],                             # racion y chaff, en la sala del generador
+   [80, 44, 10, ":CHAFFGRENADE", 1], [81, 48, 23, ":POKEBALL", 3]                                 # chaff junto a la puerta 4 y municion, en el pasillo de los muertos
+  ].each { |id, x, y, it, q, box| ev[id] = box ? small_chest(id, x, y, it, q) : item_ball(id, x, y, it, q) }   # (lo especial, en cajita)
   # y en maletines (objetos clave): las gafas de vision nocturna (nivel 4, la primera de la izquierda) y la mascara de gas (nivel 3, la de abajo a la derecha)
   ev[82] = chest(82, 21, 19, NUKE_B2, ":NIGHTVISIONGOGGLES", "chest_goggles"); ev[83] = chest_side(83, 20, 19, NUKE_B2, 82)
   ev[84] = chest(84, 41, 43, NUKE_B2, ":GASMASK"); ev[85] = chest_side(85, 40, 43, NUKE_B2, 84)

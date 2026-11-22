@@ -166,11 +166,11 @@ end
 
 # objeto clave dentro de una caja de municion (chest_ammo): se abre como un cofre y queda abierta. La caja ocupa dos
 # casillas: el evento con el dibujo va en la de la derecha y la de la izquierda abre la misma caja
-def chest_open_cmds(map, id, item, after = nil)
+def chest_open_cmds(map, id, item, after = nil, give: nil)   # (give: lo que da, si no es un objeto: un script)
   cmds {
     se "Door enter"
     move(id, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])
-    script "pbReceiveItem(#{item})"
+    script(give || "pbReceiveItem(#{item})")
     script "$game_self_switches[[#{map}, #{id}, 'A']] = true; $game_map.need_refresh = true"
     instance_exec(&after) if after
   }

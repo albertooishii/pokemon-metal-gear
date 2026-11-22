@@ -28,7 +28,7 @@ STORE_OUT = [77, 7, 33, 2]                # al salir del almacen: delante de su 
 def store_events
   m, x, y, d = STORE_OUT
   {
-    1 => event(1, "Item", 5, 4, [page(graphic: "Object ball", list: cmds { if_script("pbItemBall(:STUNGRENADE, 3)") { self_switch "A", true } }),
+    1 => event(1, "Item", 6, 2, [page(graphic: "Object ball", list: cmds { if_script("pbItemBall(:STUNGRENADE, 3)") { self_switch "A", true } }),
                                  page(self_sw: "A")]),
     2 => event(2, "Salida", 4, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),   # salida de dos de ancho: pulsando abajo
     3 => event(3, "Salida", 5, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),   # desde el felpudo (4-5, 7)

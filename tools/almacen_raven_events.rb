@@ -29,9 +29,9 @@ def almacen_raven_events
     ev[20 + i] = event(20 + i, "Puerta", x, y, [page(list: cmds { if_else("pbMGKeycardLevel >= 7", proc {
       script "MGGate.open"; door_exit PASAJE, col, 32, 8 }, buzz) })])
   end
-  [[10, 9, 5, ":ULTRABALL", 2], [11, 3, 13, ":ULTRABALL", 2], [12, 44, 13, ":ULTRABALL", 2],   # (MGS1: municion y raciones, donde
-   [13, 3, 29, ":ULTRABALL", 2], [14, 44, 29, ":ULTRABALL", 2],                               #   estan alli)
-   [15, 44, 5, ":HYPERPOTION", 1], [16, 39, 21, ":HYPERPOTION", 1]].each { |id, x, y, item, n| ev[id] = item_ball(id, x, y, item, n) }
+  [[10, 9, 4, ":ULTRABALL", 2], [11, 1, 12, ":ULTRABALL", 2], [12, 46, 12, ":ULTRABALL", 2],   # (MGS1: municion y raciones, donde
+   [13, 1, 30, ":ULTRABALL", 2], [14, 46, 30, ":ULTRABALL", 2],                               #   estan alli)
+   [15, 46, 4, ":HYPERPOTION", 1], [16, 46, 20, ":HYPERPOTION", 1]].each { |id, x, y, item, n| ev[id] = item_ball(id, x, y, item, n) }
   # Raven (MGRaven, raven.rb: el minijuego) y quien hace de Snake mientras se maneja al Pokemon electrico (MGPokeRun)
   ev[RAVEN_EV] = event(RAVEN_EV, "Raven", 24, 5, [page(graphic: "raven", dir: 2), page(switch: SW_RAVEN_DONE)])
   ev[RAVEN_STAND] = event(RAVEN_STAND, "Snake", 0, 0, [page(through: true)])
