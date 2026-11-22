@@ -158,11 +158,11 @@ rocks = [(x, PY0 + dy, r) for x, dy, r in ((18.2, 1.2, 26), (16.9, 2.6, 19), (18
 ROCK_C = ("#3a3734", "#4e4a46", "#64605a", "#7d7870", "#9a948a")              # (gris pardo apagado, como la roca del Canon)
 from contextlib import contextmanager
 @contextmanager
-def on(img):
-    """dibujar en img (del tamano del mapa) en vez de en el mapa: F.R mezcla lo semitransparente en F.obj"""
-    obj0 = F.obj; F.obj = img; F.d = ImageDraw.Draw(img)
+def on(img, fl=None):
+    """dibujar en img (del tamano del mapa) en vez de en el mapa (F, u otro: fl): R mezcla lo semitransparente en su .obj"""
+    fl = fl or F; obj0 = fl.obj; fl.obj = img; fl.d = ImageDraw.Draw(img)
     try: yield
-    finally: F.obj = obj0; F.d = ImageDraw.Draw(obj0)
+    finally: fl.obj = obj0; fl.d = ImageDraw.Draw(obj0)
 def boulder(cx, cy, r, seed):
     """una roca en 3/4 de caras planas: el contorno irregular (contorno oscuro de la propia roca), la cara de delante en sombra, la de un lado a
     media luz y la tapa con luz; alguna grieta"""
@@ -318,15 +318,7 @@ for yb, sgn, amp in ((5 * A, 1, 6), (8 * A, -1, 7)):                           #
         a_, b_ = (yb, yb + h[x]) if sgn > 0 else (yb - h[x], yb)
         bank[a_:b_, x] = True
 E.G[bank] = SN_E[bank]
-GR_GAP = (9 * A, 13 * A)
-for x in range(0, E.AW):                                                        # el guardarrail: postes cada casilla y la viga con luz arriba
-    if GR_GAP[0] <= x < GR_GAP[1]: continue
-    if x % A == 4: ER(x, 7 * A + 6, x + 3, 8 * A + 4, "#4c565e"); ER(x, 7 * A + 6, x + 1, 8 * A + 4, "#8a96a0")
-ER(0, 7 * A + 6, GR_GAP[0], 7 * A + 11, "#7c8890"); ER(GR_GAP[1], 7 * A + 6, E.AW, 7 * A + 11, "#7c8890")
-ER(0, 7 * A + 6, GR_GAP[0], 7 * A + 7, "#c3cdd3"); ER(GR_GAP[1], 7 * A + 6, E.AW, 7 * A + 7, "#c3cdd3")
-ER(0, 7 * A + 11, GR_GAP[0], 7 * A + 13, (8, 12, 22, 70)); ER(GR_GAP[1], 7 * A + 11, E.AW, 7 * A + 13, (8, 12, 22, 70))
-E.d.line((GR_GAP[0], 7 * A + 8, GR_GAP[0] + 10, 8 * A + 6), fill=E.C("#7c8890"), width=3)       # (los cabos rotos, doblados hacia fuera)
-E.d.line((GR_GAP[1] - 1, 7 * A + 8, GR_GAP[1] - 12, 8 * A + 8), fill=E.C("#7c8890"), width=3)
+# (el guardarrail, al final: entero en el mapa y roto aparte, rail)
 # el acantilado, en tres escalones como los de B/N (de la cornisa a la llanura): cada uno, su cara de roca (cliff_walls, la del kit) sobre la
 # cornisa de debajo; entre ellos, cornisas de nieve; y las escaleras talladas en cada cara, una a cada lado: el sendero en zigzag
 yy_e, xx_e = np.mgrid[0:E.AH, 0:E.AW]
@@ -378,11 +370,6 @@ def snow_rock(cx, cy, r, seed):
     E.d.polygon(top, fill=E.C("#eef3f9")); E.d.line(top[4:7], fill=E.C("#c3cddb"), width=1)   # (nieve encima, su borde en sombra)
 for k, (x, y, r) in enumerate(((2, 29, 14), (25, 28, 18), (27, 32, 12), (4, 34, 16), (15, 34, 11), (23, 34, 9))):
     snow_rock(x * A + 8, y * A + 8, r, 700 + k); E.blocked.add((x, y))
-# las rodadas de los jeeps en la cornisa: del hueco del guardarrail hasta el choque
-for k_off in (-7, 7):
-    pts = [(11 * A + k_off, 8 * A), (11 * A + k_off + 4, 8 * A + 10), (12 * A + k_off, 9 * A + 4)]
-    E.d.line(pts, fill=E.C("#9aa8bc"), width=3)
-E.d = ImageDraw.Draw(E.obj)
 # lo que se pisa: todo menos las caras de roca (salvo sus escaleras: E.stairs, de las que no se sale por los lados)
 for x, y in cells(0, 12, EW - 1, EH - 1):
     if (x, y) in E.stairs: continue
@@ -412,6 +399,27 @@ while todo:
     if c in seen or c not in EWALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 for c in ((13, 28), (19, 28), (2, 31)): assert c in seen, f"no se llega a {c} desde la cornisa"
+# el guardarrail del sur (postes cada casilla y la viga con luz arriba): en el mapa, entero; roto (el hueco GR_GAP, con sus cabos doblados hacia
+# fuera y las rodadas del jeep de Snake hasta donde se para), aparte: Pictures/escape_guardarrail_roto, el recorte RAIL_CUT (casillas), que pone
+# escape.rb (MGCrashSite) cuando el jeep lo rompe, encima del suelo y debajo de los personajes
+GR_GAP, RAIL_CUT = (9 * A, 13 * A), (4, 7, 15, 12)
+def rail(broken):
+    for x in range(0, E.AW):
+        if broken and GR_GAP[0] <= x < GR_GAP[1]: continue
+        if x % A == 4: ER(x, 7 * A + 6, x + 3, 8 * A + 4, "#4c565e"); ER(x, 7 * A + 6, x + 1, 8 * A + 4, "#8a96a0")
+    for x0, x1 in (((0, GR_GAP[0]), (GR_GAP[1], E.AW)) if broken else ((0, E.AW),)):
+        ER(x0, 7 * A + 6, x1, 7 * A + 11, "#7c8890"); ER(x0, 7 * A + 6, x1, 7 * A + 7, "#c3cdd3"); ER(x0, 7 * A + 11, x1, 7 * A + 13, (8, 12, 22, 70))
+    if not broken: return
+    for k_off in (-7, 7):                                                       # las rodadas: del hueco hasta el jeep de Snake (abajo a la izquierda)
+        E.d.line([(11 * A + k_off, 8 * A), (10 * A + k_off, 9 * A + 8), (8 * A + k_off, 11 * A)], fill=E.C("#9aa8bc"), width=3)
+    E.d.line((GR_GAP[0], 7 * A + 8, GR_GAP[0] + 10, 8 * A + 6), fill=E.C("#7c8890"), width=3)   # (los cabos rotos, doblados hacia fuera)
+    E.d.line((GR_GAP[1] - 1, 7 * A + 8, GR_GAP[1] - 12, 8 * A + 8), fill=E.C("#7c8890"), width=3)
+roto = E.obj.copy()
+with on(roto, E): rail(True)
+rail(False)
+x0_, y0_, x1_, y1_ = RAIL_CUT
+pc = Image.fromarray(E.G).convert("RGBA"); pc.alpha_composite(roto); pc = pc.crop((x0_ * A, y0_ * A, x1_ * A, y1_ * A))
+pc.resize((pc.width * 2, pc.height * 2), Image.NEAREST).save("game/Graphics/Pictures/escape_guardarrail_roto.png")
 n2 = E.save("escape_salida", "Shadow Moses Escape Exit", EWALK)
 Image.open(OUT + "escape_salida_preview.png").save("work/capturas/escape_salida_mapa.png")
 
@@ -420,7 +428,7 @@ json.dump({
         "arrive": [1, 8], "jeep_parked": [11, 7], "lanes": list(LANES), "checkpoints": list(CPS), "stops": JEEP_STOPS, "free": list(FREE),
         "loop_a": list(CHASE), "exit": [LANES[0], 92.5 + S]
     },
-    "salida": {"arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],
+    "salida": {"rail_cut": list(RAIL_CUT[:2]), "arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],
                "plain": [13, 28], "snowmobile": [19, 30]}
 }, open(OUT + "escape_points.json", "w"))
 print(f"escape_tunel: {n1} baldosas; escape_salida: {n2} baldosas")

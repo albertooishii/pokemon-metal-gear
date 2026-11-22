@@ -86,8 +86,8 @@ end
 
 def escape_salida_events
   s = EP["salida"]; ev = {}
-  # los jeeps volcados (hasta el choque, MGEscape.crash, no estan: llegan volando desde el tunel)
-  ev[1] = event(1, "Jeep jugador", *s["jeep_player"], [page(through: true), page(graphic: "$jeep_volcado", dir: 2, switch: SW_CRASHED)])
+  # los jeeps del choque (hasta el, MGEscape.crash, no estan: llegan desde el tunel): el de Snake, en mal estado; el de Liquid, volcado
+  ev[1] = event(1, "Jeep jugador", *s["jeep_player"], [page(through: true), page(graphic: "$jeep", dir: 2, switch: SW_CRASHED)])   # (el de Snake, sin volcar)
   ev[2] = event(2, "Jeep Liquid", *s["jeep_liquid"], [page(through: true), page(graphic: "$jeep_volcado", dir: 4, switch: SW_CRASHED)])
   # Liquid sin gabardina: sale de debajo de su jeep (en la escena) hasta caer fulminado por FoxDie
   lx, ly = s["liquid"]
@@ -102,7 +102,7 @@ def escape_salida_events
   # Parte 1: choque -> Liquid muere por FoxDie -> Campbell y Naomi -> bajar andando por el acantilado en zigzag
   ev[10] = event(10, "Escena: choque y FoxDie", 0, 0, [
     page(trigger: 3, list: cmds {
-      script "MGEscape.crash(1, 2, $game_map.events[4]); $game_player.turn_right"   # (el choque: salen del tunel, vuelcan y caen aqui)
+      script "MGEscape.crash(1, 2, $game_map.events[4], [8, 11, [:right] * 4, 6], [8, 12, ([:right] * 3) + [:up], 6])"   # (el choque; saltan del jeep: Snake delante, su acompanante a su izquierda)
       wait 20
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Snake: ¡Meryl! ¿Estás bien?"
