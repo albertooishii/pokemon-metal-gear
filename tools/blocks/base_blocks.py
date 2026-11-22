@@ -523,7 +523,7 @@ flight_up(U2.R, 11 * A, 13 * A, 20 * A, 22 * A); U2.stairs |= U_STAIRS          
 floor_lights(U2, [(4 * A + 2, 8 * A, True), (37 * A + 2, 8 * A, True), (8 * A, 18 * A + 10, False), (34 * A, 18 * A + 10, False)])
 control_room(U2)
 green_light(U2, set())
-U_CROSS, U_RATION, U_AMMO, U_CHAFF = (21, 7), (7, 9), (6, 14), (35, 11)
+U_CROSS, U_RATION, U_AMMO, U_CHAFF = (21, 6), (7, 9), (6, 14), (35, 11)
 U_ARRIVE = {"r": (28, 4), "l": (14, 4)}
 U_ALL = U_WALK | C_WALK
 def uflood(start, walk=U_ALL):
