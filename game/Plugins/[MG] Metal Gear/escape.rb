@@ -520,8 +520,10 @@ module MGEscape
   # misma distancia, con su jeep echando humo, chispas y alguna explosion; a la salida, a blanco (el choque, fuera: crash)
   def final_run(jeep_id, liquid_id)
     jeep, liq = $game_map.events[jeep_id], $game_map.events[liquid_id]
-    px, py = pos(jeep); lx, = pos(liq); last = System.uptime; puff = boom = 0.0; bump = false
+    px, py = pos(jeep); lx, = pos(liq); last = System.uptime; puff = boom = 0.0; bump = false; said = 0
     fx_on; @smoke = []
+    who = $game_switches[198] ? "Otacon" : "Meryl"
+    over_jeep = Struct.new(:screen_x, :screen_y).new(jeep.screen_x, jeep.screen_y - 120)   # (encima del jeep: la camara le sigue)
     loop do
       frame
       now = System.uptime; dt = [now - last, 0.05].min; last = now; puff -= dt; boom -= dt
@@ -542,6 +544,9 @@ module MGEscape
         (pbSEPlay("Explosion", 55, 120); $game_screen.start_shake(3, 14, 6); @smoke << [lx, ly - 1.0, 0.5, 2.2, nil, SPEED]) if rand < 0.25
       end
       place(jeep, px, py, 2); place(liq, lx, ly - hop, wild && !over ? 6 : 2); camera(LANES[1], py); draw(dt)
+      # el acompanante, al ver la salida (MGS1): sin parar, encima del jeep
+      (said = 1; MGPop.say(over_jeep, _INTL("{1}: ¡Mira Snake, hay luz!", who))) if said == 0 && py >= 98
+      (said = 2; MGPop.say(over_jeep, _INTL("{1}: ¡Vamos a chocar!", who))) if said == 1 && py >= 110
       break if py >= 116.5                                             # (la boca: "exit" de escape_points.json)
     end
     pbSEPlay("Explosion", 90); $game_screen.start_shake(6, 20, 25)
