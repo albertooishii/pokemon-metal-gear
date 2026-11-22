@@ -98,3 +98,77 @@ class Scene_Map
     MGPal.update
   end
 end
+
+#-------------------------------------------------------------------------------
+# La llave cayendo (la escena de la sala de control, base_events.rb; su dibujo, Pictures/pal_suelo, de tools/llave_suelo.py):
+#   MGPalDrop.fall_away -> sale despedida de la mano de Snake, pasa por encima de la barandilla y cae al vacio girando, hasta
+#     perderse en lo oscuro
+#   MGPalDrop.fall_into(x, y) -> cae desde lo alto de la pantalla en esa casilla (en el agua, con su chapoteo y sus ondas) y se queda
+#     ahi; MGPalDrop.pick -> alguien la coge (deja de verse)
+#   Gira a cuartos de vuelta (de 90 en 90: el pixel art, sin emborronar)
+#-------------------------------------------------------------------------------
+module MGPalDrop
+  SPIN = 0.08                                                                # segundos por cuarto de vuelta
+  module_function
+
+  def sprite
+    s = Sprite.new(Spriteset_Map.viewport); s.bitmap = RPG::Cache.picture("pal_suelo")
+    s.ox, s.oy = s.bitmap.width / 2, s.bitmap.height / 2; s.z = 999
+    s
+  end
+
+  def animate(secs)
+    t0 = System.uptime
+    loop do
+      t = System.uptime - t0
+      yield t, [t / secs, 1.0].min
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if t >= secs
+    end
+  end
+
+  def fall_away(dx = -24, secs = 1.2)
+    p = $game_player; s = sprite; x0, y0 = p.screen_x, p.screen_y - 34    # (de su mano)
+    animate(secs) do |t, k|
+      s.x = x0 + (dx * k); s.y = y0 - (90 * t) + (420 * t * t)            # sube un poco y cae, cada vez mas deprisa
+      s.angle = 90 * ((t / SPIN).to_i % 4)
+      s.opacity = 255 * (1 - [(k - 0.45) / 0.55, 0].max)                     # se pierde en lo oscuro
+    end
+    s.dispose
+  end
+
+  def fall_into(x, y, secs = 0.7)
+    pick; s = sprite
+    animate(secs) do |t, k|
+      tx, ty = MGMoveAnim.tile_screen(x, y)
+      s.x = tx; s.y = -20 + ((ty - 12 + 20) * k * k); s.angle = 90 * ((t / SPIN).to_i % 4)
+    end
+    s.angle = 0
+    if MGRipple.wet_at?(x, y)
+      pbSEPlay("Splash", 80); 3.times { MGRipple.leave(x, y) }
+      s.src_rect.height = s.bitmap.height - 4; s.opacity = 220                  # (medio hundida)
+      tx, ty = MGMoveAnim.tile_screen(x, y)
+      4.times { |i| MGPuffs.add(tx - 10 + (i * 7), ty - 14, rise: 14, life: 0.6, drift: (i - 1.5) * 10, color: Color.new(170, 215, 190, 200), zoom: [1.0, 2.0]) }
+    else
+      pbSEPlay("Battle damage normal", 50, 150)
+    end
+    @lying = [s, x, y, $game_map.map_id]
+  end
+
+  def pick = (@lying&.first&.dispose; @lying = nil)
+
+  def update                                                                 # (la que se queda en el suelo, en su casilla)
+    return if !@lying
+    s, x, y, map = @lying
+    return pick if map != $game_map&.map_id || s.disposed?
+    s.x, ty = MGMoveAnim.tile_screen(x, y); s.y = ty - 12
+  end
+end
+
+class Scene_Map
+  alias __mg_paldrop_update_spritesets updateSpritesets unless method_defined?(:__mg_paldrop_update_spritesets) || private_method_defined?(:__mg_paldrop_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_paldrop_update_spritesets(*args)
+    MGPalDrop.update
+  end
+end

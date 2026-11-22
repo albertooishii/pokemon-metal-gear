@@ -36,19 +36,19 @@ end
 def base_events
   b = BP["base"]
   ev = {}
-  # la llave PAL, en el foso (cayo de la sala de control, arriba): un Raticate se la lleva y corretea por el canal de la izquierda. Si se le
+  # la llave PAL, en el foso (cayo de la sala de control, arriba): un Raticate de Alola se la lleva y corretea por el canal de la izquierda. Si se le
   # pilla y se le vence (o se le atrapa), suelta la llave; si Snake huye, sigue con ella (el autor: como la rata de MGS1)
   rx, ry = b["pal"]
   rat = cmds {
     script "pbSEPlay('Cries/RATICATE'); pbNoticePlayer(get_self)"
     say "¡El Raticate lleva la llave PAL entre los dientes!"
-    script "$game_switches[#{SW_PAL_BACK}] = [1, 4].include?(WildBattle.start(:RATICATE, 42))"
+    script "$game_switches[#{SW_PAL_BACK}] = [1, 4].include?(WildBattle.start((pk = Pokemon.new(:RATICATE, 42); pk.form = 1; pk)))"
     if_else("$game_switches[#{SW_PAL_BACK}]", proc {
       script "pbReceiveItem(:PALKEY)"
       switch SW_CTRL_SHUT, false                                    # (arriba, la sala se queda abierta y sin Liquid ni Ocelot)
     }, proc { say "El Raticate se escabulle por el agua con la llave..." })
   }
-  ev[30] = event(30, "Raticate", rx, ry, [page, page(graphic: "Followers/RATICATE", dir: 2, trigger: 2, switch: SW_CTRL_SCENE, list: rat, step_anime: true,
+  ev[30] = event(30, "Raticate", rx, ry, [page, page(graphic: "Followers/RATICATE_1", dir: 2, trigger: 2, switch: SW_CTRL_SCENE, list: rat, step_anime: true,
                                                      route: route([:down] * 5 + [[:wait, 20]] + [:up] * 8 + [[:wait, 30]] + [:down] * 3), speed: 4, freq: 5),
                                           page(switch: SW_PAL_BACK)])
   ev[31] = zone_call(31, "La llave, en el foso", "$game_switches[#{SW_CTRL_SCENE}] && !$game_switches[#{SW_PAL_BACK}] && $game_player.x <= 6", cmds {
@@ -326,13 +326,31 @@ def base_arriba_events
     script "e = $game_map.events[#{OCELOT_C}]; e.turn_left; MGScene.alert(#{OCELOT_C})"; wait 20
     say "Ocelot: ¿¡Quién anda ahí!?"
     script "MGCam.back(0.4)"; wait 10
-    script "pbSEPlay('MGS disparo'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 8); $game_screen.start_shake(4, 18, 12); $bag.remove(:PALKEY)"; wait 16
-    script "pbSEPlay('Splash', 60, 80)"; wait 20                         # (la llave, al agua, abajo)
+    script "pbSEPlay('MGS disparo'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 8); $game_screen.start_shake(4, 18, 12); $bag.remove(:PALKEY)"
+    script "MGPalDrop.fall_away"                                       # (la llave sale despedida, por encima de la barandilla, al vacio)
+    # abajo, en la planta baja: la llave cae al agua del foso y un Raticate sale del canal, la coge con los dientes y se va con ella.
+    # (El interprete sigue en el otro mapa: los eventos de aqui son los de alli; al volver, la escena ya se da por vista)
+    rx, ry = BP["base"]["pal"]
+    dark = ->(on) { script "$game_screen.start_tone_change(Tone.new(#{on ? '-255, -255, -255' : '0, 0, 0'}, 0), 12)"; wait 14 }
+    dark.(true)
+    script "$game_self_switches[[#{BASE_ARRIBA}, 31, 'A']] = true; $game_player.transparent = true"
+    transfer BASE, rx + 2, ry, 2, fade: false; wait 4
+    dark.(false); wait 10
+    script "MGPalDrop.fall_into(#{rx}, #{ry})"; wait 30
+    script "MGScene.show(30, 'Followers/RATICATE_1', #{rx}, #{ry - 5}, 2); pbSEPlay('Cries/RATICATE', 70)"
+    move 30, [[:speed, 4], :down, :down, :down, :down]
+    script "pbSEPlay('Cries/RATICATE'); MGPalDrop.pick"; wait 16
+    move 30, [:down] * 6
+    script "MGScene.hide(30)"; wait 10
+    dark.(true)
+    transfer BASE_ARRIBA, sx, sy, 4, fade: false; wait 4
+    switch SW_CTRL_SCENE, true                                        # (despues de bajar: si no, abajo ya estaba el Raticate del canal)
+    script "$game_player.transparent = false; $game_map.events[#{OCELOT_C}].turn_left"
+    dark.(false)
     say "Snake: ¡¡Joder!! ¡La llave ha caído en la vía de desagüe!"
     se "Door exit"; move 28, CLOSE_LEAF; switch SW_CTRL_SHUT, true
     say "Liquid: ¡Snake! ¡Este cristal es antibalas! ¡No puedes entrar! ¡Disfrutaré viéndote morir!"
     script "pbSEPlay('MGS alert'); MGAlert.guards.each(&:mg_guard_report); MGAlert.alert!"
-    switch SW_CTRL_SCENE, true; self_switch "A", true
   })
   ev
 end
