@@ -201,6 +201,7 @@ module MGEscape
     d0 = [$game_map.display_x, $game_map.display_y]
     camera(*pos(jeep)); cam = [$game_map.display_x, $game_map.display_y]   # (la camara, mientras van, al encuadre del jeep: el de la marcha)
     $game_map.display_x, $game_map.display_y = d0
+    snake, partner = [[p, snake], [e, partner]].map { |ch, to| to[0].is_a?(Integer) ? route(ch, *to, jeep) : to }
     walk([p, snake], [e, partner], cam: cam)
     MGJeep.jump(jeep, [p, e].zip(crew).map { |ch, (name, seat)| [ch, name, seat] }, on: true)
   end
@@ -216,20 +217,24 @@ module MGEscape
     [[p, snake], [e, partner]].each { |ch, (*, dir)| ch.direction = dir }
   end
 
-  # andan a la vez, cada uno sus pasos ([:down, :lower_left...]) o hasta su casilla ([x, y]: primero en horizontal), sin chocar y con la
-  # camara quieta o yendo poco a poco a cam ([display_x, display_y])
-  def walk(*paths, cam: nil)
+  # los pasos hasta (x, y): primero en horizontal; si asi cruzaria el jeep, rodeandolo por delante (por la fila de delante de su morro)
+  def route(ch, x, y, jeep)
+    jx, jy = pos(jeep); mid, front = jx + 0.5, (jy + 1).ceil           # (el centro del jeep y la primera fila libre delante de el)
+    sy = ch.y; steps = []
+    (steps += [:down] * (front - sy); sy = front) if (ch.x + 0.5 - mid) * (x + 0.5 - mid) < 0 && sy < front
+    steps + ([x > ch.x ? :right : :left] * (x - ch.x).abs) + ([y > sy ? :down : :up] * (y - sy).abs)
+  end
+
+  # andan a la vez, cada uno sus pasos ([:down, :lower_left...]), sin chocar, a la velocidad speed, y con la camara quieta, yendo poco a
+  # poco a cam ([display_x, display_y]) o, con follow, siguiendo a Snake como siempre
+  def walk(*paths, cam: nil, speed: 4, follow: false)                  # (4: deprisa, van huyendo)
     dx, dy = $game_map.display_x, $game_map.display_y; t0 = System.uptime
-    paths = paths.map do |ch, to|
-      ch.through = true; ch.move_speed = 4   # (deprisa: van huyendo)
-      to = ([to[0] > ch.x ? :right : :left] * (to[0] - ch.x).abs) + ([to[1] > ch.y ? :down : :up] * (to[1] - ch.y).abs) if to[0].is_a?(Integer)
-      [ch, to.dup]
-    end
+    paths = paths.map { |ch, steps| ch.through = true; ch.move_speed = speed; [ch, steps.dup] }
     loop do
       paths.each { |ch, steps| ch.send(:"move_#{steps.shift}") if !ch.moving? && steps.any? }
       frame
       k = cam ? [(System.uptime - t0) / 0.8, 1].min : 0; k = k * k * (3 - (2 * k))   # (suave)
-      $game_map.display_x, $game_map.display_y = (cam || [dx, dy]).zip([dx, dy]).map { |to, from| (from + ((to - from) * k)).round }
+      $game_map.display_x, $game_map.display_y = (cam || [dx, dy]).zip([dx, dy]).map { |to, from| (from + ((to - from) * k)).round } if !follow
       break if paths.all? { |ch, steps| steps.empty? && !ch.moving? } && k >= (cam ? 1 : 0)
     end
   end
