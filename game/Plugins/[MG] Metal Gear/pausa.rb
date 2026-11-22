@@ -1452,8 +1452,8 @@ MenuHandlers.add(:pause_menu, :colonel, {
   }
 })
 
-# El viaje rapido del posjuego: el Coronel manda el helicoptero. En el mapa de la region (tools/mapa_region.py; town_map.txt), las zonas ya
-# visitadas; se llega a la entrada de la elegida
+# El viaje rapido del posjuego: el Coronel manda que le recojan con el globo (MGFulton). En el mapa de la region (tools/mapa_region.py;
+# town_map.txt), las zonas ya visitadas; se llega a la entrada de la elegida, bajando del cielo
 MenuHandlers.add(:pause_menu, :pickup, {
   "name"      => proc { next _INTL("Pedir recogida  140.85") },
   "order"     => 56,
@@ -1461,8 +1461,8 @@ MenuHandlers.add(:pause_menu, :pickup, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     menu.mg_show_contact("Coronel", freq: "140.85")
-    pbMessage(_INTL("Snake: Coronel, necesito el helicóptero."))
-    pbMessage(_INTL("Campbell: Entendido, Snake. ¿Adónde le llevamos?"))
+    pbMessage(_INTL("Snake: Coronel, necesito que me recojan."))
+    pbMessage(_INTL("Campbell: Entendido, Snake. Infle el globo y le recogeremos desde el aire. ¿Adónde le llevamos?"))
     dest = nil
     pbFadeOutIn { dest = PokemonRegionMapScreen.new(PokemonRegionMap_Scene.new(-1, false)).pbStartFlyScreen }
     if !dest
@@ -1470,14 +1470,74 @@ MenuHandlers.add(:pause_menu, :pickup, {
       menu.pbRefresh; menu.pbShowMenu
       next false
     end
-    pbBGSPlay(MGRoof::ROTOR, 70); MGFade.fade_out
     menu.pbEndScene                                                     # (al devolver true, el menu no cierra el codec: se cierra aqui)
+    MGFulton.up; MGFade.fade_out
     $game_temp.player_new_map_id, $game_temp.player_new_x, $game_temp.player_new_y = dest
     $game_temp.player_new_direction = 2; $game_temp.player_transferring = true
-    pbBGSFade(1.0)
+    MGFulton.land_next
     next true
   }
 })
+
+# El globo de recogida (tools/globo_recogida.py: Pictures/globo_recogida, 5 tamanos hinchandose en celdas de CW x CH, con la pinza abajo en
+# medio): se hincha sobre la espalda de Snake y se lo lleva al cielo de un tiron; al llegar (tras el traslado), baja del cielo colgado de
+# el, frenando, levanta polvo (o nieve) al tocar el suelo y el globo se suelta y se va. Snake se levanta del suelo con su y_offset (su sombra
+# se queda abajo)
+module MGFulton
+  CW, CH, CABLE, HEAD, SKY = 56, 80, 14, 54, 460                        # (la celda; el cable y la cabeza de Snake, en px; lo que sube)
+  module_function
+
+  def land_next = (@land = true)
+  def sprites
+    vp = Spriteset_Map.viewport
+    b = Sprite.new(vp); b.bitmap = RPG::Cache.picture("globo_recogida"); b.ox = CW / 2; b.oy = CH
+    c = Sprite.new(vp); c.bitmap = Bitmap.new(2, CABLE); c.bitmap.fill_rect(0, 0, 2, CABLE, Color.new(46, 51, 58)); c.ox = 1; c.oy = CABLE
+    [b, c]
+  end
+  def place(b, c, size)
+    p = $game_player; top = p.screen_y - HEAD
+    c.x, c.y = p.screen_x, top; b.x, b.y = p.screen_x, top - CABLE + 2; b.src_rect.set(size * CW, 0, CW, CH)
+    b.z = c.z = p.screen_z + 2; c.visible = size == 4; pbDayNightTint(b); pbDayNightTint(c)   # (con el tono del mapa)
+  end
+  def run(secs)
+    t0 = System.uptime
+    loop { k = [(System.uptime - t0) / secs, 1].min; yield k; Graphics.update; Input.update; pbUpdateSceneMap; break if k >= 1 }
+  end
+
+  def up
+    p = $game_player; b, c = sprites
+    pbSEPlay("Anim/PRSFX- Gust", 70, 150)
+    5.times { |k| place(b, c, k); run(0.08) { place(b, c, k) } }        # se hincha
+    run(0.18) { |k| p.y_offset = -(4 * k).round; place(b, c, 4) }       # (el tiron)
+    pbSEPlay("PRSFX- Fly1", 90, 125)                                     # ¡chiuuuf!
+    run(0.45) { |k| p.y_offset = -4 - (k * k * SKY).round; place(b, c, 4) }
+    [b, c].each { |s| s.bitmap.dispose if s == c; s.dispose }
+  end
+
+  def land
+    @land = false; p = $game_player; b, c = sprites
+    p.y_offset = -SKY; place(b, c, 4)
+    pbSEPlay("PRSFX- Fly1", 90, 95)
+    run(0.55) { |k| p.y_offset = -((1 - k) * (1 - k) * SKY).round; place(b, c, 4) }   # baja, frenando
+    p.y_offset = 0; pbSEPlay("Player jump", 80, 80); $game_screen.start_shake(2, 12, 6)
+    snow = GameData::MapMetadata.try_get($game_map.map_id)&.outdoor_map
+    col = snow ? Color.new(236, 242, 250, 200) : Color.new(150, 150, 150, 170)
+    mx, my = (p.real_x / Game_Map::X_SUBPIXELS) + 16, (p.real_y / Game_Map::Y_SUBPIXELS) + 30
+    [-14, -6, 6, 14].each { |dx| MGPuffs.add(mx + dx, my, rise: 6, life: 0.6, drift: dx, color: col, zoom: [1.0, 2.2]) }   # el polvo (o la nieve)
+    c.visible = false; y0 = b.y
+    run(0.5) { |k| b.y = y0 - (k * k * 220).round; b.opacity = 255 * (1 - k) }   # el globo, suelto, se va
+    [b, c].each { |s| s.bitmap.dispose if s == c; s.dispose }
+  end
+  def update = (land if @land && !$game_temp.player_transferring && $scene.is_a?(Scene_Map) && !$game_temp.message_window_showing)
+end
+
+class Scene_Map
+  alias __mg_fulton_update update unless method_defined?(:__mg_fulton_update)
+  def update
+    __mg_fulton_update
+    MGFulton.update
+  end
+end
 
 # Salir del juego sin pasar por la pantalla de guardar de Essentials: aqui solo se guarda llamando a Mei Ling (MGS1)
 MenuHandlers.add(:pause_menu, :quit_game, {
