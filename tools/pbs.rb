@@ -379,7 +379,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Túnel de escape
   Outdoor = false
   ShowArea = true
-  BattleBack = montacargas
+  BattleBack = tunel
   MapPosition = 0,12,4
   #-------------------------------
   [133]   # Escape Exit (el exterior al amanecer y los dos finales: tools/escape.rb)
