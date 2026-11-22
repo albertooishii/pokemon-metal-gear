@@ -466,7 +466,8 @@ U_WALK = (cells(3, 3, 5, 19) | cells(3, 3, 17, 4) | cells(16, 5, 17, 7) | cells(
           | cells(3, 18, 12, 19) | cells(11, 16, 12, 17) | cells(11, 15, 30, 16) | cells(23, 13, 24, 14) | cells(31, 15, 38, 19))   # (sobre la sala de
 #                                                                                 control, la pasarela, de dos filas: en una sola, entre la barandilla y el
 #                                                                                 canto de la sala apenas cabia media; el autor)
-U_STAIRS, U_LANDING = cells(11, 20, 12, 21), cells(11, 22, 12, 23)            # la escalera que baja a la puerta de la sala de control, y su rellano
+U_STAIRS, U_LANDING = cells(11, 20, 12, 21), cells(11, 22, 12, 24)            # la escalera que baja a la puerta de la sala de control, y su rellano
+U_LISTEN = (12, 24)                                                             #   (bajo la puerta, de espaldas al cristal: escucha a Liquid y Ocelot)
 U_WALK |= U_STAIRS | U_LANDING
 U_DOWN = [14, 28]                                                               # las escalerillas al nivel medio: bajan del tramo de arriba, junto a
 #                                                                                 la esquina de cada bajada (el autor)
@@ -515,7 +516,7 @@ for lx in U_DOWN:
     for yy_ in range(5 * A + 12, 8 * A, 7): R(LX0_ + 3, yy_, LX1_ - 3, yy_ + 2, "#9aa6b0")
     for k_, yy_ in enumerate(range(6 * A, 8 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
 u_gaps = ({(x, 4, "s") for x in U_DOWN} | {(x, 16, "s") for x in range(13, 31)}   # (la cristalera de la sala, debajo: hace de
-          | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17)}                       #   barandilla; la puerta, desde el rellano;
+          | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17, 24)}                   #   barandilla; la puerta, desde el rellano, y el cristal de debajo;
           | {(17, 6, "e"), (17, 7, "e"), (26, 6, "w"), (26, 7, "w")})                                  #   y los bordes abiertos hacia la cabeza de REX)
 rail_outline(U2, U_METAL, u_gaps, lambda x, y: (x, y) in U_REX)
 barandilla.cast(lambda: U2.obj, cmask(U2, U_METAL))
@@ -535,11 +536,11 @@ def uflood(start, walk=U_ALL):
     return seen_
 U_SEEN = uflood(U_ARRIVE["r"])
 assert U_SEEN == U_ALL, f"casillas sueltas: {sorted(U_ALL - U_SEEN)}"
-for c in (U_CROSS, U_RATION, U_AMMO, U_CHAFF, U_ARRIVE["l"], C_RATION, *C_PAL_USE): assert c in U_SEEN, f"no se llega a {c}"
+for c in (U_CROSS, U_RATION, U_AMMO, U_CHAFF, U_ARRIVE["l"], U_LISTEN, C_RATION, *C_PAL_USE): assert c in U_SEEN, f"no se llega a {c}"
 n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_ALL)
 ARRIBA = {"arrive": {k: list(v) for k, v in U_ARRIVE.items()}, "down": {"l": [[U_DOWN[0], 5]], "r": [[U_DOWN[1], 5]]},
           "cross": list(U_CROSS), "ration": list(U_RATION), "ammo": list(U_AMMO), "chaff": list(U_CHAFF),
-          "ctrl": {"door": [list(c) for c in C_DOOR], "landing": [12, 22], "pal": [list(c) for c in C_PAL], "pal_use": [list(c) for c in C_PAL_USE],
+          "ctrl": {"door": [list(c) for c in C_DOOR], "landing": [12, 22], "listen": list(U_LISTEN), "pal": [list(c) for c in C_PAL], "pal_use": [list(c) for c in C_PAL_USE],
                    "ration": list(C_RATION), "cam_in": list(C_CAM), "cams_out": [[12, 17], [31, 17]]}}
 
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},

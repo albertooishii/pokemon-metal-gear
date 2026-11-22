@@ -171,7 +171,7 @@ def base_arriba_events
                                         page(graphic: "door_side_l", dir: 2, switch: SW_CTRL_SHUT, list: cmds { se "MGS doorbuzz"; whisper "Snake", "Cerrada..." })])
   # Liquid y Ocelot, en la sala, junto a las terminales PAL (hasta que Snake recupera la llave: entonces ya no estan, MGS1)
   (p1x, p1y), (p2x, _), (p3x, _) = c["pal_use"]
-  ev[LIQUID_C] = event(LIQUID_C, "Liquid", p3x - 1, p1y + 1, [page(graphic: "liquid", dir: 4), page(switch: SW_PAL_BACK)])
+  ev[LIQUID_C] = event(LIQUID_C, "Liquid", p3x - 1, p1y + 1, [page(graphic: "liquid", dir: 8), page(graphic: "liquid", dir: 4, switch: SW_CTRL_SCENE), page(switch: SW_PAL_BACK)])
   ev[OCELOT_C] = event(OCELOT_C, "Ocelot", p1x, p1y + 1, [page(graphic: "ocelot_sin_mano", dir: 6), page(switch: SW_PAL_BACK)])
   # las tres terminales PAL, en la mesa (de pie delante, mirando arriba): la llave, en orden y con su forma (pal.rb)
   c["pal_use"].each_with_index { |(x, y), i| ev[32 + i] = event(32 + i, "Terminal", x, y - 1, [page(list: cmds { script "MGPal.terminal(#{i})" })]) }
@@ -246,12 +246,54 @@ def base_arriba_events
     switch SW_REX_ARRIVED, true
     transfer HANGAR_REX, 16, 18, 8
   })
-  # MGS1, cap. 23 (el guion en castellano y las llamadas de cd1_radio.txt, resumidos): en el rellano de la puerta, Snake escucha a Liquid y
-  # Ocelot; Otacon le explica la llave; Ocelot le ve y dispara: la llave cae al foso de la planta baja (alli se la lleva un Raticate). La
+  # MGS1, caps. 22-23 (el guion en castellano y las llamadas de cd1_radio.txt, resumidos): en el rellano de la puerta, Snake se pone de
+  # espaldas al cristal, bajo la puerta, y escucha a Liquid y Ocelot (la camara, dentro de la sala): el blanco nuevo, el FoxDie, Gurlukovich y
+  # Outer Heaven; Otacon le explica la llave; Ocelot le ve y dispara: la llave cae al foso de la planta baja (alli se la lleva un Raticate). La
   # puerta se cierra, Liquid se rie de el tras el cristal y salta la alarma: vienen los soldados de la zona
   lx, ly = c["landing"]
+  sx, sy = c["listen"]
+  room = "MGCam.look(#{(p1x + p3x - 1) / 2}, #{p1y + 1})"                    # (la camara, entre Ocelot y Liquid)
   ev[31] = zone_call(31, "Sala de control: Liquid y Ocelot", "!$game_switches[#{SW_CTRL_SCENE}] && $game_player.x.between?(#{lx - 1}, #{lx}) && $game_player.y.between?(#{ly}, #{ly + 1})", cmds {
-    script "$game_player.turn_right"; wait 10
+    script "MGCargo.walk_to(#{sx}, #{sy}); $game_player.turn_left"; wait 10   # (de espaldas al cristal, escuchando)
+    script room; wait 20
+    say "Ocelot: Listo. He metido los códigos PAL y he quitado el seguro. Ya podemos lanzarla."
+    say "Hombre: Washington sigue sin responder. Habrá que demostrarles que esto va en serio."
+    say "Ocelot: ¿La dirijo hacia Chernoton, en Rusia?"
+    say "Hombre: No, hay cambios. El nuevo objetivo es Lop Nor, en China."
+    say "Ocelot: ¿Y eso por qué?"
+    say "Hombre: Ni a ti ni a Gurlukovich os gustaría que una cabeza nuclear cayera en vuestra patria, ¿verdad?"
+    script "$game_map.events[#{LIQUID_C}].turn_left"; wait 20
+    whisper "Snake", "Es Liquid..."
+    say "Ocelot: Pero allí no hay nada."
+    say "Liquid: Te equivocas. Es un campo de pruebas nucleares."
+    say "Liquid: Si arrasamos una gran ciudad, se acabó el juego. Una explosión en un campo de pruebas se le puede ocultar al público, y Washington temerá la represalia de China."
+    say "Ocelot: Y los dos gobiernos tendrán que hablar en secreto..."
+    say "Liquid: Eso es. El presidente tendrá que confesarles a los chinos que existe un arma nueva que rompe el equilibrio nuclear. Imagina cómo quedarán su país... y él."
+    say "Ocelot: Y con el tratado de prohibición de pruebas, China e India... Ya veo."
+    say "Liquid: Cuando el resto del mundo sepa de esta arma, todos querrán tratar con nosotros. Venderemos su propio sistema al mejor postor. El presidente cederá a nuestras exigencias."
+    say "Ocelot: El ADN de Big Boss y mil millones de dólares..."
+    say "Liquid: Con ese dinero curaremos a los Soldados Genoma. Y que se añada a las exigencias la vacuna del FoxDie."
+    say "Ocelot: FoxDie... Mató a Octopus y al presidente de ArmsTech. Ataca primero a los viejos. A Mantis quizá le salvó su máscara."
+    say "Liquid: Wolf tampoco se contagió. Puede que por los tranquilizantes que siempre tomaba."
+    say "Ocelot: ¿Será cosa de la adrenalina? ¿O es que ese virus todavía es experimental...?"
+    say "Liquid: Por cierto, ¿sabes algo de tu buen amigo, el coronel Gurlukovich, de los Spetsnaz?"
+    say "Ocelot: Sigue dudando de Metal Gear. Dice que hablaremos cuando la prueba de lanzamiento salga bien."
+    say "Liquid: Es un hombre prudente."
+    say "Ocelot: No se preocupe. Desea tanto a Metal Gear que lo hará. Si Rusia quiere volver a ser una superpotencia, necesita un arma nuclear que no se pueda interceptar."
+    say "Liquid: ¿Su ejército está hecho trizas y pretende recuperar el poder con armas nucleares? Ese Gurlukovich no es un soldado... es un político."
+    say "Ocelot: Pero nos consiguió el Hind y casi todo el armamento pesado."
+    say "Liquid: Y tiene a más de mil hombres a su mando. Juntos podríamos resistir aquí. Desde que murió Mantis, el lavado de cerebro de los Genoma falla, y la moral de los hombres me preocupa. Una alianza con los rusos la levantará."
+    say "Ocelot: ¿Qué está diciendo?"
+    say "Liquid: Que nos quedamos. Nos atrincheraremos aquí. Va a ser una guerra larga."
+    say "Ocelot: Aún podemos escapar."
+    say "Liquid: Tenemos el arma más poderosa que ha existido: lanza una cabeza nuclear a cualquier lugar del planeta, invisible al radar e imposible de interceptar. Y esta base está llena de cabezas nucleares."
+    say "Liquid: En cuanto tengamos el ADN y el dinero, el mundo será nuestro."
+    say "Ocelot: ¿Quiere enfrentarse al mundo entero?"
+    say "Liquid: ¿Y qué hay de malo? Una guerra contra el mundo."
+    say "Ocelot: Pero, Jefe, ¿y la promesa al coronel Gurlukovich?"
+    say "Liquid: El renacer de la Madre Rusia no me interesa."
+    say "Ocelot: ¿No pensará revivir el sueño de Big Boss?"
+    say "Liquid: Desde hoy, este lugar se llamará... Outer Heaven."
     say "Ocelot: Jefe, ¿no le preocupa que anulen el PAL? Si se vuelve a marcar el código, quedará desactivado."
     say "Liquid: No hay de qué preocuparse. El Jefe DARPA y el presidente de ArmsTech ya están muertos."
     say "Ocelot: ¿Y Snake? ¿Sabrá cómo funciona la anulación?"
@@ -260,6 +302,7 @@ def base_arriba_events
     say "Liquid: Entonces nadie puede detener a Metal Gear."
     say "Ocelot: Por cierto, ¿qué hacemos con la mujer? ¿La mato?"
     say "Liquid: Déjala vivir. Es la sobrina de Campbell, y a Snake le gusta... Nos servirá de as en la manga."
+    script "MGCam.back"; wait 10
     whisper "Snake", "Meryl... está viva."
     script 'MGCodec.call(:otacon, "141.12")'
     say "Otacon: ¡Snake, tengo los ficheros secretos de Baker!"
@@ -271,8 +314,10 @@ def base_arriba_events
     say "Otacon: ¿Ves las tres terminales portátiles en el centro de la sala? Las llaves van de izquierda a derecha: la primera a temperatura ambiente, la segunda en frío y la tercera en caliente."
     say "Otacon: Cada terminal lee la llave una sola vez. Ten cuidado, Snake: el mundo depende de esa llave."
     script "MGCodec.close"
+    script room; wait 10
     script "e = $game_map.events[#{OCELOT_C}]; e.turn_left; MGScene.alert(#{OCELOT_C})"; wait 20
     say "Ocelot: ¿¡Quién anda ahí!?"
+    script "MGCam.back(0.4)"; wait 10
     script "pbSEPlay('MGS disparo'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 8); $game_screen.start_shake(4, 18, 12); $bag.remove(:PALKEY)"; wait 16
     script "pbSEPlay('Splash', 60, 80)"; wait 20                         # (la llave, al agua, abajo)
     say "Snake: ¡¡Joder!! ¡La llave ha caído en la vía de desagüe!"
