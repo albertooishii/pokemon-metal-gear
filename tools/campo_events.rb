@@ -1,10 +1,9 @@
 # Eventos del campo nevado (mapa 110; MGS1, cap. 20). Las casillas salen de work/blocks/campo_points.json (python3 tools/blocks/campo_blocks.py):
 #   - Se llega del pasillo de la Torre B (su puerta de nivel 6) por la puerta de la torre, abajo, a su felpudo; se vuelve pulsando abajo
 #     desde el.
-#   - Las puertas de los edificios del norte: la del alto horno (nivel 6), a su pasillo de escaleras; la entrada a la base (nivel 6) y el
-#     almacen (nivel 7), cerradas por ahora
-#     (sus mapas aun no existen). Las de las casetas (A, C y D de nivel 6; B, de nivel 1), a cada una por dentro (mapas 111-114,
-#     tools/blocks/casetas_blocks.py), con lo que guardan en MGS1 (CASETAS).
+#   - Las puertas de los edificios del norte: la del alto horno (nivel 6), a su pasillo de escaleras; la de la derecha (nivel 6) y la de en
+#     medio (nivel 7), las casetas E y F. Las de las casetas (A, C y D de nivel 6; B, de nivel 1; E y F), a cada una por dentro (mapas 111-114,
+#     134 y 135, tools/blocks/casetas_blocks.py), con lo que guardan en MGS1 o lo nuestro (CASETAS).
 #   - El camion (camiones.rb): se sube por su rampa; la Caja de carton C (en la caseta B) lleva hasta aqui.
 #   - Los objetos de MGS1 de fuera de las casetas (municion -> Super Ball, racion -> Hiperpocion, Diazepam -> Antiparalizador) y la MT14
 #     Ventisca, enterrada en la nieve (docs/objetos.md).
@@ -24,11 +23,10 @@ def campo_events
   ev = {}
   sx, sy = TBPS["snow"]                                            # la salida: delante de la puerta del pasillo, mirando abajo
   CPF["exit"].each_with_index { |(x, y), i| ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit TORRE_B_PASILLO, sx, sy + 1, 2 })]) }
-  CPF["doors"].each_with_index do |(k, (x, y, lv)), i|            # (con la tarjeta: la del alto horno, a su pasillo de escaleras (horno_events.rb);
-    next if HUT_DOORS.value?(k)                                    # (las de nivel 6 de la derecha y 7 de en medio: las casetas E y F, abajo)
-    go = k == "horno" ? proc { door_enter(*HORNO_FROM_CAMPO, animated: true) } : proc { say "Todavía no hace falta entrar." }   #   las otras, aun
-    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, go))])                            #   no hace falta; sin
-  end                                                                                                                             #   ella, el zumbido)
+  CPF["doors"].each_with_index do |(k, (x, y, lv)), i|            # la del alto horno, con la tarjeta, a su pasillo de escaleras (horno_events.rb;
+    next if HUT_DOORS.value?(k)                                    #   sin ella, el zumbido); las otras dos, las casetas E y F (abajo)
+    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { door_enter(*HORNO_FROM_CAMPO, animated: true) }))])
+  end
   CASETAS.each_with_index do |(k, (map, *)), i|                     # las casetas: se abre, se entra y, dentro, el felpudo
     x, y, lv = hut_door(k)
     ev[8 + i] = event(8 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { door_enter(map, *CASETA_IN, 8, animated: true) }))])
