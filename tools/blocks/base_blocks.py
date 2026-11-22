@@ -548,7 +548,7 @@ n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_ALL)
 ARRIBA = {"arrive": {k: list(v) for k, v in U_ARRIVE.items()}, "down": {"l": [[U_DOWN[0], 5]], "r": [[U_DOWN[1], 5]]},
           "cross": list(U_CROSS), "ration": list(U_RATION), "ammo": list(U_AMMO), "chaff": list(U_CHAFF),
           "ctrl": {"door": [list(c) for c in C_DOOR], "landing": [12, 22], "listen": list(U_LISTEN), "pal": [list(c) for c in C_PAL], "pal_use": [list(c) for c in C_PAL_USE],
-                   "ration": list(C_RATION), "cam_in": list(C_CAM), "cams_out": [[9, 17], [33, 15]]}}   # (las de fuera, en las patas del andamiaje (LEGS), mirando a las pasarelas)
+                   "ration": list(C_RATION), "cam_in": list(C_CAM), "cam_out": [9, 17]}}   # (la de fuera, en la pata del andamiaje de la izquierda (LEGS), mirando a su pasarela)
 
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},
            "base": {"upper": sorted(BRIDGE), "top": sorted({(x, 22) for x in range(20, 24)} | {(x, 15) for x in range(20, 24)}),
