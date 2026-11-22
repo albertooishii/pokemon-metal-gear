@@ -1452,6 +1452,32 @@ MenuHandlers.add(:pause_menu, :colonel, {
   }
 })
 
+# El viaje rapido del posjuego: el Coronel manda el helicoptero. En el mapa de la region (tools/mapa_region.py; town_map.txt), las zonas ya
+# visitadas; se llega a la entrada de la elegida
+MenuHandlers.add(:pause_menu, :pickup, {
+  "name"      => proc { next _INTL("Pedir recogida  140.85") },
+  "order"     => 56,
+  "condition" => proc { next $game_switches[MGEscape::SW_CLEARED] && !pbMapInterpreterRunning? },
+  "effect"    => proc { |menu|
+    menu.pbHideMenu
+    menu.mg_show_contact("Coronel", freq: "140.85")
+    pbMessage(_INTL("Snake: Coronel, necesito el helicóptero."))
+    pbMessage(_INTL("Campbell: Entendido, Snake. ¿Adónde le llevamos?"))
+    dest = nil
+    pbFadeOutIn { dest = PokemonRegionMapScreen.new(PokemonRegionMap_Scene.new(-1, false)).pbStartFlyScreen }
+    if !dest
+      pbMessage(_INTL("Campbell: Cuando lo necesite, llámeme."))
+      menu.pbRefresh; menu.pbShowMenu
+      next false
+    end
+    pbBGSPlay(MGRoof::ROTOR, 70); MGFade.fade_out
+    $game_temp.player_new_map_id, $game_temp.player_new_x, $game_temp.player_new_y = dest
+    $game_temp.player_new_direction = 2; $game_temp.player_transferring = true
+    pbBGSFade(1.0)
+    next true
+  }
+})
+
 # Salir del juego sin pasar por la pantalla de guardar de Essentials: aqui solo se guarda llamando a Mei Ling (MGS1)
 MenuHandlers.add(:pause_menu, :quit_game, {
   "name"      => _INTL("Quit Game"),

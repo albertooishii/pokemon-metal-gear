@@ -404,6 +404,40 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   MapPosition = 0,12,4
 T
 
+# El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
+# puntos (las zonas, con su viaje rapido del posjuego: donde se llega a ellas desde la anterior; las salas y la ruta de escape, solo con
+# nombre) y, en cada mapa, su casilla (MapPosition: el mapa del juego y la Pokedex marcan donde estas)
+require "json"
+RG = JSON.parse(File.read("work/blocks/region_points.json"))
+FLY = { "muelle" => [76, 8, 44], "heli" => [77, 19, 46], "hangar" => [78, 26, 21], "canon" => [91, 23, 56], "almacen" => [92, 33, 39],
+        "cueva" => [98, 17, 70], "pasillo" => [99, 13, 49], "torreA" => [101, 18, 16], "torreB" => [105, 18, 16], "campo" => [110, 37, 40],
+        "horno" => [115, 18, 32], "monta" => [117, 12, 17], "raven" => [122, 23, 30], "pasaje" => [124, 6, 32], "base" => [125, 4, 28],
+        "rex" => [130, 16, 18], "escape" => [132, 1, 7], "salida" => [133, 13, 10] }
+SPOT_MAPS = { "muelle" => [76], "heli" => [77, 79, 80, 81, 82, 83], "hangar" => [78, 90], "celda" => [86, 87, 88, 89, 100], "canon" => [91],
+              "almacen" => [92, 94, 95], "lab" => [96], "comandante" => [97], "cueva" => [98], "secreto" => [123, 129], "pasillo" => [99],
+              "torreA" => [101, 102, 103, 104], "torreB" => [105, 106, 107, 108, 109], "campo" => [110, 111, 112, 113, 114, 134, 135],
+              "horno" => [115, 116], "monta" => [117, 118, 119, 120, 121], "raven" => [122], "pasaje" => [124, 131], "base" => [125, 126, 127, 128],
+              "rex" => [130], "escape" => [132], "salida" => [133] }
+NO_METADATA = { 94 => "Almacén de cabezas nucleares", 96 => "Laboratorio de Otacon", 100 => "Sala de tortura", 130 => "Hangar de REX" }   # (no tenian)
+pts = RG["zones"].map { |k, (x, y, name)| "Point = #{x},#{y},#{name},,#{FLY.fetch(k).join(",")}" } +
+      RG["rooms"].map { |_, (x, y, name)| "Point = #{x},#{y},#{name}" } + RG["road"].map { |x, y| "Point = #{x},#{y},Ruta de escape" }
+wr("town_map.txt", ["# Shadow Moses (tools/pbs.rb, de tools/mapa_region.py)", "#-------------------------------", "[0]", "Name = Shadow Moses",
+                    "Filename = mapRegion0.png", *pts].join("\r\n") + "\r\n")
+mm = File.read("#{P}/map_metadata.txt", encoding: "UTF-8")
+SPOT_MAPS.each do |k, maps|
+  x, y = (RG["zones"][k] || RG["rooms"][k]).first(2)
+  maps.each do |id|
+    re = /^\[0*#{id}\][^\r\n]*\r?\n(?:(?!\[|#---)[^\r\n]*\r?\n)*/
+    if (blk = mm[re])
+      nb = blk =~ /^\s*MapPosition = / ? blk.sub(/^(\s*)MapPosition = [^\r\n]*/, "\\1MapPosition = 0,#{x},#{y}") : blk.sub(/\r?\n\z/, "\r\nMapPosition = 0,#{x},#{y}\r\n")
+      mm = mm.sub(blk, nb)
+    else
+      mm = add(mm, "[#{format("%03d", id)}]   # (#{NO_METADATA.fetch(id)})\nName = #{NO_METADATA[id]}\nOutdoor = false\nShowArea = false\nMapPosition = 0,#{x},#{y}\n")
+    end
+  end
+end
+wr("map_metadata.txt", mm)
+
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   [SNAKE]
   Name = Agente
