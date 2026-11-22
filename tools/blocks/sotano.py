@@ -89,6 +89,8 @@ class Floor:
         self.under = set()                                                      # casillas del 2F por cuyo suelo de debajo se pasa (el laberinto del alto horno)
         self.decks = set()                                                      #   y las del puente que lo tapa (prioridad 2, como los del Hangar)
         self.autos = {}                                                         # suelo con un autotile animado: casilla -> (nombre, (paso, prioridad, etiqueta))
+        self.auto_bg = set()                                                    # (las de un autotile con huecos, la cascada: el suelo debajo, en la capa 0,
+        #                                                                         y el autotile encima, en la 1; si no, por sus huecos se ve negro)
         self.prints = set()                                                     # suelo que deja huellas sin ser nieve (etiqueta :Prints)
         self.up = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))
 
@@ -575,7 +577,7 @@ class Floor:
         for y in range(y0, y1):
             for x in range(W):
                 at = gnd_attr(x, y)
-                layers[0][y - y0][x] = -2 - autos.index(self.autos[(x, y)][0]) if (x, y) in self.autos else add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
+                layers[0][y - y0][x] = -2 - autos.index(self.autos[(x, y)][0]) if (x, y) in self.autos and (x, y) not in self.auto_bg else add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
                 t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[2][y - y0][x] = add(t, obj_attr(x, y))
                 t = AIR[y * A:(y + 1) * A, x * A:(x + 1) * A]
@@ -586,6 +588,9 @@ class Floor:
                 if (x, y) in self.upper:                                        # 2F: por arriba, su rejilla con sus bordes (capa 3, Bridge);
                     layers[2][y - y0][x] = add(UP[y * A:(y + 1) * A, x * A:(x + 1) * A], (self.up_bits.get((x, y), 0), self.deck_pri(x, y) if (x, y) in self.decks else 0, BRIDGE))   # por abajo, muro
                     if (x, y) not in self.under and (x, y) not in self.autos: layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], (15, 0, 0))
+                if (x, y) in self.auto_bg:
+                    assert layers[1][y - y0][x] == -1, f"auto_bg: la casilla {(x, y)} ya tiene algo en la capa 1"
+                    layers[1][y - y0][x] = -2 - autos.index(self.autos[(x, y)][0])
                 t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any():                                             # barandilla delantera del 2F: tapa a quien va por ella
                     a_ = AIR[y * A:(y + 1) * A, x * A:(x + 1) * A]              # (con algo en el aire encima, juntos y con la prioridad del aire)

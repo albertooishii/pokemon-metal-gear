@@ -62,7 +62,7 @@ CUR = recolor("Agua cueva", "Pasaje agua")
 FALLW = recolor("catarataCueva", "Pasaje cascada", rim=False)
 WATER = (15, 0, 0)                                                              # (no se pisa)
 F.autos = {c: (CUR, WATER) for c in RIVER}
-F.autos.update({c: (FALLW, WATER) for c in CASCADE})
+F.autos.update({c: (FALLW, WATER) for c in CASCADE}); F.auto_bg |= CASCADE   # (por los huecos de la cascada, la pared de detras)
 for k, yy in enumerate(range(3 * A, 10 * A)):                                   # (detras de la cascada, por sus lados, la pared que baja al agua;
     F.G[yy, FALL[0] * A:(FALL[1] + 1) * A] = lerp("#3e4a52", "#1c2328", k / (7 * A - 1))   #   arriba, lo oscuro del tunel)
 for k, yy in enumerate(range(1 * A - 2, 3 * A)): F.G[yy, FALL[0] * A:(FALL[1] + 1) * A] = lerp("#040607", "#0c1214", k / (2 * A + 1))
@@ -100,6 +100,10 @@ for xx, yy0, yy1 in ((TX0 - 4, TY0 - 4, TY1), (TX1, TY0 - 4, TY1)):             
     R(xx, yy0, xx + 4, yy1, "#56646d"); R(xx, yy0, xx + 1, yy1, "#93a3ad"); R(xx + 3, yy0, xx + 4, yy1, "#262e34")
 R(TX0 - 4, TY0 - 6, TX1 + 4, TY0, "#56646d"); R(TX0 - 4, TY0 - 6, TX1 + 4, TY0 - 5, "#a6b4bd"); R(TX0 - 4, TY0 - 1, TX1 + 4, TY0, "#262e34")
 for xx in range(TX0 + 2, TX1, 8): R(xx, TY0 - 4, xx + 2, TY0 - 2, "#a6b4bd")
+for x0_, x1_ in ((TX0 + 3, TX0 + A // 2), (TX1 - A // 2, TX1 - 3)):          # a los lados del agua (la cascada deja medio tile a cada lado), la
+    for k, yy in enumerate(range(2 * A, TY1 - 5)): R(x0_, yy, x1_, yy + 1, lerp("#16211d", "#24332d", k / 10))   #   pared de dentro del tunel
+for x0_, x1_ in ((TX0, TX0 + A // 2), (TX1 - A // 2, TX1)):                  #   (si no, dos huecos negros) y el borde de la boca, por donde
+    R(x0_, TY1 - 5, x1_, TY1 - 4, "#7c8890"); R(x0_, TY1 - 4, x1_, TY1, "#4b555c")   #   rebosa el agua: su canto con luz y su cara (no por encima del agua)
 
 # los tubos que bajan al agua (captura 6): un racimo de dos, de grosores distintos, que salen del muro con su codo, con abrazaderas, y se meten
 # en el rio

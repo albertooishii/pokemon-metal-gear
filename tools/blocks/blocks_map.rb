@@ -33,7 +33,7 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
           elsif v <= -2                                            # autotile: patron segun los vecinos con el mismo autotile
             same = lambda do |dx, dy|                                 # (fuera del mapa, sigue: el agua que sale del mapa, sin borde)
               next true unless (0...w).cover?(x + dx) && (0...h).cover?(y + dy)
-              lv = layer[y + dy][x + dx]; lv == v || (joins[v] || []).include?(lv)
+              j["layers"].any? { |ly| lv = ly[y + dy][x + dx]; lv == v || (joins[v] || []).include?(lv) }   # (en cualquier capa: la cascada, en la 1)
             end
             48 * (-1 - v) + autotile_pattern(same)
           else 0
