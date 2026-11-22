@@ -39,8 +39,8 @@ EXIT = (6, 7)                                                                 # 
 DOOR = (8, 3)                                                                   # la puerta 7 de la base (x izquierda, pie del muro): dos de ancho
 FALL = (1, 3)                                                                   # la cascada (columnas): tunel en el muro (filas 1-2), cae (3-9)
 PIPES = (4, 5)                                                                  # los tubos que bajan al agua, entre la cascada y la pasarela
+CASCADE = cells(FALL[0], 2, FALL[1], 10)                                        # (nace dentro del tunel, fila 2, y cae hasta la 10, sobre el rio)
 RIVER = cells(0, 10, W - 1, 13) | cells(22, 8, 31, 9)                           # (bajo la cornisa, mas ancho; bajo el ensanche de la carpa, 10-13)
-CASCADE = cells(FALL[0], 2, FALL[1], 9)                                         # (nace dentro del tunel: fila 2)
 TRAPS = [(6, 23, 2, 2), (6, 26, 2, 2)]                                        # x, y, ancho, alto: una tras otra en medio del pasillo
 RATION = (6, 20)
 AMMO = [(7, 6), (29, 4), (30, 4), (31, 5)]                                      # municion (MGS1): junto a la puerta y antes de la carpa
@@ -62,9 +62,7 @@ CUR = recolor("Agua cueva", "Pasaje agua")
 FALLW = recolor("catarataCueva", "Pasaje cascada", rim=False)
 WATER = (15, 0, 0)                                                              # (no se pisa)
 F.autos = {c: (CUR, WATER) for c in RIVER}
-F.autos.update({c: (FALLW, WATER) for c in CASCADE}); F.auto_bg |= CASCADE   # (por los huecos de la cascada, la pared de detras)
-for k, yy in enumerate(range(3 * A, 10 * A)):                                   # (detras de la cascada, por sus lados, la pared que baja al agua;
-    F.G[yy, FALL[0] * A:(FALL[1] + 1) * A] = lerp("#3e4a52", "#1c2328", k / (7 * A - 1))   #   arriba, lo oscuro del tunel)
+F.autos_top = {c: (FALLW, WATER) for c in CASCADE}                             # (encima: por sus huecos, la pared de detras y, abajo, el rio)
 for k, yy in enumerate(range(1 * A - 2, 3 * A)): F.G[yy, FALL[0] * A:(FALL[1] + 1) * A] = lerp("#040607", "#0c1214", k / (2 * A + 1))
 
 # =============================== SUELO Y MUROS ===============================
@@ -171,6 +169,11 @@ F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 # MGS1: todo el pasaje con una luz verdosa. Como el metal fundido del horno (horno.molten_glow), el agua radiactiva tine de verde lo que tiene
 # cerca (paredes, caras, suelo, barandillas, tubos), mas cuanto mas cerca, en escalones (pixel art, nada borroso); y todo lleva un poco de
 # ese tono. El agua, no: es la fuente
+# detras de la cascada (por sus huecos), la misma pared que a su izquierda, con sus bandas y juntas a la misma altura, un poco en sombra, hasta
+# el agua
+wall = np.asarray(Image.alpha_composite(Image.fromarray(F.G).convert("RGBA"), F.obj).crop((0, 3 * A, A, 10 * A)))[..., :3]
+for x in range(FALL[0] * A, (FALL[1] + 1) * A, A): F.G[3 * A:10 * A, x:x + A] = (wall * 0.82).astype(np.uint8)
+F.obj.paste((0, 0, 0, 0), (FALL[0] * A, 3 * A, (FALL[1] + 1) * A, 10 * A))
 green = green_light(F, RIVER | CASCADE); d = F.d
 for k, yy in enumerate(range(TY0, TY1)):                                        # lo hondo del tunel de la cascada (despues de la luz verde, que lo
     R(TX0, yy, TX1, yy + 1, (2, 3, 4, int(250 * (1 - k / (TY1 - TY0)) ** 1.3)))   #   aclaraba): negro al fondo, que se aclara hacia la boca; el agua
@@ -219,7 +222,7 @@ def compose(name, cs, join=()):
             sx, sy = src["c" if hv and vv and dd else "i" if hv and vv else "v" if vv else "h" if hv else "o"]
             q = fr[sy:sy + 8, sx:sx + 8]; Y0, X0 = y * A + qy * 8, x * A + qx * 8
             al = q[..., 3:4] / 255.0; F.G[Y0:Y0 + 8, X0:X0 + 8] = (q[..., :3] * al + F.G[Y0:Y0 + 8, X0:X0 + 8] * (1 - al)).astype(np.uint8)
-compose(CUR, RIVER, CASCADE); compose(FALLW, CASCADE)
+compose(CUR, RIVER, CASCADE - RIVER); compose(FALLW, CASCADE)
 prev = Image.fromarray(F.G).convert("RGBA")
 for layer in (F.obj, F.up, F.air, F.front): prev.alpha_composite(layer)
 prev.resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/pasaje_mapa.png")

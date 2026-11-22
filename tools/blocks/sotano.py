@@ -89,8 +89,8 @@ class Floor:
         self.under = set()                                                      # casillas del 2F por cuyo suelo de debajo se pasa (el laberinto del alto horno)
         self.decks = set()                                                      #   y las del puente que lo tapa (prioridad 2, como los del Hangar)
         self.autos = {}                                                         # suelo con un autotile animado: casilla -> (nombre, (paso, prioridad, etiqueta))
-        self.auto_bg = set()                                                    # (las de un autotile con huecos, la cascada: el suelo debajo, en la capa 0,
-        #                                                                         y el autotile encima, en la 1; si no, por sus huecos se ve negro)
+        self.autos_top = {}                                                     # un autotile con huecos (la cascada), encima, en la capa 1: debajo, en la
+        #                                                                         0, el suelo o el autotile de autos (el rio); si no, por sus huecos, negro
         self.prints = set()                                                     # suelo que deja huellas sin ser nieve (etiqueta :Prints)
         self.up = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))
 
@@ -555,7 +555,8 @@ class Floor:
             return index[k]
         OBJ = np.asarray(self.obj); AIR = np.asarray(self.air); UP = np.asarray(self.up); FRONT = np.asarray(self.front); W, G = width or self.W, self.G
         y0, y1 = rows or (0, self.H); H = y1 - y0
-        autos = list(dict.fromkeys(n for n, _ in self.autos.values()))         # (autotiles: en la capa, -2 el primero, -3 el segundo...)
+        autos = list(dict.fromkeys(n for n, _ in list(self.autos.values()) + list(self.autos_top.values())))   # (autotiles: en la capa, -2 el
+        #                                                                         primero, -3 el segundo...)
         layers = [[[-1] * W for _ in range(H)] for _ in range(3)]
         def obj_attr(x, y):                                                     # (paso, prioridad) de la capa de objetos de una casilla
             pri = (3 if (x, y) in self.lintels | self.lintel_sides else 2 if (x, y) in self.behind | self.cap_cells   # dintel (3: tapa tambien a quien
@@ -577,7 +578,7 @@ class Floor:
         for y in range(y0, y1):
             for x in range(W):
                 at = gnd_attr(x, y)
-                layers[0][y - y0][x] = -2 - autos.index(self.autos[(x, y)][0]) if (x, y) in self.autos and (x, y) not in self.auto_bg else add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
+                layers[0][y - y0][x] = -2 - autos.index(self.autos[(x, y)][0]) if (x, y) in self.autos else add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
                 t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[2][y - y0][x] = add(t, obj_attr(x, y))
                 t = AIR[y * A:(y + 1) * A, x * A:(x + 1) * A]
@@ -588,9 +589,9 @@ class Floor:
                 if (x, y) in self.upper:                                        # 2F: por arriba, su rejilla con sus bordes (capa 3, Bridge);
                     layers[2][y - y0][x] = add(UP[y * A:(y + 1) * A, x * A:(x + 1) * A], (self.up_bits.get((x, y), 0), self.deck_pri(x, y) if (x, y) in self.decks else 0, BRIDGE))   # por abajo, muro
                     if (x, y) not in self.under and (x, y) not in self.autos: layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], (15, 0, 0))
-                if (x, y) in self.auto_bg:
-                    assert layers[1][y - y0][x] == -1, f"auto_bg: la casilla {(x, y)} ya tiene algo en la capa 1"
-                    layers[1][y - y0][x] = -2 - autos.index(self.autos[(x, y)][0])
+                if (x, y) in self.autos_top:
+                    assert layers[1][y - y0][x] == -1, f"autos_top: la casilla {(x, y)} ya tiene algo en la capa 1"
+                    layers[1][y - y0][x] = -2 - autos.index(self.autos_top[(x, y)][0])
                 t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any():                                             # barandilla delantera del 2F: tapa a quien va por ella
                     a_ = AIR[y * A:(y + 1) * A, x * A:(x + 1) * A]              # (con algo en el aire encima, juntos y con la prioridad del aire)
@@ -606,7 +607,7 @@ class Floor:
         ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
         for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
         ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + tsname + ".png")
-        auto = {"autotiles": autos, "autotile_attrs": [next(a for n_, a in self.autos.values() if n_ == n) for n in autos]} if autos else {}
+        auto = {"autotiles": autos, "autotile_attrs": [next(a for n_, a in list(self.autos.values()) + list(self.autos_top.values()) if n_ == n) for n in autos]} if autos else {}
         json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": tsname, "extra": extra, **auto}, open(OUT + f"{name}_blocks.json", "w"))
         prev = np.zeros((H * A, W * A, 3), np.uint8)
         for li in (0, 2, 1):                                                # (lo del aire y la barandilla del 2F, encima de todo)
