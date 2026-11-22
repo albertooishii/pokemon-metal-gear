@@ -1462,7 +1462,8 @@ MenuHandlers.add(:pause_menu, :pickup, {
     menu.pbHideMenu
     menu.mg_show_contact("Coronel", freq: "140.85")
     pbMessage(_INTL("Snake: Coronel, necesito que me recojan."))
-    pbMessage(_INTL("Campbell: Entendido, Snake. Infle el globo y le recogeremos desde el aire. ¿Adónde le llevamos?"))
+    pbMessage(_INTL("Campbell: Entendido, Snake. Active el sistema de recuperación Fulton: el globo le izará y le recogeremos desde el aire."))
+    pbMessage(_INTL("Campbell: ¿Adónde le llevamos?"))
     dest = nil
     pbFadeOutIn { dest = PokemonRegionMapScreen.new(PokemonRegionMap_Scene.new(-1, false)).pbStartFlyScreen }
     if !dest
@@ -1528,7 +1529,29 @@ module MGFulton
     run(0.5) { |k| b.y = y0 - (k * k * 220).round; b.opacity = 255 * (1 - k) }   # el globo, suelto, se va
     [b, c].each { |s| s.bitmap.dispose if s == c; s.dispose }
   end
-  def update = (land if @land && !$game_temp.player_transferring && $scene.is_a?(Scene_Map) && !$game_temp.message_window_showing)
+  def update
+    return if $game_temp.player_transferring || !$scene.is_a?(Scene_Map) || $game_temp.message_window_showing
+    return land if @land
+    explain if $game_switches[MGEscape::SW_CLEARED] && !$PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?
+  end
+
+  # la primera vez que se juega tras acabar (al cargar la partida o nada mas pasar los creditos): el Coronel llama y explica el sistema de
+  # recuperacion Fulton (el viaje rapido: «Pedir recogida» en el codec)
+  def explain
+    $PokemonGlobal.mg_fulton_told = true
+    MGCodec.call(:campbell, "140.85")
+    ["Campbell: Snake, ¿me recibe?", "Snake: Alto y claro, Coronel.",
+     "Campbell: La misión ha terminado, pero en Shadow Moses aún quedan Pokémon salvajes y rincones sin explorar.",
+     "Campbell: Por eso le hemos dejado activado el sistema de recuperación Fulton: un globo le iza desde el suelo y un avión le recoge en el aire.",
+     "Campbell: Cuando quiera ir a otra zona de la isla, llámeme y elija «Pedir recogida». Le dejaremos en cualquier zona por la que ya haya pasado.",
+     "Snake: ¿Un globo? Espero que aguante mi peso...",
+     "Campbell: Aguanta hasta un tanque, Snake. Suerte."].each { |l| pbMessage(_INTL(l)) }
+    MGCodec.close
+  end
+end
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_fulton_told                                         # (la llamada del Coronel sobre el Fulton, ya hecha)
 end
 
 class Scene_Map
