@@ -473,8 +473,8 @@ U_WALK = (cells(3, 3, 5, 19) | cells(3, 3, 17, 4) | cells(16, 5, 17, 7) | cells(
           | cells(3, 18, 12, 19) | cells(11, 16, 12, 17) | cells(11, 15, 30, 16) | cells(23, 13, 24, 14) | cells(31, 15, 38, 19))   # (sobre la sala de
 #                                                                                 control, la pasarela, de dos filas: en una sola, entre la barandilla y el
 #                                                                                 canto de la sala apenas cabia media; el autor)
-U_STAIRS, U_LANDING = cells(11, 20, 12, 21), cells(11, 22, 12, 24)            # la escalera que baja a la puerta de la sala de control, y su rellano
-U_LISTEN = (12, 24)                                                             #   (bajo la puerta, de espaldas al cristal: escucha a Liquid y Ocelot)
+U_STAIRS, U_LANDING = cells(11, 20, 12, 21), cells(11, 22, 12, 25)            # la escalera que baja a la puerta de la sala de control, y su rellano
+U_LISTEN = (12, 25)                                                             #   (bajo la puerta, de espaldas al cristal: escucha a Liquid y Ocelot)
 U_WALK |= U_STAIRS | U_LANDING
 U_DOWN = [14, 28]                                                               # las escalerillas al nivel medio: bajan del tramo de arriba, junto a
 #                                                                                 la esquina de cada bajada (el autor)
@@ -523,7 +523,7 @@ for lx in U_DOWN:
     for yy_ in range(5 * A + 12, 8 * A, 7): R(LX0_ + 3, yy_, LX1_ - 3, yy_ + 2, "#9aa6b0")
     for k_, yy_ in enumerate(range(6 * A, 8 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
 u_gaps = ({(x, 4, "s") for x in U_DOWN} | {(x, 16, "s") for x in range(13, 31)}   # (la cristalera de la sala, debajo: hace de
-          | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17, 24)}                   #   barandilla; la puerta, desde el rellano, y el cristal de debajo;
+          | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17, 24, 25)}               #   barandilla; la puerta, desde el rellano, y el cristal de debajo;
           | {(17, 6, "e"), (17, 7, "e"), (26, 6, "w"), (26, 7, "w")})                                  #   y los bordes abiertos hacia la cabeza de REX)
 rail_outline(U2, U_METAL, u_gaps, lambda x, y: (x, y) in U_REX)
 barandilla.cast(lambda: U2.obj, cmask(U2, U_METAL))
