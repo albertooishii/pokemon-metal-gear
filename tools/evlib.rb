@@ -50,19 +50,33 @@ class Cmds
   # Puertas como en Essentials: al entrar, Snake camina hasta el umbral, desaparece y la pantalla se funde a negro;
   # al salir, sonido de puerta y fundido. El traslado va sin fundido propio (lo hace el tono de pantalla).
   # (step: hacia donde se cruza la puerta; door: el evento de la hoja animada, 0 = este)
-  def door_enter(map, x, y, dir, animated: false, step: :up, door: 0)   # (door: el evento de la puerta, o los de sus hojas: [izquierda, derecha])
+  def door_enter(map, x, y, dir, animated: false, step: :up, door: 0)   # (al tocarla: se abre, Snake pasa solo y se cierra; las de A, door_open)
     se "Door enter"
-    leaves = Array(door)
-    swing = ->(steps) { leaves[0..-2].each { |d| move_nowait(d, steps) }; move(leaves[-1], steps) }   # (las hojas, a la vez)
-    swing.([:turn_left, [:wait, 1], :turn_right, [:wait, 1], :turn_up, [:wait, 1]]) if animated   # se abre (fases)
+    swing(door, [:turn_left, [:wait, 1], :turn_right, [:wait, 1], :turn_up, [:wait, 1]]) if animated   # se abre (fases)
     move(-1, [:through_on, step, :through_off])
-    swing.([:turn_right, [:wait, 1], :turn_left, [:wait, 1], :turn_down]) if animated   # y se cierra
+    swing(door, [:turn_right, [:wait, 1], :turn_left, [:wait, 1], :turn_down]) if animated   # y se cierra
     script "$game_player.transparent = true"
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
     script "$game_player.transparent = false"
     c(201, [0, map, x, y, dir, 1])
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)"
   end
+  def swing(leaves, steps) = (l = Array(leaves); l[0..-2].each { |d| move_nowait(d, steps) }; move(l[-1], steps))   # (las hojas, a la vez)
+  # puerta a otro mapa (como en Pokemon): con A, door_open la abre (sus hojas a la vez: leaves, sus eventos) y la deja abierta (su A); al andar
+  # hacia ella (su pagina abierta, door_pages), door_pass: Snake da un paso dentro, se cierra tras el (al volver, cerrada) y cambia de mapa
+  def door_open(leaves)
+    se "Door enter"; swing(leaves, OPEN_LEAF); leaf_state(leaves, true)
+  end
+  def door_pass(leaves, to, step: :up)                                 # (to: [mapa, x, y, direccion])
+    move(-1, [:through_on, step, :through_off]); swing(leaves, CLOSE_LEAF); leaf_state(leaves, false)
+    script "$game_player.transparent = true"
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
+    script "$game_player.transparent = false"
+    c(201, [0, *to, 1])
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 6)"
+  end
+  def leaf_state(leaves, open) = script(Array(leaves).map { |l| "$game_self_switches[[$game_map.map_id, #{l}, 'A']] = #{open}" }.join("; ") + "; $game_map.need_refresh = true")
+  def door_closed?(leaf) = "!$game_self_switches[[$game_map.map_id, #{leaf}, 'A']]"
   def door_exit(map, x, y, dir, dark: nil)               # dark: condicion (Ruby) para llegar a oscuras (la luz la da su escena de llegada)
     se "Door exit"
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
@@ -101,6 +115,10 @@ def page(graphic: "", tile: 0, dir: 2, trigger: 0, list: cmds {}, self_sw: nil, 
   p
 end
 def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y, pages: pages)
+# las dos paginas de una hoja de puerta a otro mapa (Cmds#door_open, door_pass): cerrada (con A, open: lo que la abre, con su tarjeta) y abierta
+# (su A: se pasa andando hacia ella, pass). switch: hasta el, nada (la puerta helada de la Torre A)
+def door_pages(graphic, open, pass, switch: nil) = [page(graphic: graphic, dir: 2, switch: switch, list: open),
+                                                    page(graphic: graphic, dir: 8, switch: switch, self_sw: "A", through: true, trigger: 1, list: pass)]
 
 # Fotogramas de una compuerta abriendose (tools/blocks/compuerta.py, gate_swaps): para MGTiles.swap, de cada uno las
 # casillas con su baldosa de la capa de objetos (extra "gate<k>_<x>_<y>" del json de bloques del mapa)

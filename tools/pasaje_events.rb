@@ -19,9 +19,9 @@ def pasaje_events
   end
   x, yb = PSP["door"]                                                 # la puerta 7 de la base (sus dos hojas): con la tarjeta 7, al pie del
   %w[door_b1_l door_b1_r].each_with_index do |g, i|                  #   pasillo largo (mapa 125, base_events.rb), por la misma columna
-    use = cmds { if_else("pbMGKeycardLevel >= 7", proc { door_enter 125, 4 + i, 28, 8, animated: true, door: [3, 4] },   # (las dos hojas)
+    use = cmds { if_else("pbMGKeycardLevel >= 7", proc { door_open([3, 4]) },   # (las dos hojas; se entra andando hacia ella)
                          proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 7." }) }
-    ev[3 + i] = event(3 + i, "Puerta", x + i, yb, [page(graphic: g, dir: 2, list: use)])
+    ev[3 + i] = event(3 + i, "Puerta", x + i, yb, door_pages(g, use, cmds { door_pass([3, 4], [125, 4 + i, 28, 8]) }))
   end
   ev[10] = item_ball(10, *PSP["ration"], ":HYPERPOTION")
   PSP["ammo"].each_with_index { |(ax, ay), i| ev[11 + i] = item_ball(11 + i, ax, ay, ":ULTRABALL", 2) }

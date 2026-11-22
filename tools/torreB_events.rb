@@ -315,7 +315,7 @@ def torreb_pisos_events
   ev[95] = event(95, "Escalerilla", lx, ly - 1, [page(trigger: 1, list: climb(TORRE_B_PISOS, [hx, hy], 1, 1))])
   ev[96] = event(96, "Escotilla", hx, hy, [page(trigger: 1, list: climb(TORRE_B_PISOS, [lx, ly - 2], 0, 2))])
   dx, dy = TBF["hut"]["door"]; rx, ry = TAT["door_b"]             # la puerta de la caseta (sin tarjeta), a la azotea de la B
-  ev[97] = event(97, "Puerta", dx, dy, [page(graphic: "door_b1", dir: 2, list: cmds { door_enter(TORRE_TEJADO, rx, ry + 1, 2, animated: true, step: :down) })])
+  ev[97] = event(97, "Puerta", dx, dy, door_pages("door_b1", cmds { door_open(97) }, cmds { door_pass(97, [TORRE_TEJADO, rx, ry + 1, 2], step: :down) }))
   ev
 end
 
@@ -355,8 +355,8 @@ def level6(ok) = level(6, ok)
 def torreb_pasillo_events
   ev = {}
   bx, by = TBB["exit"][0]                                          # la de la planta baja: se abre, entra y, al otro lado, el felpudo
-  ev[1] = event(1, "Puerta", *TBPS["entry"], [page(graphic: "door_b1", dir: 2, list: level6(proc { door_enter(TORRE_B_BASE, bx, by, 8, animated: true) }))])
-  ev[3] = event(3, "Puerta", *TBPS["snow"], [page(graphic: "door_b1", dir: 2, list: level6(proc { door_enter(CAMPO, *CPF["entry"], 8, animated: true) }))])
+  ev[1] = event(1, "Puerta", *TBPS["entry"], door_pages("door_b1", level6(proc { door_open(1) }), cmds { door_pass(1, [TORRE_B_BASE, bx, by, 8]) }))
+  ev[3] = event(3, "Puerta", *TBPS["snow"], door_pages("door_b1", level6(proc { door_open(3) }), cmds { door_pass(3, [CAMPO, *CPF["entry"], 8]) }))
   TBPS["balls"].each_with_index { |(x, y, it), i| ev[10 + i] = item_ball(10 + i, x, y, it) }
   ev
 end

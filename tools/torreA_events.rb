@@ -47,15 +47,17 @@ SOLDIERS_F = [["Upsilon", 5, 25], ["Psi", 7, 25]]               # los de la pasa
 BRIDGE_X_F = 6                                                   # (la columna del medio de la pasarela de la fachada)
 # La puerta helada, por cada lado (nivel 6): la hoja, con hielo (iced: lo que pasa al tocarla) y su lector; sin el hielo, una puerta de nivel 6
 # como las demas, que se queda abierta y por la que se pasa al otro lado (to)
-# puerta de nivel 6 que lleva a otro sitio (to) y se cruza como las demas: se abre, Snake pasa y se cierra (door_enter). Se usa desde ella o desde su lector, a su
-# derecha (Snake se pone delante); step: hacia donde se cruza. Con iced, antes esta helada (lo que hace al usarla) y hay que quitarle el hielo (SW_TA_ICE)
+# puerta de nivel 6 que lleva a otro sitio (to), como las demas a otro mapa: con A (en ella o en su lector, a su derecha) se abre y se queda
+# abierta; Snake entra andando hacia ella (door_pages); step: hacia donde se cruza. Con iced, antes esta helada (lo que hace al usarla) y hay
+# que quitarle el hielo (SW_TA_ICE)
 def level6_door(ev, id, reader, x, y, to, step: :up, iced: nil, before: nil)   # (before: lo que pasa justo antes de cruzarla)
   buzz = proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." }
-  door = cmds { if_else("pbMGKeycardLevel >= 6", proc { instance_exec(&before) if before; door_enter(*to, animated: true, step: step) }, buzz) }
-  card = cmds { if_else("pbMGKeycardLevel >= 6", proc { move(-1, [:left, :"turn_#{step}"]); instance_exec(&before) if before; door_enter(*to, animated: true, step: step, door: id) }, buzz) }
+  open = cmds { if_else("pbMGKeycardLevel >= 6", proc { door_open(id) }, buzz) }
+  card = cmds { if_script(door_closed?(id)) { if_else("pbMGKeycardLevel >= 6", proc { door_open(id) }, buzz) } }
+  pass = cmds { instance_exec(&before) if before; door_pass(id, to, step: step) }
   ice = iced ? [[page(graphic: "door_b1_ice", dir: 2, list: iced)], [page(list: iced)]] : [[], []]
   thaw = iced ? SW_TA_ICE : nil
-  ev[id] = event(id, "Puerta", x, y, ice[0] + [page(graphic: "door_b1", dir: 2, switch: thaw, list: door)])
+  ev[id] = event(id, "Puerta", x, y, ice[0] + door_pages("door_b1", open, pass, switch: thaw))
   ev[reader] = event(reader, "Puerta", x + 1, y, ice[1] + [page(switch: thaw, list: card)])
 end
 def floor_exit(k) = (TAP[k.to_s]["up"]&.[](1) || TAP[k.to_s]["ladder"][0])   # por donde se sale de ese piso: su escalera que sube o la escalerilla
@@ -200,7 +202,7 @@ def torrea_tejado_events
                                        page(switch: SW_TA_RAPPEL)])   # (tras el rapel ya no esta: vuelve en la azotea de la B)
   ev[21] = event(21, "Morro", hind[0], hind[1] - 1, [page])       # (sin dibujo: a la altura de la cabina; de ahi salen los misiles)
   bx, by = TAT["door_b"]; hx, hy = TBF["hut"]["door"]             # la puerta de la caseta de la B (sin tarjeta): dentro, la escalerilla del +4
-  ev[8] = event(8, "Puerta", bx, by, [page(graphic: "door_b1", dir: 2, list: cmds { door_enter(TORRE_B_PISOS, hx, hy - 3, 8, animated: true) })])
+  ev[8] = event(8, "Puerta", bx, by, door_pages("door_b1", cmds { door_open(8) }, cmds { door_pass(8, [TORRE_B_PISOS, hx, hy - 3, 8]) }))
   hind_b_events(ev, bx, by)
   ev
 end

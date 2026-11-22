@@ -35,10 +35,11 @@ def almacen_b1_events
   cmd_exit = JSON.parse(File.read("work/blocks/comandante_points.json"))["exit"]
   [x5, x5 + 1, x5 + 2].each_with_index do |x, k|                                   # (las dos hojas de madera, como por dentro, y el lector)
     ex, ey = cmd_exit[[k, 1].min]
-    ev[32 + k] = event(32 + k, "Puerta", x, y5, [page(graphic: k < 2 ? "door_wood_#{'lr'[k]}" : "door_block", dir: 2, list: cmds {
-      if_else("pbMGKeycardLevel >= #{lv5}", proc { move_nowait(32, OPEN_LEAF); move(33, OPEN_LEAF); door_enter COMANDANTE, ex, ey, 8 },
-        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv5}." })
-    })])
+    open = cmds { if_script(door_closed?(32)) {                    # (con A se abre; se entra andando hacia ella)
+      if_else("pbMGKeycardLevel >= #{lv5}", proc { door_open([32, 33]) }, proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{lv5}." })
+    } }
+    ev[32 + k] = event(32 + k, "Puerta", x, y5, k < 2 ? door_pages("door_wood_#{'lr'[k]}", open, cmds { door_pass([32, 33], [COMANDANTE, ex, ey, 8]) }) :
+                                                       [page(graphic: "door_block", dir: 2, list: open)])
   end
   # los soldados (combate Pokemon, como en la 1F; de interior: variantes.rb): uno de ronda alrededor de las mesas de las oficinas (MGS1: el
   # unico de la planta) y, a la vuelta con Meryl, otro en el aseo de caballeros, meando: quieto delante del urinario del medio, de espaldas a la sala

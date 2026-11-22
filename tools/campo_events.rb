@@ -25,11 +25,11 @@ def campo_events
   CPF["exit"].each_with_index { |(x, y), i| ev[1 + i] = event(1 + i, "Salida", x, y, [page(trigger: 1, list: cmds { door_exit TORRE_B_PASILLO, sx, sy + 1, 2 })]) }
   CPF["doors"].each_with_index do |(k, (x, y, lv)), i|            # la del alto horno, con la tarjeta, a su pasillo de escaleras (horno_events.rb;
     next if HUT_DOORS.value?(k)                                    #   sin ella, el zumbido); las otras dos, las casetas E y F (abajo)
-    ev[5 + i] = event(5 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { door_enter(*HORNO_FROM_CAMPO, animated: true) }))])
+    ev[5 + i] = event(5 + i, "Puerta", x, y, door_pages("door_b1", level(lv, proc { door_open(5 + i) }), cmds { door_pass(5 + i, HORNO_FROM_CAMPO) }))
   end
   CASETAS.each_with_index do |(k, (map, *)), i|                     # las casetas: se abre, se entra y, dentro, el felpudo
     x, y, lv = hut_door(k)
-    ev[8 + i] = event(8 + i, "Puerta", x, y, [page(graphic: "door_b1", dir: 2, list: level(lv, proc { door_enter(map, *CASETA_IN, 8, animated: true) }))])
+    ev[8 + i] = event(8 + i, "Puerta", x, y, door_pages("door_b1", level(lv, proc { door_open(8 + i) }), cmds { door_pass(8 + i, [map, *CASETA_IN, 8]) }))
   end
   tx, ty = TRUCK_STOPS[CAMPO]                                      # el camion: se sube por su rampa (al chocar con ella, como en el Helipuerto)
   ev[27] = event(27, "Camion", tx, ty - 1, [page(dir: 8, trigger: 1, list: cmds { script "MGTruck.board(#{CAMPO})"; door_enter 79, 4, 9, 8 })])

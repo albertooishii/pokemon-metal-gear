@@ -76,14 +76,11 @@ end
 
 # puerta corredera de los almacenes (hoja de una sola pieza que se mete en el muro hacia la derecha: door_slide)
 # con tarjeta (como en MGS1): sin la del nivel pedido, suena el zumbido de la puerta y no se abre
-def slide_door(id, x, y, dest, card: 1)
-  m, tx, ty, td = dest
-  event(id, "Puerta", x, y, [page(graphic: "door_slide", dir: 2, list: cmds {   # (solo desde la pasarela, no desde el suelo de debajo)
-    if_script("$PokemonGlobal.bridge > 0") {
-      if_else("pbMGKeycardLevel >= #{card}", proc { door_enter m, tx, ty, td, animated: true },
-        proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{card}." })
-    }
-  })])
+def slide_door(id, x, y, dest, card: 1)                                  # (con A se abre; se entra andando hacia ella; solo desde la pasarela,
+  open = cmds { if_script("$PokemonGlobal.bridge > 0") {                  #   no desde el suelo de debajo)
+    if_else("pbMGKeycardLevel >= #{card}", proc { door_open(id) }, proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel #{card}." })
+  } }
+  event(id, "Puerta", x, y, door_pages("door_slide", open, cmds { if_script("$PokemonGlobal.bridge > 0") { door_pass(id, dest) } }))
 end
 
 # Ascensor con la cabina dentro del mapa (MGElevator, ascensor.rb; CABINS alli con los mismos x0, y0): las dos hojas

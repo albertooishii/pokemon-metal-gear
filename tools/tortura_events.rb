@@ -507,13 +507,13 @@ def tortura_events
   # ella desde el felpudo (como en B/N); la otra casilla del hueco, transparente, hace lo mismo. Sin el equipo (el maletin), no sale
   use = cmds {
     if_else("MGGear.taken?", proc { whisper "Snake", "Sin mi equipo no voy a ninguna parte. Tiene que estar por aquí..." }, proc {
-      if_else("pbMGKeycardLevel >= 6", proc { door_enter B1, *B1P["side_exit"][1], 6, animated: true, step: :right, door: DOOR_T },
+      if_else("pbMGKeycardLevel >= 6", proc { door_open(DOOR_T) },
         proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 6." })
     })
   }
   dx, dy = TP["side_door"]
-  ev[DOOR_T] = event(DOOR_T, "Puerta", dx, dy, [page(graphic: "door_side", dir: 2, trigger: 1, list: use)])
-  ev[DOOR_T + 1] = event(DOOR_T + 1, "Puerta", dx, dy - 1, [page(graphic: "door_block", dir: 2, trigger: 1, list: use)])
+  ev[DOOR_T] = event(DOOR_T, "Puerta", dx, dy, door_pages("door_side", use, cmds { door_pass(DOOR_T, [B1, *B1P["side_exit"][1], 6], step: :right) }))
+  ev[DOOR_T + 1] = event(DOOR_T + 1, "Puerta", dx, dy - 1, [page(graphic: "door_block", dir: 2, list: cmds { if_script(door_closed?(DOOR_T)) { script "$game_map.events[#{DOOR_T}].start" } })])
   # la puerta doble de acero entre la sala de tortura y la de la celda (MGS1: por ella sale Liquid y entra Otacon): las dos hojas a la vez,
   # sin cerrar su hueco por arriba (se pasa por detras del muro, pegado a el, y desde ahi se abre);
   # la del aseo, bajo la puerta 6 (su misma corredera); se cierran solas al alejarse (MGDoorClose). La de la celda, con llave (MGS1: la
