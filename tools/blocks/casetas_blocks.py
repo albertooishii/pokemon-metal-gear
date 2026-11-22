@@ -19,14 +19,16 @@ def hut(name, furnish):
     r.save(f"caseta_{name}", f"Shadow Moses Caseta {name.upper()}")
 
 def a(r):
-    r.shelf(1, 2, 3, goods="ammo"); r.steel_boxes(6, 2, 3)                   # estanteria de municion y taquillas (cajas de acero), al fondo
+    r.shelf(1, 1, 3, goods="ammo"); r.steel_boxes(6, 1, 3)                   # estanteria de municion y taquillas (cajas de acero), contra el muro
+                                                                             #   del fondo (su base, en la primera fila del suelo)
 def b(r):
-    r.cardboard(1, 2, 3); r.shelf(7, 2, 2, goods="ammo")                     # cajas de carton y una estanteria; el maletin, en medio (evento)
+    r.cardboard(1, 1, 3); r.shelf(7, 1, 2, goods="ammo")                     # cajas de carton y una estanteria; el maletin, en medio (evento)
     r.block(4, 2, 2, 1); r.shadow(4 * A + 1, 3 * A - 1, 6 * A - 1)
 def c(r):
-    r.wood_crates(1, 2, 2, 2); r.wood_crates(7, 2, 2, 1, stack=1)            # cajas de madera (MGS1), al fondo y a los lados
-    r.ammo_boxes(4, 2, 2)
+    r.wood_crates(1, 2, 2, 2); r.wood_crates(7, 2, 2, 1, stack=1)            # cajas de madera (MGS1), al fondo y a los lados (una fila por delante:
+                                                                             #   pegadas al muro se saldrian del mapa por arriba)
+    r.ammo_boxes(4, 1, 2)
 def d(r):
-    r.shelf(1, 2, 3, goods="shells"); r.steel_boxes(6, 2, 3)                 # proyectiles y taquillas
+    r.shelf(1, 1, 3, goods="shells"); r.steel_boxes(6, 1, 3)                 # proyectiles y taquillas
 
 for name, f in (("a", a), ("b", b), ("c", c), ("d", d)): hut(name, f)
