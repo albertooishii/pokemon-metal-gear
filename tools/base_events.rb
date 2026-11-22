@@ -96,7 +96,7 @@ def base_medio_events
   up = BP["arriba"]
   m["up"].each_with_index do |(x, y), i|                             # las de arriba: al nivel de arriba, al pie de la suya (la izquierda o la derecha)
     side = x < 20 ? "l" : "r"; ax, ay = up["arrive"][side]
-    ev[20 + i] = event(20 + i, "Escalerilla", x, y, [page(list: cmds { script "MGLadder.climb"; transfer BASE_ARRIBA, ax + (i % 2), ay, 8 })])
+    ev[20 + i] = event(20 + i, "Escalerilla", x, y, [page(list: cmds { script "MGLadder.climb"; transfer BASE_ARRIBA, ax, ay, 8 })])
   end
   ox, oy = m["otacon"]
   ev[10] = zone_call(10, "Llamada de Otacon", "!$game_switches[#{SW_BASE_OTACON2}] && $game_player.y == #{oy} && $game_player.x.between?(#{ox - 1}, #{ox})", cmds {
@@ -117,7 +117,7 @@ def base_arriba_events
   u = BP["arriba"]
   med = BP["medio"]["up"]
   ev = {}
-  { "l" => med[0..1], "r" => med[2..3] }.each_with_index do |(side, to), k|   # las escalerillas: bajan al nivel medio, al pie de la suya
+  { "l" => med[0..0], "r" => med[1..1] }.each_with_index do |(side, to), k|   # las escalerillas: bajan al nivel medio, al pie de la suya
     u["down"][side].each_with_index do |(x, y), i|
       tx, ty = to[i]
       ev[1 + k * 2 + i] = event(1 + k * 2 + i, "Escalerilla", x, y, [page(list: cmds { script "$game_temp.mg_ladder = true"; transfer BASE_MEDIO, tx, ty + 1, 8 })])
