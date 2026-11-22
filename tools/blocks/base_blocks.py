@@ -368,6 +368,8 @@ MEDIO = {"arrive": list(M_ARRIVE), "down": [[M_DOWN, 11]], "up": [[x, 3] for x i
 # =============================== LA SALA DE CONTROL (en el nivel de arriba) ===============================
 C_PAL = [(19, 19), (21, 19), (23, 19)]                                          # las tres terminales PAL (1 ambiente, 2 frio, 3 calor: izq. a der.;
 #                                                                                 con un hueco entre cada una: el autor)
+PAL_SCREENS = [("#8a7a34", "#c2ab4c", "#e2d07c"), ("#33597a", "#4f86b0", "#8fbfe0"), ("#7a3a30", "#b05a48", "#e0907c")]   # sus pantallas: amarilla
+#                                                                                 (ambiente), azul (frio) y roja (calor), los colores de la llave (MGS1), apagados
 C_PAL_USE = [(x, 21) for x, _ in C_PAL]                                         # (desde donde se usan: delante de la mesa)
 C_RATION, C_CAM = (28, 27), (28, 21)
 def control_room(Fm):
@@ -425,7 +427,12 @@ def control_room(Fm):
     for k_, yy in enumerate(range(Y0 + 19, Y1)): R(X0 + 2, yy, X1 - 2, yy + 1, lerp("#5e6e6c", "#2f3a39", k_ / max(1, Y1 - Y0 - 20)))
     Fm.O(X0, Y0, X1, Y1, "#222c2b"); Fm.shadow(X0 + 2, Y1, X1 - 2)
     lap = anil_laptop()
-    for x, y in C_PAL: Fm.obj.alpha_composite(lap, (x * A + (A - lap.width) // 2, Y0 - 6))
+    for (x, y), (dk, md, lt) in zip(C_PAL, PAL_SCREENS):                       # cada portatil, con su pantalla del color de la llave que lee
+        lp = lap.copy(); q = lp.load()
+        for yy in range(4, 9):
+            for xx in range(2, 14): q[xx, yy] = hexc(lt if yy == 4 else dk if yy == 8 else md)
+        for xx in range(4, 12, 3): q[xx, 6] = hexc(lt)                          # (unas marcas de lectura)
+        Fm.obj.alpha_composite(lp, (x * A + (A - lp.width) // 2, Y0 - 6))
     Fm.block(18, 19, 7, 2); Fm.high |= {(x, 18) for x in range(18, 25)}
     for x in (17, 26, 28): office_chair(Fm, x, 21)
     # abajo: dos mesas de consolas vistas por detras, con sus sillas mirandolas (las sillas antes: la mesa les tapa la parte de abajo)

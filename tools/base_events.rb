@@ -169,6 +169,8 @@ def base_arriba_events
   dx, dy = c["door"][1]
   ev[28] = event(28, "Puerta", dx, dy, [page(graphic: "door_side_l", dir: 8, through: true),
                                         page(graphic: "door_side_l", dir: 2, switch: SW_CTRL_SHUT, list: cmds { se "MGS doorbuzz"; whisper "Snake", "Cerrada..." })])
+  ux, uy = c["door"][0]                                                # (y la casilla de arriba del hueco: cerrada, tampoco se pasa)
+  ev[38] = event(38, "Puerta", ux, uy, [page, page(graphic: "door_block", dir: 2, switch: SW_CTRL_SHUT, list: cmds { se "MGS doorbuzz"; whisper "Snake", "Cerrada..." })])
   # Liquid y Ocelot, en la sala, junto a las terminales PAL (hasta que Snake recupera la llave: entonces ya no estan, MGS1)
   (p1x, p1y), (p2x, _), (p3x, _) = c["pal_use"]
   ev[LIQUID_C] = event(LIQUID_C, "Liquid", p3x - 1, p1y + 1, [page(graphic: "liquid", dir: 8), page(graphic: "liquid", dir: 4, switch: SW_CTRL_SCENE), page(switch: SW_PAL_BACK)])
@@ -311,7 +313,16 @@ def base_arriba_events
     say "Snake: ¡Pero hacen falta tres llaves! ¡Y yo solo tengo una!"
     say "Otacon: Ese es el truco: ya tienes las tres. La llave es de una aleación maleable de memoria: cambia de forma con la temperatura."
     say "Snake: O sea, que esta llave son tres llaves en una... Buen truco."
-    say "Otacon: ¿Ves las tres terminales portátiles en el centro de la sala? Las llaves van de izquierda a derecha: la primera a temperatura ambiente, la segunda en frío y la tercera en caliente."
+    # Snake mira las terminales con los prismaticos, de una en una y de cerca (como al llegar al Helipuerto), mientras Otacon se las explica
+    pal = c["pal"]
+    script "$game_player.turn_right; MGCodec.hide; MGBinoculars.show_view(#{pal[0][0]}, #{pal[0][1]}, 4); MGBinoculars.zoom"
+    say "Otacon: ¿Ves las tres terminales portátiles en el centro de la sala? La llave se mete en las tres, de izquierda a derecha."
+    say "Otacon: En la primera, la de la pantalla amarilla, la llave a temperatura ambiente."
+    script "MGBinoculars.zoom(false); MGBinoculars.show_view(#{pal[1][0]}, #{pal[1][1]}, 4); MGBinoculars.zoom"
+    say "Otacon: En la segunda, la azul, fría."
+    script "MGBinoculars.zoom(false); MGBinoculars.show_view(#{pal[2][0]}, #{pal[2][1]}, 4); MGBinoculars.zoom"
+    say "Otacon: Y en la tercera, la roja, caliente."
+    script "MGBinoculars.hide_view; MGCodec.show"
     say "Otacon: Cada terminal lee la llave una sola vez. Ten cuidado, Snake: el mundo depende de esa llave."
     script "MGCodec.close"
     script room; wait 10

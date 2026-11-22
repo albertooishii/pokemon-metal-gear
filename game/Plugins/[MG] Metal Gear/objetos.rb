@@ -250,8 +250,31 @@ module MGBinoculars
     pbScrollMapTo(x, y, speed)
   end
 
+  # En escenas, con el visor puesto: acerca lo que se ve (x2, poco a poco) o, con false, vuelve a alejarlo (la vista acercada es una foto
+  # del momento: para mirar otra cosa, se aleja antes)
+  def zoom(on = true, secs = 0.4)
+    return if !@view
+    if on && !@zoom
+      @view[1].visible = false; Graphics.update
+      zv = Viewport.new(0, 0, Graphics.width, Graphics.height); zv.z = 5299
+      @zoom = Sprite.new(zv); @zoom.bitmap = Graphics.snap_to_bitmap; @view[1].visible = true
+      @zoom.ox, @zoom.x, @zoom.oy, @zoom.y = Graphics.width / 2, Graphics.width / 2, Graphics.height / 2, Graphics.height / 2
+    end
+    return if !@zoom
+    a, b = on ? [1.0, 2.0] : [2.0, 1.0]; t0 = System.uptime
+    loop do
+      k = secs > 0 ? [(System.uptime - t0) / secs, 1.0].min : 1.0
+      @zoom.zoom_x = @zoom.zoom_y = a + ((b - a) * k)
+      Graphics.update; Input.update
+      break if k >= 1
+    end
+    return if on
+    zv = @zoom.viewport; @zoom.bitmap.dispose; @zoom.dispose; zv.dispose; @zoom = nil
+  end
+
   def hide_view(speed = 0)
     return if !@view
+    zoom(false, 0)
     pbScrollMapToPlayer(speed) if speed > 0                         # vuelve recorriendo el mapa, aun con el visor
     vp, mask = @view; mask.bitmap.dispose; mask.dispose; vp.dispose; @view = nil
     $game_player.center($game_player.x, $game_player.y)
