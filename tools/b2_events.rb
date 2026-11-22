@@ -63,7 +63,7 @@ def b2_events
   ev[95] = small_chest(95, 28, 3, ":SILKSCARF")                             #   en medio y al fondo, pegado a la estanteria
   ev[58] = small_chest(58, 33, 28, ":TM34")                                      # armeria de nivel 2 (MGS1: el FA-MAS; con la tarjeta de Baker): las armas son MT
   ev[112] = small_chest(112, 28, 28, ":TM23")                                    #   (como en Pokemon, ninguna MT antes de la de Ocelot), al fondo con el detector
-  [[113, 28, 17, :TM47], [114, 31, 16, :TM74], [115, 33, 18, :TM91],          # armeria de nivel 3 (MT de Acero) y de nivel 5 (de tipo Normal):
+  [[113, 28, 17, :TM47], [114, 31, 16, :TM74], [115, 30, 16, :TM91],          # armeria de nivel 3 (MT de Acero) y de nivel 5 (de tipo Normal):
    [116, 10, 16, :TM17], [117, 11, 16, :TM90], [118, 11, 18, :TM75]].each { |i, x, y, it| ev[i] = small_chest(i, x, y, ":#{it}") }   # (en cajitas: almacen)   #   premio por volver con la tarjeta
   ev[110] = chest(110, 31, 28, B2, ":MINEDETECTOR", "chest_detector"); ev[111] = chest_side(111, 30, 28, B2, 110)   #   y el detector de minas (MGS1, cap. 7)
   ev[119] = chest(119, 9, 16, B2, ":ZOOMLENS", "chest_telescope", after: proc {   # el Telescopio (MGS1: el PSG1, en la armeria de nivel 5),

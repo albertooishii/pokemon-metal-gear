@@ -66,7 +66,7 @@ def almacen_b1_events
   px, py = AB1["pc"]; cx, cy = AB1["cot"]
   ev[70] = event(70, "PC", px, py, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
   [[71, cy], [72, cy + 1]].each { |id, y| ev[id] = event(id, "Catre", cx, y, [page(list: cmds { script "MGVial.rest" })]) }
-  ev[73] = small_chest(73, 2, 46, ":POKEBALL", give: "MGVial.extra")   # (una carga mas del Vial: en su cajita)
+  ev[73] = event(73, "Item", 4, 46, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")])
   ev
 end
 
