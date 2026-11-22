@@ -29,11 +29,12 @@ def escape_tunel_events
   # los controles (MGS1): dos soldados cortan el paso; Snake y su acompanante se bajan y pelean con ellos, 2 contra 2 (el acompanante, de
   # companero: Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Wolf); luego vuelven al jeep
   [[11, 12], [13, 14]].zip(t["checkpoints"]).each do |(a, b), cy|
-    ev[a] = event(a, "Soldado", 16, cy - 5, [page(through: true)]); ev[b] = event(b, "Soldado", 16, cy - 3, [page(through: true)])
+    [[a, cy - 5], [b, cy - 3]].each do |id, y|                          # (ya esperan en su control: los de asalto, a la derecha, mirando al carril)
+      ev[id] = event(id, "Soldado", 16, y, [page(graphic: "trainer_GENOMESOLDIER_pesado", dir: 4, through: true)])
+    end
   end
   partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYLFINAL, 'final')"
   checkpoint = proc do |cy, a, b, na, nb|                               # (dentro de cmds, con instance_exec)
-    script "MGScene.show(#{a}, 'trainer_GENOMESOLDIER_pesado', 16, #{cy - 5}, 4); MGScene.show(#{b}, 'trainer_GENOMESOLDIER_pesado', 16, #{cy - 3}, 4)"   # (los de asalto, a la derecha del jeep, mirandole)
     script "pbSEPlay('MGS alert')"
     say "Soldado: ¡Alto! ¡Es el intruso! ¡No saldréis de aquí!"
     if_else("!$game_switches[#{SW_SUBMIT}]", proc { say "Meryl: ¡Bajemos! ¡Acabemos con ellos!" }, proc { say "Otacon: ¡Snake! ¡Los lobos de Wolf me ayudarán!" })

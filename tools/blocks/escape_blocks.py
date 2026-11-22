@@ -224,7 +224,8 @@ JEEP_STOPS = [cy - 2.6 for cy in CPS]                                          #
 for base in np.arange(12.0, CHASE[0] + 0.01, 0.25):                                       # el camino, por la izquierda (las barreras, abiertas al pasar)
     h = hits(LANES[0], base); assert not h, f"el jeep, por la izquierda en la fila {base}, toca {h}"
 for cy, stop in zip(CPS, JEEP_STOPS): assert stop < cy, "el jeep tiene que parar antes de la barrera"
-FREE = (CPS[0] + 1.3 + JEEP_LEN, CPS[1] - 6.0)
+FREE = (CPS[0] + 1.3 + JEEP_LEN, CPS[1] - 10.0)
+assert FREE[1] + 3 < CPS[1] - 6, "al volver a la izquierda, el jeep pasaria por encima de los soldados del segundo control (filas cy-5 y cy-3)"
 FREE_LOOP = (30, 42)                                                            # (y, mientras dura, el tramo libre se repite: estas 12 filas)
 assert CPS[0] + 1.3 < FREE_LOOP[0] - VIEW_UP and CPS[1] - 2 > FREE_LOOP[1] + VIEW_DOWN, "en el bucle del tramo libre se ve un control"                                 # entre los controles conduce el jugador, por los tres carriles (escape.rb,
 for lane in LANES:                                                               #   free_drive; luego, en medio segundo, vuelve a la izquierda)
