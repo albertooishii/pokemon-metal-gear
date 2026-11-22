@@ -155,7 +155,8 @@ module MGBarrier
 end
 
 # Lo que deja el choque en la salida (mapa 133): el guardarrail roto (Pictures/escape_guardarrail_roto, de tools/blocks/escape_blocks.py: encima
-# del suelo y debajo de los personajes; su esquina, RAIL_AT) y el humo del jeep de Snake, que queda en mal estado (SMOKE_AT, su capo). Desde
+# del suelo y debajo de los personajes; su esquina, RAIL_AT) y el humo y las explosiones pequenas del jeep de Snake, que queda en mal estado
+# (SMOKE_AT, su capo). Desde
 # que el jeep lo rompe (MGCrashSite.on, en el choque) y despues, con el interruptor del choque
 module MGCrashSite
   MAP, RAIL_AT, SMOKE_AT = 133, [4, 7], [6.0, 10.6]                    # (RAIL_AT: "rail_cut" de escape_points.json)
@@ -166,17 +167,28 @@ module MGCrashSite
     return dispose if $game_map&.map_id != MAP || !$scene.is_a?(Scene_Map) || !(@on || $game_switches[MGEscape::SW_CRASHED])
     vp = Spriteset_Map.viewport
     (@rail = Sprite.new(vp); @rail.bitmap = RPG::Cache.picture("escape_guardarrail_roto"); @rail.z = 1) if !@rail || @rail.disposed?
-    (@fog = Sprite.new(vp); @fog.bitmap = Bitmap.new(Graphics.width, Graphics.height); @fog.z = 2000; @puffs = []; @next = 0) if !@fog || @fog.disposed?
+    (@fog = Sprite.new(vp); @fog.bitmap = Bitmap.new(Graphics.width, Graphics.height); @fog.z = 2000; @puffs = []; @next = 0; @pops = []; @next_pop = 0) if !@fog || @fog.disposed?
     dx, dy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
     @rail.x = (RAIL_AT[0] * 32) - dx; @rail.y = (RAIL_AT[1] * 32) - dy; pbDayNightTint(@rail)   # (con el tono del mapa, como las baldosas)
     now = System.uptime
     (@puffs << [(SMOKE_AT[0] * 32) + rand(16) - 8, SMOKE_AT[1] * 32, now]; @next = now + 0.18) if now >= @next && $game_switches[MGEscape::SW_CRASHED]
     @puffs.reject! { |_, _, t| now - t > 1.6 }
+    if now >= @next_pop && $game_switches[MGEscape::SW_CRASHED]          # (y, de vez en cuando, una explosion pequena: su fogonazo y su chispazo)
+      @pops << [(SMOKE_AT[0] * 32) + rand(40) - 20, (SMOKE_AT[1] * 32) + rand(24), now]; @next_pop = now + 2.5 + (rand * 3.5)
+      pbSEPlay("Explosion", 40, 140) if @pops.length == 1 || rand < 0.7
+    end
+    @pops.reject! { |_, _, t| now - t > 0.35 }
     b = @fog.bitmap; b.clear; pbDayNightTint(@fog)
     @puffs.each do |x, y, t|                                           # (bocanadas que suben, crecen y se van)
       k = (now - t) / 1.6; r = (5 + (10 * k)).round; c = Color.new(150, 152, 158, (150 * (1 - k)).round)
       cx, cy = x - dx + (6 * Math.sin((t * 7) + (k * 3))), y - dy - (40 * k)
       b.fill_rect(cx - r, cy - (r / 2), r * 2, r, c); b.fill_rect(cx - (r / 2), cy - r, r, r * 2, c)
+    end
+    @pops.each do |x, y, t|
+      k = (now - t) / 0.35; r = (4 + (8 * k)).round; cx, cy = x - dx, y - dy
+      b.fill_rect(cx - r, cy - r, r * 2, r * 2, Color.new(255, 170, 70, (200 * (1 - k)).round))
+      b.fill_rect(cx - (r / 2), cy - (r / 2), r, r, Color.new(255, 245, 200, (230 * (1 - k)).round))
+      4.times { |i| a = (i * 1.57) + t; b.fill_rect(cx + (Math.cos(a) * r * 1.6), cy + (Math.sin(a) * r * 1.6), 2, 2, Color.new(255, 220, 120)) }
     end
   end
   def dispose
