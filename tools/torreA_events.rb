@@ -95,8 +95,9 @@ def torrea_base_events
   ev[21] = chest_side(21, rx, ry, TORRE_BASE, 20)
   ev[10] = item_ball(10, 1, 16, ":POKEBALL", 2)                  # municion (MGS1: "despues de recoger algo de municion"), en la base, en su rincon
   ev[11] = item_ball(11, 16, 3, ":SUPERPOTION")
-  ev[22] = camera(22, *TAB["camera"], 5, only: "derecha", alarm: SW_TA_ALARM)   # la camara, en el muro, a la izquierda de la puerta: mira
-  #                                                                 hacia ella (barre de frente a la derecha) y, al salir por ella, la alarma
+  ev[22] = camera(22, *TAB["camera"], 5, only: "derecha", alarm: SW_TA_ALARM, off_switch: SW_TA_ICE)   # la camara, en el muro, a la izquierda de la puerta: mira
+  #                                                                 hacia ella (barre de frente a la derecha) y, al salir por ella, la alarma; tras el rapel,
+  #                                                                 al volver por la puerta helada (SW_TA_ICE), apagada
   ev
 end
 
