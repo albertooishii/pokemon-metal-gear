@@ -50,11 +50,13 @@ class Cmds
   # Puertas como en Essentials: al entrar, Snake camina hasta el umbral, desaparece y la pantalla se funde a negro;
   # al salir, sonido de puerta y fundido. El traslado va sin fundido propio (lo hace el tono de pantalla).
   # (step: hacia donde se cruza la puerta; door: el evento de la hoja animada, 0 = este)
-  def door_enter(map, x, y, dir, animated: false, step: :up, door: 0)
+  def door_enter(map, x, y, dir, animated: false, step: :up, door: 0)   # (door: el evento de la puerta, o los de sus hojas: [izquierda, derecha])
     se "Door enter"
-    move(door, [:turn_left, [:wait, 1], :turn_right, [:wait, 1], :turn_up, [:wait, 1]]) if animated   # se abre (fases)
+    leaves = Array(door)
+    swing = ->(steps) { leaves[0..-2].each { |d| move_nowait(d, steps) }; move(leaves[-1], steps) }   # (las hojas, a la vez)
+    swing.([:turn_left, [:wait, 1], :turn_right, [:wait, 1], :turn_up, [:wait, 1]]) if animated   # se abre (fases)
     move(-1, [:through_on, step, :through_off])
-    move(door, [:turn_right, [:wait, 1], :turn_left, [:wait, 1], :turn_down]) if animated   # y se cierra
+    swing.([:turn_right, [:wait, 1], :turn_left, [:wait, 1], :turn_down]) if animated   # y se cierra
     script "$game_player.transparent = true"
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 6)"; wait 6
     script "$game_player.transparent = false"
