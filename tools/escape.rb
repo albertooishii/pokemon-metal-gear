@@ -69,9 +69,9 @@ def escape_tunel_events
       script "MGEscape.get_on($game_map.events[5], [8, #{jy - 3}], [13, #{jy - 2}])"   # (cada uno a su lado del jeep, y saltan a su asiento)
       script "MGEscape.drive(5, #{t["stops"][0]})"                      # al primer control (por la izquierda)
       instance_exec(t["checkpoints"][0], 11, 12, "Lima 2", "Mike 2", &checkpoint)
-      script "MGEscape.drive(5, #{t["stops"][1]})"                      # al segundo
+      script "MGEscape.free_drive(5, #{t["free"][0]}, #{t["free"][1]}, #{t["stops"][1]})"   # al segundo: un tramo en el que conduce el jugador
       instance_exec(t["checkpoints"][1], 13, 14, "Oscar 2", "Papa 2", &checkpoint)
-      script "MGEscape.drive(5, 42.0)"                                  # al tramo de la persecucion
+      script "MGEscape.drive(5, #{t["loop_a"][0]})"                     # al tramo de la persecucion
       script "MGEscape.chase(5, 10); MGEscape.final_run(5, 10)"         # la persecucion de Liquid (se repite entera si se pierde)
       transfer ESCAPE_SALIDA, *EP["salida"]["arrive"], 2, fade: false
     }),

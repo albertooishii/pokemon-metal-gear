@@ -5,6 +5,7 @@
 #                     (jeep_volante); MGJeep.clear, se bajan. MGJeep.jump, saltan entre su asiento y el suelo
 #   MGEscape.get_on / get_off -> suben al jeep andando hasta su lado y saltando a su asiento / bajan saltando y van andando a su sitio
 #   MGEscape.drive(ev, y, secs) -> el jeep va solo por el tunel hasta la fila y, con la camara detras
+#   MGEscape.free_drive(ev, y0, y1, y) -> entre los controles conduce el jugador (cambia de carril, sin peligro) y para en la fila y
 #   MGEscape.chase(jeep, liquid) -> la persecucion de Liquid (el minijuego): tres carriles, el tramo que se repite sin costuras (LOOP);
 #                     Liquid detras, en su carril, avisa con un fogonazo y dispara por el; las cajas caidas, por esquivar. Se gana
 #                     dejandole sin vida; si el jeep se queda sin ella, se repite entera
@@ -155,7 +156,7 @@ end
 module MGEscape
   SW_DONE, SW_CLEARED = 265, 264
   LANES = [10.5, 13.5, 16.5]                                           # los tres carriles (x, casillas; los de tools/blocks/escape_blocks.py)
-  LOOP = [42.0, 54.0]                                                  # el tramo abierto que se repite sin costuras (12 filas)
+  LOOP = [66.0, 78.0]                                                  # el tramo abierto que se repite sin costuras (12 filas)
   SPEED = 6.0                                                          # (casillas por segundo)
   BEHIND = 4.6                                                         # Liquid, tantas filas por detras
   JEEP_HP, LIQUID_HP = 100, 48
@@ -188,6 +189,29 @@ module MGEscape
       break if k >= 1
     end
     rolling(jeep, false)                                               # (parado: las ruedas, quietas)
+  end
+  # entre los controles conduce el jugador, sin peligro: de la fila y0 a la y1 cambia de carril con la cruceta (como en la persecucion);
+  # despues el jeep vuelve solo al carril de la izquierda y para delante de la barrera (to_y). Filas: "free" de escape_points.json
+  def free_drive(ev, y0, y1, to_y)
+    jeep = ev.is_a?(Integer) ? $game_map.events[ev] : ev
+    px, py = pos(jeep); lane = 0; last = System.uptime
+    rolling(jeep, true)
+    loop do
+      frame
+      now = System.uptime; dt = [now - last, 0.05].min; last = now
+      if py.between?(y0, y1)
+        lane -= 1 if Input.trigger?(Input::LEFT) && lane > 0
+        lane += 1 if Input.trigger?(Input::RIGHT) && lane < 2
+      elsif py > y1
+        lane = 0
+      end
+      d = LANES[lane] - px; px += d.clamp(-12 * dt, 12 * dt)
+      py = [py + (SPEED * dt), to_y].min
+      place(jeep, px, py, d < -0.05 ? 4 : d > 0.05 ? 6 : 2); camera(LANES[0], py)
+      @now = { lane: lane, px: px, py: py }                           # (las pruebas)
+      break if py >= to_y && (px - LANES[0]).abs < 0.01
+    end
+    jeep.direction = 2; rolling(jeep, false)
   end
   def rolling(jeep, on) = (jeep.instance_variable_set(:@step_anime, on); jeep.instance_variable_set(:@walk_anime, false))   # (las ruedas giran)
 
@@ -378,7 +402,7 @@ module MGEscape
       ram = Math.sin((now - t0) * 3).abs < 0.08
       place(jeep, px, py, 2); place(liq, lx, py - (ram ? 3.2 : 3.8), 2); camera(LANES[1], py)
       $game_screen.start_shake(4, 16, 6) if ram
-      break if py >= 92.5
+      break if py >= 116.5                                             # (la boca: "exit" de escape_points.json)
     end
     pbSEPlay("Explosion", 90); $game_screen.start_shake(6, 20, 25)
     MGFade.fade_out(white: true, secs: 0.45)
