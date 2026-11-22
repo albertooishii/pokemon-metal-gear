@@ -461,28 +461,82 @@ module MGEscape
       b.fill_rect(x - 4, y - 4, 8, 8, Color.new(255, 210, 110, 200)); b.fill_rect(x - 2, y - 2, 4, 4, Color.new(255, 255, 235))
     end
     @sparks.reject! { |s| s[2] <= 0 }
+    (@smoke || []).each do |m|                                         # humo (y nieve levantada, :snow): bocanadas que crecen y se van (m[5]: lo que bajan por segundo; si no, suben)
+      m[2] -= dt; m[1] += dt * (m[5] || -1.2); k = m[2].clamp(0, 1); x, y = scr(m[0], m[1]); r = (m[3] * (14 - (8 * k))).round
+      c = m[4] == :snow ? Color.new(236, 242, 250, (200 * k).round) : Color.new(150, 152, 158, (190 * k).round)
+      b.fill_rect(x - r, y - (r / 2), r * 2, r, c); b.fill_rect(x - (r / 2), y - r, r, r * 2, c)
+    end
+    @smoke&.reject! { |m| m[2] <= 0 }
     return if !warn
     x, y = scr(*warn)                                                  # el fogonazo en el arma de Liquid: va a disparar
     b.fill_rect(x - 5, y - 5, 10, 10, Color.new(255, 220, 120, 200)); b.fill_rect(x - 2, y - 2, 4, 4, Color.new(255, 255, 230))
   end
 
-  # vencido Liquid: el jeep sale solo, por el carril de la izquierda (libre de la mediana y del derrumbe), con Liquid detras embistiendo
+  # vencido Liquid: el jeep sale solo, por el carril de la izquierda (libre de la mediana y del derrumbe), y Liquid le sigue detras, a la
+  # misma distancia, con su jeep echando humo, chispas y alguna explosion; a la salida, a blanco (el choque, fuera: crash)
   def final_run(jeep_id, liquid_id)
     jeep, liq = $game_map.events[jeep_id], $game_map.events[liquid_id]
-    px, py = pos(jeep); lx, ly = pos(liq); off = py - ly; t0 = System.uptime; last = t0
+    px, py = pos(jeep); lx, = pos(liq); last = System.uptime; puff = boom = 0.0
+    fx_on; @smoke = []
     loop do
       frame
-      now = System.uptime; dt = [now - last, 0.05].min; last = now
-      px += (LANES[0] - px).clamp(-6 * dt, 6 * dt); lx += (LANES[0] - lx).clamp(-6 * dt, 6 * dt)
-      py += (SPEED + 2) * dt; off += (3.8 - off).clamp(-1.5 * dt, 1.5 * dt)   # (Liquid se acerca a embestir)
-      ram = Math.sin((now - t0) * 3).abs < 0.08
-      place(jeep, px, py, 2); place(liq, lx, py - (ram ? off - 0.6 : off), 2); camera(LANES[1], py)
-      $game_screen.start_shake(4, 16, 6) if ram
+      now = System.uptime; dt = [now - last, 0.05].min; last = now; puff -= dt; boom -= dt
+      px += (LANES[0] - px).clamp(-6 * dt, 6 * dt); lx += (LANES[0] - lx).clamp(-5 * dt, 5 * dt)
+      py += (SPEED + 2) * dt; ly = py - BEHIND
+      (@smoke << [lx + (rand - 0.5), ly - 1.2, 0.9, 1.5, nil, SPEED - 1]; puff = 0.07) if puff <= 0   # (el humo, de su capo: se queda atras)
+      if boom <= 0                                                     # (chispas y, de vez en cuando, una explosion)
+        2.times { @sparks << [lx + ((rand - 0.5) * 2), ly - 0.6 - rand, 0.12] }; boom = 0.12 + (rand * 0.2)
+        (pbSEPlay("Explosion", 55, 120); $game_screen.start_shake(3, 14, 6); @smoke << [lx, ly - 1.0, 0.5, 2.2, nil, SPEED]) if rand < 0.25
+      end
+      place(jeep, px, py, 2); place(liq, lx, ly, 2); camera(LANES[1], py); draw(dt)
       break if py >= 116.5                                             # (la boca: "exit" de escape_points.json)
     end
-    engine(false); pbSEPlay("Explosion", 90); $game_screen.start_shake(6, 20, 25)
+    pbSEPlay("Explosion", 90); $game_screen.start_shake(6, 20, 25)
     MGFade.fade_out(white: true, secs: 0.45)
-    MGJeep.clear; $game_switches[SW_DONE] = true
+    fx_off; MGJeep.clear; $game_switches[SW_DONE] = true
+  end
+
+  # el choque, ya fuera (mapa 133, tras el blanco): los dos jeeps salen del tunel (por arriba), atraviesan el guardarrail roto y dan vueltas en el
+  # aire hasta caer boca abajo en la cornisa: en el sitio de sus eventos (mine y his, que quedan con su volcado: el interruptor SW_CRASHED).
+  # Snake y su acompanante (partner), despedidos, se levantan
+  CRASH = [[[12.0, 1.0], [9.8, 7.6]], [[15.0, 0.0], [12.6, 7.4]]]      # (de donde salen y por donde rompen el guardarrail: el hueco, 9-13)
+  SW_CRASHED = 270
+  def crash(mine, his, partner)
+    jeeps = [$game_map.events[mine], $game_map.events[his]]; ends = jeeps.map { |e| [e.x.to_f, e.y.to_f] }
+    sheets = [["$jeep", 2], ["$jeep_liquid", 2]]; wrecks = [["$jeep_volcado", 2], ["$jeep_volcado", 4]]
+    look = ->(e, (g, d)) { e.instance_variable_set(:@character_name, g); e.direction = d }
+    jeeps.zip(sheets).each { |e, sh| look.(e, sh); e.through = true; e.transparent = false; rolling(e, true) }
+    $game_player.transparent = true; partner.transparent = true
+    fx_on; @smoke = []; engine(true)
+    run = lambda do |secs, &blk|                                       # (k, de 0 a 1, en secs segundos)
+      t0 = last = System.uptime
+      loop do
+        frame; now = System.uptime; dt = now - last; last = now; k = [(now - t0) / secs, 1].min
+        blk.call(k); draw(dt); break if k >= 1
+      end
+    end
+    run.(0.75) do |k|                                                  # salen y van hacia el hueco del guardarrail
+      jeeps.each_with_index { |e, i| a, b = CRASH[i]; place(e, a[0] + ((b[0] - a[0]) * k), a[1] + ((b[1] - a[1]) * k), b[0] < a[0] ? 4 : 2) }
+    end
+    pbSEPlay("Rock Smash", 100); pbSEPlay("Battle damage super", 90); $game_screen.start_shake(6, 20, 12); MGRumble.pulse(500)
+    CRASH.each { |(_, (x, y))| 4.times { @sparks << [x + ((rand - 0.5) * 2), y - rand, 0.2] } }
+    engine(false)
+    run.(0.9) do |k|                                                   # dan vueltas en el aire (boca arriba, boca abajo...) y caen
+      jeeps.each_with_index do |e, i|
+        (x0, y0), (x1, y1) = CRASH[i][1], ends[i]; h = 1.6 * 4 * k * (1 - k)
+        look.(e, ((k * 4).to_i.odd? || k >= 1) ? wrecks[i] : sheets[i])
+        place(e, x0 + ((x1 - x0) * k), y0 + ((y1 - y0) * k) - h)
+      end
+    end
+    jeeps.each { |e| rolling(e, false) }
+    pbSEPlay("Explosion", 85); pbSEPlay("PRSFX- Earthquake", 70); $game_screen.start_shake(7, 22, 18); MGRumble.pulse(700)
+    ends.each { |x, y| 6.times { @smoke << [x + ((rand - 0.5) * 3), y - 1.0 - rand, 0.9, 1.6, :snow] } }   # (la nieve que levantan)
+    $game_switches[SW_CRASHED] = true; $game_map.refresh
+    run.(0.6) { |_| }
+    partner.moveto($game_player.x + 1, $game_player.y)                 # (a su lado, no detras: MGFollow la pone detras al llegar)
+    [$game_player, partner].each { |c| c.transparent = false; c.jump(0, 0) }   # (Snake y su acompanante, que salieron despedidos)
+    run.(0.8) { |_| }
+    fx_off
   end
 end
 

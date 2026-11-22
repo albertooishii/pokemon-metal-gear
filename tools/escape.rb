@@ -12,6 +12,7 @@ SW_SUBMIT = 198 unless defined?(SW_SUBMIT)
 SW_GAME_CLEARED = 264
 SW_ESCAPE_DONE = 265
 SW_LIQUID_FOXDIE = 266
+SW_CRASHED = 270                                                     # (el choque ya ha pasado: los jeeps, volcados; MGEscape::SW_CRASHED)
 EP = JSON.parse(File.read("work/blocks/escape_points.json"))
 
 def escape_tunel_events
@@ -85,11 +86,12 @@ end
 
 def escape_salida_events
   s = EP["salida"]; ev = {}
-  ev[1] = event(1, "Jeep jugador", *s["jeep_player"], [page(graphic: "$jeep_volcado", dir: 2)])
-  ev[2] = event(2, "Jeep Liquid", *s["jeep_liquid"], [page(graphic: "$jeep_volcado", dir: 4)])
-  # Liquid sin gabardina hasta caer fulminado por FoxDie
+  # los jeeps volcados (hasta el choque, MGEscape.crash, no estan: llegan volando desde el tunel)
+  ev[1] = event(1, "Jeep jugador", *s["jeep_player"], [page(through: true), page(graphic: "$jeep_volcado", dir: 2, switch: SW_CRASHED)])
+  ev[2] = event(2, "Jeep Liquid", *s["jeep_liquid"], [page(through: true), page(graphic: "$jeep_volcado", dir: 4, switch: SW_CRASHED)])
+  # Liquid sin gabardina: sale de debajo de su jeep (en la escena) hasta caer fulminado por FoxDie
   lx, ly = s["liquid"]
-  ev[3] = event(3, "Liquid", lx, ly, [page(graphic: "liquid_sin", dir: 4), page(switch: SW_LIQUID_FOXDIE)])
+  ev[3] = event(3, "Liquid", lx, ly, [page(through: true), page(switch: SW_LIQUID_FOXDIE)])
   # Acompañante en la cornisa y luego abajo junto a la motonieve
   ax, ay = s["arrive"]
   ev[4] = event(4, "Acompanante", ax + 1, ay, [
@@ -100,7 +102,7 @@ def escape_salida_events
   # Parte 1: choque -> Liquid muere por FoxDie -> Campbell y Naomi -> bajar andando por el acantilado en zigzag
   ev[10] = event(10, "Escena: choque y FoxDie", 0, 0, [
     page(trigger: 3, list: cmds {
-      script "$game_player.turn_right"
+      script "MGEscape.crash(1, 2, $game_map.events[4]); $game_player.turn_right"   # (el choque: salen del tunel, vuelcan y caen aqui)
       wait 20
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Snake: ¡Meryl! ¿Estás bien?"
@@ -109,7 +111,7 @@ def escape_salida_events
         say "Snake: ¡Otacon! ¿Estás bien?"
         say "Otacon: Eso creo... Menudo golpe. ¿Y Liquid?"
       })
-      script "pbSEPlay('MGS alert'); e = $game_map.events[3]; e.move_left; e.move_left"; wait 24
+      script "pbSEPlay('MGS alert'); MGScene.show(3, 'liquid_sin', #{lx + 1}, #{ly}, 4); e = $game_map.events[3]; e.through = true; e.move_left"; wait 24   # (sale de debajo de su jeep)
       say "Liquid: ¡Snake...! ¡Aún no ha acabado!"
       script "pbSEPlay('Battle damage super'); $game_screen.start_shake(2, 10, 12)"; wait 18
       say "Liquid: ¿F... Fox...?"
@@ -168,5 +170,6 @@ build_blocks_map(json: "work/blocks/escape_tunel_blocks.json", tileset_id: 75, m
 build_blocks_map(json: "work/blocks/escape_salida_blocks.json", tileset_id: 76, map_id: ESCAPE_SALIDA, name: "Escape Exit", bgm: "Muelle",
                  events: escape_salida_events, switches: {
                    SW_LIQUID_FOXDIE => "Escape: Liquid muerto por FoxDie",
+                   SW_CRASHED => "Escape: choque hecho (jeeps volcados)",
                    SW_GAME_CLEARED => "Juego completado (posjuego)"
                  })
