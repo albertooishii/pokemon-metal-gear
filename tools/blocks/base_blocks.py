@@ -371,7 +371,7 @@ C_PAL = [(19, 19), (21, 19), (23, 19)]                                          
 PAL_SCREENS = [("#8a7a34", "#c2ab4c", "#e2d07c"), ("#33597a", "#4f86b0", "#8fbfe0"), ("#7a3a30", "#b05a48", "#e0907c")]   # sus pantallas: amarilla
 #                                                                                 (ambiente), azul (frio) y roja (calor), los colores de la llave (MGS1), apagados
 C_PAL_USE = [(x, 21) for x, _ in C_PAL]                                         # (desde donde se usan: delante de la mesa)
-C_RATION, C_CAM = (28, 27), (28, 21)
+C_RATION, C_CAM = (28, 27), (28, 19)                                            # (la camara de dentro, en la cristalera de arriba, sobre las consolas)
 def control_room(Fm):
     """la cabina de cristal de la sala de control (U_CTRL), en 3/4 y sin techo: suelo de chapa lisa con la rejilla de la puerta, la cristalera de
     arriba (detras, REX) con la pantalla grande, los cristales de los lados y de abajo, las consolas con sus sillas, la mesa de las terminales
@@ -548,7 +548,7 @@ n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_ALL)
 ARRIBA = {"arrive": {k: list(v) for k, v in U_ARRIVE.items()}, "down": {"l": [[U_DOWN[0], 5]], "r": [[U_DOWN[1], 5]]},
           "cross": list(U_CROSS), "ration": list(U_RATION), "ammo": list(U_AMMO), "chaff": list(U_CHAFF),
           "ctrl": {"door": [list(c) for c in C_DOOR], "landing": [12, 22], "listen": list(U_LISTEN), "pal": [list(c) for c in C_PAL], "pal_use": [list(c) for c in C_PAL_USE],
-                   "ration": list(C_RATION), "cam_in": list(C_CAM), "cams_out": [[12, 17], [31, 17]]}}
+                   "ration": list(C_RATION), "cam_in": list(C_CAM), "cams_out": [[12, 19], [31, 19]]}}   # (las de fuera, por fuera de los cristales de los lados, con su soporte pegado a ellos)
 
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},
            "base": {"upper": sorted(BRIDGE), "top": sorted({(x, 22) for x in range(20, 24)} | {(x, 15) for x in range(20, 24)}),

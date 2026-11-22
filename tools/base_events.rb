@@ -152,14 +152,15 @@ def base_arriba_events
     script "MGCodec.close"
     switch SW_BASE_OTACON3, true; self_switch "A", true
   })
-  # la sala de control: sus soldados, sus camaras (dos fuera, en las esquinas de arriba de la cabina, y una dentro, en los armarios), que se
+  # la sala de control: sus soldados, sus camaras (dos fuera, en los cristales de los lados de la cabina, mirando a las pasarelas, y una dentro,
+  # en la cristalera de arriba), que se
   # apagan con los tres soldados vencidos, y la racion de dentro (las terminales PAL y la escena de Liquid y Ocelot, despues)
   c = u["ctrl"]
   UPPER_GUARDS.each { |id, name, (x, y), dir, patrol| ev[id] = guard(id, x, y, name, dir, patrol) }
   (cl, cly), (cr, cry) = c["cams_out"]
-  ev[23] = camera(23, cl + 1, cly, 5, off_switch: SW_BASE_CAMS_OFF, side: "oeste")
-  ev[24] = camera(24, cr - 1, cry, 5, off_switch: SW_BASE_CAMS_OFF, side: "este")
-  ev[25] = camera(25, c["cam_in"][0] + 1, c["cam_in"][1], 6, off_switch: SW_BASE_CAMS_OFF, side: "oeste")
+  ev[23] = camera(23, cl, cly, 5, off_switch: SW_BASE_CAMS_OFF, side: "oeste", offset: [10, 0])   # (su soporte, pegado al cristal)
+  ev[24] = camera(24, cr, cry, 5, off_switch: SW_BASE_CAMS_OFF, side: "este")
+  ev[25] = camera(25, *c["cam_in"], 6, off_switch: SW_BASE_CAMS_OFF)
   down = UPPER_GUARDS.map { |id, *| "$game_self_switches[[#{BASE_ARRIBA}, #{id}, 'A']]" }.join(" && ")
   ev[26] = event(26, "Camaras de la sala", 0, 0, [page(trigger: 4, list: cmds { if_script(down) { switch SW_BASE_CAMS_OFF, true } }),
                                                  page(switch: SW_BASE_CAMS_OFF)])
