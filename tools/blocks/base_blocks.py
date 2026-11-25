@@ -375,7 +375,7 @@ C_RATION, C_CAM = (28, 27), (28, 19)                                            
 def control_room(Fm):
     """la cabina de cristal de la sala de control (U_CTRL), en 3/4 y sin techo: suelo de chapa lisa con la rejilla de la puerta, la cristalera de
     arriba (detras, REX) con la pantalla grande, los cristales de los lados y de abajo, las consolas con sus sillas, la mesa de las terminales
-    PAL con sus tres portatiles, los armarios de la derecha y la caja; devuelve las casillas que se pisan"""
+    PAL con sus tres portatiles y los armarios de la derecha; devuelve las casillas que se pisan"""
     global C_WALK
     from hangar_rooms import Room
     from fr_muebles import office_chair, anil_laptop
@@ -447,11 +447,6 @@ def control_room(Fm):
         R(AX0 + 3, AY0 + 8, AX0 + 5, AY0 + 9, "#e0c050" if y0 % 4 else "#6fd0a0")
         Fm.O(AX0, AY0, AX1, AY1, "#222b2e")
     Fm.block(29, 19, 1, 8); Fm.high |= {(29, 18)}
-    # la caja, junto a la racion (abajo a la derecha)
-    BX0, BY0 = 27 * A + 2, 27 * A - 2
-    R(BX0, BY0, BX0 + 12, BY0 + 5, "#b49a6a"); R(BX0, BY0, BX0 + 12, BY0 + 1, "#d2bb8a")
-    R(BX0, BY0 + 5, BX0 + 12, BY0 + 14, "#8a7048"); R(BX0 + 5, BY0, BX0 + 7, BY0 + 14, "#c8b07a"); Fm.O(BX0, BY0, BX0 + 12, BY0 + 14, "#5a4630")
-    Fm.shadow(BX0, BY0 + 14, BX0 + 12, 4); Fm.block(27, 27, 1, 1)
     C_WALK = (C_FLOOR - Fm.blocked) | set(C_DOOR)
     Fm.blocked -= set(C_DOOR)
     return cfloor
