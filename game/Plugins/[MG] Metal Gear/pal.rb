@@ -13,8 +13,8 @@ module MGPal
   SW_DONE = [256, 257, 258]                                                  # cada terminal, con su codigo
   FORMS = %i[PALKEY PALKEY_COLD PALKEY_HOT]
   COLD, HOT = [122], [115]                                                   # (el almacen de Raven; la nave del alto horno)
-  # [forma, sitio] => [segundos, forma nueva]. ponytail: tiempos a ojo, ajustarlos cuando el autor pruebe el camino de vuelta
-  RULES = { %i[PALKEY cold] => [15, :PALKEY_COLD], %i[PALKEY hot] => [15, :PALKEY_HOT],
+  # [forma, sitio] => [segundos, forma nueva] (enfriarla y calentarla, 5 s: el autor; las vueltas atras, a ojo)
+  RULES = { %i[PALKEY cold] => [5, :PALKEY_COLD], %i[PALKEY hot] => [5, :PALKEY_HOT],
             %i[PALKEY_COLD hot] => [4, :PALKEY], %i[PALKEY_COLD mild] => [240, :PALKEY],
             %i[PALKEY_HOT cold] => [30, :PALKEY] }
   SAY = { PALKEY_COLD: "La llave se ha helado...", PALKEY_HOT: "La llave se ha calentado...", PALKEY: "La llave ha vuelto a cambiar..." }
