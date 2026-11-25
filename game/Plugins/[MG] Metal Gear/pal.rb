@@ -17,7 +17,7 @@ module MGPal
   # [forma, sitio] => [segundos, forma nueva] (enfriarla y calentarla, 5 s: el autor; las vueltas atras, a ojo)
   RULES = { %i[PALKEY cold] => [5, :PALKEY_COLD], %i[PALKEY hot] => [5, :PALKEY_HOT],
             %i[PALKEY_COLD hot] => [4, :PALKEY], %i[PALKEY_COLD mild] => [240, :PALKEY],
-            %i[PALKEY_HOT cold] => [30, :PALKEY] }
+            %i[PALKEY_HOT cold] => [30, :PALKEY], %i[PALKEY_HOT mild] => [30, :PALKEY] }   # (caliente, fuera del calor: 30 s, el autor)
   SAY = { PALKEY_COLD: "La llave se ha helado...", PALKEY_HOT: "La llave se ha calentado...", PALKEY: "La llave ha vuelto a cambiar..." }
   NUM = %w[uno dos tres]
   module_function
