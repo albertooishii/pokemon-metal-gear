@@ -90,6 +90,7 @@ class PokemonGlobalMetadata
   attr_accessor :mg_nvg                                                # gafas de vision nocturna puestas
   attr_accessor :mg_mask                                               # mascara de gas puesta (almacen.rb: MGO2)
   attr_accessor :mg_scarf                                              # el Pañuelo de Wolf puesto (los Mightyena: sigilo.rb, MGGuard.friend?)
+  attr_accessor :mg_pal                                                # la Llave PAL en la mano (solo asi le afecta la temperatura: pal.rb)
 end
 
 EventHandlers.add(:on_player_step_taken, :mg_mines, proc { MGMines.stepped })
@@ -125,6 +126,12 @@ ItemHandlers::UseInField.add(:NIGHTVISIONGOGGLES, proc { |_item|
 ItemHandlers::UseInField.add(:GASMASK, proc { |_item|
   next pbMGWear(:mg_mask, _INTL("Snake se ha puesto la máscara de gas."), _INTL("Snake se ha quitado la máscara de gas."))
 })
+%i[PALKEY PALKEY_COLD PALKEY_HOT].each do |it|                         # la Llave PAL: se saca y se guarda (MGS1: solo equipada cambia de forma)
+  ItemHandlers::UseFromBag.add(it, proc { |_item| next 2 })
+  ItemHandlers::UseInField.add(it, proc { |_item|
+    next pbMGWear(:mg_pal, _INTL("Snake ha sacado la Llave PAL."), _INTL("Snake ha guardado la Llave PAL."))
+  })
+end
 ItemHandlers::UseInField.add(:WOLFSCARF, proc { |_item|
   next pbMGWear(:mg_scarf, _INTL("Snake se ha puesto el pañuelo de Wolf."), _INTL("Snake se ha quitado el pañuelo de Wolf."))
 })

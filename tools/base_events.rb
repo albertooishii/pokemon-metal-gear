@@ -326,7 +326,7 @@ def base_arriba_events
     script "e = $game_map.events[#{OCELOT_C}]; e.turn_left; MGScene.alert(#{OCELOT_C})"; wait 20
     say "Ocelot: ¿¡Quién anda ahí!?"
     script "MGCam.back(0.4)"; wait 10
-    script "pbSEPlay('MGS disparo'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 8); $game_screen.start_shake(4, 18, 12); $bag.remove(:PALKEY)"
+    script "pbSEPlay('MGS disparo'); $game_screen.start_flash(Color.new(255, 255, 255, 200), 8); $game_screen.start_shake(4, 18, 12); $bag.remove(:PALKEY); $PokemonGlobal.mg_pal = false"
     script "MGPalDrop.fall_away"                                       # (la llave sale despedida, por encima de la barandilla, al vacio)
     # abajo, en la planta baja: la llave cae al agua del foso y un Raticate sale del canal, la coge con los dientes y se va con ella.
     # (El interprete sigue en el otro mapa: los eventos de aqui son los de alli; al volver, la escena ya se da por vista)

@@ -531,7 +531,8 @@ module MGPause
   # La Llave PAL, desde que se recupera hasta la tercera terminal (MGS1, cd1_radio.txt, resumido; pal.rb): segun la terminal que toca y
   # la forma que tiene la llave. Delante de las de Naomi
   PAL_IC = ["Se trata de una llave IC. Sus clavijas y su cuerpo están hechos de una aleación maleable de memoria.",
-            "Si no cambia a la forma correcta, la terminal de la Sala de Control no la reconocerá."]
+            "Si no cambia a la forma correcta, la terminal de la Sala de Control no la reconocerá.",
+            "Y ojo: solo le afecta la temperatura si la llevas en la mano. Sácala de la mochila donde quieras cambiarla y guárdala después."]
   def self.pal_at?(i, f) = $game_switches[MGPal::SW_BACK] && (i.zero? || $game_switches[MGPal::SW_DONE[i - 1]]) && !$game_switches[MGPal::SW_DONE[i]] &&
                            (f == true || (f == :other) == (MGPal.form != MGPal::FORMS[i]))
   PAL_CALLS = [

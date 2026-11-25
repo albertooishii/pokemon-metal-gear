@@ -5,7 +5,8 @@
 #   - en el almacen frigorifico de Raven (COLD) se enfria (:PALKEY_COLD, azul); en el alto horno (HOT) se calienta (:PALKEY_HOT, roja)
 #   - fria, vuelve a la de antes al rato fuera del frio (enseguida en el horno); caliente, si se queda en el frio (MGS1: "si al regresar
 #     pasas por un sitio frio...")
-#   Snake lo nota (MGPop, sin parar el juego). El tiempo solo corre andando por el mapa (no en combates, menus ni escenas).
+#   Snake lo nota (MGPop, sin parar el juego). Solo con la llave en la mano (se saca y se guarda desde la mochila, como la mascara de gas:
+#   MGS1, solo equipada cambia de forma). El tiempo solo corre andando por el mapa (no en combates, menus ni escenas).
 #   MGPal.terminal(i) -> la terminal i (0, 1, 2: de izquierda a derecha; ambiente, frio, calor), en orden
 #===============================================================================
 module MGPal
@@ -30,7 +31,7 @@ module MGPal
 
   def update
     now = System.uptime; dt = [now - (@last || now), 0.1].min; @last = now   # (tras un combate o un menu, no salta)
-    return if !$game_switches || !$game_switches[SW_BACK] || done?(2)
+    return if !$game_switches || !$game_switches[SW_BACK] || done?(2) || !$PokemonGlobal.mg_pal   # (solo en la mano: minas.rb)
     return if $game_temp.in_menu || $game_temp.message_window_showing || pbMapInterpreterRunning?
     f = form or return
     k = [f, place]
