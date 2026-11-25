@@ -83,6 +83,7 @@ end
 alias __mg_keyitem_pbMessage pbMessage unless defined?(__mg_keyitem_pbMessage)
 def pbMessage(message, *args, **kwargs, &block)
   message = message.gsub(/\\wtnp\[\d+\]/, "") if MGKeyItem.quiet? && message.is_a?(String)   # (con el objeto en pantalla: hasta pulsar A)
+  message = MGArticle.fix(message)                                            # (un/una/unos/unas, segun el objeto: objetos.rb)
   __mg_keyitem_pbMessage(message, *args, **kwargs, &block)
 end
 

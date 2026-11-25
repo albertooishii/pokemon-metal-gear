@@ -431,6 +431,35 @@ end
 # Volutas (humo, vapor): pixel art de bloques que sube, se ensancha y se desvanece. En coordenadas del mapa (en px de pantalla),
 # para que sigan su sitio al moverse la camara. drift: px por segundo de lado (el vapor que sale de una maquina hacia un lado)
 #-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
+# El articulo de los mensajes de objeto («¡Has obtenido un/una...!», «¡Has encontrado...!»): la traduccion de Essentials pone siempre
+# «un». MGArticle.indef(nombre) da un, una, unos o unas segun el genero y el numero del nombre (su primera palabra; tras Poke, Gran...,
+# la siguiente); MGArticle.fix(mensaje) lo corrige en el mensaje (desde el pbMessage de objeto_clave.rb)
+#-------------------------------------------------------------------------------
+module MGArticle
+  FEM = %w[llave leche nieve lente miel sal raíz nuez flor piel red cáps. car. def. luz fuente carne torre llama mente suerte voz cruz parte bici moto]
+  MASC = %w[mapa día tema sistema programa planeta cometa aroma clima pijama más]
+  UN_FEM = %w[agua ala arca ánfora arma hacha área alma águila]                  # (femeninas con a tonica: «un»)
+  PREFIX = %w[poké gran súper super ultra hiper]                                # (manda la palabra de despues)
+  SINGULAR_S = %w[buscaobjetos cubresuelos]                                    # (acaban en -os y son singulares)
+  module_function
+
+  def indef(name)
+    w = name.to_s.split.map(&:downcase)
+    w.shift while w.length > 1 && PREFIX.include?(w[0])
+    first = w[0].to_s
+    return "unos" if first == "pp"
+    fem = w.include?("ball") || (!MASC.include?(first) && (FEM.include?(first) || first.match?(/(a|as|ción|sión|dad|tud|umbre|ez)\z/)))
+    return (fem ? "unas" : "unos") if first.length > 3 && first.end_with?("os", "as") && !SINGULAR_S.include?(first)
+    fem && !UN_FEM.include?(first) ? "una" : "un"
+  end
+
+  def fix(message)
+    return message if !message.is_a?(String)
+    message.gsub(/(obtenido|encontrado) un (\\c\[1\])(.+?)(\\c\[0\])/) { "#{$1} #{indef($3)} #{$2}#{$3}#{$4}" }
+  end
+end
+
 module MGPuffs
   module_function
 
