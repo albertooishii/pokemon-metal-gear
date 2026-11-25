@@ -6717,24 +6717,27 @@ Name = Llave PAL
 NamePlural = Llaves PAL
 Pocket = 8
 Price = 0
+FieldUse = Direct
 Flags = KeyItem
-Description = La llave que Baker le dio a Meryl. Es una de las tres que hacen falta para anular el código de lanzamiento de las cabezas nucleares.
+Description = La llave que Baker le dio a Meryl. Es una de las tres que hacen falta para anular el código de lanzamiento de las cabezas nucleares. Úsala para sacarla o guardarla: solo en la mano le afecta la temperatura.
 #-------------------------------
 [PALKEY_COLD]
 Name = Llave PAL fría
 NamePlural = Llaves PAL frías
 Pocket = 8
 Price = 0
+FieldUse = Direct
 Flags = KeyItem
-Description = La Llave PAL, helada: con el frío ha cambiado de forma y se ha vuelto azul. Si se calienta, volverá a la de antes.
+Description = La Llave PAL, helada: con el frío ha cambiado de forma y se ha vuelto azul. Si se calienta, volverá a la de antes. Úsala para sacarla o guardarla: solo en la mano le afecta la temperatura.
 #-------------------------------
 [PALKEY_HOT]
 Name = Llave PAL caliente
 NamePlural = Llaves PAL calientes
 Pocket = 8
 Price = 0
+FieldUse = Direct
 Flags = KeyItem
-Description = La Llave PAL, al rojo: con el calor ha cambiado de forma y se ha vuelto roja. Si se enfría, volverá a la de antes.
+Description = La Llave PAL, al rojo: con el calor ha cambiado de forma y se ha vuelto roja. Si se enfría, volverá a la de antes. Úsala para sacarla o guardarla: solo en la mano le afecta la temperatura.
 #-------------------------------
 [CARDBOARDBOXB]
 Name = Caja de cartón B
