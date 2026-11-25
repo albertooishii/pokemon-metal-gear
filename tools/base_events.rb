@@ -42,7 +42,7 @@ def base_events
   rat = cmds {
     script "pbSEPlay('Cries/RATICATE'); pbNoticePlayer(get_self)"
     say "¡El Raticate lleva la llave PAL entre los dientes!"
-    script "$game_switches[#{SW_PAL_BACK}] = [1, 4].include?(WildBattle.start((pk = Pokemon.new(:RATICATE, 42); pk.form = 1; pk)))"
+    script "$game_switches[#{SW_PAL_BACK}] = [1, 4].include?(WildBattle.start_core((pk = Pokemon.new(:RATICATE, 42); pk.form = 1; pk)))   # (start_core: el resultado, 1 ganado y 4 capturado; start solo dice si no se perdio)"
     if_else("$game_switches[#{SW_PAL_BACK}]", proc {
       script "pbReceiveItem(:PALKEY)"
       switch SW_CTRL_SHUT, false                                    # (arriba, la sala se queda abierta y sin Liquid ni Ocelot)
