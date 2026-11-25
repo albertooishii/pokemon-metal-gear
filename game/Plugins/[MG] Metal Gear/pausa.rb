@@ -1297,7 +1297,10 @@ module MGMeiLing
       menu.pbRefresh; menu.pbShowMenu
       return false
     end
-    MGPause.story_lines(:meiling)&.then { |l| MGPause.say_lines(:meiling, l); said = true }
+    if (l = MGPause.story_lines(:meiling)) && !(b = ($PokemonGlobal.mg_bags ||= {}))[[:meiling_told, l.first]]   # lo de este momento (historia o
+      b[[:meiling_told, l.first]] = true                                 #   zona), una sola vez: al guardar no se repite cada vez
+      MGPause.say_lines(:meiling, l); said = true
+    end
     last = MGPause::STORY_CALLS.find { |cond, l| l[:meiling] && cond.call }&.last&.[](:meiling_end)   # (con lo que acaba esa llamada de la
     #                                                                      historia, si acaba con algo: en vez del proverbio o del "Hablamos luego")
     if MGKonami.armed?                                                   # la frecuencia de Meryl: no la dice (MGS1: venia en la caja del CD)
