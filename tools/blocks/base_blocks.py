@@ -502,12 +502,13 @@ _ua = np.array(U2.air)
 rex_into(_ua, 22 * A, REX_U, clip=(0, 2 * A + 2), clip_x=(176, 528), img=REX_ARRIBA)          # (sobre el muro 0..32 sin tapar la barandilla)
 U2.air = Image.fromarray(_ua)
 U2.paint(U_METAL, FLOOR)
-for x, y in U_METAL:
+U_EDGE = U_METAL | U_HEAD                                                     # (el borde amarillo, solo donde se acaba lo que se pisa: hacia la
+for x, y in U_METAL:                                                             #   cabeza de REX, que se pisa, no, para que se vea el paso)
     X0_, Y0_ = x * A, y * A
-    if (x, y - 1) not in U_METAL: U2.G[Y0_ + 2:Y0_ + 4, X0_:X0_ + A] = hexc("#b9a24c")
-    if (x, y + 1) not in U_METAL: U2.G[Y0_ + A - 4:Y0_ + A - 2, X0_:X0_ + A] = hexc("#b9a24c")
-    if (x - 1, y) not in U_METAL: U2.G[Y0_:Y0_ + A, X0_ + 2:X0_ + 4] = hexc("#b9a24c")
-    if (x + 1, y) not in U_METAL: U2.G[Y0_:Y0_ + A, X0_ + A - 4:X0_ + A - 2] = hexc("#b9a24c")
+    if (x, y - 1) not in U_EDGE: U2.G[Y0_ + 2:Y0_ + 4, X0_:X0_ + A] = hexc("#b9a24c")
+    if (x, y + 1) not in U_EDGE: U2.G[Y0_ + A - 4:Y0_ + A - 2, X0_:X0_ + A] = hexc("#b9a24c")
+    if (x - 1, y) not in U_EDGE: U2.G[Y0_:Y0_ + A, X0_ + 2:X0_ + 4] = hexc("#b9a24c")
+    if (x + 1, y) not in U_EDGE: U2.G[Y0_:Y0_ + A, X0_ + A - 4:X0_ + A - 2] = hexc("#b9a24c")
 for x, y in U_METAL:
     if (x, y + 1) in U_METAL or (x, y + 1) in U_CTRL or (x, y) in U_STAIRS: continue
     Y = (y + 1) * A
