@@ -137,7 +137,8 @@ def bajada_events
     say "Snake: Naomi... ¿Es verdad lo que dice el Coronel?"
     say "Naomi: Sí. Pero no todo lo que te dije era mentira."
     say "Snake: ¿Quién eres?"
-    say "Naomi: No lo sé. Ni mi nombre de verdad, ni quiénes eran mis padres. Compré mi identidad. Por eso me dediqué a la genética: quería saber de dónde venía."
+    script "pbBGMPlay('Enclosure')"                                  # (aqui empieza "Enclosure", como en MGS1: el autor)
+    say "Naomi: No tengo ni idea. Ni mi nombre de verdad, ni quiénes eran mis padres. Compré mi identidad. Por eso me dediqué a la genética: quería saber de dónde venía."
     say "Naomi: Me encontraron en Rodesia, en los ochenta... una huerfanita muerta de hambre. Me recogió un soldado joven y compartió sus raciones conmigo."
     say "Naomi: Era Frank Jaeger. Mi hermano. Mi única familia."
     say "Snake: ¿Gray Fox...?"
