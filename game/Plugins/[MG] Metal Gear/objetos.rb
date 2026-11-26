@@ -103,6 +103,7 @@ end
 # Dentro de la caja, el boton Select (con el que se pone) la quita, aunque haya otros objetos en el boton
 alias __mg_box_pbUseKeyItem pbUseKeyItem unless defined?(__mg_box_pbUseKeyItem)
 def pbUseKeyItem
+  MGReady.sweep                                                         # (lo que falte en el boton Select: p. ej. de una partida de antes)
   return __mg_box_pbUseKeyItem if !$game_player.mg_boxed?
   $game_player.mg_box_toggle
   $game_temp.mg_item_frame = Graphics.frame_count                     # (esa pulsacion no hace nada mas)
@@ -561,6 +562,13 @@ class PokemonBag
   def mg_card_level = 7.downto(1).find { |n| has?(:"KEYCARD#{n}") } || 0
   # una sola tarjeta (MGS1): sin las de nivel inferior (tambien al cargar una partida de antes: gameover.rb)
   def mg_tidy_cards = (1...mg_card_level).each { |k| remove(:"KEYCARD#{k}", quantity(:"KEYCARD#{k}")) if has?(:"KEYCARD#{k}") }
+
+  alias __mg_ready_replace_item replace_item unless method_defined?(:__mg_ready_replace_item) || private_method_defined?(:__mg_ready_replace_item)
+  def replace_item(old_item, new_item)                                           # (un objeto que cambia por otro, como la Llave PAL al helarse
+    ret = __mg_ready_replace_item(old_item, new_item)                            #   o calentarse: el nuevo, tambien al boton Select)
+    __mg_sounds_register(new_item) if ret && MGReady.usable?(new_item) && !registered?(new_item)
+    ret
+  end
 
   alias __mg_ready_add add unless method_defined?(:__mg_ready_add) || private_method_defined?(:__mg_ready_add)
   def add(item, qty = 1)
