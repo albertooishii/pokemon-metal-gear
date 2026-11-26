@@ -15,9 +15,9 @@ module MGRex
   # la llegada al hangar (MGS1): REX sube en su plataforma desde la base, con Snake a sus pies (la escena de la base lo deja en blanco:
   # base_events.rb, ev 37). Mientras sube, en el sitio de la plataforma, su foso (Pictures/rex_foso), y de el sube la plataforma con REX y
   # Snake encima (Pictures/rex_plataforma, de tools/rex_plataforma.py, con sus dos sprites), acercandose y saliendo de la sombra, como el
-  # montacargas del piso 1 (MGCargo.first_arrival). Al llegar, el golpe; y Snake baja de la plataforma a su sitio (una casilla mas abajo)
+  # montacargas del piso 1 (MGCargo.first_arrival), todo temblando y sin sonido. Al llegar, el golpe; y Snake baja de la plataforma a su sitio (una casilla mas abajo)
   PLAT_PX = [8 * 32 - 1, 9 * 32 - 1]                                 # (la esquina de la imagen de la plataforma en el mapa, en px)
-  def rise(id = 12, secs = 3.6)
+  def rise(id = 12, secs = 5.0)
     rex, pl = $game_map.events[id], $game_player
     MGCam.look(pl.x, rex.y - 1, 0.01)                                  # (la camara, a la plataforma)
     plat = RPG::Cache.picture("rex_plataforma")
@@ -38,17 +38,17 @@ module MGRex
       pit.x, pit.y = PLAT_PX[0] - ox, PLAT_PX[1] - oy; up.x, up.y = cx - ox, cy - oy
     end
     rex.opacity = 0; pl.transparent = true; place.call
-    pbSEPlay("Elevator moving"); $game_screen.start_shake(2, 12, (secs * 40).round)
+    $game_screen.start_shake(4, 16, (secs * 40).round); MGRumble.pulse((secs * 1000).round, 0.6)   # (todo temblando, sin sonido: el autor)
     $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), (secs * 12).round)               # (del blanco)
     MGLab.tween(secs) do |k|
-      e = 1 - ((1 - k)**2)                                                                 # (frena al llegar)
-      up.zoom_x = up.zoom_y = 0.7 + (0.3 * e)
-      t = -170 * (1 - e); up.tone = Tone.new(t, t, t * 0.9, 0)
+      e = k * k * (3 - (2 * k))                                                            # (despacio desde el fondo, y frena al llegar)
+      up.zoom_x = up.zoom_y = 0.35 + (0.65 * e)                                           # (desde muy abajo: al principio, ni se ve)
+      t = -255 * (1 - e); up.tone = Tone.new(t, t, t * 0.9, 0)
       place.call
     end
     up.dispose; pit.dispose; comp.dispose
     rex.opacity = 255; pl.transparent = false
-    pbSEStop; pbSEPlay("Elevator end"); $game_screen.start_shake(5, 14, 12); MGRumble.pulse(400, 0.9)
+    $game_screen.start_shake(5, 14, 12); MGRumble.pulse(400, 0.9)                           # (llega: el ultimo golpe, solo temblor)
     pl.y_offset = -32; pl.turn_down; pbWait(0.4)                                              # (y Snake baja de la plataforma)
     pl.instance_variable_set(:@step_anime, true)
     MGLab.tween(0.3) { |k| pl.y_offset = (-32 * (1 - k)).round }
