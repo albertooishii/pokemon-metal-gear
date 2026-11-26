@@ -35,14 +35,21 @@ def hangar_rex_events
   ev[13] = event(13, "Gray Fox", lx, ly, [page(through: true)])
   ev[14] = event(14, "Liquid", 16, 15, [page(through: true), page(graphic: "liquid_sin", dir: 2, switch: SW_REX_DONE, on_top: true), page(switch: SW_LIQUID_DONE)])
   ev[15] = event(15, "Mew", 17, 17, [page(through: true, step_anime: true)])
-  # Escena 1: llegada con REX y combate (Gray Fox se sacrifica dentro de MGRex.midbattle, rex.rb)
+  # Escena 1: llegada con REX y combate (Gray Fox se sacrifica dentro de MGRex.midbattle, rex.rb). Snake saca a sus tres Pokemon, como contra
+  # el Hind (torreA_events.rb): en fila sobre la plataforma, delante de REX
+  mons = [[14, 16], [16, 16], [18, 16]]
+  mons.each_index { |i| ev[22 + i] = event(22 + i, "Pokemon", 0, 0, [page(through: true)]) }
+  out = mons.each_with_index.map { |(x, y), i| "(pk = $player.able_party[#{i}]) && (MGScene.send_out(#{22 + i}, MGScene.follower(pk), #{x}, #{y}, 8); pk.play_cry; pbWait(0.4))" }
+  back = mons.each_index.map { |i| "MGScene.recall(#{22 + i}) if $game_map.events[#{22 + i}].character_name != ''" }
   ev[20] = event(20, "Escena: REX", 0, 0, [
     page(trigger: 3, switch: SW_REX_ARRIVED, list: cmds {
       script "$game_player.turn_up; MGRex.rise"; wait 15              # (llega subiendo con REX: MGRex.rise)
       say "Liquid: ¡Bienvenido al hangar principal, hermano! Contempla el arma definitiva: Metal Gear REX."
       say "Snake: No dejaré que la lances, Liquid. Todo ha acabado."
       say "Liquid: ¿De verdad crees eso? ¡Veamos si tus Pokémon pueden arañar siquiera su blindaje!"
+      out.each { |o| script o }                                       # (saca a sus tres Pokemon)
       if_else("MGRex.battle", proc {
+        back.each { |b| script b }                                    # (vuelven a sus Poke Ball)
         script "pbSEPlay('Explosion'); $game_screen.start_flash(Color.new(255, 255, 255, 220), 12); $game_screen.start_shake(5, 16, 20)"
         switch SW_REX_DONE, true; wait 24
         script "$game_player.turn_left"; wait 20                       # (Gray Fox murio en el combate, aplastado por REX: rex.rb)
