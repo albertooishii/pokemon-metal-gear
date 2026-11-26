@@ -224,7 +224,7 @@ def base_arriba_events
   }), page(self_sw: "C")])
   # MGS1, cap. 24 (el guion en castellano, resumido): tras el gas, Liquid (ya sin la gabardina: liquid_sin, hasta el final) espera de pie en
   # la cabeza de REX, en la columna de Snake; Snake, al subir por la pasarela de delante de la sala de control, va hasta su borde y lanza su Pokemon sobre
-  # REX. Hablan de lejos (Miller, el Pentagono y FoxDie, Naomi, los gemelos; y Mewtwo, la otra copia que nadie queria); Liquid se mete en la
+  # REX. Hablan de lejos (Miller, el Pentagono y FoxDie, Naomi, los gemelos; y Mewtwo, la copia de Mew hecha para superarlo); Liquid se mete en la
   # cabina y REX despierta: Snake recoge a su Pokemon y salta sobre REX, que sube con el al hangar (mapa 130: alli, la subida, MGRex.rise)
   gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'C']]"
   ev[36] = event(36, "Liquid", cx, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
@@ -257,7 +257,7 @@ def base_arriba_events
     say "Snake: El favorito, ¿eh?"
     say "Liquid: ¡Exacto! Y yo, lo que sobró. ¿Sabes lo que es saberte un desecho desde el día en que naces?"
     script "MGScene.send_out(40, 'Followers/MEWTWO', $game_player.x, #{cy + 1}, 2); Pokemon.play_cry(:MEWTWO)"; wait 20   # (lo saca: delante de el, en la
-    say "Liquid: Como este Mewtwo del laboratorio: la copia que nadie quería. Él y yo nos entendemos."                       #   cabeza de REX)
+    say "Liquid: Como este Mewtwo: una copia de Mew hecha para superarlo. Igual que yo superaré a nuestro padre."                       #   cabeza de REX)
     say "Snake: ..."
     say "Liquid: Pero nuestro padre me eligió a mí."
     say "Snake: Por eso estás obsesionado con Big Boss... Una forma retorcida de amor."
