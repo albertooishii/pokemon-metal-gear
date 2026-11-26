@@ -26,7 +26,7 @@ module MGLadder
     pl.instance_variable_set(:@step_anime, false)
   end
 
-  def climb = animate(0, -RISE, 1.2)
+  def climb = (pbSEPlay("Door exit"); animate(0, -RISE, 1.2))               # (con el sonido de las de las torres: climb de torreA_events.rb)
 
   # Se deja caer por un hueco del techo (la celda del Jefe DARPA): cae rapido desde arriba, golpe seco, aterriza
   # agachado y se levanta. Antes del traslado el evento lo deja invisible ($game_player.transparent).
@@ -50,7 +50,7 @@ module MGLadder
     $game_player.instance_variable_set(:@mg_rise, nil)                          # al subir se quedaba desplazado tras el traslado
     return if !$game_temp.mg_ladder
     $game_temp.mg_ladder = false
-    animate(-RISE, 0, 1.4)
+    pbSEPlay("Door exit"); animate(-RISE, 0, 1.4)
     $game_player.instance_variable_set(:@mg_rise, nil)
   end
 end
