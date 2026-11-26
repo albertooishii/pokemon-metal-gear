@@ -4,6 +4,7 @@
 # Primer plano del retrato de la izquierda, temblando (desesperado): MGCodec.closeup(x, y, zoom) ... MGCodec.closeup(nil)
 # Los mensajes que empiezan por "Campbell:", "Snake:", "Mei Ling:", "Naomi:", "Nastasha:" o "Miller:" iluminan el
 # retrato de quien habla. Las barras de senal se animan mientras hay texto en pantalla.
+# Interferencias sobre el retrato (cortan a Naomi): MGCodec.jam ... (y al colgar se quitan solas)
 # :noise (Garganta Profunda, "Voz:"; y "Soldado:", las interferencias cuando a Meryl la descubren hablando): sin cara, solo ruido blanco que se mueve.
 #===============================================================================
 module MGCodec
@@ -97,7 +98,7 @@ module MGCodec
     name = text.to_s[/\A\s*(?:\\\w+(?:\[[^\]]*\])?)*\s*([^:]{1,12}):/, 1]
     return if !name
     @speaker = (name.strip == "Snake" || name.strip == $player&.name) ? :snake : (SPEAKERS[name.strip] || @speaker)
-    face(@speaker) if @speaker && @speaker != :snake && !@who.to_s.start_with?(@speaker.to_s)   # varios interlocutores: cambia el retrato
+    face(@speaker) if @speaker && @speaker != :snake && !@jam && !@who.to_s.start_with?(@speaker.to_s)   # varios interlocutores: cambia el retrato
   end                                                                       # (:meryl_mask sigue siendo Meryl)
 
   # primer plano (MGS1: Otacon, desesperado, al avisar de los soldados con camuflaje del ascensor de la Torre B): el retrato de la izquierda,
@@ -124,6 +125,25 @@ module MGCodec
     (0...SCAN_H).step(2) { |y| (0...SCAN_W).step(2) { |x| v = rand(256); @noise.fill_rect(x, y, 2, 2, Color.new(v, v, v)) } }
   end
 
+  # interferencias sobre el retrato de la izquierda (MGS1: cortan a Naomi y se oye de fondo al Coronel por su auricular): su cara, con
+  # lineas corridas y ruido que va y viene; mientras, quien hable no cambia el retrato. jam(false), limpio
+  def jam(on = true)
+    @jam = on
+    return if !active?
+    @jam_bmp&.dispose; @jam_bmp = nil
+    @jam_bmp = Bitmap.new(SCAN_W, SCAN_H) if on
+    @sprites[:left].bitmap = on ? @jam_bmp : portrait(@who)
+  end
+
+  def jam_frame
+    return if (@last_jam || 0) > System.uptime - 0.06
+    @last_jam = System.uptime
+    src = portrait(@who); b = @jam_bmp; b.clear; @noise ||= Bitmap.new(SCAN_W, SCAN_H)
+    @last_noise = nil; noise_frame
+    (0...SCAN_H).step(2) { |y| b.blt(rand < 0.25 ? rand(-5..5) * 2 : 0, y, src, Rect.new(0, y, SCAN_W, 2)) }   # (lineas corridas)
+    b.blt(0, 0, @noise, @noise.rect, rand < 0.15 ? 170 : 40 + rand(50))                                   # (y el ruido, a rafagas)
+  end
+
   # Ocultar/mostrar el codec sin colgar (para ensenar el mapa mientras se habla)
   def hide = (fade(255, 0); @hidden = true)
   def show = (@hidden = false; fade(0, 255))
@@ -131,6 +151,7 @@ module MGCodec
   def update
     return if !active? || @hidden
     noise_frame if @who == :noise
+    jam_frame if @jam && @jam_bmp
     if @closeup && (@last_shake || 0) < System.uptime - 0.05                  # (el primer plano tiembla: un pixel del retrato)
       @last_shake = System.uptime; @sprites[:left].src_rect.set(@closeup * (1 + rand(-1..1)), @closeup * (1 + rand(-1..1)), SCAN_W, SCAN_H)
     end
@@ -158,6 +179,7 @@ module MGCodec
     @hidden = false
     @sprites.each_value { |s| s.bitmap.dispose if s.bitmap && [:freq, :bars].include?(@sprites.key(s)); s.dispose }
     @scan&.dispose; @scan = nil; @noise&.dispose; @noise = nil; @closeup_bmp&.dispose; @closeup_bmp = @closeup = nil
+    @jam_bmp&.dispose; @jam_bmp = nil; @jam = false
     @vp.dispose; @sprites = nil; @vp = nil
   end
 end

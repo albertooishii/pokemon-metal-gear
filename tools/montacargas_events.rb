@@ -190,11 +190,11 @@ def bajada_events
     say "Naomi: No. Te lo inyectaron como parte de esta operación. Solo quería que lo supieras... No, eso no es toda la verdad."
     say "Snake: ¿Eh?"
     say "Naomi: Lo que de verdad quería decirte es que... Snake, yo..."
-    script "MGCodec.close; pbSEPlay('MGS codec close')"; wait 10
-    say "Campbell: ¡Eh! ¿Qué estás haciendo?"                         # (se corta: de fondo)
+    script "MGCodec.jam"                                             # (se corta: interferencias en la cara de Naomi y, de fondo, por su
+    say "Campbell: ¡Eh! ¿Qué estás haciendo?"                         #   auricular, el Coronel; MGS1)
     say "Naomi: ¡Snake!"
     say "Snake: ¡Naomi!"
-    script "pbMEStop"                                                # (se acaba la conversacion con Naomi: la cancion, si sigue, se corta)
+    script "pbMEStop; MGCodec.close"; wait 10                        # (se acaba la conversacion con Naomi: la cancion, si sigue, se corta)
     script 'MGCodec.call(:campbell, "140.85")'
     say "Campbell: Snake, no puedo dejar que Naomi haga más transmisiones sin autorización. Ya no forma parte de esta operación."
     say "Snake: ¿¡Qué le ha pasado!? ¿¡Qué quería decir con que FoxDie era parte de la operación!? ¡Coronel, déjeme hablar con ella!"
