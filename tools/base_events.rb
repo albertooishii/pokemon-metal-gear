@@ -230,12 +230,13 @@ def base_arriba_events
   gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'C']]"
   ev[36] = event(36, "Liquid", cx, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
   ev[39] = event(39, "Pokémon", 0, 0, [page(through: true)])          # (el de Snake, en la escena)
-  tip_x, tip_y = 21, 11                                              # (el borde de la pasarela de delante de la sala: base_blocks.py)
+  tip_y = 11                                                         # (el borde de la pasarela de delante de la sala: base_blocks.py; sube
+  #                                                                    recto por su columna, y Liquid, aun fuera de la pantalla, se pone en ella)
   ev[37] = zone_call(37, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)", cmds {
-    script "MGCargo.walk_to(#{tip_x}, #{tip_y}); $game_player.turn_up"; wait 10   # (en la columna de Liquid)
+    script "$game_map.events[36].moveto($game_player.x, #{cy}); MGCargo.walk_to($game_player.x, #{tip_y}); $game_player.turn_up"; wait 10
     say "Snake: ¡¡Liquid!!"
     say "Liquid: Hermano... ¿echas de menos mis gafas de sol?"
-    script "pk = $player.party.find(&:able?); MGScene.send_out(39, MGScene.follower(pk), #{tip_x}, #{tip_y - 2}, 8) if pk"; wait 10   # (sobre REX)
+    script "pk = $player.party.find(&:able?); MGScene.send_out(39, MGScene.follower(pk), $game_player.x, #{tip_y - 2}, 8) if pk"; wait 10   # (sobre REX)
     say "Liquid: ¿Le lanzas un Pokémon a tu propio hermano?"
     say "Snake: ¿Por qué te hiciste pasar por Máster?"
     say "Liquid: Para manejarte a mi antojo. Y no lo he hecho peor que los del Pentágono: obedeces sin preguntar. Ya no eres un guerrero, Snake: eres un peón."
