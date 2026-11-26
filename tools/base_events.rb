@@ -233,6 +233,7 @@ def base_arriba_events
   #                                                                    recto por su columna, y Liquid, aun fuera de la pantalla, se pone en ella)
   ev[37] = zone_call(37, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)", cmds {
     script "$game_map.events[36].moveto($game_player.x, #{cy}); MGCargo.walk_to($game_player.x, #{tip_y}); $game_player.turn_up"; wait 10
+    script "MGCam.look($game_player.x, #{(tip_y + cy) / 2.0}, 1.2)"   # (la camara, entre los dos: hablan de lejos)
     say "Snake: ¡¡Liquid!!"
     say "Liquid: Hermano... ¿echas de menos mis gafas de sol?"
     script "pk = $player.party.find(&:able?); MGScene.send_out(39, MGScene.follower(pk), $game_player.x, #{tip_y - 2}, 8) if pk"; wait 10   # (sobre REX)
