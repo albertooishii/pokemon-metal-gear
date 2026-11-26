@@ -696,6 +696,15 @@ class Game_Character
     return if @mg_fly
     __mg_fly_update_move(*args)
   end
+
+  # al teletransportarse (moveto) a medio paso, el paso se corta: si no, el motor seguia el paso desde la casilla de antes y, en el mapa
+  # nuevo, se le veia andar desde alli hasta su sitio (al llegar el montacargas con Snake andando: el autor). Cruzar a un mapa conectado
+  # no se ve afectado: el motor solo lo hace parado (Game_MapFactory#setCurrentMap)
+  alias __mg_stop_moveto moveto unless method_defined?(:__mg_stop_moveto)
+  def moveto(*args)
+    @move_timer = nil
+    __mg_stop_moveto(*args)
+  end
 end
 
 # Cambios que se ven al volver a un mapa (como en Pokemon, no delante del jugador): al salir del mapa, si esta encendido
