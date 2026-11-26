@@ -12,16 +12,48 @@ module MGRex
   BACKDROP = "hangar_rex"                                           # (el del hangar de la batalla, fondo 1 + base_hangar_1)
   module_function
 
-  # la llegada al hangar (MGS1): REX sube en su plataforma desde la base con Snake a sus pies (la escena de la base lo deja en negro:
-  # base_events.rb, ev 37). Del negro, temblando, REX (su evento) y Snake suben desde abajo, frenando, y al llegar arriba, el golpe
-  def rise(id = 12, secs = 3.2, from = 160)
-    who = [$game_map.events[id], $game_player].compact
-    who.each { |c| c.y_offset = from }
+  # la llegada al hangar (MGS1): REX sube en su plataforma desde la base, con Snake a sus pies (la escena de la base lo deja en blanco:
+  # base_events.rb, ev 37). Mientras sube, en el sitio de la plataforma, su foso (Pictures/rex_foso), y de el sube la plataforma con REX y
+  # Snake encima (Pictures/rex_plataforma, de tools/rex_plataforma.py, con sus dos sprites), acercandose y saliendo de la sombra, como el
+  # montacargas del piso 1 (MGCargo.first_arrival). Al llegar, el golpe; y Snake baja de la plataforma a su sitio (una casilla mas abajo)
+  PLAT_PX = [8 * 32 - 1, 9 * 32 - 1]                                 # (la esquina de la imagen de la plataforma en el mapa, en px)
+  def rise(id = 12, secs = 3.6)
+    rex, pl = $game_map.events[id], $game_player
+    MGCam.look(pl.x, rex.y - 1, 0.01)                                  # (la camara, a la plataforma)
+    plat = RPG::Cache.picture("rex_plataforma")
+    rb = RPG::Cache.character(rex.character_name, 0); rw, rh = rb.width / 4, rb.height / 4
+    sb = RPG::Cache.character(pl.character_name, 0); sw, sh = sb.width / 4, sb.height / 4
+    parts = [[plat, plat.rect, *PLAT_PX],                                                   # (la plataforma, REX de frente y Snake de
+             [rb, Rect.new(0, 0, rw, rh), (rex.x * 32) + 16 - (rw / 2), ((rex.y + 1) * 32) - rh],   #   espaldas a la camara, mirando a REX,
+             [sb, Rect.new(0, sh * 3, sw, sh), (pl.x * 32) + 16 - (sw / 2), (pl.y * 32) - sh]]      #   en la fila de abajo de la plataforma)
+    bx, by = parts.map { |_, _, x, _| x }.min, parts.map { |_, _, _, y| y }.min
+    bw = parts.map { |_, r, x, _| x + r.width }.max - bx; bh = parts.map { |_, r, _, y| y + r.height }.max - by
+    comp = Bitmap.new(bw, bh); parts.each { |b, r, x, y| comp.blt(x - bx, y - by, b, r) }
+    vp = Spriteset_Map.viewport
+    cx, cy = PLAT_PX[0] + (plat.width / 2), PLAT_PX[1] + (plat.height / 2)                  # (crece desde el centro de la plataforma)
+    pit = Sprite.new(vp).tap { |s| s.bitmap = RPG::Cache.picture("rex_foso"); s.z = 1 }
+    up = Sprite.new(vp).tap { |s| s.bitmap = comp; s.z = 2; s.ox = cx - bx; s.oy = cy - by }
+    place = lambda do
+      ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
+      pit.x, pit.y = PLAT_PX[0] - ox, PLAT_PX[1] - oy; up.x, up.y = cx - ox, cy - oy
+    end
+    rex.opacity = 0; pl.transparent = true; place.call
     pbSEPlay("Elevator moving"); $game_screen.start_shake(2, 12, (secs * 40).round)
-    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), (secs * 16).round)
-    MGLab.tween(secs) { |k| who.each { |c| c.y_offset = (from * ((1 - k)**2)).round } }
-    who.each { |c| c.y_offset = 0 }
+    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), (secs * 12).round)               # (del blanco)
+    MGLab.tween(secs) do |k|
+      e = 1 - ((1 - k)**2)                                                                 # (frena al llegar)
+      up.zoom_x = up.zoom_y = 0.7 + (0.3 * e)
+      t = -170 * (1 - e); up.tone = Tone.new(t, t, t * 0.9, 0)
+      place.call
+    end
+    up.dispose; pit.dispose; comp.dispose
+    rex.opacity = 255; pl.transparent = false
     pbSEStop; pbSEPlay("Elevator end"); $game_screen.start_shake(5, 14, 12); MGRumble.pulse(400, 0.9)
+    pl.y_offset = -32; pl.turn_down; pbWait(0.4)                                              # (y Snake baja de la plataforma)
+    pl.instance_variable_set(:@step_anime, true)
+    MGLab.tween(0.3) { |k| pl.y_offset = (-32 * (1 - k)).round }
+    pl.instance_variable_set(:@step_anime, false); pl.y_offset = 0; pl.turn_up
+    MGCam.back(1.0)
   end
 
   def battle
