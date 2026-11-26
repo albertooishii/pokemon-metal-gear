@@ -174,6 +174,7 @@ NAOMI_CALL = ["Campbell: ¿Está bien, Snake?",
               "Snake: ¿Almacena memoria el ADN?",
               "Naomi: No estoy segura. Pero sabemos que el destino genético de una persona lo determina la secuencia de las cuatro bases en su ADN.",
               "Snake: ¿Y cuál será mi destino? Tú conoces mi secuencia de ADN, ¿no?",
+              :enclosure,                                   # (aqui empieza "Enclosure", como en MGS1: el autor)
               "Naomi: ¿Tu destino? Lo siento... no tengo ni idea.",
               "Snake: Claro que no. Tú eres un científico, no una pitonisa.",
               "Naomi: ..."]
@@ -633,6 +634,7 @@ def tortura_events
         script 'MGCodec.call(:campbell, "140.85")'
         NAOMI_CALL.each do |l|
           next if_script("$game_switches[#{MGTORTURE_SUBMIT}]") { SUBMITTED.each { |m| say m } } if l == :submitted
+          next script("pbBGMPlay('Enclosure')") if l == :enclosure
           l == :massage ? if_script("MGRumble.available?") { MASSAGE.each { |m| m == :rumble ? script("MGRumble.massage") : say(m) } } : say(l)
         end
         script "MGCodec.close"

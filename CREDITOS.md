@@ -28,6 +28,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - `Combate jefe.mid` — "Battle Against Anubious (Distorted Version)" de Metal Gear Solid 2 (Konami), secuenciado por James Young (vgmusic.com, MGS2Boss.mid; aportado por el autor): combate contra Ocelot
 - `Duel.mid` — "Duel" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (vgmusic.com, mgs-Duel.mid; aportado por el autor): la pelea con el tanque de Raven
 - `Huida.mid` — "Escape" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (vgmusic.com, mgs-Escape.mid; aportado por el autor): la huida en jeep por el túnel
+- `Enclosure.mid` — "Enclosure" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (1999; enclosure.mid, aportado por el autor): la llamada de Naomi en la celda, tras la segunda tortura
 
 ## Motor y plugins
 - Pokémon Essentials v21.1 (Maruno y colaboradores) sobre mkxp-z
