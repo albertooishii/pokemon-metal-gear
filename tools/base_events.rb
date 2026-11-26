@@ -225,15 +225,15 @@ def base_arriba_events
     self_switch "C", true
   }), page(self_sw: "C")])
   # MGS1, cap. 24 (el guion en castellano, resumido): tras el gas, Liquid (ya sin la gabardina: liquid_sin, hasta el final) espera de pie en
-  # medio de la cabeza de REX; Snake, al subir por la pasarela de delante de la sala de control, va hasta su borde y lanza su Pokemon sobre
+  # la cabeza de REX, en la columna de Snake; Snake, al subir por la pasarela de delante de la sala de control, va hasta su borde y lanza su Pokemon sobre
   # REX. Hablan de lejos (Miller, el Pentagono y FoxDie, Naomi, los gemelos; y Mewtwo, la otra copia que nadie queria); Liquid se mete en la
   # cabina y REX despierta: Snake recoge a su Pokemon y salta sobre REX, que sube con el al hangar (mapa 130: alli, la subida, MGRex.rise)
   gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'C']]"
-  ev[36] = event(36, "Liquid offset(16,0)", cx, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
-  ev[39] = event(39, "Pokémon offset(16,0)", 0, 0, [page(through: true)])   # (el de Snake, en la escena: centrado, como Liquid)
+  ev[36] = event(36, "Liquid", cx, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
+  ev[39] = event(39, "Pokémon", 0, 0, [page(through: true)])          # (el de Snake, en la escena)
   tip_x, tip_y = 21, 11                                              # (el borde de la pasarela de delante de la sala: base_blocks.py)
   ev[37] = zone_call(37, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)", cmds {
-    script "MGCargo.walk_to(#{tip_x}, #{tip_y}); $game_player.turn_up; $game_player.x_offset = 16"; wait 10   # (en medio de la pasarela)
+    script "MGCargo.walk_to(#{tip_x}, #{tip_y}); $game_player.turn_up"; wait 10   # (en la columna de Liquid)
     say "Snake: ¡¡Liquid!!"
     say "Liquid: Hermano... ¿echas de menos mis gafas de sol?"
     script "pk = $player.party.find(&:able?); MGScene.send_out(39, MGScene.follower(pk), #{tip_x}, #{tip_y - 2}, 8) if pk"; wait 10   # (sobre REX)
@@ -269,7 +269,7 @@ def base_arriba_events
     script "MGScene.recall(39)"; wait 10
     move -1, [:through_on, [:jump, 0, -3]]; wait 6                  # (salta sobre REX, que empieza a subir)
     script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16)"; wait 20
-    move -1, [:through_off]; script "$game_player.x_offset = 0"
+    move -1, [:through_off]
     switch SW_REX_ARRIVED, true
     transfer HANGAR_REX, 16, 18, 8, fade: false                      # (en negro: alli, la subida)
   })
