@@ -220,7 +220,6 @@ def base_arriba_events
     script "MGCodec.close"
     se "Door exit"; move 28, OPEN_LEAF; switch SW_CTRL_SHUT, false
     script "pbBGSFade(1.0); MGGasB2.update"; wait 20
-    whisper "Snake", "Liquid... Tiene que estar con Metal Gear."
     self_switch "C", true
   }), page(self_sw: "C")])
   # MGS1, cap. 24 (el guion en castellano, resumido): tras el gas, Liquid (ya sin la gabardina: liquid_sin, hasta el final) espera de pie en
