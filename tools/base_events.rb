@@ -176,76 +176,102 @@ def base_arriba_events
   ev[OCELOT_C] = event(OCELOT_C, "Ocelot", p1x, p1y + 1, [page(graphic: "ocelot_sin_mano", dir: 6), page(switch: SW_PAL_BACK)])
   # las tres terminales PAL, en la mesa (de pie delante, mirando arriba): la llave, en orden y con su forma (pal.rb)
   c["pal_use"].each_with_index { |(x, y), i| ev[32 + i] = event(32 + i, "Terminal", x, y - 1, [page(list: cmds { script "MGPal.terminal(#{i})" })]) }
-  # MGS1, cap. 23-24 (el guion en castellano, resumido): tras la tercera, Miller llama: es Liquid. La puerta se cierra y la sala se llena de
-  # gas (con la mascara de gas puesta, Snake aguanta); Otacon entra en el sistema de seguridad y la abre. Despues, Liquid en la cabeza de REX
-  gas = [[14, 22], [15, 22], [14, 23], [15, 23]] + (19..27).flat_map { |y| [[14, y], [29, y]] }   # (la rejilla de la entrada y las de los lados)
+  # MGS1, cap. 23-24 (el guion en castellano, resumido): tras la tercera, Miller llama y resulta ser Liquid (su cara pasa a la de Liquid
+  # entre interferencias: MGCodec.morph). Suena la alarma, la camara va a la puerta, que se cierra, y la sala se llena de gas; Snake queda
+  # libre, encerrado (MGCtrlGas, pal.rb: el aire, las volutas, el tono): llama a Otacon (pausa.rb) y al rato Otacon entra en el sistema de
+  # seguridad y abre (el interruptor B, que pone MGCtrlGas). Despues, Liquid en la cabeza de REX
+  dx, dy = c["door"][0]
   ev[35] = event(35, "Sala de control: Miller", 0, 0, [page, page(trigger: 3, switch: SW_PAL3, list: cmds {
     wait 20
     script 'MGCodec.call(:miller, "141.80")'
     say "Miller: Gracias, Snake. El código detonador ya está completo. Ya nada puede detener a Metal Gear."
     say "Snake: Máster, ¿qué está pasando?"
     say "Miller: Que ha encontrado la llave y ha activado la cabeza nuclear por nosotros. Siento haberle liado con lo de la aleación maleable de memoria."
+    say "Snake: ¿De qué demonios habla?"
     say "Miller: El Jefe DARPA no soltó su código: ni Mantis pudo leerle la mente, y Ocelot se lo cargó en el interrogatorio. Sin la amenaza nuclear, la Casa Blanca nunca cedería."
     say "Miller: Así que pensé que usted nos sería útil. Decoy Octopus se hizo pasar por el Jefe DARPA para sacarle información... pero no sobrevivió. Gracias a FoxDie."
     say "Snake: ¿Lo planeó todo desde el principio? ¡Para que yo metiese el código!"
     say "Miller: ¿No pensaría que había llegado tan lejos usted solo?"
     say "Snake: ¿Quién demonios es usted?"
-    say "Miller: Cuando el mundo vea de lo que es capaz esta arma, la Casa Blanca me dará la vacuna de FoxDie. Usted es el único que no sabe nada, Snake. Pobre imbécil."
+    say "Miller: Cuando el mundo vea de lo que es capaz esta arma, la Casa Blanca me dará la vacuna de FoxDie. Su as en la manga ya no sirve de nada."
+    say "Miller: El plan del Pentágono para usarle funcionó... en la sala de torturas. Usted es el único que no sabe nada, Snake. Pobre imbécil."
     say "Snake: ¡¿Pero quién es usted?!"
     say "Miller: Se lo contaré todo si viene a donde estoy. Estoy muy cerca de usted."
-    say "Campbell: ¡Snake, ese no es Máster Miller! Han encontrado su cadáver en su casa: llevaba muerto al menos tres días. Mei Ling dice que la señal sale de dentro de la base."
-    say "Snake: ¿Y quién es?"
+    script "MGCodec.hold"                                            # (el Coronel irrumpe: en el monitor sigue Miller)
+    say "Campbell: ¡Snake, ese no es Máster Miller!"
+    say "Miller: Campbell... llega usted tarde."
+    say "Campbell: Han encontrado el cadáver de Máster en su casa: llevaba muerto al menos tres días. Me cortaron el enlace con él... y Mei Ling dice que la señal sale de dentro de la base."
+    say "Snake: Entonces, ¿quién es?"
     say "Campbell: Snake, ha estado hablando con..."
-    say "Liquid: ...conmigo, querido hermano."
+    script "MGCodec.morph(:liquid)"                                  # (la cara de Miller pasa a la de Liquid, entre interferencias)
+    say "Liquid: ...migo, querido hermano."
     say "Snake: Liquid..."
     say "Liquid: Nos has sido muy útil. ¡Ahora puedes morir!"
     script "MGCodec.close"
-    script "pbSEPlay('MGS alert')"; se "Door exit"; move 28, CLOSE_LEAF; switch SW_CTRL_SHUT, true; wait 10
-    script "pbSEPlay('Anim/PRSFX- Poison Gas', 80); MGPal.gas(#{gas}, 2.5, 1.0, 0.75)"
-    if_else("MGO2.mask?", proc { whisper "Snake", "Gas... Menos mal que llevo puesta la máscara de gas." },
-                          proc { whisper "Snake", "¡Gas! *cof*... No aguantaré mucho..." })
-    script 'MGCodec.call(:otacon, "141.12")'
-    say "Otacon: ¡Snake! ¡Ese cristal es antibalas: no podrás romperlo con un arma normal!"
-    say "Snake: ¿Puedes abrir el cierre de seguridad?"
-    say "Otacon: Lo intentaré. ¡Aguanta un momento!"
-    script "MGCodec.close"
-    script "MGPal.gas(#{gas}, 4.0, 0.75, 0.2)"
+    script "pbBGSPlay('MGS sirena'); pbSEPlay('MGS alert'); MGCam.look(#{dx}, #{dy}, 0.8)"; wait 10   # (la alarma; la camara, a la puerta)
+    se "Door exit"; move 28, CLOSE_LEAF; switch SW_CTRL_SHUT, true; wait 10
+    script "pbSEPlay('Anim/PRSFX- Poison Gas', 80); MGPal.gas(MGCtrlGas::VENTS, 2.5, 1.0, 1.0); MGPal.gas_off; MGGasB2.update"   # (se llena de gas)
     script "MGGas.poison!(_INTL('El gas se ha colado en las Poké Balls.')) unless MGO2.mask?"
+    script "MGCam.back(0.8)"
+    self_switch "A", true
+  }), page(self_sw: "A"),
+  page(self_sw: "B", trigger: 3, list: cmds {                       # (Otacon abre: MGCtrlGas)
     script 'MGCodec.call(:otacon, "141.12")'
     say "Otacon: ¡Ya estoy dentro del sistema de seguridad! ¡Snake, voy a abrir la puerta!"
     script "MGCodec.close"
     se "Door exit"; move 28, OPEN_LEAF; switch SW_CTRL_SHUT, false
-    script "MGPal.gas_off"; wait 20
+    script "pbBGSFade(1.0); MGGasB2.update"; wait 20
     whisper "Snake", "Liquid... Tiene que estar con Metal Gear."
-    self_switch "A", true
-  }), page(self_sw: "A")])
-  # MGS1, cap. 24 (el guion en castellano, resumido): tras el gas, Liquid espera en el paso por encima de REX, junto a su cabeza. La conversacion
-  # (Miller, FoxDie, Naomi, los gemelos; y Mewtwo, la otra copia que nadie queria), salta a la cabina y REX despierta: Snake salta a la
-  # plataforma, que sube con REX al hangar (mapa 130)
-  gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'A']]"
-  ev[36] = event(36, "Liquid", cx + 2, cy, [page, page(graphic: "liquid", dir: 4, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
-  ev[37] = zone_call(37, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.y.between?(#{cy}, #{cy + 1}) && $game_player.x.between?(#{cx - 5}, #{cx + 5})", cmds {
-    script "p = $game_player; p.direction = p.x < #{cx + 2} ? 6 : 4"; wait 10
+    self_switch "C", true
+  }), page(self_sw: "C")])
+  # MGS1, cap. 24 (el guion en castellano, resumido): tras el gas, Liquid (ya sin la gabardina: liquid_sin, hasta el final) espera de pie en
+  # medio de la cabeza de REX; Snake, al subir por la pasarela de delante de la sala de control, va hasta su borde y lanza su Pokemon sobre
+  # REX. Hablan de lejos (Miller, el Pentagono y FoxDie, Naomi, los gemelos; y Mewtwo, la otra copia que nadie queria); Liquid se mete en la
+  # cabina y REX despierta: Snake recoge a su Pokemon y salta sobre REX, que sube con el al hangar (mapa 130: alli, la subida, MGRex.rise)
+  gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'C']]"
+  ev[36] = event(36, "Liquid offset(16,0)", cx, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
+  ev[39] = event(39, "Pokémon offset(16,0)", 0, 0, [page(through: true)])   # (el de Snake, en la escena: centrado, como Liquid)
+  tip_x, tip_y = 21, 11                                              # (el borde de la pasarela de delante de la sala: base_blocks.py)
+  ev[37] = zone_call(37, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)", cmds {
+    script "MGCargo.walk_to(#{tip_x}, #{tip_y}); $game_player.turn_up; $game_player.x_offset = 16"; wait 10   # (en medio de la pasarela)
     say "Snake: ¡¡Liquid!!"
-    say "Liquid: Hermano... ¿Me prefieres con la voz de Máster Miller?"
-    say "Snake: ¿Por qué te hiciste pasar por él?"
-    say "Liquid: Para manejarte mejor. Aunque en el Pentágono hacen lo mismo contigo: obedeces sin preguntar. Ya no eres un guerrero, Snake: eres un peón."
-    say "Liquid: Rescatar a los rehenes, parar el lanzamiento... todo era una tapadera. Te mandaron aquí como portador de FoxDie: para matarnos a todos y recuperar Metal Gear intacto."
-    say "Snake: ¿FoxDie...? ¿Naomi trabajaba para ellos?"
-    say "Liquid: Eso creían. Pero alteró el programa antes de la misión, y nadie sabe cómo ni por qué."
-    say "Liquid: A Ocelot y a mí no nos ha matado. Y si a ti tampoco, a mí no me preocupa: tenemos los mismos genes."
-    say "Snake: Somos gemelos..."
-    say "Liquid: Les Enfants Terribles. A ti te dieron los genes dominantes del viejo; a mí, los recesivos. Yo solo existo para que tú fueras el mejor."
-    say "Liquid: Como ese Mewtwo del laboratorio: la copia que nadie quería. Él y yo nos entendemos."
-    say "Liquid: Pero hoy voy a superar a nuestro padre... ¡y a ti!"
-    move 36, [[:jump, 0, 2]]; wait 16
-    script "MGScene.hide(36); pbSEPlay('Door exit'); $game_screen.start_shake(4, 14, 30)"; wait 30
-    script "pbSEPlay('MGS alert'); $game_screen.start_flash(Color.new(255, 80, 60, 120), 10)"
-    whisper "Snake", "¡Metal Gear se mueve...!"
-    say "Snake salta a la plataforma, a los pies de REX, que sube hacia el hangar..."
-    script "$game_screen.start_shake(3, 10, 60)"
+    say "Liquid: Hermano... ¿echas de menos mis gafas de sol?"
+    script "pk = $player.party.find(&:able?); MGScene.send_out(39, MGScene.follower(pk), #{tip_x}, #{tip_y - 2}, 8) if pk"; wait 10   # (sobre REX)
+    say "Liquid: ¿Le lanzas un Pokémon a tu propio hermano?"
+    say "Snake: ¿Por qué te hiciste pasar por Máster?"
+    say "Liquid: Para manejarte a mi antojo. Y no lo he hecho peor que los del Pentágono: obedeces sin preguntar. Ya no eres un guerrero, Snake: eres un peón."
+    say "Liquid: Parar el lanzamiento, rescatar a los rehenes... todo era una tapadera. Al Pentágono le bastaba con que te acercases a nosotros: así cayeron el presidente de ArmsTech y Decoy Octopus."
+    say "Snake: ¿Quieres decir que...?"
+    say "Liquid: Te mandaron aquí para matarnos y recuperar Metal Gear intacto, con los cuerpos de los Soldados Genoma. Tú eres el que lleva FoxDie."
+    say "Snake: ¡FoxDie! ¿Naomi trabajaba para el Pentágono?"
+    say "Liquid: Eso creían ellos. Pero nuestro espía en el Pentágono dice que alteró el programa de FoxDie antes de la misión... y nadie sabe cómo ni por qué."
+    say "Snake: Por eso la han arrestado: para averiguarlo."
+    say "Liquid: Seguro. No sabía que la movía una venganza tan mezquina. Da igual: he añadido la vacuna a mis exigencias a la Casa Blanca."
+    say "Snake: ¿Hay vacuna?"
+    say "Liquid: Tiene que haberla, pero solo ella lo sabe. Aunque quizá ni haga falta: al presidente y a Octopus los mató FoxDie... pero Ocelot, tú y yo seguimos vivos."
+    say "Snake: ¿Un fallo del programa?"
+    say "Liquid: Puede. Pero si a ti no te ha matado, a mí tampoco me preocupa: tenemos los mismos genes."
+    say "Snake: Es verdad... somos..."
+    say "Liquid: Gemelos, unidos por unos genes malditos: Les Enfants Terribles. A ti te dieron los dominantes del viejo; a mí, los recesivos. Yo solo existo para que tú fueras el mejor."
+    say "Snake: El favorito, ¿eh?"
+    say "Liquid: ¡Exacto! Y yo, lo que sobró. ¿Sabes lo que es saberte un desecho desde el día en que naces? Como ese Mewtwo del laboratorio: la copia que nadie quería."
+    say "Snake: ..."
+    say "Liquid: Pero nuestro padre me eligió a mí."
+    say "Snake: Por eso estás obsesionado con Big Boss... Una forma retorcida de amor."
+    say "Liquid: ¿Amor? ¡Es odio! Siempre me dijo que yo era inferior. ¡Y tú me robaste la venganza al matarlo con tus propias manos! Acabaré lo que él empezó: lo superaré... ¡y lo destruiré!"
+    say "Snake: Eres igual que Naomi."
+    say "Liquid: Pero no como tú. Yo estoy orgulloso del destino que llevan mis genes."
+    move 36, [[:jump, 0, -1]]; wait 14                               # (salta a la cabina de REX)
+    script "MGScene.hide(36); pbSEPlay('Door exit')"; wait 20
+    script "pbSEPlay('MGS alert'); pbSEPlay('Elevator moving'); $game_screen.start_flash(Color.new(255, 80, 60, 120), 10); $game_screen.start_shake(4, 14, 9999); MGRumble.pulse(2500, 0.8)"   # (REX despierta)
+    say "Snake: ¡Mierda!"
+    say "Liquid: ¡Snake! Tu sangre será la primera que derrame esta arma. Considéralo un regalo de tu hermano. ¡Prueba el poder que nos llevará al siglo XXI!"
+    script "MGScene.recall(39)"; wait 10
+    move -1, [:through_on, [:jump, 0, -3]]; wait 6                  # (salta sobre REX, que empieza a subir)
+    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 16)"; wait 20
+    move -1, [:through_off]; script "$game_player.x_offset = 0"
     switch SW_REX_ARRIVED, true
-    transfer HANGAR_REX, 16, 18, 8
+    transfer HANGAR_REX, 16, 18, 8, fade: false                      # (en negro: alli, la subida)
   })
   # MGS1, caps. 22-23 (el guion en castellano y las llamadas de cd1_radio.txt, resumidos): en el rellano de la puerta, Snake se pone de
   # espaldas al cristal, bajo la puerta, y escucha a Liquid y Ocelot (la camara, dentro de la sala): el blanco nuevo, el FoxDie, Gurlukovich y

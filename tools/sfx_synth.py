@@ -6,8 +6,10 @@
   SE/MGS arrastre       un tiron de Snake arrastrado (la ropa contra el suelo: un roce sordo y aspero, sin golpe; evlib tugs)
   SE/MGS disparo        un disparo de pistola a lo lejos, con su eco en el campo nevado (la muerte de Sniper Wolf, fuera de plano)
   BGS/Cascada           el agua de una cascada que cae a un rio: el rumor grave del golpe, el siseo del chorro y salpicaduras (bucle)
+  BGS/MGS latido        el aviso grave de la terminal al activarse (dun, dun, dun...: golpes metalicos sordos, como una compuerta) (bucle)
+  BGS/MGS sirena        la alarma de la base: una sirena que sube y baja, con eco de nave grande (bucle)
 Los bucles (4 s) se cierran sin corte: lo periodico cabe entero en ellos y el ruido se funde con su principio.
-Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre, disparo, cascada)"""
+Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre, disparo, cascada, latido, sirena)"""
 import os, subprocess, sys, tempfile, wave
 import numpy as np
 
@@ -101,9 +103,32 @@ def waterfall(secs=4.25):
     x = rumble / np.abs(rumble).max() * 0.9 + hiss / np.abs(hiss).max() * 0.55 * swell + drops / np.abs(drops).max() * 0.25
     return loopable(x)
 
+def throb(secs=4.0):                                                                # (menos grave, el autor)
+    n = int(secs * SR); t = np.arange(2 * n) / SR                                # (el doble de largo: la cola de los ultimos golpes se suma
+    x = np.zeros(len(t))                                                          #   al principio, y el bucle no corta)
+    for k in np.arange(0, secs, 0.8):                                             # (un golpe cada 0,8 s: 5 en el bucle; largos, el autor)
+        tt = t - k; on = tt >= 0; e = np.where(on, np.exp(-np.maximum(tt, 0) * 2.6) * np.minimum(1, np.maximum(tt, 0) * 120), 0)
+        f0 = 124 * (1 + 0.15 * np.exp(-np.maximum(tt, 0) * 30))                    # (con un golpecito de tono al empezar)
+        sq = np.tanh(3 * np.sin(2 * np.pi * f0 * tt))                             # (grave y algo cuadrado: maquinaria)
+        x += e * (sq + 0.35 * np.sin(2 * np.pi * 2.01 * f0 * tt) + 0.12 * np.sin(2 * np.pi * 523 * tt) * np.exp(-np.maximum(tt, 0) * 18))
+    x = x[:n] + x[n:]
+    return lowpass(x, 1400) + 0.03 * lowpass(rng.standard_normal(n), 300)
+
+def siren(secs=4.0):
+    t = np.arange(int(secs * SR)) / SR
+    ph = (t % 1.0)                                                                # (un ciclo por segundo: sube y baja)
+    f = 560 + 420 * np.sin(np.pi * ph) ** 1.6
+    w = np.cumsum(2 * np.pi * f / SR)
+    tone = np.tanh(2.2 * np.sin(w)) + 0.3 * np.sin(2 * w)
+    x = lowpass(tone, 2600)
+    for d, g in ((0.11, 0.45), (0.23, 0.25), (0.37, 0.12)):                     # (el eco de la nave)
+        x = x + np.roll(x, int(d * SR)) * g
+    return x
+
 SOUNDS = {"tank_engine": (tank_engine, "game/Audio/BGS/MGS tank engine.ogg", 0.8), "hind_rotor": (hind_rotor, "game/Audio/BGS/MGS hind rotor.ogg", 0.8),
           "tank_cannon": (tank_cannon, "game/Audio/SE/MGS tank cannon.ogg", 0.95), "arrastre": (body_drag, "game/Audio/SE/MGS arrastre.ogg", 0.7),
-          "disparo": (gunshot, "game/Audio/SE/MGS disparo.ogg", 0.85), "cascada": (waterfall, "game/Audio/BGS/Cascada.ogg", 0.85)}
+          "disparo": (gunshot, "game/Audio/SE/MGS disparo.ogg", 0.85), "cascada": (waterfall, "game/Audio/BGS/Cascada.ogg", 0.85),
+          "latido": (throb, "game/Audio/BGS/MGS latido.ogg", 0.85), "sirena": (siren, "game/Audio/BGS/MGS sirena.ogg", 0.7)}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or SOUNDS):

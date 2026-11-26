@@ -77,7 +77,8 @@ module MGGasB2
   TONE = Tone.new(25, 71, -25, 160)                                   # verde amarillento, como el gas del laboratorio de MGS1 (referencias/mgs1_b2_filtro_gas.webp)
   module_function
 
-  def gas_at?(x, y)                                                    # (la casilla tiene gas)
+  def gas_at?(x, y)                                                    # (la casilla tiene gas; la sala de control, tras la tercera
+    return MGCtrlGas.gas_at?(x, y) if $game_map&.map_id == MGCtrlGas::MAP   #   terminal: pal.rb)
     c = $game_map && CLEAN[$game_map.map_id]
     !!c && c.none? { |x0, y0, x1, y1| x.between?(x0, x1) && y.between?(y0, y1) }
   end
@@ -86,7 +87,7 @@ module MGGasB2
     on = gas_at?($game_player.x, $game_player.y)
     return if on == @on
     first = @on.nil?; @on = on
-    $game_screen.start_tone_change(on ? TONE : Tone.new(0, 0, 0, 0), first ? 0 : 20) if on || !first
+    $game_screen.start_tone_change(on ? ($game_map.map_id == MGCtrlGas::MAP ? MGGas::TONE : TONE) : Tone.new(0, 0, 0, 0), first ? 0 : 20) if on || !first
   end
 end
 EventHandlers.add(:on_player_step_taken, :mg_gas_b2, proc { MGGasB2.update })

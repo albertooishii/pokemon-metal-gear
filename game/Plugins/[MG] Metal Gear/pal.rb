@@ -80,10 +80,12 @@ module MGPal
       if i < 2
         pbMessage(_INTL("Terminal: Código PAL número {1} confirmado. Esperando código PAL número {2}.", NUM[i], NUM[i + 1]))
         pbSEPlay("PC close"); pbMessage(_INTL("La terminal le devolvió la llave."))
-      else
+      else                                                                   # (al activarse, MGS1: el aviso grave de fondo y el mando
+        pbBGSPlay("MGS latido"); MGRumble.pulse(12_000, 0.5); $game_screen.start_shake(1, 20, 600)   #   vibrando, hasta la frase de Snake)
         pbMessage(_INTL("Terminal: Código PAL número tres confirmado. Acceso código PAL completo. Código detonador activado. Listo para lanzar."))
         $bag.remove(form)
         pbMessage(_INTL("Snake: ¡No! ¿¡Por qué!? ¡Pero si quería desactivarlo!"))
+        pbBGSFade(0.6); MGRumble.stop; $game_screen.start_shake(1, 20, 1)
       end
       $game_switches[SW_DONE[i]] = true; $game_map.need_refresh = true
       return
@@ -171,5 +173,44 @@ class Scene_Map
   def updateSpritesets(*args)
     __mg_paldrop_update_spritesets(*args)
     MGPalDrop.update
+  end
+end
+
+# La sala de control llena de gas, con Snake libre (MGS1, tras la tercera terminal; base_events.rb, ev 35): mientras su puerta esta cerrada
+# (SW_SHUT), el gas (el tono y el aire de MGO2, almacen.rb: con la mascara, no baja) y sus volutas por las rejillas. Snake llama a Otacon (el
+# codec del menu: pausa.rb) y, al rato de llamarle (o, si no, al rato de cerrarse), Otacon entra en el sistema y abre: el evento 35, por su
+# interruptor B. El aire dura mas que eso: no se ahoga
+module MGCtrlGas
+  MAP, SW_SHUT, EVENT = 128, 253, 35                                         # (SW_SHUT: la puerta, cerrada; tambien en la escena de antes, la
+  #                                                                            de la llave: por eso, solo tras la tercera terminal, MGPal::SW_DONE)
+  ROOM = [14, 19, 29, 27]                                                    # (el suelo de la sala: base_blocks.py, C_FLOOR)
+  VENTS = [[14, 22], [15, 22], [14, 23], [15, 23]] + (19..27).flat_map { |y| [[14, y], [29, y]] }   # (la rejilla de la entrada y las de los lados)
+  AFTER_CALL, AT_MOST = 12.0, 40.0                                           # (Otacon abre a los 12 s de llamarle, o a los 40 s)
+  module_function
+
+  def on? = $game_map&.map_id == MAP && $game_switches[SW_SHUT] && $game_switches[MGPal::SW_DONE[2]]
+  def gas_at?(x, y) = on? && x.between?(ROOM[0], ROOM[2]) && y.between?(ROOM[1], ROOM[3])
+  def called = (@called ||= System.uptime)                                   # (pausa.rb: tras su llamada)
+
+  def update
+    return (@t = @called = nil) if !on?
+    return if pbMapInterpreterRunning? || MGCodec.busy? || $game_temp.message_window_showing
+    now = System.uptime; @t ||= now
+    if (@puff || 0) < now                                                    # (las volutas de las rejillas)
+      @puff = now + 0.18; gx, gy = VENTS.sample
+      MGPuffs.add((gx * 32) + rand(4..28), (gy * 32) + rand(8..24), rise: 26, life: 2.2, drift: rand(-14..14), color: Color.new(150, 190, 110, 150))
+    end
+    return if now - @t < AT_MOST && !(@called && now - @called >= AFTER_CALL)
+    key = [MAP, EVENT, "B"]
+    return if $game_self_switches[key]
+    $game_self_switches[key] = true; $game_map.need_refresh = true
+  end
+end
+
+class Scene_Map
+  alias __mg_ctrl_gas_update_spritesets updateSpritesets unless method_defined?(:__mg_ctrl_gas_update_spritesets) || private_method_defined?(:__mg_ctrl_gas_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_ctrl_gas_update_spritesets(*args)
+    MGCtrlGas.update
   end
 end

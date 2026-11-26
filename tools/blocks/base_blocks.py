@@ -32,11 +32,19 @@ REX_IMG = np.asarray(Image.open(OUT + "rex_mapa.png").convert("RGBA"))
 REX_MEDIO = np.asarray(Image.open(OUT + "rex_mapa_medio.png").convert("RGBA"))
 REX_ARRIBA = np.asarray(Image.open(OUT + "rex_mapa_arriba.png").convert("RGBA"))
 VOID = np.array((11, 14, 18))                                                   # (lo oscuro de debajo de las pasarelas)
+def sym_axis(img):                                                              # (el eje de simetria del cuerpo de REX, en px de su dibujo: no es el
+    g = img[..., :3].mean(2) * (img[..., 3] > 0); h, w = g.shape               #   centro del lienzo, que el radar y el canon lo descompensan; el
+    band, xs = g[int(h * 0.1):int(h * 0.7)], np.arange(w)                      #   autor: "que este bien centrado")
+    def err(c2):
+        m = c2 - xs; ok = (m >= 0) & (m < w)
+        return np.abs(band[:, ok] - band[:, m[ok]]).mean()
+    return min(range(w - 40, w + 41), key=err) / 2
+AXES = {id(i): sym_axis(i) for i in (REX_IMG, REX_MEDIO, REX_ARRIBA)}
 def rex_into(dst, cx, y0, fade=None, clip=None, clip_x=None, img=None):
-    """REX en dst (el suelo RGB de un mapa, o una capa RGBA), centrado en cx (px) y con su borde de arriba en y0 (px); recortado al mapa.
+    """REX en dst (el suelo RGB de un mapa, o una capa RGBA), centrado en cx (px, su eje de simetria) y con su borde de arriba en y0 (px); recortado al mapa.
     fade (ya, yb): de ya a yb se pierde en lo oscuro (lo que baja a otro nivel); clip (ya, yb) y clip_x (xa, xb): ventana del mapa"""
     src_img = REX_IMG if img is None else img
-    h, w = src_img.shape[:2]; x0 = cx - w // 2
+    h, w = src_img.shape[:2]; x0 = cx - round(AXES.get(id(src_img), w / 2))   # (centrado por su eje de simetria)
     ya, yb = clip or (0, dst.shape[0])
     xa, xb = clip_x or (0, dst.shape[1])
     sy0, sx0 = max(0, ya - y0), max(0, xa - x0)

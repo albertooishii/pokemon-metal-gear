@@ -415,6 +415,15 @@ module MGPause
                "Liquid: ¡Veamos si tus Pokémon pueden hacerle un rasguño al arma definitiva!"],
       meiling: [["¡No te rindas, Snake! ¡Puedes hacerlo!"],
                 ["Por favor, Snake... prométeme que volverás con vida."]] }],
+    [-> { MGCtrlGas.on? }, {                                                   # (encerrado en la sala de control con el gas: MGS1, cap. 24)
+      otacon: ["¡Snake! ¡Han cerrado la sala de control y la están llenando de gas venenoso!",
+               "Y ese cristal es antibalas: no podrás romperlo con un arma normal.",
+               "Snake: ¿Puedes abrir el cierre de seguridad?",
+               "Lo intentaré. ¡Aguanta un momento!"],
+      campbell: ["¡Snake, salga de ahí como sea! Llame a Otacon: él conoce el sistema de seguridad de la base."],
+      miller: ["Liquid: ¿Qué tal se respira ahí dentro, hermano?"],
+      nastasha: ["Snake, ese gas es letal. Si tienes la máscara, póntela. Y pide ayuda a Otacon."],
+      meiling: ["¡Snake! ¡Tienes que salir de ahí! Otacon puede abrir la puerta desde el sistema de seguridad."] }],
     [-> { $game_switches[258] && !$game_switches[259] }, {
       otacon: ["Snake, Metal Gear ya está listo para lanzar. Si Liquid se mete en él, nadie podrá pararle. ¡Tienes que detenerle!",
                "La puerta de la Sala de Control ya está abierta. ¡Corre hacia abajo y busca a Liquid!"],
@@ -1420,7 +1429,7 @@ MenuHandlers.add(:pause_menu, :otacon, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     b = ($PokemonGlobal.mg_bags ||= {}); n = b[:otacon_talks]
-    if (l = MGPause.story_lines(:otacon)) then MGPause.say_lines(:otacon, l)
+    if (l = MGPause.story_lines(:otacon)) then MGPause.say_lines(:otacon, l); MGCtrlGas.called if MGCtrlGas.on?
     elsif n && n < OTACON_TALKS.size
       b[:otacon_talks] = n + 1
       MGPause.say_lines(:otacon, OTACON_TALKS[n].map { |t| _INTL(t) })

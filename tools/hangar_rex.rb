@@ -38,7 +38,7 @@ def hangar_rex_events
   # Escena 1: llegada con REX y combate (Gray Fox se sacrifica dentro de MGRex.midbattle, rex.rb)
   ev[20] = event(20, "Escena: REX", 0, 0, [
     page(trigger: 3, switch: SW_REX_ARRIVED, list: cmds {
-      script "$game_player.turn_up"; wait 15
+      script "$game_player.turn_up; MGRex.rise"; wait 15              # (llega subiendo con REX: MGRex.rise)
       say "Liquid: ¡Bienvenido al hangar principal, hermano! Contempla el arma definitiva: Metal Gear REX."
       say "Snake: No dejaré que la lances, Liquid. Todo ha acabado."
       say "Liquid: ¿De verdad crees eso? ¡Veamos si tus Pokémon pueden arañar siquiera su blindaje!"

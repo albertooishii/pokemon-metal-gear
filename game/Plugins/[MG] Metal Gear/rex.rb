@@ -12,6 +12,18 @@ module MGRex
   BACKDROP = "hangar_rex"                                           # (el del hangar de la batalla, fondo 1 + base_hangar_1)
   module_function
 
+  # la llegada al hangar (MGS1): REX sube en su plataforma desde la base con Snake a sus pies (la escena de la base lo deja en negro:
+  # base_events.rb, ev 37). Del negro, temblando, REX (su evento) y Snake suben desde abajo, frenando, y al llegar arriba, el golpe
+  def rise(id = 12, secs = 3.2, from = 160)
+    who = [$game_map.events[id], $game_player].compact
+    who.each { |c| c.y_offset = from }
+    pbSEPlay("Elevator moving"); $game_screen.start_shake(2, 12, (secs * 40).round)
+    $game_screen.start_tone_change(Tone.new(0, 0, 0, 0), (secs * 16).round)
+    MGLab.tween(secs) { |k| who.each { |c| c.y_offset = (from * ((1 - k)**2)).round } }
+    who.each { |c| c.y_offset = 0 }
+    pbSEStop; pbSEPlay("Elevator end"); $game_screen.start_shake(5, 14, 12); MGRumble.pulse(400, 0.9)
+  end
+
   def battle
     MGMachineBoss.start(:REX, LEVEL, HP_LEVEL, backdrop: BACKDROP, bgm: "Combate jefe",
                         intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex) == 1

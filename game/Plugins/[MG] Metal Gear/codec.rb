@@ -98,7 +98,7 @@ module MGCodec
     name = text.to_s[/\A\s*(?:\\\w+(?:\[[^\]]*\])?)*\s*([^:]{1,12}):/, 1]
     return if !name
     @speaker = (name.strip == "Snake" || name.strip == $player&.name) ? :snake : (SPEAKERS[name.strip] || @speaker)
-    face(@speaker) if @speaker && @speaker != :snake && !@jam && !@who.to_s.start_with?(@speaker.to_s)   # varios interlocutores: cambia el retrato
+    face(@speaker) if @speaker && @speaker != :snake && !@jam && !@hold && !@who.to_s.start_with?(@speaker.to_s)   # varios interlocutores: cambia el retrato
   end                                                                       # (:meryl_mask sigue siendo Meryl)
 
   # primer plano (MGS1: Otacon, desesperado, al avisar de los soldados con camuflaje del ascensor de la Torre B): el retrato de la izquierda,
@@ -133,6 +133,19 @@ module MGCodec
     @jam_bmp&.dispose; @jam_bmp = nil
     @jam_bmp = Bitmap.new(SCAN_W, SCAN_H) if on
     @sprites[:left].bitmap = on ? @jam_bmp : portrait(@who)
+  end
+
+  # el retrato de la izquierda se queda aunque hable otro (MGS1: el Coronel irrumpe en la frecuencia de Miller); hold(false), como siempre
+  def hold(on = true) = (@hold = on)
+
+  # de una cara a otra entre interferencias (MGS1: Miller pasa a ser Liquid, "...migo, querido hermano")
+  def morph(who, secs = 1.4)
+    jam; t0 = System.uptime
+    while (k = System.uptime - t0) < secs
+      @who = who if k >= secs / 2                                        # (a media interferencia, la otra cara)
+      Graphics.update; Input.update; pbUpdateSceneMap
+    end
+    @who = who; jam(false); @hold = false
   end
 
   def jam_frame
@@ -179,7 +192,7 @@ module MGCodec
     @hidden = false
     @sprites.each_value { |s| s.bitmap.dispose if s.bitmap && [:freq, :bars].include?(@sprites.key(s)); s.dispose }
     @scan&.dispose; @scan = nil; @noise&.dispose; @noise = nil; @closeup_bmp&.dispose; @closeup_bmp = @closeup = nil
-    @jam_bmp&.dispose; @jam_bmp = nil; @jam = false
+    @jam_bmp&.dispose; @jam_bmp = nil; @jam = false; @hold = false
     @vp.dispose; @sprites = nil; @vp = nil
   end
 end
