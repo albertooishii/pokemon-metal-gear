@@ -229,6 +229,7 @@ def base_arriba_events
   gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'C']]"
   ev[36] = event(36, "Liquid", cx, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
   ev[39] = event(39, "Pokémon", 0, 0, [page(through: true)])          # (el de Snake, en la escena)
+  ev[40] = event(40, "Mewtwo", 0, 0, [page(through: true)])           # (el de Liquid, en la escena)
   tip_y = 11                                                         # (el borde de la pasarela de delante de la sala: base_blocks.py; sube
   #                                                                    recto por su columna, y Liquid, aun fuera de la pantalla, se pone en ella)
   ev[37] = zone_call(37, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)", cmds {
@@ -254,14 +255,17 @@ def base_arriba_events
     say "Snake: Es verdad... somos..."
     say "Liquid: Gemelos, unidos por unos genes malditos: Les Enfants Terribles. A ti te dieron los dominantes del viejo; a mí, los recesivos. Yo solo existo para que tú fueras el mejor."
     say "Snake: El favorito, ¿eh?"
-    say "Liquid: ¡Exacto! Y yo, lo que sobró. ¿Sabes lo que es saberte un desecho desde el día en que naces? Como ese Mewtwo del laboratorio: la copia que nadie quería."
+    say "Liquid: ¡Exacto! Y yo, lo que sobró. ¿Sabes lo que es saberte un desecho desde el día en que naces?"
+    script "MGScene.send_out(40, 'Followers/MEWTWO', $game_player.x, #{cy + 1}, 2); Pokemon.play_cry(:MEWTWO)"; wait 20   # (lo saca: delante de el, en la
+    say "Liquid: Como este Mewtwo del laboratorio: la copia que nadie quería. Él y yo nos entendemos."                       #   cabeza de REX)
     say "Snake: ..."
     say "Liquid: Pero nuestro padre me eligió a mí."
     say "Snake: Por eso estás obsesionado con Big Boss... Una forma retorcida de amor."
     say "Liquid: ¿Amor? ¡Es odio! Siempre me dijo que yo era inferior. ¡Y tú me robaste la venganza al matarlo con tus propias manos! Acabaré lo que él empezó: lo superaré... ¡y lo destruiré!"
     say "Snake: Eres igual que Naomi."
     say "Liquid: Pero no como tú. Yo estoy orgulloso del destino que llevan mis genes."
-    move 36, [[:jump, 0, -1]]; wait 14                               # (salta a la cabina de REX)
+    script "MGScene.recall(40)"; wait 10                              # (lo guarda y salta a la cabina de REX)
+    move 36, [[:jump, 0, -1]]; wait 14
     script "MGScene.hide(36); pbSEPlay('Door exit')"; wait 20
     script "pbSEPlay('MGS alert'); pbSEPlay('Elevator moving'); $game_screen.start_flash(Color.new(255, 80, 60, 120), 10); $game_screen.start_shake(4, 14, 9999); MGRumble.pulse(2500, 0.8)"   # (REX despierta)
     say "Snake: ¡Mierda!"
