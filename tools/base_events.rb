@@ -197,13 +197,12 @@ def base_arriba_events
     say "Miller: El plan del Pentágono para usarle funcionó... en la sala de torturas. Usted es el único que no sabe nada, Snake. Pobre imbécil."
     say "Snake: ¡¿Pero quién es usted?!"
     say "Miller: Se lo contaré todo si viene a donde estoy. Estoy muy cerca de usted."
-    script "MGCodec.hold"                                            # (el Coronel irrumpe: en el monitor sigue Miller)
     say "Campbell: ¡Snake, ese no es Máster Miller!"
     say "Miller: Campbell... llega usted tarde."
     say "Campbell: Han encontrado el cadáver de Máster en su casa: llevaba muerto al menos tres días. Me cortaron el enlace con él... y Mei Ling dice que la señal sale de dentro de la base."
     say "Snake: Entonces, ¿quién es?"
     say "Campbell: Snake, ha estado hablando con..."
-    script "MGCodec.morph(:liquid)"                                  # (la cara de Miller pasa a la de Liquid, entre interferencias)
+    script "MGCodec.morph(:liquid, from: :miller)"                   # (vuelve la cara de Miller y pasa a la de Liquid, entre interferencias)
     say "Liquid: ...migo, querido hermano."
     say "Snake: Liquid..."
     say "Liquid: Nos has sido muy útil. ¡Ahora puedes morir!"
