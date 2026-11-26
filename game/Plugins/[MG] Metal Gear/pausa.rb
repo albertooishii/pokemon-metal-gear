@@ -425,8 +425,7 @@ module MGPause
       nastasha: ["Snake, ese gas es letal. Si tienes la máscara, póntela. Y pide ayuda a Otacon."],
       meiling: ["¡Snake! ¡Tienes que salir de ahí! Otacon puede abrir la puerta desde el sistema de seguridad."] }],
     [-> { $game_switches[258] && !$game_switches[259] }, {
-      otacon: ["Snake, Metal Gear ya está listo para lanzar. Si Liquid se mete en él, nadie podrá pararle. ¡Tienes que detenerle!",
-               "Liquid está ahí mismo, sobre la cabeza de Metal Gear. ¡Sube por la pasarela de delante de la sala de control!"],
+      otacon: ["¿Qué estás haciendo? La puerta está abierta, Snake. ¡Rápido, busca a Liquid!"],   # (captura del autor: codec_llamadas/sala_control)
       campbell: ["Snake, lo siento... No supe ver que Máster no era él. ¡No se quede ahí quieto! Persiga a Liquid antes de que lance la cabeza nuclear."],
       miller: ["Liquid: Ven a buscarme, hermano. Estoy muy cerca."],
       nastasha: ["Snake, ¿qué estás haciendo? ¡Busca a Liquid!"],
