@@ -2,10 +2,9 @@
 # Pokemon Metal Gear: el combate contra Metal Gear REX (MGS1, cap. 23). Un jefe maquina (jefe_maquina.rb): la especie REX de tools/pbs.rb,
 # su sprite, tools/rex_combate.py; 3 de tus Pokemon contra el. Por su cuenta usa el canon de
 # railes (Electrocanon), los misiles (Bomba Iman), los pisotones (Terremoto) y los canones de la cabina (Foco Resplandor).
-# Las fases del guion: a media vida aparece Gray Fox y parte el radar; REX se queda ciego y Liquid abre la cabina para ver (MGS1: "sin el
-# radar esta completamente ciego"), y desde ahi pega mas fuerte pero falla mas (Ataque y Ataque Especial +1, Precision -1). A un cuarto de vida,
-# REX aplasta a Gray Fox (sus ultimas palabras, resumidas del guion). Sin ayudas: el texto cuenta lo que pasa, no que hacer.
-#   MGRex.battle -> true si se gana (el evento de la batalla, con su escena: la sala del hangar, por hacer)
+# Antes del combate, en el mapa, Gray Fox pelea solo contra REX y muere aplastado (fox_*, vulcan, laser, stomp: la escena del hangar,
+# tools/hangar_rex.rb); despues, tus tres Pokemon contra REX, sin fases (nadie le rompe el radar: el autor). Sin ayudas.
+#   MGRex.battle -> true si se gana
 #===============================================================================
 module MGRex
   LEVEL, HP_LEVEL = 46, 4
@@ -56,6 +55,49 @@ module MGRex
     MGCam.back(1.0)
   end
 
+  # la pelea de Gray Fox contra REX (MGS1, cap. 24), antes de tu combate: el Ninja (el evento FOX) salta de aqui para alla intentando
+  # cortarlo, con los sonidos de su minijuego (ninja.rb), y REX le dispara: rafagas del Vulcan (polvo y traqueteo) y el laser (destello
+  # rojo). Al final REX lo aplasta con la pata: sin dibujo nuevo, REX se alza y pisa con temblor y destello, y el Ninja desaparece debajo
+  FOX = 13
+  def fox = $game_map.events[FOX]
+
+  def fox_leap(x, y, top: false)                                       # salto hasta (x, y); top: por encima de REX (sobre su cuerpo)
+    e = fox; e.through = true; e.instance_variable_set(:@always_on_top, top)
+    pbSEPlay("Player jump"); e.jump(x - e.x, y - e.y); t0 = System.uptime
+    (Graphics.update; Input.update; pbUpdateSceneMap) while e.jumping? && System.uptime - t0 < 3
+    (e.instance_variable_set(:@jump_timer, nil); e.moveto(x, y)) if e.jumping?   # (por si el motor no lo actualiza: aterriza igual)
+    pbSEPlay("Player fall")
+  end
+
+  def fox_slash = (pbSEPlay("Vs sword"); $game_screen.start_flash(Color.new(255, 255, 255, 140), 6); pbWait(0.25))
+
+  def vulcan(x, y, n = 8)                                              # una rafaga del Vulcan: impactos alrededor de (x, y)
+    n.times do
+      MGPuffs.add((x * 32) + rand(-40..56), (y * 32) + rand(-24..40), rise: 14, life: 0.9, drift: rand(-10..10), color: Color.new(170, 170, 160, 190))
+      pbSEPlay("PRSFX- Barrage", 70, rand(110..130)); $game_screen.start_shake(2, 20, 4); pbWait(0.07)
+    end
+  end
+
+  def laser(x, y) = (pbSEPlay("PRSFX- Hyperspace Fury1", 80); $game_screen.start_flash(Color.new(255, 60, 40, 180), 10); vulcan(x, y, 3))
+
+  def stomp(crush: false)                                              # REX se alza y pisa; crush: el Ninja, debajo
+    r = $game_map.events[12]
+    MGLab.tween(0.5) { |k| r.y_offset = -(14 * Math.sin(k * Math::PI / 2)).round }
+    MGLab.tween(0.12) { |k| r.y_offset = -(14 * (1 - k)).round }; r.y_offset = 0
+    pbSEPlay("PRSFX- Earthquake", 90); $game_screen.start_shake(9, 20, 16); MGRumble.pulse(500, 1.0)
+    (fox.transparent = true; $game_screen.start_flash(Color.new(255, 255, 255, 220), 12)) if crush
+    pbWait(0.4)
+  end
+
+  def blow_up                                                          # vencido: estalla por varios sitios (y luego, su sprite destrozado)
+    6.times do |i|
+      x, y = rand(10..22), rand(8..16)
+      pbSEPlay("Explosion", 90, rand(85..110)); $game_screen.start_flash(Color.new(255, 220, 160, 170), 8); $game_screen.start_shake(6, 18, 10)
+      8.times { MGPuffs.add((x * 32) + rand(-30..30), (y * 32) + rand(-20..20), rise: 30, life: 1.6, drift: rand(-16..16), color: Color.new(90, 86, 80, 200)) }
+      pbWait(i.even? ? 0.35 : 0.5)
+    end
+  end
+
   def battle
     MGMachineBoss.start(:REX, LEVEL, HP_LEVEL, backdrop: BACKDROP, bgm: "Combate jefe",
                         intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex) == 1
@@ -89,33 +131,8 @@ module MGRex
   def say(battle, text) = battle.pbDisplayPaused(text)
 
   def midbattle(battle, trigger)
-    rex = MGMachineBoss.boss(battle, :REX) or return
-    st = MGMachineBoss.state(battle, :@mg_rex)
-    case trigger
-    when "RoundStartCommand_1_foe"
-      battle.disablePokeBalls = true
-    when "TurnStart_foe"
-      return if rex.fainted?
-      if !st[:fox_down] && st[:blind] && rex.hp <= rex.totalhp / 4         # (MGS1: REX arrincona a Gray Fox contra la pared y lo aplasta)
-        st[:fox_down] = true
-        say(battle, _INTL("¡Metal Gear REX arrincona a Gray Fox contra la pared y lo aplasta con su pata!"))
-        say(battle, _INTL("Ninja: Snake... no somos herramientas de nadie. Luchamos... y vivimos a nuestra manera."))
-        say(battle, _INTL("Ninja: Dile a Naomi... que se olvide de mí. Que viva su vida..."))
-        say(battle, _INTL("Snake: ¡¡Fox!!"))
-        return
-      end
-      return if st[:blind] || rex.hp > rex.totalhp / 2
-      st[:blind] = true
-      say(battle, _INTL("¡Un ninja salta desde el saliente del muro! ¡Es Gray Fox!"))
-      say(battle, _INTL("Ninja: Snake, el radar es sus ojos. ¡Yo me encargo!"))
-      battle.pbCommonAnimation("StatDown", rex)
-      say(battle, _INTL("¡Gray Fox parte el radar de Metal Gear REX en pedazos!"))
-      say(battle, _INTL("Sin el radar, REX está ciego: Liquid abre la cabina para ver con sus propios ojos."))
-      rex.stages[:ATTACK] = [rex.stages[:ATTACK] + 1, 6].min
-      rex.stages[:SPECIAL_ATTACK] = [rex.stages[:SPECIAL_ATTACK] + 1, 6].min
-      rex.stages[:ACCURACY] = [rex.stages[:ACCURACY] - 1, -6].max
-      say(battle, _INTL("¡REX pega más fuerte, pero ya no apunta tan bien!"))
-    end
+    MGMachineBoss.boss(battle, :REX) or return
+    battle.disablePokeBalls = true if trigger == "RoundStartCommand_1_foe"
   end
 end
 MidbattleHandlers.add(:midbattle_scripts, :mg_rex, proc { |battle, _idx, _target, trigger| MGRex.midbattle(battle, trigger) })
