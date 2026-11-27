@@ -5,8 +5,9 @@
 # desplazado 40 px o mas hacia arriba con offset(): los Pokemon de los tanques del laboratorio secreto; su sombra caia en el suelo de delante).
 #===============================================================================
 module MGShadows
-  CASTERS = /^(snake|genome|baker|otacon|meryl|anderson|johnny|raven|ocelot|ninja|mantis|liquid|trainer|NPC|girl|boy|Followers)/i   # (personajes; y los objetos que lanza Mantis, mantis_objetos)
+  CASTERS = /^(snake|genome|baker|otacon|meryl|anderson|johnny|raven|ocelot|ninja|mantis|liquid|trainer|NPC|girl|boy|Followers|\$trineo)/i   # (personajes; y los objetos que lanza Mantis, mantis_objetos)
   STAND = ["sombra_suelo", 0, -4]                                 # (la imagen y su centro, desde los pies)
+  SPECIAL = { "$trineo" => ["sombra_trineo", 0, -88] }            # (el trineo del final: bajo sus patines; MGSled la lleva igual al bajar)
   PRONE = { 2 => ["sombra_tumbado_largo", 0, -26], 8 => ["sombra_tumbado_largo", 0, -28], 4 => ["sombra_tumbado_lado", 2, -9], 6 => ["sombra_tumbado_lado", -2, -9] }
   module_function
 
@@ -24,7 +25,7 @@ module MGShadows
       s.visible = ch.character_name =~ CASTERS && !(ch.is_a?(Game_Event) && (ch.name == "Charco" || ch.y_offset.to_i <= -40)) && spr.visible && !ch.transparent && ch.bush_depth == 0 && spr.opacity > 0 && !MGBehind.covered?(ch) &&
                   !ch.instance_variable_get(:@always_on_top) ? true : false   # (ni lo que va por encima de todo: los Pokemon cuervo posados sobre Raven)
       next if !s.visible
-      shape = ch.character_name.include?("crouch") ? PRONE[ch.direction] : STAND
+      shape = SPECIAL[ch.character_name] || (ch.character_name.include?("crouch") ? PRONE[ch.direction] : STAND)
       if !shape.equal?(@shape[ch.object_id])                         # (al tumbarse o al girarse)
         @shape[ch.object_id] = shape
         s.bitmap = RPG::Cache.picture(shape[0]); s.ox = s.bitmap.width / 2; s.oy = s.bitmap.height / 2

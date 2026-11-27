@@ -165,8 +165,8 @@ def escape_salida_events
       # suben: cada uno por su lado del trineo, de un salto, a su asiento; y arranca hacia abajo
       script "MGScene.path_to($game_player, #{sx - 2}, #{sy - 3}); $game_player.turn_right"
       script "MGScene.path_to(4, #{sx + 2}, #{sy - 3}); $game_map.events[4].turn_left"
-      script "MGRex.leap($game_player, #{sx}, #{sy - 3}, top: true); MGRex.leap($game_map.events[4], #{sx}, #{sy - 3}, top: true)"
-      script "[4, 12, 13, 14].each { |i| MGScene.hide(i) }; MGSled.mount(#{sx}, #{sy}, [$game_player.character_name, $game_switches[#{SW_SUBMIT}] ? 'otacon' : 'meryl_chaleco'])"
+      script "MGSled.mount(#{sx}, #{sy}, [$game_player.character_name, $game_map.events[4].character_name], from: [$game_player, $game_map.events[4]]); [4, 12, 13, 14].each { |i| MGScene.hide(i) }"
+      script "MGSled.board"
       wait 20
       script "Pokemon.play_cry(:SAWSBUCK)"; wait 20
       script "MGSled.go; MGCredits.play(!$game_switches[#{SW_SUBMIT}], over: ->(dt) { MGSled.update(dt) })"

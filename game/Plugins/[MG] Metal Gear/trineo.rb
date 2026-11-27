@@ -20,29 +20,42 @@ module MGSled
   GROOVE = [[88, 104, 134, 190], [124, 140, 168, 150], [236, 242, 250, 170]] # (el surco, de 2 en 2 px y con los colores de las huellas en
   #                                                                       la nieve, tools/huellas.py: la pared en sombra, el fondo y el borde con luz)
   SPEED, RIDE_DY = 3.0, 3                                                # (casillas por segundo; Snake, invisible, en medio del trineo: la camara)
+  SHADOW_Y = 88                                                          # (el centro de su sombra, sombra_trineo, desde su base: bajo sus patines;
+  #                                                                       la misma que le pone sombras.rb mientras espera)
+  HOP, HOP_ARC = 0.45, 26                                                # (el salto de cada uno a su asiento: segundos y altura del arco, px)
+  TRAIL_MORE = 8                                                         # (los surcos, unas filas mas alla del borde del mapa: el trineo lo cruza
+  #                                                                       antes de que Essentials pase al de al lado)
   module_function
 
-  # sube a los que van (charsets) al trineo que esta en la casilla x, y (la de la punta de sus varas)
-  def mount(x, y, riders)
+  # sube a los que van (charsets) al trineo que esta en la casilla x, y (la de la punta de sus varas); from: los personajes que suben (el
+  # jugador y su acompanante), de pie junto a el: sus sprites salen de donde estan y saltan a sus asientos con board
+  def mount(x, y, riders, from: nil)
     clear; @x, @y = x.to_f, y.to_f; @t = 0.0; @moving = false; vp = Spriteset_Map.viewport
     sb = RPG::Cache.character("$trineo", 0); @fw, @fh = sb.width / 4, sb.height / 4
     spr = ->(b, rect, ox, oy, z) { Sprite.new(vp).tap { |s| s.bitmap = b; s.src_rect = rect; s.ox, s.oy, s.z = ox, oy, z } }
+    shadow = ->(name, z) { b = RPG::Cache.picture(name); spr.(b, Rect.new(0, 0, b.width, b.height), b.width / 2, b.height / 2, z) }
     @sled = spr.(sb, Rect.new(0, 0, @fw, @fh), @fw / 2, @fh, 3000)
     @riders = riders.each_with_index.map do |name, i|
       cb = RPG::Cache.character(name, 0); cw, ch = cb.width / 4, cb.height / 4
-      [spr.(cb, Rect.new(0, 0, cw, ch), cw / 2, ch, 3002 - i), SEATS[i]]
+      c = from&.[](i)
+      st = c && { k: 0.0, at: [c.screen_x, c.screen_y], row: { 2 => 0, 4 => 1, 6 => 2, 8 => 3 }[c.direction] }   # (de pie donde estaba)
+      sp = spr.(cb, Rect.new(0, (st ? st[:row] : 0) * ch, cw, ch), cw / 2, ch, 3002 - i)
+      [sp, SEATS[i], st, shadow.("sombra_suelo", 2997)]
     end
+    @shadow = shadow.("sombra_trineo", 2999)
     db = RPG::Cache.character("Followers/SAWSBUCK_3", 0); @dw, @dh = db.width / 4, db.height / 4
-    @deer = [-DEER_DX, DEER_DX].map { |dx| [spr.(db, Rect.new(0, 0, @dw, @dh), @dw / 2, @dh, 3003), dx] }
+    @deer = [-DEER_DX, DEER_DX].map { |dx| [spr.(db, Rect.new(0, 0, @dw, @dh), @dw / 2, @dh, 3003), dx, shadow.("sombra_suelo", 2998)] }
     $game_player.transparent = true
     @trails = []; new_trail; @last = nil
+    place
+    @riders.each { |r| r[2][:at] = [r[2][:at][0] - @sled.x, r[2][:at][1] - @sled.y] if r[2] }   # (de pie, respecto al trineo)
     place
   end
 
   # los surcos que va dejando: un dibujo del tamano del mapa (encima del suelo, debajo de lo demas); el del mapa de antes se queda donde
   # estaba (al pasar a la ladera, su origen sube SALIDA_H filas)
   def new_trail
-    b = Bitmap.new($game_map.width * 32, $game_map.height * 32)
+    b = Bitmap.new($game_map.width * 32, ($game_map.height + TRAIL_MORE) * 32)
     @trails << [Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = b; s.z = 1 }, 0]
   end
 
@@ -58,6 +71,20 @@ module MGSled
   end
 
   def go = (@moving = true)                                              # arranca hacia abajo
+
+  def board                                                              # suben de un salto, uno detras de otro, y miran hacia delante
+    @riders.each do |s, _, st|
+      next if !st
+      pbSEPlay("Player jump"); t0 = System.uptime
+      loop do
+        st[:k] = [(System.uptime - t0) / HOP, 1.0].min
+        Graphics.update; Input.update; pbUpdateSceneMap; place
+        break if st[:k] >= 1
+      end
+      pbSEPlay("Player fall"); s.src_rect.y = 0
+      @riders.find { |r| r[0] == s }[2] = nil; place; pbWait(0.15)
+    end
+  end
 
   def update(dt)
     return if !@sled
@@ -101,18 +128,29 @@ module MGSled
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
     cx, by = (@x * 32) + 16 - ox, ((@y + 1) * 32) - oy                   # (el centro y la base del trineo, en pantalla)
     cx, by = Graphics.width / 2, m7_base if @m7                         # (en el modo 7, abajo en el centro)
+    cx, by = cx.round, by.round                                          # (en px enteros: entre dos px, mkxp-z los emborrona)
     zy = @m7 ? m7_squash : 1.0                                           # (en el modo 7, el trineo algo aplastado; los que van, igual)
     @sled.x, @sled.y, @sled.zoom_y = cx, by, zy
-    @riders.each { |s, (dx, dy)| s.x, s.y = cx + dx, (by - ((@fh - dy) * zy)).round }
-    @deer.each { |s, dx| s.x, s.y = cx + dx, by + DEER_DY }
+    @shadow.x, @shadow.y, @shadow.zoom_y = cx, (by - (SHADOW_Y * zy)).round, zy
+    @riders.each do |s, (dx, dy), st, sh|
+      tx, ty = cx + dx, (by - ((@fh - dy) * zy)).round                   # (su asiento)
+      if st                                                              # (de pie junto al trineo o saltando a el: el arco, y su
+        k = st[:k]; fx, fy = cx + st[:at][0], by + st[:at][1]            #   sombra por el suelo, que se pierde bajo el trineo)
+        s.x, s.y = (fx + ((tx - fx) * k)).round, (fy + ((ty - fy) * k) - (HOP_ARC * 4 * k * (1 - k))).round
+        sh.x, sh.y, sh.opacity, sh.visible = (fx + ((tx - fx) * k)).round, (fy + ((ty - fy) * k)).round - 4, 255 * (1 - k), true
+      else
+        s.x, s.y = tx, ty; sh.visible = false
+      end
+    end
+    @deer.each { |s, dx, sh| s.x, s.y = cx + dx, by + DEER_DY; sh.x, sh.y = cx + dx, by + DEER_DY - 4 }
     @trails.each { |s, oy0| s.x, s.y = -ox, oy0 - oy }
   end
 
   def clear
     m7_clear
     (@trails || []).each { |s, _| s.bitmap.dispose; s.dispose }
-    [@sled, *(@riders || []).map(&:first), *(@deer || []).map(&:first)].compact.each(&:dispose)
-    @sled = nil; @riders = @deer = @trails = nil
+    [@sled, @shadow, *(@riders || []).flat_map { |r| [r[0], r[3]] }, *(@deer || []).flat_map { |d| [d[0], d[2]] }].compact.each(&:dispose)
+    @sled = @shadow = nil; @riders = @deer = @trails = nil
   end
 
   #-----------------------------------------------------------------------------
