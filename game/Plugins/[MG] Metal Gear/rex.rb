@@ -59,8 +59,9 @@ module MGRex
   # a ras de la punta de la pasarela de en medio y, al empezar, arranca los brazos de las dos L (arms). El mapa pasa a como queda (las
   # baldosas del interruptor sw, MGTiles: sin REX y con las L rotas) y lo de delante (rex_delante; luego, rex_delante_rota) tapa lo que aun
   # sube por debajo de las pasarelas. plat, la plataforma arriba del todo, y shift (cuanto sube), en px del mapa: de base_blocks.py.
-  # Tiembla sin parar mientras espera a Snake, que salta a la plataforma; luego, rise_base_go
-  def rise_base(sw, plat, shift, arms, secs = 4.5)
+  # No se para: Snake salta a la plataforma cuando pasa a ras y sigue subiendo con el hasta el blanco
+  JUMP_SECS = 0.45                                                       # (lo que tarda Snake en saltar dos casillas)
+  def rise_base(sw, plat, shift, arms, secs = 5.5, over = 200)
     vp = Spriteset_Map.viewport
     mk = ->(name, z) { Sprite.new(vp).tap { |s| s.bitmap = RPG::Cache.picture(name); s.z = z } }
     @base = [mk.("rex_plataforma_base", 1), mk.("rex_arriba", 2), mk.("rex_delante", 3)]
@@ -82,21 +83,25 @@ module MGRex
       MGPuffs.add((x * 32) + rand(4..28), (y * 32) + rand(4..28), rise: 16, life: 1.3, drift: rand(-16..16), color: Color.new(150, 152, 146, 210))
     end
     pbWait(0.4)
+    pl, total = $game_player, shift + over
+    ease = ->(k) { k * (1 + k) / 2 }                                        # (arranca y va cada vez mas deprisa: no frena ni se para nunca)
+    k_flush = (0..1000).map { |i| i / 1000.0 }.find { |k| total * ease.(k) >= shift }
+    jumped = land = white = nil
     MGLab.tween(secs) do |k|
-      @lift = (shift * k * (2 - k)).round                                # (arranca de golpe y frena al llegar: no se para, espera a Snake)
+      @lift = (total * ease.(k)).round
+      if !jumped && k * secs >= (k_flush * secs) - JUMP_SECS                # (salta para caer justo cuando pasa a ras)
+        jumped = true; pl.through = true; pl.turn_up; pbSEPlay("Player jump"); pl.jump(0, -2)
+      end
+      land ||= @lift if jumped && !pl.jumping?
+      pl.y_offset = -(@lift - land) if land                                 # (ya en la plataforma: sube con ella)
+      if !white && @lift >= shift                                           # (por encima de las pasarelas: sin lo de delante; y a blanco)
+        white = true; @base[2].visible = false
+        $game_screen.start_tone_change(Tone.new(255, 255, 255, 0), ((1 - k) * secs * 20).round)
+      end
       @base_place.call
     end
-  end
-
-  # con Snake ya en la plataforma, sigue subiendo con el (ya por encima de las pasarelas: sin lo de delante) hasta el blanco
-  def rise_base_go(secs = 1.8, px = 160)
-    pl, from = $game_player, @lift; @base[2].visible = false
-    $game_screen.start_tone_change(Tone.new(255, 255, 255, 0), (secs * 30).round)
-    MGLab.tween(secs) do |k|
-      d = (px * k * k).round; @lift = from + d; pl.y_offset = -d          # (cada vez mas deprisa)
-      @base_place.call
-    end
-    @base.each(&:dispose); @base = @base_place = nil; pl.y_offset = 0
+    pbWait(0.2)
+    @base.each(&:dispose); @base = @base_place = nil; pl.y_offset = 0; pl.through = false
     $game_screen.start_shake(1, 1, 1); MGRumble.stop                      # (para el temblor: con fuerza 0, el motor divide por cero)
   end
 

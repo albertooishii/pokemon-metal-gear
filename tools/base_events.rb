@@ -276,10 +276,7 @@ def base_arriba_events
     say "Liquid: ¡Snake! Tu sangre será la primera que derrame esta arma. Considéralo un regalo de tu hermano. ¡Prueba el poder que nos llevará al siglo XXI!"
     script "MGScene.recall(39)"; wait 10                              # (REX empieza a subir: Snake guarda a su Pokemon)
     script "MGCam.look(#{cx + 1}, 6, 0.8)"; wait 4
-    script "MGRex.rise_base(#{SW_REX_ARRIVED}, #{rise["plat"]}, #{rise["shift"]}, #{rise["arms"]})"   # (sube entero con su plataforma y rompe las L)
-    move -1, [:through_on, [:jump, 0, -2]]; wait 24                 # (Snake salta a la plataforma, ya a ras)
-    script "MGRex.rise_base_go"                                      # (y sigue subiendo con el, hasta el blanco)
-    move -1, [:through_off]
+    script "MGRex.rise_base(#{SW_REX_ARRIVED}, #{rise["plat"]}, #{rise["shift"]}, #{rise["arms"]})"   # (sube entero con su plataforma, rompe las L y Snake salta a ella al pasar: hasta el blanco)
     switch SW_REX_ARRIVED, true
     transfer HANGAR_REX, 16, 18, 8, fade: false                      # (en blanco: alli, la subida)
   })
