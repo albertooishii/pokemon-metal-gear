@@ -40,7 +40,12 @@ def hangar_rex_events
   # tools/escape.rb); si se rindio, ha muerto (el final con Otacon)
   mx, my = 20, 26                                                     # (siempre ahi, pero abajo, fuera de la camara de las escenas: con Snake
                                                                        #   en la llegada se ve hasta la fila 24; se la ve cuando Liquid la señala)
+  bomb = 26                                                          # la bomba con temporizador de al lado (MGS1, cap. 25: solo si Meryl
+  #                                                                    vive; Liquid la activa y Snake la desactiva al llegar, sin limite de tiempo)
   meryl_alive = proc {
+    se "Anim/PRSFX- Lock On"; wait 8                                       # (Snake desactiva el temporizador y la desata)
+    say "Snake desactiva el temporizador de la bomba."
+    script "$game_self_switches[[#{HANGAR_REX}, #{bomb}, 'B']] = true; $game_map.need_refresh = true"; wait 10
     script "MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2)"; wait 20
     say "Snake: ¿Meryl?"
     say "Meryl: Snake... ¿eres tú? ¡Estás vivo! Menos mal..."
@@ -64,6 +69,8 @@ def hangar_rex_events
     script "MGCodec.close"
     switch SW_HANGAR_EXIT, true; self_switch "B", true
   }
+  ev[bomb] = event(bomb, "Bomba", mx + 1, my, [page, page(graphic: "bomba_suelo", dir: 2, self_sw: "A"),
+                                                 page(graphic: "bomba_suelo", dir: 2, self_sw: "B", list: cmds { say "El temporizador está desactivado." })])
   ev[25] = event(25, "Meryl", mx, my, [
     page(graphic: "meryl_desmayada", dir: 2, list: cmds { whisper "Snake", "Meryl..." }),
     page(graphic: "meryl_desmayada", dir: 2, switch: SW_LIQUID_DONE, list: cmds {
@@ -181,7 +188,9 @@ def hangar_rex_events
       say "Liquid: Todo ser vivo nace para transmitir sus genes. Pero primero acabaré contigo... ¡y romperé la maldición de mi linaje!"
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         script "MGCam.look(#{mx}, #{my} - 2, 1.0)"; wait 6                 # (la camara baja a ella: MGS1, «¡Mira detrás de ti!»)
-        say "Liquid: Mira ahí abajo... Tu querida Meryl aún vivía hace unas horas. ¡En cuanto acabemos decidirás su destino!"
+        say "Liquid: Mira ahí abajo... Tu querida Meryl aún vivía hace unas horas. Y no dejaba de llamarte..."
+        script "$game_self_switches[[#{HANGAR_REX}, #{bomb}, 'A']] = true; $game_map.need_refresh = true; pbSEPlay('Anim/PRSFX- Lock On')"; wait 10
+        say "Liquid: ¿Ves eso, a su lado? Un módulo nuclear: estallará en el momento de mi muerte. Si me ganas, quizá aún puedas salvarla."
         script "MGCam.back(1.0)"; wait 6
       }, proc {
         say "Liquid: Ni siquiera aguantaste en la sala de torturas y dejaste morir a tu chica... ¡Patético!"
