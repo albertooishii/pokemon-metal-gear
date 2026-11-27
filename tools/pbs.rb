@@ -831,14 +831,6 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [LIQUID,Liquid]
   LoseText = ¡Imposible...! ¡No puedes vencerme... hermano!
-  Items = MEGARING
-  Pokemon = STARAPTOR,48
-  Pokemon = ROTOM,48
-      Form = 4
-  Pokemon = TALONFLAME,48
-  Pokemon = SALAMENCE,49
-  Pokemon = CHARIZARD,49
-      Item = CHARIZARDITEX
   Pokemon = MEWTWO,50
   #-------------------------------
   [GENOMESOLDIER,Hotel 2]

@@ -263,33 +263,20 @@ module MGRex
                         intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex) == 1
   end
 
+  # el combate final (el autor): 1 contra 1, el Mew que libero Snake en el laboratorio contra el Mewtwo de Liquid. Snake no tiene a los
+  # suyos (Liquid le ha requisado el equipo, MGGear: los recupera con su traje). Vencido, Mewtwo ya esta guardado (no se ve como lo guarda);
+  # Mew se queda (mew: se une al equipo al recuperar el traje, tools/hangar_rex.rb)
   MEWTWO = 28                                                            # (el Mewtwo de Liquid en el hangar: tools/hangar_rex.rb)
-  def liquid_battle(mew: false)
-    saved_last = nil
-    added_mew = nil
-    if mew && !$player.party.any? { |p| p&.species == :MEW }
-      added_mew = Pokemon.new(:MEW, 50)
-      added_mew.learn_move(:PSYCHIC)
-      added_mew.learn_move(:AURASPHERE)
-      added_mew.learn_move(:SHADOWBALL)
-      added_mew.learn_move(:DAZZLINGGLEAM)
-      added_mew.calc_stats
-      if $player.party.length < 6
-        $player.party << added_mew
-      else
-        saved_last = $player.party[-1]
-        $player.party[-1] = added_mew
-      end
-    end
+  def mew = (@mew ||= Pokemon.new(:MEW, 50).tap { |m| %i[PSYCHIC AURASPHERE SHADOWBALL DAZZLINGGLEAM].each { |mv| m.learn_move(mv) }; m.calc_stats })
+  def liquid_battle
+    keep = $player.party; mew.heal; $player.party = [mew]
     won = TrainerBattle.start(:LIQUID, "Liquid")
-    $game_map.events[MEWTWO]&.transparent = true if won == 1 && $game_map.map_id == 130   # (vencido, Mewtwo ya esta guardado: no se ve como lo guarda)
+    MGScene.hide(MEWTWO) if won == 1 && $game_map.map_id == 130          # (vencido, Mewtwo ya esta guardado: no se ve como lo guarda)
     won
   ensure
-    if added_mew
-      $player.party.delete(added_mew)
-      $player.party << saved_last if saved_last
-    end
+    $player.party = keep
   end
+  def join_mew = (pbAddPokemon(mew); @mew = nil)                     # (con su traje y su equipo: la pantalla de siempre, al equipo o a la caja)
 
   def say(battle, text) = battle.pbDisplayPaused(text)
 

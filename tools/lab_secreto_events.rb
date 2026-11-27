@@ -15,7 +15,7 @@ LSP = JSON.parse(File.read("work/blocks/lab_secreto_points.json"))
 CUEVA_ID = 98
 CVP_LAB = JSON.parse(File.read("work/blocks/cueva_points.json"))["lab_door"]   # (la puerta de nivel 7 de la Cueva: se vuelve delante de ella)
 SW_LAB_DITTO, SW_LAB_SCAN, SW_LAB_VISION, SW_LAB_MEGA = 242, 243, 244, 246
-SW_LAB_MEW = 245                                                     # (Mew, liberado: el tanque vacio; en la batalla final se une a Snake)
+SW_LAB_MEW = 245                                                     # (Mew, liberado: el tanque vacio; en la batalla final, 1 contra 1, pelea por Snake contra Mewtwo y despues se une a el; obligatorio: la puerta de la base no se abre sin el)
 SW_LAB_FOREST, SW_LAB_BACK, SW_LAB_AIRLOCK, SW_LAB_FREE, SW_LAB_MEWSEEN = 247, 248, 249, 250, 251   # (FREE: tras lo de Mew, los Ditto
 #                                                                       escapados; MEWSEEN: Mew ya se ha dejado ver, tras transformarse)                                # (la vision: en el bosque de los lagos, mapa 129 (bosque_mew.rb), y de vuelta)
 BOSQUE_MEW = 129

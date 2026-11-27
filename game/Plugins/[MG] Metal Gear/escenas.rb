@@ -148,7 +148,7 @@ end
 class Game_Player
   def character_name
     n = super
-    h = ($game_switches && $game_switches[MGHood::SWITCH] && MGHood::SPRITES[n]) || (MGGear.bare? && MGGear::SPRITES[n])
+    h = ($game_switches && $game_switches[MGHood::SWITCH] && MGHood::SPRITES[n]) || (MGGear.taken? && MGGear::SPRITES[n])
     (h && MGHood.available?(h)) ? h : n
   end
 end
@@ -317,7 +317,26 @@ module MGScene
     e.instance_variable_set(:@x_offset, dx) if dx != 0
     pbSEPlay("Battle damage normal")
   end
-  def hide(id) = (ev(id)&.instance_variable_set(:@character_name, ""))
+  def hide(id) = (e = ev(id)) && (e.instance_variable_set(:@character_name, ""); sprite_of(e)&.bitmap = nil)   # (el dibujo, ya: si no, un evento
+  #                                                                             que no se actualiza seguia con el de antes)
+  # anda hasta (tx, ty) buscando el camino (rodea al jugador, a los eventos y lo que no se pisa) y espera a llegar
+  def path_to(id, tx, ty, speed: 4)
+    e = ev(id) or return
+    prev = { [e.x, e.y] => nil }; q = [[e.x, e.y]]
+    until q.empty? || prev.key?([tx, ty])
+      x, y = q.shift
+      { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }.each do |d, (dx, dy)|
+        n = [x + dx, y + dy]
+        next if prev.key?(n) || !e.passable?(x, y, d)
+        prev[n] = [x, y, d]; q << n
+      end
+    end
+    return if !prev.key?([tx, ty])
+    steps = []; c = [tx, ty]
+    while (p = prev[c]) do steps.unshift(p[2]); c = p[0, 2] end
+    e.move_speed = speed
+    steps.each { |d| e.move_generic(d); (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving? }
+  end
   def front(id, on) = ev(id)&.instance_variable_set(:@mg_front, on)      # (por delante de quien esta tumbado a su lado: screen_z)
   # alguien que arrastra un cuerpo andando de espaldas (Raven se lleva al falso Jefe DARPA de la celda), a tirones y con el sonido de
   # Fuerza de Pokemon: primero tira de el hasta tenerlo a su lado; luego va por path de cara al cuerpo, que le sigue pegado por la casilla

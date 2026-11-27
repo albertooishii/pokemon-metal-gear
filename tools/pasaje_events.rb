@@ -19,8 +19,11 @@ def pasaje_events
   end
   x, yb = PSP["door"]                                                 # la puerta 7 de la base (sus dos hojas): con la tarjeta 7, al pie del
   %w[door_b1_l door_b1_r].each_with_index do |g, i|                  #   pasillo largo (mapa 125, base_events.rb), por la misma columna
-    use = cmds { if_else("pbMGKeycardLevel >= 7", proc { door_open([3, 4]) },   # (las dos hojas; se entra andando hacia ella)
-                         proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 7." }) }
+    use = cmds { if_else("pbMGKeycardLevel >= 7 && $game_switches[#{SW_LAB_MEW}]", proc { door_open([3, 4]) },   # (las dos hojas; se entra andando
+                         proc { if_else("pbMGKeycardLevel >= 7", proc {                                          #   hacia ella; sellada hasta liberar a Mew)
+                           se "MGS doorbuzz"; say "La puerta no responde a la tarjeta: está sellada."
+                           whisper "Snake", "Otacon aún no ha podido abrirla... Primero, el laboratorio de la Cueva."
+                         }, proc { se "MGS doorbuzz"; say "La puerta está cerrada. Hace falta una tarjeta de nivel 7." }) }) }
     ev[3 + i] = event(3 + i, "Puerta", x + i, yb, door_pages(g, use, cmds { door_pass([3, 4], [125, 4 + i, 28, 8]) }))
   end
   ev[10] = item_ball(10, *PSP["ration"], ":HYPERPOTION")
@@ -36,9 +39,12 @@ def pasaje_events
         wait 15
         script 'MGCodec.call(:otacon, "141.12")'
         say "Otacon: Snake, un momento. Al revisar los planos antiguos de ArmsTech he visto una entrada que no figura en los archivos actuales."
-        say "Otacon: ¿Recuerdas la puerta de nivel 7 que había en la Cueva, antes de salir al pasillo de Wolf? Ahora que tienes la tarjeta 7 podrías abrirla."
-        say "Snake: ¿Un laboratorio?"
-        say "Otacon: Eso parece: algo que sellaron antes de empezar con Metal Gear. Si puedes volver atrás antes de bajar hasta REX, quizá descubramos qué escondía ArmsTech ahí."
+        say "Otacon: ¿Recuerdas la puerta de nivel 7 que había en la Cueva, antes de salir al pasillo de Wolf? Detrás hay un laboratorio sellado desde hace décadas."
+        say "Otacon: Y no es todo: según los registros, Liquid bajaba allí cada noche... y se llevó algo. Un Pokémon creado como arma. Lo llaman Mewtwo."
+        say "Snake: ¿Un Pokémon creado como arma?"
+        say "Otacon: Si Liquid lo lleva consigo, ningún Pokémon normal podrá pararlo. Pero allí abajo sigue el original del que lo copiaron: Mew."
+        say "Otacon: Además, Liquid ha sellado la puerta de la base. Necesito tiempo para abrirla. Mientras tanto, vuelve a la Cueva con la tarjeta 7."
+        say "Snake: Entendido."
         script "MGCodec.close"
       }, proc {})
       switch SW_PASAJE_LAB_HINT, true

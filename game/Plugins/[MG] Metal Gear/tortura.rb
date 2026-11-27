@@ -122,20 +122,18 @@ end
 #===============================================================================
 module MGGear
   SPRITES = { "snake_walk" => "snake_sin", "snake_run" => "snake_sin", "snake_crouch" => "snake_sin_crouch" }
-  SW_BARE = 268                                                       # sin camiseta solo de aspecto, con su equipo (sobre REX: Liquid le ha
-  module_function                                                     #   quitado el traje; lo recoge al bajar, tools/hangar_rex.rb)
+  module_function
   def taken? = !$PokemonGlobal&.mg_gear.nil?
-  def bare? = taken? || ($game_switches && $game_switches[SW_BARE])
   def take
     return if taken?
     $PokemonGlobal.mg_gear = [$player.party, $bag]
     $player.party = []; $bag = PokemonBag.new
   end
-  def give_back
+  def give_back(bomb: true)                                           # bomb: la que Ocelot esconde entre sus cosas (no, la vez de Liquid, sobre REX)
     return if !taken?
     party, bag = $PokemonGlobal.mg_gear
     $bag.pockets.each { |p| p&.each { |it, n| bag.add(it, n) } }
-    bag.add(:TIMEBOMB)
+    bag.add(:TIMEBOMB) if bomb
     $player.party = party + $player.party; $bag = bag
     $PokemonGlobal.mg_gear = nil
     MGReady.sweep
