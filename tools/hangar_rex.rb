@@ -37,7 +37,7 @@ def hangar_rex_events
   # Liquid (sin gabardina) sale de la cabina de REX destrozado. Sobre su cabeza (lo de arriba, que se pisa: por encima de su dibujo),
   # Liquid a la izquierda con Mewtwo delante, frente a Mew, Snake a la derecha (el autor) y, detras, Meryl atada con la bomba (MGS1, cap. 25)
   hx, hy = 16, 4                                                       # (la cabina, de donde sale Liquid)
-  lq, sn, mt, mr = [15, 4], [18, 4], [16, 4], [16, 1]                  # Liquid, Snake, Mewtwo y Meryl, en la cabeza de REX: en su franja
+  lq, sn, mt, mr = [14, 4], [18, 4], [15, 4], [16, 1]                  # Liquid, Snake, Mewtwo y Meryl, en la cabeza de REX: en su franja
   #                                                                    horizontal, la misma por la que se le pasa por encima en la base (el autor)
   ev[14] = event(14, "Liquid", hx, hy, [page(through: true), page(graphic: "liquid_sin", dir: 2, switch: SW_REX_DONE, on_top: true, through: true), page(switch: SW_LIQUID_DONE)])
   ev[15] = event(15, "Mew", sn[0] - 1, sn[1], [page(through: true, step_anime: true, on_top: true)])
