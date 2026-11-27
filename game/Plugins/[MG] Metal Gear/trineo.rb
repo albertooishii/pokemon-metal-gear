@@ -22,6 +22,10 @@ module MGSled
   SPEED, RIDE_DY = 3.0, 3                                                # (casillas por segundo; Snake, invisible, en medio del trineo: la camara)
   SHADOW_Y = 88                                                          # (el centro de su sombra, sombra_trineo, desde su base: bajo sus patines;
   #                                                                       la misma que le pone sombras.rb mientras espera)
+  Z = 950                                                                # (el trineo; los que van, los Sawsbuck y las sombras, alrededor: por
+  #                                                                       debajo de la bruma del viento y de la nieve que cae (z 1000, del tiempo),
+  #                                                                       como los personajes del mapa, que si no se ven de otro tono, y por
+  #                                                                       encima del modo 7 (700-904))
   HOP, HOP_ARC = 0.45, 26                                                # (el salto de cada uno a su asiento: segundos y altura del arco, px)
   TRAIL_MORE = 8                                                         # (los surcos, unas filas mas alla del borde del mapa: el trineo lo cruza
   #                                                                       antes de que Essentials pase al de al lado)
@@ -34,17 +38,17 @@ module MGSled
     sb = RPG::Cache.character("$trineo", 0); @fw, @fh = sb.width / 4, sb.height / 4
     spr = ->(b, rect, ox, oy, z) { Sprite.new(vp).tap { |s| s.bitmap = b; s.src_rect = rect; s.ox, s.oy, s.z = ox, oy, z } }
     shadow = ->(name, z) { b = RPG::Cache.picture(name); spr.(b, Rect.new(0, 0, b.width, b.height), b.width / 2, b.height / 2, z) }
-    @sled = spr.(sb, Rect.new(0, 0, @fw, @fh), @fw / 2, @fh, 3000)
+    @sled = spr.(sb, Rect.new(0, 0, @fw, @fh), @fw / 2, @fh, Z)
     @riders = riders.each_with_index.map do |name, i|
       cb = RPG::Cache.character(name, 0); cw, ch = cb.width / 4, cb.height / 4
       c = from&.[](i)
       st = c && { k: 0.0, at: [c.screen_x, c.screen_y], row: { 2 => 0, 4 => 1, 6 => 2, 8 => 3 }[c.direction] }   # (de pie donde estaba)
-      sp = spr.(cb, Rect.new(0, (st ? st[:row] : 0) * ch, cw, ch), cw / 2, ch, 3002 - i)
-      [sp, SEATS[i], st, shadow.("sombra_suelo", 2997)]
+      sp = spr.(cb, Rect.new(0, (st ? st[:row] : 0) * ch, cw, ch), cw / 2, ch, Z + 2 - i)
+      [sp, SEATS[i], st, shadow.("sombra_suelo", Z - 3)]
     end
-    @shadow = shadow.("sombra_trineo", 2999)
+    @shadow = shadow.("sombra_trineo", Z - 1)
     db = RPG::Cache.character("Followers/SAWSBUCK_3", 0); @dw, @dh = db.width / 4, db.height / 4
-    @deer = [-DEER_DX, DEER_DX].map { |dx| [spr.(db, Rect.new(0, 0, @dw, @dh), @dw / 2, @dh, 3003), dx, shadow.("sombra_suelo", 2998)] }
+    @deer = [-DEER_DX, DEER_DX].map { |dx| [spr.(db, Rect.new(0, 0, @dw, @dh), @dw / 2, @dh, Z + 3), dx, shadow.("sombra_suelo", Z - 2)] }
     $game_player.transparent = true
     @trails = []; new_trail; @last = nil
     place
