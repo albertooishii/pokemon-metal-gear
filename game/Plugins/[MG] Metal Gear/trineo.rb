@@ -143,6 +143,8 @@ module MGSled
       end
     end
     @deer.each { |s, dx, sh| s.x, s.y = cx + dx, by + DEER_DY; sh.x, sh.y = cx + dx, by + DEER_DY - 4 }
+    [@sled, *@riders.map(&:first), *@deer.map(&:first)].each { |sp| pbDayNightTint(sp) }   # (la noche, como los personajes del mapa:
+    #                                                                       el trineo que esperaba la llevaba; las sombras, sin ella, como las de sombras.rb)
     @trails.each { |s, oy0| s.x, s.y = -ox, oy0 - oy }
   end
 
