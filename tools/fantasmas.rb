@@ -47,7 +47,8 @@ GHOSTS = {                           # (solo formas basicas, sin legendarios: es
           [18, 4, :FRILLISH]],       # 39 Yutaka Negishi: el almacen frigorifico, al norte, junto a la puerta 7 (en MGS1, el chorro de agua de la
   #                                    sala del norte: Frillish, el fantasma del agua)
   128 => [[21, 18, :ROTOM]],         # 41 Ichiro Kutome: la sala de control de REX, la cristalera de detras de los portatiles PAL (los aparatos)
-  130 => [[16, 27, :SPIRITOMB]]      # 42 Takashi Mizutani: los bidones de PELIGRO del hangar de REX (lo que no conviene destapar)
+  130 => [[9, 11, :DREEPY],          # 40 Mineshi Kimura: la punta del canon de railes de REX (Dragapult dispara a los Dreepy como proyectiles)
+          [16, 27, :SPIRITOMB]]      # 42 Takashi Mizutani: los bidones de PELIGRO del hangar de REX (lo que no conviene destapar)
 }
 GHOST_ID0 = 240
 
