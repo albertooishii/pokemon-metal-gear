@@ -57,7 +57,7 @@ def ninja_scene(ev)
       move(NINJA_EV, [[:speed, 4], :up, :turn_left])                             # (el Ninja, junto al soldado)
       wait 10
       move(VICTIM_EV, [:through_on, :on_top_on, [:speed, 2], :up])               # (lo levanta en el aire; por encima de todo, tambien de la puerta)
-      se "Vs sword"; script "MGBlood.burst(#{VICTIM_EV}, toward: 6)"; se "Cut"
+      script "v = $game_map.events[#{VICTIM_EV}]; MGSlash.cut(v.x, v.y - 0.6, :d); MGBlood.burst(#{VICTIM_EV}, toward: 6)"; se "Cut"   # (el tajo: MGSlash)
       say "Soldado: ¡Aaaaagh...!"
       move(VICTIM_EV, [[:speed, 6]] + [:right] * (sx - lx + 1))                 # (y lo estrella contra el muro)
       script "$game_screen.start_shake(6, 12, 10)"; se "Player fall"
@@ -66,7 +66,7 @@ def ninja_scene(ev)
       move(NINJA_EV, [[:opacity, 140], [:wait, 4], [:opacity, 80], [:wait, 4], [:opacity, 180], [:wait, 4], [:opacity, 255]])   # se hace visible
       wait 30
       move(NINJA_EV, [[:speed, 3], :turn_right])
-      se "Vs sword"; wait 4; se "Cut"                                           # (raja el lector: quemado y echando chispas)
+      script "n = $game_map.events[#{NINJA_EV}]; MGSlash.cut(n.x + 1, n.y - 0.5, :d2)"; se "Cut"   # (raja el lector: quemado y echando chispas)
       switch SW_B2_PANEL, true; script story
       wait 30
       move(NINJA_EV, [:turn_up])

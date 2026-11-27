@@ -185,6 +185,7 @@ def ocelot_events(ev)
     # una sombra translucida pasa por delante de el: un tajo (fuera de plano) y Ocelot se lleva la mano
     script "$game_map.events[#{NINJA_EV}].instance_variable_set(:@character_name, 'ninja')"
     move NINJA_EV, [:through_on, [:opacity, 70], [:speed, 6], :right, :right, :right, :right, :right, :right, :right, :right, :right, :right, :right, :right, :right, :right]
+    script "o = $game_map.events[#{OCELOT_EV}]; MGSlash.cut(o.x + 0.3, o.y - 0.4, :h)"   # (el tajo, horizontal, a la mano: MGSlash, escenas.rb)
     script "$game_screen.start_flash(Color.new(220, 30, 30, 160), 8); MGBlood.burst(#{OCELOT_EV}, toward: 6)"; se "Battle damage super"   # (la mano: sangre)
     script "$game_screen.start_shake(5, 12, 8)"
     say "Ocelot: ¿¡Qué!? ¡¡La mano!!"
@@ -192,6 +193,8 @@ def ocelot_events(ev)
     # pared que tiene detras (la de la derecha)
     move NINJA_EV, [:up, :up, :left, :left, :left, :turn_down]   # (pasa por detras de los dos, hasta Baker)
     script "MGCam.look(#{(bx + rx1) / 2}, #{by + 2}, 0.8)"             # (la camara, entre Baker y la pared de detras de Ocelot)
+    w1, w2 = CUT.select { |c| c[4] }.min_by(2) { |c| (c[0] - bx).abs + (c[1] - by).abs }   # (corta los cables: dos tajos sobre los de junto a Baker)
+    script "MGSlash.cut(#{w1[0]}, #{w1[1]} - 0.3, :h); MGSlash.cut(#{w2[0]}, #{w2[1]} - 0.3, :d2)"
     se "Battle damage normal"; script "MGOcelot.clear_cables(#{CUT})"
     script "MGMoveAnim.play(:EXPLOSION, #{OCELOT_EV}, #{bx}, #{by})"
     script "$game_screen.start_shake(7, 14, 12)"

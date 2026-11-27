@@ -173,6 +173,7 @@ module MGNinja
   def land(o)
     o.through = false; o.jump_speed = 3; o.opacity = 255
     $game_screen.start_shake(8, 16, 14); pbSEPlay("Player fall")
+    MGSlash.cut(@target[0], @target[1] - 0.4, %i[h d d2].sample, wait: false)   # (el tajo, al caer: MGSlash, escenas.rb)
     if player_xy == @target                                          # le ha caido encima: dano y Snake sale despedido
       pbMGHurtParty(JUMP_HIT)
       knock($game_player, o)
@@ -258,6 +259,7 @@ module MGNinja
     if @phase == 2 && !@taunted                                        # (la primera vez que le ataca invisible)
       @taunted = true; pbMessage(_INTL("Ninja: ¿Hacia dónde miras?")); @t = now
     end; $game_screen.start_shake(4, 12, 6)
+    MGSlash.cut((o.x + p.x) / 2.0, ((o.y + p.y) / 2.0) - 0.4, %i[d d2].sample, wait: false, sound: false)   # (el tajo con que para el golpe)
     pbMGHurtParty(JUMP_HIT / 2)
     knock(p, o, 2)
     flee

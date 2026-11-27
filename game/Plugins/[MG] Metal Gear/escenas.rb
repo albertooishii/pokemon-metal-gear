@@ -942,16 +942,32 @@ end
 module MGSlash
   module_function
   STEP = 0.045                                                             # (por fotograma: el tajo entero, unas tres decimas)
-  def cut(x, y, kind = :h)
+  # wait: false, sin parar el juego (en un minijuego: lo anima update); sound: false, sin el de la espada (si ya ha sonado)
+  def cut(x, y, kind = :h, wait: true, sound: true)
     bmp = RPG::Cache.picture(kind == :h ? "corte_h" : "corte_d"); s = bmp.height
     spr = Sprite.new(Spriteset_Map.viewport); spr.bitmap = bmp; spr.z = 5000; spr.ox = spr.oy = s / 2; spr.mirror = kind == :d2
-    pbSEPlay("Vs sword")
-    (bmp.width / s).times do |f|
-      spr.src_rect.set(f * s, 0, s, s)
-      spr.x = (x * 32) + 16 - ($game_map.display_x / Game_Map::X_SUBPIXELS)
-      spr.y = (y * 32) + 16 - ($game_map.display_y / Game_Map::Y_SUBPIXELS)
-      pbWait(STEP)
-    end
-    spr.dispose
+    pbSEPlay("Vs sword") if sound
+    (@live ||= []) << (c = { spr: spr, x: x, y: y, n: bmp.width / s, s: s, t0: System.uptime, map: $game_map.map_id })
+    draw(c)
+    pbWait(STEP * c[:n]) if wait
+  end
+
+  def draw(c)                                                              # su fotograma y su sitio; false si ya ha acabado
+    f = ((System.uptime - c[:t0]) / STEP).floor
+    return false if f >= c[:n] || c[:map] != $game_map.map_id
+    c[:spr].src_rect.set(f * c[:s], 0, c[:s], c[:s])
+    c[:spr].x = (c[:x] * 32) + 16 - ($game_map.display_x / Game_Map::X_SUBPIXELS)
+    c[:spr].y = (c[:y] * 32) + 16 - ($game_map.display_y / Game_Map::Y_SUBPIXELS)
+    true
+  end
+
+  def update = @live&.reject! { |c| draw(c) ? false : (c[:spr].dispose; true) }
+end
+
+class Scene_Map
+  alias __mg_slash_update_spritesets updateSpritesets unless method_defined?(:__mg_slash_update_spritesets) || private_method_defined?(:__mg_slash_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_slash_update_spritesets(*args)
+    MGSlash.update                                                         # (los cortes que siguen abiertos)
   end
 end
