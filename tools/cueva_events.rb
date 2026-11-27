@@ -144,7 +144,7 @@ def cueva_events
     script "MGScene.path_to($game_player, #{ox - 2}, #{my}); MGScene.face(50); $game_map.events[50].turn_toward_player"   # (Snake, a su lado,
     #                                                                     con una casilla entre los dos)
     say "Meryl: ¡Snake! ¿Qué ha pasado? Creía que eras bueno con los Pokémon lobo."
-    say "Meryl: Estos Lycanroc no nos dejan en paz, ni a mí ni a los cachorros. ¡Échame una mano!"
+    say "Meryl: Este Lycanroc no nos deja en paz, ni a mí ni a los cachorros. ¡Échame una mano!"
     script "$game_map.events[50].turn_up; $game_player.turn_up"      # (los dos, de cara a los Lycanroc)
     if_script("MGTotem.start(:LYCANROC, 27, form: 1, hp_level: 2, calls: :ROCKRUFF, partner: [:MERYLCUEVA, 'Silverburgh'])") {   # (true: ganado)
       script "[68, 69, 70].each { |i| $game_map.events[i].turn_up; $game_map.events[i].jump(0, 0) }"   # (huyen)
