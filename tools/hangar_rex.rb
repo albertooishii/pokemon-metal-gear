@@ -194,6 +194,7 @@ def hangar_rex_events
   # y maniatado, con Liquid delante (Les Enfants Terribles: saca a Mewtwo al hablar de los octillizos), «¡Mira detras de ti!» (Meryl, con la
   # bomba), la llamada del Coronel (los B-2; le relevan) y el combate. Vencido, Liquid cae de REX; Snake va a por Meryl y bajan
   after_liquid = proc {
+    script "MGRex.mewtwo_flee"                                       # (vencido, Mewtwo se va volando hacia arriba hasta perderse)
     say "Liquid: ¡Snaaaaake!"
     script "MGRex.liquid_fall(14, #{lq[0] - 4}, #{lq[1] + 6})"; wait 20   # (cae de lo alto de REX, por la izquierda, y se pierde abajo)
     switch SW_LIQUID_DONE, true
@@ -302,10 +303,10 @@ def hangar_rex_events
         say "Liquid: Ella será un bonito sacrificio. ¿Ves eso, a su lado? Un módulo nuclear: estallará en el momento de mi muerte. Si me ganas, quizá aún puedas salvarla."
       }, proc { wait 1 })
       say "Liquid: ¡Ven aquí, hermano! ¡Sin pasado ni futuro, demostremos quién merece vivir!"
-      script "pbSEPlay('Cries/MEW'); MGScene.show(15, 'Followers/MEW', #{sn[0] - 1}, #{sn[1]}, 4)"; wait 20   # (frente a Mewtwo)   # (Snake no tiene a sus Pokemon:
+      script "MGScene.show(15, 'Followers/MEW', #{sn[0] - 1}, #{sn[1]}, 4); e = $game_map.events[15]; e.opacity = 0; MGLab.teleport(e, false); pbSEPlay('Cries/MEW')"; wait 20   # (frente a Mewtwo: aparece teletransportandose, como en el laboratorio)   # (Snake no tiene a sus Pokemon:
       whisper "Snake", "¿Mew...?"                                      #   llega Mew, el que libero en el laboratorio)
       say "¡Mew ha acudido a luchar a tu lado contra el Mewtwo de Liquid!"
-      if_else("MGRex.liquid_battle == 1", after_liquid, proc { script "MGScene.hide(15)"; wait 10 })   # (1 contra 1: Mew contra Mewtwo)
+      if_else("MGRex.liquid_battle", after_liquid, proc { script "MGScene.hide(15)"; wait 10 })   # (1 contra 1: Mew contra Mewtwo)
     }),
     page(switch: SW_LIQUID_DONE)
   ])

@@ -265,17 +265,26 @@ module MGRex
   end
 
   # el combate final (el autor): 1 contra 1, el Mew que libero Snake en el laboratorio contra el Mewtwo de Liquid. Snake no tiene a los
-  # suyos (Liquid le ha requisado el equipo, MGGear: los recupera con su traje). Vencido, Mewtwo ya esta guardado (no se ve como lo guarda);
+  # suyos (Liquid le ha requisado el equipo, MGGear: los recupera con su traje). Vencido, Mewtwo se va volando (mewtwo_flee);
   # Mew se queda (mew: se une al equipo al recuperar el traje, tools/hangar_rex.rb)
   MEWTWO = 28                                                            # (el Mewtwo de Liquid en el hangar: tools/hangar_rex.rb)
   def mew = (@mew ||= Pokemon.new(:MEW, 50).tap { |m| %i[PSYCHIC AURASPHERE SHADOWBALL DAZZLINGGLEAM].each { |mv| m.learn_move(mv) }; m.calc_stats })
-  def liquid_battle
+  def liquid_battle                                                      # (true si se gana, como TrainerBattle.start)
     keep = $player.party; mew.heal; $player.party = [mew]
-    won = TrainerBattle.start(:LIQUID, "Liquid")
-    MGScene.hide(MEWTWO) if won == 1 && $game_map.map_id == 130          # (vencido, Mewtwo ya esta guardado: no se ve como lo guarda)
-    won
+    TrainerBattle.start(:LIQUID, "Liquid")
   ensure
     $player.party = keep
+  end
+
+  # vencido, Mewtwo se va volando hacia arriba hasta perderse (el autor): se agacha un instante y sale disparado, acelerando, con un
+  # destello morado y el sonido de vuelo; su sombra se quita sola al elevarse (sombras.rb)
+  def mewtwo_flee
+    e = $game_map.events[MEWTWO] or return
+    MGLab.tween(0.35) { |k| e.y_offset = (4 * Math.sin(k * Math::PI)).round }   # (coge impulso)
+    pbSEPlay("Anim/PRSFX- Fly2", 90); $game_screen.start_flash(Color.new(200, 170, 255, 110), 8)
+    h = e.screen_y + 120
+    MGLab.tween(0.8) { |k| e.y_offset = -(h * k * k).round }
+    MGScene.hide(MEWTWO); e.y_offset = 0
   end
   def join_mew = (pbAddPokemon(mew); @mew = nil)                     # (con su traje y su equipo: la pantalla de siempre, al equipo o a la caja)
 
