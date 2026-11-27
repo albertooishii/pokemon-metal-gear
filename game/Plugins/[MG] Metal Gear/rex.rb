@@ -145,12 +145,15 @@ module MGRex
 
   # REX aplasta al Ninja, que esta bajo la garra de su pata izquierda: levanta solo esa pata (sin dibujo nuevo: su sprite partido en el
   # cuerpo, con el hueco de la pata, y la pata, que sube despacio y baja de golpe), y al pisar, el Ninja desaparece y salta la sangre
-  LEG = Rect.new(30, 350, 160, 180)                                      # (la pata izquierda, en el fotograma de REX: de la rodilla a la garra)
+  LEG = [Rect.new(40, 350, 152, 40), Rect.new(20, 390, 172, 140)]        # (la pata izquierda, en el fotograma de REX: de la rodilla a la punta de
+  #                                                                        las garras, en dos trozos para no llevarse el pie del cañon de al lado)
   def crush(lift = 84)
     r = $game_map.events[12]; rs = MGScene.sprite_of(r); sr = rs.src_rect
-    body = Bitmap.new(sr.width, sr.height); body.blt(0, 0, rs.bitmap, sr); body.clear_rect(LEG)
+    body = Bitmap.new(sr.width, sr.height); body.blt(0, 0, rs.bitmap, sr)
+    legb = Bitmap.new(sr.width, sr.height)
+    LEG.each { |q| legb.blt(q.x, q.y, rs.bitmap, Rect.new(sr.x + q.x, sr.y + q.y, q.width, q.height)); body.clear_rect(q) }
     b = Sprite.new(rs.viewport).tap { |o| o.bitmap = body; o.ox, o.oy, o.z = rs.ox, rs.oy, rs.z }
-    leg = Sprite.new(rs.viewport).tap { |o| o.bitmap = rs.bitmap; o.src_rect = Rect.new(sr.x + LEG.x, sr.y + LEG.y, LEG.width, LEG.height); o.ox, o.oy, o.z = rs.ox - LEG.x, rs.oy - LEG.y, rs.z + 1 }
+    leg = Sprite.new(rs.viewport).tap { |o| o.bitmap = legb; o.ox, o.oy, o.z = rs.ox, rs.oy, rs.z + 1 }
     up = 0; place = -> { b.x, b.y = rs.x, rs.y; leg.x, leg.y = rs.x, rs.y - up }
     r.opacity = 0; place.call
     MGRumble.pulse(900, 0.4); pbSEPlay("PRSFX- Earthquake", 50, 70)
@@ -162,7 +165,7 @@ module MGRex
     $game_screen.start_flash(Color.new(200, 40, 40, 100), 8); $game_screen.start_shake(9, 22, 18); MGRumble.pulse(600, 1.0)
     MGBlood.burst(FOX, toward: 4); MGBlood.burst(FOX, toward: 6)
     pbWait(0.6)
-    r.opacity = 255; b.dispose; leg.dispose; body.dispose
+    r.opacity = 255; b.dispose; leg.dispose; body.dispose; legb.dispose
   end
 
   def blow_up                                                          # vencido: estalla por varios sitios (y luego, su sprite destrozado)
