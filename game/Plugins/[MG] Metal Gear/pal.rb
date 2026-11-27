@@ -185,22 +185,24 @@ module MGCtrlGas
   #                                                                            de la llave: por eso, solo tras la tercera terminal, MGPal::SW_DONE)
   ROOM = [14, 19, 29, 27]                                                    # (el suelo de la sala: base_blocks.py, C_FLOOR)
   VENTS = [[14, 22], [15, 22], [14, 23], [15, 23]] + (19..27).flat_map { |y| [[14, y], [29, y]] }   # (la rejilla de la entrada y las de los lados)
-  AFTER_CALL, AT_MOST = 12.0, 40.0                                           # (Otacon abre a los 12 s de llamarle, o a los 40 s)
+  AFTER_CALL, AT_MOST = 12.0, 40.0                                           # (Otacon abre a los 12 s de llamarle, o a los 40 s; solo
+  #                                                                            cuenta el tiempo andando por la sala: no el codec, los menus ni los mensajes)
   module_function
 
   def on? = $game_map&.map_id == MAP && $game_switches[SW_SHUT] && $game_switches[MGPal::SW_DONE[2]]
   def gas_at?(x, y) = on? && x.between?(ROOM[0], ROOM[2]) && y.between?(ROOM[1], ROOM[3])
-  def called = (@called ||= System.uptime)                                   # (pausa.rb: tras su llamada)
+  def called = (@called ||= 0.0)                                            # (pausa.rb: tras su llamada, desde ahi)
 
   def update
+    now = System.uptime; dt = [now - (@last || now), 0.1].min; @last = now
     return (@t = @called = nil) if !on?
-    return if pbMapInterpreterRunning? || MGCodec.busy? || $game_temp.message_window_showing
-    now = System.uptime; @t ||= now
+    return if pbMapInterpreterRunning? || MGCodec.busy? || $game_temp.message_window_showing || $game_temp.in_menu
+    @t = (@t || 0.0) + dt; @called += dt if @called
     if (@puff || 0) < now                                                    # (las volutas de las rejillas)
       @puff = now + 0.18; gx, gy = VENTS.sample
       MGPuffs.add((gx * 32) + rand(4..28), (gy * 32) + rand(8..24), rise: 26, life: 2.2, drift: rand(-14..14), color: Color.new(150, 190, 110, 150))
     end
-    return if now - @t < AT_MOST && !(@called && now - @called >= AFTER_CALL)
+    return if @t < AT_MOST && !(@called && @called >= AFTER_CALL)
     key = [MAP, EVENT, "B"]
     return if $game_self_switches[key]
     $game_self_switches[key] = true; $game_map.need_refresh = true
