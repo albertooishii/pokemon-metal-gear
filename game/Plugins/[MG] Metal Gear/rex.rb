@@ -59,37 +59,46 @@ module MGRex
   # a ras de la punta de la pasarela de en medio y, al empezar, arranca los brazos de las dos L (arms). El mapa pasa a como queda (las
   # baldosas del interruptor sw, MGTiles: sin REX y con las L rotas) y lo de delante (rex_delante; luego, rex_delante_rota) tapa lo que aun
   # sube por debajo de las pasarelas. plat, la plataforma arriba del todo, y shift (cuanto sube), en px del mapa: de base_blocks.py.
-  # Las imagenes se quedan (Snake salta a la plataforma) hasta rise_base_done
+  # Tiembla sin parar mientras espera a Snake, que salta a la plataforma; luego, rise_base_go
   def rise_base(sw, plat, shift, arms, secs = 4.5)
     vp = Spriteset_Map.viewport
     mk = ->(name, z) { Sprite.new(vp).tap { |s| s.bitmap = RPG::Cache.picture(name); s.z = z } }
     @base = [mk.("rex_plataforma_base", 1), mk.("rex_arriba", 2), mk.("rex_delante", 3)]
-    lift = 0
+    @lift = 0
     @base_place = lambda do
       ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
       pf, rx, fr = @base
-      pf.x, pf.y = plat[0] - ox, plat[1] + shift - lift - oy
-      rx.x, rx.y = -ox, -lift - oy
+      pf.x, pf.y = plat[0] - ox, plat[1] + shift - @lift - oy
+      rx.x, rx.y = -ox, -@lift - oy
       fr.x, fr.y = -ox, -oy
     end
     @base_place.call; MGTiles.swap(MGTiles.cells(sw))
-    $game_screen.start_shake(3, 16, ((secs + 1.4) * 40).round); MGRumble.pulse(((secs + 1.4) * 1000).round, 0.6)
+    $game_screen.start_shake(3, 16, 9999); MGRumble.pulse(60_000, 0.6)
     pbSEPlay("PRSFX- Earthquake"); pbWait(0.6)
     @base[2].bitmap = RPG::Cache.picture("rex_delante_rota")                 # (arranca las L: polvo, golpe y destello)
     pbSEPlay("Anim/PRSFX- Explosion2"); pbSEPlay("MGS tank cannon", 70, 70)
-    $game_screen.start_flash(Color.new(255, 240, 220, 150), 8); $game_screen.start_shake(6, 20, 14)
+    $game_screen.start_flash(Color.new(255, 240, 220, 150), 8)
     arms.each do |x, y|
       MGPuffs.add((x * 32) + rand(4..28), (y * 32) + rand(4..28), rise: 16, life: 1.3, drift: rand(-16..16), color: Color.new(150, 152, 146, 210))
     end
     pbWait(0.4)
     MGLab.tween(secs) do |k|
-      lift = (shift * k * k * (3 - (2 * k))).round                       # (arranca despacio y frena al llegar)
+      @lift = (shift * k * (2 - k)).round                                # (arranca de golpe y frena al llegar: no se para, espera a Snake)
       @base_place.call
     end
-    $game_screen.start_shake(5, 14, 12); MGRumble.pulse(400, 0.9)          # (llega: a ras)
   end
 
-  def rise_base_done = (@base&.each(&:dispose); @base = @base_place = nil)
+  # con Snake ya en la plataforma, sigue subiendo con el (ya por encima de las pasarelas: sin lo de delante) hasta el blanco
+  def rise_base_go(secs = 1.8, px = 160)
+    pl, from = $game_player, @lift; @base[2].visible = false
+    $game_screen.start_tone_change(Tone.new(255, 255, 255, 0), (secs * 30).round)
+    MGLab.tween(secs) do |k|
+      d = (px * k * k).round; @lift = from + d; pl.y_offset = -d          # (cada vez mas deprisa)
+      @base_place.call
+    end
+    @base.each(&:dispose); @base = @base_place = nil; pl.y_offset = 0
+    $game_screen.start_shake(1, 1, 1); MGRumble.stop                      # (para el temblor: con fuerza 0, el motor divide por cero)
+  end
 
   # la pelea de Gray Fox contra REX (MGS1, cap. 24), antes de tu combate: el Ninja (el evento FOX) salta de aqui para alla intentando
   # cortarlo, con los sonidos de su minijuego (ninja.rb), y REX le dispara: rafagas del Vulcan (polvo y traqueteo) y el laser (destello
