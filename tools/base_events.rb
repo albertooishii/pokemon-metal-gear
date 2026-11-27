@@ -230,14 +230,14 @@ def base_arriba_events
   ev[36] = event(36, "Liquid", cx + 1, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
   ev[39] = event(39, "Pokémon", 0, 0, [page(through: true)])          # (el de Snake, en la escena)
   ev[40] = event(40, "Mewtwo", 0, 0, [page(through: true)])           # (el de Liquid, en la escena)
-  # desde donde se le ve (el autor): de frente, al subir por la pasarela de delante de la sala (sube recto por su columna hasta el borde, y
-  # Liquid, aun fuera de la pantalla, se pone en ella), o de lado, al entrar por la izquierda o la derecha al paso sobre la cabeza de REX
+  # desde donde se le ve (el autor): de frente, al subir por la pasarela de delante de la sala (Snake se pone en la columna de Liquid y sube
+  # recto hasta el borde), o de lado, al entrar por la izquierda o la derecha al paso sobre la cabeza de REX
   # (Snake se para en su entrada). En cada sitio, donde cae su Pokemon, donde saca Liquid a Mewtwo, la camara y el salto final
   tip_y = 11                                                         # (el borde de la pasarela de delante de la sala: base_blocks.py)
   spots = {
     37 => { zone: "$game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)",
-            go: "$game_map.events[36].moveto($game_player.x, #{cy}); MGCargo.walk_to($game_player.x, #{tip_y}); $game_player.turn_up",
-            cam: "$game_player.x, #{(tip_y + cy) / 2.0}", mon: "$game_player.x, #{tip_y - 2}, 8", mew: "$game_player.x, #{cy + 1}, 2", jump: [0, -3] },
+            go: "MGCargo.walk_to(#{cx + 1}, $game_player.y); MGCargo.walk_to(#{cx + 1}, #{tip_y}); $game_player.turn_up",   # (a su columna y recto arriba)
+            cam: "#{cx + 1}, #{(tip_y + cy) / 2.0}", mon: "#{cx + 1}, #{tip_y - 2}, 8", mew: "#{cx + 1}, #{cy + 1}, 2", jump: [0, -3] },
     41 => { zone: "$game_player.x.between?(16, 17) && $game_player.y.between?(5, 7)",
             go: "MGCargo.walk_to(16, #{cy}); $game_player.turn_right; $game_map.events[36].turn_left",
             cam: "19, #{cy}", mon: "18, #{cy}, 6", mew: "#{cx - 1}, #{cy}, 4", jump: [2, 0] },
