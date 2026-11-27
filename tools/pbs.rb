@@ -918,7 +918,66 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = MAGNEZONE,46
 T
 
-wr("encounters.txt", add(rd("encounters.txt"), <<~T))
+# los salvajes por etapas de la historia (el autor; docs/diseno_pendiente.md, seccion 3; MGWild.stage, salvajes.rb): la etapa = los jefes
+# vencidos (1 Ocelot, 2 el tanque, 3 el Ninja, 4 Mantis, 5 Wolf en el Pasillo, 6 el Hind, 7 Wolf en el campo nevado, 8 Raven, 9 Liquid,
+# 10 el posjuego). Cada zona: las de siempre al llegar (las de abajo, [mapa]); tras los jefes siguientes, alguna mas a su nivel ([mapa,etapa],
+# acumulando); en el posjuego, todas las de su tema, evolucionadas, a nivel 50-60 (los raros, 58-60). Las formas de Alola: MGWild::FORMS
+MG_STAGES = {
+  76  => ["Land,7", [[40, :ZUBAT, 2, 3], [30, :KRABBY, 2, 3], [20, :SHELLDER, 2, 3], [10, :MAGNEMITE, 3, 3]],
+          { 1 => [[15, :TENTACOOL, 2, 3]], 2 => [[15, :WINGULL, 2, 3]] },
+          [[20, :GOLBAT], [15, :KINGLER], [15, :CLOYSTER], [15, :MAGNETON], [15, :TENTACRUEL], [15, :PELIPPER], [5, :LAPRAS]]],
+  77  => ["Land,21", [[30, :SNORUNT, 5, 6], [30, :SWINUB, 5, 6], [20, :SNOVER, 5, 6], [10, :SNEASEL, 6, 6], [10, :DELIBIRD, 6, 6]],
+          { 1 => [[15, :CUBCHOO, 5, 6]], 2 => [[15, :SPHEAL, 5, 6]] },
+          [[15, :GLALIE], [15, :FROSLASS], [15, :PILOSWINE], [15, :ABOMASNOW], [15, :WEAVILE], [20, :WALREIN], [5, :MAMOSWINE]]],
+  82  => ["Cave,5", [[60, :RATTATA, 6, 8], [40, :EKANS, 6, 8]], { 1 => [[20, :TRUBBISH, 6, 8]] },
+          [[40, :RATICATE], [30, :ARBOK], [30, :GARBODOR]]],
+  83  => ["Cave,5", [[60, :RATTATA, 6, 8], [40, :GRIMER, 6, 8]], { 1 => [[20, :TRUBBISH, 6, 8]] },
+          [[40, :RATICATE], [30, :MUK], [30, :GARBODOR]]],
+  87  => ["Cave,4", [[100, :ZUBAT, 8, 9]], { 1 => [[40, :WOOBAT, 8, 9]] },
+          [[60, :GOLBAT], [35, :SWOOBAT], [5, :CROBAT]]],
+  91  => ["Land,21", [[25, :CUBCHOO, 14, 16], [20, :VANILLITE, 14, 16], [20, :SNEASEL, 14, 16], [15, :SNOVER, 14, 16], [10, :SWINUB, 14, 16], [10, :SNORUNT, 14, 16]],
+          { 3 => [[15, :BERGMITE, 14, 16]], 4 => [[15, :SPHEAL, 14, 16]] },
+          [[20, :BEARTIC], [20, :VANILLUXE], [20, :WEAVILE], [20, :ABOMASNOW], [15, :AVALUGG], [5, :MAMOSWINE]]],
+  89  => ["Cave,8", [[30, :MAGNEMITE, 13, 15], [25, :GEODUDE, 14, 16], [25, :KLINK, 14, 16], [20, :ARON, 14, 16]],
+          { 3 => [[20, :BRONZOR, 14, 16]], 4 => [[5, :PORYGON, 16, 16]] },
+          [[20, :MAGNEZONE], [20, :GOLEM], [20, :KLINKLANG], [15, :AGGRON], [15, :BRONZONG], [10, :PORYGON2]]],
+  98  => ["Cave,6", [[30, :ZUBAT, 22, 24], [25, :POOCHYENA, 22, 24], [20, :WOOBAT, 22, 24], [20, :ROGGENROLA, 22, 25], [5, :ROCKRUFF, 23, 25]],
+          { 5 => [[15, :SNORUNT, 22, 24]], 6 => [[15, :GOLBAT, 24, 25]] },
+          [[25, :MIGHTYENA], [20, :GIGALITH], [20, :SWOOBAT], [15, :LYCANROC], [15, :FROSLASS], [5, :CROBAT]]],
+  106 => ["Cave,8", [[30, :MAGNEMITE, 29, 31], [25, :VOLTORB, 29, 31], [20, :ELEKID, 29, 31], [20, :MAGNETON, 31, 32], [5, :ROTOM, 31, 31]],
+          { 7 => [[15, :PICHU, 29, 31]] },
+          [[25, :MAGNEZONE], [25, :ELECTRODE], [20, :ELECTIVIRE], [25, :RAICHU], [5, :ROTOM]]],
+  110 => ["Land,21", [[15, :BERGMITE, 33, 35], [15, :PILOSWINE, 33, 35], [15, :ROCKRUFF, 33, 35], [15, :VULPIX, 33, 35], [15, :VANILLISH, 33, 35],
+                      [10, :SNOM, 33, 34], [5, :LYCANROC, 35, 36], [5, :BEARTIC, 35, 36], [5, :GLALIE, 35, 36]],
+          { 8 => [[15, :SANDSHREW, 33, 35]] },
+          [[20, :AVALUGG], [20, :MAMOSWINE], [15, :NINETALES], [15, :FROSMOTH], [15, :VANILLUXE], [15, :SANDSLASH]]],
+  115 => ["Cave,8", [[30, :CARKOL, 35, 37], [25, :SLUGMA, 35, 37], [20, :TORKOAL, 35, 37], [15, :NUMEL, 35, 37], [5, :MAGCARGO, 38, 38], [5, :MAGMAR, 38, 38]],
+          { 8 => [[15, :LITWICK, 35, 37]] },
+          [[25, :COALOSSAL], [25, :CAMERUPT], [25, :MAGMORTAR], [25, :CHANDELURE]]],
+  124 => ["Cave,8", [[25, :MUK, 39, 41], [25, :GARBODOR, 39, 41], [20, :WEEZING, 39, 41], [15, :TOXICROAK, 39, 41], [10, :SWALOT, 39, 41], [5, :TOXAPEX, 41, 41]],
+          { 9 => [[15, :GRIMER, 39, 41]] },
+          [[25, :MUK], [20, :GARBODOR], [15, :WEEZING], [15, :TOXICROAK], [15, :SWALOT], [10, :TOXAPEX]]],
+  126 => ["Cave,8", [[25, :MUK, 40, 42], [25, :GARBODOR, 40, 42], [20, :WEEZING, 40, 42], [15, :TOXICROAK, 40, 42], [10, :SWALOT, 40, 42], [5, :TOXAPEX, 42, 42]],
+          { 9 => [[15, :GRIMER, 40, 42]] },
+          [[25, :MUK], [20, :GARBODOR], [15, :WEEZING], [15, :TOXICROAK], [15, :SWALOT], [10, :TOXAPEX]]],
+  123 => ["Cave,8", [[100, :DITTO, 38, 41]], {}, [[100, :DITTO]]]
+}
+MG_STAGES[108] = ["Cave,8", [[30, :GOLBAT, 31, 33], [25, :SNEASEL, 31, 33], [20, :MURKROW, 31, 33], [20, :SNORUNT, 31, 32], [5, :ABSOL, 33, 33]],
+                  { 7 => [[15, :SNOVER, 31, 33]] }, [[25, :CROBAT], [25, :WEAVILE], [25, :HONCHKROW], [20, :FROSLASS], [5, :ABSOL]]]
+MG_STAGES[109] = MG_STAGES[108]
+MG_STAGES[118] = ["Cave,10", [[60, :MURKROW, 36, 38], [30, :CORVISQUIRE, 36, 38], [10, :HONCHKROW, 39, 39]],
+                  { 8 => [[20, :ROOKIDEE, 36, 38]] }, [[50, :HONCHKROW], [50, :CORVIKNIGHT]]]
+MG_STAGES[120] = MG_STAGES[118]
+mg_enc = ->(list) { list.map { |w, sp, lo, hi| "    #{w},#{sp},#{lo}#{hi && hi != lo ? ",#{hi}" : ""}" }.join("\n") }
+MG_STAGED_ENCOUNTERS = MG_STAGES.sort.map do |map, (type, base, adds, post)|
+  acc = base.dup
+  secs = adds.sort.map { |st, l| acc += l; "[#{format('%03d', map)},#{st}] # etapa #{st}\n#{type}\n#{mg_enc.(acc)}" }
+  pj = post.map { |w, sp| w <= 5 ? [w, sp, 58, 60] : [w, sp, 50, 56] }
+  secs << "[#{format('%03d', map)},10] # posjuego\n#{type}\n#{mg_enc.(pj)}"
+  secs.join("\n#-------------------------------\n")
+end.join("\n#-------------------------------\n") + "\n"
+
+wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
   [076] # Shadow Moses Dock
   Land,7
       40,ZUBAT,2,3

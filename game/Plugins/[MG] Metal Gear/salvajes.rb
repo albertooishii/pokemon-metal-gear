@@ -16,8 +16,17 @@ module MGWild
                                                                              #   baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX)
   def self.visible? = VISIBLE.include?($game_map.map_id)
 
-  FORMS = { 110 => { VULPIX: 1 } }                                           # mapa => especies que salen en otra forma (el campo nevado:
-  #                                                                          Vulpix de Alola; Essentials solo da la regional a los huevos)
+  MUK_FORM = proc { MGWild.stage >= 10 ? [0, 1].sample : 0 }               # (en el posjuego, los dos Muk)
+  FORMS = { 110 => { VULPIX: 1, NINETALES: 1, SANDSHREW: 1, SANDSLASH: 1 },   # mapa => especies que salen en otra forma (el campo nevado: los
+            124 => { GRIMER: 1, MUK: MUK_FORM },                             #   de Alola; Essentials solo da la regional a los huevos; el Pasaje y
+            126 => { GRIMER: 1, MUK: MUK_FORM } }                            #   la base de REX: Grimer de Alola y, en el posjuego, Muk de las dos)
+
+  # los salvajes, por etapas de la historia (el autor, docs/diseno_pendiente.md, seccion 3): cada zona sale al llegar con sus especies y gana
+  # alguna tras los jefes siguientes; en el posjuego, todas las de su tema, a nivel 50-60. La etapa = los jefes vencidos (estos interruptores:
+  # Ocelot, el tanque, el Ninja, Mantis, Wolf en el Pasillo, el Hind, Wolf en el campo nevado, Raven, Liquid y el posjuego) = la version de
+  # encuentros de Essentials; sus tablas, tools/pbs.rb ([mapa,etapa]); cada mapa usa la mas alta que ya tenga desbloqueada (abajo)
+  STAGE_SWITCHES = [131, 133, 169, 172, 187, 227, 230, 236, 262, 264]
+  def self.stage = STAGE_SWITCHES.count { |sw| $game_switches && $game_switches[sw] }
   DUST = [98]                                                                # (mapas donde los salvajes de tierra se ven como la nube de polvo de
 end                                                                          #  las cuevas de B/N: Characters/polvo_cueva, tools/cueva_kit.py; los
                                                                              #  voladores, tal cual)
@@ -54,4 +63,25 @@ end
 
 # en su zona, en su forma (FORMS)
 EventHandlers.add(:on_wild_pokemon_created, :mg_wild_forms,
-  proc { |pkmn| (f = MGWild::FORMS.dig($game_map&.map_id, pkmn.species)) && (pkmn.form = f) })
+  proc { |pkmn| (f = MGWild::FORMS.dig($game_map&.map_id, pkmn.species)) && (pkmn.form = (f.is_a?(Proc) ? f.call : f)) })
+
+# la etapa de la historia, como version de encuentros (al montar los de cada mapa), y la tabla mas alta ya desbloqueada de ese mapa
+class PokemonEncounters
+  alias __mg_stage_setup setup unless method_defined?(:__mg_stage_setup)
+  def setup(map_id)
+    $PokemonGlobal.encounter_version = MGWild.stage if $PokemonGlobal
+    __mg_stage_setup(map_id)
+  end
+end
+module GameData
+  class Encounter
+    class << self
+      alias __mg_stage_get get unless method_defined?(:__mg_stage_get)
+      def get(map_id, map_version = 0)
+        v = map_version.to_i
+        v -= 1 while v > 0 && !self::DATA.has_key?(:"#{map_id}_#{v}")
+        __mg_stage_get(map_id, v)
+      end
+    end
+  end
+end
