@@ -549,6 +549,8 @@ U_SEEN = uflood(U_ARRIVE["r"])
 assert U_SEEN == U_ALL, f"casillas sueltas: {sorted(U_ALL - U_SEEN)}"
 for c in (U_CROSS, U_RATION, U_AMMO, U_CHAFF, U_ARRIVE["l"], U_LISTEN, C_RATION, *C_PAL_USE): assert c in U_SEEN, f"no se llega a {c}"
 n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_ALL)
+_sube = np.zeros((U2.H * A, U2.W * A, 4), np.uint8); rex_into(_sube, 22 * A, REX_U, img=REX_ARRIBA)   # REX entero, sin la sombra de lo hondo,
+Image.fromarray(_sube).resize((U2.W * 2 * A, U2.H * 2 * A), Image.NEAREST).save("game/Graphics/Pictures/rex_arriba.png")                                 #   del tamano del mapa: su subida (MGRex.rise_base)
 ARRIBA = {"arrive": {k: list(v) for k, v in U_ARRIVE.items()}, "down": {"l": [[U_DOWN[0], 5]], "r": [[U_DOWN[1], 5]]},
           "cross": list(U_CROSS), "ration": list(U_RATION), "ammo": list(U_AMMO), "chaff": list(U_CHAFF),
           "ctrl": {"door": [list(c) for c in C_DOOR], "landing": [12, 22], "listen": list(U_LISTEN), "pal": [list(c) for c in C_PAL], "pal_use": [list(c) for c in C_PAL_USE],

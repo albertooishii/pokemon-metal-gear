@@ -55,6 +55,28 @@ module MGRex
     MGCam.back(1.0)
   end
 
+  # REX se pone en marcha en la base (mapa 128, el nivel de arriba, visto desde encima), con Snake ya en su cabeza: sube hacia la camara
+  # por encima de las pasarelas, todo temblando, hasta el blanco (y en el hangar, rise). Su dibujo es el de las baldosas, entero
+  # (rex_arriba, de base_blocks.py), con Snake encima; crece desde (cx, cy), en px del mapa
+  def rise_base(cx, cy, secs = 3.2)
+    pl = $game_player
+    src = RPG::Cache.picture("rex_arriba"); comp = Bitmap.new(src.width, src.height); comp.blt(0, 0, src, src.rect)
+    sb = RPG::Cache.character(pl.character_name, 0); sw, sh = sb.width / 4, sb.height / 4
+    comp.blt((pl.x * 32) + 16 - (sw / 2), ((pl.y + 1) * 32) - sh, sb, Rect.new(0, sh * ((pl.direction / 2) - 1), sw, sh))
+    up = Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = comp; s.z = 900; s.ox, s.oy = cx, cy; s.opacity = 0 }
+    place = -> { up.x = cx - ($game_map.display_x / Game_Map::X_SUBPIXELS); up.y = cy - ($game_map.display_y / Game_Map::Y_SUBPIXELS) }
+    place.call; pl.transparent = true
+    $game_screen.start_shake(5, 18, (secs * 40).round); MGRumble.pulse((secs * 1000).round, 0.8)
+    white = false
+    MGLab.tween(secs) do |k|
+      up.opacity = [k * 4, 1].min * 255                                  # (lo hondo se ilumina al salir del pozo)
+      up.zoom_x = up.zoom_y = 1 + (0.9 * k * k)                          # (despacio y cada vez mas deprisa: pasa por encima de todo)
+      (white = true; $game_screen.start_tone_change(Tone.new(255, 255, 255, 0), (secs * 16).round)) if !white && k > 0.6
+      place.call
+    end
+    pbWait(0.3); up.dispose; comp.dispose; pl.transparent = false
+  end
+
   # la pelea de Gray Fox contra REX (MGS1, cap. 24), antes de tu combate: el Ninja (el evento FOX) salta de aqui para alla intentando
   # cortarlo, con los sonidos de su minijuego (ninja.rb), y REX le dispara: rafagas del Vulcan (polvo y traqueteo) y el laser (destello
   # rojo). Al final REX lo aplasta con la pata: sin dibujo nuevo, REX se alza y pisa con temblor y destello, y el Ninja desaparece debajo

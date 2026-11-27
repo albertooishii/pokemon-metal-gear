@@ -284,8 +284,9 @@ def base_arriba_events
     say "Snake: ¡Mierda!"
     say "Liquid: ¡Snake! Tu sangre será la primera que derrame esta arma. Considéralo un regalo de tu hermano. ¡Prueba el poder que nos llevará al siglo XXI!"
     script "MGScene.recall(39)"; wait 10
-    move -1, [:through_on, [:jump, *at[:jump]]]; wait 6             # (salta sobre REX, que empieza a subir)
-    script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 16)"; wait 20   # (a blanco: el autor)
+    move -1, [:through_on, [:jump, *at[:jump]]]; wait 24            # (salta sobre REX)
+    script "MGCam.look(#{cx + 1}, 7, 0.6)"; wait 2
+    script "MGRex.rise_base(#{(cx + 1) * 32}, #{7 * 32})"            # (REX sube con el, hasta el blanco: el autor)
     move -1, [:through_off]
     switch SW_REX_ARRIVED, true
     transfer HANGAR_REX, 16, 18, 8, fade: false                      # (en blanco: alli, la subida)
