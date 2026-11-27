@@ -5,7 +5,7 @@ paleta B/N fiel al estilo Pokémon Blanco y Negro en las tres escalas usadas por
 Uso: PYTHONPATH=tools/pilfix python3 tools/rex_mapa.py -> work/blocks/rex_mapa{,_medio,_arriba}.png"""
 import sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, "tools/gemini")
 import extract_figures as ef
@@ -56,6 +56,19 @@ def build_variant(fig, target_h):
     return Image.fromarray(out, "RGBA")
 
 
+def flatten_flap(im):
+    """Quita la chapa levantada de la cabeza de REX destrozado (donde se ponen Liquid, Mewtwo, Mew y Snake): esa zona se rellena con su
+    simetrica del lado derecho (eje x 135.5)."""
+    m = Image.new("L", im.size, 0)
+    ImageDraw.Draw(m).polygon([(101, 43), (125, 69), (126, 93), (118, 93), (97, 70), (98, 46)], fill=255)
+    mk = np.asarray(m.filter(ImageFilter.MaxFilter(3))) > 0
+    mk[43:96, 92:127] = True
+    a = np.asarray(im).copy()
+    ys, xs = np.where(mk)
+    a[ys, xs] = a[ys, 271 - xs]
+    return Image.fromarray(a, "RGBA")
+
+
 def save_char_sheet(im_1x, out_path):
     """Guarda im_1x a escala x2 como hoja 4x4 de RMXP ($nombre.png) para eventos de mapa."""
     f = im_1x.resize((im_1x.width * 2, im_1x.height * 2), Image.NEAREST)
@@ -75,7 +88,7 @@ def main():
         print(f"REX -> {path}: {im.size}")
     base = Image.open("work/blocks/rex_mapa.png").convert("RGBA")
     save_char_sheet(base, "game/Graphics/Characters/$rex_hangar.png")
-    wreck = build_variant(_extract_clean_figure(WRECK_SRC), 265)
+    wreck = flatten_flap(build_variant(_extract_clean_figure(WRECK_SRC), 265))
     save_char_sheet(wreck, "game/Graphics/Characters/$rex_destrozado.png")
     prev = Image.new("RGBA", (base.width + 24, base.height + 24), (24, 30, 36, 255))
     prev.paste(base, (12, 12), base)
