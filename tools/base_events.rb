@@ -230,14 +230,27 @@ def base_arriba_events
   ev[36] = event(36, "Liquid", cx, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
   ev[39] = event(39, "Pokémon", 0, 0, [page(through: true)])          # (el de Snake, en la escena)
   ev[40] = event(40, "Mewtwo", 0, 0, [page(through: true)])           # (el de Liquid, en la escena)
-  tip_y = 11                                                         # (el borde de la pasarela de delante de la sala: base_blocks.py; sube
-  #                                                                    recto por su columna, y Liquid, aun fuera de la pantalla, se pone en ella)
-  ev[37] = zone_call(37, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && $game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)", cmds {
-    script "$game_map.events[36].moveto($game_player.x, #{cy}); MGCargo.walk_to($game_player.x, #{tip_y}); $game_player.turn_up"; wait 10
-    script "MGCam.look($game_player.x, #{(tip_y + cy) / 2.0}, 1.2)"   # (la camara, entre los dos: hablan de lejos)
+  # desde donde se le ve (el autor): de frente, al subir por la pasarela de delante de la sala (sube recto por su columna hasta el borde, y
+  # Liquid, aun fuera de la pantalla, se pone en ella), o de lado, al entrar por la izquierda o la derecha al paso sobre la cabeza de REX
+  # (Snake se para en su entrada). En cada sitio, donde cae su Pokemon, donde saca Liquid a Mewtwo, la camara y el salto final
+  tip_y = 11                                                         # (el borde de la pasarela de delante de la sala: base_blocks.py)
+  spots = {
+    37 => { zone: "$game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)",
+            go: "$game_map.events[36].moveto($game_player.x, #{cy}); MGCargo.walk_to($game_player.x, #{tip_y}); $game_player.turn_up",
+            cam: "$game_player.x, #{(tip_y + cy) / 2.0}", mon: "$game_player.x, #{tip_y - 2}, 8", mew: "$game_player.x, #{cy + 1}, 2", jump: [0, -3] },
+    41 => { zone: "$game_player.x.between?(16, 17) && $game_player.y.between?(5, 7)",
+            go: "MGCargo.walk_to(16, #{cy}); $game_player.turn_right; $game_map.events[36].turn_left",
+            cam: "18.5, #{cy}", mon: "18, #{cy}, 6", mew: "#{cx - 1}, #{cy}, 4", jump: [2, 0] },
+    42 => { zone: "$game_player.x.between?(26, 27) && $game_player.y.between?(5, 7)",
+            go: "MGCargo.walk_to(27, #{cy}); $game_player.turn_left; $game_map.events[36].turn_right",
+            cam: "24, #{cy}", mon: "25, #{cy}, 4", mew: "#{cx + 1}, #{cy}, 6", jump: [-2, 0] } }
+  spots.each do |id, at|
+  ev[id] = zone_call(id, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && #{at[:zone]}", cmds {
+    script at[:go]; wait 10
+    script "MGCam.look(#{at[:cam]}, 1.2)"                           # (la camara, entre los dos: hablan de lejos)
     say "Snake: ¡¡Liquid!!"
     say "Liquid: Hermano... ¿echas de menos mis gafas de sol?"
-    script "pk = $player.party.find(&:able?); MGScene.send_out(39, MGScene.follower(pk), $game_player.x, #{tip_y - 2}, 8) if pk"; wait 10   # (sobre REX)
+    script "pk = $player.party.find(&:able?); MGScene.send_out(39, MGScene.follower(pk), #{at[:mon]}) if pk"; wait 10   # (sobre REX)
     say "Liquid: ¿Le lanzas un Pokémon a tu propio hermano?"
     say "Snake: ¿Por qué te hiciste pasar por Máster?"
     say "Liquid: Para manejarte a mi antojo. Y no lo he hecho peor que los del Pentágono: obedeces sin preguntar. Ya no eres un guerrero, Snake: eres un peón."
@@ -256,7 +269,7 @@ def base_arriba_events
     say "Liquid: Gemelos, unidos por unos genes malditos: Les Enfants Terribles. A ti te dieron los dominantes del viejo; a mí, los recesivos. Yo solo existo para que tú fueras el mejor."
     say "Snake: El favorito, ¿eh?"
     say "Liquid: ¡Exacto! Y yo, lo que sobró. ¿Sabes lo que es saberte un desecho desde el día en que naces?"
-    script "MGScene.send_out(40, 'Followers/MEWTWO', $game_player.x, #{cy + 1}, 2); Pokemon.play_cry(:MEWTWO)"; wait 20   # (lo saca: delante de el, en la
+    script "MGScene.send_out(40, 'Followers/MEWTWO', #{at[:mew]}); Pokemon.play_cry(:MEWTWO)"; wait 20   # (lo saca: delante de el, en la
     say "Liquid: Como este Mewtwo: una copia de Mew hecha para superarlo. Igual que yo superaré a nuestro padre."                       #   cabeza de REX)
     say "Snake: ..."
     say "Liquid: Pero nuestro padre me eligió a mí."
@@ -271,12 +284,13 @@ def base_arriba_events
     say "Snake: ¡Mierda!"
     say "Liquid: ¡Snake! Tu sangre será la primera que derrame esta arma. Considéralo un regalo de tu hermano. ¡Prueba el poder que nos llevará al siglo XXI!"
     script "MGScene.recall(39)"; wait 10
-    move -1, [:through_on, [:jump, 0, -3]]; wait 6                  # (salta sobre REX, que empieza a subir)
+    move -1, [:through_on, [:jump, *at[:jump]]]; wait 6             # (salta sobre REX, que empieza a subir)
     script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 16)"; wait 20   # (a blanco: el autor)
     move -1, [:through_off]
     switch SW_REX_ARRIVED, true
     transfer HANGAR_REX, 16, 18, 8, fade: false                      # (en blanco: alli, la subida)
   })
+  end
   # MGS1, caps. 22-23 (el guion en castellano y las llamadas de cd1_radio.txt, resumidos): en el rellano de la puerta, Snake se pone de
   # espaldas al cristal, bajo la puerta, y escucha a Liquid y Ocelot (la camara, dentro de la sala): el blanco nuevo, el FoxDie, Gurlukovich y
   # Outer Heaven; Otacon le explica la llave; Ocelot le ve y dispara: la llave cae al foso de la planta baja (alli se la lleva un Raticate). La
