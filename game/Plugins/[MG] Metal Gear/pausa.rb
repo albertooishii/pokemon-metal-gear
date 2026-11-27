@@ -424,7 +424,7 @@ module MGPause
                 ["Por favor, Snake... prométeme que volverás con vida."]] }],
     [-> { MGCtrlGas.on? }, {                                                   # (encerrado en la sala de control con el gas: MGS1, cap. 24)
       otacon: ["¡Snake! ¡Han cerrado la sala de control y la están llenando de gas venenoso!",
-               "Y ese cristal es antibalas: no podrás romperlo con un arma normal.",
+               "Y ese cristal es antibalas: ni el ataque de un Pokémon podrá romperlo.",
                "Snake: ¿Puedes abrir el cierre de seguridad?",
                "Lo intentaré. ¡Aguanta un momento!"],
       campbell: ["¡Snake, salga de ahí como sea! Llame a Otacon: él conoce el sistema de seguridad de la base."],
