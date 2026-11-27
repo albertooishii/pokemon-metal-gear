@@ -155,9 +155,10 @@ module MGSled
       if st                                                              # (de pie junto al trineo o saltando a el: el arco, y su
         k = st[:k]; fx, fy = cx + st[:at][0], by + st[:at][1]            #   sombra por el suelo, que se pierde bajo el trineo)
         s.x, s.y = (fx + ((tx - fx) * k)).round, (fy + ((ty - fy) * k) - (HOP_ARC * 4 * k * (1 - k))).round
+        s.z = Z + 5 + (s.y / 16)                                         # (de pie, delante quien esta mas abajo; sentados, Snake)
         sh.x, sh.y, sh.opacity, sh.visible = (fx + ((tx - fx) * k)).round, (fy + ((ty - fy) * k)).round - 4, 255 * (1 - k), true
       else
-        s.x, s.y = tx, ty; sh.visible = false
+        s.x, s.y = tx, ty; sh.visible = false; s.z = Z + 2 - @riders.index { |r| r[0] == s }
       end
     end
     @deer.each { |s, dx, sh| s.x, s.y = cx + dx, by + DEER_DY; sh.x, sh.y = cx + dx, by + DEER_DY - 4 }
