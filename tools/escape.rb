@@ -1,7 +1,9 @@
 # Ruta de escape (mapa 132, tileset 75) y salida exterior al amanecer con los dos finales y creditos (mapa 133, tileset 76).
 # Fiel a MGS1 (cap. 26-27) y al diseno pendiente (docs/diseno_pendiente.md):
 #   - SW_SUBMIT (198) = false -> Final A: escapa con Meryl; Otacon se queda abriendo las compuertas.
-#   - SW_SUBMIT (198) = true  -> Final B: escapa con Otacon; junto a la motonieve, Otacon propone fundar Philanthropy.
+#   - SW_SUBMIT (198) = true  -> Final B: escapa con Otacon; junto al trineo, Otacon propone fundar Philanthropy.
+#   En los dos, el trineo de los Sawsbuck (nuestro, en lugar de la motonieve de MGS1: trineo.rb) baja a la ladera (136, tools/ladera.rb)
+#   y por ella en bucle mientras salen los creditos.
 # Uso: ruby tools/escape.rb
 require_relative "blocks/blocks_map"
 require_relative "hangar_rex"
@@ -92,7 +94,7 @@ def escape_salida_events
   # Liquid sin gabardina: sale de debajo de su jeep (en la escena) hasta caer fulminado por FoxDie
   lx, ly = s["liquid"]
   ev[3] = event(3, "Liquid", lx, ly, [page(through: true), page(switch: SW_LIQUID_FOXDIE)])
-  # Acompañante en la cornisa y luego abajo junto a la motonieve
+  # Acompañante en la cornisa y luego abajo junto al trineo
   ax, ay = s["arrive"]
   ev[4] = event(4, "Acompanante", ax + 1, ay, [
     page(graphic: "meryl_chaleco", dir: 6),
@@ -124,7 +126,7 @@ def escape_salida_events
       say "Campbell: ¿Snake? ¿Me está escuchando?"
       say "Snake: ¡Coronel! ¿Qué ha ocurrido?"
       say "Campbell: El Ministro de Defensa ha sido arrestado. Conseguí hablar con el Presidente y las órdenes de ataque han sido revocadas. Los F-117 y los B-2 Spirit han regresado a la base."
-      say "Campbell: Oficialmente han muerto al hundirse su Jeep, así que están a salvo. Hay una motonieve esperándole abajo en la llanura helada."
+      say "Campbell: Oficialmente han muerto al hundirse su Jeep, así que están a salvo. Hay un trineo esperándole abajo en la llanura helada."
       say "Snake: Ok, Roy... Naomi quería hablar conmigo."
       script 'MGCodec.open(:naomi, "140.85")'
       say "Naomi: Snake, soy yo... Ya oí lo de mi hermano."
@@ -134,19 +136,24 @@ def escape_salida_events
       say "Naomi: Todos morimos cuando nos llega la hora. De ti depende cómo uses el tiempo que te queda. Vive, Snake."
       script "MGCodec.close"
       wait 12
-      say "Snake: La motonieve espera en la llanura de abajo. Bajemos por el sendero del acantilado."
+      say "Snake: El trineo espera en la llanura de abajo. Bajemos por el sendero del acantilado."
     }),
     page(switch: SW_LIQUID_FOXDIE)
   ])
-  # Parte 2: tras bajar andando las escaleras del acantilado hasta la motonieve, cierre de Meryl u Otacon (Philanthropy) y creditos
-  sx, sy = s["snowmobile"]
-  ev[11] = zone_call(11, "Escena: motonieve y final",
-    "$game_switches[#{SW_LIQUID_FOXDIE}] && !$game_switches[#{SW_GAME_CLEARED}] && $game_player.x.between?(#{sx - 3}, #{sx + 2}) && $game_player.y.between?(#{sy - 3}, #{sy + 2})",
+  # Parte 2: tras bajar andando las escaleras del acantilado hasta el trineo, cierre de Meryl u Otacon (Philanthropy); suben al trineo y
+  # baja a la ladera, en bucle, con los creditos encima (MGSled y MGCredits.play con over:)
+  sx, sy = s["sled"]                                                   # (la punta de sus varas)
+  ev[12] = event(12, "Trineo", sx, sy, [page(graphic: "$trineo", dir: 2), page(switch: SW_GAME_CLEARED)])
+  [-1, 1].each_with_index do |dx, i|                                   # (sus dos Sawsbuck de invierno, atados a las varas)
+    ev[13 + i] = event(13 + i, "Sawsbuck", sx + dx, sy + 1, [page(graphic: "Followers/SAWSBUCK_3", dir: 2, step_anime: true), page(switch: SW_GAME_CLEARED)])
+  end
+  ev[11] = zone_call(11, "Escena: trineo y final",
+    "$game_switches[#{SW_LIQUID_FOXDIE}] && !$game_switches[#{SW_GAME_CLEARED}] && $game_player.x.between?(#{sx - 4}, #{sx + 4}) && $game_player.y.between?(#{sy - 8}, #{sy - 3})",
     cmds {
-      script "e = $game_map.events[4]; e.moveto(#{sx - 2}, #{sy - 2}); e.turn_down; $game_player.turn_down"; wait 15
+      script "e = $game_map.events[4]; e.moveto($game_player.x + ($game_player.x <= #{sx} ? -1 : 1), $game_player.y); e.turn_down; $game_player.turn_down"; wait 15
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Meryl: Mira esa extensión blanca... Ya ha terminado todo, Snake."
-        say "Snake: Sí. Subamos a la motonieve antes de que arrecie la ventisca."
+        say "Snake: Sí. Subamos al trineo antes de que arrecie la ventisca."
         say "Meryl: Contigo a mi lado no hará tanto frío."
         say "Naomi: «Toda persona nace con el destino escrito en su código genético... pero los humanos pueden elegir el tipo de vida que desean vivir.»"
       }, proc {
@@ -155,7 +162,15 @@ def escape_salida_events
         say "Otacon: Entonces iremos tras ellos. Fundaremos una organización contra armas como Metal Gear... La llamaremos Philanthropy."
         say "Snake: Philanthropy... Suena bien, Hal. Vámonos de aquí."
       })
-      script "MGCredits.play(!$game_switches[#{SW_SUBMIT}])"
+      # suben: cada uno por su lado del trineo, de un salto, a su asiento; y arranca hacia abajo
+      script "MGScene.path_to($game_player, #{sx - 2}, #{sy - 3}); $game_player.turn_right"
+      script "MGScene.path_to(4, #{sx + 2}, #{sy - 3}); $game_map.events[4].turn_left"
+      script "MGRex.leap($game_player, #{sx}, #{sy - 3}, top: true); MGRex.leap($game_map.events[4], #{sx}, #{sy - 3}, top: true)"
+      script "[4, 12, 13, 14].each { |i| MGScene.hide(i) }; MGSled.mount(#{sx}, #{sy}, [$game_player.character_name, $game_switches[#{SW_SUBMIT}] ? 'otacon' : 'meryl_chaleco'])"
+      wait 20
+      script "Pokemon.play_cry(:SAWSBUCK)"; wait 20
+      script "MGSled.go; MGCredits.play(!$game_switches[#{SW_SUBMIT}], over: ->(dt) { MGSled.update(dt) })"
+      script "$game_player.transparent = false; $game_player.instance_variable_set(:@always_on_top, false)"
       transfer 77, 13, 20, 2, fade: false
       wait 18
       say "¡Has completado Pokémon Metal Gear! El posjuego está disponible en Shadow Moses."

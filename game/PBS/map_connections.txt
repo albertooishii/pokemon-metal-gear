@@ -41,3 +41,6 @@
 #-------------------------------
 # Pasillo de la base (125) - Base de REX (126)
 125,N,0,126,S,17
+#-------------------------------
+# Llanura de la salida (133) - Ladera del trineo (136)
+133,S,0,136,N,0

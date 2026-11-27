@@ -401,6 +401,14 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = true
   ShowArea = true
   BattleBack = campo
+  Weather = MGColdSnow,100                    # (noche fria, como los demas exteriores: nieve, frio y el vaho de Snake)
+  MapPosition = 0,12,4
+  #-------------------------------
+  [136]   # Snow Slope (la ladera del trineo, unida sin carga por debajo de la llanura de la salida: tools/ladera.rb)
+  Name = Exterior de Shadow Moses
+  Outdoor = true
+  BattleBack = campo
+  Weather = MGColdSnow,100
   MapPosition = 0,12,4
 T
 

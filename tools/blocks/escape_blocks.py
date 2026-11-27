@@ -282,7 +282,7 @@ Image.open(OUT + "escape_tunel_preview.png").save("work/capturas/escape_tunel_ma
 # De arriba abajo: el cielo del amanecer; el edificio B-03 (techo nevado, nieve.snow_building) con la boca del tunel; la carretera con sus
 # montones de nieve y el guardarrail, roto por donde se salieron los jeeps; la cornisa nevada del choque, con sus rodadas; el acantilado de
 # roca como los de B/N (acantilado.cliff_walls, la cara del kit Essentials-BW, la del Canon) con el sendero en zigzag tallado y sus escalones
-# arriba; y la llanura nevada con rocas y la motonieve
+# arriba; y la llanura nevada con rocas (y el trineo: su evento)
 from scipy import ndimage
 from acantilado import cliff_walls
 from nieve import snow_building
@@ -375,21 +375,7 @@ for x, y in cells(0, 12, EW - 1, EH - 1):
     if (x, y) in E.stairs: continue
     if faces[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35: E.blocked.add((x, y))
 
-# motonieve detallada estilo B/N aparcada en la planicie (x=18..20, y=26..27)
-SX, SY = 18 * A + 2, 29 * A + 2
-E.shadow(SX + 1, SY + 27, SX + 43, h=4)
-ER(SX + 2, SY + 22, SX + 14, SY + 26, "#262c32")    # esqui delantero izquierdo
-ER(SX + 3, SY + 23, SX + 13, SY + 24, "#505a64")
-ER(SX + 20, SY + 20, SX + 42, SY + 26, "#24292e")   # oruga trasera
-ER(SX + 22, SY + 22, SX + 40, SY + 24, "#3b434b")
-ER(SX + 8, SY + 12, SX + 42, SY + 21, "#2a3138")    # contorno chasis
-ER(SX + 9, SY + 13, SX + 41, SY + 20, "#505d68")    # carroceria gris acero
-ER(SX + 10, SY + 13, SX + 25, SY + 16, "#758592")   # morro iluminado
-ER(SX + 16, SY + 6, SX + 25, SY + 13, "#7ea3bc")    # parabrisas azulado
-ER(SX + 17, SY + 7, SX + 23, SY + 10, "#b8d4e6")
-ER(SX + 25, SY + 11, SX + 38, SY + 16, "#2e353b")   # asiento oscuro
-ER(SX + 14, SY + 14, SX + 17, SY + 16, "#d9c87a")   # faro delantero
-E.blocked |= cells(18, 29, 20, 30)
+# (donde estaba la motonieve de MGS1 espera el trineo de los Sawsbuck: su evento, tools/escape.rb, y trineo.rb)
 
 E.blocked |= cells(5, 11, 7, 12) | cells(16, 11, 18, 12)                     # (los dos jeeps volcados del choque, en la cornisa: su sitio)
 EWALK = GROUND - E.blocked
@@ -429,6 +415,6 @@ json.dump({
         "loop_a": list(CHASE), "exit": [LANES[0], 92.5 + S]
     },
     "salida": {"rail_cut": list(RAIL_CUT[:2]), "arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],
-               "plain": [13, 28], "snowmobile": [19, 30]}
+               "plain": [13, 28], "sled": [19, 30]}
 }, open(OUT + "escape_points.json", "w"))
 print(f"escape_tunel: {n1} baldosas; escape_salida: {n2} baldosas")

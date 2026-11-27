@@ -787,7 +787,15 @@ Name = Exterior de Shadow Moses
 Outdoor = true
 ShowArea = true
 BattleBack = campo
+Weather = MGColdSnow,100                    # (noche fria, como los demas exteriores: nieve, frio y el vaho de Snake)
 MapPosition = 0,25,18
+#-------------------------------
+[136]   # Snow Slope (la ladera del trineo, unida sin carga por debajo de la llanura de la salida: tools/ladera.rb)
+Name = Exterior de Shadow Moses
+Outdoor = true
+BattleBack = campo
+Weather = MGColdSnow,100
+MapPosition = 0,12,4
 #-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura

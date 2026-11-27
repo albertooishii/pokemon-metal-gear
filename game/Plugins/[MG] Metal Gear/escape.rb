@@ -615,11 +615,13 @@ end
 module MGCredits
   module_function
 
-  def play(meryl_ending)
+  # over: lo que sigue moviendose detras (el trineo bajando por la ladera, MGSled.update): los creditos, encima del mapa (sin el fondo negro,
+  # con el texto contorneado para que se lea sobre la nieve)
+  def play(meryl_ending, over: nil)
     pbBGMPlay("The Best is Yet to Come")                               # (la del final de MGS1, en los dos finales)
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_999
     bg = Sprite.new(vp); bg.bitmap = Bitmap.new(Graphics.width, Graphics.height)
-    bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(8, 12, 18))
+    bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(8, 12, 18)) if !over
 
     txt = Sprite.new(vp)
     lines = [
@@ -652,7 +654,9 @@ module MGCredits
     pbSetSystemFont(bmp)
     lines.each_with_index do |line, i|
       bmp.font.size = i == 0 ? 30 : 22
-      bmp.font.color = i == 0 ? Color.new(120, 220, 170) : Color.new(228, 236, 240)
+      bmp.font.color = if over then i == 0 ? Color.new(36, 70, 58) : Color.new(30, 36, 48)   # (sobre la nieve: oscuro y liso, el autor)
+                       else i == 0 ? Color.new(120, 220, 170) : Color.new(228, 236, 240)
+                       end
       bmp.draw_text(16, 40 + i * 28, Graphics.width - 32, 28, _INTL(line), 1)
     end
     txt.bitmap = bmp
@@ -660,14 +664,17 @@ module MGCredits
 
     total_h = h + Graphics.height
     t0 = System.uptime
-    dur = 18.0
+    dur = over ? 32.0 : 18.0                                            # (con el trineo bajando detras, mas despacio)
+    last = t0
     loop do
       Graphics.update; Input.update
+      (now = System.uptime; pbUpdateSceneMap; over.call(now - last); last = now) if over   # (lo de detras despues del mapa: su camara manda)
       el = System.uptime - t0
       break if el >= dur || Input.trigger?(Input::USE) || Input.trigger?(Input::BACK)
       txt.y = (Graphics.height - (total_h * (el / dur))).round
     end
     MGFade.fade_out(white: false, secs: 0.4)
+    MGSled.clear if over                                               # (el trineo, ya en negro)
     pbBGMFade(1.0)
     ocelot_call(vp)
     $game_switches[MGEscape::SW_CLEARED] = true
