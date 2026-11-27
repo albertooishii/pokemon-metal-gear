@@ -4,7 +4,7 @@ tools/canon_plan.py (work/capturas/canon_plano.png). Un valle de nieve entre par
 la puerta de carga, las rocas (con los Voltorb enterrados: eventos), el campo nevado con sus lomas y la explanada del
 tanque de Vulcan Raven, con el deposito y sus tuberias, dos casetas y la fachada del Almacen de Cabezas Nucleares.
   - suelo: nieve del valle; fuera de el, lo alto del canon (nieve) y, donde el valle queda al sur, la pared de roca
-    que baja hasta el (en sombra, mas oscura abajo, con su canto de nieve arriba); a los lados, la roca en sombra
+    que baja hasta el (las piezas de roca de Pokemon Anil, con su canto de nieve arriba); a los lados, su tira de roca
   - objetos (lomas, rocas, deposito, casetas, fachada): tapa con luz, frente en sombra, sombra al suelo; lo que sube por
     encima de su base, con prioridad (Floor.high)
 Salida en work/blocks/: tileset, canon_blocks.json, canon_points.json y vista previa. Uso: python3 tools/blocks/canon_blocks.py"""
@@ -63,20 +63,16 @@ nz = np.tile(periodic(64, 41, ((3, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :
 soft = ndimage.gaussian_filter(fl.astype(float), 9.0) + (nz - 0.5) * 0.08                # bordes en curva, sin escalones: el
 valley = soft > 0.22                                                                    #   valle se abre un poco por fuera del suelo
 valley |= fl | cmask(cells(OX + 13, 55, OX + 20, H - 1))                                         # (todo lo pisable; la salida, recta hasta el borde)
-# cara de acantilado del kit Essentials-BW (Outdoor_winter: la del bloque elevado, dos niveles de roca con vetas), en sus
-# pixeles reales (van al doble) y pasada a la roca gris azulada de MGS segun su luz; se repite cada casilla
+# la roca gris azulada de MGS (las rocas del kit Essentials-BW, abajo, pasadas a ella segun su luz)
 KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
-bw = np.asarray(KIT).astype(float)[5520 + 112:5520 + 198:2, 96:128:2, :3]              # 43 x 16 px de arte
-lum = (0.3 * bw[..., 0] + 0.59 * bw[..., 1] + 0.11 * bw[..., 2] - 58) / 70
 STOPS = [hexc(h) for h in ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")]
 def recolor(l):
     l = np.clip(l, 0, 1) * (len(STOPS) - 1); i = np.minimum(l.astype(int), len(STOPS) - 2); f = (l - i)[..., None]
     return np.array(STOPS)[i] * (1 - f) + np.array(STOPS)[i + 1] * f
-FACE_TILE = recolor(lum)                                                                # (43, 16, 3)
-# las paredes del canon, como los acantilados de Pokemon B/N (acantilado.py): lo alto, de nieve (con su canto); donde el
-# valle queda al sur, la cara de roca del kit; a los lados, una tira de esa roca en sombra
+# las paredes del canon, como los acantilados nevados de Pokemon Anil (acantilado.cliff_walls, con sus piezas): lo alto, de nieve (con su
+# canto); donde el valle queda al sur, la cara de roca; a los lados, la tira de roca de la meseta nevada
 dist_valley = ndimage.distance_transform_edt(~valley)                                     # (px hasta el valle)
-face, _ = cliff_walls(G, valley, FACE_TILE)
+face, _ = cliff_walls(G, valley, ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8"), seed=70)
 F.G[:] = G
 
 # =============================== OBJETOS ===============================

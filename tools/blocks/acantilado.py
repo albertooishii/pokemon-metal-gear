@@ -1,9 +1,9 @@
-"""Paredes vistas en 3/4. cliff_walls: las de un valle, como los acantilados de Pokemon B/N (el Canon, de roca): sobre cada borde con el valle al sur, la cara (face_tile, que se repite a lo ancho) con su canto de nieve arriba;
-a los lados, una tira de esa cara en sombra (side_w px) con su canto; el pie de la cara y su sombra al suelo; y donde lo
-alto queda al sur, su canto. Pinta G (px, RGB) y devuelve las mascaras de la cara y de los lados. wall_band: muros de
-hormigon con el vacio fuera (el Pasillo subterraneo). carved_stairs: la escalera tallada en una cara. anil_band: la cara de un escalon de acantilado con las piezas de Pokemon Anil (su bloque de roca), colocadas
-como en sus mapas (Monte Moon): los extremos solo donde acaba la pared y las dos del medio alternas, asi la roca se lee como una franja
-seguida y no como un bloque repetido (los acantilados de varios escalones: la salida en trineo, la costa de la isla de Mewtwo)."""
+"""Paredes vistas en 3/4, con las piezas de roca de la hoja de exterior de Pokemon Anil, colocadas como en sus mapas (asi la roca se lee como
+una pared seguida y no como un bloque repetido):
+  - cliff_walls: las de un valle en curva, como su Monte Plateado (el Canon);
+  - anil_band y anil_steps: la cara de un escalon recto, entera o por tramos que se adelantan o retroceden, y anil_cave, su boca de cueva
+    (los acantilados de varios escalones: la salida en trineo, la costa de la isla de Mewtwo); carved_stairs: la escalera tallada en una cara;
+  - wall_band: muros de hormigon con el vacio fuera (el Pasillo subterraneo)."""
 import numpy as np
 from scipy import ndimage
 from nieve import hexc
@@ -82,9 +82,19 @@ def carved_stairs(R, face, x0, x1, tread, riser, light, dark, A=16):
     for yy in range(SY0, SY1, 6): R(SX0, yy, SX1, yy + 3, tread); R(SX0, yy + 3, SX1, min(yy + 6, SY1), riser)
     return {(x, y) for x in range(x0, x1 + 1) for y in range(SY0 // A, (SY1 - 1) // A + 1)}
 
-def cliff_walls(G, valley, face_tile, side_w=28, rim=("#eef3f9", "#c3cddb"), foot="#4b5872"):
+def cliff_walls(G, valley, stops, side_w=16, rim=("#eef3f9", "#c3cddb"), foot="#4b5872", seed=0, A=16):
+    """las paredes de un valle en curva (valley: mascara en px), como un Monte Plateado de Anil: donde el valle queda al sur, la cara de roca
+    (las piezas de anil_band, sus dos del medio mezcladas, como textura que sigue la curva) con su canto de nieve arriba; a los lados, la tira
+    de roca de la meseta nevada de Anil (sus piezas de lado, 4480 y 4484: side_w px), con su canto; el pie de la cara y su sombra al suelo; y
+    donde lo alto queda al sur, su canto. La roca, por su luz, a los colores stops. Pinta G (px, RGB) y devuelve las mascaras de la cara y de
+    los lados"""
     out = ~valley
-    FT_H, FT_W = face_tile.shape[:2]
+    r = rng(seed); FW = 32 * A                                                             # la cara: 32 casillas de piezas mezcladas, que se repiten
+    tex = np.zeros((3 * A, FW, 3))
+    for c in range(FW // A):
+        col = int(r.integers(1, 3))
+        for k, base in enumerate(ANIL_FACE): t = _anil(base + col); tex[k * A:(k + 1) * A, c * A:(c + 1) * A] = _rock(t, stops)
+    FT_H = 3 * A
     base = ndimage.binary_dilation(valley, structure=np.ones((1, 2 * side_w + 1), bool))   # el valle y sus paredes de los lados: sobre
     FH = FT_H + 3                                                                          #   todo ello sube la cara (asi dobla la esquina)
     face = np.zeros(valley.shape, bool); depth = np.zeros(valley.shape, int)              # (canto + la cara)
@@ -93,14 +103,21 @@ def cliff_walls(G, valley, face_tile, side_w=28, rim=("#eef3f9", "#c3cddb"), foo
     ys, xs = np.nonzero(face)
     row = FH - depth[ys, xs] - 3                                                           # fila de la cara (0 arriba)
     inside = row >= 0
-    G[ys[inside], xs[inside]] = face_tile[row[inside], xs[inside] % FT_W].astype(np.uint8)
+    G[ys[inside], xs[inside]] = tex[row[inside], xs[inside] % FW].astype(np.uint8)
     G[ys[~inside], xs[~inside]] = np.array(hexc(rim[0]))                                   # canto
     G[ys[row == -1], xs[row == -1]] = np.array(hexc(rim[1]))
-    side = np.zeros(valley.shape, int)                                                     # los lados: la pared que cae al valle
-    for k in range(side_w, 0, -1):                                                         #   (px hasta el valle, 1..side_w), mas oscura abajo
-        for sx in (1, -1): side[np.roll(valley, sx * k, 1) & out & ~face] = k
+    side = np.zeros(valley.shape, int); left = np.zeros(valley.shape, bool)               # los lados (px hasta el valle, 1..side_w; left: el valle,
+    for k in range(side_w, 0, -1):                                                         #   a la izquierda)
+        for sx in (1, -1):
+            m = np.roll(valley, sx * k, 1) & out & ~face; side[m] = k; left[m] = sx > 0
+    sides = {True: _anil(4480), False: _anil(4484)}                                       # (el lado izquierdo y el derecho de una meseta)
+    sides = {kk: (_rock(t, stops), t[..., 3:4] / 255) for kk, t in sides.items()}
     sy, sx_ = np.nonzero(side)
-    G[sy, sx_] = (face_tile[sy % FT_H, (sx_ + sy // FT_H * 5) % FT_W] * (0.6 + 0.4 * side[sy, sx_] / side_w)[:, None]).astype(np.uint8)
+    k_ = side[sy, sx_]; lf = left[sy, sx_]
+    col = np.where(lf, k_ - 1, A - k_) * A // side_w
+    for kk in (True, False):
+        m = lf == kk; rgb, al = sides[kk]; yy_, cc = sy[m] % A, col[m]
+        G[sy[m], sx_[m]] = (rgb[yy_, cc] * al[yy_, cc] + G[sy[m], sx_[m]] * (1 - al[yy_, cc])).astype(np.uint8)
     edge = out & ~face & (side == 0) & ndimage.binary_dilation(side > 0, iterations=1); G[edge] = hexc(rim[0])   # su canto
     ft = valley & np.roll(face, 1, 0); G[ft] = hexc(foot)                                  # el pie de la pared
     for k in range(1, 5):
