@@ -7,17 +7,10 @@ SW_HANGAR_EXIT = 259                                                 # la salida
 SW_REX_DONE, SW_LIQUID_DONE = 261, 262
 SW_LIQUID_SEEN, SW_SUBMIT = 220, 198
 SW_MERYL_WAIT = 272                                                  # Meryl, abajo, esperando a que Snake recoja su traje
-SW_MERYL_GO = 271                                                    # Meryl, ya abrigada, espera a Snake en la puerta de los jeeps
 HRP = JSON.parse(File.read("work/blocks/hangar_rex_points.json"))
 
 def hangar_rex_events
-  it = HRP["items"]; ev = {}
-  ev[1] = item_ball(1, *it["ration"], ":HYPERPOTION")
-  ev[2] = item_ball(2, *it["ammo1"], ":ULTRABALL", 2)
-  ev[3] = item_ball(3, *it["stun"], ":STUNGRENADE", 2)
-  ev[4] = item_ball(4, *it["ammo2"], ":ULTRABALL", 2)
-  ev[5] = item_ball(5, *it["ammo3"], ":ULTRABALL", 2)
-  ev[6] = item_ball(6, *it["chaff"], ":CHAFFGRENADE", 2)
+  ev = {}                                                            # (sin los objetos del original: el autor)
   # la salida (la corredera de las salidas laterales, tools/door_side.py): cerrada hasta despues de Liquid; la otra casilla del hueco, igual
   shut = cmds { se "MGS doorbuzz"; whisper "Snake", "Cerrada..." }
   dx, dy = HRP["door"]
@@ -84,8 +77,11 @@ def hangar_rex_events
       move 31, [[:opacity, 255], :left, :left, :through_off, :turn_left]   # (...y vuelve por ella; se queda en la puerta: el autor)
       script "$game_player.turn_right"
       say "Meryl: Mmm... Ese traje te queda muy bien, Snake."
-      say "Meryl: ¡Vamos! ¡Te espero aquí!"
-      switch SW_MERYL_WAIT, false; switch SW_MERYL_GO, true            # (en la puerta: ev 29)
+      say "Meryl: ¡Vamos! ¡Sígueme!"                                 # (MGS1: y salen los dos por la compuerta; en el aparcamiento, la
+      move 31, [:through_on, :right, :right, [:opacity, 0]]          #   escena de los jeeps sigue sola, tools/escape.rb)
+      switch SW_MERYL_WAIT, false
+      script "MGScene.path_to($game_player, 29, 25, speed: 4)"
+      door_exit 132, 1, 7, 6
     }, proc { wait 1 })
     switch SW_HANGAR_EXIT, true
   }
@@ -126,7 +122,6 @@ def hangar_rex_events
   ev[suit] = event(suit, "Traje", sx, sy, [page, page(graphic: "chest_snake", dir: 2, switch: SW_REX_DONE, list: cmds { if_script("$game_player.y > #{sy}") { instance_exec(&wear) } }),
                                           page(graphic: "chest_snake_empty", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
   ev[31] = event(31, "Meryl", land[0] - 1, land[1], [page, page(graphic: "meryl", dir: 6, switch: SW_MERYL_WAIT)])   # (abajo, esperando)
-  ev[29] = event(29, "Meryl en la puerta", 29, 25, [page, page(graphic: "meryl_chaleco", dir: 4, switch: SW_MERYL_GO, list: cmds { say "Meryl: ¡Vamos, Snake!" })])
   # Escena 1 (MGS1, cap. 24, el guion en castellano, resumido): llega subiendo con REX; Gray Fox salta del saliente y pelea solo contra REX
   # (MGRex.fox_leap, vulcan, laser, stomp: rex.rb), con la camara recorriendo REX de los pies a la cabeza, hasta que REX lo aplasta. Despues,
   # Snake saca a sus tres Pokemon, como contra el Hind (torreA_events.rb), en fila delante de REX, y empieza el combate. Al ganar, REX
@@ -322,6 +317,5 @@ build_blocks_map(json: "work/blocks/hangar_rex_blocks.json", tileset_id: 74, map
                    SW_HANGAR_EXIT => "Hangar de REX: salida abierta",
                    SW_REX_DONE => "Hangar de REX: REX derrotado",
                    SW_LIQUID_DONE => "Hangar de REX: Liquid derrotado",
-                   SW_MERYL_GO => "Hangar de REX: Meryl espera en la puerta",
                    SW_MERYL_WAIT => "Hangar de REX: Meryl espera abajo"
                  })

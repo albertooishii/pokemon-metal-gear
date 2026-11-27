@@ -319,9 +319,9 @@ module MGScene
   end
   def hide(id) = (e = ev(id)) && (e.instance_variable_set(:@character_name, ""); sprite_of(e)&.bitmap = nil)   # (el dibujo, ya: si no, un evento
   #                                                                             que no se actualiza seguia con el de antes)
-  # anda hasta (tx, ty) buscando el camino (rodea al jugador, a los eventos y lo que no se pisa) y espera a llegar
+  # anda hasta (tx, ty) buscando el camino (rodea al jugador, a los eventos y lo que no se pisa) y espera a llegar (id: un evento o un personaje)
   def path_to(id, tx, ty, speed: 4)
-    e = ev(id) or return
+    e = (id.is_a?(Integer) ? ev(id) : id) or return
     prev = { [e.x, e.y] => nil }; q = [[e.x, e.y]]
     until q.empty? || prev.key?([tx, ty])
       x, y = q.shift
