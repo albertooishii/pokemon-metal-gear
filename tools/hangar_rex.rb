@@ -109,11 +109,11 @@ def hangar_rex_events
       script "MGRex.vulcan(12, 20, 10)"
       say "Ninja: Se acaba el tiempo. El último regalo de Garganta Profunda... ¡Voy a pararlo!"
       say "Snake: ¡Fox!"
-      script "MGRex.fox_leap(10, 16); MGRex.vulcan(10, 17, 6)"        # (a por REX: de la pata a la cabeza, cortando; la camara le sigue)
+      script "MGRex.fox_leap(10, 16); MGRex.fox_slash(%i[h d]); MGRex.vulcan(10, 17, 6)"   # (a por REX: de la pata a la cabeza, cortando; la camara le sigue)
       script "MGRex.fox_leap(12, 12, top: true); MGCam.look(16, 9, 0.6); MGRex.fox_slash; MGRex.laser(12, 13)"
-      script "MGRex.fox_leap(15, 6, top: true); MGCam.look(16, 3, 0.8); MGRex.fox_slash"
+      script "MGRex.fox_leap(15, 6, top: true); MGCam.look(16, 3, 0.8); MGRex.fox_slash(%i[h d2 d h])"
       script "MGRex.fox_leap(19, 9, top: true); MGRex.fox_slash; MGRex.laser(19, 10)"
-      script "MGRex.fox_leap(21, 14, top: true); MGCam.look(16, 11, 0.6); MGRex.vulcan(21, 16, 6)"
+      script "MGRex.fox_leap(21, 14, top: true); MGCam.look(16, 11, 0.6); MGRex.fox_slash(%i[d2 h]); MGRex.vulcan(21, 16, 6)"
       script "MGRex.fox_leap(10, 16); MGCam.look(13, 15, 0.6)"         # (REX lo derriba: cae bajo la garra de su pata izquierda)
       say "Liquid: En Oriente Medio no cazamos zorros: cazamos chacales. ¡Y con perros de verdad!"
       say "Snake: ¡¡Fox!!"

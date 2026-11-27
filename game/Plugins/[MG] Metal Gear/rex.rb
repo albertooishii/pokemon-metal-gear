@@ -119,7 +119,11 @@ module MGRex
     pbSEPlay("Player fall")
   end
 
-  def fox_slash = (pbSEPlay("Vs sword"); $game_screen.start_flash(Color.new(255, 255, 255, 140), 6); pbWait(0.25))
+  def fox_slash(kinds = %i[d h d2])                                     # una tanda de tajos (MGSlash) donde esta, un poco por todo su alrededor
+    $game_screen.start_flash(Color.new(255, 255, 255, 90), 4)
+    kinds.each { |k| MGSlash.cut(fox.x + rand(-0.6..0.6), fox.y - 0.5 + rand(-0.5..0.3), k) }
+    pbWait(0.1)
+  end
 
   def vulcan(x, y, n = 8)                                              # una rafaga del Vulcan: impactos alrededor de (x, y)
     n.times do

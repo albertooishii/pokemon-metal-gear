@@ -933,3 +933,25 @@ class Spriteset_Map
     v.ox = v1.ox; v.oy = v1.oy; v.tone = v1.tone; v.color = v1.color
   end
 end
+
+#===============================================================================
+# Cortes de espada en el mapa (tools/corte.py, la version A aprobada: corte_h, horizontal; corte_d, diagonal de arriba a la izquierda abajo a
+# la derecha; :d2, la otra diagonal, en espejo): un tajo que se abre y se apaga, con el sonido de la espada. MGSlash.cut(x, y, :h), x e y en
+# casillas (el centro del tajo; con decimales para afinar)
+#===============================================================================
+module MGSlash
+  module_function
+  STEP = 0.045                                                             # (por fotograma: el tajo entero, unas tres decimas)
+  def cut(x, y, kind = :h)
+    bmp = RPG::Cache.picture(kind == :h ? "corte_h" : "corte_d"); s = bmp.height
+    spr = Sprite.new(Spriteset_Map.viewport); spr.bitmap = bmp; spr.z = 5000; spr.ox = spr.oy = s / 2; spr.mirror = kind == :d2
+    pbSEPlay("Vs sword")
+    (bmp.width / s).times do |f|
+      spr.src_rect.set(f * s, 0, s, s)
+      spr.x = (x * 32) + 16 - ($game_map.display_x / Game_Map::X_SUBPIXELS)
+      spr.y = (y * 32) + 16 - ($game_map.display_y / Game_Map::Y_SUBPIXELS)
+      pbWait(STEP)
+    end
+    spr.dispose
+  end
+end
