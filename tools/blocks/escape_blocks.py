@@ -281,10 +281,10 @@ Image.open(OUT + "escape_tunel_preview.png").save("work/capturas/escape_tunel_ma
 # ==================== 2. SALIDA EXTERIOR AL AMANECER (133) ====================
 # De arriba abajo: el cielo del amanecer; el edificio B-03 (techo nevado, nieve.snow_building) con la boca del tunel; la carretera con sus
 # montones de nieve y el guardarrail, roto por donde se salieron los jeeps; la cornisa nevada del choque, con sus rodadas; el acantilado de
-# roca como los de B/N (acantilado.cliff_walls, la cara del kit Essentials-BW, la del Canon) con el sendero en zigzag tallado y sus escalones
+# roca como los de B/N (acantilado.anil_band, las piezas de roca de Pokemon Anil) con el sendero en zigzag tallado y sus escalones
 # arriba; y la llanura nevada con rocas (y el trineo: su evento)
 from scipy import ndimage
-from acantilado import cliff_walls
+from acantilado import anil_band, carved_stairs
 from nieve import snow_building
 EW, EH = 30, 36
 E = Floor(EW, EH); ER = E.R
@@ -319,46 +319,18 @@ for yb, sgn, amp in ((5 * A, 1, 6), (8 * A, -1, 7)):                           #
         bank[a_:b_, x] = True
 E.G[bank] = SN_E[bank]
 # (el guardarrail, al final: entero en el mapa y roto aparte, rail)
-# el acantilado, en tres escalones como los de B/N (de la cornisa a la llanura): cada uno, su cara de roca (cliff_walls, la del kit) sobre la
-# cornisa de debajo; entre ellos, cornisas de nieve; y las escaleras talladas en cada cara, una a cada lado: el sendero en zigzag
+# el acantilado, en tres escalones como los de B/N (de la cornisa a la llanura): cada uno, su cara de roca (anil_band: el bloque de roca de
+# Pokemon Anil, en la roca gris azulada del Canon) sobre la cornisa de debajo; entre ellos, cornisas de nieve; y las escaleras talladas en
+# cada cara, una a cada lado: el sendero en zigzag
 yy_e, xx_e = np.mgrid[0:E.AH, 0:E.AW]
-KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
-bw = np.asarray(KIT).astype(float)[5520 + 112:5520 + 198:2, 96:128:2, :3]      # (la cara de roca del kit: la del Canon, canon_blocks.py; casa sola cada 16 px)
-lum = (0.3 * bw[..., 0] + 0.59 * bw[..., 1] + 0.11 * bw[..., 2] - 58) / 70
-STOPS = [hexc(h) for h in ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")]
-lv = np.clip(lum, 0, 1) * (len(STOPS) - 1); iv = np.minimum(lv.astype(int), len(STOPS) - 2); fv = (lv - iv)[..., None]
-FACE_TILE = np.array(STOPS)[iv] * (1 - fv) + np.array(STOPS)[iv + 1] * fv
+ROCK_STOPS = ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")             # (la roca del Canon)
 TIERS = [16, 21, 26]                                                            # (la fila donde empieza lo de debajo de cada cara)
 STAIRS_E = [(9, 11), (4, 6), (10, 12)]                                          # (las columnas de su escalera)
-def wide_face(seed):
-    """la cara de roca del kit, a lo ancho del mapa (casa sola: sin costuras), sin que se note que se repite: la luz cambia poco a poco a lo
-    largo de la pared (ruido suave, sin cortes), grietas verticales sueltas en el tono oscuro de la roca, neveros que cuelgan del borde de
-    arriba, y cada escalon desplazado (seed)"""
-    r = rng(seed); FH_, W_ = FACE_TILE.shape[0], E.AW
-    t = np.tile(FACE_TILE, (1, W_ // 16 + 2, 1))[:, :W_].astype(float)
-    t = np.roll(t, int(r.integers(0, 16)), 1)
-    light = ndimage.gaussian_filter1d(r.random(W_), 14, mode="wrap"); light = (light - light.mean()) / (light.std() + 1e-9)
-    t *= (1 + 0.07 * light)[None, :, None]
-    for _ in range(W_ // 70):                                                 # grietas
-        cx = int(r.integers(2, W_ - 3)); y0 = int(r.integers(8, 20))
-        for yy in range(y0, min(FH_ - 6, y0 + int(r.integers(8, 16)))): t[yy, cx + (yy // 4) % 2] = hexc("#232c3e")
-    for _ in range(W_ // 90):                                                 # neveros colgando del borde de arriba
-        cx = int(r.integers(4, W_ - 12)); w_ = int(r.integers(6, 14)); h_ = int(r.integers(3, 8))
-        for xx in range(cx, cx + w_):
-            hh = int(h_ * np.sin(np.pi * (xx - cx) / w_))
-            t[0:hh, xx] = hexc("#e6edf5"); t[hh:hh + 1, xx] = hexc("#aab6c8")
-    return np.clip(t, 0, 255)
 faces = np.zeros((E.AH, E.AW), bool)
 for k, ty in enumerate(TIERS):
-    low = yy_e >= ty * A                                                       # (recto, como las paredes de la Cueva: la roca casa sin costuras)
-    f_, _ = cliff_walls(E.G, low, wide_face(300 + k)); faces |= f_
+    f_ = anil_band(E.G, ty, ROCK_STOPS, seed=300 + k); faces |= f_                  # (a todo lo ancho: sigue fuera del mapa)
     x0, x1 = STAIRS_E[k]                                                       # la escalera: huellas con nieve y tabicas en sombra, sobre la cara
-    ys_ = np.nonzero(f_[:, x0 * A + 8])[0]; SY0, SY1 = ys_.min() - 2, ys_.max() + 3
-    SX0, SX1 = x0 * A + 4, (x1 + 1) * A - 4
-    ER(SX0 - 3, SY0, SX0, SY1, "#3c4862"); ER(SX1, SY0, SX1 + 3, SY1, "#232c3e")
-    for yy in range(SY0, SY1, 6): ER(SX0, yy, SX1, yy + 3, "#e6edf5"); ER(SX0, yy + 3, SX1, min(yy + 6, SY1), "#5c6a84")
-    for x in range(x0, x1 + 1):
-        for y in range(SY0 // A, (SY1 - 1) // A + 1): E.stairs.add((x, y))
+    E.stairs |= carved_stairs(ER, f_, x0, x1, "#e6edf5", "#5c6a84", "#3c4862", "#232c3e")
 # rocas nevadas en la llanura (las de la cornisa y el acantilado no: lo pisable, libre)
 def snow_rock(cx, cy, r, seed):
     g = rng(seed).random(16)

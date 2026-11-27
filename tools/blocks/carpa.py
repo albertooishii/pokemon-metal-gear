@@ -1,12 +1,12 @@
 """La carpa medica de MGS1 por fuera (la del Helipuerto: lona verde oliva con la cruz roja sobre blanco), en px de arte: tejado a dos
 aguas (con luz y, fuera, nieve en la cumbrera), canto, pared de lona en sombra y la entrada con las solapas recogidas; el tejado asoma una
 fila por arriba. Recibe R(x0, y0, x1, y1, color) y L(x0, y0, x1, y1, color) del lienzo que la usa. La usan heli_blocks.py y, dentro de
-la Torre B (sin nieve ni vientos), torreB_blocks.py"""
+la Torre B (sin nieve ni vientos), torreB_blocks.py; sin la cruz (cross=False), las tiendas de campana de la costa de la isla de Mewtwo"""
 A = 16
 def hexc(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def lerp(c0, c1, f): return tuple(int(a * (1 - f) + b * f) for a, b in zip(hexc(c0), hexc(c1)))
 
-def med_tent(R, L, TENT, TENT_DOOR, snow=True, ropes=True):
+def med_tent(R, L, TENT, TENT_DOOR, snow=True, ropes=True, cross=True):
     def red_cross(cx, cy, w, h):                                # panel blanco (crema, no blanco puro) con la cruz roja
         R(cx - w // 2 - 1, cy - h // 2 - 1, cx + w // 2 + 1, cy + h // 2 + 1, "#8f9276")
         R(cx - w // 2, cy - h // 2, cx + w // 2, cy + h // 2, "#d9d7c8"); R(cx - w // 2, cy + h // 2 - 1, cx + w // 2, cy + h // 2, "#b9b7a6")
@@ -37,7 +37,7 @@ def med_tent(R, L, TENT, TENT_DOOR, snow=True, ropes=True):
         R(X0 + o, yy, X0 + o + 1, yy + 1, "#2f3324"); R(X1 - o - 1, yy, X1 - o, yy + 1, "#2f3324")
     R(X0 + 1, Y1 - 2, X1 - 1, Y1 - 1, "#363b2a"); R(X0 + 1, Y1 - 1, X1 - 1, Y1, "#2f3324")                       # bajo de la lona
     for px_ in (X0 + 2, X0 + 40, X1 - 3): R(px_ - 1, EAVE + 1, px_ + 1, EAVE + 3, "#c9bf98")                  # lazos de los postes
-    red_cross((X0 + X1) // 2, (TOP + EAVE) // 2 + 2, 18, 14)                                 # cruz en el tejado
+    if cross: red_cross((X0 + X1) // 2, (TOP + EAVE) // 2 + 2, 18, 14)                                 # cruz en el tejado
     DX0 = TENT_DOOR[0] * A; DX1 = DX0 + A                                                     # entrada del tamano de Snake
     OT = Y1 - 26                                                                               # alto de la entrada: el de Snake (como las demas)
     R(DX0 + 1, OT, DX1 - 1, Y1 - 1, "#151a13"); R(DX0 + 1, OT, DX1 - 1, OT + 4, "#232a1f")     # hueco en sombra
