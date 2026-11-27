@@ -7,7 +7,7 @@
 #   MGTotem.start(:LYCANROC, 27, form: 1, hp_level: 2, calls: :ROCKRUFF, partner: [:MERYLCUEVA, "Silverburgh"]) -> true si se gana (como WildBattle.start)
 # El Lycanroc nocturno de la Cueva, que acosa a Meryl y a los cachorros: tools/cueva_events.rb
 # En combate, el dominante sale mas grande (como en Sol y Luna): x1,5, sobre su sprite a x2 -> cada pixel de su arte, un bloque entero de
-# 3x3 (nitido, sin emborronar), creciendo hacia arriba desde sus pies; su sombra le sigue sola (Animated Pokemon System)
+# 3x3 (nitido, sin emborronar), creciendo hacia arriba desde sus pies; su sombra le sigue sola (Animated Pokemon System), y sin su plataforma (el autor)
 #===============================================================================
 module MGTotem
   ZOOM = 1.5
@@ -36,6 +36,14 @@ class Battle::Scene::BattlerSprite
   def update(*args)                                                    # (y en cada fotograma: la entrada del combate le pone el zoom a 1)
     __mg_totem_update(*args)
     self.zoom_x = self.zoom_y = MGTotem::ZOOM if mg_totem?
+  end
+end
+
+class Battle::Scene
+  alias __mg_totem_pbCreateBackdropSprites pbCreateBackdropSprites unless method_defined?(:__mg_totem_pbCreateBackdropSprites)
+  def pbCreateBackdropSprites                                          # (el dominante, sin plataforma)
+    __mg_totem_pbCreateBackdropSprites
+    @sprites["base_1"].visible = false if @battle.respond_to?(:totemBattle) && @battle.totemBattle && @sprites["base_1"]
   end
 end
 
