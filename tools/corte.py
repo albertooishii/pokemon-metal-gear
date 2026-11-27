@@ -6,26 +6,27 @@ otra diagonal, en espejo). Dos versiones:
   A: blanco con el borde y un halo azul palido (la hoja de alta frecuencia)
   B: blanco con el borde gris, sin halo, y unas chispas al final
 Salida: work/capturas/corte_variantes.gif y .png (sobre una captura del hangar) y, con --install <v>, Graphics/Pictures/corte_h.png y
-corte_d.png (tiras de FRAMES fotogramas de 128x128). Uso: python3 tools/corte.py [--install A]"""
+corte_d.png (tiras de FRAMES fotogramas de 192x192). Uso: python3 tools/corte.py [--install A]"""
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-S, FRAMES = 64, 6                                                               # (lienzo de arte por fotograma; x2 en el juego)
+S, FRAMES = 96, 6                                                               # (lienzo de arte por fotograma; x2 en el juego)
 OPEN = [0.35, 0.7, 1, 1, 1, 1]                                                  # cuanto del arco se ve (se abre de un extremo al otro)
 THICK = [1, 1, 1, 0.7, 0.45, 0.22]                                              # y su grosor (se apaga adelgazando)
 FADE = [1, 1, 1, 0.9, 0.75, 0.5]
 
 def arc(angle):
     t = np.linspace(0, 1, 220)
-    x, y = (t - 0.5) * 52, 7 - 28 * (t - 0.5) ** 2 * 4 * 0.25                    # (un arco suave: 52 px de cuerda, combado 7 px)
+    x, y = (t - 0.5) * 84, 8 - 32 * (t - 0.5) ** 2                              # (un arco suave y largo: 84 px de cuerda, combado 8 px; el autor:
+                                                                                #   "mas finos y largos")
     a = np.radians(angle); c, s = np.cos(a), np.sin(a)
     return t, x * c - y * s + S / 2, x * s + y * c + S / 2
 
 def frame(v, angle, f, rng):
     t, xs, ys = arc(angle)
     keep = t <= OPEN[f]; t, xs, ys = t[keep], xs[keep], ys[keep]
-    w = 3.2 * THICK[f] * np.sin(np.pi * t) ** 0.8                              # (grueso en medio y afilado en las puntas)
+    w = 1.7 * THICK[f] * np.sin(np.pi * t) ** 0.8                              # (grueso en medio y afilado en las puntas)
     yy, xx = np.mgrid[0:S, 0:S]
     d = np.sqrt((xx[..., None] - xs) ** 2 + (yy[..., None] - ys) ** 2) - w     # (distancia al borde del tajo)
     d = d.min(-1)
@@ -56,9 +57,9 @@ if __name__ == "__main__":
             fr = Image.new("RGBA", (512 * 2 + 16, 384), (30, 30, 30, 255))
             for j, w in enumerate("AB"):
                 b = bg.copy()
-                b.alpha_composite(frame(w, ANGLES["h"], f, np.random.default_rng(7)), (96, 120))
-                b.alpha_composite(frame(w, ANGLES["d"], f, np.random.default_rng(7)).transpose(Image.FLIP_LEFT_RIGHT), (300, 20))
-                b.alpha_composite(frame(w, ANGLES["d"], f, np.random.default_rng(7)), (330, 190))
+                b.alpha_composite(frame(w, ANGLES["h"], f, np.random.default_rng(7)), (60, 100))
+                b.alpha_composite(frame(w, ANGLES["d"], f, np.random.default_rng(7)).transpose(Image.FLIP_LEFT_RIGHT), (280, -20))
+                b.alpha_composite(frame(w, ANGLES["d"], f, np.random.default_rng(7)), (300, 170))
                 ImageDraw.Draw(b).text((6, 4), w, fill="white"); fr.alpha_composite(b, (j * 528, 0))
                 if f == 2: sheet.alpha_composite(b, (j * 528, 0))
             gif.append(fr.convert("RGB"))

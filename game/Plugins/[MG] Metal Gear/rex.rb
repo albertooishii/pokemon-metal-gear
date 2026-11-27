@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: el combate contra Metal Gear REX (MGS1, cap. 23). Un jefe maquina (jefe_maquina.rb): la especie REX de tools/pbs.rb,
 # su sprite, tools/rex_combate.py; 3 de tus Pokemon contra el. Por su cuenta usa el canon de
 # railes (Electrocanon), los misiles (Bomba Iman), los pisotones (Terremoto) y los canones de la cabina (Foco Resplandor).
-# Antes del combate, en el mapa, Gray Fox pelea solo contra REX y muere aplastado (fox_*, vulcan, laser, stomp: la escena del hangar,
+# Antes del combate, en el mapa, Gray Fox pelea solo contra REX y muere aplastado (fox_*, vulcan, laser, stomp y crush, que levanta solo la pata: la escena del hangar,
 # tools/hangar_rex.rb); despues, tus tres Pokemon contra REX, sin fases (nadie le rompe el radar: el autor). Sin ayudas.
 #   MGRex.battle -> true si se gana
 #===============================================================================
@@ -113,10 +113,11 @@ module MGRex
 
   def fox_leap(x, y, top: false)                                       # salto hasta (x, y); top: por encima de REX (sobre su cuerpo)
     e = fox; e.through = true; e.instance_variable_set(:@always_on_top, top)
-    pbSEPlay("Player jump"); e.jump(x - e.x, y - e.y); t0 = System.uptime
+    e.walk_anime = false; e.instance_variable_set(:@pattern, 0)           # (en el aire, quieto: sin patalear; el autor)
+    pbSEPlay("Player jump"); e.jump(x - e.x, y - e.y); e.jump_speed = 5; t0 = System.uptime   # (rapido, como un ninja: 0,1 s por casilla)
     (Graphics.update; Input.update; pbUpdateSceneMap) while e.jumping? && System.uptime - t0 < 3
     (e.instance_variable_set(:@jump_timer, nil); e.moveto(x, y)) if e.jumping?   # (por si el motor no lo actualiza: aterriza igual)
-    pbSEPlay("Player fall")
+    e.walk_anime = true; pbSEPlay("Player fall")
   end
 
   def fox_slash(kinds = %i[d h d2])                                     # una tanda de tajos (MGSlash) donde esta, un poco por todo su alrededor
@@ -134,13 +135,34 @@ module MGRex
 
   def laser(x, y) = (pbSEPlay("PRSFX- Hyperspace Fury1", 80); $game_screen.start_flash(Color.new(255, 60, 40, 180), 10); vulcan(x, y, 3))
 
-  def stomp(crush: false)                                              # REX se alza y pisa; crush: el Ninja, debajo
+  def stomp                                                             # REX se alza y pisa (entero: sin el Ninja debajo)
     r = $game_map.events[12]
     MGLab.tween(0.5) { |k| r.y_offset = -(14 * Math.sin(k * Math::PI / 2)).round }
     MGLab.tween(0.12) { |k| r.y_offset = -(14 * (1 - k)).round }; r.y_offset = 0
     pbSEPlay("PRSFX- Earthquake", 90); $game_screen.start_shake(9, 20, 16); MGRumble.pulse(500, 1.0)
-    (fox.transparent = true; $game_screen.start_flash(Color.new(255, 255, 255, 220), 12)) if crush
     pbWait(0.4)
+  end
+
+  # REX aplasta al Ninja, que esta bajo la garra de su pata izquierda: levanta solo esa pata (sin dibujo nuevo: su sprite partido en el
+  # cuerpo, con el hueco de la pata, y la pata, que sube despacio y baja de golpe), y al pisar, el Ninja desaparece y salta la sangre
+  LEG = Rect.new(30, 350, 160, 180)                                      # (la pata izquierda, en el fotograma de REX: de la rodilla a la garra)
+  def crush(lift = 84)
+    r = $game_map.events[12]; rs = MGScene.sprite_of(r); sr = rs.src_rect
+    body = Bitmap.new(sr.width, sr.height); body.blt(0, 0, rs.bitmap, sr); body.clear_rect(LEG)
+    b = Sprite.new(rs.viewport).tap { |o| o.bitmap = body; o.ox, o.oy, o.z = rs.ox, rs.oy, rs.z }
+    leg = Sprite.new(rs.viewport).tap { |o| o.bitmap = rs.bitmap; o.src_rect = Rect.new(sr.x + LEG.x, sr.y + LEG.y, LEG.width, LEG.height); o.ox, o.oy, o.z = rs.ox - LEG.x, rs.oy - LEG.y, rs.z + 1 }
+    up = 0; place = -> { b.x, b.y = rs.x, rs.y; leg.x, leg.y = rs.x, rs.y - up }
+    r.opacity = 0; place.call
+    MGRumble.pulse(900, 0.4); pbSEPlay("PRSFX- Earthquake", 50, 70)
+    MGLab.tween(0.9) { |k| up = (lift * Math.sin(k * Math::PI / 2)).round; place.call }   # (la levanta despacio...)
+    pbWait(0.35)
+    MGLab.tween(0.07) { |k| up = (lift * (1 - k)).round; place.call }    # (...y la baja de golpe)
+    up = 0; place.call; fox.transparent = true
+    pbSEPlay("PRSFX- Earthquake", 100); pbSEPlay("Anim/PRSFX- Explosion2", 60, 60)
+    $game_screen.start_flash(Color.new(200, 40, 40, 100), 8); $game_screen.start_shake(9, 22, 18); MGRumble.pulse(600, 1.0)
+    MGBlood.burst(FOX, toward: 4); MGBlood.burst(FOX, toward: 6)
+    pbWait(0.6)
+    r.opacity = 255; b.dispose; leg.dispose; body.dispose
   end
 
   def blow_up                                                          # vencido: estalla por varios sitios (y luego, su sprite destrozado)

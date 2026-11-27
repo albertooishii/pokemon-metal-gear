@@ -99,7 +99,7 @@ def hangar_rex_events
       say "Snake: Así que eras tú..."
       say "Ninja: Tienes mala cara, Snake. Los años no te han tratado bien."
       say "Liquid: ¡Te mandaré al infierno!"
-      script "MGRex.fox_leap(13, 19); MGRex.vulcan(15, 18); $game_player.turn_left"   # (escapa junto a Snake; la rafaga, detras)
+      script "MGRex.vulcan(14, 20, 6)"                                 # (la rafaga, detras de ellos)
       say "Snake: Fox... ¿por qué? ¿Qué quieres de mí?"
       say "Ninja: Mi sitio es la muerte. Solo tú puedes dármela."
       say "Snake: Apártate de esto. Piensa en Naomi: solo vive para vengarte. Eres el único que puede pararla."
@@ -114,7 +114,7 @@ def hangar_rex_events
       script "MGRex.fox_leap(15, 6, top: true); MGCam.look(16, 3, 0.8); MGRex.fox_slash(%i[h d2 d h])"
       script "MGRex.fox_leap(19, 9, top: true); MGRex.fox_slash; MGRex.laser(19, 10)"
       script "MGRex.fox_leap(21, 14, top: true); MGCam.look(16, 11, 0.6); MGRex.fox_slash(%i[d2 h]); MGRex.vulcan(21, 16, 6)"
-      script "MGRex.fox_leap(10, 16); MGCam.look(13, 15, 0.6)"         # (REX lo derriba: cae bajo la garra de su pata izquierda)
+      script "MGRex.fox_leap(10, 14); MGCam.look(11, 14, 0.6)"         # (REX lo derriba: cae justo bajo la garra de su pata izquierda)
       say "Liquid: En Oriente Medio no cazamos zorros: cazamos chacales. ¡Y con perros de verdad!"
       say "Snake: ¡¡Fox!!"
       say "Ninja: ¡Un zorro acorralado... es más peligroso que un chacal!"
@@ -126,7 +126,7 @@ def hangar_rex_events
       say "Ninja: Snake... no somos juguetes del gobierno ni de nadie. Luchar era lo único que sabía hacer... pero al menos luché por aquello en lo que creía."
       say "Ninja: Snake... adiós."
       say "Snake: ¡¡Foooox!!"
-      script "MGRex.stomp(crush: true)"; wait 30                    # (REX lo aplasta con la pata)
+      script "MGRex.crush"; wait 20                                    # (REX levanta la pata y lo aplasta)
       say "Liquid: ¡Idiota! Buscaba la muerte y la ha encontrado. ¿Lo ves? No sabes proteger a nadie... ¡ni siquiera a ti mismo!"
       say "Liquid: ¡Ahora te toca a ti!"
       script "MGCam.back(0.6); $game_player.turn_up"; wait 10
