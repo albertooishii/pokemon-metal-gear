@@ -296,6 +296,19 @@ module MGScene
   end
   # le da una vuelta a Snake (un perro carinoso, con un corazon al llegar y otro a media vuelta): llega por arriba, pasa por las ocho
   # casillas de alrededor y vuelve a lo suyo
+  # varios a la vez (ids), una vuelta entera a un circuito de casillas (cells, en orden y seguidas: cada una al lado de la anterior), cada
+  # uno desde la suya, con un saltito al empezar y su corazon; espera a que acaben (la celebracion de los cachorros de la Cueva)
+  def lap(ids, cells, speed: 4)
+    dirs = { [0, 1] => PBMoveRoute::DOWN, [-1, 0] => PBMoveRoute::LEFT, [1, 0] => PBMoveRoute::RIGHT, [0, -1] => PBMoveRoute::UP }
+    evs = ids.filter_map do |id|
+      e = ev(id) or next; k = cells.index([e.x, e.y]) or next
+      steps = (1..cells.size).map { |j| a, b = cells[(k + j - 1) % cells.size], cells[(k + j) % cells.size]; dirs[[b[0] - a[0], b[1] - a[1]]] }
+      e.through = true; e.move_speed = speed; heart(id)
+      pbMoveRoute(e, [PBMoveRoute::JUMP, 0, 0] + steps); e
+    end
+    (Graphics.update; Input.update; pbUpdateSceneMap) while evs.any? { |e| e.move_route_forcing }
+    evs.each { |e| e.through = false; heart(e.id) }
+  end
   def circle(id)
     e = ev(id) or return
     p = $game_player; through = e.through; e.through = true

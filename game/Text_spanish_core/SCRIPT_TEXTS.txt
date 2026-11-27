@@ -8383,3 +8383,21 @@ El campo '{1}' solo debe contener letras, dígitos y<<n>>guiones bajos, y no pue
 '{1}' no es un tipo definido (tipo {2}, Resistencias).
 '{1}' is not a defined type (type {2}, Immunities).
 '{1}' no es un tipo definido (tipo {2}, Inmunidades).
+Totem {1}
+{1} dominante
+{1}'s aura flared to life!
+¡El aura de {1} se ha desatado!
+{1} called its ally Pokémon!
+¡{1} ha llamado a sus Pokémon aliados!
+{1} called for help!
+¡{1} ha pedido ayuda!
+... ... ...
+... ... ...
+{1} appeared!
+¡Ha aparecido {1}!
+Its help didn't appear!
+¡No ha acudido nadie en su ayuda!
+{1} joined the battle!
+¡{1} se ha unido al combate!
+The {1} makes the wild Pokémon nervous!
+¡{1} pone nerviosos a los Pokémon salvajes!

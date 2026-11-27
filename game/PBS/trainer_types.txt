@@ -456,6 +456,11 @@ Name = Meryl
 Gender = Female
 BaseMoney = 0
 #-------------------------------
+[MERYLCUEVA]
+Name = Meryl
+Gender = Female
+BaseMoney = 0
+#-------------------------------
 [SNIPERWOLF]
 Name = Sniper
 Gender = Female

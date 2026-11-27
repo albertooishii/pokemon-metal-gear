@@ -17,6 +17,10 @@ SW_CAVE_SCENT = 177                       # la caja marcada por el cachorro (MGG
 SW_CAVE_EXIT = 178                        # Snake ha llegado hasta Meryl, al otro lado de la cueva
 SW_CAVE_IN = 179                          # la escena de la entrada ya vista (Meryl se ha metido por la grieta)
 SW_CAVE_DOOR5 = 181                       # la puerta 5, abierta
+SW_CAVE_WOLVES = 189                      # el Lycanroc dominante y los suyos, vencidos (acosaban a Meryl y a los cachorros: MGTotem, dominante.rb)
+WOLF_RING = [[57, 13], [58, 13], [59, 13], [60, 13], [61, 13], [61, 14], [61, 15], [60, 15], [59, 15], [58, 15], [57, 15], [57, 14]]
+#                                                                       (la vuelta de los cachorros al celebrarlo, alrededor de Snake (58,14)
+#                                                                       y Meryl (60,14), con una casilla entre los dos: el autor)
 PASILLO = 99                              # el Pasillo subterraneo, tras la puerta 5 (pasillo_events.rb)
 SW_PASS_SHOT = 184                        # alli, Meryl herida por Sniper Wolf (ya no sigue a Snake)
 PASS_ARRIVAL = 22                         #   y su escena de llegada (se entra a oscuras hasta verla)
@@ -103,32 +107,60 @@ def cueva_events
   # la caja de carton en la sala, el cachorro va solo y la marca: la mancha (la de Otacon, en cemento mojado) se queda en el suelo y con
   # la caja los lobos ya no le hacen caso a Snake (MGGuard::WOLF_SCENT_SW)
   ox, oy = MERYL_OUT
-  ev[50] = event(50, "Meryl", ox, oy, [page, page(graphic: "meryl", dir: 4, switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])
+  my = oy + 2                                                         # (Meryl, acosada: abajo, mirando a los Lycanroc, que estan arriba; el autor)
+  ev[50] = event(50, "Meryl", ox, my, [page, page(graphic: "meryl", dir: 8, switch: SW_CAVE_IN), page(switch: SW_CAVE_EXIT)])
   ev[59] = event(59, "Acompanante", ox, oy, [page, page(graphic: "meryl", switch: SW_CAVE_EXIT, through: true), page(switch: SW_PASS_SHOT)])
   # el corro: 3x2 casillas que recorren en el sentido de las agujas del reloj, cada uno en una de por medio (nunca se pisan), con algun
   # salto a la vez y un respiro entre vuelta y vuelta; si algo les corta el paso, esperan (asi no se descolocan)
   px, py = PLAY
   ring = [[px, py], [px + 1, py], [px + 2, py], [px + 2, py + 1], [px + 1, py + 1], [px, py + 1]]
   laps = ->(k) { st = %i[right right down left left up].rotate(k); st[0, 3] + [[:jump, 0, 0]] + st[3, 3] + [[:wait, 10]] + st + [[:wait, 30]] }
-  [[51, "Mightyena", "MIGHTYENA", 0, nil], [52, "Cachorro", "POOCHYENA", 2, nil], [54, "Arcanine", "ARCANINE", 4, SW_CAVE_EXIT]].each do |id, name, sp, k, gone|
-    pg = page(graphic: "Followers/#{sp}", switch: SW_CAVE_IN, step_anime: true, speed: 3, freq: 6, route: route(laps.(k), skippable: false),   # (a paso normal
-              list: cmds { script "pbSEPlay('Cries/#{sp}'); MGScene.heart(#{id})" })
-    ev[id] = event(id, name, *ring[k], [page, pg] + (gone ? [page(switch: gone)] : []))   # (el Arcanine, hasta que Meryl le guarda)
+  [[51, 0], [52, 2]].each do |id, k|                                 # (dos Poochyena, los cachorros: el autor)
+    scared = page(graphic: "Followers/POOCHYENA", dir: 8, switch: SW_CAVE_IN, step_anime: true)   # (acosados, detras de Meryl: el evento 67 los pone ahi)
+    pg = page(graphic: "Followers/POOCHYENA", switch: SW_CAVE_IN, switch2: SW_CAVE_WOLVES, step_anime: true, speed: 3, freq: 6, route: route(laps.(k), skippable: false),
+              list: cmds { script "pbSEPlay('Cries/POOCHYENA'); MGScene.heart(#{id})" })   # (a paso normal)
+    ev[id] = event(id, "Cachorro", *ring[k], [page, scared, pg])
+  end
+  # mientras los acosan, los cachorros a los lados de Meryl (al cargar el mapa; vencidos los lobos, en su corro)
+  ev[67] = event(67, "Acoso", 0, 0, [page, page(trigger: 4, switch: SW_CAVE_IN, list: cmds {
+    script "[[51, #{ox - 2}], [52, #{ox}]].each { |i, x| e = $game_map.events[i]; e.moveto(x, #{my + 1}); e.turn_up }"   # (detras de Snake y de Meryl)
+    script "$game_map.events[@event_id].erase"
+  }), page(switch: SW_CAVE_WOLVES)])
+  # los que los acosan: el Lycanroc nocturno, el dominante, y dos Rockruff, arriba, mirando hacia abajo, a Meryl y los cachorros
+  # (todo centrado entre Snake y Meryl, una casilla a la izquierda de ella: el autor)
+  [[68, "Lycanroc", "LYCANROC_1", ox - 1, oy - 1], [69, "Rockruff", "ROCKRUFF", ox - 3, oy], [70, "Rockruff", "ROCKRUFF", ox + 1, oy]].each do |id, name, g, x, y|
+    ev[id] = event(id, name, x, y, [page, page(graphic: "Followers/#{g}", dir: 2, switch: SW_CAVE_IN, step_anime: true), page(switch: SW_CAVE_WOLVES)])
   end
   ev[56] = event(56, "Corazones", 0, 0, [page, page(trigger: 4, switch: SW_CAVE_IN, list: cmds {   # (de vez en cuando, a uno, si se le ve)
-    wait 90; script "MGScene.heart(51, seen: true)"; wait 140; script "MGScene.heart(52, seen: true)"; wait 60; script "MGScene.heart([51, 52, 54].sample, seen: true)"
+    wait 90; script "MGScene.heart(51, seen: true)"; wait 140; script "MGScene.heart(52, seen: true)"; wait 60; script "MGScene.heart([51, 52].sample, seen: true)"
   })])
   room = "$game_player.x.between?(54, 63) && $game_player.y.between?(#{oy - 1}, 17)"   # (en la sala, sin pegarse a las paredes)
+  # al llegar Snake: el Lycanroc se vuelve hacia el, Meryl le pide ayuda y, los dos juntos, contra el dominante (MGTotem: llama a los Rockruff).
+  # Vencido, los lobos huyen y los cachorros dan una vuelta alrededor de los dos, con sus corazones (el autor); luego, a su corro, y Meryl
+  # ya le sigue. Si se pierde, el GAME OVER de siempre
   ev[53] = zone_call(53, "Encuentro", "$game_switches[#{SW_CAVE_IN}] && !$game_switches[#{SW_CAVE_EXIT}] && $game_player.y <= #{oy + 4} && #{room}", cmds {
-    script "MGScene.circle(51)"                                       # (el lobo le da una vuelta, con su corazon, y vuelve al corro)
-    script "MGScene.face(50); $game_map.events[50].turn_toward_player"
-    say "Meryl: Snake, ¿qué ha pasado? Creía que eras bueno con los Mightyena."
-    script "$game_map.events[50].turn_left; MGScene.recall(54)"       # (guarda a su Arcanine)
-    wait 10
-    script "e = $game_map.events[50]; p = $game_player; e.through = true; MGDetour.walk(e, p.x, p.y + 1); e.turn_up"   # (y se le pone detras
-    script "MGFollow.take_over(50)"                                   #  para seguirle)
-    switch SW_CAVE_EXIT, true
-    self_switch "A", true
+    script "pbSEPlay('Cries/LYCANROC_1')"
+    wait 20
+    script "MGScene.path_to($game_player, #{ox - 2}, #{my}); MGScene.face(50); $game_map.events[50].turn_toward_player"   # (Snake, a su lado,
+    #                                                                     con una casilla entre los dos)
+    say "Meryl: ¡Snake! ¿Qué ha pasado? Creía que eras bueno con los Pokémon lobo."
+    say "Meryl: Estos Lycanroc no nos dejan en paz, ni a mí ni a los cachorros. ¡Échame una mano!"
+    script "$game_map.events[50].turn_up; $game_player.turn_up"      # (los dos, de cara a los Lycanroc)
+    if_script("MGTotem.start(:LYCANROC, 27, form: 1, hp_level: 2, calls: :ROCKRUFF, partner: [:MERYLCUEVA, 'Silverburgh'])") {   # (true: ganado)
+      script "[68, 69, 70].each { |i| $game_map.events[i].turn_up; $game_map.events[i].jump(0, 0) }"   # (huyen)
+      wait 12
+      script "MGLab.tween(0.4) { |k| [68, 69, 70].each { |i| $game_map.events[i].opacity = (255 * (1 - k)).round } }; [68, 69, 70].each { |i| MGScene.hide(i); $game_map.events[i].through = true; $game_map.events[i].opacity = 255 }"
+      script "$game_map.events[50].turn_up; $game_player.turn_up"
+      script "pbSEPlay('Cries/POOCHYENA'); MGScene.lap([51, 52], #{WOLF_RING.inspect})"   # (la celebracion: una vuelta alrededor de los dos)
+      script "MGScene.face(50); $game_map.events[50].turn_toward_player"
+      say "Meryl: Míralos... Parece que a ti también te han cogido cariño."
+      script "[[51, #{ring[0].join(', ')}], [52, #{ring[2].join(', ')}]].each { |i, x, y| e = $game_map.events[i]; e.through = true; MGDetour.walk(e, x, y); e.through = false }"   # (a su corro)
+      switch SW_CAVE_WOLVES, true
+      script "e = $game_map.events[50]; p = $game_player; e.through = true; MGDetour.walk(e, p.x, p.y + 1); e.turn_up"   # (y se le pone
+      script "MGFollow.take_over(50)"                                 #  detras para seguirle)
+      switch SW_CAVE_EXIT, true
+      self_switch "A", true
+    }
   })
   ev[58] = event(58, "Charco", 0, 0, [page(through: true), page(graphic: "mancha_cemento", dir: 8, through: true, self_sw: "A")])   # (MGRocks.remember)
   ev[57] = zone_call(57, "Caja", "$game_switches[#{SW_CAVE_EXIT}] && !$game_switches[#{SW_CAVE_SCENT}] && $game_player.mg_boxed? && !$game_player.moving? && #{room}", cmds {

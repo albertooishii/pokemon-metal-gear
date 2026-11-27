@@ -36,7 +36,7 @@ def escape_tunel_events
       ev[id] = event(id, "Soldado", 16, y, [page(graphic: "trainer_GENOMESOLDIER_pesado", dir: 4, through: true)])
     end
   end
-  partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYLFINAL, 'final')"
+  partner = "$game_switches[#{SW_SUBMIT}] ? pbRegisterPartner(:OTACON, 'Otacon') : pbRegisterPartner(:MERYLFINAL, 'Silverburgh')"
   checkpoint = proc do |cy, a, b, na, nb|                               # (dentro de cmds, con instance_exec)
     script "pbSEPlay('MGS alert')"
     say "Soldado: ¡Alto! ¡Es el intruso! ¡No saldréis de aquí!"

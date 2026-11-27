@@ -503,6 +503,11 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Female
   BaseMoney = 0
   #-------------------------------
+  [MERYLCUEVA]
+  Name = Meryl
+  Gender = Female
+  BaseMoney = 0
+  #-------------------------------
   [SNIPERWOLF]
   Name = Sniper
   Gender = Female
@@ -866,7 +871,15 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   # la huida (tools/escape.rb): Meryl u Otacon, de compañeros en los controles del tunel (2 contra 2), y los soldados de cada control.
   # Meryl, con los suyos ya evolucionados; Otacon, con los lobos de Sniper Wolf (se los dejo a el: campo_events.rb)
-  [MERYLFINAL,final]
+  # la Cueva (tools/cueva_events.rb): Meryl, a tu lado contra el Lycanroc dominante que la acosa a ella y a los cachorros; su equipo, ya sin el
+  # aura de Mantis (el de la Sala del Comandante, algo crecido)
+  [MERYLCUEVA,Silverburgh]
+  Pokemon = ARCANINE,25
+  Pokemon = PAWNIARD,23
+  Pokemon = NIDORINA,23
+  Pokemon = STARAVIA,23
+  #-------------------------------
+  [MERYLFINAL,Silverburgh]
   Pokemon = ARCANINE,48
   Pokemon = BISHARP,46
   Pokemon = NIDOQUEEN,46
