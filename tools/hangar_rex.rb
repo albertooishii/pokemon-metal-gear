@@ -80,6 +80,7 @@ def hangar_rex_events
       script "MGScene.path_to(31, 29, 25, speed: 5)"                  # (corre hasta ella rodeando a Snake y las cajas,
       move 31, [:through_on, :right, :right, [:opacity, 0]]             #   la cruza a abrigarse...
       wait 50
+      script "MGScene.pose($game_map.events[31], 'meryl_chaleco')"   # (vuelve con su chaleco naranja acolchado)
       move 31, [[:opacity, 255], :left, :left, :through_off, :turn_left]   # (...y vuelve por ella; se queda en la puerta: el autor)
       script "$game_player.turn_right"
       say "Meryl: Mmm... Ese traje te queda muy bien, Snake."
@@ -125,7 +126,7 @@ def hangar_rex_events
   ev[suit] = event(suit, "Traje", sx, sy, [page, page(graphic: "chest_snake", dir: 2, switch: SW_REX_DONE, list: cmds { if_script("$game_player.y > #{sy}") { instance_exec(&wear) } }),
                                           page(graphic: "chest_snake_empty", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
   ev[31] = event(31, "Meryl", land[0] - 1, land[1], [page, page(graphic: "meryl", dir: 6, switch: SW_MERYL_WAIT)])   # (abajo, esperando)
-  ev[29] = event(29, "Meryl en la puerta", 29, 25, [page, page(graphic: "meryl", dir: 4, switch: SW_MERYL_GO, list: cmds { say "Meryl: ¡Vamos, Snake!" })])
+  ev[29] = event(29, "Meryl en la puerta", 29, 25, [page, page(graphic: "meryl_chaleco", dir: 4, switch: SW_MERYL_GO, list: cmds { say "Meryl: ¡Vamos, Snake!" })])
   # Escena 1 (MGS1, cap. 24, el guion en castellano, resumido): llega subiendo con REX; Gray Fox salta del saliente y pelea solo contra REX
   # (MGRex.fox_leap, vulcan, laser, stomp: rex.rb), con la camara recorriendo REX de los pies a la cabeza, hasta que REX lo aplasta. Despues,
   # Snake saca a sus tres Pokemon, como contra el Hind (torreA_events.rb), en fila delante de REX, y empieza el combate. Al ganar, REX

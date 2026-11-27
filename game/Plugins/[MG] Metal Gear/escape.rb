@@ -281,7 +281,7 @@ module MGEscape
   def engine(on) = on ? (pbBGSPlay(ENGINE, 70) if $game_system.playing_bgs&.name != ENGINE) : pbBGSFade(0.6)
   def rolling(jeep, on) = (jeep.instance_variable_set(:@step_anime, on); jeep.instance_variable_set(:@walk_anime, false))   # (las ruedas giran)
 
-  def crew = [["snake_walk", :gunner], [$game_switches[198] ? "otacon" : "meryl", :driver]]   # (Snake y su acompanante, el evento 3)
+  def crew = [["snake_walk", :gunner], [$game_switches[198] ? "otacon" : "meryl_chaleco", :driver]]   # (Snake y su acompanante, el evento 3)
   def board(jeep = $game_map.events[5]) = MGJeep.ride(jeep, crew)
 
   # suben: cada uno anda hasta su lado del jeep (Snake, snake; su acompanante, partner: sus pasos, [:up, :left...], o la casilla, [x, y])

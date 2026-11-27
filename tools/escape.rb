@@ -21,7 +21,7 @@ def escape_tunel_events
   ev[2] = item_ball(2, 19, 6, ":HYPERPOTION")
   jx, jy = t["jeep_parked"]
   ev[3] = event(3, "Acompanante", jx - 1, jy, [
-    page(graphic: "meryl", dir: 4),
+    page(graphic: "meryl_chaleco", dir: 4),
     page(graphic: "otacon", dir: 4, switch: SW_SUBMIT),
     page(switch: SW_ESCAPE_DONE)
   ])
@@ -95,7 +95,7 @@ def escape_salida_events
   # Acompañante en la cornisa y luego abajo junto a la motonieve
   ax, ay = s["arrive"]
   ev[4] = event(4, "Acompanante", ax + 1, ay, [
-    page(graphic: "meryl", dir: 6),
+    page(graphic: "meryl_chaleco", dir: 6),
     page(graphic: "otacon", dir: 6, switch: SW_SUBMIT),
     page(switch: SW_GAME_CLEARED)
   ])
