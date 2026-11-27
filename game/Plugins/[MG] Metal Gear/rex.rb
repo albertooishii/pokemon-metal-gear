@@ -122,9 +122,60 @@ module MGRex
 
   def fox_slash(kinds = %i[d h d2])                                     # una tanda de tajos (MGSlash) donde esta, un poco por todo su alrededor
     $game_screen.start_flash(Color.new(255, 255, 255, 90), 4)
-    kinds.each { |k| MGSlash.cut(fox.x + rand(-0.6..0.6), fox.y - 0.5 + rand(-0.5..0.3), k) }
+    kinds.each do |k|
+      x, y = fox.x + rand(-0.6..0.6), fox.y - 0.5 + rand(-0.5..0.3)
+      MGSlash.cut(x, y, k); scar(x, y, k)
+    end
     pbWait(0.1)
   end
+
+  # las marcas de sus cortes sobre REX: una capa encima de su dibujo, sin tocarlo (la version B de tools/marcas_corte.py, mas grande y algo
+  # transparente: el autor). Cada tajo deja una raja que brilla al rojo y se enfria hasta quedar oscura con el borde de abajo brillante;
+  # solo sobre la silueta de REX y nunca en la pata que pisa (LEG). Sigue a REX (tambien en el pisoton) y se quita cuando estalla
+  SCAR_LEN, SCAR_COOL, SCAR_A = 32, 1.6, 205                              # (px de arte; s; opacidad ya fria)
+  SCAR_HOT = [Color.new(255, 244, 200), Color.new(255, 170, 70), Color.new(190, 70, 30)]
+  SCAR_DARK, SCAR_LIT = Color.new(34, 36, 28), Color.new(196, 200, 176)
+  def scar(tx, ty, kind)
+    r = $game_map.events[12]; rs = MGScene.sprite_of(r) or return
+    sr = rs.src_rect
+    @scars ||= { spr: Sprite.new(rs.viewport).tap { |o| o.bitmap = Bitmap.new(sr.width, sr.height) }, cuts: [], map: $game_map.map_id }
+    fx, fy = (r.x * 32) + 16 - (sr.width / 2), ((r.y + 1) * 32) - sr.height   # (la esquina del fotograma de REX, en px del mapa)
+    cx, cy = ((((tx * 32) + 16 - fx) / 2).round * 2), ((((ty * 32) + 16 - fy) / 2).round * 2)   # (en la rejilla de pixeles de arte)
+    dx, dy = { h: [1, 0], d: [1, 1], d2: [1, -1] }[kind]
+    half = SCAR_LEN / 2; pix = []
+    (-half..half).each do |i|
+      edge, mid = i.abs > half - 2, i.abs < half - 5                       # (afilada en las puntas; abierta hacia el medio: hasta tres pixeles)
+      [[-2, :core], [-1, :core], [0, :core], [1, :lit]].each do |o, role|
+        next if (edge && (role == :lit || o == -1)) || (o == -2 && !mid)
+        x, y = cx + (i * dx * 2), cy + (i * dy * 2) + (o * 2)
+        next unless x.between?(0, sr.width - 2) && y.between?(0, sr.height - 2)
+        next if LEG.any? { |q| x.between?(q.x, q.x + q.width - 1) && y.between?(q.y, q.y + q.height - 1) }
+        pix << [x, y, role] if rs.bitmap.get_pixel(sr.x + x, sr.y + y).alpha > 0
+      end
+    end
+    @scars[:cuts] << { pix: pix, t0: System.uptime, done: false } unless pix.empty?
+  end
+
+  def scar_color(role, k)                                                # al rojo, enfriandose hasta su color (k: 0..1)
+    st = role == :core ? [SCAR_HOT[0], SCAR_HOT[1], SCAR_HOT[2], SCAR_DARK] : [SCAR_HOT[1], SCAR_HOT[2], SCAR_LIT, SCAR_LIT]
+    f = k * (st.size - 1); i = [f.floor, st.size - 2].min; t = f - i; a, b = st[i], st[i + 1]
+    Color.new(a.red + ((b.red - a.red) * t), a.green + ((b.green - a.green) * t), a.blue + ((b.blue - a.blue) * t), SCAR_A + (40 * (1 - k)))
+  end
+
+  def update_scars
+    return if !@scars
+    return clear_scars if $game_map.map_id != @scars[:map]
+    rs = MGScene.sprite_of($game_map.events[12]); spr = @scars[:spr]
+    return (spr.visible = false) if !rs
+    spr.visible = true; spr.x, spr.y, spr.ox, spr.oy, spr.z = rs.x, rs.y, rs.ox, rs.oy, rs.z + 1
+    @scars[:cuts].each do |c|
+      next if c[:done]
+      k = [(System.uptime - c[:t0]) / SCAR_COOL, 1].min; c[:done] = k >= 1
+      c[:pix].each { |x, y, role| spr.bitmap.fill_rect(x, y, 2, 2, scar_color(role, k)) }
+    end
+  end
+
+  def clear_scars = (@scars && (@scars[:spr].bitmap.dispose; @scars[:spr].dispose); @scars = nil)
 
   def vulcan(x, y, n = 8)                                              # una rafaga del Vulcan: impactos alrededor de (x, y)
     n.times do
@@ -169,6 +220,7 @@ module MGRex
   end
 
   def blow_up                                                          # vencido: estalla por varios sitios (y luego, su sprite destrozado)
+    clear_scars
     6.times do |i|
       x, y = rand(10..22), rand(8..16)
       pbSEPlay("Explosion", 90, rand(85..110)); $game_screen.start_flash(Color.new(255, 220, 160, 170), 8); $game_screen.start_shake(6, 18, 10)
@@ -215,3 +267,11 @@ module MGRex
   end
 end
 MidbattleHandlers.add(:midbattle_scripts, :mg_rex, proc { |battle, _idx, _target, trigger| MGRex.midbattle(battle, trigger) })
+
+class Scene_Map
+  alias __mg_rex_scars_update_spritesets updateSpritesets unless method_defined?(:__mg_rex_scars_update_spritesets) || private_method_defined?(:__mg_rex_scars_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_rex_scars_update_spritesets(*args)
+    MGRex.update_scars                                                   # (las marcas de los cortes sobre REX)
+  end
+end
