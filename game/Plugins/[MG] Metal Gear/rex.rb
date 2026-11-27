@@ -131,7 +131,7 @@ module MGRex
 
   # las marcas de sus cortes sobre REX: una capa encima de su dibujo, sin tocarlo (la version B de tools/marcas_corte.py, mas grande y algo
   # transparente: el autor). Cada tajo deja una raja que brilla al rojo y se enfria hasta quedar oscura con el borde de abajo brillante;
-  # solo sobre la silueta de REX y nunca en la pata que pisa (LEG). Sigue a REX (tambien en el pisoton) y se quita cuando estalla
+  # solo sobre la silueta de REX. Sigue a REX (en el pisoton, metidas en sus trozos: las de la pata suben con ella) y se quita cuando estalla
   SCAR_LEN, SCAR_COOL, SCAR_A = 32, 1.6, 205                              # (px de arte; s; opacidad ya fria)
   SCAR_HOT = [Color.new(255, 244, 200), Color.new(255, 170, 70), Color.new(190, 70, 30)]
   SCAR_DARK, SCAR_LIT = Color.new(34, 36, 28), Color.new(196, 200, 176)
@@ -149,7 +149,6 @@ module MGRex
         next if (edge && (role == :lit || o == -1)) || (o == -2 && !mid)
         x, y = cx + (i * dx * 2), cy + (i * dy * 2) + (o * 2)
         next unless x.between?(0, sr.width - 2) && y.between?(0, sr.height - 2)
-        next if LEG.any? { |q| x.between?(q.x, q.x + q.width - 1) && y.between?(q.y, q.y + q.height - 1) }
         pix << [x, y, role] if rs.bitmap.get_pixel(sr.x + x, sr.y + y).alpha > 0
       end
     end
@@ -167,7 +166,7 @@ module MGRex
     return clear_scars if $game_map.map_id != @scars[:map]
     rs = MGScene.sprite_of($game_map.events[12]); spr = @scars[:spr]
     return (spr.visible = false) if !rs
-    spr.visible = true; spr.x, spr.y, spr.ox, spr.oy, spr.z = rs.x, rs.y, rs.ox, rs.oy, rs.z + 1
+    spr.visible = !@scars_in; spr.x, spr.y, spr.ox, spr.oy, spr.z = rs.x, rs.y, rs.ox, rs.oy, rs.z + 1   # (@scars_in: ya dentro del pisoton, crush)
     @scars[:cuts].each do |c|
       next if c[:done]
       k = [(System.uptime - c[:t0]) / SCAR_COOL, 1].min; c[:done] = k >= 1
@@ -201,8 +200,13 @@ module MGRex
   def crush(lift = 84)
     r = $game_map.events[12]; rs = MGScene.sprite_of(r); sr = rs.src_rect
     body = Bitmap.new(sr.width, sr.height); body.blt(0, 0, rs.bitmap, sr)
+    sb = @scars && @scars[:spr].bitmap; body.blt(0, 0, sb, sb.rect) if sb      # (las marcas de los cortes, en sus trozos)
     legb = Bitmap.new(sr.width, sr.height)
-    LEG.each { |q| legb.blt(q.x, q.y, rs.bitmap, Rect.new(sr.x + q.x, sr.y + q.y, q.width, q.height)); body.clear_rect(q) }
+    LEG.each do |q|
+      legb.blt(q.x, q.y, rs.bitmap, Rect.new(sr.x + q.x, sr.y + q.y, q.width, q.height)); legb.blt(q.x, q.y, sb, q) if sb
+      body.clear_rect(q)
+    end
+    @scars_in = true
     b = Sprite.new(rs.viewport).tap { |o| o.bitmap = body; o.ox, o.oy, o.z = rs.ox, rs.oy, rs.z }
     leg = Sprite.new(rs.viewport).tap { |o| o.bitmap = legb; o.ox, o.oy, o.z = rs.ox, rs.oy, rs.z + 1 }
     up = 0; place = -> { b.x, b.y = rs.x, rs.y; leg.x, leg.y = rs.x, rs.y - up }
@@ -216,7 +220,7 @@ module MGRex
     $game_screen.start_flash(Color.new(200, 40, 40, 100), 8); $game_screen.start_shake(9, 22, 18); MGRumble.pulse(600, 1.0)
     MGBlood.burst(FOX, toward: 4); MGBlood.burst(FOX, toward: 6)
     pbWait(0.6)
-    r.opacity = 255; b.dispose; leg.dispose; body.dispose; legb.dispose
+    r.opacity = 255; b.dispose; leg.dispose; body.dispose; legb.dispose; @scars_in = false
   end
 
   def blow_up                                                          # vencido: estalla por varios sitios (y luego, su sprite destrozado)

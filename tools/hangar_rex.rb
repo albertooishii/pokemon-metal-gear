@@ -109,13 +109,14 @@ def hangar_rex_events
       script "MGRex.vulcan(12, 20, 10)"
       say "Ninja: Se acaba el tiempo. El último regalo de Garganta Profunda... ¡Voy a pararlo!"
       say "Snake: ¡Fox!"
-      script "MGRex.fox_leap(10, 16); MGRex.vulcan(10, 17, 6)"        # (a por REX: de la pata a la cabeza, cortando; la camara le sigue. En la pata
-      #                                                                 no corta: es la que luego lo aplasta, el autor)
-      script "MGRex.fox_leap(12, 12, top: true); MGCam.look(16, 9, 0.6); MGRex.fox_slash; MGRex.laser(12, 13)"
-      script "MGRex.fox_leap(15, 6, top: true); MGCam.look(16, 3, 0.8); MGRex.fox_slash(%i[h d2 d h])"
-      script "MGRex.fox_leap(19, 9, top: true); MGRex.fox_slash; MGRex.laser(19, 10)"
-      script "MGRex.fox_leap(21, 14, top: true); MGCam.look(16, 11, 0.6); MGRex.fox_slash(%i[d2 h]); MGRex.vulcan(21, 16, 6)"
-      script "MGRex.fox_leap(10, 14); MGCam.look(11, 14, 0.6)"         # (REX lo derriba: cae justo bajo la garra de su pata izquierda)
+      script "MGRex.fox_leap(10, 16); MGRex.vulcan(10, 17, 6)"        # (a por REX, cortando por donde mas se ven las marcas (MGRex.scar), lejos
+      #                                                                 de los bordes: la pata izquierda, el pecho, la cabeza, el radomo y la otra pata)
+      script "MGRex.fox_leap(12, 8, top: true); MGCam.look(14, 8, 0.6); MGRex.fox_slash; MGRex.laser(12, 9)"
+      script "MGRex.fox_leap(16, 5, top: true); MGCam.look(16, 4, 0.6); MGRex.fox_slash(%i[h d2])"
+      script "MGRex.fox_leap(16, 2, top: true); MGRex.fox_slash(%i[d h])"
+      script "MGRex.fox_leap(22, 3, top: true); MGCam.look(19, 4, 0.6); MGRex.fox_slash(%i[d2 h d]); MGRex.laser(21, 4)"
+      script "MGRex.fox_leap(20, 8, top: true); MGCam.look(17, 9, 0.6); MGRex.fox_slash(%i[d2 h]); MGRex.vulcan(20, 10, 6)"
+      script "MGRex.fox_leap(10, 15, top: true); MGCam.look(12, 13, 0.6)"   # (REX lo derriba: cae delante de la garra de su pata izquierda)
       say "Liquid: En Oriente Medio no cazamos zorros: cazamos chacales. ¡Y con perros de verdad!"
       say "Snake: ¡¡Fox!!"
       say "Ninja: ¡Un zorro acorralado... es más peligroso que un chacal!"
