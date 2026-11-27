@@ -393,11 +393,11 @@ module MGPause
       nastasha: ["Lo lograste... Metal Gear ha caído. Sal de ahí antes de que pase algo peor."],
       meiling: ["¡No te entretengas ahí dentro, Snake! ¡Sal con vida!"],
       miller: NO_ANSWER }],
-    [-> { $game_map&.map_id == 130 && $game_switches[262] }, {                 # (Liquid vencido y el Coronel arrestado: Meryl)
+    [-> { $game_map&.map_id == 130 && $game_switches[262] }, {                 # (Liquid vencido y el Coronel arrestado; ya abajo, a la salida)
       campbell: NO_ANSWER,
-      otacon: ["Snake, ¿y Meryl? ¡Está ahí, en el suelo del hangar! ¡Corre!"],
-      nastasha: ["Snake, Meryl está ahí mismo. ¡Ve con ella!"],
-      meiling: ["Snake... han arrestado al Coronel. No sé qué hacer... Ve con Meryl, por favor."],
+      otacon: ["¡Snake! La compuerta de la derecha del hangar da al túnel de carga, y el túnel, al aparcamiento. ¡Daos prisa!"],
+      nastasha: ["Snake, van a bombardear la isla. ¡Sal de ahí cuanto antes!"],
+      meiling: ["Snake... han arrestado al Coronel. No sé qué hacer... Sal de ahí con vida, por favor."],
       miller: NO_ANSWER }],
     [-> { $game_map&.map_id == 130 && $game_switches[261] }, {                 # (REX destrozado: Liquid, encima)
       otacon: ["¡Lo has conseguido, Snake! Metal Gear está destrozado... Pero Liquid sigue ahí encima. ¡Ten cuidado!"],

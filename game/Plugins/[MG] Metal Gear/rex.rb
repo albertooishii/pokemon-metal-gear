@@ -119,13 +119,22 @@ module MGRex
   FOX = 13
   def fox = $game_map.events[FOX]
 
-  def fox_leap(x, y, top: false)                                       # salto hasta (x, y); top: por encima de REX (sobre su cuerpo)
-    e = fox; e.through = true; e.instance_variable_set(:@always_on_top, top)
-    e.walk_anime = false; e.instance_variable_set(:@pattern, 0)           # (en el aire, quieto: sin patalear; el autor)
-    pbSEPlay("Player jump"); e.jump(x - e.x, y - e.y); e.jump_speed = 5; t0 = System.uptime   # (rapido, como un ninja: 0,1 s por casilla)
+  def fox_leap(x, y, top: false) = leap(fox, x, y, top: top)             # salto del Ninja hasta (x, y); top: por encima de REX
+
+  def leap(e, x, y, top: false)                                        # un salto rapido (0,1 s por casilla) y sin patalear en el aire: el autor
+    e.through = true; e.instance_variable_set(:@always_on_top, top)
+    e.walk_anime = false; e.instance_variable_set(:@pattern, 0)
+    pbSEPlay("Player jump"); e.jump(x - e.x, y - e.y); e.jump_speed = 5; t0 = System.uptime
     (Graphics.update; Input.update; pbUpdateSceneMap) while e.jumping? && System.uptime - t0 < 3
     (e.instance_variable_set(:@jump_timer, nil); e.moveto(x, y)) if e.jumping?   # (por si el motor no lo actualiza: aterriza igual)
     e.walk_anime = true; pbSEPlay("Player fall")
+  end
+
+  # Liquid, vencido, cae de lo alto de REX (MGS1: «¡Snaaaaake!») y se pierde abajo
+  def liquid_fall(id, x, y)
+    e = $game_map.events[id]; leap(e, x, y)
+    MGLab.tween(0.5) { |k| e.opacity = (255 * (1 - k)).round }; e.transparent = true; e.opacity = 255
+    $game_screen.start_shake(4, 14, 8)
   end
 
   def fox_slash(kinds = %i[d h d2])                                     # una tanda de tajos (MGSlash) donde esta, un poco por todo su alrededor
@@ -229,6 +238,13 @@ module MGRex
     MGBlood.burst(FOX, toward: 4); MGBlood.burst(FOX, toward: 6)
     pbWait(0.6)
     r.opacity = 255; b.dispose; leg.dispose; body.dispose; legb.dispose; @scars_in = false
+  end
+
+  # tras estallar REX (MGS1, cap. 25): la ultima explosion lanza a Snake contra la pared y lo deja sin sentido (lie: tendido, su sprite
+  # girado, sin emborronar; false: como estaba)
+  def lie(on)
+    s = MGScene.sprite_of($game_player) or return
+    s.angle = on ? 90 : 0; $game_player.x_offset = on ? 14 : 0; $game_player.y_offset = on ? -12 : 0
   end
 
   def blow_up                                                          # vencido: estalla por varios sitios (y luego, su sprite destrozado)

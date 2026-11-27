@@ -148,7 +148,7 @@ end
 class Game_Player
   def character_name
     n = super
-    h = ($game_switches && $game_switches[MGHood::SWITCH] && MGHood::SPRITES[n]) || (MGGear.taken? && MGGear::SPRITES[n])
+    h = ($game_switches && $game_switches[MGHood::SWITCH] && MGHood::SPRITES[n]) || (MGGear.bare? && MGGear::SPRITES[n])
     (h && MGHood.available?(h)) ? h : n
   end
 end

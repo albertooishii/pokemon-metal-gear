@@ -122,8 +122,10 @@ end
 #===============================================================================
 module MGGear
   SPRITES = { "snake_walk" => "snake_sin", "snake_run" => "snake_sin", "snake_crouch" => "snake_sin_crouch" }
-  module_function
+  SW_BARE = 268                                                       # sin camiseta solo de aspecto, con su equipo (sobre REX: Liquid le ha
+  module_function                                                     #   quitado el traje; lo recoge al bajar, tools/hangar_rex.rb)
   def taken? = !$PokemonGlobal&.mg_gear.nil?
+  def bare? = taken? || ($game_switches && $game_switches[SW_BARE])
   def take
     return if taken?
     $PokemonGlobal.mg_gear = [$player.party, $bag]
