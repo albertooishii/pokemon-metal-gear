@@ -126,6 +126,7 @@ def hangar_rex_events
       say "Ninja: ¡Snake! ¡Ahora! ¡Atácale!"
       say "Liquid: ¡Vamos, hazlo! ¡Le aplastarás a él también!"
       say "Snake: ..."
+      say "Ninja: Ahora... a tu lado... por fin podré morir. Desde Zanzíbar no he estado ni vivo ni muerto: una sombra eterna en un mundo de luces. Pero pronto todo acabará."
       say "Ninja: Snake... no somos juguetes del gobierno ni de nadie. Luchar era lo único que sabía hacer... pero al menos luché por aquello en lo que creía."
       say "Ninja: Snake... adiós."
       say "Snake: ¡¡Foooox!!"
