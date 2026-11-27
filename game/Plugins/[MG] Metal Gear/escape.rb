@@ -624,44 +624,55 @@ module MGCredits
     bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(8, 12, 18)) if !over
 
     txt = Sprite.new(vp)
-    lines = [                                                          # (sin rayas: la fuente no las tiene)
-      "POKÉMON METAL GEAR",
-      "",
-      meryl_ending ? "Final A: Meryl Silverburgh" : "Final B: Hal «Otacon» Emmerich (Philanthropy)",
-      "",
-      "Basado en Metal Gear Solid (Konami, 1998)",
-      "sobre Pokémon Essentials v21.1",
-      "",
-      "Autor y dirección: Alberto",
-      "Diseño de mapas, sistemas y guion en español",
-      "",
-      "Reparto principal",
-      "Solid Snake · Liquid Snake",
-      "Meryl Silverburgh · Roy Campbell",
-      "Hal «Otacon» Emmerich · Naomi Hunter",
-      "Mei Ling · Nastasha Romanenko",
-      "Revolver Ocelot · Gray Fox",
-      "Psycho Mantis · Sniper Wolf · Vulcan Raven",
-      "",
-      "«Los humanos pueden elegir el tipo de vida",
-      "que desean vivir. Vive, Snake.»",
-      "",
-      "¡Gracias por jugar a Pokémon Metal Gear!",
-      "El posjuego ya está desbloqueado."
+    # (sin rayas ni comillas « »: la fuente no las tiene; "# " delante, el titulo de una seccion; las fuentes, CREDITOS.md y los de Essentials y sus plugins)
+    lines = [
+      "POKÉMON METAL GEAR", "",
+      meryl_ending ? "Final A: Meryl Silverburgh" : "Final B: Hal \"Otacon\" Emmerich (Philanthropy)", "",
+      "# Un fangame de", "Alberto Oishii", "Diseño, mapas, sistemas y guion en español", "",
+      "# Basado en", "Metal Gear Solid (Konami, 1998)", "creado por Hideo Kojima", "",
+      "Pokémon (Nintendo, Game Freak,", "Creatures y The Pokémon Company)", "creado por Satoshi Tajiri", "",
+      "# Diseño de personajes", "Metal Gear: Yoji Shinkawa", "Pokémon: Ken Sugimori y Game Freak", "",
+      "# Música", "Metal Gear Solid: Kazuki Muraoka,", "Norihiko Hibino y Rika Muranaka", "\"The Best is Yet to Come\": Aoife Ní Fhearraigh",
+      "Pokémon: Junichi Masuda y Go Ichinose", "Versiones MIDI de fans: Jay Payne, KM,", "William Ascenzo, Ian Bennett y James Young", "",
+      "# Reparto principal", "Solid Snake · Liquid Snake", "Meryl Silverburgh · Roy Campbell", "Hal \"Otacon\" Emmerich · Naomi Hunter",
+      "Mei Ling · Nastasha Romanenko", "Revolver Ocelot · Gray Fox", "Psycho Mantis · Sniper Wolf · Vulcan Raven", "",
+      "# Motor", "Pokémon Essentials v21.1", "Poccil (Peter O.) y Maruno,", "inspirado en el trabajo de Flameguru,", "y todos sus colaboradores",
+      "mkxp-z: Roza, sobre mkxp de Ancurio", "RPG Maker XP: Enterbrain", "",
+      "# Plugins", "Deluxe Battle Kit, Modular UI Scenes,", "Enhanced Pokémon UI: Lucidious89", "Animated Pokémon System: Lucidious89,",
+      "Golisopod User y Luka S.J.", "Pokédex Data Page: Lucidious89,", "Skyflyer y DPertierra", "Generation 9 Pack: Caruban y Eevee Expo",
+      "Gigantamax Megas Pack: Hazy Crazy", "[SV] Summary Screen: Shashu-Greninja,", "GameUIDatabase y Lucidious89", "Dynamic Darkness: Caruban",
+      "Visible Overworld Wild Encounters:", "derFischae y TrankerGolD", "Incubator: Kyu, Clara, Turner y Bergium",
+      "Following Pokémon EX: Golisopod User y Thundaga", "Better Bitmaps: Marin", "v21.1 Hotfixes: Maruno", "",
+      "# Gráficos", "Kit Essentials-BW: Eronan y KleinStudio", "Gen 5 interior tileset: Akizakura16,", "Shiney570 y UltimoSpriter",
+      "Pokémon Añil: Eric Lostie, Skyflyer y DPertierra", "Cuevas de Blanco/Negro: DegelAlex", "Animaciones de combate: Pokémon Essentials BES",
+      "(PokeLiberty, Pira y Clara), Pokémon Reborn Team", "y los Gen 8 y Gen 9 Animation Projects", "Sprites de los Pokémon: MissingLukey, help-14,",
+      "Smogon y la comunidad de Eevee Expo", "",
+      "# Textos en español", "PokéAPI · La Base de Sky · WikiDex", "",
+      "# Sonido", "Efectos de Metal Gear Solid (PS1)", "Pokemon Emerald Soundfont: Machopoliveira24", "",
+      "# Mapas de referencia", "VGCartography", "",
+      "# Imágenes reales", "Gobierno de EE. UU., dominio público", "(Wikimedia Commons)", "",
+      "# Menciones especiales, por la inspiración", "Tenchi Fater Wear · Mimikyu86", "Folagor03 · Eric Lostie", "Oscar Brock", "",
+      "\"Los humanos pueden elegir el tipo de vida", "que desean vivir. Vive, Snake.\"", "",
+      "Pokémon es propiedad de Nintendo, Game Freak,", "Creatures y The Pokémon Company.", "Metal Gear es propiedad de Konami.",
+      "Fangame sin ánimo de lucro.", "¡Apoya los juegos oficiales!", "",
+      "¡Gracias por jugar a Pokémon Metal Gear!", "El posjuego ya está desbloqueado."
     ]
-    h = [lines.size * 30 + 80, Graphics.height + 120].max
+    lh = 30; h = [(lines.size * lh) + 80, Graphics.height + 120].max
     bmp = Bitmap.new(Graphics.width, h)
     pbSetSystemFont(bmp); bmp.font.bold = true
     lines.each_with_index do |line, i|
-      bmp.font.size = i == 0 ? 32 : 24
-      pbDrawTextPositions(bmp, [[_INTL(line), Graphics.width / 2, 40 + (i * 30), :center, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
+      head = line.start_with?("# "); t = _INTL(head ? line[2..] : line)
+      bmp.font.size = i == 0 ? 32 : (head ? 26 : 24)
+      bmp.font.size -= 1 while bmp.font.size > 16 && bmp.text_size(t).width > Graphics.width - 24   # (las largas, mas pequenas: caben)
+      base = head ? Color.new(170, 235, 200) : Color.new(245, 245, 245)  # (los titulos, en el verde claro del codec)
+      pbDrawTextPositions(bmp, [[t, Graphics.width / 2, 40 + (i * lh), :center, base, Color.new(30, 30, 36), :outline]])
     end
     txt.bitmap = bmp
     txt.y = Graphics.height
 
     total_h = h + Graphics.height
     t0 = System.uptime
-    dur = over ? 50.0 : 18.0                                            # (con el trineo bajando detras, despacio)
+    dur = total_h / (over ? 23.0 : 60.0)                                # (a velocidad fija, px por segundo: con el trineo detras, despacio)
     last = t0
     loop do
       Graphics.update; Input.update

@@ -98,3 +98,10 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 ## Pokémon y Metal Gear
 Pokémon es propiedad de Nintendo/Game Freak/The Pokémon Company. Metal Gear es propiedad de Konami.
 - Combate contra Pokémon salvajes: "Ninja Mode" de Metal Gear Solid: VR Missions (MIDI de fans; volumen ajustado)
+
+## Menciones especiales (por la inspiración)
+Tenchi Fater Wear, Mimikyu86, Folagor03, Eric Lostie y Oscar Brock.
+
+Todo esto sale también en los créditos del final (MGCredits, escape.rb), junto con los de Pokémon Essentials (Poccil (Peter O.) y Maruno,
+inspirado en Flameguru), mkxp-z (Roza, sobre mkxp de Ancurio) y RPG Maker XP (Enterbrain).
+
