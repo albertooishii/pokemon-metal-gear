@@ -227,7 +227,7 @@ def base_arriba_events
   # REX. Hablan de lejos (Miller, el Pentagono y FoxDie, Naomi, los gemelos; y Mewtwo, la copia de Mew hecha para superarlo); Liquid se mete en la
   # cabina y REX despierta: Snake recoge a su Pokemon y salta sobre REX, que sube con el al hangar (mapa 130: alli, la subida, MGRex.rise)
   gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'C']]"
-  ev[36] = event(36, "Liquid", cx, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
+  ev[36] = event(36, "Liquid", cx + 1, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
   ev[39] = event(39, "Pokémon", 0, 0, [page(through: true)])          # (el de Snake, en la escena)
   ev[40] = event(40, "Mewtwo", 0, 0, [page(through: true)])           # (el de Liquid, en la escena)
   # desde donde se le ve (el autor): de frente, al subir por la pasarela de delante de la sala (sube recto por su columna hasta el borde, y
@@ -240,10 +240,10 @@ def base_arriba_events
             cam: "$game_player.x, #{(tip_y + cy) / 2.0}", mon: "$game_player.x, #{tip_y - 2}, 8", mew: "$game_player.x, #{cy + 1}, 2", jump: [0, -3] },
     41 => { zone: "$game_player.x.between?(16, 17) && $game_player.y.between?(5, 7)",
             go: "MGCargo.walk_to(16, #{cy}); $game_player.turn_right; $game_map.events[36].turn_left",
-            cam: "18.5, #{cy}", mon: "18, #{cy}, 6", mew: "#{cx - 1}, #{cy}, 4", jump: [2, 0] },
+            cam: "19, #{cy}", mon: "18, #{cy}, 6", mew: "#{cx - 1}, #{cy}, 4", jump: [2, 0] },
     42 => { zone: "$game_player.x.between?(26, 27) && $game_player.y.between?(5, 7)",
             go: "MGCargo.walk_to(27, #{cy}); $game_player.turn_left; $game_map.events[36].turn_right",
-            cam: "24, #{cy}", mon: "25, #{cy}, 4", mew: "#{cx + 1}, #{cy}, 6", jump: [-2, 0] } }
+            cam: "24.5, #{cy}", mon: "25, #{cy}, 4", mew: "#{cx + 2}, #{cy}, 6", jump: [-2, 0] } }
   spots.each do |id, at|
   ev[id] = zone_call(id, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && #{at[:zone]}", cmds {
     script at[:go]; wait 10
