@@ -18,6 +18,7 @@ from hangar_rooms import Room
 from nieve import drum
 import horno as hn
 import montacargas as mc
+import plataforma_rex
 
 W, H = 32, 32
 F = Floor(W, H); R, C = F.R, F.C
@@ -42,30 +43,9 @@ for x, y in GRATES:                                                             
 # el circulo pintado alrededor de la plataforma (en el suelo: no tapa a nadie)
 g = Image.fromarray(F.G); gd = ImageDraw.Draw(g)
 gd.ellipse((5 * A, 8 * A + 6, 27 * A, 20 * A - 2), outline=hexc("#aeb9bd"), width=2)
-# la plataforma: octogono algo mas claro, la placa de en medio mas oscura con sus juntas y la franja de aviso del borde
-X0, Y0, X1, Y1 = PLAT[0] * A, PLAT[1] * A, (PLAT[2] + 1) * A, (PLAT[3] + 1) * A; c_ = 2 * A
-octo = [(X0 + c_, Y0), (X1 - c_, Y0), (X1, Y0 + c_), (X1, Y1 - c_), (X1 - c_, Y1), (X0 + c_, Y1), (X0, Y1 - c_), (X0, Y0 + c_)]
-gd.polygon(octo, fill=hexc("#5a666d"))
-for k in range(4):                                                              # la franja de aviso: amarillo apagado y gris, en diagonal
-    inset = [((px - (X0 + X1) / 2) * (1 - k / 70) + (X0 + X1) / 2, (py - (Y0 + Y1) / 2) * (1 - k / 40) + (Y0 + Y1) / 2) for px, py in octo]
-    gd.polygon(inset, outline=hexc("#2a3034"))
+# la plataforma (plataforma_rex.py: octogono algo mas claro, la placa de en medio con sus juntas, la franja de aviso y la ranura)
 F.G = np.array(g)
-mask = Image.new("L", (F.AW, F.AH), 0); ImageDraw.Draw(mask).polygon(octo, fill=255)
-inner = Image.new("L", (F.AW, F.AH), 0)
-ImageDraw.Draw(inner).polygon([((px - (X0 + X1) / 2) * 0.9 + (X0 + X1) / 2, (py - (Y0 + Y1) / 2) * 0.84 + (Y0 + Y1) / 2) for px, py in octo], fill=255)
-ring = (np.array(mask) > 0) & ~(np.array(inner) > 0)
-yy_, xx_ = np.mgrid[0:F.AH, 0:F.AW]
-stripe = ((xx_ + yy_) // 5) % 2 == 0
-F.G[ring & stripe] = hexc("#b9a24c"); F.G[ring & ~stripe] = hexc("#33393c")
-F.G[(np.array(inner) > 0)] = np.clip(F.G[(np.array(inner) > 0)].astype(int) + 8, 0, 255)
-IX0, IY0, IX1, IY1 = 12 * A, 11 * A, 20 * A, 16 * A                            # la placa de en medio (donde apoya REX), con sus juntas
-F.G[IY0:IY1, IX0:IX1] = np.array(lerp("#47535a", "#3c474d", 0.5))
-for xx in range(IX0, IX1, 2 * A): F.G[IY0:IY1, xx] = hexc("#2c3438"); F.G[IY0:IY1, xx + 1] = hexc("#5c6a71")
-for yy in range(IY0, IY1, 2 * A): F.G[yy, IX0:IX1] = hexc("#2c3438"); F.G[yy + 1, IX0:IX1] = hexc("#5c6a71")
-F.G[IY0, IX0:IX1] = hexc("#6c7a81"); F.G[IY1 - 1, IX0:IX1] = hexc("#283034")
-F.G[IY0:IY1, IX0] = hexc("#6c7a81"); F.G[IY0:IY1, IX1 - 1] = hexc("#283034")
-# la junta de la plataforma con el suelo (el ascensor: una ranura oscura alrededor)
-F.G[(np.array(mask.filter(ImageFilter.MaxFilter(3))) > 0) & ~(np.array(mask) > 0)] = hexc("#1f262a")
+F.G, mask = plataforma_rex.draw(F.G, (PLAT[0] * A, PLAT[1] * A, (PLAT[2] + 1) * A, (PLAT[3] + 1) * A), 2 * A, (12 * A, 11 * A, 20 * A, 16 * A))
 F.blocked |= cells(PLAT[0], PLAT[1], PLAT[2], PLAT[3])
 
 # ---------- el muro del fondo: tres naves (persiana de lamas, vigas en X) y pilares con su fluorescente ----------

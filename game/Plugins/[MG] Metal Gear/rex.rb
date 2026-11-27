@@ -55,27 +55,41 @@ module MGRex
     MGCam.back(1.0)
   end
 
-  # REX se pone en marcha en la base (mapa 128, el nivel de arriba, visto desde encima), con Snake ya en su cabeza: sube hacia la camara
-  # por encima de las pasarelas, todo temblando, hasta el blanco (y en el hangar, rise). Su dibujo es el de las baldosas, entero
-  # (rex_arriba, de base_blocks.py), con Snake encima; crece desde (cx, cy), en px del mapa
-  def rise_base(cx, cy, secs = 3.2)
-    pl = $game_player
-    src = RPG::Cache.picture("rex_arriba"); comp = Bitmap.new(src.width, src.height); comp.blt(0, 0, src, src.rect)
-    sb = RPG::Cache.character(pl.character_name, 0); sw, sh = sb.width / 4, sb.height / 4
-    comp.blt((pl.x * 32) + 16 - (sw / 2), ((pl.y + 1) * 32) - sh, sb, Rect.new(0, sh * ((pl.direction / 2) - 1), sw, sh))
-    up = Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = comp; s.z = 900; s.ox, s.oy = cx, cy; s.opacity = 0 }
-    place = -> { up.x = cx - ($game_map.display_x / Game_Map::X_SUBPIXELS); up.y = cy - ($game_map.display_y / Game_Map::Y_SUBPIXELS) }
-    place.call; pl.transparent = true
-    $game_screen.start_shake(5, 18, (secs * 40).round); MGRumble.pulse((secs * 1000).round, 0.8)
-    white = false
-    MGLab.tween(secs) do |k|
-      up.opacity = [k * 4, 1].min * 255                                  # (lo hondo se ilumina al salir del pozo)
-      up.zoom_x = up.zoom_y = 1 + (0.9 * k * k)                          # (despacio y cada vez mas deprisa: pasa por encima de todo)
-      (white = true; $game_screen.start_tone_change(Tone.new(255, 255, 255, 0), (secs * 16).round)) if !white && k > 0.6
-      place.call
+  # REX se pone en marcha en la base (mapa 128, el nivel de arriba): sube entero con su plataforma (la del hangar a su escala) hasta quedar
+  # a ras de la punta de la pasarela de en medio y, al empezar, arranca los brazos de las dos L (arms). El mapa pasa a como queda (las
+  # baldosas del interruptor sw, MGTiles: sin REX y con las L rotas) y lo de delante (rex_delante; luego, rex_delante_rota) tapa lo que aun
+  # sube por debajo de las pasarelas. plat, la plataforma arriba del todo, y shift (cuanto sube), en px del mapa: de base_blocks.py.
+  # Las imagenes se quedan (Snake salta a la plataforma) hasta rise_base_done
+  def rise_base(sw, plat, shift, arms, secs = 4.5)
+    vp = Spriteset_Map.viewport
+    mk = ->(name, z) { Sprite.new(vp).tap { |s| s.bitmap = RPG::Cache.picture(name); s.z = z } }
+    @base = [mk.("rex_plataforma_base", 1), mk.("rex_arriba", 2), mk.("rex_delante", 3)]
+    lift = 0
+    @base_place = lambda do
+      ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
+      pf, rx, fr = @base
+      pf.x, pf.y = plat[0] - ox, plat[1] + shift - lift - oy
+      rx.x, rx.y = -ox, -lift - oy
+      fr.x, fr.y = -ox, -oy
     end
-    pbWait(0.3); up.dispose; comp.dispose; pl.transparent = false
+    @base_place.call; MGTiles.swap(MGTiles.cells(sw))
+    $game_screen.start_shake(3, 16, ((secs + 1.4) * 40).round); MGRumble.pulse(((secs + 1.4) * 1000).round, 0.6)
+    pbSEPlay("PRSFX- Earthquake"); pbWait(0.6)
+    @base[2].bitmap = RPG::Cache.picture("rex_delante_rota")                 # (arranca las L: polvo, golpe y destello)
+    pbSEPlay("Anim/PRSFX- Explosion2"); pbSEPlay("MGS tank cannon", 70, 70)
+    $game_screen.start_flash(Color.new(255, 240, 220, 150), 8); $game_screen.start_shake(6, 20, 14)
+    arms.each do |x, y|
+      MGPuffs.add((x * 32) + rand(4..28), (y * 32) + rand(4..28), rise: 16, life: 1.3, drift: rand(-16..16), color: Color.new(150, 152, 146, 210))
+    end
+    pbWait(0.4)
+    MGLab.tween(secs) do |k|
+      lift = (shift * k * k * (3 - (2 * k))).round                       # (arranca despacio y frena al llegar)
+      @base_place.call
+    end
+    $game_screen.start_shake(5, 14, 12); MGRumble.pulse(400, 0.9)          # (llega: a ras)
   end
+
+  def rise_base_done = (@base&.each(&:dispose); @base = @base_place = nil)
 
   # la pelea de Gray Fox contra REX (MGS1, cap. 24), antes de tu combate: el Ninja (el evento FOX) salta de aqui para alla intentando
   # cortarlo, con los sonidos de su minijuego (ninja.rb), y REX le dispara: rafagas del Vulcan (polvo y traqueteo) y el laser (destello

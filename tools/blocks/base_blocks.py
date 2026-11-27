@@ -15,13 +15,14 @@ Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/base_blocks.py"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from sotano import Floor, A, cells, OUT, lerp, hexc, SLAB, CAP, CAP_EDGE
 from compuerta import exit_gap
 from pasarela import flight_up, flight_down, wall_ladder, RUST
 import horno as hn
 import montacargas as mc
 import barandilla
+import plataforma_rex
 from subterraneo import recolor, cap_union, green_light
 
 FLOOR = hn.blue(hn.FLOOR)                                                       # la chapa con tornillos, en acero azulado (el montacargas, el Pasaje)
@@ -500,10 +501,12 @@ for lx0, lx1 in LEGS:                                                           
 U_HEAD = cells(18, 6, 25, 7)
 U_METAL = U_WALK - U_HEAD
 REX_U = 2
+_g_pre, _a_pre = U2.G.copy(), np.array(U2.air)                                # (sin REX: lo que queda cuando sube, MGRex.rise_base)
 rex_into(U2.G, 22 * A, REX_U, fade=(14 * A, 17 * A - 2), clip_x=(176, 528), img=REX_ARRIBA)   # (mas zoom: cabeza horizontal justo en y=7..8)
 _ua = np.array(U2.air)
 rex_into(_ua, 22 * A, REX_U, clip=(0, 2 * A + 2), clip_x=(176, 528), img=REX_ARRIBA)          # (sobre el muro 0..32 sin tapar la barandilla)
 U2.air = Image.fromarray(_ua)
+_g_rex, _a_rex = U2.G.copy(), np.array(U2.air)
 U2.paint(U_METAL, FLOOR)
 U_EDGE = U_METAL | U_HEAD                                                     # (el borde amarillo, solo donde se acaba lo que se pisa: hacia la
 for x, y in U_METAL:                                                             #   cabeza de REX, que se pisa, no, para que se vea el paso)
@@ -534,7 +537,7 @@ barandilla.cast(lambda: U2.obj, cmask(U2, U_METAL))
 flight_up(U2.R, 11 * A, 13 * A, 20 * A, 22 * A); U2.stairs |= U_STAIRS             # (la escalera: baja de la pasarela al rellano)
 floor_lights(U2, [(4 * A + 2, 8 * A, True), (37 * A + 2, 8 * A, True), (8 * A, 18 * A + 10, False), (34 * A, 18 * A + 10, False)])
 control_room(U2)
-green_light(U2, set())
+ugreen = green_light(U2, set())
 U_CROSS, U_RATION, U_AMMO, U_CHAFF = (21, 6), (7, 9), (6, 14), (35, 11)
 U_ARRIVE = {"r": (28, 4), "l": (14, 4)}
 U_ALL = U_WALK | C_WALK
@@ -548,13 +551,83 @@ def uflood(start, walk=U_ALL):
 U_SEEN = uflood(U_ARRIVE["r"])
 assert U_SEEN == U_ALL, f"casillas sueltas: {sorted(U_ALL - U_SEEN)}"
 for c in (U_CROSS, U_RATION, U_AMMO, U_CHAFF, U_ARRIVE["l"], U_LISTEN, C_RATION, *C_PAL_USE): assert c in U_SEEN, f"no se llega a {c}"
-n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_ALL)
+
+# ---------- REX se pone en marcha (MGRex.rise_base, rex.rb) ----------
+# sube con su plataforma (la del hangar, plataforma_rex.py, a la escala de este REX) hasta quedar a ras de la punta de la pasarela de en medio,
+# que no se rompe, y al pasar arranca los brazos de las dos L por el borde de la plataforma: el corte dentado, chamuscado, con las barandillas
+# cortadas y dobladas y los perfiles asomando. Lo que queda (sin REX y con las L rotas) va en baldosas aparte (MGTiles, con SW_REX_ARRIVED)
+RISE_PLAT = (11, -2, 33, 11)                                                    # (casillas x0, y0, x1, y1 sin incluir: 22x13, como la del hangar x1.43)
+RISE_K = 2 * A * 380 / 265 / (2 * A)                                            # (la escala: este REX mide 380 px; el del hangar, 265)
+L_ARMS = [cells(11, 3, 17, 4) | cells(16, 5, 17, 7), cells(26, 3, 32, 4) | cells(26, 5, 27, 7)]
+GR, OR_, AR, FR = U2.G.copy(), np.array(U2.obj), np.array(U2.air), np.array(U2.front)
+_void = ugreen(_g_pre.copy())
+_m = (_g_rex != _g_pre).any(-1) & (GR == ugreen(_g_rex.copy())).all(-1)       # REX, donde se ve: fuera, queda lo de debajo
+GR[_m] = _void[_m]
+_ma = (_a_rex != _a_pre).any(-1); AR[_ma] = _a_pre[_ma]
+_r = np.random.default_rng(31)
+Ob = Image.fromarray(OR_); _dd = ImageDraw.Draw(Ob)
+def _bent(pts, lite="#a9b4c3", dark="#3a414d"): _dd.line(pts, fill=U2.C(dark), width=3); _dd.line(pts, fill=U2.C(lite))
+Y_TOP, Y_BAND, Y_BOT = 3 * A - 14, 5 * A + 8, 10 * A + 8                                          # (de la barandilla de arriba de la L a los soportes de debajo de los brazos)
+for side, (xa, xb) in enumerate(((RISE_PLAT[0] * A, 18 * A + 4), (26 * A - 4, RISE_PLAT[2] * A))):
+    from scipy import ndimage as _nd
+    jag = np.abs(np.round((_nd.gaussian_filter1d(_r.random(Y_BOT - Y_TOP), 1.6) - 0.5) * 22)).astype(int)
+    for i, yy in enumerate(range(Y_TOP, Y_BOT)):
+        j_ = jag[i] if yy < Y_BAND else 0                                       # (dentado solo en la L; debajo, la torre del andamiaje, entera)
+        cut = xa - j_ if side == 0 else xb + j_                                 # (el corte, hacia fuera: el muñon no se mete en la plataforma)
+        x0_, x1_ = (cut, xb) if side == 0 else (xa, cut)
+        GR[yy, x0_:x1_] = _void[yy, x0_:x1_]; OR_[yy, x0_:x1_] = 0; FR[yy, x0_:x1_] = 0
+        if (np.abs(GR[yy, cut - 1 if side == 0 else cut].astype(int) - _void[yy, cut - 1 if side == 0 else cut]).sum() > 6):   # (hay pasarela: chamuscada hacia el corte)
+            for d_ in range(9):
+                xx_ = cut - 1 - d_ if side == 0 else cut + d_
+                GR[yy, xx_] = (GR[yy, xx_] * (0.42 + 0.58 * d_ / 9)).astype(np.uint8)
+            GR[yy, cut - 1 if side == 0 else cut] = hexc("#7c8892")
+    Ob = Image.fromarray(OR_); _dd = ImageDraw.Draw(Ob)
+    e_ = RISE_PLAT[0] * A - jag[0] if side == 0 else RISE_PLAT[2] * A + jag[0]; s_ = 1 if side == 0 else -1
+    for yy, dy in ((3 * A - 8, -6), (5 * A - 6, 5)):                             # las barandillas cortadas, dobladas hacia fuera del hueco
+        _bent([(e_ - 6 * s_, yy), (e_ - 1 * s_, yy + dy // 2), (e_ + 3 * s_, yy + dy)])
+    for yy, L in ((3 * A + 5, 6), (4 * A + 9, 8)):                              # los perfiles de la pasarela, asomando
+        _bent([(e_ - 2 * s_, yy), (e_ + L * s_, yy + 2)], "#5c6470", "#2c323c")
+    OR_ = np.array(Ob)
+OR_[11 * A - 14:11 * A + 3, 21 * A + 3:23 * A - 3] = 0                          # la punta de la pasarela de en medio, sin barandilla: ahi llega la plataforma
+def _tile(a, x, y): return a[y * A:(y + 1) * A, x * A:(x + 1) * A]
+_G0, _O0, _A0 = U2.G, np.asarray(U2.obj), np.asarray(Image.alpha_composite(U2.front, U2.air))
+AR = np.array(Image.alpha_composite(Image.fromarray(FR), Image.fromarray(AR)))  # (la capa 1: la barandilla delantera con lo del aire encima)
+RISE_CHANGED = [(x, y) for y in range(UH) for x in range(UW) if any((_tile(a, x, y) != _tile(b, x, y)).any() for a, b in ((_G0, GR), (_O0, OR_), (_A0, AR)))]
+RISE_GONE = set().union(*L_ARMS) | U_HEAD                                       # (ya no se pisan)
+assert not (RISE_GONE & cells(21, 11, 22, 14)), "la pasarela de en medio no se rompe"
+_gex = {f"sube_{x}_{y}_g": _tile(GR, x, y).copy() for x, y in RISE_CHANGED if (x, y) in RISE_GONE}
+_gsw = {f"sube_{x}_{y}_g": (x, y, _tile(GR, x, y).copy()) for x, y in RISE_CHANGED if (x, y) not in RISE_GONE}
+_osw = {f"sube_{x}_{y}_o": (x, y, Image.fromarray(_tile(OR_, x, y).copy())) for x, y in RISE_CHANGED if _tile(OR_, x, y)[..., 3].any()}
+_fsw = {f"sube_{x}_{y}_a": (x, y, _tile(AR, x, y).copy()) for x, y in RISE_CHANGED if _tile(AR, x, y)[..., 3].any() and (_tile(AR, x, y) != _tile(_A0, x, y)).any()}
+# la plataforma, sola (con su ranura): una imagen que sube con REX
+_PW, _PH = (RISE_PLAT[2] - RISE_PLAT[0]) * A, (RISE_PLAT[3] - RISE_PLAT[1]) * A
+_pg, _pm = plataforma_rex.draw(np.zeros((_PH + 2, _PW + 2, 3), np.uint8), (1, 1, _PW + 1, _PH + 1), round(2 * A * RISE_K), (5 * A + 1, 3 * A + 1, 17 * A + 1, 10 * A + 1))
+RISE_PLAT_IMG = Image.fromarray(np.dstack([_pg, np.array(_pm.filter(ImageFilter.MaxFilter(3)))]))
+_feet = REX_U + int(np.nonzero(REX_ARRIBA[..., 3].any(1))[0].max()) + 1         # (los pies de REX, en px de arte; en la placa de en medio, como en el hangar)
+RISE_SHIFT = _feet - (RISE_PLAT[1] + 10) * A
+n4 = U2.save("base_arriba", "Shadow Moses REX Catwalks", U_ALL, extra_tiles=_gex, gswaps=_gsw, swaps=_osw, fswaps=_fsw)
+_ex = json.load(open(OUT + "base_arriba_blocks.json"))["extra"]
+RISE_SWAPS = [[x, y, _ex.get(f"sube_{x}_{y}_g"), _ex.get(f"sube_{x}_{y}_a", -1 if _tile(_A0, x, y)[..., 3].any() and not _tile(AR, x, y)[..., 3].any() else None), _ex.get(f"sube_{x}_{y}_o", -1 if _tile(_O0, x, y)[..., 3].any() else None)]
+              for x, y in RISE_CHANGED]
+RISE_PLAT_IMG.resize((RISE_PLAT_IMG.width * 2, RISE_PLAT_IMG.height * 2), Image.NEAREST).save("game/Graphics/Pictures/rex_plataforma_base.png")
+# lo que queda delante de REX mientras sube (todo lo del nivel de arriba menos el vacio del hueco y el muro del fondo): entero, y con las L rotas
+def _render(g, o, l1):
+    im = Image.fromarray(g).convert("RGBA"); im.alpha_composite(Image.fromarray(o)); im.alpha_composite(Image.fromarray(l1)); return np.array(im)
+_GI = U2.G.copy(); _GI[_m] = _void[_m]
+_AI = np.array(U2.air); _AI[_ma] = _a_pre[_ma]; _AI = np.array(Image.alpha_composite(U2.front, Image.fromarray(_AI)))
+for name_, im_ in (("rex_delante", _render(_GI, np.array(U2.obj), _AI)), ("rex_delante_rota", _render(GR, OR_, AR))):
+    keep = (np.abs(im_[..., :3].astype(int) - np.array(hexc("#0b0e12"))).sum(-1) > 10); keep[:2 * A] = False
+    im_[..., 3] = np.where(keep, im_[..., 3], 0)
+    Image.fromarray(im_).resize((UW * 2 * A, UH * 2 * A), Image.NEAREST).save(f"game/Graphics/Pictures/{name_}.png")
+_pv = Image.fromarray(GR).convert("RGBA"); _pv.alpha_composite(Image.fromarray(OR_)); _pv.alpha_composite(Image.fromarray(AR))
+_pv.resize((UW * 2 * A, UH * 2 * A), Image.NEAREST).save(OUT + "base_arriba_sube_preview.png")
 _sube = np.zeros((U2.H * A, U2.W * A, 4), np.uint8); rex_into(_sube, 22 * A, REX_U, img=REX_ARRIBA)   # REX entero, sin la sombra de lo hondo,
 Image.fromarray(_sube).resize((U2.W * 2 * A, U2.H * 2 * A), Image.NEAREST).save("game/Graphics/Pictures/rex_arriba.png")                                 #   del tamano del mapa: su subida (MGRex.rise_base)
 ARRIBA = {"arrive": {k: list(v) for k, v in U_ARRIVE.items()}, "down": {"l": [[U_DOWN[0], 5]], "r": [[U_DOWN[1], 5]]},
           "cross": list(U_CROSS), "ration": list(U_RATION), "ammo": list(U_AMMO), "chaff": list(U_CHAFF),
           "ctrl": {"door": [list(c) for c in C_DOOR], "landing": [12, 22], "listen": list(U_LISTEN), "pal": [list(c) for c in C_PAL], "pal_use": [list(c) for c in C_PAL_USE],
-                   "ration": list(C_RATION), "cam_in": list(C_CAM), "cam_out": [9, 17]}}   # (la de fuera, en la pata del andamiaje de la izquierda (LEGS), mirando a su pasarela)
+                   "ration": list(C_RATION), "cam_in": list(C_CAM), "cam_out": [9, 17]},
+          "rise": {"swaps": RISE_SWAPS, "arms": sorted(set().union(*L_ARMS)), "plat": [RISE_PLAT[0] * 2 * A - 2, RISE_PLAT[1] * 2 * A - 2], "shift": RISE_SHIFT * 2}}   # (la de fuera, en la pata del andamiaje de la izquierda (LEGS), mirando a su pasarela)
 
 json.dump({"corridor": {"exit": [[4, 29], [5, 29]], "arrive": [4, 28]},
            "base": {"upper": sorted(BRIDGE), "top": sorted({(x, 22) for x in range(20, 24)} | {(x, 15) for x in range(20, 24)}),

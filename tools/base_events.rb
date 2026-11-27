@@ -225,7 +225,7 @@ def base_arriba_events
   # MGS1, cap. 24 (el guion en castellano, resumido): tras el gas, Liquid (ya sin la gabardina: liquid_sin, hasta el final) espera de pie en
   # la cabeza de REX, en la columna de Snake; Snake, al subir por la pasarela de delante de la sala de control, va hasta su borde y lanza su Pokemon sobre
   # REX. Hablan de lejos (Miller, el Pentagono y FoxDie, Naomi, los gemelos; y Mewtwo, la copia de Mew hecha para superarlo); Liquid se mete en la
-  # cabina y REX despierta: Snake recoge a su Pokemon y salta sobre REX, que sube con el al hangar (mapa 130: alli, la subida, MGRex.rise)
+  # cabina y REX despierta: Snake recoge a su Pokemon, REX sube con su plataforma (rompiendo las L) y Snake salta a ella, al hangar (mapa 130: alli, la subida, MGRex.rise)
   gas_done = "$game_self_switches[[#{BASE_ARRIBA}, 35, 'C']]"
   ev[36] = event(36, "Liquid", cx + 1, cy, [page, page(graphic: "liquid_sin", dir: 2, switch: SW_PAL3, through: true), page(switch: SW_REX_ARRIVED)])
   ev[39] = event(39, "Pokémon", 0, 0, [page(through: true)])          # (el de Snake, en la escena)
@@ -237,13 +237,17 @@ def base_arriba_events
   spots = {
     37 => { zone: "$game_player.x.between?(21, 22) && $game_player.y.between?(13, 14)",
             go: "MGCargo.walk_to(#{cx + 1}, $game_player.y); MGCargo.walk_to(#{cx + 1}, #{tip_y}); $game_player.turn_up",   # (a su columna y recto arriba)
-            cam: "#{cx + 1}, #{(tip_y + cy) / 2.0}", mon: "#{cx + 1}, #{tip_y - 2}, 8", mew: "#{cx + 1}, #{cy + 1}, 2", jump: [0, -3] },
+            cam: "#{cx + 1}, #{(tip_y + cy) / 2.0}", mon: "#{cx + 1}, #{tip_y - 2}, 8", mew: "#{cx + 1}, #{cy + 1}, 2",
+            rcam: "#{cx + 1}, 6", jump: [0, -2] },
     41 => { zone: "$game_player.x.between?(16, 17) && $game_player.y.between?(5, 7)",
             go: "MGCargo.walk_to(16, #{cy}); $game_player.turn_right; $game_map.events[36].turn_left",
-            cam: "19, #{cy}", mon: "18, #{cy}, 6", mew: "#{cx - 1}, #{cy}, 4", jump: [2, 0] },
+            cam: "19, #{cy}", mon: "18, #{cy}, 6", mew: "#{cx - 1}, #{cy}, 4",
+            back: "MGCargo.walk_to(16, 4); MGCargo.walk_to(10, 4); $game_player.turn_right", rcam: "16, 6", jump: [2, 4] },
     42 => { zone: "$game_player.x.between?(26, 27) && $game_player.y.between?(5, 7)",
             go: "MGCargo.walk_to(27, #{cy}); $game_player.turn_left; $game_map.events[36].turn_right",
-            cam: "24.5, #{cy}", mon: "25, #{cy}, 4", mew: "#{cx + 2}, #{cy}, 6", jump: [-2, 0] } }
+            cam: "24.5, #{cy}", mon: "25, #{cy}, 4", mew: "#{cx + 2}, #{cy}, 6",
+            back: "MGCargo.walk_to(27, 4); MGCargo.walk_to(33, 4); $game_player.turn_left", rcam: "28, 6", jump: [-2, 4] } }
+  rise = BP["arriba"]["rise"]                                       # (la subida: de base_blocks.py)
   spots.each do |id, at|
   ev[id] = zone_call(id, "Liquid sobre REX", "#{gas_done} && !$game_switches[#{SW_REX_ARRIVED}] && #{at[:zone]}", cmds {
     script at[:go]; wait 10
@@ -283,10 +287,13 @@ def base_arriba_events
     script "pbSEPlay('MGS alert'); pbSEPlay('Elevator moving'); $game_screen.start_flash(Color.new(255, 80, 60, 120), 10); $game_screen.start_shake(4, 14, 9999); MGRumble.pulse(2500, 0.8)"   # (REX despierta)
     say "Snake: ¡Mierda!"
     say "Liquid: ¡Snake! Tu sangre será la primera que derrame esta arma. Considéralo un regalo de tu hermano. ¡Prueba el poder que nos llevará al siglo XXI!"
-    script "MGScene.recall(39)"; wait 10
-    move -1, [:through_on, [:jump, *at[:jump]]]; wait 24            # (salta sobre REX)
-    script "MGCam.look(#{cx + 1}, 7, 0.6)"; wait 2
-    script "MGRex.rise_base(#{(cx + 1) * 32}, #{7 * 32})"            # (REX sube con el, hasta el blanco: el autor)
+    script "MGScene.recall(39)"; wait 10                              # (REX empieza a subir: Snake guarda a su Pokemon y, si esta en una L,
+    script at[:back] if at[:back]                                    #   retrocede a lo que quedara de ella)
+    script "MGCam.look(#{at[:rcam]}, 0.8)"; wait 4
+    script "MGRex.rise_base(#{SW_REX_ARRIVED}, #{rise["plat"]}, #{rise["shift"]}, #{rise["arms"]})"   # (sube entero con su plataforma y rompe las L)
+    move -1, [:through_on, [:jump, *at[:jump]]]; wait 24            # (Snake salta a la plataforma, ya a ras)
+    script "$game_screen.start_tone_change(Tone.new(255, 255, 255, 0), 16)"; wait 20   # (a blanco: el autor)
+    script "MGRex.rise_base_done"
     move -1, [:through_off]
     switch SW_REX_ARRIVED, true
     transfer HANGAR_REX, 16, 18, 8, fade: false                      # (en blanco: alli, la subida)
