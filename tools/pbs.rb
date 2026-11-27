@@ -968,6 +968,14 @@ MG_STAGES[109] = MG_STAGES[108]
 MG_STAGES[118] = ["Cave,10", [[60, :MURKROW, 36, 38], [30, :CORVISQUIRE, 36, 38], [10, :HONCHKROW, 39, 39]],
                   { 8 => [[20, :ROOKIDEE, 36, 38]] }, [[50, :HONCHKROW], [50, :CORVIKNIGHT]]]
 MG_STAGES[120] = MG_STAGES[118]
+# y el reparto de todos los demas Pokemon (sin legendarios, singulares, ultraentes ni paradojas: el autor), por tipo en la zona que les pega,
+# tras los jefes y en el posjuego: tools/salvajes_reparto.py -> tools/salvajes_reparto.json (y docs/salvajes.md, para revisarlo)
+require "json"
+JSON.parse(File.read("tools/salvajes_reparto.json")).each do |map, d|
+  z = MG_STAGES[map.to_i] or next
+  d["adds"].each { |st, l| (z[2][st.to_i] ||= []).concat(l.map { |w, sp, lo, hi| [w, sp.to_sym, lo, hi] }) }
+  z[3].concat(d["post"].map { |w, sp| [w, sp.to_sym] })
+end
 mg_enc = ->(list) { list.map { |w, sp, lo, hi| "    #{w},#{sp},#{lo}#{hi && hi != lo ? ",#{hi}" : ""}" }.join("\n") }
 MG_STAGED_ENCOUNTERS = MG_STAGES.sort.map do |map, (type, base, adds, post)|
   acc = base.dup
