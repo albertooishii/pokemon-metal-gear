@@ -121,10 +121,10 @@ module MGRex
 
   def fox_leap(x, y, top: false) = leap(fox, x, y, top: top)             # salto del Ninja hasta (x, y); top: por encima de REX
 
-  def leap(e, x, y, top: false)                                        # un salto rapido (0,1 s por casilla) y sin patalear en el aire: el autor
+  def leap(e, x, y, top: false, speed: 5)                              # un salto rapido (5: 0,1 s por casilla; 4, 0,125) y sin patalear en el aire
     e.through = true; e.instance_variable_set(:@always_on_top, top)
     e.walk_anime = false; e.instance_variable_set(:@pattern, 0)
-    pbSEPlay("Player jump"); e.jump(x - e.x, y - e.y); e.jump_speed = 5; t0 = System.uptime
+    pbSEPlay("Player jump"); e.jump(x - e.x, y - e.y); e.jump_speed = speed; t0 = System.uptime
     (Graphics.update; Input.update; pbUpdateSceneMap) while e.jumping? && System.uptime - t0 < 3
     (e.instance_variable_set(:@jump_timer, nil); e.moveto(x, y)) if e.jumping?   # (por si el motor no lo actualiza: aterriza igual)
     e.walk_anime = true; pbSEPlay("Player fall")
@@ -242,9 +242,10 @@ module MGRex
 
   # tras estallar REX (MGS1, cap. 25): la ultima explosion lanza a Snake contra la pared y lo deja sin sentido (lie: tendido, su sprite
   # girado, sin emborronar; false: como estaba)
-  def lie(on)
+  def lie(on, side = 4)                                                 # side: la pared, a la izquierda (4) o a la derecha (6): la cabeza, hacia ella
     s = MGScene.sprite_of($game_player) or return
-    s.angle = on ? 90 : 0; $game_player.x_offset = on ? 14 : 0; $game_player.y_offset = on ? -12 : 0
+    k = side == 6 ? -1 : 1
+    s.angle = on ? 90 * k : 0; $game_player.x_offset = on ? 14 * k : 0; $game_player.y_offset = on ? -12 : 0
   end
 
   def blow_up                                                          # vencido: estalla por varios sitios (y luego, su sprite destrozado)
@@ -262,6 +263,7 @@ module MGRex
                         intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex) == 1
   end
 
+  MEWTWO = 28                                                            # (el Mewtwo de Liquid en el hangar: tools/hangar_rex.rb)
   def liquid_battle(mew: false)
     saved_last = nil
     added_mew = nil
@@ -279,7 +281,9 @@ module MGRex
         $player.party[-1] = added_mew
       end
     end
-    TrainerBattle.start(:LIQUID, "Liquid")
+    won = TrainerBattle.start(:LIQUID, "Liquid")
+    $game_map.events[MEWTWO]&.transparent = true if won == 1 && $game_map.map_id == 130   # (vencido, Mewtwo ya esta guardado: no se ve como lo guarda)
+    won
   ensure
     if added_mew
       $player.party.delete(added_mew)

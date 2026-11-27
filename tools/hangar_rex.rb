@@ -8,6 +8,7 @@ SW_REX_DONE, SW_LIQUID_DONE = 261, 262
 SW_LIQUID_SEEN, SW_SUBMIT = 220, 198
 SW_LAB_MEW = 245 unless defined?(SW_LAB_MEW)
 MGGEAR_BARE = 268                                                    # Snake sin camiseta, solo de aspecto (MGGear::SW_BARE)
+SW_MERYL_WAIT = 272                                                  # Meryl, abajo, esperando a que Snake recoja su traje
 SW_MERYL_GO = 271                                                    # Meryl va con Snake (el acompanante, MGFollow) hasta el tunel
 HRP = JSON.parse(File.read("work/blocks/hangar_rex_points.json"))
 
@@ -35,33 +36,64 @@ def hangar_rex_events
   # Gray Fox en el saliente izquierdo, Liquid encima de REX destrozado, y Mew (si SW_LAB_MEW)
   lx, ly = HRP["ledge"]
   ev[13] = event(13, "Gray Fox update", lx, ly, [page(through: true), page(switch: SW_REX_DONE)])   # (en la escena: MGRex.fox_*; "update": salta aunque este fuera de la pantalla)
-  # Liquid (sin gabardina) sale de la cabina de REX destrozado; Mew (si SW_LAB_MEW) y Mewtwo, sobre la cabeza de REX; Snake tendido al despertar
-  hx, hy = 16, 4                                                       # (la cabeza de REX destrozado: donde estan, por encima de su dibujo)
+  # Liquid (sin gabardina) sale de la cabina de REX destrozado. Sobre su cabeza (lo de arriba, que se pisa: por encima de su dibujo),
+  # Liquid a la izquierda con Mewtwo a su lado, en su fila, Snake a la derecha (el autor) y, detras, Meryl atada con la bomba (MGS1, cap. 25)
+  hx, hy = 16, 4                                                       # (la cabina, de donde sale Liquid)
+  lq, sn, mt, mr = [16, 2], [18, 2], [15, 2], [17, 1]                  # Liquid, Snake, Mewtwo y Meryl, en la cabeza de REX
   ev[14] = event(14, "Liquid", hx, hy, [page(through: true), page(graphic: "liquid_sin", dir: 2, switch: SW_REX_DONE, on_top: true, through: true), page(switch: SW_LIQUID_DONE)])
-  ev[15] = event(15, "Mew", hx - 2, hy, [page(through: true, step_anime: true, on_top: true)])
-  ev[27] = event(27, "Snake tendido", hx - 1, hy + 1, [page(through: true, on_top: true)])
-  ev[28] = event(28, "Mewtwo", hx + 2, hy, [page(through: true, on_top: true)])
-  # Meryl, atada y sin sentido en la parte de atras de la cabeza de REX (MGS1, cap. 25: Liquid la ha subido ahi; «¡Mira detras de ti!»),
-  # con la bomba al lado (solo si vive): aparece al quedar REX destrozado, no antes (durante Gray Fox la camara mira a la cabeza de REX)
-  mx, my = hx, hy - 2
+  ev[15] = event(15, "Mew", sn[0] - 1, sn[1], [page(through: true, step_anime: true, on_top: true)])
+  ev[27] = event(27, "Snake tendido", *sn, [page(through: true, on_top: true)])
+  ev[28] = event(28, "Mewtwo", *mt, [page(through: true, on_top: true)])
+  mx, my = mr
   bomb = 26                                                          # la bomba con temporizador (MGS1, cap. 25: Liquid la activa y Snake la
   #                                                                    desactiva al llegar a Meryl, sin limite de tiempo)
-  down = proc do |with_meryl|                                        # bajan de REX: Snake recoge su traje y, con Meryl detras, a la salida
-    script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 20)"; wait 26
-    script "pl = $game_player; pl.instance_variable_set(:@always_on_top, false); pl.through = false; pl.moveto(17, 18); pl.turn_down; MGCam.back(0.01)"
-    switch MGGEAR_BARE, false                                        # (recupera el traje: MGGear.bare?)
+  suit = 30                                                          # su traje, abajo (Liquid se lo quito: en el maletin de su equipo)
+  sx, sy = 22, 21
+  land = [17, 18]                                                    # donde caen al bajar de REX
+  # bajan de REX (MGS1, cap. 26, el guion en castellano, resumido): Snake salta y Meryl, detras, a sus brazos; empieza a temblar todo. Snake
+  # tiene frio: el jugador va a por su traje (el maletin de su equipo, abierto desde abajo: ev[suit]); al ponerselo, Meryl va a la salida a
+  # abrigarse y vuelve a por el; y ya va con el
+  down = proc do |with_meryl|
+    script "MGRex.leap($game_player, #{land[0]}, #{land[1]}, top: true, speed: 4); $game_player.instance_variable_set(:@always_on_top, false)"
+    script "e = $game_map.events[25]; MGScene.show(25, 'meryl', #{mx}, #{my}, 2); e.y_offset = 0; MGRex.leap(e, #{land[0] - 1}, #{land[1]}, top: true, speed: 4); e.instance_variable_set(:@always_on_top, false)" if with_meryl
+    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 40); MGCam.back(0.8)"
+    script "pbSEPlay('Explosion', 80, 70); $game_screen.start_shake(5, 14, 50); MGRumble.pulse(1500, 0.7)"; wait 30   # (las bombas, fuera)
+    say "Snake: Ya ha empezado..."
     if with_meryl
-      script "MGScene.hide(25)"; switch SW_MERYL_GO, true
+      say "Meryl: Peso mucho, ¿eh?"
+      say "Snake: Me parece que no va a haber escena romántica."
+      say "Meryl: Eso parece... Lástima."
+      say "Snake: ¡Larguémonos de aquí!"
+      script "MGScene.hide(25)"; switch SW_MERYL_WAIT, true          # (se queda esperando: ev 31)
     end
-    script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 24)"; wait 26
-    say "Snake ha recuperado su traje."
-    switch SW_HANGAR_EXIT, true
+    whisper "Snake", "Qué frío... Necesito mi traje."
   end
+  wear = proc {                                                      # el traje: abierto desde abajo, se lo pone; Meryl va a abrigarse y vuelve
+    se "MGS item equip"; self_switch "A", true
+    switch MGGEAR_BARE, false                                        # (MGGear.bare?)
+    say "Snake se pone su traje."
+    if_else("$game_switches[#{SW_MERYL_WAIT}]", proc {
+      script "$game_map.events[31].turn_toward_player"
+      say "Meryl: ¡Espera, Snake! Yo también me estoy congelando. ¡Ahora vuelvo!"
+      move 31, [:through_on, [:speed, 5]] + [:down] * 4 + [:right] * 13 + [:down] * 3   # (corre a la salida, la de los jeeps, a abrigarse: por
+      #                                                                 debajo de las cajas de madera, sin atravesarlas)
+      script "MGScene.hide(31)"; wait 50
+      script "MGScene.show(31, 'meryl', 29, 25, 4)"
+      move 31, [:through_on, [:speed, 4]] + [:up] * 3 + [:left] * 6 + [:turn_left]   # (y vuelve a por el, por el mismo sitio)
+      script "$game_player.turn_right"
+      say "Meryl: Mmm... Ese traje te queda muy bien, Snake."
+      say "Snake: Vámonos, Meryl."
+      script "e = $game_map.events[31]; $game_map.events[29].moveto(e.x, e.y)"   # (ya le sigue: MGFollow)
+      switch SW_MERYL_WAIT, false; switch SW_MERYL_GO, true
+    }, proc { wait 1 })
+    switch SW_HANGAR_EXIT, true
+  }
   meryl_alive = proc {
     se "Anim/PRSFX- Lock On"; wait 8                                       # (Snake desactiva el temporizador y la desata)
     say "Snake desactiva el temporizador de la bomba."
-    script "$game_self_switches[[#{HANGAR_REX}, #{bomb}, 'B']] = true; $game_map.need_refresh = true"; wait 10
-    script "MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2)"; wait 20
+    wait 10
+    script "MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2)"; wait 20   # (se incorpora y se pone de pie, de cara a el, a su altura)
+    script "MGScene.show(25, 'meryl', #{mx}, #{my}, 6); $game_map.events[25].y_offset = 0"; wait 6
     say "Snake: ¿Meryl?"
     say "Meryl: Snake... ¿eres tú? ¡Estás vivo! Menos mal..."
     say "Snake: Meryl... ¿estás bien? Ha debido de ser horrible."
@@ -69,8 +101,7 @@ def hangar_rex_events
     say "Snake: Eres una mujer fuerte."
     say "Meryl: Luchar contra ellos me hacía sentirte cerca. Pero tuve miedo... Lo que me mantuvo viva fue una sola cosa: quería volver a verte."
     say "Snake: Meryl..."
-    script "$game_screen.start_shake(4, 12, 40); MGRumble.pulse(900, 0.7)"; wait 20   # (empieza a temblar todo)
-    say "Snake: Ya ha empezado... ¡Salgamos de aquí!"
+    say "Snake: Salgamos de aquí."
     self_switch "A", true
     instance_exec(true, &down)
   }
@@ -78,18 +109,20 @@ def hangar_rex_events
     say "Snake: Meryl... ¿Meryl?"
     say "Snake: ..."
     whisper "Snake", "Lo siento, Meryl..."
-    script "$game_screen.start_shake(4, 12, 40); MGRumble.pulse(900, 0.7)"; wait 20
     script 'MGCodec.call(:otacon, "141.12")'
     say "Otacon: ¡Snake! El túnel de carga sale al aparcamiento: la compuerta de la derecha del hangar. ¡Te espero allí!"
     script "MGCodec.close"
     self_switch "B", true
     instance_exec(false, &down)
   }
-  ev[bomb] = event(bomb, "Bomba", mx + 1, my, [page, page(graphic: "bomba_suelo", dir: 2, self_sw: "A", on_top: true, through: true),
-                                                 page(graphic: "bomba_suelo", dir: 2, self_sw: "B", on_top: true, through: true)])
-  ev[25] = event(25, "Meryl", mx, my, [page(through: true),
+  ev[bomb] = event(bomb, "Bomba offset(0,-20)", 18, 1, [page, page(graphic: "bomba_suelo", dir: 2, switch: SW_REX_DONE, on_top: true, through: true),   # (ahi
+                                                 page(self_sw: "C")])   #   desde el principio; C: sin ella, si Meryl ha muerto)
+  ev[25] = event(25, "Meryl offset(0,-20)", mx, my, [page(through: true),   # (dibujada mas arriba: no se monta sobre Snake y Liquid)
     page(graphic: "meryl_desmayada", dir: 2, switch: SW_REX_DONE, on_top: true, through: true),
     page(self_sw: "A"), page(graphic: "meryl_desmayada", dir: 2, self_sw: "B", on_top: true, through: true)])
+  ev[suit] = event(suit, "Traje", sx, sy, [page, page(graphic: "chest_snake", dir: 2, switch: SW_REX_DONE, list: cmds { if_script("$game_player.y > #{sy}") { instance_exec(&wear) } }),
+                                          page(graphic: "chest_snake_empty", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
+  ev[31] = event(31, "Meryl", land[0] - 1, land[1], [page, page(graphic: "meryl", dir: 6, switch: SW_MERYL_WAIT)])   # (abajo, esperando)
   ev[29] = event(29, "Acompanante", 16, 18, [page(through: true), page(graphic: "meryl", dir: 2, switch: SW_MERYL_GO, through: true)])   # (MGFollow)
   # Escena 1 (MGS1, cap. 24, el guion en castellano, resumido): llega subiendo con REX; Gray Fox salta del saliente y pelea solo contra REX
   # (MGRex.fox_leap, vulcan, laser, stomp: rex.rb), con la camara recorriendo REX de los pies a la cabeza, hasta que REX lo aplasta. Despues,
@@ -164,13 +197,12 @@ def hangar_rex_events
   # bomba), la llamada del Coronel (los B-2; le relevan) y el combate. Vencido, Liquid cae de REX; Snake va a por Meryl y bajan
   after_liquid = proc {
     script "MGScene.hide(15); pbSEPlay('Cries/MEW') if $game_switches[#{SW_LAB_MEW}]"; wait 10
-    script "MGScene.recall(28)"; wait 12                             # (Liquid guarda a su Mewtwo, vencido)
     say "Liquid: ¡Snaaaaake!"
-    script "MGRex.liquid_fall(14, #{hx + 3}, #{hy + 7})"; wait 20     # (cae de lo alto de REX y se pierde abajo)
+    script "MGRex.liquid_fall(14, #{lq[0] - 4}, #{lq[1] + 6})"; wait 20   # (cae de lo alto de REX, por la izquierda, y se pierde abajo)
     switch SW_LIQUID_DONE, true
     script "MGVial.boss_heal"; wait 20
     whisper "Snake", "Meryl..."
-    move -1, [:through_on, :up, :up, :up, :turn_right]               # (a por ella, a la parte de atras de la cabeza de REX)
+    move -1, [:through_on, :up, :turn_left]                          # (a por ella: a su derecha, cara a cara (el autor), a la parte de atras de la cabeza de REX)
     if_else("!$game_switches[#{SW_SUBMIT}]", meryl_alive, meryl_dead)
   }
   call = proc {
@@ -204,23 +236,24 @@ def hangar_rex_events
     page,
     page(trigger: 3, switch: SW_REX_DONE, list: cmds {
       switch SW_LIQUID_SEEN, true
-      # 1. la ultima explosion: Snake sale despedido contra la pared de la izquierda y queda tendido; todo se oscurece
+      script "($game_self_switches[[#{HANGAR_REX}, #{bomb}, 'C']] = true; $game_map.need_refresh = true) if $game_switches[#{SW_SUBMIT}]"   # (sin Meryl viva, sin bomba)
+      # 1. la ultima explosion: Snake sale despedido de espaldas contra la pared de la derecha y queda tendido; todo se oscurece
       script "pbSEPlay('Explosion', 100, 75); $game_screen.start_flash(Color.new(255, 230, 180, 230), 12); $game_screen.start_shake(9, 22, 20); MGRumble.pulse(800, 1.0)"
-      move -1, [:through_on, :dir_fix_on, :walk_anim_off, [:speed, 6]] + [:left] * 11 + [:dir_fix_off, :walk_anim_on]   # (de espaldas, a toda velocidad)
-      script "$game_screen.start_shake(5, 14, 10); pbSEPlay('Battle damage normal'); MGRex.lie(true)"
+      move -1, [:through_on, :turn_left, :dir_fix_on, :walk_anim_off, [:speed, 6], :upper_right] + [:right] * 12 + [:dir_fix_off, :walk_anim_on]   # (de espaldas, a toda
+      script "$game_screen.start_shake(5, 14, 10); pbSEPlay('Battle damage normal'); MGRex.lie(true, 6)"   #   velocidad, hasta la pared)
       script "$game_screen.start_tone_change(#{dark}, 40)"; wait 50
       # 2. Liquid sale de la cabina, salta al suelo y va despacio hacia el
-      script "MGCam.look(10, 16, 1.2)"; wait 20
-      script "MGRex.leap($game_map.events[14], #{hx}, 17)"; wait 10
-      move 14, [[:speed, 2]] + [:left] * 10 + [:down, :turn_left]
+      script "MGCam.look(22, 15, 1.2)"; wait 20
+      script "MGRex.leap($game_map.events[14], #{hx}, 17, speed: 4)"; wait 16   # (salta de lo alto de REX y va despacio hacia el)
+      move 14, [[:speed, 2]] + [:right] * 12                         # (recto hasta el, sin girar: el autor)
       wait 20
       say "Liquid: Todavía no, hermano... Aún tenemos algo pendiente."
       script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 50
       # 3. despierta en la cabeza de REX: sin camiseta y maniatado, Liquid delante; Meryl, detras
       switch MGGEAR_BARE, true
-      script "pl = $game_player; MGRex.lie(false); pl.moveto(#{hx - 1}, #{hy + 1}); pl.turn_right; pl.transparent = true; pl.instance_variable_set(:@always_on_top, true)"
-      script "l = $game_map.events[14]; l.moveto(#{hx + 1}, #{hy + 1}); l.turn_left; l.instance_variable_set(:@always_on_top, true)"
-      script "MGScene.show(27, 'snake_tumbado', #{hx - 1}, #{hy + 1}, 2); MGCam.look(#{hx}, #{hy}, 0.01)"
+      script "pl = $game_player; MGRex.lie(false, 6); pl.moveto(#{sn[0]}, #{sn[1]}); pl.turn_left; pl.transparent = true; pl.instance_variable_set(:@always_on_top, true)"
+      script "l = $game_map.events[14]; l.moveto(#{lq[0]}, #{lq[1]}); l.turn_right; l.instance_variable_set(:@always_on_top, true)"
+      script "MGScene.show(27, 'snake_tumbado', #{sn[0]}, #{sn[1]}, 2); MGCam.look(16, 2, 0.01)"
       script "$game_screen.start_tone_change(#{dim}, 40)"; wait 50
       say "Liquid: ¿Acostándote siempre tarde, eh, Snake?"
       say "Snake: Liquid... ¿Sigues con vida?"
@@ -238,11 +271,15 @@ def hangar_rex_events
       say "Liquid: Dividieron en ocho un embrión de nuestro padre y abortaron a seis para que los otros dos crecieran fuertes. Tú y yo éramos octillizos."
       say "Snake: Octillizos..."
       say "Liquid: Fuimos cómplices de asesinato antes de nacer. Pero no fuimos los primeros: antes de copiar a un hombre, copiaron a un Pokémon."
-      script "MGScene.send_out(28, 'Followers/MEWTWO', #{hx + 2}, #{hy}, 4); Pokemon.play_cry(:MEWTWO)"; wait 20   # (saca a Mewtwo)
+      script "MGScene.send_out(28, 'Followers/MEWTWO', #{mt[0]}, #{mt[1]}, 6); Pokemon.play_cry(:MEWTWO)"; wait 20   # (saca a Mewtwo)
+      script 'MGFlash.open("flash_lore_bosque")'                          # (los recuerdos: nuestros mapas, tools/recuerdos_lore.py)
       say "Liquid: Mew. El Pokémon del que vienen todos los demás. Lo atraparon en 1968, en un bosque de lagos del norte de Canadá."
+      script 'MGFlash.open("flash_lore_ditto")'
       say "Liquid: Intentaron clonarlo y solo salieron masas rosas que copian lo que tienen delante: Ditto."
       say "Liquid: En 1972 cerraron aquella línea... y empezaron con nosotros. Mew fue el ensayo; nosotros, el arma."
+      script 'MGFlash.open("flash_lore_mewtwo")'
       say "Liquid: Hace unos meses, ArmsTech volvió al laboratorio. Ya no querían copiarlo: querían mejorarlo. Y nació él. Mewtwo."
+      script "MGFlash.close"
       say "Liquid: La copia que nadie quería... como yo. ¡A mí me usaron de conejillo de indias para darte a ti los genes dominantes! ¡Yo me quedé con los recesivos!"
       say "Liquid: Y los Soldados Genoma también llevan sus genes: son nuestros hermanos. En la Guerra del Golfo les inyectaron genes a escondidas; el «Síndrome del Golfo» fue la tapadera."
       say "Snake: ¿Y salió bien?"
@@ -258,18 +295,18 @@ def hangar_rex_events
         say "Snake: ¿¡Meryl!?"
         say "Liquid: Ni siquiera aguantaste en la sala de torturas y la dejaste morir... ¡Patético!"
       })
-      script "$game_player.turn_right; MGCam.look(#{hx}, #{hy}, 0.8)"; wait 10
+      script "$game_player.turn_left; MGCam.look(16, 2, 0.8)"; wait 10
       say "Liquid: Casi no nos queda tiempo: ahora que Metal Gear ha caído, el Pentágono viene a borrarlo todo. ¿Por qué no se lo preguntas a tu Coronel?"
       instance_exec(&call)                                            # (MGS1: la llamada, antes de la pelea)
       say "Liquid: No podemos huir. Acabemos con esto antes de que caigan las bombas."
       se "Battle damage normal"; say "Liquid le desata las manos."
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
-        script "$game_self_switches[[#{HANGAR_REX}, #{bomb}, 'A']] = true; $game_map.need_refresh = true; pbSEPlay('Anim/PRSFX- Lock On')"; wait 10
+        se "Anim/PRSFX- Lock On"; wait 10                              # (la activa)
         say "Liquid: Ella será un bonito sacrificio. ¿Ves eso, a su lado? Un módulo nuclear: estallará en el momento de mi muerte. Si me ganas, quizá aún puedas salvarla."
       }, proc { wait 1 })
       say "Liquid: ¡Ven aquí, hermano! ¡Sin pasado ni futuro, demostremos quién merece vivir!"
       if_else("$game_switches[#{SW_LAB_MEW}]", proc {
-        script "pbSEPlay('Cries/MEW'); MGScene.show(15, 'Followers/MEW', #{hx - 2}, #{hy + 1}, 6)"; wait 20
+        script "pbSEPlay('Cries/MEW'); MGScene.show(15, 'Followers/MEW', #{sn[0] - 1}, #{sn[1]}, 4)"; wait 20
         whisper "Snake", "¿Mew...?"
         say "¡Mew ha acudido a luchar a tu lado contra el Mewtwo de Liquid!"
         if_else("MGRex.liquid_battle(mew: true) == 1", after_liquid, proc { script "MGScene.hide(15)"; wait 10 })
@@ -288,5 +325,6 @@ build_blocks_map(json: "work/blocks/hangar_rex_blocks.json", tileset_id: 74, map
                    SW_REX_DONE => "Hangar de REX: REX derrotado",
                    SW_LIQUID_DONE => "Hangar de REX: Liquid derrotado",
                    MGGEAR_BARE => "Snake sin camiseta (solo de aspecto)",
-                   SW_MERYL_GO => "Hangar de REX: Meryl va con Snake"
+                   SW_MERYL_GO => "Hangar de REX: Meryl va con Snake",
+                   SW_MERYL_WAIT => "Hangar de REX: Meryl espera abajo"
                  })
