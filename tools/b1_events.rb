@@ -199,7 +199,7 @@ def jefe_escena
       say "Jefe DARPA: Lo que voy a decirle es información secreta. Estamos haciendo maniobras con un nuevo tipo de arma experimental. Un arma que cambiará el mundo."
       say "Snake: ¿Qué?"
       say "Jefe DARPA: Un arma capaz de lanzar un ataque nuclear desde cualquier lugar en la faz de la Tierra... Un tanque andante con capacidad nuclear. Ningún Pokémon podría detenerlo."
-      script 'MGFlash.open("flash_rex")'                              # recuerdo: Rex en su sala (provisional: tools/rex_flash.py)
+      script 'MGFlash.open("flash_rex_bajo")'                         # recuerdo: REX en la base, el piso de abajo (tools/rex_flash.py)
       say "Snake: ¿¡Metal Gear!? No es posible..."
       say "Jefe DARPA: ¿¡Lo sabía!? Metal Gear es uno de los proyectos negros más secretos. ¿Cómo pudo enterarse?"
       say "Snake: Nos llegó alguna noticia en el pasado. O sea que esta era la razón de que estuviese en este lugar."

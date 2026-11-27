@@ -303,7 +303,7 @@ class Cmds
     say "Baker: En resumen, que existe mucho material nuclear disponible y científicos para crear una bomba. Vivimos en una era en la que cualquier país pequeño puede tener un programa de armas nucleares."
     say "Snake: ¿Y qué me dice de las otras superpotencias?"
     say "Baker: Rusia y China mantienen aún una importante presencia nuclear. El desarme nuclear completo es una imposibilidad... Para mantener nuestra política de disuasión, necesitamos un arma de extraordinario poder."
-    script 'MGFlash.open("flash_rex")'                                 # Metal Gear Rex (el mismo recuerdo amarillento del B1)
+    script 'MGFlash.open("flash_rex_medio")'                           # Metal Gear REX, en el recuerdo amarillento: el piso del medio
     say "Snake: Se refiere a Metal Gear."
     say "Baker: Sí. Cuando perdimos la opción de producir la nueva serie de cazas de la Fuerza Aérea de EE. UU., el sistema Metal Gear fue nuestra última oportunidad. Por eso insistimos en desarrollar Metal Gear como un proyecto negro."
     script "MGFlash.close"

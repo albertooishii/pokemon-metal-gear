@@ -202,7 +202,7 @@ def lab_otacon_scene(ev)
       say "Snake: Los terroristas piensan utilizar Metal Gear para lanzar un misil nuclear. ¿Acaso usted no sabía nada? Yo mismo se lo oí decir a su jefe, Baker."
       say "Hal: No... Todo el armamento lo construyó otro departamento. Y el presidente supervisó en persona el montaje final. Solo sé que está equipado con un cañón Vulcan, un láser y un rail gun..."
       say "Snake: ¿Un rail gun ha dicho?"
-      script 'MGFlash.open("flash_rex")'                                # Rex, en el recuerdo amarillento
+      script 'MGFlash.open("flash_rex_arriba")'                         # REX, en el recuerdo amarillento: el piso de arriba
       say "Hal: Sí, usa imanes para disparar balas a velocidades muy altas. Lo miniaturizamos en un proyecto conjunto entre ArmsTech y Rivermore National Labs. El rail gun está en el brazo derecho de Rex."
       say "Snake: La principal función de Metal Gear es lanzar misiles nucleares. ¿Está seguro de que no se olvida de nada?"
       script "MGFlash.teal"                                            # (y pasa al verdoso)
@@ -234,7 +234,7 @@ def lab_otacon_scene(ev)
       script "MGReel.stop"
       say "Hal: Creía que podría usar la ciencia para ayudar a la humanidad... Pero el que acabó siendo utilizado fui yo. Usar la ciencia para ayudar al hombre... eso solo pasa en el cine..."
       say "Snake: Basta ya de llantos. ¡Deje de lloriquear! ¿Dónde está Metal Gear?"
-      script 'MGFlash.open("flash_rex")'
+      script 'MGFlash.open("flash_rex_medio")'                          # (y el del medio)
       say "Hal: Rex está en la base subterránea de mantenimiento, al norte de la Torre de comunicaciones. Pero queda muy lejos."
       say "Snake: ¿El sistema de urgencia que anula el código detonador está ahí también?"
       say "Hal: Sí, en la Sala de Control de la base. Debe darse prisa. Si planeaban un lanzamiento desde el principio, su programa balístico estará completo. Y como no me han llamado desde hace horas... deben estar listos para lanzarla."
