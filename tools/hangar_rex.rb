@@ -38,7 +38,8 @@ def hangar_rex_events
   # Meryl, tirada en el suelo del hangar (MGS1: Liquid la tiene ahi). Tras la llamada del Ministro, Snake va a por ella (MGS1, cap. 26, el
   # guion en castellano, resumido): si no se rindio en la tortura, despierta y se van (la salida, abierta; Otacon llama en el aparcamiento:
   # tools/escape.rb); si se rindio, ha muerto (el final con Otacon)
-  mx, my = 20, 19
+  mx, my = 20, 26                                                     # (siempre ahi, pero abajo, fuera de la camara de las escenas: con Snake
+                                                                       #   en la llegada se ve hasta la fila 24; se la ve cuando Liquid la señala)
   meryl_alive = proc {
     script "MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2)"; wait 20
     say "Snake: ¿Meryl?"
@@ -179,7 +180,9 @@ def hangar_rex_events
       say "Snake: ¿Por eso quieres el ADN de Big Boss?"
       say "Liquid: Todo ser vivo nace para transmitir sus genes. Pero primero acabaré contigo... ¡y romperé la maldición de mi linaje!"
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
+        script "MGCam.look(#{mx}, #{my} - 2, 1.0)"; wait 6                 # (la camara baja a ella: MGS1, «¡Mira detrás de ti!»)
         say "Liquid: Mira ahí abajo... Tu querida Meryl aún vivía hace unas horas. ¡En cuanto acabemos decidirás su destino!"
+        script "MGCam.back(1.0)"; wait 6
       }, proc {
         say "Liquid: Ni siquiera aguantaste en la sala de torturas y dejaste morir a tu chica... ¡Patético!"
       })
