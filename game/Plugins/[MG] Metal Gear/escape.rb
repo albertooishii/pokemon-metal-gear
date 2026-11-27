@@ -615,8 +615,8 @@ end
 module MGCredits
   module_function
 
-  # over: lo que sigue moviendose detras (el trineo bajando por la ladera, MGSled.update): los creditos, encima del mapa (sin el fondo negro,
-  # con el texto contorneado para que se lea sobre la nieve)
+  # over: lo que sigue moviendose detras (el trineo bajando por la ladera, MGSled.update): los creditos, encima del mapa (sin el fondo negro),
+  # en negrita, blancos y con contorno (como los rotulos de accion.rb y golpes.rb) para que se lean sobre la nieve
   def play(meryl_ending, over: nil)
     pbBGMPlay("The Best is Yet to Come")                               # (la del final de MGS1, en los dos finales)
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_999
@@ -624,10 +624,10 @@ module MGCredits
     bg.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.new(8, 12, 18)) if !over
 
     txt = Sprite.new(vp)
-    lines = [
+    lines = [                                                          # (sin rayas: la fuente no las tiene)
       "POKÉMON METAL GEAR",
       "",
-      meryl_ending ? "Final A — Meryl Silverburgh" : "Final B — Hal «Otacon» Emmerich (Philanthropy)",
+      meryl_ending ? "Final A: Meryl Silverburgh" : "Final B: Hal «Otacon» Emmerich (Philanthropy)",
       "",
       "Basado en Metal Gear Solid (Konami, 1998)",
       "sobre Pokémon Essentials v21.1",
@@ -636,12 +636,12 @@ module MGCredits
       "Diseño de mapas, sistemas y guion en español",
       "",
       "Reparto principal",
-      "Solid Snake — Liquid Snake",
-      "Meryl Silverburgh — Roy Campbell",
-      "Hal «Otacon» Emmerich — Naomi Hunter",
-      "Mei Ling — Nastasha Romanenko",
-      "Revolver Ocelot — Gray Fox",
-      "Psycho Mantis — Sniper Wolf — Vulcan Raven",
+      "Solid Snake · Liquid Snake",
+      "Meryl Silverburgh · Roy Campbell",
+      "Hal «Otacon» Emmerich · Naomi Hunter",
+      "Mei Ling · Nastasha Romanenko",
+      "Revolver Ocelot · Gray Fox",
+      "Psycho Mantis · Sniper Wolf · Vulcan Raven",
       "",
       "«Los humanos pueden elegir el tipo de vida",
       "que desean vivir. Vive, Snake.»",
@@ -649,22 +649,19 @@ module MGCredits
       "¡Gracias por jugar a Pokémon Metal Gear!",
       "El posjuego ya está desbloqueado."
     ]
-    h = [lines.size * 28 + 80, Graphics.height + 120].max
+    h = [lines.size * 30 + 80, Graphics.height + 120].max
     bmp = Bitmap.new(Graphics.width, h)
-    pbSetSystemFont(bmp)
+    pbSetSystemFont(bmp); bmp.font.bold = true
     lines.each_with_index do |line, i|
-      bmp.font.size = i == 0 ? 30 : 22
-      bmp.font.color = if over then i == 0 ? Color.new(36, 70, 58) : Color.new(30, 36, 48)   # (sobre la nieve: oscuro y liso, el autor)
-                       else i == 0 ? Color.new(120, 220, 170) : Color.new(228, 236, 240)
-                       end
-      bmp.draw_text(16, 40 + i * 28, Graphics.width - 32, 28, _INTL(line), 1)
+      bmp.font.size = i == 0 ? 32 : 24
+      pbDrawTextPositions(bmp, [[_INTL(line), Graphics.width / 2, 40 + (i * 30), :center, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
     end
     txt.bitmap = bmp
     txt.y = Graphics.height
 
     total_h = h + Graphics.height
     t0 = System.uptime
-    dur = over ? 32.0 : 18.0                                            # (con el trineo bajando detras, mas despacio)
+    dur = over ? 50.0 : 18.0                                            # (con el trineo bajando detras, despacio)
     last = t0
     loop do
       Graphics.update; Input.update

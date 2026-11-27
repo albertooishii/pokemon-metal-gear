@@ -9,8 +9,9 @@ module MGSled
   SALIDA, LADERA = 133, 136
   SALIDA_H = 36                                                          # (las filas de la llanura: al pasar a la ladera, y - SALIDA_H)
   LOOP = [16, 28]                                                        # (en la ladera: al llegar a la fila 28, vuelve a la 16; tools/blocks/ladera_blocks.py)
-  SEATS = [[-19, 108], [19, 108]]                                       # (donde van de pie, enteros, cada uno delante de su asiento: sus pies, en px
-  #                                                                       desde el centro y lo alto del trineo; el primero, Snake, por encima)
+  SEATS = [[-19, 84], [19, 84]]                                         # (donde van, enteros, cada uno en su asiento: sus pies, en px desde el centro
+  #                                                                       y lo alto del trineo, con la cabeza asomando un poco por encima del
+  #                                                                       cojin del respaldo (fila 30); el primero, Snake, por encima)
   DEER_DX, DEER_DY = 32, 32                                              # (los Sawsbuck: a cada lado y una fila por debajo de las varas)
   RUNNERS, RUNNER_DY = [-51, 45], 40                                    # (los patines: su borde izquierdo desde el centro, 6 px de ancho como en el
   #                                                                       dibujo, en su misma rejilla x2; donde tocan la nieve, sobre la base)
@@ -85,8 +86,10 @@ module MGSled
   CAM_Y = 0.42                                                           # (el trineo, algo por encima de la mitad de la pantalla: se ve lo que viene)
   def camera                                                             # (la camara, con el: sin limite por abajo, que se ve el mapa unido)
     cx = (@x * 32) + 16 - (Graphics.width / 2); cy = ((@y + 1) * 32) - (@fh / 2) - (Graphics.height * CAM_Y)
-    $game_map.display_x = (cx.clamp(0, [($game_map.width * 32) - Graphics.width, 0].max) * Game_Map::X_SUBPIXELS).round
-    $game_map.display_y = (cy * Game_Map::Y_SUBPIXELS).round
+    $game_map.display_x = cx.clamp(0, [($game_map.width * 32) - Graphics.width, 0].max).round * Game_Map::X_SUBPIXELS
+    $game_map.display_y = cy.round * Game_Map::Y_SUBPIXELS              # (en px enteros: con medio px, Essentials redondea -128,5 a -129 y el
+    #                                                                       mapa unido 1023,5 a 1024; quedan a 1 px y en el borde de una casilla
+    #                                                                       una fila se queda sin pintar: la raya que parpadeaba en la costura)
   end
 
   def place
