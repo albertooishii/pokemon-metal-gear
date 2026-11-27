@@ -61,7 +61,7 @@ module MGRex
   # sube por debajo de las pasarelas. plat, la plataforma arriba del todo, y shift (cuanto sube), en px del mapa: de base_blocks.py.
   # No se para: Snake salta a la plataforma cuando pasa a ras y sigue subiendo con el hasta el blanco
   JUMP_SECS = 0.45                                                       # (lo que tarda Snake en saltar dos casillas)
-  def rise_base(sw, plat, shift, arms, secs = 5.5, over = 200)
+  def rise_base(sw, plat, shift, arms, secs = 5.5, over = 200, think: nil)   # think: lo que piensa Snake al caer en ella (sin parar)
     vp = Spriteset_Map.viewport
     mk = ->(name, z) { Sprite.new(vp).tap { |s| s.bitmap = RPG::Cache.picture(name); s.z = z } }
     @base = [mk.("rex_plataforma_base", 1), mk.("rex_arriba", 2), mk.("rex_delante", 3)]
@@ -86,13 +86,13 @@ module MGRex
     pl, total = $game_player, shift + over
     ease = ->(k) { k * (1 + k) / 2 }                                        # (arranca y va cada vez mas deprisa: no frena ni se para nunca)
     k_flush = (0..1000).map { |i| i / 1000.0 }.find { |k| total * ease.(k) >= shift }
-    jumped = land = white = nil
+    jumped = land = white = said = nil
     MGLab.tween(secs) do |k|
       @lift = (total * ease.(k)).round
       if !jumped && k * secs >= (k_flush * secs) - JUMP_SECS                # (salta para caer justo cuando pasa a ras)
         jumped = true; pl.through = true; pl.turn_up; pbSEPlay("Player jump"); pl.jump(0, -2)
       end
-      land ||= @lift if jumped && !pl.jumping?
+      (land = @lift; (MGPop.say(pl, think); said = System.uptime) if think) if jumped && !land && !pl.jumping?
       pl.y_offset = -(@lift - land) if land                                 # (ya en la plataforma: sube con ella)
       if !white && @lift >= shift                                           # (por encima de las pasarelas: sin lo de delante; y a blanco)
         white = true; @base[2].visible = false
@@ -100,7 +100,7 @@ module MGRex
       end
       @base_place.call
     end
-    pbWait(0.2)
+    pbWait([0.2, said ? MGPop::SECS - (System.uptime - said) : 0].max)   # (ya en blanco: que acabe lo que piensa)
     @base.each(&:dispose); @base = @base_place = nil; pl.y_offset = 0; pl.through = false
     $game_screen.start_shake(1, 1, 1); MGRumble.stop                      # (para el temblor: con fuerza 0, el motor divide por cero)
   end

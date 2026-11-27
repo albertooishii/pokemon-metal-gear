@@ -274,10 +274,10 @@ def base_arriba_events
     script "pbSEPlay('MGS alert'); pbSEPlay('Elevator moving'); $game_screen.start_flash(Color.new(255, 80, 60, 120), 10); $game_screen.start_shake(4, 14, 9999); MGRumble.pulse(2500, 0.8)"   # (REX despierta)
     say "Snake: ¡Mierda!"
     say "Liquid: ¡Snake! Tu sangre será la primera que derrame esta arma. Considéralo un regalo de tu hermano. ¡Prueba el poder que nos llevará al siglo XXI!"
-    whisper "Snake", "Se está moviendo... ¿Cómo lo voy a detener?"   # (MGS1, cd2_demo.txt: para si, antes de saltar a la plataforma)
+    whisper "Snake", "Se está moviendo..."                           # (MGS1, cd2_demo.txt: para si; y en la plataforma, subiendo, lo otro)
     script "MGScene.recall(39)"; wait 10                              # (REX empieza a subir: Snake guarda a su Pokemon)
     script "MGCam.look(#{cx + 1}, 6, 0.8)"; wait 4
-    script "MGRex.rise_base(#{SW_REX_ARRIVED}, #{rise["plat"]}, #{rise["shift"]}, #{rise["arms"]})"   # (sube entero con su plataforma, rompe las L y Snake salta a ella al pasar: hasta el blanco)
+    script "MGRex.rise_base(#{SW_REX_ARRIVED}, #{rise["plat"]}, #{rise["shift"]}, #{rise["arms"]}, think: '¿Cómo lo voy a detener?')"   # (sube entero con su plataforma, rompe las L y Snake salta a ella al pasar: hasta el blanco)
     switch SW_REX_ARRIVED, true
     transfer HANGAR_REX, 16, 18, 8, fade: false                      # (en blanco: alli, la subida)
   })
