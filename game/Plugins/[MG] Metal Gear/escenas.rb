@@ -153,12 +153,17 @@ class Game_Player
   end
 end
 
-# En combate, con la capucha puesta, su sprite de espalda con capucha (SNAKE_hood_back) si existe
+# En combate, su sprite de espalda segun como va: sin camiseta mientras no tiene su equipo (SNAKE_sin_back: tras la tortura y en el hangar
+# de REX, MGGear) o con la capucha puesta (SNAKE_hood_back), si existen
 module GameData
   class TrainerType
     class << self
       alias __mg_hood_player_back_sprite_filename player_back_sprite_filename unless method_defined?(:__mg_hood_player_back_sprite_filename) || private_method_defined?(:__mg_hood_player_back_sprite_filename)
       def player_back_sprite_filename(tr_type)
+        if MGGear.taken?
+          sin = pbResolveBitmap("Graphics/Trainers/#{tr_type}_sin_back")
+          return sin if sin
+        end
         if $game_switches && $game_switches[MGHood::SWITCH]
           hood = pbResolveBitmap("Graphics/Trainers/#{tr_type}_hood_back")
           return hood if hood
