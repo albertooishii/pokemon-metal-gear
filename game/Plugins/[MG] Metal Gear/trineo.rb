@@ -132,6 +132,8 @@ module MGSled
   M7_FOG = [30, 45, 52]                                                  # (la del horizonte del fondo de combate del campo nevado: tools/modo7.py)
   M7_SNOW = Color.new(207, 217, 232)                                     # (fuera del suelo dibujado, a lo lejos: nieve, en la bruma)
   M7_Z = 700                                                             # (sus capas: las baldosas no pasan de ~600 y los copos van a 1000)
+  M7_SKY_Z = 1001                                                        # (el cielo, sobre la bruma del viento; los pinos que asoman por
+  #                                                                       encima del horizonte, a 1002, y los copos, a 1003)
 
   def m7_start
     vp = Spriteset_Map.viewport; @m7 = { t: 0.0, done: false }
@@ -139,7 +141,8 @@ module MGSled
     @m7_ground = RPG::Cache.picture("modo7_suelo")
     mk = ->(z, b = Bitmap.new(Graphics.width, Graphics.height)) { Sprite.new(vp).tap { |sp| sp.bitmap = b; sp.z = z } }
     @m7_floor, @m7_grooves, @m7_fog = mk.(M7_Z), mk.(M7_Z + 1), mk.(M7_Z + 2)   # (por encima de las baldosas y por debajo de la nieve
-    @m7_sky = mk.(M7_Z + 3, RPG::Cache.picture("modo7_cielo"))         #   que cae, que va a z 1000 en el mismo viewport)
+    @m7_sky = mk.(M7_SKY_Z, RPG::Cache.picture("modo7_cielo"))         #   que cae, que va a z 1000 en el mismo viewport); el cielo, encima
+    #                                                                       de la bruma del viento (sus baldosas, tambien a 1000), m7_weather
     @m7_pines = []
     @trails.each { |sp, _| sp.visible = false }                         # (los surcos, ya en el suelo del modo 7)
   end
@@ -179,18 +182,21 @@ module MGSled
     m7_pines(e, ht, len, dref, wref, camx)
     [@m7_floor, @m7_grooves, *@m7_pines].each { |sp| pbDayNightTint(sp) }   # (la noche, como el mapa; el cielo y la bruma ya son de noche)
     @m7_sky.y = ht.round - M7_H
+    m7_weather(M7_SKY_Z + 2)
     return if @m7[:done]
     # los surcos (detras del trineo, hacia el horizonte) y la bruma: no cambian al avanzar, solo mientras gira
     gb = @m7_grooves.bitmap; gb.clear; fb = @m7_fog.bitmap; fb.clear
     y0.step(Graphics.height - 1, 2) do |y|
-      s, d = proj.(y)
-      if y < yref
-        RUNNERS.each do |dx|
-          GROOVE.each_with_index { |c, i| gb.fill_rect(((w / 2) + ((dx + (2 * i)) * s)).floor, y, [(2 * s).round, 1].max, 2, Color.new(*c)) }
-        end
+      s, _d = proj.(y)
+      next if y >= yref
+      RUNNERS.each do |dx|
+        GROOVE.each_with_index { |c, i| gb.fill_rect(((w / 2) + ((dx + (2 * i)) * s)).floor, y, [(2 * s).round, 1].max, 2, Color.new(*c)) }
       end
+    end
+    ([ht.floor + 1, 0].max...Graphics.height).each do |y|              # (la bruma, de fila en fila: el suelo cambia de paridad al avanzar y,
+      _s, d = proj.(y)                                                   #   de 2 en 2, su primera fila quedaba a veces sin ella: una raya)
       f = m7_fog(d - dref, e)
-      fb.fill_rect(0, y, w, 2, Color.new(*M7_FOG, (255 * f).round)) if f > 0.004
+      fb.fill_rect(0, y, w, 1, Color.new(*M7_FOG, (255 * f).round)) if f > 0.004
     end
     @m7[:done] = true if e >= 1
   end
@@ -206,7 +212,9 @@ module MGSled
         s = dref / d; sx = (w / 2) + (((px * 32) + 32 - camx) * s); next if sx < -40 * s || sx > w + (40 * s)
         sp = (@m7_pines[n] ||= Sprite.new(Spriteset_Map.viewport).tap { |q| q.bitmap = RPG::Cache.picture("modo7_pino"); q.ox = q.bitmap.width / 2; q.oy = q.bitmap.height })
         sy = ht + (s * len); sp.visible = true
-        sp.x, sp.y, sp.zoom_x, sp.zoom_y, sp.z = sx.round, sy.round, s, s, M7_Z + 4 + (sy / 2).round
+        top = sy - (sp.bitmap.height * s)                                  # (los de lejos que asoman por encima del horizonte, sobre el cielo)
+        sp.x, sp.y, sp.zoom_x, sp.zoom_y = sx.round, sy.round, s, s
+        sp.z = top < ht + 1 ? M7_SKY_Z + 1 : M7_Z + 4 + (sy / 2).round
         sp.color = Color.new(*M7_FOG, (255 * m7_fog(wref - ((r + 1) * 32), e)).round)
         n += 1
       end
@@ -214,8 +222,14 @@ module MGSled
     @m7_pines[n..]&.each { |q| q.visible = false }
   end
 
+  def m7_weather(z)                                                      # (los copos que caen, por encima del cielo; sus baldosas de bruma no)
+    wt = $scene.instance_variable_get(:@spritesetGlobal)&.instance_variable_get(:@weather)
+    (wt&.instance_variable_get(:@sprites) || []).each { |q| q.z = z if q && !q.disposed? }
+  end
+
   def m7_clear
     return if !@m7
+    m7_weather(1000)                                                     # (como los deja Essentials)
     [@m7_floor, @m7_grooves, @m7_fog].each { |sp| sp.bitmap.dispose; sp.dispose }
     @m7_sky.dispose; @m7_pines.each(&:dispose); @m7 = nil
   end
