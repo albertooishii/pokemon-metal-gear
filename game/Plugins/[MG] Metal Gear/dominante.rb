@@ -6,8 +6,11 @@
 # hay llamadas aqui. Con partner ([tipo, version] de un entrenador), a tu lado (2 contra 1, y crece con los que llegan).
 #   MGTotem.start(:LYCANROC, 27, form: 1, hp_level: 2, calls: :ROCKRUFF, partner: [:MERYLCUEVA, "Silverburgh"]) -> true si se gana (como WildBattle.start)
 # El Lycanroc nocturno de la Cueva, que acosa a Meryl y a los cachorros: tools/cueva_events.rb
+# En combate, el dominante sale mas grande (como en Sol y Luna): x1,5, sobre su sprite a x2 -> cada pixel de su arte, un bloque entero de
+# 3x3 (nitido, sin emborronar), creciendo hacia arriba desde sus pies; su sombra le sigue sola (Animated Pokemon System)
 #===============================================================================
 module MGTotem
+  ZOOM = 1.5
   module_function
 
   def start(species, level, form: 0, hp_level: 2, calls: nil, partner: nil)
@@ -21,3 +24,18 @@ module MGTotem
     pbDeregisterPartner if partner
   end
 end
+
+class Battle::Scene::BattlerSprite
+  def mg_totem? = @battler.respond_to?(:totemBattler) && @battler.totemBattler && !@substitute
+  alias __mg_totem_pbSetPosition pbSetPosition unless method_defined?(:__mg_totem_pbSetPosition)
+  def pbSetPosition
+    __mg_totem_pbSetPosition
+    self.zoom_x = self.zoom_y = MGTotem::ZOOM if mg_totem?
+  end
+  alias __mg_totem_update update unless method_defined?(:__mg_totem_update)
+  def update(*args)                                                    # (y en cada fotograma: la entrada del combate le pone el zoom a 1)
+    __mg_totem_update(*args)
+    self.zoom_x = self.zoom_y = MGTotem::ZOOM if mg_totem?
+  end
+end
+
