@@ -50,6 +50,7 @@ module MGSled
     db = RPG::Cache.character("Followers/SAWSBUCK_3", 0); @dw, @dh = db.width / 4, db.height / 4
     @deer = [-DEER_DX, DEER_DX].map { |dx| [spr.(db, Rect.new(0, 0, @dw, @dh), @dw / 2, @dh, Z + 3), dx, shadow.("sombra_suelo", Z - 2)] }
     $game_player.transparent = true
+    @cam0 = [$game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS]; @cam_t0 = System.uptime
     @trails = []; new_trail; @last = nil
     place
     @riders.each { |r| r[2][:at] = [r[2][:at][0] - @sled.x, r[2][:at][1] - @sled.y] if r[2] }   # (de pie, respecto al trineo)
@@ -76,9 +77,9 @@ module MGSled
 
   def go = (@moving = true)                                              # arranca hacia abajo
 
-  def board                                                              # suben de un salto, uno detras de otro, y miran hacia delante
-    @riders.each do |s, _, st|
-      next if !st
+  def board                                                              # suben de un salto, uno detras de otro, y miran hacia delante: primero
+    order = @riders.select { |r| r[2] }.sort_by { |_, (dx, _), st| -(st[:at][0] - dx).abs }   # quien va al asiento del otro lado
+    order.each do |s, _, st|
       pbSEPlay("Player jump"); t0 = System.uptime
       loop do
         st[:k] = [(System.uptime - t0) / HOP, 1.0].min
@@ -86,12 +87,20 @@ module MGSled
         break if st[:k] >= 1
       end
       pbSEPlay("Player fall"); s.src_rect.y = 0
-      @riders.find { |r| r[0] == s }[2] = nil; place; pbWait(0.15)
+      @riders.find { |r| r[0] == s }[2] = nil
+      wait(0.15)
     end
+    wait(CAM_PAN)                                                        # (lo que le quede a la camara para llegar)
+  end
+
+  def wait(secs)                                                         # (una pausa que sigue llevando la camara, que va por tiempo)
+    t0 = System.uptime
+    (Graphics.update; Input.update; pbUpdateSceneMap; place) while System.uptime - t0 < secs
   end
 
   def update(dt)
     return if !@sled
+    dt = [dt, 1.0 / 30].min                                              # (un fotograma lento, el primero de los creditos, no lo hace saltar)
     if @moving
       @y += SPEED * dt; @t += dt
       @deer.each { |s, _| s.src_rect.x = ((@t * 8).to_i % 4) * @dw }     # (los Sawsbuck, al trote)
@@ -119,16 +128,21 @@ module MGSled
   end
 
   CAM_Y = 0.42                                                           # (el trineo, algo por encima de la mitad de la pantalla: se ve lo que viene)
+  CAM_PAN = 0.9                                                          # (al subir, la camara va hasta el, poco a poco, desde donde estaba)
+  def active? = !!@sled
   def camera                                                             # (la camara, con el: sin limite por abajo, que se ve el mapa unido)
     cx = (@x * 32) + 16 - (Graphics.width / 2); cy = ((@y + 1) * 32) - (@fh / 2) - (Graphics.height * CAM_Y)
-    $game_map.display_x = cx.clamp(0, [($game_map.width * 32) - Graphics.width, 0].max).round * Game_Map::X_SUBPIXELS
+    cx = cx.clamp(0, [($game_map.width * 32) - Graphics.width, 0].max)
+    k = [(System.uptime - @cam_t0) / CAM_PAN, 1.0].min; k = k * k * (3 - (2 * k))
+    cx, cy = @cam0[0] + ((cx - @cam0[0]) * k), @cam0[1] + ((cy - @cam0[1]) * k) if k < 1
+    $game_map.display_x = cx.round * Game_Map::X_SUBPIXELS
     $game_map.display_y = cy.round * Game_Map::Y_SUBPIXELS              # (en px enteros: con medio px, Essentials redondea -128,5 a -129 y el
     #                                                                       mapa unido 1023,5 a 1024; quedan a 1 px y en el borde de una casilla
     #                                                                       una fila se queda sin pintar: la raya que parpadeaba en la costura)
   end
 
   def place
-    camera if @moving
+    camera
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
     cx, by = (@x * 32) + 16 - ox, ((@y + 1) * 32) - oy                   # (el centro y la base del trineo, en pantalla)
     cx, by = Graphics.width / 2, m7_base if @m7                         # (en el modo 7, abajo en el centro)
@@ -276,5 +290,15 @@ module MGSled
     m7_weather(1000)                                                     # (como los deja Essentials)
     [@m7_floor, @m7_grooves, @m7_fog].each { |sp| sp.bitmap.dispose; sp.dispose }
     @m7_sky.dispose; @m7_pines.each(&:dispose); @m7 = nil
+  end
+end
+
+# con el trineo, la camara es suya (MGSled.camera): Essentials no la mueve al llevar a Snake, invisible, con el (si no, al arrancar, la
+# pantalla daba un salto)
+class Game_Player
+  alias __mg_sled_update_screen_position update_screen_position unless method_defined?(:__mg_sled_update_screen_position)
+  def update_screen_position(*args)
+    return if MGSled.active?
+    __mg_sled_update_screen_position(*args)
   end
 end

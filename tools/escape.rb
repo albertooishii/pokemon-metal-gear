@@ -163,8 +163,10 @@ def escape_salida_events
         say "Snake: Philanthropy... Suena bien, Hal. Vámonos de aquí."
       })
       # suben: cada uno por su lado del trineo, de un salto, a su asiento; y arranca hacia abajo
-      script "MGScene.path_to($game_player, #{sx - 2}, #{sy - 3}); $game_player.turn_right"
-      script "MGScene.path_to(4, #{sx + 2}, #{sy - 3}); $game_map.events[4].turn_left"
+      # (por el lado del trineo por el que llega Snake: el de pie junto a el y su acompanante debajo, sin atravesarlo; salta primero quien va al
+      # asiento del otro lado, por encima: MGSled.board)
+      script "x = #{sx} + ($game_player.x <= #{sx} ? -2 : 2); MGScene.path_to($game_player, x, #{sy - 3}); x < #{sx} ? $game_player.turn_right : $game_player.turn_left"
+      script "e = $game_map.events[4]; e.through = false; x = $game_player.x; MGScene.path_to(4, x, #{sy - 2}); x < #{sx} ? e.turn_right : e.turn_left"
       script "MGSled.mount(#{sx}, #{sy}, [$game_player.character_name, $game_map.events[4].character_name], from: [$game_player, $game_map.events[4]]); [4, 12, 13, 14].each { |i| MGScene.hide(i) }"
       script "MGSled.board"
       wait 20

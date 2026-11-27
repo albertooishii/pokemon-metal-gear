@@ -378,13 +378,15 @@ for x, y in cells(0, 12, EW - 1, EH - 1):
 # (donde estaba la motonieve de MGS1 espera el trineo de los Sawsbuck: su evento, tools/escape.rb, y trineo.rb)
 
 E.blocked |= cells(5, 11, 7, 12) | cells(16, 11, 18, 12)                     # (los dos jeeps volcados del choque, en la cornisa: su sitio)
+SLED = (19, 30)                                                                 # (el trineo del final: su evento, en la punta de sus varas)
+E.blocked |= cells(SLED[0] - 1, SLED[1] - 5, SLED[0] + 1, SLED[1])            # (lo que tapa su dibujo, 102 x 200 px: no se pasa por debajo)
 EWALK = GROUND - E.blocked
 seen, todo = set(), [(13, 10)]                                                  # (de la cornisa del choque se baja andando a la llanura)
 while todo:
     c = todo.pop()
     if c in seen or c not in EWALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-for c in ((13, 28), (19, 28), (2, 31)): assert c in seen, f"no se llega a {c} desde la cornisa"
+for c in ((13, 28), (SLED[0] - 2, SLED[1] - 3), (SLED[0] + 2, SLED[1] - 3), (2, 31)): assert c in seen, f"no se llega a {c} desde la cornisa"
 # el guardarrail del sur (postes cada casilla y la viga con luz arriba): en el mapa, entero; roto (el hueco GR_GAP, con sus cabos doblados hacia
 # fuera y las rodadas del jeep de Snake hasta donde se para), aparte: Pictures/escape_guardarrail_roto, el recorte RAIL_CUT (casillas), que pone
 # escape.rb (MGCrashSite) cuando el jeep lo rompe, encima del suelo y debajo de los personajes
@@ -415,6 +417,6 @@ json.dump({
         "loop_a": list(CHASE), "exit": [LANES[0], 92.5 + S]
     },
     "salida": {"rail_cut": list(RAIL_CUT[:2]), "arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],
-               "plain": [13, 28], "sled": [19, 30]}
+               "plain": [13, 28], "sled": list(SLED)}
 }, open(OUT + "escape_points.json", "w"))
 print(f"escape_tunel: {n1} baldosas; escape_salida: {n2} baldosas")
