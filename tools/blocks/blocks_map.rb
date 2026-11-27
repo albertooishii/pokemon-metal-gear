@@ -44,7 +44,8 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
   map = Marshal.load(Marshal.dump(rx_load("#{o}/Map002.rxdata")))
   tb = Table.new; tb.raw = [3, w, h, 3, w * h * 3].pack("l5") + data.pack("s*")
   IVS.(map, width: w, height: h, tileset_id: tileset_id, data: tb, events: with_ghosts(map_id, events), encounter_list: [], encounter_step: 30)   # (y sus fantasmas: fantasmas.rb)
-  map.instance_variable_get(:@bgm).instance_variable_set(:@name, bgm)
+  map.instance_variable_get(:@bgm).instance_variable_set(:@name, bgm.to_s)
+  map.instance_variable_set(:@autoplay_bgm, !bgm.nil?)                                       # (bgm: nil, sin musica propia: sigue la que suene)
   if bgs
     IVS.(map.instance_variable_get(:@bgs), name: bgs[0], volume: bgs[1]); map.instance_variable_set(:@autoplay_bgs, true)
   end

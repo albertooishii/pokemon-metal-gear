@@ -9,9 +9,8 @@ module MGSled
   SALIDA, LADERA = 133, 136
   SALIDA_H = 36                                                          # (las filas de la llanura: al pasar a la ladera, y - SALIDA_H)
   LOOP = [16, 28]                                                        # (en la ladera: al llegar a la fila 28, vuelve a la 16; tools/blocks/ladera_blocks.py)
-  SEATS = [[-13, 74], [13, 74]]                                          # (donde se sientan, en px desde el centro y lo alto del trineo)
-  CUT = 22                                                               # (lo de abajo de quien va sentado, sin dibujar: lo tapa el frente)
-  FRONT_Y = 72                                                           # (el frente del trineo, desde arriba: por delante de los que van sentados)
+  SEATS = [[-19, 108], [19, 108]]                                       # (donde van de pie, enteros, cada uno delante de su asiento: sus pies, en px
+  #                                                                       desde el centro y lo alto del trineo; el primero, Snake, por encima)
   DEER_DX, DEER_DY = 32, 32                                              # (los Sawsbuck: a cada lado y una fila por debajo de las varas)
   RUNNERS, RUNNER_DY = [-51, 45], 40                                    # (los patines: su borde izquierdo desde el centro, 6 px de ancho como en el
   #                                                                       dibujo, en su misma rejilla x2; donde tocan la nieve, sobre la base)
@@ -28,9 +27,8 @@ module MGSled
     @sled = spr.(sb, Rect.new(0, 0, @fw, @fh), @fw / 2, @fh, 3000)
     @riders = riders.each_with_index.map do |name, i|
       cb = RPG::Cache.character(name, 0); cw, ch = cb.width / 4, cb.height / 4
-      [spr.(cb, Rect.new(0, 0, cw, ch - CUT), cw / 2, ch - CUT, 3001), SEATS[i]]
+      [spr.(cb, Rect.new(0, 0, cw, ch), cw / 2, ch, 3002 - i), SEATS[i]]
     end
-    @front = spr.(sb, Rect.new(0, FRONT_Y, @fw, @fh - FRONT_Y), @fw / 2, @fh - FRONT_Y, 3002)
     db = RPG::Cache.character("Followers/SAWSBUCK_3", 0); @dw, @dh = db.width / 4, db.height / 4
     @deer = [-DEER_DX, DEER_DX].map { |dx| [spr.(db, Rect.new(0, 0, @dw, @dh), @dw / 2, @dh, 3003), dx] }
     $game_player.transparent = true
@@ -95,7 +93,7 @@ module MGSled
     camera if @moving
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
     cx, by = (@x * 32) + 16 - ox, ((@y + 1) * 32) - oy                   # (el centro y la base del trineo, en pantalla)
-    @sled.x, @sled.y = cx, by; @front.x, @front.y = cx, by
+    @sled.x, @sled.y = cx, by
     @riders.each { |s, (dx, dy)| s.x, s.y = cx + dx, by - @fh + dy }
     @deer.each { |s, dx| s.x, s.y = cx + dx, by + DEER_DY }
     @trails.each { |s, oy0| s.x, s.y = -ox, oy0 - oy }
@@ -103,7 +101,7 @@ module MGSled
 
   def clear
     (@trails || []).each { |s, _| s.bitmap.dispose; s.dispose }
-    [@sled, @front, *(@riders || []).map(&:first), *(@deer || []).map(&:first)].compact.each(&:dispose)
-    @sled = @front = nil; @riders = @deer = @trails = nil
+    [@sled, *(@riders || []).map(&:first), *(@deer || []).map(&:first)].compact.each(&:dispose)
+    @sled = nil; @riders = @deer = @trails = nil
   end
 end
