@@ -259,8 +259,9 @@ module MGRex
   end
 
   def battle
-    MGMachineBoss.start(:REX, LEVEL, HP_LEVEL, backdrop: BACKDROP, bgm: "Combate jefe",
-                        intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex) == 1
+    MGMachineBoss.start(:REX, LEVEL, HP_LEVEL, backdrop: BACKDROP, bgm: "Combate jefe",   # (true si se gana: antes comparaba con 1 y nunca
+                        intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex,   #  lo daba por ganado)
+                        zoom: 1.5, hide_bases: [0, 1])                 # (x1,5 y sin plataformas: el autor)
   end
 
   # el combate final (el autor): 1 contra 1, el Mew que libero Snake en el laboratorio contra el Mewtwo de Liquid. Snake no tiene a los
