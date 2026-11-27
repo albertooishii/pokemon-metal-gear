@@ -3,7 +3,9 @@
 # invierno, con Snake y su acompanante sentados. Espera en la llanura de la salida (mapa 133, sus eventos); al subir, pasa a sprites propios
 # (MGSled.mount), que bajan juntos: Snake va en el, invisible, con la camara siguiendole, y al cruzar el borde de abajo Essentials pasa a la
 # ladera (mapa 136, unida sin carga: tools/ladera.rb). En ella baja sin fin por un tramo que se repite (LOOP, el de ladera_blocks.py) mientras
-# salen los creditos encima (MGCredits.play con over:)
+# salen los creditos encima (MGCredits.play con over:). Ya en la ladera, la camara gira a un modo 7 (como la intro de FFVI): la ladera en
+# perspectiva mirando cuesta arriba, con los pinos de pie, los surcos perdiendose hacia el horizonte y el cielo de noche (m7_*; sus dibujos,
+# tools/modo7.py; los pinos, de Data/mg_ladera.rxdata, tools/ladera.rb)
 #===============================================================================
 module MGSled
   SALIDA, LADERA = 133, 136
@@ -74,7 +76,9 @@ module MGSled
       @y -= LOOP[1] - LOOP[0]; @last -= (LOOP[1] - LOOP[0]) * 32; ride   # (los surcos de
       #                                                                   esas filas ya estan: los dejo en la primera pasada)
     end
+    m7_start if @moving && !@m7 && $game_map.map_id == LADERA && @y >= M7_START
     place
+    m7_draw(dt) if @m7
   end
 
   def ride                                                               # (Snake, invisible, en medio del trineo: la camara le sigue)
@@ -96,6 +100,7 @@ module MGSled
     camera if @moving
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
     cx, by = (@x * 32) + 16 - ox, ((@y + 1) * 32) - oy                   # (el centro y la base del trineo, en pantalla)
+    cx, by = Graphics.width / 2, m7_base if @m7                         # (en el modo 7, abajo en el centro)
     @sled.x, @sled.y = cx, by
     @riders.each { |s, (dx, dy)| s.x, s.y = cx + dx, by - @fh + dy }
     @deer.each { |s, dx| s.x, s.y = cx + dx, by + DEER_DY }
@@ -103,8 +108,112 @@ module MGSled
   end
 
   def clear
+    m7_clear
     (@trails || []).each { |s, _| s.bitmap.dispose; s.dispose }
     [@sled, *(@riders || []).map(&:first), *(@deer || []).map(&:first)].compact.each(&:dispose)
     @sled = nil; @riders = @deer = @trails = nil
+  end
+
+  #-----------------------------------------------------------------------------
+  # el modo 7: cada fila de pantalla, bajo el horizonte, es una fila del suelo de la ladera (modo7_suelo, sin pinos) a la distancia que le
+  # toca; los pinos, sprites escalados con la suya; lo lejano, en la bruma (FOG). Gira desde la vista de arriba: al empezar (e = 0) dibuja lo
+  # mismo que el mapa (escala 1, sin bruma) y el horizonte baja desde muy arriba hasta M7_H en M7_TILT segundos. Mira cuesta arriba, hacia
+  # atras: lo de mas arriba de la ladera se repite con el tramo del bucle (todo en ella es periodico desde la fila 6)
+  #-----------------------------------------------------------------------------
+  M7_START, M7_TILT = 14, 2.5                                            # (en que fila de la ladera empieza a girar; cuanto tarda)
+  M7_H, M7_YREF, M7_BASE = 72, 200, 348                                  # (el horizonte; la fila de detras de los patines, a escala 1; la base
+  #                                                                       del trineo: con los Sawsbuck, abajo del todo)
+  M7_REAR = 148                                                          # (de la base del trineo a lo de detras de sus patines)
+  M7_K = 2.0                                                             # (la distancia de la camara, en veces la del horizonte: cuanto mas, mas plano)
+  M7_DMAX, M7_FAR = 5200.0, 3600                                         # (la bruma, total a esa distancia; los pinos, hasta esta: medidas como
+  #                                                                       al terminar de girar, con lo que queda por detras del trineo, m7_far)
+  M7_FOG = [30, 45, 52]                                                  # (la del horizonte del fondo de combate del campo nevado: tools/modo7.py)
+  M7_SNOW = Color.new(207, 217, 232)                                     # (fuera del suelo dibujado, a lo lejos: nieve, en la bruma)
+  M7_Z = 700                                                             # (sus capas: las baldosas no pasan de ~600 y los copos van a 1000)
+
+  def m7_start
+    vp = Spriteset_Map.viewport; @m7 = { t: 0.0, done: false }
+    @m7_data = load_data("Data/mg_ladera.rxdata")
+    @m7_ground = RPG::Cache.picture("modo7_suelo")
+    mk = ->(z, b = Bitmap.new(Graphics.width, Graphics.height)) { Sprite.new(vp).tap { |sp| sp.bitmap = b; sp.z = z } }
+    @m7_floor, @m7_grooves, @m7_fog = mk.(M7_Z), mk.(M7_Z + 1), mk.(M7_Z + 2)   # (por encima de las baldosas y por debajo de la nieve
+    @m7_sky = mk.(M7_Z + 3, RPG::Cache.picture("modo7_cielo"))         #   que cae, que va a z 1000 en el mismo viewport)
+    @m7_pines = []
+    @trails.each { |sp, _| sp.visible = false }                         # (los surcos, ya en el suelo del modo 7)
+  end
+
+  def m7_ease = (x = [@m7[:t] / M7_TILT, 1.0].min; x * x * (3 - (2 * x)))
+  def m7_base                                                            # (de donde estaba en la vista de arriba, sin redondear: casa al px con el
+    by0 = ((@y + 1) * 32) - ($game_map.display_y / Game_Map::Y_SUBPIXELS) #   mapa al empezar, a la suya del modo 7)
+    by0 + ((M7_BASE - by0) * m7_ease)
+  end
+
+  def m7_far(behind) = (M7_K * (M7_YREF - M7_H)) + [behind, 0].max    # (la distancia de lo que queda a behind px por detras, ya girada)
+  def m7_fog(behind, e) = [(m7_far(behind) / M7_DMAX)**1.4, 1.0].min * e
+
+  def m7_wrap(wy)                                                        # (cuesta arriba, el tramo del bucle sin fin)
+    l0, l1 = @m7_data["loop"].map { |r| r * 32 }
+    wy < l0 ? l0 + ((wy - l0) % (l1 - l0)) : [wy, @m7_ground.height - 1].min
+  end
+
+  def m7_draw(dt)
+    @m7[:t] += dt; e = [m7_ease, 0.0005].max
+    by = m7_base; yref = by - M7_REAR; ht = yref - ((yref - M7_H) / e)    # (el horizonte: con e = 0, al infinito por arriba)
+    len = yref - ht; dref = (1 + ((M7_K - 1) * e)) * len
+    wref = ((@y + 1) * 32) - M7_REAR; camx = (@x * 32) + 16; w = Graphics.width
+    proj = ->(y) { s = (y - ht) / len; [s, dref / s] }                   # (su escala y su distancia)
+    # el suelo: de 2 en 2 filas (la rejilla x2 del dibujo, alineada con el mapa al empezar)
+    b = @m7_floor.bitmap; b.clear; g = @m7_ground
+    y0 = [ht.floor + 1, 0].max; y0 += 1 if (y0 - yref + wref).floor.odd?
+    y0.step(Graphics.height - 1, 2) do |y|
+      s, d = proj.(y); wy = m7_wrap((wref + dref - d).floor)
+      sx0, sx1 = camx - ((w / 2) / s), camx + ((w / 2) / s)
+      cx0, cx1 = [sx0, 0].max, [sx1, g.width].min
+      b.fill_rect(0, y, w, 2, M7_SNOW) if cx0 > sx0 || cx1 < sx1
+      dx0 = ((w / 2) + ((cx0 - camx) * s)).round; dx1 = ((w / 2) + ((cx1 - camx) * s)).round
+      b.stretch_blt(Rect.new(dx0, y, dx1 - dx0, 2), g, Rect.new(cx0.round, wy, (cx1 - cx0).round, 1)) if dx1 > dx0
+    end
+    m7_pines(e, ht, len, dref, wref, camx)
+    [@m7_floor, @m7_grooves, *@m7_pines].each { |sp| pbDayNightTint(sp) }   # (la noche, como el mapa; el cielo y la bruma ya son de noche)
+    @m7_sky.y = ht.round - M7_H
+    return if @m7[:done]
+    # los surcos (detras del trineo, hacia el horizonte) y la bruma: no cambian al avanzar, solo mientras gira
+    gb = @m7_grooves.bitmap; gb.clear; fb = @m7_fog.bitmap; fb.clear
+    y0.step(Graphics.height - 1, 2) do |y|
+      s, d = proj.(y)
+      if y < yref
+        RUNNERS.each do |dx|
+          GROOVE.each_with_index { |c, i| gb.fill_rect(((w / 2) + ((dx + (2 * i)) * s)).floor, y, [(2 * s).round, 1].max, 2, Color.new(*c)) }
+        end
+      end
+      f = m7_fog(d - dref, e)
+      fb.fill_rect(0, y, w, 2, Color.new(*M7_FOG, (255 * f).round)) if f > 0.004
+    end
+    @m7[:done] = true if e >= 1
+  end
+
+  def m7_pines(e, ht, len, dref, wref, camx)                             # (de pie, escalados con su distancia; de lejos a cerca)
+    per = @m7_data["period"]; pat = @m7_data["pines"]; w = Graphics.width; n = 0
+    r_far = ((wref - (M7_FAR - m7_far(0))) / 32).floor                   # (de lo mas lejos que se ve a lo de abajo de la pantalla)
+    r_near = ((wref + dref - (dref * len / (Graphics.height - ht))) / 32).ceil + 1
+    (r_far..r_near).each do |r|
+      pat.each do |px, pr|
+        next if r % per != pr
+        d = dref + wref - ((r + 1) * 32); next if d < 8
+        s = dref / d; sx = (w / 2) + (((px * 32) + 32 - camx) * s); next if sx < -40 * s || sx > w + (40 * s)
+        sp = (@m7_pines[n] ||= Sprite.new(Spriteset_Map.viewport).tap { |q| q.bitmap = RPG::Cache.picture("modo7_pino"); q.ox = q.bitmap.width / 2; q.oy = q.bitmap.height })
+        sy = ht + (s * len); sp.visible = true
+        sp.x, sp.y, sp.zoom_x, sp.zoom_y, sp.z = sx.round, sy.round, s, s, M7_Z + 4 + (sy / 2).round
+        sp.color = Color.new(*M7_FOG, (255 * m7_fog(wref - ((r + 1) * 32), e)).round)
+        n += 1
+      end
+    end
+    @m7_pines[n..]&.each { |q| q.visible = false }
+  end
+
+  def m7_clear
+    return if !@m7
+    [@m7_floor, @m7_grooves, @m7_fog].each { |sp| sp.bitmap.dispose; sp.dispose }
+    @m7_sky.dispose; @m7_pines.each(&:dispose); @m7 = nil
   end
 end

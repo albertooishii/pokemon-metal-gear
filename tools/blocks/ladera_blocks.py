@@ -35,8 +35,10 @@ pines = [(x, y) for y in range(CLEAR + 2, H + 2) for x, r in LEFT + RIGHT if y %
 for x, y in sorted(pines, key=lambda p: p[1]):                                  # (de arriba abajo: los de delante, encima)
     if y < H: pine(F, x, y)
 # rocas sueltas en la nieve (pocas, al borde de la pista), tambien en el patron
-d = F.d
+ROCK_LAYER = Image.new("RGBA", (F.AW, F.AH), (0, 0, 0, 0))                    # (las rocas tambien aparte: el suelo del modo 7, sin pinos)
 def snow_rock(cx, cy, r, seed):
+    for d in (F.d, ImageDraw.Draw(ROCK_LAYER)): _rock(d, cx, cy, r, seed)
+def _rock(d, cx, cy, r, seed):
     g = rng(seed).random(16)
     ang = np.linspace(0, 2 * np.pi, 9)[:-1] + g[:8] * 0.35; rad = r * (0.78 + 0.3 * g[8:16])
     pts = [(cx + np.cos(a) * rr, cy + np.sin(a) * rr * 0.75) for a, rr in zip(ang, rad)]
@@ -51,7 +53,11 @@ for k, (x, yb, r) in enumerate(ROCKS):
 WALK = cells(0, 0, W - 1, H - 1) - F.blocked
 assert all((x, y) in WALK for x in range(TRACK[0], TRACK[1] + 1) for y in range(H)), "la pista, libre"
 n = F.save("ladera", "Shadow Moses Snow Slope", WALK)
-json.dump({"loop": list(LOOP_ROWS), "track": list(TRACK), "w": W, "h": H}, open(OUT + "ladera_points.json", "w"))
+json.dump({"loop": list(LOOP_ROWS), "track": list(TRACK), "w": W, "h": H, "pines": LEFT + RIGHT, "period": LOOP, "first_pine": CLEAR + 2},
+          open(OUT + "ladera_points.json", "w"))
+# el suelo sin los pinos (con sus sombras y las rocas), a la escala del juego: el del modo 7 de los creditos (tools/modo7.py, MGSled)
+suelo = Image.fromarray(F.G).convert("RGBA"); suelo.alpha_composite(ROCK_LAYER)
+suelo.convert("RGB").resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(OUT + "ladera_suelo.png")
 Image.open(OUT + "ladera_preview.png").save("work/capturas/ladera_mapa.png")
 # comprobacion del bucle: al saltar LOOP filas atras (de la fila LOOP_ROWS[1] a la LOOP_ROWS[0]), lo que se ve en pantalla alrededor del
 # trineo (6 filas por encima y por debajo) es identico: sin costura
