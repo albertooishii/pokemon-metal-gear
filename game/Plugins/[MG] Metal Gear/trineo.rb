@@ -101,8 +101,9 @@ module MGSled
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
     cx, by = (@x * 32) + 16 - ox, ((@y + 1) * 32) - oy                   # (el centro y la base del trineo, en pantalla)
     cx, by = Graphics.width / 2, m7_base if @m7                         # (en el modo 7, abajo en el centro)
-    @sled.x, @sled.y = cx, by
-    @riders.each { |s, (dx, dy)| s.x, s.y = cx + dx, by - @fh + dy }
+    zy = @m7 ? m7_squash : 1.0                                           # (en el modo 7, el trineo algo aplastado; los que van, igual)
+    @sled.x, @sled.y, @sled.zoom_y = cx, by, zy
+    @riders.each { |s, (dx, dy)| s.x, s.y = cx + dx, (by - ((@fh - dy) * zy)).round }
     @deer.each { |s, dx| s.x, s.y = cx + dx, by + DEER_DY }
     @trails.each { |s, oy0| s.x, s.y = -ox, oy0 - oy }
   end
@@ -124,6 +125,7 @@ module MGSled
   M7_H, M7_YREF, M7_BASE = 72, 200, 348                                  # (el horizonte; la fila de detras de los patines, a escala 1; la base
   #                                                                       del trineo: con los Sawsbuck, abajo del todo)
   M7_REAR = 148                                                          # (de la base del trineo a lo de detras de sus patines)
+  M7_SQUASH = 0.8                                                        # (el trineo, de alto, ya girado: casa con la perspectiva; el autor)
   M7_K = 2.0                                                             # (la distancia de la camara, en veces la del horizonte: cuanto mas, mas plano)
   M7_DMAX, M7_FAR = 5200.0, 3600                                         # (la bruma, total a esa distancia; los pinos, hasta esta: medidas como
   #                                                                       al terminar de girar, con lo que queda por detras del trineo, m7_far)
@@ -142,6 +144,7 @@ module MGSled
     @trails.each { |sp, _| sp.visible = false }                         # (los surcos, ya en el suelo del modo 7)
   end
 
+  def m7_squash = 1 - ((1 - M7_SQUASH) * m7_ease)
   def m7_ease = (x = [@m7[:t] / M7_TILT, 1.0].min; x * x * (3 - (2 * x)))
   def m7_base                                                            # (de donde estaba en la vista de arriba, sin redondear: casa al px con el
     by0 = ((@y + 1) * 32) - ($game_map.display_y / Game_Map::Y_SUBPIXELS) #   mapa al empezar, a la suya del modo 7)
@@ -158,7 +161,7 @@ module MGSled
 
   def m7_draw(dt)
     @m7[:t] += dt; e = [m7_ease, 0.0005].max
-    by = m7_base; yref = by - M7_REAR; ht = yref - ((yref - M7_H) / e)    # (el horizonte: con e = 0, al infinito por arriba)
+    by = m7_base; yref = by - (M7_REAR * m7_squash); ht = yref - ((yref - M7_H) / e)    # (el horizonte: con e = 0, al infinito por arriba)
     len = yref - ht; dref = (1 + ((M7_K - 1) * e)) * len
     wref = ((@y + 1) * 32) - M7_REAR; camx = (@x * 32) + 16; w = Graphics.width
     proj = ->(y) { s = (y - ht) / len; [s, dref / s] }                   # (su escala y su distancia)
