@@ -11,6 +11,8 @@
 module MGSled
   SALIDA, LADERA = 133, 136
   SALIDA_H = 36                                                          # (las filas de la llanura: al pasar a la ladera, y - SALIDA_H)
+  SALIDA_OX = 8                                                          # (y x - SALIDA_OX: la ladera empieza en esa columna de la salida, tras su
+  #                                                                        margen de rocas: PBS/map_connections.txt, escape_blocks.py OX)
   LOOP = [16, 28]                                                        # (en la ladera: al llegar a la fila 28, vuelve a la 16; tools/blocks/ladera_blocks.py)
   SEATS = [[-19, 84], [19, 84]]                                         # (donde van, enteros, cada uno en su asiento: sus pies, en px desde el centro
   #                                                                       y lo alto del trineo, con la cabeza asomando un poco por encima del
@@ -64,7 +66,7 @@ module MGSled
   # estaba (al pasar a la ladera, su origen sube SALIDA_H filas)
   def new_trail
     b = Bitmap.new($game_map.width * 32, ($game_map.height + TRAIL_MORE) * 32)
-    @trails << [Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = b; s.z = 1 }, 0]
+    @trails << [Sprite.new(Spriteset_Map.viewport).tap { |s| s.bitmap = b; s.z = 1 }, 0, 0]   # (el surco, y donde empieza en el mapa de ahora)
   end
 
   def trail
@@ -113,7 +115,8 @@ module MGSled
     if $game_map.map_id == SALIDA && @y > SALIDA_H + 1                  # (cruza a la ladera: Snake, en el trineo, ya esta en ella)
       $map_factory.setCurrentMap
       if $game_map.map_id == LADERA
-        @y -= SALIDA_H; @last -= SALIDA_H * 32; @trails.each { |t| t[1] -= SALIDA_H * 32 }; new_trail
+        @y -= SALIDA_H; @x -= SALIDA_OX; @last -= SALIDA_H * 32
+        @trails.each { |t| t[1] -= SALIDA_H * 32; t[2] -= SALIDA_OX * 32 }; new_trail
       end
     elsif $game_map.map_id == LADERA && @y >= LOOP[1]                   # (el tramo que se repite: atras, sin costura, camara incluida)
       @y -= LOOP[1] - LOOP[0]; @last -= (LOOP[1] - LOOP[0]) * 32; ride   # (los surcos de
@@ -167,7 +170,7 @@ module MGSled
     @deer.each { |s, dx, sh| s.x, s.y = cx + dx, by + DEER_DY; sh.x, sh.y = cx + dx, by + DEER_DY - 4 }
     [@sled, *@riders.map(&:first), *@deer.map(&:first)].each { |sp| pbDayNightTint(sp) }   # (la noche, como los personajes del mapa:
     #                                                                       el trineo que esperaba la llevaba; las sombras, sin ella, como las de sombras.rb)
-    @trails.each { |s, oy0| s.x, s.y = -ox, oy0 - oy }
+    @trails.each { |s, oy0, ox0| s.x, s.y = ox0 - ox, oy0 - oy }
   end
 
   def clear

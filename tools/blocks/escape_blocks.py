@@ -282,11 +282,13 @@ Image.open(OUT + "escape_tunel_preview.png").save("work/capturas/escape_tunel_ma
 # De arriba abajo: el cielo del amanecer; el edificio B-03 (techo nevado, nieve.snow_building) con la boca del tunel; la carretera con sus
 # montones de nieve y el guardarrail, roto por donde se salieron los jeeps; la cornisa nevada del choque, con sus rodadas; el acantilado de
 # roca como los de B/N (acantilado.anil_band, las piezas de roca de Pokemon Anil) con el sendero en zigzag tallado y sus escalones
-# arriba; y la llanura nevada con rocas (y el trineo: su evento)
+# arriba; y la llanura nevada con rocas (y el trineo: su evento). A los lados, OX columnas mas del mismo terreno que no se pisan, tras una
+# barrera de rocas nevadas: lo que se pisa no llega al borde (como en Pokemon; en un mapa unido la camara no se para en el borde)
 from scipy import ndimage
 from acantilado import anil_band, carved_stairs
 from nieve import snow_building
-EW, EH = 30, 36
+OX, PW = 8, 30                                                                  # (el margen de cada lado y el ancho de lo que se pisa)
+EW, EH = PW + 2 * OX, 36
 E = Floor(EW, EH); ER = E.R
 GROUND = cells(0, 0, EW - 1, EH - 1)
 SN_E = np.tile(SNOW, (E.AH // 128 + 1, E.AW // 128 + 1, 1))[:E.AH, :E.AW]
@@ -298,16 +300,16 @@ for y in range(0, A): E.G[y, :] = lerp("#bfb3c9", "#ead7cb", y / (A - 1))
 E.obj.paste((0, 0, 0, 0), (0, 0, E.AW, A)); E.d = ImageDraw.Draw(E.obj)
 # el edificio B-03: techo nevado (filas 1-2) y su frente (filas 3-4), con la boca del tunel (columnas 11-16) y su rotulo
 snow_building(E, 0, 1, EW - 1, 4, wall=2)
-MX0, MX1 = 11 * A, 17 * A
+MX0, MX1 = (OX + 11) * A, (OX + 17) * A
 E.obj.paste((0, 0, 0, 0), (MX0, 2 * A + 6, MX1, 5 * A))
 for k, yy in enumerate(range(2 * A + 6, 5 * A)): E.G[yy, MX0:MX1] = lerp("#0d1013", "#2a3238", k / (3 * A - 7))   # la boca: oscuro, con algo de
 ER(MX0 - 4, 2 * A + 2, MX1 + 4, 2 * A + 8, "#7c8890"); ER(MX0 - 4, 2 * A + 2, MX1 + 4, 2 * A + 3, "#b4bfc6")        #   luz abajo; su dintel
 ER(MX0 - 4, 2 * A + 8, MX0, 5 * A, "#5d686f"); ER(MX1, 2 * A + 8, MX1 + 4, 5 * A, "#46515a")                       #   y sus jambas
 for xx in range(MX0, MX1):                                                      # (la franja de aviso del dintel)
     for k in range(3): E.d.point((xx, 2 * A + 9 + k), fill=E.C("#b9a24c" if ((xx + k) // 4) % 2 == 0 else "#33393c"))
-E.GLYPHS = Room.GLYPHS; Room.sign(E, 7 * A + 4, 3 * A + 4, "B-03")
-mc.wall_lamps(E, [10 * A + 2, 17 * A + 6], 3 * A)
-E.blocked |= cells(0, 0, EW - 1, 4)
+E.GLYPHS = Room.GLYPHS; Room.sign(E, (OX + 7) * A + 4, 3 * A + 4, "B-03")
+mc.wall_lamps(E, [(OX + 10) * A + 2, (OX + 17) * A + 6], 3 * A)
+E.blocked |= cells(0, 0, EW - 1, 7)                                             # (el edificio y la carretera: no se vuelve al tunel)
 # la carretera (filas 5-7): asfalto con su linea, montones de nieve en los bordes y el guardarrail del sur, roto (9-12) por el choque
 E.paint(cells(0, 5, EW - 1, 7), asphalt)
 for x in range(0, EW, 2): ER(x * A + 3, 6 * A + 7, (x + 1) * A - 3, 6 * A + 9, "#c4ccd0")
@@ -325,10 +327,10 @@ E.G[bank] = SN_E[bank]
 yy_e, xx_e = np.mgrid[0:E.AH, 0:E.AW]
 ROCK_STOPS = ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")             # (la roca del Canon)
 TIERS = [16, 21, 26]                                                            # (la fila donde empieza lo de debajo de cada cara)
-STAIRS_E = [(9, 11), (4, 6), (10, 12)]                                          # (las columnas de su escalera)
+STAIRS_E = [(OX + 9, OX + 11), (OX + 4, OX + 6), (OX + 10, OX + 12)]            # (las columnas de su escalera)
 faces = np.zeros((E.AH, E.AW), bool)
 for k, ty in enumerate(TIERS):
-    f_ = anil_band(E.G, ty, ROCK_STOPS, seed=300 + k); faces |= f_                  # (a todo lo ancho: sigue fuera del mapa)
+    f_ = anil_band(E.G, ty, ROCK_STOPS, seed=300 + k); faces |= f_                  # (a todo lo ancho: los lados, luego, la meseta)
     x0, x1 = STAIRS_E[k]                                                       # la escalera: huellas con nieve y tabicas en sombra, sobre la cara
     E.stairs |= carved_stairs(ER, f_, x0, x1, "#e6edf5", "#5c6a84", "#3c4862", "#232c3e")
 # rocas nevadas en la llanura (las de la cornisa y el acantilado no: lo pisable, libre)
@@ -341,7 +343,22 @@ def snow_rock(cx, cy, r, seed):
     top = [(cx + (x - cx) * 0.82, cy - r * 0.2 + (y - cy) * 0.5) for x, y in pts]
     E.d.polygon(top, fill=E.C("#eef3f9")); E.d.line(top[4:7], fill=E.C("#c3cddb"), width=1)   # (nieve encima, su borde en sombra)
 for k, (x, y, r) in enumerate(((2, 29, 14), (25, 28, 18), (27, 32, 12), (4, 34, 16), (15, 34, 11), (23, 34, 9))):
-    snow_rock(x * A + 8, y * A + 8, r, 700 + k); E.blocked.add((x, y))
+    snow_rock((OX + x) * A + 8, y * A + 8, r, 700 + k); E.blocked.add((OX + x, y))
+# la barrera de los lados: rocas nevadas de tamanos distintos, en una o dos filas, por cada cornisa y la llanura (no en las caras de roca), y
+# alguna suelta mas alla; de ahi a fuera no se pisa
+LEDGES = [(8, 12), (16, 17), (21, 22), (26, EH - 1)]                            # (las filas de cada cornisa y la llanura: entre las caras)
+rb = rng(910)
+for side, (xin, xout) in enumerate(((OX - 1, -1), (OX + PW, 1))):               # (la columna de la barrera y hacia fuera)
+    for y0, y1 in LEDGES:
+        for y in range(y0, y1 + 1):                                             # (una por fila, sin huecos: un hueco pareceria un paso; cada
+            r = int(rb.integers(12, 17)); cy = min(y * A + 13 + int(rb.integers(-2, 3)), (y + 1) * A - 6 - (r * 3) // 4)   #   una, con su sombra, dentro de su fila: no flota sobre el
+            cx = xin * A + 16 + int(rb.integers(-3, 4)) - xout * (16 - r) // 2         #   canto de la cara de debajo)
+            snow_rock(cx, cy, r, 940 + side * 97 + y)
+            if rb.random() < 0.5: snow_rock(cx + xout * int(rb.integers(17, 26)), cy - int(rb.integers(0, 4)), int(rb.integers(9, 14)), 1300 + side * 97 + y)
+        for _ in range(max(1, (y1 - y0) // 3)):                                 # (sueltas, mas alla)
+            x_ = xin + xout * int(rb.integers(3, OX - 1)); y_ = int(rb.integers(y0, max(y0 + 1, y1)))
+            snow_rock(x_ * A + 16, y_ * A + 12, int(rb.integers(10, 15)), 1700 + side * 131 + y_ * 7 + x_)
+E.blocked |= cells(0, 8, OX - 1, EH - 1) | cells(OX + PW, 8, EW - 1, EH - 1)
 # lo que se pisa: todo menos las caras de roca (salvo sus escaleras: E.stairs, de las que no se sale por los lados)
 for x, y in cells(0, 12, EW - 1, EH - 1):
     if (x, y) in E.stairs: continue
@@ -349,20 +366,21 @@ for x, y in cells(0, 12, EW - 1, EH - 1):
 
 # (donde estaba la motonieve de MGS1 espera el trineo de los Sawsbuck: su evento, tools/escape.rb, y trineo.rb)
 
-E.blocked |= cells(5, 11, 7, 12) | cells(16, 11, 18, 12)                     # (los dos jeeps volcados del choque, en la cornisa: su sitio)
-SLED = (19, 30)                                                                 # (el trineo del final: su evento, en la punta de sus varas)
+E.blocked |= cells(OX + 5, 11, OX + 7, 12) | cells(OX + 16, 11, OX + 18, 12)   # (los dos jeeps volcados del choque, en la cornisa: su sitio)
+SLED = (OX + 19, 30)                                                            # (el trineo del final: su evento, en la punta de sus varas)
 E.blocked |= cells(SLED[0] - 1, SLED[1] - 5, SLED[0] + 1, SLED[1])            # (lo que tapa su dibujo, 102 x 200 px: no se pasa por debajo)
 EWALK = GROUND - E.blocked
-seen, todo = set(), [(13, 10)]                                                  # (de la cornisa del choque se baja andando a la llanura)
+seen, todo = set(), [(OX + 13, 10)]                                             # (de la cornisa del choque se baja andando a la llanura)
 while todo:
     c = todo.pop()
     if c in seen or c not in EWALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-for c in ((13, 28), (SLED[0] - 2, SLED[1] - 3), (SLED[0] + 2, SLED[1] - 3), (2, 31)): assert c in seen, f"no se llega a {c} desde la cornisa"
+for c in ((OX + 13, 28), (SLED[0] - 2, SLED[1] - 3), (SLED[0] + 2, SLED[1] - 3), (OX + 2, 31)): assert c in seen, f"no se llega a {c} desde la cornisa"
+assert not any(x < OX or x >= OX + PW for x, _ in seen), "lo que se pisa llega a los lados"
 # el guardarrail del sur (postes cada casilla y la viga con luz arriba): en el mapa, entero; roto (el hueco GR_GAP, con sus cabos doblados hacia
 # fuera y las rodadas del jeep de Snake hasta donde se para), aparte: Pictures/escape_guardarrail_roto, el recorte RAIL_CUT (casillas), que pone
 # escape.rb (MGCrashSite) cuando el jeep lo rompe, encima del suelo y debajo de los personajes
-GR_GAP, RAIL_CUT = (9 * A, 13 * A), (4, 7, 15, 12)
+GR_GAP, RAIL_CUT = ((OX + 9) * A, (OX + 13) * A), (OX + 4, 7, OX + 15, 12)
 def rail(broken):
     for x in range(0, E.AW):
         if broken and GR_GAP[0] <= x < GR_GAP[1]: continue
@@ -371,7 +389,7 @@ def rail(broken):
         ER(x0, 7 * A + 6, x1, 7 * A + 11, "#7c8890"); ER(x0, 7 * A + 6, x1, 7 * A + 7, "#c3cdd3"); ER(x0, 7 * A + 11, x1, 7 * A + 13, (8, 12, 22, 70))
     if not broken: return
     for k_off in (-7, 7):                                                       # las rodadas: del hueco hasta el jeep de Snake (abajo a la izquierda)
-        E.d.line([(11 * A + k_off, 8 * A), (10 * A + k_off, 9 * A + 8), (8 * A + k_off, 11 * A)], fill=E.C("#9aa8bc"), width=3)
+        E.d.line([((OX + 11) * A + k_off, 8 * A), ((OX + 10) * A + k_off, 9 * A + 8), ((OX + 8) * A + k_off, 11 * A)], fill=E.C("#9aa8bc"), width=3)
     E.d.line((GR_GAP[0], 7 * A + 8, GR_GAP[0] + 10, 8 * A + 6), fill=E.C("#7c8890"), width=3)   # (los cabos rotos, doblados hacia fuera)
     E.d.line((GR_GAP[1] - 1, 7 * A + 8, GR_GAP[1] - 12, 8 * A + 8), fill=E.C("#7c8890"), width=3)
 roto = E.obj.copy()
@@ -388,7 +406,7 @@ json.dump({
         "arrive": [1, 8], "jeep_parked": [11, 7], "lanes": list(LANES), "checkpoints": list(CPS), "stops": JEEP_STOPS, "free": list(FREE),
         "loop_a": list(CHASE), "exit": [LANES[0], 92.5 + S]
     },
-    "salida": {"rail_cut": list(RAIL_CUT[:2]), "arrive": [13, 10], "jeep_player": [6, 12], "jeep_liquid": [17, 12], "liquid": [15, 11],
-               "plain": [13, 28], "sled": list(SLED)}
+    "salida": {"ox": OX, "rail_cut": list(RAIL_CUT[:2]), "arrive": [OX + 13, 10], "jeep_player": [OX + 6, 12], "jeep_liquid": [OX + 17, 12],
+               "liquid": [OX + 15, 11], "plain": [OX + 13, 28], "sled": list(SLED)}
 }, open(OUT + "escape_points.json", "w"))
 print(f"escape_tunel: {n1} baldosas; escape_salida: {n2} baldosas")

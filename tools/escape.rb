@@ -86,8 +86,9 @@ def escape_tunel_events
   ev
 end
 
+SOX = EP["salida"]["ox"]                                               # (lo que se pisa de la salida empieza en la columna SOX: a los lados, rocas)
 PLAIN_Y = 26                                                           # la primera fila de la llanura, tras el ultimo escalon (TIERS de escape_blocks.py)
-LIQUID_FALL = [14, 11]                                                 # donde cae fulminado Liquid, a dos casillas de Snake
+LIQUID_FALL = [SOX + 14, 11]                                                 # donde cae fulminado Liquid, a dos casillas de Snake
 def escape_salida_events
   s = EP["salida"]; ev = {}
   # los jeeps del choque (hasta el, MGEscape.crash, no estan: llegan desde el tunel): el de Snake, en mal estado; el de Liquid, volcado
@@ -109,7 +110,7 @@ def escape_salida_events
   # Parte 1: choque -> Liquid muere por FoxDie -> Campbell y Naomi -> bajar andando por el acantilado en zigzag
   ev[10] = event(10, "Escena: choque y FoxDie", 0, 0, [
     page(trigger: 3, list: cmds {
-      script "MGEscape.crash(1, 2, $game_map.events[4], [8, 11, [:right] * 4, 6], [8, 10, [:right] * 4, 2])"   # (el choque; saltan del jeep y van cada uno por su
+      script "MGEscape.crash(1, 2, $game_map.events[4], [#{SOX + 8}, 11, [:right] * 4, 6], [#{SOX + 8}, 10, [:right] * 4, 2])"   # (el choque; saltan del jeep y van cada uno por su
       #                                                                 fila, sin cruzarse: su acompanante, en la casilla de encima de Snake: el autor)
       wait 20
       # (MGS1, el guion en castellano, resumido): Snake mira a su acompanante; luego, al jeep de Liquid, volcado: no se le ve
@@ -118,12 +119,12 @@ def escape_salida_events
         say "Snake: ¡Meryl! ¿Estás bien?"
         say "Meryl: Sí... un poco mareada."
         say "Snake: ¿Qué ha pasado con Liquid?"
-        script "$game_player.turn_right; MGCam.look(16, 11, 0.6)"; wait 20
+        script "$game_player.turn_right; MGCam.look(#{SOX + 16}, 11, 0.6)"; wait 20
         say "Meryl: No puedo verle, Snake."
       }, proc {
         say "Snake: ¡Otacon! ¿Estás bien?"
         say "Otacon: Eso creo... Menudo golpe. ¿Y Liquid?"
-        script "$game_player.turn_right; MGCam.look(16, 11, 0.6)"; wait 20
+        script "$game_player.turn_right; MGCam.look(#{SOX + 16}, 11, 0.6)"; wait 20
       })
       say "Snake: Liquid ha muerto."
       # Liquid aparece tambaleandose de detras de su jeep y se acerca despacio, con el fusil; FoxDie: se desploma y queda tendido boca abajo,

@@ -159,7 +159,7 @@ end
 # (SMOKE_AT, su capo). Desde
 # que el jeep lo rompe (MGCrashSite.on, en el choque) y despues, con el interruptor del choque
 module MGCrashSite
-  MAP, RAIL_AT, SMOKE_AT = 133, [4, 7], [6.0, 10.6]                    # (RAIL_AT: "rail_cut" de escape_points.json)
+  MAP, RAIL_AT, SMOKE_AT = 133, [12, 7], [14.0, 10.6]                  # (RAIL_AT: "rail_cut" de escape_points.json; con el margen de rocas de los lados)
   module_function
 
   def on = (@on = true)
@@ -585,7 +585,8 @@ module MGEscape
   # la izquierda, sin volcar pero echando humo (MGCrashSite); el de Liquid sale rodando hacia la derecha, por encima del guardarrail, y se queda
   # boca abajo. Los dos, en el sitio de sus eventos (mine y his: con el interruptor SW_CRASHED, el de Snake tal cual y el de Liquid volcado).
   # Snake y su acompanante (partner) saltan del jeep, como en los controles, y se ponen delante (snake y mate: [x, y, pasos, direccion])
-  CRASH = [[[12.0, 1.0], [10.6, 7.6]], [[15.5, 0.5], [16.0, 6.0]]]    # (de donde sale cada uno y por donde pasa el guardarrail: el hueco, 9-13)
+  CRASH = [[[20.0, 1.0], [18.6, 7.6]], [[23.5, 0.5], [24.0, 6.0]]]    # (de donde sale cada uno y por donde pasa el guardarrail: el hueco, 17-21;
+  #                                                                      con las 8 columnas del margen de rocas de los lados: escape_blocks.py, OX)
   SW_CRASHED = 270
   def crash(mine, his, partner, snake, mate)
     me, him = $game_map.events[mine], $game_map.events[his]; ends = [me, him].map { |e| [e.x.to_f, e.y.to_f] }
