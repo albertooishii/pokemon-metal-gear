@@ -285,10 +285,10 @@ Image.open(OUT + "escape_tunel_preview.png").save("work/capturas/escape_tunel_ma
 # arriba; y la llanura nevada con rocas (y el trineo: su evento). A los lados, OX columnas mas del mismo terreno que no se pisan, tras una
 # barrera de rocas nevadas: lo que se pisa no llega al borde (como en Pokemon; en un mapa unido la camara no se para en el borde)
 from scipy import ndimage
-from acantilado import anil_band, carved_stairs
+from acantilado import anil_band, carved_stairs, anil_cave
 from nieve import snow_building
 OX, PW = 8, 30                                                                  # (el margen de cada lado y el ancho de lo que se pisa)
-EW, EH = PW + 2 * OX, 36
+EW, EH = PW + 2 * OX, 44
 E = Floor(EW, EH); ER = E.R
 GROUND = cells(0, 0, EW - 1, EH - 1)
 SN_E = np.tile(SNOW, (E.AH // 128 + 1, E.AW // 128 + 1, 1))[:E.AH, :E.AW]
@@ -321,19 +321,33 @@ for yb, sgn, amp in ((5 * A, 1, 6), (8 * A, -1, 7)):                           #
         bank[a_:b_, x] = True
 E.G[bank] = SN_E[bank]
 # (el guardarrail, al final: entero en el mapa y roto aparte, rail)
-# el acantilado, en tres escalones como los de B/N (de la cornisa a la llanura): cada uno, su cara de roca (anil_band: el bloque de roca de
-# Pokemon Anil, en la roca gris azulada del Canon) sobre la cornisa de debajo; entre ellos, cornisas de nieve; y las escaleras talladas en
-# cada cara, una a cada lado: el sendero en zigzag
+# el acantilado (work/planos/salida_plano.py, con la distribucion del mapa de VGCartography): una pared alta de roca a todo lo ancho, hecha
+# como en B/N de varias caras de roca (anil_band: el bloque de roca de Pokemon Anil, en la roca gris azulada del Canon) con cornisas de nieve
+# entre ellas; por la izquierda, entre rocas nevadas, el sendero que baja en zigzag: un tramo por cornisa y, entre una y otra, la escalera
+# tallada en la cara; al pie, la boca de una cueva (de adorno); y abajo, la llanura del trineo
 yy_e, xx_e = np.mgrid[0:E.AH, 0:E.AW]
 ROCK_STOPS = ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")             # (la roca del Canon)
-TIERS = [16, 21, 26]                                                            # (la fila donde empieza lo de debajo de cada cara)
-STAIRS_E = [(OX + 9, OX + 11), (OX + 4, OX + 6), (OX + 10, OX + 12)]            # (las columnas de su escalera)
+TIERS = [16, 21, 26, 31, 36]                                                    # (la fila donde empieza lo de debajo de cada cara)
+STAIRS_E = {16: (OX + 2, OX + 3), 21: (OX + 9, OX + 10), 26: (OX + 1, OX + 2), 31: (OX + 11, OX + 12), 36: (OX + 5, OX + 6)}   # (su escalera)
+PATH = [(16, 17, OX + 2, OX + 10), (21, 22, OX + 1, OX + 10), (26, 27, OX + 1, OX + 12), (31, 32, OX + 5, OX + 12)]   # (los tramos del
+#                                                                                 sendero, y0, y1, x0, x1: uno en cada cornisa)
+PLAIN_Y = TIERS[-1]
 faces = np.zeros((E.AH, E.AW), bool)
 for k, ty in enumerate(TIERS):
-    f_ = anil_band(E.G, ty, ROCK_STOPS, seed=300 + k); faces |= f_                  # (a todo lo ancho: los lados, luego, la meseta)
-    x0, x1 = STAIRS_E[k]                                                       # la escalera: huellas con nieve y tabicas en sombra, sobre la cara
+    f_ = anil_band(E.G, ty, ROCK_STOPS, seed=300 + k); faces |= f_                  # (a todo lo ancho)
+    x0, x1 = STAIRS_E[ty]                                                      # la escalera: huellas con nieve y tabicas en sombra, sobre la cara
     E.stairs |= carved_stairs(ER, f_, x0, x1, "#e6edf5", "#5c6a84", "#3c4862", "#232c3e")
-# rocas nevadas en la llanura (las de la cornisa y el acantilado no: lo pisable, libre)
+anil_cave(E.G, OX + 19, PLAIN_Y, ROCK_STOPS)                                     # (la cueva, al pie: de adorno)
+# el sendero, de nieve pisada (algo mas gris azulada, con su borde blando) en cada cornisa, para que se lea por donde se baja; las escaleras,
+# ya talladas, lo unen
+trod = np.zeros((E.AH, E.AW), bool)
+for y0, y1, x0, x1 in PATH: trod[y0 * A + 1:(y1 + 1) * A - 2, x0 * A + 2:(x1 + 1) * A - 2] = True
+for (x0, x1), ty in ((STAIRS_E[t], t) for t in TIERS[:-1]): trod[ty * A:(ty + 1) * A, x0 * A + 2:(x1 + 1) * A - 2] = True   # (bajo cada escalera)
+soft_t = ndimage.gaussian_filter(trod.astype(float), 2.2) * (0.85 + 0.3 * rng(77).random((E.AH, E.AW)))
+k_ = np.clip(soft_t, 0, 1)[..., None] * 0.55
+E.G[:] = (E.G * (1 - k_) + np.array(hexc("#aebdd2")) * k_).astype(np.uint8) * (~faces)[..., None] + E.G * faces[..., None]
+edge_t = (soft_t > 0.25) & (soft_t < 0.45) & ~faces; E.G[edge_t] = (E.G[edge_t] * 0.93).astype(np.uint8)   # (su borde, un poco hundido)
+# rocas nevadas
 def snow_rock(cx, cy, r, seed):
     g = rng(seed).random(16)
     ang = np.linspace(0, 2 * np.pi, 9)[:-1] + g[:8] * 0.35; rad = r * (0.78 + 0.3 * g[8:16])
@@ -342,40 +356,42 @@ def snow_rock(cx, cy, r, seed):
     E.d.polygon(pts, fill=E.C("#2c3548")); E.d.polygon([(cx + (x - cx) * 0.9, cy + (y - cy) * 0.9 - 1) for x, y in pts], fill=E.C("#46536e"))
     top = [(cx + (x - cx) * 0.82, cy - r * 0.2 + (y - cy) * 0.5) for x, y in pts]
     E.d.polygon(top, fill=E.C("#eef3f9")); E.d.line(top[4:7], fill=E.C("#c3cddb"), width=1)   # (nieve encima, su borde en sombra)
-for k, (x, y, r) in enumerate(((2, 29, 14), (25, 28, 18), (27, 32, 12), (4, 34, 16), (15, 34, 11), (23, 34, 9))):
-    snow_rock((OX + x) * A + 8, y * A + 8, r, 700 + k); E.blocked.add((OX + x, y))
-# la barrera de los lados: rocas nevadas de tamanos distintos, en una o dos filas, por cada cornisa y la llanura (no en las caras de roca), y
-# alguna suelta mas alla; de ahi a fuera no se pisa
-LEDGES = [(8, 12), (16, 17), (21, 22), (26, EH - 1)]                            # (las filas de cada cornisa y la llanura: entre las caras)
 rb = rng(910)
-for side, (xin, xout) in enumerate(((OX - 1, -1), (OX + PW, 1))):               # (la columna de la barrera y hacia fuera)
-    for y0, y1 in LEDGES:
-        for y in range(y0, y1 + 1):                                             # (una por fila, sin huecos: un hueco pareceria un paso; cada
-            r = int(rb.integers(12, 17)); cy = min(y * A + 13 + int(rb.integers(-2, 3)), (y + 1) * A - 6 - (r * 3) // 4)   #   una, con su sombra, dentro de su fila: no flota sobre el
-            cx = xin * A + 16 + int(rb.integers(-3, 4)) - xout * (16 - r) // 2         #   canto de la cara de debajo)
-            snow_rock(cx, cy, r, 940 + side * 97 + y)
-            if rb.random() < 0.5: snow_rock(cx + xout * int(rb.integers(17, 26)), cy - int(rb.integers(0, 4)), int(rb.integers(9, 14)), 1300 + side * 97 + y)
+def rock_in(x, y, r_=(12, 17), seed=0):                                         # una roca en la casilla (x, y), con su sombra dentro de su fila
+    r = int(rb.integers(*r_)); cy = min(y * A + 9 + int(rb.integers(-2, 3)), (y + 1) * A - 3 - (r * 3) // 4)   # (que no flote sobre el canto
+    snow_rock(x * A + 8 + int(rb.integers(-2, 3)), cy, r, seed)                                                   #   de la cara de debajo)
+def wall_of_rocks(x, y0, y1, out, seed):                                        # una barrera: una roca por fila (sin huecos: un hueco pareceria
+    for y in range(y0, y1 + 1):                                                 #   un paso), y a veces otra mas, hacia fuera
+        rock_in(x, y, seed=seed + y)
+        if rb.random() < 0.5: rock_in(x + out, y, (8, 13), seed + 500 + y)
+WALK = cells(OX, 8, OX + PW - 1, 12) | cells(OX, PLAIN_Y, OX + PW - 1, EH - 1)   # lo que se pisa: la cornisa del choque, el sendero y la llanura
+for y0, y1, x0, x1 in PATH:
+    WALK |= cells(x0, y0, x1, y1)
+    wall_of_rocks(x0 - 1, y0, y1, -1, 2000 + y0); wall_of_rocks(x1 + 1, y0, y1, 1, 2100 + y0)   # (cada tramo, entre rocas: no se sigue por la cornisa)
+for (y0, y1), xs in zip(((16, 17), (21, 22), (26, 27), (31, 32)), ((OX - 2, OX + 14, OX + 17, OX + 23), (OX + 13, OX + 20, OX + 27),
+                                                                     (OX + 15, OX + 18, OX + 25), (OX + 1, OX + 15, OX + 21, OX + 28))):
+    for x in xs: rock_in(x, int(rb.integers(y0, y1 + 1)), (9, 15), 2500 + x * 7 + y0)   # (sueltas por las cornisas que no se pisan)
+for side, (xin, xout) in enumerate(((OX - 1, -1), (OX + PW, 1))):               # la barrera de los lados de la cornisa del choque y de la llanura
+    for y0, y1 in ((8, 12), (PLAIN_Y, EH - 1)):
+        wall_of_rocks(xin, y0, y1, xout, 940 + side * 97 + y0 * 5)
         for _ in range(max(1, (y1 - y0) // 3)):                                 # (sueltas, mas alla)
-            x_ = xin + xout * int(rb.integers(3, OX - 1)); y_ = int(rb.integers(y0, max(y0 + 1, y1)))
-            snow_rock(x_ * A + 16, y_ * A + 12, int(rb.integers(10, 15)), 1700 + side * 131 + y_ * 7 + x_)
-E.blocked |= cells(0, 8, OX - 1, EH - 1) | cells(OX + PW, 8, EW - 1, EH - 1)
-# lo que se pisa: todo menos las caras de roca (salvo sus escaleras: E.stairs, de las que no se sale por los lados)
-for x, y in cells(0, 12, EW - 1, EH - 1):
-    if (x, y) in E.stairs: continue
-    if faces[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35: E.blocked.add((x, y))
+            rock_in(xin + xout * int(rb.integers(3, OX - 1)), int(rb.integers(y0, max(y0 + 1, y1))), (10, 15), 1700 + side * 131 + y0)
+for k, (x, y, r) in enumerate(((2, 39, 14), (27, 38, 16), (24, 42, 11), (5, 42, 15), (12, 42, 10))):   # (alguna en la llanura)
+    snow_rock((OX + x) * A + 8, y * A + 8, r, 700 + k); WALK.discard((OX + x, y))
 
 # (donde estaba la motonieve de MGS1 espera el trineo de los Sawsbuck: su evento, tools/escape.rb, y trineo.rb)
-
-E.blocked |= cells(OX + 5, 11, OX + 7, 12) | cells(OX + 16, 11, OX + 18, 12)   # (los dos jeeps volcados del choque, en la cornisa: su sitio)
-SLED = (OX + 19, 30)                                                            # (el trineo del final: su evento, en la punta de sus varas)
-E.blocked |= cells(SLED[0] - 1, SLED[1] - 5, SLED[0] + 1, SLED[1])            # (lo que tapa su dibujo, 102 x 200 px: no se pasa por debajo)
-EWALK = GROUND - E.blocked
+WALK -= cells(OX + 5, 11, OX + 7, 12) | cells(OX + 16, 11, OX + 18, 12)        # (los dos jeeps volcados del choque, en la cornisa: su sitio)
+SLED = (OX + 22, PLAIN_Y + 4)                                                   # (el trineo del final: su evento, en la punta de sus varas)
+WALK -= cells(SLED[0] - 1, SLED[1] - 5, SLED[0] + 1, SLED[1])                  # (lo que tapa su dibujo, 102 x 200 px: no se pasa por debajo)
+EWALK = (WALK | E.stairs) - E.blocked
+E.blocked |= GROUND - EWALK
 seen, todo = set(), [(OX + 13, 10)]                                             # (de la cornisa del choque se baja andando a la llanura)
 while todo:
     c = todo.pop()
     if c in seen or c not in EWALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-for c in ((OX + 13, 28), (SLED[0] - 2, SLED[1] - 3), (SLED[0] + 2, SLED[1] - 3), (OX + 2, 31)): assert c in seen, f"no se llega a {c} desde la cornisa"
+for c in ((OX + 13, PLAIN_Y + 1), (SLED[0] - 2, SLED[1] - 3), (SLED[0] + 2, SLED[1] - 3)): assert c in seen, f"no se llega a {c} desde la cornisa"
+assert seen == EWALK, f"casillas sueltas: {sorted(EWALK - seen)[:12]}"
 assert not any(x < OX or x >= OX + PW for x, _ in seen), "lo que se pisa llega a los lados"
 # el guardarrail del sur (postes cada casilla y la viga con luz arriba): en el mapa, entero; roto (el hueco GR_GAP, con sus cabos doblados hacia
 # fuera y las rodadas del jeep de Snake hasta donde se para), aparte: Pictures/escape_guardarrail_roto, el recorte RAIL_CUT (casillas), que pone
@@ -407,6 +423,6 @@ json.dump({
         "loop_a": list(CHASE), "exit": [LANES[0], 92.5 + S]
     },
     "salida": {"ox": OX, "rail_cut": list(RAIL_CUT[:2]), "arrive": [OX + 13, 10], "jeep_player": [OX + 6, 12], "jeep_liquid": [OX + 17, 12],
-               "liquid": [OX + 15, 11], "plain": [OX + 13, 28], "sled": list(SLED)}
+               "liquid": [OX + 15, 11], "plain": [OX + 13, PLAIN_Y + 1], "plain_y": PLAIN_Y, "sled": list(SLED)}
 }, open(OUT + "escape_points.json", "w"))
 print(f"escape_tunel: {n1} baldosas; escape_salida: {n2} baldosas")

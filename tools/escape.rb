@@ -87,7 +87,7 @@ def escape_tunel_events
 end
 
 SOX = EP["salida"]["ox"]                                               # (lo que se pisa de la salida empieza en la columna SOX: a los lados, rocas)
-PLAIN_Y = 26                                                           # la primera fila de la llanura, tras el ultimo escalon (TIERS de escape_blocks.py)
+PLAIN_Y = EP["salida"]["plain_y"]                                      # la primera fila de la llanura, tras el ultimo escalon del sendero
 LIQUID_FALL = [SOX + 14, 11]                                                 # donde cae fulminado Liquid, a dos casillas de Snake
 def escape_salida_events
   s = EP["salida"]; ev = {}

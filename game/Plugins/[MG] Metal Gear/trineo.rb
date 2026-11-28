@@ -10,7 +10,7 @@
 #===============================================================================
 module MGSled
   SALIDA, LADERA = 133, 136
-  SALIDA_H = 36                                                          # (las filas de la llanura: al pasar a la ladera, y - SALIDA_H)
+  SALIDA_H = 44                                                          # (las filas de la salida: al pasar a la ladera, y - SALIDA_H)
   SALIDA_OX = 8                                                          # (y x - SALIDA_OX: la ladera empieza en esa columna de la salida, tras su
   #                                                                        margen de rocas: PBS/map_connections.txt, escape_blocks.py OX)
   LOOP = [16, 28]                                                        # (en la ladera: al llegar a la fila 28, vuelve a la 16; tools/blocks/ladera_blocks.py)
