@@ -75,7 +75,7 @@ def hangar_rex_events
       script "MGScene.pose($game_map.events[31], 'meryl_chaleco')"   # (vuelve con su chaleco naranja acolchado)
       move 31, [[:opacity, 255], :left, :left, :through_off, :turn_left]   # (...y vuelve por ella; se queda en la puerta: el autor)
       script "$game_player.turn_right"
-      say "Meryl: Mmm... Ese traje te queda muy bien, Snake."
+      say "Meryl: Estás muy bueno, Snake."                                     # (MGS1, cd2_demo)
       say "Meryl: ¡Vamos! ¡Sígueme!"                                 # (MGS1: y salen los dos por la compuerta; en el aparcamiento, la
       move 31, [:through_on, :right, :right, [:opacity, 0]]          #   escena de los jeeps sigue sola, tools/escape.rb)
       switch SW_MERYL_WAIT, false
