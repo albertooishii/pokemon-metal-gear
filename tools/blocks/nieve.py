@@ -176,3 +176,31 @@ def drift(F, x0, x1, y, A=16):
             F.obj.putpixel((xx, Y1 - hh + k), col + (255,))
     F.ledges |= {(x, y) for x in range(x0, x1 + 1)}
 def drift_shadows(F, drifts, A=16): ground_shadow(F, [(x0 * A + 4, (y + 1) * A - 5, (x1 + 1) * A - 4, (y + 1) * A + 4) for x0, x1, y in drifts])
+
+def snow_ledge(F, x0, x1, y, rocky=False, A=16, seed=0):
+    """cornisa de nieve: un escalon de B/N que se baja saltando (F.ledges), en la fila y (columnas x0-x1). Arriba sigue la nieve del suelo, del
+    mismo tono y sin separacion (el autor), hasta su borde irregular; debajo, la cara del escalon en sombra (de nieve; rocky: con una veta de la
+    roca de MGS), que baja hasta el suelo de abajo, con su pie y su sombra; en los extremos, el escalon se rebaja hasta fundirse con la nieve"""
+    lerp = lambda c0, c1, f: tuple(int(a * (1 - f) + b * f) for a, b in zip(*(hexc(c) if isinstance(c, str) else c for c in (c0, c1))))
+    r = rng(seed + x0 * 7 + y * 13); ph = r.random() * 6
+    X0, X1 = x0 * A + 1, (x1 + 1) * A - 1
+    Yb = (y + 1) * A                                                             # (el pie: el suelo de abajo empieza en la fila de debajo)
+    for xx in range(X0, X1):
+        f = (xx - X0) / max(1, X1 - X0 - 1)
+        end = min(1.0, min(f, 1 - f) * 6) ** 0.6                                 # (los extremos, mas bajos: se funde con la nieve)
+        h = int(round((13 + 1.2 * np.sin(xx * 0.09 + ph) + 0.7 * np.sin(xx * 0.31 + ph * 2)) * end))   # (la cara: lo de encima, el suelo)
+        if h < 2: continue
+        top = Yb - h                                                              # (el canto de arriba)
+        band = Yb - h * 0.55 + 1.5 * np.sin(xx * 0.17 + ph)                       # (la veta de roca, a media cara)
+        for yy in range(top, Yb):
+            k = yy - top; g = k / max(1, h - 1)                                   # 0 el canto, 1 el pie
+            if k == 0: col = "#b9c5d7"                                             # (el borde: la nieve que se dobla hacia abajo)
+            else:
+                col = lerp("#a9b7cc", "#6f7f9c", g)                              # la cara, mas oscura hacia el pie
+                if (xx + int(3 * np.sin(yy * 0.7 + ph))) % 4 == 0: col = lerp(col, "#5f6f8c", 0.35)   # (sus vetas)
+                if rocky and abs(yy - band) < 2.2 + np.sin(xx * 0.5 + ph): col = lerp(col, "#4a5670", 0.75)   # (la roca)
+            if yy == Yb - 1: col = lerp(col, "#4b5872", 0.7)                     # su pie
+            F.obj.putpixel((xx, yy), col + (255,) if isinstance(col, tuple) else hexc(col) + (255,))
+    F.ledges |= {(x, y) for x in range(x0, x1 + 1)}
+def ledge_shadows(F, ledges, A=16):                                              # (la sombra de las cornisas, en el suelo de debajo)
+    ground_shadow(F, [(x0 * A + 6, (y + 1) * A - 4, (x1 + 1) * A - 6, (y + 1) * A + 8) for x0, x1, y in ledges])

@@ -814,6 +814,13 @@ Name = Isla Akun: túneles de lava
 ShowArea = true
 BattleBack = tuneles
 #-------------------------------
+[140]   # Akun Island Slopes (posjuego: la isla de Mewtwo, piso 4, tools/laderas.rb; su fondo de combate, el del campo nevado: el autor)
+Name = Isla Akun: laderas altas
+Outdoor = true
+ShowArea = true
+Weather = MGColdSnow,100
+BattleBack = campo
+#-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
 Outdoor = false

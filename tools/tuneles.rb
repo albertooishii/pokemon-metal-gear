@@ -1,8 +1,8 @@
 # Los tuneles de lava de la isla Akun (posjuego, isla de Mewtwo, piso 3 de 5: docs/isla_mewtwo.md), mapa 139, tileset 82, hechos con bloques
 # (PYTHONPATH=tools/pilfix python3 tools/blocks/tuneles_blocks.py; boceto work/planos/tuneles_plano.py). Musica, salvajes (fuego, roca y tierra)
 # y fondo de combate, del autor; su ficha y sus salvajes, en tools/pbs.rb. Por abajo, la boca del acantilado del bosque (tools/bosque.rb).
-# Por hacer (docs/isla_mewtwo.md): la salida de arriba a las laderas (piso 4: su boca, north), la camara profunda (el pasadizo, deep), los
-# soldados de la unidad del Presidente (soldiers).
+# Por arriba, su boca de luz, a las laderas altas (tools/laderas.rb). Por hacer (docs/isla_mewtwo.md): la camara profunda (el pasadizo, deep)
+# y los soldados de la unidad del Presidente (soldiers).
 # Uso: ruby tools/tuneles.rb
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
@@ -18,6 +18,10 @@ def tuneles_events
   mouth = JSON.parse(File.read("work/blocks/bosque_points.json"))["tunnel"]
   TUNELES_PTS["south"].each_with_index do |(x, y), i|                 # (la boca de abajo: sale al bosque, delante de la boca del acantilado)
     ev[4 + i] = event(4 + i, "Al bosque", x, y, [page(trigger: 1, list: cmds { transfer 138, mouth[i][0], mouth[i][1] + 1, 2 })])
+  end
+  arrive = JSON.parse(File.read("work/blocks/laderas_points.json"))["arrive"]
+  TUNELES_PTS["north"].each_with_index do |(x, y), i|                 # (la boca de luz de arriba: sale a las laderas, delante de la boca de su risco)
+    ev[6 + i] = event(6 + i, "A las laderas", x, y, [page(trigger: 1, list: cmds { transfer 140, arrive[i][0], arrive[i][1], 2 })])
   end
   ev
 end

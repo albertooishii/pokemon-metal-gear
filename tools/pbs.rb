@@ -427,6 +427,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Isla Akun: túneles de lava
   ShowArea = true
   BattleBack = tuneles
+  #-------------------------------
+  [140]   # Akun Island Slopes (posjuego: la isla de Mewtwo, piso 4, tools/laderas.rb; su fondo de combate, el del campo nevado: el autor)
+  Name = Isla Akun: laderas altas
+  Outdoor = true
+  ShowArea = true
+  Weather = MGColdSnow,100
+  BattleBack = campo
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
@@ -1000,6 +1007,10 @@ MG_STAGES[138] = ["Land,21", [], {}, REPARTO["waiting"].map { |w, sp| [w, sp.to_
 # evolucionados; en toda la cueva
 MG_STAGES[139] = ["Cave,10", [], {}, [[12, :MAGCARGO], [12, :TORKOAL], [10, :CENTISKORCH], [10, :HEATMOR], [10, :GIGALITH], [9, :KROOKODILE],
                                       [9, :MAGMAR], [8, :RHYDON], [8, :SANDACONDA], [6, :SALAZZLE], [6, :TURTONATOR]]]
+# las laderas altas de la isla Akun (posjuego, isla de Mewtwo: tools/laderas.rb): solo en el posjuego, los de hielo y montana (el autor),
+# evolucionados; en la hierba nevada
+MG_STAGES[140] = ["Land,21", [], {}, [[12, :MAMOSWINE], [12, :ABOMASNOW], [10, :BEARTIC], [10, :AVALUGG], [9, :GLALIE], [9, :FROSLASS],
+                                      [8, :CRYOGONAL], [8, :DEWGONG], [8, :VANILLUXE], [6, :FROSMOTH], [8, :WALREIN]]]
 REPARTO.each do |map, d|
   next if map == "waiting"
   z = MG_STAGES[map.to_i] or next
