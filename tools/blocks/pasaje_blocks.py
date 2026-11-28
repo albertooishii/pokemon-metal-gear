@@ -58,7 +58,7 @@ def cmask(cs):
 # =============================== AGUA (Pokemon Anil, piezas de B/N, recoloreada) ===============================
 # el agua de cueva (con su borde de roca) y la cascada de cueva, en sus formatos de autotile de RMXP: lo que es agua, por su luz, a una rampa
 # de verdes apagados (de lo hondo a la espuma); la roca del borde, al acero azulado de la chapa (como el foso del horno, tools/foso_metal.py)
-CUR = recolor("Agua cueva", "Pasaje agua")
+CUR = recolor("Agua cueva", "Pasaje agua", fill="Water current west")   # (el agua de B/N, corriendo hacia la izquierda, como el rio)
 FALLW = recolor("catarataCueva", "Pasaje cascada", rim=False)
 WATER = (15, 0, 0)                                                              # (no se pisa)
 F.autos = {c: (CUR, WATER) for c in RIVER}

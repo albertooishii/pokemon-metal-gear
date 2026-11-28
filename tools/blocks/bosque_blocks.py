@@ -17,7 +17,7 @@ from nieve import tall_grass
 from paintlib import rng
 from bw_cave import desat
 from bosque import mute, cut, lawn, trees
-from orilla import water, kit_water, water_frame, MGS_BLUES
+from orilla import water, water_frame, mgs_water
 
 W, H = 76, 64
 MX, MY = 8, 6                                                                   # (el decorado de los lados y de arriba, que no se pisa)
@@ -67,11 +67,9 @@ wet_px |= (np.abs(xx - fx - 4 * np.sin(yy / 23.0)) < 21) & (yy < (TOP - 4) * A +
 for cx, cy, rx, ry in ((19.5, 39.2, 34, 20), (25.2, 38.4, 26, 16), (22.3, 43.0, 30, 17)):   # las termas
     wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 6.0) * np.cos(yy / 5.0) * 0.1 < 1
 GROUND = F.tiled(lawn(muted=True))
-# el agua de B/N del kit (orilla.kit_water: AGUA=A, en los azules de MGS; B, en los suyos): el rio y los arroyos, con su corriente (hacia el este
-# y hacia el sur: se ve correr); la poza y las termas, la del mar
-AGUA = os.environ.get("AGUA", "A"); ramp = MGS_BLUES if AGUA == "A" else None
-SEA_T, CUR_E, CUR_S = (kit_water(src, f"Isla {dst} {AGUA}", ramp) for src, dst in
-                       (("Sea without shore", "mar"), ("Water current east", "corriente este"), ("Water current south", "corriente sur")))
+# el agua de B/N del kit, en los azules de MGS (orilla.mgs_water): el rio y los arroyos, con su corriente (hacia el este y hacia el sur: se ve
+# correr); la poza y las termas, la del mar
+SEA_T, _, CUR_E, CUR_S = mgs_water()
 def water_tile(c):
     x, y = c
     if y >= RIVER + 4 or (TOP <= y <= TOP + 2): return SEA_T                 # (las termas; la poza)
@@ -178,8 +176,8 @@ def preview(k=0):                                                               
     for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
     g.alpha_composite(Image.fromarray(compose(set(F.autos_top), fc[:, (k % (fc.shape[1] // 48)) * 48:][:, :48], W, H)))
     return g
-preview().resize((AW * 2, AH * 2), Image.NEAREST).save(f"work/capturas/bosque_mapa{'' if AGUA == 'A' else '_' + AGUA}.png")
+preview().resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/bosque_mapa.png")
 if os.environ.get("GIF"):                                                       # (el rio y el puente, moviendose)
     fs = [preview(k).crop((28 * A, 22 * A, 48 * A, 36 * A)).resize((20 * A * 2, 14 * A * 2), Image.NEAREST) for k in range(8)]
-    fs[0].save(f"work/capturas/bosque_agua_{AGUA}.gif", save_all=True, append_images=fs[1:], duration=120, loop=0)
+    fs[0].save("work/capturas/bosque_agua.gif", save_all=True, append_images=fs[1:], duration=120, loop=0)
 print(f"bosque: {n} baldosas; {len(WALK)} casillas transitables")

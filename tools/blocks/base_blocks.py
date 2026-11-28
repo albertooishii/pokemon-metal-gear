@@ -123,7 +123,7 @@ def lad_x(x): return x * A - 2, (x + 1) * A + 2                                 
 OTACON = (36, 4)                                                                # (donde llama Otacon: al pie de la escalerilla)
 
 # el agua del foso: la del Pasaje, que aqui se pisa (charco: chapotea, como el agua del Muelle; y envenena, MGToxicWater)
-FOSO = recolor("Agua cueva", "Base foso")
+FOSO = recolor("Agua cueva", "Base foso", fill="Sea without shore")   # (el agua de B/N, quieta)
 F.autos = {c: (FOSO, (0, 0, 16)) for c in WATER}
 # suelos
 F.paint(LEFT_W | LANDING | FRONT_W | RIGHT_W | ORILLA | MOUTH, FLOOR)

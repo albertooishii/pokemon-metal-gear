@@ -598,9 +598,10 @@ def auto_tile(sheet, pat):                                 # sheet en arte (64x4
         out[(j // 2) * 8:(j // 2) * 8 + 8, (j % 2) * 8:(j % 2) * 8 + 8] = sheet[sy:sy + 8, sx:sx + 8]
     return out
 def load_auto(name):
-    im = np.asarray(Image.open(f"game/Graphics/Autotiles/{name}.png").convert("RGBA"))[:128, :96]
+    im = np.asarray(Image.open(f"{OUT}{name}.png").convert("RGBA"))[:128, :96]
     return im[::2, ::2]
-WS, DWS = load_auto("Dock water"), load_auto("Dock deep water")
+from orilla import mgs_water                                              # el agua: la de B/N del kit en azules de MGS (y la honda); dock.rb la pone
+WS, DWS = (load_auto(n) for n in mgs_water()[:2])
 def stone_same(x, y): return not (0 <= x < W and 0 <= y < H) or cls[y][x] != "water"
 prev = np.zeros((AH, AW, 4), np.uint8); prev[..., 3] = 255
 def blit(t, x, y):

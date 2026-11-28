@@ -27,7 +27,7 @@ from bw_cave import desat
 from bosque import mute, lawn, tree_pieces
 from carpa import med_tent
 from foso_metal import compose
-from orilla import water, kit_water, water_frame, MGS_BLUES
+from orilla import water, water_frame, mgs_water
 import os
 
 W, H = 72, 38
@@ -93,8 +93,7 @@ anil_cave(F.G, CAVE[0], TIER2, BASALT)                                  # la boc
 # el agua: el autotile del Muelle (animado). Encima (capa de objetos), la orilla de B/N, en escalones y ondulada: la arena sigue unos px
 # dentro de las casillas de agua (tapa su borde de autotile), luego la arena mojada, la espuma y el agua clara de lo poco hondo, que deja ver
 # el agua de debajo; lo hondo, mas oscuro. En las casillas de arena, lo mismo pero en el suelo (la arena mojada)
-AGUA = os.environ.get("AGUA", "A")                                             # el agua de B/N del kit (orilla.kit_water: A, en los azules de
-WATER = kit_water("Sea without shore", f"Isla mar {AGUA}", MGS_BLUES if AGUA == "A" else None)   #   MGS; B, en los suyos), la del mar
+WATER = mgs_water()[0]                                                          # el mar de B/N del kit, en los azules de MGS (orilla.mgs_water)
 Xs = np.arange(AW)
 curve = ndimage.gaussian_filter1d(np.array([shore(X // A) * A for X in Xs], float), 24, mode="nearest") \
     + 7 * np.sin(Xs / 29.0) + 3 * np.sin(Xs / 11.0 + 1.3) - 2                    # la orilla (px), ondulada; nunca por encima del pie
@@ -234,8 +233,8 @@ def preview(k=0):                                                               
     for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))
     for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
     return g
-preview().resize((AW * 2, AH * 2), Image.NEAREST).save(f"work/capturas/costa_mapa{'' if AGUA == 'A' else '_' + AGUA}.png")
+preview().resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/costa_mapa.png")
 if os.environ.get("GIF"):                                                       # (la orilla y el barco, moviendose)
     fs = [preview(k).crop((10 * A, 20 * A, 34 * A, 36 * A)).resize((24 * A * 2, 16 * A * 2), Image.NEAREST) for k in range(8)]
-    fs[0].save(f"work/capturas/costa_agua_{AGUA}.gif", save_all=True, append_images=fs[1:], duration=120, loop=0)
+    fs[0].save("work/capturas/costa_agua.gif", save_all=True, append_images=fs[1:], duration=120, loop=0)
 print(f"costa: {n} baldosas; {len(WALK)} casillas transitables")

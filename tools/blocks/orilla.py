@@ -14,6 +14,10 @@ from nieve import periodic
 
 KIT = "referencias/essentials_bw/repo/Graphics/Autotiles/"
 MGS_BLUES = ("#183442", "#22495a", "#2d6072", "#47798a", "#6f9ea8", "#a9cacc")
+MGS_DEEP = ("#0e2029", "#16323e", "#1f4250", "#2f5966", "#4b7682", "#7799a0")   # (lo hondo, mas oscuro: el Muelle)
+def mgs_water():                                                           # el agua de B/N en los azules de MGS (el autor): el mar, el mar hondo y las
+    return (kit_water("Sea without shore", "Mar MGS"), kit_water("Sea without shore", "Mar MGS hondo", MGS_DEEP),   #   corrientes del rio
+            kit_water("Water current east", "Corriente MGS este"), kit_water("Water current south", "Corriente MGS sur"))
 def kit_water(src, dst, ramp=MGS_BLUES):                                   # (a work/blocks/<dst>.png; blocks_map.rb lo copia al juego)
     a = np.array(Image.open(KIT + src + ".png").convert("RGBA"))
     if ramp:                                                               # (por su luz, a la rampa de azules)
@@ -23,6 +27,13 @@ def kit_water(src, dst, ramp=MGS_BLUES):                                   # (a 
         i = np.minimum(l.astype(int), len(st) - 2); f = (l - i)[..., None]
         a[..., :3][vis] = (st[i] * (1 - f) + st[i + 1] * f)[vis].astype(np.uint8)
     Image.fromarray(a).save(OUT + dst + ".png"); return dst
+
+def kit_fill(src, k):
+    """el fotograma k del agua de B/N del kit como hoja de autotile de RMXP (96x128, a x2): el mar, tal cual; una corriente (una baldosa de
+    32 px), repetida por toda la hoja (casa sola: asi cualquier cuarto del autotile la continua)"""
+    a = np.array(Image.open(KIT + src + ".png").convert("RGBA"))
+    if a.shape[0] == 128: return a[:, (k % (a.shape[1] // 96)) * 96:][:, :96]
+    t = a[:, (k % (a.shape[1] // 32)) * 32:][:, :32]; return np.tile(t, (4, 3, 1))
 
 def water_frame(tiles, W, H, k=0):
     """el agua de las casillas tiles ({casilla: autotile}) en su fotograma k, a pixeles de arte (RGBA): el autotile de RMXP compuesto por

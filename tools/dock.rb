@@ -17,7 +17,8 @@ size = 384 + ((N + 7) / 8) * 8
   (96...144).each { |t| vals[t] = 15 } if name == :passages          # autotile 2: agua honda (no se pisa)
   t = Table.new; t.raw = [1, size, 1, 1, size].pack("l5") + vals.pack("s*"); ts.instance_variable_set("@#{name}", t)
 end
-IVS.(ts, name: "Shadow Moses Dock", tileset_name: J["tileset"], autotile_names: ["Dock water", "Dock deep water", "", "", "", "", ""], id: 21)
+IVS.(ts, name: "Shadow Moses Dock", tileset_name: J["tileset"], autotile_names: ["Mar MGS", "Mar MGS hondo", "", "", "", "", ""], id: 21)   # (el agua de B/N del kit en azules de MGS: orilla.mgs_water)
+%w[Mar\ MGS Mar\ MGS\ hondo].each { |a| FileUtils.cp("work/blocks/#{a}.png", "game/Graphics/Autotiles/#{a}.png") }
 tilesets[21] = ts
 rx_save("#{D}/Tilesets.rxdata", tilesets)
 

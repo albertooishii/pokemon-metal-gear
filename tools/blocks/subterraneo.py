@@ -17,8 +17,10 @@ def ramp(t):
     t = np.clip(t, 0, 1) * (len(GREEN) - 1); i = np.floor(t).astype(int).clip(0, len(GREEN) - 2); f = (t - i)[..., None]
     g = np.array(GREEN, float); return (g[i] * (1 - f) + g[i + 1] * f).round()
 
-def recolor(src, dst, rim=True):
-    """el autotile src de Anil, recoloreado, a work/blocks/<dst>.png (lo que es agua, por su luz, a la rampa de verdes; su borde, en acero)"""
+def recolor(src, dst, rim=True, fill=None):
+    """el autotile src de Anil, recoloreado, a work/blocks/<dst>.png (lo que es agua, por su luz, a la rampa de verdes; su borde, en acero).
+    fill: el agua de dentro, la de B/N del kit (orilla.kit_fill: el mar o una corriente, que se ve correr), en esos verdes, en sus 8
+    fotogramas; el borde, el de Anil"""
     a = np.array(Image.open(ANIL + src + ".png").convert("RGBA")); rgb = a[..., :3].astype(float)
     L = rgb @ np.array([0.3, 0.59, 0.11]); vis = a[..., 3] > 0
     water = vis & (rgb[..., 2] > rgb[..., 0] + 25) if rim else vis
@@ -27,6 +29,17 @@ def recolor(src, dst, rim=True):
     if rim:                                                                     # (el borde, en el acero de la chapa: horno.blue, algo mas oscuro)
         edge = vis & ~water
         out[..., :3][edge] = np.clip(np.stack([L[edge] * k + c for k, c in ((0.70, 6), (0.78, 10), (0.88, 16))], -1), 0, 255)
+    if fill:                                                                    # (8 fotogramas: el agua de B/N; el borde, el del fotograma de Anil)
+        from orilla import kit_fill
+        n = a.shape[1] // 96; fr = [kit_fill(fill, k) for k in range(8)]
+        FL = [f[..., :3].astype(float) @ np.array([0.3, 0.59, 0.11]) for f in fr]; allv = np.concatenate([l[f[..., 3] > 0] for l, f in zip(FL, fr)])
+        flo, fhi = np.percentile(allv, 1), np.percentile(allv, 99.5)
+        frames = []
+        for k in range(8):
+            o = out[:, (k % n) * 96:][:, :96].copy(); w = water[:, (k % n) * 96:][:, :96]
+            o[..., :3][w] = ramp((FL[k][w] - flo) / max(1, fhi - flo) * 0.42 + 0.24)   # (en la mitad de la rampa: agua, no un estampado)
+            frames.append(o)
+        out = np.concatenate(frames, 1)
     Image.fromarray(out).save(OUT + dst + ".png"); return dst
 
 def cap_union(F, cs):
