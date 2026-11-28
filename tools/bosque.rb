@@ -1,8 +1,8 @@
 # El bosque templado de la isla Akun (posjuego, isla de Mewtwo, piso 2 de 5: docs/isla_mewtwo.md), mapa 138, tileset 81, hecho con bloques
 # (PYTHONPATH=tools/pilfix python3 tools/blocks/bosque_blocks.py). La musica, la de la costa (el autor); su ficha y sus salvajes (las
 # familias de planta, bicho, hada y dragon que no pegaban con Shadow Moses), en tools/pbs.rb. Por abajo, el sendero a la costa (tools/costa.rb).
-# La terma (se mete Snake y cura poco a poco) y su vapor, fumarolas.rb. Por hacer (docs/isla_mewtwo.md): los tuneles de lava (piso 3: su boca, arriba), las ruinas antiguas
-# (arte por aprobar), los soldados de la unidad del Presidente y su fondo de combate propio.
+# La terma (se mete Snake y cura poco a poco) y su vapor, fumarolas.rb; las ruinas antiguas. Por hacer (docs/isla_mewtwo.md): los tuneles de lava
+# (piso 3: su boca, arriba), lo que hay tras la puerta de las ruinas, los soldados de la unidad del Presidente y su fondo de combate propio.
 # Uso: ruby tools/bosque.rb (despues de tools/costa.rb no hace falta: cada uno lleva su lado del sendero)
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball

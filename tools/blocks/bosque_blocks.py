@@ -32,10 +32,13 @@ def oval(cx, cy, rx, ry, seed):                                                 
     return {(x, y) for x in range(int(cx - rx - 2), int(cx + rx + 3)) for y in range(int(cy - ry - 2), int(cy + ry + 3))
             if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + 0.18 * np.sin(np.arctan2(y - cy, x - cx) * 3 + g[0] * 6)}
 Z1, Z2, Z3 = oval(22, 15, 7.5, 5.2, 1), oval(60, 17, 5.8, 6.8, 2), oval(29, 52, 6.5, 4.2, 3)   # las zonas de hierba alta
-CLEARING, SPRINGS, RUINS_Z = oval(52, 41, 9.5, 6.5, 4), oval(22, 40, 7.5, 5.5, 5), oval(60, 52, 6.8, 4.6, 6)
+CLEARING, SPRINGS = oval(52, 41, 9.5, 6.5, 4), oval(22, 40, 7.5, 5.5, 5)
+RUINS_AT = (825, 729)                                                           # las ruinas (px de arte de su esquina: la puerta, entre las columnas
+#                                                                                 58 y 59, y su umbral en el borde de la fila 49)
+RUINS_Z = {c for c in oval(58.5, 51, 9.2, 5.6, 6) | cells(51, 45, 66, 53) | cells(49, 46, 50, 54) if c[0] <= 66}   # (y el paso por su izquierda)
 PATHS = (cells(BRIDGE[0], 31, BRIDGE[1], H - 1) | cells(BRIDGE[0], 17, BRIDGE[1], 27)  # el sendero: de la costa (abajo) al puente y de
          | cells(28, 15, 50, 16) | cells(39, 14, 50, 17) | cells(CAVE, TOP, CAVE + 4, 13)   #   el a la boca de los tuneles
-         | cells(51, 14, 56, 16) | cells(22, 33, 24, 35) | cells(40, 38, 43, 40) | cells(34, 50, 35, 52) | cells(57, 47, 59, 48))   # y los que llevan a cada zona
+         | cells(51, 14, 56, 16) | cells(22, 33, 24, 35) | cells(40, 38, 43, 40) | cells(34, 50, 35, 52))   # y los que llevan a cada zona
 FOOT = cells(MX, TOP, W - MX - 1, TOP + 1)                                      # (el paso al pie del acantilado)
 GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6, 2.4, 9) | oval(48, 41, 3.2, 2.4, 10) | oval(56, 43, 3.0, 2.2, 11)
 SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios en px), en la que se mete Snake (cura poco a poco: MGHotSpring,
@@ -43,7 +46,7 @@ SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios e
 ROCKS = [(16, 38), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
 FLOWERS = [(45, 37), (46, 37), (52, 36), (59, 39), (45, 44), (46, 45), (55, 47), (60, 44), (25, 51), (17, 15), (64, 13), (27, 12)]
 PTS = {"exit_costa": [(37, H - 1), (38, H - 1)], "tunnel": [(CAVE + 1, TOP - 1), (CAVE + 2, TOP - 1)], "arrive": (37, H - 2),
-       "item": (16, 40), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [60, 52], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
+       "item": (16, 40), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [(58, 49), (59, 49)], "ruins_door": [(58, 48), (59, 48)], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -145,11 +148,47 @@ for c in OPEN:                                                                  
     x, y = c
     if 0 <= x < W and 0 <= y < H and np.asarray(F.obj)[y * A:(y + 1) * A, x * A:(x + 1) * A, 3].any(): F.high.add(c)
 
+# =============================== LAS RUINAS ===============================
+# un santuario antiguo en ruinas (Gemini, work/gemini/ruinas/6.png, la C que eligio el autor; sus pixeles, con grid_sample, y apagado como el
+# bosque), entero en el suelo con su sombra; encima, en la capa de objetos, solo lo que se alza (columnas, bloques), que tapa a quien pasa por
+# detras. Su plataforma se pisa, subiendo por la escalinata de delante; de cada pieza se bloquea su base (la casilla que pisa con 6 px de ancho o
+# mas); de la columna caida, todo lo que ocupa; el muro del fondo, con su puerta (el pasadizo: docs/isla_mewtwo.md), y los bordes, tambien
+from gemini.grid_sample import sample
+RU, _ = sample("work/gemini/ruinas/6.png", 5.0); RU = RU.crop(RU.getbbox())
+RU = mute(np.asarray(RU), 0.25, (0.95, 0.96, 0.92)); RX, RY = RUINS_AT; rh, rw = RU.shape[:2]
+ra = RU[..., 3] > 0
+sh = np.zeros((AH, AW), bool); sh[RY + 6:RY + 6 + rh, RX + 3:RX + 3 + rw] = ra   # (la sombra al suelo, de una vez)
+F.G[sh] = (F.G[sh] * 0.73 + np.array([14, 18, 30]) * 0.27).astype(np.uint8)
+reg = F.G[RY:RY + rh, RX:RX + rw]; m = RU[..., 3:4] / 255.0; reg[:] = (RU[..., :3] * m + reg * (1 - m)).astype(np.uint8)
+# sus piezas, en px de arte de la imagen (medidas sobre su rejilla): (lo que se alza, su base) de las columnas; lo que yace, entero
+PILLARS = [((11, 0, 27, 48), (9, 48, 29, 56)), ((10, 64, 25, 88), (9, 88, 28, 102)), ((44, 64, 61, 88), (43, 88, 62, 102)),
+           ((80, 76, 97, 90), (77, 90, 97, 102)), ((78, 29, 91, 56), (75, 56, 95, 70)), ((146, 40, 161, 57), (145, 57, 161, 70)),
+           ((176, 80, 195, 90), (176, 90, 195, 102)), ((213, 63, 227, 88), (211, 88, 230, 102)), ((213, 17, 229, 47), (210, 47, 230, 56)),
+           ((27, 64, 45, 72), (27, 72, 45, 80)), ((201, 55, 217, 62), (201, 62, 217, 70)), ((192, 71, 209, 79), (192, 79, 209, 87))]   # (y los bloques)
+FALLEN = [(134, 78), (170, 62), (185, 53), (193, 62), (190, 71), (160, 83), (140, 93), (134, 89)]
+from PIL import ImageDraw
+up = Image.new("L", (rw, rh)); du = ImageDraw.Draw(up); low = Image.new("L", (rw, rh)); dl = ImageDraw.Draw(low)
+for (ux0, uy0, ux1, uy1), (bx0, by0, bx1, by1) in PILLARS:
+    du.rectangle((ux0, uy0, ux1 - 1, by0 - 1), 255); dl.rectangle((bx0, by0, bx1 - 1, by1 - 1), 255)
+FALLEN = [(134, 78), (170, 62), (185, 53), (193, 62), (190, 71), (160, 83), (140, 93), (134, 89)]   # (la columna caida, en diagonal: entera)
+dl.polygon(FALLEN, 255)
+up, low = (np.asarray(up) > 0) & ra, (np.asarray(low) > 0) & ra
+lay = np.zeros((AH, AW, 4), np.uint8); lay[RY:RY + rh, RX:RX + rw][up] = RU[up]  # (lo que se alza, a la capa de objetos)
+F.obj.alpha_composite(Image.fromarray(lay))
+def foot(mask, x, y):                                                           # (los px de la casilla que ocupa: de ancho y de alto)
+    c = mask[max(0, y * A - RY):max(0, (y + 1) * A - RY), max(0, x * A - RX):max(0, (x + 1) * A - RX)]
+    return (c.any(0).sum(), c.any(1).sum()) if c.size else (0, 0)
+RUIN_STAIRS = cells(58, 52, 59, 53)
+RUIN_BASES = {(x, y) for x in range(51, 67) for y in range(49, 52) if foot(low, x, y)[0] >= 6 and foot(low, x, y)[1] >= 5}
+RUIN_SOLID = cells(51, 45, 66, 48) | cells(51, 49, 51, 53) | cells(66, 49, 66, 53) | (cells(52, 52, 65, 53) - RUIN_STAIRS) | RUIN_BASES
+F.high |= {(x, y) for x in range(52, 66) for y in range(49, 52) if (x, y) not in RUIN_SOLID and foot(up, x, y)[0] >= 3}   # (detras de lo que se alza)
+for c in cells(51, 45, 66, 53): F.grass.pop(c, None)                              # (la hierba alta del claro no se mete en ellas)
+
 # =============================== LO QUE SE PISA ===============================
 for x in range(W):
     for y in range(H):
         if faces[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35: F.blocked.add((x, y))
-F.blocked |= WATER | RUINS_Z
+F.blocked |= WATER | RUIN_SOLID
 F.blocked -= cells(BRIDGE[0], BY0, BRIDGE[1], BY1)                               # (el puente)
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
 seen, todo = set(), [PTS["arrive"]]
@@ -158,11 +197,12 @@ while todo:
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 for k, v in PTS.items():
-    if k == "ruins": continue
+    if k == "ruins_door": continue
     for c in (v if isinstance(v, list) else [v]):
         c = tuple(c); assert c in seen or (k == "tunnel" and (c[0], c[1] + 1) in seen), f"no se llega a {k} {c}"
-loose = WALK - seen                                                             # (huecos entre arboles a los que no se llega: no se pisan)
-assert len(loose) <= 30, f"casillas sueltas: {sorted(loose)[:30]}"
+loose = WALK - seen                                                             # (huecos entre arboles a los que no se llega, y los rincones de las
+#                                                                                 ruinas entre sus piezas: no se pisan)
+assert len(loose) <= 36, f"casillas sueltas: {sorted(loose)[:30]}"
 F.blocked |= loose; WALK -= loose
 edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY) and c not in PTS["exit_costa"] and c[0] not in range(36, 40))
 assert not edge, f"lo que se pisa llega al margen: {edge[:20]}"
