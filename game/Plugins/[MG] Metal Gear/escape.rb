@@ -352,6 +352,7 @@ module MGEscape
     board(jeep) unless MGJeep.riding?(jeep)
     MGJeep.ride(liq, [["liquid_sin", :driver]])
     pbBGMPlay("Huida") if $game_system.playing_bgm&.name != "Huida"
+    liquid_arrives(jeep, liq)
     MGIntro.instructions([_INTL("Liquid os persigue en su jeep y os dispara."), _INTL("Dispárale con el botón A hasta detenerle.")])
     loop do
       pbBGMPlay("Huida") if $game_system.playing_bgm&.name != "Huida"   # (tras un GAME OVER)
@@ -366,6 +367,25 @@ module MGEscape
     end
     bars.hide; fx_off
     true
+  end
+
+  # Liquid aparece por detras (MGS1, el guion en castellano: Snake oye otro motor y ve llegar otro jeep con Liquid al volante): su jeep llega
+  # desde lejos hasta su sitio en la persecucion mientras el de Snake sigue, durante un tramo entero (12 filas: acaba donde empieza
+  # chase_round, sin salto); y hablan, antes de las instrucciones (que no lo adelanten)
+  ARRIVE_FROM = 7.0                                                    # (filas mas atras de las de la persecucion: fuera de la pantalla)
+  def liquid_arrives(jeep, liq)
+    px, py, gone, last = pos(jeep)[0], LOOP[0], 0.0, System.uptime
+    while gone < 12
+      frame
+      now = System.uptime; dt = [now - last, 0.05].min; last = now
+      step = [SPEED * dt, 12 - gone].min; py += step; gone += step
+      k = gone / 12.0
+      place(jeep, px, py, 2); place(liq, LANES[1], py - BEHIND - (ARRIVE_FROM * ((1 - k)**2)), 2)
+      camera(LANES[1], py)
+    end
+    py -= 12; place(jeep, px, py, 2); place(liq, LANES[1], py - BEHIND, 2); camera(LANES[1], py); frame   # (el mismo tramo, 12 filas antes)
+    pbMessage(_INTL("Liquid: ¡Aún no, Snake! ¡Aún no ha acabado!"))
+    pbMessage(_INTL("Snake: ¡Liquid!"))
   end
 
   def chase_round(jeep, liq, bars)
