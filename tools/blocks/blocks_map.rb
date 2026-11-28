@@ -24,6 +24,8 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
   data = Array.new(w * h * 3, 0)
   joins = (j["autotile_join"] || {}).to_h { |a, bs| [-2 - autos.index(a), bs.map { |b| -2 - autos.index(b) }] }   # (un autotile que sigue sin borde
   #                                                                  junto a otros: el rio, bajo la cascada que cae en el)
+  sames = (j["autotile_same"] || {}).to_h { |a, cs| [-2 - autos.index(a), cs.map { |x, y| [x, y] }] }   # (casillas sin el autotile que cuenta
+  #                                                                  como suyas: la lava que sigue bajo la roca de los tuneles)
   j["layers"].each_with_index do |layer, l|
     h.times do |y|
       w.times do |x|
@@ -33,7 +35,8 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
           elsif v <= -2                                            # autotile: patron segun los vecinos con el mismo autotile
             same = lambda do |dx, dy|                                 # (fuera del mapa, sigue: el agua que sale del mapa, sin borde)
               next true unless (0...w).cover?(x + dx) && (0...h).cover?(y + dy)
-              j["layers"].any? { |ly| lv = ly[y + dy][x + dx]; lv == v || (joins[v] || []).include?(lv) }   # (en cualquier capa: la cascada, en la 1)
+              (sames[v] || []).include?([x + dx, y + dy]) ||
+                j["layers"].any? { |ly| lv = ly[y + dy][x + dx]; lv == v || (joins[v] || []).include?(lv) }   # (en cualquier capa: la cascada, en la 1)
             end
             48 * (-1 - v) + autotile_pattern(same)
           else 0

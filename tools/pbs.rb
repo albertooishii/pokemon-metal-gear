@@ -422,6 +422,11 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = true
   ShowArea = true
   BattleBack = forest
+  #-------------------------------
+  [139]   # Akun Island Lava Tunnels (posjuego: la isla de Mewtwo, piso 3, tools/tuneles.rb; su fondo de combate, el de lava, por elegir: de momento, el de la Cueva)
+  Name = Isla Akun: túneles de lava
+  ShowArea = true
+  BattleBack = cueva
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
@@ -991,6 +996,10 @@ REPARTO = JSON.parse(File.read("tools/salvajes_reparto.json"))
 # el bosque de la isla Akun (posjuego, isla de Mewtwo: tools/bosque.rb): las familias que no pegan con Shadow Moses (planta, bicho, hada o dragon),
 # evolucionadas (las muy fuertes, raras)
 MG_STAGES[138] = ["Land,21", [], {}, REPARTO["waiting"].map { |w, sp| [w, sp.to_sym] }]
+# los tuneles de lava de la isla Akun (posjuego, isla de Mewtwo: tools/tuneles.rb): solo en el posjuego, los de fuego, roca y tierra (el autor),
+# evolucionados; en toda la cueva
+MG_STAGES[139] = ["Cave,10", [], {}, [[12, :MAGCARGO], [12, :TORKOAL], [10, :CENTISKORCH], [10, :HEATMOR], [10, :GIGALITH], [9, :KROOKODILE],
+                                      [9, :MAGMAR], [8, :RHYDON], [8, :SANDACONDA], [6, :SALAZZLE], [6, :TURTONATOR]]]
 REPARTO.each do |map, d|
   next if map == "waiting"
   z = MG_STAGES[map.to_i] or next

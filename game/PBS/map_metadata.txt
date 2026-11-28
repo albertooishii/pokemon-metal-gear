@@ -809,6 +809,11 @@ Outdoor = true
 ShowArea = true
 BattleBack = forest
 #-------------------------------
+[139]   # Akun Island Lava Tunnels (posjuego: la isla de Mewtwo, piso 3, tools/tuneles.rb; su fondo de combate, el de lava, por elegir: de momento, el de la Cueva)
+Name = Isla Akun: túneles de lava
+ShowArea = true
+BattleBack = cueva
+#-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
 Outdoor = false
