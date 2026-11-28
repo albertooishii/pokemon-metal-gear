@@ -201,8 +201,9 @@ def hangar_rex_events
   # bomba), la llamada del Coronel (los B-2; le relevan) y el combate. Vencido, Liquid cae de REX; Snake va a por Meryl y bajan
   after_liquid = proc {
     script "MGRex.mewtwo_flee"                                       # (vencido, Mewtwo se va volando hacia arriba hasta perderse)
+    script "MGRex.liquid_hit(14)"                                    # (un ultimo golpe de Mew le echa al borde, tambaleandose...)
     say "Liquid: ¡Snaaaaake!"
-    script "MGRex.liquid_fall(14, #{lq[0] - 4}, #{lq[1] + 6})"; wait 20   # (cae de lo alto de REX, por la izquierda, y se pierde abajo)
+    script "MGRex.liquid_fall(14, #{lq[0] - 4}, #{lq[1] + 6})"; wait 20   # (...y cae de espaldas al vacio, por la izquierda)
     switch SW_LIQUID_DONE, true
     script "MGVial.boss_heal"; wait 20
     whisper "Snake", "Meryl..."

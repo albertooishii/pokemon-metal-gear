@@ -130,11 +130,22 @@ module MGRex
     e.walk_anime = true; pbSEPlay("Player fall")
   end
 
-  # Liquid, vencido, cae de lo alto de REX (MGS1: «¡Snaaaaake!») y se pierde abajo
+  # Liquid, vencido (MGS1: Snake lo lanza al borde y se precipita al vacio gritando «¡Snaaaaake!»): liquid_hit, un ultimo golpe psiquico de
+  # Mew le echa de espaldas al borde de la cabeza de REX, donde se tambalea (y grita); liquid_fall, cae con gravedad y se pierde abajo
+  EDGE = 24                                                              # (px que retrocede hasta el borde)
+  def liquid_hit(id)
+    e = $game_map.events[id]; e.through = true; e.walk_anime = false; e.instance_variable_set(:@pattern, 0); e.turn_right   # (de cara a Snake)
+    pbSEPlay("Cries/MEW"); pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(255, 210, 240, 150), 8); $game_screen.start_shake(4, 16, 8)
+    MGLab.tween(0.25) { |k| e.x_offset = -(EDGE * (1 - ((1 - k)**2))).round }
+    MGLab.tween(0.7) { |k| e.x_offset = -EDGE + (2 * Math.sin(k * Math::PI * 5)).round }   # (se tambalea en el borde)
+  end
   def liquid_fall(id, x, y)
-    e = $game_map.events[id]; leap(e, x, y)
-    MGLab.tween(0.5) { |k| e.opacity = (255 * (1 - k)).round }; e.transparent = true; e.opacity = 255
-    $game_screen.start_shake(4, 14, 8)
+    e = $game_map.events[id]
+    MGLab.tween(0.8) do |k|                                              # (de espaldas al vacio, cada vez mas deprisa)
+      e.x_offset = -EDGE - (12 * k).round; e.y_offset = (260 * k * k).round; e.opacity = (255 * (1 - (k**3))).round
+    end
+    e.transparent = true; e.opacity = 255; e.x_offset = e.y_offset = 0; e.moveto(x, y); e.walk_anime = true
+    pbSEPlay("Player fall"); $game_screen.start_shake(4, 14, 8)
   end
 
   def fox_slash(kinds = %i[d h d2])                                     # una tanda de tajos (MGSlash) donde esta, un poco por todo su alrededor
