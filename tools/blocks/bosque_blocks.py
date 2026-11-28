@@ -17,7 +17,7 @@ from nieve import tall_grass
 from paintlib import rng
 from bw_cave import desat
 from bosque import mute, cut, lawn, trees
-from orilla import water, water_frame, mgs_water
+from orilla import water, water_frame, mgs_water, kit_water
 
 W, H = 76, 64
 MX, MY = 8, 6                                                                   # (el decorado de los lados y de arriba, que no se pisa)
@@ -38,8 +38,9 @@ PATHS = (cells(BRIDGE[0], 31, BRIDGE[1], H - 1) | cells(BRIDGE[0], 17, BRIDGE[1]
          | cells(51, 14, 56, 16) | cells(22, 33, 24, 35) | cells(40, 38, 43, 40) | cells(34, 50, 35, 52) | cells(57, 47, 59, 48))   # y los que llevan a cada zona
 FOOT = cells(MX, TOP, W - MX - 1, TOP + 1)                                      # (el paso al pie del acantilado)
 GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6, 2.4, 9) | oval(48, 41, 3.2, 2.4, 10) | oval(56, 43, 3.0, 2.2, 11)
-SPRING_POOLS = [(19.5, 39.2, 34, 20), (25.2, 38.4, 26, 16), (22.3, 43.0, 30, 17)]   # las pozas de las termas (centro en casillas; radios en px)
-ROCKS = [(16, 38), (19, 44), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
+SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios en px), en la que se mete Snake (cura poco a poco: MGHotSpring,
+#                                         fumarolas.rb)
+ROCKS = [(16, 38), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
 FLOWERS = [(45, 37), (46, 37), (52, 36), (59, 39), (45, 44), (46, 45), (55, 47), (60, 44), (25, 51), (17, 15), (64, 13), (27, 12)]
 PTS = {"exit_costa": [(37, H - 1), (38, H - 1)], "tunnel": [(CAVE + 1, TOP - 1), (CAVE + 2, TOP - 1)], "arrive": (37, H - 2),
        "item": (16, 40), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [60, 52], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
@@ -66,7 +67,8 @@ wet_px |= (np.abs(xx - sc) < 19) & (yy >= TOP * A + 10) & (yy < rc)             
 wet_px |= ((xx - fx) / 50.0) ** 2 + ((yy - (TOP + 1.3) * A) / 26.0) ** 2 < 1       # la poza
 wet_px |= (np.abs(xx - fx - 4 * np.sin(yy / 23.0)) < 21) & (yy < (TOP - 4) * A + 6)   # el arroyo de lo alto
 for cx, cy, rx, ry in SPRING_POOLS:                                           # las termas
-    wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 6.0) * np.cos(yy / 5.0) * 0.1 < 1
+    th = np.arctan2((yy - cy * A) / ry, (xx - cx * A) / rx)                     # (redondeada pero irregular: su radio cambia con el angulo)
+    wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 < (1 + 0.07 * np.sin(3 * th + 1.3) + 0.04 * np.sin(5 * th + 0.4)) ** 2
 GROUND = F.tiled(lawn(muted=True))
 # el agua de B/N del kit, en los azules de MGS (orilla.mgs_water): el rio y los arroyos, con su corriente (hacia el este y hacia el sur: se ve
 # correr); la poza y las termas, la del mar
@@ -77,6 +79,10 @@ def water_tile(c):
     if FALL[0] - 2 <= x <= FALL[1] + 2 and y < RIVER - 2: return CUR_S        # (los arroyos, bajando)
     return CUR_E                                                              # (el rio)
 WATER = water(F, wet_px, GROUND, wet=lambda t: t * [0.58, 0.55, 0.5] + [16, 12, 8], tile=water_tile)   # (lo mojado de la orilla: barro)
+# las termas se pisan: el agua del mar, aparte y sin bloquear (Puddle: Snake se mete, con el agua por el pecho; MGHotSpring)
+HOT = kit_water("Sea without shore", "Terma MGS")
+SPRING_WATER = {c for c in WATER if c[1] >= RIVER + 4}
+F.autos.update({c: (HOT, (0, 0, 16)) for c in SPRING_WATER}); WATER -= SPRING_WATER
 # la cascada: la de cueva de Anil, animada, por encima de la cara del acantilado (por sus huecos, la roca de detras)
 ANIL = "referencias/anil/Pokemon Anil v4.14/Graphics/Autotiles/"
 CASCADE = "Bosque cascada"; Image.open(ANIL + "catarataCueva.png").save(OUT + CASCADE + ".png")

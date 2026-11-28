@@ -171,7 +171,8 @@ module MGRipple
     (@spr = ripple_sprite; @w = @spr.bitmap.height) if !@spr || @spr.disposed?
     k = (System.uptime / FRAME).to_i % (@spr.bitmap.width / @w)
     @spr.src_rect.set(k * @w, 0, @w, @w)
-    @spr.x = ch.screen_x; @spr.y = ch.screen_y; @spr.z = ch.screen_z + 1
+    @spr.x = ch.screen_x; @spr.y = ch.screen_y - [ch.bush_depth - MGPuddles::WATER_DEPTH, 0].max; @spr.z = ch.screen_z + 1   # (en agua mas honda, a su
+    #                                                                     nivel: las termas)
   end
 
   def dispose = (@spr&.dispose; @spr = nil)
