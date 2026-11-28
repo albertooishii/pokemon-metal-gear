@@ -1091,6 +1091,11 @@ module MGPause
 
   # Objetivo segun el mapa (se ampliara con la historia)
   def objective
+    if $game_switches[MGEscape::SW_CLEARED] && !$game_self_switches[[96, 40, "A"]]   # (posjuego: Otacon, en su laboratorio; tools/lab_events.rb)
+      return $game_switches[198] ? _INTL("El Dr. Emmerich ha vuelto a su laboratorio, en el B2 del almacén de cabezas nucleares, a por sus cosas. Dice que quiere enseñarle algo.") :
+                                   _INTL("El Dr. Emmerich sigue en su laboratorio, en el B2 del almacén de cabezas nucleares. Vaya a por él, Snake.")
+    end
+    return _INTL("La misión ha terminado. Explore Shadow Moses a su aire: con «Pedir recogida» le llevamos a cualquier zona por la que ya haya pasado.") if $game_switches[MGEscape::SW_CLEARED]
     case $game_map.map_id
     when 76 then _INTL("Snake, use el ascensor del fondo del muelle para subir a la superficie. Y que nadie le vea.")
     when 90 then _INTL("Parece ser que el lugar está protegido por sensores infrarrojos. Tendrá que sortear de algún modo los rayos.")   # (MGS1)
@@ -1565,6 +1570,12 @@ module MGFulton
      "Campbell: Cuando quiera ir a otra zona de la isla, llámeme y elija «Pedir recogida». Le dejaremos en cualquier zona por la que ya haya pasado.",
      "Snake: ¿Un globo? Espero que aguante mi peso...",
      "Campbell: Aguanta hasta un tanque, Snake. Suerte."].each { |l| pbMessage(_INTL(l)) }
+    (if $game_switches[198]                                              # (y Otacon, en su laboratorio: tools/lab_events.rb, el posjuego)
+       ["Campbell: Por cierto, el Dr. Emmerich ha vuelto a su laboratorio, en el B2 del almacén, a por sus cosas. Dice que quiere enseñarle algo."]
+     else
+       ["Campbell: Y otra cosa: el Dr. Emmerich sigue en su laboratorio, en el B2 del almacén. Le prometí que le sacaríamos de ahí...",
+        "Snake: Déjelo en mis manos, Coronel."]
+     end).each { |l| pbMessage(_INTL(l)) }
     MGCodec.close
   end
 end

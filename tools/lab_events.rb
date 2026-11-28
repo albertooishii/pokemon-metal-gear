@@ -27,7 +27,40 @@ def lab_events
   LP["items"]["ammo"].each_with_index { |(x, y), k| ev[11 + k] = item_ball(11 + k, x, y, ":POKEBALL", 2) }   # municion
   LP["lockers"].each_with_index { |(x, y), k| ev[LOCKERS_EV[k]] = locker_event(LOCKERS_EV[k], x, y) }   # las dos taquillas (Hal, en la de la derecha)
   lab_ninja_scene(ev)
+  lab_otacon_vr(ev)
   ev
+end
+
+# Posjuego (el autor): Otacon, en su laboratorio, junto a sus monitores. Con el final de Meryl se quedo en la base y Snake va a rescatarle:
+# esperando, se entretuvo montando el simulador de VR; con el de Otacon, ha vuelto a por sus cosas y se lo ensena. A: ya hablado (MGPause
+# deja de dar el aviso). Las VR Missions, aun sin hacer (docs/ideas.md)
+SW_GAME_CLEARED, SW_OTACON_END = 264, 198                                # (el juego, completado; 198: Snake se rindio en la tortura: el final
+LAB_OTA_VR = 40                                                         #   de Otacon)
+def lab_otacon_vr(ev)
+  cx, cy = LP["chair"]
+  vr = [
+    "Otacon: Con los datos de combate de la Liga que guardaba el ordenador de DARPA he montado un simulador de realidad virtual: las VR Missions.",
+    "Otacon: Ahí dentro podrás enfrentarte a los mejores entrenadores de la historia... cuando lo termine. Aún le falta un poco."]
+  ev[LAB_OTA_VR] = event(LAB_OTA_VR, "Otacon", cx - 1, cy + 1, [page, page(graphic: "otacon", dir: 2, switch: SW_GAME_CLEARED, list: cmds {
+    if_else("!$game_self_switches[[#{LAB}, #{LAB_OTA_VR}, 'A']]", proc {
+      script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"
+      if_else("$game_switches[#{SW_OTACON_END}]", proc {
+        say "Otacon: ¡Snake! Ahora que todo está a salvo, he vuelto a por mis cosas."
+        say "Otacon: Y a terminar algo que dejé a medias... Mira esto."
+        vr.each { |l| say l }
+        say "Snake: ¿Un simulador? ¿Para qué?"
+        say "Otacon: Para que no pierdas la forma ahora que se ha acabado todo. Vuelve cuando quieras, Snake: te avisaré cuando esté listo."
+      }, proc {
+        say "Otacon: ¡Snake! ¡Has venido! Sabía que no te olvidarías de mí..."
+        say "Snake: El Coronel me dijo que seguías aquí. ¿Estás bien?"
+        say "Otacon: Sí... Con la base vacía, nadie vino a por mí. Y, para no volverme loco esperando, me puse a trabajar."
+        vr.each { |l| say l }
+        say "Snake: Así que te has estado entreteniendo mientras venía a rescatarte."
+        say "Otacon: ¡Eh! Alguien tenía que hacer algo útil... Vuelve cuando quieras, Snake. Estaré aquí, terminándolo."
+      })
+      self_switch "A", true
+    }, proc { say "Otacon: El simulador de VR aún no está listo. ¡Vuelve más adelante, Snake!" })
+  })])
 end
 
 # El Ninja (MGS1, cap. 9): al entrar Snake, el Ninja, con el camuflaje optico, se acerca a Hal, tirado en el suelo junto a la taquilla
