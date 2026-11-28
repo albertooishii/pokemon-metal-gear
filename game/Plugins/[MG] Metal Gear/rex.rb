@@ -380,7 +380,10 @@ module MGRex
     MGLab.tween(0.8) { |k| e.y_offset = -(h * k * k).round }
     MGScene.hide(MEWTWO); e.y_offset = 0
   end
-  def join_mew = (MGParty.add(mew); @mew = nil)                     # (con su traje y su equipo: la pantalla de siempre, al equipo o a la caja)
+  def join_mew                                                         # (con su traje y su equipo: la pantalla de siempre, al equipo o a la caja;
+    return (MGLab.teleport($game_map.events[MEW]); @mew = nil) if MGRexReplay.active?   #   repitiendo el final, ya es tuyo: se va como vino)
+    MGParty.add(mew); @mew = nil
+  end
 
   def say(battle, text) = battle.pbDisplayPaused(text)
 
@@ -397,4 +400,41 @@ class Scene_Map
     __mg_rex_scars_update_spritesets(*args)
     MGRex.update_scars; MGRex.update_leg                                 # (las marcas de los cortes sobre REX; su pata, levantada)
   end
+end
+
+#===============================================================================
+# Posjuego (el autor): al llegar con el Fulton al hangar de REX, el Coronel ofrece repetir el final como la primera vez: la subida de REX,
+# Gray Fox, el combate, Liquid sobre REX, la huida en jeep, el choque, el trineo y los creditos (al acabar, de vuelta al posjuego). Se deja
+# todo como al llegar REX al hangar (sus interruptores y los de los mapas del hangar, el tunel y la salida) y sin el posjuego hasta los
+# creditos; Mew pelea, pero no se une otra vez (MGRex.join_mew)
+#===============================================================================
+module MGRexReplay
+  HANGAR, MAPS = 130, [130, 132, 133]                                   # (el hangar de REX, el tunel de la huida y la salida)
+  SW_ARRIVED = 260                                                      # (REX llega al hangar: su escena, tools/hangar_rex.rb)
+  RESET = [259, 261, 262, 265, 266, 270, 271, 272]                      # (la salida del hangar, REX y Liquid vencidos, la huida, FoxDie, el choque
+  #                                                                       y Meryl esperando)
+  module_function
+  def active? = !!$PokemonGlobal&.mg_rex_replay
+  def offer
+    return if $game_map.map_id != HANGAR || !$game_switches[MGEscape::SW_CLEARED] || active?
+    MGCodec.call(:campbell, "140.85")
+    pbMessage(_INTL("Campbell: Snake, está en el hangar de Metal Gear REX..."))
+    yes = pbConfirmMessage(_INTL("Campbell: ¿Quiere volver a vivir el final de la misión? Desde REX hasta la huida, como la primera vez."))
+    pbMessage(yes ? _INTL("Campbell: Entendido. Buena suerte, Snake.") : _INTL("Campbell: Como quiera. Si cambia de opinión, pida que le traigamos aquí."))
+    MGCodec.close
+    start if yes
+  end
+  def start
+    $PokemonGlobal.mg_rex_replay = true
+    RESET.each { |s| $game_switches[s] = false }
+    $game_switches[MGEscape::SW_CLEARED] = false                        # (como la primera vez: sin el posjuego hasta los creditos)
+    data = $game_self_switches.instance_variable_get(:@data)
+    data.keys.each { |k| data.delete(k) if MAPS.include?(k[0]) }
+    $game_player.moveto(16, 18); $game_player.turn_up                   # (donde llega con REX, como desde la base)
+    $game_switches[SW_ARRIVED] = true; $game_map.need_refresh = true
+  end
+  def finish = ($PokemonGlobal.mg_rex_replay = nil)                     # (al acabar los creditos: MGCredits.play)
+end
+class PokemonGlobalMetadata
+  attr_accessor :mg_rex_replay
 end

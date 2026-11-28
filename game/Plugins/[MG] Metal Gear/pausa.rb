@@ -1552,6 +1552,7 @@ module MGFulton
     c.visible = false; y0 = b.y
     run(0.5) { |k| b.y = y0 - (k * k * 220).round; b.opacity = 255 * (1 - k) }   # el globo, suelto, se va
     [b, c].each { |s| s.bitmap.dispose if s == c; s.dispose }
+    MGRexReplay.offer                                                   # (en el hangar de REX: el Coronel ofrece repetir el final; rex.rb)
   end
   def update
     return if $game_temp.player_transferring || !$scene.is_a?(Scene_Map) || $game_temp.message_window_showing

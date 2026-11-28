@@ -706,7 +706,7 @@ module MGCredits
     MGSled.clear if over                                               # (el trineo, ya en negro)
     pbBGMFade(1.0)
     ocelot_call(vp)
-    $game_switches[MGEscape::SW_CLEARED] = true
+    $game_switches[MGEscape::SW_CLEARED] = true; MGRexReplay.finish   # (y, si se repetia el final, de vuelta al posjuego: rex.rb)
     $player.heal_party
     bmp.dispose; txt.dispose; bg.bitmap.dispose; bg.dispose; vp.dispose
   end
