@@ -50,7 +50,7 @@ def water_frame(tiles, W, H, k=0):
         m = part[..., 3] > 0; img[m] = part[m]
     return img
 
-def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None):
+def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None, pad=3):
     W, H, AW, AH = F.W, F.H, F.AW, F.AH
     def cmask(cs):
         m = np.zeros((AH, AW), bool)
@@ -62,8 +62,8 @@ def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.7
     land_c = cmask(set(cells(0, 0, W - 1, H - 1)) - SEA)
     wob = np.tile(periodic(128, 61, ((5, 1.0), (2, 0.3))), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
     wob2 = np.tile(periodic(128, 62, ((7, 1.0),)), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
-    land = ~wet_px | land_c | (ndimage.distance_transform_edt(~land_c) <= 3)    # (siempre 3 px de suelo: el borde del autotile, tapado)
-    land = ndimage.binary_opening(land, np.ones((3, 3), bool)) | land_c | (ndimage.distance_transform_edt(~land_c) <= 3)
+    land = ~wet_px | land_c | (ndimage.distance_transform_edt(~land_c) <= pad)  # (siempre pad px de suelo: el borde del autotile, tapado;
+    land = ndimage.binary_opening(land, np.ones((3, 3), bool)) | land_c | (ndimage.distance_transform_edt(~land_c) <= pad)   #  0, sin borde)
     d_sea = ndimage.distance_transform_edt(~land); d_land = ndimage.distance_transform_edt(land)
     d2 = d_sea + wob2 * 10
     over = np.zeros((AH, AW, 4), np.uint8)
@@ -81,3 +81,18 @@ def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.7
     band(sea & (d2 > 84), "#0c2430", 110)
     F.obj.alpha_composite(Image.fromarray(np.where(cmask(SEA)[..., None], over, 0).astype(np.uint8), "RGBA"))
     return SEA
+
+def bridge(R, X0, X1, Y0, Y1, snow=False):
+    """un puente de madera de norte a sur sobre el agua (px de arte, R de Floor): tablas de lado a lado (con su veta y las juntas en sombra),
+    sus largueros con luz arriba a los dos lados y su sombra en el agua; snow: con nieve en los largueros y en los cantos de las tablas"""
+    R(X0 - 2, Y0 + 6, X1 + 4, Y1 + 2, (10, 20, 30, 90))                             # (su sombra en el agua)
+    for yy in range(Y0, Y1, 6):
+        R(X0, yy, X1, yy + 5, "#8a6f4e"); R(X0, yy, X1, yy + 1, "#a88b64"); R(X0, yy + 5, X1, yy + 6, "#4e3d2a")
+        for xx in range(X0 + 7 + (yy // 6 % 2) * 9, X1 - 4, 18): R(xx, yy + 2, xx + 5, yy + 3, "#765d40")
+    for xx in (X0 - 3, X1 - 3):
+        R(xx, Y0 - 2, xx + 6, Y1 + 2, "#5e4a33"); R(xx, Y0 - 2, xx + 6, Y0, "#b49670"); R(xx + 1, Y0, xx + 2, Y1 + 2, "#9c7f59")
+        for yy in range(Y0 + 4, Y1, 24): R(xx - 1, yy, xx + 7, yy + 3, "#3e3022")
+    if snow:
+        for xx in (X0 - 3, X1 - 3): R(xx, Y0 - 3, xx + 6, Y0 - 1, "#eef3f9"); R(xx + 1, Y0 - 1, xx + 6, Y0, "#cfd9e7")
+        for yy in range(Y0, Y1, 6):
+            for xx in range(X0 + 2 + (yy * 7) % 11, X1 - 3, 13): R(xx, yy, xx + 4 + (yy // 6) % 3, yy + 1, "#e3eaf3")

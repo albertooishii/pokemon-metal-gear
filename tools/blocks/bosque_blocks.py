@@ -17,7 +17,7 @@ from nieve import tall_grass, kit_sprite, evo_rocks, evo_shrine, flower_autotile
 from paintlib import rng
 from bw_cave import desat
 from bosque import mute, cut, lawn, trees
-from orilla import water, water_frame, mgs_water, kit_water
+from orilla import water, water_frame, mgs_water, kit_water, bridge
 
 W, H = 76, 64
 MX, MY = 8, 6                                                                   # (el decorado de los lados y de arriba, que no se pisa)
@@ -99,13 +99,7 @@ F.autos_top = {c: (CASCADE, (15, 0, 0)) for c in cells(FALL[0], TOP - 4, FALL[1]
 # tablas de madera de lado a lado (con su veta y las juntas en sombra), sus largueros con luz arriba a los dos lados y su sombra en el agua
 BY0 = int(rc[:, BRIDGE[0] * A:(BRIDGE[1] + 1) * A].min() - 30) // A; BY1 = int(rc[:, BRIDGE[0] * A:(BRIDGE[1] + 1) * A].max() + 30) // A   # (las filas del rio bajo el puente)
 X0, X1, Y0, Y1 = BRIDGE[0] * A, (BRIDGE[1] + 1) * A, BY0 * A - 4, (BY1 + 1) * A + 4
-R(X0 - 2, Y0 + 6, X1 + 4, Y1 + 2, (10, 20, 30, 90))                             # (su sombra en el agua)
-for yy in range(Y0, Y1, 6):
-    R(X0, yy, X1, yy + 5, "#8a6f4e"); R(X0, yy, X1, yy + 1, "#a88b64"); R(X0, yy + 5, X1, yy + 6, "#4e3d2a")
-    for xx in range(X0 + 7 + (yy // 6 % 2) * 9, X1 - 4, 18): R(xx, yy + 2, xx + 5, yy + 3, "#765d40")
-for xx in (X0 - 3, X1 - 3):
-    R(xx, Y0 - 2, xx + 6, Y1 + 2, "#5e4a33"); R(xx, Y0 - 2, xx + 6, Y0, "#b49670"); R(xx + 1, Y0, xx + 2, Y1 + 2, "#9c7f59")
-    for yy in range(Y0 + 4, Y1, 24): R(xx - 1, yy, xx + 7, yy + 3, "#3e3022")
+bridge(R, X0, X1, Y0, Y1)
 
 # =============================== LAS TERMAS, LAS ROCAS Y LAS FLORES ===============================
 BIG = kit_sprite((128, 6300, 192, 6368), BASALT)            # (la roca del kit, en el basalto)

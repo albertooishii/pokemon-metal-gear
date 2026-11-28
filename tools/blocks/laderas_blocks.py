@@ -1,35 +1,37 @@
 #!/usr/bin/env python3
-"""Isla Akun, piso 4: las laderas altas (posjuego, isla de Mewtwo; docs/isla_mewtwo.md; boceto aprobado work/planos/laderas_plano.py ->
-laderas_mask.txt, 54x58 con los margenes de pinos y riscos), con las piezas de los exteriores nevados:
-  - la nieve (nieve.SNOW) y, arriba, la explanada del jefe de la unidad, de nieve pisada
-  - los riscos (acantilado.cliff_walls, los acantilados nevados del Canon, en la roca de MGS): el de la cima, cruzado por su camino; el de la
-    gruta de hielo (su boca, cerrada) y, abajo, el de la boca de los tuneles, que se rodea (sus bocas, acantilado.anil_cave)
-  - las tres cornisas: las lomas de nieve que se bajan saltando (nieve.drift, las del Canon y el campo nevado), con sus pasos para subir
-  - los pinos nevados de los bordes (pino.pine), la hierba alta nevada (nieve.snow_grass) y el hielo (el de la Cueva Glaciada de Anil)
-  - el campamento de avanzada de la unidad del Presidente: sus carpas (carpa.med_tent, con nieve y sin la cruz), sus cajas de madera y sus
-    bidones, como el de la costa
+"""Isla Akun, piso 4: las laderas altas (posjuego, isla de Mewtwo; docs/isla_mewtwo.md), rehechas en grande (el autor, 28-nov-2026: como el
+bosque, con muchos mas detalles y un sitio reservado para la Roca Hielo; boceto aprobado work/planos/laderas_plano.py -> laderas_mask.txt,
+76x64 con los margenes). Cuatro alturas separadas por cornisas que se bajan saltando (y se suben por sus pasos), de abajo arriba:
+  1. la llegada, delante de la boca de los tuneles en su risco; la poza tibia de las fumarolas (el volcan: por eso su arroyo no se hiela),
+     con su vapor, y el arroyo con su puente de madera; hierba nevada
+  2. el santuario de la Roca Hielo: un claro entre pinos, con la roca en medio de su corro de flores heladas (nieve.evo_shrine); la placa de
+     hielo; el campamento de la unidad del Presidente: tres carpas, cajas, un bidon, la fogata apagada, el generador y la antena de radio
+  3. el lago helado con su puzle (rocas nevadas y un objeto) y la cascada helada que cae a el del risco; un bosquete; la gruta de hielo en
+     su risco, con sus cristales de hielo delante
+  4. la explanada del jefe de la unidad y el camino a la cima
+Piezas: nieve.py (la nieve, las cornisas, las rocas, la hierba nevada), acantilado.cliff_walls (los riscos, como en el Canon) y anil_cave
+(sus bocas), pino.pine, carpa.med_tent, Room.wood_crates, orilla (el agua de B/N en los azules de MGS y el puente) y el hielo y los
+cristales de la Cueva Glaciada de Anil.
 Salida en work/blocks/: tileset, laderas_blocks.json, laderas_points.json y la vista previa (work/capturas/laderas_mapa.png).
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/laderas_blocks.py"""
-import sys, json
+import sys, json, random
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 from sotano import Floor, A, OUT, cells
-from nieve import SNOW, periodic, snow_grass, MGS_ROCK, snow_ledge, ground_shadow, drum, hexc
+from nieve import (SNOW, periodic, snow_grass, MGS_ROCK, snow_ledge, ground_shadow, drum, hexc, kit_sprite, evo_rocks, evo_shrine,
+                   flower_autotile, autos_top_frame)
 from acantilado import cliff_walls, anil_cave
 from pino import pine
 from carpa import med_tent
 from hangar_rooms import Room
+from orilla import water, water_frame, mgs_water, kit_water, bridge
 import bw_cave
 
-MASK = [list(l) for l in open("work/planos/laderas_mask.txt").read().split("\n") if l]
+MASK = [l for l in open("work/planos/laderas_mask.txt").read().split("\n") if l]
 H, W = len(MASK), len(MASK[0])
 MX, MY = 8, 6
-# sobre el boceto: el pie de los riscos de arriba no es recto (salientes de una fila sobre la explanada)
-for x0, x1 in ((10, 14), (19, 22), (30, 33)):
-    for x in range(x0, x1 + 1): MASK[6][x] = "R"
-MASK = ["".join(l) for l in MASK]
 K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "p"
 cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
 F = Floor(W, H); R = F.R; C = F.C
@@ -38,18 +40,21 @@ def cmask(cs):
     m = np.zeros((AH, AW), bool)
     for x, y in cs: m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
     return m
+def tone(L, stops):                                                             # (una luz 0..1 a los colores stops, mezclando)
+    st = np.array([hexc(h) for h in stops], float); q = np.clip(L, 0, 1) * (len(st) - 1); i = np.minimum(q.astype(int), len(st) - 2)
+    f = (q - i)[..., None]; return st[i] * (1 - f) + st[i + 1] * f
+ICE_TONES = ("#3d5f7a", "#6f97b3", "#a7cbe0", "#dcf0f8", "#ffffff")              # (el hielo: la Roca Hielo, la cascada, los cristales)
 F.paint(cells(0, 0, W - 1, H - 1), SNOW)
 
 # =============================== LOS RISCOS ===============================
-# lo alto (los riscos) y lo bajo (todo lo demas: la ladera, el camino y los pinos); sus bordes en curva, sin escalones, como en el Canon
-WALKISH = cells_of(".ceLhitklf")
-low = cmask(cells_of(".ceLhitkplf"))
+# lo alto (los riscos, la cascada y las bocas) y lo bajo (todo lo demas); sus bordes en curva, sin escalones, como en el Canon
+WALKISH = cells_of(".ceLhixsfr=")
+low = cmask({(x, y) for y in range(H) for x in range(W) if K(x, y) not in "Rbgw"})
 nz = np.tile(periodic(64, 43, ((3, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :AW]
 valley = (ndimage.gaussian_filter(low.astype(float), 7.0) + (nz - 0.5) * 0.08 > 0.5) | cmask(WALKISH)
 G = F.G.copy()
 face, side = cliff_walls(G, valley, MGS_ROCK, seed=74)
-# las bocas, en la cara de su risco: la de los tuneles (abajo) y la de la gruta de hielo (cerrada); 4 de ancho, con el suelo de delante
-def mouth(key):
+def mouth(key):                                                                 # (una boca en la cara de su risco: 4 de ancho, con el suelo delante)
     cs = sorted(cells_of(key)); x0 = cs[0][0] - (2 - (cs[-1][0] - cs[0][0] + 1) // 2); ty = max(y for _, y in cs) + 1
     anil_cave(G, x0, ty, MGS_ROCK); return x0, ty
 TUNNEL = mouth("b"); GROTTO = mouth("g")
@@ -60,7 +65,40 @@ ex = ndimage.gaussian_filter(cmask(cells_of("e")).astype(float), 5.0)
 k = (np.clip((ex - 0.25) / 0.5, 0, 1) * 0.32)[..., None]
 F.G[:] = (F.G * (1 - k) + np.array(hexc("#aeb8c8")) * k).astype(np.uint8)
 
-# =============================== EL HIELO (el de la Cueva Glaciada de Anil): la placa pequena y el lago ===============================
+# =============================== LA CASCADA HELADA ===============================
+# el arroyo de lo alto del risco, helado, baja hasta su cara y cae por ella al lago: una cinta de hielo con su canto de nieve arriba y, por la
+# cara, el hielo en chorros (cada uno con su luz a la izquierda), mas claro arriba, con sus carambanos al pie y un monton de hielo en el lago
+FX0, FX1 = 21 * A - 2, 24 * A + 2
+FALL_BOT = {}
+q = np.random.default_rng(81)
+jets = np.cumsum(q.integers(4, 8, 20)) + FX0                                    # (los chorros: anchos distintos)
+RCX = (FX0 + FX1) / 2
+for X in range(FX0, FX1):
+    ys = np.where(face[:, X])[0]
+    if not len(ys): continue
+    ftop, fbot = int(ys.min()), int(ys.max())
+    e = min(X - FX0, FX1 - 1 - X)                                               # (lo lejos del borde)
+    j0 = jets[jets <= X].max() if (jets <= X).any() else FX0; j1 = jets[jets > X].min() if (jets > X).any() else FX1
+    u = (X - j0) / max(1, j1 - j0)                                              # (dentro de su chorro: 0 su lado izquierdo, 1 el derecho)
+    bot = fbot + 5 + (2 if 0.3 < u < 0.7 else 0)
+    FALL_BOT[X] = bot
+    for Y in range(0, bot + 1):
+        if Y < ftop:                                                            # lo alto: la cinta helada del arroyo, ondulada, con su nieve
+            c_ = RCX + 7 * np.sin(Y / 19.0) + 3 * np.sin(Y / 7.0 + 1); hw = 15 + 3 * np.sin(Y / 11.0) + min(6, (Y - ftop + 30) / 5 if Y > ftop - 30 else 0)
+            d_ = hw - abs(X - c_)
+            if d_ < 0: continue
+            if d_ < 2: F.G[Y, X] = hexc("#ffffff" if d_ < 1 else "#cfd9e7"); continue   # (su canto de nieve)
+            L = 0.62 + 0.08 * np.sin(Y / 9 + X / 5) + (0.2 if d_ < 4 and X > c_ else 0) - (0.22 if d_ < 4 and X < c_ else 0)
+        else:
+            L = 0.78 - 0.28 * u + (0.12 if u < 0.2 else 0) - 0.25 * (Y - ftop) / max(1, bot - ftop)
+            if e < 2: L = 0.12 if e == 0 else 0.3                               # (su contorno, en un azul oscuro: nada negro)
+        F.G[Y, X] = tone(np.array(L), ICE_TONES).astype(np.uint8)
+    if e >= 2 and (X * 5) % 7 == 0: F.G[max(0, ftop - 2):ftop + 1, X] = hexc("#ffffff")   # (el canto de arriba, con su brillo)
+for X in range(FX0 + 3, FX1 - 3, 3):                                            # (destellos por la cara)
+    Y = int(min(FALL_BOT.get(X, 0) - 8, max(0, np.where(face[:, X])[0].min() if face[:, X].any() else 0) + (X * 13) % 30))
+    if Y > 0: F.G[Y:Y + 2, X] = hexc("#f4fbfd")
+
+# =============================== EL HIELO (el de la Cueva Glaciada de Anil): la placa y el lago ===============================
 ICE = cells_of("il")
 ICE_B = [[2320, 2321, 2322], [2328, 2329, 2330], [2336, 2337, 2338]]
 ICE_IN = {"se": 2323, "sw": 2324, "ne": 2331, "nw": 2332}
@@ -68,10 +106,69 @@ img = Image.fromarray(F.G).convert("RGBA")
 for x, y in ICE: img.alpha_composite(bw_cave.blob(ICE, ICE_B, ICE_IN, x, y), (x * A, y * A))
 g = np.asarray(img.convert("RGB")).astype(float); im_ = cmask(ICE); L = g @ [0.3, 0.59, 0.11]
 rim = im_ & (L < 150)                                                           # (su borde de roca, el verde de la cueva: a la roca de MGS)
-st = np.array([hexc(h) for h in MGS_ROCK], float); q = np.clip((L - 30) / 120, 0, 1) * (len(st) - 1)
-i = np.minimum(q.astype(int), len(st) - 2); f = (q - i)[..., None]; g[rim] = (st[i] * (1 - f) + st[i + 1] * f)[rim]
+st = np.array([hexc(h) for h in MGS_ROCK], float); qq = np.clip((L - 30) / 120, 0, 1) * (len(st) - 1)
+i = np.minimum(qq.astype(int), len(st) - 2); f = (qq - i)[..., None]; g[rim] = (st[i] * (1 - f) + st[i + 1] * f)[rim]
 F.G[:] = g.astype(np.uint8)
 F.ice |= ICE
+
+# =============================== LA POZA TIBIA Y SU ARROYO ===============================
+# el agua de B/N en los azules de MGS (orilla): la poza, la del mar; el arroyo, con su corriente (al oeste, de la poza, y al sur, al
+# bosque de abajo: se ve correr); su orilla, nieve mojada con un canto de escarcha. Bajo el puente, el arroyo sigue
+SEA_T, _, _, CUR_S = mgs_water()
+WEST = kit_water("Water current east", "Corriente MGS oeste")                   # (la corriente al este, con sus fotogramas al reves)
+wa = np.asarray(Image.open(OUT + WEST + ".png")); n_ = wa.shape[1] // 32
+Image.fromarray(np.concatenate([wa[:, k_ * 32:(k_ + 1) * 32] for k_ in reversed(range(n_))], 1)).save(OUT + WEST + ".png")
+yy, xx = np.mgrid[0:AH, 0:AW]
+PCX, PCY, PRX, PRY = 61.4 * A, 47.6 * A, 52.0, 34.0                             # la poza: redondeada pero irregular (su radio cambia con el angulo)
+th = np.arctan2((yy - PCY) / PRY, (xx - PCX) / PRX)
+wet_px = ((xx - PCX) / PRX) ** 2 + ((yy - PCY) / PRY) ** 2 < (1 + 0.08 * np.sin(3 * th + 0.7) + 0.05 * np.sin(5 * th + 2.1)) ** 2
+CTRL = [(58.6, 49.4), (55.5, 50.3), (52.0, 50.9), (48.0, 50.7), (45.5, 51.0), (43.4, 52.3), (42.4, 54.4), (42.9, 56.6), (42.2, 59.5)]   # el arroyo
+def spline(pts, n=40):                                                          # (Catmull-Rom por los puntos: su curva, en px de arte)
+    P = np.array([pts[0]] + pts + [pts[-1]], float) * A; out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1:i + 3]
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    return np.array(out)
+for k_, (sx, sy) in enumerate(spline(CTRL)):
+    r_ = 15.0 + 2.5 * np.sin(k_ / 23.0) + 1.5 * np.sin(k_ / 9.0 + 1)            # (su ancho, cambiando poco a poco)
+    x0_, y0_ = int(sx - r_ - 1), int(sy - r_ - 1)
+    sub = (xx[y0_:y0_ + int(2 * r_) + 3, x0_:x0_ + int(2 * r_) + 3] - sx) ** 2 + (yy[y0_:y0_ + int(2 * r_) + 3, x0_:x0_ + int(2 * r_) + 3] - sy) ** 2 < r_ * r_
+    wet_px[y0_:y0_ + sub.shape[0], x0_:x0_ + sub.shape[1]] |= sub
+wet_px[(H - MY + 2) * A:] = wet_px[(H - MY + 2) * A:] & False                     # (sale bajo los pinos de abajo)
+for y in range(H - MY + 2, H): wet_px[y * A:(y + 1) * A] = wet_px[(H - MY + 1) * A:(H - MY + 2) * A]
+def water_tile(c):
+    x, y = c
+    if ((x + 0.5 - PCX / A) / (PRX / A + 0.8)) ** 2 + ((y + 0.5 - PCY / A) / (PRY / A + 0.8)) ** 2 < 1: return SEA_T   # (la poza)
+    return CUR_S if y >= 52 else WEST
+WATER = water(F, wet_px, F.G.copy(), wet=lambda t: t * [0.82, 0.86, 0.92], foam=("#eef5fa", "#c4dbe8"), tile=water_tile, pad=0)   # (sin
+#   borde en el agua sin orilla del kit: la orilla sigue la curva, sin escalones)
+BRX = (47, 48)                                                                  # el puente: de orilla a orilla, donde el arroyo va al oeste
+cols = wet_px[:, BRX[0] * A:(BRX[1] + 1) * A].any(1); wy = np.where(cols & (np.arange(AH) > 45 * A) & (np.arange(AH) < 53 * A))[0]
+BY0, BY1 = int(wy.min()) - 7, int(wy.max()) + 7
+bridge(R, BRX[0] * A, (BRX[1] + 1) * A, BY0, BY1, snow=True)
+BRIDGE = sorted(cells(BRX[0], BY0 // A, BRX[1], (BY1 - 1) // A))
+for x, y in BRIDGE:                                                             # (del puente no se baja al agua por los lados)
+    if (x, y) in WATER:
+        if x == BRX[0]: F.edge_bits[(x, y)] = F.edge_bits.get((x, y), 0) | 2
+        if x == BRX[1]: F.edge_bits[(x, y)] = F.edge_bits.get((x, y), 0) | 4
+
+# =============================== LAS FUMAROLAS ===============================
+# un monticulo de roca volcanica con su boca (de la que sale el vapor: fumarolas.rb) y el azufre alrededor; la nieve, derretida y mojada
+VENTS = [(56, 45), (65, 44), (66, 50), (60, 52)]                                 # (alrededor de la poza)
+for x, y in VENTS:
+    cx, cy = x * A + 8, y * A + 10
+    wetm = ((xx - cx) / 16.0) ** 2 + ((yy - cy + 1) / 9.0) ** 2 < 1                 # (la nieve de alrededor, derretida y mojada)
+    F.G[wetm] = (F.G[wetm] * [0.74, 0.77, 0.83]).astype(np.uint8)
+    ground_shadow(F, [(cx - 11, cy - 3, cx + 11, cy + 6)])
+    for rx_, ry_, w_, h_ in ((-9, -1, 8, 6), (2, -2, 8, 7), (-4, -6, 9, 6)):         # (tres rocas, luz arriba a la izquierda)
+        F.d.ellipse((cx + rx_, cy + ry_, cx + rx_ + w_, cy + ry_ + h_), fill=C("#2f2a2c"))
+        F.d.ellipse((cx + rx_ + 1, cy + ry_, cx + rx_ + w_ - 2, cy + ry_ + h_ - 3), fill=C("#4e4648"))
+        F.d.line((cx + rx_ + 2, cy + ry_ + 1, cx + rx_ + w_ - 4, cy + ry_ + 1), fill=C("#6e6466"))
+    F.d.line((cx - 2, cy - 1, cx + 2, cy + 2), fill=C("#120e0c"), width=2)            # (su grieta, de la que sale el vapor)
+    for dx, dy in ((-6, 3), (3, 4), (4, -3), (-3, -5), (-1, 1), (6, 1)):              # (el azufre)
+        F.d.rectangle((cx + dx, cy + dy, cx + dx + 1, cy + dy), fill=C("#b8a965")); F.d.point((cx + dx, cy + dy - 1), fill=C("#d6cb8a"))
+    F.blocked.add((x, y))
 
 # =============================== LA HIERBA NEVADA Y LAS CORNISAS ===============================
 F.grass.update(snow_grass(cells_of("h"), A))
@@ -84,29 +181,75 @@ for y in sorted({y for _, y in cells_of("L")}):
         LEDGES.append((run[0], run[-1], y)); run = [x]
 for dr in LEDGES: snow_ledge(F, *dr)
 
-# =============================== EL CAMPAMENTO DE AVANZADA ===============================
+# =============================== EL CAMPAMENTO DE LA UNIDAD ===============================
 TENTS = []
-for x0 in sorted({x for x, _ in cells_of("t") if (x - 1, _) not in cells_of("t")}):
-    cs = sorted(c for c in cells_of("t") if x0 <= c[0] <= x0 + 6 and all((xx, c[1]) in cells_of("t") for xx in range(x0, c[0] + 1)))
+tc = cells_of("t")
+for x0 in sorted({x for x, y in tc if (x - 1, y) not in tc}):
+    cs = sorted((c for c in tc if x0 <= c[0] <= x0 + 6 and all((xx, c[1]) in tc for xx in range(x0, c[0] + 1))), key=lambda c: (c[1], c[0]))
     tx0, ty0 = cs[0]; tx1, ty1 = cs[-1]; TENTS.append(((tx0, ty0, tx1 - tx0 + 1, ty1 - ty0 + 1), ((tx0 + tx1) // 2, ty1)))
 for (tx, ty, tw, th), door in TENTS:
     ground_shadow(F, [(tx * A + 2, (ty + th) * A - 4, (tx + tw) * A - 2, (ty + th) * A + 5)])
     med_tent(R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=C(c), width=w), (tx, ty, tw, th), door, snow=True, cross=False)
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
-GROUPS = []                                                                     # (las cajas de cada grupo del boceto, juntas: cada una mide
-for x, y in sorted(cells_of("k"), key=lambda c: (c[1], c[0])):                  #  22 px, mas que una casilla)
-    if GROUPS and GROUPS[-1][1] == y and GROUPS[-1][0] + GROUPS[-1][2] == x: GROUPS[-1][2] += 1
-    else: GROUPS.append([x, y, 1])
-for x, y, n in GROUPS: Room.wood_crates(F, x, y, n, 1, stack=1)                 # (bloquea lo que ocupan)
-DRUMS = [(x + (n * 22 + 11) // A, y) for x, y, n in GROUPS[:1]]                # (un bidon de combustible, junto a las primeras)
+CRATES = [(44, 33, 2), (64, 33, 2), (51, 35, 1)]                                 # (cajas de madera, a los lados de las carpas: cada una mide
+for x, y, n in CRATES: Room.wood_crates(F, x, y, n, 1, stack=1)                  #  22 px, mas que una casilla; bloquea lo que ocupan)
+DRUMS = [(59, 35), (60, 35)]
 ground_shadow(F, [(x * A, (y + 1) * A - 4, (x + 1) * A, (y + 1) * A + 3) for x, y in DRUMS])
 for x, y in DRUMS: drum(F.d, C, x * A + 1, (x + 1) * A - 2, (y + 1) * A - 24, (y + 1) * A - 2); F.blocked.add((x, y)); F.high.add((x, y - 1))
+# la fogata apagada: un corro de piedras con nieve encima, ceniza y tres lenos quemados cruzados; su sombra al suelo
+for x, y in cells_of("o"):
+    cx, cy = x * A + 8, y * A + 8
+    ground_shadow(F, [(cx - 13, cy - 1, cx + 13, cy + 9)])
+    F.d.ellipse((cx - 9, cy - 5, cx + 9, cy + 5), fill=C("#3a3436")); F.d.ellipse((cx - 7, cy - 4, cx + 7, cy + 3), fill=C("#6b6466"))   # la ceniza
+    F.d.ellipse((cx - 4, cy - 2, cx + 3, cy + 1), fill=C("#9a9496"))
+    for a, b, c0, c1 in ((-8, -2, 6, 3), (-6, 3, 6, -4), (-1, -5, 1, 4)):                                          # los lenos quemados
+        F.d.line((cx + a, cy + b, cx + c0, cy + c1), fill=C("#1c1816"), width=3); F.d.line((cx + a, cy + b - 1, cx + c0, cy + c1 - 1), fill=C("#3a302a"), width=1)
+        F.d.rectangle((cx + c0 - 1, cy + c1 - 1, cx + c0, cy + c1), fill=C("#b8b0aa"))                             # (su punta, en ceniza)
+    for k_ in range(12):                                                                                          # las piedras del corro, con nieve
+        t = k_ / 12 * 2 * np.pi; px, py = cx + 11 * np.cos(t), cy + 6.5 * np.sin(t)
+        F.d.ellipse((px - 3, py - 2, px + 3, py + 2), fill=C("#3c4862")); F.d.ellipse((px - 2, py - 2, px + 2, py + 1), fill=C("#7a88a2"))
+        F.d.line((px - 2, py - 2, px + 1, py - 2), fill=C("#eef3f9"))
+    F.blocked.add((x, y))
+# el generador de campana: una caja verde oliva en su bastidor de tubo, con su panel (pilotos y reloj), las lamas del lado, el escape con
+# hollin y nieve en la tapa
+gx0, gy1 = min(x for x, _ in cells_of("G")), max(y for _, y in cells_of("G"))
+X0, X1, Y1 = gx0 * A + 2, (gx0 + 2) * A - 2, (gy1 + 1) * A - 2; FT, TP = Y1 - 13, Y1 - 21     # (el frente, desde FT; la tapa, desde TP)
+ground_shadow(F, [(X0 - 3, Y1 - 5, X1 + 4, Y1 + 4)])
+for k_, yy in enumerate(range(TP, FT)): R(X0, yy, X1, yy + 1, tuple(int(v) for v in np.array(hexc("#9aa070")) * (1 - k_ / 18)) + (255,))
+R(X0, FT, X1, Y1, "#5c6340"); R(X0, FT, X1, FT + 1, "#7d8457"); R(X0, Y1 - 3, X1, Y1, "#454b30")
+R(X0 + 3, FT + 3, X0 + 13, Y1 - 4, "#2f3326"); R(X0 + 4, FT + 4, X0 + 6, FT + 6, "#7ec07a"); R(X0 + 8, FT + 4, X0 + 10, FT + 6, "#d8a948")
+F.d.ellipse((X0 + 4, FT + 7, X0 + 9, Y1 - 5), fill=C("#c9c7b0")); F.d.line((X0 + 6, FT + 9, X0 + 8, FT + 8), fill=C("#3a2e22"))
+for xx in range(X0 + 16, X1 - 3, 3): R(xx, FT + 3, xx + 2, Y1 - 4, "#3f4530"); R(xx, FT + 3, xx + 2, FT + 4, "#7d8457")
+for xx in (X0 - 1, X1 - 1):                                                     # (el bastidor de tubo, en sus esquinas)
+    R(xx, TP - 1, xx + 2, Y1 + 1, "#3b3f40"); R(xx, TP - 1, xx + 1, Y1 + 1, "#6c7274")
+R(X0 - 1, TP - 1, X1 + 1, TP + 1, "#4c5254"); R(X0 - 1, TP - 1, X1 + 1, TP, "#8a9092")
+R(X1 - 8, TP - 9, X1 - 5, TP + 2, "#4a4c4e"); R(X1 - 8, TP - 9, X1 - 7, TP + 2, "#7c8082"); R(X1 - 9, TP - 10, X1 - 4, TP - 8, "#1c1a1a")   # el escape
+F.d.ellipse((X0 + 3, TP - 2, X1 - 12, TP + 4), fill=C("#eef3f9")); F.d.line((X0 + 4, TP + 3, X1 - 13, TP + 3), fill=C("#c3cddb"))           # su nieve
+F.blocked |= {(gx0, gy1), (gx0 + 1, gy1)}; F.pri.update({(gx0, gy1 - 1): 1, (gx0 + 1, gy1 - 1): 1})
+# la antena de radio: el mastil de celosia en su dado de hormigon, con sus vientos y, arriba, el latiguillo y la luz roja (con su halo)
+ax, ay1 = min(x for x, _ in cells_of("a")), max(y for _, y in cells_of("a"))
+cx, BY = ax * A + 8, (ay1 + 1) * A - 4; TOPY = BY - 72
+for gxw in (cx - 34, cx + 26):                                                  # (los vientos, a sus anclajes)
+    F.d.line((cx, TOPY + 14, gxw, BY + 1), fill=(60, 66, 74, 150)); R(gxw - 1, BY, gxw + 2, BY + 2, "#3a414d")
+ground_shadow(F, [(cx - 9, BY - 3, cx + 9, BY + 4)])
+R(cx - 6, BY - 6, cx + 6, BY + 1, "#8a94a2"); R(cx - 6, BY - 8, cx + 6, BY - 6, "#eef3f9"); R(cx - 6, BY - 1, cx + 6, BY + 1, "#5c6676")
+for xx in (cx - 3, cx + 2):
+    R(xx, TOPY, xx + 2, BY - 7, "#4a535f"); R(xx, TOPY, xx + 1, BY - 7, "#8a94a2")
+for yy in range(TOPY + 3, BY - 9, 6):
+    F.d.line((cx - 2, yy, cx + 2, yy + 5), fill=C("#3f4852")); F.d.line((cx + 2, yy, cx - 2, yy + 5), fill=C("#3f4852"))
+R(cx - 5, TOPY + 10, cx + 6, TOPY + 12, "#5c6676"); R(cx - 5, TOPY + 10, cx + 6, TOPY + 11, "#9aa4b2")   # (sus brazos)
+R(cx, TOPY - 16, cx + 1, TOPY, "#3a414d"); R(cx - 1, TOPY - 2, cx + 2, TOPY + 1, "#c43a3a"); R(cx, TOPY - 2, cx + 1, TOPY - 1, "#ff9a8a")   # la luz
+halo = np.zeros((AH, AW), float); yy_, xx_ = np.mgrid[TOPY - 12:TOPY + 10, cx - 11:cx + 12]
+halo[TOPY - 12:TOPY + 10, cx - 11:cx + 12] = np.exp(-((xx_ - cx) ** 2 + (yy_ - TOPY + 1) ** 2) / 30.0) * 110
+F.air.alpha_composite(Image.merge("RGBA", (Image.new("L", (AW, AH), 230), Image.new("L", (AW, AH), 90), Image.new("L", (AW, AH), 80),
+                                           Image.fromarray(halo.astype(np.uint8)))))
+F.blocked.add((ax, ay1))
+for j in range(1, (BY - TOPY + 16) // A + 1): F.pri[(ax, ay1 - j)] = max(F.pri.get((ax, ay1 - j), 0), j)
 
 # =============================== EL LAGO HELADO: su puzle (rocas nevadas y un objeto) ===============================
 # como los de hielo de Pokemon: al pisarlo se resbala hasta chocar con una roca o el objeto, o hasta salir a la nieve. El objeto, en medio
 # del hielo, solo se alcanza encadenando resbaladas (no hace falta para pasar: el lago se rodea). Las rocas, buscadas con una semilla fija:
 # las que piden mas resbaladas, sin atascos (desde todo sitio al que se llega se vuelve a la nieve)
-import random
 LAKE = cells_of("l"); LAND = WALKISH - LAKE - ICE
 DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 def slide(p, d, block):
@@ -118,116 +261,163 @@ def slide(p, d, block):
         return "L" if n in LAND else (x, y)
 ENTRY = [(c, d) for c in sorted(LAKE) for d in DIRS if (c[0] - d[0], c[1] - d[1]) in LAND]
 def solve(block, item):                                                         # (resbaladas hasta junto al objeto; None si no se llega o hay atascos)
-    G = {}
+    G_ = {}
     todo, seen, dist = ["L"], {"L"}, {"L": 0}
     while todo:
         s_ = todo.pop(0)
         nx = [slide(c, d, block) for c, d in ENTRY if c not in block] if s_ == "L" else [slide(s_, d, block) for d in DIRS]
-        G[s_] = nx
+        G_[s_] = nx
         for n in nx:
             if n not in seen: seen.add(n); dist[n] = dist[s_] + 1; todo.append(n)
     back = {"L"}; changed = True                                                # (desde cada sitio, se vuelve a la nieve)
     while changed:
         changed = False
-        for s_, nx in G.items():
+        for s_, nx in G_.items():
             if s_ not in back and any(n in back for n in nx): back.add(s_); changed = True
     if seen - back: return None
     near = [dist[s_] for s_ in seen if s_ != "L" and abs(s_[0] - item[0]) + abs(s_[1] - item[1]) == 1]
     return min(near) if near else None
 # su orilla, de rocas nevadas, con dos huecos por los que se entra (abajo y a la derecha, por donde se llega): asi no se sale a la nieve a
-# cada resbalada (como los de Pokemon, cerrados)
+# cada resbalada (como los de Pokemon, cerrados). Al pie de la cascada, su monton de hielo
 PERIM = {c for c in LAKE if any((c[0] + a, c[1] + b) not in LAKE for a, b in DIRS)}
-bot, right = max(y for _, y in LAKE), max(x for x, _ in LAKE)
-GAPS = {(min(x for x, y in LAKE if y == bot) + 6, bot), (right, min(y for x, y in LAKE if x == right) + 2)}
+lbot, lright = max(y for _, y in LAKE), max(x for x, _ in LAKE)
+GAPS = {(min(x for x, y in LAKE if y == lbot) + 6, lbot), (lright, min(y for x, y in LAKE if x == lright) + 2)}
+FOOT = {c for c in PERIM if FX0 // A <= c[0] <= (FX1 - 1) // A and c[1] == min(y for _, y in LAKE)}
 SHORE = PERIM - GAPS
 inner = sorted(LAKE - PERIM)
 rnd = random.Random(1405); best = (0, None, None)
 for _ in range(40):
-    item = rnd.choice(inner); rocks = set(rnd.sample([c for c in inner if c != item], 7))
+    item = rnd.choice(inner); rocks = set(rnd.sample([c for c in inner if c != item], 9))
     sc = solve(SHORE | rocks | {item}, item) or 0
+    sc = sc if sc <= 10 else 0                                                  # (hasta 10, tambien al empezar)
     for _ in range(300):                                                        # (escalada: mueve una roca si no empeora)
         r_ = rocks.copy(); r_.remove(rnd.choice(sorted(r_))); r_.add(rnd.choice([c for c in inner if c != item and c not in r_]))
         s2 = solve(SHORE | r_ | {item}, item)
         if s2 and sc <= s2 <= 10: rocks, sc = r_, s2                            # (hasta 10: que se pueda, sin eternizarse)
     if sc > best[0]: best = (sc, item, rocks)
 LAKE_MOVES, LAKE_ITEM, LAKE_ROCKS = best
-assert LAKE_MOVES >= 4, f"el puzle del lago es demasiado facil: {LAKE_MOVES} resbaladas"
+assert LAKE_MOVES >= 6, f"el puzle del lago es demasiado facil: {LAKE_MOVES} resbaladas"
 SNOWSMALL = [[1693], [1701]]                                                     # (la roca nevada pequena de la Cueva: su copa y su base)
 def mgs_rock(a):                                                                 # (su roca, de la gris verdosa de la cueva a la de MGS; la nieve, igual)
     a = a.astype(float); L = a[..., :3] @ [0.3, 0.59, 0.11]; rk = (a[..., 3] > 0) & (L < 170)
-    st = np.array([hexc(h) for h in MGS_ROCK], float); q = np.clip((L - 20) / 140, 0, 1) * (len(st) - 1)
-    i = np.minimum(q.astype(int), len(st) - 2); f = (q - i)[..., None]; a[rk, :3] = (st[i] * (1 - f) + st[i + 1] * f)[rk]
+    st = np.array([hexc(h) for h in MGS_ROCK], float); q_ = np.clip((L - 20) / 140, 0, 1) * (len(st) - 1)
+    i = np.minimum(q_.astype(int), len(st) - 2); f = (q_ - i)[..., None]; a[rk, :3] = (st[i] * (1 - f) + st[i + 1] * f)[rk]
     return Image.fromarray(a.astype(np.uint8))
 ROCK_TOP, ROCK_BASE = (mgs_rock(bw_cave.piece(t[0])) for t in SNOWSMALL)
-from nieve import kit_sprite
 BOULDER = kit_sprite((128, 6300, 192, 6368))
 def small_rock(x, y):
     F.obj.alpha_composite(ROCK_TOP, (x * A, (y - 1) * A)); F.pri[(x, y - 1)] = max(F.pri.get((x, y - 1), 0), 1)
     F.obj.alpha_composite(ROCK_BASE, (x * A, y * A))
-def snow_mound(x, y):                                                            # (un montoncito de nieve redondeado: luz arriba, en sombra al pie)
-    X, Y = x * A, (y + 1) * A - 1
+def snow_mound(x, y, ice=False):                                                 # (un montoncito de nieve redondeado: luz arriba, en sombra al pie;
+    X, Y = x * A, (y + 1) * A - 1                                                #  ice: de hielo, el de la cascada)
     for xx in range(X, X + A):
-        u = (xx - X - 7.5) / 8.0; h = int(round(8 * max(0.0, 1 - u * u) ** 0.5 + 0.6 * np.sin(xx * 0.9 + y)))
-        for k in range(h):
-            g = k / max(1, h - 1)                                                 # (0 el pie, 1 arriba)
-            c = "#ffffff" if k == h - 1 else "#eef3f9" if g > 0.6 else "#cfd9e7" if g > 0.3 else "#a7b5ca"
-            F.obj.putpixel((xx, Y - k), hexc(c) + (255,))
-# la orilla, variada (rocas, algun penasco y montoncitos de nieve), de arriba abajo; el puzle, rocas pequenas
+        u = (xx - X - 7.5) / 8.0; h = int(round((10 if ice else 8) * max(0.0, 1 - u * u) ** 0.5 + 0.6 * np.sin(xx * 0.9 + y)))
+        for k_ in range(h):
+            g_ = k_ / max(1, h - 1)                                               # (0 el pie, 1 arriba)
+            c = (("#ffffff", "#dcf0f8", "#a7cbe0", "#6f97b3") if ice else ("#ffffff", "#eef3f9", "#cfd9e7", "#a7b5ca"))[
+                0 if k_ == h - 1 else 1 if g_ > 0.6 else 2 if g_ > 0.3 else 3]
+            F.obj.putpixel((xx, Y - k_), hexc(c) + (255,))
 r2 = random.Random(77); last_big = None
 ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + 1) * A + 2, (y + 1) * A + 3) for x, y in SHORE | LAKE_ROCKS])
 for x, y in sorted(SHORE, key=lambda c: (c[1], c[0])):
-    k = r2.random()
-    if k < 0.18 and (last_big is None or abs(last_big[0] - x) + abs(last_big[1] - y) > 3):
+    k_ = r2.random()
+    if (x, y) in FOOT: snow_mound(x, y, ice=True)
+    elif k_ < 0.18 and (last_big is None or abs(last_big[0] - x) + abs(last_big[1] - y) > 3):
         F.obj.alpha_composite(BOULDER, (x * A + (A - BOULDER.width) // 2, (y + 1) * A - BOULDER.height + 2)); F.high.add((x, y - 1)); last_big = (x, y)
-    elif k < 0.62: small_rock(x, y)
+    elif k_ < 0.62: small_rock(x, y)
     else: snow_mound(x, y)
 for x, y in sorted(LAKE_ROCKS, key=lambda c: c[1]): small_rock(x, y)
 LAKE_ROCKS = LAKE_ROCKS | SHORE
 F.blocked |= LAKE_ROCKS
 
-# =============================== LA FOGATA APAGADA, entre las carpas ===============================
-# un corro de piedras con nieve encima, ceniza y tres lenos quemados cruzados; su sombra al suelo
-for x, y in cells_of("f"):
-    cx, cy = x * A + 8, y * A + 8
-    ground_shadow(F, [(cx - 13, cy - 1, cx + 13, cy + 9)])
-    F.d.ellipse((cx - 9, cy - 5, cx + 9, cy + 5), fill=C("#3a3436")); F.d.ellipse((cx - 7, cy - 4, cx + 7, cy + 3), fill=C("#6b6466"))   # la ceniza
-    F.d.ellipse((cx - 4, cy - 2, cx + 3, cy + 1), fill=C("#9a9496"))
-    for a, b, c0, c1 in ((-8, -2, 6, 3), (-6, 3, 6, -4), (-1, -5, 1, 4)):                                          # los lenos quemados
-        F.d.line((cx + a, cy + b, cx + c0, cy + c1), fill=C("#1c1816"), width=3); F.d.line((cx + a, cy + b - 1, cx + c0, cy + c1 - 1), fill=C("#3a302a"), width=1)
-        F.d.rectangle((cx + c0 - 1, cy + c1 - 1, cx + c0, cy + c1), fill=C("#b8b0aa"))                             # (su punta, en ceniza)
-    for k in range(12):                                                                                           # las piedras del corro, con nieve
-        t = k / 12 * 2 * np.pi; px, py = cx + 11 * np.cos(t), cy + 6.5 * np.sin(t)
-        F.d.ellipse((px - 3, py - 2, px + 3, py + 2), fill=C("#3c4862")); F.d.ellipse((px - 2, py - 2, px + 2, py + 1), fill=C("#7a88a2"))
-        F.d.line((px - 2, py - 2, px + 1, py - 2), fill=C("#eef3f9"))
-    F.blocked.add((x, y))
+# =============================== LOS CRISTALES DE HIELO, delante de la gruta ===============================
+# los cristales de la hoja de cueva de Anil (los turquesa de los tuneles, alli en obsidiana), por su luz, a los azules del hielo
+SHEET = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]
+def ice_crystal(x, y, w, h):
+    a = SHEET[y:y + h, x:x + w].astype(float).copy(); L = a[..., :3] @ [0.3, 0.59, 0.11]; vis = a[..., 3] > 0
+    lo, hi = np.percentile(L[vis], 3), np.percentile(L[vis], 99)
+    a[..., :3] = tone((L - lo) / max(1, hi - lo) * 0.92 + 0.06, ICE_TONES); return Image.fromarray(a.astype(np.uint8))
+CRYSTAL = {"grande": ice_crystal(2 * A, 599 * A, 2 * A, 2 * A), "mediano": ice_crystal(A, 599 * A, A, 2 * A), "pequeno": ice_crystal(0, 600 * A, A, A)}
+CRYSTALS = [("grande", 52, 22), ("mediano", 56, 23), ("pequeno", 54, 24), ("grande", 61, 22), ("pequeno", 59, 21), ("mediano", 64, 21),
+            ("pequeno", 62, 24), ("pequeno", 13, 31), ("pequeno", 21, 37)]   # (y dos pequenos en el santuario, junto a los pinos)
+def put_crystal(kind, x, y):
+    im = CRYSTAL[kind]; w_ = im.width // A
+    ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + w_) * A + 2, (y + 1) * A + 3)])
+    F.obj.alpha_composite(im, (x * A, (y + 1) * A - im.height))
+    F.blocked |= {(x + i, y) for i in range(w_)}
+    for j in range(1, (im.height + A - 1) // A):                                # (lo que sube por encima de su base tapa a quien pasa por detras)
+        for i in range(w_): F.pri[(x + i, y - j)] = max(F.pri.get((x + i, y - j), 0), j)
+for kind, x, y in sorted(CRYSTALS, key=lambda c: c[2]): put_crystal(kind, x, y)
 
-# =============================== LOS PINOS (los bordes) ===============================
+# =============================== EL SANTUARIO DE LA ROCA HIELO ===============================
+# la Roca Hielo (Glaceon y Crabominable; la ficha del mapa, Flags = IceRock) en medio de su claro, con su corro de flores heladas (la flor
+# azul de Anil, por su luz, en los azules del hielo, con escarcha arriba) y un halo frio en la nieve (el autor: que se vea sagrado)
+def frost(a):
+    L = a[..., :3].astype(float) @ [0.3, 0.59, 0.11] / 255
+    a[..., :3] = tone(L, ("#1f3550", "#3e6585", "#6f9cbd", "#a9d0e6", "#e8f6fc")).astype(np.uint8)
+    on = a[..., 3] > 0; cap = on & ~np.vstack([np.zeros((2, on.shape[1]), bool), on[:-2]])   # (lo de arriba de cada flor: 1 px de arte)
+    a[cap, :3] = hexc("#f2faff"); return a
+ICE_ROCK = sorted(cells_of("r"))[0]
+evo_shrine(F, evo_rocks()[1], *ICE_ROCK, [flower_autotile("florAzul", "Flor helada MGS", frost)], "#9cc6e4")
+
+# =============================== LOS PINOS ===============================
 PINES = cells_of("p")
 spots = []
 for y in range(0, H + 2, 2):                                                   # (en filas de 2 en 2, al tresbolillo, como un bosque de B/N)
     for x in range(-1 + (y // 2) % 2, W, 2):
         inp = lambda c: c in PINES or c[1] >= H                                 # (mas alla del borde de abajo, bosque: que no asome la nieve)
         if inp((x, y)) and inp((x + 1, y)) or (x < 0 and inp((0, y))) or (x + 1 >= W and inp((x, y))): spots.append((x, y))
-TOPS = [(x, 1) for x in range(9, 24, 3)] + [(x, 1) for x in range(30, 45, 3)] + [(38, 7), (42, 6)]   # (en lo alto de los riscos: como
-spots += [c for c in TOPS if all(K(c[0] + i, c[1]) == "R" for i in (0, 1))]       #   en las montanas de B/N)
-SLOPE_PINES = [(9, 10), (43, 17)]                                     # (sueltos por la ladera, junto a los bordes)
+# en lo alto de los riscos, sueltos (como en las montanas de B/N): donde su base y la fila de debajo son risco, lejos de la cara y de la cascada
+qp = random.Random(140)
+for y in range(1, H, 3):
+    for x in range(9 + (y % 2) * 2, W - 10, 4):
+        x_ = x + qp.randint(-1, 1)
+        ok = all(K(x_ + i, y + j) in "R" for i in (0, 1) for j in (0, 1)) and not face[max(0, (y - 2) * A):(y + 3) * A, x_ * A:(x_ + 2) * A].any()
+        if ok and not side[y * A:(y + 2) * A, x_ * A:(x_ + 2) * A].any() and not (FX0 // A - 2 <= x_ <= FX1 // A + 1 and y < 14) and qp.random() < 0.55:
+            spots.append((x_, y))
+SLOPE_PINES = [(44, 46), (43, 40), (31, 55)]                           # (sueltos por la ladera, junto a los bordes)
 spots += SLOPE_PINES
 for x, y in sorted(spots, key=lambda c: c[1]): pine(F, x, y)
-F.blocked |= PINES                                                              # (todo el bosque de los bordes: no se pisa)
-# rocas sueltas por la ladera (la roca de montana del kit, en la de MGS: como en el Canon), sin cerrar ningun paso
-from nieve import kit_sprite
-BIG = kit_sprite((128, 6300, 192, 6368))
-BOULDERS = [(12, 11), (40, 13), (16, 29), (41, 30), (36, 46)]
+# los pinares no se pisan donde hay un pino (su pie y su copa), en los margenes ni por dentro; en su borde, donde el boceto pone pinar y no
+# cae ningun pino, nieve que se pisa (sin muros invisibles; y sin colarse por dentro de un pinar de una altura a otra)
+covered = set().union(*(cells(x, y - 2, x + 1, y) for x, y in spots))
+rim_p = {(x, y) for x, y in PINES if any((x + a, y + b) not in PINES for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+lab, _ = ndimage.label(np.array([[(x, y) in PINES for x in range(W)] for y in range(H)]))
+big = {(x, y) for x, y in PINES if (lab == lab[y, x]).sum() >= 80}             # (los pinares grandes, cerrados por dentro; los bosquetes, no)
+F.blocked |= {c for c in PINES if c in covered or (c in big and c not in rim_p) or c[0] < MX or c[0] >= W - MX or c[1] < MY or c[1] >= H - MY}
+
+# =============================== ROCAS, TRONCOS Y MONTONCITOS SUELTOS ===============================
+# la roca de montana del kit en la de MGS (como en el Canon), las pequenas nevadas de la Cueva y troncos caidos con su nieve, sin cerrar
+# ningun paso
+BOULDERS = [(21, 47), (37, 45), (66, 47), (29, 38), (45, 35), (10, 22), (37, 21), (49, 15), (32, 8), (47, 7), (24, 56)]
 ground_shadow(F, [(x * A - 6, (y + 1) * A - 6, (x + 1) * A + 6, (y + 1) * A + 3) for x, y in BOULDERS])
 for x, y in sorted(BOULDERS, key=lambda c: c[1]):
-    F.obj.alpha_composite(BIG, (x * A + (A - BIG.width) // 2, (y + 1) * A - BIG.height + 2)); F.blocked.add((x, y)); F.high.add((x, y - 1))
+    F.obj.alpha_composite(BOULDER, (x * A + (A - BOULDER.width) // 2, (y + 1) * A - BOULDER.height + 2)); F.blocked.add((x, y)); F.high.add((x, y - 1))
+SMALL = [(19, 50), (33, 47), (62, 45), (50, 56), (28, 31), (42, 29), (66, 31), (14, 25), (34, 14), (66, 25), (31, 10), (48, 10)]
+for x, y in sorted(SMALL, key=lambda c: c[1]):
+    ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + 1) * A + 2, (y + 1) * A + 3)]); small_rock(x, y); F.blocked.add((x, y))
+LOGS = [(14, 55, 3), (39, 23, 3), (58, 40, 2)]                                   # (troncos caidos: x, y, largo)
+def log(x, y, n):
+    X0_, X1_, Yb = x * A + 2, (x + n) * A - 3, (y + 1) * A - 3
+    ground_shadow(F, [(X0_ - 2, Yb - 3, X1_ + 4, Yb + 4)])
+    for k_, c in enumerate(("#3e3022", "#5e4a33", "#6e5840", "#7a6248", "#6e5840", "#5e4a33", "#4a3a28", "#3e3022", "#33281c")):
+        R(X0_, Yb - 9 + k_, X1_, Yb - 8 + k_, c)                                 # (el tronco, redondo: luz arriba)
+    for xx in range(X0_ + 4, X1_ - 4, 7): R(xx, Yb - 6 + (xx // 7) % 3, xx + 3, Yb - 5 + (xx // 7) % 3, "#33281c")   # (su corteza)
+    F.d.ellipse((X1_ - 4, Yb - 10, X1_ + 3, Yb), fill=C("#b49670")); F.d.ellipse((X1_ - 2, Yb - 8, X1_ + 1, Yb - 3), fill=C("#8c6f4c"))   # el corte
+    for xx in range(X0_ + 1, X1_ - 2):                                          # (su nieve, encima, en un canto ondulado)
+        hh = 3 + int(1.5 * np.sin(xx / 5.0 + y))
+        R(xx, Yb - 9 - hh, xx + 1, Yb - 9, "#eef3f9"); R(xx, Yb - 9 - hh, xx + 1, Yb - 8 - hh, "#ffffff")
+    F.blocked |= {(x + i, y) for i in range(n)}
+for x, y, n in LOGS: log(x, y, n)
+MOUNDS = [(18, 46), (40, 48), (63, 54), (30, 41), (50, 37), (12, 20), (45, 13), (35, 10)]
+for x, y in MOUNDS: snow_mound(x, y)
 
 # =============================== LO QUE SE PISA ===============================
-SOLID = cells_of("Rpbg")
+SOLID = cells_of("Rbgw")                                                       # (los pinares, arriba: donde hay pino)
 for x in range(W):
     for y in range(H):
         if face[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35 or side[y * A:(y + 1) * A, x * A:(x + 1) * A].astype(bool).mean() > 0.5: SOLID.add((x, y))
-F.blocked |= SOLID - cells_of("c")
+F.blocked |= (SOLID - cells_of("c")) | (WATER - set(BRIDGE))
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
 def reach(start, jump=True):                                                    # (de start, andando; jump: saltando las cornisas hacia abajo)
     seen, todo = set(), [start]
@@ -243,16 +433,28 @@ def reach(start, jump=True):                                                    
 ARRIVE = [(TUNNEL[0] + 1, TUNNEL[1]), (TUNNEL[0] + 2, TUNNEL[1])]
 NORTH = sorted(c for c in cells_of("c") if c[1] == 0)
 PTS = {"arrive": ARRIVE, "tunnel": [(x, y - 1) for x, y in ARRIVE], "north": NORTH, "grotto": [(GROTTO[0] + 1, GROTTO[1] - 1), (GROTTO[0] + 2, GROTTO[1] - 1)],
-       "boss": (27, 3 + MY), "soldiers": [(35, 24 + MY), (24, 35 + MY), (40, 40 + MY)], "items": [(12, 20 + MY)], "lake_item": LAKE_ITEM}
+       "boss": (39, 8), "soldiers": [(28, 47), (40, 33), (56, 38), (46, 20), (52, 54)], "items": [(64, 24), (65, 55), (44, 9)], "lake_item": LAKE_ITEM,
+       "ice_rock": ICE_ROCK,
+       "vents": [[(x * A + 8) * 2, (y * A + 4) * 2, 10, 6] for x, y in VENTS] +            # (el vapor: el de las fumarolas y el de la poza,
+                [[int(PCX + dx) * 2, int(PCY + dy) * 2, 22, 12] for dx, dy in ((-24, -6), (0, 4), (22, -4))]}   #  fumarolas.rb, en px del juego)
 up = reach(ARRIVE[0], jump=False)
 for kk in ("north", "boss", "soldiers", "items"):
     for c in (PTS[kk] if isinstance(PTS[kk], list) else [PTS[kk]]): assert tuple(c) in up, f"no se llega subiendo a {kk} {c}"
 for c in PTS["grotto"]: assert (c[0], c[1] + 1) in up, f"no se llega a la gruta {c}"
-loose = WALK - reach(ARRIVE[0]) - F.ledges
-assert not loose, f"casillas sueltas: {sorted(loose)[:12]}"
+assert any((ICE_ROCK[0] + dx, ICE_ROCK[1] + dy) in up for dx, dy in DIRS), "no se llega a la Roca Hielo"
+assert any((LAKE_ITEM[0] + dx, LAKE_ITEM[1] + dy) in LAKE for dx, dy in DIRS)
+loose = WALK - reach(ARRIVE[0]) - F.ledges                                      # (huecos entre pinos a los que no se llega: no se pisan)
+assert len(loose) <= 30, f"casillas sueltas: {sorted(loose)[:30]}"
+F.blocked |= loose; WALK -= loose
 edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY or c[1] >= H - MY) and K(*c) != "c")
 assert not edge, f"lo que se pisa llega al margen: {edge[:12]}"
 n = F.save("laderas", "Akun Island Slopes", WALK)
 json.dump(PTS, open(OUT + "laderas_points.json", "w"))
-Image.open(OUT + "laderas_preview.png").save("work/capturas/laderas_mapa.png")
+def preview(k=0):                                                               # (con el agua en su fotograma k, la hierba nevada y las flores)
+    g_ = F.G.copy(); wm = cmask(WATER); g_[wm] = water_frame({c: F.autos[c][0] for c in WATER}, W, H, k)[..., :3][wm]
+    g_ = Image.fromarray(g_).convert("RGBA")
+    for (x, y), t in F.grass.items(): g_.alpha_composite(Image.fromarray(t), (x * A, y * A))
+    for layer in (F.obj, F.up, F.air, F.front): g_.alpha_composite(layer)
+    return autos_top_frame(g_, F, k % 4, 1)
+preview().resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/laderas_mapa.png")
 print(f"laderas: {n} baldosas; {len(WALK)} casillas transitables; {len(spots)} pinos; lago: objeto en {LAKE_ITEM}, {LAKE_MOVES} resbaladas")
