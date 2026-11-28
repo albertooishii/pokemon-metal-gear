@@ -35,19 +35,19 @@ EXIT = [(33, 0), (34, 0)]                                                       
 SHORE = [(0, 3, 25), (4, 17, 26), (18, 25, 28), (26, 38, 27), (39, 41, 26), (42, 47, 25), (48, W - 1, 24)]   # (x0, x1, fila del mar, mas o
 def shore(x): return next(r for a, b, r in SHORE if a <= x <= b)                 #   menos: la orilla es una curva, abajo)
 POOL_BLOBS = [(43.0, 21.9, 22, 13), (48.5, 21.0, 29, 15), (53.0, 21.0, 19, 12)]  # las pozas de marea (centro en casillas; radios en px)
-GRASS = cells(10, 13, 17, 15) | cells(12, 16, 16, 16) | cells(45, 11, 52, 13) | cells(46, 14, 51, 15)   # hierba de playa (salvajes)
+GRASS = cells(0, 13, 6, 15) | cells(15, 12, 19, 14) | cells(45, 11, 52, 13) | cells(46, 14, 51, 15)   # hierba de playa (salvajes)
 TENTS = [((27, 12, 5, 4), (29, 15)), ((34, 12, 5, 4), (36, 15))]                # tiendas de la unidad (x, y, ancho, alto; la entrada)
 HELI = (27, 16)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
-WRECK = (3, 19)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
+WRECK = (0, 19)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
 CAVE = (2, 5)                                                                   # la boca de la cueva marina (columnas), en la cara de abajo
 ROCKS = [(41, 20), (45, 21), (46, 19), (51, 20), (50, 22), (55, 20), (41, 22)]  # rocas entre las pozas (su casilla)
-PEBBLES = [(24, 14), (19, 22), (36, 23), (8, 17), (53, 16), (7, 13), (25, 11), (41, 11), (54, 12), (12, 12)]   # piedras sueltas
+PEBBLES = [(36, 23), (53, 16), (7, 13), (25, 11), (41, 11), (54, 12), (12, 12)]   # piedras sueltas
 #                                                                                 (las de al pie del acantilado)
-LOGS = [(17, 24, 2), (39, 23, 2), (21, 16, 2)]                                    # troncos que ha traido el mar (x, y, largo)
+LOGS = [(39, 23, 2)]                                    # troncos que ha traido el mar (x, y, largo)
 CRATES = [(23, 13, 2, 2), (40, 14, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
 DRUMS = [(41, 17), (42, 17), (41, 18)]                                           # bidones de combustible, junto al helicoptero
-PTS = {"exit": EXIT, "arrive": (23, 22), "cave": (4, 12), "ledge_item": (1, 7), "wreck_item": (9, 18),
-       "soldiers": [(31, 24), (46, 17)], "wild": [(13, 14), (47, 13)]}
+PTS = {"exit": EXIT, "arrive": (26, 23), "cave": (4, 12), "ledge_item": (1, 7), "wreck_item": (12, 16),
+       "soldiers": [(31, 24), (46, 17)], "wild": [(3, 14), (17, 13), (47, 13)]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -203,11 +203,10 @@ def prop(img, X, Y):
             if (cx, cy) in mine or not a[sl(cx, cy)].any(): continue            #   lado, solo a quien esta en su casilla
             if any((cx, y) in mine for y in range(cy + 1, rs[-1] + 1)): F.high.add((cx, cy))
             elif not any((cx, y) in mine for y in range(rs[0], cy)): F.pri[(cx, cy)] = 1
-HELI_IMG = gem("work/gemini/heli_unidad/3.png", 5)
-WRECK_IMG = gem("work/gemini/barco_varado/1.png", 7)
+HELI_IMG = gem("work/gemini/heli_unidad/3.png", 4.7)
+WRECK_IMG = gem("work/gemini/barco_varado/1.png", 3.5)
 prop(HELI_IMG, HELI[0] * A, HELI[1] * A)
-WX = WRECK[0] * A; prop(WRECK_IMG, WX, int(curve[WX + WRECK_IMG.width // 2]) + 4 - WRECK_IMG.height)   # (encallado: el casco, en la espuma)
-F.blocked.add((4, 25))                                                          # (el hueco entre la popa y el agua: no se llega)
+WX = WRECK[0] * A + 6; prop(WRECK_IMG, WX, int(curve[WX + WRECK_IMG.width // 2]) + 4 - WRECK_IMG.height)   # (encallado: el casco, en la espuma)
 
 # algas que ha dejado la marea, en la arena mojada
 r = rng(7)
@@ -230,7 +229,9 @@ while todo:
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 for k, v in PTS.items():
     for c in (v if isinstance(v, list) else [v]): assert tuple(c) in seen, f"no se llega a {k} {c}"
-assert WALK - seen == set(), f"casillas sueltas: {sorted(WALK - seen)}"
+pocket = WALK - seen                                                            # (los rincones que encierran el barco, el borde y el agua: no se
+assert len(pocket) <= 15, f"demasiadas casillas sueltas: {sorted(pocket)}"      #   llega, se bloquean)
+F.blocked |= pocket; WALK -= pocket
 
 n = F.save("costa", "Mewtwo Island Coast", WALK)
 json.dump(PTS, open(OUT + "costa_points.json", "w"))
