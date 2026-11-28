@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, cells, OUT, hexc
 from acantilado import anil_band, anil_cave, carved_stairs, grass_lip
-from nieve import periodic, ramp, tall_grass
+from nieve import periodic, ramp, tall_grass, kit_sprite
 from paintlib import dither_levels, rng
 from bw_cave import desat
 from bosque import mute, lawn, tree_pieces
@@ -137,17 +137,8 @@ for (tx, ty, tw, th), door in TENTS:
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 
 # rocas del kit (Outdoor_winter: la roca de montana y la pequena, como en el Canon), en el basalto de la cara
-KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
-ST = np.array([hexc(h) for h in ("#262327", "#3a3638", "#544e4c", "#746c66", "#9a9188")], float)
-def kit_rock(box):
-    a = np.asarray(KIT.crop(box))[::2, ::2].copy(); rgb = a[..., :3].astype(int)
-    a[(rgb[..., 2] > rgb[..., 0] + 60) & (rgb[..., 2] > 150)] = 0                # (sin el agua de su base)
-    a[(rgb[..., 1] > rgb[..., 0] + 6) & (a[..., 3] > 0)] = 0
-    l = np.clip((0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2] - 60) / 150, 0, 1) * (len(ST) - 1)
-    i = np.minimum(l.astype(int), len(ST) - 2); f = (l - i)[..., None]
-    a[..., :3] = (ST[i] * (1 - f) + ST[i + 1] * f).astype(np.uint8)
-    return Image.fromarray(a)
-BIG, SMALL = kit_rock((128, 6300, 192, 6368)), kit_rock((128, 6368, 160, 6400))
+BASALT_ROCK = ("#262327", "#3a3638", "#544e4c", "#746c66", "#9a9188")
+BIG, SMALL = kit_sprite((128, 6300, 192, 6368), BASALT_ROCK), kit_sprite((128, 6368, 160, 6400), BASALT_ROCK)
 ground_shadow([(x * A - 6, (y + 1) * A - 6, (x + 1) * A + 6, (y + 1) * A + 3) for x, y in ROCKS] +
               [(x * A + 2, (y + 1) * A - 4, (x + 1) * A - 2, (y + 1) * A + 2) for x, y in PEBBLES])
 for x, y in sorted(ROCKS, key=lambda c: c[1]):
