@@ -33,9 +33,10 @@ def oval(cx, cy, rx, ry, seed):                                                 
             if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + 0.18 * np.sin(np.arctan2(y - cy, x - cx) * 3 + g[0] * 6)}
 Z1, Z2, Z3 = oval(22, 15, 7.5, 5.2, 1), oval(60, 17, 5.8, 6.8, 2), oval(29, 52, 6.5, 4.2, 3)   # las zonas de hierba alta
 CLEARING, SPRINGS = oval(52, 41, 9.5, 6.5, 4), oval(22, 40, 7.5, 5.5, 5)
-RUINS_AT = (825, 729)                                                           # las ruinas (px de arte de su esquina: la puerta, entre las columnas
+R0 = 44                                                                         # la fila de arriba de las ruinas (todo lo suyo, desde ella)
+RUINS_AT = (825, R0 * A + 9)                                                           # las ruinas (px de arte de su esquina: la puerta, entre las columnas
 #                                                                                 58 y 59, y su umbral en el borde de la fila 49)
-RUINS_Z = {c for c in oval(58.5, 51, 9.2, 5.6, 6) | cells(51, 45, 66, 53) | cells(49, 46, 50, 54) if c[0] <= 66}   # (y el paso por su izquierda)
+RUINS_Z = {c for c in oval(58.5, R0 + 6, 9.2, 5.6, 6) | cells(51, R0, 66, R0 + 8) | cells(49, R0 + 1, 50, R0 + 9) if c[0] <= 66}   # (y el paso por su izquierda)
 PATHS = (cells(BRIDGE[0], 31, BRIDGE[1], H - 1) | cells(BRIDGE[0], 17, BRIDGE[1], 27)  # el sendero: de la costa (abajo) al puente y de
          | cells(28, 15, 50, 16) | cells(39, 14, 50, 17) | cells(CAVE, TOP, CAVE + 4, 13)   #   el a la boca de los tuneles
          | cells(51, 14, 56, 16) | cells(22, 33, 24, 35) | cells(40, 38, 43, 40) | cells(34, 50, 35, 52))   # y los que llevan a cada zona
@@ -46,7 +47,7 @@ SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios e
 ROCKS = [(16, 38), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
 FLOWERS = [(45, 37), (46, 37), (52, 36), (59, 39), (45, 44), (46, 45), (55, 47), (60, 44), (25, 51), (17, 15), (64, 13), (27, 12)]
 PTS = {"exit_costa": [(37, H - 1), (38, H - 1)], "tunnel": [(CAVE + 1, TOP - 1), (CAVE + 2, TOP - 1)], "arrive": (37, H - 2),
-       "item": (16, 40), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [(58, 49), (59, 49)], "ruins_door": [(58, 48), (59, 48)], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
+       "item": (16, 40), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [(58, R0 + 4), (59, R0 + 4)], "ruins_door": [(58, R0 + 3), (59, R0 + 3)], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -165,7 +166,6 @@ PILLARS = [((11, 0, 27, 48), (9, 48, 29, 56)), ((10, 64, 25, 88), (9, 88, 28, 10
            ((80, 76, 97, 90), (77, 90, 97, 102)), ((78, 29, 91, 56), (75, 56, 95, 70)), ((146, 40, 161, 57), (145, 57, 161, 70)),
            ((176, 80, 195, 90), (176, 90, 195, 102)), ((213, 63, 227, 88), (211, 88, 230, 102)), ((213, 17, 229, 47), (210, 47, 230, 56)),
            ((27, 64, 45, 72), (27, 72, 45, 80)), ((201, 55, 217, 62), (201, 62, 217, 70)), ((192, 71, 209, 79), (192, 79, 209, 87))]   # (y los bloques)
-FALLEN = [(134, 78), (170, 62), (185, 53), (193, 62), (190, 71), (160, 83), (140, 93), (134, 89)]
 from PIL import ImageDraw
 up = Image.new("L", (rw, rh)); du = ImageDraw.Draw(up); low = Image.new("L", (rw, rh)); dl = ImageDraw.Draw(low)
 for (ux0, uy0, ux1, uy1), (bx0, by0, bx1, by1) in PILLARS:
@@ -178,11 +178,12 @@ F.obj.alpha_composite(Image.fromarray(lay))
 def foot(mask, x, y):                                                           # (los px de la casilla que ocupa: de ancho y de alto)
     c = mask[max(0, y * A - RY):max(0, (y + 1) * A - RY), max(0, x * A - RX):max(0, (x + 1) * A - RX)]
     return (c.any(0).sum(), c.any(1).sum()) if c.size else (0, 0)
-RUIN_STAIRS = cells(58, 52, 59, 53)
-RUIN_BASES = {(x, y) for x in range(51, 67) for y in range(49, 52) if foot(low, x, y)[0] >= 6 and foot(low, x, y)[1] >= 5}
-RUIN_SOLID = cells(51, 45, 66, 48) | cells(51, 49, 51, 53) | cells(66, 49, 66, 53) | (cells(52, 52, 65, 53) - RUIN_STAIRS) | RUIN_BASES
-F.high |= {(x, y) for x in range(52, 66) for y in range(49, 52) if (x, y) not in RUIN_SOLID and foot(up, x, y)[0] >= 3}   # (detras de lo que se alza)
-for c in cells(51, 45, 66, 53): F.grass.pop(c, None)                              # (la hierba alta del claro no se mete en ellas)
+RUIN_STAIRS = cells(58, R0 + 7, 59, R0 + 8)
+RUIN_BASES = {(x, y) for x in range(51, 67) for y in range(R0 + 4, R0 + 7) if foot(low, x, y)[0] >= 6 and foot(low, x, y)[1] >= 5}
+RUIN_SOLID = (cells(51, R0, 66, R0 + 3) | cells(51, R0 + 4, 51, R0 + 8) | cells(66, R0 + 4, 66, R0 + 8) | (cells(52, R0 + 7, 65, R0 + 8) - RUIN_STAIRS)
+              | RUIN_BASES)
+F.high |= {(x, y) for x in range(52, 66) for y in range(R0 + 4, R0 + 7) if (x, y) not in RUIN_SOLID and foot(up, x, y)[0] >= 3}   # (detras de lo que se alza)
+for c in cells(51, R0, 66, R0 + 8): F.grass.pop(c, None)                              # (la hierba alta del claro no se mete en ellas)
 
 # =============================== LO QUE SE PISA ===============================
 for x in range(W):
