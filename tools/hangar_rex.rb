@@ -88,7 +88,8 @@ def hangar_rex_events
     switch SW_HANGAR_EXIT, true
   }
   meryl_alive = proc {
-    move -1, [:left] + [:up] * (sn[1] - my - 1) + [:turn_up]         # (Snake llega hasta ella, junto a la bomba: el autor)
+    move -1, [:up] * (sn[1] - my - 1) + [:left, :turn_up]            # (Snake llega hasta ella, junto a la bomba: el autor; sube antes de ir a
+    #                                                                   la izquierda, por detras de Mew, que esta a su lado: no lo atraviesa)
     wait 10; se "MGS item used"; wait 24                              # (desactiva el temporizador: se oye, sin narrarlo)
     script "$game_player.turn_left; MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2)"; wait 20   # (ella se incorpora y se pone de pie, de cara
     script "MGScene.show(25, 'meryl', #{mx - 1}, #{my}, 6); $game_map.events[25].y_offset = 0"; wait 6   #   a el; una a la izquierda; Snake sube a
@@ -105,7 +106,7 @@ def hangar_rex_events
     instance_exec(true, &down)
   }
   meryl_dead = proc {
-    move -1, [:left] + [:up] * (sn[1] - my) + [:turn_left]
+    move -1, [:up] * (sn[1] - my) + [:left, :turn_left]              # (tambien rodeando a Mew)
     say "Snake: Meryl... ¿Meryl?"
     say "Snake: ..."
     whisper "Snake", "Lo siento, Meryl..."
