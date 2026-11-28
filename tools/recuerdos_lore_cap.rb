@@ -1,17 +1,8 @@
 # (MG_TEST, desde tools/recuerdos_lore.py) Captura en el motor los tres recuerdos de la conversacion con Liquid sobre REX:
 #   - bosque (mapa 129, 1968): Mew junto al lago acercandose a los dos investigadores con el corazon encima.
-#   - ditto  (mapa 123, 1970-1972): paneo por los cuatro tanques (clon de Mew, Ditto, Bulbasaur y Pikachu) con investigadores.
-#   - mewtwo (mapa 123, 2005): Mew en el tanque izquierdo, Mewtwo en el suyo aun entero, investigadora y Liquid acercandose a hablarle.
-M2_WHOLE = [
-  [19, 12, nil, nil, 347], [19, 13, nil, nil, 348], [19, 14, nil, nil, -1], [19, 15, nil, nil, -1],
-  [20, 9, nil, nil, 349], [20, 10, nil, nil, 350], [20, 11, nil, nil, 351], [20, 12, nil, nil, 352],
-  [20, 13, nil, nil, 353], [20, 14, nil, nil, -1], [20, 15, nil, nil, -1], [21, 9, nil, nil, 354],
-  [21, 10, nil, nil, 355], [21, 11, nil, nil, 356], [21, 12, nil, nil, 357], [21, 13, nil, nil, 358],
-  [21, 14, nil, nil, -1], [21, 15, nil, nil, -1], [22, 9, nil, nil, 359], [22, 10, nil, nil, 360],
-  [22, 11, nil, nil, 361], [22, 12, nil, nil, 362], [22, 13, nil, nil, 363], [22, 14, nil, nil, -1],
-  [22, 15, nil, nil, -1], [23, 12, nil, nil, 364], [23, 13, nil, nil, 365], [23, 14, nil, nil, -1],
-  [23, 15, nil, nil, -1], [24, 13, nil, nil, -1], [24, 14, nil, nil, -1]
-]
+#   - ditto  (mapa 123, 1970-1972): paneo por los cuatro tanques (clon de Mew, Ditto, Bulbasaur y Pikachu) sin los papeles del suelo.
+#   - mewtwo (mapa 123, 2005): Liquid ya frente al tanque entero de Mewtwo hablando con el un rato y marchándose despues (sin papeles).
+eval(File.read(ENV["MG_LORE_DATA"])) # define M2_WHOLE y NO_PAPERS desde los JSON de bloques
 
 OUT = ENV["MG_LORE_RAW"] || "../work/capturas/lore_raw"
 EVERY = 4 # 15 fps (MGFlash::FPS)
@@ -113,10 +104,11 @@ CAP_FIBER = Fiber.new do
   wait_move("bosque", c, s2, 13.8, 9.0)
   step_frames("bosque", c, 32, 13.8, 9.0)
 
-  # 2. SALA DE INVESTIGACION — DITTO (Mapa 123, 1970-1972)
+  # 2. SALA DE INVESTIGACION — DITTO (Mapa 123, 1970-1972, sin papeles por el suelo)
   (242..255).each { |sw| $game_switches[sw] = false }
   go_map(123, 0, 0)
   $game_map.refresh
+  MGTiles.swap(NO_PAPERS)
   MGScene.show(18, "cientifico_bw", 10, 22, 8)
   MGScene.show(35, "cientifica_bw", 17, 23, 8)
   sci1 = $game_map.events[18]; sci2 = $game_map.events[35]
@@ -139,26 +131,45 @@ CAP_FIBER = Fiber.new do
   sci1.turn_up; sci2.turn_up
   step_frames("ditto", c, 28, 19.8, 21.3)
 
-  # 3. SALA DE CONTENCION — MEWTWO & LIQUID (Mapa 123, 2005)
+  # 3. SALA DE CONTENCION — MEWTWO & LIQUID (Mapa 123, 2005, sin papeles y tanque entero)
+  #    Empieza con Liquid ya frente a Mewtwo hablando con el un buen rato, y luego se da la vuelta y se marcha.
   (242..255).each { |sw| $game_switches[sw] = false }
   $game_switches[251] = true
   $game_map.refresh
+  MGTiles.swap(NO_PAPERS)
   MGTiles.swap(M2_WHOLE)
   MGScene.hide(18); MGScene.hide(35)
   MGScene.show(19, "Followers/MEWTWO", 21, 12, 2)
-  MGScene.show(18, "cientifica_bw", 19, 15, 8)
+  MGScene.show(18, "cientifica_bw", 18, 13, 6)
+  MGScene.show(35, "liquid", 21, 14, 8)
   liq = $game_map.events[35]; sci = $game_map.events[18]
+  liq.opacity = 255
+  liq.move_speed = 3
 
   c = { t: 0, i: 0 }
-  step_frames("mewtwo", c, 24, 16.0, 12.6)
-  MGScene.show(35, "liquid", 16, 16, 8)
-  liq.move_speed = 3
-  step_frames("mewtwo", c, 12, 16.0, 12.6)
-  2.times { liq.move_up; wait_move("mewtwo", c, liq, 16.0, 12.6) }
-  sci.turn_right
-  5.times { liq.move_right; wait_move("mewtwo", c, liq, 16.0, 12.6) }
-  liq.turn_up
-  step_frames("mewtwo", c, 48, 16.0, 12.6)
+  # Liquid permanece un buen rato (~2.2 s = 132 ticks) hablando frente a Mewtwo
+  step_frames("mewtwo", c, 132, 16.0, 12.6)
+
+  # Se gira y se marcha hacia la puerta blindada mientras la investigadora le sigue con la mirada
+  liq.turn_left
+  step_frames("mewtwo", c, 10, 16.0, 12.6)
+  5.times do |step_i|
+    sci.turn_down if step_i == 2
+    sci.turn_left if step_i == 4
+    liq.move_left
+    wait_move("mewtwo", c, liq, 16.0, 12.6)
+  end
+  liq.move_down
+  wait_move("mewtwo", c, liq, 16.0, 12.6)
+  liq.move_down
+  fade_ticks = 0
+  while liq.moving?
+    fade_ticks += 1
+    liq.opacity = [255 - (fade_ticks * 12), 0].max
+    step_frames("mewtwo", c, 1, 16.0, 12.6)
+  end
+  MGScene.hide(35); liq.opacity = 255
+  step_frames("mewtwo", c, 20, 16.0, 12.6)
 
   File.write("mg_test.log", "OK\n")
   $scene = nil

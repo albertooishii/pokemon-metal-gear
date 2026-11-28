@@ -1,18 +1,31 @@
 #!/usr/bin/env python3
 """Los recuerdos animados de la conversacion de Liquid sobre REX (MGS1, cap. 25, con nuestro lore: tools/hangar_rex.rb, Escena 2),
 capturados directamente en el motor (MG_TEST, tools/recuerdos_lore_cap.rb) sobre los mapas reales para que salgan tal cual se ven en el
-laboratorio secreto y en la vision de Mew:
+laboratorio secreto y en la vision de Mew (sin los papeles del diario tirados por el suelo):
   - flash_lore_bosque (mapa 129, 1968): Mew junto al lago acercandose a los dos investigadores con el corazon encima.
   - flash_lore_ditto  (mapa 123, 1970-1972): paneo por los cuatro tanques (clon de Mew, Ditto, Bulbasaur y Pikachu) con investigadores.
-  - flash_lore_mewtwo (mapa 123, 2005): Mew en su tanque, Mewtwo en el suyo aun entero, investigadora y Liquid acercandose a hablarle.
+  - flash_lore_mewtwo (mapa 123, 2005): Mew en su tanque, Mewtwo en el suyo aun entero, investigadora y Liquid hablando con el antes de irse.
 El tono (SEPIA o SEPIA_LIGHT) y los fundidos a blanco los aplica MGFlash en tiempo real (flashback.rb).
 Salida: work/capturas/flash_lore_<nombre>.gif y, con --install, game/Graphics/Pictures/clips/flash_lore_<nombre>/NNNN.png.
 Uso: PYTHONPATH=tools/pilfix python3 tools/recuerdos_lore.py [--install]"""
-import glob, os, shutil, struct, subprocess, sys, tempfile
+import glob, json, os, shutil, struct, subprocess, sys, tempfile
 from PIL import Image
 
 CLIPS = ("bosque", "ditto", "mewtwo")
 FPS = 15
+
+def build_lab_swaps_rb(path):
+    pts = json.load(open("work/blocks/lab_secreto_points.json"))
+    extra = json.load(open("work/blocks/lab_secreto_blocks.json"))["extra"]
+    m2_whole = [[x, y, None, None, extra[f"m2_{x}_{y}"]] for x, y in pts["m2_cells"]]
+    no_papers = [[x, y, None, None, -1] for x, y in pts["papers"]]
+    def rb_val(v):
+        return "nil" if v is None else str(v)
+    def rb_arr(rows):
+        return "[" + ", ".join("[" + ", ".join(rb_val(x) for x in r) + "]" for r in rows) + "]"
+    with open(path, "w") as f:
+        f.write(f"M2_WHOLE = {rb_arr(m2_whole)}\n")
+        f.write(f"NO_PAPERS = {rb_arr(no_papers)}\n")
 
 def read_rgba(path):
     data = open(path, "rb").read()
@@ -30,11 +43,14 @@ def apply_sepia(im, light=False):
 
 def main():
     install = "--install" in sys.argv
+    dump_dir = os.environ.get("MG_DEBUG_FRAMES")
     with tempfile.TemporaryDirectory() as tmp:
         for name in CLIPS:
             os.makedirs(f"{tmp}/{name}", exist_ok=True)
+        data_rb = f"{tmp}/lab_swaps.rb"
+        build_lab_swaps_rb(data_rb)
         res = subprocess.run(
-            f'cd game && MG_LORE_RAW="{tmp}" MG_TEST=../tools/recuerdos_lore_cap.rb timeout 90 ./mkxp-z.x86_64 >/dev/null 2>&1 && cat mg_test.log',
+            f'cd game && MG_LORE_DATA="{data_rb}" MG_LORE_RAW="{tmp}" MG_TEST=../tools/recuerdos_lore_cap.rb timeout 90 ./mkxp-z.x86_64 >/dev/null 2>&1 && cat mg_test.log',
             shell=True, capture_output=True, text=True,
         )
         if "OK" not in res.stdout:
@@ -46,6 +62,10 @@ def main():
         for name in CLIPS:
             files = sorted(glob.glob(f"{tmp}/{name}/*.rgba"))
             frames = [read_rgba(f) for f in files]
+            if dump_dir:
+                os.makedirs(f"{dump_dir}/{name}", exist_ok=True)
+                for idx, im in enumerate(frames):
+                    im.save(f"{dump_dir}/{name}/{idx:04d}.png")
             sep = [apply_sepia(im, light=(name == "bosque")) for im in frames]
             sep[0].save(
                 f"work/capturas/flash_lore_{name}.gif",
