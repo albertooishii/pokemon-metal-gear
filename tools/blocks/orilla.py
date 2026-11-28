@@ -50,7 +50,7 @@ def water_frame(tiles, W, H, k=0):
         m = part[..., 3] > 0; img[m] = part[m]
     return img
 
-def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None, pad=3):
+def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None, pad=3, tag=16):
     W, H, AW, AH = F.W, F.H, F.AW, F.AH
     def cmask(cs):
         m = np.zeros((AH, AW), bool)
@@ -58,7 +58,8 @@ def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.7
         return m
     cover = wet_px.reshape(H, A, W, A).mean((1, 3))
     SEA = {(x, y) for x in range(W) for y in range(H) if cover[y, x] > 0.15}     # las casillas de agua: las que moja (asi la de suelo, seca)
-    F.autos.update({c: ((tile and tile(c)) or autotile, (15, 0, 16)) for c in SEA})
+    F.autos.update({c: ((tile and tile(c)) or autotile, (15, 0, tag)) for c in SEA})   # (tag: 16, el charco de serie; 7, el agua en la que
+    #                                                                         se surfea: la de la isla Akun, el autor)
     land_c = cmask(set(cells(0, 0, W - 1, H - 1)) - SEA)
     wob = np.tile(periodic(128, 61, ((5, 1.0), (2, 0.3))), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
     wob2 = np.tile(periodic(128, 62, ((7, 1.0),)), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
@@ -96,3 +97,12 @@ def bridge(R, X0, X1, Y0, Y1, snow=False):
         for xx in (X0 - 3, X1 - 3): R(xx, Y0 - 3, xx + 6, Y0 - 1, "#eef3f9"); R(xx + 1, Y0 - 1, xx + 6, Y0, "#cfd9e7")
         for yy in range(Y0, Y1, 6):
             for xx in range(X0 + 2 + (yy * 7) % 11, X1 - 3, 13): R(xx, yy, xx + 4 + (yy // 6) % 3, yy + 1, "#e3eaf3")
+
+def pond(AW, AH, rects, r=12):
+    """el agua como en Pokemon (Anil, B/N: el autor): por la cuadricula, rectangulos de casillas (x0, y0, x1, y1, inclusive) con sus esquinas
+    redondeadas (r px); su union, como mascara en px de arte"""
+    from PIL import ImageDraw
+    m = Image.new("L", (AW, AH), 0); d = ImageDraw.Draw(m)
+    for x0, y0, x1, y1 in rects: d.rounded_rectangle((x0 * A, y0 * A, (x1 + 1) * A - 1, (y1 + 1) * A - 1), radius=r, fill=255)
+    return np.asarray(m) > 0
+

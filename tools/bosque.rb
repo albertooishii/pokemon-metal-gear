@@ -16,6 +16,7 @@ TUNELES_SOUTH = JSON.parse(File.read("work/blocks/tuneles_points.json"))["south"
 def bosque_events
   ev = {}
   ev[1] = item_ball(1, *BOSQUE_PTS["item"], ":REVIVALHERB")         # (junto a las termas)
+  ev[7] = item_ball(7, *BOSQUE_PTS["islet_item"], ":ABILITYPATCH")   # (en el islote del remanso del rio: solo se llega surfeando)
   ev[6] = item_ball(6, *BOSQUE_PTS["leaf_stone"], ":LEAFSTONE")    # (arriba a la izquierda, al pie del acantilado: Leafeon tambien evoluciona
                                                                     #  junto a la Roca Musgo del claro de abajo)
   BOSQUE_PTS["exit_costa"].each_with_index do |(x, y), i|           # (el sendero: baja a la costa, al pie de su subida)

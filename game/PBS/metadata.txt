@@ -17,8 +17,8 @@ TrainerType = SNAKE
 WalkCharset = snake_walk
 RunCharset = snake_crouch
 CycleCharset = boy_bike
-SurfCharset = boy_surf
-DiveCharset = boy_surf
+SurfCharset = snake_walk
+DiveCharset = snake_walk
 FishCharset = boy_fish_offset
 SurfFishCharset = boy_fish_offset
 #-------------------------------

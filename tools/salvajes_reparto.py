@@ -73,8 +73,8 @@ def main():
     pools = collections.defaultdict(list); wait = []
     for k, z in prev.items():
         if k != "waiting": pools[int(k)] = sorted({root(x[1]) for x in z["post"]})
-    surf = []                                                           # (las de agua que no salian: al surf de la isla Akun, por hacer
-    for r in todo:                                                      #  (el autor): aun sin zona)
+    surf = []                                                           # (las de agua que no salian: al surf de la isla Akun (el autor),
+    for r in todo:                                                      #  MG_WATER de tools/pbs.rb; las nuevas, aun sin zona)
         if r in old: continue
         types = sp[final(r)]["types"] or sp[r]["types"]
         if "WATER" in sp[r]["types"]: surf.append(r); continue             # (por la forma basica: Eevee y Bidoof, a tierra)
@@ -114,9 +114,9 @@ def main():
             f"(en su forma básica, al nivel de la zona; solo familias que evolucionan y sin iniciales) a cada zona ya visitada; en el posjuego, todas, evolucionadas, a nivel 50-56 (las muy fuertes, las que acaban en 600 o más, raras). Las de "
             f"siempre (las de cada zona antes de esto) siguen igual (`MG_STAGES` de `tools/pbs.rb`).\n\n")
     tail = "\n## El bosque de la isla Akun (posjuego, mapa 138; nivel 50-56): las que no pegan con Shadow Moses\n\n" + ", ".join(sp[f]["name"] for _, f in out["waiting"]) + "\n"
-    tail += "\n## Para el surf de la isla Akun (por hacer): las de agua que no salían\n\n" + ", ".join(sp[r]["name"] for r in surf) + "\n"
+    if surf: tail += "\n## Para el surf de la isla Akun (por hacer): las de agua que no salían\n\n" + ", ".join(sp[r]["name"] for r in surf) + "\n"
     open("docs/salvajes.md", "w").write(head + "\n".join(doc) + tail)
-    print("para el surf (sin zona aun): " + ", ".join(sp[r]["name"] for r in surf))
+    if surf: print("para el surf (sin zona aun): " + ", ".join(sp[r]["name"] for r in surf))
     print(f"{len(todo)} familias: {len(todo) - len(out['waiting']) - len(surf)} en zonas, {len(out['waiting'])} en el bosque, {len(surf)} al surf; por zona: " +
           ", ".join(f"{NAMES[z]} {len(pools[z])}" for z in sorted(NAMES)))
 

@@ -570,6 +570,9 @@ class Floor:
             if (x, y) in self.stairs:                                           # (de una escalera no se sale por los lados; de un peldano
                 return ((2 if (x - 1, y) not in self.stairs else 0) | (4 if (x + 1, y) not in self.stairs else 0), pri, 0)   #   al de al lado, si: el autor)
             if (x, y) in self.crawl: return (self.crawl_edges.get((x, y), 0), pri, CRAWL)
+            sea = self.autos.get((x, y), (None, (0, 0, 0)))[1][2] in (5, 6, 7)   # (agua en la que se surfea, debajo: lo de encima, su orilla,
+            if sea and (x, y) not in walk: return (15, pri, 7)                  #   con su etiqueta, para que se surfee; el puente, sin ella:
+            if sea: return (self.edge_bits.get((x, y), 0), pri, 17)             #   ni se surfea desde el ni es agua)
             return (self.edge_bits.get((x, y), 0) if (x, y) in walk else 15, pri, 0)
         def gnd_attr(x, y): return (LEDGE, 0, 1) if (x, y) in self.ledges else (self.crawl_edges.get((x, y), 0), 0, CRAWL) if (x, y) in self.crawl else \
                      (0, 0, ICE) if (x, y) in self.ice and (x, y) in walk else \

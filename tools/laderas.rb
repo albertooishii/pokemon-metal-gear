@@ -22,6 +22,7 @@ def laderas_events
   end
   ev[5] = item_ball(5, *LADERAS_PTS["items"][1], ":MYSTICWATER")           # (pasado el puente, junto al arroyo tibio)
   ev[6] = item_ball(6, *LADERAS_PTS["items"][2], ":MAXREVIVE")             # (en la explanada del jefe)
+  ev[7] = item_ball(7, *LADERAS_PTS["islet_item"], ":RARECANDY")            # (en el islote de la poza tibia: solo se llega surfeando)
   ev
 end
 

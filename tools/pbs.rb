@@ -8,6 +8,8 @@ md = rd("metadata.txt").sub("Home = 3,7,5,8", "Home = 76,8,44,8").sub("StorageCr
                                                                                                                              #   tambien a los Pokemon)
 md = md.sub("WildBattleBGM = Battle wild", "WildBattleBGM = Combate salvaje")   # "Ninja Mode" de MGS VR Missions (MIDI de fans, tools/mid_src/Ninja_Mode.mid)
 md = md.sub("TrainerType = POKEMONTRAINER_Red", "TrainerType = SNAKE").sub("WalkCharset = trainer_POKEMONTRAINER_Red", "WalkCharset = snake_walk").sub("RunCharset = boy_run", "RunCharset = snake_crouch")
+md = md.sub("SurfCharset = boy_surf", "SurfCharset = snake_walk").sub("DiveCharset = boy_surf", "DiveCharset = snake_walk")   # (surfeando, Snake de pie
+#                                                                                 sobre el Pokemon de agua que lo lleva: surf.rb)
 wr("metadata.txt", md)
 
 wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
@@ -1026,11 +1028,22 @@ REPARTO.each do |map, d|
   z[3].concat(d["post"].map { |w, sp| [w, sp.to_sym] })
 end
 mg_enc = ->(list) { list.map { |w, sp, lo, hi| "    #{w},#{sp},#{lo}#{hi && hi != lo ? ",#{hi}" : ""}" }.join("\n") }
+# surfeando (el autor: surf.rb, con cualquier Pokemon de tipo Agua; solo en el posjuego, en la isla Akun): los peces que no salian en ningun
+# sitio y alguno de los que entran y salen del agua, evolucionados como los demas del posjuego (los raros, 58-60): el mar de la costa, el rio
+# del bosque y la poza y el arroyo de las laderas
+MG_WATER = {
+  137 => [[20, :SHARPEDO], [15, :LUMINEON], [15, :LUVDISC], [10, :OCTILLERY], [10, :STARMIE], [10, :LANTURN], [5, :CORSOLA], [5, :QWILFISH],
+          [5, :MANTINE], [3, :RELICANTH], [2, :GOREBYSS]],
+  138 => [[25, :MAGIKARP], [15, :SEAKING], [10, :WHISCASH], [10, :GOLDUCK], [10, :POLIWHIRL], [10, :QUAGSIRE], [5, :MASQUERAIN], [5, :GYARADOS],
+          [5, :LUDICOLO], [5, :MILOTIC]],
+  140 => [[25, :MAGIKARP], [20, :FLOATZEL], [20, :GASTRODON], [15, :SLOWBRO], [10, :SEAKING], [5, :SLOWKING], [5, :GYARADOS]]
+}
 MG_STAGED_ENCOUNTERS = MG_STAGES.sort.map do |map, (type, base, adds, post)|
   acc = base.dup
   secs = adds.sort.map { |st, l| acc += l; "[#{format('%03d', map)},#{st}] # etapa #{st}\n#{type}\n#{mg_enc.(acc)}" }
   pj = post.map { |w, sp| w <= 5 ? [w, sp, 58, 60] : [w, sp, 50, 56] }
-  secs << "[#{format('%03d', map)},10] # posjuego\n#{type}\n#{mg_enc.(pj)}"
+  wa = (MG_WATER[map] || []).map { |w, sp| w <= 5 ? [w, sp, 58, 60] : [w, sp, 50, 56] }
+  secs << "[#{format('%03d', map)},10] # posjuego\n#{type}\n#{mg_enc.(pj)}" + (wa.empty? ? "" : "\nWater,2\n#{mg_enc.(wa)}")
   secs.join("\n#-------------------------------\n")
 end.join("\n#-------------------------------\n") + "\n"
 

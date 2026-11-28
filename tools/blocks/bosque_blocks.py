@@ -17,7 +17,7 @@ from nieve import tall_grass, kit_sprite, evo_rocks, evo_shrine, flower_autotile
 from paintlib import rng
 from bw_cave import desat
 from bosque import mute, cut, lawn, trees
-from orilla import water, water_frame, mgs_water, kit_water, bridge
+from orilla import water, water_frame, mgs_water, kit_water, bridge, pond
 
 W, H = 76, 64
 MX, MY = 8, 6                                                                   # (el decorado de los lados y de arriba, que no se pisa)
@@ -25,7 +25,7 @@ MX, MY = 8, 6                                                                   
 TOP = 10                                                                        # el acantilado de arriba: su cara, filas 7-9; lo bajo, desde la 10
 CAVE = 48                                                                       # la boca de los tuneles (4 columnas desde la 48), en su cara
 FALL = (10, 13)                                                                 # la cascada (columnas) y, debajo, su poza y el arroyo hasta el rio
-RIVER = 29                                                                      # el rio tibio (su fila de en medio), de lado a lado, serpenteando
+RIVER = 29                                                                      # el rio tibio (su fila de en medio), recto de lado a lado
 BRIDGE = (36, 39)                                                               # el puente (columnas): el sendero
 def oval(cx, cy, rx, ry, seed):                                                 # (una zona redondeada, algo irregular: casillas)
     g = np.random.default_rng(seed).random(8)
@@ -44,14 +44,15 @@ PATHS = (cells(BRIDGE[0], 31, BRIDGE[1], H - 1) | cells(BRIDGE[0], 17, BRIDGE[1]
 FOOT = cells(MX, TOP, W - MX - 1, TOP + 1)                                      # (el paso al pie del acantilado)
 GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6, 2.4, 9) | oval(47.5, 40.5, 3.0, 2.3, 10) | oval(55.8, 37.6, 2.9, 1.9, 12)   # (las del
 #                                                                                 claro, enteras sobre las ruinas)
-SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios en px), en la que se mete Snake (cura poco a poco: MGHotSpring,
-#                                         fumarolas.rb)
+TERMA = (18, 38, 26, 42)                # la terma (casillas), en la que se mete Snake (cura poco a poco: MGHotSpring, fumarolas.rb); su
+SPRING_POOLS = [((TERMA[0] + TERMA[2] + 1) / 2, (TERMA[1] + TERMA[3] + 1) / 2, (TERMA[2] - TERMA[0] + 1) * A / 2, (TERMA[3] - TERMA[1] + 1) * A / 2)]   #   vapor
+REMANSO, ISLET = (57, RIVER - 5, 66, RIVER + 5), (60, RIVER - 1, 63, RIVER + 1)   # el remanso del rio y su islote (solo se llega surfeando)
 ROCKS = [(16, 38), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
 MOSS_ROCK = (16, 51)                                                    # la Roca Musgo (Leafeon): en su claro, con su corro de flores (el autor:
 GROVE = oval(16, 51.8, 4.4, 4.4, 13) | cells(19, 50, 23, 51)               #   que se vea sagrado), al que se llega por la izquierda del claro de abajo
 FLOWERS = [(45, 37), (46, 37), (52, 36), (59, 39), (45, 44), (46, 45), (55, 47), (60, 44), (25, 51), (17, 15), (64, 13), (27, 12)]
 PTS = {"exit_costa": [(37, H - 1), (38, H - 1)], "tunnel": [(CAVE + 1, TOP - 1), (CAVE + 2, TOP - 1)], "arrive": (37, H - 2),
-       "item": (16, 40), "leaf_stone": (17, 11), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [(58, R0 + 4), (59, R0 + 4)], "ruins_door": [(58, R0 + 3), (59, R0 + 3)], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
+       "item": (16, 40), "leaf_stone": (17, 11), "islet_item": (ISLET[0] + 1, RIVER), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [(58, R0 + 4), (59, R0 + 4)], "ruins_door": [(58, R0 + 3), (59, R0 + 3)], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -63,32 +64,25 @@ fall_cols = set(range(FALL[0], FALL[1] + 1))
 faces = anil_band(F.G, TOP, BASALT, seed=930, rim=lambda x, y: x not in fall_cols, rims=RIMS)
 grass_lip(F.G, RIMS, F.tiled(lawn(muted=True)), "#%02x%02x%02x" % tuple(np.percentile(lawn(muted=True).reshape(-1, 3), 4, 0).astype(int)), seed=931)
 anil_cave(F.G, CAVE, TOP, BASALT)                                               # la boca de los tuneles de lava
-# el agua (orilla.py: el agua animada del Muelle con su orilla, aqui de barro): el arroyo de lo alto, que viene de fuera entre los arboles;
-# la poza al pie de la cascada, el arroyo que baja de ella al rio, el rio, que serpentea de lado a lado, y las pozas de las termas
-yy, xx = np.mgrid[0:AH, 0:AW]
-fx = (FALL[0] + FALL[1] + 1) / 2 * A
-rc = RIVER * A + 8 + 14 * np.sin(xx / 90.0) + 6 * np.sin(xx / 37.0 + 1.0)       # (el centro del rio y su ancho, cambiando poco a poco)
-wet_px = np.abs(yy - rc) < 25 + 5 * np.sin(xx / 53.0 + 2.0)
-sc = fx + 9 * np.sin(yy / 47.0)
-wet_px |= (np.abs(xx - sc) < 19) & (yy >= TOP * A + 10) & (yy < rc)             # el arroyo
-wet_px |= ((xx - fx) / 50.0) ** 2 + ((yy - (TOP + 1.3) * A) / 26.0) ** 2 < 1       # la poza
-wet_px |= (np.abs(xx - fx - 4 * np.sin(yy / 23.0)) < 21) & (yy < (TOP - 4) * A + 6)   # el arroyo de lo alto
-for cx, cy, rx, ry in SPRING_POOLS:                                           # las termas
-    th = np.arctan2((yy - cy * A) / ry, (xx - cx * A) / rx)                     # (redondeada pero irregular: su radio cambia con el angulo)
-    wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 < (1 + 0.07 * np.sin(3 * th + 1.3) + 0.04 * np.sin(5 * th + 0.4)) ** 2
+# el agua (orilla.py: el agua animada del Muelle con su orilla, aqui de barro), como en Pokemon (Anil, B/N: el autor): por la cuadricula, en
+# tramos rectos de ancho fijo con las esquinas redondeadas: el arroyo de lo alto, que viene de fuera entre los arboles; la poza al pie de la
+# cascada y el arroyo que baja recto de ella al rio; el rio, recto de lado a lado, que a la derecha se abre en un remanso con su islote; y
+# la terma
+inr = lambda c, r, m=0: r[0] - m <= c[0] <= r[2] + m and r[1] - m <= c[1] <= r[3] + m
+UPPER, POOL, STREAM = (FALL[0], 0, FALL[1], TOP - 4), (FALL[0] - 1, TOP, FALL[1] + 1, TOP + 2), (FALL[0] + 1, TOP + 3, FALL[1] - 1, RIVER - 2)
+wet_px = pond(AW, AH, [UPPER, POOL, STREAM, (-1, RIVER - 1, W, RIVER + 1), REMANSO, TERMA]) & ~pond(AW, AH, [ISLET], 8)
 GROUND = F.tiled(lawn(muted=True))
 # el agua de B/N del kit, en los azules de MGS (orilla.mgs_water): el rio y los arroyos, con su corriente (hacia el este y hacia el sur: se ve
 # correr); la poza y las termas, la del mar
 SEA_T, _, CUR_E, CUR_S = mgs_water()
 def water_tile(c):
-    x, y = c
-    if y >= RIVER + 4 or (TOP <= y <= TOP + 2): return SEA_T                 # (las termas; la poza)
-    if FALL[0] - 2 <= x <= FALL[1] + 2 and y < RIVER - 2: return CUR_S        # (los arroyos, bajando)
+    if inr(c, TERMA, 1) or inr(c, POOL, 1) or inr(c, REMANSO, 1): return SEA_T   # (la terma, la poza y el remanso: quietos)
+    if c[1] < RIVER - 2: return CUR_S                                         # (los arroyos, bajando)
     return CUR_E                                                              # (el rio)
-WATER = water(F, wet_px, GROUND, wet=lambda t: t * [0.58, 0.55, 0.5] + [16, 12, 8], tile=water_tile)   # (lo mojado de la orilla: barro)
+WATER = water(F, wet_px, GROUND, wet=lambda t: t * [0.58, 0.55, 0.5] + [16, 12, 8], tile=water_tile, tag=7)   # (lo mojado de la orilla: barro)
 # las termas se pisan: el agua del mar, aparte y sin bloquear (Puddle: Snake se mete, con el agua por el pecho; MGHotSpring)
 HOT = kit_water("Sea without shore", "Terma MGS")
-SPRING_WATER = {c for c in WATER if c[1] >= RIVER + 4}
+SPRING_WATER = {c for c in WATER if inr(c, TERMA, 1)}
 F.autos.update({c: (HOT, (0, 0, 16)) for c in SPRING_WATER}); WATER -= SPRING_WATER
 # la cascada: la de cueva de Anil, animada, por encima de la cara del acantilado (por sus huecos, la roca de detras)
 ANIL = "referencias/anil/Pokemon Anil v4.14/Graphics/Autotiles/"
@@ -97,7 +91,7 @@ F.autos_top = {c: (CASCADE, (15, 0, 0)) for c in cells(FALL[0], TOP - 4, FALL[1]
 
 # =============================== EL PUENTE ===============================
 # tablas de madera de lado a lado (con su veta y las juntas en sombra), sus largueros con luz arriba a los dos lados y su sombra en el agua
-BY0 = int(rc[:, BRIDGE[0] * A:(BRIDGE[1] + 1) * A].min() - 30) // A; BY1 = int(rc[:, BRIDGE[0] * A:(BRIDGE[1] + 1) * A].max() + 30) // A   # (las filas del rio bajo el puente)
+BY0, BY1 = RIVER - 2, RIVER + 2                                                  # (las filas del rio bajo el puente y su orilla)
 X0, X1, Y0, Y1 = BRIDGE[0] * A, (BRIDGE[1] + 1) * A, BY0 * A - 4, (BY1 + 1) * A + 4
 bridge(R, X0, X1, Y0, Y1)
 
@@ -120,7 +114,7 @@ F.grass = tall_grass(GRASS, "referencias/essentials_bw/repo/Graphics/Tilesets/Ou
 # de la cara del acantilado, solo en los lados (en lo que se juega, se ve la roca, con su paso al pie)
 BANKS = {(x, y) for x in range(18, 61) for y in range(RIVER - 4, RIVER + 5) if (x, y) not in WATER}   # (las orillas del rio, que se pisan)
 OPEN = Z1 | Z2 | Z3 | CLEARING | SPRINGS | RUINS_Z | PATHS | FOOT | BANKS | GROVE
-busy = OPEN | WATER | cells(FALL[0] - 1, TOP - 4, FALL[1] + 1, TOP) | cells(CAVE, TOP - 4, CAVE + 3, TOP) | cells(MX, TOP - 3, W - MX - 1, TOP - 1)
+busy = OPEN | WATER | cells(*ISLET) | cells(FALL[0] - 1, TOP - 4, FALL[1] + 1, TOP) | cells(CAVE, TOP - 4, CAVE + 3, TOP) | cells(MX, TOP - 3, W - MX - 1, TOP - 1)
 grid = lambda odd: [(x, y) for y in range(-1 if odd else 0, H, 2) for x in range((-1 if odd else 0) + (y // 2) % 2, W, 2)]
 fits = lambda x, y: not any((x + i, y + j) in busy for i in (0, 1) for j in (0, 1))
 TREES = [c for c in grid(True) if fits(*c)]
@@ -133,6 +127,7 @@ for x in range(W):                                                              
     for y in range(H):                                                          #   cada uno, aunque pise un poco al de al lado)
         if margin(x, y) and (x, y) not in covered and (x, y) not in busy and fits(x, y):
             TREES.append((x, y)); covered |= {(x + i, y + j) for i in (0, 1) for j in (0, 1)}
+TREES.append((ISLET[2] - 1, ISLET[1]))                                          # (el arbol del islote)
 trees(F, TREES, rng(2000), muted=True)
 for c in OPEN:                                                                  # (las copas que caen sobre lo que se pisa tapan a quien pasa)
     x, y = c
@@ -187,10 +182,12 @@ while todo:
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 for k, v in PTS.items():
-    if k == "ruins_door": continue
+    if k in ("ruins_door", "islet_item"): continue
     for c in (v if isinstance(v, list) else [v]):
         c = tuple(c); assert c in seen or (k == "tunnel" and (c[0], c[1] + 1) in seen), f"no se llega a {k} {c}"
-loose = WALK - seen                                                             # (huecos entre arboles a los que no se llega, y los rincones de las
+assert PTS["islet_item"] in WALK and any((PTS["islet_item"][0] + a, PTS["islet_item"][1] + b) in WATER for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) \
+    or any((x, y) in WALK and any((x + a, y + b) in WATER for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) for x, y in cells(*ISLET)), "al islote no se llega surfeando"
+loose = WALK - seen - cells(*ISLET)                                             # (huecos entre arboles a los que no se llega, y los rincones de las
 #                                                                                 ruinas entre sus piezas: no se pisan)
 assert len(loose) <= 36, f"casillas sueltas: {sorted(loose)[:30]}"
 F.blocked |= loose; WALK -= loose

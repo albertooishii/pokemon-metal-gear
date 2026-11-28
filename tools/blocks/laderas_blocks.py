@@ -26,7 +26,7 @@ from acantilado import cliff_walls, anil_cave
 from pino import pine
 from carpa import med_tent
 from hangar_rooms import Room
-from orilla import water, water_frame, mgs_water, kit_water, bridge
+from orilla import water, water_frame, mgs_water, kit_water, bridge, pond
 import bw_cave
 
 MASK = [l for l in open("work/planos/laderas_mask.txt").read().split("\n") if l]
@@ -119,30 +119,17 @@ WEST = kit_water("Water current east", "Corriente MGS oeste")                   
 wa = np.asarray(Image.open(OUT + WEST + ".png")); n_ = wa.shape[1] // 32
 Image.fromarray(np.concatenate([wa[:, k_ * 32:(k_ + 1) * 32] for k_ in reversed(range(n_))], 1)).save(OUT + WEST + ".png")
 yy, xx = np.mgrid[0:AH, 0:AW]
-PCX, PCY, PRX, PRY = 61.4 * A, 47.6 * A, 52.0, 34.0                             # la poza: redondeada pero irregular (su radio cambia con el angulo)
-th = np.arctan2((yy - PCY) / PRY, (xx - PCX) / PRX)
-wet_px = ((xx - PCX) / PRX) ** 2 + ((yy - PCY) / PRY) ** 2 < (1 + 0.08 * np.sin(3 * th + 0.7) + 0.05 * np.sin(5 * th + 2.1)) ** 2
-CTRL = [(58.6, 49.4), (55.5, 50.3), (52.0, 50.9), (48.0, 50.7), (45.5, 51.0), (43.4, 52.3), (42.4, 54.4), (42.9, 56.6), (42.2, 59.5)]   # el arroyo
-def spline(pts, n=40):                                                          # (Catmull-Rom por los puntos: su curva, en px de arte)
-    P = np.array([pts[0]] + pts + [pts[-1]], float) * A; out = []
-    for i in range(1, len(P) - 2):
-        p0, p1, p2, p3 = P[i - 1:i + 3]
-        for t in np.linspace(0, 1, n, endpoint=False):
-            out.append(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-    return np.array(out)
-for k_, (sx, sy) in enumerate(spline(CTRL)):
-    r_ = 15.0 + 2.5 * np.sin(k_ / 23.0) + 1.5 * np.sin(k_ / 9.0 + 1)            # (su ancho, cambiando poco a poco)
-    x0_, y0_ = int(sx - r_ - 1), int(sy - r_ - 1)
-    sub = (xx[y0_:y0_ + int(2 * r_) + 3, x0_:x0_ + int(2 * r_) + 3] - sx) ** 2 + (yy[y0_:y0_ + int(2 * r_) + 3, x0_:x0_ + int(2 * r_) + 3] - sy) ** 2 < r_ * r_
-    wet_px[y0_:y0_ + sub.shape[0], x0_:x0_ + sub.shape[1]] |= sub
-wet_px[(H - MY + 2) * A:] = wet_px[(H - MY + 2) * A:] & False                     # (sale bajo los pinos de abajo)
-for y in range(H - MY + 2, H): wet_px[y * A:(y + 1) * A] = wet_px[(H - MY + 1) * A:(H - MY + 2) * A]
+# como en Pokemon (Anil, B/N: el autor): por la cuadricula, en tramos rectos de ancho fijo con las esquinas redondeadas. La poza, con su
+# islote (solo se llega surfeando); el arroyo, de 2 de ancho, al oeste con un escalon y, en su codo, al sur, al bosque de abajo
+POOL_R, ISLET = (58, 45, 64, 49), (60, 47, 61, 47)
+inr = lambda c, r, m=0: r[0] - m <= c[0] <= r[2] + m and r[1] - m <= c[1] <= r[3] + m
+wet_px = pond(AW, AH, [POOL_R, (50, 49, 57, 50), (41, 50, 50, 51), (41, 52, 42, H)]) & ~pond(AW, AH, [ISLET], 6)
+PCX, PCY = (POOL_R[0] + POOL_R[2] + 1) / 2 * A, (POOL_R[1] + POOL_R[3] + 1) / 2 * A
 def water_tile(c):
-    x, y = c
-    if ((x + 0.5 - PCX / A) / (PRX / A + 0.8)) ** 2 + ((y + 0.5 - PCY / A) / (PRY / A + 0.8)) ** 2 < 1: return SEA_T   # (la poza)
-    return CUR_S if y >= 52 else WEST
-WATER = water(F, wet_px, F.G.copy(), wet=lambda t: t * [0.82, 0.86, 0.92], foam=("#eef5fa", "#c4dbe8"), tile=water_tile, pad=0)   # (sin
-#   borde en el agua sin orilla del kit: la orilla sigue la curva, sin escalones)
+    if inr(c, POOL_R, 1): return SEA_T                                        # (la poza)
+    return CUR_S if c[0] <= 42 else WEST
+WATER = water(F, wet_px, F.G.copy(), wet=lambda t: t * [0.82, 0.86, 0.92], foam=("#eef5fa", "#c4dbe8"), tile=water_tile, pad=0, tag=7)   # (sin
+#   borde en el agua sin orilla del kit: la orilla, recta y con sus esquinas redondeadas, sin escalones)
 BRX = (47, 48)                                                                  # el puente: de orilla a orilla, donde el arroyo va al oeste
 cols = wet_px[:, BRX[0] * A:(BRX[1] + 1) * A].any(1); wy = np.where(cols & (np.arange(AH) > 45 * A) & (np.arange(AH) < 53 * A))[0]
 BY0, BY1 = int(wy.min()) - 7, int(wy.max()) + 7
@@ -434,7 +421,7 @@ ARRIVE = [(TUNNEL[0] + 1, TUNNEL[1]), (TUNNEL[0] + 2, TUNNEL[1])]
 NORTH = sorted(c for c in cells_of("c") if c[1] == 0)
 PTS = {"arrive": ARRIVE, "tunnel": [(x, y - 1) for x, y in ARRIVE], "north": NORTH, "grotto": [(GROTTO[0] + 1, GROTTO[1] - 1), (GROTTO[0] + 2, GROTTO[1] - 1)],
        "boss": (39, 8), "soldiers": [(28, 47), (40, 33), (56, 38), (46, 20), (52, 54)], "items": [(64, 24), (65, 55), (44, 9)], "lake_item": LAKE_ITEM,
-       "ice_rock": ICE_ROCK,
+       "ice_rock": ICE_ROCK, "islet_item": (ISLET[2], ISLET[1]),
        "vents": [[(x * A + 8) * 2, (y * A + 4) * 2, 10, 6] for x, y in VENTS] +            # (el vapor: el de las fumarolas y el de la poza,
                 [[int(PCX + dx) * 2, int(PCY + dy) * 2, 22, 12] for dx, dy in ((-24, -6), (0, 4), (22, -4))]}   #  fumarolas.rb, en px del juego)
 up = reach(ARRIVE[0], jump=False)
@@ -443,7 +430,8 @@ for kk in ("north", "boss", "soldiers", "items"):
 for c in PTS["grotto"]: assert (c[0], c[1] + 1) in up, f"no se llega a la gruta {c}"
 assert any((ICE_ROCK[0] + dx, ICE_ROCK[1] + dy) in up for dx, dy in DIRS), "no se llega a la Roca Hielo"
 assert any((LAKE_ITEM[0] + dx, LAKE_ITEM[1] + dy) in LAKE for dx, dy in DIRS)
-loose = WALK - reach(ARRIVE[0]) - F.ledges                                      # (huecos entre pinos a los que no se llega: no se pisan)
+assert all(c in WALK for c in cells(*ISLET)) and any((x + a, y + b) in WATER for x, y in cells(*ISLET) for a, b in DIRS), "al islote no se llega surfeando"
+loose = WALK - reach(ARRIVE[0]) - F.ledges - cells(*ISLET)                       # (huecos entre pinos a los que no se llega: no se pisan)
 assert len(loose) <= 30, f"casillas sueltas: {sorted(loose)[:30]}"
 F.blocked |= loose; WALK -= loose
 edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY or c[1] >= H - MY) and K(*c) != "c")
