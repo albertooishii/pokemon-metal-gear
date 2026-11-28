@@ -75,7 +75,7 @@ def hangar_rex_events
     self_switch "A", true                                            #   sala de tortura: la animacion de objeto clave, con la mochila)
     # Mew, que se habia quedado arriba, en la cabeza de REX, baja teletransportandose a su lado y se une a el (MGParty: con el equipo lleno,
     # pregunta, como al capturar uno en combate)
-    script "e = $game_map.events[15]; p = $game_player; MGLab.teleport(e); e.moveto(p.x + 1, p.y); e.turn_left; MGLab.teleport(e, false); pbSEPlay('Cries/MEW')"
+    script "e = $game_map.events[15]; p = $game_player; MGLab.teleport(e); e.moveto(p.x + 1, p.y); e.turn_left; MGLab.teleport(e, false); pbSEPlay('Cries/MEW'); p.turn_right"   # (Snake se gira a verlo)
     wait 20
     script "MGRex.join_mew; MGScene.hide(15)"
     if_else("$game_switches[#{SW_MERYL_WAIT}]", proc {
