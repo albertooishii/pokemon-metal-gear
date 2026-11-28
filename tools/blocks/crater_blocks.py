@@ -199,10 +199,12 @@ while todo:
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 MEWTWO = (31, 10)
 PTS = {"arrive": ARRIVE, "south": PASO, "mewtwo": MEWTWO, "grieta": [GRIETA], "items": [(14, 21), (46, 42), (40, 11)],
+       "dittos": [(27, 20), (33, 18), (37, 20)],                                                              # (el corro, junto al manantial)
+       "cima_entry": [min(x for x, _ in CIMA), max(x for x, _ in CIMA), min(y for _, y in F.stairs) - 1],    # (lo alto de la escalera)
        "vents": [[(x * A + 8) * 2, (y * A + 4) * 2, 10, 6] for x, y in VENTS] +                                # (el vapor: fumarolas.rb, en px
                 [[cx * A * 2, cy * A * 2, rx * 2, ry * 2] for cx, cy, rx, ry in [SPRING] + POOLS]}            #  del juego; cura donde humea)
 for k_, v in PTS.items():
-    if k_ in ("vents", "south"): continue
+    if k_ in ("vents", "south", "cima_entry"): continue
     for c in (v if isinstance(v, list) else [v]): assert tuple(c) in seen, f"no se llega a {k_} {c}"
 loose = WALK - seen
 assert len(loose) <= 12, f"casillas sueltas: {sorted(loose)[:20]}"
