@@ -2,20 +2,36 @@
 # Pokemon Metal Gear: Shadow Moses de noche (MGS1 transcurre de madrugada): fuera, de noche; dentro de los edificios, con luz, de dia.
 # Los mapas exteriores (Outdoor = true, p. ej. el Helipuerto) llevan el tono nocturno; los fondos de combate
 # ya estan pintados de noche. Los focos no se oscurecen: son luz.
+# Con el juego completado (el autor: MGEscape::SW_CLEARED, al acabar los creditos), en todo el juego hay dia y noche con el reloj, como en
+# Pokemon: fuera, de dia sin tono, amanecer y atardecer suaves y de noche la misma de antes; dentro y fuera, las evoluciones y los fondos de
+# combate de cada hora (forest_eve, forest_night...).
 #===============================================================================
 module PBDayNight
   NIGHT_TONE = Tone.new(-45, -40, 0, 35)               # noche fria y natural (la de Essentials tira a morado)
   DARKER = { 110 => Tone.new(-110, -100, -35, 55) }   # donde no hay focos ni nada que alumbre (el campo nevado): noche cerrada
+  CLOCK_TONES = [[0, nil], [5, nil], [6.5, Tone.new(-25, -30, -15, 25)], [8, Tone.new(0, 0, 0, 0)],   # (hora, tono, y entre uno y otro se mezclan;
+                 [17.5, Tone.new(0, 0, 0, 0)], [19, Tone.new(-5, -25, -30, 10)], [20.5, nil], [24, nil]]   #   nil: la noche de cada mapa)
   class << self
+    %i[isDay? isNight? isMorning? isAfternoon? isEvening?].each { |m| alias_method :"__clock_#{m}", m unless method_defined?(:"__clock_#{m}") }
+    def clock? = !!($game_switches && $game_switches[MGEscape::SW_CLEARED])
+    def dark_tone = DARKER[$game_map&.map_id] || NIGHT_TONE
+
+    def clock_tone
+      now = pbGetTimeNow; h = now.hour + (now.min / 60.0)
+      (h0, t0), (h1, t1) = CLOCK_TONES.each_cons(2).find { |(a, _), (b, _)| h >= a && h < b }
+      t0 ||= dark_tone; t1 ||= dark_tone; k = (h - h0) / (h1 - h0)
+      Tone.new(*%i[red green blue gray].map { |c| t0.send(c) + ((t1.send(c) - t0.send(c)) * k) })
+    end
+
     # fuera (mapas Outdoor), de noche; dentro de los edificios cuenta como de dia (con luz): asi las evoluciones de dia y de noche
     # (Riolu, Eevee...) se pueden hacer, segun donde se suba de nivel
     def outdoor? = !!$game_map&.metadata&.outdoor_map
-    def isNight?(_time = nil) = outdoor?
-    def isDay?(_time = nil) = !outdoor?
-    def isMorning?(_time = nil) = false
-    def isAfternoon?(_time = nil) = !outdoor?
-    def isEvening?(_time = nil) = false
-    def night_tone = DARKER[$game_map&.map_id] || NIGHT_TONE
+    def isNight?(time = nil) = clock? ? __clock_isNight?(time) : outdoor?
+    def isDay?(time = nil) = clock? ? __clock_isDay?(time) : !outdoor?
+    def isMorning?(time = nil) = clock? && __clock_isMorning?(time)
+    def isAfternoon?(time = nil) = clock? ? __clock_isAfternoon?(time) : !outdoor?
+    def isEvening?(time = nil) = clock? && __clock_isEvening?(time)
+    def night_tone = clock? ? clock_tone : dark_tone
     def getToneInternal = (@cachedTone = night_tone)
     def getTone = night_tone
   end
