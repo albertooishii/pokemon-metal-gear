@@ -159,23 +159,6 @@ def ground_shadow(F, ellipses):
     for e in ellipses: sd.ellipse(e, fill=255)
     F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", sh.size, v) for v in (24, 34, 58)], sh.point(lambda v: v * 70 // 255))))
 
-def drift(F, x0, x1, y, A=16):
-    """loma: monticulo de nieve bajo y alargado en la fila y (columnas x0-x1), con el borde de arriba irregular y los extremos redondeados;
-    tapa con luz que se oscurece hacia el frente. Es un salto de Pokemon: se baja saltando (F.ledges). Su sombra, con ground_shadow"""
-    from sotano import lerp
-    X0, X1, Y1 = x0 * A + 2, (x1 + 1) * A - 2, (y + 1) * A - 1
-    r = rng(x0 * 7 + y); ph = r.random() * 6
-    for xx in range(X0, X1):
-        f = (xx - X0) / (X1 - X0 - 1)
-        end = min(1.0, min(f, 1 - f) * 7) ** 0.7                                # los extremos, mas bajos y redondeados
-        hh = min(15, int((13 + 2 * np.sin(xx * 0.06 + ph) + 1.2 * np.sin(xx * 0.23 + ph * 2)) * end))   # (sin salirse de su fila)
-        if hh < 2: continue
-        for k in range(hh):
-            g = k / max(1, hh - 1)                                               # 0 arriba, 1 al pie
-            col = lerp("#eef3f9", "#cdd7e6", g / 0.5) if g < 0.5 else lerp("#cdd7e6", "#9fadc4", (g - 0.5) / 0.5)
-            F.obj.putpixel((xx, Y1 - hh + k), col + (255,))
-    F.ledges |= {(x, y) for x in range(x0, x1 + 1)}
-def drift_shadows(F, drifts, A=16): ground_shadow(F, [(x0 * A + 4, (y + 1) * A - 5, (x1 + 1) * A - 4, (y + 1) * A + 4) for x0, x1, y in drifts])
 
 def snow_ledge(F, x0, x1, y, rocky=False, A=16, seed=0):
     """cornisa de nieve: un escalon de B/N que se baja saltando (F.ledges), en la fila y (columnas x0-x1). Arriba sigue la nieve del suelo, del
