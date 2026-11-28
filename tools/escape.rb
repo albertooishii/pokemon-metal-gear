@@ -86,6 +86,7 @@ def escape_tunel_events
   ev
 end
 
+PLAIN_Y = 26                                                           # la primera fila de la llanura, tras el ultimo escalon (TIERS de escape_blocks.py)
 LIQUID_FALL = [14, 11]                                                 # donde cae fulminado Liquid, a dos casillas de Snake
 def escape_salida_events
   s = EP["salida"]; ev = {}
@@ -108,10 +109,11 @@ def escape_salida_events
   # Parte 1: choque -> Liquid muere por FoxDie -> Campbell y Naomi -> bajar andando por el acantilado en zigzag
   ev[10] = event(10, "Escena: choque y FoxDie", 0, 0, [
     page(trigger: 3, list: cmds {
-      script "MGEscape.crash(1, 2, $game_map.events[4], [8, 11, [:right] * 4, 6], [8, 12, ([:right] * 3) + [:up], 6])"   # (el choque; saltan del jeep: Snake delante, su acompanante a su izquierda)
+      script "MGEscape.crash(1, 2, $game_map.events[4], [8, 11, [:right] * 4, 6], [8, 10, [:right] * 4, 2])"   # (el choque; saltan del jeep y van cada uno por su
+      #                                                                 fila, sin cruzarse: su acompanante, en la casilla de encima de Snake: el autor)
       wait 20
       # (MGS1, el guion en castellano, resumido): Snake mira a su acompanante; luego, al jeep de Liquid, volcado: no se le ve
-      script "$game_player.turn_left"
+      script "$game_player.turn_up"
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Snake: ¡Meryl! ¿Estás bien?"
         say "Meryl: Sí... un poco mareada."
@@ -150,7 +152,12 @@ def escape_salida_events
       say "Campbell: ¿Snake? ¿Me está escuchando?"
       say "Snake: ¡Coronel! ¿Qué ha ocurrido?"
       say "Campbell: El Ministro de Defensa ha sido arrestado. Conseguí hablar con el Presidente y las órdenes de ataque han sido revocadas. Los F-117 y los B-2 Spirit han regresado a la base."
-      say "Campbell: Oficialmente han muerto al hundirse su Jeep, así que están a salvo. Hay un trineo esperándole abajo en la llanura helada."
+      if_else("!$game_switches[#{SW_SUBMIT}]", proc {
+        say "Snake: Coronel, no se preocupe. Meryl está bien."
+        say "Campbell: ¿De verdad? Gracias... Gracias, Snake."
+      }, proc { wait 1 })
+      say "Campbell: Tengo algo para usted. Hay un trineo cerca: Mei Ling lo vio en las fotos del satélite. Con él podrán salir de ahí."   # (MGS1: una motonieve)
+      say "Campbell: No hay peligro. Oficialmente, los dos murieron al hundirse su jeep en el océano."
       say "Snake: Ok, Roy... Naomi quería hablar conmigo."
       script 'MGCodec.open(:naomi, "140.85")'
       say "Naomi: Snake, soy yo... Ya oí lo de mi hermano."
@@ -159,8 +166,6 @@ def escape_salida_events
       say "Snake: Naomi... FoxDie también mató a Liquid. ¿Cuándo me llegará el fin?"
       say "Naomi: Todos morimos cuando nos llega la hora. De ti depende cómo uses el tiempo que te queda. Vive, Snake."
       script "MGCodec.close"
-      wait 12
-      say "Snake: El trineo espera en la llanura de abajo. Bajemos por el sendero del acantilado."
     }),
     page(switch: SW_LIQUID_FOXDIE)
   ])
@@ -172,9 +177,14 @@ def escape_salida_events
     ev[13 + i] = event(13 + i, "Sawsbuck", sx + dx, sy + 1, [page(graphic: "Followers/SAWSBUCK_3", dir: 2, step_anime: true), page(switch: SW_GAME_CLEARED)])
   end
   ev[11] = zone_call(11, "Escena: trineo y final",
-    "$game_switches[#{SW_LIQUID_FOXDIE}] && !$game_switches[#{SW_GAME_CLEARED}] && $game_player.x.between?(#{sx - 4}, #{sx + 4}) && $game_player.y.between?(#{sy - 8}, #{sy - 3})",
-    cmds {
-      script "e = $game_map.events[4]; e.moveto($game_player.x + ($game_player.x <= #{sx} ? -1 : 1), $game_player.y); e.turn_down; $game_player.turn_down"; wait 15
+    "$game_switches[#{SW_LIQUID_FOXDIE}] && !$game_switches[#{SW_GAME_CLEARED}] && $game_player.y >= #{PLAIN_Y}",   # (al pisar la llanura, tras el
+    cmds {                                                                                                             #   ultimo escalon)
+      # se ve el trineo y van solos hasta el: cada uno por su lado, Snake de pie junto a el y su acompanante debajo (sin atravesarlo)
+      script "$game_player.turn_down; MGCam.look(#{sx}, #{sy - 1}, 0.9)"; wait 30
+      script "MGCam.back(0.6)"
+      script "x = #{sx} + ($game_player.x <= #{sx} ? -2 : 2); MGScene.path_to($game_player, x, #{sy - 3}); x < #{sx} ? $game_player.turn_right : $game_player.turn_left"
+      script "e = $game_map.events[4]; e.through = false; x = $game_player.x; MGScene.path_to(4, x, #{sy - 2}); x < #{sx} ? e.turn_right : e.turn_left"
+      script "$game_player.turn_down; $game_map.events[4].turn_up"; wait 10   # (cara a cara)
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Meryl: Mira esa extensión blanca... Ya ha terminado todo, Snake."
         say "Snake: Sí. Subamos al trineo antes de que arrecie la ventisca."
@@ -186,11 +196,9 @@ def escape_salida_events
         say "Otacon: Entonces iremos tras ellos. Fundaremos una organización contra armas como Metal Gear... La llamaremos Philanthropy."
         say "Snake: Philanthropy... Suena bien, Hal. Vámonos de aquí."
       })
-      # suben: cada uno por su lado del trineo, de un salto, a su asiento; y arranca hacia abajo
-      # (por el lado del trineo por el que llega Snake: el de pie junto a el y su acompanante debajo, sin atravesarlo; salta primero quien va al
-      # asiento del otro lado, por encima: MGSled.board)
-      script "x = #{sx} + ($game_player.x <= #{sx} ? -2 : 2); MGScene.path_to($game_player, x, #{sy - 3}); x < #{sx} ? $game_player.turn_right : $game_player.turn_left"
-      script "e = $game_map.events[4]; e.through = false; x = $game_player.x; MGScene.path_to(4, x, #{sy - 2}); x < #{sx} ? e.turn_right : e.turn_left"
+      # suben: cada uno por su lado del trineo, de un salto, a su asiento; y arranca hacia abajo (salta primero quien va al asiento del otro
+      # lado, por encima: MGSled.board)
+      script "x = $game_player.x; $game_player.turn_generic(x < #{sx} ? 6 : 4); $game_map.events[4].turn_generic(x < #{sx} ? 6 : 4)"
       script "MGSled.mount(#{sx}, #{sy}, [$game_player.character_name, $game_map.events[4].character_name], from: [$game_player, $game_map.events[4]]); [4, 12, 13, 14].each { |i| MGScene.hide(i) }"
       script "MGSled.board"
       wait 20
