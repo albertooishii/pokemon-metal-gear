@@ -1,0 +1,24 @@
+# El bosque templado de la isla Akun (posjuego, isla de Mewtwo, piso 2 de 5: docs/isla_mewtwo.md), mapa 138, tileset 81, hecho con bloques
+# (PYTHONPATH=tools/pilfix python3 tools/blocks/bosque_blocks.py). La musica, la de la costa (el autor); su ficha y sus salvajes (las
+# familias de planta, bicho, hada y dragon que no pegaban con Shadow Moses), en tools/pbs.rb. Por abajo, el sendero a la costa (tools/costa.rb).
+# Por hacer (docs/isla_mewtwo.md): los tuneles de lava (piso 3: su boca, arriba), las ruinas antiguas (arte por aprobar), el vapor de las
+# termas, los soldados de la unidad del Presidente y su fondo de combate propio.
+# Uso: ruby tools/bosque.rb (despues de tools/costa.rb no hace falta: cada uno lleva su lado del sendero)
+require_relative "blocks/blocks_map"
+require_relative "hangar_events"                                    # item_ball
+
+BOSQUE, COSTA_MAP = 138, 137
+BOSQUE_PTS = JSON.parse(File.read("work/blocks/bosque_points.json"))
+COSTA_EXIT = JSON.parse(File.read("work/blocks/costa_points.json"))["exit"]
+
+def bosque_events
+  ev = {}
+  ev[1] = item_ball(1, *BOSQUE_PTS["item"], ":REVIVALHERB")         # (junto a las termas)
+  BOSQUE_PTS["exit_costa"].each_with_index do |(x, y), i|           # (el sendero: baja a la costa, al pie de su subida)
+    ev[2 + i] = event(2 + i, "A la costa", x, y, [page(trigger: 1, list: cmds { transfer COSTA_MAP, COSTA_EXIT[i][0], COSTA_EXIT[i][1] + 1, 2 })])
+  end
+  ev
+end
+
+build_blocks_map(json: "work/blocks/bosque_blocks.json", tileset_id: 81, map_id: BOSQUE, name: "Akun Island Forest", bgm: "Islands",
+                 events: bosque_events)

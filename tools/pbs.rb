@@ -416,6 +416,12 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = true
   ShowArea = true
   BattleBack = dock
+  #-------------------------------
+  [138]   # Akun Island Forest (posjuego: la isla de Mewtwo, piso 2, tools/bosque.rb; su fondo de combate propio, por hacer: de momento, el de bosque)
+  Name = Isla Akun: bosque
+  Outdoor = true
+  ShowArea = true
+  BattleBack = forest
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
@@ -981,7 +987,12 @@ MG_STAGES[137] = ["Land,21", [], {}, [[15, :PELIPPER], [12, :KINGLER], [12, :BAR
 # y el reparto de todos los demas Pokemon (sin legendarios, singulares, ultraentes ni paradojas: el autor), por tipo en la zona que les pega,
 # tras los jefes y en el posjuego: tools/salvajes_reparto.py -> tools/salvajes_reparto.json (y docs/salvajes.md, para revisarlo)
 require "json"
-JSON.parse(File.read("tools/salvajes_reparto.json")).each do |map, d|
+REPARTO = JSON.parse(File.read("tools/salvajes_reparto.json"))
+# el bosque de la isla Akun (posjuego, isla de Mewtwo: tools/bosque.rb): las familias que no pegan con Shadow Moses (planta, bicho, hada o dragon),
+# evolucionadas (las muy fuertes, raras)
+MG_STAGES[138] = ["Land,21", [], {}, REPARTO["waiting"].map { |w, sp| [w, sp.to_sym] }]
+REPARTO.each do |map, d|
+  next if map == "waiting"
   z = MG_STAGES[map.to_i] or next
   d["adds"].each { |st, l| (z[2][st.to_i] ||= []).concat(l.map { |w, sp, lo, hi| [w, sp.to_sym, lo, hi] }) }
   z[3].concat(d["post"].map { |w, sp| [w, sp.to_sym] })

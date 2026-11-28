@@ -803,6 +803,12 @@ Outdoor = true
 ShowArea = true
 BattleBack = dock
 #-------------------------------
+[138]   # Akun Island Forest (posjuego: la isla de Mewtwo, piso 2, tools/bosque.rb; su fondo de combate propio, por hacer: de momento, el de bosque)
+Name = Isla Akun: bosque
+Outdoor = true
+ShowArea = true
+BattleBack = forest
+#-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
 Outdoor = false
