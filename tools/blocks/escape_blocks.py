@@ -322,15 +322,16 @@ for yb, sgn, amp in ((5 * A, 1, 6), (8 * A, -1, 7)):                           #
         bank[a_:b_, x] = True
 E.G[bank] = SN_E[bank]
 # (el guardarrail, al final: entero en el mapa y roto aparte, rail)
-# la montana, en terrazas en U (el autor): bajo la cornisa del choque, el terreno baja por el centro en terrazas de nieve a distintos niveles,
-# y a los lados se queda alto: cada borde de terraza es una curva que en el centro va casi recta y hacia los lados baja (la cara de roca, la
-# del Canon: acantilado.cliff_walls, una por nivel, de la mas alta a la mas baja), asi que a cada lado quedan terrazas por encima. Por el
+# la montana, en terrazas en U (el autor): bajo la cornisa del choque, el terreno baja en terrazas de nieve a distintos niveles; cada borde
+# de terraza es una curva en U, que en el centro va mas abajo y hacia los lados sube (la cara de roca, la
+# del Canon: acantilado.cliff_walls, una por nivel, de la mas alta a la mas baja). Por el
 # centro, el sendero de nieve pisada baja en zigzag de terraza en terraza por las escaleras talladas en cada cara, entre rocas; al fondo de
 # la U, la llanura del trineo, con la boca de una cueva (de adorno) en la ultima cara
 ROCK_STOPS = ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")             # (la roca del Canon)
-CX, DROP = EW / 2, 11.0                                                         # (el centro de la U y cuanto bajan las terrazas hasta el borde)
-TIERS = [16, 21, 26, 31, 36]                                                    # (en el centro, la fila donde empieza cada terraza bajo su cara)
-def curve(k, x): return TIERS[k] + DROP * ((x - CX) / CX) ** 2                  # (en casillas: el borde de la terraza k, en la columna x)
+CX, RISE = EW / 2, 5.0                                                          # (el centro de la U y cuanto suben las terrazas hasta el borde)
+TIERS = [17, 22, 27, 32, 37]                                                    # (en el centro, la fila donde empieza cada terraza bajo su cara)
+def curve(k, x): return TIERS[k] - RISE * ((x - CX) / CX) ** 2                  # (en casillas: el borde de la terraza k, en la columna x: una U, que
+#                                                                                 en el centro va mas abajo y hacia los lados sube)
 xs_px = (np.arange(E.AW) + 0.5) / A
 PAD = 4 * A
 faces = np.zeros((E.AH, E.AW), bool); face_k = []
