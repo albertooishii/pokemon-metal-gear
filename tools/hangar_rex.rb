@@ -59,8 +59,11 @@ def hangar_rex_events
       say "Meryl: Eso parece... Lástima."
       say "Snake: ¡Larguémonos de aquí!"
       script "MGScene.hide(25)"; switch SW_MERYL_WAIT, true          # (se queda esperando: ev 31)
+      say "Meryl: Snake, hace muchísimo frío. Necesitas algo de ropa."   # (MGS1, cd2_demo)
+      say "Snake: ¡Ahí está mi traje especial!"
+    else
+      whisper "Snake", "Qué frío... Necesito mi traje."
     end
-    whisper "Snake", "Qué frío... Necesito mi traje."
   end
   wear = proc {                                                      # el traje: abierto desde abajo, se lo pone; Meryl va a abrigarse y vuelve
     se "MGS item equip"; self_switch "A", true
