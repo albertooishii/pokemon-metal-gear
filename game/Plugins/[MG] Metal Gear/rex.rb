@@ -297,7 +297,8 @@ module MGRex
   def mew = (@mew ||= Pokemon.new(:MEW, 50).tap { |m| %i[PSYCHIC AURASPHERE SHADOWBALL DAZZLINGGLEAM].each { |mv| m.learn_move(mv) }; m.calc_stats })
   def liquid_battle                                                      # (true si se gana, como TrainerBattle.start)
     keep = $player.party; mew.heal; $player.party = [mew]
-    TrainerBattle.start(:LIQUID, "Liquid")
+    setBattleRule("backdrop", "hangar_rex")                              # (el fondo del hangar, como contra REX: el autor)
+    TrainerBattle.start(:LIQUID, "Snake")                                # (su tipo, Liquid, y su nombre: «Liquid Snake»)
   ensure
     $player.party = keep
   end

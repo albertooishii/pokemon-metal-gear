@@ -859,7 +859,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = FORRETRESS,36
   Pokemon = PAWNIARD,36
   #-------------------------------
-  [LIQUID,Liquid]
+  [LIQUID,Snake]
   LoseText = ¡Imposible...! ¡No puedes vencerme... hermano!
   Pokemon = MEWTWO,50
   #-------------------------------
