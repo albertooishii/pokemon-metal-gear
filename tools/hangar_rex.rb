@@ -309,7 +309,7 @@ def hangar_rex_events
         say "Liquid: Ella será un bonito sacrificio. ¿Ves eso, a su lado? Un módulo nuclear: estallará en el momento de mi muerte. Si me ganas, quizá aún puedas salvarla."
       }, proc { wait 1 })
       say "Liquid: ¡Ven aquí, hermano! ¡Sin pasado ni futuro, demostremos quién merece vivir!"
-      script "MGScene.show(15, 'Followers/MEW', #{sn[0] - 1}, #{sn[1]}, 4); e = $game_map.events[15]; e.opacity = 0; MGLab.teleport(e, false); pbSEPlay('Cries/MEW')"; wait 20   # (frente a Mewtwo: aparece teletransportandose, como en el laboratorio)   # (Snake no tiene a sus Pokemon:
+      script "MGScene.show(15, 'Followers/MEW', #{sn[0] - 1}, #{sn[1]}, 4); MGScene.front(15, true); e = $game_map.events[15]; e.opacity = 0; MGLab.teleport(e, false); pbSEPlay('Cries/MEW')"; wait 20   # (frente a Mewtwo: aparece teletransportandose, como en el laboratorio; por delante de Snake, que tambien va siempre encima en la cabeza de REX y pasa por detras de el)   # (Snake no tiene a sus Pokemon:
       whisper "Snake", "¿Mew...?"                                      #   llega Mew, el que libero en el laboratorio)
       say "¡Mew ha acudido a luchar a tu lado contra el Mewtwo de Liquid!"
       if_else("MGRex.liquid_battle", after_liquid, proc { script "MGScene.hide(15)"; wait 10 })   # (1 contra 1: Mew contra Mewtwo)
