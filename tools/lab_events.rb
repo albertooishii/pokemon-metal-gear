@@ -41,6 +41,10 @@ def lab_otacon_vr(ev)
   vr = [
     "Otacon: Con los datos de combate de la Liga que guardaba el ordenador de DARPA he montado un simulador de realidad virtual: las VR Missions.",
     "Otacon: Ahí dentro podrás enfrentarte a los mejores entrenadores de la historia... cuando lo termine. Aún le falta un poco."]
+  camo = proc {                                                          # (y le regala su camuflaje optico, como al acabar MGS1)
+    say "Otacon: Ah, y toma esto: mi camuflaje óptico. Ahora que la base está vacía, ya no lo necesito. A ti te vendrá mejor."
+    script "pbReceiveItem(:OPTICALCAMO)"
+  }
   ev[LAB_OTA_VR] = event(LAB_OTA_VR, "Otacon", cx - 1, cy + 1, [page, page(graphic: "otacon", dir: 2, switch: SW_GAME_CLEARED, list: cmds {
     if_else("!$game_self_switches[[#{LAB}, #{LAB_OTA_VR}, 'A']]", proc {
       script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"
@@ -50,6 +54,7 @@ def lab_otacon_vr(ev)
         vr.each { |l| say l }
         say "Snake: ¿Un simulador? ¿Para qué?"
         say "Otacon: Para que no pierdas la forma ahora que se ha acabado todo. Vuelve cuando quieras, Snake: te avisaré cuando esté listo."
+        instance_exec(&camo)
       }, proc {
         say "Otacon: ¡Snake! ¡Has venido! Sabía que no te olvidarías de mí..."
         say "Snake: El Coronel me dijo que seguías aquí. ¿Estás bien?"
@@ -57,6 +62,7 @@ def lab_otacon_vr(ev)
         vr.each { |l| say l }
         say "Snake: Así que te has estado entreteniendo mientras venía a rescatarte."
         say "Otacon: ¡Eh! Alguien tenía que hacer algo útil... Vuelve cuando quieras, Snake. Estaré aquí, terminándolo."
+        instance_exec(&camo)
       })
       self_switch "A", true
     }, proc { say "Otacon: El simulador de VR aún no está listo. ¡Vuelve más adelante, Snake!" })

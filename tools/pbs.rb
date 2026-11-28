@@ -1410,6 +1410,15 @@ wr("items.txt", add(items, <<~T))
   Flags = KeyItem
   Description = ¡Toma fotos siempre que quieras! Apunta con la cruceta y dispara con el botón A.
   #-------------------------------
+  [OPTICALCAMO]
+  Name = Camuflaje óptico
+  NamePlural = Camuflajes ópticos
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = El camuflaje óptico de Otacon. Úsalo para ponértelo o quitártelo: mientras lo llevas, los Pokémon salvajes no te ven.
+  #-------------------------------
   [GIGANTAITE]
   Name = Gigamaxita
   NamePlural = Gigamaxitas

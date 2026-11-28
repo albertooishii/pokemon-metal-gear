@@ -9,7 +9,7 @@
 #   fantasma en ella (como los fantasmas de las fotos de MGS1).
 # Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas. Una sola, como en MGS1: la nueva sustituye a la anterior.
 #===============================================================================
-[:CARDBOARDBOXA, :CARDBOARDBOXB, :CARDBOARDBOXC, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA].each do |item|
+[:CARDBOARDBOXA, :CARDBOARDBOXB, :CARDBOARDBOXC, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA, :OPTICALCAMO].each do |item|
   ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
 end
 
@@ -50,6 +50,35 @@ ItemHandlers::UseInField.add(:CAMERA, proc { |_item|
   MGPhoto.use
   next true
 })
+
+# Camuflaje optico (el de Otacon, que lo regala en el posjuego: tools/lab_events.rb): ponerlo o quitarlo; puesto, Snake casi transparente y
+# los salvajes no le ven (ni al andar ni los que salen por el mapa, que se van al ponerselo: salvajes.rb)
+module MGCamo
+  OPACITY = 90
+  module_function
+  def on? = !!$PokemonGlobal&.mg_camo
+  def toggle
+    $PokemonGlobal.mg_camo = !on?
+    pbSEPlay("Anim/PRSFX- Teleport", 70, on? ? 120 : 90)
+    $game_player.opacity = on? ? OPACITY : 255
+    pbRemovePokeEvents if on? && defined?(pbRemovePokeEvents)
+    pbMessage(on? ? _INTL("Te has puesto el camuflaje óptico. Los Pokémon salvajes no te verán.") : _INTL("Te has quitado el camuflaje óptico."))
+  end
+end
+class PokemonGlobalMetadata
+  attr_accessor :mg_camo
+end
+ItemHandlers::UseInField.add(:OPTICALCAMO, proc { |_item|
+  MGCamo.toggle
+  next true
+})
+class Game_Player
+  alias __mg_camo_update update unless method_defined?(:__mg_camo_update) || private_method_defined?(:__mg_camo_update)
+  def update
+    __mg_camo_update
+    @opacity = MGCamo::OPACITY if MGCamo.on? && @opacity == 255 && !pbMapInterpreterRunning?   # (si una escena se la devuelve, otra vez)
+  end
+end
 
 # Tarjeta de mayor nivel que lleva Snake (0 si ninguna). Como en MGS1, una sola tarjeta: la nueva sustituye a la de antes (PokemonBag#add)
 def pbMGKeycardLevel = $bag.mg_card_level

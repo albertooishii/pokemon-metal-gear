@@ -41,9 +41,9 @@ end
 # la casilla: sin esto salian igual; los Ditto del laboratorio secreto antes de su puzle)
 class PokemonEncounters
   alias __mg_zone_possible encounter_possible_here? unless method_defined?(:__mg_zone_possible)
-  def encounter_possible_here? = MGWild.allowed? && __mg_zone_possible
+  def encounter_possible_here? = !MGCamo.on? && MGWild.allowed? && __mg_zone_possible   # (ni con el camuflaje optico puesto: objetos.rb)
   alias __mg_zone_possible_tile encounter_possible_here_on_tile? unless method_defined?(:__mg_zone_possible_tile)
-  def encounter_possible_here_on_tile?(x, y) = MGWild.allowed?(x, y) && __mg_zone_possible_tile(x, y)
+  def encounter_possible_here_on_tile?(x, y) = !MGCamo.on? && MGWild.allowed?(x, y) && __mg_zone_possible_tile(x, y)
 end
 
 # fuera de esos mapas, los encuentros de siempre
