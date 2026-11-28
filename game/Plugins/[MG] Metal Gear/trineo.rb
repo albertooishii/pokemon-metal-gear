@@ -5,7 +5,8 @@
 # ladera (mapa 136, unida sin carga: tools/ladera.rb). En ella baja sin fin por un tramo que se repite (LOOP, el de ladera_blocks.py) mientras
 # salen los creditos encima (MGCredits.play con over:). Ya en la ladera, la camara gira a un modo 7 (como la intro de FFVI): la ladera en
 # perspectiva mirando cuesta arriba, con los pinos de pie, los surcos perdiendose hacia el horizonte y el cielo de noche (m7_*; sus dibujos,
-# tools/modo7.py; los pinos, de Data/mg_ladera.rxdata, tools/ladera.rb)
+# tools/modo7.py; los pinos, de Data/mg_ladera.rxdata, tools/ladera.rb). Mientras baja, amanece (DAWN_SECS, PBDayNight.dawn de noche.rb):
+# el tono del mapa y, en el modo 7, el cielo, que se funde con el del amanecer (modo7_alba), y la bruma, que toma su color
 #===============================================================================
 module MGSled
   SALIDA, LADERA = 133, 136
@@ -27,6 +28,8 @@ module MGSled
   #                                                                       como los personajes del mapa, que si no se ven de otro tono, y por
   #                                                                       encima del modo 7 (700-904))
   HOP, HOP_ARC = 0.45, 26                                                # (el salto de cada uno a su asiento: segundos y altura del arco, px)
+  DAWN_SECS = 150                                                        # (lo que tarda en amanecer desde que arranca: casi los creditos)
+  M7_DAWN_FOG = [150, 138, 146]                                          # (la bruma del horizonte, ya amanecido: la del pie de modo7_alba)
   TRAIL_MORE = 8                                                         # (los surcos, unas filas mas alla del borde del mapa: el trineo lo cruza
   #                                                                       antes de que Essentials pase al de al lado)
   module_function
@@ -75,7 +78,7 @@ module MGSled
     end
   end
 
-  def go = (@moving = true)                                              # arranca hacia abajo
+  def go = (@moving = true; PBDayNight.dawn = 0.0)                       # arranca hacia abajo (y empieza a amanecer)
 
   def board                                                              # suben de un salto, uno detras de otro, y miran hacia delante: primero
     order = @riders.select { |r| r[2] }.sort_by { |_, (dx, _), st| -(st[:at][0] - dx).abs }   # quien va al asiento del otro lado
@@ -102,7 +105,7 @@ module MGSled
     return if !@sled
     dt = [dt, 1.0 / 30].min                                              # (un fotograma lento, el primero de los creditos, no lo hace saltar)
     if @moving
-      @y += SPEED * dt; @t += dt
+      @y += SPEED * dt; @t += dt; PBDayNight.dawn = [@t / DAWN_SECS, 1.0].min
       @deer.each { |s, _| s.src_rect.x = ((@t * 8).to_i % 4) * @dw }     # (los Sawsbuck, al trote)
     end
     trail if @moving
@@ -168,7 +171,7 @@ module MGSled
   end
 
   def clear
-    m7_clear
+    m7_clear; PBDayNight.dawn = nil
     (@trails || []).each { |s, _| s.bitmap.dispose; s.dispose }
     [@sled, @shadow, *(@riders || []).flat_map { |r| [r[0], r[3]] }, *(@deer || []).flat_map { |d| [d[0], d[2]] }].compact.each(&:dispose)
     @sled = @shadow = nil; @riders = @deer = @trails = nil
@@ -201,6 +204,8 @@ module MGSled
     mk = ->(z, b = Bitmap.new(Graphics.width, Graphics.height)) { Sprite.new(vp).tap { |sp| sp.bitmap = b; sp.z = z } }
     @m7_floor, @m7_grooves, @m7_fog = mk.(M7_Z), mk.(M7_Z + 1), mk.(M7_Z + 2)   # (por encima de las baldosas y por debajo de la nieve
     @m7_sky = mk.(M7_SKY_Z, RPG::Cache.picture("modo7_cielo"))         #   que cae, que va a z 1000 en el mismo viewport); el cielo, encima
+    @m7_dawn = mk.(M7_SKY_Z, RPG::Cache.picture(pbResolveBitmap("Graphics/Pictures/modo7_alba") ? "modo7_alba" : "modo7_cielo"))   #   (y el del
+    #                                                                       amanecer, que lo va tapando; sin el, el de noche)
     #                                                                       de la bruma del viento (sus baldosas, tambien a 1000), m7_weather
     @m7_pines = []
     @trails.each { |sp, _| sp.visible = false }                         # (los surcos, ya en el suelo del modo 7)
@@ -213,6 +218,7 @@ module MGSled
     by0 + ((M7_BASE - by0) * m7_ease)
   end
 
+  def m7_fog_color = (k = PBDayNight.dawn || 0; M7_FOG.zip(M7_DAWN_FOG).map { |a, b| (a + ((b - a) * k)).round })
   def m7_far(behind) = (M7_K * (M7_YREF - M7_H)) + [behind, 0].max    # (la distancia de lo que queda a behind px por detras, ya girada)
   def m7_fog(behind, e) = [(m7_far(behind) / M7_DMAX)**1.4, 1.0].min * e
 
@@ -240,7 +246,9 @@ module MGSled
     end
     m7_pines(e, ht, len, dref, wref, camx)
     [@m7_floor, @m7_grooves, *@m7_pines].each { |sp| pbDayNightTint(sp) }   # (la noche, como el mapa; el cielo y la bruma ya son de noche)
-    @m7_sky.y = ht.round - M7_H
+    @m7_sky.y = @m7_dawn.y = ht.round - M7_H
+    @m7_dawn.opacity = 255 * (PBDayNight.dawn || 0)
+    @m7_fog.tone.set(*m7_fog_color.zip(M7_FOG).map { |a, b| a - b }, 0)   # (la bruma, del color de la del cielo)
     m7_weather(M7_SKY_Z + 2)
     return if @m7[:done]
     # los surcos (detras del trineo, hacia el horizonte) y la bruma: no cambian al avanzar, solo mientras gira
@@ -274,7 +282,7 @@ module MGSled
         top = sy - (sp.bitmap.height * s)                                  # (los de lejos que asoman por encima del horizonte, sobre el cielo)
         sp.x, sp.y, sp.zoom_x, sp.zoom_y = sx.round, sy.round, s, s
         sp.z = top < ht + 1 ? M7_SKY_Z + 1 : M7_Z + 4 + (sy / 2).round
-        sp.color = Color.new(*M7_FOG, (255 * m7_fog(wref - ((r + 1) * 32), e)).round)
+        sp.color = Color.new(*m7_fog_color, (255 * m7_fog(wref - ((r + 1) * 32), e)).round)
         n += 1
       end
     end
@@ -290,7 +298,7 @@ module MGSled
     return if !@m7
     m7_weather(1000)                                                     # (como los deja Essentials)
     [@m7_floor, @m7_grooves, @m7_fog].each { |sp| sp.bitmap.dispose; sp.dispose }
-    @m7_sky.dispose; @m7_pines.each(&:dispose); @m7 = nil
+    @m7_sky.dispose; @m7_dawn.dispose; @m7_pines.each(&:dispose); @m7 = nil
   end
 end
 

@@ -5,23 +5,28 @@
 # Con el juego completado (el autor: MGEscape::SW_CLEARED, al acabar los creditos), en todo el juego hay dia y noche con el reloj, como en
 # Pokemon: fuera, de dia sin tono, amanecer y atardecer suaves y de noche la misma de antes; dentro y fuera, las evoluciones y los fondos de
 # combate de cada hora (forest_eve, forest_night...).
+# Y en el final, al bajar en el trineo con los creditos (MGSled), amanece poco a poco (PBDayNight.dawn, de 0 a 1), como en MGS1.
 #===============================================================================
 module PBDayNight
   NIGHT_TONE = Tone.new(-45, -40, 0, 35)               # noche fria y natural (la de Essentials tira a morado)
   DARKER = { 110 => Tone.new(-110, -100, -35, 55) }   # donde no hay focos ni nada que alumbre (el campo nevado): noche cerrada
   CLOCK_TONES = [[0, nil], [5, nil], [6.5, Tone.new(-25, -30, -15, 25)], [8, Tone.new(0, 0, 0, 0)],   # (hora, tono, y entre uno y otro se mezclan;
                  [17.5, Tone.new(0, 0, 0, 0)], [19, Tone.new(-5, -25, -30, 10)], [20.5, nil], [24, nil]]   #   nil: la noche de cada mapa)
+  DAWN_TONES = [[0, nil], [0.45, Tone.new(-38, -36, -8, 30)], [1, Tone.new(-8, -18, -26, 12)]]   # (la hora azul y la primera luz)
   class << self
+    attr_accessor :dawn                                                    # (el amanecer del final, de 0 a 1; nil: el tono de siempre)
+
+    def blend(keys, x)                                                     # (el tono entre los dos de keys, [[x, tono]...], que rodean a x)
+      (x0, t0), (x1, t1) = keys.each_cons(2).find { |(a, _), (b, _)| x >= a && x < b } || keys.last(2)
+      t0 ||= dark_tone; t1 ||= dark_tone; k = [(x - x0) / (x1 - x0), 1.0].min
+      Tone.new(*%i[red green blue gray].map { |c| t0.send(c) + ((t1.send(c) - t0.send(c)) * k) })
+    end
+
     %i[isDay? isNight? isMorning? isAfternoon? isEvening?].each { |m| alias_method :"__clock_#{m}", m unless method_defined?(:"__clock_#{m}") }
     def clock? = !!($game_switches && $game_switches[MGEscape::SW_CLEARED])
     def dark_tone = DARKER[$game_map&.map_id] || NIGHT_TONE
 
-    def clock_tone
-      now = pbGetTimeNow; h = now.hour + (now.min / 60.0)
-      (h0, t0), (h1, t1) = CLOCK_TONES.each_cons(2).find { |(a, _), (b, _)| h >= a && h < b }
-      t0 ||= dark_tone; t1 ||= dark_tone; k = (h - h0) / (h1 - h0)
-      Tone.new(*%i[red green blue gray].map { |c| t0.send(c) + ((t1.send(c) - t0.send(c)) * k) })
-    end
+    def clock_tone = (now = pbGetTimeNow; blend(CLOCK_TONES, now.hour + (now.min / 60.0)))
 
     # fuera (mapas Outdoor), de noche; dentro de los edificios cuenta como de dia (con luz): asi las evoluciones de dia y de noche
     # (Riolu, Eevee...) se pueden hacer, segun donde se suba de nivel
@@ -31,9 +36,22 @@ module PBDayNight
     def isMorning?(time = nil) = clock? && __clock_isMorning?(time)
     def isAfternoon?(time = nil) = clock? ? __clock_isAfternoon?(time) : !outdoor?
     def isEvening?(time = nil) = clock? && __clock_isEvening?(time)
-    def night_tone = clock? ? clock_tone : dark_tone
+    def night_tone = dawn ? blend(DAWN_TONES, dawn) : clock? ? clock_tone : dark_tone
     def getToneInternal = (@cachedTone = night_tone)
     def getTone = night_tone
+  end
+end
+
+# Los fondos de combate de los exteriores, pintados de noche, tienen su version de dia (<fondo>_dia_*, tools/battle/fondo_dia.py): con el
+# reloj del posjuego, de dia y de tarde (sin tarde aparte: el autor) sale esa; de noche, la de siempre
+module BattleCreationHelperMethods
+  class << self
+    alias __mg_day_prepare_battle prepare_battle unless method_defined?(:__mg_day_prepare_battle) || private_method_defined?(:__mg_day_prepare_battle)
+    def prepare_battle(battle)
+      __mg_day_prepare_battle(battle)
+      day = "#{battle.backdrop}_dia"
+      battle.backdrop = day if PBDayNight.clock? && battle.time != 2 && pbResolveBitmap("Graphics/Battlebacks/#{day}_bg")
+    end
   end
 end
 
