@@ -129,6 +129,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = true
   BattleBack = hangar
+  Flags = Magnetic
   MapPosition = 0,13,8
   #-------------------------------
   [097]   # Commander Room
@@ -422,6 +423,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = true
   ShowArea = true
   BattleBack = forest
+  Flags = MossRock
   #-------------------------------
   [139]   # Akun Island Lava Tunnels (posjuego: la isla de Mewtwo, piso 3, tools/tuneles.rb; su fondo de combate, el de lava: work/gemini/gen_fondo_tuneles.sh)
   Name = Isla Akun: túneles de lava
@@ -434,6 +436,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = true
   Weather = MGColdSnow,100
   BattleBack = campo
+  Flags = IceRock
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
@@ -986,6 +989,11 @@ MG_STAGES = {
           [[25, :MUK], [20, :GARBODOR], [15, :WEEZING], [15, :TOXICROAK], [15, :SWALOT], [10, :TOXAPEX]]],
   123 => ["Cave,8", [[100, :DITTO, 38, 41]], {}, [[100, :DITTO]]]
 }
+# el pasillo electrificado del almacen B2 (el autor): cuando se corta la corriente, salvajes electricos y magneticos en vez de sus torretas,
+# solo en el suelo electrificado (MGWild::ZONES, salvajes.rb); su campo magnetico (Flags = Magnetic) hace evolucionar a Magneton, Nosepass y
+# Charjabug al subir de nivel
+MG_STAGES[95] = ["Cave,8", [[30, :MAGNEMITE, 15, 17], [25, :GRUBBIN, 15, 17], [20, :NOSEPASS, 15, 17], [15, :SHINX, 15, 17], [10, :VOLTORB, 15, 17]],
+                 {}, [[25, :MAGNEZONE], [20, :VIKAVOLT], [20, :PROBOPASS], [20, :LUXRAY], [15, :ELECTRODE]]]
 MG_STAGES[108] = ["Cave,8", [[30, :GOLBAT, 31, 33], [25, :SNEASEL, 31, 33], [20, :MURKROW, 31, 33], [20, :SNORUNT, 31, 32], [5, :ABSOL, 33, 33]],
                   { 7 => [[15, :SNOVER, 31, 33]] }, [[25, :CROBAT], [25, :WEAVILE], [25, :HONCHKROW], [20, :FROSLASS], [5, :ABSOL]]]
 MG_STAGES[109] = MG_STAGES[108]
@@ -1079,6 +1087,14 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
       25,GEODUDE,14,16
       25,KLINK,14,16
       20,ARON,14,16
+  #-------------------------------
+  [095] # Nuke Storage B2 (el pasillo electrificado, cuando se corta la corriente: en vez de sus torretas, salvajes.rb; se ven por el mapa)
+  Cave,8
+      30,MAGNEMITE,15,17
+      25,GRUBBIN,15,17
+      20,NOSEPASS,15,17
+      15,SHINX,15,17
+      10,VOLTORB,15,17
   #-------------------------------
   [106] # Comm Tower B Stairs (sin soldados: salvajes de antenas y electricidad, que se ven por el mapa; Rotom, el raro)
   Cave,8

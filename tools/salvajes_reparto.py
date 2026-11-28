@@ -58,17 +58,26 @@ def main():
         return s
     fam = collections.defaultdict(list)
     for s in sp: fam[root(s)].append(s)
-    enc = set(re.findall(r"^\s+\d+,([A-Z0-9_]+),", open(f"{PBS}/encounters.txt", encoding="utf-8-sig").read(), re.M))
-    try:                                                                # (lo que repartio la vez anterior ya esta en encounters.txt: no cuenta)
-        prev = json.load(open("tools/salvajes_reparto.json")); zs = [z for k, z in prev.items() if k != "waiting"]
-        mine = {x[1] for z in zs for l in z["adds"].values() for x in l} | {x[1] for z in zs for x in z["post"]} | {x[1] for x in prev.get("waiting", [])}
-        enc -= {m for r in {root(x) for x in mine} for m in fam[r]}
+    enc = set()                                                         # (solo los mapas de Shadow Moses: los de ejemplo de Essentials, del
+    for blk in re.split(r"^\[", open(f"{PBS}/encounters.txt", encoding="utf-8-sig").read(), flags=re.M)[1:]:   #  2 al 75, no se visitan)
+        if int(blk[:3]) >= 76: enc |= set(re.findall(r"^\s+\d+,([A-Z0-9_]+),", blk, re.M))
+    try:                                                                # (lo que repartio la vez anterior ya esta en encounters.txt: no cuenta;
+        prev = json.load(open("tools/salvajes_reparto.json"))          #  se queda como estaba y solo se reparten las familias nuevas)
     except FileNotFoundError:
-        pass
+        prev = {"waiting": []}
+    zs = [z for k, z in prev.items() if k != "waiting"]
+    mine = {x[1] for z in zs for l in z["adds"].values() for x in l} | {x[1] for z in zs for x in z["post"]} | {x[1] for x in prev["waiting"]}
+    old = {root(x) for x in mine}
+    enc -= {m for r in old for m in fam[r]}
     todo = sorted(r for r, m in fam.items() if not any(sp[x]["flags"] & BAD for x in m) and not (set(m) & enc))
     pools = collections.defaultdict(list); wait = []
-    for r in todo:
+    for k, z in prev.items():
+        if k != "waiting": pools[int(k)] = sorted({root(x[1]) for x in z["post"]})
+    surf = []                                                           # (las de agua que no salian: al surf de la isla Akun, por hacer
+    for r in todo:                                                      #  (el autor): aun sin zona)
+        if r in old: continue
         types = sp[final(r)]["types"] or sp[r]["types"]
+        if "WATER" in sp[r]["types"]: surf.append(r); continue             # (por la forma basica: Eevee y Bidoof, a tierra)
         fits = [t for t in types if t in FIT]
         if not fits or (types[0] in NOFIT and not any(t in FIT - {"NORMAL", "FLYING", "WATER", "PSYCHIC"} for t in types)):
             wait.append(r); continue
@@ -82,27 +91,33 @@ def main():
     story_ok = lambda r: bool(sp[r]["evo"]) and r not in STARTERS
     rnd = random.Random(1998); out = {}; doc = []
     for z in sorted(NAMES):
-        pool = [r for r in pools[z] if story_ok(r)]; rnd.shuffle(pool); lo, hi = LEVELS[z]; adds = {}
-        i = 0
-        for st in range(ARRIVAL[z] + 1, 10):
-            k = 2 if st % 2 else 3
-            if i >= len(pool): break
-            adds[st] = [[weight(r), r, lo, hi] for r in pool[i:i + k]]; i += k
-        out[z] = {"adds": adds, "post": [[weight(r), final(r)] for r in pools[z]]}
+        lo, hi = LEVELS[z]; d = prev.get(str(z), {"adds": {}, "post": []})
+        adds = {int(st): l for st, l in d["adds"].items()}; post = list(d["post"])
+        new = [r for r in pools[z] if r not in old]
+        pool = [r for r in new if story_ok(r)]; rnd.shuffle(pool)
+        for r in pool:                                                  # (las nuevas, en la etapa que menos tenga, desde que se llega)
+            st = min(range(ARRIVAL[z] + 1, 10), key=lambda st: (len(adds.get(st, [])), st))
+            adds.setdefault(st, []).append([weight(r), r, lo, hi])
+        post += [[weight(r), final(r)] for r in new]
+        adds = dict(sorted(adds.items()))
+        out[z] = {"adds": adds, "post": post}
         doc.append(f"## {NAMES[z]} (mapa {z}{', y 109' if z == 108 else ', y 120' if z == 118 else ''}; nivel {lo}-{hi})\n")
         for st, l in adds.items():
             doc.append(f"- Tras {BOSSES[st - 1]}: " + ", ".join(sp[r]["name"] for _, r, _, _ in l))
-        doc.append(f"- Posjuego (nv. 50-56), ademas de las de siempre: " + (", ".join(sp[final(r)]["name"] for r in pools[z]) or "ninguna nueva") + "\n")
-    out["waiting"] = [[weight(r), final(r)] for r in wait]                 # (las que esperaban zonas nuevas: el bosque de la isla Akun, pbs.rb)
+        doc.append(f"- Posjuego (nv. 50-56), ademas de las de siempre: " + (", ".join(sp[f]["name"] for _, f in post) or "ninguna nueva") + "\n")
+    out["waiting"] = prev["waiting"] + [[weight(r), final(r)] for r in wait]                 # (las que esperaban zonas nuevas: el bosque de la isla Akun, pbs.rb)
     json.dump(out, open("tools/salvajes_reparto.json", "w"), indent=1)
     head = (f"# Salvajes: el reparto de todos los Pokémon\n\nGenerado por `tools/salvajes_reparto.py` (no editar a mano). {len(todo)} familias que no "
-            f"salían en ningún encuentro (sin legendarios, singulares, ultraentes ni paradojas): {len(todo) - len(wait)} repartidas por tipo en las "
-            f"zonas de Shadow Moses y {len(wait)} esperando a las zonas nuevas del posjuego. Durante la historia, cada jefe añade 2 o 3 "
+            f"salían en ningún encuentro (sin legendarios, singulares, ultraentes ni paradojas): {len(todo) - len(out['waiting']) - len(surf)} repartidas por tipo en las "
+            f"zonas de Shadow Moses, {len(out['waiting'])} en el bosque de la isla Akun (posjuego) y {len(surf)} de agua esperando al surf de la isla. "
+            f"Durante la historia, cada jefe añade 2 o más "
             f"(en su forma básica, al nivel de la zona; solo familias que evolucionan y sin iniciales) a cada zona ya visitada; en el posjuego, todas, evolucionadas, a nivel 50-56 (las muy fuertes, las que acaban en 600 o más, raras). Las de "
             f"siempre (las de cada zona antes de esto) siguen igual (`MG_STAGES` de `tools/pbs.rb`).\n\n")
-    tail = "\n## El bosque de la isla Akun (posjuego, mapa 138; nivel 50-56): las que no pegan con Shadow Moses\n\n" + ", ".join(sp[final(r)]["name"] for r in wait) + "\n"
+    tail = "\n## El bosque de la isla Akun (posjuego, mapa 138; nivel 50-56): las que no pegan con Shadow Moses\n\n" + ", ".join(sp[f]["name"] for _, f in out["waiting"]) + "\n"
+    tail += "\n## Para el surf de la isla Akun (por hacer): las de agua que no salían\n\n" + ", ".join(sp[r]["name"] for r in surf) + "\n"
     open("docs/salvajes.md", "w").write(head + "\n".join(doc) + tail)
-    print(f"{len(todo)} familias: {len(todo) - len(wait)} en zonas, {len(wait)} esperan; por zona: " +
+    print("para el surf (sin zona aun): " + ", ".join(sp[r]["name"] for r in surf))
+    print(f"{len(todo)} familias: {len(todo) - len(out['waiting']) - len(surf)} en zonas, {len(out['waiting'])} en el bosque, {len(surf)} al surf; por zona: " +
           ", ".join(f"{NAMES[z]} {len(pools[z])}" for z in sorted(NAMES)))
 
 if __name__ == "__main__":

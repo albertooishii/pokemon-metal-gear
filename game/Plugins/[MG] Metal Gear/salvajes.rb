@@ -4,16 +4,17 @@
 #===============================================================================
 module MGWild
   ZONES = { 89 => ->(x, y) { !(x.between?(9, 30) && y.between?(3, 13)) && x < 38 },   # mapa => donde hay encuentros (Armeria: la zona sur,
-            110 => ->(_x, _y) { !MGWolfHunt.active? },                        #   sin la sala de Ocelot: como la sala de un lider; el campo
-            115 => ->(_x, _y) { $PokemonGlobal.bridge == 0 },                 #   nevado, no mientras se caza a Wolf; el alto horno, solo en
-            118 => ->(_x, _y) { false },                                      #   el suelo, no en las pasarelas; el pozo del montacargas y su
-            120 => ->(_x, _y) { false },                                      #   piso 3, nunca asi: sus cuervos llegan volando, MGCargo.crows;
-            123 => ->(_x, y) { $game_switches[250] && y.between?(20, 29) } }  #   el laboratorio secreto, solo en la sala de investigacion: los Ditto,
-                                                                             #   cuando se escapan de sus tanques, tras lo de Mew)
+            95 => ->(x, y) { $game_switches[MGElectric::SW_OFF] && MGElectric.inside?(x, y) },   # sin la sala de Ocelot: como la sala de un lider; el
+            110 => ->(_x, _y) { !MGWolfHunt.active? },                        #   almacen B2, en el pasillo electrificado, cuando se corta la corriente:
+            115 => ->(_x, _y) { $PokemonGlobal.bridge == 0 },                 #   en vez de sus torretas, electrico.rb; el campo nevado, no mientras
+            118 => ->(_x, _y) { false },                                      #   se caza a Wolf; el alto horno, solo en el suelo, no en las pasarelas;
+            120 => ->(_x, _y) { false },                                      #   el pozo del montacargas y su piso 3, nunca asi: sus cuervos llegan
+            123 => ->(_x, y) { $game_switches[250] && y.between?(20, 29) } }  #   volando, MGCargo.crows; el laboratorio secreto, solo en la sala de
+                                                                             #   investigacion: los Ditto, cuando se escapan de sus tanques, tras lo de Mew)
   def self.allowed?(x = $game_player.x, y = $game_player.y) = (z = ZONES[$game_map.map_id]).nil? || z.call(x, y)
 
-  VISIBLE = [82, 83, 87, 98, 106, 108, 109, 115, 123, 124, 126]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; la Cueva; los pisos, la planta
-                                                                             #   baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX)
+  VISIBLE = [82, 83, 87, 95, 98, 106, 108, 109, 115, 123, 124, 126]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; el pasillo electrificado del
+                                                                             #   almacen B2; la Cueva; los pisos, la planta baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX)
   def self.visible? = VISIBLE.include?($game_map.map_id)
 
   MUK_FORM = proc { MGWild.stage >= 10 ? [0, 1].sample : 0 }               # (en el posjuego, los dos Muk)

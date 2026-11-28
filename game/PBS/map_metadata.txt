@@ -515,6 +515,7 @@ Name = Almacén de cabezas nucleares, B2
 Outdoor = false
 ShowArea = true
 BattleBack = hangar
+Flags = Magnetic
 MapPosition = 0,7,10
 #-------------------------------
 [097]   # Commander Room
@@ -808,6 +809,7 @@ Name = Isla Akun: bosque
 Outdoor = true
 ShowArea = true
 BattleBack = forest
+Flags = MossRock
 #-------------------------------
 [139]   # Akun Island Lava Tunnels (posjuego: la isla de Mewtwo, piso 3, tools/tuneles.rb; su fondo de combate, el de lava: work/gemini/gen_fondo_tuneles.sh)
 Name = Isla Akun: túneles de lava
@@ -820,6 +822,7 @@ Outdoor = true
 ShowArea = true
 Weather = MGColdSnow,100
 BattleBack = campo
+Flags = IceRock
 #-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura

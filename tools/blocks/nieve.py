@@ -152,6 +152,79 @@ def kit_sprite(box, stops=MGS_ROCK):
     a[..., :3] = (st[i] * (1 - f) + st[i + 1] * f).astype(np.uint8)
     return Image.fromarray(a)
 
+BASALT = ("#262327", "#3a3638", "#544e4c", "#746c66", "#9a9188")               # el basalto de la isla Akun
+def evo_rocks():
+    """la Roca Musgo (Leafeon: el bosque de la isla Akun) y la Roca Hielo (Glaceon y Crabominable: sus laderas altas): la roca de montana del
+    kit, con musgo por arriba siguiendo su luz, y helada por arriba con sus carambanos (las aprobadas por el autor: la A de cada una)"""
+    from PIL import Image
+    r = np.random.default_rng(5)
+    def tone(L, stops):
+        st = np.array([hexc(h) for h in stops], float); q = np.clip(L, 0, 1) * (len(st) - 1); i = np.minimum(q.astype(int), len(st) - 2)
+        f = (q - i)[..., None]; return st[i] * (1 - f) + st[i + 1] * f
+    def moss(cover):
+        a = np.asarray(kit_sprite((128, 6300, 192, 6368), BASALT)).astype(float).copy(); h, w = a.shape[:2]; vis = a[..., 3] > 0
+        L = (a[..., :3] @ [0.3, 0.59, 0.11]) / 160; yy = np.mgrid[0:h, 0:w][0]
+        n = np.asarray(Image.fromarray((r.random((h // 3 + 1, w // 3 + 1)) * 255).astype(np.uint8)).resize((w, h), Image.BILINEAR)) / 255
+        m = vis & ((1 - yy / h) * 1.1 + n * 0.6 + L * 0.3 > 1.25 - cover)      # (el musgo: arriba y en lo que recibe luz)
+        a[m, :3] = tone(L[m] * 1.1 + n[m] * 0.15 - 0.1, ("#1f2a1c", "#33452b", "#4f6440", "#76875a", "#a3ab72"))
+        for _ in range(int(6 * cover) + 2):                                 # (brotes y matas sueltas)
+            x, y = int(r.integers(6, w - 6)), int(r.integers(4, h // 2))
+            if vis[y, x]: a[y - 1:y + 1, x, :3] = hexc("#8e9c5e"); a[y - 2, x - 1:x + 2, :3] = hexc("#b0b77a"); a[y - 2, x - 1:x + 2, 3] = 255
+        return Image.fromarray(a.astype(np.uint8))
+    def ice():
+        a = np.asarray(kit_sprite((128, 6300, 192, 6368))).astype(float).copy(); h, w = a.shape[:2]; vis = a[..., 3] > 0
+        L = (a[..., :3] @ [0.3, 0.59, 0.11]) / 170; yy = np.mgrid[0:h, 0:w][0]
+        coat = vis & ((1 - yy / h) * 1.2 + L * 0.5 > 0.75)                   # (el hielo, por arriba)
+        a[coat, :3] = tone(L[coat] * 0.8 + (1 - yy[coat] / h) * 0.3, ("#4f7390", "#7aa3bd", "#a9cbdc", "#d6ebf2", "#f4fbfd"))
+        for x in range(2, w - 2, 3):                                        # (destellos en diagonal: lo cristalino)
+            y = int((x * 0.7 + 3) % (h * 0.7))
+            if coat[y, x]: a[y, x, :3] = hexc("#ffffff")
+        bot = [max([y for y in range(h) if vis[y, x]] or [0]) for x in range(w)]   # (carambanos colgando del borde de su hielo)
+        for x in range(4, w - 4, 6):
+            n_ = int(r.integers(2, 5)); y0 = bot[x] - int(r.integers(4, 9))
+            for k in range(n_):
+                if 0 <= y0 + k < h: a[y0 + k, x, :3] = hexc("#cfe9f3" if k < n_ - 1 else "#8fbcd2"); a[y0 + k, x, 3] = 255
+        t = np.where(vis)[0].min(); a[t:t + 3, :, :3][vis[t:t + 3]] = hexc("#f4f8fc")   # (su nieve)
+        return Image.fromarray(a.astype(np.uint8))
+    musgo = moss(0.45); moss(0.85); hielo = ice()                           # (la B del musgo no se usa: la semilla de las aprobadas pasa por ella)
+    return musgo, hielo
+
+def put_rock(F, img, x, y, A=16):
+    """una roca suelta en (x, y): su sombra al suelo y ella, con los pies en la casilla; su base no se pisa y lo de encima tapa a quien pasa"""
+    ground_shadow(F, [(x * A - 6, (y + 1) * A - 6, (x + 1) * A + 6, (y + 1) * A + 3)])
+    F.obj.alpha_composite(img, (x * A + (A - img.width) // 2, (y + 1) * A - img.height + 2)); F.blocked.add((x, y)); F.high.add((x, y - 1))
+
+ANIL_AUTO = "referencias/anil/Pokemon Anil v4.14/Graphics/Autotiles/"
+def flower_autotile(src, name, recolor):
+    """una flor animada de Anil (src: sus 4 fotogramas, un autotile de una casilla, que se mueve con el viento), con recolor (RGBA -> RGBA),
+    en work/blocks/<name>.png (lo copia al juego build_blocks_map); devuelve su nombre"""
+    from PIL import Image
+    Image.fromarray(recolor(np.asarray(Image.open(ANIL_AUTO + src + ".png").convert("RGBA")).copy())).save("work/blocks/" + name + ".png")
+    return name
+
+def evo_shrine(F, rock, x, y, flowers, glow, A=16):
+    """el sitio de una roca de evolucion (el autor: que se vea sagrado): la roca en medio de un corro de flores animadas (flowers: sus
+    autotiles, alternando; se pisan) y el suelo de alrededor, con su luz (glow: el color que lo tine, como un halo, mas fuerte en medio)"""
+    ring = sorted(((x + dx, y + dy) for dy in range(-2, 3) for dx in range(-2, 3) if 1.5 <= np.hypot(dx, dy) <= 2.3),
+                  key=lambda c: np.arctan2(c[1] - y, c[0] - x))
+    for i, c in enumerate(ring): F.autos_top[c] = (flowers[i % len(flowers)], (0, 0, 0))
+    r = 4 * A; X0, Y0 = int((x + 0.5) * A - r), int((y + 0.5) * A - r)
+    yy, xx = np.mgrid[Y0:Y0 + 2 * r, X0:X0 + 2 * r]
+    w = (np.exp(-(((xx - (x + 0.5) * A) ** 2 + ((yy - (y + 0.5) * A) * 1.3) ** 2) / (r * 0.62) ** 2)) * 0.32)[..., None]
+    reg = F.G[Y0:Y0 + 2 * r, X0:X0 + 2 * r, :3]; reg[:] = (reg * (1 - w) + np.array(hexc(glow)) * w).astype(np.uint8)
+    put_rock(F, rock, x, y, A)
+    return ring
+
+def autos_top_frame(img, F, frame=0, scale=2, A=16):
+    """para las vistas previas: los autotiles de una casilla de F.autos_top (las flores), en su fotograma frame, sobre img (RGBA, a scale)"""
+    from PIL import Image
+    for (x, y), (n, _) in F.autos_top.items():
+        t = Image.open("work/blocks/" + n + ".png").convert("RGBA")
+        if t.height != 2 * A: continue
+        f = t.crop((frame * 2 * A, 0, (frame + 1) * 2 * A, 2 * A)).resize((A * scale, A * scale), Image.NEAREST)
+        img.alpha_composite(f, (x * A * scale, y * A * scale))
+    return img
+
 def ground_shadow(F, ellipses):
     """sombra suave al suelo de varias piezas, de una vez (sin que se sumen donde se tocan): ovalos (x0, y0, x1, y1) en px de arte"""
     from PIL import Image, ImageDraw

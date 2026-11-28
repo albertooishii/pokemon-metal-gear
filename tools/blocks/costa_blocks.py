@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, cells, OUT, hexc
 from acantilado import anil_band, anil_cave, carved_stairs, grass_lip
-from nieve import periodic, ramp, tall_grass, kit_sprite
+from nieve import periodic, ramp, tall_grass, kit_sprite, BASALT
 from paintlib import dither_levels, rng
 from bw_cave import desat
 from bosque import mute, lawn, tree_pieces
@@ -79,7 +79,6 @@ F.G[:] = F.tiled(SAND); F.G[up] = F.tiled(LAWN)[up]
 # dos escalones, como en los mapas de Anil (anil_band: su bloque de roca, en basalto), a todo lo ancho; encima de cada
 # cara, donde hay hierba, el borde redondeado de lo alto, y la hierba crece un poco por encima de el (grass_lip: sin rayas rectas); y las
 # escaleras
-BASALT = ("#262327", "#3a3638", "#544e4c", "#746c66", "#9a9188")
 RIMS = np.zeros((AH, AW), bool)
 faces = anil_band(F.G, TIER1, BASALT, seed=900, rim=lambda x, y: True, rims=RIMS)
 F.stairs |= carved_stairs(R, faces, *STAIRS[0], "#8f877e", "#3d3837", "#544e4c", "#262327")
@@ -137,8 +136,7 @@ for (tx, ty, tw, th), door in TENTS:
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 
 # rocas del kit (Outdoor_winter: la roca de montana y la pequena, como en el Canon), en el basalto de la cara
-BASALT_ROCK = ("#262327", "#3a3638", "#544e4c", "#746c66", "#9a9188")
-BIG, SMALL = kit_sprite((128, 6300, 192, 6368), BASALT_ROCK), kit_sprite((128, 6368, 160, 6400), BASALT_ROCK)
+BIG, SMALL = kit_sprite((128, 6300, 192, 6368), BASALT), kit_sprite((128, 6368, 160, 6400), BASALT)
 ground_shadow([(x * A - 6, (y + 1) * A - 6, (x + 1) * A + 6, (y + 1) * A + 3) for x, y in ROCKS] +
               [(x * A + 2, (y + 1) * A - 4, (x + 1) * A - 2, (y + 1) * A + 2) for x, y in PEBBLES])
 for x, y in sorted(ROCKS, key=lambda c: c[1]):

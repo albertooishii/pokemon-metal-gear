@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 from sotano import Floor, A, cells, OUT, hexc
 from acantilado import anil_band, anil_cave, grass_lip
-from nieve import tall_grass, kit_sprite
+from nieve import tall_grass, kit_sprite, evo_rocks, evo_shrine, flower_autotile, autos_top_frame, BASALT
 from paintlib import rng
 from bw_cave import desat
 from bosque import mute, cut, lawn, trees
@@ -47,16 +47,17 @@ GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6
 SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios en px), en la que se mete Snake (cura poco a poco: MGHotSpring,
 #                                         fumarolas.rb)
 ROCKS = [(16, 38), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
+MOSS_ROCK = (16, 51)                                                    # la Roca Musgo (Leafeon): en su claro, con su corro de flores (el autor:
+GROVE = oval(16, 51.8, 4.4, 4.4, 13) | cells(19, 50, 23, 51)               #   que se vea sagrado), al que se llega por la izquierda del claro de abajo
 FLOWERS = [(45, 37), (46, 37), (52, 36), (59, 39), (45, 44), (46, 45), (55, 47), (60, 44), (25, 51), (17, 15), (64, 13), (27, 12)]
 PTS = {"exit_costa": [(37, H - 1), (38, H - 1)], "tunnel": [(CAVE + 1, TOP - 1), (CAVE + 2, TOP - 1)], "arrive": (37, H - 2),
-       "item": (16, 40), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [(58, R0 + 4), (59, R0 + 4)], "ruins_door": [(58, R0 + 3), (59, R0 + 3)], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
+       "item": (16, 40), "leaf_stone": (17, 11), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [(58, R0 + 4), (59, R0 + 4)], "ruins_door": [(58, R0 + 3), (59, R0 + 3)], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
 
 # =============================== SUELO, EL ACANTILADO Y EL AGUA ===============================
 F.paint(cells(0, 0, W - 1, H - 1), lawn(muted=True))
-BASALT = ("#262327", "#3a3638", "#544e4c", "#746c66", "#9a9188")
 RIMS = np.zeros((AH, AW), bool)
 fall_cols = set(range(FALL[0], FALL[1] + 1))
 faces = anil_band(F.G, TOP, BASALT, seed=930, rim=lambda x, y: x not in fall_cols, rims=RIMS)
@@ -111,6 +112,8 @@ BIG = kit_sprite((128, 6300, 192, 6368), BASALT)            # (la roca del kit, 
 for x, y in sorted(ROCKS, key=lambda c: c[1]):
     R(x * A - 4, (y + 1) * A - 5, (x + 1) * A + 4, (y + 1) * A + 2, (14, 18, 30, 70))
     F.obj.alpha_composite(BIG, (x * A + (A - BIG.width) // 2, (y + 1) * A - BIG.height + 2)); F.blocked.add((x, y)); F.high.add((x, y - 1))
+FLOWERS_LIVE = [flower_autotile(src, name, lambda a: mute(desat(a))) for src, name in (('florAmarilla', 'Flor amarilla MGS'), ('florAzul', 'Flor azul MGS'))]
+evo_shrine(F, evo_rocks()[0], *MOSS_ROCK, FLOWERS_LIVE, "#e8e2b0")         # (la luz del sol, que entra por el claro)
 FL = [cut(96, 32, A, A, True), cut(96, 48, A, A, True), cut(80, 48, A, A, True), cut(64, 48, A, A, True)]
 r = rng(1999)
 for x, y in FLOWERS:
@@ -122,7 +125,7 @@ F.grass = tall_grass(GRASS, "referencias/essentials_bw/repo/Graphics/Tilesets/Ou
 # todo lo que no es claro, agua, acantilado ni ruinas: arboles en filas de 2 en 2, como en B/N (cada fila tapa el pie de la de detras); delante
 # de la cara del acantilado, solo en los lados (en lo que se juega, se ve la roca, con su paso al pie)
 BANKS = {(x, y) for x in range(18, 61) for y in range(RIVER - 4, RIVER + 5) if (x, y) not in WATER}   # (las orillas del rio, que se pisan)
-OPEN = Z1 | Z2 | Z3 | CLEARING | SPRINGS | RUINS_Z | PATHS | FOOT | BANKS
+OPEN = Z1 | Z2 | Z3 | CLEARING | SPRINGS | RUINS_Z | PATHS | FOOT | BANKS | GROVE
 busy = OPEN | WATER | cells(FALL[0] - 1, TOP - 4, FALL[1] + 1, TOP) | cells(CAVE, TOP - 4, CAVE + 3, TOP) | cells(MX, TOP - 3, W - MX - 1, TOP - 1)
 grid = lambda odd: [(x, y) for y in range(-1 if odd else 0, H, 2) for x in range((-1 if odd else 0) + (y // 2) % 2, W, 2)]
 fits = lambda x, y: not any((x + i, y + j) in busy for i in (0, 1) for j in (0, 1))
@@ -215,7 +218,8 @@ def preview(k=0):                                                               
     g = Image.fromarray(g).convert("RGBA")
     for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))
     for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
-    g.alpha_composite(Image.fromarray(compose(set(F.autos_top), fc[:, (k % (fc.shape[1] // 48)) * 48:][:, :48], W, H)))
+    g.alpha_composite(Image.fromarray(compose({c for c, (n, _) in F.autos_top.items() if n == CASCADE}, fc[:, (k % (fc.shape[1] // 48)) * 48:][:, :48], W, H)))
+    autos_top_frame(g, F, k % 4, 1)                                             # (las flores del corro de la Roca Musgo)
     return g
 preview().resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/bosque_mapa.png")
 if os.environ.get("GIF"):                                                       # (el rio y el puente, moviendose)
