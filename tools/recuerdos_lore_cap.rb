@@ -1,6 +1,6 @@
 # (MG_TEST, desde tools/recuerdos_lore.py) Captura en el motor los tres recuerdos de la conversacion con Liquid sobre REX:
 #   - bosque (mapa 129, 1968): Mew junto al lago acercandose a los dos investigadores con el corazon encima.
-#   - ditto  (mapa 123, 1970-1972): paneo por los cuatro tanques (clon de Mew, Ditto, Bulbasaur y Pikachu) sin los papeles del suelo.
+#   - ditto  (mapa 123, 1970-1972): paneo por los cuatro tanques (un Ditto sin transformar en cada uno) sin los papeles del suelo.
 #   - mewtwo (mapa 123, 2005): Liquid ya frente al tanque entero de Mewtwo hablando con el un rato y marchándose despues (sin papeles).
 eval(File.read(ENV["MG_LORE_DATA"])) # define M2_WHOLE y NO_PAPERS desde los JSON de bloques
 
@@ -109,6 +109,7 @@ CAP_FIBER = Fiber.new do
   go_map(123, 0, 0)
   $game_map.refresh
   MGTiles.swap(NO_PAPERS)
+  [11, 60, 63, 66].each { |id| $game_map.events[id]&.instance_variable_set(:@character_name, "Followers/DITTO") }   # (en el recuerdo, los cuatro, Ditto sin transformar: el autor)
   MGScene.show(18, "cientifico_bw", 10, 22, 8)
   MGScene.show(35, "cientifica_bw", 17, 23, 8)
   sci1 = $game_map.events[18]; sci2 = $game_map.events[35]

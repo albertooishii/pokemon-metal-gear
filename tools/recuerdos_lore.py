@@ -3,7 +3,7 @@
 capturados directamente en el motor (MG_TEST, tools/recuerdos_lore_cap.rb) sobre los mapas reales para que salgan tal cual se ven en el
 laboratorio secreto y en la vision de Mew (sin los papeles del diario tirados por el suelo):
   - flash_lore_bosque (mapa 129, 1968): Mew junto al lago acercandose a los dos investigadores con el corazon encima.
-  - flash_lore_ditto  (mapa 123, 1970-1972): paneo por los cuatro tanques (clon de Mew, Ditto, Bulbasaur y Pikachu) con investigadores.
+  - flash_lore_ditto  (mapa 123, 1970-1972): paneo por los cuatro tanques (un Ditto sin transformar en cada uno) con investigadores.
   - flash_lore_mewtwo (mapa 123, 2005): Mew en su tanque, Mewtwo en el suyo aun entero, investigadora y Liquid hablando con el antes de irse.
 El tono (SEPIA o SEPIA_LIGHT) y los fundidos a blanco los aplica MGFlash en tiempo real (flashback.rb).
 Salida: work/capturas/flash_lore_<nombre>.gif y, con --install, game/Graphics/Pictures/clips/flash_lore_<nombre>/NNNN.png.
