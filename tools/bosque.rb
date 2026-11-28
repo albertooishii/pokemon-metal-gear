@@ -1,8 +1,8 @@
 # El bosque templado de la isla Akun (posjuego, isla de Mewtwo, piso 2 de 5: docs/isla_mewtwo.md), mapa 138, tileset 81, hecho con bloques
 # (PYTHONPATH=tools/pilfix python3 tools/blocks/bosque_blocks.py). La musica, la de la costa (el autor); su ficha y sus salvajes (las
 # familias de planta, bicho, hada y dragon que no pegaban con Shadow Moses), en tools/pbs.rb. Por abajo, el sendero a la costa (tools/costa.rb).
-# Por hacer (docs/isla_mewtwo.md): los tuneles de lava (piso 3: su boca, arriba), las ruinas antiguas (arte por aprobar), el vapor de las
-# termas, los soldados de la unidad del Presidente y su fondo de combate propio.
+# El vapor de sus termas, fumarolas.rb. Por hacer (docs/isla_mewtwo.md): los tuneles de lava (piso 3: su boca, arriba), las ruinas antiguas
+# (arte por aprobar), los soldados de la unidad del Presidente y su fondo de combate propio.
 # Uso: ruby tools/bosque.rb (despues de tools/costa.rb no hace falta: cada uno lleva su lado del sendero)
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
@@ -19,6 +19,10 @@ def bosque_events
   end
   ev
 end
+
+# el vapor de las termas (fumarolas.rb): sus pozas, en Data/mg_vents.rxdata ({mapa => [[x, y, rx, ry] en px]}, junto a las de otros mapas)
+vents = File.exist?("game/Data/mg_vents.rxdata") ? rx_load("game/Data/mg_vents.rxdata") : {}
+vents[BOSQUE] = BOSQUE_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vents)
 
 build_blocks_map(json: "work/blocks/bosque_blocks.json", tileset_id: 81, map_id: BOSQUE, name: "Akun Island Forest", bgm: "Islands",
                  events: bosque_events)

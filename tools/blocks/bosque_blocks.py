@@ -38,6 +38,7 @@ PATHS = (cells(BRIDGE[0], 31, BRIDGE[1], H - 1) | cells(BRIDGE[0], 17, BRIDGE[1]
          | cells(51, 14, 56, 16) | cells(22, 33, 24, 35) | cells(40, 38, 43, 40) | cells(34, 50, 35, 52) | cells(57, 47, 59, 48))   # y los que llevan a cada zona
 FOOT = cells(MX, TOP, W - MX - 1, TOP + 1)                                      # (el paso al pie del acantilado)
 GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6, 2.4, 9) | oval(48, 41, 3.2, 2.4, 10) | oval(56, 43, 3.0, 2.2, 11)
+SPRING_POOLS = [(19.5, 39.2, 34, 20), (25.2, 38.4, 26, 16), (22.3, 43.0, 30, 17)]   # las pozas de las termas (centro en casillas; radios en px)
 ROCKS = [(16, 38), (19, 44), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
 FLOWERS = [(45, 37), (46, 37), (52, 36), (59, 39), (45, 44), (46, 45), (55, 47), (60, 44), (25, 51), (17, 15), (64, 13), (27, 12)]
 PTS = {"exit_costa": [(37, H - 1), (38, H - 1)], "tunnel": [(CAVE + 1, TOP - 1), (CAVE + 2, TOP - 1)], "arrive": (37, H - 2),
@@ -64,7 +65,7 @@ sc = fx + 9 * np.sin(yy / 47.0)
 wet_px |= (np.abs(xx - sc) < 19) & (yy >= TOP * A + 10) & (yy < rc)             # el arroyo
 wet_px |= ((xx - fx) / 50.0) ** 2 + ((yy - (TOP + 1.3) * A) / 26.0) ** 2 < 1       # la poza
 wet_px |= (np.abs(xx - fx - 4 * np.sin(yy / 23.0)) < 21) & (yy < (TOP - 4) * A + 6)   # el arroyo de lo alto
-for cx, cy, rx, ry in ((19.5, 39.2, 34, 20), (25.2, 38.4, 26, 16), (22.3, 43.0, 30, 17)):   # las termas
+for cx, cy, rx, ry in SPRING_POOLS:                                           # las termas
     wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 6.0) * np.cos(yy / 5.0) * 0.1 < 1
 GROUND = F.tiled(lawn(muted=True))
 # el agua de B/N del kit, en los azules de MGS (orilla.mgs_water): el rio y los arroyos, con su corriente (hacia el este y hacia el sur: se ve
@@ -164,7 +165,8 @@ for (x, y) in cells(BRIDGE[0], BY0, BRIDGE[1], BY1):
     if x == BRIDGE[1]: F.edge_bits[(x, y)] = F.edge_bits.get((x, y), 0) | 4
 
 n = F.save("bosque", "Akun Island Forest", WALK)
-json.dump(PTS, open(OUT + "bosque_points.json", "w"))
+json.dump(PTS | {"vents": [[cx * A * 2, cy * A * 2, rx * 2, ry * 2] for cx, cy, rx, ry in SPRING_POOLS]},   # (su vapor: fumarolas.rb, en
+          open(OUT + "bosque_points.json", "w"))                                #   px del juego)
 from foso_metal import compose
 wm = np.zeros((AH, AW), bool)
 for x, y in WATER: wm[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
