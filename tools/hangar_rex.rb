@@ -174,11 +174,11 @@ def hangar_rex_events
       say "Ninja: ¡Snake! ¡Ahora! ¡Atácale!"                            #   aguanta, como en MGS1)
       say "Liquid: ¡Vamos, hazlo! ¡Le aplastarás a él también!"
       say "Snake: ..."
-      script "MGRex.leg_press(40)"
-      say "Ninja: Ahora... a tu lado... por fin podré morir. Desde Zanzíbar no he estado ni vivo ni muerto: una sombra eterna en un mundo de luces. Pero pronto todo acabará."
       script "MGRex.leg_press(26)"
+      say "Ninja: Ahora... a tu lado... por fin podré morir. Desde Zanzíbar no he estado ni vivo ni muerto: una sombra eterna en un mundo de luces. Pero pronto todo acabará."
+      script "MGRex.leg_press(17)"
       say "Ninja: Snake... no somos juguetes del gobierno ni de nadie. Luchar era lo único que sabía hacer... pero al menos luché por aquello en lo que creía."
-      script "MGRex.leg_press(12)"
+      script "MGRex.leg_press(8)"
       say "Ninja: Snake... adiós."
       say "Snake: ¡¡Foooox!!"
       script "MGRex.crush"; wait 20                                    # (y la baja de golpe: lo aplasta)
