@@ -33,15 +33,17 @@ def oval(cx, cy, rx, ry, seed):                                                 
             if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + 0.18 * np.sin(np.arctan2(y - cy, x - cx) * 3 + g[0] * 6)}
 Z1, Z2, Z3 = oval(22, 15, 7.5, 5.2, 1), oval(60, 17, 5.8, 6.8, 2), oval(29, 52, 6.5, 4.2, 3)   # las zonas de hierba alta
 CLEARING, SPRINGS = oval(52, 41, 9.5, 6.5, 4), oval(22, 40, 7.5, 5.5, 5)
-R0 = 44                                                                         # la fila de arriba de las ruinas (todo lo suyo, desde ella)
+R0 = 42                                                                         # la fila de arriba de las ruinas (todo lo suyo, desde ella)
 RUINS_AT = (825, R0 * A + 9)                                                           # las ruinas (px de arte de su esquina: la puerta, entre las columnas
 #                                                                                 58 y 59, y su umbral en el borde de la fila 49)
-RUINS_Z = {c for c in oval(58.5, R0 + 6, 9.2, 5.6, 6) | cells(51, R0, 66, R0 + 8) | cells(49, R0 + 1, 50, R0 + 9) if c[0] <= 66}   # (y el paso por su izquierda)
+RUINS_Z = {c for c in oval(58.5, 51, 9.2, 5.6, 6) | cells(51, R0, 66, 53) | cells(49, R0 + 1, 50, 54) if c[0] <= 66}   # (el claro de delante, hasta
+#                                                                                 los arboles de abajo, fijo; y el paso por su izquierda)
 PATHS = (cells(BRIDGE[0], 31, BRIDGE[1], H - 1) | cells(BRIDGE[0], 17, BRIDGE[1], 27)  # el sendero: de la costa (abajo) al puente y de
          | cells(28, 15, 50, 16) | cells(39, 14, 50, 17) | cells(CAVE, TOP, CAVE + 4, 13)   #   el a la boca de los tuneles
          | cells(51, 14, 56, 16) | cells(22, 33, 24, 35) | cells(40, 38, 43, 40) | cells(34, 50, 35, 52))   # y los que llevan a cada zona
 FOOT = cells(MX, TOP, W - MX - 1, TOP + 1)                                      # (el paso al pie del acantilado)
-GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6, 2.4, 9) | oval(48, 41, 3.2, 2.4, 10) | oval(56, 43, 3.0, 2.2, 11)
+GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6, 2.4, 9) | oval(47.5, 40.5, 3.0, 2.3, 10) | oval(55.8, 37.6, 2.9, 1.9, 12)   # (las del
+#                                                                                 claro, enteras sobre las ruinas)
 SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios en px), en la que se mete Snake (cura poco a poco: MGHotSpring,
 #                                         fumarolas.rb)
 ROCKS = [(16, 38), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
