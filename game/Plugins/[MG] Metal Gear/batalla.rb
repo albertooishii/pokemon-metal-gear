@@ -106,3 +106,13 @@ class Battle
     __mg_dbk_pbDisplayBrief(msg)
   end
 end
+
+# El tono de los Pokemon super shiny sin uno propio (Animated Pokemon System: randomized_hue), fijo por especie, calculado de su nombre: el plugin
+# lo sorteaba cada vez que se compilaban los datos y species_metrics.dat cambiaba en cada compilacion aunque no cambiase nada (el autor)
+class GameData::SpeciesMetrics
+  alias __mg_hue_initialize initialize unless method_defined?(:__mg_hue_initialize)
+  def initialize(hash)
+    __mg_hue_initialize(hash)
+    @randomized_hue = (1 + (@id.to_s.each_byte.reduce(7) { |h, b| ((h * 31) + b) % 1_000_003 } % 7)) * 45   # (de los mismos siete que sorteaba)
+  end
+end
