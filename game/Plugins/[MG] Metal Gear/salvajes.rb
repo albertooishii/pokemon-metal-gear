@@ -13,8 +13,8 @@ module MGWild
                                                                              #   investigacion: los Ditto, cuando se escapan de sus tanques, tras lo de Mew)
   def self.allowed?(x = $game_player.x, y = $game_player.y) = (z = ZONES[$game_map.map_id]).nil? || z.call(x, y)
 
-  VISIBLE = [82, 83, 87, 95, 98, 106, 108, 109, 115, 123, 124, 126]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; el pasillo electrificado del
-                                                                             #   almacen B2; la Cueva; los pisos, la planta baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX)
+  VISIBLE = [82, 83, 87, 95, 98, 106, 108, 109, 115, 123, 124, 126, 141]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; el pasillo electrificado del
+                                                                             #   almacen B2; la Cueva; los pisos, la planta baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX; los Ditto del crater de la isla Akun)
   def self.visible? = VISIBLE.include?($game_map.map_id)
 
   MUK_FORM = proc { MGWild.stage >= 10 ? [0, 1].sample : 0 }               # (en el posjuego, los dos Muk)

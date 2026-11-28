@@ -21,7 +21,7 @@ from PIL import Image
 from scipy import ndimage
 from sotano import Floor, A, OUT, cells
 from nieve import (SNOW, periodic, snow_grass, MGS_ROCK, snow_ledge, ground_shadow, drum, hexc, kit_sprite, evo_rocks, evo_shrine,
-                   flower_autotile, autos_top_frame)
+                   flower_autotile, autos_top_frame, fumarole)
 from acantilado import cliff_walls, anil_cave
 from pino import pine
 from carpa import med_tent
@@ -143,19 +143,7 @@ for x, y in BRIDGE:                                                             
 # =============================== LAS FUMAROLAS ===============================
 # un monticulo de roca volcanica con su boca (de la que sale el vapor: fumarolas.rb) y el azufre alrededor; la nieve, derretida y mojada
 VENTS = [(56, 45), (65, 44), (66, 50), (60, 52)]                                 # (alrededor de la poza)
-for x, y in VENTS:
-    cx, cy = x * A + 8, y * A + 10
-    wetm = ((xx - cx) / 16.0) ** 2 + ((yy - cy + 1) / 9.0) ** 2 < 1                 # (la nieve de alrededor, derretida y mojada)
-    F.G[wetm] = (F.G[wetm] * [0.74, 0.77, 0.83]).astype(np.uint8)
-    ground_shadow(F, [(cx - 11, cy - 3, cx + 11, cy + 6)])
-    for rx_, ry_, w_, h_ in ((-9, -1, 8, 6), (2, -2, 8, 7), (-4, -6, 9, 6)):         # (tres rocas, luz arriba a la izquierda)
-        F.d.ellipse((cx + rx_, cy + ry_, cx + rx_ + w_, cy + ry_ + h_), fill=C("#2f2a2c"))
-        F.d.ellipse((cx + rx_ + 1, cy + ry_, cx + rx_ + w_ - 2, cy + ry_ + h_ - 3), fill=C("#4e4648"))
-        F.d.line((cx + rx_ + 2, cy + ry_ + 1, cx + rx_ + w_ - 4, cy + ry_ + 1), fill=C("#6e6466"))
-    F.d.line((cx - 2, cy - 1, cx + 2, cy + 2), fill=C("#120e0c"), width=2)            # (su grieta, de la que sale el vapor)
-    for dx, dy in ((-6, 3), (3, 4), (4, -3), (-3, -5), (-1, 1), (6, 1)):              # (el azufre)
-        F.d.rectangle((cx + dx, cy + dy, cx + dx + 1, cy + dy), fill=C("#b8a965")); F.d.point((cx + dx, cy + dy - 1), fill=C("#d6cb8a"))
-    F.blocked.add((x, y))
+for x, y in VENTS: fumarole(F, x, y)
 
 # =============================== LA HIERBA NEVADA Y LAS CORNISAS ===============================
 F.grass.update(snow_grass(cells_of("h"), A))
@@ -319,12 +307,7 @@ F.blocked |= LAKE_ROCKS
 
 # =============================== LOS CRISTALES DE HIELO, delante de la gruta ===============================
 # los cristales de la hoja de cueva de Anil (los turquesa de los tuneles, alli en obsidiana), por su luz, a los azules del hielo
-SHEET = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]
-def ice_crystal(x, y, w, h):
-    a = SHEET[y:y + h, x:x + w].astype(float).copy(); L = a[..., :3] @ [0.3, 0.59, 0.11]; vis = a[..., 3] > 0
-    lo, hi = np.percentile(L[vis], 3), np.percentile(L[vis], 99)
-    a[..., :3] = tone((L - lo) / max(1, hi - lo) * 0.92 + 0.06, ICE_TONES); return Image.fromarray(a.astype(np.uint8))
-CRYSTAL = {"grande": ice_crystal(2 * A, 599 * A, 2 * A, 2 * A), "mediano": ice_crystal(A, 599 * A, A, 2 * A), "pequeno": ice_crystal(0, 600 * A, A, A)}
+CRYSTAL = bw_cave.crystals(ICE_TONES, 0.92, 0.06)
 CRYSTALS = [("grande", 52, 22), ("mediano", 56, 23), ("pequeno", 54, 24), ("grande", 61, 22), ("pequeno", 59, 21), ("mediano", 64, 21),
             ("pequeno", 62, 24), ("pequeno", 13, 31), ("pequeno", 21, 37)]   # (y dos pequenos en el santuario, junto a los pinos)
 def put_crystal(kind, x, y):

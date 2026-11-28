@@ -2146,3 +2146,7 @@ Water,2
     10,SEAKING,50,56
     5,SLOWKING,58,60
     5,GYARADOS,58,60
+#-------------------------------
+[141,10] # posjuego
+Cave,8
+    100,DITTO,50,56

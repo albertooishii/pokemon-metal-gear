@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Isla Akun, piso 5: el crater, la cima (posjuego, isla de Mewtwo; docs/isla_mewtwo.md; boceto aprobado work/planos/crater_plano.py ->
+crater_mask.txt, 64x56 con los margenes: 48x44 de lo que se pisa). Por fuera, el volcan nevado (el frio de las laderas); dentro, el calor:
+  - el borde, un anillo de risco de basalto (acantilado.cliff_walls, como en las laderas) con su canto nevado, cruzado abajo por el paso al
+    que llega el camino de las laderas
+  - el suelo del crater: ceniza y roca, con sus grietas
+  - el manantial de aguas curativas en medio, redondeado como la terma del bosque (se mete Snake y cura poco a poco: MGHotSpring), y dos
+    pozas tibias; su vapor (MGVents)
+  - la roca de Mewtwo, al norte, pegada al borde, con su escalera tallada (acantilado.carved_stairs) y su cima de roca, mirando al manantial
+  - las fumarolas (nieve.fumarole) con su mancha de azufre, la obsidiana (los cristales de la hoja de cueva de Anil, bw_cave.crystals) y
+    rocas sueltas (la roca de montana del kit, en basalto)
+  - la grieta al corazon del volcan (el pasadizo del legendario: cerrada por ahora), con el resplandor de la lava
+Salida en work/blocks/: tileset, crater_blocks.json, crater_points.json y la vista previa (work/capturas/crater_mapa.png).
+Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/crater_blocks.py"""
+import sys, json
+sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+from sotano import Floor, A, OUT, cells
+from nieve import SNOW, P, periodic, ramp, ground_shadow, hexc, kit_sprite, BASALT, fumarole, autos_top_frame
+from acantilado import cliff_walls, carved_stairs
+from orilla import water, water_frame, kit_water
+from paintlib import dither_levels
+import bw_cave
+
+MASK = [list(l) for l in open("work/planos/crater_mask.txt").read().split("\n") if l]
+H, W = len(MASK), len(MASK[0])
+MX, MY = 8, 6
+# el borde, como los riscos de Pokemon (Anil, B/N: el autor): por la cuadricula, con las paredes rectas y las esquinas muy redondeadas (un
+# rectangulo redondeado, en vez del ovalo del boceto, que salia en escalones); dentro, el suelo del crater; fuera, la ladera del volcan. La
+# roca de Mewtwo: un saliente del borde hacia el manantial (sin hueco detras), con su cima, que se pisa, y su escalera (la del boceto). La
+# grieta, en la cara del borde de arriba, a la derecha (en la del este, de lado, no se veria)
+def rr(x, y, x0, y0, x1, y1, rad):                                              # (la casilla, dentro del rectangulo redondeado de bordes x0..x1)
+    cx, cy = x + 0.5, y + 0.5
+    qx, qy = min(max(cx, x0 + rad), x1 - rad), min(max(cy, y0 + rad), y1 - rad)
+    return x0 <= cx <= x1 and y0 <= cy <= y1 and (cx - qx) ** 2 + (cy - qy) ** 2 <= rad * rad
+for y in range(H):
+    for x in range(W):
+        k = MASK[y][x]
+        if k == "c": continue
+        inner, outer = rr(x, y, 9, 7, 55, 49, 6), rr(x, y, 5, 3, 59, 53, 9)
+        if inner: MASK[y][x] = k if k in "afpwor" else "."
+        else: MASK[y][x] = "R" if outer else "v"
+        if rr(x, y, 27, 3, 37, 16, 2.5) and MASK[y][x] in ".R": MASK[y][x] = "M"
+MASK = ["".join(l) for l in MASK]
+K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "v"
+cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
+F = Floor(W, H); R, C = F.R, F.C
+AW, AH = F.AW, F.AH
+yy, xx = np.mgrid[0:AH, 0:AW]
+def cmask(cs):
+    m = np.zeros((AH, AW), bool)
+    for x, y in cs: m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
+    return m
+
+# =============================== EL SUELO: ceniza dentro, nieve fuera ===============================
+# los materiales, con bordes suaves e irregulares (el autor: nada de rayas rectas por la cuadricula entre dos texturas): la ceniza sigue la
+# misma curva que las paredes (lo bajo de cliff_walls) dentro del crater; fuera y en lo alto, la nieve; el camino del paso, nieve pisada
+ASH = ramp("#5c5450", "#675f5a", "#736a64", "#7e746d")[dither_levels(0.2 + periodic(P, 31, ((12, 1.0), (4, 0.3))) * 0.6, 4, 0.35)].copy()
+HIGH = cells_of("RMme")                                                        # (lo alto: la cresta del borde y la roca de Mewtwo; por fuera, la
+low = cmask({(x, y) for y in range(H) for x in range(W) if (x, y) not in HIGH})   #   ladera del volcan, mas baja, nevada y con pinos)
+noise = lambda seed, sig: np.tile(periodic(64, seed, ((sig, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :AW]
+nz = noise(47, 3)
+valley = (ndimage.gaussian_filter(low.astype(float), 7.0) + (nz - 0.5) * 0.08 > 0.5) | cmask(cells_of(".cwapforv"))
+inside = (ndimage.gaussian_filter(cmask(cells_of(".wapfor")).astype(float), 7.0) + (noise(48, 4) - 0.5) * 0.6 > 0.5) & valley
+mx_, my_ = (min(x for x, _ in cells_of("c")) + max(x for x, _ in cells_of("c")) + 1) / 2 * A, (min(y for _, y in cells_of("c")) + 1.5) * A
+tongue = ((xx - mx_) / (3.4 * A)) ** 2 + ((yy - my_) / (2.6 * A)) ** 2 + (noise(51, 3) - 0.5) * 0.9 < 1   # (la nieve pisada que entra por el paso)
+inside &= ~tongue
+F.G[:] = F.tiled(SNOW); F.G[inside] = F.tiled(ASH)[inside]
+path = (ndimage.gaussian_filter(cmask(cells_of("c")).astype(float), 4.0) + (noise(49, 3) - 0.5) * 0.4 > 0.55) & ~inside
+k = ndimage.gaussian_filter(path.astype(float), 1.5)[..., None] * 0.3          # (pisada, como el camino de las laderas)
+F.G[:] = (F.G * (1 - k) + np.array(hexc("#aeb8c8")) * k).astype(np.uint8)
+r = np.random.default_rng(141)
+for _ in range(26):                                                            # (las grietas de la ceniza: finas y quebradas)
+    x0, y0 = r.integers(10 * A, (W - 10) * A), r.integers(8 * A, (H - 8) * A)
+    if not ndimage.binary_erosion(inside, iterations=8)[y0, x0] or not cmask(cells_of("."))[y0, x0]: continue
+    pts = [(x0, y0)]
+    for _ in range(int(r.integers(3, 6))): pts.append((pts[-1][0] + int(r.integers(-9, 10)), pts[-1][1] + int(r.integers(-3, 4))))
+    F.d.line(pts, fill=C("#4b4440"))
+G = F.G.copy()
+# =============================== EL BORDE Y LA ROCA DE MEWTWO ===============================
+face, side = cliff_walls(G, valley, BASALT, seed=141)
+F.G[:] = G
+# la cima de la roca de Mewtwo: roca lisa de basalto (el calor del crater), con la nieve que entra por detras, desde la cresta, con un borde
+# irregular y su canto claro (como nieve posada sobre la roca)
+is_wall = lambda x, y: face[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.2 or side[y * A:(y + 1) * A, x * A:(x + 1) * A].astype(bool).mean() > 0.3
+ROCKTOP = {(x, y) for x, y in cells_of("Mm") if not is_wall(x, y)}              # (lo alto de la roca que no es pared; se pisa, menos lo del
+CIMA = {(x, y) for x, y in ROCKTOP if y >= MY + 1}                               #   margen)
+vy = np.clip((yy - 6.5 * A) / (3.5 * A), 0, 1)                                  # (hacia atras, la nieve)
+walls = face.astype(bool) | side.astype(bool)
+cm = (vy + (noise(50, 7) - 0.5) * 0.5 > 0.35) & cmask(cells_of("Mm")) & ~walls   # (hasta sus paredes: sin esquinas de nieve)
+cm = ndimage.binary_closing(ndimage.binary_opening(cm, np.ones((5, 5), bool)), np.ones((5, 5), bool)) & cmask(cells_of("Mm")) & ~walls
+lab_, n__ = ndimage.label(~cm & cmask(cells_of("Mm")) & ~walls)                  # (sin motas sueltas de nieve dentro de la roca)
+for k_ in range(1, n__ + 1):
+    if (lab_ == k_).sum() < 120: cm |= lab_ == k_
+top = ramp("#544e4c", "#5e5754", "#685f5b", "#746c66")[dither_levels(0.25 + periodic(P, 33, ((6, 1.0), (2, 0.3))) * 0.5, 4, 0.35)]
+F.G[cm] = F.tiled(top)[cm]
+rim_ = cm & ~ndimage.binary_erosion(cm, iterations=1) & ndimage.binary_dilation(cmask(ROCKTOP) & ~cm & ~walls, iterations=1)
+F.G[rim_] = hexc("#dfe6ef")
+rc_ = np.random.default_rng(10)                                                  # (sus grietas, finas y quebradas, como las del suelo)
+for _ in range(60):
+    x0, y0 = int(rc_.integers(0, AW)), int(rc_.integers(0, AH))
+    if not ndimage.binary_erosion(cm, iterations=6)[y0, x0]: continue
+    pts = [(x0, y0)]
+    for _ in range(int(rc_.integers(2, 5))): pts.append((pts[-1][0] + int(rc_.integers(-8, 9)), pts[-1][1] + int(rc_.integers(-3, 4))))
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        for t in np.linspace(0, 1, 12):
+            px_, py_ = int(round(ax + (bx - ax) * t)), int(round(ay + (by - ay) * t))
+            if cm[py_, px_]: F.G[py_, px_] = hexc("#3d3837")
+STAIRS = (31, 32)
+F.stairs |= carved_stairs(R, face, *STAIRS, "#7a716b", "#3d3837", "#544e4c", "#262327")
+
+# =============================== EL MANANTIAL Y LAS POZAS TIBIAS ===============================
+# el agua de B/N en los azules de MGS, la de la terma del bosque: se mete Snake (Puddle, sin bloquear) y cura poco a poco donde humea
+HOT = kit_water("Sea without shore", "Manantial MGS", ("#3f7f8c", "#5f9ea8", "#7fb8bf", "#9fcfd3", "#c3e3e5"))   # (agua clara, poco honda)
+SPRING = (32.0, 26.0, 10.5 * A, 6.6 * A)                                     # (centro en casillas; radios en px)
+POOLS = [(12.2, 23.4, 34, 24), (44.2, 40.4, 38, 24)]
+wet_px = np.zeros((AH, AW), bool)
+for cx, cy, rx, ry in [SPRING] + POOLS:                                       # (redondeadas pero irregulares, como la terma)
+    th = np.arctan2((yy - cy * A) / ry, (xx - cx * A) / rx)
+    wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 < (1 + 0.07 * np.sin(3 * th + 1.3) + 0.04 * np.sin(5 * th + 0.4)) ** 2
+WATER = water(F, wet_px, F.G.copy(), HOT, wet=lambda t: t * [0.7, 0.68, 0.66], foam=("#d8e4e4", "#b4cccc"), deep=False)   # (poco hondo)
+F.autos.update({c: (HOT, (0, 0, 16)) for c in WATER})                          # (se pisa: charco, con el agua por el pecho)
+
+# =============================== EL AZUFRE Y LAS FUMAROLAS ===============================
+sul = ndimage.gaussian_filter(cmask(cells_of("af")).astype(float), 6.0) + (nz - 0.5) * 0.3
+k = np.clip((sul - 0.35) / 0.3, 0, 1) * 0.55
+spk = r.random((AH, AW))
+F.G[:] = (F.G * (1 - k[..., None]) + np.array(hexc("#a89a5c")) * k[..., None]).astype(np.uint8)
+F.G[(k > 0.3) & (spk > 0.93)] = hexc("#c8bb78"); F.G[(k > 0.3) & (spk < 0.04)] = hexc("#6e6440")
+VENTS = sorted(cells_of("f")) + [(40, 33), (22, 12)]                            # (y dos sueltas, sin azufre)
+for x, y in VENTS: fumarole(F, x, y)
+
+# =============================== LA GRIETA AL CORAZON DEL VOLCAN ===============================
+# una raja en la cara del borde del noreste, de arriba abajo, ancha al pie: negra por dentro con el rojo de la lava al fondo; su resplandor,
+# en la roca y en el suelo de delante (el pasadizo del legendario: cerrada por ahora)
+GX = 45                                                                         # (su columna: la del medio de la raja)
+fy = np.nonzero(face[:H // 2 * A, GX * A + 8])[0]; FT, FB = int(fy.min()), int(fy.max())   # (la cara de dentro, la de arriba)
+for Y in range(FT + 2, FB + 1):
+    u = (Y - FT) / max(1, FB - FT); c_ = GX * A + 8 + int(2.5 * np.sin(Y / 4.0)); w_ = 2 + int(7 * u ** 1.5)
+    R(c_ - w_ - 1, Y, c_ + w_ + 1, Y + 1, "#2a201c"); R(c_ - w_, Y, c_ + w_, Y + 1, "#120c0a")
+    if w_ > 2: R(c_ - w_ + 2, Y, c_ + w_ - 2, Y + 1, "#7a2a16" if u < 0.7 else "#b4481e")
+GRIETA = (GX, FB // A + 1)
+glow = np.exp(-(((xx - GX * A - 8) / 30.0) ** 2 + ((yy - FB + 6) / 26.0) ** 2)) * 0.42
+F.G[:] = (F.G * (1 - glow[..., None]) + np.array(hexc("#d0682c")) * glow[..., None]).astype(np.uint8)
+
+# =============================== OBSIDIANA Y ROCAS ===============================
+OBS = np.array([(12, 9, 18), (24, 18, 34), (40, 34, 58), (72, 66, 102), (150, 146, 186)], float)   # (la de los tuneles de lava)
+CRYSTAL = bw_cave.crystals(OBS)
+lab, n_ = ndimage.label(np.array([[(x, y) in cells_of("o") for x in range(W)] for y in range(H)]))
+for k_ in range(1, n_ + 1):
+    g_ = sorted((x, y) for y in range(H) for x in range(W) if lab[y, x] == k_)
+    xs, ys = [c[0] for c in g_], [c[1] for c in g_]; w_, h_ = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+    parts = [("grande", min(xs), max(ys))] if (w_, h_) == (2, 2) else [("pequeno", x, y) for x, y in g_]
+    for kind, x, y in parts:
+        im = CRYSTAL[kind]; wc = im.width // A
+        ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + wc) * A + 2, (y + 1) * A + 3)])
+        F.obj.alpha_composite(im, (x * A, (y + 1) * A - im.height)); F.blocked |= {(x + i, y) for i in range(wc)}
+        for j in range(1, (im.height + A - 1) // A):
+            for i in range(wc): F.pri[(x + i, y - j)] = max(F.pri.get((x + i, y - j), 0), j)
+BIG = kit_sprite((128, 6300, 192, 6368), BASALT)
+ROCKS = sorted(cells_of("r"), key=lambda c: c[1])
+ground_shadow(F, [(x * A - 6, (y + 1) * A - 6, (x + 1) * A + 6, (y + 1) * A + 3) for x, y in ROCKS])
+for x, y in ROCKS:
+    F.obj.alpha_composite(BIG, (x * A + (A - BIG.width) // 2, (y + 1) * A - BIG.height + 2)); F.blocked.add((x, y)); F.high.add((x, y - 1))
+
+# =============================== LOS PINOS DE LA LADERA DE FUERA ===============================
+# por fuera del borde, la ladera del volcan, mas baja: pinos nevados en filas de 2 en 2, al tresbolillo (como los de las laderas), hasta el
+# camino que sube al paso
+from pino import pine
+V = cells_of("v")
+near_c = {(x + a, y + b) for x, y in cells_of("c") for a in (-1, 0, 1) for b in (-1, 0)}
+near_c |= {(x + a, y) for x, _ in cells_of("c") for a in (-1, 0, 1) for y in range(H, H + 4)}   # (y los de fuera del mapa, debajo)
+spots = [(x, y) for y in range(0, H + 2, 2) for x in range(-1 + (y // 2) % 2, W, 2)
+         if all((c in V or c[1] >= H or c[0] < 0 or c[0] >= W) and c not in near_c for c in ((x, y), (x + 1, y)))]
+for x, y in sorted(spots, key=lambda c: c[1]): pine(F, x, y)
+
+# piedras pequenas de basalto por el suelo y rocas caidas al pie de las paredes (la roca de montana pequena del kit)
+SMALL = kit_sprite((128, 6368, 160, 6400), BASALT)
+PEBBLES = [(17, 27), (26, 19), (38, 19), (47, 28), (35, 44), (19, 46), (51, 46), (12, 41), (52, 19), (24, 9), (45, 10), (11, 11), (53, 37)]
+ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + 1) * A + 2, (y + 1) * A + 3) for x, y in PEBBLES])
+for x, y in PEBBLES:
+    F.obj.alpha_composite(SMALL, (x * A + (A - SMALL.width) // 2, (y + 1) * A - SMALL.height + 1)); F.blocked.add((x, y))
+
+# =============================== LO QUE SE PISA ===============================
+SOLID = HIGH - CIMA - F.stairs
+for x in range(W):
+    for y in range(H):
+        if face[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35 or side[y * A:(y + 1) * A, x * A:(x + 1) * A].astype(bool).mean() > 0.5: SOLID.add((x, y))
+F.blocked |= (SOLID - cells_of("c") - F.stairs) | cells_of("v")
+WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
+PASO = sorted(c for c in cells_of("c") if c[1] == H - 1)
+ARRIVE = [(x, H - 7) for x, _ in PASO]
+seen, todo = set(), [ARRIVE[0]]
+while todo:
+    c = todo.pop()
+    if c in seen or c not in WALK: continue
+    seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+MEWTWO = (31, 10)
+PTS = {"arrive": ARRIVE, "south": PASO, "mewtwo": MEWTWO, "grieta": [GRIETA], "items": [(14, 21), (46, 42), (40, 11)],
+       "vents": [[(x * A + 8) * 2, (y * A + 4) * 2, 10, 6] for x, y in VENTS] +                                # (el vapor: fumarolas.rb, en px
+                [[cx * A * 2, cy * A * 2, rx * 2, ry * 2] for cx, cy, rx, ry in [SPRING] + POOLS]}            #  del juego; cura donde humea)
+for k_, v in PTS.items():
+    if k_ in ("vents", "south"): continue
+    for c in (v if isinstance(v, list) else [v]): assert tuple(c) in seen, f"no se llega a {k_} {c}"
+loose = WALK - seen
+assert len(loose) <= 12, f"casillas sueltas: {sorted(loose)[:20]}"
+F.blocked |= loose; WALK -= loose
+edge_ = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY or c[1] >= H - MY) and K(*c) != "c")
+assert not edge_, f"lo que se pisa llega al margen: {edge_[:12]}"
+n = F.save("crater", "Akun Island Crater", WALK)
+json.dump(PTS, open(OUT + "crater_points.json", "w"))
+def preview(k=0):                                                               # (con el agua en su fotograma k)
+    g = F.G.copy(); wm = cmask(WATER); g[wm] = water_frame({c: F.autos[c][0] for c in WATER}, W, H, k)[..., :3][wm]
+    g = Image.fromarray(g).convert("RGBA")
+    for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
+    return g
+preview().resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/crater_mapa.png")
+print(f"crater: {n} baldosas; {len(WALK)} casillas transitables")

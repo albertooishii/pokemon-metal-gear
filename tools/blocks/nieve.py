@@ -225,6 +225,24 @@ def autos_top_frame(img, F, frame=0, scale=2, A=16):
         img.alpha_composite(f, (x * A * scale, y * A * scale))
     return img
 
+def fumarole(F, x, y, A=16):
+    """una fumarola en (x, y): un corro de tres rocas volcanicas (luz arriba a la izquierda) con su grieta, de la que sale el vapor
+    (fumarolas.rb, MGVents), y el azufre; el suelo de alrededor, mojado (la nieve, derretida); no se pisa"""
+    cx, cy = x * A + 8, y * A + 10
+    yy, xx = np.mgrid[0:F.AH, 0:F.AW]
+    wetm = ((xx - cx) / 16.0) ** 2 + ((yy - cy + 1) / 9.0) ** 2 < 1
+    F.G[wetm] = (F.G[wetm] * [0.74, 0.77, 0.83]).astype(np.uint8)
+    ground_shadow(F, [(cx - 11, cy - 3, cx + 11, cy + 6)])
+    C = F.C
+    for rx_, ry_, w_, h_ in ((-9, -1, 8, 6), (2, -2, 8, 7), (-4, -6, 9, 6)):
+        F.d.ellipse((cx + rx_, cy + ry_, cx + rx_ + w_, cy + ry_ + h_), fill=C("#2f2a2c"))
+        F.d.ellipse((cx + rx_ + 1, cy + ry_, cx + rx_ + w_ - 2, cy + ry_ + h_ - 3), fill=C("#4e4648"))
+        F.d.line((cx + rx_ + 2, cy + ry_ + 1, cx + rx_ + w_ - 4, cy + ry_ + 1), fill=C("#6e6466"))
+    F.d.line((cx - 2, cy - 1, cx + 2, cy + 2), fill=C("#120e0c"), width=2)
+    for dx, dy in ((-6, 3), (3, 4), (4, -3), (-3, -5), (-1, 1), (6, 1)):
+        F.d.rectangle((cx + dx, cy + dy, cx + dx + 1, cy + dy), fill=C("#b8a965")); F.d.point((cx + dx, cy + dy - 1), fill=C("#d6cb8a"))
+    F.blocked.add((x, y))
+
 def ground_shadow(F, ellipses):
     """sombra suave al suelo de varias piezas, de una vez (sin que se sumen donde se tocan): ovalos (x0, y0, x1, y1) en px de arte"""
     from PIL import Image, ImageDraw

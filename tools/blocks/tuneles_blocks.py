@@ -130,13 +130,7 @@ F.autos.update({c: ("Rio de lava isla", (15, 0, 0)) for c in FALL_WALL})       #
 F.autos_top = {(x, y): (CREST if y == FALL_TOP - 4 else FOOT if y == FALL_TOP - 1 else FALL, (15, 0, 0)) for x, y in FALL_WALL}
 # =============================== CRISTALES DE OBSIDIANA Y ROCAS ===============================
 OBS = np.array([(12, 9, 18), (24, 18, 34), (40, 34, 58), (72, 66, 102), (150, 146, 186)], float)   # (negro violaceo, con su brillo)
-def obsidian(im):                                                             # (los cristales turquesa de la hoja, por su luz, a la obsidiana)
-    a = np.asarray(im).astype(float); L = a[..., :3] @ [0.3, 0.59, 0.11]; vis = a[..., 3] > 0
-    lo, hi = np.percentile(L[vis], 3), np.percentile(L[vis], 99); q = np.clip((L - lo) / max(1, hi - lo), 0, 1) * (len(OBS) - 1)
-    i = np.minimum(q.astype(int), len(OBS) - 2); f = (q - i)[..., None]
-    a[..., :3] = OBS[i] * (1 - f) + OBS[i + 1] * f
-    return Image.fromarray(a.astype(np.uint8))
-CRYSTAL = {"grande": obsidian(cut(2 * A, 599 * A, 2 * A, 2 * A)), "mediano": obsidian(cut(1 * A, 599 * A, A, 2 * A)), "pequeno": obsidian(cut(0, 600 * A, A, A))}
+CRYSTAL = bw_cave.crystals(OBS)                                              # (los cristales turquesa de la hoja, a la obsidiana)
 DEC = {}
 def blob_groups(cs):                                                          # (las manchas del boceto, sueltas)
     lab, n = ndimage.label(np.array([[(x, y) in cs for x in range(W)] for y in range(H)]))

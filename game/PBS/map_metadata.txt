@@ -824,6 +824,12 @@ Weather = MGColdSnow,100
 BattleBack = campo
 Flags = IceRock
 #-------------------------------
+[141]   # Akun Island Crater (posjuego: la isla de Mewtwo, piso 5, la cima, tools/crater.rb; su fondo de combate, el de lava de los tuneles)
+Name = Isla Akun: cráter
+Outdoor = true
+ShowArea = true
+BattleBack = tuneles
+#-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
 Outdoor = false

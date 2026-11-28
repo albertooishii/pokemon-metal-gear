@@ -50,7 +50,7 @@ def water_frame(tiles, W, H, k=0):
         m = part[..., 3] > 0; img[m] = part[m]
     return img
 
-def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None, pad=3, tag=16):
+def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None, pad=3, tag=16, deep=True):
     W, H, AW, AH = F.W, F.H, F.AW, F.AH
     def cmask(cs):
         m = np.zeros((AH, AW), bool)
@@ -78,8 +78,9 @@ def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.7
     band(sea & (d_sea > 4) & (d2 <= 12), "#97c6c8", 190)                          # lo poco hondo, en escalones
     band(sea & (d2 > 12) & (d2 <= 22), "#86bec2", 120)
     band(sea & (d2 > 22) & (d2 <= 34), "#7db6bb", 60)
-    band(sea & (d2 > 56) & (d2 <= 84), "#0e2a36", 70)                             # lo hondo
-    band(sea & (d2 > 84), "#0c2430", 110)
+    if deep:                                                                  # lo hondo (deep=False: poco hondo, en el que se mete Snake)
+        band(sea & (d2 > 56) & (d2 <= 84), "#0e2a36", 70)
+        band(sea & (d2 > 84), "#0c2430", 110)
     F.obj.alpha_composite(Image.fromarray(np.where(cmask(SEA)[..., None], over, 0).astype(np.uint8), "RGBA"))
     return SEA
 

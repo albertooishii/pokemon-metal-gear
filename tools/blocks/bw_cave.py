@@ -168,3 +168,18 @@ if __name__ == "__main__":                                            # sala de 
         "casilla de roca junto al suelo sin pieza"
     im = render(mask)
     im.save("work/capturas/bw_cueva_prueba.png"); print("prueba:", im.size)
+
+def crystals(stops, scale=1.0, offset=0.0, A=16):
+    """los cristales turquesa de la hoja (el grande de 2x2, el mediano de 1x2 y el pequeno), por su luz, a los colores stops (hex o RGB): la
+    obsidiana de los tuneles de lava, el hielo de las laderas... (scale y offset: cuanto de la rampa cogen sus luces)"""
+    import numpy as np
+    sheet = np.asarray(Image.open(SHEET).convert("RGBA"))[::2, ::2]
+    st = np.array([tuple(int(c.lstrip("#")[k:k + 2], 16) for k in (0, 2, 4)) if isinstance(c, str) else c for c in stops], float)
+    def one(x, y, w, h):
+        a = sheet[y:y + h, x:x + w].astype(float).copy(); L = a[..., :3] @ [0.3, 0.59, 0.11]; vis = a[..., 3] > 0
+        lo, hi = np.percentile(L[vis], 3), np.percentile(L[vis], 99)
+        q = np.clip((L - lo) / max(1, hi - lo) * scale + offset, 0, 1) * (len(st) - 1); i = np.minimum(q.astype(int), len(st) - 2); f = (q - i)[..., None]
+        a[..., :3] = st[i] * (1 - f) + st[i + 1] * f
+        return Image.fromarray(a.astype(np.uint8))
+    return {"grande": one(2 * A, 599 * A, 2 * A, 2 * A), "mediano": one(A, 599 * A, A, 2 * A), "pequeno": one(0, 600 * A, A, A)}
+

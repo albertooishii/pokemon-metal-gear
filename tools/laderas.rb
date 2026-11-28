@@ -3,9 +3,9 @@
 # salvajes (hielo y montana) y fondo de combate (el del campo nevado), del autor; su ficha y sus salvajes, en tools/pbs.rb. Por la boca del
 # risco de abajo a la izquierda, a los tuneles de lava (tools/tuneles.rb). El lago helado, con su puzle: su objeto, en el hielo (lake_item).
 # La Roca Hielo (Flags = IceRock), en su santuario; el vapor de la poza tibia y de las fumarolas, fumarolas.rb.
-# Por hacer (docs/isla_mewtwo.md): la salida de arriba a la cima (piso 5: north), la gruta de hielo (el pasadizo, grotto), los soldados de la
-# unidad del Presidente (soldiers) y su jefe (boss).
-# Uso: ruby tools/laderas.rb (despues, ruby tools/tuneles.rb: su boca de luz lleva a la llegada de aqui)
+# Arriba, el camino a la cima: al crater (tools/crater.rb). Por hacer (docs/isla_mewtwo.md): la gruta de hielo (el pasadizo, grotto), los
+# soldados de la unidad del Presidente (soldiers) y su jefe (boss).
+# Uso: ruby tools/laderas.rb (despues de los bloques del crater; despues, ruby tools/tuneles.rb y ruby tools/crater.rb, que llevan aqui)
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
 
@@ -23,6 +23,11 @@ def laderas_events
   ev[5] = item_ball(5, *LADERAS_PTS["items"][1], ":MYSTICWATER")           # (pasado el puente, junto al arroyo tibio)
   ev[6] = item_ball(6, *LADERAS_PTS["items"][2], ":MAXREVIVE")             # (en la explanada del jefe)
   ev[7] = item_ball(7, *LADERAS_PTS["islet_item"], ":RARECANDY")            # (en el islote de la poza tibia: solo se llega surfeando)
+  arrive = JSON.parse(File.read("work/blocks/crater_points.json"))["arrive"]
+  LADERAS_PTS["north"].each_with_index do |(x, y), i|                      # (el camino a la cima: sube al crater, a su paso del borde)
+    a = arrive[i + (arrive.size - LADERAS_PTS["north"].size) / 2]          # (las del medio del paso)
+    ev[8 + i] = event(8 + i, "Al crater", x, y, [page(trigger: 1, list: cmds { transfer 141, a[0], a[1], 8 })])
+  end
   ev
 end
 

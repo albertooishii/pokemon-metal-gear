@@ -439,6 +439,12 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Weather = MGColdSnow,100
   BattleBack = campo
   Flags = IceRock
+  #-------------------------------
+  [141]   # Akun Island Crater (posjuego: la isla de Mewtwo, piso 5, la cima, tools/crater.rb; su fondo de combate, el de lava de los tuneles)
+  Name = Isla Akun: cráter
+  Outdoor = true
+  ShowArea = true
+  BattleBack = tuneles
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
@@ -1021,6 +1027,8 @@ MG_STAGES[139] = ["Cave,10", [], {}, [[12, :MAGCARGO], [12, :TORKOAL], [10, :CEN
 # evolucionados; en la hierba nevada
 MG_STAGES[140] = ["Land,21", [], {}, [[12, :MAMOSWINE], [12, :ABOMASNOW], [10, :BEARTIC], [10, :AVALUGG], [9, :GLALIE], [9, :FROSLASS],
                                       [8, :CRYOGONAL], [8, :DEWGONG], [8, :VANILLUXE], [6, :FROSMOTH], [8, :WALREIN]]]
+# el crater (la cima de la isla Akun): los Ditto, los clones fallidos de Mew que huyeron con Mewtwo (como los del laboratorio secreto), a la vista
+MG_STAGES[141] = ["Cave,8", [], {}, [[100, :DITTO]]]
 REPARTO.each do |map, d|
   next if map == "waiting"
   z = MG_STAGES[map.to_i] or next
