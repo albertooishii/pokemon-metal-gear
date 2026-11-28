@@ -205,8 +205,7 @@ def hangar_rex_events
     script "MGRex.liquid_hit(14)"                                    # (un ultimo golpe de Mew le echa al borde, tambaleandose...)
     say "Liquid: ¡Snaaaaake!"
     script "MGRex.liquid_fall(14, #{lq[0] - 4}, #{lq[1] + 6})"; wait 20   # (...y cae de espaldas al vacio, por la izquierda)
-    switch SW_LIQUID_DONE, true
-    script "MGVial.boss_heal"; wait 20
+    switch SW_LIQUID_DONE, true                                       # (sin MGVial.boss_heal: su equipo esta requisado; sobra: el autor)
     whisper "Snake", "Meryl..."
     move -1, [:through_on, :turn_up]                                 # (a por ella, a la parte de atras de la cabeza de REX)
     if_else("!$game_switches[#{SW_SUBMIT}]", meryl_alive, meryl_dead)
