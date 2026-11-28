@@ -125,7 +125,9 @@ def hangar_rex_events
     page(self_sw: "A"), page(graphic: "meryl_desmayada", dir: 2, self_sw: "B", on_top: true, through: true)])
   ev[suit] = event(suit, "Traje", sx, sy, [page, page(graphic: "chest_snake", dir: 2, switch: SW_REX_DONE, list: cmds { if_script("$game_player.y > #{sy}") { instance_exec(&wear) } }),
                                           page(graphic: "chest_snake_empty", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
-  ev[31] = event(31, "Meryl", land[0] - 2, land[1], [page, page(graphic: "meryl", dir: 6, switch: SW_MERYL_WAIT)])   # (abajo, esperando)
+  ev[31] = event(31, "Meryl", land[0] - 2, land[1], [page, page(graphic: "meryl", dir: 6, switch: SW_MERYL_WAIT, list: cmds {   # (abajo, esperando)
+    script "$game_map.events[31].turn_toward_player"; say "Meryl: ¡Venga, Snake, ponte el traje! Te vas a congelar."
+  })])
   # Escena 1 (MGS1, cap. 24, el guion en castellano, resumido): llega subiendo con REX; Gray Fox salta del saliente y pelea solo contra REX
   # (MGRex.fox_leap, vulcan, laser, stomp: rex.rb), con la camara recorriendo REX de los pies a la cabeza, hasta que REX lo aplasta. Despues,
   # Snake saca a sus tres Pokemon, como contra el Hind (torreA_events.rb), en fila delante de REX, y empieza el combate. Al ganar, REX
