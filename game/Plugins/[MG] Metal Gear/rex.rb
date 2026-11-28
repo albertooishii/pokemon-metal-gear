@@ -137,12 +137,35 @@ module MGRex
     e = $game_map.events[id]; e.through = true; e.walk_anime = false; e.instance_variable_set(:@pattern, 0); e.turn_right   # (de cara a Snake)
     m = $game_map.events[MEW]; m&.turn_left
     pbSEPlay("Cries/MEW"); MGLab.tween(0.18) { |k| m.x_offset = -(28 * k * k).round } if m   # (Mew se lanza hacia el...)
-    pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(255, 210, 240, 150), 8); $game_screen.start_shake(4, 16, 8)
-    MGLab.tween(0.25) do |k|                                             # (...le golpea y vuelve a su sitio mientras Liquid sale despedido)
+    psy_ball(m, e) if m                                                  # (...y le lanza su energia rosa)
+    pbSEPlay("Battle damage super"); $game_screen.start_shake(4, 16, 8)
+    MGLab.tween(0.25) do |k|                                             # (Liquid sale despedido y Mew vuelve a su sitio)
       e.x_offset = -(EDGE * (1 - ((1 - k)**2))).round; m.x_offset = -(28 * (1 - k)).round if m
     end
     MGLab.tween(0.7) { |k| e.x_offset = -EDGE + (2 * Math.sin(k * Math::PI * 5)).round }   # (se tambalea en el borde)
   end
+
+  # una bola de energia psiquica rosa (pixeles de arte x2, con su halo) que va de un personaje a otro y estalla al llegar; en su propia capa,
+  # encima del tono de la escena (en la del mapa, el tono oscuro y calido la volvia naranja)
+  PSY = [[2.2, Color.new(255, 248, 254)], [3.8, Color.new(255, 176, 230)], [5.4, Color.new(244, 120, 210, 200)], [7.0, Color.new(230, 100, 200, 90)]]
+  def psy_ball(from, to)
+    vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_999
+    b = Bitmap.new(14, 14)
+    14.times { |y| 14.times { |x| d = Math.hypot(x - 6.5, y - 6.5); c = PSY.find { |r, _| d < r } and b.set_pixel(x, y, c[1]) } }
+    s = Sprite.new(vp); s.bitmap = b; s.ox = s.oy = 7
+    at = ->(ch) { [ch.screen_x, ch.screen_y - 20] }
+    pbSEPlay("Anim/PRSFX- Psybeam", 80)
+    MGLab.tween(0.35) do |k|
+      (x0, y0), (x1, y1) = at.(from), at.(to); q = k * k
+      s.x = x0 + ((x1 - x0) * q); s.y = y0 + ((y1 - y0) * q) - (6 * Math.sin(k * Math::PI))
+      s.zoom_x = s.zoom_y = 2 + (0.5 * Math.sin(k * Math::PI * 6)).round(1)   # (palpita mientras vuela)
+    end
+    $game_screen.start_flash(Color.new(255, 190, 235, 170), 10)
+    MGLab.tween(0.25) { |k| s.zoom_x = s.zoom_y = 2 + (6 * k); s.opacity = (255 * (1 - k)).round }   # (estalla contra el)
+  ensure
+    s&.dispose; b&.dispose; vp&.dispose
+  end
+
   def liquid_fall(id, x, y)
     e = $game_map.events[id]
     MGLab.tween(0.8) do |k|                                              # (de espaldas al vacio, cada vez mas deprisa)
