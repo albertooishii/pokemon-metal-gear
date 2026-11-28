@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, cells, OUT, hexc
-from acantilado import anil_band, anil_steps, anil_cave, carved_stairs
+from acantilado import anil_band, anil_cave, carved_stairs, grass_lip
 from nieve import periodic, ramp, tall_grass
 from paintlib import dither_levels, rng
 from bw_cave import desat
@@ -34,16 +34,16 @@ W, H = 72, 38
 # pie: la playa es una cala; arriba, el bosque (el sendero al bosque lo cruza)
 MX = 8                                                                          # (las columnas de los lados)
 TIER1 = 10                                                                      # la fila donde empieza lo de debajo de la cara de arriba
-TIER2 = [(0, MX - 1, 13), (MX, 16, 16), (17, 52, 15), (53, 60, 14), (61, W - MX - 1, 16), (W - MX, W - 1, 13)]   # el escalon de abajo, por tramos
-def tier2(x): return next(t for a, b, t in TIER2 if a <= x <= b)                #   (x0, x1, fila de lo bajo); a los lados, pegado al de arriba
+TIER2 = 15                                                                      # y la del escalon de abajo (a todo lo ancho: a los lados, el mar
+#                                                                                 llega a su pie y la cornisa acaba en arboles)
 STAIRS = [(41, 42), (28, 29)]                                                   # (columnas de las escaleras: la de arriba, la de abajo)
 EXIT = [(41, 0), (42, 0)]                                                       # al bosque (el sendero entre los arboles, sobre la escalera de arriba)
-SHORE = [(0, MX - 1, 13), (MX, MX, 17), (MX + 1, MX + 1, 20), (MX + 2, MX + 2, 25), (11, 11, 28), (12, 25, 30), (26, 33, 32), (34, 46, 31),
-         (47, 49, 30), (50, 55, 29), (56, 60, 28), (61, 61, 24), (62, 62, 20), (W - MX - 1, W - MX - 1, 17), (W - MX, W - 1, 13)]   # (x0, x1, fila del mar, mas o menos: la
+SHORE = [(0, MX - 1, 15), (MX, MX, 17), (MX + 1, MX + 1, 20), (MX + 2, MX + 2, 25), (11, 11, 28), (12, 25, 30), (26, 33, 32), (34, 46, 31),
+         (47, 49, 30), (50, 55, 29), (56, 60, 28), (61, 61, 24), (62, 62, 20), (W - MX - 1, W - MX - 1, 17), (W - MX, W - 1, 15)]   # (x0, x1, fila del mar, mas o menos: la
 #                                                                                 orilla es una curva, abajo; en las esquinas de la cala, sube)
 def shore(x): return next(r for a, b, r in SHORE if a <= x <= b)
 POOL_BLOBS = [(51.0, 25.9, 22, 13), (56.5, 25.0, 29, 15), (61.0, 25.0, 19, 12)]  # las pozas de marea (centro en casillas; radios en px)
-GRASS = cells(8, 17, 14, 19) | cells(23, 16, 27, 18) | cells(53, 15, 60, 17) | cells(54, 18, 59, 19)   # hierba de playa (salvajes)
+GRASS = cells(9, 17, 14, 19) | cells(23, 16, 27, 18) | cells(53, 15, 60, 17) | cells(54, 18, 59, 19)   # hierba de playa (salvajes)
 TENTS = [((35, 16, 5, 4), (37, 19)), ((42, 16, 5, 4), (44, 19))]                # tiendas de la unidad (x, y, ancho, alto; la entrada)
 HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
 WRECK = (8, 23)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
@@ -53,7 +53,7 @@ PEBBLES = [(44, 27), (61, 20), (15, 17), (33, 15), (49, 15), (62, 16), (20, 16)]
 LOGS = [(47, 27, 2)]                                                            # troncos que ha traido el mar (x, y, largo)
 CRATES = [(31, 17, 2, 2), (48, 18, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
 DRUMS = [(49, 21), (50, 21), (49, 22)]                                           # bidones de combustible, junto al helicoptero
-PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (12, 16), "ledge_item": (9, 11), "wreck_item": (20, 20),
+PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (12, 15), "ledge_item": (9, 11), "wreck_item": (20, 20),
        "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)]}
 
 F = Floor(W, H); R, C = F.R, F.C
@@ -74,20 +74,22 @@ def mute(a, k=0.5, mul=(0.9, 0.92, 0.86)):                                      
     a[..., :3] = ((a[..., :3] * (1 - k) + g_ * k) * mul).clip(0, 255); return a.astype(np.uint8)
 def leaf(x, y, w, h): return mute(desat(LEAF[y:y + h, x:x + w]))               # (la hoja de bosque de Anil, a sus pixeles de arte)
 LAWN = leaf(0, 0, 64, 64)[..., :3]
-up = np.zeros((AH, AW), bool)                                                    # lo alto (hierba): por encima del pie de cada tramo (asi lo
-for x in range(W): up[:(tier2(x) - 1) * A, x * A:(x + 1) * A] = True          #   que se ve por las esquinas redondeadas del pie, arena)
+up = yy < (TIER2 - 1) * A                                                       # lo alto, de hierba (por debajo del pie de la cara, arena)
 F.G[:] = F.tiled(SAND); F.G[up] = F.tiled(LAWN)[up]
 
 # =============================== EL ACANTILADO ===============================
-# dos escalones, como en los mapas de Anil (anil_band: su bloque de roca, en basalto): el de arriba, a todo lo ancho; el de abajo, por tramos,
-# cada uno con su extremo redondeado donde acaba (los cabos de los lados se adelantan, a la derecha la cornisa se estrecha); y las escaleras
+# dos escalones, como en los mapas de Anil (anil_band: su bloque de roca, en basalto), a todo lo ancho; encima de cada
+# cara, donde hay hierba, el borde redondeado de lo alto, y la hierba crece un poco por encima de el (grass_lip: sin rayas rectas); y las
+# escaleras
 BASALT = ("#262327", "#3a3638", "#544e4c", "#746c66", "#9a9188")
-faces = anil_band(F.G, TIER1, BASALT, seed=900)
+RIMS = np.zeros((AH, AW), bool)
+faces = anil_band(F.G, TIER1, BASALT, seed=900, rim=lambda x, y: True, rims=RIMS)
 F.stairs |= carved_stairs(R, faces, *STAIRS[0], "#8f877e", "#3d3837", "#544e4c", "#262327")
-f2 = anil_steps(F.G, TIER2, BASALT, seed=910)
+f2 = anil_band(F.G, TIER2, BASALT, seed=910, rim=lambda x, y: True, rims=RIMS)
 F.stairs |= carved_stairs(R, f2, *STAIRS[1], "#8f877e", "#3d3837", "#544e4c", "#262327")
 faces |= f2
-anil_cave(F.G, CAVE[0], tier2(CAVE[0]), BASALT)                                  # la boca de la cueva marina (la de Anil)
+grass_lip(F.G, RIMS, F.tiled(LAWN), "#%02x%02x%02x" % tuple(np.percentile(LAWN.reshape(-1, 3), 4, 0).astype(int)), seed=920)
+anil_cave(F.G, CAVE[0], TIER2, BASALT)                                  # la boca de la cueva marina (la de Anil)
 
 # =============================== LA ORILLA Y EL MAR ===============================
 # el agua: el autotile del Muelle (animado). Encima (capa de objetos), la orilla de B/N, en escalones y ondulada: la arena sigue unos px
@@ -98,8 +100,8 @@ Xs = np.arange(AW)
 curve = ndimage.gaussian_filter1d(np.array([shore(X // A) * A for X in Xs], float), 24, mode="nearest") \
     + 7 * np.sin(Xs / 29.0) + 3 * np.sin(Xs / 11.0 + 1.3) - 2                    # la orilla (px), ondulada; nunca por encima del pie
 side_px = (Xs < MX * A) | (Xs >= (W - MX) * A)
-curve[side_px] = tier2(0) * A + 2                                                #   del acantilado; a los lados, el mar llega a su pie
-curve = np.maximum(curve, np.array([tier2(X // A) * A + 2 for X in Xs]))
+curve[side_px] = TIER2 * A + 2                                                #   del acantilado; a los lados, el mar llega a su pie
+curve = np.maximum(curve, TIER2 * A + 2)
 wet_px = yy >= curve[None, :]
 for cx, cy, rx, ry in POOL_BLOBS:
     wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 5.0) * np.cos(yy / 4.0) * 0.12 < 1
@@ -136,7 +138,8 @@ ROUND, PINE = leaf(64, 660, 32, 60), leaf(96, 660, 32, 60)                      
 r = rng(1972)
 side = lambda x: x < MX or x + 1 >= W - MX                                       # (en los lados)
 TREES = [(x, y) for y in (0, 2, 4) for x in range(-1 + (y // 2) % 2, W, 2)] + \
-        [(x, 5) for x in range(-1, W, 2) if side(x) or side(x + 1)]            # (las filas de 2 en 2, como en B/N; a los lados, una mas)
+        [(x, y) for y in (5, TIER1) for x in range(-1, W, 2) if side(x) or side(x + 1)]   # (las filas de 2 en 2, como en B/N; a los
+#                                                                                 lados, una mas y otra en la cornisa, al filo del acantilado)
 for x, y in TREES:                                                              # de arriba abajo: cada fila tapa el pie de la de detras
     if any((x + i, 0) in EXIT for i in (0, 1)) and not side(x):                # (el sendero: el arbol que lo pisa, una columna hacia fuera;
         if x == EXIT[0][0]: continue                                             #   el que cae justo en el, fuera)
@@ -234,7 +237,7 @@ for x in range(W):
     for y in range(H):
         if (x, y) in F.stairs: continue
         if (x, y) in SEA or faces[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35: F.blocked.add((x, y))
-F.blocked |= {(x, tier2(x) - 1) for x in range(CAVE[0], CAVE[1] + 1)}
+F.blocked |= {(x, TIER2 - 1) for x in range(CAVE[0], CAVE[1] + 1)}
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
 seen, todo = set(), [EXIT[0]]
 while todo:

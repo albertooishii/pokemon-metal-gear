@@ -1,8 +1,9 @@
 """Paredes vistas en 3/4, con las piezas de roca de la hoja de exterior de Pokemon Anil, colocadas como en sus mapas (asi la roca se lee como
 una pared seguida y no como un bloque repetido):
   - cliff_walls: las de un valle en curva, como su Monte Plateado (el Canon);
-  - anil_band y anil_steps: la cara de un escalon recto, entera o por tramos que se adelantan o retroceden, y anil_cave, su boca de cueva
-    (los acantilados de varios escalones: la salida en trineo, la costa de la isla de Mewtwo); carved_stairs: la escalera tallada en una cara;
+  - anil_band: la cara de un escalon recto, con el borde de lo alto si hay hierba encima (grass_lip: la hierba que crece sobre el), y
+    anil_cave, su boca de cueva (los acantilados de varios escalones: la salida en trineo, la costa de la isla de Mewtwo); carved_stairs: la
+    escalera tallada en una cara;
   - wall_band: muros de hormigon con el vacio fuera (el Pasillo subterraneo)."""
 import numpy as np
 from scipy import ndimage
@@ -10,11 +11,12 @@ from nieve import hexc
 from paintlib import rng
 ANIL_EXT = "referencias/anil/Pokemon Anil v4.14/Graphics/Tilesets/Exterior1.png"
 
-# la cara del bloque de roca de la hoja de exterior de Anil (piezas 376-395): sus 3 filas (el borde de lo alto con el principio de la cara, la
-# cara y su pie redondeado) y 4 columnas (los extremos redondeados, la 0 y la 3; las del medio, la 1 y la 2, casan entre si: Anil las mezcla
-# sin orden fijo, y asi no se nota que se repiten). (El bloque nevado de la hoja no sirve: sus columnas del medio llevan las esquinas de la
-# nieve.) Y su boca de cueva (1584-1603, 4x3: el arco en las dos filas de abajo de la cara y, delante, el suelo con piedrecitas)
-ANIL_FACE, ANIL_CAVE = (376, 384, 392), (1584, 1592, 1600)
+# el bloque de roca de la hoja de exterior de Anil (piezas 360-395): el borde de lo alto (360-363: redondeado, con la hierba por encima, que se ve
+# por su parte de arriba, transparente), el principio de la cara con el canto, la cara y su pie redondeado; 4 columnas (los extremos
+# redondeados, la 0 y la 3; las del medio, la 1 y la 2, casan entre si: Anil las mezcla sin orden fijo, la misma en toda la columna, y asi no
+# se nota que se repiten). (El bloque nevado de la hoja no sirve: sus columnas del medio llevan las esquinas de la nieve.) Y su boca de cueva
+# (1584-1603, 4x3: el arco en las dos filas de abajo de la cara y, delante, el suelo con piedrecitas)
+ANIL_ROWS, ANIL_CAVE = (360, 376, 384, 392), (1584, 1592, 1600)
 _SHEET = None
 def _anil(k, A=16):
     global _SHEET
@@ -28,41 +30,39 @@ def _rock(t, stops):                                                       # (po
     i = np.minimum(l.astype(int), len(st) - 2); f = (l - i)[..., None]; return st[i] * (1 - f) + st[i + 1] * f
 def _put(G, t, rgb, X, Y, A=16):
     al = t[..., 3:4] / 255; g = G[Y:Y + A, X:X + A]; g[:] = (rgb * al + g * (1 - al)).astype(np.uint8)
+def _cell(G, face, rims, k, col, x, y, stops, A=16):                      # (la pieza de la fila k del bloque, columna col, en la casilla x, y)
+    t = _anil(ANIL_ROWS[k] + col); _put(G, t, _rock(t, stops), x * A, y * A)
+    (face if k else rims)[y * A:(y + 1) * A, x * A:(x + 1) * A] |= t[..., 3] > 0
+def _shadow(G, face, ty, X0, X1, A=16):                                    # (la sombra del pie al suelo, tambien entre sus rocas)
+    Y = ty * A
+    for k in range(-4, 4):
+        g = G[Y + k, X0:X1]; m = ~face[Y + k, X0:X1]; g[m] = (g[m] * (0.8 + 0.045 * max(k, 0))).astype(np.uint8)
 
-def anil_band(G, ty, stops, x0=0, x1=None, ends=(False, False), seed=0, A=16):
+def anil_band(G, ty, stops, x0=0, x1=None, ends=(False, False), seed=0, rim=None, rims=None, A=16):
     """pinta en G (px, RGB) la cara de un escalon (casillas x0..x1; las filas ty-3..ty-1: debajo, en la ty, empieza lo bajo) con las piezas de
     Anil, pasadas por su luz a los colores stops (de lo oscuro a lo claro); ends: si lleva el extremo redondeado a la izquierda y a la derecha
-    (donde acaba la pared; en el borde del mapa, no). Debajo, en lo bajo, su sombra. Devuelve la mascara de la cara (lo que tapa: para saber
-    que casillas se pisan)"""
+    (donde acaba la pared; en el borde del mapa, no); rim(x, y): si lleva encima, en la fila ty-4, el borde redondeado de lo alto (donde hay
+    hierba; se pisa: no es cara), que se apunta en rims. Debajo, en lo bajo, su sombra. Devuelve la mascara de la cara (lo que tapa: para
+    saber que casillas se pisan)"""
     x1 = G.shape[1] // A - 1 if x1 is None else x1
-    r = rng(seed); face = np.zeros(G.shape[:2], bool)
+    r = rng(seed); face = np.zeros(G.shape[:2], bool); rims = np.zeros(G.shape[:2], bool) if rims is None else rims
     for x in range(x0, x1 + 1):
         col = 0 if ends[0] and x == x0 else 3 if ends[1] and x == x1 else int(r.integers(1, 3))
-        for k, base in enumerate(ANIL_FACE):
-            t = _anil(base + col); _put(G, t, _rock(t, stops), x * A, (ty - 3 + k) * A)
-            face[(ty - 3 + k) * A:(ty - 2 + k) * A, x * A:(x + 1) * A] |= t[..., 3] > 0
-    X0, X1, Y = x0 * A, (x1 + 1) * A, ty * A
-    for k in range(-4, 4):                                                 # su sombra al suelo (tambien entre las rocas del pie)
-        g = G[Y + k, X0:X1]; m = ~face[Y + k, X0:X1]; g[m] = (g[m] * (0.8 + 0.045 * max(k, 0))).astype(np.uint8)
+        for k in range(0 if rim and rim(x, ty - 4) else 1, 4): _cell(G, face, rims, k, col, x, ty - 4 + k, stops)
+    _shadow(G, face, ty, x0 * A, (x1 + 1) * A)
     return face
 
-def anil_steps(G, segs, stops, seed=0, A=16):
-    """un escalon por tramos seguidos (segs: [(x0, x1, ty)], de izquierda a derecha) que se adelantan o retroceden: el de delante (ty mayor)
-    acaba en su extremo redondeado y el de detras sigue por debajo de el (una casilla mas, solo de la altura de la cara del de delante: por
-    encima, lo alto de este). Devuelve la mascara de la cara"""
-    face = np.zeros(G.shape[:2], bool); n = len(segs)
-    for i in sorted(range(n), key=lambda i: segs[i][2]):                    # (de detras adelante)
-        x0, x1, ty = segs[i]
-        lf, rf = i > 0 and segs[i - 1][2] > ty, i < n - 1 and segs[i + 1][2] > ty   # (vecino de delante a cada lado)
-        keep = G.copy()
-        face |= anil_band(G, ty, stops, x0 - lf, x1 + rf, ends=(i > 0 and not lf, i < n - 1 and not rf), seed=seed + i)
-        for side, x, own, col in ((lf, x0 - 1, x0, 0), (rf, x1 + 1, x1, 3)):   # (lo que asoma por encima del de delante: fuera; y en su
-            if side:                                                            #  fila de arriba, el borde dobla la esquina: su extremo)
-                top = (segs[i - 1 if x < x0 else i + 1][2] - 3) * A
-                G[:top, x * A:(x + 1) * A] = keep[:top, x * A:(x + 1) * A]; face[:top, x * A:(x + 1) * A] = False
-                Y, X = (ty - 3) * A, own * A; t = _anil(ANIL_FACE[0] + col)
-                G[Y:Y + A, X:X + A] = keep[Y:Y + A, X:X + A]; _put(G, t, _rock(t, stops), X, Y); face[Y:Y + A, X:X + A] = t[..., 3] > 0
-    return face
+def grass_lip(G, rims, lawn, edge, seed=0):
+    """la hierba que crece por encima del borde de roca (rims), para que no se vea una raya recta: matas irregulares de 1 a 4 px de la textura
+    de la hierba (lawn, del tamano de G), con su contorno en edge"""
+    r = rng(seed); H_, W_ = rims.shape
+    top = rims & ~np.roll(rims, 1, 0); ys, xs = np.nonzero(top)
+    bumps = np.clip(np.round(1.6 + 1.4 * np.sin(np.arange(W_) * 0.55) + 1.2 * np.sin(np.arange(W_) * 0.21 + 1.7)
+                             + r.normal(0, 0.6, W_)), 0, 4).astype(int)
+    for y, x in zip(ys, xs):
+        h = bumps[x]
+        if h == 0: continue
+        G[y:y + h, x] = lawn[y:y + h, x]; G[y + h, x] = hexc(edge) if y + h < H_ else G[y + h - 1, x]
 
 def anil_cave(G, x, ty, stops, A=16):
     """la boca de cueva de Anil (4 casillas de ancho desde la x) en la cara de un escalon (lo bajo, desde la fila ty): el arco en sus dos filas de
