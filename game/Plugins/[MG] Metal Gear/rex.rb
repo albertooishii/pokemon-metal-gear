@@ -294,10 +294,11 @@ module MGRex
   end
   def leg_press(to, secs = 0.9)                                          # la baja un poco, aplastandolo: el Ninja tiembla al aguantarla
     l = @leg or return; from = l[:up]
-    l[:zap] = (l[:zap] || 0) + 1                                         # (y echa mas rayitos)
-    pbSEPlay("PRSFX- Earthquake", 40, 55); pbSEPlay("Anim/PRSFX- Spark#{l[:zap].odd? ? 1 : 2}", 50 + (15 * l[:zap])); MGRumble.pulse(500, 0.3)
+    pbSEPlay("PRSFX- Earthquake", 40, 55); MGRumble.pulse(500, 0.3)
     MGLab.tween(secs) { |k| l[:up] = (from + ((to - from) * k)).round; fox.x_offset = k < 1 ? rand(-1..1) : 0; update_leg }
     fox.x_offset = 0
+    l[:zap] = (l[:zap] || 0) + 1                                         # (ya le toca: echa mas rayitos, no antes)
+    pbSEPlay("Anim/PRSFX- Spark#{l[:zap].odd? ? 1 : 2}", 50 + (15 * l[:zap]))
   end
   def crush(lift = 84)
     (leg_up(lift); pbWait(0.35)) unless @leg                             # (si no la habia levantado ya)
