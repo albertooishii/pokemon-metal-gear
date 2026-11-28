@@ -429,6 +429,31 @@ def rail(broken):
         E.d.line([((OX + 11) * A + k_off, 8 * A), ((OX + 10) * A + k_off, 9 * A + 8), ((OX + 8) * A + k_off, 11 * A)], fill=E.C("#9aa8bc"), width=3)
     E.d.line((GR_GAP[0], 7 * A + 8, GR_GAP[0] + 10, 8 * A + 6), fill=E.C("#7c8890"), width=3)   # (los cabos rotos, doblados hacia fuera)
     E.d.line((GR_GAP[1] - 1, 7 * A + 8, GR_GAP[1] - 12, 8 * A + 8), fill=E.C("#7c8890"), width=3)
+    crash_debris()
+def crash_debris():                                                             # los restos del choque en el hueco (se ve que no se pasa): el tramo
+    g0, g1, yr = GR_GAP[0], GR_GAP[1], 7 * A + 6                                #   arrancado del guardarrail, tumbado de lado, una rueda suelta y
+    C_ = E.C                                                                    #   chapas del jeep, con su sombra al suelo
+    E.d.ellipse((g0 + 24, yr - 3, g0 + 40, yr + 3), fill=(16, 18, 22, 140))     # (aceite en el asfalto)
+    x0, x1, y0, y1 = g0 + 3, g1 - 12, yr + 1, yr + 6                            # el tramo: de lado, algo torcido (de y0 a y1)
+    E.d.polygon([(x0 + 2, y0 + 8), (x1 + 3, y1 + 8), (x1 + 1, y1 + 11), (x0, y0 + 11)], fill=(8, 12, 22, 70))   # (su sombra, en la nieve)
+    E.d.polygon([(x0, y0), (x1, y1), (x1, y1 + 3), (x0, y0 + 3)], fill=C_("#b4bfc6"))   # (la tapa, con luz)
+    E.d.polygon([(x0, y0 + 3), (x1, y1 + 3), (x1, y1 + 7), (x0, y0 + 7)], fill=C_("#6e7a82"))   # (la cara, en sombra)
+    E.d.line((x0, y0 + 5, x1, y1 + 5), fill=C_("#5a656d"))                      # (su onda)
+    E.d.line((x0, y0 - 1, x1, y1 - 1), fill=C_("#3a4249")); E.d.line((x0, y0 + 8, x1, y1 + 8), fill=C_("#2f363c"))   # (contorno)
+    E.d.line((x0 - 1, y0, x0 - 1, y0 + 7), fill=C_("#3a4249")); E.d.line((x1 + 1, y1, x1 + 1, y1 + 7), fill=C_("#3a4249"))
+    E.d.line((x0, y0, x0 + 5, y0 + 0), fill=C_("#dfe6ea"))                      # (un brillo)
+    px_, py_ = x0 + 12, y0 + 2                                                  # un poste, doblado, aun cogido
+    E.d.line((px_, py_, px_ - 4, py_ - 6), fill=C_("#3a4249"), width=3); E.d.line((px_, py_, px_ - 4, py_ - 6), fill=C_("#8a96a0"))
+    cx, cy = g1 - 9, yr + 1                                                     # una aleta del jeep, arrancada y abollada (verde oliva: no se sabe
+    E.d.ellipse((cx - 8, cy + 6, cx + 9, cy + 10), fill=(8, 12, 22, 80))        #   de cual; a los jeeps no les falta nada que se vea), contra el cabo
+    E.d.polygon([(cx - 7, cy + 5), (cx - 5, cy - 2), (cx, cy - 4), (cx + 6, cy - 2), (cx + 8, cy + 6), (cx + 3, cy + 4), (cx - 1, cy + 6)], fill=C_("#2f3324"))
+    E.d.polygon([(cx - 6, cy + 4), (cx - 4, cy - 1), (cx, cy - 3), (cx + 5, cy - 1), (cx + 7, cy + 5), (cx + 3, cy + 3), (cx - 1, cy + 5)], fill=C_("#6f6c48"))
+    E.d.polygon([(cx - 4, cy - 1), (cx, cy - 3), (cx + 5, cy - 1), (cx + 1, cy)], fill=C_("#a9a57a"))   # (su luz, arriba)
+    E.d.line((cx - 1, cy + 1, cx + 3, cy + 3), fill=C_("#4b4a30")); E.d.point((cx - 3, cy + 2), fill=C_("#4b4a30"))   # (abolladuras)
+    E.d.arc((cx - 5, cy - 4, cx + 6, cy + 3), 200, 300, fill=C_("#eef3f9"))     # (nieve encima)
+    for x_, y_ in ((g0 + 22, yr + 12), (g0 + 46, yr + 13), (g0 - 2, yr + 14)):   # chapas del jeep (verde oliva), con su canto
+        E.d.polygon([(x_, y_), (x_ + 5, y_ + 1), (x_ + 4, y_ + 3), (x_, y_ + 2)], fill=C_("#6f6c48"))
+        E.d.line((x_, y_, x_ + 5, y_ + 1), fill=C_("#a9a57a")); E.d.line((x_, y_ + 3, x_ + 4, y_ + 4), fill=(8, 12, 22, 90))
 roto = E.obj.copy()
 with on(roto, E): rail(True)
 rail(False)
