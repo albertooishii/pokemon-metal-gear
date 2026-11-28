@@ -93,7 +93,7 @@ def cliff_walls(G, valley, stops, side_w=16, rim=("#eef3f9", "#c3cddb"), foot="#
     tex = np.zeros((3 * A, FW, 3))
     for c in range(FW // A):
         col = int(r.integers(1, 3))
-        for k, base in enumerate(ANIL_FACE): t = _anil(base + col); tex[k * A:(k + 1) * A, c * A:(c + 1) * A] = _rock(t, stops)
+        for k, base in enumerate(ANIL_ROWS[1:]): t = _anil(base + col); tex[k * A:(k + 1) * A, c * A:(c + 1) * A] = _rock(t, stops)
     FT_H = 3 * A
     base = ndimage.binary_dilation(valley, structure=np.ones((1, 2 * side_w + 1), bool))   # el valle y sus paredes de los lados: sobre
     FH = FT_H + 3                                                                          #   todo ello sube la cara (asi dobla la esquina)
