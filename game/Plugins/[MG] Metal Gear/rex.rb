@@ -2,8 +2,8 @@
 # Pokemon Metal Gear: el combate contra Metal Gear REX (MGS1, cap. 23). Un jefe maquina (jefe_maquina.rb): la especie REX de tools/pbs.rb,
 # su sprite, tools/rex_combate.py; 3 de tus Pokemon contra el. Por su cuenta usa el canon de
 # railes (Electrocanon), los misiles (Bomba Iman), los pisotones (Terremoto) y los canones de la cabina (Foco Resplandor).
-# Antes del combate, en el mapa, Gray Fox pelea solo contra REX y muere aplastado (fox_*, vulcan, laser, stomp y crush, que levanta solo la pata: la escena del hangar,
-# tools/hangar_rex.rb); despues, tus tres Pokemon contra REX, sin fases (nadie le rompe el radar: el autor). Sin ayudas.
+# Antes del combate, en el mapa, Gray Fox pelea solo contra REX y muere aplastado (fox_*, vulcan, laser, stomp, y leg_up, leg_press y crush, la pata: la escena del hangar,
+# tools/hangar_rex.rb); despues, tus tres Pokemon contra REX, que empieza tocado por sus tajos, sin fases (nadie le rompe el radar: el autor). Sin ayudas.
 #   MGRex.battle -> true si se gana
 #===============================================================================
 module MGRex
@@ -210,11 +210,13 @@ module MGRex
     pbWait(0.4)
   end
 
-  # REX aplasta al Ninja, que esta bajo la garra de su pata izquierda: levanta solo esa pata (sin dibujo nuevo: su sprite partido en el
-  # cuerpo, con el hueco de la pata, y la pata, que sube despacio y baja de golpe), y al pisar, el Ninja desaparece y salta la sangre
+  # REX aplasta al Ninja, que esta bajo la garra de su pata izquierda (MGS1: la aguanta mientras habla): levanta solo esa pata sobre el (leg_up;
+  # sin dibujo nuevo: su sprite partido en el cuerpo, con el hueco de la pata, y la pata, por encima del Ninja), la va bajando mientras el
+  # habla, aplastandolo poco a poco (leg_press: el Ninja tiembla al aguantarla) y, tras su ultima frase, la baja de golpe (crush): el Ninja
+  # desaparece y salta la sangre
   LEG = [Rect.new(40, 350, 152, 40), Rect.new(20, 390, 172, 140)]        # (la pata izquierda, en el fotograma de REX: de la rodilla a la punta de
   #                                                                        las garras, en dos trozos para no llevarse el pie del cañon de al lado)
-  def crush(lift = 84)
+  def leg_up(lift = 84)
     r = $game_map.events[12]; rs = MGScene.sprite_of(r); sr = rs.src_rect
     body = Bitmap.new(sr.width, sr.height); body.blt(0, 0, rs.bitmap, sr)
     sb = @scars && @scars[:spr].bitmap; body.blt(0, 0, sb, sb.rect) if sb      # (las marcas de los cortes, en sus trozos)
@@ -224,20 +226,34 @@ module MGRex
       body.clear_rect(q)
     end
     @scars_in = true
-    b = Sprite.new(rs.viewport).tap { |o| o.bitmap = body; o.ox, o.oy, o.z = rs.ox, rs.oy, rs.z }
-    leg = Sprite.new(rs.viewport).tap { |o| o.bitmap = legb; o.ox, o.oy, o.z = rs.ox, rs.oy, rs.z + 1 }
-    up = 0; place = -> { b.x, b.y = rs.x, rs.y; leg.x, leg.y = rs.x, rs.y - up }
-    r.opacity = 0; place.call
+    fz = MGScene.sprite_of(fox)&.z || 0
+    @leg = { r: r, rs: rs, up: 0, bmps: [body, legb],
+             b: Sprite.new(rs.viewport).tap { |o| o.bitmap = body; o.ox, o.oy, o.z = rs.ox, rs.oy, rs.z },
+             leg: Sprite.new(rs.viewport).tap { |o| o.bitmap = legb; o.ox, o.oy, o.z = rs.ox, rs.oy, [rs.z, fz].max + 1 } }   # (sobre el Ninja)
+    r.opacity = 0; update_leg
     MGRumble.pulse(900, 0.4); pbSEPlay("PRSFX- Earthquake", 50, 70)
-    MGLab.tween(0.9) { |k| up = (lift * Math.sin(k * Math::PI / 2)).round; place.call }   # (la levanta despacio...)
-    pbWait(0.35)
-    MGLab.tween(0.07) { |k| up = (lift * (1 - k)).round; place.call }    # (...y la baja de golpe)
-    up = 0; place.call; fox.transparent = true
+    MGLab.tween(0.9) { |k| @leg[:up] = (lift * Math.sin(k * Math::PI / 2)).round; update_leg }   # (la levanta despacio)
+  end
+  def update_leg
+    l = @leg or return
+    l[:b].x, l[:b].y = l[:rs].x, l[:rs].y; l[:leg].x, l[:leg].y = l[:rs].x, l[:rs].y - l[:up]
+  end
+  def leg_press(to, secs = 0.9)                                          # la baja un poco, aplastandolo: el Ninja tiembla al aguantarla
+    l = @leg or return; from = l[:up]
+    pbSEPlay("PRSFX- Earthquake", 40, 55); MGRumble.pulse(500, 0.3)
+    MGLab.tween(secs) { |k| l[:up] = (from + ((to - from) * k)).round; fox.x_offset = k < 1 ? rand(-1..1) : 0; update_leg }
+    fox.x_offset = 0
+  end
+  def crush(lift = 84)
+    (leg_up(lift); pbWait(0.35)) unless @leg                             # (si no la habia levantado ya)
+    l = @leg; from = l[:up]
+    MGLab.tween(0.07) { |k| l[:up] = (from * (1 - k)).round; update_leg }    # (la baja de golpe)
+    l[:up] = 0; update_leg; fox.transparent = true
     pbSEPlay("PRSFX- Earthquake", 100); pbSEPlay("Anim/PRSFX- Explosion2", 60, 60)
     $game_screen.start_flash(Color.new(200, 40, 40, 100), 8); $game_screen.start_shake(9, 22, 18); MGRumble.pulse(600, 1.0)
     MGBlood.burst(FOX, toward: 4); MGBlood.burst(FOX, toward: 6)
     pbWait(0.6)
-    r.opacity = 255; b.dispose; leg.dispose; body.dispose; legb.dispose; @scars_in = false
+    l[:r].opacity = 255; l[:b].dispose; l[:leg].dispose; l[:bmps].each(&:dispose); @leg = nil; @scars_in = false
   end
 
   # tras estallar REX (MGS1, cap. 25): la ultima explosion lanza a Snake contra la pared y lo deja sin sentido (lie: tendido, su sprite
@@ -248,20 +264,30 @@ module MGRex
     s.angle = on ? 90 * k : 0; $game_player.x_offset = on ? 14 * k : 0; $game_player.y_offset = on ? -12 : 0
   end
 
-  def blow_up                                                          # vencido: estalla por varios sitios (y luego, su sprite destrozado)
+  # vencido, estalla por todo el cuerpo (MGS1): la camara sube a el y, una tras otra, la Explosion del combate (MGMoveAnim, con su sonido), con
+  # su temblor, como los misiles del Hind en la azotea (MGRoof.strike); luego vuelve abajo, a Snake (y su sprite, destrozado: el evento)
+  BLASTS = [[13, 12], [19, 9], [16, 6], [21, 12], [12, 8]]               # (las patas, la cabina, el radomo, el cañon...)
+  def explode(x, y) = ($game_screen.start_shake(7, 18, 18); MGMoveAnim.play(:EXPLOSION, nil, x, y))
+  def blow_up
     clear_scars
-    6.times do |i|
-      x, y = rand(10..22), rand(8..16)
-      pbSEPlay("Explosion", 90, rand(85..110)); $game_screen.start_flash(Color.new(255, 220, 160, 170), 8); $game_screen.start_shake(6, 18, 10)
-      8.times { MGPuffs.add((x * 32) + rand(-30..30), (y * 32) + rand(-20..20), rise: 30, life: 1.6, drift: rand(-16..16), color: Color.new(90, 86, 80, 200)) }
-      pbWait(i.even? ? 0.35 : 0.5)
-    end
+    MGCam.look(16, 9, 0.8)
+    BLASTS.each { |x, y| explode(x, y) }
+    MGCam.look(16, 14, 0.6)
+  end
+  # la ultima (MGS1): estalla el pie de REX, a la izquierda de Snake, que sale despedido de espaldas, a toda velocidad, hasta la pared de la
+  # derecha mientras explota
+  def final_blast
+    pbMoveRoute($game_player, [PBMoveRoute::THROUGH_ON, PBMoveRoute::TURN_LEFT, PBMoveRoute::DIRECTION_FIX_ON, PBMoveRoute::WALK_ANIME_OFF,
+                               PBMoveRoute::CHANGE_SPEED, 6, PBMoveRoute::UPPER_RIGHT] + [PBMoveRoute::RIGHT] * 12 +
+                              [PBMoveRoute::DIRECTION_FIX_OFF, PBMoveRoute::WALK_ANIME_ON])
+    explode($game_player.x - 1, $game_player.y - 1)
+    pbWait(0.05) while $game_player.move_route_forcing
   end
 
   def battle
     MGMachineBoss.start(:REX, LEVEL, HP_LEVEL, backdrop: BACKDROP, bgm: "Combate jefe",   # (true si se gana: antes comparaba con 1 y nunca
                         intro: _INTL("¡Liquid ataca con Metal Gear REX!"), script: :mg_rex,   #  lo daba por ganado)
-                        zoom: 1.5, hide_bases: [0, 1])                 # (x1,5 y sin plataformas: el autor)
+                        zoom: 1.5, hide_bases: [0, 1], hp: 0.8)        # (x1,5 y sin plataformas: el autor; tocado por los tajos del Ninja)
   end
 
   # el combate final (el autor): 1 contra 1, el Mew que libero Snake en el laboratorio contra el Mewtwo de Liquid. Snake no tiene a los
@@ -301,6 +327,6 @@ class Scene_Map
   alias __mg_rex_scars_update_spritesets updateSpritesets unless method_defined?(:__mg_rex_scars_update_spritesets) || private_method_defined?(:__mg_rex_scars_update_spritesets)
   def updateSpritesets(*args)
     __mg_rex_scars_update_spritesets(*args)
-    MGRex.update_scars                                                   # (las marcas de los cortes sobre REX)
+    MGRex.update_scars; MGRex.update_leg                                 # (las marcas de los cortes sobre REX; su pata, levantada)
   end
 end

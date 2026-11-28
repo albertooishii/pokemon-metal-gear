@@ -168,23 +168,28 @@ def hangar_rex_events
       say "Ninja: ¡Un zorro acorralado... es más peligroso que un chacal!"
       script "MGRex.fox_slash"
       say "Liquid: Admirable. Te mereces el nombre de FOX... ¡pero estás acabado!"
-      say "Ninja: ¡Snake! ¡Ahora! ¡Atácale!"
+      script "MGRex.leg_up"                                             # (REX levanta la pata sobre el y la va bajando mientras habla: la
+      say "Ninja: ¡Snake! ¡Ahora! ¡Atácale!"                            #   aguanta, como en MGS1)
       say "Liquid: ¡Vamos, hazlo! ¡Le aplastarás a él también!"
       say "Snake: ..."
+      script "MGRex.leg_press(60)"
       say "Ninja: Ahora... a tu lado... por fin podré morir. Desde Zanzíbar no he estado ni vivo ni muerto: una sombra eterna en un mundo de luces. Pero pronto todo acabará."
+      script "MGRex.leg_press(38)"
       say "Ninja: Snake... no somos juguetes del gobierno ni de nadie. Luchar era lo único que sabía hacer... pero al menos luché por aquello en lo que creía."
+      script "MGRex.leg_press(18)"
       say "Ninja: Snake... adiós."
       say "Snake: ¡¡Foooox!!"
-      script "MGRex.crush"; wait 20                                    # (REX levanta la pata y lo aplasta)
+      script "MGRex.crush"; wait 20                                    # (y la baja de golpe: lo aplasta)
       say "Liquid: ¡Idiota! Buscaba la muerte y la ha encontrado. ¿Lo ves? No sabes proteger a nadie... ¡ni siquiera a ti mismo!"
       say "Liquid: ¡Ahora te toca a ti!"
       script "MGCam.back(0.6); $game_player.turn_up"; wait 10
       out.each { |o| script o }                                       # (saca a sus tres Pokemon)
       if_else("MGRex.battle", proc {
         back.each { |b| script b }                                    # (vuelven a sus Poke Ball)
-        script "MGRex.blow_up"                                        # (estalla y queda destrozado)
-        switch SW_REX_DONE, true; wait 24
-        script "MGVial.boss_heal"; wait 15
+        script "MGRex.blow_up"                                        # (estalla y queda destrozado, con la camara en el)
+        script "$player.heal_party"                                    # (tras el jefe, el equipo curado, sin aviso: la escena sigue sin cortes
+        switch SW_REX_DONE, true                                        #   y la ultima explosion lanza a Snake contra la pared; el aviso, al
+        #                                                                 recuperar el equipo tras Liquid)
       }, proc { wait 10 })
     }),
     page(switch: SW_REX_DONE)
@@ -236,8 +241,8 @@ def hangar_rex_events
       switch SW_LIQUID_SEEN, true
       script "($game_self_switches[[#{HANGAR_REX}, #{bomb}, 'C']] = true; $game_map.need_refresh = true) if $game_switches[#{SW_SUBMIT}]"   # (sin Meryl viva, sin bomba)
       # 1. la ultima explosion: Snake sale despedido de espaldas contra la pared de la derecha y queda tendido; todo se oscurece
-      script "pbSEPlay('Explosion', 100, 75); $game_screen.start_flash(Color.new(255, 230, 180, 230), 12); $game_screen.start_shake(9, 22, 20); MGRumble.pulse(800, 1.0)"
-      move -1, [:through_on, :turn_left, :dir_fix_on, :walk_anim_off, [:speed, 6], :upper_right] + [:right] * 12 + [:dir_fix_off, :walk_anim_on]   # (de espaldas, a toda
+      script "MGRex.final_blast"                                       # (estalla el pie de REX junto a el y sale despedido de espaldas, a toda
+      #                                                                 velocidad, hasta la pared de la derecha)
       script "$game_screen.start_shake(5, 14, 10); pbSEPlay('Battle damage normal'); MGRex.lie(true, 6)"   #   velocidad, hasta la pared)
       script "$game_screen.start_tone_change(#{dark}, 40)"; wait 50
       # 2. Liquid sale de la cabina, salta al suelo y va despacio hacia el

@@ -81,7 +81,8 @@ module MGPal
         pbMessage(_INTL("Terminal: Código PAL número {1} confirmado. Esperando código PAL número {2}.", NUM[i], NUM[i + 1]))
         pbSEPlay("PC close"); pbMessage(_INTL("La terminal le devolvió la llave."))
       else                                                                   # (al activarse, MGS1: el aviso grave de fondo y el mando
-        pbBGSPlay("MGS latido"); MGRumble.pulse(12_000, 0.5); $game_screen.start_shake(1, 20, 600)   #   vibrando, hasta la frase de Snake)
+        pbBGMFade(1.5)                                                       #   vibrando, hasta la frase de Snake; la musica se apaga: desde
+        pbBGSPlay("MGS latido"); MGRumble.pulse(12_000, 0.5); $game_screen.start_shake(1, 20, 600)   #   aqui, en silencio, MG_SILENT_MAPS)
         pbMessage(_INTL("Terminal: Código PAL número tres confirmado. Acceso código PAL completo. Código detonador activado. Listo para lanzar."))
         $bag.remove(form)
         pbMessage(_INTL("Snake: ¡No! ¿¡Por qué!? ¡Pero si quería desactivarlo!"))
