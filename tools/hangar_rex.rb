@@ -63,8 +63,7 @@ def hangar_rex_events
   end
   wear = proc {                                                      # el traje: abierto desde abajo, se lo pone; Meryl va a abrigarse y vuelve
     se "MGS item equip"; self_switch "A", true
-    script "MGGear.give_back(bomb: false)"                          # (su traje y su equipo: sus Pokemon y su mochila, MGGear)
-    say "Snake se pone su traje y recupera su equipo."
+    script "MGGear.give_back(bomb: false)"; wait 20                 # (su traje y su equipo: sus Pokemon y su mochila, MGGear; se ve, sin narrarlo)
     script "MGRex.join_mew"                                          # (y Mew se queda con el: al equipo o a la caja, la pantalla de siempre)
     if_else("$game_switches[#{SW_MERYL_WAIT}]", proc {
       script "$game_map.events[31].turn_toward_player"
@@ -86,9 +85,7 @@ def hangar_rex_events
     switch SW_HANGAR_EXIT, true
   }
   meryl_alive = proc {
-    se "Anim/PRSFX- Lock On"; wait 8                                       # (Snake desactiva el temporizador y la desata)
-    say "Snake desactiva el temporizador de la bomba."
-    wait 10
+    se "Anim/PRSFX- Lock On"; wait 18                                      # (Snake desactiva el temporizador y la desata: se oye, sin narrarlo)
     script "MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2)"; wait 20   # (se incorpora y se pone de pie, de cara a el, a su altura)
     script "MGScene.show(25, 'meryl', #{mx - 1}, #{my}, 6); $game_map.events[25].y_offset = 0"; wait 6   # (de pie, una a la izquierda; Snake, una
     move -1, [:left] + [:up] * (sn[1] - my) + [:turn_left]           #   a la izquierda y sube a su altura: cara a cara, con un hueco: el autor)
@@ -302,7 +299,13 @@ def hangar_rex_events
       say "Liquid: Casi no nos queda tiempo: ahora que Metal Gear ha caído, el Pentágono viene a borrarlo todo. ¿Por qué no se lo preguntas a tu Coronel?"
       instance_exec(&call)                                            # (MGS1: la llamada, antes de la pelea)
       say "Liquid: No podemos huir. Acabemos con esto antes de que caigan las bombas."
-      se "Battle damage normal"; say "Liquid le desata las manos."
+      # Liquid se acerca a Snake y le suelta las manos (sin narrarlo ni dibujo nuevo: el autor): Mewtwo se aparta, Liquid va hasta el, una
+      # pausa, y vuelve a su sitio
+      move 28, [:through_on, :up, :turn_down]
+      move 14, [:through_on] + [:right] * (sn[0] - lq[0] - 1)
+      wait 24
+      move 14, [:left] * (sn[0] - lq[0] - 1) + [:turn_right]
+      move 28, [:down, :turn_right]
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         se "Anim/PRSFX- Lock On"; wait 10                              # (la activa)
         say "Liquid: Ella será un bonito sacrificio. ¿Ves eso, a su lado? Un módulo nuclear: estallará en el momento de mi muerte. Si me ganas, quizá aún puedas salvarla."
