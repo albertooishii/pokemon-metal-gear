@@ -27,27 +27,34 @@ from bw_cave import desat
 from carpa import med_tent
 from foso_metal import compose
 
-W, H = 56, 34
+W, H = 72, 38
 # =============================== PLANO ===============================
-TIER1 = 6                                                                       # la fila donde empieza lo de debajo de la cara de arriba
-STAIRS = [(33, 34), (20, 21)]                                                   # (columnas de las escaleras: la de arriba, la de abajo)
-EXIT = [(33, 0), (34, 0)]                                                       # al bosque (el hueco de los arboles, sobre la escalera de arriba)
-SHORE = [(0, 3, 25), (4, 17, 26), (18, 25, 28), (26, 38, 27), (39, 41, 26), (42, 47, 25), (48, W - 1, 24)]   # (x0, x1, fila del mar, mas o
-def shore(x): return next(r for a, b, r in SHORE if a <= x <= b)                 #   menos: la orilla es una curva, abajo)
-POOL_BLOBS = [(43.0, 21.9, 22, 13), (48.5, 21.0, 29, 15), (53.0, 21.0, 19, 12)]  # las pozas de marea (centro en casillas; radios en px)
-GRASS = cells(0, 13, 6, 15) | cells(15, 12, 19, 14) | cells(45, 11, 52, 13) | cells(46, 14, 51, 15)   # hierba de playa (salvajes)
-TENTS = [((27, 12, 5, 4), (29, 15)), ((34, 12, 5, 4), (36, 15))]                # tiendas de la unidad (x, y, ancho, alto; la entrada)
-HELI = (27, 16)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
-WRECK = (0, 19)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
-CAVE = (2, 5)                                                                   # la boca de la cueva marina (columnas), en la cara de abajo
-ROCKS = [(41, 20), (45, 21), (46, 19), (51, 20), (50, 22), (55, 20), (41, 22)]  # rocas entre las pozas (su casilla)
-PEBBLES = [(36, 23), (53, 16), (7, 13), (25, 11), (41, 11), (54, 12), (12, 12)]   # piedras sueltas
-#                                                                                 (las de al pie del acantilado)
-LOGS = [(39, 23, 2)]                                    # troncos que ha traido el mar (x, y, largo)
-CRATES = [(23, 13, 2, 2), (40, 14, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
-DRUMS = [(41, 17), (42, 17), (41, 18)]                                           # bidones de combustible, junto al helicoptero
-PTS = {"exit": EXIT, "arrive": (26, 23), "cave": (4, 12), "ledge_item": (1, 7), "wreck_item": (12, 16),
-       "soldiers": [(31, 24), (46, 17)], "wild": [(3, 14), (17, 13), (47, 13)]}
+# Como en los mapas de Pokemon, lo que se pisa no llega al borde: alrededor, media pantalla de decorado (8 columnas a cada lado, 6 filas
+# arriba; abajo, el mar), asi la camara siempre se centra en el jugador. A los lados el acantilado baja recto hasta el mar, que llega a su
+# pie: la playa es una cala; arriba, el bosque (el sendero al bosque lo cruza)
+MX = 8                                                                          # (las columnas de los lados)
+TIER1 = 10                                                                      # la fila donde empieza lo de debajo de la cara de arriba
+TIER2 = [(0, MX - 1, 13), (MX, 16, 16), (17, 52, 15), (53, 60, 14), (61, W - MX - 1, 16), (W - MX, W - 1, 13)]   # el escalon de abajo, por tramos
+def tier2(x): return next(t for a, b, t in TIER2 if a <= x <= b)                #   (x0, x1, fila de lo bajo); a los lados, pegado al de arriba
+STAIRS = [(41, 42), (28, 29)]                                                   # (columnas de las escaleras: la de arriba, la de abajo)
+EXIT = [(41, 0), (42, 0)]                                                       # al bosque (el sendero entre los arboles, sobre la escalera de arriba)
+SHORE = [(0, MX - 1, 13), (MX, MX, 17), (MX + 1, MX + 1, 20), (MX + 2, MX + 2, 25), (11, 11, 28), (12, 25, 30), (26, 33, 32), (34, 46, 31),
+         (47, 49, 30), (50, 55, 29), (56, 60, 28), (61, 61, 24), (62, 62, 20), (W - MX - 1, W - MX - 1, 17), (W - MX, W - 1, 13)]   # (x0, x1, fila del mar, mas o menos: la
+#                                                                                 orilla es una curva, abajo; en las esquinas de la cala, sube)
+def shore(x): return next(r for a, b, r in SHORE if a <= x <= b)
+POOL_BLOBS = [(51.0, 25.9, 22, 13), (56.5, 25.0, 29, 15), (61.0, 25.0, 19, 12)]  # las pozas de marea (centro en casillas; radios en px)
+GRASS = cells(8, 17, 14, 19) | cells(23, 16, 27, 18) | cells(53, 15, 60, 17) | cells(54, 18, 59, 19)   # hierba de playa (salvajes)
+TENTS = [((35, 16, 5, 4), (37, 19)), ((42, 16, 5, 4), (44, 19))]                # tiendas de la unidad (x, y, ancho, alto; la entrada)
+HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
+WRECK = (8, 23)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
+CAVE = (10, 13)                                                                 # la boca de la cueva marina (columnas), en la cara de abajo
+ROCKS = [(49, 24), (53, 25), (54, 23), (59, 24), (58, 26), (63, 24), (49, 26)]  # rocas entre las pozas (su casilla)
+PEBBLES = [(44, 27), (61, 20), (15, 17), (33, 15), (49, 15), (62, 16), (20, 16)]   # piedras sueltas (y al pie del acantilado)
+LOGS = [(47, 27, 2)]                                                            # troncos que ha traido el mar (x, y, largo)
+CRATES = [(31, 17, 2, 2), (48, 18, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
+DRUMS = [(49, 21), (50, 21), (49, 22)]                                           # bidones de combustible, junto al helicoptero
+PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (12, 16), "ledge_item": (9, 11), "wreck_item": (20, 20),
+       "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -67,8 +74,6 @@ def mute(a, k=0.5, mul=(0.9, 0.92, 0.86)):                                      
     a[..., :3] = ((a[..., :3] * (1 - k) + g_ * k) * mul).clip(0, 255); return a.astype(np.uint8)
 def leaf(x, y, w, h): return mute(desat(LEAF[y:y + h, x:x + w]))               # (la hoja de bosque de Anil, a sus pixeles de arte)
 LAWN = leaf(0, 0, 64, 64)[..., :3]
-TIER2 = [(0, 8, 12), (9, 44, 11), (45, 52, 10), (53, W - 1, 12)]               # el escalon de abajo, por tramos (x0, x1, fila de lo bajo)
-def tier2(x): return next(t for a, b, t in TIER2 if a <= x <= b)
 up = np.zeros((AH, AW), bool)                                                    # lo alto (hierba): por encima del pie de cada tramo (asi lo
 for x in range(W): up[:(tier2(x) - 1) * A, x * A:(x + 1) * A] = True          #   que se ve por las esquinas redondeadas del pie, arena)
 F.G[:] = F.tiled(SAND); F.G[up] = F.tiled(LAWN)[up]
@@ -91,7 +96,10 @@ anil_cave(F.G, CAVE[0], tier2(CAVE[0]), BASALT)                                 
 WATER = "Dock water"
 Xs = np.arange(AW)
 curve = ndimage.gaussian_filter1d(np.array([shore(X // A) * A for X in Xs], float), 24, mode="nearest") \
-    + 7 * np.sin(Xs / 29.0) + 3 * np.sin(Xs / 11.0 + 1.3) - 2                    # la orilla (px), ondulada
+    + 7 * np.sin(Xs / 29.0) + 3 * np.sin(Xs / 11.0 + 1.3) - 2                    # la orilla (px), ondulada; nunca por encima del pie
+side_px = (Xs < MX * A) | (Xs >= (W - MX) * A)
+curve[side_px] = tier2(0) * A + 2                                                #   del acantilado; a los lados, el mar llega a su pie
+curve = np.maximum(curve, np.array([tier2(X // A) * A + 2 for X in Xs]))
 wet_px = yy >= curve[None, :]
 for cx, cy, rx, ry in POOL_BLOBS:
     wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 5.0) * np.cos(yy / 4.0) * 0.12 < 1
@@ -126,11 +134,17 @@ F.obj.alpha_composite(Image.fromarray(np.where(seam[..., None], over, 0).astype(
 # =============================== ARRIBA: los arboles del bosque ===============================
 ROUND, PINE = leaf(64, 660, 32, 60), leaf(96, 660, 32, 60)                       # (el redondo y el abeto sueltos de la hoja)
 r = rng(1972)
-for x in range(-1, W, 2):
-    if any(c in EXIT for c in ((x, 0), (x + 1, 0))): continue
-    t = Image.fromarray(ROUND if r.random() < 0.5 else PINE)                   # (el pie en la fila 1; la copa se sale por arriba)
-    F.obj.alpha_composite(t, (max(0, x * A), 0), (max(0, -x * A), t.height - 2 * A))
-    F.blocked |= {(x + i, y) for i in (0, 1) for y in (0, 1)}
+side = lambda x: x < MX or x + 1 >= W - MX                                       # (en los lados)
+TREES = [(x, y) for y in (0, 2, 4) for x in range(-1 + (y // 2) % 2, W, 2)] + \
+        [(x, 5) for x in range(-1, W, 2) if side(x) or side(x + 1)]            # (las filas de 2 en 2, como en B/N; a los lados, una mas)
+for x, y in TREES:                                                              # de arriba abajo: cada fila tapa el pie de la de detras
+    if any((x + i, 0) in EXIT for i in (0, 1)) and not side(x):                # (el sendero: el arbol que lo pisa, una columna hacia fuera;
+        if x == EXIT[0][0]: continue                                             #   el que cae justo en el, fuera)
+        x += -1 if x < EXIT[0][0] else 1
+    t = Image.fromarray(ROUND if r.random() < 0.5 else PINE)                   # (el pie en la fila y + 1; la copa se sale por arriba)
+    Y = (y + 2) * A - t.height
+    F.obj.alpha_composite(t, (max(0, x * A), max(0, Y)), (max(0, -x * A), max(0, -Y)))
+    F.blocked |= {(x + i, y + j) for i in (0, 1) for j in (0, 1)}
 
 # =============================== LA PLAYA ===============================
 def ground_shadow(ellipses):                                                    # sombra suave al suelo, de una vez (sin que se sumen)
