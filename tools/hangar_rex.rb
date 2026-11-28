@@ -46,7 +46,6 @@ def hangar_rex_events
   # tiene frio: el jugador va a por su traje (el maletin de su equipo, abierto desde abajo: ev[suit]); al ponerselo, Meryl va a la salida a
   # abrigarse y vuelve a por el; y ya va con el
   down = proc do |with_meryl|
-    script "MGScene.hide(15); MGRex.join_mew"                         # (Mew se queda con el antes de saltar: el autor; la pantalla de siempre)
     script "MGRex.leap($game_player, #{land[0]}, #{land[1]}, top: true, speed: 4); $game_player.instance_variable_set(:@always_on_top, false); $game_player.through = false"
     script "$game_player.turn_down; e = $game_map.events[25]; e.y_offset = 0; MGRex.leap(e, #{land[0]}, #{land[1]}, top: true, speed: 4); MGRex.carry(e, true)" if with_meryl   # (salta a sus
     #                                                                   brazos: tumbada, con la cabeza a la izquierda; MGS1)
@@ -73,6 +72,11 @@ def hangar_rex_events
     script "MGGear.give_back(bomb: false)"; wait 10                 # (su traje y su equipo: sus Pokemon y su mochila, MGGear)
     script "MGKeyItem.show('Graphics/UI/Bag/bag_1', 0.75) { pbMessage(_INTL('¡Has recuperado todo tu equipo: tu ropa, tus Pokémon y tu mochila!')) }"   # (como en la
     self_switch "A", true                                            #   sala de tortura: la animacion de objeto clave, con la mochila)
+    # Mew, que se habia quedado arriba, en la cabeza de REX, baja teletransportandose a su lado y se une a el (MGParty: con el equipo lleno,
+    # pregunta, como al capturar uno en combate)
+    script "e = $game_map.events[15]; p = $game_player; MGLab.teleport(e); e.moveto(p.x + 1, p.y); e.turn_left; MGLab.teleport(e, false); pbSEPlay('Cries/MEW')"
+    wait 20
+    script "MGRex.join_mew; MGScene.hide(15)"
     if_else("$game_switches[#{SW_MERYL_WAIT}]", proc {
       script "$game_map.events[31].turn_toward_player"
       say "Meryl: ¡Espera, Snake! Yo también me estoy congelando. ¡Ahora vuelvo!"

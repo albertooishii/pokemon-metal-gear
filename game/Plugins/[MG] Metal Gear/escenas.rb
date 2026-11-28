@@ -1011,3 +1011,41 @@ class Scene_Map
     MGSlash.update                                                         # (los cortes que siguen abiertos)
   end
 end
+
+#===============================================================================
+# Un Pokemon que se une fuera de combate (Mew, en el hangar de REX): con el equipo lleno y «Enviar a la caja» en Manual (Opciones), pregunta
+# como al capturar uno en combate: añadirlo al equipo (otro, a elegir, va a la caja), enviarlo a la caja o ver su ficha. Si no, pbAddPokemon
+#===============================================================================
+module MGParty
+  module_function
+
+  def add(pkmn)
+    ask(pkmn) if $player.party_full? && $PokemonSystem.sendtoboxes == 0 && !pbBoxesFull?
+    pbAddPokemon(pkmn)
+  end
+
+  def ask(pkmn)
+    cmds = [_INTL("Add to your party"), _INTL("Send to a Box"), _INTL("See {1}'s summary", pkmn.name)]
+    loop do
+      cmd = pbMessage(_INTL("Where do you want to send {1} to?", pkmn.name), cmds, -1)
+      return if cmd < 0 || cmd == 1                                         # (a la caja: pbAddPokemon, con el equipo lleno)
+      if cmd == 2
+        pbFadeOutIn { PokemonSummaryScreen.new(PokemonSummary_Scene.new).pbStartScreen([pkmn], 0) }
+        next
+      end
+      pbMessage(_INTL("Choose a Pokémon in your party to send to your Boxes."))
+      idx = -1
+      pbFadeOutIn do
+        screen = PokemonPartyScreen.new(PokemonParty_Scene.new, $player.party)
+        screen.pbStartScene(_INTL("Choose a Pokémon."), false)
+        idx = screen.pbChoosePokemon
+        screen.pbEndScene
+      end
+      next if idx.nil? || idx < 0
+      sent = $player.party.delete_at(idx)
+      box = $PokemonStorage.pbStoreCaught(sent)
+      pbMessage(_INTL("{1} has been sent to Box \"{2}\".", sent.name, $PokemonStorage[box].name))
+      return
+    end
+  end
+end

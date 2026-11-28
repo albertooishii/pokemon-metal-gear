@@ -379,7 +379,7 @@ module MGRex
     MGLab.tween(0.8) { |k| e.y_offset = -(h * k * k).round }
     MGScene.hide(MEWTWO); e.y_offset = 0
   end
-  def join_mew = (pbAddPokemon(mew); @mew = nil)                     # (con su traje y su equipo: la pantalla de siempre, al equipo o a la caja)
+  def join_mew = (MGParty.add(mew); @mew = nil)                     # (con su traje y su equipo: la pantalla de siempre, al equipo o a la caja)
 
   def say(battle, text) = battle.pbDisplayPaused(text)
 
