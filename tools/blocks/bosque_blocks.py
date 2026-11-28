@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 from sotano import Floor, A, cells, OUT, hexc
 from acantilado import anil_band, anil_cave, grass_lip
-from nieve import tall_grass
+from nieve import tall_grass, kit_sprite
 from paintlib import rng
 from bw_cave import desat
 from bosque import mute, cut, lawn, trees
@@ -107,17 +107,7 @@ for xx in (X0 - 3, X1 - 3):
     for yy in range(Y0 + 4, Y1, 24): R(xx - 1, yy, xx + 7, yy + 3, "#3e3022")
 
 # =============================== LAS TERMAS, LAS ROCAS Y LAS FLORES ===============================
-KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
-ST = np.array([hexc(h) for h in BASALT], float)
-def kit_rock(box):
-    a = np.asarray(KIT.crop(box))[::2, ::2].copy(); rgb = a[..., :3].astype(int)
-    a[(rgb[..., 2] > rgb[..., 0] + 60) & (rgb[..., 2] > 150)] = 0
-    a[(rgb[..., 1] > rgb[..., 0] + 6) & (a[..., 3] > 0)] = 0
-    l = np.clip((0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2] - 60) / 150, 0, 1) * (len(ST) - 1)
-    i = np.minimum(l.astype(int), len(ST) - 2); f = (l - i)[..., None]
-    a[..., :3] = (ST[i] * (1 - f) + ST[i + 1] * f).astype(np.uint8)
-    return Image.fromarray(a)
-BIG = kit_rock((128, 6300, 192, 6368))
+BIG = kit_sprite((128, 6300, 192, 6368), BASALT)            # (la roca del kit, en el basalto)
 for x, y in sorted(ROCKS, key=lambda c: c[1]):
     R(x * A - 4, (y + 1) * A - 5, (x + 1) * A + 4, (y + 1) * A + 2, (14, 18, 30, 70))
     F.obj.alpha_composite(BIG, (x * A + (A - BIG.width) // 2, (y + 1) * A - BIG.height + 2)); F.blocked.add((x, y)); F.high.add((x, y - 1))

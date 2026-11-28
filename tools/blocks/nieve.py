@@ -133,3 +133,46 @@ def low_wall_path(F, pts):
     for a, b in segs:
         if a[1] == b[1]: front(a, b)
     for t, b in sides: side(t, b)
+
+# ------------------------------- piezas sueltas de los exteriores (las del Canon, compartidas) -------------------------------
+MGS_ROCK = ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")             # la roca gris azulada de MGS
+_KIT = None
+def kit_sprite(box, stops=MGS_ROCK):
+    """una roca del kit Essentials-BW (Outdoor_winter: la gris de montana con su base de escarcha, la pequena...), en sus pixeles reales, sin
+    el agua de al lado ni su escarcha verdosa, y por su luz a los colores de stops (la roca de MGS; el basalto de la isla Akun...)"""
+    global _KIT
+    from PIL import Image
+    if _KIT is None: _KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
+    a = np.asarray(_KIT.crop(box))[::2, ::2].copy(); rgb = a[..., :3].astype(int)
+    a[(rgb[..., 2] > rgb[..., 0] + 60) & (rgb[..., 2] > 150)] = 0
+    a[(rgb[..., 1] > rgb[..., 0] + 6) & (a[..., 3] > 0)] = 0
+    st = np.array([hexc(h) for h in stops], float)
+    l = np.clip((0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2] - 60) / 150, 0, 1) * (len(st) - 1)
+    i = np.minimum(l.astype(int), len(st) - 2); f = (l - i)[..., None]
+    a[..., :3] = (st[i] * (1 - f) + st[i + 1] * f).astype(np.uint8)
+    return Image.fromarray(a)
+
+def ground_shadow(F, ellipses):
+    """sombra suave al suelo de varias piezas, de una vez (sin que se sumen donde se tocan): ovalos (x0, y0, x1, y1) en px de arte"""
+    from PIL import Image, ImageDraw
+    sh = Image.new("L", F.obj.size, 0); sd = ImageDraw.Draw(sh)
+    for e in ellipses: sd.ellipse(e, fill=255)
+    F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", sh.size, v) for v in (24, 34, 58)], sh.point(lambda v: v * 70 // 255))))
+
+def drift(F, x0, x1, y, A=16):
+    """loma: monticulo de nieve bajo y alargado en la fila y (columnas x0-x1), con el borde de arriba irregular y los extremos redondeados;
+    tapa con luz que se oscurece hacia el frente. Es un salto de Pokemon: se baja saltando (F.ledges). Su sombra, con ground_shadow"""
+    from sotano import lerp
+    X0, X1, Y1 = x0 * A + 2, (x1 + 1) * A - 2, (y + 1) * A - 1
+    r = rng(x0 * 7 + y); ph = r.random() * 6
+    for xx in range(X0, X1):
+        f = (xx - X0) / (X1 - X0 - 1)
+        end = min(1.0, min(f, 1 - f) * 7) ** 0.7                                # los extremos, mas bajos y redondeados
+        hh = min(15, int((13 + 2 * np.sin(xx * 0.06 + ph) + 1.2 * np.sin(xx * 0.23 + ph * 2)) * end))   # (sin salirse de su fila)
+        if hh < 2: continue
+        for k in range(hh):
+            g = k / max(1, hh - 1)                                               # 0 arriba, 1 al pie
+            col = lerp("#eef3f9", "#cdd7e6", g / 0.5) if g < 0.5 else lerp("#cdd7e6", "#9fadc4", (g - 0.5) / 0.5)
+            F.obj.putpixel((xx, Y1 - hh + k), col + (255,))
+    F.ledges |= {(x, y) for x in range(x0, x1 + 1)}
+def drift_shadows(F, drifts, A=16): ground_shadow(F, [(x0 * A + 4, (y + 1) * A - 5, (x1 + 1) * A - 4, (y + 1) * A + 4) for x0, x1, y in drifts])

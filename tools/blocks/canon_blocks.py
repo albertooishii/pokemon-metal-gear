@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, cells, OUT
-from nieve import hexc, periodic, SNOW, snow_grass
+from nieve import hexc, periodic, SNOW, snow_grass, MGS_ROCK, kit_sprite, ground_shadow, drift, drift_shadows
 from compuerta import gate_swaps, exit_gap
 from acantilado import cliff_walls
 from paintlib import rng
@@ -63,57 +63,24 @@ nz = np.tile(periodic(64, 41, ((3, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :
 soft = ndimage.gaussian_filter(fl.astype(float), 9.0) + (nz - 0.5) * 0.08                # bordes en curva, sin escalones: el
 valley = soft > 0.22                                                                    #   valle se abre un poco por fuera del suelo
 valley |= fl | cmask(cells(OX + 13, 55, OX + 20, H - 1))                                         # (todo lo pisable; la salida, recta hasta el borde)
-# la roca gris azulada de MGS (las rocas del kit Essentials-BW, abajo, pasadas a ella segun su luz)
-KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
-STOPS = [hexc(h) for h in ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")]
-def recolor(l):
-    l = np.clip(l, 0, 1) * (len(STOPS) - 1); i = np.minimum(l.astype(int), len(STOPS) - 2); f = (l - i)[..., None]
-    return np.array(STOPS)[i] * (1 - f) + np.array(STOPS)[i + 1] * f
 # las paredes del canon, como los acantilados nevados de Pokemon Anil (acantilado.cliff_walls, con sus piezas): lo alto, de nieve (con su
 # canto); donde el valle queda al sur, la cara de roca; a los lados, la tira de roca de la meseta nevada
 dist_valley = ndimage.distance_transform_edt(~valley)                                     # (px hasta el valle)
-face, _ = cliff_walls(G, valley, ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8"), seed=70)
+face, _ = cliff_walls(G, valley, MGS_ROCK, seed=70)
 F.G[:] = G
 
 # =============================== OBJETOS ===============================
 def shadow(X0, Y, X1, h=6): R(X0, Y, X1, Y + h - 2, (24, 34, 58, 70)); R(X0, Y + h - 2, X1, Y + h, (24, 34, 58, 32))
-def ground_shadow(ellipses):                                                            # sombra suave al suelo de varias piezas, de
-    sh = Image.new("L", F.obj.size, 0); sd = ImageDraw.Draw(sh)                           #   una vez (sin que se sumen donde se tocan)
-    for e in ellipses: sd.ellipse(e, fill=255)
-    F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", sh.size, v) for v in (24, 34, 58)], sh.point(lambda v: v * 70 // 255))))
 def block(x0, y0, x1, y1, rise_rows=0):
     F.blocked |= cells(x0, y0, x1, y1)
     F.high |= cells(x0, y0 - rise_rows, x1, y0 - 1) if rise_rows else set()
 
-# lomas: monticulos de nieve bajos y alargados, con el borde de arriba irregular; tapa con luz que se oscurece hacia el
-# frente, sombra al suelo
-def drift(x0, x1, y):
-    X0, X1, Y1 = x0 * A + 2, (x1 + 1) * A - 2, (y + 1) * A - 1
-    r = rng(x0 * 7 + y); ph = r.random() * 6
-    for xx in range(X0, X1):
-        f = (xx - X0) / (X1 - X0 - 1)
-        end = min(1.0, min(f, 1 - f) * 7) ** 0.7                                        # los extremos, mas bajos y redondeados
-        hh = min(15, int((13 + 2 * np.sin(xx * 0.06 + ph) + 1.2 * np.sin(xx * 0.23 + ph * 2)) * end))   # (sin salirse de su fila)
-        if hh < 2: continue
-        for k in range(hh):
-            g = k / max(1, hh - 1)                                                       # 0 arriba, 1 al pie
-            col = lerp("#eef3f9", "#cdd7e6", g / 0.5) if g < 0.5 else lerp("#cdd7e6", "#9fadc4", (g - 0.5) / 0.5)
-            F.obj.putpixel((xx, Y1 - hh + k), col + (255,))
-    F.ledges |= cells(x0, y, x1, y)                                                     # (un salto de Pokemon: se baja saltando)
-ground_shadow([(x0 * A + 4, (y + 1) * A - 5, (x1 + 1) * A - 4, (y + 1) * A + 4) for x0, x1, y in DRIFTS])   # (debajo de ellas)
-for dr in DRIFTS: drift(*dr)
+# lomas: saltos de Pokemon de nieve (nieve.drift), con su sombra debajo
+drift_shadows(F, DRIFTS)
+for dr in DRIFTS: drift(F, *dr)
 
 # rocas del kit Essentials-BW (Outdoor_winter: la roca gris de montana con su base de escarcha, y la pequena), en sus pixeles
 # reales; las rocas grandes del plano son un roquedal de varias, las de atras primero; las pequenas adornan lo alto
-def kit_sprite(box):
-    a = np.asarray(KIT.crop(box))[::2, ::2].copy()
-    water = (a[..., 2].astype(int) > a[..., 0].astype(int) + 60) & (a[..., 2] > 150)     # (sin el agua de al lado en el kit)
-    a[water] = 0
-    rgb = a[..., :3].astype(int)
-    a[(rgb[..., 1] > rgb[..., 0] + 6) & (a[..., 3] > 0)] = 0                              # (ni su escarcha verdosa)
-    l = (0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2] - 60) / 150         # a la roca gris azulada de MGS
-    a[..., :3] = recolor(l).astype(np.uint8)
-    return Image.fromarray(a)
 BIG, SMALL = kit_sprite((128, 6300, 192, 6368)), kit_sprite((128, 6368, 160, 6400))      # 32x34 y 16x16 px de arte
 def boulders(x0, y0, x1, y1, seed):                                                     # roquedal: rocas apinadas (rejilla con algo
     r = rng(seed); X0, X1 = x0 * A, (x1 + 1) * A                                         #   de desorden), de atras a delante; la
@@ -122,7 +89,7 @@ def boulders(x0, y0, x1, y1, seed):                                             
         for bx in range(X0 + (8 if k % 2 else 0), X1 - BIG.width + 1, 22):
             spots.append((bx + int(r.integers(-3, 4)), by + int(r.integers(-2, 3))))
     sx = (X0 + int(r.integers(0, max(1, X1 - X0 - 16)))) // A * A                     # una pequena delante (en su casilla)
-    ground_shadow([(bx + 1, by - 6, bx + BIG.width - 1, by + 3) for bx, by in spots] + [(sx + 1, (y1 + 2) * A - 5, sx + 15, (y1 + 2) * A + 2)])
+    ground_shadow(F, [(bx + 1, by - 6, bx + BIG.width - 1, by + 3) for bx, by in spots] + [(sx + 1, (y1 + 2) * A - 5, sx + 15, (y1 + 2) * A + 2)])
     for bx, by in spots:
         F.obj.alpha_composite(BIG, (bx, by - BIG.height))
         cx0, cx1, cy = (bx + 6) // A, (bx + BIG.width - 7) // A, (by - 4) // A          # su base: bloquea
@@ -182,7 +149,7 @@ tower(TOWERS[0], -1); tower(TOWERS[1], 1)
 def depot(x0, y0, x1, y1, cx0, cx1, cy):
     X0, X1 = x0 * A + 2, (x1 + 1) * A - 2; Y0, Y1 = y0 * A - 6, (y1 + 1) * A - 2; w = X1 - X0
     KX0, KX1, KY1 = cx0 * A + 4, (cx1 + 1) * A - 2, (cy + 1) * A - 2; KY0 = KY1 - 58        # armario
-    ground_shadow([(X0 - 2, Y1 - 8, X1 + 4, Y1 + 4), (KX0 - 2, KY1 - 5, KX1 + 2, KY1 + 4)])  # sus sombras (debajo)
+    ground_shadow(F, [(X0 - 2, Y1 - 8, X1 + 4, Y1 + 4), (KX0 - 2, KY1 - 5, KX1 + 2, KY1 + 4)])  # sus sombras (debajo)
     for k, (vx, top) in enumerate(((X0 + 14, Y0 + 8), (X0 + 24, Y0 + 8), (KX0 + 6, KY0 + 4))):   # del deposito y del armario, a la pared del fondo
         yy = top
         while valley[yy, vx] or not face[yy, vx]: yy -= 1
