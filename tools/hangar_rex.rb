@@ -129,8 +129,8 @@ def hangar_rex_events
   ev[bomb] = event(bomb, "Bomba offset(0,-20)", mx + 1, my, [page, page(graphic: "bomba_suelo", dir: 2, switch: SW_REX_DONE, on_top: true, through: true),   # (ahi
                                                  page(self_sw: "C")])   #   desde el principio; C: sin ella, si Meryl ha muerto)
   ev[25] = event(25, "Meryl offset(0,-20)", mx, my, [page(through: true),   # (dibujada mas arriba: no se monta sobre Snake y Liquid)
-    page(graphic: "meryl_desmayada", dir: 2, switch: SW_REX_DONE, on_top: true, through: true),
-    page(self_sw: "A"), page(graphic: "meryl_desmayada", dir: 2, self_sw: "B", on_top: true, through: true)])
+    page(graphic: "meryl_desmayada", dir: 2, switch: SW_REX_DONE, on_top: true, through: true, step_anime: true),
+    page(self_sw: "A"), page(graphic: "meryl_desmayada", dir: 2, self_sw: "B", on_top: true, through: true, step_anime: true)])
   ev[suit] = event(suit, "Traje", sx, sy, [page, page(graphic: "chest_snake", dir: 2, switch: SW_REX_DONE, list: cmds { if_script("$game_player.y > #{sy}") { instance_exec(&wear) } }),
                                           page(graphic: "chest_snake_empty", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
   ev[32] = event(32, "Traje", sx - 1, sy, [page, page(graphic: "door_block", dir: 2, switch: SW_REX_DONE, list: cmds { script "$game_map.events[#{suit}].start" })])   # (ocupa
