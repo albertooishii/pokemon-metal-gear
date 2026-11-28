@@ -54,15 +54,22 @@ module MGFlash
     clips = Dir["Graphics/Pictures/clips/#{pic}/*.png"].sort.map { |f| f.sub(/\.png\z/, "") }
     if !clips.empty?
       @frames = clips; @shown = 0
-      @pic.bitmap = RPG::Cache.load_bitmap("", @frames[0])
+      frame(0)
       @pic.x = (Graphics.width - @pic.bitmap.width) / 2; @pic.y = (Graphics.height - @pic.bitmap.height) / 2; @span = 0
     else
-      @frames = nil; @shown = nil
+      drop_frame; @frames = nil; @shown = nil
       @pic.bitmap = RPG::Cache.picture(pic)
       @pic.x = -(@pic.bitmap.width - Graphics.width) / 2; @span = @pic.bitmap.height - Graphics.height
     end
     @t0 = System.uptime; @tone_from = nil
   end
+
+  # los fotogramas de un clip, sueltos (no en la cache de imagenes: son muchos y grandes): el que se ve, y se suelta al pasar al siguiente
+  def frame(k)
+    old = @clip_bmp; @clip_bmp = Bitmap.new(@frames[k]); @pic.bitmap = @clip_bmp; @shown = k
+    old&.dispose
+  end
+  def drop_frame = (@clip_bmp&.dispose; @clip_bmp = nil)
 
   def open(pic, teal: false, light: false)                                     # teal: todo en el tono verdoso; light: SEPIA_LIGHT en mapas claros
     if active?
@@ -163,9 +170,7 @@ module MGFlash
     return if !active? || (!@frames && !@span)
     if @frames
       k = [((System.uptime - @t0) * FPS).to_i, @frames.length - 1].min
-      if k != @shown
-        @pic.bitmap = RPG::Cache.load_bitmap("", @frames[k]); @shown = k
-      end
+      frame(k) if k != @shown
     else
       k = [(System.uptime - @t0) / PAN_SECS, 1].min
       @pic.y = -(@span * (1 - (k * k * (3 - (2 * k))))).round                   # de abajo (el suelo) hacia arriba (Rex)
@@ -187,7 +192,7 @@ module MGFlash
       Graphics.update; Input.update; pbUpdateSceneMap
       break if k >= 1
     end
-    @white.bitmap.dispose; @white.dispose; @pic.dispose; @vp.dispose
+    drop_frame; @white.bitmap.dispose; @white.dispose; @pic.dispose; @vp.dispose
     @vp = nil; @tone_from = nil; @frames = nil; @shown = nil; @span = nil
   end
 end
