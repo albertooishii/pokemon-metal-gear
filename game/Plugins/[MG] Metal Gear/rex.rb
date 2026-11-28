@@ -275,10 +275,27 @@ module MGRex
   def update_leg
     l = @leg or return
     l[:b].x, l[:b].y = l[:rs].x, l[:rs].y; l[:leg].x, l[:leg].y = l[:rs].x, l[:rs].y - l[:up]
+    update_zaps
+  end
+  # al aguantar la pata, su traje echa rayitos (los de la tortura y el pasillo electrificado: MGCurrent.arc), mas cuanto mas le aplasta:
+  # cada leg_press sube su nivel (:zap); siguen saliendo mientras habla, hasta que lo aplasta (crush)
+  def update_zaps
+    l = @leg; n = l[:zap] or return
+    t = System.uptime; return if t < (l[:zap_t] || 0)
+    l[:zap_t] = t + 0.09
+    s = (l[:zs] ||= Sprite.new(l[:rs].viewport).tap { |o| o.bitmap = Bitmap.new(Graphics.width, Graphics.height) })
+    s.z = l[:leg].z + 1; s.bitmap.clear
+    return if rand < 0.3 / n                                             # (chisporrotea: a ratos nada, menos cuanto mas le aplasta)
+    cx, cy = fox.screen_x, fox.screen_y - 18
+    rand(n..(2 * n)).times do
+      a = rand * 2 * Math::PI; r0 = rand(3..8); r1 = r0 + rand(8..(10 + (5 * n)))
+      MGCurrent.arc(s.bitmap, cx + (Math.cos(a) * r0), cy + (Math.sin(a) * r0 * 0.8), cx + (Math.cos(a) * r1), cy + (Math.sin(a) * r1 * 0.8), 2 + n)
+    end
   end
   def leg_press(to, secs = 0.9)                                          # la baja un poco, aplastandolo: el Ninja tiembla al aguantarla
     l = @leg or return; from = l[:up]
-    pbSEPlay("PRSFX- Earthquake", 40, 55); MGRumble.pulse(500, 0.3)
+    l[:zap] = (l[:zap] || 0) + 1                                         # (y echa mas rayitos)
+    pbSEPlay("PRSFX- Earthquake", 40, 55); pbSEPlay("Anim/PRSFX- Spark#{l[:zap].odd? ? 1 : 2}", 50 + (15 * l[:zap])); MGRumble.pulse(500, 0.3)
     MGLab.tween(secs) { |k| l[:up] = (from + ((to - from) * k)).round; fox.x_offset = k < 1 ? rand(-1..1) : 0; update_leg }
     fox.x_offset = 0
   end
@@ -286,12 +303,13 @@ module MGRex
     (leg_up(lift); pbWait(0.35)) unless @leg                             # (si no la habia levantado ya)
     l = @leg; from = l[:up]
     MGLab.tween(0.07) { |k| l[:up] = (from * (1 - k)).round; update_leg }    # (la baja de golpe)
-    l[:up] = 0; update_leg; fox.transparent = true
+    l[:up] = 0; update_leg; fox.transparent = true; l[:zap] = nil; l[:zs]&.bitmap&.clear   # (ya sin rayitos: la sangre)
     pbSEPlay("PRSFX- Earthquake", 100); pbSEPlay("Anim/PRSFX- Explosion2", 60, 60)
     $game_screen.start_flash(Color.new(200, 40, 40, 100), 8); $game_screen.start_shake(9, 22, 18); MGRumble.pulse(600, 1.0)
     MGBlood.burst(FOX, toward: 4); MGBlood.burst(FOX, toward: 6)
     pbWait(0.6)
     l[:r].opacity = 255; l[:b].dispose; l[:leg].dispose; l[:bmps].each(&:dispose); @leg = nil; @scars_in = false
+    (l[:zs].bitmap.dispose; l[:zs].dispose) if l[:zs]
   end
 
   # tras estallar REX (MGS1, cap. 25): la ultima explosion lanza a Snake contra la pared y lo deja sin sentido (lie: tendido, su sprite
