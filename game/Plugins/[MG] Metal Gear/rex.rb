@@ -321,6 +321,14 @@ module MGRex
     s.angle = on ? 90 * k : 0; $game_player.x_offset = on ? 14 * k : 0; $game_player.y_offset = on ? -12 : 0
   end
 
+  # Meryl en brazos de Snake (al saltar de REX: «Peso mucho, ¿eh?»): tumbada, con la cabeza a la izquierda, a la altura de su pecho y por
+  # delante de el (su sprite girado, MGScene.rotate: sin arte nuevo); off, se baja
+  CARRY = [33, -23]                                                     # (px: centrada sobre el, a la altura del pecho)
+  def carry(e, on)
+    e.turn_down; e.instance_variable_set(:@always_on_top, false); e.walk_anime = !on; e.instance_variable_set(:@pattern, 0)
+    MGScene.front(e.id, on); MGScene.rotate(e.id, on ? 90 : 0, *(on ? CARRY : [0, 0]))
+  end
+
   # vencido, estalla por todo el cuerpo (MGS1): la camara sube a el y, una tras otra, la Explosion del combate (MGMoveAnim, con su sonido), con
   # su temblor, como los misiles del Hind en la azotea (MGRoof.strike); luego vuelve abajo, a Snake (y su sprite, destrozado: el evento)
   BLASTS = [[13, 12], [19, 9], [16, 6], [21, 12], [12, 8]]               # (las patas, la cabina, el radomo, el cañon...)

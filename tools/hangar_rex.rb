@@ -48,8 +48,8 @@ def hangar_rex_events
   down = proc do |with_meryl|
     script "MGScene.hide(15); MGRex.join_mew"                         # (Mew se queda con el antes de saltar: el autor; la pantalla de siempre)
     script "MGRex.leap($game_player, #{land[0]}, #{land[1]}, top: true, speed: 4); $game_player.instance_variable_set(:@always_on_top, false); $game_player.through = false"
-    script "e = $game_map.events[25]; e.y_offset = 0; MGRex.leap(e, #{land[0] - 2}, #{land[1]}, top: true, speed: 4); e.instance_variable_set(:@always_on_top, false)" if with_meryl   # (con
-    #                                                                   una casilla de hueco, como arriba: el autor)
+    script "$game_player.turn_down; e = $game_map.events[25]; e.y_offset = 0; MGRex.leap(e, #{land[0]}, #{land[1]}, top: true, speed: 4); MGRex.carry(e, true)" if with_meryl   # (salta a sus
+    #                                                                   brazos: tumbada, con la cabeza a la izquierda; MGS1)
     script "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 40); MGCam.back(0.8)"
     script "pbSEPlay('Explosion', 80, 70); $game_screen.start_shake(5, 14, 50); MGRumble.pulse(1500, 0.7)"; wait 30   # (las bombas, fuera)
     say "Snake: Ya ha empezado..."
@@ -57,6 +57,8 @@ def hangar_rex_events
       say "Meryl: Peso mucho, ¿eh?"
       say "Snake: Me parece que no va a haber escena romántica."
       say "Meryl: Eso parece... Lástima."
+      script "e = $game_map.events[25]; MGRex.carry(e, false); MGRex.leap(e, #{land[0] - 2}, #{land[1]}, speed: 4); e.turn_right; $game_player.turn_left"   # (se baja de sus
+      #                                                                 brazos: de pie, a su izquierda, con una casilla de hueco, como arriba: el autor)
       say "Snake: ¡Larguémonos de aquí!"
       script "MGScene.hide(25)"; switch SW_MERYL_WAIT, true          # (se queda esperando: ev 31)
       say "Meryl: Snake, hace muchísimo frío. Necesitas algo de ropa."   # (MGS1, cd2_demo)
