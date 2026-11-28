@@ -68,8 +68,11 @@ def hangar_rex_events
     end
   end
   wear = proc {                                                      # el traje: abierto desde abajo, se lo pone; Meryl va a abrigarse y vuelve
-    se "MGS item equip"; self_switch "A", true
-    script "MGGear.give_back(bomb: false)"; wait 20                 # (su traje y su equipo: sus Pokemon y su mochila, MGGear; se ve, sin narrarlo)
+    se "Door enter"; move(suit, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])   # (se abre, como el de la sala de tortura)
+    wait 10; se "MGS item equip"; wait 15
+    script "MGGear.give_back(bomb: false)"; wait 10                 # (su traje y su equipo: sus Pokemon y su mochila, MGGear)
+    script "MGKeyItem.show('Graphics/UI/Bag/bag_1', 0.75) { pbMessage(_INTL('¡Has recuperado todo tu equipo: tu ropa, tus Pokémon y tu mochila!')) }"   # (como en la
+    self_switch "A", true                                            #   sala de tortura: la animacion de objeto clave, con la mochila)
     if_else("$game_switches[#{SW_MERYL_WAIT}]", proc {
       script "$game_map.events[31].turn_toward_player"
       say "Meryl: ¡Espera, Snake! Yo también me estoy congelando. ¡Ahora vuelvo!"
@@ -125,6 +128,8 @@ def hangar_rex_events
     page(self_sw: "A"), page(graphic: "meryl_desmayada", dir: 2, self_sw: "B", on_top: true, through: true)])
   ev[suit] = event(suit, "Traje", sx, sy, [page, page(graphic: "chest_snake", dir: 2, switch: SW_REX_DONE, list: cmds { if_script("$game_player.y > #{sy}") { instance_exec(&wear) } }),
                                           page(graphic: "chest_snake_empty", dir: 8, dir_fix: true, self_sw: "A", list: cmds { say "Está vacío." })])
+  ev[32] = event(32, "Traje", sx - 1, sy, [page, page(graphic: "door_block", dir: 2, switch: SW_REX_DONE, list: cmds { script "$game_map.events[#{suit}].start" })])   # (ocupa
+  #                                                                   dos casillas, como el de la sala de tortura: la de la izquierda no se pisa y abre el mismo)
   ev[31] = event(31, "Meryl", land[0] - 2, land[1], [page, page(graphic: "meryl", dir: 6, switch: SW_MERYL_WAIT, list: cmds {   # (abajo, esperando)
     script "$game_map.events[31].turn_toward_player"; say "Meryl: ¡Venga, Snake, ponte el traje! Te vas a congelar."
   })])
