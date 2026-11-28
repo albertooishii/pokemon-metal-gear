@@ -272,7 +272,7 @@ def hangar_rex_events
       script "MGGear.take"                                             # (Liquid le ha requisado el equipo: sus Pokemon y su mochila, MGGear)
       script "pl = $game_player; MGRex.lie(false, 6); pl.moveto(#{sn[0]}, #{sn[1]}); pl.turn_left; pl.transparent = true; pl.instance_variable_set(:@always_on_top, true)"
       script "l = $game_map.events[14]; l.moveto(#{lq[0]}, #{lq[1]}); l.turn_right; l.instance_variable_set(:@always_on_top, true)"
-      script "MGScene.show(27, 'snake_tumbado', #{sn[0]}, #{sn[1]}, 2); MGCam.look(16, 4, 0.01)"
+      script "MGScene.show(27, 'snake_tumbado', #{sn[0]}, #{sn[1]}, 2); MGCam.look(16, 7, 0.01)"   # (mas abajo: Meryl, detras, aun no se ve: el autor)
       script "$game_screen.start_tone_change(#{dim}, 40)"; wait 50
       say "Liquid: ¿Acostándote siempre tarde, eh, Snake?"
       say "Snake: Liquid... ¿Sigues con vida?"
@@ -305,7 +305,8 @@ def hangar_rex_events
       say "Liquid: ¡Fue un fracaso! Estamos al borde de la extinción. Por eso necesitamos el ADN de Big Boss."
       say "Snake: ¿Quieres salvar a tu familia? Qué conmovedor."
       say "Liquid: Todo ser vivo nace para transmitir sus genes. Haré lo que dicen los míos... y después romperé la maldición de mi linaje. Pero primero te mataré. ¡Mira detrás de ti!"
-      script "$game_player.turn_up; MGCam.look(#{mx}, #{my}, 0.8)"; wait 16   # (detras de el, en la parte de atras de la cabeza de REX)
+      script "$game_player.turn_up; MGCam.look(16, 3, 0.8)"; wait 16   # (se gira y la camara sube hasta verla, detras de el, en la parte de atras
+      #                                                                 de la cabeza de REX; y ahi se queda el resto de la conversacion: el autor)
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Snake: ¿¡Meryl!? ¿Está viva?"
         say "Liquid: No lo sé. Lo estaba hace unas horas... y no dejaba de llamarte."
@@ -314,7 +315,7 @@ def hangar_rex_events
         say "Snake: ¿¡Meryl!?"
         say "Liquid: Ni siquiera aguantaste en la sala de torturas y la dejaste morir... ¡Patético!"
       })
-      script "$game_player.turn_left; MGCam.look(16, 4, 0.8)"; wait 10
+      script "$game_player.turn_left"; wait 10
       say "Liquid: Casi no nos queda tiempo: ahora que Metal Gear ha caído, el Pentágono viene a borrarlo todo. ¿Por qué no se lo preguntas a tu Coronel?"
       instance_exec(&call)                                            # (MGS1: la llamada, antes de la pelea)
       say "Liquid: No podemos huir. Acabemos con esto antes de que caigan las bombas."
