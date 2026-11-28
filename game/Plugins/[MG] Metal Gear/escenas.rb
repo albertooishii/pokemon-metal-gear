@@ -1049,3 +1049,18 @@ module MGParty
     end
   end
 end
+
+#===============================================================================
+# Con "girado(N)" en el nombre, un evento se dibuja girado N grados sobre sus pies (como MGScene.rotate, pero fijo: se queda asi al volver
+# al mapa): un cuerpo tendido sin dibujo nuevo (Liquid, fulminado por FoxDie a la salida del tunel). Con "offset(dx,dy)", en su casilla
+#===============================================================================
+class Game_Event
+  def mg_angle = (@mg_angle ||= (@event.name[/girado\((-?\d+)\)/i] ? $1.to_i : 0))
+end
+class Sprite_Character
+  alias __mg_angle_update update unless method_defined?(:__mg_angle_update)
+  def update
+    __mg_angle_update
+    self.angle = @character.mg_angle if @character.is_a?(Game_Event) && @character.mg_angle != 0
+  end
+end

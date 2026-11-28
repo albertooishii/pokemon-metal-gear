@@ -86,6 +86,7 @@ def escape_tunel_events
   ev
 end
 
+LIQUID_FALL = [14, 11]                                                 # donde cae fulminado Liquid, a dos casillas de Snake
 def escape_salida_events
   s = EP["salida"]; ev = {}
   # los jeeps del choque (hasta el, MGEscape.crash, no estan: llegan desde el tunel): el de Snake, en mal estado; el de Liquid, volcado
@@ -94,6 +95,9 @@ def escape_salida_events
   # Liquid sin gabardina: sale de debajo de su jeep (en la escena) hasta caer fulminado por FoxDie
   lx, ly = s["liquid"]
   ev[3] = event(3, "Liquid", lx, ly, [page(through: true), page(switch: SW_LIQUID_FOXDIE)])
+  # y, fulminado, tendido boca abajo con la cabeza hacia Snake (su sprite de espaldas, girado: escenas.rb, "girado"; sin dibujo nuevo)
+  bx, by = LIQUID_FALL
+  ev[5] = event(5, "Liquid tendido girado(90) offset(14,-12)", bx, by, [page(through: true), page(graphic: "liquid_sin", dir: 8, switch: SW_LIQUID_FOXDIE, through: true)])
   # Acompañante en la cornisa y luego abajo junto al trineo
   ax, ay = s["arrive"]
   ev[4] = event(4, "Acompanante", ax + 1, ay, [
@@ -106,22 +110,42 @@ def escape_salida_events
     page(trigger: 3, list: cmds {
       script "MGEscape.crash(1, 2, $game_map.events[4], [8, 11, [:right] * 4, 6], [8, 12, ([:right] * 3) + [:up], 6])"   # (el choque; saltan del jeep: Snake delante, su acompanante a su izquierda)
       wait 20
+      # (MGS1, el guion en castellano, resumido): Snake mira a su acompanante; luego, al jeep de Liquid, volcado: no se le ve
+      script "$game_player.turn_left"
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Snake: ¡Meryl! ¿Estás bien?"
-        say "Meryl: Sí... un poco mareada. ¿Qué ha pasado con Liquid?"
+        say "Meryl: Sí... un poco mareada."
+        say "Snake: ¿Qué ha pasado con Liquid?"
+        script "$game_player.turn_right; MGCam.look(16, 11, 0.6)"; wait 20
+        say "Meryl: No puedo verle, Snake."
       }, proc {
         say "Snake: ¡Otacon! ¿Estás bien?"
         say "Otacon: Eso creo... Menudo golpe. ¿Y Liquid?"
+        script "$game_player.turn_right; MGCam.look(16, 11, 0.6)"; wait 20
       })
-      script "pbSEPlay('MGS alert'); MGScene.show(3, 'liquid_sin', #{lx + 1}, #{ly}, 4); e = $game_map.events[3]; e.through = true; e.move_left"; wait 24   # (sale de debajo de su jeep)
-      say "Liquid: ¡Snake...! ¡Aún no ha acabado!"
-      script "pbSEPlay('Battle damage super'); $game_screen.start_shake(2, 10, 12)"; wait 18
+      say "Snake: Liquid ha muerto."
+      # Liquid aparece tambaleandose de detras de su jeep y se acerca despacio, con el fusil; FoxDie: se desploma y queda tendido boca abajo,
+      # con un ultimo espasmo hacia Snake
+      script "e = $game_map.events[3]; MGScene.show(3, 'liquid_sin', #{lx + 3}, #{ly - 1}, 2); e.through = true; e.opacity = 0; e.move_speed = 2"
+      script "e = $game_map.events[3]; MGLab.tween(0.5) { |k| e.opacity = (255 * k).round }"   # (asoma por detras del jeep)
+      move 3, [[:speed, 2], :down] + [:left] * (lx + 3 - LIQUID_FALL[0])   # (tambaleandose: a su paso, lento, hasta caer a dos de Snake)
+      script "$game_map.events[3].turn_left"
+      say "Liquid: ¡Snake!"
+      say "Liquid: ¡Aún no ha acabado!"
+      script "pbSEPlay('Battle damage super'); $game_screen.start_shake(2, 10, 12); MGScene.tremble(3, 0.9)"
       say "Liquid: ¿F... Fox...?"
       say "Snake: ...Die."
-      script "pbSEPlay('MGS alert'); $game_map.events[3].erase"
+      script "pbSEPlay('Player fall'); $game_map.events[3].erase"     # (se desploma: tendido, el evento de su cuerpo)
       switch SW_LIQUID_FOXDIE, true
-      wait 24
-      say "Snake: Si ha muerto... ¿qué ha pasado con el ataque aéreo? No veo bombarderos Stealth."
+      wait 30
+      script "b = $game_map.events[5]; 3.times { b.y_offset = -14; pbWait(0.06); b.y_offset = -12; pbWait(0.12) }"   # (un ultimo espasmo, hacia Snake)
+      wait 30
+      script "MGCam.back(0.6)"
+      if_else("!$game_switches[#{SW_SUBMIT}]", proc {
+        say "Snake: Si ha muerto... eso significa..."
+        say "Meryl: No lo digas, Snake."
+      }, proc { wait 1 })
+      say "Snake: ¿Qué ha pasado con el ataque aéreo? No veo bombarderos Stealth."
       script 'MGCodec.call(:campbell, "140.85")'
       say "Campbell: ¿Snake? ¿Me está escuchando?"
       say "Snake: ¡Coronel! ¿Qué ha ocurrido?"
