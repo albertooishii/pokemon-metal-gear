@@ -160,6 +160,8 @@ def ground_shadow(F, ellipses):
     F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", sh.size, v) for v in (24, 34, 58)], sh.point(lambda v: v * 70 // 255))))
 
 
+LEDGE_TONES = ("#b3bfd3", "#98a6bd", "#8291aa", "#6c7b96", "#5a6884", "#3c4862")   # (la cornisa, de su canto a su pie y la roca: en sombra,
+#                                                                                el canto ya mas oscuro que la nieve del suelo, #c2cee0: el autor)
 def snow_ledge(F, x0, x1, y, A=16):
     """cornisa de nieve que se baja saltando (F.ledges), en la fila y (columnas x0-x1), como las de las rutas de Pokemon Anil (su Exterior1,
     piezas 267, 273 y 268; su Ruta 1) en nieve: un labio fino al pie de la casilla, con el canto de la nieve de arriba (del tono del suelo: sin
@@ -173,13 +175,13 @@ def snow_ledge(F, x0, x1, y, A=16):
         t = ((X - (x0 + 1) * A + 0.5) % (2 * A)) / (2 * A)                       # (la curva, una cada dos casillas: la panza baja hasta 2 px)
         depth = int(round(2 * np.sin(np.pi * t) ** 1.2)) if e >= 8 else 0
         h = (X * 7 + y * 3) % 23                                                  # (el azar fijo de sus detalles)
-        rows = ["#eef3f9", "#c4cfdf", "#a3b0c4", "#8290a8"] + ["#6f7d98"] * max(0, depth - 1) + (["#5c6a84"] if depth else [])
-        if e < 4: rows = (["#8290a8"], ["#c4cfdf", "#6f7d98"], ["#eef3f9", "#a3b0c4", "#6f7d98"], ["#eef3f9", "#c4cfdf", "#8290a8", "#5c6a84"])[e]   # (la
-        #                                                                         punta: pierde filas hasta acabar fina, con su claro arriba)
+        c0, c1, c2, c3, c4, rk = LEDGE_TONES
+        rows = [c0, c1, c2, c3] + [c3] * max(0, depth - 1) + ([c4] if depth else [])
+        if e < 4: rows = ([c3], [c1, c4], [c0, c2, c4], [c0, c1, c3, c4])[e]   # (la punta: pierde filas hasta acabar fina, con su canto arriba)
         top = 9 - lift
-        if h % 7 == 0 and e > 3: F.obj.putpixel((X, Y0 + top - 1), hexc("#eef3f9") + (255,))   # (sus piquitos)
+        if h % 7 == 0 and e > 3: F.obj.putpixel((X, Y0 + top - 1), hexc(LEDGE_TONES[0]) + (255,))   # (sus piquitos)
         for k, c in enumerate(rows):
-            if k == len(rows) - 1 and depth and h % 6 == 0: c = "#3c4862"         # (la roca)
+            if k == len(rows) - 1 and depth and h % 6 == 0: c = rk                # (la roca)
             F.obj.putpixel((X, Y0 + top + k), hexc(c) + (255,))
         bot = top + len(rows) - 1
         for k, al in ((1, 120), (2, 55)):                                        # (su sombra: dos filas, mas clara la de abajo)
