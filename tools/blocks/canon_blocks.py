@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from sotano import Floor, A, cells, OUT
-from nieve import hexc, periodic, SNOW, snow_grass, MGS_ROCK, kit_sprite, ground_shadow, snow_ledge, ledge_shadows
+from nieve import hexc, periodic, SNOW, snow_grass, MGS_ROCK, kit_sprite, ground_shadow, snow_ledge
 from compuerta import gate_swaps, exit_gap
 from acantilado import cliff_walls
 from paintlib import rng
@@ -76,7 +76,6 @@ def block(x0, y0, x1, y1, rise_rows=0):
     F.high |= cells(x0, y0 - rise_rows, x1, y0 - 1) if rise_rows else set()
 
 # lomas: cornisas de nieve, escalones que se bajan saltando (nieve.snow_ledge, las de la isla Akun), con su sombra debajo
-ledge_shadows(F, DRIFTS)
 for dr in DRIFTS: snow_ledge(F, *dr, rocky=True)           # (la B, con su veta de roca: el autor)
 
 # rocas del kit Essentials-BW (Outdoor_winter: la roca gris de montana con su base de escarcha, y la pequena), en sus pixeles

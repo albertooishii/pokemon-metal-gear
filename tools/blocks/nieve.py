@@ -163,7 +163,8 @@ def ground_shadow(F, ellipses):
 def snow_ledge(F, x0, x1, y, rocky=False, A=16, seed=0):
     """cornisa de nieve: un escalon de B/N que se baja saltando (F.ledges), en la fila y (columnas x0-x1). Arriba sigue la nieve del suelo, del
     mismo tono y sin separacion (el autor), hasta su borde irregular; debajo, la cara del escalon en sombra (de nieve; rocky: con una veta de la
-    roca de MGS), que baja hasta el suelo de abajo, con su pie y su sombra; en los extremos, el escalon se rebaja hasta fundirse con la nieve"""
+    roca de MGS), que baja hasta el suelo de abajo, con su pie y su sombra pegada a el; en los extremos, el escalon se rebaja hasta fundirse
+    con la nieve"""
     lerp = lambda c0, c1, f: tuple(int(a * (1 - f) + b * f) for a, b in zip(*(hexc(c) if isinstance(c, str) else c for c in (c0, c1))))
     r = rng(seed + x0 * 7 + y * 13); ph = r.random() * 6
     X0, X1 = x0 * A + 1, (x1 + 1) * A - 1
@@ -184,6 +185,7 @@ def snow_ledge(F, x0, x1, y, rocky=False, A=16, seed=0):
                 if rocky and abs(yy - band) < 2.2 + np.sin(xx * 0.5 + ph): col = lerp(col, "#4a5670", 0.75)   # (la roca)
             if yy == Yb - 1: col = lerp(col, "#4b5872", 0.7)                     # su pie
             F.obj.putpixel((xx, yy), col + (255,) if isinstance(col, tuple) else hexc(col) + (255,))
+        sh = 5 * end                                                             # su sombra en el suelo de abajo: pegada al pie, con la luz
+        for d in range(int(sh)):                                                 #   de arriba (mas corta en los extremos, como la cara)
+            if Yb + d < F.obj.height and F.obj.getpixel((xx, Yb + d))[3] == 0: F.obj.putpixel((xx, Yb + d), (24, 34, 58, int(80 * (1 - d / sh))))
     F.ledges |= {(x, y) for x in range(x0, x1 + 1)}
-def ledge_shadows(F, ledges, A=16):                                              # (la sombra de las cornisas, en el suelo de debajo)
-    ground_shadow(F, [(x0 * A + 6, (y + 1) * A - 4, (x1 + 1) * A - 6, (y + 1) * A + 8) for x0, x1, y in ledges])

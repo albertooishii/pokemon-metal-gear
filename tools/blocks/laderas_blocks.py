@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from sotano import Floor, A, OUT, cells
-from nieve import SNOW, periodic, snow_grass, MGS_ROCK, snow_ledge, ledge_shadows, ground_shadow, drum, hexc
+from nieve import SNOW, periodic, snow_grass, MGS_ROCK, snow_ledge, ground_shadow, drum, hexc
 from acantilado import cliff_walls, anil_cave
 from pino import pine
 from carpa import med_tent
@@ -83,7 +83,6 @@ for y in sorted({y for _, y in cells_of("L")}):
         if x is not None and x == run[-1] + 1: run.append(x); continue
         LEDGES.append((run[0], run[-1], y)); run = [x]
 ROCKY = True                                                                     # (la B, con su veta de roca: el autor)
-ledge_shadows(F, LEDGES)
 for dr in LEDGES: snow_ledge(F, *dr, rocky=ROCKY)
 
 # =============================== EL CAMPAMENTO DE AVANZADA ===============================
