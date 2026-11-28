@@ -285,7 +285,7 @@ Image.open(OUT + "escape_tunel_preview.png").save("work/capturas/escape_tunel_ma
 # arriba; y la llanura nevada con rocas (y el trineo: su evento). A los lados, OX columnas mas del mismo terreno que no se pisan, tras una
 # barrera de rocas nevadas: lo que se pisa no llega al borde (como en Pokemon; en un mapa unido la camara no se para en el borde)
 from scipy import ndimage
-from acantilado import carved_stairs, anil_cave, cliff_walls
+from acantilado import carved_stairs, cliff_walls
 from pino import pine
 from nieve import snow_building
 OX, PW = 8, 30                                                                  # (el margen de cada lado y el ancho de lo que se pisa)
@@ -326,7 +326,7 @@ E.G[bank] = SN_E[bank]
 # de terraza es una curva en U, que en el centro va mas abajo y hacia los lados sube (la cara de roca, la
 # del Canon: acantilado.cliff_walls, una por nivel, de la mas alta a la mas baja). Por el
 # centro, el sendero de nieve pisada baja en zigzag de terraza en terraza por las escaleras talladas en cada cara, entre rocas; al fondo de
-# la U, la llanura del trineo, con la boca de una cueva (de adorno) en la ultima cara
+# la U, la llanura del trineo (sin la cueva de MGS1, donde estaba la motonieve: nuestro trineo espera fuera)
 ROCK_STOPS = ("#232c3e", "#3c4862", "#5c6a84", "#8290a8", "#aab6c8")             # (la roca del Canon)
 CX, RISE = EW / 2, 5.0                                                          # (el centro de la U y cuanto suben las terrazas hasta el borde)
 TIERS = [17, 22, 27, 32, 37]                                                    # (en el centro, la fila donde empieza cada terraza bajo su cara)
@@ -348,7 +348,6 @@ PATH = [(1, OX + 2, OX + 11), (2, OX + 2, OX + 12), (3, OX + 3, OX + 12), (4, OX
 for k, (x0, x1) in enumerate(STAIRS_E):
     st_ = carved_stairs(ER, face_k[k], x0, x1, "#e6edf5", "#5c6a84", "#3c4862", "#232c3e"); E.stairs |= st_
 PLAIN_Y = max(y for _, y in st_) + 1                                            # (la primera fila de la llanura, al pie de la ultima escalera)
-cave_x = OX + 18; anil_cave(E.G, cave_x, int(np.ceil(curve(4, cave_x + 2))), ROCK_STOPS)   # (la cueva, al pie: de adorno)
 cells_lvl = lambda lv, xa, xb: {(x, y) for x in range(xa, xb + 1) for y in range(8, EH) if level(x, y) == lv and not is_face(x, y)}
 PATH_CELLS = set().union(*(cells_lvl(lv, x0, x1) for lv, x0, x1 in PATH))
 # el sendero, de nieve pisada (algo mas gris azulada, con su borde blando), para que se lea por donde se baja
