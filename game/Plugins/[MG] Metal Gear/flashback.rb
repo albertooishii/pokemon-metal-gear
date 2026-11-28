@@ -43,20 +43,40 @@ module MGFlash
   SEPIA = [Tone.new(110, 60, 20, 255), Color.new(255, 244, 228, 70)]
   TEAL  = [Tone.new(-15, 20, 25, 255), Color.new(30, 60, 62, 30)]
   PAN_SECS = 9.0                                                               # lo que tarda la camara en subir
+  FPS = 15                                                                     # fotogramas por segundo en clips (Graphics/Pictures/clips/<pic>/)
   module_function
 
   def active? = !@vp.nil?
 
-  def open(pic, teal: false)                                                 # teal: todo en el tono verdoso
-    close
+  def load_media(pic, teal, light)
+    t, c = teal ? TEAL : [light ? SEPIA_LIGHT : SEPIA[0], SEPIA[1]]
+    @vp.tone = t.clone; @vp.color = c.clone
+    clips = Dir["Graphics/Pictures/clips/#{pic}/*.png"].sort.map { |f| f.sub(/\.png\z/, "") }
+    if !clips.empty?
+      @frames = clips; @shown = 0
+      @pic.bitmap = RPG::Cache.load_bitmap("", @frames[0])
+      @pic.x = (Graphics.width - @pic.bitmap.width) / 2; @pic.y = (Graphics.height - @pic.bitmap.height) / 2; @span = 0
+    else
+      @frames = nil; @shown = nil
+      @pic.bitmap = RPG::Cache.picture(pic)
+      @pic.x = -(@pic.bitmap.width - Graphics.width) / 2; @span = @pic.bitmap.height - Graphics.height
+    end
+    @t0 = System.uptime; @tone_from = nil
+  end
+
+  def open(pic, teal: false, light: false)                                     # teal: todo en el tono verdoso; light: SEPIA_LIGHT en mapas claros
+    if active?
+      white(0, 255, 0.4)
+      load_media(pic, teal, light)
+      white(255, 0, 0.8)
+      return
+    end
     @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 9000
-    t, c = teal ? TEAL : SEPIA; @vp.tone = t.clone; @vp.color = c.clone
-    @pic = Sprite.new(@vp); @pic.bitmap = RPG::Cache.picture(pic)
-    @pic.x = -(@pic.bitmap.width - Graphics.width) / 2; @span = @pic.bitmap.height - Graphics.height
+    @pic = Sprite.new(@vp)
     @white = Sprite.new(@vp); @white.bitmap = Bitmap.new(Graphics.width, Graphics.height); @white.z = 10
     @white.bitmap.fill_rect(0, 0, Graphics.width, Graphics.height, Color.white)
-    @t0 = System.uptime; @tone_from = nil
     white(0, 255, 0.4, keep_pic_hidden: true)
+    load_media(pic, teal, light)
     white(255, 0, 0.8)
   end
 
@@ -140,9 +160,16 @@ module MGFlash
   end
 
   def update
-    return if !active?
-    k = [(System.uptime - @t0) / PAN_SECS, 1].min
-    @pic.y = -(@span * (1 - (k * k * (3 - (2 * k))))).round                   # de abajo (el suelo) hacia arriba (Rex)
+    return if !active? || (!@frames && !@span)
+    if @frames
+      k = [((System.uptime - @t0) * FPS).to_i, @frames.length - 1].min
+      if k != @shown
+        @pic.bitmap = RPG::Cache.load_bitmap("", @frames[k]); @shown = k
+      end
+    else
+      k = [(System.uptime - @t0) / PAN_SECS, 1].min
+      @pic.y = -(@span * (1 - (k * k * (3 - (2 * k))))).round                   # de abajo (el suelo) hacia arriba (Rex)
+    end
     return if !@tone_from
     t, c, s, secs = @tone_from; k = [(System.uptime - s) / secs, 1].min
     tt, tc = TEAL
@@ -161,7 +188,7 @@ module MGFlash
       break if k >= 1
     end
     @white.bitmap.dispose; @white.dispose; @pic.dispose; @vp.dispose
-    @vp = nil; @tone_from = nil
+    @vp = nil; @tone_from = nil; @frames = nil; @shown = nil; @span = nil
   end
 end
 

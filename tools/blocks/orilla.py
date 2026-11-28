@@ -2,14 +2,44 @@
 pone el autotile animado (el agua del Muelle) en las casillas que moja wet_px (la mascara del agua, en px: curvas, sin dientes de casilla)
 y encima, en la capa de objetos, la orilla en escalones y ondulada: el suelo sigue unos px dentro de las casillas de agua (tapa su borde de
 autotile), luego el suelo mojado, la espuma y el agua clara de lo poco hondo, que deja ver el agua de debajo; lo hondo, mas oscuro. En las
-casillas de suelo, lo mismo pero en el suelo (lo mojado). Devuelve las casillas de agua."""
+casillas de suelo, lo mismo pero en el suelo (lo mojado). Devuelve las casillas de agua. tile(casilla): el autotile de cada una (el rio,
+con su corriente; el mar...); kit_water: el agua de B/N del kit Essentials-BW (el mar y las corrientes, animados), en los azules apagados de
+MGS o en los suyos; water_frame: el agua de unas casillas en su fotograma k, para verla (y su GIF)."""
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from sotano import A, cells, hexc
+import os
+from sotano import A, cells, hexc, OUT
 from nieve import periodic
 
-def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc")):
+KIT = "referencias/essentials_bw/repo/Graphics/Autotiles/"
+MGS_BLUES = ("#183442", "#22495a", "#2d6072", "#47798a", "#6f9ea8", "#a9cacc")
+def kit_water(src, dst, ramp=MGS_BLUES):                                   # (a work/blocks/<dst>.png; blocks_map.rb lo copia al juego)
+    a = np.array(Image.open(KIT + src + ".png").convert("RGBA"))
+    if ramp:                                                               # (por su luz, a la rampa de azules)
+        vis = a[..., 3] > 0; L = a[..., :3].astype(float) @ np.array([0.3, 0.59, 0.11])
+        lo, hi = np.percentile(L[vis], 1), np.percentile(L[vis], 99.5)
+        st = np.array([hexc(h) for h in ramp], float); l = np.clip((L - lo) / max(1, hi - lo), 0, 1) * (len(st) - 1)
+        i = np.minimum(l.astype(int), len(st) - 2); f = (l - i)[..., None]
+        a[..., :3][vis] = (st[i] * (1 - f) + st[i + 1] * f)[vis].astype(np.uint8)
+    Image.fromarray(a).save(OUT + dst + ".png"); return dst
+
+def water_frame(tiles, W, H, k=0):
+    """el agua de las casillas tiles ({casilla: autotile}) en su fotograma k, a pixeles de arte (RGBA): el autotile de RMXP compuesto por
+    cuartos; la baldosa animada (32 px de alto, las corrientes), entera en cada casilla"""
+    from foso_metal import compose
+    img = np.zeros((H * A, W * A, 4), np.uint8)
+    for name in set(tiles.values()):
+        p = OUT + name + ".png" if os.path.exists(OUT + name + ".png") else "game/Graphics/Autotiles/" + name + ".png"
+        a = np.array(Image.open(p).convert("RGBA"))[::2, ::2]; fw = 48 if a.shape[0] == 64 else 16
+        fr = a[:, (k % (a.shape[1] // fw)) * fw:][:, :fw]; cs = {c for c, n in tiles.items() if n == name}
+        part = compose(cs, fr, W, H) if fw == 48 else np.zeros_like(img)
+        if fw == 16:
+            for x, y in cs: part[y * A:(y + 1) * A, x * A:(x + 1) * A] = fr
+        m = part[..., 3] > 0; img[m] = part[m]
+    return img
+
+def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None):
     W, H, AW, AH = F.W, F.H, F.AW, F.AH
     def cmask(cs):
         m = np.zeros((AH, AW), bool)
@@ -17,7 +47,7 @@ def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.7
         return m
     cover = wet_px.reshape(H, A, W, A).mean((1, 3))
     SEA = {(x, y) for x in range(W) for y in range(H) if cover[y, x] > 0.15}     # las casillas de agua: las que moja (asi la de suelo, seca)
-    F.autos.update({c: (autotile, (15, 0, 16)) for c in SEA})
+    F.autos.update({c: ((tile and tile(c)) or autotile, (15, 0, 16)) for c in SEA})
     land_c = cmask(set(cells(0, 0, W - 1, H - 1)) - SEA)
     wob = np.tile(periodic(128, 61, ((5, 1.0), (2, 0.3))), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
     wob2 = np.tile(periodic(128, 62, ((7, 1.0),)), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5

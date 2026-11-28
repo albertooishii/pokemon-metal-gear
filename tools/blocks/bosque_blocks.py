@@ -7,7 +7,7 @@ que sube de la costa hasta los tuneles, las aguas termales (pozas entre rocas), 
 las ruinas antiguas (arte nuevo, por aprobar). Todo lo demas, bosque (bosque.py: las piezas de la vision de Mew, apagadas como en la costa).
 Salida en work/blocks/: tileset, bosque_blocks.json, bosque_points.json y la vista previa (work/capturas/bosque_mapa.png).
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/bosque_blocks.py"""
-import sys, json
+import sys, json, os
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image
@@ -17,7 +17,7 @@ from nieve import tall_grass
 from paintlib import rng
 from bw_cave import desat
 from bosque import mute, cut, lawn, trees
-from orilla import water
+from orilla import water, kit_water, water_frame, MGS_BLUES
 
 W, H = 76, 64
 MX, MY = 8, 6                                                                   # (el decorado de los lados y de arriba, que no se pisa)
@@ -67,7 +67,17 @@ wet_px |= (np.abs(xx - fx - 4 * np.sin(yy / 23.0)) < 21) & (yy < (TOP - 4) * A +
 for cx, cy, rx, ry in ((19.5, 39.2, 34, 20), (25.2, 38.4, 26, 16), (22.3, 43.0, 30, 17)):   # las termas
     wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 6.0) * np.cos(yy / 5.0) * 0.1 < 1
 GROUND = F.tiled(lawn(muted=True))
-WATER = water(F, wet_px, GROUND, wet=lambda t: t * [0.58, 0.55, 0.5] + [16, 12, 8])   # (lo mojado de la orilla: barro)
+# el agua de B/N del kit (orilla.kit_water: AGUA=A, en los azules de MGS; B, en los suyos): el rio y los arroyos, con su corriente (hacia el este
+# y hacia el sur: se ve correr); la poza y las termas, la del mar
+AGUA = os.environ.get("AGUA", "A"); ramp = MGS_BLUES if AGUA == "A" else None
+SEA_T, CUR_E, CUR_S = (kit_water(src, f"Isla {dst} {AGUA}", ramp) for src, dst in
+                       (("Sea without shore", "mar"), ("Water current east", "corriente este"), ("Water current south", "corriente sur")))
+def water_tile(c):
+    x, y = c
+    if y >= RIVER + 4 or (TOP <= y <= TOP + 2): return SEA_T                 # (las termas; la poza)
+    if FALL[0] - 2 <= x <= FALL[1] + 2 and y < RIVER - 2: return CUR_S        # (los arroyos, bajando)
+    return CUR_E                                                              # (el rio)
+WATER = water(F, wet_px, GROUND, wet=lambda t: t * [0.58, 0.55, 0.5] + [16, 12, 8], tile=water_tile)   # (lo mojado de la orilla: barro)
 # la cascada: la de cueva de Anil, animada, por encima de la cara del acantilado (por sus huecos, la roca de detras)
 ANIL = "referencias/anil/Pokemon Anil v4.14/Graphics/Autotiles/"
 CASCADE = "Bosque cascada"; Image.open(ANIL + "catarataCueva.png").save(OUT + CASCADE + ".png")
@@ -157,16 +167,19 @@ for (x, y) in cells(BRIDGE[0], BY0, BRIDGE[1], BY1):
 
 n = F.save("bosque", "Akun Island Forest", WALK)
 json.dump(PTS, open(OUT + "bosque_points.json", "w"))
-prev = Image.open(OUT + "bosque_preview.png").convert("RGBA")
 from foso_metal import compose
-fr = np.array(Image.open("game/Graphics/Autotiles/Dock water.png").convert("RGBA"))[::2, ::2][:, :48]
-g = F.G.copy(); wm = np.zeros((AH, AW), bool)                                   # (con el agua, la hierba alta y, sobre la cara, la cascada en su
-for x, y in WATER: wm[y * A:(y + 1) * A, x * A:(x + 1) * A] = True              #   primer fotograma)
-g[wm] = compose(WATER, fr, W, H)[..., :3][wm]
-g = Image.fromarray(g).convert("RGBA")
-for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))
-for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
+wm = np.zeros((AH, AW), bool)
+for x, y in WATER: wm[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
 fc = np.array(Image.open(OUT + CASCADE + ".png").convert("RGBA"))[::2, ::2][:, :48]
-g.alpha_composite(Image.fromarray(compose(set(F.autos_top), fc, W, H)))
-g.resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/bosque_mapa.png")
+def preview(k=0):                                                               # (con el agua en su fotograma k, la hierba alta y la cascada)
+    g = F.G.copy(); g[wm] = water_frame({c: F.autos[c][0] for c in WATER}, W, H, k)[..., :3][wm]
+    g = Image.fromarray(g).convert("RGBA")
+    for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))
+    for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
+    g.alpha_composite(Image.fromarray(compose(set(F.autos_top), fc[:, (k % (fc.shape[1] // 48)) * 48:][:, :48], W, H)))
+    return g
+preview().resize((AW * 2, AH * 2), Image.NEAREST).save(f"work/capturas/bosque_mapa{'' if AGUA == 'A' else '_' + AGUA}.png")
+if os.environ.get("GIF"):                                                       # (el rio y el puente, moviendose)
+    fs = [preview(k).crop((28 * A, 22 * A, 48 * A, 36 * A)).resize((20 * A * 2, 14 * A * 2), Image.NEAREST) for k in range(8)]
+    fs[0].save(f"work/capturas/bosque_agua_{AGUA}.gif", save_all=True, append_images=fs[1:], duration=120, loop=0)
 print(f"bosque: {n} baldosas; {len(WALK)} casillas transitables")

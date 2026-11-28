@@ -27,7 +27,8 @@ from bw_cave import desat
 from bosque import mute, lawn, tree_pieces
 from carpa import med_tent
 from foso_metal import compose
-from orilla import water
+from orilla import water, kit_water, water_frame, MGS_BLUES
+import os
 
 W, H = 72, 38
 # =============================== PLANO ===============================
@@ -92,7 +93,8 @@ anil_cave(F.G, CAVE[0], TIER2, BASALT)                                  # la boc
 # el agua: el autotile del Muelle (animado). Encima (capa de objetos), la orilla de B/N, en escalones y ondulada: la arena sigue unos px
 # dentro de las casillas de agua (tapa su borde de autotile), luego la arena mojada, la espuma y el agua clara de lo poco hondo, que deja ver
 # el agua de debajo; lo hondo, mas oscuro. En las casillas de arena, lo mismo pero en el suelo (la arena mojada)
-WATER = "Dock water"
+AGUA = os.environ.get("AGUA", "A")                                             # el agua de B/N del kit (orilla.kit_water: A, en los azules de
+WATER = kit_water("Sea without shore", f"Isla mar {AGUA}", MGS_BLUES if AGUA == "A" else None)   #   MGS; B, en los suyos), la del mar
 Xs = np.arange(AW)
 curve = ndimage.gaussian_filter1d(np.array([shore(X // A) * A for X in Xs], float), 24, mode="nearest") \
     + 7 * np.sin(Xs / 29.0) + 3 * np.sin(Xs / 11.0 + 1.3) - 2                    # la orilla (px), ondulada; nunca por encima del pie
@@ -102,7 +104,7 @@ curve = np.maximum(curve, TIER2 * A + 2)
 wet_px = yy >= curve[None, :]
 for cx, cy, rx, ry in POOL_BLOBS:
     wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 5.0) * np.cos(yy / 4.0) * 0.12 < 1
-SEA = water(F, wet_px, F.tiled(SAND), WATER)                                   # el agua del Muelle con su orilla de arena (orilla.py)
+SEA = water(F, wet_px, F.tiled(SAND), WATER)                                   # con su orilla de arena (orilla.py)
 seam = cmask(SEA)
 
 # =============================== ARRIBA: los arboles del bosque ===============================
@@ -226,10 +228,14 @@ n = F.save("costa", "Mewtwo Island Coast", WALK)
 json.dump(PTS, open(OUT + "costa_points.json", "w"))
 
 # la vista previa: el agua (su primer fotograma, compuesta como el autotile de RMXP) y encima todo lo demas
-fr = np.array(Image.open(f"game/Graphics/Autotiles/{WATER}.png").convert("RGBA"))[::2, ::2][:, :48]
-g = F.G.copy(); wat = compose(SEA, fr, W, H); g[seam] = wat[..., :3][seam]
-prev = Image.fromarray(g).convert("RGBA")
-for (x, y), t in F.grass.items(): prev.alpha_composite(Image.fromarray(t), (x * A, y * A))
-for layer in (F.obj, F.up, F.air, F.front): prev.alpha_composite(layer)
-prev.resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/costa_mapa.png")
+def preview(k=0):                                                               # (con el agua en su fotograma k)
+    g = F.G.copy(); g[seam] = water_frame({c: WATER for c in SEA}, W, H, k)[..., :3][seam]
+    g = Image.fromarray(g).convert("RGBA")
+    for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))
+    for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
+    return g
+preview().resize((AW * 2, AH * 2), Image.NEAREST).save(f"work/capturas/costa_mapa{'' if AGUA == 'A' else '_' + AGUA}.png")
+if os.environ.get("GIF"):                                                       # (la orilla y el barco, moviendose)
+    fs = [preview(k).crop((10 * A, 20 * A, 34 * A, 36 * A)).resize((24 * A * 2, 16 * A * 2), Image.NEAREST) for k in range(8)]
+    fs[0].save(f"work/capturas/costa_agua_{AGUA}.gif", save_all=True, append_images=fs[1:], duration=120, loop=0)
 print(f"costa: {n} baldosas; {len(WALK)} casillas transitables")
