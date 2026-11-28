@@ -36,18 +36,18 @@ SHORE = [(0, 3, 25), (4, 17, 26), (18, 25, 28), (26, 38, 27), (39, 41, 26), (42,
 def shore(x): return next(r for a, b, r in SHORE if a <= x <= b)                 #   menos: la orilla es una curva, abajo)
 POOL_BLOBS = [(43.0, 21.9, 22, 13), (48.5, 21.0, 29, 15), (53.0, 21.0, 19, 12)]  # las pozas de marea (centro en casillas; radios en px)
 GRASS = cells(10, 13, 17, 15) | cells(12, 16, 16, 16) | cells(45, 11, 52, 13) | cells(46, 14, 51, 15)   # hierba de playa (salvajes)
-TENTS = [((26, 12, 5, 4), (28, 15)), ((39, 12, 5, 4), (41, 15))]                # tiendas de la unidad (x, y, ancho, alto; la entrada)
-HELI = cells(31, 16, 37, 20)                                                    # el sitio del helicoptero (arte por aprobar)
-WRECK = cells(3, 19, 15, 25)                                                    # y el de los restos del barco (el de atras, sobre la arena)
+TENTS = [((27, 12, 5, 4), (29, 15)), ((34, 12, 5, 4), (36, 15))]                # tiendas de la unidad (x, y, ancho, alto; la entrada)
+HELI = (27, 16)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
+WRECK = (3, 19)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
 CAVE = (2, 5)                                                                   # la boca de la cueva marina (columnas), en la cara de abajo
 ROCKS = [(41, 20), (45, 21), (46, 19), (51, 20), (50, 22), (55, 20), (41, 22)]  # rocas entre las pozas (su casilla)
-PEBBLES = [(24, 14), (19, 22), (36, 23), (8, 17), (53, 16), (7, 13), (25, 11), (37, 11), (54, 12), (12, 12)]   # piedras sueltas
+PEBBLES = [(24, 14), (19, 22), (36, 23), (8, 17), (53, 16), (7, 13), (25, 11), (41, 11), (54, 12), (12, 12)]   # piedras sueltas
 #                                                                                 (las de al pie del acantilado)
 LOGS = [(17, 24, 2), (39, 23, 2), (21, 16, 2)]                                    # troncos que ha traido el mar (x, y, largo)
-CRATES = [(23, 13, 2, 2), (44, 15, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
-DRUMS = [(38, 19), (39, 19), (38, 20)]                                           # bidones de combustible, junto al helicoptero
+CRATES = [(23, 13, 2, 2), (40, 14, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
+DRUMS = [(41, 17), (42, 17), (41, 18)]                                           # bidones de combustible, junto al helicoptero
 PTS = {"exit": EXIT, "arrive": (23, 22), "cave": (4, 12), "ledge_item": (1, 7), "wreck_item": (9, 18),
-       "soldiers": [(30, 23), (46, 17)], "wild": [(13, 14), (47, 13)]}
+       "soldiers": [(31, 24), (46, 17)], "wild": [(13, 14), (47, 13)]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -182,6 +182,33 @@ from nieve import drum
 ground_shadow([(x * A, (y + 1) * A - 4, (x + 1) * A, (y + 1) * A + 3) for x, y in DRUMS])
 for x, y in sorted(DRUMS, key=lambda c: c[1]):
     drum(F.d, C, x * A + 1, (x + 1) * A - 2, (y + 1) * A - 24, (y + 1) * A - 2); F.blocked.add((x, y)); F.high.add((x, y - 1))
+# el helicoptero de la unidad y los restos del barco (arte de Gemini, elegido por el autor: el pixel art sacado de su rejilla, sin emborronar,
+# tools/gemini/grid_sample.py): lo macizo (el fuselaje, el casco) bloquea; lo fino que sobresale (las palas del rotor, el mastil y sus cabos),
+# se pisa por debajo y tapa a quien pasa; su sombra al suelo, la de lo macizo
+from gemini.grid_sample import sample
+def gem(path, block):
+    im, _ = sample(path, block); return im.crop(im.getbbox())
+def prop(img, X, Y):
+    a = np.asarray(img)[..., 3] > 0
+    solid = ndimage.binary_opening(a, np.ones((6, 6), bool))                    # (sin lo fino)
+    sh = np.zeros((AH, AW), bool); sh[Y + 6:Y + 6 + a.shape[0], X + 3:X + 3 + a.shape[1]] = solid
+    F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", F.obj.size, v) for v in (14, 18, 30)], Image.fromarray((sh * 80).astype(np.uint8)))))
+    F.obj.alpha_composite(img, (X, Y))
+    cs = range(X // A, (X + img.width - 1) // A + 1); rs = range(Y // A, (Y + img.height - 1) // A + 1)
+    sl = lambda cx, cy: (slice(max(0, cy * A - Y), max(0, min(img.height, (cy + 1) * A - Y))), slice(max(0, cx * A - X), max(0, min(img.width, (cx + 1) * A - X))))
+    mine = {(cx, cy) for cx in cs for cy in rs if solid[sl(cx, cy)].sum() > 0.3 * A * A}
+    F.blocked |= mine
+    for cx in cs:                                                               # lo fino: detras de lo macizo (encima en pantalla), tapa a quien
+        for cy in rs:                                                           #   pasa, segun lo que sube; delante, no (se pisa por encima); al
+            if (cx, cy) in mine or not a[sl(cx, cy)].any(): continue            #   lado, solo a quien esta en su casilla
+            if any((cx, y) in mine for y in range(cy + 1, rs[-1] + 1)): F.high.add((cx, cy))
+            elif not any((cx, y) in mine for y in range(rs[0], cy)): F.pri[(cx, cy)] = 1
+HELI_IMG = gem("work/gemini/heli_unidad/3.png", 5)
+WRECK_IMG = gem("work/gemini/barco_varado/1.png", 7)
+prop(HELI_IMG, HELI[0] * A, HELI[1] * A)
+WX = WRECK[0] * A; prop(WRECK_IMG, WX, int(curve[WX + WRECK_IMG.width // 2]) + 4 - WRECK_IMG.height)   # (encallado: el casco, en la espuma)
+F.blocked.add((4, 25))                                                          # (el hueco entre la popa y el agua: no se llega)
+
 # algas que ha dejado la marea, en la arena mojada
 r = rng(7)
 for _ in range(40):
@@ -194,7 +221,7 @@ for x in range(W):
     for y in range(H):
         if (x, y) in F.stairs: continue
         if (x, y) in SEA or faces[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35: F.blocked.add((x, y))
-F.blocked |= HELI | WRECK | {(x, tier2(x) - 1) for x in range(CAVE[0], CAVE[1] + 1)}
+F.blocked |= {(x, tier2(x) - 1) for x in range(CAVE[0], CAVE[1] + 1)}
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
 seen, todo = set(), [EXIT[0]]
 while todo:
@@ -206,19 +233,13 @@ for k, v in PTS.items():
 assert WALK - seen == set(), f"casillas sueltas: {sorted(WALK - seen)}"
 
 n = F.save("costa", "Mewtwo Island Coast", WALK)
-json.dump({k: v for k, v in PTS.items()} | {"heli": [min(HELI)[0], min(HELI)[1], max(HELI)[0], max(HELI)[1]],
-           "wreck": [min(WRECK)[0], min(WRECK)[1], max(WRECK)[0], max(WRECK)[1]]}, open(OUT + "costa_points.json", "w"))
+json.dump(PTS, open(OUT + "costa_points.json", "w"))
 
-# la vista previa: el agua (su primer fotograma, compuesta como el autotile de RMXP) y encima todo lo demas; el sitio del helicoptero y del
-# barco, marcado (solo aqui)
+# la vista previa: el agua (su primer fotograma, compuesta como el autotile de RMXP) y encima todo lo demas
 fr = np.array(Image.open(f"game/Graphics/Autotiles/{WATER}.png").convert("RGBA"))[::2, ::2][:, :48]
 g = F.G.copy(); wat = compose(SEA, fr, W, H); g[seam] = wat[..., :3][seam]
 prev = Image.fromarray(g).convert("RGBA")
 for (x, y), t in F.grass.items(): prev.alpha_composite(Image.fromarray(t), (x * A, y * A))
 for layer in (F.obj, F.up, F.air, F.front): prev.alpha_composite(layer)
-pd = ImageDraw.Draw(prev)
-for cs, lab in ((HELI, "helicoptero"), (WRECK, "barco")):
-    x0, y0 = min(cs)[0] * A, min(c[1] for c in cs) * A; x1, y1 = (max(cs)[0] + 1) * A - 1, (max(c[1] for c in cs) + 1) * A - 1
-    pd.rectangle((x0, y0, x1, y1), outline=(230, 200, 80, 255)); pd.text((x0 + 3, y0 + 2), lab, fill=(230, 200, 80, 255))
 prev.resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/costa_mapa.png")
 print(f"costa: {n} baldosas; {len(WALK)} casillas transitables")
