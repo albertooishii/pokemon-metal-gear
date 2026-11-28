@@ -423,10 +423,10 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = true
   BattleBack = forest
   #-------------------------------
-  [139]   # Akun Island Lava Tunnels (posjuego: la isla de Mewtwo, piso 3, tools/tuneles.rb; su fondo de combate, el de lava, por elegir: de momento, el de la Cueva)
+  [139]   # Akun Island Lava Tunnels (posjuego: la isla de Mewtwo, piso 3, tools/tuneles.rb; su fondo de combate, el de lava: work/gemini/gen_fondo_tuneles.sh)
   Name = Isla Akun: túneles de lava
   ShowArea = true
-  BattleBack = cueva
+  BattleBack = tuneles
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
