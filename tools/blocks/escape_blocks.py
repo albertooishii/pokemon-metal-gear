@@ -358,9 +358,9 @@ for lv, x0, x1 in PATH:                                                         
     top = curve(lv - 1, xx_px / A) * A + 3; bot = curve(lv, xx_px / A) * A - FACE_PX - 3   #   los extremos, redondeados)
     ends = np.minimum(xx_px - x0 * A, (x1 + 1) * A - xx_px)
     trod |= (yy_px > top) & (yy_px < bot) & (ends > 4) & ((ends > 12) | (np.abs(yy_px - (top + bot) / 2) < (bot - top) / 2 - (12 - ends) * 0.8))
-for x0, x1 in STAIRS_E:                                                         # (y bajo cada escalera, de lado a lado: las une)
-    ys_ = [y for x, y in E.stairs if x0 <= x <= x1 and (is_face(x, y) or level(x, y) < len(TIERS))]   # (sin entrar en la llanura)
-    trod[min(ys_) * A:(max(ys_) + 1) * A, x0 * A + 3:(x1 + 1) * A - 3] = True
+for k, (x0, x1) in enumerate(STAIRS_E):                                         # (y bajo cada escalera, de lado a lado y en el alto de su cara, como
+    ys_ = np.nonzero(face_k[k][:, x0 * A + 8])[0]                              #   la tallada (carved_stairs): las une; sin salirse a la cornisa)
+    trod[ys_.min():ys_.max() + 3, x0 * A + 3:(x1 + 1) * A - 3] = True
 soft_t = ndimage.gaussian_filter(trod.astype(float), 2.2) * (0.88 + 0.24 * rng(77).random((E.AH, E.AW)))
 k_ = (np.clip(soft_t, 0, 1) * 0.62 * ~faces)[..., None]
 E.G[:] = (E.G * (1 - k_) + np.array(hexc("#aebdd2")) * k_).astype(np.uint8)
