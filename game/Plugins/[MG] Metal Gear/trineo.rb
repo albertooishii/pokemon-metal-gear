@@ -204,8 +204,7 @@ module MGSled
     mk = ->(z, b = Bitmap.new(Graphics.width, Graphics.height)) { Sprite.new(vp).tap { |sp| sp.bitmap = b; sp.z = z } }
     @m7_floor, @m7_grooves, @m7_fog = mk.(M7_Z), mk.(M7_Z + 1), mk.(M7_Z + 2)   # (por encima de las baldosas y por debajo de la nieve
     @m7_sky = mk.(M7_SKY_Z, RPG::Cache.picture("modo7_cielo"))         #   que cae, que va a z 1000 en el mismo viewport); el cielo, encima
-    @m7_dawn = mk.(M7_SKY_Z, RPG::Cache.picture(pbResolveBitmap("Graphics/Pictures/modo7_alba") ? "modo7_alba" : "modo7_cielo"))   #   (y el del
-    #                                                                       amanecer, que lo va tapando; sin el, el de noche)
+    @m7_dawn = mk.(M7_SKY_Z, RPG::Cache.picture("modo7_alba"))          #   (y el del amanecer, que lo va tapando)
     #                                                                       de la bruma del viento (sus baldosas, tambien a 1000), m7_weather
     @m7_pines = []
     @trails.each { |sp, _| sp.visible = false }                         # (los surcos, ya en el suelo del modo 7)
