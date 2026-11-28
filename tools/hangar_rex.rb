@@ -272,7 +272,7 @@ def hangar_rex_events
       say "Snake: Octillizos..."
       say "Liquid: Fuimos cómplices de asesinato antes de nacer. Pero no fuimos los primeros: antes de copiar a un hombre, copiaron a un Pokémon."
       script "MGScene.send_out(28, 'Followers/MEWTWO', #{mt[0]}, #{mt[1]}, 6); Pokemon.play_cry(:MEWTWO)"; wait 20   # (saca a Mewtwo)
-      script 'MGFlash.open("flash_lore_bosque")'                          # (los recuerdos: nuestros mapas, tools/recuerdos_lore.py)
+      script 'MGFlash.open("flash_lore_bosque", light: true)'             # (los recuerdos: nuestros mapas, tools/recuerdos_lore.py)
       say "Liquid: Mew. El Pokémon del que vienen todos los demás. Lo atraparon en 1968, en un bosque de lagos del norte de Canadá."
       script 'MGFlash.open("flash_lore_ditto")'
       say "Liquid: Intentaron clonarlo y solo salieron masas rosas que copian lo que tienen delante: Ditto."

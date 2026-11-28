@@ -2,9 +2,9 @@
 # Pokemon Metal Gear: camara y recuerdos en las escenas.
 #   MGCam.look(x, y)  -> la camara se desliza hasta la casilla (sin pasarse del borde del mapa; free: true, si: lo de mas alla, el vacio);
 #   MGCam.back -> vuelve a Snake
-#   MGFlash.open("flash_rex_bajo") ... mensajes ... MGFlash.teal ... MGFlash.close   (open(pic, teal: true): verdoso desde el principio)
-#     Recuerdo a pantalla completa (Pictures/<nombre>.png, mas grande que la pantalla: la camara sube despacio), con el
-#     tono sepia lavado de MGS1; entra y sale con un fundido a blanco. MGFlash.teal lo pasa al tono verdoso.
+#   MGFlash.open("flash_rex_bajo") ... mensajes ... MGFlash.teal ... MGFlash.close   (open(pic, teal: true, light: true))
+#     Recuerdo a pantalla completa (Pictures/<nombre>.png con paneo vertical, o fotogramas animados en Pictures/clips/<nombre>/),
+#     con el tono sepia lavado de MGS1 (o SEPIA_LIGHT con light: true en mapas claros); entra y cambia con fundido a blanco.
 #   MGFlash.wash(true) ... MGFlash.wash(false)   -> ese mismo tono sepia lavado sobre el mapa (con su fundido)
 #   MGFlash.wake ... MGFlash.focus   -> del negro a la pantalla desenfocada en ese tono (quien recupera la consciencia), y a enfocar
 #   MGVision.open("mantis", x, y) ... mensajes ... MGVision.close
