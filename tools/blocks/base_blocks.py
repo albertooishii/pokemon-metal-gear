@@ -485,6 +485,8 @@ U_DOWN = [14, 28]                                                               
 U_CTRL = cells(13, 17, 30, 28)                                                  # la sala de control (sus muros de cristal incluidos)
 C_FLOOR = cells(14, 19, 29, 27)                                                 #   su suelo
 C_DOOR = [(13, 22), (13, 23)]                                                   #   y su puerta, en el muro izquierdo
+U_GLASS = cells(14, 17, 29, 18)                                                 # detras de la cristalera de arriba: se baja desde la pasarela hasta su pie,
+U_WALK |= U_GLASS                                                               #   visto a traves del cristal (como las paredes de cristal del B1: el autor)
 for k_, yy_ in enumerate(range(0, 2 * A)): R(0, yy_, UW * A, yy_ + 1, lerp("#262e33", "#121719", k_ / (2 * A - 1)))
 for xx in range(0, UW * A, 48): R(xx, 0, xx + 3, 2 * A, "#1c2327"); R(xx, 0, xx + 1, 2 * A, "#2f383e")
 for lx0, lx1 in LEGS:                                                           # las patas del andamiaje, que llegan arriba del todo
@@ -529,7 +531,8 @@ for lx in U_DOWN:
     for xx_ in (LX0_, LX1_ - 3): R(xx_, 5 * A + 6, xx_ + 3, 8 * A, "#7c8892"); R(xx_, 5 * A + 6, xx_ + 1, 8 * A, "#a3afb8")
     for yy_ in range(5 * A + 12, 8 * A, 7): R(LX0_ + 3, yy_, LX1_ - 3, yy_ + 2, "#9aa6b0")
     for k_, yy_ in enumerate(range(6 * A, 8 * A)): R(LX0_ - 2, yy_, LX1_ + 2, yy_ + 1, (11, 14, 18, int(255 * k_ / (2 * A - 1))))
-u_gaps = ({(x, 4, "s") for x in U_DOWN} | {(x, 16, "s") for x in range(13, 31)}   # (la cristalera de la sala, debajo: hace de
+u_gaps = ({(x, 4, "s") for x in U_DOWN} | {(13, 16, "s"), (30, 16, "s")} | {(x, 18, "s") for x in range(14, 30)}   # (la cristalera de la sala: hace de
+          | {(14, y, "w") for y in (17, 18)} | {(29, y, "e") for y in (17, 18)}                  #   barandilla, y los cristales de los lados;
           | {(12, y, "e") for _, y in C_DOOR} | {(12, y, "e") for y in (16, 17, 24, 25)}               #   barandilla; la puerta, desde el rellano, y el cristal de debajo;
           | {(17, 6, "e"), (17, 7, "e"), (26, 6, "w"), (26, 7, "w")})                                  #   y los bordes abiertos hacia la cabeza de REX)
 rail_outline(U2, U_METAL, u_gaps, lambda x, y: (x, y) in U_REX)
@@ -537,6 +540,8 @@ barandilla.cast(lambda: U2.obj, cmask(U2, U_METAL))
 flight_up(U2.R, 11 * A, 13 * A, 20 * A, 22 * A); U2.stairs |= U_STAIRS             # (la escalera: baja de la pasarela al rellano)
 floor_lights(U2, [(4 * A + 2, 8 * A, True), (37 * A + 2, 8 * A, True), (8 * A, 18 * A + 10, False), (34 * A, 18 * A + 10, False)])
 control_room(U2)
+U2.behind |= {(x, 17) for x, _ in U_GLASS}; U2.pri.update({(x, 18): 1 for x, _ in U_GLASS})   # (tras el cristal: la cristalera le tapa; en su
+#                                                                                 pie, prioridad 1, como glass_base de sotano.py)
 ugreen = green_light(U2, set())
 U_CROSS, U_RATION, U_AMMO, U_CHAFF = (21, 6), (7, 9), (6, 14), (35, 11)
 U_ARRIVE = {"r": (28, 4), "l": (14, 4)}
