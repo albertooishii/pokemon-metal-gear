@@ -160,32 +160,28 @@ def ground_shadow(F, ellipses):
     F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", sh.size, v) for v in (24, 34, 58)], sh.point(lambda v: v * 70 // 255))))
 
 
-def snow_ledge(F, x0, x1, y, rocky=False, A=16, seed=0):
-    """cornisa de nieve: un escalon de B/N que se baja saltando (F.ledges), en la fila y (columnas x0-x1). Arriba sigue la nieve del suelo, del
-    mismo tono y sin separacion (el autor), hasta su borde irregular; debajo, la cara del escalon en sombra (de nieve; rocky: con una veta de la
-    roca de MGS), que baja hasta el suelo de abajo, con su pie y su sombra pegada a el; en los extremos, el escalon se rebaja hasta fundirse
-    con la nieve"""
-    lerp = lambda c0, c1, f: tuple(int(a * (1 - f) + b * f) for a, b in zip(*(hexc(c) if isinstance(c, str) else c for c in (c0, c1))))
-    r = rng(seed + x0 * 7 + y * 13); ph = r.random() * 6
-    X0, X1 = x0 * A + 1, (x1 + 1) * A - 1
-    Yb = (y + 1) * A                                                             # (el pie: el suelo de abajo empieza en la fila de debajo)
-    for xx in range(X0, X1):
-        f = (xx - X0) / max(1, X1 - X0 - 1)
-        end = min(1.0, min(f, 1 - f) * 6) ** 0.6                                 # (los extremos, mas bajos: se funde con la nieve)
-        h = int(round((13 + 1.2 * np.sin(xx * 0.09 + ph) + 0.7 * np.sin(xx * 0.31 + ph * 2)) * end))   # (la cara: lo de encima, el suelo)
-        if h < 2: continue
-        top = Yb - h                                                              # (el canto de arriba)
-        band = Yb - h * 0.55 + 1.5 * np.sin(xx * 0.17 + ph)                       # (la veta de roca, a media cara)
-        for yy in range(top, Yb):
-            k = yy - top; g = k / max(1, h - 1)                                   # 0 el canto, 1 el pie
-            if k == 0: col = "#b9c5d7"                                             # (el borde: la nieve que se dobla hacia abajo)
-            else:
-                col = lerp("#a9b7cc", "#6f7f9c", g)                              # la cara, mas oscura hacia el pie
-                if (xx + int(3 * np.sin(yy * 0.7 + ph))) % 4 == 0: col = lerp(col, "#5f6f8c", 0.35)   # (sus vetas)
-                if rocky and abs(yy - band) < 2.2 + np.sin(xx * 0.5 + ph): col = lerp(col, "#4a5670", 0.75)   # (la roca)
-            if yy == Yb - 1: col = lerp(col, "#4b5872", 0.7)                     # su pie
-            F.obj.putpixel((xx, yy), col + (255,) if isinstance(col, tuple) else hexc(col) + (255,))
-        sh = 5 * end                                                             # su sombra en el suelo de abajo: pegada al pie, con la luz
-        for d in range(int(sh)):                                                 #   de arriba (mas corta en los extremos, como la cara)
-            if Yb + d < F.obj.height and F.obj.getpixel((xx, Yb + d))[3] == 0: F.obj.putpixel((xx, Yb + d), (24, 34, 58, int(80 * (1 - d / sh))))
+def snow_ledge(F, x0, x1, y, A=16):
+    """cornisa de nieve que se baja saltando (F.ledges), en la fila y (columnas x0-x1), como las de las rutas de Pokemon Anil (su Exterior1,
+    piezas 267, 273 y 268; su Ruta 1) en nieve: un labio fino al pie de la casilla, con el canto de la nieve de arriba (del tono del suelo: sin
+    separacion) y sus piquitos, la panza en sombra con la roca de MGS asomando y su sombra al suelo de abajo; asi se lee como el borde de lo
+    alto, no como algo puesto encima (el autor). Un pixel mas gruesa que la de Anil, con una curva cada dos casillas (el autor) y sus extremos
+    curvados hacia arriba hasta acabar en punta; columna a columna"""
+    X0, X1, Y0 = x0 * A + 2, (x1 + 1) * A - 2, y * A
+    for X in range(X0, X1):
+        e = min(X - X0, X1 - 1 - X)                                              # (a cuantos px de su extremo)
+        lift = (3, 3, 2, 1, 1, 0)[e] if e < 6 else 0                               # (el extremo, curvado hacia arriba poco a poco)
+        t = ((X - (x0 + 1) * A + 0.5) % (2 * A)) / (2 * A)                       # (la curva, una cada dos casillas: la panza baja hasta 2 px)
+        depth = int(round(2 * np.sin(np.pi * t) ** 1.2)) if e >= 8 else 0
+        h = (X * 7 + y * 3) % 23                                                  # (el azar fijo de sus detalles)
+        rows = ["#eef3f9", "#c4cfdf", "#a3b0c4", "#8290a8"] + ["#6f7d98"] * max(0, depth - 1) + (["#5c6a84"] if depth else [])
+        if e < 4: rows = (["#8290a8"], ["#c4cfdf", "#6f7d98"], ["#eef3f9", "#a3b0c4", "#6f7d98"], ["#eef3f9", "#c4cfdf", "#8290a8", "#5c6a84"])[e]   # (la
+        #                                                                         punta: pierde filas hasta acabar fina, con su claro arriba)
+        top = 9 - lift
+        if h % 7 == 0 and e > 3: F.obj.putpixel((X, Y0 + top - 1), hexc("#eef3f9") + (255,))   # (sus piquitos)
+        for k, c in enumerate(rows):
+            if k == len(rows) - 1 and depth and h % 6 == 0: c = "#3c4862"         # (la roca)
+            F.obj.putpixel((X, Y0 + top + k), hexc(c) + (255,))
+        bot = top + len(rows) - 1
+        for k, al in ((1, 120), (2, 55)):                                        # (su sombra: dos filas, mas clara la de abajo)
+            if Y0 + bot + k < F.obj.height and (k == 1 or depth): F.obj.putpixel((X, Y0 + bot + k), (24, 34, 58, al))
     F.ledges |= {(x, y) for x in range(x0, x1 + 1)}
