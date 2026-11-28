@@ -44,8 +44,9 @@ PATHS = (cells(BRIDGE[0], 31, BRIDGE[1], H - 1) | cells(BRIDGE[0], 17, BRIDGE[1]
 FOOT = cells(MX, TOP, W - MX - 1, TOP + 1)                                      # (el paso al pie del acantilado)
 GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6, 2.4, 9) | oval(47.5, 40.5, 3.0, 2.3, 10) | oval(55.8, 37.6, 2.9, 1.9, 12)   # (las del
 #                                                                                 claro, enteras sobre las ruinas)
-TERMA = (18, 38, 26, 42)                # la terma (casillas), en la que se mete Snake (cura poco a poco: MGHotSpring, fumarolas.rb); su
-SPRING_POOLS = [((TERMA[0] + TERMA[2] + 1) / 2, (TERMA[1] + TERMA[3] + 1) / 2, (TERMA[2] - TERMA[0] + 1) * A / 2, (TERMA[3] - TERMA[1] + 1) * A / 2)]   #   vapor
+SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios en px), en la que se mete Snake (cura poco a poco: MGHotSpring,
+#                                         fumarolas.rb): redondeada e irregular (el autor: los rios, rectos; la terma, como estaba)
+TERMA = (17, 37, 27, 43)                # (las casillas de su alrededor: las de su agua)
 REMANSO, ISLET = (57, RIVER - 5, 66, RIVER + 5), (60, RIVER - 1, 63, RIVER + 1)   # el remanso del rio y su islote (solo se llega surfeando)
 ROCKS = [(16, 38), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
 MOSS_ROCK = (16, 51)                                                    # la Roca Musgo (Leafeon): en su claro, con su corro de flores (el autor:
@@ -67,22 +68,26 @@ anil_cave(F.G, CAVE, TOP, BASALT)                                               
 # el agua (orilla.py: el agua animada del Muelle con su orilla, aqui de barro), como en Pokemon (Anil, B/N: el autor): por la cuadricula, en
 # tramos rectos de ancho fijo con las esquinas redondeadas: el arroyo de lo alto, que viene de fuera entre los arboles; la poza al pie de la
 # cascada y el arroyo que baja recto de ella al rio; el rio, recto de lado a lado, que a la derecha se abre en un remanso con su islote; y
-# la terma
+# la terma, como estaba (redondeada)
 inr = lambda c, r, m=0: r[0] - m <= c[0] <= r[2] + m and r[1] - m <= c[1] <= r[3] + m
 UPPER, POOL, STREAM = (FALL[0], 0, FALL[1], TOP - 4), (FALL[0] - 1, TOP, FALL[1] + 1, TOP + 2), (FALL[0] + 1, TOP + 3, FALL[1] - 1, RIVER - 2)
-wet_px = pond(AW, AH, [UPPER, POOL, STREAM, (-1, RIVER - 1, W, RIVER + 1), REMANSO, TERMA]) & ~pond(AW, AH, [ISLET], 8)
+wet_px = pond(AW, AH, [UPPER, POOL, STREAM, (-1, RIVER - 1, W, RIVER + 1), REMANSO]) & ~pond(AW, AH, [ISLET], 8)
+yy, xx = np.mgrid[0:AH, 0:AW]
+for cx, cy, rx, ry in SPRING_POOLS:                                           # la terma
+    th = np.arctan2((yy - cy * A) / ry, (xx - cx * A) / rx)                     # (redondeada pero irregular: su radio cambia con el angulo)
+    wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 < (1 + 0.07 * np.sin(3 * th + 1.3) + 0.04 * np.sin(5 * th + 0.4)) ** 2
 GROUND = F.tiled(lawn(muted=True))
 # el agua de B/N del kit, en los azules de MGS (orilla.mgs_water): el rio y los arroyos, con su corriente (hacia el este y hacia el sur: se ve
 # correr); la poza y las termas, la del mar
 SEA_T, _, CUR_E, CUR_S = mgs_water()
 def water_tile(c):
-    if inr(c, TERMA, 1) or inr(c, POOL, 1) or inr(c, REMANSO, 1): return SEA_T   # (la terma, la poza y el remanso: quietos)
+    if inr(c, TERMA) or inr(c, POOL, 1) or inr(c, REMANSO, 1): return SEA_T   # (la terma, la poza y el remanso: quietos)
     if c[1] < RIVER - 2: return CUR_S                                         # (los arroyos, bajando)
     return CUR_E                                                              # (el rio)
 WATER = water(F, wet_px, GROUND, wet=lambda t: t * [0.58, 0.55, 0.5] + [16, 12, 8], tile=water_tile, tag=7)   # (lo mojado de la orilla: barro)
 # las termas se pisan: el agua del mar, aparte y sin bloquear (Puddle: Snake se mete, con el agua por el pecho; MGHotSpring)
 HOT = kit_water("Sea without shore", "Terma MGS")
-SPRING_WATER = {c for c in WATER if inr(c, TERMA, 1)}
+SPRING_WATER = {c for c in WATER if inr(c, TERMA)}
 F.autos.update({c: (HOT, (0, 0, 16)) for c in SPRING_WATER}); WATER -= SPRING_WATER
 # la cascada: la de cueva de Anil, animada, por encima de la cara del acantilado (por sus huecos, la roca de detras)
 ANIL = "referencias/anil/Pokemon Anil v4.14/Graphics/Autotiles/"
