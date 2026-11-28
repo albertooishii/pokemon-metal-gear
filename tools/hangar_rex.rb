@@ -41,11 +41,12 @@ def hangar_rex_events
   #                                                                    desactiva al llegar a Meryl, sin limite de tiempo)
   suit = 30                                                          # su traje, abajo (Liquid se lo quito: en el maletin de su equipo)
   sx, sy = 22, 21
-  land = [17, 18]                                                    # donde caen al bajar de REX
+  land = [18, 18]                                                    # donde caen al bajar de REX (en la columna de la derecha de Mew: no le atraviesan)
   # bajan de REX (MGS1, cap. 26, el guion en castellano, resumido): Snake salta y Meryl, detras, a sus brazos; empieza a temblar todo. Snake
   # tiene frio: el jugador va a por su traje (el maletin de su equipo, abierto desde abajo: ev[suit]); al ponerselo, Meryl va a la salida a
   # abrigarse y vuelve a por el; y ya va con el
   down = proc do |with_meryl|
+    move -1, [:through_on, :right, :through_off, :turn_down]         # (un paso a la derecha: salta por la columna de al lado de Mew, sin atravesarle)
     script "MGRex.leap($game_player, #{land[0]}, #{land[1]}, top: true, speed: 4); $game_player.instance_variable_set(:@always_on_top, false); $game_player.through = false"
     script "$game_player.turn_down; e = $game_map.events[25]; e.y_offset = 0; MGRex.leap(e, #{land[0]}, #{land[1]}, top: true, speed: 4); MGRex.carry(e, true)" if with_meryl   # (salta a sus
     #                                                                   brazos: tumbada, con la cabeza a la izquierda; MGS1)
