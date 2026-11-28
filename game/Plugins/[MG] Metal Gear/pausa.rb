@@ -1570,12 +1570,18 @@ module MGFulton
      "Campbell: Cuando quiera ir a otra zona de la isla, llámeme y elija «Pedir recogida». Le dejaremos en cualquier zona por la que ya haya pasado.",
      "Snake: ¿Un globo? Espero que aguante mi peso...",
      "Campbell: Aguanta hasta un tanque, Snake. Suerte."].each { |l| pbMessage(_INTL(l)) }
-    (if $game_switches[198]                                              # (y Otacon, en su laboratorio: tools/lab_events.rb, el posjuego)
-       ["Campbell: Por cierto, el Dr. Emmerich ha vuelto a su laboratorio, en el B2 del almacén, a por sus cosas. Dice que quiere enseñarle algo."]
-     else
+    (if $game_switches[198]                                              # (y Otacon, en su laboratorio: tools/lab_events.rb, el posjuego;
+       ["Campbell: Por cierto, el Dr. Emmerich ha vuelto a su laboratorio, en el B2 del almacén, a por sus cosas. Quiere hablar con usted."]   #   y se mete
+     else                                                                                                                                     #   en la llamada)
        ["Campbell: Y otra cosa: el Dr. Emmerich sigue en su laboratorio, en el B2 del almacén. Le prometí que le sacaríamos de ahí...",
-        "Snake: Déjelo en mis manos, Coronel."]
+        "Snake: Déjelo en mis manos, Coronel.", "Campbell: Le paso con él."]
      end).each { |l| pbMessage(_INTL(l)) }
+    MGCodec.open(:otacon, "141.12")
+    ($game_switches[198] ?
+      ["Otacon: ¡Snake! Estoy en mi laboratorio, recogiendo mis cosas. Ahora que todo está a salvo, he vuelto a por ellas.",
+       "Otacon: Y a terminar algo que dejé a medias... Pásate cuando puedas: quiero enseñártelo.", "Snake: Allí estaré, Otacon."] :
+      ["Otacon: ¡Snake! ¿Me oyes? ¡Sigo aquí, en mi laboratorio! Creía que se habían olvidado de mí...",
+       "Otacon: Ven a por mí cuando puedas. Mientras te espero... he estado trabajando en algo. Te gustará.", "Snake: Aguanta, Otacon. Voy para allá."]).each { |l| pbMessage(_INTL(l)) }
     MGCodec.close
   end
 end
