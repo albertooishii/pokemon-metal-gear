@@ -10,7 +10,7 @@ module MGCard
   BOSSES = [["OCELOT", "OCELOT", 130, 131], ["NINJA", "NINJA", 157, 169], ["MANTIS", "MANTIS", 174, 172], ["WOLF", "WOLF", 186, 230],
             ["RAVEN", "RAVEN", 133, 236], ["LIQUID", "LIQUID", 220, 262]]
   # (Wolf: se la ve en su pasarela del Pasillo, en el duelo, y se la vence en el campo nevado: MGWolfHunt::SW_DONE; Raven: se le ve en el tanque y se le
-  # vence en el almacen: SW_RAVEN_DONE de almacen_raven_events.rb; Liquid: tras su minijuego, el rapel bajo el Hind: MGRappel::SW_DONE)
+  # vence en el almacen: SW_RAVEN_DONE de almacen_raven_events.rb; Liquid: se le ve tras el rapel bajo el Hind, MGRappel::SW_DONE, y se le vence sobre REX, SW_LIQUID_DONE de hangar_rex.rb)
   BASE, SHADOW = Color.new(232, 244, 240), Color.new(30, 60, 56)
   ROW_Y = [86, 112, 144, 226, 258, 288]                                # centro de cada dato en la tarjeta (sus franjas: 100-124,
                                                                        #   132-156 y el recuadro de abajo, 242-302)
