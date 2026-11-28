@@ -135,8 +135,12 @@ module MGRex
   EDGE = 24                                                              # (px que retrocede hasta el borde)
   def liquid_hit(id)
     e = $game_map.events[id]; e.through = true; e.walk_anime = false; e.instance_variable_set(:@pattern, 0); e.turn_right   # (de cara a Snake)
-    pbSEPlay("Cries/MEW"); pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(255, 210, 240, 150), 8); $game_screen.start_shake(4, 16, 8)
-    MGLab.tween(0.25) { |k| e.x_offset = -(EDGE * (1 - ((1 - k)**2))).round }
+    m = $game_map.events[MEW]; m&.turn_left
+    pbSEPlay("Cries/MEW"); MGLab.tween(0.18) { |k| m.x_offset = -(28 * k * k).round } if m   # (Mew se lanza hacia el...)
+    pbSEPlay("Battle damage super"); $game_screen.start_flash(Color.new(255, 210, 240, 150), 8); $game_screen.start_shake(4, 16, 8)
+    MGLab.tween(0.25) do |k|                                             # (...le golpea y vuelve a su sitio mientras Liquid sale despedido)
+      e.x_offset = -(EDGE * (1 - ((1 - k)**2))).round; m.x_offset = -(28 * (1 - k)).round if m
+    end
     MGLab.tween(0.7) { |k| e.x_offset = -EDGE + (2 * Math.sin(k * Math::PI * 5)).round }   # (se tambalea en el borde)
   end
   def liquid_fall(id, x, y)
@@ -304,6 +308,7 @@ module MGRex
   # el combate final (el autor): 1 contra 1, el Mew que libero Snake en el laboratorio contra el Mewtwo de Liquid. Snake no tiene a los
   # suyos (Liquid le ha requisado el equipo, MGGear: los recupera con su traje). Vencido, Mewtwo se va volando (mewtwo_flee);
   # Mew se queda (mew: se une al equipo al recuperar el traje, tools/hangar_rex.rb)
+  MEW = 15                                                               # (Mew, junto a Snake en la cabeza de REX: tools/hangar_rex.rb)
   MEWTWO = 28                                                            # (el Mewtwo de Liquid en el hangar: tools/hangar_rex.rb)
   def mew = (@mew ||= Pokemon.new(:MEW, 50).tap { |m| %i[PSYCHIC AURASPHERE SHADOWBALL DAZZLINGGLEAM].each { |mv| m.learn_move(mv) }; m.calc_stats })
   def liquid_battle                                                      # (true si se gana, como TrainerBattle.start)
