@@ -76,7 +76,7 @@ def block(x0, y0, x1, y1, rise_rows=0):
     F.high |= cells(x0, y0 - rise_rows, x1, y0 - 1) if rise_rows else set()
 
 # lomas: cornisas de nieve, escalones que se bajan saltando (nieve.snow_ledge, las de la isla Akun), con su sombra debajo
-for dr in DRIFTS: snow_ledge(F, *dr, rocky=True)           # (la B, con su veta de roca: el autor)
+for dr in DRIFTS: snow_ledge(F, *dr)
 
 # rocas del kit Essentials-BW (Outdoor_winter: la roca gris de montana con su base de escarcha, y la pequena), en sus pixeles
 # reales; las rocas grandes del plano son un roquedal de varias, las de atras primero; las pequenas adornan lo alto

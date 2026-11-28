@@ -82,8 +82,7 @@ for y in sorted({y for _, y in cells_of("L")}):
     for x in xs[1:] + [None]:
         if x is not None and x == run[-1] + 1: run.append(x); continue
         LEDGES.append((run[0], run[-1], y)); run = [x]
-ROCKY = True                                                                     # (la B, con su veta de roca: el autor)
-for dr in LEDGES: snow_ledge(F, *dr, rocky=ROCKY)
+for dr in LEDGES: snow_ledge(F, *dr)
 
 # =============================== EL CAMPAMENTO DE AVANZADA ===============================
 TENTS = []
