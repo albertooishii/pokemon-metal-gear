@@ -797,6 +797,12 @@ BattleBack = campo
 Weather = MGColdSnow,100
 MapPosition = 0,12,4
 #-------------------------------
+[137]   # Akun Island Coast (posjuego: la isla de Mewtwo, piso 1, tools/costa.rb; su fondo de combate propio, por hacer: de momento, el del Muelle)
+Name = Isla Akun: costa
+Outdoor = true
+ShowArea = true
+BattleBack = dock
+#-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
 Outdoor = false

@@ -410,6 +410,12 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   BattleBack = campo
   Weather = MGColdSnow,100
   MapPosition = 0,12,4
+  #-------------------------------
+  [137]   # Akun Island Coast (posjuego: la isla de Mewtwo, piso 1, tools/costa.rb; su fondo de combate propio, por hacer: de momento, el del Muelle)
+  Name = Isla Akun: costa
+  Outdoor = true
+  ShowArea = true
+  BattleBack = dock
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
@@ -968,6 +974,10 @@ MG_STAGES[109] = MG_STAGES[108]
 MG_STAGES[118] = ["Cave,10", [[60, :MURKROW, 36, 38], [30, :CORVISQUIRE, 36, 38], [10, :HONCHKROW, 39, 39]],
                   { 8 => [[20, :ROOKIDEE, 36, 38]] }, [[50, :HONCHKROW], [50, :CORVIKNIGHT]]]
 MG_STAGES[120] = MG_STAGES[118]
+# la costa de la isla Akun (posjuego, isla de Mewtwo: tools/costa.rb): solo en el posjuego, los de costa y volcan (el autor), de los que ya salen
+# en el posjuego
+MG_STAGES[137] = ["Land,21", [], {}, [[15, :PELIPPER], [12, :KINGLER], [12, :BARBARACLE], [10, :CRAMORANT], [10, :CAMERUPT], [10, :COALOSSAL],
+                                      [8, :DREDNAW], [8, :GOLEM], [6, :WUGTRIO], [5, :LAPRAS], [4, :CARRACOSTA]]]
 # y el reparto de todos los demas Pokemon (sin legendarios, singulares, ultraentes ni paradojas: el autor), por tipo en la zona que les pega,
 # tras los jefes y en el posjuego: tools/salvajes_reparto.py -> tools/salvajes_reparto.json (y docs/salvajes.md, para revisarlo)
 require "json"
