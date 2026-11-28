@@ -1,0 +1,42 @@
+"""El agua con su orilla de B/N (la de la costa de la isla Akun; tambien el rio, el arroyo y las termas del bosque): water(F, wet_px, ground)
+pone el autotile animado (el agua del Muelle) en las casillas que moja wet_px (la mascara del agua, en px: curvas, sin dientes de casilla)
+y encima, en la capa de objetos, la orilla en escalones y ondulada: el suelo sigue unos px dentro de las casillas de agua (tapa su borde de
+autotile), luego el suelo mojado, la espuma y el agua clara de lo poco hondo, que deja ver el agua de debajo; lo hondo, mas oscuro. En las
+casillas de suelo, lo mismo pero en el suelo (lo mojado). Devuelve las casillas de agua."""
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+from sotano import A, cells, hexc
+from nieve import periodic
+
+def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc")):
+    W, H, AW, AH = F.W, F.H, F.AW, F.AH
+    def cmask(cs):
+        m = np.zeros((AH, AW), bool)
+        for x, y in cs: m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
+        return m
+    cover = wet_px.reshape(H, A, W, A).mean((1, 3))
+    SEA = {(x, y) for x in range(W) for y in range(H) if cover[y, x] > 0.15}     # las casillas de agua: las que moja (asi la de suelo, seca)
+    F.autos.update({c: (autotile, (15, 0, 16)) for c in SEA})
+    land_c = cmask(set(cells(0, 0, W - 1, H - 1)) - SEA)
+    wob = np.tile(periodic(128, 61, ((5, 1.0), (2, 0.3))), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
+    wob2 = np.tile(periodic(128, 62, ((7, 1.0),)), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
+    land = ~wet_px | land_c | (ndimage.distance_transform_edt(~land_c) <= 3)    # (siempre 3 px de suelo: el borde del autotile, tapado)
+    land = ndimage.binary_opening(land, np.ones((3, 3), bool)) | land_c | (ndimage.distance_transform_edt(~land_c) <= 3)
+    d_sea = ndimage.distance_transform_edt(~land); d_land = ndimage.distance_transform_edt(land)
+    d2 = d_sea + wob2 * 10
+    over = np.zeros((AH, AW, 4), np.uint8)
+    def band(m, c, a=255): over[m] = (*hexc(c), a)
+    over[land & ~land_c] = np.dstack([ground, np.full((AH, AW), 255, np.uint8)])[land & ~land_c]
+    wm = land & (d_land <= 5 + wob * 6)
+    wet_c = wet(ground).clip(0, 255).astype(np.uint8)
+    over[wm & ~land_c, :3] = wet_c[wm & ~land_c]; F.G[wm & land_c] = wet_c[wm & land_c]
+    sea = ~land
+    band(sea & (d_sea <= 3), foam[0]); band(sea & (d_sea > 3) & (d_sea <= 4), foam[1])   # la espuma
+    band(sea & (d_sea > 4) & (d2 <= 12), "#97c6c8", 190)                          # lo poco hondo, en escalones
+    band(sea & (d2 > 12) & (d2 <= 22), "#86bec2", 120)
+    band(sea & (d2 > 22) & (d2 <= 34), "#7db6bb", 60)
+    band(sea & (d2 > 56) & (d2 <= 84), "#0e2a36", 70)                             # lo hondo
+    band(sea & (d2 > 84), "#0c2430", 110)
+    F.obj.alpha_composite(Image.fromarray(np.where(cmask(SEA)[..., None], over, 0).astype(np.uint8), "RGBA"))
+    return SEA

@@ -24,8 +24,10 @@ from acantilado import anil_band, anil_cave, carved_stairs, grass_lip
 from nieve import periodic, ramp, tall_grass
 from paintlib import dither_levels, rng
 from bw_cave import desat
+from bosque import mute, lawn, tree_pieces
 from carpa import med_tent
 from foso_metal import compose
+from orilla import water
 
 W, H = 72, 38
 # =============================== PLANO ===============================
@@ -68,12 +70,7 @@ def cmask(cs):
 # arena volcanica, como la nieve de nieve.py: ruido suave a escalones (dither), con granos claros y oscuros; se repite cada 128 px
 SAND = ramp("#4a4643", "#524e4a", "#5b5752", "#64605a")[dither_levels(0.2 + periodic(256, 51, ((26, 1.0), (5, 0.3))) * 0.6, 4, 0.35)].copy()
 _sp = rng(52).random((256, 256)); SAND[_sp > 0.985] = hexc("#7a746d"); SAND[_sp > 0.996] = hexc("#9a9389"); SAND[_sp < 0.012] = hexc("#35322f")
-LEAF = np.asarray(Image.open("referencias/anil/Pokemon Anil v4.14/Graphics/Tilesets/ExteriorBosqueCeleste.png").convert("RGBA"))[::2, ::2]
-def mute(a, k=0.5, mul=(0.9, 0.92, 0.86)):                                      # (los verdes de B/N, en los apagados de MGS)
-    a = np.array(a, float); g_ = a[..., :3].mean(2, keepdims=True)
-    a[..., :3] = ((a[..., :3] * (1 - k) + g_ * k) * mul).clip(0, 255); return a.astype(np.uint8)
-def leaf(x, y, w, h): return mute(desat(LEAF[y:y + h, x:x + w]))               # (la hoja de bosque de Anil, a sus pixeles de arte)
-LAWN = leaf(0, 0, 64, 64)[..., :3]
+LAWN = lawn(muted=True)
 up = yy < (TIER2 - 1) * A                                                       # lo alto, de hierba (por debajo del pie de la cara, arena)
 F.G[:] = F.tiled(SAND); F.G[up] = F.tiled(LAWN)[up]
 
@@ -105,36 +102,11 @@ curve = np.maximum(curve, TIER2 * A + 2)
 wet_px = yy >= curve[None, :]
 for cx, cy, rx, ry in POOL_BLOBS:
     wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 5.0) * np.cos(yy / 4.0) * 0.12 < 1
-cover = wet_px.reshape(H, A, W, A).mean((1, 3))
-SEA = {(x, y) for x in range(W) for y in range(H) if cover[y, x] > 0.15}         # las casillas de agua: las que moja (asi la de arena, seca:
-#                                                                                 la orilla es la curva, sin dientes de casilla)
-F.autos = {c: (WATER, (15, 0, 16)) for c in SEA}
-land_c = cmask(set(cells(0, 0, W - 1, H - 1)) - SEA)
-wob = np.tile(periodic(128, 61, ((5, 1.0), (2, 0.3))), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
-wob2 = np.tile(periodic(128, 62, ((7, 1.0),)), (AH // 128 + 1, AW // 128 + 1))[:AH, :AW] - 0.5
-land = ~wet_px | land_c | (ndimage.distance_transform_edt(~land_c) <= 3)        # (siempre 3 px de arena: el borde del autotile, tapado)
-land = ndimage.binary_opening(land, np.ones((3, 3), bool)) | land_c | (ndimage.distance_transform_edt(~land_c) <= 3)
-d_sea = ndimage.distance_transform_edt(~land); d_land = ndimage.distance_transform_edt(land)
-d2 = d_sea + wob2 * 10
-over = np.zeros((AH, AW, 4), np.uint8)
-def band(m, c, a=255): over[m] = (*hexc(c), a)
-sand_t = F.tiled(SAND)
-over[land & ~land_c] = np.dstack([sand_t, np.full((AH, AW), 255, np.uint8)])[land & ~land_c]
-wet = land & (d_land <= 5 + wob * 6)
-wet_c = (sand_t * [0.74, 0.76, 0.8] + [0, 3, 8]).clip(0, 255).astype(np.uint8)
-over[wet & ~land_c, :3] = wet_c[wet & ~land_c]; F.G[wet & land_c] = wet_c[wet & land_c]
-sea = ~land
-band(sea & (d_sea <= 3), "#cfdedb"); band(sea & (d_sea > 3) & (d_sea <= 4), "#a6cccc")   # la espuma
-band(sea & (d_sea > 4) & (d2 <= 12), "#97c6c8", 190)                              # lo poco hondo, en escalones
-band(sea & (d2 > 12) & (d2 <= 22), "#86bec2", 120)
-band(sea & (d2 > 22) & (d2 <= 34), "#7db6bb", 60)
-band(sea & (d2 > 56) & (d2 <= 84), "#0e2a36", 70)                                 # lo hondo
-band(sea & (d2 > 84), "#0c2430", 110)
+SEA = water(F, wet_px, F.tiled(SAND), WATER)                                   # el agua del Muelle con su orilla de arena (orilla.py)
 seam = cmask(SEA)
-F.obj.alpha_composite(Image.fromarray(np.where(seam[..., None], over, 0).astype(np.uint8), "RGBA"))
 
 # =============================== ARRIBA: los arboles del bosque ===============================
-ROUND, PINE = leaf(64, 660, 32, 60), leaf(96, 660, 32, 60)                       # (el redondo y el abeto sueltos de la hoja)
+ROUND, PINE = tree_pieces(muted=True)                                            # (el redondo y el abeto sueltos de la hoja)
 r = rng(1972)
 side = lambda x: x < MX or x + 1 >= W - MX                                       # (en los lados)
 TREES = [(x, y) for y in (0, 2, 4) for x in range(-1 + (y // 2) % 2, W, 2)] + \

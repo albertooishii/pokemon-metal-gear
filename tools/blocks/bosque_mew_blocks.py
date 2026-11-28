@@ -12,10 +12,7 @@ import numpy as np
 from PIL import Image
 from sotano import Floor, A, OUT, cells
 from paintlib import rng
-from bw_cave import desat
-
-SHEET = np.asarray(Image.open("referencias/anil/Pokemon Anil v4.14/Graphics/Tilesets/ExteriorBosqueCeleste.png").convert("RGBA"))[::2, ::2]   # (a x2: a sus pixeles de arte)
-def cut(x, y, w, h): return desat(SHEET[y:y + h, x:x + w])               # (px de arte de la hoja)
+from bosque import cut, lawn, lake, trees
 
 W, H = 30, 22
 F = Floor(W, H)
@@ -30,23 +27,8 @@ TREES = [(x, y) for y in range(0, H + 2, 2) for x in range(-1 + (y // 2) % 2, W,
          if not any((x + i, y + j) in CLEAR | LAKE | POND for i in (0, 1) for j in (0, 1))]
 
 # =============================== SUELO ===============================
-F.paint(cells(0, 0, W - 1, H - 1), cut(0, 0, 64, 64)[..., :3])                # la hierba (su dibujo de 4x4)
-def blob(cs, base, inner):                                               # una mancha con orilla, por cuartos, como un autotile: base, el 3x3
-    q = A // 2                                                           #   (esquinas, bordes y el centro); inner, las cuatro esquinas de dentro
-    for x, y in cs:
-        for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-            dx, dy = (qx * 2 - 1), (qy * 2 - 1)
-            h_, v_, d_ = (x + dx, y) in cs, (x, y + dy) in cs, (x + dx, y + dy) in cs
-            if h_ and v_ and not d_: t = inner(qx, qy)
-            else: t = base(1 if h_ else 2 * qx, 1 if v_ else 2 * qy)
-            src = t[qy * q:(qy + 1) * q, qx * q:(qx + 1) * q, :3].astype(int)
-            r_, g_, b_ = src[..., 0], src[..., 1], src[..., 2]
-            lawn = (g_ > r_ + 12) & (g_ > b_ + 12) & (src.mean(2) > 110)                # (la hierba clara de la pieza: se deja la del suelo, que
-            reg = F.G[y * A + qy * q:y * A + (qy + 1) * q, x * A + qx * q:x * A + (qx + 1) * q]   #   no case con su dibujo; las matas oscuras, si)
-            reg[~lawn] = src[~lawn]
-lake_base = lambda c, r: cut(c * A, 288 + r * A, A, A)                   # (el lago de la hoja: 3x3 desde (0, 288))
-lake_in = lambda qx, qy: cut(48 + qx * A, 288 + qy * A, A, A)           # (sus esquinas de dentro: 2x2 desde (48, 288))
-blob(LAKE, lake_base, lake_in); blob(POND, lake_base, lake_in)
+F.paint(cells(0, 0, W - 1, H - 1), lawn())                              # la hierba (su dibujo de 4x4)
+lake(F, LAKE); lake(F, POND)                                             # el lago grande y la charca, con su orilla
 r = rng(1968)
 def decal(t, x, y):                                                      # una pieza con transparencia sobre el suelo (casilla x, y)
     m = t[..., 3:4] / 255.0; reg = F.G[y * A:(y + 1) * A, x * A:(x + 1) * A]; reg[:] = (t[..., :3] * m + reg * (1 - m)).astype(np.uint8)
@@ -56,22 +38,10 @@ for x, y in [(6, 8), (7, 8), (6, 9), (11, 6), (12, 6), (13, 14), (14, 14), (13, 
 
 from nieve import tall_grass                                              # la hierba alta: la del Canon (el kit B/N), en su version de verano
 F.grass = tall_grass(cells(13, 7, 15, 8) | cells(4, 13, 5, 14) | cells(9, 15, 10, 16) | cells(23, 15, 25, 16),   # (manchas de 2x2 o mas: la
-                     "referencias/essentials_bw/repo/Graphics/Tilesets/Outdoor_summer.png", desat)   #   pieza es de 3x3)
+                     "referencias/essentials_bw/repo/Graphics/Tilesets/Outdoor_summer.png", __import__("bw_cave").desat)   #   pieza es de 3x3)
 
 # =============================== ARBOLES ===============================
-ROUND, PINE = cut(64, 660, 32, 60), cut(96, 660, 32, 60)                 # (el redondo y el abeto sueltos de la hoja, con su pie de hierba)
-obj = np.array(F.obj)
-for x, y in TREES:                                                       # de arriba abajo: cada fila tapa el pie de la de detras
-    t = ROUND if r.random() < 0.55 else PINE
-    X, Y = x * A, (y + 2) * A - t.shape[0]                               # (el pie, en la fila y+1)
-    sx0, sy0 = max(0, -X), max(0, -Y); ex, ey = min(t.shape[1], F.AW - X), min(t.shape[0], F.AH - Y)
-    if ex <= sx0 or ey <= sy0: continue
-    src = t[sy0:ey, sx0:ex].astype(float); al = src[..., 3:4] / 255.0
-    reg = obj[Y + sy0:Y + ey, X + sx0:X + ex].astype(float)
-    reg[..., :3] = src[..., :3] * al + reg[..., :3] * (1 - al); reg[..., 3:] = np.maximum(reg[..., 3:], src[..., 3:])
-    obj[Y + sy0:Y + ey, X + sx0:X + ex] = reg.astype(np.uint8)
-    F.blocked |= {(x + i, y + 1) for i in (0, 1)} | {(x + i, y) for i in (0, 1)}
-F.obj = Image.fromarray(obj)
+trees(F, TREES, r)                                                       # (el redondo y el abeto sueltos de la hoja)
 # lo de los arboles que cae sobre el claro (sus copas) tapa a quien pasa por detras
 for x, y in CLEAR:
     if np.asarray(F.obj)[y * A:(y + 1) * A, x * A:(x + 1) * A, 3].any(): F.high.add((x, y))

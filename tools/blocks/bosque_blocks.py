@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""El bosque templado de la isla Akun (posjuego, isla de Mewtwo, piso 2 de 5; docs/isla_mewtwo.md, boceto aprobado
+work/planos/isla_mewtwo_plano.py, version 2: 60x52 de lo que se pisa; con los margenes de decorado de los mapas de Pokemon, 76x64). De arriba
+abajo: el bosque de lo alto sobre un acantilado de basalto (acantilado.anil_band, con la boca de los tuneles de lava: anil_cave), la cascada
+que baja por el a una poza y el arroyo que va al rio tibio, que cruza el mapa (sale por los dos lados), con su puente de madera; el sendero
+que sube de la costa hasta los tuneles, las aguas termales (pozas entre rocas), el claro, tres zonas de hierba alta (salvajes) y el sitio de
+las ruinas antiguas (arte nuevo, por aprobar). Todo lo demas, bosque (bosque.py: las piezas de la vision de Mew, apagadas como en la costa).
+Salida en work/blocks/: tileset, bosque_blocks.json, bosque_points.json y la vista previa (work/capturas/bosque_mapa.png).
+Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/bosque_blocks.py"""
+import sys, json
+sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
+import numpy as np
+from PIL import Image
+from sotano import Floor, A, cells, OUT, hexc
+from acantilado import anil_band, anil_cave, grass_lip
+from nieve import tall_grass
+from paintlib import rng
+from bw_cave import desat
+from bosque import mute, cut, lawn, trees
+from orilla import water
+
+W, H = 76, 64
+MX, MY = 8, 6                                                                   # (el decorado de los lados y de arriba, que no se pisa)
+# =============================== PLANO (el boceto, desplazado por los margenes) ===============================
+TOP = 10                                                                        # el acantilado de arriba: su cara, filas 7-9; lo bajo, desde la 10
+CAVE = 48                                                                       # la boca de los tuneles (4 columnas desde la 48), en su cara
+FALL = (10, 13)                                                                 # la cascada (columnas) y, debajo, su poza y el arroyo hasta el rio
+RIVER = 29                                                                      # el rio tibio (su fila de en medio), de lado a lado, serpenteando
+BRIDGE = (36, 39)                                                               # el puente (columnas): el sendero
+def oval(cx, cy, rx, ry, seed):                                                 # (una zona redondeada, algo irregular: casillas)
+    g = np.random.default_rng(seed).random(8)
+    return {(x, y) for x in range(int(cx - rx - 2), int(cx + rx + 3)) for y in range(int(cy - ry - 2), int(cy + ry + 3))
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + 0.18 * np.sin(np.arctan2(y - cy, x - cx) * 3 + g[0] * 6)}
+Z1, Z2, Z3 = oval(22, 15, 7.5, 5.2, 1), oval(60, 17, 5.8, 6.8, 2), oval(29, 52, 6.5, 4.2, 3)   # las zonas de hierba alta
+CLEARING, SPRINGS, RUINS_Z = oval(52, 41, 9.5, 6.5, 4), oval(22, 40, 7.5, 5.5, 5), oval(60, 52, 6.8, 4.6, 6)
+PATHS = (cells(BRIDGE[0], 31, BRIDGE[1], H - 1) | cells(BRIDGE[0], 17, BRIDGE[1], 27)  # el sendero: de la costa (abajo) al puente y de
+         | cells(28, 15, 50, 16) | cells(39, 14, 50, 17) | cells(CAVE, TOP, CAVE + 4, 13)   #   el a la boca de los tuneles
+         | cells(51, 14, 56, 16) | cells(22, 33, 24, 35) | cells(40, 38, 43, 40) | cells(34, 50, 35, 52) | cells(57, 47, 59, 48))   # y los que llevan a cada zona
+FOOT = cells(MX, TOP, W - MX - 1, TOP + 1)                                      # (el paso al pie del acantilado)
+GRASS = oval(22, 15, 5.5, 3.4, 7) | oval(60, 17, 3.8, 4.8, 8) | oval(29, 52, 4.6, 2.4, 9) | oval(48, 41, 3.2, 2.4, 10) | oval(56, 43, 3.0, 2.2, 11)
+ROCKS = [(16, 38), (19, 44), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
+FLOWERS = [(45, 37), (46, 37), (52, 36), (59, 39), (45, 44), (46, 45), (55, 47), (60, 44), (25, 51), (17, 15), (64, 13), (27, 12)]
+PTS = {"exit_costa": [(37, H - 1), (38, H - 1)], "tunnel": [(CAVE + 1, TOP - 1), (CAVE + 2, TOP - 1)], "arrive": (37, H - 2),
+       "item": (16, 40), "soldiers": [(39, 34), (54, 15), (28, 17)], "ruins": [60, 52], "wild": [(22, 15), (60, 17), (29, 52), (48, 41)]}
+
+F = Floor(W, H); R, C = F.R, F.C
+AW, AH = F.AW, F.AH
+
+# =============================== SUELO, EL ACANTILADO Y EL AGUA ===============================
+F.paint(cells(0, 0, W - 1, H - 1), lawn(muted=True))
+BASALT = ("#262327", "#3a3638", "#544e4c", "#746c66", "#9a9188")
+RIMS = np.zeros((AH, AW), bool)
+fall_cols = set(range(FALL[0], FALL[1] + 1))
+faces = anil_band(F.G, TOP, BASALT, seed=930, rim=lambda x, y: x not in fall_cols, rims=RIMS)
+grass_lip(F.G, RIMS, F.tiled(lawn(muted=True)), "#%02x%02x%02x" % tuple(np.percentile(lawn(muted=True).reshape(-1, 3), 4, 0).astype(int)), seed=931)
+anil_cave(F.G, CAVE, TOP, BASALT)                                               # la boca de los tuneles de lava
+# el agua (orilla.py: el agua animada del Muelle con su orilla, aqui de barro): el arroyo de lo alto, que viene de fuera entre los arboles;
+# la poza al pie de la cascada, el arroyo que baja de ella al rio, el rio, que serpentea de lado a lado, y las pozas de las termas
+yy, xx = np.mgrid[0:AH, 0:AW]
+fx = (FALL[0] + FALL[1] + 1) / 2 * A
+rc = RIVER * A + 8 + 14 * np.sin(xx / 90.0) + 6 * np.sin(xx / 37.0 + 1.0)       # (el centro del rio y su ancho, cambiando poco a poco)
+wet_px = np.abs(yy - rc) < 25 + 5 * np.sin(xx / 53.0 + 2.0)
+sc = fx + 9 * np.sin(yy / 47.0)
+wet_px |= (np.abs(xx - sc) < 19) & (yy >= TOP * A + 10) & (yy < rc)             # el arroyo
+wet_px |= ((xx - fx) / 50.0) ** 2 + ((yy - (TOP + 1.3) * A) / 26.0) ** 2 < 1       # la poza
+wet_px |= (np.abs(xx - fx - 4 * np.sin(yy / 23.0)) < 21) & (yy < (TOP - 4) * A + 6)   # el arroyo de lo alto
+for cx, cy, rx, ry in ((19.5, 39.2, 34, 20), (25.2, 38.4, 26, 16), (22.3, 43.0, 30, 17)):   # las termas
+    wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 6.0) * np.cos(yy / 5.0) * 0.1 < 1
+GROUND = F.tiled(lawn(muted=True))
+WATER = water(F, wet_px, GROUND, wet=lambda t: t * [0.58, 0.55, 0.5] + [16, 12, 8])   # (lo mojado de la orilla: barro)
+# la cascada: la de cueva de Anil, animada, por encima de la cara del acantilado (por sus huecos, la roca de detras)
+ANIL = "referencias/anil/Pokemon Anil v4.14/Graphics/Autotiles/"
+CASCADE = "Bosque cascada"; Image.open(ANIL + "catarataCueva.png").save(OUT + CASCADE + ".png")
+F.autos_top = {c: (CASCADE, (15, 0, 0)) for c in cells(FALL[0], TOP - 4, FALL[1], TOP)}   # (hasta la poza: cae dentro)
+
+# =============================== EL PUENTE ===============================
+# tablas de madera de lado a lado (con su veta y las juntas en sombra), sus largueros con luz arriba a los dos lados y su sombra en el agua
+BY0 = int(rc[:, BRIDGE[0] * A:(BRIDGE[1] + 1) * A].min() - 30) // A; BY1 = int(rc[:, BRIDGE[0] * A:(BRIDGE[1] + 1) * A].max() + 30) // A   # (las filas del rio bajo el puente)
+X0, X1, Y0, Y1 = BRIDGE[0] * A, (BRIDGE[1] + 1) * A, BY0 * A - 4, (BY1 + 1) * A + 4
+R(X0 - 2, Y0 + 6, X1 + 4, Y1 + 2, (10, 20, 30, 90))                             # (su sombra en el agua)
+for yy in range(Y0, Y1, 6):
+    R(X0, yy, X1, yy + 5, "#8a6f4e"); R(X0, yy, X1, yy + 1, "#a88b64"); R(X0, yy + 5, X1, yy + 6, "#4e3d2a")
+    for xx in range(X0 + 7 + (yy // 6 % 2) * 9, X1 - 4, 18): R(xx, yy + 2, xx + 5, yy + 3, "#765d40")
+for xx in (X0 - 3, X1 - 3):
+    R(xx, Y0 - 2, xx + 6, Y1 + 2, "#5e4a33"); R(xx, Y0 - 2, xx + 6, Y0, "#b49670"); R(xx + 1, Y0, xx + 2, Y1 + 2, "#9c7f59")
+    for yy in range(Y0 + 4, Y1, 24): R(xx - 1, yy, xx + 7, yy + 3, "#3e3022")
+
+# =============================== LAS TERMAS, LAS ROCAS Y LAS FLORES ===============================
+KIT = Image.open("referencias/essentials_bw/Outdoor_winter.png").convert("RGBA")
+ST = np.array([hexc(h) for h in BASALT], float)
+def kit_rock(box):
+    a = np.asarray(KIT.crop(box))[::2, ::2].copy(); rgb = a[..., :3].astype(int)
+    a[(rgb[..., 2] > rgb[..., 0] + 60) & (rgb[..., 2] > 150)] = 0
+    a[(rgb[..., 1] > rgb[..., 0] + 6) & (a[..., 3] > 0)] = 0
+    l = np.clip((0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2] - 60) / 150, 0, 1) * (len(ST) - 1)
+    i = np.minimum(l.astype(int), len(ST) - 2); f = (l - i)[..., None]
+    a[..., :3] = (ST[i] * (1 - f) + ST[i + 1] * f).astype(np.uint8)
+    return Image.fromarray(a)
+BIG = kit_rock((128, 6300, 192, 6368))
+for x, y in sorted(ROCKS, key=lambda c: c[1]):
+    R(x * A - 4, (y + 1) * A - 5, (x + 1) * A + 4, (y + 1) * A + 2, (14, 18, 30, 70))
+    F.obj.alpha_composite(BIG, (x * A + (A - BIG.width) // 2, (y + 1) * A - BIG.height + 2)); F.blocked.add((x, y)); F.high.add((x, y - 1))
+FL = [cut(96, 32, A, A, True), cut(96, 48, A, A, True), cut(80, 48, A, A, True), cut(64, 48, A, A, True)]
+r = rng(1999)
+for x, y in FLOWERS:
+    t = FL[int(r.integers(0, 4))]; m = t[..., 3:4] / 255.0; reg = F.G[y * A:(y + 1) * A, x * A:(x + 1) * A]
+    reg[:] = (t[..., :3] * m + reg * (1 - m)).astype(np.uint8)
+F.grass = tall_grass(GRASS, "referencias/essentials_bw/repo/Graphics/Tilesets/Outdoor_summer.png", lambda a: mute(desat(a)))
+
+# =============================== EL BOSQUE ===============================
+# todo lo que no es claro, agua, acantilado ni ruinas: arboles en filas de 2 en 2, como en B/N (cada fila tapa el pie de la de detras); delante
+# de la cara del acantilado, solo en los lados (en lo que se juega, se ve la roca, con su paso al pie)
+BANKS = {(x, y) for x in range(18, 61) for y in range(RIVER - 4, RIVER + 5) if (x, y) not in WATER}   # (las orillas del rio, que se pisan)
+OPEN = Z1 | Z2 | Z3 | CLEARING | SPRINGS | RUINS_Z | PATHS | FOOT | BANKS
+busy = OPEN | WATER | cells(FALL[0] - 1, TOP - 4, FALL[1] + 1, TOP) | cells(CAVE, TOP - 4, CAVE + 3, TOP) | cells(MX, TOP - 3, W - MX - 1, TOP - 1)
+grid = lambda odd: [(x, y) for y in range(-1 if odd else 0, H, 2) for x in range((-1 if odd else 0) + (y // 2) % 2, W, 2)]
+fits = lambda x, y: not any((x + i, y + j) in busy for i in (0, 1) for j in (0, 1))
+TREES = [c for c in grid(True) if fits(*c)]
+covered = {(x + i, y + j) for x, y in TREES for i in (0, 1) for j in (0, 1)}
+for x, y in grid(False):                                                        # (los huecos de una fila que deja la rejilla: otra pasada
+    if fits(x, y) and any((x + i, y + j) not in covered for i in (0, 1) for j in (0, 1)):   #   una fila mas abajo)
+        TREES.append((x, y)); covered |= {(x + i, y + j) for i in (0, 1) for j in (0, 1)}
+margin = lambda x, y: x < MX or x >= W - MX or y < MY or y >= H - MY
+for x in range(W):                                                              # (y en el decorado de los bordes, ningun hueco: un arbol en
+    for y in range(H):                                                          #   cada uno, aunque pise un poco al de al lado)
+        if margin(x, y) and (x, y) not in covered and (x, y) not in busy and fits(x, y):
+            TREES.append((x, y)); covered |= {(x + i, y + j) for i in (0, 1) for j in (0, 1)}
+trees(F, TREES, rng(2000), muted=True)
+for c in OPEN:                                                                  # (las copas que caen sobre lo que se pisa tapan a quien pasa)
+    x, y = c
+    if 0 <= x < W and 0 <= y < H and np.asarray(F.obj)[y * A:(y + 1) * A, x * A:(x + 1) * A, 3].any(): F.high.add(c)
+
+# =============================== LO QUE SE PISA ===============================
+for x in range(W):
+    for y in range(H):
+        if faces[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35: F.blocked.add((x, y))
+F.blocked |= WATER | RUINS_Z
+F.blocked -= cells(BRIDGE[0], BY0, BRIDGE[1], BY1)                               # (el puente)
+WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
+seen, todo = set(), [PTS["arrive"]]
+while todo:
+    c = todo.pop()
+    if c in seen or c not in WALK: continue
+    seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+for k, v in PTS.items():
+    if k == "ruins": continue
+    for c in (v if isinstance(v, list) else [v]):
+        c = tuple(c); assert c in seen or (k == "tunnel" and (c[0], c[1] + 1) in seen), f"no se llega a {k} {c}"
+loose = WALK - seen                                                             # (huecos entre arboles a los que no se llega: no se pisan)
+assert len(loose) <= 30, f"casillas sueltas: {sorted(loose)[:30]}"
+F.blocked |= loose; WALK -= loose
+edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY) and c not in PTS["exit_costa"] and c[0] not in range(36, 40))
+assert not edge, f"lo que se pisa llega al margen: {edge[:20]}"
+for (x, y) in cells(BRIDGE[0], BY0, BRIDGE[1], BY1):
+    if x == BRIDGE[0]: F.edge_bits[(x, y)] = F.edge_bits.get((x, y), 0) | 2   # (del puente no se baja al rio por los lados)
+    if x == BRIDGE[1]: F.edge_bits[(x, y)] = F.edge_bits.get((x, y), 0) | 4
+
+n = F.save("bosque", "Akun Island Forest", WALK)
+json.dump(PTS, open(OUT + "bosque_points.json", "w"))
+prev = Image.open(OUT + "bosque_preview.png").convert("RGBA")
+from foso_metal import compose
+fr = np.array(Image.open("game/Graphics/Autotiles/Dock water.png").convert("RGBA"))[::2, ::2][:, :48]
+g = F.G.copy(); wm = np.zeros((AH, AW), bool)                                   # (con el agua, la hierba alta y, sobre la cara, la cascada en su
+for x, y in WATER: wm[y * A:(y + 1) * A, x * A:(x + 1) * A] = True              #   primer fotograma)
+g[wm] = compose(WATER, fr, W, H)[..., :3][wm]
+g = Image.fromarray(g).convert("RGBA")
+for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))
+for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
+fc = np.array(Image.open(OUT + CASCADE + ".png").convert("RGBA"))[::2, ::2][:, :48]
+g.alpha_composite(Image.fromarray(compose(set(F.autos_top), fc, W, H)))
+g.resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/bosque_mapa.png")
+print(f"bosque: {n} baldosas; {len(WALK)} casillas transitables")
