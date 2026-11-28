@@ -43,7 +43,6 @@ def apply_sepia(im, light=False):
 
 def main():
     install = "--install" in sys.argv
-    dump_dir = os.environ.get("MG_DEBUG_FRAMES")
     with tempfile.TemporaryDirectory() as tmp:
         for name in CLIPS:
             os.makedirs(f"{tmp}/{name}", exist_ok=True)
@@ -62,10 +61,6 @@ def main():
         for name in CLIPS:
             files = sorted(glob.glob(f"{tmp}/{name}/*.rgba"))
             frames = [read_rgba(f) for f in files]
-            if dump_dir:
-                os.makedirs(f"{dump_dir}/{name}", exist_ok=True)
-                for idx, im in enumerate(frames):
-                    im.save(f"{dump_dir}/{name}/{idx:04d}.png")
             sep = [apply_sepia(im, light=(name == "bosque")) for im in frames]
             sep[0].save(
                 f"work/capturas/flash_lore_{name}.gif",
