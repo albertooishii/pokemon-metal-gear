@@ -101,8 +101,8 @@ def hangar_rex_events
     move -1, [:up] * (sn[1] - my - 1) + [:left, :turn_up]            # (Snake llega hasta ella, junto a la bomba: el autor; sube antes de ir a
     #                                                                   la izquierda, por detras de Mew, que esta a su lado: no lo atraviesa)
     wait 10; se "MGS item used"; wait 24                              # (desactiva el temporizador: se oye, sin narrarlo)
-    script "$game_player.turn_left; MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2)"; wait 20   # (ella se incorpora y se pone de pie, de cara
-    script "MGScene.show(25, 'meryl', #{mx - 1}, #{my}, 6); $game_map.events[25].y_offset = 0"; wait 6   #   a el; una a la izquierda; Snake sube a
+    script "$game_player.turn_left; MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2); MGScene.pose($game_map.events[25], 'meryl_situp')"; wait 20   # (ella se incorpora y se pone de pie, de cara
+    script "MGScene.show(25, 'meryl', #{mx - 1}, #{my}, 6); MGScene.pose($game_map.events[25], 'meryl'); $game_map.events[25].y_offset = 0"; wait 6   #   a el; una a la izquierda; Snake sube a
     move -1, [:up, :turn_left]                                       #   su altura: cara a cara, con un hueco: el autor)
     say "Snake: ¿Meryl?"
     say "Meryl: Snake... ¿eres tú? ¡Estás vivo! Menos mal..."

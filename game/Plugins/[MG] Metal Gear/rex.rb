@@ -326,6 +326,7 @@ module MGRex
   CARRY = [33, -23]                                                     # (px: centrada sobre el, a la altura del pecho)
   def carry(e, on)
     e.turn_down; e.instance_variable_set(:@always_on_top, false); e.walk_anime = !on; e.instance_variable_set(:@pattern, 0)
+    e.instance_variable_set(:@step_anime, false)                         # (sin patalear: venia de desmayada, con las estrellitas animadas)
     MGScene.front(e.id, on); MGScene.rotate(e.id, on ? 90 : 0, *(on ? CARRY : [0, 0]))
   end
 
