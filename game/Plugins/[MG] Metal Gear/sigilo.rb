@@ -545,3 +545,15 @@ module Game
     end
   end
 end
+
+#===============================================================================
+# Con el juego completado (el autor) ya no hay soldados en Shadow Moses: los guardias (los eventos "Guard(n)") no salen en ningun mapa
+#===============================================================================
+class Game_Map
+  alias __mg_cleared_setup setup unless method_defined?(:__mg_cleared_setup) || private_method_defined?(:__mg_cleared_setup)
+  def setup(map_id)
+    __mg_cleared_setup(map_id)
+    return if !$game_switches || !$game_switches[MGEscape::SW_CLEARED]
+    @events.each_value { |e| e.erase if e.name.start_with?("Guard(") }
+  end
+end
