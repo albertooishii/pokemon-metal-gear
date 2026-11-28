@@ -62,6 +62,7 @@ def hangar_rex_events
       say "Snake: ¡Larguémonos de aquí!"
       script "MGScene.hide(25)"; switch SW_MERYL_WAIT, true          # (se queda esperando: ev 31)
       say "Meryl: Snake, hace muchísimo frío. Necesitas algo de ropa."   # (MGS1, cd2_demo)
+      script "$game_player.turn_down"; wait 6                         # (mira hacia el maletin, abajo)
       say "Snake: ¡Ahí está mi traje especial!"
     else
       whisper "Snake", "Qué frío... Necesito mi traje."
