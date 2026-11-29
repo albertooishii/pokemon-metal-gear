@@ -24,8 +24,8 @@ def vr_lobby_events
     ev[id] = event(id, "A la sala", x, y, [page(trigger: 1, list: cmds { script "MGVR.to_room" })]); id += 1
   end
   p["pc"].each { |x, y| ev[id] = event(id, "PC", x, y + 1, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })]); id += 1 }
-  ev[id] = event(id, "Diploma", ox + 2, oy - 1, [page, page(graphic: "diploma_vr", through: true, switch: SW_VR_CLEARED)]); id += 1   # (el
-  #                                                                         trofeo: en la pared, junto a Otacon, a la vista desde el mostrador; tools/diploma_vr.py)
+  ev[id] = event(id, "Diploma", ox, oy - 1, [page, page(graphic: "diploma_vr", through: true, switch: SW_VR_CLEARED)]); id += 1   # (el
+  #                                                                         trofeo: en la pared, detras de Otacon (el autor), a la vista desde el mostrador; tools/diploma_vr.py)
   p["pad"].select { |_x, y| y == p["pad"].map(&:last).max }.each do |x, y|   # (salida: bajando por la plataforma, al laboratorio)
     ev[id] = event(id, "Desconectar", x, y, [page(trigger: 1, list: cmds { script "MGVR.leave" })]); id += 1
   end

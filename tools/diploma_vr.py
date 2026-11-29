@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""El diploma de las VR Missions (el trofeo virtual: el autor, la variante B): en la pared de la recepcion de la VR, junto al mostrador de
+"""El diploma de las VR Missions (el trofeo virtual: el autor, la variante B): en la pared de la recepcion de la VR, detras del mostrador de
 Otacon, sale al superar la torre (tools/vr.rb, el interruptor 274). Un diploma de papel en su marco de acero (canto con luz arriba y sombra
 abajo), con su cenefa, el titulo y las lineas de texto, la estrella de los logros de sello (tools/estrella.py) con sus cintas, y un halo cian
 alrededor: que se note que es de la realidad virtual.
@@ -34,8 +34,8 @@ def diploma():
 
 if __name__ == "__main__":
     dip = diploma()
-    lobby = Image.open("work/blocks/vr_recepcion_preview.png").convert("RGBA")   # (en su sitio: la casilla del evento, 12, 5, con los pies
-    lobby.alpha_composite(dip, (12 * 32 + 16 - dip.width // 2, 6 * 32 - dip.height))   #   abajo en el centro, como un evento)
+    lobby = Image.open("work/blocks/vr_recepcion_preview.png").convert("RGBA")   # (en su sitio: la casilla del evento, 10, 5, con los pies
+    lobby.alpha_composite(dip, (10 * 32 + 16 - dip.width // 2, 6 * 32 - dip.height))   #   abajo en el centro, como un evento)
     view = Image.new("RGBA", (520 + 12 + dip.width * 2, 340), (20, 24, 30, 255))
     view.alpha_composite(lobby.crop((240, 60, 760, 400)), (0, 0))
     view.alpha_composite(dip.resize((dip.width * 2, dip.height * 2), Image.NEAREST), (532, 10))
