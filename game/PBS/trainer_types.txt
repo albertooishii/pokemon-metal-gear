@@ -518,7 +518,7 @@ VictoryBGM = Battle victory leader
 Name = Leyenda
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateN
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_IRIS]

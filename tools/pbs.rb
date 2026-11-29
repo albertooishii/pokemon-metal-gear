@@ -498,7 +498,7 @@ VR_MUSIC = { "VR_AZUL" => "Campeon Azul", "VR_OAK" => "Campeon Azul", "VR_HOJA" 
              "VR_MAXIMO" => "CombateMaximo", "VR_PLUBIO" => "CombateHoenn", "VR_BRUNO" => "CombateRival",
              "VR_AURA" => "CombateRival", "VR_CINTIA" => "CombateCintia", "VR_MIRTO" => "CombateMirto",
              "VR_HILBERT" => "Battle! (Gym Leader Unova)", "VR_HILDA" => "Battle! (Gym Leader Unova)",
-             "VR_IRIS" => "Battle! (Champion Unova 2)", "VR_NATE" => "Battle! (Gym Leader Unova)",
+             "VR_N" => "CombateN", "VR_IRIS" => "Battle! (Champion Unova 2)", "VR_NATE" => "Battle! (Gym Leader Unova)",
              "VR_ROSA" => "Battle! (Gym Leader Unova)", "VR_GIOVANNI" => "CombateGiovanni" }
 vr_types = VR_TYPES.map do |t, n, g|
   m = VR_MUSIC[t]; m = "Battle Champion" if !m || !File.exist?("game/Audio/BGM/#{m}.ogg")
