@@ -431,6 +431,7 @@ module MGPhoto
       fw, fh = bmp.width / 4, bmp.height / 4; sx, sy = e.screen_x, e.screen_y
       next if sx + fw / 2 < 0 || sx - fw / 2 > b.width || sy < 0 || sy - fh > b.height
       g = spectre(bmp, fw, fh); b.blt(sx - fw / 2 - 2, sy - fh - 2, g, g.rect); g.dispose
+      MGCard.ghost_photos[[$game_map.map_id, e.id]] = true               # (su estrella de la ficha: los 42)
     end
   end
 

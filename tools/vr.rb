@@ -11,6 +11,7 @@ require "json"
 
 VP = JSON.parse(File.read("work/blocks/vr_points.json"))
 LOBBY, ROOM = 150, 151
+SW_VR_CLEARED = 274                                                      # (VR Missions superadas: el diploma, MGVR::SW_CLEARED)
 
 def vr_lobby_events
   p = VP["recepcion"]; ev = {}
@@ -23,6 +24,8 @@ def vr_lobby_events
     ev[id] = event(id, "A la sala", x, y, [page(trigger: 1, list: cmds { script "MGVR.to_room" })]); id += 1
   end
   p["pc"].each { |x, y| ev[id] = event(id, "PC", x, y + 1, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })]); id += 1 }
+  ev[id] = event(id, "Diploma", ox + 2, oy - 1, [page, page(graphic: "diploma_vr", through: true, switch: SW_VR_CLEARED)]); id += 1   # (el
+  #                                                                         trofeo: en la pared, junto a Otacon, a la vista desde el mostrador; tools/diploma_vr.py)
   p["pad"].select { |_x, y| y == p["pad"].map(&:last).max }.each do |x, y|   # (salida: bajando por la plataforma, al laboratorio)
     ev[id] = event(id, "Desconectar", x, y, [page(trigger: 1, list: cmds { script "MGVR.leave" })]); id += 1
   end
@@ -38,6 +41,6 @@ end
 
 VR_BGM = ->(name) { File.exist?("game/Audio/BGM/#{name}.ogg") ? name : "Battle Frontier" }   # (las de Pokemon Anil, en cuanto esten)
 build_blocks_map(json: "work/blocks/vr_recepcion_blocks.json", tileset_id: 90, map_id: LOBBY, name: "VR Missions", bgm: VR_BGM.("Torre Batalla"),
-                 events: vr_lobby_events)
+                 events: vr_lobby_events, switches: { SW_VR_CLEARED => "VR Missions superadas" })
 build_blocks_map(json: "work/blocks/vr_sala_blocks.json", tileset_id: 91, map_id: ROOM, name: "VR Missions Sala", bgm: VR_BGM.("Batalla Jefe Torre"),
                  events: vr_room_events)

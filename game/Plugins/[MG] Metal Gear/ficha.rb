@@ -12,6 +12,14 @@ module MGCard
   # (Wolf: se la ve en su pasarela del Pasillo, en el duelo, y se la vence en el campo nevado: MGWolfHunt::SW_DONE; Raven: se le ve en el tanque y se le
   # vence en el almacen: SW_RAVEN_DONE de almacen_raven_events.rb; Liquid: se le ve tras el rapel bajo el Hind, MGRappel::SW_DONE, y se le vence sobre REX, SW_LIQUID_DONE de hangar_rex.rb)
   BASE, SHADOW = Color.new(232, 244, 240), Color.new(30, 60, 56)
+  # las estrellas de los logros (como las de la tarjeta de B/N; el autor: la de las VR Missions es su trofeo), en fila entre las placas y la
+  # Pokedex; las que faltan, en sombra: acabar la historia, la Pokedex de todo lo que se puede conseguir, Mewtwo, las fotos de los 42
+  # fantasmas y las VR Missions
+  GHOSTS = 42                                                          # (los de MGS1: tools/fantasmas.rb)
+  GIFTS = %i[RIOLU LARVITAR LITWICK INTELEON MEW MEWTWO PHIONE PORYGON TYPENULL]   # (lo que no sale salvaje: los iniciales, regalos y
+  #                                                                       los de Otacon, tools/intro.rb, campo_events.rb, rex.rb, vr.rb)
+  STARS = [-> { $game_switches[MGEscape::SW_CLEARED] }, -> { dex_complete? }, -> { $game_switches[273] },   # (273: Mewtwo capturado)
+           -> { ghost_photos.size >= GHOSTS }, -> { !!$PokemonGlobal.mg_vr&.[](:cleared) }]
   ROW_Y = [86, 112, 144, 226, 258, 288]                                # centro de cada dato en la tarjeta (sus franjas: 100-124,
                                                                        #   132-156 y el recuadro de abajo, 242-302)
   module_function
@@ -54,7 +62,26 @@ module MGCard
       pos << [k, 38, y, :left, BASE, SHADOW] << [v, 298, y, :right, BASE, SHADOW]
     end
     pbDrawTextPositions(b, pos)
+    star = RPG::Cache.load_bitmap("Graphics/UI/Ficha/", "star")
+    STARS.each_with_index { |got, i| b.blt(40 + (i * 30), 190, star, star.rect, got.call ? 255 : 70) }
   end
+
+  def ghost_photos = ($PokemonGlobal.mg_ghost_photos ||= {})          # (cada fantasma fotografiado: objetos.rb)
+  def obtainable                                                       # (las especies que se pueden conseguir: las salvajes de cada mapa y los
+    return @obtainable if @obtainable                                  #   regalos, con todas sus evoluciones y sus crias)
+    todo = GIFTS.dup
+    GameData::Encounter.each { |enc| enc.types.each_value { |slots| slots.each { |sl| todo << sl[1] } } }
+    seen = {}
+    until todo.empty?
+      sp = GameData::Species.get(todo.pop).species
+      next if seen[sp]
+      seen[sp] = true; data = GameData::Species.get(sp)
+      data.get_evolutions(true).each { |evo| todo << evo[0] }
+      todo << data.get_baby_species
+    end
+    @obtainable = seen.keys
+  end
+  def dex_complete? = obtainable.all? { |sp| $player.owned?(sp) }
 
   def draw_bosses(b)
     pos = [[_INTL("JEFES"), 256, 40, :center, BASE, SHADOW]]
@@ -82,3 +109,7 @@ MenuHandlers.add(:pause_menu, :trainer_card, {
     next false
   }
 })
+
+class PokemonGlobalMetadata
+  attr_accessor :mg_ghost_photos                                       # (los fantasmas ya fotografiados, [mapa, evento]: su estrella)
+end

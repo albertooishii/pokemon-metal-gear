@@ -15,6 +15,7 @@ module MGVR
   MARK, RIVAL = [12, 16], 2                                             # (sala: la marca de Snake; el evento del rival, en su plataforma)
   ARENA = 1                                                             # (sala: el evento que lleva los combates, autorun con su A)
   RIVAL_AT = [12, 7]                                                    # (sala: la plataforma del rival, tools/vr.rb)
+  SW_CLEARED = 274                                                      # (superadas: el diploma de la recepcion, tools/vr.rb)
   CIMA, ROJO_AT = 152, [22, 9]                                          # (la cima de Rojo, tools/cima.rb: su mapa y Rojo, su evento 1)
   def self.floors                                                       # (los pisos: los entrenadores VR_* de trainers.txt, en su orden, con
     return @floors if @floors                                           #   su sprite de mapa: tools/pbs.rb, VR_FLOORS)
@@ -142,7 +143,7 @@ module MGVR
       ascend
       if i + 1 >= floors.length
         first = !state[:cleared]
-        state[:floor] = 0; state[:cleared] = true
+        state[:floor] = 0; state[:cleared] = true; $game_switches[SW_CLEARED] = true
         pbMessage(_INTL("Otacon: ¡Increíble, Snake! Has superado todas las VR Missions."))
         pbMessage(_INTL("Otacon: Pásate por el mostrador: tengo algo para ti.")) if first
         return back_to_lobby

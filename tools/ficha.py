@@ -3,7 +3,7 @@
 en los verdes del codec. Dos caras: la tarjeta (los datos los escribe el juego) y la de los jefes, como las caras de los
 lideres de B/N: una tira por jefe, sacada de su busto (Graphics/Trainers/busts/): en color si esta vencido, en sombra si se le
 ha visto y vacia con "?" si aun no (o si aun no tiene busto). Salida: game/Graphics/UI/Ficha/ y una vista en work/capturas/.
-Uso: python3 tools/ficha.py"""
+Uso: python3 tools/ficha.py (las estrellas de los logros: tools/estrella.py)"""
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -49,6 +49,9 @@ for name, crop in BOSSES:
     s = strip(name, crop); key = name.replace(" ", "")
     s.save(OUT + f"strip_{key}.png")
     sh = codec(s); a = np.asarray(sh).astype(float); a[..., :3] *= 0.45; Image.fromarray(a.astype(np.uint8)).save(OUT + f"strip_{key}_off.png")   # en sombra
+# la estrella de cada logro (ficha.rb: las cinco en fila; las que faltan, en sombra), la de tools/estrella.py, a x2
+from estrella import star
+st = star(); st.resize((st.width * 2, st.height * 2), Image.NEAREST).save(OUT + "star.png")
 # vista de las dos caras (con datos de ejemplo)
 v = Image.new("RGBA", (1034, 384), (0, 0, 0, 255)); bg = Image.open(OUT + "bg.png").convert("RGBA")
 v.alpha_composite(bg); v.alpha_composite(bg, (522, 0)); v.alpha_composite(card, (8, 24))
