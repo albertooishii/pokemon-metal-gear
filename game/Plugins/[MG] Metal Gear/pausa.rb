@@ -1558,6 +1558,7 @@ module MGFulton
     return if $game_temp.player_transferring || !$scene.is_a?(Scene_Map) || $game_temp.message_window_showing
     return land if @land
     explain if $game_switches[MGEscape::SW_CLEARED] && !$PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?
+    MGAkun.update if $PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?   # (luego, la llamada de la isla Akun: mewtwo.rb)
   end
 
   # la primera vez que se juega tras acabar (al cargar la partida o nada mas pasar los creditos): el Coronel llama y explica el sistema de

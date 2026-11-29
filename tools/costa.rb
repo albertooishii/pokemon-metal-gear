@@ -1,8 +1,8 @@
 # La costa de la isla Akun (posjuego, isla de Mewtwo, piso 1 de 5: docs/isla_mewtwo.md), mapa 137, tileset 80, hecha con bloques
 # (PYTHONPATH=tools/pilfix python3 tools/blocks/costa_blocks.py). Su nombre, la musica y los salvajes (de costa y volcan), del autor; su
 # ficha (nombre, fondo de combate) y sus salvajes, en tools/pbs.rb.
-# Por arriba, el sendero al bosque (tools/bosque.rb). Por hacer (docs/isla_mewtwo.md): la llegada con "Pedir recogida" (la isla en el mapa de
-# la region), los soldados de la unidad del Presidente, la cueva marina (pasadizo reservado) y su fondo de combate propio.
+# Por arriba, el sendero al bosque (tools/bosque.rb). Se llega con "Pedir recogida" (MGAkun, mewtwo.rb: a COSTA_PTS["arrive"]; tools/pbs.rb,
+# FLY). Por hacer (docs/isla_mewtwo.md): los soldados de la unidad del Presidente, la cueva marina (pasadizo reservado) y su fondo de combate.
 # Uso: ruby tools/costa.rb
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
