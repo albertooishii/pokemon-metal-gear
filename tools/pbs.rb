@@ -495,6 +495,12 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   BaseMoney = 40
   BattleBGM = Combate Genoma
   #-------------------------------
+  [UNIDAD]
+  Name = Soldado de la Unidad
+  Gender = Male
+  BaseMoney = 80
+  BattleBGM = Combate Genoma
+  #-------------------------------
   [MERYL]
   Name = Mujer
   Gender = Female
@@ -953,6 +959,80 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = KLANG,46
   Pokemon = BRONZONG,47
   Pokemon = MAGNEZONE,46
+  #-------------------------------
+  # la unidad de recuperacion del Presidente en la isla Akun (posjuego: tools/unidad_events.rb): Siniestro, Bicho, Fantasma y Acero, a por Mewtwo
+  #-------------------------------
+  [UNIDAD,Sierra 1]
+  LoseText = No eras un pescador perdido, ¿eh?
+  Pokemon = MIGHTYENA,52
+  Pokemon = ARIADOS,52
+  Pokemon = SABLEYE,53
+  #-------------------------------
+  [UNIDAD,Sierra 2]
+  LoseText = Informaré de esto... si me queda radio.
+  Pokemon = HONCHKROW,53
+  Pokemon = GALVANTULA,53
+  Pokemon = CRAWDAUNT,54
+  #-------------------------------
+  [UNIDAD,Sierra 3]
+  LoseText = Se suponía que esto era para él, no para ti...
+  Pokemon = SCIZOR,54
+  Pokemon = LIEPARD,54
+  Pokemon = BANETTE,55
+  #-------------------------------
+  [UNIDAD,Sierra 4]
+  LoseText = Me has leído la mente, ¿verdad? Tú también...
+  Pokemon = ZOROARK,55
+  Pokemon = VESPIQUEN,55
+  Pokemon = CACTURNE,56
+  #-------------------------------
+  [UNIDAD,Sierra 5]
+  LoseText = ...Perder tampoco entraba en las órdenes.
+  Pokemon = SHIFTRY,55
+  Pokemon = ESCAVALIER,55
+  Pokemon = MISMAGIUS,56
+  #-------------------------------
+  [UNIDAD,Sierra 6]
+  LoseText = Al menos aquí abajo nadie me ha visto perder.
+  Pokemon = HOUNDOOM,57
+  Pokemon = CHANDELURE,57
+  Pokemon = DURANT,58
+  #-------------------------------
+  [UNIDAD,Sierra 7]
+  LoseText = Bueno... tú sí sales.
+  Pokemon = KROOKODILE,57
+  Pokemon = DUSKNOIR,57
+  Pokemon = FORRETRESS,58
+  #-------------------------------
+  [UNIDAD,Sierra 8]
+  LoseText = Ni el frío me había dolido tanto.
+  Pokemon = WEAVILE,58
+  Pokemon = FROSLASS,58
+  Pokemon = DRAPION,59
+  #-------------------------------
+  [UNIDAD,Sierra 9]
+  LoseText = Pues yo, ahora mismo, no valgo mucho...
+  Pokemon = ABSOL,59
+  Pokemon = COFAGRIGUS,59
+  Pokemon = PINSIR,60
+  #-------------------------------
+  [UNIDAD,Sierra 10]
+  LoseText = ¿Todos a sus puestos? Si solo quedaba yo...
+  Pokemon = BISHARP,59
+  Pokemon = GENGAR,59
+  Pokemon = SKUNTANK,60
+  #-------------------------------
+  [UNIDAD,Sierra 11]
+  LoseText = Sube, sube. Ya verás lo que te espera.
+  Pokemon = SPIRITOMB,60
+  Pokemon = SCOLIPEDE,60
+  Pokemon = GOLURK,61
+  #-------------------------------
+  [UNIDAD,Sierra 12]
+  LoseText = Quizá... no todas.
+  Pokemon = UMBREON,60
+  Pokemon = HERACROSS,60
+  Pokemon = AEGISLASH,61
 T
 
 # los salvajes por etapas de la historia (el autor; docs/diseno_pendiente.md, seccion 3; MGWild.stage, salvajes.rb): la etapa = los jefes

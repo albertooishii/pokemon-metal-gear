@@ -4,6 +4,7 @@
 # Por arriba, su boca de luz, a las laderas altas (tools/laderas.rb). Por hacer (docs/isla_mewtwo.md): la camara profunda (el pasadizo, deep)
 # y los soldados de la unidad del Presidente (soldiers).
 # Uso: ruby tools/tuneles.rb
+require_relative "unidad_events"
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
 
@@ -23,6 +24,7 @@ def tuneles_events
   TUNELES_PTS["north"].each_with_index do |(x, y), i|                 # (la boca de luz de arriba: sale a las laderas, delante de la boca de su risco)
     ev[6 + i] = event(6 + i, "A las laderas", x, y, [page(trigger: 1, list: cmds { transfer 140, arrive[i][0], arrive[i][1], 2 })])
   end
+  ev.merge!(unit_soldiers(139, TUNELES_PTS["soldiers"], TUNELES_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev
 end
 

@@ -5,6 +5,7 @@
 # lava (tools/tuneles.rb). Por hacer (docs/isla_mewtwo.md): lo que hay tras la puerta de las ruinas, los soldados de la unidad del Presidente
 # y su fondo de combate propio.
 # Uso: ruby tools/bosque.rb (despues de tools/costa.rb no hace falta: cada uno lleva su lado del sendero)
+require_relative "unidad_events"
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
 
@@ -25,6 +26,7 @@ def bosque_events
   BOSQUE_PTS["tunnel"].each_with_index do |(x, y), i|               # (la boca del acantilado: sube a los tuneles de lava, al pie de su boca de abajo)
     ev[4 + i] = event(4 + i, "A los tuneles", x, y, [page(trigger: 1, list: cmds { transfer 139, TUNELES_SOUTH[i][0], TUNELES_SOUTH[i][1] - 1, 8 })])
   end
+  ev.merge!(unit_soldiers(138, BOSQUE_PTS["soldiers"], BOSQUE_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev
 end
 

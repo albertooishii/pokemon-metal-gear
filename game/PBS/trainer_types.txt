@@ -411,6 +411,12 @@ Gender = Male
 BaseMoney = 40
 BattleBGM = Combate Genoma
 #-------------------------------
+[UNIDAD]
+Name = Soldado de la Unidad
+Gender = Male
+BaseMoney = 80
+BattleBGM = Combate Genoma
+#-------------------------------
 [MERYL]
 Name = Mujer
 Gender = Female

@@ -516,9 +516,9 @@ class Scene_Map
   def transfer_player(*args)
     __mg_grace_transfer_player(*args)
     MGGuard.grace!
-    # los guardias derrotados en una visita anterior ya no estan al volver
+    # los guardias derrotados en una visita anterior ya no estan al volver (ni los soldados de la unidad de la isla Akun: tools/unidad_events.rb)
     $game_map.events.each_value do |e|
-      next if !e.mg_guard? || !$game_self_switches[[$game_map.map_id, e.id, "A"]]
+      next if !(e.mg_guard? || e.name.start_with?("Unidad ")) || !$game_self_switches[[$game_map.map_id, e.id, "A"]]
       $game_self_switches[[$game_map.map_id, e.id, "B"]] = true
     end
     $game_map.need_refresh = true

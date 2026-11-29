@@ -6,6 +6,7 @@
 # Arriba, el camino a la cima: al crater (tools/crater.rb). Por hacer (docs/isla_mewtwo.md): la gruta de hielo (el pasadizo, grotto), los
 # soldados de la unidad del Presidente (soldiers) y su jefe (boss).
 # Uso: ruby tools/laderas.rb (despues de los bloques del crater; despues, ruby tools/tuneles.rb y ruby tools/crater.rb, que llevan aqui)
+require_relative "unidad_events"
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
 
@@ -28,6 +29,7 @@ def laderas_events
     a = arrive[i + (arrive.size - LADERAS_PTS["north"].size) / 2]          # (las del medio del paso)
     ev[8 + i] = event(8 + i, "Al crater", x, y, [page(trigger: 1, list: cmds { transfer 141, a[0], a[1], 8 })])
   end
+  ev.merge!(unit_soldiers(140, LADERAS_PTS["soldiers"], LADERAS_PTS["arrive"][0]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev
 end
 

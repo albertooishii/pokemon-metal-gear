@@ -4,6 +4,7 @@
 # Por arriba, el sendero al bosque (tools/bosque.rb). Se llega con "Pedir recogida" (MGAkun, mewtwo.rb: a COSTA_PTS["arrive"]; tools/pbs.rb,
 # FLY). Por hacer (docs/isla_mewtwo.md): los soldados de la unidad del Presidente, la cueva marina (pasadizo reservado) y su fondo de combate.
 # Uso: ruby tools/costa.rb
+require_relative "unidad_events"
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
 
@@ -18,6 +19,7 @@ def costa_events
   COSTA_PTS["exit"].each_with_index do |(x, y), i|                          # (el sendero: sube al bosque, al pie de su bajada)
     ev[3 + i] = event(3 + i, "Al bosque", x, y, [page(trigger: 1, list: cmds { transfer 138, forest[i][0], forest[i][1] - 1, 8 })])
   end
+  ev.merge!(unit_soldiers(137, COSTA_PTS["soldiers"], COSTA_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev
 end
 
