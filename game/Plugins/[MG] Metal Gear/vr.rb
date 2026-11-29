@@ -119,7 +119,8 @@ module MGVR
   def descend(i)                                                       # (baja en su plataforma por el haz, desde fuera de la pantalla)
     e = $game_map.events[RIVAL] or return
     MGCam.look(MARK[0], MARK[1] - 4, 0.6)                               # (la camara, a Snake y al rival a la vez: la bajada se ve)
-    e.character_name = floors[i][2]; e.direction = 2; e.opacity = 255; e.transparent = false
+    e.character_name = floors[i][2]; e.direction = floors[i][0] == :VR_ROJO ? 8 : 2   # (Rojo, de espaldas: el autor)
+    e.opacity = 255; e.transparent = false
     h = e.screen_y + 32
     e.y_offset = -h
     pbSEPlay("Anim/PRSFX- Teleport", 70) rescue nil
@@ -151,7 +152,7 @@ module MGVR
     pbMessage(_INTL("Rojo: …"))
     result = battle(i)
     morph(rojo.screen_x, rojo.screen_y - 24, ROOM, *MARK, 8) do
-      r = $game_map.events[RIVAL]; r.character_name = floors[i][2]; r.direction = 2; r.opacity = 255; r.transparent = false
+      r = $game_map.events[RIVAL]; r.character_name = floors[i][2]; r.direction = 2; r.opacity = 255; r.transparent = false   # (ya vuelto)
       aim(MARK[0], MARK[1] - 4)
     end
     result
@@ -163,7 +164,7 @@ module MGVR
     $scene.transfer_player
   end
   # la realidad mixta: la pantalla de ahora queda congelada encima; se cambia de mapa debajo (y el bloque coloca camara y eventos) y una onda
-  # de neon sale de (cx, cy) abriendo un circulo cada vez mas grande por el que se ve ya lo nuevo, hasta cubrirlo todo
+  # de neon se cierra de fuera hacia dentro sobre (cx, cy) (el autor): por fuera de ella ya se ve lo nuevo, hasta cubrirlo todo
   def morph(cx, cy, map, x, y, dir)
     w, h = Graphics.width, Graphics.height
     vp = Viewport.new(0, 0, w, h); vp.z = 99_990
@@ -174,13 +175,16 @@ module MGVR
     rmax = Math.hypot([cx, w - cx].max, [cy, h - cy].max) + 30
     pbSEPlay("Anim/PRSFX- Teleport", 80); $game_screen.start_flash(Color.new(120, 235, 255, 80), 10)
     MGLab.tween(1.8) do |k|
-      r = rmax * k * k * (3 - (2 * k))
-      ([cy - r, 0].max.floor..[cy + r, h - 1].min.ceil).each do |yy|
-        dx = Math.sqrt([(r * r) - ((yy - cy)**2), 0].max)
-        old.bitmap.clear_rect((cx - dx).floor, yy, (2 * dx).ceil, 1) if dx > 0
+      r = rmax * (1 - (k * k * (3 - (2 * k))))
+      (0...h).each do |yy|                                              # (lo de fuera del circulo, ya lo nuevo)
+        q = (r * r) - ((yy - cy)**2)
+        next old.bitmap.clear_rect(0, yy, w, 1) if q <= 0
+        dx = Math.sqrt(q); l = (cx - dx).ceil; rr_ = (cx + dx).floor
+        old.bitmap.clear_rect(0, yy, l, 1) if l > 0
+        old.bitmap.clear_rect(rr_, yy, w - rr_, 1) if rr_ < w
       end
       ring.bitmap.clear
-      [[r, 3, 240], [r - 9, 2, 130], [r - 20, 1, 70]].each do |rr, t, a|  # (el frente, brillante, y dos estelas)
+      [[r, 3, 240], [r + 9, 2, 130], [r + 20, 1, 70]].each do |rr, t, a|  # (el frente, brillante, y dos estelas por fuera)
         next if rr <= 1
         n = (rr * Math::PI).ceil; c = Color.new(110, 235, 255, a)
         n.times { |j| an = j * 2 * Math::PI / n; ring.bitmap.fill_rect((cx + (rr * Math.cos(an))).round - (t / 2), (cy + (rr * Math.sin(an))).round - (t / 2), t, t, c) }
