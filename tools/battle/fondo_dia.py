@@ -34,6 +34,16 @@ def day_base(night, ground):
     out[~vis] = a[~vis]
     return Image.fromarray(out.astype(np.uint8))
 
+# los suelos con textura (arena, hierba): la base de noche, la misma, con la luz del dia (cada canal por lo que cambia el suelo de su fondo
+# de noche al de dia); el reparto por la luz de day_base es para la nieve, lisa
+TINT = {"costa", "bosque"}
+def tint_base(night, day_bg, night_bg):
+    a = np.asarray(night).astype(float); vis = a[..., 3] > 0
+    low = lambda im: np.asarray(im.convert("RGB").resize((256, 192))).astype(float)[int(192 * 0.62):].reshape(-1, 3).mean(0)
+    k = low(day_bg) / np.maximum(low(night_bg), 1); k = k / k.max() * min(k.max(), 1.3)   # (como mucho, un 30% mas de luz: la arena
+    out = a.copy(); out[..., :3] = (a[..., :3] * k).clip(0, 255); out[~vis] = a[~vis]   #   negra de dia se aclara mucho, la plataforma no tanto)
+    return Image.fromarray(out.astype(np.uint8))
+
 def make(zone, n):
     os.makedirs(OUT, exist_ok=True)
     bg = art(Image.open(f"work/gemini/{zone}_dia/{n}.png").convert("RGB"), 256, 192).convert("RGB")
@@ -41,7 +51,8 @@ def make(zone, n):
     g = np.asarray(bg).reshape(-1, 3)[int(len(np.asarray(bg).reshape(-1, 3)) * 0.62):].astype(float)   # (el suelo: la parte de abajo,
     g = g[(g.max(1) - g.min(1) < 28) & (g[:, 2] >= g[:, 0])]                          #   sin lo que tiene color: la linea amarilla y los grises calidos)
     for b in ("base0", "base1"):
-        day_base(Image.open(f"{BB}/{zone}_{b}.png").convert("RGBA"), g).save(f"{OUT}/{zone}_dia_{b}.png")
+        night = Image.open(f"{BB}/{zone}_{b}.png").convert("RGBA")
+        (tint_base(night, bg, Image.open(f"{BB}/{zone}_bg.png")) if zone in TINT else day_base(night, g)).save(f"{OUT}/{zone}_dia_{b}.png")
     shutil.copy(f"{BB}/{zone}_message.png", f"{OUT}/{zone}_dia_message.png")
     prev = []                                                                      # (de noche y de dia, con sus bases donde van en combate)
     for pre in (f"{BB}/{zone}", f"{OUT}/{zone}_dia"):
