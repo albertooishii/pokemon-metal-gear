@@ -18,7 +18,10 @@ ZONES = {
     "horno": (18, 3, "Alto horno"), "monta": (21, 3, "Montacargas"), "raven": (21, 6, "Almacén frigorífico"),
     "pasaje": (21, 8, "Pasaje subterráneo"), "base": (21, 10, "Base subterránea"), "rex": (21, 12, "Hangar de REX"),
     "escape": (25, 12, "Ruta de escape"), "salida": (25, 18, "Exterior"),
+    "akun": (26, 2, "Isla Akun"),                                               # (la isla de Mewtwo, posjuego: aparte, al noreste)
 }
+AKUN = (27.5, 1.65, 2.25, 1.4)                                                  # la isla Akun: su centro y sus radios (casillas)
+VOLCAN = (28.3, 1.35)                                                           # su volcan, con el crater en lo alto
 ROOMS = {"celda": (4, 14, "Celda y armería"), "lab": (4, 10, "Laboratorio de Otacon"), "comandante": (4, 8, "Sala del Comandante"),
          "secreto": (10, 8, "Laboratorio secreto")}
 LINKS = [("muelle", "heli"), ("heli", "hangar"), ("hangar", "canon"), ("canon", "almacen"), ("almacen", "cueva"), ("cueva", "pasillo"),
@@ -37,6 +40,11 @@ def noise(w, h, seed, scale):
         fx, fy, ph = r.uniform(0.5, 2.5) / scale, r.uniform(0.5, 2.5) / scale, r.uniform(0, 6.3, 2)
         n += np.sin(xx * fx * (k + 1) + ph[0]) * np.cos(yy * fy * (k + 1) + ph[1]) / (k + 1)
     return (n - n.min()) / (n.max() - n.min())
+
+def shift(a, k, ax, akun):
+    """np.roll, pero lo de la isla Akun (en la esquina) no da la vuelta: lo suyo que sale por un borde no entra por el otro"""
+    w = np.roll(a & akun, k, ax); idx = [slice(None)] * 2; idx[ax] = slice(0, k) if k > 0 else slice(k, None); w[tuple(idx)] = False
+    return np.roll(a & ~akun, k, ax) | w
 
 def cen(k):
     x, y, _ = ZONES[k] if k in ZONES else ROOMS[k]
@@ -64,33 +72,56 @@ def build():
     bay = (np.abs(xx - cen("muelle")[0]) < 2.6 * S + 4 * noise(AW, AH, 5, 4)) & (yy > cen("muelle")[1] + 3)
     land &= ~bay
     land |= d < 4                                                               # (las rutas, siempre en tierra)
+    akun = np.hypot((xx - AKUN[0] * S) / (AKUN[2] * S), (yy - AKUN[1] * S) / (AKUN[3] * S)) < 1 + 0.22 * (noise(AW, AH, 13, 3) - 0.5)
+    land |= akun
     img = np.zeros((AH, AW, 3))
     img[:] = hexc(C["sea"]); img[noise(AW, AH, 3, 9) > 0.55] = hexc(C["sea2"])
     near = np.zeros((AH, AW), bool)                                             # el agua de la orilla: menos honda y con espuma
-    for k in range(1, 6): near |= np.roll(land, k, 0) | np.roll(land, -k, 0) | np.roll(land, k, 1) | np.roll(land, -k, 1)
+    for k in range(1, 6): near |= shift(land, k, 0, akun) | shift(land, -k, 0, akun) | shift(land, k, 1, akun) | shift(land, -k, 1, akun)
     img[near & ~land] = hexc(C["shallow"])
-    foam = (np.roll(land, 1, 0) | np.roll(land, -1, 0) | np.roll(land, 1, 1) | np.roll(land, -1, 1)) & ~land
+    foam = (shift(land, 1, 0, akun) | shift(land, -1, 0, akun) | shift(land, 1, 1, akun) | shift(land, -1, 1, akun)) & ~land
     img[foam] = hexc(C["foam"])
     tone = noise(AW, AH, 11, 16)                                                # (la nieve, con manchas suaves y grandes: sin ruido)
     img[land] = hexc(C["snow"]); img[land & (tone > 0.68)] = hexc(C["snow2"])
     # el interior: montanas de roca (lejos de las rutas), con la cara de arriba con luz y la de abajo en sombra
     m = noise(AW, AH, 21, 22)                                                   # (pocas cordilleras grandes)
-    mount = land & (m > 0.64) & (d > 11) & ~near_shore(land, 6)
+    mount = land & (m > 0.64) & (d > 11) & ~near_shore(land, 6) & ~akun
     top = mount & ~(np.roll(mount, 2, 0) & np.roll(mount, 3, 0))                # la cumbre, nevada y con luz; la cara de abajo, en sombra
     face = mount & ~(np.roll(mount, -3, 0) & np.roll(mount, -4, 0))
     img[mount] = hexc(C["rock"]); img[mount & (noise(AW, AH, 31, 4) > 0.6)] = hexc(C["rock2"])
     img[top] = hexc(C["snow2"]); img[top & ~np.roll(mount, 1, 0)] = hexc(C["snow"])
     img[face] = hexc(C["rock2"]); img[mount & ~np.roll(mount, -1, 0)] = hexc(C["cliff"])
-    shore = land & ~(np.roll(land, -1, 0) & np.roll(land, 1, 1) & np.roll(land, -1, 1))   # el borde de la isla: acantilado oscuro
+    shore = land & ~(shift(land, -1, 0, akun) & shift(land, 1, 1, akun) & shift(land, -1, 1, akun))   # el borde de la isla: acantilado oscuro
     img[shore] = hexc(C["cliff"])
+    # la isla Akun no es nieve: el bosque templado de abajo (verde apagado), la arena negra de su costa y, arriba, su volcan: un cono de
+    # basalto, ancho abajo y estrecho arriba, con nieve en lo alto que baja en lenguas, el lado de la izquierda con luz y el de la derecha en
+    # sombra, y el crater en la cima (dentro, oscuro, con su borde de atras en sombra)
+    low = akun & ~shore
+    img[low] = hexc("#69735c"); img[low & (noise(AW, AH, 19, 3) > 0.6)] = hexc("#5d6852")
+    img[low & ~np.roll(low, -2, 0)] = hexc("#46403c")                           # (la arena negra, abajo)
+    vcx, vtop, vbase = VOLCAN[0] * S, VOLCAN[1] * S - 5, VOLCAN[1] * S + 6
+    t = np.clip((yy - vtop) / (vbase - vtop), 0, 1)
+    hw = 3.5 + 7.5 * t ** 0.85 + 0.6 * (noise(AW, AH, 17, 2) - 0.5)
+    cone = low & (yy >= vtop) & (np.abs(xx + 0.5 - vcx) < hw) & (yy <= vbase - 3 * ((xx + 0.5 - vcx) / 11) ** 2)
+    lit = xx + 0.5 < vcx - 0.25 * hw
+    tongue = t < 0.45 + 0.2 * np.sin((xx - vcx) * 1.4) * (np.abs(xx - vcx) > 1.5)
+    img[cone] = hexc(C["rock2"]); img[cone & lit] = hexc(C["rock"])
+    img[cone & tongue] = hexc(C["snow3"]); img[cone & tongue & lit] = hexc(C["snow"])
+    img[cone & tongue & ~lit & (xx + 0.5 < vcx + 0.3 * hw)] = hexc(C["snow2"])
+    img[cone & ~np.roll(cone, -1, 0)] = hexc(C["cliff"])                         # (su pie, en sombra)
+    crater = np.hypot((xx + 0.5 - vcx) / 3.8, (yy + 0.5 - (vtop + 1.2)) / 1.7) < 1
+    img[crater] = hexc(C["snow"]); inner = np.hypot((xx + 0.5 - vcx) / 2.7, (yy + 0.5 - (vtop + 1.3)) / 1.0) < 1
+    img[inner] = hexc("#3b3533"); img[inner & ~np.roll(inner, 1, 0)] = hexc("#2a2526")
+    cone |= crater
     im = Image.fromarray(img.astype(np.uint8)); dr = ImageDraw.Draw(im)
     # pinares nevados: alrededor del campo nevado y de las torres, y junto al Helipuerto
     rng = np.random.default_rng(4)
-    for (cx, cy, rad) in ((15.5, 2.5, 4.2), (11, 3.5, 2.5), (9.5, 16.5, 2.6), (24.5, 8, 2.4)):
+    for (cx, cy, rad) in ((15.5, 2.5, 4.2), (11, 3.5, 2.5), (9.5, 16.5, 2.6), (24.5, 8, 2.4), (26.6, 1.9, 0.9)):
         for _ in range(int(rad * rad * 9)):
             a, rr = rng.uniform(0, 6.28), rad * S * math.sqrt(rng.uniform(0, 1))
             px, py = int(cx * S + math.cos(a) * rr), int(cy * S + math.sin(a) * rr)
-            if not (0 <= px < AW and 0 <= py < AH) or not land[py, px] or d[py, px] < 6 or mount[py, px]: continue
+            if not (0 <= px < AW and 0 <= py < AH) or not land[py, px] or d[py, px] < 6 or mount[py, px] or cone[py, px] or (akun[py, px] and shore[py, px]): continue
+            if akun[py, px] and abs(px - cen("akun")[0]) < 6 and abs(py - cen("akun")[1]) < 6: continue   # (no sobre su cuadrado)
             dr.polygon([(px, py - 3), (px - 2, py + 1), (px + 2, py + 1)], fill=hexc("#3c5248")); dr.point((px, py - 3), fill=hexc("#e8eef2"))
             dr.point((px - 1, py + 1), fill=hexc("#2c3d36")); dr.point((px, py + 2), fill=hexc("#4a3a2c"))
     for a, b in LINKS: dr.line([cen(a), cen(b)], fill=hexc(C["route_o"]), width=4)   # las rutas: blancas con su borde oscuro

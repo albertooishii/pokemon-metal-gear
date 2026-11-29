@@ -455,12 +455,14 @@ RG = JSON.parse(File.read("work/blocks/region_points.json"))
 FLY = { "muelle" => [76, 8, 44], "heli" => [77, 19, 46], "hangar" => [78, 26, 21], "canon" => [91, 23, 56], "almacen" => [92, 33, 39],
         "cueva" => [98, 17, 70], "pasillo" => [99, 13, 49], "torreA" => [101, 18, 16], "torreB" => [105, 18, 16], "campo" => [110, 37, 40],
         "horno" => [115, 18, 32], "monta" => [117, 12, 17], "raven" => [122, 23, 30], "pasaje" => [124, 6, 32], "base" => [125, 4, 28],
-        "rex" => [130, 16, 18], "escape" => [132, 1, 7], "salida" => [133, 13, 10] }
+        "rex" => [130, 16, 18], "escape" => [132, 1, 7], "salida" => [133, 13, 10],
+        "akun" => [137, 34, 27] }                                        # (la isla Akun: a la costa; sale tras la llamada del Coronel, MGAkun)
 SPOT_MAPS = { "muelle" => [76], "heli" => [77, 79, 80, 81, 82, 83], "hangar" => [78, 90], "celda" => [86, 87, 88, 89, 100], "canon" => [91],
               "almacen" => [92, 94, 95], "lab" => [96], "comandante" => [97], "cueva" => [98], "secreto" => [123, 129], "pasillo" => [99],
               "torreA" => [101, 102, 103, 104], "torreB" => [105, 106, 107, 108, 109], "campo" => [110, 111, 112, 113, 114, 134, 135],
               "horno" => [115, 116], "monta" => [117, 118, 119, 120, 121], "raven" => [122], "pasaje" => [124, 131], "base" => [125, 126, 127, 128],
-              "rex" => [130], "escape" => [132], "salida" => [133] }
+              "rex" => [130], "escape" => [132], "salida" => [133],
+              "akun" => [137, 138, 139, 140, 141] }
 NO_METADATA = { 94 => "Almacén de cabezas nucleares", 96 => "Laboratorio de Otacon", 100 => "Sala de tortura", 130 => "Hangar de REX" }   # (no tenian)
 pts = RG["zones"].map { |k, (x, y, name)| "Point = #{x},#{y},#{name},,#{FLY.fetch(k).join(",")}" } +
       RG["rooms"].map { |_, (x, y, name)| "Point = #{x},#{y},#{name}" } + RG["road"].map { |x, y| "Point = #{x},#{y},Ruta de escape" }

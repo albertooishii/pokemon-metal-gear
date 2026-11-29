@@ -803,6 +803,7 @@ Name = Isla Akun: costa
 Outdoor = true
 ShowArea = true
 BattleBack = dock
+MapPosition = 0,26,2
 #-------------------------------
 [138]   # Akun Island Forest (posjuego: la isla de Mewtwo, piso 2, tools/bosque.rb; su fondo de combate propio, por hacer: de momento, el de bosque)
 Name = Isla Akun: bosque
@@ -810,11 +811,13 @@ Outdoor = true
 ShowArea = true
 BattleBack = forest
 Flags = MossRock
+MapPosition = 0,26,2
 #-------------------------------
 [139]   # Akun Island Lava Tunnels (posjuego: la isla de Mewtwo, piso 3, tools/tuneles.rb; su fondo de combate, el de lava: work/gemini/gen_fondo_tuneles.sh)
 Name = Isla Akun: túneles de lava
 ShowArea = true
 BattleBack = tuneles
+MapPosition = 0,26,2
 #-------------------------------
 [140]   # Akun Island Slopes (posjuego: la isla de Mewtwo, piso 4, tools/laderas.rb; su fondo de combate, el del campo nevado: el autor)
 Name = Isla Akun: laderas altas
@@ -823,12 +826,14 @@ ShowArea = true
 Weather = MGColdSnow,100
 BattleBack = campo
 Flags = IceRock
+MapPosition = 0,26,2
 #-------------------------------
 [141]   # Akun Island Crater (posjuego: la isla de Mewtwo, piso 5, la cima, tools/crater.rb; su fondo de combate, el de lava de los tuneles)
 Name = Isla Akun: cráter
 Outdoor = true
 ShowArea = true
 BattleBack = tuneles
+MapPosition = 0,26,2
 #-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
