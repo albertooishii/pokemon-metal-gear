@@ -18,8 +18,8 @@ MGS_DEEP = ("#0e2029", "#16323e", "#1f4250", "#2f5966", "#4b7682", "#7799a0")   
 def mgs_water():                                                           # el agua de B/N en los azules de MGS (el autor): el mar, el mar hondo y las
     return (kit_water("Sea without shore", "Mar MGS"), kit_water("Sea without shore", "Mar MGS hondo", MGS_DEEP),   #   corrientes del rio
             kit_water("Water current east", "Corriente MGS este"), kit_water("Water current south", "Corriente MGS sur"))
-def kit_water(src, dst, ramp=MGS_BLUES):                                   # (a work/blocks/<dst>.png; blocks_map.rb lo copia al juego)
-    a = np.array(Image.open(KIT + src + ".png").convert("RGBA"))
+def kit_water(src, dst, ramp=MGS_BLUES):                                   # (a work/blocks/<dst>.png; blocks_map.rb lo copia al juego; src:
+    a = np.array(Image.open(src if src.endswith(".png") else KIT + src + ".png").convert("RGBA"))   #   del kit, o la ruta de otra hoja)
     if ramp:                                                               # (por su luz, a la rampa de azules)
         vis = a[..., 3] > 0; L = a[..., :3].astype(float) @ np.array([0.3, 0.59, 0.11])
         lo, hi = np.percentile(L[vis], 1), np.percentile(L[vis], 99.5)
@@ -98,6 +98,19 @@ def bridge(R, X0, X1, Y0, Y1, snow=False):
         for xx in (X0 - 3, X1 - 3): R(xx, Y0 - 3, xx + 6, Y0 - 1, "#eef3f9"); R(xx + 1, Y0 - 1, xx + 6, Y0, "#cfd9e7")
         for yy in range(Y0, Y1, 6):
             for xx in range(X0 + 2 + (yy * 7) % 11, X1 - 3, 13): R(xx, yy, xx + 4 + (yy // 6) % 3, yy + 1, "#e3eaf3")
+
+def bridge_ew(R, X0, X1, Y0, Y1):
+    """el mismo puente de madera, de este a oeste (sobre un arroyo que baja): las tablas de arriba abajo, con la luz por la izquierda y la
+    junta en sombra a la derecha; sus largueros arriba (con luz) y abajo (en sombra, mas grueso: se le ve el canto) y su sombra en el agua,
+    debajo"""
+    R(X0 + 2, Y1 - 2, X1 + 2, Y1 + 6, (10, 20, 30, 90))                             # (su sombra en el agua, debajo)
+    for xx in range(X0, X1, 6):
+        R(xx, Y0, xx + 5, Y1, "#8a6f4e"); R(xx, Y0, xx + 1, Y1, "#a88b64"); R(xx + 5, Y0, xx + 6, Y1, "#4e3d2a")
+        for yy in range(Y0 + 7 + (xx // 6 % 2) * 9, Y1 - 4, 18): R(xx + 2, yy, xx + 3, yy + 5, "#765d40")
+    R(X0 - 2, Y0 - 3, X1 + 2, Y0 + 3, "#5e4a33"); R(X0 - 2, Y0 - 3, X1 + 2, Y0 - 1, "#b49670"); R(X0, Y0 + 1, X1, Y0 + 2, "#9c7f59")
+    R(X0 - 2, Y1 - 3, X1 + 2, Y1 + 4, "#5e4a33"); R(X0 - 2, Y1 - 3, X1 + 2, Y1 - 1, "#9c7f59"); R(X0 - 2, Y1 + 2, X1 + 2, Y1 + 4, "#3e3022")
+    for xx in range(X0 + 4, X1, 24):
+        for yy in (Y0 - 3, Y1 - 3): R(xx, yy - 1, xx + 3, yy + 7, "#3e3022")
 
 def pond(AW, AH, rects, r=12):
     """el agua como en Pokemon (Anil, B/N: el autor): por la cuadricula, rectangulos de casillas (x0, y0, x1, y1, inclusive) con sus esquinas
