@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Las VR Missions (posjuego, vr.rb; boceto aprobado: work/planos/vr_plano.py -> work/capturas/vr_plano.png): el simulador de Otacon,
 de rejilla de neon sobre el vacio, como las VR Missions de MGS1. Dos mapas:
-  - La recepcion (31 x 23; se pisan 15 x 11): una losa de rejilla que flota en el vacio, con la pared de rejilla al fondo (la puerta de
-    luz a la sala de combate, en medio, y la pantalla de las marcas a la derecha), el mostrador en L de Otacon (arriba a la izquierda),
+  - La recepcion (31 x 23; se pisan 15 x 11): una losa de rejilla que flota en el vacio, con la pared de rejilla al fondo (y en ella la pantalla
+    de las marcas, a la derecha), delante de ella la plataforma ambar a la sala de combate (el autor: plataformas, no puertas), el mostrador en L de Otacon (arriba a la izquierda),
     el PC (abajo a la derecha), cubos de rejilla y pilares de luz, y la plataforma de conexion abajo en medio (llegada y salida).
   - La sala de combate (25 x 25; se pisan 9 x 13): la losa con la Poke Ball de neon en medio, la marca de Snake abajo (las dos, el autor) y, arriba, la plataforma del rival bajo un haz de
-    luz que viene de fuera de la pantalla (por el baja cada entrenador); pilares de luz a los lados; la salida, abajo.
+    luz que viene de fuera de la pantalla (por el baja cada entrenador); pilares de luz a los lados; sin salida: se vuelve sola a la recepcion.
 En 3/4 como todo: la losa tiene su canto de luz y su cara de delante en sombra; los cubos y pilares, su base bloqueada y lo de arriba
 con prioridad. Salida en work/blocks/vr_* (y vr_points.json) y work/capturas/vr_recepcion.png, vr_sala.png.
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/vr_blocks.py"""
@@ -66,20 +66,6 @@ def wall(r, x0, x1, y_floor, rows=3):                                           
 
 def glow(r, X0, Y0, X1, Y1, c, a=60, pad=3):                                    # halo suave alrededor de una luz
     for k in range(pad, 0, -1): r.R(X0 - k, Y0 - k, X1 + k, Y1 + k, hexc(c) + (a // (k + 1),))
-
-def gate(r, x0, x1, y_floor, rows=3):                                           # la puerta de luz: marco y hueco de luz blanca y azulada
-    R = r.R; X0, X1, Yt, Yb = x0 * A + 2, (x1 + 1) * A - 2, (y_floor - rows) * A + 6, y_floor * A
-    R(X0 - 4, Yt - 4, X1 + 4, Yb, "#2c3550"); R(X0 - 4, Yt - 4, X1 + 4, Yt - 3, CYAN_HI)   # (el marco, de la pared)
-    R(X0 - 4, Yt - 3, X0 - 1, Yb, "#3d5d84"); R(X1 + 1, Yt - 3, X1 + 4, Yb, "#1c2a44")      # (sus lados: luz a la izquierda, sombra)
-    cxp = (X0 + X1) / 2; half = (X1 - X0) / 2                                    # (el hueco: luz ambar, mas viva en el centro y abajo,
-    for xx in range(X0, X1):                                                     #   donde toca el suelo)
-        f = 1 - abs(xx + 0.5 - cxp) / half
-        for k, yy in enumerate(range(Yt, Yb)):
-            g = (f ** 0.6) * (0.6 + 0.4 * k / (Yb - Yt))
-            R(xx, yy, xx + 1, yy + 1, lerp("#163e58", "#f2fdff", min(1, g)))
-    for xx in (X0 + 5, X1 - 6): R(xx, Yt + 2, xx + 1, Yb - 2, (230, 252, 255, 90))   # (dos hilos de luz verticales)
-    glow(r, X0, Yt, X1, Yb, "#7ee8f6", 80, 4)
-    R(X0, Yb, X1, Yb + 6, (126, 232, 246, 70))                                   # (la luz que cae al suelo, delante)
 
 def screen(r, x0, x1, y0, y1):                                                  # la pantalla de las marcas, en la pared
     R = r.R; X0, X1, Y0, Y1 = x0 * A, (x1 + 1) * A, y0 * A + 4, (y1 + 1) * A - 2
@@ -175,22 +161,23 @@ W, H = 31, 23
 r = Room(W, H); void(r)
 X0, Y0, X1, Y1 = 8, 6, 22, 16
 slab(r, X0, Y0, X1, Y1, top_wall=True); wall(r, X0, X1, Y0)
-gate(r, 14, 16, Y0); screen(r, 18, 21, 3, 4)
+screen(r, 18, 21, 3, 4)
 counter(r); pc(r, 21, 13)
 cube(r, 19, 9); pillar(r, 8, 16); pillar(r, 22, 7)
 pad(r, 14, 15, 16, 16)                                                          # (en 3/4: elipse, mas ancha que alta)
+pad(r, 14, 6, 16, 7, "#f0c070")                                                # (la plataforma a la sala, ambar: la puerta de antes, el autor)
 walk, seen = flood(r, (15, 15))
 assert seen == walk, f"recepcion: casillas sueltas {sorted(walk - seen)}"
-for c, what in (((10, 9), "delante del mostrador"), ((19, 6), "la pantalla"), ((20, 6), "la pantalla"), ((15, 6), "la puerta"),
+for c, what in (((10, 9), "delante del mostrador"), ((19, 6), "la pantalla"), ((20, 6), "la pantalla"), ((15, 6), "la plataforma a la sala"),
                 ((20, 13), "el PC"), ((15, 13), "la plataforma")):
     assert c in seen, f"recepcion: no se llega a {what} {c}"
 assert (10, 6) not in seen, "recepcion: se llega detras del mostrador"
-bad = loose_check(r, ok=cells(14, 14, 16, 16))
+bad = loose_check(r, ok=cells(14, 14, 16, 16) | cells(14, 6, 16, 7))   # (las plataformas van en el suelo)
 assert not bad, f"recepcion: asoma sin prioridad {bad}"
 r.save("vr_recepcion", "VR Missions Lobby")
 pts["recepcion"] = {"w": W, "h": H, "arrive": [15, 15], "pad": [[x, y] for x in range(14, 17) for y in range(15, 17)],
                     "otacon": [10, 6], "counter_talk": [[x, 9] for x in range(8, 13)], "screen": [[19, 6], [20, 6]],
-                    "gate": [[14, 6], [15, 6], [16, 6]], "pc": [[21, 13], [22, 13]]}
+                    "to_room": [[14, 6], [15, 6], [16, 6]], "back": [15, 7], "pc": [[21, 13], [22, 13]]}
 
 # =============================== 2. LA SALA DE COMBATE ===============================
 W, H = 25, 25
@@ -209,22 +196,13 @@ for y in (8, 12, 16):
     pillar(s, X0, y); pillar(s, X1, y)
 pad(s, 11, 7, 13, 8, "#a8f2fa", block=True)                                     # (la plataforma del rival: alli solo esta el)
 pad(s, 11, 16, 13, 17)                                                          # (la marca de Snake: como la plataforma de la recepcion, el autor)
-EX = (11, 13)                                                                   # la salida, abajo: hueco en el canto con su felpudo de luz
-s.blocked -= {(x, Y1 + 1) for x in range(EX[0], EX[1] + 1)}; s.walk |= {(x, Y1 + 1) for x in range(EX[0], EX[1] + 1)}
-for x in range(EX[0], EX[1] + 1): s.G[(Y1 + 1) * A:(Y1 + 2) * A, x * A:(x + 1) * A] = FLOOR[:A, A:2 * A]
-s.d.rectangle((EX[0] * A - 4, (Y1 + 1) * A, (EX[1] + 1) * A + 3, (Y1 + 2) * A - 1), fill=(0, 0, 0, 0))   # (sin canto ni cara en el hueco)
-MX0, MY0, MX1, MY1 = EX[0] * A + 1, Y1 * A + 8, (EX[1] + 1) * A - 1, (Y1 + 1) * A + 8   # (felpudo de luz: mitad dentro, mitad en el hueco)
-s.R(MX0, MY0, MX1, MY1, "#5a4a2e"); s.R(MX0 + 2, MY0 + 2, MX1 - 2, MY1 - 2, "#c79a52")
-for yy in range(MY0 + 4, MY1 - 3, 3): s.R(MX0 + 3, yy, MX1 - 3, yy + 1, "#e8c98a")
-glow(s, MX0, MY0, MX1, MY1, "#e0b46a", 50, 2)
-for xs_ in (EX[0] * A - 4, (EX[1] + 1) * A): s.R(xs_, (Y1 + 1) * A, xs_ + 4, (Y1 + 1) * A + 14, "#1d5f6b")   # (los cantos del hueco)
 walk, seen = flood(s, (12, 16))
 assert seen == walk, f"sala: casillas sueltas {sorted(walk - seen)}"
-for c in ((12, 9), (12, 18), (12, 19)): assert c in seen, f"sala: no se llega a {c}"
-bad = loose_check(s, ok=cells(11, 16, 13, 17) | cells(EX[0], Y1, EX[1], Y1 + 1))   # (la marca y el felpudo van en el suelo)
+for c in ((12, 9), (12, 18)): assert c in seen, f"sala: no se llega a {c}"
+bad = loose_check(s, ok=cells(11, 16, 13, 17))                                 # (la marca va en el suelo)
 assert not bad, f"sala: asoma sin prioridad {bad}"
 s.save("vr_sala", "VR Missions Room")
-pts["sala"] = {"w": W, "h": H, "mark": [12, 16], "rival": [12, 7], "exit": [[x, Y1 + 1] for x in range(EX[0], EX[1] + 1)]}
+pts["sala"] = {"w": W, "h": H, "mark": [12, 16], "rival": [12, 7]}
 
 json.dump(pts, open(OUT + "vr_points.json", "w"))
 for n in ("vr_recepcion", "vr_sala"):

@@ -1,7 +1,8 @@
 #===============================================================================
 # Las VR Missions (posjuego; docs/ideas.md, reglas tal cual: el autor): la torre de combates del simulador de Otacon. Se entra por la
 # capsula de su laboratorio (tools/lab_events.rb) a la recepcion (LOBBY, tools/vr.rb): alli Otacon, en el mostrador, da a elegir la
-# modalidad y abre la puerta de luz a la sala de combate (ROOM), donde cada rival baja en su plataforma por el haz de luz.
+# modalidad y enciende la plataforma a la sala de combate (ROOM), donde cada rival baja en la suya por el haz de luz (plataformas, no
+# puertas: el autor).
 # Un piso por combate, 6 contra 6 y todos a nivel 50: se lucha con copias del equipo (el tuyo no cambia ni gana experiencia), sin la
 # mochila (noBag) y con el equipo curado en cada piso. Ganar: la marca del piso (turnos y Pokemon caidos) y su rango, y seguir o volver a
 # la recepcion (se guarda el piso). Perder: GAME OVER y vuelta al piso 1. Superada la torre, queda marcada (la vuelta dificil, pendiente).
@@ -10,7 +11,7 @@
 module MGVR
   LEVEL = 50
   LOBBY, ROOM = 150, 151                                                # (tools/vr.rb)
-  ARRIVE, GATE_FRONT = [15, 15], [15, 7]                                # (recepcion: la plataforma de conexion; delante de la puerta)
+  ARRIVE, BACK = [15, 15], [15, 7]                                      # (recepcion: la plataforma de conexion; la de la sala, abajo)
   MARK, RIVAL = [12, 16], 2                                             # (sala: la marca de Snake; el evento del rival, en su plataforma)
   ARENA = 1                                                             # (sala: el evento que lleva los combates, autorun con su A)
   FLOORS = Array.new(10) { |i| [:CHAMPION, "VR #{i + 1}", "trainer_CHAMPION"] }   # ponytail: provisionales, hasta los equipos de cada campeon
@@ -53,8 +54,8 @@ module MGVR
       case c
       when 0
         return pbMessage(_INTL("Otacon: Necesitas al menos un Pokémon, Snake.")) if team.empty?
-        state[:open] = true; pbSEPlay("Door enter") rescue nil
-        return pbMessage(_INTL("Otacon: La puerta está abierta. ¡Suerte, Snake!"))
+        state[:open] = true; pbSEPlay("Anim/PRSFX- Teleport", 60) rescue nil
+        return pbMessage(_INTL("Otacon: He encendido la plataforma a la sala. ¡Suerte, Snake!"))
       when 1
         pbMessage(state[:cleared] ? _INTL("Otacon: La vuelta difícil aún no está lista. ¡Pronto!") :
                                     _INTL("Otacon: Primero tienes que superar las VR Missions normales."))
@@ -65,14 +66,16 @@ module MGVR
       end
     end
   end
-  def gate
-    return pbMessage(_INTL("La puerta está cerrada. Habla con Otacon.")) if !state[:open]
-    $game_self_switches[[ROOM, ARENA, "A"]] = true                       # (al entrar, empiezan los combates)
+  def to_room
+    return pbMessage(_INTL("La plataforma está apagada. Habla con Otacon.")) if !state[:open]
+    $game_self_switches[[ROOM, ARENA, "A"]] = true                       # (al llegar, empiezan los combates)
+    pbSEPlay("Anim/PRSFX- Teleport", 80) rescue nil
     transfer(ROOM, *MARK, 8)
   end
   def back_to_lobby
     state[:open] = false
-    transfer(LOBBY, *GATE_FRONT, 2)
+    pbSEPlay("Anim/PRSFX- Teleport", 80) rescue nil
+    transfer(LOBBY, *BACK, 2)
   end
 
   # la sala de combate (su evento ARENA, al entrar): un piso tras otro hasta perder, acabar o volver a la recepcion
@@ -155,7 +158,7 @@ module MGVR
 end
 
 class PokemonGlobalMetadata
-  attr_accessor :mg_vr                                                  # (las VR Missions: piso, marcas, superada, puerta abierta, vuelta)
+  attr_accessor :mg_vr                                                  # (las VR Missions: piso, marcas, superada, plataforma encendida, vuelta)
 end
 
 class Battle
