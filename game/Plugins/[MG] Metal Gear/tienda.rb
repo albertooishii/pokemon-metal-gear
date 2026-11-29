@@ -1,6 +1,7 @@
 #===============================================================================
 # Pokemon Metal Gear: placas de identificacion y la tienda de Johnny Sasaki (como el buhonero de Resident Evil 4).
-#   - Cada guardia estrangulado o vencido deja su placa (una por guardia: MGTags.take, accion.rb y el combate del guardia).
+#   - Cada guardia estrangulado o vencido deja su placa (una por guardia: MGTags.take, accion.rb y el combate del guardia), y las VR
+#     Missions dan placas por piso (MGTags.earn, vr.rb).
 #   - Johnny las cambia por objetos que no se reparten por el mapa (docs/objetos.md): evolutivos que no son piedras,
 #     equipables buenos, mejoras y las MT que no caben en el mapa (como mucho 1 o 2 por mapa; una de cada, como en las tiendas
 #     de Pokemon). Su surtido crece con la historia (STOCK: [interruptor o nil, {objeto => placas}]).
@@ -36,7 +37,9 @@ module MGTags
 
   def taken = ($PokemonGlobal.mg_tags ||= {})                          # [mapa, evento] de cada guardia ya "desplacado"
   def spent = ($PokemonGlobal.mg_tags_spent ||= 0)
-  def count = taken.size - spent
+  def earned = ($PokemonGlobal.mg_tags_earned ||= 0)                  # (las ganadas sin guardia: las VR Missions, vr.rb)
+  def earn(n) = ($PokemonGlobal.mg_tags_earned = earned + n)
+  def count = taken.size + earned - spent
   def spend(n) = ($PokemonGlobal.mg_tags_spent = spent + n)
   def category(item)
     return CATEGORIES.index { |_, l| l == :mega } if GameData::Item.get(item).is_mega_stone?
@@ -80,7 +83,7 @@ module MGTags
 end
 
 class PokemonGlobalMetadata
-  attr_accessor :mg_tags, :mg_tags_spent
+  attr_accessor :mg_tags, :mg_tags_spent, :mg_tags_earned
 end
 
 class MGTagAdapter < PokemonMartAdapter

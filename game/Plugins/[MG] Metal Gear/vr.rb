@@ -27,6 +27,11 @@ module MGVR
     @floors
   end
   RANKS = [[8, "S"], [12, "A"], [17, "B"], [24, "C"], [nil, "D"]]       # ponytail: (puntos = turnos + 3 por caido) rangos provisionales
+  # los premios (el autor): placas por piso (las de la tienda de Johnny: 1 en los cinco primeros, una mas cada cinco pisos, y Rojo, 10);
+  # superada la torre, el huevo de Phione y, en el mostrador, Pokemon especiales que cambia Otacon por placas (una vez cada uno)
+  ROJO_TAGS = 10
+  SHOP = [[:PORYGON, 15], [:TYPENULL, 25]]                              # ponytail: precios provisionales
+  SHOP_LEVEL = 50
   module_function
 
   def state                                                             # (el piso, acotado: si cambia el numero de pisos)
@@ -66,12 +71,17 @@ module MGVR
     transfer(*b)
   end
 
-  # la recepcion: Otacon, en el mostrador, da a elegir la modalidad
+  # la recepcion: Otacon, en el mostrador, da a elegir la modalidad (y, superada la torre, el huevo y sus Pokemon por placas)
   def lobby
+    give_egg if state[:cleared] && !state[:egg]
     loop do
-      c = pbMessage(_INTL("Otacon: ¿Qué modalidad quieres?"),
-                    [_INTL("VR normal (piso {1})", state[:floor] + 1), _INTL("VR difícil"), _INTL("Las reglas"), _INTL("Nada")], 4)
+      opts = [_INTL("VR normal (piso {1})", state[:floor] + 1), _INTL("VR difícil")]
+      opts << _INTL("Cambiar placas") if state[:cleared]
+      opts += [_INTL("Las reglas"), _INTL("Nada")]
+      c = pbMessage(_INTL("Otacon: ¿Qué modalidad quieres?"), opts, opts.length)
+      c += 1 if !state[:cleared] && c >= 2                              # (sin el cambio, las de despues, en su sitio)
       case c
+      when 2 then shop
       when 0
         return pbMessage(_INTL("Otacon: Necesitas al menos un Pokémon, Snake.")) if team.empty?
         state[:open] = true; pbSEPlay("Anim/PRSFX- Teleport", 60) rescue nil
@@ -79,13 +89,36 @@ module MGVR
       when 1
         pbMessage(state[:cleared] ? _INTL("Otacon: La vuelta difícil aún no está lista. ¡Pronto!") :
                                     _INTL("Otacon: Primero tienes que superar las VR Missions normales."))
-      when 2
+      when 3
         pbMessage(_INTL("Otacon: Todos a nivel {1}, seis contra seis y sin la mochila. Entre combates, tu equipo se recupera.", LEVEL))
         pbMessage(_INTL("Otacon: Si caes, vuelves al primer piso. Cada piso guarda tu mejor marca: está en la pantalla de la pared."))
       else return
       end
     end
   end
+  def give_egg
+    pbMessage(_INTL("Otacon: Esto lo encontré en el laboratorio... Creo que es un huevo de Pokémon. Cuídalo, Snake."))
+    return pbMessage(_INTL("Otacon: Vaya, no te queda sitio en el equipo. Vuelve cuando tengas un hueco.")) if $player.party_full?
+    pbGenerateEgg(:PHIONE, _INTL("Simulador de VR de Otacon"))
+    pbMessage(_INTL("\\me[Egg get]Snake recibió el huevo."))
+    state[:egg] = true
+  end
+  def shop                                                              # (los Pokemon de Otacon, por placas: una vez cada uno)
+    loop do
+      left = SHOP.reject { |sp, _| (state[:bought] ||= []).include?(sp) }
+      return pbMessage(_INTL("Otacon: Ya te he dado todo lo que tenía, Snake.")) if left.empty?
+      names = left.map { |sp, p| _INTL("{1} ({2} placas)", GameData::Species.get(sp).name, p) }
+      c = pbMessage(_INTL("Otacon: Los he criado en el simulador. ¿Cuál quieres? Tienes {1} placas.", MGTags.count), names + [_INTL("Nada")], left.length + 1)
+      return if c >= left.length
+      sp, price = left[c]
+      next pbMessage(_INTL("Otacon: Te faltan placas, Snake.")) if MGTags.count < price
+      next if !pbConfirmMessage(_INTL("¿{1} por {2} placas?", GameData::Species.get(sp).name, price))
+      next if !pbAddPokemon(sp, SHOP_LEVEL)
+      MGTags.spend(price); state[:bought] << sp
+    end
+  end
+  def tags(i) = i + 1 >= floors.length ? ROJO_TAGS : (i / 5) + 1
+
   def to_room
     return pbMessage(_INTL("La plataforma está apagada. Habla con Otacon.")) if !state[:open]
     $game_self_switches[[ROOM, ARENA, "A"]] = true                       # (al llegar, empiezan los combates)
@@ -108,8 +141,10 @@ module MGVR
       record(i, turns, fainted)
       ascend
       if i + 1 >= floors.length
+        first = !state[:cleared]
         state[:floor] = 0; state[:cleared] = true
         pbMessage(_INTL("Otacon: ¡Increíble, Snake! Has superado todas las VR Missions."))
+        pbMessage(_INTL("Otacon: Pásate por el mostrador: tengo algo para ti.")) if first
         return back_to_lobby
       end
       state[:floor] = i + 1
@@ -201,6 +236,8 @@ module MGVR
     state[:best][floors[i][0]] = [turns, fainted] if new_best
     pbMessage(_INTL("VR MISSION {1} superada: {2} turnos, {3}. Rango {4}.{5}", format("%02d", i + 1), turns, fallen(fainted),
                     rank(turns, fainted), new_best ? _INTL(" ¡Nueva marca!") : ""))
+    MGTags.earn(tags(i)); pbSEPlay("MGS item equip")
+    pbMessage(tags(i) == 1 ? _INTL("Has conseguido 1 placa. Placas: {1}.", MGTags.count) : _INTL("Has conseguido {1} placas. Placas: {2}.", tags(i), MGTags.count))
   end
 
   def lose
