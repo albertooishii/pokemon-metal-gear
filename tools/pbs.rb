@@ -485,6 +485,21 @@ SPOT_MAPS.each do |k, maps|
 end
 wr("map_metadata.txt", mm)
 
+# Los entrenadores de las VR Missions (vr.rb): los campeones y quienes los vencieron, y las leyendas; sus sprites, Trainers/VR_*.png y
+# Characters/trainer_VR_*.png. Cada uno, con su cancion de combate (las de Pokemon Anil que eligio el autor) en cuanto este en
+# game/Audio/BGM; mientras no, la de campeon de Essentials.
+VR_TYPES = [%w[VR_AZUL Campeón Male], %w[VR_HOJA Entrenadora Female], %w[VR_LANCE Campeón Male], %w[VR_ECO Entrenador Male],
+            %w[VR_KRIS Entrenadora Female], %w[VR_MAXIMO Campeón Male], %w[VR_PLUBIO Campeón Male], %w[VR_BRUNO Entrenador Male],
+            %w[VR_AURA Entrenadora Female], %w[VR_CINTIA Campeona Female], %w[VR_MIRTO Campeón Male], %w[VR_HILBERT Entrenador Male],
+            %w[VR_HILDA Entrenadora Female], %w[VR_N Leyenda Male], %w[VR_IRIS Campeona Female], %w[VR_NATE Entrenador Male],
+            %w[VR_ROSA Entrenadora Female], ["VR_GIOVANNI", "Jefe Rocket", "Male"], %w[VR_OAK Profesor Male], %w[VR_ROJO Leyenda Male]]
+VR_MUSIC = { "VR_AZUL" => "Campeon Azul", "VR_OAK" => "Campeon Azul", "VR_HOJA" => "RojoHoja Tema", "VR_ROJO" => "CombateContraFinal",
+             "VR_LANCE" => "BatallaCampeon", "VR_MAXIMO" => "CombateMaximo", "VR_PLUBIO" => "CombateHoenn", "VR_BRUNO" => "CombateRival",
+             "VR_AURA" => "CombateRival", "VR_CINTIA" => "CombateCintia", "VR_MIRTO" => "CombateMirto", "VR_GIOVANNI" => "CombateGiovanni" }
+vr_types = VR_TYPES.map do |t, n, g|
+  m = VR_MUSIC[t]; m = "Battle Champion" if !m || !File.exist?("game/Audio/BGM/#{m}.ogg")
+  "#-------------------------------\n[#{t}]\nName = #{n}\nGender = #{g}\nBaseMoney = 100\nBattleBGM = #{m}\nVictoryBGM = Battle victory leader\n"
+end.join.chomp
 wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   [SNAKE]
   Name = Agente
@@ -508,148 +523,7 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Male
   BaseMoney = 120
   BattleBGM = Combate jefe
-  # (las VR Missions, vr.rb: los campeones y quienes los vencieron, y las leyendas; sus sprites, Trainers/VR_*.png y
-  #  Characters/trainer_VR_*.png)
-  #-------------------------------
-  [VR_AZUL]
-  Name = Campeón
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_LANCE]
-  Name = Campeón
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_MAXIMO]
-  Name = Campeón
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_PLUBIO]
-  Name = Campeón
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_BRUNO]
-  Name = Entrenador
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_AURA]
-  Name = Entrenadora
-  Gender = Female
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_CINTIA]
-  Name = Campeona
-  Gender = Female
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_MIRTO]
-  Name = Campeón
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_HILBERT]
-  Name = Entrenador
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_HILDA]
-  Name = Entrenadora
-  Gender = Female
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_N]
-  Name = Leyenda
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_IRIS]
-  Name = Campeona
-  Gender = Female
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_NATE]
-  Name = Entrenador
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_ROSA]
-  Name = Entrenadora
-  Gender = Female
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_ROJO]
-  Name = Leyenda
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_HOJA]
-  Name = Entrenadora
-  Gender = Female
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_ECO]
-  Name = Entrenador
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_KRIS]
-  Name = Entrenadora
-  Gender = Female
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_GIOVANNI]
-  Name = Jefe Rocket
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
-  #-------------------------------
-  [VR_OAK]
-  Name = Profesor
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Battle Champion
-  VictoryBGM = Battle victory leader
+#{vr_types}
   #-------------------------------
   [MERYL]
   Name = Mujer
