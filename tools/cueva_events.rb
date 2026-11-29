@@ -98,10 +98,7 @@ def cueva_events
       wait 40
       script "pbSEPlay('Cries/LYCANROC_1', 55, 80); $game_screen.start_shake(1, 6, 10)"; wait 16   # (con eco, lejos)
       say "Meryl: ¡Aaah! ¡Atrás! ¡Fuera de aquí!"
-      script "pbSEPlay('Cries/ROCKRUFF', 45, 95)"; wait 10
-      say "Meryl: ¡Snake! ¡Ayúdame!"
-      script "$game_player.turn_up"; wait 6
-      whisper "Snake", "¡Meryl! Viene de dentro de la cueva... Tengo que darme prisa."
+      script "pbSEPlay('Cries/ROCKRUFF', 45, 95); $game_player.turn_up"; wait 10
     }, nil)
     self_switch "A", true
   })
