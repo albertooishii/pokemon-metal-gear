@@ -367,15 +367,95 @@ module MGRex
     TrainerBattle.start(:LIQUID, "Snake")                                # (su tipo, Liquid, y su nombre: «Liquid Snake»)
   end
 
-  # vencido, Mewtwo se va volando hacia arriba hasta perderse (el autor): se agacha un instante y sale disparado, acelerando, con un
-  # destello morado y el sonido de vuelo; su sombra se quita sola al elevarse (sombras.rb)
+  # vencido, Mewtwo sube un poco cargando energia psiquica, revienta la armadura en un estallido con fragmentos y onda expansiva
+  # (pasando a Followers/MEWTWO) y sale disparado volando hacia arriba (sombras.rb oculta su sombra al elevarse)
+  ARMOR_COLORS = [[182, 192, 204], [126, 136, 150], [74, 82, 94], [198, 120, 255]].freeze
+
+  def mewtwo_ring_bmp(size, thick, col)
+    b = Bitmap.new(size, size); c = size / 2.0
+    size.times do |y|
+      size.times do |x|
+        d = Math.hypot(x + 0.5 - c, y + 0.5 - c)
+        next unless (d - (c - thick)).abs <= thick
+        a = (255 * (1.0 - (d - (c - thick)).abs / thick)).round.clamp(0, 255)
+        b.set_pixel(x, y, Color.new(col[0], col[1], col[2], a))
+      end
+    end
+    b
+  end
+
   def mewtwo_flee
     e = $game_map.events[MEWTWO] or return
-    MGLab.tween(0.35) { |k| e.y_offset = (4 * Math.sin(k * Math::PI)).round }   # (coge impulso)
-    pbSEPlay("Anim/PRSFX- Fly2", 90); $game_screen.start_flash(Color.new(200, 170, 255, 110), 8)
-    h = e.screen_y + 120
-    MGLab.tween(0.8) { |k| e.y_offset = -(h * k * k).round }
-    MGScene.hide(MEWTWO); e.y_offset = 0
+    vp = MGLab.overlay; sprites = []
+    aura_b = mewtwo_ring_bmp(48, 8, [205, 145, 255])
+    wave_b = mewtwo_ring_bmp(64, 5, [240, 220, 255])
+    aura = Sprite.new(vp).tap { |s| s.bitmap = aura_b; s.ox = s.oy = 24; s.blend_type = 1; sprites << s }
+    wave = Sprite.new(vp).tap { |s| s.bitmap = wave_b; s.ox = s.oy = 32; s.blend_type = 1; s.visible = false; sprites << s }
+
+    Pokemon.play_cry(:MEWTWO)
+    pbSEPlay("Anim/PRSFX- Psycho Boost1", 80)
+    MGLab.tween(0.55) do |k|
+      e.y_offset = (-30 * (1 - ((1 - k)**2))).round
+      e.x_offset = (Math.sin(k * Math::PI * 10) * 1.6 * k).round
+      MGScene.sprite_of(e)&.tone = Tone.new((100 * k).round, (55 * k).round, (130 * k).round)
+      aura.x, aura.y = e.screen_x, e.screen_y - 22
+      aura.zoom_x = aura.zoom_y = 0.65 + (0.65 * k)
+      aura.opacity = (200 * Math.sin(k * Math::PI * 0.65)).round
+    end
+
+    # Estallido: rompe la armadura y cambia a Mewtwo sin armadura
+    e.x_offset = 0; aura.visible = false
+    cx, cy = e.screen_x, e.screen_y - 22
+    e.character_name = "Followers/MEWTWO"
+    pbSEPlay("PRSFX- Mirror Shatter", 90); pbSEPlay("Anim/PRSFX- Explosion2", 65, 125)
+    $game_screen.start_flash(Color.new(235, 210, 255, 210), 10)
+    $game_screen.start_shake(6, 16, 12); MGRumble.pulse(450, 0.85)
+
+    shards = Array.new(20) do |i|
+      col = ARMOR_COLORS[i % ARMOR_COLORS.length]
+      w, h = (i % 3 == 0 ? [6, 4] : [4, 4])
+      bm = Bitmap.new(w, h); bm.fill_rect(0, 0, w, h, Color.new(*col, 255))
+      ang = (i * (2 * Math::PI / 20)) + rand(-0.22..0.22)
+      spd = (i % 4 == 3 ? rand(95..150) : rand(65..135))
+      spr = Sprite.new(vp).tap { |s| s.bitmap = bm; s.ox = w / 2; s.oy = h / 2; s.x = cx; s.y = cy; sprites << s }
+      { spr: spr, vx: Math.cos(ang) * spd, vy: (Math.sin(ang) * spd) - 35, rot: rand(-420..420), x: cx.to_f, y: cy.to_f }
+    end
+
+    wave.visible = true; wave.x, wave.y = cx, cy
+    step_shards = proc do |dt, age|
+      shards.each do |p|
+        p[:vy] += 260.0 * dt
+        p[:x] += p[:vx] * dt; p[:y] += p[:vy] * dt
+        p[:spr].x = p[:x].round; p[:spr].y = p[:y].round
+        p[:spr].angle = (p[:rot] * age) % 360
+        p[:spr].opacity = (255 * [1.0 - (age / 1.05), 0.0].max).round
+      end
+    end
+
+    prev = 0.0
+    MGLab.tween(0.45) do |k|
+      t = k * 0.45; dt = t - prev; prev = t
+      e.y_offset = -32 - (2 * Math.sin(k * Math::PI)).round
+      MGScene.sprite_of(e)&.tone = Tone.new((90 * (1 - k)).round, (50 * (1 - k)).round, (120 * (1 - k)).round)
+      wave.zoom_x = wave.zoom_y = 0.4 + (2.6 * k)
+      wave.opacity = (220 * (1 - k)).round
+      step_shards.call(dt, t)
+    end
+    wave.visible = false
+
+    # Sale disparado hacia arriba mientras los ultimos restos caen
+    pbSEPlay("Anim/PRSFX- Fly2", 95); $game_screen.start_flash(Color.new(200, 170, 255, 100), 8)
+    h = e.screen_y + 120; prev_k = 0.0
+    MGLab.tween(0.75) do |k|
+      dt = (k - prev_k) * 0.75; prev_k = k
+      e.y_offset = -32 - (h * k * k).round
+      step_shards.call(dt, 0.45 + (k * 0.75))
+    end
+    MGScene.hide(MEWTWO); e.x_offset = e.y_offset = 0
+  ensure
+    MGScene.sprite_of(e)&.tone = Tone.new(0, 0, 0, 0) if e
+    sprites&.each { |s| s.bitmap&.dispose; s.dispose }
+    vp&.dispose
   end
   def join_mew                                                         # (la pantalla de siempre, al equipo o a la caja; repitiendo el final o tras
     return if MGRexReplay.active? || mew_owned?                          #   perder el combate, ya es tuyo)
