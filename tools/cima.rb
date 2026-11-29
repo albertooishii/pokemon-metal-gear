@@ -1,6 +1,6 @@
 # La cima del ultimo piso de las VR Missions (mapa 152, Rojo), de tools/blocks/cima_blocks.py: la montana volcanica nevada sobre el vacio
-# de la VR. Por ahora, solo el escenario y Rojo de espaldas en la cima (provisional, para verla en el juego): la llegada desde la sala de
-# combate y su combate, pendientes.
+# de la VR, con Rojo de espaldas en la cima. Se llega desde la sala de combate en su piso (MGVR.summit, vr.rb: la sala se convierte en la
+# cima, Snake sube solo hasta Rojo y al combate).
 # Uso: ruby tools/cima.rb (despues de PYTHONPATH=tools/pilfix python3 tools/blocks/cima_blocks.py)
 require_relative "blocks/blocks_map"
 require "json"

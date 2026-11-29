@@ -6,7 +6,7 @@
 # Un piso por combate, 6 contra 6 y todos a nivel 50: se lucha con copias del equipo (el tuyo no cambia ni gana experiencia), sin la
 # mochila (noBag) y con el equipo curado en cada piso. Ganar: la marca del piso (turnos y Pokemon caidos) y su rango, y seguir o volver a
 # la recepcion (se guarda el piso). Perder: GAME OVER y vuelta al piso 1. Superada la torre, queda marcada (la vuelta dificil, pendiente).
-# Los pisos, los entrenadores VR_* de tools/pbs.rb (VR_FLOORS), con equipos provisionales por ahora.
+# Los pisos, los entrenadores VR_* de tools/pbs.rb (VR_FLOORS). El ultimo, Rojo, en su cima (summit: la sala se convierte en ella).
 #===============================================================================
 module MGVR
   LEVEL = 50
@@ -14,6 +14,7 @@ module MGVR
   ARRIVE, BACK = [15, 15], [15, 7]                                      # (recepcion: la plataforma de conexion; la de la sala, abajo)
   MARK, RIVAL = [12, 16], 2                                             # (sala: la marca de Snake; el evento del rival, en su plataforma)
   ARENA = 1                                                             # (sala: el evento que lleva los combates, autorun con su A)
+  CIMA, ROJO_AT = 152, [22, 9]                                          # (la cima de Rojo, tools/cima.rb: su mapa y Rojo, su evento 1)
   def self.floors                                                       # (los pisos: los entrenadores VR_* de trainers.txt, en su orden, con
     return @floors if @floors                                           #   su sprite de mapa: tools/pbs.rb, VR_FLOORS)
     @floors = []
@@ -101,7 +102,7 @@ module MGVR
       i = state[:floor]
       descend(i)
       MGIntro.location(_INTL("VR MISSION {1}", format("%02d", i + 1)), nil, 1.5)
-      won, turns, fainted = battle(i)
+      won, turns, fainted = floors[i][0] == :VR_ROJO ? summit(i) : battle(i)
       return lose if !won
       record(i, turns, fainted)
       ascend
@@ -131,6 +132,62 @@ module MGVR
     pbSEPlay("Anim/PRSFX- Teleport", 70) rescue nil
     MGLab.tween(0.9) { |k| e.y_offset = -(h * k * k).round }
     e.character_name = ""; e.y_offset = 0
+  end
+
+  # el ultimo piso (el autor): Rojo baja como los demas y, al llegar, la sala de realidad mixta se convierte en su cima nevada (la onda
+  # de neon que sale de su plataforma); Snake sube solo hasta el, Rojo se gira, «…» y al combate. Despues, la onda al reves: la sala
+  def summit(i)
+    e = $game_map.events[RIVAL]
+    sy = ROJO_AT[1] + (MARK[1] - e.y)                                   # (Snake, a la misma distancia de Rojo que en la sala: nadie salta)
+    morph(e.screen_x, e.screen_y - 24, CIMA, ROJO_AT[0], sy, 8) { aim(ROJO_AT[0], sy - 4) }
+    MGLab.pause(0.5)
+    while $game_player.y > ROJO_AT[1] + 1                               # (sube solo, por el camino y la escalera)
+      y0 = $game_player.y; $game_player.move_up
+      break if $game_player.y == y0 && !$game_player.moving?
+      loop { Graphics.update; Input.update; pbUpdateSceneMap; break if !$game_player.moving? }
+    end
+    rojo = $game_map.events[1]
+    MGLab.pause(0.6); rojo.turn_toward_player; MGLab.pause(0.4)
+    pbMessage(_INTL("Rojo: …"))
+    result = battle(i)
+    morph(rojo.screen_x, rojo.screen_y - 24, ROOM, *MARK, 8) do
+      r = $game_map.events[RIVAL]; r.character_name = floors[i][2]; r.direction = 2; r.opacity = 255; r.transparent = false
+      aim(MARK[0], MARK[1] - 4)
+    end
+    result
+  end
+  def aim(x, y) = ($game_map.display_x, $game_map.display_y = MGCam.target(x, y))
+  def jump(map, x, y, dir)                                              # (cambio de mapa al momento, sin fundido: lo tapa la onda)
+    $game_temp.player_new_map_id = map; $game_temp.player_new_x = x; $game_temp.player_new_y = y
+    $game_temp.player_new_direction = dir; $game_temp.player_transferring = true
+    $scene.transfer_player
+  end
+  # la realidad mixta: la pantalla de ahora queda congelada encima; se cambia de mapa debajo (y el bloque coloca camara y eventos) y una onda
+  # de neon sale de (cx, cy) abriendo un circulo cada vez mas grande por el que se ve ya lo nuevo, hasta cubrirlo todo
+  def morph(cx, cy, map, x, y, dir)
+    w, h = Graphics.width, Graphics.height
+    vp = Viewport.new(0, 0, w, h); vp.z = 99_990
+    old = Sprite.new(vp); old.bitmap = Graphics.snap_to_bitmap
+    ring = Sprite.new(vp); ring.bitmap = Bitmap.new(w, h); ring.blend_type = 1
+    jump(map, x, y, dir)
+    yield if block_given?
+    rmax = Math.hypot([cx, w - cx].max, [cy, h - cy].max) + 30
+    pbSEPlay("Anim/PRSFX- Teleport", 80); $game_screen.start_flash(Color.new(120, 235, 255, 80), 10)
+    MGLab.tween(1.8) do |k|
+      r = rmax * k * k * (3 - (2 * k))
+      ([cy - r, 0].max.floor..[cy + r, h - 1].min.ceil).each do |yy|
+        dx = Math.sqrt([(r * r) - ((yy - cy)**2), 0].max)
+        old.bitmap.clear_rect((cx - dx).floor, yy, (2 * dx).ceil, 1) if dx > 0
+      end
+      ring.bitmap.clear
+      [[r, 3, 240], [r - 9, 2, 130], [r - 20, 1, 70]].each do |rr, t, a|  # (el frente, brillante, y dos estelas)
+        next if rr <= 1
+        n = (rr * Math::PI).ceil; c = Color.new(110, 235, 255, a)
+        n.times { |j| an = j * 2 * Math::PI / n; ring.bitmap.fill_rect((cx + (rr * Math.cos(an))).round - (t / 2), (cy + (rr * Math.sin(an))).round - (t / 2), t, t, c) }
+      end
+    end
+  ensure
+    [old, ring].each { |sp| sp&.bitmap&.dispose; sp&.dispose }; vp&.dispose
   end
 
   def record(i, turns, fainted)
