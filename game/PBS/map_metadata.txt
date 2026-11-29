@@ -832,7 +832,7 @@ MapPosition = 0,26,2
 Name = Isla Akun: cráter
 Outdoor = true
 ShowArea = true
-BattleBack = tuneles
+BattleBack = crater
 MapPosition = 0,26,2
 #-------------------------------
 [100]   # (Sala de tortura)

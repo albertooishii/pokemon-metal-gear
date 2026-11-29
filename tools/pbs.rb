@@ -444,7 +444,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Isla Akun: cráter
   Outdoor = true
   ShowArea = true
-  BattleBack = tuneles
+  BattleBack = crater
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus
