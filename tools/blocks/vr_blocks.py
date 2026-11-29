@@ -14,8 +14,8 @@ sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image
 from hangar_rooms import Room, A, OUT, hexc, lerp
+from vr_fondo import void                                                  # (el vacio de la VR: tambien la cima de Rojo)
 
-VOID, VOID_LINE = hexc("#080b14"), hexc("#10202c")
 CYAN, CYAN_DIM, CYAN_HI = "#36c4d6", "#1f6f7c", "#a8f2fa"
 def cells(x0, y0, x1, y1): return {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
 
@@ -29,15 +29,6 @@ def neon_floor():                                                               
     t[0, 0] = hexc(CYAN_HI)
     return t
 FLOOR = neon_floor()
-
-def void(r):                                                                     # el vacio: la rejilla que se pierde lejos de la losa
-    G = r.G; G[:] = VOID
-    cx, cy = r.AW / 2, r.AH / 2
-    for k in range(0, r.AW, 2 * A):
-        f = 1 - min(1, abs(k - cx) / cx); G[:, k] = (np.array(VOID) + (np.array(VOID_LINE) - VOID) * f).astype(np.uint8)
-    for k in range(0, r.AH, 2 * A):
-        f = 1 - min(1, abs(k - cy) / cy)
-        G[k, :] = np.maximum(G[k, :], (np.array(VOID) + (np.array(VOID_LINE) - VOID) * f).astype(np.uint8))
 
 def slab(r, x0, y0, x1, y1, top_wall=False):                                    # la losa: suelo, canto de luz y cara de delante en sombra
     r.floor(x0, y0, x1, y1, FLOOR); R = r.R
