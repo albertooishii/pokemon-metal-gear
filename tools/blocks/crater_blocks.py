@@ -108,9 +108,10 @@ F.G[:] = G
 is_wall = lambda x, y: face[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.2 or side[y * A:(y + 1) * A, x * A:(x + 1) * A].astype(bool).mean() > 0.3
 ROCKTOP = {(x, y) for x, y in cells_of("Mm") if not is_wall(x, y)}              # (lo alto de la roca que no es pared; se pisa, menos lo del
 CIMA = {(x, y) for x, y in ROCKTOP if y >= MY + 1}                               #   margen)
-vy = np.clip((yy - (5.6 + PD) * A) / (3.5 * A), 0, 1)                                  # (hacia atras, la nieve)
+SUBE = 1                                                                         # (filas que sube el borde de la nieve, con el mismo dibujo)
+vy = np.clip((yy - (6.5 - SUBE + PD) * A) / (3.5 * A), 0, 1)                        # (hacia atras, la nieve)
 walls = face.astype(bool) | side.astype(bool)
-cm = (vy + (noise(50, 7) - 0.5) * 0.5 > 0.35) & cmask(cells_of("Mm")) & ~walls   # (hasta sus paredes: sin esquinas de nieve)
+cm = (vy + (np.roll(noise(50, 7), -SUBE * A, axis=0) - 0.5) * 0.5 > 0.35) & cmask(cells_of("Mm")) & ~walls   # (hasta sus paredes: sin esquinas de nieve)
 cm = ndimage.binary_closing(ndimage.binary_opening(cm, np.ones((5, 5), bool)), np.ones((5, 5), bool)) & cmask(cells_of("Mm")) & ~walls
 lab_, n__ = ndimage.label(~cm & cmask(cells_of("Mm")) & ~walls)                  # (sin motas sueltas de nieve dentro de la roca)
 for k_ in range(1, n__ + 1):
