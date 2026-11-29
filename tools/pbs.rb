@@ -893,8 +893,28 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [LIQUID,Snake]
   LoseText = ¡Imposible...! ¡No puedes vencerme... hermano!
-  Pokemon = MEWTWO,50
+  Items = MEGARING
+  Pokemon = GYARADOS,50
+      Ability = INTIMIDATE
+      Item = GYARADOSITE
+      Moves = DRAGONDANCE,WATERFALL,CRUNCH,ICEFANG
+  Pokemon = SERPERIOR,50
+      Ability = CONTRARY
+      Moves = LEAFSTORM,DRAGONPULSE,LEECHSEED,COIL
+  Pokemon = CHARIZARD,50
+      Ability = BLAZE
+      Item = LIFEORB
+      Moves = FLAMETHROWER,AIRSLASH,DRAGONPULSE,FOCUSBLAST
+  Pokemon = GARCHOMP,51
+      Ability = ROUGHSKIN
+      Moves = EARTHQUAKE,DRAGONCLAW,STONEEDGE,SWORDSDANCE
+  Pokemon = METAGROSS,51
+      Ability = CLEARBODY
+      Moves = METEORMASH,ZENHEADBUTT,BULLETPUNCH,ICEPUNCH
+  Pokemon = MEWTWO,53
       Form = 3
+      Ability = PRESSURE
+      Moves = PSYCHIC,AURASPHERE,ICEBEAM,RECOVER
   #-------------------------------
   [GENOMESOLDIER,Hotel 2]
   LoseText = Sigue bajando, Snake... Abajo te espera Raven.
