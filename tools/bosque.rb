@@ -20,8 +20,11 @@ def bosque_events
   ev[7] = item_ball(7, *BOSQUE_PTS["islet_item"], ":ABILITYPATCH")   # (en el islote del remanso del rio: solo se llega surfeando)
   ev[6] = item_ball(6, *BOSQUE_PTS["leaf_stone"], ":LEAFSTONE")    # (arriba a la izquierda, al pie del acantilado: Leafeon tambien evoluciona
                                                                     #  junto a la Roca Musgo del claro de abajo)
-  BOSQUE_PTS["exit_costa"].each_with_index do |(x, y), i|           # (el sendero: baja a la costa, al pie de su subida)
-    ev[2 + i] = event(2 + i, "A la costa", x, y, [page(trigger: 1, list: cmds { transfer COSTA_MAP, COSTA_EXIT[i][0], COSTA_EXIT[i][1] + 1, 2 })])
+  bs, cs = map_size("work/blocks/bosque_blocks.json"), map_size("work/blocks/costa_blocks.json")
+  ex = BOSQUE_PTS["exit_costa"].map(&:first); ey = edge_safe(ex[0], BOSQUE_PTS["exit_costa"][0][1], bs)[1]
+  (ex.min - 1..ex.max + 1).each_with_index do |x, i|                # (el sendero: baja a la costa, al pie de su subida; los dos, lejos del
+    cx, cy = edge_safe(*COSTA_EXIT[(i - 1).clamp(0, COSTA_EXIT.size - 1)], cs)   #  borde: edge_safe, evlib.rb; el sendero, alli de 4 de
+    ev[20 + i] = event(20 + i, "A la costa", x, ey, [page(trigger: 1, list: cmds { transfer COSTA_MAP, cx, cy + 1, 2 })])   #  ancho: las 4)
   end
   BOSQUE_PTS["tunnel"].each_with_index do |(x, y), i|               # (la boca del acantilado: sube a los tuneles de lava, al pie de su boca de abajo)
     ev[4 + i] = event(4 + i, "A los tuneles", x, y, [page(trigger: 1, list: cmds { transfer 139, TUNELES_SOUTH[i][0], TUNELES_SOUTH[i][1] - 1, 8 })])

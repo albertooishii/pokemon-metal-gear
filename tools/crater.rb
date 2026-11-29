@@ -18,9 +18,10 @@ def crater_events
   end
   ev.merge!(mewtwo_events)
   north = JSON.parse(File.read("work/blocks/laderas_points.json"))["north"]
-  CRATER_PTS["south"].each_with_index do |(x, y), i|                 # (el paso del borde: baja a las laderas, a lo alto de su camino)
-    n = north[i * north.size / CRATER_PTS["south"].size]
-    ev[4 + i] = event(4 + i, "A las laderas", x, y, [page(trigger: 1, list: cmds { transfer 140, n[0], n[1] + 1, 2 })])
+  crs, ls = map_size("work/blocks/crater_blocks.json"), map_size("work/blocks/laderas_blocks.json")
+  CRATER_PTS["south"].each_with_index do |(x, y), i|                 # (el paso del borde: baja a las laderas, a lo alto de su camino; los dos,
+    nx, ny = edge_safe(*north[i * north.size / CRATER_PTS["south"].size], ls)   #  lejos del borde: edge_safe, evlib.rb)
+    ev[4 + i] = event(4 + i, "A las laderas", *edge_safe(x, y, crs), [page(trigger: 1, list: cmds { transfer 140, nx, ny + 1, 2 })])
   end
   ev
 end

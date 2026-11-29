@@ -8,10 +8,27 @@ module MGSurf
   module_function
 
   def carrier = $player.party.select { |pk| !pk.egg? && pk.hasType?(:WATER) }.min_by { |pk| pk.fainted? ? 1 : 0 }
+
+  # el agua del margen del mapa (las 8 columnas y las 6 filas del borde, las que la camara, centrada en Snake, ensenaria fuera del mapa: el
+  # negro) no se surfea: el mar y los rios siguen hasta el borde, como decorado (en los mapas con SnapEdges la camara no pasa del borde)
+  def margin?(x, y)
+    m = $game_map
+    return false if m.metadata&.snap_edges
+    x < 8 || x >= m.width - 8 || y < 6 || y >= m.height - 6
+  end
+end
+
+class Game_Map
+  alias __mg_surf_playerPassable? playerPassable? unless method_defined?(:__mg_surf_playerPassable?)
+  def playerPassable?(x, y, d, self_event = nil)
+    return false if $PokemonGlobal.surfing && MGSurf.margin?(x, y)
+    __mg_surf_playerPassable?(x, y, d, self_event)
+  end
 end
 
 def pbSurf
   return false if !$game_player.can_ride_vehicle_with_follower?
+  t = pbFacingTile; return false if MGSurf.margin?(t[1], t[2])            # (no se entra a surfear en el agua del margen)
   pk = MGSurf.carrier
   return false if !pk
   if pbConfirmMessage(_INTL("El agua es de un azul intenso... ¿Quieres que {1} te lleve por ella?", pk.name))

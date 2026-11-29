@@ -215,3 +215,9 @@ def trapdoor(ev, first_id, tx, ty, tw, th, n, extra)
                                                                     page(tile: tile.(2), self_sw: "B", through: true)])
   end
 end
+
+# Salidas al borde de un mapa exterior (el autor: en los exteriores nunca se ve el negro de fuera del mapa): la casilla que cambia de mapa
+# va donde la camara, centrada en Snake, aun no ensena lo de fuera (fuera de las 8 columnas y las 6 filas del borde); el camino sigue de
+# decorado hasta el borde. map_size: el ancho y el alto de un mapa de bloques (su json)
+def map_size(json) = (require "json"; JSON.parse(File.read(json)).values_at("w", "h"))
+def edge_safe(x, y, size) = [x.clamp(8, size[0] - 9), y.clamp(6, size[1] - 7)]

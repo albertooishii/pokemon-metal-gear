@@ -16,8 +16,10 @@ def costa_events
   ev[1] = item_ball(1, *COSTA_PTS["ledge_item"], ":MAXREVIVE")             # (al final de la cornisa)
   ev[2] = item_ball(2, *COSTA_PTS["wreck_item"], ":BIGPEARL")              # (junto a los restos del barco)
   forest = JSON.parse(File.read("work/blocks/bosque_points.json"))["exit_costa"]
-  COSTA_PTS["exit"].each_with_index do |(x, y), i|                          # (el sendero: sube al bosque, al pie de su bajada)
-    ev[3 + i] = event(3 + i, "Al bosque", x, y, [page(trigger: 1, list: cmds { transfer 138, forest[i][0], forest[i][1] - 1, 8 })])
+  cs, bs = map_size("work/blocks/costa_blocks.json"), map_size("work/blocks/bosque_blocks.json")
+  COSTA_PTS["exit"].each_with_index do |(x, y), i|                          # (el sendero: sube al bosque, al pie de su bajada; los dos, lejos
+    fx, fy = edge_safe(*forest[i], bs)                                      #  del borde: edge_safe, evlib.rb)
+    ev[3 + i] = event(3 + i, "Al bosque", *edge_safe(x, y, cs), [page(trigger: 1, list: cmds { transfer 138, fx, fy - 1, 8 })])
   end
   ev.merge!(unit_soldiers(137, COSTA_PTS["soldiers"], COSTA_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev
