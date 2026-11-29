@@ -616,6 +616,41 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   BattleBGM = Battle Champion
   VictoryBGM = Battle victory leader
   #-------------------------------
+  [VR_HOJA]
+  Name = Entrenadora
+  Gender = Female
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_ECO]
+  Name = Entrenador
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_LIRA]
+  Name = Entrenadora
+  Gender = Female
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_GIOVANNI]
+  Name = Jefe Rocket
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_OAK]
+  Name = Profesor
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
   [MERYL]
   Name = Mujer
   Gender = Female
@@ -1180,12 +1215,16 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = TYRANITAR,67
 T
 # Las VR Missions (vr.rb, docs/ideas.md): un piso por entrenador, en este orden (vr.rb los saca de aqui: MGVR.floors), a nivel 50: los
-# campeones y quienes los vencieron, por generacion, con N y, el ultimo, Rojo.
+# campeones y quienes los vencieron, por generacion, con N, Giovanni, Oak y, el ultimo, Rojo (20: el autor). Un piso sin sus dos
+# sprites (Trainers/VR_*.png y Characters/trainer_VR_*.png) no sale en la torre hasta que los tenga.
 # [tipo, nombre, megapiedra (o nil), equipo]: los campeones con su equipo de los juegos; los protagonistas, con su Pokemon de Pokemon Masters
 # EX y Pokemon de su region (el autor). Todos a nivel 50; quien puede, con su mega y el Megaaro.
 VR_FLOORS = [
   ["VR_AZUL", "Azul", "BLASTOISINITE", %w[BLASTOISE PIDGEOT ALAKAZAM RHYDON EXEGGUTOR ARCANINE]],
+  ["VR_HOJA", "Hoja", "CLEFABLITE", %w[CLEFABLE VAPOREON JOLTEON FLAREON NINETALES VICTREEBEL]],
   ["VR_LANCE", "Lance", "DRAGONINITE", %w[DRAGONITE GYARADOS AERODACTYL CHARIZARD KINGDRA SALAMENCE]],
+  ["VR_ECO", "Eco", "HERACRONITE", %w[HERACROSS TYPHLOSION AMPHAROS STEELIX CROBAT URSARING]],
+  ["VR_LIRA", "Lira", "MEGANIUMITE", %w[MEGANIUM AZUMARILL ESPEON LANTURN XATU MILTANK]],
   ["VR_MAXIMO", "Máximo", "METAGROSSITE", %w[METAGROSS SKARMORY CLAYDOL AGGRON CRADILY ARMALDO]],
   ["VR_PLUBIO", "Plubio", "GYARADOSITE", %w[GYARADOS WAILORD TENTACRUEL LUDICOLO WHISCASH MILOTIC]],
   ["VR_BRUNO", "Bruno", "SCEPTILITE", %w[SCEPTILE SWELLOW MANECTRIC BRELOOM AGGRON SALAMENCE]],
@@ -1198,6 +1237,8 @@ VR_FLOORS = [
   ["VR_IRIS", "Iris", "AGGRONITE", %w[AGGRON HYDREIGON DRUDDIGON ARCHEOPS LAPRAS HAXORUS]],
   ["VR_NATE", "Nate", "GOLURKITE", %w[GOLURK BRAVIARY HAXORUS BISHARP ZEBSTRIKA GIGALITH]],
   ["VR_ROSA", "Rosa", "CHANDELURITE", %w[CHANDELURE SERPERIOR SAWSBUCK MUSHARNA GOTHITELLE CINCCINO]],
+  ["VR_GIOVANNI", "Giovanni", "KANGASKHANITE", %w[KANGASKHAN NIDOKING NIDOQUEEN RHYPERIOR DUGTRIO PERSIAN]],
+  ["VR_OAK", "Oak", "VENUSAURITE", %w[VENUSAUR TAUROS EXEGGUTOR ARCANINE GYARADOS DRAGONITE]],
   ["VR_ROJO", "Rojo", "CHARIZARDITEX", %w[CHARIZARD PIKACHU LAPRAS SNORLAX VENUSAUR BLASTOISE]]]
 vr = VR_FLOORS.map do |type, name, stone, team|               # (el que megaevoluciona, el primero de su lista: lleva la megapiedra)
   "[#{type},#{name}]\nLoseText = Datos de combate superados.\n" + (stone ? "Items = MEGARING\n" : "") +

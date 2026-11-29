@@ -17,13 +17,21 @@ module MGVR
   def self.floors                                                       # (los pisos: los entrenadores VR_* de trainers.txt, en su orden, con
     return @floors if @floors                                           #   su sprite de mapa: tools/pbs.rb, VR_FLOORS)
     @floors = []
-    GameData::Trainer.each { |t| @floors << [t.trainer_type, t.real_name, "trainer_#{t.trainer_type}"] if t.trainer_type.to_s.start_with?("VR_") && t.version == 0 }
+    GameData::Trainer.each do |t|                                       # (solo los que ya tienen sus dos sprites: los que faltan, al ponerlos)
+      next if !t.trainer_type.to_s.start_with?("VR_") || t.version != 0
+      next if !pbResolveBitmap("Graphics/Trainers/#{t.trainer_type}") || !pbResolveBitmap("Graphics/Characters/trainer_#{t.trainer_type}")
+      @floors << [t.trainer_type, t.real_name, "trainer_#{t.trainer_type}"]
+    end
     @floors
   end
   RANKS = [[8, "S"], [12, "A"], [17, "B"], [24, "C"], [nil, "D"]]       # ponytail: (puntos = turnos + 3 por caido) rangos provisionales
   module_function
 
-  def state = ($PokemonGlobal.mg_vr ||= { floor: 0, best: {}, cleared: false })
+  def state                                                             # (el piso, acotado: si cambia el numero de pisos)
+    st = ($PokemonGlobal.mg_vr ||= { floor: 0, best: {}, cleared: false })
+    st[:floor] = 0 if st[:floor] >= floors.length
+    st
+  end
   def score(turns, fainted) = turns + 3 * fainted
   def fallen(n) = n == 1 ? _INTL("1 Pokémon caído") : _INTL("{1} Pokémon caídos", n)
   def rank(turns, fainted) = RANKS.find { |lim, _| lim.nil? || score(turns, fainted) <= lim }[1]
@@ -126,9 +134,9 @@ module MGVR
   end
 
   def record(i, turns, fainted)
-    best = state[:best][i]
+    best = state[:best][floors[i][0]]                                   # (las marcas, por entrenador: no cambian al anadir pisos)
     new_best = best.nil? || score(turns, fainted) < score(*best)
-    state[:best][i] = [turns, fainted] if new_best
+    state[:best][floors[i][0]] = [turns, fainted] if new_best
     pbMessage(_INTL("VR MISSION {1} superada: {2} turnos, {3}. Rango {4}.{5}", format("%02d", i + 1), turns, fallen(fainted),
                     rank(turns, fainted), new_best ? _INTL(" ¡Nueva marca!") : ""))
   end
@@ -158,7 +166,7 @@ module MGVR
 
   def show_records
     lines = floors.each_index.map do |i|
-      b = state[:best][i]
+      b = state[:best][floors[i][0]]
       b ? _INTL("{1}: {2} turnos, {3} (rango {4})", format("%02d", i + 1), b[0], fallen(b[1]), rank(*b)) : _INTL("{1}: ---", format("%02d", i + 1))
     end
     lines.each_slice(4) { |s| pbMessage(s.join("\n")) }
