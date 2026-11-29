@@ -83,6 +83,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Fondo de combate de la Cueva de los lobos: pixel art (Gemini) en el estilo de los fondos de Blanco/Negro, con la roca de nuestro mapa de la
   Cueva de referencia (work/gemini/gen_fondo_cueva.sh), y su suelo de abajo continuado (tools/battle/fondo_completo.py)
 - Fondo de combate de la azotea de la Torre B: pixel art (Gemini) a partir del fondo del helipuerto; sus plataformas, las del helipuerto con el borde de hormigón (tools/battle/fondo_azotea.py)
+- Mewtwo Acorazado (`[MEWTWO,3]`, en los combates y escenas con Liquid): sprite de mapa (`Followers/MEWTWO_3.png`, `mewtwoarmor.png`) de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra); sprite animado de combate (`Front/MEWTWO_3.png`, sobre la animación de Mewtwo de Blanco/Negro): pixel art (Gemini) a partir de las referencias aportadas por el autor (`referencias/mewtwo_armored_ref*.png`)
 - Sonidos del camión (la puerta, el motor y el frenazo, en los viajes con las cajas de cartón): los del camión de la mudanza de Pokémon Esmeralda (Game Freak, Nintendo), del banco de sonido "Pokemon Emerald Soundfont" de **Machopoliveira24** (https://www.polyphone.io/en/soundfonts/instrument-sets/1540-pokemon-emerald, uso personal; tools/sonidos_camion.py)
 - Barra de la animación VS de Ocelot: la de ROCKETBOSS (hgss_vsBar) y el rótulo VS de Pokémon Essentials, recoloreada (tools/vs_trainer.py)
 

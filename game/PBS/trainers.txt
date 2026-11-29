@@ -440,6 +440,7 @@ Pokemon = PAWNIARD,36
 [LIQUID,Snake]
 LoseText = ¡Imposible...! ¡No puedes vencerme... hermano!
 Pokemon = MEWTWO,50
+    Form = 3
 #-------------------------------
 [GENOMESOLDIER,Hotel 2]
 LoseText = Sigue bajando, Snake... Abajo te espera Raven.

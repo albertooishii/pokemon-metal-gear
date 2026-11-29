@@ -1,0 +1,5 @@
+# Formas propias de Pokémon Metal Gear (tools/pbs.rb)
+#-------------------------------
+[MEWTWO,3]
+FormName = Acorazado
+Generation = 8

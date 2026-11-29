@@ -3,8 +3,8 @@
 # salvajes (hielo y montana) y fondo de combate (el del campo nevado), del autor; su ficha y sus salvajes, en tools/pbs.rb. Por la boca del
 # risco de abajo a la izquierda, a los tuneles de lava (tools/tuneles.rb). El lago helado, con su puzle: su objeto, en el hielo (lake_item).
 # La Roca Hielo (Flags = IceRock), en su santuario; el vapor de la poza tibia y de las fumarolas, fumarolas.rb.
-# Arriba, el camino a la cima: al crater (tools/crater.rb). Por hacer (docs/isla_mewtwo.md): la gruta de hielo (el pasadizo, grotto), los
-# soldados de la unidad del Presidente (soldiers) y su jefe (boss).
+# Arriba, el camino a la cima: al crater (tools/crater.rb). Los soldados de la unidad del Presidente y su jefe, Hardwick,
+# delante del camino a la cima (tools/unidad_events.rb). Por hacer (docs/isla_mewtwo.md): la gruta de hielo (el pasadizo, grotto).
 # Uso: ruby tools/laderas.rb (despues de los bloques del crater; despues, ruby tools/tuneles.rb y ruby tools/crater.rb, que llevan aqui)
 require_relative "unidad_events"
 require_relative "blocks/blocks_map"
@@ -30,6 +30,8 @@ def laderas_events
     ev[8 + i] = event(8 + i, "Al crater", x, y, [page(trigger: 1, list: cmds { transfer 141, a[0], a[1], 8 })])
   end
   ev.merge!(unit_soldiers(140, LADERAS_PTS["soldiers"], LADERAS_PTS["arrive"][0]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
+  bx, by = LADERAS_PTS["north"][1][0], LADERAS_PTS["north"][1][1] + 6                # (su jefe, Hardwick: delante del camino a la cima)
+  ev.merge!(unit_boss(140, [bx, by], [LADERAS_PTS["boss"][0] - 9, LADERAS_PTS["boss"][0] + 10, 11]))
   ev
 end
 

@@ -12,3 +12,9 @@ BackSprite = 0,0
 FrontSprite = 0,0
 ShadowSprite = 0,0,0
 AnimationSpeed = 1,1
+#-------------------------------
+[MEWTWO,3]
+BackSprite = -12,48
+FrontSprite = 6,12
+ShadowSprite = 0,0,1
+AnimationSpeed = 1,1

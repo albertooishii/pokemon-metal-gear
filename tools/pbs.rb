@@ -888,6 +888,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   [LIQUID,Snake]
   LoseText = ¡Imposible...! ¡No puedes vencerme... hermano!
   Pokemon = MEWTWO,50
+      Form = 3
   #-------------------------------
   [GENOMESOLDIER,Hotel 2]
   LoseText = Sigue bajando, Snake... Abajo te espera Raven.
@@ -1607,6 +1608,19 @@ File.binwrite("#{P}/pokemon_metrics_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   FrontSprite = 0,0
   ShadowSprite = 0,0,0
   AnimationSpeed = 1,1
+  #-------------------------------
+  [MEWTWO,3]
+  BackSprite = -12,48
+  FrontSprite = 6,12
+  ShadowSprite = 0,0,1
+  AnimationSpeed = 1,1
+T
+File.binwrite("#{P}/pokemon_forms_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
+  # Formas propias de Pokémon Metal Gear (tools/pbs.rb)
+  #-------------------------------
+  [MEWTWO,3]
+  FormName = Acorazado
+  Generation = 8
 T
 
 # Las formas Gigamax como megaevoluciones (el Gigantamax Megas Pack de 4AllNighterGrinder64: CREDITOS.md), con una sola piedra, la Gigamaxita:
