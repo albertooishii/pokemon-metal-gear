@@ -447,6 +447,12 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   ShowArea = true
   BattleBack = crater
   Weather = MGColdWind,100                   # (la cima: el viento helado y su bruma, sin nevar; el vaho de Snake)
+  #-------------------------------
+  [152]   # VR Missions Summit (posjuego: la cima de Rojo, el ultimo piso de las VR Missions, tools/cima.rb)
+  Name = VR Missions
+  Outdoor = false
+  ShowArea = false
+  Weather = MGColdWind,100                   # (el viento helado y su bruma (el autor); sin el tono del reloj: es la VR)
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus

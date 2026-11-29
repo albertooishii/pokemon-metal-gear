@@ -837,6 +837,12 @@ BattleBack = crater
 Weather = MGColdWind,100                   # (la cima: el viento helado y su bruma, sin nevar; el vaho de Snake)
 MapPosition = 0,26,2
 #-------------------------------
+[152]   # VR Missions Summit (posjuego: la cima de Rojo, el ultimo piso de las VR Missions, tools/cima.rb)
+Name = VR Missions
+Outdoor = false
+ShowArea = false
+Weather = MGColdWind,100                   # (el viento helado y su bruma (el autor); sin el tono del reloj: es la VR)
+#-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
 Outdoor = false
