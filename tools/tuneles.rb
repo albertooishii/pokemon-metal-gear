@@ -32,5 +32,9 @@ end
 vents = File.exist?("game/Data/mg_vents.rxdata") ? rx_load("game/Data/mg_vents.rxdata") : {}
 vents[TUNELES] = TUNELES_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vents)
 
+# el calor (calor_horno.rb): la lava en su capa, que ondula, y su resplandor, de tuneles_blocks.py
+require "fileutils"
+(["tuneles_resplandor"] + (0..3).map { |k| "tuneles_lava_#{k}" }).each { |n| FileUtils.cp("work/blocks/#{n}.png", "game/Graphics/Pictures/#{n}.png") }
+
 build_blocks_map(json: "work/blocks/tuneles_blocks.json", tileset_id: 82, map_id: TUNELES, name: "Akun Island Lava Tunnels", bgm: "Cave",
                  bgs: ["Horno", 35], events: tuneles_events)

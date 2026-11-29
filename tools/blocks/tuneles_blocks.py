@@ -122,8 +122,11 @@ x0, x1 = FALL_X[0] - 1, FALL_X[-1] + 1
 bridge_ew(F.R, x0 * A, (x1 + 1) * A, ys[0] * A + 4, (ys[-1] + 1) * A - 2)
 BRIDGES |= {(x, y) for x in range(x0, x1 + 1) for y in ys}; LAVA |= {(x, y) for x in FALL_X for y in ys}
 lava_name = lambda c: "Lava isla"
-F.autos.update({c: (lava_name(c), (15, 0, 0)) for c in LAVA})
-F.autos.update({c: ("Lava isla", (15, 0, 0)) for c in FALL_WALL})              # (bajo la cascada, la lava sigue: sin borde)
+# la lava, en el mapa, un autotile vacio (solo su paso: no se pisa); la pinta debajo calor_horno.rb (MGHeat), en su capa, que ondula con el
+# calor, como el metal del alto horno (el autor): sus fotogramas, tuneles_lava_0..3 (aqui abajo, al guardar)
+HIDDEN = "Lava oculta isla"; Image.new("RGBA", (96, 128), (0, 0, 0, 0)).save(OUT + HIDDEN + ".png")
+LAVA_ALL = set(LAVA) | FALL_WALL                                              # (bajo la cascada, la lava sigue: sin borde)
+F.autos.update({c: (HIDDEN, (15, 0, 0)) for c in LAVA_ALL})
 # la cascada: por la pared de encima del rio de arriba, de su borde de arriba a su pie
 F.autos_top = {(x, y): (CREST if y == FALL_TOP - 4 else FOOT if y == FALL_TOP - 1 else FALL, (15, 0, 0)) for x, y in FALL_WALL}
 # =============================== CRISTALES DE OBSIDIANA Y ROCAS ===============================
@@ -268,6 +271,19 @@ edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY or c[
 assert not edge, f"lo que se pisa llega al margen: {edge[:10]}"
 n = F.save("tuneles", "Akun Island Lava Tunnels", WALK)
 json.dump(PTS, open(OUT + "tuneles_points.json", "w"))
+# =============================== EL CALOR (calor_horno.rb): la lava en su capa y su resplandor ===============================
+from orilla import water_frame
+from PIL import ImageFilter
+EDGE = np.array([26, 16, 18], float)                                          # (fuera de la lava, el negro de su borde: al ondular, lo que asoma)
+for k in range(4):
+    a = water_frame({c: "Lava isla" for c in LAVA_ALL}, W, H, k).astype(float)
+    al = a[..., 3:4] / 255.0; rgb = (a[..., :3] * al + EDGE * (1 - al)).astype(np.uint8)
+    Image.fromarray(rgb).resize((AW * 2, AH * 2), Image.NEAREST).save(OUT + f"tuneles_lava_{k}.png")
+lm = pmask(LAVA_ALL).astype(np.uint8) * 255                                   # el resplandor: la luz de la lava en lo de alrededor, difuminada
+blur = np.array(Image.fromarray(lm).filter(ImageFilter.GaussianBlur(15)), float) / 255.0
+gl = np.zeros((AH, AW, 4), np.uint8); gl[..., 0], gl[..., 1], gl[..., 2] = 255, 140, 56
+gl[..., 3] = (blur * (1 - lm / 255) * 0.34 * 255).astype(np.uint8)
+Image.fromarray(gl).save(OUT + "tuneles_resplandor.png")
 print(f"tuneles: {n} baldosas; {len(WALK)} casillas transitables; {len(taken)} casillas de salientes, {len(taken & WALK)} sobre lo que se pisa")
 
 def preview(k=0):                                                             # (la vista previa con la lava en su fotograma k: las capas,
@@ -276,7 +292,7 @@ def preview(k=0):                                                             # 
     ts = ts.resize((ts.width // 2, ts.height // 2), Image.NEAREST); cols = ts.width // A
     tile = lambda v: ts.crop(((v % cols) * A, (v // cols) * A, (v % cols + 1) * A, (v // cols + 1) * A))
     out = Image.new("RGBA", (AW, AH), (0, 0, 0, 255))
-    out.alpha_composite(Image.fromarray(water_frame({c: n for c, (n, _) in F.autos.items()}, W, H, k)))
+    out.alpha_composite(Image.fromarray(water_frame({c: ("Lava isla" if n == HIDDEN else n) for c, (n, _) in F.autos.items()}, W, H, k)))
     for li in (0, 2):
         for y in range(H):
             for x in range(W):

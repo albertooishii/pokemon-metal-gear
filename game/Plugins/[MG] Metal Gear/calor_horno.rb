@@ -10,7 +10,8 @@
 #     personajes, quietos (el autor; por la rejilla, el metal de debajo tambien ondula)
 #   - la sombra en el metal de quien va por arriba (Snake y los soldados, el autor): su silueta boca abajo (de los pies hacia abajo, la cabeza
 #     lejos: el autor), aplastada y oscura; entre el metal y las baldosas, asi que solo se ve en el metal (tambien por la rejilla)
-# Y su sonido de fondo, el BGS "Horno" (tools/horno.rb). En los tuneles de lava de la isla Akun (139), el tono, las ascuas y el sonido.
+# Y su sonido de fondo, el BGS "Horno" (tools/horno.rb). En los tuneles de lava de la isla Akun (139), lo mismo menos la sombra en el
+# metal (alli no hay pasarelas sobre la lava).
 #===============================================================================
 GameData::Weather.register({
   :id        => :MGHeat,
@@ -20,9 +21,10 @@ GameData::Weather.register({
 })
 
 module MGHeat
-  MAP = 115                                                               # el alto horno: todo
-  MAPS = [MAP, 139]                                                       # y los tuneles de lava de la isla Akun (el autor): el tono y las ascuas de
-  #                                                                         su lava (el resplandor y el metal que ondula son dibujos del horno)
+  PICS = { 115 => %w[horno_resplandor horno_metal_],                     # el alto horno, y los tuneles de lava de la isla Akun (el autor): su
+           139 => %w[tuneles_resplandor tuneles_lava_] }                  #   resplandor y su lava, que ondula (tools/blocks/tuneles_blocks.py)
+  MAPS = PICS.keys
+  CAST_MAPS = [115]                                                       # (la sombra en el metal, de quien va por las pasarelas: solo el horno)
   PULSE, GLOW = 2.6, 184..255                                             # el resplandor: cada cuanto respira y entre que opacidades
   RATE, LIFE, RISE, SWAY = 24.0, 1.6..2.8, 30..56, 2..6                   # ascuas: por segundo (en pantalla), vida (s), lo que suben (px/s) y su vaiven (px)
   COLORS = [[255, 248, 220], [255, 150, 58], [218, 78, 30], [158, 44, 22]]  # (del blanco al rojo, al enfriarse; el blanco dura
@@ -42,16 +44,16 @@ module MGHeat
     @map = $game_map.map_id
     vp = Spriteset_Map.viewport; now = System.uptime; dt = [now - (@last || now), 0.1].min; @last = now
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
-    return embers(vp, dt, ox, oy) if @map != MAP
-    @glow ||= Sprite.new(vp).tap { |s| s.bitmap = RPG::Cache.picture("horno_resplandor"); s.zoom_x = s.zoom_y = 2; s.blend_type = 1; s.z = 1 }   # (sobre el suelo y las
+    glow_pic, lava_pic = PICS[@map]
+    @glow ||= Sprite.new(vp).tap { |s| s.bitmap = RPG::Cache.picture(glow_pic); s.zoom_x = s.zoom_y = 2; s.blend_type = 1; s.z = 1 }   # (sobre el suelo y las
     #                                                                       pasarelas, bajo los personajes: la luz es del escenario; encima, los lavaba)
     @glow.x, @glow.y = -ox, -oy
     k = (Math.sin(2 * Math::PI * now / PULSE) + 1) / 2; @glow.opacity = GLOW.begin + ((GLOW.end - GLOW.begin) * k)
     @metal ||= Sprite.new(vp).tap { |s| s.z = -2; s.wave_amp, s.wave_length = WAVE[0], WAVE[1] }   # (bajo las baldosas, z 0, y las sombras)
-    @metal.bitmap = RPG::Cache.picture("horno_metal_#{(now / FRAME).floor % 4}")
+    @metal.bitmap = RPG::Cache.picture("#{lava_pic}#{(now / FRAME).floor % 4}")
     @metal.x, @metal.y = -ox, -oy; @metal.wave_phase = (now * WAVE[2]) % 360
     embers(vp, dt, ox, oy)
-    cast(vp)
+    cast(vp) if CAST_MAPS.include?(@map)
   end
 
   def cast(vp)                                                            # (la sombra en el metal de cada personaje de arriba)
