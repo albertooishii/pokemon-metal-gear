@@ -1412,6 +1412,15 @@ wr("items.txt", add(items, <<~T))
   Flags = KeyItem
   Description = ¡Toma fotos siempre que quieras! Apunta con la cruceta y dispara con el botón A.
   #-------------------------------
+  [OUTFITBAG]
+  Name = Petate
+  NamePlural = Petates
+  Pocket = 8
+  Price = 0
+  FieldUse = Direct
+  Flags = KeyItem
+  Description = La bolsa militar de Snake, con sus trajes. Úsala para cambiarte: con la capucha del Muelle, el traje de infiltración o sin camiseta.
+  #-------------------------------
   [OPTICALCAMO]
   Name = Camuflaje óptico
   NamePlural = Camuflajes ópticos

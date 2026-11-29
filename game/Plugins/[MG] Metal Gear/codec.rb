@@ -51,8 +51,8 @@ module MGCodec
 
   # Con la capucha y el respirador puestos (muelle), su retrato con ellos; sin el traje (MGGear), sin camiseta
   def snake_portrait
-    return "codec_snake_hood" if $game_switches[MGHood::SWITCH] && pbResolveBitmap("Graphics/Pictures/codec_snake_hood")
-    return "codec_snake_sin" if MGGear.taken? && pbResolveBitmap("Graphics/Pictures/codec_snake_sin")
+    return "codec_snake_sin" if MGOutfit.bare? && pbResolveBitmap("Graphics/Pictures/codec_snake_sin")   # (y la apariencia del posjuego: MGOutfit)
+    return "codec_snake_hood" if MGOutfit.hood? && pbResolveBitmap("Graphics/Pictures/codec_snake_hood")
     "codec_snake"
   end
 

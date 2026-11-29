@@ -145,10 +145,24 @@ module MGHood
   def self.available?(name) = (@ok ||= {}).fetch(name) { @ok[name] = !pbResolveBitmap("Graphics/Characters/#{name}").nil? }   # hasta que se instalen
 end
 
+# La apariencia de Snake en el posjuego (el autor): la que se elige con el Petate (objetos.rb) entre las tres de la historia, con la capucha
+# del Muelle, el traje de infiltracion o sin camiseta; manda en el mapa, el codec y los combates. Solo con el juego completado: en la historia
+# (y al repetir el final de REX) mandan la capucha (MGHood) y el equipo requisado (MGGear)
+module MGOutfit
+  LOOKS = [[:hood, "Con la capucha del Muelle"], [:normal, "Traje de infiltración"], [:sin, "Sin camiseta"]]
+  module_function
+  def look = ($game_switches && $game_switches[MGEscape::SW_CLEARED] && $PokemonGlobal&.mg_outfit) || :normal
+  def hood? = !!(($game_switches && $game_switches[MGHood::SWITCH]) || look == :hood)
+  def bare? = MGGear.taken? || look == :sin
+end
+class PokemonGlobalMetadata
+  attr_accessor :mg_outfit
+end
+
 class Game_Player
   def character_name
     n = super
-    h = ($game_switches && $game_switches[MGHood::SWITCH] && MGHood::SPRITES[n]) || (MGGear.taken? && MGGear::SPRITES[n])
+    h = (MGOutfit.bare? && MGGear::SPRITES[n]) || (MGOutfit.hood? && MGHood::SPRITES[n])   # (sin el traje, sin camiseta; si no, con la capucha)
     (h && MGHood.available?(h)) ? h : n
   end
 end
@@ -160,11 +174,11 @@ module GameData
     class << self
       alias __mg_hood_player_back_sprite_filename player_back_sprite_filename unless method_defined?(:__mg_hood_player_back_sprite_filename) || private_method_defined?(:__mg_hood_player_back_sprite_filename)
       def player_back_sprite_filename(tr_type)
-        if MGGear.taken?
+        if MGOutfit.bare?
           sin = pbResolveBitmap("Graphics/Trainers/#{tr_type}_sin_back")
           return sin if sin
         end
-        if $game_switches && $game_switches[MGHood::SWITCH]
+        if MGOutfit.hood?
           hood = pbResolveBitmap("Graphics/Trainers/#{tr_type}_hood_back")
           return hood if hood
         end

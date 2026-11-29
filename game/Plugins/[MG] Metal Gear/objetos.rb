@@ -9,7 +9,7 @@
 #   fantasma en ella (como los fantasmas de las fotos de MGS1).
 # Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas. Una sola, como en MGS1: la nueva sustituye a la anterior.
 #===============================================================================
-[:CARDBOARDBOXA, :CARDBOARDBOXB, :CARDBOARDBOXC, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA, :OPTICALCAMO].each do |item|
+[:CARDBOARDBOXA, :CARDBOARDBOXB, :CARDBOARDBOXC, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA, :OPTICALCAMO, :OUTFITBAG].each do |item|
   ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
 end
 
@@ -68,6 +68,16 @@ end
 class PokemonGlobalMetadata
   attr_accessor :mg_camo
 end
+# Petate (posjuego): elegir la apariencia de Snake (MGOutfit, escenas.rb)
+ItemHandlers::UseInField.add(:OUTFITBAG, proc { |_item|
+  looks = MGOutfit::LOOKS
+  cmd = pbMessage(_INTL("¿Qué te pones?"), looks.map { |_, n| _INTL(n) } + [_INTL("Cancelar")], looks.length)
+  next false if cmd >= looks.length || looks[cmd][0] == MGOutfit.look
+  pbSEPlay("MGS item equip"); $PokemonGlobal.mg_outfit = looks[cmd][0]
+  pbMessage(_INTL("Snake se ha cambiado de ropa."))
+  next true
+})
+
 ItemHandlers::UseInField.add(:OPTICALCAMO, proc { |_item|
   MGCamo.toggle
   next true

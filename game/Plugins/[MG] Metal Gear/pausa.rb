@@ -1558,11 +1558,14 @@ module MGFulton
     return if $game_temp.player_transferring || !$scene.is_a?(Scene_Map) || $game_temp.message_window_showing
     return land if @land
     explain if $game_switches[MGEscape::SW_CLEARED] && !$PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?
+    give_outfits if $game_switches[MGEscape::SW_CLEARED] && $PokemonGlobal.mg_fulton_told && !$bag.has?(:OUTFITBAG) && !pbMapInterpreterRunning? && !MGCodec.busy?
     MGAkun.update if $PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?   # (luego, la llamada de la isla Akun: mewtwo.rb)
   end
 
   # la primera vez que se juega tras acabar (al cargar la partida o nada mas pasar los creditos): el Coronel llama y explica el sistema de
   # recuperacion Fulton (el viaje rapido: «Pedir recogida» en el codec)
+  # el Petate, con los trajes de Snake (MGOutfit): al acabar la llamada del Coronel (o, si ya se oyo antes de haberlo, al volver a jugar)
+  def give_outfits = pbReceiveItem(:OUTFITBAG)
   def explain
     $PokemonGlobal.mg_fulton_told = true
     MGCodec.call(:campbell, "140.85")
@@ -1571,7 +1574,8 @@ module MGFulton
      "Campbell: Por eso le hemos dejado activado el sistema de recuperación Fulton: un globo le iza desde el suelo y un avión le recoge en el aire.",
      "Campbell: Cuando quiera ir a otra zona de la isla, llámeme y elija «Pedir recogida». Le dejaremos en cualquier zona por la que ya haya pasado.",
      "Snake: ¿Un globo? Espero que aguante mi peso...",
-     "Campbell: Aguanta hasta un tanque, Snake. Suerte."].each { |l| pbMessage(_INTL(l)) }
+     "Campbell: Aguanta hasta un tanque, Snake. Suerte.",
+     "Campbell: Y le hemos dejado su petate con sus trajes: póngase lo que quiera. La misión ha terminado."].each { |l| pbMessage(_INTL(l)) }
     (if $game_switches[198]                                              # (y Otacon, en su laboratorio: tools/lab_events.rb, el posjuego;
        ["Campbell: Por cierto, el Dr. Emmerich ha vuelto a su laboratorio, en el B2 del almacén, a por sus cosas. Quiere hablar con usted."]   #   y se mete
      else                                                                                                                                     #   en la llamada)
