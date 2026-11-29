@@ -124,10 +124,14 @@ module MGGear
   SPRITES = { "snake_walk" => "snake_sin", "snake_run" => "snake_sin", "snake_crouch" => "snake_sin_crouch" }
   module_function
   def taken? = !$PokemonGlobal&.mg_gear.nil?
-  def take
-    return if taken?
-    $PokemonGlobal.mg_gear = [$player.party, $bag]
-    $player.party = []; $bag = PokemonBag.new
+  def take(party: true)                                               # party: false, solo la mochila (Liquid, sobre REX: el combate es con
+    if taken?                                                         #   tus Pokemon)
+      g = $PokemonGlobal.mg_gear                                       # (ya requisado con los Pokemon, en una partida de antes del
+      ($player.party = g[0]; g[0] = []) if !party && $player.party.empty?   #   cambio: se los devuelve)
+      return
+    end
+    $PokemonGlobal.mg_gear = [party ? $player.party : [], $bag]
+    $player.party = [] if party; $bag = PokemonBag.new
   end
   def give_back(bomb: true)                                           # bomb: la que Ocelot esconde entre sus cosas (no, la vez de Liquid, sobre REX)
     return if !taken?

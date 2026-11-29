@@ -356,18 +356,15 @@ module MGRex
                         zoom: 1.5, hide_bases: [0, 1], hp: 0.8)        # (x1,5 y sin plataformas: el autor; tocado por los tajos del Ninja)
   end
 
-  # el combate final (el autor): 1 contra 1, el Mew que libero Snake en el laboratorio contra el Mewtwo de Liquid. Snake no tiene a los
-  # suyos (Liquid le ha requisado el equipo, MGGear: los recupera con su traje). Vencido, Mewtwo se va volando (mewtwo_flee);
-  # Mew se queda (mew: se une al equipo al recuperar el traje, tools/hangar_rex.rb)
+  # el combate final (el autor): 6 contra 6, tu equipo contra el de Liquid, con Mewtwo acorazado de as. Antes, el Mew que libero Snake en
+  # el laboratorio acude y se une a el (join_mew: al equipo o a la caja). Liquid solo le ha quitado el traje y la mochila (MGGear, los
+  # recupera abajo). Vencido, Mewtwo se va volando (mewtwo_flee) y Mew vuelve a su Poke Ball (mew_back)
   MEW = 15                                                               # (Mew, junto a Snake en la cabeza de REX: tools/hangar_rex.rb)
   MEWTWO = 28                                                            # (el Mewtwo de Liquid en el hangar: tools/hangar_rex.rb)
   def mew = (@mew ||= Pokemon.new(:MEW, 50).tap { |m| %i[PSYCHIC AURASPHERE SHADOWBALL DAZZLINGGLEAM].each { |mv| m.learn_move(mv) }; m.calc_stats })
   def liquid_battle                                                      # (true si se gana, como TrainerBattle.start)
-    keep = $player.party; mew.heal; $player.party = [mew]
     setBattleRule("backdrop", "hangar_rex")                              # (el fondo del hangar, como contra REX: el autor)
     TrainerBattle.start(:LIQUID, "Snake")                                # (su tipo, Liquid, y su nombre: «Liquid Snake»)
-  ensure
-    $player.party = keep
   end
 
   # vencido, Mewtwo se va volando hacia arriba hasta perderse (el autor): se agacha un instante y sale disparado, acelerando, con un
@@ -380,9 +377,17 @@ module MGRex
     MGLab.tween(0.8) { |k| e.y_offset = -(h * k * k).round }
     MGScene.hide(MEWTWO); e.y_offset = 0
   end
-  def join_mew                                                         # (con su traje y su equipo: la pantalla de siempre, al equipo o a la caja;
-    return (MGLab.teleport($game_map.events[MEW]); @mew = nil) if MGRexReplay.active?   #   repitiendo el final, ya es tuyo: se va como vino)
+  def join_mew                                                         # (la pantalla de siempre, al equipo o a la caja; repitiendo el final o tras
+    return if MGRexReplay.active? || mew_owned?                          #   perder el combate, ya es tuyo)
     MGParty.add(mew); @mew = nil
+  end
+  def mew_owned?
+    return true if $player.party.any? { |pk| pk.isSpecies?(:MEW) }
+    $PokemonStorage.maxBoxes.times.any? { |b| $PokemonStorage.maxPokemon(b).times.any? { |i| $PokemonStorage[b, i]&.isSpecies?(:MEW) } }
+  end
+  def mew_back                                                         # (tras el combate: en el equipo, vuelve a su Poke Ball; si no, se va
+    return MGScene.recall(MEW) if $player.party.any? { |pk| pk.isSpecies?(:MEW) }   #   como vino)
+    MGLab.teleport($game_map.events[MEW]); MGScene.hide(MEW)
   end
 
   def say(battle, text) = battle.pbDisplayPaused(text)

@@ -72,13 +72,8 @@ def hangar_rex_events
     se "Door enter"; move(suit, [:turn_left, [:wait, 3], :turn_right, [:wait, 3], :turn_up])   # (se abre, como el de la sala de tortura)
     wait 10; se "MGS item equip"; wait 15
     script "MGGear.give_back(bomb: false)"; wait 10                 # (su traje y su equipo: sus Pokemon y su mochila, MGGear)
-    script "MGKeyItem.show('Graphics/UI/Bag/bag_1', 0.75) { pbMessage(_INTL('¡Has recuperado todo tu equipo: tu ropa, tus Pokémon y tu mochila!')) }"   # (como en la
+    script "MGKeyItem.show('Graphics/UI/Bag/bag_1', 0.75) { pbMessage(_INTL('¡Has recuperado todo tu equipo: tu ropa y tu mochila!')) }"   # (como en la
     self_switch "A", true                                            #   sala de tortura: la animacion de objeto clave, con la mochila)
-    # Mew, que se habia quedado arriba, en la cabeza de REX, baja teletransportandose a su lado y se une a el (MGParty: con el equipo lleno,
-    # pregunta, como al capturar uno en combate)
-    script "e = $game_map.events[15]; p = $game_player; MGLab.teleport(e); e.moveto(p.x + 1, p.y); e.turn_left; MGLab.teleport(e, false); pbSEPlay('Cries/MEW'); p.turn_right"   # (Snake se gira a verlo)
-    wait 20
-    script "MGRex.join_mew; MGScene.hide(15)"
     if_else("$game_switches[#{SW_MERYL_WAIT}]", proc {
       script "$game_map.events[31].turn_toward_player"
       say "Meryl: ¡Espera, Snake! Yo también me estoy congelando. ¡Ahora vuelvo!"
@@ -220,7 +215,8 @@ def hangar_rex_events
     script "MGRex.liquid_hit(14)"                                    # (un ultimo golpe de Mew le echa al borde, tambaleandose...)
     say "Liquid: ¡Snaaaaake!"
     script "MGRex.liquid_fall(14, #{lq[0] - 4}, #{lq[1] + 6})"; wait 20   # (...y cae de espaldas al vacio, por la izquierda)
-    switch SW_LIQUID_DONE, true                                       # (sin MGVial.boss_heal: su equipo esta requisado; sobra: el autor)
+    script "MGRex.mew_back"; wait 10                                 # (Mew vuelve a su Poke Ball; si lo mandaste a la caja, se va teletransportandose)
+    switch SW_LIQUID_DONE, true                                       # (sin MGVial.boss_heal: Liquid sobre REX no cura, el autor)
     whisper "Snake", "Meryl..."
     move -1, [:through_on, :turn_up]                                 # (a por ella, a la parte de atras de la cabeza de REX)
     if_else("!$game_switches[#{SW_SUBMIT}]", meryl_alive, meryl_dead)
@@ -270,7 +266,7 @@ def hangar_rex_events
       say "Liquid: Todavía no, hermano... Aún tenemos algo pendiente."
       script "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 30)"; wait 50
       # 3. despierta en la cabeza de REX: sin camiseta, Liquid delante; Meryl, detras
-      script "MGGear.take"                                             # (Liquid le ha requisado el equipo: sus Pokemon y su mochila, MGGear)
+      script "MGGear.take(party: false)"                               # (Liquid le ha quitado el traje y la mochila, MGGear; sus Pokemon no: el autor)
       script "pl = $game_player; MGRex.lie(false, 6); pl.moveto(#{sn[0]}, #{sn[1]}); pl.turn_left; pl.transparent = true; pl.instance_variable_set(:@always_on_top, true)"
       script "l = $game_map.events[14]; l.moveto(#{lq[0]}, #{lq[1]}); l.turn_right; l.instance_variable_set(:@always_on_top, true)"
       script "MGScene.show(27, 'snake_tumbado', #{sn[0]}, #{sn[1]}, 2); MGCam.look(16, 7, 0.01)"   # (mas abajo: Meryl, detras, aun no se ve: el autor)
@@ -327,7 +323,8 @@ def hangar_rex_events
       script "MGScene.show(15, 'Followers/MEW', #{sn[0] - 1}, #{sn[1]}, 4); MGScene.front(15, true); e = $game_map.events[15]; e.opacity = 0; MGLab.teleport(e, false); pbSEPlay('Cries/MEW')"; wait 20   # (frente a Mewtwo: aparece teletransportandose, como en el laboratorio; por delante de Snake, que tambien va siempre encima en la cabeza de REX y pasa por detras de el)   # (Snake no tiene a sus Pokemon:
       whisper "Snake", "¿Mew...?"                                      #   llega Mew, el que libero en el laboratorio)
       say "¡Mew ha acudido a luchar a tu lado contra el Mewtwo de Liquid!"
-      if_else("MGRex.liquid_battle", after_liquid, proc { script "MGScene.hide(15)"; wait 10 })   # (1 contra 1: Mew contra Mewtwo)
+      script "MGRex.join_mew"                                          # (se une a el antes del combate: al equipo o a la caja, MGParty)
+      if_else("MGRex.liquid_battle", after_liquid, proc { script "MGScene.hide(15)"; wait 10 })   # (6 contra 6: tu equipo contra el de Liquid)
     }),
     page(switch: SW_LIQUID_DONE)
   ])
