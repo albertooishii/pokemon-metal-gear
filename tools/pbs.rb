@@ -494,8 +494,12 @@ VR_TYPES = [%w[VR_AZUL Campeón Male], %w[VR_HOJA Entrenadora Female], %w[VR_LAN
             %w[VR_HILDA Entrenadora Female], %w[VR_N Leyenda Male], %w[VR_IRIS Campeona Female], %w[VR_NATE Entrenador Male],
             %w[VR_ROSA Entrenadora Female], ["VR_GIOVANNI", "Jefe Rocket", "Male"], %w[VR_OAK Profesor Male], %w[VR_ROJO Leyenda Male]]
 VR_MUSIC = { "VR_AZUL" => "Campeon Azul", "VR_OAK" => "Campeon Azul", "VR_HOJA" => "RojoHoja Tema", "VR_ROJO" => "CombateContraFinal",
-             "VR_LANCE" => "BatallaCampeon", "VR_MAXIMO" => "CombateMaximo", "VR_PLUBIO" => "CombateHoenn", "VR_BRUNO" => "CombateRival",
-             "VR_AURA" => "CombateRival", "VR_CINTIA" => "CombateCintia", "VR_MIRTO" => "CombateMirto", "VR_GIOVANNI" => "CombateGiovanni" }
+             "VR_LANCE" => "BatallaCampeon", "VR_ECO" => "Battle! (Bosses Johto)", "VR_KRIS" => "Battle! (Bosses Johto)",
+             "VR_MAXIMO" => "CombateMaximo", "VR_PLUBIO" => "CombateHoenn", "VR_BRUNO" => "CombateRival",
+             "VR_AURA" => "CombateRival", "VR_CINTIA" => "CombateCintia", "VR_MIRTO" => "CombateMirto",
+             "VR_HILBERT" => "Battle! (Gym Leader Unova)", "VR_HILDA" => "Battle! (Gym Leader Unova)",
+             "VR_IRIS" => "Battle! (Champion Unova 2)", "VR_NATE" => "Battle! (Gym Leader Unova)",
+             "VR_ROSA" => "Battle! (Gym Leader Unova)", "VR_GIOVANNI" => "CombateGiovanni" }
 vr_types = VR_TYPES.map do |t, n, g|
   m = VR_MUSIC[t]; m = "Battle Champion" if !m || !File.exist?("game/Audio/BGM/#{m}.ogg")
   "#-------------------------------\n[#{t}]\nName = #{n}\nGender = #{g}\nBaseMoney = 100\nBattleBGM = #{m}\nVictoryBGM = Battle victory leader\n"

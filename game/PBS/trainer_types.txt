@@ -448,14 +448,14 @@ VictoryBGM = Battle victory leader
 Name = Entrenador
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Battle! (Bosses Johto)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_KRIS]
 Name = Entrenadora
 Gender = Female
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Battle! (Bosses Johto)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_MAXIMO]
@@ -504,14 +504,14 @@ VictoryBGM = Battle victory leader
 Name = Entrenador
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Battle! (Gym Leader Unova)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_HILDA]
 Name = Entrenadora
 Gender = Female
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Battle! (Gym Leader Unova)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_N]
@@ -525,21 +525,21 @@ VictoryBGM = Battle victory leader
 Name = Campeona
 Gender = Female
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Battle! (Champion Unova 2)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_NATE]
 Name = Entrenador
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Battle! (Gym Leader Unova)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_ROSA]
 Name = Entrenadora
 Gender = Female
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Battle! (Gym Leader Unova)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_GIOVANNI]
