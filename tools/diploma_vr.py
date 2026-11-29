@@ -34,8 +34,8 @@ def diploma():
 
 if __name__ == "__main__":
     dip = diploma()
-    lobby = Image.open("work/blocks/vr_recepcion_preview.png").convert("RGBA")   # (en su sitio: la casilla del evento, 10, 5, con los pies
-    lobby.alpha_composite(dip, (10 * 32 + 16 - dip.width // 2, 6 * 32 - dip.height))   #   abajo en el centro, como un evento)
+    lobby = Image.open("work/blocks/vr_recepcion_preview.png").convert("RGBA")   # (en su sitio: la casilla del evento, 10, 5, 8 px mas arriba, con los pies
+    lobby.alpha_composite(dip, (10 * 32 + 16 - dip.width // 2, 6 * 32 - 8 - dip.height))   #   abajo en el centro, como un evento)
     view = Image.new("RGBA", (520 + 12 + dip.width * 2, 340), (20, 24, 30, 255))
     view.alpha_composite(lobby.crop((240, 60, 760, 400)), (0, 0))
     view.alpha_composite(dip.resize((dip.width * 2, dip.height * 2), Image.NEAREST), (532, 10))
