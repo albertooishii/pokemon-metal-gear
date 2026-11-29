@@ -660,7 +660,7 @@ Pokemon = STEELIX,50
 Pokemon = CROBAT,50
 Pokemon = URSARING,50
 #-------------------------------
-[VR_LIRA,Lira]
+[VR_KRIS,Kris]
 LoseText = Datos de combate superados.
 Items = MEGARING
 Pokemon = MEGANIUM,50

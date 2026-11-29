@@ -544,7 +544,7 @@ BaseMoney = 100
 BattleBGM = Battle Champion
 VictoryBGM = Battle victory leader
 #-------------------------------
-[VR_LIRA]
+[VR_KRIS]
 Name = Entrenadora
 Gender = Female
 BaseMoney = 100
