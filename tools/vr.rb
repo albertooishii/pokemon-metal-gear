@@ -15,7 +15,7 @@ LOBBY, ROOM = 150, 151
 def vr_lobby_events
   p = VP["recepcion"]; ev = {}
   ox, oy = p["otacon"]
-  ev[1] = event(1, "Otacon", ox, oy, [page(graphic: "otacon", dir: 2, opacity: 190, through: true)])   # (holograma: algo transparente)
+  ev[1] = event(1, "Otacon holograma", ox, oy, [page(graphic: "otacon", dir: 2, through: true)])   # (holograma: su efecto, vr.rb)
   id = 2
   p["counter_talk"].each { |x, y| ev[id] = event(id, "Mostrador", x, y - 1, [page(list: cmds { script "MGVR.lobby" })]); id += 1 }   # (se le habla
   p["screen"].each { |x, y| ev[id] = event(id, "Marcas", x, y - 1, [page(list: cmds { script "MGVR.show_records" })]); id += 1 }    #   por encima)

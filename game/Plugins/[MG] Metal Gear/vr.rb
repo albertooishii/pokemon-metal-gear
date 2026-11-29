@@ -27,9 +27,15 @@ module MGVR
   def last_turns=(n)
     @last_turns = n
   end
-  def transfer(map, x, y, dir)
+  def transfer(map, x, y, dir)                                          # (con el teletransporte de Mew, MGLab.teleport: Snake se va
+    MGLab.teleport($game_player)                                        #   parpadeando y, al llegar, aparece igual: arrive)
+    state[:tp] = true
     $game_temp.player_new_map_id = map; $game_temp.player_new_x = x; $game_temp.player_new_y = y
     $game_temp.player_new_direction = dir; $game_temp.player_transferring = true
+  end
+  def arrive
+    return if !$PokemonGlobal&.mg_vr&.delete(:tp)
+    MGLab.teleport($game_player, false)
   end
 
   # el laboratorio de Otacon: la capsula, a la recepcion; al desconectar, se vuelve a donde estaba (back)
@@ -37,7 +43,6 @@ module MGVR
     return if !pbConfirmMessage(_INTL("Otacon: ¿Entras en el simulador, Snake?"))
     pbMessage(_INTL("Otacon: Túmbate en la cápsula... Conectando."))
     state[:back] = back; state[:open] = false
-    pbSEPlay("Anim/PRSFX- Teleport", 80) rescue nil
     transfer(LOBBY, *ARRIVE, 8)
   end
   def leave
@@ -69,12 +74,10 @@ module MGVR
   def to_room
     return pbMessage(_INTL("La plataforma está apagada. Habla con Otacon.")) if !state[:open]
     $game_self_switches[[ROOM, ARENA, "A"]] = true                       # (al llegar, empiezan los combates)
-    pbSEPlay("Anim/PRSFX- Teleport", 80) rescue nil
     transfer(ROOM, *MARK, 8)
   end
   def back_to_lobby
     state[:open] = false
-    pbSEPlay("Anim/PRSFX- Teleport", 80) rescue nil
     transfer(LOBBY, *BACK, 2)
   end
 
@@ -154,6 +157,29 @@ module MGVR
     end
     lines.each_slice(4) { |s| pbMessage(s.join("\n")) }
     pbMessage(_INTL("Todas superadas.")) if state[:cleared]
+  end
+end
+
+class Scene_Map                                                         # (al llegar por el simulador: aparece teletransportandose)
+  alias __mg_vr_transfer_player transfer_player
+  def transfer_player(*args)
+    tp = $PokemonGlobal&.mg_vr&.[](:tp)
+    $game_player.opacity = 0 if tp
+    __mg_vr_transfer_player(*args)
+    MGVR.arrive if tp
+  end
+end
+
+class Sprite_Character                                                  # el holograma (un evento con «holograma» en el nombre: Otacon en
+  alias __mg_holo_update update                                         #   la recepcion): azulado y translucido, con un leve parpadeo y,
+  def update                                                            #   de vez en cuando, un salto de interferencia
+    __mg_holo_update
+    return if !@character.is_a?(Game_Event) || !@character.name[/holograma/i] || !self.visible
+    t = System.uptime
+    self.tone.set(-70, 10, 70, 150)
+    glitch = (t % 3.7) < 0.14
+    self.opacity = (150 + 30 * Math.sin(t * 6.5) - (glitch ? 70 : 0)).round
+    self.x += glitch ? ((t * 40).floor.even? ? 2 : -2) : 0
   end
 end
 
