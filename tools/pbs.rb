@@ -431,6 +431,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Isla Akun: túneles de lava
   ShowArea = true
   BattleBack = tuneles
+  Weather = MGHeat,100                       # (el calor de la lava: el tono y las ascuas del alto horno, calor_horno.rb)
   #-------------------------------
   [140]   # Akun Island Slopes (posjuego: la isla de Mewtwo, piso 4, tools/laderas.rb; su fondo de combate, el del campo nevado: el autor)
   Name = Isla Akun: laderas altas
@@ -445,6 +446,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = true
   ShowArea = true
   BattleBack = crater
+  Weather = MGColdWind,100                   # (la cima: el viento helado y su bruma, sin nevar; el vaho de Snake)
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus

@@ -88,4 +88,4 @@ vents = File.exist?("game/Data/mg_vents.rxdata") ? rx_load("game/Data/mg_vents.r
 vents[CRATER] = CRATER_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vents)
 
 build_blocks_map(json: "work/blocks/crater_blocks.json", tileset_id: 84, map_id: CRATER, name: "Akun Island Crater", bgm: "Islands",
-                 events: crater_events, switches: { SW_MEWTWO => "Mewtwo capturado" })
+                 bgs: ["Viento helado", 35], events: crater_events, switches: { SW_MEWTWO => "Mewtwo capturado" })

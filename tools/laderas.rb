@@ -42,4 +42,4 @@ vents = File.exist?("game/Data/mg_vents.rxdata") ? rx_load("game/Data/mg_vents.r
 vents[LADERAS] = LADERAS_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vents)
 
 build_blocks_map(json: "work/blocks/laderas_blocks.json", tileset_id: 83, map_id: LADERAS, name: "Akun Island Slopes", bgm: "Islands",
-                 events: laderas_events)
+                 bgs: ["Viento helado", 45], events: laderas_events)

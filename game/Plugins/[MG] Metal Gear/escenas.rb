@@ -872,7 +872,7 @@ end
 
 # El sonido de fondo de un mapa (su BGS: el viento helado del Helipuerto y del Pasillo subterraneo, tools/viento_helado.py): RMXP no lo
 # para al llegar a un mapa que no tiene, y se quedaba sonando
-MG_AMBIENT_BGS = ["Viento helado", "MGS hind rotor"]
+MG_AMBIENT_BGS = ["Viento helado", "MGS hind rotor", "Horno"]   # (el Horno: tambien el de los tuneles de lava de la isla Akun)
 class Game_Map
   alias __mg_ambient_autoplay autoplay unless method_defined?(:__mg_ambient_autoplay) || private_method_defined?(:__mg_ambient_autoplay)
   def play_bgs = (pbBGSPlay(@map.bgs) if @map.autoplay_bgs)                 # (solo su sonido de fondo, sin volver a empezar la musica)

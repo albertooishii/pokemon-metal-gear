@@ -33,4 +33,4 @@ vents = File.exist?("game/Data/mg_vents.rxdata") ? rx_load("game/Data/mg_vents.r
 vents[TUNELES] = TUNELES_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vents)
 
 build_blocks_map(json: "work/blocks/tuneles_blocks.json", tileset_id: 82, map_id: TUNELES, name: "Akun Island Lava Tunnels", bgm: "Cave",
-                 events: tuneles_events)
+                 bgs: ["Horno", 35], events: tuneles_events)

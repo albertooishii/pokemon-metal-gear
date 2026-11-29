@@ -817,6 +817,7 @@ MapPosition = 0,26,2
 Name = Isla Akun: túneles de lava
 ShowArea = true
 BattleBack = tuneles
+Weather = MGHeat,100                       # (el calor de la lava: el tono y las ascuas del alto horno, calor_horno.rb)
 MapPosition = 0,26,2
 #-------------------------------
 [140]   # Akun Island Slopes (posjuego: la isla de Mewtwo, piso 4, tools/laderas.rb; su fondo de combate, el del campo nevado: el autor)
@@ -833,6 +834,7 @@ Name = Isla Akun: cráter
 Outdoor = true
 ShowArea = true
 BattleBack = crater
+Weather = MGColdWind,100                   # (la cima: el viento helado y su bruma, sin nevar; el vaho de Snake)
 MapPosition = 0,26,2
 #-------------------------------
 [100]   # (Sala de tortura)
