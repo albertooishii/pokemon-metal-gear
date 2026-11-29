@@ -1070,6 +1070,15 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = HYDREIGON,66
   Pokemon = TYRANITAR,67
 T
+# Las VR Missions (vr.rb, docs/ideas.md): un piso por campeon, a nivel 50. Por ahora, equipos provisionales (6 de una lista fija, rotando)
+# hasta que se aprueben los de cada campeon.
+VR_POOL = %i[ARCANINE GYARADOS ALAKAZAM MACHAMP GENGAR LAPRAS SNORLAX DRAGONITE TYRANITAR SALAMENCE METAGROSS GARCHOMP LUCARIO
+             TOGEKISS HYDREIGON VOLCARONA AEGISLASH GOODRA DECIDUEYE KOMMOO CORVIKNIGHT DRAGAPULT KINGAMBIT BAXCALIBUR]
+VR_FLOORS = 10
+vr = (1..VR_FLOORS).map do |n|
+  "[CHAMPION,VR #{n}]\nLoseText = Datos de combate superados.\n" + Array.new(6) { |k| "Pokemon = #{VR_POOL[((n - 1) * 6 + k) % VR_POOL.size]},50\n" }.join
+end.join("#-------------------------------\n")
+wr("trainers.txt", add(File.read("#{P}/trainers.txt", encoding: "UTF-8"), vr))
 
 # los salvajes por etapas de la historia (el autor; docs/diseno_pendiente.md, seccion 3; MGWild.stage, salvajes.rb): la etapa = los jefes
 # vencidos (1 Ocelot, 2 el tanque, 3 el Ninja, 4 Mantis, 5 Wolf en el Pasillo, 6 el Hind, 7 Wolf en el campo nevado, 8 Raven, 9 Liquid,

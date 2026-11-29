@@ -615,3 +615,93 @@ Pokemon = KINGAMBIT,65
 Pokemon = DRAGAPULT,65
 Pokemon = HYDREIGON,66
 Pokemon = TYRANITAR,67
+#-------------------------------
+[CHAMPION,VR 1]
+LoseText = Datos de combate superados.
+Pokemon = ARCANINE,50
+Pokemon = GYARADOS,50
+Pokemon = ALAKAZAM,50
+Pokemon = MACHAMP,50
+Pokemon = GENGAR,50
+Pokemon = LAPRAS,50
+#-------------------------------
+[CHAMPION,VR 2]
+LoseText = Datos de combate superados.
+Pokemon = SNORLAX,50
+Pokemon = DRAGONITE,50
+Pokemon = TYRANITAR,50
+Pokemon = SALAMENCE,50
+Pokemon = METAGROSS,50
+Pokemon = GARCHOMP,50
+#-------------------------------
+[CHAMPION,VR 3]
+LoseText = Datos de combate superados.
+Pokemon = LUCARIO,50
+Pokemon = TOGEKISS,50
+Pokemon = HYDREIGON,50
+Pokemon = VOLCARONA,50
+Pokemon = AEGISLASH,50
+Pokemon = GOODRA,50
+#-------------------------------
+[CHAMPION,VR 4]
+LoseText = Datos de combate superados.
+Pokemon = DECIDUEYE,50
+Pokemon = KOMMOO,50
+Pokemon = CORVIKNIGHT,50
+Pokemon = DRAGAPULT,50
+Pokemon = KINGAMBIT,50
+Pokemon = BAXCALIBUR,50
+#-------------------------------
+[CHAMPION,VR 5]
+LoseText = Datos de combate superados.
+Pokemon = ARCANINE,50
+Pokemon = GYARADOS,50
+Pokemon = ALAKAZAM,50
+Pokemon = MACHAMP,50
+Pokemon = GENGAR,50
+Pokemon = LAPRAS,50
+#-------------------------------
+[CHAMPION,VR 6]
+LoseText = Datos de combate superados.
+Pokemon = SNORLAX,50
+Pokemon = DRAGONITE,50
+Pokemon = TYRANITAR,50
+Pokemon = SALAMENCE,50
+Pokemon = METAGROSS,50
+Pokemon = GARCHOMP,50
+#-------------------------------
+[CHAMPION,VR 7]
+LoseText = Datos de combate superados.
+Pokemon = LUCARIO,50
+Pokemon = TOGEKISS,50
+Pokemon = HYDREIGON,50
+Pokemon = VOLCARONA,50
+Pokemon = AEGISLASH,50
+Pokemon = GOODRA,50
+#-------------------------------
+[CHAMPION,VR 8]
+LoseText = Datos de combate superados.
+Pokemon = DECIDUEYE,50
+Pokemon = KOMMOO,50
+Pokemon = CORVIKNIGHT,50
+Pokemon = DRAGAPULT,50
+Pokemon = KINGAMBIT,50
+Pokemon = BAXCALIBUR,50
+#-------------------------------
+[CHAMPION,VR 9]
+LoseText = Datos de combate superados.
+Pokemon = ARCANINE,50
+Pokemon = GYARADOS,50
+Pokemon = ALAKAZAM,50
+Pokemon = MACHAMP,50
+Pokemon = GENGAR,50
+Pokemon = LAPRAS,50
+#-------------------------------
+[CHAMPION,VR 10]
+LoseText = Datos de combate superados.
+Pokemon = SNORLAX,50
+Pokemon = DRAGONITE,50
+Pokemon = TYRANITAR,50
+Pokemon = SALAMENCE,50
+Pokemon = METAGROSS,50
+Pokemon = GARCHOMP,50
