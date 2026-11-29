@@ -94,6 +94,14 @@ def cueva_events
       script "MGScene.hide(30); MGScene.hide(55); $game_temp.mg_lit = nil; r = $game_map.events[64]; r.moveto(#{CVP["boulder_end"].join(", ")}); MGRocks.remember(r)"   # (la roca, ya al otro lado)
       script "MGCam.back"
       switch SW_CAVE_IN, true                                       # (y ya es la Meryl que espera al otro lado)
+      # al poco, a lo lejos (el autor): tras pasar la roca, Meryl se encuentra con los Lycanroc que la acosan; Snake, aun en la entrada, la oye
+      wait 40
+      script "pbSEPlay('Cries/LYCANROC_1', 55, 80); $game_screen.start_shake(1, 6, 10)"; wait 16   # (con eco, lejos)
+      say "Meryl: ¡Aaah! ¡Atrás! ¡Fuera de aquí!"
+      script "pbSEPlay('Cries/ROCKRUFF', 45, 95)"; wait 10
+      say "Meryl: ¡Snake! ¡Ayúdame!"
+      script "$game_player.turn_up"; wait 6
+      whisper "Snake", "¡Meryl! Viene de dentro de la cueva... Tengo que darme prisa."
     }, nil)
     self_switch "A", true
   })
@@ -135,18 +143,6 @@ def cueva_events
     wait 90; script "MGScene.heart(51, seen: true)"; wait 140; script "MGScene.heart(52, seen: true)"; wait 60; script "MGScene.heart([51, 52].sample, seen: true)"
   })])
   room = "$game_player.x.between?(54, 63) && $game_player.y.between?(#{oy - 1}, 17)"   # (en la sala, sin pegarse a las paredes)
-  # al subir a la antesala tras el puzle de la roca (el autor): un gruñido del Lycanroc y el grito de Meryl, en la sala de arriba; la camara
-  # sube a verla un momento y vuelve; Snake, para si. Una vez
-  ev[71] = zone_call(71, "Grito de Meryl", "$game_switches[#{SW_CAVE_IN}] && !$game_switches[#{SW_CAVE_EXIT}] && $game_player.x.between?(53, 64) && $game_player.y.between?(24, 29)", cmds {
-    script "pbSEPlay('Cries/LYCANROC_1', 90, 85); $game_screen.start_shake(2, 8, 12)"; wait 10
-    script "MGCam.look(#{ox - 1}, #{oy + 1}, 0.7)"; wait 10          # (la sala de arriba: Meryl y los cachorros, acosados)
-    say "Meryl: ¡Aaah! ¡Atrás! ¡Fuera de aquí!"
-    script "pbSEPlay('Cries/ROCKRUFF', 80, 100)"; wait 10
-    say "Meryl: ¡Snake! ¿Dónde estás?"
-    script "MGCam.back(0.6); $game_player.turn_up"; wait 6
-    whisper "Snake", "¡Meryl! Viene de ahí arriba..."
-    self_switch "A", true
-  })
   # al llegar Snake: el Lycanroc se vuelve hacia el, Meryl le pide ayuda y, los dos juntos, contra el dominante (MGTotem: llama a los Rockruff).
   # Vencido, los lobos huyen y los cachorros dan una vuelta alrededor de los dos, con sus corazones (el autor); luego, a su corro, y Meryl
   # ya le sigue. Si se pierde, el GAME OVER de siempre
