@@ -104,6 +104,7 @@ module MGVR
 
   def descend(i)                                                       # (baja en su plataforma por el haz, desde fuera de la pantalla)
     e = $game_map.events[RIVAL] or return
+    MGCam.look(MARK[0], MARK[1] - 4, 0.6)                               # (la camara, a Snake y al rival a la vez: la bajada se ve)
     e.character_name = FLOORS[i][2]; e.direction = 2; e.opacity = 255; e.transparent = false
     h = e.screen_y + 32
     e.y_offset = -h
