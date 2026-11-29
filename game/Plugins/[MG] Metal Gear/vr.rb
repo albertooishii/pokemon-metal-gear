@@ -14,6 +14,7 @@ module MGVR
   ARRIVE, BACK = [15, 15], [15, 7]                                      # (recepcion: la plataforma de conexion; la de la sala, abajo)
   MARK, RIVAL = [12, 16], 2                                             # (sala: la marca de Snake; el evento del rival, en su plataforma)
   ARENA = 1                                                             # (sala: el evento que lleva los combates, autorun con su A)
+  RIVAL_AT = [12, 7]                                                    # (sala: la plataforma del rival, tools/vr.rb)
   CIMA, ROJO_AT = 152, [22, 9]                                          # (la cima de Rojo, tools/cima.rb: su mapa y Rojo, su evento 1)
   def self.floors                                                       # (los pisos: los entrenadores VR_* de trainers.txt, en su orden, con
     return @floors if @floors                                           #   su sprite de mapa: tools/pbs.rb, VR_FLOORS)
@@ -151,9 +152,9 @@ module MGVR
     MGLab.pause(0.6); rojo.turn_toward_player; MGLab.pause(0.4)
     pbMessage(_INTL("Rojo: …"))
     result = battle(i)
-    morph(rojo.screen_x, rojo.screen_y - 24, ROOM, *MARK, 8) do
-      r = $game_map.events[RIVAL]; r.character_name = floors[i][2]; r.direction = 2; r.opacity = 255; r.transparent = false   # (ya vuelto)
-      aim(MARK[0], MARK[1] - 4)
+    morph(rojo.screen_x, rojo.screen_y - 24, ROOM, MARK[0], RIVAL_AT[1] + 1, 8) do   # (Snake, junto a la plataforma de Rojo, como en la
+      r = $game_map.events[RIVAL]; r.character_name = floors[i][2]; r.direction = 2; r.opacity = 255; r.transparent = false   #   cima:
+      aim(MARK[0], RIVAL_AT[1] + 1)                                     #   la camara en Snake, como alli: nadie salta)
     end
     result
   end
@@ -174,7 +175,7 @@ module MGVR
     yield if block_given?
     rmax = Math.hypot([cx, w - cx].max, [cy, h - cy].max) + 30
     pbSEPlay("Anim/PRSFX- Teleport", 80); $game_screen.start_flash(Color.new(120, 235, 255, 80), 10)
-    MGLab.tween(1.8) do |k|
+    MGLab.tween(2.8) do |k|                                             # (despacio: el autor)
       r = rmax * (1 - (k * k * (3 - (2 * k))))
       (0...h).each do |yy|                                              # (lo de fuera del circulo, ya lo nuevo)
         q = (r * r) - ((yy - cy)**2)
