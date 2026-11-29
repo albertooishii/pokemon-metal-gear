@@ -400,28 +400,28 @@ BaseMoney = 100
 BattleBGM = Battle Champion
 VictoryBGM = Battle victory leader
 #-------------------------------
-  [SNAKE]
-  Name = Agente
-  Gender = Male
-  BaseMoney = 60
-  #-------------------------------
-  [GENOMESOLDIER]
-  Name = Soldado Genoma
-  Gender = Male
-  BaseMoney = 40
-  BattleBGM = Combate Genoma
-  #-------------------------------
-  [UNIDAD]
-  Name = Soldado de la Unidad
-  Gender = Male
-  BaseMoney = 80
-  BattleBGM = Combate Genoma
-  #-------------------------------
-  [JEFEUNIDAD]
-  Name = General
-  Gender = Male
-  BaseMoney = 120
-  BattleBGM = Combate jefe
+[SNAKE]
+Name = Agente
+Gender = Male
+BaseMoney = 60
+#-------------------------------
+[GENOMESOLDIER]
+Name = Soldado Genoma
+Gender = Male
+BaseMoney = 40
+BattleBGM = Combate Genoma
+#-------------------------------
+[UNIDAD]
+Name = Soldado de la Unidad
+Gender = Male
+BaseMoney = 80
+BattleBGM = Combate Genoma
+#-------------------------------
+[JEFEUNIDAD]
+Name = General
+Gender = Male
+BaseMoney = 120
+BattleBGM = Combate jefe
 #-------------------------------
 [VR_AZUL]
 Name = Campeón
@@ -562,65 +562,65 @@ Gender = Male
 BaseMoney = 100
 BattleBGM = Battle Champion
 VictoryBGM = Battle victory leader
-  #-------------------------------
-  [MERYL]
-  Name = Mujer
-  Gender = Female
-  BaseMoney = 0
-  #-------------------------------
-  [OTACON]
-  Name = Ingeniero
-  Gender = Male
-  BaseMoney = 0
-  #-------------------------------
-  [OCELOT]
-  Name = Revolver
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Combate jefe
-  #-------------------------------
-  [RAVEN]
-  Name = Vulcan
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Combate jefe
-  #-------------------------------
-  [NINJA]
-  Name = Cyborg
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Combate jefe
-  #-------------------------------
-  [PSYCHOMANTIS]
-  Name = Psycho
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Combate jefe
-  #-------------------------------
-  [MERYLMANTIS]
-  Name = Meryl
-  Gender = Female
-  BaseMoney = 0
-  BattleBGM = Mantis
-  #-------------------------------
-  [MERYLFINAL]
-  Name = Meryl
-  Gender = Female
-  BaseMoney = 0
-  #-------------------------------
-  [MERYLCUEVA]
-  Name = Meryl
-  Gender = Female
-  BaseMoney = 0
-  #-------------------------------
-  [SNIPERWOLF]
-  Name = Sniper
-  Gender = Female
-  BaseMoney = 100
-  BattleBGM = Combate jefe
-  #-------------------------------
-  [LIQUID]
-  Name = Liquid
-  Gender = Male
-  BaseMoney = 100
-  BattleBGM = Combate jefe
+#-------------------------------
+[MERYL]
+Name = Mujer
+Gender = Female
+BaseMoney = 0
+#-------------------------------
+[OTACON]
+Name = Ingeniero
+Gender = Male
+BaseMoney = 0
+#-------------------------------
+[OCELOT]
+Name = Revolver
+Gender = Male
+BaseMoney = 100
+BattleBGM = Combate jefe
+#-------------------------------
+[RAVEN]
+Name = Vulcan
+Gender = Male
+BaseMoney = 100
+BattleBGM = Combate jefe
+#-------------------------------
+[NINJA]
+Name = Cyborg
+Gender = Male
+BaseMoney = 100
+BattleBGM = Combate jefe
+#-------------------------------
+[PSYCHOMANTIS]
+Name = Psycho
+Gender = Male
+BaseMoney = 100
+BattleBGM = Combate jefe
+#-------------------------------
+[MERYLMANTIS]
+Name = Meryl
+Gender = Female
+BaseMoney = 0
+BattleBGM = Mantis
+#-------------------------------
+[MERYLFINAL]
+Name = Meryl
+Gender = Female
+BaseMoney = 0
+#-------------------------------
+[MERYLCUEVA]
+Name = Meryl
+Gender = Female
+BaseMoney = 0
+#-------------------------------
+[SNIPERWOLF]
+Name = Sniper
+Gender = Female
+BaseMoney = 100
+BattleBGM = Combate jefe
+#-------------------------------
+[LIQUID]
+Name = Liquid
+Gender = Male
+BaseMoney = 100
+BattleBGM = Combate jefe

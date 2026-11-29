@@ -523,7 +523,7 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Male
   BaseMoney = 120
   BattleBGM = Combate jefe
-#{vr_types}
+  #{vr_types}
   #-------------------------------
   [MERYL]
   Name = Mujer
