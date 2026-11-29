@@ -6,7 +6,7 @@
 # Un piso por combate, 6 contra 6 y todos a nivel 50: se lucha con copias del equipo (el tuyo no cambia ni gana experiencia), sin la
 # mochila (noBag) y con el equipo curado en cada piso. Ganar: la marca del piso (turnos y Pokemon caidos) y su rango, y seguir o volver a
 # la recepcion (se guarda el piso). Perder: GAME OVER y vuelta al piso 1. Superada la torre, queda marcada (la vuelta dificil, pendiente).
-# Por ahora, pisos y equipos provisionales (tools/pbs.rb, [CHAMPION,VR n]).
+# Los pisos, los entrenadores VR_* de tools/pbs.rb (VR_FLOORS), con equipos provisionales por ahora.
 #===============================================================================
 module MGVR
   LEVEL = 50
@@ -14,7 +14,12 @@ module MGVR
   ARRIVE, BACK = [15, 15], [15, 7]                                      # (recepcion: la plataforma de conexion; la de la sala, abajo)
   MARK, RIVAL = [12, 16], 2                                             # (sala: la marca de Snake; el evento del rival, en su plataforma)
   ARENA = 1                                                             # (sala: el evento que lleva los combates, autorun con su A)
-  FLOORS = Array.new(10) { |i| [:CHAMPION, "VR #{i + 1}", "trainer_CHAMPION"] }   # ponytail: provisionales, hasta los equipos de cada campeon
+  def self.floors                                                       # (los pisos: los entrenadores VR_* de trainers.txt, en su orden, con
+    return @floors if @floors                                           #   su sprite de mapa: tools/pbs.rb, VR_FLOORS)
+    @floors = []
+    GameData::Trainer.each { |t| @floors << [t.trainer_type, t.real_name, "trainer_#{t.trainer_type}"] if t.trainer_type.to_s.start_with?("VR_") && t.version == 0 }
+    @floors
+  end
   RANKS = [[8, "S"], [12, "A"], [17, "B"], [24, "C"], [nil, "D"]]       # ponytail: (puntos = turnos + 3 por caido) rangos provisionales
   module_function
 
@@ -92,7 +97,7 @@ module MGVR
       return lose if !won
       record(i, turns, fainted)
       ascend
-      if i + 1 >= FLOORS.length
+      if i + 1 >= floors.length
         state[:floor] = 0; state[:cleared] = true
         pbMessage(_INTL("Otacon: ¡Increíble, Snake! Has superado todas las VR Missions."))
         return back_to_lobby
@@ -105,7 +110,7 @@ module MGVR
   def descend(i)                                                       # (baja en su plataforma por el haz, desde fuera de la pantalla)
     e = $game_map.events[RIVAL] or return
     MGCam.look(MARK[0], MARK[1] - 4, 0.6)                               # (la camara, a Snake y al rival a la vez: la bajada se ve)
-    e.character_name = FLOORS[i][2]; e.direction = 2; e.opacity = 255; e.transparent = false
+    e.character_name = floors[i][2]; e.direction = 2; e.opacity = 255; e.transparent = false
     h = e.screen_y + 32
     e.y_offset = -h
     pbSEPlay("Anim/PRSFX- Teleport", 70) rescue nil
@@ -145,14 +150,14 @@ module MGVR
     $player.party = copies
     %w[canLose noBag noExp noMoney].each { |r| setBattleRule(r) }
     @fighting = true; @last_turns = 0
-    won = TrainerBattle.start(*FLOORS[i][0, 2])
+    won = TrainerBattle.start(*floors[i][0, 2])
     [won, @last_turns, copies.count(&:fainted?)]
   ensure
     @fighting = false; $player.party = keep if keep
   end
 
   def show_records
-    lines = FLOORS.each_index.map do |i|
+    lines = floors.each_index.map do |i|
       b = state[:best][i]
       b ? _INTL("{1}: {2} turnos, {3} (rango {4})", format("%02d", i + 1), b[0], fallen(b[1]), rank(*b)) : _INTL("{1}: ---", format("%02d", i + 1))
     end

@@ -508,6 +508,113 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   Gender = Male
   BaseMoney = 120
   BattleBGM = Combate jefe
+  # (las VR Missions, vr.rb: los campeones y quienes los vencieron, y las leyendas; sus sprites, Trainers/VR_*.png y
+  #  Characters/trainer_VR_*.png)
+  #-------------------------------
+  [VR_AZUL]
+  Name = Campeón
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_LANCE]
+  Name = Campeón
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_MAXIMO]
+  Name = Campeón
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_PLUBIO]
+  Name = Campeón
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_BRUNO]
+  Name = Entrenador
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_AURA]
+  Name = Entrenadora
+  Gender = Female
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_CINTIA]
+  Name = Campeona
+  Gender = Female
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_MIRTO]
+  Name = Campeón
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_HILBERT]
+  Name = Entrenador
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_HILDA]
+  Name = Entrenadora
+  Gender = Female
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_N]
+  Name = Leyenda
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_IRIS]
+  Name = Campeona
+  Gender = Female
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_NATE]
+  Name = Entrenador
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_ROSA]
+  Name = Entrenadora
+  Gender = Female
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
+  #-------------------------------
+  [VR_ROJO]
+  Name = Leyenda
+  Gender = Male
+  BaseMoney = 100
+  BattleBGM = Battle Champion
+  VictoryBGM = Battle victory leader
   #-------------------------------
   [MERYL]
   Name = Mujer
@@ -1072,13 +1179,16 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = HYDREIGON,66
   Pokemon = TYRANITAR,67
 T
-# Las VR Missions (vr.rb, docs/ideas.md): un piso por campeon, a nivel 50. Por ahora, equipos provisionales (6 de una lista fija, rotando)
-# hasta que se aprueben los de cada campeon.
+# Las VR Missions (vr.rb, docs/ideas.md): un piso por entrenador, en este orden (vr.rb los saca de aqui: MGVR.floors), a nivel 50: los
+# campeones y quienes los vencieron, por generacion, con N y, el ultimo, Rojo. Por ahora, equipos provisionales (6 de una lista fija,
+# rotando) hasta que se aprueben los de cada uno.
 VR_POOL = %i[ARCANINE GYARADOS ALAKAZAM MACHAMP GENGAR LAPRAS SNORLAX DRAGONITE TYRANITAR SALAMENCE METAGROSS GARCHOMP LUCARIO
              TOGEKISS HYDREIGON VOLCARONA AEGISLASH GOODRA DECIDUEYE KOMMOO CORVIKNIGHT DRAGAPULT KINGAMBIT BAXCALIBUR]
-VR_FLOORS = 10
-vr = (1..VR_FLOORS).map do |n|
-  "[CHAMPION,VR #{n}]\nLoseText = Datos de combate superados.\n" + Array.new(6) { |k| "Pokemon = #{VR_POOL[((n - 1) * 6 + k) % VR_POOL.size]},50\n" }.join
+VR_FLOORS = [%w[VR_AZUL Azul], %w[VR_LANCE Lance], %w[VR_MAXIMO Máximo], %w[VR_PLUBIO Plubio], %w[VR_BRUNO Bruno], %w[VR_AURA Aura],
+             %w[VR_CINTIA Cintia], %w[VR_MIRTO Mirto], %w[VR_HILBERT Hilbert], %w[VR_HILDA Hilda], %w[VR_N N], %w[VR_IRIS Iris],
+             %w[VR_NATE Nate], %w[VR_ROSA Rosa], %w[VR_ROJO Rojo]]
+vr = VR_FLOORS.each_with_index.map do |(type, name), n|
+  "[#{type},#{name}]\nLoseText = Datos de combate superados.\n" + Array.new(6) { |k| "Pokemon = #{VR_POOL[(n * 6 + k) % VR_POOL.size]},50\n" }.join
 end.join("#-------------------------------\n")
 wr("trainers.txt", add(File.read("#{P}/trainers.txt", encoding: "UTF-8"), vr))
 

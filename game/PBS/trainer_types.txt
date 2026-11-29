@@ -422,6 +422,113 @@ Name = General
 Gender = Male
 BaseMoney = 120
 BattleBGM = Combate jefe
+# (las VR Missions, vr.rb: los campeones y quienes los vencieron, y las leyendas; sus sprites, Trainers/VR_*.png y
+#  Characters/trainer_VR_*.png)
+#-------------------------------
+[VR_AZUL]
+Name = Campeón
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_LANCE]
+Name = Campeón
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_MAXIMO]
+Name = Campeón
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_PLUBIO]
+Name = Campeón
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_BRUNO]
+Name = Entrenador
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_AURA]
+Name = Entrenadora
+Gender = Female
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_CINTIA]
+Name = Campeona
+Gender = Female
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_MIRTO]
+Name = Campeón
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_HILBERT]
+Name = Entrenador
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_HILDA]
+Name = Entrenadora
+Gender = Female
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_N]
+Name = Leyenda
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_IRIS]
+Name = Campeona
+Gender = Female
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_NATE]
+Name = Entrenador
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_ROSA]
+Name = Entrenadora
+Gender = Female
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
+#-------------------------------
+[VR_ROJO]
+Name = Leyenda
+Gender = Male
+BaseMoney = 100
+BattleBGM = Battle Champion
+VictoryBGM = Battle victory leader
 #-------------------------------
 [MERYL]
 Name = Mujer
