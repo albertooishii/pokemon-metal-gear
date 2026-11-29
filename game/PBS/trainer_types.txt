@@ -427,21 +427,21 @@ BattleBGM = Combate jefe
 Name = Campeón
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Campeon Azul
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_HOJA]
 Name = Entrenadora
 Gender = Female
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = RojoHoja Tema
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_LANCE]
 Name = Campeón
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = BatallaCampeon
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_ECO]
@@ -462,42 +462,42 @@ VictoryBGM = Battle victory leader
 Name = Campeón
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateMaximo
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_PLUBIO]
 Name = Campeón
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateHoenn
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_BRUNO]
 Name = Entrenador
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateRival
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_AURA]
 Name = Entrenadora
 Gender = Female
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateRival
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_CINTIA]
 Name = Campeona
 Gender = Female
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateCintia
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_MIRTO]
 Name = Campeón
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateMirto
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_HILBERT]
@@ -546,21 +546,21 @@ VictoryBGM = Battle victory leader
 Name = Jefe Rocket
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateGiovanni
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_OAK]
 Name = Profesor
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = Campeon Azul
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_ROJO]
 Name = Leyenda
 Gender = Male
 BaseMoney = 100
-BattleBGM = Battle Champion
+BattleBGM = CombateContraFinal
 VictoryBGM = Battle victory leader
 #-------------------------------
 [MERYL]

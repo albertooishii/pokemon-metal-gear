@@ -103,6 +103,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Efectos de Metal Gear Solid (PS1) aportados por el autor: alerta, códec, puertas, objetos
 - Motor del tanque, rotor del Hind D y cañonazo (`BGS/MGS tank engine`, `BGS/MGS hind rotor`, `SE/MGS tank cannon`): sintetizados para el proyecto (tools/sfx_synth.py)
 - Disparo de la Cámara (`SE/Camara de fotos`): el de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra)
+- Música de las VR Missions (combates de los entrenadores y las dos salas de la VR): de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra): `Campeon Azul.ogg`, `RojoHoja Tema.ogg`, `CombateContraFinal.ogg`, `BatallaCampeon.ogg`, `CombateMaximo.ogg`, `CombateHoenn.ogg`, `CombateRival.ogg`, `CombateCintia.ogg`, `CombateMirto.ogg`, `CombateGiovanni.ogg`, `Torre Batalla.ogg` y `Batalla Jefe Torre.ogg`
 
 ## Pokémon y Metal Gear
 Pokémon es propiedad de Nintendo/Game Freak/The Pokémon Company. Metal Gear es propiedad de Konami.
