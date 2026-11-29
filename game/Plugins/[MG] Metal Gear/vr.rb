@@ -1,13 +1,19 @@
 #===============================================================================
-# Las VR Missions (posjuego; docs/ideas.md, reglas tal cual: el autor): la torre de combates del simulador de Otacon, en su laboratorio.
+# Las VR Missions (posjuego; docs/ideas.md, reglas tal cual: el autor): la torre de combates del simulador de Otacon. Se entra por la
+# capsula de su laboratorio (tools/lab_events.rb) a la recepcion (LOBBY, tools/vr.rb): alli Otacon, en el mostrador, da a elegir la
+# modalidad y abre la puerta de luz a la sala de combate (ROOM), donde cada rival baja en su plataforma por el haz de luz.
 # Un piso por combate, 6 contra 6 y todos a nivel 50: se lucha con copias del equipo (el tuyo no cambia ni gana experiencia), sin la
-# mochila (noBag) y con el equipo curado en cada piso. Ganar: la marca del piso (turnos y Pokemon caidos) y su rango, y seguir o salir
-# (se guarda el piso). Perder: GAME OVER y vuelta al piso 1. Superada la torre, queda marcada (cleared: la vuelta dificil, pendiente).
-# Por ahora, pisos y equipos provisionales (tools/pbs.rb, [CHAMPION,VR n]) y sin sala propia: se juega desde el laboratorio.
+# mochila (noBag) y con el equipo curado en cada piso. Ganar: la marca del piso (turnos y Pokemon caidos) y su rango, y seguir o volver a
+# la recepcion (se guarda el piso). Perder: GAME OVER y vuelta al piso 1. Superada la torre, queda marcada (la vuelta dificil, pendiente).
+# Por ahora, pisos y equipos provisionales (tools/pbs.rb, [CHAMPION,VR n]).
 #===============================================================================
 module MGVR
   LEVEL = 50
-  FLOORS = Array.new(10) { |i| [:CHAMPION, "VR #{i + 1}"] }           # ponytail: provisionales, hasta los equipos de cada campeon
+  LOBBY, ROOM = 150, 151                                                # (tools/vr.rb)
+  ARRIVE, GATE_FRONT = [15, 15], [15, 7]                                # (recepcion: la plataforma de conexion; delante de la puerta)
+  MARK, RIVAL = [12, 16], 2                                             # (sala: la marca de Snake; el evento del rival, en su plataforma)
+  ARENA = 1                                                             # (sala: el evento que lleva los combates, autorun con su A)
+  FLOORS = Array.new(10) { |i| [:CHAMPION, "VR #{i + 1}", "trainer_CHAMPION"] }   # ponytail: provisionales, hasta los equipos de cada campeon
   RANKS = [[8, "S"], [12, "A"], [17, "B"], [24, "C"], [nil, "D"]]       # ponytail: (puntos = turnos + 3 por caido) rangos provisionales
   module_function
 
@@ -15,57 +21,116 @@ module MGVR
   def score(turns, fainted) = turns + 3 * fainted
   def fallen(n) = n == 1 ? _INTL("1 Pokémon caído") : _INTL("{1} Pokémon caídos", n)
   def rank(turns, fainted) = RANKS.find { |lim, _| lim.nil? || score(turns, fainted) <= lim }[1]
+  def team = $player.party.reject(&:egg?).first(6)
   def fighting? = !!@fighting
   def last_turns=(n)
     @last_turns = n
   end
+  def transfer(map, x, y, dir)
+    $game_temp.player_new_map_id = map; $game_temp.player_new_x = x; $game_temp.player_new_y = y
+    $game_temp.player_new_direction = dir; $game_temp.player_transferring = true
+  end
 
-  # Otacon, en su laboratorio (tools/lab_events.rb): entrar, ver las marcas o nada
-  def menu
+  # el laboratorio de Otacon: la capsula, a la recepcion; al desconectar, se vuelve a donde estaba (back)
+  def enter_sim(back)
+    return if !pbConfirmMessage(_INTL("Otacon: ¿Entras en el simulador, Snake?"))
+    pbMessage(_INTL("Otacon: Túmbate en la cápsula... Conectando."))
+    state[:back] = back; state[:open] = false
+    pbSEPlay("Anim/PRSFX- Teleport", 80) rescue nil
+    transfer(LOBBY, *ARRIVE, 8)
+  end
+  def leave
+    return if !pbConfirmMessage(_INTL("¿Desconectar y volver al laboratorio?"))
+    b = state[:back] || [96, 10, 10, 8]; state[:open] = false
+    transfer(*b)
+  end
+
+  # la recepcion: Otacon, en el mostrador, da a elegir la modalidad
+  def lobby
     loop do
-      c = pbMessage(_INTL("Otacon: ¿Entras en las VR Missions?"),
-                    [_INTL("Entrar (piso {1})", state[:floor] + 1), _INTL("Ver las marcas"), _INTL("Ahora no")], 3)
-      return enter if c == 0
-      return if c != 1
-      show_records
+      c = pbMessage(_INTL("Otacon: ¿Qué modalidad quieres?"),
+                    [_INTL("VR normal (piso {1})", state[:floor] + 1), _INTL("VR difícil"), _INTL("Las reglas"), _INTL("Nada")], 4)
+      case c
+      when 0
+        return pbMessage(_INTL("Otacon: Necesitas al menos un Pokémon, Snake.")) if team.empty?
+        state[:open] = true; pbSEPlay("Door enter") rescue nil
+        return pbMessage(_INTL("Otacon: La puerta está abierta. ¡Suerte, Snake!"))
+      when 1
+        pbMessage(state[:cleared] ? _INTL("Otacon: La vuelta difícil aún no está lista. ¡Pronto!") :
+                                    _INTL("Otacon: Primero tienes que superar las VR Missions normales."))
+      when 2
+        pbMessage(_INTL("Otacon: Todos a nivel {1}, seis contra seis y sin la mochila. Entre combates, tu equipo se recupera.", LEVEL))
+        pbMessage(_INTL("Otacon: Si caes, vuelves al primer piso. Cada piso guarda tu mejor marca: está en la pantalla de la pared."))
+      else return
+      end
+    end
+  end
+  def gate
+    return pbMessage(_INTL("La puerta está cerrada. Habla con Otacon.")) if !state[:open]
+    $game_self_switches[[ROOM, ARENA, "A"]] = true                       # (al entrar, empiezan los combates)
+    transfer(ROOM, *MARK, 8)
+  end
+  def back_to_lobby
+    state[:open] = false
+    transfer(LOBBY, *GATE_FRONT, 2)
+  end
+
+  # la sala de combate (su evento ARENA, al entrar): un piso tras otro hasta perder, acabar o volver a la recepcion
+  def arena
+    $game_self_switches[[ROOM, ARENA, "A"]] = false; $game_map.need_refresh = true
+    loop do
+      i = state[:floor]
+      descend(i)
+      MGIntro.location(_INTL("VR MISSION {1}", format("%02d", i + 1)), nil, 1.5)
+      won, turns, fainted = battle(i)
+      return lose if !won
+      record(i, turns, fainted)
+      ascend
+      if i + 1 >= FLOORS.length
+        state[:floor] = 0; state[:cleared] = true
+        pbMessage(_INTL("Otacon: ¡Increíble, Snake! Has superado todas las VR Missions."))
+        return back_to_lobby
+      end
+      state[:floor] = i + 1
+      return back_to_lobby if !pbConfirmMessage(_INTL("¿Sigues a la VR MISSION {1}?", format("%02d", i + 2)))
     end
   end
 
-  def enter
-    return pbMessage(_INTL("Otacon: Necesitas al menos un Pokémon, Snake.")) if team.empty?
-    pbMessage(_INTL("Otacon: Todos a nivel {1}, sin la mochila. Entre combates, tu equipo se recupera. Si caes, vuelves al principio.", LEVEL))
-    loop { break if !play_floor(state[:floor]) }
+  def descend(i)                                                       # (baja en su plataforma por el haz, desde fuera de la pantalla)
+    e = $game_map.events[RIVAL] or return
+    e.character_name = FLOORS[i][2]; e.direction = 2; e.opacity = 255; e.transparent = false
+    h = e.screen_y + 32
+    e.y_offset = -h
+    pbSEPlay("Anim/PRSFX- Teleport", 70) rescue nil
+    MGLab.tween(1.1) { |k| e.y_offset = -(h * (1 - k) ** 2).round }
+    e.y_offset = 0; $game_screen.start_flash(Color.new(200, 245, 255, 120), 8); MGLab.pause(0.3)
+  end
+  def ascend
+    e = $game_map.events[RIVAL] or return
+    h = e.screen_y + 32
+    pbSEPlay("Anim/PRSFX- Teleport", 70) rescue nil
+    MGLab.tween(0.9) { |k| e.y_offset = -(h * k * k).round }
+    e.character_name = ""; e.y_offset = 0
   end
 
-  def play_floor(i)
-    MGIntro.location(_INTL("VR MISSION {1}", format("%02d", i + 1)), nil, 1.5)
-    won, turns, fainted = battle(i)
-    return lose if !won
+  def record(i, turns, fainted)
     best = state[:best][i]
     new_best = best.nil? || score(turns, fainted) < score(*best)
     state[:best][i] = [turns, fainted] if new_best
     pbMessage(_INTL("VR MISSION {1} superada: {2} turnos, {3}. Rango {4}.{5}", format("%02d", i + 1), turns, fallen(fainted),
                     rank(turns, fainted), new_best ? _INTL(" ¡Nueva marca!") : ""))
-    if i + 1 >= FLOORS.length
-      state[:floor] = 0; state[:cleared] = true
-      pbMessage(_INTL("Otacon: ¡Increíble, Snake! Has superado todas las VR Missions."))
-      return false
-    end
-    state[:floor] = i + 1
-    pbConfirmMessage(_INTL("¿Sigues a la VR MISSION {1}?", format("%02d", i + 2)))
   end
 
   def lose
     state[:floor] = 0
     if !MGGameOver.show
       $scene = pbCallTitle                                              # (SALIR: a la pantalla de titulo, como en cualquier derrota)
-      return false
+      return
     end
+    $game_map.events[RIVAL]&.character_name = ""
     pbMessage(_INTL("Otacon: Tranquilo, Snake: solo era una simulación. Vuelves al principio."))
-    false
+    back_to_lobby
   end
-
-  def team = $player.party.reject(&:egg?).first(6)
 
   def battle(i)
     keep = $player.party
@@ -73,7 +138,7 @@ module MGVR
     $player.party = copies
     %w[canLose noBag noExp noMoney].each { |r| setBattleRule(r) }
     @fighting = true; @last_turns = 0
-    won = TrainerBattle.start(*FLOORS[i])
+    won = TrainerBattle.start(*FLOORS[i][0, 2])
     [won, @last_turns, copies.count(&:fainted?)]
   ensure
     @fighting = false; $player.party = keep if keep
@@ -90,7 +155,7 @@ module MGVR
 end
 
 class PokemonGlobalMetadata
-  attr_accessor :mg_vr                                                  # (las VR Missions: piso, marcas, superada)
+  attr_accessor :mg_vr                                                  # (las VR Missions: piso, marcas, superada, puerta abierta, vuelta)
 end
 
 class Battle

@@ -65,8 +65,8 @@ def lab_otacon_vr(ev)
         instance_exec(&camo)
       })
       self_switch "A", true
-      script "MGVR.menu"                                                 # (las VR Missions: vr.rb)
-    }, proc { script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"; script "MGVR.menu" })
+      script "MGVR.enter_sim([#{LAB}, #{cx - 1}, #{cy + 2}, 8])"          # (las VR Missions: la capsula, a la recepcion, vr.rb)
+    }, proc { script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"; script "MGVR.enter_sim([#{LAB}, #{cx - 1}, #{cy + 2}, 8])" })
   })])
 end
 
