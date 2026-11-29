@@ -418,13 +418,13 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Isla Akun: costa
   Outdoor = true
   ShowArea = true
-  BattleBack = dock
+  BattleBack = costa
   #-------------------------------
   [138]   # Akun Island Forest (posjuego: la isla de Mewtwo, piso 2, tools/bosque.rb; su fondo de combate propio, por hacer: de momento, el de bosque)
   Name = Isla Akun: bosque
   Outdoor = true
   ShowArea = true
-  BattleBack = forest
+  BattleBack = bosque
   Flags = MossRock
   #-------------------------------
   [139]   # Akun Island Lava Tunnels (posjuego: la isla de Mewtwo, piso 3, tools/tuneles.rb; su fondo de combate, el de lava: work/gemini/gen_fondo_tuneles.sh)

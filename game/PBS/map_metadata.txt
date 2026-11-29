@@ -802,14 +802,14 @@ MapPosition = 0,12,4
 Name = Isla Akun: costa
 Outdoor = true
 ShowArea = true
-BattleBack = dock
+BattleBack = costa
 MapPosition = 0,26,2
 #-------------------------------
 [138]   # Akun Island Forest (posjuego: la isla de Mewtwo, piso 2, tools/bosque.rb; su fondo de combate propio, por hacer: de momento, el de bosque)
 Name = Isla Akun: bosque
 Outdoor = true
 ShowArea = true
-BattleBack = forest
+BattleBack = bosque
 Flags = MossRock
 MapPosition = 0,26,2
 #-------------------------------
