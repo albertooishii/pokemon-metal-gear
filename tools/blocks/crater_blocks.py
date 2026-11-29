@@ -26,8 +26,9 @@ import bw_cave
 
 MASK = [list(l) for l in open("work/planos/crater_mask.txt").read().split("\n") if l]
 PD = 5                                                                          # (5 casillas mas por cada lado que el boceto: las terrazas de fuera)
-MASK = [["v"] * (len(MASK[0]) + 2 * PD) for _ in range(PD)] + [["v"] * PD + r + ["v"] * PD for r in MASK] + \
-       [["v"] * (len(MASK[0]) + 2 * PD) for _ in range(PD)]
+MASK = [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PD)] + [["v"] * PD + r + ["v"] * (PD - 1) for r in MASK] + \
+       [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PD)]                   # (una columna menos a la derecha: el ancho, impar,
+#                                                                                 con una columna en medio, la de la escalera y Mewtwo: el autor)
 H, W = len(MASK), len(MASK[0])
 for y in range(H - PD, H):                                                      # (el camino del paso sigue hasta abajo)
     for x in range(W):
@@ -42,18 +43,19 @@ def rr(x, y, x0, y0, x1, y1, rad):                                              
     cx, cy = x + 0.5, y + 0.5
     qx, qy = min(max(cx, x0 + rad), x1 - rad), min(max(cy, y0 + rad), y1 - rad)
     return x0 <= cx <= x1 and y0 <= cy <= y1 and (cx - qx) ** 2 + (cy - qy) ** 2 <= rad * rad
-PASO_X = {x for x in range(W) if MASK[H - 1][x] == "c"}
+CX = 31 + PD                                                                    # (la columna de en medio)
+PASO_X = {CX - 1, CX, CX + 1}                                                   # (el camino del paso, de 3, centrado)
 for y in range(H):
     for x in range(W):
         k = MASK[y][x]
         if x in PASO_X and y >= 47 + PD: MASK[y][x] = "c"; continue          # (el camino del paso, hasta el suelo del crater)
-        if k == "c": continue
-        inner = rr(x, y, 9 + PD, 7 + PD, 55 + PD, 47 + PD, 6)                    # (2 filas menos abajo: caben las tres capas)
-        crest, terrace = rr(x, y, 5 + PD, 3 + PD, 59 + PD, 51 + PD, 8), rr(x, y, 1 + PD, -1 + PD, 63 + PD, 55 + PD, 10)
-        terrace2 = rr(x, y, -3 + PD, -5 + PD, 67 + PD, 59 + PD, 12)              # (la tercera capa, en el mismo espacio: el autor)
+        if k == "c": k = "."                                                   # (lo del boceto que ya no es el paso)
+        inner = rr(x, y, 9 + PD, 7 + PD, 54 + PD, 47 + PD, 6)                    # (2 filas menos abajo: caben las tres capas)
+        crest, terrace = rr(x, y, 5 + PD, 3 + PD, 58 + PD, 51 + PD, 8), rr(x, y, 1 + PD, -1 + PD, 62 + PD, 55 + PD, 10)
+        terrace2 = rr(x, y, -3 + PD, -5 + PD, 66 + PD, 59 + PD, 12)              # (la tercera capa, en el mismo espacio: el autor)
         if inner: MASK[y][x] = k if k in "afpwor" else "."
         else: MASK[y][x] = "R" if crest else "t" if terrace else "u" if terrace2 else "v"
-        if rr(x, y, 27 + PD, 3 + PD, 37 + PD, 16 + PD, 2.5) and MASK[y][x] in ".R": MASK[y][x] = "M"
+        if rr(x, y, 27 + PD, 3 + PD, 36 + PD, 16 + PD, 2.5) and MASK[y][x] in ".R": MASK[y][x] = "M"   # (de 9: centrada)
 MASK = ["".join(l) for l in MASK]
 K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "v"
 cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
@@ -127,13 +129,13 @@ for _ in range(60):
         for t in np.linspace(0, 1, 12):
             px_, py_ = int(round(ax + (bx - ax) * t)), int(round(ay + (by - ay) * t))
             if cm[py_, px_]: F.G[py_, px_] = hexc("#3d3837")
-STAIRS = (31 + PD, 32 + PD)
+STAIRS = (CX - 1, CX + 1)                                                       # (de 3, centrada bajo Mewtwo: el autor)
 F.stairs |= carved_stairs(R, face & (yy < (17 + PD) * A), *STAIRS, "#7a716b", "#3d3837", "#544e4c", "#262327")   # (solo la cara de la roca)
 
 # =============================== EL MANANTIAL Y LAS POZAS TIBIAS ===============================
 # el agua de B/N en los azules de MGS, la de la terma del bosque: se mete Snake (Puddle, sin bloquear) y cura poco a poco donde humea
 HOT = kit_water("Sea without shore", "Manantial MGS", ("#3f7f8c", "#5f9ea8", "#7fb8bf", "#9fcfd3", "#c3e3e5"))   # (agua clara, poco honda)
-SPRING = (32.0 + PD, 26.0 + PD, 10.5 * A, 6.6 * A)                                     # (centro en casillas; radios en px)
+SPRING = (CX + 0.5, 26.0 + PD, 10.5 * A, 6.6 * A)                             # (centrado, bajo la roca)                                     # (centro en casillas; radios en px)
 POOLS = [(12.2 + PD, 23.4 + PD, 34, 24), (44.2 + PD, 40.4 + PD, 38, 24)]
 wet_px = np.zeros((AH, AW), bool)
 for cx, cy, rx, ry in [SPRING] + POOLS:                                       # (redondeadas pero irregulares, como la terma)
@@ -233,7 +235,7 @@ while todo:
     c = todo.pop()
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-MEWTWO = (31 + PD, 10 + PD)
+MEWTWO = (CX, 10 + PD)
 PTS = {"arrive": ARRIVE, "south": PASO, "mewtwo": MEWTWO, "grieta": [GRIETA], "items": [(14 + PD, 21 + PD), (46 + PD, 42 + PD), (40 + PD, 11 + PD)],
        "dittos": [(27 + PD, 20 + PD), (33 + PD, 18 + PD), (37 + PD, 20 + PD)],                                                              # (el corro, junto al manantial)
        "cima_entry": [min(x for x, _ in CIMA), max(x for x, _ in CIMA), min(y for _, y in F.stairs) - 1],    # (lo alto de la escalera)
