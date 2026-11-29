@@ -115,6 +115,9 @@ cm = ndimage.binary_closing(ndimage.binary_opening(cm, np.ones((5, 5), bool)), n
 lab_, n__ = ndimage.label(~cm & cmask(cells_of("Mm")) & ~walls)                  # (sin motas sueltas de nieve dentro de la roca)
 for k_ in range(1, n__ + 1):
     if (lab_ == k_).sum() < 120: cm |= lab_ == k_
+lab_, n__ = ndimage.label(cm)                                                    # (ni motas sueltas de roca en la nieve)
+for k_ in range(1, n__ + 1):
+    if (lab_ == k_).sum() < 120: cm &= lab_ != k_
 top = ramp("#544e4c", "#5e5754", "#685f5b", "#746c66")[dither_levels(0.25 + periodic(P, 33, ((6, 1.0), (2, 0.3))) * 0.5, 4, 0.35)]
 F.G[cm] = F.tiled(top)[cm]
 rim_ = cm & ~ndimage.binary_erosion(cm, iterations=1) & ndimage.binary_dilation(cmask(ROCKTOP) & ~cm & ~walls, iterations=1)
@@ -235,7 +238,7 @@ while todo:
     c = todo.pop()
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-MEWTWO = (CX, 6 + PD)                                                            # (al fondo de su roca, sobre la nieve: el autor)
+MEWTWO = (CX, 8 + PD)                                                            # (al fondo de su roca, sobre la nieve: el autor)
 PTS = {"arrive": ARRIVE, "south": PASO, "mewtwo": MEWTWO, "grieta": [GRIETA], "items": [(14 + PD, 21 + PD), (46 + PD, 42 + PD), (40 + PD, 11 + PD)],
        "dittos": [(27 + PD, 20 + PD), (33 + PD, 18 + PD), (37 + PD, 20 + PD)],                                                              # (el corro, junto al manantial)
        "cima_entry": [min(x for x, _ in CIMA), max(x for x, _ in CIMA), min(y for _, y in F.stairs) - 1],    # (lo alto de la escalera)
