@@ -586,3 +586,12 @@ LoseText = Quizá... no todas.
 Pokemon = UMBREON,60
 Pokemon = HERACROSS,60
 Pokemon = AEGISLASH,61
+#-------------------------------
+[JEFEUNIDAD,Hardwick]
+LoseText = Imposible... Una unidad entera... vencida por un solo hombre.
+Pokemon = MIMIKYU,64
+Pokemon = VOLCARONA,65
+Pokemon = KINGAMBIT,65
+Pokemon = DRAGAPULT,65
+Pokemon = HYDREIGON,66
+Pokemon = TYRANITAR,67

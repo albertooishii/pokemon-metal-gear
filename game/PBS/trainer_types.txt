@@ -417,6 +417,12 @@ Gender = Male
 BaseMoney = 80
 BattleBGM = Combate Genoma
 #-------------------------------
+[JEFEUNIDAD]
+Name = General
+Gender = Male
+BaseMoney = 120
+BattleBGM = Combate jefe
+#-------------------------------
 [MERYL]
 Name = Mujer
 Gender = Female

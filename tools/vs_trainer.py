@@ -14,7 +14,8 @@ VS = {"OCELOT": ("game/Graphics/Trainers/busts/OCELOT.png", (2, 2), (46, 30, 24)
       "NINJA": ("game/Graphics/Trainers/busts/NINJA.png", (4, 3), (22, 34, 76), (226, 168, 112)),    # (el azul de su traje y el cobre de sus placas)
       "PSYCHOMANTIS": ("game/Graphics/Trainers/busts/MANTIS.png", (3, 0), (30, 38, 46), (214, 196, 180)),   # (el gris azulado de su traje y su piel palida)
       "SNIPERWOLF": ("game/Graphics/Trainers/busts/SNIPERWOLF.png", (6, 4), (46, 50, 36), (222, 228, 178)),   # (el oliva de su chaqueta y su pelo rubio)
-      "LIQUID": ("game/Graphics/Trainers/busts/LIQUID.png", (26, 0), (52, 46, 28), (220, 198, 126))}   # (el tono caqui/dorado de Liquid)
+      "LIQUID": ("game/Graphics/Trainers/busts/LIQUID.png", (26, 0), (52, 46, 28), (220, 198, 126)),   # (el tono caqui/dorado de Liquid)
+      "JEFEUNIDAD": ("game/Graphics/Trainers/busts/JEFEUNIDAD.png", (4, 2), (44, 50, 30), (214, 206, 170))}   # (Hardwick: el oliva de su uniforme)   # (el tono caqui/dorado de Liquid)
 
 base = np.array(Image.open(G + "hgss_vsBar_ROCKETBOSS.png").convert("RGBA")).astype(float)
 lum = (0.3 * base[..., 0] + 0.59 * base[..., 1] + 0.11 * base[..., 2]) / 255

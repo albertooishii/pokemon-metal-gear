@@ -501,6 +501,12 @@ wr("trainer_types.txt", add(rd("trainer_types.txt"), <<~T))
   BaseMoney = 80
   BattleBGM = Combate Genoma
   #-------------------------------
+  [JEFEUNIDAD]
+  Name = General
+  Gender = Male
+  BaseMoney = 120
+  BattleBGM = Combate jefe
+  #-------------------------------
   [MERYL]
   Name = Mujer
   Gender = Female
@@ -1034,6 +1040,15 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = UMBREON,60
   Pokemon = HERACROSS,60
   Pokemon = AEGISLASH,61
+  #-------------------------------
+  [JEFEUNIDAD,Hardwick]
+  LoseText = Imposible... Una unidad entera... vencida por un solo hombre.
+  Pokemon = MIMIKYU,64
+  Pokemon = VOLCARONA,65
+  Pokemon = KINGAMBIT,65
+  Pokemon = DRAGAPULT,65
+  Pokemon = HYDREIGON,66
+  Pokemon = TYRANITAR,67
 T
 
 # los salvajes por etapas de la historia (el autor; docs/diseno_pendiente.md, seccion 3; MGWild.stage, salvajes.rb): la etapa = los jefes
