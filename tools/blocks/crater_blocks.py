@@ -235,7 +235,7 @@ while todo:
     c = todo.pop()
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-MEWTWO = (CX, 10 + PD)
+MEWTWO = (CX, 6 + PD)                                                            # (al fondo de su roca, sobre la nieve: el autor)
 PTS = {"arrive": ARRIVE, "south": PASO, "mewtwo": MEWTWO, "grieta": [GRIETA], "items": [(14 + PD, 21 + PD), (46 + PD, 42 + PD), (40 + PD, 11 + PD)],
        "dittos": [(27 + PD, 20 + PD), (33 + PD, 18 + PD), (37 + PD, 20 + PD)],                                                              # (el corro, junto al manantial)
        "cima_entry": [min(x for x, _ in CIMA), max(x for x, _ in CIMA), min(y for _, y in F.stairs) - 1],    # (lo alto de la escalera)
