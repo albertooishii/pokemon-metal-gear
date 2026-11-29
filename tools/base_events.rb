@@ -260,7 +260,7 @@ def base_arriba_events
     say "Liquid: Gemelos, unidos por unos genes malditos: Les Enfants Terribles. A ti te dieron los dominantes del viejo; a mí, los recesivos. Yo solo existo para que tú fueras el mejor."
     say "Snake: El favorito, ¿eh?"
     say "Liquid: ¡Exacto! Y yo, lo que sobró. ¿Sabes lo que es saberte un desecho desde el día en que naces?"
-    script "MGScene.send_out(40, 'Followers/MEWTWO', #{cx + 1}, #{cy + 1}, 2); Pokemon.play_cry(:MEWTWO)"; wait 20   # (lo saca: delante de el, en la
+    script "MGScene.send_out(40, 'Followers/MEWTWO_3', #{cx + 1}, #{cy + 1}, 2); Pokemon.play_cry(:MEWTWO)"; wait 20   # (lo saca acorazado: delante de el, en la
     say "Liquid: Como este Mewtwo: una copia de Mew hecha para superarlo. Igual que yo superaré a nuestro padre."                       #   cabeza de REX)
     say "Snake: ..."
     say "Liquid: Pero nuestro padre me eligió a mí."
