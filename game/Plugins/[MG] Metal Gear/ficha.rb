@@ -16,7 +16,7 @@ module MGCard
   # Pokedex; las que faltan, en sombra: acabar la historia, la Pokedex de todo lo que se puede conseguir, Mewtwo, las fotos de los 42
   # fantasmas y las VR Missions
   GHOSTS = 20                                                          # (los de MGS1 que se quedan: tools/fantasmas.rb)
-  GIFTS = %i[RIOLU LARVITAR LITWICK INTELEON MEW MEWTWO PHIONE MISSINGNO]       # (lo que no sale salvaje: los iniciales y los regalos, tools/intro.rb,
+  GIFTS = %i[RIOLU LARVITAR LITWICK INTELEON MEW MEWTWO PHIONE]       # (lo que no sale salvaje: los iniciales y los regalos, tools/intro.rb,
   #                                                                       campo_events.rb, rex.rb, vr.rb; y los de la tienda de Otacon y los
   #                                                                       fosiles, de sus listas: MGVR::SHOP, MGFossil)
   STARS = [-> { $game_switches[MGEscape::SW_CLEARED] }, -> { dex_complete? }, -> { $game_switches[273] },   # (273: Mewtwo capturado)

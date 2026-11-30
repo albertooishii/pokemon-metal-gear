@@ -1,0 +1,112 @@
+#===============================================================================
+# El sujeto 000 (posjuego, las VR Missions: el autor). Superadas las VR, al recoger el huevo de Phione en el mostrador, Otacon avisa: el
+# simulador ha registrado algo sin nombre ni numero en la sala de combate. Al llegar a ella, la sala se corrompe (sus baldosas, desordenadas,
+# solo mientras dura: el mapa no cambia) y la pantalla se desgarra; Otacon cuenta por el codec lo de los huecos de los Pokemon borrados y Mew
+# (el 15 en hexadecimal) y Missingno baja por el haz de la plataforma del rival (su sprite lo pone el autor: Graphics/Pokemon/...).
+# No se puede atrapar de verdad (el autor): si se le captura, la pantalla falla, el objeto 6 de la mochila sube 128 sin que nadie diga nada,
+# Missingno se borra (del equipo o de la caja; en la Pokedex, solo visto), se guarda la partida sin preguntar y el juego se reinicia solo.
+# Vencido o huido, se desvanece y vuelve la proxima vez que se entre en la sala.
+#===============================================================================
+module MGMissingno
+  SP, LEVEL = :MISSINGNO, 50
+  FREQ = "141.12"                                                       # (Otacon)
+  WARN = ["Otacon: Snake, ¿me recibes? El simulador acaba de registrar algo que no debería estar ahí. Una entidad sin nombre y sin número.",
+          "Snake: ¿Un error del programa?",
+          "Otacon: Eso pensé al principio. Pero se mueve... y está en la sala de combate."]
+  ROOM = ["Otacon: Monté las VR con los datos de los servidores de ArmsTech. Y dentro venía algo más: una lista de especies con huecos. Números sin nadie detrás.",
+          "Otacon: Cuando se hizo este mundo, hubo Pokémon que se borraron antes de que nadie llegara a verlos. Se llevaron sus datos, pero sus huecos se quedaron.",
+          "Otacon: Y en uno de ellos, el 15... el 15 en hexadecimal, alguien metió a última hora a un Pokémon que no estaba en ningún plan: Mew.",
+          "Snake: ¿El de los diarios del laboratorio?",
+          "Otacon: El mismo. Quizá por eso lleva dentro el ADN de todos: nació en el sitio que dejaron los demás.",
+          "Otacon: Lo que tienes delante son los restos de los que se borraron. Datos que nadie reclamó. Ten cuidado, Snake."]
+  module_function
+
+  def st = MGVR.state
+  def waiting? = !!st[:egg] && st[:m000] != :gone                       # (tras el huevo de Phione: superadas las VR; hasta capturarlo)
+
+  def warn                                                              # (en el mostrador, tras el huevo: MGVR.lobby)
+    return if !waiting? || st[:m000_warned]
+    WARN.each { |l| pbMessage(_INTL(l)) }
+    st[:m000_warned] = true
+  end
+  def here? = waiting? && st[:m000_warned]                              # (en la sala, en vez de los combates: MGVR.arena)
+
+  def encounter
+    corrupt(true); tear(1.2)
+    MGCodec.call(:otacon, FREQ); ROOM.each { |l| pbMessage(_INTL(l)) }; MGCodec.close
+    e = $game_map.events[MGVR::RIVAL]
+    if e
+      e.character_name = pbResolveBitmap("Graphics/Characters/Followers/#{SP}") ? "Followers/#{SP}" : ""
+      e.direction = 2; e.opacity = 255; e.transparent = false
+      MGVR.descend_sprite(e); tear(0.6)
+    end
+    GameData::Species.play_cry(SP) rescue nil
+    setBattleRule("canLose")
+    before = owned
+    WildBattle.start_core(Pokemon.new(SP, LEVEL))
+    return trick if owned > before                                      # (capturado: el engano)
+    e&.character_name = ""; tear(0.8)                                   # (vencido o huido: se desvanece; vuelve la proxima vez)
+    pbMessage(_INTL("Otacon: Ha desaparecido... pero no del todo. Sigue en los datos."))
+  ensure
+    corrupt(false)
+  end
+
+  def owned = $player.party.count { |pk| pk.species == SP } + $PokemonStorage.boxes.sum { |b| b.pokemon.count { |pk| pk&.species == SP } }
+
+  def trick
+    pbBGMStop; tear(1.6)
+    six = $bag.pockets.compact.flatten(1)[5]                            # (el objeto 6 de la mochila, contando bolsillo tras bolsillo como la
+    six[1] = [six[1] + 128, Settings::BAG_MAX_PER_SLOT].min if six      #   bolsa unica de Rojo y Azul: 128 mas, sin decir nada; el autor)
+    if (i = $player.party.rindex { |pk| pk.species == SP })            # (se borra: del equipo o de la caja; en la Pokedex, solo visto)
+      $player.party.delete_at(i)
+    else
+      $PokemonStorage.boxes.each { |b| b.pokemon.each_index { |j| b.pokemon[j] = nil if b.pokemon[j]&.species == SP } }
+    end
+    $player.pokedex.instance_variable_get(:@owned)&.delete(SP)
+    $player.pokedex.refresh_accessible_dexes
+    st[:m000] = :gone; st[:open] = false
+    corrupt(false)
+    MGVR.jump(MGVR::LOBBY, *MGVR::BACK, 2)                              # (en la recepcion: al cargar, todo en su sitio)
+    tear(1.0)
+    Game.save                                                           # (sin preguntar, y se reinicia solo: el autor)
+    Graphics.freeze
+    raise Reset.new
+  end
+
+  def corrupt(on)                                                       # las baldosas de la sala, desordenadas (solo mientras dura: el mapa
+    d = $game_map.data                                                  #   del juego no cambia)
+    if on
+      return if @orig
+      @orig = Marshal.load(Marshal.dump(d))
+      r = Random.new(0x15)
+      (d.xsize * d.ysize / 4).times do
+        x1, y1, x2, y2 = r.rand(d.xsize), r.rand(d.ysize), r.rand(d.xsize), r.rand(d.ysize)
+        2.times { |z| d[x1, y1, z], d[x2, y2, z] = d[x2, y2, z], d[x1, y1, z] }
+      end
+    elsif @orig
+      d.xsize.times { |x| d.ysize.times { |y| d.zsize.times { |z| d[x, y, z] = @orig[x, y, z] } } }
+      @orig = nil
+    end
+  end
+
+  def tear(secs)                                                        # la pantalla, desgarrada: franjas que se corren a los lados
+    w, h = Graphics.width, Graphics.height
+    vp = Viewport.new(0, 0, w, h); vp.z = 99_995
+    src = Graphics.snap_to_bitmap; sp = Sprite.new(vp); sp.bitmap = Bitmap.new(w, h)
+    t0 = System.uptime
+    while System.uptime - t0 < secs
+      sp.bitmap.clear
+      y = 0
+      while y < h
+        bh = 4 + rand(28); dx = rand < 0.35 ? rand(-40..40) : 0
+        sp.bitmap.blt(dx, y, src, Rect.new(0, y, w, bh))
+        sp.bitmap.fill_rect(0, y, w, 1, Color.new(32, 224, 208, 90)) if rand < 0.15
+        y += bh
+      end
+      sp.opacity = rand < 0.1 ? 120 : 255
+      Graphics.update; Input.update
+    end
+  ensure
+    sp&.bitmap&.dispose; sp&.dispose; src&.dispose; vp&.dispose
+  end
+end

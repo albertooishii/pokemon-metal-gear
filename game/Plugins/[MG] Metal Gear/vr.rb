@@ -80,6 +80,7 @@ module MGVR
   # la recepcion: Otacon, en el mostrador, da a elegir la modalidad (y, superada la torre, el huevo y sus Pokemon por placas)
   def lobby
     give_egg if state[:cleared] && !state[:egg]
+    MGMissingno.warn                                                    # (el sujeto 000: missingno.rb)
     loop do
       opts = [_INTL("VR normal (piso {1})", state[:floor] + 1), _INTL("VR difícil")]
       opts << _INTL("Cambiar placas") if state[:cleared]
@@ -138,6 +139,7 @@ module MGVR
   # la sala de combate (su evento ARENA, al entrar): un piso tras otro hasta perder, acabar o volver a la recepcion
   def arena
     $game_self_switches[[ROOM, ARENA, "A"]] = false; $game_map.need_refresh = true
+    return (MGMissingno.encounter; back_to_lobby) if MGMissingno.here?  # (el sujeto 000, en vez de los combates: missingno.rb)
     loop do
       i = state[:floor]
       descend(i)
@@ -160,9 +162,12 @@ module MGVR
 
   def descend(i)                                                       # (baja en su plataforma por el haz, desde fuera de la pantalla)
     e = $game_map.events[RIVAL] or return
-    MGCam.look(MARK[0], MARK[1] - 4, 0.6)                               # (la camara, a Snake y al rival a la vez: la bajada se ve)
     e.character_name = floors[i][2]; e.direction = floors[i][0] == :VR_ROJO ? 8 : 2   # (Rojo, de espaldas: el autor)
     e.opacity = 255; e.transparent = false
+    descend_sprite(e)
+  end
+  def descend_sprite(e)
+    MGCam.look(MARK[0], MARK[1] - 4, 0.6)                               # (la camara, a Snake y al rival a la vez: la bajada se ve)
     h = e.screen_y + 32
     e.y_offset = -h
     pbSEPlay("Anim/PRSFX- Teleport", 70) rescue nil
