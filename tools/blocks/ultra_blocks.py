@@ -36,7 +36,7 @@ ROOMS = {
                  path=[0, 1, 2, 2, 1, 0, -1, -2, -2, -1, 0, 1, 1, 0, 0]),   # (el centro del paso en cada fila, desde arriba)
     "agua": dict(floor=("#1e2a34", "#24323c", "#2a3a44"), glow="#43765b", edge=ROCK, rim=("#8a94c8", "#5a6494"), foam=("#cfe6d6", "#a6ccb4"),
                  water=("#152c26", "#20443a", "#2d5a49", "#43765b", "#679879", "#a0c69d"), shallow=("#6fa88a", "#5e9a7c", "#548e72"),
-                 stone=("#1c2238", "#3a4262", "#566084", "#7a84aa", "#a8b0d4"), kerb=(6, 5), fall=(CX + 4, CX + 5, CX + 6),
+                 stone=("#1c2238", "#3a4262", "#566084", "#7a84aa", "#a8b0d4"), kerb=(6, 5), fall=(CX - 1, CX, CX + 1),
                  path=[0, 0, 1, 1, 1, 1, 0, 0, 0]),                  # (el paso de roca por la poza, de la fila Y0+3 a la Y0+11)
 }
 SHEET = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]   # (la hoja de cueva de Anil, a pixeles de arte)
@@ -156,7 +156,6 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
         y = Y0 + 2 + len(v["path"]) - k
         if prev is not None and prev != o: path.append((CX + o, y + 1))
         path.append((CX + o, y)); prev = o
-    path.append((CX, Y0))                                               # (y una detras del ultraente, hacia la grieta de salida, en el muro: el autor)
     kerb, kface = curb(F, v, glow_ok)
     isl = ndimage.binary_dilation(pond(F.AW, F.AH, islets, r=8), np.ones((9, 9), bool) & (np.hypot(*np.mgrid[-4:5, -4:5]) <= 4.2))   # (su casilla entera, seca)
     wet = ~(~glow_ok | F.face_mask | kerb | kface) & ~isl                 # (el agua, hasta el bordillo y, por delante, hasta el borde de la losa)
@@ -178,7 +177,8 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
     for c in path:                                                      # (las piedras se pisan: su casilla, de paso)
         stone(F, *c, rng, v); F.autos[c] = (sea, (0, 0, 0))
     POOL -= set(path)
-    FALL = ({(x, y) for x in v["fall"] for y in range(0, Y0 + 1)}       # (la que cae del vacio, a un lado del ultraente, y, por todo el
+    FALL = ({(x, y) for x in v["fall"] for y in range(0, Y0 + 1)}       # (la que cae del vacio detras del ultraente (en ella se abre la grieta de
+    #                                                                     salida: el autor) y, por todo el
             | {(x, y) for x in range(X0, X0 + RW) for y in range(Y0 + RH - 1, H)})   # borde de delante, la poza que rebosa y cae al vacio: el autor)
     F.autos_top = {c: (fall, (15, 0, 0)) for c in FALL}
     F.blocked |= POOL | FALL
@@ -234,17 +234,17 @@ def build(name, v):
     DECO[name](F, v, ~valley, yy, xx)
     walk = {(x, y) for x in range(X0, X0 + RW) for y in range(Y0, Y0 + RH)} - F.blocked - {UB}
     F.blocked |= {(x, y) for x in range(W) for y in range(H)} - walk - {UB}
-    seen, todo = set(), [ARRIVE]                                        # (se llega a todo: al ultraente y a la grieta de vuelta, tambien por
-    while todo:                                                         #   detras de el, una vez se ha ido)
+    seen, todo = set(), [ARRIVE]                                        # (se llega a todo: al ultraente y a la grieta de vuelta)
+    while todo:
         c = todo.pop()
-        if c in seen or (c not in walk and c != UB): continue
+        if c in seen or c not in walk: continue
         seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
     assert (UB[0], UB[1] + 1) in seen and walk <= seen, "hay casillas sueltas"
     assert all(X0 >= 8 and X0 + RW <= W - 8 for _ in [0]) and Y0 >= 6 and Y0 + RH <= H - 6, "lo que se pisa llega al margen"
     n = F.save(f"ultra_{name}", f"Ultra Space {name.capitalize()}", walk)
     if getattr(F, "join", None):                                        # (la poza, sin borde bajo la cascada: blocks_map.rb)
         j = json.load(open(OUT + f"ultra_{name}_blocks.json")); j["autotile_join"] = F.join; json.dump(j, open(OUT + f"ultra_{name}_blocks.json", "w"))
-    json.dump({"ub": UB, "arrive": ARRIVE, **({"exit": (CX, Y0 - 1)} if v.get("kerb") else {})}, open(OUT + f"ultra_{name}_points.json", "w"))
+    json.dump({"ub": UB, "arrive": ARRIVE, }, open(OUT + f"ultra_{name}_points.json", "w"))
     g = Image.fromarray(F.G).convert("RGBA")
     for im in getattr(F, "preview_under", []): g.alpha_composite(im.resize((F.AW, F.AH), Image.NEAREST) if im.size != (F.AW, F.AH) else im)
     for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
