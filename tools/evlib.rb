@@ -227,3 +227,11 @@ def buried_item(id, x, y, item, qty = 1)
   event(id, "Objeto enterrado", x, y, [page(graphic: "Object ball buried", through: true, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } }),
                                        page(self_sw: "A")])
 end
+
+# objeto en el suelo, en su Poke Ball (las MT, en la dorada: Characters/Object ball tm, de tools/item_icons.py); con switch,
+# no aparece hasta que se enciende; after: lo que pasa al cogerlo (comandos de evento)
+def item_ball(id, x, y, item, qty = 1, switch: nil, after: nil)
+  g = item.start_with?(":TM") && File.exist?("game/Graphics/Characters/Object ball tm.png") ? "Object ball tm" : "Object ball"
+  ball = page(graphic: g, switch: switch, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true; instance_exec(&after) if after } })
+  event(id, "Item", x, y, (switch ? [page(through: true)] : []) + [ball, page(self_sw: "A")])
+end
