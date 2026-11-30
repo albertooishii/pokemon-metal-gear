@@ -85,7 +85,7 @@ module MGVR
     return pbMessage(_INTL("Una camilla con un casco de realidad virtual. Mejor hablar antes con Otacon.")) if !$game_self_switches[[LAB, OTACON_EV, "A"]]
     return if !pbConfirmMessage(_INTL("¿Te tumbas en la camilla y entras en el simulador?"))
     state[:open] = false
-    lie_down
+    lie_down(hop: true)                                                 # (de un salto, como al subir al trineo: el autor)
     pbMessage(_INTL("Otacon: Ponte las gafas... Conectando."))
     at = [@lying[0].x, @lying[0].y]
     morph(*@lying_at, LOBBY, *ARRIVE, 2) { get_up(false); aim_player(*at) }   # (en la recepcion, de pie en su plataforma, en el mismo
@@ -116,15 +116,29 @@ module MGVR
   # almohada ya no estan (camilla_vr_ocupada); mientras, Snake (el de verdad) no se ve
   BED_H, VISOR = 104, [14, 22]                                          # (la camilla: su alto en px; las gafas, en su fotograma de 64x64: todo en
   #                                                                       px pares, los de un pixel de arte, a la rejilla de la camilla y de Snake)
-  def lie_down
+  # hop: sube de un salto desde donde esta, en arco (como al trineo: MGSled::HOP y HOP_ARC); si no, aparece ya tumbado (al volver de la VR)
+  def lie_down(hop: false)
     get_up(false)
     e = $game_map.events[BED_EV] or return
-    e.character_name = "camilla_vr_ocupada"
     sx = e.screen_x; top = e.screen_y - BED_H                           # (la camilla en pantalla, con su offset)
-    src = RPG::Cache.character($game_player.character_name, 0); fw, fh = src.width / 4, src.height / 4
+    p = $game_player; src = RPG::Cache.character(p.character_name, 0); fw, fh = src.width / 4, src.height / 4
     vp = Spriteset_Map.viewport
-    snake = Sprite.new(vp); snake.bitmap = src; snake.src_rect.set(0, 0, fw, fh)   # (de frente, quieto)
-    snake.x = sx - (fw / 2); snake.y = top + 4; snake.z = 2000           # (lo alto de su cabeza, en la almohada)
+    snake = Sprite.new(vp); snake.bitmap = src; snake.z = 2000
+    tx, ty = sx - (fw / 2), top + 4                                     # (lo alto de su cabeza, en la almohada)
+    if hop
+      fx, fy = p.screen_x - (fw / 2), p.screen_y - fh; row = { 2 => 0, 4 => 1, 6 => 2, 8 => 3 }[p.direction]
+      snake.src_rect.set(fw, row * fh, fw, fh); snake.x, snake.y = fx, fy; p.transparent = true
+      pbSEPlay("Player jump"); t0 = System.uptime
+      loop do
+        k = [(System.uptime - t0) / MGSled::HOP, 1.0].min
+        snake.x = (fx + ((tx - fx) * k)).round; snake.y = (fy + ((ty - fy) * k) - (MGSled::HOP_ARC * 4 * k * (1 - k))).round
+        Graphics.update; Input.update; pbUpdateSceneMap
+        break if k >= 1
+      end
+      pbSEPlay("Player fall")
+    end
+    e.character_name = "camilla_vr_ocupada"
+    snake.src_rect.set(0, 0, fw, fh); snake.x, snake.y = tx, ty         # (de frente, quieto)
     visor = Sprite.new(vp); visor.bitmap = RPG::Cache.picture("visor_vr"); visor.z = 2002
     visor.x = snake.x + VISOR[0]; visor.y = snake.y + VISOR[1]
     cable = Sprite.new(vp); cable.bitmap = Bitmap.new(4, [visor.y - top, 2].max); cable.z = 2001   # (el cable, de la cabecera a las gafas,
