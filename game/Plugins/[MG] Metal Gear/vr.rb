@@ -107,7 +107,8 @@ module MGVR
   # Snake, tumbado boca arriba en la camilla: su grafico de ahora, de frente (el de siempre, mirando hacia arriba), entero encima de ella,
   # con la cabeza en la almohada, y las gafas de la VR solo sobre sus ojos (el autor: Pictures/visor_vr, tools/camilla_vr.py); en la
   # almohada ya no estan (camilla_vr_ocupada); mientras, Snake (el de verdad) no se ve
-  BED_H, VISOR = 104, [14, 21]                                          # (la camilla: su alto en px; las gafas, en su fotograma de 64x64)
+  BED_H, VISOR = 104, [14, 22]                                          # (la camilla: su alto en px; las gafas, en su fotograma de 64x64: todo en
+  #                                                                       px pares, los de un pixel de arte, a la rejilla de la camilla y de Snake)
   def lie_down
     get_up(false)
     e = $game_map.events[BED_EV] or return
@@ -117,15 +118,19 @@ module MGVR
     vp = Spriteset_Map.viewport
     snake = Sprite.new(vp); snake.bitmap = src; snake.src_rect.set(0, 0, fw, fh)   # (de frente, quieto)
     snake.x = sx - (fw / 2); snake.y = top + 4; snake.z = 2000           # (lo alto de su cabeza, en la almohada)
-    visor = Sprite.new(vp); visor.bitmap = RPG::Cache.picture("visor_vr"); visor.z = 2001
+    visor = Sprite.new(vp); visor.bitmap = RPG::Cache.picture("visor_vr"); visor.z = 2002
     visor.x = snake.x + VISOR[0]; visor.y = snake.y + VISOR[1]
-    @lying = [snake, visor]; @lying_at = [sx, top + 40]; @lying_bed = e
+    cable = Sprite.new(vp); cable.bitmap = Bitmap.new(4, [visor.y - top, 2].max); cable.z = 2001   # (el cable, de la cabecera a las gafas,
+    cable.bitmap.fill_rect(0, 0, 2, cable.bitmap.height, Color.new(40, 52, 52))                      #   encima de Snake, centrado)
+    cable.bitmap.fill_rect(2, 0, 2, cable.bitmap.height, Color.new(36, 128, 122))
+    cable.x = sx - 2; cable.y = top
+    @lying = [snake, visor, cable]; @lying_at = [sx, top + 40]; @lying_bed = e
     $game_player.transparent = true
     MGLab.pause(0.4)
   end
   def get_up(wait = true)
     MGLab.pause(0.5) if wait && @lying
-    (@lying || []).each(&:dispose); @lying = nil
+    (@lying || []).each { |sp| sp.bitmap.dispose if sp.bitmap.width == 4; sp.dispose }; @lying = nil
     @lying_bed.character_name = "camilla_vr" if @lying_bed && !@lying_bed.instance_variable_get(:@erased); @lying_bed = nil
     $game_player.transparent = false
   end

@@ -34,15 +34,17 @@ def visor(k=0):                                                       # las gafa
     return im
 
 
-def cot_vr(k=0, helmet=True):                                         # (sin las gafas: con Snake tumbado, que las lleva puestas; el cable, hasta el)
+def cot_vr(k=0, helmet=True):                                         # (sin las gafas ni su cable: con Snake tumbado, que las lleva puestas; el
+  #                                                                       cable va entonces con ellas, encima de el: vr.rb)
     F = Floor(4, 5); F.cot(1, 1, w=W_T, h=H_T)
     a = np.asarray(F.obj).copy()[CROP[1]:CROP[3], CROP[0]:CROP[2]]
     hx = lambda c: tuple(int(c.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
     for o, n in zip(OLIVE, TEAL): a[(a[..., :3] == hx(o)).all(2)] = hx(n) + (255,)
     im = Image.fromarray(a); d = ImageDraw.Draw(im)
     cx = im.width // 2                                                # (en medio de la almohada)
-    d.line((cx, 5, cx, 0), fill=C["dark"]); d.line((cx + 1, 5, cx + 1, 0), fill=C["teal_d"])   # (el cable, a las consolas)
-    if helmet: im.alpha_composite(visor(k), (cx - 9, 5))
+    if not helmet: return im
+    d.line((cx - 1, 5, cx - 1, 0), fill=C["dark"]); d.line((cx, 5, cx, 0), fill=C["teal_d"])   # (el cable, a las consolas: centrado)
+    im.alpha_composite(visor(k), (cx - 9, 5))
     return im
 
 
