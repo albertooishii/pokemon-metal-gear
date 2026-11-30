@@ -49,9 +49,10 @@ module MGUltra
     return open_exit(e) if !sp || caught?(sp)
     e.character_name = "Followers/#{sp}"; e.direction = 2; e.instance_variable_set(:@step_anime, true); e.y_offset = 0
   end
-  EXIT_UP = 82                                                          # (la salida, con el pie en el borde de arriba de la losa: el autor)
+  EXIT_UP = Hash.new(82).merge(155 => 30)                               # (la salida, con el pie en el borde de arriba de la losa: el autor; en la de
+  #                                                                       agua, en el borde de arriba del islote, ante la cascada: se ve la salida)
   def open_exit(e)                                                      # la grieta de salida, en el sitio del ultraente (en la de agua, sobre la
-    e.character_name = EXIT; e.direction = 2; e.instance_variable_set(:@step_anime, true); e.y_offset = -EXIT_UP   #   cascada de detras)
+    e.character_name = EXIT; e.direction = 2; e.instance_variable_set(:@step_anime, true); e.y_offset = -EXIT_UP[$game_map.map_id]   #   cascada de detras)
   end
 
   def owned(sp)                                                         # (cuantos de esa especie tiene Snake: el equipo y las cajas)

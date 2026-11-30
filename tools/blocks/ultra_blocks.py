@@ -197,6 +197,8 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
     y0 = (Y0 + RH + 3) * A                                              # (la caida de delante, que se pierde en la oscuridad del vacio, a escalones)
     for k, al in enumerate((60, 110, 160, 200, 230)):
         F.R(X0 * A, y0 + k * 6, (X0 + RW) * A, y0 + (k + 1) * 6 if k < 4 else F.AH, (*hexc("#070a1c"), al))
+    side = F.face_mask & ((xx < X0 * A + 8) | (xx >= (X0 + RW) * A - 8))   # (a los lados de la cascada grande, nada de la cara de la losa: el
+    F.G[side] = hexc("#070a1c")                                         #   bordillo acaba donde empieza la cascada: el autor)
     def lay(name, cells, join=()):                                     # (para la vista previa: su primer fotograma, como el autotile de RMXP)
         fr = np.array(Image.open(OUT + name + ".png").convert("RGBA"))[::2, ::2][:, :48]
         cs = {(x + 1, y + 1) for x, y in cells | set(join)}              # (fuera del mapa sigue, como en el juego: blocks_map.rb)
