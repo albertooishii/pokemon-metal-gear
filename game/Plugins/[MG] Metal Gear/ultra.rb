@@ -2,14 +2,15 @@
 # Los ultraentes (posjuego: el autor). Al acabar el juego se abren grietas al ultraespacio en los escenarios que les pegan (tools/grietas.rb;
 # su dibujo, tools/grieta_ultra.py): con el boton A, se entra a una sala del ultraespacio (tools/ultra.rb, tools/blocks/ultra_blocks.py), una
 # losa flotando en el vacio con el ultraente al fondo. Se le habla y empieza el combate (nivel LEVEL); capturado, su grieta se cierra. Si se le
-# vence o se huye, se desvanece hasta la proxima vez que se entre. Se vuelve por la grieta de abajo, al sitio de donde se vino.
+# vence o se huye, se desvanece hasta la proxima vez que se entre. Tras el combate (vencido, huido o capturado), en su sitio se abre la
+# grieta de salida (el autor), que devuelve al sitio de donde se vino.
 #===============================================================================
 module MGUltra
   ROOMS = { cristales: 153 }                                            # (tools/ultra.rb; las demas salas, por hacer)
   BEASTS = { XURKITREE: :cristales, PHEROMOSA: :cristales, BUZZWOLE: :roca, CELESTEELA: :roca, STAKATAKA: :roca, BLACEPHALON: :roca,
              GUZZLORD: :agua, KARTANA: :natural, NIHILEGO: :veneno, POIPOLE: :veneno }
   LEVEL = 60
-  UB_EV, ARRIVE = 1, [16, 19]                                           # (en todas las salas: el ultraente, evento 1; donde aparece Snake)
+  UB_EV, ARRIVE, EXIT = 1, [16, 19], "grieta_ultra"                     # (en todas las salas: el ultraente, evento 1; donde aparece Snake)
   module_function
 
   def st = ($PokemonGlobal.mg_ultra ||= { caught: [] })
@@ -22,6 +23,7 @@ module MGUltra
     go(room, *ARRIVE, 8)
   end
 
+  def use = $game_map.events[UB_EV].character_name == EXIT ? leave : fight   # (el evento 1: el ultraente o, despues, la salida)
   def leave
     return if !pbConfirmMessage(_INTL("¿Volver por la grieta?"))
     go(*st[:back])
@@ -44,8 +46,11 @@ module MGUltra
   def setup                                                             # el ultraente al fondo (si aun no se le ha capturado)
     e = $game_map.events[UB_EV] or return
     sp = st[:beast]
-    return e.character_name = "" if !sp || caught?(sp)
+    return open_exit(e) if !sp || caught?(sp)
     e.character_name = "Followers/#{sp}"; e.direction = 2; e.instance_variable_set(:@step_anime, true)
+  end
+  def open_exit(e)                                                      # la grieta de salida, en el sitio del ultraente
+    e.character_name = EXIT; e.direction = 2; e.instance_variable_set(:@step_anime, true)
   end
 
   def owned(sp)                                                         # (cuantos de esa especie tiene Snake: el equipo y las cajas)
@@ -54,16 +59,17 @@ module MGUltra
 
   def fight
     sp = st[:beast]; e = $game_map.events[UB_EV]
-    return if !sp || e.character_name == ""
+    return if !sp
     GameData::Species.play_cry(sp)
     pbMessage(_INTL("¡El {1} se lanza contra Snake!", GameData::Species.get(sp).name))
     before = owned(sp)
     WildBattle.start(sp, LEVEL)
-    e.character_name = ""                                               # (capturado, vencido o huido: ya no esta)
+    pbSEPlay("Anim/PRSFX- Teleport", 70); $game_screen.start_flash(Color.new(150, 120, 255, 140), 12)
+    open_exit(e)                                                        # (capturado, vencido o huido: ya no esta; se abre la salida)
     return if owned(sp) <= before
     st[:caught] << sp
     $game_self_switches[[*st[:origin], "A"]] = true                     # (su grieta, cerrada)
-    pbMessage(_INTL("El ultraespacio empieza a temblar... La grieta se va a cerrar en cuanto salgas."))
+    pbMessage(_INTL("El ultraespacio empieza a temblar... La grieta por la que entraste se cerrará en cuanto salgas."))
   end
 end
 
