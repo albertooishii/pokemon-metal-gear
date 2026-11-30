@@ -573,7 +573,23 @@ module MGPause
       otacon: ["Parece que has cambiado bien la forma. La última va en la terminal de la derecha de la Sala de Control.",
                "Pero cuidado: si estás mucho tiempo en un sitio frío, volverá a su forma original. Date prisa."],
       campbell: ["Bien. La llave ha cambiado de forma. ¡Vaya rápido a la Sala de Control, Snake!"] }]]
-  STORY_CALLS = REX_CALLS + PAL_CALLS + MOAT_KEY_CALLS + LAB_SECRETO_CALLS + NAOMI_CALLS + RAVEN_CALLS + HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
+  # el posjuego (tras los creditos: no al repetir el final, que lo apaga hasta ellos): lo de cada uno ya con la mision acabada, no lo de la
+  # huida (el autor). Otacon, hasta ir a su laboratorio, te llama alli; despues, la VR. Meryl, en el final de Otacon, no contesta
+  POST = { campbell: [["La misión ha terminado, Snake. Si quiere echar un vistazo a la isla Akun, pida que le recojan: el globo le dejará en la costa."],
+                      ["Cuando quiera ir a otra zona, elija «Pedir recogida». Le dejaremos en cualquier sitio por el que ya haya pasado."]],
+           otacon: [["Cuando quieras, túmbate en la camilla de mi laboratorio y entra en las VR Missions."],
+                    ["En el simulador no te curo entre combates, Snake: lleva la mochila bien surtida."]],
+           meiling: ["Snake, ¡cuánto tiempo! Aquí sigo, por si quieres guardar la partida."],
+           nastasha: ["Se acabó, Snake. Ahora te toca vivir. Y si vas a esa isla volcánica, ten cuidado: lo que no se conoce, no se subestima."],
+           naomi: ["Snake... Gracias por lo de mi hermano. Y recuerda lo que te dije: vive."],
+           meryl: ["¿Ya me echas de menos, Dave?"],
+           miller: NO_ANSWER }
+  POST_CALLS = [
+    [-> { $game_switches[MGEscape::SW_CLEARED] && $game_switches[198] }, { meryl: ["Snake: <fs=21>...Meryl.</fs>"] }],   # (198: el final de Otacon)
+    [-> { $game_switches[MGEscape::SW_CLEARED] && !$game_self_switches[[96, 40, "A"]] }, POST.merge(   # (aun sin ir a su laboratorio:
+      otacon: ["Estoy en mi laboratorio, en el B2 del almacén. Pide que te recojan y vente: tengo algo que enseñarte."])],   #   tools/lab_events.rb)
+    [-> { $game_switches[MGEscape::SW_CLEARED] }, POST]]
+  STORY_CALLS = POST_CALLS + REX_CALLS + PAL_CALLS + MOAT_KEY_CALLS + LAB_SECRETO_CALLS + NAOMI_CALLS + RAVEN_CALLS + HORNO_CALLS + MONTA_CALLS + CAMPO_CALLS + TOWER_CALLS + [
     [-> { $game_switches[202] && !MGGear.taken? && $game_switches[208] }, {   # tras la fuga con el Ketchup (capturas del autor,
       otacon: ["Descubriste lo que yo estaba pensando, ¿eh?", "No puedo creer que haya funcionado."] }],   #   referencias/codec_llamadas/tras_fuga/)
     [-> { $game_switches[202] && MGGear.taken? && $game_self_switches[[100, 32, "D"]] && $game_map.map_id == 100 && MGCell.in_cell? }, {   # la celda, abierta por el Ninja
