@@ -1559,24 +1559,31 @@ module MGFulton
     return land if @land
     explain if $game_switches[MGEscape::SW_CLEARED] && !$PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?
     give_outfits if $game_switches[MGEscape::SW_CLEARED] && $PokemonGlobal.mg_fulton_told && !$bag.has?(:OUTFITBAG) && !pbMapInterpreterRunning? && !MGCodec.busy?
-    MGAkun.update if $game_switches[MGEscape::SW_CLEARED] && $PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?   # (luego,
-    #   la llamada de la isla Akun: mewtwo.rb; con el juego acabado: al repetir el final, hasta los creditos no, que si no saltaba en la huida)
   end
 
-  # la primera vez que se juega tras acabar (al cargar la partida o nada mas pasar los creditos): el Coronel llama y explica el sistema de
-  # recuperacion Fulton (el viaje rapido: «Pedir recogida» en el codec)
+  # la primera vez que se juega tras acabar (al cargar la partida o nada mas pasar los creditos, en la carpa medica del helipuerto): una
+  # sola llamada del Coronel (el autor): la isla Akun (la unidad del Presidente, a por Mewtwo), el globo de recogida para ir a ella o a
+  # cualquier zona (el viaje rapido: «Pedir recogida» en el codec), el petate y, al final, Otacon. Sin mas llamadas al cambiar de mapa: el
+  # jugador elige adonde ir primero. Al colgar, la isla sale en «Pedir recogida» (su costa cuenta como visitada para el mapa de la region)
+  AKUN = 137
   # el Petate, con los trajes de Snake (MGOutfit): al acabar la llamada del Coronel (o, si ya se oyo antes de haberlo, al volver a jugar)
   def give_outfits = pbReceiveItem(:OUTFITBAG)
   def explain
-    $PokemonGlobal.mg_fulton_told = true
+    $PokemonGlobal.mg_fulton_told = true; $PokemonGlobal.visitedMaps[AKUN] = true
     MGCodec.call(:campbell, "140.85")
     ["Campbell: Snake, ¿me recibe?", "Snake: Alto y claro, Coronel.",
-     "Campbell: La misión ha terminado, pero en Shadow Moses aún quedan Pokémon salvajes y rincones sin explorar.",
-     "Campbell: Por eso le hemos dejado activado el sistema de recuperación Fulton: un globo le iza desde el suelo y un avión le recoge en el aire.",
-     "Campbell: Cuando quiera ir a otra zona de la isla, llámeme y elija «Pedir recogida». Le dejaremos en cualquier zona por la que ya haya pasado.",
+     "Campbell: La misión ha terminado, pero tenemos noticias de las Aleutianas. Un satélite ha captado un helicóptero sin distintivos aterrizando en la isla Akun, al noreste de Shadow Moses.",
+     "Snake: ¿Akun?",
+     "Campbell: Una isla volcánica deshabitada: una costa de arena negra, bosque, fuentes termales... y un volcán dormido.",
+     "Campbell: El helicóptero es de una unidad de recuperación que responde directamente ante el Presidente.",
+     "Snake: ¿Y qué buscan allí?",
+     "Campbell: Al Pokémon de Liquid. El clon de Mew: Mewtwo. Huyó del hangar de REX y todo indica que se esconde en esa isla.",
+     "Snake: Otra arma que alguien quiere recuperar...",
+     "Campbell: Oficialmente, no sé nada de esto. Pero le hemos dejado activado el sistema de recuperación Fulton: un globo le iza desde el suelo y un avión le recoge en el aire.",
+     "Campbell: Llámeme y elija «Pedir recogida»: le dejaremos en la costa de Akun o en cualquier zona de Shadow Moses por la que ya haya pasado. Aún quedan Pokémon salvajes y rincones sin explorar.",
      "Snake: ¿Un globo? Espero que aguante mi peso...",
      "Campbell: Aguanta hasta un tanque, Snake. Suerte.",
-     "Campbell: Y le hemos dejado su petate con sus trajes: póngase lo que quiera. La misión ha terminado."].each { |l| pbMessage(_INTL(l)) }
+     "Campbell: Y le hemos dejado su petate con sus trajes: póngase lo que quiera."].each { |l| pbMessage(_INTL(l)) }
     (if $game_switches[198]                                              # (y Otacon, en su laboratorio: tools/lab_events.rb, el posjuego;
        ["Campbell: Por cierto, el Dr. Emmerich ha vuelto a su laboratorio, en el B2 del almacén, a por sus cosas. Quiere hablar con usted."]   #   y se mete
      else                                                                                                                                     #   en la llamada)
