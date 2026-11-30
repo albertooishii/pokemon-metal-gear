@@ -11,7 +11,7 @@ module MGGuarida
   LEGENDS = { LUGIA: :agua, HOOH: :santuario, CELEBI: :natural, MOLTRES: :lava, ARTICUNO: :hielo, ZAPDOS: :cristales }
   ROAMERS = %i[RAIKOU ENTEI SUICUNE]                                    # (por la isla Akun: Settings::ROAMING_SPECIES, abajo)
   ISLAND = [137, 138, 139, 140, 141]                                    # (la costa, el bosque, los tuneles, las laderas y el crater)
-  LEVEL = 60
+  LEVEL = 70                                                            # (los legendarios y los perros errantes: el autor)
   BGM = "Combate legendario"                                            # (su combate, el de Mewtwo; las guaridas, sin musica: el autor)
   SW_CLEARED_GAME = 264
   LEGEND_EV, ARRIVE, EXIT = 1, [16, 19], "grieta"                       # (en todas las guaridas: el legendario, evento 1; donde aparece Snake)
