@@ -7,17 +7,19 @@ module MGVents
   EVERY = 0.25                                                            # (cada cuanto sale una bocanada, en cada zona)
   module_function
 
-  def cloud                                                               # una nube blanda a pixel x2: mas densa en el centro, en 3 tonos
-    return @cloud if @cloud && !@cloud.disposed?
-    @cloud = Bitmap.new(28, 18)
+  def cloud(tint = nil)                                                   # una nube blanda a pixel x2: mas densa en el centro, en 3 tonos (tint: su
+    r, g, b = tint || [236, 240, 240]                                     #   color, [r, g, b]; sin el, blanca: el vaho de las termas y del crater)
+    c = (@clouds ||= {})[[r, g, b]]
+    return c if c && !c.disposed?
+    c = @clouds[[r, g, b]] = Bitmap.new(28, 18)
     (0...14).each do |i|
       (0...9).each do |j|
         d = (((i - 6.5) / 7.0)**2) + (((j - 4.5) / 4.5)**2)
         next if d >= 1
-        @cloud.fill_rect(i * 2, j * 2, 2, 2, Color.new(236, 240, 240, d < 0.3 ? 150 : d < 0.65 ? 100 : 50))
+        c.fill_rect(i * 2, j * 2, 2, 2, Color.new(r, g, b, d < 0.3 ? 150 : d < 0.65 ? 100 : 50))
       end
     end
-    @cloud
+    c
   end
 
   def zones = ((@data ||= (load_data("Data/mg_vents.rxdata") rescue {}))[$game_map&.map_id] || [])
@@ -27,9 +29,9 @@ module MGVents
     now = System.uptime
     return if @next && now < @next
     @next = now + EVERY
-    z.each do |x, y, rx, ry|
+    z.each do |x, y, rx, ry, tint|
       a = rand * Math::PI * 2; r = Math.sqrt(rand) * 0.85
-      MGPuffs.add(x + (Math.cos(a) * rx * r), y + (Math.sin(a) * ry * r), rise: 34, life: 3.0, drift: rand(-5..5), bmp: cloud, zoom: [0.8, 1.8])
+      MGPuffs.add(x + (Math.cos(a) * rx * r), y + (Math.sin(a) * ry * r), rise: 34, life: 3.0, drift: rand(-5..5), bmp: cloud(tint), zoom: [0.8, 1.8])
     end
   end
 end

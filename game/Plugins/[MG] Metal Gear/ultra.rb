@@ -6,7 +6,7 @@
 # grieta de salida (el autor), que devuelve al sitio de donde se vino.
 #===============================================================================
 module MGUltra
-  ROOMS = { cristales: 153, roca: 154, agua: 155, natural: 156 }                                          # (tools/ultra.rb; las demas salas, por hacer)
+  ROOMS = { cristales: 153, roca: 154, agua: 155, natural: 156, veneno: 157 }                                          # (tools/ultra.rb)
   BEASTS = { XURKITREE: :cristales, PHEROMOSA: :cristales, BUZZWOLE: :roca, CELESTEELA: :roca, STAKATAKA: :roca, BLACEPHALON: :roca,
              GUZZLORD: :agua, KARTANA: :natural, NIHILEGO: :veneno, POIPOLE: :veneno }
   LEVEL = 60

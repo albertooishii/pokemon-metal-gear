@@ -12,7 +12,8 @@ GRIETAS = {
   126 => [[28, 13, :STAKATAKA]],                                     # base de REX, en el muro de franjas (sala de roca)
   115 => [[32, 5, :BLACEPHALON]],                                    # alto horno, en la pared gris lisa (sala de roca)
   83  => [[3, 38, :GUZZLORD]],                                       # conducto inundado, arriba a la izquierda, en su pared del fondo (sala de agua)
-  88  => [[6, 10, :KARTANA]]                                         # Armeria (las armas: la espada de papel), en los paneles de su pared del fondo (sala natural)
+  88  => [[6, 10, :KARTANA]],                                        # Armeria (las armas: la espada de papel), en los paneles de su pared del fondo (sala natural)
+  124 => [[21, 4, :NIHILEGO]]                                        # Pasaje subterraneo (las aguas residuales), en un panel liso de su pared del fondo (sala de veneno)
 }
 GRIETA_ID0, SW_CLEARED_GAME = 280, 264
 

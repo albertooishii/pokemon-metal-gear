@@ -10,7 +10,7 @@ centro: un evento, MGUltra de ultra.rb; vencido, huido o capturado, en su sitio 
   - agua (Guzzlord): una poza verdosa (el agua del Pasaje subterraneo) con un paso de roca que serpentea hasta el islote del ultraente, y
     detras de el una cascada que cae del vacio; el agua llega al borde de la losa y, por todo el de delante, rebosa y cae al vacio.
   - natural (Kartana): hierba alta rara de un verde palido, plantas finas y tiesas como de papel y algun arbol a los lados.
-La de veneno, por hacer. Salida en work/blocks/ultra_<sala>_* y work/capturas/ultra_<sala>.png.
+  - veneno (Nihilego, Poipole): charcos de lodo morado que burbujean, hierba alta en violetas enfermizos y fumarolas de vapor toxico. Salida en work/blocks/ultra_<sala>_* y work/capturas/ultra_<sala>.png.
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/ultra_blocks.py [sala]"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
@@ -46,8 +46,27 @@ ROOMS = {
                     plants=[("mediano", 11, 7), ("pequeno", 17, 10), ("mediano", 21, 8), ("pequeno", 16, 14), ("mediano", 12, 19), ("pequeno", 10, 16),
                             ("mediano", 21, 19), ("pequeno", 19, 6)],
                     trees=[(X0, Y0 + 1), (X0, Y0 + 6), (X0 + RW - 2, Y0 + 2), (X0 + RW - 2, Y0 + 9), (X0, Y0 + 12)]),
+    "veneno": dict(floor=("#2a2434", "#30293c", "#372f44"), edge=ROCK, rim=("#8a94c8", "#5a6494"),
+                   mud=("#180c22", "#261632", "#382048", "#4e2e62", "#684480", "#8a64a2"), shallow=("#7a5096", "#6c4688", "#5e3c7a"),
+                   foam=("#d8c4e8", "#b89ccc"),
+                   puddles=[(11.0, 9.0, 2.1, 1.5), (21.6, 9.2, 1.8, 1.6), (12.0, 15.2, 1.6, 1.3), (22.2, 16.1, 2.1, 1.3), (17.8, 12.2, 1.5, 1.2)],
+                   glow="#7a4a9a",
+                   grass=("#1a1222", "#34223f", "#503860", "#705880", "#947ea2"),
+                   grass_ovals=[(15.2, 8.9, 2.7, 2.1), (10.6, 12.6, 2.0, 2.4), (20.2, 13.8, 2.5, 2.2), (15.4, 17.6, 3.6, 2.1)],
+                   fumaroles=[(12, 11), (19, 8), (22, 18)],
+                   vapor=[214, 190, 236], bubbles=[176, 132, 206]),
 }
 SHEET = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]   # (la hoja de cueva de Anil, a pixeles de arte)
+
+
+def lay(F, name, cells, join=()):                                     # (para la vista previa: un autotile en su primer fotograma, como en RMXP;
+    from foso_metal import compose                                     #   fuera del mapa sigue, como en el juego: blocks_map.rb)
+    fr = np.array(Image.open(OUT + name + ".png").convert("RGBA"))[::2, ::2][:, :48]
+    cs = {(x + 1, y + 1) for x, y in cells | set(join)}
+    cs |= {(x + dx, y + dy) for x, y in cs for dx in (-1, 0, 1) for dy in (-1, 0, 1) if not (1 <= x + dx <= W and 1 <= y + dy <= H)}
+    img = compose(cs, fr, W + 2, H + 2)[A:-A, A:-A].copy()
+    for x, y in join: img[y * A:(y + 1) * A, x * A:(x + 1) * A] = 0
+    return Image.fromarray(img)
 
 
 def tint(a, stops, m):                                                 # los pixeles m de a (RGBA, float), por su luz, a los colores stops
@@ -223,35 +242,34 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
     side = (F.face_mask | (yy >= ftop)) & ((xx < X0 * A + 8) | (xx >= (X0 + RW) * A - 8)) & ~kerb & ~kface   # (a los lados de la cascada grande,
     F.G[side] = hexc("#070a1c")                                         #   bordillo acaba donde empieza la cascada: el autor; en la fila del borde,
     o = np.array(F.obj); o[side & (yy < (Y0 + RH) * A)] = (*hexc("#070a1c"), 255); F.obj.paste(Image.fromarray(o))   # tapando el agua de debajo)
-    def lay(name, cells, join=()):                                     # (para la vista previa: su primer fotograma, como el autotile de RMXP)
-        fr = np.array(Image.open(OUT + name + ".png").convert("RGBA"))[::2, ::2][:, :48]
-        cs = {(x + 1, y + 1) for x, y in cells | set(join)}              # (fuera del mapa sigue, como en el juego: blocks_map.rb)
-        cs |= {(x + dx, y + dy) for x, y in cs for dx in (-1, 0, 1) for dy in (-1, 0, 1) if not (1 <= x + dx <= W and 1 <= y + dy <= H)}
-        img = compose(cs, fr, W + 2, H + 2)[A:-A, A:-A].copy()
-        for x, y in join: img[y * A:(y + 1) * A, x * A:(x + 1) * A] = 0
-        return Image.fromarray(img)
-    F.preview_under = [lay(sea, POOL | set(path), FALL - POOL), lay(fall, FALL)]
+    F.preview_under = [lay(F, sea, POOL | set(path), FALL - POOL), lay(F, fall, FALL)]
 
 
-def wilds(F, v, glow_ok, yy, xx):                                     # la sala natural: hierba alta rara, de un verde palido (la del kit de B/N,
-    from nieve import tall_grass                                       #   recoloreada; se pisa), plantas finas y tiesas como de papel (los cristales
-    from bosque import trees, lawn                                     #   de la hoja de Anil, en blanco papel; no se pisan) y algun arbol a los lados
-    fl = glow_ok & np.isin(F.G.astype(np.int32) @ [65536, 256, 1], [int(c.lstrip("#"), 16) for c in v["floor"]])   # (el suelo, no su
-    F.G[fl] = F.tiled(lawn(muted=True))[fl]                             #   canto ni su cara: el cesped de los demas mapas, el de la isla Akun: el autor)
-    st = np.array([hexc(c) for c in v["grass"]], float)                 #   (los del bosque de la isla Akun)
-    def paper_green(a):
+def tall_patches(F, v, avoid=frozenset()):                            # hierba alta (la del kit de B/N, recoloreada por su luz a v["grass"]; se pisa)
+    from nieve import tall_grass                                       #   en manchas redondeadas, algo irregulares (v["grass_ovals"]: nada de
+    st = np.array([hexc(c) for c in v["grass"]], float)                 #   rectangulos), sin las casillas avoid
+    def recolor_(a):
         L = a[..., :3] @ [0.3, 0.59, 0.11]; vis = a[..., 3] > 0; lo, hi = np.percentile(L[vis], 2), np.percentile(L[vis], 99)
         q = np.clip((L - lo) / max(1, hi - lo), 0, 1) * (len(st) - 1); i = np.minimum(q.astype(int), len(st) - 2); f = (q - i)[..., None]
         a = a.copy(); a[..., :3] = st[i] * (1 - f) + st[i + 1] * f; return a
-    grass = set()                                                       # (en manchas redondeadas, algo irregulares: nada de rectangulos)
+    grass = set()
     for k, (cx, cy, rx, ry) in enumerate(v["grass_ovals"]):
         g = np.random.default_rng(40 + k).random(2)
         grass |= {(x, y) for x in range(int(cx - rx - 2), int(cx + rx + 3)) for y in range(int(cy - ry - 2), int(cy + ry + 3))
                   if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + 0.2 * np.sin(np.arctan2(y - cy, x - cx) * 3 + g[0] * 6)}
-    grass -= {(x + i, y + j) for x, y in v["trees"] for i in (0, 1) for j in (-1, 0, 1)}
-    assert not {(x, y) for _, x, y in v["plants"]} & grass, "una planta de papel en la hierba"
-    grass = {(x, y) for x, y in grass if ((x, y - 1) in grass or (x, y + 1) in grass) and ((x - 1, y) in grass or (x + 1, y) in grass)}
-    F.grass = tall_grass(grass, "referencias/essentials_bw/repo/Graphics/Tilesets/Outdoor_summer.png", paper_green)
+    grass -= set(avoid)
+    grass = {(x, y) for x, y in grass if ((x, y - 1) in grass or (x, y + 1) in grass) and ((x - 1, y) in grass or (x + 1, y) in grass)}   # (la
+    F.grass = tall_grass(grass, "referencias/essentials_bw/repo/Graphics/Tilesets/Outdoor_summer.png", recolor_)   # hierba del kit no tiene
+    return grass                                                        #   pieza para una sola fila ni columna)
+
+
+def wilds(F, v, glow_ok, yy, xx):                                     # la sala natural: hierba alta rara, de un verde palido (la del kit de B/N,
+    #                                                                     recoloreada; se pisa), plantas finas y tiesas como de papel (los cristales
+    from bosque import trees, lawn                                     #   de la hoja de Anil, en blanco papel; no se pisan) y algun arbol a los lados
+    fl = glow_ok & np.isin(F.G.astype(np.int32) @ [65536, 256, 1], [int(c.lstrip("#"), 16) for c in v["floor"]])   # (el suelo, no su
+    F.G[fl] = F.tiled(lawn(muted=True))[fl]                             #   canto ni su cara: el cesped de los demas mapas, el de la isla Akun: el autor)
+    grass = tall_patches(F, v, {(x + i, y + j) for x, y in v["trees"] for i in (0, 1) for j in (-1, 0, 1)})   # (los arboles, los del bosque
+    assert not {(x, y) for _, x, y in v["plants"]} & grass, "una planta de papel en la hierba"   #   de la isla Akun)
     paper = bw_cave.crystals(v["paper"])
     for kind, x, yb in sorted(v["plants"], key=lambda p: p[2]):         # (de atras adelante, con su sombra)
         im = paper[kind]; F.shadow(x * A + 3, (yb + 1) * A - 4, (x + 1) * A - 3)
@@ -262,7 +280,29 @@ def wilds(F, v, glow_ok, yy, xx):                                     # la sala 
     for x, y in v["trees"]: F.high |= {(x + i, y - 1) for i in (0, 1)}  # (su copa, que sube una fila, tapa a quien pasa por detras)
 
 
-DECO = {"cristales": crystals, "roca": rocks, "agua": pool, "natural": wilds}
+def toxic(F, v, glow_ok, yy, xx):                                     # la sala de veneno: charcos de lodo morado (el agua de B/N con su orilla, en
+    from orilla import water, kit_water                                #   morados; no se pisan; burbujean: su vapor, MGVents), hierba alta en violetas
+    from nieve import fumarole                                         #   enfermizos (la de la sala natural, recoloreada; se pisa) y fumarolas de vapor
+    #                                                                     toxico (las del crater, con su vapor en violeta)
+    mud = kit_water("Sea without shore", "Ultra lodo", v["mud"])
+    wet = np.zeros((F.AH, F.AW), bool)                                  # (en manchas redondeadas, algo irregulares)
+    for k, (cx, cy, rx, ry) in enumerate(v["puddles"]):
+        ph = np.random.default_rng(50 + k).uniform(0, 6.3, 2); th = np.arctan2(yy - cy * A, xx - cx * A)
+        wet |= ((xx - cx * A) / (rx * A)) ** 2 + ((yy - cy * A) / (ry * A)) ** 2 < 1 + 0.16 * np.sin(3 * th + ph[0]) + 0.08 * np.sin(5 * th + ph[1])
+    wet &= glow_ok
+    g_ = (np.round(0.24 * np.exp(-ndimage.distance_transform_edt(~wet) / 7) * 6) / 6)[..., None] * glow_ok[..., None]   # (su brillo violeta
+    F.G[:] = (F.G * (1 - g_) + hexc(v["glow"]) * g_).astype(np.uint8)  #   en el suelo)
+    POOL = water(F, wet, F.G.copy(), autotile=mud, foam=v["foam"], shallow=v["shallow"], tag=0)
+    F.blocked |= POOL
+    F.preview_under = [lay(F, mud, POOL)]
+    for x, y in v["fumaroles"]: fumarole(F, x, y)
+    tall_patches(F, v, POOL | {(x + i, y + j) for x, y in v["fumaroles"] for i in (-1, 0, 1) for j in (-1, 0, 1)})
+    S = 2 * A                                                           # (el vapor: en px de pantalla, como fumarolas.rb)
+    F.vents = [[x * S + S // 2, y * S + 20, 8, 6, v["vapor"]] for x, y in v["fumaroles"]] + \
+              [[int(cx * S), int(cy * S), int(rx * S * 0.6), int(ry * S * 0.6), v["bubbles"]] for cx, cy, rx, ry in v["puddles"]]
+
+
+DECO = {"cristales": crystals, "roca": rocks, "agua": pool, "natural": wilds, "veneno": toxic}
 
 
 def build(name, v):
@@ -294,12 +334,12 @@ def build(name, v):
         c = todo.pop()
         if c in seen or c not in walk: continue
         seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-    assert (UB[0], UB[1] + 1) in seen and walk <= seen, "hay casillas sueltas"
+    assert (UB[0], UB[1] + 1) in seen and walk <= seen, f"hay casillas sueltas: {sorted(walk - seen)}"
     assert all(X0 >= 8 and X0 + RW <= W - 8 for _ in [0]) and Y0 >= 6 and Y0 + RH <= H - 6, "lo que se pisa llega al margen"
     n = F.save(f"ultra_{name}", f"Ultra Space {name.capitalize()}", walk)
     if getattr(F, "join", None):                                        # (la poza, sin borde bajo la cascada: blocks_map.rb)
         j = json.load(open(OUT + f"ultra_{name}_blocks.json")); j["autotile_join"] = F.join; json.dump(j, open(OUT + f"ultra_{name}_blocks.json", "w"))
-    json.dump({"ub": UB, "arrive": ARRIVE, }, open(OUT + f"ultra_{name}_points.json", "w"))
+    json.dump({"ub": UB, "arrive": ARRIVE, "vents": getattr(F, "vents", [])}, open(OUT + f"ultra_{name}_points.json", "w"))
     g = Image.fromarray(F.G).convert("RGBA")
     for im in getattr(F, "preview_under", []): g.alpha_composite(im.resize((F.AW, F.AH), Image.NEAREST) if im.size != (F.AW, F.AH) else im)
     for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))   # (la hierba alta)

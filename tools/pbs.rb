@@ -468,6 +468,11 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Outdoor = false
   ShowArea = true
   #-------------------------------
+  [157]   # Ultra Space Poison (posjuego: la sala de veneno del ultraespacio, la de Nihilego y Poipole, tools/ultra.rb)
+  Name = Ultraespacio
+  Outdoor = false
+  ShowArea = true
+  #-------------------------------
   [152]   # VR Missions Summit (posjuego: la cima de Rojo, el ultimo piso de las VR Missions, tools/cima.rb)
   Name = VR Missions
   Outdoor = false
