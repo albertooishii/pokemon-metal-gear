@@ -206,7 +206,7 @@ sh_ = VS[1584:1680, 80:128].copy()
 sat = sh_[..., :3].max(2).astype(int) - sh_[..., :3].min(2)
 yy_, xx_ = np.mgrid[0:sh_.shape[0], 0:sh_.shape[1]]
 sh_[(sat < 40) & (xx_ < 17) & (yy_ < 44), 3] = 0; sh_[(sat < 25) & (yy_ < 44) & (xx_ >= 17), 3] = 0   # (el poste y su sombra, fuera)
-roof = VS[1660:1680, 64:80]; m_ = roof[..., 3] > 0; sh_[30:50, 0:16][m_] = roof[m_]   # (la falda izquierda del tejado, que la hoja guarda
+roof = VS[1660:1680, 64:80]; m_ = roof[..., 3] > 0; sh_[28:48, 0:16][m_] = roof[m_]   # (la falda izquierda del tejado, que la hoja guarda
 #                                                                                 suelta a la izquierda de sus patas: el autor)
 sh_ = Image.fromarray(mute(sh_, 0.25, (0.95, 0.96, 0.92)))
 SX, SY = (SHRINE[0] + 1) * A - sh_.width // 2, (SHRINE[1] + 1) * A - sh_.height
