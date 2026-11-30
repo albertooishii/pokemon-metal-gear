@@ -20,7 +20,9 @@ FT, FB, GX = 14, 40, FW // 2                                           # (la raj
 def frame(k):
     rgb = np.zeros((FH, FW, 3)); a = np.zeros((FH, FW))
     yy, xx = np.mgrid[0:FH, 0:FW]
-    g = np.exp(-(((xx - GX) / 12.0) ** 2 + ((yy - FB) / 11.0) ** 2)) * (0.5 + 0.08 * np.sin(k * np.pi / 2))   # el halo, que late
+    g = np.exp(-(((xx - GX) / 9.0) ** 2 + ((yy - FB) / 10.0) ** 2)) * (0.5 + 0.08 * np.sin(k * np.pi / 2))   # el halo, que late,
+    g *= np.clip(1 - (np.abs(xx - GX + 0.5) / (FW / 2)) ** 3, 0, 1) * np.clip((FH - 1 - yy) / 4.0, 0, 1)   #   apagado antes del borde del
+    #                                                                                                       dibujo (sin recuadro)
     rgb[:] = GLOW; a[:] = g
     for Y in range(FT, FB + 1):
         u = (Y - FT) / (FB - FT); c = GX + int(2.5 * np.sin(Y / 4.0)); w = 1 + int(5 * u ** 1.5)
