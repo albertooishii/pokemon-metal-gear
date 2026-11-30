@@ -1147,12 +1147,14 @@ MG_STAGES = {
           [[40, :RATICATE], [30, :MUK], [30, :GARBODOR]]],
   87  => ["Cave,4", [[100, :ZUBAT, 8, 9]], { 1 => [[40, :WOOBAT, 8, 9]] },
           [[60, :GOLBAT], [35, :SWOOBAT], [5, :CROBAT]]],
-  91  => ["Land,21", [[25, :CUBCHOO, 14, 16], [20, :VANILLITE, 14, 16], [20, :SNEASEL, 14, 16], [15, :SNOVER, 14, 16], [10, :SWINUB, 14, 16], [10, :SNORUNT, 14, 16]],
-          { 3 => [[15, :BERGMITE, 14, 16]], 4 => [[15, :SPHEAL, 14, 16]] },
-          [[20, :BEARTIC], [20, :VANILLUXE], [20, :WEAVILE], [20, :ABOMASNOW], [15, :AVALUGG], [5, :MAMOSWINE]]],
-  89  => ["Cave,8", [[30, :MAGNEMITE, 13, 15], [25, :GEODUDE, 14, 16], [25, :KLINK, 14, 16], [20, :ARON, 14, 16]],
+  91  => ["Land,21", [[25, :CUBCHOO, 14, 16], [20, :VANILLITE, 14, 16], [20, :SNEASEL, 14, 16], [15, :SNOVER, 14, 16], [10, :SWINUB, 14, 16], [10, :SNORUNT, 14, 16],
+                      [8, :YAMASK_1, 14, 16]],                          # (Yamask de Galar: la tablilla de las ruinas del canon; Runerigus,
+          { 3 => [[15, :BERGMITE, 14, 16]], 4 => [[15, :SPHEAL, 14, 16]] },   #   pasando por aqui tras recibir dano: objetos.rb)
+          [[20, :BEARTIC], [20, :VANILLUXE], [20, :WEAVILE], [20, :ABOMASNOW], [15, :AVALUGG], [5, :MAMOSWINE], [8, :RUNERIGUS]]],
+  89  => ["Cave,8", [[30, :MAGNEMITE, 13, 15], [25, :GEODUDE, 14, 16], [25, :KLINK, 14, 16], [20, :ARON, 14, 16],
+                     [10, :MEOWTH_2, 13, 15]],                          # (Meowth de Galar, de acero, en la armeria; el normal, en el conducto)
           { 3 => [[20, :BRONZOR, 14, 16]], 4 => [[5, :PORYGON, 16, 16]] },
-          [[20, :MAGNEZONE], [20, :GOLEM], [20, :KLINKLANG], [15, :AGGRON], [15, :BRONZONG], [10, :PORYGON2]]],
+          [[20, :MAGNEZONE], [20, :GOLEM], [20, :KLINKLANG], [15, :AGGRON], [15, :BRONZONG], [10, :PORYGON2], [10, :PERRSERKER]]],
   98  => ["Cave,6", [[30, :ZUBAT, 22, 24], [25, :POOCHYENA, 22, 24], [20, :WOOBAT, 22, 24], [20, :ROGGENROLA, 22, 25], [5, :ROCKRUFF, 23, 25]],
           { 5 => [[15, :SNORUNT, 22, 24]], 6 => [[15, :GOLBAT, 24, 25]] },
           [[25, :MIGHTYENA], [20, :GIGALITH], [20, :SWOOBAT], [15, :LYCANROC], [15, :FROSLASS], [5, :CROBAT]]],
@@ -1166,9 +1168,10 @@ MG_STAGES = {
   115 => ["Cave,8", [[30, :CARKOL, 35, 37], [25, :SLUGMA, 35, 37], [20, :TORKOAL, 35, 37], [15, :NUMEL, 35, 37], [5, :MAGCARGO, 38, 38], [5, :MAGMAR, 38, 38]],
           { 8 => [[15, :LITWICK, 35, 37]] },
           [[25, :COALOSSAL], [25, :CAMERUPT], [25, :MAGMORTAR], [25, :CHANDELURE]]],
-  124 => ["Cave,8", [[25, :MUK, 39, 41], [25, :GARBODOR, 39, 41], [20, :WEEZING, 39, 41], [15, :TOXICROAK, 39, 41], [10, :SWALOT, 39, 41], [5, :TOXAPEX, 41, 41]],
-          { 9 => [[15, :GRIMER, 39, 41]] },
-          [[25, :MUK], [20, :GARBODOR], [15, :WEEZING], [15, :TOXICROAK], [15, :SWALOT], [10, :TOXAPEX]]],
+  124 => ["Cave,8", [[25, :MUK, 39, 41], [25, :GARBODOR, 39, 41], [20, :WEEZING, 39, 41], [15, :TOXICROAK, 39, 41], [10, :SWALOT, 39, 41], [5, :TOXAPEX, 41, 41],
+                      [10, :CORSOLA_1, 39, 41]],                        # (Corsola de Galar, el coral muerto, junto al rio contaminado; el
+          { 9 => [[15, :GRIMER, 39, 41]] },                             #   normal, en la costa de la isla Akun)
+          [[25, :MUK], [20, :GARBODOR], [15, :WEEZING], [15, :TOXICROAK], [15, :SWALOT], [10, :TOXAPEX], [10, :CURSOLA]]],
   126 => ["Cave,8", [[25, :MUK, 40, 42], [25, :GARBODOR, 40, 42], [20, :WEEZING, 40, 42], [15, :TOXICROAK, 40, 42], [10, :SWALOT, 40, 42], [5, :TOXAPEX, 42, 42]],
           { 9 => [[15, :GRIMER, 40, 42]] },
           [[25, :MUK], [20, :GARBODOR], [15, :WEEZING], [15, :TOXICROAK], [15, :SWALOT], [10, :TOXAPEX]]],

@@ -634,6 +634,15 @@ class PokemonBag_Scene
   end
 end
 
+# Yamask de Galar (salvaje en el Canon, tools/pbs.rb): evoluciona a Runerigus si, tras perder 49 PS o mas en un combate sin
+# debilitarse, pasa por el Canon (en Espada y Escudo, bajo un arco de piedra del desierto)
+EventHandlers.add(:on_player_step_taken, :mg_runerigus,
+  proc {
+    next if $game_map.map_id != 91 || !$player.party.any? { |pk| pk.ready_to_evolve && pk.isSpecies?(:YAMASK) }
+    pbEvolutionEvent(2)
+  }
+)
+
 # Cordon Union (Leyendas: Arceus): usado en un Pokemon que evoluciona por intercambio llevando un objeto, lo hace si lo
 # lleva equipado (y el objeto se gasta, como al intercambiarlo). Los que evolucionan por intercambio sin mas usan el metodo
 # Item (tools/pbs_gen9_update.py)
