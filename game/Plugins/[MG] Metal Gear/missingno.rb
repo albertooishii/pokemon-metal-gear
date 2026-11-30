@@ -45,7 +45,7 @@ module MGMissingno
     GameData::Species.play_cry(SP) rescue nil
     setBattleRule("canLose"); setBattleRule("backdrop", "blanco")        # (el fondo, todo blanco, como en Rojo y Azul: el autor)
     before = owned
-    white_battle { MGBattleLook.during(zoom: ZOOM) { WildBattle.start_core(Pokemon.new(SP, LEVEL)) } }   # (grande, en blanco: el autor)
+    MGBattleLook.during(zoom: ZOOM) { WildBattle.start_core(Pokemon.new(SP, LEVEL)) }   # (grande: el autor)
     return trick if owned > before                                      # (capturado: el engano)
     e&.character_name = ""; tear(0.8)                                   # (vencido o huido: se desvanece; vuelve la proxima vez)
     pbMessage(_INTL("Otacon: Ha desaparecido... pero no del todo. Sigue en los datos."))
@@ -54,14 +54,6 @@ module MGMissingno
   end
 
   ZOOM = 1.6                                                            # (lo mas grande que cabe entero, sobre las fichas: el autor)
-  def white_battle                                                      # (su combate, todo en blanco, sin barra de mensajes: el texto, en
-    base, shadow = Battle::Scene::MESSAGE_BASE_COLOR.clone, Battle::Scene::MESSAGE_SHADOW_COLOR.clone   #   oscuro para que se lea; luego,
-    Battle::Scene::MESSAGE_BASE_COLOR.set(48, 48, 56); Battle::Scene::MESSAGE_SHADOW_COLOR.set(200, 200, 208)   # como estaba)
-    yield
-  ensure
-    Battle::Scene::MESSAGE_BASE_COLOR.set(base.red, base.green, base.blue); Battle::Scene::MESSAGE_SHADOW_COLOR.set(shadow.red, shadow.green, shadow.blue)
-  end
-
   def owned = $player.party.count { |pk| pk.species == SP } + $PokemonStorage.boxes.sum { |b| b.pokemon.count { |pk| pk&.species == SP } }
 
   def trick
