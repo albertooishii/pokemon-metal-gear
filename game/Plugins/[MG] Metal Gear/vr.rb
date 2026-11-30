@@ -70,43 +70,48 @@ module MGVR
     MGLab.teleport($game_player, false)
   end
 
-  # el laboratorio de Otacon: Snake se tumba en la camilla de la VR (tools/lab_events.rb) y la onda de neon (morph, como con Rojo) le
-  # lleva a la recepcion, tumbado en su plataforma, donde se levanta; al desconectar, al reves: tumbado en la camilla, y se levanta delante
-  LAB, BED, OTACON_EV = 96, [25, 13], 40                                # (la camilla: su casilla de la izquierda; la cabeza, a la derecha)
+  # el laboratorio de Otacon: Snake se tumba en la camilla de la VR (en vertical, a la derecha de Otacon: tools/lab_events.rb) y la onda de
+  # neon (morph, como con Rojo) le lleva a la recepcion, ya de pie en su plataforma; al desconectar, la onda le devuelve tumbado a la camilla
+  # y se levanta delante de ella
+  LAB, BED, OTACON_EV, BED_EV = 96, [17, 4], 40, 46                     # (la camilla: su casilla de arriba, la de la almohada; su evento)
   def bed
     return pbMessage(_INTL("Una camilla con un casco de realidad virtual. Mejor hablar antes con Otacon.")) if !$game_self_switches[[LAB, OTACON_EV, "A"]]
     return if !pbConfirmMessage(_INTL("¿Te tumbas en la camilla y entras en el simulador?"))
     state[:open] = false
-    lie_down(BED[0] + 0.5, BED[1], -10)                                 # (en la camilla, entre sus dos casillas, sobre el colchon)
+    lie_down
     pbMessage(_INTL("Otacon: Ponte el casco... Conectando."))
-    morph(@lying.x, @lying.y, LOBBY, *ARRIVE, 2) { lie_down(*ARRIVE, 16) }   # (tumbado en la plataforma de la recepcion)
-    stand_up
+    morph(*@lying_at, LOBBY, *ARRIVE, 2) { get_up(false) }              # (en la recepcion, de pie en su plataforma)
   end
   def leave
     return if !pbConfirmMessage(_INTL("¿Desconectar y volver al laboratorio?"))
     state[:open] = false
-    lie_down($game_player.x, $game_player.y, 16)
-    morph(@lying.x, @lying.y, LAB, BED[0], BED[1] + 1, 8) { lie_down(BED[0] + 0.5, BED[1], -10) }   # (en la camilla; se levanta delante)
-    stand_up
+    at = [$game_player.screen_x, $game_player.screen_y - 24]
+    morph(*at, LAB, BED[0], BED[1] + 2, 8) { lie_down }                 # (de vuelta, tumbado en la camilla; se levanta delante)
+    get_up
   end
-  # Snake tumbado (boca arriba, la cabeza a la derecha): su grafico de ahora, de frente, girado 90 grados (sin emborronar), con su centro
-  # en la casilla (x, y) mas oy px; mientras, Snake no se ve; al levantarse, vuelve a verse en su casilla
-  def lie_down(x, y, oy)
-    @lying&.bitmap&.dispose; @lying&.dispose
-    src = RPG::Cache.character($game_player.character_name, 0)
-    fw, fh = src.width / 4, src.height / 4
-    bmp = Bitmap.new(fh, fw)
-    fh.times { |j| fw.times { |i| c = src.get_pixel(i, j); bmp.set_pixel(fh - 1 - j, i, c) if c.alpha > 0 } }
-    @lying = Sprite.new(Spriteset_Map.viewport); @lying.bitmap = bmp; @lying.z = 5
-    @lying.ox, @lying.oy = bmp.width / 2, bmp.height / 2
-    @lying.x = ((x * 32) + 16 - ($game_map.display_x / 4.0)).round
-    @lying.y = ((y * 32) + oy - ($game_map.display_y / 4.0)).round
+  # Snake, tumbado boca arriba en la camilla (como en una cama de Pokemon): su grafico de ahora, de frente, con la cabeza en la almohada y,
+  # encima de el, la manta y el casco de la camilla (tools/camilla_vr.py: sus filas MANTA y CASCO); mientras, Snake (el de verdad) no se ve
+  MANTA, CASCO = 13, [4, 11]                                            # (filas de su dibujo, en px de arte)
+  def lie_down
+    get_up(false)
+    e = $game_map.events[BED_EV] or return
+    sx = (e.screen_x).round; top = e.screen_y + 8 - 80                  # (la camilla en pantalla: 40x80 px, su pie en su casilla, offset(0,8))
+    src = RPG::Cache.character($game_player.character_name, 0); fw, fh = src.width / 4, src.height / 4
+    bed = RPG::Cache.character("camilla_vr", 0)
+    vp = Spriteset_Map.viewport
+    snake = Sprite.new(vp); snake.bitmap = src; snake.src_rect.set(0, 0, fw, fh)   # (de frente, quieto)
+    snake.x = sx - (fw / 2); snake.y = top - 2; snake.z = 2000
+    cover = Sprite.new(vp); cover.bitmap = bed; cover.src_rect.set(0, MANTA * 2, 40, 80 - (MANTA * 2))
+    cover.x = sx - 20; cover.y = top + (MANTA * 2); cover.z = 2001
+    helmet = Sprite.new(vp); helmet.bitmap = bed; helmet.src_rect.set(0, CASCO[0] * 2, 40, (CASCO[1] - CASCO[0]) * 2)
+    helmet.x = sx - 20; helmet.y = top + (CASCO[0] * 2); helmet.z = 2002
+    @lying = [snake, cover, helmet]; @lying_at = [sx, top + 20]
     $game_player.transparent = true
-    MGLab.pause(0.3)
+    MGLab.pause(0.4)
   end
-  def stand_up
-    MGLab.pause(0.5)
-    @lying&.bitmap&.dispose; @lying&.dispose; @lying = nil
+  def get_up(wait = true)
+    MGLab.pause(0.5) if wait && @lying
+    (@lying || []).each(&:dispose); @lying = nil
     $game_player.transparent = false
   end
 

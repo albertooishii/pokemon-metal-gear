@@ -43,7 +43,7 @@ LAB_OTA_VR = 40                                                         #   de O
 LAB_BED = 46                                                            # (la camilla de la VR: 46 y, en su otra casilla, 47)
 def lab_otacon_vr(ev)
   cx, cy = LP["otacon_vr"]                                              # (Otacon, donde estaba la silla de la izquierda: el autor)
-  bx, by = LP["bed"]                                                    # (la camilla, pegada a la derecha de la L invertida: el autor)
+  bx, by = LP["bed"]                                                    # (la camilla, en vertical, a la derecha de Otacon: el autor)
   vr = [                                                                 # (la Liga que no hay en Shadow Moses: el autor)
     "Otacon: En una isla como esta no hay Liga, ni gimnasios, ni entrenadores de verdad. Solo soldados que combaten con Pokémon porque se lo ordenan.",
     "Otacon: Pero ArmsTech guardaba en sus servidores los combates de los mejores: los campeones de la Liga de cada región, movimiento a movimiento.",
@@ -77,10 +77,11 @@ def lab_otacon_vr(ev)
       self_switch "A", true
     }, proc { script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"; say "Otacon: Cuando quieras, túmbate en la camilla, Snake. El simulador está listo." })
   })])
-  # la camilla de la VR (tools/camilla_vr.py, la A): tras acabar el juego; se tumba y entra al simulador (MGVR.bed, vr.rb); de 2 casillas
-  ev[LAB_BED] = event(LAB_BED, "Camilla offset(16,0)", bx, by, [page, page(graphic: "camilla_vr", step_anime: true, through: false, switch: SW_GAME_CLEARED,
+  # la camilla de la VR (tools/camilla_vr.py: el catre del B1 con la manta turquesa y el casco): tras acabar el juego; de 2 casillas en
+  # vertical (su dibujo, en la de los pies); Snake se tumba y entra al simulador (MGVR.bed, vr.rb)
+  ev[LAB_BED] = event(LAB_BED, "Camilla offset(0,8)", bx, by + 1, [page, page(graphic: "camilla_vr", step_anime: true, through: false, switch: SW_GAME_CLEARED,
                       list: cmds { script "MGVR.bed" })])
-  ev[LAB_BED + 1] = event(LAB_BED + 1, "Camilla", bx + 1, by, [page, page(switch: SW_GAME_CLEARED, through: false, list: cmds { script "MGVR.bed" })])
+  ev[LAB_BED + 1] = event(LAB_BED + 1, "Camilla", bx, by, [page, page(switch: SW_GAME_CLEARED, through: false, list: cmds { script "MGVR.bed" })])
 end
 
 # El Ninja (MGS1, cap. 9): al entrar Snake, el Ninja, con el camuflaje optico, se acerca a Hal, tirado en el suelo junto a la taquilla
