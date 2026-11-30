@@ -1,6 +1,7 @@
 #===============================================================================
 # Las guaridas de los legendarios (posjuego, la isla Akun: el autor, 30-nov-2026; docs/isla_mewtwo.md). En cada piso de la isla, una grieta
-# (tools/grietas.rb; su dibujo, tools/grieta.py) o, en el bosque, la puerta de las ruinas (tools/bosque.rb): con el boton A, se entra a la
+# (tools/grietas.rb; su dibujo, tools/grieta.py) o, en el bosque, la puerta de las ruinas (Ho-Oh) y el santuario (Celebi) (tools/bosque.rb):
+# con el boton A, se entra a la
 # guarida de su legendario (tools/guaridas.rb, tools/blocks/guaridas_blocks.py), una losa flotando en el vacio con el legendario al fondo. Se
 # le habla y empieza el combate (nivel LEVEL, con la musica de los legendarios); capturado, su grieta se cierra. Si se le vence o se huye,
 # se desvanece hasta la proxima vez que se entre. Tras el combate (vencido, huido o capturado), en su sitio se abre la grieta de salida (el
@@ -20,11 +21,17 @@ module MGGuarida
   def st = ($PokemonGlobal.mg_guarida ||= { caught: [] })
   def caught?(sp) = st[:caught].include?(sp)
 
-  def enter(sp, ev, door = false)
+  ASK = { grieta: "Una grieta extraña brilla en la pared. Del otro lado llega una presencia enorme... ¿Entrar?",   # (por donde se entra:
+          ruinas: "La puerta de las ruinas está abierta. Desde dentro llega un aire cálido, como de brasas... ¿Entrar?",   #   la grieta, la
+          santuario: "Un santuario pequeño, muy antiguo. A su alrededor, el bosque se queda en silencio... ¿Acercarse?" }   #   puerta de las
+  CLOSE = { grieta: "La grieta por la que entraste se cerrará en cuanto salgas.",                                       #   ruinas (Ho-Oh) o el
+            ruinas: "La puerta de las ruinas se cerrará en cuanto salgas.",                                            #   santuario (Celebi))
+            santuario: "El santuario se quedará en silencio en cuanto salgas." }
+
+  def enter(sp, ev, via = :grieta)
     room = ROOMS[LEGENDS[sp]] or return
-    return if !pbConfirmMessage(door ? _INTL("La puerta de las ruinas está abierta. Desde dentro llega un aire tibio, como de primavera... ¿Entrar?")
-                                     : _INTL("Una grieta extraña brilla en la pared. Del otro lado llega una presencia enorme... ¿Entrar?"))
-    st[:legend] = sp; st[:door] = door; st[:origin] = [$game_map.map_id, ev]; st[:back] = [$game_map.map_id, $game_player.x, $game_player.y, 2]
+    return if !pbConfirmMessage(_INTL(ASK[via]))
+    st[:legend] = sp; st[:via] = via; st[:origin] = [$game_map.map_id, ev]; st[:back] = [$game_map.map_id, $game_player.x, $game_player.y, 2]
     go(room, *ARRIVE, 8)
   end
 
@@ -78,8 +85,7 @@ module MGGuarida
     return if owned(sp) <= before
     st[:caught] << sp
     $game_self_switches[[*st[:origin], "A"]] = true                     # (su grieta, cerrada)
-    pbMessage(st[:door] ? _INTL("La guarida empieza a temblar... La puerta de las ruinas se cerrará en cuanto salgas.")
-                        : _INTL("La guarida empieza a temblar... La grieta por la que entraste se cerrará en cuanto salgas."))
+    pbMessage(_INTL("La guarida empieza a temblar... ") + _INTL(CLOSE[st[:via] || :grieta]))
   end
 end
 

@@ -1,9 +1,9 @@
 # El bosque templado de la isla Akun (posjuego, isla de Mewtwo, piso 2 de 5: docs/isla_mewtwo.md), mapa 138, tileset 81, hecho con bloques
 # (PYTHONPATH=tools/pilfix python3 tools/blocks/bosque_blocks.py). La musica, la de la costa (el autor); su ficha y sus salvajes (las
 # familias de planta, bicho, hada y dragon que no pegaban con Shadow Moses), en tools/pbs.rb. Por abajo, el sendero a la costa (tools/costa.rb).
-# La terma (se mete Snake y cura poco a poco) y su vapor, fumarolas.rb; las ruinas antiguas, al sureste, con su puerta a la guarida de
-# Celebi (MGGuarida, guarida.rb); en el claro de arriba a la izquierda (solo surfeando), la grieta de Ho-Oh (tools/grietas.rb). Arriba, la
-# boca del acantilado, a los tuneles de lava (tools/tuneles.rb). Por hacer (docs/isla_mewtwo.md): su fondo de combate propio.
+# La terma (se mete Snake y cura poco a poco) y su vapor, fumarolas.rb; las ruinas antiguas, arriba a la izquierda (solo surfeando), con su
+# puerta a la guarida de Ho-Oh, y en el claro del sureste, el santuario de Celebi (MGGuarida, guarida.rb). Arriba, la boca del acantilado, a
+# los tuneles de lava (tools/tuneles.rb).
 # Uso: ruby tools/bosque.rb (despues de tools/costa.rb no hace falta: cada uno lleva su lado del sendero)
 require_relative "unidad_events"
 require_relative "blocks/blocks_map"
@@ -28,9 +28,11 @@ def bosque_events
   BOSQUE_PTS["tunnel"].each_with_index do |(x, y), i|               # (la boca del acantilado: sube a los tuneles de lava, al pie de su boca de abajo)
     ev[4 + i] = event(4 + i, "A los tuneles", x, y, [page(trigger: 1, list: cmds { transfer 139, TUNELES_SOUTH[i][0], TUNELES_SOUTH[i][1] - 1, 8 })])
   end
-  BOSQUE_PTS["ruins_door"].each_with_index do |(x, y), i|           # (la puerta de las ruinas, en su muro: a la guarida de Celebi, desde la
-    ev[290 + i] = event(290 + i, "Puerta", x, y, [page, page(switch: SW_CLEARED_GAME,   #  plataforma; cerrada, capturado Celebi)
-                        list: cmds { script "MGGuarida.enter(:CELEBI, #{290 + i}, true) if !MGGuarida.caught?(:CELEBI)" })])
+  [["ruins_door", :HOOH, :ruinas, 290], ["shrine", :CELEBI, :santuario, 292]].each do |key, sp, via, id0|   # (la puerta de las ruinas, en su
+    BOSQUE_PTS[key].each_with_index do |(x, y), i|                  #  muro: a Ho-Oh; el santuario: a Celebi; desde delante; nada, capturado)
+      ev[id0 + i] = event(id0 + i, key == "shrine" ? "Santuario" : "Puerta", x, y, [page, page(switch: SW_CLEARED_GAME,
+                          list: cmds { script "MGGuarida.enter(:#{sp}, #{id0 + i}, :#{via}) if !MGGuarida.caught?(:#{sp})" })])
+    end
   end
   ev.merge!(unit_soldiers(138, BOSQUE_PTS["soldiers"], BOSQUE_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev
