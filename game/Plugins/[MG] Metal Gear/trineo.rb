@@ -147,6 +147,11 @@ module MGSled
     #                                                                       una fila se queda sin pintar: la raya que parpadeaba en la costura)
   end
 
+  # sentados, se miran cara a cara (el de la izquierda, a la derecha y al reves) o, con false, miran hacia delante
+  def face_each_other(on = true)
+    @riders&.each { |sp, (dx, _)| sp.src_rect.y = (on ? (dx < 0 ? 2 : 1) : 0) * sp.src_rect.height }
+  end
+
   def place
     camera
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS

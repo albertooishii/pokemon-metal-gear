@@ -201,6 +201,7 @@ def escape_salida_events
       # del trineo); las ultimas palabras de Naomi, que Snake recuerda, ya han salido al bajar (MGNaomiMemory, escape.rb)
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Meryl: Mira esa extensión blanca... Ya ha terminado todo, Snake."
+        script "MGSled.face_each_other"                                # (se giran, cara a cara)
         say "Meryl: ¡Mira! He encontrado esto."
         say "Meryl le enseña una bandana."
         say "Snake: Guardémosla. Como recuerdo."
@@ -244,6 +245,7 @@ def escape_salida_events
         say "Snake: ¿Hal y Dave? Tiene su gracia."
       })
       # y arranca hacia abajo
+      script "MGSled.face_each_other(false)"                           # (otra vez hacia delante)
       script "Pokemon.play_cry(:SAWSBUCK)"; wait 20
       script "MGSled.go; MGCredits.play(!$game_switches[#{SW_SUBMIT}], over: ->(dt) { MGSled.update(dt) })"
       script "$game_player.transparent = false; $game_player.instance_variable_set(:@always_on_top, false)"
