@@ -138,11 +138,3 @@ module MGMissingno
     sp&.bitmap&.dispose; sp&.dispose; src&.dispose; vp&.dispose
   end
 end
-
-class Battle::Scene                                                     # (la barra de mensajes de su combate, del todo transparente: se ve el
-  alias __mg_m000_pbInitSprites pbInitSprites unless method_defined?(:__mg_m000_pbInitSprites)   #   fondo blanco y entero el Pokemon de
-  def pbInitSprites                                                     #   Snake; el autor)
-    __mg_m000_pbInitSprites
-    @sprites["messageBox"].opacity = 0 if @sprites["messageBox"] && @battle.backdrop == "blanco"
-  end
-end
