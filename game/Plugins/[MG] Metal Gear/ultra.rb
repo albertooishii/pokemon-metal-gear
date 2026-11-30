@@ -10,6 +10,7 @@ module MGUltra
   BEASTS = { XURKITREE: :cristales, PHEROMOSA: :cristales, BUZZWOLE: :roca, CELESTEELA: :roca, STAKATAKA: :roca, BLACEPHALON: :roca,
              GUZZLORD: :agua, KARTANA: :natural, NIHILEGO: :veneno, POIPOLE: :veneno }
   LEVEL = 60
+  BGM = "Battle! (Ultra Beast)"                                         # (su combate; las salas, sin musica: el autor)
   UB_EV, ARRIVE, EXIT = 1, [16, 19], "grieta_ultra"                     # (en todas las salas: el ultraente, evento 1; donde aparece Snake)
   module_function
 
@@ -65,6 +66,7 @@ module MGUltra
     GameData::Species.play_cry(sp)
     pbMessage(_INTL("¡El {1} se lanza contra Snake!", GameData::Species.get(sp).name))
     before = owned(sp)
+    $PokemonGlobal.nextBattleBGM = BGM
     WildBattle.start(sp, LEVEL)
     pbSEPlay("Anim/PRSFX- Teleport", 70); $game_screen.start_flash(Color.new(150, 120, 255, 140), 12)
     open_exit(e)                                                        # (capturado, vencido o huido: ya no esta; se abre la salida)
