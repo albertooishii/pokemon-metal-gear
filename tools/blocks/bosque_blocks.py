@@ -50,7 +50,8 @@ PATHS = (cells(37, 48, 38, H - 1) | cells(26, 48, 52, 49) | cells(51, 45, 52, 47
          | cells(56, RIVER1 + 2, 57, 45) | cells(56, 20, 57, RIVER0 - 2)             #   el sureste a la derecha), al puente del rio, arriba,
          | cells(35, 20, 57, 21) | cells(58, 20, 60, 21) | cells(44, 16, 45, 19)     #   a la izquierda por el bosque (ramales: la hierba del
          | cells(35, 12, 36, 21) | cells(37, 12, 51, 13) | cells(CAVE, TOP, CAVE + 3, 11)   #   este y el rincon), arriba junto al arroyo y a la
-         | cells(34, 22, 36, 23) | cells(14, 22, 29, 23))                           #   derecha hasta la boca; al oeste, por el puente del arroyo
+         | cells(34, 22, 36, 23) | cells(14, 22, 29, 23)                            #   derecha hasta la boca; al oeste, por el puente del arroyo
+         | cells(40, 10, 41, 11))                                                   # (y el hueco al pie del risco de la grieta de Buzzwole: tools/grietas.rb)
 GRASS = (cells(15, 24, 23, 24) | cells(13, 25, 25, 26)    # (la del oeste: cada columna de 2 filas o mas: la hierba del kit no tiene pieza para
          | oval(62, 17, 3.5, 4, 8) | oval(31, 55, 2.8, 1.3, 9) | oval(50, 41, 4.5, 2.6, 10))   #   una sola fila, y se veia rota)
 SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios en px), en la que se mete Snake (cura poco a poco: MGHotSpring,
