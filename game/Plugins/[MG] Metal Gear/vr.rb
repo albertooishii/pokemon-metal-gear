@@ -218,9 +218,15 @@ module MGVR
   def tags(i) = i + 1 >= floors.length ? ROJO_TAGS : (i / 5) + 1
 
   def to_room
-    return pbMessage(_INTL("La plataforma está apagada. Habla con Otacon.")) if !state[:open]
+    return call_over if !state[:open]
     $game_self_switches[[ROOM, ARENA, "A"]] = true                       # (al llegar, empiezan los combates)
     transfer(ROOM, *MARK, 8)
+  end
+  def call_over                                                         # (la plataforma, apagada: Otacon, en el mostrador, se gira hacia ella y le
+    e = $game_map.events[1] or return                                   #   llama; luego, otra vez de frente: el autor)
+    e.direction = 6; MGLab.pause(0.2)
+    pbMessage(_INTL("Otacon: ¡Snake! Ven al mostrador y habla conmigo antes de subir a la plataforma."))
+    e.direction = 2
   end
   def back_to_lobby
     state[:open] = false
