@@ -50,9 +50,10 @@ def lab_otacon_vr(ev)
     "Otacon: Los estudiaban para entrenar a los Genoma. Ya sabes: todo lo que toca ArmsTech acaba siendo un arma.",
     "Otacon: Con esos datos he montado un simulador de realidad virtual: las VR Missions. Cuatro ligas de cinco combates, con su campeón al final, como una Liga de verdad.",
     "Otacon: Con tu equipo tal cual. Y si ganas una, entras en el Salón de la Fama... Seguramente el único que hay en toda Alaska."]
-  camo = proc {                                                          # (y le regala su camuflaje optico, como al acabar MGS1)
-    say "Otacon: Ah, y toma esto: mi camuflaje óptico. Ahora que la base está vacía, ya no lo necesito. A ti te vendrá mejor."
-    script "pbReceiveItem(:OPTICALCAMO)"
+  camo = proc {                                                          # (y le da su petate, con su camuflaje optico dentro, como al acabar MGS1:
+    say "Otacon: Ah, y toma esto: tu petate, con tus trajes."   #   uno mas de sus trajes, MGOutfit; el autor)
+    say "Otacon: Y te he metido dentro mi camuflaje óptico. Ahora que la base está vacía, ya no lo necesito. A ti te vendrá mejor."
+    script "pbReceiveItem(:OUTFITBAG)"
   }
   ev[LAB_OTA_VR] = event(LAB_OTA_VR, "Otacon", cx, cy, [page, page(graphic: "otacon", dir: 2, switch: SW_GAME_CLEARED, list: cmds {
     if_else("!$game_self_switches[[#{LAB}, #{LAB_OTA_VR}, 'A']]", proc {

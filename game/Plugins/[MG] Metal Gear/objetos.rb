@@ -9,7 +9,7 @@
 #   fantasma en ella (como los fantasmas de las fotos de MGS1).
 # Las tarjetas de acceso (KEYCARD1-7) no tienen uso directo: las comprueban las puertas. Una sola, como en MGS1: la nueva sustituye a la anterior.
 #===============================================================================
-[:CARDBOARDBOXA, :CARDBOARDBOXB, :CARDBOARDBOXC, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA, :OPTICALCAMO, :OUTFITBAG].each do |item|
+[:CARDBOARDBOXA, :CARDBOARDBOXB, :CARDBOARDBOXC, :CHAFFGRENADE, :STUNGRENADE, :BINOCULARS, :CIGARETTES, :CAMERA, :OUTFITBAG].each do |item|
   ItemHandlers::UseFromBag.add(item, proc { |_item| next 2 })          # cierra la mochila y se usa en el mapa
 end
 
@@ -51,42 +51,55 @@ ItemHandlers::UseInField.add(:CAMERA, proc { |_item|
   next true
 })
 
-# Camuflaje optico (el de Otacon, que lo regala en el posjuego: tools/lab_events.rb): ponerlo o quitarlo; puesto, Snake casi transparente y
-# los salvajes no le ven (ni al andar ni los que salen por el mapa, que se van al ponerselo: salvajes.rb)
+# Camuflaje optico (el de Otacon, que lo mete en el petate al regalarselo en el posjuego: tools/lab_events.rb): uno de los trajes del petate
+# (MGOutfit, escenas.rb); puesto, Snake casi transparente y los salvajes no le ven (ni al andar ni los que salen por el mapa, que se van al
+# ponerselo: salvajes.rb)
 module MGCamo
   OPACITY = 90
   module_function
-  def on? = !!$PokemonGlobal&.mg_camo
-  def toggle
-    $PokemonGlobal.mg_camo = !on?
-    pbSEPlay("Anim/PRSFX- Teleport", 70, on? ? 120 : 90)
-    $game_player.opacity = on? ? OPACITY : 255
-    pbRemovePokeEvents if on? && defined?(pbRemovePokeEvents)
-    pbMessage(on? ? _INTL("Te has puesto el camuflaje óptico. Los Pokémon salvajes no te verán.") : _INTL("Te has quitado el camuflaje óptico."))
-  end
+  def on? = MGOutfit.look == :camo
 end
-class PokemonGlobalMetadata
-  attr_accessor :mg_camo
-end
-# Petate (posjuego): elegir la apariencia de Snake (MGOutfit, escenas.rb)
+
+# Petate (posjuego): elegir la apariencia de Snake (MGOutfit, escenas.rb), con el camuflaje optico entre sus trajes
 ItemHandlers::UseInField.add(:OUTFITBAG, proc { |_item|
   looks = MGOutfit::LOOKS
   cmd = pbMessage(_INTL("¿Qué te pones?"), looks.map { |_, n| _INTL(n) } + [_INTL("Cancelar")], looks.length)
   next false if cmd >= looks.length || looks[cmd][0] == MGOutfit.look
-  pbSEPlay("MGS item equip"); $PokemonGlobal.mg_outfit = looks[cmd][0]
-  pbMessage(_INTL("Snake se ha cambiado de ropa."))
-  next true
-})
-
-ItemHandlers::UseInField.add(:OPTICALCAMO, proc { |_item|
-  MGCamo.toggle
+  was = MGCamo.on?; $PokemonGlobal.mg_outfit = looks[cmd][0]
+  if MGCamo.on? || was                                                  # (el camuflaje: su sonido, y casi transparente o no)
+    pbSEPlay("Anim/PRSFX- Teleport", 70, MGCamo.on? ? 120 : 90)
+    $game_player.opacity = MGCamo.on? ? MGCamo::OPACITY : 255
+    pbRemovePokeEvents if MGCamo.on? && defined?(pbRemovePokeEvents)
+  else
+    pbSEPlay("MGS item equip")
+  end
+  pbMessage(MGCamo.on? ? _INTL("Te has puesto el camuflaje óptico. Los Pokémon salvajes no te verán.") : _INTL("Snake se ha cambiado de ropa."))
   next true
 })
 class Game_Player
   alias __mg_camo_update update unless method_defined?(:__mg_camo_update) || private_method_defined?(:__mg_camo_update)
   def update
     __mg_camo_update
-    @opacity = MGCamo::OPACITY if MGCamo.on? && @opacity == 255 && !pbMapInterpreterRunning?   # (si una escena se la devuelve, otra vez)
+    return if pbMapInterpreterRunning?
+    @opacity = MGCamo::OPACITY if MGCamo.on? && @opacity == 255         # (si una escena se la devuelve, otra vez)
+    @opacity = 255 if !MGCamo.on? && @opacity == MGCamo::OPACITY        # (y sin el: al repetir el final, sin el posjuego)
+  end
+end
+
+# partidas de cuando el camuflaje era un objeto aparte: fuera de la mochila; a cambio, el petate (con el, dentro) y, si lo llevaba puesto,
+# puesto
+module Game
+  class << self
+    alias __mg_camo_load load unless method_defined?(:__mg_camo_load) || private_method_defined?(:__mg_camo_load)
+    def load(save_data)
+      __mg_camo_load(save_data)
+      had = $bag.pockets.any? { |pk| pk.reject! { |it, _| it == :OPTICALCAMO } }
+      $bag.registered_items.delete(:OPTICALCAMO)
+      $bag.add(:OUTFITBAG) if had && !$bag.has?(:OUTFITBAG)
+      g = $PokemonGlobal
+      return if !g.instance_variable_defined?(:@mg_camo)
+      g.mg_outfit = :camo if g.remove_instance_variable(:@mg_camo)
+    end
   end
 end
 
