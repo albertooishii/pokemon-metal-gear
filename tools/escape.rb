@@ -249,8 +249,9 @@ def escape_salida_events
       script "Pokemon.play_cry(:SAWSBUCK)"; wait 20
       script "MGSled.go; MGCredits.play(!$game_switches[#{SW_SUBMIT}], over: ->(dt) { MGSled.update(dt) })"
       script "$game_player.transparent = false; $game_player.instance_variable_set(:@always_on_top, false)"
-      transfer 77, 13, 20, 2, fade: false                              # (y, ya en el helipuerto, las llamadas del posjuego: el Fulton y Otacon,
-      #                                                                  MGFulton.explain; al cambiar de zona, la isla Akun, MGAkun; pausa.rb)
+      transfer 81, 2, 3, 2, fade: false                                # (y, en la carpa medica del helipuerto, delante del catre (el autor),
+      #                                                                  las llamadas del posjuego: el Fulton y Otacon, MGFulton.explain; al salir
+      #                                                                  de ella, la isla Akun, MGAkun; pausa.rb)
     })
   ev
 end
