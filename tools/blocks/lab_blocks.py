@@ -85,7 +85,8 @@ r.shadow(9 * A + 1, 4 * A - 1, 11 * A - 1, 4)
 CY = 2                                                                          # (contra la pared, como la mesa de la salita)
 r.console(12, CY, 7, "down", per=2, pad=(2, 0)); r.console(19, CY, 10, "down", per=2, pad=(0, 0), no_buttons=(19,))   # (empalmados en x 19 y, el segundo, pegado a la pared; los
 for k in range(2): R(20 * A + 1 + k * 6, CY * A - 4 + 16, 20 * A + 4 + k * 6, CY * A - 4 + 18, ("#e0953a", "#6fd0c4")[k])   #   botones del primer trozo, a la derecha de su bajada)   # (el primero llega a x 18: encima de su segunda bajada)
-for x in (14, 22, 26): office_chair(r, x, CY + 2)                    # sillas (las de las celdas): delante de las consolas
+for x in (22, 26): office_chair(r, x, CY + 2)                        # sillas (las de las celdas): delante de las consolas (sin la de la
+#                                                                       izquierda: el autor; ahi se pone Otacon en el posjuego, OTACON_VR)
 # la silla de la derecha, ademas, como evento "Respaldo" (charset silla_lab: la misma silla, sin su sombra), para que Otacon, sentado en ella
 # en su charla (tools/lab_events.rb), quede detras del respaldo
 _ch = Room(3, 2); office_chair(_ch, 1, 1)
@@ -134,7 +135,7 @@ loose = [(x, y) for x, y in sorted(WALK - r.high) if (x, y) not in {(MAT[0], 16)
 assert not loose, f"asoma sin prioridad: {loose}"
 r.save("lab", "Shadow Moses Lab")
 json.dump({"exit": [[x, 16] for x in range(MAT[0], MAT[1] + 1)], "lockers": [list(c) for c in LOCKERS], "hal": [8, 5], "ninja": [8, 8],
-           "chair": [26, CY + 2], "items": {"ration": [2, 10], "ammo": [[4, 5], [27, 10], [27, 16]]}}, open(OUT + "lab_points.json", "w"))
+           "chair": [26, CY + 2], "otacon_vr": [14, CY + 2], "bed": [25, 13], "items": {"ration": [2, 10], "ammo": [[4, 5], [27, 10], [27, 16]]}}, open(OUT + "lab_points.json", "w"))
 # vista para el autor: el original al lado del nuestro, a la misma altura
 o = Image.open("work/capturas/lab_original.png").convert("RGB"); m = Image.open(OUT + "lab_preview.png").convert("RGB").resize((W * A * 2, H * A * 2), Image.NEAREST)
 oh = m.height; o = o.resize((int(o.width * oh / o.height), oh))

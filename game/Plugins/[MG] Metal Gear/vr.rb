@@ -70,17 +70,44 @@ module MGVR
     MGLab.teleport($game_player, false)
   end
 
-  # el laboratorio de Otacon: la capsula, a la recepcion; al desconectar, se vuelve a donde estaba (back)
-  def enter_sim(back)
-    return if !pbConfirmMessage(_INTL("Otacon: ¿Entras en el simulador, Snake?"))
-    pbMessage(_INTL("Otacon: Túmbate en la cápsula... Conectando."))
-    state[:back] = back; state[:open] = false
-    transfer(LOBBY, *ARRIVE, 8)
+  # el laboratorio de Otacon: Snake se tumba en la camilla de la VR (tools/lab_events.rb) y la onda de neon (morph, como con Rojo) le
+  # lleva a la recepcion, tumbado en su plataforma, donde se levanta; al desconectar, al reves: tumbado en la camilla, y se levanta delante
+  LAB, BED, OTACON_EV = 96, [25, 13], 40                                # (la camilla: su casilla de la izquierda; la cabeza, a la derecha)
+  def bed
+    return pbMessage(_INTL("Una camilla con un casco de realidad virtual. Mejor hablar antes con Otacon.")) if !$game_self_switches[[LAB, OTACON_EV, "A"]]
+    return if !pbConfirmMessage(_INTL("¿Te tumbas en la camilla y entras en el simulador?"))
+    state[:open] = false
+    lie_down(BED[0] + 0.5, BED[1], -10)                                 # (en la camilla, entre sus dos casillas, sobre el colchon)
+    pbMessage(_INTL("Otacon: Ponte el casco... Conectando."))
+    morph(@lying.x, @lying.y, LOBBY, *ARRIVE, 2) { lie_down(*ARRIVE, 16) }   # (tumbado en la plataforma de la recepcion)
+    stand_up
   end
   def leave
     return if !pbConfirmMessage(_INTL("¿Desconectar y volver al laboratorio?"))
-    b = state[:back] || [96, 10, 10, 8]; state[:open] = false
-    transfer(*b)
+    state[:open] = false
+    lie_down($game_player.x, $game_player.y, 16)
+    morph(@lying.x, @lying.y, LAB, BED[0], BED[1] + 1, 8) { lie_down(BED[0] + 0.5, BED[1], -10) }   # (en la camilla; se levanta delante)
+    stand_up
+  end
+  # Snake tumbado (boca arriba, la cabeza a la derecha): su grafico de ahora, de frente, girado 90 grados (sin emborronar), con su centro
+  # en la casilla (x, y) mas oy px; mientras, Snake no se ve; al levantarse, vuelve a verse en su casilla
+  def lie_down(x, y, oy)
+    @lying&.bitmap&.dispose; @lying&.dispose
+    src = RPG::Cache.character($game_player.character_name, 0)
+    fw, fh = src.width / 4, src.height / 4
+    bmp = Bitmap.new(fh, fw)
+    fh.times { |j| fw.times { |i| c = src.get_pixel(i, j); bmp.set_pixel(fh - 1 - j, i, c) if c.alpha > 0 } }
+    @lying = Sprite.new(Spriteset_Map.viewport); @lying.bitmap = bmp; @lying.z = 5
+    @lying.ox, @lying.oy = bmp.width / 2, bmp.height / 2
+    @lying.x = ((x * 32) + 16 - ($game_map.display_x / 4.0)).round
+    @lying.y = ((y * 32) + oy - ($game_map.display_y / 4.0)).round
+    $game_player.transparent = true
+    MGLab.pause(0.3)
+  end
+  def stand_up
+    MGLab.pause(0.5)
+    @lying&.bitmap&.dispose; @lying&.dispose; @lying = nil
+    $game_player.transparent = false
   end
 
   # la recepcion: Otacon, en el mostrador, da a elegir la modalidad (y, superada la torre, sus Pokemon por placas)

@@ -1,5 +1,5 @@
 # Las VR Missions (posjuego, MGVR de vr.rb): la recepcion (mapa 150) y la sala de combate (151), de tools/blocks/vr_blocks.py (boceto
-# aprobado: work/planos/vr_plano.py). Se llega por la capsula del laboratorio de Otacon (tools/lab_events.rb, MGVR.enter_sim).
+# aprobado: work/planos/vr_plano.py). Se llega por la camilla del laboratorio de Otacon (tools/lab_events.rb, MGVR.bed).
 #   Recepcion: Otacon, holograma, tras el mostrador (se le habla desde delante: la modalidad); la pantalla de las marcas; el PC; la
 #   plataforma ambar a la sala (se enciende al elegir modalidad: subiendo a ella); la de conexion (se llega a su centro; bajando por ella,
 #   al laboratorio). Plataformas, no puertas (el autor).

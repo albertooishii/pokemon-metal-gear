@@ -36,11 +36,14 @@ end
 
 # Posjuego (el autor): Otacon, en su laboratorio, junto a sus monitores. Con el final de Meryl se quedo en la base y Snake va a rescatarle:
 # esperando, se entretuvo montando el simulador de VR; con el de Otacon, ha vuelto a por sus cosas y se lo ensena. A: ya hablado (MGPause
-# deja de dar el aviso). Despues, las VR Missions (MGVR, vr.rb; docs/ideas.md)
+# deja de dar el aviso). Despues, las VR Missions (MGVR, vr.rb; docs/ideas.md): se entra tumbandose en la camilla del casco (MGVR.bed),
+# pegada a la derecha de la L invertida; Otacon, donde estaba la silla de la izquierda (el autor)
 SW_GAME_CLEARED, SW_OTACON_END = 264, 198                                # (el juego, completado; 198: Snake se rindio en la tortura: el final
 LAB_OTA_VR = 40                                                         #   de Otacon)
+LAB_BED = 46                                                            # (la camilla de la VR: 46 y, en su otra casilla, 47)
 def lab_otacon_vr(ev)
-  cx, cy = LP["chair"]
+  cx, cy = LP["otacon_vr"]                                              # (Otacon, donde estaba la silla de la izquierda: el autor)
+  bx, by = LP["bed"]                                                    # (la camilla, pegada a la derecha de la L invertida: el autor)
   vr = [                                                                 # (la Liga que no hay en Shadow Moses: el autor)
     "Otacon: En una isla como esta no hay Liga, ni gimnasios, ni entrenadores de verdad. Solo soldados que combaten con Pokémon porque se lo ordenan.",
     "Otacon: Pero ArmsTech guardaba en sus servidores los combates de los mejores: los campeones de la Liga de cada región, movimiento a movimiento.",
@@ -51,7 +54,7 @@ def lab_otacon_vr(ev)
     say "Otacon: Ah, y toma esto: mi camuflaje óptico. Ahora que la base está vacía, ya no lo necesito. A ti te vendrá mejor."
     script "pbReceiveItem(:OPTICALCAMO)"
   }
-  ev[LAB_OTA_VR] = event(LAB_OTA_VR, "Otacon", cx - 1, cy + 1, [page, page(graphic: "otacon", dir: 2, switch: SW_GAME_CLEARED, list: cmds {
+  ev[LAB_OTA_VR] = event(LAB_OTA_VR, "Otacon", cx, cy, [page, page(graphic: "otacon", dir: 2, switch: SW_GAME_CLEARED, list: cmds {
     if_else("!$game_self_switches[[#{LAB}, #{LAB_OTA_VR}, 'A']]", proc {
       script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"
       if_else("$game_switches[#{SW_OTACON_END}]", proc {
@@ -70,10 +73,14 @@ def lab_otacon_vr(ev)
         say "Otacon: ¡Eh! Alguien tenía que hacer algo útil... Cuando quieras, pruébalo, Snake."
         instance_exec(&camo)
       })
+      say "Otacon: Para entrar, túmbate en la camilla de ahí, la del casco. Yo me encargo del resto."
       self_switch "A", true
-      script "MGVR.enter_sim([#{LAB}, #{cx - 1}, #{cy + 2}, 8])"          # (las VR Missions: la capsula, a la recepcion, vr.rb)
-    }, proc { script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"; script "MGVR.enter_sim([#{LAB}, #{cx - 1}, #{cy + 2}, 8])" })
+    }, proc { script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"; say "Otacon: Cuando quieras, túmbate en la camilla, Snake. El simulador está listo." })
   })])
+  # la camilla de la VR (tools/camilla_vr.py, la A): tras acabar el juego; se tumba y entra al simulador (MGVR.bed, vr.rb); de 2 casillas
+  ev[LAB_BED] = event(LAB_BED, "Camilla offset(16,0)", bx, by, [page, page(graphic: "camilla_vr", step_anime: true, through: false, switch: SW_GAME_CLEARED,
+                      list: cmds { script "MGVR.bed" })])
+  ev[LAB_BED + 1] = event(LAB_BED + 1, "Camilla", bx + 1, by, [page, page(switch: SW_GAME_CLEARED, through: false, list: cmds { script "MGVR.bed" })])
 end
 
 # El Ninja (MGS1, cap. 9): al entrar Snake, el Ninja, con el camuflaje optico, se acerca a Hal, tirado en el suelo junto a la taquilla
