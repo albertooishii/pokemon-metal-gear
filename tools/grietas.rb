@@ -11,7 +11,8 @@ GRIETAS = {
   77  => [[24, 2, :CELESTEELA]],                                     # Helipuerto, en la pared de paneles de arriba (sala de roca)
   126 => [[28, 13, :STAKATAKA]],                                     # base de REX, en el muro de franjas (sala de roca)
   115 => [[32, 5, :BLACEPHALON]],                                    # alto horno, en la pared gris lisa (sala de roca)
-  83  => [[3, 38, :GUZZLORD]]                                        # conducto inundado, arriba a la izquierda, en su pared del fondo (sala de agua)
+  83  => [[3, 38, :GUZZLORD]],                                       # conducto inundado, arriba a la izquierda, en su pared del fondo (sala de agua)
+  88  => [[6, 10, :KARTANA]]                                         # Armeria (las armas: la espada de papel), en los paneles de su pared del fondo (sala natural)
 }
 GRIETA_ID0, SW_CLEARED_GAME = 280, 264
 

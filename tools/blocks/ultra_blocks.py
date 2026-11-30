@@ -9,7 +9,8 @@ centro: un evento, MGUltra de ultra.rb; vencido, huido o capturado, en su sitio 
     de cueva de Anil, las de los tuneles, recoloreadas), con el suelo y la cara de abajo tambien en violeta.
   - agua (Guzzlord): una poza verdosa (el agua del Pasaje subterraneo) con un paso de roca que serpentea hasta el islote del ultraente, y
     detras de el una cascada que cae del vacio; el agua llega al borde de la losa y, por todo el de delante, rebosa y cae al vacio.
-Las demas (natural y veneno), por hacer. Salida en work/blocks/ultra_<sala>_* y work/capturas/ultra_<sala>.png.
+  - natural (Kartana): hierba alta rara de un verde palido, plantas finas y tiesas como de papel y algun arbol a los lados.
+La de veneno, por hacer. Salida en work/blocks/ultra_<sala>_* y work/capturas/ultra_<sala>.png.
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/ultra_blocks.py [sala]"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
@@ -38,6 +39,13 @@ ROOMS = {
                  water=("#152c26", "#20443a", "#2d5a49", "#43765b", "#679879", "#a0c69d"), shallow=("#6fa88a", "#5e9a7c", "#548e72"),
                  stone=("#1c2238", "#3a4262", "#566084", "#7a84aa", "#a8b0d4"), kerb=(6, 5), fall=(CX - 1, CX, CX + 1),
                  path=[0, 0, 1, 1, 1, 1, 0, 0, 0]),                  # (el paso de roca por la poza, de la fila Y0+3 a la Y0+11)
+    "natural": dict(floor=("#1c2a26", "#22322c", "#283a32"), edge=ROCK, rim=("#8a94c8", "#5a6494"),
+                    grass=("#16302a", "#2e5248", "#4f7e6c", "#86b49c", "#b8dcc6"),
+                    grass_ovals=[(12, 11, 3.2, 3.4), (20.5, 13, 3, 3.6), (15.5, 17.2, 3.2, 1.6)],
+                    paper=("#4a4a44", "#7c7a6e", "#b8b4a0", "#e4e0cc", "#fffdf2"),
+                    plants=[("mediano", 11, 7), ("pequeno", 17, 10), ("mediano", 21, 8), ("pequeno", 16, 14), ("mediano", 12, 19), ("pequeno", 10, 16),
+                            ("mediano", 21, 19), ("pequeno", 19, 6)],
+                    trees=[(X0, Y0 + 1), (X0, Y0 + 6), (X0 + RW - 2, Y0 + 2), (X0 + RW - 2, Y0 + 9), (X0, Y0 + 12)]),
 }
 SHEET = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]   # (la hoja de cueva de Anil, a pixeles de arte)
 
@@ -225,7 +233,36 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
     F.preview_under = [lay(sea, POOL | set(path), FALL - POOL), lay(fall, FALL)]
 
 
-DECO = {"cristales": crystals, "roca": rocks, "agua": pool}
+def wilds(F, v, glow_ok, yy, xx):                                     # la sala natural: hierba alta rara, de un verde palido (la del kit de B/N,
+    from nieve import tall_grass                                       #   recoloreada; se pisa), plantas finas y tiesas como de papel (los cristales
+    from bosque import trees, lawn                                     #   de la hoja de Anil, en blanco papel; no se pisan) y algun arbol a los lados
+    fl = glow_ok & np.isin(F.G.astype(np.int32) @ [65536, 256, 1], [int(c.lstrip("#"), 16) for c in v["floor"]])   # (el suelo, no su
+    F.G[fl] = F.tiled(lawn(muted=True))[fl]                             #   canto ni su cara: el cesped de los demas mapas, el de la isla Akun: el autor)
+    st = np.array([hexc(c) for c in v["grass"]], float)                 #   (los del bosque de la isla Akun)
+    def paper_green(a):
+        L = a[..., :3] @ [0.3, 0.59, 0.11]; vis = a[..., 3] > 0; lo, hi = np.percentile(L[vis], 2), np.percentile(L[vis], 99)
+        q = np.clip((L - lo) / max(1, hi - lo), 0, 1) * (len(st) - 1); i = np.minimum(q.astype(int), len(st) - 2); f = (q - i)[..., None]
+        a = a.copy(); a[..., :3] = st[i] * (1 - f) + st[i + 1] * f; return a
+    grass = set()                                                       # (en manchas redondeadas, algo irregulares: nada de rectangulos)
+    for k, (cx, cy, rx, ry) in enumerate(v["grass_ovals"]):
+        g = np.random.default_rng(40 + k).random(2)
+        grass |= {(x, y) for x in range(int(cx - rx - 2), int(cx + rx + 3)) for y in range(int(cy - ry - 2), int(cy + ry + 3))
+                  if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + 0.2 * np.sin(np.arctan2(y - cy, x - cx) * 3 + g[0] * 6)}
+    grass -= {(x + i, y + j) for x, y in v["trees"] for i in (0, 1) for j in (-1, 0, 1)}
+    assert not {(x, y) for _, x, y in v["plants"]} & grass, "una planta de papel en la hierba"
+    grass = {(x, y) for x, y in grass if ((x, y - 1) in grass or (x, y + 1) in grass) and ((x - 1, y) in grass or (x + 1, y) in grass)}
+    F.grass = tall_grass(grass, "referencias/essentials_bw/repo/Graphics/Tilesets/Outdoor_summer.png", paper_green)
+    paper = bw_cave.crystals(v["paper"])
+    for kind, x, yb in sorted(v["plants"], key=lambda p: p[2]):         # (de atras adelante, con su sombra)
+        im = paper[kind]; F.shadow(x * A + 3, (yb + 1) * A - 4, (x + 1) * A - 3)
+        F.obj.alpha_composite(im, (x * A + (A - im.width) // 2, (yb + 1) * A - im.height))
+        F.blocked.add((x, yb))
+        for j in range(1, (im.height + A - 1) // A): F.high.add((x, yb - j))
+    trees(F, v["trees"], np.random.default_rng(7), muted=True)
+    for x, y in v["trees"]: F.high |= {(x + i, y - 1) for i in (0, 1)}  # (su copa, que sube una fila, tapa a quien pasa por detras)
+
+
+DECO = {"cristales": crystals, "roca": rocks, "agua": pool, "natural": wilds}
 
 
 def build(name, v):
@@ -265,6 +302,7 @@ def build(name, v):
     json.dump({"ub": UB, "arrive": ARRIVE, }, open(OUT + f"ultra_{name}_points.json", "w"))
     g = Image.fromarray(F.G).convert("RGBA")
     for im in getattr(F, "preview_under", []): g.alpha_composite(im.resize((F.AW, F.AH), Image.NEAREST) if im.size != (F.AW, F.AH) else im)
+    for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))   # (la hierba alta)
     for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
     g.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(f"work/capturas/ultra_{name}.png")
     print(f"ultra_{name}: {n} baldosas; {len(walk)} casillas transitables")
