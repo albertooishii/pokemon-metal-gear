@@ -1,7 +1,7 @@
 # Especies propias de Pokémon Metal Gear (tools/pbs.rb)
 #-------------------------------
 [MISSINGNO]
-Name = Missingno
+Name = MissingNo.
 Types = QMARKS
 BaseStats = 33,136,1,29,6,6
 GenderRatio = Genderless
@@ -9,7 +9,7 @@ GrowthRate = Medium
 BaseExp = 3
 CatchRate = 29
 Happiness = 0
-Abilities = PRESSURE
+Abilities = RUNAWAY
 Moves = 1,WATERGUN,1,SKYATTACK
 EggGroups = Undiscovered
 HatchSteps = 30720

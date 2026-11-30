@@ -10,7 +10,7 @@
 # Vencido o huido, se desvanece y vuelve la proxima vez que se entre en la sala.
 #===============================================================================
 module MGMissingno
-  SP, LEVEL = :MISSINGNO, 50
+  SP, LEVEL = :MISSINGNO, 7                                           # (nivel 7: el autor)
   FREQ = "141.12"                                                       # (Otacon)
   WARN = ["Otacon: Snake, ¿me recibes? El simulador acaba de registrar algo que no debería estar ahí. Una entidad sin nombre y sin número.",
           "Snake: ¿Un error del programa?",

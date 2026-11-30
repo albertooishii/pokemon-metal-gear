@@ -1692,7 +1692,7 @@ File.binwrite("#{P}/pokemon_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   # Especies propias de Pokémon Metal Gear (tools/pbs.rb)
   #-------------------------------
   [MISSINGNO]
-  Name = Missingno
+  Name = MissingNo.
   Types = QMARKS
   BaseStats = 33,136,1,29,6,6
   GenderRatio = Genderless
@@ -1700,7 +1700,7 @@ File.binwrite("#{P}/pokemon_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   BaseExp = 3
   CatchRate = 29
   Happiness = 0
-  Abilities = PRESSURE
+  Abilities = RUNAWAY
   Moves = 1,WATERGUN,1,SKYATTACK
   EggGroups = Undiscovered
   HatchSteps = 30720
@@ -1761,6 +1761,12 @@ File.binwrite("#{P}/pokemon_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
 T
 File.binwrite("#{P}/pokemon_metrics_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   # Medidas de los sprites de las especies propias (tools/pbs.rb)
+  #-------------------------------
+  [MISSINGNO]
+  BackSprite = 0,0
+  FrontSprite = -6,8
+  ShadowSprite = 0,0,0
+  AnimationSpeed = 1,1
   #-------------------------------
   [HINDD]
   BackSprite = 0,0
