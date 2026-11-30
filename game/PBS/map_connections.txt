@@ -39,8 +39,8 @@
 # Route 2 (21) - Route 7 (47)
 21,E,77,47,W,0
 #-------------------------------
-# Llanura de la salida (133) - Ladera del trineo (136)
-133,S,8,136,N,0
-#-------------------------------
 # Pasillo de la base (125) - Base de REX (126)
 125,N,0,126,S,17
+#-------------------------------
+# Llanura de la salida (133) - Ladera del trineo (136)
+133,S,8,136,N,0

@@ -2,7 +2,7 @@
 """La ladera del final (mapa 136; nuestro: el trineo de los Sawsbuck en lugar de la motonieve de MGS1; boceto aprobado
 work/planos/ladera_plano.py): nieve que baja recta entre dos bosques de pinos nevados (los del campo nevado, tools/blocks/pino.py), con el
 centro despejado para el trineo (sus surcos los deja el al pasar: MGSled) y alguna roca. Unida sin carga por abajo a la llanura de la salida (mapa 133,
-30 de ancho como ella: tools/ladera.rb). Todo se repite cada LOOP filas (la nieve, los pinos y las rocas), para que el tramo
+bajo lo que se pisa de ella: tools/ladera.rb). Todo se repite cada LOOP filas (la nieve, los pinos y las rocas), para que el tramo
 del bucle de los creditos (MGSled, trineo.rb) case sin costuras; las primeras filas, sin pinos, empalman con la llanura.
 Salida en work/blocks/: ladera_blocks.json, ladera_points.json y la vista previa (work/capturas/ladera_mapa.png).
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/ladera_blocks.py"""
@@ -15,11 +15,14 @@ from paintlib import dither_levels, rng
 from nieve import periodic, ramp
 from pino import pine
 
-W, H, LOOP, CLEAR = 30, 40, 12, 4                                               # (ancho como la llanura; el tramo que se repite; filas sin pinos)
+W, H, LOOP, CLEAR = 33, 40, 12, 4                                               # (el ancho: lo que se pisa de la llanura y 3 mas, para que el
+#                                                                                  camino quede centrado en el trineo; el tramo que se repite; filas sin pinos)
+SH = 3                                                                          # (todo, 3 columnas a la derecha: el trineo baja por la 22, no por la
+#                                                                                  19 de antes de los margenes de 8 columnas de la salida: el autor)
 LOOP_ROWS = (16, 16 + LOOP)                                                     # (el tramo del bucle: de la fila 16 a la 27)
-TRACK = (17, 21)                                                                # (la pista del trineo: sus columnas, alrededor de la 19,
-#                                                                                  donde baja (el sitio del trineo en la llanura); la camara
-#                                                                                  ve de la columna 11 y media a la 27 y media, con el hueco centrado)
+TRACK = (20, 24)                                                                # (la pista del trineo: sus columnas, alrededor de la 22,
+#                                                                                  donde baja (el sitio del trineo en la llanura, MGSled); la camara
+#                                                                                  ve de la columna 14 y media a la 30 y media, con el hueco centrado)
 F = Floor(W, H)
 # la nieve, con su textura en un periodo que divide el del bucle (LOOP filas = 192 px): la de nieve.SNOW, a 64 px
 P = 64
@@ -29,8 +32,8 @@ F.G[:] = np.tile(SN, (F.AH // P + 1, F.AW // P + 1, 1))[:F.AH, :F.AW]
 # (los surcos del trineo no van en el mapa: los va dejando el al pasar, MGSled.trail)
 # los pinos, a los dos lados, sueltos y a distintas alturas (nada de filas iguales), en un patron que se repite cada LOOP filas: (columna, fila
 # de su base dentro del tramo); el lado derecho, distinto del izquierdo
-LEFT = [(5, 0), (8, 1), (11, 2), (6, 3), (9, 5), (5, 6), (12, 7), (7, 8), (10, 9), (5, 10), (8, 11), (13, 4)]
-RIGHT = [(28, 0), (26, 1), (27, 3), (25, 4), (28, 5), (26, 6), (24, 8), (27, 8), (25, 10), (27, 11)]
+LEFT = [(x + SH, y) for x, y in [(5, 0), (8, 1), (11, 2), (6, 3), (9, 5), (5, 6), (12, 7), (7, 8), (10, 9), (5, 10), (8, 11), (13, 4)]]
+RIGHT = [(x + SH, y) for x, y in [(28, 0), (26, 1), (27, 3), (25, 4), (28, 5), (26, 6), (24, 8), (27, 8), (25, 10), (27, 11)]]
 pines = [(x, y) for y in range(CLEAR + 2, H + 2) for x, r in LEFT + RIGHT if y % LOOP == r]
 for x, y in sorted(pines, key=lambda p: p[1]):                                  # (de arriba abajo: los de delante, encima)
     if y < H: pine(F, x, y)
@@ -46,7 +49,7 @@ def _rock(d, cx, cy, r, seed):
     d.polygon(pts, fill=F.C("#2c3548")); d.polygon([(cx + (x - cx) * 0.9, cy + (y - cy) * 0.9 - 1) for x, y in pts], fill=F.C("#46536e"))
     top = [(cx + (x - cx) * 0.82, cy - r * 0.2 + (y - cy) * 0.5) for x, y in pts]
     d.polygon(top, fill=F.C("#eef3f9")); d.line(top[4:7], fill=F.C("#c3cddb"), width=1)
-ROCKS = [(15, 6, 8), (23, 2, 7), (16, 10, 6)]                                                 # (columna, fila en el tramo, radio)
+ROCKS = [(x + SH, y, r) for x, y, r in [(15, 6, 8), (23, 2, 7), (16, 10, 6)]]                                                 # (columna, fila en el tramo, radio)
 for k, (x, yb, r) in enumerate(ROCKS):
     for y in range(yb, H, LOOP):
         if y >= CLEAR: snow_rock(x * A + 8, y * A + 8, r, 900 + k); F.blocked.add((x, y))
