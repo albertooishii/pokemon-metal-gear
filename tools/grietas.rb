@@ -16,7 +16,7 @@ GRIETAS = {
 # grieta, centrada en su casilla, y la piedra, dos casillas a su derecha; Snake se pone debajo de cada una; en las ruinas, fuera, abajo
 OFRENDAS = {
   137 => [[63, 15, :LUGIA, [280]]],                                  # costa: en la punta derecha de la repisa (de 4)
-  138 => [[18, 16, :HOOH, [290, 291]]],                              # bosque: fuera de las ruinas, al pie de su escalinata, a la derecha (tools/bosque.rb)
+  138 => [[19, 15, :HOOH, [290, 291]]],                              # bosque: fuera de las ruinas, contra el pie de su muro, a la derecha de la escalinata (tools/bosque.rb)
   139 => [[65, 26, :MOLTRES, [280]]],                                # tuneles
   140 => [[59, 20, :ARTICUNO, [280]]],                               # laderas
   141 => [[52, 12, :ZAPDOS, [280]]]                                  # crater
