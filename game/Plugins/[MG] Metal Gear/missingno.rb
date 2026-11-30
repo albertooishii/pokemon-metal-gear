@@ -4,7 +4,7 @@
 # solo mientras dura: el mapa no cambia) y la pantalla se desgarra; Otacon cuenta por el codec lo de los huecos de los Pokemon borrados y Mew
 # (el 15 en hexadecimal) y Missingno baja por el haz de la plataforma del rival (su sprite lo pone el autor: Graphics/Pokemon/...). Por los
 # huecos de la sala, cada vez mas, se ve el mundo real: la habitacion del autor (Graphics/Pictures/mundo_real, tools/mundo_real.py).
-# No se puede atrapar de verdad (el autor): si se le captura, la pantalla falla, el objeto 6 de la mochila pasa a 128 sin que nadie diga nada,
+# No se puede atrapar de verdad (el autor): si se le captura, la pantalla falla, el objeto 6 de la mochila sube 128 sin que nadie diga nada,
 # Missingno se borra (del equipo o de la caja; en la Pokedex, solo visto), la VR se rompe entera (solo se ve el mundo real), se guarda la
 # partida sin preguntar y el juego se reinicia solo.
 # Vencido o huido, se desvanece y vuelve la proxima vez que se entre en la sala.
@@ -58,8 +58,8 @@ module MGMissingno
   def trick
     pbBGMStop; tear(1.6)
     six = $bag.pockets.compact.flatten(1).reject { |it, _| GameData::Item.get(it).is_important? }[5]   # (el objeto 6 de la mochila, de los
-    six[1] = 128 if six                                                 #   que se tienen varios (no los objetos clave), contando bolsillo tras
-    #                                                                     bolsillo como la bolsa unica de Rojo y Azul: 128, sin decir nada)
+    six[1] = [six[1] + 128, Settings::BAG_MAX_PER_SLOT].min if six      #   que se tienen varios (no los objetos clave), contando bolsillo tras
+    #                                                                     bolsillo como la bolsa unica de Rojo y Azul: 128 mas, sin decir nada)
     if (i = $player.party.rindex { |pk| pk.species == SP })            # (se borra: del equipo o de la caja; en la Pokedex, solo visto)
       $player.party.delete_at(i)
     else
