@@ -1,20 +1,16 @@
 #===============================================================================
 # Las dos maquinas de Otacon en la salita de su laboratorio (el autor; el dibujo, tools/maquinas_lab.py; los eventos, tools/lab_events.rb;
 # Otacon las explica en su escena del laboratorio): se usan mirando hacia ellas desde la casilla de delante, y funcionan solas.
-#   - MGFossil.use: revive un fosil de la mochila (los de Galar, de dos en dos, como en Espada y Escudo) en su Pokemon, a nivel LEVEL.
-#   - MGForms.use: cambia la forma de un Pokemon del equipo entre las de adorno (Rotom, Vivillon, Furfrou...) y entre la normal y las
+#   - MGFossil.use: revive un fosil de la mochila en su Pokemon, a nivel LEVEL.
+#   - MGForms.use: cambia la forma de un Pokemon del equipo entre las de adorno (Unown, Dudunsparce) y entre la normal y las
 #     regionales (Alola, Galar, Hisui, Paldea). Nunca las de combate ni las de leyenda.
 #===============================================================================
 module MGFossil
-  FOSSILS = { HELIXFOSSIL: :OMANYTE, DOMEFOSSIL: :KABUTO, OLDAMBER: :AERODACTYL, ROOTFOSSIL: :LILEEP, CLAWFOSSIL: :ANORITH,
-              SKULLFOSSIL: :CRANIDOS, ARMORFOSSIL: :SHIELDON, COVERFOSSIL: :TIRTOUGA, PLUMEFOSSIL: :ARCHEN, JAWFOSSIL: :TYRUNT,
-              SAILFOSSIL: :AMAURA }
-  HALVES = { %i[FOSSILIZEDBIRD FOSSILIZEDDRAKE] => :DRACOZOLT, %i[FOSSILIZEDBIRD FOSSILIZEDDINO] => :ARCTOZOLT,
-             %i[FOSSILIZEDFISH FOSSILIZEDDRAKE] => :DRACOVISH, %i[FOSSILIZEDFISH FOSSILIZEDDINO] => :ARCTOVISH }
+  FOSSILS = { HELIXFOSSIL: :OMANYTE, DOMEFOSSIL: :KABUTO, OLDAMBER: :AERODACTYL }   # (los de Kanto, los de la Pokedex: docs/pokedex.md)
   LEVEL = 20
   module_function
 
-  def choices = FOSSILS.filter_map { |it, sp| [[it], sp] if $bag.has?(it) } + HALVES.filter_map { |its, sp| [its, sp] if its.all? { |i| $bag.has?(i) } }
+  def choices = FOSSILS.filter_map { |it, sp| [[it], sp] if $bag.has?(it) }
 
   def use
     return if $game_player.direction != 8
@@ -35,8 +31,7 @@ end
 
 module MGForms
   REGIONAL = /Alolan|Galarian|Hisuian|Paldean/
-  COSMETIC = %i[UNOWN BURMY SHELLOS GASTRODON ROTOM BASCULIN DEERLING SAWSBUCK VIVILLON FLABEBE FLOETTE FLORGES FURFROU ORICORIO
-                ALCREMIE TOXTRICITY SQUAWKABILLY TATSUGIRI DUDUNSPARCE MAUSHOLD]
+  COSMETIC = %i[UNOWN DUDUNSPARCE]                                      # (las de adorno de la Pokedex de Shadow Moses: docs/pokedex.md)
   SKIP = /Mega|Gigantamax|Gigamax|Eternal|Primal|Zen|Busted|Crowned|Origin|Therian|Totem|Partner|Starter|Cap/   # (las de combate y las
   module_function                                                                                                #   de leyenda)
 

@@ -21,7 +21,11 @@ module MGMega
   end
 
   # todas las megapiedras que vende Johnny (las del juego, menos las de legendarios y singulares)
-  def shop_stones = GameData::Item.keys.select { |k| GameData::Item.get(k).is_mega_stone? && !NOT_SOLD.include?(k) }
+  def shop_stones                                                      # (las de los Pokemon de la Pokedex de Shadow Moses: docs/pokedex.md)
+    dex = pbLoadRegionalDexes[0]
+    st = []; GameData::Species.each { |d| st << d.mega_stone if d.mega_stone && dex.include?(d.species) }
+    st.uniq - NOT_SOLD
+  end
 end
 
 class PokemonGlobalMetadata

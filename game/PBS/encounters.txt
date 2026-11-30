@@ -636,7 +636,7 @@ Cave,8
     25,PINECO,14,16
     20,ONIX,14,16
     10,MEOWTH_2,13,15
-    4,BELDUM,13,16
+    10,TYROGUE,13,16
 #-------------------------------
 [089,2] # etapa 2
 Cave,8
@@ -645,8 +645,8 @@ Cave,8
     25,PINECO,14,16
     20,ONIX,14,16
     10,MEOWTH_2,13,15
+    10,TYROGUE,13,16
     4,BELDUM,13,16
-    10,MANKEY,13,16
 #-------------------------------
 [089,3] # etapa 3
 Cave,8
@@ -655,9 +655,10 @@ Cave,8
     25,PINECO,14,16
     20,ONIX,14,16
     10,MEOWTH_2,13,15
+    10,TYROGUE,13,16
     4,BELDUM,13,16
-    10,MANKEY,13,16
     20,BRONZOR,14,16
+    10,MANKEY,13,16
 #-------------------------------
 [089,4] # etapa 4
 Cave,8
@@ -666,9 +667,10 @@ Cave,8
     25,PINECO,14,16
     20,ONIX,14,16
     10,MEOWTH_2,13,15
+    10,TYROGUE,13,16
     4,BELDUM,13,16
-    10,MANKEY,13,16
     20,BRONZOR,14,16
+    10,MANKEY,13,16
     5,PORYGON,16
 #-------------------------------
 [089,10] # posjuego
@@ -684,6 +686,7 @@ Cave,8
     10,HERACROSS,50,56
     10,ANNIHILAPE,50,56
     10,SMEARGLE,50,56
+    10,HITMONLEE,50,56
 #-------------------------------
 [091,2] # etapa 2
 Land,21
@@ -707,6 +710,7 @@ Land,21
     8,UNOWN,14,16
     10,BONSLY,14,16
     15,BERGMITE,14,16
+    10,NIDORANmA,14,16
 #-------------------------------
 [091,4] # etapa 4
 Land,21
@@ -719,6 +723,7 @@ Land,21
     8,UNOWN,14,16
     10,BONSLY,14,16
     15,BERGMITE,14,16
+    10,NIDORANmA,14,16
     15,SEEL,14,16
 #-------------------------------
 [091,10] # posjuego
@@ -731,6 +736,7 @@ Land,21
     5,MAMOSWINE,58,60
     8,UNOWN,50,56
     10,SUDOWOODO,50,56
+    10,NIDOKING,50,56
     10,SHUCKLE,50,56
 #-------------------------------
 [095,10] # posjuego
@@ -749,7 +755,7 @@ Cave,6
     20,ONIX,22,25
     5,ROCKRUFF,23,25
     15,DUNSPARCE,22,24
-    10,PAWNIARD,22,25
+    4,GIBLE,22,25
 #-------------------------------
 [098,6] # etapa 6
 Cave,6
@@ -759,9 +765,9 @@ Cave,6
     20,ONIX,22,25
     5,ROCKRUFF,23,25
     15,DUNSPARCE,22,24
-    10,PAWNIARD,22,25
-    15,GOLBAT,24,25
     4,GIBLE,22,25
+    15,GOLBAT,24,25
+    10,PAWNIARD,22,25
 #-------------------------------
 [098,10] # posjuego
 Cave,6
@@ -783,7 +789,6 @@ Cave,8
     5,MAREEP,31
     15,PICHU,29,31
     10,FARFETCHD,29,31
-    10,TYROGUE,29,31
 #-------------------------------
 [106,8] # etapa 8
 Cave,8
@@ -794,7 +799,6 @@ Cave,8
     5,MAREEP,31
     15,PICHU,29,31
     10,FARFETCHD,29,31
-    10,TYROGUE,29,31
     10,RIOLU,29,31
 #-------------------------------
 [106,9] # etapa 9
@@ -806,7 +810,6 @@ Cave,8
     5,MAREEP,31
     15,PICHU,29,31
     10,FARFETCHD,29,31
-    10,TYROGUE,29,31
     10,RIOLU,29,31
     10,MACHOP,29,31
 #-------------------------------
@@ -820,7 +823,7 @@ Cave,8
     10,SIRFETCHD,50,56
     10,MACHAMP,50,56
     10,LUCARIO,50,56
-    10,HITMONLEE,50,56
+    10,SNEASLER,50,56
 #-------------------------------
 [108,7] # etapa 7
 Cave,8
@@ -830,7 +833,7 @@ Cave,8
     20,MISDREAVUS,31,32
     5,HOUNDOUR,33
     15,SNOVER,31,33
-    10,GASTLY,31,33
+    10,PURRLOIN,31,33
 #-------------------------------
 [108,8] # etapa 8
 Cave,8
@@ -840,7 +843,7 @@ Cave,8
     20,MISDREAVUS,31,32
     5,HOUNDOUR,33
     15,SNOVER,31,33
-    10,GASTLY,31,33
+    10,PURRLOIN,31,33
     10,INKAY,31,33
 #-------------------------------
 [108,9] # etapa 9
@@ -851,9 +854,9 @@ Cave,8
     20,MISDREAVUS,31,32
     5,HOUNDOUR,33
     15,SNOVER,31,33
-    10,GASTLY,31,33
-    10,INKAY,31,33
     10,PURRLOIN,31,33
+    10,INKAY,31,33
+    10,GASTLY,31,33
 #-------------------------------
 [108,10] # posjuego
 Cave,8
@@ -875,7 +878,7 @@ Cave,8
     20,MISDREAVUS,31,32
     5,HOUNDOUR,33
     15,SNOVER,31,33
-    10,GASTLY,31,33
+    10,PURRLOIN,31,33
 #-------------------------------
 [109,8] # etapa 8
 Cave,8
@@ -885,7 +888,7 @@ Cave,8
     20,MISDREAVUS,31,32
     5,HOUNDOUR,33
     15,SNOVER,31,33
-    10,GASTLY,31,33
+    10,PURRLOIN,31,33
     10,INKAY,31,33
 #-------------------------------
 [109,9] # etapa 9
@@ -896,9 +899,9 @@ Cave,8
     20,MISDREAVUS,31,32
     5,HOUNDOUR,33
     15,SNOVER,31,33
-    10,GASTLY,31,33
-    10,INKAY,31,33
     10,PURRLOIN,31,33
+    10,INKAY,31,33
+    10,GASTLY,31,33
 #-------------------------------
 [109,10] # posjuego
 Cave,8
@@ -1022,10 +1025,10 @@ Cave,10
 [123,9] # etapa 9
 Cave,8
     100,DITTO,38,41
-    10,DROWZEE,38,41
-    10,ABRA,38,41
     10,HATENNA,38,41
     10,WYNAUT,38,41
+    10,ABRA,38,41
+    10,DROWZEE,38,41
 #-------------------------------
 [123,10] # posjuego
 Cave,8
@@ -1047,6 +1050,7 @@ Cave,8
     15,GRIMER,39,41
     10,SPINARAK,39,41
     10,WEEDLE,39,41
+    10,NIDORANfE,39,41
     10,BELLSPROUT,39,41
     10,ODDISH,39,41
 #-------------------------------
@@ -1060,8 +1064,8 @@ Cave,8
     10,CROBAT,50,56
     10,CURSOLA,50,56
     10,VICTREEBEL,50,56
+    10,NIDOQUEEN,50,56
     10,VILEPLUME,50,56
-    10,SNEASLER,50,56
     10,ARIADOS,50,56
     10,BEEDRILL,50,56
 #-------------------------------
@@ -1074,9 +1078,9 @@ Cave,8
     10,QWILFISH,40,42
     5,GOLBAT,42
     15,GRIMER,40,42
+    10,SCYTHER,40,42
     10,VENONAT,40,42
     10,HONEDGE,40,42
-    10,SCYTHER,40,42
 #-------------------------------
 [126,10] # posjuego
 Cave,8

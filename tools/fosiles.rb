@@ -1,19 +1,12 @@
 # Los fosiles (el autor: que haya que revivirlos en la maquina de Otacon, maquinas.rb, y no salgan salvajes, tools/pbs.rb FOSSIL_LINES):
-# uno por especie, en su Poke Ball en un recoveco de la zona donde antes salia salvaje (a la vista: sin nada por encima que lo tape);
-# enterrado solo en la zona de minas (el autor: el campo de Voltorb del Canon, minas.rb, que se ve con las Gafas termicas: :buried); los de Galar (que se combinan de dos en dos), en los sitios
-# donde salian Dracozolt, Arctozolt, Dracovish y Arctovish. Los anaden build_blocks_map y tools/dock.rb al montar cada mapa (with_fossils),
-# desde el evento FOSSIL_ID0.
+# los de Kanto, los unicos de la Pokedex de Shadow Moses (docs/pokedex.md), uno por especie, en su Poke Ball en un recoveco de la zona
+# (a la vista: sin nada por encima que lo tape); enterrado (:buried, con las Gafas termicas), solo en la zona de minas. Los anaden
+# build_blocks_map y tools/dock.rb al montar cada mapa (with_fossils), desde el evento FOSSIL_ID0.
 require_relative "evlib"
 FOSSILS = {
-  76  => [[5, 15, :HELIXFOSSIL], [2, 33, :COVERFOSSIL], [10, 40, :FOSSILIZEDFISH]],   # Muelle: Omanyte, Tirtouga y el pez (Dracovish)
-  83  => [[4, 38, :DOMEFOSSIL], [54, 44, :FOSSILIZEDDRAKE]],                          # conducto inundado: Kabuto y el dragon (Arctovish)
-  98  => [[3, 12, :OLDAMBER]],                                                          # Cueva: Aerodactyl
-  91  => [[2, 41, :ROOTFOSSIL], [21, 43, :SKULLFOSSIL, :buried], [7, 49, :SAILFOSSIL]],     # Canon: Lileep, Cranidos (enterrado, entre las minas) y Amaura
-  89  => [[46, 4, :CLAWFOSSIL], [39, 19, :JAWFOSSIL], [2, 10, :FOSSILIZEDBIRD]],     # B2 Sur: Anorith, Tyrunt y el pajaro (Dracozolt)
-  126 => [[35, 3, :ARMORFOSSIL]],                                                       # base de REX: Shieldon
-  117 => [[1, 17, :PLUMEFOSSIL]],                                                     # la sala del montacargas (en la plataforma, nada:
-                                                                                       #   el autor): Archen
-  106 => [[30, 28, :FOSSILIZEDDINO]]                                                    # Torre B: el dino (Arctozolt)
+  76  => [[5, 15, :HELIXFOSSIL]],                                                      # Muelle: Omanyte
+  83  => [[4, 38, :DOMEFOSSIL]],                                                       # conducto inundado: Kabuto
+  98  => [[3, 12, :OLDAMBER]]                                                          # Cueva: Aerodactyl
 }
 FOSSIL_ID0 = 260
 

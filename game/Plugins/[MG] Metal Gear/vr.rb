@@ -32,11 +32,9 @@ module MGVR
   # superada la torre, el huevo de Phione y, en el mostrador, Pokemon especiales que cambia Otacon por placas (una vez cada uno; su lista
   # tambien cuenta para la estrella de la Pokedex de la ficha, ficha.rb)
   ROJO_TAGS = 10
-  SHOP = [[:PORYGON, 15], [:TYPENULL, 25], [:MAGEARNA, 40],           # (los artificiales y digitales que no salen salvajes, y los
-          *%i[IRONTREADS IRONBUNDLE IRONHANDS IRONJUGULIS IRONMOTH IRONTHORNS].map { |s| [s, 30] },   #   Paradoja del futuro, datos de
-          *%i[IRONVALIANT IRONLEAVES IRONBOULDER IRONCROWN].map { |s| [s, 35] },   #   Pokemon que aun no existen: el autor; precios provisionales)
-          *%i[GREATTUSK SCREAMTAIL BRUTEBONNET FLUTTERMANE SLITHERWING SANDYSHOCKS].map { |s| [s, 30] },   # (y los Paradoja del pasado, los
-          *%i[ROARINGMOON WALKINGWAKE GOUGINGFIRE RAGINGBOLT].map { |s| [s, 35] }]   #   que vuelven de antes: el autor; Koraidon, legendario, no)
+  SHOP = [[:PORYGON, 15], [:TYPENULL, 25], [:IRONVALIANT, 35]]        # (los artificiales: Porygon y Tipo: Cero; y Ferropaladin, el del Ninja,
+  #                                                                       datos de un Pokemon que aun no existe: los de la Pokedex de Shadow
+  #                                                                       Moses que no salen salvajes, docs/pokedex.md; precios provisionales)
   SHOP_LEVEL = 50
   module_function
 

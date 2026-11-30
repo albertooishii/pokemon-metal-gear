@@ -37,7 +37,7 @@ def species():
     for f in ("pokemon.txt", "pokemon_base_Gen_9_Pack.txt", "pokemon_mg.txt"):
         cur = None
         for line in open(f"{PBS}/{f}", encoding="utf-8-sig"):
-            m = re.match(r"^\[([A-Z0-9_]+)\]", line)
+            m = re.match(r"^\[([A-Za-z0-9_]+)\]", line)
             if m: cur = m.group(1); sp.setdefault(cur, {"evo": [], "flags": set(), "types": [], "name": cur}); continue
             if not cur: continue
             k, _, v = line.partition("="); k, v = k.strip(), v.strip()
@@ -63,7 +63,7 @@ def main():
     for s in sp: fam[root(s)].append(s)
     enc = set()                                                         # (solo los mapas de Shadow Moses: los de ejemplo de Essentials, del
     for blk in re.split(r"^\[", open(f"{PBS}/encounters.txt", encoding="utf-8-sig").read(), flags=re.M)[1:]:   #  2 al 75, no se visitan)
-        if int(blk[:3]) >= 76: enc |= set(re.findall(r"^\s+\d+,([A-Z0-9_]+),", blk, re.M))
+        if int(blk[:3]) >= 76: enc |= set(re.findall(r"^\s+\d+,([A-Za-z0-9_]+),", blk, re.M))
     try:                                                                # (lo que repartio la vez anterior ya esta en encounters.txt: no cuenta;
         prev = json.load(open("tools/salvajes_reparto.json"))          #  se queda como estaba y solo se reparten las familias nuevas)
     except FileNotFoundError:
