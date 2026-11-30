@@ -322,10 +322,11 @@ SKY = {"aurora": sky_aurora, "atardecer": sky_atardecer, "ceniza": sky_ceniza}
 # bloques (el puzle: ICE_SLIDES resbaladas como minimo); a los lados, columnas de hielo altas (no se rodea); carambanos bajo el borde
 ICE_LEGEND = (CX, Y0)                                                  # (todo, una fila mas arriba que en el boceto: el autor; Articuno, en la de
 ICE_TOP = rect(15, 6, 17, 6)                                          #   arriba, y abajo, mas nieve)
-ICE = rect(10, 7, 22, 15)
+ICE = rect(10, 6, 22, 15) - ICE_TOP                                  # (hasta el borde de arriba: los cristales, encima, asomando: el autor)
 ICE_SNOW = ICE_TOP | rect(X0, 16, X1, Y1)
-ICE_SIDES = rect(X0, Y0, 9, 15) | rect(23, Y0, X1, 15) | rect(10, 6, 14, 6) | rect(18, 6, 22, 6)
-ICE_BLOCKS = [(10, 7), (11, 13), (13, 7), (13, 13), (16, 14), (17, 12), (18, 7), (18, 10), (19, 14), (20, 9), (22, 7), (22, 15)]
+ICE_SIDES = rect(X0, Y0, 9, 15) | rect(23, Y0, X1, 15)
+ICE_RIM = rect(X0, Y0 - 1, 14, Y0 - 1) | rect(18, Y0 - 1, X1, Y0 - 1)    # (los cristales de arriba: con el pie en el borde, fuera de la losa)
+ICE_BLOCKS = [(10, 11), (10, 15), (11, 13), (12, 6), (15, 7), (15, 10), (16, 14), (17, 12), (18, 10), (20, 9), (21, 12), (22, 7)]
 ICE_SLIDES = 5
 
 
@@ -383,17 +384,14 @@ def hielo(F, v, glow_ok, yy, xx):
     F.G[fl] = np.asarray(g.convert("RGB"))[fl]
     F.ice = set(ICE) - set(ICE_BLOCKS)
     halo(F, ICE_LEGEND[0] * A + 8, ICE_LEGEND[1] * A + 10, 30, 18, "#ffffff", 0.3, glow_ok)   # (la luz de la aurora, ante Articuno)
-    for x, y in sorted(ICE_BLOCKS, key=lambda c: c[1]):               # los bloques del puzle: las rocas nevadas de la Cueva Glaciada
-        top, base = (Image.fromarray(bw_cave.desat(bw_cave.piece(i))) for i in SNOW_ROCK)
-        F.obj.alpha_composite(top, (x * A, (y - 1) * A)); F.pri[(x, y - 1)] = max(F.pri.get((x, y - 1), 0), 1)
-        F.obj.alpha_composite(base, (x * A, y * A)); F.blocked.add((x, y))
     rng = np.random.default_rng(31)                                    # a los lados y arriba, racimos de cristales de hielo de Vitro: arriba del todo,
     left = set(ICE_SIDES)                                              #   los grandes en el borde de la losa, asomando por encima (el autor); a los
     big = []                                                           #   lados, al tresbolillo; y en lo que queda, los altos y los pequenos
+    rim = set(ICE_RIM); left |= rim
     for x in range(X0, X1, 2):
-        if {(x, Y0), (x + 1, Y0)} <= left: big.append((x, Y0)); left -= {(x, Y0), (x + 1, Y0)}
-    for y in range(Y0 + 2, 16, 2):
-        for x in range(X0 + (y // 2) % 2, X1, 2):
+        if {(x, Y0 - 1), (x + 1, Y0 - 1)} <= rim: big.append((x, Y0 - 1)); left -= {(x, Y0 - 1), (x + 1, Y0 - 1)}
+    for y in range(Y0 + 1, 16, 2):                                     # (los de los lados, de dos en dos filas)
+        for x in (X0, X1 - 1):
             if {(x, y), (x + 1, y), (x, y - 1), (x + 1, y - 1)} <= left: big.append((x, y)); left -= {(x, y), (x + 1, y), (x, y - 1), (x + 1, y - 1)}
     small = sorted(left, key=lambda c: c[1])
     F.blocked |= ICE_SIDES                                             # (no se rodea la placa: ni por detras de los cristales)
@@ -401,6 +399,10 @@ def hielo(F, v, glow_ok, yy, xx):
         if kind == "g": put_sprite(F, vitro("V-Cueva Hielo.png", *ICE_CRYSTALS["grande"]), x, y_, 2); continue
         k = ("alto", "alto2", "pequeno", "pequeno2", "cupula", "cupula2")[int(rng.integers(0, 6))] if (x, y_ - 1) not in small else ("pequeno", "pequeno2", "cupula", "cupula2")[int(rng.integers(0, 4))]
         put_sprite(F, vitro("V-Cueva Hielo.png", *ICE_CRYSTALS[k]), x, y_, 1)
+    for x, y in sorted(ICE_BLOCKS, key=lambda c: c[1]):               # los bloques del puzle: las rocas nevadas de la Cueva Glaciada
+        top, base = (Image.fromarray(bw_cave.desat(bw_cave.piece(i))) for i in SNOW_ROCK)
+        F.obj.alpha_composite(top, (x * A, (y - 1) * A)); F.pri[(x, y - 1)] = max(F.pri.get((x, y - 1), 0), 1)
+        F.obj.alpha_composite(base, (x * A, y * A)); F.blocked.add((x, y))
     face = F.face_mask                                                 # carambanos: cuelgan del pie de la cara de la losa, sobre el vacio
     for X in range(F.AW):
         ys = np.nonzero(face[:, X])[0]
@@ -495,8 +497,10 @@ ISLET, CAUSEWAY, BRIDGE = {(16, 7), (15, 8), (16, 8), (17, 8)}, rect(16, 9, 16, 
 LAKE = rect(11, 6, 21, 10) - {(11, 6), (11, 10), (12, 10)} - ISLET - CAUSEWAY
 RIVER = rect(20, 11, 21, 12) | rect(X0 - 1, 13, 21, 14)            # (sale del lago: su brazo, una casilla a la izquierda, el autor)
 LAVAFALL = {(X0 - 1, y) for y in range(15, H)}                        # (por donde cae al vacio: la lava sigue por debajo de la cascada)
-OPEN_LEFT = sorted((X0 - 2, y) for y in range(13, H))                 # (a la izquierda del rio y de su caida, sin el borde de roca de la lava:
+OPEN_LEFT = sorted([(X0 - 2, y) for y in range(13, H)] + [(X0 - 1, 12)])   # (a la izquierda del rio y de su caida, y encima de su punta, sin el
+#                                                                     borde de roca de la lava;
 #                                                                     no hay pared y se ve que cae: el autor; autotile_same de blocks_map.rb)
+CURVE = (X0 - 1, 13)                                                  # (y ahi, donde la lava se asoma al vacio, la esquina en curva: el autor)
 VOL = 302 * 8                                                         # (la variante volcanica de la hoja de cueva de Anil)
 OBS = [(12, 9, 18), (24, 18, 34), (40, 34, 58), (72, 66, 102), (150, 146, 186)]   # (la obsidiana de los tuneles)
 
@@ -532,6 +536,10 @@ def lava(F, v, glow_ok, yy, xx):
     fall = lava_fall()
     F.autos_top = {c: (fall, (15, 0, 0)) for c in LAVAFALL}            # (al vacio: encima de la lava, que sigue sin borde, como en los tuneles)
     F.same = {"Lava isla": OPEN_LEFT}
+    cx, cy = (CURVE[0] + 1) * A, (CURVE[1] + 1) * A                   # (la esquina de arriba a la izquierda de la punta, redondeada: encima de la
+    corner = (np.hypot(xx - cx, yy - cy) > A) & (xx >= CURVE[0] * A) & (xx < cx) & (yy >= CURVE[1] * A) & (yy < cy)   #   lava, el cielo de detras)
+    over = np.zeros((F.AH, F.AW, 4), np.uint8); over[corner, :3] = F.G[corner]; over[corner, 3] = 255
+    F.obj.alpha_composite(Image.fromarray(over))
     F.preview_under = [lay(F, "Lava isla", lava_c, OPEN_LEFT), lay(F, fall, LAVAFALL)]
     cut = lambda x, y, w, h: Image.fromarray(bw_cave.desat(np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2][y:y + h, x:x + w]))
     boulder, pebble = cut(6 * A, (302 + 16) * A, 2 * A, 3 * A), cut(5 * A, (302 + 17) * A, A, 2 * A)   # (las rocas volcanicas de los tuneles)
