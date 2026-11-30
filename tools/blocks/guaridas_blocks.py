@@ -321,8 +321,9 @@ SKY = {"aurora": sky_aurora, "atardecer": sky_atardecer, "ceniza": sky_ceniza}
 # (el boceto, work/planos/guaridas_plano.py): nieve en polvo abajo y ante Articuno; en medio, la placa de hielo que hace resbalar, con sus
 # bloques (el puzle: ICE_SLIDES resbaladas como minimo); a los lados, columnas de hielo altas (no se rodea); carambanos bajo el borde
 ICE_LEGEND = (CX, Y0)                                                  # (todo, una fila mas arriba que en el boceto: el autor; Articuno, en la de
-ICE_TOP = rect(15, 6, 17, 6)                                          #   arriba, y abajo, mas nieve)
-ICE = rect(10, 6, 22, 15) - ICE_TOP                                  # (hasta el borde de arriba: los cristales, encima, asomando: el autor)
+ICE_TOP = {ICE_LEGEND}                                                #   arriba, y abajo, mas nieve)
+ICE_GUARD = {(15, 6), (17, 6)}                                        # (a sus lados, un cristal pequeno: se le habla solo desde abajo, al acabar el puzle)
+ICE = rect(10, 6, 22, 15) - ICE_TOP - ICE_GUARD                                 # (hasta el borde de arriba: los cristales, encima, asomando: el autor)
 ICE_SNOW = ICE_TOP | rect(X0, 16, X1, Y1)
 ICE_SIDES = rect(X0, Y0, 9, 15) | rect(23, Y0, X1, 15)
 ICE_RIM = rect(X0, Y0 - 1, 14, Y0 - 1) | rect(18, Y0 - 1, X1, Y0 - 1)    # (los cristales de arriba: con el pie en el borde, fuera de la losa)
@@ -330,7 +331,8 @@ ICE_BLOCKS = [(10, 11), (10, 15), (11, 13), (12, 6), (15, 7), (15, 10), (16, 14)
 ICE_SLIDES = 5
 
 
-def ice_slides(block):                                                # resbaladas minimas de la llegada al pie de Articuno (como en el juego: se
+def ice_slides(block):                                                # resbaladas minimas de la llegada a una casilla junto a Articuno (desde
+  #                                                                       cualquier lado se le habla; como en el juego: se
     from collections import deque                                     #   resbala hasta chocar o hasta pisar la nieve)
     ok = ICE | ICE_SNOW
     def slide(p, d):
@@ -348,7 +350,8 @@ def ice_slides(block):                                                # resbalad
             if n in block or n not in ok: continue
             t, c = (n, 0) if p in ICE_SNOW and n in ICE_SNOW else ((slide(p, d) if n in ICE else n), 1)
             if t not in best or best[p] + c < best[t]: best[t] = best[p] + c; (q.appendleft if c == 0 else q.append)(t)
-    return best.get((ICE_LEGEND[0], ICE_LEGEND[1] + 1))
+    near = [best[(ICE_LEGEND[0] + dx, ICE_LEGEND[1] + dy)] for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)) if (ICE_LEGEND[0] + dx, ICE_LEGEND[1] + dy) in best]
+    return min(near) if near else None
 
 
 VITRO = "referencias/GS Vitro[1.2.3]/Pokemon GS Vitro/Graphics/Tilesets/"
@@ -374,7 +377,7 @@ def put_sprite(F, im, x, y, w):                                       # un adorn
 
 
 def hielo(F, v, glow_ok, yy, xx):
-    assert ice_slides(set(ICE_BLOCKS) | {ICE_LEGEND}) == ICE_SLIDES, "el puzle del hielo ha cambiado"
+    assert ice_slides(set(ICE_BLOCKS) | ICE_GUARD | {ICE_LEGEND}) == ICE_SLIDES, "el puzle del hielo ha cambiado"
     fl = floor_px(F, v, glow_ok)
     g = Image.fromarray(F.G).convert("RGBA")                            # el suelo, el de la cueva de hielo de Vitro; encima, el hielo que resbala
     flo = [vitro("V-Cueva Hielo.png", 48, 96 + 16 * k, 16, 16) for k in (0, 1)]   #   de la Cueva Glaciada de Anil (como su lago)
@@ -387,17 +390,18 @@ def hielo(F, v, glow_ok, yy, xx):
     rng = np.random.default_rng(31)                                    # a los lados y arriba, racimos de cristales de hielo de Vitro: arriba del todo,
     left = set(ICE_SIDES)                                              #   los grandes en el borde de la losa, asomando por encima (el autor); a los
     big = []                                                           #   lados, al tresbolillo; y en lo que queda, los altos y los pequenos
-    rim = set(ICE_RIM); left |= rim
+    rim = set(ICE_RIM); left |= rim | ICE_GUARD
     for x in range(X0, X1, 2):
         if {(x, Y0 - 1), (x + 1, Y0 - 1)} <= rim: big.append((x, Y0 - 1)); left -= {(x, Y0 - 1), (x + 1, Y0 - 1)}
     for y in range(Y0 + 1, 16, 2):                                     # (los de los lados, de dos en dos filas)
         for x in (X0, X1 - 1):
             if {(x, y), (x + 1, y), (x, y - 1), (x + 1, y - 1)} <= left: big.append((x, y)); left -= {(x, y), (x + 1, y), (x, y - 1), (x + 1, y - 1)}
     small = sorted(left, key=lambda c: c[1])
-    F.blocked |= ICE_SIDES                                             # (no se rodea la placa: ni por detras de los cristales)
+    F.blocked |= ICE_SIDES | ICE_GUARD                                 # (no se rodea la placa: ni por detras de los cristales)
     for y_, kind, x in sorted([(y, "g", x) for x, y in big] + [(y, "s", x) for x, y in small]):
         if kind == "g": put_sprite(F, vitro("V-Cueva Hielo.png", *ICE_CRYSTALS["grande"]), x, y_, 2); continue
         k = ("alto", "alto2", "pequeno", "pequeno2", "cupula", "cupula2")[int(rng.integers(0, 6))] if (x, y_ - 1) not in small else ("pequeno", "pequeno2", "cupula", "cupula2")[int(rng.integers(0, 4))]
+        if (x, y_) in ICE_GUARD: k = "cupula"                          # (los dos de junto a Articuno, iguales)
         put_sprite(F, vitro("V-Cueva Hielo.png", *ICE_CRYSTALS[k]), x, y_, 1)
     for x, y in sorted(ICE_BLOCKS, key=lambda c: c[1]):               # los bloques del puzle: las rocas nevadas de la Cueva Glaciada
         top, base = (Image.fromarray(bw_cave.desat(bw_cave.piece(i))) for i in SNOW_ROCK)
