@@ -13,7 +13,7 @@ def with_grietas(map_id, events)
   (GRIETAS[map_id] || []).each_with_index do |(x, y, sp), i|
     id = GRIETA_ID0 + i
     raise "Grieta: el evento #{id} ya existe en el mapa #{map_id}" if events[id]
-    events[id] = event(id, "Grieta offset(0,-16)", x, y, [page, page(graphic: "grieta_ultra", step_anime: true, through: false, switch: SW_CLEARED_GAME,
+    events[id] = event(id, "Grieta offset(0,-18)", x, y, [page, page(graphic: "grieta_ultra", step_anime: true, through: false, switch: SW_CLEARED_GAME,
                                                                      list: cmds { script "MGUltra.enter(:#{sp}, #{id})" }), page(self_sw: "A")])
   end
   events
