@@ -35,13 +35,10 @@ ROOMS = {
                       crystal=[(10, 30, 50), (20, 70, 100), (40, 140, 170), (110, 220, 235), (220, 250, 255)],
                       pieces=[("grande", 9, 8), ("grande", 22, 9), ("mediano", 10, 14), ("mediano", 23, 15), ("pequeno", 12, 18), ("pequeno", 13, 18),
                               ("pequeno", 20, 18), ("pequeno", 21, 18), ("pequeno", 14, 9), ("pequeno", 19, 10)]),
-    "hielo": dict(floor=("#8ea4bc", "#98aec6", "#a2b8d0"), glow="#d8f0ff", edge=("#14203a", "#2c4870", "#4e78a2", "#80a8cc", "#bcdcf2"),
-                  rim=("#f2f8ff", "#b8d0e8"), crystal=[(40, 70, 110), (90, 130, 175), (150, 195, 230), (210, 238, 252), (255, 255, 255)],
-                  pieces=[("grande", 9, 8), ("grande", 22, 9), ("mediano", 10, 14), ("mediano", 23, 15), ("pequeno", 12, 18), ("pequeno", 13, 18),
-                          ("pequeno", 20, 18), ("pequeno", 21, 18), ("pequeno", 14, 9), ("pequeno", 19, 10)]),
-    "roca": dict(floor=("#34302c", "#3c3732", "#443e38"), edge=("#141210", "#26221e", "#3e3832", "#5e564c", "#867c6e"),
-                 rim=("#e8cc78", "#a8883e"), rock=("#1c1916", "#36312b", "#5a5248", "#8a8070", "#e2c470"),
-                 path=[0, 1, 2, 2, 1, 0, -1, -2, -2, -1, 0, 1, 1, 0, 0]),   # (el centro del paso en cada fila, desde arriba)
+    "hielo": dict(floor=("#c2cee0", "#cfd9e8", "#dbe3ef"), edge=("#14203a", "#2c4870", "#4e78a2", "#80a8cc", "#bcdcf2"),
+                  rim=("#f2f8ff", "#b8d0e8"), glow="#d8f0ff", sky="aurora", legend=(8 + 17 // 2, 6)),
+    "santuario": dict(floor=("#8a8070", "#948a78", "#7e7566"), edge=("#1c1814", "#332d26", "#524a3e", "#7a705e", "#a69a80"),
+                      rim=("#e8cc78", "#a8883e"), sky="atardecer"),
     "agua": dict(floor=("#1e2a34", "#24323c", "#2a3a44"), glow="#43765b", edge=ROCK, rim=("#8a94c8", "#5a6494"), foam=("#cfe6d6", "#a6ccb4"),
                  water=("#152c26", "#20443a", "#2d5a49", "#43765b", "#679879", "#a0c69d"), shallow=("#6fa88a", "#5e9a7c", "#548e72"),
                  stone=("#1c2238", "#3a4262", "#566084", "#7a84aa", "#a8b0d4"), kerb=(6, 5), fall=(CX - 1, CX, CX + 1),
@@ -53,13 +50,9 @@ ROOMS = {
                     plants=[("mediano", 11, 7), ("pequeno", 17, 10), ("mediano", 21, 8), ("pequeno", 16, 14), ("mediano", 12, 19), ("pequeno", 10, 16),
                             ("mediano", 21, 19), ("pequeno", 19, 6)],
                     trees=[(X0, Y0 + 1), (X0, Y0 + 6), (X0 + RW - 2, Y0 + 2), (X0 + RW - 2, Y0 + 9), (X0, Y0 + 12)]),
-    "lava": dict(floor=("#2c2422", "#332a27", "#3a302c"), edge=("#120c0c", "#241614", "#3e2620", "#5e3a2c", "#86563e"), rim=("#c88a5a", "#8a5634"),
-                   mud=("#8a1c04", "#c03208", "#e45c10", "#f88c22", "#fcbc44", "#ffe888"), shallow=("#fcbc44", "#f8a032", "#f08024"),
-                   foam=("#3a2018", "#5a3020"),
-                   puddles=[(11.0, 9.0, 2.1, 1.5), (21.6, 9.2, 1.8, 1.6), (12.0, 15.2, 1.6, 1.3), (22.2, 16.1, 2.1, 1.3), (17.8, 12.2, 1.5, 1.2)],
-                   glow="#e86420", grass_ovals=[],
-                   fumaroles=[(12, 11), (19, 8), (22, 18)],
-                   vapor=[206, 198, 190], bubbles=[244, 150, 70]),
+    "lava": dict(floor=("#3a3032", "#40363a", "#463b3e"), edge=("#120c0c", "#241614", "#3e2620", "#5e3a2c", "#86563e"), rim=("#c88a5a", "#8a5634"),
+                 glow="#e86420", sky="ceniza", fumaroles=[(11, 17), (21, 16)], vapor=[206, 198, 190],
+                 ),
 }
 SHEET = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]   # (la hoja de cueva de Anil, a pixeles de arte)
 
@@ -99,31 +92,6 @@ def crystals(F, v, glow_ok, yy, xx):                                  # los cris
     for kind, x, yb in sorted(v["pieces"], key=lambda p: p[2]):        # (de atras adelante)
         im = crys[kind]; w_ = 2 if kind == "grande" else 1
         F.obj.alpha_composite(im, (x * A + (w_ * A - im.width) // 2, (yb + 1) * A - im.height))
-
-
-def rocks(F, v, glow_ok, yy, xx):                                     # los peñascos a los lados del paso que serpentea
-    boulder = recolor(6 * A, (302 + 16) * A, 2 * A, 3 * A, v["rock"]); pebble = recolor(5 * A, (302 + 17) * A, A, 2 * A, v["rock"])
-    area = {(x, y) for y in range(Y0, Y0 + RH) for x in range(X0, X0 + RW) if abs(x - (CX + v["path"][y - Y0])) > 2}
-    F.blocked |= area
-    big, small, covered = [], [], set()
-    for yb in range(Y0 + 1, Y0 + RH, 2):                               # (en filas de dos, al tresbolillo: las de detras asoman por encima)
-        for x in range(X0 + (yb // 2) % 2, X0 + RW - 1, 2):
-            cells = {(x, yb), (x + 1, yb), (x, yb - 1), (x + 1, yb - 1)}
-            if cells <= area and not cells & covered: big.append((x, yb)); covered |= cells
-    for c in sorted(area - covered): small.append(c)
-    for x, yb in big: F.shadow(x * A + 2, (yb + 1) * A - 4, (x + 2) * A - 2)
-    for x, y in small: F.shadow(x * A + 3, (y + 1) * A - 4, (x + 1) * A - 3)
-    pieces = [(yb, "b", x) for x, yb in big] + [(y, "p", x) for x, y in small]
-    rng = np.random.default_rng(21)                                    # (variedad: unas al reves y unas mas claras u oscuras que otras)
-    def vary(im):
-        if rng.random() < 0.5: im = im.transpose(Image.FLIP_LEFT_RIGHT)
-        a = np.asarray(im).astype(float).copy(); a[..., :3] *= rng.uniform(0.86, 1.1)
-        return Image.fromarray(a.clip(0, 255).astype(np.uint8))
-    for yb, k, x in sorted(pieces):                                    # (de atras adelante; lo que sube, tapa a quien pasa por detras)
-        im = vary(boulder if k == "b" else pebble); w_ = 2 if k == "b" else 1
-        F.obj.alpha_composite(im, (x * A + (w_ * A - im.width) // 2, (yb + 1) * A - im.height))
-        for j in range(1, (im.height + A - 1) // A):
-            for i in range(w_): F.pri[(x + i, yb - j)] = max(F.pri.get((x + i, yb - j), 0), j)
 
 
 ROCK_TEX = np.asarray(Image.open("referencias/anil/Pokemon Anil v4.14/Graphics/Tilesets/Exterior1.png").convert("RGBA"))[480:544:2, 160:224:2][7:23, 8:24]
@@ -285,38 +253,310 @@ def wilds(F, v, glow_ok, yy, xx):                                     # la sala 
     for x, y in v["trees"]: F.high |= {(x + i, y - 1) for i in (0, 1)}  # (su copa, que sube una fila, tapa a quien pasa por detras)
 
 
-def toxic(F, v, glow_ok, yy, xx):                                     # la sala de veneno: charcos de lodo morado (el agua de B/N con su orilla, en
-    from orilla import water, kit_water                                #   morados; no se pisan; burbujean: su vapor, MGVents), hierba alta en violetas
-    from nieve import fumarole                                         #   enfermizos (la de la sala natural, recoloreada; se pisa) y fumarolas de vapor
-    #                                                                     toxico (las del crater, con su vapor en violeta)
-    mud = kit_water("Sea without shore", "Guarida lava", v["mud"])
-    wet = np.zeros((F.AH, F.AW), bool)                                  # (en manchas redondeadas, algo irregulares)
-    for k, (cx, cy, rx, ry) in enumerate(v["puddles"]):
-        ph = np.random.default_rng(50 + k).uniform(0, 6.3, 2); th = np.arctan2(yy - cy * A, xx - cx * A)
-        wet |= ((xx - cx * A) / (rx * A)) ** 2 + ((yy - cy * A) / (ry * A)) ** 2 < 1 + 0.16 * np.sin(3 * th + ph[0]) + 0.08 * np.sin(5 * th + ph[1])
-    wet &= glow_ok
-    g_ = (np.round(0.24 * np.exp(-ndimage.distance_transform_edt(~wet) / 7) * 6) / 6)[..., None] * glow_ok[..., None]   # (su brillo violeta
-    F.G[:] = (F.G * (1 - g_) + hexc(v["glow"]) * g_).astype(np.uint8)  #   en el suelo)
-    POOL = water(F, wet, F.G.copy(), autotile=mud, foam=v["foam"], shallow=v["shallow"], tag=0)
-    F.blocked |= POOL
-    F.preview_under = [lay(F, mud, POOL)]
+rect = lambda x0, y0, x1, y1: {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+X1, Y1 = X0 + RW - 1, Y0 + RH - 1
+
+
+def pmask(F, cells, soft=0):                                          # las casillas, en px (soft: con las esquinas redondeadas)
+    m = np.zeros((F.AH, F.AW), bool)
+    for x, y in cells: m[y * A:(y + 1) * A, x * A:(x + 1) * A] = True
+    return ndimage.gaussian_filter(m.astype(float), soft) > 0.5 if soft else m
+
+
+def floor_px(F, v, glow_ok):                                          # (el suelo de la losa: no su canto ni su cara)
+    return glow_ok & np.isin(F.G.astype(np.int32) @ [65536, 256, 1], [int(c.lstrip("#"), 16) for c in v["floor"]])
+
+
+def halo(F, cx, cy, rx, ry, color, k, glow_ok):                       # una luz en el suelo: px de arte, su color y cuanto
+    yy, xx = np.mgrid[0:F.AH, 0:F.AW]
+    g = (np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)) * k * glow_ok)[..., None]
+    F.G[:] = (F.G * (1 - g) + np.array(hexc(color)) * g).clip(0, 255).astype(np.uint8)
+
+
+# =============================== LOS CIELOS (el vacio de cada guarida) ===============================
+def sky_aurora(G, yy, xx, rng):                                       # Articuno: la noche, con la aurora (cortinas verdes y azules) y estrellas
+    AH, AW = G.shape[:2]
+    G[:] = (np.array(hexc("#060a18")) * (1 - yy[..., None] / AH * 0.4) + np.array(hexc("#0c1a2a")) * (yy[..., None] / AH * 0.4)).astype(np.uint8)
+    for _ in range(120):
+        x, y = rng.integers(0, AW), rng.integers(0, AH); G[y, x] = hexc(("#4a5a80", "#8a9ac8", "#d8e4ff")[rng.integers(0, 3)])
+    for cy, amp, ph, col, k in ((46, 12, 0.0, "#5ef0b4", 0.45), (66, 9, 2.1, "#68c4f0", 0.3)):   # (cortinas: el borde de abajo, nitido y
+        yc = cy + amp * np.sin(xx / 61.0 + ph) + 4 * np.sin(xx / 23.0 + ph * 2)                       #   claro; hacia arriba se difuminan)
+        streak = 1.0                                                  # (cintas suaves)
+        a = np.where(yy <= yc, np.exp(-((yc - yy) / 12.0) ** 2), np.exp(-((yy - yc) / 3.0) ** 2))
+        a = np.round(a * streak * k * 6) / 6
+        G[:] = (G * (1 - a[..., None]) + np.array(hexc(col)) * a[..., None]).astype(np.uint8)
+
+
+def sky_atardecer(G, yy, xx, rng):                                    # Ho-Oh: el atardecer, del anil arriba al dorado abajo, con nubes
+    AH, AW = G.shape[:2]
+    stops = np.array([hexc(c) for c in ("#1c1230", "#4a2244", "#9a3c3a", "#d8742e", "#f0b050")], float)
+    t = np.clip(yy / AH * 1.15, 0, 1) * (len(stops) - 1); i = np.minimum(t.astype(int), len(stops) - 2); f = (t - i)[..., None]
+    G[:] = np.round((stops[i] * (1 - f) + stops[i + 1] * f) / 6) * 6               # (en escalones, como en B/N)
+    for _ in range(50):
+        x, y = rng.integers(0, AW), rng.integers(0, AH // 4); G[y, x] = hexc(("#8a7ab0", "#f0e0ff")[rng.integers(0, 2)])
+    for cy, ph in ((60, 0.4), (150, 2.0), (370, 3.3)):                    # nubes alargadas y sueltas, con el borde de abajo encendido
+        bump = np.maximum(0, np.sin(xx / 19.0 + ph)) * 5 + np.maximum(0, np.sin(xx / 11.0 + ph * 2)) * 3
+        top = cy - bump; bot = cy + 9
+        on = (yy > top) & (yy < bot) & (np.sin(xx / 71.0 + ph) > 0.1)
+        G[on] = (G[on] * 0.45 + np.array(hexc("#c87890")) * 0.55).astype(np.uint8)
+        lit = on & (yy > bot - 3); G[lit] = (G[lit] * 0.3 + np.array(hexc("#ffd080")) * 0.7).astype(np.uint8)
+        dark = on & (yy < top + 2); G[dark] = (G[dark] * 0.85).astype(np.uint8)
+
+
+def sky_ceniza(G, yy, xx, rng):                                       # Moltres: rojo oscuro, mas encendido abajo, con ceniza suspendida
+    AH, AW = G.shape[:2]
+    stops = np.array([hexc(c) for c in ("#0e0606", "#220a08", "#3e120a", "#6a2210")], float)
+    t = np.clip(yy / AH, 0, 1) * (len(stops) - 1); i = np.minimum(t.astype(int), len(stops) - 2); f = (t - i)[..., None]
+    G[:] = np.round((stops[i] * (1 - f) + stops[i + 1] * f) / 5) * 5
+    for _ in range(170):
+        x, y = rng.integers(0, AW - 1), rng.integers(0, AH)
+        G[y, x] = hexc(("#4a4040", "#6a5e5a", "#8a7c74")[rng.integers(0, 3)])
+        if rng.random() < 0.15: G[y, x + 1] = hexc("#ff8a3a")           # (alguna ascua)
+
+
+SKY = {"aurora": sky_aurora, "atardecer": sky_atardecer, "ceniza": sky_ceniza}
+
+
+# =============================== HIELO: ARTICUNO ===============================
+# (el boceto, work/planos/guaridas_plano.py): nieve en polvo abajo y ante Articuno; en medio, la placa de hielo que hace resbalar, con sus
+# bloques (el puzle: ICE_SLIDES resbaladas como minimo); a los lados, columnas de hielo altas (no se rodea); carambanos bajo el borde
+ICE_LEGEND = (CX, Y0)                                                  # (todo, una fila mas arriba que en el boceto: el autor; Articuno, en la de
+ICE_TOP = rect(15, 6, 17, 6)                                          #   arriba, y abajo, mas nieve)
+ICE = rect(10, 7, 22, 15)
+ICE_SNOW = ICE_TOP | rect(X0, 16, X1, Y1)
+ICE_SIDES = rect(X0, Y0, 9, 15) | rect(23, Y0, X1, 15) | rect(10, 6, 14, 6) | rect(18, 6, 22, 6)
+ICE_BLOCKS = [(10, 7), (11, 13), (13, 7), (13, 13), (16, 14), (17, 12), (18, 7), (18, 10), (19, 14), (20, 9), (22, 7), (22, 15)]
+ICE_SLIDES = 5
+
+
+def ice_slides(block):                                                # resbaladas minimas de la llegada al pie de Articuno (como en el juego: se
+    from collections import deque                                     #   resbala hasta chocar o hasta pisar la nieve)
+    ok = ICE | ICE_SNOW
+    def slide(p, d):
+        x, y = p
+        while True:
+            n = (x + d[0], y + d[1])
+            if n in block or n not in ok: return (x, y)
+            x, y = n
+            if n in ICE_SNOW: return n
+    best, q = {ARRIVE: 0}, deque([ARRIVE])
+    while q:
+        p = q.popleft()
+        for d in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            n = (p[0] + d[0], p[1] + d[1])
+            if n in block or n not in ok: continue
+            t, c = (n, 0) if p in ICE_SNOW and n in ICE_SNOW else ((slide(p, d) if n in ICE else n), 1)
+            if t not in best or best[p] + c < best[t]: best[t] = best[p] + c; (q.appendleft if c == 0 else q.append)(t)
+    return best.get((ICE_LEGEND[0], ICE_LEGEND[1] + 1))
+
+
+VITRO = "referencias/GS Vitro[1.2.3]/Pokemon GS Vitro/Graphics/Tilesets/"
+_VITRO = {}
+def vitro(sheet, x, y, w, h):                                         # un trozo de una hoja de Pokemon GS Vitro, en px de arte (la hoja esta a
+    if sheet not in _VITRO: _VITRO[sheet] = np.asarray(Image.open(VITRO + sheet).convert("RGBA"))[::2, ::2]   #   x2), apagado como los de MGS
+    return Image.fromarray(bw_cave.desat(_VITRO[sheet][y:y + h, x:x + w]))
+# los cristales de hielo de la cueva de hielo de Vitro (V-Cueva Hielo): el grande (2x2), los altos (1x2) y los pequenos (1x1), en px de arte
+ICE_CRYSTALS = {"grande": (96, 288, 32, 32), "alto": (64, 288, 16, 32), "alto2": (64, 320, 16, 32), "pequeno": (48, 304, 16, 16),
+                "pequeno2": (80, 304, 16, 16), "cupula": (80, 288, 16, 16), "cupula2": (112, 336, 16, 16)}
+ICY = 194 * 8                                                         # (la Cueva Glaciada de Anil: la hoja de cueva, 194 filas mas abajo)
+ICE_B = [[2320, 2321, 2322], [2328, 2329, 2330], [2336, 2337, 2338]]  # (su hielo, como el lago de la Cueva: tools/blocks/cueva_blocks.py)
+ICE_IN = {"se": 2323, "sw": 2324, "ne": 2331, "nw": 2332}
+SNOW_ROCK = (1693, 1701)                                              # (su roca nevada pequena: la copa y la base)
+
+
+def put_sprite(F, im, x, y, w):                                       # un adorno de w casillas de ancho con el pie en la fila y (desde la columna x):
+    F.shadow(x * A + 2, (y + 1) * A - 4, (x + w) * A - 1, 5)            #   en la capa de objetos, con su sombra; su base no se pisa y lo que sube,
+    F.obj.alpha_composite(im, (x * A + (w * A - im.width) // 2, (y + 1) * A - im.height))   #   tapa a quien pasa por detras
+    for i in range(w):
+        F.blocked.add((x + i, y))
+        for j in range(1, (im.height + A - 1) // A): F.pri[(x + i, y - j)] = max(F.pri.get((x + i, y - j), 0), j)
+
+
+def hielo(F, v, glow_ok, yy, xx):
+    assert ice_slides(set(ICE_BLOCKS) | {ICE_LEGEND}) == ICE_SLIDES, "el puzle del hielo ha cambiado"
+    fl = floor_px(F, v, glow_ok)
+    g = Image.fromarray(F.G).convert("RGBA")                            # el suelo, el de la cueva de hielo de Vitro; encima, el hielo que resbala
+    flo = [vitro("V-Cueva Hielo.png", 48, 96 + 16 * k, 16, 16) for k in (0, 1)]   #   de la Cueva Glaciada de Anil (como su lago)
+    for x in range(X0 - 1, X1 + 2):
+        for y in range(Y0 - 1, Y1 + 2): g.alpha_composite(flo[(x * 3 + y) % 2], (x * A, y * A))
+    for x, y in ICE: g.alpha_composite(Image.fromarray(bw_cave.desat(np.asarray(bw_cave.blob(ICE, ICE_B, ICE_IN, x, y)))), (x * A, y * A))
+    F.G[fl] = np.asarray(g.convert("RGB"))[fl]
+    F.ice = set(ICE) - set(ICE_BLOCKS)
+    halo(F, ICE_LEGEND[0] * A + 8, ICE_LEGEND[1] * A + 10, 30, 18, "#ffffff", 0.3, glow_ok)   # (la luz de la aurora, ante Articuno)
+    for x, y in sorted(ICE_BLOCKS, key=lambda c: c[1]):               # los bloques del puzle: las rocas nevadas de la Cueva Glaciada
+        top, base = (Image.fromarray(bw_cave.desat(bw_cave.piece(i))) for i in SNOW_ROCK)
+        F.obj.alpha_composite(top, (x * A, (y - 1) * A)); F.pri[(x, y - 1)] = max(F.pri.get((x, y - 1), 0), 1)
+        F.obj.alpha_composite(base, (x * A, y * A)); F.blocked.add((x, y))
+    rng = np.random.default_rng(31)                                    # a los lados y arriba, racimos de cristales de hielo de Vitro: arriba del todo,
+    left = set(ICE_SIDES)                                              #   los grandes en el borde de la losa, asomando por encima (el autor); a los
+    big = []                                                           #   lados, al tresbolillo; y en lo que queda, los altos y los pequenos
+    for x in range(X0, X1, 2):
+        if {(x, Y0), (x + 1, Y0)} <= left: big.append((x, Y0)); left -= {(x, Y0), (x + 1, Y0)}
+    for y in range(Y0 + 2, 16, 2):
+        for x in range(X0 + (y // 2) % 2, X1, 2):
+            if {(x, y), (x + 1, y), (x, y - 1), (x + 1, y - 1)} <= left: big.append((x, y)); left -= {(x, y), (x + 1, y), (x, y - 1), (x + 1, y - 1)}
+    small = sorted(left, key=lambda c: c[1])
+    F.blocked |= ICE_SIDES                                             # (no se rodea la placa: ni por detras de los cristales)
+    for y_, kind, x in sorted([(y, "g", x) for x, y in big] + [(y, "s", x) for x, y in small]):
+        if kind == "g": put_sprite(F, vitro("V-Cueva Hielo.png", *ICE_CRYSTALS["grande"]), x, y_, 2); continue
+        k = ("alto", "alto2", "pequeno", "pequeno2", "cupula", "cupula2")[int(rng.integers(0, 6))] if (x, y_ - 1) not in small else ("pequeno", "pequeno2", "cupula", "cupula2")[int(rng.integers(0, 4))]
+        put_sprite(F, vitro("V-Cueva Hielo.png", *ICE_CRYSTALS[k]), x, y_, 1)
+    face = F.face_mask                                                 # carambanos: cuelgan del pie de la cara de la losa, sobre el vacio
+    for X in range(F.AW):
+        ys = np.nonzero(face[:, X])[0]
+        if not len(ys) or rng.random() < 0.45: continue
+        yb, L = ys.max() + 1, int(rng.integers(2, 10))
+        for j in range(L):
+            if yb + j < F.AH: F.G[yb + j, X] = hexc("#e8f6ff" if j < L - 2 else "#a8d0ee")
+
+
+# =============================== SANTUARIO: HO-OH ===============================
+# (el boceto) con las piezas de la torre de Vitro (V-Torres, la de las campanas): el suelo de tablas, el pasillo de esterilla clara entre
+# dos filas de tres postes con su remate, braseros encendidos y, al fondo, el altar de piedra con su escalinata y, detras de
+# Ho-Oh, el remate dorado de la torre; hojas de otono por el suelo
+ALTAR, STAIRS = rect(12, 6, 20, 7), rect(15, 8, 17, 10)
+COLUMNS = [(x, y) for x in (12, 20) for y in (11, 14, 17)]           # (tres postes a cada lado del pasillo: el autor; separados, que no se junten)
+BRAZIERS = [(13, 9), (19, 9), (13, 19), (19, 19)]
+GOLD, GOLD_L = "#c8a048", "#f0d880"
+TORRE = "V-Torres.PNG"                                                # (sus piezas, en px de arte: las tablas (4x4), la piedra (2x2), la esterilla
+WOOD, STONE_T, MAT = (0, 272, 64, 64), (32, 624, 32, 32), (64, 640, 64, 48)   #   (4x3), el poste con su remate y el remate de la torre)
+POST, PAGODA = (99, 394, 10, 44), (66, 1792, 46, 160)
+
+
+def tiled_px(F, m, im, ox=0, oy=0):                                  # el dibujo im repetido por la mascara m (px), desde ox, oy
+    t = np.asarray(im.convert("RGB")); th, tw = t.shape[:2]
+    big = np.tile(t, (F.AH // th + 2, F.AW // tw + 2, 1)); big = np.roll(np.roll(big, oy, 0), ox, 1)[:F.AH, :F.AW]
+    F.G[m] = big[m]
+
+
+def brazier(F, x, y, glow_ok):                                        # un brasero de bronce en su tripode, con la llama y su luz en el suelo
+    cx, yb = x * A + 8, (y + 1) * A - 2
+    halo(F, cx, yb - 4, 40, 26, "#ffb050", 0.32, glow_ok)
+    F.shadow(cx - 6, yb - 2, cx + 9, 4)
+    for lx in (cx - 5, cx, cx + 4): F.R(lx, yb - 7, lx + 1, yb, "#4a3420")
+    F.R(cx - 7, yb - 12, cx + 7, yb - 7, "#7a5630"); F.R(cx - 6, yb - 8, cx + 6, yb - 7, "#5a3e22")
+    F.R(cx - 7, yb - 13, cx + 7, yb - 11, GOLD); F.R(cx - 7, yb - 13, cx + 7, yb - 12, GOLD_L)
+    for pts, c in (([(-6, -13), (-4, -22), (-1, -17), (1, -27), (3, -18), (5, -23), (6, -13)], "#c8401a"),
+                   ([(-4, -13), (-2, -19), (0, -16), (1, -23), (3, -16), (4, -13)], "#f08a2a"),
+                   ([(-2, -13), (0, -17), (1, -20), (2, -14)], "#ffd860")):
+        F.d.polygon([(cx + a, yb + b) for a, b in pts], fill=F.C(c))
+    F.pri[(x, y - 1)] = max(F.pri.get((x, y - 1), 0), 1); F.blocked.add((x, y))
+
+
+def santuario(F, v, glow_ok, yy, xx):
+    rng = np.random.default_rng(23)
+    fl = floor_px(F, v, glow_ok)
+    tiled_px(F, fl, vitro(TORRE, *WOOD))                               # el suelo de tablas de la torre
+    tiled_px(F, pmask(F, rect(14, 11, 18, Y1)) & fl, vitro(TORRE, *MAT).crop((0, 16, 64, 48)), 14 * A, 11 * A)   # el pasillo: la esterilla
+    for gx in (14 * A, 19 * A - 2):                                    #   (su franja de en medio) con su cenefa de oro
+        F.G[11 * A:(Y1 + 1) * A, gx:gx + 2] = hexc(GOLD); F.G[11 * A:(Y1 + 1) * A, gx:gx + 1] = hexc(GOLD_L)
+    ax0, ax1, ay0, ay1 = 12 * A, 21 * A, 6 * A - 4, 8 * A             # el altar: la piedra de la torre, con su borde de oro; el frente,
+    am = np.zeros_like(fl); am[ay0:ay1, ax0:ax1] = True                #   sillares en sombra con la banda de oro; la escalinata en medio
+    tiled_px(F, am, vitro(TORRE, *STONE_T))
+    F.G[ay0:ay0 + 2, ax0:ax1] = hexc(GOLD_L); F.G[ay1 - 2:ay1, ax0:ax1] = hexc(GOLD)
+    F.G[ay0:ay1, ax0:ax0 + 2] = hexc("#8a6a2a"); F.G[ay0:ay1, ax1 - 2:ax1] = hexc("#8a6a2a")
+    fy0, fy1 = 8 * A, 9 * A
+    for X in range(ax0, ax1, 16):
+        F.R(X, fy0, X + 16, fy1, "#6a604e"); F.R(X, fy0 + 9, X + 16, fy1, "#544a3c"); F.R(X + 15, fy0, X + 16, fy1, "#3e362c")
+    F.R(ax0, fy0, ax1, fy0 + 2, GOLD); F.shadow(ax0, fy1, ax1, 6)
+    F.blocked |= rect(12, 8, 20, 8) - STAIRS
+    sx0, sx1 = 15 * A, 18 * A
+    for Y in range(fy0 - 2, 11 * A - 2, 6):
+        F.R(sx0, Y, sx1, Y + 4, "#c2b8a2"); F.R(sx0, Y + 4, sx1, Y + 6, "#7a705e")
+    for X, c in ((sx0 - 3, "#9a907c"), (sx1, "#5e564a")):
+        F.R(X, fy0 - 2, X + 3, 11 * A - 2, c); F.R(X, fy0 - 3, X + 3, fy0 - 1, GOLD_L)
+    F.stairs |= STAIRS
+    pg = np.asarray(vitro(TORRE, *PAGODA)).copy()                      # el remate dorado de la torre, detras de Ho-Oh (sin prioridad: Ho-Oh,
+    salmon = (pg[..., 0] > 210) & (pg[..., 1] < 120) & (pg[..., 2] < 110)   #   delante), entero: sin el relleno de la hoja ni las piezas de al lado
+    lab_, _ = ndimage.label((pg[..., 3] > 0) & ~salmon); keep = lab_ == np.bincount(lab_[lab_ > 0]).argmax()
+    pg[~keep, 3] = 0; pg = Image.fromarray(pg)
+    mx = int(np.nonzero(np.asarray(pg)[..., 3].any(0))[0].mean())      # (centrado en la sala, por su eje)
+    F.obj.alpha_composite(pg, (LEGEND[0] * A + 8 - mx, (LEGEND[1] + 1) * A - pg.height))
+    F.blocked |= {(LEGEND[0] - 1, LEGEND[1]), (LEGEND[0] + 1, LEGEND[1])} | rect(LEGEND[0] - 1, Y0, LEGEND[0] + 1, LEGEND[1] - 1)
+    for x, y in BRAZIERS: brazier(F, x, y, glow_ok)
+    post = vitro(TORRE, *POST)
+    pa = np.asarray(post); post = Image.fromarray(np.concatenate([pa[:16], pa[24:]]))   # (algo mas bajos: que entre uno y otro se vea el suelo)
+    for x, y in sorted(COLUMNS, key=lambda c: c[1]): put_sprite(F, post, x, y, 1)   # los postes con su remate
+    for _ in range(70):                                                # hojas de otono: rojas, naranjas y doradas
+        x, y = int(rng.integers(X0 * A, (X1 + 1) * A - 3)), int(rng.integers(9 * A, (Y1 + 1) * A - 2))
+        if not fl[y, x]: continue
+        c = hexc(("#b8402a", "#d8742e", "#e0a840", "#9a3a22")[rng.integers(0, 4)])
+        F.G[y, x:x + 2] = c; F.G[y + 1, x + 1:x + 3] = np.array(c) * 0.75
+    S = 2 * A                                                           # (el humo de los braseros: MGVents, en px de pantalla)
+    F.vents = [[x * S + S // 2, y * S - 14, 4, 3, [96, 88, 84]] for x, y in BRAZIERS]
+
+
+# =============================== LAVA: MOLTRES ===============================
+# (el boceto) con las piezas de los tuneles de lava: el suelo volcanico de la hoja de cueva de Anil; arriba, el lago de su lava (el
+# autotile "Lava isla", con su borde de roca) con el islote de Moltres y su paso, de suelo; el rio sale del lago por la derecha, cruza la
+# sala bajo el puente de madera (orilla.bridge, como en los tuneles) y cae al vacio por la izquierda (su cascada de lava); en las esquinas,
+# las rocas volcanicas y la obsidiana de los tuneles, y fumarolas. Las ascuas suben de la lava (MGHeat, calor_horno.rb)
+ISLET, CAUSEWAY, BRIDGE = {(16, 7), (15, 8), (16, 8), (17, 8)}, rect(16, 9, 16, 10), rect(15, 12, 17, 15)   # (el islote, con la lava por arriba)
+LAKE = rect(11, 6, 21, 10) - {(11, 6), (11, 10), (12, 10)} - ISLET - CAUSEWAY
+RIVER = rect(20, 11, 21, 12) | rect(X0 - 1, 13, 21, 14)            # (sale del lago: su brazo, una casilla a la izquierda, el autor)
+LAVAFALL = {(X0 - 1, y) for y in range(15, H)}                        # (por donde cae al vacio: la lava sigue por debajo de la cascada)
+OPEN_LEFT = sorted((X0 - 2, y) for y in range(13, H))                 # (a la izquierda del rio y de su caida, sin el borde de roca de la lava:
+#                                                                     no hay pared y se ve que cae: el autor; autotile_same de blocks_map.rb)
+VOL = 302 * 8                                                         # (la variante volcanica de la hoja de cueva de Anil)
+OBS = [(12, 9, 18), (24, 18, 34), (40, 34, 58), (72, 66, 102), (150, 146, 186)]   # (la obsidiana de los tuneles)
+
+
+def lava_fall():                                                      # la cascada de lava de los tuneles, en los colores de su lava (por su luz) y
+    a = np.asarray(Image.open(OUT + "Cascada de lava.png").convert("RGBA")).astype(float)   #   algo transparente: se ve la lava de debajo
+    lv = np.asarray(Image.open(OUT + "Lava isla.png").convert("RGBA")).astype(float)        #   (la misma, que sigue sin borde): una sola lava
+    hot = lv[(lv[..., 3] > 0) & (lv[..., 0] > lv[..., 1] + 40)][:, :3]
+    hot = hot[np.argsort(hot @ [0.3, 0.59, 0.11])]; ramp_ = hot[np.linspace(0, len(hot) - 1, 6).astype(int)]
+    vis = a[..., 3] > 0; L = a[..., :3] @ [0.3, 0.59, 0.11]; lo, hi = np.percentile(L[vis], 2), np.percentile(L[vis], 99)
+    q = np.clip((L - lo) / max(1, hi - lo), 0, 1) * (len(ramp_) - 1); i = np.minimum(q.astype(int), len(ramp_) - 2); f = (q - i)[..., None]
+    a[..., :3] = ramp_[i] * (1 - f) + ramp_[i + 1] * f; a[..., 3] *= 0.7
+    Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(OUT + "Cascada de lava guarida.png")
+    return "Cascada de lava guarida"
+
+
+def lava(F, v, glow_ok, yy, xx):
+    from orilla import bridge
+    from nieve import fumarole
+    fl = floor_px(F, v, glow_ok)
+    g = Image.fromarray(F.G).convert("RGBA")                            # el suelo volcanico de Anil
+    for x in range(X0 - 1, X1 + 2):
+        for y in range(Y0 - 1, Y1 + 2): g.alpha_composite(Image.fromarray(bw_cave.desat(bw_cave.piece(bw_cave.FLOOR[y % 3][x % 3] + VOL))), (x * A, y * A))
+    F.G[fl] = np.asarray(g.convert("RGB"))[fl]
+    lava_c = LAKE | RIVER | LAVAFALL
+    halo_m = ndimage.gaussian_filter(pmask(F, lava_c).astype(float), 10) * 0.55   # (su luz en el suelo de alrededor)
+    g_ = (halo_m * glow_ok)[..., None]
+    F.G[:] = (F.G * (1 - g_) + np.array(hexc(v["glow"])) * g_).astype(np.uint8)
+    F.autos.update({c: ("Lava isla", (15, 0, 0)) for c in lava_c})    # (el autotile de los tuneles: tools/blocks/tuneles_blocks.py)
+    F.blocked |= lava_c
+    bridge(F.R, 15 * A, 18 * A, 12 * A - 4, 16 * A + 4)
+    F.blocked -= BRIDGE
+    fall = lava_fall()
+    F.autos_top = {c: (fall, (15, 0, 0)) for c in LAVAFALL}            # (al vacio: encima de la lava, que sigue sin borde, como en los tuneles)
+    F.same = {"Lava isla": OPEN_LEFT}
+    F.preview_under = [lay(F, "Lava isla", lava_c, OPEN_LEFT), lay(F, fall, LAVAFALL)]
+    cut = lambda x, y, w, h: Image.fromarray(bw_cave.desat(np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2][y:y + h, x:x + w]))
+    boulder, pebble = cut(6 * A, (302 + 16) * A, 2 * A, 3 * A), cut(5 * A, (302 + 17) * A, A, 2 * A)   # (las rocas volcanicas de los tuneles)
+    crys = bw_cave.crystals(OBS)
+    for im, x, y, w in ((boulder, X0, 8, 2), (boulder, 23, 8, 2), (pebble, 22, 6, 1), (crys["grande"], X0, Y1, 2), (crys["mediano"], X1, 19, 1),
+                        (crys["pequeno"], 23, Y1, 1), (pebble, X1, Y1, 1)):
+        put_sprite(F, im, x, y, w)
+    F.blocked |= rect(X0, 6, 9, 8) | rect(23, 6, X1, 8) | {(X0, 19), (X1, 18)}
     for x, y in v["fumaroles"]: fumarole(F, x, y)
-    if v["grass_ovals"]: tall_patches(F, v, POOL | {(x + i, y + j) for x, y in v["fumaroles"] for i in (-1, 0, 1) for j in (-1, 0, 1)})
-    S = 2 * A                                                           # (el vapor: en px de pantalla, como fumarolas.rb)
-    F.vents = [[x * S + S // 2, y * S + 20, 8, 6, v["vapor"]] for x, y in v["fumaroles"]] + \
-              [[int(cx * S), int(cy * S), int(rx * S * 0.6), int(ry * S * 0.6), v["bubbles"]] for cx, cy, rx, ry in v["puddles"]]
+    S = 2 * A
+    F.vents = [[x * S + S // 2, y * S + 20, 8, 6, v["vapor"]] for x, y in v["fumaroles"]]
 
 
-DECO = {"cristales": crystals, "hielo": crystals, "roca": rocks, "agua": pool, "natural": wilds, "lava": toxic}
+DECO = {"cristales": crystals, "hielo": hielo, "santuario": santuario, "agua": pool, "natural": wilds, "lava": lava}
 
 
 def build(name, v):
     F = Floor(W, H); G = F.G; yy, xx = np.mgrid[0:F.AH, 0:F.AW]
     rng = np.random.default_rng(11)
-    G[:] = hexc("#070a1c")                                             # el vacio: azul muy oscuro, con estrellas sueltas
-    for _ in range(140):
-        x, y = rng.integers(0, F.AW), rng.integers(0, F.AH)
-        G[y, x] = hexc(("#3a4670", "#6e7cb0", "#c8d4ff", "#fff6d8")[rng.integers(0, 4)])
+    G[:] = hexc("#070a1c")                                             # el vacio: azul muy oscuro, con estrellas sueltas (o su cielo: SKY)
+    if v.get("sky"): SKY[v["sky"]](G, yy, xx, rng)
+    else:
+        for _ in range(140):
+            x, y = rng.integers(0, F.AW), rng.integers(0, F.AH)
+            G[y, x] = hexc(("#3a4670", "#6e7cb0", "#c8d4ff", "#fff6d8")[rng.integers(0, 4)])
     space = G.copy()
     room = np.zeros((F.AH, F.AW), bool)                                # la losa: lo que se pisa, una columna mas a cada lado (sus paredes) y su
     room[(Y0 - 1) * A:(Y0 + RH + 3) * A, (X0 - 1) * A:(X0 + RW + 1) * A] = True   #   cara de abajo (3 filas), redondeada
@@ -332,19 +572,23 @@ def build(name, v):
     valley = valley | sides                                             # (y el halo de los cristales, solo sobre la losa)
     F.face_mask = face
     DECO[name](F, v, ~valley, yy, xx)
-    walk = {(x, y) for x in range(X0, X0 + RW) for y in range(Y0, Y0 + RH)} - F.blocked - {LEGEND}
-    F.blocked |= {(x, y) for x in range(W) for y in range(H)} - walk - {LEGEND}
+    leg = v.get("legend", LEGEND)                                       # (el legendario: el de cada sala, si lo tiene)
+    walk = {(x, y) for x in range(X0, X0 + RW) for y in range(Y0, Y0 + RH)} - F.blocked - {leg}
+    F.blocked |= {(x, y) for x in range(W) for y in range(H)} - walk - {leg}
     seen, todo = set(), [ARRIVE]                                        # (se llega a todo: al legendario y a la grieta de vuelta)
     while todo:
         c = todo.pop()
         if c in seen or c not in walk: continue
         seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-    assert (LEGEND[0], LEGEND[1] + 1) in seen and walk <= seen, f"hay casillas sueltas: {sorted(walk - seen)}"
+    assert (leg[0], leg[1] + 1) in seen and walk <= seen, f"hay casillas sueltas: {sorted(walk - seen)}"
     assert all(X0 >= 8 and X0 + RW <= W - 8 for _ in [0]) and Y0 >= 6 and Y0 + RH <= H - 6, "lo que se pisa llega al margen"
     n = F.save(f"guarida_{name}", f"Lair {name.capitalize()}", walk)
-    if getattr(F, "join", None):                                        # (la poza, sin borde bajo la cascada: blocks_map.rb)
-        j = json.load(open(OUT + f"guarida_{name}_blocks.json")); j["autotile_join"] = F.join; json.dump(j, open(OUT + f"guarida_{name}_blocks.json", "w"))
-    json.dump({"legend": LEGEND, "arrive": ARRIVE, "vents": getattr(F, "vents", [])}, open(OUT + f"guarida_{name}_points.json", "w"))
+    if getattr(F, "join", None) or getattr(F, "same", None):            # (la poza, sin borde bajo la cascada; el rio de lava, sin el de su
+        j = json.load(open(OUT + f"guarida_{name}_blocks.json"))        #   izquierda: blocks_map.rb)
+        if getattr(F, "join", None): j["autotile_join"] = F.join
+        if getattr(F, "same", None): j["autotile_same"] = F.same
+        json.dump(j, open(OUT + f"guarida_{name}_blocks.json", "w"))
+    json.dump({"legend": leg, "arrive": ARRIVE, "vents": getattr(F, "vents", [])}, open(OUT + f"guarida_{name}_points.json", "w"))
     g = Image.fromarray(F.G).convert("RGBA")
     for im in getattr(F, "preview_under", []): g.alpha_composite(im.resize((F.AW, F.AH), Image.NEAREST) if im.size != (F.AW, F.AH) else im)
     for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))   # (la hierba alta)

@@ -183,3 +183,21 @@ def crystals(stops, scale=1.0, offset=0.0, A=16):
         return Image.fromarray(a.astype(np.uint8))
     return {"grande": one(2 * A, 599 * A, 2 * A, 2 * A), "mediano": one(A, 599 * A, A, 2 * A), "pequeno": one(0, 600 * A, A, A)}
 
+
+
+def lava_cracks(gi, cm, noise_, pick_rng):
+    """la costra de lava enfriada (los tuneles de lava, la guarida de Moltres): en gi (px, RGB o RGBA), dentro de la mascara cm, placas (una
+    por cada ~130 px, al azar de pick_rng) con el canto en sombra y el borde de arriba con luz, partidas por grietas en las que aun brilla la
+    lava (las mas claras donde noise_ > 0.7). Devuelve la mascara de las grietas"""
+    import numpy as np
+    AH, AW = cm.shape; yy, xx = np.mgrid[0:AH, 0:AW]
+    pys, pxs = np.nonzero(cm); pick = pick_rng.choice(len(pys), max(6, len(pys) // 130), replace=False)
+    d1 = np.full((AH, AW), 1e9); d2 = np.full((AH, AW), 1e9)
+    for k in pick:
+        dd = np.hypot(xx - pxs[k], yy - pys[k]); d2 = np.where(dd < d1, d1, np.minimum(d2, dd)); d1 = np.minimum(d1, dd)
+    crack = cm & (d2 - d1 < 1.1)
+    edge_ = cm & (d2 - d1 < 2.6) & ~crack
+    gi[edge_, :3] = (gi[edge_, :3] * 0.78).astype(np.uint8)
+    lit = cm & ~crack & np.roll(crack, 1, 0); gi[lit, :3] = (gi[lit, :3] * 1.3).clip(0, 255).astype(np.uint8)
+    gi[crack, :3] = np.array([150, 58, 30]); gi[crack & (noise_ > 0.7), :3] = np.array([222, 128, 56])
+    return crack

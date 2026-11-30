@@ -842,7 +842,7 @@ Name = Guarida de Zapdos
 Outdoor = false
 ShowArea = true
 #-------------------------------
-[154]   # Ho-Oh Lair (posjuego, la isla Akun: la guarida de Ho-Oh, la de roca, piedra y oro, tools/guaridas.rb)
+[154]   # Ho-Oh Lair (posjuego, la isla Akun: la guarida de Ho-Oh, el santuario con las piezas de la torre de Vitro, tools/guaridas.rb)
 Name = Guarida de Ho-Oh
 Outdoor = false
 ShowArea = true
@@ -861,11 +861,13 @@ ShowArea = true
 Name = Guarida de Moltres
 Outdoor = false
 ShowArea = true
+Weather = MGHeat,100                       # (el calor: su tono y las ascuas que suben de la lava, calor_horno.rb)
 #-------------------------------
 [158]   # Articuno Lair (posjuego, la isla Akun: la guarida de Articuno, la de hielo, tools/guaridas.rb)
 Name = Guarida de Articuno
 Outdoor = false
 ShowArea = true
+Weather = MGColdSnow,100                   # (la nevada con viento y el vaho de Snake)
 #-------------------------------
 [152]   # VR Missions Summit (posjuego: la cima de Rojo, el ultimo piso de las VR Missions, tools/cima.rb)
 Name = VR Missions

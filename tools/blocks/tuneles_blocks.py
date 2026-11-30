@@ -170,15 +170,7 @@ cm = (ndimage.gaussian_filter(CRUST.astype(float), 4) + (ndimage.gaussian_filter
 gi = np.asarray(img).copy()
 base = np.array([52, 42, 43]) + (ndimage.gaussian_filter(noise_, 1.2)[..., None] * 26 - 8).astype(int)
 gi[cm, :3] = base[cm].clip(0, 255)
-pys, pxs = np.nonzero(cm); pick = rng(78).choice(len(pys), max(6, len(pys) // 130), replace=False)   # (las placas: una por cada ~130 px)
-d1 = np.full((AH, AW), 1e9); d2 = np.full((AH, AW), 1e9)
-for k in pick:
-    dd = np.hypot(xx - pxs[k], yy - pys[k]); d2 = np.where(dd < d1, d1, np.minimum(d2, dd)); d1 = np.minimum(d1, dd)
-crack = cm & (d2 - d1 < 1.1)
-edge_ = cm & (d2 - d1 < 2.6) & ~crack
-gi[edge_, :3] = (gi[edge_, :3] * 0.78).astype(np.uint8)                          # (el canto de cada placa, en sombra)
-lit = cm & ~crack & np.roll(crack, 1, 0) ; gi[lit, :3] = (gi[lit, :3] * 1.3).clip(0, 255).astype(np.uint8)   # (y su borde de arriba, con luz)
-gi[crack, :3] = np.array([150, 58, 30]); gi[crack & (noise_ > 0.7), :3] = np.array([222, 128, 56])          # (la grieta, con su brillo)
+crack = bw_cave.lava_cracks(gi, cm, noise_, rng(78))                          # (las placas, partidas por sus grietas encendidas)
 rim = cm & ~ndimage.binary_erosion(cm, iterations=1); gi[rim, :3] = (gi[rim, :3] * 0.85 + np.array([60, 46, 44]) * 0.15).astype(np.uint8)
 # la pasarela del lago: roca de basalto que sobresale de la lava (no el suelo de la cueva): mas oscura, con su veta, el canto de arriba con
 # luz y el de abajo en sombra (se pisa)

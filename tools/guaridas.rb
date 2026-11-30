@@ -5,7 +5,7 @@
 require_relative "blocks/blocks_map"
 require "json"
 
-GUARIDAS = { "cristales" => [153, 93, "Zapdos"], "roca" => [154, 94, "Ho-Oh"], "agua" => [155, 95, "Lugia"], "natural" => [156, 96, "Celebi"],
+GUARIDAS = { "cristales" => [153, 93, "Zapdos"], "santuario" => [154, 94, "Ho-Oh"], "agua" => [155, 95, "Lugia"], "natural" => [156, 96, "Celebi"],
              "lava" => [157, 97, "Moltres"], "hielo" => [158, 98, "Articuno"] }   # sala => mapa, tileset, su legendario
 
 def guarida_events(name)

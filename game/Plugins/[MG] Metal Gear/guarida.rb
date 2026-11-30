@@ -7,8 +7,8 @@
 # autor), que devuelve al sitio de donde se vino. Raikou, Entei y Suicune no tienen guarida: corren por la isla (los errantes de Essentials).
 #===============================================================================
 module MGGuarida
-  ROOMS = { cristales: 153, roca: 154, agua: 155, natural: 156, lava: 157, hielo: 158 }                                 # (tools/guaridas.rb)
-  LEGENDS = { LUGIA: :agua, HOOH: :roca, CELEBI: :natural, MOLTRES: :lava, ARTICUNO: :hielo, ZAPDOS: :cristales }
+  ROOMS = { cristales: 153, santuario: 154, agua: 155, natural: 156, lava: 157, hielo: 158 }                                 # (tools/guaridas.rb)
+  LEGENDS = { LUGIA: :agua, HOOH: :santuario, CELEBI: :natural, MOLTRES: :lava, ARTICUNO: :hielo, ZAPDOS: :cristales }
   ROAMERS = %i[RAIKOU ENTEI SUICUNE]                                    # (por la isla Akun: Settings::ROAMING_SPECIES, abajo)
   ISLAND = [137, 138, 139, 140, 141]                                    # (la costa, el bosque, los tuneles, las laderas y el crater)
   LEVEL = 60
@@ -54,8 +54,9 @@ module MGGuarida
     return open_exit(e) if !sp || caught?(sp)
     e.character_name = "Followers/#{sp}"; e.direction = 2; e.instance_variable_set(:@step_anime, true); e.y_offset = 0
   end
-  EXIT_UP = Hash.new(82).merge(155 => 30)                               # (la salida, con el pie en el borde de arriba de la losa: el autor; en la de
-  #                                                                       agua, en el borde de arriba del islote, ante la cascada: se ve la salida)
+  EXIT_UP = Hash.new(82).merge(155 => 30, 154 => 18, 158 => 50)                   # (la salida, con el pie en el borde de arriba de la losa: el autor; en la de
+  #                                                                       agua, en el borde de arriba del islote, ante la cascada: se ve la salida;
+  #                                                                       en el santuario, en el altar, delante de la torre dorada)
   def open_exit(e)                                                      # la grieta de salida, en el sitio del legendario (en la de agua, sobre la
     e.character_name = EXIT; e.direction = 2; e.instance_variable_set(:@step_anime, true); e.y_offset = -EXIT_UP[$game_map.map_id]   #   cascada de detras)
   end

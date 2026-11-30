@@ -22,7 +22,8 @@ GameData::Weather.register({
 
 module MGHeat
   PICS = { 115 => %w[horno_resplandor horno_metal_],                     # el alto horno, y los tuneles de lava de la isla Akun (el autor): su
-           139 => %w[tuneles_resplandor tuneles_lava_] }                  #   resplandor y su lava, que ondula (tools/blocks/tuneles_blocks.py)
+           139 => %w[tuneles_resplandor tuneles_lava_],                   #   resplandor y su lava, que ondula (tools/blocks/tuneles_blocks.py);
+           157 => nil }                                                   #   la guarida de Moltres, solo las ascuas (su lava, la del mapa)
   MAPS = PICS.keys
   CAST_MAPS = [115]                                                       # (la sombra en el metal, de quien va por las pasarelas: solo el horno)
   PULSE, GLOW = 2.6, 184..255                                             # el resplandor: cada cuanto respira y entre que opacidades
@@ -45,6 +46,7 @@ module MGHeat
     vp = Spriteset_Map.viewport; now = System.uptime; dt = [now - (@last || now), 0.1].min; @last = now
     ox, oy = $game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS
     glow_pic, lava_pic = PICS[@map]
+    return embers(vp, dt, ox, oy) if !glow_pic                            # (sin resplandor ni capa de lava: solo las ascuas)
     @glow ||= Sprite.new(vp).tap { |s| s.bitmap = RPG::Cache.picture(glow_pic); s.zoom_x = s.zoom_y = 2; s.blend_type = 1; s.z = 1 }   # (sobre el suelo y las
     #                                                                       pasarelas, bajo los personajes: la luz es del escenario; encima, los lavaba)
     @glow.x, @glow.y = -ox, -oy
