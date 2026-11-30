@@ -35,7 +35,8 @@ module MGVR
     end
     @floors
   end
-  RANKS = [[8, "S"], [12, "A"], [17, "B"], [24, "C"], [nil, "D"]]       # ponytail: (puntos = turnos + 3 por caido) rangos provisionales
+  RANKS = [[8, "Big Boss"], [12, "Zoroark"], [17, "Lycanroc"], [24, "Houndoom"], [nil, "Torchic"]]   # los rangos (el autor: como los de
+  #                                                                       animales del final de MGS1, con Pokemon; puntos = turnos + 3 por caido)
   # los premios (el autor): placas por piso (las de la tienda de Johnny: 1 en los cinco primeros, una mas cada cinco pisos, y Rojo, 10);
   # superada la torre, en el mostrador, Pokemon especiales que cambia Otacon por placas (sin huevo: el autor) (una vez cada uno; su lista
   # tambien cuenta para la estrella de la Pokedex de la ficha, ficha.rb)
