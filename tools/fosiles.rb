@@ -11,7 +11,8 @@ FOSSILS = {
   91  => [[2, 41, :ROOTFOSSIL], [21, 43, :SKULLFOSSIL, :buried], [7, 49, :SAILFOSSIL]],     # Canon: Lileep, Cranidos (enterrado, entre las minas) y Amaura
   89  => [[46, 4, :CLAWFOSSIL], [39, 19, :JAWFOSSIL], [2, 10, :FOSSILIZEDBIRD]],     # B2 Sur: Anorith, Tyrunt y el pajaro (Dracozolt)
   126 => [[35, 3, :ARMORFOSSIL]],                                                       # base de REX: Shieldon
-  118 => [[16, 7, :PLUMEFOSSIL]],                                                     # montacargas: Archen
+  117 => [[1, 17, :PLUMEFOSSIL]],                                                     # la sala del montacargas (en la plataforma, nada:
+                                                                                       #   el autor): Archen
   106 => [[30, 28, :FOSSILIZEDDINO]]                                                    # Torre B: el dino (Arctozolt)
 }
 FOSSIL_ID0 = 260
