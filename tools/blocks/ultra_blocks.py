@@ -36,7 +36,7 @@ ROOMS = {
                  path=[0, 1, 2, 2, 1, 0, -1, -2, -2, -1, 0, 1, 1, 0, 0]),   # (el centro del paso en cada fila, desde arriba)
     "agua": dict(floor=("#1e2a34", "#24323c", "#2a3a44"), glow="#43765b", edge=ROCK, rim=("#8a94c8", "#5a6494"), foam=("#cfe6d6", "#a6ccb4"),
                  water=("#152c26", "#20443a", "#2d5a49", "#43765b", "#679879", "#a0c69d"), shallow=("#6fa88a", "#5e9a7c", "#548e72"),
-                 stone=("#1c2238", "#3a4262", "#566084", "#7a84aa", "#a8b0d4"),
+                 stone=("#1c2238", "#3a4262", "#566084", "#7a84aa", "#a8b0d4"), kerb=(6, 5), fall=(CX + 4, CX + 5, CX + 6),
                  path=[0, 0, 1, 1, 1, 1, 0, 0, 0]),                  # (el paso de roca por la poza, de la fila Y0+3 a la Y0+11)
 }
 SHEET = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]   # (la hoja de cueva de Anil, a pixeles de arte)
@@ -119,6 +119,32 @@ def stone(F, x, y, rng, v):                                           # una pied
     F.obj.alpha_composite(Image.fromarray(G.clip(0, 255).astype(np.uint8), "RGBA"), (x * A, y * A))
 
 
+def curb(F, v, surf):                                                  # el bordillo de la losa (el autor: pequeñito, de la roca de la sala, como de
+    K, Hf = v["kerb"]                                                   #   hormigon), arriba y a los lados (por delante, el agua rebosa): su tapa con
+    ftop = int(np.nonzero(F.face_mask[:, CX * A + A // 2])[0].min())   #   luz, con sus juntas, y, en el de arriba, su cara en sombra, que mira hacia
+    ext = surf.copy(); r0 = ftop - 2 * A; ext[r0:] |= surf[r0][None, :]   # abajo; en los de los lados, su canto de dentro en sombra
+    kerb = surf & (ndimage.distance_transform_edt(ext) <= K)
+    kface = np.zeros_like(kerb)
+    for k in range(1, Hf + 1): kface |= np.roll(kerb, k, 0)
+    kface &= surf & ~kerb
+    e = [np.array(hexc(c), float) for c in v["edge"]]
+    G = F.G; nz = ndimage.gaussian_filter(np.random.default_rng(15).random(G.shape[:2]), 1.2)
+    G[kerb] = np.where((nz > np.percentile(nz[kerb], 70))[..., None], e[4] * 0.9 + e[3] * 0.1, e[3])[kerb].astype(np.uint8)
+    G[kerb & ~ndimage.binary_erosion(ext, iterations=1)] = e[2].astype(np.uint8)        # (su borde de fuera, sobre el vacio)
+    inner = kerb & ~ndimage.binary_erosion(kerb | ~surf, iterations=1) & ~kface         # (su canto de dentro, en los lados)
+    G[inner & (np.roll(kface, -1, 0) == 0)] = e[2].astype(np.uint8)
+    rows = np.nonzero(kface.any(1))[0]
+    for y in rows:                                                      # (la cara: de la luz de arriba a la sombra de abajo)
+        t = (y - rows.min()) / max(1, len(rows) - 1); G[y][kface[y]] = (e[2] * (1 - t) + e[1] * t).astype(np.uint8)
+    G[kface & ~np.roll(kface, -1, 0)] = e[0].astype(np.uint8)          # (la raya mojada, al pie)
+    yy_, xx_ = np.nonzero(kerb | kface)                                  # (las juntas del hormigon, cada dos casillas)
+    j = ((xx_ % (2 * A)) == 0) & (kerb | kface)[yy_, np.minimum(xx_ + 1, G.shape[1] - 1)] & (kerb | kface)[yy_, np.maximum(xx_ - 1, 0)]
+    G[yy_[j], xx_[j]] = e[1].astype(np.uint8)
+    jy = ((yy_ % (2 * A)) == 0) & ~kface[yy_, xx_] & (np.abs(xx_ - CX * A) > (RW // 2 - 1) * A)
+    G[yy_[jy], xx_[jy]] = e[1].astype(np.uint8)
+    return kerb, kface
+
+
 def pool(F, v, glow_ok, yy, xx):                                      # la poza verdosa (el agua de B/N, con su orilla: orilla.water, en los verdes
     from orilla import water, kit_water, pond                          #   del agua del Pasaje subterraneo), con piedras planas por las que se pasa
     from subterraneo import recolor                                    #   hasta el islote del ultraente, y la cascada que cae del vacio detras de el
@@ -130,8 +156,13 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
         y = Y0 + 2 + len(v["path"]) - k
         if prev is not None and prev != o: path.append((CX + o, y + 1))
         path.append((CX + o, y)); prev = o
+    path.append((CX, Y0))                                               # (y una detras del ultraente, hacia la grieta de salida, en el muro: el autor)
+    kerb, kface = curb(F, v, glow_ok)
     isl = ndimage.binary_dilation(pond(F.AW, F.AH, islets, r=8), np.ones((9, 9), bool) & (np.hypot(*np.mgrid[-4:5, -4:5]) <= 4.2))   # (su casilla entera, seca)
-    wet = ~ndimage.binary_dilation(~glow_ok | F.face_mask, iterations=2) & ~isl   # (el agua, hasta el borde de la losa)
+    wet = ~(~glow_ok | F.face_mask | kerb | kface) & ~isl                 # (el agua, hasta el bordillo y, por delante, hasta el borde de la losa)
+    left = glow_ok & ~F.face_mask & ~kerb & ~kface & ~ndimage.binary_dilation(isl, iterations=3)
+    left &= ~ndimage.binary_opening(wet, np.ones((3, 3), bool))          # (lo que no moja en los rincones: del bordillo)
+    F.G[left] = hexc(v["edge"][3])
     nz = ndimage.gaussian_filter(np.random.default_rng(8).random((F.AH, F.AW)), 1.6)   # los islotes: losas de la roca de las piedras, en manchas
     lv = np.digitize(nz, np.percentile(nz[isl], [30, 80]))             #   suaves (se pisan), con su canto de arriba con luz y el de abajo en sombra
     for k, h in enumerate(("#4a5378", "#566084", "#606a8e")): F.G[isl & (lv == k)] = (np.array(hexc(h), float) * 0.9).astype(np.uint8)
@@ -141,19 +172,28 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
     F.G[top_edge & ~below] = hexc(v["stone"][3])
     g_ = (np.round(0.2 * np.exp(-ndimage.distance_transform_edt(~wet) / 14) * 8) / 8)[..., None] * glow_ok[..., None]   # (su luz verde, en
     F.G[:] = (F.G * (1 - g_) + hexc(v["glow"]) * g_).astype(np.uint8)  #   el suelo de la losa)
-    POOL = water(F, wet, F.G.copy(), autotile=sea, foam=v["foam"], shallow=v["shallow"])
+    POOL = water(F, wet, F.G.copy(), autotile=sea, foam=v["foam"], shallow=v["shallow"], tag=0)   # (sin la etiqueta de charco: en las
+    #                                                                     piedras, Snake no se hunde hasta la cintura)
     rng = np.random.default_rng(5)
     for c in path:                                                      # (las piedras se pisan: su casilla, de paso)
-        stone(F, *c, rng, v); F.autos[c] = (sea, (0, 0, 16))
+        stone(F, *c, rng, v); F.autos[c] = (sea, (0, 0, 0))
     POOL -= set(path)
-    FALL = ({(CX + i, y) for i in (-1, 0, 1) for y in range(0, Y0 + 1)}    # (la que cae del vacio detras del ultraente y, por todo el borde de
-            | {(x, y) for x in range(X0, X0 + RW) for y in range(Y0 + RH - 1, H)})   # delante, la poza que rebosa y cae al vacio: el autor)
+    FALL = ({(x, y) for x in v["fall"] for y in range(0, Y0 + 1)}       # (la que cae del vacio, a un lado del ultraente, y, por todo el
+            | {(x, y) for x in range(X0, X0 + RW) for y in range(Y0 + RH - 1, H)})   # borde de delante, la poza que rebosa y cae al vacio: el autor)
     F.autos_top = {c: (fall, (15, 0, 0)) for c in FALL}
     F.blocked |= POOL | FALL
     F.join = {sea: [fall]}
     o = np.array(F.obj); yl = (Y0 + RH - 1) * A                         # (por el borde de delante, el agua pasa por encima del canto: sin la roca
-    lip = ~wet[yl:yl + A, X0 * A:(X0 + RW) * A]                         #   que la orilla pone en la ultima fila, se ve la cascada que empieza)
-    o[yl:yl + A, X0 * A:(X0 + RW) * A][lip] = 0; F.obj.paste(Image.fromarray(o))
+    lip = ~wet[yl:yl + A, X0 * A:(X0 + RW) * A] & ~kerb[yl:yl + A, X0 * A:(X0 + RW) * A]   # que la orilla pone en la ultima fila, se ve la
+    o[yl:yl + A, X0 * A:(X0 + RW) * A][lip] = 0                         #   cascada que empieza; el final del bordillo de los lados, si)
+    fx0, fx1 = min(v["fall"]) * A, (max(v["fall"]) + 1) * A             # (y la de detras pasa por delante del bordillo de arriba: en esas casillas,
+    ky = slice((Y0 - 1) * A, Y0 * A)                                    #   el suelo es el bordillo, no el agua; lo que moja, del agua de la poza)
+    seg = o[ky, fx0:fx1].astype(float); al = seg[..., 3:4] / 255       # (lo que moja: el agua de la poza con su espuma de la orilla, en el suelo)
+    gw = F.G[ky, fx0:fx1]; m = wet[ky, fx0:fx1]
+    gw[m] = (seg[..., :3] * al + np.array(hexc(v["water"][2]), float) * (1 - al))[m].astype(np.uint8)
+    o[ky, fx0:fx1] = 0
+    for x in v["fall"]: F.autos.pop((x, Y0 - 1), None); POOL.discard((x, Y0 - 1))
+    F.obj.paste(Image.fromarray(o))
     y0 = (Y0 + RH + 3) * A                                              # (la caida de delante, que se pierde en la oscuridad del vacio, a escalones)
     for k, al in enumerate((60, 110, 160, 200, 230)):
         F.R(X0 * A, y0 + k * 6, (X0 + RW) * A, y0 + (k + 1) * 6 if k < 4 else F.AH, (*hexc("#070a1c"), al))
@@ -194,17 +234,17 @@ def build(name, v):
     DECO[name](F, v, ~valley, yy, xx)
     walk = {(x, y) for x in range(X0, X0 + RW) for y in range(Y0, Y0 + RH)} - F.blocked - {UB}
     F.blocked |= {(x, y) for x in range(W) for y in range(H)} - walk - {UB}
-    seen, todo = set(), [ARRIVE]                                        # (se llega a todo: al ultraente y a la grieta de vuelta)
-    while todo:
+    seen, todo = set(), [ARRIVE]                                        # (se llega a todo: al ultraente y a la grieta de vuelta, tambien por
+    while todo:                                                         #   detras de el, una vez se ha ido)
         c = todo.pop()
-        if c in seen or c not in walk: continue
+        if c in seen or (c not in walk and c != UB): continue
         seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
     assert (UB[0], UB[1] + 1) in seen and walk <= seen, "hay casillas sueltas"
     assert all(X0 >= 8 and X0 + RW <= W - 8 for _ in [0]) and Y0 >= 6 and Y0 + RH <= H - 6, "lo que se pisa llega al margen"
     n = F.save(f"ultra_{name}", f"Ultra Space {name.capitalize()}", walk)
     if getattr(F, "join", None):                                        # (la poza, sin borde bajo la cascada: blocks_map.rb)
         j = json.load(open(OUT + f"ultra_{name}_blocks.json")); j["autotile_join"] = F.join; json.dump(j, open(OUT + f"ultra_{name}_blocks.json", "w"))
-    json.dump({"ub": UB, "arrive": ARRIVE}, open(OUT + f"ultra_{name}_points.json", "w"))
+    json.dump({"ub": UB, "arrive": ARRIVE, **({"exit": (CX, Y0 - 1)} if v.get("kerb") else {})}, open(OUT + f"ultra_{name}_points.json", "w"))
     g = Image.fromarray(F.G).convert("RGBA")
     for im in getattr(F, "preview_under", []): g.alpha_composite(im.resize((F.AW, F.AH), Image.NEAREST) if im.size != (F.AW, F.AH) else im)
     for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)

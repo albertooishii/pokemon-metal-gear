@@ -10,7 +10,8 @@ GRIETAS = {
   138 => [[40, 10, :BUZZWOLE, 16]],                                  # bosque de la isla Akun, en la cara del risco, en su hueco entre los pinos (sala de roca)
   77  => [[24, 2, :CELESTEELA]],                                     # Helipuerto, en la pared de paneles de arriba (sala de roca)
   126 => [[28, 13, :STAKATAKA]],                                     # base de REX, en el muro de franjas (sala de roca)
-  115 => [[32, 5, :BLACEPHALON]]                                     # alto horno, en la pared gris lisa (sala de roca)
+  115 => [[32, 5, :BLACEPHALON]],                                    # alto horno, en la pared gris lisa (sala de roca)
+  83  => [[3, 38, :GUZZLORD]]                                        # conducto inundado, arriba a la izquierda, en su pared del fondo (sala de agua)
 }
 GRIETA_ID0, SW_CLEARED_GAME = 280, 264
 

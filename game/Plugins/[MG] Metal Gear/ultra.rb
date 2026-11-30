@@ -50,8 +50,11 @@ module MGUltra
     e.character_name = "Followers/#{sp}"; e.direction = 2; e.instance_variable_set(:@step_anime, true); e.y_offset = 0
   end
   EXIT_UP = 82                                                          # (la salida, con el pie en el borde de arriba de la losa: el autor)
+  EXIT_AT = { 155 => [16, 5] }                                          # (con bordillo, en el, detras de la piedra de detras del ultraente, a la
+  #                                                                       altura de las de entrada: tools/grietas.rb; tools/blocks/ultra_blocks.py)
   def open_exit(e)                                                      # la grieta de salida, en el sitio del ultraente
-    e.character_name = EXIT; e.direction = 2; e.instance_variable_set(:@step_anime, true); e.y_offset = -EXIT_UP
+    at = EXIT_AT[$game_map.map_id]; e.moveto(*at) if at
+    e.character_name = EXIT; e.direction = 2; e.instance_variable_set(:@step_anime, true); e.y_offset = at ? -18 : -EXIT_UP
   end
 
   def owned(sp)                                                         # (cuantos de esa especie tiene Snake: el equipo y las cajas)
