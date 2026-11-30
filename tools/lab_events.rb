@@ -41,9 +41,12 @@ SW_GAME_CLEARED, SW_OTACON_END = 264, 198                                # (el j
 LAB_OTA_VR = 40                                                         #   de Otacon)
 def lab_otacon_vr(ev)
   cx, cy = LP["chair"]
-  vr = [
-    "Otacon: Con los datos de combate de la Liga que guardaba el ordenador de DARPA he montado un simulador de realidad virtual: las VR Missions.",
-    "Otacon: Ahí dentro podrás enfrentarte a los mejores entrenadores de la historia, uno tras otro."]
+  vr = [                                                                 # (la Liga que no hay en Shadow Moses: el autor)
+    "Otacon: En una isla como esta no hay Liga, ni gimnasios, ni entrenadores de verdad. Solo soldados que combaten con Pokémon porque se lo ordenan.",
+    "Otacon: Pero ArmsTech guardaba en sus servidores los combates de los mejores: los campeones de la Liga de cada región, movimiento a movimiento.",
+    "Otacon: Los estudiaban para entrenar a los Genoma. Ya sabes: todo lo que toca ArmsTech acaba siendo un arma.",
+    "Otacon: Con esos datos he montado un simulador de realidad virtual: las VR Missions. Cuatro ligas de cinco combates, con su campeón al final, como una Liga de verdad.",
+    "Otacon: Con tu equipo tal cual. Y si ganas una, entras en el Salón de la Fama... Seguramente el único que hay en toda Alaska."]
   camo = proc {                                                          # (y le regala su camuflaje optico, como al acabar MGS1)
     say "Otacon: Ah, y toma esto: mi camuflaje óptico. Ahora que la base está vacía, ya no lo necesito. A ti te vendrá mejor."
     script "pbReceiveItem(:OPTICALCAMO)"

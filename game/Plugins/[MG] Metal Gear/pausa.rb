@@ -1585,9 +1585,11 @@ module MGFulton
     MGCodec.open(:otacon, "141.12")
     ($game_switches[198] ?
       ["Otacon: ¡Snake! Estoy en mi laboratorio, recogiendo mis cosas. Ahora que todo está a salvo, he vuelto a por ellas.",
-       "Otacon: Y a terminar algo que dejé a medias... Pásate cuando puedas: quiero enseñártelo.", "Snake: Allí estaré, Otacon."] :
+       "Otacon: Y a terminar algo que dejé a medias... Aquí no hay Liga, Snake. Así que he montado una.",
+       "Snake: ¿Una Liga? ¿En Shadow Moses?", "Otacon: Pásate por el laboratorio y te la enseño.", "Snake: Allí estaré, Otacon."] :
       ["Otacon: ¡Snake! ¿Me oyes? ¡Sigo aquí, en mi laboratorio! Creía que se habían olvidado de mí...",
-       "Otacon: Ven a por mí cuando puedas. Mientras te espero... he estado trabajando en algo. Te gustará.", "Snake: Aguanta, Otacon. Voy para allá."]).each { |l| pbMessage(_INTL(l)) }
+       "Otacon: Mientras te esperaba he estado trabajando en algo. Aquí no hay Liga, Snake... así que he montado una.",
+       "Snake: ¿Una Liga? ¿En Shadow Moses?", "Otacon: Ven a por mí y te la enseño.", "Snake: Aguanta, Otacon. Voy para allá."]).each { |l| pbMessage(_INTL(l)) }
     MGCodec.close
   end
 end
