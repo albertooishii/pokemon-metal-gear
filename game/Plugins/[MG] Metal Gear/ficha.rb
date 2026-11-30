@@ -16,8 +16,9 @@ module MGCard
   # Pokedex; las que faltan, en sombra: acabar la historia, la Pokedex de todo lo que se puede conseguir, Mewtwo, las fotos de los 42
   # fantasmas y las VR Missions
   GHOSTS = 42                                                          # (los de MGS1: tools/fantasmas.rb)
-  GIFTS = %i[RIOLU LARVITAR LITWICK INTELEON MEW MEWTWO PHIONE PORYGON TYPENULL]   # (lo que no sale salvaje: los iniciales, regalos y
-  #                                                                       los de Otacon, tools/intro.rb, campo_events.rb, rex.rb, vr.rb)
+  GIFTS = %i[RIOLU LARVITAR LITWICK INTELEON MEW MEWTWO PHIONE]       # (lo que no sale salvaje: los iniciales y los regalos, tools/intro.rb,
+  #                                                                       campo_events.rb, rex.rb, vr.rb; y los de la tienda de Otacon, de su
+  #                                                                       lista: MGVR::SHOP)
   STARS = [-> { $game_switches[MGEscape::SW_CLEARED] }, -> { dex_complete? }, -> { $game_switches[273] },   # (273: Mewtwo capturado)
            -> { ghost_photos.size >= GHOSTS }, -> { !!$PokemonGlobal.mg_vr&.[](:cleared) }]
   ROW_Y = [86, 112, 144, 226, 258, 288]                                # centro de cada dato en la tarjeta (sus franjas: 100-124,
@@ -69,7 +70,7 @@ module MGCard
   def ghost_photos = ($PokemonGlobal.mg_ghost_photos ||= {})          # (cada fantasma fotografiado: objetos.rb)
   def obtainable                                                       # (las especies que se pueden conseguir: las salvajes de cada mapa y los
     return @obtainable if @obtainable                                  #   regalos, con todas sus evoluciones y sus crias)
-    todo = GIFTS.dup
+    todo = GIFTS + MGVR::SHOP.map(&:first)
     GameData::Encounter.each { |enc| enc.types.each_value { |slots| slots.each { |sl| todo << sl[1] } } }
     seen = {}
     until todo.empty?
