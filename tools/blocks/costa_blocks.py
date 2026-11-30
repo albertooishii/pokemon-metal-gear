@@ -51,7 +51,8 @@ TENTS = [((35, 16, 5, 4), (37, 19)), ((42, 16, 5, 4), (44, 19))]                
 HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
 WRECK = (8, 23)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
 CAVE = (60, 63)                                                                 # la boca de la cueva marina (columnas), en la cara de abajo, donde
-LANDING = (61, 62)                                                              #   el risco cae al mar (el autor: solo se llega surfeando, a su repisa)
+LANDING = (60, 63)                                                              #   el risco cae al mar (el autor: solo se llega surfeando, a su repisa,
+#                                                                                 de 4: la grieta de Lugia y, al lado, la piedra de su ofrenda)
 ROCKS = [(49, 24), (53, 25), (54, 23), (56, 26), (49, 26)]  # rocas entre las pozas (su casilla)
 PEBBLES = [(44, 27), (57, 19), (15, 17), (33, 15), (49, 15), (12, 15), (20, 16)]   # piedras sueltas (y al pie del acantilado)
 LOGS = [(47, 27, 2)]                                                            # troncos que ha traido el mar (x, y, largo)

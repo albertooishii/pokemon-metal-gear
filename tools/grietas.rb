@@ -14,11 +14,11 @@ GRIETAS = {
 # la piedra de las ofrendas (tools/piedra_ofrenda.py) junto a cada portal: [x, y, :LEGENDARIO, [eventos que abre]]; sin su ofrenda, no hay
 # portal (el autor: se consiguen en la torre VR); dejada, la piedra brilla y se abre (su B: MGGuarida.offer)
 OFRENDAS = {
-  137 => [[62, 15, :LUGIA, [280]]],                                  # costa: en la repisa, a la derecha de donde se pone Snake
-  138 => [[17, 11, :HOOH, [290, 291]]],                              # bosque: en las ruinas, a la derecha de su puerta (tools/bosque.rb)
-  139 => [[65, 26, :MOLTRES, [280]]],                                # tuneles
-  140 => [[60, 20, :ARTICUNO, [280]]],                               # laderas
-  141 => [[52, 12, :ZAPDOS, [280]]]                                  # crater
+  137 => [[63, 15, :LUGIA, [280]]],                                  # costa: en la punta derecha de la repisa (de 4)
+  138 => [[15, 12, :HOOH, [290, 291]]],                              # bosque: en las ruinas, al lado del paso a su puerta, sin cerrarlo (tools/bosque.rb)
+  139 => [[64, 26, :MOLTRES, [280]]],                                # tuneles: justo al lado de la grieta
+  140 => [[59, 20, :ARTICUNO, [280]]],                               # laderas: justo al lado
+  141 => [[51, 12, :ZAPDOS, [280]]]                                  # crater: justo al lado
 }
 GRIETA_ID0, OFRENDA_ID, SW_CLEARED_GAME = 280, 295, 264
 OFFERING_ITEM = { LUGIA: :SILVERWING, HOOH: :RAINBOWWING, ARTICUNO: :ICEFEATHER, ZAPDOS: :THUNDERFEATHER, MOLTRES: :FLAMEFEATHER }   # (guarida.rb)
