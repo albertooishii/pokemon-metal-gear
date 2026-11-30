@@ -38,23 +38,24 @@ module MGPop
   SECS, RISE = 1.4, 6                                                  # (lo que dura; y lo que sube mientras)
   module_function
 
-  def say(ch, text, hop: false)
+  # secs: otro tiempo en pantalla; size: letra mas pequena (lo que alguien piensa o recuerda: 21, como whisper)
+  def say(ch, text, hop: false, secs: SECS, size: nil)
     ch.jump(0, 0) if hop && !ch.jumping?
-    (@pops ||= []) << [ch, text, System.uptime, nil]
+    (@pops ||= []) << [ch, text, System.uptime, nil, secs, size]
   end
 
   def update
     return if !@pops
     @pops.reject! do |pop|
-      ch, text, t0, spr = pop
-      k = (System.uptime - t0) / SECS
+      ch, text, t0, spr, secs, size = pop
+      k = (System.uptime - t0) / secs
       if !spr
         @vp ||= Viewport.new(0, 0, Graphics.width, Graphics.height).tap { |v| v.z = 5050 }   # (sobre el mapa, bajo los avisos y los textos)
-        spr = pop[3] = Sprite.new(@vp); spr.bitmap = Bitmap.new(160, 32); pbSetSystemFont(spr.bitmap)
-        w = [160, spr.bitmap.text_size(text).width + 8].max                # (lo que ocupe la frase)
-        (spr.bitmap.dispose; spr.bitmap = Bitmap.new(w, 32); pbSetSystemFont(spr.bitmap)) if w > 160
+        font = ->(b) { pbSetSystemFont(b); b.font.size = size if size }
+        font.(m = Bitmap.new(1, 1)); w = [160, m.text_size(text).width + 8].max; lh = size ? size + 2 : 32; m.dispose   # (lo que ocupe la frase)
+        spr = pop[3] = Sprite.new(@vp); spr.bitmap = Bitmap.new(w, lh); font.(spr.bitmap)
         pbDrawTextPositions(spr.bitmap, [[text, w / 2, 2, :center, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
-        spr.ox = w / 2; spr.oy = 32
+        spr.ox = w / 2; spr.oy = lh
       end
       spr.x = ch.screen_x; spr.y = ch.screen_y - 60 - (RISE * k).round
       spr.opacity = 255 * [(1 - k) * 4, 1].min                          # (se va en el ultimo cuarto)

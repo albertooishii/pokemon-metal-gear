@@ -161,7 +161,8 @@ def escape_salida_events
       say "Campbell: Tengo algo para usted. Hay un trineo cerca: Mei Ling lo vio en las fotos del satélite. Con él podrán salir de ahí."   # (MGS1: una motonieve)
       say "Campbell: No hay peligro. Oficialmente, los dos murieron al hundirse su jeep en el océano."
       say "Snake: Ok, Roy... Naomi quería hablar conmigo."
-      script 'MGCodec.open(:naomi, "140.85")'
+      script 'MGCodec.open(:naomi, "140.85"); pbMEPlay("Enclosure")'   # (con Naomi, "Enclosure", como en MGS1 y en su llamada del montacargas: el
+      #                                                                  autor; una vez, y sigue al bajar mientras Snake la recuerda)
       say "Naomi: Snake, soy yo... Ya oí lo de mi hermano."
       say "Snake: Lo siento, pero tenía un último mensaje: quería que te dijese que le olvidases y siguieras viviendo tu propia vida."
       say "Naomi: ¿Frankie dijo eso?... Quizá haya encontrado por fin algo de paz."
@@ -179,20 +180,16 @@ def escape_salida_events
     ev[13 + i] = event(13 + i, "Sawsbuck", sx + dx, sy + 1, [page(graphic: "Followers/SAWSBUCK_3", dir: 2, step_anime: true), page(switch: SW_GAME_CLEARED)])
   end
   ev[11] = zone_call(11, "Escena: trineo y final",
-    "$game_switches[#{SW_LIQUID_FOXDIE}] && !$game_switches[#{SW_GAME_CLEARED}] && $game_player.y >= #{PLAIN_Y}",   # (al pisar la llanura, tras el
-    cmds {                                                                                                             #   ultimo escalon)
+    "$game_switches[#{SW_LIQUID_FOXDIE}] && !$game_switches[#{SW_GAME_CLEARED}] && $game_player.y >= #{PLAIN_Y} && MGNaomiMemory.done?",   # (al pisar
+    cmds {                                                                                    #   la llanura, tras el ultimo escalon y el recuerdo de Naomi)
       # se ve el trineo y van solos hasta el: cada uno por su lado, Snake de pie junto a el y su acompanante debajo (sin atravesarlo)
       script "$game_player.turn_down; MGCam.look(#{sx}, #{sy - 1}, 0.9)"; wait 30
       script "MGCam.back(0.6)"
       script "x = #{sx} + ($game_player.x <= #{sx} ? -2 : 2); MGScene.path_to($game_player, x, #{sy - 3}); x < #{sx} ? $game_player.turn_right : $game_player.turn_left"
       script "e = $game_map.events[4]; e.through = false; x = $game_player.x; MGScene.path_to(4, x, #{sy - 2}); x < #{sx} ? e.turn_right : e.turn_left"
       script "$game_player.turn_down; $game_map.events[4].turn_up"; wait 10   # (cara a cara)
-      # (MGS1, el epilogo del guion en castellano, resumido): las ultimas palabras de Naomi, que Snake recuerda al bajar a la llanura (en los
-      # dos finales); y la conversacion de cada final (los caribus, nuestros Sawsbuck de invierno: tiran del trineo)
-      say "Naomi: «Toda persona nace con el destino escrito en su código genético... pero la vida no es tan solo eso.»"
-      say "Naomi: «El ADN solo marca lo que podemos llegar a ser. Los humanos pueden elegir el tipo de vida que desean vivir.»"
-      say "Naomi: «No importa si estás o no en el programa FoxDie. Lo importante es que elijas tu propia vida... y que vivas.»"
-      say "Naomi: «Amarse, enseñarse unos a otros... es la única manera de cambiar el mundo. Por fin lo descubrí. Gracias, Snake.»"
+      # (MGS1, el epilogo del guion en castellano, resumido): la conversacion de cada final (los caribus, nuestros Sawsbuck de invierno: tiran
+      # del trineo); las ultimas palabras de Naomi, que Snake recuerda, ya han salido al bajar (MGNaomiMemory, escape.rb)
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
         say "Meryl: Mira esa extensión blanca... Ya ha terminado todo, Snake."
         say "Meryl: ¡Mira! He encontrado esto."

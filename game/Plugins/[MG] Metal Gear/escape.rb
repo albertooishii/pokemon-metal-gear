@@ -647,6 +647,44 @@ module Game
   end
 end
 
+# al bajar por el sendero de la salida, tras la llamada de Naomi, Snake recuerda sus palabras (MGS1, el epilogo del guion en castellano,
+# resumido): encima de Snake, en letra pequena y sin parar (MGPop, como lo que dice el acompanante en la huida), cada frase al llegar a su
+# fila y al acabar la anterior, en trozos cortos. La escena del trineo espera a que acaben (done?, tools/escape.rb)
+module MGNaomiMemory
+  MAP, SW_FOXDIE, SW_CLEARED = 133, 266, 264
+  LINES = [[12, ["Toda persona nace con el destino escrito", "en su propio código genético...", "Pero la vida no es tan solo eso."]],
+           [15, ["Quería saber quién era y de dónde venía.", "Pensé que mi ADN me lo diría...", "Pero me equivoqué."]],
+           [18, ["Lo máximo que podemos decir del ADN", "es que gobierna el potencial de una persona...", "el posible destino."]],
+           [21, ["Los humanos pueden elegir", "el tipo de vida que desean vivir."]],
+           [24, ["Snake, no importa si estás o no", "en el programa FoxDie.", "Lo importante es que elijas tu propia vida...", "y luego, vivas."]],
+           [27, ["Yo también voy a elegir vivir.", "Hasta hoy buscaba una razón para vivir.", "Ahora voy a limitarme a vivir."]],
+           [30, ["Los genes existen para transmitir", "nuestros sueños al futuro, a través de los hijos.", "Vivir es vincularse al futuro."]],
+           [33, ["Amarse entre sí... enseñarse entre sí.", "Es la única manera de cambiar el mundo.", "Por fin lo descubrí... Gracias, Snake."]]]
+  SIZE = 21                                                            # (letra pequena, como lo que se dice para si)
+  module_function
+
+  def secs(t) = 1.6 + (t.length * 0.06)                                # (lo que tarda en leerse)
+  def update
+    return @k = nil if $game_map&.map_id != MAP || !$game_switches[SW_FOXDIE] || $game_switches[SW_CLEARED]
+    return if pbMapInterpreterRunning?                                 # (no en la llamada)
+    @k ||= LINES.count { |row, _| row < $game_player.y }               # (al cargar a medio sendero: lo de antes, ya recordado)
+    @queue ||= []
+    return if (@until || 0) > System.uptime
+    (t = @queue.shift; @until = System.uptime + secs(t); return MGPop.say($game_player, t, secs: secs(t), size: SIZE)) if @queue.any?
+    return if @k >= LINES.size || $game_player.y < LINES[@k][0]
+    @queue = LINES[@k][1].each_with_index.map { |t, i| i.zero? ? _INTL("Naomi: {1}", _INTL(t)) : _INTL(t) }; @k += 1
+  end
+  def done? = !!@k && @k >= LINES.size && @queue&.empty? && (@until || 0) <= System.uptime
+end
+
+class Scene_Map
+  alias __mg_naomi_update update unless method_defined?(:__mg_naomi_update) || private_method_defined?(:__mg_naomi_update)
+  def update(*args)
+    __mg_naomi_update(*args)
+    MGNaomiMemory.update
+  end
+end
+
 module MGCredits
   module_function
 
