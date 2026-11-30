@@ -29,9 +29,12 @@ module MGVR
   end
   RANKS = [[8, "S"], [12, "A"], [17, "B"], [24, "C"], [nil, "D"]]       # ponytail: (puntos = turnos + 3 por caido) rangos provisionales
   # los premios (el autor): placas por piso (las de la tienda de Johnny: 1 en los cinco primeros, una mas cada cinco pisos, y Rojo, 10);
-  # superada la torre, el huevo de Phione y, en el mostrador, Pokemon especiales que cambia Otacon por placas (una vez cada uno)
+  # superada la torre, el huevo de Phione y, en el mostrador, Pokemon especiales que cambia Otacon por placas (una vez cada uno; su lista
+  # tambien cuenta para la estrella de la Pokedex de la ficha, ficha.rb)
   ROJO_TAGS = 10
-  SHOP = [[:PORYGON, 15], [:TYPENULL, 25]]                              # ponytail: precios provisionales
+  SHOP = [[:PORYGON, 15], [:TYPENULL, 25], [:MAGEARNA, 40],           # (los artificiales y digitales que no salen salvajes, y los
+          *%i[IRONTREADS IRONBUNDLE IRONHANDS IRONJUGULIS IRONMOTH IRONTHORNS].map { |s| [s, 30] },   #   Paradoja del futuro, datos de
+          *%i[IRONVALIANT IRONLEAVES IRONBOULDER IRONCROWN].map { |s| [s, 35] }]   #   Pokemon que aun no existen: el autor; precios provisionales)
   SHOP_LEVEL = 50
   module_function
 
