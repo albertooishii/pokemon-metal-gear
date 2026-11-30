@@ -34,7 +34,9 @@ module MGVR
   ROJO_TAGS = 10
   SHOP = [[:PORYGON, 15], [:TYPENULL, 25], [:MAGEARNA, 40],           # (los artificiales y digitales que no salen salvajes, y los
           *%i[IRONTREADS IRONBUNDLE IRONHANDS IRONJUGULIS IRONMOTH IRONTHORNS].map { |s| [s, 30] },   #   Paradoja del futuro, datos de
-          *%i[IRONVALIANT IRONLEAVES IRONBOULDER IRONCROWN].map { |s| [s, 35] }]   #   Pokemon que aun no existen: el autor; precios provisionales)
+          *%i[IRONVALIANT IRONLEAVES IRONBOULDER IRONCROWN].map { |s| [s, 35] },   #   Pokemon que aun no existen: el autor; precios provisionales)
+          *%i[GREATTUSK SCREAMTAIL BRUTEBONNET FLUTTERMANE SLITHERWING SANDYSHOCKS].map { |s| [s, 30] },   # (y los Paradoja del pasado, los
+          *%i[ROARINGMOON WALKINGWAKE GOUGINGFIRE RAGINGBOLT].map { |s| [s, 35] }]   #   que vuelven de antes: el autor; Koraidon, legendario, no)
   SHOP_LEVEL = 50
   module_function
 
