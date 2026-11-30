@@ -1,5 +1,5 @@
 #===============================================================================
-# El sujeto 000 (posjuego, las VR Missions: el autor). Superadas las VR, al recoger el huevo de Phione en el mostrador, Otacon avisa: el
+# El sujeto 000 (posjuego, las VR Missions: el autor). Superadas las VR, al volver a hablar con Otacon en el mostrador, avisa: el
 # simulador ha registrado algo sin nombre ni numero en la sala de combate. Al llegar a ella, la sala se corrompe (sus baldosas, desordenadas,
 # solo mientras dura: el mapa no cambia) y la pantalla se desgarra; Otacon cuenta por el codec lo de los huecos de los Pokemon borrados y Mew
 # (el 15 en hexadecimal) y Missingno baja por el haz de la plataforma del rival (su sprite lo pone el autor: Graphics/Pokemon/...). Por los
@@ -24,9 +24,9 @@ module MGMissingno
   module_function
 
   def st = MGVR.state
-  def waiting? = !!st[:egg] && st[:m000] != :gone                       # (tras el huevo de Phione: superadas las VR; hasta capturarlo)
+  def waiting? = !!st[:cleared] && st[:m000] != :gone                   # (superadas las VR; hasta capturarlo)
 
-  def warn                                                              # (en el mostrador, tras el huevo: MGVR.lobby)
+  def warn                                                              # (en el mostrador: MGVR.lobby)
     return if !waiting? || st[:m000_warned]
     WARN.each { |l| pbMessage(_INTL(l)) }
     st[:m000_warned] = true

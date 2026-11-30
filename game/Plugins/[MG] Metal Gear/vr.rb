@@ -29,7 +29,7 @@ module MGVR
   end
   RANKS = [[8, "S"], [12, "A"], [17, "B"], [24, "C"], [nil, "D"]]       # ponytail: (puntos = turnos + 3 por caido) rangos provisionales
   # los premios (el autor): placas por piso (las de la tienda de Johnny: 1 en los cinco primeros, una mas cada cinco pisos, y Rojo, 10);
-  # superada la torre, el huevo de Phione y, en el mostrador, Pokemon especiales que cambia Otacon por placas (una vez cada uno; su lista
+  # superada la torre, en el mostrador, Pokemon especiales que cambia Otacon por placas (sin huevo: el autor) (una vez cada uno; su lista
   # tambien cuenta para la estrella de la Pokedex de la ficha, ficha.rb)
   ROJO_TAGS = 10
   SHOP = [[:PORYGON, 15], [:TYPENULL, 25], [:IRONVALIANT, 35]]        # (los artificiales: Porygon y Tipo: Cero; y Ferropaladin, el del Ninja,
@@ -75,9 +75,8 @@ module MGVR
     transfer(*b)
   end
 
-  # la recepcion: Otacon, en el mostrador, da a elegir la modalidad (y, superada la torre, el huevo y sus Pokemon por placas)
+  # la recepcion: Otacon, en el mostrador, da a elegir la modalidad (y, superada la torre, sus Pokemon por placas)
   def lobby
-    give_egg if state[:cleared] && !state[:egg]
     MGMissingno.warn                                                    # (el sujeto 000: missingno.rb)
     loop do
       opts = [_INTL("VR normal (piso {1})", state[:floor] + 1), _INTL("VR difícil")]
@@ -100,13 +99,6 @@ module MGVR
       else return
       end
     end
-  end
-  def give_egg
-    pbMessage(_INTL("Otacon: Esto lo encontré en el laboratorio... Creo que es un huevo de Pokémon. Cuídalo, Snake."))
-    return pbMessage(_INTL("Otacon: Vaya, no te queda sitio en el equipo. Vuelve cuando tengas un hueco.")) if $player.party_full?
-    pbGenerateEgg(:PHIONE, _INTL("Simulador de VR de Otacon"))
-    pbMessage(_INTL("\\me[Egg get]Snake recibió el huevo."))
-    state[:egg] = true
   end
   def shop                                                              # (los Pokemon de Otacon, por placas: una vez cada uno)
     loop do
