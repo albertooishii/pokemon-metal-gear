@@ -2,9 +2,11 @@
 # El sujeto 000 (posjuego, las VR Missions: el autor). Superadas las VR, al recoger el huevo de Phione en el mostrador, Otacon avisa: el
 # simulador ha registrado algo sin nombre ni numero en la sala de combate. Al llegar a ella, la sala se corrompe (sus baldosas, desordenadas,
 # solo mientras dura: el mapa no cambia) y la pantalla se desgarra; Otacon cuenta por el codec lo de los huecos de los Pokemon borrados y Mew
-# (el 15 en hexadecimal) y Missingno baja por el haz de la plataforma del rival (su sprite lo pone el autor: Graphics/Pokemon/...).
+# (el 15 en hexadecimal) y Missingno baja por el haz de la plataforma del rival (su sprite lo pone el autor: Graphics/Pokemon/...). Por los
+# huecos de la sala, cada vez mas, se ve el mundo real: la habitacion del autor (Graphics/Pictures/mundo_real, tools/mundo_real.py).
 # No se puede atrapar de verdad (el autor): si se le captura, la pantalla falla, el objeto 6 de la mochila sube 128 sin que nadie diga nada,
-# Missingno se borra (del equipo o de la caja; en la Pokedex, solo visto), se guarda la partida sin preguntar y el juego se reinicia solo.
+# Missingno se borra (del equipo o de la caja; en la Pokedex, solo visto), la VR se rompe entera (solo se ve el mundo real), se guarda la
+# partida sin preguntar y el juego se reinicia solo.
 # Vencido o huido, se desvanece y vuelve la proxima vez que se entre en la sala.
 #===============================================================================
 module MGMissingno
@@ -32,13 +34,13 @@ module MGMissingno
   def here? = waiting? && st[:m000_warned]                              # (en la sala, en vez de los combates: MGVR.arena)
 
   def encounter
-    corrupt(true); tear(1.2)
-    MGCodec.call(:otacon, FREQ); ROOM.each { |l| pbMessage(_INTL(l)) }; MGCodec.close
+    corrupt(true); holes(18); tear(1.2)
+    MGCodec.call(:otacon, FREQ); ROOM.each { |l| pbMessage(_INTL(l)); holes(5) }; MGCodec.close   # (cada vez mas rota)
     e = $game_map.events[MGVR::RIVAL]
     if e
       e.character_name = pbResolveBitmap("Graphics/Characters/Followers/#{SP}") ? "Followers/#{SP}" : ""
       e.direction = 2; e.opacity = 255; e.transparent = false
-      MGVR.descend_sprite(e); tear(0.6)
+      MGVR.descend_sprite(e); holes(30); tear(0.6)
     end
     GameData::Species.play_cry(SP) rescue nil
     setBattleRule("canLose")
@@ -65,28 +67,52 @@ module MGMissingno
     $player.pokedex.instance_variable_get(:@owned)&.delete(SP)
     $player.pokedex.refresh_accessible_dexes
     st[:m000] = :gone; st[:open] = false
+    shatter                                                             # (la VR, rota entera: solo se ve el mundo real, hasta el reinicio)
     corrupt(false)
     MGVR.jump(MGVR::LOBBY, *MGVR::BACK, 2)                              # (en la recepcion: al cargar, todo en su sitio)
     tear(1.0)
     Game.save                                                           # (sin preguntar, y se reinicia solo: el autor)
     Graphics.freeze
     raise Reset.new
+  ensure
+    @real&.bitmap&.dispose; @real&.dispose; @real_vp&.dispose; @real = @real_vp = nil
   end
 
-  def corrupt(on)                                                       # las baldosas de la sala, desordenadas (solo mientras dura: el mapa
-    d = $game_map.data                                                  #   del juego no cambia)
-    if on
+  REAL = "Graphics/Pictures/mundo_real"                                # (el mundo real: la habitacion del autor, tools/mundo_real.py)
+  def corrupt(on)                                                       # la sala, rota: algunas baldosas desordenadas y, debajo del mapa, el
+    d = $game_map.data                                                  #   mundo real, que se ve por los huecos (holes); solo mientras dura:
+    if on                                                               #   el mapa del juego no cambia
       return if @orig
       @orig = Marshal.load(Marshal.dump(d))
       r = Random.new(0x15)
-      (d.xsize * d.ysize / 4).times do
+      (d.xsize * d.ysize / 8).times do
         x1, y1, x2, y2 = r.rand(d.xsize), r.rand(d.ysize), r.rand(d.xsize), r.rand(d.ysize)
         2.times { |z| d[x1, y1, z], d[x2, y2, z] = d[x2, y2, z], d[x1, y1, z] }
       end
+      @bg_vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @bg_vp.z = -50   # (entre el panorama y el mapa, fijo en la pantalla)
+      @bg = Sprite.new(@bg_vp); @bg.bitmap = RPG::Cache.load_bitmap("", REAL)
     elsif @orig
       d.xsize.times { |x| d.ysize.times { |y| d.zsize.times { |z| d[x, y, z] = @orig[x, y, z] } } }
       @orig = nil
+      @bg&.dispose; @bg_vp&.dispose; @bg = @bg_vp = nil
     end
+  end
+  def holes(n)                                                          # n huecos mas en la sala: por ellos, el mundo real
+    d = $game_map.data                                                  # (solo donde hay sala: en lo negro de fuera no se notan)
+    full = []; d.xsize.times { |x| d.ysize.times { |y| full << [x, y] if d.zsize.times.any? { |z| d[x, y, z] != 0 } } }
+    full.sample(n).each { |x, y| d.zsize.times { |z| d[x, y, z] = 0 } }
+    Graphics.update
+  end
+  def shatter                                                           # la VR, rota entera: el mundo real encima de todo, temblando
+    @real_vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @real_vp.z = 99_996
+    @real = Sprite.new(@real_vp); @real.bitmap = RPG::Cache.load_bitmap("", REAL)
+    t0 = System.uptime
+    while (t = System.uptime - t0) < 2.2
+      @real.opacity = t < 0.5 ? (rand < 0.5 ? 0 : 255) : 255           # (parpadea al romperse y se queda)
+      @real.x = rand < 0.12 ? rand(-6..6) : 0
+      Graphics.update; Input.update
+    end
+    @real.x = 0
   end
 
   def tear(secs)                                                        # la pantalla, desgarrada: franjas que se corren a los lados
