@@ -6703,6 +6703,15 @@ Price = 0
 Flags = KeyItem
 Description = A faded sea chart that shows the way to a certain island.
 #-------------------------------
+[TM226]
+Name = MT226
+NamePlural = MT226
+Pocket = 4
+Price = 2000
+FieldUse = TM
+Move = DRAGONCHEER
+Description = Un bramido que anima a los aliados y les facilita asestar golpes críticos, sobre todo si son de tipo Dragón.
+#-------------------------------
 [CARDBOARDBOXA]
 Name = Caja de cartón A
 NamePlural = Cajas de cartón A

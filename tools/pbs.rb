@@ -1375,9 +1375,19 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
       100,DITTO,38,41
 T
 # objetos de Metal Gear (nombres ya en espanol: no estan en los textos traducidos)
-# las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas
+# las MT se pueden usar las veces que se quiera (como en Blanco/Negro): sin tiendas, gastarlas seria perderlas. De Escarlata/Purpura, solo
+# la MT226, Bramido Dragon (el autor: la que necesita Dipplin para evolucionar a Hydrapple; la vende Johnny, tienda.rb)
 items = rd("items.txt").gsub(/(\[TM\d+\][^\[]*?FieldUse = )TR/) { "#{$1}TM" }
 wr("items.txt", add(items, <<~T))
+  [TM226]
+  Name = MT226
+  NamePlural = MT226
+  Pocket = 4
+  Price = 2000
+  FieldUse = TM
+  Move = DRAGONCHEER
+  Description = Un bramido que anima a los aliados y les facilita asestar golpes críticos, sobre todo si son de tipo Dragón.
+  #-------------------------------
   [CARDBOARDBOXA]
   Name = Caja de cartón A
   NamePlural = Cajas de cartón A

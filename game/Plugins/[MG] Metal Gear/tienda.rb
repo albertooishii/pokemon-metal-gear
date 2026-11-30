@@ -12,7 +12,7 @@ module MGTags
             METALCOAT: 3, KINGSROCK: 3, DRAGONSCALE: 3, UPGRADE: 3, RARECANDY: 5 }],
     [133, { PPUP: 3, PROTECTOR: 3, ELECTIRIZER: 3, MAGMARIZER: 3, REAPERCLOTH: 3, RAZORCLAW: 3, RAZORFANG: 3,   # (tras el
             DUBIOUSDISC: 4, PRISMSCALE: 3, DEEPSEATOOTH: 2, DEEPSEASCALE: 2,                                     #   tanque de Raven)
-            LINKINGCORD: 4, SWEETAPPLE: 3, SYRUPYAPPLE: 3, BLACKAUGURITE: 3, MALICIOUSARMOR: 3,                  # (los que faltaban para la
+            LINKINGCORD: 4, SWEETAPPLE: 3, SYRUPYAPPLE: 3, BLACKAUGURITE: 3, MALICIOUSARMOR: 3, TM226: 3,       # (los que faltaban para la
             #                                                                                                       Pokedex: la estrella, ficha.rb)
             FOCUSSASH: 4, EXPERTBELT: 4, LEFTOVERS: 5, ASSAULTVEST: 6, LIFEORB: 7, CHOICEBAND: 8, CHOICESPECS: 8, CHOICESCARF: 8 }],
     [166, :megastones],                                                # tras la charla con Otacon (el aro): las megapiedras (megaevolucion.rb)
