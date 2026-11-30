@@ -431,7 +431,7 @@ module MGPhoto
       fw, fh = bmp.width / 4, bmp.height / 4; sx, sy = e.screen_x, e.screen_y
       next if sx + fw / 2 < 0 || sx - fw / 2 > b.width || sy < 0 || sy - fh > b.height
       g = spectre(bmp, fw, fh); b.blt(sx - fw / 2 - 2, sy - fh - 2, g, g.rect); g.dispose
-      MGCard.ghost_photos[[$game_map.map_id, e.id]] = true               # (su estrella de la ficha: los 42)
+      MGCard.ghost_photos[[$game_map.map_id, e.id]] = true               # (su estrella de la ficha: todos)
     end
   end
 
@@ -633,15 +633,6 @@ class PokemonBag_Scene
     (ret >= i) ? ret + 1 : ret                                           # los indices de la mochila cuentan con la opcion quitada
   end
 end
-
-# Yamask de Galar (salvaje en el Canon, tools/pbs.rb): evoluciona a Runerigus si, tras perder 49 PS o mas en un combate sin
-# debilitarse, pasa por el Canon (en Espada y Escudo, bajo un arco de piedra del desierto)
-EventHandlers.add(:on_player_step_taken, :mg_runerigus,
-  proc {
-    next if $game_map.map_id != 91 || !$player.party.any? { |pk| pk.ready_to_evolve && pk.isSpecies?(:YAMASK) }
-    pbEvolutionEvent(2)
-  }
-)
 
 # Cordon Union (Leyendas: Arceus): usado en un Pokemon que evoluciona por intercambio llevando un objeto, lo hace si lo
 # lleva equipado (y el objeto se gasta, como al intercambiarlo). Los que evolucionan por intercambio sin mas usan el metodo

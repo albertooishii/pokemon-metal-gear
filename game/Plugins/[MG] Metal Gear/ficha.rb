@@ -15,7 +15,7 @@ module MGCard
   # las estrellas de los logros (como las de la tarjeta de B/N; el autor: la de las VR Missions es su trofeo), en fila entre las placas y la
   # Pokedex; las que faltan, en sombra: acabar la historia, la Pokedex de todo lo que se puede conseguir, Mewtwo, las fotos de los 42
   # fantasmas y las VR Missions
-  GHOSTS = 42                                                          # (los de MGS1: tools/fantasmas.rb)
+  GHOSTS = 20                                                          # (los de MGS1 que se quedan: tools/fantasmas.rb)
   GIFTS = %i[RIOLU LARVITAR LITWICK INTELEON MEW MEWTWO PHIONE]       # (lo que no sale salvaje: los iniciales y los regalos, tools/intro.rb,
   #                                                                       campo_events.rb, rex.rb, vr.rb; y los de la tienda de Otacon y los
   #                                                                       fosiles, de sus listas: MGVR::SHOP, MGFossil)
@@ -72,7 +72,8 @@ module MGCard
     return @obtainable if @obtainable                                  #   regalos, con todas sus evoluciones y sus crias)
     todo = GIFTS + MGVR::SHOP.map(&:first) + MGFossil::FOSSILS.values + MGFossil::HALVES.values +   # (y los fosiles: maquinas.rb; y los
            MGUltra::BEASTS.keys                                         #   ultraentes, por sus grietas: ultra.rb)
-    GameData::Encounter.each { |enc| enc.types.each_value { |slots| slots.each { |sl| todo << sl[1] } } }
+    GameData::Encounter.each { |enc| next if enc.map < 76; enc.types.each_value { |slots| slots.each { |sl| todo << sl[1] } } }   # (sin los mapas
+    #                                                                     de ejemplo de Essentials, del 2 al 75: no se visitan)
     seen = {}
     until todo.empty?
       sp = GameData::Species.get(todo.pop).species
@@ -114,4 +115,30 @@ MenuHandlers.add(:pause_menu, :trainer_card, {
 
 class PokemonGlobalMetadata
   attr_accessor :mg_ghost_photos                                       # (los fantasmas ya fotografiados, [mapa, evento]: su estrella)
+end
+
+# La Pokedex de Shadow Moses (el autor, 30-nov-2026: docs/pokedex.md), la unica que se ve: la regional 0 (tools/pokedex.txt; sin la Nacional)
+module Settings
+  def self.pokedex_names = [[_INTL("Pokédex de Shadow Moses"), 0], _INTL("Pokédex Nacional")]
+end
+
+module MGDex
+  module_function
+
+  def fix(pd = $player&.pokedex)                                      # (las partidas de antes: la Nacional, cerrada; la de Shadow Moses, abierta)
+    return if !pd
+    n = pbLoadRegionalDexes.length + 1
+    pd.instance_variable_set(:@unlocked_dexes, Array.new(n) { |i| i == 0 && $player.has_pokedex })
+    pd.refresh_accessible_dexes
+  end
+end
+
+module Game
+  class << self
+    alias __mg_dex_load load unless method_defined?(:__mg_dex_load) || private_method_defined?(:__mg_dex_load)
+    def load(save_data)
+      __mg_dex_load(save_data)
+      MGDex.fix
+    end
+  end
 end

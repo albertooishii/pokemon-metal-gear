@@ -501,6 +501,10 @@ pts = RG["zones"].map { |k, (x, y, name)| "Point = #{x},#{y},#{name},,#{FLY.fetc
       RG["rooms"].map { |_, (x, y, name)| "Point = #{x},#{y},#{name}" } + RG["road"].map { |x, y| "Point = #{x},#{y},Ruta de escape" }
 wr("town_map.txt", ["# Shadow Moses (tools/pbs.rb, de tools/mapa_region.py)", "#-------------------------------", "[0]", "Name = Shadow Moses",
                     "Filename = mapRegion0.png", *pts].join("\r\n") + "\r\n")
+# la Pokedex de Shadow Moses (el autor, 30-nov-2026: docs/pokedex.md), la unica regional: tools/pokedex.txt, en su orden
+DEX = File.readlines("tools/pokedex.txt", chomp: true).reject { |l| l.empty? || l.start_with?("#") }
+wr("regional_dexes.txt", ["# La Pokedex de Shadow Moses (tools/pbs.rb, de tools/pokedex.txt)", "#-------------------------------", "[0]",
+                          *DEX.each_slice(10).map { |l| l.join(",") }].join("\r\n") + "\r\n")
 mm = File.read("#{P}/map_metadata.txt", encoding: "UTF-8")
 SPOT_MAPS.each do |k, maps|
   x, y = (RG["zones"][k] || RG["rooms"][k]).first(2)
@@ -1161,62 +1165,61 @@ wr("trainers.txt", add(File.read("#{P}/trainers.txt", encoding: "UTF-8"), vr))
 # acumulando); en el posjuego, todas las de su tema, evolucionadas, a nivel 50-60 (los raros, 58-60). Las formas de Alola: MGWild::FORMS
 MG_STAGES = {
   76  => ["Land,7", [[40, :ZUBAT, 2, 3], [30, :KRABBY, 2, 3], [20, :SHELLDER, 2, 3], [10, :MAGNEMITE, 3, 3]],
-          { 1 => [[15, :TENTACOOL, 2, 3]], 2 => [[15, :WINGULL, 2, 3]] },
-          [[20, :GOLBAT], [15, :KINGLER], [15, :CLOYSTER], [15, :MAGNETON], [15, :TENTACRUEL], [15, :PELIPPER], [5, :LAPRAS]]],
-  77  => ["Land,21", [[30, :SNORUNT, 5, 6], [30, :SWINUB, 5, 6], [20, :SNOVER, 5, 6], [10, :SNEASEL, 6, 6], [10, :DELIBIRD, 6, 6]],
-          { 1 => [[15, :CUBCHOO, 5, 6]], 2 => [[15, :SPHEAL, 5, 6]] },
-          [[15, :GLALIE], [15, :FROSLASS], [15, :PILOSWINE], [15, :ABOMASNOW], [15, :WEAVILE], [20, :WALREIN], [5, :MAMOSWINE]]],
-  82  => ["Cave,5", [[60, :RATTATA, 6, 8], [40, :EKANS, 6, 8]], { 1 => [[20, :TRUBBISH, 6, 8]] },
-          [[40, :RATICATE], [30, :ARBOK], [30, :GARBODOR]]],
-  83  => ["Cave,5", [[60, :RATTATA, 6, 8], [40, :GRIMER, 6, 8]], { 1 => [[20, :TRUBBISH, 6, 8]] },
-          [[40, :RATICATE], [30, :MUK], [30, :GARBODOR]]],
-  87  => ["Cave,4", [[100, :ZUBAT, 8, 9]], { 1 => [[40, :WOOBAT, 8, 9]] },
-          [[60, :GOLBAT], [35, :SWOOBAT], [5, :CROBAT]]],
-  91  => ["Land,21", [[25, :CUBCHOO, 14, 16], [20, :VANILLITE, 14, 16], [20, :SNEASEL, 14, 16], [15, :SNOVER, 14, 16], [10, :SWINUB, 14, 16], [10, :SNORUNT, 14, 16],
-                      [8, :YAMASK_1, 14, 16]],                          # (Yamask de Galar: la tablilla de las ruinas del canon; Runerigus,
-          { 3 => [[15, :BERGMITE, 14, 16]], 4 => [[15, :SPHEAL, 14, 16]] },   #   pasando por aqui tras recibir dano: objetos.rb)
-          [[20, :BEARTIC], [20, :VANILLUXE], [20, :WEAVILE], [20, :ABOMASNOW], [15, :AVALUGG], [5, :MAMOSWINE], [8, :RUNERIGUS]]],
-  89  => ["Cave,8", [[30, :MAGNEMITE, 13, 15], [25, :GEODUDE, 14, 16], [25, :KLINK, 14, 16], [20, :ARON, 14, 16],
+          { 1 => [[15, :TENTACOOL, 2, 3]], 2 => [[15, :HORSEA, 2, 3]] },
+          [[20, :GOLBAT], [15, :KINGLER], [15, :CLOYSTER], [15, :MAGNETON], [15, :TENTACRUEL], [15, :SEADRA], [5, :LAPRAS]]],
+  77  => ["Land,21", [[30, :SMOOCHUM, 5, 6], [30, :SWINUB, 5, 6], [20, :SNOVER, 5, 6], [10, :SNEASEL, 6, 6], [10, :DELIBIRD, 6, 6]],
+          { 1 => [[15, :TEDDIURSA, 5, 6]], 2 => [[15, :SEEL, 5, 6]] },
+          [[15, :JYNX], [15, :URSARING], [15, :PILOSWINE], [15, :ABOMASNOW], [15, :WEAVILE], [20, :DEWGONG], [5, :MAMOSWINE]]],
+  82  => ["Cave,5", [[60, :RATTATA, 6, 8], [40, :EKANS, 6, 8]], { 1 => [[20, :KOFFING, 6, 8]] },
+          [[40, :RATICATE], [30, :ARBOK], [30, :WEEZING]]],
+  83  => ["Cave,5", [[60, :RATTATA, 6, 8], [40, :GRIMER, 6, 8]], { 1 => [[20, :KOFFING, 6, 8]] },
+          [[40, :RATICATE], [30, :MUK], [30, :WEEZING]]],
+  87  => ["Cave,4", [[100, :ZUBAT, 8, 9]], { 1 => [[40, :GLIGAR, 8, 9]] },
+          [[60, :GOLBAT], [35, :GLISCOR], [5, :CROBAT]]],
+  91  => ["Land,21", [[25, :TEDDIURSA, 14, 16], [20, :SMOOCHUM, 14, 16], [20, :SNEASEL, 14, 16], [15, :SNOVER, 14, 16], [10, :SWINUB, 14, 16], [10, :DELIBIRD, 14, 16],
+                      [8, :UNOWN, 14, 16]],                             # (Unown: las tablillas de las ruinas del canon)
+          { 3 => [[15, :BERGMITE, 14, 16]], 4 => [[15, :SEEL, 14, 16]] },
+          [[20, :URSARING], [20, :JYNX], [20, :WEAVILE], [20, :ABOMASNOW], [15, :AVALUGG], [5, :MAMOSWINE], [8, :UNOWN]]],
+  89  => ["Cave,8", [[30, :MAGNEMITE, 13, 15], [25, :GEODUDE, 14, 16], [25, :PINECO, 14, 16], [20, :ONIX, 14, 16],
                      [10, :MEOWTH_2, 13, 15]],                          # (Meowth de Galar, de acero, en la armeria; el normal, en el conducto)
           { 3 => [[20, :BRONZOR, 14, 16]], 4 => [[5, :PORYGON, 16, 16]] },
-          [[20, :MAGNEZONE], [20, :GOLEM], [20, :KLINKLANG], [15, :AGGRON], [15, :BRONZONG], [10, :PORYGON2], [10, :PERRSERKER]]],
-  98  => ["Cave,6", [[30, :ZUBAT, 22, 24], [25, :POOCHYENA, 22, 24], [20, :WOOBAT, 22, 24], [20, :ROGGENROLA, 22, 25], [5, :ROCKRUFF, 23, 25]],
-          { 5 => [[15, :SNORUNT, 22, 24]], 6 => [[15, :GOLBAT, 24, 25]] },
-          [[25, :MIGHTYENA], [20, :GIGALITH], [20, :SWOOBAT], [15, :LYCANROC], [15, :FROSLASS], [5, :CROBAT]]],
-  106 => ["Cave,8", [[30, :MAGNEMITE, 29, 31], [25, :VOLTORB, 29, 31], [20, :ELEKID, 29, 31], [20, :MAGNETON, 31, 32], [5, :ROTOM, 31, 31]],
+          [[20, :MAGNEZONE], [20, :GOLEM], [20, :FORRETRESS], [15, :STEELIX], [15, :BRONZONG], [10, :PORYGON2], [10, :PERRSERKER]]],
+  98  => ["Cave,6", [[30, :ZUBAT, 22, 24], [25, :POOCHYENA, 22, 24], [20, :GLIGAR, 22, 24], [20, :ONIX, 22, 25], [5, :ROCKRUFF, 23, 25]],
+          { 5 => [[15, :DUNSPARCE, 22, 24]], 6 => [[15, :GOLBAT, 24, 25]] },
+          [[25, :MIGHTYENA], [20, :STEELIX], [20, :GLISCOR], [15, :LYCANROC], [15, :DUDUNSPARCE], [5, :CROBAT]]],
+  106 => ["Cave,8", [[30, :MAGNEMITE, 29, 31], [25, :VOLTORB, 29, 31], [20, :ELEKID, 29, 31], [20, :MAGNETON, 31, 32], [5, :MAREEP, 31, 31]],
           { 7 => [[15, :PICHU, 29, 31]] },
-          [[25, :MAGNEZONE], [25, :ELECTRODE], [20, :ELECTIVIRE], [25, :RAICHU], [5, :ROTOM]]],
-  110 => ["Land,21", [[15, :BERGMITE, 33, 35], [15, :PILOSWINE, 33, 35], [15, :ROCKRUFF, 33, 35], [15, :VULPIX, 33, 35], [15, :VANILLISH, 33, 35],
-                      [10, :SNOM, 33, 34], [5, :LYCANROC, 35, 36], [5, :BEARTIC, 35, 36], [5, :GLALIE, 35, 36]],
+          [[25, :MAGNEZONE], [25, :ELECTRODE], [20, :ELECTIVIRE], [25, :RAICHU], [5, :AMPHAROS]]],
+  110 => ["Land,21", [[15, :BERGMITE, 33, 35], [15, :PILOSWINE, 33, 35], [15, :ROCKRUFF, 33, 35], [15, :VULPIX, 33, 35], [15, :JYNX, 33, 35],
+                      [10, :STANTLER, 33, 34], [5, :LYCANROC, 35, 36], [5, :URSARING, 35, 36], [5, :SNEASEL, 35, 36]],
           { 8 => [[15, :SANDSHREW, 33, 35]] },
-          [[20, :AVALUGG], [20, :MAMOSWINE], [15, :NINETALES], [15, :FROSMOTH], [15, :VANILLUXE], [15, :SANDSLASH]]],
-  115 => ["Cave,8", [[30, :CARKOL, 35, 37], [25, :SLUGMA, 35, 37], [20, :TORKOAL, 35, 37], [15, :NUMEL, 35, 37], [5, :MAGCARGO, 38, 38], [5, :MAGMAR, 38, 38]],
+          [[20, :AVALUGG], [20, :MAMOSWINE], [15, :NINETALES], [15, :WYRDEER], [15, :JYNX], [15, :SANDSLASH]]],
+  115 => ["Cave,8", [[30, :PONYTA, 35, 37], [25, :SLUGMA, 35, 37], [20, :MAGBY, 35, 37], [15, :HOUNDOUR, 35, 37], [5, :MAGCARGO, 38, 38], [5, :MAGMAR, 38, 38]],
           { 8 => [[15, :LITWICK, 35, 37]] },
-          [[25, :COALOSSAL], [25, :CAMERUPT], [25, :MAGMORTAR], [25, :CHANDELURE]]],
-  124 => ["Cave,8", [[25, :MUK, 39, 41], [25, :GARBODOR, 39, 41], [20, :WEEZING, 39, 41], [15, :TOXICROAK, 39, 41], [10, :SWALOT, 39, 41], [5, :TOXAPEX, 41, 41],
+          [[25, :RAPIDASH], [25, :HOUNDOOM], [25, :MAGMORTAR], [25, :CHANDELURE]]],
+  124 => ["Cave,8", [[25, :MUK, 39, 41], [25, :WEEZING, 39, 41], [20, :TENTACRUEL, 39, 41], [15, :ARBOK, 39, 41], [10, :QWILFISH, 39, 41], [5, :GOLBAT, 41, 41],
                       [10, :CORSOLA_1, 39, 41]],                        # (Corsola de Galar, el coral muerto, junto al rio contaminado; el
           { 9 => [[15, :GRIMER, 39, 41]] },                             #   normal, en la costa de la isla Akun)
-          [[25, :MUK], [20, :GARBODOR], [15, :WEEZING], [15, :TOXICROAK], [15, :SWALOT], [10, :TOXAPEX], [10, :CURSOLA]]],
-  126 => ["Cave,8", [[25, :MUK, 40, 42], [25, :GARBODOR, 40, 42], [20, :WEEZING, 40, 42], [15, :TOXICROAK, 40, 42], [10, :SWALOT, 40, 42], [5, :TOXAPEX, 42, 42]],
+          [[25, :MUK], [20, :WEEZING], [15, :TENTACRUEL], [15, :ARBOK], [15, :QWILFISH], [10, :CROBAT], [10, :CURSOLA]]],
+  126 => ["Cave,8", [[25, :MUK, 40, 42], [25, :WEEZING, 40, 42], [20, :TENTACRUEL, 40, 42], [15, :ARBOK, 40, 42], [10, :QWILFISH, 40, 42], [5, :GOLBAT, 42, 42]],
           { 9 => [[15, :GRIMER, 40, 42]] },
-          [[25, :MUK], [20, :GARBODOR], [15, :WEEZING], [15, :TOXICROAK], [15, :SWALOT], [10, :TOXAPEX]]],
+          [[25, :MUK], [20, :WEEZING], [15, :TENTACRUEL], [15, :ARBOK], [15, :QWILFISH], [10, :CROBAT]]],
   123 => ["Cave,8", [[100, :DITTO, 38, 41]], {}, [[100, :DITTO]]]
 }
 # el pasillo electrificado del almacen B2 (el autor): cuando se corta la corriente, salvajes electricos y magneticos en vez de sus torretas,
-# solo en el suelo electrificado (MGWild::ZONES, salvajes.rb); su campo magnetico (Flags = Magnetic) hace evolucionar a Magneton, Nosepass y
-# Charjabug al subir de nivel
-MG_STAGES[95] = ["Cave,8", [[30, :MAGNEMITE, 15, 17], [25, :GRUBBIN, 15, 17], [20, :NOSEPASS, 15, 17], [15, :SHINX, 15, 17], [10, :VOLTORB, 15, 17]],
-                 {}, [[25, :MAGNEZONE], [20, :VIKAVOLT], [20, :PROBOPASS], [20, :LUXRAY], [15, :ELECTRODE]]]
-MG_STAGES[108] = ["Cave,8", [[30, :GOLBAT, 31, 33], [25, :SNEASEL, 31, 33], [20, :MURKROW, 31, 33], [20, :SNORUNT, 31, 32], [5, :ABSOL, 33, 33]],
-                  { 7 => [[15, :SNOVER, 31, 33]] }, [[25, :CROBAT], [25, :WEAVILE], [25, :HONCHKROW], [20, :FROSLASS], [5, :ABSOL]]]
+# solo en el suelo electrificado (MGWild::ZONES, salvajes.rb); su campo magnetico (Flags = Magnetic) hace evolucionar a Magneton al subir de nivel
+MG_STAGES[95] = ["Cave,8", [[30, :MAGNEMITE, 15, 17], [25, :ELECTABUZZ, 15, 17], [20, :PIKACHU, 15, 17], [15, :SHINX, 15, 17], [10, :VOLTORB, 15, 17]],
+                 {}, [[25, :MAGNEZONE], [20, :ELECTIVIRE], [20, :RAICHU], [20, :LUXRAY], [15, :ELECTRODE]]]
+MG_STAGES[108] = ["Cave,8", [[30, :GOLBAT, 31, 33], [25, :SNEASEL, 31, 33], [20, :MURKROW, 31, 33], [20, :MISDREAVUS, 31, 32], [5, :HOUNDOUR, 33, 33]],
+                  { 7 => [[15, :SNOVER, 31, 33]] }, [[25, :CROBAT], [25, :WEAVILE], [25, :HONCHKROW], [20, :MISMAGIUS], [5, :HOUNDOOM]]]
 MG_STAGES[109] = MG_STAGES[108]
 MG_STAGES[118] = ["Cave,10", [[60, :MURKROW, 36, 38], [30, :CORVISQUIRE, 36, 38], [10, :HONCHKROW, 39, 39]],
                   { 8 => [[20, :ROOKIDEE, 36, 38]] }, [[50, :HONCHKROW], [50, :CORVIKNIGHT]]]
 MG_STAGES[120] = MG_STAGES[118]
 # la costa de la isla Akun (posjuego, isla de Mewtwo: tools/costa.rb): solo en el posjuego, los de costa y volcan (el autor), de los que ya salen
 # en el posjuego
-MG_STAGES[137] = ["Land,21", [], {}, [[15, :PELIPPER], [12, :KINGLER], [12, :BARBARACLE], [10, :CRAMORANT], [10, :CAMERUPT], [10, :COALOSSAL],
-                                      [8, :DREDNAW], [8, :GOLEM], [6, :WUGTRIO], [5, :LAPRAS], [4, :CARRACOSTA]]]
+MG_STAGES[137] = ["Land,21", [], {}, [[15, :SEADRA], [12, :KINGLER], [12, :CLOYSTER], [10, :SLOWBRO], [10, :MAGCARGO], [10, :RAPIDASH],
+                                      [8, :STARMIE], [8, :GOLEM], [6, :DUGTRIO], [5, :LAPRAS], [4, :CORSOLA]]]
 # y el reparto de todos los demas Pokemon (sin legendarios, singulares, ultraentes ni paradojas: el autor), por tipo en la zona que les pega,
 # tras los jefes y en el posjuego: tools/salvajes_reparto.py -> tools/salvajes_reparto.json (y docs/salvajes.md, para revisarlo)
 require "json"
@@ -1226,12 +1229,12 @@ REPARTO = JSON.parse(File.read("tools/salvajes_reparto.json"))
 MG_STAGES[138] = ["Land,21", [], {}, REPARTO["waiting"].map { |w, sp| [w, sp.to_sym] }]
 # los tuneles de lava de la isla Akun (posjuego, isla de Mewtwo: tools/tuneles.rb): solo en el posjuego, los de fuego, roca y tierra (el autor),
 # evolucionados; en toda la cueva
-MG_STAGES[139] = ["Cave,10", [], {}, [[12, :MAGCARGO], [12, :TORKOAL], [10, :CENTISKORCH], [10, :HEATMOR], [10, :GIGALITH], [9, :KROOKODILE],
-                                      [9, :MAGMAR], [8, :RHYDON], [8, :SANDACONDA], [6, :SALAZZLE], [6, :TURTONATOR]]]
+MG_STAGES[139] = ["Cave,10", [], {}, [[12, :MAGCARGO], [12, :GRAVELER], [10, :ARCANINE], [10, :HOUNDOOM], [10, :STEELIX], [9, :DONPHAN],
+                                      [9, :MAGMAR], [8, :RHYDON], [8, :SANDSLASH], [6, :MAROWAK], [6, :PUPITAR]]]
 # las laderas altas de la isla Akun (posjuego, isla de Mewtwo: tools/laderas.rb): solo en el posjuego, los de hielo y montana (el autor),
 # evolucionados; en la hierba nevada
-MG_STAGES[140] = ["Land,21", [], {}, [[12, :MAMOSWINE], [12, :ABOMASNOW], [10, :BEARTIC], [10, :AVALUGG], [9, :GLALIE], [9, :FROSLASS],
-                                      [8, :CRYOGONAL], [8, :DEWGONG], [8, :VANILLUXE], [6, :FROSMOTH], [8, :WALREIN]]]
+MG_STAGES[140] = ["Land,21", [], {}, [[12, :MAMOSWINE], [12, :ABOMASNOW], [10, :URSARING], [10, :AVALUGG], [9, :JYNX], [9, :WEAVILE],
+                                      [8, :DELIBIRD], [8, :DEWGONG], [8, :PILOSWINE], [6, :WYRDEER], [8, :CLOYSTER]]]
 # el crater (la cima de la isla Akun): los Ditto, los clones fallidos de Mew que huyeron con Mewtwo (como los del laboratorio secreto), a la vista
 MG_STAGES[141] = ["Cave,8", [], {}, [[100, :DITTO]]]
 REPARTO.each do |map, d|
@@ -1253,11 +1256,12 @@ mg_enc = ->(list) { list.map { |w, sp, lo, hi| "    #{w},#{sp},#{lo}#{hi && hi !
 # sitio y alguno de los que entran y salen del agua, evolucionados como los demas del posjuego (los raros, 58-60): el mar de la costa, el rio
 # del bosque y la poza y el arroyo de las laderas
 MG_WATER = {
-  137 => [[20, :SHARPEDO], [15, :LUMINEON], [15, :LUVDISC], [10, :OCTILLERY], [10, :STARMIE], [10, :LANTURN], [5, :CORSOLA], [5, :QWILFISH],
-          [5, :MANTINE], [3, :RELICANTH], [2, :GOREBYSS]],
-  138 => [[25, :MAGIKARP], [15, :SEAKING], [10, :WHISCASH], [10, :GOLDUCK], [10, :POLIWHIRL], [10, :QUAGSIRE], [5, :MASQUERAIN], [5, :GYARADOS],
-          [5, :LUDICOLO], [5, :MILOTIC]],
-  140 => [[25, :MAGIKARP], [20, :FLOATZEL], [20, :GASTRODON], [15, :SLOWBRO], [10, :SEAKING], [5, :SLOWKING], [5, :GYARADOS]]
+  137 => [[20, :TENTACRUEL], [15, :SEADRA], [15, :STARMIE], [10, :OCTILLERY], [10, :LANTURN], [10, :CLOYSTER], [5, :CORSOLA], [5, :QWILFISH],
+          [5, :MANTINE], [3, :KINGDRA], [2, :LAPRAS], [3, :CLAWITZER], [3, :WARTORTLE], [2, :FROGADIER]],   # (los de agua de la Pokedex que no
+#                                                                       salian: el surf, el autor; los iniciales, a medio evolucionar)
+  138 => [[25, :MAGIKARP], [15, :SEAKING], [10, :QUAGSIRE], [10, :GOLDUCK], [10, :POLIWHIRL], [10, :AZUMARILL], [5, :YANMEGA], [5, :GYARADOS],
+          [5, :POLITOED], [5, :SLOWBRO], [3, :CROCONAW], [2, :DRIZZILE]],
+  140 => [[25, :MAGIKARP], [20, :DEWGONG], [20, :QUAGSIRE], [15, :SLOWBRO], [10, :SEAKING], [5, :SLOWKING], [5, :GYARADOS]]
 }
 MG_STAGED_ENCOUNTERS = MG_STAGES.sort.map do |map, (type, base, adds, post)|
   acc = base.dup
@@ -1278,7 +1282,7 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
   #-------------------------------
   [077] # Shadow Moses Heliport (hierba alta nevada a la derecha)
   Land,21
-      30,SNORUNT,5,6
+      30,SMOOCHUM,5,6
       30,SWINUB,5,6
       20,SNOVER,5,6
       10,SNEASEL,6
@@ -1296,12 +1300,12 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
   #-------------------------------
   [091] # Shadow Moses Canyon (la zona de captura: hierba alta nevada a la izquierda de las rocas)
   Land,21
-      25,CUBCHOO,14,16
-      20,VANILLITE,14,16
+      25,TEDDIURSA,14,16
+      20,SMOOCHUM,14,16
       20,SNEASEL,14,16
       15,SNOVER,14,16
       10,SWINUB,14,16
-      10,SNORUNT,14,16
+      10,DELIBIRD,14,16
   #-------------------------------
   [087] # Basement B1 Duct
   Cave,4
@@ -1311,22 +1315,22 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
   Cave,6
       30,ZUBAT,22,24
       25,POOCHYENA,22,24
-      20,WOOBAT,22,24
-      20,ROGGENROLA,22,25
+      20,GLIGAR,22,24
+      20,ONIX,22,25
       5,ROCKRUFF,23,25
   #-------------------------------
   [089] # Basement B2 South (en los pasillos, no en la sala de Ocelot: salvajes.rb)
   Cave,8
       30,MAGNEMITE,13,15
       25,GEODUDE,14,16
-      25,KLINK,14,16
-      20,ARON,14,16
+      25,PINECO,14,16
+      20,ONIX,14,16
   #-------------------------------
   [095] # Nuke Storage B2 (el pasillo electrificado, cuando se corta la corriente: en vez de sus torretas, salvajes.rb; se ven por el mapa)
   Cave,8
       30,MAGNEMITE,15,17
-      25,GRUBBIN,15,17
-      20,NOSEPASS,15,17
+      25,ELECTABUZZ,15,17
+      20,PIKACHU,15,17
       15,SHINX,15,17
       10,VOLTORB,15,17
   #-------------------------------
@@ -1336,23 +1340,23 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
       25,VOLTORB,29,31
       20,ELEKID,29,31
       20,MAGNETON,31,32
-      5,ROTOM,31
+      5,MAREEP,31
   #-------------------------------
   [108] # Comm Tower B Base (la planta baja, sin luz: salvajes de lo oscuro y del frio del campo nevado, que se ven por el mapa; Absol, el raro)
   Cave,8
       30,GOLBAT,31,33
       25,SNEASEL,31,33
       20,MURKROW,31,33
-      20,SNORUNT,31,32
-      5,ABSOL,33
+      20,MISDREAVUS,31,32
+      5,HOUNDOUR,33
   #-------------------------------
   [109] # Comm Tower B Passage (el pasillo al campo nevado: los mismos)
   Cave,8
       30,GOLBAT,31,33
       25,SNEASEL,31,33
       20,MURKROW,31,33
-      20,SNORUNT,31,32
-      5,ABSOL,33
+      20,MISDREAVUS,31,32
+      5,HOUNDOUR,33
   #-------------------------------
   [110] # Snowfield (las tres zonas de hierba alta nevada; no durante la caza de Sniper Wolf: Rockruff, el lobo (el autor: algun lobo, que no
   Land,21 #   se repita); Vulpix de Alola (salvajes.rb FORMS), Bergmite y Snom en vez de Sneasel, Snover y Cubchoo, que ya salen en el
@@ -1361,18 +1365,18 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
       15,PILOSWINE,33,35
       15,ROCKRUFF,33,35
       15,VULPIX,33,35
-      15,VANILLISH,33,35
-      10,SNOM,33,34
+      15,JYNX,33,35
+      10,STANTLER,33,34
       5,LYCANROC,35,36
-      5,BEARTIC,35,36
-      5,GLALIE,35,36
+      5,URSARING,35,36
+      5,SNEASEL,35,36
   #-------------------------------
   [115] # Blast Furnace (el alto horno, el mapa siguiente: salvajes industriales de carbon y lava, que se ven por el mapa, solo en el suelo;
   Cave,8 #   Magcargo y Magmar, los raros)
-      30,CARKOL,35,37
+      30,PONYTA,35,37
       25,SLUGMA,35,37
-      20,TORKOAL,35,37
-      15,NUMEL,35,37
+      20,MAGBY,35,37
+      15,HOUNDOUR,35,37
       5,MAGCARGO,38
       5,MAGMAR,38
   #-------------------------------
@@ -1389,22 +1393,22 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
       10,HONCHKROW,39
   #-------------------------------
   [124] # Sewer Passage (el Pasaje subterraneo: en vez de sus camaras con ametralladora, el autor; aguas residuales radiactivas, que se
-  Cave,8 #   ven por el mapa, por las pasarelas; Toxapex, el raro)
+  Cave,8 #   ven por el mapa, por las pasarelas)
       25,MUK,39,41
-      25,GARBODOR,39,41
-      20,WEEZING,39,41
-      15,TOXICROAK,39,41
-      10,SWALOT,39,41
-      5,TOXAPEX,41
+      25,WEEZING,39,41
+      20,TENTACRUEL,39,41
+      15,ARBOK,39,41
+      10,QWILFISH,39,41
+      5,GOLBAT,41
   #-------------------------------
   [126] # REX Base (el foso de aguas radiactivas de la base: en vez de su camara, el autor; los del Pasaje, que se ven por el mapa)
   Cave,8
       25,MUK,40,42
-      25,GARBODOR,40,42
-      20,WEEZING,40,42
-      15,TOXICROAK,40,42
-      10,SWALOT,40,42
-      5,TOXAPEX,42
+      25,WEEZING,40,42
+      20,TENTACRUEL,40,42
+      15,ARBOK,40,42
+      10,QWILFISH,40,42
+      5,GOLBAT,42
   #-------------------------------
   [123] # Secret Lab (los clones fallidos de Mew: Ditto, solo en la sala de investigacion, MGWild::ZONES; se ven por el mapa)
   Cave,8

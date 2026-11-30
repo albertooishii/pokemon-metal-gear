@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""El reparto de todos los Pokemon (sin legendarios, singulares, ultraentes ni paradojas) entre las zonas de salvajes (el autor): las
+"""El reparto de los Pokemon de la Pokedex de Shadow Moses (tools/pokedex.txt: el autor, 30-nov-2026; sin legendarios ni singulares) entre
+las zonas de salvajes (el autor): las
 familias que no salen ya en ningun encuentro se asignan por tipo a la zona que les pega en Shadow Moses; durante la historia, cada jefe
 anade 2 o 3 de ellas (en su forma basica, al nivel de la zona) a cada zona ya visitada; en el posjuego, todas, evolucionadas, a nivel 50-56.
 Las que no pegan con Shadow Moses (planta, bicho, hada o dragon sin otro tipo que encaje), al bosque de la isla Akun (posjuego).
 Lee los PBS de game/PBS (especies, evoluciones, tipos y Flags) y las tablas de siempre (MG_STAGES de tools/pbs.rb, en encounters.txt).
 Salida: tools/salvajes_reparto.json (lo lee tools/pbs.rb) y docs/salvajes.md (el reparto, para revisarlo).
-Uso: python3 tools/salvajes_reparto.py (despues de ruby tools/pbs.rb, que escribe encounters.txt)"""
+Uso: python3 tools/salvajes_reparto.py [--de-nuevo] (despues de ruby tools/pbs.rb, que escribe encounters.txt; --de-nuevo: sin lo que se
+repartio la vez anterior, con encounters.txt escrito sin el: echo '{"waiting": []}' > tools/salvajes_reparto.json; ruby tools/pbs.rb)"""
+import sys
 import re, json, random, collections
 
 PBS = "game/PBS"
@@ -65,11 +68,13 @@ def main():
         prev = json.load(open("tools/salvajes_reparto.json"))          #  se queda como estaba y solo se reparten las familias nuevas)
     except FileNotFoundError:
         prev = {"waiting": []}
+    if "--de-nuevo" in sys.argv: prev = {"waiting": []}
+    dex = {l.strip() for l in open("tools/pokedex.txt", encoding="utf-8") if l.strip() and not l.startswith("#")}   # (solo los de la Pokedex)
     zs = [z for k, z in prev.items() if k != "waiting"]
     mine = {x[1] for z in zs for l in z["adds"].values() for x in l} | {x[1] for z in zs for x in z["post"]} | {x[1] for x in prev["waiting"]}
     old = {root(x) for x in mine}
     enc -= {m for r in old for m in fam[r]}
-    todo = sorted(r for r, m in fam.items() if not any(sp[x]["flags"] & BAD for x in m) and not (set(m) & enc))
+    todo = sorted(r for r, m in fam.items() if not any(sp[x]["flags"] & BAD for x in m) and not (set(m) & enc) and r in dex)
     pools = collections.defaultdict(list); wait = []
     for k, z in prev.items():
         if k != "waiting": pools[int(k)] = sorted({root(x[1]) for x in z["post"]})
@@ -107,7 +112,7 @@ def main():
         doc.append(f"- Posjuego (nv. 50-56), ademas de las de siempre: " + (", ".join(sp[f]["name"] for _, f in post) or "ninguna nueva") + "\n")
     out["waiting"] = prev["waiting"] + [[weight(r), final(r)] for r in wait]                 # (las que esperaban zonas nuevas: el bosque de la isla Akun, pbs.rb)
     json.dump(out, open("tools/salvajes_reparto.json", "w"), indent=1)
-    head = (f"# Salvajes: el reparto de todos los Pokémon\n\nGenerado por `tools/salvajes_reparto.py` (no editar a mano). {len(todo)} familias que no "
+    head = (f"# Salvajes: el reparto de la Pokédex de Shadow Moses\n\nGenerado por `tools/salvajes_reparto.py` (no editar a mano). {len(todo)} familias que no "
             f"salían en ningún encuentro (sin legendarios, singulares, ultraentes ni paradojas): {len(todo) - len(out['waiting']) - len(surf)} repartidas por tipo en las "
             f"zonas de Shadow Moses, {len(out['waiting'])} en el bosque de la isla Akun (posjuego) y {len(surf)} de agua esperando al surf de la isla. "
             f"Durante la historia, cada jefe añade 2 o más "

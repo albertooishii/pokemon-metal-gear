@@ -88,7 +88,7 @@ def heli_events
       say "Mei Ling: Ah, y otra cosa: te he instalado una Pokédex en el Códec. Registrará los datos de cada Pokémon que veas."
       say "Snake: ¿Una enciclopedia de bichos? ¿Para qué la quiero?"
       say "Mei Ling: Conoce a tu enemigo y conócete a ti mismo... Aquí cada soldado lleva sus Pokémon. Te vendrá bien saber a qué te enfrentas."
-      script "$player.has_pokedex = true; $player.pokedex.unlock(-1)"
+      script "$player.has_pokedex = true; $player.pokedex.unlock(0)"
       say "\\me[Key item get]¡Snake ha recibido la Pokédex!\\wtnp[40]"
       say "Campbell: Recuerde, a excepción de los prismáticos y su Pokémon, está desnudo. Tendrá que armarse con lo que encuentre."
       say "Snake: Lo recuerdo. Primero la doctora Naomi me somete a un registro, y luego me quitan todo mi armamento. Imagínese usted en esta situación."
