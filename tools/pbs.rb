@@ -1764,7 +1764,7 @@ File.binwrite("#{P}/pokemon_metrics_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   #-------------------------------
   [MISSINGNO]
   BackSprite = 0,0
-  FrontSprite = -6,8
+  FrontSprite = -6,5
   ShadowSprite = 0,0,0
   AnimationSpeed = 1,1
   #-------------------------------

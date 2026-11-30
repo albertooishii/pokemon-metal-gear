@@ -45,12 +45,21 @@ module MGMissingno
     GameData::Species.play_cry(SP) rescue nil
     setBattleRule("canLose"); setBattleRule("backdrop", "blanco")        # (el fondo, todo blanco, como en Rojo y Azul: el autor)
     before = owned
-    WildBattle.start_core(Pokemon.new(SP, LEVEL))
+    white_battle { MGBattleLook.during(zoom: ZOOM) { WildBattle.start_core(Pokemon.new(SP, LEVEL)) } }   # (grande, en blanco: el autor)
     return trick if owned > before                                      # (capturado: el engano)
     e&.character_name = ""; tear(0.8)                                   # (vencido o huido: se desvanece; vuelve la proxima vez)
     pbMessage(_INTL("Otacon: Ha desaparecido... pero no del todo. Sigue en los datos."))
   ensure
     corrupt(false)
+  end
+
+  ZOOM = 1.6                                                            # (lo mas grande que cabe entero, sobre las fichas: el autor)
+  def white_battle                                                      # (su combate, todo en blanco: tambien la barra de mensajes, con el texto
+    base, shadow = Battle::Scene::MESSAGE_BASE_COLOR.clone, Battle::Scene::MESSAGE_SHADOW_COLOR.clone   #   en oscuro para que se lea; luego,
+    Battle::Scene::MESSAGE_BASE_COLOR.set(48, 48, 56); Battle::Scene::MESSAGE_SHADOW_COLOR.set(200, 200, 208)   # como estaba)
+    yield
+  ensure
+    Battle::Scene::MESSAGE_BASE_COLOR.set(base.red, base.green, base.blue); Battle::Scene::MESSAGE_SHADOW_COLOR.set(shadow.red, shadow.green, shadow.blue)
   end
 
   def owned = $player.party.count { |pk| pk.species == SP } + $PokemonStorage.boxes.sum { |b| b.pokemon.count { |pk| pk&.species == SP } }
@@ -135,5 +144,16 @@ module MGMissingno
     end
   ensure
     sp&.bitmap&.dispose; sp&.dispose; src&.dispose; vp&.dispose
+  end
+end
+
+class Battle::Scene                                                     # (la barra de mensajes de su combate, blanca y opaca: el fondo "blanco")
+  alias __mg_m000_pbInitSprites pbInitSprites unless method_defined?(:__mg_m000_pbInitSprites)
+  def pbInitSprites
+    __mg_m000_pbInitSprites
+    mb = @sprites["messageBox"]
+    return if !mb || @battle.backdrop != "blanco"
+    b = Bitmap.new(Graphics.width, 96); b.fill_rect(b.rect, Color.new(255, 255, 255))
+    mb.bitmap = b; mb.opacity = 255
   end
 end
