@@ -70,7 +70,8 @@ module MGCard
   def ghost_photos = ($PokemonGlobal.mg_ghost_photos ||= {})          # (cada fantasma fotografiado: objetos.rb)
   def obtainable                                                       # (las especies que se pueden conseguir: las salvajes de cada mapa y los
     return @obtainable if @obtainable                                  #   regalos, con todas sus evoluciones y sus crias)
-    todo = GIFTS + MGVR::SHOP.map(&:first) + MGFossil::FOSSILS.values + MGFossil::HALVES.values   # (y los fosiles: maquinas.rb)
+    todo = GIFTS + MGVR::SHOP.map(&:first) + MGFossil::FOSSILS.values + MGFossil::HALVES.values +   # (y los fosiles: maquinas.rb; y los
+           MGUltra::BEASTS.keys                                         #   ultraentes, por sus grietas: ultra.rb)
     GameData::Encounter.each { |enc| enc.types.each_value { |slots| slots.each { |sl| todo << sl[1] } } }
     seen = {}
     until todo.empty?
