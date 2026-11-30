@@ -19,8 +19,6 @@ EP = JSON.parse(File.read("work/blocks/escape_points.json"))
 
 def escape_tunel_events
   t = EP["tunel"]; ev = {}
-  ev[1] = item_ball(1, 5, 8, ":HYPERPOTION")
-  ev[2] = item_ball(2, 19, 6, ":HYPERPOTION")
   jx, jy = t["jeep_parked"]
   ev[3] = event(3, "Acompanante", jx - 1, jy, [
     page(graphic: "meryl_chaleco", dir: 4),
