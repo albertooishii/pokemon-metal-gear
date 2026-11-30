@@ -57,8 +57,9 @@ module MGMissingno
 
   def trick
     pbBGMStop; tear(1.6)
-    six = $bag.pockets.compact.flatten(1)[5]                            # (el objeto 6 de la mochila, contando bolsillo tras bolsillo como la
-    six[1] = [six[1] + 128, Settings::BAG_MAX_PER_SLOT].min if six      #   bolsa unica de Rojo y Azul: 128 mas, sin decir nada; el autor)
+    six = $bag.pockets.compact.flatten(1).reject { |it, _| GameData::Item.get(it).is_important? }[5]   # (el objeto 6 de la mochila, de los
+    six[1] = [six[1] + 128, Settings::BAG_MAX_PER_SLOT].min if six      #   que se tienen varios (no los objetos clave), contando bolsillo tras
+    #                                                                     bolsillo como la bolsa unica de Rojo y Azul: 128 mas, sin decir nada)
     if (i = $player.party.rindex { |pk| pk.species == SP })            # (se borra: del equipo o de la caja; en la Pokedex, solo visto)
       $player.party.delete_at(i)
     else
