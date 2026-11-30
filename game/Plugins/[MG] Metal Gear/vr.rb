@@ -97,8 +97,8 @@ module MGVR
     lx, ly = lab_lying                                                  # (antes, la camara, para que Snake este donde va a estar tumbado)
     MGCam.glide(*player_display(lx, ly), 0.6)
     at = [$game_player.screen_x, $game_player.screen_y - 24]
-    morph(*at, LAB, BED[0], BED[1] + 3, 8) { lie_down }                 # (de vuelta, tumbado en la camilla; se levanta delante)
-    get_up
+    morph(*at, LAB, BED[0], BED[1] + 3, 8) { lie_down }                 # (de vuelta, tumbado en la camilla; se baja de un salto delante de
+    get_up(hop: true)                                                   #   ella, como al subir: el autor)
   end
   # (el sprite de Snake, de 64x64 px, con su esquina en (sx, sy) de la pantalla: la camara que lo pone ahi, y ponerla)
   def player_display(sx, sy)
@@ -149,8 +149,22 @@ module MGVR
     $game_player.transparent = true
     MGLab.pause(0.4)
   end
-  def get_up(wait = true)
+  def get_up(wait = true, hop: false)
     MGLab.pause(0.5) if wait && @lying
+    if hop && @lying                                                    # (de un salto, de la camilla a su casilla, mirando hacia delante)
+      snake, *rest = @lying; rest.each { |sp| sp.visible = false }
+      @lying_bed.character_name = "camilla_vr" if @lying_bed            # (las gafas, otra vez en la almohada)
+      p = $game_player; p.direction = 2; fw, fh = snake.src_rect.width, snake.src_rect.height
+      fx, fy = snake.x, snake.y; tx, ty = p.screen_x - (fw / 2), p.screen_y - fh
+      snake.src_rect.x = fw; pbSEPlay("Player jump"); t0 = System.uptime
+      loop do
+        k = [(System.uptime - t0) / MGSled::HOP, 1.0].min
+        snake.x = (fx + ((tx - fx) * k)).round; snake.y = (fy + ((ty - fy) * k) - (MGSled::HOP_ARC * 4 * k * (1 - k))).round
+        Graphics.update; Input.update; pbUpdateSceneMap
+        break if k >= 1
+      end
+      pbSEPlay("Player fall")
+    end
     (@lying || []).each { |sp| sp.bitmap.dispose if sp.bitmap.width == 4; sp.dispose }; @lying = nil
     @lying_bed.character_name = "camilla_vr" if @lying_bed && !@lying_bed.instance_variable_get(:@erased); @lying_bed = nil
     $game_player.transparent = false
