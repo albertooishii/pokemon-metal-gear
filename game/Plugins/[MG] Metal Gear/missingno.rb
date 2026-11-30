@@ -44,6 +44,7 @@ module MGMissingno
     end
     GameData::Species.play_cry(SP) rescue nil
     setBattleRule("canLose"); setBattleRule("backdrop", "blanco")        # (el fondo, todo blanco, como en Rojo y Azul: el autor)
+    pbBGMStop; $PokemonGlobal.nextBattleBGM = RPG::AudioFile.new("")     # (sin musica de combate: el autor)
     before = owned
     MGBattleLook.during(zoom: ZOOM) { WildBattle.start_core(Pokemon.new(SP, LEVEL)) }   # (grande: el autor)
     return trick if owned > before                                      # (capturado: el engano)
