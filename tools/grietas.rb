@@ -5,7 +5,11 @@
 require_relative "evlib"
 GRIETAS = {
   106 => [[31, 3, :XURKITREE]],                                      # Torre B: la electricidad, en su muro de paneles (sala de cristales)
-  140 => [[11, 13, :PHEROMOSA]]                                      # laderas altas de la isla Akun, en la cara del risco (sala de cristales)
+  140 => [[11, 13, :PHEROMOSA]],                                     # laderas altas de la isla Akun, en la cara del risco (sala de cristales)
+  138 => [[12, 16, :BUZZWOLE]],                                      # bosque de la isla Akun, en el muro de piedra de las ruinas (sala de roca)
+  77  => [[24, 2, :CELESTEELA]],                                     # Helipuerto, en la pared de paneles de arriba (sala de roca)
+  126 => [[28, 13, :STAKATAKA]],                                     # base de REX, en el muro de franjas (sala de roca)
+  115 => [[32, 5, :BLACEPHALON]]                                     # alto horno, en la pared gris lisa (sala de roca)
 }
 GRIETA_ID0, SW_CLEARED_GAME = 280, 264
 

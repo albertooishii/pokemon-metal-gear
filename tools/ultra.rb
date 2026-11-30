@@ -5,7 +5,7 @@
 require_relative "blocks/blocks_map"
 require "json"
 
-ULTRA_ROOMS = { "cristales" => [153, 93] }                                   # sala => mapa, tileset (las demas, por hacer)
+ULTRA_ROOMS = { "cristales" => [153, 93], "roca" => [154, 94] }                                 # sala => mapa, tileset (las demas, por hacer)
 
 def ultra_events(name)
   p = JSON.parse(File.read("work/blocks/ultra_#{name}_points.json"))
