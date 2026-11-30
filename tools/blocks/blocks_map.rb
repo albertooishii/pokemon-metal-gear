@@ -1,6 +1,6 @@
 # Registra un mapa hecho con bloques (work/blocks/<x>_blocks.json, de tools/blocks/*.py): copia su tileset, crea el
 # tileset con pasos/prioridades/etiquetas y el mapa de 3 capas. Lee y reescribe game/Data (despues de tools/dock.rb).
-require "json"; require "fileutils"; require_relative "../rxdata"; require_relative "../autotile"; require_relative "../fantasmas"
+require "json"; require "fileutils"; require_relative "../rxdata"; require_relative "../autotile"; require_relative "../fantasmas"; require_relative "../fosiles"
 IVS = ->(o, h) { h.each { |k, v| o.instance_variable_set("@#{k}", v) }; o } unless defined?(IVS)
 
 def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches: {}, bgs: nil, panorama: "")   # bgs: [nombre, volumen], su sonido de fondo;
@@ -46,7 +46,7 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
   end
   map = Marshal.load(Marshal.dump(rx_load("#{o}/Map002.rxdata")))
   tb = Table.new; tb.raw = [3, w, h, 3, w * h * 3].pack("l5") + data.pack("s*")
-  IVS.(map, width: w, height: h, tileset_id: tileset_id, data: tb, events: with_ghosts(map_id, events), encounter_list: [], encounter_step: 30)   # (y sus fantasmas: fantasmas.rb)
+  IVS.(map, width: w, height: h, tileset_id: tileset_id, data: tb, events: with_fossils(map_id, with_ghosts(map_id, events)), encounter_list: [], encounter_step: 30)   # (y sus fantasmas y fosiles: fantasmas.rb, fosiles.rb)
   map.instance_variable_get(:@bgm).instance_variable_set(:@name, bgm.to_s)
   map.instance_variable_set(:@autoplay_bgm, !bgm.nil?)                                       # (bgm: nil, sin musica propia: sigue la que suene)
   if bgs

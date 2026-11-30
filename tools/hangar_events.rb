@@ -42,10 +42,6 @@ def buried_voltorb(id, x, y, species = "Voltorb", cone: nil)
   event(id, species, x, y, [page(graphic: "Object ball buried", through: true, list: cmds { comment "cono:" + cone.map { |c| c.join(",") }.join(" ") if cone }),
                             page(self_sw: "A")])
 end
-def buried_item(id, x, y, item, qty = 1)
-  event(id, "Objeto enterrado", x, y, [page(graphic: "Object ball buried", through: true, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } }),
-                                       page(self_sw: "A")])
-end
 
 # Puerta del mismo mapa (hueco del alto de Snake, B1 y B2): la hoja (evento de abajo) y, con block_gap, dos casillas
 # transparentes que cierran el resto del hueco (las celdas: no se entra en el hueco desde dentro); las tres abren igual.

@@ -1,6 +1,6 @@
 # Registra el Muelle (mapa 76, tileset 21) montado con bloques (tools/blocks/dock_blocks.py -> work/blocks/), sus eventos,
 # los charcos que suenan y los nombres de interruptores. Idempotente: el mapa parte de tools/orig/; en Tilesets, MapInfos y System solo cambia lo suyo. Uso: ruby tools/dock.rb
-require "json"; require "fileutils"; require_relative "rxdata"; require_relative "autotile"; require_relative "fantasmas"
+require "json"; require "fileutils"; require_relative "rxdata"; require_relative "autotile"; require_relative "fantasmas"; require_relative "fosiles"
 O = "tools/orig"; D = "game/Data"
 J = JSON.parse(File.read("work/blocks/dock_blocks.json")); W, H, N = J["w"], J["h"], J["tiles"]
 B = { "pit" => J["pit"] }                                            # lo usa dock_events (foso del ascensor)
@@ -36,7 +36,7 @@ J["layers"].each_with_index do |layer, l|
 end
 map = Marshal.load(Marshal.dump(rx_load("#{O}/Map002.rxdata")))
 tb = Table.new; tb.raw = [3, W, H, 3, W * H * 3].pack("l5") + data.pack("s*")
-IVS.(map, width: W, height: H, tileset_id: 21, data: tb, events: with_ghosts(76, dock_events), encounter_list: [], encounter_step: 30)   # (y su fantasma: fantasmas.rb)
+IVS.(map, width: W, height: H, tileset_id: 21, data: tb, events: with_fossils(76, with_ghosts(76, dock_events)), encounter_list: [], encounter_step: 30)   # (y su fantasma y sus fosiles: fantasmas.rb, fosiles.rb)
 map.instance_variable_get(:@bgm).instance_variable_set(:@name, "Muelle")
 rx_save(format("#{D}/Map%03d.rxdata", 76), map)
 

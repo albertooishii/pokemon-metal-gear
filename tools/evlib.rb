@@ -221,3 +221,9 @@ end
 # decorado hasta el borde. map_size: el ancho y el alto de un mapa de bloques (su json)
 def map_size(json) = (require "json"; JSON.parse(File.read(json)).values_at("w", "h"))
 def edge_safe(x, y, size) = [x.clamp(8, size[0] - 9), y.clamp(6, size[1] - 7)]
+
+# un objeto enterrado (la Poke Ball medio hundida en el suelo): se coge con el boton A, una vez (el Canon, el campo nevado, los fosiles...)
+def buried_item(id, x, y, item, qty = 1)
+  event(id, "Objeto enterrado", x, y, [page(graphic: "Object ball buried", through: true, list: cmds { if_script("pbItemBall(#{item}, #{qty})") { self_switch "A", true } }),
+                                       page(self_sw: "A")])
+end

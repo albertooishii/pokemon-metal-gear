@@ -1215,6 +1215,14 @@ REPARTO.each do |map, d|
   d["adds"].each { |st, l| (z[2][st.to_i] ||= []).concat(l.map { |w, sp, lo, hi| [w, sp.to_sym, lo, hi] }) }
   z[3].concat(d["post"].map { |w, sp| [w, sp.to_sym] })
 end
+# los fosiles no salen salvajes (el autor): se encuentran enterrados (tools/fosiles.rb) y se reviven en la maquina de Otacon (maquinas.rb)
+FOSSIL_LINES = %i[OMANYTE OMASTAR KABUTO KABUTOPS AERODACTYL LILEEP CRADILY ANORITH ARMALDO CRANIDOS RAMPARDOS SHIELDON BASTIODON TIRTOUGA
+                  CARRACOSTA ARCHEN ARCHEOPS TYRUNT TYRANTRUM AMAURA AURORUS DRACOZOLT ARCTOZOLT DRACOVISH ARCTOVISH]
+MG_STAGES.each_value do |z|
+  z[1].reject! { |e| FOSSIL_LINES.include?(e[1]) }
+  z[2].each_value { |l| l.reject! { |e| FOSSIL_LINES.include?(e[1]) } }
+  z[3].reject! { |e| FOSSIL_LINES.include?(e[1]) }
+end
 mg_enc = ->(list) { list.map { |w, sp, lo, hi| "    #{w},#{sp},#{lo}#{hi && hi != lo ? ",#{hi}" : ""}" }.join("\n") }
 # surfeando (el autor: surf.rb, con cualquier Pokemon de tipo Agua; solo en el posjuego, en la isla Akun): los peces que no salian en ningun
 # sitio y alguno de los que entran y salen del agua, evolucionados como los demas del posjuego (los raros, 58-60): el mar de la costa, el rio
