@@ -1,6 +1,8 @@
 # La Pokédex de Shadow Moses (el autor, 30-nov-2026; docs/pokedex.md): una especie por línea, en su orden. La lee tools/pbs.rb
 # (regional_dexes.txt) y tools/salvajes_reparto.py (los salvajes, solo de esta lista). Kanto y Johto con sus familias enteras; después,
-# lo de FOX-HOUND y Meryl (la tecnología adelantada) y los añadidos (Tipo: Cero y los iniciales Riolu y Litwick).
+# lo de FOX-HOUND y Meryl (la tecnología adelantada) y los añadidos (Tipo: Cero y los iniciales Riolu y Litwick). El primero, el 000
+# (la Pokédex empieza en 0: ficha.rb), Missingno, el sujeto 000 de las VR (el autor).
+MISSINGNO
 BULBASAUR
 IVYSAUR
 VENUSAUR

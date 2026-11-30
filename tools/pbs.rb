@@ -1691,6 +1691,28 @@ FileUtils.cp("#{P}/Shadow Pokémon backup/types_shadow_pkmn.txt", "#{P}/types_sh
 File.binwrite("#{P}/pokemon_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   # Especies propias de Pokémon Metal Gear (tools/pbs.rb)
   #-------------------------------
+  [MISSINGNO]
+  Name = Missingno
+  Types = QMARKS
+  BaseStats = 33,136,1,29,6,6
+  GenderRatio = Genderless
+  GrowthRate = Medium
+  BaseExp = 3
+  CatchRate = 29
+  Happiness = 0
+  Abilities = PRESSURE
+  Moves = 1,WATERGUN,1,SKYATTACK
+  EggGroups = Undiscovered
+  HatchSteps = 30720
+  Height = 3.0
+  Weight = 1590.8
+  Color = White
+  Shape = Head
+  Category = ???
+  Pokedex = Restos de los Pokémon que se borraron antes de que naciera el mundo. Nadie sabe qué aspecto tenían ni cuántos eran.
+  Generation = 1
+  Flags = Mythical
+  #-------------------------------
   [HINDD]
   Name = Hind D
   Types = STEEL,FLYING
