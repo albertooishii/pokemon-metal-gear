@@ -1146,30 +1146,34 @@ T
 # sprites (Trainers/VR_*.png y Characters/trainer_VR_*.png) no sale en la torre hasta que los tenga.
 # [tipo, nombre, megapiedra (o nil), equipo]: los campeones con su equipo de los juegos; los protagonistas, con su Pokemon de Pokemon Masters
 # EX y Pokemon de su region (el autor). Todos a nivel 50; quien puede, con su mega y el Megaaro.
+# la torre VR, en 4 ligas de 5, con el campeon de cada una al final (el autor, 30-nov-2026): Kanto y Johto, Hoenn y Sinnoh, Teselia y los
+# maestros (Rojo, el ultimo); sus niveles, adaptados de sus juegos (VR_LEVELS: cada uno, algo por encima del anterior; su as, el primero
+# de su lista, el que megaevoluciona, 2 niveles mas)
 VR_FLOORS = [
-  ["VR_AZUL", "Azul", "BLASTOISINITE", %w[BLASTOISE PIDGEOT ALAKAZAM RHYDON EXEGGUTOR ARCANINE]],
   ["VR_HOJA", "Hoja", "CLEFABLITE", %w[CLEFABLE VAPOREON JOLTEON FLAREON NINETALES VICTREEBEL]],
-  ["VR_LANCE", "Lance", "DRAGONINITE", %w[DRAGONITE GYARADOS AERODACTYL CHARIZARD KINGDRA SALAMENCE]],
   ["VR_ECO", "Eco", "HERACRONITE", %w[HERACROSS TYPHLOSION AMPHAROS STEELIX CROBAT URSARING]],
   ["VR_KRIS", "Cris", "FERALIGITE", %w[FERALIGATR AZUMARILL ESPEON LANTURN XATU MILTANK]],   # (Cris, de Cristal: su Totodile, el que deja Eco)
-  ["VR_MAXIMO", "Máximo", "METAGROSSITE", %w[METAGROSS SKARMORY CLAYDOL AGGRON CRADILY ARMALDO]],
-  ["VR_PLUBIO", "Plubio", "GYARADOSITE", %w[GYARADOS WAILORD TENTACRUEL LUDICOLO WHISCASH MILOTIC]],
+  ["VR_AZUL", "Azul", "BLASTOISINITE", %w[BLASTOISE PIDGEOT ALAKAZAM RHYDON EXEGGUTOR ARCANINE]],
+  ["VR_LANCE", "Lance", "DRAGONINITE", %w[DRAGONITE GYARADOS AERODACTYL CHARIZARD KINGDRA SALAMENCE]],
   ["VR_BRUNO", "Bruno", "SCEPTILITE", %w[SCEPTILE SWELLOW MANECTRIC BRELOOM AGGRON SALAMENCE]],
   ["VR_AURA", "Aura", "BLAZIKENITE", %w[BLAZIKEN LOPUNNY GARDEVOIR ALTARIA ABSOL FLYGON]],
+  ["VR_MAXIMO", "Máximo", "METAGROSSITE", %w[METAGROSS SKARMORY CLAYDOL AGGRON CRADILY ARMALDO]],
+  ["VR_PLUBIO", "Plubio", "GYARADOSITE", %w[GYARADOS WAILORD TENTACRUEL LUDICOLO WHISCASH MILOTIC]],
   ["VR_CINTIA", "Cintia", "GARCHOMPITE", %w[GARCHOMP SPIRITOMB ROSERADE TOGEKISS LUCARIO MILOTIC]],
-  ["VR_MIRTO", "Mirto", nil, %w[ACCELGOR BOUFFALANT DRUDDIGON VANILLUXE ESCAVALIER VOLCARONA]],
   ["VR_HILBERT", "Hilbert", "EXCADRITE", %w[EXCADRILL SAMUROTT MIGHTYENA ZOROARK GALVANTULA MANDIBUZZ]],
   ["VR_HILDA", "Hilda", "EMBOARITE", %w[EMBOAR KROOKODILE REUNICLUS MIENSHAO COFAGRIGUS EELEKTROSS]],
   ["VR_N", "N", nil, %w[ZOROARK CARRACOSTA VANILLUXE ARCHEOPS KLINKLANG ZEKROM]],
+  ["VR_MIRTO", "Mirto", nil, %w[ACCELGOR BOUFFALANT DRUDDIGON VANILLUXE ESCAVALIER VOLCARONA]],
   ["VR_IRIS", "Iris", "AGGRONITE", %w[AGGRON HYDREIGON DRUDDIGON ARCHEOPS LAPRAS HAXORUS]],
   ["VR_NATE", "Nate", "GOLURKITE", %w[GOLURK BRAVIARY HAXORUS BISHARP ZEBSTRIKA GIGALITH]],
   ["VR_ROSA", "Rosa", "CHANDELURITE", %w[CHANDELURE SERPERIOR SAWSBUCK MUSHARNA GOTHITELLE CINCCINO]],
   ["VR_GIOVANNI", "Giovanni", "KANGASKHANITE", %w[KANGASKHAN NIDOKING NIDOQUEEN RHYPERIOR DUGTRIO PERSIAN]],
   ["VR_OAK", "Oak", "VENUSAURITE", %w[VENUSAUR TAUROS EXEGGUTOR ARCANINE GYARADOS DRAGONITE]],
   ["VR_ROJO", "Rojo", "CHARIZARDITEX", %w[CHARIZARD PIKACHU LAPRAS SNORLAX VENUSAUR BLASTOISE]]]
-vr = VR_FLOORS.map do |type, name, stone, team|               # (el que megaevoluciona, el primero de su lista: lleva la megapiedra)
+VR_LEVELS = [60, 61, 62, 63, 65, 64, 65, 66, 67, 70, 68, 69, 70, 72, 74, 72, 73, 75, 77, 80]
+vr = VR_FLOORS.each_with_index.map do |(type, name, stone, team), f|   # (el que megaevoluciona, el primero de su lista: lleva la megapiedra)
   "[#{type},#{name}]\nLoseText = Datos de combate superados.\n" + (stone ? "Items = MEGARING\n" : "") +
-    team.each_with_index.map { |sp, k| "Pokemon = #{sp},50\n" + (k.zero? && stone ? "    Item = #{stone}\n" : "") }.join
+    team.each_with_index.map { |sp, k| "Pokemon = #{sp},#{VR_LEVELS[f] + (k.zero? ? 2 : 0)}\n" + (k.zero? && stone ? "    Item = #{stone}\n" : "") }.join
 end.join("#-------------------------------\n")
 wr("trainers.txt", add(File.read("#{P}/trainers.txt", encoding: "UTF-8"), vr))
 

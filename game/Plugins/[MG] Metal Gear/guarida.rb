@@ -50,6 +50,23 @@ module MGGuarida
                           : _INTL("La piedra se ilumina y, a su lado, la pared se abre en una grieta."))
   end
 
+  def reward                                                            # el premio de la torre VR, al ganar una liga (vr.rb): una ofrenda a elegir
+    left = OFFERINGS.values - (st[:given] ||= [])                       #   entre las que Otacon aun no ha dado; dadas las seis, placas
+    if left.empty?
+      MGTags.earn(5); pbSEPlay("MGS item equip")
+      return pbMessage(_INTL("Otacon: Ya tienes todas las ofrendas, Snake. Toma: 5 placas. Placas: {1}.", MGTags.count))
+    end
+    pbMessage(_INTL("Otacon: En los datos del simulador encontré algo curioso: ofrendas para los Pokémon de la isla Akun. Elige una."))
+    names = left.map { |it| GameData::Item.get(it).name }
+    c = 0
+    loop do
+      c = pbMessage(_INTL("Otacon: ¿Cuál quieres?"), names, -1)
+      break if c >= 0
+    end
+    st[:given] << left[c]
+    pbReceiveItem(left[c])
+  end
+
   def shrine(sp, ev)                                                    # el santuario de Celebi: se deja la GS Ball y Snake aparece en su guarida
     return pbMessage(_INTL("Un santuario pequeño y muy antiguo. Está en silencio.")) if caught?(sp)
     if !(st[:offered] ||= []).include?(sp)

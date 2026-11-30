@@ -497,7 +497,7 @@ module MGArticle
 
   def fix(message)
     return message if !message.is_a?(String)
-    message.gsub(/(obtenido|encontrado) un (\\c\[1\])(.+?)(\\c\[0\])/) { "#{$1} #{indef($3)} #{$2}#{$3}#{$4}" }
+    message.gsub(/(obtenido|encontrado) (?:un|una|unos|unas) (\\c\[1\])(.+?)(\\c\[0\])/) { "#{$1} #{indef($3)} #{$2}#{$3}#{$4}" }
   end
 end
 
