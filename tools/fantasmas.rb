@@ -4,9 +4,9 @@
 # "Fantasma(ESPECIE)" que solo se ve en las fotos (MGPhoto, objetos.rb). Los de los mapas que aun no existen, en docs/fantasmas.md
 # (pendientes). Los anaden build_blocks_map y tools/dock.rb al montar cada mapa (with_ghosts), desde el evento GHOST_ID0.
 require_relative "evlib"
-GHOSTS = {                           # (solo formas basicas, sin legendarios: es lo que hay a esas alturas de la historia; y solo de la Pokedex de
+GHOSTS = {                           # (solo formas basicas, salvo Marowak, sin legendarios: es lo que hay a esas alturas de la historia; y solo de la Pokedex de
   #                                    Shadow Moses, tools/pokedex.txt: de los 42 de MGS1 se quedan 20, los que tienen un Pokemon de la lista que
-  #                                    les pegue, con Cubone en el Jefe DARPA de la celda: el autor, 30-nov-2026)
+  #                                    les pegue, con Marowak en el Jefe DARPA de la celda: el autor, 30-nov-2026)
   76 => [[29, 37, :MISDREAVUS]],     # 1 Kazuki Muraoka (compositor y sonido): entre los tubos del sureste del Muelle; sus chillidos
   77 => [[34, 6, :LITWICK]],         # 3 Takanari Ishiyama (compositor): el foco de la fachada (la vela)
   78 => [[15, 12, :GASTLY]],         # 7 Atsuko Ito: el ascensor del Hangar, su pared del fondo (el gas que sube)
@@ -21,8 +21,8 @@ GHOSTS = {                           # (solo formas basicas, sin legendarios: es
   97 => [[9, 8, :LITWICK]],          # 22 Hideki Sasaki: los retratos del despacho del Comandante (la vela de un despacho de lujo)
   98 => [[13, 61, :CORSOLA_1]],      # 24 Shiro Mukaide: el charco, contra la pared de la primera sala (el coral)
   99 => [[13, 35, :MISDREAVUS]],     # 26 Ikuya Nakamura: la sangre de Meryl (se alimenta del miedo)
-  100 => [[5, 21, :CUBONE]],         # 28 Shigeo Okajima: el cuerpo del Jefe DARPA de verdad, en la celda (la calavera de su madre: la mascara
-  #                                    del muerto; el autor)
+  100 => [[5, 21, :MAROWAK]],        # 28 Shigeo Okajima: el cuerpo del Jefe DARPA de verdad, en la celda (el fantasma de Marowak de la Torre
+  #                                    Pokemon: la madre muerta que no descansa; el autor)
   104 => [[3, 78, :GASTLY]],         # 31 Scott Dolph: la pasarela, tras el rapel: a lo oscuro, entre los barrotes
   110 => [[20, 13, :LITWICK]],       # 32 Takashi Kinbara: la puerta del alto horno, lo alto de su escalera en MGS1 (la llama del horno)
   115 => [[38, 14, :GASTLY]],        # 34 Hiroyuki Togo (compositor): la sala de las tuberias de vapor, la pared del norte (el vapor)
