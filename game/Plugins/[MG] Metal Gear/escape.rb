@@ -300,7 +300,7 @@ module MGEscape
   def get_off(jeep, snake, partner, e = $game_map.events[3])
     p = $game_player
     dx, dy = $game_map.display_x, $game_map.display_y
-    [[p, snake], [e, partner]].each { |ch, (x, y)| ch.moveto(x, y); ch.through = true; ch.transparent = true }
+    [[p, snake], [e, partner]].each { |ch, (x, y)| ch.moveto(x, y); ch.transparent = true }
     $game_map.display_x, $game_map.display_y = dx, dy                  # (la camara, quieta: moveto de Snake la centraria en el)
     MGJeep.jump(jeep, [p, e].zip(crew).map { |ch, (name, seat)| [ch, name, seat] }, on: false)
     walk([p, snake[2]], [e, partner[2]])
@@ -320,6 +320,8 @@ module MGEscape
   # por las casillas que deja y a la distancia de siempre (MGFollow: si no, la cinta de Snake le tapa)
   def walk(*paths, cam: nil, speed: 4, follow: false, trail: false)    # (4: deprisa, van huyendo)
     dx, dy = $game_map.display_x, $game_map.display_y; t0 = System.uptime
+    was = paths.map { |ch, _| ch.through }                             # (atraviesan mientras andan; luego, como estaban: si no, Snake se
+    #                                                                      quedaba atravesandolo todo, hasta en el posjuego)
     paths = paths.map { |ch, steps| ch.through = true; ch.move_speed = speed; [ch, steps.dup] }
     lead = paths[0][0]; last = [lead.x, lead.y]; left = []
     loop do
@@ -333,6 +335,7 @@ module MGEscape
       $game_map.display_x, $game_map.display_y = (cam || [dx, dy]).zip([dx, dy]).map { |to, from| (from + ((to - from) * k)).round } if !follow
       break if paths.all? { |ch, steps| steps.empty? && !ch.moving? } && k >= (cam ? 1 : 0) && !(trail && MGFollow.ev&.moving?)
     end
+    paths.zip(was).each { |(ch, _), w| ch.through = w }
   end
 
   # --- la persecucion ---------------------------------------------------------------------------------------------------------------
@@ -630,6 +633,17 @@ module MGEscape
     get_off(me, snake, mate, partner)                                  # (saltan del jeep, como en los controles)
     $game_switches[SW_CRASHED] = true; $game_map.refresh
     fx_off
+  end
+end
+
+# las partidas guardadas tras la huida antes de arreglarlo: Snake se quedaba atravesandolo todo (al cargar no hay escena en marcha)
+module Game
+  class << self
+    alias __mg_escape_load load unless method_defined?(:__mg_escape_load) || private_method_defined?(:__mg_escape_load)
+    def load(save_data)
+      __mg_escape_load(save_data)
+      $game_player.through = false
+    end
   end
 end
 
