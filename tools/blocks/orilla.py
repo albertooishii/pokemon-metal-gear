@@ -50,7 +50,8 @@ def water_frame(tiles, W, H, k=0):
         m = part[..., 3] > 0; img[m] = part[m]
     return img
 
-def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None, pad=3, tag=16, deep=True):
+def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.76, 0.8] + [0, 3, 8], foam=("#cfdedb", "#a6cccc"), tile=None, pad=3, tag=16, deep=True,
+          shallow=("#97c6c8", "#86bec2", "#7db6bb")):
     W, H, AW, AH = F.W, F.H, F.AW, F.AH
     def cmask(cs):
         m = np.zeros((AH, AW), bool)
@@ -75,9 +76,9 @@ def water(F, wet_px, ground, autotile="Dock water", wet=lambda t: t * [0.74, 0.7
     over[wm & ~land_c, :3] = wet_c[wm & ~land_c]; F.G[wm & land_c] = wet_c[wm & land_c]
     sea = ~land
     band(sea & (d_sea <= 3), foam[0]); band(sea & (d_sea > 3) & (d_sea <= 4), foam[1])   # la espuma
-    band(sea & (d_sea > 4) & (d2 <= 12), "#97c6c8", 190)                          # lo poco hondo, en escalones
-    band(sea & (d2 > 12) & (d2 <= 22), "#86bec2", 120)
-    band(sea & (d2 > 22) & (d2 <= 34), "#7db6bb", 60)
+    band(sea & (d_sea > 4) & (d2 <= 12), shallow[0], 190)                         # lo poco hondo, en escalones
+    band(sea & (d2 > 12) & (d2 <= 22), shallow[1], 120)
+    band(sea & (d2 > 22) & (d2 <= 34), shallow[2], 60)
     if deep:                                                                  # lo hondo (deep=False: poco hondo, en el que se mete Snake)
         band(sea & (d2 > 56) & (d2 <= 84), "#0e2a36", 70)
         band(sea & (d2 > 84), "#0c2430", 110)
