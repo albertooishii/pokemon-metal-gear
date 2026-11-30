@@ -147,7 +147,7 @@ Pokemon = SNOVER,4
 #-------------------------------
 [GENOMESOLDIER,Hotel]
 LoseText = Desde ahí arriba no te vi venir...
-Pokemon = SNORUNT,4
+Pokemon = SWINUB,4
 #-------------------------------
 [GENOMESOLDIER,India]
 LoseText = ¿Cómo has subido sin que te viera...?
@@ -175,7 +175,7 @@ Pokemon = GEODUDE,9
 #-------------------------------
 [GENOMESOLDIER,Quebec]
 LoseText = Nos dijeron que solo había una prisionera...
-Pokemon = MAKUHITA,9
+Pokemon = MACHOP,9
 #-------------------------------
 [GENOMESOLDIER,Tango]
 LoseText = Imposible... ¡son dos!
@@ -232,7 +232,7 @@ Pokemon = KOFFING,24
 #-------------------------------
 [GENOMESOLDIER,Omega]
 LoseText = Tres ya... Que apaguen esos rayos de una vez.
-Pokemon = ELECTRIKE,24
+Pokemon = FLAAFFY,24
 Pokemon = GOLBAT,25
 #-------------------------------
 [GENOMESOLDIER,Kappa]
@@ -318,21 +318,21 @@ Pokemon = ELECTABUZZ,31
 #-------------------------------
 [GENOMESOLDIER,Alfa 2]
 LoseText = ¿Cómo... nos has visto?
-Pokemon = KECLEON,34
+Pokemon = DITTO,34
 #-------------------------------
 [GENOMESOLDIER,Bravo 2]
 LoseText = Era un camuflaje perfecto...
-Pokemon = ZORUA,29
+Pokemon = MISDREAVUS,29
 Pokemon = HAUNTER,33
 #-------------------------------
 [GENOMESOLDIER,Charlie 2]
 LoseText = Ni siendo invisibles...
-Pokemon = NINJASK,33
-Pokemon = SABLEYE,33
+Pokemon = YANMA,33
+Pokemon = MURKROW,33
 #-------------------------------
 [GENOMESOLDIER,Delta 2]
 LoseText = Sigue, Snake... En el campo nevado te espera ella.
-Pokemon = MIMIKYU,34
+Pokemon = HAUNTER,34
 #-------------------------------
 [OCELOT,Ocelot]
 LoseText = Mmm, no está nada mal...
@@ -415,16 +415,16 @@ Pokemon = INTELEON,38
 [GENOMESOLDIER,Eta]
 LoseText = ¡Qué calor...! Aquí dentro no hay quien vigile.
 Pokemon = GROWLITHE,35
-Pokemon = KLANG,36
+Pokemon = FORRETRESS,36
 #-------------------------------
 [GENOMESOLDIER,Ómicron]
 LoseText = Ni la grúa ni yo hemos podido contigo...
 Pokemon = MAGNETON,36
-Pokemon = HEATMOR,37
+Pokemon = MAGMAR,37
 #-------------------------------
 [GENOMESOLDIER,Eco 2]
 LoseText = ¿Ni con toda esta armadura...?
-Pokemon = LAIRON,36
+Pokemon = GRAVELER,36
 Pokemon = MACHOKE,36
 #-------------------------------
 [GENOMESOLDIER,Foxtrot 2]
@@ -466,17 +466,17 @@ Pokemon = MEWTWO,53
 LoseText = Sigue bajando, Snake... Abajo te espera Raven.
 Pokemon = SKARMORY,37
 Pokemon = BRONZOR,35
-Pokemon = TOXICROAK,37
+Pokemon = NIDOKING,37
 #-------------------------------
 [GENOMESOLDIER,India 2]
 LoseText = No... la sala de control no es sitio para ti.
 Pokemon = MAGNETON,41
-Pokemon = TOXICROAK,41
+Pokemon = HITMONCHAN,41
 #-------------------------------
 [GENOMESOLDIER,Juliett 2]
 LoseText = Desde aquí arriba se ve todo... menos a ti.
 Pokemon = SKARMORY,41
-Pokemon = MANECTRIC,42
+Pokemon = AMPHAROS,42
 Pokemon = WEEZING,41
 #-------------------------------
 [GENOMESOLDIER,Kilo 2]
@@ -519,8 +519,8 @@ Pokemon = HOUNDOOM,45
 #-------------------------------
 [GENOMESOLDIER,Mike 2]
 LoseText = ¡Avisad al siguiente control!
-Pokemon = TOXICROAK,45
-Pokemon = MANECTRIC,46
+Pokemon = HITMONLEE,45
+Pokemon = ELECTABUZZ,46
 #-------------------------------
 [GENOMESOLDIER,Oscar 2]
 LoseText = Liquid... no os dejará salir...
@@ -529,7 +529,7 @@ Pokemon = WEEZING,46
 #-------------------------------
 [GENOMESOLDIER,Papa 2]
 LoseText = Este túnel será vuestra tumba...
-Pokemon = KLANG,46
+Pokemon = STEELIX,46
 Pokemon = BRONZONG,47
 Pokemon = MAGNEZONE,46
 #-------------------------------
@@ -539,67 +539,67 @@ Pokemon = MAGNEZONE,46
 LoseText = No eras un pescador perdido, ¿eh?
 Pokemon = MIGHTYENA,52
 Pokemon = ARIADOS,52
-Pokemon = SABLEYE,53
+Pokemon = CROBAT,53
 #-------------------------------
 [UNIDAD,Sierra 2]
 LoseText = Informaré de esto... si me queda radio.
 Pokemon = HONCHKROW,53
-Pokemon = GALVANTULA,53
-Pokemon = CRAWDAUNT,54
+Pokemon = JOLTEON,53
+Pokemon = KINGLER,54
 #-------------------------------
 [UNIDAD,Sierra 3]
 LoseText = Se suponía que esto era para él, no para ti...
 Pokemon = SCIZOR,54
 Pokemon = LIEPARD,54
-Pokemon = BANETTE,55
+Pokemon = MAROWAK,55
 #-------------------------------
 [UNIDAD,Sierra 4]
 LoseText = Me has leído la mente, ¿verdad? Tú también...
-Pokemon = ZOROARK,55
-Pokemon = VESPIQUEN,55
-Pokemon = CACTURNE,56
+Pokemon = UMBREON,55
+Pokemon = BEEDRILL,55
+Pokemon = VICTREEBEL,56
 #-------------------------------
 [UNIDAD,Sierra 5]
 LoseText = ...Perder tampoco entraba en las órdenes.
-Pokemon = SHIFTRY,55
-Pokemon = ESCAVALIER,55
+Pokemon = EXEGGUTOR,55
+Pokemon = HERACROSS,55
 Pokemon = MISMAGIUS,56
 #-------------------------------
 [UNIDAD,Sierra 6]
 LoseText = Al menos aquí abajo nadie me ha visto perder.
 Pokemon = HOUNDOOM,57
 Pokemon = CHANDELURE,57
-Pokemon = DURANT,58
+Pokemon = STEELIX,58
 #-------------------------------
 [UNIDAD,Sierra 7]
 LoseText = Bueno... tú sí sales.
-Pokemon = KROOKODILE,57
-Pokemon = DUSKNOIR,57
+Pokemon = DONPHAN,57
+Pokemon = GENGAR,57
 Pokemon = FORRETRESS,58
 #-------------------------------
 [UNIDAD,Sierra 8]
 LoseText = Ni el frío me había dolido tanto.
 Pokemon = WEAVILE,58
-Pokemon = FROSLASS,58
-Pokemon = DRAPION,59
+Pokemon = JYNX,58
+Pokemon = NIDOKING,59
 #-------------------------------
 [UNIDAD,Sierra 9]
 LoseText = Pues yo, ahora mismo, no valgo mucho...
-Pokemon = ABSOL,59
-Pokemon = COFAGRIGUS,59
+Pokemon = MALAMAR,59
+Pokemon = CURSOLA,59
 Pokemon = PINSIR,60
 #-------------------------------
 [UNIDAD,Sierra 10]
 LoseText = ¿Todos a sus puestos? Si solo quedaba yo...
 Pokemon = BISHARP,59
 Pokemon = GENGAR,59
-Pokemon = SKUNTANK,60
+Pokemon = MUK,60
 #-------------------------------
 [UNIDAD,Sierra 11]
 LoseText = Sube, sube. Ya verás lo que te espera.
-Pokemon = SPIRITOMB,60
-Pokemon = SCOLIPEDE,60
-Pokemon = GOLURK,61
+Pokemon = AEGISLASH,60
+Pokemon = VENOMOTH,60
+Pokemon = GOLEM,61
 #-------------------------------
 [UNIDAD,Sierra 12]
 LoseText = Quizá... no todas.
@@ -609,11 +609,11 @@ Pokemon = AEGISLASH,61
 #-------------------------------
 [JEFEUNIDAD,Hardwick]
 LoseText = Imposible... Una unidad entera... vencida por un solo hombre.
-Pokemon = MIMIKYU,64
-Pokemon = VOLCARONA,65
+Pokemon = GENGAR,64
+Pokemon = TYPHLOSION,65
 Pokemon = KINGAMBIT,65
-Pokemon = DRAGAPULT,65
-Pokemon = HYDREIGON,66
+Pokemon = DRAGONITE,65
+Pokemon = KINGDRA,66
 Pokemon = TYRANITAR,67
 #-------------------------------
 [VR_AZUL,Azul]
