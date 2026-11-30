@@ -43,7 +43,7 @@ module MGMissingno
       MGVR.descend_sprite(e); holes(30); tear(0.6)
     end
     GameData::Species.play_cry(SP) rescue nil
-    setBattleRule("canLose")
+    setBattleRule("canLose"); setBattleRule("backdrop", "blanco")        # (el fondo, todo blanco, como en Rojo y Azul: el autor)
     before = owned
     WildBattle.start_core(Pokemon.new(SP, LEVEL))
     return trick if owned > before                                      # (capturado: el engano)
