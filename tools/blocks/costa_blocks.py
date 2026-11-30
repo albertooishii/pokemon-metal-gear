@@ -54,7 +54,7 @@ CAVE = (60, 63)                                                                 
 LANDING = (60, 63)                                                              #   el risco cae al mar (el autor: solo se llega surfeando, a su repisa,
 #                                                                                 de 4: la grieta de Lugia y, al lado, la piedra de su ofrenda)
 ROCKS = [(49, 24), (53, 25), (54, 23), (56, 26), (49, 26)]  # rocas entre las pozas (su casilla)
-PEBBLES = [(44, 27), (57, 19), (15, 17), (33, 15), (49, 15), (12, 15), (20, 16)]   # piedras sueltas (y al pie del acantilado)
+PEBBLES = [(44, 27), (56, 21), (15, 17), (33, 15), (49, 15), (12, 15), (20, 16)]   # piedras sueltas (y al pie del acantilado)
 LOGS = [(47, 27, 2)]                                                            # troncos que ha traido el mar (x, y, largo)
 CRATES = [(31, 17, 2, 2), (48, 18, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
 DRUMS = [(49, 21), (50, 21), (49, 22)]                                           # bidones de combustible, junto al helicoptero
@@ -100,20 +100,23 @@ curve = ndimage.gaussian_filter1d(np.array([shore(X // A) * A for X in Xs], floa
     + 7 * np.sin(Xs / 29.0) + 3 * np.sin(Xs / 11.0 + 1.3) - 2                    # la orilla (px), ondulada; nunca por encima del pie
 side_px = (Xs < MX * A) | (Xs >= (W - MX) * A)
 curve[side_px] = TIER2 * A + 2                                                #   del acantilado; a los lados, el mar llega a su pie
-curve[Xs >= (CAVE[0] - 1) * A] = TIER2 * A + 2                                 # (a la derecha, el mar al pie del risco: a la cueva, surfeando)
+curve[Xs >= (CAVE[0] - 3) * A] = TIER2 * A + 2                                 # (a la derecha, el mar al pie del risco: a la repisa, surfeando,
+#                                                                                 con mar entre ella y la playa: el autor)
 curve = np.maximum(curve, TIER2 * A + 2)
 wet_px = yy >= curve[None, :]
 for cx, cy, rx, ry in POOL_BLOBS:
     wet_px |= ((xx - cx * A) / rx) ** 2 + ((yy - cy * A) / ry) ** 2 + np.sin(xx / 5.0) * np.cos(yy / 4.0) * 0.12 < 1
+SH = 2                                                                          # (la repisa: de 2 filas de alto, el autor)
 sx0, sx1, sy0 = LANDING[0] * A, (LANDING[1] + 1) * A, TIER2 * A                 # (la repisa de la cueva: no es agua)
-wet_px[sy0:sy0 + A, sx0:sx1] = False
+wet_px[sy0:sy0 + SH * A, sx0:sx1] = False
 SEA = water(F, wet_px, F.tiled(SAND), WATER, tag=7)                            # con su orilla de arena (orilla.py); se surfea
 # la repisa de basalto delante de la cueva marina, al pie del risco y sobre el mar: su tapa (luz arriba, con su grano) y su canto en sombra
 rr = np.random.default_rng(15)
-top = np.array([hexc(c) for c in ("#544e4c", "#5e5754", "#4a4543")])[rr.integers(0, 3, (A - 4, sx1 - sx0))]
-F.G[sy0:sy0 + A - 4, sx0:sx1] = top; F.G[sy0, sx0:sx1] = hexc("#746c66")
-F.G[sy0 + A - 4:sy0 + A - 2, sx0:sx1] = hexc("#3a3638"); F.G[sy0 + A - 2:sy0 + A, sx0:sx1] = hexc("#2e2a2c")
-for xx_ in (sx0, sx1 - 1): F.G[sy0:sy0 + A, xx_] = hexc("#3a3638")
+HH = SH * A
+top = np.array([hexc(c) for c in ("#544e4c", "#5e5754", "#4a4543")])[rr.integers(0, 3, (HH - 4, sx1 - sx0))]
+F.G[sy0:sy0 + HH - 4, sx0:sx1] = top; F.G[sy0, sx0:sx1] = hexc("#746c66")
+F.G[sy0 + HH - 4:sy0 + HH - 2, sx0:sx1] = hexc("#3a3638"); F.G[sy0 + HH - 2:sy0 + HH, sx0:sx1] = hexc("#2e2a2c")
+for xx_ in (sx0, sx1 - 1): F.G[sy0:sy0 + HH, xx_] = hexc("#3a3638")
 seam = cmask(SEA)
 
 # =============================== ARRIBA: los arboles del bosque ===============================
@@ -220,8 +223,8 @@ while todo:
 for k, v in PTS.items():
     if k == "cave": continue                                                    # (a la repisa de la cueva, solo surfeando)
     for c in (v if isinstance(v, list) else [v]): assert tuple(c) in seen, f"no se llega a {k} {c}"
-SHELF = {(x, TIER2) for x in range(LANDING[0], LANDING[1] + 1)}
-assert SHELF <= WALK and not SHELF & seen and all((x + a, y + b) in SEA for x, y in SHELF for a, b in ((0, 1),)), "la repisa: sobre el mar, sin llegar andando"
+SHELF = {(x, TIER2 + j) for x in range(LANDING[0], LANDING[1] + 1) for j in range(SH)}
+assert SHELF <= WALK and not SHELF & seen and all((x, TIER2 + SH) in SEA for x, _ in SHELF), "la repisa: sobre el mar, sin llegar andando"
 pocket = WALK - seen - SHELF                                                            # (los rincones que encierran el barco, el borde y el agua: no se
 assert len(pocket) <= 15, f"demasiadas casillas sueltas: {sorted(pocket)}"      #   llega, se bloquean)
 F.blocked |= pocket; WALK -= pocket
