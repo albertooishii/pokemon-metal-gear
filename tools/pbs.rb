@@ -448,6 +448,11 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   BattleBack = crater
   Weather = MGColdWind,100                   # (la cima: el viento helado y su bruma, sin nevar; el vaho de Snake)
   #-------------------------------
+  [153]   # Ultra Space Crystals (posjuego: la sala de cristales del ultraespacio, tools/ultra.rb)
+  Name = Ultraespacio
+  Outdoor = false
+  ShowArea = true
+  #-------------------------------
   [152]   # VR Missions Summit (posjuego: la cima de Rojo, el ultimo piso de las VR Missions, tools/cima.rb)
   Name = VR Missions
   Outdoor = false
