@@ -157,18 +157,12 @@ F.G[(k > 0.3) & (spk > 0.93)] = hexc("#c8bb78"); F.G[(k > 0.3) & (spk < 0.04)] =
 VENTS = sorted(cells_of("f")) + [(40 + PD, 33 + PD), (22 + PD, 12 + PD)]                            # (y dos sueltas, sin azufre)
 for x, y in VENTS: fumarole(F, x, y)
 
-# =============================== LA GRIETA AL CORAZON DEL VOLCAN ===============================
-# una raja en la cara del borde del noreste, de arriba abajo, ancha al pie: negra por dentro con el rojo de la lava al fondo; su resplandor,
-# en la roca y en el suelo de delante (el pasadizo del legendario: cerrada por ahora)
-GX = 45 + PD                                                                         # (su columna: la del medio de la raja)
-fy = np.nonzero(face[:H // 2 * A, GX * A + 8])[0]; FT, FB = int(fy.min()), int(fy.max())   # (la cara de dentro, la de arriba)
-for Y in range(FT + 2, FB + 1):
-    u = (Y - FT) / max(1, FB - FT); c_ = GX * A + 8 + int(2.5 * np.sin(Y / 4.0)); w_ = 2 + int(7 * u ** 1.5)
-    R(c_ - w_ - 1, Y, c_ + w_ + 1, Y + 1, "#2a201c"); R(c_ - w_, Y, c_ + w_, Y + 1, "#120c0a")
-    if w_ > 2: R(c_ - w_ + 2, Y, c_ + w_ - 2, Y + 1, "#7a2a16" if u < 0.7 else "#b4481e")
+# =============================== LA GRIETA ===============================
+# en la cara del borde del noreste, donde estaba la raja al corazon del volcan: la cara lisa, y ahi la grieta a la guarida de Zapdos (un
+# evento: tools/grietas.rb), con los pies en el suelo de delante
+GX = 45 + PD                                                                         # (su columna)
+fy = np.nonzero(face[:H // 2 * A, GX * A + 8])[0]; FB = int(fy.max())                # (el pie de la cara de dentro, la de arriba)
 GRIETA = (GX, FB // A + 1)
-glow = np.exp(-(((xx - GX * A - 8) / 30.0) ** 2 + ((yy - FB + 6) / 26.0) ** 2)) * 0.42
-F.G[:] = (F.G * (1 - glow[..., None]) + np.array(hexc("#d0682c")) * glow[..., None]).astype(np.uint8)
 
 # =============================== OBSIDIANA Y ROCAS ===============================
 OBS = np.array([(12, 9, 18), (24, 18, 34), (40, 34, 58), (72, 66, 102), (150, 146, 186)], float)   # (la de los tuneles de lava)

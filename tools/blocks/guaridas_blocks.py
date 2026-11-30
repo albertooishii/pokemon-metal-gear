@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Las salas del ultraespacio (posjuego, los ultraentes: el autor; plano aprobado: work/planos/ultraespacio_plano.py, referencias de ambiente en
-referencias/ultraespacio/, sin copiarlas): una losa de 17x15 casillas flotando en el vacio del ultraespacio (azul muy oscuro con estrellas
-sueltas), con su borde de roca en 3/4 (acantilado.cliff_walls: lados y, abajo, su cara que cae al vacio), el ultraente al fondo (arriba, en el
-centro: un evento, MGUltra de ultra.rb; vencido, huido o capturado, en su sitio se abre la grieta de salida: el autor). Lo que se pisa no llega al borde: 8 columnas y 6 filas de vacio.
-  - cristales (Xurkitree, Pheromosa): suelo oscuro y racimos de cristal que brillan en cian (los de la hoja de cueva de Anil, bw_cave.crystals,
-    como la obsidiana de los tuneles), con su halo en el suelo.
-  - roca (Buzzwole, Celesteela, Stakataka, Blacephalon): un paso de 5 casillas que serpentea entre peñascos violaceos (las rocas de la hoja
-    de cueva de Anil, las de los tuneles, recoloreadas), con el suelo y la cara de abajo tambien en violeta.
-  - agua (Guzzlord): una poza verdosa (el agua del Pasaje subterraneo) con un paso de roca que serpentea hasta el islote del ultraente, y
+"""Las guaridas de los legendarios (posjuego, la isla Akun: el autor; antes, las salas del ultraespacio: su plano aprobado,
+work/planos/ultraespacio_plano.py): una losa de 17x15 casillas flotando en el vacio (azul muy oscuro con estrellas sueltas), con su borde de
+roca en 3/4 (acantilado.cliff_walls: lados y, abajo, su cara que cae al vacio), el legendario al fondo (arriba, en el centro: un evento,
+MGGuarida de guarida.rb; vencido, huido o capturado, en su sitio se abre la grieta de salida: el autor). Lo que se pisa no llega al borde: 8
+columnas y 6 filas de vacio.
+  - cristales (Zapdos): suelo oscuro y racimos de cristal que brillan en cian (los de la hoja de cueva de Anil, bw_cave.crystals, como la
+    obsidiana de los tuneles), con su halo en el suelo.
+  - hielo (Articuno): la de cristales, en hielo: el suelo helado y los cristales de hielo, con su halo blanco.
+  - roca (Ho-Oh): un paso de 5 casillas que serpentea entre peñascos de piedra antigua con los cantos dorados (las rocas de la hoja de cueva
+    de Anil, las de los tuneles, recoloreadas).
+  - agua (Lugia): una poza verdosa (el agua del Pasaje subterraneo) con un paso de roca que serpentea hasta el islote del legendario, y
     detras de el una cascada que cae del vacio; el agua llega al borde de la losa y, por todo el de delante, rebosa y cae al vacio.
-  - natural (Kartana): hierba alta rara de un verde palido, plantas finas y tiesas como de papel y algun arbol a los lados.
-  - veneno (Nihilego, Poipole): charcos de lodo morado que burbujean, hierba alta en violetas enfermizos y fumarolas de vapor toxico. Salida en work/blocks/ultra_<sala>_* y work/capturas/ultra_<sala>.png.
-Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/ultra_blocks.py [sala]"""
+  - natural (Celebi): hierba alta rara de un verde palido, plantas finas y tiesas como de papel y algun arbol a los lados.
+  - lava (Moltres): charcos de lava que burbujean, con su costra oscura en la orilla, y fumarolas. Salida en work/blocks/guarida_<sala>_* y
+    work/capturas/guarida_<sala>.png.
+Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/guaridas_blocks.py [sala]"""
 import sys, json
 sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
@@ -25,15 +28,19 @@ import bw_cave
 W, H = 33, 27
 X0, Y0, RW, RH = 8, 6, 17, 15                                         # (la losa que se pisa)
 CX = X0 + RW // 2
-UB, ARRIVE = (CX, Y0 + 1), (CX, Y0 + RH - 2)                          # (el ultraente, donde despues se abre la salida, y donde aparece Snake)
+LEGEND, ARRIVE = (CX, Y0 + 1), (CX, Y0 + RH - 2)                      # (el legendario, donde despues se abre la salida, y donde aparece Snake)
 ROCK = ("#0e1024", "#1a1e3c", "#2a2f56", "#3e4676", "#5a6496")       # (la roca del borde: azul noche, como el vacio)
 ROOMS = {
     "cristales": dict(floor=("#20243a", "#272c46", "#2e3452"), glow="#5fd0e8", edge=ROCK, rim=("#8a94c8", "#5a6494"),
                       crystal=[(10, 30, 50), (20, 70, 100), (40, 140, 170), (110, 220, 235), (220, 250, 255)],
                       pieces=[("grande", 9, 8), ("grande", 22, 9), ("mediano", 10, 14), ("mediano", 23, 15), ("pequeno", 12, 18), ("pequeno", 13, 18),
                               ("pequeno", 20, 18), ("pequeno", 21, 18), ("pequeno", 14, 9), ("pequeno", 19, 10)]),
-    "roca": dict(floor=("#2a2436", "#322b40", "#3a3249"), edge=("#160f22", "#261a38", "#3a2a52", "#55407a", "#7a62a4"),
-                 rim=("#a690d0", "#6e5c96"), rock=("#1a1226", "#2e2244", "#4a3870", "#6e5698", "#a088c8"),
+    "hielo": dict(floor=("#8ea4bc", "#98aec6", "#a2b8d0"), glow="#d8f0ff", edge=("#14203a", "#2c4870", "#4e78a2", "#80a8cc", "#bcdcf2"),
+                  rim=("#f2f8ff", "#b8d0e8"), crystal=[(40, 70, 110), (90, 130, 175), (150, 195, 230), (210, 238, 252), (255, 255, 255)],
+                  pieces=[("grande", 9, 8), ("grande", 22, 9), ("mediano", 10, 14), ("mediano", 23, 15), ("pequeno", 12, 18), ("pequeno", 13, 18),
+                          ("pequeno", 20, 18), ("pequeno", 21, 18), ("pequeno", 14, 9), ("pequeno", 19, 10)]),
+    "roca": dict(floor=("#34302c", "#3c3732", "#443e38"), edge=("#141210", "#26221e", "#3e3832", "#5e564c", "#867c6e"),
+                 rim=("#e8cc78", "#a8883e"), rock=("#1c1916", "#36312b", "#5a5248", "#8a8070", "#e2c470"),
                  path=[0, 1, 2, 2, 1, 0, -1, -2, -2, -1, 0, 1, 1, 0, 0]),   # (el centro del paso en cada fila, desde arriba)
     "agua": dict(floor=("#1e2a34", "#24323c", "#2a3a44"), glow="#43765b", edge=ROCK, rim=("#8a94c8", "#5a6494"), foam=("#cfe6d6", "#a6ccb4"),
                  water=("#152c26", "#20443a", "#2d5a49", "#43765b", "#679879", "#a0c69d"), shallow=("#6fa88a", "#5e9a7c", "#548e72"),
@@ -46,15 +53,13 @@ ROOMS = {
                     plants=[("mediano", 11, 7), ("pequeno", 17, 10), ("mediano", 21, 8), ("pequeno", 16, 14), ("mediano", 12, 19), ("pequeno", 10, 16),
                             ("mediano", 21, 19), ("pequeno", 19, 6)],
                     trees=[(X0, Y0 + 1), (X0, Y0 + 6), (X0 + RW - 2, Y0 + 2), (X0 + RW - 2, Y0 + 9), (X0, Y0 + 12)]),
-    "veneno": dict(floor=("#2a2434", "#30293c", "#372f44"), edge=ROCK, rim=("#8a94c8", "#5a6494"),
-                   mud=("#180c22", "#261632", "#382048", "#4e2e62", "#684480", "#8a64a2"), shallow=("#7a5096", "#6c4688", "#5e3c7a"),
-                   foam=("#d8c4e8", "#b89ccc"),
+    "lava": dict(floor=("#2c2422", "#332a27", "#3a302c"), edge=("#120c0c", "#241614", "#3e2620", "#5e3a2c", "#86563e"), rim=("#c88a5a", "#8a5634"),
+                   mud=("#8a1c04", "#c03208", "#e45c10", "#f88c22", "#fcbc44", "#ffe888"), shallow=("#fcbc44", "#f8a032", "#f08024"),
+                   foam=("#3a2018", "#5a3020"),
                    puddles=[(11.0, 9.0, 2.1, 1.5), (21.6, 9.2, 1.8, 1.6), (12.0, 15.2, 1.6, 1.3), (22.2, 16.1, 2.1, 1.3), (17.8, 12.2, 1.5, 1.2)],
-                   glow="#7a4a9a",
-                   grass=("#1a1222", "#34223f", "#503860", "#705880", "#947ea2"),
-                   grass_ovals=[(15.2, 8.9, 2.7, 2.1), (10.6, 12.6, 2.0, 2.4), (20.2, 13.8, 2.5, 2.2), (15.4, 17.6, 3.6, 2.1)],
+                   glow="#e86420", grass_ovals=[],
                    fumaroles=[(12, 11), (19, 8), (22, 18)],
-                   vapor=[214, 190, 236], bubbles=[176, 132, 206]),
+                   vapor=[206, 198, 190], bubbles=[244, 150, 70]),
 }
 SHEET = np.asarray(Image.open(bw_cave.SHEET).convert("RGBA"))[::2, ::2]   # (la hoja de cueva de Anil, a pixeles de arte)
 
@@ -188,10 +193,10 @@ def curb(F, v, surf):                                                  # el bord
 
 def pool(F, v, glow_ok, yy, xx):                                      # la poza verdosa (el agua de B/N, con su orilla: orilla.water, en los verdes
     from orilla import water, kit_water, pond                          #   del agua del Pasaje subterraneo), con piedras planas por las que se pasa
-    from subterraneo import recolor                                    #   hasta el islote del ultraente, y la cascada que cae del vacio detras de el
+    from subterraneo import recolor                                    #   hasta el islote del legendario, y la cascada que cae del vacio detras de el
     from foso_metal import compose
-    sea = kit_water("Sea without shore", "Ultra poza", v["water"]); fall = recolor("catarataCueva", "Pasaje cascada", rim=False)
-    islets = [(CX - 1, Y0 + 1, CX + 1, Y0 + 2), (CX - 1, Y0 + RH - 3, CX + 1, Y0 + RH - 2)]   # (el del ultraente y, abajo, donde aparece Snake)
+    sea = kit_water("Sea without shore", "Guarida poza", v["water"]); fall = recolor("catarataCueva", "Pasaje cascada", rim=False)
+    islets = [(CX - 1, Y0 + 1, CX + 1, Y0 + 2), (CX - 1, Y0 + RH - 3, CX + 1, Y0 + RH - 2)]   # (el del legendario y, abajo, donde aparece Snake)
     path, prev = [], None                                               # (de abajo arriba: donde cambia de columna, la piedra de al lado)
     for k, o in enumerate(reversed(v["path"])):
         y = Y0 + 2 + len(v["path"]) - k
@@ -218,7 +223,7 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
     for c in path:                                                      # (las piedras se pisan: su casilla, de paso)
         stone(F, *c, rng, v); F.autos[c] = (sea, (0, 0, 0))
     POOL -= set(path)
-    FALL = ({(x, y) for x in v["fall"] for y in range(0, Y0 + 1)}       # (la que cae del vacio detras del ultraente (en ella se abre la grieta de
+    FALL = ({(x, y) for x in v["fall"] for y in range(0, Y0 + 1)}       # (la que cae del vacio detras del legendario (en ella se abre la grieta de
     #                                                                     salida: el autor) y, por todo el
             | {(x, y) for x in range(X0, X0 + RW) for y in range(Y0 + RH - 1, H)})   # borde de delante, la poza que rebosa y cae al vacio: el autor)
     F.autos_top = {c: (fall, (15, 0, 0)) for c in FALL}
@@ -284,7 +289,7 @@ def toxic(F, v, glow_ok, yy, xx):                                     # la sala 
     from orilla import water, kit_water                                #   morados; no se pisan; burbujean: su vapor, MGVents), hierba alta en violetas
     from nieve import fumarole                                         #   enfermizos (la de la sala natural, recoloreada; se pisa) y fumarolas de vapor
     #                                                                     toxico (las del crater, con su vapor en violeta)
-    mud = kit_water("Sea without shore", "Ultra lodo", v["mud"])
+    mud = kit_water("Sea without shore", "Guarida lava", v["mud"])
     wet = np.zeros((F.AH, F.AW), bool)                                  # (en manchas redondeadas, algo irregulares)
     for k, (cx, cy, rx, ry) in enumerate(v["puddles"]):
         ph = np.random.default_rng(50 + k).uniform(0, 6.3, 2); th = np.arctan2(yy - cy * A, xx - cx * A)
@@ -296,13 +301,13 @@ def toxic(F, v, glow_ok, yy, xx):                                     # la sala 
     F.blocked |= POOL
     F.preview_under = [lay(F, mud, POOL)]
     for x, y in v["fumaroles"]: fumarole(F, x, y)
-    tall_patches(F, v, POOL | {(x + i, y + j) for x, y in v["fumaroles"] for i in (-1, 0, 1) for j in (-1, 0, 1)})
+    if v["grass_ovals"]: tall_patches(F, v, POOL | {(x + i, y + j) for x, y in v["fumaroles"] for i in (-1, 0, 1) for j in (-1, 0, 1)})
     S = 2 * A                                                           # (el vapor: en px de pantalla, como fumarolas.rb)
     F.vents = [[x * S + S // 2, y * S + 20, 8, 6, v["vapor"]] for x, y in v["fumaroles"]] + \
               [[int(cx * S), int(cy * S), int(rx * S * 0.6), int(ry * S * 0.6), v["bubbles"]] for cx, cy, rx, ry in v["puddles"]]
 
 
-DECO = {"cristales": crystals, "roca": rocks, "agua": pool, "natural": wilds, "veneno": toxic}
+DECO = {"cristales": crystals, "hielo": crystals, "roca": rocks, "agua": pool, "natural": wilds, "lava": toxic}
 
 
 def build(name, v):
@@ -327,25 +332,25 @@ def build(name, v):
     valley = valley | sides                                             # (y el halo de los cristales, solo sobre la losa)
     F.face_mask = face
     DECO[name](F, v, ~valley, yy, xx)
-    walk = {(x, y) for x in range(X0, X0 + RW) for y in range(Y0, Y0 + RH)} - F.blocked - {UB}
-    F.blocked |= {(x, y) for x in range(W) for y in range(H)} - walk - {UB}
-    seen, todo = set(), [ARRIVE]                                        # (se llega a todo: al ultraente y a la grieta de vuelta)
+    walk = {(x, y) for x in range(X0, X0 + RW) for y in range(Y0, Y0 + RH)} - F.blocked - {LEGEND}
+    F.blocked |= {(x, y) for x in range(W) for y in range(H)} - walk - {LEGEND}
+    seen, todo = set(), [ARRIVE]                                        # (se llega a todo: al legendario y a la grieta de vuelta)
     while todo:
         c = todo.pop()
         if c in seen or c not in walk: continue
         seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-    assert (UB[0], UB[1] + 1) in seen and walk <= seen, f"hay casillas sueltas: {sorted(walk - seen)}"
+    assert (LEGEND[0], LEGEND[1] + 1) in seen and walk <= seen, f"hay casillas sueltas: {sorted(walk - seen)}"
     assert all(X0 >= 8 and X0 + RW <= W - 8 for _ in [0]) and Y0 >= 6 and Y0 + RH <= H - 6, "lo que se pisa llega al margen"
-    n = F.save(f"ultra_{name}", f"Ultra Space {name.capitalize()}", walk)
+    n = F.save(f"guarida_{name}", f"Lair {name.capitalize()}", walk)
     if getattr(F, "join", None):                                        # (la poza, sin borde bajo la cascada: blocks_map.rb)
-        j = json.load(open(OUT + f"ultra_{name}_blocks.json")); j["autotile_join"] = F.join; json.dump(j, open(OUT + f"ultra_{name}_blocks.json", "w"))
-    json.dump({"ub": UB, "arrive": ARRIVE, "vents": getattr(F, "vents", [])}, open(OUT + f"ultra_{name}_points.json", "w"))
+        j = json.load(open(OUT + f"guarida_{name}_blocks.json")); j["autotile_join"] = F.join; json.dump(j, open(OUT + f"guarida_{name}_blocks.json", "w"))
+    json.dump({"legend": LEGEND, "arrive": ARRIVE, "vents": getattr(F, "vents", [])}, open(OUT + f"guarida_{name}_points.json", "w"))
     g = Image.fromarray(F.G).convert("RGBA")
     for im in getattr(F, "preview_under", []): g.alpha_composite(im.resize((F.AW, F.AH), Image.NEAREST) if im.size != (F.AW, F.AH) else im)
     for (x, y), t in F.grass.items(): g.alpha_composite(Image.fromarray(t), (x * A, y * A))   # (la hierba alta)
     for layer in (F.obj, F.up, F.air, F.front): g.alpha_composite(layer)
-    g.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(f"work/capturas/ultra_{name}.png")
-    print(f"ultra_{name}: {n} baldosas; {len(walk)} casillas transitables")
+    g.resize((F.AW * 2, F.AH * 2), Image.NEAREST).save(f"work/capturas/guarida_{name}.png")
+    print(f"guarida_{name}: {n} baldosas; {len(walk)} casillas transitables")
 
 
 for name in (sys.argv[1:] or ROOMS):

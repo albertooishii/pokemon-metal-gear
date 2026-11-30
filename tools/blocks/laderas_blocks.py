@@ -54,10 +54,12 @@ nz = np.tile(periodic(64, 43, ((3, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :
 valley = (ndimage.gaussian_filter(low.astype(float), 7.0) + (nz - 0.5) * 0.08 > 0.5) | cmask(WALKISH)
 G = F.G.copy()
 face, side = cliff_walls(G, valley, MGS_ROCK, seed=74)
-def mouth(key):                                                                 # (una boca en la cara de su risco: 4 de ancho, con el suelo delante)
+def mouth(key, draw=True):                                                      # (una boca en la cara de su risco: 4 de ancho, con el suelo delante)
     cs = sorted(cells_of(key)); x0 = cs[0][0] - (2 - (cs[-1][0] - cs[0][0] + 1) // 2); ty = max(y for _, y in cs) + 1
-    anil_cave(G, x0, ty, MGS_ROCK); return x0, ty
-TUNNEL = mouth("b"); GROTTO = mouth("g")
+    if draw: anil_cave(G, x0, ty, MGS_ROCK)
+    return x0, ty
+TUNNEL = mouth("b"); GROTTO = mouth("g", False)                                 # (la de la gruta de hielo, la cara lisa: ahi, la grieta a la guarida
+#                                                                                 de Articuno, tools/grietas.rb)
 F.G[:] = G
 
 # =============================== LA EXPLANADA: nieve pisada ===============================

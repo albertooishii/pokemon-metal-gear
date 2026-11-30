@@ -87,7 +87,7 @@ f2 = anil_band(F.G, TIER2, BASALT, seed=910, rim=lambda x, y: True, rims=RIMS)
 F.stairs |= carved_stairs(R, f2, *STAIRS[1], "#8f877e", "#3d3837", "#544e4c", "#262327")
 faces |= f2
 grass_lip(F.G, RIMS, F.tiled(LAWN), "#%02x%02x%02x" % tuple(np.percentile(LAWN.reshape(-1, 3), 4, 0).astype(int)), seed=920)
-anil_cave(F.G, CAVE[0], TIER2, BASALT)                                  # la boca de la cueva marina (la de Anil)
+# (donde estaba la boca de la cueva marina, la cara lisa: ahi, la grieta a la guarida de Lugia, tools/grietas.rb)
 
 # =============================== LA ORILLA Y EL MAR ===============================
 # el agua: el autotile del Muelle (animado). Encima (capa de objetos), la orilla de B/N, en escalones y ondulada: la arena sigue unos px

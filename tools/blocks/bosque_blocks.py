@@ -21,9 +21,10 @@ from orilla import water, water_frame, mgs_water, kit_water, bridge, bridge_ew, 
 
 W, H = 76, 64
 MX, MY = 8, 6                                                                   # (el decorado de los lados y de arriba, que no se pisa)
-# =============================== PLANO (el boceto rehecho, work/planos/bosque_plano.py: el autor, 29-nov-2026) ===============================
-# la cascada, a la derecha del claro de las ruinas; el claro, arriba a la izquierda, pegado al acantilado y rodeado por el foso (solo se llega
-# surfeando), con las ruinas contra la roca: su puerta, a la montana; y los senderos, laberinticos: se cruza el rio por su puente de la derecha
+# =============================== PLANO (el boceto, version 3, work/planos/bosque_plano.py: el autor, 30-nov-2026) ===============================
+# la cascada, a la derecha del claro de Ho-Oh; el claro, arriba a la izquierda, pegado al acantilado y rodeado por el foso (solo se llega
+# surfeando), con la grieta de Ho-Oh en el risco (tools/grietas.rb); las ruinas, de vuelta al sureste (como estaban), con su claro delante: su
+# puerta, a la guarida de Celebi; y los senderos, laberinticos: se cruza el rio por su puente de la derecha
 # (de norte a sur) y se vuelve a la izquierda por el bosque hasta la boca de los tuneles; al oeste, por el puente del arroyo (de este a oeste)
 TOP = 10                                                                        # el acantilado de arriba: su cara, filas 7-9; lo bajo, desde la 10
 CAVE = 48                                                                       # la boca de los tuneles (4 columnas desde la 48), en su cara
@@ -32,39 +33,38 @@ RIVER0, RIVER1 = 28, 31                                                         
 #                                                                                 para que sus dos orillas casen con la rejilla de los arboles
 BRIDGE = (56, 57)                                                               # el puente del rio (columnas): de norte a sur
 BRIDGE_EW = (30, 22, 33, 23)                                                    # el del arroyo (sus casillas, x0 y0 x1 y1): de este a oeste
-RC0, R0 = 9, TOP - 3                                                            # las ruinas: su columna de la izquierda y su fila de arriba (16x9:
-#                                                                                 incrustadas en la roca, su muro del fondo sobre la cara del
-#                                                                                 acantilado, con la puerta al pie, que entra en la montana: el autor)
-RZ = cells(RC0, TOP, RC0 + 16, TOP + 9)                                         # su claro (solo surfeando: el foso, a su derecha y debajo)
-MOAT = [(RC0 + 17, TOP, RC0 + 18, TOP + 11), (8, TOP + 10, RC0 + 18, TOP + 11)]   # (a la derecha y debajo; y, pasadas las ruinas, baja al
+RC0, R0 = 51, 42                                                               # las ruinas: su columna de la izquierda y su fila de arriba (16x9)
+RZ = cells(9, TOP, 25, TOP + 9)                                                 # el claro de Ho-Oh (solo surfeando: el foso, a su derecha y debajo)
+MOAT = [(26, TOP, 27, TOP + 11), (8, TOP + 10, 27, TOP + 11)]                   # (a la derecha y debajo; y, pasado el claro, baja al
 #                                                                                 rio: el agua no se queda sin salida, el autor)
 def oval(cx, cy, rx, ry, seed):                                                 # (una zona redondeada, algo irregular: casillas)
     g = np.random.default_rng(seed).random(8)
     return {(x, y) for x in range(int(cx - rx - 2), int(cx + rx + 3)) for y in range(int(cy - ry - 2), int(cy + ry + 3))
             if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + 0.18 * np.sin(np.arctan2(y - cy, x - cx) * 3 + g[0] * 6)}
 Z1, Z2, Z3 = oval(19, 24.6, 10, 2.6, 1), oval(62, 17, 5, 5.5, 2), oval(31, 55, 3.6, 1.8, 3)   # los claros de hierba alta (oeste, este, abajo)
-CLEARING, SPRINGS, NOOK = oval(52, 41, 8, 5, 4), oval(21, 40, 7, 4.6, 5), oval(44.5, 15, 3.2, 2.2, 14)   # el sureste, las termas y el rincon
+CLEARING, SPRINGS, NOOK = oval(54, 38, 8, 4, 4), oval(21, 40, 7, 4.6, 5), oval(44.5, 15, 3.2, 2.2, 14)   # el sureste, las termas y el rincon
 #                                                                                 del objeto (sin salida)
-PATHS = (cells(37, 48, 38, H - 1) | cells(26, 48, 52, 49) | cells(51, 45, 52, 47)   # los senderos (de 2 de ancho): de la costa hacia arriba,
+RUINS_Z = {c for c in oval(58.5, 52.5, 9, 4, 6) | cells(RC0, R0, RC0 + 15, 52) if c[0] <= RC0 + 15}   # las ruinas y su claro de delante
+PATHS = (cells(37, 48, 38, H - 1) | cells(26, 48, 50, 49) | cells(49, 42, 50, 54)   # los senderos (de 2 de ancho): de la costa hacia arriba,
          | cells(30, 51, 31, 54) | cells(18, 44, 19, 49) | cells(14, 48, 25, 49)     #   el cruce de abajo (termas y Roca Musgo a la izquierda,
-         | cells(56, RIVER1 + 2, 57, 45) | cells(56, 20, 57, RIVER0 - 2)             #   el sureste a la derecha), al puente del rio, arriba,
+         | cells(56, RIVER1 + 2, 57, 41) | cells(56, 20, 57, RIVER0 - 2)             #   el sureste a la derecha), al puente del rio, arriba,
          | cells(35, 20, 57, 21) | cells(58, 20, 60, 21) | cells(44, 16, 45, 19)     #   a la izquierda por el bosque (ramales: la hierba del
          | cells(35, 12, 36, 21) | cells(37, 12, 51, 13) | cells(CAVE, TOP, CAVE + 3, 11)   #   este y el rincon), arriba junto al arroyo y a la
-         | cells(34, 22, 36, 23) | cells(14, 22, 29, 23)                            #   derecha hasta la boca; al oeste, por el puente del arroyo
-         | cells(40, 10, 41, 11))                                                   # (y el hueco al pie del risco de la grieta de Buzzwole: tools/grietas.rb)
+         | cells(34, 22, 36, 23) | cells(14, 22, 29, 23))                           #   derecha hasta la boca; al oeste, por el puente del arroyo;
+#                                                                                 del claro del sureste, junto a las ruinas, a su claro
 GRASS = (cells(15, 24, 23, 24) | cells(13, 25, 25, 26)    # (la del oeste: cada columna de 2 filas o mas: la hierba del kit no tiene pieza para
-         | oval(62, 17, 3.5, 4, 8) | oval(31, 55, 2.8, 1.3, 9) | oval(50, 41, 4.5, 2.6, 10))   #   una sola fila, y se veia rota)
+         | oval(62, 17, 3.5, 4, 8) | oval(31, 55, 2.8, 1.3, 9) | oval(51, 38.5, 3.5, 2.2, 10))   #   una sola fila, y se veia rota)
 SPRING_POOLS = [(22.2, 40.4, 66, 40)]   # la terma (centro en casillas; radios en px), en la que se mete Snake (cura poco a poco: MGHotSpring,
 #                                         fumarolas.rb): redondeada e irregular (el autor: los rios, rectos; la terma, como estaba)
 TERMA = (17, 37, 27, 43)                # (las casillas de su alrededor: las de su agua)
 ROCKS = [(16, 38), (26, 37), (28, 41), (17, 42)]                       # rocas alrededor de las termas
 MOSS_ROCK = (16, 51)                                                    # la Roca Musgo (Leafeon): en su claro, con su corro de flores (el autor:
 GROVE = oval(16, 51.8, 4.4, 4.4, 13) | cells(19, 50, 23, 51)               #   que se vea sagrado), al que se llega por la izquierda del cruce de abajo
-FLOWERS = [(45, 37), (46, 37), (52, 36), (59, 39), (45, 44), (46, 45), (55, 47), (60, 44), (21, 24), (11, 24), (64, 13), (43, 14)]
+FLOWERS = [(58, 36), (59, 36), (60, 39), (47, 37), (52, 54), (53, 55), (64, 52), (63, 55), (21, 24), (11, 24), (64, 13), (43, 14)]
 PTS = {"exit_costa": [(37, H - 1), (38, H - 1)], "tunnel": [(CAVE + 1, TOP - 1), (CAVE + 2, TOP - 1)], "arrive": (37, H - 2),
-       "item": (16, 40), "leaf_stone": (44, 15), "islet_item": (RC0 + 1, TOP + 9), "soldiers": [(56, 37), (40, 20), (40, 12)],
+       "item": (16, 40), "leaf_stone": (44, 15), "islet_item": (10, TOP + 9), "grieta": (13, TOP), "soldiers": [(56, 37), (40, 20), (40, 12)],
        "ruins": [(RC0 + 7, R0 + 4), (RC0 + 8, R0 + 4)], "ruins_door": [(RC0 + 7, R0 + 3), (RC0 + 8, R0 + 3)],
-       "wild": [(15, 25), (62, 17), (31, 55), (50, 41)]}
+       "wild": [(15, 25), (62, 17), (31, 55), (51, 38)]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -140,7 +140,7 @@ F.grass = tall_grass(GRASS, "referencias/essentials_bw/repo/Graphics/Tilesets/Ou
 # =============================== EL BOSQUE ===============================
 # todo lo que no es claro, agua, acantilado ni ruinas: arboles en filas de 2 en 2, como en B/N (cada fila tapa el pie de la de detras); delante
 # de la cara del acantilado, solo en los lados (en lo que se juega, se ve la roca, con su paso al pie)
-OPEN = Z1 | Z2 | Z3 | CLEARING | SPRINGS | NOOK | RZ | PATHS | GROVE | cells(*BRIDGE_EW)
+OPEN = Z1 | Z2 | Z3 | CLEARING | SPRINGS | NOOK | RZ | RUINS_Z | PATHS | GROVE | cells(*BRIDGE_EW)
 busy = (OPEN | WATER | {(x + i, y + j) for x, y in ROCKS for i in (-1, 0, 1) for j in (-1, 0, 1, 2)}   # (ni sobre ni delante de las rocas de las termas)
         | cells(FALL[0] - 1, TOP - 4, FALL[1] + 1, TOP) | cells(CAVE, TOP - 4, CAVE + 3, TOP) | cells(MX, TOP - 3, W - MX - 1, TOP - 1))
 fits = lambda x, y: not any((x + i, y + j) in busy for i in (0, 1) for j in (0, 1))
@@ -159,13 +159,12 @@ for c in OPEN:                                                                  
 
 # =============================== LAS RUINAS ===============================
 # un santuario antiguo en ruinas (Gemini, work/gemini/ruinas/6.png, la C que eligio el autor; sus pixeles, con grid_sample, y apagado como el
-# bosque), entero en el suelo con su sombra; encima, en la capa de objetos, solo lo que se alza (columnas, bloques), que tapa a quien pasa por
+# bosque; en el sureste, con su claro delante), entero en el suelo con su sombra; encima, en la capa de objetos, solo lo que se alza (columnas, bloques), que tapa a quien pasa por
 # detras. Su plataforma se pisa, subiendo por la escalinata de delante; de cada pieza se bloquea su base (la casilla que pisa con 6 px de ancho o
 # mas); de la columna caida, todo lo que ocupa; el muro del fondo, con su puerta (el pasadizo: docs/isla_mewtwo.md), y los bordes, tambien
 from gemini.grid_sample import sample
 RU, _ = sample("work/gemini/ruinas/6.png", 5.0); RU = RU.crop(RU.getbbox())
-RU = mute(np.asarray(RU), 0.25, (0.95, 0.96, 0.92)); RX, RY = RC0 * A + 9, R0 * A + 9; rh, rw = RU.shape[:2]   # (contra el acantilado: su
-#                                                                                 muro del fondo, con la puerta, da a la roca de la montana)
+RU = mute(np.asarray(RU), 0.25, (0.95, 0.96, 0.92)); RX, RY = RC0 * A + 9, R0 * A + 9; rh, rw = RU.shape[:2]
 ra = RU[..., 3] > 0
 sh = np.zeros((AH, AW), bool); sh[RY + 6:RY + 6 + rh, RX + 3:RX + 3 + rw] = ra   # (la sombra al suelo, de una vez)
 F.G[sh] = (F.G[sh] * 0.73 + np.array([14, 18, 30]) * 0.27).astype(np.uint8)
@@ -193,6 +192,7 @@ RUIN_BASES = {(x, y) for x in range(RC0, RC1 + 1) for y in range(R0 + 4, R0 + 7)
 RUIN_SOLID = (cells(RC0, R0, RC1, R0 + 3) | cells(RC0, R0 + 4, RC0, R0 + 8) | cells(RC1, R0 + 4, RC1, R0 + 8) | (cells(RC0 + 1, R0 + 7, RC1 - 1, R0 + 8) - RUIN_STAIRS)
               | RUIN_BASES)
 F.high |= {(x, y) for x in range(RC0 + 1, RC1) for y in range(R0 + 4, R0 + 7) if (x, y) not in RUIN_SOLID and foot(up, x, y)[0] >= 3}   # (detras de lo que se alza)
+for c in cells(RC0, R0, RC1, R0 + 8): F.grass.pop(c, None)                       # (la hierba alta no se mete en ellas)
 
 # =============================== LO QUE SE PISA ===============================
 for x in range(W):
@@ -207,7 +207,7 @@ while todo:
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 for k, v in PTS.items():
-    if k in ("ruins_door", "islet_item", "ruins"): continue
+    if k in ("ruins_door", "islet_item", "grieta"): continue
     for c in (v if isinstance(v, list) else [v]):
         c = tuple(c)
         if not (c in seen or (k == "tunnel" and (c[0], c[1] + 1) in seen)):
@@ -218,8 +218,8 @@ while todo:
     c = todo.pop()
     if c in surf or not (c in WALK or (c in WATER and not margin(*c))): continue
     surf.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-for c in [PTS["islet_item"]] + PTS["ruins"]:                                    # (al claro de las ruinas, solo surfeando)
-    assert c in surf and c not in seen, f"al claro de las ruinas tiene que llegarse solo surfeando: {c}"
+for c in [PTS["islet_item"], PTS["grieta"]]:                                    # (al claro de Ho-Oh, solo surfeando)
+    assert c in surf and c not in seen, f"al claro de Ho-Oh tiene que llegarse solo surfeando: {c}"
 loose = WALK - seen - (surf & RZ)                                               # (huecos entre arboles a los que no se llega, y los rincones de las
 #                                                                                 ruinas entre sus piezas: no se pisan)
 inner = {c for c in loose if c[1] >= TOP and not any((c[0] + a, c[1] + b) in busy - OPEN for a in (-1, 0, 1) for b in (-1, 0, 1))}

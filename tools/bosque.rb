@@ -1,9 +1,9 @@
 # El bosque templado de la isla Akun (posjuego, isla de Mewtwo, piso 2 de 5: docs/isla_mewtwo.md), mapa 138, tileset 81, hecho con bloques
 # (PYTHONPATH=tools/pilfix python3 tools/blocks/bosque_blocks.py). La musica, la de la costa (el autor); su ficha y sus salvajes (las
 # familias de planta, bicho, hada y dragon que no pegaban con Shadow Moses), en tools/pbs.rb. Por abajo, el sendero a la costa (tools/costa.rb).
-# La terma (se mete Snake y cura poco a poco) y su vapor, fumarolas.rb; las ruinas antiguas. Arriba, la boca del acantilado, a los tuneles de
-# lava (tools/tuneles.rb). Por hacer (docs/isla_mewtwo.md): lo que hay tras la puerta de las ruinas, los soldados de la unidad del Presidente
-# y su fondo de combate propio.
+# La terma (se mete Snake y cura poco a poco) y su vapor, fumarolas.rb; las ruinas antiguas, al sureste, con su puerta a la guarida de
+# Celebi (MGGuarida, guarida.rb); en el claro de arriba a la izquierda (solo surfeando), la grieta de Ho-Oh (tools/grietas.rb). Arriba, la
+# boca del acantilado, a los tuneles de lava (tools/tuneles.rb). Por hacer (docs/isla_mewtwo.md): su fondo de combate propio.
 # Uso: ruby tools/bosque.rb (despues de tools/costa.rb no hace falta: cada uno lleva su lado del sendero)
 require_relative "unidad_events"
 require_relative "blocks/blocks_map"
@@ -17,7 +17,7 @@ TUNELES_SOUTH = JSON.parse(File.read("work/blocks/tuneles_points.json"))["south"
 def bosque_events
   ev = {}
   ev[1] = item_ball(1, *BOSQUE_PTS["item"], ":REVIVALHERB")         # (junto a las termas)
-  ev[7] = item_ball(7, *BOSQUE_PTS["islet_item"], ":ABILITYPATCH")   # (en el claro de las ruinas: solo se llega surfeando)
+  ev[7] = item_ball(7, *BOSQUE_PTS["islet_item"], ":ABILITYPATCH")   # (en el claro de Ho-Oh: solo se llega surfeando)
   ev[6] = item_ball(6, *BOSQUE_PTS["leaf_stone"], ":LEAFSTONE")    # (en el rincon sin salida de arriba: Leafeon tambien evoluciona
                                                                     #  junto a la Roca Musgo del claro de abajo)
   bs, cs = map_size("work/blocks/bosque_blocks.json"), map_size("work/blocks/costa_blocks.json")
@@ -27,6 +27,10 @@ def bosque_events
   end
   BOSQUE_PTS["tunnel"].each_with_index do |(x, y), i|               # (la boca del acantilado: sube a los tuneles de lava, al pie de su boca de abajo)
     ev[4 + i] = event(4 + i, "A los tuneles", x, y, [page(trigger: 1, list: cmds { transfer 139, TUNELES_SOUTH[i][0], TUNELES_SOUTH[i][1] - 1, 8 })])
+  end
+  BOSQUE_PTS["ruins_door"].each_with_index do |(x, y), i|           # (la puerta de las ruinas, en su muro: a la guarida de Celebi, desde la
+    ev[290 + i] = event(290 + i, "Puerta", x, y, [page, page(switch: SW_CLEARED_GAME,   #  plataforma; cerrada, capturado Celebi)
+                        list: cmds { script "MGGuarida.enter(:CELEBI, #{290 + i}, true) if !MGGuarida.caught?(:CELEBI)" })])
   end
   ev.merge!(unit_soldiers(138, BOSQUE_PTS["soldiers"], BOSQUE_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev

@@ -63,10 +63,10 @@ for (x, y), (under, piece) in LAY.items():
     img.alpha_composite(T(under), (x * A, y * A))
     if piece is not None: img.alpha_composite(T(piece), (x * A, y * A))
 # =============================== LAS BOCAS DE LA PARED (las de B/N de la hoja) ===============================
-# la de la luz de fuera (la salida a las laderas) y la oscura (la camara profunda, cerrada): con su pie en el suelo de la sala, centradas
-# en sus casillas del boceto (b y p), y en los colores de la roca volcanica de alrededor (su hueco y su luz, como son: el autor)
+# la de la luz de fuera (la salida a las laderas), con su pie en el suelo de la sala, centrada en sus casillas del boceto (b; en las de la
+# camara profunda, p, la pared lisa: ahi, la grieta a la guarida de Moltres, tools/grietas.rb), y en los colores de la roca volcanica de alrededor (su hueco y su luz, como son: el autor)
 MOUTHS = {}
-for key, (sx, sw, cx, r0) in {"b": (0, 48, 23, 33), "p": (64, 48, 23, 33)}.items():   # (la oscura, sin la pieza de encima, que sobraba: el autor)
+for key, (sx, sw, cx, r0) in {"b": (0, 48, 23, 33)}.items():
       # (su recorte en la hoja: x, ancho, el centro del
     #                                                                           hueco y su fila de arriba: la de la luz, sin el remate de nieve y su losa)
     cs = sorted(cells_of(key)); x0, x1 = cs[0][0], cs[-1][0]; yb = max(y for _, y in cs) + 1   # (la fila de suelo de debajo)

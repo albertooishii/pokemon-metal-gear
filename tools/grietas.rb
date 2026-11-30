@@ -1,28 +1,25 @@
-# Las grietas del ultraespacio (posjuego, los ultraentes: el autor; su dibujo, tools/grieta_ultra.py): una por ultraente, contra una pared o
-# una roca del escenario que le pega, con los pies en la casilla de delante y la raja subiendo por la pared (offset; y, si se da, dx px a la
-# derecha, para centrarla en un hueco de dos casillas). Aparecen al acabar el
-# juego (SW_GAME_CLEARED) y se cierran al capturar a su ultraente (su A: MGUltra, ultra.rb). Las anaden build_blocks_map y tools/dock.rb al
-# montar cada mapa (with_grietas), desde el evento GRIETA_ID0. Solo las de las salas ya hechas (tools/ultra.rb).
+# Las grietas de las guaridas de los legendarios (posjuego, la isla Akun: el autor; su dibujo, tools/grieta.py): una en cada piso, donde
+# estaban sus pasadizos (docs/isla_mewtwo.md), contra la pared o la roca, con los pies en la casilla de delante y la raja subiendo por la
+# pared (offset: dx px a la derecha, para centrarla en un hueco de dos casillas, y dy, -18 por defecto; con dy positivo, el evento va en la
+# pared y Snake la usa desde la casilla de debajo). Aparecen al acabar el juego (SW_CLEARED_GAME) y se cierran al capturar a su legendario
+# (su A: MGGuarida, guarida.rb). Las anade build_blocks_map al montar cada mapa (with_grietas), desde el evento GRIETA_ID0. La de Celebi no
+# es una grieta: es la puerta de las ruinas del bosque (tools/bosque.rb).
 require_relative "evlib"
 GRIETAS = {
-  106 => [[31, 3, :XURKITREE]],                                      # Torre B: la electricidad, en su muro de paneles (sala de cristales)
-  140 => [[11, 13, :PHEROMOSA]],                                     # laderas altas de la isla Akun, en la cara del risco (sala de cristales)
-  138 => [[40, 10, :BUZZWOLE, 16]],                                  # bosque de la isla Akun, en la cara del risco, en su hueco entre los pinos (sala de roca)
-  77  => [[24, 2, :CELESTEELA]],                                     # Helipuerto, en la pared de paneles de arriba (sala de roca)
-  126 => [[28, 13, :STAKATAKA], [15, 13, :POIPOLE]],                                     # base de REX, en el muro de franjas (sala de roca); Poipole, a su izquierda (sala de veneno: el agua toxica)
-  115 => [[32, 5, :BLACEPHALON]],                                    # alto horno, en la pared gris lisa (sala de roca)
-  83  => [[3, 38, :GUZZLORD]],                                       # conducto inundado, arriba a la izquierda, en su pared del fondo (sala de agua)
-  88  => [[6, 10, :KARTANA]],                                        # Armeria (las armas: la espada de papel), en los paneles de su pared del fondo (sala natural)
-  124 => [[21, 4, :NIHILEGO]]                                        # Pasaje subterraneo (las aguas residuales), en un panel liso de su pared del fondo (sala de veneno)
+  137 => [[61, 14, :LUGIA, 16, 14]],                                 # costa: en la cara del risco sobre la repisa, donde estaba la cueva marina (solo surfeando)
+  138 => [[13, 10, :HOOH]],                                          # bosque: en el risco del claro de arriba a la izquierda (solo surfeando)
+  139 => [[63, 26, :MOLTRES]],                                       # tuneles de lava: al fondo de la galeria del vapor, donde estaba la camara profunda
+  140 => [[57, 20, :ARTICUNO, 16]],                                  # laderas altas: en el risco de la gruta de hielo, entre sus cristales
+  141 => [[50, 12, :ZAPDOS]]                                         # crater: en la cara del borde del noreste, donde estaba la raja al corazon del volcan
 }
 GRIETA_ID0, SW_CLEARED_GAME = 280, 264
 
 def with_grietas(map_id, events)
-  (GRIETAS[map_id] || []).each_with_index do |(x, y, sp, dx), i|
+  (GRIETAS[map_id] || []).each_with_index do |(x, y, sp, dx, dy), i|
     id = GRIETA_ID0 + i
     raise "Grieta: el evento #{id} ya existe en el mapa #{map_id}" if events[id]
-    events[id] = event(id, "Grieta offset(#{dx || 0},-18)", x, y, [page, page(graphic: "grieta_ultra", step_anime: true, through: false, switch: SW_CLEARED_GAME,
-                                                                     list: cmds { script "MGUltra.enter(:#{sp}, #{id})" }), page(self_sw: "A")])
+    events[id] = event(id, "Grieta offset(#{dx || 0},#{dy || -18})", x, y, [page, page(graphic: "grieta", step_anime: true, through: false, switch: SW_CLEARED_GAME,
+                                                                     list: cmds { script "MGGuarida.enter(:#{sp}, #{id})" }), page(self_sw: "A")])
   end
   events
 end

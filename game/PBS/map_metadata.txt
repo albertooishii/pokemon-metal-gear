@@ -837,28 +837,33 @@ BattleBack = crater
 Weather = MGColdWind,100                   # (la cima: el viento helado y su bruma, sin nevar; el vaho de Snake)
 MapPosition = 0,26,2
 #-------------------------------
-[153]   # Ultra Space Crystals (posjuego: la sala de cristales del ultraespacio, tools/ultra.rb)
-Name = Ultraespacio
+[153]   # Zapdos Lair (posjuego, la isla Akun: la guarida de Zapdos, la de cristales, tools/guaridas.rb)
+Name = Guarida de Zapdos
 Outdoor = false
 ShowArea = true
 #-------------------------------
-[154]   # Ultra Space Rock (posjuego: la sala de roca del ultraespacio, tools/ultra.rb)
-Name = Ultraespacio
+[154]   # Ho-Oh Lair (posjuego, la isla Akun: la guarida de Ho-Oh, la de roca, piedra y oro, tools/guaridas.rb)
+Name = Guarida de Ho-Oh
 Outdoor = false
 ShowArea = true
 #-------------------------------
-[155]   # Ultra Space Water (posjuego: la sala de agua del ultraespacio, la de Guzzlord, tools/ultra.rb)
-Name = Ultraespacio
+[155]   # Lugia Lair (posjuego, la isla Akun: la guarida de Lugia, la de agua, tools/guaridas.rb)
+Name = Guarida de Lugia
 Outdoor = false
 ShowArea = true
 #-------------------------------
-[156]   # Ultra Space Natural (posjuego: la sala natural del ultraespacio, la de Kartana, tools/ultra.rb)
-Name = Ultraespacio
+[156]   # Celebi Lair (posjuego, la isla Akun: la guarida de Celebi, la natural, tools/guaridas.rb)
+Name = Guarida de Celebi
 Outdoor = false
 ShowArea = true
 #-------------------------------
-[157]   # Ultra Space Poison (posjuego: la sala de veneno del ultraespacio, la de Nihilego y Poipole, tools/ultra.rb)
-Name = Ultraespacio
+[157]   # Moltres Lair (posjuego, la isla Akun: la guarida de Moltres, la de lava, tools/guaridas.rb)
+Name = Guarida de Moltres
+Outdoor = false
+ShowArea = true
+#-------------------------------
+[158]   # Articuno Lair (posjuego, la isla Akun: la guarida de Articuno, la de hielo, tools/guaridas.rb)
+Name = Guarida de Articuno
 Outdoor = false
 ShowArea = true
 #-------------------------------
