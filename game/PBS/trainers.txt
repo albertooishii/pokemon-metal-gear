@@ -831,3 +831,219 @@ Pokemon = LAPRAS,80
 Pokemon = SNORLAX,80
 Pokemon = VENUSAUR,80
 Pokemon = BLASTOISE,80
+#-------------------------------
+[VR_HOJA,Hoja,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = CLEFABLE,100
+    Item = CLEFABLITE
+Pokemon = VAPOREON,100
+Pokemon = JOLTEON,100
+Pokemon = FLAREON,100
+Pokemon = NINETALES,100
+Pokemon = VICTREEBEL,100
+#-------------------------------
+[VR_ECO,Eco,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = HERACROSS,100
+    Item = HERACRONITE
+Pokemon = TYPHLOSION,100
+Pokemon = AMPHAROS,100
+Pokemon = STEELIX,100
+Pokemon = CROBAT,100
+Pokemon = URSARING,100
+#-------------------------------
+[VR_KRIS,Cris,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = FERALIGATR,100
+    Item = FERALIGITE
+Pokemon = AZUMARILL,100
+Pokemon = ESPEON,100
+Pokemon = LANTURN,100
+Pokemon = XATU,100
+Pokemon = MILTANK,100
+#-------------------------------
+[VR_AZUL,Azul,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = BLASTOISE,100
+    Item = BLASTOISINITE
+Pokemon = PIDGEOT,100
+Pokemon = ALAKAZAM,100
+Pokemon = RHYDON,100
+Pokemon = EXEGGUTOR,100
+Pokemon = ARCANINE,100
+#-------------------------------
+[VR_LANCE,Lance,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = DRAGONITE,100
+    Item = DRAGONINITE
+Pokemon = GYARADOS,100
+Pokemon = AERODACTYL,100
+Pokemon = CHARIZARD,100
+Pokemon = KINGDRA,100
+Pokemon = SALAMENCE,100
+#-------------------------------
+[VR_BRUNO,Bruno,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = SCEPTILE,100
+    Item = SCEPTILITE
+Pokemon = SWELLOW,100
+Pokemon = MANECTRIC,100
+Pokemon = BRELOOM,100
+Pokemon = AGGRON,100
+Pokemon = SALAMENCE,100
+#-------------------------------
+[VR_AURA,Aura,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = BLAZIKEN,100
+    Item = BLAZIKENITE
+Pokemon = LOPUNNY,100
+Pokemon = GARDEVOIR,100
+Pokemon = ALTARIA,100
+Pokemon = ABSOL,100
+Pokemon = FLYGON,100
+#-------------------------------
+[VR_MAXIMO,Máximo,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = METAGROSS,100
+    Item = METAGROSSITE
+Pokemon = SKARMORY,100
+Pokemon = CLAYDOL,100
+Pokemon = AGGRON,100
+Pokemon = CRADILY,100
+Pokemon = ARMALDO,100
+#-------------------------------
+[VR_PLUBIO,Plubio,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = GYARADOS,100
+    Item = GYARADOSITE
+Pokemon = WAILORD,100
+Pokemon = TENTACRUEL,100
+Pokemon = LUDICOLO,100
+Pokemon = WHISCASH,100
+Pokemon = MILOTIC,100
+#-------------------------------
+[VR_CINTIA,Cintia,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = GARCHOMP,100
+    Item = GARCHOMPITE
+Pokemon = SPIRITOMB,100
+Pokemon = ROSERADE,100
+Pokemon = TOGEKISS,100
+Pokemon = LUCARIO,100
+Pokemon = MILOTIC,100
+#-------------------------------
+[VR_HILBERT,Hilbert,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = EXCADRILL,100
+    Item = EXCADRITE
+Pokemon = SAMUROTT,100
+Pokemon = MIGHTYENA,100
+Pokemon = ZOROARK,100
+Pokemon = GALVANTULA,100
+Pokemon = MANDIBUZZ,100
+#-------------------------------
+[VR_HILDA,Hilda,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = EMBOAR,100
+    Item = EMBOARITE
+Pokemon = KROOKODILE,100
+Pokemon = REUNICLUS,100
+Pokemon = MIENSHAO,100
+Pokemon = COFAGRIGUS,100
+Pokemon = EELEKTROSS,100
+#-------------------------------
+[VR_N,N,1]
+LoseText = Datos de combate superados.
+Pokemon = ZOROARK,100
+Pokemon = CARRACOSTA,100
+Pokemon = VANILLUXE,100
+Pokemon = ARCHEOPS,100
+Pokemon = KLINKLANG,100
+Pokemon = ZEKROM,100
+#-------------------------------
+[VR_MIRTO,Mirto,1]
+LoseText = Datos de combate superados.
+Pokemon = ACCELGOR,100
+Pokemon = BOUFFALANT,100
+Pokemon = DRUDDIGON,100
+Pokemon = VANILLUXE,100
+Pokemon = ESCAVALIER,100
+Pokemon = VOLCARONA,100
+#-------------------------------
+[VR_IRIS,Iris,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = AGGRON,100
+    Item = AGGRONITE
+Pokemon = HYDREIGON,100
+Pokemon = DRUDDIGON,100
+Pokemon = ARCHEOPS,100
+Pokemon = LAPRAS,100
+Pokemon = HAXORUS,100
+#-------------------------------
+[VR_NATE,Nate,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = GOLURK,100
+    Item = GOLURKITE
+Pokemon = BRAVIARY,100
+Pokemon = HAXORUS,100
+Pokemon = BISHARP,100
+Pokemon = ZEBSTRIKA,100
+Pokemon = GIGALITH,100
+#-------------------------------
+[VR_ROSA,Rosa,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = CHANDELURE,100
+    Item = CHANDELURITE
+Pokemon = SERPERIOR,100
+Pokemon = SAWSBUCK,100
+Pokemon = MUSHARNA,100
+Pokemon = GOTHITELLE,100
+Pokemon = CINCCINO,100
+#-------------------------------
+[VR_GIOVANNI,Giovanni,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = KANGASKHAN,100
+    Item = KANGASKHANITE
+Pokemon = NIDOKING,100
+Pokemon = NIDOQUEEN,100
+Pokemon = RHYPERIOR,100
+Pokemon = DUGTRIO,100
+Pokemon = PERSIAN,100
+#-------------------------------
+[VR_OAK,Oak,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = VENUSAUR,100
+    Item = VENUSAURITE
+Pokemon = TAUROS,100
+Pokemon = EXEGGUTOR,100
+Pokemon = ARCANINE,100
+Pokemon = GYARADOS,100
+Pokemon = DRAGONITE,100
+#-------------------------------
+[VR_ROJO,Rojo,1]
+LoseText = Datos de combate superados.
+Items = MEGARING
+Pokemon = CHARIZARD,100
+    Item = CHARIZARDITEX
+Pokemon = PIKACHU,100
+Pokemon = LAPRAS,100
+Pokemon = SNORLAX,100
+Pokemon = VENUSAUR,100
+Pokemon = BLASTOISE,100

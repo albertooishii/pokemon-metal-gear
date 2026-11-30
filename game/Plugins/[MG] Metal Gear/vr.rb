@@ -10,8 +10,12 @@
 # de los legendarios de la isla Akun a elegir entre las que falten (MGGuarida.reward). Ganadas las cuatro, la torre queda superada.
 # Los combates, los entrenadores VR_* de tools/pbs.rb (VR_FLOORS, en su orden; sus niveles, VR_LEVELS). El ultimo, Rojo, en su cima
 # (summit: la sala se convierte en ella).
+# La vuelta dificil (el autor), superadas las cuatro ligas: como la Torre Batalla, los 20 seguidos, con copias del equipo a nivel 100 (el
+# tuyo no cambia ni gana experiencia), sin la mochila y curado entre combates; los rivales, a nivel 100 (su version 1 de trainers.txt).
+# Perder: GAME OVER y vuelta al primero. Cada combate guarda su marca aparte (hbest).
 #===============================================================================
 module MGVR
+  HARD_LEVEL = 100
   LEAGUE = 5                                                            # (combates por liga)
   LEAGUES = ["Kanto y Johto", "Hoenn y Sinnoh", "Teselia", "Los maestros"]
   LOBBY, ROOM = 150, 151                                                # (tools/vr.rb)
@@ -46,6 +50,8 @@ module MGVR
     st = ($PokemonGlobal.mg_vr ||= { floor: 0, best: {}, cleared: false })
     st[:floor] = 0 if st[:floor] >= floors.length
     st[:won] ||= []                                                     # (las ligas ganadas)
+    st[:hfloor] = 0 if !st[:hfloor] || st[:hfloor] >= floors.length     # (la vuelta dificil: su combate y sus marcas)
+    st[:hbest] ||= {}
     st
   end
   def score(turns, fainted) = turns + 3 * fainted
@@ -141,12 +147,13 @@ module MGVR
     loop do
       menu = [[:go, _INTL("Liga {1}: {2} (combate {3})", league + 1, LEAGUES[league], (state[:floor] % LEAGUE) + 1)]]
       menu << [:other, _INTL("Otra liga")] if open_leagues.length > 1 && state[:floor] % LEAGUE == 0   # (a mitad de una, no)
-      menu << [:hard, _INTL("VR difícil")]
+      menu << (state[:cleared] ? [:hard_go, _INTL("VR difícil (combate {1})", state[:hfloor] + 1)] : [:hard, _INTL("VR difícil")])
       menu << [:shop, _INTL("Cambiar placas")] if state[:cleared]
       menu += [[:rules, _INTL("Las reglas")], [:none, _INTL("Nada")]]
-      case menu[pbMessage(_INTL("Otacon: ¿Qué quieres hacer?"), menu.map(&:last), menu.length)][0]
-      when :go
+      case (c = menu[pbMessage(_INTL("Otacon: ¿Qué quieres hacer?"), menu.map(&:last), menu.length)][0])
+      when :go, :hard_go
         return pbMessage(_INTL("Otacon: Necesitas al menos un Pokémon, Snake.")) if team.empty?
+        state[:hard] = c == :hard_go
         state[:open] = true; pbSEPlay("Anim/PRSFX- Teleport", 60) rescue nil
         return pbMessage(_INTL("Otacon: He encendido la plataforma a la sala. ¡Suerte, Snake!"))
       when :other
@@ -154,13 +161,13 @@ module MGVR
         c = pbMessage(_INTL("Otacon: ¿Qué liga?"), ls.map { |l| _INTL("Liga {1}: {2}", l + 1, LEAGUES[l]) } + [_INTL("Nada")], ls.length + 1)
         state[:floor] = ls[c] * LEAGUE if c < ls.length
       when :hard
-        pbMessage(state[:cleared] ? _INTL("Otacon: La vuelta difícil aún no está lista. ¡Pronto!") :
-                                    _INTL("Otacon: Primero tienes que superar las cuatro ligas."))
+        pbMessage(_INTL("Otacon: Primero tienes que superar las cuatro ligas."))
       when :shop then shop
       when :rules
         pbMessage(_INTL("Otacon: Son ligas de cinco combates, con el campeón al final. Luchas con tu equipo tal cual y puedes usar la mochila."))
         pbMessage(_INTL("Otacon: Entre combates tu equipo no se recupera: antes de cada uno te dejo abrir la mochila. Si caes, la liga vuelve a empezar."))
         pbMessage(_INTL("Otacon: Gana una liga y entrarás en el Salón de la Fama. Y tengo algo para ti cada vez: las ofrendas de la isla Akun."))
+        pbMessage(_INTL("Otacon: Y la vuelta difícil, cuando superes las cuatro: los veinte seguidos, todos a nivel {1}, sin la mochila. Entre combates, tu equipo se recupera.", HARD_LEVEL)) if state[:cleared]
       else return
       end
     end
@@ -195,6 +202,7 @@ module MGVR
   def arena
     $game_self_switches[[ROOM, ARENA, "A"]] = false; $game_map.need_refresh = true
     return (MGMissingno.encounter; back_to_lobby) if MGMissingno.here?  # (el sujeto 000, en vez de los combates: missingno.rb)
+    return hard_arena if state[:hard]
     loop do
       i = state[:floor]
       descend(i)
@@ -210,6 +218,27 @@ module MGVR
       state[:floor] = i + 1
       return back_to_lobby if !between(i + 1)
     end
+  end
+  def hard_arena                                                       # la vuelta dificil: los 20 seguidos
+    @hard = true
+    loop do
+      i = state[:hfloor]
+      descend(i)
+      MGIntro.location(_INTL("VR DIFÍCIL {1}", format("%02d", i + 1)), nil, 1.5)
+      won, turns, fainted = floors[i][0] == :VR_ROJO ? summit(i) : battle(i)
+      return lose if !won
+      record(i, turns, fainted)
+      ascend
+      if i + 1 >= floors.length
+        state[:hfloor] = 0; state[:hard_cleared] = true
+        pbMessage(_INTL("Otacon: ¡No me lo puedo creer, Snake! Has superado la vuelta difícil: los veinte seguidos, a nivel {1}.", HARD_LEVEL))
+        return back_to_lobby
+      end
+      state[:hfloor] = i + 1
+      return back_to_lobby if !pbConfirmMessage(_INTL("¿Sigues a la VR DIFÍCIL {1}?", format("%02d", i + 2)))
+    end
+  ensure
+    @hard = false
   end
   def between(n)                                                       # (antes del siguiente combate: la mochila o volver a la recepcion)
     loop do
@@ -315,18 +344,20 @@ module MGVR
   end
 
   def record(i, turns, fainted)
-    best = state[:best][floors[i][0]]                                   # (las marcas, por entrenador: no cambian al anadir pisos)
+    marks = @hard ? state[:hbest] : state[:best]                        # (las marcas, por entrenador: no cambian al anadir pisos)
+    best = marks[floors[i][0]]
     new_best = best.nil? || score(turns, fainted) < score(*best)
-    state[:best][floors[i][0]] = [turns, fainted] if new_best
-    pbMessage(_INTL("Combate {1} de la liga {2} superado: {3} turnos, {4}. Rango {5}.{6}", (i % LEAGUE) + 1, league(i) + 1, turns, fallen(fainted),
-                    rank(turns, fainted), new_best ? _INTL(" ¡Nueva marca!") : ""))
+    marks[floors[i][0]] = [turns, fainted] if new_best
+    what = @hard ? _INTL("VR DIFÍCIL {1} superada", format("%02d", i + 1)) : _INTL("Combate {1} de la liga {2} superado", (i % LEAGUE) + 1, league(i) + 1)
+    pbMessage(_INTL("{1}: {2} turnos, {3}. Rango {4}.{5}", what, turns, fallen(fainted), rank(turns, fainted), new_best ? _INTL(" ¡Nueva marca!") : ""))
     MGTags.earn(tags(i)); pbSEPlay("MGS item equip")
     pbMessage(tags(i) == 1 ? _INTL("Has conseguido 1 placa. Placas: {1}.", MGTags.count) : _INTL("Has conseguido {1} placas. Placas: {2}.", tags(i), MGTags.count))
   end
 
   def lose
-    state[:floor] = league * LEAGUE                                     # (la liga, desde el principio; el equipo, curado: era una simulacion)
-    $player.heal_party
+    if @hard then state[:hfloor] = 0                                    # (la vuelta dificil, desde el primero: era con copias)
+    else state[:floor] = league * LEAGUE; $player.heal_party            # (la liga, desde el principio; el equipo, curado: era una simulacion)
+    end
     if !MGGameOver.show
       $scene = pbCallTitle                                              # (SALIR: a la pantalla de titulo, como en cualquier derrota)
       return
@@ -336,7 +367,8 @@ module MGVR
     back_to_lobby
   end
 
-  def battle(i)                                                        # (con el equipo tal cual: gana experiencia y dinero, con la mochila)
+  def battle(i)                                                        # (con el equipo tal cual: gana experiencia y dinero, con la mochila; en
+    return hard_battle(i) if @hard                                      #   la vuelta dificil, con copias)
     alive = team.reject(&:fainted?).length
     setBattleRule("canLose")
     @fighting = true; @last_turns = 0
@@ -344,6 +376,17 @@ module MGVR
     [won, @last_turns, alive - team.reject(&:fainted?).length]
   ensure
     @fighting = false
+  end
+  def hard_battle(i)                                                   # (copias del equipo a nivel 100, curadas; sin mochila ni experiencia; el
+    keep = $player.party                                                #   rival, su version a nivel 100)
+    copies = team.map { |pk| c = Marshal.load(Marshal.dump(pk)); c.level = HARD_LEVEL; c.calc_stats; c.heal; c }
+    $player.party = copies
+    %w[canLose noBag noExp noMoney].each { |r| setBattleRule(r) }
+    @fighting = true; @last_turns = 0
+    won = TrainerBattle.start(*floors[i][0, 2], 1)
+    [won, @last_turns, copies.count(&:fainted?)]
+  ensure
+    @fighting = false; $player.party = keep if keep
   end
 
   def show_records
@@ -354,6 +397,13 @@ module MGVR
     end
     lines.each_slice(LEAGUE) { |s| pbMessage(s.join("\n")) }
     pbMessage(_INTL("Todas las ligas, superadas.")) if state[:cleared]
+    return if state[:hbest].empty?
+    lines = floors.each_index.map do |i|
+      b = state[:hbest][floors[i][0]]
+      b ? _INTL("Difícil {1}: {2} turnos, {3} (rango {4})", format("%02d", i + 1), b[0], fallen(b[1]), rank(*b)) : _INTL("Difícil {1}: ---", format("%02d", i + 1))
+    end
+    lines.each_slice(LEAGUE) { |s| pbMessage(s.join("\n")) }
+    pbMessage(_INTL("Vuelta difícil, superada.")) if state[:hard_cleared]
   end
 end
 

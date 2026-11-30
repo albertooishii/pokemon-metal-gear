@@ -1175,6 +1175,10 @@ vr = VR_FLOORS.each_with_index.map do |(type, name, stone, team), f|   # (el que
   "[#{type},#{name}]\nLoseText = Datos de combate superados.\n" + (stone ? "Items = MEGARING\n" : "") +
     team.each_with_index.map { |sp, k| "Pokemon = #{sp},#{VR_LEVELS[f] + (k.zero? ? 2 : 0)}\n" + (k.zero? && stone ? "    Item = #{stone}\n" : "") }.join
 end.join("#-------------------------------\n")
+vr += "#-------------------------------\n" + VR_FLOORS.map do |type, name, stone, team|   # la vuelta dificil (el autor): los 20 seguidos, a
+  "[#{type},#{name},1]\nLoseText = Datos de combate superados.\n" + (stone ? "Items = MEGARING\n" : "") +   #   nivel 100 (version 1)
+    team.each_with_index.map { |sp, k| "Pokemon = #{sp},100\n" + (k.zero? && stone ? "    Item = #{stone}\n" : "") }.join
+end.join("#-------------------------------\n")
 wr("trainers.txt", add(File.read("#{P}/trainers.txt", encoding: "UTF-8"), vr))
 
 # los salvajes por etapas de la historia (el autor; docs/diseno_pendiente.md, seccion 3; MGWild.stage, salvajes.rb): la etapa = los jefes
