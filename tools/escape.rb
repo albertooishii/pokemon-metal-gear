@@ -50,7 +50,6 @@ def escape_tunel_events
   end
   ev[6] = event(6, "Escena: aparcamiento", 0, 0, [
     page(trigger: 3, list: cmds {
-      script "pbBGMPlay('Huida')"                                     # (los mapas de la huida, sin musica propia: el autor; la suya, desde aqui)
       script "MGEscape.place($game_map.events[5], #{t["lanes"][0]}, #{jy}, 2)"   # (el jeep, ya en el carril por el que saldra)
       script "MGEscape.walk([$game_player, [:right] * 8], speed: 3, follow: true, trail: true)"   # (llegan, el acompanante detras)
       if_else("!$game_switches[#{SW_SUBMIT}]", proc {
@@ -255,7 +254,7 @@ def escape_salida_events
   ev
 end
 
-build_blocks_map(json: "work/blocks/escape_tunel_blocks.json", tileset_id: 75, map_id: ESCAPE_TUNEL, name: "Escape Tunnel", bgm: nil,
+build_blocks_map(json: "work/blocks/escape_tunel_blocks.json", tileset_id: 75, map_id: ESCAPE_TUNEL, name: "Escape Tunnel", bgm: "Huida",
                  events: escape_tunel_events, switches: {
                    SW_ESCAPE_DONE => "Escape: túnel completado"
                  })

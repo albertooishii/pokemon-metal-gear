@@ -612,7 +612,7 @@ module MGEscape
       place(him, la[0] + ((lb[0] - la[0]) * k * 0.6), la[1] + ((lb[1] - la[1]) * k * 0.6) - (0.5 * Math.sin(k * Math::PI)), 6)
     end
     pbSEPlay("Rock Smash", 100); pbSEPlay("Battle damage super", 90); $game_screen.start_shake(6, 20, 12); MGRumble.pulse(500)
-    pbBGMFade(1.5)                                                     # (con el choque se acaba la musica de la huida: la salida no tiene)
+    pbBGMFade(1.5)                                                     # (con el choque se acaba la musica de la huida, la del tunel: la salida no tiene)
     MGCrashSite.on; 5.times { @sparks << [b[0] + ((rand - 0.5) * 3), b[1] - rand, 0.25] }
     MGJeep.clear(him)                                                  # (Liquid, dentro mientras da vueltas)
     lm = [la[0] + ((lb[0] - la[0]) * 0.6), la[1] + ((lb[1] - la[1]) * 0.6)]; bounce = 0
