@@ -123,10 +123,10 @@ def curb(F, v, surf):                                                  # el bord
     K, Hf = v["kerb"]                                                   #   hormigon), arriba y a los lados (por delante, el agua rebosa): su tapa con
     ftop = int(np.nonzero(F.face_mask[:, CX * A + A // 2])[0].min())   #   luz, con sus juntas, y, en el de arriba, su cara en sombra, que mira hacia
     ext = surf.copy(); r0 = ftop - 2 * A; ext[r0:] |= surf[r0][None, :]   # abajo; en los de los lados, su canto de dentro en sombra
-    kerb = surf & (ndimage.distance_transform_edt(ext) <= K)
+    kerb = surf & (ndimage.distance_transform_edt(ext) <= K); kerb[ftop:] = False   # (hasta el borde de delante, donde empieza la cara)
     kface = np.zeros_like(kerb)
     for k in range(1, Hf + 1): kface |= np.roll(kerb, k, 0)
-    kface &= surf & ~kerb
+    kface &= surf & ~kerb; kface[ftop:] = False
     e = [np.array(hexc(c), float) for c in v["edge"]]
     G = F.G; nz = ndimage.gaussian_filter(np.random.default_rng(15).random(G.shape[:2]), 1.2)
     G[kerb] = np.where((nz > np.percentile(nz[kerb], 70))[..., None], e[4] * 0.9 + e[3] * 0.1, e[3])[kerb].astype(np.uint8)
@@ -142,6 +142,20 @@ def curb(F, v, surf):                                                  # el bord
     G[yy_[j], xx_[j]] = e[1].astype(np.uint8)
     jy = ((yy_ % (2 * A)) == 0) & ~kface[yy_, xx_] & (np.abs(xx_ - CX * A) > (RW // 2 - 1) * A)
     G[yy_[jy], xx_[jy]] = e[1].astype(np.uint8)
+    lo = np.nonzero(kerb.any(1))[0].max()                               # el final de los de los lados, en 3/4 (el autor): su tapa acaba redondeada y,
+    for x0, x1 in ((0, CX * A), (CX * A, G.shape[1])):                  #   debajo, su cara en sombra que mira hacia abajo, como la del de arriba
+        m = kerb.copy(); m[:, :x0] = False; m[:, x1:] = False
+        cols = np.nonzero(m[lo - Hf - 2:lo + 1].any(0))[0]
+        if not len(cols): continue
+        c0, c1 = cols.min(), cols.max()
+        for k, y in enumerate(range(lo - Hf + 1, lo + 1)):             # (la cara: de la luz a la sombra; al pie, la raya mojada)
+            t = k / max(1, Hf - 1); G[y, c0:c1 + 1] = (e[2] * (1 - t) + e[1] * t).astype(np.uint8)
+            kface[y, c0:c1 + 1] = True; kerb[y, c0:c1 + 1] = False
+        G[lo, c0:c1 + 1] = e[0].astype(np.uint8)
+        yc = lo - Hf                                                    # (la tapa, con sus esquinas de abajo redondeadas y su canto con luz)
+        G[yc, c0 + 1:c1] = (e[4] * 0.9 + e[3] * 0.1).astype(np.uint8)
+        G[yc, c0] = G[yc, c1] = e[2].astype(np.uint8)
+        G[yc + 1:lo + 1, c0] = G[yc + 1:lo + 1, c1] = e[1].astype(np.uint8)
     return kerb, kface
 
 
@@ -184,7 +198,7 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
     F.blocked |= POOL | FALL
     F.join = {sea: [fall]}
     o = np.array(F.obj); yl = (Y0 + RH - 1) * A                         # (por el borde de delante, el agua pasa por encima del canto: sin la roca
-    lip = ~wet[yl:yl + A, X0 * A:(X0 + RW) * A] & ~kerb[yl:yl + A, X0 * A:(X0 + RW) * A]   # que la orilla pone en la ultima fila, se ve la
+    lip = ~wet[yl:yl + A, X0 * A:(X0 + RW) * A] & ~(kerb | kface)[yl:yl + A, X0 * A:(X0 + RW) * A]   # que la orilla pone en la ultima fila, se ve la
     o[yl:yl + A, X0 * A:(X0 + RW) * A][lip] = 0                         #   cascada que empieza; el final del bordillo de los lados, si)
     fx0, fx1 = min(v["fall"]) * A, (max(v["fall"]) + 1) * A             # (y la de detras pasa por delante del bordillo de arriba: en esas casillas,
     ky = slice((Y0 - 1) * A, Y0 * A)                                    #   el suelo es el bordillo, no el agua; lo que moja, del agua de la poza)
@@ -197,8 +211,10 @@ def pool(F, v, glow_ok, yy, xx):                                      # la poza 
     y0 = (Y0 + RH + 3) * A                                              # (la caida de delante, que se pierde en la oscuridad del vacio, a escalones)
     for k, al in enumerate((60, 110, 160, 200, 230)):
         F.R(X0 * A, y0 + k * 6, (X0 + RW) * A, y0 + (k + 1) * 6 if k < 4 else F.AH, (*hexc("#070a1c"), al))
-    side = F.face_mask & ((xx < X0 * A + 8) | (xx >= (X0 + RW) * A - 8))   # (a los lados de la cascada grande, nada de la cara de la losa: el
-    F.G[side] = hexc("#070a1c")                                         #   bordillo acaba donde empieza la cascada: el autor)
+    ftop = int(np.nonzero(F.face_mask[:, CX * A + A // 2])[0].min())
+    side = (F.face_mask | (yy >= ftop)) & ((xx < X0 * A + 8) | (xx >= (X0 + RW) * A - 8)) & ~kerb & ~kface   # (a los lados de la cascada grande,
+    F.G[side] = hexc("#070a1c")                                         #   bordillo acaba donde empieza la cascada: el autor; en la fila del borde,
+    o = np.array(F.obj); o[side & (yy < (Y0 + RH) * A)] = (*hexc("#070a1c"), 255); F.obj.paste(Image.fromarray(o))   # tapando el agua de debajo)
     def lay(name, cells, join=()):                                     # (para la vista previa: su primer fotograma, como el autotile de RMXP)
         fr = np.array(Image.open(OUT + name + ".png").convert("RGBA"))[::2, ::2][:, :48]
         cs = {(x + 1, y + 1) for x, y in cells | set(join)}              # (fuera del mapa sigue, como en el juego: blocks_map.rb)
