@@ -187,9 +187,10 @@ module MGVR
     descend_sprite(e)
   end
   def descend_sprite(e)
-    MGCam.look(MARK[0], MARK[1] - 4, 0.6)                               # (la camara, a Snake y al rival a la vez: la bajada se ve)
+    op = e.opacity; e.opacity = 0                                       # (oculto mientras va la camara: si no, se le veia un momento en la
+    MGCam.look(MARK[0], MARK[1] - 4, 0.6)                               #   plataforma antes de bajar; la camara, a Snake y al rival a la vez)
     h = e.screen_y + 32
-    e.y_offset = -h
+    e.y_offset = -h; e.opacity = op
     pbSEPlay("Anim/PRSFX- Teleport", 70) rescue nil
     MGLab.tween(1.1) { |k| e.y_offset = -(h * (1 - k) ** 2).round }
     e.y_offset = 0; $game_screen.start_flash(Color.new(200, 245, 255, 120), 8); MGLab.pause(0.3)
