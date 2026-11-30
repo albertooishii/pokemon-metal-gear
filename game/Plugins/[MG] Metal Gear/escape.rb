@@ -612,6 +612,7 @@ module MGEscape
       place(him, la[0] + ((lb[0] - la[0]) * k * 0.6), la[1] + ((lb[1] - la[1]) * k * 0.6) - (0.5 * Math.sin(k * Math::PI)), 6)
     end
     pbSEPlay("Rock Smash", 100); pbSEPlay("Battle damage super", 90); $game_screen.start_shake(6, 20, 12); MGRumble.pulse(500)
+    pbBGMFade(1.5)                                                     # (con el choque se acaba la musica de la huida: la salida no tiene)
     MGCrashSite.on; 5.times { @sparks << [b[0] + ((rand - 0.5) * 3), b[1] - rand, 0.25] }
     MGJeep.clear(him)                                                  # (Liquid, dentro mientras da vueltas)
     lm = [la[0] + ((lb[0] - la[0]) * 0.6), la[1] + ((lb[1] - la[1]) * 0.6)]; bounce = 0
@@ -649,10 +650,11 @@ end
 
 # al bajar por el sendero de la salida, tras la llamada de Naomi, Snake recuerda sus palabras (MGS1, el epilogo del guion en castellano,
 # resumido): encima de Snake, en letra pequena y sin parar (MGPop, como lo que dice el acompanante en la huida), cada frase al llegar a su
-# fila y al acabar la anterior, en trozos cortos. La escena del trineo espera a que acaben (done?, tools/escape.rb)
+# fila (la primera, nada mas colgar: Snake dice para si que sus palabras le resuenan) y al acabar la anterior, en trozos cortos; si se llega antes a la llanura, sigue mientras van al trineo y suben, y el fundido a blanco
+# espera a que acabe (done?, tools/escape.rb)
 module MGNaomiMemory
   MAP, SW_FOXDIE, SW_CLEARED = 133, 266, 264
-  LINES = [[12, ["Toda persona nace con el destino escrito", "en su propio código genético...", "Pero la vida no es tan solo eso."]],
+  LINES = [[11, ["Toda persona nace con el destino escrito", "en su propio código genético...", "Pero la vida no es tan solo eso."]],
            [15, ["Quería saber quién era y de dónde venía.", "Pensé que mi ADN me lo diría...", "Pero me equivoqué."]],
            [18, ["Lo máximo que podemos decir del ADN", "es que gobierna el potencial de una persona...", "el posible destino."]],
            [21, ["Los humanos pueden elegir", "el tipo de vida que desean vivir."]],
@@ -666,21 +668,20 @@ module MGNaomiMemory
   def secs(t) = 1.6 + (t.length * 0.06)                                # (lo que tarda en leerse)
   def update
     return @k = nil if $game_map&.map_id != MAP || !$game_switches[SW_FOXDIE] || $game_switches[SW_CLEARED]
-    return if pbMapInterpreterRunning?                                 # (no en la llamada)
     @k ||= LINES.count { |row, _| row < $game_player.y }               # (al cargar a medio sendero: lo de antes, ya recordado)
     @queue ||= []
     return if (@until || 0) > System.uptime
     (t = @queue.shift; @until = System.uptime + secs(t); return MGPop.say($game_player, t, secs: secs(t), size: SIZE)) if @queue.any?
     return if @k >= LINES.size || $game_player.y < LINES[@k][0]
-    @queue = LINES[@k][1].each_with_index.map { |t, i| i.zero? ? _INTL("Naomi: {1}", _INTL(t)) : _INTL(t) }; @k += 1
+    @queue = LINES[@k][1].map { |t| _INTL(t) }; @k += 1                 # (sin su nombre: lo anuncia Snake al colgar, tools/escape.rb)
   end
   def done? = !!@k && @k >= LINES.size && @queue&.empty? && (@until || 0) <= System.uptime
 end
 
-class Scene_Map
-  alias __mg_naomi_update update unless method_defined?(:__mg_naomi_update) || private_method_defined?(:__mg_naomi_update)
-  def update(*args)
-    __mg_naomi_update(*args)
+class Scene_Map                                                        # (tambien en las esperas de las escenas: sigue con Snake ya en el trineo)
+  alias __mg_naomi_update_spritesets updateSpritesets unless method_defined?(:__mg_naomi_update_spritesets) || private_method_defined?(:__mg_naomi_update_spritesets)
+  def updateSpritesets(*args)
+    __mg_naomi_update_spritesets(*args)
     MGNaomiMemory.update
   end
 end
