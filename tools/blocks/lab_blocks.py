@@ -6,7 +6,7 @@ los interiores (Room de hangar_rooms.py) y los muebles de Blanco/Negro (fr_muebl
   - Al fondo, dos tramos de consolas con monitores, cada uno en forma de "¬" (a su derecha bajan), y entre ellos el bloque del medio; el de la
     derecha llega hasta la pared. A la izquierda de las consolas, las dos taquillas (eventos: Hal se mete en la de la derecha).
   - En medio, una mesa en L invertida (arriba a la derecha) y otra en L (abajo a la izquierda), con ordenadores.
-  - A la izquierda, la salita de cristal: la mesa, el superordenador bajo ella y, abajo, la racion.
+  - A la izquierda, la salita de cristal: las dos maquinas de Otacon (fosiles y formas), el superordenador y, abajo, la racion.
   - El banco largo contra la pared derecha.
   - Salida como en Pokemon (felpudo de dos de ancho), abajo a la izquierda: al pasillo de los muertos.
 Salida en work/blocks/lab_* y work/capturas/lab_original_vs_nuestro.png. Uso: python3 tools/blocks/lab_blocks.py"""
@@ -62,10 +62,13 @@ r.obj.paste((0, 0, 0, 0), (GX0, 10 * A, GX0 + 2 * A, 12 * A + 6))
 for ex in (GX0 - 3, GX0 + 2 * A):                                               # (del alto del cristal)
     R(ex, 10 * A, ex + 3, 12 * A, "#46585f"); R(ex + (2 if ex < GX0 else 0), 10 * A, ex + (3 if ex < GX0 else 1), 12 * A, "#6b7f87")
 r.blocked -= cells(4, 10, 5, 11); r.high -= cells(4, 10, 5, 10)
-# la mesa de la salita (crema, con papeles) y, bajo ella contra la pared, el superordenador: armario largo de servidores, en 3/4 (tapa con
-# rejillas, frente en sombra abajo, pilotos)
-r.desk(1, 2, 3, "none")                                                          # (pegada a la pared: sube sobre su zocalo)
-r.obj.alpha_composite(bw_paper(0), (1 * A + 8, 2 * A + 2)); r.obj.alpha_composite(bw_paper(3), (2 * A + 10, 2 * A + 4))
+# el superordenador de la salita, contra la pared de la izquierda: armario largo de servidores, en 3/4 (tapa con rejillas, frente en sombra
+# abajo, pilotos). Arriba, contra la pared del fondo, donde estaba la mesa (el autor), las dos maquinas de Otacon: la de revivir fosiles y la de
+# cambiar formas (tools/maquinas_lab.py, sus eventos en tools/lab_events.rb)
+MACHINES = {"fosil": 2, "forma": 4}                                            # (su columna de la izquierda; de 2 de ancho, con los pies en
+for name, mx in MACHINES.items():                                               #   la fila 3: se usan desde la 4)
+    r.obj.alpha_composite(Image.open(f"work/blocks/maquina_{name}.png").convert("RGBA"), (mx * A, 4 * A - 48))
+r.block(2, 3, 4, 1)
 SX0, SX1, SY0, SY1 = 1 * A + 1, 3 * A - 2, 5 * A + 2, 10 * A - 2
 fr = r.box3q(SX0, SY0, SX1, SY1, 4 * A - 6, "#4c575d", "#3a444a", "#262e33", "#7d8a91", "#1b2125")
 for yy in range(SY0 + 4, SY0 + 4 * A - 10, 6):                                  # rejillas de la tapa y pilotos

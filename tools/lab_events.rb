@@ -14,7 +14,7 @@ LAB_OTA = 23                                                     # la escena de 
 LAB_CHAIR = 24                                                   # el respaldo de la silla de la derecha, por delante de Otacon sentado
 LAB_PEE = 19                                                     # la mancha de Hal (tools/otacon_mancha.py), en la casilla de debajo de el
 HIDE_SPOTS = [[2, 4], [6, 3], [8, 3], [11, 3], [13, 4], [27, 4], [12, 11], [23, 11], [27, 9], [22, 13], [28, 15], [1, 12]]   # recovecos donde se
-                                                                 #   esconde el Ninja (el primero, el de MGS1: entre la mesa y los servidores)
+                                                                 #   esconde el Ninja (el primero, el de MGS1: entre la mesa, hoy las maquinas, y los servidores)
 LP = JSON.parse(File.read("work/blocks/lab_points.json"))
 LAB_B2_DOOR = JSON.parse(File.read("work/blocks/almacen_b2_points.json"))["doors"]["lab"]   # la puerta del laboratorio en el B2 (x, pie)
 
@@ -28,6 +28,9 @@ def lab_events
   LP["lockers"].each_with_index { |(x, y), k| ev[LOCKERS_EV[k]] = locker_event(LOCKERS_EV[k], x, y) }   # las dos taquillas (Hal, en la de la derecha)
   lab_ninja_scene(ev)
   lab_otacon_vr(ev)
+  { 2 => "MGFossil.use", 3 => "MGFossil.use", 4 => "MGForms.use", 5 => "MGForms.use" }.each_with_index do |(x, call), k|   # las maquinas
+    ev[41 + k] = event(41 + k, call.start_with?("MGFossil") ? "Maquina de fosiles" : "Maquina de formas", x, 4, [page(list: cmds { script call })])   # (de
+  end                                                                                       #   la salita: se usan desde delante, mirando hacia ellas)
   ev
 end
 
@@ -349,6 +352,9 @@ def lab_otacon_scene(ev)
       script "pbReceiveItem(:MEGARING); pbReceiveItem(MGMega.starter_stone)"
       say "Snake: ¿Y por qué me lo da?"
       say "Otacon: Ya se lo he dicho: tengo el deber de destruir a Rex. Y usted va a necesitar toda la ayuda posible."
+      # licencia nuestra: las maquinas de la salita (maquinas.rb; el autor: que Otacon las explique en la historia)
+      say "Otacon: Ah, y en la salita de cristal tengo dos máquinas mías. Una devuelve la vida a un Pokémon a partir de su fósil; la otra le cambia la forma, también a las de otras regiones."
+      say "Otacon: Úselas cuando quiera: funcionan solas."
       say "Otacon: Conozco perfectamente toda esta base. Pregúnteme lo que sea sobre Rex, o sobre este lugar... Y con el camuflaje óptico puedo entrar y salir oculto del arsenal. Si necesita municiones o raciones, dígamelo y yo se las llevaré."
       se "Vs flash"; script ota.(true)                                 # (se pone el camuflaje)
       say "Otacon: Mi frecuencia es 141.12. Hasta luego."
