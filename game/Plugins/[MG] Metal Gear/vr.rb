@@ -73,7 +73,7 @@ module MGVR
   # el laboratorio de Otacon: Snake se tumba en la camilla de la VR (en vertical, a la derecha de Otacon: tools/lab_events.rb) y la onda de
   # neon (morph, como con Rojo) le lleva a la recepcion, ya de pie en su plataforma; al desconectar, la onda le devuelve tumbado a la camilla
   # y se levanta delante de ella
-  LAB, BED, OTACON_EV, BED_EV = 96, [17, 4], 40, 46                     # (la camilla: su casilla de arriba, la de la almohada; su evento)
+  LAB, BED, OTACON_EV, BED_EV = 96, [16, 4], 40, 46                     # (la camilla, de 2x3: su casilla de arriba a la izquierda; su evento)
   def bed
     return pbMessage(_INTL("Una camilla con un casco de realidad virtual. Mejor hablar antes con Otacon.")) if !$game_self_switches[[LAB, OTACON_EV, "A"]]
     return if !pbConfirmMessage(_INTL("¿Te tumbas en la camilla y entras en el simulador?"))
@@ -86,37 +86,35 @@ module MGVR
     return if !pbConfirmMessage(_INTL("¿Desconectar y volver al laboratorio?"))
     state[:open] = false
     at = [$game_player.screen_x, $game_player.screen_y - 24]
-    morph(*at, LAB, BED[0], BED[1] + 2, 8) { lie_down }                 # (de vuelta, tumbado en la camilla; se levanta delante)
+    morph(*at, LAB, BED[0], BED[1] + 3, 8) { lie_down }                 # (de vuelta, tumbado en la camilla; se levanta delante)
     get_up
   end
-  # Snake, tumbado boca arriba en la camilla (como en una cama de Pokemon): de su grafico de ahora, de frente, solo la cabeza, en la
-  # almohada; encima, el visor de la VR en los ojos (el autor: solo el visor; el casco ya no esta en la almohada: camilla_vr_ocupada) y la
-  # manta de la camilla, que le tapa desde los hombros; mientras, Snake (el de verdad) no se ve
-  MANTA = 13                                                            # (la fila de la camilla donde empieza la manta, en px de arte)
+  # Snake, tumbado boca arriba en la camilla: su grafico de ahora, de frente (el de siempre, mirando hacia arriba), entero encima de ella,
+  # con la cabeza en la almohada, y el visor de la VR solo sobre sus ojos (el autor); el casco ya no esta en la almohada
+  # (camilla_vr_ocupada); mientras, Snake (el de verdad) no se ve
+  VISOR = [18, 23, 28, 5]                                               # (sobre sus ojos, en su fotograma de 64x64 px: x, y, ancho, alto)
   def lie_down
     get_up(false)
     e = $game_map.events[BED_EV] or return
     e.character_name = "camilla_vr_ocupada"
-    sx = e.screen_x.round; top = e.screen_y + 8 - 80                    # (la camilla en pantalla: 40x80 px, su pie en su casilla, offset(0,8))
+    sx = e.screen_x; top = e.screen_y - 112                             # (la camilla en pantalla: 72x112 px, con su offset)
     src = RPG::Cache.character($game_player.character_name, 0); fw, fh = src.width / 4, src.height / 4
-    htop = (0...fh).find { |j| (0...fw).any? { |i| src.get_pixel(i, j).alpha > 0 } } || 0   # (lo alto de su cabeza)
-    bed = RPG::Cache.character("camilla_vr_ocupada", 0)
     vp = Spriteset_Map.viewport
-    head = Sprite.new(vp); head.bitmap = src; head.src_rect.set((fw / 2) - 14, htop, 28, (MANTA * 2) - 6)   # (la cabeza, sin los brazos)
-    head.x = sx - 14; head.y = top + 6; head.z = 2000
-    visor = Sprite.new(vp); visor.bitmap = Bitmap.new(18, 6); visor.z = 2001
-    visor.bitmap.fill_rect(0, 0, 18, 6, Color.new(40, 52, 52)); visor.bitmap.fill_rect(2, 2, 14, 2, Color.new(64, 208, 192))
-    visor.bitmap.fill_rect(3, 2, 3, 1, Color.new(170, 248, 236)); visor.bitmap.fill_rect(0, 0, 18, 1, Color.new(84, 98, 96))
-    visor.x = sx - 9; visor.y = head.y + 9
-    cover = Sprite.new(vp); cover.bitmap = bed; cover.src_rect.set(0, MANTA * 2, 40, 80 - (MANTA * 2))
-    cover.x = sx - 20; cover.y = top + (MANTA * 2); cover.z = 2002
-    @lying = [head, visor, cover]; @lying_at = [sx, top + 20]; @lying_bed = e
+    snake = Sprite.new(vp); snake.bitmap = src; snake.src_rect.set(0, 0, fw, fh)   # (de frente, quieto)
+    snake.x = sx - (fw / 2); snake.y = top + 4; snake.z = 2000           # (lo alto de su cabeza, en la almohada)
+    vx, vy, vw, vh = VISOR
+    visor = Sprite.new(vp); visor.bitmap = Bitmap.new(vw, vh); visor.z = 2001
+    b = visor.bitmap
+    b.fill_rect(0, 0, vw, vh, Color.new(40, 52, 52)); b.fill_rect(0, 0, vw, 1, Color.new(84, 98, 96))
+    b.fill_rect(2, 2, vw - 4, 2, Color.new(64, 208, 192)); b.fill_rect(4, 2, 4, 1, Color.new(170, 248, 236))
+    visor.x = snake.x + vx; visor.y = snake.y + vy
+    @lying = [snake, visor]; @lying_at = [sx, top + 40]; @lying_bed = e
     $game_player.transparent = true
     MGLab.pause(0.4)
   end
   def get_up(wait = true)
     MGLab.pause(0.5) if wait && @lying
-    (@lying || []).each { |sp| sp.bitmap.dispose if sp.bitmap && !sp.bitmap.disposed? && sp.bitmap.width == 18; sp.dispose }; @lying = nil
+    (@lying || []).each { |sp| sp.bitmap.dispose if sp.bitmap && !sp.bitmap.disposed? && sp.bitmap.width == VISOR[2]; sp.dispose }; @lying = nil
     @lying_bed.character_name = "camilla_vr" if @lying_bed && !@lying_bed.instance_variable_get(:@erased); @lying_bed = nil
     $game_player.transparent = false
   end

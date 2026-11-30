@@ -135,7 +135,7 @@ loose = [(x, y) for x, y in sorted(WALK - r.high) if (x, y) not in {(MAT[0], 16)
 assert not loose, f"asoma sin prioridad: {loose}"
 r.save("lab", "Shadow Moses Lab")
 json.dump({"exit": [[x, 16] for x in range(MAT[0], MAT[1] + 1)], "lockers": [list(c) for c in LOCKERS], "hal": [8, 5], "ninja": [8, 8],
-           "chair": [26, CY + 2], "otacon_vr": [14, CY + 2], "bed": [17, CY + 2], "items": {"ration": [2, 10], "ammo": [[4, 5], [27, 10], [27, 16]]}}, open(OUT + "lab_points.json", "w"))
+           "chair": [26, CY + 2], "otacon_vr": [14, CY + 2], "bed": [16, CY + 2], "items": {"ration": [2, 10], "ammo": [[4, 5], [27, 10], [27, 16]]}}, open(OUT + "lab_points.json", "w"))
 # vista para el autor: el original al lado del nuestro, a la misma altura
 o = Image.open("work/capturas/lab_original.png").convert("RGB"); m = Image.open(OUT + "lab_preview.png").convert("RGB").resize((W * A * 2, H * A * 2), Image.NEAREST)
 oh = m.height; o = o.resize((int(o.width * oh / o.height), oh))

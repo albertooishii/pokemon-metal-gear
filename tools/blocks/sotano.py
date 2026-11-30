@@ -277,10 +277,10 @@ class Floor:
         R(dx0 - 6, ly1 - 3, dx1 + 6, ly1, "#22282d")
         R(dx0, ly1, dx1, ly1 + 4, "#4e5a5f"); R(dx0, ly1, dx1, ly1 + 1, "#6b777c")   # umbral de acero
 
-    def cot(self, x, y, horizontal=False):                                      # catre de acero en 3/4 (1x2, en vertical): colchon con almohada y manta oliva, larguero
+    def cot(self, x, y, horizontal=False, w=1, h=2):                            # catre de acero en 3/4 (1x2, en vertical): colchon con almohada y manta oliva, larguero
         if horizontal: return self.cot_h(x, y)                                  #   de frente y patas con el hueco en sombra (el de las celdas del B1; se descansa en el)
-        R = self.R
-        X0, X1, Y0, Y1 = x * A, (x + 1) * A, y * A - 3, (y + 2) * A - 2              # (de lado a lado de la casilla: Snake, debajo, no asoma por el borde)
+        R = self.R                                                              #   (w, h: su tamano en casillas; la camilla de la VR, 2x3)
+        X0, X1, Y0, Y1 = x * A, (x + w) * A, y * A - 3, (y + h) * A - 2              # (de lado a lado de la casilla: Snake, debajo, no asoma por el borde)
         R(X0 + 1, Y1 - 1, X1 + 1, Y1 + 3, (8, 12, 22, 95))                      # sombra en el suelo
         R(X0, Y0, X1, Y1 - 8, "#5d666c"); R(X0, Y0, X1, Y0 + 1, "#86909a")      # marco (canto con luz)
         R(X0 + 1, Y0 + 2, X1 - 1, Y1 - 9, "#b9b7a8"); R(X0 + 1, Y0 + 2, X1 - 1, Y0 + 3, "#d3d1c2")   # colchon

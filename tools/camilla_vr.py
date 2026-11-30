@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """La camilla de la VR del laboratorio de Otacon (posjuego: el autor): donde se tumba Snake para entrar en el simulador (MGVR.bed). Es el
-catre de acero de las celdas del B1 (Floor.cot, tools/blocks/sotano.py), en vertical, con la manta turquesa del laboratorio (la B que eligio
+catre de acero de las celdas del B1 (Floor.cot, tools/blocks/sotano.py), en vertical y de 2x3 (Snake, tumbado, cabe entero), con la manta turquesa del laboratorio (la B que eligio
 el autor) y el casco de la VR en la almohada, con su cable hacia las consolas de detras y el visor que late. Va a la derecha de Otacon
-(tools/lab_events.rb). Con Snake tumbado (vr.rb), la camilla sin el casco (camilla_vr_ocupada): el, con el visor, y la manta encima.
+(tools/lab_events.rb). Con Snake tumbado (vr.rb), la camilla sin el casco (camilla_vr_ocupada): el, entero encima, con el visor.
 Salida: work/capturas/camilla_vr.png; --install: Graphics/Characters/camilla_vr.png (charset de 4x4: el visor, latiendo).
 Uso: PYTHONPATH=tools/pilfix python3 tools/camilla_vr.py [--install]"""
 import sys
@@ -18,12 +18,12 @@ TEAL = ["#4a6a68", "#6e908c", "#3a5654", "#42605e", "#3e5a58"]        # (la mant
 
 
 def cot_vr(k=0, helmet=True):                                          # (sin el casco: con Snake tumbado, que lo lleva puesto; el cable, hasta el)
-    F = Floor(3, 4); F.cot(1, 1)
-    a = np.asarray(F.obj).copy()[A - 4:3 * A + 4, A - 2:2 * A + 2]   # (el catre, con su sombra: 20x40 px de arte)
+    F = Floor(4, 5); F.cot(1, 1, w=2, h=3)                            # (de 2x3: Snake, tumbado, cabe entero en ella: el autor)
+    a = np.asarray(F.obj).copy()[A - 4:4 * A + 4, A - 2:3 * A + 2]   # (el catre, con su sombra: 36x56 px de arte)
     hx = lambda c: tuple(int(c.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
     for o, n in zip(OLIVE, TEAL): a[(a[..., :3] == hx(o)).all(2)] = hx(n) + (255,)
     im = Image.fromarray(a); d = ImageDraw.Draw(im)
-    x0, y0 = 5, 3                                                     # (la almohada: su esquina, en el recorte)
+    x0, y0 = 13, 3                                                    # (el casco, en medio de la almohada: su esquina, en el recorte)
     d.line((x0 + 5, y0 + 1, x0 + 5, 0), fill=C["dark"]); d.line((x0 + 6, y0 + 1, x0 + 6, 0), fill=C["teal_d"])   # (el cable, a las consolas)
     if not helmet: return im
     d.rectangle((x0, y0 + 1, x0 + 9, y0 + 7), fill=C["dark"])         # el casco: la carcasa, el visor que brilla y su canto con luz
