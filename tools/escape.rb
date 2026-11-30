@@ -217,6 +217,7 @@ def escape_salida_events
         say "Snake: Creo que es hora de buscar un nuevo rumbo. Otro objetivo."
         say "Meryl: ¿Lo hallaremos?"
         say "Snake: Lo hallaremos. Sé que lo haremos."
+        script "MGSled.face_each_other(false)"                         # (otra vez hacia delante, al oir a los Sawsbuck)
         script "Pokemon.play_cry(:SAWSBUCK)"; wait 10
         say "Meryl: ¿Y ellos?"
         say "Snake: Sawsbuck. Para los aleutianos son símbolo de vida: con la primavera, su pelaje florece. Pronto llegará."
@@ -245,7 +246,6 @@ def escape_salida_events
         say "Snake: ¿Hal y Dave? Tiene su gracia."
       })
       # y arranca hacia abajo
-      script "MGSled.face_each_other(false)"                           # (otra vez hacia delante)
       script "Pokemon.play_cry(:SAWSBUCK)"; wait 20
       script "MGSled.go; MGCredits.play(!$game_switches[#{SW_SUBMIT}], over: ->(dt) { MGSled.update(dt) })"
       script "$game_player.transparent = false; $game_player.instance_variable_set(:@always_on_top, false)"
