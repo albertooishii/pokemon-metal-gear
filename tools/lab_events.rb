@@ -40,7 +40,7 @@ end
 # pegada a la derecha de la L invertida; Otacon, donde estaba la silla de la izquierda (el autor)
 SW_GAME_CLEARED, SW_OTACON_END = 264, 198                                # (el juego, completado; 198: Snake se rindio en la tortura: el final
 LAB_OTA_VR = 40                                                         #   de Otacon)
-LAB_BED = 46                                                            # (la camilla de la VR, de 2x3: 46 y, en sus otras casillas, 47-51)
+LAB_BED = 46                                                            # (la camilla de la VR, de 2x3: 46 y, en las otras dos de arriba, 47-49)
 def lab_otacon_vr(ev)
   cx, cy = LP["otacon_vr"]                                              # (Otacon, donde estaba la silla de la izquierda: el autor)
   bx, by = LP["bed"]                                                    # (la camilla, en vertical, a la derecha de Otacon: el autor)
@@ -80,9 +80,11 @@ def lab_otacon_vr(ev)
   })])
   # la camilla de la VR (tools/camilla_vr.py: el catre del B1, de 2x3, con la manta turquesa y el casco): tras acabar el juego; su dibujo,
   # en la casilla de abajo a la izquierda, centrado entre las dos; Snake se tumba y entra al simulador (MGVR.bed, vr.rb)
-  ev[LAB_BED] = event(LAB_BED, "Camilla offset(16,0)", bx, by + 2, [page, page(graphic: "camilla_vr", step_anime: true, through: false, switch: SW_GAME_CLEARED,
+  # (bloquea sus dos filas de arriba; la de abajo, la de sus pies, se pisa con Snake delante, tapandola: el autor. Por eso su evento va en
+  # la fila de en medio, con el dibujo 32 px mas abajo: asi Snake, en la de abajo, va por encima)
+  ev[LAB_BED] = event(LAB_BED, "Camilla offset(16,32)", bx, by + 1, [page, page(graphic: "camilla_vr", step_anime: true, through: false, switch: SW_GAME_CLEARED,
                       list: cmds { script "MGVR.bed" })])
-  [[1, 2], [0, 0], [1, 0], [0, 1], [1, 1]].each_with_index do |(dx, dy), k|   # (sus otras casillas: tambien se usa desde ellas)
+  [[1, 1], [0, 0], [1, 0]].each_with_index do |(dx, dy), k|             # (sus otras casillas bloqueadas: tambien se usa desde ellas)
     ev[LAB_BED + 1 + k] = event(LAB_BED + 1 + k, "Camilla", bx + dx, by + dy, [page, page(graphic: "door_block", switch: SW_GAME_CLEARED, through: false,   # (sin dibujo no
                                                                                           list: cmds { script "MGVR.bed" })])   #   bloquearian)
   end
