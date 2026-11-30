@@ -79,7 +79,7 @@ def lab_otacon_vr(ev)
   })])
   # la camilla de la VR (tools/camilla_vr.py: el catre del B1, de 2x3, con la manta turquesa y el casco): tras acabar el juego; su dibujo,
   # en la casilla de abajo a la izquierda, centrado entre las dos; Snake se tumba y entra al simulador (MGVR.bed, vr.rb)
-  ev[LAB_BED] = event(LAB_BED, "Camilla offset(16,8)", bx, by + 2, [page, page(graphic: "camilla_vr", step_anime: true, through: false, switch: SW_GAME_CLEARED,
+  ev[LAB_BED] = event(LAB_BED, "Camilla offset(16,0)", bx, by + 2, [page, page(graphic: "camilla_vr", step_anime: true, through: false, switch: SW_GAME_CLEARED,
                       list: cmds { script "MGVR.bed" })])
   [[1, 2], [0, 0], [1, 0], [0, 1], [1, 1]].each_with_index do |(dx, dy), k|   # (sus otras casillas: tambien se usa desde ellas)
     ev[LAB_BED + 1 + k] = event(LAB_BED + 1 + k, "Camilla", bx + dx, by + dy, [page, page(switch: SW_GAME_CLEARED, through: false, list: cmds { script "MGVR.bed" })])
