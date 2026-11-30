@@ -654,14 +654,10 @@ end
 # espera a que acabe (done?, tools/escape.rb)
 module MGNaomiMemory
   MAP, SW_FOXDIE, SW_CLEARED = 133, 266, 264
-  LINES = [[11, ["Toda persona nace con el destino escrito", "en su propio código genético...", "Pero la vida no es tan solo eso."]],
-           [15, ["Quería saber quién era y de dónde venía.", "Pensé que mi ADN me lo diría...", "Pero me equivoqué."]],
-           [18, ["Lo máximo que podemos decir del ADN", "es que gobierna el potencial de una persona...", "el posible destino."]],
-           [21, ["Los humanos pueden elegir", "el tipo de vida que desean vivir."]],
-           [24, ["Snake, no importa si estás o no", "en el programa FoxDie.", "Lo importante es que elijas tu propia vida...", "y luego, vivas."]],
-           [27, ["Yo también voy a elegir vivir.", "Hasta hoy buscaba una razón para vivir.", "Ahora voy a limitarme a vivir."]],
-           [30, ["Los genes existen para transmitir", "nuestros sueños al futuro, a través de los hijos.", "Vivir es vincularse al futuro."]],
-           [33, ["Amarse entre sí... enseñarse entre sí.", "Es la única manera de cambiar el mundo.", "Por fin lo descubrí... Gracias, Snake."]]]
+  LINES = [[11, ["Toda persona nace con el destino escrito en sus genes...", "pero la vida no es tan solo eso."]],
+           [18, ["El ADN solo marca lo que podemos llegar a ser.", "Cada uno elige cómo vivir."]],
+           [25, ["No importa si llevas FoxDie, Snake.", "Lo importante es que elijas tu propia vida... y que vivas."]],
+           [32, ["Amarse, enseñarse unos a otros...", "es la única manera de cambiar el mundo.", "Gracias, Snake."]]]
   SIZE = 21                                                            # (letra pequena, como lo que se dice para si)
   module_function
 
