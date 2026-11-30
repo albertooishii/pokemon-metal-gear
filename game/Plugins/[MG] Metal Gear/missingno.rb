@@ -54,8 +54,8 @@ module MGMissingno
   end
 
   ZOOM = 1.6                                                            # (lo mas grande que cabe entero, sobre las fichas: el autor)
-  def white_battle                                                      # (su combate, todo en blanco: tambien la barra de mensajes, con el texto
-    base, shadow = Battle::Scene::MESSAGE_BASE_COLOR.clone, Battle::Scene::MESSAGE_SHADOW_COLOR.clone   #   en oscuro para que se lea; luego,
+  def white_battle                                                      # (su combate, todo en blanco, sin barra de mensajes: el texto, en
+    base, shadow = Battle::Scene::MESSAGE_BASE_COLOR.clone, Battle::Scene::MESSAGE_SHADOW_COLOR.clone   #   oscuro para que se lea; luego,
     Battle::Scene::MESSAGE_BASE_COLOR.set(48, 48, 56); Battle::Scene::MESSAGE_SHADOW_COLOR.set(200, 200, 208)   # como estaba)
     yield
   ensure
@@ -147,13 +147,10 @@ module MGMissingno
   end
 end
 
-class Battle::Scene                                                     # (la barra de mensajes de su combate, blanca y opaca: el fondo "blanco")
-  alias __mg_m000_pbInitSprites pbInitSprites unless method_defined?(:__mg_m000_pbInitSprites)
-  def pbInitSprites
+class Battle::Scene                                                     # (la barra de mensajes de su combate, del todo transparente: se ve el
+  alias __mg_m000_pbInitSprites pbInitSprites unless method_defined?(:__mg_m000_pbInitSprites)   #   fondo blanco y entero el Pokemon de
+  def pbInitSprites                                                     #   Snake; el autor)
     __mg_m000_pbInitSprites
-    mb = @sprites["messageBox"]
-    return if !mb || @battle.backdrop != "blanco"
-    b = Bitmap.new(Graphics.width, 96); b.fill_rect(b.rect, Color.new(255, 255, 255))
-    mb.bitmap = b; mb.opacity = 255
+    @sprites["messageBox"].opacity = 0 if @sprites["messageBox"] && @battle.backdrop == "blanco"
   end
 end
