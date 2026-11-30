@@ -38,8 +38,7 @@ module MGSled
 
   # sube a los que van (charsets) al trineo que esta en la casilla x, y (la de la punta de sus varas); from: los personajes que suben (el
   # jugador y su acompanante), de pie junto a el: sus sprites salen de donde estan y saltan a sus asientos con board
-  # snap: la camara, ya en el trineo (sin ir hasta el: tras un fundido)
-  def mount(x, y, riders, from: nil, snap: false)
+  def mount(x, y, riders, from: nil)
     clear; @x, @y = x.to_f, y.to_f; @t = 0.0; @moving = false; vp = Spriteset_Map.viewport
     sb = RPG::Cache.character("$trineo", 0); @fw, @fh = sb.width / 4, sb.height / 4
     spr = ->(b, rect, ox, oy, z) { Sprite.new(vp).tap { |s| s.bitmap = b; s.src_rect = rect; s.ox, s.oy, s.z = ox, oy, z } }
@@ -56,7 +55,7 @@ module MGSled
     db = RPG::Cache.character("Followers/SAWSBUCK_3", 0); @dw, @dh = db.width / 4, db.height / 4
     @deer = [-DEER_DX, DEER_DX].map { |dx| [spr.(db, Rect.new(0, 0, @dw, @dh), @dw / 2, @dh, Z + 3), dx, shadow.("sombra_suelo", Z - 2)] }
     $game_player.transparent = true
-    @cam0 = [$game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS]; @cam_t0 = System.uptime - (snap ? CAM_PAN : 0)
+    @cam0 = [$game_map.display_x / Game_Map::X_SUBPIXELS, $game_map.display_y / Game_Map::Y_SUBPIXELS]; @cam_t0 = System.uptime
     @trails = []; new_trail; @last = nil
     place
     @riders.each { |r| r[2][:at] = [r[2][:at][0] - @sled.x, r[2][:at][1] - @sled.y] if r[2] }   # (de pie, respecto al trineo)

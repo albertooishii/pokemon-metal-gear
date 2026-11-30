@@ -16,7 +16,7 @@ module MGFade
     @spr
   end
 
-  def fade_out(white: false, secs: OUT, back: IN)                                # bloquea hasta quedar en negro (o en blanco: un recuerdo,
+  def fade_out(white: false, secs: OUT)                                          # bloquea hasta quedar en negro (o en blanco: un recuerdo,
     t0 = System.uptime                                                           #   que tapa tambien el cambio de mapa)
     loop do
       k = [(System.uptime - t0) / secs, 1].min
@@ -25,7 +25,7 @@ module MGFade
       Graphics.update; Input.update; pbUpdateSceneMap
       break if k >= 1
     end
-    @pending = true; @back = back                                               # (back: lo que tarda en volver)
+    @pending = true
   end
 
   def update                                                                     # vuelta de negro, ya en el mapa nuevo
@@ -34,7 +34,7 @@ module MGFade
       return if $game_temp.player_transferring
       @pending = false; @t_in = System.uptime
     end
-    k = [(System.uptime - @t_in) / (@back || IN), 1].min
+    k = [(System.uptime - @t_in) / IN, 1].min
     @spr.opacity = 255 * (1 - k)
     @t_in = nil if k >= 1
   end

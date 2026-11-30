@@ -181,28 +181,21 @@ def escape_salida_events
     ev[13 + i] = event(13 + i, "Sawsbuck", sx + dx, sy + 1, [page(graphic: "Followers/SAWSBUCK_3", dir: 2, step_anime: true), page(switch: SW_GAME_CLEARED)])
   end
   ev[11] = zone_call(11, "Escena: trineo y final",
-    "$game_switches[#{SW_LIQUID_FOXDIE}] && !$game_switches[#{SW_GAME_CLEARED}] && ($game_player.y >= #{PLAIN_Y} || MGNaomiMemory.done?)",   # (al
-    cmds {                                                                     #   acabar el recuerdo de Naomi o, si antes, al pisar la llanura)
-      # (MGS1) al acabar las palabras de Naomi, fundido a blanco y, al volver, ya sentados en el trineo; si llegan antes a la llanura, van
-      # hasta el, se suben y esperan a que acaben
-      if_else("MGNaomiMemory.done? && $game_player.y < #{PLAIN_Y}", proc {
-        script "pbMEFade(1.5); MGFade.fade_out(white: true, secs: 1.5, back: 1.0)"
-        script "MGSled.mount(#{sx}, #{sy}, [$game_player.character_name, $game_map.events[4].character_name], snap: true); [4, 12, 13, 14].each { |i| MGScene.hide(i) }"
-      }, proc {
-        # se ve el trineo y van solos hasta el: cada uno por su lado, Snake de pie junto a el y su acompanante debajo (sin atravesarlo)
-        script "$game_player.turn_down; MGCam.look(#{sx}, #{sy - 1}, 0.9)"; wait 30
-        script "MGCam.back(0.6)"
-        script "x = #{sx} + ($game_player.x <= #{sx} ? -2 : 2); MGScene.path_to($game_player, x, #{sy - 3}); x < #{sx} ? $game_player.turn_right : $game_player.turn_left"
-        script "e = $game_map.events[4]; e.through = false; x = $game_player.x; MGScene.path_to(4, x, #{sy - 2}); x < #{sx} ? e.turn_right : e.turn_left"
-        # suben: cada uno por su lado del trineo, de un salto, a su asiento (salta primero quien va al asiento del otro lado, por encima:
-        # MGSled.board); el recuerdo de Naomi, si aun sigue, acaba; y, como en MGS1, fundido a blanco: ya sentados, ante la extension blanca
-        script "x = $game_player.x; $game_player.turn_generic(x < #{sx} ? 6 : 4); $game_map.events[4].turn_generic(x < #{sx} ? 6 : 4)"
-        script "MGSled.mount(#{sx}, #{sy}, [$game_player.character_name, $game_map.events[4].character_name], from: [$game_player, $game_map.events[4]]); [4, 12, 13, 14].each { |i| MGScene.hide(i) }"
-        script "MGSled.board"
-        wait 20
-        script "pbWait(0.1) until MGNaomiMemory.done?"
-        script "pbMEFade(1.5); MGFade.fade_out(white: true, secs: 1.5, back: 1.0)"
-      })
+    "$game_switches[#{SW_LIQUID_FOXDIE}] && !$game_switches[#{SW_GAME_CLEARED}] && $game_player.y >= #{PLAIN_Y}",   # (al pisar la llanura, tras el
+    cmds {                                                                                                             #   ultimo escalon)
+      # se ve el trineo y van solos hasta el: cada uno por su lado, Snake de pie junto a el y su acompanante debajo (sin atravesarlo)
+      script "$game_player.turn_down; MGCam.look(#{sx}, #{sy - 1}, 0.9)"; wait 30
+      script "MGCam.back(0.6)"
+      script "x = #{sx} + ($game_player.x <= #{sx} ? -2 : 2); MGScene.path_to($game_player, x, #{sy - 3}); x < #{sx} ? $game_player.turn_right : $game_player.turn_left"
+      script "e = $game_map.events[4]; e.through = false; x = $game_player.x; MGScene.path_to(4, x, #{sy - 2}); x < #{sx} ? e.turn_right : e.turn_left"
+      # suben: cada uno por su lado del trineo, de un salto, a su asiento (salta primero quien va al asiento del otro lado, por encima:
+      # MGSled.board); si el recuerdo de Naomi aun sigue, esperan sentados a que acabe (sin fundido: el autor)
+      script "x = $game_player.x; $game_player.turn_generic(x < #{sx} ? 6 : 4); $game_map.events[4].turn_generic(x < #{sx} ? 6 : 4)"
+      script "MGSled.mount(#{sx}, #{sy}, [$game_player.character_name, $game_map.events[4].character_name], from: [$game_player, $game_map.events[4]]); [4, 12, 13, 14].each { |i| MGScene.hide(i) }"
+      script "MGSled.board"
+      wait 20
+      script "pbWait(0.1) until MGNaomiMemory.done?"
+      script "pbMEFade(1.5)"                                           # (Enclosure, que acaba con el recuerdo)
       wait 30
       # (MGS1, el epilogo del guion en castellano, resumido): sentados en el trineo, antes de arrancar, la conversacion de cada final (los caribus, nuestros Sawsbuck de invierno: tiran
       # del trineo); las ultimas palabras de Naomi, que Snake recuerda, ya han salido al bajar (MGNaomiMemory, escape.rb)
