@@ -1559,7 +1559,8 @@ module MGFulton
     return land if @land
     explain if $game_switches[MGEscape::SW_CLEARED] && !$PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?
     give_outfits if $game_switches[MGEscape::SW_CLEARED] && $PokemonGlobal.mg_fulton_told && !$bag.has?(:OUTFITBAG) && !pbMapInterpreterRunning? && !MGCodec.busy?
-    MGAkun.update if $PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?   # (luego, la llamada de la isla Akun: mewtwo.rb)
+    MGAkun.update if $game_switches[MGEscape::SW_CLEARED] && $PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?   # (luego,
+    #   la llamada de la isla Akun: mewtwo.rb; con el juego acabado: al repetir el final, hasta los creditos no, que si no saltaba en la huida)
   end
 
   # la primera vez que se juega tras acabar (al cargar la partida o nada mas pasar los creditos): el Coronel llama y explica el sistema de
