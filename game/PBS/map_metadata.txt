@@ -867,6 +867,13 @@ Name = VR Missions
 Outdoor = false
 ShowArea = false
 Weather = MGColdWind,100                   # (el viento helado y su bruma (el autor); sin el tono del reloj: es la VR)
+BattleBack = cima                          # (su fondo de combate: Gemini, work/gemini/fondo_cima/2 y base_cima/2, el autor)
+#-------------------------------
+[151]   # VR Missions Room (posjuego: la sala de combate de las VR Missions, tools/vr.rb)
+Name = VR Missions
+Outdoor = false
+ShowArea = false
+BattleBack = vr                            # (su fondo de combate: Gemini, work/gemini/fondo_vr/2 y base_vr/1, el autor)
 #-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
