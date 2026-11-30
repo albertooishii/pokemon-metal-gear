@@ -97,10 +97,10 @@ def escape_salida_events
   ev[3] = event(3, "Liquid", lx, ly, [page(through: true), page(switch: SW_LIQUID_FOXDIE)])
   # y, fulminado, tendido boca abajo con la cabeza hacia Snake (su sprite de espaldas, girado: escenas.rb, "girado"; sin dibujo nuevo)
   bx, by = LIQUID_FALL
-  # (tendido ocupa su casilla y la de su derecha: las dos bloquean y, al examinarlo, Snake, para si)
+  # (tendido, girado sobre sus pies, ocupa su casilla y la de su izquierda: las dos bloquean y, al examinarlo, Snake, para si)
   look = cmds { whisper "Snake", "Ya no respira... FoxDie, igual que al Jefe DARPA y a Baker." }
   ev[5] = event(5, "Liquid tendido girado(90) offset(14,-12)", bx, by, [page(through: true), page(graphic: "liquid_sin", dir: 8, switch: SW_LIQUID_FOXDIE, list: look)])
-  ev[15] = event(15, "Liquid tendido", bx + 1, by, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_LIQUID_FOXDIE, list: look)])
+  ev[15] = event(15, "Liquid tendido", bx - 1, by, [page(through: true), page(graphic: "door_block", dir: 2, switch: SW_LIQUID_FOXDIE, list: look)])
   # Acompañante en la cornisa y luego abajo junto al trineo
   ax, ay = s["arrive"]
   ev[4] = event(4, "Acompanante", ax + 1, ay, [
