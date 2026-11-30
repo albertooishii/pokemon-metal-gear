@@ -6937,6 +6937,55 @@ Pocket = 1
 Price = 0
 Flags = MegaStone,Fling_80
 Description = Una megapiedra misteriosa cargada de energía Gigamax. Si la lleva un Pokémon que puede gigamaxizarse, megaevoluciona a su forma Gigamax.
+# las ofrendas de los legendarios de la isla Akun (el autor: premio de la torre VR; MGGuarida, guarida.rb; sus iconos, tools/ofrendas_iconos.py)
+[SILVERWING]
+Name = Ala Plateada
+NamePlural = Alas Plateadas
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Una pluma plateada que brilla como el mar de noche. Dicen que la deja un Pokémon que duerme en lo hondo del océano. Es una ofrenda.
+#-------------------------------
+[RAINBOWWING]
+Name = Ala Arcoíris
+NamePlural = Alas Arcoíris
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Una pluma que cambia de color con la luz, como un arcoíris. Dicen que la deja un Pokémon que vuela sobre las torres antiguas. Es una ofrenda.
+#-------------------------------
+[GSBALL]
+Name = GS Ball
+NamePlural = GS Balls
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Una Poké Ball dorada y plateada que no se puede abrir. Dicen que guarda el tiempo de los bosques. Es una ofrenda.
+#-------------------------------
+[ICEFEATHER]
+Name = Pluma Helada
+NamePlural = Plumas Heladas
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Una pluma fría como el hielo eterno. Dicen que la deja un pájaro que trae la nieve. Es una ofrenda.
+#-------------------------------
+[THUNDERFEATHER]
+Name = Pluma Trueno
+NamePlural = Plumas Trueno
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Una pluma que chisporrotea al tocarla. Dicen que la deja un pájaro que vive entre las tormentas. Es una ofrenda.
+#-------------------------------
+[FLAMEFEATHER]
+Name = Pluma Ígnea
+NamePlural = Plumas Ígneas
+Pocket = 8
+Price = 0
+Flags = KeyItem
+Description = Una pluma que nunca se enfría. Dicen que la deja un pájaro que duerme en los volcanes. Es una ofrenda.
+#-------------------------------
 #-------------------------------
 [KEYCARD1]
 Name = Tarjeta Nv1

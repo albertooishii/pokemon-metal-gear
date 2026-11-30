@@ -35,6 +35,35 @@ module MGGuarida
     go(room, *ARRIVE, 8)
   end
 
+  OFFERINGS = { LUGIA: :SILVERWING, HOOH: :RAINBOWWING, CELEBI: :GSBALL, ARTICUNO: :ICEFEATHER, ZAPDOS: :THUNDERFEATHER, MOLTRES: :FLAMEFEATHER }
+  # (sus ofrendas: el premio de la torre VR; su piedra, junto al portal, tools/grietas.rb; la de Celebi, en su santuario)
+
+  def offer(sp, ev, opens)                                              # la piedra de la ofrenda: sin ella, solo se mira; con ella, se deja y se
+    item = OFFERINGS[sp]                                                #   abre el portal de al lado (su B: la grieta o la puerta de las ruinas)
+    return pbMessage(_INTL("Una piedra antigua con unas marcas grabadas. Arriba tiene un hueco, como si esperara que alguien dejara algo.")) if !$bag.has?(item)
+    return if !pbConfirmMessage(_INTL("Una piedra antigua con un hueco arriba. ¿Dejar ahí tu {1}?", GameData::Item.get(item).name))
+    $bag.remove(item)
+    pbSEPlay("Anim/PRSFX- Teleport", 70); $game_screen.start_flash(Color.new(150, 120, 255, 140), 12)
+    ([ev] + opens).each { |id| $game_self_switches[[$game_map.map_id, id, "B"]] = true }
+    $game_map.need_refresh = true
+    pbMessage(sp == :HOOH ? _INTL("La piedra se ilumina. Desde dentro de las ruinas llega un aire cálido, como si algo despertara.")
+                          : _INTL("La piedra se ilumina y, a su lado, la pared se abre en una grieta."))
+  end
+
+  def shrine(sp, ev)                                                    # el santuario de Celebi: se deja la GS Ball y Snake aparece en su guarida
+    return pbMessage(_INTL("Un santuario pequeño y muy antiguo. Está en silencio.")) if caught?(sp)
+    if !(st[:offered] ||= []).include?(sp)
+      item = OFFERINGS[sp]
+      return pbMessage(_INTL("Un santuario pequeño y muy antiguo. Delante tiene un hueco, como si esperara una ofrenda.")) if !$bag.has?(item)
+      return if !pbConfirmMessage(_INTL("Un santuario pequeño y muy antiguo, con un hueco delante. ¿Dejar ahí tu {1}?", GameData::Item.get(item).name))
+      $bag.remove(item); st[:offered] << sp
+    elsif !pbConfirmMessage(_INTL(ASK[:santuario]))
+      return
+    end
+    st[:legend] = sp; st[:via] = :santuario; st[:origin] = [$game_map.map_id, ev]; st[:back] = [$game_map.map_id, $game_player.x, $game_player.y, 2]
+    go(ROOMS[LEGENDS[sp]], *ARRIVE, 8)
+  end
+
   def use = $game_map.events[LEGEND_EV].character_name == EXIT ? leave : fight   # (el evento 1: el legendario o, despues, la salida)
   def leave
     return if !pbConfirmMessage(_INTL("¿Volver por la grieta?"))

@@ -30,8 +30,10 @@ def bosque_events
   end
   [["ruins_door", :HOOH, :ruinas, 290], ["shrine", :CELEBI, :santuario, 292]].each do |key, sp, via, id0|   # (la puerta de las ruinas, en su
     BOSQUE_PTS[key].each_with_index do |(x, y), i|                  #  muro: a Ho-Oh; el santuario: a Celebi; desde delante; nada, capturado)
-      ev[id0 + i] = event(id0 + i, key == "shrine" ? "Santuario" : "Puerta", x, y, [page, page(switch: SW_CLEARED_GAME,
-                          list: cmds { script "MGGuarida.enter(:#{sp}, #{id0 + i}, :#{via}) if !MGGuarida.caught?(:#{sp})" })])
+      ev[id0 + i] = event(id0 + i, key == "shrine" ? "Santuario" : "Puerta", x, y, key == "shrine" ?   # (el santuario: se deja la GS Ball
+        [page, page(switch: SW_CLEARED_GAME, list: cmds { script "MGGuarida.shrine(:#{sp}, #{id0 + i})" })] :   #  y se entra; las ruinas,
+        [page, page(switch: SW_CLEARED_GAME, self_sw: "B",                                                       #  abiertas por su ofrenda:
+                    list: cmds { script "MGGuarida.enter(:#{sp}, #{id0 + i}, :#{via}) if !MGGuarida.caught?(:#{sp})" })])   # tools/grietas.rb)
     end
   end
   ev.merge!(unit_soldiers(138, BOSQUE_PTS["soldiers"], BOSQUE_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
