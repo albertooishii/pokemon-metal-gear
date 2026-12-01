@@ -23,6 +23,9 @@ class Game_Event
     #                                                                         solo mientras, MGScene.front; si no, andando se le veia sobre los muros)
     return z + 2 if @character_name.start_with?("anderson", "octopus")      # el Jefe DARPA (y sin la mascara: octopus_down), por encima de su catre (sus baldosas, justo por encima
     #                                                                         de su fila: sentado, al levantarse y caido) y debajo de quien esta en la de abajo
+    return z + ((@event.y * Game_Map::REAL_RES_Y - @real_y) * Game_Map::TILE_HEIGHT / Game_Map::REAL_RES_Y).round + 1 if @event.name.end_with?("(pared)")
+    #                                                                         (un Pokemon que sube por una pared, living_pokemon: siempre a la altura de su pie, delante de las
+    #                                                                         filas altas del muro, que tapan a quien pasa por detras, y detras de quien esta delante)
     return 1 if @event.name == "Charco"                                      # en el suelo, bajo los personajes (la mancha de Otacon)
     return 1 if @event.name == "Sombra"                                      # (la sombra de la grua del alto horno, en la cornisa: grua.rb)
     return z + 1 if @event.name == "Grua"                                    # (su caja, por delante de quien pasa por debajo)
