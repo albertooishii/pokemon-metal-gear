@@ -327,9 +327,10 @@ def carpa_events(map, x, y, vial: true)                           # (vial: false
   [[1, 4], [2, 5]].each { |id, ex| ev[id] = event(id, "Salida", ex, 8, [page(trigger: 1, list: cmds { door_exit map, x, y + 1, 2 })]) }   # (desde el felpudo, abajo)
   [[3, 1], [4, 2]].each { |id, cx| ev[id] = event(id, "Catre", cx, 2, [page(list: cmds { script "MGVial.rest" })]) }   # se cura el equipo y se rellena el Vial
   ev[5] = event(5, "PC", 6, 2, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
-  ev[6] = event(6, "Item", 4, 2, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")]) if vial
-  ev[7] = living_pokemon(7, "CHANSEY", vial ? 5 : 4, 2, "Chansey cuida de la enfermería, con un huevo listo por si alguien llega herido.", stays: !vial)   # (arriba en
-  #   el centro, pegada a la pared: el autor; con la Poke Ball del Vial en el centro, a su lado)
+  ev[6] = event(6, "Item", 3, 2, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")]) if vial   # (a la
+  #   izquierda de la Chansey, junto al catre: el autor)
+  ev[7] = living_pokemon(7, "CHANSEY", 4, 2, "Chansey cuida de la enfermería, con un huevo listo por si alguien llega herido.", stays: !vial)   # (arriba en
+  #   el centro, pegada a la pared: el autor)
   ev
 end
 
