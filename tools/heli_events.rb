@@ -189,5 +189,16 @@ def heli_events
     [page(graphic: "hind", dir: 8, through: true, step_anime: true, dir_fix: true, speed: 4), page(self_sw: "A")])
   ev[LIQUID_H] = event(LIQUID_H, "Liquid", 20, 31, [page(graphic: "liquid", dir: 4), page(self_sw: "A")])
   ev[SOLDIER_H] = event(SOLDIER_H, "Soldado escena", 18, 31, [page(graphic: "trainer_GENOMESOLDIER", dir: 6), page(self_sw: "A")])
+  # los Pokemon que viven en el helipuerto (el autor; living_pokemon y notice, evlib.rb), fuera de las rondas de los guardias
+  ev[40] = living_pokemon(40, "MAGNEMITE", 17, 8, "Magnemite le da corriente a la lámpara del muro. Zumba contento.")
+  ev[41] = living_pokemon(41, "MACHOKE", 23, 15, "Machoke descarga cajas del camión, una en cada brazo.", dir: 4)
+  ev[42] = living_pokemon(42, "CHANSEY", 15, 20, "Chansey espera junto a la carpa médica, con un huevo listo por si alguien llega herido.", dir: 4)
+  ev[43] = living_pokemon(43, "SWINUB", 13, 31, "Swinub hoza en la nieve. Ha encontrado algo... y se lo ha comido.")
+  ev[44] = living_pokemon(44, "STARLY", 17, 26, "Starly se ha posado en la barandilla del helipuerto. Ahueca las plumas por el frío.")
+  ev[45] = living_pokemon(45, "SNOVER", 31, 13, "Snover se ha plantado junto a la hierba nevada. Casi no se distingue de ella.", dir: 4)
+  ev[46] = notice(46, 27, 10, "Una caja de suministros: «Pokécomida para el turno de noche. Que no se la coman los Swinub».")
+  ev[47] = notice(47, 9, 32, "Un tablón en el almacén: «Almacén de material. Prohibido entrar con Pokémon de tipo Fuego».")
+  ev[48] = notice(48, 23, 38, "Una etiqueta en las cajas: «Piezas de recambio del Hind D».")
+  ev[49] = notice(49, 11, 19, "Un cartel en la carpa: «Enfermería de campaña. Los Pokémon heridos, también aquí».")
   ev
 end
