@@ -184,10 +184,13 @@ def dock_events
       }
     })])
   # los Pokemon que viven en el muelle (el autor) y lo que se puede examinar
-  ev[40] = living_pokemon(40, "MACHOP", 26, 11, "Machop carga cajas de suministros sin parar. Se nota que le gusta su trabajo.")
+  ev[40] = living_pokemon(40, "MACHOKE", 26, 11, "Machoke carga cajas de suministros sin parar. Se nota que le gusta su trabajo.",
+                          route: [[:wait, 40], :left, :up, :turn_up, [:wait, 40], :down, :right, :turn_down])   # (va y viene con la caja)
   ev[41] = living_pokemon(41, "MAGNEMITE", 27, 35, "Magnemite está pegado al cuadro eléctrico, chupando corriente. Zumba contento.", dir: 4)
-  ev[42] = living_pokemon(42, "WINGULL", 3, 28, "Wingull descansa en el tejado del cobertizo.")
-  ev[43] = living_pokemon(43, "KRABBY", 31, 41, "Krabby choca las pinzas entre las rocas.", dir: 4)
+  ev[42] = living_pokemon(42, "WINGULL", 3, 28, "Wingull descansa en el tejado del cobertizo.", through: true,
+                          route: [[:wait, 60], [:jump, 0, 0], :turn_left, [:wait, 40], [:jump, 0, 0], :turn_right, [:wait, 50], :turn_down])   # (saltitos)
+  ev[43] = living_pokemon(43, "KRABBY", 31, 41, "Krabby choca las pinzas entre las rocas.", through: true,   # (de lado, por las rocas)
+                          route: [:dir_fix_on, [:wait, 40], :left, [:wait, 20], :right, [:wait, 40], :right, [:wait, 20], :left])
   ev[44] = living_pokemon(44, "SLOWPOKE", 4, 44, "Slowpoke se ha quedado mirando el agua. Parece que piensa en pescar... o en nada.", dir: 2)
   ev[45] = living_pokemon(45, "SHELLDER", 4, 48, "Shellder se cierra de golpe al verte acercarte.")
   ev[46] = notice(46, 5, 16, "Una caja de suministros: «Pokécomida para los Pokémon de la unidad. Dos raciones al día; los de tipo Agua, aparte».")

@@ -169,11 +169,14 @@ def hangar_events
   # los Pokemon que viven en el Hangar (el autor; living_pokemon y notice, evlib.rb), fuera de las rondas de Kilo, Lima y Mike
   wx, wy = RW
   ev[60] = living_pokemon(60, "GRIMER", 12, 18 + OY, "Grimer lame el aceite que gotea del tanque. Le encanta.", dir: 8)
-  ev[61] = living_pokemon(61, "TIMBURR", 18, 14 + OY, "Timburr carga con una viga de acero. Dice que es para el tanque, pero no la suelta.", dir: 4)
-  ev[62] = living_pokemon(62, "KLINK", 28, 15 + OY, "Klink da vueltas junto al motor del tanque. Clic, clac.", dir: 4)
+  ev[61] = living_pokemon(61, "TIMBURR", 18, 14 + OY, "Timburr carga con una viga de acero. Dice que es para el tanque, pero no la suelta.", dir: 4,
+                          route: [[:wait, 40], :right, :right, [:wait, 40], :left, :left, :turn_left])   # (la pasea a lo largo de las cajas)
+  ev[62] = living_pokemon(62, "KLINK", 28, 15 + OY, "Klink da vueltas junto al motor del tanque. Clic, clac.", dir: 4,
+                          route: [[:wait, 60], :turn_up, [:wait, 6], :turn_right, [:wait, 6], :turn_down, [:wait, 6], :turn_left, [:wait, 6], :turn_up, [:wait, 6], :turn_right, [:wait, 6], :turn_down, [:wait, 6], :turn_left])   # (sobre si mismo)
   ev[63] = living_pokemon(63, "JOLTIK", 10, 5 + OY, "Joltik chupa corriente de los cables del panel. Las luces parpadean.", wall: true,   # (anda por
                           route: [[:wait, 40], :up, [:wait, 20], :up, [:wait, 60], :down, [:wait, 20], :down])   #   la pared, de arriba abajo: el autor)
-  ev[64] = living_pokemon(64, "RATTATA", wx + 3, wy + 5, "Rattata roe la esquina de una caja. Se para, te mira... y sigue.", dir: 4)
+  ev[64] = living_pokemon(64, "RATTATA", wx + 3, wy + 5, "Rattata roe la esquina de una caja. Se para, te mira... y sigue.", dir: 4,
+                          route: [[:wait, 80], :turn_down, [:wait, 30], :turn_left])   # (se gira a mirar)
   ev[66] = notice(66, 10, 17 + OY, "Carro de combate M1. Gotea aceite por debajo... y a algún Pokémon le encanta.")
   ev[67] = notice(67, 16, 15 + OY, "Munición y Poké Balls de repuesto. Pone «Frágil» en todas las caras.")
   ev[68] = notice(68, 29, 4 + OY, "Panel de los carros. Una nota: «Si el motor hace clic-clac, no es una avería: es un Klink».")
