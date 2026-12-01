@@ -11,7 +11,14 @@ module MGAction
              "Escalerilla" => "Subir", "Puerta al Cañón" => "Examinar", "Compuerta" => "Abrir", "Caja" => "Abrir", "Muro de cemento" => "Examinar", "Johnny" => "Hablar", "Panel del montacargas" => "Activar",
              "Ventana" => "Observar", "Paracaídas" => "Examinar", "Barandilla" => "Saltar", "Soldado muerto" => "Examinar", "Jefe DARPA" => "Examinar", "Baker muerto" => "Examinar",
              "Wolf muerta" => "Examinar", "Terminal" => "Usar", "Papel" => "Leer", "Consola" => "Usar", "Escáner" => "Usar", "Lector" => "Usar",
-             "Vitrina" => "Examinar", "Tanque" => "Examinar" }   # (todo evento que se usa con A lleva su aviso)
+             "Vitrina" => "Examinar", "Tanque" => "Examinar", "Cartel" => "Examinar", "Papelera" => "Examinar", "Panel del ascensor" => "Usar",
+             "Puerta de celda" => "Abrir", "Escalera rota" => "Examinar", "Ofrenda" => "Examinar", "Camilla" => "Usar", "Cajas" => "Examinar",
+             "Grieta" => "Entrar", "Mostrador" => "Hablar", "Libreria" => "Examinar", "Puerta del laboratorio" => "Abrir", "Llave de alto voltaje" => "Usar",
+             "Taquilla" => "Esconderse", "Maquina de fosiles" => "Usar", "Maquina de formas" => "Usar", "Meryl" => "Hablar", "Cachorro" => "Examinar",
+             "Maletin de Snake" => "Abrir", "Traje" => "Examinar", "Liquid tendido" => "Examinar", "Santuario" => "Examinar", "Marcas" => "Ver",
+             "Baker" => "Hablar", "Artillero" => "Examinar", "Uniforme" => "Examinar", "Otacon" => "Hablar", "Mantis" => "Examinar" }
+  #   (todo evento que se usa con A lleva su aviso; los Pokemon que viven en los mapas, "Hablar": label_of. Sin aviso a proposito: los objetos
+  #   enterrados del campo de minas, que se confundirian con los Voltorb, y los legendarios, como en Pokemon)
   HERE_LABELS = { "Hueco" => "Bajar", "Rejilla del suelo" => "Asomarse" }                            # eventos que se usan desde su propia casilla
   module_function
 
@@ -42,7 +49,8 @@ module MGAction
     end
   end
 
-  def name(ev) = ev.name.dup.force_encoding(Encoding::UTF_8).gsub(/\s+\w+\([^)]*\)/, "")   # (sin sus marcas: offset(), Golpes()...)
+  def name(ev) = ev.name.dup.force_encoding(Encoding::UTF_8).gsub(/\s+\w*\([^)]*\)/, "")   # (sin sus marcas: offset(), Golpes(), (pared)...)
+  def label_of(n) = LABELS[n] || ("Hablar" if n.start_with?("Pokemon "))
   def usable?(ev) = ev.list&.any? { |c| ![0, 108, 408].include?(c.code) }   # (una puerta ya abierta, p. ej., no tiene nada que hacer, aunque
   #                                                                       lleve una nota, como "se cierra": sin aviso)
   # Caja-cofre (dos casillas: el evento con dibujo y el de su izquierda, que abre la misma)
@@ -53,7 +61,7 @@ module MGAction
     return _INTL("Enviar a {1}", MGElectric.runner.name) if MGPokeRun.at_edge?   # (al borde del suelo electrificado: electrico.rb)
     return _INTL("Enviar a {1}", MGWolfDuel.shooter.name) if MGWolfDuel.send_spot?   # (y al de la carretera de Wolf: duelo_wolf.rb)
     return "Granada" if MGTank.grenade_ready?                          # (el tanque de Raven, tanque.rb)
-    e = events_in_front.find { |ev| LABELS.key?(name(ev)) && usable?(ev) && ev.trigger == 0 && !(ev.name =~ /Item|Vial/ && ev.character_name == "") &&   # (lo que se
+    e = events_in_front.find { |ev| label_of(name(ev)) && usable?(ev) && ev.trigger == 0 && !(ev.name =~ /Item|Vial/ && ev.character_name == "") &&   # (lo que se
                                     # usa andando, como la compuerta abierta, sin aviso)
                                     !(ev.name == "Puerta" && $PokemonGlobal.bridge == 0 && MGLevel.map? && MGLevel.upper?(ev)) &&   # (la de arriba, desde debajo de la
                                     #   pasarela no; la del suelo de un mapa con pasarelas, como la del vapor del alto horno, si)
@@ -61,7 +69,7 @@ module MGAction
                                     !(ev.name == MGElevator::DOOR_NAME && MGElevator.cabin && (MGElevator.state > 0 || MGElevator.inside?)) &&   # (la del ascensor, ya
                                     #   abierta o abriendose, o vista desde dentro de la cabina, no)
                                     !(ev.name == "Caja" && chest_of(ev)&.direction == 8) }   # (esa caja ya abierta)
-    return LABELS[name(e)] if e
+    return label_of(name(e)) if e
     h = here_event
     h && HERE_LABELS[h.name]
   end

@@ -59,6 +59,18 @@ def almacen_events
   # detras del muro de la pasarela del ascensor (ascensor.rb: CABINS => x0, y0 = 8, 9)
   lx0, lx1 = AP["lift"]; ly = AP["lift_y"]
   lift_events(ev, [40, 41, 60, 61], lx0 - 2, ly - 4, [lx1 + 1, ly])
+  # los Pokemon que viven en el almacen (el autor; living_pokemon y notice, evlib.rb), fuera de las rondas de Victor, Whiskey y Yankee
+  # y de sus escondites (huecos entre cabezas nucleares, taquillas, columnas de la pasarela)
+  ev[70] = living_pokemon(70, "KOFFING", 18, 30, "Koffing flota sobre la rejilla de ventilación. Dice que el aire está limpio... para él.",
+                          route: [[:wait, 50], :left, :left, [:wait, 50], :right, :right])   # (de una rejilla a otra)
+  ev[71] = living_pokemon(71, "GOLETT", 8, 27, "Golett vigila las cabezas nucleares. No pestañea nunca.",
+                          route: [[:wait, 70], :turn_left, [:wait, 50], :turn_right, [:wait, 50], :turn_down])   # (de guardia, se gira)
+  ev[72] = living_pokemon(72, "TRUBBISH", 16, 25, "Trubbish rebusca junto al contenedor. No hay nada que le dé asco.", dir: 4,
+                          route: [[:wait, 50], :up, :turn_left, [:wait, 40], :down, :turn_left])
+  ev[73] = living_pokemon(73, "GURDURR", 33, 19, "Gurdurr baja cajas del camión con su viga al hombro.", dir: 4,
+                          route: [[:wait, 60], :down, :down, [:wait, 40], :up, :up, :turn_left])   # (de la trasera del camion y vuelta)
+  ev[74] = notice(74, 6, 26, "Cabeza nuclear desactivada. Un cartel: «Prohibidos los ataques de tipo Fuego y Eléctrico en esta sala».")
+  ev[75] = notice(75, 14, 26, "Contenedor de residuos. Pone «Tóxico». Ni los Grimer se acercan.")
   ev
 end
 
