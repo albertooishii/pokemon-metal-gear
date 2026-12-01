@@ -161,9 +161,10 @@ tc = cells_of("t")
 for x0 in sorted({x for x, y in tc if (x - 1, y) not in tc}):
     cs = sorted((c for c in tc if x0 <= c[0] <= x0 + 6 and all((xx, c[1]) in tc for xx in range(x0, c[0] + 1))), key=lambda c: (c[1], c[0]))
     tx0, ty0 = cs[0]; tx1, ty1 = cs[-1]; TENTS.append(((tx0, ty0, tx1 - tx0 + 1, ty1 - ty0 + 1), ((tx0 + tx1) // 2, ty1)))
-for (tx, ty, tw, th), door in TENTS:
+TENTS.sort(key=lambda t: t[0][0])                                               # (de izquierda a derecha: el barracon, la de mando y la medica,
+for k_, ((tx, ty, tw, th), door) in enumerate(TENTS):                            #  con su cruz; se entra en las tres: el autor)
     ground_shadow(F, [(tx * A + 2, (ty + th) * A - 4, (tx + tw) * A - 2, (ty + th) * A + 5)])
-    med_tent(R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=C(c), width=w), (tx, ty, tw, th), door, snow=True, cross=False)
+    med_tent(R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=C(c), width=w), (tx, ty, tw, th), door, snow=True, cross=k_ == 2)
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 CRATES = [(44, 33, 2), (64, 33, 2), (51, 35, 1)]                                 # (cajas de madera, a los lados de las carpas: cada una mide
 for x, y, n in CRATES: Room.wood_crates(F, x, y, n, 1, stack=1)                  #  22 px, mas que una casilla; bloquea lo que ocupan)
@@ -415,7 +416,7 @@ def reach(start, jump=True):                                                    
 ARRIVE = [(TUNNEL[0] + 1, TUNNEL[1]), (TUNNEL[0] + 2, TUNNEL[1])]
 NORTH = sorted(c for c in cells_of("cS") if c[1] == 0)
 PTS = {"arrive": ARRIVE, "tunnel": [(x, y - 1) for x, y in ARRIVE], "north": NORTH, "grotto": [(GROTTO[0] + 1, GROTTO[1] - 1), (GROTTO[0] + 2, GROTTO[1] - 1)],
-       "boss": (39, 8), "soldiers": [(28, 47), (40, 33), (56, 38), (46, 20), (52, 54)], "items": [(64, 24), (65, 55), (44, 9)], "lake_item": LAKE_ITEM,
+       "tents": [door for _, door in TENTS], "boss": (39, 8), "soldiers": [(28, 47), (40, 33), (56, 38), (46, 20), (52, 54)], "items": [(64, 24), (65, 55), (44, 9)], "lake_item": LAKE_ITEM,
        "ice_rock": ICE_ROCK, "islet_item": (ISLET[2], ISLET[1]),
        "vents": [[(x * A + 8) * 2, (y * A + 4) * 2, 10, 6] for x, y in VENTS] +            # (el vapor: el de las fumarolas y el de la poza,
                 [[int(PCX + dx) * 2, int(PCY + dy) * 2, 22, 12] for dx, dy in ((-24, -6), (0, 4), (22, -4))] +   #  fumarolas.rb, en px del juego;

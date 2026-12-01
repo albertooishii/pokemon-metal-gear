@@ -804,6 +804,12 @@ Outdoor = false
 ShowArea = false
 MapPosition = 0,26,2
 #-------------------------------
+[143]   # Akun Slopes Medical Tent (la carpa medica del campamento de la unidad en las laderas: tools/laderas.rb)
+Name = Carpa médica
+Outdoor = false
+ShowArea = false
+MapPosition = 0,26,2
+#-------------------------------
 [137]   # Akun Island Coast (posjuego: la isla de Mewtwo, piso 1, tools/costa.rb; su fondo de combate propio, por hacer: de momento, el del Muelle)
 Name = Isla Akun: costa
 Outdoor = true

@@ -146,9 +146,10 @@ module Game
       MGReady.sweep                                                                  # objetos de uso en el mapa, al boton Select
       $bag.mg_tidy_cards                                                             # (una sola tarjeta: partidas de antes)
       MGAlert.reset
-      return if (MGGuarida::ISLAND + [142]).include?($game_map.map_id)             # (en la isla Akun y su carpa, el posjuego: donde se guardo; el autor)
-      x, y, d = MGZone.entrance
-      $map_factory.setup($game_map.map_id)
+      here = (MGGuarida::ISLAND + [142, 143, 144, 145]).include?($game_map.map_id)  # (en la isla Akun y sus carpas, el posjuego: donde se guardo;
+      x, y, d = here ? [$game_player.x, $game_player.y, $game_player.direction] : MGZone.entrance   #  el autor)
+      $map_factory.setup($game_map.map_id)                                           # (el mapa, siempre leido de nuevo: la partida guarda el de
+      #                                                                                 cuando se guardo, y con el tileset de ahora salia revuelto)
       $game_player.moveto(x, y)
       { 2 => :turn_down, 4 => :turn_left, 6 => :turn_right, 8 => :turn_up }[d]&.then { |m| $game_player.send(m) }
       $game_player.center(x, y)

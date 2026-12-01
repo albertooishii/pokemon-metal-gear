@@ -9,8 +9,10 @@
 require_relative "unidad_events"
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
+require_relative "torreB_events"                                    # carpa_events (la carpa medica por dentro)
 
 LADERAS = 140
+LADERAS_CARPA = 143                                                  # la carpa medica del campamento de la unidad, por dentro (la de la derecha)
 LADERAS_PTS = JSON.parse(File.read("work/blocks/laderas_points.json"))
 
 def laderas_events
@@ -26,6 +28,8 @@ def laderas_events
   ev[7] = item_ball(7, *LADERAS_PTS["islet_item"], ":RARECANDY")            # (en el islote de la poza tibia: solo se llega surfeando)
   # (el camino sube al crater sin carga: unidos en tools/crater.rb)
   ev.merge!(unit_soldiers(140))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
+  mx, my = LADERAS_PTS["tents"][2]                                         # (la carpa medica del campamento, la de la derecha: el autor; se entra
+  ev[60] = event(60, "Carpa medica", mx, my, [page(dir: 8, trigger: 1, list: cmds { door_enter LADERAS_CARPA, 4, 7, 8 })])   #  chocando con su puerta)
   bx, by = LADERAS_PTS["north"][1][0], LADERAS_PTS["boss"][1] - 2                 # (su jefe, Hardwick: al pie de la escalera a la cima, en medio)
   ev.merge!(unit_boss(140, [bx, by], [LADERAS_PTS["boss"][0] - 9, LADERAS_PTS["boss"][0] + 10, 11]))
   ev
@@ -37,3 +41,6 @@ vents[LADERAS] = LADERAS_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vent
 
 build_blocks_map(json: "work/blocks/laderas_blocks.json", tileset_id: 83, map_id: LADERAS, name: "Akun Island Slopes", bgm: "Islands",
                  bgs: ["Viento helado", 45], events: laderas_events)
+# la carpa medica por dentro (como la de la costa: la de la Torre B, con catre, PC y su Chansey; sin el Vial extra)
+build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, map_id: LADERAS_CARPA, name: "Akun Slopes Medical Tent", bgm: "Muelle",
+                 events: carpa_events(LADERAS, *LADERAS_PTS["tents"][2], vial: false))
