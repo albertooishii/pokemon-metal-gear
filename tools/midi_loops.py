@@ -5,6 +5,7 @@ LOOPLENGTH (en muestras). Esta herramienta los pone o los lista; los puntos, de 
   python3 tools/midi_loops.py list                          # el bucle de cada cancion
   python3 tools/midi_loops.py set "Combate jefe" 12.5       # el bucle empieza en el segundo 12.5
   python3 tools/midi_loops.py set "Combate jefe" 6b         # ... o en el compas 6 (empezando en el 0, de 4/4)
+  python3 tools/midi_loops.py set "Entrenador" 20.08652 83.05169   # (un OGG: el bucle, desde ese segundo y de esa duracion, si no llega al final)
   python3 tools/midi_loops.py clear "Combate jefe"
   python3 tools/midi_loops.py cut "Combate Genoma" 236b     # quita todo desde el compas 236 (p. ej. un remate final que no encaja
                                                             # con el bucle): la cancion acaba (y vuelve al bucle) ahi
@@ -93,10 +94,12 @@ def ogg_info(f):
     kv = dict(l.split("=", 1) for l in o.splitlines() if "=" in l)
     return int(kv["sample_rate"]), float(kv["duration"]), kv.get("TAG:LOOPSTART"), kv.get("TAG:LOOPLENGTH")
 
-def set_ogg(f, sec):
-    rate, dur, *_ = ogg_info(f)
+def set_ogg(f, sec, length=None):                                                # (length: lo que dura el bucle, si no llega hasta el final:
+    rate, dur, *_ = ogg_info(f)                                                    #   una cancion con el tema dos veces y una cola)
     tags = ["-metadata:s:a:0", "LOOPSTART=", "-metadata:s:a:0", "LOOPLENGTH="]                  # (las etiquetas Vorbis son del flujo)
-    if sec is not None: tags = ["-metadata:s:a:0", f"LOOPSTART={round(sec * rate)}", "-metadata:s:a:0", f"LOOPLENGTH={round(dur * rate) - round(sec * rate)}"]
+    if sec is not None:
+        n = round(length * rate) if length else round(dur * rate) - round(sec * rate)
+        tags = ["-metadata:s:a:0", f"LOOPSTART={round(sec * rate)}", "-metadata:s:a:0", f"LOOPLENGTH={n}"]
     tmp = f + ".tmp.ogg"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-map", "0:a", "-c", "copy", *tags, tmp], check=True)
     os.replace(tmp, f)
@@ -141,7 +144,7 @@ def main(a):
             tick = bar_to_tick(m, int(v[:-1])) if v.endswith("b") else sec_to_tick(m, float(v))
             set_midi(f, tick); print(f"{os.path.basename(f)}: bucle desde el tick {tick} ({tick / m.ticks_per_beat:.1f} tiempos)")
         else:
-            set_ogg(f, None if cmd == "clear" else float(a[2])); print("hecho")
+            set_ogg(f, None if cmd == "clear" else float(a[2]), float(a[3]) if len(a) > 3 else None); print("hecho")
     else: sys.exit(__doc__)
 
 if __name__ == "__main__": main(sys.argv[1:])
