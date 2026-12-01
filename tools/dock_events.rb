@@ -183,5 +183,17 @@ def dock_events
       }
       }
     })])
+  # los Pokemon que viven en el muelle (el autor) y lo que se puede examinar
+  ev[40] = living_pokemon(40, "MACHOP", 26, 11, "Machop carga cajas de suministros sin parar. Se nota que le gusta su trabajo.")
+  ev[41] = living_pokemon(41, "MAGNEMITE", 27, 35, "Magnemite está pegado al cuadro eléctrico, chupando corriente. Zumba contento.", dir: 4)
+  ev[42] = living_pokemon(42, "WINGULL", 3, 28, "Wingull descansa en el tejado del cobertizo.")
+  ev[43] = living_pokemon(43, "KRABBY", 31, 41, "Krabby choca las pinzas entre las rocas.", dir: 4)
+  ev[44] = living_pokemon(44, "SLOWPOKE", 3, 44, "Slowpoke tiene la cola metida en el agua. Parece que está pescando... o que se le ha olvidado sacarla.", dir: 6)
+  ev[45] = living_pokemon(45, "SHELLDER", 4, 48, "Shellder se cierra de golpe al verte acercarte.")
+  ev[46] = notice(46, 5, 16, "Una caja de suministros: «Pokécomida para los Pokémon de la unidad. Dos raciones al día; los de tipo Agua, aparte».")
+  ev[47] = notice(47, 16, 30, "Una caja de suministros: «Repuestos de Poké Ball. Firmado: intendencia».")
+  ev[48] = notice(48, 9, 37, "Un aviso en los bidones: «Combustible. Prohibido sacar Pokémon de tipo Fuego a menos de 5 metros».")
+  ev[49] = notice(49, 7, 9, "Un tablón en la pared del cobertizo: «Turnos de guardia del muelle, cada uno con su Pokémon: Zubat de noche, Magnemite en los generadores».")
+  ev[50] = notice(50, 27, 10, "La hoja de carga del camión: «Raciones, Pokécomida y Poké Ball para el helipuerto».")
   ev
 end

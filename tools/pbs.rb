@@ -1193,7 +1193,7 @@ wr("trainers.txt", add(File.read("#{P}/trainers.txt", encoding: "UTF-8"), vr))
 MG_STAGES = {
   76  => ["Land,7", [[40, :ZUBAT, 2, 3], [30, :KRABBY, 2, 3], [20, :SHELLDER, 2, 3], [10, :MAGNEMITE, 3, 3]],
           { 1 => [[15, :TENTACOOL, 2, 3]], 2 => [[15, :HORSEA, 2, 3]] },
-          [[20, :GOLBAT], [15, :KINGLER], [15, :CLOYSTER], [15, :MAGNETON], [15, :TENTACRUEL], [15, :SEADRA], [5, :LAPRAS]]],
+          [[15, :CLOYSTER], [15, :TENTACRUEL], [15, :SEADRA], [5, :LAPRAS]]],   # (en el agua y los charcos; los de tierra, MG_FLOOR)
   77  => ["Land,21", [[30, :SMOOCHUM, 5, 6], [30, :SWINUB, 5, 6], [20, :SNOVER, 5, 6], [10, :SNEASEL, 6, 6], [10, :DELIBIRD, 6, 6]],
           { 1 => [[15, :TEDDIURSA, 5, 6]], 2 => [[15, :SEEL, 5, 6]] },
           [[15, :JYNX], [15, :URSARING], [15, :PILOSWINE], [15, :ABOMASNOW], [15, :WEAVILE], [20, :DEWGONG], [5, :MAMOSWINE]]],
@@ -1289,12 +1289,16 @@ MG_WATER = {
           [5, :POLITOED], [5, :SLOWBRO], [3, :CROCONAW], [2, :DRIZZILE]],
   140 => [[25, :MAGIKARP], [20, :DEWGONG], [20, :QUAGSIRE], [15, :SLOWBRO], [10, :SEAKING], [5, :SLOWKING], [5, :GYARADOS]]
 }
+# en el posjuego, los de tierra de un mapa de interior: por el suelo seco, a la vista (Cave: salen en cualquier casilla; los charcos y el agua
+# siguen con los suyos; el autor)
+MG_FLOOR = { 76 => [[30, :GOLBAT], [35, :MAGNETON], [35, :KINGLER]] }
 MG_STAGED_ENCOUNTERS = MG_STAGES.sort.map do |map, (type, base, adds, post)|
   acc = base.dup
   secs = adds.sort.map { |st, l| acc += l; "[#{format('%03d', map)},#{st}] # etapa #{st}\n#{type}\n#{mg_enc.(acc)}" }
   pj = post.map { |w, sp| w <= 5 ? [w, sp, 58, 60] : [w, sp, 50, 56] }
   wa = (MG_WATER[map] || []).map { |w, sp| w <= 5 ? [w, sp, 58, 60] : [w, sp, 50, 56] }
-  secs << "[#{format('%03d', map)},10] # posjuego\n#{type}\n#{mg_enc.(pj)}" + (wa.empty? ? "" : "\nWater,2\n#{mg_enc.(wa)}")
+  fl = (MG_FLOOR[map] || []).map { |w, sp| [w, sp, 50, 56] }
+  secs << "[#{format('%03d', map)},10] # posjuego\n#{type}\n#{mg_enc.(pj)}" + (wa.empty? ? "" : "\nWater,2\n#{mg_enc.(wa)}") + (fl.empty? ? "" : "\nCave,5\n#{mg_enc.(fl)}")
   secs.join("\n#-------------------------------\n")
 end.join("\n#-------------------------------\n") + "\n"
 

@@ -116,6 +116,15 @@ def page(graphic: "", tile: 0, dir: 2, trigger: 0, list: cmds {}, self_sw: nil, 
   p
 end
 def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y, pages: pages)
+
+# los Pokemon que viven en un mapa (el autor: que el mundo se sienta vivo, haciendo sus tareas): su sprite de mapa (Followers/), moviendose en su
+# sitio; al examinarlo, su grito y una frase
+def living_pokemon(id, sp, x, y, text, dir: 2)
+  event(id, "Pokemon #{sp}", x, y, [page(graphic: "Followers/#{sp}", dir: dir, step_anime: true,
+                                         list: cmds { script "GameData::Species.play_cry(:#{sp})"; say text })])
+end
+# algo que examinar con su mundo (un tablon, la etiqueta de una caja, un aviso...): sin dibujo, sobre el objeto ya pintado en el mapa
+def notice(id, x, y, text) = event(id, "Cartel", x, y, [page(list: cmds { say text })])
 # las dos paginas de una hoja de puerta a otro mapa (Cmds#door_open, door_pass): cerrada (con A, open: lo que la abre, con su tarjeta) y abierta
 # (su A: se pasa andando hacia ella, pass). switch: hasta el, nada (la puerta helada de la Torre A)
 def door_pages(graphic, open, pass, switch: nil) = [page(graphic: graphic, dir: 2, switch: switch, list: open),

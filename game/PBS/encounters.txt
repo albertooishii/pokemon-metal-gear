@@ -485,16 +485,17 @@ Land,7
 #-------------------------------
 [076,10] # posjuego
 Land,7
-    20,GOLBAT,50,56
-    15,KINGLER,50,56
     15,CLOYSTER,50,56
-    15,MAGNETON,50,56
     15,TENTACRUEL,50,56
     15,SEADRA,50,56
     5,LAPRAS,58,60
     10,VAPOREON,50,56
     10,PIDGEOT,50,56
     10,STARAPTOR,50,56
+Cave,5
+    30,GOLBAT,50,56
+    35,MAGNETON,50,56
+    35,KINGLER,50,56
 #-------------------------------
 [077,1] # etapa 1
 Land,21
