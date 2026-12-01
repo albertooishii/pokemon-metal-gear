@@ -121,7 +121,8 @@ def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y,
 # sitio; al examinarlo, su grito y una frase
 def living_pokemon(id, sp, x, y, text, dir: 2)
   event(id, "Pokemon #{sp}", x, y, [page(graphic: "Followers/#{sp}", dir: dir, step_anime: true,
-                                         list: cmds { script "GameData::Species.play_cry(:#{sp})"; say text })])
+                                         list: cmds { script "GameData::Species.play_cry(:#{sp})"; say text }),
+                                    page(switch: 264)])   # (en el posjuego ya no queda nadie trabajando en la base, ni sus Pokemon: el autor)
 end
 # algo que examinar con su mundo (un tablon, la etiqueta de una caja, un aviso...): sin dibujo, sobre el objeto ya pintado en el mapa
 def notice(id, x, y, text) = event(id, "Cartel", x, y, [page(list: cmds { say text })])

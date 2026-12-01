@@ -3,7 +3,8 @@
 # Miran al sur desde la pared y barren a izquierda y derecha (pegado a la pared no te ven). Si ven a Snake,
 # todos los guardias del mapa pasan a ALERTA. La granada chaff las deja ciegas.
 # Giran siguiendo el barrido (izquierda / de frente / derecha). En el radar: punto rojo y cono azul.
-# Apagada (p. ej. en el Canon durante el combate con Raven): su pagina lleva el comentario "apagada" (camera de tools/evlib.rb).
+# Apagada (p. ej. en el Canon durante el combate con Raven): su pagina lleva el comentario "apagada" (camera de tools/evlib.rb). En el posjuego
+# (interruptor 264), todas.
 # Con "solo derecha" o "solo izquierda", barre de frente a ese lado y vuelve (la de la Torre A, junto a la puerta 6, mirando hacia ella).
 # La primera camara que Snake ve en la partida (en pantalla) le hace decir "¿Una cámara de vigilancia?".
 #===============================================================================
@@ -118,7 +119,7 @@ end
 class Game_Event
   def mg_camera_range = (@event.name[/\ACamara\((\d+)\)/i] ? $~[1].to_i : nil)
   def mg_camera_tag?(t) = !!@page&.list&.any? { |c| c.code == 108 && c.parameters[0] == t }
-  def mg_camera_off? = mg_camera_tag?("apagada")
+  def mg_camera_off? = mg_camera_tag?("apagada") || $game_switches[264]   # (en el posjuego, con la base vacia, todas apagadas: el autor)
   def mg_camera_upper? = mg_camera_tag?("arriba")
   def mg_camera_side = mg_camera_tag?("oeste") ? -1 : mg_camera_tag?("este") ? 1 : nil   # (en un muro lateral: hacia donde mira)
   def mg_camera_alarm                                                # (la que da la alarma: su interruptor)
@@ -130,7 +131,9 @@ class Game_Event
   alias __mg_camera_ev_update update unless method_defined?(:__mg_camera_ev_update) || private_method_defined?(:__mg_camera_ev_update)
   def update
     __mg_camera_ev_update
-    return if !mg_camera_range || mg_camera_off?
+    return if !mg_camera_range
+    return (@step_anime = false; @pattern = @original_pattern; @direction = mg_camera_side ? 4 : 2) if $game_switches[264]   # (quieta, como la de pagina "apagada")
+    return if mg_camera_off?
     s = MGCamera.sweep(self)
     return @direction = (s < -0.33) ? 8 : (s > 0.33) ? 2 : 4 if mg_camera_side   # (en un muro lateral, girada: cabecea arriba y abajo,
     @direction = (s < -0.33) ? 4 : (s > 0.33) ? 6 : 2                             #   camera_oeste / camera_este)

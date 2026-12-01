@@ -168,8 +168,6 @@ R(lx0, ly, lx1, ly + 2, "#2a303a")
 flight_up(38, 39, 4, 5)
 panel_wall(36 * A, 5 * A, 38 * A, 9 * A, "#454d5b", "#555e6d", "#2f3540", 32)         # cuerpo de la escalera: hormigon como la fachada
 R(36 * A, 9 * A - 4, 38 * A, 9 * A, "#262b34")
-R(lx1 - 2, ly - A, lx1, (9 + 1) * A, "#b3becd")                                        # barandilla exterior de la escalera
-for yy in range(ly - A, (9 + 1) * A, 8): R(lx1 - 4, yy, lx1, yy + 2, "#8894a6")
 for (x, y) in (DUCT_LOW, DUCT_2F):                                                 # bocas de los conductos: media puerta (el mismo ancho
     px, py = x * A, (y + 1) * A                                                    # que la del almacen y la mitad de alto), para gatear
     R(px - 2, py - 14, px + A + 2, py, "#6f7a8a"); R(px - 2, py - 14, px + A + 2, py - 13, "#9aa5b4")   # marco
@@ -310,23 +308,27 @@ R(px_ + 7, py_ + 5, px_ + 12, py_ + 8, "#46e084"); R(px_ + 7, py_ + 9, px_ + 12,
 OBJ = np.asarray(obj)
 par = Image.new("RGBA", (AW, AH), (0, 0, 0, 0)); pdr = ImageDraw.Draw(par)
 def PR_(x0, y0, x1, y1, c): pdr.rectangle((x0, y0, x1 - 1, y1 - 1), fill=(hexc(c) + (255,)) if isinstance(c, str) else c)
-def railing(cells):                                        # barandilla del 2F: la de todo el juego (barandilla.py), por tramos seguidos
-    runs = []
-    for x, y in sorted(cells, key=lambda c: (c[1], c[0])):
-        if runs and runs[-1][2] == y and runs[-1][1] == x: runs[-1][1] = x + 1
-        else: runs.append([x, x + 1, y])
-    for x0, x1, y in runs: barandilla.rail_h_px(PR_, x0 * A, x1 * A, (y + 1) * A, False, False)
-def railing_side(x, y, east):                              # tramo lateral en el quiebro de la pasarela
-    barandilla.rail_v_px(PR_, x * A + (A - 5 if east else -1), y * A, (y + 1) * A, (y + 1) * A, False, False)
+def lat(x, east): return x * A + (A - 5 if east else -1)   # columna (px) del lateral a un lado de la casilla x
 def wall_parapet(cells):                                    # murete de hormigon del descanso (alto: tapa medio cuerpo)
     for x, y in cells:
         px, py = x * A, (y + 1) * A
         PR_(px, py - 12, px + A, py - 10, "#9aa5b4"); PR_(px, py - 10, px + A, py, "#4e5765"); PR_(px, py - 2, px + A, py, "#353b46")
         if x % 2 == 0: PR_(px, py - 10, px + 1, py - 2, "#3f4652")
-railing([(x, WALK_C[3]) for x in range(WALK_C[0], WALK_C[2] + 1)])
 vent_cells = {(x, y) for x0, y0, x1, y1 in VENTS for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
-railing([(x, WALK_L[3]) for x in range(WALK_L[0], WALK_L[2] + 1) if (x, WALK_L[3]) not in vent_cells])
-railing([(x, WALK_R[3]) for x in range(WALK_R[0], WALK_R[2] + 1) if (x, WALK_R[3]) not in STAIR2 and (x, WALK_R[3]) not in vent_cells])
+# barandilla del 2F entera (la de todo el juego, barandilla.fence: esquinas juntas y poste en cada extremo suelto; el autor)
+Y3, Y4, Y6 = (WALK_C[3] + 1) * A, (WALK_L[3] + 1) * A, (LANDING[0][1] + 1) * A
+fence_h = [(lat(17, True), lat(30, False) + 4, Y3),                                 # pasarela central, entre los laterales de las alas
+           (WALK_L[0] * A, VENTS[0][0] * A, Y4), ((VENTS[0][2] + 1) * A, lat(17, True) + 4, Y4),   # ala izquierda (corta el cajon)
+           (lat(30, False), VENTS[1][0] * A, Y4), ((VENTS[1][2] + 1) * A, lat(37, True) + 4, Y4),  # ala derecha, hasta el hueco del tramo 2
+           (lat(40, False), lat(41, True) + 4, Y4),
+           (lat(38, False), lat(40, False) + 4, Y6)]                                 # descanso, entre el tramo 2 y el tramo 1
+fence_v = [(lat(8, False), WALK_L[1] * A, Y4, True), (lat(41, True), WALK_R[1] * A, 10 * A, True),   # bordes de las alas (arrancan del muro;
+                                                                                    #   la derecha baja por fuera de la escalera hasta la nieve)
+           (lat(17, True), Y3, Y4, False), (lat(30, False), Y3, Y4, False),          # quiebro de las alas con la pasarela central
+           (lat(37, True), Y3, Y4, False), (lat(40, False), Y3, Y4, False),          # hueco del tramo 2 en la pasarela
+           (lat(38, False), Y3, Y6, False), (lat(39, True), Y3, 6 * A, False),        # tramo 2 (y el lado izquierdo del descanso)
+           (lat(40, False), Y6, 10 * A, False)]                                      # tramo 1
+barandilla.fence([(PR_, x0, x1, Yb) for x0, x1, Yb in fence_h], [(PR_, X, y0, y1, w) for X, y0, y1, w in fence_v])
 for (x0, y0, x1, y1) in VENTS:                              # cajones al borde de la pasarela: tapa nevada, frente con rejilla
     X0, X1, Y1 = x0 * A, (x1 + 1) * A, (y1 + 1) * A; Y0 = y0 * A - 12              # sobresale hacia arriba: tapa a quien pasa detras
     PR_(X0, Y0, X1, Y0 + 13, "#6c7686"); PR_(X0, Y0, X1, Y0 + 5, "#e3eaf3"); PR_(X0, Y0 + 5, X1, Y0 + 6, "#b9c5d6")
@@ -335,16 +337,8 @@ for (x0, y0, x1, y1) in VENTS:                              # cajones al borde d
     for yy in range(Y0 + 17, Y1 - 3, 3): PR_(X0 + 3, yy, X1 - 3, yy + 1, "#262c35")
     PR_(X0, Y1 - 2, X1, Y1, "#1d2229"); pdr.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc("#20252d") + (255,))
     for (xx, yy) in ((X0 - 3, y1 * A), (X1, y1 * A)): PR_(xx, yy + 3, xx + 3, Y1, "#5d6777"); PR_(xx, yy + 3, xx + 3, yy + 4, "#a9b4c3")   # remate de la barandilla
-railing_side(37, WALK_R[3], True)                                                  # el tramo 2 corta la pasarela: remates
-railing_side(40, WALK_R[3], False)
-for y in (WALK_L[1], WALK_L[3]): railing_side(WALK_L[0], y, False)                   # borde izquierdo de la pasarela
-for y in (WALK_R[1], WALK_R[3]): railing_side(WALK_R[2], y, True)                    # borde derecho, sobre el vacio
-for x, y in [(40, 7), (40, 8), (40, 9)] + [(38, 6)] + [(38, 4), (38, 5)]: railing_side(x, y, False)   # lado izquierdo de tramos y descanso
-for x, y in [(39, 4), (39, 5)]: railing_side(x, y, True)
-railing_side(WALK_L[2], WALK_L[3], True); railing_side(WALK_R[0], WALK_R[3], False)
 barandilla.cast(lambda: obj, cm("catwalk", "stairs") > 0)   # sus sombras, sobre la pasarela (abajo a la derecha)
 OBJ = np.asarray(obj)
-railing([(x, y) for x, y in LANDING if (x, y + 1) not in STAIR1])
 PAR = np.asarray(par)
 
 # hierba alta nevada del kit (se deja como estaba: aprobada; nieve.py)
