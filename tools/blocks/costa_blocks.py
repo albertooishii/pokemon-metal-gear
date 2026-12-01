@@ -46,7 +46,12 @@ SHORE = [(0, MX - 1, 15), (MX, MX, 17), (MX + 1, MX + 1, 20), (MX + 2, MX + 2, 2
 #                                                                                 orilla es una curva, abajo; en las esquinas de la cala, sube)
 def shore(x): return next(r for a, b, r in SHORE if a <= x <= b)
 POOL_BLOBS = [(51.0, 25.9, 22, 13), (54.5, 24.6, 22, 12)]  # las pozas de marea (centro en casillas; radios en px)
-GRASS = cells(9, 17, 14, 19) | cells(23, 16, 27, 18) | cells(51, 15, 56, 17) | cells(52, 18, 55, 19)   # hierba de playa (salvajes)
+def rows(spans): return {(x, y) for y, x0, x1 in spans for x in range(x0, x1 + 1)}   # (fila, de x0 a x1)
+GRASS = (rows([(16, 10, 13), (17, 9, 14), (18, 9, 16), (19, 9, 16), (20, 10, 15), (21, 10, 14), (22, 11, 13)])     # hierba de playa (salvajes): a la
+         | rows([(16, 22, 26), (17, 21, 27), (18, 20, 27), (19, 20, 26), (20, 21, 25), (21, 22, 24)])               #   izquierda, tres manchas grandes,
+         | rows([(21, 29, 31), (22, 28, 32), (23, 28, 33), (24, 29, 32), (25, 30, 31)])
+         | cells(51, 15, 56, 17) | cells(52, 18, 55, 19))                                                            #   irregulares, ahora que el barco
+#                                                                                   esta en el mar (el autor)
 TENTS = [((35, 16, 5, 4), (37, 19))]                                            # la carpa medica de la unidad, como las demas (el autor; se entra:
 #                                                                                   tools/costa.rb); en el sitio de la segunda tienda, el vater de Johnny
 HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
@@ -64,7 +69,7 @@ DRUMS = [(49, 21), (50, 21), (49, 22)]                                          
 JOHNNY_WC = (43, 18)                                                              # el vater de Johnny: tres de ancho (42-44, el en la del centro, la
 #                                                                                   43), su tarima en la fila 18 (el dibujo, un evento: tools/caseta_johnny.py)
 PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (LANDING[0], TIER2), "ledge_item": (9, 11), "wreck_item": (31, 28),
-       "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)], "johnny_wc": JOHNNY_WC,
+       "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (30, 23), (55, 16)], "johnny_wc": JOHNNY_WC,
        "tent": TENTS[0][1]}
 
 F = Floor(W, H); R, C = F.R, F.C
