@@ -8,13 +8,15 @@ require_relative "dock_events"                                         # guard, 
 UNIT_BASE = 30                                                          # (ids de sus eventos en cada mapa: 30, 31...)
 # los soldados de cada mapa (el autor: con las mismas mecanicas que los Genoma: ronda, vision, alerta, estrangularlos, combate doble...):
 # [n de Sierra, x, y, ronda, lo que dice antes del combate (lo de despues, LoseText, en tools/pbs.rb)]. La ronda: [:h, a, b] / [:v, a, b], ir y
-# venir a casillas a un lado y b al otro, mirando a los lados en cada extremo; [:loop, x1, y1], en circulo por el rectangulo hasta (x1, y1),
+# venir a casillas a un lado y b al otro (primero a la izquierda o arriba; con :right al final, primero a la derecha), mirando a los lados en cada
+# extremo; [:loop, x1, y1], en circulo por el rectangulo hasta (x1, y1),
 # patinando (el lago helado de las laderas)
 UNIT_GUARDS = {
   137 => [[1, 39, 28, [:h, 6, 6], "¡Alto! Esta isla es zona restringida por orden del Presidente. ¡Date la vuelta!"],
           [2, 54, 21, [:v, 6, 1], "¿Snake? Nos dijeron que te mantendrías al margen... ¡Pues no!"],
-          [13, 24, 10, [:h, 3, 3], "Llevo tres días vigilando este acantilado. ¡Por fin pasa algo!"],             # (el 13 y el 14, a los dos lados
-          [14, 34, 10, [:h, 4, 4], "Ese del váter de la playa dice que no te conoce. ¡Yo tampoco, pero te detengo igual!"]],   #   de la escalera: combate doble)
+          [13, 24, 10, [:h, 3, 4, :right], "Llevo tres días vigilando este acantilado. ¡Por fin pasa algo!"],     # (el 13 y el 14, a los dos lados
+          [14, 33, 10, [:h, 4, 3], "Ese del váter de la playa dice que no te conoce. ¡Yo tampoco, pero te detengo igual!"]],   #   de la escalera, en espejo: se
+          #                                                                         juntan arriba de ella en cada vuelta, combate doble)
   138 => [[3, 56, 37, [:h, 6, 6], "El objetivo es un Pokémon psíquico. Para cazarlo, hemos traído lo que más teme."],
           [4, 40, 20, [:h, 5, 6], "Dicen que lee la mente. Así que intento no pensar en nada... ¡Vamos!"],
           [5, 40, 12, [:h, 5, 6], "Las órdenes son claras: el activo vuelve vivo a Washington. Tú no entras en las órdenes."],
@@ -33,9 +35,11 @@ UNIT_GUARDS = {
           [20, 25, 25, [:h, 6, 6], "Hemos acampado a la vista de la cima. De aquí no pasas."]]
 }
 
-def unit_patrol(x, y, (kind, p, q))                                     # [ronda, direccion inicial]
+def unit_patrol(x, y, (kind, p, q, first))                              # [ronda, direccion inicial]
   case kind
-  when :h then [[:left] * p + look_after(:left) + [:right] * (p + q) + look_after(:right) + [:left] * q, 4]
+  when :h
+    first == :right ? [[:right] * q + look_after(:right) + [:left] * (p + q) + look_after(:left) + [:right] * p, 6]
+                    : [[:left] * p + look_after(:left) + [:right] * (p + q) + look_after(:right) + [:left] * q, 4]
   when :v then [[:up] * p + look_after(:up) + [:down] * (p + q) + look_after(:down) + [:up] * q, 8]
   else [[[:speed, 4], :walk_anim_off] + [:right] * (p - x) + [:down] * (q - y) + [:left] * (p - x) + [:up] * (q - y), 6]   # (patinando: sin mover las piernas)
   end
