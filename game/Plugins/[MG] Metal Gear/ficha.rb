@@ -143,3 +143,29 @@ module Game
     end
   end
 end
+
+# Medallas (el autor): no hay, pero por dentro se tienen siempre las 8 (que todo Pokemon obedezca); donde Essentials las enseña (la
+# pantalla de continuar y la de guardar), los jefes vencidos de la ficha ("Jefes", tools/overrides.py)
+module MGCard
+  def self.beaten(sw = $game_switches) = sw ? BOSSES.count { |b| sw[b[3]] } : 0
+  def self.showing_bosses(trainer, n) = trainer.dup.tap { |t| t.define_singleton_method(:badge_count) { n } }   # (solo para enseñarlo)
+end
+class Player
+  def badge_count = 8
+end
+class PokemonLoadScreen
+  alias __mg_bosses_start pbStartLoadScreen unless method_defined?(:__mg_bosses_start)
+  def pbStartLoadScreen
+    @save_data[:player] = MGCard.showing_bosses(@save_data[:player], MGCard.beaten(@save_data[:switches])) if @save_data[:player]
+    __mg_bosses_start
+  end
+end
+class PokemonSave_Scene
+  alias __mg_bosses_screen pbStartScreen unless method_defined?(:__mg_bosses_screen)
+  def pbStartScreen
+    real = $player; $player = MGCard.showing_bosses(real, MGCard.beaten)
+    __mg_bosses_screen
+  ensure
+    $player = real
+  end
+end

@@ -71,3 +71,11 @@ def fix_lit_n(t):
     return t
 h, st = load("SCRIPT_TEXTS"); st = [fix_lit_n(t) for t in st]; save("SCRIPT_TEXTS", h, st)
 print("saltos literales corregidos")
+
+# Textos de Essentials que cambian en este juego (inglés -> español)
+SCRIPT = {"Badges:": "Jefes:", "Badges": "Jefes"}                        # (las pantallas de continuar y de guardar: los jefes vencidos, ficha.rb; no hay medallas)
+h, st = load("SCRIPT_TEXTS")
+for i in range(0, len(st), 2):
+    if st[i] in SCRIPT: st[i + 1] = SCRIPT[st[i]]
+save("SCRIPT_TEXTS", h, st)
+print("textos de Essentials cambiados")

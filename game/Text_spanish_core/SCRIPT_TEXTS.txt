@@ -3547,7 +3547,7 @@ Tiempo
 Started
 Comienzo
 Badges:
-Medallas:
+Jefes:
 Pokédex:
 Pokédex:
 Time:
@@ -3593,7 +3593,7 @@ Error al guardar.
 Player
 Jugador
 Badges
-Medallas
+Jefes
 Would you like to save the game?
 ¿Quieres guardar la partida?
 WARNING!
