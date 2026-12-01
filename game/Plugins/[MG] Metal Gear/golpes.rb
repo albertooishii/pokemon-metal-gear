@@ -13,8 +13,9 @@ module MGKnock
 
   def can?
     p = $game_player; fx, fy = MGAction.front
-    !MGAction.busy? && MGAction.label.nil? && !p.mg_crouching? && $game_map.valid?(fx, fy) &&
-      !p.passable?(p.x, p.y, p.direction) && MGAction.events_in_front.empty? && $game_map.events.each_value.none?(&:starting)
+    !MGAction.busy? && MGAction.label.nil? && !p.mg_crouching? && $game_map.valid?(fx, fy) && !$game_map.terrain_tag(fx, fy).can_surf &&
+      !p.passable?(p.x, p.y, p.direction) && MGAction.events_in_front.empty? && $game_map.events.each_value.none?(&:starting)   # (el agua no
+    #                                                                     es pared: al examinarla, su mensaje, surf.rb; el autor)
   end
 
   def knock
