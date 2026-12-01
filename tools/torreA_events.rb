@@ -273,7 +273,7 @@ def hind_b_events(ev, bx, by)
       say "Otacon: La explosión de antes... ¿qué ha sido?"
       say "Snake: Ah... tuve que liquidar el helicóptero."
       say "Otacon: ¿Helicóptero? ¡Eso es increíble, Snake!"
-      say "Snake: Escucha. Sólo quiero asegurarme bien. ¿Es este el camino que lleva adonde guardan Metal Gear?"
+      say "Snake: Escucha. Solo quiero asegurarme bien. ¿Es este el camino que lleva adonde guardan Metal Gear?"
       say "Otacon: Sí. La entrada a la base subterránea de mantenimiento está en la parte de atrás del campo de nieve que hay delante."
       say "Snake: Ok. Busca un lugar seguro para esconderte un rato. Yo me voy bajo tierra."
       say "Otacon: Lo sé, lo sé. No tienes por qué decírmelo."

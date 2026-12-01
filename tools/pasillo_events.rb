@@ -174,7 +174,7 @@ def pasillo_events
     say "Campbell: ¡Desde ahí puede verle perfectamente! ¡Y sus Pokémon tampoco podrán alcanzarla con un ataque normal! ¡Necesita un Telescopio, para que uno de ellos dispare desde lejos!"
     say "Snake: Tranquilo, Coronel. Le aseguro que voy a salvar a Meryl como sea."
     say "Naomi: Me sorprende que estés dispuesto a sacrificarte... Tienes los genes de un soldado, no de un salvador."
-    say "Snake: ¿Estás intentando decir que sólo me interesa salvar el pellejo?"
+    say "Snake: ¿Estás intentando decir que solo me interesa salvar el pellejo?"
     say "Naomi: Yo no diría tanto, sin embargo..."
     say "Snake: No sé qué maldito aspecto tienen mis genes y no me importa. Funciono por instinto."
     say "Naomi: ¿Como un Pokémon salvaje?"
@@ -288,7 +288,7 @@ def pasillo_events
     say "Voz: No le matéis aún... Lo quiero vivito."
     say "Ocelot: Déjemelo a mí."
     say "Voz: No quiero más accidentes como el del Jefe DARPA."
-    say "Wolf: Sí. Es mi objetivo. Sólo para mí."
+    say "Wolf: Sí. Es mi objetivo. Solo para mí."
     move -1, [:through_off]; script "MGScene.hide(#{DRAG_PASS})"
     switch SW_PASS_CAPTURED, true; self_switch "A", true
     c(201, [0, TORTURA, TP["machine"][0], TP["machine"][1], 2, 1])  # (sin fundido: ya esta en negro; alli, del negro a la sala)

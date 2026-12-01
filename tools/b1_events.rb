@@ -195,7 +195,7 @@ def jefe_escena
       script "MGCam.look(#{MERYL_X}, 5)"                              # la camara pasa a la celda de al lado: la mujer, entrenando
       say "Snake: ¿Cómo piensan lanzarla?"
       script "MGCam.back"
-      say "Snake: Pensaba que este lugar era sólo para guardar cabezas nucleares desarmadas. Y no deberían tener acceso a un misil..."
+      say "Snake: Pensaba que este lugar era solo para guardar cabezas nucleares desarmadas. Y no deberían tener acceso a un misil..."
       say "Jefe DARPA: Lo que voy a decirle es información secreta. Estamos haciendo maniobras con un nuevo tipo de arma experimental. Un arma que cambiará el mundo."
       say "Snake: ¿Qué?"
       say "Jefe DARPA: Un arma capaz de lanzar un ataque nuclear desde cualquier lugar en la faz de la Tierra... Un tanque andante con capacidad nuclear. Ningún Pokémon podría detenerlo."

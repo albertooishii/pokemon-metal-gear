@@ -297,7 +297,7 @@ class Cmds
     say "Snake: O sea, que cierran la tapa y se limitan a esperar que desaparezca."
     say "Baker: Más o menos, sí. Y ni siquiera saben cómo almacenarlos bien. Muchos de los bidones están oxidados, y el residuo nuclear se filtra."
     say "Snake: ¡Es increíble!"
-    say "Baker: No sólo eso, además cada año se registran varios kilos de MASA."
+    say "Baker: No solo eso, además cada año se registran varios kilos de MASA."
     say "Snake: ¿MASA?"
     say "Baker: Significa material sin aparecer. Demuestra que existe un gran y bien organizado mercado negro en material nuclear."
     script 'MGReel.play(%w[misil2 bomba])'                             # otro misil, desde un submarino, y una prueba nuclear

@@ -79,7 +79,7 @@ def dock_events
       say "Campbell: Como yo esperaba. Use el ascensor para subir a la superficie. Y asegúrese de que nadie le vea."
       say "Campbell: Si es necesario, contácteme por Códec. La frecuencia es 140.85. Puede llamarme desde el menú."
       say "Campbell: Cuando contactemos con usted, el Códec emitirá un pitido."
-      say "Campbell: El receptor del Códec estimula directamente los huesecillos de su oreja. Sólo usted podrá escucharlo."
+      say "Campbell: El receptor del Códec estimula directamente los huesecillos de su oreja. Solo usted podrá escucharlo."
       say "Campbell: Y tenga cuidado: los soldados Genoma llevan Pokémon. Si le descubren, no dudarán en usarlos contra usted."
       say "Snake: Bien, estoy listo para ir."
       script "MGCodec.close"
@@ -176,14 +176,10 @@ def dock_events
       if_script("MGAlert.lift_ok?('el montacargas')") {
       say "El ascensor está aquí. ¿Subir al helipuerto?"
       if_yes {
-      if_else("FileTest.exist?(\"Data/Map%03d.rxdata\")" % m,
-        proc {
-          move -1, [:left, :left, :turn_down, [:wait, 6]]                # al centro de la plataforma, de cara a camara
-          script "pbBGMFade(1.0); MGLift.rise(#{PLATFORM}, 16)"          # sube con ella hasta perderse por arriba
-          script "MGLift.ride(!$game_switches[#{SW_LIFT_TITLE}]); $game_switches[#{SW_LIFT_TITLE}] = true"
-          transfer m, x, y, d
-        },
-        proc { say "El ascensor no responde... (el helipuerto todavía está en construcción)" })
+      move -1, [:left, :left, :turn_down, [:wait, 6]]                  # al centro de la plataforma, de cara a camara
+      script "pbBGMFade(1.0); MGLift.rise(#{PLATFORM}, 16)"            # sube con ella hasta perderse por arriba
+      script "MGLift.ride(!$game_switches[#{SW_LIFT_TITLE}]); $game_switches[#{SW_LIFT_TITLE}] = true"
+      transfer m, x, y, d
       }
       }
     })])

@@ -29,7 +29,7 @@ module MGPause
                "Snake: Sí.",
                "¿¡Qué demonios!?",
                "Snake: ¿O sea, sabes lo de Metal Gear?",
-               "Sólo rumores. Oí decir que era una especie de tanque andante que puede lanzar un ataque nuclear desde cualquier sitio... montañas, desiertos, marismas, etc.",
+               "Solo rumores. Oí decir que era una especie de tanque andante que puede lanzar un ataque nuclear desde cualquier sitio... montañas, desiertos, marismas, etc.",
                "Dicen que lo prueban contra Pokémon de tipo Acero y Roca... y que ni se inmutan.",
                "¿Pero tú eres el verdadero experto en Metal Gear, no?",
                "Snake: Sí, supongo que sí. ¿Pero, qué hay del sistema PAL que mencionó el Jefe DARPA?",
@@ -120,7 +120,7 @@ module MGPause
   def self.tower? = TOWER_A.include?($game_map&.map_id)
   HIND_NASTASHA = ["Para vencer al Hind, necesitas un SAM, un misil tierra-aire.",
                    "No puedes dispararlo con pequeñas armas de fuego. Si tuvieses un Stinger...",
-                   "Sólo unos pocos pilotos en el mundo pueden operar un Hind en una tormenta así.",
+                   "Solo unos pocos pilotos en el mundo pueden operar un Hind en una tormenta así.",
                    "El infrarrojo y el equipo de visión nocturna serían inútiles. Debe estar pilotando en manual. Por lo que tu Chaff no funcionará."]
   WALKWAY_CAMPBELL = ["Snake, el Hind sigue dando vueltas sobre la Torre de Comunicaciones.",
                       "Snake: Mierda. Aquí no hay ningún arma que pueda usar para atacar.",
@@ -149,9 +149,9 @@ module MGPause
   def self.tower_b? = TOWER_B.include?($game_map&.map_id) || (MGRoof::MAP == $game_map&.map_id && $game_player.y < MGRoof::B_EDGE)   # (y su azotea)
   NEED_SAM = ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."]
   STINGER_CHANCE = ["Tienes misiles Stinger. Ahora al menos tienes una oportunidad contra el Hind...",
-                    "Snake: ¿Sólo una dices?",
+                    "Snake: ¿Solo una dices?",
                     "Bueno, no es que estéis muy igualados.",
-                    "El Hind es un monstruo. Y tú sólo tienes una pequeña oportunidad, pero siempre es mejor que nada...",
+                    "El Hind es un monstruo. Y tú solo tienes una pequeña oportunidad, pero siempre es mejor que nada...",
                     "Snake: Qué análisis tan optimista, Nastasha."]
   OTACON_COMING = ["Snake, voy hacia donde estás.",
                    "Snake: ¿De qué me estás hablando?",
@@ -625,7 +625,7 @@ module MGPause
                   "Si está enfermo, tendrá que ir al aseo más de una vez. Y también tiene que dormir, como todo el mundo.",
                   "Esa será su oportunidad, Snake. Espere."],
                  CELL_CAMPBELL],
-      miller: ["Normalmente, cuando un soldado cae prisionero, sólo debe confesar los 4 Grandes. O sea, nombre, graduación, número de serie y fecha de nacimiento. Pero usted ya lo sabe, Snake.",
+      miller: ["Normalmente, cuando un soldado cae prisionero, solo debe confesar los 4 Grandes. O sea, nombre, graduación, número de serie y fecha de nacimiento. Pero usted ya lo sabe, Snake.",
                "No quiero que les cuente nada. Afortunadamente, usted es fuerte y sabe resistir."],
       otacon: [["Snake: Otacon, ¿te encuentras bien?",                # (dos llamadas seguidas: next_call)
                 "Sí. Gracias al camuflaje óptico, sin duda.",
@@ -688,7 +688,7 @@ module MGPause
                "Snake: ¿Qué demonios le pasa, Otacon?",
                "... Nada."],
       nastasha: ["Snake, no puedes ganar sin un Telescopio... ni salvar tampoco a la chica.",
-                 "Busca uno. Sólo así podrás salvar a Meryl."] }],
+                 "Busca uno. Solo así podrás salvar a Meryl."] }],
     [-> { $game_switches[172] }, {                                      # tras la muerte de Psycho Mantis (MGS1)
       campbell: ["Parece que Meryl está bien. Gracias, Snake.",
                  "Naomi: ...",
@@ -698,7 +698,7 @@ module MGPause
       otacon: ["Un soldado psíquico... menuda tristeza. Supongo que luchar era todo lo que sabía hacer...",
                "Snake: ¿Está sintiendo pena por él?",
                "Mantis tenía poderes increíbles... fantásticos. Quizás ese poder se podía haber usado para hacer feliz a la gente...",
-               "Es muy triste ver que todo ese poder se ha usado sólo para la guerra.",
+               "Es muy triste ver que todo ese poder se ha usado solo para la guerra.",
                "Snake: ..."],
       nastasha: ["Es tan irónico. La gente trabaja como esclavos para pagar armas que nunca deben utilizarse... armas que apuntan a esa misma gente. ¡Una locura!"] }],
     [-> { $game_temp.mg_meryl_codec }, {                                # antes del combate contra Meryl, controlada por Mantis (mantis.rb)
@@ -741,9 +741,9 @@ module MGPause
                  "También hay toneladas de datos acumulados de las pruebas nucleares realizadas en los últimos 40 años.",
                  "Con la rapidez de procesamiento de los superordenadores, pueden diseñar una nueva arma nuclear con simuladores de realidad virtual."],
       meiling_save: ["Un sabio que protege su propia comodidad no debe ser considerado un sabio.",   # (al llamarla: su proverbio de este momento)
-                     "Einstein lo dijo de otro modo: sólo vale la pena vivir una vida entregada a los demás.",
+                     "Einstein lo dijo de otro modo: solo vale la pena vivir una vida entregada a los demás.",
                      "Por eso estudié en el MIT en lugar de Princeton o Vassar como mis amigos.",
-                     "Quería estudiar física aplicada, no sólo teoría. Quería hacer cosas por la gente.",
+                     "Quería estudiar física aplicada, no solo teoría. Quería hacer cosas por la gente.",
                      "El Sistema de Radar Sóliton o el Sistema Códec... quería hacer algo que tuviese utilidad para la gente.",
                      "Y creo que el Dr. Emmerich pensaba lo mismo que yo.",
                      "Pero a él le utilizaron... lo usaron para crear una horrible máquina asesina.",
@@ -765,9 +765,9 @@ module MGPause
                  "No lo sé. Como le dije, no soy nada más que un intermediario.",
                  "Snake: ¿Están controlando los militares esta transmisión?",
                  "Por supuesto.",
-                 "Snake: Entiendo. El mundo es el escenario y nosotros sólo actores, ¿no?",
+                 "Snake: Entiendo. El mundo es el escenario y nosotros solo actores, ¿no?",
                  "Sí, pero incluso los actores influencian la obra.",
-                 "Sólo espero que seamos capaces de evitar un triste final."],
+                 "Solo espero que seamos capaces de evitar un triste final."],
       miller: ["Consiguió comunicar con Meryl. Bien... Ahora ya debe tener las llaves que anularán el código de detonación.",
                "Debería darse prisa, cada vez nos queda menos tiempo."],
       nastasha: ["Encontraste a Meryl. Bien."],
@@ -1100,7 +1100,7 @@ module MGPause
          _INTL("Snake: Sí, utilizarán a Metal Gear para hacerlo... Coronel, ¿sabía que aquí estaban realizando maniobras militares usando a Metal Gear?"),
          _INTL("... No lo sabía."),
          _INTL("Snake: ¿De veras?"),
-         _INTL("Snake, tiene que entenderlo. Sólo soy un intermediario en esta operación.")]
+         _INTL("Snake, tiene que entenderlo. Solo soy un intermediario en esta operación.")]
     l << _INTL("En fin, ¡dese prisa y vaya al sótano del segundo piso!") if ![88, 89].include?($game_map.map_id)
     l << _INTL("Debe salvar al presidente de ArmsTech antes de que los terroristas descubran su código.")
   end

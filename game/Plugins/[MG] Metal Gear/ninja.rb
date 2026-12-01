@@ -31,7 +31,7 @@ module MGNinja
   PEAK = 3                        # alto del salto, en casillas (cae con fuerza)
   NEAR_TIME = 1.0                 # escondido y Snake a su lado: lo que tarda en saltar o irse a otro escondite
   HIT_LINES = [_INTL("Ninja: Bien. Ahora luchemos como guerreros. Mano a mano, es la base de todo combate."),
-               _INTL("Ninja: Sólo un idiota confía su vida a un arma."),
+               _INTL("Ninja: Solo un idiota confía su vida a un arma."),
                _INTL("Ninja: ¡Bien hecho, Snake!"),
                nil,                                                    # (el cuarto, sin frase)
                _INTL("Ninja: ¿Cómo antes? He esperado mucho este dolor..."),

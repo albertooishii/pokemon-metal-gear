@@ -48,6 +48,6 @@ puts "muelle listo #{W}x#{H}, #{N} tiles"
 
 # nombre del interruptor en System.rxdata
 sys = rx_load("#{D}/System.rxdata"); sw = sys.instance_variable_get(:@switches); sw[SW_ELEVATOR_GUARD] = "MG: guardia del ascensor"; sw[SW_ELEVATOR_SCENE] = "MG: escena del ascensor"; sw[103] = "MG: conoces a Mei Ling"; sw[SW_ELEVATOR_CALLED] = "MG: ascensor llamado"; sw[SW_DOCK_INTRO] = "MG: escena inicial del muelle"; sw[SW_ELEVATOR_UP] = "MG: montacargas arriba"; sys.instance_variable_get(:@variables)[101] = "MG: proverbio de Mei Ling"
-sys.instance_variable_get(:@title_bgm).instance_variable_set(:@name, "Intro submarino")   # tema del titulo (PULSA START)
+sys.instance_variable_get(:@title_bgm).instance_variable_set(:@name, "Pantalla de titulo")   # tema del titulo (PULSA START)
 sys.instance_variable_set(:@magic_number, Time.now.to_i & 0x3fffffff)   # nuevo numero: al cargar partida se recargan los mapas cambiados
 rx_save("#{D}/System.rxdata", sys)

@@ -91,7 +91,7 @@ def campo_wolf(ev)
     script 'MGCodec.call(:otacon, "141.12")'
     say "Otacon: ¡¡Snake!! ¿¡Estás bien!?"
     say "Snake: ¡Otacon! ¿Había otros prototipos de camuflaje?"
-    say "Otacon: No. Sólo había cinco."
+    say "Otacon: No. Solo había cinco."
     say "Snake: Entonces... esto no es camuflaje óptico..."
     say "Otacon: ¿De qué me estás hablando?"
     say "Snake: Alguien me está apuntando... incluso en medio de la tormenta..."

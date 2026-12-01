@@ -50,7 +50,7 @@ def heli_events
       script "pbSetSelfSwitch(#{HIND}, \"A\", true); pbSetSelfSwitch(#{SOLDIER_H}, \"A\", true)"
       switch SW_HELI_INTRO, true                                   # (Golf releva al soldado de la escena; Hotel empieza su ronda)
       script "MGBinoculars.hide_view; MGCodec.show"
-      say "Campbell: Ya sólo quedan 18 horas hasta la hora límite. ¡Tiene que darse prisa!"
+      say "Campbell: Ya solo quedan 18 horas hasta la hora límite. ¡Tiene que darse prisa!"
       say "Mei Ling: Vaya... debe de estar loco para pilotar un Hind con este tiempo."
       say "Snake: ¿Quién habla?"
       say "Campbell: Ah, lo siento. No les he presentado aún. Esta es Mei Ling, nuestra especialista visual y de procesamiento de datos. Ella ha diseñado su Códec además de su sistema de radar Soliton. Contacte con ella si tiene alguna duda sobre ambos aparatos."

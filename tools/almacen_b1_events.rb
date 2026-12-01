@@ -131,7 +131,7 @@ def meryl_return_events(ev)
       say "Meryl: ¿Eh? Ah, ¿esto? Un tatuaje pintado, no es real. Era una fan de FOX-HOUND hace mucho. Cuando había allí tipos como tú y mi tío. Vosotros erais héroes reales."
       say "Snake: No hay héroes en la guerra. Todos los que conozco o están muertos... o en prisión."
       say "Meryl: Pero Snake. Eres un héroe. ¿No es así?"
-      say "Snake: Soy un hombre que hace bien lo que sabe. Sólo cuando burlo a la muerte en el campo de batalla me siento vivo."
+      say "Snake: Soy un hombre que hace bien lo que sabe. Solo cuando burlo a la muerte en el campo de batalla me siento vivo."
       # van hacia los lavabos (ella delante, Snake detras, con una casilla entre los dos): lo del culo, con Snake detras de ella
       script "e = $game_map.events[46]; e.through = false; MGDetour.run(e, $game_player.x - 4, $game_player.y + 1, 2)"
       move_nowait -1, [[:speed, 2], [:wait, 16], :down, :left, :left, :turn_left]
