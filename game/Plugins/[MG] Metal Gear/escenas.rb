@@ -372,6 +372,22 @@ module MGScene
     e.move_speed = speed
     steps.each { |d| e.move_generic(d); (Graphics.update; Input.update; pbUpdateSceneMap) while e.moving? }
   end
+  # alguien (walker: un evento o $game_player) que va hasta otro (Snake hasta quien le llama): delante de el, adonde mira, a gap casillas;
+  # si alli no se llega, a la casilla de su lado mas cercana. Y se miran
+  def come(walker, other = $game_player, gap: 1, speed: 4)
+    w = walker.is_a?(Integer) ? ev(walker) : walker; o = other.is_a?(Integer) ? ev(other) : other; return if !w || !o
+    fx, fy = { 2 => [0, 1], 4 => [-1, 0], 6 => [1, 0], 8 => [0, -1] }[o.direction]
+    goal = [o.x + fx * gap, o.y + fy * gap]
+    path_to(w, *goal, speed: speed) if [w.x, w.y] != goal
+    if [w.x, w.y] != goal
+      [[0, -1], [-1, 0], [1, 0], [0, 1]].sort_by { |dx, dy| (o.x + dx - w.x).abs + (o.y + dy - w.y).abs }.each do |dx, dy|
+        break if (w.x - o.x).abs + (w.y - o.y).abs <= 1
+        path_to(w, o.x + dx, o.y + dy, speed: speed)
+      end
+    end
+    face = ->(a, b) { dx, dy = b.x - a.x, b.y - a.y; dx.abs > dy.abs ? (dx > 0 ? a.turn_right : a.turn_left) : (dy > 0 ? a.turn_down : a.turn_up) }
+    face.(w, o); face.(o, w)
+  end
   def front(id, on) = ev(id)&.instance_variable_set(:@mg_front, on)      # (por delante de quien esta tumbado a su lado: screen_z)
   # alguien que arrastra un cuerpo andando de espaldas (Raven se lleva al falso Jefe DARPA de la celda), a tirones y con el sonido de
   # Fuerza de Pokemon: primero tira de el hasta tenerlo a su lado; luego va por path de cara al cuerpo, que le sigue pegado por la casilla

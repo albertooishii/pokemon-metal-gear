@@ -70,6 +70,7 @@ def unit_boss(map, pos, zone)
   scene = cmds {
     script "$game_player.straighten; pbNoticePlayer($game_map.events[#{UNIT_BOSS}])"
     say "Hardwick: Vaya, vaya. El famoso Solid Snake. El Presidente me dijo que quizá aparecería."
+    script "MGScene.come($game_player, #{UNIT_BOSS}, gap: 2)"            # (le llama y Snake va hasta el: delante, a dos casillas; el autor)
     say "Snake: ¿Y qué más le dijo?"
     say "Hardwick: Que es usted un hombre práctico. Ese Pokémon de ahí arriba es propiedad del gobierno de los Estados Unidos: costó más que toda esta isla."
     say "Hardwick: Un arma que piensa, que obedece y que no pide pensión. El sueño de cualquier ejército."

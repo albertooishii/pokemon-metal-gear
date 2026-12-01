@@ -123,7 +123,7 @@ Image.fromarray(np.concatenate([wa[:, k_ * 32:(k_ + 1) * 32] for k_ in reversed(
 yy, xx = np.mgrid[0:AH, 0:AW]
 # como en Pokemon (Anil, B/N: el autor): por la cuadricula, en tramos rectos de ancho fijo con las esquinas redondeadas. La poza, con su
 # islote (solo se llega surfeando); el arroyo, de 2 de ancho, al oeste con un escalon y, en su codo, al sur, al bosque de abajo
-POOL_R, ISLET = (58, 45, 64, 49), (60, 47, 61, 47)
+POOL_R, ISLET = (58, 45, 64, 50), (60, 47, 61, 47)                             # (la poza, 7x6: mas cuadrada; el autor)
 inr = lambda c, r, m=0: r[0] - m <= c[0] <= r[2] + m and r[1] - m <= c[1] <= r[3] + m
 wet_px = pond(AW, AH, [POOL_R, (50, 49, 58, 50), (41, 50, 50, 51), (41, 51, 42, H)]) & ~pond(AW, AH, [ISLET], 6)   # (cada tramo,
 #   metido una casilla en el siguiente: el agua sigue sin orilla en las uniones, que las esquinas redondeadas cortaban; el autor)
