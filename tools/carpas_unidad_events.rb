@@ -78,7 +78,7 @@ def barracon_events(map, x, y)
     [nil, "«Nos dijeron que era una misión sencilla: subir, coger un Pokémon y volver. Nadie dijo nada de volcanes.»"],
     [nil, "«Un Ditto se convirtió en Sierra 4 y estuvo una hora haciendo la ronda conmigo. El de verdad estaba durmiendo.»"],
     [nil, "«Esta noche he soñado con un Pokémon blanco que me decía que me fuera a casa. Creo que voy a hacerle caso.»"]])
-  tent_read(ev, 8, [[1, 5], [2, 5]], "Catre", [
+  tent_read(ev, 8, [[1, 5], [2, 5]], "Catre deshecho", [   # (no "Catre": ese es el de descansar de las carpas medicas)
     [nil, "El catre aún está caliente. Su dueño se fue con prisa: se dejó las botas debajo."],
     [nil, "Sobre la manta, una carta sin terminar: «Querida mamá: aquí todo bien. Hace un poco de fresco...»"]], paper: false)
   tent_read(ev, 10, [[4, 4]], "Estufa", [[nil, "La estufa aún está caliente. Lo único que calienta en toda la isla."]], paper: false)

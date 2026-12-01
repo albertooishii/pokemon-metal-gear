@@ -16,7 +16,9 @@ module MGAction
              "Grieta" => "Entrar", "Mostrador" => "Hablar", "Libreria" => "Examinar", "Puerta del laboratorio" => "Abrir", "Llave de alto voltaje" => "Usar",
              "Taquilla" => "Esconderse", "Maquina de fosiles" => "Usar", "Maquina de formas" => "Usar", "Meryl" => "Hablar", "Cachorro" => "Examinar",
              "Maletin de Snake" => "Abrir", "Traje" => "Examinar", "Liquid tendido" => "Examinar", "Santuario" => "Examinar", "Marcas" => "Ver",
-             "Baker" => "Hablar", "Artillero" => "Examinar", "Uniforme" => "Examinar", "Otacon" => "Hablar", "Mantis" => "Examinar" }
+             "Baker" => "Hablar", "Artillero" => "Examinar", "Uniforme" => "Examinar", "Otacon" => "Hablar", "Mantis" => "Examinar",
+             "Mapa" => "Examinar", "Ficha" => "Leer", "Radio" => "Escuchar", "Orden" => "Leer", "Informe" => "Leer", "Taza" => "Examinar",   # (las carpas
+             "Diario" => "Leer", "Latas" => "Examinar", "Estufa" => "Examinar", "Manual" => "Leer", "Catre deshecho" => "Examinar" }   #  de la unidad)
   #   (todo evento que se usa con A lleva su aviso; los Pokemon que viven en los mapas, "Hablar": label_of. Sin aviso a proposito: los objetos
   #   enterrados del campo de minas, que se confundirian con los Voltorb, y los legendarios, como en Pokemon)
   HERE_LABELS = { "Hueco" => "Bajar", "Rejilla del suelo" => "Asomarse" }                            # eventos que se usan desde su propia casilla
