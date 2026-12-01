@@ -138,6 +138,9 @@ strip = near_c & ((sk_u[:AH] > 0) | (sk_t > 0) | (sk > 0)) & ~is_rim(Gk); G[stri
 face, side = face | face_t | face_u, np.maximum(np.maximum(side, side_t), side_u)
 side = np.where(strip, np.maximum(np.maximum(sk_u[:AH], sk_t), sk), side)
 wall_ = face | side.astype(bool)                                                 # (en el suelo del paso, nada de cantos sueltos: lo que no esta
+lum_ = lambda g: g.astype(float) @ [0.3, 0.59, 0.11]                            # (el pie de la cara de encima de cada cornisa y su sombra, rectos hasta
+foot_ = near_c & ~wall_ & (lum_(Gk) < lum_(G0) - 4) & ~is_rim(Gk); G[foot_] = Gk[foot_]   #  la pared del paso, como estaban: al redondear la
+#   esquina de cada capa, el pie de la de encima se cortaba antes de llegar)
 dw_ = ndimage.distance_transform_edt(~wall_); cm_ = cmask(cells_of("c")) & ~wall_   #   pegado a sus paredes; lo pegado, como estaba)
 G[cm_ & (dw_ > 2)] = G0[cm_ & (dw_ > 2)]; G[cm_ & (dw_ <= 2)] = Gk[cm_ & (dw_ <= 2)]
 rim_ = is_rim(G)                                                                # (y el canto de la cresta que se curva sobre la nieve pisada de la
@@ -151,6 +154,9 @@ for y_ in range(AH - 1, -1, -1):                                                
     m_ = np.zeros(AW, bool); m_[lr_[0]:lr_[1]] = True; m_ &= rim_[y_]
     G[y_, m_] = G0[y_, m_]
 F.G[:] = G
+if "--debug" in sys.argv:                                                       # (depuracion: lo pintado sobre el suelo del paso, en rojo)
+    d_ = (G != G0).any(2) & ~wall_ & ndimage.binary_dilation(cmask(cells_of("c")), iterations=24)
+    dbg = G.copy(); dbg[d_] = (255, 0, 0); Image.fromarray(dbg).save("/tmp/claude-1000/-home-albertooishii-Documentos-Pok-mon-Metal-Gear/7eb1f1ad-8f72-4ab1-89d6-4793dc603449/scratchpad/dbg.png")
 # la cima de la roca de Mewtwo: roca lisa de basalto (el calor del crater), con la nieve que entra por detras, desde la cresta, con un borde
 # irregular y su canto claro (como nieve posada sobre la roca)
 is_wall = lambda x, y: face[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.2 or side[y * A:(y + 1) * A, x * A:(x + 1) * A].astype(bool).mean() > 0.3
