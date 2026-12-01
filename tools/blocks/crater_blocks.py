@@ -184,6 +184,21 @@ for lo_, hi_, pick in ((XC - 3 * A, XC, max), (XC, XC + 3 * A, min)):
             elif d_ > RC - 1: G[y_, x_] = W_
             elif d_ > RC - 2 and y_ <= YL + 2: G[y_, x_] = w_                     # (su tono de dentro, solo al doblar: el borde no lo lleva)
             else: G[y_, x_] = G[y_, x_ - sgn * 6] if y_ > YL + 1 else snow_
+    # y lo alto de la pared, por el lado del paso, tambien en curva (no en escalon: arriba era mas estrecha y se ensanchaba de golpe)
+    RT = 4
+    rock_at = lambda y_, x_: G[y_, x_].astype(float) @ [0.3, 0.59, 0.11] < 150
+    win = range(xs2 + sgn, XC, sgn)                                             # (de la cornisa hacia el paso)
+    edge_ = lambda y_: [x_ for x_ in win if rock_at(y_, x_)]
+    e0 = edge_(YL + RT)
+    if not e0: continue
+    e0 = max(e0) if sgn > 0 else min(e0)                                        # (su borde donde ya es ancha)
+    for y_ in range(YL, YL + RT):
+        tgt = int(round(e0 - sgn * RT + sgn * np.sqrt(max(0, RT * RT - (YL + RT - y_ - 0.5) ** 2))))   # (el borde, en cuarto de circulo,
+        #                                                                         por el centro de cada pixel: baja 2, 1, 0...)
+        for x_ in win:
+            beyond = (x_ - tgt) * sgn > 0
+            if beyond and rock_at(y_, x_): G[y_, x_] = G0[y_, x_]                # (lo que sobra: el suelo del paso)
+            elif not beyond and not rock_at(y_, x_) and (x_ - xs2) * sgn > 2: G[y_, x_] = G[y_, x_ - sgn * 3]   # (lo que falta: su roca)
 F.G[:] = G
 if "--debug" in sys.argv:                                                       # (depuracion: lo pintado sobre el suelo del paso, en rojo)
     d_ = (G != G0).any(2) & ~wall_ & ndimage.binary_dilation(cmask(cells_of("c")), iterations=24)
