@@ -78,9 +78,10 @@ def main():
     pools = collections.defaultdict(list); wait = []
     for k, z in prev.items():
         if k != "waiting": pools[int(k)] = sorted({root(x[1]) for x in z["post"]})
+    FOSSIL = {"OMANYTE", "KABUTO", "AERODACTYL"}                       # (no son salvajes: tools/pbs.rb, FOSSIL_LINES)
     surf = []                                                           # (las de agua que no salian: al surf de la isla Akun (el autor),
     for r in todo:                                                      #  MG_WATER de tools/pbs.rb; las nuevas, aun sin zona)
-        if r in old: continue
+        if r in old or r in FOSSIL: continue                            # (los fosiles se reviven en la maquina de Otacon: tools/fosiles.rb)
         types = sp[final(r)]["types"] or sp[r]["types"]
         if "WATER" in sp[r]["types"]: surf.append(r); continue             # (por la forma basica: Eevee y Bidoof, a tierra)
         fits = [t for t in types if t in FIT]

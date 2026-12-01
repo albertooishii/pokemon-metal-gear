@@ -9,7 +9,7 @@ require_relative "almacen_events"         # NUKE_B1
 require "json"
 SW_B1O_GLASS = 159                                               # 159-163: las cinco puertas de cristal de las salas, abiertas
 SW_B1O_MEN, SW_B1O_WOMEN = 164, 165                              # las puertas de los aseos, abiertas
-SW_B1O_MERYL = 166                                               # la vuelta al B1 tras el Ninja (Meryl disfrazada; lo activara esa escena, pendiente)
+SW_B1O_MERYL = 166                                               # la vuelta al B1 tras el Ninja (Meryl disfrazada; la enciende la escena de Otacon, lab_events.rb)
 SW_B1O_MERYL_RUN, SW_B1O_MERYL_MET = 167, 168                    # Meryl ha visto a Snake y se ha metido en el aseo; ya se han encontrado (te sigue)
 SW_B1O_MERYL_IN = 170                                            # Meryl ha entrado en el aseo (hasta entonces, su puerta no se abre: siempre llega antes)
 SW_JOHNNY_SHOP = 210                                             # tras la fuga de la celda (tortura_events): Johnny, en el aseo de caballeros
