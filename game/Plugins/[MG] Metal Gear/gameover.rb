@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: GAME OVER y continuaciones al estilo MGS1.
 #   Si caen todos tus Pokemon: pantalla de GAME OVER ("¿Snake? ¿Snake? ¡¡SNAAAKE!!"),
 #   CONTINUAR (vuelves a la entrada de la zona, Pokemon curados, guardias en su sitio) o SALIR.
-#   Al cargar partida tambien se empieza en la entrada de la zona donde se guardo.
+#   Al cargar partida tambien se empieza en la entrada de la zona donde se guardo (en la isla Akun del posjuego, no: donde se guardo).
 # Entrada de cada zona: ENTRANCES, o el punto por el que se entro al mapa por ultima vez.
 #===============================================================================
 module MGZone
@@ -145,8 +145,9 @@ module Game
       [:BINOCULARS, :CIGARETTES].each { |it| $bag.add(it) if !$bag.has?(it) && !$player.party.empty? }   # equipo inicial (partidas antiguas)
       MGReady.sweep                                                                  # objetos de uso en el mapa, al boton Select
       $bag.mg_tidy_cards                                                             # (una sola tarjeta: partidas de antes)
-      x, y, d = MGZone.entrance
       MGAlert.reset
+      return if (MGGuarida::ISLAND + [142]).include?($game_map.map_id)             # (en la isla Akun y su carpa, el posjuego: donde se guardo; el autor)
+      x, y, d = MGZone.entrance
       $map_factory.setup($game_map.map_id)
       $game_player.moveto(x, y)
       { 2 => :turn_down, 4 => :turn_left, 6 => :turn_right, 8 => :turn_up }[d]&.then { |m| $game_player.send(m) }
