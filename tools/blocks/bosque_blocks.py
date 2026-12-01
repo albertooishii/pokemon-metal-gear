@@ -84,7 +84,8 @@ anil_cave(F.G, CAVE, TOP, BASALT)                                               
 # cascada y el arroyo que baja recto de ella al rio; el rio, recto de lado a lado, que a la derecha se abre en un remanso con su islote; y
 # la terma, como estaba (redondeada)
 inr = lambda c, r, m=0: r[0] - m <= c[0] <= r[2] + m and r[1] - m <= c[1] <= r[3] + m
-UPPER, POOL, STREAM = (FALL[0], 0, FALL[1], TOP - 4), (FALL[0] - 3, TOP, FALL[1], TOP + 2), (FALL[0] + 1, TOP + 3, FALL[1], RIVER0 - 1)
+UPPER, POOL, STREAM = (FALL[0], 0, FALL[1], TOP - 4), (FALL[0] - 3, TOP, FALL[1], TOP + 2), (FALL[0] + 1, TOP + 2, FALL[1], RIVER0)   # (el arroyo, metido una
+#   fila en la poza y en el rio: sin las esquinas redondeadas de la union, que hacian un entrante en la orilla; el autor)
 MOAT.append((8, TOP + 10, 9, RIVER0))                                           # (la bajada del foso al rio, por la izquierda)
 # (la poza, solo al pie de la cascada, sin el trozo de la derecha: el autor)
 wet_px = pond(AW, AH, [UPPER, POOL, STREAM, (-1, RIVER0, W, RIVER1)] + MOAT)   # (y el foso del claro de las ruinas)
@@ -144,9 +145,7 @@ F.grass = tall_grass(GRASS, "referencias/essentials_bw/repo/Graphics/Tilesets/Ou
 # todo lo que no es claro, agua, acantilado ni ruinas: arboles en filas de 2 en 2, como en B/N (cada fila tapa el pie de la de detras); delante
 # de la cara del acantilado, solo en los lados (en lo que se juega, se ve la roca, con su paso al pie)
 OPEN = Z1 | Z2 | Z3 | CLEARING | SPRINGS | NOOK | RZ | SHRINE_Z | PATHS | GROVE | cells(*BRIDGE_EW)
-busy = (OPEN | WATER | cells(EX0 - 2, EY0 - 1, EX0 - 1, EY1 + 2) | cells(EX1 + 1, EY0 - 1, EX1 + 2, EY1 + 2)   # (sin arboles pegados a las salidas
-        #                                                                         del puente del arroyo: sus copas las tapaban; el autor)
-        | {(x + i, y + j) for x, y in ROCKS for i in (-1, 0, 1) for j in (-1, 0, 1, 2)}   # (ni sobre ni delante de las rocas de las termas)
+busy = (OPEN | WATER | {(x + i, y + j) for x, y in ROCKS for i in (-1, 0, 1) for j in (-1, 0, 1, 2)}   # (ni sobre ni delante de las rocas de las termas)
         | cells(FALL[0] - 1, TOP - 4, FALL[1] + 1, TOP) | cells(CAVE, TOP - 4, CAVE + 3, TOP) | cells(MX, TOP - 3, W - MX - 1, TOP - 1))
 fits = lambda x, y: not any((x + i, y + j) in busy for i in (0, 1) for j in (0, 1))
 # los arboles, todos en la rejilla al tresbolillo de B/N (de 2x2, en las filas pares: casa con el pie del acantilado, los senderos y las
@@ -160,7 +159,7 @@ F.blocked |= {c for c in GAPS if margin(*c)}
 _pre = np.asarray(F.obj)[..., 3].copy()
 trees(F, TREES, rng(2000), muted=True)
 _crowns = np.asarray(F.obj)[..., 3] > _pre                                      # (solo lo que han pintado los arboles: no las orillas de las termas)
-for c in OPEN | (GAPS - F.blocked):                                             # (las copas que caen sobre lo que se pisa tapan a quien pasa,
+for c in (OPEN - cells(*BRIDGE_EW)) | (GAPS - F.blocked):                         # (el puente, no: lo tapaba a el; el autor)                                             # (las copas que caen sobre lo que se pisa tapan a quien pasa,
 #                                                                                   tambien en los huecos entre los arboles; las orillas, no: el autor)
     x, y = c
     if 0 <= x < W and 0 <= y < H and _crowns[y * A:(y + 1) * A, x * A:(x + 1) * A].any(): F.high.add(c)
