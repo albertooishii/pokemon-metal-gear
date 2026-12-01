@@ -110,6 +110,7 @@ module MGGuard
       return (dx * fx) + (dy * fy) >= 0
     end
     return false if player_hidden?
+    return false if MGCamo.on?                                # con el camuflaje optico no le ven (MGS1), salvo pegado a ellos (arriba)
     return false if !greet && friend?(ev)                     # (la caja que marco el cachorro: huele a ellos)
     return false if dx.abs > SCREEN_REACH[0] || dy.abs > SCREEN_REACH[1]   # fuera de la pantalla
     in_cone?(ev.direction, dx, dy, range, alert) && clear_ray?(ev.map, ev.x, ev.y, px, py)

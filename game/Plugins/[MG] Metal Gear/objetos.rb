@@ -73,7 +73,7 @@ ItemHandlers::UseInField.add(:OUTFITBAG, proc { |_item|
   else
     pbSEPlay("MGS item equip")
   end
-  pbMessage(MGCamo.on? ? _INTL("Snake se ha puesto el camuflaje óptico. Los Pokémon salvajes no le verán.") : _INTL("Snake se ha cambiado de ropa."))
+  pbMessage(MGCamo.on? ? _INTL("Snake se ha puesto el camuflaje óptico. Ni los soldados ni los Pokémon salvajes le verán.") : _INTL("Snake se ha cambiado de ropa."))
   next true
 })
 class Game_Player
