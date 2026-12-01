@@ -97,9 +97,9 @@ F.G[:] = F.tiled(SAND); F.G[up] = F.tiled(LAWN)[up]
 # escaleras
 RIMS = np.zeros((AH, AW), bool)
 faces = anil_band(F.G, TIER1, BASALT, seed=900, rim=lambda x, y: True, rims=RIMS)
-F.stairs |= carved_stairs(R, faces, *STAIRS[0], "#8f877e", "#3d3837", "#544e4c", "#262327")
+F.stairs |= carved_stairs(R, faces, *STAIRS[0], "#8f877e", "#3d3837", "#544e4c", "#262327", rows=3)   # (las tres de roca, sin el canto de hierba)
 f2 = anil_band(F.G, TIER2, BASALT, seed=910, rim=lambda x, y: True, rims=RIMS)
-F.stairs |= carved_stairs(R, f2, *STAIRS[1], "#8f877e", "#3d3837", "#544e4c", "#262327")
+F.stairs |= carved_stairs(R, f2, *STAIRS[1], "#8f877e", "#3d3837", "#544e4c", "#262327", rows=3)
 faces |= f2
 grass_lip(F.G, RIMS, F.tiled(LAWN), "#%02x%02x%02x" % tuple(np.percentile(LAWN.reshape(-1, 3), 4, 0).astype(int)), seed=920)
 # (donde estaba la boca de la cueva marina, la cara lisa: ahi, la grieta a la guarida de Lugia, tools/grietas.rb)

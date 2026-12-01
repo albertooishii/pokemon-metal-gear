@@ -73,14 +73,17 @@ def anil_cave(G, x, ty, stops, A=16):
             if k == 2: t[..., 3] *= (t[..., :3] @ np.array([0.3, 0.59, 0.11]) < 160)
             _put(G, t, _rock(t, stops), (x + c) * A, (ty - 2 + k) * A)
 
-def carved_stairs(R, face, x0, x1, tread, riser, light, dark, A=16):
+def carved_stairs(R, face, x0, x1, tread, riser, light, dark, A=16, rows=None):
     """la escalera tallada en una cara de roca (face: su mascara, la de cliff_walls), de la columna x0 a la x1: huellas (tread) y tabicas en
-    sombra (riser), con sus costados (light, el de la izquierda; dark, el de la derecha); devuelve sus casillas (Floor.stairs)"""
+    sombra (riser), con sus costados (light, el de la izquierda; dark, el de la derecha); devuelve sus casillas (Floor.stairs): las filas de la
+    cara (no el pie que asoma unos px a lo de abajo) o, con rows, solo esas de abajo (las de roca de anil_band, sin su canto de lo alto, que es
+    suelo de arriba); de una escalera no se sale por los lados, asi que en ellas no se podria andar por el borde (el autor)"""
     ys_ = np.nonzero(face[:, x0 * A + 8])[0]; SY0, SY1 = ys_.min() - 2, ys_.max() + 3
     SX0, SX1 = x0 * A + 4, (x1 + 1) * A - 4
     R(SX0 - 3, SY0, SX0, SY1, light); R(SX1, SY0, SX1 + 3, SY1, dark)
     for yy in range(SY0, SY1, 6): R(SX0, yy, SX1, yy + 3, tread); R(SX0, yy + 3, SX1, min(yy + 6, SY1), riser)
-    return {(x, y) for x in range(x0, x1 + 1) for y in range(SY0 // A, (SY1 - 1) // A + 1)}
+    y0 = ys_.max() // A - rows + 1 if rows else ys_.min() // A
+    return {(x, y) for x in range(x0, x1 + 1) for y in range(y0, ys_.max() // A + 1)}
 
 def cliff_walls(G, valley, stops, side_w=16, rim=("#eef3f9", "#c3cddb"), foot="#4b5872", seed=0, A=16):
     """las paredes de un valle en curva (valley: mascara en px), como un Monte Plateado de Anil: donde el valle queda al sur, la cara de roca
