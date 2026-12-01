@@ -619,8 +619,8 @@ Pokemon = TYRANITAR,67
 [VR_VERDE,Verde]
 LoseText = Datos de combate superados.
 Items = MEGARING
-Pokemon = CHARIZARD,62
-    Item = CHARIZARDITEY
+Pokemon = VENUSAUR,62
+    Item = VENUSAURITE
 Pokemon = CLEFABLE,60
 Pokemon = GENGAR,60
 Pokemon = KANGASKHAN,60
@@ -835,8 +835,8 @@ Pokemon = BLASTOISE,80
 [VR_VERDE,Verde,1]
 LoseText = Datos de combate superados.
 Items = MEGARING
-Pokemon = CHARIZARD,100
-    Item = CHARIZARDITEY
+Pokemon = VENUSAUR,100
+    Item = VENUSAURITE
 Pokemon = CLEFABLE,100
 Pokemon = GENGAR,100
 Pokemon = KANGASKHAN,100

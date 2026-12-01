@@ -1152,8 +1152,8 @@ T
 # maestros (Rojo, el ultimo); sus niveles, adaptados de sus juegos (VR_LEVELS: cada uno, algo por encima del anterior; su as, el primero
 # de su lista, el que megaevoluciona, 2 niveles mas)
 VR_FLOORS = [
-  ["VR_VERDE", "Verde", "CHARIZARDITEY", %w[CHARIZARD CLEFABLE GENGAR KANGASKHAN VICTREEBEL NINETALES]],   # (la de Let's Go, en vez de Hoja, con
-  #                                                                       el inicial cambiado con Azul, que lleva a Blastoise: el autor)
+  ["VR_VERDE", "Verde", "VENUSAURITE", %w[VENUSAUR CLEFABLE GENGAR KANGASKHAN VICTREEBEL NINETALES]],   # (la de Let's Go, en vez de Hoja; su
+  #                                                                       inicial, Venusaur: Azul, Blastoise, y Rojo, Charizard; el autor)
   ["VR_ECO", "Eco", "HERACRONITE", %w[HERACROSS TYPHLOSION AMPHAROS STEELIX CROBAT URSARING]],
   ["VR_KRIS", "Cris", "FERALIGITE", %w[FERALIGATR AZUMARILL ESPEON LANTURN XATU MILTANK]],   # (Cris, de Cristal: su Totodile, el que deja Eco)
   ["VR_AZUL", "Azul", "BLASTOISINITE", %w[BLASTOISE PIDGEOT ALAKAZAM RHYDON EXEGGUTOR ARCANINE]],
