@@ -1156,7 +1156,8 @@ VR_FLOORS = [
   #                                                                       inicial, Venusaur: Azul, Blastoise, y Rojo, Charizard; el autor)
   ["VR_ECO", "Eco", "HERACRONITE", %w[HERACROSS TYPHLOSION AMPHAROS STEELIX CROBAT URSARING]],
   ["VR_KRIS", "Cris", "FERALIGITE", %w[FERALIGATR AZUMARILL ESPEON LANTURN XATU MILTANK]],   # (Cris, de Cristal: su Totodile, el que deja Eco)
-  ["VR_AZUL", "Azul", "BLASTOISINITE", %w[BLASTOISE PIDGEOT ALAKAZAM RHYDON EXEGGUTOR ARCANINE]],
+  ["VR_AZUL", "Azul", "BLASTOISINITE", %w[BLASTOISE TAUROS AERODACTYL ALAKAZAM EXEGGUTOR GYARADOS]],   # (el de Let's Go, con su inicial,
+  #                                                                       Blastoise, en vez de Charizard, que es de Rojo; el autor)
   ["VR_LANCE", "Lance", "DRAGONINITE", %w[DRAGONITE GYARADOS AERODACTYL CHARIZARD KINGDRA SALAMENCE]],
   ["VR_BRUNO", "Bruno", "SCEPTILITE", %w[SCEPTILE SWELLOW MANECTRIC BRELOOM AGGRON SALAMENCE]],
   ["VR_AURA", "Aura", "BLAZIKENITE", %w[BLAZIKEN LOPUNNY GARDEVOIR ALTARIA ABSOL FLYGON]],

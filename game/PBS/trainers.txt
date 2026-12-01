@@ -654,11 +654,11 @@ LoseText = Datos de combate superados.
 Items = MEGARING
 Pokemon = BLASTOISE,65
     Item = BLASTOISINITE
-Pokemon = PIDGEOT,63
+Pokemon = TAUROS,63
+Pokemon = AERODACTYL,63
 Pokemon = ALAKAZAM,63
-Pokemon = RHYDON,63
 Pokemon = EXEGGUTOR,63
-Pokemon = ARCANINE,63
+Pokemon = GYARADOS,63
 #-------------------------------
 [VR_LANCE,Lance]
 LoseText = Datos de combate superados.
@@ -870,11 +870,11 @@ LoseText = Datos de combate superados.
 Items = MEGARING
 Pokemon = BLASTOISE,100
     Item = BLASTOISINITE
-Pokemon = PIDGEOT,100
+Pokemon = TAUROS,100
+Pokemon = AERODACTYL,100
 Pokemon = ALAKAZAM,100
-Pokemon = RHYDON,100
 Pokemon = EXEGGUTOR,100
-Pokemon = ARCANINE,100
+Pokemon = GYARADOS,100
 #-------------------------------
 [VR_LANCE,Lance,1]
 LoseText = Datos de combate superados.
