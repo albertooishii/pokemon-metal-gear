@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from sotano import Floor, A, OUT, cells
-from nieve import SNOW, P, periodic, ramp, ground_shadow, hexc, kit_sprite, BASALT, MGS_ROCK, fumarole, autos_top_frame
+from nieve import SNOW, P, periodic, ramp, ground_shadow, hexc, kit_sprite, BASALT, fumarole, autos_top_frame
 from acantilado import cliff_walls, carved_stairs
 from orilla import water, water_frame, kit_water
 from paintlib import dither_levels
@@ -102,8 +102,7 @@ for _ in range(26):                                                            #
     F.d.line(pts, fill=C("#4b4440"))
 G = F.G.copy()
 # =============================== EL BORDE Y LA ROCA DE MEWTWO ===============================
-face_u, side_u = cliff_walls(G, valley_u, MGS_ROCK, seed=143)                 # (de la mas baja a la mas alta: las terrazas y la cresta; la de
-#   abajo, de la roca de las laderas, como su risco de debajo, unido sin carga; arriba, el basalto del volcan: el autor)
+face_u, side_u = cliff_walls(G, valley_u, BASALT, seed=143)                   # (de la mas baja a la mas alta: las terrazas y la cresta)
 face_t, side_t = cliff_walls(G, valley_t, BASALT, seed=142)
 face, side = cliff_walls(G, valley, BASALT, seed=141)
 face, side = face | face_t | face_u, np.maximum(np.maximum(side, side_t), side_u)
