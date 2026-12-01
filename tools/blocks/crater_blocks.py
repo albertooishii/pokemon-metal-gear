@@ -57,7 +57,8 @@ for y in range(H):
         terrace2 = rr(x, y, -3 + PD, -5 + PD, 66 + PD, 59 + PD, 12)              # (la tercera capa, en el mismo espacio: el autor)
         if inner: MASK[y][x] = k if k in "afpwor" else "."
         else: MASK[y][x] = "R" if crest else "t" if terrace else "u" if terrace2 else "v"
-        if rr(x, y, 27 + PD, 3 + PD, 36 + PD, 16 + PD, 2.5) and MASK[y][x] in ".R": MASK[y][x] = "M"   # (de 9: centrada)
+        if rr(x, y, 27 + PD, 3 + PD, 36 + PD, 16 + PD, 1 if y >= 10 + PD else 2.5) and MASK[y][x] in ".R": MASK[y][x] = "M"   # (de 9: centrada;
+        #   abajo, sin recortar sus esquinas: su cara, recta y de una altura: el autor)
 MASK = ["".join(l) for l in MASK]
 K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "v"
 cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
@@ -95,7 +96,10 @@ valley_t_full = valley_t.copy()                                                #
 valley_u &= ~cmask(C_UP["u"]); valley_t &= ~cmask(C_UP["t"])
 ZONE_T = cmask(TERRACE | {c for c in cells_of("c") if band_of(c[1]) == "t"})
 ZONE_R = cmask(HIGH | {c for c in cells_of("c") if band_of(c[1]) in "RM"})
-inside = (ndimage.gaussian_filter(cmask(cells_of(".wapfor")).astype(float), 7.0) + (noise(48, 4) - 0.5) * 0.6 > 0.5) & valley
+FLOOR_ = cells_of(".wapfor")                                                    # (la ceniza llega al pie de la roca de Mewtwo y de la
+ALTAR_ = {c for c in cells_of("M") if c[1] >= 7 + PD}                           #   pared del norte, sin manchas de nieve)
+WALL_IN = ALTAR_ | {c for c in cells_of("R") if c[1] <= 7 + PD and any((c[0] + dx, c[1] + 1) in FLOOR_ for dx in (-1, 0, 1))}
+inside = (ndimage.gaussian_filter(cmask(FLOOR_ | WALL_IN).astype(float), 7.0) + (noise(48, 4) - 0.5) * 0.6 > 0.5) & valley
 mx_, my_ = (min(x for x, _ in cells_of("c")) + max(x for x, _ in cells_of("c")) + 1) / 2 * A, (min(y for _, y in cells_of("c")) + 1.5) * A
 tongue = ((xx - mx_) / (3.4 * A)) ** 2 + ((yy - my_) / (2.6 * A)) ** 2 + (noise(51, 3) - 0.5) * 0.9 < 1   # (la nieve pisada que entra por el paso)
 inside &= ~tongue
@@ -113,23 +117,27 @@ for _ in range(26):                                                            #
     F.d.line(pts, fill=C("#4b4440"))
 G0 = F.G.copy()
 # =============================== EL BORDE Y LA ROCA DE MEWTWO ===============================
+# el canto de detras de las terrazas, sin los arcos sueltos de sus esquinas (cliff_walls, clip_lip); no junto al paso, cuyas esquinas ya van
+# a mano (mas abajo)
+CLIP = ~cmask({(x + dx, y + dy) for x, y in cells_of("c") for dx in range(-3, 4) for dy in range(-3, 4)})
 PADV = 3 * A + 8                                                                # (la de abajo, con lo bajo de debajo del borde, fuera del mapa: su
 Gu = np.concatenate([G0, G0[-PADV:]], 0)                                        #   cara, hasta el borde; lo de fuera se tira)
 low_u = np.concatenate([cmask({(x, y) for y in range(H) for x in range(W) if (x, y) not in HIGH | TERRACE | TERRACE2}), np.ones((PADV, AW), bool)])
 vu = (ndimage.gaussian_filter(low_u.astype(float), 7.0) + (np.concatenate([nz, nz[:PADV]]) - 0.5) * 0.08 > 0.5) | \
      np.concatenate([cmask(cells_of(".cwapforv")), np.ones((PADV, AW), bool)])  # (lo bajo de fuera, en curva como lo de dentro: la esquina de la
 vu_full = vu.copy(); vu[:AH] &= ~cmask(C_UP["u"])                                #   cara con el paso, redondeada)
-face_u, side_u = cliff_walls(Gu, vu, BASALT, seed=143)                           # (de la mas baja a la
+CLIP_PAD = np.concatenate([CLIP, np.ones((PADV, AW), bool)])
+face_u, side_u = cliff_walls(Gu, vu, BASALT, seed=143, clip_lip=CLIP_PAD)    # (de la mas baja a la
 Gu = Gu[:AH]; face_u, side_u = face_u[:AH], side_u[:AH]                         #   mas alta: las terrazas y la cresta)
-Gt = G0.copy(); face_t, side_t = cliff_walls(Gt, valley_t, BASALT, seed=142)
-Gc = G0.copy(); face, side = cliff_walls(Gc, valley, BASALT, seed=141)
+Gt = G0.copy(); face_t, side_t = cliff_walls(Gt, valley_t, BASALT, seed=142, clip_lip=CLIP)
+Gc = G0.copy(); face, side = cliff_walls(Gc, valley, BASALT, seed=141, clip_lip=CLIP)
 G = G0.copy()                                                                   # (cada pasada, solo en su capa y debajo: no en las de encima)
 for Gp_, keep in ((Gu, ~(ZONE_T | ZONE_R)), (Gt, ~ZONE_R), (Gc, np.ones((AH, AW), bool))):
     m = keep & (Gp_ != G0).any(2); G[m] = Gp_[m]
 face_u &= ~(ZONE_T | ZONE_R); side_u = np.where(ZONE_T | ZONE_R, 0, side_u); face_t &= ~ZONE_R; side_t = np.where(ZONE_R, 0, side_t)
 # las paredes de los lados del paso, seguidas de arriba abajo con su borde (como estaban: el autor): las de las tres pasadas con el paso entero
-Gk = np.concatenate([G0, G0[-PADV:]], 0); fk_u, sk_u = cliff_walls(Gk, vu_full, BASALT, seed=143); Gk = Gk[:AH].copy()
-fk_t, sk_t = cliff_walls(Gk, valley_t_full, BASALT, seed=142); fk, sk = cliff_walls(Gk, valley, BASALT, seed=141)
+Gk = np.concatenate([G0, G0[-PADV:]], 0); fk_u, sk_u = cliff_walls(Gk, vu_full, BASALT, seed=143, clip_lip=CLIP_PAD); Gk = Gk[:AH].copy()
+fk_t, sk_t = cliff_walls(Gk, valley_t_full, BASALT, seed=142, clip_lip=CLIP); fk, sk = cliff_walls(Gk, valley, BASALT, seed=141, clip_lip=CLIP)
 near_c = ndimage.binary_dilation(cmask(cells_of("c")), structure=np.ones((1, 2 * A + 1), bool))
 RIMS_ = [np.array(hexc(c_)[:3]) for c_ in ("#eef3f9", "#c3cddb")]            # (el color del canto de cliff_walls)
 is_rim = lambda g: (g == RIMS_[0]).all(2) | (g == RIMS_[1]).all(2)
@@ -199,6 +207,13 @@ for lo_, hi_, pick in ((XC - 3 * A, XC, max), (XC, XC + 3 * A, min)):
             beyond = (x_ - tgt) * sgn > 0
             if beyond and rock_at(y_, x_): G[y_, x_] = G0[y_, x_]                # (lo que sobra: el suelo del paso)
             elif not beyond and not rock_at(y_, x_) and (x_ - xs2) * sgn > 2: G[y_, x_] = G[y_, x_ - sgn * 3]   # (lo que falta: su roca)
+# el margen sin roca de las tiras de los lados de la roca de Mewtwo: el suelo de al lado, la ceniza, con el pie de la pared de encima y
+# su sombra (no la nieve de debajo de la roca, que quedaba como una raya clara a su pie)
+bare_ = (side > 0) & (G == G0).all(2) & cmask(ALTAR_)
+G[bare_] = F.tiled(ASH)[bare_]
+ft_ = bare_ & np.roll(face, 1, 0); G[ft_] = hexc("#4b5872")
+for k_ in range(1, 5):
+    sh_ = bare_ & np.roll(face, k_, 0) & ~ft_; G[sh_] = (G[sh_] * (0.84 + 0.035 * k_)).astype(np.uint8)
 F.G[:] = G
 if "--debug" in sys.argv:                                                       # (depuracion: lo pintado sobre el suelo del paso, en rojo)
     d_ = (G != G0).any(2) & ~wall_ & ndimage.binary_dilation(cmask(cells_of("c")), iterations=24)

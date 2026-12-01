@@ -85,12 +85,13 @@ def carved_stairs(R, face, x0, x1, tread, riser, light, dark, A=16, rows=None):
     y0 = ys_.max() // A - rows + 1 if rows else ys_.min() // A
     return {(x, y) for x in range(x0, x1 + 1) for y in range(y0, ys_.max() // A + 1)}
 
-def cliff_walls(G, valley, stops, side_w=16, rim=("#eef3f9", "#c3cddb"), foot="#4b5872", seed=0, A=16):
+def cliff_walls(G, valley, stops, side_w=16, rim=("#eef3f9", "#c3cddb"), foot="#4b5872", seed=0, A=16, clip_lip=False):
     """las paredes de un valle en curva (valley: mascara en px), como un Monte Plateado de Anil: donde el valle queda al sur, la cara de roca
     (las piezas de anil_band, sus dos del medio mezcladas, como textura que sigue la curva) con su canto de nieve arriba; a los lados, la tira
     de roca de la meseta nevada de Anil (sus piezas de lado, 4480 y 4484: side_w px), con su canto; el pie de la cara y su sombra al suelo; y
     donde lo alto queda al sur, su canto. La roca, por su luz, a los colores stops. Pinta G (px, RGB) y devuelve las mascaras de la cara y de
-    los lados"""
+    los lados. clip_lip (True o una mascara de donde): ese canto de detras, no sobre el margen transparente de la tira de los lados (en una
+    esquina redondeada se curvaba por fuera de la roca y quedaba suelto sobre la nieve: el crater)"""
     out = ~valley
     r = rng(seed); FW = 32 * A                                                             # la cara: 32 casillas de piezas mezcladas, que se repiten
     tex = np.zeros((3 * A, FW, 3))
@@ -118,15 +119,18 @@ def cliff_walls(G, valley, stops, side_w=16, rim=("#eef3f9", "#c3cddb"), foot="#
     sy, sx_ = np.nonzero(side)
     k_ = side[sy, sx_]; lf = left[sy, sx_]
     col = np.where(lf, k_ - 1, A - k_) * A // side_w
+    bare = np.zeros(valley.shape, bool)                                                    # (el margen sin roca de la tira)
     for kk in (True, False):
         m = lf == kk; rgb, al = sides[kk]; yy_, cc = sy[m] % A, col[m]
+        bare[sy[m], sx_[m]] = al[yy_, cc, 0] == 0
         G[sy[m], sx_[m]] = (rgb[yy_, cc] * al[yy_, cc] + G[sy[m], sx_[m]] * (1 - al[yy_, cc])).astype(np.uint8)
     edge = out & ~face & (side == 0) & ndimage.binary_dilation(side > 0, iterations=1); G[edge] = hexc(rim[0])   # su canto
     ft = valley & np.roll(face, 1, 0); G[ft] = hexc(foot)                                  # el pie de la pared
     for k in range(1, 5):
         sh = valley & np.roll(face, k, 0) & ~ft; G[sh] = (G[sh] * (0.84 + 0.035 * k)).astype(np.uint8)   # su sombra al suelo
     low = valley & ~np.roll(valley, -1, 0) & ~face; low[-1] = False                        # donde lo alto queda al sur: su canto
-    G[np.roll(low, 1, 0) & out] = hexc(rim[0]); G[np.roll(low, 2, 0) & out] = hexc(rim[1])
+    keep = out & ~(bare & clip_lip)                                                       # (clip_lip: True, o una mascara de donde)
+    G[np.roll(low, 1, 0) & keep] = hexc(rim[0]); G[np.roll(low, 2, 0) & keep] = hexc(rim[1])
     return face, side
 
 # Muros de hormigon alrededor de un recinto visto en 3/4, como los de B/N, con el vacio (negro) fuera: donde el recinto queda al sur
