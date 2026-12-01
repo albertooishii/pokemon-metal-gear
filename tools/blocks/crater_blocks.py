@@ -153,6 +153,18 @@ for y_ in range(AH - 1, -1, -1):                                                
     elif lr_ is None or top_ - y_ > A // 2: continue
     m_ = np.zeros(AW, bool); m_[lr_[0]:lr_[1]] = True; m_ &= rim_[y_]
     G[y_, m_] = G0[y_, m_]
+# las dos esquinas de la boca del paso (el autor): el canto de arriba de la cresta acaba donde empieza la curva de nieve de su cornisa, cerrado
+# con ella, sin seguir recto por encima de la pared del lado; lo que tapaba, como lo de debajo (la roca de la pared o la nieve del paso)
+CY0 = min(y for x, y in cells_of("c") if band_of(y) in "RM") * A
+rim_ = is_rim(G)
+YL = max(range(CY0 - 3, CY0 + 4), key=lambda y_: rim_[y_, XC - 3 * A:XC + 3 * A].sum())   # (la fila del canto de arriba)
+for lo_, hi_, pick in ((XC - 3 * A, XC, max), (XC, XC + 3 * A, min)):
+    xs_ = [x_ for x_ in range(lo_, hi_) if rim_[YL + 2, x_]]                   # (donde empieza la curva, en la fila de debajo del canto)
+    if not xs_: continue
+    xc_ = pick(xs_); rng_ = range(xc_ + 1, hi_) if pick is max else range(lo_, xc_)
+    for y_ in (YL, YL + 1):
+        for x_ in rng_:
+            if rim_[y_, x_]: G[y_, x_] = G[y_ + 2, x_]
 F.G[:] = G
 if "--debug" in sys.argv:                                                       # (depuracion: lo pintado sobre el suelo del paso, en rojo)
     d_ = (G != G0).any(2) & ~wall_ & ndimage.binary_dilation(cmask(cells_of("c")), iterations=24)
