@@ -28,9 +28,16 @@ end
 
 def pbSurf
   return false if !$game_player.can_ride_vehicle_with_follower?
-  t = pbFacingTile; return false if MGSurf.margin?(t[1], t[2])            # (no se entra a surfear en el agua del margen)
+  t = pbFacingTile
+  if MGSurf.margin?(t[1], t[2])                                            # (no se entra a surfear en el agua del margen)
+    pbMessage(_INTL("El agua es de un azul intenso... Mar adentro no se ve nada más."))
+    return false
+  end
   pk = MGSurf.carrier
-  return false if !pk
+  if !pk                                                                   # (sin quien le lleve, como en Pokemon: solo se mira; el autor)
+    pbMessage(_INTL("El agua es de un azul intenso... Con un Pokémon de tipo Agua podrías cruzarla."))
+    return false
+  end
   if pbConfirmMessage(_INTL("El agua es de un azul intenso... ¿Quieres que {1} te lleve por ella?", pk.name))
     pbMessage(_INTL("¡{1} lleva a {2} por el agua!", pk.name, $player.name))
     pbCancelVehicles
