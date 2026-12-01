@@ -263,13 +263,12 @@ def tent_mando(c, R, foot_shadow, camp_cot):
     R(LX - 1, 2 * A - 12, LX + 10, 2 * A - 10, "#5e6450"); R(LX - 1, 2 * A - 12, LX + 10, 2 * A - 11, "#737a63")
     c.d.arc((LX + 1, 2 * A - 17, LX + 8, 2 * A - 10), 180, 360, fill=C("#3a3f2d"))
     warm_halo(c, LX + 4, 2 * A - 6, 20, 75)
-    # la silla plegable, detras de la mesa: marco de acero, respaldo y asiento de lona
+    # la silla plegable, metida bajo la mesa (el autor): solo asoma el respaldo por encima del tablero; el asiento y las patas, tapados
     SX0, SX1 = 4 * A + 2, 5 * A - 2
-    foot_shadow(SX0, 4 * A + 2, SX1 + 2, 3)
-    for sx in (SX0 + 2, SX1 - 3): R(sx, 3 * A + 12, sx + 1, 4 * A + 2, "#4a5156")                        # patas de atras (en sombra)
-    for sx in (SX0, SX1 - 1): R(sx, 3 * A, sx + 1, 4 * A + 4, "#6b7479"); R(sx, 3 * A, sx + 1, 3 * A + 1, "#9aa3a8")   # el marco
-    R(SX0 + 1, 3 * A + 1, SX1 - 1, 3 * A + 7, "#5d6449"); R(SX0 + 1, 3 * A + 1, SX1 - 1, 3 * A + 2, "#6c7356"); R(SX0 + 1, 3 * A + 6, SX1 - 1, 3 * A + 7, "#454b35")
-    box3d(c, R, SX0 - 1, 3 * A + 8, SX1 + 1, 3 * A + 13, 3, "#6c7356", "#7f8866", "#4e5538", "#3c412b", "#3c412b", "#353a27")   # asiento
+    for sx in (SX0, SX1 - 1): R(sx, 3 * A + 8, sx + 1, 4 * A + 12, "#6b7479"); R(sx, 3 * A + 8, sx + 1, 3 * A + 9, "#9aa3a8")   # el marco
+    R(SX0 + 1, 3 * A + 9, SX1 - 1, 3 * A + 15, "#5d6449"); R(SX0 + 1, 3 * A + 9, SX1 - 1, 3 * A + 10, "#6c7356")   # respaldo de lona
+    R(SX0 + 1, 3 * A + 14, SX1 - 1, 3 * A + 15, "#454b35")
+    box3d(c, R, SX0 - 1, 4 * A + 4, SX1 + 1, 4 * A + 9, 3, "#6c7356", "#7f8866", "#4e5538", "#3c412b", "#3c412b", "#353a27")   # asiento (bajo el tablero)
     c.block(4, 3, 1, 1)
     # la mesa de campana: tablero de contrachapado con canto, patas de tijera (las de atras, en sombra, por el hueco); encima, la orden con su
     # sello, la carpeta roja del informe con sus papeles y una taza de cafe, cada cosa con su grosor y su sombra
