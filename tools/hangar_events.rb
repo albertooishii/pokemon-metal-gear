@@ -166,6 +166,19 @@ def hangar_events
   ev[17] = guard(17, 15, 7 + OY, "Mike", 6, [:right] * 6 + [:down] * 3 + [:right] * 8 + [:down] * 10 + [:left] * 14 + look_after(:left) +
                                        [:up] * 13 + look_after(:up))
   store_events(ev)
+  # los Pokemon que viven en el Hangar (el autor; living_pokemon y notice, evlib.rb), fuera de las rondas de Kilo, Lima y Mike
+  wx, wy = RW; ex, ey = RE
+  ev[60] = living_pokemon(60, "GRIMER", 12, 18 + OY, "Grimer lame el aceite que gotea del tanque. Le encanta.", dir: 8)
+  ev[61] = living_pokemon(61, "TIMBURR", 18, 14 + OY, "Timburr carga con una viga de acero. Dice que es para el tanque, pero no la suelta.", dir: 4)
+  ev[62] = living_pokemon(62, "KLINK", 28, 15 + OY, "Klink da vueltas junto al motor del tanque. Clic, clac.", dir: 4)
+  ev[63] = living_pokemon(63, "JOLTIK", 9, 5 + OY, "Joltik chupa corriente de los cables del panel. Las luces parpadean.")   # (al pie del muro)
+  ev[64] = living_pokemon(64, "RATTATA", wx + 3, wy + 5, "Rattata roe la esquina de una caja. Se para, te mira... y sigue.", dir: 4)
+  ev[65] = living_pokemon(65, "PORYGON", ex + 10, ey + 4, "Porygon repasa la estantería y apunta cada arma. Va por la mitad del inventario.", dir: 8)
+  ev[66] = notice(66, 10, 17 + OY, "Carro de combate M1. Gotea aceite por debajo... y a algún Pokémon le encanta.")
+  ev[67] = notice(67, 16, 15 + OY, "Munición y Poké Balls de repuesto. Pone «Frágil» en todas las caras.")
+  ev[68] = notice(68, 29, 4 + OY, "Panel de los carros. Una nota: «Si el motor hace clic-clac, no es una avería: es un Klink».")
+  ev[69] = notice(69, wx + 1, wy + 5, "Cajas de madera. Alguien ha roído una esquina.")
+  ev[70] = notice(70, ex + 11, ey + 3, "Estantería del armamento. Una etiqueta: «Inventario a cargo de Porygon. No mover nada sin avisar».")
   ev
 end
 
