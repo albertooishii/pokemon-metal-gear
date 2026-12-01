@@ -48,6 +48,10 @@ module MGVR
   #                                                                       una vuelta a la torre, 56 placas, Porygon y Tipo: Cero; Ferropaladin,
   #                                                                       casi otra vuelta)
   SHOP_LEVEL = 50
+  # la tienda normal del posjuego (el autor): en el mostrador, lo de una tienda Pokemon, con el dinero de los combates de la isla y del
+  # simulador (tienda.rb); en la historia no hay tienda: solo lo que se encuentra
+  MART = %i[POKEBALL GREATBALL ULTRABALL POTION SUPERPOTION HYPERPOTION MAXPOTION FULLRESTORE REVIVE
+            ANTIDOTE PARALYZEHEAL AWAKENING BURNHEAL ICEHEAL FULLHEAL REPEL SUPERREPEL MAXREPEL]
   module_function
 
   def state                                                             # (el piso, acotado: si cambia el numero de pisos)
@@ -181,6 +185,7 @@ module MGVR
       menu << [:other, _INTL("Otra liga")] if open_leagues.length > 1 && state[:floor] % LEAGUE == 0   # (a mitad de una, no)
       menu << (state[:cleared] ? [:hard_go, _INTL("VR difícil (combate {1})", state[:hfloor] + 1)] : [:hard, _INTL("VR difícil")])
       menu << [:shop, _INTL("Cambiar placas")] if state[:cleared]
+      menu << [:mart, _INTL("Comprar objetos")]
       menu += [[:rules, _INTL("Las reglas")], [:none, _INTL("Nada")]]
       case (c = menu[pbMessage(_INTL("Otacon: ¿Qué quieres hacer?"), menu.map(&:last), menu.length)][0])
       when :go, :hard_go
@@ -195,6 +200,7 @@ module MGVR
       when :hard
         pbMessage(_INTL("Otacon: Primero tienes que superar las cuatro ligas."))
       when :shop then shop
+      when :mart then pbPokemonMart(MART.dup, _INTL("Otacon: Lo saco del almacén de la base. Cobro lo justo, que el simulador gasta mucha luz."))
       when :rules
         pbMessage(_INTL("Otacon: Son ligas de cinco combates, con el campeón al final. Luchas con tu equipo tal cual y puedes usar la mochila."))
         pbMessage(_INTL("Otacon: Entre combates tu equipo no se recupera: antes de cada uno te dejo abrir la mochila. Si caes, la liga vuelve a empezar."))

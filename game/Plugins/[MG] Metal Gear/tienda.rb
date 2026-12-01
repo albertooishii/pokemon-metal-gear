@@ -136,13 +136,21 @@ class MGTagMartScreen < PokemonMartScreen
   end
 end
 
-# Sin dinero: al ganar a un soldado Genoma, en vez de "Has ganado X $", su placa (la del evento que lanzo el combate, o los de
+# Sin dinero en la historia: al ganar a un soldado Genoma, en vez de "Has ganado X $", su placa (la del evento que lanzo el combate, o los de
 # MGTags.foes en un combate de escena; una vez por guardia, con el nombre de su entrenador). Ni se pierde dinero al perder ni se recoge el
-# de Dia de Pago
+# de Dia de Pago. En el posjuego, dinero, como en Pokemon (el autor): los soldados de la unidad y su General en la isla Akun y los rivales
+# de las VR Missions (menos en la vuelta dificil, noMoney); se gasta en la tienda de Otacon (MGVR::MART)
+module MGTags
+  def self.paying?(type) = %i[UNIDAD JEFEUNIDAD].include?(type) || type.to_s.start_with?("VR_")
+end
 class Battle
+  alias __mg_essentials_gain_money pbGainMoney unless method_defined?(:__mg_essentials_gain_money)
   def pbGainMoney
     return if !@internalBattle || !trainerBattle?
-    (MGTags.partner = MGTags.foes = nil; return) if @opponent.none? { |t| t.trainer_type == :GENOMESOLDIER }
+    if @opponent.none? { |t| t.trainer_type == :GENOMESOLDIER }
+      MGTags.partner = MGTags.foes = nil
+      return @opponent.all? { |t| MGTags.paying?(t.trainer_type) } ? __mg_essentials_gain_money : nil
+    end
     me = pbMapInterpreter&.get_self rescue nil
     (MGTags.foes || [me, MGTags.partner]).each_with_index do |ev, i|  # (en un combate doble, tambien la del otro)
       next if !ev.is_a?(Game_Event) || MGTags.taken[[$game_map.map_id, ev.id]]
