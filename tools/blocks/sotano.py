@@ -89,7 +89,7 @@ class Floor:
         self.under = set()                                                      # casillas del 2F por cuyo suelo de debajo se pasa (el laberinto del alto horno)
         self.decks = set()                                                      #   y las del puente que lo tapa (prioridad 2, como los del Hangar)
         self.autos = {}                                                         # suelo con un autotile animado: casilla -> (nombre, (paso, prioridad, etiqueta))
-        self.autos_top = {}                                                     # un autotile con huecos (la cascada), encima, en la capa 1: debajo, en la
+        self.autos_top = {}                                                     # un autotile con huecos (la cascada), encima, en la capa 2 (lo de objetos, a la 1): debajo, en la
         #                                                                         0, el suelo o el autotile de autos (el rio); si no, por sus huecos, negro
         self.prints = set()                                                     # suelo que deja huellas sin ser nieve (etiqueta :Prints)
         self.up = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))
@@ -594,7 +594,8 @@ class Floor:
                     if (x, y) not in self.under and (x, y) not in self.autos: layers[0][y - y0][x] = add(G[y * A:(y + 1) * A, x * A:(x + 1) * A], (15, 0, 0))
                 if (x, y) in self.autos_top:
                     assert layers[1][y - y0][x] == -1, f"autos_top: la casilla {(x, y)} ya tiene algo en la capa 1"
-                    layers[1][y - y0][x] = -2 - autos.index(self.autos_top[(x, y)][0])
+                    layers[1][y - y0][x] = layers[2][y - y0][x]                 # (lo de la capa de objetos, la orilla de la poza, debajo:
+                    layers[2][y - y0][x] = -2 - autos.index(self.autos_top[(x, y)][0])   #  la cascada la tapa; el autor)
                 t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any():                                             # barandilla delantera del 2F: tapa a quien va por ella
                     a_ = AIR[y * A:(y + 1) * A, x * A:(x + 1) * A]              # (con algo en el aire encima, juntos y con la prioridad del aire)
