@@ -29,6 +29,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - `Duel.mid` — "Duel" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (vgmusic.com, mgs-Duel.mid; aportado por el autor): la pelea con el tanque de Raven
 - `Huida.mid` — "Escape" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (vgmusic.com, mgs-Escape.mid; aportado por el autor): la huida en jeep por el túnel
 - `Enclosure.mid` — "Enclosure" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (1999; enclosure.mid, aportado por el autor): la llamada de Naomi en la bajada del montacargas, con la llave caliente; suena una vez (ME), sin bucle
+- `Audio/ME/Intro.ogg` — la música de la intro de Metal Gear Solid (Konami), de la copia del autor (referencias/intro.mp3, pasada a OGG): suena una vez antes del título, con partida guardada
 
 ## Motor y plugins
 - Pokémon Essentials v21.1 (Maruno y colaboradores) sobre mkxp-z

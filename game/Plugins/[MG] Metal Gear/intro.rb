@@ -343,6 +343,23 @@ def pbCallTitle
   Scene_MGNewGame.new
 end
 
+# Con partida guardada, antes del titulo (en vez de las pantallas de Essentials y mkxp-z, cuyos creditos estan en el submarino y en los
+# finales): la pantalla en negro con la musica de la intro (Audio/ME/Intro, una vez; el autor) y, al acabar o con A, el titulo
+class IntroEventScene
+  remove_const(:SPLASH_IMAGES); SPLASH_IMAGES = ["intro"]                # (Graphics/Titles/intro: negro)
+  remove_const(:SECONDS_PER_SPLASH); SECONDS_PER_SPLASH = 10.5           # (lo que dura la musica)
+  alias __mg_open_splash open_splash unless method_defined?(:__mg_open_splash) || private_method_defined?(:__mg_open_splash)
+  def open_splash(scene, *args)
+    pbMEPlay("Intro")
+    __mg_open_splash(scene, *args)
+  end
+  alias __mg_close_splash close_splash unless method_defined?(:__mg_close_splash) || private_method_defined?(:__mg_close_splash)
+  def close_splash(scene, args)
+    Audio.me_stop                                                        # (si se salta con A)
+    __mg_close_splash(scene, args)
+  end
+end
+
 # Pantalla de PULSA START: logo como en la intro, fondo animado (barrido de exploracion, lineas de datos
 # que corren, pilotos que parpadean) y, al pulsar, sonido del codec en vez del grito de un Pokemon
 class IntroEventScene
