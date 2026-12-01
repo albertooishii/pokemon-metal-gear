@@ -296,7 +296,7 @@ def hangar_rex_events
       script 'MGFlash.open("flash_lore_mewtwo")'
       say "Liquid: Hace unos meses, ArmsTech volvió al laboratorio. Ya no querían copiarlo: querían mejorarlo. Y nació él. Mewtwo."
       script "MGFlash.close"
-      say "Liquid: La copia que nadie quería... como yo. ¡A mí me usaron de conejillo de indias para darte a ti los genes dominantes! ¡Yo me quedé con los recesivos!"
+      say "Liquid: La copia que nadie quería... como yo. ¡A mí me usaron de Morpeko de laboratorio para darte a ti los genes dominantes! ¡Yo me quedé con los recesivos!"
       say "Liquid: Y los Soldados Genoma también llevan sus genes: son nuestros hermanos. En la Guerra del Golfo les inyectaron genes a escondidas; el «Síndrome del Golfo» fue la tapadera."
       say "Snake: ¿Y salió bien?"
       say "Liquid: ¡Fue un fracaso! Estamos al borde de la extinción. Por eso necesitamos el ADN de Big Boss."
