@@ -12,7 +12,7 @@ siendo de sus dueños, y los recursos de terceros de esta lista mantienen la lic
 
 ## Música (versiones MIDI hechas por fans, descargadas de https://www.vgmusic.com/music/console/sony/ps1/)
 Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka y otros.
-- `Intro submarino.mid` — "Introduction", secuenciado por Jay Payne (mgs-Introduction.mid)
+- `Pantalla de titulo.mid` (la de la pantalla de título) — "Introduction", secuenciado por Jay Payne (mgs-Introduction.mid)
 - `Prologo.ogg` — "Prologue" (banda sonora original de Metal Gear Solid, aportado por el autor): intro del submarino
 - `The Best is Yet to Come.ogg` — "The Best is Yet to Come" (banda sonora original de Metal Gear Solid, de Rika Muranaka, con la voz de Aoife
   Ní Fhearraigh; aportado por el autor): las escenas de Meryl (Wolf la hiere en el Pasillo; Snake y Otacon hablan de ella en la Torre B)
@@ -106,6 +106,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Efectos de Metal Gear Solid (PS1) aportados por el autor: alerta, códec, puertas, objetos
 - Motor del tanque, rotor del Hind D y cañonazo (`BGS/MGS tank engine`, `BGS/MGS hind rotor`, `SE/MGS tank cannon`): sintetizados para el proyecto (tools/sfx_synth.py)
 - Disparo de la Cámara (`SE/Camara de fotos`): el de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra)
+- Sonido de subir de nivel (`Audio/SE/Pkmn level up.ogg`): de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra)
 - Música de las VR Missions (combates de los entrenadores y las dos salas de la VR): de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra): `Campeon Azul.ogg`, `Entrenador.ogg` (la de Verde), `CombateContraFinal.ogg`, `BatallaCampeon.ogg`, `CombateMaximo.ogg`, `CombateHoenn.ogg`, `CombateRival.ogg`, `CombateCintia.ogg`, `CombateMirto.ogg`, `CombateGiovanni.ogg`, `Torre Batalla.ogg` y `Batalla Jefe Torre.ogg`; y de **Pokémon GS Vitro** (Horo, Clara, SrGio y colaboradores): `Battle! (Bosses Johto).ogg`, `Battle! (Gym Leader Unova).ogg` y `Battle! (Champion Unova 2).ogg`; y `CombateN.ogg` (*Final Battle! (N)* de *Pokémon Black & Pokémon White: Super Music Collection*, Game Freak / Nintendo / The Pokémon Company, vía Internet Archive)
 
 ## Pokémon y Metal Gear
