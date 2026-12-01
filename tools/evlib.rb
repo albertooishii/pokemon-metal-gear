@@ -119,9 +119,11 @@ def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y,
 
 # los Pokemon que viven en un mapa (el autor: que el mundo se sienta vivo, haciendo sus tareas): su sprite de mapa (Followers/), moviendose en su
 # sitio (o con su recorrido, route: pasos de route(), siempre fuera de las rondas; through: si anda por casillas que no se pisan (rocas,
-# tejados...); wall: por una pared, desde su pie (x, y): se dibuja siempre delante de ella, escenas.rb); al examinarlo, su grito y una frase
-def living_pokemon(id, sp, x, y, text, dir: 2, route: nil, wall: false, through: wall)
-  event(id, "Pokemon #{sp}#{" (pared)" if wall}", x, y, [page(graphic: "Followers/#{sp}", dir: dir, step_anime: true, route: route && route(route), through: through,
+# tejados...); wall: por una pared, desde su pie (x, y): se dibuja siempre delante de ella, escenas.rb; offset: [dx, dy] px, dibujado
+# desplazado, p. ej. encima de un objeto alto desde la fila de su base, que es la que cuenta para quien pasa por delante o por detras);
+# al examinarlo, su grito y una frase
+def living_pokemon(id, sp, x, y, text, dir: 2, route: nil, wall: false, through: wall, offset: nil)
+  event(id, "Pokemon #{sp}#{" (pared)" if wall}#{" offset(#{offset.join(",")})" if offset}", x, y, [page(graphic: "Followers/#{sp}", dir: dir, step_anime: true, route: route && route(route), through: through,
                                          list: cmds { script "GameData::Species.play_cry(:#{sp})"; say text }),
                                     page(switch: 264)])   # (en el posjuego ya no queda nadie trabajando en la base, ni sus Pokemon: el autor)
 end

@@ -65,12 +65,12 @@ def almacen_events
                           route: [[:wait, 50], :left, :left, [:wait, 50], :right, :right])   # (de una rejilla a otra)
   ev[71] = living_pokemon(71, "GOLETT", 8, 27, "Golett vigila las cabezas nucleares. No pestañea nunca.",
                           route: [[:wait, 70], :turn_left, [:wait, 50], :turn_right, [:wait, 50], :turn_down])   # (de guardia, se gira)
-  ev[72] = living_pokemon(72, "TRUBBISH", 16, 25, "Trubbish rebusca junto al contenedor. No hay nada que le dé asco.", dir: 4,
-                          route: [[:wait, 50], :up, :turn_left, [:wait, 40], :down, :turn_left])
+  ev[72] = living_pokemon(72, "TRUBBISH", 14, 26, "Trubbish rebusca encima del contenedor. No hay nada que le dé asco.", offset: [0, -60],   # (sobre la
+                          route: [[:wait, 50], :turn_left, [:wait, 40], :turn_right, [:wait, 40], :turn_down])                                  #   tapa, el autor)
   ev[73] = living_pokemon(73, "GURDURR", 33, 19, "Gurdurr baja cajas del camión con su viga al hombro.", dir: 4,
                           route: [[:wait, 60], :down, :down, [:wait, 40], :up, :up, :turn_left])   # (de la trasera del camion y vuelta)
   ev[74] = notice(74, 6, 26, "Cabeza nuclear desactivada. Un cartel: «Prohibidos los ataques de tipo Fuego y Eléctrico en esta sala».")
-  ev[75] = notice(75, 14, 26, "Contenedor de residuos. Pone «Tóxico». Ni los Grimer se acercan.")
+  ev[75] = notice(75, 15, 26, "Contenedor de residuos. Pone «Tóxico». Ni los Grimer se acercan.")
   ev
 end
 
