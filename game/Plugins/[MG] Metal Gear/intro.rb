@@ -344,18 +344,19 @@ def pbCallTitle
 end
 
 # Con partida guardada, antes del titulo (en vez de las pantallas de Essentials y mkxp-z, cuyos creditos estan en el submarino y en los
-# finales): la pantalla en negro con la musica de la intro (Audio/ME/Intro, una vez; el autor) y, al acabar o con A, el titulo
+# finales): las nuestras, de unos 5 s cada una (en que se basa el juego y que es de fans, sin animo de lucro: tools/pantallas_inicio.rb),
+# con la musica de la intro por debajo (Audio/ME/Intro, una vez; el autor); al acabar, o con A, el titulo
 class IntroEventScene
-  remove_const(:SPLASH_IMAGES); SPLASH_IMAGES = ["intro"]                # (Graphics/Titles/intro: negro)
-  remove_const(:SECONDS_PER_SPLASH); SECONDS_PER_SPLASH = 10.5           # (lo que dura la musica)
+  remove_const(:SPLASH_IMAGES); SPLASH_IMAGES = ["aviso1", "aviso2"]
+  remove_const(:SECONDS_PER_SPLASH); SECONDS_PER_SPLASH = 5.0
   alias __mg_open_splash open_splash unless method_defined?(:__mg_open_splash) || private_method_defined?(:__mg_open_splash)
   def open_splash(scene, *args)
-    pbMEPlay("Intro")
+    pbMEPlay("Intro") if @index == 0
     __mg_open_splash(scene, *args)
   end
   alias __mg_close_splash close_splash unless method_defined?(:__mg_close_splash) || private_method_defined?(:__mg_close_splash)
   def close_splash(scene, args)
-    Audio.me_stop                                                        # (si se salta con A)
+    Audio.me_stop if @index + 1 >= SPLASH_IMAGES.length                  # (al pasar al titulo; si se salta con A, tambien)
     __mg_close_splash(scene, args)
   end
 end
