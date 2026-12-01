@@ -153,14 +153,14 @@ r = Room(W, H); void(r)
 X0, Y0, X1, Y1 = 8, 6, 22, 16
 slab(r, X0, Y0, X1, Y1, top_wall=True); wall(r, X0, X1, Y0)
 screen(r, 18, 21, 3, 4)
-counter(r); pc(r, 22, 14)                                                     # (el PC, contra la pared de la derecha)
+counter(r); pc(r, 21, 14)                                                     # (el PC, a una casilla de la pared de la derecha: el autor)
 cube(r, 19, 9); pillar(r, 8, 16); pillar(r, 22, 7)
 pad(r, 14, 15, 16, 16)                                                          # (en 3/4: elipse, mas ancha que alta)
 pad(r, 14, 6, 16, 7, "#f0c070")                                                # (la plataforma a la sala, ambar: la puerta de antes, el autor)
 walk, seen = flood(r, (15, 15))
 assert seen == walk, f"recepcion: casillas sueltas {sorted(walk - seen)}"
 for c, what in (((10, 9), "delante del mostrador"), ((19, 6), "la pantalla"), ((20, 6), "la pantalla"), ((15, 6), "la plataforma a la sala"),
-                ((22, 15), "el PC"), ((15, 13), "la plataforma")):
+                ((21, 15), "el PC"), ((15, 13), "la plataforma")):
     assert c in seen, f"recepcion: no se llega a {what} {c}"
 assert (10, 6) not in seen, "recepcion: se llega detras del mostrador"
 bad = loose_check(r, ok=cells(14, 14, 16, 16) | cells(14, 6, 16, 7))   # (las plataformas van en el suelo)
@@ -168,7 +168,7 @@ assert not bad, f"recepcion: asoma sin prioridad {bad}"
 r.save("vr_recepcion", "VR Missions Lobby")
 pts["recepcion"] = {"w": W, "h": H, "arrive": [15, 15], "pad": [[x, y] for x in range(14, 17) for y in range(15, 17)],
                     "otacon": [10, 6], "counter_talk": [[x, 9] for x in range(8, 13)], "screen": [[19, 6], [20, 6]],
-                    "to_room": [[14, 6], [15, 6], [16, 6]], "back": [15, 7], "pc": [[22, 13]]}
+                    "to_room": [[14, 6], [15, 6], [16, 6]], "back": [15, 7], "pc": [[21, 13]]}
 
 # =============================== 2. LA SALA DE COMBATE ===============================
 W, H = 25, 25
