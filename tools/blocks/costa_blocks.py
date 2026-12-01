@@ -49,9 +49,12 @@ POOL_BLOBS = [(51.0, 25.9, 22, 13), (54.5, 24.6, 22, 12)]  # las pozas de marea 
 def rows(spans): return {(x, y) for y, x0, x1 in spans for x in range(x0, x1 + 1)}   # (fila, de x0 a x1)
 GRASS = (rows([(16, 10, 13), (17, 9, 14), (18, 9, 16), (19, 9, 16), (20, 10, 15), (21, 10, 14), (22, 11, 13)])     # hierba de playa (salvajes): a la
          | rows([(16, 22, 26), (17, 21, 27), (18, 20, 27), (19, 20, 26), (20, 21, 25), (21, 22, 24)])               #   izquierda, tres manchas grandes,
-         | rows([(21, 29, 31), (22, 28, 32), (23, 28, 33), (24, 29, 32), (25, 30, 31)])
+         | rows([(21, 29, 31), (22, 28, 32), (23, 28, 32), (24, 29, 32), (25, 30, 31)])
          | cells(51, 15, 56, 17) | cells(52, 18, 55, 19))                                                            #   irregulares, ahora que el barco
 #                                                                                   esta en el mar (el autor)
+for x, y in GRASS:                                                               # (sin casillas sueltas: el borde de la hierba del kit no
+    for run in (lambda d: [c for c in ((x - d, y), (x + d, y)) if c in GRASS], lambda d: [c for c in ((x, y - d), (x, y + d)) if c in GRASS]):
+        assert run(1), f"hierba: casilla suelta en {(x, y)}"                     #   tiene la pieza redonda por los dos lados: de 2 en 2)
 TENTS = [((35, 16, 5, 4), (37, 19))]                                            # la carpa medica de la unidad, como las demas (el autor; se entra:
 #                                                                                   tools/costa.rb); en el sitio de la segunda tienda, el vater de Johnny
 HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de

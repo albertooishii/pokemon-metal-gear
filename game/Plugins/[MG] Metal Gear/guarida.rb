@@ -10,6 +10,7 @@
 module MGGuarida
   ROOMS = { cristales: 153, santuario: 154, agua: 155, natural: 156, lava: 157, hielo: 158 }                                 # (tools/guaridas.rb)
   LEGENDS = { LUGIA: :agua, HOOH: :santuario, CELEBI: :natural, MOLTRES: :lava, ARTICUNO: :hielo, ZAPDOS: :cristales }
+  class RoamGate < Proc; end                                             # (el filtro de la frecuencia de los errantes: abajo)
   ROAMERS = %i[RAIKOU ENTEI SUICUNE]                                    # (por la isla Akun: Settings::ROAMING_SPECIES, abajo)
   ISLAND = [137, 138, 139, 140, 141]                                    # (la costa, el bosque, los tuneles, las laderas y el crater)
   LEVEL = 70                                                            # (los legendarios y los perros errantes: el autor)
@@ -140,6 +141,14 @@ module Settings                                                         # Raikou
   remove_const(:ROAMING_SPECIES)
   ROAMING_SPECIES = MGGuarida::ROAMERS.map { |sp| [sp, MGGuarida::LEVEL, MGGuarida::SW_CLEARED_GAME, 0, MGGuarida::BGM] }
 end
+
+# los errantes, en 1 de cada 10 encuentros de su mapa (el autor; Essentials: 1 de cada 4): el manejador de serie, solo 4 de cada 10 veces
+proc do
+  cb = EventHandlers.class_variable_get(:@@events)[:on_wild_species_chosen].instance_variable_get(:@callbacks)
+  orig = cb[:roaming_pokemon]
+  next if !orig || orig.is_a?(MGGuarida::RoamGate)
+  cb[:roaming_pokemon] = MGGuarida::RoamGate.new { |enc| $game_temp.roamer_index_for_encounter = nil; orig.call(enc) if rand(100) < 40 }
+end.call
 
 alias __mg_guarida_roam pbRoamPokemon
 def pbRoamPokemon                                                       # (las partidas de antes guardan los errantes de ejemplo de Essentials, en
