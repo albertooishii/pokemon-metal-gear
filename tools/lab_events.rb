@@ -263,7 +263,7 @@ def lab_otacon_scene(ev)
       say "Hal: No... Todo el armamento lo construyó otro departamento. Y el presidente supervisó en persona el montaje final. Solo sé que está equipado con un cañón Vulcan, un láser y un rail gun..."
       say "Snake: ¿Un rail gun ha dicho?"
       script 'MGFlash.open("flash_rex_arriba")'                         # REX, en el recuerdo amarillento: el piso de arriba
-      say "Hal: Sí, usa imanes para disparar balas a velocidades muy altas. Lo miniaturizamos en un proyecto conjunto entre ArmsTech y Rivermore National Labs. El rail gun está en el brazo derecho de Rex."
+      say "Hal: Sí, usa imanes para disparar balas a velocidades muy altas. Lo miniaturizamos en un proyecto conjunto entre ArmsTech y Rivermore National Labs. El rail gun está en el brazo derecho de REX."
       say "Snake: La principal función de Metal Gear es lanzar misiles nucleares. ¿Está seguro de que no se olvida de nada?"
       script "MGFlash.teal"                                            # (y pasa al verdoso)
       say "Hal: Es verdad que Metal Gear tiene un módulo en su espalda que puede llevar hasta 8 misiles. Pero... ¿está diciendo que originalmente era para misiles nucleares?"
@@ -295,20 +295,20 @@ def lab_otacon_scene(ev)
       say "Hal: Creía que podría usar la ciencia para ayudar a la humanidad... Pero el que acabó siendo utilizado fui yo. Usar la ciencia para ayudar al hombre... eso solo pasa en el cine..."
       say "Snake: Basta ya de llantos. ¡Deje de lloriquear! ¿Dónde está Metal Gear?"
       script 'MGFlash.open("flash_rex_medio")'                          # (y el del medio)
-      say "Hal: Rex está en la base subterránea de mantenimiento, al norte de la Torre de comunicaciones. Pero queda muy lejos."
+      say "Hal: REX está en la base subterránea de mantenimiento, al norte de la Torre de comunicaciones. Pero queda muy lejos."
       say "Snake: ¿El sistema de urgencia que anula el código detonador está ahí también?"
       say "Hal: Sí, en la Sala de Control de la base. Debe darse prisa. Si planeaban un lanzamiento desde el principio, su programa balístico estará completo. Y como no me han llamado desde hace horas... deben estar listos para lanzarla."
       say "Snake: Meryl tiene las llaves para anular el código. Conectaremos con ella."
-      say "Hal: Si no anulamos el lanzamiento, tendremos que destruir a Rex."
+      say "Hal: Si no anulamos el lanzamiento, tendremos que destruir a REX."
       script "MGFlash.close"
       move -1, [:right, :turn_left]                                    # (Snake se aparta y Hal echa a andar, cojeando)
       move LAB_HAL, [[:speed, 1], :left, [:wait, 6], :down, [:wait, 10]]   # (hasta quedar a una casilla de Snake)
       say "Hal: Le mostraré el camino."
       say "Snake: ¿Con su pierna herida? Solo será un estorbo."
       move LAB_HAL, [:turn_right]                                      # (se ponen de frente)
-      say "Hal: Me va a necesitar si piensa destruir a Rex."
+      say "Hal: Me va a necesitar si piensa destruir a REX."
       say "Snake: No le necesito. Solo necesito su cerebro."
-      say "Hal: Yo creé a Rex. Tengo el derecho... el deber de destruirlo."
+      say "Hal: Yo creé a REX. Tengo el derecho... el deber de destruirlo."
       say "Snake: Si tiene la oportunidad, escápese. En cuanto pueda conectaré con usted por códec."
       say "Hal: ¿Cómo demonios quiere que escape de una isla?"
       say "Snake: ... Ok. Escóndase en alguna parte y manténgame informado. Usted conoce bien este lugar, ¿no?"
@@ -364,15 +364,15 @@ def lab_otacon_scene(ev)
       say "Otacon: Tiene razón. La ciencia se ha dedicado a la guerra. Pero se ha acabado. No tomaré parte en más asesinatos."
       say "Snake: Muy bien. Solo quiero que me dé información."
       # licencia nuestra: la megaevolucion (megaevolucion.rb)
-      say "Otacon: Espere, Snake. Hay algo más. ArmsTech no solo construía a Rex: en otro laboratorio investigaban la megaevolución, el vínculo entre un entrenador y su Pokémon convertido en poder."
+      say "Otacon: Espere, Snake. Hay algo más. ArmsTech no solo construía a REX: en otro laboratorio investigaban la megaevolución, el vínculo entre un entrenador y su Pokémon convertido en poder."
       say "Otacon: Querían usarla como arma. Este es el prototipo de megaaro. Y esta megapiedra reacciona con su Pokémon: con los dos, en combate, puede megaevolucionarlo."
       script "pbReceiveItem(:MEGARING); pbReceiveItem(MGMega.starter_stone)"
       say "Snake: ¿Y por qué me lo da?"
-      say "Otacon: Ya se lo he dicho: tengo el deber de destruir a Rex. Y usted va a necesitar toda la ayuda posible."
+      say "Otacon: Ya se lo he dicho: tengo el deber de destruir a REX. Y usted va a necesitar toda la ayuda posible."
       # licencia nuestra: las maquinas de la salita (maquinas.rb; el autor: que Otacon las explique en la historia)
       say "Otacon: Ah, y en la salita de cristal tengo dos máquinas mías. Una devuelve la vida a un Pokémon a partir de su fósil; la otra le cambia la forma, también a las de otras regiones."
       say "Otacon: Úselas cuando quiera: funcionan solas."
-      say "Otacon: Conozco perfectamente toda esta base. Pregúnteme lo que sea sobre Rex, o sobre este lugar... Y con el camuflaje óptico puedo entrar y salir oculto del arsenal. Si necesita municiones o raciones, dígamelo y yo se las llevaré."
+      say "Otacon: Conozco perfectamente toda esta base. Pregúnteme lo que sea sobre REX, o sobre este lugar... Y con el camuflaje óptico puedo entrar y salir oculto del arsenal. Si necesita municiones o raciones, dígamelo y yo se las llevaré."
       se "Vs flash"; script ota.(true)                                 # (se pone el camuflaje)
       say "Otacon: Mi frecuencia es 141.12. Hasta luego."
       ex, ey = LP["exit"][0]

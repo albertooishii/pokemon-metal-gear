@@ -69,9 +69,9 @@ def heli_events
       script "pbScrollMapTo(25, 41, 3)"                  # encuadre: las cajas, Snake detras y el soldado (fuera del radar)
       move_nowait INDIA, [:down] * 4 + [:left] * 3 + [:down] * 3 + [[:wait, 30], :turn_left, [:wait, 60], :turn_down]
       say "Mei Ling: El punto brillante en medio eres tú, Snake. Los puntos rojos son tus enemigos, y el cono azul es su campo de visión."
-      say "Campbell: Primero quiero que se infiltre en la instalación y busque al jefe DARPA."
+      say "Campbell: Primero quiero que se infiltre en la instalación y busque al Jefe DARPA."
       move_nowait INDIA, [:up] * 3 + [:turn_right]                   # se aleja: vuelve al principio de su ronda
-      say "Naomi: El jefe DARPA fue inyectado con las mismas nanomáquinas transmisoras GPS que tú."
+      say "Naomi: El Jefe DARPA fue inyectado con las mismas nanomáquinas transmisoras GPS que tú."
       say "Mei Ling: Debe aparecer en el radar como un punto verde."
       say "Campbell: Pídale que le dé toda la información posible sobre los terroristas. Si está vivo, claro..."
       say "Mei Ling: Snake, a tu sistema de radar no le afecta el clima, pero si te descubre el enemigo no podrás utilizarlo."

@@ -118,7 +118,7 @@ def duct_b1_events
       wait 20
       script "MGGrate.remove_bars"
       say "Jefe DARPA: ¿Quién... quién es?"
-      say "Snake: He venido a salvarle. Usted es el jefe DARPA, Donald Anderson, ¿no?"
+      say "Snake: He venido a salvarle. Usted es el Jefe DARPA, Donald Anderson, ¿no?"
       script "MGGrate.close"
       self_switch "A", true
       switch SW_JEFE_ESCENA, true
@@ -210,9 +210,9 @@ def jefe_escena
       script "MGFlash.close"
       say "Jefe DARPA: Si no hubiera sido por la revolución..."
       say "Snake: ¿Revolución?"
-      say "Jefe DARPA: Rex ha caído en manos de los terroristas."
-      say "Snake: ¿Rex?"
-      say "Jefe DARPA: Metal Gear Rex. Nombre en clave para el nuevo prototipo Metal Gear."
+      say "Jefe DARPA: REX ha caído en manos de los terroristas."
+      say "Snake: ¿REX?"
+      say "Jefe DARPA: Metal Gear REX. Nombre en clave para el nuevo prototipo Metal Gear."
       script "MGDetour.go(#{GUARDIA}, #{CELL_A_DOOR[0]}, #{CELL_A_DOOR[1] + 1}, 8)"   # el guardia deja su puesto y viene a la puerta
       script "$game_screen.start_shake(4, 9, 12)"; se "Door exit"     # toca
       say "Soldado: ¡Eh! ¡Cállate de una vez!"

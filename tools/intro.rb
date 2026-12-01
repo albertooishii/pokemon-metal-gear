@@ -42,7 +42,7 @@ wait(20)
 say("Campbell: Volvemos a vernos. Siento sacarle de su retiro, pero le necesito.")   # hasta elegir el nombre, solo habla el Coronel
 say("Campbell: Escuche. Hace cinco horas, las Fuerzas Especiales Nueva Generación, dirigidas por FOX-HOUND, tomaron Shadow Moses, una isla de Alaska con una instalación secreta de desactivación de armas nucleares.")
 say("Campbell: Exigen los restos de Big Boss. Si no se cumple en 24 horas, lanzarán un arma nuclear.")
-say("Campbell: Su misión tiene dos objetivos. Primero, rescatar al jefe DARPA, Donald Anderson, y al presidente de ArmsTech, Kenneth Baker.")
+say("Campbell: Su misión tiene dos objetivos. Primero, rescatar al Jefe DARPA, Donald Anderson, y al presidente de ArmsTech, Kenneth Baker.")
 say("Campbell: Y segundo, averiguar si los terroristas pueden lanzar un ataque nuclear y, si es así, impedírselo.")
 say("Campbell: Se enfrentará a seis miembros de FOX-HOUND. Psycho Mantis, con sus poderes psíquicos. Sniper Wolf, la bella y mortífera francotiradora. Decoy Octopus, maestro del camuflaje.")
 say("Campbell: Vulcan Raven, gigante y brujo. Y Revolver Ocelot, especialista en interrogatorios y un formidable pistolero.")

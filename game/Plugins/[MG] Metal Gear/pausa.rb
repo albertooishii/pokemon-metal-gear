@@ -413,8 +413,8 @@ module MGPause
                   "Snake: ¿Su última opción?",
                   "Tenemos un submarino listo para lanzar un ataque nuclear sobre la base.",
                   "Snake: ¡Qué demonios!"]],
-      otacon: [["Snake, la armadura de Rex es impenetrable. ¡No puedes dañarla con un ataque normal!",
-                "Lo vi en los archivos secretos de Baker: Rex lleva el Railgun, un láser de electrón libre en el ombligo, misiles en las rodillas y unos pisotones capaces de hacer temblar todo el hangar.",
+      otacon: [["Snake, la armadura de REX es impenetrable. ¡No puedes dañarla con un ataque normal!",
+                "Lo vi en los archivos secretos de Baker: REX lleva el Railgun, un láser de electrón libre en el ombligo, misiles en las rodillas y unos pisotones capaces de hacer temblar todo el hangar.",
                 "Es un prototipo, pero llevan años probándolo en simulaciones. ¡Ten cuidado y protege a tus Pokémon!"]],
       nastasha: ["Soy analista militar y experta en armas de alta tecnología, pero Metal Gear juega en otra liga...",
                  "Ningún Pokémon puede pararlo solo. ¡Confía en tus Pokémon y atacad juntos, Snake!"],
@@ -1436,7 +1436,7 @@ MenuHandlers.add(:pause_menu, :miller, {
 OTACON_TALKS = [
   ["Snake: Otacon, ¿por qué un tanque andante? Aquí todo el mundo combate con Pokémon.",
    "Por eso mismo. Entrenar a un ejército de Pokémon lleva años... y cada Pokémon decide si te hace caso o no.",
-   "Rex no decide nada. Lo fabricas, lo cargas y dispara. «Ningún Pokémon puede detenerlo»: ese era el argumento de venta.",
+   "REX no decide nada. Lo fabricas, lo cargas y dispara. «Ningún Pokémon puede detenerlo»: ese era el argumento de venta.",
    "Snake: ¿Y tú te lo creías?",
    "Yo solo quería construir un robot como los de los dibujos animados... Qué tonto, ¿verdad?"],
   ["¿Sabes por qué me llamo Otacon? Por «otaku»... y por las convenciones de anime.",
@@ -1461,7 +1461,7 @@ MenuHandlers.add(:pause_menu, :otacon, {
       b[:otacon_talks] = n + 1
       MGPause.say_lines(:otacon, OTACON_TALKS[n].map { |t| _INTL(t) })
     else
-      pbMessage(_INTL("Otacon: Snake, aquí Otacon. Sigo escondido con el camuflaje óptico. Si necesitas algo de Rex o de esta base, pregúntame."))
+      pbMessage(_INTL("Otacon: Snake, aquí Otacon. Sigo escondido con el camuflaje óptico. Si necesitas algo de REX o de esta base, pregúntame."))
       if !n
         b[:otacon_talks] = 0
         pbMessage(_INTL("Otacon: Y no te olvides de la megaevolución: si tu Pokémon lleva su megapiedra, con el megaaro puedes megaevolucionarlo una vez en cada combate. Elige bien el momento."))

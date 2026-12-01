@@ -281,7 +281,7 @@ class Cmds
     say "Baker: Ah, sí. Espere un momento. Es... Ugh... No consigo recordarla. Ella decía que la tenía bien escondida: tras el código más famoso de Konami. Lo marcaba con la cruceta y los botones... y terminaba pulsando el botón de menú."
     say "Snake: ¿Un código...?"
     say "Snake: Contactaré enseguida. Pero dígame... si esto no funciona, ¿hay algún otro modo de impedir el lanzamiento del misil?"
-    say "Baker: Umm... tiene que hallar a Hal Emmerich, uno de mis empleados. El líder del equipo del proyecto Metal Gear Rex. Un genio de la ingeniería, pero un poco excéntrico. Si hay alguien capaz de descubrir cómo impedir el lanzamiento de Metal Gear, es él."
+    say "Baker: Umm... tiene que hallar a Hal Emmerich, uno de mis empleados. El líder del equipo del proyecto Metal Gear REX. Un genio de la ingeniería, pero un poco excéntrico. Si hay alguien capaz de descubrir cómo impedir el lanzamiento de Metal Gear, es él."
     say "Snake: ¿Y si no es capaz de hallar una solución?"
     say "Baker: Tendrá que destruirlo. Y Emmerich sabe cómo destruir Metal Gear."
     say "Snake: ¿Dónde está ese Emmerich?"
