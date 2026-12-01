@@ -26,7 +26,7 @@ def laderas_events
   ev[7] = item_ball(7, *LADERAS_PTS["islet_item"], ":RARECANDY")            # (en el islote de la poza tibia: solo se llega surfeando)
   # (el camino sube al crater sin carga: unidos en tools/crater.rb)
   ev.merge!(unit_soldiers(140))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
-  bx, by = LADERAS_PTS["boss"][0], LADERAS_PTS["boss"][1] - 2                       # (su jefe, Hardwick: delante del camino a la cima)
+  bx, by = LADERAS_PTS["north"][1][0], LADERAS_PTS["boss"][1] - 2                 # (su jefe, Hardwick: al pie de la escalera a la cima, en medio)
   ev.merge!(unit_boss(140, [bx, by], [LADERAS_PTS["boss"][0] - 9, LADERAS_PTS["boss"][0] + 10, 11]))
   ev
 end

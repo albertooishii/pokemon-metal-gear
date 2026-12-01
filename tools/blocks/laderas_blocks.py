@@ -22,7 +22,7 @@ from scipy import ndimage
 from sotano import Floor, A, OUT, cells
 from nieve import (SNOW, periodic, snow_grass, MGS_ROCK, snow_ledge, ground_shadow, drum, hexc, kit_sprite, evo_rocks, evo_shrine,
                    flower_autotile, autos_top_frame, fumarole)
-from acantilado import cliff_walls, anil_cave
+from acantilado import cliff_walls, anil_cave, carved_stairs
 from pino import pine
 from carpa import med_tent
 from hangar_rooms import Room
@@ -49,7 +49,7 @@ F.paint(cells(0, 0, W - 1, H - 1), SNOW)
 # =============================== LOS RISCOS ===============================
 # lo alto (los riscos, la cascada y las bocas) y lo bajo (todo lo demas); sus bordes en curva, sin escalones, como en el Canon
 WALKISH = cells_of(".ceLhixsfr=")
-low = cmask({(x, y) for y in range(H) for x in range(W) if K(x, y) not in "Rbgw"})
+low = cmask({(x, y) for y in range(H) for x in range(W) if K(x, y) not in "RbgwS"})   # (S: el camino a la cima, por lo alto del risco)
 nz = np.tile(periodic(64, 43, ((3, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :AW]
 valley = (ndimage.gaussian_filter(low.astype(float), 7.0) + (nz - 0.5) * 0.08 > 0.5) | cmask(WALKISH)
 G = F.G.copy()
@@ -66,6 +66,9 @@ F.G[:] = G
 ex = ndimage.gaussian_filter(cmask(cells_of("e")).astype(float), 5.0)
 k = (np.clip((ex - 0.25) / 0.5, 0, 1) * 0.32)[..., None]
 F.G[:] = (F.G * (1 - k) + np.array(hexc("#aeb8c8")) * k).astype(np.uint8)
+
+SPRING = (20, 1, 24, 3)                                                          # el manantial tibio, en lo alto del risco, al pie del crater
+#   (unido sin carga encima): el volcan calienta el agua que brota; al bajar se hiela (la cascada helada que cae al lago; el autor)
 
 # =============================== LA CASCADA HELADA ===============================
 # el arroyo de lo alto del risco, helado, baja hasta su cara y cae por ella al lago: una cinta de hielo con su canto de nieve arriba y, por la
@@ -86,6 +89,7 @@ for X in range(FX0, FX1):
     FALL_BOT[X] = bot
     for Y in range(0, bot + 1):
         if Y < ftop:                                                            # lo alto: la cinta helada del arroyo, ondulada, con su nieve
+            if Y < (SPRING[3] + 1) * A - 6: continue                            #   (desde el manantial: nace en el)
             c_ = RCX + 7 * np.sin(Y / 19.0) + 3 * np.sin(Y / 7.0 + 1); hw = 15 + 3 * np.sin(Y / 11.0) + min(6, (Y - ftop + 30) / 5 if Y > ftop - 30 else 0)
             d_ = hw - abs(X - c_)
             if d_ < 0: continue
@@ -133,6 +137,10 @@ def water_tile(c):
     return CUR_S if c[0] <= 42 else WEST
 WATER = water(F, wet_px, F.G.copy(), wet=lambda t: t * [0.82, 0.86, 0.92], foam=("#eef5fa", "#c4dbe8"), tile=water_tile, pad=0, tag=7)   # (sin
 #   borde en el agua sin orilla del kit: la orilla, recta y con sus esquinas redondeadas, sin escalones)
+# el manantial: el agua clara y poco honda de los del crater (el mismo autotile), redondeado
+HOT = kit_water("Sea without shore", "Manantial MGS", ("#3f7f8c", "#5f9ea8", "#7fb8bf", "#9fcfd3", "#c3e3e5"))
+WATER |= water(F, pond(AW, AH, [SPRING], 22), F.G.copy(), HOT, wet=lambda t: t * [0.82, 0.86, 0.92], foam=("#eef5fa", "#c4dbe8"), pad=0, tag=7,
+               deep=False)
 BRX = (47, 48)                                                                  # el puente: de orilla a orilla, donde el arroyo va al oeste
 cols = wet_px[:, BRX[0] * A:(BRX[1] + 1) * A].any(1); wy = np.where(cols & (np.arange(AH) > 45 * A) & (np.arange(AH) < 53 * A))[0]
 BY0, BY1 = int(wy.min()) - 7, int(wy.max()) + 7
@@ -390,7 +398,9 @@ SOLID = cells_of("Rbgw")                                                       #
 for x in range(W):
     for y in range(H):
         if face[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35 or side[y * A:(y + 1) * A, x * A:(x + 1) * A].astype(bool).mean() > 0.5: SOLID.add((x, y))
-F.blocked |= (SOLID - cells_of("c")) | (WATER - set(BRIDGE)) | cells_of("n")      # (la nieve de la cumbre, encima del risco: decorado)
+SX = sorted({x for x, _ in cells_of("S")})                                      # (la escalera tallada en la cara del risco, bajo el camino)
+F.stairs |= carved_stairs(R, face, SX[0], SX[-1], MGS_ROCK[3], MGS_ROCK[1], MGS_ROCK[2], MGS_ROCK[0], rows=3)
+F.blocked |= (SOLID - cells_of("cS")) | (WATER - set(BRIDGE))
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
 def reach(start, jump=True):                                                    # (de start, andando; jump: saltando las cornisas hacia abajo)
     seen, todo = set(), [start]
@@ -404,12 +414,13 @@ def reach(start, jump=True):                                                    
             else: todo.append(n)
     return seen
 ARRIVE = [(TUNNEL[0] + 1, TUNNEL[1]), (TUNNEL[0] + 2, TUNNEL[1])]
-NORTH = sorted(c for c in cells_of("c") if c[1] == 0)
+NORTH = sorted(c for c in cells_of("cS") if c[1] == 0)
 PTS = {"arrive": ARRIVE, "tunnel": [(x, y - 1) for x, y in ARRIVE], "north": NORTH, "grotto": [(GROTTO[0] + 1, GROTTO[1] - 1), (GROTTO[0] + 2, GROTTO[1] - 1)],
        "boss": (39, 8), "soldiers": [(28, 47), (40, 33), (56, 38), (46, 20), (52, 54)], "items": [(64, 24), (65, 55), (44, 9)], "lake_item": LAKE_ITEM,
        "ice_rock": ICE_ROCK, "islet_item": (ISLET[2], ISLET[1]),
        "vents": [[(x * A + 8) * 2, (y * A + 4) * 2, 10, 6] for x, y in VENTS] +            # (el vapor: el de las fumarolas y el de la poza,
-                [[int(PCX + dx) * 2, int(PCY + dy) * 2, 22, 12] for dx, dy in ((-24, -6), (0, 4), (22, -4))]}   #  fumarolas.rb, en px del juego)
+                [[int(PCX + dx) * 2, int(PCY + dy) * 2, 22, 12] for dx, dy in ((-24, -6), (0, 4), (22, -4))] +   #  fumarolas.rb, en px del juego;
+                [[int((SPRING[0] + SPRING[2] + 1) / 2 * A + dx) * 2, (SPRING[1] + 1) * A * 2, 14, 8] for dx in (-12, 10)]}   #  y el del manantial)
 up = reach(ARRIVE[0], jump=False)
 for kk in ("north", "boss", "soldiers", "items"):
     for c in (PTS[kk] if isinstance(PTS[kk], list) else [PTS[kk]]): assert tuple(c) in up, f"no se llega subiendo a {kk} {c}"
@@ -420,7 +431,7 @@ assert all(c in WALK for c in cells(*ISLET)) and any((x + a, y + b) in WATER for
 loose = WALK - reach(ARRIVE[0]) - F.ledges - cells(*ISLET)                       # (huecos entre pinos a los que no se llega: no se pisan)
 assert len(loose) <= 30, f"casillas sueltas: {sorted(loose)[:30]}"
 F.blocked |= loose; WALK -= loose
-edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY or c[1] >= H - MY) and K(*c) != "c")
+edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY or c[1] >= H - MY) and K(*c) not in "cS")
 assert not edge, f"lo que se pisa llega al margen: {edge[:12]}"
 n = F.save("laderas", "Akun Island Slopes", WALK)
 json.dump(PTS, open(OUT + "laderas_points.json", "w"))
