@@ -70,22 +70,24 @@ end
 
 def barracon_events(map, x, y)
   ev = tent_exits(map, x, y)
-  ev[3] = unit_locker(3, 4, 2, ["Huele a botas mojadas... Uniformes de invierno y una foto de una familia en una playa."])
-  ev[4] = unit_locker(4, 5, 2, ["Raciones escondidas y una revista de Pokémon vieja. Alguien no quiere compartir."])
-  ev[5] = unit_locker(5, 6, 2, ["Al fondo de la taquilla hay algo..."], item: "LEFTOVERS")
-  tent_read(ev, 6, [[1, 2], [2, 2]], "Catre", [
-    [nil, "El catre aún está caliente. Su dueño se fue con prisa: se dejó las botas debajo."]], paper: false)
-  tent_read(ev, 8, [[1, 5], [2, 5]], "Carta", [
-    [nil, "Una carta sin terminar: «Querida mamá: aquí todo bien. Hace un poco de fresco...»"]])
-  tent_read(ev, 10, [[6, 5], [7, 5]], "Diario", [
+  ev[3] = unit_locker(3, 1, 2, ["Huele a botas mojadas... Uniformes de invierno y una foto de una familia en una playa."])
+  ev[4] = unit_locker(4, 2, 2, ["Raciones escondidas y una revista de Pokémon vieja. Alguien no quiere compartir."])
+  ev[5] = unit_locker(5, 3, 2, ["Al fondo de la taquilla hay algo..."], item: "LEFTOVERS")
+  tent_read(ev, 6, [[6, 2], [7, 2]], "Diario", [
     ["Snake", "El diario de un soldado..."],
     [nil, "«Nos dijeron que era una misión sencilla: subir, coger un Pokémon y volver. Nadie dijo nada de volcanes.»"],
     [nil, "«Un Ditto se convirtió en Sierra 4 y estuvo una hora haciendo la ronda conmigo. El de verdad estaba durmiendo.»"],
     [nil, "«Esta noche he soñado con un Pokémon blanco que me decía que me fuera a casa. Creo que voy a hacerle caso.»"]])
-  tent_read(ev, 12, [[3, 2]], "Estufa", [[nil, "La estufa aún está caliente. Lo único que calienta en toda la isla."]], paper: false)
-  tent_read(ev, 13, [[7, 2]], "Manual", [
-    [nil, "Sobre las raciones, un manual de la unidad: «Cómo enfrentarse a un Pokémon psíquico»."],
+  tent_read(ev, 8, [[1, 5], [2, 5]], "Catre", [
+    [nil, "El catre aún está caliente. Su dueño se fue con prisa: se dejó las botas debajo."],
+    [nil, "Sobre la manta, una carta sin terminar: «Querida mamá: aquí todo bien. Hace un poco de fresco...»"]], paper: false)
+  tent_read(ev, 10, [[4, 4]], "Estufa", [[nil, "La estufa aún está caliente. Lo único que calienta en toda la isla."]], paper: false)
+  tent_read(ev, 11, [[6, 5], [7, 5]], "Manual", [
+    [nil, "Sobre las cajas de raciones, un manual de la unidad: «Cómo enfrentarse a un Pokémon psíquico»."],
     [nil, "«1: el tipo Siniestro le planta cara. 2: Bicho y Fantasma le hacen mucho daño.»"],
     [nil, "«3: no pensar en nada. Si no es posible, pensar en el himno nacional. 4: el Acero aguanta sus ataques; por eso el General lleva un Kingambit.»"]])
+  # Delibird, que vive en el barracon (el autor): rebusca en las cajas de raciones y las va metiendo en su saco (en el posjuego se queda)
+  ev[13] = living_pokemon(13, "DELIBIRD", 7, 6, "Delibird rebusca entre las raciones y las va metiendo en su saco. Nadie le ha dicho nada... por si acaso.",
+                          dir: 8, stays: true, route: [[:wait, 60], :turn_left, [:wait, 30], :turn_up, [:wait, 70], :turn_right, [:wait, 30], :turn_up])
   ev
 end

@@ -302,22 +302,28 @@ def tent_mando(c, R, foot_shadow, camp_cot):
     R(A + 8, 2 * A + 5, A + 16, 2 * A + 9, (30, 26, 18, 100))
     box3d(c, R, A + 7, 2 * A + 3, A + 15, 2 * A + 8, 3, "#6e563c", "#86694a", "#d9d3bf", "#c2bca6", "#4a3a2a", "#3e3022")
     R(A + 13, 2 * A + 3, A + 14, 2 * A + 6, "#c9b448")                                                         # la cinta
+class _CrateShim:                                                # (para pintar aqui las cajas de madera de hangar_rooms.Room: wood_crates)
+    def __init__(s, c): s.c, s.R, s.d, s.high = c, c.R, c.d, set()
+    def O(s, x0, y0, x1, y1, col): s.d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=hexc(col) + (255,))
+    def shadow(s, X0, Y, X1, h=5): s.R(X0 + 1, Y, X1 + 1, Y + h, (8, 12, 22, 105)); s.R(X0 + 1, Y + h, X1 + 1, Y + h + 2, (8, 12, 22, 50))
+    def block(s, x, y, w, h): s.c.block(x, y, w, h)
 def tent_barracon(c, R, foot_shadow, camp_cot):
     C = lambda h: hexc(h) + (255,)
-    # contra el fondo: un catre, la estufa (su tubo sube por la lona), las tres taquillas (las del laboratorio de Otacon, en las que uno se
-    # esconde: son eventos, charset taquilla; aqui, su sombra) y las cajas de raciones; abajo, los otros dos catres
-    foot_shadow(4 * A + 1, 3 * A - 1, 7 * A + 1, 4)
-    for cx, cy in ((1, 2), (1, 5), (6, 5)):
+    # contra el fondo: las tres taquillas a la izquierda (las del laboratorio de Otacon, en las que uno se esconde: son eventos, charset
+    # taquilla; aqui, su sombra), la columna del tubo de la estufa y un catre; en medio, la estufa; abajo, un catre y las cajas de raciones
+    foot_shadow(A + 1, 3 * A - 1, 4 * A + 1, 4)
+    for cx, cy in ((6, 2), (1, 5)):
         c.obj.alpha_composite(camp_cot(), (cx * A, cy * A - 1)); c.block(cx, cy, 2, 1)
-    for bx in (A + 17, A + 23):                                                                              # las botas, bajo el de arriba
-        R(bx, 2 * A + 16, bx + 5, 2 * A + 21, "#3a2e24"); R(bx, 2 * A + 16, bx + 5, 2 * A + 17, "#54432f"); R(bx + 3, 2 * A + 19, bx + 6, 2 * A + 21, "#3a2e24")
-    R(A + 8, 5 * A + 3, A + 15, 5 * A + 8, (30, 26, 18, 90)); R(A + 7, 5 * A + 2, A + 14, 5 * A + 7, "#e6e1cf")   # la carta, en el de la izquierda
+    R(6 * A + 7, 2 * A + 5, 6 * A + 14, 2 * A + 9, (30, 26, 18, 100))                                        # el diario, en el del fondo
+    box3d(c, R, 6 * A + 6, 2 * A + 3, 6 * A + 13, 2 * A + 8, 3, "#4d5a6e", "#64728a", "#d9d3bf", "#c2bca6", "#3a4454", "#323a48")
+    for bx in (A + 17, A + 23):                                                                              # las botas, bajo el de abajo
+        R(bx, 5 * A + 16, bx + 5, 5 * A + 21, "#3a2e24"); R(bx, 5 * A + 16, bx + 5, 5 * A + 17, "#54432f"); R(bx + 3, 5 * A + 19, bx + 6, 5 * A + 21, "#3a2e24")
+    R(A + 8, 5 * A + 3, A + 15, 5 * A + 8, (30, 26, 18, 90)); R(A + 7, 5 * A + 2, A + 14, 5 * A + 7, "#e6e1cf")   # y la carta, encima
     for yy in (5 * A + 3, 5 * A + 5): R(A + 8, yy, A + 13, yy + 1, "#8a9cb8")
-    R(6 * A + 7, 5 * A + 5, 6 * A + 14, 5 * A + 9, (30, 26, 18, 100))                                        # el diario, en el de la derecha
-    box3d(c, R, 6 * A + 6, 5 * A + 3, 6 * A + 13, 5 * A + 8, 3, "#4d5a6e", "#64728a", "#d9d3bf", "#c2bca6", "#3a4454", "#323a48")
-    # la estufa de campana encendida: cuerpo redondeado (luz a la izquierda), tapa, puertecilla al rojo, patas y su tubo por la lona
-    SX0, SX1, SY0, SY1 = 3 * A + 2, 4 * A - 2, 2 * A - 3, 3 * A - 2
-    foot_shadow(SX0 + 1, SY1 - 1, SX1 + 3, 3); warm_halo(c, (SX0 + SX1) // 2, SY1 - 4, 24, 85)
+    # la estufa de campana encendida, en medio: cuerpo redondeado (luz a la izquierda), tapa, puertecilla al rojo, patas y su tubo hasta el
+    # techo (por la columna libre del fondo: detras de ella no se pasa)
+    SX0, SX1, SY0, SY1 = 4 * A + 2, 5 * A - 2, 4 * A - 3, 5 * A - 2
+    foot_shadow(SX0 + 1, SY1 - 1, SX1 + 3, 3); warm_halo(c, (SX0 + SX1) // 2, SY1 - 4, 26, 85)
     for lx in (SX0 + 1, SX1 - 3): R(lx, SY1 - 4, lx + 2, SY1, "#2f2c2b"); R(lx - 1, SY1 - 1, lx + 3, SY1, "#24211f")
     shades = ["#4a4542", "#56514e", "#4a4542", "#3e3a38", "#36322f", "#2e2b29"]
     for k in range(SX1 - SX0): R(SX0 + k, SY0 + 2, SX0 + k + 1, SY1 - 4, shades[min(len(shades) - 1, k * len(shades) // (SX1 - SX0))])
@@ -325,18 +331,20 @@ def tent_barracon(c, R, foot_shadow, camp_cot):
     R(SX0 + 2, SY0 + 6, SX1 - 2, SY0 + 13, "#2b2826"); R(SX0 + 3, SY0 + 7, SX1 - 3, SY0 + 12, "#e0953a"); R(SX0 + 4, SY0 + 8, SX1 - 4, SY0 + 11, "#f6c66a")
     R(SX0 + 1, SY1 + 1, SX1 - 1, SY1 + 4, (240, 160, 70, 50))                                               # su reflejo en el suelo
     R(SX0 + 3, 3, SX0 + 8, SY0, "#4a4644"); R(SX0 + 3, 3, SX0 + 4, SY0, "#6e6965"); R(SX0 + 7, 3, SX0 + 8, SY0, "#34302e")   # tubo
-    R(SX0 + 2, A, SX0 + 9, A + 2, "#3e3a38"); R(SX0 + 2, A, SX0 + 9, A + 1, "#5a5552")                      # su junta
+    for yy in (A, 2 * A + 4, 3 * A + 4): R(SX0 + 2, yy, SX0 + 9, yy + 2, "#3e3a38"); R(SX0 + 2, yy, SX0 + 9, yy + 1, "#5a5552")   # sus juntas
     R(SX0 + 1, 1, SX0 + 10, 4, "#6c7356"); R(SX0 + 1, 1, SX0 + 10, 2, "#7f8866"); R(SX0 + 2, 3, SX0 + 9, 4, "#454b35")   # el collarin en la lona
-    c.block(3, 2, 1, 1)
-    # las cajas de raciones, en la esquina del fondo a la derecha, con una de carton abierta encima
-    c.metal_crate(7, 2, 1, 1)
-    R(7 * A + 2, 2 * A + 8, 8 * A - 2, 2 * A + 11, "#c9c3a6")
-    R(7 * A + 2, 2 * A + 1, 8 * A, 2 * A + 4, (30, 26, 18, 100))
-    box3d(c, R, 7 * A, 2 * A - 6, 8 * A - 2, 2 * A + 3, 4, "#8a6f4e", "#a3875f", "#a08560", "#86704f", "#6e5b40", "#5a4a34")
-    R(7 * A + 1, 2 * A - 5, 8 * A - 3, 2 * A - 3, "#3e3226")                                                 # abierta: su interior
-    R(7 * A + 3, 2 * A - 5, 7 * A + 6, 2 * A - 3, "#7d8566"); R(7 * A + 8, 2 * A - 5, 7 * A + 11, 2 * A - 3, "#7d8566")   # raciones
-    c.d.polygon([(7 * A, 2 * A - 6), (7 * A - 2, 2 * A - 10), (7 * A + 5, 2 * A - 9), (7 * A + 6, 2 * A - 6)], fill=C("#b0946a"))   # solapas
-    c.d.polygon([(8 * A - 2, 2 * A - 6), (8 * A, 2 * A - 10), (7 * A + 9, 2 * A - 9), (7 * A + 8, 2 * A - 6)], fill=C("#9a7f58"))
+    c.block(4, 2, 1, 3)
+    # las cajas de raciones: dos de madera de listones (las de MGS1 del campamento: hangar_rooms.wood_crates) con su rotulo, y encima los
+    # paquetes de racion, alguno caido (Delibird, evento, rebusca a su lado)
+    from hangar_rooms import Room as _HR
+    _HR.wood_crates(_CrateShim(c), 6, 5, 2, 1, stack=1, cs=17, dx=-3)           # (de 17 px: lo minimo para su rotulo)
+    for k, (px_, py_) in enumerate(((6 * A + 4, 5 * A - 9), (6 * A + 12, 5 * A - 10), (7 * A + 3, 5 * A - 8), (7 * A + 9, 5 * A - 9))):   # los paquetes
+        R(px_ + 1, py_ + 5, px_ + 7, py_ + 7, (30, 26, 18, 90))
+        box3d(c, R, px_, py_, px_ + 6, py_ + 6, 2, "#7d8566", "#939b78", "#5d6449", "#4e5538", "#454b35", "#3c412b")
+        R(px_ + 1, py_ + 3, px_ + 5, py_ + 4, "#c9c3a6")
+    c.block(6, 4, 2, 1)                                                                                      # (su tapa sube a la fila de encima)
+    R(6 * A + 4, 7 * A - 3, 6 * A + 10, 7 * A + 2, (30, 26, 18, 90))                                         # uno caido en el suelo, delante
+    box3d(c, R, 6 * A + 3, 7 * A - 5, 6 * A + 9, 7 * A + 1, 2, "#7d8566", "#939b78", "#5d6449", "#4e5538", "#454b35", "#3c412b")
 def tent(name, vial_case=True, kind="medica"):               # (vial_case: con el sitio del maletin del Vial; sin el, la de la Torre B,
                                                             #   con el Vial extra en una Poke Ball)
     c = Room(9, 10); R = c.R
