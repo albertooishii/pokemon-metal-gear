@@ -491,7 +491,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = VR Missions
   Outdoor = false
   ShowArea = false
-  BattleBack = vr                            # (su fondo de combate: Gemini, work/gemini/fondo_vr/2 y base_vr/1, el autor)
+  BattleBack = vr                            # (su fondo de combate: redibujado en pixeles desde el de Gemini, tools/battle/fondo_vr.py; el autor)
 T
 
 # El mapa de la region de Shadow Moses (tools/mapa_region.py: el dibujo y las casillas de cada sitio, work/blocks/region_points.json): sus

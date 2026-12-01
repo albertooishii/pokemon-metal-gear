@@ -880,7 +880,7 @@ BattleBack = cima                          # (su fondo de combate: Gemini, work/
 Name = VR Missions
 Outdoor = false
 ShowArea = false
-BattleBack = vr                            # (su fondo de combate: Gemini, work/gemini/fondo_vr/2 y base_vr/1, el autor)
+BattleBack = vr                            # (su fondo de combate: redibujado en pixeles desde el de Gemini, tools/battle/fondo_vr.py; el autor)
 #-------------------------------
 [100]   # (Sala de tortura)
 Name = Sala de tortura
