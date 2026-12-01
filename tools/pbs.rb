@@ -414,6 +414,11 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Weather = MGColdSnow,100
   MapPosition = 0,12,4
   #-------------------------------
+  [142]   # Akun Medical Tent (la carpa medica de la unidad en la costa de la isla Akun, como las demas: tools/costa.rb)
+  Name = Carpa médica
+  Outdoor = false
+  ShowArea = false
+  #-------------------------------
   [137]   # Akun Island Coast (posjuego: la isla de Mewtwo, piso 1, tools/costa.rb; su fondo de combate propio, por hacer: de momento, el del Muelle)
   Name = Isla Akun: costa
   Outdoor = true
@@ -511,7 +516,7 @@ SPOT_MAPS = { "muelle" => [76], "heli" => [77, 79, 80, 81, 82, 83], "hangar" => 
               "torreA" => [101, 102, 103, 104], "torreB" => [105, 106, 107, 108, 109], "campo" => [110, 111, 112, 113, 114, 134, 135],
               "horno" => [115, 116], "monta" => [117, 118, 119, 120, 121], "raven" => [122], "pasaje" => [124, 131], "base" => [125, 126, 127, 128],
               "rex" => [130], "escape" => [132], "salida" => [133],
-              "akun" => [137, 138, 139, 140, 141] }
+              "akun" => [137, 138, 139, 140, 141, 142] }
 NO_METADATA = { 94 => "Almacén de cabezas nucleares", 96 => "Laboratorio de Otacon", 100 => "Sala de tortura", 130 => "Hangar de REX" }   # (no tenian)
 pts = RG["zones"].map { |k, (x, y, name)| "Point = #{x},#{y},#{name}" + (FLY[k] ? ",,#{FLY[k].join(",")}" : "") } +
       RG["rooms"].map { |k, (x, y, name)| "Point = #{x},#{y},#{name}" + (FLY[k] ? ",,#{FLY[k].join(",")}" : "") } + RG["road"].map { |x, y| "Point = #{x},#{y},Ruta de escape" }

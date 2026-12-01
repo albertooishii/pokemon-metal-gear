@@ -47,8 +47,8 @@ SHORE = [(0, MX - 1, 15), (MX, MX, 17), (MX + 1, MX + 1, 20), (MX + 2, MX + 2, 2
 def shore(x): return next(r for a, b, r in SHORE if a <= x <= b)
 POOL_BLOBS = [(51.0, 25.9, 22, 13), (54.5, 24.6, 22, 12)]  # las pozas de marea (centro en casillas; radios en px)
 GRASS = cells(9, 17, 14, 19) | cells(23, 16, 27, 18) | cells(51, 15, 56, 17) | cells(52, 18, 55, 19)   # hierba de playa (salvajes)
-TENTS = [((35, 16, 5, 4), (37, 19))]                                            # tienda de la unidad (x, y, ancho, alto; la entrada); en el sitio
-#                                                                                   de la segunda, el vater de Johnny (el autor)
+TENTS = [((35, 16, 5, 4), (37, 19))]                                            # la carpa medica de la unidad, como las demas (el autor; se entra:
+#                                                                                   tools/costa.rb); en el sitio de la segunda tienda, el vater de Johnny
 HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
 WRECK = (8, 23)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
 CAVE = (60, 63)                                                                 # la boca de la cueva marina (columnas), en la cara de abajo, donde
@@ -62,7 +62,8 @@ DRUMS = [(49, 21), (50, 21), (49, 22)]                                          
 JOHNNY_WC = (43, 18)                                                              # el vater de Johnny: dos de ancho (43-44), su tarima en la
 #                                                                                   fila 18 (el dibujo, un evento: tools/caseta_johnny.py)
 PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (LANDING[0], TIER2), "ledge_item": (9, 11), "wreck_item": (20, 20),
-       "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)], "johnny_wc": JOHNNY_WC}
+       "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)], "johnny_wc": JOHNNY_WC,
+       "tent": TENTS[0][1]}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -146,10 +147,10 @@ def ground_shadow(ellipses):                                                    
 F.grass = tall_grass(GRASS, "referencias/essentials_bw/repo/Graphics/Tilesets/Outdoor_summer.png",
                      lambda a: mute(desat(a), 0.62, (1.0, 0.93, 0.66)))            # (la hierba de las dunas: amarillenta)
 
-# las tiendas de la unidad: la carpa del Helipuerto sin la cruz ni la nieve, con sus vientos
+# la carpa medica de la unidad: la del Helipuerto (con su cruz), sin la nieve, con sus vientos
 for (tx, ty, tw, th), door in TENTS:
     ground_shadow([(tx * A + 2, (ty + th) * A - 4, (tx + tw) * A - 2, (ty + th) * A + 5)])
-    med_tent(R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=C(c), width=w), (tx, ty, tw, th), door, snow=False, cross=False)
+    med_tent(R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=C(c), width=w), (tx, ty, tw, th), door, snow=False)
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 jx, jy = JOHNNY_WC                                                                # el vater de Johnny: su sombra en la arena y su sitio (lo que sube
 ground_shadow([(jx * A - 3, (jy + 1) * A - 5, (jx + 2) * A + 5, (jy + 1) * A + 5)])    #   por encima, el tejado, se pisa por detras: el evento lo tapa)
@@ -187,7 +188,7 @@ for x, y in sorted(DRUMS, key=lambda c: c[1]):
 from gemini.grid_sample import sample
 def gem(path, block):
     im, _ = sample(path, block); return im.crop(im.getbbox())
-def prop(img, X, Y):
+def prop(img, X, Y, base=None):                                                # (base: las casillas que bloquea, si no, lo macizo; el resto, por encima)
     a = np.asarray(img)[..., 3] > 0
     solid = ndimage.binary_opening(a, np.ones((6, 6), bool))                    # (sin lo fino)
     sh = np.zeros((AH, AW), bool); sh[Y + 6:Y + 6 + a.shape[0], X + 3:X + 3 + a.shape[1]] = solid
@@ -195,16 +196,18 @@ def prop(img, X, Y):
     F.obj.alpha_composite(img, (X, Y))
     cs = range(X // A, (X + img.width - 1) // A + 1); rs = range(Y // A, (Y + img.height - 1) // A + 1)
     sl = lambda cx, cy: (slice(max(0, cy * A - Y), max(0, min(img.height, (cy + 1) * A - Y))), slice(max(0, cx * A - X), max(0, min(img.width, (cx + 1) * A - X))))
-    mine = {(cx, cy) for cx in cs for cy in rs if solid[sl(cx, cy)].sum() > 0.3 * A * A}
+    mine = base or {(cx, cy) for cx in cs for cy in rs if solid[sl(cx, cy)].sum() > 0.3 * A * A}
     F.blocked |= mine
     for cx in cs:                                                               # lo fino: detras de lo macizo (encima en pantalla), tapa a quien
         for cy in rs:                                                           #   pasa, segun lo que sube; delante, no (se pisa por encima); al
             if (cx, cy) in mine or not a[sl(cx, cy)].any(): continue            #   lado, solo a quien esta en su casilla
             if any((cx, y) in mine for y in range(cy + 1, rs[-1] + 1)): F.high.add((cx, cy))
+            elif base: F.pri[(cx, cy)] = 2                                     #   con base (el helicoptero), lo demas, por encima de quien pasa
             elif not any((cx, y) in mine for y in range(rs[0], cy)): F.pri[(cx, cy)] = 1
 HELI_IMG = gem("work/gemini/heli_unidad/3.png", 4.7)
 WRECK_IMG = gem("work/gemini/barco_varado/1.png", 3.5)
-prop(HELI_IMG, HELI[0] * A, HELI[1] * A)
+prop(HELI_IMG, HELI[0] * A, HELI[1] * A, base=cells(36, 25, 42, 26))         # (el autor: solo la base de la cabina, con las ruedas;
+#                                                                                   por debajo de las palas y de la cola se pasa, y tapan a Snake)
 WX = WRECK[0] * A + 6; prop(WRECK_IMG, WX, int(curve[WX + WRECK_IMG.width // 2]) + 4 - WRECK_IMG.height)   # (encallado: el casco, en la espuma)
 
 # algas que ha dejado la marea, en la arena mojada
@@ -229,6 +232,7 @@ while todo:
 for k, v in PTS.items():
     if k == "cave": continue                                                    # (a la repisa de la cueva, solo surfeando)
     if k == "johnny_wc": v = [(x, v[1] + 1) for x in (v[0], v[0] + 1)]          # (a Johnny se le habla desde delante de su caseta)
+    if k == "tent": v = [(v[0], v[1] + 1)]                                       # (y a la carpa se entra desde delante de su puerta)
     for c in (v if isinstance(v, list) else [v]): assert tuple(c) in seen, f"no se llega a {k} {c}"
 SHELF = {(x, TIER2 + j) for x in range(LANDING[0], LANDING[1] + 1) for j in range(SH)}
 assert SHELF <= WALK and not SHELF & seen and all((x, TIER2 + SH) in SEA for x, _ in SHELF), "la repisa: sobre el mar, sin llegar andando"
