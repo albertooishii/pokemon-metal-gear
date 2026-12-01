@@ -372,7 +372,7 @@ def lab_otacon_scene(ev)
       # licencia nuestra: las maquinas de la salita (maquinas.rb; el autor: que Otacon las explique en la historia)
       say "Otacon: Ah, y en la salita de cristal tengo dos máquinas mías. Una devuelve la vida a un Pokémon a partir de su fósil; la otra le cambia la forma, también a las de otras regiones."
       say "Otacon: Úselas cuando quiera: funcionan solas."
-      say "Otacon: Conozco perfectamente toda esta base. Pregúnteme lo que sea sobre REX, o sobre este lugar... Y con el camuflaje óptico puedo entrar y salir oculto del arsenal. Si necesita municiones o raciones, dígamelo y yo se las llevaré."
+      say "Otacon: Conozco perfectamente toda esta base. Pregúnteme lo que sea sobre REX, o sobre este lugar... Y con el camuflaje óptico puedo moverme por la base sin que me vean. Si necesita algo, llámeme."
       se "Vs flash"; script ota.(true)                                 # (se pone el camuflaje)
       say "Otacon: Mi frecuencia es 141.12. Hasta luego."
       ex, ey = LP["exit"][0]
