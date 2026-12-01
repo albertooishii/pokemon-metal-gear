@@ -49,7 +49,7 @@ F.paint(cells(0, 0, W - 1, H - 1), SNOW)
 # =============================== LOS RISCOS ===============================
 # lo alto (los riscos, la cascada y las bocas) y lo bajo (todo lo demas); sus bordes en curva, sin escalones, como en el Canon
 WALKISH = cells_of(".ceLhixsfr=")
-low = cmask({(x, y) for y in range(H) for x in range(W) if K(x, y) not in "RbgwS"})   # (S: el camino a la cima, por lo alto del risco)
+low = cmask({(x, y) for y in range(H) for x in range(W) if K(x, y) not in "RbgwSm"})   # (S: el camino a la cima, por lo alto del risco)
 nz = np.tile(periodic(64, 43, ((3, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :AW]
 valley = (ndimage.gaussian_filter(low.astype(float), 7.0) + (nz - 0.5) * 0.08 > 0.5) | cmask(WALKISH)
 G = F.G.copy()
@@ -67,49 +67,37 @@ ex = ndimage.gaussian_filter(cmask(cells_of("e")).astype(float), 5.0)
 k = (np.clip((ex - 0.25) / 0.5, 0, 1) * 0.32)[..., None]
 F.G[:] = (F.G * (1 - k) + np.array(hexc("#aeb8c8")) * k).astype(np.uint8)
 
-SPRING = (20, 1, 24, 3)                                                          # el manantial tibio, en lo alto del risco, al pie del crater
+SPRING = (20, 3, 24, 5)                                                          # el manantial tibio, en lo alto del risco, al pie del crater
 #   (unido sin carga encima): el volcan calienta el agua que brota; al bajar se hiela (la cascada helada que cae al lago; el autor)
 
 # =============================== LA CASCADA HELADA ===============================
-# el arroyo de lo alto del risco, helado, baja hasta su cara y cae por ella al lago: una cinta de hielo con su canto de nieve arriba y, por la
-# cara, el hielo en chorros (cada uno con su luz a la izquierda), mas claro arriba, con sus carambanos al pie y un monton de hielo en el lago
-FX0, FX1 = 21 * A - 2, 24 * A + 2
-FALL_BOT = {}
-q = np.random.default_rng(81)
-jets = np.cumsum(q.integers(4, 8, 20)) + FX0                                    # (los chorros: anchos distintos)
-RCX = (FX0 + FX1) / 2
-for X in range(FX0, FX1):
-    ys = np.where(face[:, X])[0]
-    if not len(ys): continue
-    ftop, fbot = int(ys.min()), int(ys.max())
-    e = min(X - FX0, FX1 - 1 - X)                                               # (lo lejos del borde)
-    j0 = jets[jets <= X].max() if (jets <= X).any() else FX0; j1 = jets[jets > X].min() if (jets > X).any() else FX1
-    u = (X - j0) / max(1, j1 - j0)                                              # (dentro de su chorro: 0 su lado izquierdo, 1 el derecho)
-    bot = fbot + 5 + (2 if 0.3 < u < 0.7 else 0)
-    FALL_BOT[X] = bot
-    for Y in range(0, bot + 1):
-        if Y < ftop:                                                            # lo alto: la cinta helada del arroyo, ondulada, con su nieve
-            if Y < (SPRING[3] + 1) * A - 6: continue                            #   (desde el manantial: nace en el)
-            c_ = RCX + 7 * np.sin(Y / 19.0) + 3 * np.sin(Y / 7.0 + 1); hw = 15 + 3 * np.sin(Y / 11.0) + min(6, (Y - ftop + 30) / 5 if Y > ftop - 30 else 0)
-            d_ = hw - abs(X - c_)
-            if d_ < 0: continue
-            if d_ < 2: F.G[Y, X] = hexc("#ffffff" if d_ < 1 else "#cfd9e7"); continue   # (su canto de nieve)
-            L = 0.62 + 0.08 * np.sin(Y / 9 + X / 5) + (0.2 if d_ < 4 and X > c_ else 0) - (0.22 if d_ < 4 and X < c_ else 0)
-        else:
-            L = 0.78 - 0.28 * u + (0.12 if u < 0.2 else 0) - 0.25 * (Y - ftop) / max(1, bot - ftop)
-            if e < 2: L = 0.12 if e == 0 else 0.3                               # (su contorno, en un azul oscuro: nada negro)
-        F.G[Y, X] = tone(np.array(L), ICE_TONES).astype(np.uint8)
-    if e >= 2 and (X * 5) % 7 == 0: F.G[max(0, ftop - 2):ftop + 1, X] = hexc("#ffffff")   # (el canto de arriba, con su brillo)
-for X in range(FX0 + 3, FX1 - 3, 3):                                            # (destellos por la cara)
-    Y = int(min(FALL_BOT.get(X, 0) - 8, max(0, np.where(face[:, X])[0].min() if face[:, X].any() else 0) + (X * 13) % 30))
-    if Y > 0: F.G[Y:Y + 2, X] = hexc("#f4fbfd")
+# la cascada helada (el autor: con piezas de verdad, no dibujada a mano): la cascada de B/N del kit (su cresta, la caida y su pie), quieta y en
+# los colores del hielo del lago (el de la Cueva Glaciada de Anil, por su luz); el arroyo helado de lo alto, con las piezas de ese hielo (abajo)
+FX0, FX1 = 21 * A, 24 * A
+KIT = "referencias/essentials_bw/repo/Graphics/Autotiles/"
+icep = tone(np.linspace(0, 1, 64), ("#5f7d9e", "#86a0c0", "#9fb5d1", "#adbed3", "#d3deec", "#f2f6fb"))   # (los azules del hielo del lago,
+#   #9fb5d1 y #adbed3, con su sombra y su brillo: de oscuro a claro)
+kit_fall = {n: np.asarray(Image.open(KIT + n + ".png").convert("RGBA"))[::2, ::2][:, :A].astype(float) for n in ("Waterfall crest", "Waterfall", "Waterfall bottom")}
+Ls = np.concatenate([t[..., :3].reshape(-1, 3) @ [0.3, 0.59, 0.11] for t in kit_fall.values()]); L0, L1 = Ls.min(), Ls.max()
+def ice_tint(t):                                                                # (cada pixel, al color del hielo de su misma luz)
+    q = np.clip((t[..., :3] @ [0.3, 0.59, 0.11] - L0) / max(1, L1 - L0), 0, 1); out = t.copy()
+    out[..., :3] = icep[(q * (len(icep) - 1)).astype(int)]; return out
+CREST, FALLT, FOOTT = (ice_tint(kit_fall[n]) for n in ("Waterfall crest", "Waterfall", "Waterfall bottom"))
+for X0 in range(FX0, FX1, A):
+    ys = np.where(face[:, X0 + A // 2])[0]; ftop, fbot = int(ys.min()), int(ys.max()) + 5   # (por la cara y un poco en el lago: su pie)
+    for Y in range(ftop, fbot, A):
+        t = CREST if Y == ftop else FOOTT if Y + A >= fbot else FALLT
+        h = min(A, fbot - Y); reg = F.G[Y:Y + h, X0:X0 + A].astype(float); al = t[:h, :, 3:4] / 255.0
+        F.G[Y:Y + h, X0:X0 + A] = (t[:h, :, :3] * al + reg * (1 - al)).astype(np.uint8)
 
 # =============================== EL HIELO (el de la Cueva Glaciada de Anil): la placa y el lago ===============================
-ICE = cells_of("il")
+STREAM = {c for c in cells_of("w") if c[1] > SPRING[3] and face[c[1] * A:(c[1] + 1) * A, c[0] * A:(c[0] + 1) * A].mean() <= 0.35}
+ICE = cells_of("il") | STREAM                                                   # (y el arroyo helado de lo alto, del manantial a la cascada)
 ICE_B = [[2320, 2321, 2322], [2328, 2329, 2330], [2336, 2337, 2338]]
 ICE_IN = {"se": 2323, "sw": 2324, "ne": 2331, "nw": 2332}
 img = Image.fromarray(F.G).convert("RGBA")
-for x, y in ICE: img.alpha_composite(bw_cave.blob(ICE, ICE_B, ICE_IN, x, y), (x * A, y * A))
+NB = ICE | {(x, SPRING[3]) for x, _ in STREAM} | (cells_of("w") - STREAM)        # (el arroyo sigue en el manantial y en la cascada: sin borde ahi)
+for x, y in ICE: img.alpha_composite(bw_cave.blob(NB, ICE_B, ICE_IN, x, y), (x * A, y * A))
 g = np.asarray(img.convert("RGB")).astype(float); im_ = cmask(ICE); L = g @ [0.3, 0.59, 0.11]
 rim = im_ & (L < 150)                                                           # (su borde de roca, el verde de la cueva: a la roca de MGS)
 st = np.array([hexc(h) for h in MGS_ROCK], float); qq = np.clip((L - 30) / 120, 0, 1) * (len(st) - 1)
@@ -353,7 +341,7 @@ qp = random.Random(140)
 for y in range(1, H, 3):
     for x in range(9 + (y % 2) * 2, W - 10, 4):
         x_ = x + qp.randint(-1, 1)
-        ok = all(K(x_ + i, y + j) in "R" for i in (0, 1) for j in (0, 1)) and not face[max(0, (y - 2) * A):(y + 3) * A, x_ * A:(x_ + 2) * A].any()
+        ok = y >= 3 and all(K(x_ + i, y + j) in "Rm" for i in (0, 1) for j in (0, 1)) and not face[max(0, (y - 2) * A):(y + 3) * A, x_ * A:(x_ + 2) * A].any()
         if ok and not side[y * A:(y + 2) * A, x_ * A:(x_ + 2) * A].any() and not (FX0 // A - 2 <= x_ <= FX1 // A + 1 and y < 14) and qp.random() < 0.55:
             spots.append((x_, y))
 SLOPE_PINES = [(44, 46), (43, 40), (31, 55)]                           # (sueltos por la ladera, junto a los bordes)
@@ -393,14 +381,25 @@ for x, y, n in LOGS: log(x, y, n)
 MOUNDS = [(18, 46), (40, 48), (63, 54), (30, 41), (50, 37), (12, 20), (45, 13), (35, 10)]
 for x, y in MOUNDS: snow_mound(x, y)
 
+# el pie de la cara de la terraza de abajo del crater, que acaba en la union (unido sin carga encima: crater_blocks.py, antes que este, guarda
+# donde), y su sombra en lo alto de la meseta, como el de todas las caras (acantilado.cliff_walls); sobre la cara del risco, no (siguen las dos)
+cols = np.array([X for a, b in json.load(open(OUT + "crater_points.json"))["seam_face"] for X in range(max(0, a), min(AW, b)) if not face[0, X]], int)
+if len(cols):
+    F.G[0, cols] = hexc("#4b5872")
+    for k in range(2, 5): F.G[k - 1, cols] = (F.G[k - 1, cols] * (0.84 + 0.035 * k)).astype(np.uint8)
+
 # =============================== LO QUE SE PISA ===============================
 SOLID = cells_of("Rbgw")                                                       # (los pinares, arriba: donde hay pino)
 for x in range(W):
     for y in range(H):
         if face[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35 or side[y * A:(y + 1) * A, x * A:(x + 1) * A].astype(bool).mean() > 0.5: SOLID.add((x, y))
-SX = sorted({x for x, _ in cells_of("S")})                                      # (la escalera tallada en la cara del risco, bajo el camino)
-F.stairs |= carved_stairs(R, face, SX[0], SX[-1], MGS_ROCK[3], MGS_ROCK[1], MGS_ROCK[2], MGS_ROCK[0], rows=3)
+for y0_ in sorted({y for _, y in cells_of("S")} & {0, 10}):                    # (las escaleras talladas en las caras: la del camino a la cima y
+    SX = sorted({x for x, y in cells_of("S") if y == y0_})                      #   la de la meseta del manantial), cada una solo en la cara de
+    y1_ = max(y for x, y in cells_of("S") if x in SX)                           #   su risco (en su columna hay mas caras, abajo)
+    fm = np.zeros_like(face); fm[max(0, y0_ * A - 8):(y1_ + 1) * A] = face[max(0, y0_ * A - 8):(y1_ + 1) * A]
+    F.stairs |= carved_stairs(R, fm, SX[0], SX[-1], MGS_ROCK[3], MGS_ROCK[1], MGS_ROCK[2], MGS_ROCK[0], rows=3)
 F.blocked |= (SOLID - cells_of("cS")) | (WATER - set(BRIDGE))
+F.blocked -= STREAM                                                             # (el arroyo helado: se pisa y se resbala, como el lago)
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
 def reach(start, jump=True):                                                    # (de start, andando; jump: saltando las cornisas hacia abajo)
     seen, todo = set(), [start]
@@ -431,7 +430,7 @@ assert all(c in WALK for c in cells(*ISLET)) and any((x + a, y + b) in WATER for
 loose = WALK - reach(ARRIVE[0]) - F.ledges - cells(*ISLET)                       # (huecos entre pinos a los que no se llega: no se pisan)
 assert len(loose) <= 30, f"casillas sueltas: {sorted(loose)[:30]}"
 F.blocked |= loose; WALK -= loose
-edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY or c[1] >= H - MY) and K(*c) not in "cS")
+edge = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] >= H - MY) and K(*c) not in "cS")   # (arriba, el crater: sin margen)
 assert not edge, f"lo que se pisa llega al margen: {edge[:12]}"
 n = F.save("laderas", "Akun Island Slopes", WALK)
 json.dump(PTS, open(OUT + "laderas_points.json", "w"))

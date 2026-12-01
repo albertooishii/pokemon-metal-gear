@@ -26,13 +26,15 @@ import bw_cave
 
 MASK = [list(l) for l in open("work/planos/crater_mask.txt").read().split("\n") if l]
 PD = 5                                                                          # (5 casillas mas por cada lado que el boceto: las terrazas de fuera)
+PDB = PD - 2                                                                    # (abajo, 2 menos: la cara de la terraza de abajo acaba en la union
+#   con las laderas, sin cornisa debajo, y sigue el risco de ellas; el autor)
 MASK = [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PD)] + [["v"] * PD + r + ["v"] * (PD - 1) for r in MASK] + \
-       [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PD)]                   # (una columna menos a la derecha: el ancho, impar,
+       [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PDB)]                  # (una columna menos a la derecha: el ancho, impar,
 #                                                                                 con una columna en medio, la de la escalera y Mewtwo: el autor)
 H, W = len(MASK), len(MASK[0])
-for y in range(H - PD, H):                                                      # (el camino del paso sigue hasta abajo)
+for y in range(H - PDB, H):                                                     # (el camino del paso sigue hasta abajo)
     for x in range(W):
-        if MASK[H - PD - 1][x] == "c": MASK[y][x] = "c"
+        if MASK[H - PDB - 1][x] == "c": MASK[y][x] = "c"
 MX, MY = 8, 6
 # el borde, como los riscos de Pokemon (Anil, B/N: el autor): por la cuadricula, con las paredes rectas y las esquinas redondeadas (un
 # rectangulo redondeado, en vez del ovalo del boceto, que salia en escalones), en capas de montana como terrazas (el autor: es un crater
@@ -61,8 +63,8 @@ K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "v"
 cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
 F = Floor(W, H); R, C = F.R, F.C
 # unido sin carga a las laderas por debajo (tools/crater.rb), su paso sobre el camino de ellas: sus texturas, en la fase de las de ellas
-LADERAS_X0 = json.load(open(OUT + "laderas_points.json"))["north"][0][0]
-F.phase = ((LADERAS_X0 - min(x for x, y in cells_of("c") if y == H - 1)) * A, -H * A)
+SEAM_DX = 2                                                                     # (las laderas, 2 columnas a la derecha: su escalera, en la x 37-39,
+F.phase = (SEAM_DX * A, -H * A)                                                 #   bajo el paso, 35-37)
 AW, AH = F.AW, F.AH
 yy, xx = np.mgrid[0:AH, 0:AW]
 def cmask(cs):
@@ -102,7 +104,10 @@ for _ in range(26):                                                            #
     F.d.line(pts, fill=C("#4b4440"))
 G = F.G.copy()
 # =============================== EL BORDE Y LA ROCA DE MEWTWO ===============================
-face_u, side_u = cliff_walls(G, valley_u, BASALT, seed=143)                   # (de la mas baja a la mas alta: las terrazas y la cresta)
+PADV = 3 * A + 8                                                                # (la de abajo, con lo bajo de debajo del borde, fuera del mapa: su
+Gp = np.concatenate([G, G[-PADV:]], 0)                                          #   cara, hasta el borde; lo de fuera se tira)
+face_u, side_u = cliff_walls(Gp, np.concatenate([valley_u, np.ones((PADV, AW), bool)], 0), BASALT, seed=143)   # (de la mas baja a la
+G[:] = Gp[:AH]; face_u, side_u = face_u[:AH], side_u[:AH]                       #   mas alta: las terrazas y la cresta)
 face_t, side_t = cliff_walls(G, valley_t, BASALT, seed=142)
 face, side = cliff_walls(G, valley, BASALT, seed=141)
 face, side = face | face_t | face_u, np.maximum(np.maximum(side, side_t), side_u)
@@ -249,9 +254,12 @@ for k_, v in PTS.items():
 loose = WALK - seen
 assert len(loose) <= 12, f"casillas sueltas: {sorted(loose)[:20]}"
 F.blocked |= loose; WALK -= loose
-edge_ = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY or c[1] >= H - MY) and K(*c) != "c")
+edge_ = sorted(c for c in WALK if (c[0] < MX or c[0] >= W - MX or c[1] < MY) and K(*c) != "c")   # (abajo, las laderas: sin margen)
 assert not edge_, f"lo que se pisa llega al margen: {edge_[:12]}"
 n = F.save("crater", "Akun Island Crater", WALK)
+FB = face[AH - 1]                                                               # (donde la cara de la terraza de abajo llega a la union: alli, en lo
+PTS["seam_face"] = [[int(a) + SEAM_DX * A, int(b) + SEAM_DX * A] for a, b in    #   alto del risco de las laderas, su pie: laderas_blocks.py; px de
+                    zip(np.nonzero(np.diff(np.r_[0, FB.astype(int)]) == 1)[0], np.nonzero(np.diff(np.r_[FB.astype(int), 0]) == -1)[0] + 1)]   # arte)
 json.dump(PTS, open(OUT + "crater_points.json", "w"))
 def preview(k=0):                                                               # (con el agua en su fotograma k)
     g = F.G.copy(); wm = cmask(WATER); g[wm] = water_frame({c: F.autos[c][0] for c in WATER}, W, H, k)[..., :3][wm]
