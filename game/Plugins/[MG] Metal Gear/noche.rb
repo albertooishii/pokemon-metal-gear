@@ -89,6 +89,21 @@ GameData::Weather.register({
   :tone_proc        => snow.tone_proc
 })
 
+# Al entrar en un interior (sin tiempo propio en su ficha), la nevada se quita de golpe: Essentials la apaga con un fundido de segundos y
+# dentro de las carpas seguian cayendo copos (el autor)
+EventHandlers.add(:on_enter_map, :mg_indoor_weather,
+  proc { |_old_map_id|
+    md = $game_map.metadata
+    next if md&.outdoor_map || md&.weather
+    $game_screen.weather(:None, 0, 0)
+    sg = $scene.is_a?(Scene_Map) && $scene.instance_variable_get(:@spritesetGlobal)
+    w = sg && sg.instance_variable_get(:@weather)
+    next if !w || (w.type == :None && !w.instance_variable_get(:@fading))
+    w.dispose                                                                     # (uno nuevo, vacio: cambiarle el tipo dejaba copos de un
+    sg.instance_variable_set(:@weather, RPG::Weather.new(Spriteset_Map.viewport))  #  fundido a medias y la bruma; tiene su propio viewport)
+  }
+)
+
 # Con ese frio, a Snake se le ve el vaho de vez en cuando, como en el ascensor (MGLift.puff_bitmap): le sale de la boca hacia donde mira
 # (de frente o de espaldas, a un lado) y sube, creciendo y desvaneciendose (MGPuffs); tumbado, mas abajo y por delante. No con el
 # respirador, en la caja ni si no se le ve
