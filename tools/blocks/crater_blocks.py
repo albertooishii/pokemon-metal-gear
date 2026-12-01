@@ -162,9 +162,11 @@ for lo_, hi_, pick in ((XC - 3 * A, XC, max), (XC, XC + 3 * A, min)):
     xs_ = [x_ for x_ in range(lo_, hi_) if rim_[YL + 2, x_]]                   # (donde empieza la curva, en la fila de debajo del canto)
     if not xs_: continue
     xc_ = pick(xs_); rng_ = range(xc_ + 1, hi_) if pick is max else range(lo_, xc_)
-    for y_ in (YL, YL + 1):
-        for x_ in rng_:
-            if rim_[y_, x_]: G[y_, x_] = G[y_ + 2, x_]
+    for x_ in rng_:                                                             # (la fila de debajo del canto, hacia arriba, sin moverla: la
+        src_ = G[YL + 2, x_].astype(float)                                       #  pared, con su borde de arriba en un tono mas oscuro de ella)
+        rock_ = not (src_ @ [0.3, 0.59, 0.11] > 150)
+        if rim_[YL + 1, x_]: G[YL + 1, x_] = src_.astype(np.uint8)
+        if rim_[YL, x_]: G[YL, x_] = (src_ * (0.8 if rock_ else 1.0)).astype(np.uint8)
 F.G[:] = G
 if "--debug" in sys.argv:                                                       # (depuracion: lo pintado sobre el suelo del paso, en rojo)
     d_ = (G != G0).any(2) & ~wall_ & ndimage.binary_dilation(cmask(cells_of("c")), iterations=24)
