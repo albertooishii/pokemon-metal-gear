@@ -125,10 +125,11 @@ yy, xx = np.mgrid[0:AH, 0:AW]
 # islote (solo se llega surfeando); el arroyo, de 2 de ancho, al oeste con un escalon y, en su codo, al sur, al bosque de abajo
 POOL_R, ISLET = (58, 45, 64, 49), (60, 47, 61, 47)
 inr = lambda c, r, m=0: r[0] - m <= c[0] <= r[2] + m and r[1] - m <= c[1] <= r[3] + m
-wet_px = pond(AW, AH, [POOL_R, (50, 49, 57, 50), (41, 50, 50, 51), (41, 52, 42, H)]) & ~pond(AW, AH, [ISLET], 6)
+wet_px = pond(AW, AH, [POOL_R, (50, 49, 58, 50), (41, 50, 50, 51), (41, 51, 42, H)]) & ~pond(AW, AH, [ISLET], 6)   # (cada tramo,
+#   metido una casilla en el siguiente: el agua sigue sin orilla en las uniones, que las esquinas redondeadas cortaban; el autor)
 PCX, PCY = (POOL_R[0] + POOL_R[2] + 1) / 2 * A, (POOL_R[1] + POOL_R[3] + 1) / 2 * A
 def water_tile(c):
-    if inr(c, POOL_R, 1): return SEA_T                                        # (la poza)
+    if inr(c, POOL_R, 1) and c[0] >= POOL_R[0]: return SEA_T                  # (la poza; el arroyo, con su corriente hasta ella)
     return CUR_S if c[0] <= 42 else WEST
 WATER = water(F, wet_px, F.G.copy(), wet=lambda t: t * [0.82, 0.86, 0.92], foam=("#eef5fa", "#c4dbe8"), tile=water_tile, pad=0, tag=7)   # (sin
 #   borde en el agua sin orilla del kit: la orilla, recta y con sus esquinas redondeadas, sin escalones)
