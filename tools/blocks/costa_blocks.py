@@ -55,7 +55,7 @@ GRASS = (rows([(16, 10, 13), (17, 9, 14), (18, 9, 16), (19, 9, 16), (20, 10, 15)
 for x, y in GRASS:                                                               # (sin casillas sueltas: el borde de la hierba del kit no
     for run in (lambda d: [c for c in ((x - d, y), (x + d, y)) if c in GRASS], lambda d: [c for c in ((x, y - d), (x, y + d)) if c in GRASS]):
         assert run(1), f"hierba: casilla suelta en {(x, y)}"                     #   tiene la pieza redonda por los dos lados: de 2 en 2)
-TENTS = [((35, 16, 5, 4), (37, 19))]                                            # la carpa medica de la unidad, como las demas (el autor; se entra:
+TENTS = [((35, 14, 5, 4), (37, 17))]                                            # la carpa medica de la unidad, como las demas (el autor; se entra:
 #                                                                                   tools/costa.rb); en el sitio de la segunda tienda, el vater de Johnny
 HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
 WRECK = (5, 37)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1: su
@@ -71,7 +71,7 @@ CRATES = [(31, 17, 2, 2), (48, 18, 1, 1)]                                       
 DRUMS = [(49, 21), (50, 21), (49, 22)]                                           # bidones de combustible, junto al helicoptero
 JOHNNY_WC = (43, 18)                                                              # el vater de Johnny: tres de ancho (42-44, el en la del centro, la
 #                                                                                   43), su tarima en la fila 18 (el dibujo, un evento: tools/caseta_johnny.py)
-PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (LANDING[0], TIER2), "ledge_item": (9, 11), "wreck_item": (31, 28),
+PTS = {"exit": EXIT, "arrive": (37, 18), "cave": (LANDING[0], TIER2), "ledge_item": (9, 11), "wreck_item": (31, 28),
        "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (30, 23), (55, 16)], "johnny_wc": JOHNNY_WC,
        "tent": TENTS[0][1]}
 

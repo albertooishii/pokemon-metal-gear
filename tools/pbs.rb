@@ -508,7 +508,7 @@ FLY = { "muelle" => [76, 8, 44], "heli" => [77, 19, 46], "hangar" => [78, 26, 21
         "cueva" => [98, 17, 70], "pasillo" => [99, 13, 49], "torreA" => [101, 18, 16], "torreB" => [105, 18, 16], "campo" => [110, 37, 40],
         "horno" => [115, 18, 32], "monta" => [117, 12, 17], "raven" => [122, 23, 30], "pasaje" => [124, 6, 32], "base" => [125, 4, 28],
         "rex" => [130, 16, 18],                                          # (la ruta de escape y el exterior, solo con nombre: no se vuela)
-        "akun" => [137, 34, 27],                                         # (la isla Akun: a la costa; sale tras la llamada del Coronel, MGFulton.explain)
+        "akun" => [137, 37, 18],                                         # (la isla Akun: a la costa; sale tras la llamada del Coronel, MGFulton.explain)
         "lab" => [96, 3, 16] }                                           # (y el laboratorio de Otacon, una sala: en el felpudo de su entrada; su
 #                                                                          Liga y el petate, en el posjuego: el autor)
 SPOT_MAPS = { "muelle" => [76], "heli" => [77, 79, 80, 81, 82, 83], "hangar" => [78, 90], "celda" => [86, 87, 88, 89, 100], "canon" => [91],
