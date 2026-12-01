@@ -18,8 +18,11 @@ module MGWild
   # en el posjuego, sin soldados, los interiores con salvajes tambien los muestran por el mapa, repartidos por toda la sala y nunca
   # pegados unos a otros ni a Snake (el autor); los exteriores, como siempre
   POST_SW, SPREAD = 264, 3                                             # (el juego, acabado; las casillas minimas de separacion)
+  POST_SKIP = [117, 118, 119, 120, 121, 123, 137, 138, 139, 140, 141]  # (como estan: el montacargas, con sus cuervos; el laboratorio secreto,
+  #                                                                      con sus Ditto; y la isla Akun; el autor)
   def self.post_interior?
-    return false if !$game_switches || !$game_switches[POST_SW] || GameData::MapMetadata.try_get($game_map.map_id)&.outdoor_map
+    return false if !$game_switches || !$game_switches[POST_SW] || POST_SKIP.include?($game_map.map_id)
+    return false if GameData::MapMetadata.try_get($game_map.map_id)&.outdoor_map
     !!$PokemonEncounters && ($PokemonEncounters.has_land_encounters? || $PokemonEncounters.has_cave_encounters?)
   end
   def self.visible? = VISIBLE.include?($game_map.map_id) || post_interior?
