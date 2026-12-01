@@ -11,11 +11,13 @@ module MGKnock
   GAP = 0.2                                                            # (entre los dos golpes)
   module_function
 
+  # (solo si A no hace otra cosa (el autor): ni un evento delante, ni su aviso, ni el agua (su mensaje, surf.rb), ni un minijuego de jefe
+  # (A es su accion: MGBossLock), ni lo enterrado del campo de minas bajo los pies (MGMines)
   def can?
     p = $game_player; fx, fy = MGAction.front
     !MGAction.busy? && MGAction.label.nil? && !p.mg_crouching? && $game_map.valid?(fx, fy) && !$game_map.terrain_tag(fx, fy).can_surf &&
-      !p.passable?(p.x, p.y, p.direction) && MGAction.events_in_front.empty? && $game_map.events.each_value.none?(&:starting)   # (el agua no
-    #                                                                     es pared: al examinarla, su mensaje, surf.rb; el autor)
+      !p.passable?(p.x, p.y, p.direction) && MGAction.events_in_front.empty? && $game_map.events.each_value.none?(&:starting) &&
+      !MGBossLock.on? && !MGMines.at(p.x, p.y, MGMines.buried)
   end
 
   def knock
