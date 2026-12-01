@@ -62,6 +62,6 @@ def tent_events
     3 => event(3, "Catre", 1, 2, [page(list: cmds { script "MGVial.rest" })]),          # catre (x1-2, fila 2): se cura al equipo y se
     5 => event(5, "Catre", 2, 2, [page(list: cmds { script "MGVial.rest" })]),          # rellena el Vial; desde abajo
     4 => event(4, "PC", 6, 2, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })]),
-    9 => living_pokemon(9, "CHANSEY", 6, 5, "Chansey cuida de la enfermería, con un huevo listo por si alguien llega herido.", dir: 4)   # (dentro: el autor)
+    9 => living_pokemon(9, "CHANSEY", 6, 5, "Chansey cuida de la enfermería, con un huevo listo por si alguien llega herido.")   # (dentro: el autor)
   }
 end
