@@ -62,6 +62,9 @@ module MGCard
       y = cy + 24 - 14
       pos << [k, 38, y, :left, BASE, SHADOW] << [v, 298, y, :right, BASE, SHADOW]
     end
+    if $player.money > 0 || $game_switches[MGEscape::SW_CLEARED]         # el dinero (solo en el posjuego: los de la unidad y las VR Missions; el
+      pos << [_INTL("{1} $", $player.money.to_s_formatted), 298, 192, :right, BASE, SHADOW]   #   autor), en la fila de las estrellas, a su derecha
+    end
     pbDrawTextPositions(b, pos)
     star = RPG::Cache.load_bitmap("Graphics/UI/Ficha/", "star")
     STARS.each_with_index { |got, i| b.blt(40 + (i * 30), 190, star, star.rect, got.call ? 255 : 70) }
