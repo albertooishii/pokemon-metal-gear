@@ -59,8 +59,8 @@ PEBBLES = [(44, 27), (56, 21), (15, 17), (33, 15), (49, 15), (12, 15), (20, 16)]
 LOGS = [(47, 27, 2)]                                                            # troncos que ha traido el mar (x, y, largo)
 CRATES = [(31, 17, 2, 2), (48, 18, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
 DRUMS = [(49, 21), (50, 21), (49, 22)]                                           # bidones de combustible, junto al helicoptero
-JOHNNY_WC = (43, 18)                                                              # el vater de Johnny: dos de ancho (43-44), su tarima en la
-#                                                                                   fila 18 (el dibujo, un evento: tools/caseta_johnny.py)
+JOHNNY_WC = (43, 18)                                                              # el vater de Johnny: tres de ancho (42-44, el en la del centro, la
+#                                                                                   43), su tarima en la fila 18 (el dibujo, un evento: tools/caseta_johnny.py)
 PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (LANDING[0], TIER2), "ledge_item": (9, 11), "wreck_item": (20, 20),
        "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)], "johnny_wc": JOHNNY_WC,
        "tent": TENTS[0][1]}
@@ -153,8 +153,8 @@ for (tx, ty, tw, th), door in TENTS:
     med_tent(R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=C(c), width=w), (tx, ty, tw, th), door, snow=False)
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
 jx, jy = JOHNNY_WC                                                                # el vater de Johnny: su sombra en la arena y su sitio (lo que sube
-ground_shadow([(jx * A - 3, (jy + 1) * A - 5, (jx + 2) * A + 5, (jy + 1) * A + 5)])    #   por encima, el tejado, se pisa por detras: el evento lo tapa)
-F.blocked |= cells(jx, jy - 1, jx + 1, jy)
+ground_shadow([((jx - 1) * A - 3, (jy + 1) * A - 5, (jx + 2) * A + 5, (jy + 1) * A + 5)])   #   por encima, el tejado, se pisa por detras: el evento lo tapa)
+F.blocked |= cells(jx - 1, jy - 1, jx + 1, jy)
 
 # rocas del kit (Outdoor_winter: la roca de montana y la pequena, como en el Canon), en el basalto de la cara
 BIG, SMALL = kit_sprite((128, 6300, 192, 6368), BASALT), kit_sprite((128, 6368, 160, 6400), BASALT)
@@ -231,7 +231,7 @@ while todo:
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 for k, v in PTS.items():
     if k == "cave": continue                                                    # (a la repisa de la cueva, solo surfeando)
-    if k == "johnny_wc": v = [(x, v[1] + 1) for x in (v[0], v[0] + 1)]          # (a Johnny se le habla desde delante de su caseta)
+    if k == "johnny_wc": v = [(v[0], v[1] + 1)]                                  # (a Johnny se le habla desde delante de su caseta)
     if k == "tent": v = [(v[0], v[1] + 1)]                                       # (y a la carpa se entra desde delante de su puerta)
     for c in (v if isinstance(v, list) else [v]): assert tuple(c) in seen, f"no se llega a {k} {c}"
 SHELF = {(x, TIER2 + j) for x in range(LANDING[0], LANDING[1] + 1) for j in range(SH)}
