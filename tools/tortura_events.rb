@@ -693,7 +693,7 @@ def tortura_events
       say "Snake: ¿Qué haces tú aquí entonces?"
       say "Otacon: Eh... Pensaba que tendrías hambre."
       script "pbReceiveItem(:KETCHUP); pbReceiveItem(:SUPERPOTION, 3)"
-      say "Otacon: Si necesitas comida, te traeré más más tarde. También tengo esta tarjeta de nivel 6. Con ella podrás salir de esta sala de tortura."
+      say "Otacon: Si necesitas comida, te traeré más luego. También tengo esta tarjeta de nivel 6. Con ella podrás salir de esta sala de tortura."
       script "pbReceiveItem(:KEYCARD6)"
       say "Otacon: Toma, coge esto."
       script "pbReceiveItem(:WOLFSCARF)"
