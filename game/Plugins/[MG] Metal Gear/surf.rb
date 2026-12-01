@@ -1,5 +1,5 @@
 #===============================================================================
-# Pokemon Metal Gear: el surf (el autor): sin MO ni medalla, con cualquier Pokemon de tipo Agua del equipo (no un huevo; debilitado tambien,
+# Pokemon Metal Gear: el surf (el autor): sin MO ni medalla, con cualquier Pokemon de tipo Agua del equipo o que sepa Surf (no un huevo; debilitado tambien,
 # como las MO, aunque antes uno en pie). Se surfea donde el agua lo deja (su etiqueta de terreno, Water: el mar de la costa, el rio del
 # bosque y el arroyo de las laderas de la isla Akun; tools/blocks/orilla.water, tag=7). Debajo de Snake, el Pokemon que lo lleva, con su
 # grafico de seguidor (Characters/Followers, MGScene.follower), en vez de la base de surf de serie
@@ -7,7 +7,7 @@
 module MGSurf
   module_function
 
-  def carrier = $player.party.select { |pk| !pk.egg? && pk.hasType?(:WATER) }.min_by { |pk| pk.fainted? ? 1 : 0 }
+  def carrier = $player.party.select { |pk| !pk.egg? && (pk.hasType?(:WATER) || pk.hasMove?(:SURF)) }.min_by { |pk| pk.fainted? ? 1 : 0 }
 
   # el agua del margen del mapa (las 8 columnas y las 6 filas del borde, las que la camara, centrada en Snake, ensenaria fuera del mapa: el
   # negro) no se surfea: el mar y los rios siguen hasta el borde, como decorado (en los mapas con SnapEdges la camara no pasa del borde)
@@ -35,7 +35,7 @@ def pbSurf
   end
   pk = MGSurf.carrier
   if !pk                                                                   # (sin quien le lleve, como en Pokemon: solo se mira; el autor)
-    pbMessage(_INTL("El agua es de un azul intenso... Con un Pokémon de tipo Agua podrías cruzarla."))
+    pbMessage(_INTL("El agua es de un azul intenso... Con un Pokémon de tipo Agua, o que sepa Surf, podrías cruzarla."))
     return false
   end
   if pbConfirmMessage(_INTL("El agua es de un azul intenso... ¿Quieres que {1} te lleve por ella?", pk.name))
