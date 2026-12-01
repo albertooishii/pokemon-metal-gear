@@ -57,36 +57,5 @@ def unit_soldiers(map)
   ev
 end
 
-# su jefe, el General Hardwick (personaje nuestro: tools/jefe_unidad.py; su equipo de 6, en tools/pbs.rb, el tipo JEFEUNIDAD; el texto,
-# aprobado por el autor): delante del camino a la cima (pos, mirando abajo), al pisar Snake la explanada (zone: x0, x1, y maxima) salta su
-# escena y el combate; hasta vencerle no se pasa. Vencido, se va por el camino y el equipo se cura (como tras cada jefe). Si se pierde, la
-# escena se repite al volver
-UNIT_BOSS, UNIT_BOSS_ZONE = 40, 41
-def unit_boss(map, pos, zone)
-  x0, x1, ymax = zone
-  beaten = "$game_self_switches[[#{map}, #{UNIT_BOSS}, 'A']]"
-  ev = {}
-  ev[UNIT_BOSS] = event(UNIT_BOSS, "Hardwick", *pos, [page(graphic: "trainer_JEFEUNIDAD", dir: 2), page(self_sw: "A")])
-  scene = cmds {
-    script "$game_player.straighten; pbNoticePlayer($game_map.events[#{UNIT_BOSS}])"
-    say "Hardwick: Vaya, vaya. El famoso Solid Snake. El Presidente me dijo que quizá aparecería."
-    script "MGScene.come($game_player, #{UNIT_BOSS}, gap: 2)"            # (le llama y Snake va hasta el: delante, a dos casillas; el autor)
-    say "Snake: ¿Y qué más le dijo?"
-    say "Hardwick: Que es usted un hombre práctico. Ese Pokémon de ahí arriba es propiedad del gobierno de los Estados Unidos: costó más que toda esta isla."
-    say "Hardwick: Un arma que piensa, que obedece y que no pide pensión. El sueño de cualquier ejército."
-    say "Snake: No es un arma. Es un ser vivo que no pidió nacer."
-    say "Hardwick: ¡Ja! Igual que usted, Snake. Y mírese: haciendo justo aquello para lo que le crearon."
-    say "Hardwick: Apártese, o le aparto yo. ¡A mis órdenes!"
-    if_else('TrainerBattle.start(:JEFEUNIDAD, "Hardwick")', proc {
-      say "Hardwick: Imposible... Una unidad entera... vencida por un solo hombre."
-      say "Hardwick: Quédese con el clon, Snake. Pero el Presidente no olvida. Siempre habrá otro como yo."
-      move UNIT_BOSS, [:through_on, :turn_up, [:wait, 10]] + [:up] * 7      # (se va por el camino a la cima, hacia su helicoptero)
-      script "pbSetSelfSwitch(#{UNIT_BOSS}, 'A', true)"
-      script "MGVial.boss_heal"
-      self_switch "A", true
-    }, proc { self_switch "B", false })
-  }
-  ev[UNIT_BOSS_ZONE] = zone_call(UNIT_BOSS_ZONE, "Hardwick: escena",
-                                 "!#{beaten} && $game_player.x.between?(#{x0}, #{x1}) && $game_player.y <= #{ymax}", scene)
-  ev
-end
+# su jefe, el General Hardwick (personaje nuestro: tools/jefe_unidad.py; su equipo de 6, en tools/pbs.rb, el tipo JEFEUNIDAD), en el crater,
+# contra Mewtwo: tools/crater.rb, unit_crater_events

@@ -239,7 +239,7 @@ F.stairs |= carved_stairs(R, face & (yy < (17 + PD) * A), *STAIRS, "#7a716b", "#
 # =============================== EL MANANTIAL Y LAS POZAS TIBIAS ===============================
 # el agua de B/N en los azules de MGS, la de la terma del bosque: se mete Snake (Puddle, sin bloquear) y cura poco a poco donde humea
 HOT = kit_water("Sea without shore", "Manantial MGS", ("#3f7f8c", "#5f9ea8", "#7fb8bf", "#9fcfd3", "#c3e3e5"))   # (agua clara, poco honda)
-SPRING = (CX + 0.5, 26.0 + PD, 10.5 * A, 6.6 * A)                             # (centrado, bajo la roca)                                     # (centro en casillas; radios en px)
+SPRING = (CX + 0.5, 30.0 + PD, 10.5 * A, 6.6 * A)                             # (centrado, bajo la roca; 4 mas abajo: sitio para la unidad)                                     # (centro en casillas; radios en px)
 POOLS = [(12.2 + PD, 23.4 + PD, 34, 24), (44.2 + PD, 40.4 + PD, 38, 24)]
 wet_px = np.zeros((AH, AW), bool)
 for cx, cy, rx, ry in [SPRING] + POOLS:                                       # (redondeadas pero irregulares, como la terma)
@@ -254,7 +254,7 @@ k = np.clip((sul - 0.35) / 0.3, 0, 1) * 0.55
 spk = r.random((AH, AW))
 F.G[:] = (F.G * (1 - k[..., None]) + np.array(hexc("#a89a5c")) * k[..., None]).astype(np.uint8)
 F.G[(k > 0.3) & (spk > 0.93)] = hexc("#c8bb78"); F.G[(k > 0.3) & (spk < 0.04)] = hexc("#6e6440")
-VENTS = sorted(cells_of("f")) + [(40 + PD, 33 + PD), (22 + PD, 12 + PD)]                            # (y dos sueltas, sin azufre)
+VENTS = sorted(cells_of("f")) + [(41 + PD, 38 + PD), (22 + PD, 12 + PD)]                            # (y dos sueltas, sin azufre)
 for x, y in VENTS: fumarole(F, x, y)
 
 # =============================== LA GRIETA ===============================
@@ -335,7 +335,7 @@ while todo:
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 MEWTWO = (CX, 8 + PD)                                                            # (al fondo de su roca, sobre la nieve: el autor)
 PTS = {"arrive": ARRIVE, "south": PASO, "mewtwo": MEWTWO, "grieta": [GRIETA], "items": [(14 + PD, 21 + PD), (46 + PD, 42 + PD), (40 + PD, 11 + PD)],
-       "dittos": [(27 + PD, 20 + PD), (33 + PD, 18 + PD), (37 + PD, 20 + PD)],                                                              # (el corro, junto al manantial)
+       "dittos": [(27 + PD, 24 + PD), (33 + PD, 22 + PD), (37 + PD, 24 + PD)],                                                              # (el corro, junto al manantial)
        "cima_entry": [min(x for x, _ in CIMA), max(x for x, _ in CIMA), min(y for _, y in F.stairs) - 1],    # (lo alto de la escalera)
        "vents": [[(x * A + 8) * 2, (y * A + 4) * 2, 10, 6] for x, y in VENTS] +                                # (el vapor: fumarolas.rb, en px
                 [[cx * A * 2, cy * A * 2, rx * 2, ry * 2] for cx, cy, rx, ry in [SPRING] + POOLS]}            #  del juego; cura donde humea)

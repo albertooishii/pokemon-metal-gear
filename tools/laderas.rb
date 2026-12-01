@@ -36,8 +36,7 @@ def laderas_events
     tx, ty = LADERAS_PTS["tents"][k]
     ev[id] = event(id, name, tx, ty, [page(dir: 8, trigger: 1, list: cmds { door_enter to, 4, 7, 8 })])
   end
-  bx, by = LADERAS_PTS["north"][1][0], LADERAS_PTS["boss"][1] - 2                 # (su jefe, Hardwick: al pie de la escalera a la cima, en medio)
-  ev.merge!(unit_boss(140, [bx, by], [LADERAS_PTS["boss"][0] - 9, LADERAS_PTS["boss"][0] + 10, 11]))
+  # (su jefe, Hardwick, ya no espera en la explanada: esta en el crater, contra Mewtwo; tools/crater.rb, unit_crater_events)
   ev
 end
 

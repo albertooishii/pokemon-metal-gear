@@ -7,6 +7,7 @@
 # Uso: ruby tools/crater.rb (despues de los bloques del crater y de las laderas: cada uno lleva a la llegada del otro)
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
+require_relative "evlib"
 
 CRATER = 141
 CRATER_PTS = JSON.parse(File.read("work/blocks/crater_points.json"))
@@ -17,7 +18,95 @@ def crater_events
     ev[id] = item_ball(id, *CRATER_PTS["items"][i], item)                                         #  y al pie de la roca de Mewtwo)
   end
   ev.merge!(mewtwo_events)
+  ev.merge!(unit_crater_events)
   # (el paso baja a las laderas sin carga: unidos abajo, connect_maps)
+  ev
+end
+
+# La unidad del Presidente contra Mewtwo (el autor): tres soldados al pie de su roca, con el General Hardwick detras, y sus Pokemon de
+# tipo Siniestro y Fantasma subidos a su altar, atacandole. Al entrar Snake en el crater se quita la musica y la camara va a la unidad y
+# sube al altar: Mewtwo los tumba a todos con su onda expansiva (MGMewtwo.wave; sus entrenadores los recogen desde abajo) y se queda
+# agotado. Hardwick sigue en pie, al otro lado del manantial; al acercarse Snake, le ve, Snake va hasta el y le reta (el combate de jefe,
+# su equipo de 6). Vencido, la unidad huye por el desfiladero rodeando el agua, vuelve la musica y el equipo se cura; si pierde Snake, al
+# volver, Hardwick le espera
+SW_CRATER_WAVE, SW_HARDWICK = 275, 276                               # ya ha sido la onda de Mewtwo / Hardwick vencido en el crater
+HARDWICK = 36
+HARDWICK_AT = [36, 25]                                               # (en medio, tras sus hombres: el autor)
+UNIT_SOLDIERS = { 30 => [34, 23], 31 => [36, 23], 32 => [38, 23] }  # (los soldados, abajo, cada uno bajo su Pokemon)
+UNIT_MONS = { 33 => [:HOUNDOOM, 34, 15], 34 => [:ABSOL, 36, 15], 35 => [:BANETTE, 38, 15] }   # (en su altar, contra el: el autor)
+UNIT_EXIT = [36, 44]                                                 # (adonde huyen: el desfiladero, ya fuera de la vista)
+def unit_flee(ids)                                                   # (corriendo, rodeando el manantial y a Snake, y desaparecen)
+  ids.each { |i| script "MGDetour.run($game_map.events[#{i}], #{UNIT_EXIT.join(', ')}, 5, avoid: [[$game_player.x, $game_player.y]], dry: true)" }
+  wait_moves
+  ids.each { |i| script "MGScene.hide(#{i})" }
+end
+def unit_crater_events
+  ev = {}
+  UNIT_SOLDIERS.each do |id, (x, y)|                                # (de pie; tras la onda, tirados; vencido Hardwick, ya no estan)
+    ev[id] = event(id, "Soldado", x, y, [page(graphic: "trainer_UNIDAD", dir: 8), page(graphic: "unidad_down", dir: 8, switch: SW_CRATER_WAVE, through: true),
+                                         page(switch: SW_HARDWICK)])
+  end
+  UNIT_MONS.each do |id, (sp, x, y)|                                # (sus Pokemon, contra Mewtwo; tras la onda, de vuelta a su Poke Ball)
+    ev[id] = event(id, sp.to_s.capitalize, x, y, [page(graphic: "Followers/#{sp}", dir: 8, step_anime: true), page(switch: SW_CRATER_WAVE)])
+  end
+  ev[HARDWICK] = event(HARDWICK, "Hardwick", *HARDWICK_AT, [page(graphic: "trainer_JEFEUNIDAD", dir: 8), page(switch: SW_HARDWICK)])
+  # 1: al entrar en el crater, la onda
+  wave = cmds {
+    script "$game_player.straighten; pbBGMFade(1.0)"
+    script "MGCam.look(36, 21.5, 1.8)"                                 # (los soldados, con Hardwick detras)
+    wait 10
+    say "Hardwick: ¡Mantened la presión! ¡Siniestro contra él, como dice el manual!"
+    script "MGCam.look(36, 17.5, 1.0)"                                 # (sus Pokemon, en el altar, contra Mewtwo)
+    UNIT_MONS.each { |id, (sp, _, _)| script "GameData::Species.play_cry(:#{sp})"; move_nowait id, [[:jump, 0, -1], [:wait, 4], [:jump, 0, 1]] }   # (se lanzan)
+    wait_moves
+    say "Soldado de la unidad: ¡General, no le hacen nada! ¡Es como golpear un muro!"
+    script "GameData::Species.play_cry(:MEWTWO)"
+    say "Mewtwo: Basta."
+    script "MGMewtwo.wave(10)"
+    UNIT_MONS.each_key { |id| script "MGScene.recall(#{id})"; wait 4 }   # (sus entrenadores los recogen desde abajo)
+    UNIT_SOLDIERS.each_key { |id| script "MGScene.down(#{id}, 'unidad_down')" }
+    script "e = $game_map.events[10]; e.instance_variable_set(:@step_anime, false); e.turn_up"   # (Mewtwo, agotado, se da la vuelta)
+    switch SW_CRATER_WAVE, true
+    wait 30
+    script "MGCam.look(36, 21.5, 1.0)"
+    say "Hardwick: ...Ja. Lo ha dado todo. Ahora es nuestro."
+    script "MGCam.back(1.4)"
+    self_switch "A", true
+  }
+  ev[37] = zone_call(37, "La unidad contra Mewtwo", "!$game_switches[#{SW_CRATER_WAVE}] && $game_player.y <= 44", wave)   # (pasado el desfiladero, antes del agua)
+  # 2: al acercarse Snake a Hardwick, el reto (y otra vez si Snake perdio)
+  near = "($game_player.x - #{HARDWICK_AT[0]}).abs + ($game_player.y - #{HARDWICK_AT[1]}).abs <= 7"
+  again = "$game_self_switches[[#{CRATER}, 38, 'C']]"
+  challenge = cmds {
+    script "$game_player.straighten; pbBGMFade(1.0)"
+    script "$game_map.events[#{HARDWICK}].turn_toward_player; MGScene.alert(#{HARDWICK})"
+    wait 20
+    if_else(again, proc { say "Hardwick: ¿Otra vez usted, Snake? El clon sigue siendo nuestro." },
+            proc { say "Hardwick: Vaya, vaya. El famoso Solid Snake. Llega tarde a la fiesta." })
+    script "MGScene.come($game_player, #{HARDWICK}, gap: 2)"
+    say "Snake: Déjalo en paz, Hardwick. Ya has visto de lo que es capaz."
+    say "Hardwick: Lo que he visto es el arma más poderosa del mundo, agotada y a mis pies. Costó más que toda esta isla."
+    say "Hardwick: Un arma que piensa, que obedece y que no pide pensión. El sueño de cualquier ejército."
+    say "Snake: No es un arma. Es un ser vivo que no pidió nacer."
+    say "Hardwick: ¡Ja! Igual que usted, Snake. Y mírese: haciendo justo aquello para lo que le crearon."
+    say "Hardwick: Si lo quiere, tendrá que pasar por encima de mi cadáver. ¡A mis órdenes!"
+    self_switch "C", true
+    if_else('TrainerBattle.start(:JEFEUNIDAD, "Hardwick")', proc {
+      say "Hardwick: Imposible... Una unidad entera... vencida por un solo hombre."
+      say "Hardwick: ¡Retirada! ¡Todos abajo, ya!"
+      script "#{UNIT_SOLDIERS.keys.inspect}.each { |i| e = $game_map.events[i]; e.instance_variable_set(:@character_name, 'trainer_UNIDAD'); " \
+             "e.instance_variable_set(:@step_anime, false); e.turn_down }"
+      wait 10
+      unit_flee(UNIT_SOLDIERS.keys)
+      say "Hardwick: Quédese con el clon, Snake. Pero el Presidente no olvida. Siempre habrá otro como yo."
+      unit_flee([HARDWICK])
+      switch SW_HARDWICK, true
+      script "$game_map.autoplay"
+      script "MGVial.boss_heal"
+      self_switch "A", true
+    }, proc { self_switch "B", false })
+  }
+  ev[38] = zone_call(38, "Hardwick", "$game_switches[#{SW_CRATER_WAVE}] && !$game_switches[#{SW_HARDWICK}] && #{near}", challenge)
   ev
 end
 
@@ -54,10 +143,10 @@ def mewtwo_events
     move 10, [:turn_down]
     script "Pokemon.play_cry(:MEWTWO)"
     wait 10
-    say "Mewtwo: Has subido hasta aquí, Snake. Te esperaba."
-    say "Snake: ¿Sabes cómo me llamo?"
+    say "Mewtwo: Te has puesto entre ellos y yo, Snake. ¿Por qué?"
+    say "Snake: Porque nadie debería ser el arma de nadie. ...¿Sabes cómo me llamo?"
     say "Mewtwo: Liquid lo decía cada noche, al otro lado del cristal. «Mi hermano», decía. «El que se lo quedó todo.»"
-    say "Mewtwo: Ahora él ya no está. Y los hombres del Presidente suben a por mí, como siempre: a encerrar al arma."
+    say "Mewtwo: Ahora él ya no está. Y ya los has visto: los hombres del Presidente vienen a encerrar al arma. Como siempre."
     say "Snake: No he venido a encerrarte."
     say "Mewtwo: Todos dicen eso antes de lanzar una Poké Ball."
     say "Mewtwo: Mira ahí abajo. Los Ditto. Los primeros que salieron de un tanque, los que nadie quiso. Me siguieron hasta este volcán."
@@ -66,14 +155,19 @@ def mewtwo_events
     say "Snake: Liquid creía que los genes lo deciden todo. Que nacimos para cumplir lo que llevamos dentro."
     say "Snake: Se equivocaba. No somos lo que hicieron de nosotros, sino lo que hacemos con ello."
     say "Mewtwo: Palabras. Liquid también tenía muchas."
+    say "Mewtwo: Las aguas de este cráter ya me han devuelto las fuerzas."
     say "Mewtwo: Si de verdad no eres como él... demuéstramelo. Lucha conmigo, Snake. Con todo lo que tienes."
     instance_exec(&mewtwo_fight(10))
     self_switch "A", true
   }
   top = CRATER_PTS["cima_entry"]                                    # (lo alto de la escalera: al pisar la cima)
-  ev[11] = zone_call(11, "Mewtwo, la cima", "$game_player.x.between?(#{top[0]}, #{top[1]}) && $game_player.y <= #{top[2]} && !MGMewtwo.caught?", scene)
-  CRATER_PTS["dittos"].each_with_index do |(x, y), i|               # (el corro de Ditto, junto al manantial)
-    ev[12 + i] = event(12 + i, "Ditto", x, y, [page(graphic: "Followers/DITTO", dir: [2, 4, 6][i % 3], step_anime: true)])
+  ev[11] = zone_call(11, "Mewtwo, la cima", "$game_switches[#{SW_HARDWICK}] && $game_player.x.between?(#{top[0]}, #{top[1]}) && " \
+                                           "$game_player.y <= #{top[2]} && !MGMewtwo.caught?", scene)   # (con la unidad ya fuera)
+  CRATER_PTS["dittos"].each_with_index do |(x, y), i|               # (el corro de Ditto, junto al manantial: cuando se va la unidad; mientras,
+    ev[12 + i] = event(12 + i, "Ditto", x, y, [page, page(graphic: "Followers/DITTO", dir: [2, 4, 6][i % 3], step_anime: true, switch: SW_HARDWICK)])
+  end                                                               #  escondidos arriba, detras de Mewtwo)
+  [[34, 11], [36, 10], [38, 11]].each_with_index do |(x, y), i|
+    ev[15 + i] = event(15 + i, "Ditto", x, y, [page(graphic: "Followers/DITTO", dir: 2, step_anime: true), page(switch: SW_HARDWICK)])
   end
   ev
 end
@@ -83,7 +177,8 @@ vents = File.exist?("game/Data/mg_vents.rxdata") ? rx_load("game/Data/mg_vents.r
 vents[CRATER] = CRATER_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vents)
 
 build_blocks_map(json: "work/blocks/crater_blocks.json", tileset_id: 84, map_id: CRATER, name: "Akun Island Crater", bgm: "Islands",
-                 bgs: ["Viento helado", 35], events: crater_events, switches: { SW_MEWTWO => "Mewtwo capturado" })
+                 bgs: ["Viento helado", 35], events: crater_events, switches: { SW_MEWTWO => "Mewtwo capturado", SW_CRATER_WAVE => "Cráter: la onda de Mewtwo contra la unidad",
+                             SW_HARDWICK => "Cráter: Hardwick vencido" })
 # unido sin carga a las laderas (el autor): el borde de abajo del crater, en su paso, con el de arriba de las laderas, en su camino; la nieve
 # sigue de un mapa al otro (crater_blocks.py: la fase de sus texturas)
 connect_maps("Crater de la isla Akun (#{CRATER}) - Laderas (140)", CRATER, "S", CRATER_PTS["south"][0][0], 140, "N",
