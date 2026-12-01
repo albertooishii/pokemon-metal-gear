@@ -91,6 +91,7 @@ valley = valley_of(HIGH, ".cwapforvtu")                                         
 CX0 = min(x for x, _ in cells_of("c"))
 band_of = lambda y: K(CX0 - 1, y)                                               # (la capa por la que va el paso en esa fila)
 C_UP = {"u": {c for c in cells_of("c") if band_of(c[1]) in "RMt"}, "t": {c for c in cells_of("c") if band_of(c[1]) in "RM"}}
+valley_t_full = valley_t.copy()                                                # (con el paso entero: sus paredes de los lados, seguidas)
 valley_u &= ~cmask(C_UP["u"]); valley_t &= ~cmask(C_UP["t"])
 ZONE_T = cmask(TERRACE | {c for c in cells_of("c") if band_of(c[1]) == "t"})
 ZONE_R = cmask(HIGH | {c for c in cells_of("c") if band_of(c[1]) in "RM"})
@@ -117,7 +118,7 @@ Gu = np.concatenate([G0, G0[-PADV:]], 0)                                        
 low_u = np.concatenate([cmask({(x, y) for y in range(H) for x in range(W) if (x, y) not in HIGH | TERRACE | TERRACE2}), np.ones((PADV, AW), bool)])
 vu = (ndimage.gaussian_filter(low_u.astype(float), 7.0) + (np.concatenate([nz, nz[:PADV]]) - 0.5) * 0.08 > 0.5) | \
      np.concatenate([cmask(cells_of(".cwapforv")), np.ones((PADV, AW), bool)])  # (lo bajo de fuera, en curva como lo de dentro: la esquina de la
-vu[:AH] &= ~cmask(C_UP["u"])                                                     #   cara con el paso, redondeada)
+vu_full = vu.copy(); vu[:AH] &= ~cmask(C_UP["u"])                                #   cara con el paso, redondeada)
 face_u, side_u = cliff_walls(Gu, vu, BASALT, seed=143)                           # (de la mas baja a la
 Gu = Gu[:AH]; face_u, side_u = face_u[:AH], side_u[:AH]                         #   mas alta: las terrazas y la cresta)
 Gt = G0.copy(); face_t, side_t = cliff_walls(Gt, valley_t, BASALT, seed=142)
@@ -126,8 +127,29 @@ G = G0.copy()                                                                   
 for Gp_, keep in ((Gu, ~(ZONE_T | ZONE_R)), (Gt, ~ZONE_R), (Gc, np.ones((AH, AW), bool))):
     m = keep & (Gp_ != G0).any(2); G[m] = Gp_[m]
 face_u &= ~(ZONE_T | ZONE_R); side_u = np.where(ZONE_T | ZONE_R, 0, side_u); face_t &= ~ZONE_R; side_t = np.where(ZONE_R, 0, side_t)
+# las paredes de los lados del paso, seguidas de arriba abajo con su borde (como estaban: el autor): las de las tres pasadas con el paso entero
+Gk = np.concatenate([G0, G0[-PADV:]], 0); fk_u, sk_u = cliff_walls(Gk, vu_full, BASALT, seed=143); Gk = Gk[:AH].copy()
+fk_t, sk_t = cliff_walls(Gk, valley_t_full, BASALT, seed=142); fk, sk = cliff_walls(Gk, valley, BASALT, seed=141)
+near_c = ndimage.binary_dilation(cmask(cells_of("c")), structure=np.ones((1, 2 * A + 1), bool))
+RIMS_ = [np.array(hexc(c_)[:3]) for c_ in ("#eef3f9", "#c3cddb")]            # (el color del canto de cliff_walls)
+is_rim = lambda g: (g == RIMS_[0]).all(2) | (g == RIMS_[1]).all(2)
+strip = near_c & ((sk_u[:AH] > 0) | (sk_t > 0) | (sk > 0)) & ~is_rim(Gk); G[strip] = Gk[strip]   # (sin el canto de la cresta, que en la
+#   boca del paso queda pintado encima de ellas)
 face, side = face | face_t | face_u, np.maximum(np.maximum(side, side_t), side_u)
-trench = cmask(cells_of("c")) & ~face & ~side.astype(bool); G[trench] = G0[trench]   # (en el suelo del paso, nada de cantos sueltos)
+side = np.where(strip, np.maximum(np.maximum(sk_u[:AH], sk_t), sk), side)
+wall_ = face | side.astype(bool)                                                 # (en el suelo del paso, nada de cantos sueltos: lo que no esta
+dw_ = ndimage.distance_transform_edt(~wall_); cm_ = cmask(cells_of("c")) & ~wall_   #   pegado a sus paredes; lo pegado, como estaba)
+G[cm_ & (dw_ > 2)] = G0[cm_ & (dw_ > 2)]; G[cm_ & (dw_ <= 2)] = Gk[cm_ & (dw_ <= 2)]
+rim_ = is_rim(G)                                                                # (y el canto de la cresta que se curva sobre la nieve pisada de la
+#                                                                                 boca: con nieve a los dos lados, quedaba suelto, como un halo)
+XC = (CX0 * 2 + 3) * A // 2                                                      # (entre las paredes de los lados del paso, en cada fila: su suelo)
+lr_ = None
+for y_ in range(AH - 1, -1, -1):                                                # (de abajo arriba: encima de donde empiezan, los de su fila de abajo,
+    l_, r_ = np.nonzero(strip[y_, :XC])[0], np.nonzero(strip[y_, XC:])[0]        #  unas filas: la punta del canto sobre el paso)
+    if len(l_) and len(r_): lr_, top_ = (l_.max() + 1, XC + r_.min()), y_
+    elif lr_ is None or top_ - y_ > A // 2: continue
+    m_ = np.zeros(AW, bool); m_[lr_[0]:lr_[1]] = True; m_ &= rim_[y_]
+    G[y_, m_] = G0[y_, m_]
 F.G[:] = G
 # la cima de la roca de Mewtwo: roca lisa de basalto (el calor del crater), con la nieve que entra por detras, desde la cresta, con un borde
 # irregular y su canto claro (como nieve posada sobre la roca)
