@@ -1291,7 +1291,9 @@ MG_WATER = {
 }
 # en el posjuego, los de tierra de un mapa de interior: por el suelo seco, a la vista (Cave: salen en cualquier casilla; los charcos y el agua
 # siguen con los suyos; el autor)
-MG_FLOOR = { 76 => [[30, :GOLBAT], [35, :MAGNETON], [35, :KINGLER]] }
+MG_FLOOR = { 76 => [[30, :GOLBAT], [35, :MAGNETON], [35, :KINGLER]],
+             101 => (ta = [[25, :SKARMORY], [25, :STARAPTOR], [20, :NOCTOWL], [20, :FORRETRESS], [10, :MAGNEZONE]]), 102 => ta }   # (la Torre A: sin
+#   salvajes en la historia, con sus soldados; en el posjuego, Acero y Volador de su torre de antenas, solo de la Pokedex: el autor)
 MG_STAGED_ENCOUNTERS = MG_STAGES.sort.map do |map, (type, base, adds, post)|
   acc = base.dup
   secs = adds.sort.map { |st, l| acc += l; "[#{format('%03d', map)},#{st}] # etapa #{st}\n#{type}\n#{mg_enc.(acc)}" }
@@ -1300,7 +1302,9 @@ MG_STAGED_ENCOUNTERS = MG_STAGES.sort.map do |map, (type, base, adds, post)|
   fl = (MG_FLOOR[map] || []).map { |w, sp| [w, sp, 50, 56] }
   secs << "[#{format('%03d', map)},10] # posjuego\n#{type}\n#{mg_enc.(pj)}" + (wa.empty? ? "" : "\nWater,2\n#{mg_enc.(wa)}") + (fl.empty? ? "" : "\nCave,5\n#{mg_enc.(fl)}")
   secs.join("\n#-------------------------------\n")
-end.join("\n#-------------------------------\n") + "\n"
+end.join("\n#-------------------------------\n") + "\n" +
+  (MG_FLOOR.keys - MG_STAGES.keys).sort.map { |map|                     # (los que solo tienen salvajes en el posjuego)
+    "#-------------------------------\n[#{format('%03d', map)},10] # posjuego\nCave,5\n#{mg_enc.(MG_FLOOR[map].map { |w, sp| [w, sp, 50, 56] })}\n" }.join
 
 wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
   [076] # Shadow Moses Dock

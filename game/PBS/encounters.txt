@@ -1194,3 +1194,19 @@ Water,2
 [141,10] # posjuego
 Cave,8
     100,DITTO,50,56
+#-------------------------------
+[101,10] # posjuego
+Cave,5
+    25,SKARMORY,50,56
+    25,STARAPTOR,50,56
+    20,NOCTOWL,50,56
+    20,FORRETRESS,50,56
+    10,MAGNEZONE,50,56
+#-------------------------------
+[102,10] # posjuego
+Cave,5
+    25,SKARMORY,50,56
+    25,STARAPTOR,50,56
+    20,NOCTOWL,50,56
+    20,FORRETRESS,50,56
+    10,MAGNEZONE,50,56
