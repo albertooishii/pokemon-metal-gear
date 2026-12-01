@@ -52,7 +52,7 @@ def unit_soldiers(map)
     id = UNIT_BASE + i
     patrol, dir = unit_patrol(x, y, spec)
     skate = spec[0] == :loop ? " patina" : ""                           # (por el hielo: sigilo.rb, mg_skater?)
-    ev[id] = guard(id, x, y, "Sierra #{n}", dir, patrol, tag: "Unidad Sierra #{n}#{skate}", type: :UNIDAD, line: "Sierra #{n}: #{line}", down: "unidad_down")
+    ev[id] = guard(id, x, y, "Sierra #{n}", dir, patrol, tag: "Unidad Sierra #{n}#{skate}", type: :UNIDAD, line: line, down: "unidad_down")   # (lo que dice, sin su nombre delante, como los entrenadores de Pokemon: el autor)
   end
   ev
 end
