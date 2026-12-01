@@ -829,8 +829,8 @@ Pokemon = CHARIZARD,82
 Pokemon = PIKACHU,80
 Pokemon = LAPRAS,80
 Pokemon = SNORLAX,80
-Pokemon = VENUSAUR,80
-Pokemon = BLASTOISE,80
+Pokemon = MACHAMP,80
+Pokemon = ARCANINE,80
 #-------------------------------
 [VR_VERDE,Verde,1]
 LoseText = Datos de combate superados.
@@ -1045,5 +1045,5 @@ Pokemon = CHARIZARD,100
 Pokemon = PIKACHU,100
 Pokemon = LAPRAS,100
 Pokemon = SNORLAX,100
-Pokemon = VENUSAUR,100
-Pokemon = BLASTOISE,100
+Pokemon = MACHAMP,100
+Pokemon = ARCANINE,100

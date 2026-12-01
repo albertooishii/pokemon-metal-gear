@@ -1172,7 +1172,8 @@ VR_FLOORS = [
   ["VR_ROSA", "Rosa", "CHANDELURITE", %w[CHANDELURE SERPERIOR SAWSBUCK MUSHARNA GOTHITELLE CINCCINO]],
   ["VR_GIOVANNI", "Giovanni", "KANGASKHANITE", %w[KANGASKHAN NIDOKING NIDOQUEEN RHYPERIOR DUGTRIO PERSIAN]],
   ["VR_OAK", "Oak", "VENUSAURITE", %w[VENUSAUR TAUROS EXEGGUTOR ARCANINE GYARADOS DRAGONITE]],
-  ["VR_ROJO", "Rojo", "CHARIZARDITEX", %w[CHARIZARD PIKACHU LAPRAS SNORLAX VENUSAUR BLASTOISE]]]
+  ["VR_ROJO", "Rojo", "CHARIZARDITEX", %w[CHARIZARD PIKACHU LAPRAS SNORLAX MACHAMP ARCANINE]]]   # (el de Let's Go, con su inicial, Charizard, en
+#                                                                       vez de Venusaur: los otros dos iniciales, de Verde y Azul; el autor)
 VR_LEVELS = [60, 61, 62, 63, 65, 64, 65, 66, 67, 70, 68, 69, 70, 72, 74, 72, 73, 75, 77, 80]
 vr = VR_FLOORS.each_with_index.map do |(type, name, stone, team), f|   # (el que megaevoluciona, el primero de su lista: lleva la megapiedra)
   "[#{type},#{name}]\nLoseText = Datos de combate superados.\n" + (stone ? "Items = MEGARING\n" : "") +
