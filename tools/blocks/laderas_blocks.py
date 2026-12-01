@@ -390,7 +390,7 @@ SOLID = cells_of("Rbgw")                                                       #
 for x in range(W):
     for y in range(H):
         if face[y * A:(y + 1) * A, x * A:(x + 1) * A].mean() > 0.35 or side[y * A:(y + 1) * A, x * A:(x + 1) * A].astype(bool).mean() > 0.5: SOLID.add((x, y))
-F.blocked |= (SOLID - cells_of("c")) | (WATER - set(BRIDGE))
+F.blocked |= (SOLID - cells_of("c")) | (WATER - set(BRIDGE)) | cells_of("n")      # (la nieve de la cumbre, encima del risco: decorado)
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
 def reach(start, jump=True):                                                    # (de start, andando; jump: saltando las cornisas hacia abajo)
     seen, todo = set(), [start]

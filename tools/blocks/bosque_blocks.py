@@ -158,6 +158,13 @@ GAPS = {(x, y) for x in range(W) for y in range(H) if (x, y) not in covered and 
 F.blocked |= {c for c in GAPS if margin(*c)}
 _pre = np.asarray(F.obj)[..., 3].copy()
 trees(F, TREES, rng(2000), muted=True)
+# unido sin carga a la costa por debajo (tools/bosque.rb), por su sendero: la copa de los arboles de su primera fila, que se sale por arriba
+# de ella, aqui, sobre el pie de los de abajo del bosque (como en B/N, cada fila tapa el pie de la de detras)
+COSTA_PTS = json.load(open(OUT + "costa_points.json"))
+DX_COSTA = PTS["exit_costa"][0][0] - COSTA_PTS["exit"][0][0]
+for cx, round_ in COSTA_PTS["seam_trees"]:
+    trees(F, [(cx + DX_COSTA, H)], type("Kind", (), {"random": lambda self, r_=round_: 0.0 if r_ else 1.0})(), muted=True)
+F.blocked = {c for c in F.blocked if 0 <= c[1] < H}
 _crowns = np.asarray(F.obj)[..., 3] > _pre                                      # (solo lo que han pintado los arboles: no las orillas de las termas)
 for c in (OPEN - cells(*BRIDGE_EW)) | (GAPS - F.blocked):                         # (el puente, no: lo tapaba a el; el autor)                                             # (las copas que caen sobre lo que se pisa tapan a quien pasa,
 #                                                                                   tambien en los huecos entre los arboles; las orillas, no: el autor)

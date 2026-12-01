@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from sotano import Floor, A, OUT, cells
-from nieve import SNOW, P, periodic, ramp, ground_shadow, hexc, kit_sprite, BASALT, fumarole, autos_top_frame
+from nieve import SNOW, P, periodic, ramp, ground_shadow, hexc, kit_sprite, BASALT, MGS_ROCK, fumarole, autos_top_frame
 from acantilado import cliff_walls, carved_stairs
 from orilla import water, water_frame, kit_water
 from paintlib import dither_levels
@@ -60,6 +60,9 @@ MASK = ["".join(l) for l in MASK]
 K = lambda x, y: MASK[y][x] if 0 <= x < W and 0 <= y < H else "v"
 cells_of = lambda keys: {(x, y) for y in range(H) for x in range(W) if K(x, y) in keys}
 F = Floor(W, H); R, C = F.R, F.C
+# unido sin carga a las laderas por debajo (tools/crater.rb), su paso sobre el camino de ellas: sus texturas, en la fase de las de ellas
+LADERAS_X0 = json.load(open(OUT + "laderas_points.json"))["north"][0][0]
+F.phase = ((LADERAS_X0 - min(x for x, y in cells_of("c") if y == H - 1)) * A, -H * A)
 AW, AH = F.AW, F.AH
 yy, xx = np.mgrid[0:AH, 0:AW]
 def cmask(cs):
@@ -88,6 +91,7 @@ inside &= ~tongue
 F.G[:] = F.tiled(SNOW); F.G[inside] = F.tiled(ASH)[inside]
 path = (ndimage.gaussian_filter(cmask(cells_of("c")).astype(float), 4.0) + (noise(49, 3) - 0.5) * 0.4 > 0.55) & ~inside
 k = ndimage.gaussian_filter(path.astype(float), 1.5)[..., None] * 0.3          # (pisada, como el camino de las laderas)
+k *= np.clip((H * A - yy) / (4 * A), 0, 1)[..., None]                          # (y se pierde al llegar abajo: sigue la nieve de las laderas)
 F.G[:] = (F.G * (1 - k) + np.array(hexc("#aeb8c8")) * k).astype(np.uint8)
 r = np.random.default_rng(141)
 for _ in range(26):                                                            # (las grietas de la ceniza: finas y quebradas)
@@ -98,7 +102,8 @@ for _ in range(26):                                                            #
     F.d.line(pts, fill=C("#4b4440"))
 G = F.G.copy()
 # =============================== EL BORDE Y LA ROCA DE MEWTWO ===============================
-face_u, side_u = cliff_walls(G, valley_u, BASALT, seed=143)                   # (de la mas baja a la mas alta: las terrazas y la cresta)
+face_u, side_u = cliff_walls(G, valley_u, MGS_ROCK, seed=143)                 # (de la mas baja a la mas alta: las terrazas y la cresta; la de
+#   abajo, de la roca de las laderas, como su risco de debajo, unido sin carga; arriba, el basalto del volcan: el autor)
 face_t, side_t = cliff_walls(G, valley_t, BASALT, seed=142)
 face, side = cliff_walls(G, valley, BASALT, seed=141)
 face, side = face | face_t | face_u, np.maximum(np.maximum(side, side_t), side_u)

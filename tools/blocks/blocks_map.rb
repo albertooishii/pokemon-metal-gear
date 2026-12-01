@@ -3,6 +3,16 @@
 require "json"; require "fileutils"; require_relative "../rxdata"; require_relative "../autotile"; require_relative "../fantasmas"; require_relative "../fosiles"; require_relative "../grietas"
 IVS = ->(o, h) { h.each { |k, v| o.instance_variable_set("@#{k}", v) }; o } unless defined?(IVS)
 
+# dos mapas unidos sin carga, como una ruta y su ciudad (PBS/map_connections.txt): el borde ea del mapa a, en su casilla oa, con el borde eb del
+# b, en su casilla ob (N, S, E, W). label: el comentario que la nombra (si ya estaba, se cambia)
+def connect_maps(label, a, ea, oa, b, eb, ob)
+  f = "game/PBS/map_connections.txt"
+  line = "#{a},#{ea},#{oa},#{b},#{eb},#{ob}"
+  txt = File.read(f, encoding: "UTF-8").gsub(/^#-+\r?\n# #{Regexp.escape(label)}\r?\n.*\r?\n/, "")
+  File.binwrite(f, txt.sub(/\r?\n?\z/, "\r\n") + "#-------------------------------\r\n# #{label}\r\n#{line}\r\n")
+  puts "union: #{line}"
+end
+
 def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches: {}, bgs: nil, panorama: "")   # bgs: [nombre, volumen], su sonido de fondo;
   # panorama: lo que se ve fuera del mapa (Graphics/Panoramas; un mapa sobre el vacio, sin que se note donde acaba)
   o, d = "tools/orig", "game/Data"

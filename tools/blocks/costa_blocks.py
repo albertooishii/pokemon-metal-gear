@@ -140,11 +140,14 @@ side = lambda x: x < MX or x + 1 >= W - MX                                      
 TREES = [(x, y) for y in (0, 2, 4) for x in range(-1 + (y // 2) % 2, W, 2)] + \
         [(x, y) for y in (5, TIER1) for x in range(-1, W, 2) if side(x) or side(x + 1)]   # (las filas de 2 en 2, como en B/N; a los
 #                                                                                 lados, una mas y otra en la cornisa, al filo del acantilado)
+SEAM = []
 for x, y in TREES:                                                              # de arriba abajo: cada fila tapa el pie de la de detras
     if any((x + i, 0) in EXIT for i in (0, 1)) and not side(x):                # (el sendero: el arbol que lo pisa, una columna hacia fuera;
         if x == EXIT[0][0]: continue                                             #   el que cae justo en el, fuera)
         x += -1 if x < EXIT[0][0] else 1
-    t = Image.fromarray(ROUND if r.random() < 0.5 else PINE)                   # (el pie en la fila y + 1; la copa se sale por arriba)
+    rnd_ = r.random() < 0.5
+    t = Image.fromarray(ROUND if rnd_ else PINE)                               # (el pie en la fila y + 1; la copa se sale por arriba: la de la
+    if y == 0: SEAM.append([x, int(rnd_)])                                     #   primera fila la dibuja el bosque, unido sin carga encima)
     Y = (y + 2) * A - t.height
     F.obj.alpha_composite(t, (max(0, x * A), max(0, Y)), (max(0, -x * A), max(0, -Y)))
     F.blocked |= {(x + i, y + j) for i in (0, 1) for j in (0, 1)}
@@ -263,6 +266,7 @@ assert len(pocket) <= 15, f"demasiadas casillas sueltas: {sorted(pocket)}"      
 F.blocked |= pocket; WALK -= pocket
 
 n = F.save("costa", "Mewtwo Island Coast", WALK)
+PTS["seam_trees"] = SEAM                                                        # (los arboles de la primera fila: x y si es redondo)
 json.dump(PTS, open(OUT + "costa_points.json", "w"))
 
 # la vista previa: el agua (su primer fotograma, compuesta como el autotile de RMXP) y encima todo lo demas

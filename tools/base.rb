@@ -17,8 +17,4 @@ save_tile_swaps(BASE_ARRIBA, [[SW_REX_ARRIVED, BP["arriba"]["rise"]["swaps"]]]) 
 b = BP["base"]
 save_bridges(BASE, { upper: b["upper"], arrive: [], top: b["top"], bottom: b["bottom"] })
 # la union sin carga: el borde de arriba del pasillo con el de abajo de la base, en la columna de su boca
-f = "game/PBS/map_connections.txt"
-line = "#{BASE_PASILLO},N,#{BP["connection"]["corridor_x"]},#{BASE},S,#{BP["connection"]["base_x"]}"
-txt = File.read(f, encoding: "UTF-8").gsub(/^#-+\r?\n# Pasillo de la base.*\r?\n#{BASE_PASILLO},N,.*\r?\n/, "")
-File.binwrite(f, txt.sub(/\r?\n?\z/, "\r\n") + "#-------------------------------\r\n# Pasillo de la base (#{BASE_PASILLO}) - Base de REX (#{BASE})\r\n#{line}\r\n")
-puts "union: #{line}"
+connect_maps("Pasillo de la base (#{BASE_PASILLO}) - Base de REX (#{BASE})", BASE_PASILLO, "N", BP["connection"]["corridor_x"], BASE, "S", BP["connection"]["base_x"])

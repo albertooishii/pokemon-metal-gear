@@ -17,12 +17,7 @@ def crater_events
     ev[id] = item_ball(id, *CRATER_PTS["items"][i], item)                                         #  y al pie de la roca de Mewtwo)
   end
   ev.merge!(mewtwo_events)
-  north = JSON.parse(File.read("work/blocks/laderas_points.json"))["north"]
-  crs, ls = map_size("work/blocks/crater_blocks.json"), map_size("work/blocks/laderas_blocks.json")
-  CRATER_PTS["south"].each_with_index do |(x, y), i|                 # (el paso del borde: baja a las laderas, a lo alto de su camino; los dos,
-    nx, ny = edge_safe(*north[i * north.size / CRATER_PTS["south"].size], ls)   #  lejos del borde: edge_safe, evlib.rb)
-    ev[4 + i] = event(4 + i, "A las laderas", *edge_safe(x, y, crs), [page(trigger: 1, list: cmds { transfer 140, nx, ny + 1, 2 })])
-  end
+  # (el paso baja a las laderas sin carga: unidos abajo, connect_maps)
   ev
 end
 
@@ -89,3 +84,7 @@ vents[CRATER] = CRATER_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vents)
 
 build_blocks_map(json: "work/blocks/crater_blocks.json", tileset_id: 84, map_id: CRATER, name: "Akun Island Crater", bgm: "Islands",
                  bgs: ["Viento helado", 35], events: crater_events, switches: { SW_MEWTWO => "Mewtwo capturado" })
+# unido sin carga a las laderas (el autor): el borde de abajo del crater, en su paso, con el de arriba de las laderas, en su camino; la nieve
+# sigue de un mapa al otro (crater_blocks.py: la fase de sus texturas)
+connect_maps("Crater de la isla Akun (#{CRATER}) - Laderas (140)", CRATER, "S", CRATER_PTS["south"][0][0], 140, "N",
+             JSON.parse(File.read("work/blocks/laderas_points.json"))["north"][0][0])

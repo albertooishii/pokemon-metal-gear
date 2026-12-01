@@ -94,7 +94,11 @@ class Floor:
         self.prints = set()                                                     # suelo que deja huellas sin ser nieve (etiqueta :Prints)
         self.up = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))
 
-    def tiled(self, t): return np.tile(t, (self.AH // t.shape[0] + 1, self.AW // t.shape[1] + 1, 1))[:self.AH, :self.AW]
+    phase = (0, 0)                                                              # (px de arte: donde cae el origen del mapa en el dibujo de sus
+    #                                                                             texturas; asi siguen sin corte en otro mapa unido sin carga)
+    def tiled(self, t):
+        oy, ox = self.phase[1] % t.shape[0], self.phase[0] % t.shape[1]
+        return np.tile(t, (self.AH // t.shape[0] + 2, self.AW // t.shape[1] + 2, 1))[oy:oy + self.AH, ox:ox + self.AW]
     def paint(self, cs, tex):
         t = self.tiled(tex)
         for x, y in cs: self.G[y * A:(y + 1) * A, x * A:(x + 1) * A] = t[y * A:(y + 1) * A, x * A:(x + 1) * A]

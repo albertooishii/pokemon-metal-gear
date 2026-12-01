@@ -20,11 +20,7 @@ def bosque_events
   ev[7] = item_ball(7, *BOSQUE_PTS["islet_item"], ":ABILITYPATCH")   # (en el claro de Ho-Oh: solo se llega surfeando)
   ev[6] = item_ball(6, *BOSQUE_PTS["leaf_stone"], ":LEAFSTONE")    # (en el rincon sin salida de arriba: Leafeon tambien evoluciona
                                                                     #  junto a la Roca Musgo del claro de abajo)
-  bs, cs = map_size("work/blocks/bosque_blocks.json"), map_size("work/blocks/costa_blocks.json")
-  BOSQUE_PTS["exit_costa"].each_with_index do |(x, y), i|           # (el sendero: baja a la costa, al pie de su subida; los dos, lejos del
-    cx, cy = edge_safe(*COSTA_EXIT[i], cs)                          #  borde: edge_safe, evlib.rb)
-    ev[2 + i] = event(2 + i, "A la costa", *edge_safe(x, y, bs), [page(trigger: 1, list: cmds { transfer COSTA_MAP, cx, cy + 1, 2 })])
-  end
+  # (el sendero baja a la costa sin carga: unidos abajo, connect_maps)
   BOSQUE_PTS["tunnel"].each_with_index do |(x, y), i|               # (la boca del acantilado: sube a los tuneles de lava, al pie de su boca de abajo)
     ev[4 + i] = event(4 + i, "A los tuneles", x, y, [page(trigger: 1, list: cmds { transfer 139, TUNELES_SOUTH[i][0], TUNELES_SOUTH[i][1] - 1, 8 })])
   end
@@ -46,3 +42,6 @@ vents[BOSQUE] = BOSQUE_PTS["vents"]; rx_save("game/Data/mg_vents.rxdata", vents)
 
 build_blocks_map(json: "work/blocks/bosque_blocks.json", tileset_id: 81, map_id: BOSQUE, name: "Akun Island Forest", bgm: "Islands",
                  events: bosque_events)
+# unido sin carga a la costa (el autor): el borde de abajo del bosque, en su sendero, con el de arriba de la costa, en el suyo; sus arboles
+# siguen de un mapa al otro (la copa de los de arriba de la costa, en el bosque: bosque_blocks.py)
+connect_maps("Bosque de la isla Akun (#{BOSQUE}) - Costa (#{COSTA_MAP})", BOSQUE, "S", BOSQUE_PTS["exit_costa"][0][0], COSTA_MAP, "N", COSTA_EXIT[0][0])

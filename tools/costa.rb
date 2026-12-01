@@ -16,12 +16,7 @@ def costa_events
   ev = {}
   ev[1] = item_ball(1, *COSTA_PTS["ledge_item"], ":MAXREVIVE")             # (al final de la cornisa)
   ev[2] = item_ball(2, *COSTA_PTS["wreck_item"], ":BIGPEARL")              # (junto a los restos del barco)
-  forest = JSON.parse(File.read("work/blocks/bosque_points.json"))["exit_costa"]
-  cs, bs = map_size("work/blocks/costa_blocks.json"), map_size("work/blocks/bosque_blocks.json")
-  COSTA_PTS["exit"].each_with_index do |(x, y), i|                          # (el sendero: sube al bosque, al pie de su bajada; los dos, lejos
-    fx, fy = edge_safe(*forest[i], bs)                                      #  del borde: edge_safe, evlib.rb)
-    ev[3 + i] = event(3 + i, "Al bosque", *edge_safe(x, y, cs), [page(trigger: 1, list: cmds { transfer 138, fx, fy - 1, 8 })])
-  end
+  # (el sendero sube al bosque sin carga: unidos en tools/bosque.rb)
   ev.merge!(unit_soldiers(137))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   # el vater portatil de Johnny (el autor): su caseta de cana con el sentado dentro (tools/caseta_johnny.py), y su tienda de placas
   # y la de dinero del posjuego (MGTags.shop, tienda.rb); la caseta, de tres casillas, con el en la del centro: se le habla desde delante de ella
