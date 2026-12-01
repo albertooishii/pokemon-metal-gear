@@ -544,7 +544,7 @@ VR_TYPES = [%w[VR_AZUL Campeón Male], %w[VR_VERDE Entrenadora Female], %w[VR_LA
             %w[VR_AURA Entrenadora Female], %w[VR_CINTIA Campeona Female], %w[VR_MIRTO Campeón Male], %w[VR_HILBERT Entrenador Male],
             %w[VR_HILDA Entrenadora Female], %w[VR_N Leyenda Male], %w[VR_IRIS Campeona Female], %w[VR_NATE Entrenador Male],
             %w[VR_ROSA Entrenadora Female], ["VR_GIOVANNI", "Jefe Rocket", "Male"], %w[VR_OAK Profesor Male], %w[VR_ROJO Leyenda Male]]
-VR_MUSIC = { "VR_AZUL" => "Campeon Azul", "VR_OAK" => "Campeon Azul", "VR_VERDE" => "RojoHoja Tema", "VR_ROJO" => "CombateContraFinal",
+VR_MUSIC = { "VR_AZUL" => "Campeon Azul", "VR_OAK" => "Campeon Azul", "VR_VERDE" => "Entrenador", "VR_ROJO" => "CombateContraFinal",
              "VR_LANCE" => "BatallaCampeon", "VR_ECO" => "Battle! (Bosses Johto)", "VR_KRIS" => "Battle! (Bosses Johto)",
              "VR_MAXIMO" => "CombateMaximo", "VR_PLUBIO" => "CombateHoenn", "VR_BRUNO" => "CombateRival",
              "VR_AURA" => "CombateRival", "VR_CINTIA" => "CombateCintia", "VR_MIRTO" => "CombateMirto",

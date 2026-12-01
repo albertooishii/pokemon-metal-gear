@@ -434,7 +434,7 @@ VictoryBGM = Battle victory leader
 Name = Entrenadora
 Gender = Female
 BaseMoney = 100
-BattleBGM = RojoHoja Tema
+BattleBGM = Entrenador
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_LANCE]
