@@ -188,7 +188,7 @@ def dock_events
   ev[41] = living_pokemon(41, "MAGNEMITE", 27, 35, "Magnemite está pegado al cuadro eléctrico, chupando corriente. Zumba contento.", dir: 4)
   ev[42] = living_pokemon(42, "WINGULL", 3, 28, "Wingull descansa en el tejado del cobertizo.")
   ev[43] = living_pokemon(43, "KRABBY", 31, 41, "Krabby choca las pinzas entre las rocas.", dir: 4)
-  ev[44] = living_pokemon(44, "SLOWPOKE", 3, 44, "Slowpoke tiene la cola metida en el agua. Parece que está pescando... o que se le ha olvidado sacarla.", dir: 6)
+  ev[44] = living_pokemon(44, "SLOWPOKE", 4, 44, "Slowpoke tiene la cola metida en el agua. Parece que está pescando... o que se le ha olvidado sacarla.", dir: 8)
   ev[45] = living_pokemon(45, "SHELLDER", 4, 48, "Shellder se cierra de golpe al verte acercarte.")
   ev[46] = notice(46, 5, 16, "Una caja de suministros: «Pokécomida para los Pokémon de la unidad. Dos raciones al día; los de tipo Agua, aparte».")
   ev[47] = notice(47, 16, 30, "Una caja de suministros: «Repuestos de Poké Ball. Firmado: intendencia».")
