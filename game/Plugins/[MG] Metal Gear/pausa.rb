@@ -433,7 +433,7 @@ module MGPause
       meiling: ["¡Snake! ¡Tienes que salir de ahí! Otacon puede abrir la puerta desde el sistema de seguridad."] }],
     [-> { $game_switches[258] && !$game_switches[259] }, {
       otacon: ["¿Qué estás haciendo? La puerta está abierta, Snake. ¡Rápido, busca a Liquid!"],   # (captura del autor: codec_llamadas/sala_control)
-      campbell: ["Snake, lo siento... No supe ver que Máster no era él. ¡No se quede ahí quieto! Persiga a Liquid antes de que lance la cabeza nuclear."],
+      campbell: ["Snake, lo siento... No supe ver que Master no era él. ¡No se quede ahí quieto! Persiga a Liquid antes de que lance la cabeza nuclear."],
       miller: ["Liquid: Ven a buscarme, hermano. Estoy muy cerca."],
       nastasha: ["Snake, ¿qué estás haciendo? ¡Busca a Liquid!"],
       meiling: ["Por favor, Snake... prométeme que volverás con vida."] }]

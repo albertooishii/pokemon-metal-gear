@@ -260,10 +260,10 @@ def lab_otacon_scene(ev)
       say "Snake: ¡Falso! ¡Ya sé que Metal Gear no es más que un mortífero artilugio móvil con capacidad nuclear!"
       say "Hal: ¿Nuclear? ¿De qué me está hablando?"
       say "Snake: Los terroristas piensan utilizar Metal Gear para lanzar un misil nuclear. ¿Acaso usted no sabía nada? Yo mismo se lo oí decir a su jefe, Baker."
-      say "Hal: No... Todo el armamento lo construyó otro departamento. Y el presidente supervisó en persona el montaje final. Solo sé que está equipado con un cañón Vulcan, un láser y un rail gun..."
-      say "Snake: ¿Un rail gun ha dicho?"
+      say "Hal: No... Todo el armamento lo construyó otro departamento. Y el presidente supervisó en persona el montaje final. Solo sé que está equipado con un cañón Vulcan, un láser y un Railgun..."
+      say "Snake: ¿Un Railgun ha dicho?"
       script 'MGFlash.open("flash_rex_arriba")'                         # REX, en el recuerdo amarillento: el piso de arriba
-      say "Hal: Sí, usa imanes para disparar balas a velocidades muy altas. Lo miniaturizamos en un proyecto conjunto entre ArmsTech y Rivermore National Labs. El rail gun está en el brazo derecho de REX."
+      say "Hal: Sí, usa imanes para disparar balas a velocidades muy altas. Lo miniaturizamos en un proyecto conjunto entre ArmsTech y Rivermore National Labs. El Railgun está en el brazo derecho de REX."
       say "Snake: La principal función de Metal Gear es lanzar misiles nucleares. ¿Está seguro de que no se olvida de nada?"
       script "MGFlash.teal"                                            # (y pasa al verdoso)
       say "Hal: Es verdad que Metal Gear tiene un módulo en su espalda que puede llevar hasta 8 misiles. Pero... ¿está diciendo que originalmente era para misiles nucleares?"

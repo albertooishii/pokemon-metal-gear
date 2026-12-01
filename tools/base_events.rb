@@ -185,8 +185,8 @@ def base_arriba_events
     wait 20
     script 'MGCodec.call(:miller, "141.80")'
     say "Miller: Gracias, Snake. El código detonador ya está completo. Ya nada puede detener a Metal Gear."
-    say "Snake: Máster, ¿qué está pasando?"
-    say "Miller: Que ha encontrado la llave y ha activado la cabeza nuclear por nosotros. Siento haberle liado con lo de la aleación maleable de memoria."
+    say "Snake: Master, ¿qué está pasando?"
+    say "Miller: Que ha encontrado la llave y ha activado la cabeza nuclear por nosotros."
     say "Snake: ¿De qué demonios habla?"
     say "Miller: El Jefe DARPA no soltó su código: ni Mantis pudo leerle la mente, y Ocelot se lo cargó en el interrogatorio. Sin la amenaza nuclear, la Casa Blanca nunca cedería."
     say "Miller: Así que pensé que usted nos sería útil. Decoy Octopus se hizo pasar por el Jefe DARPA para sacarle información... pero no sobrevivió. Gracias a FoxDie."
@@ -197,9 +197,9 @@ def base_arriba_events
     say "Miller: El plan del Pentágono para usarle funcionó... en la sala de torturas. Usted es el único que no sabe nada, Snake. Pobre imbécil."
     say "Snake: ¡¿Pero quién es usted?!"
     say "Miller: Se lo contaré todo si viene a donde estoy. Estoy muy cerca de usted."
-    say "Campbell: ¡Snake, ese no es Máster Miller!"
+    say "Campbell: ¡Snake, ese no es Master Miller!"
     say "Miller: Campbell... llega usted tarde."
-    say "Campbell: Han encontrado el cadáver de Máster en su casa: llevaba muerto al menos tres días. Me cortaron el enlace con él... y Mei Ling dice que la señal sale de dentro de la base."
+    say "Campbell: Han encontrado el cadáver de Master en su casa: llevaba muerto al menos tres días. Me cortaron el enlace con él... y Mei Ling dice que la señal sale de dentro de la base."
     say "Snake: Entonces, ¿quién es?"
     say "Campbell: Snake, ha estado hablando con..."
     script "MGCodec.morph(:liquid, from: :miller)"                   # (vuelve la cara de Miller y pasa a la de Liquid, entre interferencias)
@@ -243,7 +243,7 @@ def base_arriba_events
     say "Liquid: Hermano... ¿echas de menos mis gafas de sol?"
     script "pk = $player.party.find(&:able?); MGScene.send_out(39, MGScene.follower(pk), #{cx + 1}, #{tip_y - 2}, 8) if pk"; wait 10   # (sobre REX)
     say "Liquid: ¿Le lanzas un Pokémon a tu propio hermano?"
-    say "Snake: ¿Por qué te hiciste pasar por Máster?"
+    say "Snake: ¿Por qué te hiciste pasar por Master?"
     say "Liquid: Para manejarte a mi antojo. Y no lo he hecho peor que los del Pentágono: obedeces sin preguntar. Ya no eres un guerrero, Snake: eres un peón."
     say "Liquid: Parar el lanzamiento, rescatar a los rehenes... todo era una tapadera. Al Pentágono le bastaba con que te acercases a nosotros: así cayeron el presidente de ArmsTech y Decoy Octopus."
     say "Snake: ¿Quieres decir que...?"
