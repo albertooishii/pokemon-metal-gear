@@ -33,7 +33,11 @@ SW_CRATER_WAVE, SW_HARDWICK = 275, 276                               # ya ha sid
 HARDWICK = 36
 HARDWICK_AT = [36, 25]                                               # (en medio, tras sus hombres: el autor)
 UNIT_SOLDIERS = { 30 => [34, 23], 31 => [36, 23], 32 => [38, 23] }  # (los soldados, abajo, cada uno bajo su Pokemon)
-UNIT_MONS = { 33 => [:HOUNDOOM, 34, 15], 34 => [:ABSOL, 36, 15], 35 => [:BANETTE, 38, 15] }   # (en su altar, contra el: el autor)
+UNIT_MONS = { 33 => [:HOUNDOOM, 34, 15, [-1, 7]], 34 => [:ABSOL, 36, 15, [0, 6]], 35 => [:BANETTE, 38, 15, [1, 7]] }   # (en su altar, contra
+#   el: el autor; y adonde los lanza su onda: al pie de la roca, delante de su soldado)
+UNIT_ATTACKS = { 33 => [30, :DARKPULSE, "Pulso Umbrío", true], 34 => [31, :NIGHTSLASH, "Tajo Umbrío", false],   # (su soldado, su movimiento
+                 35 => [32, :SHADOWBALL, "Bola Sombra", true] }                                               #   y si va de lejos)
+MEWTWO_AT = [36, 13]
 UNIT_EXIT = [36, 44]                                                 # (adonde huyen: el desfiladero, ya fuera de la vista)
 def unit_flee(ids)                                                   # (corriendo, rodeando el manantial y a Snake, y desaparecen)
   ids.each { |i| script "MGDetour.run($game_map.events[#{i}], #{UNIT_EXIT.join(', ')}, 5, avoid: [[$game_player.x, $game_player.y]], dry: true)" }
@@ -52,20 +56,31 @@ def unit_crater_events
   ev[HARDWICK] = event(HARDWICK, "Hardwick", *HARDWICK_AT, [page(graphic: "trainer_JEFEUNIDAD", dir: 8), page(switch: SW_HARDWICK)])
   # 1: al entrar en el crater, la onda
   wave = cmds {
-    script "$game_player.straighten; pbBGMFade(1.0)"
+    script "$game_player.straighten; pbBGMFade(1.0); $game_map.events[10].turn_down"   # (Mewtwo, de frente a los que le atacan: el autor)
     script "MGCam.look(36, 21.5, 1.8)"                                 # (los soldados, con Hardwick detras)
     wait 10
     say "Hardwick: ¡Mantened la presión! ¡Siniestro contra él, como dice el manual!"
     script "MGCam.look(36, 17.5, 1.0)"                                 # (sus Pokemon, en el altar, contra Mewtwo)
-    UNIT_MONS.each { |id, (sp, _, _)| script "GameData::Species.play_cry(:#{sp})"; move_nowait id, [[:jump, 0, -1], [:wait, 4], [:jump, 0, 1]] }   # (se lanzan)
-    wait_moves
+    UNIT_MONS.each do |id, (sp, _, _)|                                 # (uno tras otro, a la orden de su soldado: un paso hacia el, su
+      sid, mv, name, ranged = UNIT_ATTACKS[id]                         #   movimiento, y la Barrera de Mewtwo lo para; y vuelve a su sitio)
+      script "MGPop.say($game_map.events[#{sid}], '¡#{sp.to_s.capitalize}, #{name}!')"
+      script "GameData::Species.play_cry(:#{sp})"
+      move id, [:up]
+      script "MGMoveAnim.play(:#{mv}, #{id}, #{MEWTWO_AT.join(', ')}#{', path: true' if ranged})"
+      script "MGMewtwo.shield(10)"                                     # (su escudo lo para)
+      move id, [:dir_fix_on, :down, :dir_fix_off]
+    end
     say "Soldado de la unidad: ¡General, no le hacen nada! ¡Es como golpear un muro!"
     script "GameData::Species.play_cry(:MEWTWO)"
     say "Mewtwo: Basta."
-    script "MGMewtwo.wave(10)"
-    UNIT_MONS.each_key { |id| script "MGScene.recall(#{id})"; wait 4 }   # (sus entrenadores los recogen desde abajo)
+    UNIT_MONS.each { |id, (*, (dx, dy))| move_nowait id, [:through_on, :dir_fix_on, [:script, "self.jump_speed = 5"], [:jump, dx, dy]] }   # (la onda los lanza por los
+    script "MGMewtwo.wave(10)"                                         #   aires, de espaldas, hasta el pie de la roca, y tumba a los soldados)
     UNIT_SOLDIERS.each_key { |id| script "MGScene.down(#{id}, 'unidad_down')" }
-    script "e = $game_map.events[10]; e.instance_variable_set(:@step_anime, false); e.turn_up"   # (Mewtwo, agotado, se da la vuelta)
+    wait_moves
+    wait 16
+    UNIT_MONS.each_key { |id| script "pbSEPlay('Battle recall'); MGScene.vanish(#{id}, 0.3)"; wait 6 }   # (y sus entrenadores, desde el
+    #                                                                     suelo, los devuelven a su Poke Ball)
+    script "$game_map.events[10].instance_variable_set(:@step_anime, false)"   # (Mewtwo, agotado: deja de flotar; de frente, el autor)
     switch SW_CRATER_WAVE, true
     wait 30
     script "MGCam.look(36, 21.5, 1.0)"
@@ -78,7 +93,7 @@ def unit_crater_events
   near = "($game_player.x - #{HARDWICK_AT[0]}).abs + ($game_player.y - #{HARDWICK_AT[1]}).abs <= 7"
   again = "$game_self_switches[[#{CRATER}, 38, 'C']]"
   challenge = cmds {
-    script "$game_player.straighten; pbBGMFade(1.0)"
+    script "$game_player.straighten; pbBGMFade(1.0); $game_map.events[10].turn_down"
     script "$game_map.events[#{HARDWICK}].turn_toward_player; MGScene.alert(#{HARDWICK})"
     wait 20
     if_else(again, proc { say "Hardwick: ¿Otra vez usted, Snake? El clon sigue siendo nuestro." },
