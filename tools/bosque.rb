@@ -36,7 +36,7 @@ def bosque_events
                     list: cmds { script "MGGuarida.enter(:#{sp}, #{id0 + i}, :#{via}) if !MGGuarida.caught?(:#{sp})" })])   # tools/grietas.rb)
     end
   end
-  ev.merge!(unit_soldiers(138, BOSQUE_PTS["soldiers"], BOSQUE_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
+  ev.merge!(unit_soldiers(138))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev
 end
 

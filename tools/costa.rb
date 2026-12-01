@@ -22,7 +22,7 @@ def costa_events
     fx, fy = edge_safe(*forest[i], bs)                                      #  del borde: edge_safe, evlib.rb)
     ev[3 + i] = event(3 + i, "Al bosque", *edge_safe(x, y, cs), [page(trigger: 1, list: cmds { transfer 138, fx, fy - 1, 8 })])
   end
-  ev.merge!(unit_soldiers(137, COSTA_PTS["soldiers"], COSTA_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
+  ev.merge!(unit_soldiers(137))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   # el vater portatil de Johnny (el autor): su caseta de cana con el sentado dentro (tools/caseta_johnny.py), y su tienda de placas
   # y la de dinero del posjuego (MGTags.shop, tienda.rb); la caseta, de tres casillas, con el en la del centro: se le habla desde delante de ella
   jx, jy = COSTA_PTS["johnny_wc"]

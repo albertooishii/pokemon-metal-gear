@@ -1139,6 +1139,54 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = HERACROSS,60
   Pokemon = AEGISLASH,61
   #-------------------------------
+  [UNIDAD,Sierra 13]
+  LoseText = Vuelvo a mi acantilado... a seguir vigilando.
+  Pokemon = SKARMORY,52
+  Pokemon = PARASECT,52
+  Pokemon = HAUNTER,53
+  #-------------------------------
+  [UNIDAD,Sierra 14]
+  LoseText = Me voy al váter de Johnny... a llorar un rato.
+  Pokemon = MAGNETON,53
+  Pokemon = SHUCKLE,53
+  Pokemon = KABUTOPS,54
+  #-------------------------------
+  [UNIDAD,Sierra 15]
+  LoseText = Prefería a los árboles.
+  Pokemon = SCYTHER,55
+  Pokemon = YANMEGA,55
+  Pokemon = URSARING,56
+  #-------------------------------
+  [UNIDAD,Sierra 16]
+  LoseText = Esto me lo van a descontar del sueldo.
+  Pokemon = SNEASEL,55
+  Pokemon = BUTTERFREE,55
+  Pokemon = TANGROWTH,56
+  #-------------------------------
+  [UNIDAD,Sierra 17]
+  LoseText = Me voy a refrescar... a la superficie.
+  Pokemon = MAGNEZONE,57
+  Pokemon = MAGCARGO,57
+  Pokemon = ELECTRODE,58
+  #-------------------------------
+  [UNIDAD,Sierra 18]
+  LoseText = Tranquilo, no pensaba empujarte... mucho.
+  Pokemon = NINETALES,57
+  Pokemon = GLISCOR,57
+  Pokemon = ARCANINE,58
+  #-------------------------------
+  [UNIDAD,Sierra 19]
+  LoseText = Pies helados y encima sin victoria.
+  Pokemon = MAMOSWINE,59
+  Pokemon = CLOYSTER,59
+  Pokemon = TYRANITAR,60
+  #-------------------------------
+  [UNIDAD,Sierra 20]
+  LoseText = Desde aquí se ve la cima... Sube, si te atreves.
+  Pokemon = DEWGONG,60
+  Pokemon = LAPRAS,60
+  Pokemon = KINGDRA,61
+  #-------------------------------
   [JEFEUNIDAD,Hardwick]
   LoseText = Imposible... Una unidad entera... vencida por un solo hombre.
   Pokemon = GENGAR,64

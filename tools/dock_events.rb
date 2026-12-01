@@ -14,21 +14,21 @@ HELIPORT = [77, 19, 46, 8]   # mapa, x, y, direccion: plataforma del ascensor en
 # la espalda queda libre para acercarse y estrangularlo). Esperas en veinteavos de segundo.
 def look_after(d) = [[:wait, 40]] + (%i[up down].include?(d) ? [:turn_left, [:wait, 160], :turn_right, [:wait, 160]] : [:turn_up, [:wait, 160], :turn_down, [:wait, 160]])
 
-def guard(id, x, y, n, dir, patrol, switch: nil, wake: nil, tag: nil)   # (wake: se activa con ese interruptor local, p. ej. los que suben
-                                                                   #   detras de Snake en la Torre A, MGChase; tag: anadido al nombre)
-  battle = cmds {
-    script "pbTrainerIntro(:GENOMESOLDIER)"
+def guard(id, x, y, n, dir, patrol, switch: nil, wake: nil, tag: nil,   # (wake: se activa con ese interruptor local, p. ej. los que suben
+          type: :GENOMESOLDIER, line: nil, down: "genome_down")    #   detras de Snake en la Torre A, MGChase; tag: anadido al nombre; type, line y
+  battle = cmds {                                                  #   down: los soldados de la unidad de la isla Akun, con su frase: unidad_events.rb)
+    script "pbTrainerIntro(:#{type})"
     script "pbNoticePlayer(get_self)"
-    script "pbMessage(MGGuard.shout(#{n.inspect}))"            # (su grito, con el nombre de su Pokemon: sigilo.rb)
+    line ? say(line) : script("pbMessage(MGGuard.shout(#{n.inspect}))")   # (su grito, con el nombre de su Pokemon: sigilo.rb)
     script "pbMGGuardPartner"                               # si otro guardia te persigue pegado a ti: combate doble
-    if_script("TrainerBattle.start(:GENOMESOLDIER, \"#{n}\")") { self_switch "A", true; script "MGLevel.stay(get_self); MGTags.take(get_self); MGDrops.drop" }   # (su placa y lo que suelte: tienda.rb, objetos.rb)
+    if_script("TrainerBattle.start(:#{type}, \"#{n}\")") { self_switch "A", true; script "MGLevel.stay(get_self); MGTags.take(get_self); MGDrops.drop" }   # (su placa y lo que suelte: tienda.rb, objetos.rb)
     script "pbTrainerEnd"
   }
   # derrotado: se queda "fuera de combate"; al salir del mapa y volver ya no esta (pagina B, la pone sigilo.rb).
   # Sin mensaje: se le puede pasar por encima y, si estorbaba (p. ej. delante de un conducto), A usa lo de delante.
   after = cmds {}
-  pages = [page(graphic: "trainer_GENOMESOLDIER", dir: dir, trigger: 2, list: battle, route: patrol && route(patrol), switch: switch, self_sw: wake, speed: 2, freq: 6),   # ronda a paso tranquilo (0,5 s por casilla)
-           page(graphic: "genome_down", dir: 2, list: after, self_sw: "A", switch: switch, through: true, step_anime: true, dir_fix: true),   # KO en el suelo; no tapa el paso
+  pages = [page(graphic: "trainer_#{type}", dir: dir, trigger: 2, list: battle, route: patrol && route(patrol), switch: switch, self_sw: wake, speed: 2, freq: 6),   # ronda a paso tranquilo (0,5 s por casilla)
+           page(graphic: down, dir: 2, list: after, self_sw: "A", switch: switch, through: true, step_anime: true, dir_fix: true),   # KO en el suelo; no tapa el paso
            page(self_sw: "B")]
   pages.unshift(page) if switch || wake    # pagina 0 vacia: invisible hasta que se active el interruptor
   event(id, tag ? "Guard(4) #{tag}" : "Guard(4)", x, y, pages)

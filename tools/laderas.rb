@@ -31,7 +31,7 @@ def laderas_events
     ax, ay = edge_safe(a[0], a[1] + 1, crs)                                #  antes de su salida)
     ev[8 + i] = event(8 + i, "Al crater", *edge_safe(x, y, ls), [page(trigger: 1, list: cmds { transfer 141, ax, ay - 1, 8 })])
   end
-  ev.merge!(unit_soldiers(140, LADERAS_PTS["soldiers"], LADERAS_PTS["arrive"][0]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
+  ev.merge!(unit_soldiers(140))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   bx, by = LADERAS_PTS["north"][1][0], LADERAS_PTS["north"][1][1] + 6                # (su jefe, Hardwick: delante del camino a la cima)
   ev.merge!(unit_boss(140, [bx, by], [LADERAS_PTS["boss"][0] - 9, LADERAS_PTS["boss"][0] + 10, 11]))
   ev

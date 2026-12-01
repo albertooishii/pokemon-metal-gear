@@ -309,6 +309,7 @@ end
 
 class Game_Event
   attr_reader :mg_seeing
+  def mg_skater? = @event.name.include?("patina")                      # (un guardia que patina: el del lago helado de las laderas de la isla Akun)
 
   def mg_guard?
     @mg_guard_range = (@event.name[/Guard\((\d+)\)/i] ? $~[1].to_i : false) if @mg_guard_range.nil?
@@ -518,7 +519,7 @@ class Scene_Map
     MGGuard.grace!
     # los guardias derrotados en una visita anterior ya no estan al volver (ni los soldados de la unidad de la isla Akun: tools/unidad_events.rb)
     $game_map.events.each_value do |e|
-      next if !(e.mg_guard? || e.name.start_with?("Unidad ")) || !$game_self_switches[[$game_map.map_id, e.id, "A"]]
+      next if !e.mg_guard? || !$game_self_switches[[$game_map.map_id, e.id, "A"]]
       $game_self_switches[[$game_map.map_id, e.id, "B"]] = true
     end
     $game_map.need_refresh = true
@@ -547,13 +548,23 @@ module Game
 end
 
 #===============================================================================
-# Con el juego completado (el autor) ya no hay soldados en Shadow Moses: los guardias (los eventos "Guard(n)") no salen en ningun mapa
+# Con el juego completado (el autor) ya no hay soldados en Shadow Moses: los guardias (los eventos "Guard(n)") no salen en ningun mapa (salvo
+# los de la unidad del Presidente en la isla Akun, que es del posjuego: "Guard(n) Unidad ...", tools/unidad_events.rb)
 #===============================================================================
 class Game_Map
   alias __mg_cleared_setup setup unless method_defined?(:__mg_cleared_setup) || private_method_defined?(:__mg_cleared_setup)
   def setup(map_id)
     __mg_cleared_setup(map_id)
     return if !$game_switches || !$game_switches[MGEscape::SW_CLEARED]
-    @events.each_value { |e| e.erase if e.name.start_with?("Guard(") }
+    @events.each_value { |e| e.erase if e.name.start_with?("Guard(") && !e.name.include?("Unidad") }
+  end
+end
+
+# Essentials no deja a ningun evento pisar el hielo; el guardia que patina (mg_skater?) va por el como por el suelo (y sale de el si te persigue)
+class Game_Map
+  alias __mg_skate_passable? passable? unless method_defined?(:__mg_skate_passable?)
+  def passable?(x, y, d, self_event = nil)
+    return true if self_event.is_a?(Game_Event) && self_event.mg_skater? && valid?(x, y) && terrain_tag(x, y).ice
+    __mg_skate_passable?(x, y, d, self_event)
   end
 end

@@ -24,7 +24,7 @@ def tuneles_events
   TUNELES_PTS["north"].each_with_index do |(x, y), i|                 # (la boca de luz de arriba: sale a las laderas, delante de la boca de su risco)
     ev[6 + i] = event(6 + i, "A las laderas", x, y, [page(trigger: 1, list: cmds { transfer 140, arrive[i][0], arrive[i][1], 2 })])
   end
-  ev.merge!(unit_soldiers(139, TUNELES_PTS["soldiers"], TUNELES_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
+  ev.merge!(unit_soldiers(139))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   ev
 end
 

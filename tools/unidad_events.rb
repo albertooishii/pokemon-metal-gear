@@ -3,44 +3,52 @@
 # sus equipos de Siniestro, Bicho, Fantasma y Acero (vienen a por Mewtwo) en tools/pbs.rb (el tipo UNIDAD). Su dibujo, el de
 # tools/unidad_soldado.py. Vencidos, se quedan tirados; al volver al mapa ya no estan (sigilo.rb, como los Genoma: "Unidad" en el nombre).
 require_relative "evlib"
+require_relative "dock_events"                                         # guard, look_after (los soldados, como los Genoma)
 
 UNIT_BASE = 30                                                          # (ids de sus eventos en cada mapa: 30, 31...)
-# lo que dice cada uno antes del combate (lo de despues, LoseText, en tools/pbs.rb), en el orden de los sitios de cada mapa
-UNIT_INTROS = {
-  137 => ["¡Alto! Esta isla es zona restringida por orden del Presidente. ¡Date la vuelta!",
-          "¿Snake? Nos dijeron que te mantendrías al margen... ¡Pues no!"],
-  138 => ["El objetivo es un Pokémon psíquico. Para cazarlo, hemos traído lo que más teme.",
-          "Dicen que lee la mente. Así que intento no pensar en nada... ¡Vamos!",
-          "Las órdenes son claras: el activo vuelve vivo a Washington. Tú no entras en las órdenes."],
-  139 => ["Este calor derrite hasta las botas... ¡Y tú me lo vas a pagar!",
-          "Nadie sale de estos túneles sin pasar por mí."],
-  140 => ["Hemos subido hasta aquí por esa cosa. No vas a quitárnosla ahora.",
-          "¿Sabes cuánto vale un arma que piensa? Más que tú y que yo juntos.",
-          "¡Intruso en el campamento! ¡Todos a sus puestos!",
-          "El jefe espera ahí arriba. Antes tendrás que pasar por mí.",
-          "Un clon que se escapa no es un Pokémon libre: es un arma perdida. Y las armas se recuperan."]
+# los soldados de cada mapa (el autor: con las mismas mecanicas que los Genoma: ronda, vision, alerta, estrangularlos, combate doble...):
+# [n de Sierra, x, y, ronda, lo que dice antes del combate (lo de despues, LoseText, en tools/pbs.rb)]. La ronda: [:h, a, b] / [:v, a, b], ir y
+# venir a casillas a un lado y b al otro, mirando a los lados en cada extremo; [:loop, x1, y1], en circulo por el rectangulo hasta (x1, y1),
+# patinando (el lago helado de las laderas)
+UNIT_GUARDS = {
+  137 => [[1, 39, 28, [:h, 6, 6], "¡Alto! Esta isla es zona restringida por orden del Presidente. ¡Date la vuelta!"],
+          [2, 54, 21, [:v, 6, 1], "¿Snake? Nos dijeron que te mantendrías al margen... ¡Pues no!"],
+          [13, 24, 10, [:h, 3, 3], "Llevo tres días vigilando este acantilado. ¡Por fin pasa algo!"],             # (el 13 y el 14, a los dos lados
+          [14, 34, 10, [:h, 4, 4], "Ese del váter de la playa dice que no te conoce. ¡Yo tampoco, pero te detengo igual!"]],   #   de la escalera: combate doble)
+  138 => [[3, 56, 37, [:h, 6, 6], "El objetivo es un Pokémon psíquico. Para cazarlo, hemos traído lo que más teme."],
+          [4, 40, 20, [:h, 5, 6], "Dicen que lee la mente. Así que intento no pensar en nada... ¡Vamos!"],
+          [5, 40, 12, [:h, 5, 6], "Las órdenes son claras: el activo vuelve vivo a Washington. Tú no entras en las órdenes."],
+          [15, 21, 36, [:h, 6, 6], "En este bosque los árboles parecen vigilarte. Y ahora, yo también."],
+          [16, 38, 49, [:h, 6, 6], "Tenemos órdenes de llevarnos vivo al Pokémon psíquico. A ti no, a ti no te quiere nadie."]],
+  139 => [[6, 16, 12, [:h, 6, 6], "Este calor derrite hasta las botas... ¡Y tú me lo vas a pagar!"],
+          [7, 42, 39, [:h, 4, 4], "Nadie sale de estos túneles sin pasar por mí."],
+          [17, 55, 57, [:h, 6, 6], "¿Sabes lo que cuesta mantener a los Pokémon frescos aquí abajo? ¡Ni te lo imaginas!"],
+          [18, 66, 32, [:v, 4, 6], "Si caes a la lava, no te encontrará nadie. Ni a ti ni a tus Pokémon."]],
+  140 => [[8, 28, 47, [:v, 6, 6], "Hemos subido hasta aquí por esa cosa. No vas a quitárnosla ahora."],
+          [9, 33, 37, [:loop, 40, 39], "¿Sabes cuánto vale un arma que piensa? Más que tú y que yo juntos."],
+          [10, 56, 38, [:h, 6, 6], "¡Intruso en el campamento! ¡Todos a sus puestos!"],
+          [11, 46, 20, [:h, 6, 6], "El jefe espera ahí arriba. Antes tendrás que pasar por mí."],
+          [12, 52, 54, [:h, 6, 6], "Un clon que se escapa no es un Pokémon libre: es un arma perdida. Y las armas se recuperan."],
+          [19, 40, 48, [:h, 6, 6], "El General dice que el frío forja soldados. Yo solo noto que se me congelan los pies."],
+          [20, 25, 25, [:h, 6, 6], "Hemos acampado a la vista de la cima. De aquí no pasas."]]
 }
-UNIT_FIRST = { 137 => 1, 138 => 3, 139 => 6, 140 => 8 }               # (Sierra n del primero de cada mapa)
 
-# los soldados de un mapa en sus sitios (pts), mirando hacia por donde se llega (arrive)
-def unit_soldiers(map, pts, arrive)
+def unit_patrol(x, y, (kind, p, q))                                     # [ronda, direccion inicial]
+  case kind
+  when :h then [[:left] * p + look_after(:left) + [:right] * (p + q) + look_after(:right) + [:left] * q, 4]
+  when :v then [[:up] * p + look_after(:up) + [:down] * (p + q) + look_after(:down) + [:up] * q, 8]
+  else [[[:speed, 4], :walk_anim_off] + [:right] * (p - x) + [:down] * (q - y) + [:left] * (p - x) + [:up] * (q - y), 6]   # (patinando: sin mover las piernas)
+  end
+end
+
+# los soldados de la unidad de un mapa, como guardias (dock_events.rb: guard; "Guard(4) Unidad Sierra n": sigilo.rb los trata como a los Genoma)
+def unit_soldiers(map)
   ev = {}
-  pts.each_with_index do |(x, y), i|
-    id = UNIT_BASE + i; n = "Sierra #{UNIT_FIRST[map] + i}"
-    dx, dy = arrive[0] - x, arrive[1] - y
-    dir = dx.abs > dy.abs ? (dx < 0 ? 4 : 6) : (dy < 0 ? 8 : 2)
-    battle = cmds {
-      script "pbTrainerIntro(:UNIDAD)"
-      script "pbNoticePlayer(get_self)"
-      say "#{n}: #{UNIT_INTROS.fetch(map)[i]}"
-      if_script("TrainerBattle.start(:UNIDAD, \"#{n}\")") { self_switch "A", true }
-      script "pbTrainerEnd"
-    }
-    ev[id] = event(id, "Unidad #{n} Trainer(4)", x, y, [
-      page(graphic: "trainer_UNIDAD", dir: dir, trigger: 2, list: battle),
-      page(graphic: "unidad_down", dir: 2, list: cmds {}, self_sw: "A", through: true, step_anime: true, dir_fix: true),   # (vencido, tirado)
-      page(self_sw: "B")                                                                                                    # (al volver, ya no esta)
-    ])
+  UNIT_GUARDS.fetch(map).each_with_index do |(n, x, y, spec, line), i|
+    id = UNIT_BASE + i
+    patrol, dir = unit_patrol(x, y, spec)
+    skate = spec[0] == :loop ? " patina" : ""                           # (por el hielo: sigilo.rb, mg_skater?)
+    ev[id] = guard(id, x, y, "Sierra #{n}", dir, patrol, tag: "Unidad Sierra #{n}#{skate}", type: :UNIDAD, line: "Sierra #{n}: #{line}", down: "unidad_down")
   end
   ev
 end

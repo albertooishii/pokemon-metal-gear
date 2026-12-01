@@ -54,10 +54,10 @@ module MGTags
 
   def prices = STOCK.select { |sw, _| sw.nil? || $game_switches[sw] }.map { |_, st| st == :megastones ? MGMega.shop_stones.to_h { |k| [k, MEGASTONE_PRICE] } : st }.reduce({}, :merge)
 
-  # el nombre del soldado, el de su combate (TrainerBattle.start(:GENOMESOLDIER, "Alfa") en su evento)
+  # el nombre del soldado, el de su combate (TrainerBattle.start(:GENOMESOLDIER, "Alfa") en su evento; o el de la unidad de la isla Akun)
   def name_of(ev)
     ev.instance_variable_get(:@event).pages.each do |pg|
-      pg.list.each { |c| return $1 if c.code == 355 && c.parameters[0].to_s =~ /GENOMESOLDIER,\s*\\?"([^"\\]+)/ }
+      pg.list.each { |c| return $1 if c.code == 355 && c.parameters[0].to_s =~ /(?:GENOMESOLDIER|UNIDAD),\s*\\?"([^"\\]+)/ }
     end
     nil
   end
