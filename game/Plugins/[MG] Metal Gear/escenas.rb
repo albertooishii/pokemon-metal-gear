@@ -870,6 +870,21 @@ class Game_Map
   end
 end
 
+# La musica de un mapa segun el momento de la historia (mapa => [[condicion, cancion], ...]: la primera que se cumpla): el hilo musical del B1
+# de las oficinas, la del control mental de Psycho Mantis, mientras Meryl va disfrazada (166, la vuelta tras el Ninja) hasta encontrarla (168:
+# luego, en silencio, MG_SILENT_MAPS); el autor
+MG_STORY_BGM = { 94 => [[-> { $game_switches[166] && !$game_switches[168] }, "Mantis"]] }
+class Game_Map
+  alias __mg_story_bgm_name bgm_name unless method_defined?(:__mg_story_bgm_name) || private_method_defined?(:__mg_story_bgm_name)
+  def bgm_name = (MG_STORY_BGM[map_id]&.find { |cond, _| cond.call }&.last || __mg_story_bgm_name)
+end
+# una cancion de la carpeta BGM que suena una sola vez, sin bucle (como un ME: la de Meryl en el aseo del B1, el autor); la de antes, parada.
+# Se apaga con pbMEFade
+def mg_song_once(name, vol = 100)
+  pbBGMStop
+  Audio.me_play("Audio/BGM/" + name, (vol * $PokemonSystem.bgmvolume / 100.0).to_i, 100)
+end
+
 # El sonido de fondo de un mapa (su BGS: el viento helado del Helipuerto y del Pasillo subterraneo, tools/viento_helado.py): RMXP no lo
 # para al llegar a un mapa que no tiene, y se quedaba sonando
 MG_AMBIENT_BGS = ["Viento helado", "MGS hind rotor", "Horno"]   # (el Horno: tambien el de los tuneles de lava de la isla Akun)

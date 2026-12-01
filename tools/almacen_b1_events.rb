@@ -162,6 +162,7 @@ def meryl_return_events(ev)
       say "Snake: No suelo desperdiciar balas."
       script "e = $game_map.events[46]; e.through = false; MGDetour.walk(e, #{WX - 1}, #{WY - 7}); e.turn_up"   # se va al espejo de los lavabos
       script "MGDetour.walk($game_player, #{WX + 1}, #{WY - 7}); $game_player.turn_left"   # (Snake, a su lado)
+      script "mg_song_once('The Best is Yet to Come')"                   # (la de Meryl, desde aqui y sin bucle: el autor)
       say "Meryl: Sabes... casi nunca suelo mirarme en el espejo. Siempre he soñado con ser un soldado. Mi padre... murió en combate cuando yo era más joven."
       say "Snake: Y tú quisiste seguir los pasos de tu padre, ¿no?"
       say "Meryl: Pensé que si me convertía en soldado podría entenderle mejor. Pero ya no voy a engañarme nunca más. Quiero saber quién soy, y de lo que soy capaz."
@@ -179,7 +180,7 @@ def meryl_return_events(ev)
       script "MGDetour.walk($game_player, #{WX}, #{WY - 1})"                                                   # Snake, detras, tambien por la puerta
       move -1, [:down, :down, :turn_down]
       say "Meryl: Es muy extraño. No hay guardias."
-      script "pbBGMFade(1.5)"
+      script "pbBGMFade(1.5); pbMEFade(1.5)"
       say "Snake: ¿Y qué ha pasado con la música?"
       say "Meryl: Asegúrate de que estás preparado. La Sala del Comandante está tras la puerta de nivel 5, junto al ascensor."
       script "e = $game_map.events[46]; e.moveto(#{WX}, #{WY}); e.through = true"   # (detras de Snake, para seguirle)
