@@ -154,7 +154,7 @@ X0, Y0, X1, Y1 = 8, 6, 22, 16
 slab(r, X0, Y0, X1, Y1, top_wall=True); wall(r, X0, X1, Y0)
 screen(r, 18, 21, 3, 4)
 counter(r); pc(r, 8, 9)                                                       # (el PC, bajo el mostrador, en la esquina de la izquierda: el autor)
-cube(r, 19, 9); pillar(r, 8, 16); pillar(r, 22, 7)
+cube(r, 19, 9); cube(r, 10, 12); pillar(r, 8, 16)                          # (el segundo cubo, abajo a la izquierda: el autor); pillar(r, 22, 7)
 pad(r, 14, 15, 16, 16)                                                          # (en 3/4: elipse, mas ancha que alta)
 pad(r, 14, 6, 16, 7, "#f0c070")                                                # (la plataforma a la sala, ambar: la puerta de antes, el autor)
 walk, seen = flood(r, (15, 15))
