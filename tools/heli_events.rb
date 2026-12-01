@@ -85,11 +85,6 @@ def heli_events
       say "Snake: Bien. Llamaré si me siento solo."
       say "Naomi: En serio, Snake. Estamos aquí para apoyarte, o sea que llama si necesitas información o consejos."
       say "Mei Ling: Yo me encargo también de los datos de la misión. Si quieres que guarde tu progreso, llámame. Mi frecuencia es 140.96."
-      say "Mei Ling: Ah, y otra cosa: te he instalado una Pokédex en el Códec. Registrará los datos de cada Pokémon que veas."
-      say "Snake: ¿Una enciclopedia de bichos? ¿Para qué la quiero?"
-      say "Mei Ling: Conoce a tu enemigo y conócete a ti mismo... Aquí cada soldado lleva sus Pokémon. Te vendrá bien saber a qué te enfrentas."
-      script "$player.has_pokedex = true; $player.pokedex.unlock(0)"
-      say "\\me[Key item get]¡Snake ha recibido la Pokédex!\\wtnp[40]"
       say "Campbell: Recuerde, a excepción de los prismáticos y su Pokémon, está desnudo. Tendrá que armarse con lo que encuentre."
       say "Snake: Lo recuerdo. Primero la doctora Naomi me somete a un registro, y luego me quitan todo mi armamento. Imagínese usted en esta situación."
       say "Naomi: Si consigues volver en una sola pieza, quizás te deje que me registres tú a mí."
@@ -98,6 +93,12 @@ def heli_events
       say "Snake: En el estómago. Gracias a que la inyección que me pusiste eliminó los ácidos del estómago."
       say "Mei Ling: ¿Cigarrillos? ¿Cómo va a ayudarte el tabaco?"
       say "Snake: Nunca se sabe."
+      # (la Pokedex, tras el registro de Naomi: Mei Ling recoge la palabra; el autor)
+      say "Mei Ling: Hablando de registrar, Snake... te he instalado una Pokédex en el Códec. Registrará los datos de cada Pokémon que veas."
+      say "Snake: ¿Una enciclopedia de bichos? ¿Para qué la quiero?"
+      say "Mei Ling: Conoce a tu enemigo y conócete a ti mismo... Aquí cada soldado lleva sus Pokémon. Te vendrá bien saber a qué te enfrentas."
+      script "$player.has_pokedex = true; $player.pokedex.unlock(0)"
+      say "\\me[Key item get]¡Snake ha recibido la Pokédex!\\wtnp[40]"
       # como en MGS1, sigue la misma llamada: Snake va por el borde del acantilado al extremo derecho y busca con los
       # prismaticos la entrada principal; despues, al izquierdo, el conducto; y vuelve detras de las cajas
       script "MGCodec.hide"
