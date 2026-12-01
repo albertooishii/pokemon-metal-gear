@@ -575,7 +575,7 @@ module MGEscape
       end
       place(jeep, px, py, 2); place(liq, lx, ly - hop, wild && !over ? 6 : 2); camera(LANES[1], py); draw(dt)
       # el acompanante, al ver la salida (MGS1): sin parar, encima del jeep
-      (said = 1; MGPop.say(over_jeep, _INTL("{1}: ¡Mira Snake, hay luz!", who))) if said == 0 && py >= 98
+      (said = 1; MGPop.say(over_jeep, _INTL("{1}: ¡Mira, Snake, hay luz!", who))) if said == 0 && py >= 98
       (said = 2; MGPop.say(over_jeep, _INTL("{1}: ¡Vamos a chocar!", who))) if said == 1 && py >= 110
       break if py >= 116.5                                             # (la boca: "exit" de escape_points.json)
     end

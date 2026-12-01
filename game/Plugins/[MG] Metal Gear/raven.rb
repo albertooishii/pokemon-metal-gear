@@ -65,12 +65,8 @@ module MGRaven
     @lead = nil
     pbBGMPlay("Duel")
     bars
-    MGIntro.instructions(["Vulcan Raven recorre el almacén con su Mamoswine, que te ametralla con Carámbano.",
-                          "Hiérele con el botón A:",
-                          "- Pegado a él, golpéale.",
-                          "- Ante las cajas, pega el C4; otra vez, detónalo.",
-                          "- Envía a un Pokémon eléctrico (o con el Electrizador) y, pegado a él, suelta una descarga.",
-                          "- Al principio de un pasillo, apunta con un Pokémon que lleve el Telescopio o tenga Francotirador."])
+    MGIntro.instructions(["Vulcan Raven recorre el almacén con su Mamoswine, que te ametralla con Carámbano.",   # (sin pistas: las formas
+                          "Hiérele hasta derrotarlo. Usa el botón A para actuar."])                              #   de herirle, por el codec)
     @next_shot = now + 1.5
   end
 

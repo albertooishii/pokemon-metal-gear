@@ -149,7 +149,7 @@ end
 # del Muelle, el traje de infiltracion o sin camiseta; manda en el mapa, el codec y los combates. Solo con el juego completado: en la historia
 # (y al repetir el final de REX) mandan la capucha (MGHood) y el equipo requisado (MGGear)
 module MGOutfit
-  LOOKS = [[:hood, "Con la capucha del Muelle"], [:normal, "Traje de infiltración"], [:sin, "Sin camiseta"], [:camo, "Camuflaje óptico"]]   # (el camuflaje: MGCamo, objetos.rb)
+  LOOKS = [[:hood, "Capucha del Muelle"], [:normal, "Traje de infiltración"], [:sin, "Sin camiseta"], [:camo, "Camuflaje óptico"]]   # (el camuflaje: MGCamo, objetos.rb)
   module_function
   def look = ($game_switches && $game_switches[MGEscape::SW_CLEARED] && $PokemonGlobal&.mg_outfit) || :normal
   def hood? = !!(($game_switches && $game_switches[MGHood::SWITCH]) || look == :hood)

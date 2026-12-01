@@ -91,7 +91,7 @@ CELL_CALL = ["Campbell: ¿Snake, cómo está?",
              "Snake: Creo que sí. Parece ser que tienen ambos códigos y están casi listos para lanzar.",
              "Campbell: Mierda. ¿Hay alguna manera de evitarlo?",
              "Snake: Existe un dispositivo anulador de emergencia que cancela el código detonador; ArmsTech lo instaló en secreto. Hay que desbloquearlo con tres llaves especiales. Yo tengo una, pero no sé dónde están las otras dos. Además, estoy encerrado aquí.",
-             "Campbell: No tenemos elección. Olvídese de las llaves. Lo más importante ahora es destruir Metal Gear. Siento dejarlo todo en sus manos. Salga de ahí, y diríjase a la Torre de Comunicaciones. Además...",
+             "Campbell: No tenemos elección. Olvídese de las llaves. Lo más importante ahora es destruir Metal Gear. Siento dejarlo todo en sus manos. Salga de ahí, y diríjase a la Torre de comunicaciones. Además...",
              "Snake: ...Meryl, ¿no?",
              "Campbell: Sí...",
              "Snake: La salvaré.",
@@ -706,7 +706,7 @@ def tortura_events
       say "Snake: ¡Despierta, idiota! ¡Ella es la que le disparó a Meryl!"
       say "Otacon: Bien, no puedo hacer más."
       say "Snake: ¡Piensan lanzar una bomba nuclear! ¡Y debo impedírselo!"
-      say "Otacon: Para eso tendrás que pasar por la Torre de Comunicaciones."
+      say "Otacon: Para eso tendrás que pasar por la Torre de comunicaciones."
       say "Snake: Primero tienes que sacarme de aquí."
       say "Otacon: ¡Hago... todo lo que puedo!"
       say "Snake: El guarda tiene la llave. Tendrás que deshacerte de él."

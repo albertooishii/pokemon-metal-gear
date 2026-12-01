@@ -328,7 +328,7 @@ class Battle::Move::TwoTurnAttackInvulnerableInSky
   alias __mg_hind_charging pbChargingTurnMessage unless method_defined?(:__mg_hind_charging)
   def pbChargingTurnMessage(user, targets)
     return __mg_hind_charging(user, targets) if user.species != :HINDD
-    @battle.pbDisplay(_INTL("¡{1} baja por debajo de la azotea! Se oye el rotor, pero no se le ve...", user.pbThis))
+    @battle.pbDisplay(_INTL("¡{1} desciende y se oculta bajo la azotea! Se oye el rotor, pero no se le ve...", user.pbThis))
   end
 end
 

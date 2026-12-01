@@ -37,7 +37,7 @@ module MGKonami
           "Snake: ... Ha muerto. El corazón... Igual que el Jefe DARPA...",
           "Meryl: ¿¡Qué!? ...",
           "Snake: Yo no creo en coincidencias. ¿Conoce a la persona que diseñó Metal Gear?",
-          "Meryl: ¿Al Dr. Emmerich? Debe de estar en el laboratorio, en el sótano del 2.º piso del Almacén de Cabezas Nucleares, al norte.",
+          "Meryl: ¿Al Dr. Emmerich? Debe de estar en el laboratorio, en el sótano del 2.º piso del Almacén de cabezas nucleares, al norte.",
           "Snake: Le necesitan vivo hasta que acaben su labor... Si no podemos anular el código detonador a tiempo, tengo que preguntarle cómo destruir Metal Gear.",
           "Meryl: ¿Planea enfrentarse a esa cosa usted solo, Snake?",
           "Snake: No sería la primera vez... ¿Cuál es la mejor ruta para entrar en ese edificio?",
@@ -60,7 +60,7 @@ module MGKonami
           "Meryl: Cuando no quede ninguno en pie, abriré la puerta de carga y contactaré con usted."]
   AGAIN = ["Meryl: Snake... No sea tan impaciente. Tranquilo. Necesito un poco más de tiempo para abrir la puerta de carga.",   # (MGS1)
            "Meryl: Mientras haya guardias en el hangar no puedo acercarme a su panel. En cuanto no quede ninguno en pie, la abriré y contactaré con usted."]
-  OPEN = ["Meryl: La puerta de carga ya está abierta. Si sale por ahí y va hacia el norte, llegará al Almacén de Cabezas Nucleares, donde tienen retenido al Dr. Emmerich."]   # (MGS1)
+  OPEN = ["Meryl: La puerta de carga ya está abierta. Si sale por ahí y va hacia el norte, llegará al Almacén de cabezas nucleares, donde tienen retenido al Dr. Emmerich."]   # (MGS1)
   SW_CARGA = 132                                                       # Meryl ya ha abierto la puerta de carga (hangar_events.rb)
   SW_MET = 168                                                         # Snake y Meryl ya se han encontrado en el aseo del B1 (almacen_b1_events.rb)
   module_function

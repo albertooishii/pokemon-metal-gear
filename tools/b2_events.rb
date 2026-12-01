@@ -285,7 +285,7 @@ class Cmds
     say "Snake: ¿Y si no es capaz de hallar una solución?"
     say "Baker: Tendrá que destruirlo. Y Emmerich sabe cómo destruir Metal Gear."
     say "Snake: ¿Dónde está ese Emmerich?"
-    say "Baker: Bien... creo que está preso en alguna parte del Edificio de Almacén de Cabezas Nucleares. Al norte. Ahí es donde trabajaba."
+    say "Baker: Bien... creo que está preso en alguna parte del Almacén de cabezas nucleares. Al norte. Ahí es donde trabajaba."
     say "Snake: Comprendo, pero... ¿por qué Metal Gear? La era nuclear acabó al final del milenio."
     # (MGS1 pone aqui imagenes reales mientras habla, sin cortar la conversacion: MGReel, tools/clips.py)
     say "Baker: Se equivoca. La amenaza de una guerra nuclear sigue ahí... y de hecho es aún mayor que nunca."

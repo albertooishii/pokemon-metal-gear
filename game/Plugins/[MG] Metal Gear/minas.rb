@@ -50,7 +50,7 @@ module MGMines
     m = at(p.x, p.y, list) || at(p.x + (p.direction == 6 ? 1 : p.direction == 4 ? -1 : 0), p.y + (p.direction == 2 ? 1 : p.direction == 8 ? -1 : 0), list)
     return if !m
     return m.start if !MINES.key?(m.name)
-    pbMessage(_INTL("¡Esta Poké Ball es un {1} enterrado!", m.name))
+    pbMessage(_INTL("¡No era una Poké Ball! ¡Era un {1} enterrado!", m.name))
     gone(m) if [1, 3, 4, 5].include?(WildBattle.start_core(Pokemon.new(*MINES[m.name])))   # (ganado, huido, capturado o los dos
                                                                                                #   debilitados: ya no esta)
   end

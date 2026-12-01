@@ -20,7 +20,7 @@ module MGPause
               "Esto empieza a olerme muy mal, Snake. Quizás deberías dejar que guarde la partida."],
     miller: ["¿¡Dijo que el Jefe DARPA está muerto!?",
              "Snake: Sí... Según Naomi, a causa de un ataque cardiaco.",
-             "No es posible....",
+             "No es posible...",
              "Bien... lo único que puede hacer es encontrar a Kenneth Baker, presidente de ArmsTech.",
              "Está en el sótano del segundo piso, ¿no?",
              "Snake: Sí, al otro lado del muro sobre el que pusieron cemento.",
@@ -68,7 +68,7 @@ module MGPause
       meryl: ["¿Hay Voltorb enterrados? Bien, si usa el detector de minas, podrá verlos en la pantalla de su radar."] }],
     92 => [-> { true }, {                                                # el almacen de cabezas nucleares (MGS1, al volver a llamar)
       campbell: ["Snake, tiene que rescatar al Dr. Emmerich, el ingeniero de Metal Gear.",
-                 "Naomi: Seguramente está preso en el sótano del segundo piso del Edificio Almacén de Cabezas Nucleares.",
+                 "Naomi: Seguramente está preso en el sótano del segundo piso del Almacén de cabezas nucleares.",
                  "Snake, no dispare su arma en ese piso."],
       meryl: ["El Dr. Emmerich debe de estar en la zona del laboratorio en el sótano del 2.º piso.",
               "En esa zona disparar con armas pesadas está prohibido.",
@@ -104,7 +104,7 @@ module MGPause
               "Vamos, Snake."] }],
     [-> { $game_self_switches[[95, 120, "B"]] }, {                          # tras la llamada de Garganta Profunda (MGS1; el
     campbell: ["De momento, vamos a creer lo que nos dijo Garganta Profunda.",   #   misil por control remoto, aqui el Pokemon que aguante la electricidad)
-               "Use un Pokémon que aguante la electricidad para destruir la centralita en la sección noroeste del sótano del segundo piso del Almacén de Cabezas Nucleares.",
+               "Use un Pokémon que aguante la electricidad para destruir la centralita en la sección noroeste del sótano del segundo piso del Almacén de cabezas nucleares.",
                "Asegúrese de que su Pokémon no es visto por las cámaras."],
     meryl: ["¿Garganta Profunda? No, no conozco a nadie con ese nombre.",
             "Snake: Ya veo...",
@@ -122,12 +122,12 @@ module MGPause
                    "No puedes dispararlo con pequeñas armas de fuego. Si tuvieses un Stinger...",
                    "Solo unos pocos pilotos en el mundo pueden operar un Hind en una tormenta así.",
                    "El infrarrojo y el equipo de visión nocturna serían inútiles. Debe estar pilotando en manual. Por lo que tu Chaff no funcionará."]
-  WALKWAY_CAMPBELL = ["Snake, el Hind sigue dando vueltas sobre la Torre de Comunicaciones.",
+  WALKWAY_CAMPBELL = ["Snake, el Hind sigue dando vueltas sobre la Torre de comunicaciones.",
                       "Snake: Mierda. Aquí no hay ningún arma que pueda usar para atacar.",
                       "El Dr. Emmerich tal vez sepa dónde hay un arma que pueda utilizar contra el Hind. ¿Por qué no le pregunta?"]
   HIND_OTACON = ["Snake, ¿vas a enfrentarte a un Hind con las manos vacías?",
                  "Snake: No soy tan estúpido. ¿No hay por ahí ningún arma que pueda utilizar contra él?",
-                 "Hay misiles Stinger en la Torre de Comunicaciones B. Estoy casi seguro de que están cerca de la entrada a la pasarela."]
+                 "Hay misiles Stinger en la Torre de comunicaciones B. Estoy casi seguro de que están cerca de la entrada a la pasarela."]
   RAPPEL_OTACON = ["Guau, Snake. ¡Eres como una estrella de cine!",
                    "Snake: Soy muy distinto.",
                    "Snake: Esto es real. No una acrobacia preparada. Si la cago, no habrá segunda toma.",
@@ -146,6 +146,7 @@ module MGPause
   # el; con el, que vea que pasa abajo; tras la escalera destrozada, que suba; y tras Otacon (que se queda con el ascensor), Liquid le espera arriba.
   # Nastasha, segun lleve el Stinger o no
   TOWER_B = [105, 106, 107, 108, 109]
+  def self.campo? = [110, 111, 112, 113, 114, 134, 135].include?($game_map&.map_id)   # (el campo nevado y sus casetas)
   def self.tower_b? = TOWER_B.include?($game_map&.map_id) || (MGRoof::MAP == $game_map&.map_id && $game_player.y < MGRoof::B_EDGE)   # (y su azotea)
   NEED_SAM = ["El Hind sigue por ahí. Necesitas un misil tierra-aire para enfrentarte a él. Como un Stinger o algo parecido..."]
   STINGER_CHANCE = ["Tienes misiles Stinger. Ahora al menos tienes una oportunidad contra el Hind...",
@@ -160,6 +161,8 @@ module MGPause
                    "Umm... bueno verás... eh... te lo digo cuando te vea... chao.",
                    "Snake: ¡Eh, un momento!"]
   TOWER_B_CALLS = [
+    [-> { [108, 109].include?($game_map&.map_id) && $game_switches[MGWolfHunt::SW_DONE] }, {   # (y con Wolf ya muerta)
+      nastasha: ["Snake, la base subterránea está más allá del campo de nieve. Ya no queda nadie que te corte el paso: date prisa."] }],
     [-> { [108, 109].include?($game_map&.map_id) }, {                   # (la planta baja y el pasillo, tras la emboscada del ascensor: el campo nevado)
       otacon: ["Snake: Otacon, ¿en qué dirección está la base subterránea?",
                "En el campo de nieve al norte de la Torre B. La puerta es Seguridad nivel 6.",
@@ -174,7 +177,7 @@ module MGPause
                  "Naomi: Me pregunto...",
                  "Pero en fin, el que hayamos acabado con su líder no significa que vayan a rendirse. Seguirán intentando lanzar esa bomba nuclear.",
                  "Snake: Tiene razón. No hay tiempo que perder.",
-                 "Rápido. La base subterránea está pasada la Torre de Comunicaciones. El ascensor vuelve a funcionar otra vez, ¿no?"],
+                 "Rápido. La base subterránea está pasada la Torre de comunicaciones. El ascensor vuelve a funcionar otra vez, ¿no?"],
       otacon: ["Snake, el ascensor ya funciona.",                       # (lo de su llamada tras el Hind; la de los trajes de camuflaje es la
                "La entrada a la base subterránea de mantenimiento está en la parte de atrás del campo de nieve que hay delante."],   #   del ascensor)
       nastasha: ["Dios santo, has conseguido derribar el Hind...",
@@ -193,8 +196,7 @@ module MGPause
       otacon: ["¿Piensas perseguir a ese Hind ahora?",
                "Sigo oyendo el ruido de los rotores. Está sobrevolando la torre. Debe estar esperándote.",
                "Snake: Lo sé; pronto dejarás de oír ese ruido, Otacon.",
-               "...Bien. Mientras tanto, arreglaré el ascensor para que lo uses luego.",
-               "Arreglaré el ascensor mientras luchas contra el Hind. Quizás tarde un poco, no tengas prisa."],
+               "...Bien. Mientras tanto, arreglaré el ascensor para que lo uses luego. Quizás tarde un poco, no tengas prisa."],
       nastasha: ["Para derribar el Hind, tendrás que buscar un lugar con buena visibilidad.",
                  "No trates de luchar en esa pasarela. Súbete al tejado, allí dispondrás de una buena visibilidad."] }],
     [-> { tower_b? && $game_switches[221] }, {                          # (la escalera destrozada: de vuelta arriba, al ascensor)
@@ -234,7 +236,6 @@ module MGPause
       otacon: ["Bien hecho. ¡Conseguiste bajar!",
                "Snake: No fue fácil.",
                "Snake, la entrada que conduce de la pasarela a la Torre A está congelada. Si utilizas algo de C4, deberías poder pasar por ella.",
-               "Quizás ahora sería un buen momento para abrir esa puerta con explosivo C4, así podrás pasar luego.",
                STINGER_ROOM] }],
     [-> { $game_map&.map_id == 103 && $game_switches[215] && !$bag.has?(:CLIMBROPE) }, {   # (el tejado sin la cuerda de la planta baja)
       otacon: HIND_OTACON + ["Si tuvieses una cuerda, seguramente podrías cogerlos descendiendo desde el tejado.",
@@ -257,7 +258,7 @@ module MGPause
                  "Snake: No es para tanto.",
                  "Naomi: Snake, te controlo minuciosamente. Tu ritmo cardiaco es alto y tu respiración es poco profunda.",
                  "¿Qué le pasa, Snake? ¿Ha perdido la forma con tanta carrera de trineos?",
-                 "Ve la pasarela, ¿verdad? Crúcela para llegar a la Torre B.",
+                 "¿Ve la pasarela? Crúcela para llegar a la Torre B.",
                  "Luego descienda y siga hacia el norte."],
       otacon: ["Snake: Otacon, estoy en el tejado.",
                "Ha sido una escalada rápida.",
@@ -265,9 +266,9 @@ module MGPause
                "Umm. Bueno, tranquilo porque hay un ascensor en la Torre B.",
                "Esa pasarela te conducirá hasta la Torre B."] }],
     [-> { tower? }, {
-      campbell: ["La ruta por tierra está bloqueada por un glaciar. Suba a la Torre de Comunicaciones para sortearlo.",
-                 "La Torre de Comunicaciones consiste en la torre A y la torre B. Ahora está en la torre A. Para llegar a la torre B, deberá usar la pasarela exterior."],
-      otacon: ["Ten cuidado. Siempre hay muchos soldados vigilando la Torre de Comunicaciones.",
+      campbell: ["La ruta por tierra está bloqueada por un glaciar. Suba a la Torre de comunicaciones para sortearlo.",
+                 "La Torre de comunicaciones consiste en la torre A y la torre B. Ahora está en la torre A. Para llegar a la torre B, deberá usar la pasarela exterior."],
+      otacon: ["Ten cuidado. Siempre hay muchos soldados vigilando la Torre de comunicaciones.",
                "La pasarela está exactamente entre las Torres de Comunicaciones. Ve hacia allí."] }]]
 
   # las llamadas de un momento de la historia, en cualquier mapa ([condicion, {contacto => lineas}], la primera que toque). Tras la charla con
@@ -280,7 +281,7 @@ module MGPause
   # El campo nevado (MGS1, los textos del juego: cd1_radio.txt): cazando a Sniper Wolf y, vencida, la charla de los kurdos y la de Miller
   # (wolf_campo.rb: MGWolfHunt). Delante de las demas: si no, el Coronel seguia mandando a escalar la Torre de Comunicaciones
   CAMPO_CALLS = [
-    [-> { $game_map&.map_id == MGWolfHunt::MAP && $game_switches[MGWolfHunt::SW_DONE] }, {
+    [-> { campo? && $game_switches[MGWolfHunt::SW_DONE] }, {
       campbell: [["Por lo visto Wolf ha caído. Ahora vaya corriendo a la base subterránea de Metal Gear.",
                   "Es una pena. No deberíamos haber abandonado a los kurdos tras la Guerra del Golfo...",
                   "Snake: Escuche. No somos responsables de sus actos. Cada uno decide su destino, al margen de donde haya nacido.",
@@ -297,11 +298,11 @@ module MGPause
                 "Una vez empezó a buscar la muerte, fue el fin.",
                 "Así es como acabará usted, Snake..."]],
       otacon: ["La entrada a la base subterránea de mantenimiento está al norte del Campo de Nieve.", "...Estaré vigilando, Snake..."] }],
-    [-> { $game_map&.map_id == MGWolfHunt::MAP }, {
+    [-> { campo? }, {
       campbell: [["Por lo visto el tiempo empeora por momentos. Utilice los prismáticos.",
                   "Snake, Wolf está escondida en ese Campo de Nieve. Primero tendrá que descubrir dónde está."],
-                 ["Aquí el frío es intenso, Snake. Si no se da prisa, sus raciones se congelarán.",
-                  "Una manera de evitar que las raciones se congelen es mantenerlas cerca de su cuerpo cubriéndolas."],
+                 ["Aquí el frío es intenso, Snake. Las bayas se congelan enseguida.",
+                  "Llévelas pegadas al cuerpo, bien tapadas, y no se le congelarán."],
                  ["Naomi: El tranquilizante que utiliza Wolf es diazepán.",
                   "Naomi: Una droga contra la ansiedad. Tiene un gran efecto en el sistema nervioso central y se usa como droga psicotrópica.",
                   "Snake: ¿Y cómo consigue que paren de temblar las manos?",
@@ -362,7 +363,7 @@ module MGPause
                 "El ascensor 2 está junto a ti, ¿no? Pásate a ese ascensor."],
                ["Si bajas en ese ascensor, llegarás al almacén. La base subterránea de mantenimiento de Metal Gear está justo después del almacén."]],
       miller: MONTA_PERMAFROST }],
-    [-> { $game_map&.map_id == 120 || ($game_map&.map_id == 118 && MGCargo.lift == 2) }, {
+    [-> { [120, 121].include?($game_map&.map_id) || ($game_map&.map_id == 118 && MGCargo.lift == 2) }, {
       campbell: ["Metal Gear está justo abajo, Snake. Siga adelante."],
       otacon: ["Snake: Por aquí hay muchos Pokémon cuervo.",
                "Hace ya tiempo que hay Pokémon cuervo por aquí.",
@@ -375,6 +376,8 @@ module MGPause
   # Tras la tercera terminal PAL (258: Miller era Liquid) y el Hangar de REX (130), hasta abrir la salida tras Liquid (259)
   NO_ANSWER = ["Snake: ...No contesta nadie. Solo ruido."]                  # (Miller, desde que se sabe que era Liquid y Liquid ha caido)
   REX_CALLS = [
+    [-> { [132, 133].include?($game_map&.map_id) && $game_switches[198] }, {    # (final de Otacon: va con Snake en el jeep; MGS1, cd1_radio)
+      otacon: ["¿Para qué estás usando el códec? Estoy aquí."] }],
     [-> { $game_map&.map_id == 133 }, {                                         # la salida, al amanecer (la escena del final)
       campbell: ["Snake: Coronel... ¿Me oye?", "Snake: <fs=21>Nada...</fs>"],
       otacon: ["Snake, ya estáis fuera... Ahora, a salir de esta isla."],
@@ -388,11 +391,13 @@ module MGPause
       nastasha: ["Tienes que salir de esa base cuanto antes, Snake. ¡Corre!"],
       miller: NO_ANSWER }],
     [-> { $game_switches[259] }, {                                              # el hangar, con Liquid vencido y la salida abierta
-      campbell: ["¡El peligro de lanzamiento ha terminado, Snake! Salga del hangar por la compuerta de la derecha."],
+      campbell: NO_ANSWER,                                                   # (ya arrestado: la llamada de los B-2 va antes, en la escena)
       otacon: ["¡La compuerta de salida al túnel está abierta! Corre hacia el aparcamiento para escapar de la base, Snake."],
       nastasha: ["Lo lograste... Metal Gear ha caído. Sal de ahí antes de que pase algo peor."],
       meiling: ["¡No te entretengas ahí dentro, Snake! ¡Sal con vida!"],
       miller: NO_ANSWER }],
+    [-> { $game_map&.map_id == 130 && $game_switches[262] && $game_switches[198] }, {   # (final de Otacon: Snake, solo)
+      otacon: ["¡Snake! La compuerta de la derecha del hangar da al túnel de carga, y el túnel, al aparcamiento. ¡Date prisa!"] }],
     [-> { $game_map&.map_id == 130 && $game_switches[262] }, {                 # (Liquid vencido y el Coronel arrestado; ya abajo, a la salida)
       campbell: NO_ANSWER,
       otacon: ["¡Snake! La compuerta de la derecha del hangar da al túnel de carga, y el túnel, al aparcamiento. ¡Daos prisa!"],
@@ -443,12 +448,15 @@ module MGPause
     nastasha: ["Parece ser que Raven lleva una fuerza tremenda en ese almacén helado.",
                "Si te enfrentas a él de cara te hará picadillo. Mantente cubierto tras los contenedores y atácale desde los flancos o por detrás."],
     otacon: ["La base subterránea de Metal Gear está justo al norte de ese almacén frigorífico, Snake. ¡Ten cuidado con Raven!"],
-    miller: ["Pobrecitos... Los cuervos también son criaturas vivas, y en este almacén helado vigilan cada paso que das."]
+    miller: ["Pobrecitos... Los Pokémon cuervo también son criaturas vivas, y en este almacén helado vigilan cada paso que das."]
   }
   RAVEN_CALLS = [
     [-> { $game_map&.map_id == 122 && !$game_switches[236] && MGRaven.active? }, RAVEN_SIDE.merge(
-      campbell: ["El cañón de su equipo y la fuerza de ese Mamoswine le harán picadillo si le ataca de frente.",
-                 "Muévase entre los contenedores para sorprenderle por los lados o por detrás con su Pokémon eléctrico."])],
+      campbell: ["El cañón Vulcan de Raven y la fuerza de su Mamoswine le harán picadillo si le ataca de frente.",   # (las formas de herirle:
+                 "Use los contenedores: pegado a él, puede golpearle por sorpresa.",                                  #   por el codec, no en las
+                 "Si pega C4 en las cajas, puede detonarlo cuando pase al lado.",                                     #   instrucciones; el autor)
+                 "Un Pokémon eléctrico, o con el Electrizador, puede soltarle una descarga si se le acerca.",
+                 "Y desde el principio de un pasillo, un Pokémon con el Telescopio o con Francotirador puede alcanzarle de lejos."])],
     [-> { $game_map&.map_id == 122 && !$game_switches[236] }, RAVEN_SIDE.merge(
       campbell: ["…Snake, los terroristas ya habrán finalizado los preparativos para el lanzamiento. ¡No pierda tiempo!",
                  "Vulcan Raven es mitad nativo americano y mitad inuit. Le criaron como a un chamán y entrenó en Rusia con las fuerzas especiales Vympel.",
@@ -457,8 +465,8 @@ module MGPause
   MOAT_KEY_CALLS = [
     [-> { $game_switches[254] && !$game_switches[255] }, {
       campbell: [["¡Encuentre la llave PAL! Cayó al canal de desagüe de abajo.",
-                  "Use el Detector de Minas: funciona como detector de metales y la posición de la llave aparecerá cerca del agua."],
-                 ["Snake, saque la llave de ese maldito Raticate. Vigile su ruta por el canal de desagüe del foso y córtale el paso."]],
+                  "Use el detector de minas: funciona como detector de metales y la posición de la llave aparecerá cerca del agua."],
+                 ["Snake, saque la llave de ese maldito Raticate. Vigile su ruta por el canal de desagüe del foso y córtele el paso."]],
       otacon: ["¡Los terroristas han terminado de introducir los códigos!",
                "Ahora solo se puede impedir el lanzamiento encontrando esa llave PAL en el foso de la planta baja y reintroduciendo los códigos."],
       miller: [["Snake, saque la llave de ese maldito Raticate. Vigile su ruta por el canal y atrápelo antes de que se escape."],
@@ -469,7 +477,7 @@ module MGPause
   ]
   LAB_SECRETO_CALLS = [
     [-> { $game_map&.map_id == 123 && $game_switches[245] }, {
-      campbell: ["Así que ArmsTech guardaba allí al Pokémon original del que nació todo aquel experimento genético...",
+      campbell: ["Así que ArmsTech guardaba ahí al Pokémon original del que nació todo aquel experimento genético...",
                  "Con Mew libre, al menos queda una chispa de esperanza. Ahora salga de ahí y céntrese en detener a Metal Gear, Snake."],
       otacon: ["¿Lo liberaste del tanque? ¡Bien hecho, Snake!",
                "Ojalá todos los proyectos secretos de ArmsTech hubieran acabado así en vez de crear armas."],
@@ -605,12 +613,15 @@ module MGPause
                  "Seguramente las tienen guardadas por ahí cerca."],
       otacon: ["¡Has salido! Perdona que no pudiera hacer más... ese guardia me daba pánico.",
                "Tus cosas tienen que estar cerca de la sala donde te torturaron. Busca por allí."] }],
-    [-> { $game_switches[202] && !MGGear.taken? }, {                   # tras la fuga y con el equipo recuperado, de camino a la Torre de Comunicaciones
-      campbell: ["Para llegar a la base subterránea donde está Metal Gear, tendrá que escalar la Torre de Comunicaciones por el lado norte de la cueva."],
+    [-> { $game_switches[202] && !MGGear.taken? && !$game_switches[MGHind::SW_DONE] }, {   # tras la fuga y con el equipo recuperado, de camino a la Torre de Comunicaciones
+      campbell: ["Para llegar a la base subterránea donde está Metal Gear, tendrá que escalar la Torre de comunicaciones por el lado norte de la cueva."],
       miller: ["Ahora que ya ha recuperado sus cosas, debería hacer un repaso de lo que tiene.",
                "Si es lento buscando un objeto en la batalla, podría morir."],
       otacon: ["Baja por el pasadizo subterráneo del norte de la Cueva y llegarás a las Torres de Comunicaciones. Su pasarela te dejará pasar por encima del glaciar."],   # (sin el Ketchup)
-      nastasha: ["Snake, ve rápido a la Torre de Comunicaciones."] }],
+      nastasha: ["Snake, ve rápido a la Torre de comunicaciones."] }],
+    [-> { $game_switches[MGHind::SW_DONE] }, {                         # (tras el Hind, donde no haya otra: a la base de REX; Miller, sus Pokemon de cada zona)
+      campbell: ["Metal Gear está en la base subterránea de mantenimiento, más allá del campo de nieve. Dese prisa, Snake."],
+      otacon: ["La base subterránea de mantenimiento está más allá del campo de nieve, al norte de la Torre B. Ten cuidado, Snake."] }],
     [-> { $game_switches[205] && MGGear.taken? }, {                    # en la celda, tras la segunda tortura (capturas del autor,
       miller: ["No diga nada para burlarse o enfadar a la persona que le tortura. Si la provoca mucho, será mucho peor para usted.",
                "Tiene que reservar sus fuerzas."],
@@ -689,7 +700,7 @@ module MGPause
                "... Nada."],
       nastasha: ["Snake, no puedes ganar sin un Telescopio... ni salvar tampoco a la chica.",
                  "Busca uno. Solo así podrás salvar a Meryl."] }],
-    [-> { $game_switches[172] }, {                                      # tras la muerte de Psycho Mantis (MGS1)
+    [-> { $game_switches[172] && !$game_switches[184] }, {   # (hasta que Wolf hiere a Meryl: despues, lo de cada momento)                                      # tras la muerte de Psycho Mantis (MGS1)
       campbell: ["Parece que Meryl está bien. Gracias, Snake.",
                  "Naomi: ...",
                  "Snake, ya no queda tiempo. Tiene que darse prisa y llegar a la base subterránea.",
@@ -703,7 +714,7 @@ module MGPause
       nastasha: ["Es tan irónico. La gente trabaja como esclavos para pagar armas que nunca deben utilizarse... armas que apuntan a esa misma gente. ¡Una locura!"] }],
     [-> { $game_temp.mg_meryl_codec }, {                                # antes del combate contra Meryl, controlada por Mantis (mantis.rb)
       campbell: ["Snake, Meryl no es ella misma. ¡No le haga daño!",
-                 "Naomi: Es Psycho Mantis, controlando a Meryl... y a sus Pokémon. Ese aura oscura es suya. La melodía es su música de control mental.",
+                 "Naomi: Es Psycho Mantis, controlando a Meryl... y a sus Pokémon. Esa aura oscura es suya. La melodía es su música de control mental.",
                  "No le ponga la mano encima. Debilite a sus Pokémon: sin ellos, Mantis no podrá seguir usándola."],
       miller: ["Está utilizando a Meryl. Usted es un experto en combates Pokémon, ¿no? Deténgala sin hacerle daño, eso es todo."],
       otacon: ["Alguien debe de estar controlando a Meryl. Haga algo por ella, Snake... sálvela.",
@@ -719,11 +730,11 @@ module MGPause
                "En fin, no puede verle únicamente con los ojos, pero debe de haber alguna manera de hacer que se muestre."] }],
     [-> { $game_switches[166] && !$game_switches[168] }, {
       otacon: [["¿Aún no ha encontrado a Meryl?",                         # (dos llamadas: next_call; la segunda, la pista de MGS1)
-                "Snake, el Edificio Almacén de Cabezas Nucleares en el que está tiene un piso superior y dos sótanos.",
+                "Snake, el Almacén de cabezas nucleares en el que está tiene un piso superior y dos sótanos.",
                 "¿Por qué no busca ahí también?"],
                ["Snake: Meryl va disfrazada de soldado Genoma. ¿Cómo la distingo?",
-                "Fíjate en cómo anda. Una mujer no camina igual que un hombre, por mucho uniforme que lleve.",
-                "Y si la sigues hasta algún sitio al que solo vayan mujeres... ahí podrás hablar con ella a solas."]],
+                "Fíjese en cómo anda. Una mujer no camina igual que un hombre, por mucho uniforme que lleve.",
+                "Y si la sigue hasta algún sitio al que solo vayan mujeres... ahí podrá hablar con ella a solas."]],
       campbell: ["Bien, parece ser que de momento ha rescatado a Emmerich.",
                  "Snake: Sí. Con ese camuflaje óptico, podrá esconderse y ponerse a salvo.",
                  "Snake: Gray Fox... No puedo creerlo... Pero el problema real es su sobrina.",
@@ -750,7 +761,7 @@ module MGPause
                      "Quizás fuese mejor que los ingenieros dejásemos de hacer cosas... no sé qué pensar.",
                      "Snake: .........."] }],
     # con Meryl ya contigo (te sigue, tras el aseo del B1)
-    [-> { $game_switches[168] }, {
+    [-> { $game_switches[168] && !$game_switches[184] }, {   # (hasta que Wolf hiere a Meryl)
       campbell: ["Snake: Coronel, su sobrina está bien.",
                  "¡Gracias al cielo!",
                  "Snake: No podemos relajarnos... aún.",
@@ -839,7 +850,7 @@ module MGPause
     106 => ["Las antenas de la Torre B atraen a Magnemite, Voltorb y Elekid como un imán.",
             "Y si ve algún aparato chisporroteando más de la cuenta, cuidado: a veces se cuela algún Rotom buscando corriente."],
     108 => ["Ahí abajo no entra ni un rayo de luz: Golbat, Sneasel y algún Absol aprovechan la oscuridad para cazar.",
-            "Encienda las gafas de visión nocturna o lleve un Pokémon que aguante bien los golpes de tipo Siniestro."],
+            "Póngase las gafas de visión nocturna o lleve un Pokémon que aguante bien los golpes de tipo Siniestro."],
     110 => ["Ese campo nevado es pura tundra: los Bergmite parecen témpanos y los Piloswine solo se guían por el olfato bajo la ventisca.",
             "Cuidado con los Snom y los Rockruff entre la hierba alta; de noche hasta algún Lycanroc ronda la zona."],
     115 => ["Junto a la lava del alto horno viven Carkol, Slugma, Torkoal y algún Numel acostumbrado al calor.",
@@ -865,13 +876,13 @@ module MGPause
     when 82, 83, 87 then _INTL("En los conductos viven Pokémon salvajes; no se confíe. Y escuche a los guardias antes de bajar: sabrá qué Pokémon le esperan.")
     when 86 then _INTL("En el sótano llevan Pokémon de tipo Roca, Lucha, Eléctrico y Acero. Uno de tipo Tierra pone en apuros a casi todos.")
     when 98, 99 then _INTL("Con los lobos y guardias de esa zona abundan el tipo Siniestro y Roca. Un Pokémon de tipo Lucha le abrirá camino rápido.")
-    when 101..109 then _INTL("En las torres y el tejado mandan el Acero, el Eléctrico y el Volador. Lleve algo eléctrico o roca para no quedarse vendido.")
+    when 101..109 then _INTL("En las torres y el tejado mandan el Acero, el Eléctrico y el Volador. Lleve un Pokémon de tipo Eléctrico o Roca para no quedarse vendido.")
     when 110..114, 134, 135 then _INTL("En el campo nevado el Hielo y la ventisca castigan duro. Lleve curativos y un Pokémon de Fuego o Acero en cabeza.")
     when 115..121 then _INTL("Entre el horno y el montacargas dominan Fuego, Roca, Acero y Volador: Agua y Eléctrico son oro puro aquí.")
     when 122 then _INTL("En el almacén helado Raven confía en el Hielo y sus Pokémon cuervo: Fuego, Lucha y Roca golpean justo donde más duele.")
     when 123 then _INTL("En ese laboratorio antiguo todos los clones son de tipo Normal o Psíquico. Tenga cuidado con lo que copien.")
     when 124..128 then _INTL("Entre el pasaje y la base abundan Veneno y Acero, además de las patrullas de élite. Tierra y Fuego cubren casi todo.")
-    when 130 then _INTL("Metal Gear REX es pura coraza de Acero y descarga Eléctrica: Agua, Fuego y Tierra serán sus mejores armas en ese triple combate.")
+    when 130 then _INTL("Metal Gear REX es pura coraza de tipo Acero con descargas de tipo Eléctrico: Agua, Fuego y Tierra serán sus mejores armas en ese triple combate.")
     else _INTL("Conozca los tipos de sus Pokémon, Snake. Un mal emparejamiento le puede costar la misión.")
     end
   end
@@ -946,7 +957,7 @@ module MGPause
               "Úsalo en el momento justo si quieres que piensen que estás inconsciente."],
     WOLFSCARF: ["El pañuelo de Wolf... Aún conserva su olor. Los lobos de su manada lo reconocen al instante.",
                 "Si te lo pones desde el equipo, puede que los Mightyena y los lobos de la cueva no te ataquen."],
-    TIMEBOMB: ["¡Es un temporizador C4! Deshazte de ese paquete antes de que llegue a cero o te explotará encima."],
+    TIMEBOMB: ["¡Es una bomba con temporizador! Deshazte de ese paquete antes de que llegue a cero o te explotará encima."],
     PALKEY: ["Esa es la llave de anulación del sistema PAL. Sus clavijas están hechas de una aleación maleable de memoria.",
              "Cambia de forma con la temperatura: ambiente, fría o caliente. Cada terminal de la Sala de Control pide una distinta."]
   }
@@ -1034,7 +1045,7 @@ module MGPause
     when 77 then _INTL("Las cámaras de la fachada son inalámbricas: mandan la imagen a una sala de seguridad. Una granada chaff las deja ciegas un rato... y tu radar también, ojo.")
     when 110..114, 134, 135 then _INTL("En el campo nevado los prismáticos y las gafas térmicas marcan la diferencia entre ver al tirador o caer en su mira.")
     when 115..121 then _INTL("Si hay cámaras o puertas electrónicas por el camino, una granada chaff sigue siendo tu mejor seguro.")
-    when 124..128 then _INTL("El detector de minas sirve también para objetos metálicos como la llave si se cae, y la máscara de gas evita respirar toxinas.")
+    when 124..128 then _INTL("En esas aguas viven Pokémon de tipo Veneno: lleva Antídotos, y la máscara de gas para no respirar sus toxinas.")
     when 130 then _INTL("Con Metal Gear frente a ti, solo tus mejores Pokémon y las curaciones de la mochila podrán resistir su potencia.")
     else _INTL("Cada objeto tiene su momento, Snake. Una granada aturdidora a tiempo vale más que diez combates.")
     end
@@ -1123,7 +1134,7 @@ module MGPause
       return _INTL("Siga adelante, Snake. Manténgase fuera de la vista de los guardias.") if $game_switches[SW_OCELOT]
       _INTL("Baker tiene que estar en este sótano. Esos muros recién tapados con cemento son sospechosos: quizá con C4 pueda abrirse paso.")
     when 91 then _INTL("Cruce el Cañón hasta el almacén de cabezas nucleares, al norte. El Dr. Emmerich debe de estar preso allí. Cuidado con los Voltorb enterrados en la nieve.")
-    when 98 then _INTL("Los Mightyena ven y huelen mejor que usted a oscuras: use las gafas de visión nocturna. Cruce la cueva; al otro lado, un pasadizo lleva a la Torre de Comunicaciones.")
+    when 98 then _INTL("Los Mightyena ven y huelen mejor que usted a oscuras: use las gafas de visión nocturna. Cruce la cueva; al otro lado, un pasadizo lleva a la Torre de comunicaciones.")
     when 99 then _INTL("Cruce el pasillo subterráneo hacia el norte para llegar a las Torres de Comunicaciones.")
     when 100 then _INTL("Recupere su equipo en la sala de tortura antes de salir hacia las Torres de Comunicaciones.")
     when 101..109 then _INTL("Suba por las Torres de Comunicaciones y cruce al Campo de Nieve al norte de la Torre B.")
@@ -1456,7 +1467,10 @@ MenuHandlers.add(:pause_menu, :otacon, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     b = ($PokemonGlobal.mg_bags ||= {}); n = b[:otacon_talks]
-    if (l = MGPause.story_lines(:otacon)) then MGPause.say_lines(:otacon, l); MGCtrlGas.called if MGCtrlGas.on?
+    l = MGPause.story_lines(:otacon)
+    rep = l && $game_switches[202] && l == b[:otacon_last]                # (si ya le habia dicho eso, tras la fuga: una charla suya)
+    if l && (!rep || (n && n >= OTACON_TALKS.size))
+      b[:otacon_last] = l; MGPause.say_lines(:otacon, l); MGCtrlGas.called if MGCtrlGas.on?
     elsif n && n < OTACON_TALKS.size
       b[:otacon_talks] = n + 1
       MGPause.say_lines(:otacon, OTACON_TALKS[n].map { |t| _INTL(t) })
@@ -1595,7 +1609,7 @@ module MGFulton
      "Campbell: Oficialmente, no sé nada de esto. Pero le hemos dejado activado el sistema de recuperación Fulton: un globo le iza desde el suelo y un avión le recoge en el aire.",
      "Campbell: Llámeme y elija «Pedir recogida»: le dejaremos en la costa de Akun o en cualquier zona de Shadow Moses por la que ya haya pasado. Aún quedan Pokémon salvajes y rincones sin explorar.",
      "Snake: ¿Un globo? Espero que aguante mi peso...",
-     "Campbell: Aguanta hasta un tanque, Snake. Suerte."].each { |l| pbMessage(_INTL(l)) }
+     "Campbell: Aguanta hasta a un Snorlax, Snake. Suerte."].each { |l| pbMessage(_INTL(l)) }
     (if $game_switches[198]                                              # (y Otacon, en su laboratorio: tools/lab_events.rb, el posjuego;
        ["Campbell: Por cierto, el Dr. Emmerich ha vuelto a su laboratorio, en el B2 del almacén, a por sus cosas. Quiere hablar con usted."]   #   y se mete
      else                                                                                                                                     #   en la llamada)

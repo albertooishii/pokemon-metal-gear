@@ -142,7 +142,7 @@ module MGGear
     $player.party = all.first(Settings::MAX_PARTY_SIZE)
     all.drop(Settings::MAX_PARTY_SIZE).each do |pk|                    # (sin sitio en el equipo: a la caja, con su aviso)
       box = $PokemonStorage.pbStoreCaught(pk)
-      pbMessage(_INTL("{1} ha sido enviado a la caja \"{2}\".", pk.name, $PokemonStorage[box].name)) if box >= 0
+      pbMessage(_INTL("{1} ha sido enviado a la Caja \"{2}\".", pk.name, $PokemonStorage[box].name)) if box >= 0
     end
     $PokemonGlobal.mg_gear = nil
     MGReady.sweep

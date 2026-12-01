@@ -139,7 +139,7 @@ module MGIncubator
       return use_daycare(@index - 6) if @index >= 6
       egg = MGIncubator.eggs[@index]
       if egg
-        return if !pbConfirmMessage(_INTL("¿Quieres sacar este Huevo de la Incubadora?"))
+        return if !pbConfirmMessage(_INTL("¿Quieres sacar este Huevo de la cápsula?"))
         MGIncubator.eggs[@index] = nil; MGIncubator.take(egg)
         return
       end

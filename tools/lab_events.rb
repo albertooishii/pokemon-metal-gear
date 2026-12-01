@@ -74,7 +74,7 @@ def lab_otacon_vr(ev)
         say "Otacon: ¡Eh! Alguien tenía que hacer algo útil... Cuando quieras, pruébalo, Snake."
         instance_exec(&camo)
       })
-      say "Otacon: Para entrar, túmbate en la camilla de ahí, la del casco. Yo me encargo del resto."
+      say "Otacon: Para entrar, túmbate en la camilla de ahí, la de las gafas. Yo me encargo del resto."
       self_switch "A", true
     }, proc { script "$game_map.events[#{LAB_OTA_VR}].turn_toward_player"; say "Otacon: Cuando quieras, túmbate en la camilla, Snake. El simulador está listo." })
   })])

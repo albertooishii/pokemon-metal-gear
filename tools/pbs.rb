@@ -1496,7 +1496,7 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   FieldUse = Direct
   Flags = KeyItem
-  Description = La caja de cartón de las casetas del campo nevado. Metido en ella en el camión, te lleva hasta allí. Úsala otra vez para salir.
+  Description = La caja de cartón de las casetas del campo nevado. Si te metes en ella en el camión, te llevan hasta allí. Úsala otra vez para salir.
   #-------------------------------
   [CHAFFGRENADE]
   Name = Granada chaff
@@ -1539,7 +1539,7 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   FieldUse = Direct
   Flags = KeyItem
-  Description = Jeringa de primeros auxilios: cura a todo el equipo. Se rellena en las carpas médicas.
+  Description = Jeringa de primeros auxilios: cura a todo el equipo. Se rellena descansando en un catre.
   #-------------------------------
   [C4]
   Name = C4
@@ -1547,7 +1547,7 @@ wr("items.txt", add(items, <<~T))
   Pocket = 8
   Price = 0
   Flags = KeyItem
-  Description = Explosivo plástico. Vuela las paredes tapadas con cemento: ponte delante de la pared y pulsa el botón A.
+  Description = Explosivo plástico. Vuela las paredes tapadas con cemento y el hielo de las puertas: ponte delante y pulsa el botón A.
   #-------------------------------
   [OPTICALDISC]
   Name = Disco óptico
@@ -1572,7 +1572,7 @@ wr("items.txt", add(items, <<~T))
   Pocket = 8
   Price = 0
   Flags = KeyItem
-  Description = Al llevarlo, los Voltorb enterrados se muestran en la pantalla del radar.
+  Description = Al llevarlo, los Voltorb y Electrode enterrados se muestran en la pantalla del radar.
   #-------------------------------
   [NIGHTVISIONGOGGLES]
   Name = Gafas de visión nocturna
@@ -1626,7 +1626,7 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   FieldUse = Direct
   Flags = KeyItem
-  Description = Una bomba con temporizador escondida entre tu equipo. Úsala para lanzarla lejos antes de que estalle.
+  Description = Una bomba con temporizador escondida entre tus cosas. Úsala para lanzarla lejos antes de que estalle.
   #-------------------------------
   [CLIMBROPE]
   Name = Cuerda de escalada
@@ -1811,7 +1811,7 @@ File.binwrite("#{P}/pokemon_mg.txt", <<~T.gsub(/\r?\n/, "\r\n"))
   Color = Gray
   Shape = Bipedal
   Category = Andador nuclear
-  Pokedex = El arma definitiva de ArmsTech: un andador blindado que dispara cabezas nucleares con su cañón de raíles. Ningún Pokémon puede pararlo.
+  Pokedex = El arma definitiva de ArmsTech: un andador blindado que dispara cabezas nucleares con su Railgun. Lo diseñaron para que ningún Pokémon pudiera pararlo.
   Generation = 9
   Flags = MGNoDex
 T

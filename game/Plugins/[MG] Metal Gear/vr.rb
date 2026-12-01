@@ -18,6 +18,7 @@ module MGVR
   HARD_LEVEL = 100
   LEAGUE = 5                                                            # (combates por liga)
   LEAGUES = ["Kanto y Johto", "Hoenn y Sinnoh", "Teselia", "Los maestros"]
+  def self.turns_s(t) = t == 1 ? _INTL("1 turno") : _INTL("{1} turnos", t)
   LOBBY, ROOM = 150, 151                                                # (tools/vr.rb)
   ARRIVE, BACK = [15, 15], [15, 7]                                      # (recepcion: la plataforma de conexion; la de la sala, abajo)
   MARK, RIVAL = [12, 16], 2                                             # (sala: la marca de Snake; el evento del rival, en su plataforma)
@@ -82,7 +83,7 @@ module MGVR
   # y se levanta delante de ella
   LAB, BED, OTACON_EV, BED_EV = 96, [16, 4], 40, 46                     # (la camilla, de 2x3: su casilla de arriba a la izquierda; su evento)
   def bed
-    return pbMessage(_INTL("Una camilla con un casco de realidad virtual. Mejor hablar antes con Otacon.")) if !$game_self_switches[[LAB, OTACON_EV, "A"]]
+    return pbMessage(_INTL("Una camilla con unas gafas de realidad virtual. Mejor hablar antes con Otacon.")) if !$game_self_switches[[LAB, OTACON_EV, "A"]]
     return if !pbConfirmMessage(_INTL("¿Te tumbas en la camilla y entras en el simulador?"))
     state[:open] = false
     lie_down(hop: true)                                                 # (de un salto, como al subir al trineo: el autor)
@@ -184,7 +185,7 @@ module MGVR
         return pbMessage(_INTL("Otacon: Necesitas al menos un Pokémon, Snake.")) if team.empty?
         state[:hard] = c == :hard_go
         state[:open] = true; pbSEPlay("Anim/PRSFX- Teleport", 60) rescue nil
-        return pbMessage(_INTL("Otacon: He encendido la plataforma a la sala. ¡Suerte, Snake!"))
+        return pbMessage(_INTL("Otacon: He encendido la plataforma que lleva a la sala. ¡Suerte, Snake!"))
       when :other
         ls = open_leagues
         c = pbMessage(_INTL("Otacon: ¿Qué liga?"), ls.map { |l| _INTL("Liga {1}: {2}", l + 1, LEAGUES[l]) } + [_INTL("Nada")], ls.length + 1)
@@ -286,7 +287,7 @@ module MGVR
   def league_won(l)
     first = !state[:won].include?(l)
     state[:won] |= [l]; state[:floor] = l + 1 < floors.length / LEAGUE ? (l + 1) * LEAGUE : 0
-    pbMessage(_INTL("Otacon: ¡Lo has conseguido, Snake! Has ganado la liga de {1}.", LEAGUES[l]))
+    pbMessage(_INTL("Otacon: ¡Lo has conseguido, Snake! Has ganado la Liga {1}: {2}.", l + 1, LEAGUES[l]))
     pbMessage(_INTL("Otacon: Tu equipo entra en el Salón de la Fama del simulador."))
     pbHallOfFameEntry
     MGGuarida.reward
@@ -384,7 +385,7 @@ module MGVR
     new_best = best.nil? || score(turns, fainted) < score(*best)
     marks[floors[i][0]] = [turns, fainted] if new_best
     what = @hard ? _INTL("VR DIFÍCIL {1} superada", format("%02d", i + 1)) : _INTL("Combate {1} de la liga {2} superado", (i % LEAGUE) + 1, league(i) + 1)
-    pbMessage(_INTL("{1}: {2} turnos, {3}. Rango {4}.{5}", what, turns, fallen(fainted), rank(turns, fainted), new_best ? _INTL(" ¡Nueva marca!") : ""))
+    pbMessage(_INTL("{1}: {2}, {3}. Rango {4}.{5}", what, turns_s(turns), fallen(fainted), rank(turns, fainted), new_best ? _INTL(" ¡Nueva marca!") : ""))
     MGTags.earn(tags(i)); pbSEPlay("MGS item equip")
     pbMessage(tags(i) == 1 ? _INTL("Has conseguido 1 placa. Placas: {1}.", MGTags.count) : _INTL("Has conseguido {1} placas. Placas: {2}.", tags(i), MGTags.count))
   end
@@ -428,14 +429,14 @@ module MGVR
     lines = floors.each_index.map do |i|
       b = state[:best][floors[i][0]]
       n = _INTL("{1}-{2}", league(i) + 1, (i % LEAGUE) + 1)
-      b ? _INTL("{1}: {2} turnos, {3} (rango {4})", n, b[0], fallen(b[1]), rank(*b)) : _INTL("{1}: ---", n)
+      b ? _INTL("{1}: {2}, {3} (rango {4})", n, turns_s(b[0]), fallen(b[1]), rank(*b)) : _INTL("{1}: ---", n)
     end
     lines.each_slice(LEAGUE) { |s| pbMessage(s.join("\n")) }
     pbMessage(_INTL("Todas las ligas, superadas.")) if state[:cleared]
     return if state[:hbest].empty?
     lines = floors.each_index.map do |i|
       b = state[:hbest][floors[i][0]]
-      b ? _INTL("Difícil {1}: {2} turnos, {3} (rango {4})", format("%02d", i + 1), b[0], fallen(b[1]), rank(*b)) : _INTL("Difícil {1}: ---", format("%02d", i + 1))
+      b ? _INTL("Difícil {1}: {2}, {3} (rango {4})", format("%02d", i + 1), turns_s(b[0]), fallen(b[1]), rank(*b)) : _INTL("Difícil {1}: ---", format("%02d", i + 1))
     end
     lines.each_slice(LEAGUE) { |s| pbMessage(s.join("\n")) }
     pbMessage(_INTL("Vuelta difícil, superada.")) if state[:hard_cleared]

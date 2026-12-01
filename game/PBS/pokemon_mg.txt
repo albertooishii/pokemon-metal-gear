@@ -64,6 +64,6 @@ Weight = 999.9
 Color = Gray
 Shape = Bipedal
 Category = Andador nuclear
-Pokedex = El arma definitiva de ArmsTech: un andador blindado que dispara cabezas nucleares con su cañón de raíles. Ningún Pokémon puede pararlo.
+Pokedex = El arma definitiva de ArmsTech: un andador blindado que dispara cabezas nucleares con su Railgun. Lo diseñaron para que ningún Pokémon pudiera pararlo.
 Generation = 9
 Flags = MGNoDex

@@ -255,21 +255,21 @@ module MGMantis
   # su lectura de mente (MGS1: rompe la cuarta pared leyendo la tarjeta de memoria; aqui, la partida): las frases del guion espanol,
   # con los datos de verdad
   def mind_read
-    lines = [_INTL("Mantis: Eres un hombre muy metódico... De los que siempre comprueba las ruedas antes de irse. Eres un guerrero habilidoso, y bueno para esta misión de infiltración... Tienes mucho cuidado con las trampas."),
+    lines = [_INTL("Mantis: Eres un hombre muy metódico... De los que siempre comprueban las ruedas antes de irse. Eres un guerrero habilidoso, y bueno para esta misión de infiltración... Tienes mucho cuidado con las trampas."),
              _INTL("Mantis: ¿Sigues sin creerme? Ahora leeré en tu alma con más intensidad.")]
     saves = ($stats.save_count rescue 0)
     lines << (saves < 10 ? _INTL("Mantis: Umm. No has guardado la partida a menudo. Eres un poco irresponsable.") :
                            _INTL("Mantis: Umm. Has guardado la partida {1} veces. O eres muy cauto, o bien eres un cobarde...", saves))
     h = (($stats.play_time rescue 0) / 3600).to_i
-    lines << _INTL("Mantis: Llevas {1} horas en Shadow Moses... y aún no sabes a qué te enfrentas.", h) if h > 0
+    lines << (h == 1 ? _INTL("Mantis: Llevas una hora en Shadow Moses... y aún no sabes a qué te enfrentas.") : _INTL("Mantis: Llevas {1} horas en Shadow Moses... y aún no sabes a qué te enfrentas.", h)) if h > 0
     boxed = 0; ($PokemonStorage.maxBoxes rescue 0).times { |b| boxed += $PokemonStorage[b].nitems rescue 0 }
     lines << (boxed == 0 ? _INTL("Mantis: Umm... tu caja de Pokémon está vacía. Tu memoria está totalmente limpia.") :
                            _INTL("Mantis: Veo {1} Pokémon encerrados en tu caja... esperando a que vuelvas a por ellos.", boxed))
     lead = $player.first_able_pokemon
     lines << _INTL("Mantis: Tu {1} confía ciegamente en ti. También puedo leer su mente.", lead.name) if lead
     if MGRumble.available?                                             # (lo del mando en el suelo, solo con un mando que vibre: MGS1)
-      lines << _INTL("Mantis: ¿Sigues sin creerme aún? Te demostraré mis poderes psicokinéticos. Pon tu controlador en el suelo. Ponlo lo más plano que puedas... eso es.")
-      lines << _INTL("Mantis: Ahora moveré el controlador solo con el poder de mi voluntad.")
+      lines << _INTL("Mantis: ¿Sigues sin creerme aún? Te demostraré mis poderes psicoquinéticos. Pon tu mando en el suelo. Ponlo lo más plano que puedas... eso es.")
+      lines << _INTL("Mantis: Ahora moveré el mando solo con el poder de mi voluntad.")
     end
     lines
   end

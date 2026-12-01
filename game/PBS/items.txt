@@ -6755,7 +6755,7 @@ Pocket = 8
 Price = 0
 FieldUse = Direct
 Flags = KeyItem
-Description = La caja de cartón de las casetas del campo nevado. Metido en ella en el camión, te lleva hasta allí. Úsala otra vez para salir.
+Description = La caja de cartón de las casetas del campo nevado. Si te metes en ella en el camión, te llevan hasta allí. Úsala otra vez para salir.
 #-------------------------------
 [CHAFFGRENADE]
 Name = Granada chaff
@@ -6798,7 +6798,7 @@ Pocket = 8
 Price = 0
 FieldUse = Direct
 Flags = KeyItem
-Description = Jeringa de primeros auxilios: cura a todo el equipo. Se rellena en las carpas médicas.
+Description = Jeringa de primeros auxilios: cura a todo el equipo. Se rellena descansando en un catre.
 #-------------------------------
 [C4]
 Name = C4
@@ -6806,7 +6806,7 @@ NamePlural = C4
 Pocket = 8
 Price = 0
 Flags = KeyItem
-Description = Explosivo plástico. Vuela las paredes tapadas con cemento: ponte delante de la pared y pulsa el botón A.
+Description = Explosivo plástico. Vuela las paredes tapadas con cemento y el hielo de las puertas: ponte delante y pulsa el botón A.
 #-------------------------------
 [OPTICALDISC]
 Name = Disco óptico
@@ -6831,7 +6831,7 @@ NamePlural = Detectores de minas
 Pocket = 8
 Price = 0
 Flags = KeyItem
-Description = Al llevarlo, los Voltorb enterrados se muestran en la pantalla del radar.
+Description = Al llevarlo, los Voltorb y Electrode enterrados se muestran en la pantalla del radar.
 #-------------------------------
 [NIGHTVISIONGOGGLES]
 Name = Gafas de visión nocturna
@@ -6885,7 +6885,7 @@ Pocket = 8
 Price = 0
 FieldUse = Direct
 Flags = KeyItem
-Description = Una bomba con temporizador escondida entre tu equipo. Úsala para lanzarla lejos antes de que estalle.
+Description = Una bomba con temporizador escondida entre tus cosas. Úsala para lanzarla lejos antes de que estalle.
 #-------------------------------
 [CLIMBROPE]
 Name = Cuerda de escalada
