@@ -47,7 +47,8 @@ SHORE = [(0, MX - 1, 15), (MX, MX, 17), (MX + 1, MX + 1, 20), (MX + 2, MX + 2, 2
 def shore(x): return next(r for a, b, r in SHORE if a <= x <= b)
 POOL_BLOBS = [(51.0, 25.9, 22, 13), (54.5, 24.6, 22, 12)]  # las pozas de marea (centro en casillas; radios en px)
 GRASS = cells(9, 17, 14, 19) | cells(23, 16, 27, 18) | cells(51, 15, 56, 17) | cells(52, 18, 55, 19)   # hierba de playa (salvajes)
-TENTS = [((35, 16, 5, 4), (37, 19)), ((42, 16, 5, 4), (44, 19))]                # tiendas de la unidad (x, y, ancho, alto; la entrada)
+TENTS = [((35, 16, 5, 4), (37, 19))]                                            # tienda de la unidad (x, y, ancho, alto; la entrada); en el sitio
+#                                                                                   de la segunda, el vater de Johnny (el autor)
 HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
 WRECK = (8, 23)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
 CAVE = (60, 63)                                                                 # la boca de la cueva marina (columnas), en la cara de abajo, donde
@@ -58,8 +59,10 @@ PEBBLES = [(44, 27), (56, 21), (15, 17), (33, 15), (49, 15), (12, 15), (20, 16)]
 LOGS = [(47, 27, 2)]                                                            # troncos que ha traido el mar (x, y, largo)
 CRATES = [(31, 17, 2, 2), (48, 18, 1, 1)]                                        # cajas de la unidad (x, y, columnas, de alto)
 DRUMS = [(49, 21), (50, 21), (49, 22)]                                           # bidones de combustible, junto al helicoptero
+JOHNNY_WC = (43, 18)                                                              # el vater de Johnny: dos de ancho (43-44), su tarima en la
+#                                                                                   fila 18 (el dibujo, un evento: tools/caseta_johnny.py)
 PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (LANDING[0], TIER2), "ledge_item": (9, 11), "wreck_item": (20, 20),
-       "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)]}
+       "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)], "johnny_wc": JOHNNY_WC}
 
 F = Floor(W, H); R, C = F.R, F.C
 AW, AH = F.AW, F.AH
@@ -148,6 +151,9 @@ for (tx, ty, tw, th), door in TENTS:
     ground_shadow([(tx * A + 2, (ty + th) * A - 4, (tx + tw) * A - 2, (ty + th) * A + 5)])
     med_tent(R, lambda x0, y0, x1, y1, c, w=1: F.d.line((x0, y0, x1, y1), fill=C(c), width=w), (tx, ty, tw, th), door, snow=False, cross=False)
     F.blocked |= cells(tx, ty, tx + tw - 1, ty + th - 1); F.high |= cells(tx, ty - 1, tx + tw - 1, ty - 1)
+jx, jy = JOHNNY_WC                                                                # el vater de Johnny: su sombra en la arena y su sitio (lo que sube
+ground_shadow([(jx * A - 3, (jy + 1) * A - 5, (jx + 2) * A + 5, (jy + 1) * A + 5)])    #   por encima, el tejado, se pisa por detras: el evento lo tapa)
+F.blocked |= cells(jx, jy - 1, jx + 1, jy)
 
 # rocas del kit (Outdoor_winter: la roca de montana y la pequena, como en el Canon), en el basalto de la cara
 BIG, SMALL = kit_sprite((128, 6300, 192, 6368), BASALT), kit_sprite((128, 6368, 160, 6400), BASALT)
@@ -222,6 +228,7 @@ while todo:
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 for k, v in PTS.items():
     if k == "cave": continue                                                    # (a la repisa de la cueva, solo surfeando)
+    if k == "johnny_wc": v = [(x, v[1] + 1) for x in (v[0], v[0] + 1)]          # (a Johnny se le habla desde delante de su caseta)
     for c in (v if isinstance(v, list) else [v]): assert tuple(c) in seen, f"no se llega a {k} {c}"
 SHELF = {(x, TIER2 + j) for x in range(LANDING[0], LANDING[1] + 1) for j in range(SH)}
 assert SHELF <= WALK and not SHELF & seen and all((x, TIER2 + SH) in SEA for x, _ in SHELF), "la repisa: sobre el mar, sin llegar andando"

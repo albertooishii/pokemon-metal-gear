@@ -22,6 +22,11 @@ def costa_events
     ev[3 + i] = event(3 + i, "Al bosque", *edge_safe(x, y, cs), [page(trigger: 1, list: cmds { transfer 138, fx, fy - 1, 8 })])
   end
   ev.merge!(unit_soldiers(137, COSTA_PTS["soldiers"], COSTA_PTS["arrive"]))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
+  # el vater portatil de Johnny (el autor): su caseta de cana con el sentado dentro (tools/caseta_johnny.py), y su tienda de placas
+  # (MGTags.shop, tienda.rb); se le habla desde delante de las dos casillas (la de la derecha, sin dibujo, abre lo mismo)
+  jx, jy = COSTA_PTS["johnny_wc"]
+  ev[20] = event(20, "Johnny offset(16,2)", jx, jy, [page(graphic: "caseta_johnny", dir: 2, dir_fix: true, list: cmds { script "MGTags.shop" })])
+  ev[21] = event(21, "Johnny", jx + 1, jy, [page(graphic: "door_block", dir: 2, list: cmds { script "MGTags.shop" })])
   ev
 end
 
