@@ -155,10 +155,13 @@ covered = {(x + i, y + j) for x, y in TREES for i in (0, 1) for j in (0, 1)}
 margin = lambda x, y: x < MX or x >= W - MX or y < MY or y >= H - MY
 GAPS = {(x, y) for x in range(W) for y in range(H) if (x, y) not in covered and (x, y) not in busy}
 F.blocked |= {c for c in GAPS if margin(*c)}
+_pre = np.asarray(F.obj)[..., 3].copy()
 trees(F, TREES, rng(2000), muted=True)
-for c in OPEN:                                                                  # (las copas que caen sobre lo que se pisa tapan a quien pasa)
+_crowns = np.asarray(F.obj)[..., 3] > _pre                                      # (solo lo que han pintado los arboles: no las orillas de las termas)
+for c in OPEN | (GAPS - F.blocked):                                             # (las copas que caen sobre lo que se pisa tapan a quien pasa,
+#                                                                                   tambien en los huecos entre los arboles; las orillas, no: el autor)
     x, y = c
-    if 0 <= x < W and 0 <= y < H and np.asarray(F.obj)[y * A:(y + 1) * A, x * A:(x + 1) * A, 3].any(): F.high.add(c)
+    if 0 <= x < W and 0 <= y < H and _crowns[y * A:(y + 1) * A, x * A:(x + 1) * A].any(): F.high.add(c)
 
 # =============================== LAS RUINAS ===============================
 # un santuario antiguo en ruinas (Gemini, work/gemini/ruinas/6.png, la C que eligio el autor; sus pixeles, con grid_sample, y apagado como el
