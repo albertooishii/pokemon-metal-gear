@@ -72,7 +72,20 @@ module MGTags
     pbMessage(tag_line(name_of(ev)))
   end
 
-  def shop
+  def shop                                                              # la de Johnny: en la historia, solo placas; acabado el juego (264),
+    return tag_shop if !$game_switches[264]                             #   tambien con dinero (MART)
+    loop do
+      c = pbMessage(_INTL("Johnny: Ugh... ¿No se puede ni ir al baño tranquilo? Bueno, ahora acepto de todo: placas o dinero."),
+                    [_INTL("Con placas"), _INTL("Con dinero"), _INTL("Nada")], 3)
+      case c
+      when 0 then tag_shop
+      when 1 then pbPokemonMart(MART.dup, _INTL("Johnny: Lo que ha sobrado por la base. No preguntes cómo lo he conseguido."))
+      else return
+      end
+    end
+  end
+
+  def tag_shop
     pbMessage(_INTL("Johnny: Ugh... Mi estómago... ¿Eh? ¿Placas? Si me traes placas, te cambio cosas. Aún me queda algo de material..."))
     loop do
       have = ->(k) { GameData::Item.get(k).is_important? && $bag.has?(k) }   # (las MT que ya tiene, no)
@@ -141,6 +154,10 @@ end
 # de Dia de Pago. En el posjuego, dinero, como en Pokemon (el autor): los soldados de la unidad y su General en la isla Akun y los rivales
 # de las VR Missions (menos en la vuelta dificil, noMoney); se gasta en la tienda de Otacon (MGVR::MART)
 module MGTags
+  # la tienda normal del posjuego (el autor): lo de una tienda Pokemon, con ese dinero; en el mostrador de Otacon (vr.rb) y, con el juego
+  # acabado, en todos los Johnny, junto a su tienda de placas (shop). En la historia no hay: solo lo que se encuentra
+  MART = %i[POKEBALL GREATBALL ULTRABALL POTION SUPERPOTION HYPERPOTION MAXPOTION FULLRESTORE REVIVE
+            ANTIDOTE PARALYZEHEAL AWAKENING BURNHEAL ICEHEAL FULLHEAL REPEL SUPERREPEL MAXREPEL]
   def self.paying?(type) = %i[UNIDAD JEFEUNIDAD].include?(type) || type.to_s.start_with?("VR_")
 end
 class Battle
