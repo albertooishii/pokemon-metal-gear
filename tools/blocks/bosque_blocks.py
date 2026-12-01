@@ -144,7 +144,9 @@ F.grass = tall_grass(GRASS, "referencias/essentials_bw/repo/Graphics/Tilesets/Ou
 # todo lo que no es claro, agua, acantilado ni ruinas: arboles en filas de 2 en 2, como en B/N (cada fila tapa el pie de la de detras); delante
 # de la cara del acantilado, solo en los lados (en lo que se juega, se ve la roca, con su paso al pie)
 OPEN = Z1 | Z2 | Z3 | CLEARING | SPRINGS | NOOK | RZ | SHRINE_Z | PATHS | GROVE | cells(*BRIDGE_EW)
-busy = (OPEN | WATER | {(x + i, y + j) for x, y in ROCKS for i in (-1, 0, 1) for j in (-1, 0, 1, 2)}   # (ni sobre ni delante de las rocas de las termas)
+busy = (OPEN | WATER | cells(EX0 - 2, EY0 - 1, EX0 - 1, EY1 + 2) | cells(EX1 + 1, EY0 - 1, EX1 + 2, EY1 + 2)   # (sin arboles pegados a las salidas
+        #                                                                         del puente del arroyo: sus copas las tapaban; el autor)
+        | {(x + i, y + j) for x, y in ROCKS for i in (-1, 0, 1) for j in (-1, 0, 1, 2)}   # (ni sobre ni delante de las rocas de las termas)
         | cells(FALL[0] - 1, TOP - 4, FALL[1] + 1, TOP) | cells(CAVE, TOP - 4, CAVE + 3, TOP) | cells(MX, TOP - 3, W - MX - 1, TOP - 1))
 fits = lambda x, y: not any((x + i, y + j) in busy for i in (0, 1) for j in (0, 1))
 # los arboles, todos en la rejilla al tresbolillo de B/N (de 2x2, en las filas pares: casa con el pie del acantilado, los senderos y las
