@@ -10,9 +10,11 @@ require_relative "unidad_events"
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball
 require_relative "torreB_events"                                    # carpa_events (la carpa medica por dentro)
+require_relative "carpas_unidad_events"                             # la de mando y el barracon por dentro
 
 LADERAS = 140
 LADERAS_CARPA = 143                                                  # la carpa medica del campamento de la unidad, por dentro (la de la derecha)
+LADERAS_MANDO, LADERAS_BARRACON = 144, 145                           # la de mando (la del medio) y el barracon (la de la izquierda)
 LADERAS_PTS = JSON.parse(File.read("work/blocks/laderas_points.json"))
 
 def laderas_events
@@ -30,6 +32,10 @@ def laderas_events
   ev.merge!(unit_soldiers(140))   # (los soldados de la unidad del Presidente: tools/unidad_events.rb)
   mx, my = LADERAS_PTS["tents"][2]                                         # (la carpa medica del campamento, la de la derecha: el autor; se entra
   ev[60] = event(60, "Carpa medica", mx, my, [page(dir: 8, trigger: 1, list: cmds { door_enter LADERAS_CARPA, 4, 7, 8 })])   #  chocando con su puerta)
+  [[61, 0, "Barracon", LADERAS_BARRACON], [62, 1, "Carpa de mando", LADERAS_MANDO]].each do |id, k, name, to|   # (y en las otras dos, igual)
+    tx, ty = LADERAS_PTS["tents"][k]
+    ev[id] = event(id, name, tx, ty, [page(dir: 8, trigger: 1, list: cmds { door_enter to, 4, 7, 8 })])
+  end
   bx, by = LADERAS_PTS["north"][1][0], LADERAS_PTS["boss"][1] - 2                 # (su jefe, Hardwick: al pie de la escalera a la cima, en medio)
   ev.merge!(unit_boss(140, [bx, by], [LADERAS_PTS["boss"][0] - 9, LADERAS_PTS["boss"][0] + 10, 11]))
   ev
@@ -44,3 +50,8 @@ build_blocks_map(json: "work/blocks/laderas_blocks.json", tileset_id: 83, map_id
 # la carpa medica por dentro (como la de la costa: la de la Torre B, con catre, PC y su Chansey; sin el Vial extra)
 build_blocks_map(json: "work/blocks/torreb_carpa_blocks.json", tileset_id: 52, map_id: LADERAS_CARPA, name: "Akun Slopes Medical Tent", bgm: "Muelle",
                  events: carpa_events(LADERAS, *LADERAS_PTS["tents"][2], vial: false))
+# la de mando y el barracon por dentro (tools/carpas_unidad_events.rb)
+build_blocks_map(json: "work/blocks/carpa_mando_blocks.json", tileset_id: 85, map_id: LADERAS_MANDO, name: "Akun Slopes Command Tent", bgm: "Muelle",
+                 events: mando_events(LADERAS, *LADERAS_PTS["tents"][1]))
+build_blocks_map(json: "work/blocks/carpa_barracon_blocks.json", tileset_id: 86, map_id: LADERAS_BARRACON, name: "Akun Slopes Barracks", bgm: "Muelle",
+                 events: barracon_events(LADERAS, *LADERAS_PTS["tents"][0]))

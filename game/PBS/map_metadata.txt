@@ -810,6 +810,18 @@ Outdoor = false
 ShowArea = false
 MapPosition = 0,26,2
 #-------------------------------
+[144]   # Akun Slopes Command Tent (la carpa de mando del General Hardwick, en el campamento de las laderas: tools/carpas_unidad_events.rb)
+Name = Carpa de mando
+Outdoor = false
+ShowArea = false
+MapPosition = 0,26,2
+#-------------------------------
+[145]   # Akun Slopes Barracks (el barracon de la unidad, en el campamento de las laderas: tools/carpas_unidad_events.rb)
+Name = Barracón
+Outdoor = false
+ShowArea = false
+MapPosition = 0,26,2
+#-------------------------------
 [137]   # Akun Island Coast (posjuego: la isla de Mewtwo, piso 1, tools/costa.rb; su fondo de combate propio, por hacer: de momento, el del Muelle)
 Name = Isla Akun: costa
 Outdoor = true

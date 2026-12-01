@@ -197,7 +197,147 @@ s.save("store")
 # Salida: felpudo en (4-5, 7), se sale pulsando abajo. La misma carpa, en el +4 de la Torre B (mapa 107).
 def bw_asset(name):                                         # el arte de B/N ya va a x2: se toma un pixel de cada bloque de 2x2
     return Image.fromarray(np.asarray(Image.open(f"referencias/bw_tilesets/{name}.png").convert("RGBA"))[::2, ::2].copy())
-def tent(name, vial_case=True):                              # (vial_case: con el sitio del maletin del Vial; sin el, la de la Torre B,
+# =============================== LAS CARPAS DEL CAMPAMENTO DE LA UNIDAD (isla Akun, laderas: el autor) ===============================
+# la misma carpa por dentro, con otros muebles: la de mando del General Hardwick y el barracon de sus soldados. Muebles en 3/4 (tapa con luz,
+# frente en sombra, su sombra al suelo), en los colores apagados de MGS y con alguna luz (el farol de la radio, la estufa)
+def warm_halo(c, cx, cy, r, a=60):                               # halo de luz calida (el farol, la estufa)
+    m = Image.new("RGBA", (2 * r + 1, 2 * r + 1), (0, 0, 0, 0)); md = ImageDraw.Draw(m)
+    for k in range(r, 0, -2): md.ellipse((r - k, r - k, r + k, r + k), fill=(255, 214, 140, int(a * (1 - k / r) ** 1.5)))
+    c.obj.alpha_composite(m, (cx - r, cy - r))
+def _lerp(c0, c1, f): return tuple(int(a * (1 - f) + b * f) for a, b in zip(hexc(c0), hexc(c1)))
+def box3d(c, R, X0, Y0, X1, Y1, top_h, top, top_hi, front0, front1, side, edge):
+    """una caja en 3/4: la tapa con luz (top_h px, su canto de arriba mas claro), el frente que se oscurece hacia abajo, el costado derecho
+    en sombra, el pliegue entre tapa y frente y el contorno en un tono oscuro de ella (nada negro)"""
+    R(X0, Y0, X1, Y0 + top_h, top); R(X0, Y0, X1, Y0 + 1, top_hi)
+    n = max(1, Y1 - Y0 - top_h)
+    for k in range(n): R(X0, Y0 + top_h + k, X1, Y0 + top_h + k + 1, _lerp(front0, front1, k / n))
+    R(X0, Y0 + top_h, X1, Y0 + top_h + 1, _lerp(front0, edge, 0.5)); R(X1 - 2, Y0 + top_h, X1, Y1, side)
+    c.d.rectangle((X0, Y0, X1 - 1, Y1 - 1), outline=hexc(edge) + (255,))
+def tent_mando(c, R, foot_shadow, camp_cot):
+    C = lambda h: hexc(h) + (255,)
+    # en la lona del fondo, el tablero (con su grosor y su sombra en la lona) con el mapa de la isla clavado y la ficha de Solid Snake
+    BX0, BY0, BX1, BY1 = 2 * A + 4, 4, 5 * A + 12, 27
+    R(BX0 + 2, BY1 + 1, BX1 + 3, BY1 + 4, (20, 24, 16, 90)); R(BX1 + 1, BY0 + 3, BX1 + 3, BY1 + 1, (20, 24, 16, 80))   # su sombra en la lona
+    R(BX0 - 1, BY0 - 1, BX1 + 1, BY1 + 2, "#4e4532"); R(BX0, BY0, BX1, BY1, "#6f6044")
+    R(BX0 - 1, BY0 - 1, BX1 + 1, BY0, "#8f7f5c"); R(BX0 - 1, BY0, BX0, BY1 + 1, "#7e6f50")               # cantos con luz (arriba, izquierda)
+    R(BX0 - 1, BY1, BX1 + 1, BY1 + 2, "#3e3727"); R(BX1, BY0, BX1 + 1, BY1 + 1, "#463e2d")               # y en sombra (abajo, derecha)
+    MX0, MY0, MX1, MY1 = BX0 + 3, BY0 + 3, BX0 + 32, BY1 - 3            # el mapa: la isla, su volcan y la cima marcada en rojo
+    R(MX0 + 1, MY0 + 1, MX1 + 1, MY1 + 1, (30, 26, 18, 110))
+    R(MX0, MY0, MX1, MY1, "#d6cfb0"); R(MX0, MY1 - 1, MX1, MY1, "#b4ad91"); R(MX1 - 1, MY0, MX1, MY1, "#c2bb9f")
+    c.d.polygon([(MX0 + 4, MY0 + 9), (MX0 + 8, MY0 + 4), (MX0 + 15, MY0 + 2), (MX0 + 23, MY0 + 4), (MX0 + 26, MY0 + 10), (MX0 + 22, MY0 + 15),
+                 (MX0 + 13, MY0 + 16), (MX0 + 6, MY0 + 14)], fill=C("#9aa286"), outline=C("#6f775d"))
+    c.d.polygon([(MX0 + 15, MY0 + 4), (MX0 + 19, MY0 + 10), (MX0 + 11, MY0 + 10)], fill=C("#8a8478"))
+    R(MX0 + 15, MY0 + 4, MX0 + 17, MY0 + 10, "#77726a")
+    R(MX0 + 14, MY0 + 5, MX0 + 16, MY0 + 6, "#a3423a"); R(MX0 + 13, MY0 + 4, MX0 + 14, MY0 + 5, "#a3423a"); R(MX0 + 16, MY0 + 6, MX0 + 17, MY0 + 7, "#a3423a")
+    for px_, py_ in ((MX0 + 9, MY0 + 12), (MX0 + 20, MY0 + 13), (MX0 + 7, MY0 + 7)): R(px_, py_, px_ + 2, py_ + 2, "#4d5a6e")   # las patrullas
+    for px_ in (MX0 + 1, MX1 - 2): R(px_, MY0 + 1, px_ + 2, MY0 + 3, "#a3423a"); R(px_, MY0 + 1, px_ + 1, MY0 + 2, "#d46a5e")   # chinchetas
+    FX0, FY0, FX1, FY1 = BX0 + 35, BY0 + 3, BX1 - 3, BY1 - 5            # la ficha: foto, lineas y el sello rojo
+    R(FX0 + 1, FY0 + 1, FX1 + 1, FY1 + 1, (30, 26, 18, 110))
+    R(FX0, FY0, FX1, FY1, "#e2ddc9"); R(FX0, FY1 - 1, FX1, FY1, "#bdb8a3"); R(FX1 - 1, FY0, FX1, FY1, "#cdc8b3")
+    R(FX0 + 2, FY0 + 2, FX0 + 8, FY0 + 9, "#7d8590"); R(FX0 + 4, FY0 + 3, FX0 + 7, FY0 + 6, "#4f5660"); R(FX0 + 3, FY0 + 6, FX0 + 8, FY0 + 9, "#4f5660")
+    for yy in (FY0 + 3, FY0 + 6, FY0 + 9, FY0 + 12): R(FX0 + 10 if yy < FY0 + 10 else FX0 + 2, yy, FX1 - 2, yy + 1, "#8f8a78")
+    R(FX1 - 7, FY1 - 6, FX1 - 2, FY1 - 3, "#a3423a"); R(FX0 + 5, FY0, FX0 + 7, FY0 + 2, "#c9b448")
+    # la radio de campana y el farol encendido, sobre dos cajas metalicas, contra el fondo a la derecha
+    c.metal_crate(6, 2, 2, 1)
+    RX0, RY0, RX1, RY1 = 6 * A + 1, 2 * A - 10, 6 * A + 15, 2 * A + 4
+    R(RX0 + 2, RY1, RX1 + 2, RY1 + 3, (12, 16, 24, 110))                                                  # su sombra en la caja
+    box3d(c, R, RX0, RY0, RX1, RY1, 4, "#7a8259", "#959d71", "#5b6241", "#454b31", "#3a3f2a", "#30351f")
+    R(RX0 + 2, RY0 + 6, RX1 - 4, RY0 + 9, "#2b2f21"); R(RX0 + 3, RY0 + 7, RX1 - 5, RY0 + 8, "#b8c39a")       # el dial, hundido, arriba
+    R(RX0 + 6, RY0 + 7, RX0 + 7, RY0 + 8, "#d26a3a")                                                      # su aguja
+    for kx in (RX0 + 2, RX0 + 5):                                                                         # los mandos, abajo a la izquierda
+        R(kx, RY0 + 11, kx + 2, RY0 + 13, "#2b2f21"); R(kx, RY0 + 11, kx + 1, RY0 + 12, "#9aa27c")
+    for yy in (RY0 + 10, RY0 + 12): R(RX1 - 7, yy, RX1 - 3, yy + 1, "#2f3324")                           # la rejilla del altavoz
+    R(RX1 - 4, RY0 + 5, RX1 - 3, RY0 + 6, "#e07a3a")                                                      # el piloto
+    c.d.line((RX1 - 3, RY0, RX1, RY0 - 14), fill=C("#3a3f2d")); c.d.line((RX1 - 2, RY0, RX1 + 1, RY0 - 14), fill=C("#5a6046"))   # antena
+    R(RX1, RY0 - 16, RX1 + 3, RY0 - 13, "#5a6046"); R(RX1, RY0 - 16, RX1 + 1, RY0 - 15, "#7a8259")
+    R(RX0 - 2, RY1 - 2, RX0 + 3, RY1 + 2, "#2f3324"); R(RX0 - 2, RY1 - 2, RX0 + 3, RY1 - 1, "#454b35")      # el auricular
+    c.d.line((RX0, RY1 + 2, RX0 + 3, RY1 + 4, RX0 + 6, RY1 + 3), fill=C("#2a2e20"))                      # y su cable
+    LX = 7 * A + 4                                                                                          # el farol: base, cristal y sombrerete
+    R(LX + 1, 2 * A + 3, LX + 10, 2 * A + 6, (12, 16, 24, 110))
+    box3d(c, R, LX, 2 * A - 2, LX + 9, 2 * A + 4, 2, "#5e6450", "#737a63", "#4a4f40", "#3a3e31", "#33372b", "#2b2e24")
+    R(LX + 1, 2 * A - 10, LX + 8, 2 * A - 2, "#e8cc78"); R(LX + 2, 2 * A - 9, LX + 4, 2 * A - 3, "#fff2c4"); R(LX + 6, 2 * A - 10, LX + 8, 2 * A - 2, "#c9a24e")
+    R(LX - 1, 2 * A - 12, LX + 10, 2 * A - 10, "#5e6450"); R(LX - 1, 2 * A - 12, LX + 10, 2 * A - 11, "#737a63")
+    c.d.arc((LX + 1, 2 * A - 17, LX + 8, 2 * A - 10), 180, 360, fill=C("#3a3f2d"))
+    warm_halo(c, LX + 4, 2 * A - 6, 20, 75)
+    # la silla plegable, detras de la mesa: marco de acero, respaldo y asiento de lona
+    SX0, SX1 = 4 * A + 2, 5 * A - 2
+    foot_shadow(SX0, 4 * A + 2, SX1 + 2, 3)
+    for sx in (SX0 + 2, SX1 - 3): R(sx, 3 * A + 12, sx + 1, 4 * A + 2, "#4a5156")                        # patas de atras (en sombra)
+    for sx in (SX0, SX1 - 1): R(sx, 3 * A, sx + 1, 4 * A + 4, "#6b7479"); R(sx, 3 * A, sx + 1, 3 * A + 1, "#9aa3a8")   # el marco
+    R(SX0 + 1, 3 * A + 1, SX1 - 1, 3 * A + 7, "#5d6449"); R(SX0 + 1, 3 * A + 1, SX1 - 1, 3 * A + 2, "#6c7356"); R(SX0 + 1, 3 * A + 6, SX1 - 1, 3 * A + 7, "#454b35")
+    box3d(c, R, SX0 - 1, 3 * A + 8, SX1 + 1, 3 * A + 13, 3, "#6c7356", "#7f8866", "#4e5538", "#3c412b", "#3c412b", "#353a27")   # asiento
+    c.block(4, 3, 1, 1)
+    # la mesa de campana: tablero de contrachapado con canto, patas de tijera (las de atras, en sombra, por el hueco); encima, la orden con su
+    # sello, la carpeta roja del informe con sus papeles y una taza de cafe, cada cosa con su grosor y su sombra
+    X0, X1, TOPY = 3 * A + 2, 6 * A - 2, 4 * A + 3
+    foot_shadow(X0 + 2, 5 * A + 8, X1 + 3, 5)
+    R(X0 + 3, TOPY + 14, X1 - 3, 5 * A + 6, (12, 16, 24, 100))                                               # el hueco de debajo
+    for lx in (X0 + 5, X1 - 8): R(lx, TOPY + 14, lx + 2, 5 * A + 5, "#454b50")                              # patas de atras
+    R(X0 + 6, 5 * A + 1, X1 - 6, 5 * A + 3, "#3f4549")                                                       # travesano de atras
+    for lx in (X0 + 1, X1 - 4):                                                                              # patas de delante, con luz
+        R(lx, TOPY + 13, lx + 3, 5 * A + 10, "#6b7479"); R(lx, TOPY + 13, lx + 1, 5 * A + 10, "#9aa3a8"); R(lx - 1, 5 * A + 9, lx + 4, 5 * A + 11, "#4a5156")
+    box3d(c, R, X0, TOPY, X1, TOPY + 14, 10, "#a08f69", "#c2b18a", "#7a6c50", "#5f5440", "#52483a", "#4a4130")   # tablero y su canto
+    for gx in range(X0 + 5, X1 - 3, 9): R(gx, TOPY + 2, gx + 1, TOPY + 9, "#958560")                        # vetas
+    R(X0 + 3, TOPY + 2, X0 + 15, TOPY + 9, (40, 32, 20, 90)); R(X0 + 2, TOPY + 1, X0 + 14, TOPY + 8, "#e6e1cf")   # la orden y su sello
+    for yy in (TOPY + 3, TOPY + 5): R(X0 + 4, yy, X0 + 11, yy + 1, "#a9a48f")
+    R(X0 + 10, TOPY + 5, X0 + 13, TOPY + 8, "#b08a2e"); R(X0 + 10, TOPY + 5, X0 + 11, TOPY + 6, "#d8b456")
+    R(X0 + 19, TOPY + 3, X0 + 32, TOPY + 10, (40, 32, 20, 90))                                               # la carpeta roja, con grosor
+    box3d(c, R, X0 + 18, TOPY + 1, X0 + 31, TOPY + 9, 6, "#8a4239", "#a3574d", "#6a3029", "#5a2822", "#4e221d", "#47201b")
+    R(X0 + 20, TOPY, X0 + 30, TOPY + 4, "#e4e0cf"); R(X0 + 21, TOPY + 1, X0 + 28, TOPY + 2, "#a9a48f")
+    MX = X1 - 9                                                                                               # la taza: cilindro con su cafe
+    R(MX + 1, TOPY + 7, MX + 7, TOPY + 9, (40, 32, 20, 100))
+    R(MX, TOPY + 2, MX + 5, TOPY + 8, "#8d9289"); R(MX, TOPY + 2, MX + 1, TOPY + 8, "#b0b5ac"); R(MX + 4, TOPY + 2, MX + 5, TOPY + 8, "#6a6f67")
+    R(MX, TOPY + 1, MX + 5, TOPY + 3, "#a9aea4"); R(MX + 1, TOPY + 2, MX + 4, TOPY + 3, "#4a3a2a")
+    R(MX + 5, TOPY + 3, MX + 7, TOPY + 4, "#6f746c"); R(MX + 6, TOPY + 4, MX + 7, TOPY + 6, "#6f746c"); R(MX + 5, TOPY + 6, MX + 7, TOPY + 7, "#6f746c")
+    c.block(3, 4, 3, 2)
+    # dos latas de municion verde oliva, abajo a la izquierda (ahora guardan Poke Balls)
+    for bx, by in ((A + 2, 5 * A + 1), (A + 17, 5 * A + 3)):
+        foot_shadow(bx + 1, by + 11, bx + 15, 3)
+        box3d(c, R, bx, by, bx + 13, by + 12, 4, "#6c7356", "#858e6b", "#565d42", "#454b35", "#3c412b", "#33382a")
+        R(bx + 4, by + 1, bx + 9, by + 3, "#3c412b"); R(bx + 4, by + 1, bx + 9, by + 2, "#5a6046")              # el asa de la tapa
+        R(bx + 2, by + 7, bx + 11, by + 8, "#c9c3a6"); R(bx + 10, by + 4, bx + 11, by + 6, "#8a9268")          # franja de plantilla y cierre
+    c.block(1, 5, 2, 1)
+    # el catre del General, con su diario encima
+    c.obj.alpha_composite(camp_cot(), (A, 2 * A - 1)); c.block(1, 2, 2, 1)
+    R(A + 8, 2 * A + 5, A + 16, 2 * A + 9, (30, 26, 18, 100))
+    box3d(c, R, A + 7, 2 * A + 3, A + 15, 2 * A + 8, 3, "#6e563c", "#86694a", "#d9d3bf", "#c2bca6", "#4a3a2a", "#3e3022")
+    R(A + 13, 2 * A + 3, A + 14, 2 * A + 6, "#c9b448")                                                         # la cinta
+def tent_barracon(c, R, foot_shadow, camp_cot):
+    C = lambda h: hexc(h) + (255,)
+    # contra el fondo: un catre, la estufa (su tubo sube por la lona), las tres taquillas (las del laboratorio de Otacon, en las que uno se
+    # esconde: son eventos, charset taquilla; aqui, su sombra) y las cajas de raciones; abajo, los otros dos catres
+    foot_shadow(4 * A + 1, 3 * A - 1, 7 * A + 1, 4)
+    for cx, cy in ((1, 2), (1, 5), (6, 5)):
+        c.obj.alpha_composite(camp_cot(), (cx * A, cy * A - 1)); c.block(cx, cy, 2, 1)
+    for bx in (A + 17, A + 23):                                                                              # las botas, bajo el de arriba
+        R(bx, 2 * A + 16, bx + 5, 2 * A + 21, "#3a2e24"); R(bx, 2 * A + 16, bx + 5, 2 * A + 17, "#54432f"); R(bx + 3, 2 * A + 19, bx + 6, 2 * A + 21, "#3a2e24")
+    R(A + 8, 5 * A + 3, A + 15, 5 * A + 8, (30, 26, 18, 90)); R(A + 7, 5 * A + 2, A + 14, 5 * A + 7, "#e6e1cf")   # la carta, en el de la izquierda
+    for yy in (5 * A + 3, 5 * A + 5): R(A + 8, yy, A + 13, yy + 1, "#8a9cb8")
+    R(6 * A + 7, 5 * A + 5, 6 * A + 14, 5 * A + 9, (30, 26, 18, 100))                                        # el diario, en el de la derecha
+    box3d(c, R, 6 * A + 6, 5 * A + 3, 6 * A + 13, 5 * A + 8, 3, "#4d5a6e", "#64728a", "#d9d3bf", "#c2bca6", "#3a4454", "#323a48")
+    # la estufa de campana encendida: cuerpo redondeado (luz a la izquierda), tapa, puertecilla al rojo, patas y su tubo por la lona
+    SX0, SX1, SY0, SY1 = 3 * A + 2, 4 * A - 2, 2 * A - 3, 3 * A - 2
+    foot_shadow(SX0 + 1, SY1 - 1, SX1 + 3, 3); warm_halo(c, (SX0 + SX1) // 2, SY1 - 4, 24, 85)
+    for lx in (SX0 + 1, SX1 - 3): R(lx, SY1 - 4, lx + 2, SY1, "#2f2c2b"); R(lx - 1, SY1 - 1, lx + 3, SY1, "#24211f")
+    shades = ["#4a4542", "#56514e", "#4a4542", "#3e3a38", "#36322f", "#2e2b29"]
+    for k in range(SX1 - SX0): R(SX0 + k, SY0 + 2, SX0 + k + 1, SY1 - 4, shades[min(len(shades) - 1, k * len(shades) // (SX1 - SX0))])
+    R(SX0 - 1, SY0, SX1 + 1, SY0 + 3, "#625d5a"); R(SX0 - 1, SY0, SX1 + 1, SY0 + 1, "#7e7874"); R(SX0 - 1, SY0 + 2, SX1 + 1, SY0 + 3, "#3a3634")
+    R(SX0 + 2, SY0 + 6, SX1 - 2, SY0 + 13, "#2b2826"); R(SX0 + 3, SY0 + 7, SX1 - 3, SY0 + 12, "#e0953a"); R(SX0 + 4, SY0 + 8, SX1 - 4, SY0 + 11, "#f6c66a")
+    R(SX0 + 1, SY1 + 1, SX1 - 1, SY1 + 4, (240, 160, 70, 50))                                               # su reflejo en el suelo
+    R(SX0 + 3, 3, SX0 + 8, SY0, "#4a4644"); R(SX0 + 3, 3, SX0 + 4, SY0, "#6e6965"); R(SX0 + 7, 3, SX0 + 8, SY0, "#34302e")   # tubo
+    R(SX0 + 2, A, SX0 + 9, A + 2, "#3e3a38"); R(SX0 + 2, A, SX0 + 9, A + 1, "#5a5552")                      # su junta
+    R(SX0 + 1, 1, SX0 + 10, 4, "#6c7356"); R(SX0 + 1, 1, SX0 + 10, 2, "#7f8866"); R(SX0 + 2, 3, SX0 + 9, 4, "#454b35")   # el collarin en la lona
+    c.block(3, 2, 1, 1)
+    # las cajas de raciones, en la esquina del fondo a la derecha, con una de carton abierta encima
+    c.metal_crate(7, 2, 1, 1)
+    R(7 * A + 2, 2 * A + 8, 8 * A - 2, 2 * A + 11, "#c9c3a6")
+    R(7 * A + 2, 2 * A + 1, 8 * A, 2 * A + 4, (30, 26, 18, 100))
+    box3d(c, R, 7 * A, 2 * A - 6, 8 * A - 2, 2 * A + 3, 4, "#8a6f4e", "#a3875f", "#a08560", "#86704f", "#6e5b40", "#5a4a34")
+    R(7 * A + 1, 2 * A - 5, 8 * A - 3, 2 * A - 3, "#3e3226")                                                 # abierta: su interior
+    R(7 * A + 3, 2 * A - 5, 7 * A + 6, 2 * A - 3, "#7d8566"); R(7 * A + 8, 2 * A - 5, 7 * A + 11, 2 * A - 3, "#7d8566")   # raciones
+    c.d.polygon([(7 * A, 2 * A - 6), (7 * A - 2, 2 * A - 10), (7 * A + 5, 2 * A - 9), (7 * A + 6, 2 * A - 6)], fill=C("#b0946a"))   # solapas
+    c.d.polygon([(8 * A - 2, 2 * A - 6), (8 * A, 2 * A - 10), (7 * A + 9, 2 * A - 9), (7 * A + 8, 2 * A - 6)], fill=C("#9a7f58"))
+def tent(name, vial_case=True, kind="medica"):               # (vial_case: con el sitio del maletin del Vial; sin el, la de la Torre B,
                                                             #   con el Vial extra en una Poke Ball)
     c = Room(9, 10); R = c.R
     def foot_shadow(x0, y, x1, h=4):                             # sombra pegada a la base del objeto, de bordes suaves
@@ -225,8 +365,9 @@ def tent(name, vial_case=True):                              # (vial_case: con e
     R(A, 2 * A, 8 * A, 2 * A + 5, (8, 12, 22, 110))                                            # sombra de la pared del fondo
     # bandera con la cruz roja en el fondo
     BX, BY = 4 * A + 1, 3
-    R(BX - 1, BY - 1, BX + 15, BY + 14, "#8f9276"); R(BX, BY, BX + 14, BY + 13, "#d9d7c8"); R(BX, BY + 12, BX + 14, BY + 13, "#b9b7a6")
-    R(BX + 6, BY + 2, BX + 9, BY + 11, "#a3423a"); R(BX + 2, BY + 5, BX + 13, BY + 8, "#a3423a"); R(BX + 6, BY + 10, BX + 9, BY + 11, "#7a2f2a")
+    if kind == "medica":
+        R(BX - 1, BY - 1, BX + 15, BY + 14, "#8f9276"); R(BX, BY, BX + 14, BY + 13, "#d9d7c8"); R(BX, BY + 12, BX + 14, BY + 13, "#b9b7a6")
+        R(BX + 6, BY + 2, BX + 9, BY + 11, "#a3423a"); R(BX + 2, BY + 5, BX + 13, BY + 8, "#a3423a"); R(BX + 6, BY + 10, BX + 9, BY + 11, "#7a2f2a")
     # lonas laterales vistas desde arriba (faldon por dentro), borde interior en sombra
     for x0 in (0, 8):
         R(x0 * A, 2 * A, (x0 + 1) * A, 8 * A + 8, CANVAS)
@@ -246,12 +387,13 @@ def tent(name, vial_case=True):                              # (vial_case: con e
     R(MX0, MY0, MX1, MY1, "#8a8f7e"); R(MX0 + 2, MY0 + 2, MX1 - 2, MY1 - 2, "#a3a893")
     for yy in range(MY0 + 4, MY1 - 3, 3): R(MX0 + 3, yy, MX1 - 3, yy + 1, "#8e937f")
     R(MX0, MY1 - 2, MX1, MY1, "#62675a")
-    # PC (B/N) en (6, 2)
-    pc = bw_asset("bw_pc"); px_, py_ = 6 * A + (A - pc.width) // 2, 3 * A - 1 - pc.height
-    foot_shadow(px_ + 4, 3 * A - 3, px_ + 13, 3)
-    c.obj.alpha_composite(pc, (px_, py_)); c.block(6, 2, 1, 1)
-    # el maletin del Vial (evento chest_vial en (4, 2), la caja centrada bajo la cruz roja: asoma media casilla a cada lado)
-    if vial_case: foot_shadow(4 * A - 7, 6 * A - 2, 5 * A + 6, 4); c.block(3, 5, 3, 1)   # (el maletin, en medio de la sala: el autor)
+    if kind == "medica":
+        # PC (B/N) en (6, 2)
+        pc = bw_asset("bw_pc"); px_, py_ = 6 * A + (A - pc.width) // 2, 3 * A - 1 - pc.height
+        foot_shadow(px_ + 4, 3 * A - 3, px_ + 13, 3)
+        c.obj.alpha_composite(pc, (px_, py_)); c.block(6, 2, 1, 1)
+        # el maletin del Vial (evento chest_vial en (4, 2), la caja centrada bajo la cruz roja: asoma media casilla a cada lado)
+        if vial_case: foot_shadow(4 * A - 7, 6 * A - 2, 5 * A + 6, 4); c.block(3, 5, 3, 1)   # (el maletin, en medio de la sala: el autor)
     # catre militar plegable (referencias/catre_militar.webp; aqui se cura al equipo), en horizontal y pegado a la esquina,
     # en 3/4: lona verde oliva (luz arriba, cede en el centro) cuyo costado en sombra envuelve el larguero, barras de aluminio
     # en los extremos, manta enrollada a los pies y tres aspas de patas vistas de lado (como de verdad: la pata de delante
@@ -284,8 +426,13 @@ def tent(name, vial_case=True):                              # (vial_case: con e
         for ex in (X0 - 2, X1 + 1): d.line((ex, Y0 + 1, ex, FB - 1), fill=C("#3c4232"))
         d.point((X0 - 1, Y0), fill=C("#3c4232")); d.point((X1, Y0), fill=C("#3c4232"))
         return im
-    c.obj.alpha_composite(camp_cot(), (A, 2 * A - 1)); c.block(1, 2, 2, 1)                         # contra la lona del fondo y la izquierda;
-    # solo bloquea la fila de la lona: las patas quedan en la de abajo y Snake se pone delante (tapandolas)
+    if kind == "medica":
+        c.obj.alpha_composite(camp_cot(), (A, 2 * A - 1)); c.block(1, 2, 2, 1)                     # contra la lona del fondo y la izquierda;
+        # solo bloquea la fila de la lona: las patas quedan en la de abajo y Snake se pone delante (tapandolas)
+    elif kind == "mando": tent_mando(c, R, foot_shadow, camp_cot)
+    else: tent_barracon(c, R, foot_shadow, camp_cot)
     c.save(name)
 tent("tent")
 tent("torreb_carpa", vial_case=False)                       # (la del +4 de la Torre B: torreB_events.rb)
+tent("carpa_mando", vial_case=False, kind="mando")          # (las del campamento de la unidad en las laderas de la isla Akun)
+tent("carpa_barracon", vial_case=False, kind="barracon")
