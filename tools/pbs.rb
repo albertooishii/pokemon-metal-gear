@@ -1209,8 +1209,8 @@ MG_STAGES = {
           [[20, :URSARING], [20, :JYNX], [20, :WEAVILE], [20, :ABOMASNOW], [15, :AVALUGG], [5, :MAMOSWINE], [8, :UNOWN]]],
   89  => ["Cave,8", [[30, :MAGNEMITE, 13, 15], [25, :GEODUDE, 14, 16], [25, :PINECO, 14, 16], [20, :ONIX, 14, 16],
                      [10, :MEOWTH_2, 13, 15]],                          # (Meowth de Galar, de acero, en la armeria; el normal, en el conducto)
-          { 3 => [[20, :BRONZOR, 14, 16]], 4 => [[5, :PORYGON, 16, 16]] },
-          [[20, :MAGNEZONE], [20, :GOLEM], [20, :FORRETRESS], [15, :STEELIX], [15, :BRONZONG], [10, :PORYGON2], [10, :PERRSERKER]]],
+          { 3 => [[20, :BRONZOR, 14, 16]] },                            # (Porygon, solo en el canje de placas de las VR Missions: el autor)
+          [[20, :MAGNEZONE], [20, :GOLEM], [20, :FORRETRESS], [15, :STEELIX], [15, :BRONZONG], [10, :PERRSERKER]]],
   98  => ["Cave,6", [[30, :ZUBAT, 22, 24], [25, :POOCHYENA, 22, 24], [20, :GLIGAR, 22, 24], [20, :ONIX, 22, 25], [5, :ROCKRUFF, 23, 25]],
           { 5 => [[15, :DUNSPARCE, 22, 24]], 6 => [[15, :GOLBAT, 24, 25]] },
           [[25, :MIGHTYENA], [20, :STEELIX], [20, :GLISCOR], [15, :LYCANROC], [15, :DUDUNSPARCE], [5, :CROBAT]]],

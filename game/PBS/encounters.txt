@@ -661,19 +661,6 @@ Cave,8
     20,BRONZOR,14,16
     10,MANKEY,13,16
 #-------------------------------
-[089,4] # etapa 4
-Cave,8
-    30,MAGNEMITE,13,15
-    25,GEODUDE,14,16
-    25,PINECO,14,16
-    20,ONIX,14,16
-    10,MEOWTH_2,13,15
-    10,TYROGUE,13,16
-    4,BELDUM,13,16
-    20,BRONZOR,14,16
-    10,MANKEY,13,16
-    5,PORYGON,16
-#-------------------------------
 [089,10] # posjuego
 Cave,8
     20,MAGNEZONE,50,56
@@ -681,7 +668,6 @@ Cave,8
     20,FORRETRESS,50,56
     15,STEELIX,50,56
     15,BRONZONG,50,56
-    10,PORYGON2,50,56
     10,PERRSERKER,50,56
     4,METAGROSS,58,60
     10,HERACROSS,50,56

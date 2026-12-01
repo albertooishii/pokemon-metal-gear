@@ -42,9 +42,11 @@ module MGVR
   # superada la torre, en el mostrador, Pokemon especiales que cambia Otacon por placas (sin huevo: el autor) (una vez cada uno; su lista
   # tambien cuenta para la estrella de la Pokedex de la ficha, ficha.rb)
   ROJO_TAGS = 10
-  SHOP = [[:PORYGON, 15], [:TYPENULL, 25], [:IRONVALIANT, 35]]        # (los artificiales: Porygon y Tipo: Cero; y Ferropaladin, el del Ninja,
+  SHOP = [[:PORYGON, 15], [:TYPENULL, 30], [:IRONVALIANT, 50]]        # (los artificiales: Porygon y Tipo: Cero; y Ferropaladin, el del Ninja,
   #                                                                       datos de un Pokemon que aun no existe: los de la Pokedex de Shadow
-  #                                                                       Moses que no salen salvajes, docs/pokedex.md; precios provisionales)
+  #                                                                       Moses que no salen salvajes, docs/pokedex.md. Precios (el autor): con
+  #                                                                       una vuelta a la torre, 56 placas, Porygon y Tipo: Cero; Ferropaladin,
+  #                                                                       casi otra vuelta)
   SHOP_LEVEL = 50
   module_function
 
