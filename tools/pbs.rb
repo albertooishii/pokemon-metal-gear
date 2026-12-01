@@ -539,12 +539,12 @@ wr("map_metadata.txt", mm)
 # Los entrenadores de las VR Missions (vr.rb): los campeones y quienes los vencieron, y las leyendas; sus sprites, Trainers/VR_*.png y
 # Characters/trainer_VR_*.png. Cada uno, con su cancion de combate (las de Pokemon Anil que eligio el autor) en cuanto este en
 # game/Audio/BGM; mientras no, la de campeon de Essentials.
-VR_TYPES = [%w[VR_AZUL Campeón Male], %w[VR_HOJA Entrenadora Female], %w[VR_LANCE Campeón Male], %w[VR_ECO Entrenador Male],
+VR_TYPES = [%w[VR_AZUL Campeón Male], %w[VR_VERDE Entrenadora Female], %w[VR_LANCE Campeón Male], %w[VR_ECO Entrenador Male],
             %w[VR_KRIS Entrenadora Female], %w[VR_MAXIMO Campeón Male], %w[VR_PLUBIO Campeón Male], %w[VR_BRUNO Entrenador Male],
             %w[VR_AURA Entrenadora Female], %w[VR_CINTIA Campeona Female], %w[VR_MIRTO Campeón Male], %w[VR_HILBERT Entrenador Male],
             %w[VR_HILDA Entrenadora Female], %w[VR_N Leyenda Male], %w[VR_IRIS Campeona Female], %w[VR_NATE Entrenador Male],
             %w[VR_ROSA Entrenadora Female], ["VR_GIOVANNI", "Jefe Rocket", "Male"], %w[VR_OAK Profesor Male], %w[VR_ROJO Leyenda Male]]
-VR_MUSIC = { "VR_AZUL" => "Campeon Azul", "VR_OAK" => "Campeon Azul", "VR_HOJA" => "RojoHoja Tema", "VR_ROJO" => "CombateContraFinal",
+VR_MUSIC = { "VR_AZUL" => "Campeon Azul", "VR_OAK" => "Campeon Azul", "VR_VERDE" => "RojoHoja Tema", "VR_ROJO" => "CombateContraFinal",
              "VR_LANCE" => "BatallaCampeon", "VR_ECO" => "Battle! (Bosses Johto)", "VR_KRIS" => "Battle! (Bosses Johto)",
              "VR_MAXIMO" => "CombateMaximo", "VR_PLUBIO" => "CombateHoenn", "VR_BRUNO" => "CombateRival",
              "VR_AURA" => "CombateRival", "VR_CINTIA" => "CombateCintia", "VR_MIRTO" => "CombateMirto",
@@ -1152,7 +1152,8 @@ T
 # maestros (Rojo, el ultimo); sus niveles, adaptados de sus juegos (VR_LEVELS: cada uno, algo por encima del anterior; su as, el primero
 # de su lista, el que megaevoluciona, 2 niveles mas)
 VR_FLOORS = [
-  ["VR_HOJA", "Hoja", "CLEFABLITE", %w[CLEFABLE VAPOREON JOLTEON FLAREON NINETALES VICTREEBEL]],
+  ["VR_VERDE", "Verde", "CHARIZARDITEY", %w[CHARIZARD CLEFABLE GENGAR KANGASKHAN VICTREEBEL NINETALES]],   # (la de Let's Go, en vez de Hoja, con
+  #                                                                       el inicial cambiado con Azul, que lleva a Blastoise: el autor)
   ["VR_ECO", "Eco", "HERACRONITE", %w[HERACROSS TYPHLOSION AMPHAROS STEELIX CROBAT URSARING]],
   ["VR_KRIS", "Cris", "FERALIGITE", %w[FERALIGATR AZUMARILL ESPEON LANTURN XATU MILTANK]],   # (Cris, de Cristal: su Totodile, el que deja Eco)
   ["VR_AZUL", "Azul", "BLASTOISINITE", %w[BLASTOISE PIDGEOT ALAKAZAM RHYDON EXEGGUTOR ARCANINE]],

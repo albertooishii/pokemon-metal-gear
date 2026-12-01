@@ -430,7 +430,7 @@ BaseMoney = 100
 BattleBGM = Campeon Azul
 VictoryBGM = Battle victory leader
 #-------------------------------
-[VR_HOJA]
+[VR_VERDE]
 Name = Entrenadora
 Gender = Female
 BaseMoney = 100

@@ -616,16 +616,16 @@ Pokemon = DRAGONITE,65
 Pokemon = KINGDRA,66
 Pokemon = TYRANITAR,67
 #-------------------------------
-[VR_HOJA,Hoja]
+[VR_VERDE,Verde]
 LoseText = Datos de combate superados.
 Items = MEGARING
-Pokemon = CLEFABLE,62
-    Item = CLEFABLITE
-Pokemon = VAPOREON,60
-Pokemon = JOLTEON,60
-Pokemon = FLAREON,60
-Pokemon = NINETALES,60
+Pokemon = CHARIZARD,62
+    Item = CHARIZARDITEY
+Pokemon = CLEFABLE,60
+Pokemon = GENGAR,60
+Pokemon = KANGASKHAN,60
 Pokemon = VICTREEBEL,60
+Pokemon = NINETALES,60
 #-------------------------------
 [VR_ECO,Eco]
 LoseText = Datos de combate superados.
@@ -832,16 +832,16 @@ Pokemon = SNORLAX,80
 Pokemon = VENUSAUR,80
 Pokemon = BLASTOISE,80
 #-------------------------------
-[VR_HOJA,Hoja,1]
+[VR_VERDE,Verde,1]
 LoseText = Datos de combate superados.
 Items = MEGARING
+Pokemon = CHARIZARD,100
+    Item = CHARIZARDITEY
 Pokemon = CLEFABLE,100
-    Item = CLEFABLITE
-Pokemon = VAPOREON,100
-Pokemon = JOLTEON,100
-Pokemon = FLAREON,100
-Pokemon = NINETALES,100
+Pokemon = GENGAR,100
+Pokemon = KANGASKHAN,100
 Pokemon = VICTREEBEL,100
+Pokemon = NINETALES,100
 #-------------------------------
 [VR_ECO,Eco,1]
 LoseText = Datos de combate superados.
