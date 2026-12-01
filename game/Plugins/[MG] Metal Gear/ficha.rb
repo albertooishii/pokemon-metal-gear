@@ -153,11 +153,18 @@ end
 class Player
   def badge_count = 8
 end
-class PokemonLoadScreen
-  alias __mg_bosses_start pbStartLoadScreen unless method_defined?(:__mg_bosses_start)
+class PokemonLoadScreen                                                 # (solo para el panel: los datos de la partida, sin tocar, que con un
+  alias __mg_bosses_start pbStartLoadScreen unless method_defined?(:__mg_bosses_start)   #   metodo anadido no se pueden volver a guardar)
   def pbStartLoadScreen
-    @save_data[:player] = MGCard.showing_bosses(@save_data[:player], MGCard.beaten(@save_data[:switches])) if @save_data[:player]
+    MGCard.instance_variable_set(:@saved_bosses, MGCard.beaten(@save_data[:switches]))
     __mg_bosses_start
+  end
+end
+class PokemonLoad_Scene
+  alias __mg_bosses_scene pbStartScene unless method_defined?(:__mg_bosses_scene)
+  def pbStartScene(commands, show_continue, trainer, *rest)
+    trainer = MGCard.showing_bosses(trainer, MGCard.instance_variable_get(:@saved_bosses) || 0) if trainer
+    __mg_bosses_scene(commands, show_continue, trainer, *rest)
   end
 end
 class PokemonSave_Scene

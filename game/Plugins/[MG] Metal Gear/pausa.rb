@@ -1697,3 +1697,14 @@ class PokemonGlobalMetadata
   attr_accessor :mg_bags                                               # las frases al azar ya dichas (MGPause.pick)
   attr_accessor :mg_nastasha_zone                                      # cuantas charlas de cada zona ha contado ya Nastasha
 end
+
+# Guardar sin perder la partida (el autor perdio una al fallar el guardado a medias): primero se prepara entera en memoria y se escribe en un
+# archivo aparte; solo si todo ha ido bien sustituye a la de antes. Si algo falla, la partida anterior queda intacta
+module SaveData
+  def self.save_to_file(file_path)
+    validate file_path => String
+    data = Marshal.dump(compile_save_hash)
+    File.open(file_path + ".tmp", "wb") { |file| file.write(data) }
+    File.rename(file_path + ".tmp", file_path)
+  end
+end
