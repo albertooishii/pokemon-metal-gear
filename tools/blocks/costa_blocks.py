@@ -50,7 +50,9 @@ GRASS = cells(9, 17, 14, 19) | cells(23, 16, 27, 18) | cells(51, 15, 56, 17) | c
 TENTS = [((35, 16, 5, 4), (37, 19))]                                            # la carpa medica de la unidad, como las demas (el autor; se entra:
 #                                                                                   tools/costa.rb); en el sitio de la segunda tienda, el vater de Johnny
 HELI = (35, 20)                                                                 # el helicoptero de la unidad (Gemini, variante 3: su casilla de
-WRECK = (8, 23)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1)
+WRECK = (5, 37)                                                                 #   arriba a la izquierda) y los restos del barco (variante 1: su
+#                                                                                   esquina de abajo a la izquierda, encallado en el mar delante de la
+#                                                                                   playa, el autor: ocupaba media playa)
 CAVE = (60, 63)                                                                 # la boca de la cueva marina (columnas), en la cara de abajo, donde
 LANDING = (60, 63)                                                              #   el risco cae al mar (el autor: solo se llega surfeando, a su repisa,
 #                                                                                 de 4: la grieta de Lugia y, al lado, la piedra de su ofrenda)
@@ -61,7 +63,7 @@ CRATES = [(31, 17, 2, 2), (48, 18, 1, 1)]                                       
 DRUMS = [(49, 21), (50, 21), (49, 22)]                                           # bidones de combustible, junto al helicoptero
 JOHNNY_WC = (43, 18)                                                              # el vater de Johnny: tres de ancho (42-44, el en la del centro, la
 #                                                                                   43), su tarima en la fila 18 (el dibujo, un evento: tools/caseta_johnny.py)
-PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (LANDING[0], TIER2), "ledge_item": (9, 11), "wreck_item": (20, 20),
+PTS = {"exit": EXIT, "arrive": (34, 27), "cave": (LANDING[0], TIER2), "ledge_item": (9, 11), "wreck_item": (31, 28),
        "soldiers": [(39, 28), (54, 21)], "wild": [(11, 18), (25, 17), (55, 16)], "johnny_wc": JOHNNY_WC,
        "tent": TENTS[0][1]}
 
@@ -188,11 +190,16 @@ for x, y in sorted(DRUMS, key=lambda c: c[1]):
 from gemini.grid_sample import sample
 def gem(path, block):
     im, _ = sample(path, block); return im.crop(im.getbbox())
-def prop(img, X, Y, base=None):                                                # (base: las casillas que bloquea, si no, lo macizo; el resto, por encima)
-    a = np.asarray(img)[..., 3] > 0
+def prop(img, X, Y, base=None, sunk=0):                                        # (base: las casillas que bloquea, si no, lo macizo; el resto, por encima;
+    a = np.asarray(img)[..., 3] > 0                                             #   sunk: los px de abajo que van bajo el agua, sin sombra)
     solid = ndimage.binary_opening(a, np.ones((6, 6), bool))                    # (sin lo fino)
-    sh = np.zeros((AH, AW), bool); sh[Y + 6:Y + 6 + a.shape[0], X + 3:X + 3 + a.shape[1]] = solid
-    F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", F.obj.size, v) for v in (14, 18, 30)], Image.fromarray((sh * 80).astype(np.uint8)))))
+    if not sunk:
+        sh = np.zeros((AH, AW), bool); sh[Y + 6:Y + 6 + a.shape[0], X + 3:X + 3 + a.shape[1]] = solid
+        F.obj.alpha_composite(Image.merge("RGBA", (*[Image.new("L", F.obj.size, v) for v in (14, 18, 30)], Image.fromarray((sh * 80).astype(np.uint8)))))
+    else:                                                                       # lo hundido: cada vez mas transparente hacia abajo (se ve el agua
+        b = np.asarray(img).copy(); h = b.shape[0]                              #   animada de debajo)
+        for k in range(sunk): b[h - sunk + k, :, 3] = (b[h - sunk + k, :, 3] * max(0.15, 0.75 - 0.6 * k / sunk)).astype(np.uint8)
+        img = Image.fromarray(b)
     F.obj.alpha_composite(img, (X, Y))
     cs = range(X // A, (X + img.width - 1) // A + 1); rs = range(Y // A, (Y + img.height - 1) // A + 1)
     sl = lambda cx, cy: (slice(max(0, cy * A - Y), max(0, min(img.height, (cy + 1) * A - Y))), slice(max(0, cx * A - X), max(0, min(img.width, (cx + 1) * A - X))))
@@ -208,7 +215,14 @@ HELI_IMG = gem("work/gemini/heli_unidad/3.png", 4.7)
 WRECK_IMG = gem("work/gemini/barco_varado/1.png", 3.5)
 prop(HELI_IMG, HELI[0] * A, HELI[1] * A, base=cells(36, 25, 42, 26))         # (el autor: solo la base de la cabina, con las ruedas;
 #                                                                                   por debajo de las palas y de la cola se pasa, y tapan a Snake)
-WX = WRECK[0] * A + 6; prop(WRECK_IMG, WX, int(curve[WX + WRECK_IMG.width // 2]) + 4 - WRECK_IMG.height)   # (encallado: el casco, en la espuma)
+WX, WY = WRECK[0] * A, WRECK[1] * A + A - 4 - WRECK_IMG.height                  # (encallado en el mar: bloquea solo el casco en el agua; la cubierta,
+_wa = ndimage.binary_opening(np.asarray(WRECK_IMG)[..., 3] > 0, np.ones((6, 6), bool))   #   la cabina y el mastil que suben sobre la arena,
+WRECK_BASE = {(cx, cy) for cx in range(WX // A, (WX + WRECK_IMG.width - 1) // A + 1)                   #   por detras, tapando)
+              for cy in range(WY // A, (WY + WRECK_IMG.height - 1) // A + 1) if (cx, cy) in SEA and
+              _wa[max(0, cy * A - WY):max(0, min(WRECK_IMG.height, (cy + 1) * A - WY)),
+                  max(0, cx * A - WX):max(0, min(WRECK_IMG.width, (cx + 1) * A - WX))].sum() > 0.3 * A * A}
+prop(WRECK_IMG, WX, WY, sunk=28, base=WRECK_BASE)
+for c in WRECK_BASE: F.autos[c] = (F.autos[c][0], (15, 0, 0))                    # (el agua bajo el casco, sin su etiqueta: no se surfea a traves)
 
 # algas que ha dejado la marea, en la arena mojada
 r = rng(7)
