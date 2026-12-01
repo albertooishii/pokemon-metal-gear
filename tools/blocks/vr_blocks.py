@@ -14,6 +14,7 @@ sys.path.insert(0, "tools/blocks"); sys.path.insert(0, "tools")
 import numpy as np
 from PIL import Image
 from hangar_rooms import Room, A, OUT, hexc, lerp
+from fr_muebles import bw_pc
 from vr_fondo import void                                                  # (el vacio de la VR: tambien la cima de Rojo)
 
 CYAN, CYAN_DIM, CYAN_HI = "#36c4d6", "#1f6f7c", "#a8f2fa"
@@ -111,12 +112,11 @@ def pad(r, x0, y0, x1, y1, c="#6fe6f4", block=False):                          #
     d.arc((X0, Y0, X1, Y1), 200, 290, fill=hexc("#e4fcff") + (255,))             # (el brillo de arriba a la izquierda)
     if block: r.blocked |= cells(x0, y0, x1, y1)
 
-def pc(r, x, y):                                                                 # el PC: terminal de pie, pantalla con luz (2 casillas)
-    box(r, x, y, x + 1, y + 1, top=8, lid="#3a4f6a")
-    R = r.R; X0, Y0 = x * A + 5, y * A + 10
-    R(X0, Y0, X0 + 22, Y0 + 12, "#0f3340"); R(X0 + 2, Y0 + 2, X0 + 20, Y0 + 10, "#3fb6c8")
-    for k in range(3): R(X0 + 4, Y0 + 3 + k * 3, X0 + 14 - k * 3, Y0 + 4 + k * 3, "#c8f6fc")
-    r.blocked |= cells(x, y, x + 1, y + 1)
+def pc(r, x, y):                                                                 # el PC de siempre (el de los Centros Pokemon: el de la carpa
+    pcs = bw_pc()                                                                #   medica, el B1 y el B2; el autor), con su base en (x, y)
+    r.shadow(x * A + 2, (y + 1) * A - 3, (x + 1) * A - 2, 3)
+    r.obj.alpha_composite(pcs, (x * A + (A - pcs.width) // 2, (y + 1) * A - 1 - pcs.height))
+    r.blocked.add((x, y)); r.high |= cells(x, y - 2, x, y - 1)                   # (sube dos filas: por detras, tapa)
 
 def ball(r, cx, cy, rx, ry):                                                     # Poke Ball de neon pintada en el suelo (la marca de la pista,
     im = Image.fromarray(r.G).convert("RGBA"); ov = Image.new("RGBA", im.size, (0, 0, 0, 0))   #   en 3/4: elipse): va en el suelo, se pisa
@@ -153,14 +153,14 @@ r = Room(W, H); void(r)
 X0, Y0, X1, Y1 = 8, 6, 22, 16
 slab(r, X0, Y0, X1, Y1, top_wall=True); wall(r, X0, X1, Y0)
 screen(r, 18, 21, 3, 4)
-counter(r); pc(r, 21, 13)
+counter(r); pc(r, 22, 14)                                                     # (el PC, contra la pared de la derecha)
 cube(r, 19, 9); pillar(r, 8, 16); pillar(r, 22, 7)
 pad(r, 14, 15, 16, 16)                                                          # (en 3/4: elipse, mas ancha que alta)
 pad(r, 14, 6, 16, 7, "#f0c070")                                                # (la plataforma a la sala, ambar: la puerta de antes, el autor)
 walk, seen = flood(r, (15, 15))
 assert seen == walk, f"recepcion: casillas sueltas {sorted(walk - seen)}"
 for c, what in (((10, 9), "delante del mostrador"), ((19, 6), "la pantalla"), ((20, 6), "la pantalla"), ((15, 6), "la plataforma a la sala"),
-                ((20, 13), "el PC"), ((15, 13), "la plataforma")):
+                ((22, 15), "el PC"), ((15, 13), "la plataforma")):
     assert c in seen, f"recepcion: no se llega a {what} {c}"
 assert (10, 6) not in seen, "recepcion: se llega detras del mostrador"
 bad = loose_check(r, ok=cells(14, 14, 16, 16) | cells(14, 6, 16, 7))   # (las plataformas van en el suelo)
@@ -168,7 +168,7 @@ assert not bad, f"recepcion: asoma sin prioridad {bad}"
 r.save("vr_recepcion", "VR Missions Lobby")
 pts["recepcion"] = {"w": W, "h": H, "arrive": [15, 15], "pad": [[x, y] for x in range(14, 17) for y in range(15, 17)],
                     "otacon": [10, 6], "counter_talk": [[x, 9] for x in range(8, 13)], "screen": [[19, 6], [20, 6]],
-                    "to_room": [[14, 6], [15, 6], [16, 6]], "back": [15, 7], "pc": [[21, 13], [22, 13]]}
+                    "to_room": [[14, 6], [15, 6], [16, 6]], "back": [15, 7], "pc": [[22, 13]]}
 
 # =============================== 2. LA SALA DE COMBATE ===============================
 W, H = 25, 25
