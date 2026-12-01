@@ -167,6 +167,23 @@ for lo_, hi_, pick in ((XC - 3 * A, XC, max), (XC, XC + 3 * A, min)):
         rock_ = not (src_ @ [0.3, 0.59, 0.11] > 150)
         if rim_[YL + 1, x_]: G[YL + 1, x_] = src_.astype(np.uint8)
         if rim_[YL, x_]: G[YL, x_] = (src_ * (0.8 if rock_ else 1.0)).astype(np.uint8)
+    # y la esquina, redondeada (el autor): un cuarto de circulo de radio RC del canto de arriba al borde de la cornisa (donde mas sale, en
+    # sus filas de debajo), con el canto en sus dos tonos como el resto; por fuera, la roca de la pared; por dentro, la nieve de la cornisa
+    RC, W_, w_ = 5, np.array(hexc("#eef3f9")), np.array(hexc("#c3cddb"))
+    side_ = [x_ for y_ in range(YL + 2, YL + 11) for x_ in range(lo_, hi_) if rim_[y_, x_]]
+    if not side_: continue
+    xs2 = max(side_) if pick is max else min(side_)                             # (el borde de la cornisa)
+    sgn = 1 if pick is max else -1
+    cx_, cy_ = xs2 - sgn * RC + 0.5, YL + RC + 0.5                              # (el centro del circulo, en px)
+    snow_ = G[YL + RC, int(cx_) - sgn * 8].copy()                                # (la nieve de la cornisa, de mas adentro)
+    for y_ in range(YL, YL + RC + 1):
+        for x_ in range(int(cx_), xs2 + sgn, sgn):
+            d_ = np.hypot(x_ + 0.5 - cx_, y_ + 0.5 - cy_)
+            if d_ > RC:                                                           # (fuera: la roca de la pared, la de su lado)
+                if G[y_, x_].astype(float) @ [0.3, 0.59, 0.11] > 150: G[y_, x_] = G[y_, x_ + sgn * 3]
+            elif d_ > RC - 1: G[y_, x_] = W_
+            elif d_ > RC - 2 and y_ <= YL + 2: G[y_, x_] = w_                     # (su tono de dentro, solo al doblar: el borde no lo lleva)
+            else: G[y_, x_] = G[y_, x_ - sgn * 6] if y_ > YL + 1 else snow_
 F.G[:] = G
 if "--debug" in sys.argv:                                                       # (depuracion: lo pintado sobre el suelo del paso, en rojo)
     d_ = (G != G0).any(2) & ~wall_ & ndimage.binary_dilation(cmask(cells_of("c")), iterations=24)
