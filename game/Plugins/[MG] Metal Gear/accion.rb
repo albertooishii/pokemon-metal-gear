@@ -140,7 +140,13 @@ class Game_Event
     pbSEPlay("Battle damage weak")
     @mg_ko_saved = [@character_name, @trigger, @through, @direction_fix, @step_anime]
     @move_type = 0; @mg_state = :ko; @mg_seeing = false; @mg_ko_until = System.uptime + secs
-    @character_name = "genome_down"; @trigger = 9; @through = true; @direction = 2; @direction_fix = true; @step_anime = true
+    @character_name = mg_down_graphic; @trigger = 9; @through = true; @direction = 2; @direction_fix = true; @step_anime = true
+  end
+
+  # su dibujo de tirado: el de su pagina de vencido (guard de tools/dock_events.rb: genome_down o, los de la unidad de la isla Akun, unidad_down)
+  def mg_down_graphic
+    pg = @event.pages.find { |p| p.condition.self_switch_valid && p.condition.self_switch_ch == "A" && p.graphic.character_name != "" }
+    pg ? pg.graphic.character_name : "genome_down"
   end
 
   def mg_ko_recover
