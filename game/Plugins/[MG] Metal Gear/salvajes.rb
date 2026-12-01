@@ -15,7 +15,23 @@ module MGWild
 
   VISIBLE = [82, 83, 87, 95, 98, 106, 108, 109, 115, 123, 124, 126, 141]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; el pasillo electrificado del
                                                                              #   almacen B2; la Cueva; los pisos, la planta baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX; los Ditto del crater de la isla Akun)
-  def self.visible? = VISIBLE.include?($game_map.map_id)
+  # en el posjuego, sin soldados, los interiores con salvajes tambien los muestran por el mapa, repartidos por toda la sala y nunca
+  # pegados unos a otros ni a Snake (el autor); los exteriores, como siempre
+  POST_SW, SPREAD = 264, 3                                             # (el juego, acabado; las casillas minimas de separacion)
+  def self.post_interior?
+    return false if !$game_switches || !$game_switches[POST_SW] || GameData::MapMetadata.try_get($game_map.map_id)&.outdoor_map
+    !!$PokemonEncounters && ($PokemonEncounters.has_land_encounters? || $PokemonEncounters.has_cave_encounters?)
+  end
+  def self.visible? = VISIBLE.include?($game_map.map_id) || post_interior?
+  def self.spread_tile                                                 # (una casilla al azar de la sala, lejos de Snake y de los demas)
+    20.times do
+      x, y = rand($game_map.width), rand($game_map.height)
+      next if (x - $game_player.x).abs + (y - $game_player.y).abs < SPREAD
+      next if $game_map.events.values.any? { |e| e.is_a?(Game_PokeEvent) && (e.x - x).abs + (e.y - y).abs < SPREAD }
+      return [x, y] if pbTileIsPossible(x, y)
+    end
+    nil
+  end
 
   MUK_FORM = proc { MGWild.stage >= 10 ? [0, 1].sample : 0 }               # (en el posjuego, los dos Muk)
   FORMS = { 110 => { VULPIX: 1, NINETALES: 1, SANDSHREW: 1, SANDSLASH: 1 },   # mapa => especies que salen en otra forma (el campo nevado: los
@@ -45,6 +61,10 @@ class PokemonEncounters
   alias __mg_zone_possible_tile encounter_possible_here_on_tile? unless method_defined?(:__mg_zone_possible_tile)
   def encounter_possible_here_on_tile?(x, y) = !MGCamo.on? && MGWild.allowed?(x, y) && __mg_zone_possible_tile(x, y)
 end
+
+# donde aparecen: en los interiores del posjuego, por toda la sala (MGWild.spread_tile); en los demas, cerca de Snake, como siempre
+alias __mg_spread_choose_tile pbChooseTileOnStepTaken unless defined?(__mg_spread_choose_tile)
+def pbChooseTileOnStepTaken = MGWild.post_interior? ? MGWild.spread_tile : __mg_spread_choose_tile
 
 # fuera de esos mapas, los encuentros de siempre
 alias __mg_voe_pbBattleOrSpawnOnStepTaken pbBattleOrSpawnOnStepTaken unless defined?(__mg_voe_pbBattleOrSpawnOnStepTaken)
