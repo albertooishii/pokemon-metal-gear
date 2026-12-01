@@ -251,7 +251,7 @@ def tent(name, vial_case=True):                              # (vial_case: con e
     foot_shadow(px_ + 4, 3 * A - 3, px_ + 13, 3)
     c.obj.alpha_composite(pc, (px_, py_)); c.block(6, 2, 1, 1)
     # el maletin del Vial (evento chest_vial en (4, 2), la caja centrada bajo la cruz roja: asoma media casilla a cada lado)
-    if vial_case: foot_shadow(4 * A - 7, 3 * A - 2, 5 * A + 6, 4); c.block(3, 2, 3, 1)
+    if vial_case: foot_shadow(4 * A - 7, 6 * A - 2, 5 * A + 6, 4); c.block(3, 5, 3, 1)   # (el maletin, en medio de la sala: el autor)
     # catre militar plegable (referencias/catre_militar.webp; aqui se cura al equipo), en horizontal y pegado a la esquina,
     # en 3/4: lona verde oliva (luz arriba, cede en el centro) cuyo costado en sombra envuelve el larguero, barras de aluminio
     # en los extremos, manta enrollada a los pies y tres aspas de patas vistas de lado (como de verdad: la pata de delante

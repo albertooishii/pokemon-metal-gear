@@ -42,7 +42,7 @@ TENT_OUT = [77, 13, 20, 2]                # al salir de la carpa medica: delante
 def tent_events
   m, x, y, d = TENT_OUT
   {
-    1 => chest(1, 4, 2, TENT, ":VIAL", "chest_vial", empty: "chest_empty_c", after: proc {   # contra la lona del fondo, bajo la cruz roja
+    1 => chest(1, 4, 5, TENT, ":VIAL", "chest_vial", empty: "chest_empty_c", after: proc {   # en medio de la sala (el autor)
            script "MGVial.fill"
            # Naomi (jefa del equipo medico de FOX-HOUND) explica el Vial por el Codec
            script "MGCodec.call(:campbell, \"140.85\")"
@@ -56,12 +56,13 @@ def tent_events
            say "Naomi: Soy la jefa del equipo médico de FOX-HOUND, ¿recuerdas?"
            script "MGCodec.close"
          }),
-    6 => chest_side(6, 3, 2, TENT, 1), 8 => chest_side(8, 5, 2, TENT, 1),        # (la caja, centrada en su casilla, asoma a las dos de los lados)
+    6 => chest_side(6, 3, 5, TENT, 1), 8 => chest_side(8, 5, 5, TENT, 1),        # (la caja, centrada en su casilla, asoma a las dos de los lados)
     2 => event(2, "Salida", 4, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),   # salida de dos de ancho: pulsando abajo
     7 => event(7, "Salida", 5, 8, [page(trigger: 1, list: cmds { door_exit m, x, y, d })]),   # desde el felpudo (4-5, 7)
     3 => event(3, "Catre", 1, 2, [page(list: cmds { script "MGVial.rest" })]),          # catre (x1-2, fila 2): se cura al equipo y se
     5 => event(5, "Catre", 2, 2, [page(list: cmds { script "MGVial.rest" })]),          # rellena el Vial; desde abajo
     4 => event(4, "PC", 6, 2, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })]),
-    9 => living_pokemon(9, "CHANSEY", 6, 5, "Chansey cuida de la enfermería, con un huevo listo por si alguien llega herido.")   # (dentro: el autor)
+    9 => living_pokemon(9, "CHANSEY", 4, 2, "Chansey cuida de la enfermería, con un huevo listo por si alguien llega herido.")   # (arriba en el centro,
+    #                                                                                                                         pegada a la pared, como en las demas: el autor)
   }
 end
