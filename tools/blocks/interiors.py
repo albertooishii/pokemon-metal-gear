@@ -28,6 +28,8 @@ class Room:
         self.W, self.H = W, H; self.AW, self.AH = W * A, H * A
         self.G = np.zeros((self.AH, self.AW, 3), np.uint8); self.G[:] = hexc("#0b0e14")   # fuera: oscuridad (no negro puro)
         self.obj = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0)); self.d = ImageDraw.Draw(self.obj)
+        self.front = Image.new("RGBA", (self.AW, self.AH), (0, 0, 0, 0))     # lo que tapa a quien pasa por detras (capa 1, con prioridad pri)
+        self.pri = {}
         self.blocked = set(); self.walk = set()
     def R(self, x0, y0, x1, y1, c):
         c = (hexc(c) + (255,)) if isinstance(c, str) else (c if len(c) == 4 else c + (255,))
@@ -55,7 +57,7 @@ class Room:
             k = (t.tobytes(), at)
             if k not in index: index[k] = len(tiles); tiles.append(t); attrs.append(at)
             return index[k]
-        OBJ = np.asarray(self.obj)
+        OBJ = np.asarray(self.obj); FRONT = np.asarray(self.front)
         layers = [[[-1] * self.W for _ in range(self.H)] for _ in range(3)]
         for y in range(self.H):
             for x in range(self.W):
@@ -63,6 +65,8 @@ class Room:
                 layers[0][y][x] = add(self.G[y * A:(y + 1) * A, x * A:(x + 1) * A], at)
                 t = OBJ[y * A:(y + 1) * A, x * A:(x + 1) * A]
                 if t[..., 3].any(): layers[2][y][x] = add(t, at)
+                t = FRONT[y * A:(y + 1) * A, x * A:(x + 1) * A]
+                if t[..., 3].any(): layers[1][y][x] = add(t, (0, self.pri.get((x, y), 1), 0))   # (no bloquea: tapa)
         cols = 8; rows = (len(tiles) + cols - 1) // cols
         ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
         for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
@@ -324,6 +328,8 @@ def tent_barracon(c, R, foot_shadow, camp_cot):
     # techo (por la columna libre del fondo: detras de ella no se pasa)
     SX0, SX1, SY0, SY1 = 4 * A + 2, 5 * A - 2, 4 * A - 3, 5 * A - 2
     foot_shadow(SX0 + 1, SY1 - 1, SX1 + 3, 3); warm_halo(c, (SX0 + SX1) // 2, SY1 - 4, 26, 85)
+    obj_, d_ = c.obj, c.d                                                                                    # (la estufa y su tubo, aparte:
+    st = Image.new("RGBA", obj_.size, (0, 0, 0, 0)); c.obj, c.d = st, ImageDraw.Draw(st)                   #  lo de encima de su fila, delante)
     for lx in (SX0 + 1, SX1 - 3): R(lx, SY1 - 4, lx + 2, SY1, "#2f2c2b"); R(lx - 1, SY1 - 1, lx + 3, SY1, "#24211f")
     shades = ["#4a4542", "#56514e", "#4a4542", "#3e3a38", "#36322f", "#2e2b29"]
     for k in range(SX1 - SX0): R(SX0 + k, SY0 + 2, SX0 + k + 1, SY1 - 4, shades[min(len(shades) - 1, k * len(shades) // (SX1 - SX0))])
@@ -333,7 +339,11 @@ def tent_barracon(c, R, foot_shadow, camp_cot):
     R(SX0 + 3, 3, SX0 + 8, SY0, "#4a4644"); R(SX0 + 3, 3, SX0 + 4, SY0, "#6e6965"); R(SX0 + 7, 3, SX0 + 8, SY0, "#34302e")   # tubo
     for yy in (A, 2 * A + 4, 3 * A + 4): R(SX0 + 2, yy, SX0 + 9, yy + 2, "#3e3a38"); R(SX0 + 2, yy, SX0 + 9, yy + 1, "#5a5552")   # sus juntas
     R(SX0 + 1, 1, SX0 + 10, 4, "#6c7356"); R(SX0 + 1, 1, SX0 + 10, 2, "#7f8866"); R(SX0 + 2, 3, SX0 + 9, 4, "#454b35")   # el collarin en la lona
-    c.block(4, 2, 1, 3)
+    c.obj, c.d = obj_, d_
+    low = st.crop((0, 4 * A, st.width, st.height)); c.obj.alpha_composite(low, (0, 4 * A))                # su fila: a su altura
+    c.front.alpha_composite(st.crop((0, 0, st.width, 4 * A)), (0, 0))                                      # encima: tapa a quien pasa
+    c.pri.update({(4, y): 4 - y for y in range(4)})                                                         #   por detras (mas arriba, mas)
+    c.block(4, 4, 1, 1)                                                                                     # (por detras se pasa: el autor)
     # las cajas de raciones: dos de madera de listones (las de MGS1 del campamento: hangar_rooms.wood_crates) con su rotulo, y encima los
     # paquetes de racion, alguno caido (Delibird, evento, rebusca a su lado)
     from hangar_rooms import Room as _HR
