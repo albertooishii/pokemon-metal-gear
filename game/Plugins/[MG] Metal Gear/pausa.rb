@@ -1515,8 +1515,11 @@ MenuHandlers.add(:pause_menu, :pickup, {
   "effect"    => proc { |menu|
     menu.pbHideMenu
     menu.mg_show_contact("Coronel", freq: "140.85")
-    pbMessage(_INTL("Snake: Coronel, necesito que me recojan."))
-    pbMessage(_INTL("Campbell: Entendido, Snake. Active el sistema de recuperación Fulton: el globo le izará y le recogeremos desde el aire."))
+    if !$PokemonGlobal.mg_pickup_told                                   # (la explicacion, solo la primera vez; despues, la pregunta: el autor)
+      $PokemonGlobal.mg_pickup_told = true
+      pbMessage(_INTL("Snake: Coronel, necesito que me recojan."))
+      pbMessage(_INTL("Campbell: Entendido, Snake. Active el sistema de recuperación Fulton: el globo le izará y le recogeremos desde el aire."))
+    end
     pbMessage(_INTL("Campbell: ¿Adónde le llevamos?"))
     dest = nil
     pbFadeOutIn { dest = PokemonRegionMapScreen.new(PokemonRegionMap_Scene.new(-1, false)).pbStartFlyScreen }
@@ -1582,13 +1585,21 @@ module MGFulton
     c.visible = false; y0 = b.y
     run(0.5) { |k| b.y = y0 - (k * k * 220).round; b.opacity = 255 * (1 - k) }   # el globo, suelto, se va
     [b, c].each { |s| s.bitmap.dispose if s == c; s.dispose }
-    MGRexReplay.offer                                                   # (en el hangar de REX: el Coronel ofrece repetir el final; rex.rb)
+  end
+  # de vuelta adonde estaba antes de entrar en el hangar de REX (si no acepta repetir el final: rex.rb), colgado del globo
+  def back
+    m, x, y = $PokemonGlobal.mg_rex_back || [77, 13, 20]                # (si no se sabe, al helipuerto)
+    up; MGFade.fade_out
+    $game_temp.player_new_map_id, $game_temp.player_new_x, $game_temp.player_new_y = m, x, y
+    $game_temp.player_new_direction = 2; $game_temp.player_transferring = true
+    land_next
   end
   def update
     return if $game_temp.player_transferring || !$scene.is_a?(Scene_Map) || $game_temp.message_window_showing
     return land if @land
     explain if $game_switches[MGEscape::SW_CLEARED] && !$PokemonGlobal.mg_fulton_told && !pbMapInterpreterRunning? && !MGCodec.busy?
-  end
+    MGRexReplay.offer if !pbMapInterpreterRunning? && !MGCodec.busy?   # (en el hangar de REX, por el globo o andando: repetir el final o
+  end                                                                   #   salir de alli; rex.rb)
 
   # la primera vez que se juega tras acabar (al cargar la partida o nada mas pasar los creditos, en la carpa medica del helipuerto): una
   # sola llamada del Coronel (el autor): la isla Akun (la unidad del Presidente, a por Mewtwo), el globo de recogida para ir a ella o a
@@ -1630,6 +1641,7 @@ end
 
 class PokemonGlobalMetadata
   attr_accessor :mg_fulton_told                                         # (la llamada del Coronel sobre el Fulton, ya hecha)
+  attr_accessor :mg_pickup_told, :mg_rex_back                           # (la explicacion de «Pedir recogida», ya oida; de donde se vino al hangar de REX)
 end
 
 class Scene_Map

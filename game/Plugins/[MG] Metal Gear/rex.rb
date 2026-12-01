@@ -505,9 +505,9 @@ module MGRexReplay
     MGCodec.call(:campbell, "140.85")
     pbMessage(_INTL("Campbell: Snake, está en el hangar de Metal Gear REX..."))
     yes = pbConfirmMessage(_INTL("Campbell: ¿Quiere volver a vivir el final de la misión? Desde REX hasta la huida, como la primera vez."))
-    pbMessage(yes ? _INTL("Campbell: Entendido. Buena suerte, Snake.") : _INTL("Campbell: Como quiera. Si cambia de opinión, pida que le traigamos aquí."))
+    pbMessage(yes ? _INTL("Campbell: Entendido. Buena suerte, Snake.") : _INTL("Campbell: Entonces no puede quedarse ahí: el hangar es zona restringida. Le sacamos con el globo."))
     MGCodec.close
-    start if yes
+    yes ? start : MGFulton.back                                         # (sin la mision final, el hangar no se explora: el autor)
   end
   def start
     $PokemonGlobal.mg_rex_replay = true
@@ -518,8 +518,18 @@ module MGRexReplay
     $game_player.moveto(16, 18); $game_player.turn_up                   # (donde llega con REX, como desde la base)
     $game_switches[SW_ARRIVED] = true; $game_map.need_refresh = true
   end
-  def finish = ($PokemonGlobal.mg_rex_replay = nil)                     # (al acabar los creditos: MGCredits.play)
+  def finish = ($PokemonGlobal.mg_rex_replay = nil)
+  # de donde se viene al hangar (andando desde la base o con el globo): adonde le devuelve el globo si no repite el final
+  def mark_back(to) = ($PokemonGlobal.mg_rex_back = [$game_map.map_id, $game_player.x, $game_player.y] if to == HANGAR && $game_map.map_id != HANGAR)                     # (al acabar los creditos: MGCredits.play)
 end
 class PokemonGlobalMetadata
   attr_accessor :mg_rex_replay
+end
+
+class Scene_Map                                                         # (antes de llegar al hangar de REX: de donde viene; MGRexReplay.mark_back)
+  alias __mg_rex_back_transfer transfer_player unless method_defined?(:__mg_rex_back_transfer)
+  def transfer_player(*args)
+    MGRexReplay.mark_back($game_temp.player_new_map_id) if $game_temp.player_transferring
+    __mg_rex_back_transfer(*args)
+  end
 end
