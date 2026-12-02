@@ -40,7 +40,7 @@ def vr_room_events
 end
 
 VR_BGM = ->(name) { File.exist?("game/Audio/BGM/#{name}.ogg") ? name : "Battle Frontier" }   # (las de Pokemon Anil, en cuanto esten)
-build_blocks_map(json: "work/blocks/vr_recepcion_blocks.json", tileset_id: 90, map_id: LOBBY, name: "VR Missions", bgm: VR_BGM.("Torre Batalla"),
+build_blocks_map(json: "work/blocks/vr_recepcion_blocks.json", tileset_id: 90, map_id: LOBBY, name: "VR Missions", bgm: VR_BGM.("Liga VR"),
                  events: vr_lobby_events, switches: { SW_VR_CLEARED => "VR Missions superadas" })
 build_blocks_map(json: "work/blocks/vr_sala_blocks.json", tileset_id: 91, map_id: ROOM, name: "VR Missions Sala", bgm: VR_BGM.("Liga VR"),
                  events: vr_room_events)
