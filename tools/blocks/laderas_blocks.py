@@ -55,11 +55,6 @@ valley = (ndimage.gaussian_filter(low.astype(float), 7.0) + (nz - 0.5) * 0.08 > 
 G = F.G.copy()
 ROCK = BASALT                                                                   # (la roca de los riscos: el basalto del crater, que casa con el en la union:
 face, side = cliff_walls(G, valley, ROCK, seed=74)                              #   el autor, la isla es un volcan)
-# unido al crater por arriba, sin carga: bajo el pie de la cara de su terraza de abajo (crater_points, seam_face) la cara del risco sigue de
-# una pieza, sin su franja de arriba (el autor: parecian dos paredes apiladas); la franja de en medio, una casilla mas abajo, otra vez
-SEAM_ = json.load(open(OUT + "crater_points.json"))["seam_face"]                 # (y bajo las paredes del desfiladero; bajo su suelo,
-xs_ = slice(max(0, min(a for a, _ in SEAM_)), min(AW, max(b for _, b in SEAM_)))  #   la escalera)
-top_ = face[:A, xs_] & face[A:2 * A, xs_]; sub_ = G[:A, xs_]; sub_[top_] = G[A:2 * A, xs_][top_]
 def mouth(key, draw=True):                                                      # (una boca en la cara de su risco: 4 de ancho, con el suelo delante)
     cs = sorted(cells_of(key)); x0 = cs[0][0] - (2 - (cs[-1][0] - cs[0][0] + 1) // 2); ty = max(y for _, y in cs) + 1
     if draw: anil_cave(G, x0, ty, ROCK)
@@ -405,6 +400,11 @@ for y0_ in sorted({y for _, y in cells_of("S")} & {0, 10}):                    #
     y1_ = max(y for x, y in cells_of("S") if x in SX)                           #   su risco (en su columna hay mas caras, abajo)
     fm = np.zeros_like(face); fm[max(0, y0_ * A - 8):(y1_ + 1) * A] = face[max(0, y0_ * A - 8):(y1_ + 1) * A]
     F.stairs |= carved_stairs(R, fm, SX[0], SX[-1], ROCK[3], ROCK[1], ROCK[2], ROCK[0], rows=3)
+# la escalera del corte (el autor): por el risco de arriba, de la explanada a la union, donde sigue la del paso del crater; a sus lados, la
+# terraza y su cara acaban en curva contra ella, como las del crater a los lados de su paso
+CUT = sorted(c for c in cells_of("c") if K(c[0] - 1, c[1]) in "Rm" or K(c[0] + 1, c[1]) in "Rm")
+cut_ = np.zeros_like(face); cut_[:(max(y for _, y in CUT) + 1) * A, min(x for x, _ in CUT) * A:(max(x for x, _ in CUT) + 1) * A] = True
+F.stairs |= carved_stairs(R, cut_, min(x for x, _ in CUT), max(x for x, _ in CUT), ROCK[3], ROCK[1], ROCK[2], ROCK[0])
 F.blocked |= (SOLID - cells_of("cS")) | (WATER - set(BRIDGE))
 F.blocked -= STREAM                                                             # (el arroyo helado: se pisa y se resbala, como el lago)
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked

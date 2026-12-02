@@ -26,9 +26,8 @@ import bw_cave
 
 MASK = [list(l) for l in open("work/planos/crater_mask.txt").read().split("\n") if l]
 PD = 5                                                                          # (5 casillas mas por cada lado que el boceto: las terrazas de fuera)
-PDB = PD - 3                                                                    # (abajo, 3 menos: la cara de la terraza de abajo acaba en la union
-#   con las laderas, sin cornisa debajo, y sigue el risco de ellas; el autor. De ella se ven 2 filas: con 3 la pared se hacia muy alta y la
-#   escalera del risco, mas arriba)
+PDB = PD - 2                                                                    # (abajo, 2 menos: la cara de la terraza de abajo acaba en la union
+#   con las laderas, sobre su terraza; el autor)
 MASK = [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PD)] + [["v"] * PD + r + ["v"] * (PD - 1) for r in MASK] + \
        [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PDB)]                  # (una columna menos a la derecha: el ancho, impar,
 #                                                                                 con una columna en medio, la de la escalera y Mewtwo: el autor)
@@ -123,12 +122,15 @@ G0 = F.G.copy()
 CLIP = ~cmask({(x + dx, y + dy) for x, y in cells_of("c") for dx in range(-3, 4) for dy in range(-3, 4)})
 PADV = 3 * A + 8                                                                # (la de abajo, con lo bajo de debajo del borde, fuera del mapa: su
 Gu = np.concatenate([G0, G0[-PADV:]], 0)                                        #   cara, hasta el borde; lo de fuera se tira)
-HIDE = A                                                                        # (una fila de su cara queda fuera, bajo la union: se ven 2)
-pad_ = lambda m: np.concatenate([m, np.repeat(m[-1:], HIDE, 0), np.ones((PADV - HIDE, AW), bool)])
-low_u = pad_(cmask({(x, y) for y in range(H) for x in range(W) if (x, y) not in HIGH | TERRACE | TERRACE2}))
+low_u = np.concatenate([cmask({(x, y) for y in range(H) for x in range(W) if (x, y) not in HIGH | TERRACE | TERRACE2}), np.ones((PADV, AW), bool)])
 vu = (ndimage.gaussian_filter(low_u.astype(float), 7.0) + (np.concatenate([nz, nz[:PADV]]) - 0.5) * 0.08 > 0.5) | \
-     pad_(cmask(cells_of(".cwapforv")))                                        # (lo bajo de fuera, en curva como lo de dentro: la esquina de la
+     np.concatenate([cmask(cells_of(".cwapforv")), np.ones((PADV, AW), bool)])  # (lo bajo de fuera, en curva como lo de dentro: la esquina de la
 vu_full = vu.copy(); vu[:AH] &= ~cmask(C_UP["u"])                                #   cara con el paso, redondeada)
+PASO_COLS = sorted({x for x, _ in cells_of("c")})                               # (y bajo la union, las paredes del paso siguen rectas hasta
+pill_ = np.zeros((AH + PADV, AW), bool)                                         #   el borde, sin abrirse en curva: las del corte de la
+for x_ in (PASO_COLS[0] - 2, PASO_COLS[0] - 1, PASO_COLS[-1] + 1, PASO_COLS[-1] + 2): pill_[AH:, x_ * A:(x_ + 1) * A] = True   # escalera de
+vu_full = ((ndimage.gaussian_filter((low_u & ~pill_).astype(float), 7.0) + (np.concatenate([nz, nz[:PADV]]) - 0.5) * 0.08 > 0.5) |   # las laderas
+           np.concatenate([cmask(cells_of(".cwapforv")), np.ones((PADV, AW), bool)])) & ~pill_   # las siguen, de una pieza: el autor)
 CLIP_PAD = np.concatenate([CLIP, np.ones((PADV, AW), bool)])
 face_u, side_u = cliff_walls(Gu, vu, BASALT, seed=143, clip_lip=CLIP_PAD)    # (de la mas baja a la
 Gu = Gu[:AH]; face_u, side_u = face_u[:AH], side_u[:AH]                         #   mas alta: las terrazas y la cresta)
@@ -218,6 +220,11 @@ ft_ = bare_ & np.roll(face, 1, 0); G[ft_] = hexc("#4b5872")
 for k_ in range(1, 5):
     sh_ = bare_ & np.roll(face, k_, 0) & ~ft_; G[sh_] = (G[sh_] * (0.84 + 0.035 * k_)).astype(np.uint8)
 F.G[:] = G
+# la escalera del paso (el autor): de lo alto del paso hasta la union, donde sigue la del corte de las laderas, todo seguido; sus peldanos,
+# a la par de los de ella (empiezan 2 px por encima de su borde, cada 6: aqui, 2 px por encima de lo alto del paso, que cae en la misma fase)
+st_ = np.zeros((AH, AW), bool); st_[min(y for _, y in cells_of("c")) * A:, PASO_COLS[0] * A:(PASO_COLS[-1] + 1) * A] = True
+assert (min(y for _, y in cells_of("c")) * A - 2 - (AH - 2)) % 6 == 0, "los peldanos no casan con los de las laderas"
+F.stairs |= carved_stairs(R, st_, PASO_COLS[0], PASO_COLS[-1], BASALT[3], BASALT[1], BASALT[2], BASALT[0])
 if "--debug" in sys.argv:                                                       # (depuracion: lo pintado sobre el suelo del paso, en rojo)
     d_ = (G != G0).any(2) & ~wall_ & ndimage.binary_dilation(cmask(cells_of("c")), iterations=24)
     dbg = G.copy(); dbg[d_] = (255, 0, 0); Image.fromarray(dbg).save("/tmp/claude-1000/-home-albertooishii-Documentos-Pok-mon-Metal-Gear/7eb1f1ad-8f72-4ab1-89d6-4793dc603449/scratchpad/dbg.png")
