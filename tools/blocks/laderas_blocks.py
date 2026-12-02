@@ -138,7 +138,7 @@ for y in range(fy0, POOL_Y):
     sk = max(0, y - KNEE)                                                       # (la falda: se abre en curva)
     spread = int(round(2 * k + (sk ** 1.35) * 0.9))
     xa_, xb_ = ix0 - spread + wob(y, 1.0), ix1 + spread + wob(y, 2.7)
-    if y >= LTOP_ * A: xa_ = max(xa_, min(x for x, yy in LAKE_C if yy == LTOP_) * A + 3)   # (la falda, solo sobre el lago)
+    xa_, xb_ = max(xa_, ix0 - 3), min(xb_, ix1 + 3)                             # (la falda, igual a los dos lados: el autor)
     b_ = min(1, sk / max(1, POOL_Y - KNEE))                                     # (0: la caida; 1: ya es lago)
     for cx, cw, sd in cols_:
         for x in range(max(cx, xa_), min(cx + cw, xb_)):
@@ -343,15 +343,24 @@ def snow_mound(x, y, ice=False):                                                
                 0 if k_ == h - 1 else 1 if g_ > 0.6 else 2 if g_ > 0.3 else 3]
             F.obj.putpixel((xx, Y - k_), hexc(c) + (255,))
 r2 = random.Random(77); last_big = None
-ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + 1) * A + 2, (y + 1) * A + 3) for x, y in SHORE | LAKE_ROCKS])
-for x, y in sorted(SHORE, key=lambda c: (c[1], c[0])):
-    k_ = r2.random()
+# a los lados del pie de la cascada, sus rocas en espejo (el autor: simetrico): a la derecha, en la orilla, la pequena junto a ella y la
+# grande; a la izquierda, la grande ya esta en la orilla, una fila mas abajo, y la pequena, junto a ella, en la nieve, donde no llega
+# ninguna resbalada (el puzle no cambia)
+FOOT_R = {(FX1 // A, LTOP_): "small", (FX1 // A + 1, LTOP_): "big"}
+FOOT_L = {(FX0 // A - 1, LTOP_): "small"}
+assert set(FOOT_R) <= SHORE and not set(FOOT_L) & LAKE, "las rocas del pie de la cascada"
+ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + 1) * A + 2, (y + 1) * A + 3) for x, y in SHORE | LAKE_ROCKS | set(FOOT_L)])
+for x, y in sorted(SHORE | set(FOOT_L), key=lambda c: (c[1], c[0])):
+    k_ = r2.random() if (x, y) in SHORE else None                               # (la misma suerte que antes para las de la orilla)
+    kind = FOOT_R.get((x, y)) or FOOT_L.get((x, y))
     if (x, y) in FOOT: pass                                                     # (el pie de la cascada: su monton de hielo, arriba)
-    elif k_ < 0.18 and (last_big is None or abs(last_big[0] - x) + abs(last_big[1] - y) > 3):
+    elif kind == "small": small_rock(x, y)
+    elif kind == "big" or (k_ < 0.18 and (last_big is None or abs(last_big[0] - x) + abs(last_big[1] - y) > 3)):
         F.obj.alpha_composite(BOULDER, (x * A + (A - BOULDER.width) // 2, (y + 1) * A - BOULDER.height + 2)); F.high.add((x, y - 1)); last_big = (x, y)
     else: small_rock(x, y)                                                      # (rocas: un monton de nieve parecia que se pisaba; el autor)
 for x, y in sorted(LAKE_ROCKS, key=lambda c: c[1]): small_rock(x, y)
 LAKE_ROCKS = LAKE_ROCKS | SHORE
+F.blocked |= set(FOOT_L)
 F.blocked |= LAKE_ROCKS
 
 # =============================== LOS CRISTALES DE HIELO, delante de la gruta ===============================
