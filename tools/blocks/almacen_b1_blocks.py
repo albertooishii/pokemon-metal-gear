@@ -204,6 +204,7 @@ while todo:
     if c in seen or c not in WALK: continue
     seen.add(c); todo += [(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 assert seen == WALK, f"casillas sueltas: {sorted(WALK - seen)}"
+F.shadow(23 * A + 1, 21 * A - 1, 27 * A - 1)                                      # la de las cuatro taquillas de la fila 20 (almacen_b1_events.rb)
 n = F.save("almacen_b1", "Shadow Moses Nuke B1", WALK)
 pts = {"lift": [(x, 13) for x in LIFT], "lift_arrive": [(x, 14) for x in LIFT],
        "doors": {"door5": list(DOOR5), "men": list(MEN_DOOR), "women": list(WOMEN_DOOR), "office": list(OFFICE_DOOR)},

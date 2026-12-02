@@ -67,6 +67,12 @@ def almacen_b1_events
   px, py = AB1["pc"]; cx, cy = AB1["cot"]
   ev[70] = event(70, "PC", px, py, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
   [[71, cy], [72, cy + 1]].each { |id, y| ev[id] = event(id, "Catre", cx, y, [page(list: cmds { script "MGVial.rest" })]) }
+  # cuatro taquillas contra el cristal de la fila 20 (el autor): lo que Snake ve dentro la primera vez que se mete
+  ev[80] = locker_event(80, 23, 20, ["Trajes de oficina bien planchados y una corbata llena de Pikachu. Alguien tiene sentido del humor."])
+  ev[81] = locker_event(81, 24, 20, ["Una nota pegada por dentro: «Recordatorio: el Grimer de Oscar NO cuenta como personal de limpieza»."])
+  ev[82] = locker_event(82, 25, 20, ["Una revista de la Liga con una página doblada: «Cómo criar a tu Eevee en climas fríos».",
+                                     "...En este ejército hay de todo."])
+  ev[83] = locker_event(83, 26, 20, ["Detrás de un abrigo hay algo guardado..."], item: "SUPERPOTION")
   ev[73] = event(73, "Item", 4, 46, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")])
   ev
 end
