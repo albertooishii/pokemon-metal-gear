@@ -321,9 +321,10 @@ class Game_Event
 
   alias __mg_guard_update update unless method_defined?(:__mg_guard_update) || private_method_defined?(:__mg_guard_update)
   def update
-    return if mg_guard? && MGCodec.busy?                                 # (en el codec, quietos: MGCodec.busy?)
-    __mg_guard_update
-    mg_guard_think if mg_guard?
+    codec = mg_guard? && MGCodec.busy?                                   # (en el codec, quietos y sin ver a nadie; salvo si los mueve una escena,
+    return if codec && !@move_route_forcing                              #   que anda pero no vigila: India en el radar de la llegada al Helipuerto
+    __mg_guard_update                                                    #   se quedaba a medio paso y la llamada esperandole, el autor)
+    mg_guard_think if mg_guard? && !codec
   end
 
   # En su ronda, un guardia no se gira a mirar una pared o unas cajas que tiene pegadas (los vistazos de look_after)
