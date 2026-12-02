@@ -69,11 +69,10 @@ ItemHandlers::UseInField.add(:OUTFITBAG, proc { |_item|
   if MGCamo.on? || was                                                  # (el camuflaje: su sonido, y casi transparente o no)
     pbSEPlay("Anim/PRSFX- Teleport", 70, MGCamo.on? ? 120 : 90)
     $game_player.opacity = MGCamo.on? ? MGCamo::OPACITY : 255
-    pbRemovePokeEvents if MGCamo.on? && defined?(pbRemovePokeEvents)
   else
     pbSEPlay("MGS item equip")
   end
-  pbMessage(MGCamo.on? ? _INTL("Snake se ha puesto el camuflaje óptico. Ni los soldados ni los Pokémon salvajes le verán.") : _INTL("Snake se ha cambiado de ropa."))
+  pbMessage(MGCamo.on? ? _INTL("Snake se ha puesto el camuflaje óptico. Los soldados no le verán, y los Pokémon escondidos en la hierba no le saldrán.") : _INTL("Snake se ha cambiado de ropa."))
   next true
 })
 class Game_Player

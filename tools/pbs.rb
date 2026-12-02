@@ -1736,7 +1736,7 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   FieldUse = Direct
   Flags = KeyItem
-  Description = La bolsa militar de Snake, con sus trajes. Úsala para cambiarte: la capucha del Muelle, el traje de infiltración, sin camiseta o el camuflaje óptico de Otacon (los Pokémon salvajes no te ven).
+  Description = La bolsa militar de Snake, con sus trajes. Úsala para cambiarte: la capucha del Muelle, el traje de infiltración, sin camiseta o el camuflaje óptico de Otacon (como un repelente: no te salen los Pokémon escondidos en la hierba).
   #-------------------------------
   [GIGANTAITE]
   Name = Gigamaxita

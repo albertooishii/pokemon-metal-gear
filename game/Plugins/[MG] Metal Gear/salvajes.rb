@@ -60,9 +60,10 @@ end
 # la casilla: sin esto salian igual; los Ditto del laboratorio secreto antes de su puzle)
 class PokemonEncounters
   alias __mg_zone_possible encounter_possible_here? unless method_defined?(:__mg_zone_possible)
-  def encounter_possible_here? = !MGCamo.on? && MGWild.allowed? && __mg_zone_possible   # (ni con el camuflaje optico puesto: objetos.rb)
+  def encounter_possible_here? = (!MGCamo.on? || MGWild.visible?) && MGWild.allowed? && __mg_zone_possible   # (el camuflaje optico, como un
+  #   repelente: quita los que no se ven, los de la hierba alta; los que se ven por el mapa, no: el autor; objetos.rb)
   alias __mg_zone_possible_tile encounter_possible_here_on_tile? unless method_defined?(:__mg_zone_possible_tile)
-  def encounter_possible_here_on_tile?(x, y) = !MGCamo.on? && MGWild.allowed?(x, y) && __mg_zone_possible_tile(x, y)
+  def encounter_possible_here_on_tile?(x, y) = (!MGCamo.on? || MGWild.visible?) && MGWild.allowed?(x, y) && __mg_zone_possible_tile(x, y)
 end
 
 # donde aparecen: en los interiores del posjuego, por toda la sala (MGWild.spread_tile); en los demas, cerca de Snake, como siempre
