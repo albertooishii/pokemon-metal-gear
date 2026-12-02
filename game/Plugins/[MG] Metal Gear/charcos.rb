@@ -124,6 +124,19 @@ class Sprite_Reflection
     ev = event
     tag = ($game_map.terrain_tag(ev.x, ev.y + 1) rescue nil)
     @sprite.visible = false unless tag&.shows_reflections && $game_map.valid?(ev.x, ev.y + 1)
+    mg_water_line(ev.bush_depth.to_i) if @sprite.visible
+  end
+
+  # En el agua (el Muelle, las termas...) se le hunde la parte de abajo (bush_depth): Essentials refleja desde el borde de abajo del dibujo,
+  # y el reflejo salia mas de una casilla por debajo (el doble de lo hundido; el autor). Se refleja desde la linea del agua, sin lo sumergido
+  def mg_water_line(d)
+    return if d <= 0
+    ps = @parent_sprite; h = ps.src_rect.height; return if d >= h
+    zy = TilemapRenderer::ZOOM_Y
+    bottom = ps.y - (ps.oy * zy) + (h * zy)                               # (el borde de abajo del dibujo)
+    @sprite.src_rect.set(ps.src_rect.x, ps.src_rect.y, ps.src_rect.width, h - d)
+    @sprite.oy = -event.bob_height * 2
+    @sprite.y = bottom + ((h - (2 * d) - 2) * zy)                         # (la fila r va a la altura del agua + (h - d - r): espejo en el agua)
   end
 end
 
