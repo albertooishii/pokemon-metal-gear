@@ -64,6 +64,8 @@ class Game_Character
   def calculate_bush_depth
     __mg_water_calculate_bush_depth
     return if @tile_id > 0 || @always_on_top || jumping? || !self.map.valid?(@x, @y)
+    return if !self.map.passable?(@x, @y, 0)                          # (solo en agua que se pisa: las rocas de la orilla tambien son charco,
+    #                                                                    y el Krabby que anda por ellas se hundia: el autor)
     @bush_depth = (MGPuddles.deep?(self) ? MGPuddles::DEEP_DEPTH : MGPuddles::WATER_DEPTH) if self.map.terrain_tag(@x, @y).id == :Puddle
   end
 end

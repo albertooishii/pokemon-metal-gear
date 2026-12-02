@@ -122,8 +122,9 @@ def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y,
 # tejados...); wall: por una pared, desde su pie (x, y): se dibuja siempre delante de ella, escenas.rb; offset: [dx, dy] px, dibujado
 # desplazado, p. ej. encima de un objeto alto desde la fila de su base, que es la que cuenta para quien pasa por delante o por detras);
 # al examinarlo, su grito y una frase. En el posjuego desaparece con los soldados, salvo stays: true (los de la isla Akun, donde si hay gente)
-def living_pokemon(id, sp, x, y, text, dir: 2, route: nil, wall: false, through: wall, offset: nil, stays: false)
-  event(id, "Pokemon #{sp}#{" (pared)" if wall}#{" offset(#{offset.join(",")})" if offset}", x, y, [page(graphic: "Followers/#{sp}", dir: dir, step_anime: true, route: route && route(route), through: through,
+# (shy: se esconde si Snake se acerca a esas casillas y vuelve a salir cuando se aleja: el Krabby entre las rocas, el Shellder; escenas.rb)
+def living_pokemon(id, sp, x, y, text, dir: 2, route: nil, wall: false, through: wall, offset: nil, stays: false, shy: nil)
+  event(id, "Pokemon #{sp}#{" timido(#{shy})" if shy}#{" (pared)" if wall}#{" offset(#{offset.join(",")})" if offset}", x, y, [page(graphic: "Followers/#{sp}", dir: dir, step_anime: true, route: route && route(route), through: through,
                                          list: cmds { script "GameData::Species.play_cry(:#{sp})"; say text }),
                                     *(stays ? [] : [page(switch: 264)])])   # (en el posjuego ya no queda nadie trabajando en la base, ni sus Pokemon: el autor)
 end

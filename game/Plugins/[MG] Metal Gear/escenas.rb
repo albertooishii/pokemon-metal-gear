@@ -1113,3 +1113,18 @@ class Sprite_Character
     self.angle = @character.mg_angle if @character.is_a?(Game_Event) && @character.mg_angle != 0
   end
 end
+
+#===============================================================================
+# Pokemon de adorno timidos (living_pokemon shy: N, "timido(N)" en el nombre): si Snake se acerca a N casillas se esconden (se
+# apagan deprisa: el Krabby se mete entre las rocas, el Shellder se cierra) y, cuando se aleja, vuelven a salir despacio (el autor)
+#===============================================================================
+class Game_Event
+  alias __mg_shy_update update unless method_defined?(:__mg_shy_update) || private_method_defined?(:__mg_shy_update)
+  def update
+    __mg_shy_update
+    @mg_shy = (@event.name[/timido\((\d+)\)/, 1]&.to_i || 0) if @mg_shy.nil?
+    return if @mg_shy == 0
+    near = ($game_player.x - @x).abs + ($game_player.y - @y).abs <= @mg_shy
+    @opacity = (@opacity + (near ? -40 : 12)).clamp(0, 255)
+  end
+end

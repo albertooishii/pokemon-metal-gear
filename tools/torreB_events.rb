@@ -329,7 +329,8 @@ def carpa_events(map, x, y, vial: true)                           # (vial: false
   ev[5] = event(5, "PC", 6, 2, [page(dir: 8, list: cmds { script "pbPokeCenterPC" })])
   ev[6] = event(6, "Item", 3, 2, [page(graphic: "Object ball", list: cmds { script "MGVial.extra"; self_switch "A", true }), page(self_sw: "A")]) if vial   # (a la
   #   izquierda de la Chansey, junto al catre: el autor)
-  ev[7] = living_pokemon(7, "CHANSEY", 4, 2, "Chansey cuida de la enfermería, con un huevo listo por si alguien llega herido.", stays: !vial)   # (arriba en
+  ev[7] = living_pokemon(7, "CHANSEY", 4, 2, "Chansey cuida de la enfermería, con un huevo listo por si alguien llega herido.", stays: !vial,
+                          route: [[:wait, 150], :turn_left, [:wait, 70], :turn_down, [:wait, 150], :turn_right, [:wait, 70], :turn_down])   # (arriba en
   #   el centro, pegada a la pared: el autor)
   ev
 end

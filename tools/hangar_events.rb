@@ -168,7 +168,8 @@ def hangar_events
   store_events(ev)
   # los Pokemon que viven en el Hangar (el autor; living_pokemon y notice, evlib.rb), fuera de las rondas de Kilo, Lima y Mike
   wx, wy = RW
-  ev[60] = living_pokemon(60, "GRIMER", 12, 18 + OY, "Grimer lame el aceite que gotea del tanque. Le encanta.", dir: 8)
+  ev[60] = living_pokemon(60, "GRIMER", 12, 18 + OY, "Grimer lame el aceite que gotea del tanque. Le encanta.", dir: 8,
+                          route: [[:wait, 120], :turn_left, [:wait, 50], :turn_up, [:wait, 160], :turn_right, [:wait, 50], :turn_up])   # (lame, mira y sigue)
   ev[61] = living_pokemon(61, "TIMBURR", 18, 14 + OY, "Timburr carga con una viga de acero. Dice que es para el tanque, pero no la suelta.", dir: 4,
                           route: [[:wait, 40], :right, :right, [:wait, 40], :left, :left, :turn_left])   # (la pasea a lo largo de las cajas)
   ev[62] = living_pokemon(62, "KLINK", 28, 15 + OY, "Klink da vueltas junto al motor del tanque. Clic, clac.", dir: 4,

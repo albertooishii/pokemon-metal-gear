@@ -190,14 +190,16 @@ def heli_events
   ev[LIQUID_H] = event(LIQUID_H, "Liquid", 20, 31, [page(graphic: "liquid", dir: 4), page(self_sw: "A")])
   ev[SOLDIER_H] = event(SOLDIER_H, "Soldado escena", 18, 31, [page(graphic: "trainer_GENOMESOLDIER", dir: 6), page(self_sw: "A")])
   # los Pokemon que viven en el helipuerto (el autor; living_pokemon y notice, evlib.rb), fuera de las rondas de los guardias
-  ev[40] = living_pokemon(40, "MAGNEMITE", 17, 8, "Magnemite le da corriente a la lámpara del muro. Zumba contento.")
+  ev[40] = living_pokemon(40, "MAGNEMITE", 17, 8, "Magnemite le da corriente a la lámpara del muro. Zumba contento.",
+                          route: [[:wait, 100], :turn_left, [:wait, 40], :turn_down, [:wait, 140], :turn_right, [:wait, 40], :turn_down])   # (se gira, zumbando)
   ev[41] = living_pokemon(41, "MACHOKE", 23, 15, "Machoke descarga cajas del camión, una en cada brazo.", dir: 4,
                           route: [[:wait, 60], :down, :right, :turn_down, [:wait, 40], :left, :up, :turn_left])   # (del camión a dejar la caja y vuelta)
   ev[43] = living_pokemon(43, "SWINUB", 13, 31, "Swinub hoza en la nieve. Ha encontrado algo... y se lo ha comido.",
                           route: [[:wait, 50], :left, [:wait, 40], :right, :right, [:wait, 40], :left, :turn_down])
   ev[44] = living_pokemon(44, "STARLY", 17, 26, "Starly se ha posado en la barandilla del helipuerto. Ahueca las plumas por el frío.",
                           route: [[:wait, 60], [:jump, 1, 0], [:wait, 60], [:jump, -1, 0], :turn_down])   # (de un poste a otro)
-  ev[45] = living_pokemon(45, "SNOVER", 31, 13, "Snover se ha plantado junto a la hierba nevada. Casi no se distingue de ella.", dir: 4)
+  ev[45] = living_pokemon(45, "SNOVER", 31, 13, "Snover se ha plantado junto a la hierba nevada. Casi no se distingue de ella.", dir: 4,
+                          route: [[:wait, 180], :turn_down, [:wait, 90], :turn_left, [:wait, 240], :turn_up, [:wait, 60], :turn_left])   # (mira a su alrededor, despacio)
   ev[46] = notice(46, 27, 10, "Una caja de suministros: «Pokécomida para el turno de noche. Que no se la coman los Swinub».")
   ev[47] = notice(47, 9, 32, "Un tablón en el almacén: «Almacén de material. Prohibido entrar con Pokémon de tipo Fuego».")
   ev[48] = notice(48, 23, 38, "Una etiqueta en las cajas: «Piezas de recambio del Hind D».")
