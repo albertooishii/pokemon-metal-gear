@@ -15,7 +15,12 @@ module MGTalkHop
   REST = 5                                                             # (frases de otros dos para que quien ya hablo vuelva a interrumpir)
   module_function
 
-  def cast(who = nil, snake: true, quiet: false) = (@cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @quiet = quiet)
+  # quien puede saltar: cast("Ocelot" => 5, ...) (un hash sin llaves con nombres de texto: Ruby lo pasa como argumentos con nombre, por eso
+  # tambien **names; si no, «unknown keywords» y la escena se para: la del Muelle)
+  def cast(who = nil, snake: true, quiet: false, **names)
+    who = (who || {}).merge(names) if !names.empty?
+    @cast = who && (snake ? { "Snake" => :player } : {}).merge(who); @quiet = quiet
+  end
   def reset = (@cast = @lines = nil)
   def new_talk = (@lines = nil)                                        # (otra conversacion: lo dicho antes ya no cuenta)
 
