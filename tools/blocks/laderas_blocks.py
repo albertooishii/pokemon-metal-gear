@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from sotano import Floor, A, OUT, cells
-from nieve import (SNOW, periodic, snow_grass, MGS_ROCK, snow_ledge, ground_shadow, drum, hexc, kit_sprite, evo_rocks, evo_shrine,
+from nieve import (SNOW, periodic, snow_grass, MGS_ROCK, BASALT, snow_ledge, ground_shadow, drum, hexc, kit_sprite, evo_rocks, evo_shrine,
                    flower_autotile, autos_top_frame, fumarole)
 from acantilado import cliff_walls, anil_cave, carved_stairs
 from pino import pine
@@ -53,10 +53,16 @@ low = cmask({(x, y) for y in range(H) for x in range(W) if K(x, y) not in "RbgwS
 nz = np.tile(periodic(64, 43, ((3, 1.0),)), (AH // 64 + 1, AW // 64 + 1))[:AH, :AW]
 valley = (ndimage.gaussian_filter(low.astype(float), 7.0) + (nz - 0.5) * 0.08 > 0.5) | cmask(WALKISH)
 G = F.G.copy()
-face, side = cliff_walls(G, valley, MGS_ROCK, seed=74)
+ROCK = BASALT                                                                   # (la roca de los riscos: el basalto del crater, que casa con el en la union:
+face, side = cliff_walls(G, valley, ROCK, seed=74)                              #   el autor, la isla es un volcan)
+# unido al crater por arriba, sin carga: bajo el pie de la cara de su terraza de abajo (crater_points, seam_face) la cara del risco sigue de
+# una pieza, sin su franja de arriba (el autor: parecian dos paredes apiladas); la franja de en medio, una casilla mas abajo, otra vez
+SEAM_ = json.load(open(OUT + "crater_points.json"))["seam_face"]                 # (y bajo las paredes del desfiladero; bajo su suelo,
+xs_ = slice(max(0, min(a for a, _ in SEAM_)), min(AW, max(b for _, b in SEAM_)))  #   la escalera)
+top_ = face[:A, xs_] & face[A:2 * A, xs_]; sub_ = G[:A, xs_]; sub_[top_] = G[A:2 * A, xs_][top_]
 def mouth(key, draw=True):                                                      # (una boca en la cara de su risco: 4 de ancho, con el suelo delante)
     cs = sorted(cells_of(key)); x0 = cs[0][0] - (2 - (cs[-1][0] - cs[0][0] + 1) // 2); ty = max(y for _, y in cs) + 1
-    if draw: anil_cave(G, x0, ty, MGS_ROCK)
+    if draw: anil_cave(G, x0, ty, ROCK)
     return x0, ty
 TUNNEL = mouth("b"); GROTTO = mouth("g", False)                                 # (la de la gruta de hielo, la cara lisa: ahi, la grieta a la guarida
 #                                                                                 de Articuno, tools/grietas.rb)
@@ -100,7 +106,7 @@ NB = ICE | {(x, SPRING[3]) for x, _ in STREAM} | (cells_of("w") - STREAM)       
 for x, y in ICE: img.alpha_composite(bw_cave.blob(NB, ICE_B, ICE_IN, x, y), (x * A, y * A))
 g = np.asarray(img.convert("RGB")).astype(float); im_ = cmask(ICE); L = g @ [0.3, 0.59, 0.11]
 rim = im_ & (L < 150)                                                           # (su borde de roca, el verde de la cueva: a la roca de MGS)
-st = np.array([hexc(h) for h in MGS_ROCK], float); qq = np.clip((L - 30) / 120, 0, 1) * (len(st) - 1)
+st = np.array([hexc(h) for h in ROCK], float); qq = np.clip((L - 30) / 120, 0, 1) * (len(st) - 1)
 i = np.minimum(qq.astype(int), len(st) - 2); f = (qq - i)[..., None]; g[rim] = (st[i] * (1 - f) + st[i + 1] * f)[rim]
 F.G[:] = g.astype(np.uint8)
 F.ice |= ICE
@@ -398,7 +404,7 @@ for y0_ in sorted({y for _, y in cells_of("S")} & {0, 10}):                    #
     SX = sorted({x for x, y in cells_of("S") if y == y0_})                      #   la de la meseta del manantial), cada una solo en la cara de
     y1_ = max(y for x, y in cells_of("S") if x in SX)                           #   su risco (en su columna hay mas caras, abajo)
     fm = np.zeros_like(face); fm[max(0, y0_ * A - 8):(y1_ + 1) * A] = face[max(0, y0_ * A - 8):(y1_ + 1) * A]
-    F.stairs |= carved_stairs(R, fm, SX[0], SX[-1], MGS_ROCK[3], MGS_ROCK[1], MGS_ROCK[2], MGS_ROCK[0], rows=3)
+    F.stairs |= carved_stairs(R, fm, SX[0], SX[-1], ROCK[3], ROCK[1], ROCK[2], ROCK[0], rows=3)
 F.blocked |= (SOLID - cells_of("cS")) | (WATER - set(BRIDGE))
 F.blocked -= STREAM                                                             # (el arroyo helado: se pisa y se resbala, como el lago)
 WALK = {(x, y) for x in range(W) for y in range(H)} - F.blocked
