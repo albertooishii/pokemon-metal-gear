@@ -621,7 +621,7 @@ end
 #===============================================================================
 # Casillas que cambian con la historia (el tanque que se lleva Raven, la compuerta abierta, los cables cortados): [x, y,
 # capa1, capa2, capa3] con los indices del tileset del mapa (-1 = vacia, nil = esa capa no cambia). Las que dependen de un
-# interruptor estan en Data/mg_swaps.rxdata ({mapa => [[interruptor, casillas], ...]}, tools/blocks/blocks_map.rb) y se
+# interruptor estan en Data/mg_swaps.rxdata ({mapa => [[interruptor, casillas, hasta], ...]}, tools/blocks/blocks_map.rb; hasta: opcional) y se
 # ponen al montar el mapa, antes de dibujarlo (con un evento paralelo se veia un momento el mapa sin cambiar)
 #===============================================================================
 module MGTiles
@@ -631,7 +631,7 @@ module MGTiles
   end
 
   def self.story = (@story ||= (File.exist?("Data/mg_swaps.rxdata") ? load_data("Data/mg_swaps.rxdata") : {}))
-  def self.apply_story(map) = (story[map.map_id] || []).each { |sw, cells| swap(cells, map) if $game_switches && $game_switches[sw] }
+  def self.apply_story(map) = (story[map.map_id] || []).each { |sw, cells, gone| swap(cells, map) if $game_switches && $game_switches[sw] && !(gone && $game_switches[gone]) }   # (gone: desde ese interruptor ya no, p. ej. la sangre del pasillo del Ninja con el juego completado)
   def self.cells(sw, map = $game_map) = (story[map.map_id] || []).select { |s, _| s == sw }.flat_map { |_, c| c }   # (las de ese interruptor)
   def self.restore(cells, map = $game_map)                                    # esas casillas, como en el mapa (sin lo de la historia: un recuerdo)
     orig = load_data(format("Data/Map%03d.rxdata", map.map_id)).data
