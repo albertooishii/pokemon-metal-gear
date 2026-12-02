@@ -150,13 +150,18 @@ def almacen_b2_events
   # las camaras estancas (la del ascensor, entre la sala del ascensor y la puerta del gas, y la de Hal): sus puertas (abiertas; las del ascensor sin
   # la cabina detras, door_lift_in) y, al entrar Snake, se cierran, se pone entre las maquinas de descontaminacion, le echan vapor y se abren
   # (MGDecon, almacen.rb). Se repite cada vez que vuelve a entrar. La del ascensor solo tiene una de esas puertas: la otra es la del gas
-  decon_room = lambda do |id, doors, (x0, y0, x1, _)|
+  # (song: la de Hal, la primera vez, antes de los gritos: «Voices of a Ghost», la musica de MGS1 de la escena del Ninja, una sola vez y sin
+  # bucle, mg_song_once; cuando acaba, acaba: el autor)
+  decon_room = lambda do |id, doors, (x0, y0, x1, _), song = nil|
     doors.each { |did, (x, y)| ev[did] = event(did, "Puerta estanca", x + 1, y, [page(graphic: "door_lift_in", dir: 8, through: true)]) }
     inside = "$game_player.x.between?(#{x0}, #{x1}) && $game_player.y.between?(#{y0}, #{y0 + 1})"   # (en la fila de las maquinas)
     shut = proc { |cmd| doors.each_with_index { |(did, _), k| k == doors.size - 1 ? move(did, cmd) : move_nowait(did, cmd) } }
     ev[id] = event(id, "Camara estanca", 0, 0, [
       page(trigger: 4, list: cmds { if_script(inside) { self_switch "A", true } }),
       page(self_sw: "A", trigger: 3, list: cmds {
+        if song
+          if_script("!$game_self_switches[[#{NUKE_B2}, #{id}, 'C']] && !$game_switches[#{SW_B2_MASSACRE}]") { script "mg_song_once(#{song.inspect})"; self_switch "C", true }
+        end
         se "Door exit"; instance_exec(CLOSE_LIFT, &shut)
         script "MGDecon.center"
         wait 10
@@ -164,9 +169,9 @@ def almacen_b2_events
         wait 80
         se "Door enter"; instance_exec(OPEN_LIFT, &shut)
         self_switch "B", true }),
-      page(self_sw: "B", trigger: 4, list: cmds { if_script("!(#{inside})") { self_switch "A", false; self_switch "B", false } })])
+      page(self_sw: "B", trigger: 4, list: cmds { if_script("!(#{inside})") { self_switch "A", false; self_switch "B", false } })])   # (C: ya sonó la musica; ninguna pagina depende de el)
   end
-  decon_room.call(DECON_EV, [[118, AB2["doors"]["air2"]], [119, AB2["doors"]["hal"]]], [48, 42, 53, 46])
+  decon_room.call(DECON_EV, [[118, AB2["doors"]["air2"]], [119, AB2["doors"]["hal"]]], [48, 42, 53, 46], "Voices of a Ghost")
   decon_room.call(DECON1_EV, [[DECON1_EV + 1, AB2["doors"]["air1"]]], [27, 17, 32, 21])
   # punto de descanso (como una carpa medica, docs/descansos.md): la sala de detras de la camara estanca de Hal, sin gas y antes del Ninja:
   # el PC (el de los Centros Pokemon), el catre y, abajo a la izquierda, un Vial extra en una Poke Ball (+1 carga, vial.rb: MGVial.extra)
