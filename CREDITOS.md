@@ -16,20 +16,20 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - `Prologo.ogg` — "Prologue" (banda sonora original de Metal Gear Solid, aportado por el autor): intro del submarino
 - `The Best is Yet to Come.ogg` — "The Best is Yet to Come" (banda sonora original de Metal Gear Solid, de Rika Muranaka, con la voz de Aoife
   Ní Fhearraigh; aportado por el autor): las escenas de Meryl (Wolf la hiere en el Pasillo; Snake y Otacon hablan de ella en la Torre B)
-- `Alerta.mid` — "Encounter", secuenciado por Jay Payne (mgs-Encounter-rv2.mid)
-- `Hind D.mid` — "Hind D", secuenciado por Jay Payne (mgs-HindD-rv3.mid)
-- `Muelle.mid` — "Cavern", secuencia de "KM" (MGS_Cavern-KM_GM.mid)
+- `Alerta.ogg` — "Encounter [Alert]" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): las alertas
+- `Hind D.ogg` — "Hind D" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el Hind D
+- `Muelle.ogg` — "Cavern" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el Muelle y otros mapas
 - `Combate Genoma.mid` — "Duel (Genome Remix)" (Metal_Gear_Solid_Battle_Theme_remix.mid), autor no indicado en el archivo
 - Fanfarrias y temas de victoria: los originales de Pokémon Essentials (pendiente buscar unos de MGS; los recortes MIDI probados están en tools/orig/ME_mgs)
-- `Evasion.mid` — tema original del proyecto (tools/music_alert.py)
+- `Evasion.ogg` — "Encounter [Evasion]" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): la evasión tras una alerta
 - `Combate legendario.mid` — "Secret Boss" de Metal Gear Solid 2, secuenciado por James Young (2001; MGS2SecretBoss.mid, de la colección del autor del juego). El archivo lleva la nota «Don't Steal My Work»: se usa con su crédito, sin atribuírnoslo (guardada para un combate contra un legendario; de momento, sin usar)
-- `Mantis.mid` — "Battle with Psycho Mantis - Mantis' Hymn", secuenciado por William Ascenzo (Mantis_Hymn.mid): el hilo musical del control mental de Psycho Mantis
-- `Sala del Comandante.mid` — "Colloseo", la de la Sala del Comandante (compuesta por Norihiko Hibino), secuenciado por Ian Bennett (bman_psx_mgs_colloseo.mid)
+- `Mantis.ogg` — "Mantis' Hymn" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el control mental de Psycho Mantis
+- `Sala del Comandante.ogg` — "Colosseo (Commander Room)" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): la Sala del Comandante
 - `Combate jefe.mid` — "Battle Against Anubious (Distorted Version)" de Metal Gear Solid 2 (Konami), secuenciado por James Young (vgmusic.com, MGS2Boss.mid; aportado por el autor): combate contra Ocelot
-- `Duel.mid` — "Duel" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (vgmusic.com, mgs-Duel.mid; aportado por el autor): la pelea con el tanque de Raven
+- `Duel.ogg` — "Duel" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): los minijuegos de jefe
 - `Voices of a Ghost.ogg` — "Voices of a Ghost" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG): suena una vez, sin bucle, al entrar por primera vez en la cámara estanca de Hal del B2 (antes de la escena del Ninja)
-- `Huida.mid` — "Escape" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (vgmusic.com, mgs-Escape.mid; aportado por el autor): la huida en jeep por el túnel
-- `Enclosure.mid` — "Enclosure" de Metal Gear Solid (Kazuki Muraoka, Konami), secuenciado por Jay Payne (1999; enclosure.mid, aportado por el autor): la llamada de Naomi en la bajada del montacargas, con la llave caliente; suena una vez (ME), sin bucle
+- `Huida.ogg` — "Escape from Underground Base" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): la huida en jeep
+- `ME/Enclosure.ogg` — "Enclosure" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG): las llamadas de Naomi del montacargas y de la huida; una vez, sin bucle
 - `Audio/ME/Intro.ogg` — la música de la intro de Metal Gear Solid (Konami), de la copia del autor (referencias/intro.mp3, pasada a OGG): suena una vez antes del título, con partida guardada
 
 ## Motor y plugins
