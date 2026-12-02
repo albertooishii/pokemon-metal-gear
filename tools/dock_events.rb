@@ -196,7 +196,8 @@ def dock_events
   ev[46] = notice(46, 5, 16, "Una caja de suministros: «Pokécomida para los Pokémon de la unidad. Dos raciones al día; los de tipo Agua, aparte».")
   ev[47] = notice(47, 16, 30, "Una caja de suministros: «Repuestos de Poké Ball. Firmado: intendencia».")
   ev[48] = notice(48, 9, 37, "Un aviso en los bidones: «Combustible. Prohibido sacar Pokémon de tipo Fuego a menos de 5 metros».")
-  ev[49] = notice(49, 7, 9, "Un tablón en la pared del cobertizo: «Turnos de guardia del muelle, cada uno con su Pokémon: Zubat de noche, Magnemite en los generadores».")
+  ev[49] = notice(49, 10, 9, "Un tablón en la pared del cobertizo: «Turnos de guardia del muelle, cada uno con su Pokémon: Zubat de noche, Magnemite en los generadores».")
   ev[50] = notice(50, 27, 10, "La hoja de carga del camión: «Raciones, Pokécomida y Poké Ball para el helipuerto».")
+  [7, 8, 9].each_with_index { |x, k| ev[51 + k] = locker_event(51 + k, x, 10) }   # las tres taquillas de la pared del cobertizo (Twin Snakes; el autor)
   ev
 end
