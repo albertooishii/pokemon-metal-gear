@@ -16,6 +16,23 @@ module MGKeys
   def pad? = (Input::Controller.connected? rescue false)
   def name(k) = KEYS[k][pad? ? 1 : 0]
   def with_article(k) = pad? ? "el botón #{name(k)}" : "la tecla #{name(k)}"
+  def label(k) = pad? ? "Botón #{name(k)}" : "Tecla #{name(k)}"
+
+  # un boton del combate con la tecla del motor escrita en el grafico (DBK: "ACTION" en el de Megaevolucion, "SPECIAL" en el de cambiar de
+  # sitio): se tapa con las filas de una columna limpia del propio boton (su degradado va por filas: casa) y se escribe la de verdad, en
+  # blanco con contorno como estaba, centrada en cada fotograma (de frame_h de alto); el bloque dibuja lo que vaya al lado (una vez, al crearlo)
+  def button(src, k, x0, x1, ref, frame_h, at: (x0 + x1) / 2)   # (at: el centro de la tecla)
+    (@buttons ||= {})[[src.object_id, label(k)]] ||= begin
+      b = Bitmap.new(src.width, src.height); b.blt(0, 0, src, src.rect)
+      pbSetSystemFont(b)
+      (b.height / frame_h).times do |f|
+        (16..37).each { |y| b.fill_rect(x0, f * frame_h + y, x1 - x0, 1, b.get_pixel(ref, f * frame_h + y)) }   # (el canto de arriba, intacto)
+        pbDrawTextPositions(b, [[label(k), at, f * frame_h + 16, :center, Color.new(248, 248, 248), Color.new(48, 48, 48), :outline]])
+      end
+      yield b if block_given?
+      b
+    end
+  end
 
   # el icono del aviso de accion (accion.rb): con mando, el boton redondo de siempre (Pictures/boton_a); con teclado, una tecla con su
   # letra, del mismo tamano y colores: cuadrada con las esquinas redondeadas y su canto de abajo mas oscuro (el frente de la tecla)
@@ -31,6 +48,11 @@ module MGKeys
       b.draw_text(0, 1, 30, 26, name(k), 1)
       b
     end
+  end
+
+  # el de pasar al centro (DBK: "SHIFT", que parece la tecla de mayusculas): "Mover", en naranja como estaba, y la tecla a su derecha
+  def shift_tag(b)
+    pbDrawTextPositions(b, [["Mover", 18, 16, :left, Color.new(248, 184, 48), Color.new(48, 48, 48), :outline]])
   end
 
   def text(s)

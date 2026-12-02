@@ -176,8 +176,26 @@ class Battle::Scene::PokemonDataBox
   end
 end
 
+# los botones de Megaevolucion (ACTION) y de pasar al centro en los triples (SHIFT SPECIAL: "Mover", como en B/N) del menu de ataques, con
+# la tecla o el boton de verdad (MGKeys)
+class Battle::Scene::FightMenu
+  alias __mg_keys_fm_initialize initialize
+  def initialize(*args)
+    __mg_keys_fm_initialize(*args)
+    @shiftButton.bitmap = MGKeys.button(@shiftBitmap.bitmap, "Select", 12, 186, 86, @shiftBitmap.height, at: 136) { |b| MGKeys.shift_tag(b) } if @shiftButton
+  end
+
+  alias __mg_keys_refreshSpecialActionButton refreshSpecialActionButton
+  def refreshSpecialActionButton
+    __mg_keys_refreshSpecialActionButton
+    src = USE_GRAPHICS && @actionButtonBitmap[@chosenButton]
+    @actionButton.bitmap = MGKeys.button(src.bitmap, "menu", 56, 134, 52, src.height / 2) if src
+  end
+end
+
+
 #-------------------------------------------------------------------------------
-# Atajo a la ultima Poke Ball: su icono con "SELECT" en la esquina de abajo a la izquierda, sobre el campo (solo si se puede lanzar alguna) y, al pulsarlo,
+# Atajo a la ultima Poke Ball: su icono con su tecla (la de Select: MGKeys) en la esquina de abajo a la izquierda, sobre el campo (solo si se puede lanzar alguna) y, al pulsarlo,
 # se lanza sin pasar por la Mochila.
 #-------------------------------------------------------------------------------
 class Battle::Scene
@@ -198,7 +216,7 @@ class Battle::Scene
     icon = AnimatedBitmap.new(GameData::Item.icon_filename(MGBattleInfo.ball))
     b.blt(8, 0, icon.bitmap, Rect.new(0, 0, 48, 48)); icon.dispose
     pbSetSmallFont(b)
-    pbDrawTextPositions(b, [["SELECT", 32, 48, :center, Color.new(248, 248, 248), Color.new(40, 40, 40)]])
+    pbDrawTextPositions(b, [[MGKeys.label("Select"), 32, 48, :center, Color.new(248, 248, 248), Color.new(40, 40, 40)]])
     s.visible = true
   end
 
