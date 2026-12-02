@@ -26,8 +26,9 @@ import bw_cave
 
 MASK = [list(l) for l in open("work/planos/crater_mask.txt").read().split("\n") if l]
 PD = 5                                                                          # (5 casillas mas por cada lado que el boceto: las terrazas de fuera)
-PDB = PD - 2                                                                    # (abajo, 2 menos: la cara de la terraza de abajo acaba en la union
-#   con las laderas, sin cornisa debajo, y sigue el risco de ellas; el autor)
+PDB = PD - 3                                                                    # (abajo, 3 menos: la cara de la terraza de abajo acaba en la union
+#   con las laderas, sin cornisa debajo, y sigue el risco de ellas; el autor. De ella se ven 2 filas: con 3 la pared se hacia muy alta y la
+#   escalera del risco, mas arriba)
 MASK = [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PD)] + [["v"] * PD + r + ["v"] * (PD - 1) for r in MASK] + \
        [["v"] * (len(MASK[0]) + 2 * PD - 1) for _ in range(PDB)]                  # (una columna menos a la derecha: el ancho, impar,
 #                                                                                 con una columna en medio, la de la escalera y Mewtwo: el autor)
@@ -122,9 +123,11 @@ G0 = F.G.copy()
 CLIP = ~cmask({(x + dx, y + dy) for x, y in cells_of("c") for dx in range(-3, 4) for dy in range(-3, 4)})
 PADV = 3 * A + 8                                                                # (la de abajo, con lo bajo de debajo del borde, fuera del mapa: su
 Gu = np.concatenate([G0, G0[-PADV:]], 0)                                        #   cara, hasta el borde; lo de fuera se tira)
-low_u = np.concatenate([cmask({(x, y) for y in range(H) for x in range(W) if (x, y) not in HIGH | TERRACE | TERRACE2}), np.ones((PADV, AW), bool)])
+HIDE = A                                                                        # (una fila de su cara queda fuera, bajo la union: se ven 2)
+pad_ = lambda m: np.concatenate([m, np.repeat(m[-1:], HIDE, 0), np.ones((PADV - HIDE, AW), bool)])
+low_u = pad_(cmask({(x, y) for y in range(H) for x in range(W) if (x, y) not in HIGH | TERRACE | TERRACE2}))
 vu = (ndimage.gaussian_filter(low_u.astype(float), 7.0) + (np.concatenate([nz, nz[:PADV]]) - 0.5) * 0.08 > 0.5) | \
-     np.concatenate([cmask(cells_of(".cwapforv")), np.ones((PADV, AW), bool)])  # (lo bajo de fuera, en curva como lo de dentro: la esquina de la
+     pad_(cmask(cells_of(".cwapforv")))                                        # (lo bajo de fuera, en curva como lo de dentro: la esquina de la
 vu_full = vu.copy(); vu[:AH] &= ~cmask(C_UP["u"])                                #   cara con el paso, redondeada)
 CLIP_PAD = np.concatenate([CLIP, np.ones((PADV, AW), bool)])
 face_u, side_u = cliff_walls(Gu, vu, BASALT, seed=143, clip_lip=CLIP_PAD)    # (de la mas baja a la
@@ -322,8 +325,8 @@ for y in range(0, H + 2, 2):
 for y_ in (H - 5, H - 3, H - 1):
     for x_ in range((y_ // 2) % 2, 7, 2):
         if clear(x_, y_, 2, 3) and all(abs(x_ - a) + abs(y_ - b) > 2 for a, b in spots): spots.append((x_, y_))
-spots.append((5, H - 1))                                                        # (el de junto al borde de la meseta: cabe, a la izquierda de
-#                                                                                 la pared de la terraza, aunque clear() lo aparte de ella)
+spots += [(5, H - 1), (3, H)]                                                   # (el de junto al borde de la meseta, que cabe a la izquierda
+#   de la pared de la terraza aunque clear() lo aparte de ella, y el de su lado, con el pie bajo la union: aqui, su copa)
 for x, y in sorted(spots, key=lambda c: c[1]): pine(F, x, y)
 SNOWROCK = kit_sprite((128, 6300, 192, 6368))                                  # (la roca de montana del kit, en la de MGS, con su nieve)
 TOPROCKS = [c for c in sorted(cells_of("Rtu")) if clear(c[0], c[1], 1, 2) and c not in near_c and all(abs(c[0] - px) + abs(c[1] - py) > 3 for px, py in spots)]
