@@ -1244,12 +1244,15 @@ VR_FLOORS = [
   ["VR_ROJO", "Rojo", "CHARIZARDITEX", %w[CHARIZARD PIKACHU LAPRAS SNORLAX MACHAMP ARCANINE]]]   # (el de Let's Go, con su inicial, Charizard, en
 #                                                                       vez de Venusaur: los otros dos iniciales, de Verde y Azul; el autor)
 VR_LEVELS = [60, 61, 62, 63, 65, 64, 65, 66, 67, 70, 68, 69, 70, 72, 74, 72, 73, 75, 77, 80]
+# sus objetos (el autor: que curen a sus Pokemon, como en una liga): el Megaaro, si megaevoluciona, y Restaurar Todo, 2 (3 el campeon de
+# cada liga, el ultimo de sus 5)
+vr_items = ->(stone, f) { "Items = " + ([("MEGARING" if stone)] + ["FULLRESTORE"] * (f % 5 == 4 ? 3 : 2)).compact.join(",") + "\n" }
 vr = VR_FLOORS.each_with_index.map do |(type, name, stone, team), f|   # (el que megaevoluciona, el primero de su lista: lleva la megapiedra)
-  "[#{type},#{name}]\nLoseText = Datos de combate superados.\n" + (stone ? "Items = MEGARING\n" : "") +
+  "[#{type},#{name}]\nLoseText = Datos de combate superados.\n" + vr_items.(stone, f) +
     team.each_with_index.map { |sp, k| "Pokemon = #{sp},#{VR_LEVELS[f] + (k.zero? ? 2 : 0)}\n" + (k.zero? && stone ? "    Item = #{stone}\n" : "") }.join
 end.join("#-------------------------------\n")
-vr += "#-------------------------------\n" + VR_FLOORS.map do |type, name, stone, team|   # la vuelta dificil (el autor): los 20 seguidos, a
-  "[#{type},#{name},1]\nLoseText = Datos de combate superados.\n" + (stone ? "Items = MEGARING\n" : "") +   #   nivel 100 (version 1)
+vr += "#-------------------------------\n" + VR_FLOORS.each_with_index.map do |(type, name, stone, team), f|   # la vuelta dificil (el autor):
+  "[#{type},#{name},1]\nLoseText = Datos de combate superados.\n" + vr_items.(stone, f) +   #   los 20 seguidos, a nivel 100 (version 1)
     team.each_with_index.map { |sp, k| "Pokemon = #{sp},100\n" + (k.zero? && stone ? "    Item = #{stone}\n" : "") }.join
 end.join("#-------------------------------\n")
 wr("trainers.txt", add(File.read("#{P}/trainers.txt", encoding: "UTF-8"), vr))
