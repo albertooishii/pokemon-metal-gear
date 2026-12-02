@@ -128,16 +128,14 @@ class Sprite_Reflection
 end
 
 #-------------------------------------------------------------------------------
-# Ondas a los pies (Klein Water Bubbles del kit Essentials-BW, en nuestros colores: Pictures/water_ripple, tools/agua_ondas.py): mientras
-# Snake anda por el agua del Muelle (terrain tag Puddle), por un charco, por el agua de los conductos o por una terma, una onda animada le
-# rodea los pies; quieto, ninguna (el autor). En cada casilla de agua que deja se queda una onda que se apaga (como las huellas en la nieve).
+# Ondas en el agua (Klein Water Bubbles del kit Essentials-BW, en nuestros colores: Pictures/water_ripple, tools/agua_ondas.py): por el agua
+# del Muelle (terrain tag Puddle), un charco, el agua de los conductos o una terma, en cada casilla de agua que Snake deja se queda una onda
+# que se apaga, como las huellas en la nieve. A los pies, mientras anda, nada: era demasiado (el autor)
 #-------------------------------------------------------------------------------
 module MGRipple
-  FRAME = 0.066                                                         # segundos por fotograma (cuatro del juego, como en el kit)
   TRAIL = 0.9                                                           # segundos que dura la onda que se queda atras
   module_function
 
-  def wet?(ch) = wet_at?(ch.x, ch.y)
   def wet_at?(x, y) = $game_map.terrain_tag(x, y).id == :Puddle || MGPuddles.puddle?(x, y)
 
   def ripple_sprite
@@ -163,26 +161,12 @@ module MGRipple
       false
     end
   end
-
-  def update
-    ch = $game_player
-    on = $scene.is_a?(Scene_Map) && !ch.transparent && !ch.jumping? && ch.character_name != "" && ch.moving? && wet?(ch) && !ch.instance_variable_get(:@mg_rise)
-    return dispose if !on
-    (@spr = ripple_sprite; @w = @spr.bitmap.height) if !@spr || @spr.disposed?
-    k = (System.uptime / FRAME).to_i % (@spr.bitmap.width / @w)
-    @spr.src_rect.set(k * @w, 0, @w, @w)
-    @spr.x = ch.screen_x; @spr.y = ch.screen_y - [ch.bush_depth - MGPuddles::WATER_DEPTH, 0].max; @spr.z = ch.screen_z + 1   # (en agua mas honda, a su
-    #                                                                     nivel: las termas)
-  end
-
-  def dispose = (@spr&.dispose; @spr = nil)
 end
 
 class Scene_Map
   alias __mg_ripple_update_spritesets updateSpritesets unless method_defined?(:__mg_ripple_update_spritesets) || private_method_defined?(:__mg_ripple_update_spritesets)
   def updateSpritesets(*args)
     __mg_ripple_update_spritesets(*args)
-    MGRipple.update
     MGRipple.update_trail
   end
 end
