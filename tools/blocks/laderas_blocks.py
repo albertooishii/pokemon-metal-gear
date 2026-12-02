@@ -146,14 +146,13 @@ for y in range(fy0, POOL_Y):
             v = 0.56 - 0.14 * k + 0.1 * (sd - 0.5)
             if u < 0.25: v += 0.2                                               # (la luz, a la izquierda)
             elif u > 0.8: v -= 0.16                                             # (la sombra, a la derecha)
-            if y - fy0 < 4: v = 0.86 - 0.05 * (y - fy0) + (0.08 if u < 0.5 else 0)   # (el borde, abombado y con luz)
             if abs(y - KNEE - 1) <= 1: v += 0.16                                # (el codo, donde se tuerce, con luz)
             c = tone_(v) * 0.85 + icetex[y, x] * 0.15
+            if y - fy0 < 7: t = (y - fy0) / 7; c = icetex[y, x] * (1 - t) + c * t   # (arriba sigue el hielo del arroyo, sin canto: el autor)
             if x in (xa_, xb_ - 1): c = tone_(0.1) if sk == 0 else tone_(0.75)  # (sus cantos: oscuros en la caida, claros en la falda)
             if y >= LTOP_ * A and G0_[y, x] @ [0.3, 0.59, 0.11] < 150 and G0_[y, x][0] >= G0_[y, x][2]: continue   # (el canto de roca del lago,
             #                                                                     pardo, nitido; el pie de la cara, azulado, no)
             G2[y, x] = c * (1 - b_ ** 1.5) + G0_[y, x] * (b_ ** 1.5)          # (y se funde con el lago de debajo)
-for x in range(ix0 + 1, ix1 - 1): G2[fy0, x] = ICE_T[6]                          # (el canto del borde, con luz)
 for x0_, ln in ((ix0 - 9, 6), (ix0 - 5, 9), (ix1 + 3, 7), (ix1 + 7, 4)):          # (carambanos del canto del risco, a los lados)
     for d in range(ln):
         w_ = 2 if d < ln - 2 else 1
@@ -476,6 +475,14 @@ PTS = {"arrive": ARRIVE, "tunnel": [(x, y - 1) for x, y in ARRIVE], "north": NOR
        "ice_rock": ICE_ROCK, "islet_item": (ISLET[2], ISLET[1]),
        "vents": [[(x * A + 8) * 2, (y * A + 4) * 2, 10, 6] for x, y in VENTS] +            # (el vapor: el de las fumarolas y el de la poza,
                 [[int(PCX + dx) * 2, int(PCY + dy) * 2, 22, 12] for dx, dy in ((-24, -6), (0, 4), (22, -4))]}   #  fumarolas.rb, en px del juego)
+# el salto de la cascada (el autor; cascada_helada.rb, MGIceFall): quien baja resbalando por el arroyo salta del borde del risco al lago y sigue
+# resbalando; sus casillas, las de MGIceFall::FALLS; y el puzle del lago, con esa entrada de mas, sigue sin ser facil
+FALL_LAND = [(x, LTOP_ + 1) for x in range(FX0 // A, FX1 // A)]
+assert (FX0 // A, FX1 // A - 1, max(y for x, y in STREAM if x == FX0 // A), LTOP_ + 1) == (21, 23, 9, 14), "cambia MGIceFall::FALLS"
+assert not set(FALL_LAND) & (LAKE_ROCKS | {LAKE_ITEM}), "el salto de la cascada cae en una roca"
+ENTRY.extend((c, (0, 1)) for c in FALL_LAND)
+FALL_MOVES = solve(SHORE | LAKE_ROCKS | {LAKE_ITEM}, LAKE_ITEM)
+assert FALL_MOVES and FALL_MOVES >= 6, f"con el salto de la cascada, el puzle del lago es demasiado facil: {FALL_MOVES}"
 up = reach(ARRIVE[0], jump=False)
 for kk in ("north", "boss", "soldiers", "items"):
     for c in (PTS[kk] if isinstance(PTS[kk], list) else [PTS[kk]]): assert tuple(c) in up, f"no se llega subiendo a {kk} {c}"
@@ -497,4 +504,4 @@ def preview(k=0):                                                               
     for layer in (F.obj, F.up, F.air, F.front): g_.alpha_composite(layer)
     return autos_top_frame(g_, F, k % 4, 1)
 preview().resize((AW * 2, AH * 2), Image.NEAREST).save("work/capturas/laderas_mapa.png")
-print(f"laderas: {n} baldosas; {len(WALK)} casillas transitables; {len(spots)} pinos; lago: objeto en {LAKE_ITEM}, {LAKE_MOVES} resbaladas")
+print(f"laderas: {n} baldosas; {len(WALK)} casillas transitables; {len(spots)} pinos; lago: objeto en {LAKE_ITEM}, {LAKE_MOVES} resbaladas ({FALL_MOVES} saltando la cascada)")
