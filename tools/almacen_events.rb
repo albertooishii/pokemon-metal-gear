@@ -43,6 +43,10 @@ def almacen_events
   ev[22] = guard(22, 28, 11, "Yankee", 6, [:right] * 6 + [:down] * 12 + look_after(:down) + [:left] * 6 + [:up] * 12 + look_after(:up))
   # objetos (docs/almacen_1f.md; sin municion: aqui no hay armas)
   ev[30] = item_ball(30, 4, 19, ":CHAFFGRENADE")                 # a la izquierda, como en MGS1 (en el rincon del recoveco)
+  # dos taquillas contra la pared, entre la escalera y el primer pilar (en MGS1, de lado; el autor): lo que Snake ve la primera vez
+  ev[34] = locker_event(34, 6, 19, ["Un mono antirradiación colgado y un contador Geiger encendido. Alguien se lo dejó pitando."])
+  ev[35] = locker_event(35, 7, 19, ["Raciones a medio comer y una foto de un Snorlax durmiendo encima de una cabeza nuclear.", "...Mejor no preguntar.",
+                                    "Al fondo hay algo más..."], item: "ANTIDOTE")
   ev[31] = item_ball(31, 22, 34, ":GREATBALL")                   # abajo, donde estaba la granada (en un hueco entre cajas)
   ev[32] = item_ball(32, 29, 31, ":SUPERPOTION")                 # en el mirador del pasillo (la Racion)
   ev[33] = item_ball(33, 10, 34, ":ANTIDOTE")                    # en un hueco entre las cajas del muro sur (por el gas)

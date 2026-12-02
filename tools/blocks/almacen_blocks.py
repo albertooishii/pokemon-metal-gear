@@ -147,6 +147,7 @@ o = np.asarray(F.obj).copy(); o[30 * A:31 * A + 6, 29 * A:31 * A] = 0; F.obj = I
 R(29 * A, 30 * A - 3, 31 * A, 30 * A, "#2a3137")
 for x in (29, 30): F.shadow(x * A, 30 * A, (x + 1) * A)
 F.blocked -= cells(29, 30, 30, 30)
+F.shadow(6 * A + 1, 20 * A - 1, 8 * A - 1)                                        # la de las dos taquillas de la fila 19 (almacen_events.rb)
 # compuerta del Canon (abierta, como la salida de la puerta de carga): hueco oscuro y felpudo de rayas
 exit_gap(R, d, C, GATE[0] * A, (GATE[1] + 1) * A, 40 * A)
 
