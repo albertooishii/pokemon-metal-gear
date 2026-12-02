@@ -117,9 +117,10 @@ class GameData::SpeciesMetrics
   end
 end
 
-# Los entrenadores de las VR Missions (vr.rb) cuyo sprite de combate esta a la escala de la DS: en pantalla, a doble (el autor), con cada
-# pixel de 2x2 como el resto del juego (Aura y Bruno ya lo estan en su archivo). Crece hacia arriba, desde los pies
+# Los entrenadores de las VR Missions (vr.rb) cuyo sprite de combate esta a la escala de la DS: en pantalla, mas grandes (el autor: a
+# doble era demasiado; a x1,5 quedan como los de FOX-HOUND, unos 120 px). Crecen hacia arriba, desde los pies
 module MGTrainerZoom
+  ZOOM = 1.5
   DOUBLE = %i[VR_AZUL VR_CINTIA VR_ECO VR_GIOVANNI VR_HILBERT VR_HILDA VR_IRIS VR_KRIS VR_LANCE VR_MAXIMO VR_MIRTO VR_N VR_NATE VR_OAK
               VR_PLUBIO VR_ROJO VR_ROSA VR_VERDE]
 end
@@ -129,7 +130,7 @@ class Battle::Scene
   def pbCreateTrainerFrontSprite(idxTrainer, trainerType, numTrainers = 1)
     __mg_zoom_trainer_sprite(idxTrainer, trainerType, numTrainers)
     s = @sprites["trainer_#{idxTrainer + 1}"]
-    s.zoom_x = s.zoom_y = 2 if s&.bitmap && s.bitmap.height <= 128 && MGTrainerZoom::DOUBLE.include?(trainerType.to_sym)   # (los de lienzo
+    s.zoom_x = s.zoom_y = MGTrainerZoom::ZOOM if s&.bitmap && s.bitmap.height <= 128 && MGTrainerZoom::DOUBLE.include?(trainerType.to_sym)   # (los de lienzo
     #   mayor, como el Oak de Anil, de 160, ya estan a su tamano)
   end
 end
