@@ -530,6 +530,7 @@ def tortura_events
       script "$game_self_switches[[#{TORTURA}, #{JOHNNY_MEET}, 'B']] = true; $game_map.need_refresh = true"   # (Johnny se presenta)
     }
   }, block_gap: 1)
+  ev[40] = locker_event(40, 16, 16, ["Un trapo que huele a aceite de revólver y unas espuelas de repuesto, bien relucientes.", "...Ocelot."])   # la taquilla (el autor)
   ev[39] = item_ball(39, 14, 10, ":TM60")                                # MT60 Puno Drenaje, en la esquina del aseo, a la izquierda del lavabo
   ev[BIN_T] = trash_can(BIN_T, *TP["bin"], ":SUPERPOTION")                # (la Racion Doble, escondida en la papelera del aseo)
   # los objetos de la sala de la celda (docs/objetos.md; en la sala de tortura, nada), al acabar la tortura: la Cura Total, junto a los

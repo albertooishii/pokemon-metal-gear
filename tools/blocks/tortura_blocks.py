@@ -124,6 +124,7 @@ for x in (18, 19): cabinet(x, 15)                                               
 # =============================== GUARDAR ===============================
 FLOOR = TORT | BATH | ROOM | GAPS | BEHIND | WALL_BEHIND | GLASS_BASE | cells(BATH_DOOR[0], BATH_DOOR[1], BATH_DOOR[0], BATH_DOOR[1] + 1)
 WALK = {c for c in FLOOR if c not in F.blocked}
+F.shadow(16 * A + 1, 17 * A - 1, 17 * A - 1)                                      # la de la taquilla de la 16,16 (tortura_events.rb)
 n = F.save("tortura", "Shadow Moses Tortura", WALK)
 json.dump({"machine": [7, 5], "console": [2, 3], "case": [4, 3], "side_exit": [[12, DOOR6[1]], [12, DOOR6[1] + 1]], "side_door": [13, DOOR6[1] + 1],
            "bath_door": [13, BATH_DOOR[1] + 1], "bin": [19, 12],
