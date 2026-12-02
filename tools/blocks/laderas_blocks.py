@@ -302,7 +302,7 @@ def solve(block, item):                                                         
     if seen - back: return None
     near = [dist[s_] for s_ in seen if s_ != "L" and abs(s_[0] - item[0]) + abs(s_[1] - item[1]) == 1]
     return min(near) if near else None
-# su orilla, de rocas nevadas, con dos huecos por los que se entra (abajo y a la derecha, por donde se llega): asi no se sale a la nieve a
+# su orilla, de rocas nevadas (solo rocas: el autor), con dos huecos por los que se entra (abajo y a la derecha, por donde se llega): asi no se sale a la nieve a
 # cada resbalada (como los de Pokemon, cerrados). Al pie de la cascada, su monton de hielo
 PERIM = {c for c in LAKE if any((c[0] + a, c[1] + b) not in LAKE for a, b in DIRS)}
 lbot, lright = max(y for _, y in LAKE), max(x for x, _ in LAKE)
@@ -349,8 +349,7 @@ for x, y in sorted(SHORE, key=lambda c: (c[1], c[0])):
     if (x, y) in FOOT: pass                                                     # (el pie de la cascada: su monton de hielo, arriba)
     elif k_ < 0.18 and (last_big is None or abs(last_big[0] - x) + abs(last_big[1] - y) > 3):
         F.obj.alpha_composite(BOULDER, (x * A + (A - BOULDER.width) // 2, (y + 1) * A - BOULDER.height + 2)); F.high.add((x, y - 1)); last_big = (x, y)
-    elif k_ < 0.62: small_rock(x, y)
-    else: snow_mound(x, y)
+    else: small_rock(x, y)                                                      # (rocas: un monton de nieve parecia que se pisaba; el autor)
 for x, y in sorted(LAKE_ROCKS, key=lambda c: c[1]): small_rock(x, y)
 LAKE_ROCKS = LAKE_ROCKS | SHORE
 F.blocked |= LAKE_ROCKS
