@@ -333,7 +333,7 @@ module MGBinoculars
   end
 
   # Uso libre desde la mochila: camara con la cruceta. Con target ([x, y], en escenas), no se sale hasta encontrar
-  # ese punto (en el centro del visor): el visor se queda puesto para la conversacion, hasta hide_view. from: donde
+  # ese punto (en el centro del visor; solo se avanza hacia donde mira Snake): el visor se queda puesto para la conversacion, hasta hide_view. from: donde
   # empieza a mirar (si no, desde Snake). En escenas se puede mirar un poco por encima del mapa (el cielo)
   # Libre (sin target), siempre hacia donde mira Snake: lo que se ve por el visor empieza dos casillas por delante de el (AHEAD)
   # y no se acerca mas ni mira hacia atras: Snake no se ve a si mismo
@@ -347,7 +347,7 @@ module MGBinoculars
     vp, mask = build_mask
     pbSEPlay("GUI sel decision")
     loop do
-      look(p, dx, dy, w, h, !target)
+      look(p, dx, dy, w, h, !target, target && [dx, dy])
       break if target ? centered?(*target) : (Input.trigger?(Input::BACK) || Input.trigger?(Input::USE))
     end
     return (@view = [vp, mask]; pbSEPlay("GUI sel decision"); pbWait(0.4)) if target
@@ -358,13 +358,15 @@ module MGBinoculars
 
   # un fotograma mirando con la cruceta; free: siempre por delante de Snake (si no, en escenas, se puede mirar un poco por encima del
   # mapa: el cielo). Sin salirse del mapa (aunque, mirando hacia un borde cercano, no se llegue a ver tan por delante)
-  def look(p, dx, dy, w, h, free)
+  # only: [dx, dy], solo se avanza hacia alli (en escenas con objetivo, hacia donde mira Snake: ni atras ni a los lados, el autor)
+  def look(p, dx, dy, w, h, free, only = nil)
     step = Game_Map::REAL_RES_X / 4
     Graphics.update; Input.update; pbUpdateSceneMap
-    $game_map.scroll_up(step)    if Input.press?(Input::UP)
-    $game_map.scroll_down(step)  if Input.press?(Input::DOWN)
-    $game_map.scroll_left(step)  if Input.press?(Input::LEFT)
-    $game_map.scroll_right(step) if Input.press?(Input::RIGHT)
+    go = ->(k, d) { Input.press?(k) && (!only || only == d) }
+    $game_map.scroll_up(step)    if go.(Input::UP, [0, -1])
+    $game_map.scroll_down(step)  if go.(Input::DOWN, [0, 1])
+    $game_map.scroll_left(step)  if go.(Input::LEFT, [-1, 0])
+    $game_map.scroll_right(step) if go.(Input::RIGHT, [1, 0])
     ahead(p, dx, dy, w, h) if free
     mx = ($game_map.width - (w.to_f / Game_Map::TILE_WIDTH)) * Game_Map::REAL_RES_X
     my = ($game_map.height - (h.to_f / Game_Map::TILE_HEIGHT)) * Game_Map::REAL_RES_Y
