@@ -13,7 +13,7 @@
 #     GAME OVER y otra vez.
 #   - El maletin con su equipo (sus Pokemon y su mochila, requisados al capturarle: MGGear, tortura.rb): al abrirlo, lo recupera.
 #   - En la celda: despierta en el catre, Johnny estornuda y llama al Coronel; Johnny, de ronda. Al rato, la segunda tortura (Johnny le
-#     avisa: Ocelot le llama), otra vez a la celda y la llamada del Coronel con Naomi (Big Boss, Gray Fox, los genes). Pendiente: la fuga.
+#     avisa: Ocelot le llama), otra vez a la celda y la llamada del Coronel con Naomi (Big Boss, Gray Fox, los genes). Luego, la fuga (KETCH_T...).
 require_relative "evlib"
 require_relative "b1_events"              # B1, B1P (su puerta 6 da a la salida de la derecha)
 TORTURA = 100

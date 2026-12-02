@@ -2,8 +2,7 @@
 # (PYTHONPATH=tools/pilfix python3 tools/blocks/crater_blocks.py; boceto work/planos/crater_plano.py). Su ficha y sus salvajes (los Ditto, a la
 # vista), en tools/pbs.rb. Por abajo, el paso del borde: baja a las laderas altas (tools/laderas.rb, su camino a la cima). El manantial y las
 # pozas tibias curan poco a poco donde humean (MGHotSpring); su vapor y el de las fumarolas, fumarolas.rb.
-# Mewtwo en su roca: la escena y su combate (mewtwo.rb). Por hacer (docs/isla_mewtwo.md): la grieta al corazon del volcan (grieta: el
-# pasadizo del legendario).
+# Mewtwo en su roca: la escena y su combate (mewtwo.rb). La grieta del borde del noreste, la guarida de Zapdos (guaridas.rb, grietas.rb).
 # Uso: ruby tools/crater.rb (despues de los bloques del crater y de las laderas: cada uno lleva a la llegada del otro)
 require_relative "blocks/blocks_map"
 require_relative "hangar_events"                                    # item_ball

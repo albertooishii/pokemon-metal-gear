@@ -260,7 +260,7 @@ for x, y in LAMPS:                                                            # 
 # =============================== LA SALIDA AL NORTE: pared de acero con la puerta 5 ===============================
 # la puerta 5, una compuerta como la del almacen del Canon (compuerta.py: la persiana sube al abrirse con la tarjeta de nivel 5; sus
 # fotogramas, al json: gate_frames de cueva_events) y, a su izquierda, la del laboratorio secreto del posjuego (Mewtwo:
-# docs/diseno_pendiente.md), de nivel 7 y de tarjeta como las del B1 (su hueco con marco de acero; la hoja door_b1, un evento), cerrada
+# docs/diseno_pendiente.md), de nivel 7 y de tarjeta como las del B1 (su hueco con marco de acero; la hoja door_b1, un evento: cueva_events.rb)
 from hangar_rooms import Room
 from compuerta import gate_swaps
 WX = sorted({x for x in range(W) for y in range(H) if K(x, y) == "w"}); WY = max(y for y in range(H) for x in range(W) if K(x, y) in "wd")

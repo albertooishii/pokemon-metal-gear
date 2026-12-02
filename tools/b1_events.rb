@@ -173,7 +173,7 @@ def raven_flash
 end
 
 # Snake cae en la celda del Jefe DARPA: la conversacion (guion espanol de MGS1, resumida con sus frases clave), la
-# tarjeta de nivel 1 y el ataque al corazon. Al final se abre la puerta de la celda (provisional: luego, la fuga de Meryl).
+# tarjeta de nivel 1 y el ataque al corazon. Al final se abre la puerta de la celda (luego, la fuga de Meryl: fuga_events).
 GUARDIA, CELL_A_DOOR, CELL_A_DOOR_ID = 27, B1P["cell_doors"][0], 7                       # Johnny de guardia y la puerta de la celda del Jefe
 MERYL_X = 19                                                         # el catre de la mujer (b1_blocks BEDS)
 def jefe_escena

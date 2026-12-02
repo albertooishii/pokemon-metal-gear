@@ -9,7 +9,7 @@ crater_mask.txt, 64x56 con los margenes: 48x44 de lo que se pisa). Por fuera, el
   - la roca de Mewtwo, al norte, pegada al borde, con su escalera tallada (acantilado.carved_stairs) y su cima de roca, mirando al manantial
   - las fumarolas (nieve.fumarole) con su mancha de azufre, la obsidiana (los cristales de la hoja de cueva de Anil, bw_cave.crystals) y
     rocas sueltas (la roca de montana del kit, en basalto)
-  - la grieta al corazon del volcan (el pasadizo del legendario: cerrada por ahora), con el resplandor de la lava
+  - la grieta del borde del noreste, con el resplandor de la lava (la guarida de Zapdos: tools/grietas.rb)
 Salida en work/blocks/: tileset, crater_blocks.json, crater_points.json y la vista previa (work/capturas/crater_mapa.png).
 Uso: PYTHONPATH=tools/pilfix python3 tools/blocks/crater_blocks.py"""
 import sys, json

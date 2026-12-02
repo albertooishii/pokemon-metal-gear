@@ -330,7 +330,7 @@ if "--ascii" in sys.argv: print("  planta baja:"); ascii_floor(F, WALK, 0, 0, W 
 # =============================== EL PASILLO ===============================
 # (MGS1: de la planta baja de la Torre B al campo nevado.) En U, como en MGS1: se llega de la planta baja por la puerta de nivel 6 de arriba
 # del ramal de la derecha; abajo, el pasillo largo, con un ramal sin salida a la derecha (las cajas de carton) y, a la izquierda, el ramal
-# que sube hasta la del campo nevado, tambien de nivel 6 (cerrada por ahora), con las cajas de acero en su esquina. Las dos, de una hoja,
+# que sube hasta la del campo nevado, tambien de nivel 6 (campo_events.rb), con las cajas de acero en su esquina. Las dos, de una hoja,
 # centradas en su ramal (de tres de ancho). Entre los ramales, lo oscuro. Sin luz, como la planta baja (la oscuridad de la Cueva:
 # map_metadata), con salvajes
 WP, HPS = 31, 22
