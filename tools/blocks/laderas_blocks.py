@@ -82,8 +82,13 @@ ICE = cells_of("il") | STREAM
 ICE_B = [[2320, 2321, 2322], [2328, 2329, 2330], [2336, 2337, 2338]]
 ICE_IN = {"se": 2323, "sw": 2324, "ne": 2331, "nw": 2332}
 img = Image.fromarray(F.G).convert("RGBA")
-LTOP_ = min(y for _, y in cells_of("l"))                                        # (sin borde del arroyo a la cascada ni de ella al lago, que
-NB = ICE | FALL | {(x, LTOP_ - 1) for x, y in cells_of("l") if y == LTOP_}     #   llega al pie de la cara del risco)
+LTOP_ = min(y for _, y in cells_of("l"))
+# al pie de la cascada, el lago sube a la cara del risco igual a los dos lados (el autor: la nieve de abajo acaba antes de la cascada por
+# los dos, como a la derecha): a la izquierda, sus dos casillas en espejo de las de la derecha (el puzle, abajo, se busca sin ellas)
+BUMP = {(2 * (FX0 // A + 1) - x, LTOP_) for x, y in cells_of("l") if y == LTOP_ and x >= FX1 // A}
+ICE |= BUMP
+NB = ICE | FALL | {(x, LTOP_ - 1) for x, y in cells_of("l") | BUMP if y == LTOP_}   # (sin borde del arroyo a la cascada ni de ella al
+#                                                                                 lago, que llega al pie de la cara del risco)
 for x, y in ICE - STREAM: img.alpha_composite(bw_cave.blob(NB, ICE_B, ICE_IN, x, y), (x * A, y * A))   # (el manantial y su arroyo, abajo)
 g = np.asarray(img.convert("RGB")).astype(float); im_ = cmask(ICE); L = g @ [0.3, 0.59, 0.11]
 rim = im_ & (L < 150)                                                           # (su borde de roca, el verde de la cueva: a la roca de MGS)
@@ -321,6 +326,13 @@ for _ in range(40):
         if s2 and sc <= s2 <= 10: rocks, sc = r_, s2                            # (hasta 10: que se pueda, sin eternizarse)
     if sc > best[0]: best = (sc, item, rocks)
 LAKE_MOVES, LAKE_ITEM, LAKE_ROCKS = best
+SHORE0 = SHORE                                                                  # (y ahora, con las casillas del pie de la izquierda: las
+LAKE = LAKE | BUMP; LAND = LAND - BUMP                                          #   mismas rocas; su orilla, de nuevo)
+PERIM = {c for c in LAKE if any((c[0] + a, c[1] + b) not in LAKE for a, b in DIRS)}
+SHORE = PERIM - GAPS; FOOT = {c for c in PERIM if FX0 // A <= c[0] <= (FX1 - 1) // A and c[1] == LTOP_}
+ENTRY[:] = [(c, d) for c in sorted(LAKE) for d in DIRS if (c[0] - d[0], c[1] - d[1]) in LAND]
+LAKE_MOVES = solve(SHORE | LAKE_ROCKS | {LAKE_ITEM}, LAKE_ITEM)
+assert LAKE_MOVES and LAKE_MOVES >= 6, f"el puzle del lago, con el pie de la cascada: {LAKE_MOVES}"
 assert LAKE_MOVES >= 6, f"el puzle del lago es demasiado facil: {LAKE_MOVES} resbaladas"
 SNOWSMALL = [[1693], [1701]]                                                     # (la roca nevada pequena de la Cueva: su copa y su base)
 def mgs_rock(a):                                                                 # (su roca, de la gris verdosa de la cueva a la de MGS; la nieve, igual)
@@ -343,24 +355,21 @@ def snow_mound(x, y, ice=False):                                                
                 0 if k_ == h - 1 else 1 if g_ > 0.6 else 2 if g_ > 0.3 else 3]
             F.obj.putpixel((xx, Y - k_), hexc(c) + (255,))
 r2 = random.Random(77); last_big = None
-# a los lados del pie de la cascada, sus rocas en espejo (el autor: simetrico): a la derecha, en la orilla, la pequena junto a ella y la
-# grande; a la izquierda, la grande ya esta en la orilla, una fila mas abajo, y la pequena, junto a ella, en la nieve, donde no llega
-# ninguna resbalada (el puzle no cambia)
-FOOT_R = {(FX1 // A, LTOP_): "small", (FX1 // A + 1, LTOP_): "big"}
-FOOT_L = {(FX0 // A - 1, LTOP_): "small"}
-assert set(FOOT_R) <= SHORE and not set(FOOT_L) & LAKE, "las rocas del pie de la cascada"
-ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + 1) * A + 2, (y + 1) * A + 3) for x, y in SHORE | LAKE_ROCKS | set(FOOT_L)])
-for x, y in sorted(SHORE | set(FOOT_L), key=lambda c: (c[1], c[0])):
-    k_ = r2.random() if (x, y) in SHORE else None                               # (la misma suerte que antes para las de la orilla)
-    kind = FOOT_R.get((x, y)) or FOOT_L.get((x, y))
-    if (x, y) in FOOT: pass                                                     # (el pie de la cascada: su monton de hielo, arriba)
+# a los lados del pie de la cascada, en la orilla, sus rocas en espejo (el autor: simetrico): la pequena junto a ella y la grande
+FOOT_SIDE = {(FX1 // A, LTOP_): "small", (FX1 // A + 1, LTOP_): "big", (FX0 // A - 1, LTOP_): "small", (FX0 // A - 2, LTOP_): "big"}
+assert set(FOOT_SIDE) <= SHORE, "las rocas del pie de la cascada"
+ground_shadow(F, [(x * A - 2, (y + 1) * A - 4, (x + 1) * A + 2, (y + 1) * A + 3) for x, y in SHORE | LAKE_ROCKS])
+for x, y in sorted(SHORE0 | SHORE, key=lambda c: (c[1], c[0])):
+    k_ = r2.random() if (x, y) in SHORE0 else None                              # (la misma suerte que antes para las de siempre)
+    kind = FOOT_SIDE.get((x, y))
+    if (x, y) in FOOT or (x, y) not in SHORE: pass                              # (el pie de la cascada, su monton de hielo, arriba; y las
+    #                                                                             que ya no son orilla)
     elif kind == "small": small_rock(x, y)
     elif kind == "big" or (k_ < 0.18 and (last_big is None or abs(last_big[0] - x) + abs(last_big[1] - y) > 3)):
         F.obj.alpha_composite(BOULDER, (x * A + (A - BOULDER.width) // 2, (y + 1) * A - BOULDER.height + 2)); F.high.add((x, y - 1)); last_big = (x, y)
     else: small_rock(x, y)                                                      # (rocas: un monton de nieve parecia que se pisaba; el autor)
 for x, y in sorted(LAKE_ROCKS, key=lambda c: c[1]): small_rock(x, y)
 LAKE_ROCKS = LAKE_ROCKS | SHORE
-F.blocked |= set(FOOT_L)
 F.blocked |= LAKE_ROCKS
 
 # =============================== LOS CRISTALES DE HIELO, delante de la gruta ===============================
