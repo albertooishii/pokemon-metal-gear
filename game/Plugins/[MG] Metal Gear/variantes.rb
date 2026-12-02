@@ -5,10 +5,10 @@
 # caido...; combate) si existe el archivo con el sufijo; los nombres logicos ("genome_down"...) siguen igual.
 #===============================================================================
 module MGGenome
-  VARIANTS = { 78 => "interior", 86 => "interior", 87 => "interior", 88 => "interior", 89 => "interior", 92 => "gas", 94 => "interior", 115 => "gas", 100 => "interior", 101 => "interior", 102 => "interior",
+  VARIANTS = { 78 => "interior", 86 => "interior", 87 => "interior", 88 => "interior", 89 => "interior", 92 => "gas", 94 => "interior", 115 => "gas", 100 => "interior", 101 => "interior", 102 => "interior", 124 => "interior",
                125 => "pesado", 126 => "pesado", 127 => "pesado", 128 => "pesado" }
   # (115: el alto horno, como en el almacen de cabezas nucleares: el autor; 78: Hangar con sus almacenes; 86-87: sotano B1 y su conducto; 88-89: la Armeria B2 y su zona sur; 92: almacen de cabezas nucleares, la
-  #  unidad NBC; 94: su B1, las oficinas; 100: el ala de la sala de tortura; 101-102: la planta baja y los pisos de la Torre A; 125-128: la base de REX, los pesados)
+  #  unidad NBC; 94: su B1, las oficinas; 100: el ala de la sala de tortura; 101-102: la planta baja y los pisos de la Torre A; 124: el Pasaje subterraneo (el autor); 125-128: la base de REX, los pesados)
   module_function
 
   def variant = VARIANTS[$game_map&.map_id]
