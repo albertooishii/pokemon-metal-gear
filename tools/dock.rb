@@ -14,6 +14,10 @@ size = 384 + ((N + 7) / 8) * 8
 { passages: 0, priorities: 1, terrain_tags: 2 }.each do |name, i|
   vals = Array.new(size, 0); J["attrs"].each_with_index { |a, idx| vals[384 + idx] = a[i] }
   (48...96).each { |t| vals[t] = 16 } if name == :terrain_tags      # autotile 1: agua poco profunda (Puddle)
+  if name == :terrain_tags                                           # la piedra de la orilla sobre el agua honda (las esquinas de abajo), sin
+    on = ->(kind) { J["layers"][1..].flat_map { |ly| ly.each_with_index.flat_map { |row, y| row.each_with_index.filter_map { |v, x| v if v.is_a?(Integer) && v >= 0 && J["layers"][0][y][x] == kind } } } }
+    (on.("dw") - on.("w")).uniq.each { |idx| vals[384 + idx] = 0 }   #   charco: con el, el TilemapRenderer la pone debajo de todo (refleja) y el
+  end                                                                #   agua honda la tapaba (no se pisa: no le hace falta; el autor)
   (96...144).each { |t| vals[t] = 15 } if name == :passages          # autotile 2: agua honda (no se pisa)
   t = Table.new; t.raw = [1, size, 1, 1, size].pack("l5") + vals.pack("s*"); ts.instance_variable_set("@#{name}", t)
 end
