@@ -118,7 +118,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - Motor del tanque, rotor del Hind D y cañonazo (`BGS/MGS tank engine`, `BGS/MGS hind rotor`, `SE/MGS tank cannon`): sintetizados para el proyecto (tools/sfx_synth.py)
 - Disparo de la Cámara (`SE/Camara de fotos`): el de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra)
 - Sonido de subir de nivel (`Audio/SE/Pkmn level up.ogg`): de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra)
-- Música de la isla Akun (`Islands.ogg`, la costa, el bosque, las laderas y el cráter): "Route 42" de **Pokémon GS Vitro** (Horo, Clara, SrGio y colaboradores; su `173 Route 42.ogg`, con su bucle)
+- Música de la isla Akun (`Islands.ogg`, la costa, el bosque, las laderas y el cráter): "Route 42", tema de Pokémon Oro y Plata (Game Freak / Nintendo), en una versión de origen desconocido; tomada de los archivos de **Pokémon GS Vitro** (`173 Route 42.ogg`, con su bucle), que tampoco es suya (el autor)
 - Música de las VR Missions (combates de los entrenadores y las dos salas de la VR): de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra): `Campeon Azul.ogg`, `Entrenador.ogg` (la de Verde), `CombateContraFinal.ogg`, `BatallaCampeon.ogg`, `CombateMaximo.ogg`, `CombateHoenn.ogg`, `CombateRival.ogg`, `CombateCintia.ogg`, `CombateMirto.ogg`, `CombateGiovanni.ogg`, `Torre Batalla.ogg` y `Batalla Jefe Torre.ogg`; y de **Pokémon GS Vitro** (Horo, Clara, SrGio y colaboradores): `Battle! (Bosses Johto).ogg`, `Battle! (Gym Leader Unova).ogg` y `Battle! (Champion Unova 2).ogg`; y `CombateN.ogg` (*Final Battle! (N)* de *Pokémon Black & Pokémon White: Super Music Collection*, Game Freak / Nintendo / The Pokémon Company, vía Internet Archive)
 
 ## Pokémon y Metal Gear
