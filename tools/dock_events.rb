@@ -14,7 +14,7 @@ HELIPORT = [77, 19, 46, 8]   # mapa, x, y, direccion: plataforma del ascensor en
 # la espalda queda libre para acercarse y estrangularlo). Esperas en veinteavos de segundo.
 def look_after(d) = [[:wait, 40]] + (%i[up down].include?(d) ? [:turn_left, [:wait, 160], :turn_right, [:wait, 160]] : [:turn_up, [:wait, 160], :turn_down, [:wait, 160]])
 
-def guard(id, x, y, n, dir, patrol, switch: nil, wake: nil, tag: nil,   # (wake: se activa con ese interruptor local, p. ej. los que suben
+def guard(id, x, y, n, dir, patrol, switch: nil, wake: nil, tag: nil, gone: nil,   # (wake: se activa con ese interruptor local, p. ej. los que suben
           type: :GENOMESOLDIER, line: nil, down: "genome_down")    #   detras de Snake en la Torre A, MGChase; tag: anadido al nombre; type, line y
   battle = cmds {                                                  #   down: los soldados de la unidad de la isla Akun, con su frase: unidad_events.rb)
     script "pbTrainerIntro(:#{type})"
@@ -31,6 +31,7 @@ def guard(id, x, y, n, dir, patrol, switch: nil, wake: nil, tag: nil,   # (wake:
            page(graphic: down, dir: 2, list: after, self_sw: "A", switch: switch, through: true, step_anime: true, dir_fix: true),   # KO en el suelo; no tapa el paso
            page(self_sw: "B")]
   pages.unshift(page) if switch || wake    # pagina 0 vacia: invisible hasta que se active el interruptor
+  pages << page(switch: gone) if gone      # y, con gone, ya no esta desde que se active ese otro (los del Canon tras el duelo con Wolf)
   event(id, tag ? "Guard(4) #{tag}" : "Guard(4)", x, y, pages)
 end
 

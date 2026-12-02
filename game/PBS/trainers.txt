@@ -308,6 +308,16 @@ Pokemon = SNEASEL,30
 LoseText = Te he seguido piso a piso... y aun así.
 Pokemon = VOLTORB,30
 #-------------------------------
+[GENOMESOLDIER,Quebec 2]
+LoseText = Con el camuflaje de nieve no deberías haberme visto...
+Pokemon = SWINUB,24
+Pokemon = SNEASEL,25
+#-------------------------------
+[GENOMESOLDIER,Romeo 2]
+LoseText = Nos mandaron a peinar el Cañón por si volvías...
+Pokemon = SEEL,24
+Pokemon = DELIBIRD,25
+#-------------------------------
 [GENOMESOLDIER,Tau]
 LoseText = Este frío se mete hasta en las Poké Ball...
 Pokemon = MAGNETON,31

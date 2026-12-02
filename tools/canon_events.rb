@@ -7,6 +7,8 @@ CANON = 91
 SW_RAVEN = 133                                                   # Raven (el tanque) derrotado
 SW_CANON_CAMS = 134                                              # las camaras del Canon funcionan (al volver tras Raven)
 SW_WH_DOOR = 137                                                 # la puerta del almacen, abierta con la tarjeta de nivel 3
+SW_MERYL_SHOT, SW_WOLF_DUEL = 184, 187                           # Wolf ha herido a Meryl / el duelo del Pasillo, ganado (cueva_events
+                                                                 #   SW_PASS_SHOT, pasillo_events SW_PASS_DUEL)
 SW_GUNNER_GONE = 143                                             # el artillero ya no esta (al salir del Canon tras Raven: MG_ON_LEAVE)
 NP = JSON.parse(File.read("work/blocks/canon_points.json"))
 OX = NP["ox"]                                                    # (columnas anadidas a la izquierda: la zona de captura)
@@ -70,6 +72,12 @@ def canon_events
   ev[67] = buried_item(67, 13, 47, ":POISONBARB")
   ev[68] = buried_item(68, 18, 45, ":GREATBALL", 2)               # (Super Ball entre los Voltorb: a estas alturas hay pocas)
   ev[69] = buried_item(69, 30, 53, ":GREATBALL", 2)
+  # MGS1: al volver a la Armeria a por el fusil (el Telescopio), dos soldados de los blancos, con camuflaje de nieve, rondan el Canon: desde
+  # que Wolf hiere a Meryl hasta el duelo del Pasillo (el autor). Uno por la explanada del almacen y otro bajo las lomas, de lado a lado
+  { 50 => [12, 14, "Quebec 2", 6, 23], 51 => [34, 36, "Romeo 2", 4, 21] }.each do |id, (x, y, n, d, k)|
+    back = d == 6 ? :left : :right; go = d == 6 ? :right : :left
+    ev[id] = guard(id, x, y, n, d, [go] * k + look_after(go) + [back] * k + look_after(back), switch: SW_MERYL_SHOT, gone: SW_WOLF_DUEL)
+  end
   ev
 end
 
