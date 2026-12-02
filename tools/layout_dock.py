@@ -68,16 +68,17 @@ FENCE_H = [(22, 31, 5)]                          # barandilla superior derecha (
 FENCE_V = [(31, 5, 34),                          # barandilla del borde derecho (acaba una casilla antes del tubo que sale de la campana)
            (4, 10, 27)]                           # y otra igual en el borde izquierdo (no esta en MGS1)
 GRATE_WALK = [(26, 34), (27, 34), (26, 35), (27, 35)]   # rejilla a la izquierda de la campana derecha: se pisa de pie hasta el tubo
-GRATE_PIPE = [(26, 36), (27, 36)]                     # (y bajo el tubo, rejilla que no se pisa)
-CRAWL = [(x + i, y + j) for x, y, w, h in RACKS for i in range(w) for j in range(h) if (x + i, y + j) not in GRATE_WALK + GRATE_PIPE]
+GRATE_PIPE = [(26, 36), (27, 36)]                     # (y bajo el tubo, la rejilla: se pasa gateando por debajo, el autor)
+CRAWL = [(x + i, y + j) for x, y, w, h in RACKS for i in range(w) for j in range(h) if (x + i, y + j) not in GRATE_WALK]
 
 blocked_obj = set()
 for x0, w, rt, ft, fb in CONT:
     for i in range(w):
         for y in range(rt, fb + 1): blocked_obj.add((x0 + i, y))
-for y in (35, 36, 37, 38): blocked_obj.add((31, y))
+blocked_obj.add((31, 35))                           # (el codo del tubo de la derecha; debajo, junto a el, se pisa: el autor. En la 31,36, el Magnemite
+#                                                     del cuadro, que en el posjuego ya no esta)
 blocked_obj.add((25, 36))                           # el tubo de la campana derecha, donde se mete en el agua
-blocked_obj |= set(GRATE_PIPE)                     # el tubo que sale de la campana hacia el agua   # junto al tubo y debajo, el borde sin barandilla: no se pisa
+#                                                     (bajo el tubo que sale de la campana hacia el agua se gatea: GRATE_PIPE va en CRAWL)   # junto al tubo y debajo, el borde sin barandilla: no se pisa
 for x, y, w, h in CRATES + [FORKLIFT]:
     for i in range(w):
         for j in range(h): blocked_obj.add((x + i, y + j))
