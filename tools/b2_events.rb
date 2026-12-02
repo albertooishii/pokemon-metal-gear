@@ -166,7 +166,7 @@ def ocelot_events(ev)
       say "Ocelot: Ahora le mostraré por qué me llaman... ¡Revolver!"
       say "Ocelot: ¡Desenfunde!"
       # no se queda quieto: echa a correr por la sala (ocelot.rb)
-      script 'MGIntro.instructions(["Revolver Ocelot te dispara mientras se mueve por la sala.", "Debilítalo con el C4 (botón A ante una pared: pegarlo; otra vez: detonarlo) y llega hasta él para enfrentarte."])'
+      script 'MGIntro.instructions(["Revolver Ocelot te dispara mientras se mueve por la sala.", "Debilítalo con el C4 ([el A] ante una pared: pegarlo; otra vez: detonarlo) y llega hasta él para enfrentarte."])'
     })
     script "MGOcelot.start(#{trip.inspect}, #{room.inspect})"
     self_switch "A", true
@@ -284,7 +284,7 @@ class Cmds
     say "Snake: Seguro que sí. Es novata... pero dura como la piedra. Pero ¿cómo ha sabido que se escapó?"
     say "Baker: Mantenía contacto con ella por Códec. Hasta que me ataron aquí, claro. Se lo robó al vigilante. Si todavía lo tiene, podrá ponerse en contacto con ella."
     say "Snake: ... Seguro que lo tiene. ¿En qué frecuencia estaba?"
-    say "Baker: Ah, sí. Espere un momento. Es... Ugh... No consigo recordarla. Ella decía que la tenía bien escondida: tras el código más famoso de Konami. Lo marcaba con la cruceta y los botones... y terminaba pulsando el botón de menú."
+    say "Baker: Ah, sí. Espere un momento. Es... Ugh... No consigo recordarla. Ella decía que la tenía bien escondida: tras el código más famoso de Konami. Lo marcaba con [la cruceta] y los botones... y terminaba pulsando el botón de menú."
     say "Snake: ¿Un código...?"
     say "Snake: Contactaré enseguida. Pero dígame... si esto no funciona, ¿hay algún otro modo de impedir el lanzamiento del misil?"
     say "Baker: Umm... tiene que hallar a Hal Emmerich, uno de mis empleados. El líder del equipo del proyecto Metal Gear REX. Un genio de la ingeniería, pero un poco excéntrico. Si hay alguien capaz de descubrir cómo impedir el lanzamiento de Metal Gear, es él."

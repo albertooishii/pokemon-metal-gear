@@ -66,7 +66,7 @@ module MGRaven
     pbBGMPlay("Duel")
     bars
     MGIntro.instructions(["Vulcan Raven recorre el almacén con su Mamoswine, que te ametralla con Carámbano.",   # (sin pistas: las formas
-                          "Hiérele hasta derrotarlo. Usa el botón A para actuar."])                              #   de herirle, por el codec)
+                          "Hiérele hasta derrotarlo. Usa [el A] para actuar."])                              #   de herirle, por el codec)
     @next_shot = now + 1.5
   end
 

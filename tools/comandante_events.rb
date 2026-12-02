@@ -189,7 +189,7 @@ def comandante_mantis(ev)
         say "Mantis: ¿Y ahora qué piensas? ¿¡Puedes sentir mi poder!?"
         say "Mantis: ¡¡Se acabó la demostración!!"
         script "MGWarp.off"
-        script 'MGIntro.instructions(["Psycho Mantis te ataca con sus poderes psíquicos.", "Acércate a él y golpéale con el botón A."])'
+        script 'MGIntro.instructions(["Psycho Mantis te ataca con sus poderes psíquicos.", "Acércate a él y golpéale con [el A]."])'
         script "MGMantis.hideo"                                         # (te cambia el canal de la tele: HIDEO)
       })
       script "MGMantis.start(#{MANTIS_AREA.inspect})"

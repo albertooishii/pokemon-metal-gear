@@ -96,9 +96,9 @@ def dock_events
     page(trigger: 3, self_sw: "A", list: cmds {
       script "MGCodec.call(:campbell, \"140.85\")"
       say "Campbell: Snake, tendrá que gatear para pasar por ahí."
-      say "Campbell: Primero agáchese pulsando el botón de agacharse y luego use la cruceta para gatear en la dirección que quiera."
+      say "Campbell: Primero agáchese pulsando [el B] y luego use [la cruceta] para gatear en la dirección que quiera."
       say "Naomi: Ten mucho cuidado. Gateando avanzarás despacio... aunque a los guardias les costará más verte."
-      say "Campbell: Para ponerse de pie, pulse otra vez el botón de agacharse."
+      say "Campbell: Para ponerse de pie, pulse otra vez [el B]."
       script "MGCodec.close"
       self_switch "B", true
     }),

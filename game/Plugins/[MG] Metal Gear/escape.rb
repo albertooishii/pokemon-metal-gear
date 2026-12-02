@@ -258,7 +258,7 @@ module MGEscape
       frame
       if !told && py >= y0
         told = true; last = t0 = System.uptime
-        MGIntro.instructions([_INTL("Huid por el túnel en el jeep."), _INTL("Cambia de carril con la cruceta y dispara con el botón A.")])
+        MGIntro.instructions([_INTL("Huid por el túnel en el jeep."), _INTL("Cambia de carril con [la cruceta] y dispara con [el A].")])
       end
       now = System.uptime; dt = [now - last, 0.05].min; last = now
       if py.between?(y0, y1)
@@ -356,7 +356,7 @@ module MGEscape
     MGJeep.ride(liq, [["liquid_sin", :driver]])
     pbBGMPlay("Huida") if $game_system.playing_bgm&.name != "Huida"
     liquid_arrives(jeep, liq)
-    MGIntro.instructions([_INTL("Liquid os persigue en su jeep y os dispara."), _INTL("Dispárale con el botón A hasta detenerle.")])
+    MGIntro.instructions([_INTL("Liquid os persigue en su jeep y os dispara."), _INTL("Dispárale con [el A] hasta detenerle.")])
     loop do
       pbBGMPlay("Huida") if $game_system.playing_bgm&.name != "Huida"   # (tras un GAME OVER)
       engine(true)

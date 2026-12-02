@@ -94,6 +94,7 @@ module MGIntro
   # Instrucciones de juego (sin cuadro de dialogo): un panel en el centro de la pantalla con las lineas; se cierra con
   # el boton A (o B)
   def instructions(lines)
+    lines = lines.map { |l| MGKeys.text(l) }                          # (los controles reales: teclas.rb)
     vp = Viewport.new(0, 0, Graphics.width, Graphics.height); vp.z = 99_000
     w = Graphics.width - 48
     tmp = Bitmap.new(1, 1); tmp.font.name = MessageConfig.pbGetSystemFontName; tmp.font.size = 24

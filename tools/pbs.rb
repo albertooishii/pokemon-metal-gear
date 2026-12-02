@@ -1634,7 +1634,7 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   FieldUse = Direct
   Flags = KeyItem
-  Description = Permiten mirar a lo lejos. Mueve la vista con la cruceta.
+  Description = Permiten mirar a lo lejos. Mueve la vista con [la cruceta].
   #-------------------------------
   [VIAL]
   Name = Vial
@@ -1651,7 +1651,7 @@ wr("items.txt", add(items, <<~T))
   Pocket = 8
   Price = 0
   Flags = KeyItem
-  Description = Explosivo plástico. Vuela las paredes tapadas con cemento y el hielo de las puertas: ponte delante y pulsa el botón A.
+  Description = Explosivo plástico. Vuela las paredes tapadas con cemento y el hielo de las puertas: ponte delante y pulsa [el A].
   #-------------------------------
   [OPTICALDISC]
   Name = Disco óptico
@@ -1755,7 +1755,7 @@ wr("items.txt", add(items, <<~T))
   Price = 0
   FieldUse = Direct
   Flags = KeyItem
-  Description = ¡Toma fotos siempre que quieras! Apunta con la cruceta y dispara con el botón A.
+  Description = ¡Toma fotos siempre que quieras! Apunta con [la cruceta] y dispara con [el A].
   #-------------------------------
   [OUTFITBAG]
   Name = Petate

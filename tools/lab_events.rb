@@ -150,7 +150,7 @@ def lab_ninja_scene(ev)
         say "Ninja: ¡Ja! Bien... Puede mirar desde ahí dentro."
         say "Snake: Le necesito. Ni se te ocurra tocarle."
         say "Ninja: ¡Ahora, dame el placer! ¡Hazme sentir vivo otra vez!"
-        script 'MGIntro.instructions(["El Ninja te ataca.", "Golpéale con el botón A hasta que pare."])'
+        script 'MGIntro.instructions(["El Ninja te ataca.", "Golpéale con [el A] hasta que pare."])'
       })
       script "MGNinja.start(#{HIDE_SPOTS.inspect})"
       self_switch "A", true

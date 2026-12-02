@@ -365,8 +365,8 @@ def tortura_events
     say "Snake: No tengo ni idea."
     say "Ocelot: Ya veo. No hay problema. Vamos a jugar a un juego, Snake. Y descubriremos qué tipo de hombre eres realmente."
     say "Ocelot: Cuando el dolor se haga insoportable, date por vencido y acabará tu sufrimiento. Pero si lo haces, la chica será para mí."
-    say "Ocelot: Si pulsas el botón A repetidamente, puedes restaurar tu vida."   # (las reglas: la traduccion oficial, que el guion se
-    say "Ocelot: Si quieres rendirte, pulsa el botón B."                          #   salta; el circulo y "seleccionar" de MGS1, A y B)
+    say "Ocelot: Si pulsas [el A] repetidamente, puedes restaurar tu vida."   # (las reglas: la traduccion oficial, que el guion se
+    say "Ocelot: Si quieres rendirte, pulsa [el B]."                          #   salta; el circulo y "seleccionar" de MGS1, A y B)
     say "Ocelot: Cuando tu vida llegue a cero, la partida se acabó."
     say "Ocelot: Y no hay continuación, amigo."
     say "Ocelot: Ni se te pase por la cabeza usar auto-disparo o lo sabré."
@@ -596,8 +596,8 @@ def tortura_events
       BLINK.each { |k, w| script "MGScene.frame(#{SNAKE_T}, #{k})"; wait w }
       # (guion 3700-3706: Ocelot le vuelve a explicar el interrogatorio, con sus batallitas; las reglas, las de la primera: MGS1)
       say "Ocelot: Okay. Te lo diré una vez más."
-      say "Ocelot: Si pulsas el botón A repetidamente, puedes restaurar tu vida."
-      say "Ocelot: Si quieres rendirte, pulsa el botón B."
+      say "Ocelot: Si pulsas [el A] repetidamente, puedes restaurar tu vida."
+      say "Ocelot: Si quieres rendirte, pulsa [el B]."
       say "Ocelot: Cuando tu vida llegue a cero, la partida se acabó."
       say "Ocelot: Y no hay continuación, amigo."
       say "Ocelot: Yo he luchado en Afganistán, Mozambique, Eritrea y el Chad. Entre las guerrillas muyahidines me conocían y temían como Shalashaska."

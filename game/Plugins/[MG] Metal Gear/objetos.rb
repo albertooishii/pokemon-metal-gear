@@ -580,8 +580,8 @@ module MGReady
     @calling = true
     MGCodec.call(:campbell, "140.85")
     [_INTL("Campbell: Bien, ha conseguido un objeto de equipo."),
-     _INTL("Campbell: Para usarlo, pulse el botón Select."),
-     _INTL("Campbell: Si lleva varios, elija el que quiera con la cruceta y confirme con el botón A."),
+     _INTL("Campbell: Para usarlo, pulse [el Select]."),
+     _INTL("Campbell: Si lleva varios, elija el que quiera con [la cruceta] y confirme con [el A]."),
      _INTL("Campbell: No use el equipo sin necesidad o podrían descubrirle."),
      _INTL("Campbell: Si tiene alguna duda acerca del equipo, debería consultar con nuestra analista militar, Nastasha."),
      _INTL("Campbell: Su frecuencia es 141.52.")].each { |t| pbMessage(t) }

@@ -105,9 +105,9 @@ module MGAction
       @vp = Viewport.new(0, 0, Graphics.width, Graphics.height); @vp.z = 4800
       @spr = Sprite.new(@vp); @spr.bitmap = Bitmap.new(200, 44); pbSetSystemFont(@spr.bitmap)
     end
-    if text != @text
-      @text = text; b = @spr.bitmap; b.clear
-      icon = RPG::Cache.picture("boton_a"); b.blt(0, 2, icon, Rect.new(0, 0, icon.width, icon.height))
+    if [text, MGKeys.pad?] != @text
+      @text = [text, MGKeys.pad?]; b = @spr.bitmap; b.clear
+      icon = MGKeys.icon("A"); b.blt(0, 2, icon, Rect.new(0, 0, icon.width, icon.height))   # (la tecla o el boton reales: teclas.rb)
       pbDrawTextPositions(b, [[text, icon.width + 6, 7, :left, Color.new(245, 245, 245), Color.new(30, 30, 36), :outline]])
       @w = icon.width + 6 + b.text_size(text).width
     end

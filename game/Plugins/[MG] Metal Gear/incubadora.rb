@@ -210,10 +210,10 @@ module MGIncubator
       @sel.visible = @index < 6; @dsel.visible = @index >= 6
       if @index >= 6
         x, y = DAYCARE[@index - 6]; @dsel.x = x - 4; @dsel.y = y - 4
-        text = if dc.egg_generated then _INTL("¡Han dejado un Huevo! Pulsa el botón A para cogerlo.")
+        text = if dc.egg_generated then MGKeys.text(_INTL("¡Han dejado un Huevo! Pulsa [el A] para cogerlo."))
                elsif dc.count == 2 then MGIncubator.compat_text
                elsif dc[@index - 6].filled? then _INTL("{1} está solo. Deja otro Pokémon para que tenga compañía.", dc[@index - 6].pokemon.name)
-               else _INTL("Hueco vacío. Pulsa el botón A para dejar un Pokémon.")
+               else MGKeys.text(_INTL("Hueco vacío. Pulsa [el A] para dejar un Pokémon."))
                end
         drawFormattedTextEx(b, 302, 62, 150, text, BASE, SHADOW, 24)
         return pbDrawTextPositions(b, pos)
@@ -230,7 +230,7 @@ module MGIncubator
         b.blt(304, 218, RPG::Cache.load_bitmap(UI, "incubator_meter"), Rect.new(0, zone * 26, [(done * 148 / max) / 2 * 2, 2].max, 26))
         pos << ["#{[done * 100 / max, 99].min}%", 392, 224, :right, BASE, SHADOW]
       else
-        drawFormattedTextEx(b, 302, 62, 150, _INTL("Cápsula vacía. Pulsa el botón A para meter un Huevo."), BASE, SHADOW, 24)
+        drawFormattedTextEx(b, 302, 62, 150, MGKeys.text(_INTL("Cápsula vacía. Pulsa [el A] para meter un Huevo.")), BASE, SHADOW, 24)
       end
       pbDrawTextPositions(b, pos)
       animate

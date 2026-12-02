@@ -58,7 +58,7 @@ module MGWolfHunt
     pair.zip([START, mate_at(START)]).each { |e, c| e.moveto(*c); e.turn_down; e.mg_prints = true }
     pbBGMPlay("Duel")
     bars
-    MGIntro.instructions(["Sniper Wolf se esconde en el campo nevado y te dispara.", "Encuéntrala y golpéala con el botón A."])
+    MGIntro.instructions(["Sniper Wolf se esconde en el campo nevado y te dispara.", "Encuéntrala y golpéala con [el A]."])
     @next = now + rand(RELOAD); @leave = now + rand(RELOCATE)                # (desde que se cierran las instrucciones)
   end
 
