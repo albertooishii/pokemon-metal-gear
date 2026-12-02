@@ -129,6 +129,7 @@ class Battle::Scene
   def pbCreateTrainerFrontSprite(idxTrainer, trainerType, numTrainers = 1)
     __mg_zoom_trainer_sprite(idxTrainer, trainerType, numTrainers)
     s = @sprites["trainer_#{idxTrainer + 1}"]
-    s.zoom_x = s.zoom_y = 2 if s&.bitmap && MGTrainerZoom::DOUBLE.include?(trainerType.to_sym)
+    s.zoom_x = s.zoom_y = 2 if s&.bitmap && s.bitmap.height <= 128 && MGTrainerZoom::DOUBLE.include?(trainerType.to_sym)   # (los de lienzo
+    #   mayor, como el Oak de Anil, de 160, ya estan a su tamano)
   end
 end
