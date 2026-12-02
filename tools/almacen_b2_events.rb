@@ -71,6 +71,7 @@ def ninja_scene(ev)
       wait 30
       move(NINJA_EV, [:turn_up])
       se "Door enter"; move(LAB_EV, OPEN_LEAF)
+      script "pbMEFade(1.0)"                                           # (si aun suena «Voices of a Ghost», se acaba al entrar el: el autor)
       move(NINJA_EV, [:through_on, :up, [:opacity, 120], :up, [:opacity, 0]])
       move(LAB_EV, CLOSE_LEAF)
       wait 30
