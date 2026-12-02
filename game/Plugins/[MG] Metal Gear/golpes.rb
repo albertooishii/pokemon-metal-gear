@@ -44,7 +44,7 @@ module MGPop
   # secs: otro tiempo en pantalla; size: letra mas pequena (lo que alguien piensa o recuerda: 21, como whisper)
   def say(ch, text, hop: false, secs: SECS, size: nil)
     ch.jump(0, 0) if hop && !ch.jumping?
-    (@pops ||= []) << [ch, text, System.uptime, nil, secs, size]
+    (@pops ||= []) << [ch, MGKeys.text(text), System.uptime, nil, secs, size]   # (con el nombre en clave y los controles: teclas.rb)
   end
 
   def update

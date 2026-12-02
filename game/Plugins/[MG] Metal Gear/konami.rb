@@ -17,7 +17,7 @@ module MGKonami
           "Snake: Yo soy el idiota que su tío ha enviado sin ayuda a este maldito lugar.",
           "Meryl: ¿Ha venido usted solo? ¿Quién se cree que es, una especie de superhombre? ¿Cómo se llama?",
           "Snake: Mi nombre no importa.",
-          "Meryl: ¡Ajá! ¿Es usted Snake? ¿Solid Snake? El legendario Solid Snake... ¿¡usted!?",
+          "Meryl: ¡Ajá! ¿Es usted [Snake]? ¿Solid Snake? El legendario Solid Snake... ¿¡usted!?",
           "Snake: Sí, así es como me llaman algunos.",
           :unmask,
           "Meryl: Siento lo de antes... No estaba segura de que fuera uno de los buenos.",

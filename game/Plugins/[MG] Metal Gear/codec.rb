@@ -203,14 +203,13 @@ def pbMessage(message, *args, **kwargs, &block)
 end
 
 # "Snake" a secas es el jugador: en los mensajes sale el nombre en clave que eligio en la intro ("Solid Snake" y
-# "Liquid Snake" se quedan como estan)
+# "Liquid Snake" se quedan como estan, y "[Snake]", el nombre en clave en si: Meryl, "¿Es usted Snake? ¿Solid Snake?")
 def mg_player_name(text)
   name = $player&.name
-  return text if nil_or_empty?(name) || name == "Snake"
-  text.gsub(/(?<!Solid )(?<!Liquid )\bSnake\b/, name)
+  name = "Snake" if nil_or_empty?(name) || name == "Unnamed"                # (el de Essentials, antes de elegirlo en la intro)
+  text.gsub(/\[Snake\]|(?<!Solid )(?<!Liquid )\bSnake\b/) { |m| m == "[Snake]" ? "Snake" : name }
 end
-alias __mg_name_pbMessageDisplay pbMessageDisplay unless Object.private_method_defined?(:__mg_name_pbMessageDisplay) || Object.method_defined?(:__mg_name_pbMessageDisplay)
-def pbMessageDisplay(msgwindow, message, *args) = __mg_name_pbMessageDisplay(msgwindow, mg_player_name(message), *args)
+# (se aplica con los controles, en MGKeys.text: teclas.rb)
 
 class Scene_Map
   alias __mg_codec_update update unless method_defined?(:__mg_codec_update) || private_method_defined?(:__mg_codec_update)

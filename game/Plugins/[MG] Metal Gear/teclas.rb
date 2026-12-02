@@ -9,7 +9,8 @@
 # en las listas (JUMPUP), que era todo lo que hacia (el Input de abajo).
 # A: actuar y confirmar (USE); B: cancelar y agacharse (BACK); Select: usar el objeto equipado (SPECIAL, el menu de uso rapido); menu: el
 # menu de pausa (ACTION). Pasan por aqui todos los dialogos (pbMessageDisplay: tambien el codec), las instrucciones de los minijuegos
-# (MGIntro.instructions), las descripciones de los objetos y el aviso de accion de encima de Snake (accion.rb)
+# (MGIntro.instructions), las descripciones de los objetos, las frases sueltas (MGPop.say), los mensajes del combate y el aviso de accion de
+# encima de Snake (accion.rb). Por ahi pasa tambien el nombre en clave que eligio el jugador en vez de "Snake" (mg_player_name, codec.rb)
 #===============================================================================
 module MGKeys
   KEYS = { "A" => ["C", "A"], "B" => ["X", "B"], "Select" => ["D", "Y"], "menu" => ["Z", "X"] }   # [teclado, mando]
@@ -58,7 +59,9 @@ module MGKeys
   end
 
   def text(s)
-    return s if !s.is_a?(String) || !s.include?("[")
+    return s if !s.is_a?(String)
+    s = mg_player_name(s)
+    return s if !s.include?("[")
     s.gsub(/\[(el |la )?(A|B|Select|menu|cruceta)\]/) do
       art, k = $1, $2
       next(pad? ? "la cruceta" : "las flechas") if k == "cruceta"
@@ -86,6 +89,15 @@ end
 
 alias __mg_keys_pbMessageDisplay pbMessageDisplay unless Object.private_method_defined?(:__mg_keys_pbMessageDisplay) || Object.method_defined?(:__mg_keys_pbMessageDisplay)
 def pbMessageDisplay(msgwindow, message, *args) = __mg_keys_pbMessageDisplay(msgwindow, MGKeys.text(message), *args)
+
+# los mensajes del combate (los del motor, los de los jefes y los del DBK, que llaman a la escena directamente)
+class Battle::Scene
+  %i[pbDisplay pbDisplayMessage pbDisplayPausedMessage pbDisplayConfirmMessage pbShowCommands].each do |m|
+    orig = :"__mg_keys_#{m}"
+    alias_method orig, m unless method_defined?(orig) || private_method_defined?(orig)
+    define_method(m) { |msg, *args, &block| send(orig, MGKeys.text(msg), *args, &block) }
+  end
+end
 
 module GameData
   class Item
