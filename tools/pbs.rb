@@ -1004,7 +1004,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = METAGROSS,51
       Ability = CLEARBODY
       Moves = METEORMASH,ZENHEADBUTT,BULLETPUNCH,ICEPUNCH
-  Pokemon = MEWTWO,53
+  Pokemon = MEWTWO,50
       Form = 3
       Ability = PRESSURE
       Moves = PSYCHIC,AURASPHERE,ICEBEAM,RECOVER

@@ -666,6 +666,13 @@ class Player
   def has_exp_all = true
 end
 
+# Los Pokemon de los entrenadores dan x1,5 de experiencia, como hasta la 6.a generacion (el autor; docs/equilibrio.md): el juego es casi
+# todo combates contra soldados, y con la experiencia de la 9.a se llegaba muy por debajo a los ultimos jefes y a la liga VR
+module Settings
+  remove_const(:MORE_EXP_FROM_TRAINER_POKEMON) if const_defined?(:MORE_EXP_FROM_TRAINER_POKEMON)
+  MORE_EXP_FROM_TRAINER_POKEMON = true
+end
+
 #===============================================================================
 # Los Soldados Genoma sueltan algo al vencerlos (como en MGS1, donde los enemigos sueltan raciones y municion): sin tiendas,
 # es el goteo de objetos. Tabla por zona (el mapa donde se le vence): [objeto, peso]; CHANCE, que suelte algo

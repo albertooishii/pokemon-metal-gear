@@ -66,7 +66,7 @@ def exp_gain(species, foe_lv, my_lv, trainer=False):                  # (9.a gen
     b = SPECIES.get(species, (60, ""))[0]
     g = math.floor((b * foe_lv / 5) * ((2 * foe_lv + 10) / (foe_lv + my_lv + 10)) ** 2.5) + 1
     return math.floor(g * TRAINER_X) if trainer else g
-TRAINER_X, SHARE = 1.0, 0.5                                            # (el juego: sin extra; los que no combaten, la mitad)
+TRAINER_X, SHARE = 1.5, 0.5                                            # (el juego: x1,5 por ser de entrenador, objetos.rb; los que no combaten, la mitad)
 
 # el juego en orden: (zona, mapa de salvajes o None, etapa, soldados [(entrenador, opcional?)], jefe (nombre, nivel maximo, clave o None))
 S = lambda n, opt=False: ("GENOMESOLDIER," + n, opt)
