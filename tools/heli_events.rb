@@ -144,7 +144,8 @@ def heli_events
   ev[13] = event(13, "Item", 23, 30, [page, page(graphic: "Object ball", switch: SW_HELI_INTRO, list: cmds { if_script("pbItemBall(:CHAFFGRENADE, 3)") { self_switch "A", true } }),
                                       page(self_sw: "A")])
   ev[26] = event(26, "Carpa medica", 13, 19, [page(dir: 8, trigger: 1, list: cmds { door_enter 81, 4, 7, 8 })])   # curacion, PC y el Vial
-  ev[14] = event(14, "Almacen", 7, 32, [page(graphic: "door_store", dir: 2, trigger: 1, list: cmds { door_enter 80, 4, 7, 8, animated: true })])   # granadas: dentro (apareces en el felpudo)
+  ev[14] = event(14, "Puerta", 7, 32, door_pages("door_b1", cmds { door_open(14) }, cmds { door_pass(14, [80, 4, 7, 8]) }))   # el almacen (granadas): la puerta de todo el
+  #                                                                       juego, como las casetas del campo nevado; dentro, el felpudo (el autor)
   # 18-19: guardia de la pasarela del 2F y guardia junto a la subida del ascensor
   ev[18] = guard(18, 9, 3, "Hotel", 6, [:right] * 15 + look_after(:right) + [:right] * 14 + [:down] * 3 + look_after(:down) + [:up] * 3 + [:left] * 29 + look_after(:left), switch: SW_HELI_INTRO)   # la pasarela del 2F, mira sobre la puerta y baja al descanso
   # India (el de la escena del radar): ronda larga que atraviesa el helipuerto. Empieza en la franja de encima de las

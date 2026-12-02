@@ -213,10 +213,12 @@ for t, (base, rib) in enumerate((("#3a433e", "#313935"), ("#2e3632", "#272e2b"))
     for cx in range(X0, X1, 64): R(min(cx + 63, X1 - 1), ty0, min(cx + 64, X1), ty1, "#232826")
     R(X0, ty1 - 1, X1, ty1, "#232826")
 R(X0, Y1 - 3, X1, Y1, "#262b29"); O(X0, Y0, X1, Y1, "#1d211f")   # zocalo y contorno antes de la puerta: el marco llega hasta el suelo
-dxp = STORE_DOOR[0] * A; DW = A                                                    # puerta del tamano de Snake: una casilla de ancho
-R(dxp - 2, Y1 - 28, dxp + DW + 2, Y1, "#7d8984"); R(dxp - 2, Y1 - 28, dxp + DW + 2, Y1 - 27, "#a3aea9")   # marco
-R(dxp + 1, Y1 - 25, dxp + DW - 1, Y1, "#10141a"); R(dxp + 1, Y1 - 25, dxp + DW - 1, Y1 - 21, "#1d232b")    # hueco en sombra
-R(dxp + 1, Y1 - 2, dxp + DW - 1, Y1, "#2a3038")
+dxp = STORE_DOOR[0] * A; DW = A                                                    # la puerta de todo el juego (el autor): el hueco con el marco grueso de
+DY0, DY1 = (STORE_DOOR[1] - 1) * A, (STORE_DOOR[1] + 1) * A                         #   acero oscuro y sus bisagras, como Floor.door_gaps (sotano.py), y la hoja
+R(dxp - 3, DY0, dxp + DW + 3, DY1, "#2a3137")                                       #   dentro, un evento door_b1 (heli_events.rb); abierta, se ve lo oscuro
+R(dxp, DY0 + 2, dxp + DW, DY1 - 2, "#10141a")                                       #   de dentro
+for hy in (DY0 + 6, DY1 - 7): R(dxp - 3, hy, dxp - 1, hy + 3, "#3f494f")
+R(dxp, DY0 + 2, dxp + DW, DY0 + 5, (8, 12, 22, 110))                                # (la sombra del dintel en el hueco)
 # ---- camion (MGS1): dibujado aparte, a esta escala (tools/blocks/truck_art.py); la caja ocupa TRUCK, el capo asoma por
 # arriba y la rampa baja a la fila de debajo, centrada en la entrada ----
 from truck_art import truck
