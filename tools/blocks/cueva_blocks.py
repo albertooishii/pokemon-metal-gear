@@ -11,7 +11,7 @@ B/N por DegelAlex), compuesta como sus mapas (tools/blocks/bw_cave.py: la pared 
   - las linternas: ninguna alumbra un objeto, y la subida a la grieta va a oscuras (el camino a la vista es el tunel, el de Meryl)
   - por encima, los salientes oscuros de la roca de Anil (tapan a quien pasa por debajo), donde Anil los pone (tools/anil_salientes.py)
 Salida en work/blocks/: tileset, cueva_blocks.json, cueva_points.json y vista previa. Uso: python3 tools/blocks/cueva_blocks.py"""
-import sys, json
+import os, sys, json
 sys.path.insert(0, "tools/blocks")
 import numpy as np
 from PIL import Image, ImageDraw
@@ -106,14 +106,15 @@ for c in sorted(F.crawl):
 MOUTH = set()                                                                 # (casillas de las bocas: nada de adornos ni salientes encima)
 # la boca de frente, baja para que se vea que se pasa agachado: sin sus filas de en medio (3 de alto, al pie de la pared)
 V_LOW = [33, 35, 36]
-def put(t, x, y): img.alpha_composite(TT(t, x, y), (x * A, y * A)); MOUTH.add((x, y))
+V_DROP = int(os.environ.get("V_DROP", "8"))                                # (y unos px mas abajo: su labio, en el suelo, no flotando sobre el pie de la pared; el autor)
+def put(t, x, y, dy=0): img.alpha_composite(TT(t, x, y), (x * A, y * A + dy)); MOUTH.add((x, y))
 for g in GAPS:
     (x0, y0), (x1, y1) = g[0], g[-1]
     if x0 == x1:                                                              # vertical: arriba, el borde de la boca de cueva oscura de B/N
         for k, row in enumerate((31, 32)):                                    #   (el agujero, en la fila de suelo y en la pared de la sala de
             for i in range(3): put(row * 8 + 4 + i, x0 - 1 + i, y0 - 1 + k)    #   encima); abajo, su boca, al pie de la pared de la de debajo
         for k, row in enumerate(V_LOW):
-            for i in range(3): put(row * 8 + 4 + i, x0 - 1 + i, y1 - len(V_LOW) + 1 + k)
+            for i in range(3): put(row * 8 + 4 + i, x0 - 1 + i, y1 - len(V_LOW) + 1 + k, V_DROP)
     else:                                                                     # horizontal: la boca de lado de B/N en cada pared, entera y como
         for col, xs in ((4, x0 - 1), (0, x1 - 2)):                            #   la pone Anil: 4x4 por encima de las 3 columnas de la pared y la
             for k in range(4):                                                #   de suelo de su lado; el agujero, en sus dos filas del medio, al
