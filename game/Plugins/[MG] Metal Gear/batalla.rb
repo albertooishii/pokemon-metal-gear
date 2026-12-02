@@ -117,13 +117,18 @@ class GameData::SpeciesMetrics
   end
 end
 
-# Los entrenadores de las VR Missions (vr.rb) cuyo sprite de combate esta a la escala de la DS: en pantalla, a doble (el autor: todos al
-# mismo tamano, como los que ya lo estan en su archivo: Aura y Bruno, y Rojo y Oak, los de Anil), cada pixel de 2x2. Crecen hacia arriba,
-# desde los pies
+# Todos los rivales al mismo tamano en combate (el autor): su figura, 144 px de alto (la de los de MGS, 124, a x1,16; los de las VR Missions a
+# la escala de la DS, a casi doble). Se mide la figura (lo que no es transparente), no el lienzo. Crecen hacia arriba, desde los pies
 module MGTrainerZoom
-  ZOOM = 2
-  DOUBLE = %i[VR_AZUL VR_CINTIA VR_ECO VR_GIOVANNI VR_HILBERT VR_HILDA VR_IRIS VR_KRIS VR_LANCE VR_MAXIMO VR_MIRTO VR_N VR_NATE VR_OAK
-              VR_PLUBIO VR_ROJO VR_ROSA VR_VERDE]
+  HEIGHT = 144
+  module_function
+
+  def zoom(bmp)
+    (@zooms ||= {})[[bmp.width, bmp.height, bmp.object_id]] ||= begin
+      rows = (0...bmp.height).select { |y| (0...bmp.width).step(2).any? { |x| bmp.get_pixel(x, y).alpha > 0 } }
+      rows.empty? ? 1.0 : HEIGHT.to_f / (rows.last - rows.first + 1)
+    end
+  end
 end
 
 class Battle::Scene
@@ -131,7 +136,6 @@ class Battle::Scene
   def pbCreateTrainerFrontSprite(idxTrainer, trainerType, numTrainers = 1)
     __mg_zoom_trainer_sprite(idxTrainer, trainerType, numTrainers)
     s = @sprites["trainer_#{idxTrainer + 1}"]
-    s.zoom_x = s.zoom_y = MGTrainerZoom::ZOOM if s&.bitmap && s.bitmap.height <= 128 && MGTrainerZoom::DOUBLE.include?(trainerType.to_sym)   # (los de lienzo
-    #   mayor, como el Oak de Anil, de 160, ya estan a su tamano)
+    s.zoom_x = s.zoom_y = MGTrainerZoom.zoom(s.bitmap) if s&.bitmap
   end
 end
