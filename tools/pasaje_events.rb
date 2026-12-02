@@ -31,6 +31,9 @@ def pasaje_events
   extra = JSON.parse(File.read("work/blocks/pasaje_blocks.json"))["extra"]
   id = 20
   PSP["traps"].each_with_index { |(tx, ty, tw, th), i| trapdoor(ev, id, tx, ty, tw, th, i, extra); id += tw * th }
+  # dos soldados de ronda, como en Twin Snakes (el autor): uno por el rellano de abajo y otro cruzando el puente de arriba, de lado a lado
+  ev[32] = guard(32, 5, 16, "Sierra 2", 6, [:right] * 21 + look_after(:right) + [:left] * 21 + look_after(:left))
+  ev[33] = guard(33, 23, 5, "Tango 2", 4, [:left] * 17 + look_after(:left) + [:right] * 17 + look_after(:right))
   ev[30] = event(30, "Carpa medica", *PSP["tent"], [page(dir: 8, trigger: 1, list: cmds { door_enter PASAJE_CARPA, 4, 7, 8 })])
   ev[31] = event(31, "Llamada: laboratorio secreto", 0, 0, [
     page,

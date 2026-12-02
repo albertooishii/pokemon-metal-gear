@@ -865,6 +865,16 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   Pokemon = SEEL,24
   Pokemon = DELIBIRD,25
   #-------------------------------
+  [GENOMESOLDIER,Sierra 2]
+  LoseText = Esta agua verde no es buena para nadie... ni para mí.
+  Pokemon = MUK,40
+  Pokemon = TENTACRUEL,41
+  #-------------------------------
+  [GENOMESOLDIER,Tango 2]
+  LoseText = Desde el puente se ve todo... menos a ti, por lo visto.
+  Pokemon = QUAGSIRE,40
+  Pokemon = LANTURN,41
+  #-------------------------------
   [GENOMESOLDIER,Tau]
   LoseText = Este frío se mete hasta en las Poké Ball...
   Pokemon = MAGNETON,31
