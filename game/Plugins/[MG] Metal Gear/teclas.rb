@@ -50,9 +50,9 @@ module MGKeys
     end
   end
 
-  # el de pasar al centro (DBK: "SHIFT", que parece la tecla de mayusculas): "Mover", en naranja como estaba, y la tecla a su derecha
+  # el de pasar al centro (DBK: "SHIFT", que parece la tecla de mayusculas): "MOVER", en naranja como estaba, y la tecla a su derecha
   def shift_tag(b)
-    pbDrawTextPositions(b, [["Mover", 18, 16, :left, Color.new(248, 184, 48), Color.new(48, 48, 48), :outline]])
+    pbDrawTextPositions(b, [["MOVER", 18, 16, :left, Color.new(248, 184, 48), Color.new(48, 48, 48), :outline]])
   end
 
   def text(s)

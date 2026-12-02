@@ -176,7 +176,7 @@ class Battle::Scene::PokemonDataBox
   end
 end
 
-# los botones de Megaevolucion (ACTION) y de pasar al centro en los triples (SHIFT SPECIAL: "Mover", como en B/N) del menu de ataques, con
+# los botones de Megaevolucion (ACTION) y de pasar al centro en los triples (SHIFT SPECIAL: "MOVER", como en B/N) del menu de ataques, con
 # la tecla o el boton de verdad (MGKeys)
 class Battle::Scene::FightMenu
   alias __mg_keys_fm_initialize initialize
