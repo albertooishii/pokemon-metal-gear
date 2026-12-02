@@ -115,7 +115,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 
 ## Sonido
 - Efectos de Metal Gear Solid (PS1) aportados por el autor: alerta, códec, puertas, objetos
-- Motor del tanque, rotor del Hind D y cañonazo (`BGS/MGS tank engine`, `BGS/MGS hind rotor`, `SE/MGS tank cannon`): sintetizados para el proyecto (tools/sfx_synth.py)
+- Motor del tanque, rotor del Hind D, cañonazo y pisar un charco (`BGS/MGS tank engine`, `BGS/MGS hind rotor`, `SE/MGS tank cannon`, `SE/Puddle step`): sintetizados para el proyecto (tools/sfx_synth.py)
 - Disparo de la Cámara (`SE/Camara de fotos`): el de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra)
 - Sonido de subir de nivel (`Audio/SE/Pkmn level up.ogg`): de **Pokémon Añil** (EricLostie, con Skyflyer y DPertierra)
 - Música de la isla Akun (`Islands.ogg`, la costa, el bosque, las laderas y el cráter): "Route 42", tema de Pokémon Oro y Plata (Game Freak / Nintendo), en una versión de origen desconocido; tomada de los archivos de **Pokémon GS Vitro** (`173 Route 42.ogg`, con su bucle), que tampoco es suya (el autor)

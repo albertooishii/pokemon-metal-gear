@@ -4,12 +4,13 @@
   BGS/MGS hind rotor    rotor del Hind D (el "fup-fup" de las palas y la turbina) (bucle)
   SE/MGS tank cannon    canonazo del tanque
   SE/MGS arrastre       un tiron de Snake arrastrado (la ropa contra el suelo: un roce sordo y aspero, sin golpe; evlib tugs)
+  SE/Puddle step        pisar un charco (tambien los pasos de otros en el agua) (el golpe sordo, la salpicadura y unas gotas; la D, la elegida por el autor: puddle_step)
   SE/MGS disparo        un disparo de pistola a lo lejos, con su eco en el campo nevado (la muerte de Sniper Wolf, fuera de plano)
   BGS/Cascada           el agua de una cascada que cae a un rio: el rumor grave del golpe, el siseo del chorro y salpicaduras (bucle)
   BGS/MGS latido        el aviso grave de la terminal al activarse (dun, dun, dun...: golpes metalicos sordos, como una compuerta) (bucle)
   BGS/MGS sirena        la alarma de la base: una sirena que sube y baja, con eco de nave grande (bucle)
 Los bucles (4 s) se cierran sin corte: lo periodico cabe entero en ellos y el ruido se funde con su principio.
-Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre, disparo, cascada, latido, sirena)"""
+Uso: python3 tools/sfx_synth.py [nombre...] (solo esos: tank_engine, hind_rotor, tank_cannon, arrastre, disparo, cascada, latido, sirena, charco)"""
 import os, subprocess, sys, tempfile, wave
 import numpy as np
 
@@ -103,6 +104,20 @@ def waterfall(secs=4.25):
     x = rumble / np.abs(rumble).max() * 0.9 + hiss / np.abs(hiss).max() * 0.55 * swell + drops / np.abs(drops).max() * 0.25
     return loopable(x)
 
+def puddle_step(v="D", secs=0.34):                                                      # pisar un charco: el golpe sordo del pie, la salpicadura y
+    r = np.random.default_rng(17); t = np.arange(int(secs * SR)) / SR                    #   unas gotas que caen (burbujitas que suben de tono)
+    thud_hz, splash, drops, tail = {"A": (260, 0.55, 3, 7), "B": (320, 0.85, 2, 9), "C": (220, 0.45, 5, 6), "D": (180, 0.65, 3, 5)}[v]
+    n = r.standard_normal(len(t))
+    thud = lowpass(n, thud_hz) * np.exp(-t * 38) * np.minimum(1, t * 900)               # el pie entrando en el agua
+    hi = n - lowpass(n, 900); sp = lowpass(hi, 5200) * np.exp(-t * (tail * 4)) * np.minimum(1, t * 1500)   # la salpicadura
+    x = thud / np.abs(thud).max() + sp / np.abs(sp).max() * splash
+    for _ in range(drops):                                                               # las gotas: un "plip" de 15-30 ms cada una
+        d = r.uniform(0.04, 0.2); L = int(r.uniform(0.015, 0.03) * SR); i = int(d * SR)
+        if i + L >= len(t): continue
+        tt = np.arange(L) / SR; f0 = r.uniform(900, 1700)
+        x[i:i + L] += np.sin(2 * np.pi * f0 * (tt + 18 * tt ** 2)) * np.exp(-tt * 140) * r.uniform(0.15, 0.3)
+    return x * np.minimum(1, (secs - t) * 40)                                            # (sin corte al final)
+
 def throb(secs=4.0):                                                                # (menos grave, el autor)
     n = int(secs * SR); t = np.arange(2 * n) / SR                                # (el doble de largo: la cola de los ultimos golpes se suma
     x = np.zeros(len(t))                                                          #   al principio, y el bucle no corta)
@@ -128,7 +143,8 @@ def siren(secs=4.0):
 SOUNDS = {"tank_engine": (tank_engine, "game/Audio/BGS/MGS tank engine.ogg", 0.8), "hind_rotor": (hind_rotor, "game/Audio/BGS/MGS hind rotor.ogg", 0.8),
           "tank_cannon": (tank_cannon, "game/Audio/SE/MGS tank cannon.ogg", 0.95), "arrastre": (body_drag, "game/Audio/SE/MGS arrastre.ogg", 0.7),
           "disparo": (gunshot, "game/Audio/SE/MGS disparo.ogg", 0.85), "cascada": (waterfall, "game/Audio/BGS/Cascada.ogg", 0.85),
-          "latido": (throb, "game/Audio/BGS/MGS latido.ogg", 0.85), "sirena": (siren, "game/Audio/BGS/MGS sirena.ogg", 0.7)}
+          "latido": (throb, "game/Audio/BGS/MGS latido.ogg", 0.85), "sirena": (siren, "game/Audio/BGS/MGS sirena.ogg", 0.7),
+          "charco": (puddle_step, "game/Audio/SE/Puddle step.ogg", 0.8)}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or SOUNDS):
