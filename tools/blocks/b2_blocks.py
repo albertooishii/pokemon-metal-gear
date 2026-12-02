@@ -130,13 +130,14 @@ ImageDraw.Draw(sh).ellipse(((ax + 1) * A + 3, (ay + 1) * A - 7, (ax + 3) * A + 1
 F.obj.alpha_composite(sh)
 drum(F.d, F.C, (ax + 1) * A + 2, (ax + 3) * A - 3, (ay - 2) * A + 4, (ay + 1) * A - 2); F.blocked |= cells(ax + 1, ay, ax + 2, ay)
 shelf(bx_ + 1, by_, "shells"); wood(bx_ + 6, by_, 2, 0, 15)                        # nivel 1: estanteria, tres taquillas (b2_events.rb) y madera
-                                                                                  #   en la esquina; el C4, delante, a la izquierda
+                                                                                  #   en la esquina; el C4, delante, pegado a la estanteria
 Room.steel_boxes(F, cx + 1, cy - 1, 2); shelf(cx + 5, cy, "ammo"); wood(cx + 6, cy + 1, 1, -7)   # nivel 3: acero, estanteria y una caja delante
 wood(dx_ + 1, dy, 2); wood(dx_ + 1, dy + 1, 1, -2); shelf(dx_ + 5, dy, "shells")   # nivel 1: pilas de madera y estanteria
-shelf(ex + 1, ey, "ammo"); shelf(ex + 5, ey, "shells"); wood(ex + 1, ey + 1, 1)   # nivel 1: dos estanterias y una caja delante
+shelf(ex + 3, ey, "ammo"); shelf(ex + 5, ey, "shells"); wood(ex + 5, ey + 1, 1)   # nivel 1: una taquilla en la esquina (b2_events.rb), las dos
+F.shadow((ex + 1) * A + 1, (ey + 1) * A - 1, (ex + 2) * A - 1, 6)                   #   estanterias juntas y una caja delante de la derecha
 # nivel 2 (MGS1: tambien con rayos infrarrojos): despejada para sus rayos; al fondo, sus objetos (b2_events.rb)
 # sombra en el suelo de los maletines (eventos de b2_events.rb: la caja, centrada entre su casilla y la de la izquierda)
-for ex, ey in ((18, 18), (31, 28), (9, 16)): F.shadow(ex * A - 15, (ey + 1) * A - 1, ex * A + 15, 6)   # el C4, el detector de minas y el Telescopio
+for ex, ey in ((18, 17), (31, 28), (9, 16)): F.shadow(ex * A - 15, (ey + 1) * A - 1, ex * A + 15, 6)   # el C4, el detector de minas y el Telescopio
 F.shadow((bx_ + 3) * A + 1, (by_ + 1) * A - 1, (bx_ + 6) * A - 1, 6)             # la de las taquillas de la armeria de nivel 1
 (l0, l1), (r0, r1) = SIDE                                                       # cuartos de detras del muro del fondo
 Room.shelf(F, l0, 5, 2, rows=1, rise=24, goods="ammo"); Room.steel_boxes(F, l1 - 1, 2, 2)   # izquierda (MGS1: la estanteria a media sala, pegada a la pared izquierda)
