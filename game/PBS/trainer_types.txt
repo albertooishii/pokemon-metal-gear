@@ -431,7 +431,7 @@ BattleBGM = Campeon Azul
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_VERDE]
-Name = Entrenadora
+Name = Leyenda
 Gender = Female
 BaseMoney = 100
 BattleBGM = Entrenador

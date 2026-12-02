@@ -559,7 +559,7 @@ wr("map_metadata.txt", mm)
 # Los entrenadores de las VR Missions (vr.rb): los campeones y quienes los vencieron, y las leyendas; sus sprites, Trainers/VR_*.png y
 # Characters/trainer_VR_*.png. Cada uno, con su cancion de combate (las de Pokemon Anil que eligio el autor) en cuanto este en
 # game/Audio/BGM; mientras no, la de campeon de Essentials.
-VR_TYPES = [%w[VR_AZUL Campeón Male], %w[VR_VERDE Entrenadora Female], %w[VR_LANCE Campeón Male], %w[VR_ECO Entrenador Male],
+VR_TYPES = [%w[VR_AZUL Campeón Male], %w[VR_VERDE Leyenda Female], %w[VR_LANCE Campeón Male], %w[VR_ECO Entrenador Male],
             %w[VR_KRIS Entrenadora Female], %w[VR_MAXIMO Campeón Male], %w[VR_PLUBIO Campeón Male], %w[VR_BRUNO Entrenador Male],
             %w[VR_AURA Entrenadora Female], %w[VR_CINTIA Campeona Female], %w[VR_MIRTO Campeón Male], %w[VR_HILBERT Entrenador Male],
             %w[VR_HILDA Entrenadora Female], %w[VR_N Leyenda Male], %w[VR_IRIS Campeona Female], %w[VR_NATE Entrenador Male],
