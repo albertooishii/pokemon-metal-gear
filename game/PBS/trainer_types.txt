@@ -445,14 +445,14 @@ BattleBGM = BatallaCampeon
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_ECO]
-Name = Entrenador
+Name = Leyenda
 Gender = Male
 BaseMoney = 100
 BattleBGM = Battle! (Bosses Johto)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_KRIS]
-Name = Entrenadora
+Name = Leyenda
 Gender = Female
 BaseMoney = 100
 BattleBGM = Battle! (Bosses Johto)
@@ -473,14 +473,14 @@ BattleBGM = CombateHoenn
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_BRUNO]
-Name = Entrenador
+Name = Leyenda
 Gender = Male
 BaseMoney = 100
 BattleBGM = CombateRival
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_AURA]
-Name = Entrenadora
+Name = Leyenda
 Gender = Female
 BaseMoney = 100
 BattleBGM = CombateRival
@@ -501,14 +501,14 @@ BattleBGM = CombateMirto
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_HILBERT]
-Name = Entrenador
+Name = Leyenda
 Gender = Male
 BaseMoney = 100
 BattleBGM = Battle! (Gym Leader Unova)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_HILDA]
-Name = Entrenadora
+Name = Leyenda
 Gender = Female
 BaseMoney = 100
 BattleBGM = Battle! (Gym Leader Unova)
@@ -529,14 +529,14 @@ BattleBGM = Battle! (Champion Unova 2)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_NATE]
-Name = Entrenador
+Name = Leyenda
 Gender = Male
 BaseMoney = 100
 BattleBGM = Battle! (Gym Leader Unova)
 VictoryBGM = Battle victory leader
 #-------------------------------
 [VR_ROSA]
-Name = Entrenadora
+Name = Leyenda
 Gender = Female
 BaseMoney = 100
 BattleBGM = Battle! (Gym Leader Unova)
