@@ -147,7 +147,7 @@ module MGIntro
     @poke = PokemonSprite.new(@vp); @poke.z = 20
     @poke.setSpeciesBitmap(species); @poke.setOffset(PictureOrigin::CENTER)
     @poke.x = Graphics.width / 2; @poke.y = 150
-    pbPlayCry(species) rescue nil
+    Pokemon.play_cry(species)                                          # (su grito al ensenarlo, como en Pokemon; pbPlayCry ya no existe en v21)
   end
 
   def hide_pokemon

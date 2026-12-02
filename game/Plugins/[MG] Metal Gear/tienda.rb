@@ -74,19 +74,36 @@ module MGTags
 
   def shop                                                              # la de Johnny: en la historia, solo placas; acabado el juego (264),
     return tag_shop if !$game_switches[264]                             #   tambien con dinero (MART)
+    msg = _INTL("Johnny: Ugh... ¿No se puede ni ir al baño tranquilo? Bueno, ahora acepto de todo: placas o dinero.")
     loop do
-      c = pbMessage(_INTL("Johnny: Ugh... ¿No se puede ni ir al baño tranquilo? Bueno, ahora acepto de todo: placas o dinero."),
-                    [_INTL("Con placas"), _INTL("Con dinero"), _INTL("Nada")], 3)
+      c = pbMessage(msg, [_INTL("Con placas"), _INTL("Con dinero"), _INTL("Nada")], 3)
       case c
-      when 0 then tag_shop
-      when 1 then pbPokemonMart(MART.dup, _INTL("Johnny: Lo que ha sobrado por la base. No preguntes cómo lo he conseguido."))
-      else return
+      when 0 then tag_shop(greet: false, bye: false)
+      when 1 then mart(MART, _INTL("Johnny: Lo que ha sobrado por la base. No preguntes cómo lo he conseguido."), _INTL("Johnny: ¿Algo más?"))
+      else break
       end
+      msg = _INTL("Johnny: ¿Algo más? ¿Placas o dinero?")
     end
+    pbMessage(_INTL("Johnny: Venga, déjame tranquilo... y si ves papel higiénico, tráemelo."))
   end
 
-  def tag_shop
-    pbMessage(_INTL("Johnny: Ugh... Mi estómago... ¿Eh? ¿Placas? Si me traes placas, te cambio cosas. Aún me queda algo de material..."))
+  # la tienda con dinero (la de Johnny y la del mostrador de Otacon, vr.rb): la de Essentials, pero sin sus frases de dependiente
+  # («¡Vuelve pronto!» y compania, que no cuadran: el autor): Comprar, Vender o Nada, y entre compras, el «¿Algo más?» de quien atiende
+  def mart(stock, hello, again)
+    stock = stock.reject { |i| GameData::Item.get(i).is_important? && $bag.has?(i) }
+    msg = hello
+    loop do
+      c = pbMessage(msg, [_INTL("Comprar"), _INTL("Vender"), _INTL("Nada")], 3)
+      break if c < 0 || c >= 2
+      screen = PokemonMartScreen.new(PokemonMart_Scene.new, stock)
+      c == 0 ? screen.pbBuyScreen : screen.pbSellScreen
+      msg = again
+    end
+    $game_temp.clear_mart_prices
+  end
+
+  def tag_shop(greet: true, bye: true)                                  # (desde el menu de placas o dinero, sin su saludo ni su despedida)
+    pbMessage(_INTL("Johnny: Ugh... Mi estómago... ¿Eh? ¿Placas? Si me traes placas, te cambio cosas. Aún me queda algo de material...")) if greet
     loop do
       have = ->(k) { GameData::Item.get(k).is_important? && $bag.has?(k) }   # (las MT que ya tiene, no)
       groups = prices.keys.reject(&have).group_by { |k| category(k) }.sort.to_h   # (solo las secciones que ya tienen algo)
@@ -96,7 +113,7 @@ module MGTags
       break if cmd < 0 || cmd >= groups.size
       MGTagMartScreen.new(MGTagMart_Scene.new, groups.values[cmd]).pbBuyScreen
     end
-    pbMessage(_INTL("Johnny: Vuelve cuando tengas más placas... y si ves papel higiénico, tráemelo."))
+    pbMessage(_INTL("Johnny: Vuelve cuando tengas más placas... y si ves papel higiénico, tráemelo.")) if bye
   end
 end
 

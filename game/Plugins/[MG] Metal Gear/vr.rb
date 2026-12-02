@@ -196,7 +196,7 @@ module MGVR
       when :hard
         pbMessage(_INTL("Otacon: Primero tienes que superar las cuatro ligas."))
       when :shop then shop
-      when :mart then pbPokemonMart(MGTags::MART.dup, _INTL("Otacon: Lo saco del almacén de la base. Cobro lo justo, que el simulador gasta mucha luz."))
+      when :mart then MGTags.mart(MGTags::MART, _INTL("Otacon: Lo saco del almacén de la base. Cobro lo justo, que el simulador gasta mucha luz."), _INTL("Otacon: ¿Algo más?"))
       when :rules
         pbMessage(_INTL("Otacon: Son ligas de cinco combates, con el campeón al final. Luchas con tu equipo tal cual y puedes usar la mochila."))
         pbMessage(_INTL("Otacon: Entre combates tu equipo no se recupera: antes de cada uno te dejo abrir la mochila. Si caes, la liga vuelve a empezar."))
