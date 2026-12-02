@@ -117,10 +117,11 @@ class GameData::SpeciesMetrics
   end
 end
 
-# Los entrenadores de las VR Missions (vr.rb) cuyo sprite de combate esta a la escala de la DS: en pantalla, mas grandes (el autor: a
-# doble era demasiado; a x1,5 quedan como los de FOX-HOUND, unos 120 px). Crecen hacia arriba, desde los pies
+# Los entrenadores de las VR Missions (vr.rb) cuyo sprite de combate esta a la escala de la DS: en pantalla, a doble (el autor: todos al
+# mismo tamano, como los que ya lo estan en su archivo: Aura y Bruno, y Rojo y Oak, los de Anil), cada pixel de 2x2. Crecen hacia arriba,
+# desde los pies
 module MGTrainerZoom
-  ZOOM = 1.5
+  ZOOM = 2
   DOUBLE = %i[VR_AZUL VR_CINTIA VR_ECO VR_GIOVANNI VR_HILBERT VR_HILDA VR_IRIS VR_KRIS VR_LANCE VR_MAXIMO VR_MIRTO VR_N VR_NATE VR_OAK
               VR_PLUBIO VR_ROJO VR_ROSA VR_VERDE]
 end
