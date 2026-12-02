@@ -62,7 +62,8 @@ module MGCargo
   def walk_to(tx, ty)                                                          # (en la plataforma no hay nada en medio: arriba o abajo y
     p = $game_player                                                           #   luego a un lado; y de cara)
     codes = ([ty > p.y ? 1 : 4] * (ty - p.y).abs) + ([tx > p.x ? 3 : 2] * (tx - p.x).abs) + [16]
-    route = RPG::MoveRoute.new; route.repeat = false; route.skippable = false
+    route = RPG::MoveRoute.new; route.repeat = false; route.skippable = true   # (si algo le cortase el paso, sigue: la bajada le
+    #   pone en el centro igual; con false, se quedaba esperando para siempre)
     route.list = codes.map { |c| RPG::MoveCommand.new(c) } + [RPG::MoveCommand.new(0)]
     p.force_move_route(route)
     while p.move_route_forcing
