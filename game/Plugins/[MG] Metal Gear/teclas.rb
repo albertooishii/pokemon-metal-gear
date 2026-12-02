@@ -5,12 +5,14 @@
 #   [A]  [B]  [Select]  [menu]           -> el nombre solo: "C" / "A"
 #   [el A]  [el B]  [el Select]  [el menu]  -> con su articulo: "la tecla C" / "el boton A"
 #   [la cruceta]                          -> "las flechas" / "la cruceta"
+# Con mando, el Select va en el Y (el autor; de serie es R3, pulsar el stick derecho, y sigue valiendo): el Y deja de pasar pagina arriba
+# en las listas (JUMPUP), que era todo lo que hacia (el Input de abajo).
 # A: actuar y confirmar (USE); B: cancelar y agacharse (BACK); Select: usar el objeto equipado (SPECIAL, el menu de uso rapido); menu: el
 # menu de pausa (ACTION). Pasan por aqui todos los dialogos (pbMessageDisplay: tambien el codec), las instrucciones de los minijuegos
 # (MGIntro.instructions), las descripciones de los objetos y el aviso de accion de encima de Snake (accion.rb)
 #===============================================================================
 module MGKeys
-  KEYS = { "A" => ["C", "A"], "B" => ["X", "B"], "Select" => ["D", "R3"], "menu" => ["Z", "X"] }   # [teclado, mando]
+  KEYS = { "A" => ["C", "A"], "B" => ["X", "B"], "Select" => ["D", "Y"], "menu" => ["Z", "X"] }   # [teclado, mando]
   module_function
 
   def pad? = (Input::Controller.connected? rescue false)
@@ -61,6 +63,23 @@ module MGKeys
       art, k = $1, $2
       next(pad? ? "la cruceta" : "las flechas") if k == "cruceta"
       art ? with_article(k) : name(k)
+    end
+  end
+end
+
+# el Y del mando, usar el objeto equipado (Input::SPECIAL) en vez de pasar pagina arriba (Input::JUMPUP): mkxp-z lo da como JUMPUP y no deja
+# cambiar los botones de serie desde Ruby, asi que se cambia al preguntar por ellos
+module Input
+  class << self
+    { trigger?: :triggerex?, repeat?: :repeatex?, press?: :pressex?, release?: :releaseex? }.each do |m, ex|
+      orig = :"__mg_keys_#{m.to_s.chop}"                                   # (al reiniciar con F12, el de antes)
+      alias_method orig, m unless method_defined?(orig) || private_method_defined?(orig)
+      define_method(m) do |button|
+        y = (button == SPECIAL || button == JUMPUP) && (Controller.send(ex, :Y) rescue false)
+        return true if y && button == SPECIAL
+        return false if y
+        send(orig, button)
+      end
     end
   end
 end
