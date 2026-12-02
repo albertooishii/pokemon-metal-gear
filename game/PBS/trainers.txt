@@ -667,352 +667,352 @@ Pokemon = TYRANITAR,67
 [VR_VERDE,Verde]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = VENUSAUR,62
-    Item = VENUSAURITE
 Pokemon = CLEFABLE,60
 Pokemon = GENGAR,60
 Pokemon = KANGASKHAN,60
 Pokemon = VICTREEBEL,60
 Pokemon = NINETALES,60
+Pokemon = VENUSAUR,62
+    Item = VENUSAURITE
 #-------------------------------
 [VR_ECO,Eco]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = HERACROSS,63
-    Item = HERACRONITE
 Pokemon = TYPHLOSION,61
 Pokemon = AMPHAROS,61
 Pokemon = STEELIX,61
 Pokemon = CROBAT,61
 Pokemon = URSARING,61
+Pokemon = HERACROSS,63
+    Item = HERACRONITE
 #-------------------------------
 [VR_KRIS,Cris]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = FERALIGATR,64
-    Item = FERALIGITE
 Pokemon = AZUMARILL,62
 Pokemon = ESPEON,62
 Pokemon = LANTURN,62
 Pokemon = XATU,62
 Pokemon = MILTANK,62
+Pokemon = FERALIGATR,64
+    Item = FERALIGITE
 #-------------------------------
 [VR_AZUL,Azul]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = BLASTOISE,65
-    Item = BLASTOISINITE
 Pokemon = TAUROS,63
 Pokemon = AERODACTYL,63
 Pokemon = ALAKAZAM,63
 Pokemon = EXEGGUTOR,63
 Pokemon = GYARADOS,63
+Pokemon = BLASTOISE,65
+    Item = BLASTOISINITE
 #-------------------------------
 [VR_LANCE,Lance]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE,FULLRESTORE
-Pokemon = DRAGONITE,67
-    Item = DRAGONINITE
 Pokemon = GYARADOS,65
 Pokemon = AERODACTYL,65
 Pokemon = CHARIZARD,65
 Pokemon = KINGDRA,65
 Pokemon = SALAMENCE,65
+Pokemon = DRAGONITE,67
+    Item = DRAGONINITE
 #-------------------------------
 [VR_BRUNO,Bruno]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = SCEPTILE,66
-    Item = SCEPTILITE
 Pokemon = SWELLOW,64
 Pokemon = MANECTRIC,64
 Pokemon = BRELOOM,64
 Pokemon = AGGRON,64
 Pokemon = SALAMENCE,64
+Pokemon = SCEPTILE,66
+    Item = SCEPTILITE
 #-------------------------------
 [VR_AURA,Aura]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = BLAZIKEN,67
-    Item = BLAZIKENITE
 Pokemon = LOPUNNY,65
 Pokemon = GARDEVOIR,65
 Pokemon = ALTARIA,65
 Pokemon = ABSOL,65
 Pokemon = FLYGON,65
+Pokemon = BLAZIKEN,67
+    Item = BLAZIKENITE
 #-------------------------------
 [VR_MAXIMO,Máximo]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = METAGROSS,68
-    Item = METAGROSSITE
 Pokemon = SKARMORY,66
 Pokemon = CLAYDOL,66
 Pokemon = AGGRON,66
 Pokemon = CRADILY,66
 Pokemon = ARMALDO,66
+Pokemon = METAGROSS,68
+    Item = METAGROSSITE
 #-------------------------------
 [VR_PLUBIO,Plubio]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = GYARADOS,69
-    Item = GYARADOSITE
 Pokemon = WAILORD,67
 Pokemon = TENTACRUEL,67
 Pokemon = LUDICOLO,67
 Pokemon = WHISCASH,67
 Pokemon = MILOTIC,67
+Pokemon = GYARADOS,69
+    Item = GYARADOSITE
 #-------------------------------
 [VR_CINTIA,Cintia]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE,FULLRESTORE
-Pokemon = GARCHOMP,72
-    Item = GARCHOMPITE
 Pokemon = SPIRITOMB,70
 Pokemon = ROSERADE,70
 Pokemon = TOGEKISS,70
 Pokemon = LUCARIO,70
 Pokemon = MILOTIC,70
+Pokemon = GARCHOMP,72
+    Item = GARCHOMPITE
 #-------------------------------
 [VR_HILBERT,Hilbert]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = EXCADRILL,70
-    Item = EXCADRITE
 Pokemon = SAMUROTT,68
 Pokemon = MIGHTYENA,68
 Pokemon = ZOROARK,68
 Pokemon = GALVANTULA,68
 Pokemon = MANDIBUZZ,68
+Pokemon = EXCADRILL,70
+    Item = EXCADRITE
 #-------------------------------
 [VR_HILDA,Hilda]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = EMBOAR,71
-    Item = EMBOARITE
 Pokemon = KROOKODILE,69
 Pokemon = REUNICLUS,69
 Pokemon = MIENSHAO,69
 Pokemon = COFAGRIGUS,69
 Pokemon = EELEKTROSS,69
+Pokemon = EMBOAR,71
+    Item = EMBOARITE
 #-------------------------------
 [VR_N,N]
 LoseText = Datos de combate superados.
 Items = FULLRESTORE,FULLRESTORE
-Pokemon = ZOROARK,72
+Pokemon = ZOROARK,70
 Pokemon = CARRACOSTA,70
 Pokemon = VANILLUXE,70
 Pokemon = ARCHEOPS,70
 Pokemon = KLINKLANG,70
-Pokemon = ZEKROM,70
+Pokemon = ZEKROM,72
 #-------------------------------
 [VR_MIRTO,Mirto]
 LoseText = Datos de combate superados.
 Items = FULLRESTORE,FULLRESTORE
-Pokemon = ACCELGOR,74
+Pokemon = ACCELGOR,72
 Pokemon = BOUFFALANT,72
 Pokemon = DRUDDIGON,72
 Pokemon = VANILLUXE,72
 Pokemon = ESCAVALIER,72
-Pokemon = VOLCARONA,72
+Pokemon = VOLCARONA,74
 #-------------------------------
 [VR_IRIS,Iris]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE,FULLRESTORE
-Pokemon = AGGRON,76
-    Item = AGGRONITE
 Pokemon = HYDREIGON,74
 Pokemon = DRUDDIGON,74
 Pokemon = ARCHEOPS,74
 Pokemon = LAPRAS,74
 Pokemon = HAXORUS,74
+Pokemon = AGGRON,76
+    Item = AGGRONITE
 #-------------------------------
 [VR_NATE,Nate]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = GOLURK,74
-    Item = GOLURKITE
 Pokemon = BRAVIARY,72
 Pokemon = HAXORUS,72
 Pokemon = BISHARP,72
 Pokemon = ZEBSTRIKA,72
 Pokemon = GIGALITH,72
+Pokemon = GOLURK,74
+    Item = GOLURKITE
 #-------------------------------
 [VR_ROSA,Rosa]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = CHANDELURE,75
-    Item = CHANDELURITE
 Pokemon = SERPERIOR,73
 Pokemon = SAWSBUCK,73
 Pokemon = MUSHARNA,73
 Pokemon = GOTHITELLE,73
 Pokemon = CINCCINO,73
+Pokemon = CHANDELURE,75
+    Item = CHANDELURITE
 #-------------------------------
 [VR_GIOVANNI,Giovanni]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = KANGASKHAN,77
-    Item = KANGASKHANITE
 Pokemon = NIDOKING,75
 Pokemon = NIDOQUEEN,75
 Pokemon = RHYPERIOR,75
 Pokemon = DUGTRIO,75
 Pokemon = PERSIAN,75
+Pokemon = KANGASKHAN,77
+    Item = KANGASKHANITE
 #-------------------------------
 [VR_OAK,Oak]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = VENUSAUR,79
-    Item = VENUSAURITE
 Pokemon = TAUROS,77
 Pokemon = EXEGGUTOR,77
 Pokemon = ARCANINE,77
 Pokemon = GYARADOS,77
 Pokemon = DRAGONITE,77
+Pokemon = VENUSAUR,79
+    Item = VENUSAURITE
 #-------------------------------
 [VR_ROJO,Rojo]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE,FULLRESTORE
-Pokemon = CHARIZARD,82
-    Item = CHARIZARDITEX
 Pokemon = PIKACHU,80
 Pokemon = LAPRAS,80
 Pokemon = SNORLAX,80
 Pokemon = MACHAMP,80
 Pokemon = ARCANINE,80
+Pokemon = CHARIZARD,82
+    Item = CHARIZARDITEX
 #-------------------------------
 [VR_VERDE,Verde,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = VENUSAUR,100
-    Item = VENUSAURITE
 Pokemon = CLEFABLE,100
 Pokemon = GENGAR,100
 Pokemon = KANGASKHAN,100
 Pokemon = VICTREEBEL,100
 Pokemon = NINETALES,100
+Pokemon = VENUSAUR,100
+    Item = VENUSAURITE
 #-------------------------------
 [VR_ECO,Eco,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = HERACROSS,100
-    Item = HERACRONITE
 Pokemon = TYPHLOSION,100
 Pokemon = AMPHAROS,100
 Pokemon = STEELIX,100
 Pokemon = CROBAT,100
 Pokemon = URSARING,100
+Pokemon = HERACROSS,100
+    Item = HERACRONITE
 #-------------------------------
 [VR_KRIS,Cris,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = FERALIGATR,100
-    Item = FERALIGITE
 Pokemon = AZUMARILL,100
 Pokemon = ESPEON,100
 Pokemon = LANTURN,100
 Pokemon = XATU,100
 Pokemon = MILTANK,100
+Pokemon = FERALIGATR,100
+    Item = FERALIGITE
 #-------------------------------
 [VR_AZUL,Azul,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = BLASTOISE,100
-    Item = BLASTOISINITE
 Pokemon = TAUROS,100
 Pokemon = AERODACTYL,100
 Pokemon = ALAKAZAM,100
 Pokemon = EXEGGUTOR,100
 Pokemon = GYARADOS,100
+Pokemon = BLASTOISE,100
+    Item = BLASTOISINITE
 #-------------------------------
 [VR_LANCE,Lance,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE,FULLRESTORE
-Pokemon = DRAGONITE,100
-    Item = DRAGONINITE
 Pokemon = GYARADOS,100
 Pokemon = AERODACTYL,100
 Pokemon = CHARIZARD,100
 Pokemon = KINGDRA,100
 Pokemon = SALAMENCE,100
+Pokemon = DRAGONITE,100
+    Item = DRAGONINITE
 #-------------------------------
 [VR_BRUNO,Bruno,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = SCEPTILE,100
-    Item = SCEPTILITE
 Pokemon = SWELLOW,100
 Pokemon = MANECTRIC,100
 Pokemon = BRELOOM,100
 Pokemon = AGGRON,100
 Pokemon = SALAMENCE,100
+Pokemon = SCEPTILE,100
+    Item = SCEPTILITE
 #-------------------------------
 [VR_AURA,Aura,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = BLAZIKEN,100
-    Item = BLAZIKENITE
 Pokemon = LOPUNNY,100
 Pokemon = GARDEVOIR,100
 Pokemon = ALTARIA,100
 Pokemon = ABSOL,100
 Pokemon = FLYGON,100
+Pokemon = BLAZIKEN,100
+    Item = BLAZIKENITE
 #-------------------------------
 [VR_MAXIMO,Máximo,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = METAGROSS,100
-    Item = METAGROSSITE
 Pokemon = SKARMORY,100
 Pokemon = CLAYDOL,100
 Pokemon = AGGRON,100
 Pokemon = CRADILY,100
 Pokemon = ARMALDO,100
+Pokemon = METAGROSS,100
+    Item = METAGROSSITE
 #-------------------------------
 [VR_PLUBIO,Plubio,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = GYARADOS,100
-    Item = GYARADOSITE
 Pokemon = WAILORD,100
 Pokemon = TENTACRUEL,100
 Pokemon = LUDICOLO,100
 Pokemon = WHISCASH,100
 Pokemon = MILOTIC,100
+Pokemon = GYARADOS,100
+    Item = GYARADOSITE
 #-------------------------------
 [VR_CINTIA,Cintia,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE,FULLRESTORE
-Pokemon = GARCHOMP,100
-    Item = GARCHOMPITE
 Pokemon = SPIRITOMB,100
 Pokemon = ROSERADE,100
 Pokemon = TOGEKISS,100
 Pokemon = LUCARIO,100
 Pokemon = MILOTIC,100
+Pokemon = GARCHOMP,100
+    Item = GARCHOMPITE
 #-------------------------------
 [VR_HILBERT,Hilbert,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = EXCADRILL,100
-    Item = EXCADRITE
 Pokemon = SAMUROTT,100
 Pokemon = MIGHTYENA,100
 Pokemon = ZOROARK,100
 Pokemon = GALVANTULA,100
 Pokemon = MANDIBUZZ,100
+Pokemon = EXCADRILL,100
+    Item = EXCADRITE
 #-------------------------------
 [VR_HILDA,Hilda,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = EMBOAR,100
-    Item = EMBOARITE
 Pokemon = KROOKODILE,100
 Pokemon = REUNICLUS,100
 Pokemon = MIENSHAO,100
 Pokemon = COFAGRIGUS,100
 Pokemon = EELEKTROSS,100
+Pokemon = EMBOAR,100
+    Item = EMBOARITE
 #-------------------------------
 [VR_N,N,1]
 LoseText = Datos de combate superados.
@@ -1037,65 +1037,65 @@ Pokemon = VOLCARONA,100
 [VR_IRIS,Iris,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE,FULLRESTORE
-Pokemon = AGGRON,100
-    Item = AGGRONITE
 Pokemon = HYDREIGON,100
 Pokemon = DRUDDIGON,100
 Pokemon = ARCHEOPS,100
 Pokemon = LAPRAS,100
 Pokemon = HAXORUS,100
+Pokemon = AGGRON,100
+    Item = AGGRONITE
 #-------------------------------
 [VR_NATE,Nate,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = GOLURK,100
-    Item = GOLURKITE
 Pokemon = BRAVIARY,100
 Pokemon = HAXORUS,100
 Pokemon = BISHARP,100
 Pokemon = ZEBSTRIKA,100
 Pokemon = GIGALITH,100
+Pokemon = GOLURK,100
+    Item = GOLURKITE
 #-------------------------------
 [VR_ROSA,Rosa,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = CHANDELURE,100
-    Item = CHANDELURITE
 Pokemon = SERPERIOR,100
 Pokemon = SAWSBUCK,100
 Pokemon = MUSHARNA,100
 Pokemon = GOTHITELLE,100
 Pokemon = CINCCINO,100
+Pokemon = CHANDELURE,100
+    Item = CHANDELURITE
 #-------------------------------
 [VR_GIOVANNI,Giovanni,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = KANGASKHAN,100
-    Item = KANGASKHANITE
 Pokemon = NIDOKING,100
 Pokemon = NIDOQUEEN,100
 Pokemon = RHYPERIOR,100
 Pokemon = DUGTRIO,100
 Pokemon = PERSIAN,100
+Pokemon = KANGASKHAN,100
+    Item = KANGASKHANITE
 #-------------------------------
 [VR_OAK,Oak,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE
-Pokemon = VENUSAUR,100
-    Item = VENUSAURITE
 Pokemon = TAUROS,100
 Pokemon = EXEGGUTOR,100
 Pokemon = ARCANINE,100
 Pokemon = GYARADOS,100
 Pokemon = DRAGONITE,100
+Pokemon = VENUSAUR,100
+    Item = VENUSAURITE
 #-------------------------------
 [VR_ROJO,Rojo,1]
 LoseText = Datos de combate superados.
 Items = MEGARING,FULLRESTORE,FULLRESTORE,FULLRESTORE
-Pokemon = CHARIZARD,100
-    Item = CHARIZARDITEX
 Pokemon = PIKACHU,100
 Pokemon = LAPRAS,100
 Pokemon = SNORLAX,100
 Pokemon = MACHAMP,100
 Pokemon = ARCANINE,100
+Pokemon = CHARIZARD,100
+    Item = CHARIZARDITEX
