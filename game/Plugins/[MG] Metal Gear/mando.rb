@@ -2,6 +2,7 @@
 # Pokemon Metal Gear: el mando. Su vibracion (como el DualShock de MGS1) y, en los de Nintendo, los botones por su letra (MGPad). mkxp-z no la trae en Ruby, pero lleva SDL dentro y exporta sus
 # funciones (en Linux y en Game.exe): se llaman con Fiddle (compilado en el motor, sin su parte en Ruby: su last_error=, aqui). Vibran
 # todos los mandos conectados que puedan; sin mando, o si algo falla (otra plataforma), no hace nada.
+#   MGRumble.on?                      -> la Vibracion de las Opciones esta en Si (en No, el mando no vibra y Naomi y Mantis no lo mencionan)
 #   MGRumble.available?               -> hay un mando conectado que vibra (lo que se dice de el, solo entonces: Naomi, Mantis)
 #   MGRumble.pulse(ms, fuerza = 1.0)  -> una vibracion (fuerza de 0 a 1, de MAX); MGRumble.stop, la para
 #   MGRumble.massage                  -> el masaje de Naomi (MGS1: "pon el mando sobre el brazo"), unos 3 s a pulsos; espera a que acabe
@@ -42,9 +43,11 @@ module MGRumble
     []
   end
 
-  def available? = pads.any? { |pad| (sdl[:has].call(pad) != 0 rescue false) }
+  def on? = !$PokemonSystem || $PokemonSystem.mg_rumble == 0
+  def available? = on? && pads.any? { |pad| (sdl[:has].call(pad) != 0 rescue false) }
 
   def pulse(ms, strength = 1.0)
+    return if !on? && strength > 0                                     # (parar, siempre)
     v = (0xFFFF * MAX * strength.clamp(0, 1)).round
     pads.each { |pad| sdl[:rumble].call(pad, v, v, ms) }
   rescue Exception
@@ -68,6 +71,25 @@ module MGRumble
     stop
   end
 end
+
+class PokemonSystem
+  attr_writer :mg_rumble
+  def mg_rumble = @mg_rumble || 0                                      # (0: Si, 1: No)
+end
+
+MenuHandlers.add(:options_menu, :mg_rumble, {
+  "name"        => _INTL("Vibración"),
+  "order"       => 94,
+  "type"        => EnumOption,
+  "parameters"  => [_INTL("Sí"), _INTL("No")],
+  "description" => _INTL("Elige si vibra el mando."),
+  "get_proc"    => proc { next $PokemonSystem.mg_rumble },
+  "set_proc"    => proc { |value, _scene|
+    next if $PokemonSystem.mg_rumble == value
+    $PokemonSystem.mg_rumble = value
+    MGRumble.pulse(200) if value == 0                                  # (al encenderla, un toque para notarla)
+  }
+})
 
 #===============================================================================
 # Los mandos de Nintendo (Switch Pro, Joy-Con juntos) por su letra: en Linux, con su controlador del kernel (hid_nintendo), SDL los toma
