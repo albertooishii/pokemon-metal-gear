@@ -17,18 +17,6 @@ def tent_read(ev, id, cells, name, lines, paper: true)
     ev[id + k] = k.zero? ? event(id, name, x, y, [page(list: list)]) : event(id + k, name, x, y, [page(list: cmds { script "$game_map.events[#{id}].start" })])
   end
 end
-def unit_locker(id, x, y, lines, item: nil)                     # (la primera vez que Snake se mete, lo que ve dentro; si item, se lo lleva)
-  first = cmds do
-    script "MGLocker.enter(#{id})"
-    if_script("MGLocker.inside?") do
-      lines.each { |t| whisper "Snake", t }
-      script "pbReceiveItem(:#{item})" if item
-      self_switch "A", true
-    end
-  end
-  event(id, "Taquilla", x, y, [page(graphic: "taquilla", dir: 2, list: first),
-                               page(graphic: "taquilla", dir: 2, self_sw: "A", list: cmds { script "MGLocker.enter(#{id})" })])
-end
 
 def mando_events(map, x, y)
   ev = tent_exits(map, x, y)
@@ -70,9 +58,9 @@ end
 
 def barracon_events(map, x, y)
   ev = tent_exits(map, x, y)
-  ev[3] = unit_locker(3, 1, 2, ["Huele a botas mojadas... Uniformes de invierno y una foto de una familia en una playa."])
-  ev[4] = unit_locker(4, 2, 2, ["Raciones escondidas y una revista de Pokémon vieja. Alguien no quiere compartir."])
-  ev[5] = unit_locker(5, 3, 2, ["Al fondo de la taquilla hay algo..."], item: "LEFTOVERS")
+  ev[3] = locker_event(3, 1, 2, ["Huele a botas mojadas... Uniformes de invierno y una foto de una familia en una playa."])
+  ev[4] = locker_event(4, 2, 2, ["Raciones escondidas y una revista de Pokémon vieja. Alguien no quiere compartir."])
+  ev[5] = locker_event(5, 3, 2, ["Al fondo de la taquilla hay algo..."], item: "LEFTOVERS")
   tent_read(ev, 6, [[6, 2], [7, 2]], "Diario", [
     ["Snake", "El diario de un soldado..."],
     [nil, "«Nos dijeron que era una misión sencilla: subir, coger un Pokémon y volver. Nadie dijo nada de volcanes.»"],

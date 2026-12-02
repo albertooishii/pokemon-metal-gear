@@ -55,7 +55,12 @@ def b2_events
   B2P["c4"].each_with_index { |(x, yb), i| c4_wall(ev, 26 + i * 3, x, yb) }     # 26, 29: muros cementados de los cuartos del fondo
   c4_wall(ev, 32, sx, sy, exit: [B2S, sx, sy - SY + 1, 2])                      # 32: el del pasillo de la izquierda, a la zona sur
   # objetos (MGS1: C4 en la armeria de nivel 1 de arriba; granadas, municion... adaptados a Pokemon)
-  ev[44] = chest(44, 20, 16, B2, ":C4", "chest_c4"); ev[59] = chest_side(59, 19, 16, B2, 44)   # el C4, en su caja-cofre (como los objetos clave del Hangar)
+  ev[44] = chest(44, 18, 18, B2, ":C4", "chest_c4"); ev[59] = chest_side(59, 17, 18, B2, 44)   # el C4, en su caja-cofre (como los objetos clave del Hangar)
+  # sus tres taquillas (Twin Snakes; el autor), entre la estanteria y la madera: lo que Snake ve dentro la primera vez que se mete
+  ev[130] = locker_event(130, 19, 16, ["Un uniforme de repuesto. Por dentro de la puerta, un póster de una campeona de la Liga con su Milotic.", "...Bonito Milotic."])
+  ev[131] = locker_event(131, 20, 16, ["Una lista de inventario: «Granadas, C4, Poké Ball... y el Grimer que alguien dejó en la caja de la munición. Que no se repita».",
+                                       "Eso explica el olor."])
+  ev[132] = locker_event(132, 21, 16, ["Detrás de unas botas hay una granada olvidada..."], item: "STUNGRENADE")
   ev[45] = item_ball(45, 9, 28, ":STUNGRENADE")                                 # (los objetos, contra las paredes o los muebles)
   ev[46] = item_ball(46, 20, 28, ":GREATBALL", 2)                               # (MGS1: municion; aqui abajo, Ocaso Ball)
   ev[47] = item_ball(47, 11, 5, ":CHAFFGRENADE")                              # cuartos de detras del muro del fondo (con C4)

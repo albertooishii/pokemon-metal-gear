@@ -210,7 +210,21 @@ def chest_open_cmds(map, id, item, after = nil)
   }
 end
 # taquilla en la que uno se esconde (MGS1; taquilla.rb): con el boton A delante de ella, Snake se mete
-def locker_event(id, x, y) = event(id, "Taquilla", x, y, [page(graphic: "taquilla", dir: 2, list: cmds { script "MGLocker.enter(#{id})" })])
+# Taquilla en la que Snake se esconde (taquilla.rb). Con lines, lo que ve dentro la primera vez que se mete (en letra pequena); con item,
+# ademas se lo lleva (el barracon de las laderas de la isla Akun, la armeria de nivel 1 del B2...)
+def locker_event(id, x, y, lines = nil, item: nil)
+  hide = cmds { script "MGLocker.enter(#{id})" }
+  return event(id, "Taquilla", x, y, [page(graphic: "taquilla", dir: 2, list: hide)]) if !lines
+  first = cmds do
+    script "MGLocker.enter(#{id})"
+    if_script("MGLocker.inside?") do
+      lines.each { |t| whisper "Snake", t }
+      script "pbReceiveItem(:#{item})" if item
+      self_switch "A", true
+    end
+  end
+  event(id, "Taquilla", x, y, [page(graphic: "taquilla", dir: 2, list: first), page(graphic: "taquilla", dir: 2, self_sw: "A", list: hide)])
+end
 def chest(id, x, y, map, item, graphic = "chest_ammo", empty: "chest_empty", after: nil)
   event(id, "Caja", x, y, [page(graphic: graphic, dir: 2, list: chest_open_cmds(map, id, item, after)),
                            page(graphic: empty, dir: 8, dir_fix: true, self_sw: "A")])   # abierta y vacia
