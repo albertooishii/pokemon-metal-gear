@@ -4,6 +4,7 @@ donde se repite (la duracion de una vuelta, por la similitud del espectro, y des
 onda, corta lo de despues del bucle (el fundido) y le pone LOOPSTART/LOOPLENGTH con tools/midi_loops.py.
   python3 tools/bucle_auto.py "ruta/pista.mp3"                    # solo dice el bucle que encuentra
   python3 tools/bucle_auto.py "ruta/pista.mp3" --install Muelle   # y lo deja en game/Audio/BGM/Muelle.ogg
+  python3 tools/bucle_auto.py "ruta/pista.mp3" --desde 40.2 --vuelta 62.4 --install Laboratorio   # (la vuelta, a mano: se afina sola)
 Si el oido dice otra cosa, se corrige a mano con tools/midi_loops.py set."""
 import subprocess, sys
 import numpy as np
@@ -23,8 +24,8 @@ def features(x):
     f -= f.mean(1, keepdims=True)
     return f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9)
 
-def find_loop(x):
-    f = features(x); fps = SR / HOP; n = len(f)
+def find_loop(x, hint=None):                                                    # hint: (desde, vuelta) en segundos, dados a mano (las muy
+    f = features(x); fps = SR / HOP; n = len(f)                                 #   repetitivas, con un motivo corto: la vuelta entera)
     tail = int(20 * fps)                                                           # (el fundido final, fuera)
     lo, hi = int(0.25 * n), int(0.7 * n)
     best = max(range(lo, hi), key=lambda L: np.mean(np.sum(f[:n - tail - L] * f[L:n - tail], 1)) if n - tail - L > fps * 10 else -1)
@@ -33,6 +34,7 @@ def find_loop(x):
     run = np.convolve(sim > 0.9, np.ones(w), "valid")
     s = int(np.argmax(run >= w * 0.95)) if (run >= w * 0.95).any() else 0
     S, L = s * HOP, best * HOP
+    if hint: S, L = int(hint[0] * SR), int(hint[1] * SR)
     win = SR // 2                                                                   # afinar a la muestra: la onda de varios trozos de despues del
     def corr(d):                                                                    #   inicio contra la de una vuelta despues (la media; con el eco
         cs = []                                                                     #   de la PS1 no repite exacto, por eso no llega a 1)
@@ -46,7 +48,8 @@ def find_loop(x):
 
 def main(a):
     src = a[0]; x = decode(src)
-    s, l, c = find_loop(x)
+    hint = (float(a[a.index("--desde") + 1]), float(a[a.index("--vuelta") + 1])) if "--vuelta" in a else None
+    s, l, c = find_loop(x, hint)
     print(f"{src}: bucle desde {s:.3f} s, de {l:.3f} s (hasta {s + l:.3f} de {len(x) / SR:.1f}); parecido de la onda {c:.3f}")
     if "--install" in a:
         name = a[a.index("--install") + 1]; out = f"game/Audio/BGM/{name}.ogg"

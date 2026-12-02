@@ -12,7 +12,7 @@ siendo de sus dueños, y los recursos de terceros de esta lista mantienen la lic
 
 ## Música (versiones MIDI hechas por fans, descargadas de https://www.vgmusic.com/music/console/sony/ps1/)
 Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka y otros.
-- `Pantalla de titulo.mid` (la de la pantalla de título) — "Introduction", secuenciado por Jay Payne (mgs-Introduction.mid)
+- `ME/Menu principal.ogg` — "Main Menu [Shadow Moses]" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG): la pantalla de título, una vez y sin bucle
 - `Prologo.ogg` — "Prologue" (banda sonora original de Metal Gear Solid, aportado por el autor): intro del submarino
 - `The Best is Yet to Come.ogg` — "The Best is Yet to Come" (banda sonora original de Metal Gear Solid, de Rika Muranaka, con la voz de Aoife
   Ní Fhearraigh; aportado por el autor): las escenas de Meryl (Wolf la hiere en el Pasillo; Snake y Otacon hablan de ella en la Torre B)
@@ -29,6 +29,14 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - `Duel.ogg` — "Duel" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): los minijuegos de jefe
 - `Voices of a Ghost.ogg` — "Voices of a Ghost" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG): suena una vez, sin bucle, al entrar por primera vez en la cámara estanca de Hal del B2 (antes de la escena del Ninja)
 - `Huida.ogg` — "Escape from Underground Base" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): la huida en jeep
+- `Hangar de tanques.ogg` — "Tank Hangar" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el Hangar de tanques y la puerta de carga
+- `Celdas.ogg` — "Holding Cells" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el Sótano B1 y su conducto
+- `Armeria.ogg` — "The Armory" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): la Armería B2 y la Armería Sur
+- `Laboratorio.ogg` — "Laboratory" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el almacén de cabezas nucleares (1F, B1 y B2) y el laboratorio de Otacon
+- `Cueva de los lobos.ogg` — "Husky Caves" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): la Cueva
+- `Alto horno.ogg` — "Blast Furnace" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el alto horno y su pasillo de escaleras
+- `Almacen sur.ogg` — "Warehouse, South" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el almacén frigorífico de Raven y el Pasaje subterráneo
+- `Guarida de REX.ogg` — "Rex's Lair (1998)" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): la base de REX y su hangar
 - `ME/Enclosure.ogg` — "Enclosure" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG): las llamadas de Naomi del montacargas y de la huida; una vez, sin bucle
 - `Audio/ME/Intro.ogg` — la música de la intro de Metal Gear Solid (Konami), de la copia del autor (referencias/intro.mp3, pasada a OGG): suena una vez antes del título, con partida guardada
 

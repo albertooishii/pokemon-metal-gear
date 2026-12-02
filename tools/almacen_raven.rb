@@ -2,7 +2,7 @@
 # tools/blocks/almacen_raven_blocks.py), y los fotogramas de su puerta 7 (MGGate). Uso: ruby tools/almacen_raven.rb (despues de
 # ruby tools/montacargas.rb). Su musica, la del montacargas. Los contenedores que empuja Raven, en Data/mg_raven.rxdata (raven.rb)
 require_relative "blocks/blocks_map"; require_relative "almacen_raven_events"
-build_blocks_map(json: "work/blocks/almacen_raven_blocks.json", tileset_id: 66, map_id: ALMACEN_RAVEN, name: "Cold Storage", bgm: "Muelle", bgs: ["Viento helado", 20],
+build_blocks_map(json: "work/blocks/almacen_raven_blocks.json", tileset_id: 66, map_id: ALMACEN_RAVEN, name: "Cold Storage", bgm: "Almacen sur", bgs: ["Viento helado", 20],
                  events: almacen_raven_events, switches: { SW_RAVEN_DONE => "Almacén: Raven, vencido",
                              SW_RAVEN_FLASH => "Raven: el recuerdo en el B1", SW_RAVEN_BACK => "Raven: de vuelta del recuerdo" })   # (sin nombre, Essentials los da por apagados en las paginas)
 # los contenedores que empuja Raven (raven.rb): de cada uno, lo que tapa al caer, el hueco que deja y las baldosas de su monton con el hueco

@@ -3,7 +3,7 @@
 # Tambien su 2F (Data/mg_bridges.rxdata, puentes.rb) y la persiana de la entrada, abierta y cerrada en alerta
 # (Data/mg_gas.rxdata, almacen.rb). Uso: ruby tools/almacen.rb (despues de tools/canon.rb)
 require_relative "blocks/blocks_map"; require_relative "almacen_events"
-build_blocks_map(json: "work/blocks/almacen_blocks.json", tileset_id: 37, map_id: ALMACEN, name: "Nuke Storage 1F", bgm: "Muelle",
+build_blocks_map(json: "work/blocks/almacen_blocks.json", tileset_id: 37, map_id: ALMACEN, name: "Nuke Storage 1F", bgm: "Laboratorio",
                  events: almacen_events, switches: { SW_NUKE_CALL => "Almacen 1F: llamada de no usar armas" })
 lift = AP["lift"].map { |x| [x, AP["lift_y"]] }                                # (las hojas del ascensor se usan desde el 2F)
 save_bridges(ALMACEN, { upper: AP["upper"], arrive: AP["upper"] + lift + AP["cabin"], top: AP["stairs_top"], bottom: AP["stairs_bottom"] })

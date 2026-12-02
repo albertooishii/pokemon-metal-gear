@@ -4,7 +4,7 @@
 require_relative "blocks/blocks_map"; require_relative "hangar_events"; require "fileutils"
 FileUtils.cp("work/blocks/door_slide.png", "game/Graphics/Characters/door_slide.png")   # (puertas de otras zonas)
 %w[door_lift door_lift_in].each { |f| FileUtils.cp("work/blocks/#{f}.png", "game/Graphics/Characters/#{f}.png") }   # (door_lift_in: vista desde la cabina)
-build_blocks_map(json: "work/blocks/hangar_full_blocks.json", tileset_id: 28, map_id: HANGAR, name: "Tank Hangar", bgm: "Muelle", events: hangar_events)
+build_blocks_map(json: "work/blocks/hangar_full_blocks.json", tileset_id: 28, map_id: HANGAR, name: "Tank Hangar", bgm: "Hangar de tanques", events: hangar_events)
 save_bridges(HANGAR, { upper: HP["upper"], arrive: HP["arrive"], top: HP["stairs_top"], bottom: HP["stairs_bottom"] })   # arrive: llegadas siempre arriba
 save_tile_swaps(HANGAR, [[131, HP["notank"]]])                                # sin el tanque (Baker ha muerto)
 save_gate(HANGAR, HP["gate"])                                                 # la compuerta del Canon (MGGate)

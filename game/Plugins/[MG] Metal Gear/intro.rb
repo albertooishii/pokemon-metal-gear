@@ -371,6 +371,7 @@ class IntroEventScene
   def open_title_screen(scene, *args)
     mg_title_start if !@mg_vp
     __mg_open_title_screen(scene, *args)
+    pbMEPlay("Menu principal"); $mg_title_me = true                   # ("Main Menu" de MGS1, una vez y sin bucle: el autor; sin BGM de titulo)
   end
 
   def mg_title_start
@@ -431,5 +432,21 @@ class IntroEventScene
     end
     pictureWait
     scene.dispose
+  end
+end
+
+# la musica del titulo (un ME, una vez) se corta al empezar o cargar partida: si no, tapa la del mapa hasta que acaba
+module Game
+  class << self
+    alias __mg_title_me_start_new start_new unless method_defined?(:__mg_title_me_start_new) || private_method_defined?(:__mg_title_me_start_new)
+    def start_new(*a)
+      (Audio.me_stop; $mg_title_me = false) if $mg_title_me
+      __mg_title_me_start_new(*a)
+    end
+    alias __mg_title_me_load load unless method_defined?(:__mg_title_me_load) || private_method_defined?(:__mg_title_me_load)
+    def load(*a)
+      (Audio.me_stop; $mg_title_me = false) if $mg_title_me
+      __mg_title_me_load(*a)
+    end
   end
 end

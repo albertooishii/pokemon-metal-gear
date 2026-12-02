@@ -335,7 +335,7 @@ def hangar_rex_events
   ev
 end
 
-build_blocks_map(json: "work/blocks/hangar_rex_blocks.json", tileset_id: 74, map_id: HANGAR_REX, name: "REX Hangar", bgm: "Muelle",
+build_blocks_map(json: "work/blocks/hangar_rex_blocks.json", tileset_id: 74, map_id: HANGAR_REX, name: "REX Hangar", bgm: "Guarida de REX",
                  events: hangar_rex_events, switches: {
                    SW_HANGAR_EXIT => "Hangar de REX: salida abierta",
                    SW_REX_DONE => "Hangar de REX: REX derrotado",
