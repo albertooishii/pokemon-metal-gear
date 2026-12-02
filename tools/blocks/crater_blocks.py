@@ -219,6 +219,13 @@ G[bare_] = F.tiled(ASH)[bare_]
 ft_ = bare_ & np.roll(face, 1, 0); G[ft_] = hexc("#4b5872")
 for k_ in range(1, 5):
     sh_ = bare_ & np.roll(face, k_, 0) & ~ft_; G[sh_] = (G[sh_] * (0.84 + 0.035 * k_)).astype(np.uint8)
+# la orilla de la meseta de la izquierda de las laderas (unidas debajo, 2 columnas a la derecha): su pared del lado sigue por la ladera de
+# fuera hasta la terraza de abajo (el autor: chocaba con un pino), con el pinar, mas bajo, a su izquierda; la misma tira, con su canto
+MESETA_X = 8 - SEAM_DX                                                          # (la columna donde empieza la meseta)
+fv_ = np.zeros((AH, AW), bool); fv_[:, :MESETA_X * A] = True
+Gm_ = G.copy(); cliff_walls(Gm_, fv_, BASALT, seed=74)
+om_ = (Gm_ != G).any(2) & cmask({(x, y) for x in (MESETA_X, MESETA_X + 1) for y in range(H - 8, H) if K(x, y) == "v"})
+G[om_] = Gm_[om_]
 F.G[:] = G
 # la escalera del paso (el autor): de lo alto del paso hasta la union, donde sigue la del corte de las laderas, todo seguido; sus peldanos,
 # a la par de los de ella (empiezan 2 px por encima de su borde, cada 6: aqui, 2 px por encima de lo alto del paso, que cae en la misma fase)
@@ -332,8 +339,8 @@ for y in range(0, H + 2, 2):
 for y_ in (H - 5, H - 3, H - 1):
     for x_ in range((y_ // 2) % 2, 7, 2):
         if clear(x_, y_, 2, 3) and all(abs(x_ - a) + abs(y_ - b) > 2 for a, b in spots): spots.append((x_, y_))
-spots += [(5, H - 1), (3, H)]                                                   # (el de junto al borde de la meseta, que cabe a la izquierda
-#   de la pared de la terraza aunque clear() lo aparte de ella, y el de su lado, con el pie bajo la union: aqui, su copa)
+spots += [(3, H)]                                                               # (y uno con el pie bajo la union, junto al borde de la meseta:
+#   aqui, su copa; sin tapar la orilla de la meseta, que sube hasta la terraza)
 for x, y in sorted(spots, key=lambda c: c[1]): pine(F, x, y)
 SNOWROCK = kit_sprite((128, 6300, 192, 6368))                                  # (la roca de montana del kit, en la de MGS, con su nieve)
 TOPROCKS = [c for c in sorted(cells_of("Rtu")) if clear(c[0], c[1], 1, 2) and c not in near_c and all(abs(c[0] - px) + abs(c[1] - py) > 3 for px, py in spots)]
