@@ -38,6 +38,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 - `Almacen sur.ogg` — "Warehouse, South" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): el almacén frigorífico de Raven y el Pasaje subterráneo
 - `Guarida de REX.ogg` — "Rex's Lair (1998)" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG con su bucle, tools/bucle_auto.py): la base de REX y su hangar
 - `ME/Enclosure.ogg` — "Enclosure" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG): las llamadas de Naomi del montacargas y de la huida; una vez, sin bucle
+- `ME/Game Over.ogg` — "Game Over" (banda sonora original de Metal Gear Solid, Konami; del rip del autor, pasado a OGG): la pantalla de GAME OVER, una vez
 - `Audio/ME/Intro.ogg` — la música de la intro de Metal Gear Solid (Konami), de la copia del autor (referencias/intro.mp3, pasada a OGG): suena una vez antes del título, con partida guardada
 
 ## Motor y plugins

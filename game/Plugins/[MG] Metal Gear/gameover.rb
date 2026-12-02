@@ -92,7 +92,7 @@ module MGGameOver
     say.call(_INTL("¿{1}?", name), 146, 26, voice, 0.9)
     say.call(name == "Snake" ? _INTL("¡¡SNAAAAAAKE!!") : _INTL("¡¡{1}!!", name.upcase), 182, 30, voice, 1.2)
     b.clear
-    pbMEPlay("Game Over", 80)                                 # el MIDI va muy cargado: un poco mas bajo
+    pbMEPlay("Game Over")                                     # ("Game Over" de MGS1, una vez: Audio/ME/Game Over.ogg)
     say.call(_INTL("GAME OVER"), 120, 56, Color.new(220, 40, 30), 0.8)
     choice = 0
     opts = [_INTL("CONTINUAR"), _INTL("SALIR")]
