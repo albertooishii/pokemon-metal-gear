@@ -102,7 +102,9 @@ VR_ORDER = ["VERDE", "ECO", "KRIS", "AZUL", "LANCE", "BRUNO", "AURA", "MAXIMO", 
             "MIRTO", "IRIS", "NATE", "ROSA", "GIOVANNI", "OAK", "ROJO"]
 PLAYERS = {"sigiloso": (0.3, 2), "normal": (0.7, 6), "completista": (1.0, 12)}   # (parte de los soldados obligatorios; salvajes por zona)
 
+WILD_ROWS = []
 def simulate(share, wilds):
+    WILD_ROWS.clear()
     mons = [["inicial", "Parabolic", GROWTH["Parabolic"](5)]]          # [nombre, crecimiento, experiencia]
     rows, caught = [], set()
     lv = lambda m: level_of(m[2], m[1])
@@ -113,6 +115,11 @@ def simulate(share, wilds):
                 g = exp_gain(sp, l, lv(m), trainer)
                 m[2] += g if m is fighter else int(g * SHARE)
     for zone, wmap, stage, soldiers, boss in ROUTE:
+        if wmap:                                                        # (los salvajes de la zona, frente al equipo al llegar)
+            tab = wild_table(wmap, stage); levels = sorted(lv(m) for m in mons)
+            sold = [l for s, _ in soldiers for _, l in (TRAINERS.get(s) or TRAINERS.get(s + ",0") or [])]
+            WILD_ROWS.append((zone, min(t[2] for t in tab), max(t[3] for t in tab), round(sum(levels) / len(levels), 1),
+                              f"{min(sold)}-{max(sold)}" if sold else "—"))
         if wmap and len(mons) < 6 and wmap not in caught:               # (una captura por zona nueva)
             tab = wild_table(wmap, stage)
             if tab:
@@ -184,6 +191,12 @@ def main():
         for z, n, bl, avg, best, worst, cnt in rows:
             p(f"| {z} | {n} | {bl} | {avg} | {best} | {worst} | {cnt} |")
         p(f"\nAl acabar la historia: equipo a niveles {final}.\n")
+        if pname == "normal":
+            p("### Salvajes de cada zona, frente al equipo al llegar (jugador normal)\n")
+            p("| Zona | Salvajes | Media del equipo | Diferencia (salvaje más alto) | Soldados de la zona |")
+            p("|---|---|---|---|---|")
+            for z, lo, hi, avg, sold in WILD_ROWS: p(f"| {z} | {lo}-{hi} | {avg} | {hi - avg:+.0f} | {sold} |")
+            p()
     print("\n".join(out))
     if md: open(sys.argv[sys.argv.index("--md") + 1], "w", encoding="utf-8").write("\n".join(out) + "\n")
 
