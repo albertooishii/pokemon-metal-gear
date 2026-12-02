@@ -58,8 +58,19 @@ module MGAction
   # Caja-cofre (dos casillas: el evento con dibujo y el de su izquierda, que abre la misma)
   def chest_of(ev) = !["", "door_block"].include?(ev.character_name) ? ev : $game_map.events.values.find { |c| c.name == "Caja" && !["", "door_block"].include?(c.character_name) && c.y == ev.y && c.x == ev.x + 1 }                     # (los nombres con tilde vienen del mapa en binario)
 
+  # Las grietas de la Cueva, como los conductos (el autor): de pie ante una, «A Entrar»; con A, Snake se tumba y entra (solo ahi:
+  # en los demas huecos de gatear, como las campanas del Muelle, no)
+  CRAWL_MOUTH_MAPS = [98]
+  def crawl_mouth?
+    p = $game_player
+    return false if !CRAWL_MOUTH_MAPS.include?($game_map&.map_id) || !p.respond_to?(:mg_crouching?) || p.mg_crouching?
+    fx, fy = front
+    ($game_map.terrain_tag(fx, fy).id == :Crawl && $game_map.terrain_tag(p.x, p.y).id != :Crawl) rescue false
+  end
+
   def label
     return "Estrangular" if strangle_target
+    return "Entrar" if crawl_mouth?
     return _INTL("Enviar a {1}", MGElectric.runner.name) if MGPokeRun.at_edge?   # (al borde del suelo electrificado: electrico.rb)
     return _INTL("Enviar a {1}", MGWolfDuel.shooter.name) if MGWolfDuel.send_spot?   # (y al de la carretera de Wolf: duelo_wolf.rb)
     return "Granada" if MGTank.grenade_ready?                          # (el tanque de Raven, tanque.rb)
@@ -169,6 +180,9 @@ class Game_Player
   def update
     if Input.trigger?(Input::USE) && !MGAction.busy? && (g = MGAction.strangle_target)
       MGAction.strangle(g)                                        # antes que el A normal (que lanzaria el combate)
+    elsif Input.trigger?(Input::USE) && !MGAction.busy? && !moving? && MGAction.crawl_mouth?
+      mg_set_crouch(true); move_forward                            # (la grieta de delante: se tumba y entra)
+      return __mg_action_update
     end
     __mg_action_update
   end
