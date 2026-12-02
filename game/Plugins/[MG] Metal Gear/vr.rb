@@ -309,7 +309,8 @@ module MGVR
   end
   def descend_sprite(e)
     op = e.opacity; e.opacity = 0                                       # (oculto mientras va la camara: si no, se le veia un momento en la
-    MGCam.look(MARK[0], MARK[1] - 4, 0.6)                               #   plataforma antes de bajar; la camara, a Snake y al rival a la vez)
+    MGCam.look(MARK[0], MARK[1] - 5, 0.6)                               #   plataforma antes de bajar; la camara, a Snake y al rival a la vez,
+    #                                                                     sin cortarle la cabeza al rival: el autor)
     h = e.screen_y + 32
     e.y_offset = -h; e.opacity = op
     pbSEPlay("Anim/PRSFX- Teleport", 70) rescue nil
