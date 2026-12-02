@@ -97,12 +97,13 @@ def hangar_rex_events
     move -1, [:up] * (sn[1] - my - 1) + [:left, :turn_up]            # (Snake llega hasta ella, junto a la bomba: el autor; sube antes de ir a
     #                                                                   la izquierda, por detras de Mew, que esta a su lado: no lo atraviesa)
     wait 10; se "MGS item used"; wait 24                              # (desactiva el temporizador: se oye, sin narrarlo)
-    script "$game_player.turn_left; MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2); MGScene.pose($game_map.events[25], 'meryl_situp')"; wait 20   # (ella se incorpora y se pone de pie, de cara
-    script "MGScene.show(25, 'meryl', #{mx - 1}, #{my}, 6); MGScene.pose($game_map.events[25], 'meryl'); $game_map.events[25].y_offset = 0"; wait 6   #   a el; una a la izquierda; Snake sube a
-    move -1, [:up, :turn_left]                                       #   su altura: cara a cara, con un hueco: el autor)
-    say "Snake: ¿Meryl?"
+    script "$game_player.turn_left"
+    say "Snake: ¿Meryl?"                                             # (sigue desmayada: despierta al oirle y se incorpora; el autor)
+    script "MGScene.show(25, 'meryl_situp', #{mx}, #{my}, 2); MGScene.pose($game_map.events[25], 'meryl_situp')"; wait 20
     say "Meryl: Snake... ¿eres tú? ¡Estás vivo! Menos mal..."
     say "Snake: Meryl... ¿estás bien? Ha debido de ser horrible."
+    script "MGScene.show(25, 'meryl', #{mx - 1}, #{my}, 6); MGScene.pose($game_map.events[25], 'meryl'); $game_map.events[25].y_offset = 0"; wait 6   # (se pone de pie, de cara a el,
+    move -1, [:up, :turn_left]                                       #   una a la izquierda; Snake sube a su altura: cara a cara, con un hueco: el autor)
     say "Meryl: He aguantado la tortura... y cosas peores. Yo también estaba luchando, como tú."
     say "Snake: Eres una mujer fuerte."
     say "Meryl: Luchar contra ellos me hacía sentirte cerca. Pero tuve miedo... Lo que me mantuvo viva fue una sola cosa: quería volver a verte."
