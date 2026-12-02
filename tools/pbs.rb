@@ -1280,9 +1280,9 @@ MG_STAGES = {
                       [8, :UNOWN, 14, 16]],                             # (Unown: las tablillas de las ruinas del canon)
           { 3 => [[15, :BERGMITE, 14, 16]], 4 => [[15, :SEEL, 14, 16]] },
           [[20, :URSARING], [20, :JYNX], [20, :WEAVILE], [20, :ABOMASNOW], [15, :AVALUGG], [5, :MAMOSWINE], [8, :UNOWN]]],
-  89  => ["Cave,8", [[30, :MAGNEMITE, 13, 15], [25, :GEODUDE, 14, 16], [25, :PINECO, 14, 16], [20, :ONIX, 14, 16],
-                     [10, :MEOWTH_2, 13, 15]],                          # (Meowth de Galar, de acero, en la armeria; el normal, en el conducto)
-          { 3 => [[20, :BRONZOR, 14, 16]] },                            # (Porygon, solo en el canje de placas de las VR Missions: el autor)
+  89  => ["Cave,8", [[30, :MAGNEMITE, 11, 13], [25, :GEODUDE, 12, 14], [25, :PINECO, 12, 14], [20, :ONIX, 12, 14],   # (11-14: el equipo
+                     [10, :MEOWTH_2, 11, 13]],                          #   llega hacia el 11, antes de Ocelot; docs/equilibrio.md)
+          { 3 => [[20, :BRONZOR, 12, 14]] },                            # (Meowth de Galar, de acero, en la armeria; el normal, en el conducto)                            # (Porygon, solo en el canje de placas de las VR Missions: el autor)
           [[20, :MAGNEZONE], [20, :GOLEM], [20, :FORRETRESS], [15, :STEELIX], [15, :BRONZONG], [10, :PERRSERKER]]],
   98  => ["Cave,6", [[30, :ZUBAT, 22, 24], [25, :POOCHYENA, 22, 24], [20, :GLIGAR, 22, 24], [20, :ONIX, 22, 25], [5, :ROCKRUFF, 23, 25]],
           { 5 => [[15, :DUNSPARCE, 22, 24]], 6 => [[15, :GOLBAT, 24, 25]] },
@@ -1367,17 +1367,20 @@ MG_WATER = {
 MG_FLOOR = { 76 => [[30, :GOLBAT], [35, :MAGNETON], [35, :KINGLER]],
              101 => (ta = [[25, :SKARMORY], [25, :STARAPTOR], [20, :NOCTOWL], [20, :FORRETRESS], [10, :MAGNEZONE]]), 102 => ta }   # (la Torre A: sin
 #   salvajes en la historia, con sus soldados; en el posjuego, Acero y Volador de su torre de antenas, solo de la Pokedex: el autor)
+# los niveles del posjuego (el autor; docs/equilibrio.md): en la isla Akun, 50-56 (los raros, 58-60); en las zonas de la base, el primer
+# escalon al acabar la historia (el equipo, hacia el 46), 45-51 (los raros, 53-55)
+mg_post_lv = ->(map, rare) { isl = (137..141).cover?(map); rare ? (isl ? [58, 60] : [53, 55]) : (isl ? [50, 56] : [45, 51]) }
 MG_STAGED_ENCOUNTERS = MG_STAGES.sort.map do |map, (type, base, adds, post)|
   acc = base.dup
   secs = adds.sort.map { |st, l| acc += l; "[#{format('%03d', map)},#{st}] # etapa #{st}\n#{type}\n#{mg_enc.(acc)}" }
-  pj = post.map { |w, sp| w <= 5 ? [w, sp, 58, 60] : [w, sp, 50, 56] }
-  wa = (MG_WATER[map] || []).map { |w, sp| w <= 5 ? [w, sp, 58, 60] : [w, sp, 50, 56] }
-  fl = (MG_FLOOR[map] || []).map { |w, sp| [w, sp, 50, 56] }
+  pj = post.map { |w, sp| [w, sp, *mg_post_lv.(map, w <= 5)] }
+  wa = (MG_WATER[map] || []).map { |w, sp| [w, sp, *mg_post_lv.(map, w <= 5)] }
+  fl = (MG_FLOOR[map] || []).map { |w, sp| [w, sp, *mg_post_lv.(map, false)] }
   secs << "[#{format('%03d', map)},10] # posjuego\n#{type}\n#{mg_enc.(pj)}" + (wa.empty? ? "" : "\nWater,2\n#{mg_enc.(wa)}") + (fl.empty? ? "" : "\nCave,5\n#{mg_enc.(fl)}")
   secs.join("\n#-------------------------------\n")
 end.join("\n#-------------------------------\n") + "\n" +
   (MG_FLOOR.keys - MG_STAGES.keys).sort.map { |map|                     # (los que solo tienen salvajes en el posjuego)
-    "#-------------------------------\n[#{format('%03d', map)},10] # posjuego\nCave,5\n#{mg_enc.(MG_FLOOR[map].map { |w, sp| [w, sp, 50, 56] })}\n" }.join
+    "#-------------------------------\n[#{format('%03d', map)},10] # posjuego\nCave,5\n#{mg_enc.(MG_FLOOR[map].map { |w, sp| [w, sp, *mg_post_lv.(map, false)] })}\n" }.join
 
 wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
   [076] # Shadow Moses Dock
@@ -1428,10 +1431,10 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
   #-------------------------------
   [089] # Basement B2 South (en los pasillos, no en la sala de Ocelot: salvajes.rb)
   Cave,8
-      30,MAGNEMITE,13,15
-      25,GEODUDE,14,16
-      25,PINECO,14,16
-      20,ONIX,14,16
+      30,MAGNEMITE,11,13
+      25,GEODUDE,12,14
+      25,PINECO,12,14
+      20,ONIX,12,14
   #-------------------------------
   [095] # Nuke Storage B2 (el pasillo electrificado, cuando se corta la corriente: en vez de sus torretas, salvajes.rb; se ven por el mapa)
   Cave,8

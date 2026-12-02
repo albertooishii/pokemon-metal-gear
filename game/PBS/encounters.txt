@@ -358,10 +358,10 @@ Cave,6
 #-------------------------------
 [089] # Basement B2 South (en los pasillos, no en la sala de Ocelot: salvajes.rb)
 Cave,8
-    30,MAGNEMITE,13,15
-    25,GEODUDE,14,16
-    25,PINECO,14,16
-    20,ONIX,14,16
+    30,MAGNEMITE,11,13
+    25,GEODUDE,12,14
+    25,PINECO,12,14
+    20,ONIX,12,14
 #-------------------------------
 [095] # Nuke Storage B2 (el pasillo electrificado, cuando se corta la corriente: en vez de sus torretas, salvajes.rb; se ven por el mapa)
 Cave,8
@@ -485,17 +485,17 @@ Land,7
 #-------------------------------
 [076,10] # posjuego
 Land,7
-    15,CLOYSTER,50,56
-    15,TENTACRUEL,50,56
-    15,SEADRA,50,56
-    5,LAPRAS,58,60
-    10,VAPOREON,50,56
-    10,PIDGEOT,50,56
-    10,STARAPTOR,50,56
+    15,CLOYSTER,45,51
+    15,TENTACRUEL,45,51
+    15,SEADRA,45,51
+    5,LAPRAS,53,55
+    10,VAPOREON,45,51
+    10,PIDGEOT,45,51
+    10,STARAPTOR,45,51
 Cave,5
-    30,GOLBAT,50,56
-    35,MAGNETON,50,56
-    35,KINGLER,50,56
+    30,GOLBAT,45,51
+    35,MAGNETON,45,51
+    35,KINGLER,45,51
 #-------------------------------
 [077,1] # etapa 1
 Land,21
@@ -520,15 +520,15 @@ Land,21
 #-------------------------------
 [077,10] # posjuego
 Land,21
-    15,JYNX,50,56
-    15,URSARING,50,56
-    15,PILOSWINE,50,56
-    15,ABOMASNOW,50,56
-    15,WEAVILE,50,56
-    20,DEWGONG,50,56
-    5,MAMOSWINE,58,60
-    10,NOCTOWL,50,56
-    10,SKARMORY,50,56
+    15,JYNX,45,51
+    15,URSARING,45,51
+    15,PILOSWINE,45,51
+    15,ABOMASNOW,45,51
+    15,WEAVILE,45,51
+    20,DEWGONG,45,51
+    5,MAMOSWINE,53,55
+    10,NOCTOWL,45,51
+    10,SKARMORY,45,51
 #-------------------------------
 [082,1] # etapa 1
 Cave,5
@@ -556,14 +556,14 @@ Cave,5
 #-------------------------------
 [082,10] # posjuego
 Cave,5
-    40,RATICATE,50,56
-    30,ARBOK,50,56
-    30,WEEZING,50,56
-    10,AMBIPOM,50,56
-    10,FARIGIRAF,50,56
-    10,WIGGLYTUFF,50,56
-    10,MILTANK,50,56
-    10,TAUROS,50,56
+    40,RATICATE,45,51
+    30,ARBOK,45,51
+    30,WEEZING,45,51
+    10,AMBIPOM,45,51
+    10,FARIGIRAF,45,51
+    10,WIGGLYTUFF,45,51
+    10,MILTANK,45,51
+    10,TAUROS,45,51
 #-------------------------------
 [083,1] # etapa 1
 Cave,5
@@ -591,13 +591,13 @@ Cave,5
 #-------------------------------
 [083,10] # posjuego
 Cave,5
-    40,RATICATE,50,56
-    30,MUK,50,56
-    30,WEEZING,50,56
-    10,CLODSIRE,50,56
-    10,BLISSEY,50,56
-    10,LICKILICKY,50,56
-    10,FURRET,50,56
+    40,RATICATE,45,51
+    30,MUK,45,51
+    30,WEEZING,45,51
+    10,CLODSIRE,45,51
+    10,BLISSEY,45,51
+    10,LICKILICKY,45,51
+    10,FURRET,45,51
 #-------------------------------
 [087,1] # etapa 1
 Cave,4
@@ -620,60 +620,70 @@ Cave,4
     10,GLAMEOW,8,9
     10,DODUO,8,9
 #-------------------------------
+[087,4] # etapa 4
+Cave,4
+    100,ZUBAT,8,9
+    40,GLIGAR,8,9
+    10,MUNCHLAX,8,9
+    10,GLAMEOW,8,9
+    10,DODUO,8,9
+    10,PORYGON,8,9
+#-------------------------------
 [087,10] # posjuego
 Cave,4
-    60,GOLBAT,50,56
-    35,GLISCOR,50,56
-    5,CROBAT,58,60
-    10,DODRIO,50,56
-    10,PURUGLY,50,56
-    10,KANGASKHAN,50,56
-    10,SNORLAX,50,56
+    60,GOLBAT,45,51
+    35,GLISCOR,45,51
+    5,CROBAT,53,55
+    10,DODRIO,45,51
+    10,PURUGLY,45,51
+    10,KANGASKHAN,45,51
+    10,SNORLAX,45,51
+    10,PORYGONZ,45,51
 #-------------------------------
 [089,1] # etapa 1
 Cave,8
-    30,MAGNEMITE,13,15
-    25,GEODUDE,14,16
-    25,PINECO,14,16
-    20,ONIX,14,16
-    10,MEOWTH_2,13,15
-    10,TYROGUE,13,16
+    30,MAGNEMITE,11,13
+    25,GEODUDE,12,14
+    25,PINECO,12,14
+    20,ONIX,12,14
+    10,MEOWTH_2,11,13
+    10,TYROGUE,11,14
 #-------------------------------
 [089,2] # etapa 2
 Cave,8
-    30,MAGNEMITE,13,15
-    25,GEODUDE,14,16
-    25,PINECO,14,16
-    20,ONIX,14,16
-    10,MEOWTH_2,13,15
-    10,TYROGUE,13,16
-    4,BELDUM,13,16
+    30,MAGNEMITE,11,13
+    25,GEODUDE,12,14
+    25,PINECO,12,14
+    20,ONIX,12,14
+    10,MEOWTH_2,11,13
+    10,TYROGUE,11,14
+    4,BELDUM,11,14
 #-------------------------------
 [089,3] # etapa 3
 Cave,8
-    30,MAGNEMITE,13,15
-    25,GEODUDE,14,16
-    25,PINECO,14,16
-    20,ONIX,14,16
-    10,MEOWTH_2,13,15
-    10,TYROGUE,13,16
-    4,BELDUM,13,16
-    20,BRONZOR,14,16
-    10,MANKEY,13,16
+    30,MAGNEMITE,11,13
+    25,GEODUDE,12,14
+    25,PINECO,12,14
+    20,ONIX,12,14
+    10,MEOWTH_2,11,13
+    10,TYROGUE,11,14
+    4,BELDUM,11,14
+    20,BRONZOR,12,14
+    10,MANKEY,11,14
 #-------------------------------
 [089,10] # posjuego
 Cave,8
-    20,MAGNEZONE,50,56
-    20,GOLEM,50,56
-    20,FORRETRESS,50,56
-    15,STEELIX,50,56
-    15,BRONZONG,50,56
-    10,PERRSERKER,50,56
-    4,METAGROSS,58,60
-    10,HERACROSS,50,56
-    10,ANNIHILAPE,50,56
-    10,SMEARGLE,50,56
-    10,HITMONLEE,50,56
+    20,MAGNEZONE,45,51
+    20,GOLEM,45,51
+    20,FORRETRESS,45,51
+    15,STEELIX,45,51
+    15,BRONZONG,45,51
+    10,PERRSERKER,45,51
+    4,METAGROSS,53,55
+    10,HERACROSS,45,51
+    10,ANNIHILAPE,45,51
+    10,SMEARGLE,45,51
+    10,HITMONLEE,45,51
 #-------------------------------
 [091,2] # etapa 2
 Land,21
@@ -715,24 +725,24 @@ Land,21
 #-------------------------------
 [091,10] # posjuego
 Land,21
-    20,URSARING,50,56
-    20,JYNX,50,56
-    20,WEAVILE,50,56
-    20,ABOMASNOW,50,56
-    15,AVALUGG,50,56
-    5,MAMOSWINE,58,60
-    8,UNOWN,50,56
-    10,SUDOWOODO,50,56
-    10,NIDOKING,50,56
-    10,SHUCKLE,50,56
+    20,URSARING,45,51
+    20,JYNX,45,51
+    20,WEAVILE,45,51
+    20,ABOMASNOW,45,51
+    15,AVALUGG,45,51
+    5,MAMOSWINE,53,55
+    8,UNOWN,45,51
+    10,SUDOWOODO,45,51
+    10,NIDOKING,45,51
+    10,SHUCKLE,45,51
 #-------------------------------
 [095,10] # posjuego
 Cave,8
-    25,MAGNEZONE,50,56
-    20,ELECTIVIRE,50,56
-    20,RAICHU,50,56
-    20,LUXRAY,50,56
-    15,ELECTRODE,50,56
+    25,MAGNEZONE,45,51
+    20,ELECTIVIRE,45,51
+    20,RAICHU,45,51
+    20,LUXRAY,45,51
+    15,ELECTRODE,45,51
 #-------------------------------
 [098,5] # etapa 5
 Cave,6
@@ -758,14 +768,14 @@ Cave,6
 #-------------------------------
 [098,10] # posjuego
 Cave,6
-    25,MIGHTYENA,50,56
-    20,STEELIX,50,56
-    20,GLISCOR,50,56
-    15,LYCANROC,50,56
-    15,DUDUNSPARCE,50,56
-    5,CROBAT,58,60
-    4,GARCHOMP,58,60
-    10,KINGAMBIT,50,56
+    25,MIGHTYENA,45,51
+    20,STEELIX,45,51
+    20,GLISCOR,45,51
+    15,LYCANROC,45,51
+    15,DUDUNSPARCE,45,51
+    5,CROBAT,53,55
+    4,GARCHOMP,53,55
+    10,KINGAMBIT,45,51
 #-------------------------------
 [106,7] # etapa 7
 Cave,8
@@ -802,15 +812,15 @@ Cave,8
 #-------------------------------
 [106,10] # posjuego
 Cave,8
-    25,MAGNEZONE,50,56
-    25,ELECTRODE,50,56
-    20,ELECTIVIRE,50,56
-    25,RAICHU,50,56
-    5,AMPHAROS,58,60
-    10,SIRFETCHD,50,56
-    10,MACHAMP,50,56
-    10,LUCARIO,50,56
-    10,SNEASLER,50,56
+    25,MAGNEZONE,45,51
+    25,ELECTRODE,45,51
+    20,ELECTIVIRE,45,51
+    25,RAICHU,45,51
+    5,AMPHAROS,53,55
+    10,SIRFETCHD,45,51
+    10,MACHAMP,45,51
+    10,LUCARIO,45,51
+    10,SNEASLER,45,51
 #-------------------------------
 [108,7] # etapa 7
 Cave,8
@@ -847,15 +857,15 @@ Cave,8
 #-------------------------------
 [108,10] # posjuego
 Cave,8
-    25,CROBAT,50,56
-    25,WEAVILE,50,56
-    25,HONCHKROW,50,56
-    20,MISMAGIUS,50,56
-    5,HOUNDOOM,58,60
-    10,GENGAR,50,56
-    10,MALAMAR,50,56
-    10,OVERQWIL,50,56
-    10,LIEPARD,50,56
+    25,CROBAT,45,51
+    25,WEAVILE,45,51
+    25,HONCHKROW,45,51
+    20,MISMAGIUS,45,51
+    5,HOUNDOOM,53,55
+    10,GENGAR,45,51
+    10,MALAMAR,45,51
+    10,OVERQWIL,45,51
+    10,LIEPARD,45,51
 #-------------------------------
 [109,7] # etapa 7
 Cave,8
@@ -892,15 +902,15 @@ Cave,8
 #-------------------------------
 [109,10] # posjuego
 Cave,8
-    25,CROBAT,50,56
-    25,WEAVILE,50,56
-    25,HONCHKROW,50,56
-    20,MISMAGIUS,50,56
-    5,HOUNDOOM,58,60
-    10,GENGAR,50,56
-    10,MALAMAR,50,56
-    10,OVERQWIL,50,56
-    10,LIEPARD,50,56
+    25,CROBAT,45,51
+    25,WEAVILE,45,51
+    25,HONCHKROW,45,51
+    20,MISMAGIUS,45,51
+    5,HOUNDOOM,53,55
+    10,GENGAR,45,51
+    10,MALAMAR,45,51
+    10,OVERQWIL,45,51
+    10,LIEPARD,45,51
 #-------------------------------
 [110,7] # etapa 7
 Land,21
@@ -931,13 +941,13 @@ Land,21
 #-------------------------------
 [110,10] # posjuego
 Land,21
-    20,AVALUGG,50,56
-    20,MAMOSWINE,50,56
-    15,NINETALES,50,56
-    15,WYRDEER,50,56
-    15,JYNX,50,56
-    15,SANDSLASH,50,56
-    10,MRRIME,50,56
+    20,AVALUGG,45,51
+    20,MAMOSWINE,45,51
+    15,NINETALES,45,51
+    15,WYRDEER,45,51
+    15,JYNX,45,51
+    15,SANDSLASH,45,51
+    10,MRRIME,45,51
 #-------------------------------
 [115,8] # etapa 8
 Cave,8
@@ -952,12 +962,12 @@ Cave,8
 #-------------------------------
 [115,10] # posjuego
 Cave,8
-    25,RAPIDASH,50,56
-    25,HOUNDOOM,50,56
-    25,MAGMORTAR,50,56
-    25,CHANDELURE,50,56
-    10,ARMAROUGE,50,56
-    10,TYPHLOSION,50,56
+    25,RAPIDASH,45,51
+    25,HOUNDOOM,45,51
+    25,MAGMORTAR,45,51
+    25,CHANDELURE,45,51
+    10,ARMAROUGE,45,51
+    10,TYPHLOSION,45,51
 #-------------------------------
 [118,8] # etapa 8
 Cave,10
@@ -978,11 +988,11 @@ Cave,10
 #-------------------------------
 [118,10] # posjuego
 Cave,10
-    50,HONCHKROW,50,56
-    50,CORVIKNIGHT,50,56
-    10,CHARIZARD,50,56
-    10,XATU,50,56
-    10,FEAROW,50,56
+    50,HONCHKROW,45,51
+    50,CORVIKNIGHT,45,51
+    10,CHARIZARD,45,51
+    10,XATU,45,51
+    10,FEAROW,45,51
 #-------------------------------
 [120,8] # etapa 8
 Cave,10
@@ -1003,11 +1013,11 @@ Cave,10
 #-------------------------------
 [120,10] # posjuego
 Cave,10
-    50,HONCHKROW,50,56
-    50,CORVIKNIGHT,50,56
-    10,CHARIZARD,50,56
-    10,XATU,50,56
-    10,FEAROW,50,56
+    50,HONCHKROW,45,51
+    50,CORVIKNIGHT,45,51
+    10,CHARIZARD,45,51
+    10,XATU,45,51
+    10,FEAROW,45,51
 #-------------------------------
 [123,9] # etapa 9
 Cave,8
@@ -1019,11 +1029,11 @@ Cave,8
 #-------------------------------
 [123,10] # posjuego
 Cave,8
-    100,DITTO,50,56
-    10,ALAKAZAM,50,56
-    10,HYPNO,50,56
-    10,HATTERENE,50,56
-    10,WOBBUFFET,50,56
+    100,DITTO,45,51
+    10,ALAKAZAM,45,51
+    10,HYPNO,45,51
+    10,HATTERENE,45,51
+    10,WOBBUFFET,45,51
 #-------------------------------
 [124,9] # etapa 9
 Cave,8
@@ -1043,18 +1053,18 @@ Cave,8
 #-------------------------------
 [124,10] # posjuego
 Cave,8
-    25,MUK,50,56
-    20,WEEZING,50,56
-    15,TENTACRUEL,50,56
-    15,ARBOK,50,56
-    15,QWILFISH,50,56
-    10,CROBAT,50,56
-    10,CURSOLA,50,56
-    10,VICTREEBEL,50,56
-    10,NIDOQUEEN,50,56
-    10,VILEPLUME,50,56
-    10,ARIADOS,50,56
-    10,BEEDRILL,50,56
+    25,MUK,45,51
+    20,WEEZING,45,51
+    15,TENTACRUEL,45,51
+    15,ARBOK,45,51
+    15,QWILFISH,45,51
+    10,CROBAT,45,51
+    10,CURSOLA,45,51
+    10,VICTREEBEL,45,51
+    10,NIDOQUEEN,45,51
+    10,VILEPLUME,45,51
+    10,ARIADOS,45,51
+    10,BEEDRILL,45,51
 #-------------------------------
 [126,9] # etapa 9
 Cave,8
@@ -1071,16 +1081,16 @@ Cave,8
 #-------------------------------
 [126,10] # posjuego
 Cave,8
-    25,MUK,50,56
-    20,WEEZING,50,56
-    15,TENTACRUEL,50,56
-    15,ARBOK,50,56
-    15,QWILFISH,50,56
-    10,CROBAT,50,56
-    10,VENUSAUR,50,56
-    10,AEGISLASH,50,56
-    10,SCIZOR,50,56
-    10,VENOMOTH,50,56
+    25,MUK,45,51
+    20,WEEZING,45,51
+    15,TENTACRUEL,45,51
+    15,ARBOK,45,51
+    15,QWILFISH,45,51
+    10,CROBAT,45,51
+    10,VENUSAUR,45,51
+    10,AEGISLASH,45,51
+    10,SCIZOR,45,51
+    10,VENOMOTH,45,51
 #-------------------------------
 [137,10] # posjuego
 Land,21
@@ -1183,16 +1193,16 @@ Cave,8
 #-------------------------------
 [101,10] # posjuego
 Cave,5
-    25,SKARMORY,50,56
-    25,STARAPTOR,50,56
-    20,NOCTOWL,50,56
-    20,FORRETRESS,50,56
-    10,MAGNEZONE,50,56
+    25,SKARMORY,45,51
+    25,STARAPTOR,45,51
+    20,NOCTOWL,45,51
+    20,FORRETRESS,45,51
+    10,MAGNEZONE,45,51
 #-------------------------------
 [102,10] # posjuego
 Cave,5
-    25,SKARMORY,50,56
-    25,STARAPTOR,50,56
-    20,NOCTOWL,50,56
-    20,FORRETRESS,50,56
-    10,MAGNEZONE,50,56
+    25,SKARMORY,45,51
+    25,STARAPTOR,45,51
+    20,NOCTOWL,45,51
+    20,FORRETRESS,45,51
+    10,MAGNEZONE,45,51

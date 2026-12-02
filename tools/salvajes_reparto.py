@@ -25,7 +25,7 @@ NAMES = {76: "Muelle", 77: "Helipuerto", 82: "Conducto alto", 83: "Conducto inun
          98: "Cueva", 106: "Torre B, escaleras", 108: "Torre B, planta baja y pasillo", 110: "Campo nevado", 115: "Alto horno",
          118: "Montacargas", 123: "Laboratorio secreto", 124: "Pasaje subterráneo", 126: "Base de REX"}
 ARRIVAL = {76: 0, 77: 0, 82: 0, 83: 0, 87: 0, 89: 0, 91: 1, 98: 4, 106: 6, 108: 6, 110: 6, 115: 7, 118: 7, 123: 8, 124: 8, 126: 8}
-LEVELS = {76: (2, 3), 77: (5, 6), 82: (6, 8), 83: (6, 8), 87: (8, 9), 89: (13, 16), 91: (14, 16), 98: (22, 25), 106: (29, 31),
+LEVELS = {76: (2, 3), 77: (5, 6), 82: (6, 8), 83: (6, 8), 87: (8, 9), 89: (11, 14), 91: (14, 16), 98: (22, 25), 106: (29, 31),
           108: (31, 33), 110: (33, 35), 115: (35, 37), 118: (36, 38), 123: (38, 41), 124: (39, 41), 126: (40, 42)}
 STARTERS = {"BULBASAUR", "CHARMANDER", "SQUIRTLE", "CHIKORITA", "CYNDAQUIL", "TOTODILE", "TREECKO", "TORCHIC", "MUDKIP", "TURTWIG", "CHIMCHAR",
             "PIPLUP", "SNIVY", "TEPIG", "OSHAWOTT", "CHESPIN", "FENNEKIN", "FROAKIE", "ROWLET", "LITTEN", "POPPLIO", "GROOKEY", "SCORBUNNY",
