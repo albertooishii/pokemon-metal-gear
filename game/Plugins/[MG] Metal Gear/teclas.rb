@@ -21,6 +21,7 @@ module MGKeys
   # A, B, X e Y del teclado, y aqui se leen como los botones del mando (el Input de abajo); lo que esas teclas hacen de serie (la X cancela,
   # la A pasa pagina arriba), fuera
   def joiplay? = RUBY_PLATFORM.include?("android")
+  def web? = RUBY_PLATFORM.include?("wasm")          # mkxp-z en el navegador (RetroArch web)
   TOUCH = { Input::USE => :A, Input::BACK => :B, Input::ACTION => :X, Input::SPECIAL => :Y }
   TOUCH_OFF = { Input::BACK => :X, Input::JUMPUP => :A }
   def pad? = joiplay? || (Input::Controller.connected? rescue false)
@@ -114,5 +115,18 @@ module GameData
   class Item
     alias __mg_keys_description description unless method_defined?(:__mg_keys_description) || private_method_defined?(:__mg_keys_description)
     def description = MGKeys.text(__mg_keys_description)
+  end
+end
+
+# En el navegador no llega el teclado para escribir: los motes y nombres, con la rejilla de letras (el modo cursor)
+alias __mg_pbEnterText pbEnterText unless defined?(__mg_pbEnterText)
+def pbEnterText(*args)
+  return __mg_pbEnterText(*args) if !MGKeys.web? || !$PokemonSystem
+  old = $PokemonSystem.textinput
+  $PokemonSystem.textinput = 0
+  begin
+    __mg_pbEnterText(*args)
+  ensure
+    $PokemonSystem.textinput = old
   end
 end
