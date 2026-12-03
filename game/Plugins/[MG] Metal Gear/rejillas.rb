@@ -30,7 +30,7 @@ module MGGrate
     @bg.bitmap = @anim ? @anim[0] : RPG::Cache.picture("grate_#{view}")
     @bars = Sprite.new(@vp); @bars.bitmap = RPG::Cache.picture("grate_bars"); @bars.z = 50
     @actors = []; @last = nil; @clock = 0; @bars_off = false
-    @actors << actor(*PATROLS[view][0][0, 2], 2, PATROLS[view]) if PATROLS[view]
+    @actors << actor(*PATROLS[view][0][0, 2], 2, PATROLS[view]) if PATROLS[view] && !$game_switches[264]   # (en el posjuego, la base vacia)
     yield if block_given?                                                         # (los de la escena, ya puestos: aparecen con la vista)
     fade(0, 255)
   end

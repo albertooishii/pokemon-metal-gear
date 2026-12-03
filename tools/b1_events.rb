@@ -61,14 +61,14 @@ def b1_events
   ev[51] = trash_can(51, *B1P["bins"][2], ":SPELLTAG")              # la del lavabo, con el Hechizo (docs/objetos.md)
   # el Jefe DARPA, sentado en su catre (es la senal del radar: "Objetivo"); tras el ataque, su cuerpo en el suelo
   ev[JEFE] = event(JEFE, "Objetivo Jefe DARPA", 13, 5, [page(graphic: "anderson", dir: 2), page(switch: SW_JEFE_MUERTO)])   # de pie (se sienta en la escena)
-  ev[CUERPO] = event(CUERPO, "Jefe DARPA", 13, 5, [page, page(graphic: "anderson_down", dir: 2, switch: SW_JEFE_MUERTO, through: true,   # (al examinarlo,
+  ev[CUERPO] = event(CUERPO, "Jefe DARPA", 13, 5, [page, page(graphic: "anderson_down", dir: 2, switch: SW_JEFE_MUERTO, through: false,   # (al examinarlo,
                                                      list: cmds { whisper "Snake", "Mmm... muerto. Un ataque al corazón o algo parecido..." }),   #   Snake, para si)
                                                      page(switch: SW_CUERPO_FUERA)])
   ev[25] = jefe_escena
   ev[RAVEN_FLASH] = raven_flash
   ev[RAVEN_ACTOR] = event(RAVEN_ACTOR, "Raven", 0, 0, [page])           # (sin atravesar: entra por la puerta de la celda)
   fuga_events(ev)
-  ev[28] = event(28, "Meryl", MERYL_X, 5, [page(graphic: "meryl_situp", dir: 2, through: true, step_anime: true, speed: 2), page(switch: SW_MUJER)])   # en su catre, haciendo abdominales (flashback.rb: en ropa interior en el easter egg)
+  ev[28] = event(28, "Meryl", MERYL_X, 5, [page(graphic: "meryl_situp", dir: 2, through: true, step_anime: true, speed: 2, on_top: true), page(switch: SW_MUJER)])   # (por encima del catre: su casilla de los pies tapa a quien se mete debajo)   # en su catre, haciendo abdominales (flashback.rb: en ropa interior en el easter egg)
   # el guardia del bloque de celdas (MGS1: Johnny, el resfriado del lavabo): de guardia, quieto delante de las celdas y sin combate
   # (Guard: sale en el radar con su cono; sin lista, no hay combate)
   ev[27] = event(27, "Guard(4)", 19, 11, [page(graphic: "trainer_GENOMESOLDIER", dir: 4, trigger: 2), page(switch: SW_MUJER, through: true)])   # (de interior: variantes.rb; la mujer le deja sin uniforme: en el suelo)
@@ -216,15 +216,17 @@ def jefe_escena
       script "MGDetour.go(#{GUARDIA}, #{CELL_A_DOOR[0]}, #{CELL_A_DOOR[1] + 1}, 8)"   # el guardia deja su puesto y viene a la puerta
       script "$game_screen.start_shake(4, 9, 12)"; se "Door exit"     # toca
       say "Soldado: ¡Eh! ¡Cállate de una vez!"
-      # se esconden: Snake en la esquina de la derecha de la puerta, detras de la pared; el Jefe, justo detras de la puerta
+      # se esconden: Snake se agacha y se mete gateando bajo el catre del Jefe (el autor); el Jefe, justo detras de la puerta
       script "$game_map.events[#{JEFE}].instance_variable_set(:@character_name, 'anderson')"   # se levanta
-      move_nowait JEFE, [:through_on, :right, :down, :down, :right, :right, :down, :right, :down, :through_off, :turn_down]   # justo detras de la puerta
-      move -1, [:right, :right, :down, :down, :down, :turn_down]   # a la esquina de abajo (de frente: de lado asoma la bandana por encima del muro)
+      move_nowait JEFE, [:through_on, :right, :down, :down, :right, :right, :down, :right, :through_off, :turn_down]   # justo detras de la puerta (no en su hueco: la hoja le tapa entero)
+      move -1, [[:wait, 8], :left, :left]                              # (detras del Jefe, que ya ha dejado el catre)
+      script "p = $game_player; p.mg_set_crouch(true); MGScene.path_to(p, 12, 5, speed: 2); p.turn_up"   # bajo el catre, la cabeza bajo la almohada
       wait_moves
       wait 40
       script "MGDetour.back(#{GUARDIA})"                               # vuelve a su puesto
-      move_nowait JEFE, [:through_on, :up, :left, :up, :left, :left, :up, :up, :left, :through_off, :turn_down]   # cada uno a su sitio
-      move -1, [:up, :up, :up, :left, :left, :turn_left]
+      script "MGScene.path_to($game_player, 13, 5, speed: 2)"          # sale gateando
+      move_nowait JEFE, [:through_on, :left, :up, :left, :left, :up, :up, :left, :through_off, :turn_down]   # cada uno a su sitio
+      move -1, [:right, :right, :turn_left]                            # (de pie otra vez)
       wait_moves
       script "$game_map.events[#{JEFE}].instance_variable_set(:@character_name, 'anderson_sit')"   # se vuelve a sentar
       say "Snake: Uff... Creía que todas las cabezas nucleares tenían un código de seguridad que había que marcar..."
