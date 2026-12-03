@@ -98,7 +98,7 @@ module MGCamera
     return if (@cool || 0) > System.uptime
     cameras.each do |c|
       next if (sw = c.mg_camera_alarm) && $game_switches[sw]                      # (la de la alarma, ya dada)
-      next if MGLevel.map? && c.mg_camera_upper? != MGLevel.upper?($game_player)   # (otro piso)
+      next if MGLevel.map? && !c.mg_camera_tag?("ambos") && c.mg_camera_upper? != MGLevel.upper?($game_player)   # (otro piso)
       next if c.mg_camera_tag?("torreta") && !MGPokeRun.active?                    # (las torretas del pasillo electrificado: solo vigilan el
       next if !cells(c).include?([$game_player.x, $game_player.y])                #   recorrido del Pokemon; si lo ven, vuelve con Snake)
       next MGPokeRun.caught if c.mg_camera_tag?("torreta")
@@ -120,7 +120,7 @@ class Game_Event
   def mg_camera_range = (@event.name[/\ACamara\((\d+)\)/i] ? $~[1].to_i : nil)
   def mg_camera_tag?(t) = !!@page&.list&.any? { |c| c.code == 108 && c.parameters[0] == t }
   def mg_camera_off? = mg_camera_tag?("apagada") || $game_switches[264]   # (en el posjuego, con la base vacia, todas apagadas: el autor)
-  def mg_camera_upper? = mg_camera_tag?("arriba")
+  def mg_camera_upper? = mg_camera_tag?("arriba") || mg_camera_tag?("ambos")   # (ambos: mira desde lo alto y ve los dos pisos; la del Hangar)
   def mg_camera_side = mg_camera_tag?("oeste") ? -1 : mg_camera_tag?("este") ? 1 : nil   # (en un muro lateral: hacia donde mira)
   def mg_camera_alarm                                                # (la que da la alarma: su interruptor)
     c = @page&.list&.find { |cm| cm.code == 108 && cm.parameters[0].to_s.start_with?("alarma ") }

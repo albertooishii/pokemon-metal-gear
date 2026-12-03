@@ -140,7 +140,7 @@ def hangar_events
   x, y = HP["duct_exit_wall"]
   ev[9] = event(9, "Conducto", x, y, [page(list: cmds { if_script("MGAction.duct_enter?") { transfer(*LOW_DUCT) } })])
   # camaras (como las del Helipuerto)
-  HP["cameras"].each_with_index { |(cx, cy), i| ev[10 + i] = camera(10 + i, cx, cy, 7) }
+  HP["cameras"].each_with_index { |(cx, cy), i| ev[10 + i] = camera(10 + i, cx, cy, 7, upper: :both) }   # (sobre las escaleras: desde lo alto, los dos pisos)
   # objetos (MGS1): racion y chaff en la pasarela norte, Poke Balls (la municion) junto al ascensor
   # objetos como en MGS1: el chaff en la pasarela norte y la municion (Poke Balls) abajo, junto a la escalera oeste
   # (la racion de esta zona es la del conducto de arriba)

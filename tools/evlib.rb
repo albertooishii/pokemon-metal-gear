@@ -184,7 +184,7 @@ end
 def camera(id, x, y, range, on_switch: nil, off_switch: nil, upper: false, side: nil, turret: false, alarm: nil, only: nil, offset: nil)   # (offset: [dx, dy] px)   # (upper: en la pasarela de un mapa con 2F, vigila ese
   gfx = side ? "camera_#{side}" : "camera"                     # (en un muro lateral, girada: camera_side.py)
   live = page(graphic: gfx, dir: 2, step_anime: true, through: true, dir_fix: true, switch: on_switch,   #   piso; side: "oeste"
-              list: cmds { comment "arriba" if upper; comment side if side; comment "torreta" if turret; comment "alarma #{alarm}" if alarm; comment "solo #{only}" if only })   #   o "este", en un muro lateral; turret: torreta, solo ve al Pokemon del recorrido, electrico.rb;
+              list: cmds { comment(upper == :both ? "ambos" : "arriba") if upper; comment side if side; comment "torreta" if turret; comment "alarma #{alarm}" if alarm; comment "solo #{only}" if only })   #   o "este", en un muro lateral; turret: torreta, solo ve al Pokemon del recorrido, electrico.rb;
   #                                                                 alarm: al verle, enciende ese interruptor y la alerta se queda (MGAlert.hold!: la de la Torre A);
   #                                                                 only: "derecha" o "izquierda", barre solo hacia ese lado
   off = ->(sw) { page(graphic: gfx, dir: side ? 4 : 2, through: true, dir_fix: true, switch: sw, list: cmds { comment "apagada" }) }

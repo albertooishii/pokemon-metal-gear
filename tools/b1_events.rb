@@ -218,14 +218,16 @@ def jefe_escena
       say "Soldado: ¡Eh! ¡Cállate de una vez!"
       # se esconden: Snake se agacha y se mete gateando bajo el catre del Jefe (el autor); el Jefe, justo detras de la puerta
       script "$game_map.events[#{JEFE}].instance_variable_set(:@character_name, 'anderson')"   # se levanta
-      move_nowait JEFE, [:through_on, :right, :down, :down, :right, :right, :down, :right, :through_off, :turn_down]   # justo detras de la puerta (no en su hueco: la hoja le tapa entero)
+      move_nowait JEFE, [:through_on, :right, :down, :down, :right, :right, :down, :right, :down, :through_off, :turn_down]   # justo detras de la puerta: la hoja le tapa y se le ven los ojos por la mirilla
       move -1, [[:wait, 8], :left, :left]                              # (detras del Jefe, que ya ha dejado el catre)
       script "p = $game_player; p.mg_set_crouch(true); MGScene.path_to(p, 12, 5, speed: 2); p.turn_up"   # bajo el catre, la cabeza bajo la almohada
       wait_moves
+      script "e = $game_map.events[#{JEFE}]; e.x_offset = 2; e.y_offset = 2"   # (los ojos, a la altura de los de Otacon en la mirilla, y entero tras la hoja, 4 px mas ancha que la casilla)
       wait 40
       script "MGDetour.back(#{GUARDIA})"                               # vuelve a su puesto
+      script "e = $game_map.events[#{JEFE}]; e.x_offset = 0; e.y_offset = 0"
       script "MGScene.path_to($game_player, 13, 5, speed: 2)"          # sale gateando
-      move_nowait JEFE, [:through_on, :left, :up, :left, :left, :up, :up, :left, :through_off, :turn_down]   # cada uno a su sitio
+      move_nowait JEFE, [:through_on, :up, :left, :up, :left, :left, :up, :up, :left, :through_off, :turn_down]   # cada uno a su sitio
       move -1, [:right, :right, :turn_left]                            # (de pie otra vez)
       wait_moves
       script "$game_map.events[#{JEFE}].instance_variable_set(:@character_name, 'anderson_sit')"   # se vuelve a sentar

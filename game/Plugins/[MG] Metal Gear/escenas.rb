@@ -17,7 +17,7 @@ class Game_Event
   def screen_z(height = 0)
     z = __mg_platform_screen_z(height)
     return z - 1 if @event.name == "Plataforma"
-    return z + 1 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla)
+    return z + 3 if @event.name == "Puerta de celda"                         # la hoja tapa a quien esta detras (se le ve por la mirilla; tambien al Jefe, con su +2)
     return z + 1 if @event.name == "Respaldo"                                # el respaldo de una silla tapa a quien se sienta en ella
     return z + 3 if @mg_front                                               # por delante de quien esta tumbado a su lado (Raven, junto al Jefe DARPA:
     #                                                                         solo mientras, MGScene.front; si no, andando se le veia sobre los muros)
