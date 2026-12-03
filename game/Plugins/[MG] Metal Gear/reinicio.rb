@@ -3,6 +3,8 @@
 # (la intro, el radar, el codec...) conservan sus variables, con sprites ya liberados ("disposed sprite"). Al reiniciar se
 # vacian, como en un arranque limpio; sus valores iniciales los vuelven a poner los propios modulos al releer los plugins.
 #===============================================================================
+# (en la version web de mkxp-z no hay __reset__ ni F12: alli no hace falta)
+if Graphics.respond_to?(:__reset__)
 class << Graphics
   alias __mg_reset __reset__ unless method_defined?(:__mg_reset)
   def __reset__(*args)
@@ -14,4 +16,5 @@ class << Graphics
     end
     ret
   end
+end
 end
