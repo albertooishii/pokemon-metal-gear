@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 mkdir -p dist
 rm -f dist/PokemonMetalGear.zip
-(cd game && zip -qr9 ../dist/PokemonMetalGear.zip x64-msvcrt-ruby310.dll zlib1.dll LICENSE.mkxp-z.txt Game.ini Game.rxproj mkxp.json soundfont.sf2 \
+(cd game && zip -qr9 ../dist/PokemonMetalGear.zip x64-msvcrt-ruby310.dll zlib1.dll LICENSE.mkxp-z.txt Game.ini Game.rxproj mkxp.json gamepad.json soundfont.sf2 \
   Data Graphics Audio Fonts Plugins scripts stdlib -x "*.log")
 zip -q9 dist/PokemonMetalGear.zip LICENSE.txt CREDITOS.md
 # los ejecutables, con el nombre del juego (aqui se quedan como estan: compilar.sh y las pruebas los llaman asi)

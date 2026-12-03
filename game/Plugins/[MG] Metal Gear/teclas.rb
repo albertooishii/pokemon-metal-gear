@@ -16,7 +16,10 @@ module MGKeys
   KEYS = { "A" => ["C", "A"], "B" => ["X", "B"], "Select" => ["D", "Y"], "menu" => ["Z", "X"] }   # [teclado, mando]
   module_function
 
-  def pad? = (Input::Controller.connected? rescue false)
+  # en el movil (JoiPlay, su Ruby es de Android) los botones tactiles van rotulados como los de un mando: A, B, X e Y (game/gamepad.json, la
+  # disposicion que lee JoiPlay de la carpeta del juego: ENTER, ESCAPE, Z y D)
+  def joiplay? = RUBY_PLATFORM.include?("android")
+  def pad? = joiplay? || (Input::Controller.connected? rescue false)
   def name(k) = KEYS[k][pad? ? 1 : 0]
   def with_article(k) = pad? ? "el botón #{name(k)}" : "la tecla #{name(k)}"
   def label(k) = pad? ? "Botón #{name(k)}" : "Tecla #{name(k)}"

@@ -1,0 +1,74 @@
+{
+    "buttons": [
+        {
+            "id": "89434203-41f7-509e-974a-574d6d4c5c21",
+            "centerX": 0.935,
+            "centerY": 0.76,
+            "width": 0.052,
+            "height": 0.12,
+            "color": -12303292,
+            "alpha": 180,
+            "keyCode": 66,
+            "label": "A",
+            "shape": "CIRCLE",
+            "cornerRadius": 0.037,
+            "isUndeletable": false,
+            "isUnmovable": false
+        },
+        {
+            "id": "42f5261e-5e19-59e1-96b8-3b1fd02947b8",
+            "centerX": 0.88,
+            "centerY": 0.88,
+            "width": 0.052,
+            "height": 0.12,
+            "color": -12303292,
+            "alpha": 180,
+            "keyCode": 111,
+            "label": "B",
+            "shape": "CIRCLE",
+            "cornerRadius": 0.037,
+            "isUndeletable": false,
+            "isUnmovable": false
+        },
+        {
+            "id": "7c797667-401a-53af-b391-8c7be3408368",
+            "centerX": 0.88,
+            "centerY": 0.64,
+            "width": 0.052,
+            "height": 0.12,
+            "color": -12303292,
+            "alpha": 180,
+            "keyCode": 54,
+            "label": "X",
+            "shape": "CIRCLE",
+            "cornerRadius": 0.037,
+            "isUndeletable": false,
+            "isUnmovable": false
+        },
+        {
+            "id": "e09273bb-c2af-599e-8df6-0573110d4e19",
+            "centerX": 0.825,
+            "centerY": 0.76,
+            "width": 0.052,
+            "height": 0.12,
+            "color": -12303292,
+            "alpha": 180,
+            "keyCode": 32,
+            "label": "Y",
+            "shape": "CIRCLE",
+            "cornerRadius": 0.037,
+            "isUndeletable": false,
+            "isUnmovable": false
+        }
+    ],
+    "joystick": {
+        "centerX": 0.1,
+        "centerY": 0.792,
+        "outerCircleRadius": 0.172,
+        "knobRadius": 0.05,
+        "alpha": 180,
+        "color": -12303292,
+        "dPadMode": true
+    },
+    "orientation": 6
+}
