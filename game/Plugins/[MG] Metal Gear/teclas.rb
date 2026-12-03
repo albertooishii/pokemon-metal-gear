@@ -16,9 +16,13 @@ module MGKeys
   KEYS = { "A" => ["C", "A"], "B" => ["X", "B"], "Select" => ["D", "Y"], "menu" => ["Z", "X"] }   # [teclado, mando]
   module_function
 
-  # en el movil (JoiPlay, su Ruby es de Android) los botones tactiles van rotulados como los de un mando: A, B, X e Y (game/gamepad.json, la
-  # disposicion que lee JoiPlay de la carpeta del juego: ENTER, ESCAPE, Z y D)
+  # en el movil (JoiPlay, su Ruby es de Android) los botones tactiles son los de un mando: A, B, X e Y (game/gamepad.json, la disposicion que
+  # lee JoiPlay de la carpeta del juego). JoiPlay rotula cada boton con la tecla que manda (no lee su "label"), asi que mandan las teclas
+  # A, B, X e Y del teclado, y aqui se leen como los botones del mando (el Input de abajo); lo que esas teclas hacen de serie (la X cancela,
+  # la A pasa pagina arriba), fuera
   def joiplay? = RUBY_PLATFORM.include?("android")
+  TOUCH = { Input::USE => :A, Input::BACK => :B, Input::ACTION => :X, Input::SPECIAL => :Y }
+  TOUCH_OFF = { Input::BACK => :X, Input::JUMPUP => :A }
   def pad? = joiplay? || (Input::Controller.connected? rescue false)
   def name(k) = KEYS[k][pad? ? 1 : 0]
   def with_article(k) = pad? ? "el botón #{name(k)}" : "la tecla #{name(k)}"
@@ -74,7 +78,7 @@ module MGKeys
 end
 
 # el Y del mando, usar el objeto equipado (Input::SPECIAL) en vez de pasar pagina arriba (Input::JUMPUP): mkxp-z lo da como JUMPUP y no deja
-# cambiar los botones de serie desde Ruby, asi que se cambia al preguntar por ellos
+# cambiar los botones de serie desde Ruby, asi que se cambia al preguntar por ellos (y lo mismo con los botones del movil, MGKeys::TOUCH)
 module Input
   class << self
     { trigger?: :triggerex?, repeat?: :repeatex?, press?: :pressex?, release?: :releaseex? }.each do |m, ex|
@@ -84,6 +88,10 @@ module Input
         y = (button == SPECIAL || button == JUMPUP) && (Controller.send(ex, :Y) rescue false)
         return true if y && button == SPECIAL
         return false if y
+        if MGKeys.joiplay?                                                 # (los botones del movil: MGKeys::TOUCH)
+          return true if (k = MGKeys::TOUCH[button]) && (send(ex, k) rescue false)
+          return false if (k = MGKeys::TOUCH_OFF[button]) && (pressex?(k) rescue false)
+        end
         send(orig, button)
       end
     end
