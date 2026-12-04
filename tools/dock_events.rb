@@ -108,7 +108,7 @@ def dock_events
   # 14: al volver del Helipuerto, Alfa (que se quedo en el muelle) aparece haciendo su ronda, no encima del montacargas
   ev[14] = event(14, "Alfa vuelve", 4, 0, [
     page(trigger: 4, switch: SW_ELEVATOR_GUARD, list: cmds {
-      script "a = $game_map.events[3]; (a.moveto(18, 18); a.instance_variable_set(:@move_route_index, 15)) if a && a.x == 16 && a.y == 5 && $game_player.y <= 7 && !$game_switches[#{SW_ELEVATOR_SCENE}]"   # en su ronda: la primera parada (tras 2 a la derecha y 13 abajo)
+      script "a = $game_map.events[3]; (a.moveto(18, 18); a.instance_variable_set(:@move_route_index, 20)) if a && a.x == 16 && a.y == 5 && $game_player.y <= 7 && !$game_switches[#{SW_ELEVATOR_SCENE}]"   # en su ronda: la primera parada (tras mirar a los lados al bajar, 2 a la derecha y 13 abajo)
       c(116)                                           # borrar evento hasta que se recargue el mapa
     })])
   # 27: el VOA posado en el fondo del agua honda, de donde sale Snake buceando
@@ -122,6 +122,9 @@ def dock_events
     ev[PIT_IDS[i]] = event(PIT_IDS[i], "Foso", x, y, [page(tile: 384 + t, through: true),             # plataforma abajo: se pisa
                                                        page(tile: 384 + t, switch: SW_ELEVATOR_UP)])     # arriba: no se pasa
   end
+  # 28-29: a los lados de la plataforma no se entra (se cruzaria el marco del foso): se sube por delante, por la franja amarilla.
+  # door_block (sin dibujo): para a Snake pero no tapa la vista de los guardias
+  [15, 17].each_with_index { |x, k| ev[28 + k] = event(28 + k, "Borde del foso", x, 5, [page(graphic: "door_block", dir: 2)]) }
   ev[PLATFORM] = event(PLATFORM, "Plataforma", 16, 5, [page(graphic: "lift_platform", dir: 2, through: true, dir_fix: true),
                                                      page(switch: SW_ELEVATOR_UP)])
   # 2: tras llamar al ascensor, tarda unos segundos en bajar (tiempo para esconderse) y lanza la cinematica
@@ -133,7 +136,7 @@ def dock_events
     }),
     page(self_sw: "A")])
   # 3-5: guardias
-  ev[3] = guard(3, 16, 5, "Alfa", 2, [:down] * 7 + [:right] * 2 + [:down] * 6 + look_after(:down) + [:right] * 11 + look_after(:right) + [:down] * 10 + look_after(:down) +
+  ev[3] = guard(3, 16, 5, "Alfa", 2, look_after(:down) + [:down] * 7 + [:right] * 2 + [:down] * 6 + look_after(:down) + [:right] * 11 + look_after(:right) + [:down] * 10 + look_after(:down) +
                               [:left] * 11 + look_after(:left) + [:up] * 16 + [:left] * 2 + [:up] * 7 + look_after(:up), switch: SW_ELEVATOR_GUARD)   # baja del montacargas, rodea los contenedores de la derecha y vuelve
   ev[4] = guard(4, 7, 11, "Bravo", 2, [:down] * 17 + look_after(:down) + [:right] * 10 + look_after(:right) + [:up] * 17 + look_after(:up) + [:left] * 10 + look_after(:left), switch: SW_DOCK_INTRO)   # rodea los contenedores de la izquierda
   ev[5] = guard(5, 6, 32, "Charlie", 6, [:right] * 24 + look_after(:right) + [:up] * 3 + [:left] * 11 + look_after(:left) + [:down] * 4 + [:left] * 13 + look_after(:left) + [:up])   # sobre el agua, con un bucle a la derecha (no baja a la cornisa de llegada)
@@ -164,7 +167,7 @@ def dock_events
   m, x, y, d = HELIPORT
   ev[9] = event(9, "Ascensor", 18, 4, [
     page(dir: 8, list: cmds {
-      if_script("MGAlert.lift_ok?('el montacargas')") {                # (ni en alerta ni en evasion)
+      if_script("MGAlert.lift_ok?('el ascensor')") {                # (ni en alerta ni en evasion)
       say "Es el panel de llamada del ascensor. ¿Llamarlo?"
       if_yes {
       se "Elevator moving"
@@ -175,10 +178,11 @@ def dock_events
     }),
     page(dir: 8, switch: SW_ELEVATOR_CALLED, list: cmds { say "El ascensor está bajando." }),
     page(dir: 8, switch: SW_ELEVATOR_GUARD, list: cmds {
-      if_script("MGAlert.lift_ok?('el montacargas')") {
+      if_script("MGAlert.lift_ok?('el ascensor')") {
       say "El ascensor está aquí. ¿Subir al helipuerto?"
       if_yes {
-      move -1, [:left, :left, :turn_down, [:wait, 6]]                  # al centro de la plataforma, de cara a camara
+      move -1, [:down, :left, :left, :up, :turn_down, [:wait, 6]]     # al centro de la plataforma, entrando por delante (la franja amarilla; por el
+      #                                                                   lado cruzaba el marco del foso), de cara a camara
       script "pbBGMFade(1.0); MGLift.rise(#{PLATFORM}, 16)"            # sube con ella hasta perderse por arriba
       script "MGLift.ride(!$game_switches[#{SW_LIFT_TITLE}]); $game_switches[#{SW_LIFT_TITLE}] = true"
       transfer m, x, y, d
