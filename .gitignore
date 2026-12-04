@@ -29,3 +29,8 @@ game/Fotos/
 # Documentacion interna y reglas del agente (solo local)
 docs/
 AGENTS.md
+
+# Claves de API (nunca al repositorio)
+tools/gemini/api_key.txt
+*api_key*
+.env
