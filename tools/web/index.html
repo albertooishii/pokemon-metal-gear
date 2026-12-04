@@ -5,7 +5,10 @@
     <link rel="icon" type="image/png" href="./icono-192.png" />
     <link rel="apple-touch-icon" href="./icono-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="apple-mobile-web-app-title" content="Metal Gear" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="theme-color" content="#000000" />
@@ -98,6 +101,8 @@
     <div
       id="spinner-target"
       style="
+        z-index: 15;
+        pointer-events: none;
         position: fixed;
         left: 0;
         top: 0;
@@ -169,9 +174,29 @@
         Descarga el juego (<span id="install-size"></span> MB) y lo deja en el
         dispositivo
       </div>
-      <div id="install-ios" style="display: none; font-size: 13px; opacity: 0.7">
+      <div
+        id="install-ios"
+        style="display: none; font-size: 13px; opacity: 0.7"
+      >
         En iPhone/iPad: pulsa Compartir → «Añadir a pantalla de inicio»
       </div>
+    </div>
+    <div
+      id="loading"
+      style="
+        display: none;
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: calc(50% + 50px);
+        z-index: 20;
+        justify-content: center;
+        font-size: 18px;
+        opacity: 0.8;
+        pointer-events: none;
+      "
+    >
+      Cargando…
     </div>
     <canvas
       id="nostalgist-canvas"

@@ -127,6 +127,19 @@ end
 # solo se leen por su numero (el de SDL), no por su nombre (:RETURN...): aqui se traducen los nombres y se arma el texto con las teclas
 # pulsadas (letras, numeros, espacio, mayusculas, la ñ y la tilde de un teclado espanol), para escribir motes y nombres con el teclado
 if MGKeys.web?
+  # la pagina dice "Cargando..." hasta que el juego pinta su primera imagen: entonces se lo dice por la consola (tools/web)
+  module Graphics
+    class << self
+      alias __mg_web_update update unless method_defined?(:__mg_web_update)
+      def update(*args)
+        __mg_web_update(*args)
+        return if @mg_listo
+        @mg_listo = true
+        puts "[MG] listo"
+      end
+    end
+  end
+
   module Input
     SDL_KEYS = { RETURN: 40, ESCAPE: 41, BACKSPACE: 42, TAB: 43, SPACE: 44, HOME: 74, DELETE: 76, END: 77,
                  RIGHT: 79, LEFT: 80, DOWN: 81, UP: 82, LSHIFT: 225, RSHIFT: 229 }

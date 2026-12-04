@@ -730,4 +730,30 @@ if (touch && gamepadTarget !== null) {
   }
 }
 
+// "Cargando..." desde que se pulsa hasta que el juego pinta su primera imagen: entonces escribe "[MG] listo" (teclas.rb), que llega
+// aqui por la consola, como todo lo que escribe el motor
+const loading = document.getElementById("loading")!;
+loading.style.display = "flex";
+if (spinnerTarget !== null) {
+  spinner.spin(spinnerTarget);
+}
+const consoleLog = console.log;
+const consoleError = console.error;
+const loaded = () => {
+  loading.style.display = "none";
+  spinner.stop();
+  console.log = consoleLog;
+  console.error = consoleError;
+};
+const watch =
+  (orig: typeof console.log) =>
+  (...args: unknown[]) => {
+    orig(...args);
+    if (args.some((a) => String(a).includes("[MG] listo"))) loaded();
+  };
+console.log = watch(consoleLog);
+console.error = watch(consoleError);
+// (por si no llega: con "Seguir sin actualizar", la version guardada del juego puede no escribirlo)
+setTimeout(loaded, 30000);
+
 await nostalgist.start();
