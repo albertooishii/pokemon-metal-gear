@@ -154,3 +154,25 @@ if MGKeys.web?
     end
   end
 end
+
+# En movil (web tactil o JoiPlay) no hay teclado fisico: usar el teclado de pantalla (PokemonEntryScene2, textinput = 0)
+class PokemonSystem
+  alias __mg_keys_init initialize unless method_defined?(:__mg_keys_init) || private_method_defined?(:__mg_keys_init)
+  def initialize
+    __mg_keys_init
+    @textinput = 0 if MGKeys.web_touch? || MGKeys.joiplay?
+  end
+end
+
+alias __mg_keys_pbEnterText pbEnterText unless Object.private_method_defined?(:__mg_keys_pbEnterText) || Object.method_defined?(:__mg_keys_pbEnterText)
+def pbEnterText(helptext, minlength, maxlength, initialText = "", mode = 0, pokemon = nil, nofadeout = false)
+  if (MGKeys.web_touch? || MGKeys.joiplay?) && $PokemonSystem && $PokemonSystem.textinput == 1
+    $PokemonSystem.textinput = 0
+    begin
+      return __mg_keys_pbEnterText(helptext, minlength, maxlength, initialText, mode, pokemon, nofadeout)
+    ensure
+      $PokemonSystem.textinput = 1
+    end
+  end
+  __mg_keys_pbEnterText(helptext, minlength, maxlength, initialText, mode, pokemon, nofadeout)
+end

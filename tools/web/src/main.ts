@@ -522,7 +522,8 @@ if (opfs !== null) {
 bar.destroy();
 spinner.stop();
 
-const touch = primaryInput === "touch";
+const touch =
+  primaryInput === "touch" || window.matchMedia("(pointer: coarse)").matches;
 
 // RetroArch pide la pantalla completa para su lienzo (en el movil, al tocar): asi taparia los botones y el menu, que van encima; que sea
 // la de toda la pagina
