@@ -194,6 +194,7 @@ const fetchWithCache = async (
   hash: string,
   path: string,
   opfsPath?: string,
+  allowStale = false,
 ) => {
   totalBytes += size;
   updateBar();
@@ -219,7 +220,7 @@ const fetchWithCache = async (
     // Try restoring the blob from IndexedDB and OPFS
     try {
       const result = await db.cache.get(path);
-      if (result !== undefined && result.hash === hash) {
+      if (result !== undefined && (allowStale || result.hash === hash)) {
         if (result.blob !== null) {
           blobSource = "indexeddb";
           blob = result.blob;
@@ -238,7 +239,7 @@ const fetchWithCache = async (
               elements.slice(-1)[0],
             );
             const fileBlob = await fileHandle.getFile();
-            if (fileBlob.size === size) {
+            if (allowStale || fileBlob.size === size) {
               blobSource = "opfs";
               blob = fileBlob;
             }
@@ -340,6 +341,7 @@ const fetchWithCache = async (
 // Pokemon Metal Gear: la primera vez, una pantalla con "Instalar": descarga el juego y, si el navegador deja, instala la pagina como app
 // (beforeinstallprompt: Chrome y Edge; en los demas, solo descarga). Una vez descargada esta version, ya no sale
 const installedKey = "mg instalado " + GAME_HASH;
+let skipUpdate = false;
 if (localStorage.getItem(installedKey) === null) {
   spinner.stop();
   const box = document.getElementById("install")!;
@@ -348,6 +350,8 @@ if (localStorage.getItem(installedKey) === null) {
   );
   if (wasInstalled) {
     document.getElementById("install-button")!.textContent = "Actualizar";
+    document.getElementById("skip-update-button")!.style.display =
+      "inline-block";
   }
   document.getElementById("install-size")!.textContent = String(
     Math.round(GAME_SIZE / 1e6),
@@ -373,6 +377,16 @@ if (localStorage.getItem(installedKey) === null) {
       },
       { once: true },
     );
+    if (wasInstalled) {
+      document.getElementById("skip-update-button")!.addEventListener(
+        "click",
+        () => {
+          skipUpdate = true;
+          resolve();
+        },
+        { once: true },
+      );
+    }
   });
   box.style.display = "none";
   if (spinnerTarget !== null) {
@@ -381,8 +395,20 @@ if (localStorage.getItem(installedKey) === null) {
 }
 
 const [coreJsBlob, coreWasmBlob, gameBlob, rtpBlob] = await Promise.all([
-  fetchWithCache(CORE_JS_SIZE, CORE_JS_HASH, CORE_JS_PATH),
-  fetchWithCache(CORE_WASM_SIZE, CORE_WASM_HASH, CORE_WASM_PATH),
+  fetchWithCache(
+    CORE_JS_SIZE,
+    CORE_JS_HASH,
+    CORE_JS_PATH,
+    undefined,
+    skipUpdate,
+  ),
+  fetchWithCache(
+    CORE_WASM_SIZE,
+    CORE_WASM_HASH,
+    CORE_WASM_PATH,
+    undefined,
+    skipUpdate,
+  ),
   GAME_PATH === null
     ? null
     : fetchWithCache(
@@ -390,13 +416,22 @@ const [coreJsBlob, coreWasmBlob, gameBlob, rtpBlob] = await Promise.all([
         GAME_HASH,
         GAME_PATH,
         GAME_OPFS_PATH ?? undefined,
+        skipUpdate,
       ),
   RTP_PATH === null
     ? null
-    : fetchWithCache(RTP_SIZE, RTP_HASH, RTP_PATH, RTP_OPFS_PATH ?? undefined),
+    : fetchWithCache(
+        RTP_SIZE,
+        RTP_HASH,
+        RTP_PATH,
+        RTP_OPFS_PATH ?? undefined,
+        skipUpdate,
+      ),
 ]);
 
-localStorage.setItem(installedKey, "1");
+if (!skipUpdate) {
+  localStorage.setItem(installedKey, "1");
+}
 
 const touch =
   primaryInput === "touch" || window.matchMedia("(pointer: coarse)").matches;
