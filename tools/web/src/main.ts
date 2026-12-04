@@ -343,6 +343,12 @@ const installedKey = "mg instalado " + GAME_HASH;
 if (localStorage.getItem(installedKey) === null) {
   spinner.stop();
   const box = document.getElementById("install")!;
+  const wasInstalled = Object.keys(localStorage).some((k) =>
+    k.startsWith("mg instalado "),
+  );
+  if (wasInstalled) {
+    document.getElementById("install-button")!.textContent = "Actualizar";
+  }
   document.getElementById("install-size")!.textContent = String(
     Math.round(GAME_SIZE / 1e6),
   );
@@ -352,7 +358,7 @@ if (localStorage.getItem(installedKey) === null) {
   const isStandalone = Boolean(
     (navigator as Navigator & { standalone?: boolean }).standalone,
   );
-  if (isIOS && !isStandalone) {
+  if (!wasInstalled && isIOS && !isStandalone) {
     document.getElementById("install-ios")!.style.display = "block";
   }
   box.style.display = "flex";
