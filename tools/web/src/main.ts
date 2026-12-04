@@ -353,7 +353,9 @@ const nostalgist = await Nostalgist.prepare({
     wasm: coreWasmBlob,
   },
   rom:
-    opfs !== null || GAME_PATH === null || gameBlob === null
+    // Pokemon Metal Gear: el juego, en memoria aunque haya OPFS (abrir el zip desde OPFS, con sus 23.000 archivos, no acaba en el movil);
+    // OPFS sigue para guardar la copia descargada y las partidas
+    GAME_PATH === null || gameBlob === null
       ? undefined
       : {
           fileName: toBase64(GAME_PATH, true) + ".mkxpz",
@@ -433,14 +435,6 @@ if (opfs !== null) {
       });
     }
   }
-
-  // Tell RetroArch to load the game from OPFS
-  if (GAME_PATH !== null) {
-    const module = nostalgist.getEmscripten().Module;
-    const args: string[] = module.arguments ?? [];
-    args.push(PERSISTENT_DIRECTORY + "/" + GAME_OPFS_PATH);
-    module.arguments = args;
-  }
 } else {
   const fs: typeof FS & {
     filesystems?: {
@@ -482,30 +476,57 @@ if (opfs !== null) {
 bar.destroy();
 spinner.stop();
 
-// Force the user to interact with the browser once before starting the game;
-// otherwise the audio will not work because audio is gated behind sticky activation
-// (see https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/User_activation)
-while (!navigator.userActivation.hasBeenActive) {
+const touch = primaryInput === "touch";
+
+// RetroArch pide la pantalla completa para su lienzo (en el movil, al tocar): asi taparia los botones y el menu, que van encima; que sea
+// la de toda la pagina
+nostalgist.getCanvas().requestFullscreen = (options) =>
+  document.documentElement.requestFullscreen(options);
+
+// Pokemon Metal Gear: el juego sabe si se juega con los botones tactiles (teclas.rb, MGKeys: los textos dicen "el boton A" y no "la tecla C")
+if (opfs !== null) {
+  try {
+    if (touch) {
+      await opfs.getFileHandle("tactil", { create: true });
+    } else {
+      await opfs.removeEntry("tactil");
+    }
+  } catch {
+    // (no estaba)
+  }
+}
+
+// Pantalla completa (y apaisado en el movil); se pide al pulsar, que el navegador solo la deja tras un gesto
+const fullscreen = () => {
+  if (document.fullscreenElement !== null) return;
+  document.documentElement
+    .requestFullscreen({ navigationUI: "hide" })
+    .then(() => {
+      if (touch) {
+        screen.orientation?.lock?.("landscape").catch(() => {});
+      }
+    })
+    .catch(() => {});
+};
+
+// El juego empieza al pulsar el boton de jugar: asi el sonido puede sonar (el navegador lo exige) y se pone a pantalla completa
+{
   const prompt = document.getElementById("user-activation-prompt");
   if (prompt !== null) {
     prompt.style.display = "initial";
   }
   await new Promise<void>((resolve) => {
-    const events = [
-      "keydown",
-      "mousedown",
-      "pointerdown",
-      "pointerup",
-      "touchend",
-    ];
-    const listener = () => {
-      for (const ev of events) {
-        document.body.removeEventListener(ev, listener);
+    const events = ["keydown", "mouseup", "touchend"];
+    const listener = (ev: Event) => {
+      if (ev instanceof KeyboardEvent && ev.key === "Escape") return;
+      for (const e of events) {
+        document.body.removeEventListener(e, listener);
       }
+      fullscreen();
       resolve();
     };
-    for (const ev of events) {
-      document.body.addEventListener(ev, listener);
+    for (const e of events) {
+      document.body.addEventListener(e, listener);
     }
   });
   if (prompt !== null) {
@@ -513,234 +534,90 @@ while (!navigator.userActivation.hasBeenActive) {
   }
 }
 
-// Show an on-screen gamepad overlay if the user is using a touchscreen device
+// Los botones tactiles, como un mando (la posicion de cada boton es la de su centro): la cruceta y A (actuar), B (cancelar y agacharse), X (el menu) e Y (usar el objeto equipado),
+// los del juego (teclas.rb); lo demas, en el menu de los tres puntos
 const gamepadTarget = document.getElementById("gamepad-target");
-if (primaryInput === "touch" && gamepadTarget !== null) {
+if (touch && gamepadTarget !== null) {
+  const press = (button: string) => (state: { isActive: boolean }) => {
+    (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
+      nostalgist,
+      { button },
+    );
+  };
+  // cada mando, en su cuadro de abajo a cada lado (index.html: #pad-izq, #pad-der)
+  const left = document.createElement("div");
+  const right = document.createElement("div");
+  left.id = "pad-izq";
+  right.id = "pad-der";
+  gamepadTarget.append(left, right);
+  const R = 24;
+  const pad = (
+    parentElement: HTMLElement,
+    id: string,
+    text: string,
+    button: string,
+    left: number,
+    bottom: number,
+  ) =>
+    new Button({
+      id,
+      text,
+      parentElement,
+      radius: R,
+      position: { left: left * R + "px", bottom: bottom * R + "px" },
+      onInput: press(button),
+    });
   new Gamepad([
-    new Button({
-      id: "gamepad-x",
-      text: "X",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "75px",
-        right: "125px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "y" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-y",
-      text: "Y",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "75px",
-        right: "75px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "l3" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-z",
-      text: "Z",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "75px",
-        right: "25px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "r3" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-a",
-      text: "A",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "25px",
-        right: "125px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "x" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-b",
-      text: "B",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "25px",
-        right: "75px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "b" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-c",
-      text: "C",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "25px",
-        right: "25px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "a" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-down",
-      text: "▼",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "25px",
-        left: "62.5px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "down" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-left",
-      text: "◀",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "62.5px",
-        left: "25px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "left" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-right",
-      text: "▶",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "62.5px",
-        left: "100px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "right" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-up",
-      text: "▲",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        bottom: "100px",
-        left: "62.5px",
-      },
-      onInput: (state) => {
-        (state.isActive ? nostalgist.pressDown : nostalgist.pressUp).call(
-          nostalgist,
-          { button: "up" },
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-save-state",
-      text: "\u00a0SAVE\u00a0STATE\u00a0",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        top: "25px",
-        left: "63px",
-      },
-      onInput: (state) => {
-        // `nostalgist.sendCommand("SAVE_STATE")` doesn't always work for some reason
-        nostalgist.getCanvas().dispatchEvent(
-          new KeyboardEvent(state.isActive ? "keydown" : "keyup", {
-            code: "F2",
-          }),
-        );
-      },
-    }),
-    new Button({
-      id: "gamepad-load-state",
-      text: "\u00a0LOAD\u00a0STATE\u00a0",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        top: "75px",
-        left: "63px",
-      },
-      onInput: (state) => {
-        if (state.isActive) {
-          nostalgist.sendCommand("LOAD_STATE");
-        }
-      },
-    }),
-    new Button({
-      id: "gamepad-fast-forward",
-      text: "\u00a0FAST\u00a0FORWARD\u00a0",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        top: "25px",
-        right: "80px",
-      },
-      onInput: (state) => {
-        if (state.isActive) {
-          nostalgist.sendCommand("FAST_FORWARD");
-        }
-      },
-    }),
-    new Button({
-      id: "gamepad-slow-motion",
-      text: "\u00a0SLOW\u00a0MOTION\u00a0",
-      parentElement: gamepadTarget,
-      radius: 20,
-      position: {
-        top: "75px",
-        right: "77px",
-      },
-      onInput: (state) => {
-        if (state.isActive) {
-          nostalgist.sendCommand("SLOWMOTION");
-        }
-      },
-    }),
+    pad(left, "gamepad-up", "▲", "up", 3, 5),
+    pad(left, "gamepad-down", "▼", "down", 3, 1),
+    pad(left, "gamepad-left", "◀", "left", 1, 3),
+    pad(left, "gamepad-right", "▶", "right", 5, 3),
+    pad(right, "gamepad-x", "X", "x", 3, 5),
+    pad(right, "gamepad-b", "B", "b", 3, 1),
+    pad(right, "gamepad-y", "Y", "r3", 1, 3),
+    pad(right, "gamepad-a", "A", "a", 5, 3),
   ]);
+}
+
+// El menu de los tres puntos: pantalla completa y lo del emulador (estados, avance rapido, camara lenta)
+{
+  const menuButton = document.getElementById("menu-button")!;
+  const menu = document.getElementById("menu")!;
+  menuButton.style.display = "block";
+  const close = () => {
+    menu.style.display = "none";
+  };
+  menuButton.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+  });
+  document.addEventListener("click", close);
+  const actions: Record<string, () => void> = {
+    fullscreen: () => {
+      if (document.fullscreenElement !== null) {
+        document.exitFullscreen().catch(() => {});
+      } else {
+        fullscreen();
+      }
+    },
+    save: () => {
+      // (`nostalgist.sendCommand("SAVE_STATE")` no siempre funciona)
+      for (const type of ["keydown", "keyup"]) {
+        nostalgist
+          .getCanvas()
+          .dispatchEvent(new KeyboardEvent(type, { code: "F2" }));
+      }
+    },
+    load: () => nostalgist.sendCommand("LOAD_STATE"),
+    fast: () => nostalgist.sendCommand("FAST_FORWARD"),
+    slow: () => nostalgist.sendCommand("SLOWMOTION"),
+  };
+  for (const item of menu.querySelectorAll<HTMLElement>("[data-action]")) {
+    item.addEventListener("click", () => {
+      close();
+      actions[item.dataset.action!]();
+    });
+  }
 }
 
 await nostalgist.start();

@@ -26,7 +26,9 @@ module MGKeys
   TOUCH_OFF = { Input::BACK => :X, Input::JUMPUP => :A }
   # (en el navegador el teclado llega como un mando, con las mismas teclas que en el ordenador: C, X, Z, D... (tools/web, XP_CONTROLS), y el
   # motor da por pulsados todos los botones del mando a la vez al pulsar C: ahi no se mira el mando, ni para los textos ni para el Y)
-  def pad? = joiplay? || (!web? && (Input::Controller.connected? rescue false))
+  # (en el movil, la pagina pone los botones de un mando en la pantalla (A, B, X e Y) y deja el archivo "tactil" en su carpeta: tools/web)
+  def web_touch? = web? && (@web_touch ||= [File.exist?("/nostalgist/persistent/tactil")])[0]
+  def pad? = joiplay? || web_touch? || (!web? && (Input::Controller.connected? rescue false))
   def name(k) = KEYS[k][pad? ? 1 : 0]
   def with_article(k) = pad? ? "el botón #{name(k)}" : "la tecla #{name(k)}"
   def label(k) = pad? ? "Botón #{name(k)}" : "Tecla #{name(k)}"

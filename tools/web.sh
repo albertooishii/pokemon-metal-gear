@@ -14,6 +14,12 @@ cp "$CORE"/mkxp-z_libretro.js "$CORE"/mkxp-z_libretro.wasm "$W"/public/
 # el juego, sin comprimir (si no, va a tirones), y en partes de 95 MB (GitHub no admite archivos de mas de 100 MB)
 G="$PWD/$W/public/PokemonMetalGear.mkxpz"
 (cd game && zip -qr0 "$G" Game.ini Game.rxproj mkxp.json soundfont.sf2 Data Graphics Audio Fonts Plugins scripts stdlib -x "*.log")
+# sin el indice de rutas de mkxp-z (pathCache: hace como Windows, que da igual mayusculas o minusculas): en el navegador tarda 16 s en el
+# ordenador y en el movil no acaba nunca; los nombres de los archivos ya casan con los que pide el juego
+T=$(mktemp -d); sed 's|// "pathCache": true,|"pathCache": false,|' game/mkxp.json > "$T/mkxp.json"
+grep -q '^ *"pathCache": false' "$T/mkxp.json" || { echo "no se pudo quitar el pathCache de mkxp.json"; exit 1; }
+touch -r game/mkxp.json "$T/mkxp.json"   # (misma fecha: si el juego no cambia, el zip es igual y no se vuelve a descargar)
+(cd "$T" && zip -q0 "$G" mkxp.json); rm -r "$T"
 SIZE=$(stat -c %s "$G"); HASH=$(sha256sum "$G" | cut -d' ' -f1)
 split -b 95M -d -a 3 --numeric-suffixes=1 "$G" "$G."; rm "$G"
 PARTS=$(ls "$G".* | wc -l)
