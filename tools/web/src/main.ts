@@ -11,10 +11,25 @@ const CORE_NAME = "mkxp-z";
 
 // (se recoge cuanto antes: el navegador lo manda una vez, al ver que la pagina se puede instalar; lo usa la pantalla de "Instalar")
 let installEvent: (Event & { prompt: () => Promise<unknown> }) | null = null;
+// (sin el, la pantalla de "Instalar" explica como hacerlo a mano; con el, el menu de los tres puntos tambien ofrece instalar)
+const installItem = document.querySelector<HTMLElement>(
+  '[data-action="install"]',
+)!;
 window.addEventListener("beforeinstallprompt", (ev) => {
   ev.preventDefault();
   installEvent = ev as Event & { prompt: () => Promise<unknown> };
+  installItem.style.display = "block";
+  document.getElementById("install-hint")!.style.display = "none";
 });
+window.addEventListener("appinstalled", () => {
+  installEvent = null;
+  installItem.style.display = "none";
+});
+const installApp = () => {
+  installEvent?.prompt().catch(() => {});
+  installEvent = null; // (solo sirve una vez)
+  installItem.style.display = "none";
+};
 
 // True if RetroArch was built with OPFS support by passing
 // `HAVE_THREADS=1 PROXY_TO_PTHREAD=1 HAVE_AUDIOWORKLET=1 HAVE_RWEBAUDIO=0 HAVE_AL=0 HAVE_WASMFS=1 HAVE_EXTRA_WASMFS=1`
@@ -371,15 +386,36 @@ if (localStorage.getItem(installedKey) === null) {
   const isStandalone = Boolean(
     (navigator as Navigator & { standalone?: boolean }).standalone,
   );
-  if (!wasInstalled && isIOS && !isStandalone) {
-    document.getElementById("install-ios")!.style.display = "block";
+  const hint = document.getElementById("install-hint")!;
+  if (wasInstalled) {
+    // (actualizar: ya lo tiene)
+  } else if (isIOS && !isStandalone) {
+    hint.textContent =
+      "En iPhone/iPad: pulsa Compartir → «Añadir a pantalla de inicio»";
+    hint.style.display = "block";
+  } else if (
+    !matchMedia("(display-mode: fullscreen), (display-mode: standalone)")
+      .matches &&
+    matchMedia("(pointer: coarse)").matches
+  ) {
+    // Android sin el aviso de instalar del navegador (Firefox, Samsung Internet, el de Xiaomi...), o el enlace abierto dentro de otra
+    // app (WhatsApp, Telegram, Instagram...): se instala a mano; si el aviso llega (Chrome tarda un poco), la pista se quita sola
+    setTimeout(() => {
+      if (installEvent !== null) return;
+      hint.textContent = /; wv\)|FBAN|FBAV|Instagram|Telegram|Line\//.test(
+        navigator.userAgent,
+      )
+        ? "Para tenerlo como app, ábrelo en Chrome (menú ⋮ → «Abrir en el navegador»)"
+        : "Para tenerlo como app: menú del navegador → «Instalar» o «Añadir a pantalla de inicio»";
+      hint.style.display = "block";
+    }, 2000);
   }
   box.style.display = "flex";
   await new Promise<void>((resolve) => {
     document.getElementById("install-button")!.addEventListener(
       "click",
       () => {
-        installEvent?.prompt().catch(() => {});
+        installApp();
         // que el navegador no borre el juego si le falta espacio
         navigator.storage.persist?.().catch(() => {});
         resolve();
@@ -735,6 +771,7 @@ if (touch && gamepadTarget !== null) {
     load: () => nostalgist.sendCommand("LOAD_STATE"),
     fast: () => nostalgist.sendCommand("FAST_FORWARD"),
     slow: () => nostalgist.sendCommand("SLOWMOTION"),
+    install: installApp,
   };
   for (const item of menu.querySelectorAll<HTMLElement>("[data-action]")) {
     item.addEventListener("click", () => {
