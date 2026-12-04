@@ -31,6 +31,34 @@ const installApp = () => {
   installItem.style.display = "none";
 };
 
+// iPhone/iPad (Safari y Chrome, los dos con el motor de Safari): el sonido solo arranca si se reanuda dentro de un toque o una tecla, y
+// el motor lo pide despues, desde su hilo, cuando ya no cuenta como gesto: sin sonido nunca, y el juego se quedaba colgado al primer
+// boton. Se apunta cada AudioContext que crea y se reanuda aqui mismo, en el gesto
+const audioContexts: AudioContext[] = [];
+window.AudioContext = class extends window.AudioContext {
+  constructor(options?: AudioContextOptions) {
+    super(options);
+    audioContexts.push(this);
+  }
+};
+(window as Window & { webkitAudioContext?: unknown }).webkitAudioContext =
+  window.AudioContext;
+const resumeAudio = () => {
+  for (const ctx of audioContexts) {
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+  }
+};
+for (const e of ["touchstart", "touchend", "mousedown", "keydown"]) {
+  window.addEventListener(e, resumeAudio, { capture: true });
+}
+
+// iPhone/iPad (Safari y Chrome, los dos con el motor de Safari): el sonido del motor (una AudioWorklet con la memoria compartida) se crea al
+// primer boton y ahi el juego se quedaba colgado: sin sonido de serie; en el menu de los tres puntos se puede probar (reinicia la pagina)
+const isIOS =
+  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const soundOn = !isIOS || localStorage.getItem("mg sonido") === "1";
+
 // True if RetroArch was built with OPFS support by passing
 // `HAVE_THREADS=1 PROXY_TO_PTHREAD=1 HAVE_AUDIOWORKLET=1 HAVE_RWEBAUDIO=0 HAVE_AL=0 HAVE_WASMFS=1 HAVE_EXTRA_WASMFS=1`
 // when building RetroArch and building the core with `-pthread`, otherwise false.
@@ -391,9 +419,6 @@ if (localStorage.getItem(installedKey) === null) {
   document.getElementById("install-size")!.textContent = String(
     Math.round(GAME_SIZE / 1e6),
   );
-  const isIOS =
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isStandalone = Boolean(
     (navigator as Navigator & { standalone?: boolean }).standalone,
   );
@@ -534,6 +559,7 @@ const nostalgist = await Nostalgist.prepare({
         ? OPFS_SYSTEM_DIRECTORY
         : "/home/web_user/retroarch/userdata/system",
     log_verbosity: true,
+    audio_enable: soundOn,
     libretro_log_level: import.meta.env.DEV ? 0 : 1,
     frontend_log_level: import.meta.env.DEV ? 0 : 1,
     input_toggle_fast_forward: "nul",
@@ -783,7 +809,22 @@ if (touch && gamepadTarget !== null) {
     fast: () => nostalgist.sendCommand("FAST_FORWARD"),
     slow: () => nostalgist.sendCommand("SLOWMOTION"),
     install: installApp,
+    sound: () => {
+      if (soundOn) {
+        localStorage.removeItem("mg sonido");
+      } else {
+        localStorage.setItem("mg sonido", "1");
+      }
+      location.reload();
+    },
   };
+  const soundItem = menu.querySelector<HTMLElement>('[data-action="sound"]')!;
+  if (isIOS) {
+    soundItem.textContent = soundOn
+      ? "Quitar el sonido (reinicia)"
+      : "Probar el sonido (reinicia)";
+    soundItem.style.display = "block";
+  }
   for (const item of menu.querySelectorAll<HTMLElement>("[data-action]")) {
     item.addEventListener("click", () => {
       close();
