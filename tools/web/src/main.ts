@@ -461,7 +461,6 @@ const nostalgist = await Nostalgist.prepare({
   emscriptenModule: {
     preRun: [
       (module) => {
-        module.ENV.MG_TOUCH = touch ? "1" : "0";
         if (opfs !== null) {
           // Indicate to RetroArch that we want to enable OPFS support if it's supported
           module.ENV.OPFS_MOUNT = PERSISTENT_DIRECTORY;
@@ -486,6 +485,20 @@ const nostalgist = await Nostalgist.prepare({
     input_hold_slowmotion: "nul",
     // Pokemon Metal Gear: sin atajos en letras ni en el espacio (se escriben en los motes); Esc no cierra el juego
     input_exit_emulator: "nul",
+    // ni los atajos de RetroArch que van en letras (P pausa, H reinicia, F pantalla completa, R rebobina, K, O, I, M, N, T, Y, U...)
+    input_pause_toggle: "nul",
+    input_frame_advance: "nul",
+    input_rewind: "nul",
+    input_reset: "nul",
+    input_toggle_fullscreen: "nul",
+    input_movie_record_toggle: "nul",
+    input_netplay_game_watch: "nul",
+    input_shader_next: "nul",
+    input_shader_prev: "nul",
+    input_shader_toggle: "nul",
+    input_cheat_index_plus: "nul",
+    input_cheat_index_minus: "nul",
+    input_cheat_toggle: "nul",
     input_menu_toggle: "f1",
     input_save_state: "f2",
     input_load_state: "f4",
@@ -572,36 +585,24 @@ spinner.stop();
 nostalgist.getCanvas().requestFullscreen = (options) =>
   document.documentElement.requestFullscreen(options);
 
-// Pokemon Metal Gear: el juego sabe si se juega con los botones tactiles (teclas.rb, MGKeys: los textos dicen "el boton A" y no "la tecla C")
+// Pokemon Metal Gear: el juego sabe si se juega con los botones tactiles (teclas.rb, MGKeys: los textos dicen "el boton A" y no "la tecla C").
+// Ruby va aislado (no ve el entorno ni el resto de archivos): solo ve su carpeta de partidas, como /Save/ (la que monta mkxp-z con el
+// titulo del juego), y ahi se deja el archivo "tactil"
 if (opfs !== null) {
   try {
-    const saves = await opfs.getDirectoryHandle("saves", { create: true });
-    const mkxpz = await saves.getDirectoryHandle(CORE_NAME, { create: true });
-    if (touch) {
-      await opfs.getFileHandle("tactil", { create: true });
-      await mkxpz.getFileHandle("tactil", { create: true });
-    } else {
-      await opfs.removeEntry("tactil").catch(() => {});
-      await mkxpz.removeEntry("tactil").catch(() => {});
+    let dir = opfs;
+    for (const name of SAVE_DIRECTORY.slice(PERSISTENT_DIRECTORY.length + 1)
+      .split("/")
+      .concat(["mkxp-z", "mkxp-z", "Saves", "Pokemon Metal Gear-"])) {
+      dir = await dir.getDirectoryHandle(name, { create: true });
     }
-  } catch {
-    // (no estaba)
-  }
-} else {
-  try {
-    const fs = nostalgist.getEmscriptenFS();
     if (touch) {
-      fs.mkdirTree(SAVE_DIRECTORY);
-      fs.writeFile(SAVE_DIRECTORY + "/tactil", "1");
+      await dir.getFileHandle("tactil", { create: true });
     } else {
-      try {
-        fs.unlink(SAVE_DIRECTORY + "/tactil");
-      } catch {
-        // (no estaba)
-      }
+      await dir.removeEntry("tactil").catch(() => {});
     }
-  } catch {
-    // (FS aun no disponible)
+  } catch (err) {
+    console.error(err);
   }
 }
 

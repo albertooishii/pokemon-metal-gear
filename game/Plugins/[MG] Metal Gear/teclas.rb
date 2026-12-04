@@ -27,19 +27,8 @@ module MGKeys
   # (en el navegador el teclado llega como un mando, con las mismas teclas que en el ordenador: C, X, Z, D... (tools/web, XP_CONTROLS), y el
   # motor da por pulsados todos los botones del mando a la vez al pulsar C: ahi no se mira el mando, ni para los textos ni para el Y)
   # (en el movil, la pagina pone los botones de un mando en la pantalla (A, B, X e Y) y deja el archivo "tactil" en su carpeta: tools/web)
-  def web_touch?
-    return false if !web?
-    @web_touch ||= begin
-      dd = (System.data_directory rescue nil)
-      hit = ENV["MG_TOUCH"] == "1" ||
-            File.exist?("/nostalgist/persistent/tactil") ||
-            File.exist?("/nostalgist/persistent/saves/mkxp-z/tactil") ||
-            (dd && File.exist?("#{dd}/tactil"))
-      puts "[MGKeys] web?=#{web?} touch=#{!!hit} data_dir=#{dd.inspect} env=#{ENV['MG_TOUCH'].inspect}"
-      [!!hit]
-    end
-    @web_touch[0]
-  end
+  # (Ruby, en el navegador, solo ve su carpeta de partidas: ahi la deja la pagina)
+  def web_touch? = web? && (@web_touch ||= [File.exist?(File.join(System.data_directory, "tactil"))])[0]
   def pad? = joiplay? || web_touch? || (!web? && (Input::Controller.connected? rescue false))
   def name(k) = KEYS[k][pad? ? 1 : 0]
   def with_article(k) = pad? ? "el botón #{name(k)}" : "la tecla #{name(k)}"
@@ -167,15 +156,7 @@ if MGKeys.web?
   end
 end
 
-# En movil (web tactil o JoiPlay) no hay teclado fisico: usar el teclado de pantalla (PokemonEntryScene2, textinput = 0)
-class PokemonSystem
-  alias __mg_keys_init initialize unless method_defined?(:__mg_keys_init) || private_method_defined?(:__mg_keys_init)
-  def initialize
-    __mg_keys_init
-    @textinput = 0 if MGKeys.web_touch? || MGKeys.joiplay?
-  end
-end
-
+# En el movil (web tactil o JoiPlay) no hay teclado fisico: al escribir un nombre, el teclado de pantalla (PokemonEntryScene2)
 alias __mg_keys_pbEnterText pbEnterText unless Object.private_method_defined?(:__mg_keys_pbEnterText) || Object.method_defined?(:__mg_keys_pbEnterText)
 def pbEnterText(helptext, minlength, maxlength, initialText = "", mode = 0, pokemon = nil, nofadeout = false)
   if (MGKeys.web_touch? || MGKeys.joiplay?) && $PokemonSystem && $PokemonSystem.textinput == 1
