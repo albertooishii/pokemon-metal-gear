@@ -346,6 +346,15 @@ if (localStorage.getItem(installedKey) === null) {
   document.getElementById("install-size")!.textContent = String(
     Math.round(GAME_SIZE / 1e6),
   );
+  const isIOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isStandalone = Boolean(
+    (navigator as Navigator & { standalone?: boolean }).standalone,
+  );
+  if (isIOS && !isStandalone) {
+    document.getElementById("install-ios")!.style.display = "block";
+  }
   box.style.display = "flex";
   await new Promise<void>((resolve) => {
     document.getElementById("install-button")!.addEventListener(
