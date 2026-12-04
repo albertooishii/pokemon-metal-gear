@@ -120,15 +120,35 @@ module GameData
   end
 end
 
-# En el navegador no llega el teclado para escribir: los motes y nombres, con la rejilla de letras (el modo cursor)
-alias __mg_pbEnterText pbEnterText unless defined?(__mg_pbEnterText)
-def pbEnterText(*args)
-  return __mg_pbEnterText(*args) if !MGKeys.web? || !$PokemonSystem
-  old = $PokemonSystem.textinput
-  $PokemonSystem.textinput = 0
-  begin
-    __mg_pbEnterText(*args)
-  ensure
-    $PokemonSystem.textinput = old
+# En el navegador (mkxp-z para web, tools/web) no llega el texto que se escribe (Input.gets da "") y, con un juego de XP, las teclas sueltas
+# solo se leen por su numero (el de SDL), no por su nombre (:RETURN...): aqui se traducen los nombres y se arma el texto con las teclas
+# pulsadas (letras, numeros, espacio, mayusculas, la ñ y la tilde de un teclado espanol), para escribir motes y nombres con el teclado
+if MGKeys.web?
+  module Input
+    SDL_KEYS = { RETURN: 40, ESCAPE: 41, BACKSPACE: 42, TAB: 43, SPACE: 44, HOME: 74, DELETE: 76, END: 77,
+                 RIGHT: 79, LEFT: 80, DOWN: 81, UP: 82, LSHIFT: 225, RSHIFT: 229 }
+    ("A".."Z").each_with_index { |c, i| SDL_KEYS[c.to_sym] = 4 + i }
+    class << self
+      %i[triggerex? repeatex? pressex? releaseex?].each do |m|
+        next if !method_defined?(m)
+        orig = :"__mg_web_#{m.to_s.chop}"
+        alias_method orig, m unless method_defined?(orig)
+        define_method(m) { |k| send(orig, (k.is_a?(Symbol) && SDL_KEYS[k]) || k) }
+      end
+
+      def gets
+        s = +""
+        shift = pressex?(225) || pressex?(229)
+        (4..29).each { |k| s << ((shift ? 65 : 97) + k - 4).chr if repeatex?(k) }        # letras
+        (30..39).each { |k| s << ((k - 29) % 10).to_s if repeatex?(k) && !shift }          # numeros (1-9 y 0)
+        s << " " if repeatex?(44)
+        s << (shift ? "Ñ" : "ñ") if repeatex?(51)                                          # (la tecla de la ñ en un teclado espanol)
+        @mg_acute = true if triggerex?(52)                                                  # la tilde: a la vocal que venga
+        if @mg_acute && s =~ /[aeiouAEIOU]/
+          s = s.tr("aeiouAEIOU", "áéíóúÁÉÍÓÚ"); @mg_acute = false
+        end
+        s
+      end
+    end
   end
 end
