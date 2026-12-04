@@ -10,6 +10,18 @@ KX, KY = 0.35, 0.6                                         # cuanto se desplaza 
 HS = 13                                                    # altura de la barandilla: en un lateral, el pasamanos se ve HS px por
                                                            #   encima de su base (la sombra sale de la base, como en los de frente)
 _sh, _frames, _drawn = set(), [], set()                    # sombra pendiente; marcos de los tramos de frente; lo ya dibujado
+CELLS = set()                                              # casillas con barandilla (de 16 px de arte): por ellas ven los guardias (sigilo.rb)
+
+def _cells(R):                                             # R que apunta en que casillas pinta
+    def W(x0, y0, x1, y1, c):
+        R(x0, y0, x1, y1, c)
+        CELLS.update((x, y) for y in range(y0 // 16, max(y0, y1 - 1) // 16 + 1) for x in range(x0 // 16, max(x0, x1 - 1) // 16 + 1))
+    return W
+
+def take_cells(w, h):
+    """las casillas con barandilla dibujadas desde la ultima vez (las del mapa que se guarda: en el json, "rails")"""
+    c = sorted([x, y] for x, y in CELLS if 0 <= x < w and 0 <= y < h); CELLS.clear()
+    return c
 
 def _rec(R):                                               # R que apunta lo que pinta (la sombra nunca cae sobre la barandilla)
     def W(x0, y0, x1, y1, c):
@@ -30,6 +42,7 @@ def _post(x, base):                                        # poste (de su base a
 def rail_h_px(R, x0, x1, Yb, cap_l, cap_r, pal=None, shadow=True):   # de frente: postes y pasamanos de acero (Yb: la base)
     # pal: (luz, sombra, oscuro) para otra pintura (p. ej. la naranja de la balsa del Muelle); shadow=False: sin sombra
     rl, rm, rp = pal or (RL, RM, RP)
+    R = _cells(R)
     if shadow: R = _rec(R)
     def D(a, b, c, d, col):
         R(a, b, c, d, col)
@@ -46,7 +59,7 @@ def rail_h_px(R, x0, x1, Yb, cap_l, cap_r, pal=None, shadow=True):   # de frente
 def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/4: el pasamanos (su base, HS px mas abajo)
     # cap_b (extremo suelto abajo): el pasamanos acaba HS px antes del final y el ultimo poste baja de el hasta el suelo, con
     # su cara de delante en sombra (mira hacia abajo); su sombra une la base con la del pasamanos
-    R = _rec(R)
+    R = _rec(_cells(R))
     if cap_b: y1 = yk - HS
     R(X + 1, y0, X + 3, y1, RL); R(X + 3, y0, X + 4, y1, RM); _top(X + 2, y0, X + 4, y1)
     for y in range(y0, y1): _sh.add((X + 2 + round(6 * KX), y + HS + round(6 * KY)))   # la barra media (tapada por el pasamanos): su sombra
@@ -64,7 +77,7 @@ def rail_v_px(R, X, y0, y1, yk, cap_t, cap_b):             # lateral visto en 3/
         _post(X + 2, yk)                                                         # (una sombra, como cada barrote)
 
 def corner_fix(R, X, Yb, kind, side):                      # remate de la esquina en L (X: columna del lateral)
-    D = _rec(R)                                            # (contornos del poste de la esquina: su sombra es la del poste)
+    D = _rec(_cells(R))                                    # (contornos del poste de la esquina: su sombra es la del poste)
     _post(X + 2, Yb)                                       # el poste de la esquina (tapado por el pasamanos): una sombra, como cada barrote
     KD = RD; outer = X if side == "r" else X + 4; inner = X + 4 if side == "r" else X
     if side == "l": outer = -99                                                 # (a la derecha el canto es la sombra: la pone cast)

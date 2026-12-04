@@ -391,7 +391,7 @@ cols = 8; rows = (len(tiles) + cols - 1) // cols
 ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
 for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
 ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + "Shadow Moses Heliport Blocks.png")
-json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": "Shadow Moses Heliport Blocks"}, open(OUT + "heli_blocks.json", "w"))
+json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": "Shadow Moses Heliport Blocks", "rails": barandilla.take_cells(W, H)}, open(OUT + "heli_blocks.json", "w"))
 prev = np.zeros((AH, AW, 4), np.uint8); prev[..., 3] = 255
 for pri in (False, True):                                    # como en el juego: lo que tiene prioridad se dibuja encima
   for li in range(3):

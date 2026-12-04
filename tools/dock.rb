@@ -43,6 +43,7 @@ tb = Table.new; tb.raw = [3, W, H, 3, W * H * 3].pack("l5") + data.pack("s*")
 IVS.(map, width: W, height: H, tileset_id: 21, data: tb, events: with_fossils(76, with_ghosts(76, dock_events)), encounter_list: [], encounter_step: 30)   # (y su fantasma y sus fosiles: fantasmas.rb, fosiles.rb)
 map.instance_variable_get(:@bgm).instance_variable_set(:@name, "Muelle")
 rx_save(format("#{D}/Map%03d.rxdata", 76), map)
+require_relative "blocks/blocks_map"; save_rails(76, J["rails"] || [])   # (por las barandillas se ve: sigilo.rb)
 
 infos = rx_load("#{D}/MapInfos.rxdata")
 i = Marshal.load(Marshal.dump(rx_load("#{O}/MapInfos.rxdata")[2])); IVS.(i, name: "Shadow Moses Dock", order: 76, parent_id: 0, expanded: false); infos[76] = i

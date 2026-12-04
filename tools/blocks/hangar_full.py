@@ -95,7 +95,8 @@ ts = Image.new("RGBA", (cols * T, rows * T), (0, 0, 0, 0))
 for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * T, (i // cols) * T))
 TSNAME = "Shadow Moses Hangar Full"
 ts.save(OUT + TSNAME + ".png")                                                  # (ya a x2, como los demas tilesets)
-json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": TSNAME}, open(OUT + "hangar_full_blocks.json", "w"))
+json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": TSNAME,
+           "rails": [[x, y + OY] for x, y in hj.get("rails", [])]}, open(OUT + "hangar_full_blocks.json", "w"))
 
 # puntos: los del hangar, bajados OY filas, y los de los almacenes
 def shift(v):

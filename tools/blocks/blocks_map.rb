@@ -63,6 +63,7 @@ def build_blocks_map(json:, tileset_id:, map_id:, name:, bgm:, events:, switches
     IVS.(map.instance_variable_get(:@bgs), name: bgs[0], volume: bgs[1]); map.instance_variable_set(:@autoplay_bgs, true)
   end
   rx_save(format("#{d}/Map%03d.rxdata", map_id), map)
+  save_rails(map_id, j["rails"] || [])
   infos = rx_load("#{d}/MapInfos.rxdata")
   i = Marshal.load(Marshal.dump(infos[76])); IVS.(i, name: name, order: map_id, parent_id: 0, expanded: false); infos[map_id] = i
   rx_save("#{d}/MapInfos.rxdata", infos)
@@ -79,6 +80,15 @@ def save_tile_swaps(map_id, list)
   f = "game/Data/mg_swaps.rxdata"
   all = File.exist?(f) ? rx_load(f) : {}
   all[map_id] = list
+  rx_save(f, all)
+end
+
+# Casillas con barandilla (tools/blocks/barandilla.py, "rails" del json): paran a Snake pero los guardias ven a traves
+# (MGGuard.see_through?, sigilo.rb), en Data/mg_rails.rxdata ({mapa => casillas})
+def save_rails(map_id, cells)
+  f = "game/Data/mg_rails.rxdata"
+  all = File.exist?(f) ? rx_load(f) : {}
+  cells.empty? ? all.delete(map_id) : all[map_id] = cells.map { |x, y| [x, y] }
   rx_save(f, all)
 end
 

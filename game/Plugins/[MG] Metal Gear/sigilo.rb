@@ -120,8 +120,16 @@ module MGGuard
   # se ve a traves de la casilla: en los mapas con pasarelas, en el piso de Snake (por debajo de una pasarela, su barandilla
   # no tapa; Game_Map#passable? la contaria)
   def self.see_through?(map, x, y)
+    return true if rail?(map, x, y)
     return map.passable?(x, y, 0) if !MGLevel.map?
     MGLevel.with(MGLevel.upper?($game_player)) { map.playerPassable?(x, y, 0) }
+  end
+  # las barandillas paran a Snake pero no tapan la vista (Data/mg_rails.rxdata, de tools/blocks/barandilla.py). Con 2F (puentes.rb), la del
+  # piso en el que esta Snake: la de una pasarela, desde abajo, va encima de su muro
+  def self.rail?(map, x, y)
+    @rails ||= (File.exist?("Data/mg_rails.rxdata") ? load_data("Data/mg_rails.rxdata") : {}).transform_values { |cs| cs.to_h { |c| [c, true] } }
+    return false if !@rails[map.map_id]&.[]([x, y])
+    !MGLevel.map? || !!MGLevel.deck?(x, y) == !!MGLevel.upper?($game_player)
   end
   # sin camino porque otros guardias le tapan el paso (p. ej. en una escalera de una casilla): el paso que daria si se
   # apartasen (nil si ni asi hay camino)

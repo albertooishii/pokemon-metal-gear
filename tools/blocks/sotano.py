@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 from paintlib import dither_levels, rng
+import barandilla
 
 OUT = "work/blocks/"; os.makedirs(OUT, exist_ok=True)
 A = 16
@@ -616,7 +617,8 @@ class Floor:
         for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
         ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + tsname + ".png")
         auto = {"autotiles": autos, "autotile_attrs": [next(a for n_, a in list(self.autos.values()) + list(self.autos_top.values()) if n_ == n) for n in autos]} if autos else {}
-        json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": tsname, "extra": extra, **auto}, open(OUT + f"{name}_blocks.json", "w"))
+        json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": tsname, "extra": extra, **auto,
+                   "rails": barandilla.take_cells(W, H)}, open(OUT + f"{name}_blocks.json", "w"))   # (por las barandillas se ve: sigilo.rb)
         prev = np.zeros((H * A, W * A, 3), np.uint8)
         for li in (0, 2, 1):                                                # (lo del aire y la barandilla del 2F, encima de todo)
             for y in range(H):

@@ -457,7 +457,7 @@ cols = 8; rows = (len(tiles) + cols - 1) // cols
 ts = Image.new("RGBA", (cols * A, rows * A), (0, 0, 0, 0))
 for i, t in enumerate(tiles): ts.paste(Image.fromarray(t, "RGBA"), ((i % cols) * A, (i // cols) * A))
 ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST).save(OUT + f"Shadow Moses Hangar Blocks{SUF}.png")
-json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": f"Shadow Moses Hangar Blocks{SUF}"}, open(OUT + f"hangar{SUF}_blocks.json", "w"))
+json.dump({"w": W, "h": H, "layers": layers, "attrs": attrs, "tiles": len(tiles), "tileset": f"Shadow Moses Hangar Blocks{SUF}", "rails": barandilla.take_cells(W, H)}, open(OUT + f"hangar{SUF}_blocks.json", "w"))
 POINTS = {"upper": sorted(UPPER - DECKS), "arrive": sorted(UPPER), "stairs_top": [(x, s[1]) for s in STAIRS.values() for x in range(s[0], s[2] + 1)],
           "stairs_bottom": [(x, s[3]) for s in STAIRS.values() for x in range(s[0], s[2] + 1)],
           "lift": [(x, 4) for x in range(LIFT[0] + 1, LIFT[1])], "canyon": [(x, FACES[0][3]) for x in range(CANYON[0], CANYON[1] + 1)],

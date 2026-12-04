@@ -578,7 +578,8 @@ ts = ts.resize((ts.width * 2, ts.height * 2), Image.NEAREST); ts.save(OUT + "Sha
 Image.fromarray(STONE_SHEET).resize((96, 128), Image.NEAREST).save(OUT + "Dock stone.png")
 enc = lambda v: v if isinstance(v, int) else v[0]
 json.dump({"w": W, "h": H, "layers": [[[enc(v) for v in row] for row in L_] for L_ in layers], "attrs": attrs, "tiles": len(tiles),
-           "pit": pit, "puddles": puddles, "tileset": "Shadow Moses Dock Blocks"}, open(OUT + "dock_blocks.json", "w"))
+           "pit": pit, "puddles": puddles, "tileset": "Shadow Moses Dock Blocks",
+           "rails": barandilla.take_cells(W, H)}, open(OUT + "dock_blocks.json", "w"))
 
 # =============================== VISTA PREVIA (16 px de arte; se amplia x2) ===============================
 AUT = [list(map(int, re.findall(r"\d+", q))) for q in re.findall(r"\[\s*\d+,\s*\d+,\s*\d+,\s*\d+\]", open("tools/autotile.rb").read().split("QCLASS")[0])]
