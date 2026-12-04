@@ -119,6 +119,13 @@ const bar = new ProgressBar.Circle(progressbarTarget, {
 });
 bar.text!.style.fontSize = "20px";
 
+// Pokemon Metal Gear: lo que se esta haciendo, bajo la rueda (descargando, guardando, preparando, cargando)
+const statusEl = document.getElementById("loading")!;
+const status = (text: string | null) => {
+  statusEl.textContent = text ?? "";
+  statusEl.style.display = text === null ? "none" : "flex";
+};
+
 let currentBytes = 0;
 let totalBytes = 0;
 
@@ -252,6 +259,7 @@ const fetchWithCache = async (
 
     // If the blob is not cached, fetch it instead
     if (blob === undefined) {
+      status("Descargando el juego…");
       // Pokemon Metal Gear: el juego va en partes (GitHub no admite archivos de mas de 100 MB): <ruta>.001, .002...
       const parts = path === GAME_PATH && GAME_PARTS > 1 ? GAME_PARTS : 1;
       const urls =
@@ -306,6 +314,7 @@ const fetchWithCache = async (
       }
 
       if (opfs !== null && opfsPath !== undefined) {
+        status("Guardándolo en el dispositivo…");
         try {
           let directory = opfs;
           const elements = opfsPath
@@ -436,6 +445,7 @@ if (!skipUpdate) {
 const touch =
   primaryInput === "touch" || window.matchMedia("(pointer: coarse)").matches;
 
+status("Preparando…");
 const nostalgist = await Nostalgist.prepare({
   core: {
     name: CORE_NAME,
@@ -578,6 +588,7 @@ if (opfs !== null) {
 }
 
 bar.destroy();
+status(null);
 spinner.stop();
 
 // RetroArch pide la pantalla completa para su lienzo (en el movil, al tocar): asi taparia los botones y el menu, que van encima; que sea
@@ -732,15 +743,14 @@ if (touch && gamepadTarget !== null) {
 
 // "Cargando..." desde que se pulsa hasta que el juego pinta su primera imagen: entonces escribe "[MG] listo" (teclas.rb), que llega
 // aqui por la consola, como todo lo que escribe el motor
-const loading = document.getElementById("loading")!;
-loading.style.display = "flex";
+status("Cargando…");
 if (spinnerTarget !== null) {
   spinner.spin(spinnerTarget);
 }
 const consoleLog = console.log;
 const consoleError = console.error;
 const loaded = () => {
-  loading.style.display = "none";
+  status(null);
   spinner.stop();
   console.log = consoleLog;
   console.error = consoleError;

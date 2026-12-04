@@ -127,17 +127,13 @@ end
 # solo se leen por su numero (el de SDL), no por su nombre (:RETURN...): aqui se traducen los nombres y se arma el texto con las teclas
 # pulsadas (letras, numeros, espacio, mayusculas, la ñ y la tilde de un teclado espanol), para escribir motes y nombres con el teclado
 if MGKeys.web?
-  # la pagina dice "Cargando..." hasta que el juego pinta su primera imagen: entonces se lo dice por la consola (tools/web)
-  module Graphics
-    class << self
-      alias __mg_web_update update unless method_defined?(:__mg_web_update)
-      def update(*args)
-        __mg_web_update(*args)
-        return if @mg_listo
-        @mg_listo = true
-        puts "[MG] listo"
-      end
-    end
+  # la pagina dice "Cargando..." hasta que el juego abre su primera pantalla (con los datos ya cargados): entonces se lo dice por la
+  # consola (tools/web)
+  alias __mg_web_pbCallTitle pbCallTitle unless Object.private_method_defined?(:__mg_web_pbCallTitle) || Object.method_defined?(:__mg_web_pbCallTitle)
+  def pbCallTitle
+    scene = __mg_web_pbCallTitle
+    puts "[MG] listo"
+    scene
   end
 
   module Input
