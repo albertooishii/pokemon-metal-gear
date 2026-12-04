@@ -67,21 +67,21 @@ def duct_up_events
   tx, ty = dp("up", "talk")
   ev[3] = event(3, "Rejilla del suelo", tx, ty - 1, [
     page(list: cmds {
-      script "MGGrate.open(:room) { MGGrate.talk }"                    # se ve la sala de abajo por la rejilla del suelo
-      say "Soldado A: He llevado al Jefe DARPA a la celda en los bajos del primer piso."
-      say "Soldado B: ¿Y han limpiado el respiradero?"
-      say "Soldado A: Acaban de abrir las compuertas. Van a empezar a fumigar los conductos contra los Rattata."
+      script "MGGrate.open(:hangar_talk) { MGGrate.talk }; MGGrate.settle"   # por la rejilla del suelo: Lima y Mike se juntan entre los tanques
+      say "Lima: He llevado al Jefe DARPA a la celda en los bajos del primer piso."
+      say "Mike: ¿Y han limpiado el respiradero?"
+      say "Lima: Acaban de abrir las compuertas. Van a empezar a fumigar los conductos contra los Rattata."
       whisper "Snake", "... Un respiradero en los bajos del primer piso..."
-      say "Soldado A: Cierra las compuertas en cuanto acaben de fumigar. Y no pierdas de vista a la mujer de la celda. No vayas a descuidarte ahora."
+      say "Lima: Cierra las compuertas en cuanto acaben de fumigar. Y no pierdas de vista a la mujer de la celda. No vayas a descuidarte ahora."
       whisper "Snake", "¿Una mujer en la celda?"
-      say "Soldado B: ¿Qué ha ocurrido?"
-      say "Soldado A: Vieron a un intruso."
-      say "Soldado B: ¿Ah, sí?"
-      say "Soldado A: Se ha cargado a tres personas."
-      say "Soldado B: ¿Ha matado a tres personas?"
-      say "Soldado A: Sí, dicen que también usa camuflaje óptico."
+      say "Mike: ¿Qué ha ocurrido?"
+      say "Lima: Vieron a un intruso."
+      say "Mike: ¿Ah, sí?"
+      say "Lima: Se ha cargado a tres personas."
+      say "Mike: ¿Ha matado a tres personas?"
+      say "Lima: Sí, dicen que también usa camuflaje óptico."
       whisper "Snake", "¿Camuflaje óptico? ¿Pero es que hay otro intruso?"
-      say "Soldado A: Quiero que intensifiques las medidas de seguridad con el Jefe."
+      say "Lima: Quiero que intensifiques las medidas de seguridad con el Jefe."
       script "MGGrate.leave; MGGrate.close"
       self_switch "A", true
     }),

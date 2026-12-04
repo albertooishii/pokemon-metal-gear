@@ -331,12 +331,13 @@ def fuga_events(ev)
     say "???: ¡Ugh...!"
     se "Battle damage normal"; wait 30
     switch SW_MUJER, true                                            # Johnny en el suelo; la mujer, con su uniforme
-    switch SW_CELL_M, true                                           # (ha salido de su celda: queda abierta)
     script light; wait 12
     script "MGScene.walk(#{MUJER}, 17, 10, 4)"                      # pasa un guardia por delante y la puerta se abre
     se "Door enter"; move(7, OPEN_LEAF); switch SW_CELL_A, true
     script "MGScene.walk(#{MUJER}, 21, 10, 4)"                      # (se aparta a la derecha, a la espalda de Snake)
     move -1, [:down, :down, :down, :turn_down]                     # Snake se asoma: un hombre sin ropa en el suelo
+    se "Door exit"; move(7, CLOSE_LEAF); switch SW_CELL_A, false      # (la celda se cierra detras de Snake; la de la mujer, que ya ha salido, sigue
+    #                                                                     cerrada: si no, se cerraban las dos al acabar la escena, tras Mantis y Naomi)
     wait 30
     script "MGTalkHop.cast('Mujer' => #{MUJER})"                     # (saltito al hablar: saltito.rb)
     say "Mujer: ¡Quieto ahí!"

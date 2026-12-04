@@ -2,7 +2,7 @@
 # Pokemon Metal Gear: vistas a traves de las rejillas de los conductos (MGS1). Se abre una vista de lo que hay al otro
 # lado (Pictures/grate_*.png, tools/grate_views.py) con los barrotes delante, y los guardias se mueven mientras salen
 # los dialogos. Desde un evento:
-#   MGGrate.open(:room) { MGGrate.talk }  ... mensajes ...  MGGrate.leave; MGGrate.close   (la conversacion)
+#   MGGrate.open(:hangar_talk) { MGGrate.talk }; MGGrate.settle  ... mensajes ...  MGGrate.leave; MGGrate.close   (la conversacion)
 #   MGGrate.peek(:hangar_up)                                                          (asomarse: se cierra con un boton)
 #   MGGrate.open(:b1_wc) { MGGrate.place(x, y, dir) }  ... mensajes ...  MGGrate.leave(x); MGGrate.close   (un soldado solo)
 #===============================================================================
@@ -10,7 +10,7 @@ module MGGrate
   CHARSET = "trainer_GENOMESOLDIER_interior"
   # rondas de los guardias en cada vista: puntos [x, y (pies), espera en veinteavos de segundo] (por casillas libres)
   PATROLS = {
-    hangar_up:  [[208, 96, 40], [208, 362, 90], [208, 96, 90]],                  # Mike por su lado izquierdo (x 15), delante de la caja
+    hangar_up:  [[112, 40, 40], [112, 320, 30], [560, 320, 60], [112, 320, 30]],   # Kilo por las pasarelas oeste y sur (2F; vista desde la casilla 0,13)
     hangar_low: [[176, 192, 40], [368, 192, 90], [176, 192, 90]]                 # Lima por abajo (fila 20), hasta donde se cruza con Mike
   }
   SPEED = 64.0                                                                    # px por segundo: a paso de ronda (0,5 s por casilla, como en el mapa)
@@ -43,10 +43,20 @@ module MGGrate
     a
   end
 
-  # la conversacion: dos soldados cara a cara
+  # la conversacion: Lima (por la izquierda) y Mike (por la derecha) se juntan entre los tanques, en (13,20) y (15,20) del
+  # Hangar, como en sus rondas (vista desde la casilla 6,12); settle espera a que lleguen y se queden cara a cara
   def talk
-    @actors << actor(237, 270, 6) << actor(333, 270, 4)
-    @actors[-2][:talk] = @actors[-1][:talk] = true
+    [[48, 240], [560, 304]].each do |x0, x1|
+      @actors << actor(x0, 288, x1 > x0 ? 6 : 4, [[x0, 288, 0], [x1, 288, 99_999]]).merge(talk: true, face: x1 > x0 ? 6 : 4)
+    end
+  end
+  def settle
+    talkers = @actors.select { |a| a[:talk] }
+    loop do
+      Graphics.update; Input.update; pbUpdateSceneMap
+      break if talkers.all? { |a| a[:idx] == 0 }                                  # (llegado al final del camino)
+    end
+    talkers.each { |a| a[:path] = nil; a[:wait] = 0; a[:dir] = a[:face] }   # (el primero en llegar ya miraba a los lados)
   end
 
   # un soldado suelto en la vista (x, y de los pies), p. ej. el del lavabo del B1
