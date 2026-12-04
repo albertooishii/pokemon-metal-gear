@@ -2,6 +2,7 @@
 # La version web del juego (mkxp-z para navegador con Nostalgist.js, de white-axe/mkxp-z-libretro-emscripten): carga el juego sola,
 # lo guarda en el navegador para la siguiente vez y las partidas se quedan en el navegador. Deja la pagina en dist/web/.
 #   bash tools/web.sh            (necesita: npm install en tools/web y el motor en work/web/core: mkxp-z_libretro.js y .wasm)
+#   bash tools/web.sh --publicar (ademas, la sube a GitHub Pages: https://albertooishii.github.io/pokemon-metal-gear/)
 # Para probarla en local: python3 tools/web_servidor.py y abrir http://localhost:8080/
 set -e
 cd "$(dirname "$0")/.."
@@ -38,3 +39,15 @@ EOF
 rm -rf dist/web; mkdir -p dist; cp -r "$W/dist" dist/web
 cp LICENSE.txt CREDITOS.md dist/web/; cp "$W/COPYING.white-axe" dist/web/
 echo "version web en dist/web ($PARTS partes del juego, $(du -sh dist/web | cut -f1))"
+
+# GitHub Pages: la rama gh-pages es dist/web tal cual, en un solo commit que sustituye al anterior (con historial, cada version del juego
+# sumaria otros 400 MB al repositorio)
+if [ "$1" = "--publicar" ]; then
+  P=$(mktemp -d); cp -r dist/web/. "$P"
+  V=$(git log -1 --format=%h)
+  (cd "$P" && git init -q -b gh-pages && git add -A &&
+    git commit -qm "Versión web ($V)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" &&
+    git push -qf "$(git -C "$OLDPWD" remote get-url origin)" gh-pages)
+  rm -rf "$P"
+  echo "publicada en https://albertooishii.github.io/pokemon-metal-gear/ (tarda un par de minutos en verse)"
+fi
