@@ -24,7 +24,9 @@ module MGKeys
   def web? = RUBY_PLATFORM.include?("wasm")          # mkxp-z en el navegador (RetroArch web)
   TOUCH = { Input::USE => :A, Input::BACK => :B, Input::ACTION => :X, Input::SPECIAL => :Y }
   TOUCH_OFF = { Input::BACK => :X, Input::JUMPUP => :A }
-  def pad? = joiplay? || (Input::Controller.connected? rescue false)
+  # (en el navegador el teclado llega como un mando, con las mismas teclas que en el ordenador: C, X, Z, D... (tools/web, XP_CONTROLS), y el
+  # motor da por pulsados todos los botones del mando a la vez al pulsar C: ahi no se mira el mando, ni para los textos ni para el Y)
+  def pad? = joiplay? || (!web? && (Input::Controller.connected? rescue false))
   def name(k) = KEYS[k][pad? ? 1 : 0]
   def with_article(k) = pad? ? "el botón #{name(k)}" : "la tecla #{name(k)}"
   def label(k) = pad? ? "Botón #{name(k)}" : "Tecla #{name(k)}"
@@ -86,7 +88,7 @@ module Input
       orig = :"__mg_keys_#{m.to_s.chop}"                                   # (al reiniciar con F12, el de antes)
       alias_method orig, m unless method_defined?(orig) || private_method_defined?(orig)
       define_method(m) do |button|
-        y = (button == SPECIAL || button == JUMPUP) && (Controller.send(ex, :Y) rescue false)
+        y = (button == SPECIAL || button == JUMPUP) && !MGKeys.web? && (Controller.send(ex, :Y) rescue false)
         return true if y && button == SPECIAL
         return false if y
         if MGKeys.joiplay?                                                 # (los botones del movil: MGKeys::TOUCH)
