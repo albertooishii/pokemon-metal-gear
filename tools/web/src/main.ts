@@ -9,6 +9,13 @@ import { Spinner } from "spin.js";
 
 const CORE_NAME = "mkxp-z";
 
+// (se recoge cuanto antes: el navegador lo manda una vez, al ver que la pagina se puede instalar; lo usa la pantalla de "Instalar")
+let installEvent: (Event & { prompt: () => Promise<unknown> }) | null = null;
+window.addEventListener("beforeinstallprompt", (ev) => {
+  ev.preventDefault();
+  installEvent = ev as Event & { prompt: () => Promise<unknown> };
+});
+
 // True if RetroArch was built with OPFS support by passing
 // `HAVE_THREADS=1 PROXY_TO_PTHREAD=1 HAVE_AUDIOWORKLET=1 HAVE_RWEBAUDIO=0 HAVE_AL=0 HAVE_WASMFS=1 HAVE_EXTRA_WASMFS=1`
 // when building RetroArch and building the core with `-pthread`, otherwise false.
@@ -330,6 +337,34 @@ const fetchWithCache = async (
   }
 };
 
+// Pokemon Metal Gear: la primera vez, una pantalla con "Instalar": descarga el juego y, si el navegador deja, instala la pagina como app
+// (beforeinstallprompt: Chrome y Edge; en los demas, solo descarga). Una vez descargada esta version, ya no sale
+const installedKey = "mg instalado " + GAME_HASH;
+if (localStorage.getItem(installedKey) === null) {
+  spinner.stop();
+  const box = document.getElementById("install")!;
+  document.getElementById("install-size")!.textContent = String(
+    Math.round(GAME_SIZE / 1e6),
+  );
+  box.style.display = "flex";
+  await new Promise<void>((resolve) => {
+    document.getElementById("install-button")!.addEventListener(
+      "click",
+      () => {
+        installEvent?.prompt().catch(() => {});
+        // que el navegador no borre el juego si le falta espacio
+        navigator.storage.persist?.().catch(() => {});
+        resolve();
+      },
+      { once: true },
+    );
+  });
+  box.style.display = "none";
+  if (spinnerTarget !== null) {
+    spinner.spin(spinnerTarget);
+  }
+}
+
 const [coreJsBlob, coreWasmBlob, gameBlob, rtpBlob] = await Promise.all([
   fetchWithCache(CORE_JS_SIZE, CORE_JS_HASH, CORE_JS_PATH),
   fetchWithCache(CORE_WASM_SIZE, CORE_WASM_HASH, CORE_WASM_PATH),
@@ -345,6 +380,8 @@ const [coreJsBlob, coreWasmBlob, gameBlob, rtpBlob] = await Promise.all([
     ? null
     : fetchWithCache(RTP_SIZE, RTP_HASH, RTP_PATH, RTP_OPFS_PATH ?? undefined),
 ]);
+
+localStorage.setItem(installedKey, "1");
 
 const nostalgist = await Nostalgist.prepare({
   core: {
