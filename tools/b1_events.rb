@@ -444,7 +444,7 @@ def fuga_events(ev)
     say "Mujer: ¡Growlithe, Rueda Fuego!"
     script "MGMoveAnim.play(:FLAMEWHEEL, #{POKE}, 8, 8, 0..7)"       # la rueda de llamas se forma alrededor de Growlithe...
     script "$game_player.instance_variable_set(:@direction_fix, true); $game_player.jump(1, 0)"   # ...Snake se aparta de un salto a la derecha (sin dejar de mirarla)...
-    script "MGMoveAnim.play(:FLAMEWHEEL, #{POKE}, 8, 8, 8..11)"      # ...y estalla donde estaba
+    script "MGMoveAnim.play(:FLAMEWHEEL, #{POKE}, 8, 8, 16..21)"     # ...y estalla donde estaba (el impacto, en los fotogramas 16-21 de la de BES)
     wait 10
     script "$game_player.instance_variable_set(:@direction_fix, false)"
     say "Snake: ¡Ufff! ¡Mierda!"
