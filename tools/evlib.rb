@@ -125,7 +125,12 @@ def event(id, name, x, y, pages) = set(dup(TPL), id: id, name: name, x: x, y: y,
 # (shy: se esconde si Snake se acerca a esas casillas y vuelve a salir cuando se aleja: el Krabby entre las rocas, el Shellder; escenas.rb)
 def living_pokemon(id, sp, x, y, text, dir: 2, route: nil, wall: false, through: wall, offset: nil, stays: false, shy: nil)
   event(id, "Pokemon #{sp}#{" timido(#{shy})" if shy}#{" (pared)" if wall}#{" offset(#{offset.join(",")})" if offset}", x, y, [page(graphic: "Followers/#{sp}", dir: dir, step_anime: true, route: route && route(route), through: through,
-                                         list: cmds { script "GameData::Species.play_cry(:#{sp})"; say text }),
+                                         list: cmds { script "GameData::Species.play_cry(:#{sp})"; say text
+                                                      unless stays   # (la primera vez, que no son salvajes: un amigo del autor les tiraba Poké Balls)
+                                                        if_script("!$PokemonGlobal.mg_living_hint") {
+                                                          say "Es un Pokémon de la base: no se puede capturar. Los Pokémon salvajes salen en la hierba alta y en el agua."
+                                                          script "$PokemonGlobal.mg_living_hint = true" }
+                                                      end }),
                                     *(stays ? [] : [page(switch: 264)])])   # (en el posjuego ya no queda nadie trabajando en la base, ni sus Pokemon: el autor)
 end
 # algo que examinar con su mundo (un tablon, la etiqueta de una caja, un aviso...): sin dibujo, sobre el objeto ya pintado en el mapa

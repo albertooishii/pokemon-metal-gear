@@ -1115,6 +1115,9 @@ class Sprite_Character
 end
 
 #===============================================================================
+# Pokemon de adorno (living_pokemon de tools/evlib.rb): el aviso de que no son salvajes sale solo la primera vez
+class PokemonGlobalMetadata; attr_accessor :mg_living_hint; end
+
 # Pokemon de adorno timidos (living_pokemon shy: N, "timido(N)" en el nombre): si Snake se acerca a N casillas se esconden (se
 # apagan deprisa: el Krabby se mete entre las rocas, el Shellder se cierra) y, cuando se aleja, vuelven a salir despacio (el autor)
 #===============================================================================

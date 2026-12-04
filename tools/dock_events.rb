@@ -78,9 +78,11 @@ def dock_events
       say "Snake: Parece que el ascensor que hay detrás es el único camino."
       say "Campbell: Como yo esperaba. Use el ascensor para subir a la superficie. Y asegúrese de que nadie le vea."
       say "Campbell: Si es necesario, contácteme por Códec. La frecuencia es 140.85. Puede llamarme desde el menú."
+      say "Campbell: Pulse [el menu] para abrir el menú. Ahí tiene el Códec, sus Pokémon y la mochila."
       say "Campbell: Cuando contactemos con usted, el Códec emitirá un pitido."
       say "Campbell: El receptor del Códec estimula directamente los huesecillos de su oreja. Solo usted podrá escucharlo."
       say "Campbell: Y tenga cuidado: los soldados Genoma llevan Pokémon. Si le descubren, no dudarán en usarlos contra usted."
+      say "Campbell: Necesitará un buen equipo para hacerles frente. Busque en el agua: muchos Pokémon salvajes se esconden ahí."
       say "Snake: Bien, estoy listo para ir."
       script "MGCodec.close"
       self_switch "A", true
@@ -197,9 +199,10 @@ def dock_events
                           route: [:dir_fix_on, [:wait, 40], :left, :left, [:wait, 25], :left, [:wait, 50], :right, [:wait, 15], :right, :right,   #   x 28 a la 33;
                                   [:wait, 35], :right, :right, [:wait, 45], :left, :left])                                                         #   si Snake se acerca,
   #                                                                       se mete entre ellas: el autor)
-  ev[44] = living_pokemon(44, "SLOWPOKE", 4, 44, "Slowpoke se ha quedado mirando el agua. Parece que piensa en pescar... o en nada.", dir: 2,
-                          route: [[:wait, 160], :turn_left, [:wait, 80], :turn_down, [:wait, 220], :turn_right, [:wait, 60], :turn_down])   # (gira la cabeza, despacio)
-  ev[45] = living_pokemon(45, "SHELLDER", 4, 48, "Shellder se cierra de golpe al verte acercarte.", shy: 2)
+  # (Slowpoke y Shellder, en las rocas de la escalera, donde no se llega: en el suelo, junto al agua con salvajes, parecian capturables; el autor)
+  ev[44] = living_pokemon(44, "SLOWPOKE", 3, 46, "Slowpoke se ha quedado mirando el agua. Parece que piensa en pescar... o en nada.", dir: 6,
+                          route: [[:wait, 160], :turn_down, [:wait, 80], :turn_right, [:wait, 220], :turn_down, [:wait, 60], :turn_right])   # (gira la cabeza, despacio)
+  ev[45] = living_pokemon(45, "SHELLDER", 5, 50, "Shellder se cierra de golpe al verte acercarte.", shy: 2)
   ev[46] = notice(46, 5, 16, "Una caja de suministros: «Pokécomida para los Pokémon de la unidad. Dos raciones al día; los de tipo Agua, aparte».")
   ev[47] = notice(47, 16, 30, "Una caja de suministros: «Repuestos de Poké Ball. Firmado: intendencia».")
   ev[48] = notice(48, 9, 37, "Un aviso en los bidones: «Combustible. Prohibido sacar Pokémon de tipo Fuego a menos de 5 metros».")
