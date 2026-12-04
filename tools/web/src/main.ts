@@ -573,30 +573,35 @@ nostalgist.getCanvas().requestFullscreen = (options) =>
   document.documentElement.requestFullscreen(options);
 
 // Pokemon Metal Gear: el juego sabe si se juega con los botones tactiles (teclas.rb, MGKeys: los textos dicen "el boton A" y no "la tecla C")
-try {
-  const fs = nostalgist.getEmscriptenFS();
-  if (touch) {
-    fs.mkdirTree(SAVE_DIRECTORY);
-    fs.writeFile(SAVE_DIRECTORY + "/tactil", "1");
-  } else {
-    try {
-      fs.unlink(SAVE_DIRECTORY + "/tactil");
-    } catch {
-      // (no estaba)
-    }
-  }
-} catch {
-  // (FS aun no disponible)
-}
 if (opfs !== null) {
   try {
+    const saves = await opfs.getDirectoryHandle("saves", { create: true });
+    const mkxpz = await saves.getDirectoryHandle(CORE_NAME, { create: true });
     if (touch) {
       await opfs.getFileHandle("tactil", { create: true });
+      await mkxpz.getFileHandle("tactil", { create: true });
     } else {
-      await opfs.removeEntry("tactil");
+      await opfs.removeEntry("tactil").catch(() => {});
+      await mkxpz.removeEntry("tactil").catch(() => {});
     }
   } catch {
     // (no estaba)
+  }
+} else {
+  try {
+    const fs = nostalgist.getEmscriptenFS();
+    if (touch) {
+      fs.mkdirTree(SAVE_DIRECTORY);
+      fs.writeFile(SAVE_DIRECTORY + "/tactil", "1");
+    } else {
+      try {
+        fs.unlink(SAVE_DIRECTORY + "/tactil");
+      } catch {
+        // (no estaba)
+      }
+    }
+  } catch {
+    // (FS aun no disponible)
   }
 }
 
