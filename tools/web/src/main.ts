@@ -185,12 +185,23 @@ if (window.sessionStorage.getItem(sessionStorageKey) !== "ready") {
   throw "Reloading once to make coi-serviceworker.js less flaky";
 }
 if (!window.crossOriginIsolated) {
+  // (unas pocas veces: si el navegador no lo consigue, se avisa en vez de recargar sin fin)
+  const tries = Number(sessionStorage.getItem("mg recargas") ?? 0);
+  if (tries >= 3) {
+    status(
+      "Este navegador no puede abrir el juego. Prueba con Chrome, Edge, Firefox o Safari al día.",
+    );
+    spinner.stop();
+    throw "Cross-origin isolation is not enabled";
+  }
+  sessionStorage.setItem("mg recargas", String(tries + 1));
   console.error(
     "Cross-origin isolation is not enabled; reloading to enable it",
   );
   location.reload();
   throw "Reloading to enable cross-origin isolation";
 }
+sessionStorage.removeItem("mg recargas");
 
 const opfs = !HAVE_OPFS
   ? null

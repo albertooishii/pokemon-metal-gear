@@ -89,6 +89,11 @@
       background-color: #000;
     "
   >
+    <script>
+      // Safari (iPhone/iPad) no conoce "credentialless", que coi-serviceworker pone por defecto fuera de Chrome y Firefox: la pagina
+      // nunca quedaba aislada y se recargaba sin fin. Todo se sirve desde aqui mismo, asi que "require-corp" vale en todos
+      window.coi = { coepCredentialless: () => false };
+    </script>
     <script src="./coi-serviceworker.min.js"></script>
     <script>
       // Send a dummy message every 5 seconds to prevent coi-serviceworker.js from being killed by Firefox for taking too long to fetch large files
