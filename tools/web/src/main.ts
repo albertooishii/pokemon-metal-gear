@@ -475,7 +475,7 @@ if (localStorage.getItem(installedKey) === null) {
   }
 }
 
-const [coreJsBlob, coreWasmBlob, gameBlob, rtpBlob] = await Promise.all([
+const fetched = await Promise.all([
   fetchWithCache(
     CORE_JS_SIZE,
     CORE_JS_HASH,
@@ -514,6 +514,13 @@ if (!skipUpdate) {
   localStorage.setItem(installedKey, "1");
 }
 
+// (se suelta en cuanto esta en el motor: en el iPhone no cabe dos veces en memoria)
+const [coreJsBlob, coreWasmBlob, , rtpBlob] = fetched;
+let gameBlob: Blob | null = fetched[2];
+fetched[2] = null;
+const GAME_FILE =
+  GAME_PATH === null ? null : toBase64(GAME_PATH, true) + ".mkxpz";
+
 const touch =
   primaryInput === "touch" || window.matchMedia("(pointer: coarse)").matches;
 
@@ -526,13 +533,11 @@ const nostalgist = await Nostalgist.prepare({
   },
   rom:
     // Pokemon Metal Gear: el juego, en memoria aunque haya OPFS (abrir el zip desde OPFS, con sus 23.000 archivos, no acaba en el movil);
-    // OPFS sigue para guardar la copia descargada y las partidas
-    GAME_PATH === null || gameBlob === null
+    // OPFS sigue para guardar la copia descargada y las partidas. Aqui va vacio y se llena en beforeLaunch, a trozos: Nostalgist lo
+    // copiaba entero cuatro o cinco veces (2 GB para 413 MB) y en el iPhone Safari cerraba la pagina
+    GAME_FILE === null || gameBlob === null
       ? undefined
-      : {
-          fileName: toBase64(GAME_PATH, true) + ".mkxpz",
-          fileContent: gameBlob,
-        },
+      : { fileName: GAME_FILE, fileContent: new Blob([]) },
   bios:
     opfs !== null || rtpBlob === null
       ? undefined
@@ -540,6 +545,23 @@ const nostalgist = await Nostalgist.prepare({
           fileName: "RTP.mkxpz",
           fileContent: rtpBlob,
         },
+  beforeLaunch: async (n: Nostalgist) => {
+    if (GAME_FILE === null || gameBlob === null) return;
+    const FS = n.getEmscriptenFS();
+    const stream = FS.open(
+      "/home/web_user/retroarch/userdata/content/" + GAME_FILE,
+      "w",
+    );
+    const CHUNK = 16 << 20;
+    for (let off = 0; off < gameBlob.size; off += CHUNK) {
+      const buf = new Uint8Array(
+        await gameBlob.slice(off, off + CHUNK).arrayBuffer(),
+      );
+      FS.write(stream, buf, 0, buf.length);
+    }
+    FS.close(stream);
+    gameBlob = null;
+  },
   emscriptenModule: {
     preRun: [
       (module) => {
