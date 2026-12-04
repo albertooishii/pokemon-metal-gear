@@ -44,6 +44,7 @@ Composiciones originales de Metal Gear Solid (Konami), música de Kazuki Muraoka
 
 ## Motor y plugins
 - Pokémon Essentials v21.1 (Maruno y colaboradores) sobre mkxp-z
+- Versión web (tools/web.sh): mkxp-z para navegador (núcleo libretro de mkxp-z, GPL) y la página con Nostalgist.js de white-axe (https://github.com/white-axe/mkxp-z-libretro-emscripten, The Unlicense), con Nostalgist.js (arianrhodsandlot, MIT) y RetroArch (Libretro, GPL)
 - v21.1 Hotfixes, Deluxe Battle Kit y Animated Pokémon System (Lucidious89 y colaboradores)
 - Sprites animados de Pokémon: proyectos de la comunidad (Smogon y otros; ver créditos del Animated Pokémon System)
 - Animaciones de los movimientos y sus sonidos (1.490 animaciones, Graphics/Animations y Audio/SE PRSFX), de Pokémon Essentials BES (PokeLiberty, https://github.com/PokeLiberty/Essentials-BES): Pokémon Reborn Team; Gen 8 Animation Project (StCooler, DarrylBD99, WolfPP, ardicoozer, riddlemeree); Gen 9 Animation Project (KRLW890 y Nut0066, con Toxillian, QuahogTheCreator, Lcorp y Shashu-Greninja); josmancia, julieharu y sakDayne. Recopilación de BES: Pira y Clara. La Explosión, la de antes: la de Pokémon Essentials de serie (tools/anim_antiguas.py). La entrada de los Pokémon Oscuros es su Niebla (Reborn) con la niebla recoloreada en morado (tools/aura_oscura.py).
