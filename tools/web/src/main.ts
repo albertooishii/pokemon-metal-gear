@@ -398,6 +398,9 @@ const [coreJsBlob, coreWasmBlob, gameBlob, rtpBlob] = await Promise.all([
 
 localStorage.setItem(installedKey, "1");
 
+const touch =
+  primaryInput === "touch" || window.matchMedia("(pointer: coarse)").matches;
+
 const nostalgist = await Nostalgist.prepare({
   core: {
     name: CORE_NAME,
@@ -423,6 +426,7 @@ const nostalgist = await Nostalgist.prepare({
   emscriptenModule: {
     preRun: [
       (module) => {
+        module.ENV.MG_TOUCH = touch ? "1" : "0";
         if (opfs !== null) {
           // Indicate to RetroArch that we want to enable OPFS support if it's supported
           module.ENV.OPFS_MOUNT = PERSISTENT_DIRECTORY;
@@ -527,9 +531,6 @@ if (opfs !== null) {
 
 bar.destroy();
 spinner.stop();
-
-const touch =
-  primaryInput === "touch" || window.matchMedia("(pointer: coarse)").matches;
 
 // RetroArch pide la pantalla completa para su lienzo (en el movil, al tocar): asi taparia los botones y el menu, que van encima; que sea
 // la de toda la pagina
