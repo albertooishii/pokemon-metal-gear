@@ -595,6 +595,9 @@ spinner.stop();
 // la de toda la pagina
 nostalgist.getCanvas().requestFullscreen = (options) =>
   document.documentElement.requestFullscreen(options);
+// y al arrancar (su video no es a pantalla completa) la quita: que solo la quite el menu de los tres puntos (o Esc)
+const exitFullscreen = document.exitFullscreen.bind(document);
+document.exitFullscreen = () => Promise.resolve();
 
 // Pokemon Metal Gear: el juego sabe si se juega con los botones tactiles (teclas.rb, MGKeys: los textos dicen "el boton A" y no "la tecla C").
 // Ruby va aislado (no ve el entorno ni el resto de archivos): solo ve su carpeta de partidas, como /Save/ (la que monta mkxp-z con el
@@ -716,7 +719,7 @@ if (touch && gamepadTarget !== null) {
   const actions: Record<string, () => void> = {
     fullscreen: () => {
       if (document.fullscreenElement !== null) {
-        document.exitFullscreen().catch(() => {});
+        exitFullscreen().catch(() => {});
       } else {
         fullscreen();
       }
