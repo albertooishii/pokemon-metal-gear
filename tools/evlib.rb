@@ -128,7 +128,7 @@ def living_pokemon(id, sp, x, y, text, dir: 2, route: nil, wall: false, through:
                                          list: cmds { script "GameData::Species.play_cry(:#{sp})"; say text
                                                       unless stays   # (la primera vez, que no son salvajes: un amigo del autor les tiraba Poké Balls)
                                                         if_script("!$PokemonGlobal.mg_living_hint") {
-                                                          say "Es un Pokémon de la base: no se puede capturar. Los Pokémon salvajes salen en la hierba alta y en el agua."
+                                                          say "Es un Pokémon de la base: no se puede capturar. Los salvajes son los que te salen al paso y te llevan a un combate."
                                                           script "$PokemonGlobal.mg_living_hint = true" }
                                                       end }),
                                     *(stays ? [] : [page(switch: 264)])])   # (en el posjuego ya no queda nadie trabajando en la base, ni sus Pokemon: el autor)
