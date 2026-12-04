@@ -179,3 +179,23 @@ class PokemonSave_Scene
     $player = real
   end
 end
+
+# Las opciones cambiadas desde la pantalla de continuar se guardan en la partida (Essentials solo lo hace con el idioma: si no,
+# al reiniciar sin haber guardado jugando, volvian a las de antes)
+class PokemonOptionScreen
+  alias __mg_opt_start pbStartScreen unless method_defined?(:__mg_opt_start)
+  def pbStartScreen(in_load_screen = false)
+    ret = __mg_opt_start(in_load_screen)
+    if in_load_screen && SaveData.exists?
+      begin
+        data = File.open(SaveData::FILE_PATH, "rb") { |f| Marshal.load(f) }
+        if data.is_a?(Hash)
+          data[:pokemon_system] = $PokemonSystem
+          File.open(SaveData::FILE_PATH, "wb") { |f| Marshal.dump(data, f) }
+        end
+      rescue StandardError
+      end
+    end
+    ret
+  end
+end
