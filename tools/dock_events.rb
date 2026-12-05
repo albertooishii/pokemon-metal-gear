@@ -143,7 +143,6 @@ def dock_events
   # 6-8: raciones (noreste tras los palés, este junto a la balsa, suroeste en la cornisa)
   ev[6] = ration(6, 30, 6, ":POKEBALL"); ev[7] = ration(7, 29, 37); ev[8] = ration(8, 7, 48, ":POKEBALL", 5)   # Poke Balls: esquina tras las cajas (pegada a las vallas) y, al empezar
   ev[31] = ration(31, 1, 33)                                         # Racion: en el rincon del fondo a la izquierda
-  ev[30] = ration(30, 28, 49, ":MYSTICWATER")                        # Agua Mistica: al fondo de la ensenada entre las rocas (docs/objetos.md)
                                                                                                     #   (en la cornisa, antes del conducto), cinco; una sola racion
   # 10: cinematica: la camara va al montacargas, la plataforma baja con el guardia encima y la camara vuelve a Snake
   ev[10] = event(10, "Escena ascensor", 2, 0, [
@@ -213,9 +212,10 @@ def dock_events
   ev[49] = notice(49, 10, 9, "Un tablón en la pared del cobertizo: «Turnos de guardia del muelle, cada uno con su Pokémon: Zubat de noche, Magnemite en los generadores».")
   ev[50] = notice(50, 27, 10, "La hoja de carga del camión: «Raciones, Pokécomida y Poké Ball para el helipuerto».")
   # las tres taquillas de la pared del cobertizo (Twin Snakes; el autor), con lo que ve Snake dentro la primera vez (como en la Armeria)
-  ev[51] = locker_event(51, 7, 10, ["Un chaleco salvavidas y un termo de café... congelado. En este muelle se hiela hasta el café."])
+  ev[51] = locker_event(51, 7, 10, ["Un chaleco salvavidas y un termo de café... congelado. En este muelle se hiela hasta el café.",
+                                    "En un bolsillo del chaleco hay algo..."], item: "POKEBALL", count: 2)
   ev[52] = locker_event(52, 8, 10, ["Una hoja de turnos pegada por dentro: «Guardia del muelle: dos hombres. Y que NADIE vuelva a dar de comer a los Wingull».",
-                                    "...Ya decía yo que había muchos."])
+                                    "...Ya decía yo que había muchos.", "Debajo de la hoja, alguien dejó algo..."], item: "ANTIDOTE")
   ev[53] = locker_event(53, 9, 10, ["Entre unas botas de agua hay algo guardado..."], item: "POTION")
   ev
 end

@@ -315,7 +315,7 @@ Land,7
     40,ZUBAT,2,3
     30,KRABBY,2,3
     20,SHELLDER,2,3
-    10,MAGNEMITE,3
+    10,PSYDUCK,3
 #-------------------------------
 [077] # Shadow Moses Heliport (hierba alta nevada a la derecha)
 Land,21
@@ -456,8 +456,8 @@ Land,7
     40,ZUBAT,2,3
     30,KRABBY,2,3
     20,SHELLDER,2,3
-    10,MAGNEMITE,3
-    15,TENTACOOL,2,3
+    10,PSYDUCK,3
+    15,STARYU,2,3
     10,PIDGEY,2,3
 #-------------------------------
 [076,2] # etapa 2
@@ -465,8 +465,8 @@ Land,7
     40,ZUBAT,2,3
     30,KRABBY,2,3
     20,SHELLDER,2,3
-    10,MAGNEMITE,3
-    15,TENTACOOL,2,3
+    10,PSYDUCK,3
+    15,STARYU,2,3
     10,PIDGEY,2,3
     15,HORSEA,2,3
     10,EEVEE,2,3
@@ -476,8 +476,8 @@ Land,7
     40,ZUBAT,2,3
     30,KRABBY,2,3
     20,SHELLDER,2,3
-    10,MAGNEMITE,3
-    15,TENTACOOL,2,3
+    10,PSYDUCK,3
+    15,STARYU,2,3
     10,PIDGEY,2,3
     15,HORSEA,2,3
     10,EEVEE,2,3

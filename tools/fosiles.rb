@@ -4,7 +4,6 @@
 # build_blocks_map y tools/dock.rb al montar cada mapa (with_fossils), desde el evento FOSSIL_ID0.
 require_relative "evlib"
 FOSSILS = {
-  76  => [[5, 15, :HELIXFOSSIL]],                                                      # Muelle: Omanyte
   83  => [[4, 38, :DOMEFOSSIL]],                                                       # conducto inundado: Kabuto
   98  => [[3, 12, :OLDAMBER]]                                                          # Cueva: Aerodactyl
 }

@@ -670,7 +670,7 @@ wr("trainers.txt", add(rd("trainers.txt"), <<~T))
   #-------------------------------
   [GENOMESOLDIER,Bravo]
   LoseText = Tenía que haber pedido refuerzos...
-  Pokemon = VOLTORB,2
+  Pokemon = KRABBY,2
   #-------------------------------
   [GENOMESOLDIER,Charlie]
   LoseText = Zzz... ¿eh? ¿Qué...?
@@ -1284,8 +1284,8 @@ wr("trainers.txt", add(File.read("#{P}/trainers.txt", encoding: "UTF-8"), vr))
 # 10 el posjuego). Cada zona: las de siempre al llegar (las de abajo, [mapa]); tras los jefes siguientes, alguna mas a su nivel ([mapa,etapa],
 # acumulando); en el posjuego, todas las de su tema, evolucionadas, a nivel 50-60 (los raros, 58-60). Las formas de Alola: MGWild::FORMS
 MG_STAGES = {
-  76  => ["Land,7", [[40, :ZUBAT, 2, 3], [30, :KRABBY, 2, 3], [20, :SHELLDER, 2, 3], [10, :MAGNEMITE, 3, 3]],
-          { 1 => [[15, :TENTACOOL, 2, 3]], 2 => [[15, :HORSEA, 2, 3]] },
+  76  => ["Land,7", [[40, :ZUBAT, 2, 3], [30, :KRABBY, 2, 3], [20, :SHELLDER, 2, 3], [10, :PSYDUCK, 3, 3]],   # (el tutorial: nada que paralice ni
+          { 1 => [[15, :STARYU, 2, 3]], 2 => [[15, :HORSEA, 2, 3]] },                                       #   envenene, el autor)
           [[15, :CLOYSTER], [15, :TENTACRUEL], [15, :SEADRA], [5, :LAPRAS]]],   # (en el agua y los charcos; los de tierra, MG_FLOOR)
   77  => ["Land,21", [[30, :SMOOCHUM, 5, 6], [30, :SWINUB, 5, 6], [20, :SNOVER, 5, 6], [10, :SNEASEL, 6, 6], [10, :DELIBIRD, 6, 6]],
           { 1 => [[15, :TEDDIURSA, 5, 6]], 2 => [[15, :SEEL, 5, 6]] },
@@ -1408,7 +1408,7 @@ wr("encounters.txt", add(add(rd("encounters.txt"), <<~T), MG_STAGED_ENCOUNTERS))
       40,ZUBAT,2,3
       30,KRABBY,2,3
       20,SHELLDER,2,3
-      10,MAGNEMITE,3
+      10,PSYDUCK,3
   #-------------------------------
   [077] # Shadow Moses Heliport (hierba alta nevada a la derecha)
   Land,21
