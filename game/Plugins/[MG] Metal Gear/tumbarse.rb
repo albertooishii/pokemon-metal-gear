@@ -1,6 +1,6 @@
 #===============================================================================
 # Pokemon Metal Gear: en vez de correr, Snake se tumba y repta: mientras se mantiene la tecla de correr (o, en Opciones, un toque lo
-# alterna); bajo un hueco sigue tumbado al soltarla y se levanta al salir.
+# alterna); bajo un hueco sigue tumbado al soltarla (y fuera, otro toque lo levanta: nunca se levanta solo).
 # Tumbado: avanza muy despacio, usa el sprite tumbado (RunCharset = snake_crouch), los
 # guardias solo le detectan de cerca y puede meterse en huecos (terrain tag :Crawl),
 # donde queda escondido.
@@ -32,14 +32,13 @@ class Game_Player
     set_movement_type(moving? ? :walking : :walking_stopped)
   end
 
-  # "Mantener" (de serie): al soltar la tecla se levanta; si esta bajo un hueco, al salir de el (mg_stand_after_crawl)
+  # "Mantener" (de serie): al soltar la tecla se levanta; bajo un hueco sigue tumbado (para levantarse, otro toque fuera)
   def mg_crouch_release
     return if !@mg_crouch_key || Input.press?(Input::BACK) || mg_crouch_blocked?
     @mg_crouch_key = false
     mg_set_crouch(false) if mg_crouching? && !mg_under_something?
   end
   def mg_crouch_hold? = $PokemonSystem.mg_crouch_mode == 0
-  def mg_crouch_held? = mg_crouch_hold? && @mg_crouch_key && Input.press?(Input::BACK)
 
   alias __mg_crouch_set_movement_type set_movement_type unless method_defined?(:__mg_crouch_set_movement_type) || private_method_defined?(:__mg_crouch_set_movement_type)
   def set_movement_type(type)
@@ -61,17 +60,6 @@ class Game_Player
     end
     mg_crouch_release if mg_crouch_hold?
     __mg_crouch_update
-    mg_stand_after_crawl
-  end
-
-  # Al salir gateando de un sitio (conducto, hueco) a donde ya cabe de pie, Snake se levanta solo al pararse
-  def mg_stand_after_crawl
-    under = mg_under_something?
-    @mg_stand_at = System.uptime + 0.35 if @mg_was_under && !under && mg_crouching?
-    @mg_was_under = under
-    return if !@mg_stand_at || moving? || System.uptime < @mg_stand_at
-    @mg_stand_at = nil
-    mg_set_crouch(false) if mg_crouching? && !under && !@move_route_forcing && !mg_crouch_held?   # (con la tecla mantenida, sigue)
   end
 
   CRAWL_MAPS = [82, 83, 87]                                              # conductos: siempre tumbado, no se puede levantar
