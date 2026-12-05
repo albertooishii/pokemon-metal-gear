@@ -53,7 +53,7 @@ def tent_events
            say "Naomi: Tiene truco. Solo lleva una carga. Cuando la gastes, tendrás que rellenarlo descansando en el catre de una carpa médica como esta."
            say "Naomi: Si encuentras más carpas por la instalación, podrás llevar más cargas."
            say "Snake: ¿Y tú cómo sabes tanto de esto?"
-           say "Naomi: Soy la jefa del equipo médico de FOX-HOUND, ¿recuerdas?"
+           say "Naomi: Te recuerdo que soy la jefa del equipo médico de FOX-HOUND."
            script "MGCodec.close"
          }),
     6 => chest_side(6, 3, 5, TENT, 1), 8 => chest_side(8, 5, 5, TENT, 1),        # (la caja, centrada en su casilla, asoma a las dos de los lados)
