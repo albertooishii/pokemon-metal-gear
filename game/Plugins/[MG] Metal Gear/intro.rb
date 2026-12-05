@@ -7,7 +7,7 @@ module MGIntro
   # [lineas, alineacion]; la primera linea va mas grande
   CREDITS = [
     [["Un fangame de", "Alberto Oishii"], :left],
-    [["Basado en METAL GEAR SOLID", "Hideo Kojima  ·  Konami"], :right],
+    [["Basado en METAL GEAR SOLID", "de Hideo Kojima  ·  Konami"], :right],
     [["Pokémon", "Nintendo  ·  Game Freak  ·  Creatures"], :left]
   ]
   TITLE = "POKÉMON METAL GEAR"   # sale en la subida del ascensor del muelle (MGLift.ride), como en MGS1
