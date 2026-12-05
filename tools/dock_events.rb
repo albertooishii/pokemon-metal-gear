@@ -93,14 +93,19 @@ def dock_events
   # (la deteccion va en paralelo, pero la llamada en autorun: abrir el codec desde un proceso paralelo lo re-ejecuta en bucle)
   ev[13] = event(13, "Codec arrastrarse", 3, 0, [
     page(trigger: 4, switch: SW_DOCK_INTRO, list: cmds {
-      if_script("$game_player.y.between?(#{ry + rh}, #{ry + rh + 2}) && $game_player.x.between?(#{rx - 1}, #{rx + rw})") { self_switch "A", true }
+      # (justo una casilla antes de las de gatear: debajo, y = 40, x 4-8; o encima, y = 36, x 6-8)
+      if_script("p = $game_player; (p.y == #{ry + rh} && p.x.between?(#{rx - 2}, #{rx + rw - 1})) || (p.y == #{ry - 1} && p.x.between?(#{rx}, #{rx + rw - 1}))") { self_switch "A", true }
     }),
     page(trigger: 3, self_sw: "A", list: cmds {
       script "MGCodec.call(:campbell, \"140.85\")"
       say "Campbell: Snake, tendrá que gatear para pasar por ahí."
-      say "Campbell: Primero agáchese manteniendo pulsado [el B] y luego use [la cruceta] para gatear en la dirección que quiera."
+      if_else("$PokemonSystem.mg_crouch_mode == 0",                 # (segun la opcion de Agacharse: mantener o alternar)
+        proc { say "Campbell: Agáchese manteniendo pulsado [el B] y use [la cruceta] para gatear en la dirección que quiera." },
+        proc { say "Campbell: Primero agáchese pulsando [el B] y luego use [la cruceta] para gatear en la dirección que quiera." })
       say "Naomi: Ten mucho cuidado. Gateando avanzarás despacio... aunque a los guardias les costará más verte."
-      say "Campbell: Para ponerse de pie, pulse otra vez [el B]."
+      if_else("$PokemonSystem.mg_crouch_mode == 0",
+        proc { say "Campbell: Para ponerse de pie, suelte [el B]. Bajo algo, no podrá levantarse hasta salir: fuera, púlselo otra vez." },
+        proc { say "Campbell: Para ponerse de pie, pulse otra vez [el B]." })
       script "MGCodec.close"
       self_switch "B", true
     }),
