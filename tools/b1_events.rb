@@ -40,8 +40,14 @@ def b1_events
   wx, wyb = B1P["wc_door"]                                         # la del lavabo, sin llave (se llega por detras de su muro)
   leaf_door(ev, 50, wx, wyb, "door_b1", SW_WC, "Puerta", cmds { se "Door enter"; move(50, OPEN_LEAF); switch SW_WC, true }, block_gap: false)
   B1P["cell_doors"].each_with_index do |(cx, cyb), i|              # puertas de las celdas (se abren con la historia)
+    locked = proc { say "La puerta de la celda está cerrada a cal y canto." }
     leaf_door(ev, CELL_A_DOOR_ID + i * 3, cx, cyb, "door_cell", [SW_CELL_A, SW_CELL_M][i], "Puerta de celda", cmds {
-      say "La puerta de la celda está cerrada a cal y canto."
+      if i == 0                                                    # (la del Jefe: tras la fuga se abre desde dentro; si no, volviendo
+        if_else("$game_switches[#{SW_FUGA_FIN}]",                  #   por el hueco del conducto, Snake se quedaba encerrado)
+          proc { se "Door enter"; move(CELL_A_DOOR_ID, OPEN_LEAF); switch SW_CELL_A, true }, locked)
+      else
+        instance_eval(&locked)
+      end
     })
   end
   B1P["beds"].each_with_index do |(bx, by), i|                     # catres: el equipo descansa
