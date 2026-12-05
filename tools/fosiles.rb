@@ -5,7 +5,8 @@
 require_relative "evlib"
 FOSSILS = {
   83  => [[4, 38, :DOMEFOSSIL]],                                                       # conducto inundado: Kabuto
-  98  => [[3, 12, :OLDAMBER]]                                                          # Cueva: Aerodactyl
+  98  => [[3, 12, :OLDAMBER],                                                         # Cueva: Aerodactyl
+          [3, 35, :HELIXFOSSIL]]                                                       #   y Omanyte, en la orilla del lago (antes en el Muelle)
 }
 FOSSIL_ID0 = 260
 

@@ -27,6 +27,7 @@ def pasaje_events
     ev[3 + i] = event(3 + i, "Puerta", x + i, yb, door_pages(g, use, cmds { door_pass([3, 4], [125, 4 + i, 28, 8]) }))
   end
   ev[10] = item_ball(10, *PSP["ration"], ":HYPERPOTION")
+  ev[15] = item_ball(15, 26, 16, ":MYSTICWATER")                    # Agua Mistica: al fondo del pasillo de en medio (antes en el Muelle, el tutorial)
   PSP["ammo"].each_with_index { |(ax, ay), i| ev[11 + i] = item_ball(11 + i, ax, ay, ":ULTRABALL", 2) }
   extra = JSON.parse(File.read("work/blocks/pasaje_blocks.json"))["extra"]
   id = 20

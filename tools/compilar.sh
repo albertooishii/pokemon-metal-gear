@@ -8,6 +8,8 @@ for f in "Plugins/[MG] Metal Gear/"*.rb; do
 done
 rm -f /tmp/mg_sintaxis.$$
 [ $fail = 1 ] && exit 1
+ruby ../tools/test_pokedex.rb >/tmp/mg_dex.$$ || { cat /tmp/mg_dex.$$; rm -f /tmp/mg_dex.$$; exit 1; }   # (nada fuera de la Pokedex: el autor)
+rm -f /tmp/mg_dex.$$
 antes=$(stat -c %Y Data/PluginScripts.rxdata 2>/dev/null || echo 0)
 out=$(MG_COMPILE=1 SDL_VIDEODRIVER=x11 timeout 300 ./mkxp-z.x86_64 debug 2>&1)
 out=$(echo "$out" | grep -v fluidsynth)                                           # (avisos del sintetizador de MIDI: no cuentan)
