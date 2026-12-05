@@ -130,7 +130,7 @@ wr("map_metadata.txt", add(rd("map_metadata.txt"), <<~T))
   Name = Almacén de cabezas nucleares, B2
   Outdoor = false
   ShowArea = true
-  BattleBack = hangar
+  BattleBack = oficina                       # (el de oficina, como el B1 y el laboratorio de Otacon: el autor)
   Flags = Magnetic
   MapPosition = 0,13,8
   #-------------------------------
