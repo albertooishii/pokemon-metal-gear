@@ -1,5 +1,6 @@
 #===============================================================================
-# Pokemon Metal Gear: en vez de correr, Snake se tumba y repta (un toque a la tecla de correr lo alterna).
+# Pokemon Metal Gear: en vez de correr, Snake se tumba y repta: mientras se mantiene la tecla de correr (o, en Opciones, un toque lo
+# alterna); bajo un hueco sigue tumbado al soltarla y se levanta al salir.
 # Tumbado: avanza muy despacio, usa el sprite tumbado (RunCharset = snake_crouch), los
 # guardias solo le detectan de cerca y puede meterse en huecos (terrain tag :Crawl),
 # donde queda escondido.
@@ -14,19 +15,31 @@ class Game_Player
 
   def mg_crouching? = (@mg_crouch == true)
   def mg_set_crouch(on)                                              # para escenas y acciones (sin las comprobaciones de la tecla)
-    @mg_crouch = on; set_movement_type(moving? ? :walking : :walking_stopped)
+    @mg_crouch = on; @mg_crouch_key = false if !on; set_movement_type(moving? ? :walking : :walking_stopped)
   end
 
-  # La tecla de correr alterna tumbado/de pie (un toque basta); bajo un hueco no puedes levantarte
+  def mg_crouch_blocked? = @move_route_forcing || jumping? || $game_temp.in_menu || $game_temp.message_window_showing || pbMapInterpreterRunning?
+
+  # La tecla de correr alterna tumbado/de pie (un toque basta; la opcion "Alternar"); bajo un hueco no puedes levantarte
   def mg_toggle_crouch
-    return if @move_route_forcing || jumping? || $game_temp.in_menu || $game_temp.message_window_showing || pbMapInterpreterRunning?
+    return if mg_crouch_blocked?
     return if @mg_crouch && mg_under_something?
     return if respond_to?(:mg_boxed?) && mg_boxed?                   # dentro de la caja no se tumba
     return if MGPokeRun.active?                                      # (manejando a un Pokemon: con ese boton se vuelve con Snake)
     return if MGRaven.scope?                                         # (con la mira contra Raven: con ese boton se quita)
     @mg_crouch = !@mg_crouch
+    @mg_crouch_key = @mg_crouch                                      # (de serie, "Mantener": al soltar la tecla, de pie)
     set_movement_type(moving? ? :walking : :walking_stopped)
   end
+
+  # "Mantener" (de serie): al soltar la tecla se levanta; si esta bajo un hueco, al salir de el (mg_stand_after_crawl)
+  def mg_crouch_release
+    return if !@mg_crouch_key || Input.press?(Input::BACK) || mg_crouch_blocked?
+    @mg_crouch_key = false
+    mg_set_crouch(false) if mg_crouching? && !mg_under_something?
+  end
+  def mg_crouch_hold? = $PokemonSystem.mg_crouch_mode == 0
+  def mg_crouch_held? = mg_crouch_hold? && @mg_crouch_key && Input.press?(Input::BACK)
 
   alias __mg_crouch_set_movement_type set_movement_type unless method_defined?(:__mg_crouch_set_movement_type) || private_method_defined?(:__mg_crouch_set_movement_type)
   def set_movement_type(type)
@@ -41,7 +54,12 @@ class Game_Player
 
   alias __mg_crouch_update update unless method_defined?(:__mg_crouch_update) || private_method_defined?(:__mg_crouch_update)
   def update
-    mg_toggle_crouch if Input.trigger?(Input::BACK) && $game_temp.mg_item_frame != Graphics.frame_count   # (si no la ha usado un objeto)
+    if Input.trigger?(Input::BACK) && $game_temp.mg_item_frame != Graphics.frame_count   # (si no la ha usado un objeto)
+      if !mg_crouch_hold? || !mg_crouching? then mg_toggle_crouch
+      else @mg_crouch_key = true                                       # (ya tumbado por una escena: al soltar, de pie)
+      end
+    end
+    mg_crouch_release if mg_crouch_hold?
     __mg_crouch_update
     mg_stand_after_crawl
   end
@@ -53,7 +71,7 @@ class Game_Player
     @mg_was_under = under
     return if !@mg_stand_at || moving? || System.uptime < @mg_stand_at
     @mg_stand_at = nil
-    mg_set_crouch(false) if mg_crouching? && !under && !@move_route_forcing
+    mg_set_crouch(false) if mg_crouching? && !under && !@move_route_forcing && !mg_crouch_held?   # (con la tecla mantenida, sigue)
   end
 
   CRAWL_MAPS = [82, 83, 87]                                              # conductos: siempre tumbado, no se puede levantar
@@ -167,3 +185,18 @@ module ItemHandlers
     end
   end
 end
+
+class PokemonSystem
+  attr_writer :mg_crouch_mode
+  def mg_crouch_mode = @mg_crouch_mode || 0                            # (0: mantener la tecla, 1: un toque lo alterna)
+end
+
+MenuHandlers.add(:options_menu, :mg_crouch_mode, {
+  "name"        => _INTL("Agacharse"),
+  "order"       => 93,
+  "type"        => EnumOption,
+  "parameters"  => [_INTL("Mantener"), _INTL("Alternar")],
+  "description" => _INTL("Mantener: agachado mientras se pulsa la tecla. Alternar: un toque para agacharse y otro para levantarse."),
+  "get_proc"    => proc { next $PokemonSystem.mg_crouch_mode },
+  "set_proc"    => proc { |value, _scene| $PokemonSystem.mg_crouch_mode = value }
+})
