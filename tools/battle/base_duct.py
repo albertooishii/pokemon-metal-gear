@@ -3,13 +3,14 @@
 que en un pasillo tan estrecho parecian flotar). Paleta del agua de los conductos (tools/duct_water.py).
 Tambien el charco del Muelle (dock_puddle: combates con Snake metido en el agua poco profunda), con la paleta de su agua.
 Salida: <carpeta>/<zona>_base1.png (256x128, rival) y <zona>_base0.png (512x64, jugador).
-Uso: python3 tools/battle/base_duct.py [carpeta] [duct|dock_puddle]"""
+Uso: python3 tools/battle/base_duct.py [carpeta] [duct|dock_puddle|puddle]"""
 import sys, numpy as np
 from PIL import Image
 OUT = sys.argv[1] if len(sys.argv) > 1 else "game/Graphics/Battlebacks"
 ZONE = sys.argv[2] if len(sys.argv) > 2 else "duct"
 PALS = {"duct": ((24, 34, 33, 110), (22, 38, 39), (44, 74, 72), (34, 58, 58), (104, 150, 140), (170, 202, 190)),        # agua estancada
         "dock_puddle": ((20, 40, 46, 110), (22, 65, 77), (45, 116, 131), (36, 96, 111), (121, 201, 207), (200, 242, 242))}   # agua del Muelle
+PALS["puddle"] = PALS["dock_puddle"]                                            # (los de cualquier fondo: al hacer surf en la isla Akun, surf.rb)
 WET, DARK, BODY, MID, RIP, HI = PALS[ZONE]
 
 def puddle(w, h, seed):                                                         # w x h pixeles de arte

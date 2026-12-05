@@ -72,3 +72,20 @@ class Sprite_SurfBase
     @mg_surf_bmp&.dispose; @mg_surf_bmp = nil
   end
 end
+
+# Combates haciendo surf: el fondo de la zona (no el de agua de serie, "water", que Essentials pone donde sea) y, en vez de las bases,
+# los charcos del Muelle (puddle_base0/1, tools/battle/base_duct.py puddle): los Pokemon, metidos en el agua (el autor)
+module BattleCreationHelperMethods
+  class << self
+    alias __mg_surf_prepare_battle prepare_battle unless method_defined?(:__mg_surf_prepare_battle) || private_method_defined?(:__mg_surf_prepare_battle)
+    def prepare_battle(battle)
+      rules = $game_temp.battle_rules
+      back = $game_map.metadata&.battle_background
+      if $PokemonGlobal.surfing && rules["backdrop"].nil? && !$PokemonGlobal.nextBattleBack && back && back != ""
+        rules["backdrop"] = back
+        rules["base"] ||= "puddle"
+      end
+      __mg_surf_prepare_battle(battle)
+    end
+  end
+end
