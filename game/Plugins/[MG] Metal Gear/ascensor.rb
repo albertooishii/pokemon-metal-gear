@@ -31,8 +31,19 @@ module MGElevator
     c = cabin or return false
     _, x0, y0, b = c
     return x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 4) if LOOK[b]
-    (x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 2)) || (x.between?(x0 + 2, x0 + 3) && y.between?(y0 + 3, y0 + 4))
+    (x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 2)) || (x.between?(x0 + 2, x0 + 3) && y.between?(y0 + 3, y0 + 4)) || behind?(x, y)
   end
+
+  # las dos casillas de detras de la pared de abajo, a los lados de la puerta: se pisan desde dentro (Snake pasa por detras de la pared,
+  # que la tapa: lift_cabin_front), aunque en el mapa sean muro
+  def behind?(x, y)
+    c = cabin or return false
+    _, x0, y0, b = c
+    !LOOK[b] && y == y0 + 3 && [x0 + 1, x0 + 4].include?(x)
+  end
+
+  # el panel se usa de cara, desde su casilla mirando arriba (no de lado)
+  def at_panel? = $game_player.direction == 8 && $game_map.events.values.any? { |e| e.name == "Panel del ascensor" && e.x == $game_player.x && e.y == $game_player.y }
 
   def doors
     c = cabin or return []
@@ -84,6 +95,7 @@ module MGElevator
 
   # panel de dentro: se elige planta, se cierra, el viaje y la llegada a la cabina de la otra planta
   def panel
+    return if !at_panel?
     cur = here or return
     return if !MGAlert.lift_ok?(_INTL("el ascensor"))
     dest = choose(cur) or return
@@ -196,6 +208,15 @@ end
 
 # lo que se usa de cara aunque su casilla deje pasar (sin grafico, contaria como algo del suelo y [el A] no lo alcanzaria): el boton de
 # fuera del ascensor (en las de reja, su casilla se pisa por dentro) y los catres (la fila de abajo, la de las patas, se pisa por detras)
+class Game_Map                                                                  # (en el mapa, no en el personaje: los pisos de puentes.rb
+  alias __mg_lift_passable passable? unless method_defined?(:__mg_lift_passable) || private_method_defined?(:__mg_lift_passable)   # rehacen el de este)
+  def passable?(x, y, d, self_event = nil)
+    nx = x + (d == 6 ? 1 : d == 4 ? -1 : 0); ny = y + (d == 2 ? 1 : d == 8 ? -1 : 0)
+    return true if (MGElevator.behind?(x, y) && MGElevator.inside?(nx, ny)) || (MGElevator.inside?(x, y) && MGElevator.behind?(nx, ny))   # (detras de la pared de la cabina)
+    __mg_lift_passable(x, y, d, self_event)
+  end
+end
+
 class Game_Event
   FRONT_USE = ["Boton del ascensor", "Catre"]
   alias __mg_lift_over_trigger over_trigger? unless method_defined?(:__mg_lift_over_trigger) || private_method_defined?(:__mg_lift_over_trigger)
