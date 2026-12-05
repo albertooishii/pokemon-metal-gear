@@ -865,32 +865,38 @@ MapPosition = 0,26,2
 Name = Guarida de Zapdos
 Outdoor = false
 ShowArea = true
+BattleBack = crater                          # (su fondo de combate, uno de la isla: el autor)
 #-------------------------------
 [154]   # Ho-Oh Lair (posjuego, la isla Akun: la guarida de Ho-Oh, el santuario con las piezas de la torre de Vitro, tools/guaridas.rb)
 Name = Guarida de Ho-Oh
 Outdoor = false
 ShowArea = true
+BattleBack = crater                          # (su fondo de combate, uno de la isla: el autor)
 #-------------------------------
 [155]   # Lugia Lair (posjuego, la isla Akun: la guarida de Lugia, la de agua, tools/guaridas.rb)
 Name = Guarida de Lugia
 Outdoor = false
 ShowArea = true
+BattleBack = costa                          # (su fondo de combate, uno de la isla: el autor)
 #-------------------------------
 [156]   # Celebi Lair (posjuego, la isla Akun: la guarida de Celebi, la natural, tools/guaridas.rb)
 Name = Guarida de Celebi
 Outdoor = false
 ShowArea = true
+BattleBack = bosque                          # (su fondo de combate, uno de la isla: el autor)
 #-------------------------------
 [157]   # Moltres Lair (posjuego, la isla Akun: la guarida de Moltres, la de lava, tools/guaridas.rb)
 Name = Guarida de Moltres
 Outdoor = false
 ShowArea = true
+BattleBack = tuneles                          # (su fondo de combate, uno de la isla: el autor)
 Weather = MGHeat,100                       # (el calor: su tono y las ascuas que suben de la lava, calor_horno.rb)
 #-------------------------------
 [158]   # Articuno Lair (posjuego, la isla Akun: la guarida de Articuno, la de hielo, tools/guaridas.rb)
 Name = Guarida de Articuno
 Outdoor = false
 ShowArea = true
+BattleBack = cueva                          # (su fondo de combate, uno de la isla: el autor)
 Weather = MGColdSnow,100                   # (la nevada con viento y el vaho de Snake)
 #-------------------------------
 [152]   # VR Missions Summit (posjuego: la cima de Rojo, el ultimo piso de las VR Missions, tools/cima.rb)
