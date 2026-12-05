@@ -25,12 +25,12 @@ module MGElevator
   def here = cabin&.first
   def floors = FLOORS[cabin[3]]
 
-  # dentro de la cabina: su suelo (4x2) y el hueco de la puerta; en las de reja (LOOK), el suelo llega hasta la pared de abajo (4x4: por
-  # los lados de la puerta, detras de la malla)
+  # dentro de la cabina: su suelo (4x2) y el hueco de la puerta; en las de reja (LOOK), el suelo llega una fila mas abajo (4x3: por
+  # los lados de la puerta, detras de la malla, hasta el pie de la pared, que no se pisa)
   def inside?(x = $game_player.x, y = $game_player.y)
     c = cabin or return false
     _, x0, y0, b = c
-    return x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 4) if LOOK[b]
+    return (x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 3)) || (x.between?(x0 + 2, x0 + 3) && y == y0 + 4) if LOOK[b]
     (x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 2)) || (x.between?(x0 + 2, x0 + 3) && y.between?(y0 + 3, y0 + 4)) || behind?(x, y)
   end
 

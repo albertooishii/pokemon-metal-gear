@@ -80,11 +80,9 @@ def cage(F, cx0, cx1, cy0, cy1, roof=False, inside=None, gap=None):
     return top
 
 def cabin_cells(F, cx0, cy0, cy1):
-    """el suelo de la cabina del ascensor (la pinta el plugin con Snake dentro: ascensor.rb), 4x4: llega hasta la pared de abajo, que es
-    de malla (por los lados de la puerta se baja hasta su pie, detras de ella); por ahi no se sale ni se entra desde fuera"""
-    for x in (cx0 + 1, cx0 + 4):
-        F.edge_bits[(x, cy1)] = F.edge_bits.get((x, cy1), 0) | 1; F.edge_bits[(x, cy1 + 1)] = F.edge_bits.get((x, cy1 + 1), 0) | 8
-    return cells(cx0 + 1, cy0 + 1, cx0 + 4, cy1)
+    """el suelo de la cabina del ascensor (la pinta el plugin con Snake dentro: ascensor.rb): 4x3 y el hueco de la puerta; la fila de
+    abajo, a los lados de la puerta, es el pie de la pared de malla (no se pisa, como en las demas cabinas)"""
+    return cells(cx0 + 1, cy0 + 1, cx0 + 4, cy1 - 1) | cells(cx0 + 2, cy1, cx0 + 3, cy1)
 
 # =============================== LA PLANTA DE LA PASARELA (EL PISO 3) ===============================
 # 22x18 (par: la puerta del ascensor, de dos, centrada). En medio, el hueco con su jaula (6x5: la cabina del ascensor, x0 = 8, y0 = 7,
