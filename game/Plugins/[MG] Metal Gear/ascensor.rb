@@ -194,10 +194,12 @@ module MGElevator
   end
 end
 
-# el boton de fuera se pulsa de cara (en las de reja, su casilla se pisa por dentro: sin grafico, contaria como uno del suelo)
+# lo que se usa de cara aunque su casilla deje pasar (sin grafico, contaria como algo del suelo y [el A] no lo alcanzaria): el boton de
+# fuera del ascensor (en las de reja, su casilla se pisa por dentro) y los catres (la fila de abajo, la de las patas, se pisa por detras)
 class Game_Event
+  FRONT_USE = ["Boton del ascensor", "Catre"]
   alias __mg_lift_over_trigger over_trigger? unless method_defined?(:__mg_lift_over_trigger) || private_method_defined?(:__mg_lift_over_trigger)
-  def over_trigger? = (@event.name == "Boton del ascensor") ? false : __mg_lift_over_trigger
+  def over_trigger? = FRONT_USE.include?(@event.name) ? false : __mg_lift_over_trigger
 end
 
 class Scene_Map
