@@ -3,7 +3,7 @@
 #   cd game && MG_TEST=../tools/pantallas_inicio.rb ./mkxp-z.x86_64   -> Graphics/Titles/aviso1.png y aviso2.png
 SCREENS = {
   "aviso1" => [["Basado en", :small], ["Pokémon", :big], ["Game Freak · Creatures · Nintendo", :small], ["", :gap], ["", :gap], ["", :gap],
-               ["Metal Gear Solid", :big], ["Konami", :small]],
+               ["Metal Gear Solid", :big], ["de Hideo Kojima · Konami", :small]],
   "aviso2" => [["Un juego hecho por fans, para fans.", :big], ["Gratuito y sin ánimo de lucro.", :big], ["", :gap],
                ["No está afiliado ni respaldado por Nintendo,", :small], ["The Pokémon Company, Game Freak, Creatures", :small],
                ["ni Konami. Pokémon y Metal Gear son marcas", :small], ["de sus respectivos propietarios.", :small], ["", :gap],
