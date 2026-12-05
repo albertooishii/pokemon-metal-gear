@@ -283,7 +283,7 @@ class Battle
 
   alias __mg_ball_pbThrowPokeBall pbThrowPokeBall
   def pbThrowPokeBall(idxBattler, ball, *args)
-    $PokemonGlobal.mg_last_ball = ball if !opposes?(idxBattler)
+    $PokemonGlobal.mg_last_ball = ball                                 # (idxBattler es el blanco: el rival; solo lanza el jugador)
     __mg_ball_pbThrowPokeBall(idxBattler, ball, *args)
   end
 end

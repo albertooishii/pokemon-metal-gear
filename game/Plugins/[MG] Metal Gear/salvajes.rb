@@ -13,7 +13,7 @@ module MGWild
                                                                              #   investigacion: los Ditto, cuando se escapan de sus tanques, tras lo de Mew)
   def self.allowed?(x = $game_player.x, y = $game_player.y) = (z = ZONES[$game_map.map_id]).nil? || z.call(x, y)
 
-  VISIBLE = [82, 83, 87, 95, 98, 106, 108, 109, 115, 123, 124, 126, 141]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; el pasillo electrificado del
+  VISIBLE = [82, 83, 87, 89, 95, 98, 106, 108, 109, 115, 123, 124, 126, 141]                   # (los conductos: Rattata, Ekans, Grimer, Zubat; la Armeria Sur, la de las interferencias; el pasillo electrificado del
                                                                              #   almacen B2; la Cueva; los pisos, la planta baja y el pasillo de la Torre B; el alto horno; el laboratorio secreto; el Pasaje subterraneo y la base de REX; los Ditto del crater de la isla Akun)
   # en el posjuego, sin soldados, los interiores con salvajes tambien los muestran por el mapa, repartidos por toda la sala y nunca
   # pegados unos a otros ni a Snake (el autor); los exteriores, como siempre

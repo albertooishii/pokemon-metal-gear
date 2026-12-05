@@ -75,6 +75,7 @@ module MGOcelot
 
   def update
     (@bars ||= MGBars.new).boss(active?, "OCELOT", 1 - (@foe_hits.to_i / (MAX_FOE_HITS * 2.0)))   # (la vida: barras.rb; el minijuego le deja a
+    hint
     return if @busy                                                  #   la mitad) (las animaciones vuelven a llamar aqui: fuera del begin)
     @busy = true
     begin
@@ -213,6 +214,22 @@ module MGOcelot
   end
 
   def draw_charges = MGCharge.draw(@charges)
+
+  # el aviso de abajo: lo que hace el boton A ahi (como con Raven, raven.rb)
+  def hint
+    p = $game_player
+    return if p.moving?                                                # (andando, el de antes: si no, parpadea a cada paso)
+    h = nil
+    if active? && !@busy && !pbMapInterpreterRunning? && !$game_temp.message_window_showing
+      fx = p.x + (p.direction == 6 ? 1 : p.direction == 4 ? -1 : 0)
+      fy = p.y + (p.direction == 2 ? 1 : p.direction == 8 ? -1 : 0)
+      if !@charges.empty? then h = ["boton_a", _INTL("Detonar el C4")]
+      elsif wall?(fx, fy) then h = ["boton_a", _INTL("Pegar el C4")]
+      end
+    end
+    return if h == @hint_was
+    @hint_was = h; MGHint.show(h)
+  end
 end
 
 class Scene_Map
