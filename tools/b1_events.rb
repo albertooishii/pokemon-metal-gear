@@ -48,7 +48,7 @@ def b1_events
       else
         instance_eval(&locked)
       end
-    })
+    }, block_gap: false)                                           # (el muro es solo la fila de la puerta: la de encima es suelo de la celda)
   end
   B1P["beds"].each_with_index do |(bx, by), i|                     # catres: el equipo descansa
     [0, 1].each { |k| ev[13 + i * 2 + k] = event(13 + i * 2 + k, "Catre", bx, by + k, [page(list: cmds { script "MGVial.rest" })]) }
@@ -321,18 +321,15 @@ def fuga_events(ev)
   s1, s2, s3, s4, s5, s6 = SOLDADOS
   black = "$game_screen.start_tone_change(Tone.new(-255, -255, -255, 0), 10)"; light = "$game_screen.start_tone_change(Tone.new(0, 0, 0, 0), 10)"
   hit = proc { script "$game_screen.start_shake(5, 12, 8)"; se "Battle damage super" }
-  # (salta al empujar la puerta de la celda desde dentro, ya metido en el hueco: muerto el Jefe, la primera casilla del hueco
-  # se abre y el evento queda en la segunda, pegado a la hoja, con grafico transparente para que el toque cuente)
-  ev[CELL_A_DOOR_ID + 2].instance_variable_get(:@pages).insert(1, page(switch: SW_JEFE_MUERTO, through: true))
-  ev[FUGA] = event(FUGA, "Fuga", 16, 8, [page, page(graphic: "door_block", trigger: 1, switch: SW_JEFE_MUERTO, list: cmds {
-    script "$game_map.events[#{FUGA}].through = true"                # (y deja pasar a Snake por el hueco)
+  # (salta al pisar la casilla de delante de la puerta de la celda, desde dentro, muerto el Jefe)
+  ev[FUGA] = event(FUGA, "Fuga", 16, 8, [page, page(trigger: 1, switch: SW_JEFE_MUERTO, through: true, list: cmds {
     # (si se pierde un combate, GAME OVER: se vuelve a la celda y todo empieza de nuevo)
     [SW_MUJER, SW_SOLDADOS, SW_CELL_A, SW_CELL_M, SW_B1_DOOR1].each { |sw| switch sw, false }
     script "pbDeregisterPartner; MGGenome.battle = nil; MGAlert.reset"
     move -1, [:turn_down]
     # la pelea de fuera: no se ve, se oye
     script black; wait 12
-    script "$game_player.moveto(16, 7); $game_player.turn_down"      # (a oscuras: en el hueco, pegado a la puerta, aunque la empujara de lado)
+    script "$game_player.moveto(16, 8); $game_player.turn_down"      # (a oscuras: pegado a la puerta, mirandola)
     instance_exec(&hit); wait 14; se "Battle damage normal"; wait 10; instance_exec(&hit)
     say "???: ¡Ugh...!"
     se "Battle damage normal"; wait 30
@@ -341,7 +338,7 @@ def fuga_events(ev)
     script "MGScene.walk(#{MUJER}, 17, 10, 4)"                      # pasa un guardia por delante y la puerta se abre
     se "Door enter"; move(7, OPEN_LEAF); switch SW_CELL_A, true
     script "MGScene.walk(#{MUJER}, 21, 10, 4)"                      # (se aparta a la derecha, a la espalda de Snake)
-    move -1, [:down, :down, :down, :turn_down]                     # Snake se asoma: un hombre sin ropa en el suelo
+    move -1, [:down, :down, :turn_down]                            # Snake se asoma: un hombre sin ropa en el suelo
     se "Door exit"; move(7, CLOSE_LEAF); switch SW_CELL_A, false      # (la celda se cierra detras de Snake; la de la mujer, que ya ha salido, sigue
     #                                                                     cerrada: si no, se cerraban las dos al acabar la escena, tras Mantis y Naomi)
     wait 30
