@@ -9,6 +9,47 @@ import { Spinner } from "spin.js";
 
 const CORE_NAME = "mkxp-z";
 
+// Registro en pantalla, con ?log en la direccion: lo que escribe el motor (y los errores) en una esquina, y la memoria que usa, para ver
+// por que se cuelga en el iPhone/iPad, donde no hay consola
+const logBox = new URLSearchParams(location.search).has("log")
+  ? document.body.appendChild(document.createElement("pre"))
+  : null;
+const logLines: string[] = [];
+const wasmMemories: WebAssembly.Memory[] = [];
+let logMem = "";
+const logShow = () => {
+  if (logBox !== null) logBox.textContent = logMem + "\n" + logLines.join("\n");
+};
+if (logBox !== null) {
+  logBox.style.cssText =
+    "position:fixed;left:0;top:0;z-index:99999;margin:0;padding:4px;max-width:100vw;max-height:50vh;overflow:hidden;" +
+    "font:10px/1.2 monospace;color:#bfe;background:rgba(0,0,0,.7);pointer-events:none;white-space:pre-wrap;word-break:break-all";
+  const keep =
+    (tag: string, orig: (...a: unknown[]) => void) =>
+    (...args: unknown[]) => {
+      orig(...args);
+      logLines.push(tag + args.map(String).join(" ").slice(0, 200));
+      if (logLines.length > 40) logLines.shift();
+      logShow();
+    };
+  const Memory = WebAssembly.Memory; // (la del motor no se ve desde fuera: se apunta al crearla)
+  WebAssembly.Memory = class extends Memory {
+    constructor(desc: WebAssembly.MemoryDescriptor) {
+      super(desc);
+      wasmMemories.push(this);
+    }
+  };
+  console.log = keep("", console.log.bind(console));
+  console.warn = keep("! ", console.warn.bind(console));
+  console.error = keep("!! ", console.error.bind(console));
+  window.addEventListener("error", (e) =>
+    console.error("ERROR", e.message, e.filename, e.lineno),
+  );
+  window.addEventListener("unhandledrejection", (e) =>
+    console.error("ERROR (promesa)", String(e.reason)),
+  );
+}
+
 // (se recoge cuanto antes: el navegador lo manda una vez, al ver que la pagina se puede instalar; lo usa la pantalla de "Instalar")
 let installEvent: (Event & { prompt: () => Promise<unknown> }) | null = null;
 // (sin el, la pantalla de "Instalar" explica como hacerlo a mano; con el, el menu de los tres puntos tambien ofrece instalar)
@@ -552,6 +593,8 @@ const nostalgist = await Nostalgist.prepare({
       "/home/web_user/retroarch/userdata/content/" + GAME_FILE,
       "w",
     );
+    // (el tamaño final, de una vez: si no, el archivo crece a saltos, doblando su reserva, y deja la memoria del motor en 1,6 GB)
+    FS.ftruncate(stream.fd, gameBlob.size);
     const CHUNK = 16 << 20;
     for (let off = 0; off < gameBlob.size; off += CHUNK) {
       const buf = new Uint8Array(
@@ -881,3 +924,13 @@ console.error = watch(consoleError);
 setTimeout(loaded, 30000);
 
 await nostalgist.start();
+if (logBox !== null) {
+  setInterval(() => {
+    logMem =
+      "memoria del motor: " +
+      wasmMemories
+        .map((m) => Math.round(m.buffer.byteLength / 1048576) + " MB")
+        .join(" + ");
+    logShow();
+  }, 1000);
+}

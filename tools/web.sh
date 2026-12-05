@@ -14,7 +14,22 @@ rm -f "$W"/public/PokemonMetalGear.mkxpz* "$W"/public/mkxp-z_libretro.*
 cp "$CORE"/mkxp-z_libretro.js "$CORE"/mkxp-z_libretro.wasm "$W"/public/
 # el juego, sin comprimir (si no, va a tirones), y en partes de 95 MB (GitHub no admite archivos de mas de 100 MB)
 G="$PWD/$W/public/PokemonMetalGear.mkxpz"
-(cd game && zip -qr0 "$G" Game.ini Game.rxproj mkxp.json soundfont.sf2 Data Graphics Audio Fonts Plugins scripts stdlib -x "*.log")
+# sin los sprites de los Pokemon que no salen en el juego (ni en la Pokedex ni en ningun entrenador: unos 85 MB): en el iPhone el juego
+# entero va en memoria y no cabia
+X=$(mktemp); python3 - "$X" <<'PY'
+import glob, os, re, sys
+keep = {"MISSINGNO", "HINDD", "REX"}
+for l in open("game/PBS/regional_dexes.txt"):
+    if l.strip() and l[0] not in "[#": keep.update(x.strip() for x in l.split(","))
+for l in open("game/PBS/trainers.txt"):
+    m = re.match(r"\s*Pokemon\s*=\s*(\w+)", l)
+    if m: keep.add(m.group(1))
+out = [f[5:] for d in ("Front", "Back", "Front shiny", "Back shiny", "Icons", "Icons shiny", "Footprints")
+       for f in glob.glob(f"game/Graphics/Pokemon/{d}/*.png") if re.sub(r"(_\d+)?(_female)?$", "", os.path.basename(f)[:-4]) not in keep]
+open(sys.argv[1], "w").write("\n".join(out) + "\n")
+print(f"  web: fuera {len(out)} sprites de Pokemon que no salen en el juego")
+PY
+(cd game && zip -qr0 "$G" Game.ini Game.rxproj mkxp.json soundfont.sf2 Data Graphics Audio Fonts Plugins scripts stdlib -x "*.log" -x@"$X"); rm "$X"
 # sin el indice de rutas de mkxp-z (pathCache: hace como Windows, que da igual mayusculas o minusculas): en el navegador tarda 16 s en el
 # ordenador y en el movil no acaba nunca; los nombres de los archivos ya casan con los que pide el juego
 T=$(mktemp -d); sed 's|// "pathCache": true,|"pathCache": false,|' game/mkxp.json > "$T/mkxp.json"
