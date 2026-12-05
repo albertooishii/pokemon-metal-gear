@@ -15,6 +15,7 @@ from scipy import ndimage
 from paintlib import dither_levels, rng
 from tanque import draw_tank
 from compuerta import draw_gate
+from hangar_rooms import Room                                                  # (su placa de nivel, la de todas las puertas)
 import barandilla                                                              # la barandilla de todo el juego
 from pasarela import flight_up, grating, deck_face, wall_ladder, crawl_mouth                # escaleras, rejilla, caras del 2F (tambien el almacen) y la escalerilla
 
@@ -186,6 +187,8 @@ for (dx0, dx1) in (DOOR1, DOOR2):
     WR(X1 + 4, Y0 + 9, X1 + 10, Y0 + 19, "#26323e")                                                # lector de tarjetas: luz roja
     WR(X1 + 5, Y0 + 11, X1 + 9, Y0 + 13, "#e35548" if (dx0, dx1) == DOOR1 or NOTANK else "#6fd08a")   # (cerrada) o verde (la 2, abierta
                                                                                                      # hasta que falta el tanque: nivel 4)
+class _Wall: R = staticmethod(WR)                                                                  # placas de nivel encima: la 1 y la 4
+for (dx0, _), lv in ((DOOR1, 1), (DOOR2, 4)): Room.plaque(_Wall, dx0 * A + 4, 2 * A + 3, lv)
 for x0_, x1_ in ((6 * A, 8 * A),):                                       # bajo el 2F, a los dos lados del peldano de
     for k, yy in enumerate(range(6 * A, 7 * A)):                                              # arriba: el macizo que lo sostiene (cara en
         WR(x0_, yy, x1_, yy + 1, lerp("#4a555c", "#30383e", k / (A - 1)))                       # sombra, mas oscura abajo, canto con luz)

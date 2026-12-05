@@ -302,6 +302,12 @@ module MGBinoculars
     pbScrollMapTo(x, y, speed)
   end
 
+  # la camara, ya en la columna x (sin barrido): antes de quitar el codec, para que luego el visor solo suba o baje
+  def snap_x(x)
+    cy = ($game_map.display_y + ((Graphics.height - Game_Map::TILE_HEIGHT) * Game_Map::Y_SUBPIXELS / 2)) / Game_Map::REAL_RES_Y
+    pbScrollMapTo(x, cy, 0)
+  end
+
   # En escenas, con el visor puesto: acerca lo que se ve (x2, poco a poco) o, con false, vuelve a alejarlo (la vista acercada es una foto
   # del momento: para mirar otra cosa, se aleja antes)
   def zoom(on = true, secs = 0.4)

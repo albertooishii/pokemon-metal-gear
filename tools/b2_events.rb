@@ -16,7 +16,7 @@ CUT = begin
   c.values
 end                                           # fila del plano completo donde empieza el mapa de la zona sur
 SW_B2_ROOMS = [123, 124, 139, 126, 127, 128]                   # puertas de las armerias abiertas (la 125 es SW_HELI_GUARDS)
-SW_B2_DOOR4 = 129                                               # puerta de nivel 4 (a la sala de Ocelot)
+SW_B2_DOOR4 = 129                                               # puerta de nivel 2 (a la sala de Ocelot; en MGS1, de nivel 4)
 SW_OCELOT = 130                                                 # ya ha sido la escena de Ocelot (y el Ninja)
 SW_BAKER = 131                                                  # Baker ha muerto (cap. 5)
 SW_TELESCOPE = 185                                              # el Telescopio, conseguido (pasillo_events SW_PASS_SCOPE)
@@ -50,7 +50,7 @@ def b2_events
   lift_events(ev, [1, 2, 3, 4], 17, 5, [B2P["lift"][1][0] + 1, 9])             # cabina detras del muro del fondo
   B2P["rooms"].each_with_index { |(x, yb, lv), i| card_door(ev, 5 + i * 3, x, yb, lv, SW_B2_ROOMS[i], 60 + i) }   # 5..22: armerias (lectores 60..65)
   dx, dy = B2P["door4"]; sx, sy = B2P["south_c4"]                              # el muro sur del pasillo: a la zona sur
-  card_door(ev, 23, dx, dy, 4, SW_B2_DOOR4, 66)                                 # 23: a la sala de Ocelot (lector 66)
+  card_door(ev, 23, dx, dy, 2, SW_B2_DOOR4, 66)                                 # 23: a la sala de Ocelot (lector 66)
   map_exit(ev, 96, dx, dy, [B2S, dx, dy - SY + 1, 2], switch: SW_B2_DOOR4)
   B2P["c4"].each_with_index { |(x, yb), i| c4_wall(ev, 26 + i * 3, x, yb) }     # 26, 29: muros cementados de los cuartos del fondo
   c4_wall(ev, 32, sx, sy, exit: [B2S, sx, sy - SY + 1, 2])                      # 32: el del pasillo de la izquierda, a la zona sur
@@ -92,12 +92,12 @@ def b2_events
 end
 
 # Zona sur de la Armeria (mapa aparte; MGS1: la parte abandonada, con interferencias): pasillos a los lados, la sala de
-# Ocelot en medio y el muro de abajo con tres muros cementados. Se entra por el hueco del C4 o por la puerta de nivel 4
+# Ocelot en medio y el muro de abajo con tres muros cementados. Se entra por el hueco del C4 o por la puerta de nivel 2
 # (los mismos numeros de evento que tenian en la Armeria)
 def b2s_events
   ev = {}
   dx, dy = B2P["door4"]; sx, sy = B2P["south_c4"]
-  card_door(ev, 23, dx, dy - SY, 4, SW_B2_DOOR4, 66)                            # la puerta de nivel 4, desde abajo
+  card_door(ev, 23, dx, dy - SY, 2, SW_B2_DOOR4, 66)                            # la puerta de nivel 2, desde abajo
   map_exit(ev, 96, dx, dy - SY, [B2, dx, dy - 1, 8], switch: SW_B2_DOOR4)
   map_exit(ev, 97, sx, sy - SY, [B2, sx, sy - 1, 8])                            # el hueco del C4 (de aqui solo se llega por el)
   B2P["band_c4"].each_with_index do |(x, yb), i|                               # 35, 38, 41: el muro de abajo (grueso: el cemento llena
@@ -211,7 +211,7 @@ def ocelot_events(ev)
     move NINJA_EV, [[:opacity, 140], [:wait, 4], [:opacity, 90], [:wait, 4], [:opacity, 255]]
     say "Ocelot: ¡Camuflaje óptico! ¡Ni siquiera sabe morir!"
     say "Ocelot: Ha tenido suerte. ¡Volveremos a vernos!"
-    # Ocelot se va por la puerta de nivel 4
+    # Ocelot se va por la puerta de nivel 2
     move OCELOT_EV, [[:speed, 5]] + [:up] * 7 + [:left] * (rx1 - bx)   # (desde la pared, por el borde de la sala, a la puerta)
     se "Door enter"; move(23, OPEN_LEAF)
     move OCELOT_EV, [:through_on, :up, :up, :up]
@@ -225,7 +225,9 @@ def ocelot_events(ev)
     say "Baker: ¡Ughhhhhh...! ¡Este... exoesqueleto...!"
     script "$game_screen.start_shake(3, 20, 20)"
     say "Ninja: ¡¡Aaaaaaagh!!"
-    move NINJA_EV, [[:speed, 6], :down, :down, :down, :right, :right, [:opacity, 120], :down, :down, [:opacity, 40], :down, [:opacity, 0]]
+    hx = B2P["band_c4"][1][0]                                         # (se va por el hueco del C4 por el que entro Snake, justo debajo de el:
+    move NINJA_EV, [[:speed, 6], :down, :down, [:jump, hx - (bx + 1), 2]] + [:down] * 7 + [[:opacity, 0]]   #   le salta por encima, baja por
+    #                                                                     el hueco hasta salir de plano y, ya fuera, desaparece)
     say "Snake: Pero, ¿qué coño?"
     baker_talk
     self_switch "C", true

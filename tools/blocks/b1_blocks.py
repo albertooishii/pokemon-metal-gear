@@ -71,6 +71,7 @@ blocked.update(cells(4, 26, 27, 26))
 F.lift(LIFT, 3, 1)                                                              # ascensor (en el B1 se ilumina B1)
 
 F.reader((DOOR1[0] + 1) * A + 2, (DOOR1[1] + 1) * A - 27)                       # el lector de la puerta 1
+Room.plaque(F, DOOR1[0] * A + 4, (DOOR1[1] - 2) * A + 9, 1)                     # y su placa de nivel
 F.caps(CAPS)
 F.side_exit(*SIDE6, SLAB, left=True)                                            # la puerta 6, con su corredera (tools/door_side.py) y la placa
 Room.plaque(F, SIDE6[0] * A + 4, (SIDE6[1] - 2) * A + 2, 6)

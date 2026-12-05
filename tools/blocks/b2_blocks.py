@@ -2,7 +2,7 @@
 """Sotano B2, la Armeria (MGS1), con los bloques de los sotanos (tools/blocks/sotano.py); plano work/capturas/plano_b2.png.
   - Sala principal: el ascensor en el centro del muro del fondo y, a sus lados, dos cuartos tapados con cemento (C4).
     Seis armerias (dos filas de tres) con un pasillo alrededor; cada una con su puerta de nivel (5, 1, 3 / 1, 1, 2).
-  - Muro sur: la puerta de nivel 4 (a la sala de Ocelot) y, a la izquierda, el primer muro cementado.
+  - Muro sur: la puerta de nivel 2 (a la sala de Ocelot) y, a la izquierda, el primer muro cementado.
   - Zona sur (interferencias): pasillo de la izquierda, sala de Ocelot (columnas y Baker en el centro) y pasillo de la
     derecha, con un muro comun abajo (tres muros cementados) y el pasillo de abajo de lado a lado. Tras el muro de la derecha, dos
     armerias mas (MGS1: la B2-I, con la camara, puerta de nivel 4; y debajo la B2-J, de nivel 6), con puertas laterales de B/N.
@@ -26,7 +26,8 @@ SIDE = [(9, 13), (26, 30)]                                                      
 SIDE_C4 = [(11, 9), (28, 9)]                                                    # sus muros cementados (x, fila del pie)
 HALL = cells(2, 10, 37, 38)                                                     # sala principal (con las armerias dentro)
 ROOMS = [(5, 13, 5), (16, 13, 1), (27, 13, 3), (5, 25, 1), (16, 25, 1), (27, 25, 2)]   # armerias: x, y (8x9) y nivel de su puerta
-SOUTH_C4 = (4, 39); DOOR4 = (19, 39)                                            # muro sur: cemento (al pasillo de la izquierda) y puerta de nivel 4
+SOUTH_C4 = (4, 39); DOOR4 = (19, 39)                                            # muro sur: cemento (al pasillo de la izquierda) y puerta de nivel 2
+#   (en MGS1, de nivel 4; aqui de nivel 2, para salir por ella con la tarjeta de Baker: el autor)
 LEFT, OCELOT, RIGHT = cells(2, 40, 6, 47), cells(9, 40, 30, 47), cells(33, 40, 37, 47)   # zona sur
 BAND_TOP = 48                                                                   # el muro de abajo, grueso: su tapa (se ve desde dentro)
 BAND_C4 = [(4, 51), (19, 51), (35, 51)]                                         # muro de abajo de la zona sur: tres muros cementados
@@ -108,7 +109,7 @@ for x, y, lv in SIDE_DOORS:                                                     
     F.side_exit(x, y, PLATE, to=PLATE, top=y == 52); Room.plaque(F, x * A + 4, (y - 2) * A + 2 + (3 if y == 52 else 0), lv)   #   dentro: b2_events.rb), con su placa
 
 # placas con el nivel de la tarjeta sobre cada puerta (amarillas, como en MGS1), con la cifra de plantilla
-for (dx, yb), lv in [(d_, r[2]) for d_, r in zip(ROOM_DOORS, ROOMS)] + [(DOOR4, 4)]:
+for (dx, yb), lv in [(d_, r[2]) for d_, r in zip(ROOM_DOORS, ROOMS)] + [(DOOR4, 2)]:
     X = dx * A + 4; Y = (yb - 2) * A + 3
     R(X - 1, Y - 1, X + 9, Y + 9, "#2a3137"); R(X, Y, X + 8, Y + 8, "#c9b25a"); R(X, Y, X + 8, Y + 1, "#e6d48a"); R(X, Y + 7, X + 8, Y + 8, "#8f7e3c")
     for r_, row in enumerate(Room.GLYPHS[str(lv)]):
@@ -296,7 +297,7 @@ for i, (tx, ty, tw, th) in enumerate(TRAPS):
         for k in range(tw * th): extra_tiles[f"trap{i}_{st}_{k}"] = a_[(k // tw) * A:(k // tw + 1) * A, (k % tw) * A:(k % tw + 1) * A].copy()
 
 # dos mapas: la Armeria (hasta el muro sur del pasillo) y la zona sur (desde ese mismo muro, visto desde abajo); se pasa de
-# uno a otro por el hueco del C4 y por la puerta de nivel 4 (tools/b2_events.rb)
+# uno a otro por el hueco del C4 y por la puerta de nivel 2 (tools/b2_events.rb)
 SY = SOUTH_C4[1] - 2                                                            # primera fila de la zona sur: la de arriba del muro
 # los cables, debajo de todo lo demas de la capa de objetos (las torres, las sombras...), y las cargas de las torres encima;
 # y cada casilla sin ellos

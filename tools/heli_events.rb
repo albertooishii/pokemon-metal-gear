@@ -37,7 +37,7 @@ def heli_events
       say "Naomi: Un péptido anticongelante, Snake. Los soldados Genoma tienen lo mismo."
       say "Snake: Ya veo. Me tranquiliza escucharlo. ¿Puesto a prueba, eh? Por cierto, ¿cómo va la operación de distracción?"
       say "Campbell: Dos F-16 han despegado de Galena y se dirigen hacia allí. El radar de los terroristas ya debería haberlos localizado."
-      script "MGCodec.hide; MGBinoculars.show_view(23, 30, 4)"      # Snake mira el helipuerto con los prismaticos (barrido desde el; al quitarselos, corte)
+      script "MGBinoculars.snap_x(23); MGCodec.hide; MGBinoculars.show_view(23, 30, 4)"   # Snake mira el helipuerto con los prismaticos (barrido hacia arriba; al quitarselos, corte)
       say "Snake: ¿Un Hind D? Coronel, ¿qué hace un cañonero ruso por aquí?"
       say "Campbell: No tengo ni idea, pero parece que nuestra estrategia ha dado resultado. Es su oportunidad para entrar sin ser visto."
       move LIQUID_H, [:through_on, :turn_right, [:wait, 6], :right, :right, [:opacity, 0]]   # camina hasta el Hind y sube
