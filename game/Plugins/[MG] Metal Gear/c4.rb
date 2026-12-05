@@ -7,7 +7,7 @@
 # (tools/b2_events.rb: c4_wall).
 #===============================================================================
 module MGC4
-  HEAR_RANGE = 14                                                            # casillas (el charco, 6)
+  HEAR_RANGE = 14                                                            # casillas (el charco, 9)
   module_function
 
   def blast(ids, ice: nil)                                                   # (ice: la puerta helada de la Torre A: el C4 solo quita el hielo; su interruptor, que

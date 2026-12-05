@@ -7,7 +7,7 @@
 # cabeza: MGPop.say(personaje, texto, hop: true) (tambien desde su ruta, con un comando de script).
 #===============================================================================
 module MGKnock
-  RANGE = 6                                                            # casillas a las que se oye (como un charco)
+  RANGE = 9                                                            # casillas a las que se oye (como un charco)
   GAP = 0.2                                                            # (entre los dos golpes)
   module_function
 

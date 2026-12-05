@@ -3,7 +3,7 @@
 # van a mirar (como en MGS1). Las casillas con charco las exporta tools/dock.rb a Data/mg_puddles.json.
 #===============================================================================
 module MGPuddles
-  HEAR_RANGE = 6            # casillas
+  HEAR_RANGE = 9            # casillas
   module_function
 
   def cells(map_id)
