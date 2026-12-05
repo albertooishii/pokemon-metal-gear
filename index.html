@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es" style="height: 100%">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./icono-192.png" />
+    <link rel="apple-touch-icon" href="./icono-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Metal Gear" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Pokémon Metal Gear</title>
+    <style>
+      .Gamepad-controller {
+        background: rgba(255, 255, 255, 0.12) !important;
+        border: 2px solid rgba(255, 255, 255, 0.35) !important;
+        color: rgba(255, 255, 255, 0.8) !important;
+        font-size: 20px !important;
+      }
+      .Gamepad-controller.is-active {
+        background: rgba(255, 255, 255, 0.35) !important;
+      }
+      /* los mandos, abajo en cada esquina */
+      #pad-izq,
+      #pad-der {
+        position: fixed;
+        width: 144px;
+        height: 144px;
+        bottom: 14px;
+      }
+      #pad-izq {
+        left: 14px;
+      }
+      #pad-der {
+        right: 14px;
+      }
+      #menu-button {
+        display: none;
+        position: fixed;
+        top: 8px;
+        right: 8px;
+        z-index: 10;
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 24px;
+        line-height: 40px;
+      }
+      #menu {
+        display: none;
+        position: fixed;
+        top: 52px;
+        right: 8px;
+        z-index: 10;
+        padding: 6px 0;
+        border-radius: 8px;
+        background: rgba(20, 24, 28, 0.95);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+      }
+      #menu div {
+        padding: 10px 20px;
+        font-size: 16px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      #menu div:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-7faBxhZk.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-lP0ZUypO.css">
+  </head>
+  <body
+    style="
+      height: 100%;
+      overflow: hidden;
+      font-family: Roboto;
+      color: #fff;
+      background-color: #000;
+    "
+  >
+    <script>
+      // Safari (iPhone/iPad) no conoce "credentialless", que coi-serviceworker pone por defecto fuera de Chrome y Firefox: la pagina
+      // nunca quedaba aislada y se recargaba sin fin. Todo se sirve desde aqui mismo, asi que "require-corp" vale en todos
+      window.coi = { coepCredentialless: () => false };
+    </script>
+    <script src="./coi-serviceworker.min.js"></script>
+    <script>
+      // Send a dummy message every 5 seconds to prevent coi-serviceworker.js from being killed by Firefox for taking too long to fetch large files
+      if (navigator.serviceWorker.controller !== null) {
+        setInterval(() => {
+          navigator.serviceWorker.controller.postMessage({ type: "heartbeat" });
+        }, 5000);
+      }
+    </script>
+    <div
+      id="spinner-target"
+      style="
+        z-index: 15;
+        pointer-events: none;
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      "
+    >
+      <div
+        id="progressbar-target"
+        style="display: none; width: 70px; height: 70px"
+      ></div>
+      <p id="user-activation-prompt" style="display: none; font-size: 100px">
+        ▶
+      </p>
+    </div>
+    <div
+      id="install"
+      style="
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        text-align: center;
+      "
+    >
+      <img
+        src="./icono-192.png"
+        width="96"
+        height="96"
+        style="border-radius: 20px; image-rendering: pixelated"
+        alt=""
+      />
+      <div style="font-size: 24px">Pokémon Metal Gear</div>
+      <button
+        id="install-button"
+        style="
+          padding: 12px 40px;
+          border: none;
+          border-radius: 24px;
+          background: #4a7a5a;
+          color: #fff;
+          font-size: 20px;
+        "
+      >
+        Instalar
+      </button>
+      <button
+        id="skip-update-button"
+        style="
+          display: none;
+          padding: 8px 24px;
+          border: 1px solid rgba(255, 255, 255, 0.35);
+          border-radius: 20px;
+          background: transparent;
+          color: #fff;
+          font-size: 14px;
+        "
+      >
+        Seguir sin actualizar
+      </button>
+      <div style="font-size: 14px; opacity: 0.7">
+        Descarga el juego (<span id="install-size"></span> MB) y lo deja en el
+        dispositivo
+      </div>
+      <div
+        id="install-hint"
+        style="display: none; max-width: 90vw; font-size: 13px; opacity: 0.7"
+      ></div>
+    </div>
+    <div
+      id="loading"
+      style="
+        display: none;
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: calc(50% + 50px);
+        z-index: 20;
+        justify-content: center;
+        font-size: 18px;
+        opacity: 0.8;
+        pointer-events: none;
+      "
+    >
+      Cargando…
+    </div>
+    <canvas
+      id="nostalgist-canvas"
+      style="position: fixed; left: 0; top: 0; width: 100%; height: 100%"
+    ></canvas>
+    <div id="gamepad-target"></div>
+    <button id="menu-button" aria-label="Menú">⋮</button>
+    <div id="menu">
+      <div data-action="fullscreen">Pantalla completa</div>
+      <div data-action="save">Guardar estado</div>
+      <div data-action="load">Cargar estado</div>
+      <div data-action="fast">Avance rápido</div>
+      <div data-action="slow">Cámara lenta</div>
+      <div data-action="install" style="display: none">Instalar app</div>
+      <div data-action="sound" style="display: none"></div>
+    </div>
+  </body>
+</html>
