@@ -8,8 +8,7 @@ module MGIntro
   CREDITS = [
     [["Un fangame de", "Alberto Oishii"], :left],
     [["Basado en METAL GEAR SOLID", "de Hideo Kojima"], :right],
-    [["Pokémon", "Nintendo  ·  Game Freak  ·  Creatures"], :left],
-    [["Motor", "Pokémon Essentials v21.1  ·  mkxp-z"], :right]
+    [["Pokémon", "Nintendo  ·  Game Freak  ·  Creatures"], :left]
   ]
   TITLE = "POKÉMON METAL GEAR"   # sale en la subida del ascensor del muelle (MGLift.ride), como en MGS1
   CARD_TIME = 8.0      # segundos que se ve cada tarjeta (1.5 de fundido de entrada y 1.5 de salida)
