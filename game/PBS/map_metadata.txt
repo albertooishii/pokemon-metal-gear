@@ -923,12 +923,14 @@ Name = Almacén de cabezas nucleares
 Outdoor = false
 ShowArea = false
 MapPosition = 0,7,10
+BattleBack = oficina
 #-------------------------------
 [096]   # (Laboratorio de Otacon)
 Name = Laboratorio de Otacon
 Outdoor = false
 ShowArea = false
 MapPosition = 0,4,10
+BattleBack = oficina
 #-------------------------------
 [130]   # (Hangar de REX)
 Name = Hangar de REX

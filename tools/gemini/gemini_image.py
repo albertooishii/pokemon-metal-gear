@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Genera/edita una imagen con Gemini directamente (API de Google, generateContent), como Dolce Capriccio.
-Clave: GEMINI_API_KEY, tools/gemini/api_key.txt o la de Dolce Capriccio (nunca se imprime).
+Clave: GEMINI_API_KEY, tools/gemini/api_key.txt o, si no, la de Dolce Capriccio (nunca se imprime).
 Uso: gemini_image.py salida.png "prompt" ref1.png [ref2.png ...] [--model gemini-3.1-flash-image] [--aspect 1:1]"""
 import base64, json, os, sys, time, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEY_FILES = [os.path.expanduser("~/Documentos/Dolce Capriccio/productos/generador/api_key.txt"), os.path.join(HERE, "api_key.txt")]
+KEY_FILES = [os.path.join(HERE, "api_key.txt"), os.path.expanduser("~/Documentos/Dolce Capriccio/productos/generador/api_key.txt")]   # (la del proyecto, antes)
 
 def api_key():
     k = os.environ.get("GEMINI_API_KEY", "").strip()

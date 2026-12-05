@@ -560,6 +560,13 @@ SPOT_MAPS.each do |k, maps|
     end
   end
 end
+# fondos de combate de los mapas sin metadatos propios: las oficinas del B1 del almacen (Oscar y Xray) y el laboratorio de Otacon (el
+# Ninja), el de oficina (work/gemini/gen_fondo_oficina.sh: el 5, con la base 1; el autor)
+{ 94 => "oficina", 96 => "oficina" }.each do |id, bb|
+  blk = mm[/^\[0*#{id}\][^\r\n]*\r?\n(?:(?!\[|#---)[^\r\n]*\r?\n)*/] or next
+  nb = blk =~ /^\s*BattleBack = / ? blk.sub(/^(\s*)BattleBack = [^\r\n]*/, "\\1BattleBack = #{bb}") : blk.sub(/\r?\n\z/, "\r\nBattleBack = #{bb}\r\n")
+  mm = mm.sub(blk, nb)
+end
 wr("map_metadata.txt", mm)
 
 # Los entrenadores de las VR Missions (vr.rb): los campeones y quienes los vencieron, y las leyendas; sus sprites, Trainers/VR_*.png y
