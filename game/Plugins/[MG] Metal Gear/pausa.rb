@@ -700,17 +700,25 @@ module MGPause
                "... Nada."],
       nastasha: ["Snake, no puedes ganar sin un Telescopio... ni salvar tampoco a la chica.",
                  "Busca uno. Solo así podrás salvar a Meryl."] }],
+    [-> { $game_map&.map_id == 98 && $game_switches[172] && !$game_switches[184] && $bag.has?(:NIGHTVISIONGOGGLES) }, {   # en la Cueva, a oscuras (MGS1, cd1_radio):
+      campbell: ["Cuidado. Los Mightyena tienen ventaja en la oscuridad: ven mejor que usted y además tienen muy buen olfato.",   #   con las gafas
+                 "Mejor que use las gafas de visión nocturna."] }],
+    [-> { $game_map&.map_id == 98 && $game_switches[172] && !$game_switches[184] }, {   # (y sin ellas)
+      campbell: ["Cuidado. Los Mightyena tienen ventaja en la oscuridad: ven mejor que usted y además tienen muy buen olfato.",
+                 "Pregúntele a Emmerich dónde están las gafas de visión nocturna."] }],
     [-> { $game_switches[172] && !$game_switches[184] }, {   # (hasta que Wolf hiere a Meryl: despues, lo de cada momento)                                      # tras la muerte de Psycho Mantis (MGS1)
       campbell: ["Parece que Meryl está bien. Gracias, Snake.",
                  "Naomi: ...",
                  "Snake, ya no queda tiempo. Tiene que darse prisa y llegar a la base subterránea.",
-                 "Debería poder ir hacia el norte desde la Sala del Comandante."],
+                 "Debería poder ir hacia el norte desde la Sala del Comandante.",
+                 "Y use las gafas de visión nocturna en los sitios oscuros. Si las busca, están en el laboratorio del almacén de cabezas nucleares."],
       miller: ["Psycho Mantis... qué tipo tan patético. Nació con las herramientas adecuadas, pero nunca supo utilizarlas..."],
-      otacon: ["Un soldado psíquico... menuda tristeza. Supongo que luchar era todo lo que sabía hacer...",
-               "Snake: ¿Está sintiendo pena por él?",
-               "Mantis tenía poderes increíbles... fantásticos. Quizás ese poder se podía haber usado para hacer feliz a la gente...",
-               "Es muy triste ver que todo ese poder se ha usado solo para la guerra.",
-               "Snake: ..."],
+      otacon: [["Un soldado psíquico... menuda tristeza. Supongo que luchar era todo lo que sabía hacer...",   # (dos llamadas: next_call)
+                "Snake: ¿Está sintiendo pena por él?",
+                "Mantis tenía poderes increíbles... fantásticos. Quizás ese poder se podía haber usado para hacer feliz a la gente...",
+                "Es muy triste ver que todo ese poder se ha usado solo para la guerra.",
+                "Snake: ..."],
+               ["Hay unas gafas de visión nocturna cerca de mi laboratorio, en el mismo piso. Úsalas en los sitios oscuros, Snake."]],
       nastasha: ["Es tan irónico. La gente trabaja como esclavos para pagar armas que nunca deben utilizarse... armas que apuntan a esa misma gente. ¡Una locura!"] }],
     [-> { $game_temp.mg_meryl_codec }, {                                # antes del combate contra Meryl, controlada por Mantis (mantis.rb)
       campbell: ["Snake, Meryl no es ella misma. ¡No le haga daño!",
