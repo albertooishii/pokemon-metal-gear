@@ -41,13 +41,10 @@ def b1_events
   leaf_door(ev, 50, wx, wyb, "door_b1", SW_WC, "Puerta", cmds { se "Door enter"; move(50, OPEN_LEAF); switch SW_WC, true }, block_gap: false)
   B1P["cell_doors"].each_with_index do |(cx, cyb), i|              # puertas de las celdas (se abren con la historia)
     locked = proc { say "La puerta de la celda está cerrada a cal y canto." }
-    leaf_door(ev, CELL_A_DOOR_ID + i * 3, cx, cyb, "door_cell", [SW_CELL_A, SW_CELL_M][i], "Puerta de celda", cmds {
-      if i == 0                                                    # (la del Jefe: tras la fuga se abre desde dentro; si no, volviendo
-        if_else("$game_switches[#{SW_FUGA_FIN}]",                  #   por el hueco del conducto, Snake se quedaba encerrado)
-          proc { se "Door enter"; move(CELL_A_DOOR_ID, OPEN_LEAF); switch SW_CELL_A, true }, locked)
-      else
-        instance_eval(&locked)
-      end
+    id, sw = CELL_A_DOOR_ID + i * 3, [SW_CELL_A, SW_CELL_M][i]
+    leaf_door(ev, id, cx, cyb, "door_cell", sw, "Puerta de celda", cmds {   # (tras la fuga ya no tienen el cerrojo: se abren
+      if_else("$game_switches[#{SW_FUGA_FIN}]",                             #   desde los dos lados y se cierran solas detras)
+        proc { se "Door enter"; move(id, OPEN_LEAF); switch sw, true }, locked)
     }, block_gap: false)                                           # (el muro es solo la fila de la puerta: la de encima es suelo de la celda)
   end
   B1P["beds"].each_with_index do |(bx, by), i|                     # catres: el equipo descansa
