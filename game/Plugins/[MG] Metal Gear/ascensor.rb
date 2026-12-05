@@ -31,7 +31,15 @@ module MGElevator
     c = cabin or return false
     _, x0, y0, b = c
     return x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 4) if LOOK[b]
-    (x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 2)) || (x.between?(x0 + 2, x0 + 3) && y.between?(y0 + 3, y0 + 4))
+    (x.between?(x0 + 1, x0 + 4) && y.between?(y0 + 1, y0 + 2)) || (x.between?(x0 + 2, x0 + 3) && y.between?(y0 + 3, y0 + 4)) || behind?(x, y)
+  end
+
+  # las dos casillas de detras de la pared de abajo (su fila de arriba; la de abajo, pegada al muro, no), a los lados de la puerta: se pisan desde dentro (Snake pasa por detras de la pared,
+  # que la tapa: lift_cabin_front), aunque en el mapa sean muro
+  def behind?(x, y)
+    c = cabin or return false
+    _, x0, y0, b = c
+    !LOOK[b] && y == y0 + 3 && [x0 + 1, x0 + 4].include?(x)
   end
 
   # el panel se usa de cara, desde su casilla mirando arriba (no de lado)
@@ -201,6 +209,41 @@ end
 
 # lo que se usa de cara aunque su casilla deje pasar (sin grafico, contaria como algo del suelo y [el A] no lo alcanzaria): el boton de
 # fuera del ascensor (en las de reja, su casilla se pisa por dentro) y los catres (la fila de abajo, la de las patas, se pisa por detras)
+class Game_Map                                                                  # (en el mapa, no en el personaje: los pisos de puentes.rb
+  alias __mg_lift_passable passable? unless method_defined?(:__mg_lift_passable) || private_method_defined?(:__mg_lift_passable)   # rehacen el de este)
+  def passable?(x, y, d, self_event = nil)
+    nx = x + (d == 6 ? 1 : d == 4 ? -1 : 0); ny = y + (d == 2 ? 1 : d == 8 ? -1 : 0)
+    return true if (MGElevator.behind?(x, y) && MGElevator.inside?(nx, ny)) || (MGElevator.inside?(x, y) && MGElevator.behind?(nx, ny))   # (detras de la pared de la cabina)
+    __mg_lift_passable(x, y, d, self_event)
+  end
+end
+
+class Game_Player                                                               # detras de esa pared, por debajo de las hojas de la puerta (en su
+  alias __mg_lift_screen_z screen_z unless method_defined?(:__mg_lift_screen_z) || private_method_defined?(:__mg_lift_screen_z)   # fila: si no, el borde del
+  def screen_z(height = 0) = MGElevator.behind?(@x, @y) ? __mg_lift_screen_z(height) - 2 : __mg_lift_screen_z(height)               # dibujo de Snake asomaba)
+end
+
+class Sprite_Character                                                          # y su dibujo no asoma por el hueco de la puerta abierta:
+  alias __mg_lift_spr_update update unless method_defined?(:__mg_lift_spr_update) || private_method_defined?(:__mg_lift_spr_update)   # se recorta lo
+  def update                                                                    #   que sobresale de su casilla hacia el hueco
+    __mg_lift_spr_update
+    return if @character != $game_player || !@charbitmap || @tile_id.to_i > 0
+    c = MGElevator.behind?(@character.x, @character.y) && MGElevator.cabin
+    keep = (@cw / 2) + (Game_Map::TILE_WIDTH / 2)
+    if !c || keep >= @cw
+      self.ox = @cw / 2 if @mg_lift_cut
+      return @mg_lift_cut = nil
+    end
+    cut = @cw - keep
+    @mg_lift_cut = true
+    if @character.x == c[1] + 1                                                 # (la de la izquierda: el hueco, a su derecha)
+      src_rect.width = keep; self.ox = @cw / 2
+    else
+      src_rect.x += cut; src_rect.width = keep; self.ox = (@cw / 2) - cut
+    end
+  end
+end
+
 class Game_Event
   FRONT_USE = ["Boton del ascensor", "Catre"]
   alias __mg_lift_over_trigger over_trigger? unless method_defined?(:__mg_lift_over_trigger) || private_method_defined?(:__mg_lift_over_trigger)
