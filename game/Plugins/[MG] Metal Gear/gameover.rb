@@ -72,6 +72,7 @@ module MGGameOver
   # Devuelve true para CONTINUAR, false para SALIR
   def show
     pbBGMStop; pbBGSStop
+    pbMEPlay("Game Over")                                     # ("Mission Failed" de MGS1, una vez: Audio/ME/Game Over.ogg; nada mas caer, con los gritos)
     w, h = Graphics.width, Graphics.height
     vp = Viewport.new(0, 0, w, h); vp.z = 99999
     bg = Sprite.new(vp); bg.bitmap = Bitmap.new(w, h); bg.bitmap.fill_rect(0, 0, w, h, Color.black)
@@ -92,7 +93,6 @@ module MGGameOver
     say.call(_INTL("¿{1}?", name), 146, 26, voice, 0.9)
     say.call(name == "Snake" ? _INTL("¡¡SNAAAAAAKE!!") : _INTL("¡¡{1}!!", name.upcase), 182, 30, voice, 1.2)
     b.clear
-    pbMEPlay("Game Over")                                     # ("Mission Failed" de MGS1, una vez: Audio/ME/Game Over.ogg)
     say.call(_INTL("GAME OVER"), 120, 56, Color.new(220, 40, 30), 0.8)
     choice = 0
     opts = [_INTL("CONTINUAR"), _INTL("SALIR")]
